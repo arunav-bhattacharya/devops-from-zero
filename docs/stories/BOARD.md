@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 53, scenes 52, check 41.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 53, scenes 52, check 45.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -38,8 +38,8 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d23 Pull requests and code review | ready | ready | ready | 3 to run later (notes) |
 | d24 Your first GitHub Actions workflow | ready | ready | ready | 1 to run later (notes) |
 | d25 A CI pipeline that people wait for | ready | ready | in work | 3 to run later (notes) |
-| d26 When does a step run? | ready | ready | in work | 2 to run later (notes) |
-| d27 Publish an image safely | ready | ready | in work | 4 to run later (notes) |
+| d26 When does a step run? | ready | ready | ready | 2 to run later (notes) |
+| d27 Publish an image safely | ready | ready | ready | 4 to run later (notes) |
 | **Builds with Gradle** | | | | |
 | d28 What Gradle does | ready | ready | ready |  |
 | d29 Which version of a library do you get? | ready | ready | ready |  |
@@ -68,7 +68,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d47 GitOps with Argo CD | in work |  |  |  |
 | d48 From test to production with GitOps |  |  |  |  |
 | **Monitoring with Prometheus** | | | | |
-| d49 SLOs, error budgets and alarms | ready | ready | in work |  |
+| d49 SLOs, error budgets and alarms | ready | ready | ready |  |
 | d50 How Prometheus collects numbers | ready | ready | in work |  |
 | d51 Questions to Prometheus with PromQL | ready | ready | in work |  |
 | d52 Alarms with Prometheus and Alertmanager | ready | in work |  |  |
@@ -80,7 +80,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d56 Collect the logs of a whole cluster | in work |  |  |  |
 | d57 Follow one request with OpenTelemetry | ready | ready | ready |  |
 | **Service mesh** | | | | |
-| d58 Why a service mesh | ready | ready | in work |  |
+| d58 Why a service mesh | ready | ready | ready |  |
 | d59 Istio: who may call whom | in work |  |  |  |
 | d60 Do you need a service mesh? | in work |  |  |  |
 | **Dynatrace** | | | | |
