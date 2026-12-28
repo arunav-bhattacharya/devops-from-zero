@@ -34,8 +34,8 @@ SHOP, WORK = ["buy", "load", "save", "watch"], ["read", "ring", "check"]
 SLOTS = {
     "old": {"wide": [-150, 158], "phone": [-130, 152]},
     "cust": {"wide": [-262, -52], "phone": [64, 186]},
-    "shop": {"wide": [-126, -150], "phone": [150, 120]},
-    "stock": {"wide": [14, -206], "phone": [146, 78]},
+    "shop": {"wide": [-126, -150], "phone": [146, 128]},
+    "stock": {"wide": [14, -206], "phone": [140, 98]},
     "orders": {"wide": [0, 104], "phone": [-44, -10]},
     "script": {"wide": [196, -148], "phone": [110, -122]},
     "nina": {"wide": [280, 80], "phone": [-42, -186]},
