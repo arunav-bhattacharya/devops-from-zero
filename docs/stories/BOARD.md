@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 51, scenes 33, check 18.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 51, scenes 35, check 18.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -41,9 +41,9 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d26 When does a step run? | ready |  |  | 9 to run later (notes) |
 | d27 Publish an image safely | ready |  |  | 10 to run later (notes) |
 | **Builds with Gradle** | | | | |
-| d28 What Gradle does | ready | in work |  |  |
-| d29 Which version of a library do you get? | ready |  |  |  |
-| d30 Java in a container: fast builds and a memory limit | ready |  |  | 1 to run later (notes) |
+| d28 What Gradle does | ready | ready |  |  |
+| d29 Which version of a library do you get? | ready | in work |  |  |
+| d30 Java in a container: fast builds and a memory limit | ready | in work |  | 1 to run later (notes) |
 | **Terraform** | | | | |
 | d31 Your first Terraform | ready | ready | ready | 2 to run later (notes) |
 | d32 Terraform: names, not numbers | ready | ready | ready |  |
@@ -103,8 +103,8 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d63 The software supply chain | in work |  |  |  |
 | d64 Secrets, access and policies |  |  |  |  |
 | **AI in DevOps** | | | | |
-| d65 Check what an AI assistant writes | ready | ready |  | 1 to run later (notes) |
-| d66 AI agents with tools | ready | in work |  | 1 to run later (notes) |
+| d65 Check what an AI assistant writes | ready | ready | in work | 1 to run later (notes) |
+| d66 AI agents with tools | ready | ready | in work | 1 to run later (notes) |
 | d72 Run an AI app |  |  |  |  |
 | **AIOps** | | | | |
 | d69 300 alarms, one incident |  |  |  |  |
