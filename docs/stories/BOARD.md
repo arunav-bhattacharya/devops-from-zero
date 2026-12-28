@@ -112,4 +112,4 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d70 An AI assistant for the night alarm | ready | ready | ready |  |
 | **Platform engineering** | | | | |
 | d67 Golden paths and the cost of each team | ready | ready | ready | 3 to run later (notes) |
-| d68 Your own final project |  |  |  |  |
+| d68 Your own final project | in work |  |  |  |
