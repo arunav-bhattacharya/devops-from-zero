@@ -14,7 +14,8 @@
     s += V.card(330, y1 + 104, 660, 66, '122 minutes x 10 payments = 1,220', o(4, '@more', 5), 'bad', 29) + V.card(330, y1 + 104, 660, 66, '16 minutes x 10 payments = 160', o(5, '@hundred'), 'ok', 29) + tm(16, y1, '18:18', o(5, '@sixteen'), V.OK) + V.p(text(X(69), y1 + 38, 'With no second change, customers pay here', V.mid(25, V.MUT, 650)), o(5, '@sixteen'));
     s += V.p('<g class="own" stroke="#5B6B85" stroke-width="4" stroke-linecap="round"><path d="M1050,' + (y1 + 14) + ' l-9,30 M1064,' + (y1 + 14) + ' l-9,30"/><path d="M1070,' + (y1 + h / 2) + ' H1078"/></g>' + V.sheetD(1080, y1 - 14, 104, 86, 'look') + text(1132, y1 + 20, '3. Repair', V.mid(20, V.BLUE)) + text(1132, y1 + 52, 'days', V.mid(26, V.BLUE, 700)), o(6, '@third'));
     s += V.pill(1112, y1 + 106, 'Nobody waits', 0, o(6, '@customer'), 20);
-    s += V.card(96, 548, 532, 84, 'Why did it break?', o(7, '@why'), 0, 31) + V.card(652, 548, 532, 84, 'Why did it stay broken?', o(7, '@stay', 0, ['7@stay']), 'look', 31);
+    s += V.card(96, 548, 532, 84, 'Why did it break?', o(8, '@why'), 0, 31) + V.card(652, 548, 532, 84, 'Why did it stay broken?', o(8, '@stay', 0, ['8@stay']), 'look', 31);
+    [['1. A better alarm', '@alarm'], ['2. A quick way back', '@way'], ['3. A calm repair', '@calm']].forEach(function (q, i) { s += V.card(96 + i * 370, 548, 348, 84, q[0], o(7, q[1], 8), 'ok', 28); });
     return { s: s, dy: 0 };
   };
 

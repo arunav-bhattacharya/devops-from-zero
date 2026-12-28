@@ -18,7 +18,7 @@ MAY = (LAB / "may-ship.sh").read_text()
 
 S0 = """Collect the facts before you look for a cause. A fact has a time, and somebody or something that shows it.
 
-The evening of this lesson is an example. The shop, the people and the chat are invented. The payments are from a real run of a small shop with three copies, with ten customers in each minute.
+The evening of this lesson is an example. The shop, the people and the chat are invented. The payments are from a real run of a small shop with three copies and ten customers in each minute. In this run, the programs were normal processes on one computer, and not Pods in a cluster. Each change of the version took about five seconds, as in a small cluster.
 
 After the evening, you have four places to look. Each one knows a different thing:
 
@@ -68,6 +68,8 @@ S2 = """Say the word "incident" when you can answer yes to one of three question
 1. Do customers feel the fault?
 2. Must a second team help?
 3. Is the fault still there after one hour of concentrated work?
+
+The third question has a reason: after an hour, the first ideas are used up, and new people bring new ones.
 
 Then say how bad it is. A level is a short word for one decision: who must come, and when?
 
@@ -137,6 +139,8 @@ kubectl logs deployment/bookshop --tail=200 > shop.log
 kubectl get events > events.txt
 ```
 
+With three copies, the first command shows the log of only one Pod. This is enough here, because all copies have the same version.
+
 Then the worker follows three steps for each change:
 
 1. Say it. "I put version 2.3 back now." Wait three seconds. Somebody can still say stop.
@@ -159,14 +163,14 @@ First measure three lengths:
 
 The game is no proof that roles make a team quicker: the team knew the fault. The proof is in the payments of Monday. The first rollback worked after 16 minutes, and a second change took it away.
 
-The longest length shows where to work. A long first one needs a better alarm. A long second one needs a quick way back, and roles. A long third one needs time and a test.
+Measure all three, because each length has its own cure. If the first one is long, you need a better alarm. If the second one is long, you need a quick way back, and roles. The third one can be long, because no customer waits for it: use the time for a good repair and a test.
 
 Then look for causes. Test each answer that names a person: put another person in the same place, with the same information. Does the same thing happen? If yes, the cause is in the place, and not in the person.
 
 | With blame | With no blame |
 |---|---|
 | Tom was careless | At 18:19, the pipeline let version 2.5 out, one minute after another change |
-| Nina read the graph in a wrong way | The title of the graph does not say that it counts five minutes |
+| Nina read the graph in a wrong way | The graph counts five minutes together, and no graph shows each minute alone |
 | Why did you not ask? | What did you see at that moment? |
 
 "No blame" does not mean "no tasks". It means that people can tell the truth. Without the honest answer of Tom, the line 18:19 stays empty, and the team repairs the wrong thing."""
@@ -224,7 +228,7 @@ S7 = """Use as many roles as the fault needs. The page with the times is useful 
 
 A lead gets tired. Give the role away with two sentences: "You lead now." And the answer: "Yes, I lead." Then tell all others. The SRE book asks for this clear yes, because without it two people lead, or nobody.
 
-Train with a game, because no team learns a new way of talk in a bad night. `drill.md` has one for three or four people. It needs 45 minutes, a watch and no computer. Change the roles each time. Then more than one person can lead."""
+Train with a game, because no team learns new words on a bad night. `drill.md` has one for three or four people. It needs 45 minutes, a watch and no computer. Change the roles each time. Then more than one person can lead."""
 
 
 def step(title, minutes, steps, expect, src, dir=None):
@@ -353,7 +357,7 @@ L = {
             {"say": "What helped? Two changes came in two minutes: 10:06 and 10:07. So nobody can say it. \"Emma did\" is only probable."},
             {"say": "You need a test in a quiet moment: take back the size of the database, wait ten minutes, and look at each minute alone."},
             {"say": "The task blames no person, because each of the two had a good idea.",
-             "code": "Task: In an incident, one worker makes all changes\nName: Emma\nUntil: 20 January\nCheck: a game with two repairs at one time", "lang": "text"}]},
+             "code": "Task: In an incident, one worker makes all changes\nName: Emma\nBy: 20 January\nCheck: a game with two repairs at one time", "lang": "text"}]},
     "lab": {
         "title": "Fill the page of Monday", "minutes": 30,
         "files": ["labs/first-thirty/chat.txt", "labs/first-thirty/payments-1.csv", "labs/first-thirty/incident.md", "labs/first-thirty/review-empty.md"],
@@ -384,7 +388,7 @@ L = {
         {"q": "A colleague writes: \"I have a repair for the cause, it needs five minutes. The rollback needs one.\" Customers cannot buy. What comes first?",
          "options": ["The repair, because then the fault is gone", "Both at the same time, because the quicker one wins", "The rollback. The repair waits on the page", "Nothing, until the cause is proved"], "answer": 2,
          "why": "The rollback stops the damage and goes to a state that worked before. A new repair in a hurry can have a fault of its own. And with both at one time, nobody knows which one helped."},
-        {"q": "Which sentence belongs into a review with no blame?",
+        {"q": "Which sentence belongs in a review with no blame?",
          "options": ["Olivia forgot to test the file", "The pipeline accepts a file with an empty address", "The team must work with more care", "It was a human error"], "answer": 1,
          "why": "It names a thing that somebody can change and check. The three others name a person, or a wish. With them, the next person can make the same mistake."},
         {"q": "The review of last month has the task: \"Better alarms. Platform team. Soon.\" What is missing?",

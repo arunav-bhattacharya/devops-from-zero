@@ -16,7 +16,7 @@
 
 1. The brigade trains its roles, and each jacket shows them. In a software team, somebody must say the roles aloud each time. Step 9 says this.
 2. The bookshop, its people, the chat and the times of the evening are an example. No real company is meant. The two hours are our choice.
-3. The payments of 18:00 to 18:30 come from a real run of a practice shop with three copies (redo/brief/runs/d73/evenings.py): the three versions, the rollback and the version of Tom. The commands ran in a real cluster (boxes.log). The numbers for the time until 20:04 are calculated: 122 minutes with ten payments each.
+3. The payments of 18:00 to 18:30 come from a real run of a practice shop with three copies, as normal processes and not in a cluster (redo/brief/runs/d73/evenings.py): the three versions, the rollback and the version of Tom. The commands ran in a real cluster (boxes.log). The numbers for the time until 20:04 are calculated: 122 minutes with ten payments each.
 4. In the game, the team knows the fault. So its ten minutes are no proof that roles make a team quicker. Step 18 says this. The proof of the film is only that the first change was right, and that the second one took it back.
 5. Ten payments a minute, five minutes in the graph and ten minutes of wait are the settings of this shop. Another shop needs other numbers.
 6. The names lead, worker, speaker and writer are simple words of this lesson. Step 30 and the page give the names of Google and PagerDuty.
@@ -35,7 +35,7 @@
 | 7 | Two switches, one lamp |  | 42 s |
 | 8 | The fire brigade arrives |  | 31 s |
 | 9 | Somebody must say the roles |  | 27 s |
-| 10 | What is an incident? |  | 37 s |
+| 10 | What is an incident? |  | 42 s |
 | 11 | How bad is it? |  | 38 s |
 | 12 | Try two jobs at one time |  | 32 s |
 | 13 | What is the lead? |  | 36 s |
@@ -48,18 +48,18 @@
 | 20 | What changed last? |  | 40 s |
 | 21 | Tom has a repair too |  | 32 s |
 | 22 | Why wait ten minutes? |  | 39 s |
-| 23 | Three lengths on one line |  | 40 s |
+| 23 | Three lengths on one line |  | 46 s |
 | 24 | A person is not a cause |  | 39 s |
 | 25 | What does no blame mean? |  | 33 s |
 | 26 | Five times why |  | 38 s |
 | 27 | One chain is not enough |  | 38 s |
 | 28 | A task with a name and a date |  | 41 s |
-| 29 | Did somebody do it? |  | 42 s |
+| 29 | Did somebody do it? |  | 44 s |
 | 30 | When is less enough? |  | 33 s |
 | 31 | Dos and don’ts |  | 35 s |
-| 32 | One hand on the wheel, and your turn |  | 36 s |
+| 32 | One hand on the wheel, and your turn |  | 37 s |
 
-Total: about 19:30.
+Total: about 19:44.
 
 ### 1. A repair undoes a repair
 
@@ -170,15 +170,16 @@ Total: about 19:30.
 
 ### 10. What is an incident?
 
-**Picture:** At the left the clock 18:05 and the alarm. At “a normal day” three faces, each at an own desk with an own idea. Then three question cards, one below the other, each at its sentence: “Do customers feel it?”, “Does a second team have to help?”, “Is it still open after an hour?”. On Monday the first card gets a “yes” in blue. At “incident” the name comes in blue over the cards. At “say it early” two small sums side by side: “too early: 5 minutes of talk” and “too late: 10 payments each minute”.
+**Picture:** At the left the clock 18:05 and the alarm. At “a normal day” three faces, each at an own desk with an own idea. Then three question cards, one below the other, each at its sentence: “Do customers feel it?”, “Does a second team have to help?”, “Is it still open after an hour?”. At “first ideas” a small label under the third card: “The first ideas are used up”. On Monday the first card gets a “yes” in blue. At “incident” the name comes in blue over the cards. At “say it early” two small sums side by side: “too early: 5 minutes of talk” and “too late: 10 payments each minute”.
 
 1. When do you need these roles? Not for each small fault. So the team needs a sign to start.
 2. Zoe writes three questions. Do customers feel the fault?
 3. Must a second team help? Is the fault still there after one hour of work?
-4. One yes is enough. Then the fault is an incident: now it goes before all other work.
-5. Somebody says this word aloud, and from this moment, the roles count.
-6. Say it early. If it was not necessary, you lose some minutes of talk.
-7. If you say it late, you lose ten payments in each minute.
+4. After an hour, your first ideas are used up, so you need more people.
+5. One yes is enough. Then the fault is an incident: now it goes before all other work.
+6. Somebody says this word aloud, and from this moment, the roles count.
+7. Say it early. If it was not necessary, you lose some minutes of talk.
+8. If you say it late, you lose ten payments in each minute.
 
 ### 11. How bad is it?
 
@@ -276,8 +277,8 @@ Total: about 19:30.
 
 **Picture:** A bath that runs over: water on the floor, the tap is open. At “look for the cause” a person looks at the pipes with a lamp, and the water rises. At “tap” a hand closes the tap, and the water stands still, green. Then the shop: at “ten payments” ten red coins fall in one minute, and one more row for each minute. Two cards side by side: “stop the damage: customers can pay again” (green, first) and “find the cause: why did it break?” (blue, later). At “save” a small paper “log of version 2.4” goes into a folder before the package 2.4 goes away.
 
-1. Now Zoe has two questions. Why does the payment fail? And how do customers pay again soon?
-2. When water runs over a bath, you close the tap. You do not look for the plan of the pipes.
+1. Now Zoe has two questions. Why does the payment fail? And how can customers pay again soon?
+2. When a bath runs over, you close the tap first. You do not look for the plan of the pipes.
 3. Here it is the same: ten payments fail in each minute, also while the team thinks.
 4. So the first aim is to stop the damage: customers can pay again.
 5. For this, you often do not need the cause. You only need the last good state.
@@ -320,7 +321,7 @@ Total: about 19:30.
 
 ### 23. Three lengths on one line
 
-**Picture:** Two lines of time, one above the other, with the same scale: “Monday” from 18:02 to 20:04 and “the game” from 18:02 to 18:12. At “three minutes” the pieces from 18:02 to 18:05 light up on both lines, with “until seen”. At “one hundred and twenty-two” the red piece of Monday, with “until stopped”. At “more than one thousand” its sum: 122 minutes x 10 payments = 1,220. At “no second change” the line of Monday ends at 18:18, the rest gets pale, and the sum is 16 x 10 = 160. At “third length” a mark far at the right behind a cut in the line, with “until repaired: days”. At the last sentence two questions under the lines: “Why did it break?” and “Why did it stay broken?”; the second one gets a blue frame.
+**Picture:** Two lines of time, one above the other, with the same scale: “Monday” from 18:02 to 20:04 and “the game” from 18:02 to 18:12. At “three minutes” the pieces from 18:02 to 18:05 light up on both lines, with “until seen”. At “one hundred and twenty-two” the red piece of Monday, with “until stopped”. At “more than one thousand” its sum: 122 minutes x 10 payments = 1,220. At “no second change” the line of Monday ends at 18:18, the rest gets pale, and the sum is 16 x 10 = 160. At “third length” a mark far at the right behind a cut in the line, with “until repaired: days”. At “its own cure” three cards under the lines: “1. A better alarm”, “2. A quick way back”, “3. A calm repair”. At the last sentence two questions in their place: “Why did it break?” and “Why did it stay broken?”; the second one gets a blue frame.
 
 1. On Thursday, the team sits together for one hour. Now they learn. This talk is the review.
 2. It begins with the timeline. After three minutes, somebody saw the fault: the alarm came.
@@ -328,7 +329,8 @@ Total: about 19:30.
 4. With ten payments in each minute, more than one thousand two hundred payments failed.
 5. With no second change, it is sixteen minutes, and about one hundred and sixty payments.
 6. The third length is the repair of the cause. It can need days, because no customer waits for it.
-7. So the question is not only why the shop broke. It is also: why did it stay broken?
+7. Why three? Each one has its own cure: a better alarm, a quick way back, a calm repair.
+8. So the question is not only why the shop broke. It is also: why did it stay broken?
 
 ### 24. A person is not a cause
 
@@ -373,18 +375,18 @@ Total: about 19:30.
 2. And one question can have two answers. Tom also shipped because the pipeline let him.
 3. And Zoe asks one more first question. Why did the bad version go live at all?
 4. In the log that Nina saved, the bank says: no field amount.
-5. Version two point four had a new name for this field: total. The bank did not know it.
+5. A field is a value with a name. Version two point four sent the name total, and not amount.
 6. Nobody saw it before, because no test paid with a practice bank.
 7. So one evening has more than one cause. Follow each way to its end.
 
 ### 28. A task with a name and a date
 
-**Picture:** At the top a pale card “We must be more careful”, with three empty places: name, date, check; it gets a red cross. Then a table with three rows, each at its sentence, and the columns “Task”, “Name”, “Until”, “How do we see it?”. Row 1: “While an incident is open, only the worker ships”, “Tom”, “14 January”, “Tom tries to ship in a game: stop”. Row 2: “A test pays with a practice bank”, “Nina”, “14 January”, “Version 2.4 fails the test”. Row 3: “The graph also shows each minute alone”, “Sam”, “12 January”, “18:18 stands out”.
+**Picture:** At the top a pale card “We must be more careful”, with three empty places: name, date, check; it gets a red cross. Then a table with three rows, each at its sentence, and the columns “Task”, “Name”, “By”, “How do we see it?”. Row 1: “While an incident is open, only the worker ships”, “Tom”, “14 January”, “Tom tries to ship in a game: stop”. Row 2: “A test pays with a practice bank”, “Nina”, “14 January”, “Version 2.4 fails the test”. Row 3: “The graph also shows each minute alone”, “Sam”, “12 January”, “18:18 stands out”.
 
 1. Each cause gets a task. What is a good one? We must be more careful is not a task.
-2. Nobody knows who does it, until when, and how the team sees that it is done.
+2. Nobody knows who does it, by when, and how the team sees that it is done.
 3. So each task gets three things: one name, one date and one check.
-4. In an incident, only the worker can ship. Tom builds this until the fourteenth of January.
+4. In an incident, only the worker can ship. Tom builds this by the fourteenth of January.
 5. The check: in the next game, Tom tries to ship, and the pipeline says stop.
 6. One name, and not a team, because each one in a team thinks that another one does it.
 7. Nina writes a test with a practice bank. Sam makes a graph that shows each minute alone.
@@ -395,8 +397,8 @@ Total: about 19:30.
 
 1. Tasks are easy to forget when the shop works again. So the review ends with one more date.
 2. Two weeks later, the team looks at the three tasks for ten minutes, and does each check.
-3. Tom shows his work: a small script, the first step of the pipeline.
-4. It reads the page of the incident. The worker is Nina, and the line over is still empty.
+3. In a new game, Tom tries to ship. His small script is now the first step of the pipeline.
+4. It reads the page of the game. The worker is Nina, and the line over is still empty.
 5. So it says stop, and the pipeline ends there. If Zoe says yes, Nina can ship it.
 6. The test of Nina is ready too. The graph of Sam is not, so it gets a new date.
 7. A task is done when the check says so, not when somebody says so.
@@ -428,9 +430,9 @@ Total: about 19:30.
 
 **Picture:** The wheel of the opening, straight from the front, with the two hands of one person and the car on its road. Around it one map with three fields, each at its word: “Lead” (lead, worker, speaker, writer), “Stop” (old version back, one change at a time, wait ten minutes), “Learn” (timeline, causes, tasks with a name). Then the page incident.md with its empty lines, and a repository of the viewer. Below, two steps for the viewer: “1. Copy incident.md into your repository” and “2. Tell your team where it is”.
 
-1. At two past six, the shop breaks again one day, with another fault.
+1. One day, at two past six, the shop breaks again, with another fault.
 2. This time, one person leads, and one hand changes the system. Customers hear the truth.
-3. First the damage stops. The cause comes the next day, and it is not a person.
+3. First the damage stops. The team looks for the cause the next day, and it is not a person.
 4. Three words stay: lead, stop, learn.
 5. Now it is your turn. Put an empty page incident.md into your repository.
 6. It has a line for the level, four lines for the roles, and a place for the times.

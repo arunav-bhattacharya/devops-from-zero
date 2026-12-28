@@ -16,7 +16,7 @@ Over: 20:04, but nobody said it
 18:18 Nina puts version 2.3 back. The payments work
 18:19 Tom brings in version 2.5, built on 2.4. The payments fail
 18:23 Nina: the graph is still red
-18:42 Max made the database larger, and does not know if it helps
+18:41? Max made the database larger. The chat shows no exact time
 18:50 Kate: the bank says that our text is wrong. Nobody answers
 19:20 Max puts the old size back
 20:04 Nina puts version 2.3 back again. The payments work

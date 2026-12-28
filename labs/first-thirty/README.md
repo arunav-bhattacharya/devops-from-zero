@@ -23,4 +23,4 @@ Count the minutes around the first repair:
 
     python3 minutes.py payments-1.csv 18:15 18:21
 
-How the payments were made: the programs in `cluster` ran for 35 minutes, with three copies of the shop. Ten customers pay in each minute. The clock of the run was moved, so that its start is 17:55. Version 2.4 came at 18:02:00, the rollback at 18:18:00, and version 2.5 at 18:19:00. In the game, the rollback came at 18:12:00.
+How the payments were made: the programs in `cluster` ran for 35 minutes as normal processes on one computer, not in a cluster, with three copies of the shop. Ten customers pay in each minute. The clock of the run was moved, so that its start is 17:55. Version 2.4 came at 18:02:00, the rollback at 18:18:00, and version 2.5 at 18:19:00. In the game, the rollback came at 18:12:00.

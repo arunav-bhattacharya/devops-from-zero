@@ -15,7 +15,7 @@ Follow more than one way.)
 
 ## Tasks
 
-| Task | Name | Until | How do we see that it is done? |
+| Task | Name | By | How do we see that it is done? |
 |---|---|---|---|
 
 We look at the tasks again on:

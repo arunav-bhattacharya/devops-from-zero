@@ -8,7 +8,7 @@ P = {
     "SUM": "in the four minutes from 18:14 to 18:17, 40 of 40 payments fail. At 18:18, only 1 of 10 fails. Together, this is 41 of 50, or 82 percent. The one bad payment came at 18:18:02, while the versions changed.",
     "UNIQN": "four",
     "T1": "18:18 has 1 failed payment of 10, but 82 percent in the last column. Monday has four lines: 71 paid with 2.3, 160 failed with 2.4, 9 paid with 2.3, and 110 failed with 2.5. The evening with roles has three lines: 71 paid, 100 failed, 129 paid. So the version changes three times on Monday, and two times in the game.",
-    "T4": "After version 2.4 and after version 2.5, the last lines end with `bank says: no field amount`. After each undo, they end with `2.3 paid`. The list has the numbers 2, 3 and 4. So the version before Tom is number 3, the good one, and the second undo goes there. The first number of a payment is its time in seconds, as a computer counts it.",
+    "T4": "After version 2.4 and after version 2.5, the last lines end with `bank says: no field amount`. After each undo, they end with `2.3 paid`. The list has the numbers 2, 3 and 4. So the version before Tom is number 3, the good one, and the second undo goes there.\n\nThe first number of a payment is its time in seconds, as a computer counts it. The second one is the code of the shop. The code 200 is good. The code 502 means that a server behind the shop said no: here the bank.",
     "T6": "Tom gets `STOP: an incident is open. Only Nina ships. Ask Zoe.` and the exit code 1. Nina gets `GO: Nina is the worker` and 0. After the end of the incident, Tom gets `GO: no open incident` and 0.",
     "BOX4": f"""bash cluster/build.sh
 kind create cluster --name first-thirty --wait 90s

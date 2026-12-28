@@ -24,7 +24,7 @@ About 1,220 payments failed: ten in each minute.
 
 ## Tasks
 
-| Task | Name | Until | How do we see that it is done? |
+| Task | Name | By | How do we see that it is done? |
 |---|---|---|---|
 | In an incident, only the worker can ship | Tom | 14 January | In a game, Tom tries to ship: STOP |
 | A test pays with a practice bank | Nina | 14 January | Version 2.4 fails the test |

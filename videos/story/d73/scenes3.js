@@ -43,11 +43,12 @@
     var s = '', Q = [['Do customers feel it?', [2, '@customers'], 'yes'], ['Must a second team help?', [3, '@must']], ['Still there after one hour?', [3, '@still']]], i;
     s += V.man('Zoe', 206, 616, 5.4, o(1, 0));
     s += V.card(460, 200, 560, 84, 'A small fault', o(1, '@small', 2), 0, 30) + V.card(460, 320, 560, 84, 'A big fault', o(1, '@fault', 2), 0, 30) + V.p(text(1064, 254, 'No roles', V.fz(26, V.MUT)), o(1, '@fault', 2)) + V.p(text(1064, 374, 'Roles', V.fz(26, V.BLUE)), o(1, '@team', 2)) + V.pill(740, 466, 'Which one is it? A sign is needed', 'look', o(1, '@sign', 2), 27);
-    Q.forEach(function (q, j) { var y = 190 + j * 92; s += V.sheet(380, y, 804, 78, text(412, y + 49, q[0], V.fz(30)) , o(q[1][0], q[1][1])); s += V.p('<rect class="own" x="1040" y="' + (y + 13) + '" width="122" height="52" rx="12" fill="#F4F7FC" stroke="#B4C1D8" stroke-width="2" stroke-dasharray="7 6"/>', o(q[1][0], q[1][1], j ? 0 : '4@one')); });
-    s += V.p('<rect class="own" x="1040" y="203" width="122" height="52" rx="12" fill="#2F6FD8"/><text class="own" x="1101" y="239" text-anchor="middle" style="font-size:28px;font-weight:700;fill:#fff">Yes</text>', o(4, '@one'));
-    s += V.pill(782, 138, 'An incident: before all other work', 'look', o(4, '@incident', 0, ['4@incident']), 32);
-    s += V.say(380, 486, 'This is an incident', 'l', o(5, '@says', 6), 'lead', 30) + V.pill(956, 518, 'From now, the roles count', 0, o(5, '@roles', 6), 25);
-    s += V.sheet(380, 482, 390, 150, text(406, 524, 'Too early', V.fz(26)) + text(406, 578, 'Some minutes of talk', V.fz(26, V.MUT, 600)), o(6, '@early')) + V.sheet(794, 482, 390, 150, text(820, 524, 'Too late', V.fz(26, V.CLAY)), o(7, '@late'), 'bad') + V.coins(832, 568, 10, 'bad', 14, 36, o(7, '@ten')) + V.tx(820, 616, 'in each minute', o(7, '@each'), 23, V.CLAY, 600);
+    Q.forEach(function (q, j) { var y = 190 + j * 92; s += V.sheet(380, y, 804, 78, text(412, y + 49, q[0], V.fz(30)) , o(q[1][0], q[1][1])); s += V.p('<rect class="own" x="1040" y="' + (y + 13) + '" width="122" height="52" rx="12" fill="#F4F7FC" stroke="#B4C1D8" stroke-width="2" stroke-dasharray="7 6"/>', o(q[1][0], q[1][1], j ? 0 : '5@one')); });
+    s += V.p('<rect class="own" x="1040" y="203" width="122" height="52" rx="12" fill="#2F6FD8"/><text class="own" x="1101" y="239" text-anchor="middle" style="font-size:28px;font-weight:700;fill:#fff">Yes</text>', o(5, '@one'));
+    s += V.pill(782, 138, 'An incident: before all other work', 'look', o(5, '@incident', 0, ['5@incident']), 32);
+    s += V.say(380, 486, 'This is an incident', 'l', o(6, '@says', 7), 'lead', 30) + V.pill(956, 518, 'From now, the roles count', 0, o(6, '@roles', 7), 25);
+    s += V.sheet(380, 482, 390, 150, text(406, 524, 'Too early', V.fz(26)) + text(406, 578, 'Some minutes of talk', V.fz(26, V.MUT, 600)), o(7, '@early')) + V.sheet(794, 482, 390, 150, text(820, 524, 'Too late', V.fz(26, V.CLAY)), o(8, '@late'), 'bad') + V.coins(832, 568, 10, 'bad', 14, 36, o(8, '@ten')) + V.tx(820, 616, 'in each minute', o(8, '@each'), 23, V.CLAY, 600);
+    s += V.pill(782, 500, 'The first ideas are used up', 'look', o(4, '@ideas', 5), 28);
     return { s: s, dy: 0 };
   };
 
