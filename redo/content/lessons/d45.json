@@ -1,0 +1,2603 @@
+{
+ "id": "d45",
+ "format": 2,
+ "title": "Helm and Kustomize",
+ "minutes": 75,
+ "film": "d45-concept",
+ "terminal": {
+  "dir": "bookshop-chart",
+  "branch": ""
+ },
+ "lead": "Sam gives the bookshop a new version with one short command, and Helm answers: deployed. An hour later, one copy does the work of six, and an order takes a minute.",
+ "goal": "By the end, you can make a chart from two files, upgrade it safely, go back, and use Kustomize.",
+ "before": [
+  {
+   "id": "d40",
+   "idea": "A Deployment has a plan with the image and the number of copies, and it makes the cluster equal to this plan."
+  },
+  {
+   "id": "d42",
+   "idea": "Settings stand outside the image, and a Secret is a list that few people can read."
+  },
+  {
+   "id": "d21",
+   "idea": "YAML has a name, a colon and a value, and the spaces show what belongs together."
+  }
+ ],
+ "warmup": {
+  "q": "A shop is installed with Helm and a file with four settings: copies, memory, text and version. You run `helm upgrade` with one new value, `--set version=2.1`, and no file. What happens to the other three settings?",
+  "options": [
+   "They stay as they were",
+   "They go back to the defaults of the chart",
+   "Helm stops and asks for the file",
+   "They become empty"
+  ],
+  "answer": 1,
+  "why": "Helm reads the values of the command as the full list. All that is not on it comes from the defaults of the chart. We ran it: six copies became one, and Helm said `deployed`. The part \"Install, and the short command\" shows it."
+ },
+ "sections": [
+  {
+   "h": "Six copies became one",
+   "steps": [
+    1,
+    3
+   ],
+   "still": "3.96",
+   "body": "Measure the fault first, before you look for its cause. One copy is healthy, and still an order takes a minute.\n\nA short reminder: a cluster is a group of servers that [Kubernetes](#d38) manages. A [Deployment](#d40) is the plan of an app: its image, its settings and the number of copies. An [image](#d17) is a packed copy of the app, and `bookshop:2.0` is its name and its version. A [Service](#d41) is the fixed door in front of all copies.\n\nCalculate the queue:\n\n| | One copy | Six copies |\n|---|---|---|\n| Orders that come in a second | 4 | 4 |\n| Orders that the copies complete in a second | 2 | 12 |\n| Orders that stay and wait | 2 in each second | None |\n| In the queue after 60 seconds | 120 | It does not grow |\n| Wait of the next order | 120 ÷ 2 = 60 seconds | Mostly less than 1 second |\n\nThe lab has the same shop. Each copy completes one order after the other, and one order needs half a second. A Pod with the name `customers` sends four orders in each second. We ran each test three times, and the figure has the middle value.\n\nWith one copy, the last order waited 63 to 71 seconds, because this computer was busy. With six copies, some orders waited up to 4 seconds. The Service chooses a copy by chance, so two orders can meet at one copy.\n\nLook at the output of the command that Sam used (the column AGE is left out here):\n\n```text\n$ kubectl get deployment bookshop\nNAME      READY  UP-TO-DATE  AVAILABLE\nbookshop  1/1    1           1\n```\n\n`READY 1/1` means: one copy is ready, and the plan wants one. Both numbers come from the plan of now. So this command can never tell you that the plan itself is wrong. You need a second thing to compare with: the file in which your team wrote the number.\n\nThe numbers 4 and 2 are examples of this lab. But the rule holds for each app: when more work comes than the copies complete, the queue grows until customers give up.",
+   "figure": {
+    "title": "With one copy, each order waits longer than the one before",
+    "lead": "The moment when the order comes, and its wait. Four orders come in each second.",
+    "svg": "<svg viewBox=\"0 0 700 224\" role=\"img\" aria-label=\"How long an order waits, for orders that come later and later. With one copy, the wait grows by about one second for each second. With six copies, it stays under two seconds.\"><line class=\"axis\" x1=\"188.5\" y1=\"12\" x2=\"188.5\" y2=\"216\"/><text class=\"lbl\" x=\"10\" y=\"33\">1 copy, after 0 s</text><rect class=\"bar sky\" x=\"188.5\" y=\"17\" width=\"3.36731\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"33\" text-anchor=\"end\">0.5 s</text><text class=\"lbl\" x=\"10\" y=\"67\">1 copy, after 15 s</text><rect class=\"bar sky\" x=\"188.5\" y=\"51\" width=\"105.733\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"67\" text-anchor=\"end\">15.7 s</text><text class=\"lbl\" x=\"10\" y=\"101\">1 copy, after 30 s</text><rect class=\"bar sky\" x=\"188.5\" y=\"85\" width=\"214.834\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"101\" text-anchor=\"end\">31.9 s</text><text class=\"lbl\" x=\"10\" y=\"135\">1 copy, after 45 s</text><rect class=\"bar sky\" x=\"188.5\" y=\"119\" width=\"319.894\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"135\" text-anchor=\"end\">47.5 s</text><text class=\"lbl\" x=\"10\" y=\"169\">1 copy, after 60 s</text><rect class=\"bar acc\" x=\"188.5\" y=\"153\" width=\"423.607\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"169\" text-anchor=\"end\">62.9 s</text><text class=\"lbl\" x=\"10\" y=\"203\">6 copies, after 60 s</text><rect class=\"bar mint\" x=\"188.5\" y=\"187\" width=\"3.36731\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"203\" text-anchor=\"end\">0.5 s</text></svg>",
+    "phone": "<svg viewBox=\"0 0 340 286\" role=\"img\" aria-label=\"How long an order waits, for orders that come later and later. With one copy, the wait grows by about one second for each second. With six copies, it stays under two seconds.\"><text class=\"lbl\" x=\"10\" y=\"21\">1 copy, after 0 s</text><rect class=\"bar sky\" x=\"10\" y=\"26\" width=\"2\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"40\" text-anchor=\"end\">0.5 s</text><text class=\"lbl\" x=\"10\" y=\"67\">1 copy, after 15 s</text><rect class=\"bar sky\" x=\"10\" y=\"72\" width=\"61.8942\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"86\" text-anchor=\"end\">15.7 s</text><text class=\"lbl\" x=\"10\" y=\"113\">1 copy, after 30 s</text><rect class=\"bar sky\" x=\"10\" y=\"118\" width=\"125.76\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"132\" text-anchor=\"end\">31.9 s</text><text class=\"lbl\" x=\"10\" y=\"159\">1 copy, after 45 s</text><rect class=\"bar sky\" x=\"10\" y=\"164\" width=\"187.26\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"178\" text-anchor=\"end\">47.5 s</text><text class=\"lbl\" x=\"10\" y=\"205\">1 copy, after 60 s</text><rect class=\"bar acc\" x=\"10\" y=\"210\" width=\"247.971\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"224\" text-anchor=\"end\">62.9 s</text><text class=\"lbl\" x=\"10\" y=\"251\">6 copies, after 60 s</text><rect class=\"bar mint\" x=\"10\" y=\"256\" width=\"2\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"270\" text-anchor=\"end\">0.5 s</text></svg>",
+    "caption": "Measured in a kind cluster on a Mac with 18 cores: the middle one of three runs."
+   },
+   "try": {
+    "title": "One copy against six",
+    "minutes": 12,
+    "steps": [
+     "Open Docker Desktop, and open the folder `labs/bookshop-chart` in the terminal. If you have a cluster `bookshop` from before, delete it.",
+     "Run the first six lines of the box. They make a cluster with one node, make two versions of the shop, and start six copies of the first one.",
+     "Run the next line. Orders come for one minute.",
+     "Run the line with `scale`. Count to twenty, so that the old copies are gone.",
+     "Run the next two lines. The second one needs about two minutes.",
+     "Run the last line. It removes the shop, so that Helm can install it later."
+    ],
+    "expect": "With six copies, most orders wait less than one second, and some wait up to 4 seconds. With one copy, the wait grows with each line, and the last one says between 50 and 75 seconds. `READY` says `1/1`, and nothing shows a fault.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kind create cluster --name bookshop --wait 90s\ndocker build -t bookshop:2.0 .\ndocker build -t bookshop:2.1 --build-arg VERSION=2.1 .\nkind load docker-image bookshop:2.0 bookshop:2.1 --name bookshop\nkubectl apply -f customers.yaml -f two-files/service.yaml -f two-files/bookshop-prod.yaml\nkubectl rollout status deployment/bookshop\nkubectl exec customers -- python orders.py 60\nkubectl scale deployment/bookshop --replicas=1\nkubectl get deployment bookshop\nkubectl exec customers -- python orders.py 60\nkubectl delete -f two-files/service.yaml -f two-files/bookshop-prod.yaml"
+    }
+   },
+   "q": "Kubernetes reports no fault. Why does an order take a minute?",
+   "next": "Why did Sam use Helm at all? What was wrong with plain files?",
+   "refs": [
+    {
+     "title": "Kubernetes: Deployments",
+     "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Two files that are nearly equal",
+   "steps": [
+    4,
+    7
+   ],
+   "still": "7.96",
+   "body": "Compare the two files of the shop, and count the lines that must be different.\n\n`diff` is a tool that compares two files. A line with `<` stands only in the first file, and a line with `>` only in the second one. `6c6` means: line 6 of the first file and line 6 of the second one are not equal.\n\n```text\n$ diff two-files/bookshop-test.yaml \\\n    two-files/bookshop-prod.yaml\n6c6\n<   replicas: 1\n---\n>   replicas: 6\n20c20\n<               value: \"Welcome\"\n---\n>               value: \"Free delivery for books\"\n22c22\n<             limits: { memory: 128Mi }\n---\n>             limits: { memory: 256Mi }\n```\n\nThree of 25 lines are different. The other 22 stand in both files, so each change must be made two times.\n\nWhat does a forgotten change cost? Nothing on the same day. That is the danger: both files are correct, and Kubernetes takes both. The two shops only behave differently. Then a test in the test shop does not prove much for production.\n\nThere are three ways out:\n\n| Way | Where the equal lines stand | Where the different values stand |\n|---|---|---|\n| Two full files | In both | In both |\n| A text with holes (Helm) | One time, in the template | On one list for each shop |\n| A small change on top (Kustomize) | One time, in a normal file | In one small file for each shop |\n\nThe next parts build the second way, from one line to the full shop. The third way comes after it.",
+   "try": {
+    "title": "Find the lines that must be different",
+    "minutes": 4,
+    "steps": [
+     "Run the first two lines of the box. How many lines does each file have, and how many are different?",
+     "Open `two-files/bookshop-test.yaml` in your editor. Change `periodSeconds: 2` to `periodSeconds: 5`, and save it.",
+     "Run the last line. A person who sees this output for the first time cannot know which line is a mistake.",
+     "Change the 5 back to 2."
+    ],
+    "expect": "First three differences in 25 lines. After your change, there is a fourth one, `25c25`, and it looks like the others.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "wc -l two-files/bookshop-test.yaml two-files/bookshop-prod.yaml\ndiff two-files/bookshop-test.yaml two-files/bookshop-prod.yaml\ndiff two-files/bookshop-test.yaml two-files/bookshop-prod.yaml"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The three ways are a table.",
+   "q": "What was wrong with plain files?",
+   "next": "How can one file fit two shops?",
+   "refs": [
+    {
+     "title": "Kubernetes: objects from files",
+     "url": "https://kubernetes.io/docs/tasks/manage-kubernetes-objects/declarative-config/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A text with a hole",
+   "steps": [
+    8,
+    11
+   ],
+   "still": "9.96",
+   "body": "Fill one hole by hand, and then let Helm do the same.\n\n[YAML](#d21) is a form of text for settings: a name, a colon and a value. `replicas: 6` is such a line. `replicas` is the word of Kubernetes for copies.\n\nThis is the smallest template. It has one line, and the hole stands in braces:\n\n```yaml hole/templates/one.yaml:1\nreplicas: {{ .Values.copies }}\n```\n\nRead the hole from the left to the right:\n\n| Sign | What it means |\n|---|---|\n| `{{` and `}}` | Here a hole begins, and here it ends |\n| `.Values` | The list with the values |\n| `.copies` | The line `copies` on this list |\n\nAnd this is the list:\n\n```yaml hole/values.yaml:1\ncopies: 6\n```\n\n`helm template` puts both together:\n\n```text\n$ helm template hole\n---\n# Source: hole/templates/one.yaml\nreplicas: 6\n```\n\nThree minus signs begin a new file in the output. The line with `# Source` names the template. Kubernetes reads neither of them.\n\nThe name on the list and the name in the hole must be equal, also in large and small letters. Helm gives no error when they are not. The hole then stays empty.\n\nThe word \"template\" has a second meaning. In a Deployment, the [Pod template](#d40) is the part that describes one copy. A Helm template is a full file with holes. This file can have a Pod template in it.\n\nA chart is the folder around all of this:\n\n| File | What stands in it |\n|---|---|\n| `Chart.yaml` | The name and the version of the chart |\n| `values.yaml` | The list with the first values |\n| `templates/` | The files with holes |\n\nThe names of these files are fixed, because Helm looks for exactly these names.",
+   "try": {
+    "title": "Fill one hole, then two",
+    "minutes": 6,
+    "steps": [
+     "Run the first line of the box. If the terminal does not know `helm`, install it with `brew install helm`, or as [the page of Helm](https://helm.sh/docs/intro/install/) says for your system.",
+     "Run the next line. Then open `hole/values.yaml`, change 6 to 1, and run the third line.",
+     "Open `hole/templates/one.yaml`, and add a second line: `memory: {{ .Values.memory }}`. Do not change the list. Run the fourth line.",
+     "Add `memory: 256Mi` to `hole/values.yaml`, and run the last line."
+    ],
+    "expect": "`replicas: 6`, then `replicas: 1`. After the new hole, the line `memory:` is empty, and there is no error. At the end, both holes are full.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "helm version --short\nhelm template hole\nhelm template hole\nhelm template hole\nhelm template hole"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The signs of a hole and the files of a chart are tables.",
+   "q": "How can one file fit two shops?",
+   "next": "How does the chart of a full app look, and who fills its holes?",
+   "refs": [
+    {
+     "title": "Helm: charts",
+     "url": "https://helm.sh/docs/topics/charts/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Defaults and your own list",
+   "steps": [
+    12,
+    15
+   ],
+   "still": "14.96",
+   "body": "Read the chart of the shop, and then look at the finished file before anything goes to a cluster.\n\nThese lines have three of the four holes (the spaces at the left are shorter here):\n\n```yaml chart/templates/bookshop.yaml:3,6,8\ncontainers:\n  - name: shop\n    image: bookshop:{{ .Values.version }}\n    env:\n      - name: TEXT\n        value: \"{{ .Values.text }}\"\n    resources:\n      limits: { memory: {{ .Values.memory }} }\n```\n\nThe fourth one is `replicas: {{ .Values.copies }}`, higher in the same file. The file `service.yaml` has no hole, because its lines are equal in all shops. Helm gives it out as it is.\n\nNow there are two lists. The defaults stand in `chart/values.yaml`, and your own list is `values-prod.yaml`:\n\n| Line | Defaults | Your list | Result |\n|---|---|---|---|\n| `copies` | 1 | 6 | 6 |\n| `memory` | 128Mi | 256Mi | 256Mi |\n| `text` | Welcome | Free delivery for books | Free delivery for books |\n| `version` | \"2.0\" | \"2.0\" | \"2.0\" |\n\nHelm begins with the defaults. Then it writes the file from `-f` over them. Last, it writes each value from `--set` over the result. The later one wins.\n\nWhat happens with an empty hole? We tried it with each line:\n\n| Empty | Result |\n|---|---|\n| `copies` | Kubernetes takes one copy |\n| `memory` | The copies have no memory limit |\n| `text` | The page has no text |\n| `version` | Helm stops: `YAML parse error` |\n\nOnly one of the four gives an error. This is why the maker of a chart writes a default for each hole.\n\nWrite the version in quotes. Without them, YAML reads `2.0` as a number, and a number has no last zero. We tried it: the result was `image: bookshop:2`, and there is no such image.",
+   "try": {
+    "title": "Look at the finished file",
+    "minutes": 6,
+    "steps": [
+     "Run the first line of the box. It has only the defaults, so the plan says one copy.",
+     "Run the second line, with your own list. Compare the four values.",
+     "Run the third line. The file says 6, and the command says 3. Which one wins?",
+     "Run the last line. It compares the file of Helm with the old file for production. The option `--show-only` gives one template."
+    ],
+    "expect": "One copy, then six, then three. The last line shows only `---`, `# Source` and an empty line, which the old file does not have. All other lines are equal, so the chart does the same as the old file.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "helm template bookshop ./chart\nhelm template bookshop ./chart -f values-prod.yaml\nhelm template bookshop ./chart -f values-prod.yaml --set copies=3 | grep replicas\nhelm template bookshop ./chart -f values-prod.yaml --show-only templates/bookshop.yaml | diff - two-files/bookshop-prod.yaml"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The two lists and their result are a table.",
+   "q": "Who fills the holes?",
+   "next": "What happens in the cluster, and what does Helm remember?",
+   "refs": [
+    {
+     "title": "Helm: values files",
+     "url": "https://helm.sh/docs/chart_template_guide/values_files/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Install, and the short command",
+   "steps": [
+    16,
+    20
+   ],
+   "still": "20.96",
+   "body": "Install the shop, and then make the mistake of Sam in your own cluster.\n\n`helm install` needs a name, a chart and your list:\n\n```text\n$ helm install bookshop ./chart -f values-prod.yaml\nNAME: bookshop\nLAST DEPLOYED: Mon Dec 28 09:49:26 2026\nNAMESPACE: default\nSTATUS: deployed\nREVISION: 1\nDESCRIPTION: Install complete\nTEST SUITE: None\n```\n\nA chart that is installed with a name is a release. In Helm, this word means one installation. The [release of a new version](#d01) for the customers is something else.\n\nHelm has no program that stays in the cluster. After each command it ends. What it knows stands in a [Secret](#d42), a list that only few people can open:\n\n```text\n$ kubectl get secrets\nNAME                            TYPE                DATA\nsh.helm.release.v1.bookshop.v1  helm.sh/release.v1  1\n```\n\nThe last part of the name, `v1`, is the revision: the number of the note. In the Secret are the chart, your list and the finished files. We opened one, and it was all there. So a password in your list also stands in this Secret.\n\nNow the short command, and the two questions after it:\n\n```text\n$ helm upgrade bookshop ./chart --set version=2.1\nRelease \"bookshop\" has been upgraded. Happy Helming!\nNAME: bookshop\nLAST DEPLOYED: Mon Dec 28 09:49:40 2026\nNAMESPACE: default\nSTATUS: deployed\nREVISION: 2\nDESCRIPTION: Upgrade complete\nTEST SUITE: None\n$ kubectl get deployment bookshop\nNAME       READY   UP-TO-DATE   AVAILABLE   AGE\nbookshop   1/1     1            1           36s\n$ helm get values bookshop\nUSER-SUPPLIED VALUES:\nversion: \"2.1\"\n```\n\nCompare what Helm does with the last list:\n\n| Command | Values that Helm uses |\n|---|---|\n| `helm upgrade bookshop ./chart` | The defaults, and your last list |\n| `helm upgrade ... --set version=2.1` | The defaults, and only this value |\n| `helm upgrade ... -f values-prod.yaml` | The defaults, and only this file |\n\nWe ran all three. So the rule has one question: does the command have a value? If yes, the last list does not count.\n\n`STATUS: deployed` does not say that the shop works. It says that the cluster took the files. We gave a version that does not exist, 9.9, and Helm said `deployed` for this one too.",
+   "try": {
+    "title": "Install, and lose five copies",
+    "minutes": 7,
+    "steps": [
+     "Run the first three lines of the box. The shop starts with six copies.",
+     "Run the next three lines. Read the text on the page, the note in the cluster, and your list.",
+     "Run the line with `--set`. This is the command of Sam. Run the line after it, and count to twenty, because an old copy can still answer at first.",
+     "Run the last three lines, and compare them with the first answers."
+    ],
+    "expect": "First `6/6`, the text about free delivery and four values. After the short command `1/1`, `Bookshop 2.1: Welcome` and one value. Helm said `deployed` both times.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "helm install bookshop ./chart -f values-prod.yaml\nkubectl rollout status deployment/bookshop\nkubectl get deployment bookshop\nkubectl exec customers -- python page.py\nkubectl get secrets\nhelm get values bookshop\nhelm upgrade bookshop ./chart --set version=2.1\nkubectl rollout status deployment/bookshop\nkubectl get deployment bookshop\nkubectl exec customers -- python page.py\nhelm get values bookshop"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The three commands and their values are a table.",
+   "q": "What does Helm remember, and why did it not use it?",
+   "next": "How does Sam get his six copies back, and the new version too?",
+   "refs": [
+    {
+     "title": "Helm: helm upgrade",
+     "url": "https://helm.sh/docs/helm/helm_upgrade/",
+     "kind": "docs"
+    },
+    {
+     "title": "Helm: where a release is stored",
+     "url": "https://helm.sh/docs/topics/advanced/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The way back, and the right upgrade",
+   "steps": [
+    21,
+    23
+   ],
+   "still": "22.96",
+   "body": "Go back with the number of the good revision, and then make the upgrade with the full list.\n\n```text\n$ helm rollback bookshop 1\nRollback was a success! Happy Helming!\n$ helm history bookshop\nREVISION  STATUS       DESCRIPTION\n1         superseded   Install complete\n2         superseded   Upgrade complete\n3         deployed     Rollback to 1\n```\n\nThe history has more columns, with the time and the chart. A rollback does not remove revision 2. It writes a new one with the content of revision 1. So you can always see what happened. Helm keeps the last ten revisions, if you do not change this with `--history-max`.\n\nTwo things surprise people:\n\n- A rollback takes back all of the files. The shop has six copies again, and also the old version.\n- It does not touch your files. If `values-prod.yaml` has a mistake, the next upgrade brings it back.\n\nThen change the line `version` in the file, and give the full file:\n\n```text\n$ helm upgrade bookshop ./chart -f values-prod.yaml\nRelease \"bookshop\" has been upgraded. Happy Helming!\nNAME: bookshop\nLAST DEPLOYED: Mon Dec 28 09:53:55 2026\nNAMESPACE: default\nSTATUS: deployed\nREVISION: 4\nDESCRIPTION: Upgrade complete\nTEST SUITE: None\n$ kubectl get deployment bookshop\nNAME       READY   UP-TO-DATE   AVAILABLE   AGE\nbookshop   6/6     6            6           4m53s\n```\n\nWhat if nobody has the file? These are your ways, from the best one to the worst one:\n\n| Way | What it takes | Its danger |\n|---|---|---|\n| Save the list: `helm get values bookshop -o yaml` | The last list, as a file | None, if you read it before you use it |\n| `--reset-then-reuse-values` | New defaults, last list, new value | The settings stand in no file |\n| `--reuse-values` | Old defaults, last list, new value | A new hole stays empty |\n\nWe tested the last row with a new chart. It has a fifth hole, `checkSeconds`, with the default 3:\n\n```text\n$ helm upgrade bookshop ./chart2 --reuse-values --set version=2.0\n$ helm get manifest bookshop | grep periodSeconds\n            periodSeconds:\n```\n\nWith `--reuse-values`, the hole stayed empty, and Kubernetes took its own value, 10. With `--reset-then-reuse-values`, it got the 3.",
+   "try": {
+    "title": "Go back, and do it right",
+    "minutes": 7,
+    "steps": [
+     "Run the first four lines of the box. How many copies are there, and which version?",
+     "Open `values-prod.yaml`, change the version from `\"2.0\"` to `\"2.1\"`, and save it.",
+     "Run the line with `helm template`. Read the number of copies and the version before you go on.",
+     "Run the last five lines. If the page still says 2.0, an old copy answered: run this line again."
+    ],
+    "expect": "After the rollback: six copies, and the page says 2.0. After the upgrade: six copies, 2.1 and the text about free delivery. The history has four lines, and the third one says `Rollback to 1`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "helm history bookshop\nhelm rollback bookshop 1\nkubectl rollout status deployment/bookshop\nkubectl exec customers -- python page.py\nhelm template bookshop ./chart -f values-prod.yaml | grep -E 'replicas|image'\nhelm upgrade bookshop ./chart -f values-prod.yaml\nkubectl rollout status deployment/bookshop\nkubectl get deployment bookshop\nkubectl exec customers -- python page.py\nhelm history bookshop"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The ways without a file are a table.",
+   "q": "How does Sam get his six copies back, and the new version too?",
+   "next": "Is there a way with no holes?",
+   "refs": [
+    {
+     "title": "Helm: helm rollback",
+     "url": "https://helm.sh/docs/helm/helm_rollback/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Kustomize: a small change on top",
+   "steps": [
+    24,
+    26
+   ],
+   "still": "25.96",
+   "body": "Put a small change on a normal file, with no hole and no Helm.\n\n`kubectl` cannot read a template:\n\n```text\n$ kubectl apply -f chart/templates/bookshop.yaml\nerror: error parsing chart/templates/bookshop.yaml: error converting YAML to\nJSON: yaml: invalid map key: map[interface {}]interface\n{}{\".Values.copies\":interface {}(nil)}\n```\n\nIt can read the base of Kustomize, because the base is a normal file with one copy. This is the patch for production:\n\n```yaml overlays/prod/copies.yaml:6\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: bookshop\nspec:\n  replicas: 6\n```\n\n`kind` and `name` say which object the patch is for. All other lines are the change. A second file says what belongs together:\n\n```yaml overlays/prod/kustomization.yaml:2,4\nresources:\n  - ../../base\npatches:\n  - path: copies.yaml\n```\n\nTwo dots mean: one folder up. So `../../base` goes two folders up and then into `base`. A folder with such a file, on top of a base, is an overlay.\n\nFor all four settings of production, the folder `overlays/prod-full` has a patch with three of them, and a short form for the version:\n\n```yaml overlays/prod-full/kustomization.yaml:5-7\nresources:\n  - ../../base\npatches:\n  - path: settings.yaml\nimages:\n  - name: bookshop\n    newTag: \"2.1\"\n```\n\nWe compared its result with the result of Helm for the version 2.1. The two tools gave the same objects to the cluster.\n\nBut they do not do the same after that:\n\n| Question | Helm | Kustomize |\n|---|---|---|\n| Who fills or changes the files? | `helm` | `kubectl`, it is built in |\n| What stays in the cluster? | A note for each revision | Only the objects |\n| The way back | `helm rollback` | The older files from Git |\n| A file goes out of the folder | Its object is deleted | Its object stays |\n\nWe tested the last row with the Service of the shop. After the next `helm upgrade`, it was gone. After the next `kubectl apply -k`, it was still there, and you must delete it by hand.",
+   "try": {
+    "title": "One base, two results",
+    "minutes": 7,
+    "steps": [
+     "Run the first two lines of the box. Which number of copies does each folder give?",
+     "Run the next four lines. The test shop starts in a [namespace](#d39) of its own, a folder for objects in the cluster. So it does not touch the shop of Helm.",
+     "Run the line with `helm list`. Which of the two shops does Helm know?",
+     "Open `overlays/test/kustomization.yaml`, and add the lines of `images` from the file above. Run the last three lines."
+    ],
+    "expect": "6 and 1. The namespace `test` has one copy, and `helm list` has only one line, for the shop in `default`. At the end, the last line says `bookshop:2.1`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl kustomize overlays/prod | grep replicas\nkubectl kustomize overlays/test | grep replicas\nkubectl create namespace test\nkubectl apply -k overlays/test\nkubectl rollout status deployment/bookshop -n test\nkubectl get deployment bookshop -n test\nhelm list --all-namespaces\nkubectl apply -k overlays/test\nkubectl rollout status deployment/bookshop -n test\nkubectl get deployment bookshop -n test -o wide"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The differences between the two tools are a table.",
+   "q": "Is there a way with no holes?",
+   "next": "Which of the two tools do you take?",
+   "refs": [
+    {
+     "title": "Kubernetes: Kustomize",
+     "url": "https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When you need it, dos and don’ts",
+   "steps": [
+    27,
+    29
+   ],
+   "still": "27.96",
+   "body": "Ask who uses the files, and take the smallest tool that is enough.\n\n| Your case | Take | Reason |\n|---|---|---|\n| One app in one place | A plain file | Nothing is there two times |\n| Your own app in two or three places | Kustomize | Normal files, and small changes |\n| Other people install your app | Helm | A package with a version and a list |\n| You install a program of other people | Helm, if they give a chart | You write only your list |\n\nYou can meet both in one cluster. But give each object to one tool only, or one tool stops at the changes of the other one.\n\nDo this:\n\n- Keep one list for each place in Git, and give the full list with each upgrade.\n- Look first: `helm template`, or `helm get values` for a release that is there.\n- Write down which version of a chart you install, with `--version`. If not, the newest one comes.\n\nDo not do this:\n\n- Do not use `--set` for production. No file shows the value to the next person.\n- Do not put a password into the list. Then it stands in Git, and in the note of each revision.\n- Do not trust the word `deployed`. Look at the copies too.\n\nHelm can also refuse a wrong name. A file with the name `values.schema.json` in the chart says which names and which kinds of values are allowed. This is what it said to a list with a large C:\n\n```text\n$ helm upgrade bookshop ./chart -f values-typo.yaml\nError: UPGRADE FAILED: values don't meet the specifications of the schema(s)\n  in the following chart(s):\nbookshop:\n- at '': additional properties 'Copies' not allowed\n```\n\nKubernetes did not see this list at all. Helm stopped before it sent anything.",
+   "try": {
+    "title": "Let Helm refuse a wrong name",
+    "minutes": 5,
+    "steps": [
+     "Run the first line of the box. The value has the name `Copies`, with a large C. Read the number.",
+     "Run the second line. It copies the list of the permitted names into the chart.",
+     "Run the third line. It is the same command as the first one.",
+     "Run the last two lines. The correct list still works.",
+     "Then think of your own team: is there a release with a `--set` in a script? If yes, write this value into a file."
+    ],
+    "expect": "First `replicas: 1` and no error, because `Copies` fills no hole. With the list of names, Helm stops with an error that names `Copies`. With `values-prod.yaml`, it prints 6.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "helm template bookshop ./chart --set Copies=6 | grep replicas\ncp check/values.schema.json chart/\nhelm template bookshop ./chart --set Copies=6\nhelm template bookshop ./chart -f values-prod.yaml | grep replicas\nhelm upgrade bookshop ./chart -f values-prod.yaml"
+    }
+   },
+   "no_figure": "The choice is a table, and two lists of rules have no relation to draw.",
+   "q": "Which of the two tools do you take?",
+   "next": "The files are right now, and still a Pod can refuse to start. Where do you look first? [Find the fault in Kubernetes](#d46) shows it.",
+   "refs": [
+    {
+     "title": "Helm: a schema for the values",
+     "url": "https://helm.sh/docs/topics/charts/#schema-files",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 2,
+ "analogy": "The film compares the chart with a kitchen from a catalogue. The standard kitchen is the chart with its defaults, and the form with your wishes is the values file. An empty line on the form means: take the standard. Some years later, you order the kitchen again and fill only one line, blue doors. You get blue doors, one drawer and a small oven.\n\nThis picture stops at one place. A kitchen shop calls you when most lines are empty. Helm does not call.",
+ "in_your_world": "Look for this fault in three places. The first is a script of a pipeline with `helm upgrade --set`. The second is a release that a person repaired by hand at night. The third is a chart that two teams use. The first sign is often small: a text on a page that is gone, or a limit that is lower than before. In a review, ask one question for each release: which file has its values, and is it in Git?",
+ "mistake": "The usual mistake after such a fault is to repair the number by hand, with `kubectl scale --replicas=6`. The customers can order again. But the note of Helm still has the wrong list, and no file has the right one.\n\nAnd the repair stays in the way. The number now belongs to `kubectl`. If a later list has a different number, Helm stops: `UPGRADE FAILED: conflict occurred`. In our test, `helm rollback` stopped in the same way. Only with `--force-conflicts` did Helm write its number again.\n\nSo do not touch the number by hand. Go back with `helm rollback` first, and then repair the list.",
+ "compare": {
+  "title": "Three ways to write one app for two places",
+  "head": [
+   "",
+   "Plain files",
+   "Helm",
+   "Kustomize"
+  ],
+  "rows": [
+   [
+    "The equal lines",
+    "Two times",
+    "One time, with holes",
+    "One time, normal"
+   ],
+   [
+    "The difference",
+    "In the full file",
+    "On a list of values",
+    "In a patch"
+   ],
+   [
+    "A setting that nobody planned",
+    "Change the file",
+    "The chart needs a new hole",
+    "A new patch"
+   ],
+   [
+    "Memory of old states",
+    "Git",
+    "Revisions in the cluster, and Git",
+    "Git"
+   ],
+   [
+    "For other people",
+    "Copy the files",
+    "A package with a version",
+    "Copy the base"
+   ]
+  ],
+  "note": "All three end with the same thing: finished files for the API server. The cluster runs them in the same way."
+ },
+ "worked": {
+  "title": "The full list is there, and still one copy",
+  "steps": [
+   {
+    "say": "A teammate writes the list new, and gives the full file with `-f`. Still, the shop has one copy. The rule of this lesson was not broken. So what is it?",
+    "code": "$ kubectl get deployment bookshop\nNAME       READY   UP-TO-DATE   AVAILABLE   AGE\nbookshop   1/1     1            1           12m",
+    "lang": "text"
+   },
+   {
+    "say": "First question: which list does the release have? All four lines are there, and there is a 6. This is why the fault is hard to see.",
+    "code": "$ helm get values bookshop\nUSER-SUPPLIED VALUES:\nCopies: 6\nmemory: 256Mi\ntext: Free delivery for books\nversion: \"2.1\"",
+    "lang": "text"
+   },
+   {
+    "say": "Second question: which files did Helm send? `helm get manifest` prints them. The file says 1. So the 6 is on the list, but it did not come into the hole.",
+    "code": "$ helm get manifest bookshop | grep replicas\n  replicas: 1",
+    "lang": "text"
+   },
+   {
+    "say": "Now compare the name in the hole with the name on the list. The hole asks for `copies`, and the list has `Copies`. For Helm, these are two different names. The first one keeps its default, and the second one fills nothing.",
+    "code": "$ grep replicas chart/templates/bookshop.yaml\n  replicas: {{ .Values.copies }}",
+    "lang": "text"
+   },
+   {
+    "say": "The repair is one letter in the file, and one more upgrade. And the next time? With `values.schema.json` in the chart, Helm stops at such a name. The last box of this page shows it."
+   }
+  ]
+ },
+ "lab": {
+  "title": "A chart for the gift shop",
+  "minutes": 25,
+  "files": [
+   "labs/bookshop-chart/task/gifts-test.yaml",
+   "labs/bookshop-chart/task/gifts-prod.yaml"
+  ],
+  "run": "diff task/gifts-test.yaml task/gifts-prod.yaml",
+  "steps": [
+   "Use the cluster of the boxes. Run the command above, and write down the values that are different.",
+   "Make a folder `gifts` with `Chart.yaml`, `values.yaml` and `templates/gifts.yaml`. Each different value gets a hole, and the version too. The defaults are the values of the test.",
+   "Write `gifts-prod-values.yaml` for production. Compare the results with the two old files, as in the box \"Look at the finished file\".",
+   "Install the shop with the name `gifts` and the list for production. Then bring version 2.1, and keep all other values.",
+   "Go back to the first revision, and read the history."
+  ],
+  "hints": [
+   "Four values are different, so with the version you need five holes.",
+   "Is there `value: \"true\"` in your result, and `\"on\"` in the old file? YAML reads `on` with no quotes as yes or no, not as a word.",
+   "Compare with `helm template gifts ./gifts -f gifts-prod-values.yaml | diff - task/gifts-prod.yaml`."
+  ],
+  "done_when": "Both comparisons show only `---`, `# Source` and perhaps an empty line. After the upgrade, `kubectl get deployment gifts -o wide` shows `4/4` and `bookshop:2.1`. After the rollback, it shows `bookshop:2.0`, and `helm history gifts` has three lines. At the end, remove the cluster: `kind delete cluster --name bookshop`."
+ },
+ "drill": {
+  "title": "Write the hole, the list and the command",
+  "minutes": 4,
+  "prompt": "Close this page. A mail service has the line `image: mail:3.4` in its template and the release `mail`. The chart is in the folder `mail-chart`, and the values of production are in `mail-prod.yaml`.\n\nWrite three things. First, the line of the template with a hole for the version. Second, the line of the list for version 3.5. Third, the command for a safe upgrade. Then compare them with the answer.",
+  "answer": {
+   "lang": "yaml",
+   "src": "# in the template\nimage: mail:{{ .Values.version }}\n\n# in mail-prod.yaml, with quotes\nversion: \"3.5\"\n\n# the command, always with the full list\n# helm upgrade mail ./mail-chart -f mail-prod.yaml"
+  }
+ },
+ "recap": [
+  "A template is a text with holes, and the values are the list that fills them.",
+  "A chart is a folder with templates, defaults, a name and a version. An installed chart with a name is a release.",
+  "Helm begins with the defaults, writes your file over them, and then each value of `--set`.",
+  "If an upgrade has any value, the last list does not count. So give the full file each time.",
+  "`helm rollback` sends the files of an old revision again, as a new revision.",
+  "Kustomize puts small changes on a normal file. It writes no note, so the way back is Git."
+ ],
+ "quiz": [
+  {
+   "q": "A release has six copies from `values-prod.yaml`. You run `helm upgrade bookshop ./chart` with no value and no file. The default of the chart is one copy. How many copies are there after it?",
+   "options": [
+    "One",
+    "Six",
+    "None",
+    "Helm stops with an error"
+   ],
+   "answer": 1,
+   "why": "With no value in the command, Helm takes the last list again. Only a command with a value makes it forget this list."
+  },
+  {
+   "q": "`helm get values` shows `Copies: 6`, but the shop has one copy. What do you compare first?",
+   "options": [
+    "The two versions of Helm",
+    "The memory limit with the use",
+    "The name on the list with the name in the template",
+    "The number of servers"
+   ],
+   "answer": 2,
+   "why": "A name that no template uses fills no hole, and Helm says nothing. Here the template asks for `copies` with a small c."
+  },
+  {
+   "q": "Revision 1 is good, 2 and 3 are bad. You run `helm rollback shop 1`. What does the history show?",
+   "options": [
+    "Only revision 1",
+    "Revisions 1, 2, 3 and a new 4",
+    "Revisions 2 and 3 are deleted",
+    "Revision 1 two times"
+   ],
+   "answer": 1,
+   "why": "A rollback is a new revision with the content of an old one. The bad ones stay in the list as a record."
+  },
+  {
+   "q": "Your team has one app of its own, for test and production. The difference is the number of copies and one text. Nobody else installs it. Which is the smallest tool that is enough?",
+   "options": [
+    "A chart in a public store",
+    "Two full files",
+    "A new cluster",
+    "Kustomize with one base and two overlays"
+   ],
+   "answer": 3,
+   "why": "The base stays a normal file, and each overlay has only its difference. Two full files have the equal lines two times, and one of them gets forgotten."
+  },
+  {
+   "q": "A Deployment has six Pods, and you delete one of them by hand. What happens?",
+   "from": "d40",
+   "options": [
+    "Five Pods stay",
+    "The Deployment starts a rollout",
+    "A new Pod comes, because the plan says six",
+    "Helm writes a new revision"
+   ],
+   "answer": 2,
+   "why": "The number stands in the plan, and Kubernetes repairs the difference. This is also why the wrong number in the plan was the fault here, and not a lost Pod."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Template",
+   "plain": "A file with holes. Helm fills the holes and gives out a normal file."
+  },
+  {
+   "term": "Values",
+   "plain": "The list with names and values that fills the holes of a chart."
+  },
+  {
+   "term": "Chart",
+   "plain": "A folder with templates, default values, a name and a version: the package of an app for Kubernetes."
+  },
+  {
+   "term": "Default",
+   "plain": "The value that counts when nobody gives a different one."
+  },
+  {
+   "term": "Release (Helm)",
+   "plain": "One installation of a chart in a cluster, with a name."
+  },
+  {
+   "term": "Revision",
+   "plain": "The number of one state of a release. Each installation, upgrade and rollback makes a new one."
+  },
+  {
+   "term": "Base",
+   "plain": "In Kustomize: a folder with normal files that all places share."
+  },
+  {
+   "term": "Overlay and patch",
+   "plain": "An overlay is the folder for one place. It names the base and its patches, the small pieces that change it."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "helm template NAME ./chart -f values-prod.yaml",
+   "what": "Print the finished files. Nothing goes to the cluster."
+  },
+  {
+   "cmd": "helm install NAME ./chart -f values-prod.yaml",
+   "what": "Install a chart with a name and your list."
+  },
+  {
+   "cmd": "helm upgrade NAME ./chart -f values-prod.yaml",
+   "what": "Change a release. Give the full list each time."
+  },
+  {
+   "cmd": "helm get values NAME",
+   "what": "Show the list of the release. With `--all`, also the defaults."
+  },
+  {
+   "cmd": "helm get manifest NAME",
+   "what": "Show the finished files that Helm sent."
+  },
+  {
+   "cmd": "helm history NAME",
+   "what": "Show the revisions."
+  },
+  {
+   "cmd": "helm rollback NAME 1",
+   "what": "Send the files of revision 1 again."
+  },
+  {
+   "cmd": "helm uninstall NAME",
+   "what": "Delete all objects of a release, and its notes."
+  },
+  {
+   "cmd": "kubectl kustomize overlays/prod",
+   "what": "Print the finished files of an overlay."
+  },
+  {
+   "cmd": "kubectl apply -k overlays/prod",
+   "what": "Send them to the cluster."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate says: \"I changed only the version. Helm must have a bug, because it also changed the number of copies.\" What do you answer? Explain it with the bookshop.",
+  "answer": "It is no bug. Helm fills the holes of the chart with a list. It begins with the defaults of the chart, and there the number of copies is one. At the installation, you gave a file with a six, and it was written over the one. In your last command, you gave only the version. Helm read this as your full list. So the version was written over its default, and the copies kept the one. Helm still has the old list in the cluster, in revision 1. So go back with `helm rollback`, write the version into the file, and give the full file with the upgrade."
+ },
+ "interview": [
+  {
+   "q": "How does Helm build the values for an upgrade?",
+   "a": "It begins with `values.yaml` of the chart. Then it writes the files from `-f` over it, in their order, and then `--set`. The later one wins.\n\nThe last list of the release counts only if the command has no value at all, or with a switch such as `--reset-then-reuse-values`. So I keep one file for each environment in Git, and I give it with each upgrade."
+  },
+  {
+   "q": "Helm or Kustomize: how do you choose?",
+   "a": "I ask who uses the files. For a program that other people install, I take Helm: a package with a version and a clear list of settings. For our own service in two or three environments, I prefer Kustomize, because the base is normal YAML and each overlay shows only the difference. Helm also gives revisions and deletes objects that leave the chart. With Kustomize, I leave this to Git and to a tool such as Argo CD."
+  },
+  {
+   "q": "`helm upgrade` says `deployed`, but the app is broken. How is this possible?",
+   "a": "`deployed` means that the cluster took the files. Without `--wait`, Helm does not look if the new Pods get ready. In our test, an image that does not exist also gave `deployed`. In a pipeline, I use `--rollback-on-failure`, so Helm waits and goes back if the new Pods do not get ready in time. And I look at the finished files before the upgrade, because no switch finds a wrong number of copies."
+  },
+  {
+   "q": "Where does Helm keep its state, and why is this important?",
+   "a": "In Secrets in the namespace of the release, one for each revision. They have the chart, the values and the finished files. So each person or pipeline with access to the cluster sees the same history. It also means that a password in the values stands there and in the Git file. So I give the chart only the name of a Secret that exists already."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "[Settings: ConfigMap and Secret](#d42) had an open question. The Deployment does not see a changed list, because only the name of the list stands in its template. Both tools of this lesson can solve this.\n\nKustomize can make the list itself and give it a name from its content. We changed a price from 4 to 6, and looked at the name:\n\n```text\nDELIVERY_PRICE: \"4\"    name: shop-config-tdf9c84mcm\nDELIVERY_PRICE: \"6\"    name: shop-config-299cbg48th\n```\n\nIt writes the new name into the Deployment too. So the Pod template changes, and new copies come alone. In the file, this has the name `configMapGenerator`.\n\nA Helm chart does it with a fingerprint: a number that is calculated from the text of the list. The chart writes it as a note into the Pod template. This line is in many charts:\n\n```yaml\nchecksum/config: {{ include (print $.Template.BasePath\n  \"/config.yaml\") . | sha256sum }}\n```\n\n`include` takes the finished text of another template, and `sha256sum` calculates the number. A new text gives a new number.\n\nA second question: can the chart refuse a missing value, in place of a default? Yes, with `required`. For the number of copies, this is a good protection against the fault of Sam:\n\n```text\n$ helm template bookshop ./chart --set version=2.1\nError: execution error at (bookshop/templates/bookshop.yaml:6:15):\nwrite the number of copies\n```\n\nNow the short command stops, and nothing changes in the cluster. The price: each person must give the number, also for a test on a laptop.\n\nA third one: what if an [autoscaler](#d43) sets the number of copies? Then the chart must not write `replicas` at all, or each upgrade sets the number back. Many charts have an `if` around this line: a template can leave a line out when a value says so.\n\nAnd a fourth one: this chart has the fixed name `bookshop` for its objects. So you cannot install it two times in one namespace. We tried it in two namespaces, and it works. Charts for many people use the name of the release in the names of the objects: `{{ .Release.Name }}`."
+ },
+ "sources": [
+  {
+   "title": "Helm: helm upgrade",
+   "url": "https://helm.sh/docs/helm/helm_upgrade/"
+  },
+  {
+   "title": "Helm: how to use it",
+   "url": "https://helm.sh/docs/intro/using_helm/"
+  },
+  {
+   "title": "Helm: charts, values and schemas",
+   "url": "https://helm.sh/docs/topics/charts/"
+  },
+  {
+   "title": "Helm: where a release is stored",
+   "url": "https://helm.sh/docs/topics/advanced/"
+  },
+  {
+   "title": "Kubernetes: Kustomize",
+   "url": "https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. Sam is at the left with his laptop, and behind him stands the chart with its defaults. The API server is in the middle. At the right are the list of Sam for production and the notes of Helm in the cluster. Below are two servers with six copies of the shop, and with one copy after the short command.",
+  "legend": [
+   [
+    "a command",
+    "req"
+   ],
+   [
+    "the files",
+    "mine"
+   ],
+   [
+    "an order",
+    "msg"
+   ],
+   [
+    "an answer",
+    "back"
+   ],
+   [
+    "a new note",
+    "write"
+   ],
+   [
+    "a copy goes",
+    "kill"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -275,
+    -166,
+    550,
+    374
+   ],
+   "phone": [
+    -207,
+    -194,
+    414,
+    400
+   ]
+  },
+  "slots": {
+   "sam": {
+    "wide": [
+     -210,
+     20
+    ],
+    "phone": [
+     -140,
+     27
+    ]
+   },
+   "chart": {
+    "wide": [
+     -112,
+     -147
+    ],
+    "phone": [
+     -60,
+     -164
+    ]
+   },
+   "base": {
+    "wide": [
+     -112,
+     -147
+    ],
+    "phone": [
+     -60,
+     -164
+    ]
+   },
+   "post": {
+    "wide": [
+     0,
+     101
+    ],
+    "phone": [
+     0,
+     101
+    ]
+   },
+   "conf": {
+    "wide": [
+     112,
+     -147
+    ],
+    "phone": [
+     70,
+     -164
+    ]
+   },
+   "plan": {
+    "wide": [
+     210,
+     32
+    ],
+    "phone": [
+     140,
+     39
+    ]
+   },
+   "ftest": {
+    "wide": [
+     -112,
+     -147
+    ],
+    "phone": [
+     -60,
+     -164
+    ]
+   },
+   "result": {
+    "wide": [
+     210,
+     32
+    ],
+    "phone": [
+     140,
+     39
+    ]
+   },
+   "fprod": {
+    "wide": [
+     210,
+     32
+    ],
+    "phone": [
+     140,
+     39
+    ]
+   },
+   "patch": {
+    "wide": [
+     210,
+     32
+    ],
+    "phone": [
+     140,
+     39
+    ]
+   },
+   "notes": {
+    "wide": [
+     210,
+     32
+    ],
+    "phone": [
+     140,
+     39
+    ]
+   },
+   "n1": {
+    "wide": [
+     -140,
+     180
+    ],
+    "phone": [
+     -126,
+     175
+    ]
+   },
+   "n2": {
+    "wide": [
+     140,
+     180
+    ],
+    "phone": [
+     126,
+     175
+    ]
+   }
+  },
+  "things": {
+   "post": {
+    "kind": "CommandPost",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "API server",
+    "opts": {
+     "on": "api"
+    }
+   },
+   "pl": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -2
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "pc": {
+    "kind": "LinkPoint",
+    "at": [
+     -2,
+     0
+    ],
+    "phone": [
+     -2,
+     0
+    ]
+   },
+   "pd": {
+    "kind": "LinkPoint",
+    "at": [
+     2,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "p1": {
+    "kind": "LinkPoint",
+    "at": [
+     1,
+     0
+    ],
+    "phone": [
+     1,
+     0
+    ]
+   },
+   "p2": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -1
+    ],
+    "phone": [
+     0,
+     -1
+    ]
+   },
+   "sam": {
+    "kind": "Person",
+    "at": [
+     -13,
+     -2
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Sam",
+    "opts": {
+     "role": "engineer",
+     "cut": "short",
+     "hair": "#4A3325",
+     "shirt": "#6F8F6B",
+     "wears": "jumper",
+     "skin": "light",
+     "face": "right",
+     "hold": "laptop",
+     "beard": true
+    }
+   },
+   "chart": {
+    "kind": "Form",
+    "at": [
+     -10,
+     2
+    ],
+    "phone": [
+     -10,
+     6
+    ],
+    "name": "The chart",
+    "tag": "over",
+    "opts": {
+     "scale": 1.35,
+     "rows": [
+      {},
+      {}
+     ]
+    }
+   },
+   "conf": {
+    "kind": "Form",
+    "at": [
+     -2,
+     10
+    ],
+    "phone": [
+     -6,
+     10
+    ],
+    "name": "The list",
+    "tag": "over",
+    "opts": {
+     "scale": 1.35,
+     "rows": [
+      {},
+      {}
+     ]
+    }
+   },
+   "base": {
+    "kind": "Form",
+    "at": [
+     -10,
+     2
+    ],
+    "phone": [
+     -10,
+     6
+    ],
+    "name": "The base",
+    "tag": "over",
+    "opts": {
+     "scale": 1.35,
+     "rows": [
+      {},
+      {}
+     ]
+    }
+   },
+   "patch": {
+    "kind": "Form",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "The patch",
+    "opts": {
+     "scale": 1.35,
+     "rows": [
+      {}
+     ]
+    }
+   },
+   "plan": {
+    "kind": "Form",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "The plan",
+    "opts": {
+     "scale": 1.35,
+     "rows": [
+      {},
+      {}
+     ]
+    }
+   },
+   "ftest": {
+    "kind": "Form",
+    "at": [
+     -10,
+     2
+    ],
+    "phone": [
+     -10,
+     6
+    ],
+    "name": "Test file",
+    "tag": "over",
+    "opts": {
+     "scale": 1.35,
+     "rows": [
+      {},
+      {}
+     ]
+    }
+   },
+   "result": {
+    "kind": "Form",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "The result",
+    "opts": {
+     "scale": 1.35,
+     "rows": [
+      {},
+      {}
+     ]
+    }
+   },
+   "fprod": {
+    "kind": "Form",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "Live file",
+    "opts": {
+     "scale": 1.35,
+     "rows": [
+      {},
+      {}
+     ]
+    }
+   },
+   "notes": {
+    "kind": "Ledger",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "Notes",
+    "opts": {
+     "rows": 1
+    }
+   },
+   "n1": {
+    "kind": "ClusterNode",
+    "at": [
+     1,
+     -11
+    ],
+    "phone": [
+     1,
+     -10
+    ],
+    "name": "web-1"
+   },
+   "n2": {
+    "kind": "ClusterNode",
+    "at": [
+     11,
+     -1
+    ],
+    "phone": [
+     10,
+     -1
+    ],
+    "name": "web-2"
+   }
+  },
+  "links": {
+   "sam": [
+    "sam",
+    "pl",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "notes": [
+    "pd",
+    "notes",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "n1": [
+    "p1",
+    "n1",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "n2": [
+    "p2",
+    "n2",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "One healthy copy, and a long queue",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "n1",
+     "n2",
+     "plan"
+    ],
+    "set": {
+     "plan": {
+      "rows": [
+       {
+        "label": "copies: 6"
+       },
+       {
+        "label": "ver: 2.0"
+       }
+      ]
+     },
+     "n1": {
+      "pods": [
+       "on",
+       "on",
+       "on"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [
+       "on",
+       "on",
+       "on"
+      ],
+      "kubelet": true
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Before the command, six copies share the orders.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "notes": [
+       [
+        "n1",
+        "3 copies",
+        "mint"
+       ],
+       [
+        "n2",
+        "3 copies",
+        "mint"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Then Sam sends one short command with the new version.",
+      "mark": [
+       "sam"
+      ],
+      "move": [
+       [
+        "sam",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "one short command",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "solid",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Now one copy is left on web-1, and it is healthy.",
+      "voice": "Now one copy is left on web one, and it is healthy.",
+      "mark": [
+       "n1"
+      ],
+      "move": [
+       [
+        "n1",
+        "msg"
+       ],
+       [
+        "n2",
+        "kill"
+       ]
+      ],
+      "notes": [
+       [
+        "n1",
+        "1 copy",
+        "danger"
+       ],
+       [
+        "n2",
+        "no copy",
+        "danger"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "new"
+        ],
+        "kubelet": true
+       },
+       "n2": {
+        "pods": [],
+        "kubelet": true
+       },
+       "plan": {
+        "rows": [
+         {
+          "label": "copies: 1"
+         },
+         {
+          "label": "ver: 2.1"
+         }
+        ]
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "n1": "solid",
+       "n2": "solid"
+      }
+     },
+     {
+      "say": "But four orders come in a second, and it completes two.",
+      "mark": [
+       "n1"
+      ],
+      "notes": [
+       [
+        "n1",
+        "after 60 s: 1 minute",
+        "danger"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Kubernetes reports no fault, because the plan wants one copy.",
+      "mark": [
+       "post",
+       "plan"
+      ],
+      "notes": [
+       [
+        "post",
+        "READY 1/1",
+        "sand"
+       ],
+       [
+        "plan",
+        "copies: 1",
+        "danger"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "Kubernetes compares with the plan, and the plan was wrong."
+    ],
+    "part": 0
+   },
+   {
+    "title": "The same line stands in two files",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "n1",
+     "n2",
+     "ftest",
+     "fprod"
+    ],
+    "set": {
+     "ftest": {
+      "rows": [
+       {
+        "label": "copies: 1"
+       },
+       {
+        "label": "ver: 2.0"
+       }
+      ]
+     },
+     "fprod": {
+      "rows": [
+       {
+        "label": "copies: 6"
+       },
+       {
+        "label": "ver: 2.0"
+       }
+      ]
+     },
+     "n1": {
+      "pods": [
+       "on",
+       "on",
+       "on"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [
+       "on",
+       "on",
+       "on"
+      ],
+      "kubelet": true
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Before Helm, Sam has two full files: for the test and for production.",
+      "mark": [
+       "sam"
+      ],
+      "notes": [
+       [
+        "sam",
+        "two files",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Each one has 25 lines, and only three of them are different.",
+      "voice": "Each one has twenty-five lines, and only three of them are different.",
+      "mark": [
+       "ftest",
+       "fprod"
+      ],
+      "notes": [
+       [
+        "ftest",
+        "copies: 1",
+        "sand"
+       ],
+       [
+        "fprod",
+        "copies: 6",
+        "sand"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "He changes a line for the test, and he forgets the other file.",
+      "mark": [
+       "ftest"
+      ],
+      "notes": [
+       [
+        "ftest",
+        "a new line",
+        "violet"
+       ],
+       [
+        "fprod",
+        "forgotten",
+        "danger"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Kubernetes takes both files, and nobody gets a warning.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "sam",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "no warning",
+        "danger"
+       ]
+      ],
+      "links": {
+       "sam": "solid",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A line that stands in two places gets different one day."
+    ],
+    "part": 1
+   },
+   {
+    "title": "A list fills the hole",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "n1",
+     "n2",
+     "chart",
+     "conf",
+     "result"
+    ],
+    "set": {
+     "n1": {
+      "pods": [],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [],
+      "kubelet": true
+     },
+     "result": {
+      "rows": [
+       {},
+       {}
+      ]
+     },
+     "chart": {
+      "rows": [
+       {
+        "label": "copies: ?"
+       },
+       {}
+      ]
+     },
+     "conf": {
+      "rows": [
+       {
+        "label": "copies: 6"
+       },
+       {}
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "The template has the line of the copies, with a hole for the number.",
+      "mark": [
+       "chart"
+      ],
+      "notes": [
+       [
+        "chart",
+        "replicas: a hole",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "The number stands on a list: copies, 6.",
+      "voice": "The number stands on a list, copies, six.",
+      "mark": [
+       "conf"
+      ],
+      "notes": [
+       [
+        "conf",
+        "copies: 6",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "On the laptop, Helm puts the 6 into the hole and prints the line.",
+      "voice": "On the laptop, Helm puts the six into the hole and prints the line.",
+      "mark": [
+       "sam",
+       "result"
+      ],
+      "notes": [
+       [
+        "sam",
+        "helm template",
+        "violet"
+       ],
+       [
+        "result",
+        "replicas: 6",
+        "mint"
+       ]
+      ],
+      "set": {
+       "result": {
+        "rows": [
+         {
+          "label": "replicas: 6"
+         },
+         {}
+        ]
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Nothing goes to the cluster here, so a try costs nothing.",
+      "mark": [
+       "post"
+      ],
+      "notes": [
+       [
+        "post",
+        "nothing comes",
+        "sand"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "One text with a hole fits all shops."
+    ],
+    "part": 2
+   },
+   {
+    "title": "Your list goes over the defaults",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "n1",
+     "n2",
+     "chart",
+     "conf",
+     "result"
+    ],
+    "set": {
+     "n1": {
+      "pods": [],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [],
+      "kubelet": true
+     },
+     "result": {
+      "rows": [
+       {},
+       {}
+      ]
+     },
+     "chart": {
+      "rows": [
+       {
+        "label": "copies: 1"
+       },
+       {
+        "label": "ver: 2.0"
+       }
+      ]
+     },
+     "conf": {
+      "rows": [
+       {
+        "label": "copies: 6"
+       },
+       {
+        "label": "ver: 2.0"
+       }
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "The chart has a default for each hole: one copy, version 2.0.",
+      "voice": "The chart has a default for each hole, one copy, version two point zero.",
+      "mark": [
+       "chart"
+      ],
+      "notes": [
+       [
+        "chart",
+        "defaults",
+        "sand"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Production has a list of its own, and it says six copies.",
+      "mark": [
+       "conf"
+      ],
+      "notes": [
+       [
+        "conf",
+        "values-prod.yaml",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Helm begins with the defaults, and then writes the list over them.",
+      "mark": [
+       "chart",
+       "conf"
+      ],
+      "notes": [
+       [
+        "result",
+        "the list wins",
+        "mint"
+       ]
+      ],
+      "set": {
+       "result": {
+        "rows": [
+         {
+          "label": "copies: 6"
+         },
+         {
+          "label": "ver: 2.0"
+         }
+        ]
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Sam reads the finished file before he sends it.",
+      "mark": [
+       "sam",
+       "result"
+      ],
+      "notes": [
+       [
+        "sam",
+        "helm template",
+        "violet"
+       ],
+       [
+        "result",
+        "6 copies, no hole",
+        "mint"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Look at the result with helm template before each upgrade."
+    ],
+    "part": 3
+   },
+   {
+    "title": "One new value replaces the list",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "n1",
+     "n2",
+     "chart",
+     "conf",
+     "notes"
+    ],
+    "set": {
+     "n1": {
+      "pods": [],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [],
+      "kubelet": true
+     },
+     "chart": {
+      "rows": [
+       {
+        "label": "copies: 1"
+       },
+       {
+        "label": "ver: 2.0"
+       }
+      ]
+     },
+     "conf": {
+      "rows": [
+       {
+        "label": "copies: 6"
+       },
+       {
+        "label": "ver: 2.0"
+       }
+      ]
+     },
+     "notes": {
+      "rows": 0
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Sam installs the chart with his list, and six copies start.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "move": [
+       [
+        "sam",
+        "mine"
+       ],
+       [
+        "n1",
+        "msg",
+        900
+       ],
+       [
+        "n2",
+        "msg",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "n1",
+        "3 copies",
+        "mint"
+       ],
+       [
+        "n2",
+        "3 copies",
+        "mint"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "on",
+         "on",
+         "on"
+        ],
+        "kubelet": true
+       },
+       "n2": {
+        "pods": [
+         "on",
+         "on",
+         "on"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "sam": "solid",
+       "notes": "dashed",
+       "n1": "solid",
+       "n2": "solid"
+      }
+     },
+     {
+      "say": "Helm writes a note into the cluster: revision 1, with the full list.",
+      "voice": "Helm writes a note into the cluster, revision one, with the full list.",
+      "mark": [
+       "notes"
+      ],
+      "move": [
+       [
+        "notes",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "notes",
+        "1: the full list",
+        "mint"
+       ]
+      ],
+      "set": {
+       "notes": {
+        "rows": 1
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "notes": "solid",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Weeks later, Sam gives an upgrade with only the new version.",
+      "mark": [
+       "sam"
+      ],
+      "move": [
+       [
+        "sam",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "--set version=2.1",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "solid",
+       "notes": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Helm takes this as the full list, so the copies get the default.",
+      "mark": [
+       "chart"
+      ],
+      "move": [
+       [
+        "notes",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "chart",
+        "copies: 1",
+        "danger"
+       ],
+       [
+        "notes",
+        "2: one line",
+        "danger"
+       ]
+      ],
+      "set": {
+       "notes": {
+        "rows": 2
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "notes": "solid",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Five copies go away, and Helm answers: deployed.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "move": [
+       [
+        "n1",
+        "msg"
+       ],
+       [
+        "n2",
+        "kill"
+       ]
+      ],
+      "notes": [
+       [
+        "n1",
+        "1 copy",
+        "danger"
+       ],
+       [
+        "n2",
+        "no copy",
+        "danger"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "new"
+        ],
+        "kubelet": true
+       },
+       "n2": {
+        "pods": [],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "notes": "dashed",
+       "n1": "solid",
+       "n2": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "The old list is still in note 1, but Helm does not open it."
+    ],
+    "part": 4
+   },
+   {
+    "title": "Go back, then give the full list",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "n1",
+     "n2",
+     "chart",
+     "conf",
+     "notes"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "new"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [],
+      "kubelet": true
+     },
+     "chart": {
+      "rows": [
+       {
+        "label": "copies: 1"
+       },
+       {
+        "label": "ver: 2.0"
+       }
+      ]
+     },
+     "conf": {
+      "rows": [
+       {
+        "label": "copies: 6"
+       },
+       {
+        "label": "ver: 2.0"
+       }
+      ]
+     },
+     "notes": {
+      "rows": 2
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Sam goes back to revision 1, and Helm sends its files again.",
+      "voice": "Sam goes back to revision one, and Helm sends its files again.",
+      "mark": [
+       "sam",
+       "notes"
+      ],
+      "move": [
+       [
+        "sam",
+        "req"
+       ],
+       [
+        "notes",
+        "back",
+        900,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "helm rollback",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "solid",
+       "notes": "solid",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Six copies are back, with the old version 2.0.",
+      "voice": "Six copies are back, with the old version two point zero.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "move": [
+       [
+        "n1",
+        "msg"
+       ],
+       [
+        "n2",
+        "msg"
+       ],
+       [
+        "notes",
+        "write",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "n1",
+        "6 copies, 2.0",
+        "sand"
+       ],
+       [
+        "notes",
+        "3: rollback to 1",
+        "sand"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "on",
+         "on",
+         "on"
+        ],
+        "kubelet": true
+       },
+       "n2": {
+        "pods": [
+         "on",
+         "on",
+         "on"
+        ],
+        "kubelet": true
+       },
+       "notes": {
+        "rows": 3
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "notes": "solid",
+       "n1": "solid",
+       "n2": "solid"
+      }
+     },
+     {
+      "say": "Now he writes the new version into his list.",
+      "mark": [
+       "conf"
+      ],
+      "notes": [
+       [
+        "conf",
+        "version: 2.1",
+        "violet"
+       ]
+      ],
+      "set": {
+       "conf": {
+        "rows": [
+         {
+          "label": "copies: 6"
+         },
+         {
+          "label": "ver: 2.1"
+         }
+        ]
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "notes": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "He gives the full list with the upgrade, so nothing is lost.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "move": [
+       [
+        "sam",
+        "mine"
+       ],
+       [
+        "n1",
+        "msg",
+        900
+       ],
+       [
+        "n2",
+        "msg",
+        900
+       ],
+       [
+        "notes",
+        "write",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "the full list",
+        "violet"
+       ],
+       [
+        "n1",
+        "6 copies, 2.1",
+        "mint"
+       ],
+       [
+        "notes",
+        "4: the full list",
+        "mint"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "new",
+         "new",
+         "new"
+        ],
+        "kubelet": true
+       },
+       "n2": {
+        "pods": [
+         "new",
+         "new",
+         "new"
+        ],
+        "kubelet": true
+       },
+       "notes": {
+        "rows": 4
+       }
+      },
+      "links": {
+       "sam": "solid",
+       "notes": "solid",
+       "n1": "solid",
+       "n2": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Give the full list with each upgrade."
+    ],
+    "part": 5
+   },
+   {
+    "title": "A small change on a normal file",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "n1",
+     "n2",
+     "base",
+     "patch"
+    ],
+    "set": {
+     "n1": {
+      "pods": [],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [],
+      "kubelet": true
+     },
+     "base": {
+      "rows": [
+       {
+        "label": "copies: 1"
+       },
+       {
+        "label": "ver: 2.0"
+       }
+      ]
+     },
+     "patch": {
+      "rows": [
+       {
+        "label": "copies: 6"
+       }
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "With Kustomize, Sam has a normal file with one copy: the base.",
+      "voice": "With Kustomize, Sam has a normal file with one copy, the base.",
+      "mark": [
+       "base"
+      ],
+      "notes": [
+       [
+        "base",
+        "a normal file",
+        "sand"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "A patch with the number 6 lies on top of it, for production.",
+      "voice": "A patch with the number six lies on top of it, for production.",
+      "mark": [
+       "patch"
+      ],
+      "notes": [
+       [
+        "patch",
+        "only 6 copies",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Sam sends the result with kubectl, and six copies start.",
+      "voice": "Sam sends the result with cube control, and six copies start.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "move": [
+       [
+        "sam",
+        "mine"
+       ],
+       [
+        "n1",
+        "msg",
+        900
+       ],
+       [
+        "n2",
+        "msg",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "n1",
+        "3 copies",
+        "mint"
+       ],
+       [
+        "n2",
+        "3 copies",
+        "mint"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "on",
+         "on",
+         "on"
+        ],
+        "kubelet": true
+       },
+       "n2": {
+        "pods": [
+         "on",
+         "on",
+         "on"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "sam": "solid",
+       "n1": "solid",
+       "n2": "solid"
+      }
+     },
+     {
+      "say": "Nobody writes a note, so the way back is the older file in Git.",
+      "mark": [
+       "post"
+      ],
+      "notes": [
+       [
+        "post",
+        "no revisions",
+        "sand"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The base has no holes, and the patch has only the difference."
+    ],
+    "part": 6
+   },
+   {
+    "title": "Six copies share the work again",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "n1",
+     "n2",
+     "chart",
+     "conf",
+     "notes"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "new",
+       "new",
+       "new"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [
+       "new",
+       "new",
+       "new"
+      ],
+      "kubelet": true
+     },
+     "chart": {
+      "rows": [
+       {
+        "label": "copies: 1"
+       },
+       {
+        "label": "ver: 2.0"
+       }
+      ]
+     },
+     "conf": {
+      "rows": [
+       {
+        "label": "copies: 6"
+       },
+       {
+        "label": "ver: 2.1"
+       }
+      ]
+     },
+     "notes": {
+      "rows": 4
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Each value of production stands on one list, and the list is in Git.",
+      "mark": [
+       "conf"
+      ],
+      "notes": [
+       [
+        "conf",
+        "in Git",
+        "mint"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "notes": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Before an upgrade, Sam compares it with the last note of Helm.",
+      "mark": [
+       "notes",
+       "sam"
+      ],
+      "move": [
+       [
+        "notes",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "notes",
+        "helm get values",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "notes": "solid",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Then the orders come, and six copies share them.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "notes": [
+       [
+        "n1",
+        "no queue",
+        "mint"
+       ],
+       [
+        "n2",
+        "no queue",
+        "mint"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "notes": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "next",
+     "Your turn",
+     "Which of your releases has a value that stands in no file?"
+    ],
+    "part": 7
+   }
+  ]
+ }
+}

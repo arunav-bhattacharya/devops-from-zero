@@ -1,0 +1,91 @@
+Mon Dec 28 11:15:03 MST 2026
+## a repair by hand
+deployment "bookshop" successfully rolled out
+$ helm upgrade bookshop ./chart --set version=2.1
+Release "bookshop" has been upgraded. Happy Helming!
+NAME: bookshop
+LAST DEPLOYED: Mon Dec 28 11:15:19 2026
+NAMESPACE: default
+STATUS: deployed
+REVISION: 2
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+deployment "bookshop" successfully rolled out
+$ kubectl scale deployment/bookshop --replicas=6
+deployment.apps/bookshop scaled
+deployment "bookshop" successfully rolled out
+$ kubectl get deployment bookshop
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+bookshop   6/6     6            6           49s
+$ helm upgrade bookshop ./chart -f values-prod.yaml --set version=2.1
+Release "bookshop" has been upgraded. Happy Helming!
+NAME: bookshop
+LAST DEPLOYED: Mon Dec 28 11:15:53 2026
+NAMESPACE: default
+STATUS: deployed
+REVISION: 3
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+$ helm history bookshop
+REVISION	UPDATED                 	STATUS    	CHART         	APP VERSION	DESCRIPTION     
+1       	Mon Dec 28 11:15:04 2026	superseded	bookshop-1.0.0	           	Install complete
+2       	Mon Dec 28 11:15:19 2026	superseded	bookshop-1.0.0	           	Upgrade complete
+3       	Mon Dec 28 11:15:53 2026	deployed  	bookshop-1.0.0	           	Upgrade complete
+$ helm upgrade bookshop ./chart -f values-prod.yaml --set version=2.1 --force-conflicts
+Release "bookshop" has been upgraded. Happy Helming!
+NAME: bookshop
+LAST DEPLOYED: Mon Dec 28 11:15:54 2026
+NAMESPACE: default
+STATUS: deployed
+REVISION: 4
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+deployment "bookshop" successfully rolled out
+$ kubectl get deployment bookshop
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+bookshop   6/6     6            6           66s
+$ helm upgrade bookshop ./chart -f values-prod.yaml
+Release "bookshop" has been upgraded. Happy Helming!
+NAME: bookshop
+LAST DEPLOYED: Mon Dec 28 11:16:12 2026
+NAMESPACE: default
+STATUS: deployed
+REVISION: 5
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+deployment "bookshop" successfully rolled out
+$ kubectl get deployment bookshop
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+bookshop   6/6     6            6           87s
+## a repair with a rollback
+$ helm upgrade bookshop ./chart --set version=2.1
+level=WARN msg="upgrade failed" name=bookshop error="conflict occurred while applying object default/bookshop apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kubectl\" with subresource \"scale\" using apps/v1: .spec.replicas"
+Error: UPGRADE FAILED: conflict occurred while applying object default/bookshop apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with "kubectl" with subresource "scale" using apps/v1: .spec.replicas
+[exit 1]
+deployment "bookshop" successfully rolled out
+$ kubectl scale deployment/bookshop --replicas=3
+deployment.apps/bookshop scaled
+deployment "bookshop" successfully rolled out
+$ helm rollback bookshop
+level=WARN msg="Rollback \"bookshop\" failed: conflict occurred while applying object default/bookshop apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kubectl\" with subresource \"scale\" using apps/v1: .spec.replicas"
+Error: conflict occurred while applying object default/bookshop apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with "kubectl" with subresource "scale" using apps/v1: .spec.replicas
+[exit 1]
+$ kubectl get deployment bookshop
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+bookshop   3/3     3            3           110s
+deployment "bookshop" successfully rolled out
+## a file goes away
+$ helm upgrade bookshop ./chart3 -f values-prod.yaml
+Release "bookshop" has been upgraded. Happy Helming!
+NAME: bookshop
+LAST DEPLOYED: Mon Dec 28 11:17:12 2026
+NAMESPACE: default
+STATUS: deployed
+REVISION: 9
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+$ kubectl get service bookshop
+Error from server (NotFound): services "bookshop" not found
+[exit 1]
+end
+Mon Dec 28 11:17:12 MST 2026

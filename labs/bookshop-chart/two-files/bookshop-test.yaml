@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookshop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bookshop
+  template:
+    metadata:
+      labels:
+        app: bookshop
+    spec:
+      containers:
+        - name: shop
+          image: bookshop:2.0
+          env:
+            - name: TEXT
+              value: "Welcome"
+          resources:
+            limits: { memory: 128Mi }
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8000 }
+            periodSeconds: 2

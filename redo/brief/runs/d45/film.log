@@ -1,0 +1,803 @@
+sha256:b709c934d8c4ea437a2a5e6c00d74bc1acc9fec0f00d79e63a527fdf80601e24
+sha256:6909f65df19049da05f8ee5099b2e616be69e64db23c39d8d3fb6808a3b7e6f3
+Creating cluster "bookshop" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 1m30s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 1m30s for control-plane = Ready ⏳
+ • Ready after 18s 💚
+Set kubectl context to "kind-bookshop"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-bookshop
+
+Have a question, bug, or feature request? Let us know! https://kind.sigs.k8s.io/#community 🙂
+Image: "bookshop:2.0" with ID "sha256:b709c934d8c4ea437a2a5e6c00d74bc1acc9fec0f00d79e63a527fdf80601e24" not yet present on node "bookshop-control-plane", loading...
+Image: "bookshop:2.1" with ID "sha256:6909f65df19049da05f8ee5099b2e616be69e64db23c39d8d3fb6808a3b7e6f3" not yet present on node "bookshop-control-plane", loading...
+Mon Dec 28 09:39:21 MST 2026
+$ helm version --short
+v4.3.3+gcd79a89
+$ kubectl version
+Client Version: v1.38.0
+Kustomize Version: v5.8.3
+Server Version: v1.37.0
+pod/customers created
+pod/customers condition met
+## one copy against six, with no Helm
+$ kubectl apply -f two-files/service.yaml -f two-files/bookshop-prod.yaml
+service/bookshop created
+deployment.apps/bookshop created
+deployment "bookshop" successfully rolled out
+$ kubectl get deployment bookshop
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+bookshop   6/6     6            6           12s
+# six copies, run 1
+$ kubectl exec customers -- python orders.py 60
+an order after   0 s waits   0.6 s
+an order after  15 s waits   0.8 s
+an order after  30 s waits   0.8 s
+an order after  45 s waits   0.8 s
+an order after  60 s waits   0.5 s
+# six copies, run 2
+$ kubectl exec customers -- python orders.py 60
+an order after   0 s waits   0.5 s
+an order after  15 s waits   0.5 s
+an order after  30 s waits   0.8 s
+an order after  45 s waits   0.5 s
+an order after  60 s waits   0.5 s
+# six copies, run 3
+$ kubectl exec customers -- python orders.py 60
+an order after   0 s waits   0.5 s
+an order after  15 s waits   0.5 s
+an order after  30 s waits   0.8 s
+an order after  45 s waits   0.5 s
+an order after  60 s waits   0.5 s
+deployment.apps/bookshop scaled
+deployment "bookshop" successfully rolled out
+# one copy, run 1
+$ kubectl exec customers -- python orders.py 60
+an order after   0 s waits   0.5 s
+an order after  15 s waits  15.5 s
+an order after  30 s waits  33.0 s
+an order after  45 s waits  54.9 s
+an order after  60 s waits  71.3 s
+# one copy, run 2
+$ kubectl exec customers -- python orders.py 60
+an order after   0 s waits   0.5 s
+an order after  15 s waits  15.7 s
+an order after  30 s waits  30.9 s
+an order after  45 s waits  47.5 s
+an order after  60 s waits  62.7 s
+# one copy, run 3
+$ kubectl exec customers -- python orders.py 60
+an order after   0 s waits   0.5 s
+an order after  15 s waits  16.7 s
+an order after  30 s waits  31.9 s
+an order after  45 s waits  47.3 s
+an order after  60 s waits  62.9 s
+$ diff two-files/bookshop-test.yaml two-files/bookshop-prod.yaml
+6c6
+<   replicas: 1
+---
+>   replicas: 6
+20c20
+<               value: "Welcome"
+---
+>               value: "Free delivery for books"
+22c22
+<             limits: { memory: 128Mi }
+---
+>             limits: { memory: 256Mi }
+[exit 1]
+service "bookshop" deleted from default namespace
+deployment.apps "bookshop" deleted from default namespace
+## a hole
+$ cat hole/templates/one.yaml
+replicas: {{ .Values.copies }}
+$ cat hole/values.yaml
+copies: 6
+$ helm template hole
+---
+# Source: hole/templates/one.yaml
+replicas: 6
+$ helm template hole
+---
+# Source: hole/templates/one.yaml
+replicas: 1
+## the chart
+$ cat chart/Chart.yaml chart/values.yaml values-prod.yaml
+apiVersion: v2
+name: bookshop
+version: 1.0.0
+copies: 1
+memory: 128Mi
+text: Welcome
+version: "2.0"
+copies: 6
+memory: 256Mi
+text: Free delivery for books
+version: "2.0"
+$ helm template bookshop ./chart
+---
+# Source: bookshop/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: bookshop
+spec:
+  selector:
+    app: bookshop
+  ports:
+    - port: 80
+      targetPort: 8000
+
+---
+# Source: bookshop/templates/bookshop.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookshop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bookshop
+  template:
+    metadata:
+      labels:
+        app: bookshop
+    spec:
+      containers:
+        - name: shop
+          image: bookshop:2.0
+          env:
+            - name: TEXT
+              value: "Welcome"
+          resources:
+            limits: { memory: 128Mi }
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8000 }
+            periodSeconds: 2
+$ helm template bookshop ./chart -f values-prod.yaml
+---
+# Source: bookshop/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: bookshop
+spec:
+  selector:
+    app: bookshop
+  ports:
+    - port: 80
+      targetPort: 8000
+
+---
+# Source: bookshop/templates/bookshop.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookshop
+spec:
+  replicas: 6
+  selector:
+    matchLabels:
+      app: bookshop
+  template:
+    metadata:
+      labels:
+        app: bookshop
+    spec:
+      containers:
+        - name: shop
+          image: bookshop:2.0
+          env:
+            - name: TEXT
+              value: "Free delivery for books"
+          resources:
+            limits: { memory: 256Mi }
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8000 }
+            periodSeconds: 2
+$ helm template bookshop ./chart -f values-prod.yaml | grep replicas
+  replicas: 6
+## install
+$ helm install bookshop ./chart -f values-prod.yaml
+NAME: bookshop
+LAST DEPLOYED: Mon Dec 28 09:49:26 2026
+NAMESPACE: default
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+$ kubectl rollout status deployment/bookshop
+Waiting for deployment "bookshop" rollout to finish: 0 out of 6 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 0 of 6 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 1 of 6 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 2 of 6 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 3 of 6 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 4 of 6 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 5 of 6 updated replicas are available...
+deployment "bookshop" successfully rolled out
+deployment "bookshop" successfully rolled out
+$ kubectl get deployment bookshop
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+bookshop   6/6     6            6           11s
+$ kubectl exec customers -- python page.py
+Bookshop 2.0: Free delivery for books
+$ kubectl get secrets
+NAME                             TYPE                 DATA   AGE
+sh.helm.release.v1.bookshop.v1   helm.sh/release.v1   1      11s
+$ helm list
+NAME    	NAMESPACE	REVISION	UPDATED                             	STATUS  	CHART         	APP VERSION
+bookshop	default  	1       	2026-12-28 09:49:26.877585 -0700 MST	deployed	bookshop-1.0.0	           
+$ helm get values bookshop
+USER-SUPPLIED VALUES:
+copies: 6
+memory: 256Mi
+text: Free delivery for books
+version: "2.0"
+$ helm get values bookshop --all
+COMPUTED VALUES:
+copies: 6
+memory: 256Mi
+text: Free delivery for books
+version: "2.0"
+$ kubectl get secret sh.helm.release.v1.bookshop.v1 -o jsonpath='{.data.release}' | base64 --decode | base64 --decode | gunzip | python3 -c 'import json,sys; d=json.load(sys.stdin); print(list(d)); print(d["config"]); print(d["info"]["status"]); print(len(d["manifest"].splitlines()), "lines of finished files")'
+['name', 'info', 'chart', 'config', 'manifest', 'version', 'namespace', 'apply_method']
+{'copies': 6, 'memory': '256Mi', 'text': 'Free delivery for books', 'version': '2.0'}
+deployed
+41 lines of finished files
+## the short command
+$ helm upgrade bookshop ./chart --set version=2.1
+Release "bookshop" has been upgraded. Happy Helming!
+NAME: bookshop
+LAST DEPLOYED: Mon Dec 28 09:49:40 2026
+NAMESPACE: default
+STATUS: deployed
+REVISION: 2
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+deployment "bookshop" successfully rolled out
+$ kubectl get deployment bookshop
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+bookshop   1/1     1            1           36s
+$ kubectl exec customers -- python page.py
+Bookshop 2.1: Welcome
+$ helm get values bookshop
+USER-SUPPLIED VALUES:
+version: "2.1"
+$ kubectl get pods
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-7fdcc654f9-6hbc7   1/1     Running   0          24s
+customers                   1/1     Running   0          10m
+$ kubectl get deployment bookshop -o jsonpath='{.spec.template.spec.containers[0].resources}'; echo
+{"limits":{"memory":"128Mi"}}
+$ kubectl exec customers -- python orders.py 60
+an order after   0 s waits   0.5 s
+an order after  15 s waits  17.0 s
+an order after  30 s waits  33.1 s
+an order after  45 s waits  48.8 s
+an order after  60 s waits  67.6 s
+## the way back
+$ helm history bookshop
+REVISION	UPDATED                 	STATUS    	CHART         	APP VERSION	DESCRIPTION     
+1       	Mon Dec 28 09:49:26 2026	superseded	bookshop-1.0.0	           	Install complete
+2       	Mon Dec 28 09:49:40 2026	deployed  	bookshop-1.0.0	           	Upgrade complete
+$ helm get values bookshop --revision 1
+USER-SUPPLIED VALUES:
+copies: 6
+memory: 256Mi
+text: Free delivery for books
+version: "2.0"
+$ helm rollback bookshop 1
+Rollback was a success! Happy Helming!
+deployment "bookshop" successfully rolled out
+$ kubectl get deployment bookshop
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+bookshop   6/6     6            6           3m24s
+$ kubectl exec customers -- python page.py
+Bookshop 2.0: Free delivery for books
+$ helm history bookshop
+REVISION	UPDATED                 	STATUS    	CHART         	APP VERSION	DESCRIPTION     
+1       	Mon Dec 28 09:49:26 2026	superseded	bookshop-1.0.0	           	Install complete
+2       	Mon Dec 28 09:49:40 2026	superseded	bookshop-1.0.0	           	Upgrade complete
+3       	Mon Dec 28 09:52:14 2026	deployed  	bookshop-1.0.0	           	Rollback to 1   
+$ helm get values bookshop
+USER-SUPPLIED VALUES:
+copies: 6
+memory: 256Mi
+text: Free delivery for books
+version: "2.0"
+$ kubectl get secrets
+NAME                             TYPE                 DATA   AGE
+sh.helm.release.v1.bookshop.v1   helm.sh/release.v1   1      3m26s
+sh.helm.release.v1.bookshop.v2   helm.sh/release.v1   1      3m13s
+sh.helm.release.v1.bookshop.v3   helm.sh/release.v1   1      40s
+$ kubectl exec customers -- python orders.py 60
+an order after   0 s waits   0.5 s
+an order after  15 s waits   3.5 s
+an order after  30 s waits   3.1 s
+an order after  45 s waits   0.5 s
+an order after  60 s waits   0.5 s
+## the right upgrade
+$ cat values-prod.yaml
+copies: 6
+memory: 256Mi
+text: Free delivery for books
+version: "2.1"
+$ helm upgrade bookshop ./chart -f values-prod.yaml
+Release "bookshop" has been upgraded. Happy Helming!
+NAME: bookshop
+LAST DEPLOYED: Mon Dec 28 09:53:55 2026
+NAMESPACE: default
+STATUS: deployed
+REVISION: 4
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+deployment "bookshop" successfully rolled out
+$ kubectl get deployment bookshop
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+bookshop   6/6     6            6           4m53s
+$ kubectl exec customers -- python page.py
+Bookshop 2.1: Free delivery for books
+$ helm get values bookshop
+USER-SUPPLIED VALUES:
+copies: 6
+memory: 256Mi
+text: Free delivery for books
+version: "2.1"
+$ helm history bookshop
+REVISION	UPDATED                 	STATUS    	CHART         	APP VERSION	DESCRIPTION     
+1       	Mon Dec 28 09:49:26 2026	superseded	bookshop-1.0.0	           	Install complete
+2       	Mon Dec 28 09:49:40 2026	superseded	bookshop-1.0.0	           	Upgrade complete
+3       	Mon Dec 28 09:52:14 2026	superseded	bookshop-1.0.0	           	Rollback to 1   
+4       	Mon Dec 28 09:53:55 2026	deployed  	bookshop-1.0.0	           	Upgrade complete
+$ kubectl exec customers -- python orders.py 60
+an order after   0 s waits   0.8 s
+an order after  15 s waits   1.2 s
+an order after  30 s waits   3.2 s
+an order after  45 s waits   0.5 s
+an order after  60 s waits   0.7 s
+## no value at all
+$ helm upgrade bookshop ./chart
+Release "bookshop" has been upgraded. Happy Helming!
+NAME: bookshop
+LAST DEPLOYED: Mon Dec 28 09:55:35 2026
+NAMESPACE: default
+STATUS: deployed
+REVISION: 5
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+deployment "bookshop" successfully rolled out
+$ helm get values bookshop
+USER-SUPPLIED VALUES:
+copies: 6
+memory: 256Mi
+text: Free delivery for books
+version: "2.1"
+$ kubectl get deployment bookshop
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+bookshop   6/6     6            6           7m31s
+## a value of the file and one of the command
+$ helm template bookshop ./chart -f values-prod.yaml --set copies=3 | grep replicas
+  replicas: 3
+## the switches, same chart
+$ helm upgrade bookshop ./chart --reuse-values --set version=2.0
+Release "bookshop" has been upgraded. Happy Helming!
+NAME: bookshop
+LAST DEPLOYED: Mon Dec 28 09:57:00 2026
+NAMESPACE: default
+STATUS: deployed
+REVISION: 6
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+deployment "bookshop" successfully rolled out
+$ helm get values bookshop
+USER-SUPPLIED VALUES:
+copies: 6
+memory: 256Mi
+text: Free delivery for books
+version: "2.0"
+$ kubectl get deployment bookshop
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+bookshop   6/6     6            6           9m41s
+deployment "bookshop" successfully rolled out
+$ helm upgrade bookshop ./chart --reset-then-reuse-values --set version=2.0
+Release "bookshop" has been upgraded. Happy Helming!
+NAME: bookshop
+LAST DEPLOYED: Mon Dec 28 09:59:28 2026
+NAMESPACE: default
+STATUS: deployed
+REVISION: 8
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+deployment "bookshop" successfully rolled out
+$ helm get values bookshop
+USER-SUPPLIED VALUES:
+copies: 6
+memory: 256Mi
+text: Free delivery for books
+version: "2.0"
+$ kubectl get deployment bookshop
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+bookshop   6/6     6            6           10m
+deployment "bookshop" successfully rolled out
+## the switches, a chart with a new hole
+$ helm upgrade bookshop ./chart2 --reuse-values --set version=2.0
+Release "bookshop" has been upgraded. Happy Helming!
+NAME: bookshop
+LAST DEPLOYED: Mon Dec 28 10:00:30 2026
+NAMESPACE: default
+STATUS: deployed
+REVISION: 10
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+$ helm get manifest bookshop | grep -E 'replicas|periodSeconds'
+  replicas: 6
+            periodSeconds: 
+$ kubectl get deployment bookshop -o jsonpath='{.spec.template.spec.containers[0].readinessProbe.periodSeconds}'; echo
+10
+deployment "bookshop" successfully rolled out
+$ helm upgrade bookshop ./chart2 --reset-then-reuse-values --set version=2.0
+Release "bookshop" has been upgraded. Happy Helming!
+NAME: bookshop
+LAST DEPLOYED: Mon Dec 28 10:01:15 2026
+NAMESPACE: default
+STATUS: deployed
+REVISION: 12
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+$ helm get manifest bookshop | grep -E 'replicas|periodSeconds'
+  replicas: 6
+            periodSeconds: 3
+$ kubectl get deployment bookshop -o jsonpath='{.spec.template.spec.containers[0].readinessProbe.periodSeconds}'; echo
+3
+deployment "bookshop" successfully rolled out
+## a wrong name in the list
+$ cat values-typo.yaml
+Copies: 6
+memory: 256Mi
+text: Free delivery for books
+version: "2.1"
+$ helm upgrade bookshop ./chart -f values-typo.yaml
+Release "bookshop" has been upgraded. Happy Helming!
+NAME: bookshop
+LAST DEPLOYED: Mon Dec 28 10:01:53 2026
+NAMESPACE: default
+STATUS: deployed
+REVISION: 14
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+deployment "bookshop" successfully rolled out
+$ kubectl get deployment bookshop
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+bookshop   1/1     1            1           12m
+$ helm get values bookshop
+USER-SUPPLIED VALUES:
+Copies: 6
+memory: 256Mi
+text: Free delivery for books
+version: "2.1"
+$ helm get manifest bookshop | grep replicas
+  replicas: 1
+$ helm upgrade bookshop ./chart -f values-typo.yaml
+Error: UPGRADE FAILED: values don't meet the specifications of the schema(s) in the following chart(s):
+bookshop:
+- at '': additional properties 'Copies' not allowed
+
+[exit 1]
+$ helm upgrade bookshop ./chart -f values-prod.yaml
+Release "bookshop" has been upgraded. Happy Helming!
+NAME: bookshop
+LAST DEPLOYED: Mon Dec 28 10:02:09 2026
+NAMESPACE: default
+STATUS: deployed
+REVISION: 15
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+deployment "bookshop" successfully rolled out
+$ kubectl get deployment bookshop
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+bookshop   6/6     6            6           12m
+$ helm template bookshop ./chart -f v.yaml
+Error: values don't meet the specifications of the schema(s) in the following chart(s):
+bookshop:
+- at '/version': got number, want string
+
+[exit 1]
+$ helm template bookshop ./chart -f v.yaml | grep image:
+          image: bookshop:2
+## an empty hole in the cluster
+copies: 1 | resources: {'limits': {'memory': '0'}}
+## a version that is not there
+$ helm upgrade bookshop ./chart -f values-prod.yaml --set version=9.9
+Release "bookshop" has been upgraded. Happy Helming!
+NAME: bookshop
+LAST DEPLOYED: Mon Dec 28 10:02:21 2026
+NAMESPACE: default
+STATUS: deployed
+REVISION: 16
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+$ kubectl get deployment bookshop
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+bookshop   5/6     3            5           13m
+$ kubectl get pods
+NAME                        READY   STATUS             RESTARTS   AGE
+bookshop-5479668dd7-bsvzm   0/1     ErrImagePull       0          15s
+bookshop-5479668dd7-pbjcd   0/1     ImagePullBackOff   0          15s
+bookshop-5479668dd7-w82qc   0/1     ErrImagePull       0          15s
+bookshop-888b4ddd4-6vn4w    1/1     Running            0          27s
+bookshop-888b4ddd4-9cz8q    1/1     Running            0          2m30s
+bookshop-888b4ddd4-kck2w    1/1     Running            0          27s
+bookshop-888b4ddd4-n4fhg    1/1     Running            0          27s
+bookshop-888b4ddd4-zc6j6    1/1     Running            0          27s
+customers                   1/1     Running            0          23m
+$ helm rollback bookshop
+Rollback was a success! Happy Helming!
+deployment "bookshop" successfully rolled out
+$ helm history bookshop
+REVISION	UPDATED                 	STATUS    	CHART         	APP VERSION	DESCRIPTION     
+8       	Mon Dec 28 09:59:28 2026	superseded	bookshop-1.0.0	           	Upgrade complete
+9       	Mon Dec 28 10:00:06 2026	superseded	bookshop-1.0.0	           	Upgrade complete
+10      	Mon Dec 28 10:00:30 2026	superseded	bookshop-1.1.0	           	Upgrade complete
+11      	Mon Dec 28 10:00:37 2026	superseded	bookshop-1.0.0	           	Upgrade complete
+12      	Mon Dec 28 10:01:15 2026	superseded	bookshop-1.1.0	           	Upgrade complete
+13      	Mon Dec 28 10:01:16 2026	superseded	bookshop-1.0.0	           	Upgrade complete
+14      	Mon Dec 28 10:01:53 2026	superseded	bookshop-1.0.0	           	Upgrade complete
+15      	Mon Dec 28 10:02:09 2026	superseded	bookshop-1.0.0	           	Upgrade complete
+16      	Mon Dec 28 10:02:21 2026	superseded	bookshop-1.0.0	           	Upgrade complete
+17      	Mon Dec 28 10:02:38 2026	deployed  	bookshop-1.0.0	           	Rollback to 15  
+$ helm upgrade bookshop ./chart -f values-prod.yaml --set version=9.9 --wait --timeout 30s --rollback-on-failure
+level=WARN msg="upgrade failed" name=bookshop error="resource Deployment/default/bookshop not ready. status: InProgress, message: Updated: 3/6\ncontext deadline exceeded"
+Error: UPGRADE FAILED: release bookshop failed, and has been rolled back due to rollback-on-failure being set: resource Deployment/default/bookshop not ready. status: InProgress, message: Updated: 3/6
+context deadline exceeded
+[exit 1]
+$ helm history bookshop
+REVISION	UPDATED                 	STATUS    	CHART         	APP VERSION	DESCRIPTION                                                                                                         
+9       	Mon Dec 28 10:00:06 2026	superseded	bookshop-1.0.0	           	Upgrade complete                                                                                                    
+10      	Mon Dec 28 10:00:30 2026	superseded	bookshop-1.1.0	           	Upgrade complete                                                                                                    
+11      	Mon Dec 28 10:00:37 2026	superseded	bookshop-1.0.0	           	Upgrade complete                                                                                                    
+12      	Mon Dec 28 10:01:15 2026	superseded	bookshop-1.1.0	           	Upgrade complete                                                                                                    
+13      	Mon Dec 28 10:01:16 2026	superseded	bookshop-1.0.0	           	Upgrade complete                                                                                                    
+14      	Mon Dec 28 10:01:53 2026	superseded	bookshop-1.0.0	           	Upgrade complete                                                                                                    
+15      	Mon Dec 28 10:02:09 2026	superseded	bookshop-1.0.0	           	Upgrade complete                                                                                                    
+16      	Mon Dec 28 10:02:21 2026	superseded	bookshop-1.0.0	           	Upgrade complete                                                                                                    
+17      	Mon Dec 28 10:02:38 2026	superseded	bookshop-1.0.0	           	Rollback to 15                                                                                                      
+18      	Mon Dec 28 10:02:48 2026	failed    	bookshop-1.0.0	           	Upgrade "bookshop" failed: resource Deployment/default/bookshop not ready. status: InProgress, message: Updated: ...
+19      	Mon Dec 28 10:03:19 2026	deployed  	bookshop-1.0.0	           	Rollback to 17                                                                                                      
+$ kubectl get deployment bookshop
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+bookshop   6/6     6            6           14m
+deployment "bookshop" successfully rolled out
+## copies by hand, then an upgrade
+$ kubectl scale deployment/bookshop --replicas=3
+deployment.apps/bookshop scaled
+deployment "bookshop" successfully rolled out
+$ helm get values bookshop
+USER-SUPPLIED VALUES:
+copies: 6
+memory: 256Mi
+text: Free delivery for books
+version: "2.1"
+$ helm upgrade bookshop ./chart -f values-prod.yaml
+level=WARN msg="upgrade failed" name=bookshop error="conflict occurred while applying object default/bookshop apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kubectl\" with subresource \"scale\" using apps/v1: .spec.replicas"
+Error: UPGRADE FAILED: conflict occurred while applying object default/bookshop apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with "kubectl" with subresource "scale" using apps/v1: .spec.replicas
+[exit 1]
+deployment "bookshop" successfully rolled out
+$ kubectl get deployment bookshop
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+bookshop   3/3     3            3           14m
+## compare before the upgrade
+$ helm template bookshop ./chart --set version=2.0 | kubectl diff -f -
+diff -u -N /tmp/LIVE-1867187220/apps.v1.Deployment.default.bookshop /tmp/MERGED-2016871828/apps.v1.Deployment.default.bookshop
+--- /tmp/LIVE-1867187220/apps.v1.Deployment.default.bookshop	2026-12-28 10:03:53
++++ /tmp/MERGED-2016871828/apps.v1.Deployment.default.bookshop	2026-12-28 10:03:53
+@@ -6,7 +6,7 @@
+     meta.helm.sh/release-name: bookshop
+     meta.helm.sh/release-namespace: default
+   creationTimestamp: "2026-12-28T16:49:27Z"
+-  generation: 19
++  generation: 20
+   labels:
+     app.kubernetes.io/managed-by: Helm
+   name: bookshop
+@@ -15,7 +15,7 @@
+   uid: fef85c2b-dfc3-48c5-8f65-9792b37083bf
+ spec:
+   progressDeadlineSeconds: 600
+-  replicas: 3
++  replicas: 1
+   revisionHistoryLimit: 10
+   selector:
+     matchLabels:
+@@ -33,8 +33,8 @@
+       containers:
+       - env:
+         - name: TEXT
+-          value: Free delivery for books
+-        image: bookshop:2.1
++          value: Welcome
++        image: bookshop:2.0
+         imagePullPolicy: IfNotPresent
+         name: shop
+         readinessProbe:
+@@ -48,7 +48,7 @@
+           timeoutSeconds: 1
+         resources:
+           limits:
+-            memory: 256Mi
++            memory: 128Mi
+         terminationMessagePath: /dev/termination-log
+         terminationMessagePolicy: File
+       dnsPolicy: ClusterFirst
+[exit 1]
+## a second installation
+$ helm install bookshop ./chart --namespace test --create-namespace
+NAME: bookshop
+LAST DEPLOYED: Mon Dec 28 10:03:53 2026
+NAMESPACE: test
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+deployment "bookshop" successfully rolled out
+$ helm list --all-namespaces
+NAME    	NAMESPACE	REVISION	UPDATED                             	STATUS  	CHART         	APP VERSION
+bookshop	default  	20      	2026-12-28 10:03:45.331765 -0700 MST	failed  	bookshop-1.0.0	           
+bookshop	test     	1       	2026-12-28 10:03:53.564477 -0700 MST	deployed	bookshop-1.0.0	           
+$ kubectl get deployment bookshop -n test
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+bookshop   1/1     1            1           8s
+$ helm install bookshop ./chart
+level=ERROR msg="release name check failed" error="cannot reuse a name that is still in use"
+Error: INSTALLATION FAILED: release name check failed: cannot reuse a name that is still in use
+[exit 1]
+$ helm uninstall bookshop --namespace test
+release "bookshop" uninstalled
+## a file goes away
+$ helm upgrade bookshop ./chart3 -f values-prod.yaml
+level=WARN msg="upgrade failed" name=bookshop error="conflict occurred while applying object default/bookshop apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kubectl\" with subresource \"scale\" using apps/v1: .spec.replicas"
+Error: UPGRADE FAILED: conflict occurred while applying object default/bookshop apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with "kubectl" with subresource "scale" using apps/v1: .spec.replicas
+[exit 1]
+$ kubectl get service bookshop
+NAME       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+bookshop   ClusterIP   10.96.167.220   <none>        80/TCP    14m
+$ helm upgrade bookshop ./chart -f values-prod.yaml
+level=WARN msg="upgrade failed" name=bookshop error="conflict occurred while applying object default/bookshop apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with \"kubectl\" with subresource \"scale\" using apps/v1: .spec.replicas"
+Error: UPGRADE FAILED: conflict occurred while applying object default/bookshop apps/v1, Kind=Deployment: Apply failed with 1 conflict: conflict with "kubectl" with subresource "scale" using apps/v1: .spec.replicas
+[exit 1]
+$ helm uninstall bookshop
+release "bookshop" uninstalled
+$ kubectl get deployment,service,secret
+NAME                 TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)   AGE
+service/kubernetes   ClusterIP   10.96.0.1    <none>        443/TCP   25m
+## Kustomize
+$ kubectl kustomize overlays/prod
+apiVersion: v1
+kind: Service
+metadata:
+  name: bookshop
+spec:
+  ports:
+  - port: 80
+    targetPort: 8000
+  selector:
+    app: bookshop
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookshop
+spec:
+  replicas: 6
+  selector:
+    matchLabels:
+      app: bookshop
+  template:
+    metadata:
+      labels:
+        app: bookshop
+    spec:
+      containers:
+      - env:
+        - name: TEXT
+          value: Welcome
+        image: bookshop:2.0
+        name: shop
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 8000
+          periodSeconds: 2
+        resources:
+          limits:
+            memory: 128Mi
+$ kubectl kustomize overlays/prod | grep replicas
+  replicas: 6
+$ kubectl kustomize overlays/test | grep replicas
+  replicas: 1
+$ kubectl create namespace test
+Error from server (AlreadyExists): namespaces "test" already exists
+[exit 1]
+$ kubectl apply -k overlays/test
+service/bookshop created
+deployment.apps/bookshop created
+$ kubectl apply -k overlays/prod
+service/bookshop created
+deployment.apps/bookshop created
+deployment "bookshop" successfully rolled out
+deployment "bookshop" successfully rolled out
+$ kubectl get deployments --all-namespaces -l !k8s-app
+NAMESPACE            NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+default              bookshop                 6/6     6            6           15s
+local-path-storage   local-path-provisioner   1/1     1            1           25m
+test                 bookshop                 1/1     1            1           15s
+$ kubectl get deployment bookshop
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+bookshop   6/6     6            6           16s
+$ kubectl get secrets
+No resources found in default namespace.
+$ kubectl kustomize overlays/prod-full
+apiVersion: v1
+kind: Service
+metadata:
+  name: bookshop
+spec:
+  ports:
+  - port: 80
+    targetPort: 8000
+  selector:
+    app: bookshop
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookshop
+spec:
+  replicas: 6
+  selector:
+    matchLabels:
+      app: bookshop
+  template:
+    metadata:
+      labels:
+        app: bookshop
+    spec:
+      containers:
+      - env:
+        - name: TEXT
+          value: Free delivery for books
+        image: bookshop:2.1
+        name: shop
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 8000
+          periodSeconds: 2
+        resources:
+          limits:
+            memory: 256Mi
+$ kubectl apply --dry-run=client -f chart/templates/bookshop.yaml
+error: error parsing chart/templates/bookshop.yaml: error converting YAML to JSON: yaml: invalid map key: map[interface {}]interface {}{".Values.copies":interface {}(nil)}
+[exit 1]
+objects of Helm: ['Deployment', 'Service'] | of Kustomize: ['Deployment', 'Service'] | equal: True
+## a file goes away, Kustomize
+$ kubectl apply -k overlays/prod
+deployment.apps/bookshop unchanged
+$ kubectl get service bookshop
+NAME       TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
+bookshop   ClusterIP   10.96.88.116   <none>        80/TCP    21s
+end
+Mon Dec 28 10:04:31 MST 2026

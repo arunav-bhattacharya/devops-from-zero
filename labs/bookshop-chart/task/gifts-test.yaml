@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gifts
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gifts
+  template:
+    metadata:
+      labels:
+        app: gifts
+    spec:
+      containers:
+        - name: gifts
+          image: bookshop:2.0
+          env:
+            - name: TEXT
+              value: "Gifts for tests"
+            - name: GIFT_WRAP
+              value: "off"
+          resources:
+            limits: { memory: 128Mi }
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8000 }
+            periodSeconds: 2
