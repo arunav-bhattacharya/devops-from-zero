@@ -1,0 +1,62 @@
+## environment: a copy goes down, nothing comes back
+echo 'export SHELF=B7; echo "in the script: $SHELF"' > shelf.sh
+SHELF=A1
+bash shelf.sh
+echo "after it: $SHELF"
+bash -c 'echo "child sees: [$SHELF]"'
+export SHELF
+bash -c 'echo "child sees: [$SHELF]"'
+SHELF=C3 bash -c 'echo "child sees: [$SHELF]"'
+echo "$SHELF"
+## the PATH of a service of systemd (no User=)
+systemctl show-environment | grep PATH
+## shellcheck on the first script
+shellcheck backup.sh
+echo $?
+## real cron with the new line and strict mode, but no PATH
+sed -i '1a set -euo pipefail' backup.sh
+echo '* * * * * /home/zoe/backup.sh >> /home/zoe/night.log 2>&1' | crontab -
+sleep 62
+crontab -r
+cat night.log
+## strict mode: exceptions
+bash -c 'set -e; if grep -q Chess backup.log; then echo yes; fi; echo "goes on"'
+bash -c 'set -e; grep Chess backup.log; echo "goes on"'
+bash -c 'set -e; grep Chess backup.log || true; echo "goes on"'
+bash -c 'set -e; n=$(grep -c done nofile.log); echo "goes on"'
+bash -c 'set -e; f() { local n=$(grep -c done nofile.log); echo "goes on"; }; f'
+## a message for each failure
+printf '%s\n' '#!/bin/bash' 'set -euo pipefail' "trap 'echo \"FAILED in line \$LINENO\" >&2' ERR" 'cd /srv/backup' 'touch shop.new' 'test -s shop.new' 'echo "backup done"' > t.sh
+cat t.sh
+bash t.sh
+## a file with a size, and no orders
+sqlite3 /tmp/wrong.db .dump > wrong.dump
+echo $?
+wc -c wrong.dump
+cat wrong.dump
+test -s wrong.dump && echo "test says good"
+sqlite3 test2.db < wrong.dump
+sqlite3 test2.db 'SELECT count(*) FROM orders'
+## percent in a line of cron
+echo '* * * * * date +%F >> /home/zoe/day.log 2>&1' | crontab -
+sleep 62
+crontab -r
+cat day.log
+## ssh with nobody there: the server is not known
+ssh-keygen -q -t ed25519 -N "" -f ~/.ssh/backup_key
+env -i HOME=$HOME /usr/bin/ssh -o BatchMode=yes -i ~/.ssh/backup_key copies@archive hostname
+ssh-copy-id -i ~/.ssh/backup_key.pub copies@archive 2>&1 | grep added
+ssh-keygen -lf <(ssh-keyscan -t ed25519 archive 2>/dev/null)
+cat ~/.ssh/known_hosts | cut -c1-60
+env -i HOME=$HOME /usr/bin/ssh -o BatchMode=yes -i ~/.ssh/backup_key copies@archive hostname
+chmod 644 ~/.ssh/backup_key
+env -i HOME=$HOME /usr/bin/ssh -o BatchMode=yes -i ~/.ssh/backup_key copies@archive hostname
+chmod 600 ~/.ssh/backup_key
+## a key with a passphrase, at night
+ssh-keygen -q -t ed25519 -N "secret words" -f ~/.ssh/p_key
+cat ~/.ssh/p_key.pub | ssh -i ~/.ssh/backup_key copies@archive 'cat >> .ssh/authorized_keys'
+env -i HOME=$HOME /usr/bin/ssh -o BatchMode=yes -i ~/.ssh/p_key copies@archive hostname
+## two runs at one time
+flock -n /tmp/b.lock sleep 3 & sleep 1; flock -n /tmp/b.lock echo second; echo $?
+## the day in the name, and old files go
+echo "shop-$(date +%F).dump"

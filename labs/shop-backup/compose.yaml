@@ -1,0 +1,13 @@
+name: shop-backup
+services:
+  bookshop:
+    build: .
+    image: shop-backup:1
+    hostname: bookshop
+    privileged: true          # systemd needs it; only for this practice server
+  archive:
+    image: shop-backup:1
+    pull_policy: never
+    hostname: archive
+    command: bash -c "ssh-keygen -A && mkdir -p /run/sshd && exec /usr/sbin/sshd -D -e"
+    depends_on: [bookshop]

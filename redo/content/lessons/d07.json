@@ -1,0 +1,1931 @@
+{
+ "id": "d07",
+ "format": 2,
+ "title": "Scripts that you can trust",
+ "minutes": 80,
+ "film": "d07-concept",
+ "terminal": {
+  "dir": "~",
+  "branch": "",
+  "shell": "bash"
+ },
+ "lead": "The database of a bookshop breaks, and the backup folder is empty. For eleven nights, the script did not find its export tool. But it went on to its last line and wrote “backup done”.",
+ "goal": "By the end, you can write a Bash script that brings its own settings, stops at an error and checks its result. You can also start it with cron, and send its file to a second server with a key for this job only.",
+ "before": [
+  {
+   "id": "d05",
+   "idea": "A program has an output and an error output. `>`, `>>` and `2>` send them into files."
+  },
+  {
+   "id": "d06",
+   "idea": "Each program runs as a user, and the permission `x` permits you to run a file."
+  }
+ ],
+ "warmup": {
+  "q": "A script has two lines: `cp report.csv /backup/` and `echo done`. The first line fails, because the folder `/backup` is not there. What do you see?",
+  "options": [
+   "Only the error, because the script stops there",
+   "Only `done`",
+   "The error, and then `done`",
+   "Nothing"
+  ],
+  "answer": 2,
+  "why": "Bash runs the lines one after the other, and an error in one line does not stop it. `echo done` works, so the script ends with the exit code 0. A program that reads only this code sees no fault."
+ },
+ "sections": [
+  {
+   "h": "Done, but empty",
+   "steps": [
+    1,
+    3
+   ],
+   "still": "1.96",
+   "body": "Look at the result of a job, and not at its last message. The result here is a file in `/srv/backup`.\n\nThis is the full script that Zoe finds:\n\n```bash backup.sh:4\n#!/bin/bash\ncd /srv/backup\nrm -f shop.dump\nshop-export shop.dump\necho \"backup done\"\n```\n\nTwo things make a text file into a script that you can start by its name:\n\n| What | Why | If it is missing |\n|---|---|---|\n| The first line, `#!/bin/bash` | Linux reads it and starts this program with the file | A different shell can read the file, with different rules |\n| The permission `x` | It permits you to run the file | `Permission denied` |\n\nYou start it with `./backup.sh`. The dot and the slash say: take the file from this folder. The shell does not look there alone, because your folder is not in the PATH.\n\nOur database is a file for SQLite, and `shop-export` is a small stand-in for an export tool. For PostgreSQL, the tool is `pg_dump`. The faults and the cures of this lesson are the same.\n\nWhy did nobody find the fault in eleven nights? Three facts came together:\n\n- The start by hand works, so the first test was good.\n- The log has only good lines.\n- The script deletes the old file first, so a bad night also removes the last good one.",
+   "try": {
+    "title": "Start the two servers, and see the fault",
+    "minutes": 6,
+    "steps": [
+     "Start Docker. Open the folder `labs/shop-backup` in the terminal.",
+     "Run the first line of the box. It builds and starts the servers `bookshop` and `archive`.",
+     "Run the second line. The prompt changes to `zoe@bookshop`: now you are on the server.",
+     "Run the next two lines. Compare the log with the folder.",
+     "Run the last two lines. The script works by hand."
+    ],
+    "expect": "Eleven lines `backup done`, and then `total 0`. After the start by hand, the folder has the file `shop.dump` with 212434 bytes.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker compose up -d --build\ndocker compose exec bookshop su - zoe\ncat backup.log\nls -l /srv/backup\n./backup.sh\nls -l /srv/backup"
+    }
+   },
+   "no_figure": "The part has one short file and one table.",
+   "q": "Why does a script say “done” when no file is there?",
+   "next": "Who starts the script at night, and what does this program know?",
+   "refs": [],
+   "terminal": {
+    "dir": "shop-backup",
+    "branch": "",
+    "shell": "zsh"
+   }
+  },
+  {
+   "h": "The substitute at night",
+   "steps": [
+    4,
+    6
+   ],
+   "still": "6.96",
+   "body": "Read a line of the crontab from the left: five places for the time, and then one command.\n\n| Line begins with | When the job starts |\n|---|---|\n| `0 2 * * *` | Each day at 02:00 |\n| `*/15 * * * *` | Each 15 minutes |\n| `30 6 * * 1-5` | At 06:30, from Monday to Friday |\n| `0 4 1 * *` | At 04:00 on the first day of the month |\n\n`crontab -e` opens your timetable in an editor, and `crontab -l` prints it. Be careful with `crontab -r`: it deletes the full timetable, and it does not ask.\n\ncron starts your command in a different world:\n\n- It uses the shell `/bin/sh`, not bash. The line `#!/bin/bash` brings bash back for your script.\n- It begins in your home folder. So write a full path, or use `cd` in the script.\n- It does not read your files `.bashrc` and `.profile`.\n- If the server is off at 02:00, this start is lost.\n\nOne sign has a special meaning in a crontab: `%`. cron makes a new line of it. We put `date +%F >> /home/zoe/day.log` into the crontab, and no file came. Put such a command into a script, or write `\\%`.\n\nDid cron start the job at all? Its own log tells you. For one start, you see a line such as this:\n\n```text\n$ journalctl -u cron | grep CMD\nFeb 04 02:00:01 bookshop CRON[132]: (zoe) CMD (/home/zoe/backup.sh >> ...)\n```\n\nThis line says only that cron started the command. It does not say that the command worked.",
+   "try": {
+    "title": "Ask cron for its settings",
+    "minutes": 5,
+    "steps": [
+     "Run the first line of the box. You see the job of the night.",
+     "Run the second line. It adds a test job that starts each minute.",
+     "Run the next two lines. They wait for cron and show what it gives to a job.",
+     "Run the last two lines. They remove the test job and show the timetable again."
+    ],
+    "expect": "Six settings, with `SHELL=/bin/sh`. `PATH` has nine folders, and `/opt/bookshop/bin` is not there. At the end, the timetable has one line again.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "crontab -l\n(crontab -l; echo '* * * * * env > /home/zoe/night.txt') | crontab -\nsleep 65\ncat night.txt\ncrontab -l | grep -v night.txt | crontab -\ncrontab -l"
+    }
+   },
+   "no_figure": "Four lines with one meaning each are a table. The film shows the parts of one line.",
+   "q": "Who starts the script at night, and what does this program know?",
+   "next": "From where does a program get its settings?",
+   "refs": [
+    {
+     "title": "The crontab: times, settings and the percent sign",
+     "url": "https://manpages.debian.org/bookworm/cron/crontab.5.en.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The settings of the night",
+   "steps": [
+    7,
+    10
+   ],
+   "still": "10.96",
+   "body": "Before you trust a script, start it with an empty list of settings:\n\n```bash\n$ env -i PATH=/usr/bin:/bin ./backup.sh\n```\n\nWe asked different programs for the PATH that they give to a job:\n\n| Who starts the job | Folders in the PATH | Has `/opt/bookshop/bin`? |\n|---|---|---|\n| The login of Zoe | 10 | Yes |\n| cron on Ubuntu 24.04 | 9, from `/etc/environment` | No |\n| cron on Debian 13 | 2: `/usr/bin` and `/bin` | No |\n| systemd, in a service | 4 | No |\n\nSo a different way to start the job does not repair it. The test above gives only two folders. A script that works there also works with the other three.\n\nA shell variable is not an environment variable at once. The word `export` decides if other programs get it:\n\n```text\n$ SHELF=A1\n$ bash -c 'echo \"child sees: [$SHELF]\"'\nchild sees: []\n$ export SHELF\n$ bash -c 'echo \"child sees: [$SHELF]\"'\nchild sees: [A1]\n```\n\nThe way goes only down. A program gets a copy, so it cannot change the settings of the program that started it. If a script has `export SHELF=B7`, your shell still has `A1` after it.\n\nThree details cost beginners much time:\n\n- Write no space around the `=`. `SHELF = A1` starts a program with the name `SHELF`.\n- Put quotes around a variable: `\"$SHELF\"`. Without them, the shell cuts the value at each space.\n- `SHELF=C3 ./script.sh` gives the value to this one start only.",
+   "try": {
+    "title": "Make the night at your desk",
+    "minutes": 5,
+    "steps": [
+     "Run the first two lines of the box. The shell keeps the value for itself.",
+     "Run the next two lines. After `export`, a new program gets it.",
+     "Run the fifth line. The script starts with only two folders.",
+     "Run the last two lines. Look at the exit code and at the folder."
+    ],
+    "expect": "First `child sees: []`, and then `child sees: [A1]`. The script writes `line 4: shop-export: command not found` and then `backup done`. The code is `0`, and the folder is empty.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "SHELF=A1\nbash -c 'echo \"child sees: [$SHELF]\"'\nexport SHELF\nbash -c 'echo \"child sees: [$SHELF]\"'\nenv -i PATH=/usr/bin:/bin ./backup.sh\necho $?\nls -l /srv/backup"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, exceptions and measured results.",
+   "q": "From where does a program get its settings?",
+   "next": "Why did the script go on after the error?",
+   "refs": [
+    {
+     "title": "The environment of a program",
+     "url": "https://man7.org/linux/man-pages/man7/environ.7.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Stop at the first error",
+   "steps": [
+    11,
+    14
+   ],
+   "still": "13.96",
+   "body": "Write `set -euo pipefail` as the second line of each new Bash script.\n\n| Part | Without it | With it |\n|---|---|---|\n| `-e` | Bash goes on after a command that fails | The script stops |\n| `-u` | A variable with no value is an empty text | The script stops and names the variable |\n| `-o pipefail` | Only the last command of a pipe counts | Each command of the pipe counts |\n\nAn empty variable is dangerous near `rm`. If `DIR` has no value, then `rm -rf \"$DIR\"/*` means all folders of the server. With `-u`, the line does not run.\n\n`-e` does not stop at each error. Bash ignores it at places where it expects a \"no\":\n\n| Line | What occurs with `-e` |\n|---|---|\n| `if grep -q Chess backup.log; then` | The script goes on: `if` asks a question |\n| `grep Chess backup.log` | The script stops, because no line fits and the code is 1 |\n| `local n=$(grep -c done nofile.log)` | The script goes on, because `local` works. The error is lost |\n\nIf a search with no result is normal, write `|| true` after the command. The script then goes on.\n\nFor `local`, use two lines: first `local n`, and then `n=$(...)`.\n\nTwo codes tell you much before you read a message. The code `127` means that the shell did not find the command. The code `126` means that it found the file and was not able to run it.\n\nShellCheck reads your script and finds such traps before the night. It already has a remark on the first script of Zoe:\n\n```text\n$ shellcheck backup.sh\nIn backup.sh line 2:\ncd /srv/backup\n^------------^ SC2164 (warning): Use 'cd ... || exit' or 'cd ... || return'\nin case cd fails.\n```\n\nIt has no remark on the last version, because strict mode stops at a bad `cd`. We broke its long line in two.",
+   "try": {
+    "title": "Let the script stop",
+    "minutes": 5,
+    "steps": [
+     "Run the first line of the box. ShellCheck reads the script.",
+     "Run the second line. It adds strict mode as line 2. You can also use `nano backup.sh`.",
+     "Run the next two lines. Make the night, and look at the code.",
+     "Run the last two lines. A search with no result stops a strict script, and `|| true` permits it."
+    ],
+    "expect": "First the remark `SC2164`. The script now writes only `line 5: shop-export: command not found`, and the code is `127`. The fifth line prints nothing, and the last line prints `goes on`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "shellcheck backup.sh\nsed -i '1a set -euo pipefail' backup.sh\nenv -i PATH=/usr/bin:/bin ./backup.sh\necho $?\nbash -c 'set -e; grep Chess backup.log; echo \"goes on\"'\nbash -c 'set -e; grep Chess backup.log || true; echo \"goes on\"'"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, exceptions and measured results.",
+   "q": "Why did the script go on after the error?",
+   "next": "How does the script prove that its result is good?",
+   "refs": [
+    {
+     "title": "Bash: set, and the exceptions of -e",
+     "url": "https://man7.org/linux/man-pages/man1/bash.1.html",
+     "kind": "docs"
+    },
+    {
+     "title": "ShellCheck: SC2164",
+     "url": "https://www.shellcheck.net/wiki/SC2164",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Prove the result",
+   "steps": [
+    15,
+    17
+   ],
+   "still": "16.96",
+   "body": "Build the new result beside the old one, test it, and only then replace the old one. This is the script after the repair:\n\n```bash backup.sh:7\n#!/bin/bash\nset -euo pipefail\nexport PATH=/opt/bookshop/bin:/usr/bin:/bin\n\ncd /srv/backup\nshop-export shop.new\ntest -s shop.new\nmv shop.new shop.dump\necho \"backup done\"\n```\n\nThe command `mv` in one folder changes only a name. So at each moment, `shop.dump` is a full file: the old one or the new one.\n\n`test -s` is a small check. If it fails, the script stops, but it writes no message. One more line gives you a message for each failure:\n\n```text\ntrap 'echo \"FAILED in line $LINENO\" >&2' ERR\n```\n\nPut it below `set`. `trap ... ERR` runs a command when strict mode finds an error, and `>&2` sends the text to the error output. With an empty file, we got `FAILED in line 6` and the exit code 1.\n\nNow give the error output a place. This is the new line in the crontab:\n\n```text\n0 2 * * * /home/zoe/backup.sh >> /home/zoe/backup.log 2>&1\n```\n\nThe order is important. `2>&1` means: send the errors to the place where the output goes now. So it must stand after `>> backup.log`.\n\nWithout this, cron tries to send the text by mail. On our server, its log had this line, one for each start with an error:\n\n```text\n(CRON) info (No MTA installed, discarding output)\n```\n\nMTA means a program that sends mail. Do not repair this with `> /dev/null 2>&1`. You find this end in many examples, and it throws the reason away.",
+   "try": {
+    "title": "Repair the script, then break it on purpose",
+    "minutes": 8,
+    "steps": [
+     "Open the script with `nano backup.sh`. Change it to the complete file above, and save it.",
+     "Run the second and the third line of the box. The night works, and the file is there.",
+     "Run the next three lines. They write a wrong folder into the PATH, and make the night again.",
+     "Run the seventh line. It repairs the folder.",
+     "Run the last two lines. The error output goes into the log from now on."
+    ],
+    "expect": "`backup done`, and the file with 212434 bytes. With the wrong folder, you see `line 6: shop-export: command not found`, and the old file is still there. The crontab ends with `2>&1`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "nano backup.sh\nenv -i PATH=/usr/bin:/bin ./backup.sh\nls -l /srv/backup\nsed -i 's#bookshop/bin#bookshop/bim#' backup.sh\nenv -i PATH=/usr/bin:/bin ./backup.sh\nls -l /srv/backup\nsed -i 's#bookshop/bim#bookshop/bin#' backup.sh\ncrontab -l | sed 's/backup.log$/backup.log 2>\\&1/' | crontab -\ncrontab -l"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, exceptions and measured results.",
+   "q": "How does the script prove that its result is good?",
+   "next": "How does the file get to a second server when nobody types a password?",
+   "refs": [
+    {
+     "title": "Bash: trap and redirection",
+     "url": "https://man7.org/linux/man-pages/man1/bash.1.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A copy on a second server",
+   "steps": [
+    18,
+    20
+   ],
+   "still": "20.96",
+   "body": "Make one key for one job, and permit it only what this job needs.\n\n| File | Where it is | What it does |\n|---|---|---|\n| `~/.ssh/backup_key` | Only on `bookshop` | The private part: it signs |\n| `~/.ssh/backup_key.pub` | Can go to each server | The public part: it checks |\n| `~/.ssh/authorized_keys` | On `archive` | The list of the public parts that may come in |\n| `~/.ssh/known_hosts` | On `bookshop` | The servers that you accepted before |\n\nThe film shows how the archive checks the key. SSH also checks the other direction: is this the real archive? The first time, `ssh` shows a short code, the fingerprint, and asks you. Compare the code with the one that you get from the owner of the server. Then your answer goes into `known_hosts`.\n\nAt night, nobody can answer this question. So make the first connection by hand, as the user of the job.\n\nSSH refuses a private key that other users can read. After `chmod 644`, we got `WARNING: UNPROTECTED PRIVATE KEY FILE!` and `This private key will be ignored.` The correct mode is 600, and `ssh-keygen` sets it.\n\nThis is the limit in the list of the archive, on one line in the file:\n\n```text\nrestrict,command=\"internal-sftp\" ssh-ed25519 AAAAC3Nz... zoe@bookshop\n```\n\n`restrict` switches off the extra rights of a connection, for example tunnels. `command=` says what runs, and the wish of the visitor does not count. `internal-sftp` can only list, read and write files.\n\nThis limit has a hole: a thief with this key can still delete the copies on the archive. A stronger way is a store that keeps each version for a fixed time, or an archive that gets the files by itself.\n\nFor your own laptop, use a key with a passphrase. A job at night cannot type it: with such a key, we got `Permission denied`.",
+   "figure": {
+    "title": "Two checks come before the file: first the archive, then the key",
+    "lead": "One night copy with scp. Time goes from the top to the bottom.",
+    "svg": "<svg viewBox=\"0 0 700 295\" role=\"img\" aria-label=\"The server bookshop connects to the archive. The archive shows its own key. bookshop looks into its file known_hosts and finds the archive. Then bookshop sends a message that the private key signed. The archive finds the public key in its list. After that, the file shop.dump goes to the archive.\"><line class=\"axis\" x1=\"175\" y1=\"46\" x2=\"175\" y2=\"124\"/><line class=\"axis\" x1=\"175\" y1=\"154\" x2=\"175\" y2=\"291\"/><line class=\"axis\" x1=\"525\" y1=\"46\" x2=\"525\" y2=\"200\"/><line class=\"axis\" x1=\"525\" y1=\"230\" x2=\"525\" y2=\"291\"/><rect class=\"card sky\" x=\"12\" y=\"8\" width=\"326\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"175\" y=\"31.5\" text-anchor=\"middle\">bookshop, at night</text><rect class=\"card mint\" x=\"362\" y=\"8\" width=\"326\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"525\" y=\"31.5\" text-anchor=\"middle\">archive</text><text class=\"cap\" x=\"350\" y=\"71\" text-anchor=\"middle\">connect</text><line class=\"ln\" x1=\"178\" y1=\"79\" x2=\"521\" y2=\"79\"/><path class=\"ah\" d=\"M521 79L513.0 75.4L513.0 82.6Z\"/><text class=\"cap\" x=\"350\" y=\"103\" text-anchor=\"middle\">this is my own key</text><line class=\"ln-r\" x1=\"522\" y1=\"111\" x2=\"179\" y2=\"111\"/><path class=\"ah\" d=\"M179 111L187.0 114.6L187.0 107.4Z\"/><rect class=\"card lilac\" x=\"6.4375\" y=\"124\" width=\"337.125\" height=\"30\" rx=\"6\"/><text class=\"lbl\" x=\"175\" y=\"143.5\" text-anchor=\"middle\">known_hosts: yes, this is the archive</text><text class=\"cap\" x=\"350\" y=\"179\" text-anchor=\"middle\">a message, signed with backup_key</text><line class=\"ln\" x1=\"178\" y1=\"187\" x2=\"521\" y2=\"187\"/><path class=\"ah\" d=\"M521 187L513.0 183.4L513.0 190.6Z\"/><rect class=\"card lilac\" x=\"356.438\" y=\"200\" width=\"337.125\" height=\"30\" rx=\"6\"/><text class=\"lbl\" x=\"525\" y=\"219.5\" text-anchor=\"middle\">authorized_keys: this key may come in</text><rect class=\"card acc\" x=\"263.375\" y=\"242\" width=\"173.25\" height=\"28\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"350\" y=\"260.5\" text-anchor=\"middle\">the file shop.dump</text><line class=\"ln\" x1=\"178\" y1=\"278\" x2=\"521\" y2=\"278\"/><path class=\"ah\" d=\"M521 278L513.0 274.4L513.0 281.6Z\"/></svg>",
+    "phone": "<svg viewBox=\"0 0 340 295\" role=\"img\" aria-label=\"The server bookshop connects to the archive. The archive shows its own key. bookshop looks into its file known_hosts and finds the archive. Then bookshop sends a message that the private key signed. The archive finds the public key in its list. After that, the file shop.dump goes to the archive.\"><line class=\"axis\" x1=\"85\" y1=\"46\" x2=\"85\" y2=\"124\"/><line class=\"axis\" x1=\"85\" y1=\"154\" x2=\"85\" y2=\"291\"/><line class=\"axis\" x1=\"255\" y1=\"46\" x2=\"255\" y2=\"200\"/><line class=\"axis\" x1=\"255\" y1=\"230\" x2=\"255\" y2=\"291\"/><rect class=\"card sky\" x=\"3.5\" y=\"8\" width=\"163\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"85\" y=\"31.5\" text-anchor=\"middle\">bookshop</text><rect class=\"card mint\" x=\"173.5\" y=\"8\" width=\"163\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"255\" y=\"31.5\" text-anchor=\"middle\">archive</text><text class=\"cap\" x=\"170\" y=\"71\" text-anchor=\"middle\">connect</text><line class=\"ln\" x1=\"88\" y1=\"79\" x2=\"251\" y2=\"79\"/><path class=\"ah\" d=\"M251 79L243.0 75.4L243.0 82.6Z\"/><text class=\"cap\" x=\"170\" y=\"103\" text-anchor=\"middle\">my own key</text><line class=\"ln-r\" x1=\"252\" y1=\"111\" x2=\"89\" y2=\"111\"/><path class=\"ah\" d=\"M89 111L97.0 114.6L97.0 107.4Z\"/><rect class=\"card lilac\" x=\"11.3125\" y=\"124\" width=\"147.375\" height=\"30\" rx=\"6\"/><text class=\"lbl\" x=\"85\" y=\"143.5\" text-anchor=\"middle\">in known_hosts?</text><text class=\"cap\" x=\"170\" y=\"179\" text-anchor=\"middle\">a signed message</text><line class=\"ln\" x1=\"88\" y1=\"187\" x2=\"251\" y2=\"187\"/><path class=\"ah\" d=\"M251 187L243.0 183.4L243.0 190.6Z\"/><rect class=\"card lilac\" x=\"154.125\" y=\"200\" width=\"181.875\" height=\"30\" rx=\"6\"/><text class=\"lbl\" x=\"245.062\" y=\"219.5\" text-anchor=\"middle\">in authorized_keys?</text><rect class=\"card acc\" x=\"122.188\" y=\"242\" width=\"95.625\" height=\"28\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"170\" y=\"260.5\" text-anchor=\"middle\">shop.dump</text><line class=\"ln\" x1=\"88\" y1=\"278\" x2=\"251\" y2=\"278\"/><path class=\"ah\" d=\"M251 278L243.0 274.4L243.0 281.6Z\"/></svg>",
+    "caption": "On the practice server, a night copy with no entry in `known_hosts` stopped with `Host key verification failed.`"
+   },
+   "try": {
+    "title": "Send a copy to the archive",
+    "minutes": 8,
+    "steps": [
+     "Run the first line of the box. Press Enter two times, so the key has no passphrase.",
+     "Run the second line. Answer `yes`, and type the password of this practice server: `practice`.",
+     "Run the third line. It asks for no password now.",
+     "Run the next two commands. The first one writes the limit in front of the key, and the second one tests it.",
+     "Run the last two lines. The script gets its last step, and you make the night again."
+    ],
+    "expect": "`Number of key(s) added: 1`, and then the answer `archive`. After the limit, the same command gives `This service allows sftp connections only.` The script ends with `backup done`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "ssh-keygen -t ed25519 -f ~/.ssh/backup_key\nssh-copy-id -i ~/.ssh/backup_key.pub copies@archive\nssh -i ~/.ssh/backup_key copies@archive hostname\nssh -i ~/.ssh/backup_key copies@archive \\\n  \"sed -i 's/^/restrict,command=\\\"internal-sftp\\\" /' .ssh/authorized_keys\"\nssh -i ~/.ssh/backup_key copies@archive hostname\nsed -i '/^mv/a scp -i ~/.ssh/backup_key shop.dump copies@archive:' backup.sh\nenv -i PATH=/usr/bin:/bin ./backup.sh"
+    }
+   },
+   "q": "How does the file get to a second server when nobody types a password?",
+   "next": "Is this file a good backup, and do you need a script for it?",
+   "refs": [
+    {
+     "title": "ssh-keygen",
+     "url": "https://man7.org/linux/man-pages/man1/ssh-keygen.1.html",
+     "kind": "docs"
+    },
+    {
+     "title": "The file authorized_keys, with restrict and command",
+     "url": "https://man7.org/linux/man-pages/man8/sshd.8.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Restore, and dos and don’ts",
+   "steps": [
+    21,
+    24
+   ],
+   "still": "21.96",
+   "body": "Restore the file one time before you call it a backup. Then choose the smallest tool for the job.\n\nAn empty database shows why the size is not enough. We made an export of a database with the wrong name:\n\n```text\n$ sqlite3 /tmp/wrong.db .dump > wrong.dump\n$ echo $?\n0\n$ wc -c wrong.dump\n52 wrong.dump\n```\n\nThe exit code is 0, the file has 52 bytes, and `test -s` accepts it. But the file has no orders. Only the restore finds this: `no such table: orders`.\n\nThe shop has 4,120 orders, and the restore in the box below gives the same number. These are four checks, from the weak one to the strong one:\n\n| Check | What it finds |\n|---|---|\n| Exit code of the export | The tool did not run, or it reported an error |\n| `test -s` | The file is empty |\n| Size against yesterday | A large part is missing |\n| Restore and count | The content is wrong, or nobody can read it |\n\nWhich tool do you take?\n\n| Your case | Use |\n|---|---|\n| A database in a cloud | The backup of the cloud, and one restore as a test |\n| A job on Linux for other people | A [service and a timer](#d06), with the same script |\n| A short list of commands | Bash with strict mode |\n| Lists, numbers, JSON, or hundreds of lines | [Python](#d15), with tests |\n\nOne question stays open: who sees that no job ran at all? A log with no new line makes no noise. A good way turns the direction around: the job reports each good end, and an alarm comes when the report is missing. The lesson [Alarms with Prometheus and Alertmanager](#d52) shows how to build alarms.",
+   "try": {
+    "title": "Restore the copy",
+    "minutes": 4,
+    "steps": [
+     "Run the first two lines of the box. They get the copy back and make a test database from it.",
+     "Run the next two lines. Compare the number of orders in the test and in the shop.",
+     "Run the last three lines. A database with the wrong name gives a file with a size and no orders."
+    ],
+    "expect": "`4120` two times. Then `52 wrong.dump`, and the last line gives `no such table: orders`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "scp -i ~/.ssh/backup_key copies@archive:shop.dump copy.dump\nsqlite3 test.db < copy.dump\nsqlite3 test.db 'SELECT count(*) FROM orders'\nsqlite3 /srv/shop/shop.db 'SELECT count(*) FROM orders'\nsqlite3 /tmp/wrong.db .dump > wrong.dump\nwc -c wrong.dump\nsqlite3 test2.db < wrong.dump; sqlite3 test2.db 'SELECT count(*) FROM orders'"
+    }
+   },
+   "no_figure": "Four checks and four cases with one answer each are tables.",
+   "q": "Is this file a good backup, and do you need a script for it?",
+   "next": "How does one computer find another by its name, such as `archive`? The lesson [Names, addresses and ports](#d10) shows it.",
+   "refs": [
+    {
+     "title": "SQLite: make a dump and read it again",
+     "url": "https://www.sqlite.org/cli.html",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 2,
+ "analogy": "The film compares the script with a recipe for a substitute cook. cron is the substitute, who does not know your kitchen. PATH is the list of the drawers in which the cook looks for a tool. Strict mode is the rule: when a step fails, stop, and do not serve. The restore is the cook who tastes the soup. The picture stops at one place: a cook sees an empty pot, and a script sees only what you tell it to check.",
+ "in_your_world": "You meet this in each place where a program starts your script. Examples are cron, a systemd timer and a pipeline in GitHub Actions. The sentence “it works on my laptop” often has this reason: a setting from your login is missing there. In a code review, look for a Bash script with no `set -euo pipefail`, and for a line in cron that ends with `> /dev/null 2>&1`.",
+ "mistake": "The usual mistake is a test by hand in your own terminal. Your login gives the script a long PATH and many settings, so the test is good. At night, a different program starts it with a short list. Test each such script with `env -i PATH=/usr/bin:/bin`, and look at the result, not only at the last message.",
+ "compare": {
+  "title": "Three ways to start the same script",
+  "head": [
+   "Question",
+   "By hand",
+   "cron",
+   "systemd timer"
+  ],
+  "rows": [
+   [
+    "Folders in the PATH, in our lab",
+    "10",
+    "9 on Ubuntu, 2 on Debian",
+    "4"
+   ],
+   [
+    "Where does the error output go?",
+    "On your screen",
+    "By mail, or away",
+    "Into the journal"
+   ],
+   [
+    "Who sees a bad exit code?",
+    "You, with `echo $?`",
+    "Nobody",
+    "`systemctl --failed`"
+   ],
+   [
+    "The server was off at this time",
+    "You see it",
+    "The start is lost",
+    "With `Persistent=true`, it comes later"
+   ]
+  ],
+  "note": "No way gives you the settings of your login. So the script must bring its own."
+ },
+ "worked": {
+  "title": "Read a script like the night does",
+  "steps": [
+   {
+    "say": "A teammate sends you this script. It makes a list of the books that are sold out, each morning at six. By hand, it works.",
+    "code": "#!/bin/bash\ncd $REPORT_DIR\nbook-stock | grep ',0$' > sold-out.csv\necho \"list done\"",
+    "lang": "bash"
+   },
+   {
+    "say": "First question: which settings come from the login? `REPORT_DIR` is not in the script, and `book-stock` is not a tool of the system. With cron, both are missing.",
+    "code": "REPORT_DIR    from .bashrc\nbook-stock    from /opt/bookshop/bin",
+    "lang": "text"
+   },
+   {
+    "say": "Second question: what occurs in the first bad line? `cd` with an empty variable goes to the home folder, with no error. So the file goes to a wrong place.",
+    "code": "cd            works, code 0, wrong folder",
+    "lang": "text"
+   },
+   {
+    "say": "Third question: what occurs in the pipe? The tool is not found, and `grep` gets no lines. The shell made the file before that, so an empty list replaces the old one.",
+    "code": "sold-out.csv  0 bytes: \"no book is sold out\"",
+    "lang": "text"
+   },
+   {
+    "say": "The repair has four parts: strict mode, the settings in the script, a new file first, and a check. `test -s` is wrong here, because an empty list can be true. So the script checks the input.",
+    "code": "#!/bin/bash\nset -euo pipefail\nexport PATH=/opt/bookshop/bin:/usr/bin:/bin\ncd /srv/reports\nbook-stock > stock.new\ntest -s stock.new\ngrep ',0$' stock.new > sold-out.new || true\nmv sold-out.new sold-out.csv\necho \"list done\"",
+    "lang": "bash"
+   }
+  ]
+ },
+ "lab": {
+  "title": "Keep seven days",
+  "minutes": 20,
+  "files": [
+   "labs/shop-backup/README.md",
+   "labs/shop-backup/backup.sh",
+   "labs/shop-backup/shop-export"
+  ],
+  "run": "touch -d '10 days ago' /srv/backup/shop-old.dump",
+  "steps": [
+   "Stay on `bookshop` as `zoe`, and run the command above. It makes a file that is ten days old.",
+   "Change `backup.sh`: the file gets the day in its name, for example `shop-2027-02-04.dump`.",
+   "Send this file to the archive too. Then delete each file in `/srv/backup` that is older than a week.",
+   "Add the line with `trap`, so that each failure has a message.",
+   "Make the night, and then make a bad night with a wrong folder in the PATH."
+  ],
+  "hints": [
+   "`day=$(date +%F)` puts the day into a variable. In a script, the percent sign is no problem.",
+   "`find . -name 'shop-*.dump' -mtime +7 -delete` deletes the old files. Run it first without `-delete`.",
+   "Delete the old files at the end, after the copy. So a bad night deletes nothing."
+  ],
+  "done_when": "After the good night, the folder has the file of today, and `shop-old.dump` is gone. The bad night writes `FAILED in line` and the number, and the file of today is still there. To remove the servers at the end, leave them with `exit` and run `docker compose down`."
+ },
+ "drill": {
+  "title": "Write the safe start from memory",
+  "minutes": 5,
+  "prompt": "Close this page. Write the first three lines of a Bash script that cron can start: the program, strict mode, and the PATH with `/opt/bookshop/bin`. Then add a line that stops when the file `shop.new` is empty. Compare your lines with the answer.",
+  "answer": {
+   "lang": "bash",
+   "src": "#!/bin/bash\nset -euo pipefail\nexport PATH=/opt/bookshop/bin:/usr/bin:/bin\n\ntest -s shop.new"
+  }
+ },
+ "recap": [
+  "A program gets its settings from the program that starts it. cron gives other settings than your login.",
+  "`env -i PATH=/usr/bin:/bin ./backup.sh` makes the night at your desk.",
+  "The exit code 0 means good. Without strict mode, only the last line of a script gives the code.",
+  "Make the new file beside the old one, check it, and then replace the old one with `mv`.",
+  "`2>&1` after the name of the log keeps the reason of a failure.",
+  "A key for a job has no passphrase, so it gets a limit on the other server. Only a restore proves a backup."
+ ],
+ "quiz": [
+  {
+   "q": "A script works in your terminal. In cron, it writes `node: command not found`. What is the best repair?",
+   "options": [
+    "Start the job as root",
+    "Put the folder of `node` into the PATH in the script",
+    "Write the line two times into the crontab",
+    "Add the folder to your file `.bashrc`"
+   ],
+   "answer": 1,
+   "why": "cron does not read `.bashrc`, and a different user has the same short PATH. When the script sets the PATH itself, each start has the same folders."
+  },
+  {
+   "q": "A script has `set -e`, and the line `export-orders | gzip > orders.gz`. The command `export-orders` fails. What occurs?",
+   "options": [
+    "The script stops, because the first command failed",
+    "The script stops, because `gzip` gets no lines",
+    "The script goes on, because `gzip` works and only the last command of the pipe counts",
+    "Bash shows no message, and the file is not made"
+   ],
+   "answer": 2,
+   "why": "Without `pipefail`, the exit code of a pipe is the code of its last command. `gzip` also works with no input, so the code is 0 and a very small file stays."
+  },
+  {
+   "q": "A teammate ends each line in cron with `> /dev/null 2>&1`, “because I get too many mails”. What is lost?",
+   "options": [
+    "The exit code of the script",
+    "The reason of each failure",
+    "The time of the next start",
+    "The PATH of the job"
+   ],
+   "answer": 1,
+   "why": "The output and the error output go away, so nobody can read why a night was bad. Send both into a log file, and connect the job to an alarm."
+  },
+  {
+   "q": "The night job copies a file with an SSH key that has no passphrase. Which step makes a stolen key less dangerous?",
+   "options": [
+    "Use the same key for all servers, so that you can change it fast",
+    "Send the private part to the archive",
+    "Set the key file to `644`",
+    "Write `restrict` and `command=` in front of the public key on the archive"
+   ],
+   "answer": 3,
+   "why": "The limit stands on the other server, so a thief cannot remove it. The key can only transfer files then. With `644`, SSH ignores the key."
+  },
+  {
+   "q": "Zoe runs `sudo ./backup.sh` one time, on a day when `shop.dump` is not there. Who is the owner of the new file?",
+   "from": "d06",
+   "options": [
+    "root, because the program that made the file ran as root",
+    "`zoe`, because she typed the command",
+    "cron, because it owns the job",
+    "`zoe`, because the folder belongs to her"
+   ],
+   "answer": 0,
+   "why": "The user who makes a file is its owner, and `sudo` runs the script as root. Here the folder belongs to `zoe`, so her next night can still replace the file with `mv`."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Environment variable",
+   "plain": "A setting with a name and a value. A program gets a copy from the program that starts it."
+  },
+  {
+   "term": "PATH",
+   "plain": "The environment variable with the folders in which the shell looks for a program."
+  },
+  {
+   "term": "Script",
+   "plain": "A text file with commands. Its first line names the program that reads it."
+  },
+  {
+   "term": "cron",
+   "plain": "A program that starts jobs at fixed times. The timetable of a user is the crontab."
+  },
+  {
+   "term": "Exit code",
+   "plain": "The number that a program gives back at its end. 0 is good, and each other number is an error."
+  },
+  {
+   "term": "Strict mode",
+   "plain": "The line `set -euo pipefail`. A Bash script then stops at an error."
+  },
+  {
+   "term": "SSH key",
+   "plain": "Two files that belong together: the private part signs, and the public part checks."
+  },
+  {
+   "term": "Restore",
+   "plain": "To read a backup and make a database from it again."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "env -i PATH=/usr/bin:/bin ./backup.sh",
+   "what": "Start a script with almost no settings, as at night."
+  },
+  {
+   "cmd": "echo $?",
+   "what": "Show the exit code of the last command."
+  },
+  {
+   "cmd": "crontab -l",
+   "what": "Show your timetable. `crontab -e` changes it."
+  },
+  {
+   "cmd": "journalctl -u cron",
+   "what": "See which jobs cron started."
+  },
+  {
+   "cmd": "shellcheck backup.sh",
+   "what": "Let a program look for the usual traps in a script."
+  },
+  {
+   "cmd": "ssh-keygen -t ed25519 -f ~/.ssh/backup_key",
+   "what": "Make a key for one job."
+  },
+  {
+   "cmd": "ssh-copy-id -i ~/.ssh/backup_key.pub copies@archive",
+   "what": "Put the public part on the list of the other server."
+  },
+  {
+   "cmd": "scp -i ~/.ssh/backup_key shop.dump copies@archive:",
+   "what": "Copy a file to the other server with this key."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate says: \"The backup is good. The log says done each night, and I tested the script myself.\" Explain why this proves nothing, and what proves it.",
+  "answer": "The log line comes from the last line of the script, and Bash also runs this line after an error. The test by hand used the settings of a login, and cron gives other settings. So the two facts say nothing about the file. Start the script with `env -i` and a short PATH, use strict mode, and look at the file. The proof is a restore: make a test database from the file, and count the rows."
+ },
+ "interview": [
+  {
+   "q": "A script works by hand and fails in cron. How do you find the reason?",
+   "a": "First I send the output and the error output into a log, so I can read the message. Then I start the script with `env -i` and a short PATH, and this usually shows the same error at my desk. The usual reasons are the PATH, a missing variable, a different folder at the start, and `/bin/sh` in place of Bash."
+  },
+  {
+   "q": "What does `set -euo pipefail` do, and where does it not help?",
+   "a": "`-e` stops at a command that fails, `-u` stops at a variable with no value, and `pipefail` counts each command of a pipe. `-e` does not count in an `if` test or in front of `||` and `&&`. It also does not see a command that gives 0 with a wrong result. So I check the result too."
+  },
+  {
+   "q": "How does a login with an SSH key work?",
+   "a": "The private part stays with the client, and the public part is in `authorized_keys` on the server. The client signs data of this connection with the private part, and the server checks the sign with the public part. So the private part never goes over the network. The client also checks the server with `known_hosts`."
+  },
+  {
+   "q": "How do you know that a backup is good?",
+   "a": "I restore it. A regular job makes a test database from the newest copy and compares some numbers, for example the count of the orders. The copy is on a different server, and old versions stay for some days. An alarm comes when the last good backup is too old."
+  }
+ ],
+ "deeper": {
+  "minutes": 5,
+  "body": "What occurs when one night takes longer than a day, or when somebody starts the script by hand at two in the morning? Two copies of the script then write into `shop.new` at the same time.\n\nThe command `flock` prevents this. It holds a lock file while your command runs, and with `-n` a second start stops at once:\n\n```text\n0 2 * * * flock -n /tmp/backup.lock /home/zoe/backup.sh >> ...\n```\n\nWe started a command under a lock, and then a second one with the same lock. The second one did not run, and its exit code was 1. `flock` writes no message in this case, so the log shows nothing. A systemd service does not have this problem, because one service runs only one time.\n\nA second subject is the shell of cron. A line in the crontab runs with `/bin/sh`. On Ubuntu, this is not Bash but a small shell with fewer functions. So `set -o pipefail` in the crontab line itself is not a safe idea. Keep the line short, and put all logic into the script with its own first line."
+ },
+ "sources": [
+  {
+   "title": "The crontab: times, settings and the percent sign",
+   "url": "https://manpages.debian.org/bookworm/cron/crontab.5.en.html"
+  },
+  {
+   "title": "Bash manual page: set, trap and exit codes",
+   "url": "https://man7.org/linux/man-pages/man1/bash.1.html"
+  },
+  {
+   "title": "sshd: the format of authorized_keys",
+   "url": "https://man7.org/linux/man-pages/man8/sshd.8.html"
+  },
+  {
+   "title": "ssh-keygen",
+   "url": "https://man7.org/linux/man-pages/man1/ssh-keygen.1.html"
+  },
+  {
+   "title": "ShellCheck: SC2164",
+   "url": "https://www.shellcheck.net/wiki/SC2164"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. At the left stands who starts the script: cron with a clock, or Zoe with her laptop. The script is at the top. The export tool or the second server is at the right, and the folder with the backup is at the bottom. In the middle stands one paper: a log, a timetable, settings, exit codes or keys.",
+  "legend": [
+   [
+    "a step that works",
+    "mine"
+   ],
+   [
+    "an error or a refusal",
+    "msg"
+   ],
+   [
+    "a question",
+    "req"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -269,
+    -180,
+    550,
+    382
+   ],
+   "phone": [
+    -212,
+    -170,
+    436,
+    358
+   ]
+  },
+  "slots": {
+   "left": {
+    "wide": [
+     -196,
+     86
+    ],
+    "phone": [
+     -150,
+     92
+    ]
+   },
+   "top": {
+    "wide": [
+     0,
+     -160
+    ],
+    "phone": [
+     0,
+     -150
+    ]
+   },
+   "right": {
+    "wide": [
+     196,
+     78
+    ],
+    "phone": [
+     158,
+     80
+    ]
+   },
+   "file": {
+    "wide": [
+     0,
+     178
+    ],
+    "phone": [
+     0,
+     164
+    ]
+   },
+   "mid": {
+    "wide": [
+     0,
+     62
+    ],
+    "phone": [
+     -14,
+     56
+    ]
+   }
+  },
+  "things": {
+   "cron": {
+    "kind": "Stopwatch",
+    "at": [
+     -7,
+     -7
+    ],
+    "phone": [
+     -6,
+     -6
+    ],
+    "name": "cron",
+    "opts": {
+     "value": 0.17
+    }
+   },
+   "zoe": {
+    "kind": "Person",
+    "at": [
+     -7,
+     -7
+    ],
+    "phone": [
+     -6,
+     -6
+    ],
+    "name": "Zoe",
+    "opts": {
+     "role": "engineer",
+     "cut": "afro",
+     "hair": "#1F1B1A",
+     "shirt": "#8A8F5C",
+     "wears": "hoodie",
+     "skin": "deep",
+     "face": "right",
+     "hold": "laptop"
+    }
+   },
+   "script": {
+    "kind": "App",
+    "at": [
+     -7,
+     7
+    ],
+    "phone": [
+     -6,
+     6
+    ],
+    "name": "backup.sh",
+    "tag": "over"
+   },
+   "tool": {
+    "kind": "Tool",
+    "at": [
+     7,
+     7
+    ],
+    "phone": [
+     6,
+     6
+    ],
+    "name": "shop-export"
+   },
+   "archive": {
+    "kind": "Server",
+    "at": [
+     7,
+     7
+    ],
+    "phone": [
+     6,
+     6
+    ],
+    "name": "archive",
+    "opts": {
+     "units": 2
+    }
+   },
+   "file": {
+    "kind": "Docs",
+    "at": [
+     7,
+     -7
+    ],
+    "phone": [
+     6,
+     -6
+    ],
+    "name": "Backup folder"
+   },
+   "test": {
+    "kind": "Cylinder",
+    "at": [
+     7,
+     -7
+    ],
+    "phone": [
+     6,
+     -6
+    ],
+    "name": "Test database",
+    "tag": "over"
+   },
+   "paper": {
+    "kind": "Form",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "Log file",
+    "tag": "over",
+    "opts": {
+     "rows": [
+      {},
+      {},
+      {}
+     ]
+    }
+   }
+  },
+  "links": {
+   "night": [
+    "cron",
+    "script",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "hand": [
+    "zoe",
+    "script",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "call": [
+    "script",
+    "tool",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "write": [
+    "tool",
+    "file",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "sign": [
+    "script",
+    "archive",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "copy": [
+    "file",
+    "archive",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "back": [
+    "archive",
+    "test",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "count": [
+    "zoe",
+    "test",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "The log says done, and the folder is empty",
+    "show": [
+     "cron",
+     "script",
+     "tool",
+     "file",
+     "paper"
+    ],
+    "set": {},
+    "links": {
+     "hand": "hide",
+     "sign": "hide",
+     "copy": "hide",
+     "back": "hide",
+     "count": "hide"
+    },
+    "beats": [
+     {
+      "say": "At night, cron starts the script for the backup.",
+      "mark": [
+       "cron"
+      ],
+      "move": [
+       [
+        "night",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "each night at 02:00",
+        "sand"
+       ]
+      ],
+      "links": {
+       "night": "solid",
+       "call": "dashed",
+       "write": "dashed"
+      }
+     },
+     {
+      "say": "The script does not find its export tool, and it goes on.",
+      "mark": [
+       "tool"
+      ],
+      "move": [
+       [
+        "call",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "right",
+        "command not found",
+        "danger"
+       ]
+      ],
+      "links": {
+       "night": "dashed",
+       "call": "solid",
+       "write": "dashed"
+      }
+     },
+     {
+      "say": "So no file comes into the folder, for eleven nights.",
+      "mark": [
+       "file"
+      ],
+      "notes": [
+       [
+        "file",
+        "empty",
+        "danger"
+       ]
+      ],
+      "links": {
+       "night": "dashed",
+       "call": "dashed",
+       "write": "hide"
+      }
+     },
+     {
+      "say": "But the last line of the script writes backup done into the log.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "mid",
+        "11 times",
+        "danger"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "done",
+          "mark": "bad"
+         },
+         {
+          "label": "done",
+          "mark": "bad"
+         },
+         {
+          "label": "done",
+          "mark": "bad"
+         }
+        ]
+       }
+      },
+      "links": {
+       "night": "dashed",
+       "call": "dashed",
+       "write": "hide"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "The message and the result are two different things."
+    ],
+    "part": 0
+   },
+   {
+    "title": "cron starts the job, and it does not look at the result",
+    "show": [
+     "cron",
+     "script",
+     "tool",
+     "paper"
+    ],
+    "set": {
+     "paper": {
+      "name": "Crontab",
+      "rows": [
+       {
+        "label": "time"
+       },
+       {
+        "label": "command"
+       },
+       {
+        "label": "log"
+       }
+      ]
+     }
+    },
+    "links": {
+     "hand": "hide",
+     "call": "hide",
+     "write": "hide",
+     "sign": "hide",
+     "copy": "hide",
+     "back": "hide",
+     "count": "hide"
+    },
+    "beats": [
+     {
+      "say": "The crontab has one line for each job: a time, a command, a log.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "mid",
+        "0 2 * * *",
+        "sand"
+       ]
+      ],
+      "links": {
+       "night": "dashed"
+      }
+     },
+     {
+      "say": "At two in the morning, cron starts the command with a small shell.",
+      "mark": [
+       "cron"
+      ],
+      "move": [
+       [
+        "night",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "/bin/sh",
+        "sand"
+       ],
+       [
+        "top",
+        "starts in /home/zoe",
+        "sand"
+       ]
+      ],
+      "links": {
+       "night": "solid"
+      }
+     },
+     {
+      "say": "The log of cron shows this start, and not the end of the work.",
+      "mark": [
+       "cron"
+      ],
+      "notes": [
+       [
+        "left",
+        "started: yes",
+        "mint"
+       ],
+       [
+        "top",
+        "worked: nobody knows",
+        "danger"
+       ]
+      ],
+      "links": {
+       "night": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A job that started is not yet a job that worked."
+    ],
+    "part": 1
+   },
+   {
+    "title": "The one who starts gives the settings",
+    "show": [
+     "zoe",
+     "script",
+     "tool",
+     "paper"
+    ],
+    "set": {
+     "paper": {
+      "name": "Settings",
+      "rows": [
+       {
+        "label": "company"
+       },
+       {
+        "label": "system"
+       },
+       {
+        "label": "system"
+       }
+      ]
+     }
+    },
+    "links": {
+     "write": "hide",
+     "sign": "hide",
+     "copy": "hide",
+     "back": "hide",
+     "count": "hide"
+    },
+    "beats": [
+     {
+      "say": "Zoe starts the script, and it gets a list with ten folders.",
+      "mark": [
+       "zoe"
+      ],
+      "move": [
+       [
+        "hand",
+        "mine"
+       ],
+       [
+        "call",
+        "mine",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "PATH: 10 folders",
+        "mint"
+       ],
+       [
+        "right",
+        "found",
+        "mint"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "company",
+          "mark": "ok"
+         },
+         {
+          "label": "system",
+          "mark": "ok"
+         },
+         {
+          "label": "system",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "hand": "solid",
+       "night": "hide",
+       "call": "solid"
+      }
+     },
+     {
+      "say": "cron gives nine folders, and the folder of the company is not there.",
+      "mark": [
+       "cron"
+      ],
+      "move": [
+       [
+        "night",
+        "mine"
+       ],
+       [
+        "call",
+        "msg",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "PATH: 9 folders",
+        "danger"
+       ],
+       [
+        "right",
+        "not found",
+        "danger"
+       ]
+      ],
+      "add": [
+       "cron"
+      ],
+      "remove": [
+       "zoe"
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "company",
+          "mark": "bad"
+         },
+         {
+          "label": "system",
+          "mark": "ok"
+         },
+         {
+          "label": "system",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "hand": "hide",
+       "night": "solid",
+       "call": "solid"
+      }
+     },
+     {
+      "say": "With env -i, Zoe gives only two folders, and she sees the error at once.",
+      "voice": "With env minus i, Zoe gives only two folders, and she sees the error at once.",
+      "mark": [
+       "zoe"
+      ],
+      "move": [
+       [
+        "hand",
+        "mine"
+       ],
+       [
+        "call",
+        "msg",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "env -i: 2 folders",
+        "violet"
+       ]
+      ],
+      "add": [
+       "zoe"
+      ],
+      "remove": [
+       "cron"
+      ],
+      "links": {
+       "hand": "solid",
+       "night": "hide",
+       "call": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Start each night job one time with env -i."
+    ],
+    "part": 2
+   },
+   {
+    "title": "One line at the top changes the end",
+    "show": [
+     "zoe",
+     "script",
+     "tool",
+     "file",
+     "paper"
+    ],
+    "set": {
+     "paper": {
+      "name": "Exit codes",
+      "rows": [
+       {
+        "label": "cd"
+       },
+       {
+        "label": "export"
+       },
+       {
+        "label": "echo"
+       }
+      ]
+     },
+     "file": {
+      "name": "Backup folder"
+     }
+    },
+    "links": {
+     "night": "hide",
+     "sign": "hide",
+     "copy": "hide",
+     "back": "hide",
+     "count": "hide"
+    },
+    "beats": [
+     {
+      "say": "The tool is not found, and this line has the exit code 127.",
+      "voice": "The tool is not found, and this line has the exit code one hundred and twenty-seven.",
+      "mark": [
+       "tool"
+      ],
+      "move": [
+       [
+        "hand",
+        "mine"
+       ],
+       [
+        "call",
+        "msg",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "right",
+        "code 127",
+        "danger"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "cd: 0",
+          "mark": "ok"
+         },
+         {
+          "label": "export",
+          "mark": "bad"
+         },
+         {
+          "label": "echo"
+         }
+        ]
+       }
+      },
+      "links": {
+       "hand": "solid",
+       "call": "solid",
+       "write": "hide"
+      }
+     },
+     {
+      "say": "Without strict mode, the last line still runs, and its code is 0.",
+      "voice": "Without strict mode, the last line still runs, and its code is zero.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "top",
+        "code 0: a false good",
+        "danger"
+       ],
+       [
+        "mid",
+        "says done",
+        "danger"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "cd: 0",
+          "mark": "ok"
+         },
+         {
+          "label": "export",
+          "mark": "bad"
+         },
+         {
+          "label": "echo: 0",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "hand": "dashed",
+       "call": "dashed",
+       "write": "hide"
+      }
+     },
+     {
+      "say": "With strict mode, the script stops at the first error.",
+      "mark": [
+       "script"
+      ],
+      "move": [
+       [
+        "hand",
+        "mine"
+       ],
+       [
+        "call",
+        "msg",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "top",
+        "code 127: stopped",
+        "mint"
+       ],
+       [
+        "mid",
+        "no done",
+        "mint"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "cd: 0",
+          "mark": "ok"
+         },
+         {
+          "label": "export",
+          "mark": "bad"
+         },
+         {
+          "label": ""
+         }
+        ]
+       }
+      },
+      "links": {
+       "hand": "solid",
+       "call": "solid",
+       "write": "hide"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "Without strict mode, only the last line gives the code."
+    ],
+    "part": 3
+   },
+   {
+    "title": "New file, test, and then the old name",
+    "show": [
+     "cron",
+     "script",
+     "tool",
+     "file",
+     "paper"
+    ],
+    "set": {
+     "paper": {
+      "name": "Log file",
+      "rows": [
+       {
+        "label": ""
+       },
+       {
+        "label": ""
+       },
+       {
+        "label": ""
+       }
+      ]
+     }
+    },
+    "links": {
+     "hand": "hide",
+     "sign": "hide",
+     "copy": "hide",
+     "back": "hide",
+     "count": "hide"
+    },
+    "beats": [
+     {
+      "say": "The script has its own PATH now, so it finds the tool at night too.",
+      "mark": [
+       "script"
+      ],
+      "move": [
+       [
+        "night",
+        "mine"
+       ],
+       [
+        "call",
+        "mine",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "top",
+        "its own PATH",
+        "mint"
+       ],
+       [
+        "right",
+        "found",
+        "mint"
+       ]
+      ],
+      "links": {
+       "night": "solid",
+       "call": "solid",
+       "write": "dashed"
+      }
+     },
+     {
+      "say": "The tool writes a new file, and the old one stays beside it.",
+      "mark": [
+       "file"
+      ],
+      "move": [
+       [
+        "write",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "file",
+        "shop.new and shop.dump",
+        "sand"
+       ]
+      ],
+      "links": {
+       "night": "dashed",
+       "call": "dashed",
+       "write": "solid"
+      }
+     },
+     {
+      "say": "After the test, the new file gets the name of the old one.",
+      "mark": [
+       "file"
+      ],
+      "notes": [
+       [
+        "file",
+        "shop.dump, 212434 bytes",
+        "mint"
+       ]
+      ],
+      "links": {
+       "night": "dashed",
+       "call": "dashed",
+       "write": "dashed"
+      }
+     },
+     {
+      "say": "If a night goes wrong, the reason goes into the log.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "mid",
+        "2>&1",
+        "violet"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "done",
+          "mark": "ok"
+         },
+         {
+          "label": "reason",
+          "mark": "bad"
+         },
+         {
+          "label": "done",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "night": "dashed",
+       "call": "dashed",
+       "write": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Do not delete the old file before the new one is good."
+    ],
+    "part": 4
+   },
+   {
+    "title": "One key, one server, one job",
+    "show": [
+     "zoe",
+     "script",
+     "archive",
+     "file",
+     "paper"
+    ],
+    "set": {
+     "paper": {
+      "name": "Permitted keys",
+      "rows": [
+       {
+        "label": ""
+       },
+       {
+        "label": "key"
+       },
+       {
+        "label": ""
+       }
+      ]
+     }
+    },
+    "links": {
+     "night": "hide",
+     "hand": "hide",
+     "call": "hide",
+     "write": "hide",
+     "back": "hide",
+     "count": "hide"
+    },
+    "beats": [
+     {
+      "say": "Zoe puts the public part of the key on the list of the archive.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "left",
+        "ssh-copy-id",
+        "violet"
+       ],
+       [
+        "mid",
+        "public part",
+        "violet"
+       ],
+       [
+        "right",
+        "a second server",
+        "sand"
+       ]
+      ],
+      "links": {
+       "sign": "dashed",
+       "copy": "hide"
+      }
+     },
+     {
+      "say": "The script signs a message with the private part, and the archive checks it.",
+      "mark": [
+       "archive"
+      ],
+      "move": [
+       [
+        "sign",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "top",
+        "private part",
+        "violet"
+       ],
+       [
+        "right",
+        "the key is on the list",
+        "mint"
+       ]
+      ],
+      "links": {
+       "sign": "solid",
+       "copy": "hide"
+      }
+     },
+     {
+      "say": "Then the file goes to the archive, and nobody types a password.",
+      "mark": [
+       "file"
+      ],
+      "move": [
+       [
+        "copy",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "file",
+        "shop.dump",
+        "mint"
+       ],
+       [
+        "right",
+        "shop.dump, a copy",
+        "mint"
+       ]
+      ],
+      "links": {
+       "sign": "dashed",
+       "copy": "solid"
+      }
+     },
+     {
+      "say": "The limit in the list permits files only, so this key gives no shell.",
+      "mark": [
+       "paper"
+      ],
+      "move": [
+       [
+        "sign",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "top",
+        "a wish for a shell",
+        "danger"
+       ],
+       [
+        "right",
+        "sftp only",
+        "mint"
+       ],
+       [
+        "mid",
+        "the limit",
+        "mint"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "limit",
+          "mark": "ok"
+         },
+         {
+          "label": "key"
+         },
+         {
+          "label": ""
+         }
+        ]
+       }
+      },
+      "links": {
+       "sign": "solid",
+       "copy": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The limit",
+     "This key can still change the copies on the archive."
+    ],
+    "part": 5
+   },
+   {
+    "title": "Only a restore proves the backup",
+    "show": [
+     "zoe",
+     "script",
+     "archive",
+     "test",
+     "paper"
+    ],
+    "set": {
+     "paper": {
+      "name": "Proof",
+      "rows": [
+       {
+        "label": "code 0"
+       },
+       {
+        "label": "size"
+       },
+       {
+        "label": "count"
+       }
+      ]
+     }
+    },
+    "links": {
+     "night": "hide",
+     "hand": "hide",
+     "call": "hide",
+     "write": "hide",
+     "copy": "hide"
+    },
+    "beats": [
+     {
+      "say": "Zoe takes the copy back and makes a test database from it.",
+      "mark": [
+       "test"
+      ],
+      "move": [
+       [
+        "back",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "file",
+        "from the copy",
+        "sand"
+       ]
+      ],
+      "links": {
+       "sign": "hide",
+       "back": "solid",
+       "count": "dashed"
+      }
+     },
+     {
+      "say": "She counts 4,120 orders, the same number as in the shop.",
+      "voice": "She counts four thousand one hundred and twenty orders, the same number as in the shop.",
+      "mark": [
+       "zoe"
+      ],
+      "move": [
+       [
+        "count",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "SELECT count(*)",
+        "violet"
+       ],
+       [
+        "file",
+        "4120 orders",
+        "mint"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "code 0",
+          "mark": "ok"
+         },
+         {
+          "label": "size",
+          "mark": "ok"
+         },
+         {
+          "label": "4120",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "sign": "hide",
+       "back": "dashed",
+       "count": "solid"
+      }
+     },
+     {
+      "say": "Each night, the script sends a new copy, and now the word done is true.",
+      "mark": [
+       "script"
+      ],
+      "move": [
+       [
+        "sign",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "top",
+        "backup done",
+        "mint"
+       ],
+       [
+        "right",
+        "a new copy",
+        "mint"
+       ]
+      ],
+      "links": {
+       "sign": "solid",
+       "back": "dashed",
+       "count": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Restore one backup, and count the rows."
+    ],
+    "part": 6
+   }
+  ]
+ }
+}

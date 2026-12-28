@@ -1,0 +1,25 @@
+// the commands of this film with their colours, made from commands.txt by redo/tools/zshlines.py
+Object.assign(KIT.LINES, {
+ "$ cat backup.log": "<tspan fill=\"#3FD36B\">cat</tspan> <tspan fill=\"#D392F0\">backup.log</tspan>",
+ "$ ls -l /srv/backup": "<tspan fill=\"#3FD36B\">ls</tspan> <tspan fill=\"#3CCFE0\">-l</tspan> /srv/backup",
+ "$ ./backup.sh": "<tspan fill=\"#3FD36B\">./backup.sh</tspan>",
+ "$ crontab -l": "<tspan fill=\"#3FD36B\">crontab</tspan> <tspan fill=\"#3CCFE0\">-l</tspan>",
+ "$ env": "<tspan fill=\"#3FD36B\">env</tspan>",
+ "$ echo $PATH": "<tspan fill=\"#3FD36B\">echo</tspan> <tspan fill=\"#87D75F\">$PATH</tspan>",
+ "$ which shop-export": "<tspan fill=\"#3FD36B\">which</tspan> shop-export",
+ "$ cat night.txt": "<tspan fill=\"#3FD36B\">cat</tspan> <tspan fill=\"#D392F0\">night.txt</tspan>",
+ "$ env -i PATH=/usr/bin:/bin ./backup.sh": "<tspan fill=\"#3FD36B\">env</tspan> <tspan fill=\"#3CCFE0\">-i</tspan> PATH=/usr/bin:/bin <tspan fill=\"#3FD36B\">./backup.sh</tspan>",
+ "$ ls /srv/backup/shop.dump": "<tspan fill=\"#3FD36B\">ls</tspan> /srv/backup/shop.dump",
+ "$ echo $?": "<tspan fill=\"#3FD36B\">echo</tspan> <tspan fill=\"#87D75F\">$?</tspan>",
+ "$ ssh-keygen -t ed25519 -f ~/.ssh/backup_key": "<tspan fill=\"#3FD36B\">ssh-keygen</tspan> <tspan fill=\"#3CCFE0\">-t</tspan> ed25519 <tspan fill=\"#3CCFE0\">-f</tspan> <tspan fill=\"#D392F0\">~/.ssh/backup_key</tspan>",
+ "$ ssh-copy-id -i ~/.ssh/backup_key.pub \\": "<tspan fill=\"#3FD36B\">ssh-copy-id</tspan> <tspan fill=\"#3CCFE0\">-i</tspan> <tspan fill=\"#D392F0\">~/.ssh/backup_key.pub</tspan> \\",
+ "    copies@archive": "    copies@archive",
+ "$ ssh -i ~/.ssh/backup_key \\": "<tspan fill=\"#3FD36B\">ssh</tspan> <tspan fill=\"#3CCFE0\">-i</tspan> <tspan fill=\"#D392F0\">~/.ssh/backup_key</tspan> \\",
+ "    copies@archive hostname": "    copies@archive hostname",
+ "$ scp -i ~/.ssh/backup_key \\": "<tspan fill=\"#3FD36B\">scp</tspan> <tspan fill=\"#3CCFE0\">-i</tspan> <tspan fill=\"#D392F0\">~/.ssh/backup_key</tspan> \\",
+ "    copies@archive:shop.dump copy.dump": "    copies@archive:shop.dump copy.dump",
+ "$ sqlite3 test.db &lt; copy.dump": "<tspan fill=\"#3FD36B\">sqlite3</tspan> test.db &lt; copy.dump",
+ "$ sqlite3 test.db \\": "<tspan fill=\"#3FD36B\">sqlite3</tspan> test.db \\",
+ "    'SELECT count(*) FROM orders'": "    <tspan fill=\"#E9CF5E\">'SELECT count(*) FROM orders'</tspan>",
+ "$ sqlite3 /srv/shop/shop.db \\": "<tspan fill=\"#3FD36B\">sqlite3</tspan> /srv/shop/shop.db \\"
+});

@@ -1,0 +1,144 @@
+
+## environment: a copy goes down, nothing comes back
+$ echo 'export SHELF=B7; echo "in the script: $SHELF"' > shelf.sh
+$ SHELF=A1
+$ bash shelf.sh
+in the script: B7
+$ echo "after it: $SHELF"
+after it: A1
+$ bash -c 'echo "child sees: [$SHELF]"'
+child sees: []
+$ export SHELF
+$ bash -c 'echo "child sees: [$SHELF]"'
+child sees: [A1]
+$ SHELF=C3 bash -c 'echo "child sees: [$SHELF]"'
+child sees: [C3]
+$ echo "$SHELF"
+A1
+
+## the PATH of a service of systemd (no User=)
+$ systemctl show-environment | grep PATH
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
+
+## shellcheck on the first script
+$ shellcheck backup.sh
+
+In backup.sh line 2:
+cd /srv/backup
+^------------^ SC2164 (warning): Use 'cd ... || exit' or 'cd ... || return' in case cd fails.
+
+Did you mean: 
+cd /srv/backup || exit
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2164 -- Use 'cd ... || exit' or 'cd ... |...
+[exit 1]
+$ echo $?
+1
+
+## real cron with the new line and strict mode, but no PATH
+$ sed -i '1a set -euo pipefail' backup.sh
+$ echo '* * * * * /home/zoe/backup.sh >> /home/zoe/night.log 2>&1' | crontab -
+$ sleep 62
+$ crontab -r
+$ cat night.log
+/home/zoe/backup.sh: line 5: shop-export: command not found
+/home/zoe/backup.sh: line 5: shop-export: command not found
+
+## strict mode: exceptions
+$ bash -c 'set -e; if grep -q Chess backup.log; then echo yes; fi; echo "goes on"'
+goes on
+$ bash -c 'set -e; grep Chess backup.log; echo "goes on"'
+[exit 1]
+$ bash -c 'set -e; grep Chess backup.log || true; echo "goes on"'
+goes on
+$ bash -c 'set -e; n=$(grep -c done nofile.log); echo "goes on"'
+grep: nofile.log: No such file or directory
+[exit 2]
+$ bash -c 'set -e; f() { local n=$(grep -c done nofile.log); echo "goes on"; }; f'
+grep: nofile.log: No such file or directory
+goes on
+
+## a message for each failure
+$ printf '%s\n' '#!/bin/bash' 'set -euo pipefail' "trap 'echo \"FAILED in line \$LINENO\" >&2' ERR" 'cd /srv/backup' 'touch shop.new' 'test -s shop.new' 'echo "backup done"' > t.sh
+$ cat t.sh
+#!/bin/bash
+set -euo pipefail
+trap 'echo "FAILED in line $LINENO" >&2' ERR
+cd /srv/backup
+touch shop.new
+test -s shop.new
+echo "backup done"
+$ bash t.sh
+FAILED in line 6
+[exit 1]
+
+## a file with a size, and no orders
+$ sqlite3 /tmp/wrong.db .dump > wrong.dump
+$ echo $?
+0
+$ wc -c wrong.dump
+52 wrong.dump
+$ cat wrong.dump
+PRAGMA foreign_keys=OFF;
+BEGIN TRANSACTION;
+COMMIT;
+$ test -s wrong.dump && echo "test says good"
+test says good
+$ sqlite3 test2.db < wrong.dump
+$ sqlite3 test2.db 'SELECT count(*) FROM orders'
+Error: in prepare, no such table: orders
+[exit 1]
+
+## percent in a line of cron
+$ echo '* * * * * date +%F >> /home/zoe/day.log 2>&1' | crontab -
+$ sleep 62
+$ crontab -r
+$ cat day.log
+cat: day.log: No such file or directory
+[exit 1]
+
+## ssh with nobody there: the server is not known
+$ ssh-keygen -q -t ed25519 -N "" -f ~/.ssh/backup_key
+$ env -i HOME=$HOME /usr/bin/ssh -o BatchMode=yes -i ~/.ssh/backup_key copies@archive hostname
+Host key verification failed.
+[exit 255]
+$ ssh-copy-id -i ~/.ssh/backup_key.pub copies@archive 2>&1 | grep added
+Number of key(s) added: 1
+and check to make sure that only the key(s) you wanted were added.
+$ ssh-keygen -lf <(ssh-keyscan -t ed25519 archive 2>/dev/null)
+256 SHA256:gYzVS0Di5hhsmSCI0f/8/azBmTHQTmcmxQKCIDrSGRY archive (ED25519)
+$ cat ~/.ssh/known_hosts | cut -c1-60
+|1|3N2P58hLgo0LLCohqXWikC/ql5E=|iHeO4oj2LOLAYus/8j5tn4+7/q8=
+|1|EsQklXzZgIwOKCGyvKlVDKCHXz8=|HKMRmEZWLHbj/qwBNTVbL7VUlLU=
+|1|560hoArjHoenXyHf9M5kGjsaT6k=|pxuOD9tofSHQd55xuI/xa69VlvE=
+$ env -i HOME=$HOME /usr/bin/ssh -o BatchMode=yes -i ~/.ssh/backup_key copies@archive hostname
+archive
+$ chmod 644 ~/.ssh/backup_key
+$ env -i HOME=$HOME /usr/bin/ssh -o BatchMode=yes -i ~/.ssh/backup_key copies@archive hostname
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Permissions 0644 for '/home/zoe/.ssh/backup_key' are too open.
+It is required that your private key files are NOT accessible by others.
+This private key will be ignored.
+Load key "/home/zoe/.ssh/backup_key": bad permissions
+copies@archive: Permission denied (publickey,password).
+[exit 255]
+$ chmod 600 ~/.ssh/backup_key
+
+## a key with a passphrase, at night
+$ ssh-keygen -q -t ed25519 -N "secret words" -f ~/.ssh/p_key
+$ cat ~/.ssh/p_key.pub | ssh -i ~/.ssh/backup_key copies@archive 'cat >> .ssh/authorized_keys'
+$ env -i HOME=$HOME /usr/bin/ssh -o BatchMode=yes -i ~/.ssh/p_key copies@archive hostname
+copies@archive: Permission denied (publickey,password).
+[exit 255]
+
+## two runs at one time
+$ flock -n /tmp/b.lock sleep 3 & sleep 1; flock -n /tmp/b.lock echo second; echo $?
+1
+
+## the day in the name, and old files go
+$ echo "shop-$(date +%F).dump"
+shop-2026-12-28.dump
+

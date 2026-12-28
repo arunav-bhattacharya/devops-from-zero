@@ -1,0 +1,75 @@
+## step 2: the eleven nights, and the start by hand
+cat backup.log
+ls -l /srv/backup
+./backup.sh
+ls -l /srv/backup
+## step 3
+cat backup.sh
+## step 6: cron
+crontab -l
+## step 7 and 8: environment
+env | head -4
+echo $PATH
+which shop-export
+## step 9: the settings of the night
+{ crontab -l; echo '* * * * * env > /home/zoe/night.txt'; } | crontab -
+sleep 62
+cat night.txt
+crontab -l | grep -v night.txt | crontab -
+## step 10: Zoe makes the night
+env -i PATH=/usr/bin:/bin ./backup.sh
+ls -l /srv/backup
+## step 11: exit code
+ls /srv/backup/shop.dump
+echo $?
+env -i PATH=/usr/bin:/bin ./backup.sh
+echo $?
+## step 13: strict mode
+sed -i '1a set -euo pipefail' backup.sh
+cat backup.sh
+env -i PATH=/usr/bin:/bin ./backup.sh
+echo $?
+## step 14: the other two parts
+bash -c 'cd /srv/bakcup; echo "goes on"'
+bash -c 'echo "folder: $FOLDR"'
+bash -c 'set -u; echo "folder: $FOLDR"'
+bash -c 'shop-exprt | sort > list.txt; echo $?'
+bash -c 'set -o pipefail; shop-exprt | sort > list.txt; echo $?'
+## step 15: PATH in the script
+sed -i '2a export PATH=/opt/bookshop/bin:/usr/bin:/bin' backup.sh
+env -i PATH=/usr/bin:/bin ./backup.sh
+ls -l /srv/backup
+## step 16: new file, test, then the old name
+cp /tmp/backup-3.sh backup.sh; cat backup.sh
+env -i PATH=/usr/bin:/bin ./backup.sh
+ls -l /srv/backup
+## step 17: both outputs
+crontab -l | sed 's/backup.log$/backup.log 2>\&1/' | crontab -
+crontab -l
+journalctl -u cron -n 30 --no-pager | grep -v pam_unix
+## step 18: key
+ssh-keygen -t ed25519 -N "" -f ~/.ssh/backup_key
+ls -l ~/.ssh
+## step 19: public part to the archive
+ssh-copy-id -i ~/.ssh/backup_key.pub copies@archive
+ssh -i ~/.ssh/backup_key copies@archive hostname
+## step 20: a key only for this job
+ssh -i ~/.ssh/backup_key copies@archive "sed -i 's/^/restrict,command=\"internal-sftp\" /' .ssh/authorized_keys; cut -c1-70 .ssh/authorized_keys"
+ssh -i ~/.ssh/backup_key copies@archive hostname
+sed -i '/^mv/a scp -i ~/.ssh/backup_key shop.dump copies@archive:' backup.sh
+cat backup.sh
+env -i PATH=/usr/bin:/bin ./backup.sh
+echo $?
+## step 21: restore
+scp -i ~/.ssh/backup_key copies@archive:shop.dump copy.dump
+sqlite3 test.db < copy.dump
+sqlite3 test.db 'SELECT count(*) FROM orders'
+sqlite3 /srv/shop/shop.db 'SELECT count(*) FROM orders'
+shellcheck backup.sh; echo $?
+## step 24: the twelfth night, with the real cron (each minute for the test)
+{ crontab -l | sed 's/^0 2/* */'; } | crontab -
+sleep 62
+crontab -r
+cat backup.log
+ls -l /srv/backup
+sftp -i ~/.ssh/backup_key copies@archive <<< 'ls -l'

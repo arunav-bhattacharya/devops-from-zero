@@ -1,0 +1,40 @@
+cat backup.log
+
+ls -l /srv/backup
+
+./backup.sh
+
+crontab -l
+
+env
+
+echo $PATH
+
+which shop-export
+
+cat night.txt
+
+env -i PATH=/usr/bin:/bin ./backup.sh
+
+ls /srv/backup/shop.dump
+
+echo $?
+
+ssh-keygen -t ed25519 -f ~/.ssh/backup_key
+
+ssh-copy-id -i ~/.ssh/backup_key.pub \
+    copies@archive
+
+ssh -i ~/.ssh/backup_key \
+    copies@archive hostname
+
+scp -i ~/.ssh/backup_key \
+    copies@archive:shop.dump copy.dump
+
+sqlite3 test.db < copy.dump
+
+sqlite3 test.db \
+    'SELECT count(*) FROM orders'
+
+sqlite3 /srv/shop/shop.db \
+    'SELECT count(*) FROM orders'

@@ -1,0 +1,241 @@
+
+## step 2: the eleven nights, and the start by hand
+$ cat backup.log
+backup done
+backup done
+backup done
+backup done
+backup done
+backup done
+backup done
+backup done
+backup done
+backup done
+backup done
+$ ls -l /srv/backup
+total 0
+$ ./backup.sh
+backup done
+$ ls -l /srv/backup
+total 208
+-rw-rw-r-- 1 zoe zoe 212434 Dec 28 07:17 shop.dump
+
+## step 3
+$ cat backup.sh
+#!/bin/bash
+cd /srv/backup
+rm -f shop.dump
+shop-export shop.dump
+echo "backup done"
+
+## step 6: cron
+$ crontab -l
+0 2 * * * /home/zoe/backup.sh >> /home/zoe/backup.log
+
+## step 7 and 8: environment
+$ env | head -4
+SHELL=/bin/bash
+PWD=/home/zoe
+LOGNAME=zoe
+HOME=/home/zoe
+$ echo $PATH
+/opt/bookshop/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+$ which shop-export
+/opt/bookshop/bin/shop-export
+
+## step 9: the settings of the night
+$ { crontab -l; echo '* * * * * env > /home/zoe/night.txt'; } | crontab -
+$ sleep 62
+$ cat night.txt
+HOME=/home/zoe
+LOGNAME=zoe
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+LANG=C.UTF-8
+SHELL=/bin/sh
+PWD=/home/zoe
+$ crontab -l | grep -v night.txt | crontab -
+
+## step 10: Zoe makes the night
+$ env -i PATH=/usr/bin:/bin ./backup.sh
+./backup.sh: line 4: shop-export: command not found
+backup done
+$ ls -l /srv/backup
+total 0
+
+## step 11: exit code
+$ ls /srv/backup/shop.dump
+ls: cannot access '/srv/backup/shop.dump': No such file or directory
+[exit 2]
+$ echo $?
+2
+$ env -i PATH=/usr/bin:/bin ./backup.sh
+./backup.sh: line 4: shop-export: command not found
+backup done
+$ echo $?
+0
+
+## step 13: strict mode
+$ sed -i '1a set -euo pipefail' backup.sh
+$ cat backup.sh
+#!/bin/bash
+set -euo pipefail
+cd /srv/backup
+rm -f shop.dump
+shop-export shop.dump
+echo "backup done"
+$ env -i PATH=/usr/bin:/bin ./backup.sh
+./backup.sh: line 5: shop-export: command not found
+[exit 127]
+$ echo $?
+127
+
+## step 14: the other two parts
+$ bash -c 'cd /srv/bakcup; echo "goes on"'
+bash: line 1: cd: /srv/bakcup: No such file or directory
+goes on
+$ bash -c 'echo "folder: $FOLDR"'
+folder: 
+$ bash -c 'set -u; echo "folder: $FOLDR"'
+bash: line 1: FOLDR: unbound variable
+[exit 127]
+$ bash -c 'shop-exprt | sort > list.txt; echo $?'
+bash: line 1: shop-exprt: command not found
+0
+$ bash -c 'set -o pipefail; shop-exprt | sort > list.txt; echo $?'
+bash: line 1: shop-exprt: command not found
+127
+
+## step 15: PATH in the script
+$ sed -i '2a export PATH=/opt/bookshop/bin:/usr/bin:/bin' backup.sh
+$ env -i PATH=/usr/bin:/bin ./backup.sh
+backup done
+$ ls -l /srv/backup
+total 208
+-rw-rw-r-- 1 zoe zoe 212434 Dec 28 07:18 shop.dump
+
+## step 16: new file, test, then the old name
+$ cp /tmp/backup-3.sh backup.sh; cat backup.sh
+#!/bin/bash
+set -euo pipefail
+export PATH=/opt/bookshop/bin:/usr/bin:/bin
+
+cd /srv/backup
+shop-export shop.new
+test -s shop.new
+mv shop.new shop.dump
+echo "backup done"
+$ env -i PATH=/usr/bin:/bin ./backup.sh
+backup done
+$ ls -l /srv/backup
+total 208
+-rw-rw-r-- 1 zoe zoe 212434 Dec 28 07:18 shop.dump
+
+## step 17: both outputs
+$ crontab -l | sed 's/backup.log$/backup.log 2>\&1/' | crontab -
+$ crontab -l
+0 2 * * * /home/zoe/backup.sh >> /home/zoe/backup.log 2>&1
+$ journalctl -u cron -n 30 --no-pager | grep -v pam_unix
+Dec 28 07:17:20 bookshop systemd[1]: Started cron.service - Regular background program processing daemon.
+Dec 28 07:17:20 bookshop (cron)[82]: cron.service: Referenced but unset environment variable evaluates to an empty string: EXTRA_OPTS
+Dec 28 07:17:20 bookshop cron[82]: (CRON) INFO (pidfile fd = 3)
+Dec 28 07:17:20 bookshop cron[82]: (CRON) INFO (Running @reboot jobs)
+Dec 28 07:18:01 bookshop cron[82]: (zoe) RELOAD (crontabs/zoe)
+Dec 28 07:18:01 bookshop CRON[155]: (zoe) CMD (env > /home/zoe/night.txt)
+
+## step 18: key
+$ ssh-keygen -t ed25519 -N "" -f ~/.ssh/backup_key
+Created directory '/home/zoe/.ssh'.
+Generating public/private ed25519 key pair.
+Your identification has been saved in /home/zoe/.ssh/backup_key
+Your public key has been saved in /home/zoe/.ssh/backup_key.pub
+The key fingerprint is:
+SHA256:bvvf6LJpokXfzh825o2EhM1wN49gBRxAR+S04a2nnno zoe@bookshop
+The key's randomart image is:
++--[ED25519 256]--+
+|         .o=Oo.  |
+|           =.=   |
+|          . B +  |
+|           B + + |
+|        S . = o .|
+|       o . o +   |
+|        + . + *  |
+|       o..o=EO = |
+|      ...+=BO.= .|
++----[SHA256]-----+
+$ ls -l ~/.ssh
+total 8
+-rw------- 1 zoe zoe 399 Dec 28 07:18 backup_key
+-rw-r--r-- 1 zoe zoe  94 Dec 28 07:18 backup_key.pub
+
+## step 19: public part to the archive
+$ ssh-copy-id -i ~/.ssh/backup_key.pub copies@archive
+/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: "/home/zoe/.ssh/backup_key.pub"
+/usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s), to filter out any that are already installed
+/usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed -- if you are prompted now it is to install the new keys
+
+Number of key(s) added: 1
+
+Now try logging into the machine, with:   "ssh 'copies@archive'"
+and check to make sure that only the key(s) you wanted were added.
+
+$ ssh -i ~/.ssh/backup_key copies@archive hostname
+archive
+
+## step 20: a key only for this job
+$ ssh -i ~/.ssh/backup_key copies@archive "sed -i 's/^/restrict,command=\"internal-sftp\" /' .ssh/authorized_keys; cut -c1-70 .ssh/authorized_keys"
+restrict,command="internal-sftp" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI
+$ ssh -i ~/.ssh/backup_key copies@archive hostname
+This service allows sftp connections only.
+[exit 1]
+$ sed -i '/^mv/a scp -i ~/.ssh/backup_key shop.dump copies@archive:' backup.sh
+$ cat backup.sh
+#!/bin/bash
+set -euo pipefail
+export PATH=/opt/bookshop/bin:/usr/bin:/bin
+
+cd /srv/backup
+shop-export shop.new
+test -s shop.new
+mv shop.new shop.dump
+scp -i ~/.ssh/backup_key shop.dump copies@archive:
+echo "backup done"
+$ env -i PATH=/usr/bin:/bin ./backup.sh
+backup done
+$ echo $?
+0
+
+## step 21: restore
+$ scp -i ~/.ssh/backup_key copies@archive:shop.dump copy.dump
+$ sqlite3 test.db < copy.dump
+$ sqlite3 test.db 'SELECT count(*) FROM orders'
+4120
+$ sqlite3 /srv/shop/shop.db 'SELECT count(*) FROM orders'
+4120
+$ shellcheck backup.sh; echo $?
+0
+
+## step 24: the twelfth night, with the real cron (each minute for the test)
+$ { crontab -l | sed 's/^0 2/* */'; } | crontab -
+$ sleep 62
+$ crontab -r
+$ cat backup.log
+backup done
+backup done
+backup done
+backup done
+backup done
+backup done
+backup done
+backup done
+backup done
+backup done
+backup done
+backup done
+$ ls -l /srv/backup
+total 208
+-rw-rw-r-- 1 zoe zoe 212434 Dec 28 07:19 shop.dump
+$ sftp -i ~/.ssh/backup_key copies@archive <<< 'ls -l'
+Connected to archive.
+sftp> ls -l
+-rw-rw-r--    ? copies   copies     212434 Dec 28 07:19 shop.dump
+

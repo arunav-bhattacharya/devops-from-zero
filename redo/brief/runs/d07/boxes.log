@@ -1,0 +1,200 @@
+
+## part 1: Start the two servers, and see the fault
+$ cat backup.log
+backup done
+backup done
+backup done
+backup done
+backup done
+backup done
+backup done
+backup done
+backup done
+backup done
+backup done
+$ ls -l /srv/backup
+total 0
+$ ./backup.sh
+backup done
+$ ls -l /srv/backup
+total 208
+-rw-rw-r-- 1 zoe zoe 212434 Dec 28 07:32 shop.dump
+
+## part 2: Ask cron for its settings
+$ crontab -l
+0 2 * * * /home/zoe/backup.sh >> /home/zoe/backup.log
+$ (crontab -l; echo '* * * * * env > /home/zoe/night.txt') | crontab -
+$ sleep 65
+$ cat night.txt
+HOME=/home/zoe
+LOGNAME=zoe
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+LANG=C.UTF-8
+SHELL=/bin/sh
+PWD=/home/zoe
+$ crontab -l | grep -v night.txt | crontab -
+$ crontab -l
+0 2 * * * /home/zoe/backup.sh >> /home/zoe/backup.log
+
+## part 3: Make the night at your desk
+$ SHELF=A1
+$ bash -c 'echo "child sees: [$SHELF]"'
+child sees: []
+$ export SHELF
+$ bash -c 'echo "child sees: [$SHELF]"'
+child sees: [A1]
+$ env -i PATH=/usr/bin:/bin ./backup.sh
+./backup.sh: line 4: shop-export: command not found
+backup done
+$ echo $?
+0
+$ ls -l /srv/backup
+total 0
+
+## part 4: Let the script stop
+$ shellcheck backup.sh
+
+In backup.sh line 2:
+cd /srv/backup
+^------------^ SC2164 (warning): Use 'cd ... || exit' or 'cd ... || return' in case cd fails.
+
+Did you mean: 
+cd /srv/backup || exit
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2164 -- Use 'cd ... || exit' or 'cd ... |...
+[exit 1]
+$ sed -i '1a set -euo pipefail' backup.sh
+$ env -i PATH=/usr/bin:/bin ./backup.sh
+./backup.sh: line 5: shop-export: command not found
+[exit 127]
+$ echo $?
+127
+$ bash -c 'set -e; grep Chess backup.log; echo "goes on"'
+[exit 1]
+$ bash -c 'set -e; grep Chess backup.log || true; echo "goes on"'
+goes on
+
+## part 5: Repair the script, then break it on purpose
+$ cp /tmp/backup-3.sh backup.sh
+$ env -i PATH=/usr/bin:/bin ./backup.sh
+backup done
+$ ls -l /srv/backup
+total 208
+-rw-rw-r-- 1 zoe zoe 212434 Dec 28 07:33 shop.dump
+$ sed -i 's#bookshop/bin#bookshop/bim#' backup.sh
+$ env -i PATH=/usr/bin:/bin ./backup.sh
+./backup.sh: line 6: shop-export: command not found
+[exit 127]
+$ ls -l /srv/backup
+total 208
+-rw-rw-r-- 1 zoe zoe 212434 Dec 28 07:33 shop.dump
+$ sed -i 's#bookshop/bim#bookshop/bin#' backup.sh
+$ crontab -l | sed 's/backup.log$/backup.log 2>\&1/' | crontab -
+$ crontab -l
+0 2 * * * /home/zoe/backup.sh >> /home/zoe/backup.log 2>&1
+
+## part 6: Send a copy to the archive
+$ ssh-keygen -q -N "" -t ed25519 -f ~/.ssh/backup_key
+$ ssh-copy-id -i ~/.ssh/backup_key.pub copies@archive
+/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: "/home/zoe/.ssh/backup_key.pub"
+/usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s), to filter out any that are already installed
+/usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed -- if you are prompted now it is to install the new keys
+
+Number of key(s) added: 1
+
+Now try logging into the machine, with:   "ssh 'copies@archive'"
+and check to make sure that only the key(s) you wanted were added.
+
+$ ssh -i ~/.ssh/backup_key copies@archive hostname
+archive
+$ ssh -i ~/.ssh/backup_key copies@archive \
+  "sed -i 's/^/restrict,command=\"internal-sftp\" /' .ssh/authorized_keys"
+$ ssh -i ~/.ssh/backup_key copies@archive hostname
+This service allows sftp connections only.
+[exit 1]
+$ sed -i '/^mv/a scp -i ~/.ssh/backup_key shop.dump copies@archive:' backup.sh
+$ env -i PATH=/usr/bin:/bin ./backup.sh
+backup done
+
+## part 7: Restore the copy
+$ scp -i ~/.ssh/backup_key copies@archive:shop.dump copy.dump
+$ sqlite3 test.db < copy.dump
+$ sqlite3 test.db 'SELECT count(*) FROM orders'
+4120
+$ sqlite3 /srv/shop/shop.db 'SELECT count(*) FROM orders'
+4120
+$ sqlite3 /tmp/wrong.db .dump > wrong.dump
+$ wc -c wrong.dump
+52 wrong.dump
+$ sqlite3 test2.db < wrong.dump; sqlite3 test2.db 'SELECT count(*) FROM orders'
+Error: in prepare, no such table: orders
+[exit 1]
+
+## the task
+$ touch -d '10 days ago' /srv/backup/shop-old.dump
+$ cp /tmp/task.sh backup.sh
+$ cat backup.sh
+#!/bin/bash
+set -euo pipefail
+trap 'echo "FAILED in line $LINENO" >&2' ERR
+export PATH=/opt/bookshop/bin:/usr/bin:/bin
+day=$(date +%F)
+
+cd /srv/backup
+shop-export shop.new
+test -s shop.new
+mv shop.new "shop-$day.dump"
+scp -i ~/.ssh/backup_key "shop-$day.dump" copies@archive:
+find . -name 'shop-*.dump' -mtime +7 -delete
+echo "backup done"
+$ env -i PATH=/usr/bin:/bin ./backup.sh
+backup done
+$ ls -l /srv/backup
+total 416
+-rw-rw-r-- 1 zoe zoe 212434 Dec 28 07:33 shop-2026-12-28.dump
+-rw-rw-r-- 1 zoe zoe 212434 Dec 28 07:33 shop.dump
+$ sed -i 's#bookshop/bin#bookshop/bim#' backup.sh
+$ env -i PATH=/usr/bin:/bin ./backup.sh
+./backup.sh: line 8: shop-export: command not found
+FAILED in line 8
+[exit 127]
+$ ls -l /srv/backup
+total 416
+-rw-rw-r-- 1 zoe zoe 212434 Dec 28 07:33 shop-2026-12-28.dump
+-rw-rw-r-- 1 zoe zoe 212434 Dec 28 07:33 shop.dump
+$ sftp -b - -i ~/.ssh/backup_key copies@archive <<< 'ls -l'
+sftp> ls -l
+-rw-rw-r--    ? copies   copies     212434 Dec 28 07:33 shop-2026-12-28.dump
+-rw-rw-r--    ? copies   copies     212434 Dec 28 07:33 shop.dump
+
+## the script of the worked example, before and after
+$ mkdir -p ~/reports /tmp/w; cd /tmp/w; echo 'A Map of Rain,0' > ~/sold-out.csv
+$ cp /tmp/worked-1.sh w1.sh; cp /tmp/worked-2.sh w2.sh
+$ env -i HOME=$HOME PATH=/usr/bin:/bin ./w1.sh; ls -l ~/sold-out.csv
+./w1.sh: line 3: book-stock: command not found
+list done
+-rw-rw-r-- 1 zoe zoe 0 Dec 28 07:33 /home/zoe/sold-out.csv
+$ ./w2.sh; cat ~/reports/sold-out.csv
+list done
+Small Boats,0
+$ cd ~
+
+## the warm-up, gzip, 126, a lock
+$ bash -c 'cp report.csv /backup/; echo done'; echo $?
+cp: cannot stat 'report.csv': No such file or directory
+done
+0
+$ bash -c 'set -e; export-orders | gzip > orders.gz; echo "goes on, $?"'; wc -c orders.gz
+bash: line 1: export-orders: command not found
+goes on, 0
+20 orders.gz
+$ touch norun.sh; ./norun.sh; echo $?
+-bash: line 202: ./norun.sh: Permission denied
+126
+$ SHELF = A1
+-bash: line 205: SHELF: command not found
+[exit 127]
+$ journalctl -u cron | grep CMD | tail -n 1
+Dec 28 07:33:01 bookshop CRON[152]: (zoe) CMD (env > /home/zoe/night.txt)
+

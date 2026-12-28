@@ -1,0 +1,72 @@
+
+## what is there
+$ echo $PATH
+/opt/bookshop/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+$ cat /etc/environment
+PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin"
+$ ls -la /srv/backup
+total 8
+drwxr-xr-x 2 zoe  zoe  4096 Dec 28 07:10 .
+drwxr-xr-x 1 root root 4096 Dec 28 07:10 ..
+$ cat backup.log
+backup done
+backup done
+backup done
+backup done
+backup done
+backup done
+backup done
+backup done
+backup done
+backup done
+backup done
+$ crontab -l
+0 2 * * * /home/zoe/backup.sh >> /home/zoe/backup.log
+$ which shop-export
+/opt/bookshop/bin/shop-export
+
+## by hand
+$ ./backup.sh
+backup done
+$ ls -l /srv/backup
+total 208
+-rw-rw-r-- 1 zoe zoe 212434 Dec 28 07:10 shop.dump
+
+## as the night
+$ env -i PATH=/usr/bin:/bin ./backup.sh
+./backup.sh: line 4: shop-export: command not found
+backup done
+$ echo $?
+0
+$ ls -l /srv/backup
+total 0
+
+## the real cron: a test job
+$ echo '* * * * * env > /tmp/cron-env.txt; /home/zoe/backup.sh >> /home/zoe/real.log' | crontab -
+$ sleep 125
+$ cat /tmp/cron-env.txt
+HOME=/home/zoe
+LOGNAME=zoe
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+LANG=C.UTF-8
+SHELL=/bin/sh
+PWD=/home/zoe
+$ cat real.log
+backup done
+backup done
+$ journalctl -u cron -n 12 --no-pager
+Dec 28 07:10:22 bookshop (cron)[82]: cron.service: Referenced but unset environment variable evaluates to an empty string: EXTRA_OPTS
+Dec 28 07:10:22 bookshop cron[82]: (CRON) INFO (pidfile fd = 3)
+Dec 28 07:10:22 bookshop cron[82]: (CRON) INFO (Running @reboot jobs)
+Dec 28 07:11:01 bookshop cron[82]: (zoe) RELOAD (crontabs/zoe)
+Dec 28 07:11:01 bookshop CRON[131]: pam_unix(cron:session): session opened for user zoe(uid=1001) by zoe(uid=0)
+Dec 28 07:11:01 bookshop CRON[132]: (zoe) CMD (env > /tmp/cron-env.txt; /home/zoe/backup.sh >> /home/zoe/real.log)
+Dec 28 07:11:01 bookshop CRON[131]: (CRON) info (No MTA installed, discarding output)
+Dec 28 07:11:01 bookshop CRON[131]: pam_unix(cron:session): session closed for user zoe
+Dec 28 07:12:01 bookshop CRON[137]: pam_unix(cron:session): session opened for user zoe(uid=1001) by zoe(uid=0)
+Dec 28 07:12:01 bookshop CRON[138]: (zoe) CMD (env > /tmp/cron-env.txt; /home/zoe/backup.sh >> /home/zoe/real.log)
+Dec 28 07:12:01 bookshop CRON[137]: (CRON) info (No MTA installed, discarding output)
+Dec 28 07:12:01 bookshop CRON[137]: pam_unix(cron:session): session closed for user zoe
+$ ls -l /srv/backup
+total 0
+
