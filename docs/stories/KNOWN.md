@@ -1,12 +1,12 @@
 # What the viewer knows: the concepts in the order of the scripts
 
-Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1042 rows.
+Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1064 rows.
 
 **How to use it:** find your lesson in `redo/content/course.json`. All rows of the lessons before it are known. Give such a concept one sentence of reminder at its first use. A concept that is not here before your lesson needs a step of its own.
 
 “First look” means: the film gives one sentence, and a later lesson builds the concept up. Do not let your lesson stand on a first look.
 
-Lessons with no script yet: d46, d78, d48, d54, d73, d81, d79, d80, d82, d83, d70, d68. When one of them is written, its concepts come into this list. The course order counts, not the day of writing: d56, d62 and d67 use Helm, and d45 must build it up.
+Lessons with no script yet: d46, d78, d48, d54, d73, d79, d80, d82, d83, d70, d68. When one of them is written, its concepts come into this list. The course order counts, not the day of writing: d56, d62 and d67 use Helm, and d45 must build it up.
 
 ## Words that had no ground
 
@@ -165,8 +165,8 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Byte, megabyte, gigabyte | d07, 4 | built up from the ground |
 | Script | d07, 5 | built up from the ground |
 | Environment variable, `env` | d07, 9 | A setting with a name and a value. A program gets a copy from the program that starts it. |
-| cron, crontab | d07, 12 | starts jobs at fixed times |
 | Exit code | d07, 13 | The number that a program gives back at its end. 0 is good, and each other number is an error. |
+| cron, crontab | d07, 14 | starts jobs at fixed times |
 | Strict mode (`-e`, `-u`, `pipefail`) | d07, 15 | The line `set -euo pipefail`. A Bash script then stops at an error. |
 | Output, error output, number two | d07, 19 | d05; number one and the sign `&` are new |
 | SSH, SSH key | d07, 20 | Two files that belong together: the private part signs, and the public part checks. |
@@ -174,9 +174,9 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Private and public part | d07, 20 | what each one can do |
 | Signature | d07, 21 | a name that everybody can write, a number that fits one text, then the name |
 | SFTP, SCP | d07, 23 | one sentence each, long forms on the screen and on the page |
-| New file first, then replace | d07, 23 | old backup stays until proof |
 | SQL | d07, 24 | one sentence at the first question; d84 builds it up |
 | Restore | d07, 24 | built up from the ground |
+| New file first, then replace | d07, 26 | old backup stays until proof |
 | Concept | d07, page only | Known from, or new |
 | Column, `SELECT`, `FROM`, `WHERE` | d07, page only | on the page only |
 
@@ -1000,6 +1000,28 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Concept | d75, page only | Known from, or new |
 | Index, trigger, vacuum, `NOT VALID` | d75, page only | only on the page |
 | Expand and contract, Flyway and others | d75, page only | only on the page |
+| Rate: so many in each second | d77, 5 | How many come in one unit of time, for example 33 guests in each second. |
+| Worst minute against the hour | d77, 5 | built up from the ground |
+| Place (window), and how long one guest keeps it | d77, 6 | built up from the ground |
+| A queue that grows when more come than go | d77, 7 | d01 has the queue before a step; the sum is new |
+| Full and not busy | d77, 8 | built up from the ground |
+| k6 | d77, 11 | built up from the ground |
+| Report of k6 | d77, 11 | built up from the ground |
+| Virtual user | d77, 12 | An invented guest in a load test program. It sends requests as a person does. |
+| Polite guests (closed model) | d77, 13 | built up from the ground |
+| Arrival rate (open model) | d77, 14 | How many come in one unit of time, for example 33 guests in each second. |
+| Virtual users in reserve | d77, 14 | An invented guest in a load test program. It sends requests as a person does. |
+| Threshold in a test | d77, 16 | d53 has the word for a colour |
+| docker stats | d77, 20 | built up from the ground |
+| Connection pool | d77, 21 | d57 has four shared connections |
+| Idle in transaction | d77, 22 | A line on which a transaction began, but the database has nothing to do for it now. |
+| Guests in each second = places : seconds | d77, 23 | from 6 |
+| Bottleneck | d77, 24 | The first part of a system that is full. All others wait for it. |
+| Dropped iteration | d77, 29 | A guest whom k6 did not send, because all its virtual users were taken. |
+| A crowd on a strange shop is an attack | d77, 31 | d05 has the attacker; new here |
+| Concept | d77, page only | Known from, or new |
+| Kinds of load tests | d77, page only | page only |
+| Little's law | d77, page only | page only |
 | RPO | d74, 5 | the piece of the line of time before the accident |
 | RTO | d74, 6 | the piece after the accident |
 | Dump | d74, 7 | a file with commands and rows, first seen, then named |

@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 60, scenes 56, check 53.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 61, scenes 56, check 53.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -77,7 +77,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d54 Logs beside the graphs with Loki |  |  |  |  |
 | **Logs and traces** | | | | |
 | d55 All logs in one place | ready | ready | ready |  |
-| d56 Collect the logs of a whole cluster | in work |  |  |  |
+| d56 Collect the logs of a whole cluster | ready | in work |  |  |
 | d57 Follow one request with OpenTelemetry | ready | ready | ready |  |
 | **Service mesh** | | | | |
 | d58 Why a service mesh | ready | ready | ready |  |
