@@ -69,9 +69,9 @@ STEPS = [
              ["image"], [], [("image", "it does not change", "violet")]),
         beat("Docker makes a container from it, and starts one program in the container.", None,
              ["box"], [("start", "msg")], [("image", "it does not change", "violet")]),
-        beat("This program is a normal process, but it sees only the files of its container.", None,
+        beat("This program asks the kernel for each file, and the kernel shows only its own files.", None,
              ["box"], [], [("box", "own files, own Python", "mint")]),
-        beat("It has no kernel of its own, so it uses the kernel of the server.", None,
+        beat("The container has no kernel of its own, so it uses the kernel of the server.", None,
              ["server"], [], [("box", "own files, own Python", "mint"), ("low", "one kernel for all", "sand")]),
     ], ("insight", "Key idea", "A container is a process with walls, not a second computer.")),
 

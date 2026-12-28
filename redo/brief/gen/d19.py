@@ -108,7 +108,21 @@ We tested the second line: `touch page.html` gives the file a new time, and the 
 
 The third line surprises people. Docker does not know what a command does. It compares only the text. We built an image with `RUN date > /built.txt` two times, with five seconds between. The two images had the same time in the file. So `RUN pip install` with a cached result does not look for new versions, also after a year.
 
-Why must the steps after a new step run too? Each layer stands on the layers below it. `pip install` can read each file that is there. When one of them is different, the old result can be wrong, and Docker does not take this risk.
+Why must the steps after a new step run too? This is the small example of the film as a real Dockerfile. The last line counts the words of the file, and writes the number into a second file:
+
+```dockerfile Dockerfile:3
+FROM python:3.13-slim
+COPY words.txt .
+RUN wc -w < words.txt > count.txt
+```
+
+| `words.txt` | The `COPY` step | The `RUN` step | `count.txt` |
+|---|---|---|---|
+| hammer saw drill | New | It runs | 3 |
+| The same | `CACHED` | `CACHED` | 3 |
+| hammer saw drill lamp | New | It runs again | 4 |
+
+The text of the `RUN` line never changed. With its old result, `count.txt` still says 3, and this is wrong. Docker cannot know that `wc` reads the file, because it sees only the text of the line. So it does each later step again.
 
 Now the slow file is clear. `COPY . .` takes the page, the code and the list. One changed letter in `page.html` makes this step new, and `pip install` comes after it:
 
@@ -278,19 +292,19 @@ SECTIONS = [
      "q": "The file is complete. Which files can the build see?",
      "next": "The second build is much faster than the first one. What did Docker keep?",
      "refs": [docs("Docker: build context", D + "build/concepts/context/")]},
-    {"h": "What Docker keeps", "steps": [12, 13], "still": "12.96", "body": S4, "try": T4, "no_figure": FILM,
+    {"h": "What Docker keeps", "steps": [12, 14], "still": "12.96", "body": S4, "try": T4, "no_figure": FILM,
      "q": "The second build is much faster than the first one. What did Docker keep?",
      "next": "One changed word costs the full install. Which order prevents this?",
      "refs": [docs("Docker: what makes the cache invalid", D + "build/cache/invalidation/")]},
-    {"h": "The right order", "steps": [14, 17], "still": "16.96", "body": S5, "figure": F5, "try": T5,
+    {"h": "The right order", "steps": [15, 18], "still": "17.96", "body": S5, "figure": F5, "try": T5,
      "q": "One changed word costs the full install. Which order prevents this?",
      "next": "The last line copies the full folder. What comes with it that nobody wants?",
      "refs": [docs("Docker: make the cache work well", D + "build/cache/optimize/")]},
-    {"h": "What stays out", "steps": [18, 19], "still": "18.96", "body": S6, "try": T6, "no_figure": FILM,
+    {"h": "What stays out", "steps": [19, 20], "still": "19.96", "body": S6, "try": T6, "no_figure": FILM,
      "q": "The last line copies the full folder. What comes with it that nobody wants?",
      "next": "Does each program need a Dockerfile?",
      "refs": [docs("Docker: the file .dockerignore", D + "build/concepts/context/#dockerignore-files")]},
-    {"h": "When to write a Dockerfile", "steps": [20, 22], "still": "21.96", "body": S7, "try": T7, "no_figure": "Three cases with the same properties are a table.",
+    {"h": "When to write a Dockerfile", "steps": [21, 23], "still": "22.96", "body": S7, "try": T7, "no_figure": "Three cases with the same properties are a table.",
      "q": "Does each program need a Dockerfile?",
      "next": "Each new version of the image needs a new container. What happens to the orders in the old one? The lesson [Where the data of a container lives](#d20) shows it.",
      "refs": [docs("Docker: checks for a Dockerfile", D + "build/checks/")]},

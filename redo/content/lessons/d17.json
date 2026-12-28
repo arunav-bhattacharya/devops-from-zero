@@ -79,10 +79,10 @@
    "h": "What a container is",
    "steps": [
     5,
-    9
+    10
    ],
-   "still": "8.96",
-   "body": "A container is a normal process of Linux, and the kernel gives it its own view of the computer. We compared a process on the laptop with a process in a container:\n\n| Question | On the laptop | In a container |\n|---|---|---|\n| Which number has my process? | `79682` | `1` |\n| Which files do I see? | All files of the Mac | Only the files of the image |\n| What is the name of the computer? | The name of the laptop | `a321952f5a97`, the ID of the container |\n| Is there a folder `/app`? | It depends | `No such file or directory` |\n\nThe number of a process is its PID. The first process in a container always has the PID 1.\n\nTwo functions of the Linux kernel make this possible. Namespaces give the process its own view: files, processes, network, name. Control groups (cgroups) can limit its memory and its processor time.\n\nA virtual machine is different:\n\n| | Container | Virtual machine |\n|---|---|---|\n| Kernel | The one of the computer | One of its own |\n| Start | 0.4 to 0.7 seconds in our runs | It starts a full system first |\n| Walls | Good, but all containers share one kernel | Stronger |\n\nAn image is the package that a container starts from. Its name has three parts:\n\n```text\npython:3.14-slim\n```\n\n- `python` is the name.\n- `3.14` is the version. You get the newest 3.14, in our run 3.14.11.\n- `slim` is a small form, without tools that most programs do not need.\n\nIf you write only `python`, Docker takes the tag `latest`. Then you do not know which version you get tomorrow. The lesson [Images, layers and versions](#d18) shows what a tag can do.",
+   "still": "9.96",
+   "body": "A program cannot open a file by itself. It must ask the kernel, because the processor lets only the kernel use the disk and the network. Such a question is a system call. So the kernel can give two processes two answers to the same question. Try it with one path and two images:\n\n```text\n$ docker run --rm python:3.10-slim /usr/local/bin/python3 --version\nPython 3.10.22\n$ docker run --rm python:3.14-slim /usr/local/bin/python3 --version\nPython 3.14.11\n```\n\nThe path is the same, and the kernel is the same. Only the folder in which the kernel looks is different. This is the wall.\n\nA container is a normal process of Linux, and the kernel gives it its own view of the computer. We compared a process on the laptop with a process in a container:\n\n| Question | On the laptop | In a container |\n|---|---|---|\n| Which number has my process? | `79682` | `1` |\n| Which files do I see? | All files of the Mac | Only the files of the image |\n| What is the name of the computer? | The name of the laptop | `a321952f5a97`, the ID of the container |\n| Is there a folder `/app`? | It depends | `No such file or directory` |\n\nThe number of a process is its PID. The first process in a container always has the PID 1.\n\nTwo functions of the Linux kernel make this possible. Namespaces give the process its own view: files, processes, network, name. Control groups (cgroups) can limit its memory and its processor time.\n\nA virtual machine is different. It is a program that plays a full computer, with a processor, a disk and a kernel of its own:\n\n| | Container | Virtual machine |\n|---|---|---|\n| Kernel | The one of the computer | One of its own |\n| Start | 0.4 to 0.7 seconds in our runs | It starts a full system first |\n| Walls | Good, but all containers share one kernel | Stronger |\n\nAn image is the package that a container starts from. It is not the image of a server from [the lesson about AWS](#d14). That one is a full disk with a kernel. This one has only the files of one program, and no kernel. Its name has three parts:\n\n```text\npython:3.14-slim\n```\n\n- `python` is the name.\n- `3.14` is the version. You get the newest 3.14, in our run 3.14.11.\n- `slim` is a small form, without tools that most programs do not need.\n\nIf you write only `python`, Docker takes the tag `latest`. Then you do not know which version you get tomorrow. The lesson [Images, layers and versions](#d18) shows what a tag can do.",
    "try": {
     "title": "See the walls of a container",
     "minutes": 5,
@@ -118,10 +118,10 @@
   {
    "h": "The first docker run",
    "steps": [
-    10,
-    13
+    11,
+    14
    ],
-   "still": "12.96",
+   "still": "13.96",
    "body": "`docker run` has one fixed order: first the options, then the image, then the command for the container.\n\n```text\ndocker run [options] image [command]\ndocker run --rm python:3.10-slim python -c \"from datetime import UTC\"\n```\n\nAn option after the image name does not go to Docker. It goes to the program in the container. This is a frequent error of the first day.\n\nWith `3.10-slim`, the last line is the error of the server. Only the path is different, because this Python is in `/usr/local`:\n\n```text\nImportError: cannot import name 'UTC' from 'datetime'\n    (/usr/local/lib/python3.10/datetime.py)\n```\n\nWith `3.14-slim`, there is no text, and the exit code is 0.\n\nThe first run also prints how Docker gets the image. This is a part of the output:\n\n```text\nUnable to find image 'python:3.14-slim' locally\n3.14-slim: Pulling from library/python\n...\nStatus: Downloaded newer image for python:3.14-slim\n```\n\n`Unable to find image` is not an error here. It says only that the image is not on your computer yet.\n\nOn a Mac or on Windows, all this runs in a small Linux machine that Docker Desktop starts. So `uname -s` prints `Darwin` on the Mac and `Linux` in the container. This has three effects:\n\n- If Docker Desktop is closed, each command fails. Open the app first.\n- The containers share the memory of this machine, and you set its size in Docker Desktop.\n- A container cannot open a window of the Mac.\n\nAn image is also made for one kind of processor: `arm64` on a new Mac, `amd64` on many servers. The official images have a form for each one, and Docker takes the correct one.",
    "figure": {
     "title": "The second run does not ask the registry",
@@ -164,10 +164,10 @@
   {
    "h": "Open a port",
    "steps": [
-    14,
-    15
+    15,
+    16
    ],
-   "still": "15.96",
+   "still": "16.96",
    "body": "Read `-p` from the left to the right: the port of your computer, a colon, the port in the container.\n\n```text\n$ docker run -d --name web -p 8080:80 nginx:1.28\n```\n\nThe right number is not your choice. It is the port at which the program waits, and nginx waits at 80. The left number is your choice, if no other program uses it.\n\nWe tried what happens when a number is wrong:\n\n| Command | What you see |\n|---|---|\n| No `-p` | The container runs, and `docker port web` prints nothing |\n| `-p 8080:8080` with nginx | `Recv failure: Connection reset by peer` |\n| `-p 8080:80` for a second container | `Bind for 0.0.0.0:8080 failed: port is already allocated` |\n| `-p 8081:80` for a second container | It works. Each container has its own port 80 |\n\nThe second line surprises most people. Docker opens port 8080 of the laptop, but nobody waits at port 8080 in the container.\n\nAfter the third line, the new container is there with the status `Created`. Remove it with `docker rm` before you use its name again.\n\nWho can reach the port? If you give no address, Docker opens it on all networks of your computer, also on the Wi-Fi of a café. The documentation of Docker calls this insecure by default. For a test on your laptop, add the address `127.0.0.1`:\n\n```text\n$ docker run -d --name web -p 127.0.0.1:8080:80 nginx:1.28\n24db103db6f877f7049ddf5c2f08d7e972eadb4fce61c23cb7ab0780707b63ea\n$ docker port web\n80/tcp -> 127.0.0.1:8080\n```\n\nOn a server, Docker writes its own rules for the network. So the firewall `ufw` of Ubuntu does not stop a port that you open with `-p`.",
    "try": {
     "title": "Open a port, then use it two times",
@@ -200,10 +200,10 @@
   {
    "h": "Look into it",
    "steps": [
-    16,
-    17
+    17,
+    18
    ],
-   "still": "16.96",
+   "still": "17.96",
    "body": "`docker logs` shows what the program printed. `docker exec` starts a second program in the container. Use them in this order: first the log, then a look inside.\n\n```text\n$ docker logs --tail 1 web\n192.168.65.1 - - [28/Dec/2026:06:23:12 +0000] \"GET / HTTP/1.1\" 200 615 ...\n```\n\nThis is one request, without the end of the line: the address of the visitor, the time, the request, the status 200, and 615 bytes. The address is not the one of your laptop. It belongs to the network of Docker Desktop.\n\nThese options help you each day:\n\n| Command | What it does |\n|---|---|\n| `docker logs web` | All lines since the first start |\n| `docker logs --tail 20 web` | The last 20 lines |\n| `docker logs -f web` | New lines when they come. Ctrl+C ends the view, not the container |\n| `docker logs --since 10m web` | The lines of the last 10 minutes |\n\nDocker can show only what the program prints to the terminal. If a program writes its log to a file, `docker logs` stays empty.\n\n`docker exec` needs a container that runs. This command asks for the system in the container:\n\n```text\n$ docker exec web grep PRETTY /etc/os-release\nPRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"\n```\n\nFor more than one question, open a shell in the container with `docker exec -it web sh`. The options `-i` and `-t` connect your keyboard and your terminal. `exit` brings you back, and the container continues.\n\nA small image does not have all tools. `python:3.14-slim` has no `git`, so Docker says: `exec: \"git\": executable file not found in $PATH`. This is normal, and it keeps the image small.",
    "try": {
     "title": "Find your request in the log",
@@ -239,10 +239,10 @@
   {
    "h": "Stop, start, remove",
    "steps": [
-    18,
-    19
+    19,
+    20
    ],
-   "still": "18.96",
+   "still": "19.96",
    "body": "`docker stop` ends the program, and `docker rm` deletes the container. Between the two, you can still read the log.\n\n| Command | The container after it | Its log and its files |\n|---|---|---|\n| `docker stop web` | `Exited (0)` | They stay |\n| `docker start web` | It runs again, and it is the same one | They stay |\n| `docker rm web` | It is gone | They are gone |\n| `docker rm -f web` | It is gone, also when it ran before | They are gone |\n\n`docker rm` refuses a container that runs: `container is running: stop the container before removing or force remove`. The option `-f` ends it by force, so the program cannot finish its work.\n\n`docker run` without `-d` ends with the exit code of the program. `docker ps -a` shows the same number for a stopped container. We made each of these numbers:\n\n| Code | Meaning | How we made it |\n|---|---|---|\n| 0 | The program ended well | `docker stop web` |\n| 1 | The program ended with an error of its own | The line with `UTC` and Python 3.10 |\n| 125 | Docker did not start the container | A tag that does not exist, or a port in use |\n| 126 | The command is there, but it is not a program | The folder `/etc` as the command |\n| 127 | The command is not in the image | `pyton` in place of `python` |\n| 137 | The program was ended by force | `docker kill` |\n\nWith 125, 126 and 127 from Docker, the program did not start. Then `docker ps -a` shows the status `Created`, or no container if the image does not exist. The reason is in the error message of `docker run`.\n\nWhy does `docker stop` sometimes need ten seconds? Docker first sends a signal that asks the program to end. If the program ignores it, Docker waits ten seconds and then ends it by force. We tried it with the command `sleep 300`. The status was `Exited (137)`.\n\nA container ends when its first program ends. So `docker run -d python:3.14-slim` ends after one moment with code 0. Its program is Python, and Python has nothing to do there.",
    "try": {
     "title": "Stop, look, start, remove",
@@ -279,10 +279,10 @@
   {
    "h": "When you need a container",
    "steps": [
-    20,
-    24
+    21,
+    25
    ],
-   "still": "20.96",
+   "still": "21.96",
    "body": "Use a container when a program must run on a second computer, or when you want to try a program and not install it.\n\n| Your case | Use |\n|---|---|\n| A small script, only on your computer | A virtual environment, for example with `uv` |\n| An app for a server, or for your team | A container |\n| A database or a web server for a test | A container with `--rm` |\n| A program that needs a different kernel | A virtual machine |\n\nYou meet containers in four places of your work:\n\n- On your laptop, for tests and for tools that you do not want to install.\n- In a pipeline that tests your code.\n- On a server.\n- In Kubernetes, which starts and replaces many of them.\n\nThe shop of Nina has no image of its own yet. So we gave its folder to the container:\n\n```bash\ndocker run -d --name nailbox \\\n    -p 8000:8000 \\\n    -v \"$PWD\":/app -w /app \\\n    python:3.14-slim python app.py\n```\n\n| Part | What it does |\n|---|---|\n| `-v \"$PWD\":/app` | The folder of now is the folder `/app` in the container |\n| `-w /app` | The program starts in `/app` |\n| `python:3.14-slim` | The Python, the same on each computer |\n| `python app.py` | The program |\n\nThe server needs one installation for this: Docker. After that, each app brings its own files.\n\nThe option `-v` is good for work on a laptop. For a server, it has one weak point: the code is still a loose file that you must copy. An image that also has the code is one thing, with one name. The lesson [A Dockerfile that builds in seconds](#d19) makes it.\n\nWhat does a container not solve? It does not correct your code, and it does not save your data. A program in it can still have old libraries with known faults. It also needs somebody who starts it again when the server fails.",
    "try": {
     "title": "Start the shop, first with the wrong Python",
@@ -1010,7 +1010,7 @@
       }
      },
      {
-      "say": "This program is a normal process, but it sees only the files of its container.",
+      "say": "This program asks the kernel for each file, and the kernel shows only its own files.",
       "mark": [
        "box"
       ],
@@ -1026,7 +1026,7 @@
       }
      },
      {
-      "say": "It has no kernel of its own, so it uses the kernel of the server.",
+      "say": "The container has no kernel of its own, so it uses the kernel of the server.",
       "mark": [
        "server"
       ],

@@ -16,8 +16,8 @@
     var c = function (y, ic, a, b, o, o2) { return k.duoI(ic, RX, y, RW, a, b, o, {}, o2); };
     s += c(356, 'source', 'ARG: a value', 'The build gets it', { on: 2, off: 3, now: ['2@arg'], wait: '@value' }, { on: 2, off: 3, wait: '@command' }) + c(356, 'image', 'ARG makes no file', 'So no layer has it', { on: 3, off: 4, now: ['3@no'], wait: '@no' }, { on: 3, off: 4, wait: '@layer' }) + c(356, 'log', 'docker history', 'The text of each step', { on: 4, off: 5, now: ['4@history'], wait: '@history' }, { on: 4, off: 5, wait: '@text' }) + c(356, 'key', 'Here is the token', 'In the install step', { on: 5, off: 6, now: ['5@token'], wait: '@install' }, { on: 5, off: 6, wait: '@token' });
     var m = function (y, a, b, ok, o) { var q = ok ? ['#E3F1EA', '#3F8F5F'] : ['#FBE9E3', '#B4553F']; return part('<rect class="own" x="' + RX + '" y="' + y + '" width="' + RW + '" height="134" rx="13" fill="' + q[0] + '" stroke="' + q[1] + '" stroke-width="2"/><text class="mono" x="' + (RX + 24) + '" y="' + (y + 52) + '" style="font-size:26px;font-weight:650">' + a + '</text>' + text(RX + 24, y + 98, b, { s: 'font-size:24px;font-weight:600' }) + (ok ? k.tick : k.xmark)(RX + RW - 34, y + 42), KP(o)); };
-    s += m(356, 'VERSION=1.2', 'ARG is good', 1, { on: 6, now: [], wait: '@version' }) + m(510, 'TOKEN=...', 'ARG is wrong', 0, { on: 6, now: [], wait: '@wrong' });
-    return k.typed({ s: s, dy: 0 }, 6);
+    s += m(356, 'VERSION=1.2', 'ARG is good', 1, { on: 6, off: 7, now: [], wait: '@version' }) + m(356, 'ENV TOKEN=...', 'ENV is wrong too', 0, { on: 7, now: [], wait: '@env' }) + m(510, 'TOKEN=...', 'ARG is wrong', 0, { on: 6, now: [], wait: '@wrong' });
+    return k.typed({ s: s, dy: 0 }, 7);
   };
 
   S[10] = function () {

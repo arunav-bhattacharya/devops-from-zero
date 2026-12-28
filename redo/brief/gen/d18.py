@@ -204,6 +204,8 @@ A way back needs two things: the digest of the old version, and the image in the
 
 S6 = """A tag that moves is not bad. The question is who depends on it.
 
+The name of an image often stands in a compose file, `compose.yaml`. This file is a list of all containers of an app, and each one has a line `image:`. There you write the version and the digest. The lesson [One file for all containers](#d21) builds such a file.
+
 | Your case | Use | Reason |
 |---|---|---|
 | A test on your laptop | `nailbox:latest` | You built it one minute ago |

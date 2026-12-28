@@ -32,7 +32,7 @@
 | 7 | Why the file was in the container |  | 36 s |
 | 8 | What is a volume? |  | 27 s |
 | 9 | What is a mount? |  | 30 s |
-| 10 | A database with a volume |  | 36 s |
+| 10 | A database with a volume |  | 48 s |
 | 11 | Localhost is only the app itself |  | 30 s |
 | 12 | What is a container network? |  | 28 s |
 | 13 | The name is the address |  | 31 s |
@@ -47,7 +47,7 @@
 | 22 | The update of Adam again |  | 27 s |
 | 23 | Your turn |  | 26 s |
 
-Total: about 11:33.
+Total: about 11:45.
 
 ### 1. The orders are gone
 
@@ -153,15 +153,17 @@ Total: about 11:33.
 
 ### 10. A database with a volume
 
-**Picture:** The terminal at the left, folder nailbox. typed: docker volume create nailbox-data. Then the docker run line of Redis, with -v nailbox-data:/data marked in blue at "option". At the right a container with the sign of Redis comes, and the volume nailbox-data is joined to its folder /data.
+**Picture:** The terminal at the left, folder nailbox. typed: docker volume create nailbox-data. Then the docker run line of Redis, with -v nailbox-data:/data marked in blue at "option". At the right a container with the sign of Redis comes, and the volume nailbox-data is joined to its folder /data. Sentences 2 and 3: two orders go into one file at the same time, and one is lost. In the database, the two orders stand one below the other.
 
 1. Nina changes the shop. The orders move from the file into a database.
-2. She takes Redis, a small and fast database. Many real shops take Postgres.
-3. First she makes the volume. It gets the name nailbox data.
-4. Then she starts Redis in a container of its own.
-5. The option minus v mounts the volume at slash data, because Redis writes its files there.
-6. The last words of the command tell Redis to write each change to its file at once.
-7. Without them, Redis keeps new orders in memory first, and a sudden stop loses them.
+2. Why not only a file in the volume? Two orders can come in the same second.
+3. In a file, the second one can write over the first one. A database takes them one after the other.
+4. She takes Redis, a small and fast database. Many real shops take Postgres.
+5. First she makes the volume. It gets the name nailbox data.
+6. Then she starts Redis in a container of its own.
+7. The option minus v mounts the volume at slash data, because Redis writes its files there.
+8. The last words of the command tell Redis to write each change to its file at once.
+9. Without them, Redis keeps new orders in memory first, and a sudden stop loses them.
 
 ### 11. Localhost is only the app itself
 

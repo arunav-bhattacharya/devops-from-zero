@@ -64,7 +64,17 @@ docker cp nailbox:/app/orders.txt .
 
 After `docker rm`, no command of Docker gets the file back."""
 
-S3 = """A volume is storage that Docker keeps outside of all containers. A mount gives it a folder in one container. The option `-v` makes the two together:
+S3 = """Do you need a database, or is a file in the volume enough? Both live longer than the container. The difference comes when two orders arrive in the same second:
+
+| | A file that the app writes new each time | A database |
+|---|---|---|
+| Order 1 arrives | The app reads the list | It writes order 1 |
+| Order 2 arrives | It reads the same old list | Order 2 waits, and then it is written |
+| The end | The last writer wins, and one order is lost | Both orders are there |
+
+One person who writes notes needs only a file. Many customers at the same time need a database.
+
+A volume is storage that Docker keeps outside of all containers. A mount gives it a folder in one container. The option `-v` makes the two together:
 
 ```text
 -v nailbox-data:/data

@@ -135,7 +135,7 @@ STEPS = [
     ], ("warn", "The limit", "A scan does not find a fault that nobody reported."), image=tower(ONE, [OLD] * 3)),
 
     step("Two processors", ["image", "helen", "server", "registry"], ["cmd", "push", "pull"], [
-        beat("This image fits only the processor of the Mac, so the server cannot start it.", None,
+        beat("This image has orders for the processor of the Mac, and the server cannot read them.", None,
              ["server"], [("pull", "poison")], [("low", "exec format error", "danger")]),
         beat("Helen builds two times, one time for each processor.", None,
              ["image"], [("cmd", "req")], [("image", "arm64 and amd64", "violet")], image=tower(ONE, [NEW] * 3)),

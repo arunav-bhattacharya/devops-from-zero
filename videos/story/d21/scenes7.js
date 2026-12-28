@@ -2,7 +2,7 @@
 (function () {
   var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, GREEN = k.GREEN, each = k.each, T20 = 'font-size:20px;font-weight:600', all = { on: 0, now: [] }, RX = 840, RW = 344;
 
-  S[22] = function () {
+  S[23] = function () {
     var s = '', X = 146, WD = 470, QX = 748, QW = 436, Y = [104, 256, 470], Q = [
       ['One container?', 'With no database', 2, '@one', '@database', 'container', 'docker run', 'One command is enough', 2, '@docker', '@command'],
       ['Two or more containers?', 'On one computer', 3, '@two', '@computer', 'settings', 'A Compose file', 'compose.yaml', 3, '@write', '@compose'],
@@ -19,7 +19,7 @@
   };
   k.known.add('server21', 'Server', '#4E6286', '<g transform="scale(.66) translate(-12 -12)" fill="none" stroke="#fff" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/><path d="M7 7h.01M7 17h.01M12 7h5M12 17h5"/></g>');
 
-  S[23] = function () {
+  S[24] = function () {
     return { s: k.dos([
       ['Put the file into Git', 'The team sees who changed what', 2, '@put', '@team'],
       ['Give an exact version', 'All people get the same database', 3, '@give', '@same'],
@@ -29,7 +29,7 @@
       ['Type -v from habit', 'It deletes your data', 7, '@type', '@deletes']]) + k.duoI('nailbox', 652, 120, 532, 'An open shop', 'Three things to do, three to avoid', { on: 1, off: 2, wait: '@rules' }, {}, { on: 1, off: 2, wait: '@rules' }), dy: 0 };
   };
 
-  S[24] = function () {
+  S[25] = function () {
     var T = k.T21(), s = T.s + T.idle('2@types'), O = '6@open';
     s += T.l(0, '$ docker compose up -d', { on: 2, off: O, now: ['2@command'], wait: '@types' }) + T.l(1, k.up('Network', 'nailbox_default', 'Created', '0.0s'), { on: 2, off: O, wait: '@command' }) + T.l(2, '  Container nailbox-redis-1   Waiting', { on: 2, off: '3@healthy', now: ['2@waiting'], wait: '@says' }) + T.l(2, k.up('Container', 'nailbox-redis-1', 'Healthy', '9.1s'), { on: 3, off: O, now: ['3@healthy'], wait: '@healthy' }) + T.l(3, k.up('Container', 'nailbox-web-1', 'Started', '9.2s'), { on: 3, off: O, now: ['3@starts'], wait: '@starts' });
     [['$ grep -A 3 depends_on compose.yaml', '@look', ['6@look']], ['    depends_on:', '@depends', ['6@depends']], ['      redis:', '@depends', []], ['        condition: ' + k.gd('service_healthy'), '@depends', ['7@healthy']], ['    restart: unless-stopped', '@depends', []]].forEach(function (q, i) { s += T.l(i, q[0], { on: 6, now: q[2], wait: q[1] }); });

@@ -18,7 +18,38 @@
     return { s: s, dy: 0 };
   };
 
+  // step 7: YAML, from the smallest file on. The lines are larger than in the real editor of the next steps
   S[7] = function () {
+    var s = '', X = 96, YY = 96, WI = 620, RX = 748, RW = 436, u = 22.4, ly = function (i) { return YY + 104 + i * 54; };
+    var ln = function (i, q, o) { var m = /^(\s*(?:- )?)([a-z]+:)?(.*)$/.exec(q), p = m[1].replace(/ /g, '\u00a0'); return part('<rect class="hl hide" x="' + (X + 14) + '" y="' + (ly(i) - 38) + '" width="' + (WI - 28) + '" height="52" rx="9"/><text class="mono own" x="' + (X + 40) + '" y="' + ly(i) + '" style="font-size:37.300px;font-weight:600;fill:#D7DBE3">' + p + (m[2] ? '<tspan fill="#E59A78">' + m[2] + '</tspan>' : '') + '<tspan fill="#8FD6A6">' + (m[3] || '').replace(/ /g, '\u00a0') + '</tspan></text>', KP(Object.assign({ cls: 'code dark' }, o))); };
+    var gap = function (i, n, c, o) { return part('<rect class="own" x="' + (X + 39) + '" y="' + (ly(i) - 34) + '" width="' + n * u + '" height="44" rx="6" fill="' + c + '" fill-opacity=".3" stroke="' + c + '" stroke-width="3"/>', KP(Object.assign({ now: [] }, o))); };
+    s += t.ide(X, YY, WI, 340, 'tools.yaml', { on: 1, now: ['1@file'], wait: '@file' });
+    s += t.who('Kate', 820, 250, 1.5, { on: 0, off: 2, now: ['1@kate'] }) + part(k.known('source', 1050, 220, 110) + text(1050, 318, 'A program', { a: 'middle', s: 'font-size:25px;font-weight:650' }), KP({ on: 1, off: 2, now: ['1@program'], wait: '@program' }));
+    // one tool
+    s += ln(0, 'tool: hammer', { on: 2, off: 4, now: ['2@name', '3@hammer'], wait: '@tool' }) + ln(1, 'price: 12', { on: 3, off: 4, now: ['3@price'], wait: '@line' });
+    s += k.anatomy(150, 500, [['tool', 'The name', { on: 2, off: 4, now: ['2@name'], wait: '@name' }, '#A8623F'], [':', 'A colon', { on: 2, off: 4, now: ['2@colon'], wait: '@colon' }, '#46536C'], ['hammer', 'The value', { on: 2, off: 4, now: ['2@value'], wait: '@value' }, '#3F7F5A']], { z: 48, gap: 46 }).s;
+    s += k.duoI('settings', RX, 104, RW, 'The tool is a hammer', 'tool = hammer', { on: 3, off: 4, now: ['3@tool'], wait: '@tool' }) + k.duoI('cost', RX, 222, RW, 'It costs 12 euros', 'price = 12', { on: 3, off: 4, now: ['3@twelve'], wait: '@price' });
+    // two tools: the spaces
+    [['hammer:', '@tools'], ['  price: 12', '@prices'], ['saw:', '@tools'], ['  price: 20', '@prices']].forEach(function (q, i) { s += ln(i, q[0], { on: 4, off: 6, now: i === 2 ? ['4@saw', '5@name'] : i === 3 ? ['5@price'] : [], wait: q[1] }); });
+    s += gap(1, 2, '#5B9BF0', { on: 4, off: 6, wait: '@spaces' }) + gap(3, 2, '#5B9BF0', { on: 4, off: 6, wait: '@spaces' });
+    s += k.duo(RX, 104, RW, 'Two spaces at the start', 'This line belongs to the name above', { on: 5, off: 6, now: ['5@spaces'], wait: '@spaces' }, '#5B9BF0', {}, { on: 5, off: 6, wait: '@belongs' });
+    [['Hammer', '12 euros'], ['Saw', '20 euros']].forEach(function (q, i) { s += k.duo(X + i * 320, 470, 300, q[0], q[1], { on: 5, off: 6, now: i ? ['5@name'] : [], wait: '@belongs' }, '#7FA487'); });
+    // a list: the dash
+    ['hammer:', '  colours:', '    - red', '    - blue'].forEach(function (q, i) { s += ln(i, q, { on: 6, off: 8, now: i === 2 ? ['6@red'] : i === 3 ? ['6@blue'] : [], wait: i < 2 ? '@list' : i === 2 ? '@red' : '@blue' }); });
+    [['A red hammer', '#B4553F', '@red'], ['A blue hammer', '#2F6FD8', '@blue']].forEach(function (q, i) { s += part('<rect class="sheet" x="' + (X + i * 320) + '" y="470" width="300" height="120" rx="14"/><circle class="own" cx="' + (X + 48 + i * 320) + '" cy="530" r="22" fill="' + q[1] + '"/>' + text(X + 86 + i * 320, 539, q[0], { s: 'font-size:26px;font-weight:650' }), KP({ on: 6, off: 7, now: [], wait: q[2] })); });
+    s += k.duo(X, 470, WI, 'Which price belongs to the saw?', '12 euros, or 20 euros?', { on: 4, off: 5, now: ['4@which'], wait: '@which' }, '#8DA3C4');
+    s += k.duo(RX, 104, RW, 'A dash', 'It begins one entry of a list', { on: 6, off: 7, now: ['6@dash'], wait: '@dash' }, '#8DA3C4', {}, { on: 6, off: 7, wait: '@entry' });
+    // the name, and the two readers
+    s += t.txt(RX + RW / 2, 216, 'YAML', { on: 7, off: 8, wait: '@yaml' }, { a: 'middle', s: 'font-size:92px;font-weight:750' }) + t.txt(RX + RW / 2, 262, 'Text with a fixed form', { on: 7, off: 8, wait: '@yaml' }, { a: 'middle', s: 'font-size:25px;font-weight:600' });
+    s += t.who('Kate', 210, 570, 1.1, { on: 7, off: 8, now: ['7@person'], wait: '@person' }) + t.txt(286, 566, 'A person reads it', { on: 7, off: 8, wait: '@read' }, { s: 'font-size:26px;font-weight:650' }) + part(k.known('source', 720, 556, 84) + text(780, 566, 'A program reads it', { s: 'font-size:26px;font-weight:650' }), KP({ on: 7, off: 8, now: ['7@program'], wait: '@program' }));
+    // one wrong space
+    ['hammer:', '  price: 12', ' colour: red'].forEach(function (q, i) { s += ln(i, q, { on: 8, now: i === 2 ? ['8@wrong'] : [], wait: i === 2 ? '@one' : 0 }); });
+    s += gap(1, 2, '#5B9BF0', { on: 8, wait: '@space' }) + gap(2, 1, '#E0705A', { on: 8, wait: '@one' });
+    s += k.duo(RX, 104, RW, 'Two spaces, then one', 'Where does colour belong?', { on: 8, now: ['8@space'], wait: '@one' }, '#8DA3C4', {}, { on: 8, wait: '@wrong' }) + k.duoI('alarm', X, 476, 1088, 'The program refuses the file', 'It names the line with the wrong space: line 3', { on: 8, now: ['8@refuses'], wait: '@refuses' });
+    return { s: s, dy: 0 };
+  };
+
+  S[8] = function () {
     var s = '', LX = 96, LW = 452, FX = 640, FW = 544, C5 = [['image', 'Build the image'], ['volume', 'Make the volume'], ['network', 'Make the network'], ['redis', 'Start Redis'], ['nailbox', 'Start the app']], Y = function (i) { return 104 + i * 108; };
     C5.forEach(function (q, i) { s += part('<rect class="hl" x="' + (LX - 6) + '" y="' + (Y(i) - 6) + '" width="' + (LW + 12) + '" height="96" rx="16"/><rect class="sheet" x="' + LX + '" y="' + Y(i) + '" width="' + LW + '" height="84" rx="12"/>' + k.known(q[0], LX + 96, Y(i) + 42, 50) + text(LX + 136, Y(i) + 50, q[1], B), KP({ on: 0, off: 5, now: i === 1 ? ['4@second'] : [] })) + k.num(LX + 36, Y(i) + 42, i + 1, { on: 0, off: 5 }); });
     s += part(k.tick(LX + LW - 34, Y(1) + 42), KP({ on: 4, off: 5, now: [], wait: '@replaces' }));
@@ -38,18 +69,19 @@
 
   // the file at the left, the shop at the right: the numbers of the lines are those of the file in step 8
   var FILE = ['services:', '  web:', '    build: .', '    ports:', '      - "8000:8000"', '    environment:', '      REDIS_HOST: redis', '', '  redis:', '    image: redis:8.10.3', '    command: redis-server --appendonly yes', '    volumes:', '      - orders:/data', '', 'volumes:', '  orders:'];
-  S[8] = function () {
-    var E = k.ed(96, 96, 590, 550, all), s = E.s, W = k.world('C', { vol: 'orders' }), AT = { 0: [0, 0, ['1@services']], 1: [2, '@name', ['2@name', '3@web']], 2: [3, '@build', ['3@build']], 3: [4, '@ports', ['4@ports']], 4: [4, '@ports', ['4@thousand', '7@option']], 5: [4, '@reach', []], 6: [4, '@reach', ['7@option']], 8: [5, '@second', ['5@redis']], 9: [5, '@image', ['5@image', '5@version']], 10: [5, '@image', ['7@option']], 11: [6, '@volumes', ['6@volumes']], 12: [6, '@volumes', ['6@orders', '7@option']], 14: [0, 0, []], 15: [0, 0, ['6@orders']] };
+  S[9] = function () {
+    var E = k.ed(96, 96, 590, 550, all), s = E.s, W = k.world('C', { vol: 'orders' }), AT = { 0: [0, 0, ['1@services']], 1: [2, '@name', ['2@name', '4@web']], 2: [4, '@build', ['4@build']], 3: [5, '@ports', ['5@ports']], 4: [5, '@ports', ['5@thousand', '8@option']], 5: [5, '@reach', []], 6: [5, '@reach', ['8@option']], 8: [6, '@second', ['6@redis']], 9: [6, '@image', ['6@image', '6@version']], 10: [6, '@image', ['8@option']], 11: [7, '@volumes', ['7@volumes']], 12: [7, '@volumes', ['7@orders', '8@option']], 14: [0, 0, []], 15: [0, 0, ['7@orders']] };
     FILE.forEach(function (q, i) { var a = AT[i]; if (q) s += E.l(i, i + 1, q, { on: a[0], now: a[2], wait: a[1] }); });
-    s += W.hole('WEB', 'web', { on: 1, off: '3@web', wait: '@one' }) + W.hole('REDIS', 'redis', { on: 1, off: '5@redis', wait: '@container' });
-    s += k.duo(706, 500, 240, 'A service', 'A name, and all', { on: 2, off: 3, now: ['2@service'], wait: '@service' }, '#4F8AEA', {}, { on: 2, off: 3, wait: '@all' });
-    s += W.vol(0, { on: 0, now: ['6@volume'] }, { note: 'Empty' }) + W.pipe({ on: 6, now: ['6@puts'], wait: '@puts' });
-    s += W.web(0, { on: 3, off: '4@ports', now: ['3@web', '3@image'], wait: '@web' }, { door: 0 }) + W.web(0, { on: 4, now: ['4@ports'], wait: '@ports' }) + W.redis(0, { on: 5, off: '6@puts', now: ['5@redis', '5@image'], wait: '@redis' }, { data: 0 }) + W.redis(0, { on: 6, now: ['6@folder'], wait: '@puts' }) + W.lap({ on: 4, now: ['4@browser'], wait: '@browser' });
-    s += k.duo(706, 552, 240, 'All is there', 'In one file', { on: 7, now: ['7@file'], wait: '@line' }, '#7FA487');
+    s += W.hole('WEB', 'web', { on: 1, off: '4@web', wait: '@one' }) + W.hole('REDIS', 'redis', { on: 1, off: '6@redis', wait: '@container' });
+    s += k.duo(706, 500, 240, 'A service', 'A name, and all', { on: 2, off: '3@here', now: ['2@service'], wait: '@service' }, '#4F8AEA', {}, { on: 2, off: '3@here', wait: '@all' });
+    s += k.duo(706, 396, 240, 'On a server', 'A program', { on: 3, off: 4, now: ['3@linux'], wait: '@linux' }, '#8DA3C4', {}, { on: 3, off: 4, wait: '@program' }) + k.duo(706, 500, 240, 'A service here', 'An entry', { on: 3, off: 4, now: ['3@here'], wait: '@here' }, '#4F8AEA', {}, { on: 3, off: 4, wait: '@entry' });
+    s += W.vol(0, { on: 0, now: ['7@volume'] }, { note: 'Empty' }) + W.pipe({ on: 7, now: ['7@puts'], wait: '@puts' });
+    s += W.web(0, { on: 4, off: '5@ports', now: ['4@web', '4@image'], wait: '@web' }, { door: 0 }) + W.web(0, { on: 5, now: ['5@ports'], wait: '@ports' }) + W.redis(0, { on: 6, off: '7@puts', now: ['6@redis', '6@image'], wait: '@redis' }, { data: 0 }) + W.redis(0, { on: 7, now: ['7@folder'], wait: '@puts' }) + W.lap({ on: 5, now: ['5@browser'], wait: '@browser' });
+    s += k.duo(706, 552, 240, 'All is there', 'In one file', { on: 8, now: ['8@file'], wait: '@line' }, '#7FA487');
     return { s: s, dy: 0 };
   };
 
-  S[9] = function () {
+  S[10] = function () {
     var s = '', W = k.world('A', { vol: 'orders' }), W2 = k.world('A', { web: 'nailbox-web-1', redis: 'nailbox-redis-1' }), X = function (i) { return 96 + i * 220; }, C5 = [['image', 'Image'], ['volume', 'Volume'], ['network', 'Network'], ['redis', 'Redis'], ['nailbox', 'App']], N = '6@name';
     C5.forEach(function (q, i) { s += part('<rect class="hl" x="' + (X(i) - 6) + '" y="96" width="220" height="76" rx="16"/><rect class="sheet" x="' + X(i) + '" y="102" width="208" height="64" rx="12"/>' + k.known(q[0], X(i) + 36, 134, 40) + text(X(i) + 66, 142, q[1], { s: 'font-size:22px;font-weight:650' }), KP({ on: 0, now: i === 2 ? ['1@network', '2@network'] : [] })) + (i === 2 ? part('<circle class="own" cx="' + (X(i) + 182) + '" cy="134" r="12" fill="#fff" stroke="#8794AE" stroke-width="2.200" stroke-dasharray="5 4"/>', KP({ on: 1, off: '2@makes', now: [], wait: '@not' })) : '') + part(k.tick(X(i) + 182, 134), KP(i === 2 ? { on: 2, now: [], wait: '@makes' } : { on: 1, now: [], wait: '@five' })); });
     s += k.duos(96, 196, 1088, [['network', 'The network is not in the file', 'And it is not missing', 1, '@network', '@network'], ['settings', 'Compose makes it by itself', 'One network for each file, with all services in it', 2, '@compose', '@all'], ['dns', 'The name of a service is its address', 'In this network only', 3, '@name', '@address'], ['nailbox', 'REDIS_HOST: redis', 'One word is enough to find the database', 4, '@finds', '@word'], ['folder21', 'A project: all from one file', 'It has the name of its folder, nailbox', 5, '@all', '@project']].map(function (q) { if (q[0] === 'folder21') q[0] = 'package'; return q; }), N);

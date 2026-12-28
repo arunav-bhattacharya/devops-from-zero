@@ -2,7 +2,7 @@
 (function () {
   var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, GREEN = k.GREEN, each = k.each, BLUE = '#2F6FD8';
 
-  S[20] = function () {
+  S[21] = function () {
     var s = '', F = [['Ask', 96, 274, '@ask', '#EEF3FB', '#A9BCDA', 1], ['Store', 392, 370, '@store', '#F6F1F6', '#C7A9C3', 1], ['Run', 784, 400, '@run', '#EAF4FA', '#8FBBD6', 1]], Y = 100, H = 432, ln = { w: 3.6 };
     F.forEach(function (f) { s += part('<rect class="hl" x="' + (f[1] - 7) + '" y="' + (Y - 7) + '" width="' + (f[2] + 14) + '" height="' + (H + 14) + '" rx="24"/><g class="own"><rect x="' + f[1] + '" y="' + Y + '" width="' + f[2] + '" height="' + H + '" rx="18" fill="' + f[4] + '" stroke="' + f[5] + '" stroke-width="2"/></g>' + text(f[1] + 20, Y + 38, f[0], { s: 'font-size:28px;font-weight:700' }), KP({ on: 1, now: ['1' + f[3]], wait: f[3] })); });
     // the trip, under the parts
@@ -18,7 +18,7 @@
     return { s: s, dy: 0, go: each(6, function (n, mv) { k.along('d20t', 'M906,608 H972 V470', n === 6 && mv, n === 6 ? L(6, '@way', 0) : 0, 1100); }) };
   };
 
-  S[21] = function () {
+  S[22] = function () {
     var s = '', X = 146, WD = 450, RX = 728, RW = 456, Y = [124, 306, 488], Q = [
       ['A small script?', 'Only you use it', 2, '@script', '@only', 'python', 'A virtual environment', 'The libraries of one project', 3, '@virtual', '@libraries'],
       ['A second computer?', 'Or a second person starts it', 4, '@computer', '@person', 'container', 'A container', 'Python and all files come with it', 5, '@container', '@python'],
@@ -31,7 +31,7 @@
     return { s: s, dy: 6 };
   };
 
-  S[22] = function () {
+  S[23] = function () {
     return { s: k.dos([
       ['Write a version', 'If not, you can get a different one', 2, '@write', '@without'],
       ['Give it a name, if it stays', 'Easier than a long ID', 3, '@give', '@easier'],
@@ -41,7 +41,7 @@
       ['Open a port that nobody needs', 'Other computers can reach it', 7, '@open', '@computers']]) + k.duo(652, 120, 532, 'From the first day', 'Three things to do, three to avoid', { on: 1, off: 2, wait: '@rules' }), dy: 0 };
   };
 
-  S[23] = function () {
+  S[24] = function () {
     k.dir = 'nailbox'; k.shell = 'bash';
     var T = k.tt(96, 96, 640, 284, 'Server'), s = T.s + T.idle('3@starts'), RX = 764, RW = 420, CY = 150, X0 = RX + 24;
     s += T.l(0, '$ docker run -d --name nailbox \\', { on: 3, now: ['3@container'], wait: '@starts' }) + T.l(1, '    -p 8000:8000 \\', { on: 3, now: ['3@container'], wait: '@starts' }) + T.l(2, '    -v "$PWD":/app -w /app \\', { on: 3, now: ['3@container', '4@option'], wait: '@starts' }) + T.l(3, '    python:3.14-slim python app.py', { on: 3, now: ['3@container'], wait: '@starts' }) + T.l(4, 'f11b2e3f7b44...', { on: 3, wait: '@python' });
@@ -62,7 +62,7 @@
     return { s: s, dy: 0 };
   };
 
-  S[24] = function () {
+  S[25] = function () {
     k.dir = '~';
     var T = k.tt(96, 96, 700, 236), s = T.s + T.idle('3@command'), RX = 816, RW = 368;
     s += T.l(0, '$ docker run --rm python:3.13-slim \\', { on: 3, now: ['3@docker'], wait: '@command' }) + T.l(1, '    python --version', { on: 3, now: ['3@version'], wait: '@asks' }) + T.l(2, k.gd('Python 3.13.18'), { on: 3, now: ['4@answer'], wait: L(3, '@version', 0) + 500 }) + T.l(3, '$ docker ps -a', { on: 4, now: ['4@docker'], wait: '@docker' }) + T.l(4, 'CONTAINER ID   IMAGE   STATUS   PORTS   NAMES', { on: 4, now: ['4@nothing'], wait: '@shows' });

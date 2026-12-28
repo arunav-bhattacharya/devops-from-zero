@@ -3,7 +3,7 @@
 (function () {
   var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, each = k.each, T20 = 'font-size:20px;font-weight:600', all = { on: 0, now: [] }, RX = 840, RW = 344;
 
-  S[10] = function () {
+  S[11] = function () {
     var T = k.T21(), s = T.s, W = k.world('A'), P4 = '4@command', A6 = '6@types', U = function (i, w) { return { on: 3, off: P4, now: ['3' + w], wait: w }; };
     s += T.typ('a10', 0, '$ docker compose up -d', { on: 1, off: P4, now: ['1@docker', '2@option'], wait: 0 }, L(1, '@docker', 0), 46);
     [['Image', 'nailbox-web', 'Built', '2.5s', '@builds'], ['Network', 'nailbox_default', 'Created', '0.3s', '@network'], ['Volume', 'nailbox_orders', 'Created', '0.1s', '@volume'], ['Container', 'nailbox-redis-1', 'Started', '1.6s', '@starts'], ['Container', 'nailbox-web-1', 'Started', '2.2s', '@containers']].forEach(function (q, i) { s += T.l(i + 1, k.up(q[0], q[1], q[2], q[3]), U(i, q[4])); });
@@ -19,7 +19,7 @@
     return k.typed({ s: s, dy: 0, go: each(7, function (n, mv) { k.see('n10', 1); if (mv && n === 7) { var u = L(7, '@replaces', 0); k.fly('n10', mv, [[0, [0, -30], 0], [u + 250, [0, -30], 0], [u + 750, [0, 0], 1]]); } }) }, 7);
   };
 
-  S[11] = function () {
+  S[12] = function () {
     var E = k.ed(96, 96, 590, 446, all), s = E.s, W = k.world('C'), F = ['services:', '  web:', '    build: .', '    ports:', '      - "8000:8000"', '    environment:', '      REDIS_HOST: redis', '    depends_on:', '      - redis', '', '  redis:', '    image: redis:8.10.3'];
     F.forEach(function (q, i) { if (q) s += E.l(i, i + 1, q, i === 7 || i === 8 ? { on: 2, now: i === 7 ? ['2@depends', '4@short'] : ['2@redis', '4@short'], wait: i === 7 ? '@depends' : '@redis' } : { on: 0, now: i === 1 ? ['2@web'] : [] }, i === 7 || i === 8 ? 'add' : 0); });
     s += k.duos(96, 550, 590, [[0, 'Who starts first?', 'The app needs Redis', 1, '@before', '@app'], ['source', 'depends_on', 'web needs redis', 2, '@depends', '@redis'], [0, 'The start order', 'First Redis, and then the app', 3, '@order', '@then'], [0, 'The short form', 'It waits until the container runs, no more', 4, '@short', '@runs'], ['container', 'It runs', 'From the moment when its program starts', 5, '@runs', '@moment'], [0, 'Nobody asks the program', '“Can you answer?”', 6, '@nobody', '@answer', 'bad'], [0, 'One month without a fault', 'With a few orders, Redis is ready at once', 7, '@month', '@ready', 'ok']], 8);
@@ -35,7 +35,7 @@
     return { s: s, dy: 0 };
   };
 
-  S[12] = function () {
+  S[13] = function () {
     var T = k.T21({ on: 1, wait: 0 }), s = T.s + T.idle('3@command', 1), W = k.world('A'), D7 = '7@types', G = '7@down', NUM = ['0', '250,000', '600,000', '1,000,000', '1,400,000', '1,750,000', '2,000,000'], w = W.win;
     s += T.l(0, '$ docker compose run --rm web python fill.py', { on: 3, off: D7, now: ['3@docker'], wait: '@command' }) + T.l(1, 'orders: 2000000', { on: 4, off: D7, now: ['4@ends'], wait: 0 }) + T.l(2, '$ curl localhost:8000', { on: 5, off: D7, now: ['5@page'], wait: '@opens' }) + T.l(3, k.gd('Nailbox, tools: 3, orders: 2000000'), { on: 5, off: D7, now: ['5@shows'], wait: '@shows' });
     s += T.l(0, '$ docker compose down', { on: 7, now: ['7@docker'], wait: '@types' }) + T.l(1, k.up('Container', 'nailbox-web-1', 'Removed', '0.5s'), { on: 7, wait: '@down' }) + T.l(2, k.up('Container', 'nailbox-redis-1', 'Removed', '1.4s'), { on: 7, wait: '@down+200' }) + T.l(3, k.up('Network', 'nailbox_default', 'Removed', '0.3s'), { on: 7, wait: '@down+400' });
@@ -57,7 +57,7 @@
   };
 
   // the first ten seconds: one second = 88 units
-  S[13] = function () {
+  S[14] = function () {
     var X0 = 256, X = function (q) { return X0 + 88 * q; }, YR = 230, YW = 372, s = '', i, ax = '', BW = 88 * 8;
     for (i = 0; i <= 10; i++) ax += '<path class="own" d="M' + X(i) + ',146 V' + 440 + '" stroke="#DCE4F0" stroke-width="1.600"/>' + text(X(i), 128, i, { a: 'middle', s: 'font-size:22px;font-weight:650' });
     s += part('<rect class="own" x="96" y="96" width="1088" height="372" rx="16" fill="#fff" stroke="#D5DEEC" stroke-width="1.600"/>' + ax + text(116, 128, 'Seconds', { s: 'font-size:22px;font-weight:650' }), KP(all));

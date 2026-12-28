@@ -34,18 +34,19 @@
 | 10 | What is the build context? |  | 29 s |
 | 11 | The first build |  | 22 s |
 | 12 | What is the build cache? |  | 34 s |
-| 13 | One word, and all libraries again |  | 35 s |
-| 14 | She turns the order |  | 25 s |
-| 15 | The first build stays slow |  | 21 s |
-| 16 | The same change, in seconds |  | 29 s |
-| 17 | When the install must run |  | 26 s |
-| 18 | What must stay out |  | 38 s |
-| 19 | The correct word is on the page |  | 18 s |
-| 20 | Do you need a Dockerfile? |  | 29 s |
-| 21 | Dos and don’ts |  | 38 s |
-| 22 | Twenty changes, and your turn |  | 32 s |
+| 13 | Why do the later steps run again? |  | 52 s |
+| 14 | One word, and all libraries again |  | 35 s |
+| 15 | She turns the order |  | 25 s |
+| 16 | The first build stays slow |  | 21 s |
+| 17 | The same change, in seconds |  | 29 s |
+| 18 | When the install must run |  | 26 s |
+| 19 | What must stay out |  | 38 s |
+| 20 | The correct word is on the page |  | 18 s |
+| 21 | Do you need a Dockerfile? |  | 29 s |
+| 22 | Dos and don’ts |  | 38 s |
+| 23 | Twenty changes, and your turn |  | 32 s |
 
-Total: about 10:50.
+Total: about 11:43.
 
 ### 1. One word, eleven minutes
 
@@ -177,7 +178,21 @@ Total: about 10:50.
 6. So this build needs less than one second.
 7. But when one step is new, Docker does this step again, and all steps after it.
 
-### 13. One word, and all libraries again
+### 13. Why do the later steps run again?
+
+**Picture:** A very small example with two steps, the first one at the top as in the Dockerfile. Step 1 copies a paper with three words: hammer, saw, drill. Step 2 counts the words and writes 3. Sentence 3: a fourth word, lamp, comes on the paper, and step 1 is new. 4: step 2 has the same line. 5: the old result says 3, the paper has 4 words, red. 6: an arrow from the paper to step 2: it reads this file. 7: Docker looks only at the line of the command. 8: step 2 runs again and writes 4, green. 9: always correct, and sometimes slow.
+
+1. Why the later steps too? Their lines are the same. Look at a very small example.
+2. Step one copies a file with three words. Step two counts the words, and writes: three.
+3. Now the file gets one more word. So step one is new, and Docker does it again.
+4. The line of step two is still the same: count the words. Can Docker take the old result?
+5. No. The old result says three, and now the file has four words.
+6. A later step can read the files of an earlier step. So its old result can be wrong.
+7. And Docker does not know which files a command reads. It sees only the text of the line.
+8. So it takes the safe way: after a new step, it does all later steps again.
+9. This is always correct. But it can do much work that nobody needs.
+
+### 14. One word, and all libraries again
 
 **Picture:** The editor with page.html: yuor becomes your. Then the terminal: docker build (the same command), and the four lines. In sentence 2 WORKDIR gets CACHED in green. In sentence 3 the line COPY . . is red. In sentence 4 the line RUN pip install is red, with its time. At the right the stack: the layer of the files is red, and the layer of the libraries above it turns red. In sentence 6 a small picture of the suitcase is not there: only the stack.
 
@@ -188,7 +203,7 @@ Total: about 10:50.
 5. The list of libraries is the same. But a step below the install is new, and this is enough.
 6. This is the fault. Her page lies below the libraries, as the shirts lay below the jacket.
 
-### 14. She turns the order
+### 15. She turns the order
 
 **Picture:** The editor with the Dockerfile. At "list" in sentence 2 a new line comes under WORKDIR: COPY requirements.txt . In sentence 3 RUN pip install stands under it. In sentence 4 the line COPY . . moves down, under RUN. At the right the stack changes in the same way: list, libraries, and the files of the shop on top. In sentence 6 a scale beside the stack: below "changes rarely", on top "changes often".
 
@@ -199,7 +214,7 @@ Total: about 10:50.
 5. This is one more line, and the result is the same shop.
 6. The rule is short: what changes often comes last.
 
-### 15. The first build stays slow
+### 16. The first build stays slow
 
 **Picture:** The terminal: docker build, and the five numbered lines. The line [4/5] RUN pip install has its time in sand, not in red: it is expected. At the right the stack: list, libraries and files are all new (blue). In sentence 4 the shelf build cache gets the new layers.
 
@@ -209,7 +224,7 @@ Total: about 10:50.
 4. Now their results are in the cache.
 5. Only the second build shows if the order is good.
 
-### 16. The same change, in seconds
+### 17. The same change, in seconds
 
 **Picture:** The editor: Tools becomes Good tools in page.html. The terminal: docker build, typed. The lines come: CACHED [2/5], CACHED [3/5], CACHED [4/5] in green, each at its sentence, then [5/5] COPY . . in blue. At the right the stack: three layers green, only the top layer is new. In sentence 5 two bars: before (13.8 s), now (1.1 s). In sentence 6 the two bars of the large shop, with the note Example.
 
@@ -220,7 +235,7 @@ Total: about 10:50.
 5. The full build takes about one second.
 6. In her real shop, the large install also does not run. So eleven minutes become some seconds.
 
-### 17. When the install must run
+### 18. When the install must run
 
 **Picture:** The editor with requirements.txt: a fourth line comes, qrcode==8.3.1. The terminal: docker build, WORKDIR is CACHED, the line COPY requirements.txt is new, and RUN pip install runs, with its time. At the right the stack: the layer of the list is new, so libraries and files above it are new too. The colour is blue, not red: this is correct.
 
@@ -230,7 +245,7 @@ Total: about 10:50.
 4. The list is new, so the install runs again, and the new library goes in.
 5. This wait is correct. And it comes a few times in a month, not twenty times each day.
 
-### 18. What must stay out
+### 19. What must stay out
 
 **Picture:** The terminal: docker run --rm nailbox:1.0 ls -A, and its list. In sentence 3 .git and .venv are marked in sand, in sentence 4 .env in red, and beside it its content: DB_PASSWORD=example. Then the editor with the new file .dockerignore: three lines. In sentence 6 the frame of the build context: the three things stand outside of it now. The terminal: docker build -t nailbox:1.1 . and then ls -A again: the three names are gone, green.
 
@@ -242,7 +257,7 @@ Total: about 10:50.
 6. Docker keeps them out of the build context, so COPY cannot take them.
 7. She builds version one dot one, and the three are gone. The build is faster too.
 
-### 19. The correct word is on the page
+### 20. The correct word is on the page
 
 **Picture:** The terminal: docker rm -f nailbox, typed: docker run -d --name nailbox -p 8000:8000 nailbox:1.1, then curl localhost:8000 and the answer <h1>Good tools for your home</h1>, green. Beside it the browser window with the page. The container has the name nailbox and the version 1.1.
 
@@ -251,7 +266,7 @@ Total: about 10:50.
 3. Each word is correct, and no password is in the image.
 4. From the change to the new page, she needs some seconds.
 
-### 20. Do you need a Dockerfile?
+### 21. Do you need a Dockerfile?
 
 **Picture:** Two questions from top to bottom, and at the right what to use for each one: the known sign of Redis with "finished image", then the sign of Nailbox with "Dockerfile". At sentence 6 three small places: the main folder of a project, a code review, a pipeline.
 
@@ -262,7 +277,7 @@ Total: about 10:50.
 5. Then write a Dockerfile, and keep it in Git beside the code.
 6. You meet it in the main folder of a project, in code reviews, and in each build pipeline.
 
-### 21. Dos and don’ts
+### 22. Dos and don’ts
 
 **Picture:** Two columns: three things to do in green, three things not to do in red, each with its reason. Each line comes at its sentence.
 
@@ -274,7 +289,7 @@ Total: about 10:50.
 6. Do not turn the cache off for a slow build, because then each step runs each time.
 7. And do not just accept a slow build. Read the output, and find the slow line.
 
-### 22. Twenty changes, and your turn
+### 23. Twenty changes, and your turn
 
 **Picture:** Ines at her desk, relaxed, with the tower of the opening beside her: the libraries below in green, the files on top. A counter goes from 1 to 20, and the top block changes each time, and nothing below moves. At sentence 4 the claim, large. At sentence 5 the terminal with docker build, then a changed word, then docker build again. At sentence 6 the lines with CACHED get a count: 1, 2, 3.
 

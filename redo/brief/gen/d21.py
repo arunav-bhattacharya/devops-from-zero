@@ -45,7 +45,41 @@ Which start helps? We tried two ways:
 
 So the habit "stop all and start all" makes this fault come back each time. The second way opens the shop, but the next full start has the same fault."""
 
-S2 = f"""Write one service for each container, and declare each volume one time. This is the full file of Kate:
+S2 = f"""The format of the file is YAML. Learn it with something small, two tools and their prices:
+
+```yaml tools.yaml:2
+hammer:
+  price: 12
+  colours:
+    - red
+    - blue
+saw:
+  price: 20
+```
+
+- A line has a name, a colon, a space and a value: `price: 12`.
+- Two more spaces at the start: the line belongs to the name above it. So 12 is the price of the hammer.
+- A dash begins one entry of a list.
+
+Use two spaces for each level, and no tabs. One wrong space is an error. We wrote a Compose file with three spaces before `restart`, where four are right:
+
+```text
+services:
+  redis:
+    image: redis:8.10.3
+   restart: always
+```
+
+Compose refused it:
+
+```text
+yaml: while parsing a block mapping at line 1, column 3:
+line 3, column 4: did not find expected key
+```
+
+The words are hard, but the number helps. The fault is in line 4, directly after the line that the message names. So look at this line and at the next one, and count the spaces.
+
+Now the shop. Write one service for each container, and declare each volume one time. This is the full file of Kate:
 
 ```yaml compose.yaml:11
 {WRONG}
@@ -63,7 +97,7 @@ Each option of the long commands has a line:
 | `docker network create` | No line, because Compose makes a network |
 | `--name redis` | The name of the service |
 
-The format of this file is YAML. In YAML, the spaces at the start of a line have a meaning. A line with more spaces belongs to the line above it. Use two spaces for each level, and no tabs.
+A service in this file is one entry: a name, and all that its container needs. On a Linux server, the same word means a program that always runs. In a text about servers, look which one it is.
 
 All things of one file are a project. The first line, `name: nailbox`, gives its name. Without this line, Compose takes the name of the folder. The name stands in front of each thing:
 
@@ -264,27 +298,27 @@ SECTIONS = [
      "q": "Docker says started, and the browser finds no page. Where do you look first?",
      "next": "One command started two containers. What stands in the file behind it?",
      "refs": [docs("Docker Compose: the command ps", "https://docs.docker.com/reference/cli/docker/compose/ps/")]},
-    {"h": "One file, two services", "steps": [4, 8], "still": "8.96", "body": S2, "try": T2, "no_figure": "The film builds the file line by line. The table has the two forms side by side.",
+    {"h": "One file, two services", "steps": [4, 9], "still": "9.96", "body": S2, "try": T2, "no_figure": "The film builds the file line by line. The table has the two forms side by side.",
      "q": "One command started two containers. What stands in the file behind it?",
      "next": "The file is there. Which commands do you type each day?",
      "refs": [docs("Compose file: services", SPEC), docs("Docker Compose: the name of a project", C + "how-tos/project-name/")]},
-    {"h": "Up, look, down", "steps": [9, 10], "still": "10.96", "body": S3, "try": T3, "no_figure": FILM,
+    {"h": "Up, look, down", "steps": [10, 11], "still": "11.96", "body": S3, "try": T3, "no_figure": FILM,
      "q": "The file is there. Which commands do you type each day?",
      "next": "The start order was in the file. Why was it not enough?",
      "refs": [docs("Docker Compose: networks and names", C + "how-tos/networking/"), docs("Docker Compose: the command run", "https://docs.docker.com/reference/cli/docker/compose/run/")]},
-    {"h": "Started is not ready", "steps": [11, 13], "still": "13.96", "body": S4, "try": T4, "no_figure": "The film shows the line of time. The three conditions have the same properties, so a table says it.",
+    {"h": "Started is not ready", "steps": [12, 14], "still": "14.96", "body": S4, "try": T4, "no_figure": "The film shows the line of time. The three conditions have the same properties, so a table says it.",
      "q": "The start order was in the file. Why was it not enough?",
      "next": "Who can tell Compose that Redis is ready?",
      "refs": [docs("Docker Compose: control the start order", C + "how-tos/startup-order/")]},
-    {"h": "The health check", "steps": [14, 17], "still": "17.96", "body": S5, "figure": F5, "try": T5,
+    {"h": "The health check", "steps": [15, 18], "still": "18.96", "body": S5, "figure": F5, "try": T5,
      "q": "Who can tell Compose that Redis is ready?",
      "next": "The start is safe. What happens when Redis stops at noon?",
      "refs": [docs("Dockerfile: HEALTHCHECK, its numbers and exit codes", "https://docs.docker.com/reference/dockerfile/#healthcheck"), docs("Redis: the program redis-cli", "https://redis.io/docs/latest/develop/tools/cli/")]},
-    {"h": "Stop and restart", "steps": [18, 20], "still": "19.96", "body": S6, "try": T6, "no_figure": FILM,
+    {"h": "Stop and restart", "steps": [19, 21], "still": "20.96", "body": S6, "try": T6, "no_figure": FILM,
      "q": "The start is safe. What happens when Redis stops at noon?",
      "next": "Is this file enough for each app?",
      "refs": [docs("Docker: start containers automatically", E + "containers/start-containers-automatically/"), docs("Docker Compose: the command down", "https://docs.docker.com/reference/cli/docker/compose/down/")]},
-    {"h": "When Compose is enough", "steps": [21, 24], "still": "21.96", "body": S7, "try": T7, "no_figure": "The five cases have the same properties, so a table says it.",
+    {"h": "When Compose is enough", "steps": [22, 25], "still": "22.96", "body": S7, "try": T7, "no_figure": "The five cases have the same properties, so a table says it.",
      "q": "Is this file enough for each app?",
      "next": "The shop starts in the correct order. But what is in its image? The lesson [An image that is ready for the world](#d22) looks into it.",
      "refs": [docs("How Compose works", C + "intro/compose-application-model/")]},
@@ -367,6 +401,7 @@ L = {
          "options": ["They are in the image", "They are in a volume, and `down` does not remove it", "They are in the writable layer of the container", "Compose saves them in `compose.yaml`"],
          "answer": 1, "why": "`down` removes the containers with their writable layers. The orders are in the volume `nailbox_orders`, outside of the containers. Only `down -v` deletes it."}],
     "terms": [
+        {"term": "YAML", "plain": "A form of text for settings. A line has a name and a value, and the spaces show what belongs together."},
         {"term": "Compose file", "plain": "The file `compose.yaml`. It says which containers and volumes an app needs."},
         {"term": "Service", "plain": "One entry in the Compose file: a name, and all that its container needs."},
         {"term": "Project", "plain": "All things that Compose makes from one file. They have the same name in front."},

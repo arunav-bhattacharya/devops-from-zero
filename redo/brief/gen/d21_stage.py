@@ -69,7 +69,7 @@ STEPS = [
     ], ("warn", "The trap", "Docker says Started when the program starts, not when it can answer.")),
 
     step("One file, two services", ["kate", "app", "redis", "vol", "file"], ["net", "mount"], [
-        beat("The file has one entry for each container: the services web and redis.", None,
+        beat("The file has one entry, a service, for each container: web and redis.", None,
              ["file"], [], [("app", "service web", "sand"), ("redis", "service redis", "sand")]),
         beat("The volume is in the file too, with the name orders.", None,
              ["vol"], [("mount", "mine")], [("vol", "orders:/data", "sand")]),

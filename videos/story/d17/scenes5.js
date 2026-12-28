@@ -6,7 +6,7 @@
   // the plate of a port: a window with its number, (x, y) = its middle
   var plate = function (x, y, n, c, o, z) { z = z || 1; var w = (n.length * 17 + 30) * z, h = 50 * z; return part('<rect class="hl" x="' + (x - w / 2 - 6) + '" y="' + (y - h / 2 - 6) + '" width="' + (w + 12) + '" height="' + (h + 12) + '" rx="15"/><g class="own"><rect x="' + (x - w / 2) + '" y="' + (y - h / 2) + '" width="' + w + '" height="' + h + '" rx="9" fill="' + k.twoTone(c) + '" stroke="#fff" stroke-width="3"/><text class="mono" x="' + x + '" y="' + (y + 9.5 * z) + '" text-anchor="middle" style="font-size:' + 27 * z + 'px;font-weight:700;fill:#fff">' + n + '</text></g>', KP(o)); };
 
-  S[14] = function () {
+  S[15] = function () {
     k.dir = 'nailbox-first';
     var T = k.tt(96, 96, W, 252), s = T.s + T.idle('3@web'), a = L(3, '@web', 0), RY = 96;
     s += T.typ('t14a', 0, '$ docker run -d --name web \\', { on: 3, now: ['3@runs'], wait: 0 }, a, 44) + T.typ('t14b', 1, '    -p 8080:80 nginx:1.28', { on: 3, now: [], wait: a + 1250 }, a + 1330, 44);
@@ -22,7 +22,7 @@
     return k.typed({ s: s, dy: 0 }, 6);
   };
 
-  S[15] = function () {
+  S[16] = function () {
     var s = '', LX = 120, LY = 118, LW = 376, CX = 748, CY = 100, CW = 436, CH = 290, y = 262;
     s += t.laptop(LX, LY, LW, { on: 0, now: ['3@laptop'] }, k.known('laptop', LX + 110, LY + 96, 72) + text(LX + 110, LY + 164, 'The laptop', { a: 'middle', s: 'font-size:24px;font-weight:650' }));
     s += k.pipe('M' + (LX + LW - 26) + ',' + y + ' H' + (CX + 40), CON, { on: 4, now: [], wait: '@opens' }, { w: 34 });
@@ -41,7 +41,7 @@
   var way = function (o, nl) { return k.pipe('M' + (RX + 184) + ',316 V436', CON, Object.assign({ now: [] }, o), { w: 30 }) + part('<rect class="hl" x="' + (RX - 6) + '" y="424" width="' + (RW + 12) + '" height="96" rx="17"/><rect class="sheet" x="' + RX + '" y="430" width="' + RW + '" height="84" rx="12"/>' + k.known('laptop', RX + 44, 472, 50) + text(RX + 82, 480, 'Laptop', B), KP(Object.assign({}, o, { now: nl || [] }))) + plate(RX + 236, 472, '8080', LAP, Object.assign({}, o, { now: [] }), .9); };
   var p80 = function (o) { return plate(RX + 184, 322, '80', CON, Object.assign({ now: [] }, o), .85); };
 
-  S[16] = function () {
+  S[17] = function () {
     k.dir = 'nailbox-first';
     var T = k.tt(96, 96, W, 284), s = T.s + T.idle('1@asks'), a = L(5, '@docker', 0);
     s += T.l(0, '$ curl localhost:8080', { on: 1, now: ['1@curl'], wait: '@asks' }) + T.l(1, '...', { on: 2, wait: '@answer' }) + T.l(2, k.gd('&lt;h1&gt;Welcome to nginx!&lt;/h1&gt;'), { on: 2, now: ['2@welcome'], wait: '@answer' }) + T.l(3, '...', { on: 2, wait: '@answer' });
@@ -59,7 +59,7 @@
     return k.typed({ s: s, dy: 0, go: each(6, function (n, mv) { k.along('d16', D, n === 2 && mv, n === 2 ? L(2, '@goes', 0) - 200 : 0, 900); k.along('e16', V, n === 2 && mv, n === 2 ? L(2, '@answer', 0) - 100 : 0, 900); }) }, 6);
   };
 
-  S[17] = function () {
+  S[18] = function () {
     k.dir = 'nailbox-first';
     var T = k.tt(96, 96, W, 160), s = T.s + T.idle('2@docker'), CH = 450, FX = RX + 34, i;
     s += T.l(0, '$ docker exec web \\', { on: 2, now: ['2@docker'], wait: '@docker' }) + T.l(1, '    grep PRETTY /etc/os-release', { on: 2, now: ['3@asks'], wait: '@docker' }) + T.l(2, 'PRETTY_NAME="' + k.gd('Debian GNU/Linux 13 (trixie)') + '"', { on: 3, now: ['3@debian'], wait: '@answer' });
@@ -82,7 +82,7 @@
   // the terminal of steps 18 and 19, and the container that sleeps
   var off = function (o, w) { return k.web17(0, RX, 96, RW, 230, o, { state: 'off', word: w || 'nginx has ended', z: 88 }); };
 
-  S[18] = function () {
+  S[19] = function () {
     k.dir = 'nailbox-first';
     var T = k.tt(96, 96, W, 280), s = T.s + T.idle('1@docker'), a = L(1, '@docker', 0), HD = 'IMAGE        STATUS                              NAMES', BY = 404, x0 = 300, x1 = 1000;
     s += T.typ('t18', 0, '$ docker stop web', { on: 1, now: ['1@docker'], wait: 0 }, a - 200, 44) + T.l(1, 'web', { on: 2, wait: '@finishes' });
@@ -103,7 +103,7 @@
       if (n === 3) { var v = L(3, '@ten', 0); k.fly('b18', mv, [[0, [x0 - x1, 0], 1], [300, [x0 - x1, 0], 1], [Math.max(500, v), [0, 0], 1]]); } }) }, 7);
   };
 
-  S[19] = function () {
+  S[20] = function () {
     k.dir = 'nailbox-first';
     var T = k.tt(96, 96, W, 252), s = T.s + T.idle('1@command'), BX = 1070, BY = 640, IY = 446, C = [RX + RW / 2, 211], z = .4, OFF = [BX - C[0], BY - 66 - C[1]];
     s += T.l(0, '$ docker start web', { on: 1, now: ['1@docker'], wait: '@command' }) + T.l(1, 'web', { on: 1, wait: '@brings' }) + T.l(2, '$ docker stop web', { on: 3, now: ['3@stops'], wait: '@stops' }) + T.l(3, 'web', { on: 3, wait: '@again' }) + T.l(4, '$ docker rm web', { on: 3, now: ['3@docker'], wait: '@removes' }) + T.l(5, 'web', { on: 3, wait: '@docker' });

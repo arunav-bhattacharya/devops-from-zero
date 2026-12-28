@@ -3,7 +3,7 @@
 (function () {
   var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, each = k.each, T20 = 'font-size:20px;font-weight:600', W = 692, RX = 812, RW = 372;
 
-  S[10] = function () {
+  S[11] = function () {
     k.dir = 'nailbox-first';
     var T = k.tt(96, 96, W, 318), s = T.s + T.idle('2@docker'), a = L(2, '@docker', 0), b;
     s += T.typ('t10a', 0, '$ docker run --rm python:3.10-slim \\', { on: 2, now: ['2@docker'], wait: 0 }, a, 44) + T.typ('t10b', 1, '    python -c "from datetime import UTC"', { on: 3, now: ['3@program'], wait: 0 }, L(3, '@program', 0) - 300, 44);
@@ -19,7 +19,7 @@
     return k.typed({ s: s, dy: 0 }, 7);
   };
 
-  S[11] = function () {
+  S[12] = function () {
     k.dir = 'nailbox-first';
     var T = k.tt(96, 96, W, 294), s = T.s, img = function (y, v, o, o2, ok) { var c = ok ? '#1F5B3E' : '#8E3A26'; return k.imageBox(0, RX, y, RW, 132, 'python:' + v + '-slim', o, { n: 1, fs: 23 }) + part(text(RX + 78, y + 100, ok ? 'The line works' : 'The line fails', { s: 'font-size:24px;font-weight:700;fill:#fff' }) + (ok ? k.tick(RX + 46, y + 92) : k.xmark(RX + 46, y + 92)), KP(o2)); };
     s += T.l(0, '$ docker run --rm python:3.10-slim \\', { on: 0, off: '1@digit', now: [] }) + T.l(0, '$ docker run --rm python:3.14-slim \\', { on: 1, now: ['1@command'], wait: '@digit' }) + T.l(1, '    python -c "from datetime import UTC"', { on: 0, now: ['1@command'] });
@@ -35,7 +35,7 @@
     return { s: s, dy: 0, go: each(6, function (n, mv) { k.fly('i11', false, [[0, [0, 0], 1]]); if (mv && n === 6) { var u = L(6, '@image', 0), v = Math.max(u + 300, L(6, '@server', 0)); k.fly('i11', mv, [[0, [-16, -214], 1], [v, [-16, -214], 1], [v + 900, [0, 0], 1]]); } }) };
   };
 
-  S[12] = function () {
+  S[13] = function () {
     var X = [96, 470, 844], CW = 340, s = '', Y = 104, H = 350, q = [['Get the image', '@first', ['2@first']], ['Make a container', '@second', ['3@second']], ['Start the program', '@third', ['4@third']]];
     q.forEach(function (r, i) { var n = i + 2; s += part('<rect class="hl" x="' + (X[i] - 7) + '" y="' + (Y - 7) + '" width="' + (CW + 14) + '" height="' + (H + 14) + '" rx="20"/><rect class="sheet" x="' + X[i] + '" y="' + Y + '" width="' + CW + '" height="' + H + '" rx="14"/>', KP({ on: 1, now: r[2], wait: L(1, '@three', 0) + i * 200 })) + k.num(X[i] + 34, Y + 36, i + 1, { on: 1, wait: L(1, '@three', 0) + i * 200 }) + t.txt(X[i] + 62, Y + 45, r[0], { on: n, wait: r[1] }, B); if (i) s += t.ar('M' + (X[i] - 32) + ',' + (Y + H / 2) + ' H' + (X[i] - 18), [X[i] - 6, Y + H / 2], { on: n, now: [], wait: r[1] }, NAVY); });
     // 1: from the registry to the laptop
@@ -58,21 +58,23 @@
   };
 
   // step 13: the Mac, a small Linux in it, and the server that does not need it
-  S[13] = function () {
+  S[14] = function () {
     k.dir = 'nailbox-first';
-    var LX = 122, LY = 100, LW = 560, LH = 336, s = '', T = k.tt(96, 482, 758, 164, 0, { on: 4, wait: 0 }, 27, 60), CX = 740, CW = 444, RX = 872, RW = 312;
+    var LX = 122, LY = 100, LW = 560, LH = 336, s = '', T = k.tt(96, 482, 758, 164, 0, { on: 5, wait: 0 }, 27, 60), CX = 740, CW = 444, RX = 872, RW = 312;
     var ker = function (x, y, w, c, a, ic) { return '<g class="own"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="44" rx="9" fill="' + k.twoTone(c) + '"/><text x="' + (x + 56) + '" y="' + (y + 30) + '" style="font-size:22px;font-weight:700;fill:#fff">' + a + '</text></g>' + (ic ? k.known(ic, x + 30, y + 22, 30) : ''); };
-    s += t.laptop(LX, LY, LW, { on: 0, now: ['1@mac'] }) + part(ker(LX + 16, LY + LH - 60, LW - 32, '#6E7686', 'Kernel of the Mac: Darwin', 'laptop'), KP({ on: 0, now: ['1@different', '4@darwin'] }));
+    s += t.laptop(LX, LY, LW, { on: 0, now: ['1@mac'] }) + part(ker(LX + 16, LY + LH - 60, LW - 32, '#6E7686', 'Kernel of the Mac: Darwin', 'laptop'), KP({ on: 0, now: ['1@different', '5@darwin'] }));
     // the virtual machine
-    s += part('<rect class="hl" x="' + (LX + 26) + '" y="' + (LY + 9) + '" width="' + (LW - 52) + '" height="256" rx="20"/><rect class="own" x="' + (LX + 33) + '" y="' + (LY + 16) + '" width="' + (LW - 66) + '" height="242" rx="14" fill="#F3F0FA" stroke="#7456A8" stroke-width="2.400" stroke-dasharray="9 7"/>' + text(LX + 52, LY + 48, 'A small Linux', B), KP({ on: 2, now: ['2@linux', '3@virtual'], wait: '@linux' })) + part(ker(LX + 48, LY + 202, LW - 96, '#3C4A66', 'Kernel of Linux', 'linux'), KP({ on: 2, now: ['5@linux'], wait: '@linux' })) + part(text(LX + LW - 52, LY + 48, 'Virtual machine', { a: 'end', s: 'font-size:22px;font-weight:650;fill:#5B4290' }), KP({ on: 3, wait: '@virtual' }));
-    [0, 1].forEach(function (i) { s += part(k.crate(LX + 48 + i * 238, LY + 70, 226, 118, 'Container', { sign: 'container', fs: 23 }), KP({ on: 2, now: i ? [] : ['5@container'], wait: L(2, '@background', 0) + i * 200 })); });
+    s += part('<rect class="hl" x="' + (LX + 26) + '" y="' + (LY + 9) + '" width="' + (LW - 52) + '" height="256" rx="20"/><rect class="own" x="' + (LX + 33) + '" y="' + (LY + 16) + '" width="' + (LW - 66) + '" height="242" rx="14" fill="#F3F0FA" stroke="#7456A8" stroke-width="2.400" stroke-dasharray="9 7"/>' + text(LX + 52, LY + 48, 'A small Linux', B), KP({ on: 2, now: ['2@linux', '3@virtual'], wait: '@linux' })) + part(ker(LX + 48, LY + 202, LW - 96, '#3C4A66', 'Kernel of Linux', 'linux'), KP({ on: 2, now: ['6@linux'], wait: '@linux' })) + part(text(LX + LW - 52, LY + 48, 'Virtual machine', { a: 'end', s: 'font-size:22px;font-weight:650;fill:#5B4290' }), KP({ on: 3, wait: '@virtual' }));
+    [0, 1].forEach(function (i) { s += part(k.crate(LX + 48 + i * 238, LY + 70, 226, 118, 'Container', { sign: 'container', fs: 23 }), KP({ on: 2, now: i ? [] : ['6@container'], wait: L(2, '@background', 0) + i * 200 })); });
     s += part('<g class="own"><rect x="' + (LX + 66) + '" y="' + (LY + 66) + '" width="428" height="130" rx="12" fill="#fff" fill-opacity=".7" stroke="#A9B9D6" stroke-width="1.800" stroke-dasharray="8 7"/></g>' + text(LX + LW / 2, LY + 126, 'A container needs', { a: 'middle', s: 'font-size:26px;font-weight:650' }) + text(LX + LW / 2, LY + 160, 'the kernel of Linux', { a: 'middle', s: 'font-size:26px;font-weight:650' }), KP({ on: 1, off: 2, now: [], wait: '@container' }));
     // the terminal
-    s += T.s + T.idle('4@uname', 4) + T.l(0, '$ uname -s', { on: 4, now: ['4@uname'], wait: '@uname' }) + T.l(1, 'Darwin', { on: 4, now: ['4@darwin'], wait: '@darwin' }) + T.l(2, '$ docker run --rm python:3.14-slim uname -s', { on: 5, now: ['5@command'], wait: '@container' }) + T.l(3, 'Linux', { on: 5, now: ['5@linux'], wait: '@linux' });
+    s += T.s + T.idle('5@uname', 5) + T.l(0, '$ uname -s', { on: 5, now: ['5@uname'], wait: '@uname' }) + T.l(1, 'Darwin', { on: 5, now: ['5@darwin'], wait: '@darwin' }) + T.l(2, '$ docker run --rm python:3.14-slim uname -s', { on: 6, now: ['6@command'], wait: '@container' }) + T.l(3, 'Linux', { on: 6, now: ['6@linux'], wait: '@linux' });
     // the words, then the server
-    s += k.duo(CX, 104, CW, 'One question stays', 'Which kernel is there on a Mac?', { on: 1, off: 6, now: ['1@question'], wait: '@question' }, '#8DA3C4') + k.duoI('whale', CX, 218, CW, 'Docker Desktop', 'The Docker app for the Mac', { on: 2, off: 6, now: ['2@docker'], wait: '@docker' }, {}, { on: 2, off: 6, wait: '@app' }) + k.duoI('laptop', CX, 332, CW, 'A virtual machine', 'A computer made of software', { on: 3, off: 6, now: ['3@virtual'], wait: '@virtual' }, {}, { on: 3, off: 6, wait: '@software' });
-    s += k.duoI('settings', RX, 482, RW, 'uname -s', 'The kernel name', { on: 4, off: 6, now: ['4@prints'], wait: '@prints' });
-    s += part('<g transform="translate(' + CX + ' 100)"><rect class="hl" x="-7" y="-7" width="' + (CW + 14) + '" height="374" rx="21"/>' + k.rack(CW, 360, '', 'Server') + '</g>' + ker(CX + 28, 100 + 284, CW - 56, '#3C4A66', 'Kernel of Linux', 'linux'), KP({ on: 6, now: ['6@server'], wait: '@server' })) + part(k.crate(CX + 28, 166, 188, 200, 'Container', { fs: 23 }) + k.crate(CX + 228, 166, 188, 200, 'Container', { fs: 23 }), KP({ on: 6, now: [], wait: '@already' })) + k.duo(RX, 482, RW, 'The server has Linux', 'No machine in between', { on: 6, now: ['6@not'], wait: '@already' }, '#7FA487', {}, { on: 6, wait: '@not' });
+    s += k.duo(CX, 104, CW, 'One question stays', 'Which kernel is there on a Mac?', { on: 1, off: 7, now: ['1@question'], wait: '@question' }, '#8DA3C4') + k.duoI('whale', CX, 218, CW, 'Docker Desktop', 'The Docker app for the Mac', { on: 2, off: 7, now: ['2@docker'], wait: '@docker' }, {}, { on: 2, off: 7, wait: '@app' }) + k.duoI('laptop', CX, 332, CW, 'A virtual machine', 'A computer made of software', { on: 3, off: 7, now: ['3@virtual'], wait: '@virtual' }, {}, { on: 3, off: 7, wait: '@software' });
+    s += k.duoI('settings', RX, 482, RW, 'uname -s', 'The kernel name', { on: 5, off: 7, now: ['5@prints'], wait: '@prints' });
+    s += part('<g transform="translate(' + CX + ' 100)"><rect class="hl" x="-7" y="-7" width="' + (CW + 14) + '" height="374" rx="21"/>' + k.rack(CW, 360, '', 'Server') + '</g>' + ker(CX + 28, 100 + 284, CW - 56, '#3C4A66', 'Kernel of Linux', 'linux'), KP({ on: 7, now: ['7@server'], wait: '@server' })) + part(k.crate(CX + 28, 166, 188, 200, 'Container', { fs: 23 }) + k.crate(CX + 228, 166, 188, 200, 'Container', { fs: 23 }), KP({ on: 7, now: [], wait: '@already' })) + k.duo(RX, 482, RW, 'The server has Linux', 'No machine in between', { on: 7, now: ['7@not'], wait: '@already' }, '#7FA487', {}, { on: 7, wait: '@not' });
+    // what the program plays
+    s += t.txt(CX, 474, 'A program plays all this:', { on: 4, off: 5, wait: '@program' }, { s: 'font-size:23px;font-weight:650' }); [['cpu', 'Processor', '@processor'], ['disk', 'Disk', '@disk'], ['linux', 'Kernel', '@kernel']].forEach(function (q, i) { s += part(k.known(q[0], CX + 62 + i * 160, 540, 70) + text(CX + 62 + i * 160, 610, q[1], { a: 'middle', s: 'font-size:23px;font-weight:650' }), KP({ on: 4, off: 5, now: ['4' + q[2]], wait: q[2] })); });
     return { s: s, dy: 0 };
   };
 })();

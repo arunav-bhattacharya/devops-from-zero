@@ -57,6 +57,8 @@ This is the list price of the small server of Emma for 30 days, in US East, in D
 | Public address | 0.005 dollars for one hour | 3.60 dollars |
 | Disk, 8 GB, type gp3 | 0.08 dollars for one GB and month | 0.64 dollars |
 
+A processor is the part that calculates. Memory holds what the programs need at this moment, and it is empty after a stop. The disk keeps the files. A server with a full processor answers late, and a server with full memory ends programs.
+
 The state of the server decides which parts you pay:
 
 | State | Server | Address | Disk |
@@ -88,6 +90,14 @@ S2 = """Check four things before you call a server with Session Manager. If one 
 | Right | The role of the server | `AmazonSSMManagedInstanceCore` |
 | Way out | Port 443, to `ssm`, `ssmmessages` and `ec2messages` | Open by default |
 | Plugin | Your laptop | Version 1.2.764.0 or newer |
+
+A rule for the way in names the addresses that may call, as in [the plan of the network](#d12). The number after the slash says how much of the address is fixed:
+
+| In the rule | Who may call |
+|---|---|
+| `203.0.113.9/32` | One address: all four numbers are fixed |
+| `10.0.1.0/24` | 256 addresses: the first three numbers are fixed |
+| `0.0.0.0/0` | Each address of the internet: nothing is fixed |
 
 The test server has a public address for its way out, but no rule lets a call in. A server in a private subnet has no public address. It uses a NAT gateway or private endpoints of AWS for the way out.
 

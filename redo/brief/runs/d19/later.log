@@ -1,0 +1,44 @@
+FROM python:3.13-slim
+COPY words.txt .
+RUN wc -w < words.txt > count.txt
+$ docker build -t words .
+#1 DONE 0.0s
+#2 DONE 0.0s
+#3 DONE 0.0s
+#4 CACHED
+#5 DONE 0.0s
+#6 [2/3] COPY words.txt .
+#6 DONE 0.0s
+#7 [3/3] RUN wc -w < words.txt > count.txt
+#7 DONE 0.2s
+#8 DONE 0.0s
+$ docker run --rm words cat count.txt
+3
+--- no change
+$ docker build -t words .
+#1 DONE 0.0s
+#2 DONE 0.0s
+#3 DONE 0.0s
+#4 DONE 0.0s
+#5 DONE 0.0s
+#6 [2/3] COPY words.txt .
+#6 CACHED
+#7 [3/3] RUN wc -w < words.txt > count.txt
+#7 CACHED
+#8 DONE 0.0s
+$ docker run --rm words cat count.txt
+3
+--- one more word
+$ docker build -t words .
+#1 DONE 0.0s
+#2 DONE 0.0s
+#3 DONE 0.0s
+#4 DONE 0.0s
+#5 CACHED
+#6 [2/3] COPY words.txt .
+#6 DONE 0.0s
+#7 [3/3] RUN wc -w < words.txt > count.txt
+#7 DONE 0.2s
+#8 DONE 0.0s
+$ docker run --rm words cat count.txt
+4

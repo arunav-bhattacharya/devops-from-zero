@@ -4,7 +4,7 @@
   var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, GREEN = k.GREEN, each = k.each, T20 = 'font-size:20px;font-weight:600', all = { on: 0, now: [] }, RX = 840, RW = 344;
   var checkD = '<g class="own"><rect x="-84" y="-34" width="168" height="68" rx="13" fill="#fff" stroke="#2F6FD8" stroke-width="2.600"/></g>' + k.known('test', -50, 0, 42) + text(-20, 8, 'Check', { s: 'font-size:25px;font-weight:700' });
 
-  S[14] = function () {
+  S[15] = function () {
     var s = '', CX = 96, CW = 470, YS = 438, SL = [452, 232], DK = [1034, 232], tx = function (i) { return 190 + i * 150; };
     s += k.nbBox(0, CX, 100, CW, 312, 'redis', 'redis', { on: 0, now: ['2@container'] }, { inner: k.nbApp(222, 236, 'Redis', 'redis', 116) + '<rect class="own" x="358" y="188" width="188" height="88" rx="14" fill="none" stroke="#A9B9D6" stroke-width="1.800" stroke-dasharray="8 7"/>' });
     s += part('<rect class="hl" x="877" y="93" width="314" height="326" rx="22"/><rect class="sheet" x="884" y="100" width="300" height="312" rx="16"/>' + k.whale(1034, 322, 100) + text(1034, 392, 'Docker', { a: 'middle', s: 'font-size:28px;font-weight:700' }) + '<rect class="own" x="940" y="188" width="188" height="88" rx="14" fill="none" stroke="#A9B9D6" stroke-width="1.800" stroke-dasharray="8 7"/>', KP({ on: 0, now: ['1@docker', '2@docker', '3@docker'] }));
@@ -24,7 +24,7 @@
     }) };
   };
 
-  S[15] = function () {
+  S[16] = function () {
     var T = k.T21(), s = T.s + T.idle('3@look'), Y = 392, F5 = '5@check', F7 = '7@adds', IN = { now: [] };
     s += T.l(0, '$ docker compose exec redis redis-cli ping', { on: 3, now: ['3@look'], wait: '@look' }) + T.l(1, k.rd('(error) LOADING Redis is loading the dataset in memory'), { on: 3, now: ['3@error', '6@answer'], wait: '@error' }, 1) + T.l(2, '$ echo $?', { on: 4, now: ['4@exit'], wait: '@exit' }) + T.l(3, k.rd('0'), { on: 4, now: ['4@zero'], wait: '@zero' }, 1);
     s += k.duos(RX, 100, RW, [['redis', 'ping', 'A question for Redis', 1, '@ping', '@question'], ['test', 'Her check', 'redis-cli ping', 2, '@takes', '@check'], [0, 'An error', 'No PONG in it', 3, '@error', '@no', 'bad'], [0, 'The exit code is 0', 'Docker reads: good', 4, '@zero', '@good', 'bad'], [0, 'Healthy too early', 'The app ends again', 5, '@healthy', '@ends', 'bad'], [0, 'redis-cli', 'It got an answer', 6, '@redis', '@answer'], ['find', 'grep', 'It looks for a word', 7, '@grep', '@looks']], 9);
@@ -45,7 +45,7 @@
     return { s: s, dy: 0 };
   };
 
-  S[16] = function () {
+  S[17] = function () {
     var E = k.ed(96, 96, 756, 550, { on: 0, off: '6@compose', now: [] }, 30), Z = '6@compose', s = E.s, W2 = '2@long', H = '3@health', l = function (i, n, q, on, w, now, off, kind) { s += E.l(i, n, q, { on: on, off: off || Z, now: now || [], wait: w }, kind); };
     l(0, 1, 'services:', 0, 0); l(1, 2, '  web:', 0, 0); l(2, 3, '    build: .', 0, 0); l(3, '', '     ...', 0, 0); l(4, 8, '    depends_on:', 0, 0, ['2@depends']); l(5, 9, '      - redis', 0, 0, ['1@wait'], W2); l(5, 9, '      redis:', 2, '@long', ['2@redis'], 0, 'add'); l(6, 10, '        condition: service_healthy', 2, '@condition', ['2@condition'], 0, 'add');
     l(8, 11, '  redis:', 0, 0, [], W2); l(9, 12, '    image: redis:8.10.3', 0, 0, [], W2); l(8, 12, '  redis:', 2, '@long', ['3@redis']); l(9, 13, '    image: redis:8.10.3', 2, '@long'); l(10, '', '     ...', 0, 0);
@@ -62,7 +62,7 @@
     return { s: s, dy: 0 };
   };
 
-  S[17] = function () {
+  S[18] = function () {
     var T = k.T21(), s = T.s + T.idle('1@docker'), W = k.world('A'), D = '1@down', NUM = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], BW = 222;
     s += T.l(0, '$ docker compose down', { on: 1, now: ['1@down'], wait: '@docker' }) + T.l(1, '$ docker compose up -d', { on: 1, now: ['1@up'], wait: '@up' }) + T.l(2, '  Container nailbox-redis-1   Waiting', { on: 2, off: '4@healthy', now: ['2@waits'], wait: '@waits' }) + T.l(2, k.up('Container', 'nailbox-redis-1', 'Healthy', '9.1s'), { on: 4, now: ['4@healthy'], wait: '@healthy' }) + T.l(3, k.up('Container', 'nailbox-web-1', 'Started', '9.2s'), { on: 5, now: ['5@starts'], wait: '@starts' });
     s += T.l(4, '$ curl localhost:8000', { on: 6, now: ['6@page'], wait: '@page' }) + T.l(5, k.gd('Nailbox, tools: 3, orders: 2000000'), { on: 6, now: ['6@orders'], wait: '@opens' });

@@ -30,25 +30,26 @@
 | 5 | A kitchen that is not yours | Festival kitchen | 23 s |
 | 6 | The kitchen travels with the cook | Camp site with a caravan | 28 s |
 | 7 | What is a process? |  | 31 s |
-| 8 | What is a container? |  | 31 s |
-| 9 | What is an image? |  | 32 s |
-| 10 | The error of the server, on her laptop |  | 34 s |
-| 11 | The same line, with the right Python |  | 30 s |
-| 12 | What did docker run do? |  | 30 s |
-| 13 | A small Linux in the Mac |  | 30 s |
-| 14 | A program that stays |  | 32 s |
-| 15 | What is a port? |  | 33 s |
-| 16 | A page, and its line in the log |  | 31 s |
-| 17 | She looks into the container |  | 29 s |
-| 18 | She stops the container |  | 36 s |
-| 19 | Back again, then gone |  | 28 s |
-| 20 | All parts in one picture |  | 30 s |
-| 21 | Do you need a container? |  | 34 s |
-| 22 | Dos and don’ts |  | 38 s |
-| 23 | The Saturday again |  | 39 s |
-| 24 | Your turn |  | 29 s |
+| 8 | Who gives a process its files? |  | 53 s |
+| 9 | What is a container? |  | 32 s |
+| 10 | What is an image? |  | 39 s |
+| 11 | The error of the server, on her laptop |  | 34 s |
+| 12 | The same line, with the right Python |  | 30 s |
+| 13 | What did docker run do? |  | 30 s |
+| 14 | A small Linux in the Mac |  | 37 s |
+| 15 | A program that stays |  | 32 s |
+| 16 | What is a port? |  | 33 s |
+| 17 | A page, and its line in the log |  | 31 s |
+| 18 | She looks into the container |  | 29 s |
+| 19 | She stops the container |  | 36 s |
+| 20 | Back again, then gone |  | 28 s |
+| 21 | All parts in one picture |  | 30 s |
+| 22 | Do you need a container? |  | 34 s |
+| 23 | Dos and don’ts |  | 38 s |
+| 24 | The Saturday again |  | 39 s |
+| 25 | Your turn |  | 29 s |
 
-Total: about 12:44.
+Total: about 13:52.
 
 ### 1. It works on her laptop
 
@@ -129,11 +130,25 @@ Total: about 12:44.
 5. Normally, all of them see the same files, so they also share one Python.
 6. This was the trouble of Nailbox: its process saw the Python of the server.
 
-### 8. What is a container?
+### 8. Who gives a process its files?
+
+**Picture:** The same server as in step 7: its files at the right, the kernel at the bottom. Two processes at the left: a program of Ubuntu, and Nailbox. Sentence 1: Python 3.10 at the right, and Nailbox needs a newer one. 2: a direct line from Nailbox to the files stops. 3: a question goes down to the kernel, and the kernel gets the file. 4: a card names the processor. 5: Nailbox sees only the answer. 6: a second folder comes, with Python 3.14, and the two processes ask. 7: the two answers come, 3.10 and 3.14. 8: the old Python gets pale for Nailbox. 9: a dashed wall comes around Nailbox and its folder.
+
+1. The server must keep its old Python, and Nailbox needs a new one. Can the two live together?
+2. Look at how a process opens a file. It cannot take the file from the disk itself.
+3. It must ask the kernel: please open Python. The kernel gets the file, and gives it to the process.
+4. The processor makes sure of this. It lets only the kernel use the disk and the network.
+5. So a process knows only what the kernel tells it.
+6. Now one change. Two processes ask for Python, and the kernel looks in two different folders.
+7. The first process gets Python three ten, and the second one gets Python three fourteen.
+8. The second one never hears of the old Python. For this process, the old file does not exist.
+9. This is a wall around a process: a rule in the kernel that says what the process can see.
+
+### 9. What is a container?
 
 **Picture:** The same box with the same kernel bar. At "walls" a frame closes around one tile (a shipping container, open at the front). In it comes a shelf of its own: Python 3.14, date library, files of a small Linux. At "list" a small list in the container shows one process with the number 1. At "network" a small network sign is in the wall. At "kernel" a line goes from the container to the kernel bar of the server. At the last sentence a second container with Python 3.10 stands beside the first one, and the two have no line to each other.
 
-1. A container is also a process. But the kernel puts walls around it.
+1. A container is a process with such a rule. The kernel puts these walls around it.
 2. In these walls, the process sees only its own files, with its own Python.
 3. It has its own list of processes, and its own network.
 4. It is not a second computer.
@@ -141,18 +156,19 @@ Total: about 12:44.
 6. So it is ready in less than one second.
 7. And two containers with two different Pythons can run beside each other.
 
-### 9. What is an image?
+### 10. What is an image?
 
-**Picture:** At the left a large flat package with a lock: the image. It opens at "packed", and one can see the files of a small Linux, Python 3.14 and the libraries. At "many containers" three containers come out of it, and the package stays the same. Below, large: python:3.14-slim. Its parts light up at their words: python, then the colon, then 3.14-slim. At the right, at "registry", a store with many packages and the sign of Docker Hub.
+**Picture:** At the left a large flat package with a lock: the image. It opens at "packed", and one can see the files of a small Linux, Python 3.14 and the libraries. At "many containers" three containers come out of it, and the package stays the same. Below, large: python:3.14-slim. Its parts light up at their words: python, then the colon, then 3.14-slim. At the right, at "registry", a store with many packages and the sign of Docker Hub. Sentence 3: two images side by side: the image of a server has a kernel, the image of a container has none.
 
 1. Where do the files of a container come from? They come from an image.
 2. An image is a packed copy of all files that a program needs: a small Linux, Python and libraries.
-3. The image does not change, and you can start many containers from it.
-4. It has a name, then a colon, then a tag. This tag says: three fourteen, in a small form.
-5. Images are in a registry: a store on the internet for images.
-6. If the name shows no registry, Docker asks Docker Hub.
+3. It is not the image of a server. That one is a full disk, and this one has no kernel.
+4. The image does not change, and you can start many containers from it.
+5. It has a name, then a colon, then a tag. This tag says: three fourteen, in a small form.
+6. Images are in a registry: a store on the internet for images.
+7. If the name shows no registry, Docker asks Docker Hub.
 
-### 10. The error of the server, on her laptop
+### 11. The error of the server, on her laptop
 
 **Picture:** The terminal, folder nailbox-first. typed: docker run --rm python:3.10-slim, second line python -c "from datetime import UTC". The parts light up at their words: docker run, the image, the program, --rm. Then the pull lines (short) and the three lines of the error, the last one red. Right of the terminal a container with "Python 3.10" comes, gets a red cross, and goes away at "removes".
 
@@ -164,7 +180,7 @@ Total: about 12:44.
 6. It is the same error as on the server, and this time no customer sees it.
 7. With this one test on Friday, the shop stays open on Saturday.
 
-### 11. The same line, with the right Python
+### 12. The same line, with the right Python
 
 **Picture:** The terminal goes on. The new command is the old one with 3.14-slim. At "digit" the 4 gets a blue mark. Then the pull lines (short), and then only the prompt, with a green tick at "good news". Right two containers beside each other: Python 3.10 with a red cross, Python 3.14 with a green tick. At "installed" the laptop, with no new Python on it.
 
@@ -175,7 +191,7 @@ Total: about 12:44.
 5. And Nina installed nothing on her laptop.
 6. The same image on the server gives her the same Python there.
 
-### 12. What did docker run do?
+### 13. What did docker run do?
 
 **Picture:** Three large stations from left to right, each at its word: 1 the image comes from the registry to the laptop (a package moves), 2 a container comes out of the package, 3 the program in it starts (a tile gets light). At "ends" the tile goes dark and the container goes dark with it. At "second time" the package is there already and station 1 gets a tick: "3.3 s" for the first run, "0.4 s" for the next one.
 
@@ -187,18 +203,19 @@ Total: about 12:44.
 6. The second time is faster, because the image is already on the laptop.
 7. Nina measured it: three seconds the first time, and less than one second after that.
 
-### 13. A small Linux in the Mac
+### 14. A small Linux in the Mac
 
-**Picture:** The laptop of Nina, open like a doll house. In it a smaller box comes at "virtual machine": "small Linux", with its own kernel bar. The containers stand in this box. The terminal: uname -s, "Darwin"; docker run --rm python:3.14-slim uname -s, "Linux". At "server" the rack comes at the right: the containers stand directly on its kernel bar, with no box between them.
+**Picture:** The laptop of Nina, open like a doll house. In it a smaller box comes at "virtual machine": "small Linux", with its own kernel bar. The containers stand in this box. The terminal: uname -s, "Darwin"; docker run --rm python:3.14-slim uname -s, "Linux". At "server" the rack comes at the right: the containers stand directly on its kernel bar, with no box between them. Sentence 4: the small Linux shows its processor, its disk and its kernel, all played by a program.
 
 1. One question stays. A container uses the kernel of Linux, and a Mac has a different kernel.
 2. So Docker Desktop, the Docker app for the Mac, starts a small Linux in the background.
 3. It is a virtual machine: a computer that is made of software.
-4. The command uname prints the name of the kernel. On the Mac, it says Darwin.
-5. In a container, the same command says Linux.
-6. The server has Linux already, so it does not need this machine.
+4. A program on the Mac plays a computer, with its own processor, its own disk and its own kernel.
+5. The command uname prints the name of the kernel. On the Mac, it says Darwin.
+6. In a container, the same command says Linux.
+7. The server has Linux already, so it does not need this machine.
 
-### 14. A program that stays
+### 15. A program that stays
 
 **Picture:** The terminal is new. typed: docker run -d --name web, second line -p 8080:80 nginx:1.28. At "minus d" and "name" these parts light up, -p stays grey. An ID comes. Then docker ps, with the columns IMAGE, STATUS, PORTS and NAMES: nginx:1.28, Up 1 second, web. Right a container with the sign of nginx comes, with the name web, and it stays light.
 
@@ -209,7 +226,7 @@ Total: about 12:44.
 5. Docker prints a long number, the ID of the container, and the terminal is free again.
 6. The command docker ps lists the containers that run now, and web is there.
 
-### 15. What is a port?
+### 16. What is a port?
 
 **Picture:** Left the laptop, right the container web with a wall. In the container nginx waits behind a small door with the number 80. At "reach" a request from the laptop stops at the wall: red. At "minus p" the text 8080:80 stands large in the middle, the left half in the colour of the laptop, the right half in the colour of the container. A door 8080 opens at the laptop, and a pipe joins it with door 80. At the last sentence the request goes through: green.
 
@@ -220,7 +237,7 @@ Total: about 12:44.
 5. The left number is the port of the laptop, and the right number is the port in the container.
 6. So a request to port eight thousand and eighty of the laptop goes to port eighty of nginx.
 
-### 16. A page, and its line in the log
+### 17. A page, and its line in the log
 
 **Picture:** The same picture, smaller, at the right: laptop, pipe, container web. The terminal at the left: curl localhost:8080, and the line <h1>Welcome to nginx!</h1> (the page is longer: show only its title). A dot goes through the pipe and comes back at "page". Then typed: docker logs --tail 1 web, and the line GET / 200. "GET /" lights up at "page", 200 in green at "two hundred".
 
@@ -231,7 +248,7 @@ Total: about 12:44.
 5. With the command docker logs, she reads the last line.
 6. It shows her request, and the status two hundred: all went well.
 
-### 17. She looks into the container
+### 18. She looks into the container
 
 **Picture:** The terminal: docker exec web grep PRETTY /etc/os-release, then PRETTY_NAME="Debian GNU/Linux 13 (trixie)". Right the container web, open at the side: a small second tile "grep" comes in at "second program", reads a file, and goes away. nginx, tile number 1, stays. At "Mac" the laptop with the word macOS stands beside it. At the last sentence a new container web without the change: a hand-made repair is gone, red cross.
 
@@ -242,7 +259,7 @@ Total: about 12:44.
 5. These files came with the image of nginx.
 6. Look with docker exec, but do not repair with it. The next container does not have your repair.
 
-### 18. She stops the container
+### 19. She stops the container
 
 **Picture:** The terminal. typed: docker stop web, then "web". A paper "please end" goes to nginx; nginx puts its work down and goes dark. Then docker ps with only the head line, then docker ps -a with the line web, Exited (0). The 0 gets a green mark at "zero". Beside it, at "error", the last red line of step 10 comes small, with "exit code 1". Its container is not in the list, because --rm removed it.
 
@@ -254,7 +271,7 @@ Total: about 12:44.
 6. This is the exit code: the number that a program gives back at its end. Zero means good.
 7. The Python with the error gave back a one.
 
-### 19. Back again, then gone
+### 20. Back again, then gone
 
 **Picture:** The terminal: docker start web, "web". The dark container gets light again: it is the same one. Then docker stop web and docker rm web. The container falls into a bin at "removes". The image nginx:1.28 stays on its shelf, with a green mark at "image stays". At the last sentence a new container comes out of the image, empty and clean.
 
@@ -265,7 +282,7 @@ Total: about 12:44.
 5. But the image stays on the laptop.
 6. So a new container is only one docker run away, and it starts clean.
 
-### 20. All parts in one picture
+### 21. All parts in one picture
 
 **Picture:** One map with three fields from left to right. Ask: the docker command on the laptop. Store: the registry, and below it the images on the computer. Run: Docker Engine, the container, the port. Each part comes at its word. Then one trip in order: command, Docker Engine, registry, image, container, port. At the end all parts stand there, in one calm colour, with the trip as a thin blue line.
 
@@ -276,7 +293,7 @@ Total: about 12:44.
 5. From the image, it makes a container, and starts the program in it.
 6. And the port is the way in, for you and for your customers.
 
-### 21. Do you need a container?
+### 22. Do you need a container?
 
 **Picture:** Three questions from top to bottom, and at the right of each one what to use: a folder with .venv (tick), a container (tick), a virtual machine or a different system (tick). Each line comes at its question.
 
@@ -288,7 +305,7 @@ Total: about 12:44.
 6. Does it need a different kernel, or a window with buttons, such as a desktop app?
 7. Then a container is the wrong tool.
 
-### 22. Dos and don’ts
+### 23. Dos and don’ts
 
 **Picture:** Two columns: three things to do in green, three things not to do in red, each with its reason. Each line comes at its sentence.
 
@@ -300,7 +317,7 @@ Total: about 12:44.
 6. Do not repair a container by hand, because the next one does not have the repair.
 7. And do not open a port that nobody needs, because other computers can reach it too.
 
-### 23. The Saturday again
+### 24. The Saturday again
 
 **Picture:** Nina, and beside her the server as a rack. At "docker" the sign of Docker comes on the server. Python 3.10 is grey there, and nothing uses it. The terminal of the server (bash, folder /srv/nailbox): docker run -d --name nailbox, four lines, then curl localhost:8000 and "Nailbox 0.9 is open. Time: 06:23 UTC" in green. At "folder" the option -v lights up, and a line joins the folder of the server with the container. The container has Python 3.14 in it. At "Python of the server" the plug of the opening is in its own socket. The shop sign: open, 0 minutes closed.
 
@@ -313,7 +330,7 @@ Total: about 12:44.
 7. It runs with Python three fourteen, and not with the Python of the server.
 8. A container brings its own files, so the program finds the same things on each computer.
 
-### 24. Your turn
+### 25. Your turn
 
 **Picture:** The terminal with one command, in three pictures at its sentence: docker run --rm python:3.13-slim python --version, then "Python 3.13.18". Then docker ps -a with only the head line: nothing stays. At the end the claim, large, with the green box of the opening: the plug in its own socket.
 

@@ -46,9 +46,9 @@
 | 20 | When is a tag enough? |  | 28 s |
 | 21 | Dos and don’ts |  | 35 s |
 | 22 | One price for Alice |  | 31 s |
-| 23 | Your turn |  | 28 s |
+| 23 | Your turn |  | 34 s |
 
-Total: about 13:10.
+Total: about 13:16.
 
 ### 1. 79 euros, then 89
 
@@ -310,11 +310,12 @@ Total: about 13:10.
 
 ### 23. Your turn
 
-**Picture:** An editor with a file of the viewer, for example compose.yaml, with the line image: nailbox:latest. The word latest gets a red mark at "latest". Then a terminal: docker images --digests, and one line with a digest. At "write" the line in the editor becomes image: nailbox:1.1@sha256:cce9aceb19a9..., green tick. At the last sentence two jars with the same number.
+**Picture:** An editor with a file of the viewer, for example compose.yaml, with the line image: nailbox:latest. The word latest gets a red mark at "latest". Then a terminal: docker images --digests, and one line with a digest. At "write" the line in the editor becomes image: nailbox:1.1@sha256:cce9aceb19a9..., green tick. At the last sentence two jars with the same number. Sentence 3: a card says what the file is, and the file lights up.
 
 1. Now look at your own project.
 2. Open the file that says which images your servers start, for example a compose file.
-3. Search for the word latest, and for images with no tag.
-4. Ask for the digest of one of them, with docker images and minus minus digests.
-5. Then write a version and the digest into your file.
-6. From now on, a new server gets the same content as the old one.
+3. A compose file is a list of all containers of an app. A later video builds one.
+4. Search for the word latest, and for images with no tag.
+5. Ask for the digest of one of them, with docker images and minus minus digests.
+6. Then write a version and the digest into your file.
+7. From now on, a new server gets the same content as the old one.

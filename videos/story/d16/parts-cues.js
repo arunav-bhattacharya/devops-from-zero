@@ -1,7 +1,7 @@
 // signs on the things that the voice explains, made from signs.txt by cv.py DIR signs
 KIT.cues = {"2": [[6, "no", "bad", "(no line)", 0], [7, "never", "bad", "The old service was never", 0]],
  "4": [[1, "nobody", "bad", "Nobody speaks", 0], [4, "other", "bad", "No other sign", 0]],
- "5": [[2, "api", "look", "For programs", 0]],
+ "5": [[2, "api", "look", "For programs", 0], [3, "place", "look", "A place where two sides meet", 0]],
  "6": [[3, "nothing", "bad", "Nothing at this address", 0], [4, "problem", "bad", "A server on the way has it", 0], [6, "not", "bad", "=The code does not say it", 0]],
  "7": [[6, "red", "bad", "Number 104: photo-import", 0], [7, "missing", "bad", "names not read", 0]],
  "8": [[2, "not", "bad", "It reads one page", 0], [5, "nobody", "bad", "Nobody uses it", 0]],

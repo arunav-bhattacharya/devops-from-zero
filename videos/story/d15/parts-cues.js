@@ -13,7 +13,7 @@ KIT.cues = {"2": [[3, "server", "bad", "5xx: the server failed", 0], [7, "report
  "14": [[1, "much", "look", "4.6% failed", 0], [6, "not", "bad", "1 failure in 20 is too much", 0]],
  "15": [[6, "two", "good", "logsum: no requests", 0]],
  "16": [[2, "hard", "bad", "A sentence is hard", 0], [5, "eleven", "good", "=11", 0]],
- "17": [[7, "truth", "good", "It tells the truth", 0]],
+ "17": [[2, "names", "look", "Then names and values", 0], [8, "truth", "good", "It tells the truth", 0]],
  "18": [[5, "green", "bad", "Hides the lost file", 0], [6, "two", "good", "The fault is visible", 0], [7, "switches", "good", "shell: bash", 0]],
  "20": [[3, "enough", "good", "One line is enough", 0], [6, "script", "good", "A script", 0]],
  "21": [[8, "test", "good", "Test the failure too", 0]],

@@ -2,7 +2,7 @@
 (function () {
   var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, GREEN = k.GREEN, each = k.each, G = k.L19, W = 736;
 
-  S[20] = function () {
+  S[21] = function () {
     var s = '', X = 146, WD = 484, RX = 748, RW = 436, Y = [112, 262];
     [['A finished program?', 'For example the database Redis', 2, '@program', '@redis', 'redis', 'Take its finished image', 'No Dockerfile', 3, '@image', '@no'], ['Your own app?', 'Or your own files in a program', 4, '@own', '@files', 'nailbox', 'Write a Dockerfile', 'In Git, beside the code', 5, '@dockerfile', '@git']].forEach(function (r, i) { var y = Y[i], g = { on: r[8], now: [r[8]], wait: r[9] };
       s += k.num(112, y + 47, i + 1, { on: 1, wait: L(1, '@two', 0) + i * 200 }) + part('<rect class="own" x="' + X + '" y="' + y + '" width="' + WD + '" height="94" rx="10" fill="#fff" fill-opacity=".6" stroke="#A9B9D6" stroke-width="1.800" stroke-dasharray="8 7"/>', KP({ on: 1, off: r[2] + r[3], now: [], wait: L(1, '@two', 0) + i * 200 }));
@@ -15,7 +15,7 @@
     return { s: s, dy: 0 };
   };
 
-  S[21] = function () {
+  S[22] = function () {
     return { s: k.dos([
       ['Copy the list first, the code last', 'The code changes each day', 2, '@copy', '@because'],
       ['Write exact versions', 'A cached install looks for no new ones', 3, '@write', '@because'],
@@ -25,7 +25,7 @@
       ['Just accept a slow build', 'Read the output, find the slow line', 7, '@accept', '@read']]) + k.duo(652, 120, 532, 'Rules for your builds', 'Three things to do, three to avoid', { on: 1, off: 2, wait: '@rules' }), dy: 0 };
   };
 
-  S[22] = function () {
+  S[23] = function () {
     k.dir = 'my-app';
     var N = Array.from({ length: 21 }, function (_, i) { return String(i); }), s = '', a = { on: 0, off: 4 }, ks = ['base', 'dir', 'list', 'libs'];
     s += part('<rect class="sheet" x="96" y="96" width="330" height="410" rx="16"/>', KP({ on: 0, off: 4, now: [] })) + t.who('cu3', 261, 352, 2.5, { on: 0, off: 4, now: ['1@ines', '2@she', '3@she'] }, {}, 0) + t.txt(261, 488, 'Ines', { on: 0, off: 4 }, { a: 'middle', s: 'font-size:29px;font-weight:700' });

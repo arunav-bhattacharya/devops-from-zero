@@ -6,7 +6,7 @@ KIT.cues = {"3": [[3, "same", "good", "The same container", 0], [4, "many", "goo
  "7": [[3, "writable", "look", "Writable layer", 0], [6, "deletes", "bad", "Remove: the layer goes too", 0]],
  "8": [[4, "stays", "good", "nailbox-data", 0]],
  "9": [[4, "lands", "good", "The file lands in the volume", 0], [5, "writable", "bad", "The file stays in the container", 0]],
- "10": [[6, "write", "good", "Each change goes to the file", 0], [7, "loses", "bad", "A sudden stop loses orders", 0]],
+ "10": [[3, "over", "bad", "The saw is lost", 0], [3, "after", "good", "One after the other", 0], [8, "write", "good", "Each change goes to the file", 0], [9, "loses", "bad", "A sudden stop loses orders", 0]],
  "11": [[5, "no", "bad", "no database at localhost", 1], [7, "no", "bad", "No Redis here", 0]],
  "12": [[5, "puts", "good", "Redis is in the network now", 0], [6, "no", "good", "No open port for Redis", 0]],
  "13": [[2, "different", "bad", "A new container, a new address", 0], [4, "name", "good", "Always the same", 0], [6, "no", "bad", "It has no such list", 0], [6, "make", "good", "One for each app", 0]],

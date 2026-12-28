@@ -40,6 +40,19 @@ How fast are strangers? In a study of 2024, a security company put keys on publi
 
 You need no account for the boxes of this lesson. The script `practice.sh` starts moto, a free program that answers like AWS on your computer. It has one user, kate, and it checks each call against the policies."""
 
+S0 += """
+
+Why does AWS not see the thief? Look at what a signature is here. The script mixes the request with the secret, and a small calculation gives a number:
+
+```text
+$ printf 'List the files' | openssl dgst -sha256 -hmac 'practice-secret'
+SHA2-256(stdin)= def23a3c...99fb570b8
+$ printf 'Start a server' | openssl dgst -sha256 -hmac 'practice-secret'
+SHA2-256(stdin)= 0c79af9b...3ce988da2334
+```
+
+AWS has a copy of the secret, so it calculates the same number and compares. An equal number proves two things: the sender has the secret, and nobody changed the request. It does not prove who the sender is. The real calculation of AWS has more steps, but the idea is the same. An SSH key works in a different way: there, the server has only the public part, and never the secret."""
+
 S1 = """Make the account safe on the first day, in this order. You do this on the website of AWS, the console.
 
 1. Open the account, and choose the Free plan if you only learn. It makes no charges. The account closes after six months, or earlier when its credits are used up. With the paid plan, each server, address and file can cost money, so delete them after each test.
@@ -69,6 +82,14 @@ $ export AWS_PROFILE=learn
 $ aws sts get-caller-identity
 ```
 
+STS is short for Security Token Service, the part of AWS that gives out short keys. The answer has an ARN, an Amazon Resource Name. This is the full name of one thing in AWS:
+
+```text
+arn:aws:iam::123456789012:user/kate
+```
+
+Read it from the left to the right: AWS, the service `iam`, the number of the account, and the user `kate`. Between `iam` and the number is an empty place for the region, because a user belongs to no region.
+
 On a computer with no browser, `aws login --remote` prints an address. You open it on a different device, and type the code back.
 
 After the sign-in, the settings have no key, only the name of the session:
@@ -97,6 +118,8 @@ The list of the documentation does not name `aws login`. Place 5 comes from the 
 So an old key in one of the first places wins over your new sign-in, and no message tells you. `aws configure list` shows the winner in the column `TYPE`. After a real sign-in, the word there is `login`."""
 
 S3 = """Give each bucket a name that nobody else has, and keep it in a variable. The account number at the end is enough.
+
+The reason is the web address. S3, the Simple Storage Service, makes the name a part of it: `https://NAME.s3.eu-central-1.amazonaws.com`. A web address can lead to one place only.
 
 ```bash
 $ export BUCKET=practice-desk-reports-123456789012

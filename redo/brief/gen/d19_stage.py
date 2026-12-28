@@ -103,9 +103,9 @@ STEPS = [
              ["image"], [("cmd", "req")], [("image", "something new?", "violet")]),
         beat("When nothing is new, all results come from the cache in less than a second.", None,
              ["cache"], [("keep", "back", 0, "back")], [("image", "all steps cached", "mint")], image=tower(SLOW, [OK] * 4)),
-        beat("One changed file makes its own layer new, and also each layer above it.", None,
+        beat("One changed file makes its layer new, and each step above can read this file.", None,
              ["image"], [("cmd", "req")], [("image", "2 of 4 steps run again", "danger")], image=tower(SLOW, [BAD, BAD, OK, OK])),
-    ], ("insight", "Key idea", "Docker makes a changed step again, and all steps after it."), cache={"open": 0}),
+    ], ("insight", "Key idea", "An old result can be wrong after a change below it, so all later steps run again."), cache={"open": 0}),
 
     step("The right order", ["image", "ines", "cache"], ["cmd", "keep"], [
         beat("Ines puts the list and the libraries below her own files.", None,

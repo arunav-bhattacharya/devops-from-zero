@@ -1,5 +1,5 @@
 // signs on the things that the voice explains, made from signs.txt by cv.py DIR signs
-KIT.cues = {"2": [[5, "stranger", "bad", "Allowed too", 0], [6, "no", "bad", "It has no end", 0]],
+KIT.cues = {"2": [[7, "stranger", "bad", "Allowed too", 0], [8, "no", "bad", "It has no end", 0], [6, "equal", "good", "They are equal", 0]],
  "3": [[1, "copies", "bad", "Three strangers, three copies", 0], [2, "works", "good", "No copy works now", 0], [3, "money", "bad", "$343", 0], [6, "second", "bad", "A second way in", 0], [7, "limits", "good", "AWS limits this key", 0], [7, "late", "bad", "Too late", 0]],
  "4": [[3, "locks", "bad", "All the locks must change", 0], [6, "ends", "good", "The card has ended", 0]],
  "5": [[6, "dangerous", "bad", "The card still works", 0]],
@@ -9,7 +9,7 @@ KIT.cues = {"2": [[5, "stranger", "bad", "Allowed too", 0], [6, "no", "bad", "It
  "9": [[5, "not", "good", "Kate does not press it", 0]],
  "10": [[6, "proof", "good", "Signed in", 0], [8, "kate", "good", "Card of kate", 0]],
  "12": [[2, "login", "good", "The keys come from", 0], [4, "twelve", "look", "12 hours", 0], [5, "no", "bad", "No end", 0], [6, "deletes", "good", "No short key on the disk", 0]],
- "13": [[6, "closed", "good", "Closed from the start", 0]],
+ "13": [[7, "closed", "good", "Closed from the start", 0]],
  "14": [[2, "keeps", "good", "The bucket keeps two", 0], [6, "important", "look", "Important for the cleanup", 0]],
  "15": [[1, "trouble", "bad", "Last time: a key on a page", 0], [2, "signed", "good", "A signed link for one file", 0], [6, "forbidden", "bad", "No signature", 0], [7, "each", "bad", "It opens here too", 0], [7, "short", "good", "Keep it short", 0]],
  "16": [[7, "server", "good", "No server", 0]],
@@ -18,4 +18,5 @@ KIT.cues = {"2": [[5, "stranger", "bad", "Allowed too", 0], [6, "no", "bad", "It
  "19": [[1, "secret", "bad", "Line 5: the secret", 0], [2, "only", "good", "The script has only this name", 0], [5, "no", "good", "The door stays closed", 0], [6, "goes", "good", "No name, no key", 0]],
  "20": [[4, "still", "bad", "2 old versions", 0], [7, "cost", "bad", "Old versions cost money too", 0], [7, "look", "good", "Look for them first", 0]],
  "21": [[7, "no", "good", "No account", 0]],
- "23": [[2, "people", "good", "People sign in", 0], [2, "programs", "good", "Programs take a role", 0], [5, "line", "bad", "Line 4", 0]]};
+ "23": [[2, "people", "good", "People sign in", 0], [2, "programs", "good", "Programs take a role", 0], [5, "line", "bad", "Line 4", 0]],
+ "11": [[4, "security", "look", "It gives out short keys", 0], [6, "full", "look", "The full name of one thing", 0]]};

@@ -75,10 +75,10 @@
    "h": "One file, two services",
    "steps": [
     4,
-    8
+    9
    ],
-   "still": "8.96",
-   "body": "Write one service for each container, and declare each volume one time. This is the full file of Kate:\n\n```yaml compose.yaml:11\nname: nailbox\n\nservices:\n  web:\n    build: .\n    ports:\n      - \"8000:8000\"\n    environment:\n      REDIS_HOST: redis\n    depends_on:\n      - redis\n\n  redis:\n    image: redis:8.10.3\n    command: redis-server --appendonly yes\n    volumes:\n      - orders:/data\n\nvolumes:\n  orders:\n```\n\nEach option of the long commands has a line:\n\n| `docker` command | `compose.yaml` |\n|---|---|\n| `docker build .` | `build: .` |\n| `-p 8000:8000` | `ports:` |\n| `-e REDIS_HOST=redis` | `environment:` |\n| `-v nailbox-data:/data` | `volumes:` in the service |\n| `docker volume create` | `volumes:` at the end of the file |\n| `docker network create` | No line, because Compose makes a network |\n| `--name redis` | The name of the service |\n\nThe format of this file is YAML. In YAML, the spaces at the start of a line have a meaning. A line with more spaces belongs to the line above it. Use two spaces for each level, and no tabs.\n\nAll things of one file are a project. The first line, `name: nailbox`, gives its name. Without this line, Compose takes the name of the folder. The name stands in front of each thing:\n\n- The containers are `nailbox-web-1` and `nailbox-redis-1`.\n- The network is `nailbox_default`.\n- The volume is `nailbox_orders`.\n\nThis volume is not the volume `nailbox-data` of the commands by hand. So the orders of a shop that you started by hand are not in the new project.",
+   "still": "9.96",
+   "body": "The format of the file is YAML. Learn it with something small, two tools and their prices:\n\n```yaml tools.yaml:2\nhammer:\n  price: 12\n  colours:\n    - red\n    - blue\nsaw:\n  price: 20\n```\n\n- A line has a name, a colon, a space and a value: `price: 12`.\n- Two more spaces at the start: the line belongs to the name above it. So 12 is the price of the hammer.\n- A dash begins one entry of a list.\n\nUse two spaces for each level, and no tabs. One wrong space is an error. We wrote a Compose file with three spaces before `restart`, where four are right:\n\n```text\nservices:\n  redis:\n    image: redis:8.10.3\n   restart: always\n```\n\nCompose refused it:\n\n```text\nyaml: while parsing a block mapping at line 1, column 3:\nline 3, column 4: did not find expected key\n```\n\nThe words are hard, but the number helps. The fault is in line 4, directly after the line that the message names. So look at this line and at the next one, and count the spaces.\n\nNow the shop. Write one service for each container, and declare each volume one time. This is the full file of Kate:\n\n```yaml compose.yaml:11\nname: nailbox\n\nservices:\n  web:\n    build: .\n    ports:\n      - \"8000:8000\"\n    environment:\n      REDIS_HOST: redis\n    depends_on:\n      - redis\n\n  redis:\n    image: redis:8.10.3\n    command: redis-server --appendonly yes\n    volumes:\n      - orders:/data\n\nvolumes:\n  orders:\n```\n\nEach option of the long commands has a line:\n\n| `docker` command | `compose.yaml` |\n|---|---|\n| `docker build .` | `build: .` |\n| `-p 8000:8000` | `ports:` |\n| `-e REDIS_HOST=redis` | `environment:` |\n| `-v nailbox-data:/data` | `volumes:` in the service |\n| `docker volume create` | `volumes:` at the end of the file |\n| `docker network create` | No line, because Compose makes a network |\n| `--name redis` | The name of the service |\n\nA service in this file is one entry: a name, and all that its container needs. On a Linux server, the same word means a program that always runs. In a text about servers, look which one it is.\n\nAll things of one file are a project. The first line, `name: nailbox`, gives its name. Without this line, Compose takes the name of the folder. The name stands in front of each thing:\n\n- The containers are `nailbox-web-1` and `nailbox-redis-1`.\n- The network is `nailbox_default`.\n- The volume is `nailbox_orders`.\n\nThis volume is not the volume `nailbox-data` of the commands by hand. So the orders of a shop that you started by hand are not in the new project.",
    "try": {
     "title": "Find each thing of the project",
     "minutes": 5,
@@ -114,10 +114,10 @@
   {
    "h": "Up, look, down",
    "steps": [
-    9,
-    10
+    10,
+    11
    ],
-   "still": "10.96",
+   "still": "11.96",
    "body": "Five commands are enough for a normal day. Type them in the folder of the file:\n\n| Command | What it does |\n|---|---|\n| `docker compose up -d` | Makes and starts what is not there yet |\n| `docker compose ps -a` | Shows each container of the project and its state |\n| `docker compose logs -f web` | Follows the output of one service |\n| `docker compose exec redis redis-cli` | Runs a program in a container that runs |\n| `docker compose down` | Removes the containers and the network |\n\nYou can type `up` as often as you want. Compose compares the file with the containers. We changed only the service `redis` in the file. Compose made a new container for Redis, and the app continued to run. This file has the health check of a later part, so the word is `Healthy` and not `Started`:\n\n```text\n$ docker compose up -d\n ✔ Container nailbox-redis-1 Healthy     15.5s\n ✔ Container nailbox-web-1   Running      0.0s\n```\n\nThere is one trap. Compose builds an image only if the image is not there. After a change in `app.py`, `docker compose up -d` starts the old code, and it says nothing about it. Add `--build`:\n\n```bash\ndocker compose up -d --build\n```\n\n`run` and `exec` look the same, but they are not. `exec` goes into a container that runs. `run --rm` makes one more container of a service, for one job, and removes it at the end. The script `fill.py` needs `run`, because it is a job and not a part of the shop.",
    "try": {
     "title": "Use the commands of a normal day",
@@ -154,10 +154,10 @@
   {
    "h": "Started is not ready",
    "steps": [
-    11,
-    13
+    12,
+    14
    ],
-   "still": "13.96",
+   "still": "14.96",
    "body": "The short form of `depends_on` waits for the start of a container, and for nothing more.\n\nDo you want to see what Compose understands? `docker compose config` prints the file with all details. The short form `- redis` becomes this:\n\n```yaml\ndepends_on:\n  redis:\n    condition: service_started\n```\n\n`service_started` is one of three conditions:\n\n| Condition | Compose waits until |\n|---|---|\n| `service_started` | The container runs. Use it for a service that is ready at once |\n| `service_healthy` | The health check is good. Use it for a database or a queue |\n| `service_completed_successfully` | The container ended with exit code 0. Use it for a job that must be done first |\n\nHow large is the gap between started and ready? Redis writes it into its log. With an empty database, it was 0.06 seconds. With two million orders, it was from 3 to 13 seconds on our test Mac, because other programs used the same computer. The start of the film has about eight seconds, and this is a shorter run:\n\n```text\n$ docker compose logs redis | grep \"only file\"\nredis-1  | ... * DB loaded from append only file: 5.549 seconds\n```\n\nThis is why the fault is silent. The file is the same on each day, and only the data grows. A test with an empty database never shows it.",
    "try": {
     "title": "Measure the gap",
@@ -189,10 +189,10 @@
   {
    "h": "The health check",
    "steps": [
-    14,
-    17
+    15,
+    18
    ],
-   "still": "17.96",
+   "still": "18.96",
    "body": "Add a check that reads the answer, and let the app wait for `service_healthy`. This is the full file `compose.right.yaml`. New are the condition under `depends_on`, the part `healthcheck`, and the two lines with `restart`:\n\n```yaml compose.right.yaml:12\nname: nailbox\n\nservices:\n  web:\n    build: .\n    ports:\n      - \"8000:8000\"\n    environment:\n      REDIS_HOST: redis\n    depends_on:\n      redis:\n        condition: service_healthy\n    restart: unless-stopped\n\n  redis:\n    image: redis:8.10.3\n    command: redis-server --appendonly yes\n    volumes:\n      - orders:/data\n    healthcheck:\n      test: [\"CMD-SHELL\", \"redis-cli ping | grep PONG\"]\n      interval: 2s\n      timeout: 3s\n      retries: 30\n    restart: unless-stopped\n\nvolumes:\n  orders:\n```\n\n`CMD-SHELL` runs the line in a shell, and the sign `|` needs a shell. Exit code 0 is good, and 1 is bad.\n\nWhy is `redis-cli ping` alone not enough? We typed it while Redis read its data:\n\n```text\n$ docker compose exec redis redis-cli ping\n(error) LOADING Redis is loading the dataset in memory\n$ echo $?\n0\n```\n\nWith this weak check, Redis was `healthy` after 2.7 seconds, and the app ended with code 1. With `grep PONG`, Redis was `healthy` after 9.1 seconds, and the page opened.\n\nThe three numbers decide how long Compose waits:\n\n| Line | Meaning |\n|---|---|\n| `interval: 2s` | The time between two checks |\n| `timeout: 3s` | A check that needs longer is bad |\n| `retries: 30` | So many bad checks in a row make the container unhealthy |\n\nWithout these lines, Docker takes 30 seconds, 30 seconds and 3. With `retries: 3` and `interval: 2s`, Redis had too little time, and Compose stopped with an error:\n\n```text\ndependency failed to start: container nailbox-redis-1 is unhealthy\n```",
    "figure": {
     "title": "grep turns the answer of Redis into an exit code",
@@ -236,10 +236,10 @@
   {
    "h": "Stop and restart",
    "steps": [
-    18,
-    20
+    19,
+    21
    ],
-   "still": "19.96",
+   "still": "20.96",
    "body": "A restart policy starts a container again. It does not make your app wait, and it does not protect your data.\n\nThe line `restart: unless-stopped` stands in the two services. Docker Engine obeys it, also when no Compose command runs. You can choose from four values:\n\n| Value | Program ends with an error | You stop it yourself |\n|---|---|---|\n| `\"no\"`, the default | Stays down | Stays down |\n| `on-failure` | Starts again | Stays down |\n| `always` | Starts again | Stays down until Docker starts again |\n| `unless-stopped` | Starts again | Stays down |\n\nWe shut Redis down with the policy in the file. Docker started it again, and it read its orders. For these seconds, the page said `no database at redis`. Then it worked, and nobody typed a command.\n\nIs a restart policy for the app a cure for the bad start too? We tried it with the short form of `depends_on`. The app ended four times, started again each time, and was there at the fifth start. This works, but the log is full of errors, and a real fault looks the same. Use the health check for the start, and the policy for later.\n\nWhen you stop the shop, one letter decides about your data:\n\n| Command | Containers, network | Volume |\n|---|---|---|\n| `docker compose stop` | The containers stop, and stay there | Stays |\n| `docker compose down` | Removed | Stays |\n| `docker compose down -v` | Removed | Deleted |\n\n`down -v` asks no question. After it, our page said `orders: 0`.",
    "try": {
     "title": "Stop the database, and type nothing",
@@ -276,10 +276,10 @@
   {
    "h": "When Compose is enough",
    "steps": [
-    21,
-    24
+    22,
+    25
    ],
-   "still": "21.96",
+   "still": "22.96",
    "body": "Compose is for more than one container on one computer. Count the containers, and then count the computers:\n\n| You have | Use |\n|---|---|\n| One container, no database | `docker run` |\n| Two or more containers, one computer | `compose.yaml` |\n| Tests in a pipeline that need a database | `compose.yaml`, and `down -v` at the end |\n| One small server, and a short stop is allowed | `compose.yaml` with restart policies |\n| Many servers, or no stop is allowed | A system such as Kubernetes |\n\nYou meet the file in three places of your work:\n\n- In the main folder of a new project. Look for `compose.yaml` first, because it shows which parts the app needs. Older projects have `docker-compose.yml`, and Compose reads it too.\n- In a pull request that adds a service. Look for its health check and its volume.\n- In the script of a pipeline. There, `docker compose up -d --wait` ends only when all services run and all checks are good.\n\nWhat must not be in the file? No password that works. The file is in Git, and each person with the repository can read it.",
    "try": {
     "title": "Look for the short form",
@@ -466,6 +466,10 @@
   }
  ],
  "terms": [
+  {
+   "term": "YAML",
+   "plain": "A form of text for settings. A line has a name and a value, and the spaces show what belongs together."
+  },
   {
    "term": "Compose file",
    "plain": "The file `compose.yaml`. It says which containers and volumes an app needs."
@@ -990,7 +994,7 @@
     },
     "beats": [
      {
-      "say": "The file has one entry for each container: the services web and redis.",
+      "say": "The file has one entry, a service, for each container: web and redis.",
       "mark": [
        "file"
       ],

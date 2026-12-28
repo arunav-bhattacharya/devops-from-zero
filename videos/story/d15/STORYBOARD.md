@@ -39,14 +39,14 @@
 | 14 | The limit decides |  | 33 s |
 | 15 | An empty log is not good news |  | 29 s |
 | 16 | What is JSON? |  | 35 s |
-| 17 | The script in the pipeline |  | 39 s |
+| 17 | The script in the pipeline |  | 44 s |
 | 18 | A pipe can hide the code again |  | 40 s |
 | 19 | One run in one picture |  | 23 s |
 | 20 | When is one line enough? |  | 31 s |
 | 21 | Dos and don’ts |  | 41 s |
 | 22 | That Monday again, and your turn |  | 40 s |
 
-Total: about 12:39.
+Total: about 12:45.
 
 ### 1. The report that said zero
 
@@ -231,15 +231,16 @@ Total: about 12:39.
 
 ### 17. The script in the pipeline
 
-**Picture:** The file report.yaml in the editor, with its last two lines marked: “name: Error report” and “run: uv run logsum.py shop/access.log”. At the right the page of a run on GitHub with three steps: checkout, setup-uv, Error report. First the path in the run line is logs/access.log, and the step turns red: “logsum: no such file: logs/access.log”, “Error: Process completed with exit code 2.” Then the path is shop/access.log: the five lines of the report and “exit code 1”. The cards 2 and 1 light up in turn.
+**Picture:** The file report.yaml in the editor, with its last two lines marked: “name: Error report” and “run: uv run logsum.py shop/access.log”. At the right the page of a run on GitHub with three steps: checkout, setup-uv, Error report. First the path in the run line is logs/access.log, and the step turns red: “logsum: no such file: logs/access.log”, “Error: Process completed with exit code 2.” Then the path is shop/access.log: the five lines of the report and “exit code 1”. The cards 2 and 1 light up in turn. Sentence 2: the file report.yaml lights up, and beside it the two signs: the dash, and a name with a colon.
 
 1. Now the script goes back into its pipeline on GitHub. There, it is one step.
-2. The step has one line: run, with the same command as on the laptop.
-3. GitHub starts the command, waits for its end, and reads the exit code.
-4. First, Helen puts the old path in, because she wants to see the failure.
-5. The step is red: no such file, exit code two. This red step was missing for two weeks.
-6. Then she writes the correct path. The step is still red, but now with the exit code one.
-7. The script works, and it tells the truth: the shop has a problem.
+2. The file report.yaml gives GitHub the steps. A dash begins a step, with names and values.
+3. The step has one line: run, with the same command as on the laptop.
+4. GitHub starts the command, waits for its end, and reads the exit code.
+5. First, Helen puts the old path in, because she wants to see the failure.
+6. The step is red: no such file, exit code two. This red step was missing for two weeks.
+7. Then she writes the correct path. The step is still red, but now with the exit code one.
+8. The script works, and it tells the truth: the shop has a problem.
 
 ### 18. A pipe can hide the code again
 

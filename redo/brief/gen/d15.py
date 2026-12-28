@@ -164,6 +164,8 @@ This is a complete workflow. It starts at 10:00 UTC on each day, after the hour 
 """ + code("report.yaml") + """
 ```
 
+You see this form for the first time, so read only the last lines. A dash begins one step. In a step, each line has a name, a colon and a value: `run` is the name, and the command is the value. The form is called YAML, and the lesson [One file for all containers](#d21) builds it up.
+
 Here the log is a file in the repository, because this is practice. For a real shop, a step before this one gets the log from the server. The lesson [Your first GitHub Actions workflow](#d24) explains each line.
 
 Two details come from the documentation of GitHub. A step with no `shell` key runs with `bash -e`. A step with `shell: bash` runs with `bash --noprofile --norc -eo pipefail`. Only the second one sees a failure at the start of a pipe.

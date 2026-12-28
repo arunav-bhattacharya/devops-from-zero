@@ -46,7 +46,9 @@ GitHub does not say that you asked for too much. We asked its public API for 500
 
 You do not need an account here. The file `stand_in.py` answers in the form of GitHub, and it has the 112 repositories of the story. We read the real API some times and compared the two: the size of a page, the header, and the codes for a wrong address."""
 
-S1 = """An address of an API has a path and, after the sign `?`, the wishes. Write each wish that your result needs into the address.
+S1 = """API is short for application programming interface. An interface is the place where two sides meet, and here the two sides are two programs. So the form of each question and of each answer is fixed.
+
+An address of an API has a path and, after the sign `?`, the wishes. Write each wish that your result needs into the address.
 
 ```text
 https://api.github.com/orgs/fjord-shop/repos?sort=created&page=4

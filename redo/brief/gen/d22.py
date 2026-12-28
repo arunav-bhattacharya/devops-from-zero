@@ -45,7 +45,7 @@ In this lab, the store is a small container on your laptop. `host.docker.interna
 
 The token is an invented text. It opens only this store."""
 
-S2 = """`docker save` writes an image as a tar archive, and each layer in it is a tar archive too. So you need no special tool to read a deleted file.
+S2 = """An archive is one file with many files in it, and `tar` is the tool that packs and opens it. `docker save` writes an image as such an archive, and each layer in it is an archive too. So you need no special tool to read a deleted file.
 
 The script `open-layers.sh` saves the image, and gives each layer a number from the bottom to the top. Then it looks for a file name in each layer:
 
@@ -141,7 +141,7 @@ What did it change?
 | `pip --version` | `pip 26.2.2` | `executable file not found` |
 | The token | In layer 6 | In no layer |
 
-The size is almost the same, because the base is most of the image. An older installation of Docker says 154 MB and 149 MB, because it does not count the packed layers. In a language with a compiler, the first stage has the compiler, and the last stage has only the finished program. There, the image becomes much smaller. The lesson [Java in a container](#d30) builds such an image.
+The size is almost the same, because the base is most of the image. An older installation of Docker says 154 MB and 149 MB, because it does not count the packed layers. A compiler is a tool that turns the code into orders for the computer. In a language with a compiler, the first stage has the compiler, and the last stage has only the finished program. There, the image becomes much smaller. The lesson [Java in a container](#d30) builds such an image.
 
 Do two stages also protect a secret? Partly. We copied `pip.conf` into the first stage with `COPY`. The final image had no token, but the first stage had it.
 
@@ -196,7 +196,7 @@ Under this line comes a table. We show only some of its columns:
 | Jinja2 | CVE-2024-56326 | 3.1.4 | 3.1.5 |
 | Jinja2 | CVE-2025-27516 | 3.1.4 | 3.1.6 |
 
-A name such as `CVE-2025-27516` is the public number of one fault: the year, and a number. Take the highest version in the last column. Here `jinja2==3.1.6` repairs all three.
+A name such as `CVE-2025-27516` is the public number of one fault: the year, and a number. CVE is short for Common Vulnerabilities and Exposures. All tools and all people use the same number, so you can search for it. Take the highest version in the last column. Here `jinja2==3.1.6` repairs all three.
 
 Without the option, the scan found 233 more faults, all in the Linux packages of the base. Their status was `affected` or `fix_deferred`: no repair on that day. You cannot repair them with your own Dockerfile. Build again when the base has a new version, with `docker build --pull`.
 
@@ -210,7 +210,9 @@ What does a clean scan not say?
 
 `syft nailbox:1.2` prints the list of parts itself: 91 packages, and only `nailbox-prices` comes from the company. The lesson [The software supply chain](#d63) uses this list."""
 
-S7 = """Look which platform an image has, before you send it to a server:
+S7 = """A program is a list of small orders for the processor, and each kind of processor has its own list. We made the order "add two numbers" for the two kinds. On `arm64` it is `20 00 00 0b`, and on `amd64` it is `8d 04 37`. The wrong processor cannot read it, so the program does not start.
+
+Look which platform an image has, before you send it to a server:
 
 ```text
 $ docker image inspect nailbox:1.2 --format '{{.Os}}/{{.Architecture}}'

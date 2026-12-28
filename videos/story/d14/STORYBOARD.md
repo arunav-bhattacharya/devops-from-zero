@@ -25,14 +25,14 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Five minutes in spring |  | 46 s |
+| 1 | Five minutes in spring |  | 47 s |
 | 2 | Which door was it? |  | 40 s |
 | 3 | Do not clean this server |  | 32 s |
 | 4 | A house with no front door | A house with no front door | 34 s |
 | 5 | The note for the first day | A house with no front door | 39 s |
-| 6 | What is an instance? |  | 31 s |
+| 6 | What is an instance? |  | 42 s |
 | 7 | What is an image? |  | 35 s |
-| 8 | What is a security group? |  | 35 s |
+| 8 | What is a security group? |  | 41 s |
 | 9 | The server calls out |  | 36 s |
 | 10 | What is an instance role? |  | 41 s |
 | 11 | What is user data? |  | 39 s |
@@ -50,17 +50,17 @@
 | 23 | Dos and don’ts |  | 38 s |
 | 24 | Your turn |  | 27 s |
 
-Total: about 14:13.
+Total: about 14:30.
 
 ### 1. Five minutes in spring
 
-**Picture:** Emma in the office with her laptop (picture emma-office). Her note, which is blank in the picture, has the word "later". On the screen of the laptop is the page of a firewall rule: "SSH, port 22, from 0.0.0.0/0". The sign "Expected: Open five minutes" (green, tick) at "five" in sentence 1, the sign "Wrong: Open six months" (red, cross) at "half a year" in sentence 4. At "test" in sentence 2 a small row comes on the screen: user test, password test. At "twenty" the page of Practice Desk loads and loads: 20 s. Panel at "stranger": a front door with the number 22, and a very long row of grey people who try keys. Red is the one person whose key turns: test / test. At "log" a paper with many equal lines, and nobody in front of it. At the title the cure: the door is a wall now, the row is gone, and a telephone line goes from the house to the outside, in green.
+**Picture:** Emma in the office with her laptop (picture emma-office). Her note, which is blank in the picture, has the word "later". On the screen of the laptop is the page of a firewall rule: "SSH, port 22, from all addresses". The sign "Expected: Open five minutes" (green, tick) at "five" in sentence 1, the sign "Wrong: Open six months" (red, cross) at "half a year" in sentence 4. At "test" in sentence 2 a small row comes on the screen: user test, password test. At "twenty" the page of Practice Desk loads and loads: 20 s. Panel at "stranger": a front door with the number 22, and a very long row of grey people who try keys. Red is the one person whose key turns: test / test. At "log" a paper with many equal lines, and nobody in front of it. At the title the cure: the door is a wall now, the row is gone, and a telephone line goes from the house to the outside, in green.
 
 1. In spring, Emma opens a door of her server to the full internet, only for five minutes.
 2. A colleague must look at something, so she also makes a user, test, with the password test.
 3. The work is done, and Emma forgets the door and the user.
 4. In autumn, half a year later, many pages of Practice Desk need twenty seconds.
-5. A stranger guessed the password, and now a strange program uses the full processor.
+5. A stranger guessed the password, and now a strange program works so hard that the pages wait.
 6. The rule had no end date, and each wrong password was one line in a log that nobody read.
 7. The cure is a server with no open door: it calls out, and AWS checks who wants to come in.
 8. In this video, you start such a server, get in, watch it, and delete it.
@@ -114,14 +114,16 @@ Total: about 14:13.
 
 ### 6. What is an instance?
 
-**Picture:** A data centre with many racks. At "rent" one part of one rack lights up and gets the name "practice-desk-server". At "instance" the word, large. At "size" a card with "t4g.micro", at "two" two processor signs, at "one gigabyte" one memory sign. At "second" a counter runs while the light of the server is green, and at "one cent" the amount: about 1 cent for one hour (US East, example). At "address" and "disk" two small lines below it, each with its own small amount.
+**Picture:** A data centre with many racks. At "rent" one part of one rack lights up and gets the name "practice-desk-server". At "instance" the word, large. At "size" a card with "t4g.micro", at "two" two processor signs, at "one gigabyte" one memory sign. Sentence 4: the two processor signs, with the words: it calculates. Sentence 5: the memory sign, with the words: what the programs need now. At "second" a counter runs while the light of the server is green, and at "one cent" the amount: about 1 cent for one hour (US East, example). At "address" and "disk" two small lines below it, each with its own small amount.
 
 1. Emma does not buy a computer. She rents one from AWS, in a data centre.
 2. Such a rented server has the name instance.
 3. She chooses a size. The small one, t4g micro, has two processors and one gigabyte of memory.
-4. She pays for each second that the server runs. This size costs about one cent for each hour.
-5. The disk and the public address cost a little too.
-6. One day is cheap. A server that somebody forgets for a year is not.
+4. The processor is the part that calculates. The strange program used all of it, so pages waited.
+5. The memory holds what the programs need at this moment. The disk keeps all files.
+6. She pays for each second that the server runs. This size costs about one cent for each hour.
+7. The disk and the public address cost a little too.
+8. One day is cheap. A server that somebody forgets for a year is not.
 
 ### 7. What is an image?
 
@@ -136,14 +138,15 @@ Total: about 14:13.
 
 ### 8. What is a security group?
 
-**Picture:** The server, large, with a frame around it. At "security group" the frame gets its name. At "way in" a list with the head "way in", at "way out" a second list with the head "way out". The old group at the left: way in: port 22 from 0.0.0.0/0, in red. At "practice-desk-web" the new group at the right with this name, its list "way in" is empty. At "stops" three grey arrows from the internet stop at the frame. At "out" one green arrow goes out from the server, and at "answer" the answer comes back on the same line.
+**Picture:** The server, large, with a frame around it. At "security group" the frame gets its name. At "way in" a list with the head "way in", at "way out" a second list with the head "way out". The old group at the left: way in: port 22 from 0.0.0.0/0, in red. At "zeros" the line shows 0.0.0.0/0, and three addresses that fit it. At "practice-desk-web" the new group at the right with this name, its list "way in" is empty. At "stops" three grey arrows from the internet stop at the frame. At "out" one green arrow goes out from the server, and at "answer" the answer comes back on the same line.
 
 1. Who may talk to this server? A security group decides it. This is a firewall around the server.
 2. It has two lists: one for the way in, and one for the way out.
 3. The old group had one line for the way in: port twenty-two, for all addresses.
-4. The new group has the name practice-desk-web, and its list for the way in is empty.
-5. So each call from the internet stops here. No port answers, and no password helps.
-6. The way out is open. The server can start a call, and the answer may come back.
+4. It looks like this: four zeros, slash, zero. No number is fixed, so each address fits.
+5. The new group has the name practice-desk-web, and its list for the way in is empty.
+6. So each call from the internet stops here. No port answers, and no password helps.
+7. The way out is open. The server can start a call, and the answer may come back.
 
 ### 9. The server calls out
 

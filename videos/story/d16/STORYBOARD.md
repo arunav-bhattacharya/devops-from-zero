@@ -29,7 +29,7 @@
 | 2 | The job of Zoe |  | 39 s |
 | 3 | The order on the telephone | Order | 24 s |
 | 4 | Nobody speaks, or the line is busy | Order | 27 s |
-| 5 | What is an API? |  | 36 s |
+| 5 | What is an API? |  | 41 s |
 | 6 | What is a status code? |  | 31 s |
 | 7 | What is a page? |  | 38 s |
 | 8 | The code that asks one time |  | 27 s |
@@ -50,7 +50,7 @@
 | 23 | Dos and don’ts |  | 45 s |
 | 24 | The list again, and your turn |  | 40 s |
 
-Total: about 13:33.
+Total: about 13:39.
 
 ### 1. The list that stopped at thirty
 
@@ -99,14 +99,15 @@ Total: about 13:33.
 
 ### 5. What is an API?
 
-**Picture:** Flat again. At the right GitHub with its known sign and two doors: a wide one “website” with a person, a narrow one “API” with the file gh_repos.py. At “request” an arrow goes from the script to the door API, with the address api.github.com/orgs/fjord-shop/repos below it. At “sorted” the end of the address, ?sort=created, gets a mark. At “JSON” the answer comes back: one entry with "name": "accounts-tools" and "created_at": "2026-10-20". At the end three more doors: AWS, a payment service, a chat.
+**Picture:** Flat again. At the right GitHub with its known sign and two doors: a wide one “website” with a person, a narrow one “API” with the file gh_repos.py. At “request” an arrow goes from the script to the door API, with the address api.github.com/orgs/fjord-shop/repos below it. At “sorted” the end of the address, ?sort=created, gets a mark. At “JSON” the answer comes back: one entry with "name": "accounts-tools" and "created_at": "2026-10-20". At the end three more doors: AWS, a payment service, a chat. Sentence 3: the three words of API stand below the two doors.
 
 1. The supplier of Zoe is GitHub, and her script talks to the API of GitHub.
 2. The website of GitHub is the door for people. The API is the door for programs.
-3. A program sends a request to an address. This one means: the repositories of fjord-shop.
-4. At its end stands a wish: sorted by the day of creation, the newest repository first.
-5. The answer is JSON, with one entry for each repository: its name, its day, and more.
-6. You meet such doors in each job: the cloud has one, and so have a payment service and a chat.
+3. API is short for application programming interface. An interface is a place where two sides meet.
+4. A program sends a request to an address. This one means: the repositories of fjord-shop.
+5. At its end stands a wish: sorted by the day of creation, the newest repository first.
+6. The answer is JSON, with one entry for each repository: its name, its day, and more.
+7. You meet such doors in each job: the cloud has one, and so have a payment service and a chat.
 
 ### 6. What is a status code?
 

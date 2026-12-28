@@ -19,4 +19,4 @@ KIT.cues = {"2": [[2, "rule", "look", "The price is a rule in the code", 0], [6,
  "19": [[3, "never", "good", "sha256:cce9...", 0], [6, "moment", "look", "is here today", 0], [7, "one", "good", "this content", 0]],
  "20": [[2, "enough", "good", "A tag is enough", 0], [4, "but", "look", "But test each new build", 0], [6, "digest", "good", "A version and a digest", 0]],
  "22": [[3, "eighty#2", "good", "89", 0], [4, "back", "good", "10 euros", 0]],
- "23": [[3, "latest", "bad", "image: nailbox:latest", 0], [5, "digest", "good", "A digest for the server", 0], [6, "same", "good", "cce9ac...", 0], [6, "same", "good", "cce9ac...##2", 0]]};
+ "23": [[3, "list", "look", "All containers of one app", 0], [4, "latest", "bad", "image: nailbox:latest", 0], [6, "digest", "good", "A digest for the server", 0], [7, "same", "good", "cce9ac...", 0], [7, "same", "good", "cce9ac...##2", 0]]};

@@ -30,27 +30,27 @@
 | 2 | First, a new token |  | 37 s |
 | 3 | How the token came in |  | 27 s |
 | 4 | The container shows nothing |  | 22 s |
-| 5 | She opens the image |  | 29 s |
+| 5 | She opens the image |  | 34 s |
 | 6 | A delete only hides |  | 30 s |
 | 7 | The kitchen of a restaurant | Restaurant | 23 s |
 | 8 | Only the plate goes out | Restaurant | 29 s |
-| 9 | Why ARG does not help |  | 32 s |
+| 9 | Why ARG does not help |  | 39 s |
 | 10 | What is a secret mount? |  | 31 s |
 | 11 | The token comes in, and nothing stays |  | 29 s |
 | 12 | What is a build stage? |  | 32 s |
 | 13 | One folder goes over |  | 31 s |
-| 14 | What did the image lose? |  | 35 s |
+| 14 | What did the image lose? |  | 38 s |
 | 15 | What is a normal user? |  | 31 s |
-| 16 | What is a scan? |  | 33 s |
+| 16 | What is a scan? |  | 38 s |
 | 17 | She reads the result |  | 32 s |
-| 18 | What is a platform? |  | 28 s |
+| 18 | What is a platform? |  | 35 s |
 | 19 | One name for two processors |  | 30 s |
 | 20 | The last look, as a stranger |  | 25 s |
 | 21 | When is one stage enough? |  | 32 s |
 | 22 | Dos and don’ts |  | 36 s |
 | 23 | Now he finds only the app |  | 31 s |
 
-Total: about 11:49.
+Total: about 12:15.
 
 ### 1. A stranger has the token
 
@@ -100,14 +100,15 @@ Total: about 11:49.
 
 ### 5. She opens the image
 
-**Picture:** At the left the image as a stack of ten thin layers, at the right the terminal. In sentence 1 the stack goes into a file image.tar. In sentence 2 the layers move apart, each one is a small box with files. In sentence 3 the terminal: ./open-layers.sh nailbox:1.1 pip.conf, and a light goes through the layers from 1 to 10. In sentence 4 the output layer 6: etc/pip.conf comes, and layer 6 turns red. In sentence 5 the terminal: tar -xOf layers/6.tar etc/pip.conf, and the output with the line index-url. The token nbx-practice-4711 in it is red. The second line of the script output (layer 9) comes only in the next step.
+**Picture:** At the left the image as a stack of ten thin layers, at the right the terminal. In sentence 1 the stack goes into a file image.tar. In sentence 2 the layers move apart, each one is a small box with files. In sentence 3 the terminal: ./open-layers.sh nailbox:1.1 pip.conf, and a light goes through the layers from 1 to 10. In sentence 4 the output layer 6: etc/pip.conf comes, and layer 6 turns red. In sentence 5 the terminal: tar -xOf layers/6.tar etc/pip.conf, and the output with the line index-url. The token nbx-practice-4711 in it is red. The second line of the script output (layer 9) comes only in the next step. Sentence 3: a card says what an archive is.
 
 1. Helen now does the same. The command docker save writes the full image into one file.
 2. In this file, each layer is a small archive with its own files.
-3. A short script saves the image, opens all ten layers, and looks for pip dot conf.
-4. Layer six has the file.
-5. She prints this file from the layer, and she can read the token.
-6. She needed no password. Each person with the image can do this.
+3. An archive is one file with many files in it. The tool tar opens it.
+4. A short script saves the image, opens all ten layers, and looks for pip dot conf.
+5. Layer six has the file.
+6. She prints this file from the layer, and she can read the token.
+7. She needed no password. Each person with the image can do this.
 
 ### 6. A delete only hides
 
@@ -144,7 +145,7 @@ Total: about 11:49.
 
 ### 9. Why ARG does not help
 
-**Picture:** The editor with a changed Dockerfile: ARG TOKEN is marked in sentence 2, and the line RUN pip install --index-url https://build:$TOKEN@packages.nailbox.example/simple/ under it. Terminal: docker build --build-arg TOKEN=nbx-practice-4712 -t nailbox:arg . In sentence 4 typed: docker history --no-trunc nailbox:arg. In sentence 5 one line of the output: RUN |1 TOKEN=nbx-practice-4712 /bin/sh -c pip install ..., the token is red. In sentence 6 two small cards: VERSION=1.2 with a green tick, TOKEN=... with a red cross.
+**Picture:** The editor with a changed Dockerfile: ARG TOKEN is marked in sentence 2, and the line RUN pip install --index-url https://build:$TOKEN@packages.nailbox.example/simple/ under it. Terminal: docker build --build-arg TOKEN=nbx-practice-4712 -t nailbox:arg . In sentence 4 typed: docker history --no-trunc nailbox:arg. In sentence 5 one line of the output: RUN |1 TOKEN=nbx-practice-4712 /bin/sh -c pip install ..., the token is red. In sentence 6 two small cards: VERSION=1.2 with a green tick, TOKEN=... with a red cross. Sentence 7: ENV stands beside ARG, also with a cross for a secret.
 
 1. But the build needs the token. How can it get the token, and leave nothing in the image?
 2. Her first idea is ARG: a value that comes in with the build command.
@@ -152,6 +153,7 @@ Total: about 11:49.
 4. Then she reads the history of the image. It has the text of each step.
 5. And in the text of the install step is the token.
 6. So ARG is good for a version number, and wrong for a secret.
+7. The line ENV is no better: it writes a setting into the image, and each container shows it.
 
 ### 10. What is a secret mount?
 
@@ -205,8 +207,9 @@ Total: about 11:49.
 2. The old image has pip. In the new one, the command pip does not exist.
 3. The old image has two hundred eighteen megabytes, and the new one has two hundred ten.
 4. This is only a little less, because this small app needs few tools.
-5. A Java app needs a compiler and a build tool. There, two stages save much more.
-6. Helen gets something else: fewer parts in the image, so fewer parts that can have a fault.
+5. A Java app needs a compiler: a large tool that turns the code into orders for the computer.
+6. There, two stages save much more.
+7. Helen gets something else: fewer parts in the image, so fewer parts that can have a fault.
 
 ### 15. What is a normal user?
 
@@ -221,14 +224,15 @@ Total: about 11:49.
 
 ### 16. What is a scan?
 
-**Picture:** The image as an open box with its parts: one small part, app.py, by Helen, and many parts by other people: Linux, Python, Jinja2, MarkupSafe. In sentence 2 a list with public numbers comes at the right, name: known faults, one line CVE-2025-27516. In sentence 3 a light goes over the parts, and each part is compared with the list. In sentence 4 the sign of trivy. In sentence 5 two cards that the scan does not see: a fault that nobody reported, and the token nbx-practice-4711.
+**Picture:** The image as an open box with its parts: one small part, app.py, by Helen, and many parts by other people: Linux, Python, Jinja2, MarkupSafe. In sentence 2 a list with public numbers comes at the right, name: known faults, one line CVE-2025-27516. In sentence 3 a light goes over the parts, and each part is compared with the list. In sentence 4 the sign of trivy. In sentence 5 two cards that the scan does not see: a fault that nobody reported, and the token nbx-practice-4711. Sentence 3: the three letters CVE at the start of each number light up, with their long form.
 
 1. Only a small part of this image is the code of Helen. The other parts come from other people.
 2. People find faults in such parts, and each known fault gets a public number.
-3. A scan compares each part of the image with the list of known faults.
-4. Helen uses trivy, a free tool. It reads the image, and starts no container.
-5. A scan cannot find a fault that nobody reported.
-6. It also says nothing about the token in the old image, because it knows only the common kinds.
+3. It begins with C V E: common vulnerabilities and exposures. All people use the same number.
+4. A scan compares each part of the image with the list of known faults.
+5. Helen uses trivy, a free tool. It reads the image, and starts no container.
+6. A scan cannot find a fault that nobody reported.
+7. It also says nothing about the token in the old image, because it knows only the common kinds.
 
 ### 17. She reads the result
 
@@ -243,13 +247,14 @@ Total: about 11:49.
 
 ### 18. What is a platform?
 
-**Picture:** At the left the laptop of Helen with a chip arm64, at the right a server rack with a chip amd64. The image goes to the server, and the terminal of the server prints exec /usr/local/bin/python: exec format error, red cross. In sentence 2 a program as a plug with a shape, and two sockets with different shapes. In sentence 3 the names arm64 and amd64 stand at the chips. In sentence 4 the image gets the small label linux/arm64. In sentence 5 the label is marked: system and processor.
+**Picture:** At the left the laptop of Helen with a chip arm64, at the right a server rack with a chip amd64. The image goes to the server, and the terminal of the server prints exec /usr/local/bin/python: exec format error, red cross. In sentence 2 a program as a plug with a shape, and two sockets with different shapes. In sentence 3 the names arm64 and amd64 stand at the chips. In sentence 4 the image gets the small label linux/arm64. In sentence 5 the label is marked: system and processor. Sentence 3: the same small order in the two forms, and the wrong processor does not know it.
 
 1. On her Mac, the image runs. On the server it does not start: exec format error.
 2. A program is made for one kind of processor, and there are two common kinds.
-3. The Mac of Helen has the kind arm64, and the server has the kind amd64.
-4. Docker builds for the computer on which it runs. So this image fits only the Mac.
-5. The system and the processor together are the platform, for example Linux with amd64.
+3. A program is a list of small orders, and each kind of processor knows only its own orders.
+4. The Mac of Helen has the kind arm64, and the server has the kind amd64.
+5. Docker builds for the computer on which it runs. So this image fits only the Mac.
+6. The system and the processor together are the platform, for example Linux with amd64.
 
 ### 19. One name for two processors
 

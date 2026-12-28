@@ -4,7 +4,7 @@
   var big = function (x, y, s, o, z, f) { return t.txt(x, y, s, o, Object.assign({ a: 'middle', s: 'font-size:' + (z || 26) + 'px;font-weight:700' }, f)); };
   var h1 = function (w) { return D.k('&lt;h1&gt;') + w + D.k('&lt;/h1&gt;'); };
 
-  S[14] = function () {
+  S[15] = function () {
     var ST = 40, Y = function (r) { return 170 + (r - 1) * ST; }, EW = 600, s = t.ide(96, 96, EW, 316, 'Dockerfile', { on: 0, now: ['1@order'] }), i;
     for (i = 1; i <= 5; i++) s += part('<text class="mono" x="140" y="' + (Y(i) + 7) + '" text-anchor="end" style="font-size:20px;fill:#6F7C96">' + i + '</text>', KP({ on: 0, now: [] }));
     s += part('<text class="mono" x="140" y="' + (Y(6) + 7) + '" text-anchor="end" style="font-size:20px;fill:#6F7C96">6</text>', KP({ on: 4, now: [], wait: '@after' }));
@@ -28,7 +28,7 @@
       if (n === 4) { var d = L(4, '@copy', 0); k.go('e14c', mv, [[0, [0, 0]], [d - 350, [0, 0]], [d, [0, ST]]]); k.go('e14f', mv, [[0, [0, 3 * ST]], [d - 350, [0, 3 * ST]], [d + 250, [0, 2 * ST]]]); k.go('g14f', mv, [[0, [0, -26]], [d, [0, -26]], [d + 500, [0, 0]]]); } }) };
   };
 
-  S[15] = function () {
+  S[16] = function () {
     k.dir = 'nailbox';
     var T = k.tt(96, 96, W, 290, 'Terminal', 0, 34, 70), C = k.run19(17.2), s = T.s + T.idle('1@builds');
     s += T.l(0, BLD, { on: 1, now: ['1@builds'], wait: '@builds' }) + T.l(2, k.bl(1, '2/5', 'WORKDIR /app', '0.0s'), { on: 1, now: [], wait: '@install' }) + T.l(3, k.bl(0, '3/5', 'COPY requirements.txt .', '0.0s'), { on: 1, now: ['3@copy'], wait: '@install' }) + T.l(4, k.bl(0, '4/5', PIP, '<tspan fill="#E9CF9A">13.9s</tspan>', 57 + 30), { on: 1, now: ['1@install', '3@steps'], wait: L(1, '@install', 0) + 300 }) + T.l(5, k.bl(0, '5/5', 'COPY . .', '1.0s'), { on: 3, now: ['3@after'], wait: '@after' }) + T.l(1, '[+] Building 17.2s', { on: 3, now: ['3@run'], wait: '@run' });
@@ -42,7 +42,7 @@
       ['list', 'libs', 'files'].forEach(function (q, i) { var P = [[124, 482], [354, 482], [124, 562]][i], F0 = [G.IX - P[0], G.y('good', q) - P[1]]; if (n === 4 && mv) { var a = L(4, '@results', 0) + i * 220; k.go('p15' + i, mv, [[0, F0, 0], [a, F0, 0], [a + 60, F0, 1], [a + 900, [0, 0], 1]]); } else k.go('p15' + i, false, [[0, [0, 0]]]); }); }) };
   };
 
-  S[16] = function () {
+  S[17] = function () {
     k.dir = 'nailbox';
     var T = k.tt(96, 96, W, 290, 'Terminal', 0, 34, 70), C = ['0.0 s', '0.2 s', '0.4 s', '0.6 s', '0.8 s', '1.1 s'], s = T.s + T.typ('t16', 0, BLD, { on: 1, now: ['1@good'], wait: 0 }, L(1, '@good', 0), 42);
     s += T.l(2, k.bl(1, '2/5', 'WORKDIR /app', '0.0s'), { on: 2, wait: '@list' }) + T.l(3, k.bl(1, '3/5', 'COPY requirements.txt .', '0.0s'), { on: 2, now: ['2@cached'], wait: '@step' }) + T.l(4, k.bl(1, '4/5', PIP, '0.0s'), { on: 3, now: ['3@cached'], wait: '@install' }) + T.l(5, k.bl(0, '5/5', 'COPY . .', '0.5s'), { on: 4, now: ['4@new'], wait: '@last' }) + T.l(1, '[+] Building 1.1s', { on: 5, now: ['5@second'], wait: '@second' });
@@ -58,7 +58,7 @@
   // a square code, only its look
   var qr = function (x, y, z) { var i, j, r = 9, s = '<g class="own"><rect x="' + (x - 10) + '" y="' + (y - 10) + '" width="' + (21 * z + 20) + '" height="' + (21 * z + 20) + '" rx="8" fill="#fff" stroke="#A9B9D6" stroke-width="1.600"/>', eye = function (a, b) { return '<path d="M' + (x + a * z) + ',' + (y + b * z) + ' h' + 7 * z + ' v' + 7 * z + ' h' + -7 * z + ' z m' + z + ',' + z + ' v' + 5 * z + ' h' + 5 * z + ' v' + -5 * z + ' z" fill="#1F2A44" fill-rule="evenodd"/><rect x="' + (x + (a + 2) * z) + '" y="' + (y + (b + 2) * z) + '" width="' + 3 * z + '" height="' + 3 * z + '" fill="#1F2A44"/>'; };
     for (j = 0; j < 21; j++) for (i = 0; i < 21; i++) { r = (r * 16807) % 2147483647; if ((i < 8 && j < 8) || (i > 12 && j < 8) || (i < 8 && j > 12)) continue; if (r % 100 < 48) s += '<rect x="' + (x + i * z) + '" y="' + (y + j * z) + '" width="' + z + '" height="' + z + '" fill="#1F2A44"/>'; } return s + eye(0, 0) + eye(14, 0) + eye(0, 14) + '</g>'; };
-  S[17] = function () {
+  S[18] = function () {
     k.dir = 'nailbox';
     var o = { on: 3, wait: '@builds' }, T = k.tt(96, 96, W, 290, 'Terminal', o, 34, 70), C = k.run19(8.9), s = '';
     s += k.card19(96, 96, W, 290, text(464, 214, 'Can Docker use an old install', { a: 'middle', s: 'font-size:33px;font-weight:700' }) + text(464, 258, 'by mistake?', { a: 'middle', s: 'font-size:33px;font-weight:700' }), { on: 0, off: '2@library', now: ['1@docker'] }) + big(464, 326, 'Not when the list changes', { on: 1, off: '2@library', wait: '@not' }, 29, { s: 'font-size:29px;font-weight:700;fill:#1F5B3E' });
@@ -71,7 +71,7 @@
     return { s: s, dy: 0, go: each(5, function (n, mv) { var e = C.length - 1; if (n < 4) k.rollTo('c17', e + 1, false, 0); else k.rollTo('c17', e + 1, mv && n === 4, n > 4 ? e : 0, n === 4 ? (mv ? k.keys19(C, L(4, '@new', 0), 2300) : [[0, e]]) : null); }) };
   };
 
-  S[18] = function () {
+  S[19] = function () {
     k.dir = 'nailbox';
     var A = { on: 0, off: 5 }, T = k.tt(96, 96, 640, 550, 'Terminal', { on: 0, off: 5 }, 45, 80), s = T.s + T.idle('2@lists'), RX = 760, RW = 424, ls = ['.env', '.git', '.venv', 'Dockerfile', 'app.py', 'page.html', 'requirements.txt'];
     s += T.l(0, '$ docker run --rm nailbox:1.0 ls -A', { on: 2, off: 5, now: ['2@lists'], wait: '@lists' });
@@ -93,7 +93,7 @@
     return { s: s, dy: 0, go: each(7, function (n, mv) { [0, 1, 2].forEach(function (i) { var id = 'x18' + i, E = [0, 146]; if (n === 6 && mv) { var a = L(6, '@keeps', 0) + i * 200; k.go(id, mv, [[0, [0, 0]], [a, [0, 0]], [a + 900, E]]); } else k.go(id, false, [[0, n > 5 ? E : [0, 0]]]); }); }) };
   };
 
-  S[19] = function () {
+  S[20] = function () {
     k.dir = 'nailbox';
     var T = k.tt(96, 96, 620, 320, 'Terminal', 0, 34, 72), s = T.s + T.idle('1@removes'), RX = 740, RW = 444;
     s += T.l(0, '$ docker rm -f nailbox', { on: 1, now: ['1@removes'], wait: '@removes' }) + T.l(1, 'nailbox', { on: 1, wait: '@old' }) + T.l(2, '$ docker run -d --name nailbox \\', { on: 1, now: ['1@starts'], wait: '@starts' }) + T.typ('t19', 3, '    -p 8000:8000 nailbox:1.1', { on: 1, now: ['1@version'], wait: '@starts' }, L(1, '@starts', 0) + 400, 42);

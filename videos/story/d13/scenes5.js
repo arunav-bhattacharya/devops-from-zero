@@ -7,11 +7,13 @@
   S[13] = function () {
     k.dir = DIR; var s = '', y = function (i) { return 520 + i * 38; }, W = 1088;
     s += csv(96, 130, 460, { on: 1, now: ['1@report'], wait: '@report' }, { on: 1, wait: '@appointments' });
-    s += d.bucket(880, 150, 270, 190, { on: 2, now: [], wait: '@bucket' }) + plate(880, 384, { on: 2, now: [], wait: '@name' }, { on: 3, off: 5, wait: '@number' });
-    s += t.txt(328, 366, 'A store for files, with a name', { on: 2, off: 3, wait: '@store' }, { a: 'middle', s: T26 }) + t.txt(328, 366, 'The number makes the name new', { on: 3, off: 5, wait: '@puts' }, { a: 'middle', s: T26 });
-    s += t.term(96, 456, W, 180, 'Terminal', { on: 0, now: [] }) + t.cmd(108, y(0), W - 24, '$ ', { on: 0, off: '4@variable', now: [] }) + t.cmd(108, y(0), W - 24, '$ export BUCKET=' + A.bucket, { on: 4, now: ['4@variable'], wait: '@variable' }) + t.cmd(108, y(1), W - 24, '$ aws s3 mb s3://$BUCKET', { on: 5, now: ['5@aws'], wait: '@aws' }) + t.cmd(108, y(2), W - 24, 'make_bucket: ' + A.bucket, { on: 5, now: [], wait: '@make' });
-    s += part('<g class="own">' + I.R(96, 344, 460, 88, 14, '#fff', '#8DA3C4', 2) + '</g><text class="mono" x="120" y="397" style="font-size:27px;font-weight:700">mb</text>' + text(190, 397, 'make bucket', { s: T26 }), KP({ on: 5, off: 6, now: [], wait: '@means' }));
-    s += part(k.known('cloud', 1146, 196, 60) + text(1184, 256, 'Internet', { a: 'end', s: 'font-weight:650' }), KP({ on: 6, wait: '@nobody' })) + t.ar('M1108,196 H1058', [1046, 196], { on: 6, now: [], wait: '@read' }, BAD, { a: 180 }) + part(k.xmark(1030, 196), KP({ on: 6, wait: '@read' })) + part(k.known('lock', 880, 250, 92, { c: OK }), KP({ on: 6, wait: '@closed' })) + k.duoI('lock', 96, 342, 460, 'Closed from the start', 'No public access', { on: 6, now: [], wait: '@closed' }, OK);
+    s += d.bucket(880, 150, 270, 190, { on: 2, now: [], wait: '@bucket' }) + plate(880, 384, { on: 2, now: [], wait: '@name' }, { on: 4, off: 6, wait: '@number' });
+    s += t.txt(328, 366, 'A store for files, with a name', { on: 2, off: 4, wait: '@store' }, { a: 'middle', s: T26 }) + t.txt(328, 366, 'The number makes the name new', { on: 4, off: 6, wait: '@puts' }, { a: 'middle', s: T26 });
+    s += t.term(96, 456, W, 180, 'Terminal', { on: 0, now: [] }) + t.cmd(108, y(0), W - 24, '$ ', { on: 0, off: '5@variable', now: [] }) + t.cmd(108, y(0), W - 24, '$ export BUCKET=' + A.bucket, { on: 5, now: ['5@variable'], wait: '@variable' }) + t.cmd(108, y(1), W - 24, '$ aws s3 mb s3://$BUCKET', { on: 6, now: ['6@aws'], wait: '@aws' }) + t.cmd(108, y(2), W - 24, 'make_bucket: ' + A.bucket, { on: 6, now: [], wait: '@make' });
+    s += part('<g class="own">' + I.R(96, 344, 460, 88, 14, '#fff', '#8DA3C4', 2) + '</g><text class="mono" x="120" y="397" style="font-size:27px;font-weight:700">mb</text>' + text(190, 397, 'make bucket', { s: T26 }), KP({ on: 6, off: 7, now: [], wait: '@means' }));
+    s += part(k.known('cloud', 1146, 196, 60) + text(1184, 256, 'Internet', { a: 'end', s: 'font-weight:650' }), KP({ on: 7, wait: '@nobody' })) + t.ar('M1108,196 H1058', [1046, 196], { on: 7, now: [], wait: '@read' }, BAD, { a: 180 }) + part(k.xmark(1030, 196), KP({ on: 7, wait: '@read' })) + part(k.known('lock', 880, 250, 92, { c: OK }), KP({ on: 7, wait: '@closed' })) + k.duoI('lock', 96, 342, 460, 'Closed from the start', 'No public access', { on: 7, now: [], wait: '@closed' }, OK);
+    // the web address of a bucket: its first part is the name
+    s += part('<text class="mono" x="328" y="414" text-anchor="middle" style="font-size:22px"><tspan style="font-weight:700;fill:#1F4FA0">name</tspan>.s3.eu-central-1.amazonaws.com</text>', KP({ on: 3, off: 5, now: ['3@address'], wait: '@part' }));
     return { s: s, dy: 0 };
   };
 

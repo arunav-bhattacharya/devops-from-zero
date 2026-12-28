@@ -30,26 +30,27 @@
 | 4 | One score for all players | Orchestra | 31 s |
 | 5 | The sign: I am ready | Orchestra | 38 s |
 | 6 | Five commands by hand |  | 36 s |
-| 7 | What is a Compose file? |  | 35 s |
-| 8 | What is a service? |  | 36 s |
-| 9 | The network comes by itself |  | 30 s |
-| 10 | One command starts all |  | 33 s |
-| 11 | What does depends_on do? |  | 33 s |
-| 12 | The evening before the demo |  | 32 s |
-| 13 | Started is not ready |  | 36 s |
-| 14 | What is a health check? |  | 31 s |
-| 15 | The answer must be PONG |  | 40 s |
-| 16 | The app waits for healthy |  | 35 s |
-| 17 | First healthy, then the app |  | 30 s |
-| 18 | What is a restart policy? |  | 41 s |
-| 19 | The app must ask again |  | 34 s |
-| 20 | Down, and down with minus v |  | 31 s |
-| 21 | All parts in one picture |  | 32 s |
-| 22 | When is Compose enough? |  | 35 s |
-| 23 | Dos and don’ts |  | 36 s |
-| 24 | Ten o'clock again |  | 32 s |
+| 7 | How do you write it for a program? |  | 48 s |
+| 8 | What is a Compose file? |  | 35 s |
+| 9 | What is a service? |  | 43 s |
+| 10 | The network comes by itself |  | 30 s |
+| 11 | One command starts all |  | 33 s |
+| 12 | What does depends_on do? |  | 33 s |
+| 13 | The evening before the demo |  | 32 s |
+| 14 | Started is not ready |  | 36 s |
+| 15 | What is a health check? |  | 31 s |
+| 16 | The answer must be PONG |  | 40 s |
+| 17 | The app waits for healthy |  | 35 s |
+| 18 | First healthy, then the app |  | 30 s |
+| 19 | What is a restart policy? |  | 41 s |
+| 20 | The app must ask again |  | 34 s |
+| 21 | Down, and down with minus v |  | 31 s |
+| 22 | All parts in one picture |  | 32 s |
+| 23 | When is Compose enough? |  | 35 s |
+| 24 | Dos and don’ts |  | 36 s |
+| 25 | Ten o'clock again |  | 32 s |
 
-Total: about 14:03.
+Total: about 14:58.
 
 ### 1. Started, and not there
 
@@ -127,11 +128,24 @@ Total: about 14:03.
 7. The order is important, and each option is important.
 8. And all this is only in the head of Kate.
 
-### 7. What is a Compose file?
+### 7. How do you write it for a program?
+
+**Picture:** An editor with a very small file, large. Sentence 2: tool: hammer, with the marks name, colon, value. 3: a second line, price: 12. 4: two tools with their prices under them. 5: the two spaces before price are marked. 6: a list of colours, each entry with a dash. 7: the name YAML, and a person and a program that read the same file. 8: one line with a wrong space, red, and the message of Compose.
+
+1. Kate wants all this out of her head, and into a file. But a program must read it too.
+2. So the file needs a fixed form. Start with one tool: a name, then a colon, then the value.
+3. The tool is a hammer. The next line says that its price is twelve euros.
+4. Now two tools and two prices. Which price belongs to the saw? The spaces show it.
+5. Price stands two spaces further in, so it belongs to the name above it.
+6. And for a list, each entry begins with a dash. This hammer comes in red and in blue.
+7. This form of text is called YAML. A person can read it, and a program can read it too.
+8. But each space counts. With one wrong space, the program refuses the file.
+
+### 8. What is a Compose file?
 
 **Picture:** An editor with the file compose.yaml, still almost empty. At "services" the line "services:" comes, at "volumes" the lines "volumes:" and "  orders:". The second command of step 6 stands small at the side and gets a tick at "replaces". Then the file lies in a folder beside app.py and Dockerfile, with the sign of Git, and three laptops of the team get the same file. At the last sentence: the file, an arrow to the sign of Docker Compose, an arrow to Docker.
 
-1. What if all this stands in one file? This is the Compose file: compose dot yaml.
+1. Now the shop. All of it stands in one file, the Compose file: compose dot yaml.
 2. You do not write steps in it. You write what must be there.
 3. Kate begins with two large parts: services, and volumes.
 4. Under volumes stands one name: orders. This line replaces her second command.
@@ -139,19 +153,20 @@ Total: about 14:03.
 6. So each person in the team gets the same shop, and sees each change of it.
 7. Docker Compose is the program that reads this file and gives the orders to Docker.
 
-### 8. What is a service?
+### 9. What is a service?
 
-**Picture:** The same editor, larger. The service web comes line by line: build: ., ports: - "8000:8000", environment: REDIS_HOST: redis. Then the service redis: image: redis:8.10.3, command: redis-server --appendonly yes, volumes: - orders:/data. Each line gets blue at its word, and at the right the same part gets blue: the container web, its door 8000, the container redis, the join to the volume. Do not show depends_on now.
+**Picture:** The same editor, larger. The service web comes line by line: build: ., ports: - "8000:8000", environment: REDIS_HOST: redis. Then the service redis: image: redis:8.10.3, command: redis-server --appendonly yes, volumes: - orders:/data. Each line gets blue at its word, and at the right the same part gets blue: the container web, its door 8000, the container redis, the join to the volume. Do not show depends_on now. Sentence 3: a card tells the two meanings of the word service.
 
 1. And what stands under services? One entry for each container.
 2. Such an entry is a service: a name, and all that this container needs.
-3. The first service is web, the app. The line build says: make the image from this folder.
-4. The line ports opens port eight thousand, so that a browser can reach the shop.
-5. The second service is redis. It takes a finished image, with an exact version.
-6. Its line volumes puts the volume orders at the folder slash data.
-7. So each option of the two long commands is a line in the file now.
+3. On a Linux server, a service was a program that always runs. Here, it is an entry in the file.
+4. The first service is web, the app. The line build says: make the image from this folder.
+5. The line ports opens port eight thousand, so that a browser can reach the shop.
+6. The second service is redis. It takes a finished image, with an exact version.
+7. Its line volumes puts the volume orders at the folder slash data.
+8. So each option of the two long commands is a line in the file now.
 
-### 9. The network comes by itself
+### 10. The network comes by itself
 
 **Picture:** The five commands as five small cards; four have a tick, the card "network" has none. At "makes" a frame opens around the two containers, with the name nailbox_default, and the card gets its tick. At "address" the name "redis" stands on the container redis, and a paper "redis?" goes from web to redis. At "project" a thin line goes around all: network, two containers, volume, with the name nailbox. The names come: nailbox-web-1, nailbox-redis-1, nailbox_default, nailbox_orders, with the first word in blue.
 
@@ -162,7 +177,7 @@ Total: about 14:03.
 5. All that Compose makes from one file is a project. Here the project is nailbox.
 6. Its name stands in front of each thing, so two projects on one laptop do not mix.
 
-### 10. One command starts all
+### 11. One command starts all
 
 **Picture:** The terminal, folder nailbox. typed: docker compose up -d. The rows come one after the other, each with a green tick: Image nailbox-web Built, Network nailbox_default Created, Volume nailbox_orders Created, Container nailbox-redis-1 Started, Container nailbox-web-1 Started; at the right each thing comes at its row. Then docker compose ps with two rows, Up. Then curl localhost:8000 and "Nailbox, tools: 3, orders: 0" in green. At "again" the same command: Running, Running. At "replaces" only the container web changes to a new one.
 
@@ -174,7 +189,7 @@ Total: about 14:03.
 6. When she types the same command again, nothing changes, because all is there already.
 7. When she changes one service in the file, Compose replaces only its container.
 
-### 11. What does depends_on do?
+### 12. What does depends_on do?
 
 **Picture:** The editor with the service web. At "wrote" the two lines come in blue: depends_on: and - redis. At the right two containers and a small road from redis to web: redis starts (light), then web. At "care" a lens on redis: the box is light, but in it the program Redis has a question mark. The sign "container runs" with a tick, the sign "can answer" with an empty place.
 
@@ -186,7 +201,7 @@ Total: about 14:03.
 6. Nobody asks this program if it can answer.
 7. For one month, this was enough: with a few orders, Redis was ready at once.
 
-### 12. The evening before the demo
+### 13. The evening before the demo
 
 **Picture:** The office in the evening, the terminal. The command docker compose run --rm web python fill.py, and its answer orders: 2000000. At the right a third small container comes, writes a stream of papers into redis, and goes away. The volume gets full. The number grows from 0 to 2,000,000. The page: Nailbox, tools: 3, orders: 2000000, green. Then docker compose down: the containers and the frame go, the full volume stays.
 
@@ -198,7 +213,7 @@ Total: about 14:03.
 6. All looks good, because Redis runs already, with all orders in its memory.
 7. Then she types docker compose down, and goes home.
 
-### 13. Started is not ready
+### 14. Started is not ready
 
 **Picture:** One line of time from 0 to 10 seconds, over the full width, with two lanes. Lane redis: at 0 "started", then a blue bar "reads two million orders" that grows until 8, then a green point "ready". Lane web: at 1 a small point "started", a question to redis, the answer "loading", and a red cross "ended". After 8 the lane web stays empty. At "gap" a bracket from 0 to 8: "started" at the left, "ready" at the right. At the last sentence the bar gets very short, and the cross goes away. Small note: measured on one laptop.
 
@@ -210,7 +225,7 @@ Total: about 14:03.
 6. So started and ready are two different moments, and the gap grows with the data.
 7. With little data on a laptop, nobody sees this gap.
 
-### 14. What is a health check?
+### 15. What is a health check?
 
 **Picture:** The container redis, large and open at the side, with the program Redis in it. A small hand of Docker puts a card "check" into the container, and it comes back with a number. A clock ticks: each 2 seconds one card. The numbers stand in a row: 1, 1, 1, 0. Over the container the state changes: "starting" (blue), at the 0 "healthy" (green). At "unhealthy" a second small container beside it: 1, 1, 1 and the state "unhealthy" (red).
 
@@ -222,7 +237,7 @@ Total: about 14:03.
 6. After the first zero, the state is healthy.
 7. And after too many bad answers in a row, the state is unhealthy.
 
-### 15. The answer must be PONG
+### 16. The answer must be PONG
 
 **Picture:** The terminal: docker compose exec redis redis-cli ping, the answer (error) LOADING Redis is loading the dataset in memory in red, then echo $? and 0, also marked in red. At the right the check card with 0 goes to Docker, Docker gives a green "healthy" too early, web starts and ends: red cross. Then the line of the check in two parts: redis-cli ping | grep PONG. At "grep" the answer LOADING goes into grep and a 1 comes out; then PONG goes in and a 0 comes out, green.
 
@@ -235,7 +250,7 @@ Total: about 14:03.
 7. So Kate adds a second program: grep. It looks for the word pong.
 8. If the word is not there, grep ends with one, and Docker continues to ask.
 
-### 16. The app waits for healthy
+### 17. The app waits for healthy
 
 **Picture:** The editor with compose.yaml. First the service web: the line "- redis" under depends_on goes away, and redis: with condition: service_healthy comes in blue. Then the service redis: the block healthcheck with test, interval: 2s, timeout: 3s, retries: 30, one line at each word. At the right the road from redis to web has a gate now, and the gate has a lamp "healthy", still dark. At "more" a red stop sign "unhealthy" at the gate, web is not started.
 
@@ -247,7 +262,7 @@ Total: about 14:03.
 6. If Redis needs more, Compose stops, and says that the container is unhealthy.
 7. Then Kate sees a clear error, and the reason.
 
-### 17. First healthy, then the app
+### 18. First healthy, then the app
 
 **Picture:** The terminal: docker compose down, then docker compose up -d. The row "Container nailbox-redis-1" says Waiting, with a clock from 0 to 9 s, then Healthy 9.1s in green. Only then the row "Container nailbox-web-1" says Started 9.2s. At the right the check gives 1, 1, 1, 0, the lamp at the gate gets green, the gate opens, and web starts and gets the catalogue. Then curl localhost:8000: Nailbox, tools: 3, orders: 2000000, green.
 
@@ -259,7 +274,7 @@ Total: about 14:03.
 6. The page opens, with all two million orders.
 7. The start takes eight seconds longer, and it is a start that works.
 
-### 18. What is a restart policy?
+### 19. What is a restart policy?
 
 **Picture:** The terminal: docker compose exec redis redis-cli shutdown, then docker compose ps -a: redis Exited (0) 1 second ago, web Up. The container redis goes dark, and Compose (a small card) is gone from the picture. At "policy" the editor: the line restart: unless-stopped comes under redis in blue, then under web. At "Engine" the sign of Docker stands under the two containers, and an arrow in a circle goes from Docker to redis: ended, started again. At "herself" a hand stops redis, and the arrow stays still.
 
@@ -272,7 +287,7 @@ Total: about 14:03.
 7. This is the work of Docker Engine, the program behind all containers.
 8. She gives this line to the two services.
 
-### 19. The app must ask again
+### 20. The app must ask again
 
 **Picture:** The terminal: docker compose up -d, then docker compose exec redis redis-cli shutdown, then curl localhost:8000 with "no database at redis" (red). At the right redis goes dark, Docker starts it again at once, and its bar fills. Web stays light all the time; its question goes to redis and comes back empty. The bar is full, the next question gets its answer: curl localhost:8000, Nailbox, tools: 3, orders: 2000000 (green).
 
@@ -284,7 +299,7 @@ Total: about 14:03.
 6. Some seconds later the page is back, and Kate typed nothing.
 7. So the file protects the start. After the start, the app must protect itself.
 
-### 20. Down, and down with minus v
+### 21. Down, and down with minus v
 
 **Picture:** The terminal at the left, the shop at the right. docker compose down: web, redis and the frame of the network go, each with its row (Removed). The volume nailbox_orders stays, green, with the number 2,000,000. Then docker compose up -d, and the number is on the page again. Then docker compose down -v: the same rows, and one more in red: Volume nailbox_orders Removed. The volume falls into a bin, and the number goes to 0.
 
@@ -296,7 +311,7 @@ Total: about 14:03.
 6. For a test this is good, because each test must start empty.
 7. For data that you need, never type it.
 
-### 21. All parts in one picture
+### 22. All parts in one picture
 
 **Picture:** One big map with three fields, from left to right: "The file" (compose.yaml with service web, service redis, health check, start order), "Run" (the frame nailbox_default with the container web and the container redis, a gate between them), "Keep" (the volume nailbox_orders). The camera goes from field to field. Each part gets blue at its sentence. The check card goes to redis and comes back with 0, the gate opens, web asks "redis?". Docker Engine stands below the two containers, with the arrow in a circle.
 
@@ -308,7 +323,7 @@ Total: about 14:03.
 6. Docker Engine looks after the two containers, and starts them again when they end.
 7. And the volume keeps the orders, when all the others go.
 
-### 22. When is Compose enough?
+### 23. When is Compose enough?
 
 **Picture:** Three questions from top to bottom, and at the right of each one what to use: one container and the line docker run; two containers and compose.yaml; three racks and the sign of Kubernetes. At "laptop" three small signs under the second line: a laptop, a pipeline, one server.
 
@@ -320,7 +335,7 @@ Total: about 14:03.
 6. Then Compose is not enough, because it knows only one computer.
 7. A system such as Kubernetes uses many servers, and it needs much more work.
 
-### 23. Dos and don’ts
+### 24. Dos and don’ts
 
 **Picture:** Two columns: three things to do in green, three things not to do in red, each with its reason. Each line comes at its sentence.
 
@@ -332,7 +347,7 @@ Total: about 14:03.
 6. Do not open the port of the database, because only the app talks to it.
 7. And do not type minus v from habit, because it deletes your data.
 
-### 24. Ten o'clock again
+### 25. Ten o'clock again
 
 **Picture:** Kate at her desk again, with the video call. The terminal: docker compose up -d, redis Waiting for some seconds, then Healthy, then web Started. The shared browser shows the shop: Nailbox, tools: 3, orders: 2000000, in green, and the customer smiles. Then the claim, large. At "Now" the terminal: grep -A 3 depends_on compose.yaml, with its four lines; condition: service_healthy gets a green tick.
 

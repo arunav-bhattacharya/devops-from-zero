@@ -25,7 +25,7 @@
 | Step | Title | View | About |
 |---|---|---|---|
 | 1 | The key on the public page |  | 47 s |
-| 2 | What is an access key? |  | 35 s |
+| 2 | What is an access key? |  | 46 s |
 | 3 | First, delete the key |  | 41 s |
 | 4 | The master key and the guest | A hotel | 35 s |
 | 5 | The card of a worker | A hotel | 41 s |
@@ -34,9 +34,9 @@
 | 8 | An alarm that comes late |  | 31 s |
 | 9 | A normal user for each day |  | 32 s |
 | 10 | She signs in from the terminal |  | 43 s |
-| 11 | Who am I? |  | 32 s |
+| 11 | Who am I? |  | 43 s |
 | 12 | What is on the disk now? |  | 34 s |
-| 13 | What is a bucket? |  | 36 s |
+| 13 | What is a bucket? |  | 41 s |
 | 14 | The report and its old version |  | 32 s |
 | 15 | Share one file for five minutes |  | 38 s |
 | 16 | What is a policy? |  | 38 s |
@@ -48,7 +48,7 @@
 | 22 | Dos and don’ts |  | 35 s |
 | 23 | Your turn |  | 35 s |
 
-Total: about 14:00.
+Total: about 14:29.
 
 ### 1. The key on the public page
 
@@ -65,14 +65,16 @@ Total: about 14:00.
 
 ### 2. What is an access key?
 
-**Picture:** The editor with report-with-key.sh, title "report.sh", at the left: seven lines. At "line four" the line with AKIAIOSFODNN7EXAMPLE is marked, with the label "ID". At "secret" line 5 is marked, with the label "secret". At the right a request, a small paper, gets a signature at "signs" and goes to a gate with the name AWS. At "signature" the gate looks only at the signature: tick. At "stranger" the same paper with the same signature comes from a second laptop with no name, and it gets the same tick, in red. At "no end" a calendar beside the key turns page after page, and the key stays bright.
+**Picture:** The editor with report-with-key.sh, title "report.sh", at the left: seven lines. At "line four" the line with AKIAIOSFODNN7EXAMPLE is marked, with the label "ID". At "secret" line 5 is marked, with the label "secret". At the right a request, a small paper, gets a signature at "signs" and goes to a gate with the name AWS. At "signature" the gate looks only at the signature: tick. At "stranger" the same paper with the same signature comes from a second laptop with no name, and it gets the same tick, in red. At "no end" a calendar beside the key turns page after page, and the key stays bright. Sentence 4: a number, def2...b8, goes with the request to AWS. Sentence 5: in AWS stand two rows, the number from Kate and the number that AWS calculates, and they are equal.
 
 1. Kate is an engineer of Practice Desk. She opens the script again, and looks at line four.
 2. An access key has two parts: an ID in line four, and a secret in line five.
 3. The ID is like a user name. With the secret, the script signs each request to the cloud.
-4. AWS checks this signature. It does not see who holds the key.
-5. So the key works for Kate, and it works in the same way for a stranger.
-6. And a key like this has no end. It works until somebody deletes it.
+4. To sign means: it calculates a number from the request and the secret, and sends it too.
+5. AWS has the same secret. It calculates the number again, and compares the two.
+6. They are equal, so AWS says yes. It does not see who holds the key.
+7. So the key works for Kate, and it works in the same way for a stranger.
+8. And a key like this has no end. It works until somebody deletes it.
 
 ### 3. First, delete the key
 
@@ -168,14 +170,16 @@ Total: about 14:00.
 
 ### 11. Who am I?
 
-**Picture:** The terminal, folder practice-desk-access. At "export" the command: export AWS_PROFILE=learn. typed: aws sts get-caller-identity. Then the real answer, five lines: { UserId, Account 123456789012, Arn arn:aws:iam::123456789012:user/kate }. At "Account" this line is marked, at "kate" the end of the line Arn is marked in green. At "root" beside it a small line in red: arn:aws:iam::123456789012:root, with a cross.
+**Picture:** The terminal, folder practice-desk-access. At "export" the command: export AWS_PROFILE=learn. typed: aws sts get-caller-identity. Then the real answer, five lines: { UserId, Account 123456789012, Arn arn:aws:iam::123456789012:user/kate }. At "Account" this line is marked, at "kate" the end of the line Arn is marked in green. At "root" beside it a small line in red: arn:aws:iam::123456789012:root, with a cross. Sentence 4: a card says what STS is. Sentence 6: a card says what ARN means, beside the line Arn.
 
 1. Which account does this terminal use now? Kate asks before she changes something.
 2. First she chooses the profile for this terminal: export, AWS profile, learn.
 3. Then she types: aws, S T S, get caller identity. In simple words: who am I?
-4. The line Account shows the number of the account. It is the one for tests.
-5. The line Arn is the full name of the user, and it ends with kate.
-6. If it ends with root, she stops, and signs in again as kate.
+4. S T S means security token service. It gives out short keys, and it knows who has them.
+5. The line Account shows the number of the account. It is the one for tests.
+6. A R N means Amazon resource name. Each thing in AWS has such a full name.
+7. This Arn is the name of the user, and it ends with kate.
+8. If it ends with root, she stops, and signs in again as kate.
 
 ### 12. What is on the disk now?
 
@@ -190,14 +194,15 @@ Total: about 14:00.
 
 ### 13. What is a bucket?
 
-**Picture:** At "report" a small file 2026-11-06.csv with its two lines: date,appointments,missed / 2026-11-06,1520,12. At "store" a large bucket sign comes with the name practice-desk-reports-123456789012. At "number" the last twelve digits are marked. The terminal: export BUCKET=practice-desk-reports-123456789012, then at "M B" aws s3 mb s3://$BUCKET and its answer make_bucket: practice-desk-reports-123456789012. At "closed" a green lock on the bucket, and an arrow from the internet stops there.
+**Picture:** At "report" a small file 2026-11-06.csv with its two lines: date,appointments,missed / 2026-11-06,1520,12. At "store" a large bucket sign comes with the name practice-desk-reports-123456789012. At "number" the last twelve digits are marked. The terminal: export BUCKET=practice-desk-reports-123456789012, then at "M B" aws s3 mb s3://$BUCKET and its answer make_bucket: practice-desk-reports-123456789012. At "closed" a green lock on the bucket, and an arrow from the internet stops there. Sentence 3: the web address of a bucket, and its first part is the name.
 
 1. Now the script needs its data. Each day, Practice Desk writes a report about its appointments.
 2. A good place for it is a bucket. A bucket is a store for files, and it has a name.
-3. Usually, two buckets in AWS cannot have the same name. So Kate puts the account number into it.
-4. She keeps this long name in a variable, BUCKET.
-5. Then she types: aws, S three, M B. The service is S three, and M B means make bucket.
-6. A new bucket is closed. Nobody on the internet can read it, until somebody opens it.
+3. The name is a part of a web address, so usually two buckets cannot have the same one.
+4. So Kate puts the account number into it, because no other account has this number.
+5. She keeps this long name in a variable, BUCKET.
+6. Then she types: aws, S three, M B. S three is the storage service, and M B means make bucket.
+7. A new bucket is closed. Nobody on the internet can read it, until somebody opens it.
 
 ### 14. The report and its old version
 

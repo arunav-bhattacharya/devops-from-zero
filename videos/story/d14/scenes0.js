@@ -17,13 +17,13 @@
   };
   var body = function (b, T) {
     var x = b.x, y = b.y, w = b.w;
-    return T.t(x, y - 4, 'Firewall rule', 26, { b: 2 }) + T.line('r1', x, y + 38, w, 'SSH, port', '22') + T.line('r2', x, y + 92, w, 'From', '0.0.0.0/0') + T.line('u1', x, y + 164, w, 'User', 'test') + T.line('u2', x, y + 218, w, 'Password', 'test')
-      + T.note('nt', x, y + 164, w, ['Close the port: later'], '') + T.sum('su', x, y + 230, w, 'Practice Desk, one page', '20 seconds', { bad: 1 }) + T.line('cp', x, y + 344, w, 'Processor', '100%', { bad: 1 }) + T.line('sp', x, y + 398, w, 'Program', 'unknown', { bad: 1 });
+    return T.t(x, y - 4, 'Firewall rule', 26, { b: 2 }) + T.line('r1', x, y + 38, w, 'SSH, port', '22') + T.line('r2', x, y + 92, w, 'From', 'All addresses') + T.line('u1', x, y + 164, w, 'User', 'test') + T.line('u2', x, y + 218, w, 'Password', 'test')
+      + T.note('nt', x, y + 164, w, ['Close the port: later'], '') + T.sum('su', x, y + 230, w, 'Practice Desk, one page', '20 seconds', { bad: 1 }) + T.line('cp', x, y + 344, w, 'Work of the server', '100%', { bad: 1 }) + T.line('sp', x, y + 398, w, 'Program', 'unknown', { bad: 1 });
   };
   sc = k.scr({ id: 'o1', open: 1, pair: 'emma-office', clean: 1, tag: 'Emma, engineer', title: 'Server', sad: [4, '@twenty'], three: [5, '@stranger'], off: [7, '@server'], ray: [1, '@opens'], x: 420, wide: 330, panelWidth: 345, shift: { x: 96 }, fade: 560,
     cue: { want: ['Open five minutes', [1, '@five']], got: ['Open six months', [4, '@half']] }, panel: panel, body: body });
   sc.play('r1', { in: 1 }, [[1, '@door']]); sc.play('r2', { in: 1 }, [[1, '@full']]); sc.play('u1', { in: 1 }, [[2, '@test'], [3, '@forgets', { o: 0 }, 180]]); sc.play('u2', { in: 1 }, [[2, '@password'], [3, '@forgets', { o: 0 }, 180]]);
-  sc.play('nt', { in: 1 }, [[3, '@forgets+260']]); sc.play('su', { in: 1 }, [[4, '@pages']]); sc.play('cp', { in: 1 }, [[5, '@full']]); sc.play('sp', { in: 1 }, [[5, '@strange']]);
+  sc.play('nt', { in: 1 }, [[3, '@forgets+260']]); sc.play('su', { in: 1 }, [[4, '@pages']]); sc.play('cp', { in: 1 }, [[5, '@hard']]); sc.play('sp', { in: 1 }, [[5, '@strange']]);
   [[null, [5, '@guessed']], [[5, '@guessed'], [6, '@log']], [[6, '@log'], [7, '@server']], [[7, '@server'], null]].forEach(function (q, i) { sc.play('h' + i, q[0] ? { o: 0 } : {}, (q[0] ? [[q[0][0], q[0][1], { o: 1 }, 260, -180]] : []).concat(q[1] ? [[q[1][0], q[1][1], { o: 0 }, 180]] : [])); });
   [0, 1, 2].forEach(function (r) { sc.play('p' + r, {}, [[7, '@server', { o: 0 }, 200]]); });
   sc.play('hs', {}, []); sc.play('d0', {}, [[5, '@password', { o: 0 }, 160]]); sc.play('d1', { o: 0 }, [[5, '@password', { o: 1 }, 160], [7, '@server', { o: 0 }, 160]]); sc.play('dn', {}, [[7, '@server', { o: 0 }, 160]]); sc.play('dw', { o: 0 }, [[7, '@no', { o: 1 }, 220]]);

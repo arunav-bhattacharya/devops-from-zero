@@ -6,7 +6,7 @@
   var engine = function (word, o) { return part('<rect class="hl" x="497" y="446" width="108" height="118" rx="16"/><rect class="own" x="502" y="451" width="98" height="108" rx="13" fill="#fff" stroke="#A9BCDA" stroke-width="1.600"/>' + k.whale(551, 492, 58) + text(551, 546, word, { a: 'middle', s: T20 }), KP(o)); };
   var again = function (o) { return t.ar('M551,570 V600 H600', [612, 600], Object.assign({ now: [] }, o), GREEN, { w: 4, k: 1.4 }) + part(k.known('restart', 551, 602, 40, { c: '#3F8F5F' }), KP(Object.assign({ now: [] }, o))); };
 
-  S[18] = function () {
+  S[19] = function () {
     var T = k.T21({ off: '4@case' }), C = '4@case', s = T.s + T.idle('2@tells'), W = k.world('A');
     s += T.l(0, '$ docker compose exec redis redis-cli shutdown', { on: 2, off: C, now: ['2@shut'], wait: '@tells' }) + T.l(1, '$ docker compose ps -a', { on: 2, off: C, now: ['2@container'], wait: '@container' }) + T.l(2, 'NAME            SERVICE STATUS', { on: 2, off: C, wait: '@exits' }) + T.l(3, 'nailbox-redis-1 redis   ' + k.rd('Exited (0) 1 second ago'), { on: 2, off: C, now: ['2@exits'], wait: '@exits' }, 1) + T.l(4, 'nailbox-web-1   web     ' + k.gd('Up 5 seconds'), { on: 2, off: C, wait: '@exits' });
     var E = k.ed(96, 96, 728, 262, { on: 4, now: [], wait: '@case' }, 30); s += E.s; [[2, '  web:', ['8@two']], ['', '     ...'], [11, '    restart: unless-stopped', ['8@two']], [13, '  redis:', ['4@service']], ['', '     ...'], [23, '    restart: unless-stopped', ['4@restart', '5@unless']]].forEach(function (q, i) { s += E.l(i, q[0], q[1], i === 2 ? { on: 8, now: q[2], wait: '@line' } : i === 5 ? { on: 4, now: q[2], wait: '@restart#2' } : { on: 4, now: q[2] || [], wait: '@case' }, i === 2 || i === 5 ? 'add' : 0); });
@@ -18,7 +18,7 @@
     return { s: s, dy: 0 };
   };
 
-  S[19] = function () {
+  S[20] = function () {
     var T = k.T21(), s = T.s + T.idle('1@starts'), W = k.world('A'), BW = 222;
     s += T.l(0, '$ docker compose up -d', { on: 1, now: ['1@starts'], wait: '@starts' }) + T.l(1, k.up('Container', 'nailbox-web-1', 'Started', '7.0s'), { on: 1, wait: '@file' }) + T.l(2, '$ docker compose exec redis redis-cli shutdown', { on: 1, now: ['1@shuts'], wait: '@shuts' }) + T.l(3, '$ curl localhost:8000', { on: 3, now: ['3@page'], wait: 0 }) + T.l(4, k.rd('no database at redis'), { on: 3, now: ['3@no'], wait: '@no' }, 1) + T.l(5, '$ curl localhost:8000', { on: 6, now: ['6@page'], wait: '@later' }) + T.l(6, k.gd('Nailbox, tools: 3, orders: 2000000'), { on: 6, now: ['6@back'], wait: '@back' });
     s += k.duos(RX, 100, RW, [['redis', 'Redis goes down', 'One more time', 1, '@shuts', '@down'], ['whale', 'Docker starts it', 'Redis reads again', 2, '@docker', '@read'], [0, 'Some bad seconds', 'No orders on the page', 3, '@seconds', '@no', 'bad'], [0, 'No start order now', 'The app runs already', 4, '@order', '@already'], ['nailbox', 'The app asks again', 'At each request', 5, '@app', '@request'], [0, 'The page is back', 'Kate typed nothing', 6, '@page', '@nothing', 'ok']], 7);
@@ -36,7 +36,7 @@
     }) };
   };
 
-  S[20] = function () {
+  S[21] = function () {
     var T = k.T21(), s = T.s + T.idle('1@stops'), W = k.world('A'), M = '3@morning', V4 = '4@option', BX = 1104, BY = 358, VC = [W.q.VOL[0] + 119, W.q.VOL[1] + 110], OFF = [BX - VC[0], BY - 58 - VC[1]];
     var rows = function (on, off, w, i0) { return T.l(1, k.up('Container', 'nailbox-web-1', 'Removed', on === 2 ? '0.2s' : '0.2s'), { on: on, off: off, now: on === 2 ? ['2@containers'] : [], wait: w }) + T.l(2, k.up('Container', 'nailbox-redis-1', 'Removed', on === 2 ? '1.1s' : '1.3s'), { on: on, off: off, now: on === 2 ? ['2@containers'] : [], wait: w }) + T.l(3, k.up('Network', 'nailbox_default', 'Removed', on === 2 ? '0.2s' : '0.3s'), { on: on, off: off, now: on === 2 ? ['2@network'] : [], wait: on === 2 ? '@network' : w }); };
     s += T.l(0, '$ docker compose down', { on: 1, off: V4, now: ['1@docker'], wait: '@stops' }) + rows(2, V4, '@removes') + T.l(4, '$ docker compose up -d', { on: 3, off: V4, now: ['3@docker'], wait: '@morning' }) + T.l(5, '$ curl localhost:8000', { on: 3, off: V4, wait: '@brings' }) + T.l(6, k.gd('Nailbox, tools: 3, orders: 2000000'), { on: 3, off: V4, now: ['3@orders'], wait: '@brings' });
@@ -58,7 +58,7 @@
     }) };
   };
 
-  S[21] = function () {
+  S[22] = function () {
     var s = '', F = [96, 98, 356, 548], R = [496, 98, 420, 548], V = [944, 98, 240, 548], X = 706, y0 = 156;
     var field = function (b, name, i, now) { return part('<rect class="hl" x="' + (b[0] - 7) + '" y="' + (b[1] - 7) + '" width="' + (b[2] + 14) + '" height="' + (b[3] + 14) + '" rx="24"/><rect class="own" x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '" rx="18" fill="' + ['#F7F8FB', '#F0F5FD', '#F6F3FC'][i] + '" stroke="' + ['#A9B5CD', '#8DA9DC', '#B8ABDD'][i] + '" stroke-width="2"/>' + text(b[0] + 20, b[1] + 36, name, { s: 'font-size:26px;font-weight:700' }), KP({ on: 1, now: now, wait: 0 })); };
     s += field(F, 'The file', 0, ['2@file', '3@file']) + field(R, 'Run', 1, []) + field(V, 'Keep', 2, []);

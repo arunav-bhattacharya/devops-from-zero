@@ -41,7 +41,18 @@ A program needs more than its code. Compare these four things too:
 
 Can you give the server a new Python? Do not replace the one of Ubuntu. Programs of Ubuntu need it, for example `unattended-upgrades`, which installs security updates. You can install a second Python beside it, but you must do this again on each server."""
 
-S2 = """A container is a normal process of Linux, and the kernel gives it its own view of the computer. We compared a process on the laptop with a process in a container:
+S2 = """A program cannot open a file by itself. It must ask the kernel, because the processor lets only the kernel use the disk and the network. Such a question is a system call. So the kernel can give two processes two answers to the same question. Try it with one path and two images:
+
+```text
+$ docker run --rm python:3.10-slim /usr/local/bin/python3 --version
+Python 3.10.22
+$ docker run --rm python:3.14-slim /usr/local/bin/python3 --version
+Python 3.14.11
+```
+
+The path is the same, and the kernel is the same. Only the folder in which the kernel looks is different. This is the wall.
+
+A container is a normal process of Linux, and the kernel gives it its own view of the computer. We compared a process on the laptop with a process in a container:
 
 | Question | On the laptop | In a container |
 |---|---|---|
@@ -54,7 +65,7 @@ The number of a process is its PID. The first process in a container always has 
 
 Two functions of the Linux kernel make this possible. Namespaces give the process its own view: files, processes, network, name. Control groups (cgroups) can limit its memory and its processor time.
 
-A virtual machine is different:
+A virtual machine is different. It is a program that plays a full computer, with a processor, a disk and a kernel of its own:
 
 | | Container | Virtual machine |
 |---|---|---|
@@ -62,7 +73,7 @@ A virtual machine is different:
 | Start | 0.4 to 0.7 seconds in our runs | It starts a full system first |
 | Walls | Good, but all containers share one kernel | Stronger |
 
-An image is the package that a container starts from. Its name has three parts:
+An image is the package that a container starts from. It is not the image of a server from [the lesson about AWS](#d14). That one is a full disk with a kernel. This one has only the files of one program, and no kernel. Its name has three parts:
 
 ```text
 python:3.14-slim
@@ -303,27 +314,27 @@ SECTIONS = [
      "q": "The tests were green. Why did the server refuse the same code?",
      "next": "Can the program take its own Python with it?",
      "refs": [docs("Python: datetime.UTC, added in version 3.11", "https://docs.python.org/3/library/datetime.html#datetime.UTC"), docs("Ubuntu 22.04: the package python3", "https://packages.ubuntu.com/jammy/python3")]},
-    {"h": "What a container is", "steps": [5, 9], "still": "8.96", "body": S2, "try": T2, "no_figure": FILM,
+    {"h": "What a container is", "steps": [5, 10], "still": "9.96", "body": S2, "try": T2, "no_figure": FILM,
      "q": "Can the program take its own Python with it?",
      "next": "Which command starts a container, and what does it do?",
      "refs": [docs("Docker: what is a container?", D + "learn/content/what-is-a-container/"), docs("Docker: running containers", D + "engine/containers/run/")]},
-    {"h": "The first docker run", "steps": [10, 13], "still": "12.96", "body": S3, "figure": F3, "try": T3,
+    {"h": "The first docker run", "steps": [11, 14], "still": "13.96", "body": S3, "figure": F3, "try": T3,
      "q": "Which command starts a container, and what does it do?",
      "next": "A test ends at once. How do you reach a program that stays?",
      "refs": [docs("Docker: all options of docker run", RUNREF), docs("Docker: images for more than one processor", D + "build/building/multi-platform/")]},
-    {"h": "Open a port", "steps": [14, 15], "still": "15.96", "body": S4, "try": T4, "no_figure": FILM,
+    {"h": "Open a port", "steps": [15, 16], "still": "16.96", "body": S4, "try": T4, "no_figure": FILM,
      "q": "A test ends at once. How do you reach a program that stays?",
      "next": "The container is in the background. How do you see what it does?",
      "refs": [docs("Docker: open and connect ports", D + "engine/network/port-publishing/")]},
-    {"h": "Look into it", "steps": [16, 17], "still": "16.96", "body": S5, "try": T5, "no_figure": FILM,
+    {"h": "Look into it", "steps": [17, 18], "still": "17.96", "body": S5, "try": T5, "no_figure": FILM,
      "q": "The container is in the background. How do you see what it does?",
      "next": "You do not need it any more. What stays after a stop?",
      "refs": [docs("Docker: docker logs", D + "reference/cli/docker/container/logs/"), docs("Docker: docker exec", D + "reference/cli/docker/container/exec/")]},
-    {"h": "Stop, start, remove", "steps": [18, 19], "still": "18.96", "body": S6, "try": T6, "no_figure": "Commands and exit codes have the same properties, so tables say it.",
+    {"h": "Stop, start, remove", "steps": [19, 20], "still": "19.96", "body": S6, "try": T6, "no_figure": "Commands and exit codes have the same properties, so tables say it.",
      "q": "You do not need it any more. What stays after a stop?",
      "next": "Is a container the right tool for each program?",
      "refs": [docs("Docker: docker stop", D + "reference/cli/docker/container/stop/"), docs("Docker: exit codes of docker run", D + "engine/containers/run/#exit-status")]},
-    {"h": "When you need a container", "steps": [20, 24], "still": "20.96", "body": S7, "try": T7, "no_figure": "The cases are a table. The film shows the map of all parts.",
+    {"h": "When you need a container", "steps": [21, 25], "still": "21.96", "body": S7, "try": T7, "no_figure": "The cases are a table. The film shows the map of all parts.",
      "q": "Is a container the right tool for each program?",
      "next": "You used images of other people. What is in an image, and what does its tag promise? The lesson [Images, layers and versions](#d18) opens one.",
      "refs": [docs("Docker: show a folder to a container", D + "engine/storage/bind-mounts/")]},

@@ -144,10 +144,10 @@
    "h": "What Docker keeps",
    "steps": [
     12,
-    13
+    14
    ],
    "still": "12.96",
-   "body": "When a step is new, Docker does it again, and all steps after it. So the question for each line is: what makes it new?\n\n| Line | It is new when | It is not new when |\n|---|---|---|\n| `FROM` | The base image is different | The same base |\n| `COPY` | The content or the name of a file changed | Only the time of a file changed |\n| `RUN` | The text of the line changed | There is a new version on the internet |\n\nWe tested the second line: `touch page.html` gives the file a new time, and the next build had `CACHED` on each step.\n\nThe third line surprises people. Docker does not know what a command does. It compares only the text. We built an image with `RUN date > /built.txt` two times, with five seconds between. The two images had the same time in the file. So `RUN pip install` with a cached result does not look for new versions, also after a year.\n\nWhy must the steps after a new step run too? Each layer stands on the layers below it. `pip install` can read each file that is there. When one of them is different, the old result can be wrong, and Docker does not take this risk.\n\nNow the slow file is clear. `COPY . .` takes the page, the code and the list. One changed letter in `page.html` makes this step new, and `pip install` comes after it:\n\n```text\n$ docker build -f Dockerfile.slow -t nailbox:slow .\n => CACHED [2/4] WORKDIR /app                                  0.0s\n => [3/4] COPY . .                                             0.3s\n => [4/4] RUN pip install -r requirements.txt                 12.1s\n```",
+   "body": "When a step is new, Docker does it again, and all steps after it. So the question for each line is: what makes it new?\n\n| Line | It is new when | It is not new when |\n|---|---|---|\n| `FROM` | The base image is different | The same base |\n| `COPY` | The content or the name of a file changed | Only the time of a file changed |\n| `RUN` | The text of the line changed | There is a new version on the internet |\n\nWe tested the second line: `touch page.html` gives the file a new time, and the next build had `CACHED` on each step.\n\nThe third line surprises people. Docker does not know what a command does. It compares only the text. We built an image with `RUN date > /built.txt` two times, with five seconds between. The two images had the same time in the file. So `RUN pip install` with a cached result does not look for new versions, also after a year.\n\nWhy must the steps after a new step run too? This is the small example of the film as a real Dockerfile. The last line counts the words of the file, and writes the number into a second file:\n\n```dockerfile Dockerfile:3\nFROM python:3.13-slim\nCOPY words.txt .\nRUN wc -w < words.txt > count.txt\n```\n\n| `words.txt` | The `COPY` step | The `RUN` step | `count.txt` |\n|---|---|---|---|\n| hammer saw drill | New | It runs | 3 |\n| The same | `CACHED` | `CACHED` | 3 |\n| hammer saw drill lamp | New | It runs again | 4 |\n\nThe text of the `RUN` line never changed. With its old result, `count.txt` still says 3, and this is wrong. Docker cannot know that `wc` reads the file, because it sees only the text of the line. So it does each later step again.\n\nNow the slow file is clear. `COPY . .` takes the page, the code and the list. One changed letter in `page.html` makes this step new, and `pip install` comes after it:\n\n```text\n$ docker build -f Dockerfile.slow -t nailbox:slow .\n => CACHED [2/4] WORKDIR /app                                  0.0s\n => [3/4] COPY . .                                             0.3s\n => [4/4] RUN pip install -r requirements.txt                 12.1s\n```",
    "try": {
     "title": "One word, and all libraries again",
     "minutes": 6,
@@ -178,10 +178,10 @@
   {
    "h": "The right order",
    "steps": [
-    14,
-    17
+    15,
+    18
    ],
-   "still": "16.96",
+   "still": "17.96",
    "body": "Copy the list of libraries first, install, and copy the rest last. This is the complete file:\n\n```dockerfile Dockerfile:3\nFROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install -r requirements.txt\nCOPY . .\nCMD [\"python\", \"app.py\"]\n```\n\nAfter one changed word, the three steps before the last `COPY` are cached:\n\n```text\n$ docker build -t nailbox:1.0 .\n => CACHED [2/5] WORKDIR /app                                  0.0s\n => CACHED [3/5] COPY requirements.txt .                       0.0s\n => CACHED [4/5] RUN pip install -r requirements.txt           0.0s\n => [5/5] COPY . .                                             0.5s\n```\n\nThe file `requirements.txt` comes in two times, and this is correct. The second time it is the same file.\n\nThe rule works for each language. Copy the files that name the libraries, install, and then copy the code:\n\n| Language | Copy first | Then run |\n|---|---|---|\n| Python | `requirements.txt` | `pip install -r requirements.txt` |\n| Node | `package.json`, `package-lock.json` | `npm ci` |\n| Go | `go.mod`, `go.sum` | `go mod download` |\n\nA new library still makes the install run, for all libraries in the list. Write exact versions there, such as `pillow==13.0.0`. Then a new build today and a new build in a year install the same versions of these libraries.\n\nWhen you must have a full new build, for example for security updates of the base, use `docker build --pull --no-cache`. Do not use it each day, because then no step is fast.",
    "figure": {
     "title": "The order saves more time than all other changes",
@@ -219,10 +219,10 @@
   {
    "h": "What stays out",
    "steps": [
-    18,
-    19
+    19,
+    20
    ],
-   "still": "18.96",
+   "still": "19.96",
    "body": "`COPY . .` takes each file in the folder, also the hidden ones. So write a `.dockerignore` file before your first build:\n\n```text .dockerignore\n.git\n.venv\n.env\n```\n\nWe looked into the image before and after this file:\n\n```text\n$ docker run --rm nailbox:1.0 cat .env\nDB_PASSWORD=example\n$ docker run --rm nailbox:1.1 cat .env\ncat: .env: No such file or directory\n```\n\n| Name | What it is | Why it stays out |\n|---|---|---|\n| `.git` | The history of the code | Large, and it can have old secrets |\n| `.venv` | Libraries for your computer | The image installs its own |\n| `.env` | Passwords and settings | Each person with the image can read it |\n\nThe file also saves time. On the laptop of Ines, `.venv` made the last layer 34 MB large. Without it, the build after one changed word went from 1.1 to 0.2 seconds.\n\nThe old image still has the password. Delete it with `docker image rm`. If you sent it to a registry, change the password too, because others can have a copy. The lesson [An image that is ready for the world](#d22) shows how a build can use a secret and not keep it.\n\nA file that `.dockerignore` names does not exist for `COPY`. If `COPY` stops with `not found` and the file is there, look into `.dockerignore`.",
    "try": {
     "title": "Find a password in an image, and keep it out",
@@ -253,10 +253,10 @@
   {
    "h": "When to write a Dockerfile",
    "steps": [
-    20,
-    22
+    21,
+    23
    ],
-   "still": "21.96",
+   "still": "22.96",
    "body": "Write a Dockerfile for your own code, and take a finished image for the programs of others.\n\n| You need | Use | Example |\n|---|---|---|\n| A finished program | Its image, no Dockerfile | `docker run redis:8.10.3` |\n| A finished program with your own settings | Its image, and a mount for the file | nginx with your configuration |\n| Your own app | A Dockerfile | Nailbox |\n\nYou meet the order of the steps in three places of your work:\n\n- In a code review. Look for `COPY . .` above an install.\n- In a pipeline that builds an image for each change. There, twenty people wait for the same slow step.\n- In a file that a tool or an AI assistant wrote for you. It works, and it can still be slow.\n\nDocker can also look at the file itself:\n\n```text\n$ docker build --check .\nCheck complete, no warnings found.\n```\n\nThis check finds known faults, such as a `CMD` without brackets. It does not find a bad order, because the slow file is correct. We checked the slow file too, and it has no warning. So for the order, only you and the output of the build can help.",
    "try": {
     "title": "Check a Dockerfile, and clean up",
@@ -1392,7 +1392,7 @@
       }
      },
      {
-      "say": "One changed file makes its own layer new, and also each layer above it.",
+      "say": "One changed file makes its layer new, and each step above can read this file.",
       "mark": [
        "image"
       ],
@@ -1444,7 +1444,7 @@
     "callout": [
      "insight",
      "Key idea",
-     "Docker makes a changed step again, and all steps after it."
+     "An old result can be wrong after a change below it, so all later steps run again."
     ],
     "part": 3
    },
