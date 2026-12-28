@@ -1,0 +1,83 @@
+
+## one file, two programs: an order gets lost
+$ echo 'Ann,The Last Tram,paid' > orders.csv
+$ cp orders.csv web.csv
+$ cp orders.csv app.csv
+$ echo 'Ben,Small Boats,not paid' >> web.csv
+$ echo 'Cem,A Map of Rain,paid' >> app.csv
+$ mv web.csv orders.csv
+$ mv app.csv orders.csv
+$ cat orders.csv
+Ann,The Last Tram,paid
+Cem,A Map of Rain,paid
+
+## the same three orders in a database
+$ sqlite3 small.db "CREATE TABLE orders (name, book, paid)"
+$ sqlite3 small.db "INSERT INTO orders VALUES ('Ann', 'The Last Tram', 'yes')"
+$ sqlite3 small.db "INSERT INTO orders VALUES ('Ben', 'Small Boats', 'no')"
+$ sqlite3 small.db "INSERT INTO orders VALUES ('Cem', 'A Map of Rain', 'yes')"
+$ sqlite3 -box small.db "SELECT * FROM orders"
+┌──────┬───────────────┬──────┐
+│ name │     book      │ paid │
+├──────┼───────────────┼──────┤
+│ Ann  │ The Last Tram │ yes  │
+│ Ben  │ Small Boats   │ no   │
+│ Cem  │ A Map of Rain │ yes  │
+└──────┴───────────────┴──────┘
+$ sqlite3 small.db "SELECT name, book FROM orders WHERE paid = 'no'"
+Ben|Small Boats
+$ sqlite3 small.db "SELECT count(*) FROM orders"
+3
+$ sqlite3 -box /srv/shop/shop.db "SELECT * FROM orders LIMIT 3"
+┌────┬────────────────┬────────┐
+│ id │      book      │ copies │
+├────┼────────────────┼────────┤
+│ 1  │ Bread and Salt │ 2      │
+│ 2  │ A Map of Rain  │ 3      │
+│ 3  │ Small Boats    │ 1      │
+└────┴────────────────┴────────┘
+$ sqlite3 small.db .dump
+PRAGMA foreign_keys=OFF;
+BEGIN TRANSACTION;
+CREATE TABLE orders (name, book, paid);
+INSERT INTO orders VALUES('Ann','The Last Tram','yes');
+INSERT INTO orders VALUES('Ben','Small Boats','no');
+INSERT INTO orders VALUES('Cem','A Map of Rain','yes');
+COMMIT;
+
+## bytes
+$ printf 'Zoe' | wc -c
+3
+$ ./backup.sh
+backup done
+$ wc -c /srv/backup/shop.dump
+212434 /srv/backup/shop.dump
+$ wc -m /srv/backup/shop.dump
+212434 /srv/backup/shop.dump
+
+## a signature
+$ ssh-keygen -q -t ed25519 -N '' -f ~/.ssh/backup_key
+$ echo 'I am Zoe' > text.txt
+$ ssh-keygen -Y sign -f ~/.ssh/backup_key -n file text.txt
+Signing file text.txt
+Write signature to text.txt.sig
+$ echo "zoe $(cat ~/.ssh/backup_key.pub)" > signers
+$ ssh-keygen -Y verify -f signers -I zoe -n file -s text.txt.sig < text.txt
+Good "file" signature for zoe with ED25519 key SHA256:+SywvV7HTxFDSgGg2DHVGD5N0oodFMg2ylu/ikBP4ow
+$ echo 'I am Zoa' > other.txt
+$ ssh-keygen -Y verify -f signers -I zoe -n file -s text.txt.sig < other.txt
+Signature verification failed: incorrect signature
+Could not verify signature.
+[exit 255]
+$ grep -v SSH text.txt.sig | base64 -d | tail -c 64 | od -An -tx1 | head -2
+ fa 18 67 56 ce 3b 7d b5 79 6b c0 52 9e 0d ce ca
+ 96 6e 94 7d 47 d7 b2 29 86 e3 5b 71 43 df 91 64
+$ ssh-keygen -Y sign -f ~/.ssh/backup_key.pub -n file other.txt
+Signing file other.txt
+Write signature to other.txt.sig
+$ mv ~/.ssh/backup_key ~/.ssh/away
+$ ssh-keygen -Y sign -f ~/.ssh/backup_key.pub -n file other.txt
+No private key found for public key "/home/zoe/.ssh/backup_key.pub"
+[exit 255]
+$ mv ~/.ssh/away ~/.ssh/backup_key
+

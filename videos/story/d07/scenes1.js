@@ -1,10 +1,10 @@
-/* Steps 2 to 5: Zoe starts the script by hand and it works; the five lines of the script; the recipe for a substitute cook (the comparison, one time). */
+/* Steps 4 to 7: Zoe starts the script by hand and it works; the five lines of the script; the recipe for a substitute cook (the comparison, one time). */
 (function () {
   var k = KIT, S = k.S, t = k.work, D = k.D7, o = D.o, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, X = 96, W = 1088, i;
 
-  // step 2
-  S[2] = function () {
-    k.shell = 'bash'; k.dir = '~'; var s = '', TX = 460, TW = 724, tx = TX + 12, w = TW - 24, y = function (i) { return 160 + i * 36; }, T = {}, C4 = { off: 4 }, OFF = { off: '7@works' };
+  // step 4
+  S[4] = function () {
+    k.shell = 'bash'; k.dir = '~'; var s = '', TX = 460, TW = 724, tx = TX + 12, w = TW - 24, y = function (i) { return 160 + i * 36; }, T = {}, C4 = { off: 4 }, OFF = { off: '9@works' };
     s += t.who('Zoe', 152, 196, 1.15, { on: 0, now: ['1@zoe'] }, {}, 0) + D.night(330, 160, 52, o(0, 0), [22, 0]) + part(D.mono(330, 246, '22:00', 24, 0, 'middle', 700), KP(o(0, 0)));
     // the shop, closed and then open with the old copy
     s += D.card(X, 268, 340, 246, k.known('bookshop', X + 54, 322, 64) + text(X + 100, 316, 'Bookshop', { s: 'font-size:27px;font-weight:700' }) + text(X + 100, 346, 'An online shop', { c: 'k', s: 'font-size:22px' }), o(1, '@bookshop', { now: ['1@bookshop'] }));
@@ -17,14 +17,18 @@
     s += part('<text class="own" x="1010" y="350" text-anchor="middle" style="font-size:120px;font-weight:700;fill:#E9EBEE">11</text><text class="own" x="1010" y="396" text-anchor="middle" style="font-size:24px;font-weight:600;fill:#C8D2E4">lines, all good</text>', KP(o(3, '@eleven', C4)));
     s += t.cmd(tx, y(0), w, '$ ls -l /srv/backup', o(4, 0, { now: ['4@folder'] })) + t.cmd(tx, y(1), w, D.red('total 0'), o(4, '@no', { now: ['4@no'] })) + t.cmd(tx, y(3), w, '$ ./backup.sh', o(5, '@starts', { now: ['5@starts'] })) + t.cmd(tx, y(4), w, 'backup done', o(6, 0)) + t.cmd(tx, y(6), w, '$ ls -l /srv/backup', o(6, '@now')) + t.cmd(tx, y(7), w, D.LS('3 22:10'), o(6, '@shop', { now: ['6@shop'] }));
     // what the log says, and what is in the folder
-    s += k.duoI('log', X, 542, 532, 'The log', '11 times backup done', { on: 3, off: 7, now: [], wait: '@eleven' }, { c: 'k' }) + k.duoI('document', 652, 542, 532, 'The folder', 'No file', { on: 4, off: '6@shop', now: [], wait: '@no' }, { s: 'font-weight:650;fill:' + D.CLAY }) + k.duoI('document', 652, 542, 532, 'The folder', 'shop.dump, 212434 bytes', { on: 6, off: 7, now: [], wait: '@shop' }, { s: 'font-weight:650;fill:' + D.OK });
+    s += k.duoI('log', X, 542, 532, 'The log', '11 times backup done', { on: 3, off: '7@byte', now: [], wait: '@eleven' }, { c: 'k' }) + k.duoI('document', 652, 542, 532, 'The folder', 'No file', { on: 4, off: '6@shop', now: [], wait: '@no' }, { s: 'font-weight:650;fill:' + D.CLAY }) + k.duoI('document', 652, 542, 532, 'The folder', 'shop.dump, 212434 bytes', { on: 6, off: '7@byte', now: [], wait: '@shop' }, { s: 'font-weight:650;fill:' + D.OK });
+    // the size of a file, in letters
+    s += D.card(X, 538, 400, 102, D.box(X + 24, 556, 66, 66, '#DCE5F4', '#2F6FD8', 10) + D.mono(X + 57, 602, 'Z', 40, 0, 'middle', 700) + text(X + 112, 582, '1 byte', { s: 'font-size:28px;font-weight:700' }) + text(X + 112, 616, 'The space for one letter', { c: 'k', s: 'font-size:22px' }), o(7, '@byte', { off: 8, now: ['7@letter'] }));
+    s += D.card(520, 538, 664, 102, k.fileSign(572, 589, 62) + text(622, 582, '212434 bytes', { s: 'font-size:28px;font-weight:700' }) + text(622, 616, 'As long as a book of about 100 pages', { c: 'k', s: 'font-size:22px' }), o(7, '@long', { off: 8, now: ['7@book'] }));
+    [['1 megabyte', 'One million bytes', '@megabyte'], ['1 gigabyte', 'One thousand megabytes', '@gigabyte']].forEach(function (q, i) { s += D.card(i ? 652 : X, 538, 532, 102, text((i ? 652 : X) + 28, 582, q[0], { s: 'font-size:30px;font-weight:700;fill:#1F4FA8' }) + text((i ? 652 : X) + 28, 616, q[1], { s: 'font-size:23px;font-weight:600' }), o(8, q[2], { off: 9, now: ['8' + q[2]] })); });
     // by hand and by night
-    s += D.card(X, 538, 532, 102, k.known('person', X + 56, 589, 60) + text(X + 104, 599, 'Zoe starts it', { s: 'font-size:28px;font-weight:700' }) + D.signSvg(X + 484, 589, 0, 1.2), o(7, '@works', { now: ['7@works'] })) + D.card(652, 538, 532, 102, D.nightSvg(708, 589, 32, [2, 0]) + text(756, 599, 'The night starts it', { s: 'font-size:28px;font-weight:700' }) + D.signSvg(1136, 589, 1, 1.2), o(7, '@fails', { now: ['7@fails'] }), 1);
-    return { s: s, dy: 0, go: D.go(7, T) };
+    s += D.card(X, 538, 532, 102, k.known('person', X + 56, 589, 60) + text(X + 104, 599, 'Zoe starts it', { s: 'font-size:28px;font-weight:700' }) + D.signSvg(X + 484, 589, 0, 1.2), o(9, '@works', { now: ['9@works'] })) + D.card(652, 538, 532, 102, D.nightSvg(708, 589, 32, [2, 0]) + text(756, 599, 'The night starts it', { s: 'font-size:28px;font-weight:700' }) + D.signSvg(1136, 589, 1, 1.2), o(9, '@fails', { now: ['9@fails'] }), 1);
+    return { s: s, dy: 0, go: D.go(9, T) };
   };
 
-  // step 3: the five lines, and what each one does
-  S[3] = function () {
+  // step 5: the five lines, and what each one does
+  S[5] = function () {
     var s = '', EW = 640, f = { H: 48 }, ey = 194, FX = 772, T = {}, mk = function (n) { return { now: [n] }; };
     s += D.word(X, 156, 'Script', 'A text file with commands', o(0, 0), o(1, '@text'));
     s += D.script(X, ey, EW, [['sh', mk('2@first')], ['cd', mk('3@goes')], ['rm', mk('4@deletes')], ['ex', mk('5@tool')], ['ec', mk('6@last')]], o(1, '@file'), f);
@@ -40,7 +44,7 @@
 
   // the recipe at the right
   var RX = 818, RW = 366, HEAD = function (u, v) { var h = D.head(u, v); return h; };
-  S[4] = function () {
+  S[6] = function () {
     var s = '', T = {}, a = D.at(28, -8), dr = D.at(-88, 6), out = D.at(112, -34), sb = D.at(-58, -22), h, d1 = D.drawerAt(0);
     s += D.kitchen({ on: 0, now: ['1@kitchen'] }) + D.pot(o(0, 0)) + D.open1('o4', o(0, 0));
     s += D.man('p4r', D.COOK, { on: 0, now: ['1@cook'] }) + D.man('p4s', D.SUB, { on: 2, now: ['2@substitute'], wait: '@substitute' });
@@ -57,8 +61,8 @@
     return { s: s, dy: 2, go: D.go(5, T) };
   };
 
-  // step 5
-  S[5] = function () {
+  // step 7
+  S[7] = function () {
     var s = '', T = {}, p = D.at(48, 4), h = D.head(48, 4), pt = D.at(68, 40, 58), F6 = RX, M = function (id, more, q) { return D.man(id, Object.assign({}, D.SUB, more), q); };
     s += D.kitchen({ on: 0, now: [] }) + D.pot(o(0, 0, { off: 5 })) + D.pot(o(5, 0, { now: ['5@empty'] }), 1);
     s += '<g transform="translate(' + p[0] + ' ' + p[1] + ')">' + M('p5a', {}, { on: 0, off: '2@stop', now: [] }) + M('p5b', { pose: 'raise' }, { on: 2, off: '3@taste', wait: '@stop', now: ['2@stop'] }) + M('p5c', { mood: 'happy' }, { on: 3, off: '5@cook', wait: '@taste', now: ['3@taste'] }) + M('p5d', { mood: 'wow', pose: 'raise' }, { on: 5, wait: '@cook', now: ['5@cook'] }) + '</g>';

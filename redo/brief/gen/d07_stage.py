@@ -1,4 +1,4 @@
-"""The lesson diagram of d07, "Scripts that you can trust": the map of the page in seven steps, one for each part.
+"""The lesson diagram of d07, "Scripts that you can trust": the map of the page in eight steps, one for each part.
 
     python3 redo/brief/gen/d07_stage.py      writes redo/content/stage/d07.stage.json (only the object `stage`); then run d07.py
 
@@ -6,7 +6,7 @@ The map is a square on one point, the same places in each step:
   left     who starts the script: cron, or Zoe at her laptop
   top      the script backup.sh
   right    the export tool of the shop; from part 6 on, the second server, archive
-  bottom   the folder with the backup; in part 7 the test database
+  bottom   the folder with the backup; in part 8 the test database
   middle   the paper of the step: the log, the crontab, the settings, the exit codes, the list of keys, the checks
 
 The recipe belongs to the film only. All numbers come from redo/brief/runs/d07. The shape of the code: d06_stage.py.
@@ -27,7 +27,7 @@ THINGS = {
     "paper": {"kind": "Form", "at": [0, 0], "phone": [0, 0], "name": "Log file", "tag": "over", "opts": {"rows": [{}, {}, {}]}},
 }
 LINKS = {"night": ["cron", "script"], "hand": ["zoe", "script"], "call": ["script", "tool"], "write": ["tool", "file"],
-         "sign": ["script", "archive"], "copy": ["file", "archive"], "back": ["archive", "test"], "count": ["zoe", "test"]}
+         "sign": ["script", "archive"], "ask": ["zoe", "archive"], "copy": ["file", "archive"], "back": ["archive", "test"], "count": ["zoe", "test"]}
 SLOTS = {
     "left": {"wide": [-196, 86], "phone": [-150, 92]},
     "top": {"wide": [0, -160], "phone": [0, -150]},
@@ -105,10 +105,21 @@ STEPS = [
              ["paper"], [], [("mid", "2>&1", "violet")], paper=rows("done+", "reason!", "done+")),
     ], ("tip", "Do this", "Do not delete the old file before the new one is good."), paper={"name": "Log file", **rows("", "", "")}),
 
+    step("A signature proves who sent a text", ["zoe", "archive", "paper"], ["ask"], [
+        beat("Zoe has the private part of a key, and the archive has the public part.", None,
+             ["zoe"], [], [("left", "private part", "violet"), ("right", "public part", "violet")], paper=rows("I am Zoe", "")),
+        beat("The private part calculates a signature from the text I am Zoe.", None,
+             ["paper"], [], [("left", "makes the signature", "mint")], paper=rows("I am Zoe", "signature+")),
+        beat("The archive checks the text and the signature, and they fit.", None,
+             ["archive"], [("ask", "mine")], [("right", "they fit", "mint")]),
+        beat("One letter of the text changes, and the same signature does not fit.", None,
+             ["archive"], [("ask", "msg")], [("mid", "one letter", "danger"), ("right", "they do not fit", "danger")], paper=rows("I am Zoa!", "signature")),
+    ], ("insight", "Key idea", "The public part checks a signature, but it cannot make one."), paper={"name": "Text", **rows("", "")}),
+
     step("One key, one server, one job", ["zoe", "script", "archive", "file", "paper"], ["sign", "copy"], [
         beat("Zoe puts the public part of the key on the list of the archive.", None,
              ["paper"], [], [("left", "ssh-copy-id", "violet"), ("mid", "public part", "violet"), ("right", "a second server", "sand")], off=["copy"]),
-        beat("The script signs a message with the private part, and the archive checks it.", None,
+        beat("The script signs a new text with the private part, and the archive checks it.", None,
              ["archive"], [("sign", "req")], [("top", "private part", "violet"), ("right", "the key is on the list", "mint")], off=["copy"]),
         beat("Then the file goes to the archive, and nobody types a password.", None,
              ["file"], [("copy", "mine")], [("file", "shop.dump", "mint"), ("right", "shop.dump, a copy", "mint")]),

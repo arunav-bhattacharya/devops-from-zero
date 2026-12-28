@@ -1,0 +1,40 @@
+## one file, two programs: an order gets lost
+echo 'Ann,The Last Tram,paid' > orders.csv
+cp orders.csv web.csv
+cp orders.csv app.csv
+echo 'Ben,Small Boats,not paid' >> web.csv
+echo 'Cem,A Map of Rain,paid' >> app.csv
+mv web.csv orders.csv
+mv app.csv orders.csv
+cat orders.csv
+
+## the same three orders in a database
+sqlite3 small.db "CREATE TABLE orders (name, book, paid)"
+sqlite3 small.db "INSERT INTO orders VALUES ('Ann', 'The Last Tram', 'yes')"
+sqlite3 small.db "INSERT INTO orders VALUES ('Ben', 'Small Boats', 'no')"
+sqlite3 small.db "INSERT INTO orders VALUES ('Cem', 'A Map of Rain', 'yes')"
+sqlite3 -box small.db "SELECT * FROM orders"
+sqlite3 small.db "SELECT name, book FROM orders WHERE paid = 'no'"
+sqlite3 small.db "SELECT count(*) FROM orders"
+sqlite3 -box /srv/shop/shop.db "SELECT * FROM orders LIMIT 3"
+sqlite3 small.db .dump
+
+## bytes
+printf 'Zoe' | wc -c
+./backup.sh
+wc -c /srv/backup/shop.dump
+wc -m /srv/backup/shop.dump
+
+## a signature
+ssh-keygen -q -t ed25519 -N '' -f ~/.ssh/backup_key
+echo 'I am Zoe' > text.txt
+ssh-keygen -Y sign -f ~/.ssh/backup_key -n file text.txt
+echo "zoe $(cat ~/.ssh/backup_key.pub)" > signers
+ssh-keygen -Y verify -f signers -I zoe -n file -s text.txt.sig < text.txt
+echo 'I am Zoa' > other.txt
+ssh-keygen -Y verify -f signers -I zoe -n file -s text.txt.sig < other.txt
+grep -v SSH text.txt.sig | base64 -d | tail -c 64 | od -An -tx1 | head -2
+ssh-keygen -Y sign -f ~/.ssh/backup_key.pub -n file other.txt
+mv ~/.ssh/backup_key ~/.ssh/away
+ssh-keygen -Y sign -f ~/.ssh/backup_key.pub -n file other.txt
+mv ~/.ssh/away ~/.ssh/backup_key

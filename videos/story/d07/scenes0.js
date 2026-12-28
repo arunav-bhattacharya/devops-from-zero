@@ -5,7 +5,7 @@
   var C = function (c, q) { return '<span style="color:' + c + '">' + q + '</span>'; }, G = '#3FD36B', PR = C(G, '➜') + ' ';
   var body = function (b, T) {
     var x = b.x, y = b.y, w = b.w, s = '', g = (w - 5 * 8) / 6;
-    s += T.card2('db', x, y, w, 'Bookshop', 'Database error', 'bad');
+    s += T.card2('db', x, y, w, 'Bookshop', 'The orders: error', 'bad');
     s += T.cmd('l1', x, y + 100, PR + C(G, 'ls') + ' ' + C('#3CCFE0', '-l') + ' /srv/backup') + T.cmd('l2', x, y + 130, 'total 0', { c: '#F4A79A', b: 1 });
     s += T.cmd('l3', x, y + 172, PR + C(G, 'cat') + ' ' + C('#D392F0', 'backup.log')); for (i = 0; i < 11; i++) s += T.cmd('n' + i, x, y + 204 + i * 28, 'backup done');
     s += T.g('dk', T.svg(T.box(x, y + 182, w, 104, 11, '#2C3444', 0) + k.known('disk', x + 46, y + 234, 56)) + T.t(x + 88, y + 200, 'Old disk', 21, { c: '#D9E1F0' }) + T.t(x + 88, y + 230, 'shop.db', 24, { b: 2, c: '#fff' }));

@@ -1,9 +1,9 @@
-/* Steps 11 to 17: the exit code, why the script said done, strict mode, the PATH in the script, the new file first, and the error output. */
+/* Steps 13 to 19: the exit code, why the script said done, strict mode, the PATH in the script, the new file first, and the error output. */
 (function () {
   var k = KIT, S = k.S, t = k.work, D = k.D7, o = D.o, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, X = 96, W = 1088, i, NAVY = k.NAVY, GREY = '#8794AE', ORD = ['sh', 'cd', 'rm', 'ex', 'ec'];
 
-  // step 11: the exit code
-  S[11] = function () {
+  // step 13: the exit code
+  S[13] = function () {
     k.shell = 'bash'; k.dir = '~'; var s = '', tx = X + 12, w = W - 24, TY = 372, y = function (i) { return TY + 66 + i * 34; }, T = {}, O5 = { off: 5 };
     s += D.word(X, 156, 'Exit code', 'The number that a program gives back', o(1, '@exit'), o(1, '@exit+300'));
     s += D.card(X, 192, 300, 150, k.known('shell', X + 62, 267, 76) + text(X + 118, 260, 'A program', { s: 'font-size:27px;font-weight:700' }) + text(X + 118, 294, 'ends', { c: 'k' }), o(1, '@program', { now: ['1@program'] })) + t.ar('M412,267 H500', [512, 267], o(1, '@gives'), NAVY, { w: 4, k: 1.4 }) + k.exit(566, 267, '?', o(1, '@number', { off: 2 }), { z: 92, c: '#5B7BB0' });
@@ -16,8 +16,8 @@
     return { s: s, dy: 0 };
   };
 
-  // step 12: a light goes down the lines
-  S[12] = function () {
+  // step 14: a light goes down the lines
+  S[14] = function () {
     var s = '', T = {}, f = { H: 58 }, EY = 92, EW = 660, ry = function (i) { return D.rowY(EY, i, f); }, CX = 832, F6 = {};
     s += D.script(X, EY, EW, ORD.map(function (q, i) { return [q, { now: [] }, i === 3 ? '' : '']; }), o(0, 0), f) + t.txt(CX, 124, 'Exit code', o(1, '@lines'), D.mid(23));
     s += part(D.box(X + 8, ry(3) - 25, EW - 16, 50, '#F75464', 0, 6).replace('<rect', '<rect fill-opacity=".20"'), KP(o(2, '@not')));
@@ -31,8 +31,8 @@
     return { s: s, dy: 0, go: D.go(6, T) };
   };
 
-  // step 13: strict mode
-  S[13] = function () {
+  // step 15: strict mode
+  S[15] = function () {
     k.dir = '~'; var s = '', T = {}, f = { H: 40, n: 6 }, EY = 92, EW = 620, RX = 740, RW = 444, tx = X + 12, w = W - 24, TY = 420, R = ['sh', 'cd', 'rm', 'ex', 'ec'], z = 33, u = z * .6;
     s += t.ide(X, EY, EW, 308, 'backup.sh', o(0, 0)) + t.src(X + 8, D.rowY(EY, 0, f), EW - 16, 1, D.C.sh, o(0, 0));
     for (i = 1; i < 5; i++) s += D.mv('r13' + i, t.src(X + 8, 0, EW - 16, 0, '', { on: 0, now: [] }) + '<text class="mono ide" xml:space="preserve" x="' + (X + 66) + '" y="7">' + D.C[R[i]] + '</text>');
@@ -49,8 +49,8 @@
     return k.typed({ s: s, dy: 0, go: D.go(6, T) }, 6);
   };
 
-  // step 14: u and pipefail
-  S[14] = function () {
+  // step 16: u and pipefail
+  S[16] = function () {
     var s = '', z = 46, u = z * .6, x0 = 640 - 17 * u / 2, W2 = 532, R = 652, T = {}, O4 = { off: 4 }, fr = function (a, n, q) { return part('<g class="own"><rect x="' + (x0 + a * u - 6) + '" y="102" width="' + (n * u + 12) + '" height="64" rx="11" fill="#2F6FD8" fill-opacity=".14" stroke="#2F6FD8" stroke-width="3.600"/></g>', KP(q)); };
     s += part(D.mono(x0, 150, k.apart('set -euo pipefail'), z, 0, 0, 700), KP(o(0, 0))) + fr(6, 1, o(2, '@letter', O4)) + fr(9, 8, o(4, '@pipefail'));
     s += part(D.box(X, 200, W2, 420, '#F6F8FC', '#C3CEE2', 14, 1) + D.mono(X + W2 / 2, 440, 'u', 110, '#B9C5D9', 'middle', 700) + D.box(R, 200, W2, 420, '#F6F8FC', '#C3CEE2', 14, 1) + D.mono(R + W2 / 2, 430, 'pipefail', 64, '#B9C5D9', 'middle', 700), KP(o(1, 0, { off: 2 })));
@@ -69,8 +69,8 @@
     return { s: s, dy: 0 };
   };
 
-  // step 15: the PATH stands in the script
-  S[15] = function () {
+  // step 17: the PATH stands in the script
+  S[17] = function () {
     k.dir = '~'; var s = '', T = {}, f = { H: 40, n: 7 }, EY = 92, EW = 640, R = ['sh', 'set', 'cd', 'rm', 'ex', 'ec'], tx = X + 12, w = W - 24, TY = 462, RX = 760, RW = 424, i;
     s += t.ide(X, EY, EW, 348, 'backup.sh', o(0, 0)); for (i = 0; i < 2; i++) s += t.src(X + 8, D.rowY(EY, i, f), EW - 16, i + 1, D.C[R[i]], o(0, 0));
     for (i = 2; i < 6; i++) { s += D.mv('r15' + i, '<text class="mono ide" xml:space="preserve" x="' + (X + 66) + '" y="7">' + D.C[R[i]] + '</text>'); T['r15' + i] = [[0, D.rowY(EY, i, f), 1], [2, '@writes', { y: D.rowY(EY, i + 1, f) }, 420, 100]]; }
@@ -88,8 +88,8 @@
     return { s: s, dy: 0, go: D.go(6, T) };
   };
 
-  // step 16: first the new file. A folder with two places: the old file at the left, the new one at the right
-  S[16] = function () {
+  // step 18: first the new file. A folder with two places: the old file at the left, the new one at the right
+  S[18] = function () {
     var s = '', T = {}, f = { H: 52, n: 9 }, EY = 92, EW = 600, FX = 728, FW = 456, a = FX + 122, b = FX + 334, fy = 262, U3 = { off: '3@changes' }, M5 = { off: 6 };
     s += t.ide(X, EY, EW, 542, 'backup.sh', o(0, 0)); ['sh', 'set', 'path', 'no', 'cd'].forEach(function (q, i) { s += t.src(X + 8, D.rowY(EY, i, f), EW - 16, i + 1, D.C[q], o(0, 0)); });
     ['rm', 'ex', 'ec'].forEach(function (q, i) { s += t.src(X + 8, D.rowY(EY, i + 5, f), EW - 16, i + 6, D.C[q], o(i ? 0 : 0, 0, Object.assign({ now: i === 0 ? ['1@deletes'] : i === 1 ? ['2@fails'] : [] }, U3)), i === 0 ? 'bad' : ''); });
@@ -107,22 +107,27 @@
     return { s: s, dy: 0, go: D.go(7, T) };
   };
 
-  // step 17: two ways out
-  S[17] = function () {
-    k.dir = '~'; var s = '', T = {}, tx = X + 12, w = W - 24, y1 = 176, y2 = 332, PX = 430, CL = '#B4553F', GR = '#3F8F5F', C5 = { off: '5@now' }, TY = 432;
+  // step 19: two ways out
+  S[19] = function () {
+    k.dir = '~'; var s = '', T = {}, tx = X + 12, w = W - 24, y1 = 176, y2 = 332, PX = 430, CL = '#B4553F', GR = '#3F8F5F', C5 = { off: '6@sends' }, TY = 432;
     s += D.card(X, 104, 250, 300, k.fileSign(X + 125, 196, 110) + D.mono(X + 125, 294, 'backup.sh', 25, 0, 'middle', 700), o(0, 0, { now: ['2@program'] }));
     s += k.pipe('M346,' + y1 + ' H' + 802, GR, o(2, '@output'), { w: 36 }) + t.txt(PX, y1 - 32, 'Output', o(2, '@output'), D.left(26, 0, 700));
-    s += D.card(816, 104, 368, 144, k.known('log', 866, 176, 66) + D.mono(916, 164, 'backup.log', 24, 0, 0, 700), o(1, 0, { now: ['3@log'] })) + part(D.mono(916, 202, 'backup done', 21, D.OK, 0, 700), KP(o(3, '@done', { off: '6@reason' })));
+    s += D.card(816, 104, 368, 144, k.known('log', 866, 176, 66) + D.mono(916, 164, 'backup.log', 24, 0, 0, 700), o(1, 0, { now: ['3@log'] })) + part(D.mono(916, 202, 'backup done', 21, D.OK, 0, 700), KP(o(3, '@done', { off: '8@reason' })));
     s += k.pipe('M346,' + y2 + ' H470', CL, o(2, '@error'), { w: 36 }) + t.txt(PX - 72, y2 - 32, 'Error output', o(2, '@error'), D.left(26, D.CLAY, 700));
-    s += k.pipe('M466,' + y2 + ' H920', CL, o(4, '@cron', C5), { w: 36 }) + D.card(560, 276, 170, 112, k.known('schedule', 645, 318, 50) + text(645, 374, 'cron', D.mid(24)), o(4, '@cron', { off: '5@now', now: ['4@cron'] })) + D.card(770, 276, 170, 112, k.known('d7mail', 855, 318, 50) + text(855, 374, 'Mail', D.mid(24)), o(4, '@mail', { off: '5@now', now: ['4@mail'] })) + D.sign(930, 286, 1, o(4, '@no', C5)) + k.pipe('M940,' + y2 + ' H1006', CL, o(4, '@throws', C5), { w: 36 }) + D.card(1006, 276, 178, 112, k.known('d7bin', 1095, 318, 50) + text(1095, 374, 'Gone', D.mid(24, D.CLAY)), o(4, '@away', { off: '5@now', now: ['4@away'] }), 1);
+    s += k.pipe('M466,' + y2 + ' H920', CL, o(4, '@cron', C5), { w: 36 }) + D.card(560, 276, 170, 112, k.known('schedule', 645, 318, 50) + text(645, 374, 'cron', D.mid(24)), o(4, '@cron', { off: '6@sends', now: ['4@cron'] })) + D.card(770, 276, 170, 112, k.known('d7mail', 855, 318, 50) + text(855, 374, 'Mail', D.mid(24)), o(4, '@mail', { off: '6@sends', now: ['4@mail'] })) + D.sign(930, 286, 1, o(4, '@no', C5)) + k.pipe('M940,' + y2 + ' H1006', CL, o(4, '@throws', C5), { w: 36 }) + D.card(1006, 276, 178, 112, k.known('d7bin', 1095, 318, 50) + text(1095, 374, 'Gone', D.mid(24, D.CLAY)), o(4, '@away', { off: '6@sends', now: ['4@away'] }), 1);
     s += t.txt(640, 540, 'Why did nobody see it?', o(1, '@why', { off: 3 }), D.mid(48, D.BLUE, 700));
     s += D.strip(X, TY + 40, W, [D.red('(CRON) info (No MTA installed, discarding output)')], o(4, '@program', { off: 5 }), 24) + t.txt(X, TY + 134, 'MTA: a mail program. The journal of the server says it.', o(4, '@program', { off: 5 }), D.left(24));
     // the repair: the lower pipe goes into the log too
-    s += k.pipe('M466,' + y2 + ' H1000 V251', GR, o(5, '@now'), { w: 36 }) + t.txt(560, y2 + 58, 'Also into the log', o(5, '@now'), D.left(26, D.OK, 700));
+    s += k.pipe('M466,' + y2 + ' H1000 V251', GR, o(6, '@sends'), { w: 36 }) + t.txt(560, y2 + 58, 'Also into the log', o(6, '@sends'), D.left(26, D.OK, 700));
+    // the numbers of the two ways, and the four signs
+    s += part('<g class="own"><circle cx="386" cy="' + y1 + '" r="25" fill="#24345F" stroke="#fff" stroke-width="3"/></g>' + text(386, y1 + 11, '1', { a: 'middle', s: 'font-size:32px;font-weight:700;fill:#fff' }), KP(o(5, '@one'))) + part('<g class="own"><circle cx="386" cy="' + y2 + '" r="25" fill="#24345F" stroke="#fff" stroke-width="3"/></g>' + text(386, y2 + 11, '2', { a: 'middle', s: 'font-size:32px;font-weight:700;fill:#fff' }), KP(o(5, '@two')));
+    s += t.txt(640, 520, '1 = the output', o(5, '@one', { off: 6 }), D.mid(40, 0, 700)) + t.txt(640, 584, '2 = the error output', o(5, '@two', { off: 6 }), D.mid(40, 0, 700));
+    [['2', 'The error output', 300, 140], ['&gt;', 'goes to', 520, 140], ['&amp;1', 'the place of number one', 760, 180]].forEach(function (q, i) { s += D.blk(q[2], 490, q[3], k.apart(q[0]), q[1], i === 2 ? '#2F6FD8' : '#46536C', o(7, 0, { off: 8, now: i === 2 ? ['7@and'] : [] }), 0, 42); });
+    s += t.txt(640, 626, 'Without the sign &amp;, the text goes into a file with the name 1', o(7, '@not', { off: 8 }), D.mid(27));
     s += t.term(X, TY, W, 120, 'Terminal', o(3, 0, { off: 4 })) + t.cmd(tx, TY + 62, w, '$ crontab -l', o(3, 0, { off: 4 })) + t.cmd(tx, TY + 94, w, k.apart('0 2 * * * /home/zoe/backup.sh ') + '<tspan fill="#8FE0AE">' + k.apart('>> /home/zoe/backup.log') + '</tspan>', o(3, '@crontab', { off: 4, now: ['3@only'] }));
-    s += t.term(X, TY, W, 120, 'Terminal', o(5, 0)) + t.cmd(tx, TY + 62, w, '$ crontab -l', o(5, 0)) + t.cmd(tx, TY + 94, w, k.apart('0 2 * * * /home/zoe/backup.sh >> /home/zoe/backup.log ') + '<tspan id="r21">' + D.blu(k.apart('2>&amp;1')) + '</tspan>', o(5, '@two', { now: ['5@two'] }));
-    s += part(D.mono(916, 202, 'command not found', 20, D.CLAY, 0, 700), KP(o(6, '@reason'))) + D.strip(X, 566, 850, [D.ERR(6, '/home/zoe/backup.sh')], o(6, '@bad'));
-    s += part(k.known('d7eye', 990, 590, 48) + text(990, 638, 'Read it', D.mid(22)), KP(o(6, '@read'))) + part(k.known('alarm', 1120, 590, 48) + text(1120, 638, 'Or an alarm', D.mid(22)), KP(o(6, '@alarm')));
+    s += t.term(X, TY, W, 120, 'Terminal', o(6, 0, { off: 7 })) + t.term(X, TY, W, 120, 'Terminal', o(8, 0)) + t.cmd(tx, TY + 62, w, '$ crontab -l', o(6, 0, { off: 7 })) + t.cmd(tx, TY + 62, w, '$ crontab -l', o(8, 0)) + t.cmd(tx, TY + 94, w, k.apart('0 2 * * * /home/zoe/backup.sh >> /home/zoe/backup.log ') + D.blu(k.apart('2>&amp;1')), o(6, '@two', { off: 7, now: ['6@two'] })) + t.cmd(tx, TY + 94, w, k.apart('0 2 * * * /home/zoe/backup.sh >> /home/zoe/backup.log ') + D.blu(k.apart('2>&amp;1')), o(8, 0));
+    s += part(D.mono(916, 202, 'command not found', 20, D.CLAY, 0, 700), KP(o(8, '@reason'))) + D.strip(X, 566, 850, [D.ERR(6, '/home/zoe/backup.sh')], o(8, '@bad'));
+    s += part(k.known('d7eye', 990, 590, 48) + text(990, 638, 'Read it', D.mid(22)), KP(o(8, '@read'))) + part(k.known('alarm', 1120, 590, 48) + text(1120, 638, 'Or an alarm', D.mid(22)), KP(o(8, '@alarm')));
     return { s: s, dy: 0 };
   };
 })();

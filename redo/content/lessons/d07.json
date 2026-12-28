@@ -2,14 +2,14 @@
  "id": "d07",
  "format": 2,
  "title": "Scripts that you can trust",
- "minutes": 80,
+ "minutes": 90,
  "film": "d07-concept",
  "terminal": {
   "dir": "~",
   "branch": "",
   "shell": "bash"
  },
- "lead": "The database of a bookshop breaks, and the backup folder is empty. For eleven nights, the script did not find its export tool. But it went on to its last line and wrote “backup done”.",
+ "lead": "An online bookshop loses its list of orders, and the backup folder is empty. For eleven nights, the script did not find its export tool. But it went on to its last line and wrote “backup done”.",
  "goal": "By the end, you can write a Bash script that brings its own settings, stops at an error and checks its result. You can also start it with cron, and send its file to a second server with a key for this job only.",
  "before": [
   {
@@ -34,13 +34,13 @@
  },
  "sections": [
   {
-   "h": "Done, but empty",
+   "h": "A database, and an empty folder",
    "steps": [
     1,
-    3
+    5
    ],
-   "still": "1.96",
-   "body": "Look at the result of a job, and not at its last message. The result here is a file in `/srv/backup`.\n\nThis is the full script that Zoe finds:\n\n```bash backup.sh:4\n#!/bin/bash\ncd /srv/backup\nrm -f shop.dump\nshop-export shop.dump\necho \"backup done\"\n```\n\nTwo things make a text file into a script that you can start by its name:\n\n| What | Why | If it is missing |\n|---|---|---|\n| The first line, `#!/bin/bash` | Linux reads it and starts this program with the file | A different shell can read the file, with different rules |\n| The permission `x` | It permits you to run the file | `Permission denied` |\n\nYou start it with `./backup.sh`. The dot and the slash say: take the file from this folder. The shell does not look there alone, because your folder is not in the PATH.\n\nOur database is a file for SQLite, and `shop-export` is a small stand-in for an export tool. For PostgreSQL, the tool is `pg_dump`. The faults and the cures of this lesson are the same.\n\nWhy did nobody find the fault in eleven nights? Three facts came together:\n\n- The start by hand works, so the first test was good.\n- The log has only good lines.\n- The script deletes the old file first, so a bad night also removes the last good one.",
+   "still": "3.96",
+   "body": "Know what a backup protects: the lists that a database keeps. First, see why a plain file is not enough. These are the two programs of the film, by hand:\n\n```text\n$ cat orders.csv\nAnn,The Last Tram,paid\n$ cp orders.csv web.csv\n$ cp orders.csv app.csv\n$ echo 'Ben,Small Boats,not paid' >> web.csv\n$ echo 'Cem,A Map of Rain,paid' >> app.csv\n$ mv web.csv orders.csv\n$ mv app.csv orders.csv\n$ cat orders.csv\nAnn,The Last Tram,paid\nCem,A Map of Rain,paid\n```\n\nThe last `mv` replaced the full file, so the order of Ben is gone, with no error. A database takes one change after the other. Here are the same three orders, and one question:\n\n```text\n$ sqlite3 -box small.db \"SELECT * FROM orders\"\n┌──────┬───────────────┬──────┐\n│ name │     book      │ paid │\n├──────┼───────────────┼──────┤\n│ Ann  │ The Last Tram │ yes  │\n│ Ben  │ Small Boats   │ no   │\n│ Cem  │ A Map of Rain │ yes  │\n└──────┴───────────────┴──────┘\n$ sqlite3 small.db \"SELECT name, book FROM orders WHERE paid = 'no'\"\nBen|Small Boats\n```\n\n| Word | What it means |\n|---|---|\n| Database | A program that keeps lists, and answers questions about them |\n| Table | One list, for example `orders` |\n| Row | One line of the table: one order |\n| Column | One fact of each row, for example `paid` |\n| SQL | Structured Query Language: the language of the questions |\n\n`SELECT` names the columns that you want, and the star means all of them. `FROM` names the table, and `WHERE` keeps only the rows that fit.\n\nNow look at the result of the job, and not at its last message. The result is a file in `/srv/backup`.\n\nThis is the full script that Zoe finds:\n\n```bash backup.sh:4\n#!/bin/bash\ncd /srv/backup\nrm -f shop.dump\nshop-export shop.dump\necho \"backup done\"\n```\n\nTwo things make a text file into a script that you can start by its name:\n\n| What | Why | If it is missing |\n|---|---|---|\n| The first line, `#!/bin/bash` | Linux reads it and starts this program with the file | A different shell can read the file, with different rules |\n| The permission `x` | It permits you to run the file | `Permission denied` |\n\nYou start it with `./backup.sh`. The dot and the slash say: take the file from this folder. The shell does not look there alone, because your folder is not in the PATH.\n\nThe size of a file is a number of bytes. The export has 212434 bytes:\n\n| Unit | How much | As text |\n|---|---|---|\n| 1 byte | The space for one letter | `Z`. A letter such as `é` needs two |\n| 1 megabyte (MB) | One million bytes | About five of our exports |\n| 1 gigabyte (GB) | One thousand megabytes | About five thousand of them |\n\nSQLite is a small database that keeps all its tables in one file. Our file is `shop.db`, and `shop-export` is a small stand-in for an export tool. For PostgreSQL, the tool is `pg_dump`. The faults and the cures of this lesson are the same.\n\nThe log has 11 lines, and each one looks good. A start by hand works too, so the first test found nothing.",
    "try": {
     "title": "Start the two servers, and see the fault",
     "minutes": 6,
@@ -58,8 +58,8 @@
      "src": "docker compose up -d --build\ndocker compose exec bookshop su - zoe\ncat backup.log\nls -l /srv/backup\n./backup.sh\nls -l /srv/backup"
     }
    },
-   "no_figure": "The part has one short file and one table.",
-   "q": "Why does a script say “done” when no file is there?",
+   "no_figure": "The film shows the lost order and the table. The part has short files and tables.",
+   "q": "What does the shop lose, and why does a script say “done” when no file is there?",
    "next": "Who starts the script at night, and what does this program know?",
    "refs": [],
    "terminal": {
@@ -71,10 +71,10 @@
   {
    "h": "The substitute at night",
    "steps": [
-    4,
-    6
+    6,
+    8
    ],
-   "still": "6.96",
+   "still": "8.96",
    "body": "Read a line of the crontab from the left: five places for the time, and then one command.\n\n| Line begins with | When the job starts |\n|---|---|\n| `0 2 * * *` | Each day at 02:00 |\n| `*/15 * * * *` | Each 15 minutes |\n| `30 6 * * 1-5` | At 06:30, from Monday to Friday |\n| `0 4 1 * *` | At 04:00 on the first day of the month |\n\n`crontab -e` opens your timetable in an editor, and `crontab -l` prints it. Be careful with `crontab -r`: it deletes the full timetable, and it does not ask.\n\ncron starts your command in a different world:\n\n- It uses the shell `/bin/sh`, not bash. The line `#!/bin/bash` brings bash back for your script.\n- It begins in your home folder. So write a full path, or use `cd` in the script.\n- It does not read your files `.bashrc` and `.profile`.\n- If the server is off at 02:00, this start is lost.\n\nOne sign has a special meaning in a crontab: `%`. cron makes a new line of it. We put `date +%F >> /home/zoe/day.log` into the crontab, and no file came. Put such a command into a script, or write `\\%`.\n\nDid cron start the job at all? Its own log tells you. For one start, you see a line such as this:\n\n```text\n$ journalctl -u cron | grep CMD\nFeb 04 02:00:01 bookshop CRON[132]: (zoe) CMD (/home/zoe/backup.sh >> ...)\n```\n\nThis line says only that cron started the command. It does not say that the command worked.",
    "try": {
     "title": "Ask cron for its settings",
@@ -106,10 +106,10 @@
   {
    "h": "The settings of the night",
    "steps": [
-    7,
-    10
+    9,
+    12
    ],
-   "still": "10.96",
+   "still": "12.96",
    "body": "Before you trust a script, start it with an empty list of settings:\n\n```bash\n$ env -i PATH=/usr/bin:/bin ./backup.sh\n```\n\nWe asked different programs for the PATH that they give to a job:\n\n| Who starts the job | Folders in the PATH | Has `/opt/bookshop/bin`? |\n|---|---|---|\n| The login of Zoe | 10 | Yes |\n| cron on Ubuntu 24.04 | 9, from `/etc/environment` | No |\n| cron on Debian 13 | 2: `/usr/bin` and `/bin` | No |\n| systemd, in a service | 4 | No |\n\nSo a different way to start the job does not repair it. The test above gives only two folders. A script that works there also works with the other three.\n\nA shell variable is not an environment variable at once. The word `export` decides if other programs get it:\n\n```text\n$ SHELF=A1\n$ bash -c 'echo \"child sees: [$SHELF]\"'\nchild sees: []\n$ export SHELF\n$ bash -c 'echo \"child sees: [$SHELF]\"'\nchild sees: [A1]\n```\n\nThe way goes only down. A program gets a copy, so it cannot change the settings of the program that started it. If a script has `export SHELF=B7`, your shell still has `A1` after it.\n\nThree details cost beginners much time:\n\n- Write no space around the `=`. `SHELF = A1` starts a program with the name `SHELF`.\n- Put quotes around a variable: `\"$SHELF\"`. Without them, the shell cuts the value at each space.\n- `SHELF=C3 ./script.sh` gives the value to this one start only.",
    "try": {
     "title": "Make the night at your desk",
@@ -141,10 +141,10 @@
   {
    "h": "Stop at the first error",
    "steps": [
-    11,
-    14
+    13,
+    16
    ],
-   "still": "13.96",
+   "still": "15.96",
    "body": "Write `set -euo pipefail` as the second line of each new Bash script.\n\n| Part | Without it | With it |\n|---|---|---|\n| `-e` | Bash goes on after a command that fails | The script stops |\n| `-u` | A variable with no value is an empty text | The script stops and names the variable |\n| `-o pipefail` | Only the last command of a pipe counts | Each command of the pipe counts |\n\nAn empty variable is dangerous near `rm`. If `DIR` has no value, then `rm -rf \"$DIR\"/*` means all folders of the server. With `-u`, the line does not run.\n\n`-e` does not stop at each error. Bash ignores it at places where it expects a \"no\":\n\n| Line | What occurs with `-e` |\n|---|---|\n| `if grep -q Chess backup.log; then` | The script goes on: `if` asks a question |\n| `grep Chess backup.log` | The script stops, because no line fits and the code is 1 |\n| `local n=$(grep -c done nofile.log)` | The script goes on, because `local` works. The error is lost |\n\nIf a search with no result is normal, write `|| true` after the command. The script then goes on.\n\nFor `local`, use two lines: first `local n`, and then `n=$(...)`.\n\nTwo codes tell you much before you read a message. The code `127` means that the shell did not find the command. The code `126` means that it found the file and was not able to run it.\n\nShellCheck reads your script and finds such traps before the night. It already has a remark on the first script of Zoe:\n\n```text\n$ shellcheck backup.sh\nIn backup.sh line 2:\ncd /srv/backup\n^------------^ SC2164 (warning): Use 'cd ... || exit' or 'cd ... || return'\nin case cd fails.\n```\n\nIt has no remark on the last version, because strict mode stops at a bad `cd`. We broke its long line in two.",
    "try": {
     "title": "Let the script stop",
@@ -181,11 +181,11 @@
   {
    "h": "Prove the result",
    "steps": [
-    15,
-    17
+    17,
+    19
    ],
-   "still": "16.96",
-   "body": "Build the new result beside the old one, test it, and only then replace the old one. This is the script after the repair:\n\n```bash backup.sh:7\n#!/bin/bash\nset -euo pipefail\nexport PATH=/opt/bookshop/bin:/usr/bin:/bin\n\ncd /srv/backup\nshop-export shop.new\ntest -s shop.new\nmv shop.new shop.dump\necho \"backup done\"\n```\n\nThe command `mv` in one folder changes only a name. So at each moment, `shop.dump` is a full file: the old one or the new one.\n\n`test -s` is a small check. If it fails, the script stops, but it writes no message. One more line gives you a message for each failure:\n\n```text\ntrap 'echo \"FAILED in line $LINENO\" >&2' ERR\n```\n\nPut it below `set`. `trap ... ERR` runs a command when strict mode finds an error, and `>&2` sends the text to the error output. With an empty file, we got `FAILED in line 8` and the exit code 1.\n\nNow give the error output a place. This is the new line in the crontab:\n\n```text\n0 2 * * * /home/zoe/backup.sh >> /home/zoe/backup.log 2>&1\n```\n\nThe order is important. `2>&1` means: send the errors to the place where the output goes now. So it must stand after `>> backup.log`.\n\nWithout this, cron tries to send the text by mail. On our server, its log had this line, one for each start with an error:\n\n```text\n(CRON) info (No MTA installed, discarding output)\n```\n\nMTA means a program that sends mail. Do not repair this with `> /dev/null 2>&1`. You find this end in many examples, and it throws the reason away.",
+   "still": "18.96",
+   "body": "Build the new result beside the old one, test it, and only then replace the old one. This is the script after the repair:\n\n```bash backup.sh:7\n#!/bin/bash\nset -euo pipefail\nexport PATH=/opt/bookshop/bin:/usr/bin:/bin\n\ncd /srv/backup\nshop-export shop.new\ntest -s shop.new\nmv shop.new shop.dump\necho \"backup done\"\n```\n\nThe command `mv` in one folder changes only a name. So at each moment, `shop.dump` is a full file: the old one or the new one.\n\n`test -s` is a small check. If it fails, the script stops, but it writes no message. One more line gives you a message for each failure:\n\n```text\ntrap 'echo \"FAILED in line $LINENO\" >&2' ERR\n```\n\nPut it below `set`. `trap ... ERR` runs a command when strict mode finds an error, and `>&2` sends the text to the error output. With an empty file, we got `FAILED in line 8` and the exit code 1.\n\nNow give the error output a place. This is the new line in the crontab:\n\n```text\n0 2 * * * /home/zoe/backup.sh >> /home/zoe/backup.log 2>&1\n```\n\nRead the end in three parts. `2` is the error output, `>` means \"goes to\", and `&1` means \"the place of number one\". Number one is the output. Without the `&`, the errors go into a new file with the name `1`.\n\nThe order is important. `2>&1` takes the place where the output goes now. So it must stand after `>> backup.log`.\n\nWithout this, cron tries to send the text by mail. On our server, its log had this line, one for each start with an error:\n\n```text\n(CRON) info (No MTA installed, discarding output)\n```\n\nMTA means a program that sends mail. Do not repair this with `> /dev/null 2>&1`. You find this end in many examples, and it throws the reason away.",
    "try": {
     "title": "Repair the script, then break it on purpose",
     "minutes": 8,
@@ -215,13 +215,48 @@
    ]
   },
   {
+   "h": "What a signature proves",
+   "steps": [
+    20,
+    21
+   ],
+   "still": "21.96",
+   "body": "A signature is a long number that fits only one text and one key. You can make one yourself, with the tool that also makes the key:\n\n```text\n$ echo 'I am Zoe' > text.txt\n$ ssh-keygen -Y sign -f ~/.ssh/backup_key -n file text.txt\nSigning file text.txt\nWrite signature to text.txt.sig\n```\n\nThe one who checks needs three things: the text, the signature, and the public part. The file `signers` has the name `zoe` and the public part:\n\n```text\n$ ssh-keygen -Y verify -f signers -I zoe -n file -s text.txt.sig < text.txt\nGood \"file\" signature for zoe with ED25519 key SHA256:...\n```\n\nNow change one letter, from `Zoe` to `Zoa`, and check it with the same signature:\n\n```text\n$ ssh-keygen -Y verify -f signers -I zoe -n file -s text.txt.sig < other.txt\nSignature verification failed: incorrect signature\nCould not verify signature.\n```\n\nOn a server that has only the public part, nobody can sign the new text:\n\n```text\n$ ssh-keygen -Y sign -f ~/.ssh/backup_key.pub -n file other.txt\nNo private key found for public key \"/home/zoe/.ssh/backup_key.pub\"\n```\n\n| Question | Does a signature answer it? |\n|---|---|\n| Who signed this text? | Yes: a person who has the private part |\n| Is the text still the same? | Yes: one different letter, and the check fails |\n| Is the text secret? | No: each person can read it |\n| Is the text true? | No: a person can also sign a wrong text |\n\nWhy can nobody calculate the private part from the public part? The calculation is quick in one direction only. The way back takes the computers of today much longer than a human life.\n\n`ed25519` is the name of this calculation. In an SSH login, the text is new for each connection. So a thief who copies an old signature opens nothing with it.\n\nFor your own laptop, use a key with a passphrase, a password for the key file itself. A thief with the file then still needs the passphrase. A job at night cannot type it: with such a key, we got `Permission denied`.",
+   "try": {
+    "title": "Sign a text, and change one letter",
+    "minutes": 5,
+    "steps": [
+     "Run the first line of the box. It makes the key. `-N ''` gives it an empty passphrase, because a job at night cannot type one.",
+     "Run the next three lines. You write a text and sign it, and you put the public part into the file `signers`.",
+     "Run the fifth line. It checks the text with the signature.",
+     "Run the last two lines. They change one letter, and check it with the same signature."
+    ],
+    "expect": "First `Good \"file\" signature for zoe`. After the change of one letter: `Signature verification failed: incorrect signature`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "ssh-keygen -t ed25519 -N '' -f ~/.ssh/backup_key\necho 'I am Zoe' > text.txt\nssh-keygen -Y sign -f ~/.ssh/backup_key -n file text.txt\necho \"zoe $(cat ~/.ssh/backup_key.pub)\" > signers\nssh-keygen -Y verify -f signers -I zoe -n file -s text.txt.sig < text.txt\necho 'I am Zoa' > other.txt\nssh-keygen -Y verify -f signers -I zoe -n file -s text.txt.sig < other.txt"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, exceptions and measured results.",
+   "q": "How does the file get to a second server when nobody types a password?",
+   "next": "How does the archive learn the key, and what may this key do?",
+   "refs": [
+    {
+     "title": "ssh-keygen: sign a file and check a signature",
+     "url": "https://man7.org/linux/man-pages/man1/ssh-keygen.1.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
    "h": "A copy on a second server",
    "steps": [
-    18,
-    20
+    22,
+    23
    ],
-   "still": "20.96",
-   "body": "Make one key for one job, and permit it only what this job needs.\n\n| File | Where it is | What it does |\n|---|---|---|\n| `~/.ssh/backup_key` | Only on `bookshop` | The private part: it signs |\n| `~/.ssh/backup_key.pub` | Can go to each server | The public part: it checks |\n| `~/.ssh/authorized_keys` | On `archive` | The list of the public parts that may come in |\n| `~/.ssh/known_hosts` | On `bookshop` | The servers that you accepted before |\n\nThe film shows how the archive checks the key. SSH also checks the other direction: is this the real archive? The first time, `ssh` shows a short code, the fingerprint, and asks you. Compare the code with the one that you get from the owner of the server. Then your answer goes into `known_hosts`.\n\nAt night, nobody can answer this question. So make the first connection by hand, as the user of the job.\n\nSSH refuses a private key that other users can read. After `chmod 644`, we got `WARNING: UNPROTECTED PRIVATE KEY FILE!` and `This private key will be ignored.` The correct mode is 600, and `ssh-keygen` sets it.\n\nThis is the limit in the list of the archive, on one line in the file:\n\n```text\nrestrict,command=\"internal-sftp\" ssh-ed25519 AAAAC3Nz... zoe@bookshop\n```\n\n`restrict` switches off the extra rights of a connection, for example tunnels. `command=` says what runs, and the wish of the visitor does not count. `internal-sftp` can only list, read and write files.\n\nThis limit has a hole: a thief with this key can still delete the copies on the archive. A stronger way is a store that keeps each version for a fixed time, or an archive that gets the files by itself.\n\nFor your own laptop, use a key with a passphrase. A job at night cannot type it: with such a key, we got `Permission denied`.",
+   "still": "23.96",
+   "body": "Make one key for one job, and permit it only what this job needs.\n\n| File | Where it is | What it does |\n|---|---|---|\n| `~/.ssh/backup_key` | Only on `bookshop` | The private part: it signs |\n| `~/.ssh/backup_key.pub` | Can go to each server | The public part: it checks |\n| `~/.ssh/authorized_keys` | On `archive` | The list of the public parts that may come in |\n| `~/.ssh/known_hosts` | On `bookshop` | The servers that you accepted before |\n\nThe archive checks the key. SSH also checks the other direction: is this the real archive? The first time, `ssh` shows a short code, the fingerprint, and asks you. Compare the code with the one that you get from the owner of the server. Then your answer goes into `known_hosts`.\n\nAt night, nobody can answer this question. So make the first connection by hand, as the user of the job.\n\nSSH refuses a private key that other users can read. After `chmod 644`, we got `WARNING: UNPROTECTED PRIVATE KEY FILE!` and `This private key will be ignored.` The correct mode is 600, and `ssh-keygen` sets it.\n\nThis is the limit in the list of the archive, on one line in the file:\n\n```text\nrestrict,command=\"internal-sftp\" ssh-ed25519 AAAAC3Nz... zoe@bookshop\n```\n\n`restrict` switches off the extra rights of a connection, for example tunnels. `command=` says what runs, and the wish of the visitor does not count. `internal-sftp` can only list, read and write files.\n\nThis limit has a hole: a thief with this key can still delete the copies on the archive. A stronger way is a store that keeps each version for a fixed time, or an archive that gets the files by itself.\n\nThree short names stand on this page. SSH means Secure Shell: a shell on a different server, and nobody on the way can read the line. SFTP means SSH File Transfer Protocol: the rules for files that go through SSH. `scp` means secure copy: the command that copies one file on this way.",
    "figure": {
     "title": "Two checks come before the file: first the archive, then the key",
     "lead": "One night copy with scp. Time goes from the top to the bottom.",
@@ -231,11 +266,10 @@
    },
    "try": {
     "title": "Send a copy to the archive",
-    "minutes": 8,
+    "minutes": 7,
     "steps": [
-     "Run the first line of the box. Press Enter two times, so the key has no passphrase.",
-     "Run the second line. Answer `yes`, and type the password of this practice server: `practice`.",
-     "Run the third line. It asks for no password now.",
+     "Run the first line of the box. Answer `yes`, and type the password of this practice server: `practice`.",
+     "Run the second line. It asks for no password now.",
      "Run the next two commands. The first one writes the limit in front of the key, and the second one tests it.",
      "Run the last two lines. The script gets its last step, and you make the night again."
     ],
@@ -243,10 +277,10 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "ssh-keygen -t ed25519 -f ~/.ssh/backup_key\nssh-copy-id -i ~/.ssh/backup_key.pub copies@archive\nssh -i ~/.ssh/backup_key copies@archive hostname\nssh -i ~/.ssh/backup_key copies@archive \\\n  \"sed -i 's/^/restrict,command=\\\"internal-sftp\\\" /' .ssh/authorized_keys\"\nssh -i ~/.ssh/backup_key copies@archive hostname\nsed -i '/^mv/a scp -i ~/.ssh/backup_key shop.dump copies@archive:' backup.sh\nenv -i PATH=/usr/bin:/bin ./backup.sh"
+     "src": "ssh-copy-id -i ~/.ssh/backup_key.pub copies@archive\nssh -i ~/.ssh/backup_key copies@archive hostname\nssh -i ~/.ssh/backup_key copies@archive \\\n  \"sed -i 's/^/restrict,command=\\\"internal-sftp\\\" /' .ssh/authorized_keys\"\nssh -i ~/.ssh/backup_key copies@archive hostname\nsed -i '/^mv/a scp -i ~/.ssh/backup_key shop.dump copies@archive:' backup.sh\nenv -i PATH=/usr/bin:/bin ./backup.sh"
     }
    },
-   "q": "How does the file get to a second server when nobody types a password?",
+   "q": "How does the archive learn the key, and what may this key do?",
    "next": "Is this file a good backup, and do you need a script for it?",
    "refs": [
     {
@@ -264,10 +298,10 @@
   {
    "h": "Restore, and dos and don’ts",
    "steps": [
-    21,
-    24
+    24,
+    27
    ],
-   "still": "21.96",
+   "still": "24.96",
    "body": "Restore the file one time before you call it a backup. Then choose the smallest tool for the job.\n\nAn empty database shows why the size is not enough. We made an export of a database with the wrong name:\n\n```text\n$ sqlite3 /tmp/wrong.db .dump > wrong.dump\n$ echo $?\n0\n$ wc -c wrong.dump\n52 wrong.dump\n```\n\nThe exit code is 0, the file has 52 bytes, and `test -s` accepts it. But the file has no orders. Only the restore finds this: `no such table: orders`.\n\nThe shop has 4,120 orders, and the restore in the box below gives the same number. These are four checks, from the weak one to the strong one:\n\n| Check | What it finds |\n|---|---|\n| Exit code of the export | The tool did not run, or it reported an error |\n| `test -s` | The file is empty |\n| Size against yesterday | A large part is missing |\n| Restore and count | The content is wrong, or nobody can read it |\n\nWhich tool do you take?\n\n| Your case | Use |\n|---|---|\n| A database in a cloud | The backup of the cloud, and one restore as a test |\n| A job on Linux for other people | A [service and a timer](#d06), with the same script |\n| A short list of commands | Bash with strict mode |\n| Lists, numbers, JSON, or hundreds of lines | [Python](#d15), with tests |\n\nOne question stays open: who sees that no job ran at all? A log with no new line makes no noise. A good way turns the direction around: the job reports each good end, and an alarm comes when the report is missing. The lesson [Alarms with Prometheus and Alertmanager](#d52) shows how to build alarms.",
    "try": {
     "title": "Restore the copy",
@@ -399,12 +433,12 @@
   }
  },
  "recap": [
-  "A program gets its settings from the program that starts it. cron gives other settings than your login.",
-  "`env -i PATH=/usr/bin:/bin ./backup.sh` makes the night at your desk.",
+  "A database keeps lists and answers questions about them. A backup is its copy in a different place, and only a restore proves it.",
+  "A program gets its settings from the program that starts it. So make the night at your desk with `env -i PATH=/usr/bin:/bin ./backup.sh`.",
   "The exit code 0 means good. Without strict mode, only the last line of a script gives the code.",
   "Make the new file beside the old one, check it, and then replace the old one with `mv`.",
   "`2>&1` after the name of the log keeps the reason of a failure.",
-  "A key for a job has no passphrase, so it gets a limit on the other server. Only a restore proves a backup."
+  "A signature proves who signed, and that the text is the same. A key for a job has no passphrase, so it gets a limit on the other server."
  ],
  "quiz": [
   {
@@ -466,16 +500,16 @@
  ],
  "terms": [
   {
+   "term": "Database",
+   "plain": "A program that keeps lists and answers questions about them. One list is a table, and one line of it is a row."
+  },
+  {
    "term": "Environment variable",
    "plain": "A setting with a name and a value. A program gets a copy from the program that starts it."
   },
   {
    "term": "PATH",
    "plain": "The environment variable with the folders in which the shell looks for a program."
-  },
-  {
-   "term": "Script",
-   "plain": "A text file with commands. Its first line names the program that reads it."
   },
   {
    "term": "cron",
@@ -490,12 +524,12 @@
    "plain": "The line `set -euo pipefail`. A Bash script then stops at an error."
   },
   {
-   "term": "SSH key",
-   "plain": "Two files that belong together: the private part signs, and the public part checks."
+   "term": "Signature",
+   "plain": "A number that the private part of a key calculates from a text. The public part checks that the two fit."
   },
   {
-   "term": "Restore",
-   "plain": "To read a backup and make a database from it again."
+   "term": "SSH key",
+   "plain": "Two files that belong together: the private part signs, and the public part checks."
   }
  ],
  "commands": [
@@ -547,7 +581,7 @@
   },
   {
    "q": "How does a login with an SSH key work?",
-   "a": "The private part stays with the client, and the public part is in `authorized_keys` on the server. The client signs data of this connection with the private part, and the server checks the sign with the public part. So the private part never goes over the network. The client also checks the server with `known_hosts`."
+   "a": "The private part stays with the client, and the public part is in `authorized_keys` on the server. The client signs data of this connection with the private part, and the server checks the signature with the public part. So the private part never goes over the network. The client also checks the server with `known_hosts`."
   },
   {
    "q": "How do you know that a backup is good?",
@@ -827,6 +861,14 @@
      "variant": "dashed"
     }
    ],
+   "ask": [
+    "zoe",
+    "archive",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
    "copy": [
     "file",
     "archive",
@@ -866,6 +908,7 @@
     "links": {
      "hand": "hide",
      "sign": "hide",
+     "ask": "hide",
      "copy": "hide",
      "back": "hide",
      "count": "hide"
@@ -1010,6 +1053,7 @@
      "call": "hide",
      "write": "hide",
      "sign": "hide",
+     "ask": "hide",
      "copy": "hide",
      "back": "hide",
      "count": "hide"
@@ -1114,6 +1158,7 @@
     "links": {
      "write": "hide",
      "sign": "hide",
+     "ask": "hide",
      "copy": "hide",
      "back": "hide",
      "count": "hide"
@@ -1304,6 +1349,7 @@
     "links": {
      "night": "hide",
      "sign": "hide",
+     "ask": "hide",
      "copy": "hide",
      "back": "hide",
      "count": "hide"
@@ -1485,6 +1531,7 @@
     "links": {
      "hand": "hide",
      "sign": "hide",
+     "ask": "hide",
      "copy": "hide",
      "back": "hide",
      "count": "hide"
@@ -1611,6 +1658,169 @@
     "part": 4
    },
    {
+    "title": "A signature proves who sent a text",
+    "show": [
+     "zoe",
+     "archive",
+     "paper"
+    ],
+    "set": {
+     "paper": {
+      "name": "Text",
+      "rows": [
+       {
+        "label": ""
+       },
+       {
+        "label": ""
+       }
+      ]
+     }
+    },
+    "links": {
+     "night": "hide",
+     "hand": "hide",
+     "call": "hide",
+     "write": "hide",
+     "sign": "hide",
+     "copy": "hide",
+     "back": "hide",
+     "count": "hide"
+    },
+    "beats": [
+     {
+      "say": "Zoe has the private part of a key, and the archive has the public part.",
+      "mark": [
+       "zoe"
+      ],
+      "notes": [
+       [
+        "left",
+        "private part",
+        "violet"
+       ],
+       [
+        "right",
+        "public part",
+        "violet"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "I am Zoe"
+         },
+         {
+          "label": ""
+         }
+        ]
+       }
+      },
+      "links": {
+       "ask": "dashed"
+      }
+     },
+     {
+      "say": "The private part calculates a signature from the text I am Zoe.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "left",
+        "makes the signature",
+        "mint"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "I am Zoe"
+         },
+         {
+          "label": "signature",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "ask": "dashed"
+      }
+     },
+     {
+      "say": "The archive checks the text and the signature, and they fit.",
+      "mark": [
+       "archive"
+      ],
+      "move": [
+       [
+        "ask",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "right",
+        "they fit",
+        "mint"
+       ]
+      ],
+      "links": {
+       "ask": "solid"
+      }
+     },
+     {
+      "say": "One letter of the text changes, and the same signature does not fit.",
+      "mark": [
+       "archive"
+      ],
+      "move": [
+       [
+        "ask",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "mid",
+        "one letter",
+        "danger"
+       ],
+       [
+        "right",
+        "they do not fit",
+        "danger"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "I am Zoa",
+          "mark": "bad"
+         },
+         {
+          "label": "signature"
+         }
+        ]
+       }
+      },
+      "links": {
+       "ask": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The public part checks a signature, but it cannot make one."
+    ],
+    "part": 5
+   },
+   {
     "title": "One key, one server, one job",
     "show": [
      "zoe",
@@ -1640,6 +1850,7 @@
      "hand": "hide",
      "call": "hide",
      "write": "hide",
+     "ask": "hide",
      "back": "hide",
      "count": "hide"
     },
@@ -1672,7 +1883,7 @@
       }
      },
      {
-      "say": "The script signs a message with the private part, and the archive checks it.",
+      "say": "The script signs a new text with the private part, and the archive checks it.",
       "mark": [
        "archive"
       ],
@@ -1782,7 +1993,7 @@
      "The limit",
      "This key can still change the copies on the archive."
     ],
-    "part": 5
+    "part": 6
    },
    {
     "title": "Only a restore proves the backup",
@@ -1814,6 +2025,7 @@
      "hand": "hide",
      "call": "hide",
      "write": "hide",
+     "ask": "hide",
      "copy": "hide"
     },
     "beats": [
@@ -1924,7 +2136,7 @@
      "Do this",
      "Restore one backup, and count the rows."
     ],
-    "part": 6
+    "part": 7
    }
   ]
  }

@@ -1,0 +1,16 @@
+# On a Mac (OpenSSH 10.3), with a new key in a scratch folder. The film shows the first bytes of this signature.
+$ ssh-keygen -Y sign -f ~/.ssh/backup_key -n file text.txt
+Signing file text.txt
+Write signature to text.txt.sig
+$ ssh-keygen -Y verify -f signers -I zoe -n file -s text.txt.sig < text.txt
+Good "file" signature for zoe with ED25519 key SHA256:GakLxjYuFRbnCOSrr+goDWHW6hozS/j3QwqCE6gHO30
+[exit 0]
+$ ssh-keygen -Y verify -f signers -I zoe -n file -s text.txt.sig < other.txt
+Signature verification failed: incorrect signature
+Could not verify signature.
+[exit 255]
+$ grep -v SSH text.txt.sig | base64 -d | tail -c 64 | xxd -p | head -1
+db38f004f8a918a598c6283619eaca1883c275b5f3fd17dbb8b64f4a8882
+$ ssh-keygen -Y sign -f ~/.ssh/backup_key.pub -n file other.txt      (the private part is away)
+No private key found for public key "~/.ssh/backup_key.pub"
+[exit 255]

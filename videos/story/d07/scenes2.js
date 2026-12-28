@@ -1,12 +1,12 @@
-/* Steps 6 to 10: cron, the environment variable, PATH by day and by night (the key cabinet), and the night at the desk. */
+/* Steps 8 to 12: cron, the environment variable, PATH by day and by night (the key cabinet), and the night at the desk. */
 (function () {
   var k = KIT, S = k.S, t = k.work, D = k.D7, o = D.o, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, X = 96, W = 1088, i, NAVY = k.NAVY;
   // a block with a name below it, cx = its middle
   var blk = function (cx, y, w, s, name, c, o1, o2, z) { return part('<rect class="hl" x="' + (cx - w / 2 - 6) + '" y="' + (y - 37) + '" width="' + (w + 12) + '" height="74" rx="18"/><g class="own"><rect x="' + (cx - w / 2) + '" y="' + (y - 31) + '" width="' + w + '" height="62" rx="13" fill="' + k.twoTone(c) + '"/><text class="mono" x="' + cx + '" y="' + (y + 10) + '" text-anchor="middle" style="font-size:' + (z || 28) + 'px;font-weight:700;fill:#fff">' + s + '</text></g>', KP(o1)) + (name ? t.txt(cx, y + 64, name, o2 || Object.assign({}, o1, { now: [] }), D.mid(23)) : ''); };
   D.blk = blk;
 
-  // step 6: cron
-  S[6] = function () {
+  // step 8: cron
+  S[8] = function () {
     k.shell = 'bash'; k.dir = '~'; var s = '', T = {}, tx = X + 12, w = W - 24, G = '#46536C', cx = function (i) { return X + 58 + i * 128; };
     s += D.word(X, 156, 'cron', 'Starts jobs at fixed times', o(1, '@cron'), o(1, '@starts#2'));
     s += t.txt(640, 420, 'Who starts the script at night?', { on: 1, off: '1@cron', wait: 0 }, D.mid(44, 0, 700));
@@ -22,8 +22,8 @@
 
   // a list of settings as a paper; rows = [[name, value, o, state], ...]
   var list = function (x, y, w, rows, title) { return '<g class="own"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + (rows.length * 40 + 16) + '" rx="10" fill="#F3F6FB" stroke="#A9B9D6" stroke-width="1.600"/></g>' + rows.map(function (r, i) { return D.mono(x + 18, y + 36 + i * 40, r, 21); }).join(''); };
-  // step 7: the environment variable
-  S[7] = function () {
+  // step 9: the environment variable
+  S[9] = function () {
     k.dir = '~'; var s = '', T = {}, LW = 420, RX = 764, y0 = 190, ly = y0 + 84, U = { off: 6 }, R = ['SHELL=/bin/bash', 'LOGNAME=zoe', 'HOME=/home/zoe'];
     s += D.word(X, 156, 'Environment variable', 'A name and a value', o(3, '@environment'), o(3, '@environment+500')) + t.txt(X, 150, 'What does a program know when it starts?', { on: 1, off: '3@environment', wait: '@what' }, D.left(38, 0, 700));
     s += D.card(X, y0, LW, 240, k.known('shell', X + 46, y0 + 42, 52) + text(X + 86, y0 + 50, 'The shell of Zoe', { s: 'font-size:26px;font-weight:700' }), o(2, '@program', { off: 6, now: ['2@program'] })) + D.card(RX, y0, LW, 240, k.known('source', RX + 46, y0 + 42, 52) + text(RX + 86, y0 + 50, 'backup.sh', { s: 'font-size:26px;font-weight:700' }), o(1, '@program', { off: 6, now: ['1@program', '5@program'] }));
@@ -41,8 +41,8 @@
   };
 
   var PT = ['/opt/bookshop/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:', '/usr/games:/usr/local/games:/snap/bin'];
-  // step 8: the cabinet by day
-  S[8] = function () {
+  // step 10: the cabinet by day
+  S[10] = function () {
     k.dir = '~'; var s = '', T = {}, tx = X + 12, w = W - 24, CY = 336, q0 = D.cell(X, CY, W, 0), O6 = { off: 6 };
     s += t.term(X, 92, W, 226, 'Terminal', o(0, 0, O6)) + D.prompt(tx, 158, { on: 0, off: '2@echo' }) + t.cmd(tx, 158, w, '$ echo $PATH', o(2, '@echo', { off: 6, now: ['2@echo'] })) + t.cmd(tx, 190, w, PT[0], o(2, '@shows', { off: 6, now: ['2@value'] })) + t.cmd(tx, 220, w, PT[1], o(2, '@shows', { off: 6, now: ['2@value'] })) + t.cmd(tx, 258, w, '$ which shop-export', o(5, '@which', { off: 6, now: ['5@which'] })) + t.cmd(tx, 290, w, D.grn('/opt/bookshop/bin/shop-export'), o(5, '@tool', { off: 6, now: ['5@tool'] }));
     s += D.big(640, 430, 'PATH', 92, '#1F4FA8', o(1, '@path', { off: '3@has' })) + t.txt(640, 490, 'The folders in which the shell looks for a program', { on: 1, off: '3@has', wait: '@folders' }, D.mid(31));
@@ -54,8 +54,8 @@
     return { s: s, dy: 0 };
   };
 
-  // step 9: the cabinet by night
-  S[9] = function () {
+  // step 11: the cabinet by night
+  S[11] = function () {
     k.dir = '~'; var s = '', T = {}, tx = X + 12, w = W - 24, f = { h: 114 }, CY = 246, CT = k.apart('0 2 * * * /home/zoe/backup.sh >> /home/zoe/backup.log'), f2 = { h: 84, cols: 2, n: 2, dirs: ['/usr/bin', '/bin'] };
     s += t.ide(X, 92, W, 136, 'crontab', o(1, 0)) + t.src(X + 8, 166, W - 16, 1, CT, o(1, 0)) + t.src(X + 8, 202, W - 16, 2, k.apart('* * * * * env > /home/zoe/night.txt'), o(2, '@five', { off: '6@deletes', now: ['2@test', '2@env', '6@zoe'] }), 'add');
     s += t.txt(640, 430, 'cron, which folders do you give?', { on: 1, off: 2, wait: '@asks' }, D.mid(42, D.BLUE, 700));
@@ -68,8 +68,8 @@
     return { s: s, dy: 0 };
   };
 
-  // step 10: the night at the desk
-  S[10] = function () {
+  // step 12: the night at the desk
+  S[12] = function () {
     k.dir = '~'; var s = '', T = {}, tx = X + 12, w = W - 24, FX = 640, FY = 372, O6 = { off: 6 }, a;
     s += t.term(X, 92, W, 254, 'Terminal', o(0, 0)) + D.prompt(tx, 158, { on: 0, off: 2 });
     s += D.night(X + 130, 484, 74, o(1, '@night', { off: 2 })) + t.ar('M330,484 H470', [484, 484], o(1, '@desk', { off: 2 }), NAVY, { w: 4, k: 1.5 }) + t.who('Zoe', 590, 530, 1.5, { on: 1, off: 2, wait: '@desk', now: ['1@desk'] }, {}, 0) + t.txt(710, 494, 'The night, but now', o(1, '@desk', { off: 2 }), D.left(36, 0, 700));

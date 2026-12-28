@@ -1,25 +1,25 @@
-/* Steps 22 to 24: when something simpler is enough, the rules, and the twelfth night. */
+/* Steps 25 to 27: when something simpler is enough, the rules, and the twelfth night. */
 (function () {
   var k = KIT, S = k.S, t = k.work, D = k.D7, o = D.o, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, X = 96, W = 1088, NAVY = k.NAVY, i;
 
-  // step 22: four cases
-  S[22] = function () {
+  // step 25: four cases
+  S[25] = function () {
     var s = '', H = 124, R = 640, BIG = { s: 'font-size:28px;font-weight:700' };
-    [['cloud', 'In a cloud', '@cloud', 'Your database', '@database'], ['node', 'On a Linux server', '@linux', 'For other people', '@people'], ['shell', 'A short list', '@short', 'Some commands', '@commands'], ['source', 'Hundreds of lines', '@hundreds', 'The script grows', '@grows']].forEach(function (r, i) { var y = 96 + i * 137, n = i + 2;
+    [['cloud', 'A cloud company', '@cloud', 'runs your database', '@runs'], ['node', 'On a Linux server', '@linux', 'For other people', '@people'], ['shell', 'A short list', '@short', 'Some commands', '@commands'], ['source', 'Hundreds of lines', '@hundreds', 'The script grows', '@grows']].forEach(function (r, i) { var y = 96 + i * 137, n = i + 2;
       s += part(D.box(X, y, W, H, '#F6F8FC', '#C3CEE2', 14, 1) + text(X + 50, y + 77, i + 1, D.mid(42, '#A9B9D6', 700)), KP(o(0, 0, { off: n }))) + D.card(X, y, W, H, text(X + 50, y + 77, i + 1, D.mid(42, '#2F6FD8', 700)), o(n, 0, { now: [n] })) + part(k.known(r[0], X + 118, y + 62, 58) + text(X + 166, y + 56, r[1], BIG), KP(o(n, r[2]))) + t.txt(X + 166, y + 90, r[3], o(n, r[4]), { c: 'k', s: 'font-size:23px' }); });
-    s += t.ar('M560,158 H594', [606, 158], o(2, '@own'), NAVY, { w: 3.6, k: 1.3 }) + t.ar('M560,295 H594', [606, 295], o(3, '@systemd'), NAVY, { w: 3.6, k: 1.3 }) + t.ar('M560,432 H594', [606, 432], o(4, '@script'), NAVY, { w: 3.6, k: 1.3 }) + t.ar('M560,569 H594', [606, 569], o(5, '@language'), NAVY, { w: 3.6, k: 1.3 });
+    s += t.ar('M560,158 H594', [606, 158], o(2, '@backup'), NAVY, { w: 3.6, k: 1.3 }) + t.ar('M560,295 H594', [606, 295], o(3, '@systemd'), NAVY, { w: 3.6, k: 1.3 }) + t.ar('M560,432 H594', [606, 432], o(4, '@script'), NAVY, { w: 3.6, k: 1.3 }) + t.ar('M560,569 H594', [606, 569], o(5, '@language'), NAVY, { w: 3.6, k: 1.3 });
     var row = function (y, sign, a, b, o1, o2, bc) { return part(k.known(sign, R + 32, y + 62, 58) + text(R + 78, y + 56, a, BIG), KP(o1)) + t.txt(R + 78, y + 90, b, o2, { s: 'font-size:23px;font-weight:650;fill:' + (bc || D.OK) }); };
-    s += row(96, 'backup', 'Its own backup is enough', 'Restore it one time too', o(2, '@own'), o(2, '@restore')) + row(233, 'schedule', 'A systemd timer', 'It also keeps its log', o(3, '@systemd'), o(3, '@log')) + row(370, 'shell', 'A script with strict mode', 'This is right', o(4, '@script'), o(4, '@right')) + row(507, 'python', 'A language such as Python', 'And write tests', o(5, '@language'), o(5, '@tests'));
+    s += row(96, 'backup', 'Its backup is enough', 'Restore it one time', o(2, '@backup'), o(2, '@restore')) + row(233, 'schedule', 'A systemd timer', 'It also keeps its log', o(3, '@systemd'), o(3, '@log')) + row(370, 'shell', 'A script with strict mode', 'This is right', o(4, '@script'), o(4, '@right')) + row(507, 'python', 'A language such as Python', 'And write tests', o(5, '@language'), o(5, '@tests'));
     return { s: s, dy: 0 };
   };
 
-  // step 23: the rules
-  S[23] = function () {
+  // step 26: the rules
+  S[26] = function () {
     return { s: k.dos([['Test with an empty list', 'env -i: cron does not have yours', 2, '@test', '@cron'], ['Put strict mode at the top', 'Bash goes on after an error', 3, '@put', '@bash'], ['Check the result', 'The code does not know the file', 4, '@check', '@code']], [['Delete the old backup first', 'The new one can fail', 5, '@delete', '@fail'], ['Lose the error output', 'It has the reason', 6, '@lose', '@reason'], ['Use one key for all jobs', 'A stolen key opens all of them', 7, '@use', '@stolen']]), dy: 10 };
   };
 
-  // step 24: the twelfth night, and your turn
-  S[24] = function () {
+  // step 27: the twelfth night, and your turn
+  S[27] = function () {
     k.shell = 'bash'; k.dir = '~'; var s = '', T = {}, tx = X + 12, w = W - 24, O5 = { off: 5 }, CX = 400, CW = 784, f = { cols: 3, n: 3, dirs: ['/opt/bookshop/bin', '/usr/bin', '/bin'] }, FY = 296, c0;
     s += D.card(X, 92, 280, 184, '', o(1, 0, O5)) + D.night(X + 82, 184, 60, o(1, 0, O5)) + part(D.mono(X + 164, 160, '02:00', 27, 0, 0, 700) + text(X + 164, 200, 'Night 12', D.left(23)), KP(o(1, '@twelfth', O5))) + t.txt(X + 164, 236, 'cron', o(2, '@cron', O5), D.left(23, D.BLUE));
     s += D.asleep(790, 392, 1.75, o(1, '@zoe', { off: 2 })) + t.txt(790, 632, 'Zoe is asleep', o(1, '@zoe', { off: 2 }), D.mid(42, 0, 700)) + k.duoI('schedule', X, 350, 480, 'cron', 'Gives its nine folders', { on: 2, off: 3, wait: '@cron', now: ['2@cron'] }, { c: 'k' }, { on: 2, off: 3, wait: '@nine' }) + t.ar('M592,397 H684', [698, 397], o(2, '@starts', { off: 3 }), NAVY, { w: 4, k: 1.5 }) + k.duoI('source', 716, 350, 468, 'backup.sh', 'Brings its own list', { on: 2, off: 3, wait: '@script', now: ['2@list'] }, { s: 'font-weight:650;fill:' + D.OK }, { on: 2, off: 3, wait: '@brings' });
