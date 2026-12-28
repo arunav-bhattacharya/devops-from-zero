@@ -14,12 +14,16 @@ establish a secure connection to it. To learn more about this situation and
 how to fix it, please visit the web page mentioned above.
 [exit 60]
 
-== Read a request on its way
+== Hide a word, then read a request on its way
+$ echo BILL | tr 'A-Z' 'D-ZA-C'
+$ echo ELOO | tr 'D-ZA-C' 'A-Z'
 $ python3 listen.py &
 $ curl -m 2 http://127.0.0.1:20112/bill
 $ python3 listen.py &
 $ curl -m 2 https://pay.citypower.example/bill \
 $     --connect-to pay.citypower.example:443:127.0.0.1:20112
+ELOO
+BILL
 port 20112 is open for one minute
 
 b'GET /bill HTTP/1.1\r\nHost: 127.0.0.1:20112\r\nUser-Agent: curl/8.7.1\r\nAccept: */*\r\n\r\n'
@@ -27,10 +31,25 @@ b'GET /bill HTTP/1.1\r\nHost: 127.0.0.1:20112\r\nUser-Agent: curl/8.7.1\r\nAccep
 curl: (52) Empty reply from server
 port 20112 is open for one minute
 
-b"\x16\x03\x01\x01F\x01\x00\x01B\x03\x03&\\.\x9c\\\x1d\xd8\x1e\x87\xdb\x05idD[;\xb9H\xf7\x1c\x10#\xc8\x1b\xb3\xcct\xb2\x1e\xfb\xd68 \xf26$\x0e\xe9W\xdc\x7f(\xe3\xdbA\xac\xb3\x86?\x93\xba\x18\x15\x9e\x97,i\xb1\xd9\x16\x16\x1c\x0fi\xd5\x00b\x13\x03\x13\x02\x13\x01\xcc\xa9\xcc\xa8\xcc\xaa\xc00\xc0,\xc0(\xc0$\xc0\x14\xc0\n\x00\x9f\x00k\x009\xff\x85\x00\xc4\x00\x88\x00\x81\x00\x9d\x00=\x005\x00\xc0\x00\x84\xc0/\xc0+\xc0'\xc0#\xc0\x13\xc0\t\x00\x9e\x00g\x003\x00\xbe\x00E\x00\x9c\x00<\x00/\x00\xba\x00A\xc0\x11\xc0\x07\x00\x05\x00\x04\xc0\x12\xc0\x08\x00\x16\x00\n\x00\xff\x01\x00\x00\x97\x00+\x00\t\x08\x03\x04\x03\x03\x03\x02\x03\x01\x003\x00&\x00$\x00\x1d\x00 \x04RJ\xf24\xc8\xc0\xea\xa6\x8f\xaaq\x13U!\x93A\x7f\xb1\x12\xf5\xffw(Aa\x8b\xc2\xf9\x9cIH\x00\x00\x00\x1a\x00\x18\x00\x00\x15pay.citypower.example\x00\x0b\x00\x02\x01\x00\x00\n\x00\n\x00\x08\x00\x1d\x00\x17\x00\x18\x00\x19\x00\r\x00\x18\x00\x16\x08\x06\x06\x01\x06\x03\x08\x05\x05"
+b"\x16\x03\x01\x01F\x01\x00\x01B\x03\x034r\xa2k]\xf8'\x19[\xad\x18@~\x80Aayi\xb8w\x82\t\x0b\x8f\xe2\xee\x1b\xb6av!\x8f O}\x02\xdd\xab/\x03m\xaaM%\xeaS\xa9\x99\x12\xeb#*\x8d\xd9\xa7\x04u\xb5\xf0S\xbe\xe2\xdc\x81\x9a\x00b\x13\x03\x13\x02\x13\x01\xcc\xa9\xcc\xa8\xcc\xaa\xc00\xc0,\xc0(\xc0$\xc0\x14\xc0\n\x00\x9f\x00k\x009\xff\x85\x00\xc4\x00\x88\x00\x81\x00\x9d\x00=\x005\x00\xc0\x00\x84\xc0/\xc0+\xc0'\xc0#\xc0\x13\xc0\t\x00\x9e\x00g\x003\x00\xbe\x00E\x00\x9c\x00<\x00/\x00\xba\x00A\xc0\x11\xc0\x07\x00\x05\x00\x04\xc0\x12\xc0\x08\x00\x16\x00\n\x00\xff\x01\x00\x00\x97\x00+\x00\t\x08\x03\x04\x03\x03\x03\x02\x03\x01\x003\x00&\x00$\x00\x1d\x00 \x04\xf4h\x13u\x04\xact\xf3\r\xf4\xcfJ\x9b\xcb\x19~\xf9\xb6\xc4\x05\xbcY\xd6\xb3:r\x82<z\xccg\x00\x00\x00\x1a\x00\x18\x00\x00\x15pay.citypower.example\x00\x0b\x00\x02\x01\x00\x00\n\x00\n\x00\x08\x00\x1d\x00\x17\x00\x18\x00\x19\x00\r\x00\x18\x00\x16\x08\x06\x06\x01\x06\x03\x08\x05\x05"
 
 curl: (35) Recv failure: Connection reset by peer
 [exit 35]
+
+== Sign a number, as the server does
+$ echo 58214 > number.txt
+$ openssl dgst -sha256 -sign certs/pay.key -out sign.bin number.txt
+$ openssl x509 -in certs/pay.crt -noout -pubkey > public.key
+$ openssl dgst -sha256 -verify public.key -signature sign.bin number.txt
+$ echo 90377 > number.txt
+$ openssl dgst -sha256 -verify public.key -signature sign.bin number.txt
+$ rm number.txt sign.bin public.key
+Verified OK
+80BFA70402000000:error:0308010C:digital envelope routines:inner_evp_generic_fetch:unsupported:crypto/evp/evp_fetch.c:476:Global default library context, Algorithm (dgst : 0), Properties (<null>)
+80BFA70402000000:error:02000068:rsa routines:ossl_rsa_verify:bad signature:crypto/rsa/rsa_sign.c:441:
+80BFA70402000000:error:1C880004:Provider routines:rsa_verify_directly:RSA lib:providers/implementations/signature/rsa_sig.c:1072:
+Verification failure
+[exit 0]
 
 == Find the two dates
 $ openssl s_client -connect 127.0.0.1:20110 \
@@ -51,14 +70,14 @@ notAfter=Dec 27 23:59:59 2026 GMT
 Certificate will expire
 1
 new file: certs/pay.crt
-2026/12/28 06:12:34 [notice] 63#63: signal process started
+2026/12/28 15:53:46 [notice] 63#63: signal process started
 notAfter=Feb 26 23:59:59 2027 GMT
 Certificate will not expire
 0
 
 HTTP/1.1 200 OK
 Server: nginx/1.28.3
-Date: Mon, 28 Dec 2026 06:12:35 GMT
+Date: Mon, 28 Dec 2026 15:53:47 GMT
 Content-Type: text/plain
 Content-Length: 34
 Connection: keep-alive
@@ -74,13 +93,13 @@ $ curl -K laptop.curl https://pay.citypower.example/bill
 
 HTTP/1.1 502 Bad Gateway
 Server: nginx/1.28.3
-Date: Mon, 28 Dec 2026 06:12:36 GMT
+Date: Mon, 28 Dec 2026 15:53:48 GMT
 Content-Type: text/html
 Content-Length: 157
 Connection: keep-alive
 
-web-1  | 2026/12/28 06:12:36 [error] 66#66: *7 connect() failed (111: Connection refused) while connecting to upstream, client: 172.26.0.1, server: pay.citypower.example, request: "HEAD / HTTP/1.1", upstream: "http://127.0.0.1:8001/", host: "pay.citypower.example"
-web-1  | 172.26.0.1 - - [28/Dec/2026:06:12:36 +0000] "HEAD / HTTP/1.1" 502 0 "-" "curl/8.7.1" "-"
+web-1  | 2026/12/28 15:53:48 [error] 65#65: *7 connect() failed (111: Connection refused) while connecting to upstream, client: 172.25.0.1, server: pay.citypower.example, request: "HEAD / HTTP/1.1", upstream: "http://127.0.0.1:8001/", host: "pay.citypower.example"
+web-1  | 172.25.0.1 - - [28/Dec/2026:15:53:48 +0000] "HEAD / HTTP/1.1" 502 0 "-" "curl/8.7.1" "-"
 
 Bill for November: 64.20 (copy 1)
 [exit 0]
@@ -97,7 +116,7 @@ $ for i in 1 2 3 4; do \
 $     curl -K laptop.curl https://pay.citypower.example/bill; done
 nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
 nginx: configuration file /etc/nginx/nginx.conf test is successful
-2026/12/28 06:12:45 [notice] 82#82: signal process started
+2026/12/28 15:53:51 [notice] 81#81: signal process started
 
 Bill for November: 64.20 (copy 1)
 
@@ -132,7 +151,7 @@ $ cp certs/pay.key good.key && openssl genrsa -out certs/pay.key 2048
 $ docker compose exec web nginx -s reload; echo $?
 $ sleep 1
 $ curl -sS -m 5 -K laptop.curl https://pay.citypower.example/bill; echo "curl exit $?"
-2026/12/28 06:12:51 [emerg] 100#100: SSL_CTX_use_PrivateKey("/srv/city-power/certs/pay.key") failed (SSL: error:05800074:x509 certificate routines::key values mismatch)
+2026/12/28 15:53:53 [emerg] 99#99: SSL_CTX_use_PrivateKey("/srv/city-power/certs/pay.key") failed (SSL: error:05800074:x509 certificate routines::key values mismatch)
 nginx: [emerg] SSL_CTX_use_PrivateKey("/srv/city-power/certs/pay.key") failed (SSL: error:05800074:x509 certificate routines::key values mismatch)
 1
 Bill for November: 64.20 (copy 2)
@@ -146,10 +165,10 @@ $ curl -sS -m 5 -K laptop.curl https://pay.citypower.example/bill; echo "curl ex
 $ docker compose logs web --tail 3
 $ docker compose ps -a --format '{{.Service}} {{.State}}'
 dfz-d11-web-1
-curl: (7) Failed to connect to 127.0.0.1 port 20110 after 3 ms: Couldn't connect to server
+curl: (7) Failed to connect to 127.0.0.1 port 20110 after 0 ms: Couldn't connect to server
 curl exit 7
 web-1  | /docker-entrypoint.sh: Configuration complete; ready for start up
-web-1  | 2026/12/28 06:12:54 [emerg] 1#1: SSL_CTX_use_PrivateKey("/srv/city-power/certs/pay.key") failed (SSL: error:05800074:x509 certificate routines::key values mismatch)
+web-1  | 2026/12/28 15:53:54 [emerg] 1#1: SSL_CTX_use_PrivateKey("/srv/city-power/certs/pay.key") failed (SSL: error:05800074:x509 certificate routines::key values mismatch)
 web-1  | nginx: [emerg] SSL_CTX_use_PrivateKey("/srv/city-power/certs/pay.key") failed (SSL: error:05800074:x509 certificate routines::key values mismatch)
 app-one exited
 app-two running
@@ -169,7 +188,7 @@ curl exit 0
 $ docker compose exec web sh -c 'nginx -t && nginx -s reload'
 nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
 nginx: configuration file /etc/nginx/nginx.conf test is successful
-2026/12/28 06:13:05 [notice] 39#39: signal process started
+2026/12/28 15:54:00 [notice] 39#39: signal process started
 [exit 0]
 
 == the end
