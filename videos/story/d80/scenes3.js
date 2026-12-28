@@ -1,0 +1,93 @@
+/* Steps 10 to 14: a message, the same failure with a different answer, the worker, why take and delete are two things, the visibility timeout */
+(function () {
+  var k = KIT, S = k.S, t = k.work, part = k.part, L = k.when, KP = t.KP, I = k.ident, R = I.R, d = k.d80, OK = d.OK, BAD = d.BAD, NAVY = k.NAVY, D = k.tokd, X = d.X;
+
+  S[10] = function () {
+    var s = '', go = [], W = 740, y = function (i) { return 170 + i * 33; };
+    s += d.slip('', 270, 128, '', { on: 1, off: 5, now: ['1@slip'], wait: '@slip' }, { w: 740, h: 300, sub: ' ' });
+    [['order', '4711', 2, '@number', 218], ['to', 'ingrid@example.com', 2, '@address', 336]].forEach(function (q) { s += part('<rect class="hl" x="300" y="' + (q[4] - 54) + '" width="680" height="84" rx="12"/>' + d.tx(330, q[4], q[0], 32, { w: 550, c: d.MUT }) + d.tx(470, q[4], q[1], 46, { w: 700 }), KP({ on: 2, off: 5, now: [2 + q[3]], wait: q[3] })); });
+    s += d.pill(640, 490, 'a message', 'blue', { on: 3, off: 5, now: ['3@message'], wait: '@message' }, 38);
+    var z = 26, u = z * .6, J = '{"order": 4711, "to": "ingrid@example.com"}', x0 = 640 - J.length * u / 2;
+    s += part('<g class="own">' + R(x0 - 28, 540, J.length * u + 56, 62, 12, '#15171A') + '</g>' + '<text class="mono own" xml:space="preserve" x="' + x0 + '" y="580" style="font-size:' + z + 'px;fill:#E9EBEE">{' + D.f('"order"') + ': ' + D.n('4711') + ', ' + D.f('"to"') + ': ' + D.s('"ingrid@example.com"') + '}</text>', KP({ on: 4, off: 5, now: [], wait: '@json' }));
+    [[1, 7], [16, 4]].forEach(function (q, i) { var a = x0 + q[0] * u; s += part('<path class="own" d="M' + a + ',606 h' + q[1] * u + '" stroke="#4F8AEA" stroke-width="5" stroke-linecap="round"/>' + d.tx(a + q[1] * u / 2, 632, 'name', 20, { a: 'middle', c: '#1D4FA3' }), d.q({ on: 4, off: 5, wait: L(4, '@name', 0) + i * 160 })); });
+    var G = d.lift('l10', s, 4, 56); s = G.s; go.push(G.go);
+    // the new order page
+    s += t.ide(96, 104, W, 352, 'order.py', { on: 5, now: ['5@page'], wait: 0 });
+    ['customer = sys.argv[' + D.n('1') + ']', 'email = ...', 'number = new_number()', 'pay(number, customer)', D.f('print') + '(f' + D.s('"tea      {number}  reserved"') + ')', 'message = {' + D.s('"order"') + ': number, ' + D.s('"to"') + ': email}', 'queue(' + D.s('"emails"') + ').send_message(MessageBody=...)', D.f('print') + '(f' + D.s('"message  {number}  is in the queue"') + ')', 'answer(' + D.n('200') + ', ' + D.s('"Thank you for your order."') + ')'].forEach(function (q, i) { s += t.src(108, y(i), W - 24, i + 6, q, { on: 5, now: i === 5 || i === 6 ? ['5@one', '6@send'] : [], wait: 0 }); });
+    s += d.card(860, 104, 324, 158, { on: 5, now: ['5@direct'], wait: '@direct' }, d.tx(884, 146, 'Before: a direct call', 24, { w: 700 }) + d.mono(884, 196, 'send_email(...)', 23, 0, '#7A8296') + d.tx(884, 238, 'gone', 24, { c: '#8E4636' }), d.PALE) + part('<path class="own" d="M880,188 H1092" stroke="' + BAD + '" stroke-width="4" stroke-linecap="round"/>', d.q({ on: 5, wait: '@gone' }));
+    s += d.card(860, 286, 324, 170, { on: 6, now: ['6@send'], wait: '@place' }, d.tx(884, 328, 'Now: send message', 24, { w: 700 }) + d.tx(884, 370, 'the text goes', 24, { w: 550 }) + d.tx(884, 402, 'into the queue', 24, { w: 550 }), d.GOOD);
+    var Y = 482, H = 160; s += d.srv(96, Y, 230, H, 'order page', 'browser', { on: 6, now: ['7@page'], wait: '@place' }) + d.rail(420, Y, 380, H, 'emails', { on: 6, now: ['7@queue'], wait: '@place' }, { sqs: 1 }) + d.srv(930, Y, 254, H, 'mail program', 'mail', { on: 7, now: [], wait: '@mail' });
+    s += t.ar('M334,' + (Y + 80) + ' H400', [412, Y + 80], { on: 6, now: [], wait: '@puts' }, OK, { w: 4 }) + d.slip('a10', 558, Y + 38, '4711', { on: 6, now: ['6@text'], wait: '@puts' }, { h: 68, z: 25 }); go.push(d.track('a10', [-360, 20, 1], { 6: [['@puts', 0, 0, 1, 900]] }));
+    s += t.ok(772, Y + 66, { on: 7, wait: '@queue' }) + part('<path class="own" d="M812,' + (Y + 80) + ' H918" stroke="#A9B4C8" stroke-width="4" stroke-dasharray="10 9"/>', d.q({ on: 7, wait: '@mail' })) + d.mid(866, Y + 62, 'no need', { on: 7, wait: '@need' }, 21);
+    return { s: s, dy: 0, go: d.run(7, go) };
+  };
+
+  // the three jobs of the new order page, small, in the box of the page
+  S[11] = function () {
+    k.dir = d.DIR; var s = '', TX = 96, W = 640, y = function (i) { return 168 + i * 34; }, Y = 396, H = 200, A = '2@sends', C = '5@looks', go = [];
+    s += t.term(TX, 104, W, 250, d.TT, { on: 0, now: [] });
+    s += d.lines(TX + 12, y(0), W - 24, [['$ python empty.py', { on: 1, off: A, now: ['1@empties'], wait: '@empties' }], ['the practice shop is empty', { on: 1, off: A, now: [], wait: '@shop' }], ['$ ./mailer.sh stop', { on: 2, off: A, now: ['2@stops'], wait: '@stops' }], ['mail program: ' + d.RD('down'), { on: 2, off: A, now: [], wait: '@program' }]], 34);
+    s += t.typ('c11', TX + 12, y(0), W - 24, '$ python order.py ingrid', { on: 2, off: C, now: ['2@sends'], wait: '@sends' }, L(2, '@sends', 0) + 250, 44) + d.lines(TX + 12, y(1), W - 24, [['payment  4711  89.00 euros taken', { on: 3, off: C, now: ['3@money'], wait: '@money' }], ['tea      4711  reserved', { on: 3, off: C, now: ['3@tea'], wait: '@tea' }], ['message  4711  ' + d.BL('is in the queue'), { on: 3, off: C, now: ['3@message'], wait: '@message' }], ['answer   200   ' + d.GR('Thank you for your order.'), { on: 4, off: C, now: ['4@answer'], wait: '@answer' }]], 34);
+    s += d.lines(TX + 12, y(0), W - 24, [['$ python look.py queue', { on: 5, now: ['5@looks'], wait: '@looks' }], ['queue emails: 1 waiting, 0 hidden', { on: 5, now: ['5@one'], wait: '@one' }]], 34) + d.box(TX + 20 + 12 * 14, y(1) - 17, 12 * 9 + 8, 34, { on: 5, wait: '@waiting' });
+    // the phone, and what the answer means
+    s += d.phone(770, 104, 414, 250, { on: 0, now: [] }) + d.say(806, 204, '1 tea, €89.00', { on: 0, off: '2@sends' }, 26) + d.say(806, 204, 'Order 4711, tea, €89.00', { on: 2, wait: '@sends' }, 26) + part('<g class="own">' + R(800, 230, 354, 90, 14, '#E3F2E9', OK, 2.2) + '</g>' + d.tx(977, 284, 'Thank you for your order.', 26, { a: 'middle', w: 700 }), KP({ on: 4, now: ['4@thank'], wait: '@thank' }));
+    s += d.srv(96, Y, 280, H, 'order page', 'browser', { on: 0, now: ['2@page'] }) + [0, 1, 2].map(function (i) { return d.dash(120 + i * 80, Y + 52, 72, 92, { on: 0 }); }).join('') + d.rail(470, Y, 370, H, 'emails', { on: 0, now: ['5@queue'] }, { sqs: 1 }) + d.srv(934, Y, 250, H, 'mail program', 'mail', { on: 0, off: '2@stops', now: [] }) + d.srv(934, Y, 250, H, 'mail program', 'mail', { on: 2, now: ['2@mail'], wait: '@stops' }, { state: 'dead' });
+    [['cost', '@money'], ['tea', '@tea'], ['sqs', '@message']].forEach(function (q, i) { s += part('<g class="own"><rect x="' + (120 + i * 80) + '" y="' + (Y + 52) + '" width="72" height="92" rx="10" fill="#fff" stroke="#A9B9D6" stroke-width="1.800"/></g>' + k.known(q[0], 156 + i * 80, Y + 82, 40) + k.tick(156 + i * 80, Y + 124), d.q({ on: 3, wait: q[1] })); });
+    s = s.replace(k.known('browser', 236, Y + 46 + 52, 58), '');
+    s += t.ar('M384,' + (Y + 90) + ' H450', [462, Y + 90], { on: 3, now: [], wait: '@message' }, NAVY, { w: 4 }) + d.slip('a11', 603, Y + 52, '4711', { on: 3, now: ['5@message', '6@work'], wait: '@message' }); go.push(d.track('a11', [-420, 30, 1], { 3: [['@message', 0, 0, 1, 900]] }));
+    s += d.pill(655, 622, 'not done, not lost', 'ok', { on: 6, wait: '@lost' }, 25);
+    return k.typed({ s: s, dy: 0, go: d.run(6, go) }, 6);
+  };
+
+  S[12] = function () {
+    k.dir = d.DIR; var s = '', TX = 96, W = 1088, y = function (i) { return 168 + i * 34; }, Y = 430, H = 204, go = [], A = '6@queue', P = d.P(Y);
+    // the three things in a circle
+    [['1', 'take', '@takes'], ['2', 'do the work', '@work'], ['3', 'delete', '@deletes']].forEach(function (q, i) { var x = 96 + i * 384; s += d.card(x, 160, 320, 118, { on: 3, off: 4, now: ['3' + q[2]], wait: q[2] }, d.tx(x + 194, 230, q[1], 36, { a: 'middle', w: 700 })) + k.num(x + 44, 219, i + 1, { on: 3, off: 4, wait: q[2] }) + d.dash(x, 160, 320, 118, { on: 2, off: 3, wait: L(2, '@three', 0) + i * 160 }); if (i) s += t.ar('M' + (x - 58) + ',219 H' + (x - 16), [x - 6, 219], { on: 3, off: 4, now: [], wait: q[2] }, NAVY, { w: 4 }); });
+    s += t.ar('M1024,286 V330 q0,14 -14,14 H270 q-14,0 -14,-14 V306', [256, 290], { on: 3, off: 4, now: [], wait: L(3, '@message', 0) + 200 }, NAVY, { a: -90, w: 4 }) + d.mid(640, 382, 'and again, with the next message', { on: 3, off: 4, wait: L(3, '@message', 0) + 400 }, 24, d.MUT);
+    var s0 = s; s = '';
+    // the row
+    s += d.rail(96, Y, 330, H, 'emails', { on: 0, now: ['1@message', '6@empty'] }, { sqs: 1 }) + d.worker(520, Y, 250, H, { on: 2, now: ['2@worker', '4@worker'], wait: '@program' }) + d.srv(864, Y, 320, H, 'mail program', 'mail', { on: 3, off: '4@up', now: [], wait: 0 }, { state: 'dead' }) + d.srv(864, Y, 320, H, 'mail program', 'mail', { on: 4, now: ['4@mail'], wait: '@up' });
+    s += d.mid(645, Y + 126, 'a small program', { on: 2, off: '4@starts', wait: '@writes' }, 25, d.MUT) + d.mid(645, Y + 126, 'it runs', { on: 4, off: '5@taken', wait: '@starts' }, 25, d.MUT) + d.dash(520, Y, 250, H, { on: 1, off: '2@program', wait: '@program' }) + d.mid(645, Y + 116, 'a program?', { on: 1, off: '2@program', wait: '@program' }, 28, d.MUT);
+    s += t.ar('M434,' + (Y + 100) + ' H500', [512, Y + 100], { on: 3, now: ['3@takes'], wait: '@takes' }, NAVY, { w: 4 }) + t.ar('M778,' + (Y + 100) + ' H844', [856, Y + 100], { on: 3, now: ['3@calls'], wait: '@calls' }, NAVY, { w: 4 });
+    s += d.slip('a12', 209, Y + 50, '4711', { on: 0, off: '5@deleted', now: ['1@itself'] }) + d.slip('b12', 593, Y + 80, '4711', { on: 5, off: 6, now: ['5@taken'], wait: '@taken' }); go.push(d.track('b12', [-384, -30, 1], { 5: [['@taken', 0, 0, 1, 600]] }));
+    var G = d.lift('l12', s, 2, -130); s = s0 + G.s; go.push(G.go);
+    // the terminal, and the inbox of Ingrid
+    s += t.term(TX, 104, 720, 300, d.TT, { on: 4, now: [], wait: 0 }) + d.lines(TX + 12, y(0), 696, [['$ ./mailer.sh start', { on: 4, off: A, now: ['4@up'], wait: 0 }], ['mail program: ' + d.GR('up'), { on: 4, off: A, now: [], wait: '@up' }]], 34) + t.cmd(TX + 12, y(2), 696, '$ python worker.py', { on: 4, off: A, now: ['4@worker'], wait: '@starts' }) + d.lines(TX + 12, y(3), 696, [['  0 s  took 4711, try 1', { on: 5, off: A, now: ['5@taken'], wait: '@seconds' }], ['  0 s  email sent to ingrid@example.com', { on: 5, off: A, now: ['5@sent'], wait: '@sent' }], ['  0 s  message 4711 deleted', { on: 5, off: A, now: ['5@deleted'], wait: '@deleted' }]], 34) + part('<rect class="own" x="' + (TX + 20) + '" y="' + (y(3) - 18) + '" width="64" height="104" rx="8" fill="none" stroke="#5B9BFF" stroke-width="3"/>', d.q({ on: 5, off: '5@taken+500', wait: '@seconds+200' }));
+    s += d.lines(TX + 12, y(0), 696, [['$ python look.py emails queue', { on: 6, now: ['6@queue'], wait: '@queue' }], ['emails: 1', { on: 6, now: [], wait: '@email' }], ['  ingrid@example.com  your order 4711', { on: 6, now: ['6@email'], wait: '@email' }], ['queue emails: ' + d.GR('0 waiting') + ', 0 hidden', { on: 6, now: ['6@empty'], wait: '@empty' }]], 34);
+    s += d.inbox(840, 104, 344, 300, 'Ingrid', { on: 4, now: ['6@ingrid'], wait: 0 }) + d.mid(1012, 230, 'no email yet', { on: 4, off: '5@sent', wait: 0 }, 27, d.MUT) + d.env('f12', 917, 160, 190, { on: 5, now: ['6@email'], wait: '@sent' }, d.EOK) + d.mid(1012, 322, 'your order 4711', { on: 5, wait: '@sent' }, 25); go.push(d.track('f12', [0, 300, 1], { 5: [['@sent', 0, 0, 1, 700]] }));
+    s += d.pill(1012, 366, 'some minutes late, no error', 'ok', { on: 7, wait: '@late' }, 22);
+    return { s: s, dy: 0, go: d.run(7, go) };
+  };
+
+  S[13] = function () {
+    var s = '', Y = 176, H = 250, QX = 96, QW = 340, WX = 520, WW = 260, BX = 864, BW = 320, SX = QX + 98, SY = Y + 56, big = { w: 144, h: 122, z: 38 }, go = [], ex = 58;
+    s += d.mid(640, 138, 'What if the queue forgets at once?', { on: 1, off: 4, wait: '@forget' }, 31) + d.mid(640, 138, 'The queue does not forget. It hides the message', { on: 4, off: 6, wait: '@not' }, 31, '#2B6B49') + d.mid(640, 138, 'And if the word does not come?', { on: 6, wait: 0 }, 31);
+    s += d.rail(QX, Y, QW, H, 'emails', { on: 0, now: ['1@queue', '4@queue', '6@queue'] }) + d.worker(WX, Y, WW, H, { on: 0, off: '2@no', now: ['2@worker'] }) + d.worker(WX, Y, WW, H, { on: 2, off: 4, now: [], wait: '@no' }, { state: 'dead' }) + d.worker(WX, Y, WW, H, { on: 4, off: '6@word', now: ['5@worker'], wait: 0 }) + d.worker(WX, Y, WW, H, { on: 6, now: [], wait: '@word' }, { state: 'dead' });
+    s += t.ar('M446,' + (Y + 118) + ' H500', [512, Y + 118], { on: 1, now: [], wait: '@give' }, NAVY, { w: 4 });
+    // first: the only paper leaves the queue
+    s += d.slip('a13', SX, SY, '4711', { on: 0, off: 4, now: ['2@message'] }, big); go.push(d.track('a13', [0, 0, 1], { 2: [['@takes', WX + ex - SX, 22, 1, 800], ['@power', WX + ex - SX, 22, 0, 300]] }));
+    s += d.mid(QX + QW / 2, Y + 126, 'empty', { on: 2, off: 4, wait: '@message' }, 28, d.MUT) + d.mid(WX + WW / 2, Y + 150, 'no power', { on: 2, off: 4, wait: '@power' }, 30, '#6A5F62');
+    s += d.inbox(BX, Y, BW, H, 'Ingrid', { on: 3, off: 4, now: ['3@email'], wait: 0 }) + part(d.envArt(BX + 75, Y + 86, 170, d.ENO) + k.xmark(BX + 160, Y + 150), d.q({ on: 3, off: 4, wait: '@sent' })) + d.pill(640, 500, 'Nobody knows that work is missing', 'bad', { on: 3, off: 4, wait: '@knows' }, 30);
+    // then: the paper stays, behind a cover, and the worker has a copy
+    s += d.slip('', SX, SY, '4711', { on: 4, off: '5@delete', now: ['4@message'], wait: 0 }, big) + d.cover(SX, SY, { on: 4, off: '5@delete', wait: '@hides' }, { w: 144, h: 122, z: 27 }) + d.slip('b13', WX + ex, SY + 22, '4711', { on: 4, off: '5@delete', wait: '@keeps' }, big) + d.mid(WX + WW / 2, Y + H - 14, 'a copy', { on: 4, off: '5@done', wait: '@keeps' }, 22, d.MUT); go.push(d.track('b13', [SX - WX - ex, -22, 0], { 4: [[L(4, '@keeps', 0), SX - WX - ex, -22, 1, 50], ['@message', 0, 0, 1, 700]] }));
+    s += d.worker(BX, Y, BW, H, { on: 4, off: 5, now: ['4@workers'], wait: '@other' }, { name: 'second worker' }) + d.mid(BX + BW / 2, Y + 146, 'sees nothing', { on: 4, off: 5, wait: '@workers' }, 30);
+    s += t.ar('M' + (WX + 130) + ',' + (Y + H + 10) + ' V474 q0,14 -14,14 H280 q-14,0 -14,-14 V' + (Y + H + 28), [266, Y + H + 12], { on: 5, off: 6, now: ['5@delete'], wait: '@done' }, OK, { a: -90, w: 4 }) + d.pill(458, 530, 'done, delete it', 'ok', { on: 5, off: 6, wait: '@done' }, 32) + d.mid(QX + QW / 2, Y + 126, 'empty', { on: 5, off: 6, wait: '@delete+300' }, 28, d.MUT) + d.inbox(BX, Y, BW, H, 'Ingrid', { on: 5, off: 6, now: [], wait: 0 }) + d.env('', BX + 75, Y + 86, 170, { on: 5, off: 6, wait: '@done' }, d.EOK);
+    s += d.slip('', SX, SY, '4711', { on: 6, now: ['6@shows'], wait: 0 }, big) + d.cover(SX, SY, { on: 6, off: '6@shows', wait: 0 }, { w: 144, h: 122, z: 27 }) + d.slip('', WX + ex, SY + 22, '4711', { on: 6, off: '6@word', wait: 0 }, big) + d.pill(458, 530, 'no word', 'blue', { on: 6, wait: '@not' }, 32) + d.mid(266, 474, 'there again', { on: 6, wait: '@again' }, 28, '#1D4FA3') + d.worker(BX, Y, BW, H, { on: 6, now: [], wait: '@again' }, { name: 'second worker' }) + d.mid(BX + BW / 2, Y + 146, 'can take it', { on: 6, wait: '@again' }, 30);
+    return { s: s, dy: 34, go: d.run(6, go) };
+  };
+
+  S[14] = function () {
+    k.dir = d.DIR; var s = '', QX = 96, QW = 380, Y = 104, H = 330, TX = 510, W = 674, y = function (i) { return 168 + i * 36; }, big = { w: 170, h: 140, z: 42 }, SX = QX + 32, SY = Y + 80, go = [];
+    s += d.rail(QX, Y, QW, H, 'emails', { on: 0, now: [] }, { sqs: 1 }) + d.slip('a14', SX, SY, '4711', { on: 1, now: ['2@message', '6@message'], wait: 0 }, big);
+    var CO = { w: 170, h: 140, z: 30 }; s += d.cover(SX, SY, { on: 1, off: 4, wait: 0 }, CO) + d.cover(SX, SY, { on: 4, off: '6@back', wait: '@takes' }, CO) + d.cover(SX, SY, { on: 7, wait: 0 }, CO);
+    s += d.clock('k14', QX + 296, Y + 158, 54, 10, { on: 1, now: ['1@limit', '2@limit', '6@ten'], wait: '@long' }) + d.mid(QX + 296, Y + 246, 'seconds', { on: 1, wait: '@long' }, 23, d.MUT);
+    s += d.worker(TX + 190, Y + 30, 300, 270, { on: 1, off: 4, now: ['1@worker'], wait: 0 }) + d.slip('', TX + 255, Y + 130, '4711', { on: 1, off: 4, wait: 0 }, big) + t.ar('M486,' + (Y + 165) + ' H' + (TX + 170), [TX + 182, Y + 165], { on: 1, off: 4, now: [], wait: 0 }, NAVY, { w: 4 }) + part(k.bubble(TX + 590, Y + 70, '“done”?', TX + 505), d.q({ on: 1, off: 4, wait: '@word' }));
+    s += t.term(TX, Y, W, H, d.TT, { on: 4, now: [], wait: 0 }) + d.lines(TX + 12, y(0), W - 24, [['$ ./take.sh', { on: 4, now: ['4@script'], wait: '@script' }], [d.BL('1') + '&#160;&#160;{"order": 4711, "to": "ingrid@example.com"}', { on: 4, now: ['4@message'], wait: '@takes' }], ['$ ./take.sh', { on: 5, now: ['5@second'], wait: '@asks' }], ['no message', { on: 5, now: ['5@no'], wait: '@no' }], ['$ sleep 10', { on: 6, now: ['6@waits'], wait: '@waits' }], ['$ ./take.sh', { on: 6, now: ['6@asks'], wait: '@asks' }], [d.BL('2') + '&#160;&#160;{"order": 4711, "to": "ingrid@example.com"}', { on: 6, now: ['6@same'], wait: '@same' }]], 36);
+    [[1, '@one'], [6, '@two']].forEach(function (q) { s += d.box(TX + 19, y(q[0]) - 17, 22, 34, { on: 7, wait: q[1] }, '#F2BD62'); });
+    s += d.pill(286, 482, 'visibility timeout', 'blue', { on: 2, now: ['2@visibility'], wait: '@visibility' }, 32) + d.mid(286, 540, 'so long is a taken message hidden', { on: 2, wait: '@long' }, 22, d.MUT);
+    s += d.card(TX, 466, 326, 160, { on: 3, off: 7, now: ['3@ten'], wait: '@ten' }, d.tx(TX + 28, 512, 'Practice shop', 25, { w: 550, c: d.MUT }) + d.tx(TX + 28, 582, '10 seconds', 44, { w: 700 })) + d.card(TX + 348, 466, 326, 160, { on: 3, off: 7, now: ['3@thirty'], wait: '@new' }, d.tx(TX + 376, 512, 'A new queue at AWS', 25, { w: 550, c: d.MUT }) + d.tx(TX + 376, 582, '30 seconds', 44, { w: 700 }));
+    s += d.card(TX, 466, W, 160, { on: 7, now: [], wait: '@number' }, d.tx(TX + 28, 512, 'How often the queue gave it out', 25, { w: 550, c: d.MUT }) + d.tx(TX + 28, 586, '1', 58, { w: 700, c: '#1D4FA3' })) + t.ar('M' + (TX + 82) + ',566 H' + (TX + 148), [TX + 160, 566], { on: 7, now: [], wait: '@two' }, NAVY, { w: 4 }) + d.say(TX + 178, 586, '2', { on: 7, wait: '@two' }, 58, { w: 700, c: '#1D4FA3' }) + d.say(TX + 240, 584, 'tries', { on: 7, wait: '@counts' }, 44, { w: 700 });
+    go.push(d.track('a14', [0, 0, 1], { 4: [[0, 0, 0, 0, 10], ['@puts', 0, 0, 1, 300]] }));
+    return { s: s, dy: 0, go: d.run(7, go, function (n, mv) { if (n !== 6) k.rollTo('k14', 11, false, 0); else d.down('k14', 10, n, mv, 6, '@waits', Math.max(900, L(6, '@back', 0) - L(6, '@waits', 0) - 80)); }) };
+  };
+})();
