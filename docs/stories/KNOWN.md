@@ -1,6 +1,6 @@
 # What the viewer knows: the concepts in the order of the scripts
 
-Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1064 rows.
+Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1089 rows.
 
 **How to use it:** find your lesson in `redo/content/course.json`. All rows of the lessons before it are known. Give such a concept one sentence of reminder at its first use. A concept that is not here before your lesson needs a step of its own.
 
@@ -1042,6 +1042,33 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Checkpoint | d74, page only | only on the page |
 | Checksum, timeline | d74, page only | only in "Go deeper", each with its explanation |
 
+### The cloud in daily work
+
+| Concept | Lesson, step | The viewer knows then |
+|---|---|---|
+| Prescription: no yes is a no | d81, 5 | comparison, new |
+| A right as one sentence with four parts | d81, 7 | built up from the ground |
+| Object | d81, 9 | built up from the ground |
+| Effect, statement | d81, 9 | One sentence about a right: may or may not, do what, with which thing. |
+| Policy file, version of the language | d81, 10 | A JSON file with one or more statements. It says what a role or a user may do. |
+| Action: service, colon, what to do | d81, 11 | One word for a kind of request, for example `s3:DeleteObject`: the service, a colon, what to do. |
+| List, get, put, delete as four rights | d81, 11 | built up from the ground |
+| Resource: the bucket or its files | d81, 12 | In a policy: the full name (ARN) of the thing. A star at the end takes each name that begins so. |
+| Star in a policy | d81, 13 | star of the shell from d03; here new, three sizes |
+| No sentence means no | d81, 16 | as a rule |
+| AccessDenied and its parts | d81, 17 | d13 showed the word; new: how to read it |
+| Identity-based policy | d81, 17 | only in a message |
+| Deny, explicit deny | d81, 18 | A statement with `Deny`: a written no. It wins against each yes. |
+| Order of the decision | d81, 19 | built up from the ground |
+| Why a list of noes is never complete | d81, 20 | built up from the ground |
+| Request log; get, put, delete as kinds of requests | d81, 21 | log d04, GET d11; new here for a bucket |
+| CloudTrail, data events | d81, 22 | built up from the ground |
+| Last accessed information | d81, 23 | A list of AWS: when a role last used each service. |
+| Condition | d81, 27 | One more test in a statement. If it is false, the statement does not count. |
+| Look at 90 days, one service at a time | d81, 29 | built up from the ground |
+| Concept | d81, page only | Known from, or new |
+| IAM Access Analyzer | d81, page only | built up from the ground |
+
 ### DevSecOps
 
 | Concept | Lesson, step | The viewer knows then |
@@ -1157,13 +1184,16 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | CSV | d69, 9 | built up from the ground |
 | True causes in a second file | d69, 10 | built up from the ground |
 | Near in time, limit in seconds | d69, 11 | built up from the ground |
+| The three words of the output: hidden, split, right | d69, 12 | built up from the ground |
 | Hidden alarm | d69, 13 | An alarm in a group where most alarms have a different cause, so nobody looks at it. |
 | Place, list of places | d69, 15 | built up from the ground |
 | Split alarm | d69, 17 | An alarm with the same cause as a group, but outside of it. |
 | Likeness of two texts | d69, 19 | How equal two texts are, from 0 to 1: the words in both, divided by all words. The usual name is Jaccard index. |
 | Limit for the likeness | d69, 20 | How equal two texts are, from 0 to 1: the words in both, divided by all words. The usual name is Jaccard index. |
+| "Too few orders" has the box as its cause | d69, 21 | built up from the ground |
 | Alarm to read first | d69, 22 | built up from the ground |
 | Test with a night that made no rule | d69, 23 | built up from the ground |
+| Main group of a cause (how 18 of 96 are counted) | d69, 24 | built up from the ground |
 | AIOps, operations | d69, 25 | Artificial intelligence for IT operations: programs look for a pattern in many signals, and a person decides. |
 | Mute (inhibition) | d69, 26 | A rule of Alertmanager: while one alarm is there, certain other alarms send no message. |
 | Concept | d69, page only | Known from, or new |
