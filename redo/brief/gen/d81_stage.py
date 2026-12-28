@@ -52,6 +52,7 @@ def step(title, show, links, beats, rule):
 OPEN, SHUT = {"state": "open"}, {"state": "closed"}
 ASK = [("ask", "req")]
 THROUGH = [("ask", "req"), ("store", "req", 800)]
+ANSWER = lambda ms: [("ask", "back", ms, "back")]
 ALL = ["check", "victor", "bucket", "policy", "script"]
 JOB = ["give", "store", "ask", "read"]
 STEPS = [
@@ -78,16 +79,16 @@ STEPS = [
 
     step("No sentence means no", ALL, JOB, [
         beat("Victor takes the policy away, so the role has no sentence.", None, ["victor"], [("give", "req")], [("back", "no policy", "sand")], (), (), ("policy",), off=["read"]),
-        beat("The role asks for the names of the invoices, and the check says no.", None, ["check"], ASK, [("right", "access denied", "danger")], ("victor",), off=["read"], check=SHUT),
+        beat("The role asks for the names of the invoices, and the check says no.", None, ["check"], ASK + ANSWER(1100), [("right", "access denied", "danger")], ("victor",), off=["read"], check=SHUT),
         beat("Then he writes one sentence: the role may list this bucket.", None, ["policy"], [("read", "req")], [("back", "may list", "mint")], (), ("policy",)),
-        beat("The same question passes now, and twelve names come back.", None, ["bucket"], THROUGH, [("right", "12 names", "mint")], ("victor",), check=OPEN),
+        beat("The same question passes now, and twelve names come back.", None, ["bucket"], THROUGH + ANSWER(1900), [("right", "12 names", "mint")], ("victor",), check=OPEN),
     ], ("insight", "Key idea", "Nobody has to write a no. Without a yes, the answer is no.")),
 
     step("A written no wins", ["check", "bucket", "policy", "script"], ["store", "ask", "read"], [
         beat("The role gets two sentences: a yes for everything, and one no.", None, ["policy"], [], [("back", "a yes and a no", "sand")]),
         beat("The script wants to delete an invoice, and both sentences fit.", None, ["script"], ASK, [("right", "delete an invoice", "sand")]),
-        beat("The check looks for a no first, and it finds one.", None, ["check"], [("read", "req")], [("low", "the no wins", "mint"), ("bucket", "12 invoices", "mint")], check=SHUT),
-        beat("But a request for the list of users still gets a yes.", None, ["script"], ASK, [("right", "show all users", "danger"), ("low", "answer: yes", "danger")], ("bucket",), check=OPEN),
+        beat("The check looks for a no first, and it finds one.", None, ["check"], [("read", "req")] + ANSWER(1100), [("low", "the no wins", "mint"), ("bucket", "12 invoices", "mint")], check=SHUT),
+        beat("But a request for the list of users still gets a yes.", None, ["script"], ASK + ANSWER(1100), [("right", "show all users", "danger"), ("low", "answer: yes", "danger")], ("bucket",), check=OPEN),
     ], ("warn", "The trap", "A list of all dangers is never complete. So write down what the job needs.")),
 
     step("The log shows what the job needs", ["check", "bucket", "log", "script"], ["store", "ask", "write"], [
@@ -100,7 +101,7 @@ STEPS = [
     step("The same wrong letter, and nothing is lost", ALL, JOB, [
         beat("Victor gives the role a short policy with three actions.", None, ["victor"], [("give", "req")], [("back", "3 actions", "mint")]),
         beat("Then he starts the script with the missing letter again.", None, ["script"], ASK, [("right", "delete everything", "danger")], ("victor",)),
-        beat("The list goes, but the check refuses each of the twelve invoices.", None, ["check"], [("read", "req")], [("bucket", "12 invoices", "mint"), ("low", "12 times: denied", "mint")], ("victor",), check=SHUT),
+        beat("The list goes, but the check refuses each of the twelve invoices.", None, ["check"], [("read", "req")] + ANSWER(1100), [("bucket", "12 invoices", "mint"), ("low", "12 times: denied", "mint")], ("victor",), check=SHUT),
         beat("The script ends with the code one, so somebody sees the fault.", None, ["script"], [], [("right", "exit code 1", "sand")], ("victor",), check=SHUT),
     ], ("insight", "Key idea", "A fault that is loud and small is better than one that is silent and large.")),
 

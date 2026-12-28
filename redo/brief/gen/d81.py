@@ -16,7 +16,7 @@ MOTO = "https://docs.getmoto.org/en/latest/docs/iam.html"
 
 S0 = """Read the last line of the script first, because it is the one that deletes:
 
-```bash count-invoices.sh:4,9
+```bash count-invoices.sh:9
 """ + f("count-invoices.sh") + """
 ```
 
@@ -48,7 +48,7 @@ The *who* does not stand in the policy of a role. You give the text to the role,
 
 S2 = """Read a policy from the inside to the outside: first one statement, then the list around it.
 
-```json one-sentence.json:5-7
+```json one-sentence.json:5,6,7
 """ + f("one-sentence.json") + """
 ```
 
@@ -59,7 +59,7 @@ S2 = """Read a policy from the inside to the outside: first one statement, then 
 | `Resource` | one full name, or a list of them | with which thing |
 | `Condition` | one more test (you do not need it) | only if ... |
 
-`Version` is the version of the policy language. Leave `2012-10-17` as it is. When we wrote the date of today, the command answered `MalformedPolicyDocument`, and the role kept its old policy.
+`Version` is the version of the policy language. Leave `2012-10-17` as it is, because AWS knows only two dates: this one, and an old one from 2008. When we wrote the date of today, moto (the stand-in for AWS in the next part) answered `MalformedPolicyDocument`, and the role kept its old policy.
 
 The action comes first. The part before the colon is the service, and the part after it is what to do. For files in a bucket, you need these most:
 
@@ -79,7 +79,7 @@ The resource comes next. The bucket and its files have two different names, and 
 | `arn:aws:s3:::bookshop-invoices/*` | each file in the bucket |
 | `*` | each thing in the account |
 
-If you give an action the wrong form, no error comes when you save the policy. The request gets `AccessDenied` later. We tried both ways: `s3:ListBucket` with `/*` at the end, and `s3:DeleteObject` with only the bucket. Both were refused."""
+If you give an action the wrong form, no error comes when you save the policy. The request gets `AccessDenied` later. We tried both ways with moto: `s3:ListBucket` with `/*` at the end, and `s3:DeleteObject` with only the bucket. Both were refused."""
 
 S3_ = """Before you test a right, make sure that no real thing can break. Here, moto plays AWS on your laptop. The line `source practice/env` sends the commands of this terminal to it.
 
@@ -90,6 +90,8 @@ $ aws s3 ls s3://bookshop-invoices/invoices/ --profile counter
 aws: [ERROR]: An error occurred (AccessDenied) when calling
 the ListObjectsV2 operation: Access Denied
 ```
+
+Why no, and not yes? A yes that you forget gives an error, and you see it on the same day. A no that you forget is silent, like the rights of this script: they were too wide from the first day, and no error came. So the cloud starts with no.
 
 Look at the name of the operation: `ListObjectsV2`. The right for it has a different name, `s3:ListBucket`. For most requests the two names are equal, but not for this one. Three pairs to remember:
 
@@ -133,7 +135,7 @@ We gave the role this policy together with the two stars, and made three request
 
 The last line shows why a no is not the cure. The role still sees the users, and it can do each other thing.
 
-The order in the file does not matter, and the order of the files does not matter. AWS reads all policies that belong to the request, and looks for a no first.
+The order in the file does not matter, and the order of the files does not matter. AWS reads all policies that belong to the request, and looks for a no first. A no wins, because it closes a thing on purpose. So the next star, in any policy, cannot open it again.
 
 A role can have more than one policy, and a bucket can have a policy of its own, the *bucket policy*. In one account, a yes in one of these two places is enough for most things. So look at the bucket too, before you say that a role cannot reach it. A company can also set limits for a full account. The lesson [Many accounts, one set of rules](#d83) builds them up."""
 
@@ -174,7 +176,7 @@ S6 = """Write one line for each request of the log, and then join the lines with
 
 Three lines become two statements:
 
-```json counter.json:6-7,11-12
+```json counter.json:6,7,11,12
 """ + f("counter.json") + """
 ```
 
@@ -197,7 +199,7 @@ The twelve lines come in a different order each time, because the command delete
 
 The names of the invoices are still open to the role, because `s3:ListBucket` counts for the full bucket. "One step deeper" makes this smaller.
 
-On the real AWS, a new policy does not work in the same second everywhere. Wait some seconds, and try again, before you search for a fault."""
+On the real AWS, a new policy does not work in the same second everywhere. The documentation says that a change takes time to reach all computers of AWS, and it gives no number. So wait a little, and try again, before you search for a fault."""
 
 S7 = """Put a second wall only around the things that you cannot make again. For Bookshop, these are the invoices.
 
@@ -208,7 +210,7 @@ S7 = """Put a second wall only around the things that you cannot make again. For
 | The guard, a written no | a delete, also with two stars | a person who can change the policies |
 | Versions in the bucket | the loss after a normal delete | a delete of the old versions |
 
-With versions, a delete puts a *delete marker* on the file: a mark that says deleted. The file is below it, and `bring-back.sh` removes the marks. A role with two stars can also delete the old versions. This needs a different request, and our script does not send it.
+With versions, a delete puts a *delete marker* on the file: a mark that says deleted. The file is below it, and `bring-back.sh` removes the marks. A role with two stars can also delete the old versions. This needs a different request, and our script does not send it. On the real AWS, wait 15 minutes after you switch on versions, before you write or delete files. The documentation asks for this, because the change needs time.
 
 **A condition** is one more test in a statement. This is from the documentation, because moto does not test it. We tried an address that was false, and moto still said yes.
 
@@ -242,7 +244,7 @@ T0 = step("An empty name in a command", 3,
     "First `delete all in bookshop-invoices/lists`, then `delete all in bookshop-invoices/`. In the script, lines 4 and 7 have `LISTS`, and line 9 has `LIST`.",
     "LISTS=lists\necho \"delete all in bookshop-invoices/$LISTS\"\necho \"delete all in bookshop-invoices/$LIST\"\ngrep -n LIST count-invoices.sh")
 T1 = step("From a file back to a sentence", 5,
-    ["Run the first line of the box. It shows the policy that the script had in the bad night.",
+    ["You need jq, the tool that reads JSON. Run the first line of the box. It shows the policy that the script had in the bad night.",
      "Write it on paper as one English sentence with four parts.",
      "Run the second line, and do the same for each of its two statements.",
      "Run the last line. Say who may take the role."],
@@ -331,7 +333,7 @@ SECTIONS = [
     {"h": "From the log to a short policy", "steps": [24, 26], "still": "25.96", "body": S6, "try": T6, "no_figure": "Three rows with the same columns are a table, and the file is the result.",
      "q": "How do four lines of a log become a policy?",
      "next": "What helps when somebody gives the stars back next year?",
-     "refs": [doc("IAM: Security best practices", IAM + "best-practices.html")]},
+     "refs": [doc("IAM: Security best practices", IAM + "best-practices.html"), doc("IAM: Changes are not always visible at once", IAM + "troubleshoot.html")]},
     {"h": "A second wall, and where to begin", "steps": [27, 32], "still": "28.96", "body": S7, "try": T7, "no_figure": "Four walls with the same two questions are a table.",
      "q": "What helps when somebody gives the stars back next year?",
      "next": "The role has few rights now. But who repairs, copies and updates the database behind the shop? The lesson [A database that the cloud runs](#d79) looks at this.",
