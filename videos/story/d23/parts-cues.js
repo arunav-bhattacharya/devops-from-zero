@@ -2,7 +2,7 @@
 KIT.cues = {"2": [[4, "green", "good", "OK", 0], [8, "ten", "bad", "€10.00", 1]],
  "3": [[5, "itself", "bad", "at the code itself", 0], [6, "five", "look", "5 percent off", 0]],
  "4": [[1, "half", "bad", "at half the price", 0], [4, "twenty", "good", "A book of 20.00 euros costs", 0], [5, "lost", "bad", "at half the price", 0], [6, "wrong", "bad", "Another wrong line", 0]],
- "5": [[3, "see", "bad", "Window heat", 0], [4, "own", "bad", "The own mistake", 0]],
+ "5": [[3, "see", "bad", "Window heat", 0], [4, "own", "bad", "Their own mistake", 0]],
  "6": [[3, "wrong", "bad", "No answer", 0], [6, "hours", "look", "A reviewer often reads later", 0]],
  "7": [[2, "wrong", "bad", "DISCOUNT = 0.5", 0], [3, "branch", "look", "A branch", 0], [6, "zero#2", "good", "=DISCOUNT = 0", 0]],
  "8": [[1, "person", "bad", "sees nothing", 0], [6, "number", "look", "Number 12", 0], [7, "change", "good", "Still €20.00", 0]],

@@ -120,7 +120,7 @@ STEPS = [
              ["main"], [("main", "mine")], [("main", "one new commit", "mint"), ("olivia", "she merges", "mint")], main=rows("0.5", "undo", "ok:0.05")),
         beat("The old branch goes away, because its work is in main.", None,
              ["pr"], [], [("pr", "merged, branch deleted", "sand")]),
-    ], ("tip", "Do this", "Ask for one approval, because nobody can approve the own work."), main=rows("0.5", "undo"), pr=rows("ok:0.05", "ok:test", "Tom")),
+    ], ("tip", "Do this", "Ask for one approval, because nobody can approve their own work."), main=rows("0.5", "undo"), pr=rows("ok:0.05", "ok:test", "Tom")),
 
     step("CI, delivery, deployment", ["shop"], ["olivia", "tom", "main", "live"], [
         beat("Continuous integration: all people send small changes to main, and a machine tests each one.", None,

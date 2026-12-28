@@ -13,9 +13,9 @@ A very small bookshop, one new page, and a workflow that tests each push. You ca
 Make a copy first, because the shop gets a Git repository of its own:
 
 ```bash
-mkdir ~/practice
-cp -R . ~/practice
-cd ~/practice/bookshop
+mkdir ~/first-ci
+cp -R . ~/first-ci
+cd ~/first-ci/bookshop
 git init -b main
 ```
 

@@ -195,7 +195,7 @@ T0 = step("Leave one file out", 6,
      "Run the next two lines. They copy the new page of Victor, and the tests are green.",
      "Run the last two lines, and read the answer of Git."],
     "`2 passed`, then `2 files changed`, and at the end one line: `?? discount.py`. Stay in this terminal for the next boxes.",
-    "mkdir ~/practice && cp -R . ~/practice && cd ~/practice/bookshop\nuv venv --python 3.14 ../tools\nsource ../tools/bin/activate\nuv pip install -r requirements-dev.txt\ngit init -b main\ngit add .\ngit commit -m \"The page of the shop\"\ncp ../change/*.py .\npytest\ngit commit -am \"Show the discount\"\ngit status --short")
+    "mkdir ~/first-ci && cp -R . ~/first-ci && cd ~/first-ci/bookshop\nuv venv --python 3.14 ../tools\nsource ../tools/bin/activate\nuv pip install -r requirements-dev.txt\ngit init -b main\ngit add .\ngit commit -m \"The page of the shop\"\ncp ../change/*.py .\npytest\ngit commit -am \"Show the discount\"\ngit status --short")
 T1 = step("Get what your colleague gets", 3,
     ["Run the first line of the box in the folder `bookshop`. It clones your repository into the empty folder `clean`.",
      "Run the next two lines, and compare the two lists.",

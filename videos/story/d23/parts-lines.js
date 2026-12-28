@@ -10,7 +10,6 @@ Object.assign(KIT.LINES, {
  "$ gh pr create --fill": "<tspan fill=\"#3FD36B\">gh</tspan> pr create <tspan fill=\"#3CCFE0\">--fill</tspan>",
  "$ git commit -am \"Use 0.05 for 5 percent\"": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">commit</tspan> <tspan fill=\"#3CCFE0\">-am</tspan> <tspan fill=\"#E9CF5E\">\"Use 0.05 for 5 percent\"</tspan>",
  "$ gh pr merge --squash --delete-branch": "<tspan fill=\"#3FD36B\">gh</tspan> pr merge <tspan fill=\"#3CCFE0\">--squash</tspan> <tspan fill=\"#3CCFE0\">--delete-branch</tspan>",
- "$ git switch main": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">switch</tspan> main",
  "$ git pull": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">pull</tspan>",
  "$ git tag -a v1.4.1 -m \"Repair the discount\"": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">tag</tspan> <tspan fill=\"#3CCFE0\">-a</tspan> v1.4.1 <tspan fill=\"#3CCFE0\">-m</tspan> <tspan fill=\"#E9CF5E\">\"Repair the discount\"</tspan>",
  "$ git push origin v1.4.1": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">push</tspan> origin v1.4.1",

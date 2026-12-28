@@ -54,12 +54,14 @@
   };
 
   S[16] = function () {
-    k.dir = 'olivia'; var s = '', W = 690, SX = 890, c = function (i, v, o, b) { return D.c(96, 92, W, i, v, o, b); }, M = 562, U = 438, P0 = [190, M], B1 = [400, U], B2 = [620, U], N = [830, M], oB = A(0, 0, [], 6);
+    k.dir = 'olivia'; var s = '', W = 690, SX = 890, c = function (i, v, o, b) { return D.c(96, 92, W, i, v, o, b); }, M = 562, U = 438, P0 = [190, M], B1 = [400, U], B2 = [620, U], N = [830, M], oB = A(0, 0, [], '5@takes');
     s += R.page(96, 92, W, 262, A(0, 0, ['1@page'], 4), { commits: 2 }) + R.event(112, 262, W - 32, 'Olivia', 'pushed 1284334', 'commit', A(0, 0, ['1@line'], '1@approve')) + R.event(112, 262, W - 32, 'Tom', 'approved these changes', 'ok', A(1, '@approve', ['1@approve'], 4)) + R.checks(112, 292, W - 32, [['tests', 'ok', '2 passed']], A(0, 0, ['1@tests'], 4));
     s += D.safeAt(SX, 96, .62, ['key', 'wait', 0], ['', '', ''], A(0, 0, [], '1@approve')) + D.safeAt(SX, 96, .62, ['ok', 'ok', 'ok'], ['', '', 'DISCOUNT = 0.05'], A(1, '@approve', ['1@approve', '2@merge'], 4));
     // the history
     s += '<g id="q16">' + D.wire(B1[0], U, P0[0], M, oB, { c: 'br' }) + D.wire(B2[0], U, B1[0], U, oB, { c: 'br' }) + '</g>' + D.point(P0[0], M, 'new', A(0, 0), { sha: '139dbb2', msg: 'Revert' });
-    s += D.point(B1[0], U, 'br', A(0, 0, ['3@wrong'], 6), { sha: 'e148977', msg: '0.5', g: 'c16a' }) + D.point(B2[0], U, 'br', A(0, 0, ['3@repair'], 6), { sha: '1284334', msg: '0.05', g: 'c16b' });
+    // the two points stay on the branch until it goes away; their copies fly to main
+    s += D.point(B1[0], U, 'br', A(0, 0, ['3@wrong'], '5@takes'), { sha: 'e148977', msg: '0.5' }) + D.point(B2[0], U, 'br', A(0, 0, ['3@repair'], '5@takes'), { sha: '1284334', msg: '0.05' });
+    s += D.point(B1[0], U, 'br', A(4, '@one', [], 5), { sha: 'e148977', msg: '0.5', g: 'c16a' }) + D.point(B2[0], U, 'br', A(4, '@one', [], 5), { sha: '1284334', msg: '0.05', g: 'c16b' });
     s += D.wire(N[0], M, P0[0], M, A(4, '@one')) + D.point(N[0], M, 'ok', A(4, '@one+700', ['4@commit', '6@later']), { sha: 'd7ac17f', msg: '5 percent off (#12)', r: 20 });
     s += G.label('m16', 'main', 'main', A(0, 0, ['2@main'])) + '<g id="f16">' + G.label('b16', 'five-percent-off', 'branch', A(0, 0, ['3@branch', '5@branch'])) + '</g>';
     s += k.duo(SX - 60, 436, 354, 'Two commits', 'A wrong line, a repair', A(3, '@two', ['3@nobody'], 4), 0, {}, A(3, '@wrong', [], 4));
@@ -69,6 +71,6 @@
     s += c(1, D.GR('✓') + ' Squashed and merged pull request bookshop/shop#12 ...', A(4, '@one', [], 6)) + c(2, D.GR('✓') + ' Deleted local branch five-percent-off ...', A(5, '@takes', [], 6)) + c(3, D.GR('✓') + ' Deleted remote branch five-percent-off', A(5, '@takes+300', [], 6));
     s += c(1, '$ python3 prices.py 20', A(6, '@later')) + c(2, 'A book of 20.00 euros costs ' + D.GR('19.00') + ' euros.', A(6, '@costs', ['6@costs'])) + D.price(812, 210, 372, 'A book of 20 euros', '€19.00', 'ok', A(6, '@nineteen', ['6@nineteen', '6@five']));
     var on = function (p) { return G.on(p[0], p[1] - 3); }, d = function (p) { return [N[0] - p[0], N[1] - p[1], 0]; };
-    return k.typed({ s: s, dy: 0, go: D.go(6, [G.track('m16', on(P0), [[4, '@one+800', on([N[0], N[1] - 3]), 700]]), G.track('b16', on([B2[0], B2[1] - 8]), []), G.track('f16', [0, 0, 1], [[5, '@takes', [0, -40, 0], 600]]), G.track('q16', [0, 0, 1], [[4, '@one', [0, 0, .25], 500], [5, '@takes', [0, 0, 0], 500]]), G.track('c16a', [0, 0, 1], [[4, '@one', d(B1), 800]]), G.track('c16b', [0, 0, 1], [[4, '@one', d(B2), 800]])]) }, 6);
+    return k.typed({ s: s, dy: 0, go: D.go(6, [G.track('m16', on(P0), [[4, '@one+800', on([N[0], N[1] - 3]), 700]]), G.track('b16', on([B2[0], B2[1] - 8]), []), G.track('f16', [0, 0, 1], [[5, '@takes', [0, -40, 0], 600]]), G.track('q16', [0, 0, 1], [[5, '@takes', [0, 0, 0], 500]]), G.track('c16a', [0, 0, 1], [[4, '@one', d(B1), 800]]), G.track('c16b', [0, 0, 1], [[4, '@one', d(B2), 800]])]) }, 6);
   };
 })();

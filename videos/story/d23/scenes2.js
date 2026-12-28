@@ -12,7 +12,7 @@
     s += t.win(X, Y, W, 384, 'Switches for the start', 'settings', A(1, '@minutes', ['1@flight', '2@switches'])) + rows(A(1, '@minutes'));
     s += [0, 1, 2, 3, 4].map(function (i) { var at = L(2, '@sets', 0) + i * 330, sx = X + W - 124; return D.sw(sx, ry(i), 'off', { on: 1, wait: '@minutes', off: i === 2 ? '2@wrong' : '2@sets+' + (i * 330) }) + (i === 2 ? D.sw(sx, ry(i), 'bad', A(2, '@wrong')) : D.sw(sx, ry(i), 'on', { on: 2, wait: at })); }).join('');
     s += eye('e5', A(3, '@looks', [], 4)) + k.duo(X, 504, W, 'The second look of the pilot', 'All switches seem right', A(3, '@again', ['3@see'], 4), D.CLAY, {}, A(3, '@see', [], 4));
-    s += k.duo(X, 504, W, 'The own mistake', 'We see what we wanted to do', A(4, '@own', ['4@own']), D.CLAY, {}, A(4, '@wanted'));
+    s += k.duo(X, 504, W, 'Their own mistake', 'They see what they wanted to do', A(4, '@own', ['4@own']), D.CLAY, {}, A(4, '@wanted'));
     var q = head(1, 10); s += part('<g class="own"><circle cx="' + q[0] + '" cy="' + q[1] + '" r="34" fill="#fff" stroke="#2F6FD8" stroke-width="4"/><text x="' + q[0] + '" y="' + (q[1] + 16) + '" text-anchor="middle" style="font-size:46px;font-weight:700;fill:#2F6FD8">?</text></g>', KP(A(4, '@see')));
     return { s: s, dy: 0, go: D.go(4, G.track('e5', [0, ry(0), 1], [1, 2, 3, 4].map(function (i) { return [3, '@looks+' + (300 + i * 420), [0, ry(i), 1], 300]; }))) };
   };

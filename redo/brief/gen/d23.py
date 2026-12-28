@@ -180,10 +180,11 @@ A rule for a branch is a part of a ruleset, in the settings of the repository. T
 | "Require status checks to pass before merging" | A merge with a red check |
 | "Dismiss stale pull request approvals when new commits are pushed" | An approval for lines that came later |
 
-With the first rule, a direct push stops like this. Lines are left out:
+In a public repository, you can set these rules with no paid plan. A private repository needs one, for example GitHub Pro or GitHub Team. The same is true for the file `CODEOWNERS`.
+
+With the first rule, `git push` on main stops like this. Lines are left out:
 
 ```text
-$ git push
 remote: - Changes must be made through a pull request.
  ! [remote rejected] main -> main (push declined due to ...)
 ```
@@ -192,7 +193,7 @@ The reason at the end is `repository rule violations`.
 
 The lesson [A CI pipeline that people wait for](#d25) sets such a rule.
 
-On the page, click the menu beside the merge button and choose "Squash and merge". Then click "Confirm squash and merge". In the terminal, it is one command:
+On the page, click the menu beside the merge button and choose "Squash and merge". Then click "Confirm squash and merge". In the terminal, it is one command (some lines are left out):
 
 ```bash
 $ gh pr merge --squash --delete-branch
@@ -289,7 +290,7 @@ How much of this lesson do you need?
 | A team | All of it, with a rule on main and one approval |
 | Many teams in one repository | Also CODEOWNERS |
 
-If you work alone, set "Required approvals" to 0. GitHub does not let you approve your own pull request, so with the number 1 you wait for nobody. `gh pr review --approve` answers: `Review Can not approve your own pull request`."""
+If you work alone, set "Required approvals" to 0. GitHub does not let you approve your own pull request, so with the number 1 your approval never comes. `gh pr review --approve` answers: `Review Can not approve your own pull request`."""
 
 
 def step(title, minutes, steps, expect, src):
@@ -442,8 +443,8 @@ L = {
         "done_when": "`python3 -m unittest` says `Ran 2 tests` and `OK` on main. `git log --oneline` has four commits, `git describe` says `v1.4.1`, and a book of 20 euros costs 19.00 euros."},
     "drill": {
         "title": "Write the way into main from memory", "minutes": 4,
-        "prompt": "Close this page. You changed `prices.py`, and you are on main with no commit. Write the commands to a merged pull request: branch, commit, push, open, merge with one commit. Then compare your lines with the answer.",
-        "answer": {"lang": "bash", "src": "git switch -c five-percent-off\ngit commit -am \"5 percent off\"\ngit push -u origin five-percent-off\ngh pr create --fill\n# the check is green, and a second person approved\ngh pr merge --squash --delete-branch"}},
+        "prompt": "Close this page. You changed `prices.py`, and you are on main with no commit. Write the commands to a merged pull request: branch, commit, push, open. Then the check is green and a second person approves: write the merge with one commit. Compare your lines with the answer.",
+        "answer": {"lang": "bash", "src": "git switch -c five-percent-off\ngit commit -am \"5 percent off\"\ngit push -u origin five-percent-off\ngh pr create --fill\ngh pr merge --squash --delete-branch"}},
     "recap": ["A pull request is a page that asks to bring a branch into main. Nothing changes before the merge.",
               "A check knows only the tests. If a test takes its answer from the code, it cannot find a wrong value.",
               "A reviewer compares the title with the lines. A good comment stands at the line and asks a question.",

@@ -48,7 +48,7 @@
     s += D.wire(P[2], Y, P[1], Y, A(3, '@new')) + D.point(P[2], Y, 'new', A(3, '@new', ['3@new', '5@right']), { sha: '139dbb2', msg: 'Revert “5 percent off”' });
     s += G.label('m4', 'main', 'main', A(1, '@half', ['3@commit', '4@pushes']));
     s += D.term(TX, TY, TW, 6, 'Olivia', A(2, 0, [], 6)) + c(0, '$ git revert --no-edit HEAD', A(2, '@git', ['2@git'], 6)) + c(1, '[main 139dbb2] Revert "5 percent off"', A(3, '@makes', ['3@makes'], 6)) + c(2, '$ git push', A(4, '@pushes', ['4@pushes'], 6)) + c(3, '   eda6352..139dbb2  main -> main', A(4, '@pushes+500', [], 6)) + c(4, '$ python3 prices.py 20', A(4, '@book', [], 6)) + c(5, 'A book of 20.00 euros costs ' + D.GR('20.00') + ' euros.', A(4, '@twenty', ['4@twenty', '5@right'], 6));
-    s += D.safeAt(560, 96, .7, ['key', 'bad', 'bad'], ['Olivia', '', 'DISCOUNT = 0.5'], A(6, '@way', ['6@open'])) + k.duo(850, 146, 334, 'Still open', 'One key is enough', A(6, '@open', ['6@open']), D.CLAY, {}, A(6, '@another')) + k.duo(850, 266, 334, 'Another Friday', 'Another wrong line', A(6, '@friday', ['6@wrong']), D.CLAY, {}, A(6, '@wrong'));
+    s += D.safeAt(560, 96, .7, ['key', 'bad', ''], ['Olivia', '', 'DISCOUNT = 0'], A(6, '@way', ['6@open'])) + k.duo(850, 146, 334, 'Still open', 'One key is enough', A(6, '@open', ['6@open']), D.CLAY, {}, A(6, '@another')) + k.duo(850, 266, 334, 'Another Friday', 'Another wrong line', A(6, '@friday', ['6@wrong']), D.CLAY, {}, A(6, '@wrong'));
     var on = function (i) { return G.on(P[i], Y - 3); };
     return { s: s, dy: 0, go: D.go(6, G.track('m4', on(1), [[3, '@new+200', on(2), 700]])) };
   };

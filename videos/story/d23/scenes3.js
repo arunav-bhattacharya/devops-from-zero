@@ -31,9 +31,9 @@
     s += k.duoI('github', RX, 130, RW, 'GitHub', 'The shared copy', A(2, '@github', ['2@github'], 3), {}, A(2, '@shared', [], 3)) + k.duoI('github', RX, 130, RW, 'gh', 'GitHub for the terminal', A(3, '@tool', ['3@tool'], 4), {}, A(3, '@terminal', [], 4)) + k.duoI('commit', RX, 130, RW, '5 percent off', 'The title', A(4, '@title', ['4@title'], 5), {}, A(4, '@title+200', [], 5));
     // the page
     s += R.page(96, PY, 1088, PH, A(5, 0, ['5@page', '6@page'])) + R.tabs(96, PY, 1088, 0, A(5, 0)) + k.ring(114, PY + 57, TT + 3, 34, 8, A(5, '@title', [], 6)) + k.ring(125 + TT, PY + 57, 46, 34, 8, A(6, '@twelve', [], 7));
-    s += part(R.icon.pull(140, PY + 238, '#1F883D') + R.tx(168, PY + 247, 'Can five-percent-off go into main?', 27, '#1F2328', 650), KP(A(5, '@question'))) + R.commit(116, PY + 288, 700, 'e148977', '5 percent off', A(5, '@question', []));
+    s += k.duoI('pull-request', RX, 130, RW, 'The question', 'Can it go into main?', A(5, '@question', ['5@question'], 6), {}, A(5, '@go', [], 6)) + k.ring(172 + k.tw2('Merged', 20, 600), PY + 101, 688, 35, 8, A(5, '@question', [], 6)) + R.commit(116, PY + 236, 700, 'e148977', '5 percent off', A(5, '@question', []));
     s += k.duoI('pull-request', RX, 130, RW, 'A pull request', 'Number 12', A(6, '@pull', ['6@pull'], 7), {}, A(6, '@number', [], 7)) + k.duoI('bookshop', RX, 130, RW, 'The shop', 'Still €20.00', A(7, '@nothing', ['7@shop'], 8), {}, A(7, '@shop', [], 8)) + k.duoI('person', RX, 130, RW, 'Tom', 'The reviewer', A(8, '@reviewer', ['8@tom']), {}, A(8, '@person'));
-    s += R.side(864, PY + 214, 296, 'Reviewers', 'Tom', 'must look', A(8, '@page'), A(8, '@reviewer', ['8@tom']));
+    s += R.side(864, PY + 214, 296, 'Reviewers', 'Tom', '', A(8, '@page'), A(8, '@reviewer', ['8@tom']));
     var on = function (x, y) { return G.on(x, y - 3); }, a = on(96 + 230, M), b = on(96 + 400, U), a2 = on(664 + 230, M), b2 = on(664 + 400, U);
     return k.typed({ s: s, dy: 0, go: D.go(8, [G.track('m8', a, []), G.track('b8', b, []), G.track('m8g', a2, []), G.track('b8g', b2, []), G.track('g8', [-568, 0, 0], [[2, '@pushes', [-568, 0, 1], 100], [2, '@pushes', [0, 0, 1], 1000]])]) }, 8);
   };

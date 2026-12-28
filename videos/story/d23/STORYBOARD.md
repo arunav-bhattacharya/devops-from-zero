@@ -158,7 +158,7 @@ Total: about 14:10.
 
 ### 10. What is a check?
 
-**Picture:** A machine (a rack with the name “check”) beside the page. At “joins” the branch and main run together into a point with a dashed edge, “branch + main”. At “runs the tests” the machine shows python3 -m unittest, “Ran 1 test in 0.000s”, “OK”. At “bottom” the foot of the page: a green tick with “tests”; for a moment the red cross beside it as the other answer. At “although” the line DISCOUNT = 0.5 red beside the green tick. At “same line” the arrow of step 3, small: the test reads DISCOUNT.
+**Picture:** A machine (a rack with the name “check”) beside the page. At “joins” the branch and main run together into a point with a dashed edge, “branch + main”. At “runs the tests” the machine shows python3 -m unittest, “Ran 1 test in 0.000s”, “OK”. At “bottom” the foot of the page: a green tick with “tests”; beside the page the two possible answers, a green tick and a red cross. At “although” the line DISCOUNT = 0.5 red beside the green tick. At “same line” the arrow of step 3, small: the test reads DISCOUNT.
 
 1. First, a machine looks at the pull request. This is a check.
 2. GitHub joins the branch with main, only for a trial, and a machine runs the tests on the result.
@@ -275,7 +275,7 @@ Total: about 14:10.
 
 ### 20. A tag: a name for one version
 
-**Picture:** The line of main with the flag “main” on d7ac17f. At “tag” a label with a pin, not a flag. At “moves” the flag main goes one step on to a grey point and back; at “stays” the pin v1.4.0 on eda6352 does not move. The terminal: git switch main, git pull (no output), git tag -a v1.4.1 -m "Repair the discount"; the pin v1.4.1 goes into d7ac17f. At “by its name” git push origin v1.4.1, “ * [new tag]         v1.4.1 -> v1.4.1”. At “between” git diff v1.4.0 v1.4.1 -- prices.py, only the two lines “-DISCOUNT = 0.5” and “+DISCOUNT = 0.05”.
+**Picture:** The line of main with the flag “main” on d7ac17f. At “tag” a label with a pin, not a flag. At “moves” the flag main goes one step on to a grey point and back; at “stays” the pin v1.4.0 on eda6352 does not move. The terminal: git pull, “Already up to date.”, git tag -a v1.4.1 -m "Repair the discount"; the pin v1.4.1 goes into d7ac17f. At “by its name” git push origin v1.4.1, “ * [new tag]         v1.4.1 -> v1.4.1”. At “between” git diff v1.4.0 v1.4.1 -- prices.py, only the two lines “-DISCOUNT = 0.5” and “+DISCOUNT = 0.05”.
 
 1. How does a version come into Git? With a tag: a name that stays at one commit.
 2. A branch moves forward with each new commit. A tag stays where it is.
