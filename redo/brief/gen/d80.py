@@ -135,6 +135,8 @@ Which number is a good one?
 | The id that the queue gives the message | not enough | Two clicks make two messages with two ids |
 | A new random number at each try | no | Each try looks new |
 
+The list has one limit. It does not help when two workers have the message at the same time, as in the case `--slow 15`. The second one looks into the list before the first one has written the number. So you need both: a hidden time that is longer than the work, and a list.
+
 If one order gets two different emails, for example "thank you" and "sent", the number needs a second part: `4711 thank you`.
 
 The payment uses the same idea, and here it has no gap. The table `payments` permits each number one time (`PRIMARY KEY`). The number and the payment are one row, so both are there, or none.
@@ -166,7 +168,7 @@ How many tries?
 | 3 to 5 | A short pause is no problem, and a bad message leaves soon |
 | no rule | A bad message comes back until it is four days old |
 
-For a queue in front of Lambda, AWS recommends at least five.
+Why not thirty tries? A bad message then takes time from the good ones thirty times, and the alarm comes late. For a queue in front of Lambda, AWS recommends at least five, because Lambda needs some more chances to try again.
 
 The tries also need time. With a hidden time of 30 seconds and five tries, a message is in the circle for about two and a half minutes. If the mail program is down for an hour, all messages of this hour go to the side. They are not lost: you send them again later.
 
@@ -195,13 +197,13 @@ $ python cloud.py
   9 s  no message, so the function stops
 ```
 
-In our other runs, the first start needed 100 to 330 milliseconds, and the second message 2 to 23.
+In our other runs, the first start needed about 50 to 330 milliseconds, and the second message 1 to 23.
 
 | Question | `cloud.py` | Lambda, from the documentation |
 |---|---|---|
 | Who asks the queue? | this small program | AWS |
 | How many at one time? | 1 | 5 at the start, then more, up to 1,250 for one queue |
-| How long does it stay ready? | 5 seconds | AWS decides, with no promise |
+| How long does it stay ready? | 5 seconds, so that you can see the stop | AWS decides, and does not say how long |
 | Cold start | start of Python on your computer | under 100 ms to over 1 second, in less than 1% of all runs, but more often for rare work |
 | Longest run | no limit | 30 minutes, and 3 seconds if you set nothing |
 
@@ -213,7 +215,7 @@ The function also needs a role. Its rights are short, as in [Rights in the cloud
 
 We tested these rights with the check of moto: take and delete work, and send is refused. A real function also needs the right to write its log."""
 
-S7 = """Calculate with your own numbers before you choose. The price of a function has two parts:
+S7 = """Calculate with your own numbers before you choose. The price of a function has two parts. The memory counts too, because you rent a part of a server, and a larger part costs more:
 
 | Part | Price in Frankfurt | 9,000 emails, 1 second, 128 MB |
 |---|---|---|
@@ -231,6 +233,8 @@ AWS also counts the time of a cold start. The first million starts and the first
 | A few in a day, and you have a database already | a column `email open`, and a script each five minutes |
 
 **The hidden time for a function.** AWS says: at least six times the time limit of the function. For a limit of 5 seconds, this is 30 seconds. The reason: when no place for the function is free, Lambda waits and tries again, and the message must stay hidden during this time.
+
+Why does the script look each five minutes? A script that looks each second asks the database 86,400 times a day, for a few emails. A script that looks one time an hour lets a customer wait for an hour. An email can wait five minutes.
 
 **The order of messages.** A normal queue can give the second message before the first one. If your work needs the order, SQS has a second kind, *FIFO* (first in, first out). It also refuses a message that you send again in five minutes. But a worker that dies after the email makes a second email here too, so keep the list."""
 
@@ -285,7 +289,7 @@ T6 = step("A program that starts for a message", 6,
      "Send two orders, one directly after the other. Read how long the function needs for each one.",
      "Wait nine seconds, and send the third order.",
      "The last line waits for the end of the stand-in."],
-    "Two times `function started now`, with about 100 to 350 ms. One time `function ready already`, with some milliseconds. The times on your computer are different.",
+    "Two times `function started now`, with about 50 to 350 ms. One time `function ready already`, with some milliseconds. The times on your computer are different.",
     "python empty.py\npython cloud.py &\nsleep 2\npython order.py ingrid\npython order.py otto@example.com\nsleep 9\npython order.py nina\nwait")
 T7 = step("The price of your own work", 4,
     ["Run the first line. It calculates 9,000 emails in a month, with one second and 128 megabytes for each.",

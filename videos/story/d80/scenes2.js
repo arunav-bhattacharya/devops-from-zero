@@ -7,7 +7,7 @@
   var fish = function (i, o) { var b = at(rs.TB[i][0], rs.TB[i][1], 27); return rs.dish(i, 'plate', o) + part('<path class="own" d="M' + (b[0] - 20) + ',' + (b[1] - 6) + ' q12,-10 24,0 l8,-5 v10 l-8,-5 q-12,10 -24,0 Z" fill="#8FA9C4" stroke="#5B7394" stroke-width="1.400" stroke-linejoin="round"/>', d.q(o)); };
 
   S[6] = function () {
-    var s = '', C0 = [-14, 46], W0 = [-62, -10], W1 = [-104, -8], H = rs.hook(-40), pc = at(C0[0], C0[1]), pw = at(W0[0], W0[1]), hand = [pw[0] + 14, pw[1] - 116], ch = [pc[0] + 18, pc[1] - 104];
+    var s = '', C0 = [-14, 46], W0 = [-62, -10], W1 = [-104, -8], H = rs.hook(-40), pc = at(C0[0], C0[1]), pw = at(W0[0], W0[1]), hand = [pw[0] + 14, pw[1] - 116], pk = at(-52, 46), hk = [pk[0] - 62, pk[1] - 112], ch = [pc[0] + 18, pc[1] - 104];
     s += rs.room({ on: 0 }) + fig('c6', COOK, C0[0], C0[1], { on: 0, now: ['2@cook', '4@cook'] });
     s += fig('k6', WAIT, -52, 46, { on: 2, off: 3, now: ['2@waiter'], wait: '@waiter' }) + rs.pass({ on: 0 });
     s += rs.note('n6', H[0], H[1], '4', { on: 1, wait: '@writes' }) + rs.note('m6', H[0], H[1], '7', { on: 5, wait: '@only' }, ['#DCE8FC', '#2F6FD8']);
@@ -17,9 +17,9 @@
     s += t.tag('Cook', pc[0] + 74, pc[1] - 128, { on: 0, now: [] }) + t.tag('Waiter', 634, 168, { on: 0, off: 2, now: [] });
     // the slip, large
     s += d.slip('', 110, 150, 'table 4', { on: 1, now: ['1@slip', '3@slip', '5@slip'], wait: '@writes' }, { w: 230, h: 160, z: 40, sub: 'soup', sz: 32 });
-    s += d.say(100, 480, 'Two people wait', { on: 2, off: 3, wait: '@until' }, 27, { c: '#8E4636' }) + d.say(100, 480, 'The slip waits on the rail', { on: 3, off: 4, wait: '@rail' }, 25, { c: '#2B6B49' }) + d.say(100, 480, 'Only the slip waits', { on: 5, wait: '@only' }, 29, { c: '#1D4FA3' });
+    s += d.say(100, 480, 'The waiter waits', { on: 2, off: '2@all', wait: '@until' }, 27, { c: '#8E4636' }) + d.say(100, 480, 'All guests wait too', { on: 2, off: 3, wait: '@all' }, 27, { c: '#8E4636' }) + d.say(100, 480, 'The slip waits on the rail', { on: 3, off: 4, wait: '@rail' }, 25, { c: '#2B6B49' }) + d.say(100, 480, 'Only the slip waits', { on: 5, wait: '@only' }, 29, { c: '#1D4FA3' });
     return { s: s, dy: 0, go: d.run(5, [
-      d.track('n6', rel(H, hand).concat(1), { 3: [['@hangs', 0, 0, 1, 700]], 4: [['@takes', ch[0] - H[0], ch[1] - H[1], 1, 700]] }),
+      d.track('n6', rel(H, hand).concat(1), { 2: [['@waiter'].concat(rel(H, hk), 1, 1)], 3: [[0].concat(rel(H, hand), 1, 1), ['@hangs', 0, 0, 1, 700]], 4: [['@takes', ch[0] - H[0], ch[1] - H[1], 1, 700]] }),
       d.track('v6', [0, 0, 1], { 3: [['@goes'].concat(rel(pw, at(W1[0], W1[1])), 1, 900)] }), d.track('c6', [0, 0, 1], {}), d.track('k6', [0, 0, 1], {}), d.track('w6', [0, 0, 1], {}), d.track('m6', [0, 0, 1], {})]) };
   };
 

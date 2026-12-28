@@ -17,7 +17,7 @@
 1. A paper slip exists only one time. A message can come again, so the worker must look into its list. Step 7 names the difference, steps 15 to 19 show it.
 2. The Teashop, its orders and its three hundred emails a day are invented. One second for an email is an example.
 3. Each terminal shows a practice shop on the laptop (labs/tea-orders): moto 5.2.7 is the stand-in for SQS, and the money and the emails are lines in a list. Moto keeps one copy of a message in its memory, so it never gives a message two times by itself, and it forgets all messages when it stops. The title of each terminal says that this is the practice shop.
-4. Moto runs a real Lambda function only in Docker. The film uses cloud.py, a small program of the lab, as the stand-in. Its two hundred milliseconds are the start of Python on a Mac in one run (100 to 330 in others), and not a time of Lambda. The times of Lambda in step 28 come from the documentation of AWS.
+4. Moto runs a real Lambda function only in Docker. The film uses cloud.py, a small program of the lab, as the stand-in. Its two hundred milliseconds are the start of Python on a Mac in one run (50 to 330 in others), and not a time of Lambda. The times of Lambda in step 28 come from the documentation of AWS.
 5. The prices are list prices for Frankfurt in December 2026, with no free amount and no tax: Lambda 0.0000166667 dollars for one gigabyte and second and 0.20 dollars for a million starts, a server t4g.micro 0.0096 dollars for an hour. The disk and the public address of a server cost extra.
 6. A real payment service keeps the list of the numbers itself. In the practice shop, one table plays this part.
 7. SQS also has queues that keep the order and remove a message that is sent two times (FIFO). The page speaks about them. A worker that dies after the email makes a second email there too.
@@ -26,11 +26,11 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One wish, two parcels |  | 47 s |
+| 1 | One wish, two parcels |  | 48 s |
 | 2 | Three jobs for one order |  | 39 s |
 | 3 | What if the mail program is down? |  | 38 s |
 | 4 | The second click |  | 36 s |
-| 5 | What can wait? |  | 35 s |
+| 5 | What can wait? |  | 37 s |
 | 6 | The slip on the rail |  | 29 s |
 | 7 | The cook is away |  | 33 s |
 | 8 | What is a queue? |  | 37 s |
@@ -49,17 +49,17 @@
 | 21 | The small gap that stays |  | 37 s |
 | 22 | The second click of Ingrid |  | 40 s |
 | 23 | A message that always fails |  | 35 s |
-| 24 | What is a dead-letter queue? |  | 40 s |
+| 24 | What is a dead-letter queue? |  | 46 s |
 | 25 | Somebody must look there |  | 37 s |
 | 26 | What is a function? |  | 43 s |
 | 27 | Who does what now? |  | 34 s |
-| 28 | The slow first start |  | 47 s |
+| 28 | The slow first start |  | 48 s |
 | 29 | What does a function cost? |  | 37 s |
 | 30 | When is something simpler better? |  | 36 s |
 | 31 | Dos and don’ts |  | 39 s |
 | 32 | One wish, one parcel, and your turn |  | 40 s |
 
-Total: about 20:03.
+Total: about 20:12.
 
 ### 1. One wish, two parcels
 
@@ -71,7 +71,7 @@ Total: about 20:03.
 4. Only the small program for the email was down, and the shop called this an error.
 5. In each test, this program was up. So nobody asked what happens when it is down.
 6. The cure is a queue: a place where work waits until somebody can do it.
-7. In this video, you put a queue behind the order, and let a function send the email.
+7. You put a queue behind the order. A function sends the email: code that runs only when work comes.
 8. And you see why the same message can come two times, and how it then does no harm.
 
 ### 2. Three jobs for one order
@@ -112,7 +112,7 @@ Total: about 20:03.
 
 ### 5. What can wait?
 
-**Picture:** The three cards large in a row: “payment”, “tea”, “email”. Under each one its question at its sentence: “thank you with no money?”, “the last pack is gone?”, “one minute later?”. At “must” the first two get the word “now”, at “can wait” the third one the word “later”, green. Then the picture changes: the order page and the mail program as two servers with one straight arrow and the hourglass. At “direct call” the arrow gets its name in blue. At “same moment” both servers get a green light at the same time; at the last sentence the light of the mail program goes out, and the card “payment” gets a red line around it.
+**Picture:** The three cards large in a row: “payment”, “tea”, “email”. Under each one its question at its sentence: “thank you with no money?”, “the last pack is gone?”, “one minute later?”. At “must” the first two get the word “now”, at “can wait” the third one the word “later”, green. Then the picture changes: the order page and the mail program as two servers with one straight arrow and the hourglass. At “direct call” the arrow gets its name in blue. At “same moment” both servers get a green light at the same time; at the last sentence the light of the mail program goes out, and a red card says: an error for a good payment.
 
 1. Which jobs must be ready before Ingrid gets her answer?
 2. The payment must. The shop cannot say thank you with no money.
@@ -120,7 +120,7 @@ Total: about 20:03.
 4. But the email can wait. If it comes one minute later, nobody has a problem.
 5. Today, the page asks the mail program and waits for its answer. This is a direct call.
 6. A direct call works only when both programs run at the same moment.
-7. So the payment depends on a program that it does not need.
+7. When the mail program is down, a good payment gets an error. But to pay, nobody needs an email.
 
 ### 6. The slip on the rail
 
@@ -341,6 +341,7 @@ Total: about 20:03.
 5. The message of Otto had four tries already. At the next question, the queue moves it.
 6. Now the normal queue is empty, and one message is in emails-failed.
 7. Why three tries, and not one? A program can be down for a moment, and then the next try works.
+8. And why not thirty? Each try with a bad message takes time from the good ones.
 
 ### 25. Somebody must look there
 
@@ -384,8 +385,8 @@ Total: about 20:03.
 1. Moto needs Docker for this part. So here, a small Python program is the stand-in for Lambda.
 2. It looks into the queue. When a message comes, it starts the function as a new program.
 3. In this run, the first order needs about two hundred milliseconds, most of it to load Python.
-4. The next order comes a moment later. The function is still there, and needs some milliseconds.
-5. Then no message comes for five seconds, so the function stops. At the next order, it starts again.
+4. The function waits for more work, so it is still there. The next order needs four milliseconds.
+5. Here, it waits five seconds, so that Peter can see the stop. At the next order, it starts again.
 6. Such a slow first start is called a cold start.
 7. At the real Lambda, it takes from less than one hundred milliseconds to more than one second.
 8. Nobody sees this in an email. On a page where a person waits, one more second is long.
@@ -410,16 +411,16 @@ Total: about 20:03.
 2. Then take a normal server with a worker. Thirty minutes is the limit of a function at Lambda.
 3. Does the customer need the result now, as with the payment? Then keep the direct call.
 4. Is the shop small? Save the order, and write beside it: email open.
-5. A script reads this table each five minutes, and sends the open emails. This is a small queue too.
+5. An email can wait five minutes, so a script looks that often. This table is a small queue too.
 6. And a queue has its own price: one more thing to watch, and work that comes a little later.
 
 ### 31. Dos and don’ts
 
-**Picture:** Two columns, dos in green and don’ts in red, one line at each sentence, short: “a number in each message”, “hide longer than the longest work”, “an alarm on failed messages”; “no error for work that can wait”, “no large file in a message”, “no trust in the order of messages”. At “six” the small words “function 5 s, hidden 30 s”.
+**Picture:** Two columns, dos in green and don’ts in red, one line at each sentence, short: “a number in each message”, “hide longer than the longest work”, “an alarm on failed messages”; “no error for work that can wait”, “no large file in a message”, “no trust in the order of messages”.
 
 1. Some rules help you with each queue.
 2. Give each message a number that belongs to the work, because the message can come again.
-3. Hide a message longer than the longest work. For Lambda, AWS says: six times its time limit.
+3. Hide a message longer than the longest work, or a second worker does the same work again.
 4. Set an alarm on the dead-letter queue, because there a customer waits, and nobody knows it.
 5. Do not say error to a customer because of a job that can wait. The customer clicks again.
 6. Do not put a large file into a message. The limit is one megabyte, so send its name.
@@ -432,7 +433,7 @@ Total: about 20:03.
 1. Ingrid orders tea again, and the mail program is down, as on the bad day.
 2. The shop says thank you. She clicks again, to be sure, and the page sends the same number.
 3. So she pays one time. Two messages wait in the queue.
-4. Later, the mail program is up again. Two messages come, and one email goes out.
+4. Later, the mail program is up again. The function gets two messages, and sends one email.
 5. And at the post office, she gets one parcel.
 6. Now it is your turn. Find one place where your app calls a second program.
 7. What does the customer see when this program is down?

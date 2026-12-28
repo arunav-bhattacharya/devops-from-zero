@@ -13,7 +13,7 @@ KIT.cues = {"5": [[4, "later", "good", "later", 0]],
  "25": [[6, "harm", "good", "list: 4711 once", 0]],
  "26": [[3, "costs", "bad", "runs and costs money", 0], [7, "seconds", "good", "you rent 5 minutes", 0]],
  "27": [[5, "promise", "look", "Still at least once", 0]],
- "28": [[4, "still", "good", "next order: 4 ms", 0], [8, "long", "bad", "a page: one more second is long", 0]],
+ "28": [[4, "four", "good", "next order: 4 ms", 0], [8, "long", "bad", "a page: one more second is long", 0]],
  "29": [[6, "forty", "bad", "about $43", 0]],
  "30": [[6, "watch", "bad", "One more thing to watch", 0]],
  "32": [[4, "email", "good", "1 email", 0], [5, "parcel", "good", "1 parcel", 0]]};

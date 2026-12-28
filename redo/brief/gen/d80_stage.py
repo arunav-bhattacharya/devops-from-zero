@@ -34,7 +34,7 @@ LINKS = {"order": ["ingrid", "page"], "call": ["page", "mail"], "put": ["page", 
 SLOTS = {
     "back": {"wide": [30, -152], "phone": [24, -134]},
     "right": {"wide": [160, -96], "phone": [104, -92]},
-    "left": {"wide": [-200, -20], "phone": [-120, -14]},
+    "left": {"wide": [-200, -20], "phone": [-126, -32]},
     "front": {"wide": [40, 172], "phone": [0, 156]},
     "low": {"wide": [-180, 172], "phone": [-116, 130]},
 }
@@ -64,7 +64,7 @@ STEPS = [
         beat("Ingrid orders tea, and the page takes her money.", None, ["page"], [("order", "req")], [("back", "order 4711: paid", "mint")], ("mail",)),
         beat("Then the page calls the mail program, but no answer comes.", None, ["mail"], [("call", "req")], [("right", "down", "danger")]),
         beat("So the page says error, and the good payment looks bad too.", None, ["page"], [("order", "back", 0, "back")], [("back", "answer 500", "danger"), ("right", "down", "danger")]),
-        beat("Ingrid clicks again, and the shop takes the money a second time.", None, ["ingrid"], [("order", "req")], [("back", "order 4712: paid", "danger")], ("mail",)),
+        beat("Ingrid clicks again, and the shop takes the money a second time.", None, ["ingrid"], [("order", "req")], [("back", "order 4712: paid", "danger"), ("right", "up again", "mint")], ("mail",)),
     ], ("insight", "Key idea", "One small job at the end made the full order look bad.")),
 
     step("Payment now, email later", DIRECT, ["order", "call"], [
