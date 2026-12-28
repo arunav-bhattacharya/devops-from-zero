@@ -123,3 +123,5 @@ book's or a speaker's.
   by pasting its full title.
 - `analogy`, `real_world` and `mistake` may be removed when the opening and sections already carry them
   (validate.py now allows that).
+
+Note of 27 December 2026: the work files in `brief/scratch/` are not in the repository any more. They are in its history (commit 7c2f67c).
