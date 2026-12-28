@@ -1,0 +1,138 @@
+
+$ docker compose up -d --build
+ Image tickets-tracing:1.0 Error pull access denied for tickets-tracing, repository does not exist or may require 'docker login'
+ Image tickets-tracing:1.0 Error pull access denied for tickets-tracing, repository does not exist or may require 'docker login'
+ Image tickets-tracing:1.0 Error pull access denied for tickets-tracing, repository does not exist or may require 'docker login'
+ Image tickets-tracing:1.0 Building 
+
+
+
+
+
+
+
+
+
+
+
+ Image tickets-tracing:1.0 Built 
+ Container train-tickets-tracing-price-1 Started 
+ Container train-tickets-tracing-store-1 Started 
+ Container train-tickets-tracing-jaeger-1 Started 
+ Container train-tickets-tracing-payment-1 Started 
+ Container train-tickets-tracing-seat-1 Started 
+ Container train-tickets-tracing-collector-1 Started 
+ Container train-tickets-tracing-ticket-1 Started 
+$ sleep 10
+
+$ curl -X POST localhost:8000/orders/4901
+order 4901: seat 2B, 19.50 euros
+$ docker compose exec ticket python fill.py 40000
+40000 old carts are in the store
+$ curl -X POST localhost:8000/clean-up
+clean-up started
+$ sleep 1; curl -X POST localhost:8000/orders/4902
+order 4902: seat 3C, 19.50 euros
+$ docker compose logs --no-log-prefix | grep '"4902"'
+{"level": "INFO", "event": "seat found", "order": "4902", "ms": 0.1}
+{"level": "INFO", "event": "payment taken", "order": "4902", "ms": 26.0}
+{"level": "INFO", "event": "ticket sold", "order": "4902", "ms": 1645.1}
+{"level": "INFO", "event": "price found", "order": "4902", "ms": 0.1}
+$ docker compose exec store redis-cli info commandstats | grep cmdstat_set:
+cmdstat_set:calls=40002,usec=13174,usec_per_call=0.33,rejected_calls=0,failed_calls=0
+
+$ curl -H 'traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01' \
+    -X POST localhost:8000/orders/4903
+order 4903: seat 4D, 19.50 euros
+$ curl -H 'traceparent: 00-00000000000000000000000000000000-00f067aa0ba902b7-01' \
+    -X POST localhost:8000/orders/4906
+order 4906: seat 7C, 19.50 euros
+
+$ WORKERS=1 docker compose up -d ticket
+ Container train-tickets-tracing-store-1 Running 
+ Container train-tickets-tracing-price-1 Running 
+ Container train-tickets-tracing-jaeger-1 Running 
+ Container train-tickets-tracing-collector-1 Running 
+ Container train-tickets-tracing-seat-1 Running 
+ Container train-tickets-tracing-payment-1 Running 
+ Container train-tickets-tracing-ticket-1 Recreate 
+ Container train-tickets-tracing-ticket-1 Recreated 
+ Container train-tickets-tracing-ticket-1 Started 
+$ sleep 6
+
+$ docker compose exec ticket python fill.py 40000
+40000 old carts are in the store
+$ curl -X POST localhost:8000/clean-up
+clean-up started
+$ sleep 1; curl -X POST localhost:8000/orders/4902
+order 4902: seat 3C, 19.50 euros
+$ docker compose exec store redis-cli info commandstats | grep cmdstat_set:
+cmdstat_set:calls=80005,usec=23872,usec_per_call=0.30,rejected_calls=0,failed_calls=0
+$ docker compose logs --no-log-prefix ticket | tail -3
+ * Debug mode: off
+{"level": "INFO", "event": "clean-up started", "carts": 40000}
+{"level": "INFO", "event": "ticket sold", "order": "4902", "ms": 56.3}
+
+$ WITHOUT=requests docker compose up -d ticket
+ Container train-tickets-tracing-jaeger-1 Running 
+ Container train-tickets-tracing-payment-1 Running 
+ Container train-tickets-tracing-price-1 Running 
+ Container train-tickets-tracing-store-1 Running 
+ Container train-tickets-tracing-seat-1 Running 
+ Container train-tickets-tracing-collector-1 Running 
+ Container train-tickets-tracing-ticket-1 Recreate 
+ Container train-tickets-tracing-ticket-1 Recreated 
+ Container train-tickets-tracing-ticket-1 Started 
+$ sleep 6
+
+$ curl -X POST localhost:8000/orders/4904
+order 4904: seat 5A, 19.50 euros
+$ COLLECTOR=collector-few.yaml docker compose up -d
+ Container train-tickets-tracing-jaeger-1 Running 
+ Container train-tickets-tracing-seat-1 Running 
+ Container train-tickets-tracing-payment-1 Running 
+ Container train-tickets-tracing-price-1 Running 
+ Container train-tickets-tracing-collector-1 Recreate 
+ Container train-tickets-tracing-store-1 Running 
+ Container train-tickets-tracing-collector-1 Recreated 
+ Container train-tickets-tracing-ticket-1 Recreate 
+ Container train-tickets-tracing-ticket-1 Recreated 
+ Container train-tickets-tracing-collector-1 Started 
+ Container train-tickets-tracing-ticket-1 Started 
+$ sleep 6
+
+$ for n in $(seq 5001 5100); do curl -s -o /dev/null -X POST localhost:8000/orders/$n; done
+
+
+$ docker compose up -d
+ Container train-tickets-tracing-store-1 Running 
+ Container train-tickets-tracing-seat-1 Running 
+ Container train-tickets-tracing-payment-1 Running 
+ Container train-tickets-tracing-price-1 Running 
+ Container train-tickets-tracing-jaeger-1 Running 
+ Container train-tickets-tracing-collector-1 Recreate 
+ Container train-tickets-tracing-collector-1 Recreated 
+ Container train-tickets-tracing-ticket-1 Running 
+ Container train-tickets-tracing-collector-1 Started 
+$ sleep 6
+
+$ docker compose stop payment
+ Container train-tickets-tracing-payment-1 Stopped 
+$ curl -o /dev/null -w '%{http_code}\n' -X POST localhost:8000/orders/5102
+500
+$ docker compose down
+ Container train-tickets-tracing-ticket-1 Stopped 
+ Container train-tickets-tracing-ticket-1 Removed 
+ Container train-tickets-tracing-payment-1 Stopped 
+ Container train-tickets-tracing-payment-1 Removed 
+ Container train-tickets-tracing-collector-1 Stopped 
+ Container train-tickets-tracing-collector-1 Removed 
+ Container train-tickets-tracing-store-1 Stopped 
+ Container train-tickets-tracing-store-1 Removed 
+ Container train-tickets-tracing-jaeger-1 Stopped 
+ Container train-tickets-tracing-jaeger-1 Removed 
+ Container train-tickets-tracing-price-1 Stopped 
+ Container train-tickets-tracing-price-1 Removed 
+ Container train-tickets-tracing-seat-1 Stopped 
+ Container train-tickets-tracing-seat-1 Removed 
+ Network train-tickets-tracing_default Removed 

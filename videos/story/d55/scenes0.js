@@ -7,7 +7,7 @@
     var rules = function (p) { return d.many(8, function (q) { return d.line('M' + (p[0] + 12) + ' ' + (p[1] + 72 + q * 32) + 'h' + (p[2] - 24), '#D5DFEF', 1.1); }); };
     var row = function (p, i, a, s, o) { return T.t(p[0] + 14, p[1] + 48 + i * 32, a, 20.5, { c: T.MUT }) + T.t(p[0] + 14, p[1] + 48 + (i + 1) * 32, s, 22, Object.assign({ b: 1 }, o)); };
     var page = function (p, fill, st) { return d.box(p[0], p[1], p[2], p[3], 4, fill, st ? 2.6 : 1.4, st) + rules(p); };
-    var day = function (p) { return T.t(p[0] + 14, p[1] + 9, '28 December', 21, { b: 2 }); };
+    var day = function (p) { return T.t(p[0] + 14, p[1] + 9, '26 December', 21, { b: 2 }); };
     var left = function (p) { return day(p) + row(p, 0, '20:14', 'order 4711') + row(p, 2.4, '20:14', 'payment taken'); };
     var torn = 'M' + (P[0] + 206) + ' ' + P[1] + 'v' + P[3] + 'h-30' + d.many(16, function (q) { return 'l' + [9, -13, 7, -6][q % 4] + ' -20'; }) + 'Z';
     var mark = function (id, p, i) { return T.g(id, T.svg(d.box(p[0] + 7, p[1] + 45 + i * 32, p[2] - 14, 38, 7, c.green, 2, OK)) + T.t(p[0] + 14, p[1] + 48 + i * 32, 'payment taken', 22, { b: 2, c: '#1F5B3E' })); };
@@ -23,7 +23,7 @@
   };
   var body = function (b, T) {
     var x = b.x, y = b.y + 2, w = b.w;
-    return T.t(x, y, 'Your account', 25, { b: 2 }) + T.t(x, y + 42, '28 December', 21, { b: 1, c: T.MUT }) + T.line('p1', x, y + 76, w, 'Train Tickets', '−€48', { h: 54 }) + T.line('p2', x, y + 140, w, 'Train Tickets', '−€48', { bad: 1, h: 54 }) + T.sum('su', x, y + 212, w, 'Paid for one ticket', '€96', { bad: 1 })
+    return T.t(x, y, 'Your account', 25, { b: 2 }) + T.t(x, y + 42, '26 December', 21, { b: 1, c: T.MUT }) + T.line('p1', x, y + 76, w, 'Train Tickets', '−€48', { h: 54 }) + T.line('p2', x, y + 140, w, 'Train Tickets', '−€48', { bad: 1, h: 54 }) + T.sum('su', x, y + 212, w, 'Paid for one ticket', '€96', { bad: 1 })
       + T.note('ml', x, y + 326, w, ['Message sent to', 'Train Tickets']) + T.line('bk', x, y + 412, w, 'Train Tickets', '+€48', { ok: 1, h: 54 });
   };
   sc = k.scr({ id: 'o1', open: 1, pair: 'cu2-lamp', clean: 1, tag: 'Carl, customer', app: 'My bank', field: false, sad: [1, '@two'], three: [4, '@evening'], off: [7, '@cure'], ray: [1, '@bank'],

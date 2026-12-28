@@ -49,13 +49,17 @@ def beat(say, voice=None, mark=(), move=(), notes=(), add=(), dim=(), **sets):
     return b
 
 
-def step(title, beats, rule, hide=(), off=(), gone=9, **sets):
+def step(title, beats, rule, hide=(), off=(), gone=9, late=0, **sets):
     out, links = [], [i for i in LINK if i not in off]
     for n, b in enumerate(beats):
         if n >= gone:
             b["dim"] = ["old"]      # from this sentence on, Docker has deleted the old container
         used = {m[0] for m in b["move"]}
         b["links"] = {i: "solid" if i in used else "dashed" for i in links}
+        if n < late:
+            b["links"]["new"] = "hide"      # version 1.5 is not there yet
+        elif late and n == late:
+            b["add"] = ["new"]
         out.append({k: v for k, v in b.items() if v})
     return {"title": title, "show": [t for t in ALL if t not in hide], "set": sets, "links": {i: "hide" for i in off}, "beats": out, "callout": list(rule)}
 
@@ -115,7 +119,7 @@ STEPS = [
              ["new"], [L2, IN], [("new", "payment taken, again", "danger")]),
         beat("Max searches for order 4711, and sees the lines of both containers.", "Max searches for order forty-seven eleven, and sees the lines of both containers.",
              ["max"], [ASK, ASK2, ANS, ANS2], [("max", "2 payments", "mint"), ("store", "lines of 1.4 and 1.5", "mint")]),
-    ], ("insight", "Key idea", "The missing line, order saved, gives the reason."), gone=1),
+    ], ("insight", "Key idea", "The missing line, order saved, gives the reason."), hide=["new"], late=2, gone=1),
 
     step("Who else paid two times?", [
         beat("Max does not know the other order numbers, so he asks for a count.", None,
@@ -135,7 +139,7 @@ STEPS = [
              ["store"], [L1, L2, IN], [("store", "one place for all", "mint")]),
         beat("But when Fluent Bit stops and the container goes, its last lines are lost.", None,
              ["bit"], [], [("old", "last lines are lost", "danger")]),
-        beat("Max asks for one old line each week, so he knows that the way works.", None,
+        beat("Max asks for one old line each day, so he knows that the way works.", None,
              ["max"], [ASK, ASK2, ANS, ANS2], [("max", "the old line is there", "mint")]),
     ], ("tip", "Do this", "Ask for one line from before your last new version.")),
 ]

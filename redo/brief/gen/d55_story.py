@@ -12,8 +12,8 @@ def step(title, picture, *lines, more=None, **k):
 
 
 step("Two payments and no log",
-     "Carl in his armchair in the evening, with a phone (cu2-lamp). The large phone shows the page of his bank account: “28 December”, two rows “Train Tickets  −€48.00”; the first row comes at “bought”, the second at “two”. "
-     "Signs: Expected “Reason in the log” (green, at “see”), Wrong “Log is deleted” (red, at “deleted”). Behind the scene, at “version”: a diary, straight and large, open at 28 December. The pages before “version 1.5” are torn out, only their red edges stand there. "
+     "Carl in his armchair in the evening, with a phone (cu2-lamp). The large phone shows the page of his bank account: “26 December”, two rows “Train Tickets  −€48.00”; the first row comes at “bought”, the second at “two”. "
+     "Signs: Expected “Reason in the log” (green, at “see”), Wrong “Log is deleted” (red, at “deleted”). Behind the scene, at “version”: a diary, straight and large, open at 26 December. The pages before “version 1.5” are torn out, only their red edges stand there. "
      "On the first new page stands “20:15 version 1.5 starts”. A small line at the torn place: “first payment: ?”. At the title the same diary is complete: the pages are back as copies, with green edges, and the two lines “payment taken” are marked.",
      "Carl looks at his bank account. He bought one train ticket, but he paid for it two times.",
      "Forty-eight euros, and forty-eight euros again.",
@@ -215,7 +215,7 @@ step("Who else paid two times?",
      "For this, Max uses the second language of Kibana, ES QL. It works line by line, like a pipe.",
      "Take all lines. Keep the payments. Count them for each order. Keep the orders with more than one.",
      "The answer has three orders: the one of Carl, and two more.",
-     "These two customers get their money back before they write a letter.",
+     "On a real evening, these two customers get their money back before they write a letter.",
      more={2: .4, 3: 1.0, 4: .6})
 
 step("The full way of a line",
@@ -267,7 +267,7 @@ D = {
     "map": [["The container", "The ship"], ["Its log", "The log book on the ship"], ["Fluent Bit", "The radio operator, who sends each new line"],
             ["Elasticsearch", "The archive in the harbour, with an index of all words"], ["Kibana", "The desk where you ask the archive"]],
     "limits": ["A ship sinks by accident. A container is deleted on purpose, with each new version. Step 6 says this.",
-               "Carl, his bank account, the 28 December and the amounts are examples. The payment service of the lab is a text file, and no real money moves.",
+               "Carl, his bank account, the 26 December and the amounts are examples. The payment service of the lab is a text file, and no real money moves.",
                "The film shows the evening of Carl again on a test system. The lines of the real evening are lost, and no store brings them back. The twenty seconds for a ticket are made long for the test.",
                "Each terminal line and each row of Kibana comes from a real run (redo/brief/runs/d55). The long number of the container is cut after 12 characters.",
                "“At once” means that Fluent Bit sends the new lines each second. A search finds them some seconds later. A line can still get lost when Fluent Bit stops at the wrong moment. The page shows this with a test."],

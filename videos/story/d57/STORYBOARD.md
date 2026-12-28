@@ -16,7 +16,7 @@
 
 1. A parcel is at one place at a time. A request can wait for two services at one time, and one span can be inside another one. Step 6 says this.
 2. Ivo, his train and his evening are examples, and no real money moves. The door with six seconds in step 4 is an example too.
-3. Each terminal line and each bar comes from a real run (redo/brief/runs/d57). The computer had other work, so the same test needed between 3 and 19 seconds. The film shows two runs near eight seconds.
+3. Each terminal line and each bar comes from a real run (redo/brief/runs/d57). The computer had other work, so the same test with 40,000 carts needed between 4 and 13 seconds. The film shows two runs near eight seconds.
 4. The clean-up has 40,000 real carts and really holds the four connections. Nothing in the lab only pretends to wait.
 5. The film shows the evening again on a test system. The real evening has no trace, because nobody measured it then.
 6. The trace has no span for the wait itself. The bar SET has the wait and the write in it. The task on the page adds a span for the wait: 8,603 ms of wait, and then 1.1 ms for SET.
@@ -27,7 +27,7 @@
 |---|---|---|---|
 | 1 | Eight seconds and no owner |  | 45 s |
 | 2 | What is a service? |  | 37 s |
-| 3 | Four fast parts |  | 32 s |
+| 3 | Four fast parts |  | 33 s |
 | 4 | The time that nobody counts |  | 35 s |
 | 5 | One number on the parcel | Depots | 28 s |
 | 6 | The parcel is our request | Depots | 33 s |
@@ -50,7 +50,7 @@
 | 23 | Dos and don’ts |  | 39 s |
 | 24 | Ivo again, and your turn |  | 37 s |
 
-Total: about 13:50.
+Total: about 13:51.
 
 ### 1. Eight seconds and no owner
 
@@ -85,7 +85,7 @@ Total: about 13:50.
 2. The ticket service needed almost eight seconds.
 3. The price service and the seat service: less than one millisecond each.
 4. The payment service: forty-six milliseconds.
-5. And the store? It counts its own time too. One write takes less than one microsecond.
+5. And the store? It counts its own time too. On average, one write takes less than one microsecond.
 6. So the four parts need forty-six milliseconds together. But Ivo waited eight seconds.
 7. Almost the full time is missing, and it is in no log.
 
@@ -238,7 +238,7 @@ Total: about 13:50.
 4. SET is the command that writes the order to the store. So is the store slow?
 5. No. Look at the name in front of the bar: ticket. The ticket service measured it.
 6. The bar starts when the ticket service wants to write, and it ends when it has the answer.
-7. The store works less than one microsecond of it. All the rest is a wait in front of the store.
+7. On average, a write takes the store less than one microsecond. The rest is a wait in front of it.
 
 ### 18. Who stands in the line?
 

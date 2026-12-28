@@ -112,7 +112,7 @@
     s += '<g id="g17">';
     s += t.term(96, 104, W, 296, 'Terminal', { on: 0, now: [] }) + t.cmd(108, y(0), W - 24, '$ docker compose logs app', { on: 1, now: ['1@docker'], wait: 0 });
     ['app started', 'order open', 'payment taken', 'order saved'].forEach(function (q, i) { s += t.cmd(108, y(1 + i), W - 24, a(q), { on: 1, now: i === 2 ? ['3@one'] : i ? [] : ['1@begins'], wait: L(1, '@begins', 0) + i * 160 }); });
-    s += k.duo(96, 420, W, 'Version 1.5', 'All its lines are in this log', { on: 1, now: [], wait: '@version' }, LG.VER['1.5']) + LG.hole(96, 532, W, 96, ['Version 1.4: no line'], { on: 2, now: ['2@gone'], wait: '@gone' }) + part(k.xmark(96 + W - 4, 536), KP({ on: 2, now: [], wait: '@gone' })) + '</g>';
+    s += k.duo(96, 420, W, 'Version 1.5, order 4711', 'Only the lines of this order are shown', { on: 1, now: [], wait: '@version' }, LG.VER['1.5']) + LG.hole(96, 532, W, 96, ['Version 1.4: no line'], { on: 2, now: ['2@gone'], wait: '@gone' }) + part(k.xmark(96 + W - 4, 536), KP({ on: 2, now: [], wait: '@gone' })) + '</g>';
     s += LG.store(SX, 104, SW, 412, { on: 4, now: ['4@elasticsearch'], wait: 0 }, { note: 'Order 4711' });
     EV.forEach(function (q, i) { s += sheet(SX + 16, ly(i), SW - 32, 54, { on: 4, now: i < 2 ? ['5@old'] : [], wait: L(4, '@lines', 0) + i * 200 }, LG.ver(SX + 58, ly(i) + 27, q[1]) + LG.mo(SX + 100, ly(i) + 34, q[0], 22)); });
     s += k.pill(SX + SW / 2, 556, 'The lines of both containers', 'ok', { on: 4, off: 5, now: ['4@both'], wait: '@both' }) + part(k.label(SX + SW / 2, 556, 'What did the old one do?'), KP({ on: 5, now: ['5@ask'], wait: '@ask' }));

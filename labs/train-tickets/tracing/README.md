@@ -39,7 +39,7 @@ curl -X POST localhost:8000/clean-up
 sleep 1; curl -X POST localhost:8000/orders/4902
 ```
 
-The order waits until a worker of the clean-up gives its connection back. On our computer this was between 3 and 19 seconds. It depends on the other work of the computer. When your order is too fast, use more carts.
+The order waits until a worker of the clean-up gives its connection back. On our two computers, with 40,000 carts, this was between 2 and 13 seconds. It depends on the other work of the computer. When your order is too fast, use more carts.
 
 ## Settings
 

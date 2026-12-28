@@ -95,7 +95,7 @@ Two parts of OpenTelemetry do the work. In the caller, the library for requests 
 
 Three things to know:
 
-- Do not trust a header from the internet. A stranger can write each number that he likes. At the first door of your system, you can delete the header or start a new trace.
+- Do not trust a header from the internet. A stranger can write any number into it. At the first door of your system, you can delete the header or start a new trace.
 - Never put personal data into such headers. They also go to services that are not yours.
 - A message queue has no web headers. There, the number goes into the message, for example into its properties. Look if your library does this."""
 
@@ -159,7 +159,7 @@ These are three traces from the lab: a good order, the slow one, and the same or
 | `payment POST /payment/<order>` | 30.1 ms | 45.2 ms | 50.7 ms |
 | `ticket SET` | 0.3 ms | 7.8 s | 2.5 ms |
 
-The slow order is the case "client span long, no server span". The bar `SET` had 7.8 seconds, and the store counted less than a microsecond. The code of the clean-up gives the reason:
+The slow order is the case "client span long, no server span". The bar `SET` had 7.8 seconds, and the store counts less than a microsecond for a write, on average. The code of the clean-up gives the reason:
 
 ```python cleanup.py:4
 """ + LOOP + """
@@ -169,7 +169,7 @@ Each of the four workers takes a connection and gives it back only when all its 
 
 | Setting | How long the order needed |
 |---|---|
-| 4 workers, all carts in one piece | 4.9 s, 2.8 s and 17.0 s (30,000 carts) |
+| 4 workers, all carts in one piece | 4.9 s and 2.8 s (30,000 carts), 8.3 to 19.1 s (60,000 carts) |
 | 4 workers, pieces of 100 carts | 3.2 s, 10.0 s and 3.2 s (30,000 carts) |
 | 1 worker, all carts in one piece | 0.06 s, 0.05 s and 0.07 s (60,000 carts) |
 
@@ -227,7 +227,7 @@ T0 = step("Play the eight seconds", 10,
     ["Open the folder `labs/train-tickets/tracing`. Run the first three commands: start all parts, wait, buy a normal ticket. The first start downloads the images.",
      "Run the next three commands. They put old carts into the store, start the clean-up, and buy the ticket of Ivo.",
      "Run the last two commands. Add the times of price, seat and payment, and compare the sum with the time of the ticket service."],
-    "The normal order answers at once, and the order 4902 waits for some seconds. We had between 3 and 19 seconds, so your time is different. The three other services need about 50 ms together, and the store needs about 0.5 microseconds for a write.",
+    "The normal order answers at once, and the order 4902 waits for some seconds. We had between 2 and 13 seconds on two computers, so your time is different. When your order is too fast, use 100000 carts. The three other services need about 50 ms together, and the store needs about 0.5 microseconds for a write.",
     "docker compose up -d --build\nsleep 10\ncurl -X POST localhost:8000/orders/4901\ndocker compose exec ticket python fill.py 40000\ncurl -X POST localhost:8000/clean-up\nsleep 1; curl -X POST localhost:8000/orders/4902\ndocker compose logs --no-log-prefix | grep '\"4902\"'\ndocker compose exec store redis-cli info commandstats | grep cmdstat_set:")
 T1 = step("Read your first trace", 5,
     ["Run the command of the box. It buys one more normal ticket. Then wait 5 seconds.",
@@ -263,7 +263,7 @@ T5 = step("Break the trace, then keep only some", 8,
     "The order 4904 has one trace with 2 spans in `ticket`, and one more trace in each of the three other services. After the loop, about 10 of the 100 orders are in Jaeger.",
     "WITHOUT=requests docker compose up -d ticket\nsleep 6\ncurl -X POST localhost:8000/orders/4904\nCOLLECTOR=collector-few.yaml docker compose up -d\nsleep 6\nfor n in $(seq 5001 5100); do curl -s -o /dev/null -X POST localhost:8000/orders/$n; done")
 T6 = step("Look at an order with an error", 5,
-    ["Run the first command. It starts the normal Collector and the normal ticket service again.",
+    ["Run the first command. It starts the normal Collector again.",
      "Run the next three commands. They stop the payment service and buy a ticket.",
      "Wait 5 seconds, and open the newest trace of `ticket`. Which bar has the red sign?",
      "Run the last command when you do not need the lab any more."],
@@ -314,7 +314,7 @@ L = {
         {"id": "d21", "idea": "One file, `compose.yaml`, starts some containers together, and each one finds the others by name."},
         {"id": "d51", "idea": "An average hides the slow requests. A metric shows how many requests are slow, but not why."}],
     "warmup": {
-        "q": "The ticket service writes an order to the store, and this call needs 7.8 seconds. The store says: this write needed less than one microsecond. Who is wrong?",
+        "q": "The ticket service writes an order to the store, and this call needs 7.8 seconds. The store says: on average, a write needs less than one microsecond. Who is wrong?",
         "options": ["The store, because its clock is not exact", "The ticket service, because it counts the network two times", "Both, because one of the numbers must be false", "Nobody, because the two clocks start at different times"],
         "answer": 3,
         "why": "The ticket service starts its clock when it wants to write. The store starts its clock when the command is there and its work begins. The wait between the two moments is only in the first number. The part \"Find the slow part\" shows what the ticket service waited for."},
@@ -401,7 +401,7 @@ L = {
         {"cmd": "docker compose down", "what": "Stop all parts. The traces go away too."}],
     "explain_back": {
         "prompt": "A teammate says: \"The trace shows 7.8 seconds at Redis. We need a faster Redis.\" Explain what the bar says, and what you check before you buy something.",
-        "answer": "The bar belongs to the ticket service, because this service measured it. It starts when the ticket service wants to write, and it ends when the answer is there. So the wait for a free connection is in it. I ask Redis for its own number: less than a microsecond for a write. So a faster Redis changes nothing. I look at the pool of connections, and at who holds them. Here, a clean-up job took all four."},
+        "answer": "The bar belongs to the ticket service, because this service measured it. It starts when the ticket service wants to write, and it ends when the answer is there. So the wait for a free connection is in it. I ask Redis for its own number: on average, less than a microsecond for a write. So a faster Redis changes nothing. I look at the pool of connections, and at who holds them. Here, a clean-up job took all four."},
     "interview": [
         {"q": "What is the difference between a trace and a span?",
          "a": "A span is one step with a name, a start, an end and a parent. A trace is all spans with the same trace ID, so it is the full way of one request. The parents make a tree of the spans, and a tool such as Jaeger draws it as a waterfall."},

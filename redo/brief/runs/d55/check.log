@@ -1,0 +1,182 @@
+
+$ docker build -q -t tickets:1.4 .
+sha256:1c11760d459e01ea59cf258e920bb9f69aa627ecf92cfdd348aa95ce98c24e4e
+$ docker run -d --name tickets-old \
+    -p 8000:8000 tickets:1.4
+865babc14e351496f0d68922008e51d136a9c4eb6a1af46d2388e1c0619ce96d
+$ curl -d amount=48 localhost:8000/orders/4709
+order 4709: accepted
+$ docker logs tickets-old
+{"level": "INFO", "event": "app started", "message": "Train Tickets 1.4 is ready", "version": "1.4"}
+{"level": "INFO", "event": "order received", "message": "Order 4709 is new", "order": "4709", "version": "1.4"}
+{"level": "INFO", "event": "payment taken", "message": "Payment for order 4709 is done", "order": "4709", "amount": 48.0, "version": "1.4"}
+$ docker stop tickets-old
+tickets-old
+$ docker logs tickets-old
+{"level": "INFO", "event": "app started", "message": "Train Tickets 1.4 is ready", "version": "1.4"}
+{"level": "INFO", "event": "order received", "message": "Order 4709 is new", "order": "4709", "version": "1.4"}
+{"level": "INFO", "event": "payment taken", "message": "Payment for order 4709 is done", "order": "4709", "amount": 48.0, "version": "1.4"}
+$ docker rm tickets-old
+tickets-old
+$ docker logs tickets-old
+Error response from daemon: No such container: tickets-old
+[exit 1]
+
+$ docker run -d --name tickets-old \
+    -p 8000:8000 tickets:1.4
+6ebb9fa40fa5efa58608af60e35f310e28722b3629f30ce43d542159bd9a7d0e
+$ sleep 2; curl -d amount=48 localhost:8000/orders/4709
+order 4709: accepted
+$ docker logs tickets-old | jq -r '[.event, .order, .version] | join(" - ")'
+app started -  - 1.4
+order received - 4709 - 1.4
+payment taken - 4709 - 1.4
+$ docker logs tickets-old | grep 'payment taken'
+{"level": "INFO", "event": "payment taken", "message": "Payment for order 4709 is done", "order": "4709", "amount": 48.0, "version": "1.4"}
+$ docker rm -f tickets-old
+tickets-old
+
+$ docker compose up -d --build
+ Image tickets:1.4 Building 
+
+
+
+
+
+
+
+
+
+ Image tickets:1.4 Built 
+ Container train-tickets-elasticsearch-1 Started 
+ Container train-tickets-elasticsearch-1 Healthy 
+ Container train-tickets-elasticsearch-1 Healthy 
+ Container train-tickets-fluent-bit-1 Started 
+ Container train-tickets-kibana-1 Started 
+ Container train-tickets-app-1 Started 
+$ docker compose ps --format 'table {{.Service}}\t{{.Status}}'
+SERVICE         STATUS
+app             Up 41 seconds
+elasticsearch   Up 56 seconds (healthy)
+fluent-bit      Up 41 seconds
+kibana          Up 41 seconds
+$ curl -d amount=48 localhost:8000/orders/4710
+order 4710: accepted
+$ sleep 25
+
+$ curl 'localhost:9200/_cat/indices/tickets-logs-*?h=index,docs.count'
+tickets-logs-2026.12.28 4
+$ curl 'localhost:9200/tickets-logs-*/_search?q=order:4710' \
+    | jq '.hits.hits[0]._source'
+{
+  "@timestamp": "2026-12-28T14:40:05.513Z",
+  "level": "INFO",
+  "event": "order received",
+  "message": "Order 4710 is new",
+  "order": "4710",
+  "version": "1.4",
+  "container_name": "/train-tickets-app-1",
+  "source": "stdout",
+  "container_id": "fd9068e590021aca6ed279ae784fee885d155637b01529517f8d15020bd8fdd5"
+}
+
+$ curl 'localhost:9200/tickets-logs-*/_count?q=message:payments' | jq .count
+0
+$ curl 'localhost:9200/tickets-logs-*/_count?q=message:payment' | jq .count
+1
+$ curl 'localhost:9200/tickets-logs-*/_count?q=event:payment' | jq .count
+1
+$ curl 'localhost:9200/tickets-logs-*/_count?q=event.keyword:payment' | jq .count
+0
+$ curl -H 'Content-Type: application/json' localhost:9200/_analyze \
+    -d '{"text": "payment taken"}' | jq -r '.tokens[].token'
+payment
+taken
+
+$ curl -d amount=48 localhost:8000/orders/4711
+order 4711: accepted
+$ curl -d amount=31.50 localhost:8000/orders/4712
+order 4712: accepted
+$ curl -d amount=96 localhost:8000/orders/4713
+order 4713: accepted
+$ VERSION=1.5 docker compose up -d --build app
+ Image tickets:1.5 Building 
+
+
+
+
+
+
+
+
+
+ Image tickets:1.5 Built 
+ Container train-tickets-elasticsearch-1 Running 
+ Container train-tickets-fluent-bit-1 Running 
+ Container train-tickets-app-1 Recreate 
+ Container train-tickets-app-1 Recreated 
+ Container train-tickets-elasticsearch-1 Healthy 
+ Container train-tickets-app-1 Started 
+$ sleep 25
+
+$ docker compose logs app
+app-1  | {"level": "INFO", "event": "app started", "message": "Train Tickets 1.5 is ready", "version": "1.5"}
+app-1  | {"level": "INFO", "event": "order open", "message": "Order 4711 is not complete, start again", "order": "4711", "version": "1.5"}
+app-1  | {"level": "INFO", "event": "order open", "message": "Order 4712 is not complete, start again", "order": "4712", "version": "1.5"}
+app-1  | {"level": "INFO", "event": "payment taken", "message": "Payment for order 4711 is done", "order": "4711", "amount": 48.0, "version": "1.5"}
+app-1  | {"level": "INFO", "event": "order open", "message": "Order 4713 is not complete, start again", "order": "4713", "version": "1.5"}
+app-1  | {"level": "INFO", "event": "payment taken", "message": "Payment for order 4712 is done", "order": "4712", "amount": 31.5, "version": "1.5"}
+app-1  | {"level": "INFO", "event": "payment taken", "message": "Payment for order 4713 is done", "order": "4713", "amount": 96.0, "version": "1.5"}
+app-1  | {"level": "INFO", "event": "order saved", "message": "Order 4712 has its ticket", "order": "4712", "version": "1.5"}
+app-1  | {"level": "INFO", "event": "order saved", "message": "Order 4711 has its ticket", "order": "4711", "version": "1.5"}
+app-1  | {"level": "INFO", "event": "order saved", "message": "Order 4713 has its ticket", "order": "4713", "version": "1.5"}
+
+$ curl -H 'Content-Type: application/json' \
+    'localhost:9200/_query?format=txt' -d @double-payments.json
+   payments    |     order     
+---------------+---------------
+2              |4711           
+2              |4712           
+2              |4713           
+$ docker compose exec app cat /data/payments.txt
+order 4710: 48.00 euros
+order 4711: 48.00 euros
+order 4712: 31.50 euros
+order 4713: 96.00 euros
+order 4711: 48.00 euros
+order 4712: 31.50 euros
+order 4713: 96.00 euros
+
+$ docker compose stop fluent-bit
+ Container train-tickets-fluent-bit-1 Stopped 
+$ curl -d amount=48 localhost:8000/orders/4720
+order 4720: accepted
+$ sleep 24
+
+$ docker compose rm -sf app
+ Container train-tickets-app-1 Stopped 
+Going to remove train-tickets-app-1
+ Container train-tickets-app-1 Removed 
+$ docker compose up -d
+ Container train-tickets-elasticsearch-1 Running 
+ Container train-tickets-kibana-1 Running 
+ Container train-tickets-elasticsearch-1 Healthy 
+ Container train-tickets-elasticsearch-1 Healthy 
+ Container train-tickets-fluent-bit-1 Started 
+ Container train-tickets-app-1 Started 
+$ sleep 20
+
+$ curl 'localhost:9200/tickets-logs-*/_count?q=order:4720' | jq .count
+0
+$ docker compose down -v
+ Container train-tickets-app-1 Stopped 
+ Container train-tickets-app-1 Removed 
+ Container train-tickets-fluent-bit-1 Stopped 
+ Container train-tickets-kibana-1 Stopped 
+ Container train-tickets-fluent-bit-1 Removed 
+ Container train-tickets-kibana-1 Removed 
+ Container train-tickets-elasticsearch-1 Stopped 
+ Container train-tickets-elasticsearch-1 Removed 
+ Volume train-tickets_store Removed 
+ Volume train-tickets_orders Removed 
+ Network train-tickets_default Removed 

@@ -15,7 +15,7 @@
 ## Where the comparison stops
 
 1. A ship sinks by accident. A container is deleted on purpose, with each new version. Step 6 says this.
-2. Carl, his bank account, the 28 December and the amounts are examples. The payment service of the lab is a text file, and no real money moves.
+2. Carl, his bank account, the 26 December and the amounts are examples. The payment service of the lab is a text file, and no real money moves.
 3. The film shows the evening of Carl again on a test system. The lines of the real evening are lost, and no store brings them back. The twenty seconds for a ticket are made long for the test.
 4. Each terminal line and each row of Kibana comes from a real run (redo/brief/runs/d55). The long number of the container is cut after 12 characters.
 5. “At once” means that Fluent Bit sends the new lines each second. A search finds them some seconds later. A line can still get lost when Fluent Bit stops at the wrong moment. The page shows this with a test.
@@ -43,17 +43,17 @@
 | 17 | One log has half of the story |  | 25 s |
 | 18 | What is Kibana? |  | 36 s |
 | 19 | The line that is missing |  | 34 s |
-| 20 | Who else paid two times? |  | 29 s |
+| 20 | Who else paid two times? |  | 30 s |
 | 21 | The full way of a line |  | 22 s |
 | 22 | When do you need this? |  | 33 s |
 | 23 | Dos and don’ts |  | 36 s |
 | 24 | Carl again, and your turn |  | 39 s |
 
-Total: about 12:37.
+Total: about 12:39.
 
 ### 1. Two payments and no log
 
-**Picture:** Carl in his armchair in the evening, with a phone (cu2-lamp). The large phone shows the page of his bank account: “28 December”, two rows “Train Tickets  −€48.00”; the first row comes at “bought”, the second at “two”. Signs: Expected “Reason in the log” (green, at “see”), Wrong “Log is deleted” (red, at “deleted”). Behind the scene, at “version”: a diary, straight and large, open at 28 December. The pages before “version 1.5” are torn out, only their red edges stand there. On the first new page stands “20:15 version 1.5 starts”. A small line at the torn place: “first payment: ?”. At the title the same diary is complete: the pages are back as copies, with green edges, and the two lines “payment taken” are marked.
+**Picture:** Carl in his armchair in the evening, with a phone (cu2-lamp). The large phone shows the page of his bank account: “26 December”, two rows “Train Tickets  −€48.00”; the first row comes at “bought”, the second at “two”. Signs: Expected “Reason in the log” (green, at “see”), Wrong “Log is deleted” (red, at “deleted”). Behind the scene, at “version”: a diary, straight and large, open at 26 December. The pages before “version 1.5” are torn out, only their red edges stand there. On the first new page stands “20:15 version 1.5 starts”. A small line at the torn place: “first payment: ?”. At the title the same diary is complete: the pages are back as copies, with green edges, and the two lines “payment taken” are marked.
 
 1. Carl looks at his bank account. He bought one train ticket, but he paid for it two times.
 2. Forty-eight euros, and forty-eight euros again.
@@ -262,7 +262,7 @@ Total: about 12:37.
 2. For this, Max uses the second language of Kibana, ES QL. It works line by line, like a pipe.
 3. Take all lines. Keep the payments. Count them for each order. Keep the orders with more than one.
 4. The answer has three orders: the one of Carl, and two more.
-5. These two customers get their money back before they write a letter.
+5. On a real evening, these two customers get their money back before they write a letter.
 
 ### 21. The full way of a line
 
