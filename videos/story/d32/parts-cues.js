@@ -1,0 +1,16 @@
+// signs on the things that the voice explains, made from signs.txt by cv.py DIR signs
+KIT.cues = {"2": [[2, "right", "good", "+ default = [\"oslo\", \"rome\"]", 0], [4, "three", "bad", "=3 to destroy", 0], [6, "new", "bad", "forces replacement", 0]],
+ "4": [[5, "all", "bad", "Two guests move", 0]],
+ "6": [[4, "still", "good", "Ben is still Ben", 0], [5, "destroys", "bad", "Its orders are gone", 0]],
+ "7": [[1, "places", "bad", "One name, four places to change", 0]],
+ "8": [[5, "stops", "bad", "a number", 0]],
+ "11": [[3, "local", "look", "last_port = var.first_port", 0]],
+ "13": [[1, "three", "bad", "A copy fault: the port of Oslo", 0]],
+ "15": [[5, "shop", "look", "=shop[1]", 0]],
+ "16": [[3, "there", "good", "=order 1042", 0]],
+ "17": [[3, "forces", "bad", "forces replacement", 0], [5, "destroys", "bad", "will be destroyed", 0], [6, "three", "bad", "to destroy", 0]],
+ "18": [[3, "rome", "bad", "Not oslo", 0], [4, "went", "bad", "Gone", 0]],
+ "20": [[1, "destroy", "bad", "to destroy", 0], [5, "destroy", "good", "=0 to destroy", 0], [6, "same", "good", "=0f1f3080f97d", 0]],
+ "21": [[5, "there", "good", "=order 1042", 0], [6, "three", "bad", "3 to destroy", 0], [6, "one", "good", "1 to destroy", 0]],
+ "22": [[5, "use", "good", "each copy has a key", 0]],
+ "24": [[4, "name", "good", "A name", 0]]};
