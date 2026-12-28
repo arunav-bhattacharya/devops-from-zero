@@ -1,0 +1,439 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.283
+In the evening, you start your online bookshop on a server, and all is well.
+
+00:00:05.983 --> 00:00:11.410
+At three in the morning, an alarm wakes you: the server is dead, and the shop with it.
+
+00:00:12.110 --> 00:00:15.991
+A second server is free, but nothing starts the shop there.
+
+00:00:16.691 --> 00:00:21.144
+You get up and start it by hand, and the shop is closed for forty minutes.
+
+00:00:22.344 --> 00:00:26.927
+Your start command acted one time, and then nothing checked that the shop still ran.
+
+00:00:27.627 --> 00:00:32.961
+Kubernetes runs your apps on many servers: you write what must run, and it keeps this true.
+
+00:00:33.661 --> 00:00:37.324
+In this video, you see its loop, its parts, and when you need it.
+
+00:00:39.524 --> 00:00:43.638
+This was the night of Sam, an engineer who looks after an online bookshop.
+
+00:00:44.338 --> 00:00:47.832
+The shop runs on a server: a computer that is always on.
+
+00:00:49.032 --> 00:00:53.671
+On the server, the shop runs in a container: a program, packed with all that it needs.
+
+00:00:54.871 --> 00:00:59.932
+One Docker command starts the container, with a rule: when the program stops, start it again.
+
+00:01:00.632 --> 00:01:04.764
+Sam tests the rule. The program stops, and seconds later it runs again.
+
+00:01:05.764 --> 00:01:10.731
+But the rule lives on this one server. When the server dies, the rule dies too.
+
+00:01:12.931 --> 00:01:16.553
+Now watch how the company grows. The metal box is a server.
+
+00:01:17.753 --> 00:01:22.109
+The blue box in it is a container: one running copy of one app.
+
+00:01:23.509 --> 00:01:27.470
+The bookshop gets more customers, so Sam starts two more copies of it.
+
+00:01:28.170 --> 00:01:31.846
+But when all copies stand on one server, they die together.
+
+00:01:33.046 --> 00:01:35.592
+So each copy gets a server of its own.
+
+00:01:36.892 --> 00:01:40.897
+Then a second app comes, for the payments. It needs three copies too.
+
+00:01:42.097 --> 00:01:45.643
+And so it goes on: forty small apps, with three copies of each.
+
+00:01:47.143 --> 00:01:50.966
+These are one hundred and twenty containers, on twenty servers.
+
+00:01:52.266 --> 00:01:55.736
+Each of them can stop at three in the morning. Who looks after them all?
+
+00:01:57.936 --> 00:02:00.879
+A supermarket has a similar problem with its milk shelf.
+
+00:02:01.579 --> 00:02:05.294
+In the morning, the manager tells a worker: put six cartons on the shelf.
+
+00:02:05.994 --> 00:02:08.260
+The worker does it, and the job is complete.
+
+00:02:08.959 --> 00:02:14.003
+Customers buy milk. At noon, four cartons are left, and nobody brings new ones.
+
+00:02:14.703 --> 00:02:19.622
+So the manager changes the job. She puts a plan on the shelf: always six cartons.
+
+00:02:21.822 --> 00:02:25.178
+Now the worker walks past the shelf again and again.
+
+00:02:25.878 --> 00:02:31.898
+The worker reads the plan and counts the cartons: the plan says six, and four are there.
+
+00:02:32.598 --> 00:02:35.429
+So the worker brings two new cartons from the cold store.
+
+00:02:36.129 --> 00:02:39.873
+The worker does not ask who took the old ones. The number is right again.
+
+00:02:40.573 --> 00:02:44.105
+Nobody gives a new order, and the shelf stays full all day.
+
+00:02:46.305 --> 00:02:48.040
+Kubernetes works like this shelf.
+
+00:02:48.740 --> 00:02:52.338
+Sam writes his plan in a file: three copies of the shop.
+
+00:02:53.038 --> 00:02:55.715
+This is the desired state: what must be true.
+
+00:02:56.415 --> 00:02:58.933
+The copies that run now are the actual state.
+
+00:02:59.633 --> 00:03:04.038
+A small program compares the two, like the worker. It is called a controller.
+
+00:03:04.738 --> 00:03:09.373
+The plan says three, and two copies run, so it asks for one new copy.
+
+00:03:10.073 --> 00:03:12.727
+Then it compares again, and this loop does not end.
+
+00:03:14.927 --> 00:03:19.931
+Look at the last line of the plan: image. Each container comes from an image.
+
+00:03:21.331 --> 00:03:25.766
+An image is a file with your app and all that it needs, packed one time.
+
+00:03:27.166 --> 00:03:33.203
+It waits in a store for images, until a server needs it. This store is called a registry.
+
+00:03:34.603 --> 00:03:37.642
+The server gets the image, and starts a container from it.
+
+00:03:38.742 --> 00:03:42.551
+One image can start many containers, and each one starts in the same way.
+
+00:03:43.851 --> 00:03:47.945
+So the image is the packed file, and the container is its running copy.
+
+00:03:50.145 --> 00:03:56.500
+How does Sam make an image? He needs two files: the page of the shop, and a list of steps.
+
+00:03:57.800 --> 00:04:01.753
+The list has the name Dockerfile, and here it has only two lines.
+
+00:04:02.853 --> 00:04:07.306
+The first line takes a finished image with a web server in it. This is the base.
+
+00:04:08.606 --> 00:04:11.584
+The second line copies the page of the shop onto the base.
+
+00:04:12.784 --> 00:04:17.092
+Then one command, docker build, reads the two lines and makes the image.
+
+00:04:18.592 --> 00:04:24.535
+An image is a stack of layers. Seven come from the base, and one is new: the page of Sam.
+
+00:04:26.035 --> 00:04:31.559
+When Sam changes the page, Docker makes only this one layer again. The other seven stay.
+
+00:04:32.959 --> 00:04:35.983
+Now the image goes to the registry, with two commands.
+
+00:04:37.183 --> 00:04:41.566
+First, docker tag puts the address of the registry into the name of the image.
+
+00:04:43.066 --> 00:04:45.665
+Then docker push sends the image to this address.
+
+00:04:47.865 --> 00:04:53.036
+So where does Docker fit in? Docker is a tool for one computer, and it has two jobs.
+
+00:04:54.236 --> 00:04:59.701
+First, it makes images. Second, it runs containers from them, here on the laptop of Sam.
+
+00:05:01.001 --> 00:05:04.887
+Kubernetes does not make images. It runs containers, on many servers.
+
+00:05:06.087 --> 00:05:10.804
+These servers do not need Docker. A smaller program, containerd, starts the containers there.
+
+00:05:12.204 --> 00:05:16.772
+Docker and containerd use the same form of image, so the image of Sam runs in both places.
+
+00:05:18.272 --> 00:05:21.646
+In short: Docker packs, the registry stores, and Kubernetes runs.
+
+00:05:23.846 --> 00:05:28.814
+Sam has many servers now. Each one stands alone, and knows nothing about the others.
+
+00:05:29.514 --> 00:05:33.238
+So Sam must choose a server for each copy, by hand.
+
+00:05:34.338 --> 00:05:38.357
+Kubernetes joins the servers into one group. This group is a cluster.
+
+00:05:39.857 --> 00:05:44.014
+Now Sam gives his plan to the cluster, and the cluster chooses the servers.
+
+00:05:45.214 --> 00:05:49.161
+So a cluster works like one large computer, made of many small ones.
+
+00:05:50.261 --> 00:05:53.464
+This is the big picture. Now we go into it, one part after the other.
+
+00:05:55.664 --> 00:06:00.285
+Go near to one of the servers. In a cluster, a server has a new name: node.
+
+00:06:01.785 --> 00:06:06.371
+A node is one computer: your own machine, or a rented one in a cloud.
+
+00:06:07.571 --> 00:06:12.540
+It gives your apps three things: a processor, memory and a network.
+
+00:06:13.940 --> 00:06:17.090
+Each copy takes a part of them, until the node is full.
+
+00:06:18.190 --> 00:06:21.159
+So we go back out: the next copy goes to the second node.
+
+00:06:22.459 --> 00:06:25.587
+And when one node dies, the other nodes continue.
+
+00:06:27.787 --> 00:06:31.729
+Now go into a node again. This small box is a Pod.
+
+00:06:33.229 --> 00:06:39.584
+A Pod is a thin box around your container, with a name and a network address of its own.
+
+00:06:41.184 --> 00:06:46.319
+Go in once more: in the Pod is the container, and in the container is your app.
+
+00:06:47.919 --> 00:06:54.329
+Now all the way back out. One Pod is one copy of your app, so three copies are three Pods.
+
+00:06:55.529 --> 00:07:00.151
+Kubernetes tries to put them on different nodes, so one dead node does not take them all.
+
+00:07:01.351 --> 00:07:05.862
+A Pod is easy to replace. When one is lost, a new one comes, with a new name.
+
+00:07:08.062 --> 00:07:13.081
+One part of the cluster makes the decisions: the control plane. It has four main programs.
+
+00:07:14.381 --> 00:07:19.262
+The API server is the door. Each command and each question goes through it.
+
+00:07:20.462 --> 00:07:24.363
+Behind the door is etcd, the database that keeps the plan.
+
+00:07:25.563 --> 00:07:27.801
+The controllers compare the plan with the facts.
+
+00:07:29.001 --> 00:07:31.802
+The scheduler picks a node with free space for each new Pod.
+
+00:07:32.902 --> 00:07:37.612
+The scheduler and the controllers do not call each other. They talk only to the API server.
+
+00:07:39.812 --> 00:07:44.058
+The control plane decides. But who does the work on a node? The kubelet.
+
+00:07:45.258 --> 00:07:50.013
+The kubelet is a small program. One runs on each node, and it talks to the control plane.
+
+00:07:51.413 --> 00:07:54.680
+It asks the API server: which Pods are for my node?
+
+00:07:55.880 --> 00:07:59.898
+Then it tells containerd to get the image, and containerd starts the container.
+
+00:08:01.098 --> 00:08:05.569
+It also reports what runs, and so the API server knows the facts.
+
+00:08:06.669 --> 00:08:11.727
+When only the program in a Pod stops, the kubelet starts it again, on the same node.
+
+00:08:12.827 --> 00:08:17.055
+Without a kubelet, a server is only a server. The cluster cannot use it.
+
+00:08:19.255 --> 00:08:24.374
+This is the full cluster in one picture. It has three parts: ask, decide, work.
+
+00:08:25.074 --> 00:08:29.442
+You ask, at the left. Your command goes to the API server, the one door.
+
+00:08:30.142 --> 00:08:35.907
+The control plane decides, in the middle. etcd keeps the plan, and the controllers compare.
+
+00:08:36.607 --> 00:08:38.804
+The scheduler picks a node for each new Pod.
+
+00:08:39.504 --> 00:08:43.875
+The nodes work, at the right. The kubelet gets the image and starts the containers.
+
+00:08:44.575 --> 00:08:48.931
+Your customers use a different way: network rules on the nodes send their requests to a Pod.
+
+00:08:50.131 --> 00:08:54.151
+So when the control plane stops, nothing is repaired, but the shop stays open.
+
+00:08:56.651 --> 00:09:00.346
+Follow one request. Sam asks for three copies of the shop.
+
+00:09:01.046 --> 00:09:04.757
+The API server stores the plan, and answers: created.
+
+00:09:05.457 --> 00:09:09.038
+At this moment, no copy runs. Only the plan is there.
+
+00:09:09.738 --> 00:09:14.596
+A controller reads three, counts zero, and adds three Pods. They have no node.
+
+00:09:15.296 --> 00:09:19.402
+The scheduler picks a node for each Pod, and writes the name of the node there.
+
+00:09:20.102 --> 00:09:23.151
+The kubelets see their Pods, and start the containers.
+
+00:09:23.851 --> 00:09:26.640
+They report back, and now three copies are ready.
+
+00:09:28.840 --> 00:09:32.663
+Sam tries this on his laptop first, because it costs nothing.
+
+00:09:33.363 --> 00:09:38.682
+A free tool, kind, makes a small cluster in Docker: one control plane and two nodes for apps.
+
+00:09:39.382 --> 00:09:43.232
+On his laptop, each node is a container that plays a server.
+
+00:09:43.932 --> 00:09:46.537
+But the nodes do not have the image of Sam yet.
+
+00:09:47.237 --> 00:09:52.060
+The command kind load copies it into each node, so this test needs no registry.
+
+00:09:53.460 --> 00:09:58.451
+The command kubectl talks to the cluster. This time it has the plan: three copies.
+
+00:09:59.151 --> 00:10:02.908
+The answer comes at once: created. He looks, and no copy is ready.
+
+00:10:03.608 --> 00:10:06.344
+One second later he looks again, and all three are ready.
+
+00:10:08.544 --> 00:10:12.205
+Now Sam tests the promise, and deletes one Pod by hand.
+
+00:10:12.905 --> 00:10:15.980
+The plan still says three, but only two copies run.
+
+00:10:16.680 --> 00:10:21.637
+The controller sees the difference, and in less than one second, three are ready again.
+
+00:10:22.337 --> 00:10:27.185
+One Pod has a new name: Kubernetes did not repair the old Pod, it made a new one.
+
+00:10:27.885 --> 00:10:32.457
+So the loop replaces what you delete. For two copies, change the number in the plan.
+
+00:10:34.657 --> 00:10:39.373
+Now the hard test: Sam stops one node, and two of the three copies are on it.
+
+00:10:40.073 --> 00:10:44.453
+At first Kubernetes does not know it, and most requests get no answer.
+
+00:10:45.153 --> 00:10:50.390
+In less than one minute, the node is marked not ready, and all requests go to the third copy.
+
+00:10:51.090 --> 00:10:55.030
+Then Kubernetes waits five minutes, because a silent server can come back.
+
+00:10:55.730 --> 00:11:00.083
+After almost six minutes, three copies are ready again, all on the other node.
+
+00:11:00.783 --> 00:11:04.569
+The shop lost less than one minute, not forty, and nobody got up.
+
+00:11:06.769 --> 00:11:12.839
+A cluster is also work: somebody must learn it and update it. So ask three questions.
+
+00:11:13.539 --> 00:11:18.102
+Do you have one small app, and is it fine when it is closed for an hour?
+
+00:11:18.802 --> 00:11:22.160
+Then one server and the restart rule of Docker are enough.
+
+00:11:22.860 --> 00:11:26.618
+Do you need copies on more servers, but nobody can look after a cluster?
+
+00:11:27.318 --> 00:11:31.558
+Then use a container service of a cloud, because it hides the servers from you.
+
+00:11:32.258 --> 00:11:35.886
+Do you have many apps, many servers, and a team for them?
+
+00:11:36.586 --> 00:11:40.675
+Then Kubernetes is right, and a cloud can run the control plane for you.
+
+00:11:42.875 --> 00:11:45.677
+Some rules help you from the first cluster on.
+
+00:11:46.377 --> 00:11:51.212
+Keep the plan in a file in Git, because then you see who changed it, and when.
+
+00:11:51.912 --> 00:11:56.360
+Run at least two copies on different nodes, because a replacement needs minutes.
+
+00:11:57.060 --> 00:12:02.029
+Look at the nodes too, because a Pod on a dead node can still show the state running.
+
+00:12:02.729 --> 00:12:07.601
+Do not repair a Pod by hand, because its replacement does not have your repair.
+
+00:12:08.301 --> 00:12:14.259
+Do not delete a Pod to remove an app, because the loop makes a new one. Delete the plan.
+
+00:12:14.959 --> 00:12:18.898
+And do not start with a large cluster. Start with one app on your laptop.
+
+00:12:21.098 --> 00:12:24.136
+Look at the night one more time, now with Kubernetes.
+
+00:12:24.836 --> 00:12:28.909
+A server dies, but a copy on another server keeps the shop open.
+
+00:12:29.609 --> 00:12:34.480
+After some minutes, the controller asks for new copies, and the scheduler picks a good node.
+
+00:12:35.180 --> 00:12:38.101
+The kubelet starts them there, and Sam sleeps.
+
+00:12:38.801 --> 00:12:43.080
+You do not tell Kubernetes each step. You tell it what must stay true.
+
+00:12:43.780 --> 00:12:49.100
+Now take one app that you know, and write its plan: what must run, and how many copies.
+
+00:12:49.800 --> 00:12:54.427
+Then make a cluster with kind, delete one Pod, and see how the loop makes a new one.

@@ -1,0 +1,72 @@
+## box 1
+cddbbdac32b49027ca422cd22744a8251978d48a9e3e417954e1ed12c5961dd4
+web1
+CONTAINER ID   IMAGE        COMMAND                  CREATED         STATUS                       PORTS     NAMES
+cddbbdac32b4   nginx:1.28   "/docker-entrypoint.…"   6 seconds ago   Exited (137) 5 seconds ago             web1
+web1
+## reset
+deployment.apps "web" deleted from default namespace
+deployment.apps/web created
+NAME                   READY   STATUS    RESTARTS   AGE   IP            NODE             NOMINATED NODE   READINESS GATES
+web-6f9bcdc979-kdtwf   1/1     Running   0          6s    10.244.3.3    devops-worker    <none>           <none>
+web-6f9bcdc979-pklpt   1/1     Running   0          6s    10.244.1.12   devops-worker2   <none>           <none>
+web-6f9bcdc979-xm4jq   1/1     Running   0          6s    10.244.3.2    devops-worker    <none>           <none>
+## box 4
+pod web-6f9bcdc979-pklpt
+CONTAINER           IMAGE               CREATED             STATE               NAME                ATTEMPT             POD ID              POD                    NAMESPACE
+40b631b8020d2       9ccac550fb08f       5 seconds ago       Running             nginx               0                   20d86d52a4bd2       web-6f9bcdc979-pklpt   default
+40b631b8020d2
+NAME                   READY   STATUS    RESTARTS     AGE
+web-6f9bcdc979-kdtwf   1/1     Running   0            8s
+web-6f9bcdc979-pklpt   1/1     Running   1 (2s ago)   8s
+web-6f9bcdc979-xm4jq   1/1     Running   0            8s
+## box 5
+deployment.apps/hello created
+replicaset-controller       SuccessfulCreate          Created pod: web-6f9bcdc979-pklpt
+deployment-controller       ScalingReplicaSet         Scaled up replica set hello-59cb487677 from 0 to 1
+replicaset-controller       SuccessfulCreate          Created pod: hello-59cb487677-9vpds
+kubelet                     Started                   Container started
+kubelet                     Created                   Container created
+default-scheduler           Scheduled                 Successfully assigned default/hello-59cb487677-9vpds to devops-worker2
+kubelet                     Pulled                    Container image "nginx:1.28" already present on machine and can be accessed by the pod
+deployment.apps "hello" deleted from default namespace
+## box 7
+service/web exposed
+NAME   TYPE           CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
+web    LoadBalancer   10.96.55.103   <pending>     80:31018/TCP   5s
+service "web" deleted from default namespace
+## worked
+deployment.apps/web scaled
+NAME   READY   UP-TO-DATE   AVAILABLE   AGE
+web    5/5     5            5           22s
+deployment.apps/web scaled
+NAME   READY   UP-TO-DATE   AVAILABLE   AGE
+web    2/2     2            2           27s
+NAME                   READY   STATUS    RESTARTS      AGE
+web-6f9bcdc979-8k9fk   1/1     Running   0             10s
+web-6f9bcdc979-pklpt   1/1     Running   1 (21s ago)   27s
+## others
+ Cgroup Driver: cgroupfs
+ Cgroup Version: 2
+  cgroupns
+devops
+kind-devops
+Kubernetes control plane is running at https://127.0.0.1:54149
+CoreDNS is running at https://127.0.0.1:54149/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy
+NAME                                           READY   STATUS    RESTARTS        AGE     I
+coredns-559f6c778d-vf44b                       1/1     Running   0               9m43s   1
+coredns-559f6c778d-z5qnk                       1/1     Running   0               9m43s   1
+etcd-devops-control-plane                      1/1     Running   0               9m51s   1
+kindnet-9d8jk                                  1/1     Running   0               9m38s   1
+kindnet-gfwdg                                  1/1     Running   1 (6m43s ago)   9m38s   1
+kindnet-v9wj9                                  1/1     Running   0               9m43s   1
+kube-apiserver-devops-control-plane            1/1     Running   1 (7m29s ago)   9m50s   1
+kube-controller-manager-devops-control-plane   1/1     Running   1 (7m48s ago)   8m18s   1
+kube-proxy-bkzfc                               1/1     Running   0               9m38s   1
+kube-proxy-kvthm                               1/1     Running   0               9m43s   1
+kube-proxy-wrwn9                               1/1     Running   1 (56s ago)     9m38s   1
+kube-scheduler-devops-control-plane            1/1     Running   1 (7m49s ago)   8m36s   1
+CONTAINER           IMAGE               CREATED             STATE               NAME                ATTEMPT             POD ID              POD                 NAMESPACE
+b16843e3cee3b       550b682d81d41       53 seconds ago      Running             kube-proxy          1                   de62c74cc1140       kube-proxy-wrwn9    kube-system
+b6dc982e23ee6       8e13ccc0aaa68       53 seconds ago      Running             kindnet-cni         1                   b2e18f4bcb642       kindnet-gfwdg       kube-system
+      72

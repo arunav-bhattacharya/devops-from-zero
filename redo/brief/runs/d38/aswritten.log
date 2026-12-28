@@ -1,0 +1,81 @@
+$ docker info | grep -i cgroup
+ Cgroup Driver: cgroupfs
+ Cgroup Version: 2
+  cgroupns
+[exit 0]
+$ kubectl delete pod web-6f9bcdc979-8k9fk
+pod "web-6f9bcdc979-8k9fk" deleted from default namespace
+[exit 0]
+$ kubectl get pods
+NAME                   READY   STATUS    RESTARTS      AGE
+web-6f9bcdc979-pklpt   1/1     Running   1 (27m ago)   27m
+web-6f9bcdc979-xrmtg   1/1     Running   0             5s
+[exit 0]
+$ docker exec devops-control-plane mv /etc/kubernetes/manifests/kube-scheduler.yaml /root/
+[exit 0]
+$ kubectl scale deployment web --replicas=4
+deployment.apps/web scaled
+[exit 0]
+$ kubectl get pods -o wide
+NAME                   READY   STATUS    RESTARTS      AGE   IP            NODE             NOMINATED NODE   READINESS GATES
+web-6f9bcdc979-27mtf   0/1     Pending   0             4s    <none>        <none>           <none>           <none>
+web-6f9bcdc979-pklpt   1/1     Running   1 (27m ago)   27m   10.244.1.12   devops-worker2   <none>           <none>
+web-6f9bcdc979-vqlws   0/1     Pending   0             4s    <none>        <none>           <none>           <none>
+web-6f9bcdc979-xrmtg   1/1     Running   0             14s   10.244.3.5    devops-worker    <none>           <none>
+[exit 0]
+$ docker exec devops-control-plane mv /root/kube-scheduler.yaml /etc/kubernetes/manifests/
+[exit 0]
+$ kubectl get pods
+NAME                   READY   STATUS    RESTARTS      AGE
+web-6f9bcdc979-27mtf   1/1     Running   0             16s
+web-6f9bcdc979-pklpt   1/1     Running   1 (27m ago)   27m
+web-6f9bcdc979-vqlws   1/1     Running   0             16s
+web-6f9bcdc979-xrmtg   1/1     Running   0             26s
+[exit 0]
+$ docker exec devops-worker2 crictl stop 8a37271dda66b7b0b1df8cb1f946b1591ef2cf0be92dee95646a3c887862459f
+8a37271dda66b7b0b1df8cb1f946b1591ef2cf0be92dee95646a3c887862459f
+[exit 0]
+$ kubectl get pods
+NAME                   READY   STATUS    RESTARTS      AGE
+web-6f9bcdc979-27mtf   1/1     Running   0             20s
+web-6f9bcdc979-pklpt   1/1     Running   1 (27m ago)   27m
+web-6f9bcdc979-vqlws   1/1     Running   1 (4s ago)    20s
+web-6f9bcdc979-xrmtg   1/1     Running   0             30s
+[exit 0]
+$ docker stop devops-worker
+devops-worker
+[exit 0]
+$ docker start devops-worker
+devops-worker
+[exit 0]
+$ kubectl get nodes
+NAME                   STATUS   ROLES           AGE   VERSION
+devops-control-plane   Ready    control-plane   37m   v1.37.0
+devops-worker          Ready    <none>          37m   v1.37.0
+devops-worker2         Ready    <none>          37m   v1.37.0
+[exit 0]
+$ kind delete cluster --name devops
+Deleting cluster "devops" ...
+Deleted nodes: ["devops-control-plane" "devops-worker" "devops-worker2"]
+[exit 0]
+$ kind create cluster --name devops --config kind-config.yaml
+Set kubectl context to "kind-devops"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-devops
+
+Have a question, bug, or feature request? Let us know! https://kind.sigs.k8s.io/#community 🙂
+[exit 0]
+$ kubectl get nodes
+NAME                   STATUS     ROLES           AGE   VERSION
+devops-control-plane   NotReady   control-plane   10s   v1.37.0
+devops-worker          NotReady   <none>          1s    v1.37.0
+devops-worker2         NotReady   <none>          1s    v1.37.0
+[exit 0]
+$ kind delete cluster --name devops
+Deleting cluster "devops" ...
+Deleted nodes: ["devops-worker2" "devops-control-plane" "devops-worker"]
+[exit 0]
+$ kind get clusters
+No kind clusters found.
+[exit 0]

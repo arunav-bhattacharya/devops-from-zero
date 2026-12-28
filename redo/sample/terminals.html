@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Two terminal themes</title><link rel="icon" href="data:,">
+<style>
+@font-face{font-family:"Maple Mono Normal";font-weight:400;font-display:swap;src:url(/fonts/maple-mono-normal-400.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:400;font-display:swap;src:url(/fonts/inter-400.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:600;font-display:swap;src:url(/fonts/inter-600.woff2) format("woff2")}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#2B3654;font:400 17px/1.55 Inter,system-ui,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:36px 20px 64px}
+h1{margin:0 0 6px;font-size:30px;line-height:1.2;font-weight:600;color:#17233F;text-wrap:balance}
+p{margin:0 0 20px;max-width:64ch}
+.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:#F3F1EC;width:fit-content;max-width:100%}
+button{font:600 16px/1.2 Inter,system-ui,sans-serif;color:#17233F;border:0;border-radius:10px;background:none;min-height:44px;padding:0 18px;cursor:pointer}
+button:focus-visible{outline:3px solid #17233F;outline-offset:2px}
+.seg button[aria-pressed=true]{background:#F5B400}
+.stage{position:relative;margin:14px 0;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#F3F1EC}
+video{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+video.on{opacity:1;pointer-events:auto}
+h2{margin:26px 0 10px;font-size:18px;font-weight:600;color:#17233F}
+.go{display:flex;flex-wrap:wrap;gap:8px}
+.go button{background:#F3F1EC;font-weight:400;padding:0 14px}
+.go b{font:400 15px "Maple Mono Normal",monospace;margin-right:8px}
+@media (max-width:560px){main{padding:24px 14px 48px}h1{font-size:25px}.seg{width:100%}.seg button{flex:1;padding:0 8px}.go button{flex:1 1 100%;text-align:left}}
+</style></head><body><main>
+<h1>One film, two terminal themes</h1>
+<p>The words and the voice are the same. The new version also colours the commands, and it types four of them. Press a theme at any time: the film stays at the same second.</p>
+<div class="seg" role="group" aria-label="Terminal theme"><button data-v="z" aria-pressed="true">oh-my-zsh (new)</button><button data-v="h" aria-pressed="false">Homebrew (current)</button></div>
+<div class="stage">
+<video id="z" class="on" controls playsinline preload="metadata" poster="/video/story/d38-zsh.jpg" src="/video/story/d38-zsh.mp4"></video>
+<video id="h" controls playsinline preload="metadata" src="/video/story/d38-concept.mp4"></video>
+</div>
+<h2>Go to a terminal</h2>
+<div class="go"><button data-t="54.9"><b>0:55</b>The first command</button><button data-t="252.8"><b>4:13</b>Make an image</button><button data-t="277.2"><b>4:37</b>Tag and push</button><button data-t="536.7"><b>8:57</b>Ask for three copies</button><button data-t="587.2"><b>9:47</b>Try it on a laptop</button><button data-t="608.5"><b>10:09</b>Delete one copy</button></div>
+</main><script>
+const V={z:document.getElementById('z'),h:document.getElementById('h')};let now='z',turn=0;
+const ready=v=>v.readyState>=1?Promise.resolve():new Promise(r=>{v.addEventListener('loadedmetadata',r,{once:true});v.load()});
+const seek=(v,t)=>ready(v).then(()=>new Promise(r=>{v.addEventListener('seeked',r,{once:true});v.currentTime=t}));
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',async()=>{
+  const k=b.dataset.v;if(k===now)return;const id=++turn,a=V[now],n=V[k],run=!a.paused&&!a.ended;a.pause();
+  n.volume=a.volume;n.muted=a.muted;n.playbackRate=a.playbackRate;now=k;
+  document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  await seek(n,a.currentTime);if(id!==turn)return;
+  for(const x in V)V[x].classList.toggle('on',x===k);if(run)n.play().catch(()=>{});}));
+document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',async()=>{const v=V[now];await seek(v,+b.dataset.t);v.play().catch(()=>{});}));
+</script></body></html>

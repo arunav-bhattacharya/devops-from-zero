@@ -1,0 +1,38 @@
+run 1: Pod deleted -> 3 ready again: 0.9 s
+run 2: Pod deleted -> 3 ready again: 0.6 s
+run 3: Pod deleted -> 3 ready again: 0.9 s
+### watch of one delete
+./heal.sh: line 14: timeout: command not found
+pod "web-6f9bcdc979-hwtj5" deleted from default namespace
+### one container dies
+container stopped -> restarted in the same Pod: 1.0 s
+NAME                   READY   STATUS    RESTARTS     AGE   IP           NODE             NOMINATED NODE   READINESS GATES
+web-6f9bcdc979-b4sq7   1/1     Running   1 (1s ago)   8s    10.244.1.6   devops-worker2   <none>           <none>
+web-6f9bcdc979-n4pwl   1/1     Running   0            27s   10.244.3.2   devops-worker    <none>           <none>
+web-6f9bcdc979-pvgjf   1/1     Running   0            27s   10.244.3.3   devops-worker    <none>           <none>
+### scheduler stopped
+deployment.apps/web scaled
+NAME                   READY   STATUS    RESTARTS      AGE   IP           NODE             NOMINATED NODE   READINESS GATES
+web-6f9bcdc979-b4sq7   1/1     Running   1 (15s ago)   22s   10.244.1.6   devops-worker2   <none>           <none>
+web-6f9bcdc979-dvhk4   0/1     Pending   0             10s   <none>       <none>           <none>           <none>
+web-6f9bcdc979-n4pwl   1/1     Running   0             41s   10.244.3.2   devops-worker    <none>           <none>
+web-6f9bcdc979-pvgjf   1/1     Running   0             41s   10.244.3.3   devops-worker    <none>           <none>
+scheduler back -> 4 ready: 1.5 s
+### controller manager stopped
+pod "web-6f9bcdc979-b4sq7" deleted from default namespace
+pod "web-6f9bcdc979-dvhk4" deleted from default namespace
+NAME                   READY   STATUS    RESTARTS   AGE
+web-6f9bcdc979-n4pwl   1/1     Running   0          59s
+web-6f9bcdc979-pvgjf   1/1     Running   0          59s
+NAME   READY   UP-TO-DATE   AVAILABLE   AGE
+web    4/4     4            4           59s
+controller manager back -> 4 ready: 18.7 s
+### api server stopped
+Unable to connect to the server: EOF
+200 200 200 200 200 <- answers from the app at 10.244.1.8
+api server back after 16.5 s
+NAME                   READY   STATUS    RESTARTS   AGE
+web-6f9bcdc979-7kxqw   1/1     Running   0          34s
+web-6f9bcdc979-n4pwl   1/1     Running   0          111s
+web-6f9bcdc979-pvgjf   1/1     Running   0          111s
+web-6f9bcdc979-xpjw5   1/1     Running   0          34s

@@ -1,0 +1,64 @@
+
+$ kubectl --context kind-page apply -f web.yaml
+deployment.apps/web created
+deployment "web" successfully rolled out
+
+$ kubectl --context kind-page apply -f web.yaml
+deployment.apps/web unchanged
+
+$ kubectl --context kind-page get deployment web -o jsonpath=spec {.spec.replicas}, status {.status.readyReplicas}
+spec 3, status 3
+
+$ kubectl --context kind-page scale deployment web --replicas=5
+deployment.apps/web scaled
+
+$ kubectl --context kind-page get deployment web
+NAME   READY   UP-TO-DATE   AVAILABLE   AGE
+web    5/5     5            5           5s
+
+$ kubectl --context kind-page scale deployment web --replicas=2
+deployment.apps/web scaled
+
+$ kubectl --context kind-page get deployment web
+NAME   READY   UP-TO-DATE   AVAILABLE   AGE
+web    2/2     2            2           9s
+
+## a change by hand in a container
+
+$ kubectl --context kind-page exec web-6f9bcdc979-5pmhc -- sh -c echo repaired > /usr/share/nginx/html/index.html; cat /usr/share/nginx/html/index.html
+repaired
+
+$ kubectl --context kind-page delete pod web-6f9bcdc979-5pmhc
+pod "web-6f9bcdc979-5pmhc" deleted from default namespace
+
+$ kubectl --context kind-page exec web-6f9bcdc979-8kzkr -- sh -c head -4 /usr/share/nginx/html/index.html
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+## a Pod with no Deployment
+
+$ kubectl --context kind-page run solo --image=nginx:1.28
+pod/solo created
+
+$ kubectl --context kind-page delete pod solo
+pod "solo" deleted from default namespace
+
+$ kubectl --context kind-page get pods
+NAME                   READY   STATUS    RESTARTS   AGE
+web-6f9bcdc979-8kzkr   1/1     Running   0          8s
+web-6f9bcdc979-jvtvz   1/1     Running   0          18s
+## stop an app
+
+$ kubectl --context kind-page scale deployment web --replicas=0
+deployment.apps/web scaled
+
+$ kubectl --context kind-page get pods
+No resources found in default namespace.
+
+$ kubectl --context kind-page get deployment web
+NAME   READY   UP-TO-DATE   AVAILABLE   AGE
+web    0/0     0            0           22s
+
+$ kubectl --context kind-page delete deployment web
+deployment.apps "web" deleted from default namespace

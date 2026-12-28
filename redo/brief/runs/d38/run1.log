@@ -1,0 +1,127 @@
+ Cgroup Driver: cgroupfs
+ Cgroup Version: 2
+  cgroupns
+
+### pull image [1798074641.1]
+
+real	0m0.018s
+user	0m0.009s
+sys	0m0.007s
+
+### create [1798074641.2]
+Creating cluster "devops" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦 📦 📦   ...
+ ✓ Preparing nodes 📦 📦 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Joining worker nodes 🚜  ...
+ ✓ Joining worker nodes 🚜
+Set kubectl context to "kind-devops"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-devops
+
+Not sure what to do next? 😅  Check out https://kind.sigs.k8s.io/docs/user/quick-start/
+
+real	0m34.152s
+user	0m2.180s
+sys	0m1.827s
+
+### nodes [1798074675.3]
+NAME                   STATUS     ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION             CONTAINER-RUNTIME
+devops-control-plane   NotReady   control-plane   15s   v1.37.0   172.23.0.2    <none>        Debian GNU/Linux 13 (trixie)   6.12.76-linuxkit (arm64)   containerd://2.3.4
+devops-worker          NotReady   <none>          1s    v1.37.0   172.23.0.4    <none>        Debian GNU/Linux 13 (trixie)   6.12.76-linuxkit (arm64)   containerd://2.3.4
+devops-worker2         NotReady   <none>          1s    v1.37.0   172.23.0.3    <none>        Debian GNU/Linux 13 (trixie)   6.12.76-linuxkit (arm64)   containerd://2.3.4
+NAME                   STATUS   ROLES           AGE   VERSION
+devops-control-plane   Ready    control-plane   35s   v1.37.0
+devops-worker          Ready    <none>          21s   v1.37.0
+devops-worker2         Ready    <none>          21s   v1.37.0
+
+### docker ps [1798074695.7]
+CONTAINER ID   IMAGE                  COMMAND                  CREATED          STATUS          PORTS                                                NAMES
+652c82b95457   kindest/node:v1.37.0   "/usr/local/bin/entr…"   41 seconds ago   Up 39 seconds   127.0.0.1:54149->6443/tcp, 0.0.0.0:8081->30080/tcp   devops-control-plane
+bfd18a28abc5   kindest/node:v1.37.0   "/usr/local/bin/entr…"   41 seconds ago   Up 39 seconds                                                        devops-worker
+92ecaefea36d   kindest/node:v1.37.0   "/usr/local/bin/entr…"   41 seconds ago   Up 39 seconds                                                        devops-worker2
+
+### kube-system [1798074695.7]
+NAME                                           READY   STATUS    RESTARTS   AGE   IP           NODE                   NOMINATED NODE   READINESS GATES
+coredns-559f6c778d-vf44b                       1/1     Running   0          26s   10.244.0.3   devops-control-plane   <none>           <none>
+coredns-559f6c778d-z5qnk                       1/1     Running   0          26s   10.244.0.4   devops-control-plane   <none>           <none>
+etcd-devops-control-plane                      1/1     Running   0          34s   172.23.0.2   devops-control-plane   <none>           <none>
+kindnet-9d8jk                                  1/1     Running   0          21s   172.23.0.3   devops-worker2         <none>           <none>
+kindnet-gfwdg                                  1/1     Running   0          21s   172.23.0.4   devops-worker          <none>           <none>
+kindnet-v9wj9                                  1/1     Running   0          26s   172.23.0.2   devops-control-plane   <none>           <none>
+kube-apiserver-devops-control-plane            1/1     Running   0          33s   172.23.0.2   devops-control-plane   <none>           <none>
+kube-controller-manager-devops-control-plane   1/1     Running   0          34s   172.23.0.2   devops-control-plane   <none>           <none>
+kube-proxy-bkzfc                               1/1     Running   0          21s   172.23.0.3   devops-worker2         <none>           <none>
+kube-proxy-kvthm                               1/1     Running   0          26s   172.23.0.2   devops-control-plane   <none>           <none>
+kube-proxy-wrwn9                               1/1     Running   0          21s   172.23.0.4   devops-worker          <none>           <none>
+kube-scheduler-devops-control-plane            1/1     Running   0          33s   172.23.0.2   devops-control-plane   <none>           <none>
+
+### deployment [1798074695.8]
+deployment.apps/web created
+NAME                   READY   STATUS              RESTARTS   AGE
+web-6f9bcdc979-csdzh   0/1     ContainerCreating   0          0s
+web-6f9bcdc979-n4pwl   0/1     ContainerCreating   0          0s
+web-6f9bcdc979-pvgjf   0/1     ContainerCreating   0          0s
+created -> 3 ready: 6.0 s
+NAME                   READY   STATUS    RESTARTS   AGE   IP           NODE             NOMINATED NODE   READINESS GATES
+web-6f9bcdc979-csdzh   1/1     Running   0          6s    10.244.1.2   devops-worker2   <none>           <none>
+web-6f9bcdc979-n4pwl   1/1     Running   0          6s    10.244.3.2   devops-worker    <none>           <none>
+web-6f9bcdc979-pvgjf   1/1     Running   0          6s    10.244.3.3   devops-worker    <none>           <none>
+FROM                    REASON                    MESSAGE
+kubelet                 Starting                  Starting kubelet.
+kubelet                 NodeAllocatableEnforced   Updated Node Allocatable limit across pods
+kubelet                 NodeHasSufficientMemory   Node devops-control-plane status is now: NodeHasSufficientMemory
+kubelet                 NodeHasNoDiskPressure     Node devops-control-plane status is now: NodeHasNoDiskPressure
+kubelet                 NodeHasSufficientPID      Node devops-control-plane status is now: NodeHasSufficientPID
+node-controller         RegisteredNode            Node devops-control-plane event: Registered Node devops-control-plane in Controller
+kube-proxy              Starting                  <none>
+kubelet                 NodeHasSufficientMemory   Node devops-worker status is now: NodeHasSufficientMemory
+kubelet                 NodeHasSufficientPID      Node devops-worker2 status is now: NodeHasSufficientPID
+kubelet                 NodeHasNoDiskPressure     Node devops-worker status is now: NodeHasNoDiskPressure
+kubelet                 NodeHasSufficientPID      Node devops-worker status is now: NodeHasSufficientPID
+kubelet                 NodeAllocatableEnforced   Updated Node Allocatable limit across pods
+cidrAllocator           CIDRAssignmentFailed      Node devops-worker2 status is now: CIDRAssignmentFailed
+kubelet                 NodeAllocatableEnforced   Updated Node Allocatable limit across pods
+kubelet                 NodeHasSufficientMemory   Node devops-worker2 status is now: NodeHasSufficientMemory
+kubelet                 NodeHasNoDiskPressure     Node devops-worker2 status is now: NodeHasNoDiskPressure
+kube-proxy              Starting                  <none>
+kube-proxy              Starting                  <none>
+node-controller         RegisteredNode            Node devops-worker event: Registered Node devops-worker in Controller
+node-controller         RegisteredNode            Node devops-worker2 event: Registered Node devops-worker2 in Controller
+kubelet                 NodeReady                 Node devops-control-plane status is now: NodeReady
+kubelet                 NodeReady                 Node devops-worker status is now: NodeReady
+kubelet                 NodeReady                 Node devops-worker2 status is now: NodeReady
+replicaset-controller   SuccessfulCreate          Created pod: web-6f9bcdc979-n4pwl
+replicaset-controller   SuccessfulCreate          Created pod: web-6f9bcdc979-csdzh
+default-scheduler       Scheduled                 Successfully assigned default/web-6f9bcdc979-pvgjf to devops-worker
+replicaset-controller   SuccessfulCreate          Created pod: web-6f9bcdc979-pvgjf
+deployment-controller   ScalingReplicaSet         Scaled up replica set web-6f9bcdc979 from 0 to 3
+default-scheduler       Scheduled                 Successfully assigned default/web-6f9bcdc979-n4pwl to devops-worker
+default-scheduler       Scheduled                 Successfully assigned default/web-6f9bcdc979-csdzh to devops-worker2
+kubelet                 Pulling                   Pulling image "nginx:1.28"
+kubelet                 Pulling                   Pulling image "nginx:1.28"
+kubelet                 Pulling                   Pulling image "nginx:1.28"
+kubelet                 Started                   Container started
+kubelet                 Created                   Container created
+kubelet                 Pulled                    Successfully pulled image "nginx:1.28" in 4.504s (4.504s including waiting). Image size: 61257743 bytes.
+kubelet                 Pulled                    Successfully pulled image "nginx:1.28" in 5.035s (5.035s including waiting). Image size: 61257743 bytes.
+kubelet                 Started                   Container started
+kubelet                 Created                   Container created
+kubelet                 Pulled                    Successfully pulled image "nginx:1.28" in 461ms (5.491s including waiting). Image size: 61257743 bytes.
+kubelet                 Started                   Container started
+kubelet                 Created                   Container created
+spec.replicas=3 status.readyReplicas=3
+IMAGE   ID             DISK USAGE   CONTENT SIZE   EXTRA
+devops-control-plane 651.2MiB / 7.75GiB
+devops-worker 209.5MiB / 7.75GiB
+devops-worker2 189.8MiB / 7.75GiB

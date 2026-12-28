@@ -1,0 +1,65 @@
+### restart rule
+2026/12/27 19:52:53 [notice] 41#41: signal process started
+Up 2 seconds
+restarts=1
+### cluster
+deployment.apps/web created
+deployment "web" successfully rolled out
+service/web created
+NAME                   READY   STATUS    RESTARTS   AGE   IP           NODE             NOMINATED NODE   READINESS GATES
+web-6f9bcdc979-2tmnk   1/1     Running   0          9s    10.244.1.2   devops-worker2   <none>           <none>
+web-6f9bcdc979-4kxvb   1/1     Running   0          9s    10.244.2.2   devops-worker    <none>           <none>
+web-6f9bcdc979-xp46r   1/1     Running   0          9s    10.244.2.3   devops-worker    <none>           <none>
+victim devops-worker
+stop at 1798401232.05
+NAME                   READY   STATUS        RESTARTS   AGE    IP           NODE             NOMINATED NODE   READINESS GATES
+web-6f9bcdc979-2tmnk   1/1     Running       0          7m1s   10.244.1.2   devops-worker2   <none>           <none>
+web-6f9bcdc979-4kxvb   1/1     Terminating   0          7m1s   10.244.2.2   devops-worker    <none>           <none>
+web-6f9bcdc979-5zfhn   1/1     Running       0          49s    10.244.1.4   devops-worker2   <none>           <none>
+web-6f9bcdc979-hcjjj   1/1     Running       0          49s    10.244.1.3   devops-worker2   <none>           <none>
+web-6f9bcdc979-xp46r   1/1     Terminating   0          7m1s   10.244.2.3   devops-worker    <none>           <none>
+redo/brief/runs/d38b/serverloss.sh: line 27: 43562 Terminated: 15          ( for i in $(seq 1 900);
+do
+    t=$(now); c=$(curl -s -o /dev/null -m 1 -w '%{http_code}' http://localhost:8081/); echo "$t $c"; sleep 0.4;
+done ) > requests.txt
+redo/brief/runs/d38b/serverloss.sh: line 27: 43787 Terminated: 15          ( while sleep 1; do
+    echo "$(now) node=$($C get node $V -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}') ready=$($C get deploy web -o jsonpath='{.status.readyReplicas}') pods=$($C get pods --no-headers | awk '{print $3}' | sort | uniq -c | tr '\n' ' ')";
+done ) > states.txt
+NAME                   STATUS     ROLES           AGE     VERSION
+devops-control-plane   Ready      control-plane   7m28s   v1.37.0
+devops-worker          NotReady   <none>          7m13s   v1.37.0
+devops-worker2         Ready      <none>          7m13s   v1.37.0
+before requests 23 failed 0
+0-15s requests 16 failed 9
+15-30s requests 12 failed 10
+30-45s requests 13 failed 10
+45-60s requests 25 failed 5
+60-75s requests 34 failed 0
+75-90s requests 34 failed 0
+90-105s requests 30 failed 2
+105-120s requests 33 failed 0
+120-135s requests 33 failed 0
+135-150s requests 34 failed 0
+150-165s requests 33 failed 0
+165-180s requests 33 failed 0
+180-195s requests 33 failed 0
+195-210s requests 34 failed 0
+210-225s requests 33 failed 0
+225-240s requests 33 failed 0
+240-255s requests 33 failed 0
+255-270s requests 33 failed 0
+270-285s requests 33 failed 0
+285-300s requests 33 failed 0
+300-315s requests 33 failed 0
+315-330s requests 33 failed 0
+330-345s requests 32 failed 0
+345-360s requests 33 failed 0
+360-375s requests 33 failed 0
+375-390s requests 32 failed 0
+390-405s requests 25 failed 0
+first fail 0.440000057220459 last fail 97.6800000667572 total 36 of 839
+2s node=True ready=3 pods=   3 Running
+53s node=Unknown ready=1 pods=   3 Running
+352s node=Unknown ready=1 pods=   2 ContainerCreating    1 Running    2 Terminating
+353s node=Unknown ready=3 pods=   3 Running    2 Terminating
+No kind clusters found.
