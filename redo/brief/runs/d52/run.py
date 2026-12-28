@@ -14,6 +14,13 @@ shutil.copytree(TOP / "labs/bookshop-watch", copy, ignore=shutil.ignore_patterns
 if what == "page":
     L = json.loads((TOP / "redo/content/lessons/d52.json").read_text())
     text = "".join(f"## box {i}: {s['try']['title']}\n{s['try']['code']['src']}\n" for i, s in enumerate(L["sections"], 1) if s.get("try")) + "## the lab\n" + L["lab"]["run"] + "\n"
+    # the page has no line with "#" in a terminal. Here stands what the reader does in the editor, and before which command
+    TESTS = "docker compose exec prometheus \\\n  promtool test rules /etc/prometheus/tests/bookshop_test.yml\n"
+    CHECKS = "docker compose exec prometheus \\\n  promtool check rules /etc/prometheus/alarms/bookshop.yml\n"
+    PAY = "docker compose exec prometheus promtool test rules $T\n"
+    for old, new in ((TESTS * 2, TESTS + "# Now repair the names\n" + TESTS), ("'\n" + CHECKS, "'\n# Now add the third rule\n" + CHECKS), (PAY * 2, PAY + "# Now write payments.yml\n" + PAY)):
+        assert text.count(old) == 1, old
+        text = text.replace(old, new)
 else:
     text = pathlib.Path(what).read_text()
 PORT = {"8000": "20520", "9090": "20521", "9100": "20522", "9093": "20523"}

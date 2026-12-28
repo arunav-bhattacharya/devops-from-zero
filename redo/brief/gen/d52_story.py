@@ -26,13 +26,14 @@ step("The alarm that never rang",
            "topic": "Alarms with Prometheus and Alertmanager", "promise": "You write an alarm, test it, and send it to the right person."})
 
 step("Monday: a green page",
-     "Flat. Monday, 08:30. Leo (grey hair, glasses, dark blue top) at his desk with a laptop. At “full disk” an upright disk, filled to the top in red, with the name “order disk”; at “old files” its level goes down to a third, and it gets green. At “page with the alarms” the window of Prometheus, page Alerts, comes large: the group “bookshop”, its green badge “inactive (2)”, and the row DiskAlmostFull with a green line at its left. At “less than ten percent” a mark at 10% on the disk, with “ring below this line”. At “nothing free” the disk of Saturday (full, red, “Saturday 12:00”) stands beside the green row, and a question mark stands between them.",
+     "Flat. Monday, 08:30. Leo (grey hair, glasses, dark blue top) at his desk with a laptop. At “full disk” an upright disk, filled to the top in red, with the name “order disk”; at “old files” its level goes down to a third, and it gets green. At “collects” a card with the sign of Prometheus and “collects the numbers of each server”, at “rule” a card “An alarm is a rule for one number”. At “page with the alarms” the window of Prometheus, page Alerts, comes large: the group “bookshop”, its green badge “inactive (2)”, and the row DiskAlmostFull with a green line at its left. At “less than ten percent” a mark at 10% on the disk, with “ring below this line”. At “nothing free” the disk of Saturday (full, red, “Saturday 12:00”) stands beside the green row, and a question mark stands between them.",
      "On Monday morning, Leo finds the full disk. He removes old files, and the shop saves orders again.",
      "Then he wants to know why nobody got a call.",
+     "Prometheus collects the numbers of each server. An alarm is a rule for one of these numbers.",
      "He opens the page with the alarms in Prometheus. The rule is there, and it is green.",
      "Its name is DiskAlmostFull. It must ring when less than ten percent of the disk is free.",
      "On Saturday, the disk had nothing free. So why did the rule stay green?",
-     more={2: .4, 3: .4, 5: .7})
+     more={2: .4, 3: .5, 4: .4, 6: .7})
 
 step("The same question on a laptop",
      "The black terminal, folder bookshop-watch: export COMPOSE_FILE=... with its four files, at “Four files”; then docker compose up -d --wait with only its last line (notes). Beside it come the things as signs: the shop, Prometheus, Alertmanager; at “one hundred megabytes” a small disk with “/orders, 100 MB”. Then typed: python3 ask.py 'node_filesystem_avail{mountpoint=\"/orders\"}' and its answer: no rows. At “no rows” these two words get a red mark. At “not an error” a sign “error” is crossed out in grey. At the last sentence the chain in three small cards: “no number”, “nothing is under the limit”, “the rule stays green”.",
@@ -45,14 +46,15 @@ step("The same question on a laptop",
      more={2: .4, 5: .6, 6: .6})
 
 step("The right name",
-     "At the left the server as a rack with its disk, and on it the small program “node exporter”; at “page” its page localhost:9100/metrics as a paper with lines. The terminal: curl -s localhost:9100/metrics | grep 'filesystem_avail.*orders' and its one line (notes; the line can wrap). At “bytes” the ending _bytes gets a blue mark. Then the two names stand one above the other, letter below letter: node_filesystem_avail (red) and node_filesystem_avail_bytes (green). At “old article” a page of a blog with the date 2017 and the old name comes, with an arrow to the file of the rule. Then the terminal, empty: python3 ask.py 'node_filesystem_avail_bytes{mountpoint=\"/orders\"}' and its row, with a green tick at the number.",
+     "At the left the server as a rack with its disk, and on it the small program “node exporter”; at “page” its page localhost:9100/metrics as a paper with lines. The terminal: curl -s localhost:9100/metrics | grep 'filesystem_avail.*orders' and its one line (notes; the line can wrap). At “move” the number is written in two forms on the page: 1.0481664e+08 = 104,816,640. At “bytes” the ending _bytes gets a blue mark. Then the two names stand one above the other, letter below letter: node_filesystem_avail (red) and node_filesystem_avail_bytes (green). At “old article” a page of a blog with the date 2017 and the old name comes, with an arrow to the file of the rule. Then the terminal, empty: python3 ask.py 'node_filesystem_avail_bytes{mountpoint=\"/orders\"}' and its row, with a green tick at the number.",
      "Where does this number come from? The node exporter gives it, a small program on each server.",
      "Leo opens its page, and looks for the free space of the disk slash orders.",
-     "He finds one line. But here the name is longer: it ends with the word bytes.",
+     "He finds one line with a number. The e and the eight mean: move the point eight places.",
+     "It is about one hundred and five million. But the name is longer: it ends with the word bytes.",
      "Since version zero point sixteen, the node exporter writes the unit into the name.",
      "Leo copied his rule from an old article, with the old name. So the rule never worked, not one day.",
      "He asks again with the new name, and he gets a number: about one hundred and five million bytes.",
-     more={1: .4, 3: .6, 5: .6, 6: .5})
+     more={1: .4, 3: .7, 4: .6, 6: .6, 7: .5})
 
 step("The beeps at night",
      "Soft 3D: a hospital at night, seen from above at an angle. Four beds, each with a small device on a stand. In the middle the desk of the nurses, with a lamp, a telephone and a list; a nurse sits there. At “the heart” one device shows a heart line, and at “beeps” it gets red and rings. At “only beeps” no person stands at the device. At “the desk” the beep goes as a light to the desk. At “calls the doctor” the telephone lights up, and a doctor comes; at “empty bottle” a second device gives a small yellow light, and the nurse writes a line on the list “morning”. At “power fault” the lamp goes off and on, all devices beep at one time, and one single call goes to the doctor.",
@@ -75,24 +77,26 @@ step("The device and the desk",
      more={1: .5, 3: .5, 5: .6, 6: .5}, shows="Hospital")
 
 step("What is an alert rule?",
-     "Flat again. The query grows large in the middle in three lines. First the fraction: node_filesystem_avail_bytes above, node_filesystem_size_bytes below, both with {mountpoint=\"/orders\"}; at “almost one” the disk beside it is almost empty, and the number 0.9996 comes. At “limit” < 0.10 comes behind the fraction in blue, and a line at 10% on the disk. At “no rows” the terminal shows the full query and its answer: no rows, with a green tick at “good news”. At “Each row” a small example at the side: three disks, two of them red, and two rows with two bells. At the last sentence two cards stand side by side: “healthy disk: no rows” (green) and “wrong name: no rows” (red), and both have the same two words.",
-     "An alert rule is a query with a limit. Leo tries the query first.",
+     "Flat again. The query grows large in the middle in three lines. First the fraction: node_filesystem_avail_bytes above, node_filesystem_size_bytes below, both with {mountpoint=\"/orders\"}; at “almost one” the disk beside it is almost empty, and the number 0.9996 comes. At “limit” < 0.10 comes behind the fraction in blue, and a line at 10% on the disk. At “no rows” the terminal shows the full query and its answer: no rows, with a green tick at “good news”. At “Each row” a small example at the side: three disks, two of them red, and two rows with two bells. At “alert rule” a wide card: “Alert rule = a query with a limit”. At the last sentence two cards stand in its place, side by side: “healthy disk: no rows” (green) and “wrong name: no rows” (red), and both have the same two words.",
+     "How does a number become an alarm? Leo tries it first with a question to Prometheus, a query.",
      "He divides the free bytes by the size of the disk. The result is almost one: the disk is empty.",
      "Then he adds the limit: smaller than zero point one, so less than ten percent free.",
      "Now the answer is no rows. This is good news, because this disk is not full.",
      "When a row comes, the alarm begins. Each row is one alarm.",
+     "This is called an alert rule: a query with a limit.",
      "But the old name also gives no rows. A healthy disk and a wrong name look the same.",
-     more={1: .4, 3: .4, 5: .5, 6: .7})
+     more={1: .5, 3: .4, 5: .5, 6: .6, 7: .7})
 
 step("The rule in its file",
-     "The editor with the file prometheus/alarms/bookshop.yml, only the rule DiskAlmostFull (10 lines, still with the old names). Each word gets a blue mark at its sentence: alert, expr, severity: page, summary. At “severity” two small cards at the right: “page: call a person now” with a pager and “ticket: read it in the morning” with a list; page is marked. At “puts the number” the piece {{ $value | humanizePercentage }} gets a mark and turns into 4.883% in a small message at the right. At “old names” the two names in expr get a red line. At the last sentence for: 2m gets a blue mark.",
+     "The editor with the file prometheus/alarms/bookshop.yml, only the rule DiskAlmostFull (10 lines, still with the old names). Each word gets a blue mark at its sentence: alert, expr, severity: page, summary. At “pair” the label severity: page stands large below the editor, with “name” and “value” under its two parts. At “page” and at “ticket” two cards: “page: call a person now” with a pager and “ticket: read it in the morning” with a list; page is marked. At “puts the number” the piece {{ $value | humanizePercentage }} gets a mark and turns into 4.883% in a small message at the right. At “old names” the two names in expr get a red line. At the last sentence for: 2m gets a blue mark.",
      "The rule stands in a file. Behind alert is its name, and behind expr is the query.",
-     "The label severity says how urgent it is. Here it is page: call a person now.",
+     "A label is a pair of a name and a value. The label severity says how urgent the alarm is.",
+     "Here the value is page: call a person now. The other value is ticket: read it in the morning.",
      "The summary is the text of the message. Prometheus puts the number into it.",
      "In the file, the query still has the old names. Leo does not repair them now.",
      "First he wants a test that finds such a fault.",
      "One line is still open: the word for, with two minutes.",
-     more={2: .4, 3: .4, 5: .5})
+     more={2: .6, 3: .5, 4: .4, 6: .5})
 
 step("What does “for” do?",
      "A line of time from 0 to 5 minutes, and above it the free space of a disk as a line, with the limit at 10%. First example, grey: at “large file” the line falls under the limit for a short moment and comes back; a bell stays silent. Then the second example: the line falls under the limit at minute 2 and stays there. Three fields follow each other on the line of time, each at its word: “inactive” (green), “pending” (yellow, two minutes long), “firing” (red, a bell). At “goes away” the first example comes again: the field pending is cut at its middle, and a small clock goes back to 0.",
@@ -154,26 +158,28 @@ step("Who gets the message?",
      more={1: .5, 3: .5, 5: .4, 6: .4})
 
 step("Let it ring",
-     "At the left the small disk /orders; at “ninety-five megabytes” it fills from below up to 95, over the red line. The terminal: typed: docker compose exec redis fallocate -l 95M /data/big-file. Then python3 ask.py 'count by (alertname, alertstate) (ALERTS)' with alertstate=\"pending\"; at “firing” the same question again with \"firing\". Old lines go away. At “message” docker compose logs receiver with its lines (notes): PAGER: one message, 1 alarm, and RINGS DiskAlmostFull: Order disk: 4.883% free. A pager at the right rings, large, with this text. At “still takes orders” a small phone page “Order saved”, green. At “deletes” the terminal: docker compose exec redis rm /data/big-file; the disk is empty again. At the last sentence a small card “real server: limit 0.10 → 0.99, some minutes, then back”.",
+     "At the left the small disk /orders; at “ninety-five megabytes” it fills from below up to 95, over the red line. The terminal: typed: docker compose exec redis fallocate -l 95M /data/big-file. At “ALERTS” python3 ask.py 'count by (alertname, alertstate) (ALERTS)' with alertstate=\"pending\"; at “firing” the same question again with \"firing\". Old lines go away. At “message” docker compose logs receiver with its lines (notes): PAGER: one message, 1 alarm, and RINGS DiskAlmostFull: Order disk: 4.883% free. A pager at the right rings, large, with this text. At “still takes orders” a small phone page “Order saved”, green. At “deletes” the terminal: docker compose exec redis rm /data/big-file; the disk is empty again. At the last sentence a small card “real server: limit 0.10 → 1.00, some minutes, then back”.",
      "Now the alarm must ring one time, on the full way. Leo writes a large file on the small disk.",
-     "It has ninety-five megabytes, so almost nothing is free. First, the alarm is pending.",
+     "It has ninety-five megabytes, so only about five percent is free.",
+     "Prometheus keeps its active alarms as a metric, ALERTS. Leo counts them: one alarm, pending.",
      "After two minutes, it is firing.",
      "About half a minute later, the message is at the pager: only four point nine percent is free.",
      "And the shop still takes orders. The alarm came before the damage.",
      "Leo deletes the file, because the test is over.",
      "On a real server, never fill the disk. Set the limit very high, and after the test set it back.",
-     more={2: .4, 4: .7, 5: .6, 7: .5})
+     more={2: .4, 3: .6, 5: .7, 6: .6, 8: .5})
 
 step("Many alarms, one message",
-     "Three containers of the shop: shop, shop2, shop3. The terminal: docker compose stop shop2 shop3, with its two last lines; shop2 and shop3 turn grey. At “two alarms” two bells CopyDown go to Alertmanager. At “waits” a small clock of 30 seconds at Alertmanager, and both bells go into one envelope with the name CopyDown. At “one message” the envelope goes to the list “tickets”, and the terminal shows docker compose logs --tail 3 receiver with its three lines (notes): TICKETS: one message, 2 alarms, and two lines RINGS CopyDown. At “still sells” the first container is green, with small orange orders. At the last sentence fifty tiny bells go into the same one envelope. Then docker compose start shop2 shop3, and all three are green.",
+     "Three containers of the shop: shop, shop2, shop3. The terminal: docker compose stop shop2 shop3, with its two last lines; shop2 and shop3 turn grey. At “two alarms” two bells CopyDown go to Alertmanager. At “waits” a small clock of 30 seconds at Alertmanager, and both bells go into one envelope with the name CopyDown. At “one message” the envelope goes to the list “tickets”, and the terminal shows docker compose logs --tail 3 receiver with its three lines (notes): TICKETS: one message, 2 alarms, and two lines RINGS CopyDown. At “still sells” the first container is green, with small orange orders. At “fifty” fifty tiny bells go into the same one envelope. At “how often” a card “How often? Again after 4 hours” takes the place of the bells. Then docker compose start shop2 shop3, and all three are green.",
      "The second question: when? Three copies of the shop run, and Leo stops two of them.",
      "The rule CopyDown gives two rows, one for each copy. So two alarms are firing.",
      "Alertmanager waits thirty seconds, and puts alarms with the same name into one group.",
-     "Then one message goes out, and it contains both alarms.",
+     "Then one message goes out, with both alarms in it. This is grouping.",
      "It goes to the tickets, not to the pager, because the third copy still sells books.",
      "If fifty copies stop at one time, it is still one message.",
+     "The third question: how often? While the fault stays, the message comes again every four hours.",
      "Leo starts the two copies again.",
-     more={3: .5, 4: .5, 6: .6})
+     more={3: .5, 4: .6, 6: .6, 7: .6})
 
 step("What is a silence?",
      "Alertmanager in the middle, the two bells CopyDown at the left, the list and the pager at the right. The terminal: docker compose exec alertmanager \\ and amtool silence add alertname=CopyDown \\ and --duration=30m --comment=\"new version of the shop\", with its answer, a long id (notes). At “pause” a note is put on the way of CopyDown: “CopyDown, until 20:30, leo, new version of the shop”; end, name and reason get a mark at their words. At “no message” the two bells come to the note and stop there, grey; the list stays empty. At “full disk” a bell DiskAlmostFull passes on its own way to the pager. At the last sentence the clock goes to 20:30, and the note goes away by itself.",
@@ -189,22 +195,32 @@ step("An alarm for no number",
      "The rule DiskAlmostFull at the left, green, with an empty dashed frame: “no rows”. At “node exporter stops” the small program goes dark and the frame gets empty again. At “absent” the word in blue, and two rows of a small table turn the answer around: “a number comes → no rows”, “no number comes → 1 row”. The terminal: python3 ask.py 'absent(node_filesystem_avail{mountpoint=\"/orders\"})' with its row, {mountpoint=\"/orders\"}  1. At “one more rule” the editor with the new rule DiskNumberMissing (alert, expr with the new name, for: 2m, severity: ticket), each line with a green plus. At the last sentence a small calendar: the first day has a bell, and the Saturday stands far to the right.",
      "One problem stays. Some day the name changes again, or the node exporter stops.",
      "Then the rule gets no number, and it is quiet again.",
-     "For this, PromQL has the function absent. It turns the answer around.",
+     "PromQL, the language of the queries, has a function for this: absent. It turns the answer around.",
      "When a number comes, it gives no rows. When no number comes, it gives one row.",
      "Leo tries it with the old name, and now he gets a row.",
      "So he writes one more rule: tell me when the number of the order disk is missing.",
      "Such a rule finds a wrong name on its first day.",
      more={2: .5, 4: .6, 5: .4, 7: .6})
 
-step("The same rule on Kubernetes",
-     "The cluster as a large frame. In it the sign of the Prometheus Operator, Prometheus, and the namespace “shop”. At “object” the file kubernetes/prometheusrule.yaml with kind: PrometheusRule goes into the namespace as a sheet with the name “bookshop”. The terminal: kubectl apply -f kubernetes/prometheusrule.yaml and “created”. At “not there” the page Rules of Prometheus, large and empty. At “looks only for” a filter in front of Prometheus with “release: monitoring”; the sheet stands before it and has no label, red. Then typed: kubectl -n shop label prometheusrule bookshop release=monitoring, and “labeled”. The sheet gets the label in green and goes through the filter, and the group “bookshop” comes on the page Rules, with a green tick.",
-     "On Kubernetes, you do not edit the file of Prometheus. The Prometheus Operator does this for you.",
-     "The rule is an object in the cluster, a PrometheusRule. Leo sends it with kubectl apply.",
-     "The cluster says: created. But on the page Rules of Prometheus, the rule is not there.",
-     "No error comes. This Prometheus looks only for rules with the label release, value monitoring.",
-     "Leo adds the label. Some seconds later, the rule is there.",
+step("Who brings the rule into a cluster?",
+     "The cluster as a large frame. At “runs in a cluster” the namespace “shop” with a container of the shop, at “Pod” Prometheus in its Pod, at the right. At “file” a small file bookshop.yml in this Pod, with a green plus; at “new Pod” the file is gone, a dashed red place, and below: “A new Pod, and the change is gone”. At “object” a sheet “bookshop, alert rule” in the namespace, and below: “The cluster keeps its objects”. At “files” the Pod shows the word “files”, and between the sheet and the Pod stands an empty dashed place with a question mark. At “operator” the sign of an operator comes into this place. At “PrometheusRule” this word comes on the sheet, a point goes from the sheet through the Operator to the Pod, and a rule file with a green tick is there.",
+     "The shop of the team runs in a cluster, on Kubernetes. Prometheus runs there too, in a Pod.",
+     "Leo can change a file in this Pod. But a new Pod starts without his change.",
+     "So the rule must be an object, like a Deployment. The cluster keeps its objects.",
+     "But Prometheus reads files, not objects. A program must stand between the two.",
+     "Such a program is called an operator. It reads objects, and does the work of a person.",
+     "The Prometheus Operator reads the object PrometheusRule, and makes a rule file for Prometheus.",
+     more={2: .6, 4: .5, 5: .6, 6: .6})
+
+step("A rule that nobody loads",
+     "The same cluster: the sheet in the namespace “shop”, the Operator, Prometheus. The terminal: kubectl apply -f kubernetes/prometheusrule.yaml and “created”. At “not there” the page Rules of Prometheus, large and empty. At “more than one” two cards below: “Prometheus 1: rules of the shop” and “Prometheus 2: rules of another team”. At “looks only” a filter in front of Prometheus with “release: monitoring”; the sheet stands before it and has no label, red. Then typed: kubectl -n shop label prometheusrule bookshop release=monitoring, and “labeled”. The sheet gets the label in green and goes through the filter, and the group “bookshop” comes on the page Rules, with a green tick.",
+     "Leo sends his rule to the cluster with kubectl apply. The answer is: created.",
+     "But on the page Rules of Prometheus, the rule is not there. And no error comes.",
+     "Why? A cluster can have more than one Prometheus, and each one has its own rules.",
+     "So this Prometheus looks only for rules with the label release, value monitoring.",
+     "Leo adds the label. About half a minute later, the rule is there.",
      "So after each apply, look at the page Rules.",
-     more={2: .4, 4: .6, 5: .5})
+     more={2: .6, 3: .4, 4: .6, 5: .5})
 
 step("The way of an alarm",
      "One large picture with three fields from the left to the right: “watch”, “sort”, “call”. Watch: node exporter, Prometheus, and in it the alert rule. Sort: Alertmanager, and in it three small stations: group, silence, route. Call: pager and tickets. The parts come at their words. One red point (the alarm) goes the full way from the disk to the pager. At “one part is missing” one station goes dark, first the node exporter, then the rule, then the route; each time the point stops there, and the pager is silent. At “looks like good news” a green “OK” stands at the silent pager, and a red cross comes on it. At the last sentence the point goes the full way again, and the pager lights up in green.",
@@ -256,12 +272,12 @@ STORY = {
         "Each terminal line comes from a real run (redo/brief/runs/d52) of the lab labs/bookshop-watch. The order database of the lab is Redis, and its disk of 100 megabytes lies in memory.",
         "The new names came with node exporter 0.16.0, in 2018. So the rule comes from an old article, not from an update of last week.",
         "The two minutes, the ten percent and the thirty seconds are the settings of the lab. A real disk needs a limit that gives a person enough time.",
-        "The label release is a setting of the Helm chart kube-prometheus-stack, not a rule of the Operator. So step 19 says: this Prometheus looks for it.",
+        "The label release is a setting of the Helm chart kube-prometheus-stack, not a rule of the Operator. So step 20 says: this Prometheus looks for it.",
         "Inhibition and the timers group_interval and repeat_interval are only on the page."],
     "poster": "1.96", "fine": ["morning", "nothing", "firing", "pending", "missing", "evening", "during", "grouping", "monitoring", "string", "ring", "thing"],
     "say": {"PromQL": "prom Q L", "node_filesystem_avail": "node file system avail", "DiskAlmostFull": "disk almost full", "CopyDown": "copy down", "promtool": "prom tool", "amtool": "A M tool",
             "Alertmanager": "alert manager", "expr": "expression", "kubectl": "kube control", "PrometheusRule": "Prometheus rule"},
-    "view": {"open": [1], "analogy": [5, 6], "back": [7], "job": [10, 18], "where": [2, 8, 14, 19], "when": [21], "dos": [22],
+    "view": {"open": [1], "analogy": [5, 6], "back": [7], "job": [10, 18], "where": [2, 8, 14, 20], "when": [22], "dos": [23],
              "hard": {"a wrong name gives no error": [3, 7], "pending and firing": [9], "a test that proves nothing": [10, 12], "who gets the message": [13, 14], "no number is not a good number": [18]}},
     "steps": S}
 

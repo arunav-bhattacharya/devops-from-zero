@@ -47,6 +47,8 @@ S0 = """Ask for the metric alone, with no limit, when an alarm never rings. This
 
 The three points stand for labels that are equal in both outputs. The first name does not exist, so the answer is `no rows`. The page of the node exporter shows the real name.
 
+This page writes large numbers in a short form. `e+08` means: move the point eight places to the right. So `1.0481664e+08` is 104,816,640, about 105 million bytes.
+
 The node exporter changed many names in version 0.16.0, in 2018. The unit is now a part of the name:
 
 | Old name | New name |
@@ -60,7 +62,7 @@ Old articles and old answers on the internet still have the names of the left co
 
 Where can you see the state of a rule? The page `localhost:9090/alerts` shows each rule. A green rule is `inactive`. This means: the query gives no rows now. It does not mean that the query is right."""
 
-S1 = """Write the query first, then the limit, then the file. A comparison in PromQL works as a filter: it keeps the rows for which it is true.
+S1 = """Write the query first, then the limit, then the file. A query is a question to Prometheus. A comparison in PromQL works as a filter: it keeps the rows for which it is true.
 
 """ + term(ask(NEW + " / " + SIZE, two(NEW)), ask(NEW + " / " + SIZE + " < 0.10", two(NEW, " < 0.10"))) + """
 
@@ -74,8 +76,9 @@ This is the complete rule, still with the old names:
 
 | Key | What it is |
 |---|---|
+| `groups` | The list of the groups in the file. Prometheus checks the rules of one group together, one after the other |
 | `alert` | The name of the alarm |
-| `expr` | The query with its limit. Each row is one alarm |
+| `expr` | The query with its limit. Each row is one alarm. The upright line behind it says: the text goes on in the lines below |
 | `for` | How long the row must stay before the alarm rings |
 | `labels` | Words for machines. Alertmanager reads `severity` |
 | `annotations` | Words for the person who gets the message |
@@ -92,7 +95,7 @@ An alarm has three states:
 
 If the row is away at one check, the alarm goes back to `inactive`, and the time begins again. With no `for`, the alarm is `firing` at the first check.
 
-Prometheus also keeps the active alarms as a metric with the name `ALERTS`. So a query can ask for them, and `no rows` means that no alarm is active."""
+Prometheus also keeps the active alarms as a metric with the name `ALERTS`. So a query can ask for them, and `no rows` means that no alarm is active. In the box, `count by (alertname, alertstate)` counts the alarms for each name and each state."""
 
 S2 = """Check the form of the file, and then test what the rule does. These are two different commands, and only the second one finds the wrong name.
 
@@ -104,7 +107,7 @@ This is the complete test. The first part gives invented numbers. The second par
 """ + code("prometheus/tests/bookshop_test.yml") + """
 ```
 
-`interval` is the time between two numbers, so `50 50 5 5` are the minutes 0, 1, 2 and 3. For a counter, there is a short form: `0+60x40` begins at 0 and adds 60, forty times. The label `alertname` is not in `exp_labels`, because it stands above. All other labels must be there.
+`interval` is the time between two numbers, so `50 50 5 5` are the minutes 0, 1, 2 and 3. For a counter, there is a short form: `0+60x40` begins at 0 and adds 60, forty times. `0x12` is a 0, and then twelve more of them. The label `alertname` is not in `exp_labels`, because it stands above. All other labels must be there.
 
 The test against the rule with the old names:
 
@@ -124,7 +127,7 @@ S3 = """Give each alarm the label `severity`, and let one route read it. This is
 """ + code("alertmanager/alertmanager.yml") + """
 ```
 
-An alarm begins at the top. The first line below `routes` that fits takes it. If no line fits, the receiver at the top gets it. So no alarm is lost because of a label that nobody expected.
+An alarm begins at the top. Then Alertmanager compares its labels with each line `matchers` below `routes`. The first line that fits takes it. If no line fits, the receiver at the top gets it. So no alarm is lost because of a label that nobody expected.
 
 A `webhook` is a web address that gets the message as JSON. Alertmanager also knows many real services, such as email, Slack and PagerDuty. Their keys do not belong into this file in a repository: the settings also accept a path to a file with the key.
 
@@ -208,11 +211,13 @@ S6 = """In a cluster, write the rule as an object, and give it the label that Pr
 """ + "\n".join(code("kubernetes/prometheusrule.yaml").split("\n")[2:12]) + """
 ```
 
-The Prometheus Operator is a program in the cluster. It reads such objects, and writes the files of Prometheus. The test ran with the Helm chart `kube-prometheus-stack`, and the name of the release was `monitoring`. The label `release` was missing at first:
+Why an object, and not a file? A file that you change in a Pod is gone when a new Pod starts. The cluster keeps its objects. But Prometheus reads only files, so a program must stand between the two.
+
+Such a program is called an operator: it reads objects, and does the work of a person for one other program. The Prometheus Operator reads each `PrometheusRule`, and writes the rule files of Prometheus. The test ran with the Helm chart `kube-prometheus-stack`, and the name of the release was `monitoring`. The label `release` was missing at first:
 
 """ + term(*[out(c, log="kube") for c in ("kubectl apply -f kubernetes/prometheusrule.yaml", "curl -s localhost:9090/api/v1/rules | jq -r '.data.groups[].name'", "kubectl -n shop get events")]) + """
 
-The second command prints the groups of rules that Prometheus knows. After three minutes it printed nothing, and no event told why. This command shows for which label this Prometheus looks:
+The second command prints the groups of rules that Prometheus knows. After three minutes it printed nothing, and no event told why. A cluster can have more than one Prometheus, so each one has a filter for its rules. This command shows for which label this Prometheus looks:
 
 """ + term(out("kubectl -n monitoring get prometheus -o jsonpath='{.items[0].spec.ruleSelector}'", "kubectl -n monitoring get prometheus \\\n  -o jsonpath='{.items[0].spec.ruleSelector}'", log="kube"),
            out("kubectl -n shop label prometheusrule bookshop release=monitoring", "kubectl -n shop label prometheusrule bookshop \\\n  release=monitoring", log="kube")) + """
@@ -269,7 +274,7 @@ T2 = step("Let a test find the wrong name", 8,
      "Open `prometheus/alarms/bookshop.yml`. In the rule `DiskAlmostFull`, add `_bytes` to both names.",
      "Run the test again. When it is green, run the last command."],
     "`SUCCESS: 2 rules found`, then `FAILED` with `got:[]`. After your change, the same test says `SUCCESS`.",
-    CHECK2 + "\n" + TEST2 + "\n# Now repair the two names in prometheus/alarms/bookshop.yml\n" + TEST2 + "\ndocker compose restart prometheus")
+    CHECK2 + "\n" + TEST2 + "\n" + TEST2 + "\ndocker compose restart prometheus")
 T3 = step("Let the alarm ring", 8,
     ["Run the first command. It says who gets an alarm with this label.",
      "Run the next two lines. They keep the time, and fill the small disk.",
@@ -293,7 +298,7 @@ T5 = step("Write the rule for a missing number", 8,
      "Run the lines from `START` to `until`. They stop the exporter, and wait about three minutes. In this time, read the part about Kubernetes.",
      "Run the last two lines. They show the message, and start the exporter again."],
     "One row with the value 1, then `SUCCESS: 3 rules found`. The message goes to the tickets: `RINGS DiskNumberMissing`.",
-    a(f"absent({OLD})") + "\n# Now add the third rule to prometheus/alarms/bookshop.yml\n" + CHECK2 + "\ndocker compose restart prometheus\nsleep 30\n" + START + "docker compose stop node-exporter\n" + wait("DiskNumberMissing") + NEWLOG + "\ndocker compose start node-exporter")
+    a(f"absent({OLD})") + "\n" + CHECK2 + "\ndocker compose restart prometheus\nsleep 30\n" + START + "docker compose stop node-exporter\n" + wait("DiskNumberMissing") + NEWLOG + "\ndocker compose start node-exporter")
 T7 = step("Fill the disk to the end", 4,
     ["Run the first line. It writes until the small disk of the lab is full. The error message is right here.",
      "Run the next three lines. They wait until the last free page of the disk is used. Then you pay, and open the front page.",
@@ -316,8 +321,8 @@ H = [("The alarm that never rang", [1, 6], "3.96", S0, T0, "The old and the new 
      ("Who gets the call", [13, 15], "15.96", S3, T3, None),
      ("One message, and a silence", [16, 17], "16.96", S4, T4, FILM),
      ("An alarm for no number", [18, 18], "18.96", S5, T5, "Three rules with the same question are a table."),
-     ("The same on Kubernetes", [19, 20], "19.96", S6, None, FILM),
-     ("When you need it", [21, 23], "23.96", S7, T7, "Four questions with one answer each are a table.")]
+     ("The same on Kubernetes", [19, 21], "20.96", S6, None, FILM),
+     ("When you need it", [22, 24], "24.96", S7, T7, "Four questions with one answer each are a table.")]
 REFS = [[NODE], [RULES], [UNIT], [AMC], [AMO, AMC], [FUNCS], [OPER], [PRACT]]
 SECTIONS = []
 for i, (h, steps, still, body, box, nofig) in enumerate(H):
@@ -365,7 +370,7 @@ L = {
     "lab": {
         "title": "Write an alarm for failed payments", "minutes": 25,
         "files": ["labs/bookshop-watch/prometheus/tests/payments_test.yml", "labs/bookshop-watch/prometheus/alarms/bookshop.yml", "labs/bookshop-watch/compose.alarm.yaml"],
-        "run": FILES + "\ndocker compose up -d --wait\nT=/etc/prometheus/tests/payments_test.yml\ndocker compose exec prometheus promtool test rules $T\n# Now write prometheus/alarms/payments.yml\n"
+        "run": FILES + "\ndocker compose up -d --wait\nT=/etc/prometheus/tests/payments_test.yml\ndocker compose exec prometheus promtool test rules $T\n"
                "docker compose exec prometheus promtool test rules $T\ndocker compose restart prometheus\n" + START + "curl -X POST \"localhost:8000/test?fail=50\"\n" + wait("PaymentsFail") + NEWLOG + "\ndocker compose down -v",
         "steps": ["Read `prometheus/tests/payments_test.yml`. It says what the alarm `PaymentsFail` must do.",
                   "Run the commands above up to the first test. It fails, because the rule is not there.",
@@ -375,7 +380,7 @@ L = {
         "hints": ["Begin the file with `groups:`, `- name: payments` and `rules:`, as in `bookshop.yml`.",
                   "The query is a division: the rate of the payments with a code `5..`, by the rate of all payments. Use the window `[1m]`.",
                   "The test wants the label `severity: page`, and a summary with `{{ $value | humanizePercentage }}`."],
-        "done_when": "The test says `SUCCESS`, and the receiver prints `PAGER: one message, 1 alarm` with `RINGS PaymentsFail`. In our runs, the message said 14 to 16 percent."},
+        "done_when": "The test says `SUCCESS`, and the receiver prints `PAGER: one message, 1 alarm` with `RINGS PaymentsFail`. One of three copies fails half of its payments, so expect about 17 percent. In our runs, the message said 14 to 19 percent."},
     "drill": {
         "title": "Play the clock of a rule", "minutes": 4,
         "prompt": "Close this page. A rule rings when less than 10 percent is free, with `for: 3m` and one check each minute. The free space in percent is, from minute 0 on: 12, 9, 8, 11, 9, 8, 7, 6. Write down: in which minutes is the alarm `pending`? In which minute is it `firing`?",
@@ -446,7 +451,7 @@ With `for: 2m`, this alarm never rings, because it goes back to inactive each ti
         keep_firing_for: 10m
 ```
 
-A restart of Prometheus is a second case. In the lab, you restart it after each change. Prometheus then reads the time of a pending alarm from its own metric `ALERTS_FOR_STATE`. So a long `for` does not always begin at zero.
+A restart of Prometheus is a second case. In the lab, you restart it after each change. An alarm with `for: 2m` that is `pending` at this moment begins again at zero. When `for` is ten minutes or more, Prometheus reads the time before the restart from its own metric `ALERTS_FOR_STATE`, and does not begin again.
 
 You can also load the rules with no restart. Start Prometheus with `--web.enable-lifecycle`, and send a POST to `/-/reload`. If the new file has a fault, the old rules stay active, and the log says why."""},
     "sources": [{"title": x["title"], "url": x["url"]} for x in (RULES, UNIT, AMC, AMO, PRACT)],

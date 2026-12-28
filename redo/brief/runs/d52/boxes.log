@@ -3,26 +3,26 @@
 $ export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml:compose.alarm.yaml
 $ docker compose up -d --wait
 
+ Container bookshop-watch-shop3-1 Started 
+ Container bookshop-watch-redis-1 Started 
+ Container bookshop-watch-node-exporter-1 Started 
+ Container bookshop-watch-prometheus-1 Started 
  Container bookshop-watch-shop2-1 Started 
  Container bookshop-watch-alertmanager-1 Started 
- Container bookshop-watch-redis-1 Started 
- Container bookshop-watch-prometheus-1 Started 
- Container bookshop-watch-shop3-1 Started 
- Container bookshop-watch-node-exporter-1 Started 
  Container bookshop-watch-receiver-1 Started 
  Container bookshop-watch-redis-1 Healthy 
  Container bookshop-watch-shop-1 Started 
  Container bookshop-watch-shop-1 Healthy 
  Container bookshop-watch-customers-1 Started 
- Container bookshop-watch-shop2-1 Healthy 
- Container bookshop-watch-shop-1 Healthy 
- Container bookshop-watch-prometheus-1 Healthy 
  Container bookshop-watch-redis-1 Healthy 
- Container bookshop-watch-shop3-1 Healthy 
- Container bookshop-watch-alertmanager-1 Healthy 
- Container bookshop-watch-node-exporter-1 Healthy 
  Container bookshop-watch-receiver-1 Healthy 
+ Container bookshop-watch-prometheus-1 Healthy 
+ Container bookshop-watch-shop3-1 Healthy 
+ Container bookshop-watch-shop-1 Healthy 
  Container bookshop-watch-customers-1 Healthy 
+ Container bookshop-watch-node-exporter-1 Healthy 
+ Container bookshop-watch-alertmanager-1 Healthy 
+ Container bookshop-watch-shop2-1 Healthy 
 $ sleep 30
 $ python3 ask.py 'node_filesystem_avail{mountpoint="/orders"}'
 no rows
@@ -56,7 +56,6 @@ Checking /etc/prometheus/alarms/bookshop.yml
 $ docker compose exec prometheus \
   promtool test rules /etc/prometheus/tests/bookshop_test.yml
 Processing test file: /etc/prometheus/tests/bookshop_test.yml
-
   FAILED:
     alertname: DiskAlmostFull, time: 5m, 
         exp:[
@@ -66,7 +65,7 @@ Processing test file: /etc/prometheus/tests/bookshop_test.yml
             ], 
         got:[]
 
-# Now repair the two names in prometheus/alarms/bookshop.yml
+# Now repair the names
 $ docker compose exec prometheus \
   promtool test rules /etc/prometheus/tests/bookshop_test.yml
 Processing test file: /etc/prometheus/tests/bookshop_test.yml
@@ -79,44 +78,48 @@ $ docker compose restart prometheus
 $ docker compose exec alertmanager amtool \
   config routes test severity=page
 pager
+$ START=$(date +%s)
 $ docker compose exec redis fallocate -l 95M /data/big-file
-$ sleep 45
-$ python3 ask.py 'count by (alertname, alertstate) (ALERTS)'
-{alertname="DiskAlmostFull", alertstate="pending"}  1
-$ sleep 140
+$ until docker compose logs --since $START receiver \
+  | grep -q "RINGS DiskAlmostFull"; do sleep 5; done
 $ python3 ask.py 'count by (alertname, alertstate) (ALERTS)'
 {alertname="DiskAlmostFull", alertstate="firing"}  1
-$ docker compose logs receiver
-receiver-1  | receiver: waits for messages
+$ docker compose logs --since $START receiver
+receiver-1  | 15:44:06 PAGER: one message, 1 alarm
+receiver-1  |   RINGS DiskAlmostFull: Order disk: 4.902% free
 $ docker compose exec redis rm /data/big-file
 
 ## box 5: Two alarms, one message, and a silence
+$ START=$(date +%s)
 $ docker compose stop shop2 shop3
- Container bookshop-watch-shop2-1 Stopping 
  Container bookshop-watch-shop3-1 Stopping 
+ Container bookshop-watch-shop2-1 Stopping 
  Container bookshop-watch-shop3-1 Stopped 
  Container bookshop-watch-shop2-1 Stopped 
-$ sleep 140
-$ docker compose logs --tail 3 receiver
-receiver-1  | 14:15:06 TICKETS: one message, 2 alarms
+$ until docker compose logs --since $START receiver \
+  | grep -q "RINGS CopyDown"; do sleep 5; done
+$ docker compose logs --since $START receiver
+receiver-1  | 15:45:06 PAGER: one message, 1 alarm
+receiver-1  |   OVER DiskAlmostFull: Order disk: 4.883% free
+receiver-1  | 15:46:06 TICKETS: one message, 2 alarms
 receiver-1  |   RINGS CopyDown: The copy shop2:8000 does not answer
 receiver-1  |   RINGS CopyDown: The copy shop3:8000 does not answer
 $ docker compose exec alertmanager \
   amtool silence add alertname=CopyDown \
   --duration=30m --comment="new version of the shop"
-9a62ff9b-1010-4c2e-b7b2-74d99e549d94
+509f99c5-b403-4370-abf3-480f45dbc6a9
 $ docker compose exec alertmanager amtool silence query
 ID                                    Matchers              Ends At                  Created By  Comment                  
-9a62ff9b-1010-4c2e-b7b2-74d99e549d94  alertname="CopyDown"  2026-12-28 14:45:43 UTC  leo         new version of the shop  
+509f99c5-b403-4370-abf3-480f45dbc6a9  alertname="CopyDown"  2026-12-28 16:16:07 UTC  leo         new version of the shop  
 $ docker compose start shop2 shop3
- Container bookshop-watch-shop2-1 Started 
  Container bookshop-watch-shop3-1 Started 
+ Container bookshop-watch-shop2-1 Started 
 
 ## box 6: Write the rule for a missing number
 $ python3 ask.py 'absent(node_filesystem_avail{mountpoint="/orders"})'
 {mountpoint="/orders"}  1
 
-# Now add the third rule to prometheus/alarms/bookshop.yml
+# Now add the third rule
 $ docker compose exec prometheus \
   promtool check rules /etc/prometheus/alarms/bookshop.yml
 Checking /etc/prometheus/alarms/bookshop.yml
@@ -125,12 +128,14 @@ Checking /etc/prometheus/alarms/bookshop.yml
 $ docker compose restart prometheus
  Container bookshop-watch-prometheus-1 Started 
 $ sleep 30
+$ START=$(date +%s)
 $ docker compose stop node-exporter
  Container bookshop-watch-node-exporter-1 Stopping 
  Container bookshop-watch-node-exporter-1 Stopped 
-$ sleep 200
-$ docker compose logs --tail 2 receiver
-receiver-1  | 14:19:06 TICKETS: one message, 1 alarm
+$ until docker compose logs --since $START receiver \
+  | grep -q "RINGS DiskNumberMissing"; do sleep 5; done
+$ docker compose logs --since $START receiver
+receiver-1  | 15:49:52 TICKETS: one message, 1 alarm
 receiver-1  |   RINGS DiskNumberMissing: No number comes for the order disk
 $ docker compose start node-exporter
  Container bookshop-watch-node-exporter-1 Started 
@@ -140,7 +145,7 @@ $ docker compose exec redis dd if=/dev/zero of=/data/big-file bs=1M
 dd: error writing '/data/big-file': No space left on device
 100+0 records in
 99+0 records out
-104554496 bytes (105 MB, 100 MiB) copied, 0.0453105 s, 2.3 GB/s
+104562688 bytes (105 MB, 100 MiB) copied, 0.317503 s, 329 MB/s
 $ sleep 20
 $ curl -X POST localhost:8000/pay
 payment failed
@@ -149,37 +154,37 @@ Bookshop: open
 $ docker compose exec redis rm /data/big-file
 $ sleep 5
 $ curl -X POST localhost:8000/pay
-paid: order 3084
+paid: order 2999
 $ docker compose down -v
- Container bookshop-watch-shop2-1 Stopping 
  Container bookshop-watch-receiver-1 Stopping 
  Container bookshop-watch-prometheus-1 Stopping 
- Container bookshop-watch-alertmanager-1 Stopping 
- Container bookshop-watch-customers-1 Stopping 
  Container bookshop-watch-shop3-1 Stopping 
+ Container bookshop-watch-alertmanager-1 Stopping 
  Container bookshop-watch-node-exporter-1 Stopping 
+ Container bookshop-watch-shop2-1 Stopping 
+ Container bookshop-watch-customers-1 Stopping 
  Container bookshop-watch-node-exporter-1 Stopped 
  Container bookshop-watch-node-exporter-1 Removing 
- Container bookshop-watch-node-exporter-1 Removed 
  Container bookshop-watch-customers-1 Stopped 
  Container bookshop-watch-customers-1 Removing 
- Container bookshop-watch-customers-1 Removed 
- Container bookshop-watch-shop-1 Stopping 
  Container bookshop-watch-receiver-1 Stopped 
  Container bookshop-watch-receiver-1 Removing 
+ Container bookshop-watch-node-exporter-1 Removed 
+ Container bookshop-watch-alertmanager-1 Stopped 
+ Container bookshop-watch-alertmanager-1 Removing 
+ Container bookshop-watch-customers-1 Removed 
+ Container bookshop-watch-shop-1 Stopping 
  Container bookshop-watch-prometheus-1 Stopped 
  Container bookshop-watch-prometheus-1 Removing 
  Container bookshop-watch-receiver-1 Removed 
- Container bookshop-watch-prometheus-1 Removed 
- Container bookshop-watch-alertmanager-1 Stopped 
- Container bookshop-watch-alertmanager-1 Removing 
+ Container bookshop-watch-shop3-1 Stopped 
+ Container bookshop-watch-shop3-1 Removing 
  Container bookshop-watch-alertmanager-1 Removed 
  Container bookshop-watch-shop2-1 Stopped 
  Container bookshop-watch-shop2-1 Removing 
- Container bookshop-watch-shop2-1 Removed 
- Container bookshop-watch-shop3-1 Stopped 
- Container bookshop-watch-shop3-1 Removing 
+ Container bookshop-watch-prometheus-1 Removed 
  Container bookshop-watch-shop3-1 Removed 
+ Container bookshop-watch-shop2-1 Removed 
  Container bookshop-watch-shop-1 Stopped 
  Container bookshop-watch-shop-1 Removing 
  Container bookshop-watch-shop-1 Removed 
@@ -192,29 +197,30 @@ $ docker compose down -v
 $ export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml:compose.alarm.yaml
 $ docker compose up -d --wait
  Container bookshop-watch-prometheus-1 Started 
- Container bookshop-watch-redis-1 Started 
- Container bookshop-watch-receiver-1 Started 
- Container bookshop-watch-shop2-1 Started 
  Container bookshop-watch-alertmanager-1 Started 
- Container bookshop-watch-shop3-1 Started 
  Container bookshop-watch-node-exporter-1 Started 
+ Container bookshop-watch-shop3-1 Started 
+ Container bookshop-watch-receiver-1 Started 
+ Container bookshop-watch-redis-1 Started 
+ Container bookshop-watch-shop2-1 Started 
  Container bookshop-watch-redis-1 Healthy 
  Container bookshop-watch-shop-1 Started 
  Container bookshop-watch-shop-1 Healthy 
  Container bookshop-watch-customers-1 Started 
- Container bookshop-watch-receiver-1 Healthy 
- Container bookshop-watch-shop3-1 Healthy 
- Container bookshop-watch-customers-1 Healthy 
- Container bookshop-watch-node-exporter-1 Healthy 
  Container bookshop-watch-alertmanager-1 Healthy 
- Container bookshop-watch-shop-1 Healthy 
- Container bookshop-watch-redis-1 Healthy 
- Container bookshop-watch-shop2-1 Healthy 
  Container bookshop-watch-prometheus-1 Healthy 
+ Container bookshop-watch-shop-1 Healthy 
+ Container bookshop-watch-customers-1 Healthy 
+ Container bookshop-watch-shop3-1 Healthy 
+ Container bookshop-watch-shop2-1 Healthy 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-node-exporter-1 Healthy 
+ Container bookshop-watch-receiver-1 Healthy 
 $ T=/etc/prometheus/tests/payments_test.yml
 $ docker compose exec prometheus promtool test rules $T
 Processing test file: /etc/prometheus/tests/payments_test.yml
   WARNING: no file match pattern /etc/prometheus/alarms/payments.yml
+
   FAILED:
     alertname: PaymentsFail, time: 8m, 
         exp:[
@@ -224,46 +230,47 @@ Processing test file: /etc/prometheus/tests/payments_test.yml
             ], 
         got:[]
 
-# Now write prometheus/alarms/payments.yml
+# Now write payments.yml
 $ docker compose exec prometheus promtool test rules $T
 Processing test file: /etc/prometheus/tests/payments_test.yml
   SUCCESS
 
 $ docker compose restart prometheus
  Container bookshop-watch-prometheus-1 Started 
+$ START=$(date +%s)
 $ curl -X POST "localhost:8000/test?fail=50"
 test: 50% of the payments fail, each payment waits 0 ms
-$ sleep 210
-$ docker compose logs receiver
-receiver-1  | receiver: waits for messages
-receiver-1  | 14:22:34 PAGER: one message, 1 alarm
-receiver-1  |   RINGS PaymentsFail: 15.38% of the payments fail
+$ until docker compose logs --since $START receiver \
+  | grep -q "RINGS PaymentsFail"; do sleep 5; done
+$ docker compose logs --since $START receiver
+receiver-1  | 15:52:37 PAGER: one message, 1 alarm
+receiver-1  |   RINGS PaymentsFail: 19.2% of the payments fail
 $ docker compose down -v
- Container bookshop-watch-node-exporter-1 Stopping 
- Container bookshop-watch-prometheus-1 Stopping 
- Container bookshop-watch-shop2-1 Stopping 
- Container bookshop-watch-customers-1 Stopping 
  Container bookshop-watch-receiver-1 Stopping 
- Container bookshop-watch-shop3-1 Stopping 
  Container bookshop-watch-alertmanager-1 Stopping 
+ Container bookshop-watch-prometheus-1 Stopping 
+ Container bookshop-watch-shop3-1 Stopping 
+ Container bookshop-watch-customers-1 Stopping 
+ Container bookshop-watch-shop2-1 Stopping 
+ Container bookshop-watch-node-exporter-1 Stopping 
  Container bookshop-watch-receiver-1 Stopped 
  Container bookshop-watch-receiver-1 Removing 
+ Container bookshop-watch-prometheus-1 Stopped 
+ Container bookshop-watch-prometheus-1 Removing 
  Container bookshop-watch-receiver-1 Removed 
+ Container bookshop-watch-prometheus-1 Removed 
+ Container bookshop-watch-node-exporter-1 Stopped 
+ Container bookshop-watch-node-exporter-1 Removing 
+ Container bookshop-watch-node-exporter-1 Removed 
  Container bookshop-watch-customers-1 Stopped 
  Container bookshop-watch-customers-1 Removing 
  Container bookshop-watch-customers-1 Removed 
  Container bookshop-watch-shop-1 Stopping 
- Container bookshop-watch-node-exporter-1 Stopped 
- Container bookshop-watch-node-exporter-1 Removing 
- Container bookshop-watch-node-exporter-1 Removed 
  Container bookshop-watch-alertmanager-1 Stopped 
  Container bookshop-watch-alertmanager-1 Removing 
- Container bookshop-watch-alertmanager-1 Removed 
- Container bookshop-watch-prometheus-1 Stopped 
- Container bookshop-watch-prometheus-1 Removing 
- Container bookshop-watch-prometheus-1 Removed 
  Container bookshop-watch-shop3-1 Stopped 
  Container bookshop-watch-shop3-1 Removing 
+ Container bookshop-watch-alertmanager-1 Removed 
  Container bookshop-watch-shop3-1 Removed 
  Container bookshop-watch-shop2-1 Stopped 
  Container bookshop-watch-shop2-1 Removing 

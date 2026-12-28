@@ -1,9 +1,9 @@
-/* Steps 20 to 23: the way of an alarm as one line with its stops, when a simpler thing is enough, dos and don'ts, and the order that is saved. */
+/* Steps 21 to 24: the way of an alarm as one line with its stops, when a simpler thing is enough, dos and don'ts, and the order that is saved. */
 (function () {
   var k = KIT, S = k.S, t = k.work, W = k.watch, A = k.AL, p = A.p, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, C = k.COL, each = A.each, big = A.big, M = { a: 'middle' }, NAVY = k.NAVY;
 
-  // step 20: a line with stops, from the disk to a person
-  S[20] = function () {
+  // step 21: a line with stops, from the disk to a person
+  S[21] = function () {
     var s = '', Y = [212, 326, 440], XF = [96, 474, 852], WF = [340, 340, 332], c, i, LX = [126, 504], end = 520, H = 92;
     var P1 = 'M126,180 V' + end + ' H455 V180 H504 V440', PATH = P1 + ' V' + end + ' H833 V212 H872', FORK = 'M833,212 V400 H872';
     [['Watch', '@watch', 2], ['Sort', '@sort', 3], ['Call', '@call', 4]].forEach(function (q, i) { s += p('<rect class="hl" x="' + (XF[i] - 7) + '" y="97" width="' + (WF[i] + 14) + '" height="462" rx="22"/><rect class="own" x="' + XF[i] + '" y="104" width="' + WF[i] + '" height="448" rx="16" fill="#F4F7FC" stroke="#C3CDDD" stroke-width="1.8"/>', { on: 0, now: [q[2] + q[1]] }) + p(big(XF[i] + 24, 146, q[0], 30, '#1F4C9A', 'start'), { on: q[2], wait: q[1] }); });
@@ -25,8 +25,8 @@
     }) };
   };
 
-  // step 21: when a simpler thing is enough
-  S[21] = function () {
+  // step 22: when a simpler thing is enough
+  S[22] = function () {
     var s = '', H = 122, y = function (i) { return 104 + i * 138; }, row = function (i, icon, a, b, n, w, nb, simple) { return p('<rect class="hl" x="90" y="' + (y(i) - 6) + '" width="1100" height="' + (H + 12) + '" rx="18"/><rect class="sheet" x="96" y="' + y(i) + '" width="1088" height="' + H + '" rx="13"/>' + k.known(icon, 156, y(i) + H / 2, 70) + text(214, y(i) + 54, a, { s: 'font-size:29px;font-weight:650' }), { on: n, now: [n + w], wait: w }) + p(text(214, y(i) + 91, b, { s: 'font-size:25px;font-weight:500;fill:#46536C' }), { on: n, wait: nb }) + (simple ? A.pill(822, y(i) + 39, 118, 44, 'simpler', 'ok', { on: n, wait: nb }, { z: 22 }) : ''); };
     s += p(big(640, 320, 'Do you need all this?', 54), { on: 1, off: 2, now: [], wait: '@need' }) + p([['cloud', 400], ['prometheus', 560], ['dashboard', 720], ['alarm', 880]].map(function (q) { return k.known(q[0], q[1], 440, 96); }).join(''), { on: 1, off: 2, wait: '@simpler' });
     s += row(0, 'cloud', 'One server', 'The disk alarm of your cloud provider', 2, '@one', '@alarm', 1) + A.ring(1040, y(0) + 61, 1.9, A.OK, { on: 2, wait: '@ring' }) + p(text(1090, y(0) + 70, 'one test', { s: A.b(A.GRN, 22) }), { on: 2, wait: '@time' });
@@ -36,14 +36,14 @@
     return { s: s, dy: 0 };
   };
 
-  // step 22: dos and don'ts
-  S[22] = function () {
+  // step 23: dos and don'ts
+  S[23] = function () {
     return { s: k.dos([['Let each rule ring one time', 'A quiet rule can be a broken rule', 1, '@let', '@because'], ['Copy the names from the exporter', 'The rule itself can be wrong', 2, '@copy', '@because'], ['An absent rule for important numbers', 'No number is not a good number', 3, '@write', '@because']],
       [['Send all alarms to the pager', 'After ten useless calls, nobody listens', 4, '@send', '@after'], ['Write a rule with no time', 'Each short peak calls a person', 5, '@write', '@peak'], ['Delete a rule for planned work', 'A silence ends by itself', 6, '@delete', '@silence']]), dy: 0 };
   };
 
-  // step 23: Friday, then Saturday, and the turn of the viewer
-  S[23] = function () {
+  // step 24: Friday, then Saturday, and the turn of the viewer
+  S[24] = function () {
     var s = '', X = 96, PW = 262, RX = 400, f = { on: 0, off: 3 }, z = function (o) { return Object.assign({ off: 3 }, o); };
     s += p(A.sheet(96, 104, 1088, 538), z({ on: 0 })) + t.who('Leo', 176, 216, 1.3, z({ on: 0, now: ['1@friday', '2@leo'] })) + A.clock(116, 330, 'Fri 15:10', z({ on: 0, now: ['1@friday'] }));
     s += A.disk('d23', 366, 150, 230, 390, z({ on: 0, now: ['1@disk'] }), { on: 1, off: '2@removes', wait: '@almost' }) + A.mark(366, 150, 230, 390, '', z({ on: 0 })) + p(text(481, 574, 'order disk', { a: 'middle', s: 'font-size:27px;font-weight:650' }), z({ on: 0 })) + p(text(481, 617, '9% free', { a: 'middle', s: A.b(A.RED, 26) }), { on: 1, off: '2@removes', wait: '@full' }) + p(text(481, 617, 'has room', { a: 'middle', s: A.b(A.GRN, 26) }), { on: 2, off: 3, wait: '@room' });
