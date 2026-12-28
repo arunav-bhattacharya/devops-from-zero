@@ -9,6 +9,7 @@ A list of small things that are only right at the end. Each one has the lesson t
 - d61, d62: the Playground of Dynatrace, if the owner signs up.
 - Each film: the part `## Film` of its notes lists the movements to look at when the voice is there.
 - New objects for the store `iso-objects`: named in the notes of the films (race of d01, ship of d55, bridge of d40, soup kitchen of d42, camp of d39, cockpit of d23).
+- Signs for Loki, Alloy (d54) and k6 (d77): drawn signs stand there now, not the logos. The same small files from Simple Icons would do.
 - Signs for Datadog and CloudWatch (d71 step 29 has one general sign for them). They need two small files from Simple Icons, or the general sign stays.
 - Idea for the boxes: a click on one line copies only this line. The steps often say "Run the third line", and the Copy button takes the full box.
 - One reading of all 83 scripts only for the language (found by chance: "think the afternoon again" in d83).
