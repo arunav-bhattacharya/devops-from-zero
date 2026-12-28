@@ -1,0 +1,203 @@
+
+#### the task: the first box again, with the folder old and two days
+
+== finished after 133 s
+kind create cluster --name rowboat --config cluster.yaml --wait 90skubectl apply -f \  https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.3/standard-in
+Creating cluster "g-rowboat" ...
+⠈⠁ Ensuring node image (kindest/node:v1.37.0) 🖼️  ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+⠈⠁ Preparing nodes 📦  ⠈⠑ Preparing nodes 📦  ⠈⠱ Preparing nodes 📦  ⠈⡱ Preparing nodes 📦  ⢀⡱ Preparing nodes 📦  ⢄⡱ Preparing nodes 📦  ⢄⡱ Preparing nodes 📦  ⢆⡱ Preparing nod
+⠈⠁ Writing configuration 📜 ⠈⠑ Writing configuration 📜 ⠈⠱ Writing configuration 📜 ⠈⡱ Writing configuration 📜 ⢀⡱ Writing configuration 📜  ✓ Writing configuration 📜
+⠈⠁ Starting control-plane 🕹️ ⠈⠑ Starting control-plane 🕹️ ⠈⠱ Starting control-plane 🕹️ ⠈⡱ Starting control-plane 🕹️ ⢀⡱ Starting control-plane 🕹️ ⢄⡱ Starting control-plane
+⠈⠁ Installing CNI 🔌 ⠈⠑ Installing CNI 🔌 ⠈⠱ Installing CNI 🔌 ⠈⡱ Installing CNI 🔌 ⢀⡱ Installing CNI 🔌 ⢄⡱ Installing CNI 🔌 ⢄⡱ Installing CNI 🔌 ⢆⡱ Installing CNI 🔌 ⢎⡱ Install
+⠈⠁ Installing StorageClass 💾 ⠈⠑ Installing StorageClass 💾 ⠈⠱ Installing StorageClass 💾 ⠈⡱ Installing StorageClass 💾 ⢀⡱ Installing StorageClass 💾 ⢄⡱ Installing StorageClas
+⠈⠁ Waiting ≤ 1m30s for control-plane = Ready ⏳ ⠈⠑ Waiting ≤ 1m30s for control-plane = Ready ⏳ ⠈⠱ Waiting ≤ 1m30s for control-plane = Ready ⏳ ⠈⡱ Waiting ≤ 1m30s for contro
+Set kubectl context to "kind-g-rowboat"
+You can now use your cluster with:
+kubectl cluster-info --context kind-g-rowboat
+Not sure what to do next? 😅  Check out https://kind.sigs.k8s.io/docs/user/quick-start/
+Rendering Linkerd CRDs...
+Next, run `linkerd install | kubectl apply -f -` to install the control plane.
+ca.crt, issuer.crt, issuer.key: good for 2 days
+kubernetes-api
+--------------
+kubernetes-version
+------------------
+linkerd-existence
+-----------------
+linkerd-config
+--------------
+linkerd-identity
+----------------
+‼ trust anchors are valid for at least 60 days
+	* 172539562170082286245385314108401239448081010272 root.linkerd.cluster.local will expire on 2026-12-30T21:23:25Z
+‼ issuer cert is valid for at least 60 days
+linkerd-webhooks-and-apisvc-tls
+-------------------------------
+linkerd-version
+---------------
+‼ cli is up-to-date
+control-plane-version
+---------------------
+‼ control plane is up-to-date
+‼ control plane and cli versions match
+linkerd-control-plane-proxy
+---------------------------
+‼ control plane proxies are up-to-date
+	* linkerd-destination-564bd49f66-48k9l (edge-26.6.3)
+	* linkerd-identity-545f97474d-5l89s (edge-26.6.3)
+	* linkerd-proxy-injector-689967d975-67rnc (edge-26.6.3)
+‼ control plane proxies and cli versions match
+linkerd-extension-checks
+------------------------
+Status check results are √
+namespace/rowboat created
+namespace/rowboat annotated
+Context "kind-g-rowboat" modified.
+configmap/code created
+deployment.apps/app created
+deployment.apps/boats created
+deployment.apps/booking created
+deployment.apps/app condition met
+deployment.apps/boats condition met
+deployment.apps/booking condition met
+deployment.apps/app scaled
+deployment.apps/boats scaled
+deployment.apps/booking scaled
+Waiting for deployment "app" rollout to finish: 1 of 2 updated replicas are available...
+deployment "app" successfully rolled out
+deployment "boats" successfully rolled out
+Waiting for deployment "booking" rollout to finish: 1 of 2 updated replicas are available...
+deployment "booking" successfully rolled out
+Boat rented: boat 7, from version 1
+BOX_END_2
+
+== finished after 39 s
+^[[201~
+$ ./certificates.sh new "1 year"
+cat old/ca.crt new/ca.crt > both.crt
+linkerd upgrade --identity-trust-anchors-file both.crt | kubectl apply -f - | tail -1
+linkerd check | tail -1
+kubectl rollout restart deployment
+kubectl rollout status deployment --timeout=200s
+for i in $(seq 60); do [ $(kubectl get pods --no-headers | wc -l) = 6 ] && break; sleep 2; done; echo "$((i*2)) s until only six Pods are there"
+sort rents.txt | uniq -c
+echo BOX_END_$((1+1))./certificates.sh new "1 year"cat old/ca.crt new/ca.crt > both.crtlinkerd upgrade --identity-trust-anchors-file both.crt | kubectl apply -f - | tail 
+ca.crt, issuer.crt, issuer.key: good for 1 year
+‼ Rotating the trust anchors will affect existing proxies
+See https://linkerd.io/2/tasks/rotating_identity_certificates/ for more information
+Status check results are √
+deployment.apps/app restarted
+deployment.apps/boats restarted
+deployment.apps/booking restarted
+Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+deployment "app" successfully rolled out
+Waiting for deployment "boats" rollout to finish: 1 old replicas are pending termination...
+deployment "boats" successfully rolled out
+Waiting for deployment "booking" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "booking" rollout to finish: 1 old replicas are pending termination...
+deployment "booking" successfully rolled out
+8 s until only six Pods are there
+  46 Boat rented: boat 7, from version 1
+BOX_END_2
+
+== finished after 27 s
+^[[201~
+$ linkerd upgrade --identity-trust-anchors-file both.crt --identity-issuer-certificate-file new/issuer.crt --identity-issuer-key-file new/issuer.key | kubectl apply -f - 
+linkerd check | tail -1
+kubectl rollout restart deployment
+kubectl rollout status deployment --timeout=200s
+for i in $(seq 60); do [ $(kubectl get pods --no-headers | wc -l) = 6 ] && break; sleep 2; done; echo "$((i*2)) s until only six Pods are there"
+sort rents.txt | uniq -c
+echo BOX_END_$((1+1))linkerd upgrade --identity-trust-anchors-file both.crt --identity-issuer-certificate-file new/issuer.crt --identity-issuer-key-file new/issuer.key | 
+‼ Rotating the trust anchors will affect existing proxies
+See https://linkerd.io/2/tasks/rotating_identity_certificates/ for more information
+Status check results are √
+deployment.apps/app restarted
+deployment.apps/boats restarted
+deployment.apps/booking restarted
+Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+deployment "app" successfully rolled out
+deployment "boats" successfully rolled out
+deployment "booking" successfully rolled out
+8 s until only six Pods are there
+  72 Boat rented: boat 7, from version 1
+BOX_END_2
+
+== finished after 89 s
+^[[201~
+$ linkerd upgrade --identity-trust-anchors-file new/ca.crt | kubectl apply -f - | tail -1
+linkerd check | tail -1
+kubectl rollout restart deployment
+kubectl rollout status deployment --timeout=200s
+for i in $(seq 60); do [ $(kubectl get pods --no-headers | wc -l) = 6 ] && break; sleep 2; done; echo "$((i*2)) s until only six Pods are there"
+sort rents.txt | uniq -c
+sleep 15
+sort rents.txt | uniq -c
+linkerd check --proxy | grep -E 'anchor|CA'
+linkerd check --proxy | tail -1
+echo BOX_END_$((1+1))linkerd upgrade --identity-trust-anchors-file new/ca.crt | kubectl apply -f - | tail -1linkerd check | tail -1kubectl rollout restart deploymentkubec
+‼ Rotating the trust anchors will affect existing proxies
+See https://linkerd.io/2/tasks/rotating_identity_certificates/ for more information
+Status check results are √
+deployment.apps/app restarted
+deployment.apps/boats restarted
+deployment.apps/booking restarted
+Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+deployment "app" successfully rolled out
+deployment "boats" successfully rolled out
+deployment "booking" successfully rolled out
+8 s until only six Pods are there
+ 133 Boat rented: boat 7, from version 1
+ 147 Boat rented: boat 7, from version 1
+I1228 14:27:19.484053   84826 warnings.go:107] "Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"
+I1228 14:27:24.982070   85034 warnings.go:107] "Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"
+Status check results are √
+BOX_END_2
+%                                                                                                                                                                         
+
+#### the short way: all at once, with --force and a valid old anchor
+
+== finished after 96 s
+: > rents.txt./certificates.sh other "1 year"linkerd upgrade --identity-trust-anchors-file other/ca.crt --force --identity-issuer-certificate-file other/issuer.crt --iden
+ca.crt, issuer.crt, issuer.key: good for 1 year
+‼ Rotating the trust anchors will affect existing proxies
+See https://linkerd.io/2/tasks/rotating_identity_certificates/ for more information
+Status check results are √
+deployment.apps/app restarted
+deployment.apps/boats restarted
+deployment.apps/booking restarted
+Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+deployment "app" successfully rolled out
+deployment "boats" successfully rolled out
+Waiting for deployment "booking" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "booking" rollout to finish: 1 old replicas are pending termination...
+deployment "booking" successfully rolled out
+8 s until only six Pods are there
+   1   67 Boat rented: boat 7, from version 1
+   1   77 Boat rented: boat 7, from version 1
+BOX_END_2
+
+== finished after 7 s
+^[[201~
+$ kind delete cluster --name rowboat
+echo BOX_END_$((1+1))kind delete cluster --name rowboatecho BOX_END_$((1+1))
+Deleting cluster "g-rowboat" ...
+Deleted nodes: ["g-rowboat-control-plane"]
+BOX_END_2
+end

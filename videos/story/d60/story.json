@@ -222,7 +222,7 @@
    "lines": [
     "But how do you prove a name? Each program can say: I am the app.",
     "So a proxy shows a certificate: a small file with its name, an end date and a signature.",
-    "The signature comes from Linkerd. It looks at the program first, and only then it signs.",
+    "The signature comes from Linkerd. It checks the pass of the Pod from Kubernetes, then it signs.",
     "But a stranger can also write such a file, and put a signature of its own under it.",
     "So the proxy of boats has a new question: which signatures are good?"
    ],
@@ -254,25 +254,27 @@
    "lines": [
     "Each certificate that signs has a secret key. Only this key can make its signatures.",
     "New proxies start on each day. So a key must be in the cluster all the time, and sign.",
-    "If somebody steals the key of the anchor, this person can make each name.",
+    "If somebody steals the key of the anchor, this person can sign a paper with any name.",
     "So the anchor signs only one helper, and then its key goes into a safe place.",
     "The helper stays in the cluster and signs the names. It is called the issuer.",
+    "A thief can take this key too. But you can change an issuer often: the proxies stay as they are.",
     "Now you have a chain: the anchor signs the issuer, and the issuer signs the name of boats."
    ],
    "more": {
     "3": 0.4,
     "5": 0.6,
-    "6": 0.4
+    "6": 0.5,
+    "7": 0.4
    }
   },
   {
    "title": "Why does a certificate end?",
    "picture": "The chain of the last step: three papers. Under each one a line of time. At “one day” the line of the name “boats” is short, and at “renews” a new short line follows it, again and again, with a small circle arrow. At “one year” the lines of issuer and anchor are long, both end at the same mark, and no arrow follows. At “nobody” a red question mark at the end mark. In the last sentence the three lines reach the end mark: anchor red, issuer red, and the short line of “boats” is cut at the same mark, red.",
    "lines": [
-    "Why does such a file have an end at all? Because a thief can steal it.",
-    "With an end date, a stolen file is good for a short time only, and not for all time.",
+    "Why does such a file have an end at all? Because a thief can steal its secret key.",
+    "With an end date, a stolen key is good for a short time only, and not for all time.",
     "The name of a proxy lives for one day. Linkerd makes a new one before the old one ends.",
-    "The anchor and the issuer live for one year, when Linkerd makes them at its install.",
+    "The anchor and the issuer live for one year here. Less is more work, and more helps the thief.",
     "Nobody renews these two for you. This is work of the team.",
     "And no name lives longer than its anchor. On that day, all of them end at the same second."
    ],
@@ -289,7 +291,7 @@
     "When does a proxy look at the date? Not at each call, because this check needs time.",
     "Two proxies first open a line between them, a connection. Then many calls go over this line.",
     "They show their papers only at its start. So an open line can go on after the end.",
-    "In our test, one call each two seconds still arrived, four minutes after the anchor ended.",
+    "In our test, a call each two seconds still arrived, until we stopped, four minutes after the end.",
     "But a line with no calls is closed after a short time, and a new line needs a valid paper.",
     "In the night nobody rented a boat, so all lines were closed. The first guest got the error."
    ],
@@ -349,7 +351,7 @@
     "Third, he starts the three programs again, because a proxy reads its anchor only at its start.",
     "Then he asks for a boat: boat rented. The phone of Nora works again.",
     "Max reads the end date of the new anchor. It ends in one year, on the same day.",
-    "He writes it into the calendar of the team, and a second note two months earlier.",
+    "He writes it into the calendar of the team, and a second note two months earlier, to have time.",
     "Next year, this work comes again. So now Max asks: do we need this mesh at all?"
    ],
    "more": {
@@ -458,7 +460,7 @@
     "So put the calls in order, and take the one in the middle: one millisecond.",
     "This number is the median. Half of the calls are as fast or faster, so it shows a normal call.",
     "But the median hides the twenty, and a person waited for it. So look at the slow end too.",
-    "For many calls, Max takes this limit: only one of one hundred calls needs more time."
+    "The slowest of many can be chance. So he takes this limit: only one of one hundred is slower."
    ],
    "more": {
     "2": 0.4,
@@ -502,8 +504,8 @@
    "title": "The cost that no command shows",
    "picture": "A calendar of one year, twelve fields. At “new version” small blue marks come in many of the fields; at one of them the three Pods start again. At “two dates” two red-ringed days for anchor and issuer. At “fault” one long way of a call with five places, and a question mark at each: app, proxy, proxy, boats, control plane. At “name” an empty name sign “owner of the mesh: ?”, which stays empty.",
    "lines": [
-    "The third cost is the time of people, and it is the largest one.",
-    "Linkerd has a new version nearly each week. After an update, each Pod must start again.",
+    "The third cost is the time of people, and for a small team it is the largest one.",
+    "Linkerd has a new version nearly each week. A proxy gets it only when its Pod starts again.",
     "The certificates have their dates, and somebody must know how to change them.",
     "And in each fault, two more programs stand on the way. This Sunday showed it.",
     "So a mesh needs an owner: a person with a name, and a second one for the holidays."
@@ -548,8 +550,8 @@
    "title": "Two small things stay",
    "picture": "The two weights of the opening come, one after the other, each with its real lines. At “time limit” the editor with two lines of rowboat.py: LIMIT = 2 and return urlopen(url, timeout=LIMIT)... At “network policy” the real file networkpolicy.yaml, shortened: podSelector with values: [boats, booking], from: app: app. Then the terminal: `kubectl apply -f networkpolicy.yaml`, `curl localhost:8600/rent` with “Boat rented: ...” green, then booking asks boats (the command in two lines), and the last real line “urllib.error.URLError: <urlopen error timed out>”, with a closed gate between booking and boats, green, because this is wanted.",
    "lines": [
-    "Is Rowboat open to each fault now? No. Two small things stay, and they need no care.",
-    "The first is in the code: a time limit. Each call waits two seconds, and then it gives up.",
+    "Is Rowboat open to each fault now? No. Two small things stay, and they have no end date.",
+    "First, a time limit in the code: a call gives up after two seconds. Good ones need milliseconds.",
     "The second is a network policy: a list in Kubernetes that says which Pods may call.",
     "Only the app may call boats and booking. Max tests it, and the app still gets its boat.",
     "Then booking asks boats. It has no business there, so no answer comes. The list works.",
@@ -569,7 +571,7 @@
     "A customer or a law asks for encryption and a proven name for each call inside.",
     "Or many teams write in many languages, and each one builds the same protection again.",
     "Then one mesh is less work than forty small solutions, and a person can look after it.",
-    "Begin with one namespace. Measure before and after, and go on only when a number gets better."
+    "Begin with one namespace. Measure before and after, and go on only when your problem gets smaller."
    ],
    "more": {
     "4": 0.4,
@@ -586,7 +588,7 @@
     "Measure on your own machines, because the numbers of others come from other machines.",
     "Do not take a mesh because large companies have one. They have the large crossing.",
     "Do not start all Pods again when certificates ended. New Pods get no name, and wait.",
-    "And do not use the short install for a real system before you know who renews its anchor."
+    "And do not let the install make your anchor, because then its key stays in the cluster."
    ]
   },
   {
@@ -597,7 +599,7 @@
     "Three programs talk to each other, with a time limit and a short list of callers.",
     "A mesh is a good tool, but it costs time, memory and care. So take it for a real problem.",
     "Now it is your turn. Which tool at your work made its own certificates?",
-    "Start its check today, and write the last day of each certificate into your calendar."
+    "Find its end dates today, and write the last day of each certificate into your calendar."
    ]
   }
  ]

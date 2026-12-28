@@ -39,7 +39,23 @@ $ kubectl logs deploy/app -c linkerd-proxy | grep -m1 expired
 ... error=invalid peer certificate: certificate expired: ...
 ```
 
-To see this fault yourself, you do not wait for one year. The script `certificates.sh` makes a trust anchor that ends after a time that you choose. We take 20 minutes."""
+To see this fault yourself, you do not wait for one year. The script `certificates.sh` makes a trust anchor that ends after a time that you choose. We take 20 minutes: this is enough time for the first two boxes, and you do not wait long for the end.
+
+Look at your version of `linkerd` before you start. This lab ran with version 2.20:
+
+```text
+$ linkerd version --client
+Client version: version-2.20
+```
+
+Homebrew always gives you the newest version, and a newer one can need other settings. In this case, take exactly the release of this lab. This is the installer from the documentation of Linkerd, with a fixed version:
+
+```bash
+$ curl --proto '=https' --tlsv1.2 -sSfL \\
+    https://run.linkerd.io/install-edge \\
+    | LINKERD2_VERSION=edge-26.6.3 sh
+$ export PATH=$HOME/.linkerd2/bin:$PATH
+```"""
 
 S1 = """Read a chain of certificates from the bottom to the top: who signed this one, and when does it end?
 
@@ -58,13 +74,13 @@ $ linkerd identity -l app=boats | grep -oE '(Issuer|Not|Subject:).*'
 | Issuer | The trust anchor | 365 days | Your team |
 | Trust anchor | Itself: nobody stands above it | 365 days | Your team |
 
-The two lives of 365 days come from the short install, `linkerd install` with no files of your own. You can give Linkerd your own files, with a longer or a shorter life. This is what the lab does.
+The two lives of 365 days come from the short install, `linkerd install` with no files of your own. This install makes only one file for the two jobs: it is the anchor and the issuer. So the key of the anchor is in the cluster, and a thief who takes it can sign any name. Give Linkerd your own two files, as the lab does. Then the key of the anchor can stay outside, and you choose how long each file lives.
 
 The paper above comes from a mesh with an anchor for one year, so the name lives for one day. In your lab, the anchor ends after 20 minutes, and `Not After` of the name shows the same second. Linkerd never signs a name that lives longer than the paper above it.
 
 Three more papers have an end after 365 days: those of the small web services with which Kubernetes asks Linkerd about new Pods. `linkerd check` shows them in the part `linkerd-webhooks-and-apisvc-tls`.
 
-Where is the secret key of the anchor? In the lab, the script throws it away. In a company, keep it outside the cluster, for example in the vault for passwords. With it, you can sign a new issuer, and no proxy needs a new anchor."""
+Where is the secret key of the anchor? In the lab, the script throws it away. In a company, keep it outside the cluster, for example in the vault for passwords. With it, you can sign a new issuer, and no proxy needs a new anchor. A stolen key of the issuer is good until the issuer ends. So give the issuer a shorter life than the anchor, and change it often."""
 
 S2 = """Do not start Pods again when the certificates of a mesh ended. Make new papers first, and start the Pods after that.
 
@@ -94,7 +110,7 @@ The *trust bundle* is the list of the anchors that a proxy believes. The refusal
 
 How do you change an anchor with no pause? Do it before the end. A bundle can have two anchors, the old one and the new one. You try this in the task of this lesson.
 
-Set two dates for each anchor in the calendar: 60 days before the end, and 30 days before the end. And let a machine look too: a job that runs `linkerd check` each day sees the warning, and it can send a message."""
+Set two dates for each anchor in the calendar: 60 days and 30 days before the end. On the first one, Linkerd begins to warn. The second one is for the case that nobody did the work. And let a machine look too: a job that runs `linkerd check` each day sees the warning, and it can send a message."""
 
 S3 = """Choose a mesh by the place of its proxies, by what it can do, and by the work that it gives you.
 
@@ -115,7 +131,7 @@ S3 = """Choose a mesh by the place of its proxies, by what it can do, and by the
 
 The build of Buoyant also needs a license key. This lab uses the edge release of version 2.20. Its name is `edge-26.6.3`, and it stands in `linkerd-values.yaml`. Without this file, the program `linkerd` from Homebrew asks for images with the name `version-2.20`. Nobody publishes them for free, so no Pod starts.
 
-**One route for all.** The Gateway API is a family of Kubernetes files that say where calls go. Its first files were for the entrance of a cluster, and the project GAMMA made them good for calls inside too:
+**One route for all.** The Gateway API is a family of Kubernetes files that say where calls go. Its first files were for the entrance of a cluster, and the project GAMMA made them good for calls inside too. The long name is *Gateway API for Mesh Management and Administration*. This is the route of Max:
 
 ```yaml httproute-canary.yaml:8
 """ + f("httproute-canary.yaml") + """
@@ -161,13 +177,13 @@ S5 = """Write down the problem before you look at a tool. If no line of this tab
 | A new version for a few customers | Your entrance can share the calls | The new version is deep inside |
 | Nobody sees slow calls | Metrics and traces from the app | Many apps that nobody can change |
 
-Rowboat needs the first two. The time limit was there already, and the network policy is this file:
+Rowboat needs the first two. The time limit was there already, and it is two seconds. A good call needs some milliseconds, so the limit stops only calls that hang. A longer limit lets Nora wait longer for the same error. The network policy is this file:
 
 ```yaml networkpolicy.yaml:7
 """ + f("networkpolicy.yaml") + """
 ```
 
-`podSelector` says whom the list protects, `from` says who may call. The network plugin of the cluster enforces it. The one in kind does. Test it in your cluster, because a plugin that does not know such lists gives no error.
+`podSelector` says whom the list protects: here `boats` and `booking`. `from` says who may call: only `app`. The network plugin of the cluster enforces it. The one in kind does. Test it in your cluster, because a plugin that does not know such lists gives no error.
 
 How do you take a mesh out? First take the mark from the namespace, and start the programs again. Then remove the control plane. When you ask `linkerd uninstall` too early, @UNINST@
 
@@ -183,7 +199,7 @@ S6 = """Begin with one namespace, and add one thing at a time. Then each number 
 | 4 | Put one namespace into the mesh | The slow end is still fine for you |
 | 5 | Add rules, one after the other | Each rule has a test that must fail |
 
-What if the number does not get better? Then take the mesh out again. This is a good result: you know it now, and it did cost you some days and not some years.
+What if the number does not get better? Then take the mesh out again. This is a good result: you know it now, and it cost you some days and not some years.
 
 A mesh also cannot do some things. It does not make a slow database fast. It does not see a wrong price in an order. And it does not know if a caller with a good name has a good reason."""
 
@@ -227,7 +243,7 @@ T4 = step("Measure your own hop", 6,
      "Run the next command. It measures 2,000 calls with no proxy.",
      "Run the next command. It measures 2,000 calls with two proxies. Then do the two commands two more times.",
      "Run the last command. It asks the machine of the cluster for the memory of each container: `web` is a program, and `linkerd-proxy` is a proxy."],
-    "Each measurement prints one line with the median and the slow end. The numbers with the mesh are larger. How much depends on your laptop and on the other programs that run. In the column `MEM`, a proxy has less than the program beside it.",
+    "Each measurement prints one line with the median and the slow end. Mostly, the numbers with the mesh are larger. How much depends on your laptop and on the other programs that run. In the column `MEM`, a proxy has less than the program beside it.",
     "kubectl create namespace bare\nsed 's/type: NodePort/type: ClusterIP/; s/, nodePort: 30600//' rowboat.yaml \\\n  | kubectl apply -n bare -f -\nkubectl wait -n bare --for=condition=Available deployment --all --timeout=180s\nsleep 10\nkubectl exec -i -n bare deploy/app -- \\\n  python - http://boats/free 2000 < measure.py\nkubectl exec -i deploy/app -c web -- \\\n  python - http://boats/free 2000 < measure.py\ndocker exec rowboat-control-plane crictl stats \\\n  | grep -E 'NAME|web|proxy'")
 T5 = step("Take the mesh out, and keep two small things", 6,
     ["Run the first three commands. They delete the mark of the namespace, and they start the programs again. The dash at the end of the first command means: delete.",
@@ -300,7 +316,7 @@ L = {
         "rows": [["Who signed it?", "It signed itself", "The trust anchor", "The issuer"],
                  ["Where is its key?", "In a safe, not in the cluster", "In the cluster", "Only in the proxy"],
                  ["How long does it live?", "365 days, or as you choose", "365 days, or as you choose", "24 hours"],
-                 ["What if somebody steals it?", "All proxies need a new anchor", "You sign a new issuer", "It ends in one day"]],
+                 ["What if somebody steals its key?", "All proxies need a new anchor", "It is good until the issuer ends. So choose a short life", "It is good for one day at most"]],
         "note": "The lives are the normal values of Linkerd, from its documentation."},
     "worked": {
         "title": "Decide for three companies",
@@ -314,14 +330,15 @@ L = {
     "lab": {
         "title": "Change the anchor with no pause", "minutes": 30,
         "files": ["labs/rowboat/certificates.sh", "labs/rowboat/rowboat.yaml", "labs/rowboat/linkerd-values.yaml"],
-        "run": "./certificates.sh old \"2 days\"\nlinkerd install --values linkerd-values.yaml \\\n" + FILES("old") + " \\\n  | kubectl apply -f -\nkubectl scale deployment --all --replicas=2\nwhile sleep 1; do curl -s localhost:8600/rent; done",
-        "steps": ["Build the lab again as in the first box, but with the folder `old` and a life of two days. Start two copies of each program. Let the last command run in a second terminal: it rents a boat each second.",
+        "run": T0["code"]["src"].replace('certs "20 minutes"', 'old "2 days"').replace("certs/", "old/").replace("kubectl get pods\ncurl", "kubectl scale deployment --all --replicas=2\nkubectl rollout status deployment --timeout=180s\ncurl"),
+        "steps": ["Run the box. It builds the lab again, with a life of two days and two copies of each program. Then rent a boat each second in a second terminal: `while sleep 1; do curl -s localhost:8600/rent; done`.",
                   "Make new files in the folder `new`. Then put the two anchors into one file: `cat old/ca.crt new/ca.crt > both.crt`.",
-                  "Give Linkerd only this bundle: `linkerd upgrade --identity-trust-anchors-file both.crt | kubectl apply -f -`. Start the programs again. Now each proxy believes both anchors.",
-                  "Give Linkerd the new issuer with its key, and the same bundle. Start the programs again.",
+                  "Give Linkerd only this bundle: `linkerd upgrade --identity-trust-anchors-file both.crt | kubectl apply -f -`. Start the programs again, and wait until `kubectl get pods` shows only the six new Pods. Now each proxy believes both anchors.",
+                  "Give Linkerd the new issuer with its key, and the same bundle. Start the programs again, and wait for the six new Pods.",
                   "Give Linkerd only `new/ca.crt` as its anchor, and start the programs again. Count the errors in the second terminal. Then remove the cluster with `kind delete cluster --name rowboat`, and delete the folders `old`, `new` and `certs`."],
-        "hints": ["You need no `--force`. When Linkerd refuses, some Pods still have an older bundle.",
-                  "After each upgrade, wait with `linkerd check` before you start the programs again.",
+        "hints": ["For step 4, give `linkerd upgrade` three files: `both.crt` with `--identity-trust-anchors-file`, and the two new issuer files with the names of the box.",
+                  "You need no `--force`. When Linkerd refuses, some old Pods are still there. They stay for some seconds after a restart, so wait and try again.",
+                  "Ctrl+C stops the second terminal. After each upgrade, wait with `linkerd check` before you start the programs again.",
                   "Two copies are necessary, because a program with one copy can have a short gap at each restart."],
         "done_when": "`linkerd check --proxy` has no line about a wrong anchor, and the new end date is in one year. Also, @ROTDONE@"},
     "drill": {
@@ -373,7 +390,7 @@ L = {
         "answer": "Maybe the trust anchor of the mesh ended. The programs are healthy, so the Pods are green. Proxies show their certificates only when they open a line, so lines from before the end still work, and new lines fail. The check of the mesh shows the end date, and the log of a proxy says that a certificate expired. My friend must not start the Pods again now, because new Pods get no name. First come a new anchor and a new issuer, then the restart."},
     "interview": [
         {"q": "Why does a mesh use a trust anchor and an issuer, and not one certificate?",
-         "a": "New proxies need signatures all the time, so a key must be in the cluster. If this is the key of the anchor and somebody steals it, all proxies need a new anchor. With an issuer, the key of the anchor can stay outside. When the issuer is stolen, I sign a new one, and the anchor in the proxies stays."},
+         "a": "New proxies need signatures all the time, so a key must be in the cluster. If this is the key of the anchor and somebody steals it, all proxies need a new anchor. With an issuer, the key of the anchor can stay outside. I give the issuer a short life and change it often. So a stolen one is soon too old, and the anchor in the proxies stays."},
         {"q": "How do you measure what a mesh costs?",
          "a": "I send the same calls with and without the mesh, on the same machine, some times in turns. I compare the median and the p99, because the average hides both. Then I read the memory of an idle proxy and multiply it by the number of Pods. At last, I count the hours of people for updates, certificates and incidents."},
         {"q": "When do you say no to a service mesh?",
@@ -393,7 +410,7 @@ linkerd diagnostics proxy-metrics deploy/boats \\
 
 The value is a time in seconds since the start of 1970. In a healthy mesh, it is always some hours in the future. When it comes near to the present, Linkerd does not renew the names any more. An alarm on this number rings before the customers feel it.
 
-For a test, we also installed Linkerd with no files of our own. Its anchor, and the papers of its three webhooks, had an end 365 days later. So a team that never looks loses all of them on the same day.
+For a test, we also installed Linkerd with no files of our own. Its one certificate, which is anchor and issuer, and the papers of its three webhooks, had an end 365 days later. So a team that never looks loses all of them on the same day.
 
 @FORTY@"""},
     "sources": [

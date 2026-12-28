@@ -1,0 +1,278 @@
+
+#### box 1: Build a mesh with a short life
+
+== finished after 161 s
+kind create cluster --name rowboat --config cluster.yaml --wait 90skubectl apply -f \  https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.3/standard-in
+Creating cluster "g-rowboat" ...
+⠈⠁ Preparing nodes 📦  ⠈⠑ Preparing nodes 📦  ⠈⠱ Preparing nodes 📦  ⠈⡱ Preparing nodes 📦  ⢀⡱ Preparing nodes 📦  ⢄⡱ Preparing nodes 📦  ⢄⡱ Preparing nodes 📦  ⢆⡱ Preparing nod
+⠈⠁ Writing configuration 📜 ⠈⠑ Writing configuration 📜 ⠈⠱ Writing configuration 📜 ⠈⡱ Writing configuration 📜 ⢀⡱ Writing configuration 📜 ⢄⡱ Writing configuration 📜 ⢄⡱ Writi
+⠈⠁ Starting control-plane 🕹️ ⠈⠑ Starting control-plane 🕹️ ⠈⠱ Starting control-plane 🕹️ ⠈⡱ Starting control-plane 🕹️ ⢀⡱ Starting control-plane 🕹️ ⢄⡱ Starting control-plane
+⠈⠁ Installing CNI 🔌 ⠈⠑ Installing CNI 🔌 ⠈⠱ Installing CNI 🔌 ⠈⡱ Installing CNI 🔌 ⢀⡱ Installing CNI 🔌 ⢄⡱ Installing CNI 🔌 ⢄⡱ Installing CNI 🔌 ⢆⡱ Installing CNI 🔌 ⢎⡱ Install
+⠈⠁ Installing StorageClass 💾 ⠈⠑ Installing StorageClass 💾 ⠈⠱ Installing StorageClass 💾 ⠈⡱ Installing StorageClass 💾 ⢀⡱ Installing StorageClass 💾 ⢄⡱ Installing StorageClas
+⠈⠁ Waiting ≤ 1m30s for control-plane = Ready ⏳ ⠈⠑ Waiting ≤ 1m30s for control-plane = Ready ⏳ ⠈⠱ Waiting ≤ 1m30s for control-plane = Ready ⏳ ⠈⡱ Waiting ≤ 1m30s for contro
+Set kubectl context to "kind-g-rowboat"
+You can now use your cluster with:
+kubectl cluster-info --context kind-g-rowboat
+Have a nice day! 👋
+Rendering Linkerd CRDs...
+Next, run `linkerd install | kubectl apply -f -` to install the control plane.
+ca.crt, issuer.crt, issuer.key: good for 8 minutes
+kubernetes-api
+--------------
+kubernetes-version
+------------------
+linkerd-existence
+-----------------
+linkerd-config
+--------------
+linkerd-identity
+----------------
+‼ trust anchors are valid for at least 60 days
+	* 183478836616369959147960557603193477333656295799 root.linkerd.cluster.local will expire on 2026-12-28T21:01:42Z
+‼ issuer cert is valid for at least 60 days
+linkerd-webhooks-and-apisvc-tls
+-------------------------------
+linkerd-version
+---------------
+‼ cli is up-to-date
+control-plane-version
+---------------------
+‼ control plane is up-to-date
+‼ control plane and cli versions match
+linkerd-control-plane-proxy
+---------------------------
+‼ control plane proxies are up-to-date
+	* linkerd-destination-854968db58-92g86 (edge-26.6.3)
+	* linkerd-identity-5fd4d69cbf-7g7bj (edge-26.6.3)
+	* linkerd-proxy-injector-7c88745c7d-vbqjx (edge-26.6.3)
+‼ control plane proxies and cli versions match
+linkerd-extension-checks
+------------------------
+Status check results are √
+namespace/rowboat created
+namespace/rowboat annotated
+Context "kind-g-rowboat" modified.
+configmap/code created
+deployment.apps/app created
+deployment.apps/boats created
+deployment.apps/booking created
+deployment.apps/app condition met
+deployment.apps/boats condition met
+deployment.apps/booking condition met
+NAME                       READY   STATUS    RESTARTS   AGE
+app-57c5bb645f-4cghs       2/2     Running   0          13s
+boats-7bb899bb59-fdbgz     2/2     Running   0          13s
+booking-59b778cf75-h9dhh   2/2     Running   0          12s
+Boat rented: boat 7, from version 1
+BOX_END_2
+
+#### box 2: Follow a name up to the anchor
+
+== finished after 1 s
+^[[201~
+$ linkerd identity -l app=boats | grep -oE '(Issuer|Not|Subject:).*'
+openssl x509 -noout -subject -issuer -enddate -in certs/issuer.crt
+openssl x509 -noout -subject -issuer -enddate -in certs/ca.crt
+date -u
+echo BOX_END_$((1+1))linkerd identity -l app=boats | grep -oE '(Issuer|Not|Subject:).*'openssl x509 -noout -subject -issuer -enddate -in certs/issuer.crtopenssl x509 -noo
+Issuer: CN=identity.linkerd.cluster.local
+Not Before: Dec 28 20:54:26 2026 UTC
+Not After : Dec 28 21:01:42 2026 UTC
+Subject: CN=boats.rowboat.serviceaccount.identity.linkerd.cluster.local
+subject=CN=identity.linkerd.cluster.local
+issuer=CN=root.linkerd.cluster.local
+notAfter=Dec 28 21:01:42 2026 GMT
+subject=CN=root.linkerd.cluster.local
+issuer=CN=root.linkerd.cluster.local
+notAfter=Dec 28 21:01:42 2026 GMT
+Mon Dec 28 20:54:58 UTC 2026
+BOX_END_2
+
+[wait 438 s: until one minute after the end]
+
+#### box 3: Wait for the end, and repair it
+
+== finished after 94 s
+^[[201~
+$ kubectl get pods
+curl localhost:8600/rent
+linkerd check
+kubectl rollout restart deployment/boats; sleep 20
+kubectl get pods
+./certificates.sh new "1 year"
+linkerd upgrade --force \
+  --identity-trust-anchors-file new/ca.crt \
+  --identity-issuer-certificate-file new/issuer.crt \
+  --identity-issuer-key-file new/issuer.key \
+  | kubectl apply -f -
+linkerd check
+kubectl rollout restart deployment
+kubectl rollout status deployment --timeout=180s; sleep 10
+curl localhost:8600/rent
+openssl x509 -noout -enddate -in new/ca.crt
+echo BOX_END_$((1+1))kubectl get podscurl localhost:8600/rentlinkerd checkkubectl rollout restart deployment/boats; sleep 20kubectl get pods./certificates.sh new "1 year"
+NAME                       READY   STATUS    RESTARTS   AGE
+app-57c5bb645f-4cghs       2/2     Running   0          7m34s
+boats-7bb899bb59-fdbgz     2/2     Running   0          7m34s
+booking-59b778cf75-h9dhh   2/2     Running   0          7m33s
+Sorry, no boats now
+kubernetes-api
+--------------
+kubernetes-version
+------------------
+linkerd-existence
+-----------------
+linkerd-config
+--------------
+linkerd-identity
+----------------
+× trust anchors are within their validity period
+	* 183478836616369959147960557603193477333656295799 root.linkerd.cluster.local not valid anymore. Expired on 2026-12-28T21:01:42Z
+Status check results are ×
+deployment.apps/boats restarted
+NAME                       READY   STATUS     RESTARTS   AGE
+app-57c5bb645f-4cghs       2/2     Running    0          8m
+boats-594cc54768-qk9r7     0/2     Init:1/2   0          20s
+boats-7bb899bb59-fdbgz     2/2     Running    0          8m
+booking-59b778cf75-h9dhh   2/2     Running    0          7m59s
+ca.crt, issuer.crt, issuer.key: good for 1 year
+‼ Rotating the trust anchors will affect existing proxies
+See https://linkerd.io/2/tasks/rotating_identity_certificates/ for more information
+kubernetes-api
+--------------
+kubernetes-version
+------------------
+linkerd-existence
+-----------------
+linkerd-config
+--------------
+linkerd-identity
+----------------
+linkerd-webhooks-and-apisvc-tls
+-------------------------------
+linkerd-version
+---------------
+‼ cli is up-to-date
+control-plane-version
+---------------------
+‼ control plane is up-to-date
+‼ control plane and cli versions match
+linkerd-control-plane-proxy
+---------------------------
+‼ control plane proxies are up-to-date
+	* linkerd-destination-85f54f467d-dzlx5 (edge-26.6.3)
+	* linkerd-identity-675f8b6d66-bzmg6 (edge-26.6.3)
+	* linkerd-proxy-injector-c6494d687-4fjlx (edge-26.6.3)
+‼ control plane proxies and cli versions match
+linkerd-extension-checks
+------------------------
+Status check results are √
+deployment.apps/app restarted
+deployment.apps/boats restarted
+deployment.apps/booking restarted
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+deployment "app" successfully rolled out
+Waiting for deployment "boats" rollout to finish: 1 old replicas are pending termination...
+deployment "boats" successfully rolled out
+deployment "booking" successfully rolled out
+Boat rented: boat 7, from version 1
+notAfter=Dec 28 21:02:45 2027 GMT
+BOX_END_2
+
+#### box 4: Send ten of one hundred calls to version 2
+
+== finished after 30 s
+^[[201~
+$ kubectl apply -f boats-v2.yaml
+kubectl rollout status deployment/boats-v2
+for i in $(seq 100); do curl -s localhost:8600/rent; done \
+  | sort | uniq -c
+kubectl apply -f httproute-canary.yaml; sleep 5
+for i in $(seq 100); do curl -s localhost:8600/rent; done \
+  | sort | uniq -c
+kubectl delete -f httproute-canary.yaml -f boats-v2.yaml
+echo BOX_END_$((1+1))kubectl apply -f boats-v2.yamlkubectl rollout status deployment/boats-v2for i in $(seq 100); do curl -s localhost:8600/rent; done \  | sort | uniq -c
+deployment.apps/boats-v2 created
+Waiting for deployment "boats-v2" rollout to finish: 0 of 1 updated replicas are available...
+deployment "boats-v2" successfully rolled out
+ 100 Boat rented: boat 7, from version 1
+httproute.gateway.networking.k8s.io/boats-canary created
+  95 Boat rented: boat 7, from version 1
+   5 Boat rented: boat 7, from version 2
+httproute.gateway.networking.k8s.io "boats-canary" deleted from rowboat namespace
+deployment.apps "boats-v2" deleted from rowboat namespace
+BOX_END_2
+
+#### box 5: Measure your own hop
+
+== finished after 38 s
+^[[201~
+$ kubectl create namespace bare
+sed 's/type: NodePort/type: ClusterIP/; s/, nodePort: 30600//' rowboat.yaml \
+  | kubectl apply -n bare -f -
+kubectl wait -n bare --for=condition=Available deployment --all --timeout=180s
+sleep 10
+kubectl exec -i -n bare deploy/app -- \
+  python - http://boats/free 2000 < measure.py
+kubectl exec -i deploy/app -c web -- \
+  python - http://boats/free 2000 < measure.py
+docker exec rowboat-control-plane crictl stats \
+  | grep -E 'NAME|web|proxy'
+echo BOX_END_$((1+1))kubectl create namespace baresed 's/type: NodePort/type: ClusterIP/; s/, nodePort: 30600//' rowboat.yaml \  | kubectl apply -n bare -f -kubectl wait 
+namespace/bare created
+configmap/code created
+deployment.apps/app created
+deployment.apps/boats created
+deployment.apps/booking created
+deployment.apps/app condition met
+deployment.apps/boats condition met
+deployment.apps/booking condition met
+2000 calls: median 1.76 ms, slowest 1 percent from 8.20 ms
+2000 calls: median 3.06 ms, slowest 1 percent from 23.42 ms
+CONTAINER           NAME                      CPU %               MEM                 DISK                INODES              SWAP
+1c268d145ad6d       web                       0.01                16.44MB             2.064MB             97                  0B
+399c0bdee223b       web                       0.01                17.8MB              2.064MB             97                  0B
+3aa7607d439eb       linkerd-proxy             0.04                4.407MB             45.06kB             13                  0B
+3f6f0f1fc5fd0       web                       0.01                17.25MB             2.064MB             97                  0B
+42cecd1068160       linkerd-proxy             0.13                4.334MB             36.86kB             11                  0B
+4accf5ea2e5e4       kube-proxy                0.00                21.58MB             69.63kB             25                  0B
+6f029b1838d45       linkerd-proxy             0.03                5.554MB             45.06kB             13                  0B
+7b767d1b293b8       web                       0.00                17.18MB             2.064MB             97                  0B
+822d92c6f14ea       linkerd-proxy             0.10                4.415MB             36.86kB             11                  0B
+88f03e2f2c0b3       proxy-injector            0.00                20.41MB             65.54kB             19                  0B
+914267c6e5e43       linkerd-proxy             0.24                6.038MB             36.86kB             11                  0B
+9308337291b88       linkerd-proxy             0.06                5.685MB             45.06kB             13                  0B
+d574971d18349       web                       0.05                19.78MB             2.064MB             97                  0B
+e56e43bc726df       web                       0.01                16.58MB             2.064MB             97                  0B
+BOX_END_2
+%                                                                                                                                                                         
+
+#### box 6: Take the mesh out, and keep two small things
+
+== finished after 70 s
+kubectl annotate namespace rowboat linkerd.io/inject-kubectl rollout restart deploymentkubectl rollout status deployment --timeout=180s; sleep 30linkerd uninstall | kubec
+namespace/rowboat annotated
+deployment.apps/app restarted
+deployment.apps/boats restarted
+deployment.apps/booking restarted
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+deployment "app" successfully rolled out
+deployment "boats" successfully rolled out
+deployment "booking" successfully rolled out
+namespace "linkerd" deleted
+Boat rented: boat 7, from version 1
+boat 7, from version 1
+networkpolicy.networking.k8s.io/only-the-app created
+Boat rented: boat 7, from version 1
+Traceback (most recent call last):
+TimeoutError: timed out
+During handling of the above exception, another exception occurred:
+Traceback (most recent call last):
+urllib.error.URLError: <urlopen error timed out>
+command terminated with exit code 1
+Deleting cluster "g-rowboat" ...
+Deleted nodes: ["g-rowboat-control-plane"]
+BOX_END_2
+end of the boxes (the task: paste-task.log)

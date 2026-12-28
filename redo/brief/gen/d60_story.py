@@ -75,7 +75,7 @@ step("Each program can say: I am the app",
      "The proxy of boats as a door, from the front. Two callers come: the app (orange) and a grey box “?”. Both have a sign “I am the app”. At “certificate” the app gets a paper with three fields that come at their words: name “app”, end “tomorrow”, signature (a blue seal). At “stranger” the grey box gets a paper with the same name and a seal in another colour. At the last sentence both papers lie beside each other under the question “Which seal is good?”.",
      "But how do you prove a name? Each program can say: I am the app.",
      "So a proxy shows a certificate: a small file with its name, an end date and a signature.",
-     "The signature comes from Linkerd. It looks at the program first, and only then it signs.",
+     "The signature comes from Linkerd. It checks the pass of the Pod from Kubernetes, then it signs.",
      "But a stranger can also write such a file, and put a signature of its own under it.",
      "So the proxy of boats has a new question: which signatures are good?",
      more={2: .5, 4: .4})
@@ -92,17 +92,18 @@ step("Why two files, and not one?",
      "Left a cluster frame, right a safe. The trust anchor stands with a key (gold) in the cluster. At “each day” three new proxies come and get their names, the key signs. At “steals” a grey hand takes the key, and grey papers “app”, “boats”, “booking” come out of it, red. Then back: at “only one helper” the anchor signs one paper “issuer” with a small key of its own, and at “safe” the gold key goes into the safe, the door closes, green. The small key signs the names of new proxies. At “chain” three papers stand in a row with two arrows: trust anchor, issuer, name “boats”.",
      "Each certificate that signs has a secret key. Only this key can make its signatures.",
      "New proxies start on each day. So a key must be in the cluster all the time, and sign.",
-     "If somebody steals the key of the anchor, this person can make each name.",
+     "If somebody steals the key of the anchor, this person can sign a paper with any name.",
      "So the anchor signs only one helper, and then its key goes into a safe place.",
      "The helper stays in the cluster and signs the names. It is called the issuer.",
+     "A thief can take this key too. But you can change an issuer often: the proxies stay as they are.",
      "Now you have a chain: the anchor signs the issuer, and the issuer signs the name of boats.",
-     more={3: .4, 5: .6, 6: .4})
+     more={3: .4, 5: .6, 6: .5, 7: .4})
 step("Why does a certificate end?",
      "The chain of the last step: three papers. Under each one a line of time. At “one day” the line of the name “boats” is short, and at “renews” a new short line follows it, again and again, with a small circle arrow. At “one year” the lines of issuer and anchor are long, both end at the same mark, and no arrow follows. At “nobody” a red question mark at the end mark. In the last sentence the three lines reach the end mark: anchor red, issuer red, and the short line of “boats” is cut at the same mark, red.",
-     "Why does such a file have an end at all? Because a thief can steal it.",
-     "With an end date, a stolen file is good for a short time only, and not for all time.",
+     "Why does such a file have an end at all? Because a thief can steal its secret key.",
+     "With an end date, a stolen key is good for a short time only, and not for all time.",
      "The name of a proxy lives for one day. Linkerd makes a new one before the old one ends.",
-     "The anchor and the issuer live for one year, when Linkerd makes them at its install.",
+     "The anchor and the issuer live for one year here. Less is more work, and more helps the thief.",
      "Nobody renews these two for you. This is work of the team.",
      "And no name lives longer than its anchor. On that day, all of them end at the same second.",
      more={3: .4, 5: .5, 6: .5})
@@ -111,7 +112,7 @@ step("Some calls still work. Why?",
      "When does a proxy look at the date? Not at each call, because this check needs time.",
      "Two proxies first open a line between them, a connection. Then many calls go over this line.",
      "They show their papers only at its start. So an open line can go on after the end.",
-     "In our test, one call each two seconds still arrived, four minutes after the anchor ended.",
+     "In our test, a call each two seconds still arrived, until we stopped, four minutes after the end.",
      "But a line with no calls is closed after a short time, and a new line needs a valid paper.",
      "In the night nobody rented a boat, so all lines were closed. The first guest got the error.",
      more={2: .5, 3: .6, 5: .4})
@@ -143,7 +144,7 @@ step("A boat again",
      "Third, he starts the three programs again, because a proxy reads its anchor only at its start.",
      "Then he asks for a boat: boat rented. The phone of Nora works again.",
      "Max reads the end date of the new anchor. It ends in one year, on the same day.",
-     "He writes it into the calendar of the team, and a second note two months earlier.",
+     "He writes it into the calendar of the team, and a second note two months earlier, to have time.",
      "Next year, this work comes again. So now Max asks: do we need this mesh at all?",
      more={2: .5, 5: .4})
 step("Where can a proxy stand?",
@@ -203,7 +204,7 @@ step("Which number is true for many calls?",
      "So put the calls in order, and take the one in the middle: one millisecond.",
      "This number is the median. Half of the calls are as fast or faster, so it shows a normal call.",
      "But the median hides the twenty, and a person waited for it. So look at the slow end too.",
-     "For many calls, Max takes this limit: only one of one hundred calls needs more time.",
+     "The slowest of many can be chance. So he takes this limit: only one of one hundred is slower.",
      more={2: .4, 4: .6, 6: .4})
 step("Two thousand calls, two times",
      "The terminal with the real command in two lines: kubectl exec -i deploy/app -c web -- \\ and python - http://boats/free 2000 < measure.py. First with the title “no mesh”: @C0@. Then with the title “Linkerd”: @C2@. Under it two pairs of bars: median and slow end, grey for no mesh, blue for Linkerd, with the numbers. At “one second” a wide bar of 1000 ms, and in it the added time as a thin line.",
@@ -224,8 +225,8 @@ step("A proxy that has nothing to do",
      more={3: .5, 4: .5})
 step("The cost that no command shows",
      "A calendar of one year, twelve fields. At “new version” small blue marks come in many of the fields; at one of them the three Pods start again. At “two dates” two red-ringed days for anchor and issuer. At “fault” one long way of a call with five places, and a question mark at each: app, proxy, proxy, boats, control plane. At “name” an empty name sign “owner of the mesh: ?”, which stays empty.",
-     "The third cost is the time of people, and it is the largest one.",
-     "Linkerd has a new version nearly each week. After an update, each Pod must start again.",
+     "The third cost is the time of people, and for a small team it is the largest one.",
+     "Linkerd has a new version nearly each week. A proxy gets it only when its Pod starts again.",
      "The certificates have their dates, and somebody must know how to change them.",
      "And in each fault, two more programs stand on the way. This Sunday showed it.",
      "So a mesh needs an owner: a person with a name, and a second one for the holidays.",
@@ -249,8 +250,8 @@ step("The mesh goes out",
      more={3: .5, 4: .4})
 step("Two small things stay",
      "The two weights of the opening come, one after the other, each with its real lines. At “time limit” the editor with two lines of rowboat.py: LIMIT = 2 and return urlopen(url, timeout=LIMIT)... At “network policy” the real file networkpolicy.yaml, shortened: podSelector with values: [boats, booking], from: app: app. Then the terminal: `kubectl apply -f networkpolicy.yaml`, `curl localhost:8600/rent` with “Boat rented: ...” green, then booking asks boats (the command in two lines), and the last real line “@NP@”, with a closed gate between booking and boats, green, because this is wanted.",
-     "Is Rowboat open to each fault now? No. Two small things stay, and they need no care.",
-     "The first is in the code: a time limit. Each call waits two seconds, and then it gives up.",
+     "Is Rowboat open to each fault now? No. Two small things stay, and they have no end date.",
+     "First, a time limit in the code: a call gives up after two seconds. Good ones need milliseconds.",
      "The second is a network policy: a list in Kubernetes that says which Pods may call.",
      "Only the app may call boats and booking. Max tests it, and the app still gets its boat.",
      "Then booking asks boats. It has no business there, so no answer comes. The list works.",
@@ -262,7 +263,7 @@ step("When is the answer yes?",
      "A customer or a law asks for encryption and a proven name for each call inside.",
      "Or many teams write in many languages, and each one builds the same protection again.",
      "Then one mesh is less work than forty small solutions, and a person can look after it.",
-     "Begin with one namespace. Measure before and after, and go on only when a number gets better.",
+     "Begin with one namespace. Measure before and after, and go on only when your problem gets smaller.",
      more={4: .4, 5: .4})
 step("Dos and don’ts",
      "Two columns: three things to do, three things not to do, each with its reason.",
@@ -272,14 +273,14 @@ step("Dos and don’ts",
      "Measure on your own machines, because the numbers of others come from other machines.",
      "Do not take a mesh because large companies have one. They have the large crossing.",
      "Do not start all Pods again when certificates ended. New Pods get no name, and wait.",
-     "And do not use the short install for a real system before you know who renews its anchor.")
+     "And do not let the install make your anchor, because then its key stays in the cluster.")
 step("The next Sunday, and your turn",
      "Nora in a boat on the pond, the phone shows “Boat rented”, green. Beside her the balance of the end of the opening: level, on the left tray “time limit” and “network policy”, on the right tray the three programs. At “your turn” a calendar page with an empty line “certificate of ..., ends on ...” and a pen. Two steps for the viewer: 1 “find a tool that made its own certificates”, 2 “write its last day into the calendar”.",
      "One week later, Nora sits in the park again. She taps on rent, and the app says: boat rented.",
      "Three programs talk to each other, with a time limit and a short list of callers.",
      "A mesh is a good tool, but it costs time, memory and care. So take it for a real problem.",
      "Now it is your turn. Which tool at your work made its own certificates?",
-     "Start its check today, and write the last day of each certificate into your calendar.")
+     "Find its end dates today, and write the last day of each certificate into your calendar.")
 
 NUM = json.loads((F.parents[2] / "redo/brief/runs/d60/numbers.json").read_text())      # made from the logs by hand, with the line of the log for each value
 S = {
@@ -309,6 +310,12 @@ linkerd check
 kubectl rollout restart deployment/boats
 
 ./certificates.sh new "1 year"
+
+linkerd upgrade \
+  --identity-trust-anchors-file new/ca.crt \
+  --identity-issuer-certificate-file new/issuer.crt \
+  --identity-issuer-key-file new/issuer.key \
+  | kubectl apply -f -
 
 linkerd upgrade --force \
   --identity-trust-anchors-file new/ca.crt \

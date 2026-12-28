@@ -3,7 +3,7 @@
 Rowboat is a small app to rent boats. It has three programs: the app asks `boats` for a free boat, and `booking` rents it.
 This lab puts the mesh Linkerd between them, lets its trust anchor end after 20 minutes, repairs it, measures it, and takes it out again.
 
-You need Docker, `kind`, `kubectl` and `linkerd`. The lab needs about 2 GB of memory. No account is necessary.
+You need Docker, `kind`, `kubectl` and `linkerd`. The lab ran with `linkerd` 2.20; the first part of the lesson says how to get this release later. The lab needs about 2 GB of memory. No account is necessary.
 
 | File | What it is |
 |---|---|

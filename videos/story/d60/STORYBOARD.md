@@ -33,33 +33,33 @@
 | 5 | A traffic light in a village | Village | 22 s |
 | 6 | The same light at a large crossing | City | 30 s |
 | 7 | What does Linkerd do all day? |  | 33 s |
-| 8 | Each program can say: I am the app |  | 29 s |
+| 8 | Each program can say: I am the app |  | 30 s |
 | 9 | Somebody must be the first |  | 37 s |
-| 10 | Why two files, and not one? |  | 35 s |
-| 11 | Why does a certificate end? |  | 37 s |
-| 12 | Some calls still work. Why? |  | 38 s |
+| 10 | Why two files, and not one? |  | 43 s |
+| 11 | Why does a certificate end? |  | 38 s |
+| 12 | Some calls still work. Why? |  | 39 s |
 | 13 | A restart makes it worse |  | 29 s |
 | 14 | Linkerd knew the date |  | 25 s |
 | 15 | New papers for the mesh |  | 28 s |
-| 16 | A boat again |  | 30 s |
+| 16 | A boat again |  | 31 s |
 | 17 | Where can a proxy stand? |  | 37 s |
 | 18 | Three meshes, one table |  | 31 s |
 | 19 | A new file for each mesh? |  | 33 s |
 | 20 | Read the route |  | 30 s |
 | 21 | One file, two meshes |  | 33 s |
 | 22 | What does one stop cost? |  | 28 s |
-| 23 | Which number is true for many calls? |  | 37 s |
+| 23 | Which number is true for many calls? |  | 38 s |
 | 24 | Two thousand calls, two times |  | 32 s |
 | 25 | A proxy that has nothing to do |  | 29 s |
-| 26 | The cost that no command shows |  | 28 s |
+| 26 | The cost that no command shows |  | 30 s |
 | 27 | Four questions for Rowboat |  | 34 s |
 | 28 | The mesh goes out |  | 28 s |
 | 29 | Two small things stay |  | 37 s |
 | 30 | When is the answer yes? |  | 28 s |
-| 31 | Dos and don’ts |  | 38 s |
+| 31 | Dos and don’ts |  | 37 s |
 | 32 | The next Sunday, and your turn |  | 31 s |
 
-Total: about 17:09.
+Total: about 17:23.
 
 ### 1. Three programs, and no boat
 
@@ -141,7 +141,7 @@ Total: about 17:09.
 
 1. But how do you prove a name? Each program can say: I am the app.
 2. So a proxy shows a certificate: a small file with its name, an end date and a signature.
-3. The signature comes from Linkerd. It looks at the program first, and only then it signs.
+3. The signature comes from Linkerd. It checks the pass of the Pod from Kubernetes, then it signs.
 4. But a stranger can also write such a file, and put a signature of its own under it.
 5. So the proxy of boats has a new question: which signatures are good?
 
@@ -162,19 +162,20 @@ Total: about 17:09.
 
 1. Each certificate that signs has a secret key. Only this key can make its signatures.
 2. New proxies start on each day. So a key must be in the cluster all the time, and sign.
-3. If somebody steals the key of the anchor, this person can make each name.
+3. If somebody steals the key of the anchor, this person can sign a paper with any name.
 4. So the anchor signs only one helper, and then its key goes into a safe place.
 5. The helper stays in the cluster and signs the names. It is called the issuer.
-6. Now you have a chain: the anchor signs the issuer, and the issuer signs the name of boats.
+6. A thief can take this key too. But you can change an issuer often: the proxies stay as they are.
+7. Now you have a chain: the anchor signs the issuer, and the issuer signs the name of boats.
 
 ### 11. Why does a certificate end?
 
 **Picture:** The chain of the last step: three papers. Under each one a line of time. At “one day” the line of the name “boats” is short, and at “renews” a new short line follows it, again and again, with a small circle arrow. At “one year” the lines of issuer and anchor are long, both end at the same mark, and no arrow follows. At “nobody” a red question mark at the end mark. In the last sentence the three lines reach the end mark: anchor red, issuer red, and the short line of “boats” is cut at the same mark, red.
 
-1. Why does such a file have an end at all? Because a thief can steal it.
-2. With an end date, a stolen file is good for a short time only, and not for all time.
+1. Why does such a file have an end at all? Because a thief can steal its secret key.
+2. With an end date, a stolen key is good for a short time only, and not for all time.
 3. The name of a proxy lives for one day. Linkerd makes a new one before the old one ends.
-4. The anchor and the issuer live for one year, when Linkerd makes them at its install.
+4. The anchor and the issuer live for one year here. Less is more work, and more helps the thief.
 5. Nobody renews these two for you. This is work of the team.
 6. And no name lives longer than its anchor. On that day, all of them end at the same second.
 
@@ -185,7 +186,7 @@ Total: about 17:09.
 1. When does a proxy look at the date? Not at each call, because this check needs time.
 2. Two proxies first open a line between them, a connection. Then many calls go over this line.
 3. They show their papers only at its start. So an open line can go on after the end.
-4. In our test, one call each two seconds still arrived, four minutes after the anchor ended.
+4. In our test, a call each two seconds still arrived, until we stopped, four minutes after the end.
 5. But a line with no calls is closed after a short time, and a new line needs a valid paper.
 6. In the night nobody rented a boat, so all lines were closed. The first guest got the error.
 
@@ -225,7 +226,7 @@ Total: about 17:09.
 1. Third, he starts the three programs again, because a proxy reads its anchor only at its start.
 2. Then he asks for a boat: boat rented. The phone of Nora works again.
 3. Max reads the end date of the new anchor. It ends in one year, on the same day.
-4. He writes it into the calendar of the team, and a second note two months earlier.
+4. He writes it into the calendar of the team, and a second note two months earlier, to have time.
 5. Next year, this work comes again. So now Max asks: do we need this mesh at all?
 
 ### 17. Where can a proxy stand?
@@ -299,7 +300,7 @@ Total: about 17:09.
 3. So put the calls in order, and take the one in the middle: one millisecond.
 4. This number is the median. Half of the calls are as fast or faster, so it shows a normal call.
 5. But the median hides the twenty, and a person waited for it. So look at the slow end too.
-6. For many calls, Max takes this limit: only one of one hundred calls needs more time.
+6. The slowest of many can be chance. So he takes this limit: only one of one hundred is slower.
 
 ### 24. Two thousand calls, two times
 
@@ -326,8 +327,8 @@ Total: about 17:09.
 
 **Picture:** A calendar of one year, twelve fields. At “new version” small blue marks come in many of the fields; at one of them the three Pods start again. At “two dates” two red-ringed days for anchor and issuer. At “fault” one long way of a call with five places, and a question mark at each: app, proxy, proxy, boats, control plane. At “name” an empty name sign “owner of the mesh: ?”, which stays empty.
 
-1. The third cost is the time of people, and it is the largest one.
-2. Linkerd has a new version nearly each week. After an update, each Pod must start again.
+1. The third cost is the time of people, and for a small team it is the largest one.
+2. Linkerd has a new version nearly each week. A proxy gets it only when its Pod starts again.
 3. The certificates have their dates, and somebody must know how to change them.
 4. And in each fault, two more programs stand on the way. This Sunday showed it.
 5. So a mesh needs an owner: a person with a name, and a second one for the holidays.
@@ -357,8 +358,8 @@ Total: about 17:09.
 
 **Picture:** The two weights of the opening come, one after the other, each with its real lines. At “time limit” the editor with two lines of rowboat.py: LIMIT = 2 and return urlopen(url, timeout=LIMIT)... At “network policy” the real file networkpolicy.yaml, shortened: podSelector with values: [boats, booking], from: app: app. Then the terminal: `kubectl apply -f networkpolicy.yaml`, `curl localhost:8600/rent` with “Boat rented: ...” green, then booking asks boats (the command in two lines), and the last real line “urllib.error.URLError: <urlopen error timed out>”, with a closed gate between booking and boats, green, because this is wanted.
 
-1. Is Rowboat open to each fault now? No. Two small things stay, and they need no care.
-2. The first is in the code: a time limit. Each call waits two seconds, and then it gives up.
+1. Is Rowboat open to each fault now? No. Two small things stay, and they have no end date.
+2. First, a time limit in the code: a call gives up after two seconds. Good ones need milliseconds.
 3. The second is a network policy: a list in Kubernetes that says which Pods may call.
 4. Only the app may call boats and booking. Max tests it, and the app still gets its boat.
 5. Then booking asks boats. It has no business there, so no answer comes. The list works.
@@ -372,7 +373,7 @@ Total: about 17:09.
 2. A customer or a law asks for encryption and a proven name for each call inside.
 3. Or many teams write in many languages, and each one builds the same protection again.
 4. Then one mesh is less work than forty small solutions, and a person can look after it.
-5. Begin with one namespace. Measure before and after, and go on only when a number gets better.
+5. Begin with one namespace. Measure before and after, and go on only when your problem gets smaller.
 
 ### 31. Dos and don’ts
 
@@ -384,7 +385,7 @@ Total: about 17:09.
 4. Measure on your own machines, because the numbers of others come from other machines.
 5. Do not take a mesh because large companies have one. They have the large crossing.
 6. Do not start all Pods again when certificates ended. New Pods get no name, and wait.
-7. And do not use the short install for a real system before you know who renews its anchor.
+7. And do not let the install make your anchor, because then its key stays in the cluster.
 
 ### 32. The next Sunday, and your turn
 
@@ -394,4 +395,4 @@ Total: about 17:09.
 2. Three programs talk to each other, with a time limit and a short list of callers.
 3. A mesh is a good tool, but it costs time, memory and care. So take it for a real problem.
 4. Now it is your turn. Which tool at your work made its own certificates?
-5. Start its check today, and write the last day of each certificate into your calendar.
+5. Find its end dates today, and write the last day of each certificate into your calendar.

@@ -28,9 +28,9 @@
   var door = function (st, q) { return I.door(DX, DY, DW, DH, 'boats', st, q); };
   S[8] = function () {
     var s = door('', o(0, 0, ['5@proxy'])) + X.lab(DX + DW / 2, DY + DH + 42, 'The proxy of boats', o(0, 0, ['5@proxy']));
-    s += caller(R1, 'app', o(0, 0, ['1@app', '3@program'])) + saying(R1, o(1, '@say', [])) + caller(R2, '?', o(1, '@each', ['4@stranger']), 1) + saying(R2, o(1, L(1, '@app', 0) + 250, [])) + X.wire('M750,200 H920', o(1, '@say', [], 2), 'dash');
+    s += caller(R1, 'app', o(0, 0, ['1@app', '3@pod'])) + saying(R1, o(1, '@say', [])) + caller(R2, '?', o(1, '@each', ['4@stranger']), 1) + saying(R2, o(1, L(1, '@app', 0) + 250, [])) + X.wire('M290,200 H920', o(1, '@say', [], 2), 'dash');
     s += PAPER(R1, { seal: X.C.BLUE, o: o(2, '@certificate', ['2@certificate']), a: o(2, '@name', []), b: o(2, '@end', []), c: o(2, '@signature', []) });
-    s += X.center(330, 306, 400, 54, o(3, '@linkerd', ['3@linkerd', '3@signs']), '', { t: 'Linkerd signs' }) + part(k.tick(752, 333), KP(o(3, '@only', [], 4))) + X.arrow(326, 326, 268, 276, o(3, '@looks', [], 4), '#1F8C97');
+    s += X.center(330, 306, 400, 54, o(3, '@linkerd', ['3@linkerd', '3@signs']), '', { t: 'Linkerd signs' }) + part(k.tick(752, 333), KP(o(3, '@then', [], 4))) + X.arrow(326, 326, 268, 276, o(3, '@checks', [], 4), '#1F8C97') + X.lab(186, 318, 'pass of the Pod', o(3, '@pass', ['3@pass'], 4));
     s += PAPER(R2, { grey: 1, seal: STR, o: o(4, '@write', ['4@file']), a: o(4, '@write', []), b: o(4, '@file', []), c: o(4, '@signature', []) });
     s += part('<g class="own"><rect x="636" y="' + (R1 + 78) + '" width="84" height="98" rx="14" fill="none" stroke="#2F6FD8" stroke-opacity=".7" stroke-width="5"/><rect x="636" y="' + (R2 + 78) + '" width="84" height="98" rx="14" fill="none" stroke="#2F6FD8" stroke-opacity=".7" stroke-width="5"/></g>', KP(o(5, '@signatures', []))) + X.lab(DX + DW / 2, 118, 'Which seal is good?', o(5, '@question', ['5@question']));
     return { s: s, dy: 0 };
@@ -60,27 +60,27 @@
   S[10] = function () {
     var s = '', C = [96, 96, 740, 548], A = [120, 146, 270, 128], IS = [470, 146, 270, 128], PY = 520, PX = [120, 356, 592];
     s += X.frame({ x: C[0], y: C[1], w: C[2], h: C[3] }, o(0, 0, ['2@cluster', '5@cluster']), { t: 'The cluster', icon: 'cluster', solid: 1, c: '#5F7393' });
-    s += X.cert(A[0], A[1], A[2], A[3], 'Trust anchor', ['Ends: in 1 year'], o(0, 0, ['1@certificate', '4@anchor', '6@anchor']), { fs: 24 });
+    s += X.cert(A[0], A[1], A[2], A[3], 'Trust anchor', ['Ends: in 1 year'], o(0, 0, ['1@certificate', '4@anchor', '7@anchor']), { fs: 24 });
     // the secret key: in the cluster, then stolen, then in the safe
     s += I.safe(880, 200, 280, 300, o(4, '@key', []), 1) + part('<g id="k10">' + I.keyArt(0, 0, 1.15) + '</g>', KP(o(1, '@secret', ['1@secret', '1@key', '2@key', '3@key', '4@key']))) + I.safe(880, 200, 280, 300, o(4, '@safe', ['4@safe'])) + part(k.tick(1160, 200), KP(o(4, '@safe', [])));
     s += X.lab(255, 372, 'Its secret key', o(1, '@secret', [], 3)) + X.lab(1020, 540, 'The key of the anchor', o(4, '@safe', []));
     s += X.say(150, 442, 'signs', o(1, '@signatures', [], 2), '', 'start', 23) + part(I.sign(222, 434, 1.4, X.C.BLUE), KP(o(1, '@signatures', [], 2)));
-    X.ALL.forEach(function (n, i) { var x = PX[i], w = o(2, L(2, '@start', 0) - 200 + i * 220, []); s += X.px([x, PY, 220, 100], w, { t: '', sign: 'linkerd' }) + X.cert(x + 12, PY + 12, 196, 76, n, [], o(2, L(2, '@sign', 0) + i * 160, i === 1 ? ['5@names', '6@name', '6@boats'] : ['5@names'], '4@anchor'), { fs: 24, z: 13 }) + X.cert(x + 12, PY + 12, 196, 76, n, [], o(5, L(5, '@signs', 0) + i * 160, i === 1 ? ['5@names', '6@name', '6@boats'] : ['5@names']), { fs: 24, z: 13 }); });
-    s += [0, 1, 2].map(function (i) { return X.arrow(255 + i * 20, 404, PX[i] + 110, PY - 8, o(2, L(2, '@sign', 0) + i * 160, [], 3), '#B0832A'); }).join('');
+    X.ALL.forEach(function (n, i) { var x = PX[i], w = o(2, L(2, '@start', 0) - 200 + i * 220, []); s += X.px([x, PY, 220, 100], w, { t: '', sign: 'linkerd' }) + X.cert(x + 12, PY + 12, 196, 76, n, [], o(2, L(2, '@sign', 0) + i * 160, i === 1 ? ['5@names', '7@name', '7@boats'] : ['5@names'], '4@anchor'), { fs: 24, z: 13 }) + X.cert(x + 12, PY + 12, 196, 76, n, [], o(5, L(5, '@signs', 0) + i * 160, i === 1 ? ['5@names', '7@name', '7@boats'] : ['5@names']), { fs: 24, z: 13 }); });
+    s += [0, 1, 2].map(function (i) { return X.arrow(255 + i * 20, 404, PX[i] + 110, PY - 8, o(2, L(2, '@time', 0) + i * 160, [], 3), '#B0832A'); }).join('');
     // a thief
-    s += I.stranger(1070, 190, 1.05, o(3, '@somebody', ['3@person'], 4), 0) + X.lab(1070, 280, 'has the key', o(3, '@steals', [], 4)) + X.ALL.map(function (n, i) { return X.cert(876, 330 + i * 98, 268, 84, 'Name: ' + n, [], o(3, L(3, '@make', 0) + i * 200, [], 4), { bad: 1, z: 14, fs: 24 }) + part(k.xmark(1144, 332 + i * 98), KP(o(3, L(3, '@make', 0) + i * 200, [], 4))); }).join('');
+    s += I.stranger(1070, 190, 1.05, o(3, '@somebody', ['3@person'], 4), 0) + X.lab(1070, 280, 'has the key', o(3, '@steals', [], 4)) + X.ALL.map(function (n, i) { return X.cert(876, 330 + i * 98, 268, 84, 'Name: ' + n, [], o(3, L(3, '@sign', 0) + i * 200, [], 4), { bad: 1, z: 14, fs: 24 }) + part(k.xmark(1144, 332 + i * 98), KP(o(3, L(3, '@sign', 0) + i * 200, [], 4))); }).join('');
     // the issuer
-    s += X.cert(IS[0], IS[1], IS[2], IS[3], 'A helper', ['Ends: in 1 year'], o(4, '@helper', ['4@helper', '5@helper'], '5@issuer'), { fs: 24 }) + X.cert(IS[0], IS[1], IS[2], IS[3], 'Issuer', ['Ends: in 1 year'], o(5, '@issuer', ['5@issuer', '6@issuer']), { fs: 24 }) + X.arrow(394, 210, 464, 210, o(4, '@signs', ['6@signs']), X.C.BLUE);
-    s += part(I.keyArt(560, 330, .85), KP(o(5, '@stays', ['5@stays']))) + [0, 1, 2].map(function (i) { return X.arrow(570 + i * 16, 364, PX[i] + 110, PY - 8, o(5, L(5, '@signs', 0) + i * 160, i === 1 ? ['6@name'] : []), X.C.BLUE); }).join('');
-    s += X.lab(255, 440, 'A chain of three', o(6, '@chain', ['6@chain']));
-    return { s: s, dy: 0, go: each(6, function (n, mv) { var a = [255, 316], b = [1010, 200 + 100 - 64], f = [1020, 350], u; b = [930, 200];
+    s += X.cert(IS[0], IS[1], IS[2], IS[3], 'A helper', ['Ends: in 1 year'], o(4, '@helper', ['4@helper', '5@helper'], '5@issuer'), { fs: 24 }) + X.cert(IS[0], IS[1], IS[2], IS[3], 'Issuer', ['Ends: in 1 year'], o(5, '@issuer', ['5@issuer'], '6@change'), { fs: 24 }) + X.cert(IS[0], IS[1], IS[2], IS[3], 'New issuer', ['signed by the anchor'], o(6, '@change', ['6@change'], 7), { fs: 24, 'new': 1, seal: X.C.OK }) + X.cert(IS[0], IS[1], IS[2], IS[3], 'Issuer', ['Ends: in 1 year'], o(7, 0, ['7@issuer']), { fs: 24 }) + I.stranger(785, 345, .8, o(6, '@thief', ['6@thief'], '6@change'), 0) + X.lab(232, 408, 'The proxies stay', o(6, '@proxies', ['6@proxies'], 7)) + X.arrow(394, 210, 464, 210, o(4, '@signs', ['7@signs']), X.C.BLUE);
+    s += part(I.keyArt(560, 330, .85), KP(o(5, '@stays', ['5@stays']))) + [0, 1, 2].map(function (i) { return X.arrow(570 + i * 16, 364, PX[i] + 110, PY - 8, o(5, L(5, '@signs', 0) + i * 160, i === 1 ? ['7@name'] : []), X.C.BLUE); }).join('');
+    s += X.lab(232, 408, 'A chain of three', o(7, '@chain', ['7@chain']));
+    return { s: s, dy: 0, go: each(7, function (n, mv) { var a = [255, 316], b = [1010, 200 + 100 - 64], f = [1020, 350], u; b = [930, 200];
       if (mv && n === 3) { u = L(3, '@steals', 0); k.fly('k10', mv, [[0, a, 1], [u - 100, a, 1, E], [u + 800, b, 1]]); } else if (mv && n === 4) { u = L(4, '@key', 0); k.fly('k10', mv, [[0, b, 0], [60, a, 0], [200, a, 1], [u, a, 1, E], [u + 700, f, 1]]); } else k.fly('k10', false, [[0, n < 3 ? a : n === 3 ? b : f, 1]]); }) };
   };
 
   S[11] = function () {
     var s = '', X0 = 400, X1 = 1096, Y = [100, 282, 464], H = 150, N = ['Trust anchor', 'Issuer', 'Name: boats'], g3 = o(3, 0);
-    // why an end at all: a stolen file
-    s += X.cert(96, 130, 330, 190, 'Name: boats', ['Ends: ?'], o(1, 0, ['1@file'], 2), { fs: 28, gap: 40 }) + I.stranger(900, 230, 1.2, o(1, '@thief', ['1@thief'], 3), 0) + '<g id="p11">' + X.cert(0, 0, 210, 110, 'boats', [], o(1, '@steal', [], 3), { fs: 24 }) + '</g>';
+    // why an end at all: a stolen key
+    s += X.cert(96, 130, 330, 190, 'Name: boats', ['Ends: ?'], o(1, 0, ['1@file'], 2), { fs: 28, gap: 40 }) + I.stranger(900, 230, 1.2, o(1, '@thief', ['1@thief'], 3), 0) + '<g id="p11">' + part(I.keyArt(105, 60, 1.3), KP(o(1, '@steal', [], 3))) + X.lab(105, 120, 'its secret key', o(1, '@secret', ['1@key', '2@key'], 3)) + '</g>';
     s += X.sheet(96, 400, 1088, 100, o(2, '@stolen', ['2@all'], 3), text(120, 442, 'With no end', B) + part('<g class="own"><path d="M352,450 H1120" stroke="#B4553F" stroke-width="20"/><path d="M1118,430 l30,20 l-30,20 z" fill="#B4553F"/></g>', KP(o(2, '@all', [], 3))) + text(120, 474, 'good for all time', { c: 'k', s: 'font-size:21px' })) + X.sheet(96, 520, 1088, 100, o(2, '@end', ['2@short'], 3), text(120, 562, 'With an end', B) + '<g class="own"><rect x="352" y="560" width="70" height="20" rx="6" fill="#3F8F5F"/></g>' + text(120, 594, 'good for a short time', { c: 'k', s: 'font-size:21px' })) + X.cert(96, 130, 330, 190, 'Name: boats', ['Ends: tomorrow'], o(2, 0, ['2@date'], 3), { fs: 28, gap: 40 });
     // the three papers and their lines of time
     N.forEach(function (a, i) { var w = i === 2 ? o(3, 0, ['3@name'], '6@end') : o(4, i ? '@issuer' : '@anchor', ['4@' + (i ? 'issuer' : 'anchor'), '5@two'], '6@end'), r = ['Lives 1 year', 'Lives 1 year', 'Lives 1 day'][i]; s += X.cert(96, Y[i], 270, H, a, [r], w, { fs: 25 }) + X.cert(96, Y[i], 270, H, a, ['!ended'], o(6, '@end', []), { fs: 25, bad: 1 }); });
