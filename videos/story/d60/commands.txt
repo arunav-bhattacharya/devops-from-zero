@@ -1,0 +1,40 @@
+kubectl get pods
+
+curl localhost:8600/rent
+
+kubectl logs deploy/app -c web --tail=1
+
+linkerd check
+
+kubectl rollout restart deployment/boats
+
+./certificates.sh new "1 year"
+
+linkerd upgrade --force \
+  --identity-trust-anchors-file new/ca.crt \
+  --identity-issuer-certificate-file new/issuer.crt \
+  --identity-issuer-key-file new/issuer.key \
+  | kubectl apply -f -
+
+kubectl rollout restart deployment
+
+openssl x509 -noout -enddate -in new/ca.crt
+
+kubectl apply -f httproute-canary.yaml
+
+for i in $(seq 100); do curl localhost:8600/rent; done \
+  | sort | uniq -c
+
+kubectl exec -i deploy/app -c web -- \
+  python - http://boats/free 2000 < measure.py
+
+docker exec rowboat-control-plane crictl stats
+
+kubectl annotate namespace rowboat linkerd.io/inject-
+
+linkerd uninstall | kubectl delete -f -
+
+kubectl apply -f networkpolicy.yaml
+
+kubectl exec deploy/booking -- python -c \
+  "from urllib.request import urlopen as ask; print(ask('http://boats/free', timeout=3).read().decode())"

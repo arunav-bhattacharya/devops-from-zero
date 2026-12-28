@@ -1,0 +1,2343 @@
+{
+ "id": "d60",
+ "format": 2,
+ "title": "Do you need a service mesh?",
+ "minutes": 90,
+ "film": "d60-concept",
+ "terminal": {
+  "dir": "rowboat",
+  "branch": ""
+ },
+ "lead": "Three healthy programs did not reach each other, because one certificate of their service mesh ended. Learn why it stops all calls, what a mesh costs, and how to decide if you need one.",
+ "goal": "By the end, you can read the chain of certificates in a mesh and repair it after its last day. You can write one route that works in more than one mesh, measure the cost of a proxy, and decide with four questions.",
+ "before": [
+  {
+   "id": "d58",
+   "idea": "A proxy beside each program makes its calls. Many proxies with one control plane are a service mesh."
+  },
+  {
+   "id": "d59",
+   "idea": "In mutual TLS, both sides show a certificate. A service account is the name of a program."
+  },
+  {
+   "id": "d41",
+   "idea": "A Service is one fixed name for some Pods. A network policy lists who may call them."
+  }
+ ],
+ "warmup": {
+  "q": "The main certificate of a mesh ended five minutes ago. No program was changed or started again. What does `kubectl get pods` show?",
+  "options": [
+   "All Pods `Running`, as on each other day",
+   "All Pods `CrashLoopBackOff`",
+   "No Pods, because Kubernetes removed them",
+   "All Pods `Pending`"
+  ],
+  "answer": 0,
+  "why": "We tried it: `2/2` and `Running` for each Pod. The programs are healthy. Only new lines between the proxies fail, and this list does not look at them."
+ },
+ "sections": [
+  {
+   "h": "Healthy programs, and no answer",
+   "steps": [
+    1,
+    6
+   ],
+   "still": "4.96",
+   "body": "Look at two places when programs run but do not answer: the log of the program that asks, and the check of the mesh. The list of the Pods does not show this fault.\n\nWhy does the list stay green? Kubernetes asks each program a small health question. This question comes from the machine itself, and Linkerd lets it in with no certificate. So the program answers \"ok\", and the Pod is `Running`.\n\nIn our lab, each place said one part of the truth:\n\n| Place | What it said after the end |\n|---|---|\n| `kubectl get pods` | `2/2`, `Running` for all programs |\n| Log of the app | `no answer from a service: timed out` |\n| Log of the proxy beside the app | `invalid peer certificate: certificate expired` |\n| `linkerd check` | `×` and the last day of the trust anchor |\n\nThe word *peer* means: the program on the other side of the line.\n\nThe log of the proxy names the cause, so learn how to read it. A Pod with a mesh has two logs, and `-c` chooses one of them:\n\n```text\n$ kubectl logs deploy/app -c linkerd-proxy | grep -m1 expired\n... error=invalid peer certificate: certificate expired: ...\n```\n\nTo see this fault yourself, you do not wait for one year. The script `certificates.sh` makes a trust anchor that ends after a time that you choose. We take 20 minutes.",
+   "try": {
+    "title": "Build a mesh with a short life",
+    "minutes": 12,
+    "steps": [
+     "You need `kind`, `kubectl` and `linkerd`. On a Mac: `brew install kind kubernetes-cli linkerd`. Open the folder `labs/rowboat` in the terminal.",
+     "Run the first three commands of the box. They make a cluster, and they teach it the files of the Gateway API and of Linkerd.",
+     "Run the next two commands. From now, the certificates live for 20 minutes. Write down the time.",
+     "Run the next command. It waits until Linkerd is ready, and it can print some warnings about versions.",
+     "Run the last seven commands. They mark a namespace, start Rowboat, and rent a boat. Look at the column READY: each Pod must show `2/2`."
+    ],
+    "expect": "`linkerd check` ends with `Status check results are √`. It also has the line `‼ trust anchors are valid for at least 60 days`: this is the warning that nobody at Rowboat saw. Each Pod shows `2/2`, and the last line is `Boat rented: boat 7, from version 1`. Does a Pod show `1/1`? Then it has no proxy, because Linkerd was not quick enough. Run `kubectl rollout restart deployment`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kind create cluster --name rowboat --config cluster.yaml --wait 90s\nkubectl apply -f \\\n  https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.3/standard-install.yaml\nlinkerd install --crds | kubectl apply -f -\n./certificates.sh certs \"20 minutes\"\nlinkerd install --values linkerd-values.yaml \\\n  --identity-trust-anchors-file certs/ca.crt \\\n  --identity-issuer-certificate-file certs/issuer.crt \\\n  --identity-issuer-key-file certs/issuer.key \\\n  | kubectl apply -f -\nlinkerd check\nkubectl create namespace rowboat\nkubectl annotate namespace rowboat linkerd.io/inject=enabled\nkubectl config set-context --current --namespace rowboat\nkubectl apply -f rowboat.yaml\nkubectl wait --for=condition=Available deployment --all --timeout=180s\nkubectl get pods\ncurl localhost:8600/rent"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the commands, a table and exceptions.",
+   "q": "Why does nobody get a boat when all programs run?",
+   "next": "One certificate ended. Why does this stop all the others?",
+   "refs": [
+    {
+     "title": "Linkerd: what mutual TLS protects, and what not",
+     "url": "https://linkerd.io/2-edge/features/automatic-mtls/",
+     "kind": "docs"
+    },
+    {
+     "title": "Linkerd: own certificates",
+     "url": "https://linkerd.io/2-edge/tasks/generate-certificates/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A chain of proofs",
+   "steps": [
+    7,
+    12
+   ],
+   "still": "10.96",
+   "body": "Read a chain of certificates from the bottom to the top: who signed this one, and when does it end?\n\nThis is the paper of the proxy beside boats:\n\n```text\n$ linkerd identity -l app=boats | grep -oE '(Issuer|Not|Subject:).*'\nIssuer: CN=identity.linkerd.cluster.local\nNot Before: Dec 28 16:30:54 2026 UTC\nNot After : Dec 29 16:31:34 2026 UTC\nSubject: CN=boats.rowboat.serviceaccount.identity.linkerd.cluster.local\n```\n\n`Subject` is the name in the paper. It has the service account `boats` and the namespace `rowboat`. A service account is the identity of a program in Kubernetes, and the lesson [Istio: who may call whom](#d59) builds it up. `Issuer` is the name of the paper that signed this one.\n\n| Paper | Made by | Normal life | Who renews it |\n|---|---|---|---|\n| Name of a proxy | The issuer in the cluster | 24 hours | Linkerd |\n| Issuer | The trust anchor | 365 days | Your team |\n| Trust anchor | Itself: nobody stands above it | 365 days | Your team |\n\nThe two lives of 365 days come from the short install, `linkerd install` with no files of your own. You can give Linkerd your own files, with a longer or a shorter life. This is what the lab does.\n\nThe paper above comes from a mesh with an anchor for one year, so the name lives for one day. In your lab, the anchor ends after 20 minutes, and `Not After` of the name shows the same second. Linkerd never signs a name that lives longer than the paper above it.\n\nThree more papers have an end after 365 days: those of the small web services with which Kubernetes asks Linkerd about new Pods. `linkerd check` shows them in the part `linkerd-webhooks-and-apisvc-tls`.\n\nWhere is the secret key of the anchor? In the lab, the script throws it away. In a company, keep it outside the cluster, for example in the vault for passwords. With it, you can sign a new issuer, and no proxy needs a new anchor.",
+   "try": {
+    "title": "Follow a name up to the anchor",
+    "minutes": 5,
+    "steps": [
+     "Run the first command. Read the name in `Subject`, and the paper above it in `Issuer`.",
+     "Run the second command. It shows the same three facts of the issuer.",
+     "Run the third command. Compare `subject` and `issuer` of the anchor.",
+     "Run the last command. It shows the time now, in the same time zone as the certificates (UTC, the time of London in winter)."
+    ],
+    "expect": "The name of boats leads to `identity.linkerd.cluster.local`, and this one leads to `root.linkerd.cluster.local`. The anchor names itself as its issuer. All three end at the same second.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "linkerd identity -l app=boats | grep -oE '(Issuer|Not|Subject:).*'\nopenssl x509 -noout -subject -issuer -enddate -in certs/issuer.crt\nopenssl x509 -noout -subject -issuer -enddate -in certs/ca.crt\ndate -u"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the commands, a table and exceptions.",
+   "q": "One certificate ended. Why does this stop all the others?",
+   "next": "What still works on the last day, and how do you repair the rest?",
+   "refs": [
+    {
+     "title": "Linkerd: how it gives names to proxies",
+     "url": "https://linkerd.io/2-edge/features/automatic-mtls/",
+     "kind": "docs"
+    },
+    {
+     "title": "Linkerd: the certificates of its webhooks",
+     "url": "https://linkerd.io/2-edge/tasks/rotating_webhooks_certificates/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The last day, and the repair",
+   "steps": [
+    13,
+    16
+   ],
+   "still": "16.96",
+   "body": "Do not start Pods again when the certificates of a mesh ended. Make new papers first, and start the Pods after that.\n\nWhat we saw in the lab, after the last second of the anchor:\n\n| Thing | Goes on? | What we saw |\n|---|---|---|\n| Programs and their health checks | Yes | `2/2`, `Running` |\n| A line between two proxies that is in use | Yes | One call each two seconds, no failure in four minutes |\n| A new line between two proxies | No | The app gave up after two seconds |\n| A new Pod | No | It stays at `0/2`, `Init:1/2` |\n| New names for proxies that run | No | `CA cert validation failure` in the log of Linkerd |\n| A caller with no proxy | Yes | The call goes in, with no encryption |\n\nThe second row makes this fault hard to find. A busy part of a system works, and a quiet part does not. After a restart, the busy part stops too.\n\nThe repair has three moves: make new files, give them to Linkerd, start the programs again. Linkerd refuses the second move at first:\n\n```text\n$ linkerd upgrade ... | kubectl apply -f -\n...\nThese pods do not have the current trust bundle and must be\nrestarted.  Use the --force flag to proceed anyway ...\n```\n\nThe *trust bundle* is the list of the anchors that a proxy believes. The refusal is right when the old anchor is still good. With `--force`, an old proxy and a new one do not believe each other, so a new line between them can fail. In our small lab, no call failed in this time, but do not count on it. When the old anchor is over, there is nothing to protect.\n\nHow do you change an anchor with no pause? Do it before the end. A bundle can have two anchors, the old one and the new one. You try this in the task of this lesson.\n\nSet two dates for each anchor in the calendar: 60 days before the end, and 30 days before the end. And let a machine look too: a job that runs `linkerd check` each day sees the warning, and it can send a message.",
+   "try": {
+    "title": "Wait for the end, and repair it",
+    "minutes": 12,
+    "steps": [
+     "Wait until the time in `Not After` is over, and then one minute more. Do not rent boats in this minute.",
+     "Run the first three commands. Compare the green list with the answer, and find the line with `×`.",
+     "Run the next two commands. After 20 seconds, look at the new Pod of boats.",
+     "Run the next two commands: new files, and the upgrade.",
+     "Run the last five commands. They wait for Linkerd, start the programs again, and rent a boat."
+    ],
+    "expect": "Before the repair: `Sorry, no boats now` after two seconds, `× trust anchors are within their validity period`, and a new Pod with `0/2`. After the repair: `Boat rented: boat 7, from version 1`, and an end date one year from now.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl get pods\ncurl localhost:8600/rent\nlinkerd check\nkubectl rollout restart deployment/boats; sleep 20\nkubectl get pods\n./certificates.sh new \"1 year\"\nlinkerd upgrade --force \\\n  --identity-trust-anchors-file new/ca.crt \\\n  --identity-issuer-certificate-file new/issuer.crt \\\n  --identity-issuer-key-file new/issuer.key \\\n  | kubectl apply -f -\nlinkerd check\nkubectl rollout restart deployment\nkubectl rollout status deployment --timeout=180s; sleep 10\ncurl localhost:8600/rent\nopenssl x509 -noout -enddate -in new/ca.crt"
+    }
+   },
+   "no_figure": "Six things with the same two questions are a table.",
+   "q": "What still works on the last day, and how do you repair the rest?",
+   "next": "Is this work smaller with a different mesh?",
+   "refs": [
+    {
+     "title": "Linkerd: replace ended certificates",
+     "url": "https://linkerd.io/2-edge/tasks/replacing_expired_certificates/",
+     "kind": "docs"
+    },
+    {
+     "title": "Linkerd: change the anchor before its end",
+     "url": "https://linkerd.io/2-edge/tasks/manually-rotating-control-plane-tls-credentials/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Three meshes, one route",
+   "steps": [
+    17,
+    21
+   ],
+   "still": "21.96",
+   "body": "Choose a mesh by the place of its proxies, by what it can do, and by the work that it gives you.\n\n| | Where is the proxy? | Encryption and names | Your work |\n|---|---|---|---|\n| Linkerd | One small proxy in each Pod | On from the start | Two certificates, updates |\n| Istio | Envoy in each Pod, or one small proxy on each machine | On when both sides are in the mesh | Many settings, updates |\n| Cilium | In the kernel, and one Envoy on each machine | Encryption yes. Names for each program: beta | The network of the cluster |\n\n*Beta* means: a test version, which can still change. Cilium marked its first proof of names as old in version 1.20, and the next one is beta.\n\n**What is free, and for whom?** The code of all three is open source. For Linkerd, look closely, because two kinds of releases exist:\n\n| Release | Who makes it | Free for |\n|---|---|---|\n| Edge, nearly each week | The open source project | Everybody |\n| Stable, with a long care | Companies, for example Buoyant | Buoyant: free for a company with fewer than 50 people, also for real customers. A larger company pays for production |\n\nThe build of Buoyant also needs a license key. This lab uses the edge release of version 2.20. Its name is `edge-26.6.3`, and it stands in `linkerd-values.yaml`. Without this file, the program `linkerd` from Homebrew asks for images with the name `version-2.20`. Nobody publishes them for free, so no Pod starts.\n\n**One route for all.** The Gateway API is a family of Kubernetes files that say where calls go. Its first files were for the entrance of a cluster, and the project GAMMA made them good for calls inside too:\n\n```yaml httproute-canary.yaml:8\n# One route for each mesh: the parent is a Service, not a Gateway.\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: boats-canary\nspec:\n  parentRefs:\n    - group: \"\"\n      kind: Service\n      name: boats\n      port: 80\n  rules:\n    - backendRefs:\n        - name: boats\n          port: 80\n          weight: 90\n        - name: boats-v2\n          port: 80\n          weight: 10\n```\n\n`group: \"\"` looks strange. The oldest group of Kubernetes objects has an empty name, and the Service is in it.\n\nThe route is good for all calls that go to `boats` through a proxy. A call that fits no rule of a route is refused. Our rule has no condition, so each call fits.\n\nThree limits:\n\n- The mesh must know your version of the Gateway API. Linkerd 2.20 takes 1.2.1 to 1.6.3. We tried one version, 1.6.3, with Linkerd and with Istio.\n- Cilium reads such a route only when it is in the same namespace as its service.\n- Settings that are special to one mesh do not move with you.",
+   "try": {
+    "title": "Send ten of one hundred calls to version 2",
+    "minutes": 5,
+    "steps": [
+     "Run the first two commands. They start version 2 of boats, with a service of its own. No call goes to it yet.",
+     "Run the next command. It counts the versions in 100 answers.",
+     "Run the next two commands. They apply the route, and they count again.",
+     "Run the last command. It takes the route and version 2 away."
+    ],
+    "expect": "The first count is `100 Boat rented: boat 7, from version 1`. In the second count, about 10 answers come from version 2. Your number changes with each run.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl apply -f boats-v2.yaml\nkubectl rollout status deployment/boats-v2\nfor i in $(seq 100); do curl -s localhost:8600/rent; done \\\n  | sort | uniq -c\nkubectl apply -f httproute-canary.yaml; sleep 5\nfor i in $(seq 100); do curl -s localhost:8600/rent; done \\\n  | sort | uniq -c\nkubectl delete -f httproute-canary.yaml -f boats-v2.yaml"
+    }
+   },
+   "no_figure": "Three meshes with the same questions are a table.",
+   "q": "Is this work smaller with a different mesh?",
+   "next": "What does a mesh cost while it works well?",
+   "refs": [
+    {
+     "title": "Gateway API: routes inside a mesh",
+     "url": "https://gateway-api.sigs.k8s.io/docs/mesh/mesh-overview/",
+     "kind": "docs"
+    },
+    {
+     "title": "Cilium: routes inside a mesh",
+     "url": "https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gamma/",
+     "kind": "docs"
+    },
+    {
+     "title": "Buoyant: who may use its build for free",
+     "url": "https://docs.buoyant.io/buoyant-enterprise-linkerd/latest/faq",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "What a mesh costs",
+   "steps": [
+    22,
+    26
+   ],
+   "still": "24.96",
+   "body": "Measure on your own machine, with your own program. Look at two numbers: the median and the slow end.\n\n```bash\nkubectl exec -i deploy/app -c web -- \\\n  python - http://boats/free 2000 < measure.py\n```\n\nThe script sends one call after the other. It puts all times in order, and it prints the one in the middle and the one at place 1,980 of 2,000. In dashboards, this second number has the name *p99*: 99 of 100 calls are as fast or faster.\n\nWe did this seven times, in turns, on a Mac with 12 cores. The figure shows the middle one of the seven results. Two proxies of Linkerd added about 0.15 milliseconds to a normal call. When a page needs 100 calls in a row, this is 15 milliseconds.\n\nWe repeated the test on a second Mac, which did much other work. A normal call needed 1.4 to 3.9 milliseconds with no mesh, and 1.8 to 3.4 with Linkerd. There, the other work cost more than the mesh. So measure in turns, and more than one time.\n\nWhy does the slow end grow too? A proxy is a program. Now and then, it must wait for a processor, as each program. With two proxies on the way, this happens more often.\n\nMemory is the second cost. This is what the parts held in our lab, with no calls:\n\n| Part | Memory |\n|---|---|\n| One program of Rowboat | 17 MB |\n| One proxy of Linkerd | 4 to 6 MB |\n| One proxy of Istio (Envoy) | 31 to 34 MB |\n| Control plane of Linkerd, all parts | 76 to 82 MB |\n| Control plane of Istio (istiod) | 49 to 53 MB |\n\nMultiply before you decide. 1,000 Pods need 1,000 proxies: about 5 GB with Linkerd, and about 32 GB with the Envoy of Istio. We calculated this, we did not measure it. A proxy with much traffic, or in a large cluster, needs more than in our small lab.\n\nWhat about the numbers of others? Istio publishes 0.63 to 0.88 milliseconds more for a call through two sidecars, at the slow end. This comes from the test machines of Istio. Use such numbers to see the size, and your own numbers to decide.",
+   "figure": {
+    "title": "Two small proxies add little time to a call",
+    "lead": "Time of one call from the app to boats, in milliseconds. The slow end: only 1 of 100 calls needs more.",
+    "svg": "<svg viewBox=\"0 0 700 224\" role=\"img\" aria-label=\"Six bars in milliseconds. Median: no mesh 0.51, Linkerd 0.66, Istio 0.70. Slow end: no mesh 1.09, Linkerd 1.33, Istio 1.78.\"><line class=\"axis\" x1=\"162.625\" y1=\"12\" x2=\"162.625\" y2=\"216\"/><text class=\"lbl\" x=\"10\" y=\"33\">Median, no mesh</text><rect class=\"bar stone\" x=\"162.625\" y=\"17\" width=\"137.779\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"33\" text-anchor=\"end\">0.51</text><text class=\"lbl\" x=\"10\" y=\"67\">Median, Linkerd</text><rect class=\"bar acc\" x=\"162.625\" y=\"51\" width=\"178.302\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"67\" text-anchor=\"end\">0.66</text><text class=\"lbl\" x=\"10\" y=\"101\">Median, Istio</text><rect class=\"bar stone\" x=\"162.625\" y=\"85\" width=\"189.108\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"101\" text-anchor=\"end\">0.70</text><text class=\"lbl\" x=\"10\" y=\"135\">Slow end, no mesh</text><rect class=\"bar peach\" x=\"162.625\" y=\"119\" width=\"294.468\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"135\" text-anchor=\"end\">1.09</text><text class=\"lbl\" x=\"10\" y=\"169\">Slow end, Linkerd</text><rect class=\"bar peach\" x=\"162.625\" y=\"153\" width=\"359.305\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"169\" text-anchor=\"end\">1.33</text><text class=\"lbl\" x=\"10\" y=\"203\">Slow end, Istio</text><rect class=\"bar peach\" x=\"162.625\" y=\"187\" width=\"480.875\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"203\" text-anchor=\"end\">1.78</text></svg>",
+    "phone": "<svg viewBox=\"0 0 340 286\" role=\"img\" aria-label=\"Six bars in milliseconds. Median: no mesh 0.51, Linkerd 0.66, Istio 0.70. Slow end: no mesh 1.09, Linkerd 1.33, Istio 1.78.\"><text class=\"lbl\" x=\"10\" y=\"21\">Median, no mesh</text><rect class=\"bar stone\" x=\"10\" y=\"26\" width=\"78.3624\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"40\" text-anchor=\"end\">0.51</text><text class=\"lbl\" x=\"10\" y=\"67\">Median, Linkerd</text><rect class=\"bar acc\" x=\"10\" y=\"72\" width=\"101.41\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"86\" text-anchor=\"end\">0.66</text><text class=\"lbl\" x=\"10\" y=\"113\">Median, Istio</text><rect class=\"bar stone\" x=\"10\" y=\"118\" width=\"107.556\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"132\" text-anchor=\"end\">0.70</text><text class=\"lbl\" x=\"10\" y=\"159\">Slow end, no mesh</text><rect class=\"bar peach\" x=\"10\" y=\"164\" width=\"167.48\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"178\" text-anchor=\"end\">1.09</text><text class=\"lbl\" x=\"10\" y=\"205\">Slow end, Linkerd</text><rect class=\"bar peach\" x=\"10\" y=\"210\" width=\"204.357\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"224\" text-anchor=\"end\">1.33</text><text class=\"lbl\" x=\"10\" y=\"251\">Slow end, Istio</text><rect class=\"bar peach\" x=\"10\" y=\"256\" width=\"273.5\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"270\" text-anchor=\"end\">1.78</text></svg>",
+    "caption": "Measured in the lab: the middle of seven rounds with 2,000 calls each, on a Mac with 12 cores. Istio ran with sidecars."
+   },
+   "try": {
+    "title": "Measure your own hop",
+    "minutes": 6,
+    "steps": [
+     "Run the first four commands. They start the same three programs a second time, in a namespace with no mesh.",
+     "Run the next command. It measures 2,000 calls with no proxy.",
+     "Run the next command. It measures 2,000 calls with two proxies. Then do the two commands two more times.",
+     "Run the last command. It asks the machine of the cluster for the memory of each container: `web` is a program, and `linkerd-proxy` is a proxy."
+    ],
+    "expect": "Each measurement prints one line with the median and the slow end. The numbers with the mesh are larger. How much depends on your laptop and on the other programs that run. In the column `MEM`, a proxy has less than the program beside it.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl create namespace bare\nsed 's/type: NodePort/type: ClusterIP/; s/, nodePort: 30600//' rowboat.yaml \\\n  | kubectl apply -n bare -f -\nkubectl wait -n bare --for=condition=Available deployment --all --timeout=180s\nsleep 10\nkubectl exec -i -n bare deploy/app -- \\\n  python - http://boats/free 2000 < measure.py\nkubectl exec -i deploy/app -c web -- \\\n  python - http://boats/free 2000 < measure.py\ndocker exec rowboat-control-plane crictl stats \\\n  | grep -E 'NAME|web|proxy'"
+    }
+   },
+   "q": "What does a mesh cost while it works well?",
+   "next": "Is the use larger than this cost?",
+   "refs": [
+    {
+     "title": "Istio: sidecar or ambient, with numbers",
+     "url": "https://istio.io/latest/docs/overview/dataplane-modes/",
+     "kind": "docs"
+    },
+    {
+     "title": "Linkerd: the metrics of a proxy",
+     "url": "https://linkerd.io/2-edge/reference/proxy-metrics/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The decision",
+   "steps": [
+    27,
+    29
+   ],
+   "still": "27.96",
+   "body": "Write down the problem before you look at a tool. If no line of this table is your problem, you need no mesh.\n\n| Your problem | The small tool | When the mesh wins |\n|---|---|---|\n| A call waits with no end | A time limit in the code | Many languages, and nobody can change all apps |\n| A program calls a service that is not its business | A network policy | You need a proven name, not a label |\n| Somebody can read the calls | Encryption between the machines, from the network plugin | A rule asks for it from program to program |\n| A new version for a few customers | Your entrance can share the calls | The new version is deep inside |\n| Nobody sees slow calls | Metrics and traces from the app | Many apps that nobody can change |\n\nRowboat needs the first two. The time limit was there already, and the network policy is this file:\n\n```yaml networkpolicy.yaml:7\n# Only the app may call boats and booking.\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: only-the-app\nspec:\n  podSelector:\n    matchExpressions:\n      - { key: app, operator: In, values: [boats, booking] }\n  ingress:\n    - from:\n        - podSelector:\n            matchLabels: { app: app }\n      ports:\n        - port: 8000\n```\n\n`podSelector` says whom the list protects, `from` says who may call. The network plugin of the cluster enforces it. The one in kind does. Test it in your cluster, because a plugin that does not know such lists gives no error.\n\nHow do you take a mesh out? First take the mark from the namespace, and start the programs again. Then remove the control plane. When you ask `linkerd uninstall` too early, it stops and prints a list of the Pods that still have a proxy.\n\nRemoving the mesh also removes what it did in silence. Calls between the programs are open text again, and Linkerd no longer shares the calls between copies one by one. For three programs on one machine, this is fine. Ask the question again when your cluster has more teams.",
+   "try": {
+    "title": "Take the mesh out, and keep two small things",
+    "minutes": 6,
+    "steps": [
+     "Run the first three commands. They delete the mark of the namespace, and they start the programs again. The dash at the end of the first command means: delete.",
+     "Run the next two commands. They remove Linkerd, and they rent a boat.",
+     "Run the next command. Booking asks boats, and it must not do this. With no list, it gets an answer.",
+     "Run the next three commands. They apply the list, and they test both callers again.",
+     "Remove the cluster with the last command. The task makes a new one."
+    ],
+    "expect": "After the restart, each Pod shows `1/1`. The app gets `Boat rented` each time. Booking gets `boat 7, from version 1` before the list, and a long error with the last line `urlopen error timed out` after it. If `linkerd uninstall` still names Pods, wait one minute, and run it again.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl annotate namespace rowboat linkerd.io/inject-\nkubectl rollout restart deployment\nkubectl rollout status deployment --timeout=180s; sleep 30\nlinkerd uninstall | kubectl delete -f -\ncurl localhost:8600/rent\nkubectl exec deploy/booking -- python -c \\\n  \"from urllib.request import urlopen as ask; print(ask('http://boats/free', timeout=3).read().decode())\"\nkubectl apply -f networkpolicy.yaml; sleep 5\ncurl localhost:8600/rent\nkubectl exec deploy/booking -- python -c \\\n  \"from urllib.request import urlopen as ask; print(ask('http://boats/free', timeout=3).read().decode())\"\nkind delete cluster --name rowboat"
+    }
+   },
+   "no_figure": "Five problems with two answers each are a table.",
+   "q": "Is the use larger than this cost?",
+   "next": "For whom is the answer yes, and how does such a team begin?",
+   "refs": [
+    {
+     "title": "Linkerd: take it out",
+     "url": "https://linkerd.io/2-edge/tasks/uninstall/",
+     "kind": "docs"
+    },
+    {
+     "title": "Kubernetes: network policies",
+     "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When the answer is yes",
+   "steps": [
+    30,
+    32
+   ],
+   "still": "30.96",
+   "body": "Begin with one namespace, and add one thing at a time. Then each number that changes has one cause.\n\n| Step | Do | Go on when |\n|---|---|---|\n| 1 | Name an owner and a deputy | Two people can repair a certificate |\n| 2 | Write the problem and today's number | You can say what must get better |\n| 3 | Make your own anchor, and write down its end | The key is in a safe place |\n| 4 | Put one namespace into the mesh | The slow end is still fine for you |\n| 5 | Add rules, one after the other | Each rule has a test that must fail |\n\nWhat if the number does not get better? Then take the mesh out again. This is a good result: you know it now, and it did cost you some days and not some years.\n\nA mesh also cannot do some things. It does not make a slow database fast. It does not see a wrong price in an order. And it does not know if a caller with a good name has a good reason.",
+   "try": {
+    "title": "Answer the four questions for a system that you know",
+    "minutes": 5,
+    "steps": [
+     "Take a system from your work, or an app that you use often.",
+     "Answer the four questions, each one with a reason. \"Maybe later\" is a no.",
+     "Write the last line: the decision, and the date of the next look."
+    ],
+    "expect": "One real yes with an owner is a reason to test a mesh in one namespace. Four times no means: no mesh yet. A yes with no owner also means: no mesh yet.",
+    "code": {
+     "lang": "md",
+     "title": "Answer",
+     "src": "System: Rowboat, three programs, one team.\n\n1. Must we encrypt each call inside? No, no customer and no law asks for it.\n2. Must programs prove their names? No, one team wrote all three.\n3. Are there many teams and many languages? No, one team, only Python.\n4. Who has time for the mesh? Nobody.\n\nDecision: no mesh yet. Next look: in half a year."
+    }
+   },
+   "no_figure": "Five steps with a condition each are a table.",
+   "q": "For whom is the answer yes, and how does such a team begin?",
+   "next": "The mesh is one more part that can fail, and one fault can make many alarms. The next lessons show how to find the one cause behind them: [Dynatrace: one problem, one cause](#d61).",
+   "refs": [
+    {
+     "title": "Linkerd: let a tool renew the issuer",
+     "url": "https://linkerd.io/2-edge/tasks/automatically-rotating-control-plane-tls-credentials/",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 1,
+ "analogy": "The film compares a mesh with a traffic light. In a village with one street, it needs power, a yearly check and a repair service, and it helps nobody. At a large crossing, it is worth all of this. The light is the mesh, the village is Rowboat, and the crossing is a company with many teams. This picture stops at one place. A light with no power lets careful drivers pass, but a mesh with an ended certificate refuses new lines.",
+ "in_your_world": "You meet this in each tool that makes its own certificates at the install: a mesh, a database with TLS, the cluster itself. Many of these certificates are good for one year. Nothing warns you in the daily work, and then they stop on one day. You also meet the question of this lesson in a meeting, when somebody says: \"the large companies all have a mesh\". Ask then: which problem of ours does it solve, and who looks after it?",
+ "mistake": "The usual mistake is to install a mesh on one afternoon with the short command, because it is so easy. It works at once, so nobody writes down who owns it and when its anchor ends. One year later, nobody remembers. Before the install, write three lines: the problem, the owner, the end date.",
+ "compare": {
+  "title": "Three papers with an end date",
+  "head": [
+   "Question",
+   "Trust anchor",
+   "Issuer",
+   "Name of a proxy"
+  ],
+  "rows": [
+   [
+    "Who signed it?",
+    "It signed itself",
+    "The trust anchor",
+    "The issuer"
+   ],
+   [
+    "Where is its key?",
+    "In a safe, not in the cluster",
+    "In the cluster",
+    "Only in the proxy"
+   ],
+   [
+    "How long does it live?",
+    "365 days, or as you choose",
+    "365 days, or as you choose",
+    "24 hours"
+   ],
+   [
+    "What if somebody steals it?",
+    "All proxies need a new anchor",
+    "You sign a new issuer",
+    "It ends in one day"
+   ]
+  ],
+  "note": "The lives are the normal values of Linkerd, from its documentation."
+ },
+ "worked": {
+  "title": "Decide for three companies",
+  "steps": [
+   {
+    "say": "You get three descriptions. For each one, you look for a problem first, then for an owner, and only then for a tool. The companies are examples."
+   },
+   {
+    "say": "Company 1 has five programs in one language, and one team. Sometimes a slow program holds all others. The problem is real, but a time limit in the code solves it.",
+    "code": "5 programs, 1 team, slow calls      time limit in the code",
+    "lang": "text"
+   },
+   {
+    "say": "Company 2 has twelve programs. A customer asks: is the text between your machines encrypted? The words are \"between your machines\", not \"from program to program\". The network plugin can encrypt this way, so you look there first.",
+    "code": "12 programs, open text on the way   encryption in the network plugin",
+    "lang": "text"
+   },
+   {
+    "say": "Company 3 has eighty programs, nine teams and four languages. A new rule asks for a proven name and encryption in each call. Two people can look after the platform."
+   },
+   {
+    "say": "Here, eighty programs in four languages need the same work. One mesh is less work, and it has owners. So the answer is yes, with one namespace first.",
+    "code": "80 programs, 9 teams, a new rule    mesh, one namespace first",
+    "lang": "text"
+   },
+   {
+    "say": "Now change one fact: company 3 has nobody with time for the platform. The problem stays, but the mesh has no owner. First find the owner, and only then install the mesh."
+   }
+  ]
+ },
+ "lab": {
+  "title": "Change the anchor with no pause",
+  "minutes": 30,
+  "files": [
+   "labs/rowboat/certificates.sh",
+   "labs/rowboat/rowboat.yaml",
+   "labs/rowboat/linkerd-values.yaml"
+  ],
+  "run": "./certificates.sh old \"2 days\"\nlinkerd install --values linkerd-values.yaml \\\n  --identity-trust-anchors-file old/ca.crt \\\n  --identity-issuer-certificate-file old/issuer.crt \\\n  --identity-issuer-key-file old/issuer.key \\\n  | kubectl apply -f -\nkubectl scale deployment --all --replicas=2\nwhile sleep 1; do curl -s localhost:8600/rent; done",
+  "steps": [
+   "Build the lab again as in the first box, but with the folder `old` and a life of two days. Start two copies of each program. Let the last command run in a second terminal: it rents a boat each second.",
+   "Make new files in the folder `new`. Then put the two anchors into one file: `cat old/ca.crt new/ca.crt > both.crt`.",
+   "Give Linkerd only this bundle: `linkerd upgrade --identity-trust-anchors-file both.crt | kubectl apply -f -`. Start the programs again. Now each proxy believes both anchors.",
+   "Give Linkerd the new issuer with its key, and the same bundle. Start the programs again.",
+   "Give Linkerd only `new/ca.crt` as its anchor, and start the programs again. Count the errors in the second terminal. Then remove the cluster with `kind delete cluster --name rowboat`, and delete the folders `old`, `new` and `certs`."
+  ],
+  "hints": [
+   "You need no `--force`. When Linkerd refuses, some Pods still have an older bundle.",
+   "After each upgrade, wait with `linkerd check` before you start the programs again.",
+   "Two copies are necessary, because a program with one copy can have a short gap at each restart."
+  ],
+  "done_when": "`linkerd check --proxy` has no line about a wrong anchor, and the new end date is in one year. Also, the second terminal has no long row of errors. We saw 3 errors in 380 answers."
+ },
+ "drill": {
+  "title": "Write a route from memory",
+  "minutes": 5,
+  "prompt": "Close this page. Write an HTTP route for the service `booking` on port 80. 95 of 100 calls go to `booking`, and 5 go to `booking-v2`. Then compare your lines with the answer.",
+  "answer": {
+   "lang": "yaml",
+   "src": "apiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: booking-canary\nspec:\n  parentRefs:\n    - group: \"\"\n      kind: Service\n      name: booking\n      port: 80\n  rules:\n    - backendRefs:\n        - name: booking\n          port: 80\n          weight: 95\n        - name: booking-v2\n          port: 80\n          weight: 5"
+  }
+ },
+ "recap": [
+  "When the trust anchor of a mesh ends, all names under it end at the same second.",
+  "The programs still run, and open lines still work. New lines and new Pods fail.",
+  "Linkerd renews the names of the proxies each day. The issuer and the anchor are your work.",
+  "One HTTP route with a service as its parent works in Linkerd and in Istio.",
+  "A mesh costs time in each call, memory in each Pod, and the time of a person. Measure the first two yourself.",
+  "Name the problem and the owner first. With no problem or no owner: no mesh yet."
+ ],
+ "quiz": [
+  {
+   "q": "The anchor of a mesh ended one hour ago. The checkout calls the stock each second, and all is well. The newsletter calls it one time each hour, and it fails. Why?",
+   "options": [
+    "The newsletter has a wrong name",
+    "The checkout still uses an open line. The newsletter needs a new line",
+    "The mesh protects only the checkout",
+    "The stock has too many calls"
+   ],
+   "answer": 1,
+   "why": "The proxies show their papers only at the start of a line. A busy line stays open, so it works after the end. A quiet line is closed, and a new one needs valid papers."
+  },
+  {
+   "q": "Your team sees that the anchor ended. A person wants to start all Pods again, at once. What happens?",
+   "options": [
+    "All Pods get new names, and all is well",
+    "Nothing changes at all",
+    "The new Pods get no name and do not start, so the fault can grow",
+    "Kubernetes makes a new anchor"
+   ],
+   "answer": 2,
+   "why": "A new proxy asks the issuer for a name. The issuer ended with the anchor, so it signs nothing. First give Linkerd new files, and start the Pods after that."
+  },
+  {
+   "q": "Five calls need 2, 2, 2, 3 and 41 milliseconds. Which sentence is true?",
+   "options": [
+    "The median is 2, and the average is 10",
+    "The median is 10, and the average is 2",
+    "The median and the average are 10",
+    "The median is 41, because it is the slow end"
+   ],
+   "answer": 0,
+   "why": "In order, the third of five calls needed 2 milliseconds: this is the median. The sum is 50, so the average is 10. No call needed 10 milliseconds, so the average describes no real call."
+  },
+  {
+   "q": "A team has six programs, one language, and one problem: a slow service holds all the others. Nobody has time for a new tool. What do you recommend?",
+   "options": [
+    "Istio, because it has the most rules",
+    "Linkerd, because its proxy is small",
+    "Cilium, because it has no proxy in the Pod",
+    "A time limit in the code of each caller"
+   ],
+   "answer": 3,
+   "why": "The problem is a call that waits with no end, and a time limit solves it. A mesh solves it too, but it needs an owner, and this team has none."
+  },
+  {
+   "q": "The payments are in a mesh with strict mutual TLS, and all certificates are valid. May the newsletter call them?",
+   "from": "d59",
+   "options": [
+    "Yes, until an authorization policy says who may call",
+    "No, because the newsletter has no certificate",
+    "No, because mutual TLS allows only the checkout",
+    "Only when the newsletter is in the same Pod"
+   ],
+   "answer": 0,
+   "why": "Mutual TLS proves who calls. It does not say who may call. This is the work of an authorization policy, with the names of the good callers."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Linkerd",
+   "plain": "A service mesh with a small proxy of its own in each Pod. It encrypts the calls from the start."
+  },
+  {
+   "term": "Trust anchor",
+   "plain": "The certificate that each proxy believes with no proof. Its other name is root certificate."
+  },
+  {
+   "term": "Issuer",
+   "plain": "A certificate with its key in the cluster. The anchor signed it, and it signs the names of the proxies."
+  },
+  {
+   "term": "Trust bundle",
+   "plain": "The list of the anchors that a proxy believes. It can have two during a change."
+  },
+  {
+   "term": "Hop",
+   "plain": "One stop of a call at a program on the way, for example at a proxy."
+  },
+  {
+   "term": "Median and p99",
+   "plain": "The median is the time in the middle of all calls in order. 99 of 100 calls are not slower than the p99."
+  },
+  {
+   "term": "GAMMA route",
+   "plain": "An HTTP route of the Gateway API with a service as its parent. It is good for calls inside the cluster."
+  },
+  {
+   "term": "Cilium",
+   "plain": "A network plugin that works with small programs in the kernel. It can also do parts of the work of a mesh."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "linkerd check",
+   "what": "Test the mesh, with the end dates of its certificates."
+  },
+  {
+   "cmd": "linkerd check --proxy",
+   "what": "The same test, and also the proxies in all namespaces."
+  },
+  {
+   "cmd": "linkerd identity -l app=boats",
+   "what": "Show the certificate of the proxies with this label."
+  },
+  {
+   "cmd": "kubectl logs deploy/app -c linkerd-proxy",
+   "what": "Read the log of the proxy, not of the program."
+  },
+  {
+   "cmd": "openssl x509 -noout -enddate -in ca.crt",
+   "what": "Print the last day of a certificate file."
+  },
+  {
+   "cmd": "linkerd upgrade --identity-trust-anchors-file both.crt",
+   "what": "Print the files of Linkerd with a new trust bundle. Give them to `kubectl apply -f -`."
+  },
+  {
+   "cmd": "linkerd diagnostics proxy-metrics deploy/boats",
+   "what": "Show all numbers of one proxy, for example its memory."
+  },
+  {
+   "cmd": "linkerd uninstall",
+   "what": "Print all parts of Linkerd. Give them to `kubectl delete -f -`."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A friend says: \"Our mesh is broken since this morning, but all Pods are green, and half of the calls work. This makes no sense.\" Explain what can be the cause, how to check it, and what your friend must not do.",
+  "answer": "Maybe the trust anchor of the mesh ended. The programs are healthy, so the Pods are green. Proxies show their certificates only when they open a line, so lines from before the end still work, and new lines fail. The check of the mesh shows the end date, and the log of a proxy says that a certificate expired. My friend must not start the Pods again now, because new Pods get no name. First come a new anchor and a new issuer, then the restart."
+ },
+ "interview": [
+  {
+   "q": "Why does a mesh use a trust anchor and an issuer, and not one certificate?",
+   "a": "New proxies need signatures all the time, so a key must be in the cluster. If this is the key of the anchor and somebody steals it, all proxies need a new anchor. With an issuer, the key of the anchor can stay outside. When the issuer is stolen, I sign a new one, and the anchor in the proxies stays."
+  },
+  {
+   "q": "How do you measure what a mesh costs?",
+   "a": "I send the same calls with and without the mesh, on the same machine, some times in turns. I compare the median and the p99, because the average hides both. Then I read the memory of an idle proxy and multiply it by the number of Pods. At last, I count the hours of people for updates, certificates and incidents."
+  },
+  {
+   "q": "When do you say no to a service mesh?",
+   "a": "When nobody can name a problem that a smaller tool does not solve, or when the mesh has no owner. For a few services of one team, a time limit in the code, network policies and one entrance with TLS are often enough. I write down what can change my answer, and I look at it again later."
+  },
+  {
+   "q": "What is good about a GAMMA route?",
+   "a": "It is a normal HTTP route of the Gateway API, with a service as its parent. More than one mesh reads it, so I do not write the route again when I change the mesh. The limits are the version of the Gateway API and the special settings of each mesh."
+  }
+ ],
+ "deeper": {
+  "minutes": 8,
+  "body": "Can a tool renew the certificates for you? Yes, a large part. cert-manager is a program for Kubernetes that makes and renews certificates. It can sign a new issuer before the old one ends, and nobody must do this by hand.\n\nThe anchor is harder. All proxies must believe the new one before anybody uses it, so the change has an order and needs restarts. The documentation of Linkerd says that a person must still start this work.\n\nCan a metric warn you? Yes: each proxy shows when its own name ends:\n\n```bash\nlinkerd diagnostics proxy-metrics deploy/boats \\\n  | grep ^control_identity_cert_expiration\n```\n\nThe value is a time in seconds since the start of 1970. In a healthy mesh, it is always some hours in the future. When it comes near to the present, Linkerd does not renew the names any more. An alarm on this number rings before the customers feel it.\n\nFor a test, we also installed Linkerd with no files of our own. Its anchor, and the papers of its three webhooks, had an end 365 days later. So a team that never looks loses all of them on the same day.\n\nThe last day has a second trap. In one of our runs, the computer was very busy. The parts of Linkerd started again after the end. Without valid papers, they did not come back. Then we started boats again, and its new Pod showed `1/1`: it had no proxy, and no error came. Kubernetes asks Linkerd about each new Pod, and when nobody answers, it starts the Pod as it is.\n\nSo after a repair, count the proxies too: each Pod must show `2/2`."
+ },
+ "sources": [
+  {
+   "title": "Linkerd: automatic mutual TLS",
+   "url": "https://linkerd.io/2-edge/features/automatic-mtls/"
+  },
+  {
+   "title": "Linkerd: replace ended certificates",
+   "url": "https://linkerd.io/2-edge/tasks/replacing_expired_certificates/"
+  },
+  {
+   "title": "Linkerd: releases and versions",
+   "url": "https://linkerd.io/releases/"
+  },
+  {
+   "title": "Gateway API: routes inside a mesh",
+   "url": "https://gateway-api.sigs.k8s.io/docs/mesh/mesh-overview/"
+  },
+  {
+   "title": "Cilium: service mesh",
+   "url": "https://docs.cilium.io/en/stable/network/servicemesh/"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. The app of Rowboat is in the middle. The mesh Linkerd is at the left, and a paper is at the right. The programs boats and booking are below.",
+  "legend": [
+   [
+    "a call",
+    "req"
+   ],
+   [
+    "an answer",
+    "back"
+   ],
+   [
+    "a certificate or a rule",
+    "msg"
+   ],
+   [
+    "a refused call",
+    "kill"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -275,
+    -136,
+    550,
+    334
+   ],
+   "phone": [
+    -207,
+    -170,
+    414,
+    366
+   ]
+  },
+  "slots": {
+   "left": {
+    "wide": [
+     -196,
+     27
+    ],
+    "phone": [
+     -140,
+     27
+    ]
+   },
+   "post": {
+    "wide": [
+     0,
+     101
+    ],
+    "phone": [
+     0,
+     101
+    ]
+   },
+   "paper": {
+    "wide": [
+     210,
+     20
+    ],
+    "phone": [
+     140,
+     27
+    ]
+   },
+   "a": {
+    "wide": [
+     -140,
+     180
+    ],
+    "phone": [
+     -126,
+     175
+    ]
+   },
+   "b": {
+    "wide": [
+     140,
+     180
+    ],
+    "phone": [
+     126,
+     175
+    ]
+   }
+  },
+  "things": {
+   "post": {
+    "kind": "CommandPost",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "App",
+    "opts": {
+     "on": "api"
+    }
+   },
+   "pl": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -2
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "pd": {
+    "kind": "LinkPoint",
+    "at": [
+     2,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "p1": {
+    "kind": "LinkPoint",
+    "at": [
+     1,
+     0
+    ],
+    "phone": [
+     1,
+     0
+    ]
+   },
+   "p2": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -1
+    ],
+    "phone": [
+     0,
+     -1
+    ]
+   },
+   "nora": {
+    "kind": "Person",
+    "at": [
+     -13,
+     -2
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Nora",
+    "opts": {
+     "role": "engineer",
+     "cut": "long",
+     "hair": "#5C667A",
+     "scarf": "#5C667A",
+     "shirt": "#BDB7AE",
+     "wears": "jumper",
+     "skin": "mid",
+     "face": "right",
+     "hold": "phone"
+    }
+   },
+   "max": {
+    "kind": "Person",
+    "at": [
+     -13,
+     -2
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Max",
+    "opts": {
+     "role": "engineer",
+     "cut": "short",
+     "hair": "#241D1B",
+     "shirt": "#6484B4",
+     "wears": "jumper",
+     "skin": "deep",
+     "face": "right",
+     "hold": "laptop",
+     "beard": true
+    }
+   },
+   "mesh": {
+    "kind": "Server",
+    "at": [
+     -12,
+     -2
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Linkerd",
+    "opts": {
+     "units": 2,
+     "a": 50,
+     "mat": "purple"
+    }
+   },
+   "paper": {
+    "kind": "Form",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "Check",
+    "opts": {
+     "scale": 1.35,
+     "rows": [
+      {},
+      {}
+     ]
+    }
+   },
+   "a": {
+    "kind": "ClusterNode",
+    "at": [
+     1,
+     -11
+    ],
+    "phone": [
+     1,
+     -10
+    ],
+    "name": "Boats"
+   },
+   "b": {
+    "kind": "ClusterNode",
+    "at": [
+     11,
+     -1
+    ],
+    "phone": [
+     10,
+     -1
+    ],
+    "name": "Booking"
+   }
+  },
+  "links": {
+   "nora": [
+    "nora",
+    "pl",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "max": [
+    "max",
+    "pl",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "mesh": [
+    "mesh",
+    "pl",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "paper": [
+    "pd",
+    "paper",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "a": [
+    "p1",
+    "a",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "b": [
+    "p2",
+    "b",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "Healthy programs, and no answer",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "nora",
+     "paper",
+     "a",
+     "b"
+    ],
+    "set": {
+     "a": {
+      "pods": [
+       "on",
+       null,
+       "purple"
+      ]
+     },
+     "b": {
+      "pods": [
+       "on",
+       null,
+       "purple"
+      ]
+     },
+     "paper": {
+      "name": "Check",
+      "rows": [
+       {
+        "label": "programs"
+       },
+       {
+        "label": "anchor"
+       }
+      ]
+     }
+    },
+    "links": {
+     "max": "hide",
+     "mesh": "hide",
+     "paper": "hide"
+    },
+    "beats": [
+     {
+      "say": "Nora asks the app for a boat, and the app runs.",
+      "mark": [
+       "nora"
+      ],
+      "move": [
+       [
+        "nora",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "wants a boat",
+        "sand"
+       ]
+      ],
+      "links": {
+       "nora": "solid",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "The app asks boats and booking, but the calls stop between the proxies.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "a",
+        "kill"
+       ],
+       [
+        "b",
+        "kill",
+        500
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "no answer in time",
+        "danger"
+       ]
+      ],
+      "links": {
+       "nora": "dashed",
+       "a": "solid",
+       "b": "solid"
+      }
+     },
+     {
+      "say": "All Pods show Running, so the lists of Kubernetes stay green.",
+      "mark": [
+       "a",
+       "b"
+      ],
+      "notes": [
+       [
+        "a",
+        "2/2 Running",
+        "mint"
+       ],
+       [
+        "b",
+        "2/2 Running",
+        "mint"
+       ]
+      ],
+      "links": {
+       "nora": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "Only linkerd check has a cross: the trust anchor is not valid any more.",
+      "mark": [
+       "paper"
+      ],
+      "move": [
+       [
+        "nora",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "sorry, no boats",
+        "danger"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "programs",
+          "mark": "ok"
+         },
+         {
+          "label": "anchor",
+          "mark": "bad"
+         }
+        ]
+       }
+      },
+      "links": {
+       "nora": "solid",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "A program can run, and still nobody can reach it."
+    ],
+    "part": 0
+   },
+   {
+    "title": "A chain of proofs",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "mesh",
+     "paper",
+     "a",
+     "b"
+    ],
+    "set": {
+     "a": {
+      "pods": [
+       "on",
+       null,
+       "purple"
+      ]
+     },
+     "b": {
+      "pods": [
+       "on",
+       null,
+       "purple"
+      ]
+     },
+     "paper": {
+      "name": "Chain",
+      "rows": [
+       {
+        "label": "anchor"
+       },
+       {
+        "label": "issuer"
+       },
+       {
+        "label": "name"
+       }
+      ]
+     }
+    },
+    "links": {
+     "nora": "hide",
+     "max": "hide",
+     "paper": "hide"
+    },
+    "beats": [
+     {
+      "say": "Each proxy gets the trust anchor at its start, and believes it with no proof.",
+      "mark": [
+       "a",
+       "b"
+      ],
+      "move": [
+       [
+        "a",
+        "msg"
+       ],
+       [
+        "b",
+        "msg",
+        400
+       ]
+      ],
+      "notes": [
+       [
+        "a",
+        "has the anchor",
+        "violet"
+       ],
+       [
+        "b",
+        "has the anchor",
+        "violet"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "anchor",
+          "mark": "ok"
+         },
+         {
+          "label": "issuer"
+         },
+         {
+          "label": "name"
+         }
+        ]
+       }
+      },
+      "links": {
+       "mesh": "dashed",
+       "a": "solid",
+       "b": "solid"
+      }
+     },
+     {
+      "say": "The anchor signed one helper, the issuer, and the issuer stays in the cluster.",
+      "mark": [
+       "mesh"
+      ],
+      "notes": [
+       [
+        "left",
+        "has the issuer",
+        "violet"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "anchor",
+          "mark": "ok"
+         },
+         {
+          "label": "issuer",
+          "mark": "ok"
+         },
+         {
+          "label": "name"
+         }
+        ]
+       }
+      },
+      "links": {
+       "mesh": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "The issuer signs a name for each proxy, good for one day.",
+      "mark": [
+       "paper"
+      ],
+      "move": [
+       [
+        "mesh",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "a",
+        "name: boats",
+        "violet"
+       ],
+       [
+        "b",
+        "name: booking",
+        "violet"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "anchor",
+          "mark": "ok"
+         },
+         {
+          "label": "issuer",
+          "mark": "ok"
+         },
+         {
+          "label": "name",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "mesh": "solid",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "When a new line opens, both proxies compare the papers with the anchor.",
+      "mark": [
+       "a",
+       "post"
+      ],
+      "move": [
+       [
+        "a",
+        "req"
+       ],
+       [
+        "a",
+        "back",
+        1100,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "the papers fit",
+        "mint"
+       ]
+      ],
+      "links": {
+       "mesh": "dashed",
+       "a": "solid",
+       "b": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A name is only good when it leads back to a valid trust anchor."
+    ],
+    "part": 1
+   },
+   {
+    "title": "The last day, and the repair",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "mesh",
+     "paper",
+     "a",
+     "b"
+    ],
+    "set": {
+     "a": {
+      "pods": [
+       "on",
+       null,
+       "purple"
+      ]
+     },
+     "b": {
+      "pods": [
+       "on",
+       null,
+       "purple"
+      ]
+     },
+     "paper": {
+      "name": "End dates",
+      "rows": [
+       {
+        "label": "anchor"
+       },
+       {
+        "label": "names"
+       }
+      ]
+     }
+    },
+    "links": {
+     "nora": "hide",
+     "max": "hide",
+     "paper": "hide"
+    },
+    "beats": [
+     {
+      "say": "The anchor ends, and all names under it end at the same second.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "post",
+        "no paper fits",
+        "danger"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "anchor",
+          "mark": "bad"
+         },
+         {
+          "label": "names",
+          "mark": "bad"
+         }
+        ]
+       },
+       "a": {
+        "pods": [
+         "on",
+         null,
+         "red"
+        ]
+       },
+       "b": {
+        "pods": [
+         "on",
+         null,
+         "red"
+        ]
+       }
+      },
+      "links": {
+       "mesh": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "An open line still carries calls, but a new line is refused.",
+      "mark": [
+       "a",
+       "b"
+      ],
+      "move": [
+       [
+        "a",
+        "req"
+       ],
+       [
+        "b",
+        "kill",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "a",
+        "open line: works",
+        "mint"
+       ],
+       [
+        "b",
+        "new line: refused",
+        "danger"
+       ]
+      ],
+      "links": {
+       "mesh": "dashed",
+       "a": "solid",
+       "b": "solid"
+      }
+     },
+     {
+      "say": "Max gives Linkerd a new anchor and a new issuer.",
+      "mark": [
+       "mesh"
+      ],
+      "move": [
+       [
+        "mesh",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "new for one year",
+        "violet"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "anchor",
+          "mark": "ok"
+         },
+         {
+          "label": "names"
+         }
+        ]
+       }
+      },
+      "links": {
+       "mesh": "solid",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "He starts the programs again, and each proxy reads the new anchor.",
+      "mark": [
+       "a",
+       "b"
+      ],
+      "move": [
+       [
+        "a",
+        "req"
+       ],
+       [
+        "b",
+        "req",
+        500
+       ]
+      ],
+      "notes": [
+       [
+        "a",
+        "2/2, new name",
+        "mint"
+       ],
+       [
+        "b",
+        "2/2, new name",
+        "mint"
+       ],
+       [
+        "post",
+        "boat rented",
+        "mint"
+       ]
+      ],
+      "set": {
+       "a": {
+        "pods": [
+         "on",
+         null,
+         "purple"
+        ]
+       },
+       "b": {
+        "pods": [
+         "on",
+         null,
+         "purple"
+        ]
+       },
+       "paper": {
+        "rows": [
+         {
+          "label": "anchor",
+          "mark": "ok"
+         },
+         {
+          "label": "names",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "mesh": "dashed",
+       "a": "solid",
+       "b": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Write the last day of the anchor into the calendar of the team."
+    ],
+    "part": 2
+   },
+   {
+    "title": "Three meshes, one route",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "mesh",
+     "paper",
+     "a",
+     "b"
+    ],
+    "set": {
+     "a": {
+      "name": "Boats 1",
+      "pods": [
+       "on",
+       null,
+       "purple"
+      ]
+     },
+     "b": {
+      "name": "Boats 2",
+      "pods": [
+       "on",
+       null,
+       "purple"
+      ]
+     },
+     "paper": {
+      "name": "Route",
+      "rows": [
+       {
+        "label": "v1 90"
+       },
+       {
+        "label": "v2 10"
+       }
+      ]
+     }
+    },
+    "links": {
+     "nora": "hide",
+     "max": "hide",
+     "mesh": "hide",
+     "paper": "hide"
+    },
+    "beats": [
+     {
+      "say": "The route is good for each call to the service boats, its parent.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "post",
+        "calls boats",
+        "sand"
+       ]
+      ],
+      "links": {
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "It gives 90 parts to the old version and 10 parts to the new one.",
+      "voice": "It gives ninety parts to the old version and ten parts to the new one.",
+      "mark": [
+       "a",
+       "b"
+      ],
+      "notes": [
+       [
+        "a",
+        "weight 90",
+        "mint"
+       ],
+       [
+        "b",
+        "weight 10",
+        "mint"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "v1 90",
+          "mark": "ok"
+         },
+         {
+          "label": "v2 10",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "The proxy of the app reads the route, and shares the calls.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "a",
+        "req"
+       ],
+       [
+        "a",
+        "req",
+        500
+       ],
+       [
+        "a",
+        "req",
+        1000
+       ],
+       [
+        "b",
+        "req",
+        1500
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "its proxy decides",
+        "violet"
+       ]
+      ],
+      "links": {
+       "a": "solid",
+       "b": "solid"
+      }
+     },
+     {
+      "say": "In a cluster with Istio, the same file gives nearly the same shares.",
+      "mark": [
+       "mesh"
+      ],
+      "move": [
+       [
+        "a",
+        "req"
+       ],
+       [
+        "a",
+        "req",
+        500
+       ],
+       [
+        "b",
+        "req",
+        1000
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "same file",
+        "violet"
+       ]
+      ],
+      "set": {
+       "mesh": {
+        "name": "Istio"
+       }
+      },
+      "links": {
+       "a": "solid",
+       "b": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A route with a service as its parent works in more than one mesh."
+    ],
+    "part": 3
+   },
+   {
+    "title": "What a mesh costs",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "mesh",
+     "paper",
+     "a",
+     "b"
+    ],
+    "set": {
+     "a": {
+      "pods": [
+       "on",
+       null,
+       "purple"
+      ]
+     },
+     "b": {
+      "pods": [
+       "on",
+       null,
+       "purple"
+      ]
+     },
+     "paper": {
+      "name": "Bill",
+      "rows": [
+       {
+        "label": "time"
+       },
+       {
+        "label": "memory"
+       },
+       {
+        "label": "people"
+       }
+      ]
+     }
+    },
+    "links": {
+     "nora": "hide",
+     "max": "hide",
+     "paper": "hide"
+    },
+    "beats": [
+     {
+      "say": "Each call goes through two proxies, and each hop needs time.",
+      "mark": [
+       "paper"
+      ],
+      "move": [
+       [
+        "a",
+        "req"
+       ],
+       [
+        "a",
+        "back",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "a",
+        "two hops more",
+        "sand"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "time",
+          "mark": "ok"
+         },
+         {
+          "label": "memory"
+         },
+         {
+          "label": "people"
+         }
+        ]
+       }
+      },
+      "links": {
+       "mesh": "dashed",
+       "a": "solid",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "Each proxy holds memory, also when no call comes.",
+      "mark": [
+       "b"
+      ],
+      "notes": [
+       [
+        "b",
+        "a few MB each",
+        "sand"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "time",
+          "mark": "ok"
+         },
+         {
+          "label": "memory",
+          "mark": "ok"
+         },
+         {
+          "label": "people"
+         }
+        ]
+       }
+      },
+      "links": {
+       "mesh": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "The control plane needs memory too, and frequent updates.",
+      "mark": [
+       "mesh"
+      ],
+      "move": [
+       [
+        "mesh",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "new versions",
+        "sand"
+       ]
+      ],
+      "links": {
+       "mesh": "solid",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "The largest part of the bill is the time of a person.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "post",
+        "who looks after it?",
+        "danger"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "time",
+          "mark": "ok"
+         },
+         {
+          "label": "memory",
+          "mark": "ok"
+         },
+         {
+          "label": "people",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "mesh": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The proxies are small. The work around them is not."
+    ],
+    "part": 4
+   },
+   {
+    "title": "The decision",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "max",
+     "paper",
+     "a",
+     "b"
+    ],
+    "set": {
+     "a": {
+      "pods": [
+       "on",
+       null,
+       "purple"
+      ]
+     },
+     "b": {
+      "pods": [
+       "on",
+       null,
+       "purple"
+      ]
+     },
+     "paper": {
+      "name": "What stays",
+      "rows": [
+       {
+        "label": "time limit"
+       },
+       {
+        "label": "callers"
+       }
+      ]
+     }
+    },
+    "links": {
+     "nora": "hide",
+     "max": "hide",
+     "mesh": "hide",
+     "paper": "hide"
+    },
+    "beats": [
+     {
+      "say": "Max looks for a problem that needs the mesh, and he finds none.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "left",
+        "3 programs, 1 team",
+        "sand"
+       ]
+      ],
+      "links": {
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "He starts the programs again with no proxy, and then he removes Linkerd.",
+      "mark": [
+       "a",
+       "b"
+      ],
+      "notes": [
+       [
+        "a",
+        "1/1: no proxy",
+        "sand"
+       ],
+       [
+        "b",
+        "1/1: no proxy",
+        "sand"
+       ]
+      ],
+      "set": {
+       "a": {
+        "pods": [
+         null,
+         "on"
+        ]
+       },
+       "b": {
+        "pods": [
+         null,
+         "on"
+        ]
+       }
+      },
+      "links": {
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "The time limit in the code stays: two seconds for each call.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "a",
+        "req"
+       ],
+       [
+        "a",
+        "back",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "limit: 2 seconds",
+        "mint"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "time limit",
+          "mark": "ok"
+         },
+         {
+          "label": "callers"
+         }
+        ]
+       }
+      },
+      "links": {
+       "a": "solid",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "A network policy lets only the app call boats and booking.",
+      "mark": [
+       "paper"
+      ],
+      "move": [
+       [
+        "b",
+        "req"
+       ],
+       [
+        "b",
+        "back",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "a",
+        "only from the app",
+        "mint"
+       ],
+       [
+        "b",
+        "only from the app",
+        "mint"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "time limit",
+          "mark": "ok"
+         },
+         {
+          "label": "callers",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "a": "dashed",
+       "b": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Take the proxies out first. Then remove the control plane."
+    ],
+    "part": 5
+   },
+   {
+    "title": "When the answer is yes",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "mesh",
+     "paper",
+     "a",
+     "b"
+    ],
+    "set": {
+     "a": {
+      "name": "Team A",
+      "pods": [
+       "on",
+       "on",
+       "purple"
+      ]
+     },
+     "b": {
+      "name": "Team B",
+      "pods": [
+       "on",
+       "on",
+       "purple"
+      ]
+     },
+     "mesh": {
+      "name": "Mesh"
+     },
+     "paper": {
+      "name": "You need",
+      "rows": [
+       {
+        "label": "problem"
+       },
+       {
+        "label": "owner"
+       },
+       {
+        "label": "date"
+       }
+      ]
+     }
+    },
+    "links": {
+     "nora": "hide",
+     "max": "hide",
+     "paper": "hide"
+    },
+    "beats": [
+     {
+      "say": "A mesh is right when many teams need the same protection.",
+      "mark": [
+       "a",
+       "b"
+      ],
+      "move": [
+       [
+        "mesh",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "a",
+        "Java",
+        "sand"
+       ],
+       [
+        "b",
+        "Python",
+        "sand"
+       ]
+      ],
+      "links": {
+       "mesh": "solid",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "It is also right when a customer asks for a proven name in each call.",
+      "mark": [
+       "paper"
+      ],
+      "move": [
+       [
+        "a",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "names and encryption",
+        "violet"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "problem",
+          "mark": "ok"
+         },
+         {
+          "label": "owner"
+         },
+         {
+          "label": "date"
+         }
+        ]
+       }
+      },
+      "links": {
+       "mesh": "dashed",
+       "a": "solid",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "Somebody must have time for it, with a name and a deputy.",
+      "mark": [
+       "mesh"
+      ],
+      "move": [
+       [
+        "mesh",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "has an owner",
+        "mint"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "problem",
+          "mark": "ok"
+         },
+         {
+          "label": "owner",
+          "mark": "ok"
+         },
+         {
+          "label": "date"
+         }
+        ]
+       }
+      },
+      "links": {
+       "mesh": "solid",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "On the first day, write down when the trust anchor ends.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "post",
+        "start with one namespace",
+        "mint"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "problem",
+          "mark": "ok"
+         },
+         {
+          "label": "owner",
+          "mark": "ok"
+         },
+         {
+          "label": "date",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "mesh": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Name the problem first. Then measure before and after."
+    ],
+    "part": 6
+   }
+  ]
+ }
+}

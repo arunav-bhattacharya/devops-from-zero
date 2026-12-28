@@ -1,0 +1,312 @@
+Rendering Linkerd CRDs...
+Next, run `linkerd install | kubectl apply -f -` to install the control plane.
+
+ca.crt, issuer.crt, issuer.key: good for 7 minutes
+namespace/rowboat created
+namespace/rowboat annotated
+Context "kind-dfz-d60-b-rowboat" modified.
+configmap/code created
+serviceaccount/app created
+deployment.apps/app created
+serviceaccount/boats created
+deployment.apps/boats created
+serviceaccount/booking created
+deployment.apps/booking created
+service/app created
+service/boats created
+service/booking created
+
+## before
+$ curl localhost:8600/rent
+Boat rented: boat 7, from version 1
+‼ trust anchors are valid for at least 60 days
+    Anchors expiring soon:
+	* 200880544650970545389096957025094550325972639182 root.linkerd.cluster.local will expire on 2026-12-28T16:21:43Z
+    see https://linkerd.io/2/checks/#l5d-identity-trustAnchors-not-expiring-soon for hints
+√ issuer cert is using supported crypto algorithm
+--
+‼ issuer cert is valid for at least 60 days
+    issuer certificate will expire on 2026-12-28T16:21:43Z
+    see https://linkerd.io/2/checks/#l5d-identity-issuer-cert-not-expiring-soon for hints
+√ issuer cert is issued by the trust anchor
+
+--
+√ proxy-injector cert is valid for at least 60 days
+√ sp-validator webhook has valid cert
+√ sp-validator cert is valid for at least 60 days
+√ policy-validator webhook has valid cert
+√ policy-validator cert is valid for at least 60 days
+
+linkerd-version
+---------------
+√ can determine the latest version
+
+## 1. the root ended
+Mon Dec 28 16:23:14 UTC 2026
+$ kubectl get pods
+Unable to connect to the server: net/http: TLS handshake timeout
+[exit 1]
+$ curl localhost:8600/rent
+curl: (52) Empty reply from server
+[exit 52]
+$ kubectl logs deploy/app -c web --tail=1
+no answer from a service: <urlopen error [Errno 111] Connection refused>
+$ linkerd check
+kubernetes-api
+--------------
+√ can initialize the client
+√ can query the Kubernetes API
+
+kubernetes-version
+------------------
+√ is running the minimum Kubernetes API version
+
+linkerd-existence
+-----------------
+√ 'linkerd-config' config map exists
+√ heartbeat ServiceAccount exist
+√ control plane replica sets are ready
+√ no unschedulable pods
+× control plane pods are ready
+    pod/linkerd-destination-fb979fdfb-j5rx4 container sp-validator is not ready
+    see https://linkerd.io/2/checks/#l5d-api-control-ready for hints
+
+Status check results are ×
+[exit 1]
+$ linkerd identity deploy/boats
+Error: invalid resource name "deploy/boats": [may not contain '/']
+Usage:
+  linkerd identity [flags] (PODS)
+
+Examples:
+
+ # Get certificate from pod foo-bar in the default namespace.
+ linkerd identity foo-bar
+
+ # Get certificate from all pods with the label name=nginx
+ linkerd identity -l name=nginx
+		
+
+Flags:
+  -h, --help               help for identity
+  -n, --namespace string   Namespace of the pod
+  -l, --selector string    Selector (label query) to filter on, supports ‘=’, ‘==’, and ‘!=’
+
+Global Flags:
+      --api-addr string            Override kubeconfig and communicate directly with the control plane at host:port (mostly for testing)
+      --as string                  Username to impersonate for Kubernetes operations
+      --as-group stringArray       Group to impersonate for Kubernetes operations
+      --cni-namespace string       Namespace in which the Linkerd CNI plugin is installed (default "linkerd-cni")
+      --context string             Name of the kubeconfig context to use
+      --kubeconfig string          Path to the kubeconfig file to use for CLI requests
+  -L, --linkerd-namespace string   Namespace in which Linkerd is installed ($LINKERD_NAMESPACE) (default "linkerd")
+      --verbose                    Turn on debug logging
+
+[exit 1]
+
+## 2. a new Pod
+$ kubectl rollout restart deployment/boats
+deployment.apps/boats restarted
+$ kubectl get pods
+NAME                       READY   STATUS        RESTARTS      AGE
+app-9476ddcd7-tjmjn        0/2     Init:1/2      3 (22s ago)   13m
+boats-56d6f44847-cf9wg     0/2     Terminating   3 (21s ago)   13m
+boats-56fd9d9ff8-4qgnc     1/1     Running       0             20s
+booking-7b5dc68787-pm9hq   0/2     Init:1/2      4 (21s ago)   13m
+
+## 3. the repair
+$ ./certificates.sh new "1 year"
+ca.crt, issuer.crt, issuer.key: good for 1 year
+$ openssl x509 -noout -enddate -in new/ca.crt
+notAfter=Dec 28 16:29:35 2027 GMT
+$ linkerd upgrade --identity-trust-anchors-file new/ca.crt --identity-issuer-certificate-file new/issuer.crt --identity-issuer-key-file new/issuer.key | kubectl apply -f -
+You are attempting to use an issuer certificate which does not validate against the trust anchors of the following pods:
+	* rowboat/app-9476ddcd7-tjmjn
+	* rowboat/boats-56d6f44847-cf9wg
+	* rowboat/booking-7b5dc68787-pm9hq
+These pods do not have the current trust bundle and must be restarted.  Use the --force flag to proceed anyway (this will likely prevent those pods from sending or receiving traffic).
+error: no objects passed to apply
+[exit 1]
+deployment.apps/linkerd-proxy-injector configured
+service/linkerd-proxy-injector unchanged
+secret/linkerd-config-overrides configured
+√ trust anchors are using supported crypto algorithm
+√ trust anchors are within their validity period
+√ trust anchors are valid for at least 60 days
+√ issuer cert is using supported crypto algorithm
+√ issuer cert is within its validity period
+√ issuer cert is valid for at least 60 days
+√ issuer cert is issued by the trust anchor
+
+linkerd-webhooks-and-apisvc-tls
+-------------------------------
+--
+Status check results are √
+$ curl localhost:8600/rent
+curl: (52) Empty reply from server
+[exit 52]
+$ kubectl rollout restart deployment
+deployment.apps/app restarted
+deployment.apps/boats restarted
+deployment.apps/booking restarted
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+deployment "app" successfully rolled out
+deployment "boats" successfully rolled out
+deployment "booking" successfully rolled out
+[116 s for the repair]
+$ curl localhost:8600/rent
+Boat rented: boat 7, from version 1
+$ kubectl get pods
+NAME                       READY   STATUS    RESTARTS   AGE
+app-6676c5ccf7-gp9dj       2/2     Running   0          70s
+boats-f87d576c7-2qcgm      2/2     Running   0          70s
+booking-85489bdf65-pv8kk   2/2     Running   0          70s
+linkerd-identity
+----------------
+√ certificate config is valid
+√ trust anchors are using supported crypto algorithm
+√ trust anchors are within their validity period
+√ trust anchors are valid for at least 60 days
+√ issuer cert is using supported crypto algorithm
+√ issuer cert is within its validity period
+--
+√ issuer cert is issued by the trust anchor
+
+linkerd-webhooks-and-apisvc-tls
+--
+linkerd-identity-data-plane
+---------------------------
+√ data plane proxies certificate match CA
+
+linkerd-version
+--
+Status check results are √
+        Issuer: CN=identity.linkerd.cluster.local
+            Not Before: Dec 28 16:30:54 2026 UTC
+            Not After : Dec 29 16:31:34 2026 UTC
+        Subject: CN=boats.rowboat.serviceaccount.identity.linkerd.cluster.local
+
+## 4. one route
+$ kubectl apply -f boats-v2.yaml
+deployment.apps/boats-v2 created
+service/boats-v2 created
+$ kubectl apply -f httproute-canary.yaml
+httproute.gateway.networking.k8s.io/boats-canary created
+$ for i in $(seq 100); do curl localhost:8600/rent; done | sort | uniq -c
+  92 Boat rented: boat 7, from version 1
+   7 Boat rented: boat 7, from version 2
+   1 Sorry, no boats now
+$ for i in $(seq 100); do curl localhost:8600/rent; done | sort | uniq -c
+  90 Boat rented: boat 7, from version 1
+  10 Boat rented: boat 7, from version 2
+$ for i in $(seq 100); do curl localhost:8600/rent; done | sort | uniq -c
+  92 Boat rented: boat 7, from version 1
+   8 Boat rented: boat 7, from version 2
+$ kubectl delete -f httproute-canary.yaml -f boats-v2.yaml
+httproute.gateway.networking.k8s.io "boats-canary" deleted from rowboat namespace
+deployment.apps "boats-v2" deleted from rowboat namespace
+service "boats-v2" deleted from rowboat namespace
+
+## 5. the cost of a call
+[load of this Mac: { 83.60 87.07 93.36 }, processors: 18]
+# no proxy
+$ kubectl exec -i -n bare deploy/app -- python - http://boats/free 2000 < measure.py
+2000 calls: median 7.82 ms, slowest 1 percent from 108.70 ms
+# two proxies
+$ kubectl exec -i deploy/app -c web -- python - http://boats/free 2000 < measure.py
+2000 calls: median 3.47 ms, slowest 1 percent from 34.98 ms
+# no proxy
+$ kubectl exec -i -n bare deploy/app -- python - http://boats/free 2000 < measure.py
+2000 calls: median 1.53 ms, slowest 1 percent from 19.37 ms
+# two proxies
+$ kubectl exec -i deploy/app -c web -- python - http://boats/free 2000 < measure.py
+2000 calls: median 3.84 ms, slowest 1 percent from 33.44 ms
+# no proxy
+$ kubectl exec -i -n bare deploy/app -- python - http://boats/free 2000 < measure.py
+Traceback (most recent call last):
+  File "<stdin>", line 12, in <module>
+  File "/usr/local/lib/python3.13/urllib/request.py", line 189, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/urllib/request.py", line 489, in open
+    response = self._open(req, data)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 506, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 1360, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/urllib/request.py", line 1335, in do_open
+    r = h.getresponse()
+  File "/usr/local/lib/python3.13/http/client.py", line 1478, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 343, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 304, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+TimeoutError: timed out
+command terminated with exit code 1
+[exit 1]
+# two proxies
+$ kubectl exec -i deploy/app -c web -- python - http://boats/free 2000 < measure.py
+2000 calls: median 3.65 ms, slowest 1 percent from 21.88 ms
+[load of this Mac: { 145.06 110.22 101.46 }, processors: 18]
+$ for d in app boats booking; do linkerd diagnostics proxy-metrics deploy/$d | grep ^process_resident_memory_bytes; done
+process_resident_memory_bytes 22114304
+process_resident_memory_bytes 22278144
+process_resident_memory_bytes 22233088
+bare          app-9476ddcd7-nhm9n                   web              17.3 MB
+bare          boats-56d6f44847-zxrg9                web              17.3 MB
+bare          booking-7b5dc68787-nqzbl              web              17.2 MB
+linkerd       linkerd-destination-6b7c6b54c4-75tvc  destination      18.0 MB
+linkerd       linkerd-destination-6b7c6b54c4-75tvc  linkerd-proxy    6.4 MB
+linkerd       linkerd-destination-6b7c6b54c4-75tvc  policy           4.1 MB
+linkerd       linkerd-destination-6b7c6b54c4-75tvc  sp-validator     11.1 MB
+linkerd       linkerd-identity-85667c944d-tztf5     identity         12.1 MB
+linkerd       linkerd-identity-85667c944d-tztf5     linkerd-proxy    6.1 MB
+linkerd       linkerd-proxy-injector-677496f7fc-pp  linkerd-proxy    5.9 MB
+linkerd       linkerd-proxy-injector-677496f7fc-pp  proxy-injector   17.4 MB
+rowboat       app-6676c5ccf7-gp9dj                  linkerd-proxy    5.7 MB
+rowboat       app-6676c5ccf7-gp9dj                  web              18.6 MB
+rowboat       boats-f87d576c7-2qcgm                 linkerd-proxy    5.8 MB
+rowboat       boats-f87d576c7-2qcgm                 web              16.6 MB
+rowboat       booking-85489bdf65-pv8kk              linkerd-proxy    5.7 MB
+rowboat       booking-85489bdf65-pv8kk              web              17.3 MB
+
+## 6. the mesh goes out
+$ kubectl annotate namespace rowboat linkerd.io/inject-
+namespace/rowboat annotated
+$ kubectl rollout restart deployment
+deployment.apps/app restarted
+deployment.apps/boats restarted
+deployment.apps/booking restarted
+$ kubectl get pods
+NAME                       READY   STATUS    RESTARTS   AGE
+app-59947847c-mxsdr        1/1     Running   0          57s
+boats-5659b89769-skfdx     1/1     Running   0          57s
+booking-7b6b946745-82mlg   1/1     Running   0          57s
+$ curl localhost:8600/rent
+Boat rented: boat 7, from version 1
+validatingwebhookconfiguration.admissionregistration.k8s.io "linkerd-sp-validator-webhook-config" deleted
+namespace "linkerd" deleted
+$ curl localhost:8600/rent
+Boat rented: boat 7, from version 1
+$ kubectl exec deploy/booking -- python -c "from urllib.request import urlopen; print(urlopen('http://boats/free', timeout=3).read().decode())"
+boat 7, from version 1
+
+$ kubectl apply -f networkpolicy.yaml
+networkpolicy.networking.k8s.io/only-the-app created
+$ curl localhost:8600/rent
+Boat rented: boat 7, from version 1
+[exit 1]
+end

@@ -1,0 +1,26 @@
+# Version 2 of boats, with a Service of its own.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: boats-v2 }
+spec:
+  selector: { matchLabels: { app: boats-v2 } }
+  template:
+    metadata: { labels: { app: boats-v2 } }
+    spec:
+      serviceAccountName: boats
+      terminationGracePeriodSeconds: 5
+      volumes: [{ name: code, configMap: { name: code } }]
+      containers:
+        - name: web
+          image: python:3.13-slim
+          command: [python, /code/rowboat.py]
+          env: [{ name: NAME, value: boats }, { name: VERSION, value: "2" }]
+          volumeMounts: [{ name: code, mountPath: /code }]
+          readinessProbe: { httpGet: { path: /health, port: 8000 } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: boats-v2 }
+spec:
+  selector: { app: boats-v2 }
+  ports: [{ port: 80, targetPort: 8000 }]

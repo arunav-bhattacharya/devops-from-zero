@@ -1,0 +1,765 @@
+18
+Apple M5 Pro
+29.5.2
+kind v0.33.0 go1.27.1 darwin/arm64
+Client version: version-2.20
+/opt/homebrew/bin/openssl
+/opt/homebrew/bin/uv
+$ kind create cluster --name rowboat --config cluster.yaml --wait 90s
+Creating cluster "rowboat" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 1m30s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 1m30s for control-plane = Ready ⏳
+ • Ready after 15s 💚
+Set kubectl context to "kind-rowboat"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-rowboat
+
+Have a question, bug, or feature request? Let us know! https://kind.sigs.k8s.io/#community 🙂
+$ kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.3/standard-install.yaml
+customresourcedefinition.apiextensions.k8s.io/backendtlspolicies.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/gatewayclasses.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/gateways.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/grpcroutes.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/httproutes.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/listenersets.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/referencegrants.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/tcproutes.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/tlsroutes.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/udproutes.gateway.networking.k8s.io created
+validatingadmissionpolicy.admissionregistration.k8s.io/safe-upgrades.gateway.networking.k8s.io created
+validatingadmissionpolicybinding.admissionregistration.k8s.io/safe-upgrades.gateway.networking.k8s.io created
+‼ cli is up-to-date
+    unsupported version channel: version-2.20
+    see https://linkerd.io/2/checks/#l5d-version-cli for hints
+
+Status check results are √
+customresourcedefinition.apiextensions.k8s.io/servers.policy.linkerd.io created
+customresourcedefinition.apiextensions.k8s.io/serviceprofiles.linkerd.io created
+customresourcedefinition.apiextensions.k8s.io/externalworkloads.workload.linkerd.io created
+$ ./certificates.sh certs 9
+ca.crt, issuer.crt, issuer.key: good for 9 minutes
+[start 15:14:31, end 15:23:31]
+deployment.apps/linkerd-proxy-injector created
+service/linkerd-proxy-injector created
+secret/linkerd-config-overrides created
+$ linkerd check
+kubernetes-api
+--------------
+√ can initialize the client
+√ can query the Kubernetes API
+
+kubernetes-version
+------------------
+√ is running the minimum Kubernetes API version
+
+linkerd-existence
+-----------------
+√ 'linkerd-config' config map exists
+√ heartbeat ServiceAccount exist
+√ control plane replica sets are ready
+√ no unschedulable pods
+√ control plane pods are ready
+√ cluster networks contains all node podCIDRs
+√ cluster networks contains all pods
+√ cluster networks contains all services
+
+linkerd-config
+--------------
+√ control plane Namespace exists
+√ control plane ClusterRoles exist
+√ control plane ClusterRoleBindings exist
+√ control plane ServiceAccounts exist
+√ control plane CustomResourceDefinitions exist
+√ control plane MutatingWebhookConfigurations exist
+√ control plane ValidatingWebhookConfigurations exist
+√ proxy-init container runs as root user if docker container runtime is used
+
+linkerd-identity
+----------------
+√ certificate config is valid
+√ trust anchors are using supported crypto algorithm
+√ trust anchors are within their validity period
+‼ trust anchors are valid for at least 60 days
+    Anchors expiring soon:
+	* 369246150486343160102614466417525822052179449254 root.linkerd.cluster.local will expire on 2026-12-28T15:23:30Z
+    see https://linkerd.io/2/checks/#l5d-identity-trustAnchors-not-expiring-soon for hints
+√ issuer cert is using supported crypto algorithm
+√ issuer cert is within its validity period
+‼ issuer cert is valid for at least 60 days
+    issuer certificate will expire on 2026-12-28T15:23:30Z
+    see https://linkerd.io/2/checks/#l5d-identity-issuer-cert-not-expiring-soon for hints
+√ issuer cert is issued by the trust anchor
+
+linkerd-webhooks-and-apisvc-tls
+-------------------------------
+√ proxy-injector webhook has valid cert
+√ proxy-injector cert is valid for at least 60 days
+√ sp-validator webhook has valid cert
+√ sp-validator cert is valid for at least 60 days
+√ policy-validator webhook has valid cert
+√ policy-validator cert is valid for at least 60 days
+
+linkerd-version
+---------------
+√ can determine the latest version
+‼ cli is up-to-date
+    unsupported version channel: version-2.20
+    see https://linkerd.io/2/checks/#l5d-version-cli for hints
+
+control-plane-version
+---------------------
+√ can retrieve the control plane version
+‼ control plane is up-to-date
+    is running version 26.6.3 but the latest edge version is 26.12.5
+    see https://linkerd.io/2/checks/#l5d-version-control for hints
+‼ control plane and cli versions match
+    control plane running edge-26.6.3 but cli running version-2.20
+    see https://linkerd.io/2/checks/#l5d-version-control for hints
+
+linkerd-control-plane-proxy
+---------------------------
+√ control plane proxies are healthy
+‼ control plane proxies are up-to-date
+    some proxies are not running the current version:
+	* linkerd-destination-78b6875fc4-sq7cg (edge-26.6.3)
+	* linkerd-identity-74ff5dcb5-kz8xk (edge-26.6.3)
+	* linkerd-proxy-injector-699485d4bb-lf6cj (edge-26.6.3)
+    see https://linkerd.io/2/checks/#l5d-cp-proxy-version for hints
+‼ control plane proxies and cli versions match
+    linkerd-destination-78b6875fc4-sq7cg running edge-26.6.3 but cli running version-2.20
+    see https://linkerd.io/2/checks/#l5d-cp-proxy-cli-version for hints
+
+linkerd-extension-checks
+------------------------
+√ namespace configuration for extensions
+
+Status check results are √
+[15:15:51]
+$ kubectl create namespace rowboat
+namespace/rowboat created
+$ kubectl annotate namespace rowboat linkerd.io/inject=enabled
+namespace/rowboat annotated
+$ kubectl config set-context --current --namespace rowboat
+Context "kind-rowboat" modified.
+$ kubectl apply -f rowboat.yaml
+configmap/code created
+deployment.apps/app created
+deployment.apps/boats created
+deployment.apps/booking created
+service/app created
+service/boats created
+service/booking created
+$ kubectl get pods
+NAME                       READY   STATUS    RESTARTS   AGE
+app-6b767c65d7-5d5g8       2/2     Running   0          45s
+boats-6b8f58ddc-b48z8      2/2     Running   0          44s
+booking-748d8874b7-jg4n2   2/2     Running   0          44s
+plain                      1/1     Running   0          23s
+tcp                        1/1     Running   0          27s
+$ curl localhost:8600/rent
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100    38  100    38    0     0    253      0 --:--:-- --:--:-- --:--:--   255
+Boat rented
+: boat 7, from version 1
+
+$ linkerd check --proxy -n rowboat
+kubernetes-api
+--------------
+
+kubernetes-version
+------------------
+
+linkerd-existence
+-----------------
+
+linkerd-config
+--------------
+
+linkerd-identity
+----------------
+‼ trust anchors are valid for at least 60 days
+    Anchors expiring soon:
+	* 369246150486343160102614466417525822052179449254 root.linkerd.cluster.local will expire on 2026-12-28T15:23:30Z
+    see https://linkerd.io/2/checks/#l5d-identity-trustAnchors-not-expiring-soon for hints
+‼ issuer cert is valid for at least 60 days
+    issuer certificate will expire on 2026-12-28T15:23:30Z
+    see https://linkerd.io/2/checks/#l5d-identity-issuer-cert-not-expiring-soon for hints
+
+linkerd-webhooks-and-apisvc-tls
+-------------------------------
+
+linkerd-identity-data-plane
+---------------------------
+
+linkerd-version
+---------------
+‼ cli is up-to-date
+    unsupported version channel: version-2.20
+    see https://linkerd.io/2/checks/#l5d-version-cli for hints
+
+linkerd-control-plane-proxy
+---------------------------
+‼ control plane proxies are up-to-date
+    some proxies are not running the current version:
+	* linkerd-destination-78b6875fc4-sq7cg (edge-26.6.3)
+	* linkerd-identity-74ff5dcb5-kz8xk (edge-26.6.3)
+	* linkerd-proxy-injector-699485d4bb-lf6cj (edge-26.6.3)
+    see https://linkerd.io/2/checks/#l5d-cp-proxy-version for hints
+‼ control plane proxies and cli versions match
+    linkerd-destination-78b6875fc4-sq7cg running edge-26.6.3 but cli running version-2.20
+    see https://linkerd.io/2/checks/#l5d-cp-proxy-cli-version for hints
+
+linkerd-data-plane
+------------------
+‼ data plane is up-to-date
+    some proxies are not running the current version:
+	* app-6b767c65d7-5d5g8 (edge-26.6.3)
+	* boats-6b8f58ddc-b48z8 (edge-26.6.3)
+	* booking-748d8874b7-jg4n2 (edge-26.6.3)
+    see https://linkerd.io/2/checks/#l5d-data-plane-version for hints
+‼ data plane and cli versions match
+    app-6b767c65d7-5d5g8 running edge-26.6.3 but cli running version-2.20
+    see https://linkerd.io/2/checks/#l5d-data-plane-cli-version for hints
+I1228 08:16:42.943161   32487 warnings.go:107] "Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"
+
+Status check results are √
+        Issuer: CN=identity.linkerd.cluster.local
+        Validity
+            Not Before: Dec 28 15:15:58 2026 UTC
+            Not After : Dec 28 15:23:30 2026 UTC
+        Subject: CN=default.rowboat.serviceaccount.identity.linkerd.cluster.local
+        Subject Public Key Info:
+            Public Key Algorithm: ECDSA
+                Public-Key: (256 bit)
+--
+                DNS:default.rowboat.serviceaccount.identity.linkerd.cluster.local
+
+    Signature Algorithm: ECDSA-SHA256
+         30:44:02:20:66:9d:40:db:92:30:26:34:12:57:d1:ad:1e:c4:
+[15:23:11] 20 s before
+b'Boat rented\n: boat 7, from version 1\n\n'
+$ curl -sS localhost:8600/rent
+Boat rented
+: boat 7, from version 1
+
+[15:23:34]
+$ curl -sS -w '%{http_code} %{time_total}s\n' localhost:8600/rent
+Sorry, no boats now
+502 2.006219s
+[15:23:41]
+$ curl -sS -w '%{http_code} %{time_total}s\n' localhost:8600/rent
+Sorry, no boats now
+502 2.008191s
+[15:23:48]
+$ curl -sS -w '%{http_code} %{time_total}s\n' localhost:8600/rent
+Sorry, no boats now
+502 2.009957s
+[15:23:55]
+$ curl -sS -w '%{http_code} %{time_total}s\n' localhost:8600/rent
+Sorry, no boats now
+502 2.009160s
+[15:24:02]
+$ curl -sS -w '%{http_code} %{time_total}s\n' localhost:8600/rent
+Sorry, no boats now
+502 2.010646s
+[15:24:09]
+$ curl -sS -w '%{http_code} %{time_total}s\n' localhost:8600/rent
+Sorry, no boats now
+502 3.610345s
+$ kubectl get pods -A
+NAMESPACE            NAME                                                    READY   STATUS    RESTARTS        AGE
+kube-system          coredns-559f6c778d-h2k89                                1/1     Running   0               10m
+kube-system          coredns-559f6c778d-sjbds                                1/1     Running   0               10m
+kube-system          etcd-rowboat-control-plane                      1/1     Running   0               10m
+kube-system          kindnet-7t624                                           1/1     Running   0               10m
+kube-system          kube-apiserver-rowboat-control-plane            1/1     Running   0               10m
+kube-system          kube-controller-manager-rowboat-control-plane   1/1     Running   2 (4m13s ago)   10m
+kube-system          kube-proxy-qbl2x                                        1/1     Running   0               10m
+kube-system          kube-scheduler-rowboat-control-plane            1/1     Running   4 (119s ago)    10m
+linkerd              linkerd-destination-78b6875fc4-sq7cg                    4/4     Running   0               9m38s
+linkerd              linkerd-identity-74ff5dcb5-kz8xk                        2/2     Running   0               9m39s
+linkerd              linkerd-proxy-injector-699485d4bb-lf6cj                 2/2     Running   0               9m37s
+local-path-storage   local-path-provisioner-75f7fc7dc5-jxnh9                 1/1     Running   0               10m
+rowboat              app-6b767c65d7-5d5g8                                    2/2     Running   0               8m26s
+rowboat              boats-6b8f58ddc-b48z8                                   2/2     Running   0               8m25s
+rowboat              booking-748d8874b7-jg4n2                                2/2     Running   0               8m25s
+rowboat              plain                                                   1/1     Running   0               8m4s
+rowboat              tcp                                                     1/1     Running   0               8m8s
+$ linkerd check
+kubernetes-api
+--------------
+√ can initialize the client
+√ can query the Kubernetes API
+
+kubernetes-version
+------------------
+√ is running the minimum Kubernetes API version
+
+linkerd-existence
+-----------------
+√ 'linkerd-config' config map exists
+√ heartbeat ServiceAccount exist
+√ control plane replica sets are ready
+√ no unschedulable pods
+√ control plane pods are ready
+√ cluster networks contains all node podCIDRs
+√ cluster networks contains all pods
+√ cluster networks contains all services
+
+linkerd-config
+--------------
+√ control plane Namespace exists
+√ control plane ClusterRoles exist
+√ control plane ClusterRoleBindings exist
+√ control plane ServiceAccounts exist
+√ control plane CustomResourceDefinitions exist
+√ control plane MutatingWebhookConfigurations exist
+√ control plane ValidatingWebhookConfigurations exist
+√ proxy-init container runs as root user if docker container runtime is used
+
+linkerd-identity
+----------------
+√ certificate config is valid
+√ trust anchors are using supported crypto algorithm
+× trust anchors are within their validity period
+    Invalid anchors:
+	* 369246150486343160102614466417525822052179449254 root.linkerd.cluster.local not valid anymore. Expired on 2026-12-28T15:23:30Z
+    see https://linkerd.io/2/checks/#l5d-identity-trustAnchors-are-time-valid for hints
+
+Status check results are ×
+[exit 1]
+√ heartbeat ServiceAccount exist
+√ control plane replica sets are ready
+√ no unschedulable pods
+√ control plane pods are ready
+√ cluster networks contains all node podCIDRs
+√ cluster networks contains all pods
+√ cluster networks contains all services
+
+linkerd-config
+--------------
+√ control plane Namespace exists
+√ control plane ClusterRoles exist
+√ control plane ClusterRoleBindings exist
+√ control plane ServiceAccounts exist
+√ control plane CustomResourceDefinitions exist
+√ control plane MutatingWebhookConfigurations exist
+√ control plane ValidatingWebhookConfigurations exist
+√ proxy-init container runs as root user if docker container runtime is used
+
+linkerd-identity
+----------------
+√ certificate config is valid
+√ trust anchors are using supported crypto algorithm
+× trust anchors are within their validity period
+    Invalid anchors:
+	* 369246150486343160102614466417525822052179449254 root.linkerd.cluster.local not valid anymore. Expired on 2026-12-28T15:23:30Z
+    see https://linkerd.io/2/checks/#l5d-identity-trustAnchors-are-time-valid for hints
+
+Status check results are ×
+[exit 1]
+$ kubectl logs deploy/app -c web
+----------------------------------------
+Exception occurred during processing of request from ('10.244.0.8', 45652)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 451, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 439, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/code/rowboat.py", line 35, in do_GET
+    self.wfile.write(body)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('10.244.0.8', 55120)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 451, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 439, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/code/rowboat.py", line 35, in do_GET
+    self.wfile.write(body)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+no answer from a service: timed out
+no answer from a service: timed out
+no answer from a service: timed out
+no answer from a service: timed out
+no answer from a service: timed out
+no answer from a service: timed out
+$ kubectl logs deploy/app -c linkerd-proxy --tail=12
+[   475.288452s]  WARN ThreadId(01) outbound:proxy{addr=10.96.201.174:80}:service{ns=rowboat name=booking port=80}:endpoint{addr=10.244.0.10:8000}: linkerd_reconnect: Failed to connect error=invalid peer certificate: certificate expired: verification time 1798471452 (UNIX), but certificate is not valid after 1798471410 (42 seconds ago)
+[   475.535168s]  WARN ThreadId(01) outbound:proxy{addr=10.96.201.174:80}:service{ns=rowboat name=booking port=80}:endpoint{addr=10.244.0.10:8000}: linkerd_reconnect: Failed to connect error=invalid peer certificate: certificate expired: verification time 1798471452 (UNIX), but certificate is not valid after 1798471410 (42 seconds ago)
+[   475.958115s]  WARN ThreadId(01) outbound:proxy{addr=10.96.201.174:80}:service{ns=rowboat name=booking port=80}:endpoint{addr=10.244.0.10:8000}: linkerd_reconnect: Failed to connect error=invalid peer certificate: certificate expired: verification time 1798471452 (UNIX), but certificate is not valid after 1798471410 (42 seconds ago)
+[   476.843107s]  WARN ThreadId(01) outbound:proxy{addr=10.96.201.174:80}:service{ns=rowboat name=booking port=80}:endpoint{addr=10.244.0.10:8000}: linkerd_reconnect: Failed to connect error=invalid peer certificate: certificate expired: verification time 1798471453 (UNIX), but certificate is not valid after 1798471410 (43 seconds ago)
+[   478.129555s]  INFO ThreadId(01) outbound:proxy{addr=10.96.201.174:80}:service{ns=rowboat name=booking port=80}: linkerd_proxy_balance_queue::worker: Unavailable; entering failfast timeout=3.0
+[   478.630254s]  WARN ThreadId(01) outbound:proxy{addr=10.96.201.174:80}:service{ns=rowboat name=booking port=80}:endpoint{addr=10.244.0.10:8000}: linkerd_reconnect: Failed to connect error=invalid peer certificate: certificate expired: verification time 1798471455 (UNIX), but certificate is not valid after 1798471410 (45 seconds ago)
+[   481.343917s]  INFO ThreadId(02) identity:identity{server.addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:controller{addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}: linkerd_pool_p2c: Adding endpoint addr=10.244.0.5:8080
+[   481.344776s]  WARN ThreadId(02) identity:identity{server.addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:controller{addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:endpoint{addr=10.244.0.5:8080}: linkerd_reconnect: Failed to connect error=endpoint 10.244.0.5:8080: invalid peer certificate: certificate expired: verification time 1798471458 (UNIX), but certificate is not valid after 1798471410 (48 seconds ago) error.sources=[invalid peer certificate: certificate expired: verification time 1798471458 (UNIX), but certificate is not valid after 1798471410 (48 seconds ago)]
+[   481.457038s]  WARN ThreadId(02) identity:identity{server.addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:controller{addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:endpoint{addr=10.244.0.5:8080}: linkerd_reconnect: Failed to connect error=endpoint 10.244.0.5:8080: invalid peer certificate: certificate expired: verification time 1798471458 (UNIX), but certificate is not valid after 1798471410 (48 seconds ago) error.sources=[invalid peer certificate: certificate expired: verification time 1798471458 (UNIX), but certificate is not valid after 1798471410 (48 seconds ago)]
+[   481.667456s]  WARN ThreadId(02) identity:identity{server.addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:controller{addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:endpoint{addr=10.244.0.5:8080}: linkerd_reconnect: Failed to connect error=endpoint 10.244.0.5:8080: invalid peer certificate: certificate expired: verification time 1798471458 (UNIX), but certificate is not valid after 1798471410 (48 seconds ago) error.sources=[invalid peer certificate: certificate expired: verification time 1798471458 (UNIX), but certificate is not valid after 1798471410 (48 seconds ago)]
+[   482.099007s]  WARN ThreadId(02) identity:identity{server.addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:controller{addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:endpoint{addr=10.244.0.5:8080}: linkerd_reconnect: Failed to connect error=endpoint 10.244.0.5:8080: invalid peer certificate: certificate expired: verification time 1798471459 (UNIX), but certificate is not valid after 1798471410 (49 seconds ago) error.sources=[invalid peer certificate: certificate expired: verification time 1798471459 (UNIX), but certificate is not valid after 1798471410 (49 seconds ago)]
+[   482.973877s]  WARN ThreadId(02) identity:identity{server.addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:controller{addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:endpoint{addr=10.244.0.5:8080}: linkerd_reconnect: Failed to connect error=endpoint 10.244.0.5:8080: invalid peer certificate: certificate expired: verification time 1798471459 (UNIX), but certificate is not valid after 1798471410 (49 seconds ago) error.sources=[invalid peer certificate: certificate expired: verification time 1798471459 (UNIX), but certificate is not valid after 1798471410 (49 seconds ago)]
+$ kubectl logs deploy/boats -c linkerd-proxy --tail=8
+[   470.335243s]  INFO ThreadId(02) identity:identity{server.addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:controller{addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}: linkerd_proxy_balance_queue::worker: Unavailable; entering failfast timeout=30.0
+[   470.335334s] ERROR ThreadId(02) identity:identity{server.addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}: linkerd_proxy_identity_client::certify: Failed to obtain identity error=code: 'Unknown error', message: "controller linkerd-identity-headless.linkerd.svc.cluster.local:8080: service in fail-fast", source: ControlError { addr: Name(NameAddr { name: Name("linkerd-identity-headless.linkerd.svc.cluster.local."), port: 8080 }), source: FailFastError(()) } error.sources=[controller linkerd-identity-headless.linkerd.svc.cluster.local:8080: service in fail-fast, service in fail-fast]
+[   480.338233s]  INFO ThreadId(02) identity:identity{server.addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:controller{addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}: linkerd_pool_p2c: Adding endpoint addr=10.244.0.5:8080
+[   480.339946s]  WARN ThreadId(02) identity:identity{server.addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:controller{addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:endpoint{addr=10.244.0.5:8080}: linkerd_reconnect: Failed to connect error=endpoint 10.244.0.5:8080: invalid peer certificate: certificate expired: verification time 1798471458 (UNIX), but certificate is not valid after 1798471410 (48 seconds ago) error.sources=[invalid peer certificate: certificate expired: verification time 1798471458 (UNIX), but certificate is not valid after 1798471410 (48 seconds ago)]
+[   480.442763s]  WARN ThreadId(02) identity:identity{server.addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:controller{addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:endpoint{addr=10.244.0.5:8080}: linkerd_reconnect: Failed to connect error=endpoint 10.244.0.5:8080: invalid peer certificate: certificate expired: verification time 1798471458 (UNIX), but certificate is not valid after 1798471410 (48 seconds ago) error.sources=[invalid peer certificate: certificate expired: verification time 1798471458 (UNIX), but certificate is not valid after 1798471410 (48 seconds ago)]
+[   480.649191s]  WARN ThreadId(02) identity:identity{server.addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:controller{addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:endpoint{addr=10.244.0.5:8080}: linkerd_reconnect: Failed to connect error=endpoint 10.244.0.5:8080: invalid peer certificate: certificate expired: verification time 1798471458 (UNIX), but certificate is not valid after 1798471410 (48 seconds ago) error.sources=[invalid peer certificate: certificate expired: verification time 1798471458 (UNIX), but certificate is not valid after 1798471410 (48 seconds ago)]
+[   481.065917s]  WARN ThreadId(02) identity:identity{server.addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:controller{addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:endpoint{addr=10.244.0.5:8080}: linkerd_reconnect: Failed to connect error=endpoint 10.244.0.5:8080: invalid peer certificate: certificate expired: verification time 1798471459 (UNIX), but certificate is not valid after 1798471410 (49 seconds ago) error.sources=[invalid peer certificate: certificate expired: verification time 1798471459 (UNIX), but certificate is not valid after 1798471410 (49 seconds ago)]
+[   481.895305s]  WARN ThreadId(02) identity:identity{server.addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:controller{addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:endpoint{addr=10.244.0.5:8080}: linkerd_reconnect: Failed to connect error=endpoint 10.244.0.5:8080: invalid peer certificate: certificate expired: verification time 1798471460 (UNIX), but certificate is not valid after 1798471410 (50 seconds ago) error.sources=[invalid peer certificate: certificate expired: verification time 1798471460 (UNIX), but certificate is not valid after 1798471410 (50 seconds ago)]
+$ kubectl logs -n linkerd deploy/linkerd-identity -c identity --tail=8
+time="2026-12-28T15:23:28Z" level=info msg="issued certificate for default.rowboat.serviceaccount.identity.linkerd.cluster.local until 2026-12-28 15:23:30 +0000 UTC: 261ef1b211fea18e262888a2daeeed6d624229d6df6b8a71f063b95525a44b1a"
+time="2026-12-28T15:23:28Z" level=info msg="issued certificate for default.rowboat.serviceaccount.identity.linkerd.cluster.local until 2026-12-28 15:23:30 +0000 UTC: cbbd25803bbaa2ba93ed4c97b0db7bc80beb604e00cf38e22f57a02bd367464a"
+time="2026-12-28T15:23:28Z" level=info msg="issued certificate for default.rowboat.serviceaccount.identity.linkerd.cluster.local until 2026-12-28 15:23:30 +0000 UTC: da6bf819f54a914cb3dac633961f2328e7ab6d12a62be432caae2cab0dc04fbb"
+time="2026-12-28T15:23:37Z" level=error msg="could not process CSR because of CA cert validation failure: x509: certificate has expired or is not yet valid: current time 2026-12-28T15:23:37Z is after 2026-12-28T15:23:30Z - Current Time : 2026-12-28 15:23:37.386452524 +0000 UTC m=+516.116752959 - Invalid before 2026-12-28 15:14:30 +0000 UTC - Invalid After 2026-12-28 15:23:30 +0000 UTC - CSR Identity : linkerd-identity.linkerd.serviceaccount.identity.linkerd.cluster.local"
+time="2026-12-28T15:23:47Z" level=error msg="could not process CSR because of CA cert validation failure: x509: certificate has expired or is not yet valid: current time 2026-12-28T15:23:47Z is after 2026-12-28T15:23:30Z - Current Time : 2026-12-28 15:23:47.388987972 +0000 UTC m=+526.119288366 - Invalid before 2026-12-28 15:14:30 +0000 UTC - Invalid After 2026-12-28 15:23:30 +0000 UTC - CSR Identity : linkerd-identity.linkerd.serviceaccount.identity.linkerd.cluster.local"
+time="2026-12-28T15:23:57Z" level=error msg="could not process CSR because of CA cert validation failure: x509: certificate has expired or is not yet valid: current time 2026-12-28T15:23:57Z is after 2026-12-28T15:23:30Z - Current Time : 2026-12-28 15:23:57.390841386 +0000 UTC m=+536.121141780 - Invalid before 2026-12-28 15:14:30 +0000 UTC - Invalid After 2026-12-28 15:23:30 +0000 UTC - CSR Identity : linkerd-identity.linkerd.serviceaccount.identity.linkerd.cluster.local"
+time="2026-12-28T15:24:07Z" level=error msg="could not process CSR because of CA cert validation failure: x509: certificate has expired or is not yet valid: current time 2026-12-28T15:24:07Z is after 2026-12-28T15:23:30Z - Current Time : 2026-12-28 15:24:07.470657273 +0000 UTC m=+546.200957667 - Invalid before 2026-12-28 15:14:30 +0000 UTC - Invalid After 2026-12-28 15:23:30 +0000 UTC - CSR Identity : linkerd-identity.linkerd.serviceaccount.identity.linkerd.cluster.local"
+time="2026-12-28T15:24:17Z" level=error msg="could not process CSR because of CA cert validation failure: x509: certificate has expired or is not yet valid: current time 2026-12-28T15:24:17Z is after 2026-12-28T15:23:30Z - Current Time : 2026-12-28 15:24:17.474921181 +0000 UTC m=+556.205221825 - Invalid before 2026-12-28 15:14:30 +0000 UTC - Invalid After 2026-12-28 15:23:30 +0000 UTC - CSR Identity : linkerd-identity.linkerd.serviceaccount.identity.linkerd.cluster.local"
+[15:24:20] a new Pod
+$ kubectl rollout restart deploy/booking
+deployment.apps/booking restarted
+$ kubectl get pods
+NAME                       READY   STATUS     RESTARTS   AGE
+app-6b767c65d7-5d5g8       2/2     Running    0          9m14s
+boats-6b8f58ddc-b48z8      2/2     Running    0          9m13s
+booking-748d8874b7-jg4n2   2/2     Running    0          9m13s
+booking-9ffdcbbc6-th9f9    0/2     Init:1/2   0          45s
+plain                      1/1     Running    0          8m52s
+tcp                        1/1     Running    0          8m56s
+$ kubectl logs pod/booking-9ffdcbbc6-th9f9 -c linkerd-proxy --tail=8
+[    37.167150s]  WARN ThreadId(01) watch{port=4191}: linkerd_app_inbound::policy::api: Unexpected policy controller response; retrying with a backoff grpc.status=Deadline expired before operation could complete grpc.message="initial item not received within timeout"
+[    40.031520s]  INFO ThreadId(02) identity:identity{server.addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:controller{addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}: linkerd_pool_p2c: Adding endpoint addr=10.244.0.5:8080
+[    40.032928s]  WARN ThreadId(02) identity:identity{server.addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:controller{addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:endpoint{addr=10.244.0.5:8080}: linkerd_reconnect: Failed to connect error=endpoint 10.244.0.5:8080: invalid peer certificate: certificate expired: verification time 1798471502 (UNIX), but certificate is not valid after 1798471410 (92 seconds ago) error.sources=[invalid peer certificate: certificate expired: verification time 1798471502 (UNIX), but certificate is not valid after 1798471410 (92 seconds ago)]
+[    40.144894s]  WARN ThreadId(02) identity:identity{server.addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:controller{addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:endpoint{addr=10.244.0.5:8080}: linkerd_reconnect: Failed to connect error=endpoint 10.244.0.5:8080: invalid peer certificate: certificate expired: verification time 1798471502 (UNIX), but certificate is not valid after 1798471410 (92 seconds ago) error.sources=[invalid peer certificate: certificate expired: verification time 1798471502 (UNIX), but certificate is not valid after 1798471410 (92 seconds ago)]
+[    40.358646s]  WARN ThreadId(02) identity:identity{server.addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:controller{addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:endpoint{addr=10.244.0.5:8080}: linkerd_reconnect: Failed to connect error=endpoint 10.244.0.5:8080: invalid peer certificate: certificate expired: verification time 1798471503 (UNIX), but certificate is not valid after 1798471410 (93 seconds ago) error.sources=[invalid peer certificate: certificate expired: verification time 1798471503 (UNIX), but certificate is not valid after 1798471410 (93 seconds ago)]
+[    40.787850s]  WARN ThreadId(02) identity:identity{server.addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:controller{addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:endpoint{addr=10.244.0.5:8080}: linkerd_reconnect: Failed to connect error=endpoint 10.244.0.5:8080: invalid peer certificate: certificate expired: verification time 1798471503 (UNIX), but certificate is not valid after 1798471410 (93 seconds ago) error.sources=[invalid peer certificate: certificate expired: verification time 1798471503 (UNIX), but certificate is not valid after 1798471410 (93 seconds ago)]
+[    41.614572s]  WARN ThreadId(02) identity:identity{server.addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:controller{addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:endpoint{addr=10.244.0.5:8080}: linkerd_reconnect: Failed to connect error=endpoint 10.244.0.5:8080: invalid peer certificate: certificate expired: verification time 1798471504 (UNIX), but certificate is not valid after 1798471410 (94 seconds ago) error.sources=[invalid peer certificate: certificate expired: verification time 1798471504 (UNIX), but certificate is not valid after 1798471410 (94 seconds ago)]
+[    43.321762s]  WARN ThreadId(02) identity:identity{server.addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:controller{addr=linkerd-identity-headless.linkerd.svc.cluster.local:8080}:endpoint{addr=10.244.0.5:8080}: linkerd_reconnect: Failed to connect error=endpoint 10.244.0.5:8080: invalid peer certificate: certificate expired: verification time 1798471506 (UNIX), but certificate is not valid after 1798471410 (96 seconds ago) error.sources=[invalid peer certificate: certificate expired: verification time 1798471506 (UNIX), but certificate is not valid after 1798471410 (96 seconds ago)]
+  Normal   Scheduled  45s                 default-scheduler  Successfully assigned rowboat/booking-9ffdcbbc6-th9f9 to rowboat-control-plane
+  Normal   Pulled     45s                 kubelet            spec.initContainers{linkerd-init}: Container image "cr.l5d.io/linkerd/proxy:edge-26.6.3" already present on machine and can be accessed by the pod
+  Normal   Created    45s                 kubelet            spec.initContainers{linkerd-init}: Container created
+  Normal   Started    45s                 kubelet            spec.initContainers{linkerd-init}: Container started
+  Normal   Pulled     44s                 kubelet            spec.initContainers{linkerd-proxy}: Container image "cr.l5d.io/linkerd/proxy:edge-26.6.3" already present on machine and can be accessed by the pod
+  Normal   Created    44s                 kubelet            spec.initContainers{linkerd-proxy}: Container created
+  Normal   Started    44s                 kubelet            spec.initContainers{linkerd-proxy}: Container started
+  Warning  Unhealthy  19s (x25 over 43s)  kubelet            spec.initContainers{linkerd-proxy}: Startup probe failed: HTTP probe failed with statuscode: 503
+[15:25:06] all apps again
+$ kubectl rollout restart deploy/app deploy/boats
+deployment.apps/app restarted
+deployment.apps/boats restarted
+$ kubectl get pods
+NAME                       READY   STATUS     RESTARTS   AGE
+app-5fcb87b77f-lx6nd       0/2     Init:1/2   0          20s
+app-6b767c65d7-5d5g8       2/2     Running    0          9m35s
+boats-6b8f58ddc-b48z8      2/2     Running    0          9m34s
+boats-7bc7649f67-jwnzm     0/2     Init:1/2   0          20s
+booking-748d8874b7-jg4n2   2/2     Running    0          9m34s
+booking-9ffdcbbc6-th9f9    0/2     Init:1/2   0          66s
+plain                      1/1     Running    0          9m13s
+tcp                        1/1     Running    0          9m17s
+$ curl -sS -w '%{http_code}\n' localhost:8600/rent
+Sorry, no boats now
+502
+== o.http-2
+15:16:43 http gap 2 s, call 1: 200 b'boat 7, from version 1\n' same connection: True None
+15:20:02 http gap 2 s, call 91: TimeoutError('timed out')
+15:20:07 http gap 2 s, call 92: 200 b'boat 7, from version 1\n' same connection: False None
+15:20:46 http gap 2 s, call 105: 500 b'' same connection: False unexpected error
+15:20:48 http gap 2 s, call 106: 200 b'boat 7, from version 1\n' same connection: False None
+15:21:55 http gap 2 s, call 135: TimeoutError('timed out')
+15:21:58 http gap 2 s, call 136: 200 b'boat 7, from version 1\n' same connection: False None
+== o.new-2
+15:16:43 new gap 2 s, call 1: 200 b'boat 7, from version 1\n' None
+15:21:55 new gap 2 s, call 132: TimeoutError('timed out')
+15:21:58 new gap 2 s, call 133: 200 b'boat 7, from version 1\n' None
+== o.newtcp-2
+15:16:43 newtcp gap 2 s, call 1: b'hello\n'
+== o.plain
+15:16:44 new gap 2 s, call 1: 200 b'boat 7, from version 1\n' None
+15:20:06 new gap 2 s, call 92: TimeoutError('timed out')
+15:20:08 new gap 2 s, call 93: 200 b'boat 7, from version 1\n' None
+15:21:55 new gap 2 s, call 135: TimeoutError('timed out')
+15:21:57 new gap 2 s, call 136: 200 b'boat 7, from version 1\n' None
+== o.tcp-2
+15:16:43 tcp gap 2 s, call 1: b'hello\n'
+15:16:43 tcp gap 2 s, call 2: b'ping\n'
+[15:27:36] restart of the control plane
+$ kubectl rollout restart -n linkerd deploy
+Unable to connect to the server: net/http: TLS handshake timeout
+[exit 1]
+$ kubectl get pods -n linkerd
+NAME                                      READY   STATUS             RESTARTS      AGE
+linkerd-destination-78b6875fc4-sq7cg      0/4     Init:1/2           4 (34s ago)   13m
+linkerd-identity-74ff5dcb5-kz8xk          1/2     CrashLoopBackOff   2 (32s ago)   13m
+linkerd-proxy-injector-699485d4bb-lf6cj   2/2     Running            1 (41s ago)   13m
+[15:28:36] repair
+$ ./certificates.sh new 5000
+ca.crt, issuer.crt, issuer.key: good for 5000 minutes
+	* rowboat/booking-9ffdcbbc6-th9f9
+These pods do not have the current trust bundle and must be restarted.  Use the --force flag to proceed anyway (this will likely prevent those pods from sending or receiving traffic).
+error: no objects passed to apply
+[exit 1]
+cronjob.batch/linkerd-heartbeat configured
+deployment.apps/linkerd-proxy-injector configured
+service/linkerd-proxy-injector unchanged
+secret/linkerd-config-overrides configured
+$ kubectl get pods -n linkerd
+NAME                                      READY   STATUS             RESTARTS      AGE
+linkerd-destination-78b6875fc4-sq7cg      0/4     Init:1/2           7 (13s ago)   14m
+linkerd-identity-74ff5dcb5-kz8xk          1/2     CrashLoopBackOff   3 (17s ago)   14m
+linkerd-proxy-injector-699485d4bb-lf6cj   2/2     Running            1 (61s ago)   14m
+deployment "linkerd-identity" successfully rolled out
+deployment "linkerd-destination" successfully rolled out
+deployment "linkerd-proxy-injector" successfully rolled out
+$ linkerd check --proxy
+kubernetes-api
+--------------
+
+kubernetes-version
+------------------
+
+linkerd-existence
+-----------------
+
+linkerd-config
+--------------
+
+linkerd-identity
+----------------
+‼ trust anchors are valid for at least 60 days
+    Anchors expiring soon:
+	* 417953953406142498253765454110915413377782305675 root.linkerd.cluster.local will expire on 2027-01-01T02:48:39Z
+    see https://linkerd.io/2/checks/#l5d-identity-trustAnchors-not-expiring-soon for hints
+‼ issuer cert is valid for at least 60 days
+    issuer certificate will expire on 2027-01-01T02:48:39Z
+    see https://linkerd.io/2/checks/#l5d-identity-issuer-cert-not-expiring-soon for hints
+
+linkerd-webhooks-and-apisvc-tls
+-------------------------------
+
+linkerd-identity-data-plane
+---------------------------
+‼ data plane proxies certificate match CA
+    Some pods do not have the current trust bundle and must be restarted:
+	* rowboat/app-5fcb87b77f-lx6nd
+	* rowboat/app-6b767c65d7-5d5g8
+	* rowboat/boats-6b8f58ddc-b48z8
+	* rowboat/boats-7bc7649f67-jwnzm
+	* rowboat/booking-748d8874b7-jg4n2
+	* rowboat/booking-9ffdcbbc6-th9f9
+    see https://linkerd.io/2/checks/#l5d-identity-data-plane-proxies-certs-match-ca for hints
+
+linkerd-version
+---------------
+‼ cli is up-to-date
+    unsupported version channel: version-2.20
+    see https://linkerd.io/2/checks/#l5d-version-cli for hints
+
+linkerd-control-plane-proxy
+---------------------------
+‼ control plane proxies are up-to-date
+    some proxies are not running the current version:
+	* linkerd-destination-d6897546f-bjf7h (edge-26.6.3)
+	* linkerd-identity-5b4dcd9b86-jzrj2 (edge-26.6.3)
+	* linkerd-proxy-injector-cb8bbbbf4-qhszx (edge-26.6.3)
+    see https://linkerd.io/2/checks/#l5d-cp-proxy-version for hints
+‼ control plane proxies and cli versions match
+    linkerd-destination-d6897546f-bjf7h running edge-26.6.3 but cli running version-2.20
+    see https://linkerd.io/2/checks/#l5d-cp-proxy-cli-version for hints
+
+linkerd-data-plane
+------------------
+× data plane proxies are ready
+    pod "app-5fcb87b77f-lx6nd" status is Pending
+    see https://linkerd.io/2/checks/#l5d-data-plane-ready for hints
+
+Status check results are ×
+[exit 1]
+$ kubectl rollout restart deploy
+deployment.apps/app restarted
+deployment.apps/boats restarted
+deployment.apps/booking restarted
+timed out waiting for the condition
+timed out waiting for the condition
+[exit 1]
+[repair took 781 s]
+$ curl -sS localhost:8600/rent
+Sorry, no boats now
+$ linkerd check --proxy
+kubernetes-api
+--------------
+√ can initialize the client
+√ can query the Kubernetes API
+
+kubernetes-version
+------------------
+√ is running the minimum Kubernetes API version
+
+linkerd-existence
+-----------------
+√ 'linkerd-config' config map exists
+√ heartbeat ServiceAccount exist
+√ control plane replica sets are ready
+√ no unschedulable pods
+√ control plane pods are ready
+√ cluster networks contains all node podCIDRs
+√ cluster networks contains all pods
+√ cluster networks contains all services
+
+linkerd-config
+--------------
+√ control plane Namespace exists
+√ control plane ClusterRoles exist
+√ control plane ClusterRoleBindings exist
+√ control plane ServiceAccounts exist
+√ control plane CustomResourceDefinitions exist
+√ control plane MutatingWebhookConfigurations exist
+√ control plane ValidatingWebhookConfigurations exist
+√ proxy-init container runs as root user if docker container runtime is used
+
+linkerd-identity
+----------------
+√ certificate config is valid
+√ trust anchors are using supported crypto algorithm
+√ trust anchors are within their validity period
+‼ trust anchors are valid for at least 60 days
+    Anchors expiring soon:
+	* 417953953406142498253765454110915413377782305675 root.linkerd.cluster.local will expire on 2027-01-01T02:48:39Z
+    see https://linkerd.io/2/checks/#l5d-identity-trustAnchors-not-expiring-soon for hints
+√ issuer cert is using supported crypto algorithm
+√ issuer cert is within its validity period
+‼ issuer cert is valid for at least 60 days
+    issuer certificate will expire on 2027-01-01T02:48:39Z
+    see https://linkerd.io/2/checks/#l5d-identity-issuer-cert-not-expiring-soon for hints
+√ issuer cert is issued by the trust anchor
+
+linkerd-webhooks-and-apisvc-tls
+-------------------------------
+√ proxy-injector webhook has valid cert
+√ proxy-injector cert is valid for at least 60 days
+√ sp-validator webhook has valid cert
+√ sp-validator cert is valid for at least 60 days
+√ policy-validator webhook has valid cert
+√ policy-validator cert is valid for at least 60 days
+
+linkerd-identity-data-plane
+---------------------------
+‼ data plane proxies certificate match CA
+    Some pods do not have the current trust bundle and must be restarted:
+	* rowboat/app-6b767c65d7-5d5g8
+	* rowboat/boats-6b8f58ddc-b48z8
+	* rowboat/booking-748d8874b7-jg4n2
+    see https://linkerd.io/2/checks/#l5d-identity-data-plane-proxies-certs-match-ca for hints
+
+linkerd-version
+---------------
+√ can determine the latest version
+‼ cli is up-to-date
+    unsupported version channel: version-2.20
+    see https://linkerd.io/2/checks/#l5d-version-cli for hints
+
+linkerd-control-plane-proxy
+---------------------------
+√ control plane proxies are healthy
+‼ control plane proxies are up-to-date
+    some proxies are not running the current version:
+	* linkerd-destination-d6897546f-bjf7h (edge-26.6.3)
+	* linkerd-identity-5b4dcd9b86-jzrj2 (edge-26.6.3)
+	* linkerd-proxy-injector-cb8bbbbf4-qhszx (edge-26.6.3)
+    see https://linkerd.io/2/checks/#l5d-cp-proxy-version for hints
+‼ control plane proxies and cli versions match
+    linkerd-destination-d6897546f-bjf7h running edge-26.6.3 but cli running version-2.20
+    see https://linkerd.io/2/checks/#l5d-cp-proxy-cli-version for hints
+
+linkerd-data-plane
+------------------
+√ data plane namespace exists
+√ data plane proxies are ready
+‼ data plane is up-to-date
+    some proxies are not running the current version:
+	* linkerd-destination-d6897546f-bjf7h (edge-26.6.3)
+	* linkerd-identity-5b4dcd9b86-jzrj2 (edge-26.6.3)
+	* linkerd-proxy-injector-cb8bbbbf4-qhszx (edge-26.6.3)
+	* app-5fc6bdd5f7-c8gzl (edge-26.6.3)
+	* app-6b767c65d7-5d5g8 (edge-26.6.3)
+	* boats-6b8f58ddc-b48z8 (edge-26.6.3)
+	* boats-6cbf546745-sgnvh (edge-26.6.3)
+	* booking-748d8874b7-jg4n2 (edge-26.6.3)
+	* booking-85b679dd8f-qcq7t (edge-26.6.3)
+    see https://linkerd.io/2/checks/#l5d-data-plane-version for hints
+‼ data plane and cli versions match
+    linkerd-destination-d6897546f-bjf7h running edge-26.6.3 but cli running version-2.20
+    see https://linkerd.io/2/checks/#l5d-data-plane-cli-version for hints
+√ data plane pod labels are configured correctly
+√ data plane service labels are configured correctly
+√ data plane service annotations are configured correctly
+I1228 08:41:49.865081    6286 warnings.go:107] "Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"
+√ opaque ports are properly annotated
+
+Status check results are √
+IMAGE                                           TAG                  IMAGE ID            SIZE
+cr.l5d.io/linkerd/controller                    edge-26.6.3          38833ec7bb04f       27.3MB
+cr.l5d.io/linkerd/proxy                         edge-26.6.3          ff8d454c8c67c       21.1MB
+docker.io/kindest/kindnetd                      v20260820-69b56db7   8e13ccc0aaa68       35.7MB
+docker.io/kindest/local-path-helper             v20260131-7181c60a   8f375e9f93513       2.74MB
+docker.io/kindest/local-path-provisioner        v20260820-69b56db7   0771a8a05619f       14.2MB
+docker.io/library/python                        3.13-slim            084a483ab8a71       43.4MB
+registry.k8s.io/coredns/coredns                 v1.14.6              fbccbf70a429f       21.2MB
+registry.k8s.io/etcd                            3.7.0-0              c2e426bbd1cd6       20.5MB
+registry.k8s.io/kube-apiserver-arm64            v1.37.0              6003d52023b9d       97.1MB
+registry.k8s.io/kube-apiserver                  v1.37.0              6003d52023b9d       97.1MB
+registry.k8s.io/kube-controller-manager-arm64   v1.37.0              b1ad0e33c9012       85.1MB
+registry.k8s.io/kube-controller-manager         v1.37.0              b1ad0e33c9012       85.1MB
+registry.k8s.io/kube-proxy-arm64                v1.37.0              550b682d81d41       84.5MB
+registry.k8s.io/kube-proxy                      v1.37.0              550b682d81d41       84.5MB
+registry.k8s.io/kube-scheduler-arm64            v1.37.0              384eabc4fe526       59.1MB
+registry.k8s.io/kube-scheduler                  v1.37.0              384eabc4fe526       59.1MB
+registry.k8s.io/pause                           3.10                 afb61768ce381       268kB
+end

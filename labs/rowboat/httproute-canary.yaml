@@ -1,0 +1,19 @@
+# One route for each mesh: the parent is a Service, not a Gateway.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: boats-canary
+spec:
+  parentRefs:
+    - group: ""
+      kind: Service
+      name: boats
+      port: 80
+  rules:
+    - backendRefs:
+        - name: boats
+          port: 80
+          weight: 90
+        - name: boats-v2
+          port: 80
+          weight: 10

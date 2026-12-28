@@ -1,0 +1,606 @@
+
+## box 1: Build a mesh with a short life
+$ kind create cluster --name rowboat --config cluster.yaml --wait 90s
+Creating cluster "rowboat" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 1m30s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 1m30s for control-plane = Ready ⏳
+ • Ready after 25s 💚
+Set kubectl context to "kind-rowboat"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-rowboat
+
+Have a nice day! 👋
+$ kubectl apply -f \
+  https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.3/standard-install.yaml
+customresourcedefinition.apiextensions.k8s.io/backendtlspolicies.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/gatewayclasses.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/gateways.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/grpcroutes.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/httproutes.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/listenersets.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/referencegrants.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/tcproutes.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/tlsroutes.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/udproutes.gateway.networking.k8s.io created
+validatingadmissionpolicy.admissionregistration.k8s.io/safe-upgrades.gateway.networking.k8s.io created
+validatingadmissionpolicybinding.admissionregistration.k8s.io/safe-upgrades.gateway.networking.k8s.io created
+$ linkerd install --crds | kubectl apply -f -
+Rendering Linkerd CRDs...
+Next, run `linkerd install | kubectl apply -f -` to install the control plane.
+
+customresourcedefinition.apiextensions.k8s.io/authorizationpolicies.policy.linkerd.io created
+customresourcedefinition.apiextensions.k8s.io/egressnetworks.policy.linkerd.io created
+customresourcedefinition.apiextensions.k8s.io/httplocalratelimitpolicies.policy.linkerd.io created
+customresourcedefinition.apiextensions.k8s.io/httproutes.policy.linkerd.io created
+customresourcedefinition.apiextensions.k8s.io/meshtlsauthentications.policy.linkerd.io created
+customresourcedefinition.apiextensions.k8s.io/networkauthentications.policy.linkerd.io created
+customresourcedefinition.apiextensions.k8s.io/serverauthorizations.policy.linkerd.io created
+customresourcedefinition.apiextensions.k8s.io/servers.policy.linkerd.io created
+customresourcedefinition.apiextensions.k8s.io/serviceprofiles.linkerd.io created
+customresourcedefinition.apiextensions.k8s.io/externalworkloads.workload.linkerd.io created
+$ ./certificates.sh certs "8 minutes"
+ca.crt, issuer.crt, issuer.key: good for 8 minutes
+$ linkerd install --values linkerd-values.yaml \
+  --identity-trust-anchors-file certs/ca.crt \
+  --identity-issuer-certificate-file certs/issuer.crt \
+  --identity-issuer-key-file certs/issuer.key \
+  | kubectl apply -f -
+namespace/linkerd created
+clusterrole.rbac.authorization.k8s.io/linkerd-linkerd-identity created
+clusterrolebinding.rbac.authorization.k8s.io/linkerd-linkerd-identity created
+serviceaccount/linkerd-identity created
+clusterrole.rbac.authorization.k8s.io/linkerd-linkerd-destination created
+clusterrolebinding.rbac.authorization.k8s.io/linkerd-linkerd-destination created
+serviceaccount/linkerd-destination created
+secret/linkerd-sp-validator-k8s-tls created
+validatingwebhookconfiguration.admissionregistration.k8s.io/linkerd-sp-validator-webhook-config created
+secret/linkerd-policy-validator-k8s-tls created
+validatingwebhookconfiguration.admissionregistration.k8s.io/linkerd-policy-validator-webhook-config created
+clusterrole.rbac.authorization.k8s.io/linkerd-policy created
+clusterrolebinding.rbac.authorization.k8s.io/linkerd-destination-policy created
+role.rbac.authorization.k8s.io/remote-discovery created
+rolebinding.rbac.authorization.k8s.io/linkerd-destination-remote-discovery created
+role.rbac.authorization.k8s.io/linkerd-heartbeat created
+rolebinding.rbac.authorization.k8s.io/linkerd-heartbeat created
+clusterrole.rbac.authorization.k8s.io/linkerd-heartbeat created
+clusterrolebinding.rbac.authorization.k8s.io/linkerd-heartbeat created
+serviceaccount/linkerd-heartbeat created
+clusterrole.rbac.authorization.k8s.io/linkerd-linkerd-proxy-injector created
+clusterrolebinding.rbac.authorization.k8s.io/linkerd-linkerd-proxy-injector created
+serviceaccount/linkerd-proxy-injector created
+secret/linkerd-proxy-injector-k8s-tls created
+mutatingwebhookconfiguration.admissionregistration.k8s.io/linkerd-proxy-injector-webhook-config created
+configmap/linkerd-config created
+role.rbac.authorization.k8s.io/ext-namespace-metadata-linkerd-config created
+secret/linkerd-identity-issuer created
+configmap/linkerd-identity-trust-roots created
+service/linkerd-identity created
+service/linkerd-identity-headless created
+deployment.apps/linkerd-identity created
+service/linkerd-dst created
+service/linkerd-dst-headless created
+service/linkerd-sp-validator created
+service/linkerd-policy created
+service/linkerd-policy-validator created
+deployment.apps/linkerd-destination created
+cronjob.batch/linkerd-heartbeat created
+deployment.apps/linkerd-proxy-injector created
+service/linkerd-proxy-injector created
+secret/linkerd-config-overrides created
+$ linkerd check
+kubernetes-api
+--------------
+√ can initialize the client
+√ can query the Kubernetes API
+
+kubernetes-version
+------------------
+√ is running the minimum Kubernetes API version
+
+linkerd-existence
+-----------------
+√ 'linkerd-config' config map exists
+√ heartbeat ServiceAccount exist
+√ control plane replica sets are ready
+√ no unschedulable pods
+√ control plane pods are ready
+√ cluster networks contains all node podCIDRs
+√ cluster networks contains all pods
+√ cluster networks contains all services
+
+linkerd-config
+--------------
+√ control plane Namespace exists
+√ control plane ClusterRoles exist
+√ control plane ClusterRoleBindings exist
+√ control plane ServiceAccounts exist
+√ control plane CustomResourceDefinitions exist
+√ control plane MutatingWebhookConfigurations exist
+√ control plane ValidatingWebhookConfigurations exist
+√ proxy-init container runs as root user if docker container runtime is used
+
+linkerd-identity
+----------------
+√ certificate config is valid
+√ trust anchors are using supported crypto algorithm
+√ trust anchors are within their validity period
+‼ trust anchors are valid for at least 60 days
+    Anchors expiring soon:
+	* 30090984742569273131933355249925579713503449312 root.linkerd.cluster.local will expire on 2026-12-28T18:52:10Z
+    see https://linkerd.io/2/checks/#l5d-identity-trustAnchors-not-expiring-soon for hints
+√ issuer cert is using supported crypto algorithm
+√ issuer cert is within its validity period
+‼ issuer cert is valid for at least 60 days
+    issuer certificate will expire on 2026-12-28T18:52:10Z
+    see https://linkerd.io/2/checks/#l5d-identity-issuer-cert-not-expiring-soon for hints
+√ issuer cert is issued by the trust anchor
+
+linkerd-webhooks-and-apisvc-tls
+-------------------------------
+√ proxy-injector webhook has valid cert
+√ proxy-injector cert is valid for at least 60 days
+√ sp-validator webhook has valid cert
+√ sp-validator cert is valid for at least 60 days
+√ policy-validator webhook has valid cert
+√ policy-validator cert is valid for at least 60 days
+
+linkerd-version
+---------------
+√ can determine the latest version
+‼ cli is up-to-date
+    unsupported version channel: version-2.20
+    see https://linkerd.io/2/checks/#l5d-version-cli for hints
+
+control-plane-version
+---------------------
+√ can retrieve the control plane version
+‼ control plane is up-to-date
+    is running version 26.6.3 but the latest edge version is 26.12.5
+    see https://linkerd.io/2/checks/#l5d-version-control for hints
+‼ control plane and cli versions match
+    control plane running edge-26.6.3 but cli running version-2.20
+    see https://linkerd.io/2/checks/#l5d-version-control for hints
+
+linkerd-control-plane-proxy
+---------------------------
+√ control plane proxies are healthy
+‼ control plane proxies are up-to-date
+    some proxies are not running the current version:
+	* linkerd-destination-85fc7f6b9d-d9qpf (edge-26.6.3)
+	* linkerd-identity-5dd4fbd69c-ckgwl (edge-26.6.3)
+	* linkerd-proxy-injector-5645759d5-tqgrt (edge-26.6.3)
+    see https://linkerd.io/2/checks/#l5d-cp-proxy-version for hints
+‼ control plane proxies and cli versions match
+    linkerd-destination-85fc7f6b9d-d9qpf running edge-26.6.3 but cli running version-2.20
+    see https://linkerd.io/2/checks/#l5d-cp-proxy-cli-version for hints
+
+linkerd-extension-checks
+------------------------
+√ namespace configuration for extensions
+
+Status check results are √
+$ kubectl create namespace rowboat
+namespace/rowboat created
+$ kubectl annotate namespace rowboat linkerd.io/inject=enabled
+namespace/rowboat annotated
+$ kubectl config set-context --current --namespace rowboat
+Context "kind-rowboat" modified.
+$ kubectl apply -f rowboat.yaml
+configmap/code created
+serviceaccount/app created
+deployment.apps/app created
+serviceaccount/boats created
+deployment.apps/boats created
+serviceaccount/booking created
+deployment.apps/booking created
+service/app created
+service/boats created
+service/booking created
+$ kubectl wait --for=condition=Available deployment --all --timeout=180s
+I1228 11:46:29.626989   57288 reflector.go:665] "Warning: watch ended with error" reflector="k8s.io/client-go/tools/watch/informerwatcher.go:168" type="*unstructured.Unstructured" err="an error on the server (\"unable to decode an event from the watch stream: http2: client connection lost\") has prevented the request from succeeding"
+deployment.apps/app condition met
+deployment.apps/boats condition met
+deployment.apps/booking condition met
+$ curl localhost:8600/rent
+Boat rented: boat 7, from version 1
+
+## box 2: Follow a name up to the anchor
+$ linkerd identity -l app=boats | grep -oE '(Issuer|Not|Subject:).*'
+[exit 1]
+$ openssl x509 -noout -subject -issuer -enddate -in certs/issuer.crt
+subject=CN=identity.linkerd.cluster.local
+issuer=CN=root.linkerd.cluster.local
+notAfter=Dec 28 18:52:10 2026 GMT
+$ openssl x509 -noout -subject -issuer -enddate -in certs/ca.crt
+subject=CN=root.linkerd.cluster.local
+issuer=CN=root.linkerd.cluster.local
+notAfter=Dec 28 18:52:10 2026 GMT
+$ date -u
+Mon Dec 28 18:48:03 UTC 2026
+
+## box 3: Wait for the end, and repair it
+$ kubectl get pods
+NAME                       READY   STATUS    RESTARTS   AGE
+app-9476ddcd7-4sjsz        1/1     Running   0          7m23s
+boats-56d6f44847-ctdch     1/1     Running   0          7m23s
+booking-7b5dc68787-42fv9   1/1     Running   0          7m23s
+$ curl localhost:8600/rent
+Boat rented: boat 7, from version 1
+$ linkerd check
+kubernetes-api
+--------------
+√ can initialize the client
+√ can query the Kubernetes API
+
+kubernetes-version
+------------------
+√ is running the minimum Kubernetes API version
+
+linkerd-existence
+-----------------
+√ 'linkerd-config' config map exists
+√ heartbeat ServiceAccount exist
+√ control plane replica sets are ready
+√ no unschedulable pods
+√ control plane pods are ready
+√ cluster networks contains all node podCIDRs
+√ cluster networks contains all pods
+√ cluster networks contains all services
+
+linkerd-config
+--------------
+√ control plane Namespace exists
+√ control plane ClusterRoles exist
+√ control plane ClusterRoleBindings exist
+√ control plane ServiceAccounts exist
+√ control plane CustomResourceDefinitions exist
+√ control plane MutatingWebhookConfigurations exist
+√ control plane ValidatingWebhookConfigurations exist
+√ proxy-init container runs as root user if docker container runtime is used
+
+linkerd-identity
+----------------
+√ certificate config is valid
+√ trust anchors are using supported crypto algorithm
+× trust anchors are within their validity period
+    Invalid anchors:
+	* 30090984742569273131933355249925579713503449312 root.linkerd.cluster.local not valid anymore. Expired on 2026-12-28T18:52:10Z
+    see https://linkerd.io/2/checks/#l5d-identity-trustAnchors-are-time-valid for hints
+
+Status check results are ×
+[exit 1]
+$ kubectl rollout restart deployment/boats; sleep 20
+deployment.apps/boats restarted
+$ kubectl get pods
+NAME                       READY   STATUS     RESTARTS   AGE
+app-9476ddcd7-4sjsz        1/1     Running    0          7m49s
+boats-54655f8d78-sn9qf     0/2     Init:1/2   0          19s
+boats-56d6f44847-ctdch     1/1     Running    0          7m49s
+booking-7b5dc68787-42fv9   1/1     Running    0          7m49s
+$ ./certificates.sh new "1 year"
+ca.crt, issuer.crt, issuer.key: good for 1 year
+$ linkerd upgrade --force \
+  --identity-trust-anchors-file new/ca.crt \
+  --identity-issuer-certificate-file new/issuer.crt \
+  --identity-issuer-key-file new/issuer.key \
+  | kubectl apply -f -
+
+‼ Rotating the trust anchors will affect existing proxies
+See https://linkerd.io/2/tasks/rotating_identity_certificates/ for more information
+
+namespace/linkerd unchanged
+clusterrole.rbac.authorization.k8s.io/linkerd-linkerd-identity unchanged
+clusterrolebinding.rbac.authorization.k8s.io/linkerd-linkerd-identity unchanged
+serviceaccount/linkerd-identity unchanged
+clusterrole.rbac.authorization.k8s.io/linkerd-linkerd-destination unchanged
+clusterrolebinding.rbac.authorization.k8s.io/linkerd-linkerd-destination unchanged
+serviceaccount/linkerd-destination unchanged
+secret/linkerd-sp-validator-k8s-tls configured
+validatingwebhookconfiguration.admissionregistration.k8s.io/linkerd-sp-validator-webhook-config configured
+secret/linkerd-policy-validator-k8s-tls configured
+validatingwebhookconfiguration.admissionregistration.k8s.io/linkerd-policy-validator-webhook-config configured
+clusterrole.rbac.authorization.k8s.io/linkerd-policy unchanged
+clusterrolebinding.rbac.authorization.k8s.io/linkerd-destination-policy unchanged
+role.rbac.authorization.k8s.io/remote-discovery unchanged
+rolebinding.rbac.authorization.k8s.io/linkerd-destination-remote-discovery unchanged
+role.rbac.authorization.k8s.io/linkerd-heartbeat unchanged
+rolebinding.rbac.authorization.k8s.io/linkerd-heartbeat unchanged
+clusterrole.rbac.authorization.k8s.io/linkerd-heartbeat unchanged
+clusterrolebinding.rbac.authorization.k8s.io/linkerd-heartbeat unchanged
+serviceaccount/linkerd-heartbeat unchanged
+clusterrole.rbac.authorization.k8s.io/linkerd-linkerd-proxy-injector unchanged
+clusterrolebinding.rbac.authorization.k8s.io/linkerd-linkerd-proxy-injector configured
+serviceaccount/linkerd-proxy-injector unchanged
+secret/linkerd-proxy-injector-k8s-tls configured
+mutatingwebhookconfiguration.admissionregistration.k8s.io/linkerd-proxy-injector-webhook-config configured
+configmap/linkerd-config configured
+role.rbac.authorization.k8s.io/ext-namespace-metadata-linkerd-config unchanged
+secret/linkerd-identity-issuer configured
+configmap/linkerd-identity-trust-roots configured
+service/linkerd-identity unchanged
+service/linkerd-identity-headless unchanged
+deployment.apps/linkerd-identity configured
+service/linkerd-dst unchanged
+service/linkerd-dst-headless unchanged
+service/linkerd-sp-validator unchanged
+service/linkerd-policy unchanged
+service/linkerd-policy-validator unchanged
+deployment.apps/linkerd-destination configured
+cronjob.batch/linkerd-heartbeat configured
+deployment.apps/linkerd-proxy-injector configured
+service/linkerd-proxy-injector unchanged
+secret/linkerd-config-overrides configured
+$ linkerd check
+kubernetes-api
+--------------
+√ can initialize the client
+√ can query the Kubernetes API
+
+kubernetes-version
+------------------
+√ is running the minimum Kubernetes API version
+
+linkerd-existence
+-----------------
+√ 'linkerd-config' config map exists
+√ heartbeat ServiceAccount exist
+√ control plane replica sets are ready
+√ no unschedulable pods
+√ control plane pods are ready
+√ cluster networks contains all node podCIDRs
+√ cluster networks contains all pods
+√ cluster networks contains all services
+
+linkerd-config
+--------------
+√ control plane Namespace exists
+√ control plane ClusterRoles exist
+√ control plane ClusterRoleBindings exist
+√ control plane ServiceAccounts exist
+√ control plane CustomResourceDefinitions exist
+√ control plane MutatingWebhookConfigurations exist
+√ control plane ValidatingWebhookConfigurations exist
+√ proxy-init container runs as root user if docker container runtime is used
+
+linkerd-identity
+----------------
+√ certificate config is valid
+√ trust anchors are using supported crypto algorithm
+√ trust anchors are within their validity period
+√ trust anchors are valid for at least 60 days
+√ issuer cert is using supported crypto algorithm
+√ issuer cert is within its validity period
+√ issuer cert is valid for at least 60 days
+√ issuer cert is issued by the trust anchor
+
+linkerd-webhooks-and-apisvc-tls
+-------------------------------
+√ proxy-injector webhook has valid cert
+√ proxy-injector cert is valid for at least 60 days
+√ sp-validator webhook has valid cert
+√ sp-validator cert is valid for at least 60 days
+√ policy-validator webhook has valid cert
+√ policy-validator cert is valid for at least 60 days
+
+linkerd-version
+---------------
+√ can determine the latest version
+‼ cli is up-to-date
+    unsupported version channel: version-2.20
+    see https://linkerd.io/2/checks/#l5d-version-cli for hints
+
+control-plane-version
+---------------------
+√ can retrieve the control plane version
+‼ control plane is up-to-date
+    is running version 26.6.3 but the latest edge version is 26.12.5
+    see https://linkerd.io/2/checks/#l5d-version-control for hints
+‼ control plane and cli versions match
+    control plane running edge-26.6.3 but cli running version-2.20
+    see https://linkerd.io/2/checks/#l5d-version-control for hints
+
+linkerd-control-plane-proxy
+---------------------------
+√ control plane proxies are healthy
+‼ control plane proxies are up-to-date
+    some proxies are not running the current version:
+	* linkerd-destination-5cd6844dc8-gjx9r (edge-26.6.3)
+	* linkerd-identity-7fc9dd4fb7-96qrc (edge-26.6.3)
+	* linkerd-proxy-injector-779bb8dc6-8ctmw (edge-26.6.3)
+    see https://linkerd.io/2/checks/#l5d-cp-proxy-version for hints
+‼ control plane proxies and cli versions match
+    linkerd-destination-5cd6844dc8-gjx9r running edge-26.6.3 but cli running version-2.20
+    see https://linkerd.io/2/checks/#l5d-cp-proxy-cli-version for hints
+
+linkerd-extension-checks
+------------------------
+√ namespace configuration for extensions
+
+Status check results are √
+$ kubectl rollout restart deployment
+deployment.apps/app restarted
+deployment.apps/boats restarted
+deployment.apps/booking restarted
+$ kubectl rollout status deployment --timeout=180s; sleep 10
+Waiting for deployment "app" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+deployment "app" successfully rolled out
+Waiting for deployment "boats" rollout to finish: 1 old replicas are pending termination...
+deployment "boats" successfully rolled out
+deployment "booking" successfully rolled out
+$ curl localhost:8600/rent
+Boat rented: boat 7, from version 1
+$ openssl x509 -noout -enddate -in new/ca.crt
+notAfter=Dec 28 18:53:35 2027 GMT
+
+## box 4: Send ten of one hundred calls to version 2
+$ kubectl apply -f boats-v2.yaml
+deployment.apps/boats-v2 created
+service/boats-v2 created
+$ kubectl rollout status deployment/boats-v2
+Waiting for deployment spec update to be observed...
+Waiting for deployment spec update to be observed...
+Waiting for deployment "boats-v2" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "boats-v2" rollout to finish: 0 of 1 updated replicas are available...
+deployment "boats-v2" successfully rolled out
+$ for i in $(seq 100); do curl -s localhost:8600/rent; done \
+  | sort | uniq -c
+ 100 Boat rented: boat 7, from version 1
+$ kubectl apply -f httproute-canary.yaml; sleep 5
+httproute.gateway.networking.k8s.io/boats-canary created
+$ for i in $(seq 100); do curl -s localhost:8600/rent; done \
+  | sort | uniq -c
+  99 Boat rented: boat 7, from version 1
+   1 Sorry, no boats now
+$ kubectl delete -f httproute-canary.yaml -f boats-v2.yaml
+httproute.gateway.networking.k8s.io "boats-canary" deleted from rowboat namespace
+deployment.apps "boats-v2" deleted from rowboat namespace
+service "boats-v2" deleted from rowboat namespace
+
+## box 5: Measure your own hop
+$ kubectl create namespace bare
+namespace/bare created
+$ sed 's/type: NodePort/type: ClusterIP/; s/, nodePort: 30600//' rowboat.yaml \
+  | kubectl apply -n bare -f -
+configmap/code created
+serviceaccount/app created
+deployment.apps/app created
+serviceaccount/boats created
+deployment.apps/boats created
+serviceaccount/booking created
+deployment.apps/booking created
+service/app created
+service/boats created
+service/booking created
+$ kubectl wait -n bare --for=condition=Available deployment --all --timeout=180s
+timed out waiting for the condition on deployments/app
+timed out waiting for the condition on deployments/boats
+timed out waiting for the condition on deployments/booking
+[exit 1]
+$ kubectl exec -i -n bare deploy/app -- \
+  python - http://boats/free 2000 < measure.py
+error: timed out waiting for the condition
+[exit 1]
+$ kubectl exec -i deploy/app -c web -- \
+  python - http://boats/free 2000 < measure.py
+2000 calls: median 5.59 ms, slowest 1 percent from 52.17 ms
+$ docker exec rowboat-control-plane crictl stats \
+  | grep -E 'NAME|web|proxy'
+[2J[HCONTAINER           NAME                      CPU %               MEM                 DISK                INODES              SWAP
+09f5d6ce63c89       proxy-injector            0.13                17.29MB             69.63kB             20                  0B
+2be4494c2f196       linkerd-proxy             0.03                4.293MB             49.15kB             14                  0B
+35d5bc1433758       web                       0.04                17.32MB             2.068MB             98                  0B
+4d938c50b4938       web                       0.01                17.99MB             2.068MB             98                  0B
+54149d826d89a       web                       0.03                20.39MB             2.068MB             98                  0B
+9392e900b2cda       web                       0.04                17.48MB             2.068MB             98                  0B
+9d342b573b159       kube-proxy                0.48                15.97MB             73.73kB             26                  0B
+be00671a5b7ca       linkerd-proxy             0.03                4.391MB             40.96kB             12                  0B
+c02e4fe67ad90       linkerd-proxy             0.21                4.342MB             40.96kB             12                  0B
+f5c05a0d85bfc       linkerd-proxy             0.34                7.049MB             40.96kB             12                  0B
+
+## box 6: Take the mesh out, and keep two small things
+$ kubectl annotate namespace rowboat linkerd.io/inject-
+namespace/rowboat annotated
+$ kubectl rollout restart deployment
+deployment.apps/app restarted
+deployment.apps/boats restarted
+deployment.apps/booking restarted
+$ kubectl rollout status deployment --timeout=180s; sleep 10
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+deployment "app" successfully rolled out
+Waiting for deployment "boats" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "boats" rollout to finish: 1 old replicas are pending termination...
+deployment "boats" successfully rolled out
+deployment "booking" successfully rolled out
+$ linkerd uninstall | kubectl delete -f -
+Please uninject the following pods before uninstalling the control-plane:
+	* boats-v2-c48554c97-76ztm
+No resources found
+$ curl localhost:8600/rent
+Boat rented: boat 7, from version 1
+$ kubectl exec deploy/booking -- python -c \
+  "from urllib.request import urlopen as ask; print(ask('http://boats/free', timeout=3).read().decode())"
+boat 7, from version 1
+
+$ kubectl apply -f networkpolicy.yaml; sleep 5
+networkpolicy.networking.k8s.io/only-the-app created
+$ curl localhost:8600/rent
+Boat rented: boat 7, from version 1
+$ kubectl exec deploy/booking -- python -c \
+  "from urllib.request import urlopen as ask; print(ask('http://boats/free', timeout=3).read().decode())"
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/urllib/request.py", line 1331, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              encode_chunked=req.has_header('Transfer-encoding'))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1386, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1432, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1141, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1085, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1051, in connect
+    self.sock = self._create_connection(
+                ~~~~~~~~~~~~~~~~~~~~~~~^
+        (self.host,self.port), self.timeout, self.source_address)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 868, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.13/socket.py", line 853, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+TimeoutError: timed out
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    from urllib.request import urlopen as ask; print(ask('http://boats/free', timeout=3).read().decode())
+                                                     ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/urllib/request.py", line 189, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/urllib/request.py", line 489, in open
+    response = self._open(req, data)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 506, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 1360, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/urllib/request.py", line 1334, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error timed out>
+command terminated with exit code 1
+[exit 1]
+$ kind delete cluster --name rowboat
+Deleting cluster "rowboat" ...
+Deleted nodes: ["rowboat-control-plane"]
+end

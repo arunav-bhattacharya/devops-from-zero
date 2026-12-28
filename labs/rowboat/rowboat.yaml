@@ -1,0 +1,138 @@
+# The three services of Rowboat. The app asks boats for a free boat, and booking rents it.
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: code }
+data:
+  rowboat.py: |
+    import os
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from urllib.request import urlopen
+
+    NAME, VERSION = os.environ["NAME"], os.environ.get("VERSION", "1")
+    LIMIT = 2      # seconds: the time limit of each call
+
+
+    def ask(url):
+        return urlopen(url, timeout=LIMIT).read().decode().strip()
+
+
+    def page(path):
+        if path == "/health": return "ok"
+        if NAME == "boats": return f"boat 7, from version {VERSION}"
+        if NAME == "booking": return "Boat rented"
+        boat = ask("http://boats/free")
+        return ask("http://booking/rent") + ": " + boat
+
+
+    class Web(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+        wbufsize = -1      # send the headers and the text together
+
+        def do_GET(self):
+            code = 200
+            try:
+                text = page(self.path)
+            except OSError as error:
+                print("no answer from a service:", error, flush=True)
+                code, text = 502, "Sorry, no boats now"
+            body = (text + "\n").encode()
+            self.send_response(code)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args): pass
+
+
+    ThreadingHTTPServer(("", 8000), Web).serve_forever()
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: app }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: app }
+spec:
+  selector: { matchLabels: { app: app } }
+  template:
+    metadata: { labels: { app: app } }
+    spec:
+      serviceAccountName: app
+      terminationGracePeriodSeconds: 5
+      volumes: [{ name: code, configMap: { name: code } }]
+      containers:
+        - name: web
+          image: python:3.13-slim
+          command: [python, /code/rowboat.py]
+          env: [{ name: NAME, value: app }]
+          volumeMounts: [{ name: code, mountPath: /code }]
+          readinessProbe: { httpGet: { path: /health, port: 8000 } }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: boats }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: boats }
+spec:
+  selector: { matchLabels: { app: boats } }
+  template:
+    metadata: { labels: { app: boats } }
+    spec:
+      serviceAccountName: boats
+      terminationGracePeriodSeconds: 5
+      volumes: [{ name: code, configMap: { name: code } }]
+      containers:
+        - name: web
+          image: python:3.13-slim
+          command: [python, /code/rowboat.py]
+          env: [{ name: NAME, value: boats }]
+          volumeMounts: [{ name: code, mountPath: /code }]
+          readinessProbe: { httpGet: { path: /health, port: 8000 } }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: booking }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: booking }
+spec:
+  selector: { matchLabels: { app: booking } }
+  template:
+    metadata: { labels: { app: booking } }
+    spec:
+      serviceAccountName: booking
+      terminationGracePeriodSeconds: 5
+      volumes: [{ name: code, configMap: { name: code } }]
+      containers:
+        - name: web
+          image: python:3.13-slim
+          command: [python, /code/rowboat.py]
+          env: [{ name: NAME, value: booking }]
+          volumeMounts: [{ name: code, mountPath: /code }]
+          readinessProbe: { httpGet: { path: /health, port: 8000 } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: app }
+spec:
+  type: NodePort
+  selector: { app: app }
+  ports: [{ port: 80, targetPort: 8000, nodePort: 30600 }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: boats }
+spec:
+  selector: { app: boats }
+  ports: [{ port: 80, targetPort: 8000 }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: booking }
+spec:
+  selector: { app: booking }
+  ports: [{ port: 80, targetPort: 8000 }]

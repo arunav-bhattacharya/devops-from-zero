@@ -1,0 +1,98 @@
+Rendering Linkerd CRDs...
+Next, run `linkerd install | kubectl apply -f -` to install the control plane.
+
+namespace/bare created
+namespace/rowboat created
+namespace/envoy created
+namespace/rowboat annotated
+namespace/envoy labeled
+Context "kind-dfz-d60-f-rowboat" modified.
+bare                 app-9476ddcd7-ldqt4                                       1/1     Running   0          52s
+bare                 boats-56d6f44847-stzt7                                    1/1     Running   0          46s
+bare                 booking-7b5dc68787-z6chz                                  1/1     Running   0          46s
+envoy                app-9476ddcd7-fmddq                                       2/2     Running   0          43s
+envoy                boats-56d6f44847-dbt5b                                    2/2     Running   0          41s
+envoy                booking-7b5dc68787-c7ndk                                  2/2     Running   0          40s
+rowboat              app-9476ddcd7-fhz5b                                       2/2     Running   0          56s
+rowboat              boats-56d6f44847-zvh4l                                    2/2     Running   0          55s
+rowboat              booking-7b5dc68787-7zdbl                                  2/2     Running   0          54s
+$ linkerd uninstall | tail -3
+Please uninject the following pods before uninstalling the control-plane:
+	* app-9476ddcd7-fhz5b
+	* boats-56d6f44847-zvh4l
+	* booking-7b5dc68787-7zdbl
+        Issuer: CN=identity.linkerd.
+            Not Before: Dec 28 17:13:08 2026 UTC
+            Not After : Dec 29 17:13:48 2026 UTC
+        Subject: CN=boats.rowboat.serviceaccount.identity.linkerd.cluster.local
+$ linkerd diagnostics proxy-metrics deploy/boats | grep ^identity_cert_expiration
+[exit 1]
+1798478049
+[load of this Mac: { 214.02 160.26 134.07 }, processors: 18, Apple M5 Pro]
+no mesh: [exit 1]
+Linkerd: 2000 calls: median 2.15 ms, slowest 1 percent from 9.04 ms
+Istio  : 2000 calls: median 4.06 ms, slowest 1 percent from 38.14 ms
+[load of this Mac: { 207.23 164.57 136.69 }, processors: 18, Apple M5 Pro]
+no mesh: 2000 calls: median 1.37 ms, slowest 1 percent from 6.20 ms
+Linkerd: 2000 calls: median 2.14 ms, slowest 1 percent from 10.53 ms
+Istio  : 2000 calls: median 4.31 ms, slowest 1 percent from 39.06 ms
+[load of this Mac: { 158.81 156.59 134.62 }, processors: 18, Apple M5 Pro]
+no mesh: 2000 calls: median 3.89 ms, slowest 1 percent from 119.63 ms
+Linkerd: 2000 calls: median 1.88 ms, slowest 1 percent from 145.26 ms
+Istio  : 2000 calls: median 6.05 ms, slowest 1 percent from 138.60 ms
+[load of this Mac: { 101.23 139.44 129.86 }, processors: 18, Apple M5 Pro]
+no mesh: [exit 1]
+Linkerd: 2000 calls: median 1.79 ms, slowest 1 percent from 139.02 ms
+Istio  : 2000 calls: median 3.20 ms, slowest 1 percent from 42.03 ms
+[load of this Mac: { 86.92 128.77 126.54 }, processors: 18, Apple M5 Pro]
+no mesh: 2000 calls: median 2.82 ms, slowest 1 percent from 65.99 ms
+Linkerd: 2000 calls: median 3.37 ms, slowest 1 percent from 23.29 ms
+Istio  : 2000 calls: median 2.40 ms, slowest 1 percent from 30.97 ms
+[load of this Mac: { 79.17 122.26 124.26 }, processors: 18, Apple M5 Pro]
+bare          app-9476ddcd7-ldqt4                   web              17.4 MB
+bare          boats-56d6f44847-stzt7                web              16.5 MB
+bare          booking-7b5dc68787-z6chz              web              17.2 MB
+envoy         app-9476ddcd7-fmddq                   istio-proxy      34.1 MB
+envoy         app-9476ddcd7-fmddq                   web              17.2 MB
+envoy         boats-56d6f44847-dbt5b                istio-proxy      32.5 MB
+envoy         boats-56d6f44847-dbt5b                web              17.3 MB
+envoy         booking-7b5dc68787-c7ndk              istio-proxy      32.5 MB
+envoy         booking-7b5dc68787-c7ndk              web              17.2 MB
+istio-system  istiod-575c755c8d-hcj4k               discovery        53.0 MB
+linkerd       linkerd-destination-767968cb45-vt8c7  destination      18.3 MB
+linkerd       linkerd-destination-767968cb45-vt8c7  linkerd-proxy    7.5 MB
+linkerd       linkerd-destination-767968cb45-vt8c7  policy           3.6 MB
+linkerd       linkerd-destination-767968cb45-vt8c7  sp-validator     10.9 MB
+linkerd       linkerd-identity-7d6459d86-p5fgj      identity         11.1 MB
+linkerd       linkerd-identity-7d6459d86-p5fgj      linkerd-proxy    5.8 MB
+linkerd       linkerd-proxy-injector-84df5f959b-jg  linkerd-proxy    4.2 MB
+linkerd       linkerd-proxy-injector-84df5f959b-jg  proxy-injector   14.9 MB
+rowboat       app-9476ddcd7-fhz5b                   linkerd-proxy    4.4 MB
+rowboat       app-9476ddcd7-fhz5b                   web              20.7 MB
+rowboat       boats-56d6f44847-zvh4l                linkerd-proxy    4.5 MB
+rowboat       boats-56d6f44847-zvh4l                web              16.5 MB
+rowboat       booking-7b5dc68787-7zdbl              linkerd-proxy    5.6 MB
+rowboat       booking-7b5dc68787-7zdbl              web              17.2 MB
+$ docker exec rowboat-control-plane crictl stats
+[2J[HCONTAINER           NAME                      CPU %               MEM                 DISK                INODES              SWAP
+0d592b5bc257c       web                       0.09                17.19MB             2.068MB             98                  0B
+235d837869f2b       kube-proxy                0.00                14.91MB             73.73kB             26                  0B
+28df75f20ed60       linkerd-proxy             0.01                5.644MB             49.15kB             14                  0B
+39028cca6093d       web                       0.01                17.28MB             2.068MB             98                  0B
+59a28dd88d3dc       web                       0.01                17.18MB             2.068MB             98                  0B
+61c4c539980d6       proxy-injector            0.11                14.91MB             69.63kB             20                  0B
+67ddf79b78849       linkerd-proxy             0.01                4.375MB             49.15kB             14                  0B
+6919421c61977       web                       0.02                16.49MB             2.068MB             98                  0B
+709e235c673c7       web                       0.01                17.18MB             2.068MB             98                  0B
+7a2ae7915ff01       web                       0.01                17.17MB             2.068MB             98                  0B
+8d965fd278d7a       web                       0.02                16.52MB             2.068MB             98                  0B
+98815c0e301e1       web                       0.01                20.7MB              2.068MB             98                  0B
+a6e45d61d4eee       linkerd-proxy             0.13                5.796MB             40.96kB             12                  0B
+b316340bb7dba       linkerd-proxy             0.01                4.452MB             49.15kB             14                  0B
+be4cb031ee6e4       web                       0.01                17.35MB             2.331MB             106                 0B
+c77222755c1af       istio-proxy               0.26                34.1MB              90.11kB             20                  0B
+d079da60731e5       linkerd-proxy             0.20                7.471MB             40.96kB             12                  0B
+db9f6689c2eae       linkerd-proxy             0.03                4.162MB             40.96kB             12                  0B
+e56e76f3447dc       istio-proxy               0.36                32.53MB             90.11kB             20                  0B
+f72ed76367c63       istio-proxy               0.43                32.49MB             90.11kB             20                  0B
+end

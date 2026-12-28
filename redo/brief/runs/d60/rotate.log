@@ -1,0 +1,78 @@
+Rendering Linkerd CRDs...
+Next, run `linkerd install | kubectl apply -f -` to install the control plane.
+
+$ ./certificates.sh certs "2 days"
+ca.crt, issuer.crt, issuer.key: good for 2 days
+namespace/rowboat created
+namespace/rowboat annotated
+Context "kind-dfz-d60-d-rowboat" modified.
+configmap/code created
+serviceaccount/app created
+deployment.apps/app created
+serviceaccount/boats created
+deployment.apps/boats created
+serviceaccount/booking created
+deployment.apps/booking created
+service/app created
+service/boats created
+service/booking created
+deployment.apps/app scaled
+deployment.apps/boats scaled
+deployment.apps/booking scaled
+[16:40:43] answers since the last line:  8 200 
+$ ./certificates.sh new "1 year"
+ca.crt, issuer.crt, issuer.key: good for 1 year
+$ cat certs/ca.crt new/ca.crt > both.crt
+secret/linkerd-config-overrides configured
+[16:40:50] answers since the last line:  13 200 
+$ kubectl rollout restart deployment
+deployment.apps/app restarted
+deployment.apps/boats restarted
+deployment.apps/booking restarted
+[16:41:47] answers since the last line:  99 200 
+secret/linkerd-config-overrides configured
+[16:41:57] answers since the last line:  16 200 
+$ kubectl rollout restart deployment
+deployment.apps/app restarted
+deployment.apps/boats restarted
+deployment.apps/booking restarted
+[16:42:55] answers since the last line:  98 200 
+secret/linkerd-config-overrides configured
+[16:43:41] answers since the last line:  85 200 
+$ kubectl rollout restart deployment
+deployment.apps/app restarted
+deployment.apps/boats restarted
+deployment.apps/booking restarted
+[16:44:48] answers since the last line:  58 200 3 502 
+√ trust anchors are using supported crypto algorithm
+√ trust anchors are within their validity period
+√ trust anchors are valid for at least 60 days
+√ issuer cert is using supported crypto algorithm
+√ issuer cert is within its validity period
+--
+√ issuer cert is issued by the trust anchor
+
+linkerd-webhooks-and-apisvc-tls
+--
+√ data plane proxies certificate match CA
+
+linkerd-version
+--
+Status check results are √
+            Not After : Dec 29 16:44:04 2026 UTC
+            Not After : Dec 29 16:44:17 2026 UTC
+## the short way: change all at once
+$ ./certificates.sh other "1 year"
+ca.crt, issuer.crt, issuer.key: good for 1 year
+secret/linkerd-config-overrides configured
+[16:45:58] answers since the last line:  109 200 
+$ kubectl rollout restart deployment
+deployment.apps/app restarted
+deployment.apps/boats restarted
+deployment.apps/booking restarted
+[16:46:58] answers since the last line:  68 200 
+[16:47:08] answers since the last line:  17 200 
+end
+redo/brief/runs/d60/lib.sh: line 6:  9263 Terminated: 15          ( while sleep .5; do
+    curl -m 10 -w ' %{http_code}\n' localhost:$PORT/rent | tail -1;
+done > "$W/rents" 2>&1 )

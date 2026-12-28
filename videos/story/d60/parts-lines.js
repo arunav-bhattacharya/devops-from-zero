@@ -1,0 +1,27 @@
+// the commands of this film with their colours, made from commands.txt by redo/tools/zshlines.py
+Object.assign(KIT.LINES, {
+ "$ kubectl get pods": "<tspan fill=\"#3FD36B\">kubectl</tspan> get pods",
+ "$ curl localhost:8600/rent": "<tspan fill=\"#3FD36B\">curl</tspan> localhost:8600/rent",
+ "$ kubectl logs deploy/app -c web --tail=1": "<tspan fill=\"#3FD36B\">kubectl</tspan> logs deploy/app <tspan fill=\"#3CCFE0\">-c</tspan> web <tspan fill=\"#3CCFE0\">--tail=1</tspan>",
+ "$ linkerd check": "<tspan fill=\"#3FD36B\">linkerd</tspan> check",
+ "$ kubectl rollout restart deployment/boats": "<tspan fill=\"#3FD36B\">kubectl</tspan> rollout restart deployment/boats",
+ "$ ./certificates.sh new \"1 year\"": "<tspan fill=\"#3FD36B\">./certificates.sh</tspan> new <tspan fill=\"#E9CF5E\">\"1 year\"</tspan>",
+ "$ linkerd upgrade --force \\": "<tspan fill=\"#3FD36B\">linkerd</tspan> upgrade <tspan fill=\"#3CCFE0\">--force</tspan> \\",
+ "  --identity-trust-anchors-file new/ca.crt \\": "  <tspan fill=\"#3CCFE0\">--identity-trust-anchors-file</tspan> <tspan fill=\"#D392F0\">new/ca.crt</tspan> \\",
+ "  --identity-issuer-certificate-file new/issuer.crt \\": "  <tspan fill=\"#3CCFE0\">--identity-issuer-certificate-file</tspan> <tspan fill=\"#D392F0\">new/issuer.crt</tspan> \\",
+ "  --identity-issuer-key-file new/issuer.key \\": "  <tspan fill=\"#3CCFE0\">--identity-issuer-key-file</tspan> <tspan fill=\"#D392F0\">new/issuer.key</tspan> \\",
+ "  | kubectl apply -f -": "  | <tspan fill=\"#3FD36B\">kubectl</tspan> apply <tspan fill=\"#3CCFE0\">-f</tspan> <tspan fill=\"#3CCFE0\">-</tspan>",
+ "$ kubectl rollout restart deployment": "<tspan fill=\"#3FD36B\">kubectl</tspan> rollout restart deployment",
+ "$ openssl x509 -noout -enddate -in new/ca.crt": "<tspan fill=\"#3FD36B\">openssl</tspan> x509 <tspan fill=\"#3CCFE0\">-noout</tspan> <tspan fill=\"#3CCFE0\">-enddate</tspan> <tspan fill=\"#3CCFE0\">-in</tspan> <tspan fill=\"#D392F0\">new/ca.crt</tspan>",
+ "$ kubectl apply -f httproute-canary.yaml": "<tspan fill=\"#3FD36B\">kubectl</tspan> apply <tspan fill=\"#3CCFE0\">-f</tspan> <tspan fill=\"#D392F0\">httproute-canary.yaml</tspan>",
+ "$ for i in $(seq 100); do curl localhost:8600/rent; done \\": "<tspan fill=\"#E9CF5E\">for</tspan> i in <tspan fill=\"#D392F0\">$(</tspan><tspan fill=\"#3FD36B\">seq</tspan> 100<tspan fill=\"#D392F0\">)</tspan>; <tspan fill=\"#E9CF5E\">do</tspan> <tspan fill=\"#3FD36B\">curl</tspan> localhost:8600/rent; <tspan fill=\"#E9CF5E\">done</tspan> \\",
+ "  | sort | uniq -c": "  | <tspan fill=\"#3FD36B\">sort</tspan> | <tspan fill=\"#3FD36B\">uniq</tspan> <tspan fill=\"#3CCFE0\">-c</tspan>",
+ "$ kubectl exec -i deploy/app -c web -- \\": "<tspan fill=\"#3FD36B\">kubectl</tspan> exec <tspan fill=\"#3CCFE0\">-i</tspan> deploy/app <tspan fill=\"#3CCFE0\">-c</tspan> web <tspan fill=\"#3CCFE0\">--</tspan> \\",
+ "  python - http://boats/free 2000 &lt; measure.py": "  python <tspan fill=\"#3CCFE0\">-</tspan> http://boats/free 2000 &lt; <tspan fill=\"#D392F0\">measure.py</tspan>",
+ "$ docker exec rowboat-control-plane crictl stats": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">exec</tspan> rowboat-control-plane crictl stats",
+ "$ kubectl annotate namespace rowboat linkerd.io/inject-": "<tspan fill=\"#3FD36B\">kubectl</tspan> annotate namespace rowboat linkerd.io/inject-",
+ "$ linkerd uninstall | kubectl delete -f -": "<tspan fill=\"#3FD36B\">linkerd</tspan> uninstall | <tspan fill=\"#3FD36B\">kubectl</tspan> delete <tspan fill=\"#3CCFE0\">-f</tspan> <tspan fill=\"#3CCFE0\">-</tspan>",
+ "$ kubectl apply -f networkpolicy.yaml": "<tspan fill=\"#3FD36B\">kubectl</tspan> apply <tspan fill=\"#3CCFE0\">-f</tspan> <tspan fill=\"#D392F0\">networkpolicy.yaml</tspan>",
+ "$ kubectl exec deploy/booking -- python -c \\": "<tspan fill=\"#3FD36B\">kubectl</tspan> exec deploy/booking <tspan fill=\"#3CCFE0\">--</tspan> python <tspan fill=\"#3CCFE0\">-c</tspan> \\",
+ "  \"from urllib.request import urlopen as ask; print(ask('http://boats/free', timeout=3).read().decode())\"": "  <tspan fill=\"#E9CF5E\">\"from urllib.request import urlopen as ask; print(ask('http://boats/free', timeout=3).read().decode())\"</tspan>"
+});

@@ -1,0 +1,15 @@
+# Only the app may call boats and booking.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: only-the-app
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app, operator: In, values: [boats, booking] }
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app: app }
+      ports:
+        - port: 8000
