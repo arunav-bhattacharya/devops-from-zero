@@ -1,0 +1,21 @@
+docker run -d --name nailbox -p 8000:8000 nailbox:1.0
+curl -d "1040 saw" localhost:8000/orders
+curl -d "1041 drill" localhost:8000/orders
+curl -d "1042 hammer" localhost:8000/orders
+docker build -q --build-arg VERSION=1.1 -t nailbox:1.1 .
+docker cp nailbox:/app/orders.txt .
+docker rm -f nailbox
+docker volume create nailbox-data
+docker network create nailbox-net
+docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+docker run -d --name nailbox --network nailbox-net -p 8000:8000 -e REDIS_HOST=redis nailbox:1.1
+while read -r o; do curl -d "$o" localhost:8000/orders; done < orders.txt
+docker rm -f nailbox redis
+docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+docker run -d --name nailbox --network nailbox-net -p 8000:8000 -e REDIS_HOST=redis nailbox:1.1
+curl localhost:8000
+docker rm -f nailbox redis
+docker volume rm nailbox-data
+docker network rm nailbox-net
+rm orders.txt
+docker image rm nailbox:1.0 nailbox:1.1

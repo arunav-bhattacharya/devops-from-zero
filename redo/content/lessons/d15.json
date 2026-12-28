@@ -1,0 +1,2086 @@
+{
+ "id": "d15",
+ "format": 2,
+ "title": "A script that tells the truth",
+ "minutes": 80,
+ "film": "d15-concept",
+ "terminal": {
+  "dir": "log-report",
+  "branch": ""
+ },
+ "lead": "The pipeline of Helen is green for two weeks, and her report says zero server errors. Then a customer cannot pay. The log has eleven errors, but the script never found the log, and it did not say so.",
+ "goal": "By the end, you can write a log report with options, clear messages and three exit codes. You can also prove that a pipeline sees each failure.",
+ "before": [
+  {
+   "id": "d04",
+   "idea": "A web server writes one line for each request into its log, and the line has a status."
+  },
+  {
+   "id": "d05",
+   "idea": "A pipe, the sign `|`, gives the output of one program to the next one."
+  },
+  {
+   "id": "d07",
+   "idea": "A shell script can also stop at its first failure, with `set -euo pipefail`."
+  }
+ ],
+ "warmup": {
+  "q": "A script opens a log that is not there. A line `except Exception: pass` catches the error, and the last line prints the count. What does a pipeline see?",
+  "options": [
+   "Exit code 1, and a red step",
+   "Exit code 0, and a green step",
+   "Exit code 2, and no report at all",
+   "No exit code, because the script had an error"
+  ],
+  "answer": 1,
+  "why": "On the test Mac, the script printed `server errors: 0` and ended with 0. The line `pass` does nothing, so Python goes on to the last line. For the pipeline, this is a success. The part \"Green, and wrong\" has the file."
+ },
+ "sections": [
+  {
+   "h": "Green, and wrong",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "4.96",
+   "body": "A zero in a report has two meanings: the script found nothing, or the script read nothing. The first script of Helen shows the same text for both.\n\nThis is the complete file:\n\n```python logsum.py:7\nerrors = 0\ntry:\n    with open(\"logs/access.log\") as log:\n        for line in log:\n            if line.split()[8].startswith(\"5\"):\n                errors += 1\nexcept Exception:\n    pass\nprint(f\"server errors: {errors}\")\n```\n\nA line of the log has fields with spaces between them. `line.split()[8]` is the ninth field, the status. Each status from 500 to 599 is a server error.\n\nThe line `except Exception:` catches almost each error that Python knows, and `pass` does nothing with it. So these faults all give the same report:\n\n| What occurs | What the script writes | Exit code |\n|---|---|---|\n| The log has no server error | `server errors: 0` | 0 |\n| The log is in another folder | `server errors: 0` | 0 |\n| Nobody can read the log | `server errors: 0` | 0 |\n\nOne more case is worse. If line 100 of the log has fewer fields, the loop stops there, and the script writes the errors of the first 99 lines. This number is not zero, so it looks even more correct.\n\nThe command `uv run` starts the script. If your computer does not have a correct Python, uv gets one.",
+   "try": {
+    "title": "Start the script that hides its error",
+    "minutes": 3,
+    "steps": [
+     "Open the folder `labs/log-report` in the terminal. Run the first line of the box: it makes your copy of the first script.",
+     "Run the second line, and read the report.",
+     "Run the last two lines. They look for the two paths of the log."
+    ],
+    "expect": "The report says `server errors: 0`. The path `logs/access.log` does not exist, and `shop/access.log` has 238 lines.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cp steps/1-silent.py logsum.py\nuv run logsum.py\nls logs/access.log\nwc -l shop/access.log"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the file, a table and exceptions.",
+   "q": "Why did a script with no log file report zero errors?",
+   "next": "Which number did the script give to the pipeline?",
+   "refs": [
+    {
+     "title": "Python: errors and exceptions",
+     "url": "https://docs.python.org/3/tutorial/errors.html",
+     "kind": "docs"
+    },
+    {
+     "title": "uv: run scripts",
+     "url": "https://docs.astral.sh/uv/guides/scripts/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "What an exit code is",
+   "steps": [
+    5,
+    7
+   ],
+   "still": "7.96",
+   "body": "Ask for the exit code with `echo $?`, directly after the command. `$?` keeps only the code of the last command, and `echo` is a command too.\n\n```text\n$ uv run logsum.py\nserver errors: 0\n$ echo $?\n0\n$ echo $?\n0\n```\n\nThe second `0` is not the code of the script. It is the code of the first `echo`.\n\nAn exit code is a number from 0 to 255. Some numbers have a meaning in each terminal:\n\n| Exit code | Meaning | We saw it with |\n|---|---|---|\n| 0 | Success | `grep` found a line |\n| 1 | A failure, or \"no\" | `grep` found no line |\n| 2 | The program did not do its work | `grep` with a file that is not there |\n| 127 | The terminal does not know the command | a wrong name of a command |\n| 130 | A person stopped the program with Ctrl+C | a program that got this signal |\n\nA Python script ends with one of these codes:\n\n- 0, when it comes to its last line.\n- The number in `sys.exit(2)`, when it comes to this line.\n- 1, when an exception stops it.\n\nThese programs read the code and nothing else: a pipeline, `&&` in the terminal, and the restart rule `on-failure` of Docker.",
+   "try": {
+    "title": "Read four exit codes",
+    "minutes": 4,
+    "steps": [
+     "Run the first line of the box. The sign `;` puts two commands on one line, so `echo` comes directly after the script.",
+     "Run the next three lines. Before each one, guess the number.",
+     "Run the last line. The part after `&&` runs only when the first command gives 0."
+    ],
+    "expect": "0, 0, 1 and 2. `grep` prints `6` for the status 500 and `0` for the status 599. The last line prints no `all is good`, because `grep` did not find its file.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "uv run logsum.py; echo $?\ngrep -c \" 500 \" shop/access.log; echo $?\ngrep -c \" 599 \" shop/access.log; echo $?\ngrep -c \" 500 \" logs/access.log; echo $?\ngrep -c \" 500 \" logs/access.log && echo \"all is good\""
+    }
+   },
+   "no_figure": "The codes have the same properties, so a table says it.",
+   "q": "Which number did the script give to the pipeline?",
+   "next": "How does a script choose the correct number?",
+   "refs": [
+    {
+     "title": "Python: sys.exit and its numbers",
+     "url": "https://docs.python.org/3/library/sys.html#sys.exit",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Errors by name",
+   "steps": [
+    8,
+    10
+   ],
+   "still": "10.96",
+   "body": "Catch the errors that you expect, each by its name. Let each other error stop the script.\n\nThis is the next version. Only the `except` block is different:\n\n```python logsum.py:9\nimport sys\n\nerrors = 0\ntry:\n    with open(\"logs/access.log\") as log:\n        for line in log:\n            if line.split()[8].startswith(\"5\"):\n                errors += 1\nexcept FileNotFoundError as err:\n    print(f\"logsum: no such file: {err.filename}\", file=sys.stderr)\n    sys.exit(2)\nprint(f\"server errors: {errors}\")\n```\n\nEach error of Python has a name. Four names come frequently in a script that reads files:\n\n| Name | What occurred |\n|---|---|\n| `FileNotFoundError` | The path does not exist |\n| `PermissionError` | The file exists, but you cannot read it |\n| `IsADirectoryError` | The path is a folder |\n| `IndexError` | A line has fewer fields than you expect |\n\nWhat happens with an error that you did not name? Python writes a traceback, the list of the lines that led to the error, and ends with 1. On the test Mac, the script without `try` wrote this (we made the path of the file shorter):\n\n```text\n$ uv run logsum.py\nTraceback (most recent call last):\n  File \"logsum.py\", line 2, in <module>\n    with open(\"logs/access.log\") as log:\n         ~~~~^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'logs/access.log'\n```\n\nRead a traceback from the bottom. The last line has the name of the error, and the lines above it have the place.\n\nThe team uses three codes: 0 is good, 1 is a problem in the log, 2 means that the script did no work. This rule has one limit. An exception with no name in your code also ends with 1. The traceback on the screen shows the difference.",
+   "try": {
+    "title": "One error with a name, one without",
+    "minutes": 5,
+    "steps": [
+     "Run the first two lines of the box. The new script does not find its file.",
+     "Run the next three lines. They make the file, but `chmod 000` takes the right to read it away.",
+     "Run the script again, and read the last line of the traceback.",
+     "Run the last line. It removes the folder."
+    ],
+    "expect": "First `logsum: no such file: logs/access.log` and the code 2. Then a traceback with `PermissionError: [Errno 13] Permission denied: 'logs/access.log'` and the code 1. The script caught only the error that it knows.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cp steps/3-named.py logsum.py\nuv run logsum.py; echo $?\nmkdir logs\ncp shop/access.log logs/\nchmod 000 logs/access.log\nuv run logsum.py; echo $?\nrm -rf logs"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the file, a table and exceptions.",
+   "q": "How does a script choose the correct number?",
+   "next": "Where does the message go, and where does the report go?",
+   "refs": [
+    {
+     "title": "Python: the names of all exceptions",
+     "url": "https://docs.python.org/3/library/exceptions.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Two ways out",
+   "steps": [
+    11,
+    11
+   ],
+   "still": "11.96",
+   "body": "Write the result with `print(...)`, and each message with `print(..., file=sys.stderr)`. Then a person or a program can separate the two.\n\nThe signs of the terminal send each way to a different place:\n\n| You write | The report goes to | The messages go to |\n|---|---|---|\n| `uv run logsum.py` | the screen | the screen |\n| `uv run logsum.py > report.txt` | the file | the screen |\n| `uv run logsum.py 2> messages.txt` | the screen | the file |\n| `uv run logsum.py > all.txt 2>&1` | the file | the same file |\n\nThe number 2 in `2>` is the number of standard error. It has no relation to the exit code 2.\n\nIn the log of a pipeline, the order can surprise you. In a terminal, the report came first and the message second. When the output did not go to a terminal, the message came first:\n\n```text\nlogsum: 4.6% is above the limit of 1.0%\n238 requests, 11 server errors (4.6%)\n```\n\nThe reason: Python keeps standard output in memory and writes it in one piece when no terminal is there. It writes standard error line by line.\n\nBegin each message with the name of the script. In a log with twenty programs, you then see who speaks.",
+   "try": {
+    "title": "Separate the report and the message",
+    "minutes": 3,
+    "steps": [
+     "Run the first line of the box. It uses the complete script and sends the report into a file.",
+     "Read what stays on the screen.",
+     "Run the second line. It shows the file.",
+     "Run the last two lines. They send the message into a file, and the report stays on the screen."
+    ],
+    "expect": "After the first line, the screen shows only `logsum: 4.6% is above the limit of 1.0%`. The file has the four lines of the report. After the third line, it is the other way.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "uv run steps/4-report.py shop/access.log > report.txt\ncat report.txt\nuv run steps/4-report.py shop/access.log 2> messages.txt\ncat messages.txt"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the file, a table and exceptions.",
+   "q": "Where does the message go, and where does the report go?",
+   "next": "How do you tell the script which file it must read, and how much is too much?",
+   "refs": [
+    {
+     "title": "Python: sys.stdout and sys.stderr",
+     "url": "https://docs.python.org/3/library/sys.html#sys.stdout",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The report with a limit",
+   "steps": [
+    12,
+    16
+   ],
+   "still": "14.96",
+   "body": "The complete script has 81 lines, and it uses only parts that come with Python. Read `main` first: each `return` is an exit code.\n\n```python logsum.py:53\n# /// script\n# requires-python = \">=3.12\"\n# dependencies = []\n# ///\n\"\"\"Count the server errors in the access log of a web server.\n\nExit codes: 0 good, 1 too many errors, 2 the script did no work.\n\"\"\"\nimport argparse\nimport json\nimport re\nimport sys\nfrom collections import Counter\n\n# \"GET /api/checkout HTTP/1.1\" 500   ->   the path and the status\nLINE = re.compile(r'\"\\S+ (\\S+) [^\"]*\" (\\d{3}) ')\n\n\ndef read_log(path):\n    requests, skipped, errors = 0, 0, Counter()\n    with open(path, encoding=\"utf-8\", errors=\"replace\") as log:\n        for line in log:\n            found = LINE.search(line)\n            if not found:\n                skipped += 1\n                continue\n            requests += 1\n            page, status = found[1].split(\"?\")[0], found[2]\n            if status.startswith(\"5\"):\n                errors[f\"{status} {page}\"] += 1\n    return requests, skipped, errors\n\n\ndef say(text):\n    print(f\"logsum: {text}\", file=sys.stderr)\n\n\ndef main():\n    parser = argparse.ArgumentParser(\n        prog=\"logsum\", description=\"Count the server errors in an access log.\")\n    parser.add_argument(\"file\", help=\"the access log\")\n    parser.add_argument(\n        \"--max-error-rate\", type=float, default=1.0, metavar=\"PCT\",\n        help=\"the limit in percent (default 1.0)\")\n    parser.add_argument(\n        \"--json\", action=\"store_true\", help=\"write the report as JSON\")\n    args = parser.parse_args()\n\n    try:\n        requests, skipped, errors = read_log(args.file)\n    except FileNotFoundError:\n        say(f\"no such file: {args.file}\")\n        return 2\n    if skipped:\n        say(f\"skipped lines that are not requests: {skipped}\")\n    if requests == 0:\n        say(f\"no requests in {args.file}\")\n        return 2\n\n    failed = errors.total()\n    rate = 100 * failed / requests\n    if args.json:\n        print(json.dumps({\n            \"requests\": requests,\n            \"server_errors\": failed,\n            \"error_rate\": round(rate, 2),\n        }, indent=2))\n    else:\n        print(f\"{requests} requests, {failed} server errors ({rate:.1f}%)\")\n        for name, number in errors.most_common():\n            print(f\"{number:3}  {name}\")\n\n    limit = args.max_error_rate\n    if rate > limit:\n        say(f\"{rate:.1f}% is above the limit of {limit:.1f}%\")\n        return 1\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n```\n\nThe lines at the top, between `# ///` and `# ///`, are for uv. They say which Python and which packages the script needs. This script needs no package.\n\n`argparse` makes the arguments, the help page and the errors:\n\n- `\"file\"` has no dash, so it is necessary.\n- `\"--max-error-rate\"` is an option, and its normal value is `1.0`. `type=float` refuses a word that is not a number.\n- `\"--json\"` is a switch: it is there, or it is not there.\n\nA wrong command ends with 2, and you write no code for it:\n\n```text\n$ uv run logsum.py shop/access.log --max-error-rate five\nusage: logsum [-h] [--max-error-rate PCT] [--json] file\nlogsum: error: argument --max-error-rate: invalid float value: 'five'\n```\n\nThis version also repairs the fault with the short line. A line that is not a request does not stop the count. The script skips it, and a message says how many lines it skipped.\n\nWith `--json`, the report has the same numbers for a program:\n\n```json\n{\n  \"requests\": 238,\n  \"server_errors\": 11,\n  \"error_rate\": 4.62\n}\n```",
+   "figure": {
+    "title": "Three checks stand before a zero",
+    "lead": "One run of the complete script. Each check has its own way out, with an exit code and a message.",
+    "svg": "<svg viewBox=\"0 0 700 190\" role=\"img\" aria-label=\"One run of the script. Check 1: is the file there? If not, exit code 2. Check 2: does it have requests? If not, exit code 2. Check 3: is the rate under the limit? If not, exit code 1. After three times yes, exit code 0.\"><rect class=\"card sky\" x=\"6\" y=\"24\" width=\"168\" height=\"50\" rx=\"6\"/><text class=\"cap\" x=\"90\" y=\"53.5\" text-anchor=\"middle\">Is the file there?</text><line class=\"ln\" x1=\"179\" y1=\"49\" x2=\"201\" y2=\"49\"/><path class=\"ah\" d=\"M201 49L193.0 45.4L193.0 52.6Z\"/><text class=\"cap sm mute\" x=\"190\" y=\"18\" text-anchor=\"middle\">yes</text><line class=\"ln\" x1=\"90\" y1=\"80\" x2=\"90\" y2=\"122\"/><path class=\"ah\" d=\"M90 122L93.6 114.0L86.4 114.0Z\"/><text class=\"cap sm mute\" x=\"98\" y=\"104\">no</text><rect class=\"card peach\" x=\"6\" y=\"128\" width=\"168\" height=\"52\" rx=\"6\"/><text class=\"lbl\" x=\"90\" y=\"152\" text-anchor=\"middle\">exit 2</text><text class=\"cap sm\" x=\"90\" y=\"168\" text-anchor=\"middle\">no such file</text><rect class=\"card sky\" x=\"206\" y=\"24\" width=\"168\" height=\"50\" rx=\"6\"/><text class=\"cap\" x=\"290\" y=\"53.5\" text-anchor=\"middle\">Any requests in it?</text><line class=\"ln\" x1=\"379\" y1=\"49\" x2=\"401\" y2=\"49\"/><path class=\"ah\" d=\"M401 49L393.0 45.4L393.0 52.6Z\"/><text class=\"cap sm mute\" x=\"390\" y=\"18\" text-anchor=\"middle\">yes</text><line class=\"ln\" x1=\"290\" y1=\"80\" x2=\"290\" y2=\"122\"/><path class=\"ah\" d=\"M290 122L293.6 114.0L286.4 114.0Z\"/><text class=\"cap sm mute\" x=\"298\" y=\"104\">no</text><rect class=\"card peach\" x=\"206\" y=\"128\" width=\"168\" height=\"52\" rx=\"6\"/><text class=\"lbl\" x=\"290\" y=\"152\" text-anchor=\"middle\">exit 2</text><text class=\"cap sm\" x=\"290\" y=\"168\" text-anchor=\"middle\">no requests</text><rect class=\"card sky\" x=\"406\" y=\"24\" width=\"168\" height=\"50\" rx=\"6\"/><text class=\"cap\" x=\"490\" y=\"53.5\" text-anchor=\"middle\">Under the limit?</text><line class=\"ln\" x1=\"579\" y1=\"49\" x2=\"601\" y2=\"49\"/><path class=\"ah\" d=\"M601 49L593.0 45.4L593.0 52.6Z\"/><text class=\"cap sm mute\" x=\"590\" y=\"18\" text-anchor=\"middle\">yes</text><line class=\"ln\" x1=\"490\" y1=\"80\" x2=\"490\" y2=\"122\"/><path class=\"ah\" d=\"M490 122L493.6 114.0L486.4 114.0Z\"/><text class=\"cap sm mute\" x=\"498\" y=\"104\">no</text><rect class=\"card peach\" x=\"406\" y=\"128\" width=\"168\" height=\"52\" rx=\"6\"/><text class=\"lbl\" x=\"490\" y=\"152\" text-anchor=\"middle\">exit 1</text><text class=\"cap sm\" x=\"490\" y=\"168\" text-anchor=\"middle\">above the limit</text><rect class=\"card acc\" x=\"606\" y=\"24\" width=\"90\" height=\"50\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"651\" y=\"53.5\" text-anchor=\"middle\">exit 0</text></svg>",
+    "phone": "<svg viewBox=\"0 0 340 356\" role=\"img\" aria-label=\"One run of the script. Check 1: is the file there? If not, exit code 2. Check 2: does it have requests? If not, exit code 2. Check 3: is the rate under the limit? If not, exit code 1. After three times yes, exit code 0.\"><rect class=\"card sky\" x=\"6\" y=\"6\" width=\"186\" height=\"48\" rx=\"6\"/><text class=\"cap sm\" x=\"99\" y=\"34.5\" text-anchor=\"middle\">Is the file there?</text><line class=\"ln\" x1=\"197\" y1=\"30\" x2=\"222\" y2=\"30\"/><path class=\"ah\" d=\"M222 30L214.0 26.4L214.0 33.6Z\"/><text class=\"cap sm mute\" x=\"210\" y=\"21\" text-anchor=\"middle\">no</text><rect class=\"card peach\" x=\"228\" y=\"6\" width=\"106\" height=\"48\" rx=\"6\"/><text class=\"lbl sm\" x=\"281\" y=\"34.5\" text-anchor=\"middle\">exit 2</text><text class=\"cap sm mute\" x=\"281\" y=\"71\" text-anchor=\"middle\">no such file</text><line class=\"ln\" x1=\"99\" y1=\"60\" x2=\"99\" y2=\"98\"/><path class=\"ah\" d=\"M99 98L102.6 90.0L95.4 90.0Z\"/><text class=\"cap sm mute\" x=\"108\" y=\"82\">yes</text><rect class=\"card sky\" x=\"6\" y=\"104\" width=\"186\" height=\"48\" rx=\"6\"/><text class=\"cap sm\" x=\"99\" y=\"132.5\" text-anchor=\"middle\">Any requests in it?</text><line class=\"ln\" x1=\"197\" y1=\"128\" x2=\"222\" y2=\"128\"/><path class=\"ah\" d=\"M222 128L214.0 124.4L214.0 131.6Z\"/><text class=\"cap sm mute\" x=\"210\" y=\"119\" text-anchor=\"middle\">no</text><rect class=\"card peach\" x=\"228\" y=\"104\" width=\"106\" height=\"48\" rx=\"6\"/><text class=\"lbl sm\" x=\"281\" y=\"132.5\" text-anchor=\"middle\">exit 2</text><text class=\"cap sm mute\" x=\"281\" y=\"169\" text-anchor=\"middle\">no requests</text><line class=\"ln\" x1=\"99\" y1=\"158\" x2=\"99\" y2=\"196\"/><path class=\"ah\" d=\"M99 196L102.6 188.0L95.4 188.0Z\"/><text class=\"cap sm mute\" x=\"108\" y=\"180\">yes</text><rect class=\"card sky\" x=\"6\" y=\"202\" width=\"186\" height=\"48\" rx=\"6\"/><text class=\"cap sm\" x=\"99\" y=\"230.5\" text-anchor=\"middle\">Under the limit?</text><line class=\"ln\" x1=\"197\" y1=\"226\" x2=\"222\" y2=\"226\"/><path class=\"ah\" d=\"M222 226L214.0 222.4L214.0 229.6Z\"/><text class=\"cap sm mute\" x=\"210\" y=\"217\" text-anchor=\"middle\">no</text><rect class=\"card peach\" x=\"228\" y=\"202\" width=\"106\" height=\"48\" rx=\"6\"/><text class=\"lbl sm\" x=\"281\" y=\"230.5\" text-anchor=\"middle\">exit 1</text><text class=\"cap sm mute\" x=\"281\" y=\"267\" text-anchor=\"middle\">above the limit</text><line class=\"ln\" x1=\"99\" y1=\"256\" x2=\"99\" y2=\"294\"/><path class=\"ah\" d=\"M99 294L102.6 286.0L95.4 286.0Z\"/><text class=\"cap sm mute\" x=\"108\" y=\"278\">yes</text><rect class=\"card acc\" x=\"6\" y=\"300\" width=\"186\" height=\"48\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"99\" y=\"328.5\" text-anchor=\"middle\">exit 0</text></svg>",
+    "caption": "The file `steps/4-report.py`. We ran each of the four ways on the test Mac."
+   },
+   "try": {
+    "title": "Get each of the three codes",
+    "minutes": 5,
+    "steps": [
+     "Run the first three lines of the box. They start the complete script with two limits.",
+     "Run the next two lines. They give the script an empty log.",
+     "Run the sixth line. It gives the script no file.",
+     "Run the last line. It asks for one number of the JSON report."
+    ],
+    "expect": "The codes are 1, 0, 2 and 2. The last line prints `11`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cp steps/4-report.py logsum.py\nuv run logsum.py shop/access.log; echo $?\nuv run logsum.py shop/access.log --max-error-rate 5; echo $?\ntouch empty.log\nuv run logsum.py empty.log; echo $?\nuv run logsum.py; echo $?\nuv run logsum.py shop/access.log --max-error-rate 5 --json | jq .server_errors"
+    }
+   },
+   "q": "How do you tell the script which file it must read, and how much is too much?",
+   "next": "Who reads the exit code when you are not there?",
+   "refs": [
+    {
+     "title": "Python: argparse",
+     "url": "https://docs.python.org/3/library/argparse.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Python: json",
+     "url": "https://docs.python.org/3/library/json.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "In the pipeline",
+   "steps": [
+    17,
+    19
+   ],
+   "still": "18.96",
+   "body": "In a pipeline, write the same command as on your laptop. GitHub Actions makes the step red when the exit code is not zero.\n\nThis is a complete workflow. It starts at 06:00 UTC on each day, and you can also start it by hand:\n\n```yaml .github/workflows/report.yaml:14\nname: Shop report\non:\n  schedule:\n    - cron: \"0 6 * * *\"\n  workflow_dispatch:\n\njobs:\n  report:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0\n      - name: Error report\n        run: uv run logsum.py shop/access.log\n```\n\nHere the log is a file in the repository, because this is practice. For a real shop, a step before this one gets the log from the server. The lesson [Your first GitHub Actions workflow](#d24) explains each line.\n\nTwo details come from the documentation of GitHub. A step with no `shell` key runs with `bash -e`. A step with `shell: bash` runs with `bash --noprofile --norc -eo pipefail`. Only the second one sees a failure at the start of a pipe.\n\nWe ran three steps on the test Mac with these two commands:\n\n| The step | `bash -e` | With `pipefail` |\n|---|---|---|\n| Wrong path | 2 | 2 |\n| Wrong path, then `| jq .server_errors` | 0 | 2 |\n| Correct path, then `| jq .server_errors` | 0 | 1 |\n\nSo one pipe hides the two failures. Write this in each step that has a pipe:\n\n```yaml report.yaml:2\n- name: Number of errors\n  shell: bash\n  run: uv run logsum.py shop/access.log --json | jq .server_errors\n```\n\nThe old script gives 0 in the two columns. No setting of a pipeline repairs a script that says 0 after a failure.",
+   "try": {
+    "title": "Be the runner of GitHub",
+    "minutes": 4,
+    "steps": [
+     "Run the first line of the box. It writes one step of a pipeline, with the wrong path, into the file `step.sh`.",
+     "Run the second line. It starts the step as GitHub does with no `shell` key.",
+     "Run the last line. It starts the step as GitHub does with `shell: bash`."
+    ],
+    "expect": "The two runs print the same message, `logsum: no such file: logs/access.log`. The first code is 0, a green step. The second code is 2, a red step.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "echo 'uv run logsum.py logs/access.log --json | jq .server_errors' > step.sh\nbash -e step.sh; echo $?\nbash --noprofile --norc -eo pipefail step.sh; echo $?"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the file, a table and exceptions.",
+   "q": "Who reads the exit code when you are not there?",
+   "next": "Do you need such a script for each question?",
+   "refs": [
+    {
+     "title": "GitHub Actions: the shell of a step, and its exit code",
+     "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+     "kind": "docs"
+    },
+    {
+     "title": "Bash: pipelines and pipefail",
+     "url": "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When, dos and don’ts",
+   "steps": [
+    20,
+    22
+   ],
+   "still": "21.96",
+   "body": "For one question that you ask one time, use one line. For an answer that others trust, write a script.\n\nThis line gives the same three groups as the script:\n\n```text\n$ awk '$9 >= 500 {print $9, $7}' shop/access.log | sort | uniq -c | sort -rn\n   6 500 /api/checkout\n   3 502 /api/payments/charge\n   2 504 /api/checkout\n```\n\nBut the line has the fault of the first script. With a wrong path, `awk` writes an error on the screen, `wc -l` writes `0`, and the exit code is 0. You see the error, because you sit there. A pipeline does not.\n\n| Your case | Use |\n|---|---|\n| One question, one time, and you read the answer | `grep` or `awk` |\n| Three commands one after the other, each day | A shell script with `set -euo pipefail` |\n| A limit, options, or data with a structure | A Python script |\n| An alarm in seconds, day and night | A monitoring system, not a script |\n\nThe lesson [Scripts that you can trust](#d07) has the rules for the shell. The lesson [How Prometheus collects numbers](#d50) shows a monitoring system.\n\nTest each failure one time before a pipeline uses your script. Three tests are enough at the start: a wrong path, an empty file, and a wrong option. Each one must give a message and an exit code that is not zero.",
+   "try": {
+    "title": "Find the fault in one line",
+    "minutes": 3,
+    "steps": [
+     "Run the first line of the box. It counts the server errors with `awk`.",
+     "Run the second line. It has the old path.",
+     "Run the last line, and compare the code."
+    ],
+    "expect": "First `11`. Then an error of `awk`, the number `0` and the code 0. With `pipefail`, the code is 2.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "awk '$9 >= 500' shop/access.log | wc -l\nawk '$9 >= 500' logs/access.log | wc -l; echo $?\nbash -o pipefail -c \"awk '\\$9 >= 500' logs/access.log | wc -l\"; echo $?"
+    }
+   },
+   "no_figure": "Four cases with one answer each are a table.",
+   "q": "Do you need such a script for each question?",
+   "next": "This script reads one file on your disk. What changes when the data comes from a service on the internet, page after page? The lesson [Read an API to its last page](#d16) shows it.",
+   "refs": [
+    {
+     "title": "Python: subprocess and check=True",
+     "url": "https://docs.python.org/3/library/subprocess.html",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 1,
+ "analogy": "The film compares the script with a clerk at a counter. The form is the arguments, the paper is the report, the words of the clerk are standard error, and the stamp is the exit code. This picture stops at one place: a clerk asks you when something is not clear. A script never asks, so your code must say what counts as a failure.",
+ "in_your_world": "You meet exit codes in the log of a pipeline: GitHub writes `Process completed with exit code 2.` under a red step. You also meet them in `docker ps -a`, where a stopped container shows `Exited (1)`. In a code review, look for `except Exception: pass` in Python and for `|| true` in the shell. The two hide a failure in the same way.",
+ "mistake": "The usual mistake is a normal value in place of an error: `except FileNotFoundError: errors = 0`. The name of the error is correct, but the script still turns \"I do not know\" into \"zero\". Write a message to standard error, and end with a code that is not 0. If the report can live without this file, write that in the report too.",
+ "compare": {
+  "title": "What do you learn from a lost file?",
+  "head": [
+   "Question",
+   "Hidden",
+   "Not caught",
+   "Caught by name"
+  ],
+  "rows": [
+   [
+    "The screen",
+    "`server errors: 0`",
+    "A traceback",
+    "One line: `no such file`"
+   ],
+   [
+    "The exit code",
+    "0",
+    "1",
+    "2"
+   ],
+   [
+    "The step",
+    "Green",
+    "Red",
+    "Red"
+   ],
+   [
+    "Who can repair it?",
+    "Nobody knows of it",
+    "A person who reads Python",
+    "Each person who knows the folders"
+   ]
+  ],
+  "note": "For a small script of your own, an error that nobody catches is good enough. Catch it by name when other people read the message."
+ },
+ "worked": {
+  "title": "Be the script for one minute",
+  "steps": [
+   {
+    "say": "Your file is `shop/access.log`, and the limit is 1 percent. You open the file. It is there, so you do not end with 2."
+   },
+   {
+    "say": "You read 238 lines, and each one is a request. This is more than zero, so you go on."
+   },
+   {
+    "say": "You count 6, 3 and 2 server errors. The sum is 11."
+   },
+   {
+    "say": "You divide: 11 of 238 is 0.0462, so the rate is 4.62 percent. You write the report to standard output.",
+    "code": "238 requests, 11 server errors (4.6%)",
+    "lang": "text"
+   },
+   {
+    "say": "You compare: 4.62 is more than 1. You write one message to standard error, and you end with 1.",
+    "code": "logsum: 4.6% is above the limit of 1.0%",
+    "lang": "text"
+   },
+   {
+    "say": "Now the limit is 5. The report is the same, but 4.62 is less than 5. You write no message, and you end with 0."
+   }
+  ]
+ },
+ "lab": {
+  "title": "Teach the script one more error",
+  "minutes": 15,
+  "files": [
+   "labs/log-report/steps/4-report.py",
+   "labs/log-report/shop/access.log"
+  ],
+  "run": "cp steps/4-report.py logsum.py",
+  "steps": [
+   "Open `labs/log-report`, and run the command above. Make a log that nobody can read: `cp shop/access.log locked.log`, then `chmod 000 locked.log`.",
+   "Run `uv run logsum.py locked.log; echo $?`. Write the name of the error and the exit code.",
+   "Change the script. It must say `logsum: no permission to read locked.log`, and end with 2.",
+   "Run three tests: the locked log, the lost path `logs/access.log`, and `shop/access.log` with a limit of 5. Write the three codes.",
+   "Remove the test file with `rm -f locked.log`."
+  ],
+  "hints": [
+   "Before your change, the name is `PermissionError` and the code is 1. A pipeline reads this as \"the shop has a problem\", and that is wrong.",
+   "Put a second block under the first one, with the same indent: `except PermissionError:`, then a line with `say(...)`, then `return 2`."
+  ],
+  "done_when": "The three tests give 2, 2 and 0, and the first two print one line each, with no traceback."
+ },
+ "drill": {
+  "title": "Write the three exits from memory",
+  "minutes": 5,
+  "prompt": "Close this page. Write the end of a script that has the values `requests`, `rate` and `limit`. It must end with 2, 1 or 0. Write each message to standard error. Then compare your lines with the answer.",
+  "answer": {
+   "lang": "python",
+   "src": "if requests == 0:\n    print(\"no requests in the log\", file=sys.stderr)\n    sys.exit(2)\nif rate > limit:\n    print(f\"{rate:.1f}% is above the limit\", file=sys.stderr)\n    sys.exit(1)\nsys.exit(0)"
+  }
+ },
+ "recap": [
+  "A script that catches each error and does nothing turns a failure into a success.",
+  "The exit code is one number: 0 is success, and a pipeline reads nothing else.",
+  "Catch the errors that you expect by name, and let each other error stop the script.",
+  "The report goes to standard output, and the messages go to standard error.",
+  "The script counts the requests, compares the rate with a limit, and ends with 0, 1 or 2.",
+  "A pipe gives you the code of its last program, until you set `pipefail`."
+ ],
+ "quiz": [
+  {
+   "q": "Your backup script ends with 0 each night, but the backup folder is empty. What do you look for first in its code?",
+   "options": [
+    "A missing `print` at the end",
+    "A block that catches each error and does nothing",
+    "A number in `sys.exit` that is too small",
+    "An option with no help text"
+   ],
+   "answer": 1,
+   "why": "Code 0 and no result means that the script went on after a failure. `except Exception: pass` is the usual cause in Python, and `|| true` in the shell."
+  },
+  {
+   "q": "A step runs `uv run logsum.py shop/access.log --json | jq .server_errors` with no `shell` key. The rate is above the limit. Which color has the step?",
+   "options": [
+    "Red, because the script ends with 1",
+    "Red, because `jq` reads the message as JSON",
+    "Green, because the exit code comes from `jq`",
+    "Green, because the limit is only for people"
+   ],
+   "answer": 2,
+   "why": "GitHub starts this step with `bash -e`. Then the code of a pipe is the code of its last program. `jq` had no problem, so it gives 0. With `shell: bash`, the step is red."
+  },
+  {
+   "q": "A teammate writes the warning \"3 lines skipped\" with a normal `print`. The report goes into `jq`. What occurs?",
+   "options": [
+    "`jq` skips the line and prints the number",
+    "The warning goes to the screen as before",
+    "The exit code of the script changes to 2",
+    "`jq` stops, because the text is not JSON"
+   ],
+   "answer": 3,
+   "why": "A normal `print` writes to standard output, so the warning stands in the middle of the JSON. Send it to standard error with `file=sys.stderr`."
+  },
+  {
+   "q": "The report says 0 errors in 0 requests for a shop that is always open. Which exit code is right by the rule of the team?",
+   "options": [
+    "2, because the script had nothing to read",
+    "0, because zero is under each limit",
+    "1, because the shop has a problem",
+    "127, because the log is empty"
+   ],
+   "answer": 0,
+   "why": "2 means that the script did no work. An empty log says nothing about the shop. Somebody must find out where the lines of the log go now."
+  },
+  {
+   "q": "In the shell, `sort errors.txt | uniq -c` prints nothing, because `errors.txt` does not exist. What is in `$?` when no option is set?",
+   "from": "d05",
+   "options": [
+    "The code of `sort`, because it failed first",
+    "The sum of the two codes",
+    "0, the code of `uniq`",
+    "Nothing, because the pipe did not start"
+   ],
+   "answer": 2,
+   "why": "A pipe gives the code of its last program. `uniq` got no lines, and that is no failure for it. `set -o pipefail` changes this."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Script",
+   "plain": "A file with commands that the computer runs from top to bottom."
+  },
+  {
+   "term": "Exit code",
+   "plain": "The number that a program gives back when it ends. 0 means success."
+  },
+  {
+   "term": "Exception",
+   "plain": "An error in Python, with a name. It stops the script when no line catches it."
+  },
+  {
+   "term": "Traceback",
+   "plain": "The text that Python writes for an exception: the lines that led to it, and its name."
+  },
+  {
+   "term": "Standard output",
+   "plain": "The way out for the result of a program. A pipe and the sign `>` take this one."
+  },
+  {
+   "term": "Standard error",
+   "plain": "The way out for messages to people. It does not go through a pipe."
+  },
+  {
+   "term": "Argument",
+   "plain": "A word after the name of a script, for example the file that it must read. An option is an argument with a name."
+  },
+  {
+   "term": "JSON",
+   "plain": "A form of text for data, where each value has a name. Programs in all languages can read it."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "uv run logsum.py shop/access.log",
+   "what": "Start a Python script with one argument."
+  },
+  {
+   "cmd": "echo $?",
+   "what": "Show the exit code of the last command."
+  },
+  {
+   "cmd": "uv run logsum.py --help",
+   "what": "Show the arguments and the options that `argparse` knows."
+  },
+  {
+   "cmd": "uv run logsum.py shop/access.log > report.txt",
+   "what": "Send standard output into a file."
+  },
+  {
+   "cmd": "uv run logsum.py shop/access.log 2> messages.txt",
+   "what": "Send standard error into a file."
+  },
+  {
+   "cmd": "uv run logsum.py shop/access.log --json | jq .server_errors",
+   "what": "Take one number out of a JSON report."
+  },
+  {
+   "cmd": "set -o pipefail",
+   "what": "Let a pipe fail when one of its programs fails."
+  },
+  {
+   "cmd": "awk '$9 >= 500' shop/access.log | wc -l",
+   "what": "Count the server errors with one line."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate says: \"The nightly job is good, because it was green all week.\" Explain what green means, and what you check before you agree.",
+  "answer": "Green means that the exit code of each step was 0. It does not mean that the job did its work, because a script can hide an error and end with 0. I start the script with a wrong path and read its exit code. I also look for a pipe in the step, because a pipe can hide the code of the script."
+ },
+ "interview": [
+  {
+   "q": "How does a CI pipeline know that a script failed?",
+   "a": "It reads the exit code of the process. 0 is success, and each other number is a failure. It does not read the text. So a script must turn each failure into a code that is not zero, and a step with a pipe needs `pipefail`."
+  },
+  {
+   "q": "What is wrong with `except Exception: pass`?",
+   "a": "It catches almost each error, also the ones that I did not think of, and it does nothing. The script goes on with incomplete data and ends with 0. I catch the errors that I expect by name, write a message to standard error, and end with a code that is not zero. All other errors stop the script with a traceback."
+  },
+  {
+   "q": "Why do you separate standard output and standard error?",
+   "a": "Standard output has the result, and the next program reads it. Standard error has the messages, and people read them. When a warning goes to standard output, it breaks the JSON or the count of the next program."
+  },
+  {
+   "q": "When do you write Python and not a shell script?",
+   "a": "The shell is good for a small number of commands one after the other. I use Python when I need options, a limit, data with a structure such as JSON, or tests. The two need the same habits: a clear exit code, and messages on standard error."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "What if your script starts another program? Then you must read the exit code of that program yourself.\n\n`subprocess.run` starts a program and waits for it. On the test Mac, we started `ls` with a path that does not exist:\n\n```python\nimport subprocess\n# the script continues, with no error\nsubprocess.run([\"ls\", \"logs/access.log\"])\n# CalledProcessError, exit code 1\nsubprocess.run([\"ls\", \"logs/access.log\"], check=True)\n```\n\nWithout `check=True`, the failure stays in the field `returncode`, and most scripts never look there. This is `except: pass` in a new form. Also give a `timeout`, or a program that never ends stops your script for all time.\n\nThree small facts about `sys.exit`:\n\n- `sys.exit(\"no such file\")` writes the text to standard error and ends with 1.\n- `sys.exit()` with no number ends with 0.\n- `sys.exit(256)` also ended with 0 on the test Mac, because the system keeps only the numbers from 0 to 255. So do not use the number of errors as an exit code: 256 errors look like a success.\n\nThe documentation of Python names an old habit of Unix programs: 2 for a wrong command, and 1 for all other failures. `argparse` follows it, and so does our rule."
+ },
+ "sources": [
+  {
+   "title": "Python: sys.exit and its numbers",
+   "url": "https://docs.python.org/3/library/sys.html#sys.exit"
+  },
+  {
+   "title": "Python: argparse",
+   "url": "https://docs.python.org/3/library/argparse.html"
+  },
+  {
+   "title": "GitHub Actions: workflow syntax, the shell of a step",
+   "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+  },
+  {
+   "title": "Bash manual: pipelines",
+   "url": "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html"
+  },
+  {
+   "title": "uv: use uv in GitHub Actions",
+   "url": "https://docs.astral.sh/uv/guides/integration/github/"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. Helen is at the left, and the script logsum.py is in the middle. The report and the pipeline are at the right. The two folders logs and shop are below.",
+  "legend": [
+   [
+    "a command",
+    "req"
+   ],
+   [
+    "a look for the log",
+    "back"
+   ],
+   [
+    "the report",
+    "mine"
+   ],
+   [
+    "a message",
+    "msg"
+   ],
+   [
+    "the exit code",
+    "write"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -275,
+    -136,
+    550,
+    348
+   ],
+   "phone": [
+    -207,
+    -170,
+    414,
+    380
+   ]
+  },
+  "slots": {
+   "helen": {
+    "wide": [
+     -210,
+     20
+    ],
+    "phone": [
+     -140,
+     27
+    ]
+   },
+   "post": {
+    "wide": [
+     0,
+     101
+    ],
+    "phone": [
+     0,
+     101
+    ]
+   },
+   "pipe": {
+    "wide": [
+     210,
+     20
+    ],
+    "phone": [
+     140,
+     27
+    ]
+   },
+   "logs": {
+    "wide": [
+     -140,
+     194
+    ],
+    "phone": [
+     -126,
+     190
+    ]
+   },
+   "shop": {
+    "wide": [
+     140,
+     194
+    ],
+    "phone": [
+     126,
+     190
+    ]
+   }
+  },
+  "things": {
+   "post": {
+    "kind": "CommandPost",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "logsum.py",
+    "opts": {
+     "on": "laptop"
+    }
+   },
+   "pl": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -2
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "pc": {
+    "kind": "LinkPoint",
+    "at": [
+     -2,
+     0
+    ],
+    "phone": [
+     -3,
+     0
+    ]
+   },
+   "pd": {
+    "kind": "LinkPoint",
+    "at": [
+     2,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "p1": {
+    "kind": "LinkPoint",
+    "at": [
+     1,
+     0
+    ],
+    "phone": [
+     1,
+     0
+    ]
+   },
+   "p2": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -1
+    ],
+    "phone": [
+     0,
+     -1
+    ]
+   },
+   "helen": {
+    "kind": "Person",
+    "at": [
+     -13,
+     -2
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Helen",
+    "opts": {
+     "role": "engineer",
+     "cut": "bob",
+     "hair": "#C3C6CB",
+     "shirt": "#7C93A3",
+     "wears": "cardigan",
+     "glasses": true,
+     "skin": "light",
+     "face": "right",
+     "hold": "none"
+    }
+   },
+   "report": {
+    "kind": "Receipt",
+    "at": [
+     -2,
+     10
+    ],
+    "phone": [
+     -3,
+     8
+    ],
+    "name": "Report",
+    "tag": "over",
+    "opts": {
+     "lines": 3
+    }
+   },
+   "pipe": {
+    "kind": "Form",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "Pipeline",
+    "opts": {
+     "scale": 1.35,
+     "rows": [
+      {},
+      {}
+     ]
+    }
+   },
+   "logs": {
+    "kind": "Cabinet",
+    "at": [
+     1,
+     -11
+    ],
+    "phone": [
+     1,
+     -10
+    ],
+    "name": "Folder logs"
+   },
+   "shop": {
+    "kind": "Cabinet",
+    "at": [
+     11,
+     -1
+    ],
+    "phone": [
+     10,
+     -1
+    ],
+    "name": "Folder shop"
+   }
+  },
+  "links": {
+   "helen": [
+    "helen",
+    "pl",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "report": [
+    "pc",
+    "report",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "pipe": [
+    "pd",
+    "pipe",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "logs": [
+    "p1",
+    "logs",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "shop": [
+    "p2",
+    "shop",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "Green, and wrong",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "helen",
+     "report",
+     "pipe",
+     "logs",
+     "shop"
+    ],
+    "set": {
+     "logs": {
+      "open": 1
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "A teammate moves the log of the shop from the folder logs to the folder shop.",
+      "mark": [
+       "shop"
+      ],
+      "notes": [
+       [
+        "shop",
+        "the log is here now",
+        "sand"
+       ]
+      ],
+      "set": {
+       "logs": {
+        "open": 0
+       },
+       "shop": {
+        "open": 1
+       }
+      },
+      "links": {
+       "helen": "dashed",
+       "report": "dashed",
+       "pipe": "dashed",
+       "logs": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "Each morning, the script looks in the folder logs and finds no file.",
+      "mark": [
+       "logs"
+      ],
+      "move": [
+       [
+        "logs",
+        "back",
+        0
+       ]
+      ],
+      "notes": [
+       [
+        "logs",
+        "no such file",
+        "danger"
+       ]
+      ],
+      "links": {
+       "helen": "dashed",
+       "report": "dashed",
+       "pipe": "dashed",
+       "logs": "solid",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "It hides this error, and it writes a report with zero server errors.",
+      "mark": [
+       "report"
+      ],
+      "move": [
+       [
+        "report",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "it says zero",
+        "danger"
+       ]
+      ],
+      "set": {
+       "report": {
+        "total": "0"
+       }
+      },
+      "links": {
+       "helen": "dashed",
+       "report": "solid",
+       "pipe": "dashed",
+       "logs": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "The pipeline gets the exit code 0, so it is green for two weeks.",
+      "voice": "The pipeline gets the exit code zero, so it is green for two weeks.",
+      "mark": [
+       "pipe"
+      ],
+      "move": [
+       [
+        "pipe",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "pipe",
+        "0, but wrong",
+        "danger"
+       ]
+      ],
+      "set": {
+       "pipe": {
+        "rows": [
+         {
+          "label": "start",
+          "mark": "ok"
+         },
+         {
+          "label": "exit 0",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "helen": "dashed",
+       "report": "dashed",
+       "pipe": "solid",
+       "logs": "dashed",
+       "shop": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "A script that hides its error looks the same as a script that works."
+    ],
+    "part": 0
+   },
+   {
+    "title": "What an exit code is",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "helen",
+     "report",
+     "pipe",
+     "logs",
+     "shop"
+    ],
+    "set": {
+     "shop": {
+      "open": 1
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Helen starts the script by hand, and the report shows the same zero.",
+      "mark": [
+       "helen"
+      ],
+      "move": [
+       [
+        "helen",
+        "req"
+       ],
+       [
+        "report",
+        "mine",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "it says zero",
+        "danger"
+       ]
+      ],
+      "set": {
+       "report": {
+        "total": "0"
+       }
+      },
+      "links": {
+       "helen": "solid",
+       "report": "solid",
+       "pipe": "dashed",
+       "logs": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "When the script ends, it gives back one number: the exit code.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "pipe",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "exit code 0",
+        "violet"
+       ]
+      ],
+      "links": {
+       "helen": "dashed",
+       "report": "dashed",
+       "pipe": "solid",
+       "logs": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "The pipeline reads only this number, and it does not read the report.",
+      "mark": [
+       "pipe"
+      ],
+      "notes": [
+       [
+        "pipe",
+        "reads one number",
+        "sand"
+       ]
+      ],
+      "set": {
+       "pipe": {
+        "rows": [
+         {
+          "label": "start",
+          "mark": "ok"
+         },
+         {
+          "label": "exit 0",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "helen": "dashed",
+       "report": "dashed",
+       "pipe": "dashed",
+       "logs": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "Zero makes the step green, and each other number makes it red.",
+      "mark": [
+       "pipe"
+      ],
+      "notes": [
+       [
+        "pipe",
+        "0 green, 2 red",
+        "sand"
+       ]
+      ],
+      "set": {
+       "pipe": {
+        "rows": [
+         {
+          "label": "exit 0",
+          "mark": "ok"
+         },
+         {
+          "label": "exit 2",
+          "mark": "bad"
+         }
+        ]
+       }
+      },
+      "links": {
+       "helen": "dashed",
+       "report": "dashed",
+       "pipe": "dashed",
+       "logs": "dashed",
+       "shop": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The exit code is the only thing that a pipeline reads."
+    ],
+    "part": 1
+   },
+   {
+    "title": "Errors by name",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "helen",
+     "report",
+     "pipe",
+     "logs",
+     "shop"
+    ],
+    "set": {
+     "shop": {
+      "open": 1
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Helen removes the lines that hid the error, and starts the script again.",
+      "mark": [
+       "helen"
+      ],
+      "move": [
+       [
+        "helen",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "no try, no pass",
+        "sand"
+       ]
+      ],
+      "links": {
+       "helen": "solid",
+       "report": "dashed",
+       "pipe": "dashed",
+       "logs": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "The script finds no file, and an exception stops it with 1.",
+      "voice": "The script finds no file, and an exception stops it with one.",
+      "mark": [
+       "logs"
+      ],
+      "move": [
+       [
+        "logs",
+        "back",
+        0
+       ],
+       [
+        "pipe",
+        "write",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "logs",
+        "no such file",
+        "danger"
+       ],
+       [
+        "post",
+        "exit code 1",
+        "danger"
+       ]
+      ],
+      "set": {
+       "pipe": {
+        "rows": [
+         {
+          "label": "start",
+          "mark": "ok"
+         },
+         {
+          "label": "exit 1",
+          "mark": "bad"
+         }
+        ]
+       }
+      },
+      "links": {
+       "helen": "dashed",
+       "report": "dashed",
+       "pipe": "solid",
+       "logs": "solid",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "Then she catches this one error by its name.",
+      "mark": [
+       "post"
+      ],
+      "notes": [
+       [
+        "post",
+        "only this one",
+        "violet"
+       ]
+      ],
+      "links": {
+       "helen": "dashed",
+       "report": "dashed",
+       "pipe": "dashed",
+       "logs": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "Now the script sends her one clear message, and it ends with 2.",
+      "voice": "Now the script sends her one clear message, and it ends with two.",
+      "mark": [
+       "helen",
+       "pipe"
+      ],
+      "move": [
+       [
+        "helen",
+        "msg",
+        0,
+        "back"
+       ],
+       [
+        "pipe",
+        "write",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "helen",
+        "no such file",
+        "sand"
+       ],
+       [
+        "post",
+        "exit code 2",
+        "mint"
+       ]
+      ],
+      "set": {
+       "pipe": {
+        "rows": [
+         {
+          "label": "start",
+          "mark": "ok"
+         },
+         {
+          "label": "exit 2",
+          "mark": "bad"
+         }
+        ]
+       }
+      },
+      "links": {
+       "helen": "solid",
+       "report": "dashed",
+       "pipe": "solid",
+       "logs": "dashed",
+       "shop": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Catch the errors that you expect. Let each other error stop the script."
+    ],
+    "part": 2
+   },
+   {
+    "title": "Two ways out",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "helen",
+     "report",
+     "pipe",
+     "logs",
+     "shop"
+    ],
+    "set": {
+     "shop": {
+      "open": 1
+     },
+     "pipe": {
+      "rows": [
+       {
+        "label": "start",
+        "mark": "ok"
+       },
+       {
+        "label": "exit 2",
+        "mark": "bad"
+       }
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "The report goes out on standard output, to a person or to a file.",
+      "mark": [
+       "report"
+      ],
+      "move": [
+       [
+        "report",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "for the result",
+        "violet"
+       ]
+      ],
+      "links": {
+       "helen": "dashed",
+       "report": "solid",
+       "pipe": "dashed",
+       "logs": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "A message goes out on standard error, to the screen of Helen.",
+      "mark": [
+       "helen"
+      ],
+      "move": [
+       [
+        "helen",
+        "msg",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "for messages",
+        "sand"
+       ]
+      ],
+      "links": {
+       "helen": "solid",
+       "report": "dashed",
+       "pipe": "dashed",
+       "logs": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "With the lost file, Helen gets the message, and the report stays empty.",
+      "mark": [
+       "helen",
+       "report"
+      ],
+      "move": [
+       [
+        "logs",
+        "back",
+        0
+       ],
+       [
+        "helen",
+        "msg",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "logs",
+        "no such file",
+        "danger"
+       ],
+       [
+        "helen",
+        "no such file",
+        "sand"
+       ],
+       [
+        "post",
+        "the report is empty",
+        "mint"
+       ]
+      ],
+      "links": {
+       "helen": "solid",
+       "report": "dashed",
+       "pipe": "dashed",
+       "logs": "solid",
+       "shop": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The result goes one way, and the messages go the other way."
+    ],
+    "part": 3
+   },
+   {
+    "title": "The report with a limit",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "helen",
+     "report",
+     "pipe",
+     "logs",
+     "shop"
+    ],
+    "set": {
+     "shop": {
+      "open": 1
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Now Helen gives the path as an argument, and the script reads the folder shop.",
+      "mark": [
+       "shop"
+      ],
+      "move": [
+       [
+        "helen",
+        "req"
+       ],
+       [
+        "shop",
+        "back",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "shop",
+        "238 requests",
+        "mint"
+       ]
+      ],
+      "links": {
+       "helen": "solid",
+       "report": "dashed",
+       "pipe": "dashed",
+       "logs": "dashed",
+       "shop": "solid"
+      }
+     },
+     {
+      "say": "It counts 11 server errors in 238 requests, and this is 4.6 percent.",
+      "voice": "It counts eleven server errors in two hundred and thirty-eight requests, and this is four point six percent.",
+      "mark": [
+       "report"
+      ],
+      "move": [
+       [
+        "report",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "4.6 percent",
+        "violet"
+       ]
+      ],
+      "set": {
+       "report": {
+        "total": "11"
+       }
+      },
+      "links": {
+       "helen": "dashed",
+       "report": "solid",
+       "pipe": "dashed",
+       "logs": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "The limit is 1 percent, so the script ends with 1.",
+      "voice": "The limit is one percent, so the script ends with one.",
+      "mark": [
+       "pipe"
+      ],
+      "move": [
+       [
+        "helen",
+        "msg",
+        0,
+        "back"
+       ],
+       [
+        "pipe",
+        "write",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "limit 1 percent",
+        "danger"
+       ],
+       [
+        "helen",
+        "above the limit",
+        "sand"
+       ]
+      ],
+      "set": {
+       "pipe": {
+        "rows": [
+         {
+          "label": "start",
+          "mark": "ok"
+         },
+         {
+          "label": "exit 1",
+          "mark": "bad"
+         }
+        ]
+       }
+      },
+      "links": {
+       "helen": "solid",
+       "report": "dashed",
+       "pipe": "solid",
+       "logs": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "With a limit of 5 percent, the same report ends with 0.",
+      "voice": "With a limit of five percent, the same report ends with zero.",
+      "mark": [
+       "pipe"
+      ],
+      "move": [
+       [
+        "pipe",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "limit 5 percent",
+        "mint"
+       ],
+       [
+        "helen",
+        "no message",
+        "mint"
+       ]
+      ],
+      "set": {
+       "pipe": {
+        "rows": [
+         {
+          "label": "start",
+          "mark": "ok"
+         },
+         {
+          "label": "exit 0",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "helen": "dashed",
+       "report": "dashed",
+       "pipe": "solid",
+       "logs": "dashed",
+       "shop": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The numbers are facts. The limit is a decision of the team."
+    ],
+    "part": 4
+   },
+   {
+    "title": "In the pipeline",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "helen",
+     "report",
+     "pipe",
+     "logs",
+     "shop"
+    ],
+    "set": {
+     "shop": {
+      "open": 1
+     },
+     "post": {
+      "on": "api",
+      "name": "logsum.py"
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "On GitHub, the script is one step, with the same command as on the laptop.",
+      "mark": [
+       "post"
+      ],
+      "notes": [
+       [
+        "post",
+        "one step on GitHub",
+        "sand"
+       ]
+      ],
+      "links": {
+       "helen": "dashed",
+       "report": "dashed",
+       "pipe": "dashed",
+       "logs": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "With the wrong path, the script ends with 2, and the step is red.",
+      "voice": "With the wrong path, the script ends with two, and the step is red.",
+      "mark": [
+       "pipe"
+      ],
+      "move": [
+       [
+        "logs",
+        "back",
+        0
+       ],
+       [
+        "pipe",
+        "write",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "logs",
+        "no such file",
+        "danger"
+       ],
+       [
+        "post",
+        "exit code 2",
+        "mint"
+       ]
+      ],
+      "set": {
+       "pipe": {
+        "rows": [
+         {
+          "label": "start",
+          "mark": "ok"
+         },
+         {
+          "label": "exit 2",
+          "mark": "bad"
+         }
+        ]
+       }
+      },
+      "links": {
+       "helen": "dashed",
+       "report": "dashed",
+       "pipe": "solid",
+       "logs": "solid",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "Then a pipe to jq comes, and only the code of jq counts: 0.",
+      "voice": "Then a pipe to J Q comes, and only the code of J Q counts: zero.",
+      "mark": [
+       "pipe"
+      ],
+      "move": [
+       [
+        "pipe",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "2, then 0 from jq",
+        "danger"
+       ]
+      ],
+      "set": {
+       "pipe": {
+        "rows": [
+         {
+          "label": "start",
+          "mark": "ok"
+         },
+         {
+          "label": "exit 0",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "helen": "dashed",
+       "report": "dashed",
+       "pipe": "solid",
+       "logs": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "With pipefail, the step sees the failure of the script again.",
+      "voice": "With pipe fail, the step sees the failure of the script again.",
+      "mark": [
+       "pipe"
+      ],
+      "move": [
+       [
+        "pipe",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "pipefail: 2",
+        "mint"
+       ]
+      ],
+      "set": {
+       "pipe": {
+        "rows": [
+         {
+          "label": "start",
+          "mark": "ok"
+         },
+         {
+          "label": "exit 2",
+          "mark": "bad"
+         }
+        ]
+       }
+      },
+      "links": {
+       "helen": "dashed",
+       "report": "dashed",
+       "pipe": "solid",
+       "logs": "dashed",
+       "shop": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "A pipe gives you the exit code of its last program."
+    ],
+    "part": 5
+   },
+   {
+    "title": "When, dos and don’ts",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "helen",
+     "report",
+     "pipe",
+     "logs",
+     "shop"
+    ],
+    "set": {
+     "shop": {
+      "open": 1
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "For one question on one day, one line with awk is enough.",
+      "mark": [
+       "helen",
+       "shop"
+      ],
+      "move": [
+       [
+        "helen",
+        "req"
+       ],
+       [
+        "shop",
+        "back",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "one line, one time",
+        "sand"
+       ]
+      ],
+      "links": {
+       "helen": "solid",
+       "report": "dashed",
+       "pipe": "dashed",
+       "logs": "dashed",
+       "shop": "solid"
+      }
+     },
+     {
+      "say": "For a report on each day, Helen needs the script with its three exit codes.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "report",
+        "mine"
+       ],
+       [
+        "pipe",
+        "write",
+        1000
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "0, 1 or 2",
+        "violet"
+       ]
+      ],
+      "set": {
+       "report": {
+        "total": "11"
+       },
+       "pipe": {
+        "rows": [
+         {
+          "label": "start",
+          "mark": "ok"
+         },
+         {
+          "label": "exit 1",
+          "mark": "bad"
+         }
+        ]
+       }
+      },
+      "links": {
+       "helen": "dashed",
+       "report": "solid",
+       "pipe": "solid",
+       "logs": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "When the log moves again, the step is red on the next morning.",
+      "mark": [
+       "pipe"
+      ],
+      "move": [
+       [
+        "shop",
+        "back",
+        0
+       ],
+       [
+        "pipe",
+        "write",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "shop",
+        "no such file",
+        "danger"
+       ],
+       [
+        "post",
+        "exit code 2",
+        "mint"
+       ]
+      ],
+      "set": {
+       "shop": {
+        "open": 0
+       },
+       "pipe": {
+        "rows": [
+         {
+          "label": "start",
+          "mark": "ok"
+         },
+         {
+          "label": "exit 2",
+          "mark": "bad"
+         }
+        ]
+       },
+       "report": {
+        "total": ""
+       }
+      },
+      "links": {
+       "helen": "dashed",
+       "report": "dashed",
+       "pipe": "solid",
+       "logs": "dashed",
+       "shop": "solid"
+      }
+     },
+     {
+      "say": "The message names the lost file, so Helen repairs the path on the same day.",
+      "mark": [
+       "helen"
+      ],
+      "move": [
+       [
+        "helen",
+        "msg",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "helen",
+        "no such file",
+        "sand"
+       ]
+      ],
+      "links": {
+       "helen": "solid",
+       "report": "dashed",
+       "pipe": "dashed",
+       "logs": "dashed",
+       "shop": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Start your script with a wrong path, and read its exit code."
+    ],
+    "part": 6
+   }
+  ]
+ }
+}

@@ -1,0 +1,28 @@
+uv run logsum.py
+
+ls logs/access.log
+
+echo $?
+
+uv run logsum.py > report.txt
+
+cat report.txt
+
+uv run logsum.py shop/access.log
+
+uv run logsum.py shop/access.log \
+    --max-error-rate 5
+
+touch empty.log
+
+uv run logsum.py empty.log
+
+uv run logsum.py shop/access.log \
+    --json | jq .server_errors
+
+uv run logsum.py logs/access.log \
+    --json | jq .server_errors
+
+set -o pipefail
+
+awk '$9 >= 500' shop/access.log | wc -l

@@ -1,0 +1,111 @@
+## step 2: build, start, save order 1042
+docker build -q -t nailbox:1.0 .
+docker run -d --name nailbox \
+    -p 8000:8000 nailbox:1.0
+curl -d "1042 hammer" \
+    localhost:8000/orders
+curl localhost:8000/orders
+## step 3: restart
+docker restart nailbox
+curl localhost:8000/orders
+docker stop nailbox
+docker start nailbox
+curl localhost:8000/orders
+## step 6: the writable layer
+docker diff nailbox
+docker ps -s --filter name=nailbox --format 'table {{.Names}}\t{{.Size}}'
+## step 4: remove, new container
+docker rm -f nailbox
+docker run -d --name nailbox \
+    -p 8000:8000 nailbox:1.0
+curl localhost:8000/orders
+docker diff nailbox
+docker rm -f nailbox
+## step 9: the volume and Redis
+docker volume create nailbox-data
+docker volume inspect nailbox-data
+docker run -d --name redis \
+    -v nailbox-data:/data redis:8.10.3 \
+    redis-server --appendonly yes
+docker inspect redis --format '{{json .Mounts}}'
+## step 10: localhost is the app itself
+docker run -d --name nailbox \
+    -p 8000:8000 \
+    -e REDIS_HOST=localhost nailbox:1.0
+curl localhost:8000/orders
+docker rm -f nailbox
+# the name redis on the default network
+docker run -d --name nailbox \
+    -p 8000:8000 \
+    -e REDIS_HOST=redis nailbox:1.0
+curl localhost:8000/orders
+docker rm -f nailbox
+## step 11: a network
+docker network create nailbox-net
+docker network connect nailbox-net redis
+docker network inspect nailbox-net --format '{{range .Containers}}{{.Name}} {{.IPv4Address}}{{println}}{{end}}'
+## step 12: Nailbox in this network
+docker run -d --name nailbox \
+    --network nailbox-net \
+    -p 8000:8000 \
+    -e REDIS_HOST=redis nailbox:1.0
+docker exec nailbox python -c "import socket; print(socket.gethostbyname('redis'))"
+docker exec nailbox cat /etc/resolv.conf
+curl localhost:8000/orders
+## step 13
+curl -d "1042 hammer" \
+    localhost:8000/orders
+curl localhost:8000/orders
+docker exec redis redis-cli lrange orders 0 -1
+docker exec redis ls -R /data
+docker diff nailbox
+## step 14
+docker rm -f redis
+curl localhost:8000/orders
+docker volume ls --filter name=nailbox
+docker run -d --name redis \
+    --network nailbox-net \
+    -v nailbox-data:/data redis:8.10.3 \
+    redis-server --appendonly yes
+curl localhost:8000/orders
+docker ps --filter name=nailbox --filter name=redis --format 'table {{.Names}}\t{{.Status}}'
+## step 16: backup
+docker stop redis
+docker run --rm \
+    -v nailbox-data:/data:ro \
+    -v "$PWD":/backup redis:8.10.3 \
+    tar czf /backup/orders.tgz -C /data .
+ls -l orders.tgz | awk '{print $5, $9}'
+tar tzf orders.tgz
+docker rm -f redis
+docker volume rm nailbox-data
+docker volume create nailbox-data
+docker run --rm \
+    -v nailbox-data:/data \
+    -v "$PWD":/backup:ro redis:8.10.3 \
+    tar xzf /backup/orders.tgz -C /data
+docker run -d --name redis \
+    --network nailbox-net \
+    -v nailbox-data:/data redis:8.10.3 \
+    redis-server --appendonly yes
+curl localhost:8000/orders
+## step 19: the update, with 1,042 orders
+docker exec redis redis-cli del orders
+for i in $(seq 1 1042); do curl -s -d "$i hammer" localhost:8000/orders; done | tail -1
+curl localhost:8000
+docker build -q --build-arg VERSION=1.1 -t nailbox:1.1 .
+docker rm -f nailbox
+docker run -d --name nailbox \
+    --network nailbox-net \
+    -p 8000:8000 \
+    -e REDIS_HOST=redis nailbox:1.1
+curl localhost:8000
+## step 20
+docker inspect nailbox --format '{{json .Mounts}}'
+docker inspect redis --format '{{range .Mounts}}{{.Type}} {{.Name}} {{.Destination}}{{end}}'
+docker volume rm nailbox-data
+## clean
+docker rm -f nailbox redis
+docker volume rm nailbox-data
+docker network rm nailbox-net
+docker image rm nailbox:1.0 nailbox:1.1

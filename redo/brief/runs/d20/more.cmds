@@ -1,0 +1,120 @@
+## a. two containers from one image: two writable layers
+docker build --no-cache --progress=plain -t nailbox:1.0 . 2>&1 | grep -v '^$' | tail -4
+docker image inspect nailbox:1.0 --format '{{len .RootFS.Layers}} layers'
+docker run -d --name nailbox -p 8000:8000 nailbox:1.0
+docker run -d --name try nailbox:1.0
+curl -d "1042 hammer" localhost:8000/orders
+docker diff nailbox
+docker diff try
+docker ps -s --filter name=nailbox --format 'table {{.Names}}\t{{.Size}}'
+docker ps -s --filter name=try --format 'table {{.Names}}\t{{.Size}}'
+docker exec nailbox df -h /app | cat
+## b. copy the file out before the container goes
+docker cp nailbox:/app/orders.txt .
+cat orders.txt
+docker rm -f nailbox try
+rm orders.txt
+docker run -d --name try nailbox:1.0
+docker exec try sh -c 'echo 1042 hammer > orders.txt'
+docker stop try
+docker cp try:/app/orders.txt .
+cat orders.txt
+docker rm try
+rm orders.txt
+## c. the file of the app in a volume, with no database
+docker run -d --name nailbox -p 8000:8000 -v nailbox-file:/data -e ORDERS_FILE=/data/orders.txt nailbox:1.0
+curl -d "1042 hammer" localhost:8000/orders
+docker diff nailbox
+docker rm -f nailbox
+docker run -d --name nailbox -p 8000:8000 -v nailbox-file:/data -e ORDERS_FILE=/data/orders.txt nailbox:1.0
+curl localhost:8000/orders
+docker rm -f nailbox
+## d. a wrong volume name makes a new, empty volume with no error
+docker run -d --name nailbox -p 8000:8000 -v nailbox-copy:/data -e ORDERS_FILE=/data/orders.txt nailbox:1.0
+curl localhost:8000/orders
+docker volume ls --filter name=nailbox
+docker rm -f nailbox
+docker volume rm nailbox-file nailbox-copy
+## e. Redis: rm -f, with and without appendonly, with a volume
+docker run -d --name redis -v nailbox-data:/data redis:8.10.3
+docker exec redis redis-cli rpush orders "1042 hammer"
+docker exec redis redis-cli config get save
+docker rm -f redis
+docker run -d --name redis -v nailbox-data:/data redis:8.10.3
+docker exec redis redis-cli lrange orders 0 -1
+docker exec redis redis-cli rpush orders "1042 hammer"
+docker stop redis
+docker rm redis
+docker run -d --name redis -v nailbox-data:/data redis:8.10.3
+docker exec redis redis-cli lrange orders 0 -1
+docker rm -f redis
+docker volume rm nailbox-data
+## f. which images make a volume with no name
+docker image inspect redis:8.10.3 postgres:18 nginx:1.28 --format '{{index .RepoTags 0}} {{json .Config.Volumes}}'
+docker run -d --name redis redis:8.10.3
+docker inspect redis --format '{{json .Mounts}}'
+docker run -d --name postgres -e POSTGRES_PASSWORD=example postgres:18
+docker inspect postgres --format '{{range .Mounts}}{{.Type}} {{.Name}} {{.Destination}}{{end}}'
+docker inspect postgres --format '{{range .Mounts}}{{.Name}}{{end}}' > volume-id.txt; docker rm -f postgres
+docker volume inspect $(cat volume-id.txt) --format 'it is still there: {{.Name}}'
+docker volume rm $(cat volume-id.txt)
+rm volume-id.txt
+docker run -d --name postgres -e POSTGRES_PASSWORD=example postgres:18
+docker inspect postgres --format '{{range .Mounts}}{{.Name}}{{end}}' > volume-id.txt; docker rm -f -v postgres
+docker volume inspect $(cat volume-id.txt)
+rm volume-id.txt
+docker rm -f redis
+# the option --rm and a volume with no name
+docker run -d --rm --name try -v /data nginx:1.28
+docker inspect try --format '{{range .Mounts}}{{.Name}}{{end}}' > volume-id.txt; docker stop try
+docker volume inspect $(cat volume-id.txt)
+rm volume-id.txt
+## g. an empty volume gets the files of the image, a bind mount hides them
+docker run --rm -v try-data:/usr/share/nginx/html nginx:1.28 ls /usr/share/nginx/html
+mkdir empty; docker run --rm -v "$PWD/empty":/usr/share/nginx/html nginx:1.28 ls /usr/share/nginx/html; rmdir empty
+docker volume rm try-data
+## h. a bind mount to a folder that is not there
+docker run --rm -v "$PWD/not-there":/data nginx:1.28 ls /data; ls -d not-there; rmdir not-there
+docker run --rm --mount type=bind,source="$PWD/not-there",target=/data nginx:1.28 ls /data
+## i. tmpfs: a restart empties it
+docker run -d --name try --tmpfs /data nginx:1.28
+docker exec try sh -c 'echo 1042 > /data/orders.txt; ls /data'
+docker restart try
+docker exec try ls /data
+docker rm -f try
+## j. the name stays and the address changes
+docker network create nailbox-net
+docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+docker run -d --name nailbox --network nailbox-net -p 8000:8000 -e REDIS_HOST=redis nailbox:1.0
+docker exec nailbox python -c "import socket; print(socket.gethostbyname('redis'))"
+curl -d "1042 hammer" localhost:8000/orders
+docker rm -f redis
+docker run -d --name try --network nailbox-net nginx:1.28
+docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+docker exec nailbox python -c "import socket; print(socket.gethostbyname('redis'))"
+curl localhost:8000/orders
+docker inspect redis --format 'ports of the host: {{json .HostConfig.PortBindings}}'
+docker exec nailbox grep nameserver /etc/resolv.conf
+docker network rm nailbox-net
+docker stop redis
+docker volume rm nailbox-data
+docker rm redis
+docker volume rm nailbox-data
+## k. a volume on the wrong folder, and a bind mount
+docker rm -f nailbox
+docker run -d --name nailbox -p 8000:8000 -v nailbox-file:/data nailbox:1.0
+curl -d "1042 hammer" localhost:8000/orders
+docker diff nailbox
+docker exec nailbox ls /data
+docker rm -f nailbox
+docker volume rm nailbox-file
+docker run -d --name nailbox -p 8000:8000 -v "$PWD/shop-data":/data -e ORDERS_FILE=/data/orders.txt nailbox:1.0
+curl -d "1042 hammer" localhost:8000/orders
+docker rm -f nailbox
+cat shop-data/orders.txt
+rm -r shop-data
+docker volume prune --help | grep -- --all
+## clean
+docker rm -f nailbox redis try
+docker network rm nailbox-net
+docker image rm nailbox:1.0

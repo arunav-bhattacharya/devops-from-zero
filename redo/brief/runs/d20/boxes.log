@@ -1,0 +1,214 @@
+
+## box 1: Lose an order
+$ docker build -t nailbox:1.0 .
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 267B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 80B done
+#3 DONE 0.0s
+
+#4 [1/5] FROM docker.io/library/python:3.13-slim
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 2.81kB done
+#5 DONE 0.0s
+
+#6 [4/5] RUN pip install --no-cache-dir -r requirements.txt
+#6 CACHED
+
+#7 [2/5] WORKDIR /app
+#7 CACHED
+
+#8 [3/5] COPY requirements.txt .
+#8 CACHED
+
+#9 [5/5] COPY app.py .
+#9 CACHED
+
+#10 exporting to image
+#10 exporting layers done
+#10 writing image sha256:86a21e34fb1dbd7cffe9f7f6913f9ab3eeac77bf5b43b3f97bd31a8c8e16d44b done
+#10 naming to docker.io/library/nailbox:1.0 done
+#10 DONE 0.0s
+$ docker run -d --name nailbox -p 8000:8000 nailbox:1.0
+a428ae9a932d1312ec4c9a92e358ab42c69929de8233e8d53e68e67bb61a9997
+$ curl -d "1042 hammer" localhost:8000/orders
+saved: 1042 hammer
+$ docker restart nailbox
+nailbox
+$ curl localhost:8000/orders
+1042 hammer
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 nailbox:1.0
+a9b1767f515c1c3d9e061211c45afa75914086ebfa714920efea059afc741686
+$ curl localhost:8000/orders
+no orders
+
+## box 2: Save the file before the container goes
+$ curl -d "1042 hammer" localhost:8000/orders
+saved: 1042 hammer
+$ docker diff nailbox
+C /app
+A /app/orders.txt
+$ docker cp nailbox:/app/orders.txt .
+
+$ cat orders.txt
+1042 hammer
+$ docker rm -f nailbox
+nailbox
+
+## box 3: Give the shop a volume, then a wrong one
+$ docker run -d --name nailbox -p 8000:8000 -v nailbox-file:/data -e ORDERS_FILE=/data/orders.txt nailbox:1.0
+3eaf56daaea5db0e3419f52af90cbfb223e78691168fb4fe4d4448eded8110e9
+$ curl -d "1042 hammer" localhost:8000/orders
+saved: 1042 hammer
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 -v nailbox-file:/data -e ORDERS_FILE=/data/orders.txt nailbox:1.0
+acfbe32ba26339b57669c73672d1e276bcd48da3254f27b77ef9cea01f71a155
+$ curl localhost:8000/orders
+1042 hammer
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 -v nailbox-fil:/data -e ORDERS_FILE=/data/orders.txt nailbox:1.0
+d4c744c92a6bb0d38de60d5406e8bc95543b753b2e473a631a9237564551f7c0
+$ curl localhost:8000/orders
+no orders
+$ docker volume ls --filter name=nailbox
+DRIVER    VOLUME NAME
+local     nailbox-fil
+local     nailbox-file
+$ docker rm -f nailbox
+nailbox
+$ docker volume rm nailbox-file nailbox-fil
+nailbox-file
+nailbox-fil
+
+## box 4: Connect the shop and its database
+$ docker volume create nailbox-data
+nailbox-data
+$ docker network create nailbox-net
+43c0c4dcfd84bbb603156e977ec8c97d25ee1a114d384b6e5eb9e03161db9285
+$ docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+6f49bacf254c3d82285a9c1ff6f4466d27208334f3c06b07fced2f94858ae9a8
+$ docker run -d --name nailbox --network nailbox-net -p 8000:8000 -e REDIS_HOST=localhost nailbox:1.0
+b6cdc9d7b1dc0f2d11c04e5030a29927bd73764c3b0db203846245469d94a6e4
+$ curl localhost:8000/orders
+no database at localhost
+$ docker rm -f nailbox
+nailbox
+$ docker run -d --name nailbox --network nailbox-net -p 8000:8000 -e REDIS_HOST=redis nailbox:1.0
+69264d014c42505c5d8b598cabcb3ec08b3b888526736f50a949a3e4f6b39a8a
+$ curl localhost:8000/orders
+no orders
+
+## box 5: Replace the database
+$ curl -d "1042 hammer" localhost:8000/orders
+saved: 1042 hammer
+$ docker rm -f redis
+redis
+$ curl localhost:8000/orders
+no database at redis
+$ docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+1fa82af7b6367805871ac201a63bb7f77ca5095340a28ff42da9f545a6470a0f
+$ curl localhost:8000/orders
+1042 hammer
+
+## box 6: Pack the volume, lose it, get it back
+$ docker stop redis
+redis
+$ docker run --rm -v nailbox-data:/data:ro -v "$PWD":/backup redis:8.10.3 tar czf /backup/orders.tgz -C /data .
+
+$ tar tzf orders.tgz
+./
+./dump.rdb
+./appendonlydir/
+./appendonlydir/appendonly.aof.1.base.rdb
+./appendonlydir/appendonly.aof.1.incr.aof
+./appendonlydir/appendonly.aof.manifest
+$ docker rm -f redis
+redis
+$ docker volume rm nailbox-data
+nailbox-data
+$ docker volume create nailbox-data
+nailbox-data
+$ docker run --rm -v nailbox-data:/data -v "$PWD":/backup:ro redis:8.10.3 tar xzf /backup/orders.tgz -C /data
+
+$ docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+e84cf6c828df94e29811678daf8b1a471eaab2dbc3b960ff702de799583350e0
+$ curl localhost:8000/orders
+1042 hammer
+
+## box 7: Find a container with no mount
+$ docker ps -a --no-trunc --format '{{.Names}}: {{.Mounts}}'
+redis: nailbox-data
+nailbox: 
+$ docker rm -f nailbox redis
+nailbox
+redis
+$ docker volume rm nailbox-data
+nailbox-data
+$ docker network rm nailbox-net
+nailbox-net
+$ rm orders.txt orders.tgz
+
+
+## the task
+$ docker run -d --name nailbox -p 8000:8000 nailbox:1.0
+207d3c4e39979d23c102ffb661ce061adf2062f74d77c7fc2674c52583064f29
+$ curl -d "1040 saw" localhost:8000/orders
+saved: 1040 saw
+$ curl -d "1041 drill" localhost:8000/orders
+saved: 1041 drill
+$ curl -d "1042 hammer" localhost:8000/orders
+saved: 1042 hammer
+$ docker build -q --build-arg VERSION=1.1 -t nailbox:1.1 .
+sha256:a44c3c3bb0f016eb3d808f6a49441b426dbe9af84543116a8295eb5f4e25aaf4
+$ docker cp nailbox:/app/orders.txt .
+
+$ docker rm -f nailbox
+nailbox
+$ docker volume create nailbox-data
+nailbox-data
+$ docker network create nailbox-net
+b7fc714a201fc1f2bd9107629200ae86e8162d01bba552287b6a549b082b99e7
+$ docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+c219ff34c56a144f6b5f18fa4aad99f6aeb031f8862f5f2066bdb67152f45617
+$ docker run -d --name nailbox --network nailbox-net -p 8000:8000 -e REDIS_HOST=redis nailbox:1.1
+17b7ce1a2e5bb759c104e12d7969944a6dbce87af0c63ee3523befd68789fc56
+$ while read -r o; do curl -d "$o" localhost:8000/orders; done < orders.txt
+saved: 1040 saw
+saved: 1041 drill
+saved: 1042 hammer
+$ docker rm -f nailbox redis
+nailbox
+redis
+$ docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes
+279cd286fbbd8a366aa114ffcb85dd162bc14c32202ad82f48bc5fbfcd3a8463
+$ docker run -d --name nailbox --network nailbox-net -p 8000:8000 -e REDIS_HOST=redis nailbox:1.1
+ef99a9ec76af0cf5ac7f05bf7fcce7eaa39ac7a6009e8519d6f09e63eb7a497a
+$ curl localhost:8000
+Nailbox 1.1, orders: 3
+$ docker rm -f nailbox redis
+nailbox
+redis
+$ docker volume rm nailbox-data
+nailbox-data
+$ docker network rm nailbox-net
+nailbox-net
+$ rm orders.txt
+
+$ docker image rm nailbox:1.0 nailbox:1.1
+Untagged: nailbox:1.0
+Deleted: sha256:86a21e34fb1dbd7cffe9f7f6913f9ab3eeac77bf5b43b3f97bd31a8c8e16d44b
+Untagged: nailbox:1.1
+Deleted: sha256:a44c3c3bb0f016eb3d808f6a49441b426dbe9af84543116a8295eb5f4e25aaf4

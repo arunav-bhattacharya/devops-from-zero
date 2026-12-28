@@ -1,0 +1,471 @@
+{
+ "slug": "d15-concept",
+ "lesson": "d15",
+ "title": "A script that tells the truth",
+ "claim": "A script must say loudly that it failed: a clear message for people, and an exit code for the pipeline.",
+ "idea": "Helen looks after the Fjord Shop. Her script counts the server errors in a log. The log moves to another folder, but the script hides the error, writes zero and ends with exit code 0, so the pipeline is green for two weeks. A clerk at a counter shows the parts one time, in steps 5 and 6: a form, a paper, a word and a stamp. After that, the story is only the work of Helen: she takes the hiding lines out, gives each failure its number, and builds the report again.",
+ "map": [
+  [
+   "The arguments",
+   "The filled form"
+  ],
+  [
+   "The report on standard output",
+   "The paper that you take home"
+  ],
+  [
+   "The message on standard error",
+   "What the clerk says to you"
+  ],
+  [
+   "The exit code",
+   "The stamp: done or refused"
+  ],
+  [
+   "The pipeline",
+   "The next office, which looks only at the stamp"
+  ]
+ ],
+ "limits": [
+  "A clerk asks when something is not clear. A script never asks, so the code must say what counts as a failure. Step 6 says this.",
+  "The Fjord Shop, the two weeks, the customer and the teammate who moved the log are examples. The 238 requests and the 11 server errors come from one sample log of 49 minutes (labs/log-report/shop/access.log), not from two weeks of logs.",
+  "Each terminal line comes from a real run (redo/brief/runs/d15). The step on GitHub in step 17 is not a real run yet: its two commands ran on a laptop in the way that GitHub starts them (bash -e), and the line “Process completed with exit code 2.” is from the source code of the GitHub runner.",
+  "An unexpected exception also ends with exit code 1, the same number as “too many errors”. The text on standard error shows the difference. The page says this."
+ ],
+ "poster": "1.96",
+ "fine": [
+  "morning"
+ ],
+ "say": {
+  "JSON": "jay-son",
+  "uv": "U V",
+  "jq": "J Q",
+  "argparse": "arg parse",
+  "pipefail": "pipe fail",
+  "ls": "L S"
+ },
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   5,
+   6
+  ],
+  "back": [
+   7
+  ],
+  "job": [
+   13,
+   18
+  ],
+  "where": [
+   2,
+   3,
+   7,
+   17
+  ],
+  "when": [
+   20
+  ],
+  "dos": [
+   21
+  ],
+  "hard": {
+   "a hidden error looks like success": [
+    3,
+    4
+   ],
+   "an exit code": [
+    7,
+    8,
+    9
+   ],
+   "catch one error, not all": [
+    8,
+    10
+   ],
+   "two ways out for text": [
+    11,
+    16
+   ],
+   "an argument and an option": [
+    12,
+    14
+   ],
+   "a pipe hides the exit code": [
+    18
+   ]
+  }
+ },
+ "steps": [
+  {
+   "title": "The report that said zero",
+   "open": {
+    "problem": "The log file moved, and the script hid the error, wrote zero errors and told the pipeline that all is good.",
+    "topic": "A script that tells the truth: its exit code",
+    "promise": "You write a log report with options, clear errors and an exit code that a pipeline understands."
+   },
+   "picture": "Helen at her desk with a laptop (helen-office). Her screen is the page of the pipeline: a list of mornings, each with a green tick, and the report line “server errors: 0”. A line “Customer: the checkout failed 3 times” comes at “customer”. At “count”, the log lines with 500, 502 and 504 come, and the number 11, with 8 at the checkout. Signs: Expected “Eleven errors” (green), Wrong “Zero errors” (red). Behind the scene, at “moved”: a bridge that is open in the middle, seen from the side, straight and large. Red is the gap, with the text “no such file”. In front of it stands a green light with the text “exit 0”, at “told”. At the title the bridge is still open, but the light is red and says “exit 2”, with a green tick beside it: the fault is visible.",
+   "lines": [
+    "For two weeks, your report says the same: the online shop has zero server errors.",
+    "The pipeline that starts it each morning is green, so nobody looks closer.",
+    "Then a customer calls: the checkout failed three times.",
+    "You count eleven server errors in the log of this morning, eight of them at the checkout.",
+    "The log file moved to another folder, and your script did not find it.",
+    "But the script hid this error, wrote zero, and told the pipeline that all is good.",
+    "It told this with its exit code: the one number that a program gives back at its end.",
+    "In this video, you write a log report with options, clear errors and an exit code you can trust."
+   ]
+  },
+  {
+   "title": "What is a script?",
+   "picture": "Helen at the left. At the right the server of the Fjord Shop as a rack, and the log file as a long page: one line falls into it for each request. Real lines, shortened: “GET /products 200”, “GET /api/checkout 500”. At “status” the column with the number gets a mark, and 500 is red. At “two hundred” the count 238 lines. At “script” the file logsum.py comes, and its mark moves from the top to the bottom. Then it goes over the log lines, and a counter grows by one at each red 5.",
+   "lines": [
+    "This was the Monday of Helen, an engineer who looks after the Fjord Shop, an online shop.",
+    "Its server writes a log: a file with one line for each request.",
+    "Each line has a status. A status of five hundred or more means that the server failed.",
+    "The log of one morning has two hundred and thirty-eight lines, too many to count by hand.",
+    "So Helen wrote a script: a file with commands that the computer runs from top to bottom.",
+    "Her script opens the log, looks at each line, and counts each status that begins with a five.",
+    "At the end, it writes one number. This number is the report."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.6,
+    "5": 0.7,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "She starts it by hand",
+   "picture": "The black terminal in the folder log-report. typed: uv run logsum.py. Output: “server errors: 0”. Then ls logs/access.log, output “ls: logs/access.log: No such file or directory”, the words “No such file” marked red at “file”. Beside the terminal two folders: logs (empty) and shop, and the file access.log moves from logs to shop at “moved”. The 0 in the output gets a red cross at “no work”.",
+   "lines": [
+    "Now Helen wants to know why the report was wrong, so she starts the script by hand.",
+    "She uses the tool uv. It finds the correct Python and runs the script.",
+    "The answer is the same as each morning: zero server errors.",
+    "Then she looks for the log file with the command ls. The answer: no such file.",
+    "Two weeks ago, a teammate moved the log from the folder logs to the folder shop.",
+    "So the script did no work at all, and it still wrote a zero.",
+    "A zero looks like good news, and this is why nobody saw the fault."
+   ],
+   "more": {
+    "3": 0.5,
+    "4": 0.6
+   }
+  },
+  {
+   "title": "The lines that hide the error",
+   "picture": "The editor with the nine real lines of logsum.py (steps/1-silent.py). A mark goes with the voice: “try”, then the line with open, which gets a red cross at “fails”; an arrow jumps from there over the loop down to “except Exception”; then “pass” large at “pass”. At the right the counter errors = 0, which never moves. At the end “server errors: 0” goes out with the green word “success”, and a red cross on it.",
+   "lines": [
+    "How can a script lose its file and say nothing? Helen opens the code.",
+    "The word try means: try these lines. The line with open fails, because the file is not there.",
+    "So Python jumps down to the line with except. It catches errors of all kinds.",
+    "And under it stands only one word: pass. It means: do nothing.",
+    "The counter still has its first value, zero, and the last line writes it.",
+    "Then the script ends, and it tells the pipeline: success."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.5,
+    "4": 0.7
+   }
+  },
+  {
+   "title": "A form, a paper and a stamp",
+   "beat": "MAP",
+   "shows": "Office",
+   "picture": "Soft 3D: an office with a counter, a clerk behind it and a visitor in front. The visitor gives a filled form. The clerk goes to the cabinet and comes back, a paper goes over the counter to the visitor. The clerk speaks (a speech mark). Then the stamp comes down on the paper: “done”, green. Behind the visitor the second office, with a queue, where a worker looks only at the stamp.",
+   "lines": [
+    "Think of a clerk at a counter in an office.",
+    "You fill in a form, and the clerk looks into the cabinet for you.",
+    "You take a paper with the answer home. If something is wrong, the clerk tells you.",
+    "The last thing is a stamp on the paper: done, or refused.",
+    "The next office has a long queue. It does not read the paper. It looks only at the stamp."
+   ]
+  },
+  {
+   "title": "The wrong stamp",
+   "beat": "SHOW",
+   "shows": "Office",
+   "picture": "The same office. The drawer of the cabinet is empty (red). The clerk writes 0 on the paper and stamps it “done”. The next office sees the green stamp and lets the paper through; a red cross comes on the stamp. Then the clerk with a question mark; at “script” the question mark goes away, and the file logsum.py stands in its place.",
+   "lines": [
+    "One day, the drawer in the cabinet is empty, and the clerk does not say it.",
+    "The clerk writes a zero on the paper, and stamps it: done.",
+    "The next office sees the stamp, and nobody asks a question.",
+    "A good clerk asks you when something is not clear. A script never asks.",
+    "So the code must say what counts as a failure."
+   ]
+  },
+  {
+   "title": "What is an exit code?",
+   "picture": "Flat again. At the left the program logsum.py as a file; when it ends, one number drops out of it: the exit code. 0 is green, 1, 2 and 127 are red. Then the terminal: uv run logsum.py with “server errors: 0”, then typed: echo $?, output 0. At the right the pipeline of GitHub with one step, which reads only the number: 0 makes it green. At “other” a second step with the number 2 turns red. At the end three small signs: pipeline, clock (a timer), container.",
+   "lines": [
+    "The script of Helen is like this clerk, and its stamp is the exit code.",
+    "Each program gives back one number when it ends. This number is the exit code.",
+    "Zero means success. Each other number means that something went wrong.",
+    "The terminal keeps this number, but does not show it. Helen asks for it with echo.",
+    "The old script gave back a zero: success.",
+    "A pipeline reads only this number. Zero is a green step, and each other number is a red one.",
+    "You meet exit codes in each pipeline, at each timed job, and when a container stops."
+   ],
+   "more": {
+    "2": 0.7,
+    "3": 0.6,
+    "4": 0.6,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "What is an exception?",
+   "picture": "The editor: the lines try, except and pass go away (steps/2-crash.py stays). The terminal: uv run logsum.py with the last two lines of the real output large: “with open(\"logs/access.log\") as log:” and “FileNotFoundError: [Errno 2] No such file or directory”. Two marks: the name of the error, and line 2 of the code. Then echo $? with 1, and the step of the pipeline turns red, with a green tick beside it: the fault is visible.",
+   "lines": [
+    "What does Python do when nobody hides the error? Helen takes try, except and pass away.",
+    "She starts the script again, and Python stops at the line with open.",
+    "It writes an exception: the name of the error, and its place in the code.",
+    "The name of this one is file not found error.",
+    "The exit code is now one, so the pipeline shows a red step.",
+    "This is better than a wrong zero. A script that stops does not lie.",
+    "But this text is for a programmer. A person who waits for the report needs one clear line."
+   ],
+   "more": {
+    "3": 0.7,
+    "4": 0.5,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "Zero, one or two",
+   "picture": "Three large cards beside each other, each comes at its number: 0 “the shop is good” (green), 1 “too many errors in the log” (red), 2 “the script did no work” (red). Under each card who acts: 0 nobody, 1 a hand that points to the shop, 2 a hand that points to the script. The cards stay small in the corner of later steps.",
+   "lines": [
+    "One number can say more than good or bad. So the team of Helen agrees on three.",
+    "Zero: the script read the log, and the shop is good.",
+    "One: the script read the log, and the shop has too many errors.",
+    "Two: the script did no work, because the file or an option was wrong.",
+    "So one means: look at the shop. And two means: look at the script.",
+    "With a number for each case, the right person starts at the right place."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.5,
+    "4": 0.7
+   }
+  },
+  {
+   "title": "Catch one error by its name",
+   "picture": "The editor with steps/3-named.py. The line “except FileNotFoundError as err:” gets a mark at “name”. A small gate beside it: the card FileNotFoundError goes in, another card, PermissionError, does not go in and stops the script (red step). Then the marks on the print line and on sys.exit(2). The terminal: uv run logsum.py, output “logsum: no such file: logs/access.log”, echo $?, output 2.",
+   "lines": [
+    "Now Helen writes the except line again, but with a name: file not found error.",
+    "So this line catches only this one error. Each other error still stops the script.",
+    "Under it stand two lines. The first one writes a message: no such file, with its name.",
+    "The second one ends the script with the exit code two.",
+    "She starts it with the lost file again. One clear line comes, and the exit code is two.",
+    "Nobody can read this as zero errors."
+   ],
+   "more": {
+    "1": 0.5,
+    "2": 0.6,
+    "4": 0.5
+   }
+  },
+  {
+   "title": "Two ways out",
+   "picture": "The file logsum.py in the middle with two pipes to the right. The upper one, blue, “standard output: the report”. The lower one, orange, “standard error: messages”. First both end on the screen. Then the terminal: uv run logsum.py > report.txt. The upper pipe turns to the file report.txt, the lower one still ends on the screen: “logsum: no such file: logs/access.log”. cat report.txt shows nothing. At the last sentence, for a moment, both texts go through one pipe into the file, and the message is lost in it (red).",
+   "lines": [
+    "A script has two ways out for its text. Usually, both of them end on your screen.",
+    "The first one is standard output. It is for the result: the report.",
+    "The second one is standard error. It is for messages, such as a warning or a failure.",
+    "Helen tries it: the sign greater than sends the standard output into a file, report.",
+    "The message still comes to her screen, and the file is empty.",
+    "With only one way, the message goes into the file too, and nobody reads it there."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.7,
+    "4": 0.6,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "What is an argument?",
+   "picture": "The line open(\"logs/access.log\") in the editor: the path gets a red mark at “code”. Then the path comes out of the code, and the command stands large as an anatomy: “uv run logsum.py”, “shop/access.log” (the argument), “--max-error-rate 5” (an option), each part with its name at its word. A small form with two lines, file and limit, looks back at the clerk one time. Then the terminal: uv run logsum.py, output two lines: “usage: logsum [-h] [--max-error-rate PCT] [--json] file” and “logsum: error: the following arguments are required: file”. Card 2 lights up.",
+   "lines": [
+    "The path of the log still stands in the code. When the log moves again, the code must change.",
+    "An argument is a word that you write after the name of the script, like the form for the clerk.",
+    "So Helen takes the path out of the code. Now the script gets its file as an argument.",
+    "An option is an argument with a name. You can leave it out, because it has a normal value.",
+    "Her option is a limit: how many percent of the requests can fail.",
+    "A part of Python, argparse, reads all these words from the command.",
+    "Helen leaves the file out one time. argparse says what is missing, and ends with two."
+   ],
+   "more": {
+    "2": 0.7,
+    "3": 0.5,
+    "4": 0.7,
+    "7": 0.4
+   }
+  },
+  {
+   "title": "The true number",
+   "picture": "The terminal. typed: uv run logsum.py shop/access.log. The real output, five lines: “238 requests, 11 server errors (4.6%)”, “6  500 /api/checkout”, “3  502 /api/payments/charge”, “2  504 /api/checkout”, “logsum: 4.6% is above the limit of 1.0%”. Beside it 238 small squares, 11 of them red, and then 8 of these with the word checkout. The number 0 of the old report stands small at the top, crossed out, and 11 in its place.",
+   "lines": [
+    "Now Helen gives the script the new path, in the folder shop.",
+    "It reads two hundred and thirty-eight requests, and eleven of them are server errors.",
+    "This is four point six percent of this one log.",
+    "Under this line stand the pages: six errors and two errors at the checkout, three at the payment.",
+    "So eight of the eleven are at the checkout. This is the fault that the customer met.",
+    "The last line is a message: the rate is above the limit of one percent."
+   ],
+   "more": {
+    "2": 0.7,
+    "3": 0.4,
+    "4": 0.6
+   }
+  },
+  {
+   "title": "The limit decides",
+   "picture": "A scale from 0 to 6 percent with a needle at 4.6. The limit is a line at 1 percent: the needle is above it, red, card 1 lights up, and the terminal shows echo $? with 1. Then typed: uv run logsum.py shop/access.log --max-error-rate 5. The line moves to 5, the needle does not move, and the scale is green: echo $? shows 0. At “facts” the needle has a mark, at “decision” the line. At the end the line moves back to 1.",
+   "lines": [
+    "Is four point six percent too much? The limit decides it.",
+    "Helen gave no limit, so the normal value of one percent counts. The exit code is one.",
+    "Now she makes a test, and sets the option max error rate to five.",
+    "The same log and the same eleven errors, but the exit code is zero.",
+    "So the numbers in the report are facts, and the limit is a decision of the team.",
+    "A shop with one failure in twenty requests is not good, so the team keeps one percent."
+   ],
+   "more": {
+    "2": 0.5,
+    "4": 0.7,
+    "5": 0.4
+   }
+  },
+  {
+   "title": "An empty log is not good news",
+   "picture": "Two log files beside each other: the full one with 238 lines and an empty one with 0. Over the empty one the words “0 errors of 0 requests” with a green tick, which turns into a red cross at “lie”. Then the terminal: touch empty.log, uv run logsum.py empty.log, output “logsum: no requests in empty.log”, echo $?, output 2. Card 2 lights up.",
+   "lines": [
+    "One more zero can lie. The file is there, but it is empty.",
+    "Zero errors in zero requests: this looks like a perfect morning.",
+    "But the shop was open, so its log cannot be empty.",
+    "For this reason, the script also counts the requests that it read.",
+    "Helen makes an empty file with touch, and gives it to the script.",
+    "The message says: no requests. The exit code is two, because the script did no work."
+   ],
+   "more": {
+    "2": 0.5,
+    "4": 0.5
+   }
+  },
+  {
+   "title": "What is JSON?",
+   "picture": "At the left the report for people, at the right the same numbers as JSON, with the real five lines: {, \"requests\": 238, \"server_errors\": 11, \"error_rate\": 4.62, }. At “name” the names get a mark, at “value” the values. Then the terminal: uv run logsum.py shop/access.log --json | jq .server_errors. The upper pipe (standard output) goes into jq, and 11 comes out. The lower pipe with the message “logsum: 4.6% is above the limit of 1.0%” goes past jq to the screen.",
+   "lines": [
+    "A person reads this report. But a program also wants one number from it, for a chart.",
+    "A sentence is hard for a program, because its words and spaces can change.",
+    "JSON is a form of text for data. Each value has a name in front of it.",
+    "With the option json, the script writes the same numbers in this form.",
+    "Then the tool jq reads the JSON. Helen asks for the server errors, and gets one number: eleven.",
+    "This works because only the report goes to jq. The message goes the other way, to her screen."
+   ],
+   "more": {
+    "3": 0.8,
+    "4": 0.5,
+    "5": 0.6
+   }
+  },
+  {
+   "title": "The script in the pipeline",
+   "picture": "The file report.yaml in the editor, with its last two lines marked: “name: Error report” and “run: uv run logsum.py shop/access.log”. At the right the page of a run on GitHub with three steps: checkout, setup-uv, Error report. First the path in the run line is logs/access.log, and the step turns red: “logsum: no such file: logs/access.log”, “Error: Process completed with exit code 2.” Then the path is shop/access.log: the five lines of the report and “exit code 1”. The cards 2 and 1 light up in turn.",
+   "lines": [
+    "Now the script goes back into its pipeline on GitHub. There, it is one step.",
+    "The step has one line: run, with the same command as on the laptop.",
+    "GitHub starts the command, waits for its end, and reads the exit code.",
+    "First, Helen puts the old path in, because she wants to see the failure.",
+    "The step is red: no such file, exit code two. This red step was missing for two weeks.",
+    "Then she writes the correct path. The step is still red, but now with the exit code one.",
+    "The script works, and it tells the truth: the shop has a problem."
+   ],
+   "more": {
+    "3": 0.5,
+    "5": 0.7,
+    "6": 0.5
+   }
+  },
+  {
+   "title": "A pipe can hide the code again",
+   "picture": "The two programs logsum.py and jq with a pipe between them, each with its own exit code under it. With the wrong path: logsum.py gets 2 (red), jq gets 0 (green), and only the last number goes on to the step, which turns green, with a red cross on it. The terminal: uv run logsum.py logs/access.log --json | jq .server_errors, output “logsum: no such file: logs/access.log”, echo $?, output 0. Then set -o pipefail, the same command again, echo $?, output 2, and the step turns red. At the end the line “shell: bash” in report.yaml.",
+   "lines": [
+    "One trap is left: the sign between the script and jq. It is a pipe.",
+    "A pipe connects two programs: what the first one writes, the second one reads.",
+    "But the exit code of a pipe comes only from the last program.",
+    "Helen tries it with the wrong path. The script ends with two, and jq gets no text.",
+    "For jq, this is no fault, so the full line ends with zero. A pipeline shows it in green.",
+    "One setting repairs this: pipefail. Now one failure in the pipe is enough, and the code is two.",
+    "On GitHub, the line shell bash in the step switches it on."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.6,
+    "5": 0.7,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "One run in one picture",
+   "picture": "One drawing that builds from the left to the right. Left: the arguments, file and limit. Middle: logsum.py, which reads the log shop/access.log below it. Right, three ways out, one under the other: standard output with the report to a person and to jq; standard error with the message to Helen; the exit code to the pipeline. The cards 0, 1 and 2 stand at the exit code.",
+   "lines": [
+    "This is one run of the script in one picture.",
+    "The arguments go in: the file, and the limit.",
+    "The report goes out on standard output, for a person or for the next program.",
+    "The message goes out on standard error, for the person who repairs the fault.",
+    "And the exit code goes to the pipeline, which reads nothing else."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.5,
+    "4": 0.5
+   }
+  },
+  {
+   "title": "When is one line enough?",
+   "picture": "Two questions from top to bottom, with the answer at the right. First: “One time, and you read it yourself” with the terminal line awk '$9 >= 500' shop/access.log | wc -l and its output 11, green. Second: “Each day, or for others” with the file logsum.py, its limit, its message and its exit code.",
+   "lines": [
+    "Do you need such a script for each question? Two cases help you.",
+    "You ask one time, and you read the answer yourself.",
+    "Then one line is enough. The tool awk looks at one column, and finds the same eleven errors.",
+    "If the file is not there, you see the message with your own eyes.",
+    "Or a pipeline asks each day, and other people trust the answer.",
+    "Then write a script with a limit, a clear message and an exit code."
+   ],
+   "more": {
+    "3": 0.5
+   }
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns: three things to do (green ticks), three things not to do (red crosses), each with its reason. The last sentence gets a line of its own below the two columns.",
+   "lines": [
+    "Some rules help you with each script.",
+    "Catch an error by its name, because then an unknown error still stops the script.",
+    "Send messages to standard error, because the report must stay clean for the next program.",
+    "Say how much the script read, because zero errors in zero requests is no result.",
+    "Do not write except with pass, because a hidden error looks the same as a success.",
+    "Do not write a zero for a lost file, because nobody can see that it is not true.",
+    "Do not use one number for each failure, because then nobody knows where to look.",
+    "And test the failure too, not only the success."
+   ]
+  },
+  {
+   "title": "That Monday again, and your turn",
+   "picture": "The pipeline page of the opening again. This time the step is red on the first morning, with “no such file” and exit code 2. Then the report with 11 server errors and the 8 at the checkout. Helen, calm. Then the bridge of the opening, small, with its red light. Below two steps for the viewer: “1. Start your script with a wrong path” and “2. echo $?”.",
+   "lines": [
+    "Look at the story of Helen one more time, now with the new script.",
+    "Again the log moves to another folder, but on the next morning the step is red.",
+    "The message names the lost file, so Helen repairs the path on the same day.",
+    "Then the report shows eleven server errors, and the team looks at the checkout.",
+    "A script must say loudly that it failed: a message for people, an exit code for the pipeline.",
+    "Now take one of your own scripts, and start it with a wrong path.",
+    "Then ask for the exit code with echo. If it is zero, your script does not tell the truth."
+   ]
+  }
+ ]
+}

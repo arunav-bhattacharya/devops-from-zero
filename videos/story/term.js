@@ -5,11 +5,12 @@
      commands.txt      each command of the film, with an empty line between two of them. A command can have more lines, with \ at the end, as in the scene.
      python3 redo/tools/zshlines.py videos/story/d38      makes parts-lines.js from it: each line with its colours. A command that is not in the list stops the build.
      k.dir = 'bookshop'      the folder in the prompt, at the beginning of a step
+     k.shell = 'bash'        the word at the right of the bar, for a server or a container. The normal value is zsh, the shell of a Mac
      t.cmd(x, y, w, '$ docker ps', o)      a line that begins with "$ " gets the prompt. Output has no "$ ".
      t.typ('id', x, y, w, '$ docker build .', o, at, ms)      a command that is typed. Only at a few good places, where the voice introduces an important command; 42 to 48 ms for a letter; it ends before the voice
                        speaks about the result, and nothing waits for it. The step gives its drawing through k.typed({ s: s, dy: 0, go: go }, number of its sentences). */
 (function () {
-  var k = KIT, t = k.work, LINES = k.LINES = {}, cmd = k.cmd, term = k.term; k.dir = '~';
+  var k = KIT, t = k.work, LINES = k.LINES = {}, cmd = k.cmd, term = k.term; k.dir = '~'; k.shell = 'zsh';
   var PROMPT = function () { return '<tspan fill="#3FD36B" font-weight="700">➜</tspan>  ' + (k.dir ? '<tspan fill="#3CCFE0">' + k.dir + '</tspan> ' : ''); };
   k.cmd = function (x, y, w, t, bad) {
     if (/^\$ /.test(t) && !LINES[t]) throw new Error('no colours for the command: ' + t);
@@ -31,6 +32,6 @@
       var end = l.at + l.n * l.ms, st = 'steps(' + l.n + ',end)', W = 12 * l.n; k.fly(l.id, mv, [[0, [-W - 4, 0], 1], [l.at, [-W, 0], 1, st], [end, [0, 0], 1]]); k.fly(l.id + 'k', mv, [[0, [0, 0], 1], [l.at, [0, 0], 1, st], [end, [W, 0], 1], [end + l.hold, [W, 0], 1], [end + l.hold + 30, [W, 0], 0]]); }); }; })(i, go[i]);
     d.go = go; return d;
   };
-  k.term = function (x, y, w, h, title) { return term(x, y, w, h, title).replace('fill="#000"', 'fill="#15171A"') + '<text class="onb k" x="' + (x + w - 22) + '" y="' + (y + 28.4) + '" text-anchor="end">zsh</text>'; };
+  k.term = function (x, y, w, h, title) { return term(x, y, w, h, title).replace('fill="#000"', 'fill="#15171A"') + '<text class="onb k" x="' + (x + w - 22) + '" y="' + (y + 28.4) + '" text-anchor="end">' + k.shell + '</text>'; };
   var st = document.createElement('style'); st.textContent = 'text.mono.term{fill:#E9EBEE}.hl.hterm{fill:#2D3744}.part .hl.bar.hterm{fill:#3CCFE0}'; document.head.appendChild(st);
 })();

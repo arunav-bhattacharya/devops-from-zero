@@ -1,0 +1,182 @@
+== 1-silent.py
+$ uv run logsum.py
+server errors: 0
+[exit code 0]
+
+$ ls logs/access.log
+ls: logs/access.log: No such file or directory
+[exit code 1]
+
+== 2-crash.py
+$ uv run logsum.py
+Traceback (most recent call last):
+  File "logsum.py", line 2, in <module>
+    with open("logs/access.log") as log:
+         ~~~~^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'logs/access.log'
+[exit code 1]
+
+== 3-named.py
+$ uv run logsum.py
+logsum: no such file: logs/access.log
+[exit code 2]
+
+$ uv run logsum.py > report.txt
+logsum: no such file: logs/access.log
+[exit code 2]
+
+$ cat report.txt
+[exit code 0]
+
+$ wc -c report.txt
+       0 report.txt
+[exit code 0]
+
+$ uv run logsum.py 2> messages.txt
+[exit code 2]
+
+$ cat messages.txt
+logsum: no such file: logs/access.log
+[exit code 0]
+
+== 4-report.py
+$ uv run logsum.py logs/access.log
+logsum: no such file: logs/access.log
+[exit code 2]
+
+$ uv run logsum.py shop/access.log
+logsum: 4.6% is above the limit of 1.0%
+238 requests, 11 server errors (4.6%)
+  6  500 /api/checkout
+  3  502 /api/payments/charge
+  2  504 /api/checkout
+[exit code 1]
+
+$ uv run logsum.py shop/access.log --max-error-rate 5
+238 requests, 11 server errors (4.6%)
+  6  500 /api/checkout
+  3  502 /api/payments/charge
+  2  504 /api/checkout
+[exit code 0]
+
+$ uv run logsum.py shop/access.log > report.txt
+logsum: 4.6% is above the limit of 1.0%
+[exit code 1]
+
+$ cat report.txt
+238 requests, 11 server errors (4.6%)
+  6  500 /api/checkout
+  3  502 /api/payments/charge
+  2  504 /api/checkout
+[exit code 0]
+
+$ touch empty.log
+[exit code 0]
+
+$ uv run logsum.py empty.log
+logsum: no requests in empty.log
+[exit code 2]
+
+$ uv run logsum.py shop/access.log --max-error-rate 5 --json
+{
+  "requests": 238,
+  "server_errors": 11,
+  "error_rate": 4.62
+}
+[exit code 0]
+
+$ uv run logsum.py shop/access.log --max-error-rate 5 --json | jq .server_errors
+11
+[exit code 0]
+
+$ uv run logsum.py shop/access.log --json | jq .server_errors
+logsum: 4.6% is above the limit of 1.0%
+11
+[exit code 0]
+
+$ uv run logsum.py logs/access.log --json | jq .server_errors
+logsum: no such file: logs/access.log
+[exit code 0]
+
+$ set -o pipefail
+[exit code 0]
+
+$ uv run logsum.py logs/access.log --json | jq .server_errors
+logsum: no such file: logs/access.log
+[exit code 2]
+
+$ set +o pipefail
+[exit code 0]
+
+$ uv run logsum.py
+usage: logsum [-h] [--max-error-rate PCT] [--json] file
+logsum: error: the following arguments are required: file
+[exit code 2]
+
+$ uv run logsum.py --help
+usage: logsum [-h] [--max-error-rate PCT] [--json] file
+
+Count the server errors in an access log.
+
+positional arguments:
+  file                  the access log
+
+options:
+  -h, --help            show this help message and exit
+  --max-error-rate PCT  the limit in percent (default 1.0)
+  --json                write the report as JSON
+[exit code 0]
+
+$ uv run logsum.py shop/access.log --max-error-rate five
+usage: logsum [-h] [--max-error-rate PCT] [--json] file
+logsum: error: argument --max-error-rate: invalid float value: 'five'
+[exit code 2]
+
+$ uv run nofile.py
+error: Failed to spawn: nofile.py
+  cause: No such file or directory (os error 2)
+[exit code 2]
+
+$ awk '$9 >= 500' shop/access.log | wc -l
+      11
+[exit code 0]
+
+$ awk '$9 >= 500' logs/access.log | wc -l
+awk: can't open file logs/access.log
+ source line number 1
+       0
+[exit code 0]
+
+$ awk '$9 >= 500 {print $9, $7}' shop/access.log | sort | uniq -c | sort -rn
+   6 500 /api/checkout
+   3 502 /api/payments/charge
+   2 504 /api/checkout
+[exit code 0]
+
+$ grep -c " 50[0-9] " shop/access.log
+11
+[exit code 0]
+
+$ uv run logsum.py mixed.log --max-error-rate 5
+logsum: skipped lines that are not requests: 1
+238 requests, 11 server errors (4.6%)
+  6  500 /api/checkout
+  3  502 /api/payments/charge
+  2  504 /api/checkout
+[exit code 0]
+
+$ mkdir -p locked; cp shop/access.log locked/a.log; chmod 000 locked/a.log; uv run logsum.py locked/a.log
+Traceback (most recent call last):
+  File "logsum.py", line 81, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "logsum.py", line 50, in main
+    requests, skipped, errors = read_log(args.file)
+                                ~~~~~~~~^^^^^^^^^^^
+  File "logsum.py", line 21, in read_log
+    with open(path, encoding="utf-8", errors="replace") as log:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: 'locked/a.log'
+[exit code 1]
+
+(uv 0.13.15 with Python 3.13.15, jq 1.7.1, macOS 27)

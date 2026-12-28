@@ -1,0 +1,58 @@
+--- bash -e  <<  uv run logsum.py shop/access.log --max-error-rate 5
+238 requests, 11 server errors (4.6%)
+  6  500 /api/checkout
+  3  502 /api/payments/charge
+  2  504 /api/checkout
+exit code 0
+--- bash --noprofile --norc -eo pipefail  <<  uv run logsum.py shop/access.log --max-error-rate 5
+238 requests, 11 server errors (4.6%)
+  6  500 /api/checkout
+  3  502 /api/payments/charge
+  2  504 /api/checkout
+exit code 0
+
+--- bash -e  <<  uv run logsum.py shop/access.log
+logsum: 4.6% is above the limit of 1.0%
+238 requests, 11 server errors (4.6%)
+  6  500 /api/checkout
+  3  502 /api/payments/charge
+  2  504 /api/checkout
+exit code 1
+--- bash --noprofile --norc -eo pipefail  <<  uv run logsum.py shop/access.log
+logsum: 4.6% is above the limit of 1.0%
+238 requests, 11 server errors (4.6%)
+  6  500 /api/checkout
+  3  502 /api/payments/charge
+  2  504 /api/checkout
+exit code 1
+
+--- bash -e  <<  uv run logsum.py logs/access.log
+logsum: no such file: logs/access.log
+exit code 2
+--- bash --noprofile --norc -eo pipefail  <<  uv run logsum.py logs/access.log
+logsum: no such file: logs/access.log
+exit code 2
+
+--- bash -e  <<  uv run logsum.py logs/access.log --json | jq .server_errors
+logsum: no such file: logs/access.log
+exit code 0
+--- bash --noprofile --norc -eo pipefail  <<  uv run logsum.py logs/access.log --json | jq .server_errors
+logsum: no such file: logs/access.log
+exit code 2
+
+--- bash -e  <<  uv run logsum.py shop/access.log --json | jq .server_errors
+logsum: 4.6% is above the limit of 1.0%
+11
+exit code 0
+--- bash --noprofile --norc -eo pipefail  <<  uv run logsum.py shop/access.log --json | jq .server_errors
+logsum: 4.6% is above the limit of 1.0%
+11
+exit code 1
+
+--- bash -e  <<  uv run logsum.py
+server errors: 0
+exit code 0
+--- bash --noprofile --norc -eo pipefail  <<  uv run logsum.py
+server errors: 0
+exit code 0
+

@@ -35,7 +35,7 @@ ALIAS = {"sh": "bash", "shell": "bash", "console": "bash", "kt": "kotlin", "kts"
 # A terminal has the default theme of oh-my-zsh, robbyrussell: a green arrow (red after a command that failed), the folder in cyan, git:(branch) in blue and red. The commands have
 # one plain colour, because the theme does not colour them. A box in bash is a terminal, and a listing in text whose lines begin with "$ " too. site/form.css draws the prompt
 # (::before), so it never gets into a copied text. The folder and the branch: "terminal" in course.json; "terminal" in the record of a lesson wins.
-TERM = {"dir": "~", "branch": ""}
+TERM = {"dir": "~", "branch": "", "shell": "zsh"}      # shell: the word at the right of the bar. A lesson on a server says bash: "terminal": {"dir": ..., "shell": "bash"}
 
 
 def is_term(lang, src):
@@ -123,7 +123,7 @@ def md(text):
     def pre(lang, code, info=""):
         info = (info or "").strip(); info = "" if info == "solo" else info
         if is_term(lang, code):
-            return f'<div class="codebox"><div class="bar"><span class="nm">Terminal</span><span class="label">zsh</span></div><pre><code>{term(code)}</code></pre></div>'
+            return f'<div class="codebox"><div class="bar"><span class="nm">Terminal</span><span class="label">{html.escape(TERM["shell"])}</span></div><pre><code>{term(code)}</code></pre></div>'
         if info or (lang or "text") not in ("text", "txt", "java", "kotlin"):
             return isle(lang, code, info)
         return f'<pre class="code" data-lang="{html.escape(lang or "text")}"><code>{hl(lang, code)}</code></pre>'
@@ -183,13 +183,15 @@ def code(c):
         return {"lang": "md", "html": md(c["src"])}
     out = {"lang": c.get("lang", "text"), "title": c.get("title", ""), "html": hl(c.get("lang"), c["src"]),
            "run": c.get("run", ""), "file": c.get("file", "")}
+    if TERM["shell"] != "zsh":
+        out["shell"] = TERM["shell"]
     if c.get("alt"):
         out["alt"] = code(c["alt"])
     return out
 
 
 def lesson(L, n, track):
-    home = {"dir": "~", "branch": "", **CFG.get("terminal", {}), **L.get("terminal", {})}
+    home = {"dir": "~", "branch": "", "shell": "zsh", **CFG.get("terminal", {}), **L.get("terminal", {})}
     secs = []
     for s in L.get("sections", []):
         TERM.update({**home, **s.get("terminal", {})})      # a part can work in its own folder
@@ -530,7 +532,7 @@ def page(course, mode, data=None):
 CORE = {"id", "track", "n", "title", "ready", "minutes", "goal", "lead", "quiz", "terms", "vid", "listen"}
 
 
-SKIP_KEYS = {"svg", "phone", "spot", "src", "url", "poster", "vtt", "voices", "sim", "secs", "lang", "answer", "from", "id", "track", "n", "ready", "minutes", "still", "film", "voice", "listen", "slug"}
+SKIP_KEYS = {"shell", "svg", "phone", "spot", "src", "url", "poster", "vtt", "voices", "sim", "secs", "lang", "answer", "from", "id", "track", "n", "ready", "minutes", "still", "film", "voice", "listen", "slug"}
 
 
 def plain(x):

@@ -1,0 +1,1817 @@
+{
+ "id": "d20",
+ "format": 2,
+ "title": "Where the data of a container lives",
+ "minutes": 85,
+ "film": "d20-concept",
+ "terminal": {
+  "dir": "nailbox",
+  "branch": ""
+ },
+ "lead": "Adam has a small online shop, Nailbox. Its first update works, and 1,042 orders are gone. They were in a file in the old container. Nina, who wrote the shop, wants the next update to keep them.",
+ "goal": "By the end, you can keep data in a volume, connect two containers by name, replace each of them, and get a backup back.",
+ "before": [
+  {
+   "id": "d17",
+   "idea": "`docker run` starts a container from an image, and `docker rm` removes it."
+  },
+  {
+   "id": "d18",
+   "idea": "An image is a stack of read-only layers, and many containers can use the same image."
+  },
+  {
+   "id": "d10",
+   "idea": "A program on a network has an address and a port, and DNS turns a name into an address."
+  }
+ ],
+ "warmup": {
+  "q": "A container writes orders to a file. You run `docker restart`, and later `docker rm -f` and `docker run` with the same name and image. When is the file gone?",
+  "options": [
+   "After the restart",
+   "After the remove and the new start",
+   "After each of the two",
+   "Never, because the name is the same"
+  ],
+  "answer": 1,
+  "why": "A restart starts the same container again, with its files. A remove deletes its writable layer. The new container has the same name, but it starts empty. The part \"Restart is not remove\" has the test."
+ },
+ "sections": [
+  {
+   "h": "Restart is not remove",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "4.96",
+   "body": "`docker restart` keeps the files of a container. `docker rm` deletes them, and an update always needs a remove.\n\nNailbox keeps its orders in the file `/app/orders.txt`. No setting tells Docker about this file. We saved order 1042, and then we tried each command:\n\n| Command | The container after it | The order |\n|---|---|---|\n| `docker restart nailbox` | The same one | It is there |\n| `docker stop nailbox`, then `docker start nailbox` | The same one | It is there |\n| `docker rm -f nailbox`, then `docker run ...` | A new one, with the same name | It is gone |\n\nThe name deceives you. After the last line, `docker ps` shows a container with the name `nailbox`, as before. But its ID is different, and it is empty:\n\n```text\n$ curl localhost:8000/orders\nno orders\n```\n\nWhy does an update need a remove? A container belongs to one image, and you cannot give it a different one. So each new version is a new container. These actions also replace the container:\n\n- You change a port, a variable or a mount.\n- `docker compose up` finds a new image or a new setting.\n- You start a container with `--rm`, and it stops.\n\nA test with a restart does not find this fault. Test with a remove, before the first customer comes.",
+   "try": {
+    "title": "Lose an order",
+    "minutes": 6,
+    "steps": [
+     "Open a terminal in the folder `labs/nailbox`. Run the first two lines of the box: they make the image and start the shop.",
+     "Run the next line. It saves one order.",
+     "Restart the container, and ask for the list.",
+     "Replace the container with the next two lines.",
+     "Run the last line, and compare the two lists."
+    ],
+    "expect": "After the restart: `1042 hammer`. After the replacement: `no orders`. If `curl` shows an error directly after a start, wait one second and run it again.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker build -t nailbox:1.0 .\ndocker run -d --name nailbox -p 8000:8000 nailbox:1.0\ncurl -d \"1042 hammer\" localhost:8000/orders\ndocker restart nailbox\ncurl localhost:8000/orders\ndocker rm -f nailbox\ndocker run -d --name nailbox -p 8000:8000 nailbox:1.0\ncurl localhost:8000/orders"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
+   "q": "Why did the orders of Adam survive each restart, and not the first update?",
+   "next": "Where was the file, and can you save it before the container goes?",
+   "refs": [
+    {
+     "title": "Docker: storage, and the writable layer",
+     "url": "https://docs.docker.com/engine/storage/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "What only the container has",
+   "steps": [
+    5,
+    7
+   ],
+   "still": "7.96",
+   "body": "`docker diff` shows each file that a container added, changed or deleted after its start. Use it on a container before you remove it.\n\n```text\n$ docker diff nailbox\nC /app\nA /app/orders.txt\n```\n\n`A` means added, `C` means changed, and `D` means deleted. The folder `/app` changed because a file came into it.\n\nThese files are in the writable layer. The layers of the image are below it, and they are read-only. We started two containers from the image `nailbox:1.0`, and sent an order to one of them:\n\n| | Container `nailbox` | Container `try` |\n|---|---|---|\n| Layers of the image | The same 8 layers | The same 8 layers |\n| `docker diff` | `/app/orders.txt` | Nothing |\n| Size of the writable layer | 12 bytes | 0 bytes |\n\nThe 12 bytes are the line `1042 hammer` and its line end. The image has 151 MB, but the two containers share it on the disk.\n\nDo you have a container with data in its writable layer now? Copy the data out while the container exists. `docker cp` also works with a stopped container:\n\n```bash\ndocker cp nailbox:/app/orders.txt .\n```\n\nAfter `docker rm`, no command of Docker gets the file back.",
+   "try": {
+    "title": "Save the file before the container goes",
+    "minutes": 4,
+    "steps": [
+     "Run the first line of the box. The shop of the first box gets a new order.",
+     "Run `docker diff`, and find the file with the orders.",
+     "Copy the file into your folder, and print it.",
+     "Remove the container. The file in your folder stays."
+    ],
+    "expect": "`docker diff` prints `C /app` and `A /app/orders.txt`. The file has one line: `1042 hammer`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "curl -d \"1042 hammer\" localhost:8000/orders\ndocker diff nailbox\ndocker cp nailbox:/app/orders.txt .\ncat orders.txt\ndocker rm -f nailbox"
+    }
+   },
+   "no_figure": "The film shows the layers. The table compares two containers.",
+   "q": "Where was the file, and can you save it before the container goes?",
+   "next": "Which place lives longer than the container?",
+   "refs": [
+    {
+     "title": "Docker: images, containers and layers",
+     "url": "https://docs.docker.com/engine/storage/drivers/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A volume and its mount",
+   "steps": [
+    8,
+    10
+   ],
+   "still": "10.96",
+   "body": "A volume is storage that Docker keeps outside of all containers. A mount gives it a folder in one container. The option `-v` makes the two together:\n\n```text\n-v nailbox-data:/data\n```\n\nThe left side is the name of the volume. The right side is the folder in the container. If the app writes to a different folder, the volume stays empty, and you get no error.\n\nYou can see the mount from outside. This is a part of the output:\n\n```text\n$ docker inspect redis --format '{{json .Mounts}}'\n[{\"Type\":\"volume\",\"Name\":\"nailbox-data\", ... \"Destination\":\"/data\", ...}]\n```\n\nSome facts save you an hour:\n\n- `docker run` makes a volume that does not exist, with no question. So a wrong letter in the name gives you an empty volume.\n- An empty volume gets the files that the image has in this folder. A volume with files hides them.\n- `docker volume rm` refuses while a container uses the volume, also a stopped one: `volume is in use`.\n- On a Mac, the path of `docker volume inspect` is in the Linux machine of Docker Desktop. You do not find it in the Finder.\n\nSome images ask for a volume themselves. `postgres:18` does this. If you give no name, Docker makes an anonymous volume with a name of 64 characters. In our run, it stayed after `docker rm -f`, and `docker rm -f -v` deleted it. `redis:8.10.3` asks for nothing, so its data is in the writable layer.\n\nRedis has one more trap. With its standard settings, it keeps new orders in memory and writes them to the disk later. We saved an order and ran `docker rm -f redis`. The order was gone, although there was a volume. The option `--appendonly yes` writes each change to a file in `/data`.",
+   "try": {
+    "title": "Give the shop a volume, then a wrong one",
+    "minutes": 6,
+    "steps": [
+     "Run the first two lines of the box. The shop now writes its file to `/data`, and a volume is there.",
+     "Replace the container, and ask for the list. The order is there.",
+     "Replace the container again. This time, the name of the volume is wrong by one letter.",
+     "Ask for the list, and look at the volumes.",
+     "Run the last two lines. They remove the container and the two volumes."
+    ],
+    "expect": "First `1042 hammer`. With the wrong name: `no orders`, and no error. The list of volumes shows `nailbox-file` and `nailbox-fil`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker run -d --name nailbox -p 8000:8000 -v nailbox-file:/data -e ORDERS_FILE=/data/orders.txt nailbox:1.0\ncurl -d \"1042 hammer\" localhost:8000/orders\ndocker rm -f nailbox\ndocker run -d --name nailbox -p 8000:8000 -v nailbox-file:/data -e ORDERS_FILE=/data/orders.txt nailbox:1.0\ncurl localhost:8000/orders\ndocker rm -f nailbox\ndocker run -d --name nailbox -p 8000:8000 -v nailbox-fil:/data -e ORDERS_FILE=/data/orders.txt nailbox:1.0\ncurl localhost:8000/orders\ndocker volume ls --filter name=nailbox\ndocker rm -f nailbox\ndocker volume rm nailbox-file nailbox-fil"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
+   "q": "Which place lives longer than the container?",
+   "next": "The database is in a container of its own. How does the shop find it?",
+   "refs": [
+    {
+     "title": "Docker: volumes",
+     "url": "https://docs.docker.com/engine/storage/volumes/",
+     "kind": "docs"
+    },
+    {
+     "title": "Redis: persistence",
+     "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Two containers, one network",
+   "steps": [
+    11,
+    14
+   ],
+   "still": "14.96",
+   "body": "Make one network for each app, and use the name of the container as the address.\n\nEach container has its own `localhost`. We started Redis and tried Nailbox in three ways. The variable `REDIS_HOST` gives it the address of the database:\n\n| Network | `REDIS_HOST` | Answer when we ask for the list |\n|---|---|---|\n| Default network | `localhost` | `no database at localhost` |\n| Default network | `redis` | `no database at redis` |\n| `nailbox-net` | `redis` | `no orders`: the database answers, and it is empty |\n\nThe default network has the name `bridge`. A container goes there if you do not use `--network`. Containers on it reach each other only by address, not by name.\n\nIn a network that you make, Docker runs a small DNS server for the containers. It has the address `127.0.0.11`, and it knows the name of each container on this network:\n\n```text\n$ docker exec nailbox grep nameserver /etc/resolv.conf\nnameserver 127.0.0.11\n```\n\nYou do not have to start a container again to put it into a network. `docker network connect nailbox-net redis` does it while Redis runs.\n\nWhich ports must you open? Only the port for people:\n\n- `-p 8000:8000` opens Nailbox for your computer.\n- Redis has no `-p`. Nailbox reaches its port 6379 in the network, and nobody outside does.\n\nThis is also a protection. This Redis has no password, so an open port gives each person on your network all orders.",
+   "try": {
+    "title": "Connect the shop and its database",
+    "minutes": 6,
+    "steps": [
+     "Run the first three lines of the box. They make the volume and the network, and start Redis.",
+     "Start the shop with the address `localhost`, and ask for the list.",
+     "Remove the shop. Start it again in the network, with the address `redis`.",
+     "Ask for the list again."
+    ],
+    "expect": "With `localhost`: `no database at localhost`. With the name: `no orders`. The first `docker run` with Redis is slower if Docker must get the image.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker volume create nailbox-data\ndocker network create nailbox-net\ndocker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes\ndocker run -d --name nailbox --network nailbox-net -p 8000:8000 -e REDIS_HOST=localhost nailbox:1.0\ncurl localhost:8000/orders\ndocker rm -f nailbox\ndocker run -d --name nailbox --network nailbox-net -p 8000:8000 -e REDIS_HOST=redis nailbox:1.0\ncurl localhost:8000/orders"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
+   "q": "The database is in a container of its own. How does the shop find it?",
+   "next": "What does the shop see when the database container is replaced?",
+   "refs": [
+    {
+     "title": "Docker: bridge networks",
+     "url": "https://docs.docker.com/engine/network/drivers/bridge/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Replace the database",
+   "steps": [
+    15,
+    17
+   ],
+   "still": "17.96",
+   "body": "You can replace the database container in seconds, because three things stay: the volume, the network and the name.\n\nThis is the test of the film. Between the two commands, the shop has no database:\n\n```text\n$ docker rm -f redis\nredis\n$ curl localhost:8000/orders\nno database at redis\n$ docker run -d --name redis \\\n    --network nailbox-net \\\n    -v nailbox-data:/data redis:8.10.3 \\\n    redis-server --appendonly yes\n1e330443c6918b49378cd237a51bdd56987cf7e44064fc313b5cf7a9c2304879\n$ curl localhost:8000/orders\n1042 hammer\n```\n\nEach part of the long command has one job:\n\n| Part | Without it |\n|---|---|\n| `--name redis` | Nailbox does not find the database |\n| `--network nailbox-net` | The name does not work |\n| `-v nailbox-data:/data` | The database is new and empty |\n| `--appendonly yes` | A sudden stop can lose the newest orders |\n\nAn app must also help. Nailbox opens a new connection for each request, so it asks for the name each time. An app that keeps the first address for hours does not find the new container.\n\nDo not give one volume to two databases at the same time. The two programs write to the same files, and they do not know about each other. Remove the old container first, then start the new one.",
+   "figure": {
+    "title": "The name stays, and the address changes",
+    "lead": "Time goes from the top to the bottom. A solid arrow is a question or an order. A dashed arrow is the answer.",
+    "svg": "<svg viewBox=\"0 0 700 347\" role=\"img\" aria-label=\"Nailbox asks Docker for the name redis and gets the address 172.24.0.2. It sends the order there. Then a new Redis replaces the old one. Nailbox asks again, gets the address 172.24.0.4, and finds the same order.\"><line class=\"axis\" x1=\"116.667\" y1=\"46\" x2=\"116.667\" y2=\"343\"/><line class=\"axis\" x1=\"350\" y1=\"46\" x2=\"350\" y2=\"121\"/><line class=\"axis\" x1=\"350\" y1=\"141\" x2=\"350\" y2=\"276\"/><line class=\"axis\" x1=\"350\" y1=\"296\" x2=\"350\" y2=\"308\"/><line class=\"axis\" x1=\"350\" y1=\"328\" x2=\"350\" y2=\"343\"/><line class=\"axis\" x1=\"583.333\" y1=\"46\" x2=\"583.333\" y2=\"156\"/><line class=\"axis\" x1=\"583.333\" y1=\"186\" x2=\"583.333\" y2=\"343\"/><rect class=\"card sky\" x=\"12\" y=\"8\" width=\"209.333\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"116.667\" y=\"31.5\" text-anchor=\"middle\">Nailbox</text><rect class=\"card stone\" x=\"245.333\" y=\"8\" width=\"209.333\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"350\" y=\"31.5\" text-anchor=\"middle\">Docker, list of names</text><rect class=\"card mint\" x=\"478.667\" y=\"8\" width=\"209.333\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"583.333\" y=\"31.5\" text-anchor=\"middle\">Redis</text><text class=\"cap\" x=\"233.333\" y=\"71\" text-anchor=\"middle\">where is redis?</text><line class=\"ln\" x1=\"119.667\" y1=\"79\" x2=\"346\" y2=\"79\"/><path class=\"ah\" d=\"M346 79L338.0 75.4L338.0 82.6Z\"/><text class=\"cap\" x=\"233.333\" y=\"103\" text-anchor=\"middle\">172.24.0.2</text><line class=\"ln-r\" x1=\"347\" y1=\"111\" x2=\"120.667\" y2=\"111\"/><path class=\"ah\" d=\"M120.667 111L128.7 114.6L128.7 107.4Z\"/><text class=\"cap\" x=\"350\" y=\"135\" text-anchor=\"middle\">save 1042 hammer</text><line class=\"ln\" x1=\"119.667\" y1=\"143\" x2=\"579.333\" y2=\"143\"/><path class=\"ah\" d=\"M579.333 143L571.3 139.4L571.3 146.6Z\"/><rect class=\"card mint\" x=\"445.125\" y=\"156\" width=\"250.875\" height=\"30\" rx=\"6\"/><text class=\"lbl\" x=\"570.562\" y=\"175.5\" text-anchor=\"middle\">a new container replaces it</text><text class=\"cap\" x=\"233.333\" y=\"211\" text-anchor=\"middle\">where is redis?</text><line class=\"ln\" x1=\"119.667\" y1=\"219\" x2=\"346\" y2=\"219\"/><path class=\"ah\" d=\"M346 219L338.0 215.4L338.0 222.6Z\"/><rect class=\"card acc\" x=\"181.208\" y=\"230\" width=\"104.25\" height=\"28\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"233.333\" y=\"248.5\" text-anchor=\"middle\">172.24.0.4</text><line class=\"ln-r\" x1=\"347\" y1=\"266\" x2=\"120.667\" y2=\"266\"/><path class=\"ah\" d=\"M120.667 266L128.7 269.6L128.7 262.4Z\"/><text class=\"cap\" x=\"350\" y=\"290\" text-anchor=\"middle\">list the orders</text><line class=\"ln\" x1=\"119.667\" y1=\"298\" x2=\"579.333\" y2=\"298\"/><path class=\"ah\" d=\"M579.333 298L571.3 294.4L571.3 301.6Z\"/><text class=\"cap\" x=\"350\" y=\"322\" text-anchor=\"middle\">1042 hammer</text><line class=\"ln-r\" x1=\"580.333\" y1=\"330\" x2=\"120.667\" y2=\"330\"/><path class=\"ah\" d=\"M120.667 330L128.7 333.6L128.7 326.4Z\"/></svg>",
+    "phone": "<svg viewBox=\"0 0 340 347\" role=\"img\" aria-label=\"Nailbox asks Docker for the name redis and gets the address 172.24.0.2. It sends the order there. Then a new Redis replaces the old one. Nailbox asks again, gets the address 172.24.0.4, and finds the same order.\"><line class=\"axis\" x1=\"56.6667\" y1=\"46\" x2=\"56.6667\" y2=\"343\"/><line class=\"axis\" x1=\"170\" y1=\"46\" x2=\"170\" y2=\"121\"/><line class=\"axis\" x1=\"170\" y1=\"141\" x2=\"170\" y2=\"276\"/><line class=\"axis\" x1=\"170\" y1=\"296\" x2=\"170\" y2=\"308\"/><line class=\"axis\" x1=\"170\" y1=\"328\" x2=\"170\" y2=\"343\"/><line class=\"axis\" x1=\"283.333\" y1=\"46\" x2=\"283.333\" y2=\"156\"/><line class=\"axis\" x1=\"283.333\" y1=\"186\" x2=\"283.333\" y2=\"343\"/><rect class=\"card sky\" x=\"3.5\" y=\"8\" width=\"106.333\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"56.6667\" y=\"31.5\" text-anchor=\"middle\">Nailbox</text><rect class=\"card stone\" x=\"116.833\" y=\"8\" width=\"106.333\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"170\" y=\"31.5\" text-anchor=\"middle\">Docker</text><rect class=\"card mint\" x=\"230.167\" y=\"8\" width=\"106.333\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"283.333\" y=\"31.5\" text-anchor=\"middle\">Redis</text><text class=\"cap\" x=\"113.333\" y=\"71\" text-anchor=\"middle\">redis?</text><line class=\"ln\" x1=\"59.6667\" y1=\"79\" x2=\"166\" y2=\"79\"/><path class=\"ah\" d=\"M166 79L158.0 75.4L158.0 82.6Z\"/><text class=\"cap\" x=\"113.333\" y=\"103\" text-anchor=\"middle\">172.24.0.2</text><line class=\"ln-r\" x1=\"167\" y1=\"111\" x2=\"60.6667\" y2=\"111\"/><path class=\"ah\" d=\"M60.6667 111L68.7 114.6L68.7 107.4Z\"/><text class=\"cap\" x=\"170\" y=\"135\" text-anchor=\"middle\">save 1042 hammer</text><line class=\"ln\" x1=\"59.6667\" y1=\"143\" x2=\"279.333\" y2=\"143\"/><path class=\"ah\" d=\"M279.333 143L271.3 139.4L271.3 146.6Z\"/><rect class=\"card mint\" x=\"205.875\" y=\"156\" width=\"130.125\" height=\"30\" rx=\"6\"/><text class=\"lbl\" x=\"270.938\" y=\"175.5\" text-anchor=\"middle\">new container</text><text class=\"cap\" x=\"113.333\" y=\"211\" text-anchor=\"middle\">redis?</text><line class=\"ln\" x1=\"59.6667\" y1=\"219\" x2=\"166\" y2=\"219\"/><path class=\"ah\" d=\"M166 219L158.0 215.4L158.0 222.6Z\"/><rect class=\"card acc\" x=\"61.2083\" y=\"230\" width=\"104.25\" height=\"28\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"113.333\" y=\"248.5\" text-anchor=\"middle\">172.24.0.4</text><line class=\"ln-r\" x1=\"167\" y1=\"266\" x2=\"60.6667\" y2=\"266\"/><path class=\"ah\" d=\"M60.6667 266L68.7 269.6L68.7 262.4Z\"/><text class=\"cap\" x=\"170\" y=\"290\" text-anchor=\"middle\">list the orders</text><line class=\"ln\" x1=\"59.6667\" y1=\"298\" x2=\"279.333\" y2=\"298\"/><path class=\"ah\" d=\"M279.333 298L271.3 294.4L271.3 301.6Z\"/><text class=\"cap\" x=\"170\" y=\"322\" text-anchor=\"middle\">1042 hammer</text><line class=\"ln-r\" x1=\"280.333\" y1=\"330\" x2=\"60.6667\" y2=\"330\"/><path class=\"ah\" d=\"M60.6667 330L68.7 333.6L68.7 326.4Z\"/></svg>",
+    "caption": "The addresses are from one run on the test Mac. A different container took the free address first, so the new Redis got the next one."
+   },
+   "try": {
+    "title": "Replace the database",
+    "minutes": 4,
+    "steps": [
+     "Save order 1042 with the first line of the box.",
+     "Remove the container of the database, and ask for the list.",
+     "Start a new Redis with the same volume, network and name.",
+     "Ask for the list again. You did not touch the shop."
+    ],
+    "expect": "First `no database at redis`. After the new start: `1042 hammer`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "curl -d \"1042 hammer\" localhost:8000/orders\ndocker rm -f redis\ncurl localhost:8000/orders\ndocker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes\ncurl localhost:8000/orders"
+    }
+   },
+   "q": "What does the shop see when the database container is replaced?",
+   "next": "The volume survives the container. What survives the disk?",
+   "refs": [
+    {
+     "title": "Docker: networks and names",
+     "url": "https://docs.docker.com/engine/network/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A volume is not a backup",
+   "steps": [
+    18,
+    19
+   ],
+   "still": "19.96",
+   "body": "Pack the volume into one file, copy the file to a different computer, and unpack it one time as a test.\n\nDocker has no command `docker volume backup`. You use a helper container: it mounts the volume, does one job, and goes away because of `--rm`. The image `redis:8.10.3` has the program `tar`, and it is on your computer already.\n\n```bash\ndocker run --rm \\\n    -v nailbox-data:/data:ro \\\n    -v \"$PWD\":/backup redis:8.10.3 \\\n    tar czf /backup/orders.tgz -C /data .\n```\n\nThe command has two mounts of two kinds:\n\n| Mount | Kind | Job |\n|---|---|---|\n| `nailbox-data:/data:ro` | Volume, read-only | The data to pack |\n| `\"$PWD\":/backup` | Bind mount: your folder of now | The place for the file |\n\nA name on the left side means a volume. A path on the left side means a bind mount.\n\nStop the database before you pack. If it writes at the same moment, the file can have one half of a change. Our file had 529 bytes, with one order in it.\n\nThe way back is the same command with `tar xzf`, into an empty volume. We removed the container and the volume, unpacked the file into a new volume, and started Redis. The list showed `1042 hammer` again.\n\nA shop that cannot stop needs a different way. Databases have their own backup programs, such as `pg_dump` for Postgres, and they work while the database runs.",
+   "try": {
+    "title": "Pack the volume, lose it, get it back",
+    "minutes": 8,
+    "steps": [
+     "Stop Redis, and pack the volume with the second line of the box. It writes `orders.tgz` into your folder.",
+     "Look into the file with `tar tzf`.",
+     "Remove the container and the volume. Now Docker has no order.",
+     "Make a new volume, and unpack the file into it.",
+     "Start Redis, and ask for the list."
+    ],
+    "expect": "`tar tzf` shows the folder `appendonlydir` with three files. The last line shows `1042 hammer`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker stop redis\ndocker run --rm -v nailbox-data:/data:ro -v \"$PWD\":/backup redis:8.10.3 tar czf /backup/orders.tgz -C /data .\ntar tzf orders.tgz\ndocker rm -f redis\ndocker volume rm nailbox-data\ndocker volume create nailbox-data\ndocker run --rm -v nailbox-data:/data -v \"$PWD\":/backup:ro redis:8.10.3 tar xzf /backup/orders.tgz -C /data\ndocker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8.10.3 redis-server --appendonly yes\ncurl localhost:8000/orders"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
+   "q": "The volume survives the container. What survives the disk?",
+   "next": "Does each app need all this?",
+   "refs": [
+    {
+     "title": "Docker: back up, restore or move a volume",
+     "url": "https://docs.docker.com/engine/storage/volumes/#back-up-restore-or-migrate-data-volumes",
+     "kind": "docs"
+    },
+    {
+     "title": "Docker: bind mounts",
+     "url": "https://docs.docker.com/engine/storage/bind-mounts/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When you need a volume",
+   "steps": [
+    20,
+    23
+   ],
+   "still": "21.96",
+   "body": "An app that writes nothing important needs no volume. For all others, choose the storage by what must stay:\n\n| Storage | Restart | `docker rm` | Use it for |\n|---|---|---|---|\n| Writable layer | Stays | Gone | Files that you can lose |\n| Volume | Stays | Stays | A database, uploads |\n| Bind mount | Stays | Stays | Code that you edit, a backup file |\n| tmpfs, only in memory | Gone | Gone | Short secrets, temporary files |\n\nYou meet this question in four places of your work:\n\n- In a pull request that adds a database to `compose.yaml`. Look for its volume.\n- In the settings of a test pipeline. There, a database with no volume is correct, because each test must start empty.\n- Before each update by hand, with `docker inspect`.\n- In the cleanup of a full disk.\n\nThe last one is dangerous. `docker volume prune -a` deletes each volume that no container uses, also the ones with a name. If you removed a database container to replace it, its volume is on this list.\n\nA volume has one more limit: it belongs to one computer. If the container starts on a different server, the volume there is empty. For this reason, many teams rent a database as a service.",
+   "try": {
+    "title": "Find a container with no mount",
+    "minutes": 3,
+    "steps": [
+     "Run the first line of the box. It shows each container on your computer and its mounts.",
+     "Find the containers with nothing after the name. Does one of them keep data that you need?",
+     "Run the last four lines. They remove all things of the boxes, and the task starts from zero."
+    ],
+    "expect": "`redis: nailbox-data`, and `nailbox:` with nothing after it. For the shop this is correct, because its orders are in Redis.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker ps -a --no-trunc --format '{{.Names}}: {{.Mounts}}'\ndocker rm -f nailbox redis\ndocker volume rm nailbox-data\ndocker network rm nailbox-net\nrm orders.txt orders.tgz"
+    }
+   },
+   "no_figure": "The four kinds of storage have the same properties, so a table says it.",
+   "q": "Does each app need all this?",
+   "next": "You start two containers, a volume and a network with four commands now. Can one file do it? The lesson [One file for all containers](#d21) writes it.",
+   "refs": [
+    {
+     "title": "Docker: tmpfs mounts",
+     "url": "https://docs.docker.com/engine/storage/tmpfs/",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 2,
+ "analogy": "The film compares a container with a locker in a swimming pool, and a volume with a safe at home. This picture stops at one place: the staff of a pool keep lost things for some days. `docker rm` keeps nothing, not for one second.",
+ "in_your_world": "Developers run Postgres in a container on their laptop, with a named volume, so an update of the database keeps their test data. In a pipeline, the same database has no volume, because each run must start empty. In Kubernetes the rule is the same: a Pod is replaced often, so its data is in a volume outside of it.",
+ "mistake": "The usual mistake is a volume on the wrong folder. The container starts, the app works, and the volume stays empty. Write one record, and look at `docker diff`: if your data file is in its list, the file is in the writable layer. Correct the right side of `-v`, and test with a remove.",
+ "compare": {
+  "title": "Which command deletes what?",
+  "head": [
+   "Command",
+   "Writable layer",
+   "Volume with a name",
+   "Volume with no name"
+  ],
+  "rows": [
+   [
+    "`docker restart`",
+    "Stays",
+    "Stays",
+    "Stays"
+   ],
+   [
+    "`docker rm -f`",
+    "Deleted",
+    "Stays",
+    "Stays, and no container uses it"
+   ],
+   [
+    "`docker rm -f -v`",
+    "Deleted",
+    "Stays",
+    "Deleted"
+   ],
+   [
+    "`docker volume rm NAME`",
+    "Stays",
+    "Deleted, if no container uses it",
+    "Deleted, if no container uses it"
+   ]
+  ],
+  "note": "A container with the option `--rm` also deletes its volumes with no name when it stops."
+ },
+ "worked": {
+  "title": "Where does each file land?",
+  "steps": [
+   {
+    "say": "Read four commands, and say for each one if order 1042 lives longer than the container. Nailbox writes to `/app/orders.txt`, if the variable `ORDERS_FILE` gives no other path. This command has no mount. The file lands in the writable layer, and it dies with the container.",
+    "code": "docker run -d --name nailbox nailbox:1.0",
+    "lang": "bash"
+   },
+   {
+    "say": "Now a volume is there, at `/data`. But the app still writes to `/app`. The volume stays empty, and the file dies with the container. No command prints an error.",
+    "code": "docker run -d --name nailbox \\\n    -v nailbox-file:/data nailbox:1.0",
+    "lang": "bash"
+   },
+   {
+    "say": "Here the two sides agree: the volume is at `/data`, and the app writes to `/data/orders.txt`. The file lands in the volume, and it stays.",
+    "code": "docker run -d --name nailbox \\\n    -v nailbox-file:/data \\\n    -e ORDERS_FILE=/data/orders.txt nailbox:1.0",
+    "lang": "bash"
+   },
+   {
+    "say": "The left side is a path now, so this is a bind mount. The file lands in the folder `shop-data` on your computer. It stays, and you can open it with your editor.",
+    "code": "docker run -d --name nailbox \\\n    -v \"$PWD/shop-data\":/data \\\n    -e ORDERS_FILE=/data/orders.txt nailbox:1.0",
+    "lang": "bash"
+   }
+  ]
+ },
+ "lab": {
+  "title": "Do the update of Adam, and keep each order",
+  "minutes": 15,
+  "files": [
+   "labs/nailbox/app.py",
+   "labs/nailbox/Dockerfile"
+  ],
+  "run": "docker run -d --name nailbox -p 8000:8000 nailbox:1.0",
+  "steps": [
+   "Start from the shop of Adam: run the command above in `labs/nailbox`. Send three orders: `1040 saw`, `1041 drill` and `1042 hammer`.",
+   "Make the new version: `docker build --build-arg VERSION=1.1 -t nailbox:1.1 .`",
+   "Save the orders out of the old container, and remove it. Start Redis with a volume and a network.",
+   "Start `nailbox:1.1` in the network, and send each saved order to it.",
+   "Replace each of the two containers one time. Then open `localhost:8000`."
+  ],
+  "hints": [
+   "The orders are in `/app/orders.txt`. `docker cp` copies a file out of a container.",
+   "This line sends each line of the file: `while read -r o; do curl -d \"$o\" localhost:8000/orders; done < orders.txt`",
+   "To clean up, use the last four lines of the box \"Find a container with no mount\"."
+  ],
+  "done_when": "`curl localhost:8000` shows `Nailbox 1.1, orders: 3`, also after you replaced the two containers."
+ },
+ "drill": {
+  "title": "Write the command of the database",
+  "minutes": 4,
+  "prompt": "Close this page. Write the full `docker run` command for a Redis that lives longer than its container, and that the shop finds by name. Write one short reason beside each option. Then compare.",
+  "answer": {
+   "lang": "bash",
+   "src": "docker run -d --name redis \\\n    --network nailbox-net \\\n    -v nailbox-data:/data redis:8.10.3 \\\n    redis-server --appendonly yes\n# --name        the shop finds this name\n# --network     the network in which the name works\n# -v            the volume, at the folder of Redis\n# --appendonly  each change goes to a file in this folder"
+  }
+ },
+ "recap": [
+  "`docker restart` keeps the files of a container, and `docker rm` deletes them.",
+  "The files that an app writes are in the writable layer, which belongs to one container.",
+  "A volume lives outside of all containers, and a mount gives it a folder in one of them.",
+  "In a network that you make, a container finds another one by its name. `localhost` is only the container itself.",
+  "With the same volume, network and name, a new database container continues with the old data.",
+  "A volume is on one disk. Pack it, copy the file to a different computer, and test the way back."
+ ],
+ "quiz": [
+  {
+   "q": "You start a database with `-v shop-data:/data`. It works. After an update, the database is empty, and `docker volume ls` shows `shop-data` and `shopdata`. What occurred?",
+   "options": [
+    "The update deleted the volume",
+    "The new command has a different volume name",
+    "The volume was full",
+    "The two containers used one volume"
+   ],
+   "answer": 1,
+   "why": "Docker makes a volume that does not exist, with no error. The old data is still in `shop-data`. Start the container again with the correct name."
+  },
+  {
+   "q": "A web app and a Postgres run in two containers on one network of your own. The app uses the address `localhost:5432` and finds no database. What do you change?",
+   "options": [
+    "Open port 5432 with `-p`",
+    "Put the two containers on the default network",
+    "Use the name of the Postgres container as the address",
+    "Restart the Postgres container"
+   ],
+   "answer": 2,
+   "why": "In the container of the app, `localhost` is this container. In a network that you make, the name of the container is an address. An open port on your computer does not change that."
+  },
+  {
+   "q": "`docker diff shop` prints `A /app/uploads/cat.jpg`. The photos of the customers are in this folder. What does the output tell you?",
+   "options": [
+    "The photos are in the writable layer, and a remove deletes them",
+    "The photos are safe in a volume",
+    "The photos are a part of the image",
+    "The photos are on your computer in `/app/uploads`"
+   ],
+   "answer": 0,
+   "why": "`docker diff` lists the changes in the writable layer. A file in a volume is not in this list. Copy the photos out with `docker cp`, then give the folder a volume."
+  },
+  {
+   "q": "A teammate says: we need no backup, because all data is in a volume. Which answer is correct?",
+   "options": [
+    "Correct, because a volume lives longer than each container",
+    "Correct, if the volume has a name",
+    "Wrong, because a restart empties a volume",
+    "Wrong, because a dead disk or a wrong delete also takes the volume"
+   ],
+   "answer": 3,
+   "why": "A volume protects data from the end of a container. It is still one copy on one disk. A backup is a second copy on a different computer."
+  },
+  {
+   "q": "You start ten containers from one image of 151 MB, and none of them writes a file. How much more space do the ten containers need on the disk?",
+   "from": "d18",
+   "options": [
+    "About 1,510 MB",
+    "About 151 MB for each running container",
+    "Almost nothing",
+    "It depends on the size of the volume"
+   ],
+   "answer": 2,
+   "why": "All containers share the read-only layers of the image. Each one adds only its own writable layer, and this layer is almost empty here."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Writable layer",
+   "plain": "The thin layer on top of the image, for the files that one container writes. It goes away with the container."
+  },
+  {
+   "term": "Volume",
+   "plain": "Storage that Docker keeps outside of all containers. It stays when a container goes."
+  },
+  {
+   "term": "Mount",
+   "plain": "The connection between a storage outside and a folder in a container."
+  },
+  {
+   "term": "Bind mount",
+   "plain": "A mount of a folder of your own computer."
+  },
+  {
+   "term": "Anonymous volume",
+   "plain": "A volume with no name of yours. Docker gives it a random name of 64 characters."
+  },
+  {
+   "term": "Container network",
+   "plain": "A private network that Docker makes. Containers on it can talk to each other."
+  },
+  {
+   "term": "Name of a container",
+   "plain": "The name from `--name`. In a network that you make, it is also the address."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "docker diff nailbox",
+   "what": "List the files that the container added, changed or deleted."
+  },
+  {
+   "cmd": "docker cp nailbox:/app/orders.txt .",
+   "what": "Copy a file out of a container."
+  },
+  {
+   "cmd": "docker volume create nailbox-data",
+   "what": "Make a volume with a name."
+  },
+  {
+   "cmd": "docker volume ls",
+   "what": "List the volumes on this computer."
+  },
+  {
+   "cmd": "docker volume inspect nailbox-data",
+   "what": "Show when Docker made the volume, and where it is."
+  },
+  {
+   "cmd": "docker inspect redis --format '{{json .Mounts}}'",
+   "what": "Show the mounts of one container."
+  },
+  {
+   "cmd": "docker network create nailbox-net",
+   "what": "Make a network in which names work."
+  },
+  {
+   "cmd": "docker network connect nailbox-net redis",
+   "what": "Put a container that runs into a network."
+  },
+  {
+   "cmd": "docker network inspect nailbox-net",
+   "what": "Show the containers on a network and their addresses."
+  },
+  {
+   "cmd": "docker volume rm nailbox-data",
+   "what": "Delete a volume and all its data."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate says: \"The data of my container is safe. I restarted it ten times, and all was there.\" Explain why this test is not enough, and which test is.",
+  "answer": "A restart starts the same container again, and its writable layer stays. So this test always passes. An update removes the container, and its writable layer goes with it. The correct test is: write one record, remove the container with `docker rm -f`, start a new one with the same command, and look for the record. If it is gone, the data folder needs a volume."
+ },
+ "interview": [
+  {
+   "q": "What is the difference between a volume and a bind mount?",
+   "a": "The two put storage from outside into a folder of a container. Docker makes and keeps a volume, and I use its name. A bind mount is a folder of my computer, and I use its path. I take a volume for the data of a database. I take a bind mount for code that I edit, or for a file that must come out of a container."
+  },
+  {
+   "q": "Two containers run on the same computer. How does one find the other?",
+   "a": "I make a network with `docker network create` and start the two containers with `--network`. Docker has a DNS server in this network, so the name of a container is its address. The default network has no names. I do not use the IP address, because a new container can get a different one. And `localhost` is only the container itself."
+  },
+  {
+   "q": "How do you update a database that runs in a container?",
+   "a": "First I make a backup and test it. Then I stop the old container, remove it, and start the new version with the same volume, network and name. A new main version of Postgres needs one more step. It cannot read the old files before an upgrade, for example with `pg_upgrade`."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "What occurs when an app changes a file that comes from the image?\n\nThe layers of the image are read-only. So the storage driver copies the file into the writable layer first, and the app changes the copy. This is copy-on-write. After that, the container sees only the copy, and the other containers still see the file of the image. For a large file that changes often, this costs time. A volume does not use these layers, so a write goes directly to its disk.\n\nHow much can Redis lose with `--appendonly yes`? Redis writes each change to the file, and it tells the disk to store it one time each second. So a dead container loses nothing that Redis wrote. When the full computer loses its power, about one second of orders can be lost.\n\nTwo forms of the option make the same mount:\n\n```bash\n-v nailbox-data:/data\n--mount type=volume,source=nailbox-data,target=/data\n```\n\nThe second form is longer, and it is stricter for a bind mount. We gave the two forms a folder that did not exist. `-v` made an empty folder with no error. `--mount` stopped with `bind source path does not exist`. For this reason, scripts often use `--mount`.\n\nOne container can be on more than one network. A shop can have a network for its web server and a different one for its database. Only the app is on both, so the web server cannot reach the database."
+ },
+ "sources": [
+  {
+   "title": "Docker: volumes",
+   "url": "https://docs.docker.com/engine/storage/volumes/"
+  },
+  {
+   "title": "Docker: storage drivers, layers and copy-on-write",
+   "url": "https://docs.docker.com/engine/storage/drivers/"
+  },
+  {
+   "title": "Docker: the bridge network driver",
+   "url": "https://docs.docker.com/engine/network/drivers/bridge/"
+  },
+  {
+   "title": "Redis: persistence",
+   "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. Nina with her laptop is at the left. The container nailbox is at the top, the container redis is at the right, and the volume nailbox-data is at the bottom. A bin for removed containers is in the middle.",
+  "legend": [
+   [
+    "a command",
+    "req"
+   ],
+   [
+    "an order",
+    "mine"
+   ],
+   [
+    "an answer",
+    "back"
+   ],
+   [
+    "a start",
+    "msg"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -275,
+    -180,
+    550,
+    420
+   ],
+   "phone": [
+    -207,
+    -160,
+    414,
+    372
+   ]
+  },
+  "slots": {
+   "nina": {
+    "wide": [
+     -196,
+     86
+    ],
+    "phone": [
+     -140,
+     86
+    ]
+   },
+   "app": {
+    "wide": [
+     0,
+     -160
+    ],
+    "phone": [
+     0,
+     -140
+    ]
+   },
+   "redis": {
+    "wide": [
+     196,
+     78
+    ],
+    "phone": [
+     140,
+     76
+    ]
+   },
+   "image": {
+    "wide": [
+     182,
+     71
+    ],
+    "phone": [
+     126,
+     69
+    ]
+   },
+   "vol": {
+    "wide": [
+     0,
+     220
+    ],
+    "phone": [
+     0,
+     192
+    ]
+   },
+   "mid": {
+    "wide": [
+     0,
+     58
+    ],
+    "phone": [
+     0,
+     56
+    ]
+   }
+  },
+  "things": {
+   "nina": {
+    "kind": "Person",
+    "at": [
+     -7,
+     -7
+    ],
+    "phone": [
+     -5,
+     -5
+    ],
+    "name": "Nina",
+    "opts": {
+     "role": "engineer",
+     "cut": "long",
+     "hair": "#2F2624",
+     "shirt": "#A8604F",
+     "wears": "jumper",
+     "skin": "mid",
+     "face": "right",
+     "hold": "laptop"
+    }
+   },
+   "app": {
+    "kind": "Container",
+    "at": [
+     -7,
+     7
+    ],
+    "phone": [
+     -5,
+     5
+    ],
+    "name": "nailbox",
+    "tag": "over",
+    "opts": {
+     "mat": "blue"
+    }
+   },
+   "redis": {
+    "kind": "Container",
+    "at": [
+     7,
+     7
+    ],
+    "phone": [
+     5,
+     5
+    ],
+    "name": "redis",
+    "opts": {
+     "mat": "orange"
+    }
+   },
+   "image": {
+    "kind": "BigBox",
+    "at": [
+     6,
+     7
+    ],
+    "phone": [
+     4,
+     5
+    ],
+    "name": "Image",
+    "opts": {
+     "label": 0
+    }
+   },
+   "vol": {
+    "kind": "Cabinet",
+    "at": [
+     7,
+     -7
+    ],
+    "phone": [
+     5,
+     -5
+    ],
+    "name": "Volume nailbox-data",
+    "opts": {
+     "mat": "green"
+    }
+   },
+   "bin": {
+    "kind": "Bin",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "Removed"
+   },
+   "names": {
+    "kind": "Signpost",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "List of names",
+    "opts": {
+     "arms": [
+      {
+       "dir": "V",
+       "on": true
+      },
+      {
+       "dir": "-U"
+      }
+     ]
+    }
+   },
+   "cloud": {
+    "kind": "Server",
+    "at": [
+     5,
+     7
+    ],
+    "phone": [
+     3,
+     5
+    ],
+    "name": "Rented database",
+    "opts": {
+     "units": 2,
+     "a": 56,
+     "mat": "purple"
+    }
+   }
+  },
+  "links": {
+   "nina": [
+    "nina",
+    "app",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "net": [
+    "app",
+    "redis",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "mount": [
+    "redis",
+    "vol",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "copy": [
+    "vol",
+    "nina",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "from": [
+    "image",
+    "app",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "make": [
+    "nina",
+    "vol",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "out": [
+    "app",
+    "nina",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "Restart is not remove",
+    "show": [
+     "nina",
+     "app",
+     "bin",
+     "image"
+    ],
+    "set": {},
+    "links": {
+     "net": "hide",
+     "mount": "hide",
+     "copy": "hide",
+     "make": "hide",
+     "out": "hide"
+    },
+    "beats": [
+     {
+      "say": "Nina sends order 1042 to the shop, and the shop writes it to a file.",
+      "voice": "Nina sends order ten forty-two to the shop, and the shop writes it to a file.",
+      "mark": [
+       "app"
+      ],
+      "move": [
+       [
+        "nina",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "app",
+        "order 1042 is in the file",
+        "mint"
+       ]
+      ],
+      "links": {
+       "nina": "solid",
+       "from": "dashed"
+      }
+     },
+     {
+      "say": "She restarts the container, and the file is still there.",
+      "mark": [
+       "app"
+      ],
+      "move": [
+       [
+        "nina",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "app",
+        "restart: 1042 is there",
+        "mint"
+       ]
+      ],
+      "links": {
+       "nina": "solid",
+       "from": "dashed"
+      }
+     },
+     {
+      "say": "Then she removes the container, and the file goes away with it.",
+      "mark": [
+       "bin"
+      ],
+      "move": [
+       [
+        "nina",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "mid",
+        "1042 is gone too",
+        "danger"
+       ],
+       [
+        "app",
+        "removed",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "app"
+      ],
+      "links": {
+       "nina": "solid",
+       "from": "dashed"
+      }
+     },
+     {
+      "say": "The new container has the same name, but it has no orders.",
+      "mark": [
+       "app"
+      ],
+      "move": [
+       [
+        "nina",
+        "req"
+       ],
+       [
+        "from",
+        "msg",
+        1000
+       ]
+      ],
+      "notes": [
+       [
+        "app",
+        "no orders",
+        "danger"
+       ]
+      ],
+      "set": {
+       "app": {
+        "mat": "green"
+       }
+      },
+      "links": {
+       "nina": "solid",
+       "from": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "A restart is no test for an update, because an update removes the container."
+    ],
+    "part": 0
+   },
+   {
+    "title": "What only the container has",
+    "show": [
+     "nina",
+     "app",
+     "image"
+    ],
+    "set": {},
+    "links": {
+     "net": "hide",
+     "mount": "hide",
+     "copy": "hide",
+     "make": "hide"
+    },
+    "beats": [
+     {
+      "say": "The container starts from an image, and the layers of the image never change.",
+      "mark": [
+       "image"
+      ],
+      "move": [
+       [
+        "from",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "image",
+        "read-only",
+        "violet"
+       ]
+      ],
+      "links": {
+       "nina": "dashed",
+       "from": "solid",
+       "out": "hide"
+      }
+     },
+     {
+      "say": "So each file of the app goes into one thin layer on top.",
+      "mark": [
+       "app"
+      ],
+      "notes": [
+       [
+        "app",
+        "writable layer",
+        "sand"
+       ]
+      ],
+      "links": {
+       "nina": "dashed",
+       "from": "dashed",
+       "out": "hide"
+      }
+     },
+     {
+      "say": "This layer belongs to one container, and it holds the file with the orders.",
+      "mark": [
+       "app"
+      ],
+      "notes": [
+       [
+        "app",
+        "/app/orders.txt",
+        "sand"
+       ]
+      ],
+      "links": {
+       "nina": "dashed",
+       "from": "dashed",
+       "out": "hide"
+      }
+     },
+     {
+      "say": "Before Nina removes the container, she copies the file into her own folder.",
+      "mark": [
+       "nina"
+      ],
+      "move": [
+       [
+        "out",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "nina",
+        "docker cp",
+        "mint"
+       ]
+      ],
+      "links": {
+       "nina": "hide",
+       "from": "dashed",
+       "out": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The writable layer goes away with its container."
+    ],
+    "part": 1
+   },
+   {
+    "title": "A volume and its mount",
+    "show": [
+     "nina",
+     "redis",
+     "vol"
+    ],
+    "set": {},
+    "links": {
+     "nina": "hide",
+     "net": "hide",
+     "copy": "hide",
+     "from": "hide",
+     "out": "hide"
+    },
+    "beats": [
+     {
+      "say": "Nina makes a volume, and Docker keeps it outside of all containers.",
+      "mark": [
+       "vol"
+      ],
+      "move": [
+       [
+        "make",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "vol",
+        "it has a name",
+        "mint"
+       ]
+      ],
+      "links": {
+       "make": "solid",
+       "mount": "dashed"
+      }
+     },
+     {
+      "say": "Then she starts Redis, and the volume gets the folder /data in this container.",
+      "voice": "Then she starts Redis, and the volume gets the folder data in this container.",
+      "mark": [
+       "redis"
+      ],
+      "move": [
+       [
+        "mount",
+        "msg",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "redis",
+        "mount: /data",
+        "sand"
+       ]
+      ],
+      "links": {
+       "make": "dashed",
+       "mount": "solid"
+      }
+     },
+     {
+      "say": "Redis writes an order to this folder, and the order lands in the volume.",
+      "mark": [
+       "vol"
+      ],
+      "move": [
+       [
+        "mount",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "vol",
+        "the order is here",
+        "mint"
+       ]
+      ],
+      "set": {
+       "vol": {
+        "open": 2
+       }
+      },
+      "links": {
+       "make": "dashed",
+       "mount": "solid"
+      }
+     },
+     {
+      "say": "A file in a different folder stays in the container, and nobody sees an error.",
+      "mark": [
+       "redis"
+      ],
+      "notes": [
+       [
+        "redis",
+        "wrong folder: not safe",
+        "danger"
+       ]
+      ],
+      "links": {
+       "make": "dashed",
+       "mount": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A volume is the storage. A mount is its place in one container."
+    ],
+    "part": 2
+   },
+   {
+    "title": "Two containers, one network",
+    "show": [
+     "nina",
+     "app",
+     "redis",
+     "names"
+    ],
+    "set": {},
+    "links": {
+     "mount": "hide",
+     "copy": "hide",
+     "from": "hide",
+     "make": "hide",
+     "out": "hide"
+    },
+    "beats": [
+     {
+      "say": "The shop looks for its database at localhost, but this is only its own container.",
+      "mark": [
+       "app"
+      ],
+      "notes": [
+       [
+        "app",
+        "no database at localhost",
+        "danger"
+       ]
+      ],
+      "links": {
+       "nina": "dashed",
+       "net": "hide"
+      }
+     },
+     {
+      "say": "Nina makes a network, and she puts the two containers into it.",
+      "mark": [
+       "app",
+       "redis"
+      ],
+      "move": [
+       [
+        "net",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "app",
+        "in nailbox-net",
+        "sand"
+       ],
+       [
+        "redis",
+        "in nailbox-net",
+        "sand"
+       ]
+      ],
+      "links": {
+       "nina": "dashed",
+       "net": "solid"
+      }
+     },
+     {
+      "say": "In this network, Docker has a list with the name and the address of each container.",
+      "mark": [
+       "names"
+      ],
+      "notes": [
+       [
+        "mid",
+        "redis = 172.24.0.2",
+        "violet"
+       ]
+      ],
+      "links": {
+       "nina": "dashed",
+       "net": "dashed"
+      }
+     },
+     {
+      "say": "Now the shop asks for the name redis, and it finds the database.",
+      "mark": [
+       "redis"
+      ],
+      "move": [
+       [
+        "net",
+        "req"
+       ],
+       [
+        "net",
+        "back",
+        1400,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "app",
+        "the database answers",
+        "mint"
+       ]
+      ],
+      "links": {
+       "nina": "dashed",
+       "net": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "In a network that you make, the name of a container is its address."
+    ],
+    "part": 3
+   },
+   {
+    "title": "Replace the database",
+    "show": [
+     "nina",
+     "app",
+     "redis",
+     "vol",
+     "bin"
+    ],
+    "set": {},
+    "links": {
+     "copy": "hide",
+     "from": "hide",
+     "make": "hide",
+     "out": "hide"
+    },
+    "beats": [
+     {
+      "say": "Order 1042 goes through the shop to Redis, and from there into the volume.",
+      "voice": "Order ten forty-two goes through the shop to Redis, and from there into the volume.",
+      "mark": [
+       "vol"
+      ],
+      "move": [
+       [
+        "nina",
+        "mine"
+       ],
+       [
+        "net",
+        "mine",
+        1100
+       ],
+       [
+        "mount",
+        "mine",
+        2200
+       ]
+      ],
+      "notes": [
+       [
+        "vol",
+        "1042 is here",
+        "mint"
+       ]
+      ],
+      "set": {
+       "vol": {
+        "open": 2
+       }
+      },
+      "links": {
+       "nina": "solid",
+       "net": "solid",
+       "mount": "solid"
+      }
+     },
+     {
+      "say": "Nina removes the container of Redis, and the shop has no database now.",
+      "mark": [
+       "bin"
+      ],
+      "notes": [
+       [
+        "app",
+        "no database at redis",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "redis"
+      ],
+      "links": {
+       "nina": "dashed",
+       "net": "hide",
+       "mount": "hide"
+      }
+     },
+     {
+      "say": "But the volume does not go into the bin, and the order is still in it.",
+      "mark": [
+       "vol"
+      ],
+      "notes": [
+       [
+        "vol",
+        "1042 is still here",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "redis"
+      ],
+      "links": {
+       "nina": "dashed",
+       "net": "hide",
+       "mount": "hide"
+      }
+     },
+     {
+      "say": "A new Redis gets the same volume and the same name, and the shop continues.",
+      "mark": [
+       "redis"
+      ],
+      "move": [
+       [
+        "mount",
+        "mine",
+        0,
+        "back"
+       ],
+       [
+        "net",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "app",
+        "1042 hammer",
+        "mint"
+       ],
+       [
+        "redis",
+        "new container",
+        "mint"
+       ]
+      ],
+      "set": {
+       "redis": {
+        "mat": "green"
+       }
+      },
+      "links": {
+       "nina": "dashed",
+       "net": "solid",
+       "mount": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Keep the volume, the network and the name. Replace only the container."
+    ],
+    "part": 4
+   },
+   {
+    "title": "A volume is not a backup",
+    "show": [
+     "nina",
+     "app",
+     "redis",
+     "vol"
+    ],
+    "set": {
+     "vol": {
+      "open": 2
+     }
+    },
+    "links": {
+     "from": "hide",
+     "out": "hide"
+    },
+    "beats": [
+     {
+      "say": "The volume is on one disk, and a dead disk takes all orders with it.",
+      "mark": [
+       "vol"
+      ],
+      "notes": [
+       [
+        "vol",
+        "one disk, one copy",
+        "danger"
+       ]
+      ],
+      "links": {
+       "nina": "dashed",
+       "net": "dashed",
+       "mount": "dashed",
+       "copy": "dashed",
+       "make": "hide"
+      }
+     },
+     {
+      "say": "Nina stops Redis, and packs the volume into one file in her folder.",
+      "mark": [
+       "nina"
+      ],
+      "move": [
+       [
+        "copy",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "nina",
+        "orders.tgz",
+        "mint"
+       ],
+       [
+        "redis",
+        "stopped",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "redis"
+      ],
+      "links": {
+       "nina": "dashed",
+       "net": "dashed",
+       "mount": "dashed",
+       "copy": "solid",
+       "make": "hide"
+      }
+     },
+     {
+      "say": "For a test, she removes the volume and makes a new, empty one.",
+      "mark": [
+       "vol"
+      ],
+      "notes": [
+       [
+        "vol",
+        "new, and empty",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "redis"
+      ],
+      "set": {
+       "vol": {
+        "open": 0
+       }
+      },
+      "links": {
+       "nina": "dashed",
+       "net": "dashed",
+       "mount": "dashed",
+       "copy": "hide",
+       "make": "dashed"
+      }
+     },
+     {
+      "say": "She unpacks the file into it, starts Redis, and order 1042 is there again.",
+      "voice": "She unpacks the file into it, starts Redis, and order ten forty-two is there again.",
+      "mark": [
+       "vol"
+      ],
+      "move": [
+       [
+        "make",
+        "mine"
+       ],
+       [
+        "mount",
+        "mine",
+        1500,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "vol",
+        "1042 is back",
+        "mint"
+       ],
+       [
+        "redis",
+        "runs again",
+        "mint"
+       ]
+      ],
+      "set": {
+       "vol": {
+        "open": 2
+       }
+      },
+      "links": {
+       "nina": "dashed",
+       "net": "dashed",
+       "mount": "solid",
+       "copy": "hide",
+       "make": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The limit",
+     "A backup counts only after you got the data back one time."
+    ],
+    "part": 5
+   },
+   {
+    "title": "When you need a volume",
+    "show": [
+     "nina",
+     "app",
+     "redis",
+     "vol"
+    ],
+    "set": {
+     "vol": {
+      "open": 2
+     }
+    },
+    "links": {
+     "copy": "hide",
+     "from": "hide",
+     "make": "hide",
+     "out": "hide"
+    },
+    "beats": [
+     {
+      "say": "An app that keeps nothing needs no volume, so you can throw its container away.",
+      "mark": [
+       "app"
+      ],
+      "move": [
+       [
+        "nina",
+        "req"
+       ],
+       [
+        "nina",
+        "back",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "app",
+        "keeps nothing",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "redis",
+       "vol"
+      ],
+      "links": {
+       "nina": "solid",
+       "net": "hide",
+       "mount": "hide"
+      }
+     },
+     {
+      "say": "A database on one computer needs a volume, and a backup on a different computer.",
+      "mark": [
+       "redis",
+       "vol"
+      ],
+      "move": [
+       [
+        "mount",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "vol",
+        "volume and backup",
+        "mint"
+       ]
+      ],
+      "links": {
+       "nina": "dashed",
+       "net": "hide",
+       "mount": "solid"
+      }
+     },
+     {
+      "say": "When a company lives from the data, many teams rent the database.",
+      "mark": [
+       "cloud"
+      ],
+      "notes": [
+       [
+        "vol",
+        "not used",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "vol"
+      ],
+      "add": [
+       "cloud"
+      ],
+      "remove": [
+       "redis"
+      ],
+      "links": {
+       "nina": "dashed",
+       "net": "hide",
+       "mount": "hide"
+      }
+     },
+     {
+      "say": "So the next update of the shop replaces one container, and all 1,042 orders stay.",
+      "voice": "So the next update of the shop replaces one container, and all one thousand and forty-two orders stay.",
+      "mark": [
+       "app"
+      ],
+      "move": [
+       [
+        "mount",
+        "mine",
+        0,
+        "back"
+       ],
+       [
+        "net",
+        "back",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "app",
+        "Nailbox 1.1, orders: 1042",
+        "mint"
+       ],
+       [
+        "redis",
+        "not replaced",
+        "sand"
+       ],
+       [
+        "vol",
+        "1,042 orders",
+        "mint"
+       ]
+      ],
+      "add": [
+       "redis"
+      ],
+      "remove": [
+       "cloud"
+      ],
+      "set": {
+       "app": {
+        "mat": "green"
+       }
+      },
+      "links": {
+       "nina": "dashed",
+       "net": "solid",
+       "mount": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Test each update with a remove, not with a restart."
+    ],
+    "part": 6
+   }
+  ]
+ }
+}

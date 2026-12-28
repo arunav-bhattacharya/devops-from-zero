@@ -1,0 +1,70 @@
+docker build -t nailbox:1.0 .
+
+docker run -d --name nailbox \
+    -p 8000:8000 nailbox:1.0
+
+curl -d "1042 hammer" \
+    localhost:8000/orders
+
+curl localhost:8000/orders
+
+docker restart nailbox
+
+docker rm -f nailbox
+
+docker diff nailbox
+
+docker volume create nailbox-data
+
+docker run -d --name redis \
+    -v nailbox-data:/data redis:8.10.3 \
+    redis-server --appendonly yes
+
+docker run -d --name nailbox \
+    -p 8000:8000 \
+    -e REDIS_HOST=localhost nailbox:1.0
+
+docker network create nailbox-net
+
+docker network connect nailbox-net redis
+
+docker run -d --name nailbox \
+    --network nailbox-net \
+    -p 8000:8000 \
+    -e REDIS_HOST=redis nailbox:1.0
+
+docker rm -f redis
+
+docker volume ls
+
+docker run -d --name redis \
+    --network nailbox-net \
+    -v nailbox-data:/data redis:8.10.3 \
+    redis-server --appendonly yes
+
+docker stop redis
+
+docker run --rm \
+    -v nailbox-data:/data:ro \
+    -v "$PWD":/backup redis:8.10.3 \
+    tar czf /backup/orders.tgz -C /data .
+
+docker volume rm nailbox-data
+
+docker run --rm \
+    -v nailbox-data:/data \
+    -v "$PWD":/backup:ro redis:8.10.3 \
+    tar xzf /backup/orders.tgz -C /data
+
+docker run -d --name nailbox \
+    --network nailbox-net \
+    -p 8000:8000 \
+    -e REDIS_HOST=redis nailbox:1.1
+
+curl localhost:8000
+
+docker inspect nailbox \
+    --format '{{json .Mounts}}'
+
+docker inspect redis \
+    --format '{{json .Mounts}}'

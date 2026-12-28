@@ -1,0 +1,140 @@
+root@bookshop:/# #!/bin/bash
+root@bookshop:/# # teaches the shell the word "shop". Use it only in the container
+root@bookshop:/# shop() {
+>   rm -rf /srv/bookshop /srv/trash
+>   mkdir -p /srv/bookshop
+>   cd /srv/bookshop || return
+>   mkdir -p app config photos logs/old-2026-09 logs/old-2026-10
+>   echo 'port: 8080' > config/shop.yaml
+>   echo 'DB_PASSWORD=example' > .env
+>   touch app/shop.py photos/1001.jpg logs/app.log logs/access.log
+> }
+root@bookshop:/# # ---- box 1: Break the shop, and get it back
+root@bookshop:/# shop
+root@bookshop:/srv/bookshop# ls
+app  config  logs  photos
+root@bookshop:/srv/bookshop# rm -rf logs/old *
+root@bookshop:/srv/bookshop# ls
+root@bookshop:/srv/bookshop# shop
+root@bookshop:/srv/bookshop# ls
+app  config  logs  photos
+root@bookshop:/srv/bookshop# # ---- box 2: See what a program gets
+root@bookshop:/srv/bookshop# shop
+root@bookshop:/srv/bookshop# echo 'import sys; print(*sys.argv[1:], sep="\n")' > /tmp/args.py
+root@bookshop:/srv/bookshop# python3 /tmp/args.py -rf logs/old *
+-rf
+logs/old
+app
+config
+logs
+photos
+root@bookshop:/srv/bookshop# python3 /tmp/args.py -rf logs/old*
+-rf
+logs/old-2026-09
+logs/old-2026-10
+root@bookshop:/srv/bookshop# python3 /tmp/args.py old files
+old
+files
+root@bookshop:/srv/bookshop# python3 /tmp/args.py "old files"
+old files
+root@bookshop:/srv/bookshop# # ---- box 3: Walk through the tree
+root@bookshop:/srv/bookshop# shop
+root@bookshop:/srv/bookshop# cd /srv/bookshop
+root@bookshop:/srv/bookshop# pwd
+/srv/bookshop
+root@bookshop:/srv/bookshop# cd logs
+root@bookshop:/srv/bookshop/logs# ls
+access.log  app.log  old-2026-09  old-2026-10
+root@bookshop:/srv/bookshop/logs# cd ../config
+root@bookshop:/srv/bookshop/config# pwd
+/srv/bookshop/config
+root@bookshop:/srv/bookshop/config# cd /
+root@bookshop:/# ls logs
+ls: cannot access 'logs': No such file or directory
+root@bookshop:/# # ---- box 4: Guess the names, then look
+root@bookshop:/# shop
+root@bookshop:/srv/bookshop# echo *
+app config logs photos
+root@bookshop:/srv/bookshop# echo logs/*
+logs/access.log logs/app.log logs/old-2026-09 logs/old-2026-10
+root@bookshop:/srv/bookshop# echo logs/a*
+logs/access.log logs/app.log
+root@bookshop:/srv/bookshop# ls -A
+.env  app  config  logs  photos
+root@bookshop:/srv/bookshop# echo .e*
+.env
+root@bookshop:/srv/bookshop# # ---- box 5: Do the job of Jack
+root@bookshop:/srv/bookshop# shop
+root@bookshop:/srv/bookshop# pwd
+/srv/bookshop
+root@bookshop:/srv/bookshop# ls logs
+access.log  app.log  old-2026-09  old-2026-10
+root@bookshop:/srv/bookshop# echo rm -r logs/old*
+rm -r logs/old-2026-09 logs/old-2026-10
+root@bookshop:/srv/bookshop# rm -r logs/old*
+root@bookshop:/srv/bookshop# ls logs
+access.log  app.log
+root@bookshop:/srv/bookshop# ls
+app  config  logs  photos
+root@bookshop:/srv/bookshop# shop
+root@bookshop:/srv/bookshop# rm -rI logs/old *
+rm: remove 5 arguments recursively? n
+root@bookshop:/srv/bookshop# # ---- the task
+root@bookshop:/srv/bookshop# shop
+root@bookshop:/srv/bookshop# mkdir logs/old-2026-11 'logs/old files' && touch logs/older.txt
+root@bookshop:/srv/bookshop# echo rm -r logs/old*
+rm -r logs/old files logs/old-2026-09 logs/old-2026-10 logs/old-2026-11 logs/older.txt
+root@bookshop:/srv/bookshop# echo mv logs/old-* /srv/trash
+mv logs/old-2026-09 logs/old-2026-10 logs/old-2026-11 /srv/trash
+root@bookshop:/srv/bookshop# mkdir /srv/trash
+root@bookshop:/srv/bookshop# mv logs/old-* /srv/trash
+root@bookshop:/srv/bookshop# ls logs
+ access.log   app.log  'old files'   older.txt
+root@bookshop:/srv/bookshop# ls /srv/trash
+old-2026-09  old-2026-10  old-2026-11
+root@bookshop:/srv/bookshop# python3 /tmp/args.py rm -r "logs/old files"
+rm
+-r
+logs/old files
+root@bookshop:/srv/bookshop# rm -r "logs/old files"
+root@bookshop:/srv/bookshop# cd /
+root@bookshop:/# echo rm -r /srv/trash
+rm -r /srv/trash
+root@bookshop:/# rm -r /srv/trash
+root@bookshop:/# ls /srv/bookshop/logs
+access.log  app.log  older.txt
+root@bookshop:/# ls /srv
+bookshop
+root@bookshop:/# # ---- the drill
+root@bookshop:/# shop
+root@bookshop:/srv/bookshop# echo rm logs/*.log
+rm logs/access.log logs/app.log
+root@bookshop:/srv/bookshop# echo rm -r logs /*
+rm -r logs /bin /boot /dev /etc /home /lib /media /mnt /opt /proc /root /run /sbin /srv /sys /tmp /usr /var
+root@bookshop:/srv/bookshop# echo rm -r "logs/old*"
+rm -r logs/old*
+root@bookshop:/srv/bookshop# rm -r "logs/old*"
+rm: cannot remove 'logs/old*': No such file or directory
+root@bookshop:/srv/bookshop# echo rm -r ./*
+rm -r ./app ./config ./logs ./photos
+root@bookshop:/srv/bookshop# # ---- worked, quiz and other facts
+root@bookshop:/srv/bookshop# echo rm -r logs/old* config/*.yaml
+rm -r logs/old-2026-09 logs/old-2026-10 config/shop.yaml
+root@bookshop:/srv/bookshop# rm -rI -f logs/old *; ls
+root@bookshop:/srv/bookshop# shop
+root@bookshop:/srv/bookshop# rm -rfI logs/old *
+rm: remove 5 arguments recursively? n
+root@bookshop:/srv/bookshop# <.txt .env; mkdir /tmp/backup; cp * /tmp/backup; ls -A /tmp/backup
+a.txt  b.txt
+root@bookshop:/tmp/q# mkdir /tmp/b; cd /tmp/b; mkdir build-1 src docs; rm -r build *; ls -A
+rm: cannot remove 'build': No such file or directory
+root@bookshop:/tmp/b# shop; touch -- -i; echo rm *
+rm -i app config logs photos
+root@bookshop:/srv/bookshop# rm -- -i; ls -A
+.env  app  config  logs  photos
+root@bookshop:/srv/bookshop# ls logs/access.log 
+logs/access.log
+root@bookshop:/srv/bookshop# 
+root@bookshop:/srv/bookshop# exit
+exit
+

@@ -1,0 +1,210 @@
+## where
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+GNU bash, version 5.2.37(1)-release (aarch64-unknown-linux-gnu)
+rm (GNU coreutils) 9.7
+LANG=C.UTF-8
+## the wrong line
+$ pwd
+/srv/bookshop
+$ ls
+app  config  logs  photos
+$ ls logs
+access.log  app.log  old-2026-09  old-2026-10
+$ rm -rf logs/old *
+$ echo $?
+0
+$ ls
+$ ls -A
+.env
+## what rm gets
+$ echo rm -rf logs/old *
+rm -rf logs/old app config logs photos
+$ echo rm -rf logs/old*
+rm -rf logs/old-2026-09 logs/old-2026-10
+$ python3 /tmp/args.py -rf logs/old *
+1 -rf
+2 logs/old
+3 app
+4 config
+5 logs
+6 photos
+$ python3 /tmp/args.py -rf logs/old*
+1 -rf
+2 logs/old-2026-09
+3 logs/old-2026-10
+## without -f
+$ rm -r logs/old *
+rm: cannot remove 'logs/old': No such file or directory
+(exit code 1)
+$ ls -A
+.env
+## words
+$ type rm
+rm is hashed (/usr/bin/rm)
+$ type ls
+ls is hashed (/usr/bin/ls)
+$ type cd
+cd is a shell builtin
+$ type echo
+echo is a shell builtin
+$ rm logs/old-2026-09
+rm: cannot remove 'logs/old-2026-09': Is a directory
+(exit code 1)
+$ rm -r logs/old
+rm: cannot remove 'logs/old': No such file or directory
+(exit code 1)
+$ rm -rf logs/old
+## paths
+$ pwd
+/srv/bookshop
+$ cd logs
+$ pwd
+/srv/bookshop/logs
+$ ls
+access.log  app.log  old-2026-09  old-2026-10
+$ cd ..
+$ pwd
+/srv/bookshop
+$ ls /srv/bookshop/logs
+access.log  app.log  old-2026-09  old-2026-10
+$ ls logs
+access.log  app.log  old-2026-09  old-2026-10
+$ cd /
+$ ls logs
+ls: cannot access 'logs': No such file or directory
+(exit code 2)
+$ ls
+bin   dev  home  media	opt   root  sbin  sys  usr
+boot  etc  lib	 mnt	proc  run   srv   tmp  var
+$ cd /srv/bookshop
+$ cd /tmp
+$ cd -
+/srv/bookshop
+$ cd
+$ pwd
+/root
+$ cd /srv/bookshop
+## star
+$ echo logs/old*
+logs/old-2026-09 logs/old-2026-10
+$ echo logs/*
+logs/access.log logs/app.log logs/old-2026-09 logs/old-2026-10
+$ echo *
+app config logs photos
+$ echo .*
+.env
+$ echo "*"
+*
+$ echo logs/none*
+logs/none*
+$ echo logs/old-2026-0?
+logs/old-2026-09
+$ echo logs/old-2026-[01]*
+logs/old-2026-09 logs/old-2026-10
+$ echo logs/*.log
+logs/access.log logs/app.log
+$ ls -a
+.  ..  .env  app  config  logs	photos
+$ ls -A
+.env  app  config  logs  photos
+## the right job
+$ pwd
+/srv/bookshop
+$ ls logs
+access.log  app.log  old-2026-09  old-2026-10
+$ echo rm -r logs/old*
+rm -r logs/old-2026-09 logs/old-2026-10
+$ rm -r logs/old*
+$ ls logs
+access.log  app.log
+$ ls -A
+.env  app  config  logs  photos
+## next month
+$ mkdir /srv/trash
+$ mv logs/old* /srv/trash
+$ ls logs
+access.log  app.log
+$ ls /srv/trash
+old-2026-11
+$ mv /srv/trash/old-2026-11 logs
+$ ls logs
+access.log  app.log  old-2026-11
+## mv with no folder
+$ mv logs/old* /srv/trash
+$ ls /srv/trash
+app.log
+$ mv logs/old* /srv/trash
+mv: target '/srv/trash': No such file or directory
+(exit code 1)
+## spaces in names
+$ ls logs
+ access.log   app.log  'old files'   old-2026-09   old-2026-10
+$ rm -r logs/old files
+rm: cannot remove 'logs/old': No such file or directory
+rm: cannot remove 'files': No such file or directory
+(exit code 1)
+$ rm -r "logs/old files"
+$ ls logs
+access.log  app.log  old-2026-09  old-2026-10
+## questions
+$ yes n | rm -ri logs/old*
+rm: descend into directory 'logs/old-2026-09'? rm: descend into directory 'logs/old-2026-10'? 
+$ echo n | rm -rI logs/old*
+rm: remove 2 arguments recursively? 
+$ ls logs
+access.log  app.log  old-2026-09  old-2026-10
+$ echo n | rm -rI logs/old *
+rm: remove 5 arguments recursively? 
+$ rmdir logs/old-2026-09
+rmdir: failed to remove 'logs/old-2026-09': Directory not empty
+(exit code 1)
+$ rm
+rm: missing operand
+Try 'rm --help' for more information.
+(exit code 1)
+$ rm -rf /
+rm: it is dangerous to operate recursively on '/'
+rm: use --no-preserve-root to override this failsafe
+(exit code 1)
+## a file that is open
+$ rm logs/app.log
+3 -> /srv/bookshop/logs/app.log (deleted)
+## dash name
+$ echo rm *
+rm -i app config logs photos
+$ rm -- -i
+$ ls
+app  config  logs  photos
+## help
+Usage: rm [OPTION]... [FILE]...
+Remove (unlink) the FILE(s).
+
+  -f, --force           ignore nonexistent files and arguments, never prompt
+  -i                    prompt before every removal
+  -I                    prompt once before removing more than three files, or
+                          when removing recursively; less intrusive than -i,
+                          while still giving protection against most mistakes
+      --interactive[=WHEN]  prompt according to WHEN: never, once (-I), or
+                          always (-i); without WHEN, prompt always
+      --one-file-system  when removing a hierarchy recursively, skip any
+                          directory that is on a file system different from
+                          that of the corresponding command line argument
+      --no-preserve-root  do not treat '/' specially
+      --preserve-root[=all]  do not remove '/' (default);
+                              with 'all', reject any command line argument
+                              on a separate device from its parent
+  -r, -R, --recursive   remove directories and their contents recursively
+  -d, --dir             remove empty directories
+  -v, --verbose         explain what is being done
+$ getconf ARG_MAX
+2097152
+$ help cd | head -3
+cd: cd [-L|[-P [-e]] [-@]] [dir]
+    Change the shell working directory.
+    
+$ man rm
+/root/x.sh: line 2: man: command not found
+(exit code 127)
+$ ls /
+bin   dev  home  media	opt   root  sbin  sys  usr
+boot  etc  lib	 mnt	proc  run   srv   tmp  var

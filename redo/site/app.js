@@ -171,7 +171,7 @@
     if (!c) return "";
     if (c.lang === "md") return `<div class="prose">${c.html}</div>`;
     if (!/class="tl/.test(c.html)) return isle(c.lang, c.html, (c.file || "").split("/").pop() || title || c.title, runBar(c));
-    return `<div class="codebox"><div class="bar"><span class="nm">${esc(title || c.title || c.lang)}</span><span class="label">zsh</span>${copyBtn}</div>
+    return `<div class="codebox"><div class="bar"><span class="nm">${esc(title || c.title || c.lang)}</span><span class="label">${esc(c.shell || "zsh")}</span>${copyBtn}</div>
       <pre><code>${c.html}</code></pre>${runBar(c)}</div>`;
   }
 

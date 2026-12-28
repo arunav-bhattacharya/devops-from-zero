@@ -46,6 +46,16 @@ def words():
         for q in ("q", "next"):
             if not s.get(q): say("page", f"part {i} has no {q}")
     if at != N: say("page", f"the parts use {at} steps, the film has {N}")
+    def codes(o):
+        if isinstance(o, dict):
+            if isinstance(o.get("src"), str) and o.get("lang") != "md" and (o.get("lang") not in ("bash", "sh", "text", None) or o["src"].startswith("#!")): yield o["src"]
+            for v in o.values(): yield from codes(v)
+        elif isinstance(o, list):
+            for v in o: yield from codes(v)
+        elif isinstance(o, str): yield from re.findall(r"```(?!md|bash|sh\b|text|\n)[^\n]*\n(.*?)```", o, re.S)      # a terminal wraps its lines, an editor cuts them
+    for c in codes({k: v for k, v in L.items() if k != "stage"}):
+        for l in c.split("\n"):
+            if len(l) > 80 and "uses:" not in l: say("page", f"a code line with {len(l)} characters (75 fit): {l[:90]}")
     st = L.get("stage")
     if not st: say("diagram", "no stage")
     elif len(st["steps"]) != len(L["sections"]): say("diagram", f"{len(st['steps'])} steps for {len(L['sections'])} parts")
@@ -55,7 +65,7 @@ def words():
     with ThreadPoolExecutor(4) as ex:
         for (n, _), (c, o) in zip(J, ex.map(lambda j: run(*j[1]), J)):
             if n == "diagram" and (q := [l for l in o.split("\n") if "wide SMALL" in l]): print(f"LOOK diagram: {len(q)} small words on objects, for example {q[0]}")
-            if n == "diagram": o = "\n".join(l for l in o.split("\n") if re.search(r"\b(CUT|OVERLAP|ONLINK|OFFCENTRE)\b|rror", l)); ok = not o      # small words on a phone: the approved diagram of d38 has them too
+            if n == "diagram": o = "\n".join(l for l in o.split("\n") if re.search(r"\b(CUT|OVERLAP|ONLINK|OFFCENTRE)\b|^(Error|\w*Error:|page error)", l)); ok = not o      # small words on a phone: the approved diagram of d38 has them too
             elif n == "figures": ok = o.split("\n")[-1].strip().startswith("0 problems")
             else: ok = c == 0
             if not ok: say(n, tail("\n".join(l for l in o.split("\n") if "warn:" not in l), 14))
