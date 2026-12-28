@@ -323,7 +323,7 @@ def step(title, minutes, steps, expect, src):
 
 HAND = f"aws s3api put-public-access-block --bucket {B} \\\n  --public-access-block-configuration \\\n  BlockPublicAcls=false,IgnorePublicAcls=false,\\\nBlockPublicPolicy=false,RestrictPublicBuckets=false"
 T0 = step("Start the practice AWS, and open a bucket by hand", 6,
-    ["Run the first four lines in the folder of the course. In this terminal, `aws` and `terraform` now talk only to your computer.",
+    ["Run the first four lines in the folder of the course. In this terminal, `aws` and `terraform` now talk only to your computer.", "Type `source practice/env` again in each new terminal window. Without it, the commands go to your real AWS account, if you have one.",
      "Run the next three commands. They make the old bucket, and write the policy for everybody.",
      "Run the last command. It searches the name of the bucket in all Terraform files."],
     "`\"IsPublic\": true`, and `grep` prints nothing. The real AWS refuses this policy until somebody turns the block off. The practice AWS makes a bucket with no block.",
