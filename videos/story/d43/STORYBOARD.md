@@ -40,19 +40,19 @@
 | 14 | How often, how long, how many times |  | 31 s |
 | 15 | A copy that starts slowly |  | 34 s |
 | 16 | The check that kills |  | 36 s |
-| 17 | A crowd that is not real |  | 35 s |
+| 17 | A crowd that is not real |  | 41 s |
 | 18 | What one copy uses |  | 33 s |
 | 19 | The new numbers |  | 35 s |
 | 20 | How busy is a copy? |  | 34 s |
-| 21 | The number of copies follows the crowd |  | 34 s |
-| 22 | Three become six |  | 30 s |
+| 21 | The number of copies follows the crowd |  | 40 s |
+| 22 | Three become six |  | 32 s |
 | 23 | The autoscaler comes late |  | 32 s |
-| 24 | A server needs an update |  | 40 s |
+| 24 | A server needs an update |  | 41 s |
 | 25 | What does your app need? |  | 26 s |
 | 26 | Dos and don’ts |  | 37 s |
 | 27 | Ten in the evening again |  | 32 s |
 
-Total: about 15:46.
+Total: about 16:01.
 
 ### 1. White page at ten
 
@@ -199,7 +199,7 @@ Total: about 15:46.
 3. And the cluster sees a program that runs, so for the cluster, all is well.
 4. So the kubelet needs a second question: are you still alive? This is the liveness check.
 5. The copy does not answer. After three failures, the kubelet starts its container again.
-6. About half a minute after the fault, the copy works, and nobody got up.
+6. Less than one minute after the fault, the copy works, and nobody got up.
 7. The first check stops the customers. The second one stops the container.
 
 ### 14. How often, how long, how many times
@@ -237,7 +237,7 @@ Total: about 15:46.
 
 ### 17. A crowd that is not real
 
-**Picture:** The clock goes from the sale to the next morning. At sentence 2 a sign “test cluster” over a small copy of the shop, and the real shop beside it with a lock. At sentence 3 a program as a terminal: kubectl exec crowd -- python crowd.py 45. At “forty-five” 45 small figures come out of it and open the page again and again. At sentence 5 the name “load test”. At the last sentence two crowds beside each other: 45, “normal evening”, and 150, “sale”.
+**Picture:** The clock goes from the sale to the next morning. At sentence 2 a sign “test cluster” over a small copy of the shop, and the real shop beside it with a lock. At sentence 3 a program as a terminal: kubectl exec crowd -- python crowd.py 45. At “forty-five” 45 small figures come out of it and open the page again and again. At sentence 5 the name “load test”. At the last sentence two crowds beside each other: 45, “normal evening”, and 150, “sale”. Sentence 7: in the test cluster the line “Memory limit here: high, so that no copy dies”.
 
 1. Now Sam can repair the shop. But which numbers are right? He does not guess, he measures.
 2. He cannot wait for the next sale, and he must not try things with real customers.
@@ -245,6 +245,7 @@ Total: about 15:46.
 4. It opens the page for forty-five customers at one time, again and again.
 5. This is a load test: you make the crowd yourself, on a day when it can do no harm.
 6. Sam makes two crowds: one of a normal evening, and one of the sale.
+7. In the test, the memory limit is high, because a dead copy cannot show what it needs.
 
 ### 18. What one copy uses
 
@@ -261,8 +262,8 @@ Total: about 15:46.
 
 **Picture:** The editor with bookshop.yaml: at “request” the lines requests, cpu: 250m, memory: 256Mi come in. At sentence 2 beside it three containers with the crowd of 150; one is taken away in grey, and the bars of the two others go up to a thin mark: 376 Mi. At “five hundred twelve” the line limits: the old 256Mi goes out, red, and 512Mi comes in, green; the line over the two bars moves up to 512. At sentence 4 the words “cpu limit” stand at the side, crossed out in grey. At sentence 5 the three checks as three short blocks: readinessProbe /readyz, livenessProbe /healthz with timeoutSeconds: 3, startupProbe /healthz; then the terminal: kubectl apply -f bookshop.yaml, answer deployment.apps/bookshop configured. At the last sentence the crowd of 150: three containers with bars at about 210 of 512 Mi, no one dark, green.
 
-1. Sam writes the numbers into the file. The request is what a copy uses with the crowd.
-2. For the limit, he takes one copy away in the test. The others go up to three hundred seventy-six.
+1. The request is a little more than a copy uses with the crowd, so that the server keeps enough.
+2. For the limit, Sam takes one copy away in the test. The others go up to three hundred seventy-six.
 3. So the new limit is five hundred twelve. Now two copies can carry the crowd, with some room.
 4. He sets no limit for the processor, because a slow shop loses customers too.
 5. The three checks come into the same file. Then he sends it with kubectl apply.
@@ -281,7 +282,7 @@ Total: about 15:46.
 
 ### 21. The number of copies follows the crowd
 
-**Picture:** Three containers, each one with a dial at 100 %. At sentence 2 the calculation, one part after the other: 3 copies, 100 % each, that is 300 in all. At “fifty” 300 : 50 = 6, and three more containers come: six dials at 50 %. At sentence 4 a small machine that goes in a circle takes the pen out of the hand of Sam: it reads the dials, calculates, and writes the number into the Deployment. At “autoscaler” its name and the letters HPA. At sentence 6 the editor with bookshop-hpa.yaml, lines minReplicas: 3, maxReplicas: 6, averageUtilization: 50; two fences at 3 and 6.
+**Picture:** Three containers, each one with a dial at 100 %. At sentence 2 the calculation, one part after the other: 3 copies, 100 % each, that is 300 in all. At “fifty” 300 : 50 = 6, and three more containers come: six dials at 50 %. At sentence 4 a small machine that goes in a circle takes the pen out of the hand of Sam: it reads the dials, calculates, and writes the number into the Deployment. At “autoscaler” its name and the letters HPA. At sentence 6 the editor with bookshop-hpa.yaml, lines minReplicas: 3, maxReplicas: 6, averageUtilization: 50; two fences at 3 and 6. At sentence 7 the reason of each border: one can be lost, each copy costs money.
 
 1. Say that three copies are at one hundred percent. How many copies do you need for fifty?
 2. Three times one hundred is three hundred. Divide it by fifty: six copies.
@@ -289,6 +290,7 @@ Total: about 15:46.
 4. So the cluster has a small program for it. Every fifteen seconds, it calculates again.
 5. It is called an autoscaler. Kubernetes writes HPA, for Horizontal Pod Autoscaler.
 6. Sam gives it two borders: never less than three copies, and never more than six.
+7. With three, one copy can be lost. And not more than six, because each copy costs money.
 
 ### 22. Three become six
 
@@ -296,7 +298,7 @@ Total: about 15:46.
 
 1. Sam sends the autoscaler to the cluster, and then the crowd.
 2. With the option w, the command kubectl get hpa shows each change.
-3. The use goes up, and the autoscaler asks for more copies.
+3. The use goes up, and the autoscaler asks for more copies, up to its border of six.
 4. After about fifty seconds, six copies are ready, and they share the crowd.
 5. Now each copy has about twenty-five customers, and its memory is about one quarter full.
 6. When the crowd goes, the autoscaler waits five minutes, and then it takes copies away again.
@@ -320,7 +322,7 @@ Total: about 15:46.
 2. Before it, somebody empties the server, with kubectl drain. Its copies must go to another server.
 3. In a test, all three copies stood on one server. They went at one moment, and the shop was closed.
 4. Nobody told the command how many copies the shop needs.
-5. So Sam writes it down: at least two must stay ready. This is a disruption budget.
+5. So Sam writes: at least two must stay, because two carry the crowd. This is a disruption budget.
 6. Now the command takes away one copy, and waits for its replacement before it takes the next one.
 7. The budget is only for planned work. A server that breaks does not ask.
 

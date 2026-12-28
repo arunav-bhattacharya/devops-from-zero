@@ -12,3 +12,12 @@ A list of small things that are only right at the end. Each one has the lesson t
 - Signs for Datadog and CloudWatch (d71 step 29 has one general sign for them). They need two small files from Simple Icons, or the general sign stays.
 - Idea for the boxes: a click on one line copies only this line. The steps often say "Run the third line", and the Copy button takes the full box.
 - One reading of all 83 scripts only for the language (found by chance: "think the afternoon again" in d83).
+
+## Quiet runs
+Timed or loaded labs, one after the other on the second Mac, when no other lab and no browser check runs. Compare with the page; a difference changes the page, not only the log.
+
+| Lesson | Command | Why |
+|---|---|---|
+| d43 | the boxes, see `## Check` in its notes | on the full Mac, boxes 2, 3, 4 and 7 were different; on the first Mac all agreed |
+| d64 | `m2.sh d64 run python3 redo/brief/runs/d64/run.py --log boxes-again.log boxes.cmds` | no complete good run of box 6 in its last form yet |
+| d53 | the time under a fault: 414 ms on the full Mac, 95 ms on a quiet one | the film shows 414, and page and limits say why |

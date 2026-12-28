@@ -3,7 +3,7 @@
   var k = KIT, S = k.S, t = k.work, part = k.part, L = k.when, KP = t.KP, tx = k.tx, C = k.K, E = 'cubic-bezier(.45,0,.2,1)';
 
   S[3] = function () {
-    var s = '', M = k.market(486, 376, 1.5), i, RX = 916, RW = 268, N = ['a', 'b', 'c', 'x', 'n', 'z'], bus = [196, 566], T = { a: ['2 customers'], b: ['4 customers'], c: ['6 customers', C.BAD], x: ['Closed', C.BAD], z: ['Closed', '#5B6B85'], n: ['3 customers', C.OK] };
+    var s = '', M = k.market(486, 376, 1.5), i, RX = 916, RW = 268, N = ['a', 'b', 'c', 'x', 'n', 'z', 'y'], bus = [196, 566], T = { a: ['2 customers'], b: ['4 customers'], c: ['6 customers', C.BAD], x: ['Closed', C.BAD], z: ['Closed', '#5B6B85'], n: ['3 customers', C.OK], y: ['Open', C.OK] };
     s += M.hall({ on: 0, now: [] });
     [0, 1, 2, 3].forEach(function (q) { s += M.lane('m3' + q, q, { on: 0, now: q < 3 ? ['1@checkouts'] : ['5@new'] }, { shut: q === 3, goods: q === 3 ? 'none' : 'half', empty: q === 3 }); });
     // the manager behind the fourth checkout
@@ -19,13 +19,13 @@
     var pl = function (W) { return W.map(function (q) { return q === 'bus' ? [bus[0] + 40, bus[1] + 26] : q ? M.queue(q[0], q[1]) : null; }); };
     var P1 = [], P2 = [], P3 = [], P4 = [], j; for (j = 0; j < 12; j++) { P1.push(j < 6 ? [j % 3, Math.floor(j / 3)] : 'bus'); P2.push([j % 3, Math.floor(j / 3)]); } P3 = P2.map(function (q, m) { return q[0] ? q : [[1, 4], 0, 0, [2, 4], 0, 0, [1, 5], 0, 0, [2, 5]][m]; }); P4 = P2.map(function (q) { return q[1] < 3 ? q : [3, q[0]]; });
     var folk = function (mv, from, keys) { for (var j = 0; j < 12; j++) (function (j) { var a = pl(from)[j], hide = from[j] === 'bus', K = [[0, a, hide ? 0 : 1]], T = 0; (keys || []).forEach(function (q) { var b = pl(q[1])[j]; if (b[0] === a[0] && b[1] === a[1]) return; var u = Math.max(T, q[0] + (q[3] || 0) * j); K.push([u, a, hide ? 0 : 1]); if (hide) { K.push([u + 60, a, 1, E]); hide = false; } else K[K.length - 1].push(E); K.push([u + q[2], b, 1]); T = u + q[2]; a = b; }); k.fly('q3' + j, mv && K.length > 1, mv ? K : [[0, a, hide ? 0 : 1]]); })(j); };
-    var set = function (mv, st, keys) { [0, 1, 2, 3].forEach(function (q) { var f = function (w) { return { a: ['half', 'on'], b: ['full', 'on'], c: ['over', 'on'], o: ['over', 'on'], x: ['over', 'off'], z: ['none', 'off'], n: ['half', 'on'] }[w]; }, K = (keys || []).filter(function (w) { return 1; }); k.laneTo('m3' + q, mv, f(st[q])[0], K.map(function (w) { return [w[0], f(w[1][q])[0]]; })); ['m3' + q + 'l-', 'd3' + q + '-'].forEach(function (id) { k.svTurn(id, ['on', 'off'], mv, f(st[q])[1], K.map(function (w) { return [w[0], f(w[1][q])[1]]; })); }); k.svTurn('n3' + q + '-', N, mv, st[q] === 'o' ? 'b' : st[q], K.map(function (w) { return [w[0], w[1][q] === 'o' ? 'b' : w[1][q]]; })); }); };
+    var set = function (mv, st, keys) { [0, 1, 2, 3].forEach(function (q) { var f = function (w) { return { a: ['half', 'on'], b: ['full', 'on'], c: ['over', 'on'], o: ['over', 'on'], x: ['over', 'off'], z: ['none', 'off'], n: ['half', 'on'], y: ['none', 'on'] }[w]; }, K = (keys || []).filter(function (w) { return 1; }); k.laneTo('m3' + q, mv, f(st[q])[0], K.map(function (w) { return [w[0], f(w[1][q])[0]]; })); ['m3' + q + 'l-', 'd3' + q + '-'].forEach(function (id) { k.svTurn(id, ['on', 'off'], mv, f(st[q])[1], K.map(function (w) { return [w[0], f(w[1][q])[1]]; })); }); k.svTurn('n3' + q + '-', N, mv, st[q] === 'o' ? 'b' : st[q], K.map(function (w) { return [w[0], w[1][q] === 'o' ? 'b' : w[1][q]]; })); }); };
     return { s: s, dy: 0, go: k.each43(5, function (n, mv) { var a, b;
       if (n < 2) { folk(false, P1); set(false, 'aaaz'); }
       if (n === 2) { a = L(2, '@many', 0); folk(mv, P1, [[a - 500, P2, 1000, 90]]); set(mv, 'aaaz', [[a + 1300, 'bbbz']]); }
       if (n === 3) { folk(false, P2); set(mv, 'bbbz', [[L(3, '@too', 0), 'obbz'], [L(3, '@close', 0), 'xbbz']]); }
       if (n === 4) { a = L(4, '@they', 0); folk(mv, P2, [[a, P3, 1100, 40]]); set(mv, 'xbbz', [[a + 1200, 'xccz']]); }
-      if (n === 5) { a = L(5, '@too', 0); b = L(5, '@new', 0) - 100; folk(mv, P3, [[b, P2, 500], [b + 900, P4, 900]]); set(mv, 'xccz', [[a + 300, 'xxcz'], [b, 'bbbz'], [b + 700, 'bbba'], [b + 1700, 'nnnn']]); }
+      if (n === 5) { a = L(5, '@too', 0); b = L(5, '@new', 0) - 100; folk(mv, P3, [[b, P2, 500], [b + 900, P4, 900]]); set(mv, 'xccz', [[a + 300, 'xxcz'], [b, 'bbbz'], [b + 700, 'bbby'], [b + 1700, 'nnnn']]); }
     }) };
   };
 

@@ -1,0 +1,660 @@
+
+## box 1: Bring the crowd
+$ kind create cluster --name bookshop --wait 90s
+Creating cluster "bookshop" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 1m30s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 1m30s for control-plane = Ready ⏳
+ • Ready after 17s 💚
+Set kubectl context to "kind-bookshop"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-bookshop
+
+Have a nice day! 👋
+$ docker build -t bookshop:1.5 -f Dockerfile.health .
+sha256:46eb47a85752ab6d12fda86899ad871cc9336f3bf4a24e3a49e122d8d31515a6
+$ kind load docker-image bookshop:1.5 --name bookshop
+Image: "bookshop:1.5" with ID "sha256:46eb47a85752ab6d12fda86899ad871cc9336f3bf4a24e3a49e122d8d31515a6" not yet present on node "bookshop-control-plane", loading...
+$ kubectl apply -f shop-config.yaml -f basket.yaml -f bookshop-service.yaml -f crowd.yaml
+configmap/shop-config created
+deployment.apps/basket created
+service/basket created
+service/bookshop created
+pod/crowd created
+$ kubectl rollout status deployment/basket
+Waiting for deployment "basket" rollout to finish: 0 of 1 updated replicas are available...
+deployment "basket" successfully rolled out
+$ kubectl apply -f bookshop-limit.yaml
+deployment.apps/bookshop created
+$ kubectl rollout status deployment/bookshop
+Waiting for deployment "bookshop" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 2 of 3 updated replicas are available...
+deployment "bookshop" successfully rolled out
+$ sleep 10
+
+$ kubectl exec crowd -- python crowd.py 150 45
+150 customers
+   5 s    283 books   235 white pages    1.0 s for a page
+  10 s     94 books   204 white pages    1.1 s for a page
+  15 s      0 books   304 white pages    0.0 s for a page
+  20 s      0 books     5 white pages    0.0 s for a page
+  25 s      0 books   300 white pages    0.0 s for a page
+  30 s      0 books   250 white pages    0.0 s for a page
+  35 s     51 books   157 white pages    1.1 s for a page
+  40 s      0 books     5 white pages    0.0 s for a page
+  45 s      0 books   154 white pages    0.0 s for a page
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS             RESTARTS      AGE
+bookshop-548b65cccb-2lddl   0/1     CrashLoopBackOff   2 (16s ago)   60s
+bookshop-548b65cccb-dd89r   0/1     CrashLoopBackOff   2 (14s ago)   60s
+bookshop-548b65cccb-n5gjg   0/1     CrashLoopBackOff   2 (22s ago)   60s
+$ kubectl describe $(kubectl get pods -l app=bookshop -o name | head -1)
+Name:             bookshop-548b65cccb-2lddl
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             bookshop-control-plane/172.23.0.2
+Start Time:       Mon, 28 Dec 2026 11:13:22 -0700
+Labels:           app=bookshop
+                  pod-template-hash=548b65cccb
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.7
+IPs:
+  IP:           10.244.0.7
+Controlled By:  ReplicaSet/bookshop-548b65cccb
+Containers:
+  shop:
+    Container ID:   containerd://2ccf0e96beb709f761c90a379651abb16e3cfcfa34c8d6871b129cfad0ab73d9
+    Image:          bookshop:1.5
+    Image ID:       docker.io/library/import-2026-12-28@sha256:9d82208f60c0b80f18b4f7a167a47c2919474ea960b9f6f7967d1d1ac46fc77c
+    Port:           <none>
+    Host Port:      <none>
+    State:          Waiting
+      Reason:       CrashLoopBackOff
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Mon, 28 Dec 2026 11:13:59 -0700
+      Finished:     Mon, 28 Dec 2026 11:14:06 -0700
+    Ready:          False
+    Restart Count:  2
+    Limits:
+      memory:  256Mi
+    Requests:
+      memory:   128Mi
+    Readiness:  http-get http://:8000/readyz delay=0s timeout=1s period=3s #success=1 #failure=3
+    Environment Variables from:
+      shop-config  ConfigMap  Optional: false
+    Environment:   <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-lxsvl (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-lxsvl:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ----               ----               -------
+  Normal   Scheduled  60s                default-scheduler  Successfully assigned default/bookshop-548b65cccb-2lddl to bookshop-control-plane
+  Normal   Pulled     24s (x3 over 59s)  kubelet            Container image "bookshop:1.5" already present on machine and can be accessed by the pod
+  Normal   Created    24s (x3 over 59s)  kubelet            Container created
+  Normal   Started    23s (x3 over 59s)  kubelet            Container started
+  Warning  Unhealthy  20s (x8 over 59s)  kubelet            Readiness probe failed: Get "http://10.244.0.7:8000/readyz": dial tcp 10.244.0.7:8000: connect: connection refused
+  Warning  BackOff    14s (x4 over 34s)  kubelet            Back-off restarting failed container shop in pod bookshop-548b65cccb-2lddl_default(f0977154-3c6a-4615-b41c-60d24022bc77)
+$ kubectl logs $(kubectl get pods -l app=bookshop -o name | head -1) --previous
+shop 1.5 starts
+the shop listens on port 8000
+
+## box 2: Take one copy away
+$ kubectl delete deployment bookshop
+deployment.apps "bookshop" deleted from default namespace
+$ kubectl apply -f bookshop-limit.yaml
+deployment.apps/bookshop created
+$ kubectl rollout status deployment/bookshop
+Waiting for deployment "bookshop" rollout to finish: 0 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 2 of 3 updated replicas are available...
+deployment "bookshop" successfully rolled out
+$ sleep 10
+
+$ kubectl exec crowd -- sh -c "python crowd.py 120 60 > crowd.txt 2>&1 &"
+
+$ sleep 30
+
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-548b65cccb-96fj8   1/1     Running   0          45s
+bookshop-548b65cccb-fq77s   1/1     Running   0          45s
+bookshop-548b65cccb-p4qv8   1/1     Running   0          45s
+$ kubectl exec crowd -- cat crowd.txt
+120 customers
+   5 s    474 books     0 white pages    1.0 s for a page
+  10 s    595 books     0 white pages    1.0 s for a page
+  15 s    588 books     0 white pages    1.0 s for a page
+  20 s    592 books     1 white pages    1.0 s for a page
+  25 s    594 books     1 white pages    1.0 s for a page
+  30 s    596 books     0 white pages    1.0 s for a page
+$ kubectl scale deployment/bookshop --replicas=2
+deployment.apps/bookshop scaled
+$ sleep 20
+
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS             RESTARTS     AGE
+bookshop-548b65cccb-fq77s   0/1     CrashLoopBackOff   1 (5s ago)   65s
+bookshop-548b65cccb-p4qv8   0/1     CrashLoopBackOff   1 (4s ago)   65s
+$ kubectl exec crowd -- cat crowd.txt
+120 customers
+   5 s    474 books     0 white pages    1.0 s for a page
+  10 s    595 books     0 white pages    1.0 s for a page
+  15 s    588 books     0 white pages    1.0 s for a page
+  20 s    592 books     1 white pages    1.0 s for a page
+  25 s    594 books     1 white pages    1.0 s for a page
+  30 s    596 books     0 white pages    1.0 s for a page
+  35 s    213 books   203 white pages    1.0 s for a page
+  40 s      0 books     0 white pages    0.0 s for a page
+  45 s      0 books   190 white pages    0.0 s for a page
+  50 s     50 books   129 white pages    1.1 s for a page
+
+## box 3: Slow, and waiting
+$ kubectl apply -f bookshop-health.yaml
+deployment.apps/bookshop configured
+$ kubectl set resources deployment bookshop --limits=cpu=100m,memory=1Gi --requests=cpu=100m,memory=256Mi
+deployment.apps/bookshop resource requirements updated
+$ kubectl rollout status deployment/bookshop
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+deployment "bookshop" successfully rolled out
+$ kubectl exec crowd -- python crowd.py 150 30
+150 customers
+   5 s    297 books     0 white pages    1.6 s for a page
+  10 s    321 books     0 white pages    2.4 s for a page
+  15 s    248 books     0 white pages    2.5 s for a page
+  20 s    294 books     0 white pages    1.9 s for a page
+  25 s    299 books    21 white pages    2.0 s for a page
+  30 s    304 books     0 white pages    2.2 s for a page
+$ kubectl get pods -l app=bookshop
+NAME                       READY   STATUS    RESTARTS   AGE
+bookshop-9cf57cb84-2wsxf   1/1     Running   0          50s
+bookshop-9cf57cb84-8pffl   1/1     Running   0          37s
+bookshop-9cf57cb84-knlvt   1/1     Running   0          43s
+$ kubectl set resources deployment bookshop --limits=memory=64Gi --requests=memory=64Gi
+deployment.apps/bookshop resource requirements updated
+$ sleep 5
+
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-79f64b8969-bllqx   0/1     Pending   0          5s
+bookshop-9cf57cb84-2wsxf    1/1     Running   0          55s
+bookshop-9cf57cb84-8pffl    1/1     Running   0          42s
+bookshop-9cf57cb84-knlvt    1/1     Running   0          48s
+$ kubectl describe pods -l app=bookshop --show-events | grep FailedScheduling
+  Warning  FailedScheduling  5s    default-scheduler  0/1 nodes are available: 1 Insufficient memory. preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+$ kubectl delete deployment bookshop
+deployment.apps "bookshop" deleted from default namespace
+
+## box 4: Close a copy, and make one stuck
+$ kubectl apply -f bookshop-health.yaml
+deployment.apps/bookshop created
+$ kubectl rollout status deployment/bookshop
+Waiting for deployment "bookshop" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 2 of 3 updated replicas are available...
+deployment "bookshop" successfully rolled out
+$ kubectl exec $(kubectl get pods -l app=bookshop -o name | head -1) -- sh -c "python close.py 25 > close.txt 2>&1 &"
+
+$ sleep 15
+
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-7fb4695879-2mpjj   0/1     Running   0          19s
+bookshop-7fb4695879-cw9r9   1/1     Running   0          19s
+bookshop-7fb4695879-ws65d   1/1     Running   0          19s
+$ sleep 20
+
+$ kubectl exec $(kubectl get pods -l app=bookshop -o name | head -1) -- python stuck.py
+
+$ sleep 45
+
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS      AGE
+bookshop-7fb4695879-2mpjj   1/1     Running   1 (19s ago)   85s
+bookshop-7fb4695879-cw9r9   1/1     Running   0             85s
+bookshop-7fb4695879-ws65d   1/1     Running   0             85s
+$ kubectl apply -f bookshop-slow-wrong.yaml
+deployment.apps/bookshop-slow created
+$ sleep 60
+
+$ kubectl get pods -l app=bookshop-slow
+NAME                            READY   STATUS    RESTARTS      AGE
+bookshop-slow-556fcccc5-swh28   1/1     Running   3 (12s ago)   60s
+$ kubectl apply -f bookshop-slow.yaml
+deployment.apps/bookshop-slow configured
+$ kubectl rollout status deployment/bookshop-slow
+Waiting for deployment "bookshop-slow" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "bookshop-slow" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "bookshop-slow" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "bookshop-slow" rollout to finish: 1 old replicas are pending termination...
+deployment "bookshop-slow" successfully rolled out
+$ kubectl delete deployment bookshop-slow
+deployment.apps "bookshop-slow" deleted from default namespace
+
+## box 5: Let the check kill
+$ kubectl delete deployment bookshop
+deployment.apps "bookshop" deleted from default namespace
+$ kubectl apply -f bookshop-tight.yaml
+deployment.apps/bookshop created
+$ kubectl rollout status deployment/bookshop
+Waiting for deployment "bookshop" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 2 of 3 updated replicas are available...
+deployment "bookshop" successfully rolled out
+$ kubectl exec crowd -- python crowd.py 150 90
+150 customers
+   5 s     83 books     0 white pages    1.3 s for a page
+  10 s    168 books     0 white pages    1.3 s for a page
+  15 s    126 books   114 white pages    1.8 s for a page
+  20 s    117 books     0 white pages    5.7 s for a page
+  25 s    167 books     0 white pages    5.9 s for a page
+  30 s     91 books   121 white pages    2.6 s for a page
+  35 s    105 books     0 white pages    3.7 s for a page
+  40 s    126 books    63 white pages    1.8 s for a page
+  45 s    114 books    43 white pages    3.8 s for a page
+  50 s    117 books    18 white pages    5.1 s for a page
+  55 s     77 books    65 white pages    7.1 s for a page
+  60 s     60 books    37 white pages    6.1 s for a page
+  65 s     44 books   144 white pages    1.9 s for a page
+  70 s     75 books     0 white pages    4.6 s for a page
+  75 s    115 books    80 white pages    1.4 s for a page
+  80 s    113 books    37 white pages    3.9 s for a page
+  85 s    117 books     9 white pages    5.0 s for a page
+  90 s    115 books     2 white pages    5.9 s for a page
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS      AGE
+bookshop-59fb884ddb-2r5vq   1/1     Running   2 (10s ago)   99s
+bookshop-59fb884ddb-7m72h   1/1     Running   3 (35s ago)   99s
+bookshop-59fb884ddb-f568s   1/1     Running   2 (30s ago)   99s
+$ kubectl get events --field-selector reason=Killing | grep liveness
+13s         Normal   Killing   pod/bookshop-59fb884ddb-2r5vq        Container shop failed liveness probe, will be restarted
+38s         Normal   Killing   pod/bookshop-59fb884ddb-7m72h        Container shop failed liveness probe, will be restarted
+3s          Normal   Killing   pod/bookshop-59fb884ddb-f568s        Container shop failed liveness probe, will be restarted
+3m44s       Normal   Killing   pod/bookshop-7fb4695879-2mpjj        Container shop failed liveness probe, will be restarted
+2m22s       Normal   Killing   pod/bookshop-slow-556fcccc5-swh28    Container shop failed liveness probe, will be restarted
+
+## box 6: Measure, and set the numbers
+$ kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.9.2/components.yaml
+serviceaccount/metrics-server created
+clusterrole.rbac.authorization.k8s.io/system:aggregated-metrics-reader created
+clusterrole.rbac.authorization.k8s.io/system:metrics-server created
+rolebinding.rbac.authorization.k8s.io/metrics-server-auth-reader created
+clusterrolebinding.rbac.authorization.k8s.io/metrics-server:system:auth-delegator created
+clusterrolebinding.rbac.authorization.k8s.io/system:metrics-server created
+service/metrics-server created
+deployment.apps/metrics-server created
+apiservice.apiregistration.k8s.io/v1beta1.metrics.k8s.io created
+$ kubectl patch deployment metrics-server -n kube-system --type=json -p '[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
+deployment.apps/metrics-server patched
+$ kubectl rollout status deployment/metrics-server -n kube-system
+Waiting for deployment "metrics-server" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "metrics-server" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "metrics-server" rollout to finish: 1 old replicas are pending termination...
+deployment "metrics-server" successfully rolled out
+$ kubectl delete deployment bookshop
+deployment.apps "bookshop" deleted from default namespace
+$ kubectl apply -f bookshop-health.yaml
+deployment.apps/bookshop created
+$ kubectl rollout status deployment/bookshop
+Waiting for deployment "bookshop" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 2 of 3 updated replicas are available...
+deployment "bookshop" successfully rolled out
+$ kubectl exec crowd -- sh -c "python crowd.py 45 60 > crowd.txt 2>&1 &"
+
+$ sleep 50
+
+$ kubectl top pods
+NAME                        CPU(cores)   MEMORY(bytes)   
+basket-78fd959bfd-jh4xg     2m           6Mi             
+bookshop-7fb4695879-66z8p   67m          71Mi            
+bookshop-7fb4695879-75qxm   78m          75Mi            
+bookshop-7fb4695879-g5s9c   76m          83Mi            
+crowd                       17m          13Mi
+$ sleep 20
+
+$ kubectl exec crowd -- sh -c "python crowd.py 150 60 > crowd.txt 2>&1 &"
+
+$ sleep 50
+
+$ kubectl top pods
+NAME                        CPU(cores)   MEMORY(bytes)   
+basket-78fd959bfd-jh4xg     2m           6Mi             
+bookshop-7fb4695879-66z8p   224m         228Mi           
+bookshop-7fb4695879-75qxm   210m         204Mi           
+bookshop-7fb4695879-g5s9c   221m         257Mi           
+crowd                       37m          24Mi
+$ kubectl exec crowd -- cat crowd.txt
+150 customers
+   5 s    597 books     0 white pages    1.0 s for a page
+  10 s    746 books     0 white pages    1.0 s for a page
+  15 s    746 books     0 white pages    1.0 s for a page
+  20 s    746 books     0 white pages    1.0 s for a page
+  25 s    744 books     0 white pages    1.0 s for a page
+  30 s    746 books     0 white pages    1.0 s for a page
+  35 s    747 books     0 white pages    1.0 s for a page
+  40 s    743 books     0 white pages    1.0 s for a page
+  45 s    748 books     0 white pages    1.0 s for a page
+  50 s    745 books     0 white pages    1.0 s for a page
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-7fb4695879-66z8p   1/1     Running   0          2m8s
+bookshop-7fb4695879-75qxm   1/1     Running   0          2m8s
+bookshop-7fb4695879-g5s9c   1/1     Running   0          2m8s
+$ kubectl exec $(kubectl get pods -l app=bookshop -o name | head -1) -- cat /sys/fs/cgroup/memory.peak
+278925312
+
+## box 7: Three, six, and an empty server
+$ sleep 60
+
+$ kubectl apply -f bookshop-hpa.yaml
+horizontalpodautoscaler.autoscaling/bookshop created
+$ sleep 30
+
+$ kubectl get hpa
+NAME       REFERENCE             TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+bookshop   Deployment/bookshop   cpu: 0%/50%   3         6         3          30s
+$ kubectl exec crowd -- sh -c "python crowd.py 150 120 > crowd.txt 2>&1 &"
+
+$ sleep 90
+
+$ kubectl get hpa
+NAME       REFERENCE             TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+bookshop   Deployment/bookshop   cpu: 48%/50%   3         6         6          2m1s
+$ kubectl exec crowd -- cat crowd.txt
+150 customers
+   5 s    596 books     0 white pages    1.0 s for a page
+  10 s    746 books     0 white pages    1.0 s for a page
+  15 s    747 books     0 white pages    1.0 s for a page
+  20 s    746 books     0 white pages    1.0 s for a page
+  25 s    744 books     0 white pages    1.0 s for a page
+  30 s    746 books     0 white pages    1.0 s for a page
+  35 s    747 books     0 white pages    1.0 s for a page
+  40 s    746 books     0 white pages    1.0 s for a page
+  45 s    746 books     0 white pages    1.0 s for a page
+  50 s    743 books     0 white pages    1.0 s for a page
+  55 s    745 books     0 white pages    1.0 s for a page
+  60 s    749 books     0 white pages    1.0 s for a page
+  65 s    742 books     0 white pages    1.0 s for a page
+  70 s    750 books     0 white pages    1.0 s for a page
+  75 s    745 books     0 white pages    1.0 s for a page
+  80 s    745 books     0 white pages    1.0 s for a page
+  85 s    746 books     0 white pages    1.0 s for a page
+  90 s    610 books     0 white pages    1.0 s for a page
+$ kubectl patch hpa bookshop -p '{"spec":{"minReplicas":6}}'
+horizontalpodautoscaler.autoscaling/bookshop patched
+$ kubectl apply -f bookshop-pdb.yaml
+poddisruptionbudget.policy/bookshop created
+$ kubectl drain bookshop-control-plane --ignore-daemonsets --pod-selector=app=bookshop --timeout=20s
+node/bookshop-control-plane cordoned
+evicting pod default/bookshop-7fb4695879-jdt29
+evicting pod default/bookshop-7fb4695879-7hnr9
+evicting pod default/bookshop-7fb4695879-66z8p
+evicting pod default/bookshop-7fb4695879-9fvws
+evicting pod default/bookshop-7fb4695879-75qxm
+evicting pod default/bookshop-7fb4695879-g5s9c
+error when evicting pods/"bookshop-7fb4695879-jdt29" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"bookshop-7fb4695879-66z8p" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+pod/bookshop-7fb4695879-9fvws evicted
+pod/bookshop-7fb4695879-7hnr9 evicted
+pod/bookshop-7fb4695879-75qxm evicted
+pod/bookshop-7fb4695879-g5s9c evicted
+evicting pod default/bookshop-7fb4695879-jdt29
+evicting pod default/bookshop-7fb4695879-66z8p
+error when evicting pods/"bookshop-7fb4695879-jdt29" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"bookshop-7fb4695879-66z8p" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/bookshop-7fb4695879-jdt29
+evicting pod default/bookshop-7fb4695879-66z8p
+error when evicting pods/"bookshop-7fb4695879-jdt29" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"bookshop-7fb4695879-66z8p" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/bookshop-7fb4695879-jdt29
+error when evicting pods/"bookshop-7fb4695879-jdt29" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/bookshop-7fb4695879-66z8p
+error when evicting pods/"bookshop-7fb4695879-66z8p" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/bookshop-7fb4695879-jdt29
+evicting pod default/bookshop-7fb4695879-66z8p
+There are pending pods in node "bookshop-control-plane" when an error occurred: [error when evicting pods/"bookshop-7fb4695879-jdt29" -n "default": global timeout reached: 20s, error when evicting pods/"bookshop-7fb4695879-66z8p" -n "default": global timeout reached: 20s]
+pod/bookshop-7fb4695879-66z8p
+pod/bookshop-7fb4695879-jdt29
+error: unable to drain node "bookshop-control-plane" due to error: [error when evicting pods/"bookshop-7fb4695879-jdt29" -n "default": global timeout reached: 20s, error when evicting pods/"bookshop-7fb4695879-66z8p" -n "default": global timeout reached: 20s], continuing command...
+There are pending nodes to be drained:
+ bookshop-control-plane
+error when evicting pods/"bookshop-7fb4695879-jdt29" -n "default": global timeout reached: 20s
+error when evicting pods/"bookshop-7fb4695879-66z8p" -n "default": global timeout reached: 20s
+[exit 1]
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-7fb4695879-2xdm4   0/1     Pending   0          21s
+bookshop-7fb4695879-66z8p   1/1     Running   0          5m32s
+bookshop-7fb4695879-82tl4   0/1     Pending   0          21s
+bookshop-7fb4695879-j5nb6   0/1     Pending   0          22s
+bookshop-7fb4695879-jdt29   1/1     Running   0          84s
+bookshop-7fb4695879-lc686   0/1     Pending   0          21s
+$ kubectl uncordon bookshop-control-plane
+node/bookshop-control-plane uncordoned
+
+## box 8: Find the apps with no numbers
+$ kubectl config current-context
+kind-bookshop
+$ kubectl get pods -A -o custom-columns=NAME:.metadata.name,REQUEST:.spec.containers[0].resources.requests.memory,LIMIT:.spec.containers[0].resources.limits.memory,CLASS:.status.qosClass
+NAME                                                      REQUEST   LIMIT    CLASS
+basket-78fd959bfd-jh4xg                                   <none>    <none>   BestEffort
+bookshop-7fb4695879-2xdm4                                 256Mi     512Mi    Burstable
+bookshop-7fb4695879-66z8p                                 256Mi     512Mi    Burstable
+bookshop-7fb4695879-82tl4                                 256Mi     512Mi    Burstable
+bookshop-7fb4695879-j5nb6                                 256Mi     512Mi    Burstable
+bookshop-7fb4695879-jdt29                                 256Mi     512Mi    Burstable
+bookshop-7fb4695879-lc686                                 256Mi     512Mi    Burstable
+crowd                                                     <none>    <none>   BestEffort
+coredns-559f6c778d-8tmsn                                  70Mi      170Mi    Burstable
+coredns-559f6c778d-r4q7d                                  70Mi      170Mi    Burstable
+etcd-bookshop-control-plane                      100Mi     <none>   Burstable
+kindnet-7gw2m                                             50Mi      <none>   Burstable
+kube-apiserver-bookshop-control-plane            <none>    <none>   Burstable
+kube-controller-manager-bookshop-control-plane   <none>    <none>   Burstable
+kube-proxy-t79mz                                          <none>    <none>   BestEffort
+kube-scheduler-bookshop-control-plane            <none>    <none>   Burstable
+metrics-server-79cbdf957d-jdl4r                           200Mi     <none>   Burstable
+local-path-provisioner-75f7fc7dc5-wn722                   <none>    <none>   BestEffort
+$ kubectl describe nodes | grep -A 6 'Allocated resources'
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests      Limits
+  --------           --------      ------
+  cpu                2550m (21%)   0 (0%)
+  memory             2026Mi (25%)  3412Mi (42%)
+  ephemeral-storage  0 (0%)        0 (0%)
+
+## the task
+$ kubectl delete hpa,pdb,deployment bookshop
+horizontalpodautoscaler.autoscaling "bookshop" deleted from default namespace
+poddisruptionbudget.policy "bookshop" deleted from default namespace
+deployment.apps "bookshop" deleted from default namespace
+$ kubectl apply -f task-crowd.yaml
+service/gifts created
+deployment.apps/gifts created
+horizontalpodautoscaler.autoscaling/gifts created
+$ kubectl rollout status deployment/gifts --timeout=90s
+Waiting for deployment "gifts" rollout to finish: 0 of 1 updated replicas are available...
+deployment "gifts" successfully rolled out
+$ kubectl exec crowd -- python crowd.py 45 60 gifts
+45 customers
+   5 s      0 books    55 white pages    0.0 s for a page
+  10 s      0 books    50 white pages    0.0 s for a page
+  15 s      0 books     5 white pages    0.0 s for a page
+  20 s      0 books    49 white pages    0.0 s for a page
+  25 s      0 books    50 white pages    0.0 s for a page
+  30 s      0 books     5 white pages    0.0 s for a page
+  35 s      0 books    48 white pages    0.0 s for a page
+  40 s      0 books     5 white pages    0.0 s for a page
+  45 s      0 books    47 white pages    0.0 s for a page
+  50 s      0 books    49 white pages    0.0 s for a page
+  55 s      0 books     7 white pages    0.0 s for a page
+  60 s      0 books    45 white pages    0.0 s for a page
+$ kubectl get pods -l app=gifts
+NAME                     READY   STATUS             RESTARTS      AGE
+gifts-6d568b75f6-9tch5   0/1     CrashLoopBackOff   3 (11s ago)   65s
+$ kubectl describe pods -l app=gifts | grep -A4 'Last State'
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Mon, 28 Dec 2026 11:27:54 -0700
+      Finished:     Mon, 28 Dec 2026 11:27:59 -0700
+$ kubectl get hpa gifts
+NAME    REFERENCE          TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+gifts   Deployment/gifts   cpu: <unknown>/50%   1         4         1          65s
+$ kubectl apply -f task-crowd.yaml
+service/gifts unchanged
+deployment.apps/gifts configured
+horizontalpodautoscaler.autoscaling/gifts unchanged
+$ kubectl rollout status deployment/gifts --timeout=90s
+Waiting for deployment "gifts" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "gifts" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "gifts" rollout to finish: 1 old replicas are pending termination...
+deployment "gifts" successfully rolled out
+$ kubectl exec crowd -- python crowd.py 45 60 gifts
+45 customers
+   5 s    179 books     0 white pages    1.0 s for a page
+  10 s    224 books     0 white pages    1.0 s for a page
+  15 s    224 books     0 white pages    1.0 s for a page
+  20 s    223 books     0 white pages    1.0 s for a page
+  25 s    224 books     0 white pages    1.0 s for a page
+  30 s    223 books     0 white pages    1.0 s for a page
+  35 s    224 books     0 white pages    1.0 s for a page
+  40 s    224 books     0 white pages    1.0 s for a page
+  45 s    224 books     0 white pages    1.0 s for a page
+  50 s    224 books     0 white pages    1.0 s for a page
+  55 s    224 books     0 white pages    1.0 s for a page
+  60 s    224 books     0 white pages    1.0 s for a page
+$ kubectl get pods -l app=gifts
+NAME                     READY   STATUS    RESTARTS   AGE
+gifts-577f684446-8wvfz   1/1     Running   0          65s
+$ kubectl get hpa gifts
+NAME    REFERENCE          TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+gifts   Deployment/gifts   cpu: <unknown>/50%   1         4         1          2m10s
+$ kubectl apply -f task-crowd.yaml
+service/gifts unchanged
+deployment.apps/gifts configured
+horizontalpodautoscaler.autoscaling/gifts unchanged
+$ kubectl rollout status deployment/gifts --timeout=90s
+Waiting for deployment "gifts" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "gifts" rollout to finish: 1 old replicas are pending termination...
+deployment "gifts" successfully rolled out
+$ kubectl exec crowd -- python crowd.py 45 120 gifts
+45 customers
+   5 s    179 books     0 white pages    1.0 s for a page
+  10 s    223 books     0 white pages    1.0 s for a page
+  15 s    224 books     0 white pages    1.0 s for a page
+  20 s    223 books     0 white pages    1.0 s for a page
+  25 s    224 books     0 white pages    1.0 s for a page
+  30 s    224 books     0 white pages    1.0 s for a page
+  35 s    223 books     0 white pages    1.0 s for a page
+  40 s    222 books     0 white pages    1.0 s for a page
+  45 s    223 books     0 white pages    1.0 s for a page
+  50 s    224 books     0 white pages    1.0 s for a page
+  55 s    225 books     0 white pages    1.0 s for a page
+  60 s    225 books     0 white pages    1.0 s for a page
+  65 s    222 books     0 white pages    1.0 s for a page
+  70 s    225 books     0 white pages    1.0 s for a page
+  75 s    224 books     0 white pages    1.0 s for a page
+  80 s    223 books     0 white pages    1.0 s for a page
+  85 s    224 books     0 white pages    1.0 s for a page
+  90 s    222 books     0 white pages    1.0 s for a page
+  95 s    225 books     0 white pages    1.0 s for a page
+ 100 s    225 books     0 white pages    1.0 s for a page
+ 105 s    222 books     0 white pages    1.0 s for a page
+ 110 s    225 books     0 white pages    1.0 s for a page
+ 115 s    225 books     0 white pages    1.0 s for a page
+ 120 s    223 books     0 white pages    1.0 s for a page
+$ kubectl get hpa gifts
+NAME    REFERENCE          TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+gifts   Deployment/gifts   cpu: 40%/50%   1         4         2          4m15s
+$ kubectl get pods -l app=gifts
+NAME                     READY   STATUS    RESTARTS   AGE
+gifts-698b77d6b4-78qrj   1/1     Running   0          89s
+gifts-698b77d6b4-zftzt   1/1     Running   0          2m5s
+$ kubectl scale deployment/basket --replicas=0
+deployment.apps/basket scaled
+$ kubectl get pods -l app=gifts
+NAME                     READY   STATUS    RESTARTS      AGE
+gifts-698b77d6b4-78qrj   0/1     Running   2 (6s ago)    2m9s
+gifts-698b77d6b4-zftzt   0/1     Running   2 (12s ago)   2m45s
+$ kubectl get events --field-selector reason=Killing | grep gifts
+2m41s       Normal   Killing   pod/gifts-577f684446-8wvfz           Stopping container shop
+9s          Normal   Killing   pod/gifts-698b77d6b4-78qrj           Container shop failed liveness probe, will be restarted
+15s         Normal   Killing   pod/gifts-698b77d6b4-zftzt           Container shop failed liveness probe, will be restarted
+$ kubectl scale deployment/basket --replicas=1
+deployment.apps/basket scaled
+$ kubectl rollout status deployment/basket
+Waiting for deployment "basket" rollout to finish: 0 of 1 updated replicas are available...
+deployment "basket" successfully rolled out
+$ kubectl apply -f task-crowd.yaml
+service/gifts unchanged
+deployment.apps/gifts configured
+horizontalpodautoscaler.autoscaling/gifts unchanged
+$ kubectl rollout status deployment/gifts --timeout=90s
+Waiting for deployment "gifts" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "gifts" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "gifts" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "gifts" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "gifts" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "gifts" rollout to finish: 1 old replicas are pending termination...
+deployment "gifts" successfully rolled out
+$ kubectl scale deployment/basket --replicas=0
+deployment.apps/basket scaled
+$ kubectl get pods -l app=gifts
+NAME                     READY   STATUS    RESTARTS   AGE
+gifts-7d766d4c4f-8w2fr   0/1     Running   0          69s
+gifts-7d766d4c4f-d78hh   0/1     Running   0          73s
+
+## the drill
+$ kubectl apply --dry-run=server -f mail.yaml
+pod/mail created (server dry run)
+end

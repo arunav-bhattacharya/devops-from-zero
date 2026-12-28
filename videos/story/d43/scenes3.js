@@ -56,6 +56,7 @@
     [0, 1, 2].forEach(function (j) { s += cp('c11' + j, 'Copy ' + (j + 1), '400', cw, H4, col[j], { on: j ? 3 : 1, wait: j ? 0 : '@copy' }); });
     s += part(tx(WAIT[0] + cw + 28, 310, 'A new copy', 27, 'start', 700), KP({ on: 1, off: 3, wait: '@copy' })) + part(tx(WAIT[0] + cw + 28, 348, 'Which server?', 25, 'start', 600), KP({ on: 1, off: 2, wait: '@which' })) + part(tx(WAIT[0] + cw + 28, 348, 'How much does it need?', 25, 'start', 600), KP({ on: 2, off: 3, wait: '@much' }));
     s += part(tx(WAIT[0] + cw + 28, 310, 'Needs 400', 27, 'start', 700), KP({ on: 3, off: '4@goes', wait: '@four' }));
+    s += part(tx(WAIT[0] + cw + 28, 348, 'web-1: only 200 free', 25, 'start', 650, C.SAND), KP({ on: 4, off: '4@goes', now: [], wait: '@only' }));
     s += t.ide(RX, 112, RW, 146, 'An example', { on: 5, now: ['5@request'], wait: '@number' }) + k.lines43(RX, 112, RW, [[26, '          ' + Y('resources'), { on: 5, wait: '@number' }], [27, '            ' + Y('requests') + ' { ' + Y('memory', D.n('400Mi')) + ' }', { on: 5, now: ['5@request', '6@number'], wait: '@number' }]]);
     s += k.duo(RX, 276, RW, 'Request', 'The part that a server keeps free', { on: 5, off: 8, now: ['5@part'], wait: '@request' }, C.GRN, 0, { on: 5, off: 8, wait: '@part' });
     s += k.duoI('scheduler', RX, 388, RW, 'Scheduler', 'Chooses the server with this number', { on: 6, off: 8, now: ['6@scheduler'], wait: '@scheduler' }, {}, { on: 6, off: 8, wait: '@chooses' });
@@ -65,8 +66,8 @@
     return { s: s, dy: 0, go: k.each43(8, function (n, mv) { var u, f = function (j, p) { k.fly('c11' + j, false, [[0, p || OUT, p ? 1 : 0]]); };
       k.see('c110-n', n > 2); if (n < 3) { f(0, OUT); f(1); f(2); if (n === 2) k.see('c110-n', 0); k.svTurn('v11-', ['q', 'a', 'b', 'c'], false, 'q'); k.svTurn('w11-', ['q', 'a', 'b'], false, 'q'); }
       else if (n === 3) { f(0, OUT); f(1); f(2); u = L(3, '@thousand', 0); k.svTurn('v11-', ['q', 'a', 'b', 'c'], mv, 'q', [[u, 'a']]); k.svTurn('w11-', ['q', 'a', 'b'], mv, 'q', [[u, 'a']]); }
-      else if (n === 4) { u = L(4, '@two', 0) - 100; var v = L(4, '@third', 0) - 200, g = L(4, '@goes', 0), near = [X[0] + W + 10, 220];
-        if (!mv) { f(0, at(0, 0)); f(1, at(0, 1)); f(2, at(1, 0)); } else { k.fly('c110', mv, [[0, OUT, 1, E], [u, OUT, 1, E], [u + 600, at(0, 0), 1]]); k.fly('c111', mv, [[0, OUT, 0], [u + 350, OUT, 0], [u + 450, OUT, 1, E], [u + 1050, at(0, 1), 1]]); k.fly('c112', mv, [[0, OUT, 0], [u + 900, OUT, 0], [u + 1000, OUT, 1], [Math.max(v, u + 1050), OUT, 1, E], [v + 700, [at(0, 1)[0], TOP - 58], 1], [g, [at(0, 1)[0], TOP - 58], 1, E], [g + 700, at(1, 0), 1]]); }
+      else if (n === 4) { u = L(4, '@two', 0) - 100; var g = L(4, '@goes', 0);
+        if (!mv) { f(0, at(0, 0)); f(1, at(0, 1)); f(2, at(1, 0)); } else { k.fly('c110', mv, [[0, OUT, 1, E], [u, OUT, 1, E], [u + 600, at(0, 0), 1]]); k.fly('c111', mv, [[0, OUT, 0], [u + 350, OUT, 0], [u + 450, OUT, 1, E], [u + 1050, at(0, 1), 1]]); k.fly('c112', mv, [[0, OUT, 0], [u + 900, OUT, 0], [u + 1000, OUT, 1], [Math.max(g, u + 1050), OUT, 1, E], [Math.max(g, u + 1050) + 700, at(1, 0), 1]]); }
         k.svTurn('v11-', ['q', 'a', 'b', 'c'], mv, 'a', [[u + 600, 'b'], [u + 1050, 'c']]); k.svTurn('w11-', ['q', 'a', 'b'], mv, 'a', [[g + 700, 'b']]); }
       else { f(0, at(0, 0)); f(1, at(0, 1)); f(2, at(1, 0)); k.svTurn('v11-', ['q', 'a', 'b', 'c'], false, 'c'); k.svTurn('w11-', ['q', 'a', 'b'], false, 'b'); } }) };
   };

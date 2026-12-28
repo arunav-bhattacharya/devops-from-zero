@@ -131,7 +131,7 @@ STEPS = [
     ], ("warn", "The trap", "A copy that is only slow does not need a new start."), n1=node("oo"), n2=node("o"), conf=rows("cpu: 60m", "check: 1 s"), gauge=full(.1)),
 
     step("Measured numbers hold the crowd", [
-        beat("In a test, Sam sends 150 customers and reads the memory.", "In a test, Sam sends one hundred fifty customers and reads the memory.",
+        beat("In a test with a high limit, Sam sends 150 customers and reads the memory.", "In a test with a high limit, Sam sends one hundred fifty customers and reads the memory.",
              ["sam", "gauge"], [("sam", "req"), ("sam", "back", 900, "back")], [("sam", "kubectl top pods", "violet")], gauge=full(.8)),
         beat("At its peak, a copy needs more than 256 MiB.", "At its peak, a copy needs more than two hundred fifty-six mebibytes.",
              ["gauge"], [], [("gauge", "over the old limit", "danger")], gauge=full(.99)),

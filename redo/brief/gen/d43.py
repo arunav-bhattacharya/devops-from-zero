@@ -56,14 +56,14 @@ We ran each test three times, with new copies each time:
 | Test | Result in all three runs |
 |---|---|
 | 120 customers, three copies, 60 seconds | No kill. The highest value of a copy was 240 MiB |
-| 120 customers, then one copy taken away | Both other copies killed, 1 to 3 seconds later |
+| 120 customers, then one copy taken away | Both other copies killed, less than 6 seconds later |
 | 150 customers, three copies | All three copies killed |
 
 In the second test, nothing changed but the number of copies. So the chain is real: the lost copy kills the next one.
 
 Now look at the third test. A copy has 50 customers on average. But the average hides the fullest one: with 65 customers, it needs 276 MB, and it goes over the limit.
 
-We looked at the exact times in one run. The kills came at 14.9, 16.0 and 16.3 seconds after 13:26:00. The full chain needed 1.4 seconds. No person and no alarm is so fast.
+We looked at the exact times in one run. The kills came at 14.9, 16.0 and 16.3 seconds after 13:26:00. The full chain needed 1.3 seconds. No person and no alarm is so fast.
 
 Two things make it worse:
 
@@ -98,6 +98,8 @@ A request that is too large has a different fault. We asked for 64 GiB:
 ```text
 @@PENDING@@
 ```
+
+The names and the last line are shorter here. The 2 at `Insufficient memory` is the number of servers with too little free memory.
 
 The new copy waits, and the old copies go on. The scheduler adds the requests, not the real use. So a cluster can be full of requests while its servers do almost nothing.
 
@@ -185,6 +187,8 @@ A test with a crowd that you make yourself is a load test. Do it in a test clust
 
 `kubectl top` shows the use of each copy. It gets the numbers from the metrics server, a small program that asks each kubelet. kind does not have it, so you add it. In kind it needs one more setting, `--kubelet-insecure-tls`: it does not check the [certificate](#d11) of the kubelet. This setting is only for tests.
 
+The names are shorter here:
+
 ```text
 @@TOP@@
 ```
@@ -202,12 +206,14 @@ From these values, we got the numbers of the file:
 
 | Number | Value | Reason |
 |---|---|---|
-| Memory request | `256Mi` | A copy at the sale uses 170 to 250 MiB |
+| Memory request | `256Mi` | A little more than a copy uses at the sale: 184 to 234 MiB |
 | Memory limit | `512Mi` | With one lost copy, the other two went up to 376 MiB |
 | Processor request | `250m` | A little more than the 199m to 223m above |
 | Processor limit | None | Slow pages lose customers too |
 
-The first row of the figure is a quiet evening. The fourth one gives the limit: the same crowd on two copies. We measured it three times, with no kill.
+The first row of the figure is a quiet evening. The fourth one gives the limit: the same crowd on two copies. We measured it three times, with no kill. The limit must be high in such a test, because a copy that dies at 256 cannot show that it needs 376.
+
+On a very busy second computer, one copy went up to 469 MiB. There the pages were slow, so more of them were open at one time. This is why the limit needs room.
 
 The processor use depends on the computer. On a busy laptop, the same crowd used two times as much. So measure on servers like the ones in production.
 
@@ -228,6 +234,8 @@ The rule is one line: copies now × use ÷ target, rounded up. Calculate three c
 | 3 | 100 % | 3 × 100 ÷ 50 | 6 |
 | 3 | 73 % | 3 × 73 ÷ 50 = 4.4 | 5 |
 | 3 | 54 % | Less than 10 % from the target | 3, no change |
+
+The two borders have a reason too. With three copies, one can be lost, and the other two carry the crowd. Six is a border for the cost: each copy reserves a place on a server, also when it does little.
 
 This is our run, with 150 customers:
 
@@ -298,59 +306,56 @@ def CROWD(n, s, shop=""): return f'kubectl exec crowd -- sh -c "python crowd.py 
 FIRST = "$(kubectl get pods -l app=bookshop -o name | head -1)"
 METRICS = "kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.9.2/components.yaml"
 PATCH = "kubectl patch deployment metrics-server -n kube-system --type=json \\\n  -p '[{\"op\":\"add\",\"path\":\"/spec/template/spec/containers/0/args/-\",\"value\":\"--kubelet-insecure-tls\"}]'"
+W = lambda s: f"sleep {s}\n"      # the box waits by itself, so it also works when the reader pastes it at once
 T1 = step("Bring the crowd", 12,
     ["Open Docker Desktop, and open the folder `labs/bookshop-shop` in the terminal. If you have a cluster `bookshop` from before, delete it.",
-     "Run the first seven lines of the box. They make a cluster with one node, and start the shop and the Pod `crowd`. The cluster gets the image of the basket by itself.",
-     "Count to ten, so that the Service knows all three copies. Then run the next line: 150 customers come for 45 seconds.",
-     "Run the last three lines. Find `Last State` in the second output, and compare the log with it."],
-    "First about 750 books every 5 seconds, then white pages. All three copies have restarts. `Last State` says `OOMKilled` and `137`, and the log has only two normal lines.",
-    "kind create cluster --name bookshop --wait 90s\ndocker build -t bookshop:1.5 -f Dockerfile.health .\nkind load docker-image bookshop:1.5 --name bookshop\nkubectl apply -f shop-config.yaml -f basket.yaml -f bookshop-service.yaml -f crowd.yaml\nkubectl rollout status deployment/basket\nkubectl apply -f bookshop-limit.yaml\n" + ROLL + "\nkubectl exec crowd -- python crowd.py 150 45\n" + PODS + "\nkubectl describe " + FIRST + "\nkubectl logs " + FIRST + " --previous")
+     "Run the box. Its first seven lines make a cluster with one node, and start the shop and the Pod `crowd`. The cluster gets the image of the basket by itself.",
+     "The line `sleep 10` waits, so that the Service knows all three copies. Then 150 customers come for 45 seconds.",
+     "Find `Last State` in the output of `describe`, and compare the log with it."],
+    "First about 750 books every 5 seconds (fewer on a busy laptop), then white pages. All three copies have restarts. `Last State` says `OOMKilled` and `137`, and the log has only two normal lines.",
+    "kind create cluster --name bookshop --wait 90s\ndocker build -t bookshop:1.5 -f Dockerfile.health .\nkind load docker-image bookshop:1.5 --name bookshop\nkubectl apply -f shop-config.yaml -f basket.yaml -f bookshop-service.yaml -f crowd.yaml\nkubectl rollout status deployment/basket\nkubectl apply -f bookshop-limit.yaml\n" + ROLL + "\n" + W(10) + "kubectl exec crowd -- python crowd.py 150 45\n" + PODS + "\nkubectl describe " + FIRST + "\nkubectl logs " + FIRST + " --previous")
 T2 = step("Take one copy away", 7,
-    ["Run the first three lines of the box. They delete the shop and start three new copies.",
-     "Count to ten, and run the next line. 120 customers come, and the command goes into the background. Count to thirty.",
-     "Run the next two lines. All copies must have zero restarts.",
-     "Run the line with `scale`. It takes one copy away. Count to twenty.",
-     "Run the last two lines."],
+    ["Run the box. First it deletes the shop and starts three new copies. The lines with `sleep` wait.",
+     "120 customers come, and this command goes into the background. After 30 seconds, look at the first list: all copies must have zero restarts.",
+     "The line with `scale` takes one copy away. Compare the last list and the last lines of the crowd with the first ones."],
     "With three copies: no white pages, and zero restarts. After the change to two copies: white pages after less than 10 seconds, and both copies have restarts. Did copies fall before the change? Then your laptop was busy: close other programs, and start this box again.",
-    "kubectl delete deployment bookshop\nkubectl apply -f bookshop-limit.yaml\n" + ROLL + "\n" + CROWD(120, 60) + "\n" + PODS + "\n" + SEE + "\nkubectl scale deployment/bookshop --replicas=2\n" + PODS + "\n" + SEE)
+    "kubectl delete deployment bookshop\nkubectl apply -f bookshop-limit.yaml\n" + ROLL + "\n" + W(10) + CROWD(120, 60) + "\n" + W(30) + PODS + "\n" + SEE + "\nkubectl scale deployment/bookshop --replicas=2\n" + W(20) + PODS + "\n" + SEE)
 T3 = step("Slow, and waiting", 8,
-    ["Run the first three lines of the box. The copies get much memory, but only a tenth of a processor.",
-     "Run the next two lines. 150 customers come for 30 seconds. Read the time for a page.",
-     "Run the next line. It asks for a memory that no laptop gives. Count to five.",
-     "Run the next two lines, and find the reason at the end.",
-     "Run the last line. It removes the shop with these numbers."],
+    ["Run the box. The copies get much memory, but only a tenth of a processor.",
+     "150 customers come for 30 seconds. Read the time for a page.",
+     "The second line with `set resources` asks for a memory that no laptop gives. Look at the list after it, and find the reason in the line below.",
+     "The last line removes the shop with these numbers."],
     "More than 2 seconds for a page, and zero restarts. On a busy laptop, some white pages can come too. Then one copy is `Pending`, and the last event says `Insufficient memory`.",
-    "kubectl apply -f bookshop-health.yaml\nkubectl set resources deployment bookshop --limits=cpu=100m,memory=1Gi --requests=cpu=100m,memory=256Mi\n" + ROLL + "\nkubectl exec crowd -- python crowd.py 150 30\n" + PODS + "\nkubectl set resources deployment bookshop --limits=memory=64Gi --requests=memory=64Gi\n" + PODS + "\nkubectl describe pods -l app=bookshop --show-events | grep FailedScheduling\nkubectl delete deployment bookshop")
+    "kubectl apply -f bookshop-health.yaml\nkubectl set resources deployment bookshop --limits=cpu=100m,memory=1Gi --requests=cpu=100m,memory=256Mi\n" + ROLL + "\nkubectl exec crowd -- python crowd.py 150 30\n" + PODS + "\nkubectl set resources deployment bookshop --limits=memory=64Gi --requests=memory=64Gi\n" + W(5) + PODS + "\nkubectl describe pods -l app=bookshop --show-events | grep FailedScheduling\nkubectl delete deployment bookshop")
 T4 = step("Close a copy, and make one stuck", 9,
-    ["Run the first two lines of the box. The shop gets its three checks.",
-     "Run the third line. It closes one copy for 25 seconds, in the background. Count to fifteen, and run the next line.",
-     "Count to twenty, and run the line with `stuck.py`. Count to forty-five, and run the line after it.",
-     "Run the next line. This copy needs 40 seconds for its start, but its check does not wait. Count to sixty, and run the next line.",
-     "Run the last three lines."],
+    ["Run the box. The shop gets its three checks. The lines with `sleep` wait, because each check needs its time.",
+     "`close.py` closes one copy for 25 seconds, in the background. Find this copy in the first list.",
+     "`stuck.py` makes one copy stuck. Find its restart in the second list.",
+     "The slow copy needs 40 seconds for its start, but its check does not wait. Look at its restarts.",
+     "The next file has a startup check. Compare: this copy gets ready."],
     "First one copy with `0/1` and zero restarts. Then one copy with `1/1` and one restart. The slow copy starts again and again. It has no readiness check, so it can show `1/1`, but it answers nobody. With the startup check it is ready after about 42 seconds.",
-    "kubectl apply -f bookshop-health.yaml\n" + ROLL + "\nkubectl exec " + FIRST + " -- sh -c \"python close.py 25 > close.txt 2>&1 &\"\n" + PODS + "\nkubectl exec " + FIRST + " -- python stuck.py\n" + PODS + "\nkubectl apply -f bookshop-slow-wrong.yaml\nkubectl get pods -l app=bookshop-slow\nkubectl apply -f bookshop-slow.yaml\nkubectl rollout status deployment/bookshop-slow\nkubectl delete deployment bookshop-slow")
+    "kubectl apply -f bookshop-health.yaml\n" + ROLL + "\nkubectl exec " + FIRST + " -- sh -c \"python close.py 25 > close.txt 2>&1 &\"\n" + W(15) + PODS + "\n" + W(20) + "kubectl exec " + FIRST + " -- python stuck.py\n" + W(45) + PODS + "\nkubectl apply -f bookshop-slow-wrong.yaml\n" + W(60) + "kubectl get pods -l app=bookshop-slow\nkubectl apply -f bookshop-slow.yaml\nkubectl rollout status deployment/bookshop-slow\nkubectl delete deployment bookshop-slow")
 T5 = step("Let the check kill", 6,
-    ["Run the first three lines of the box. The shop gets the strict check and the small processor limit.",
-     "Run the next line. 150 customers come for 90 seconds.",
-     "Run the last two lines. Compare the reason with the first box."],
+    ["Run the box. The shop gets the strict check and the small processor limit.",
+     "150 customers come for 90 seconds. Look at the time for a page.",
+     "Read the last lines. Compare the reason with the first box."],
     "Slow pages and white pages. At least one copy has restarts, but nothing says `OOMKilled`. The events say `failed liveness probe, will be restarted`. The number of restarts changes from run to run.",
     "kubectl delete deployment bookshop\nkubectl apply -f bookshop-tight.yaml\n" + ROLL + "\nkubectl exec crowd -- python crowd.py 150 90\n" + PODS + "\nkubectl get events --field-selector reason=Killing | grep liveness")
 T6 = step("Measure, and set the numbers", 11,
-    ["Run the first three lines of the box. They bring the metrics server and its setting for kind, and wait for it.",
-     "Run the next three lines. The shop gets the new file.",
-     "Run the next line. The normal evening comes for one minute. Count to fifty, and run the line after it.",
-     "Count to twenty, and run the next line. The crowd of the sale comes. Count to fifty, and run the last four lines."],
+    ["Run the box. Its first three commands bring the metrics server and its setting for kind, and wait for it.",
+     "The shop gets the new file. Then the normal evening comes for one minute. Read the first table.",
+     "The crowd of the sale comes, also for one minute. Compare the second table with the first one.",
+     "Read the last number, and divide it by 1,048,576. This is the highest value in MiB."],
     "About 50 to 100 MiB for each copy on a normal evening, and about 200 MiB at the sale. The last number is the highest value of one copy in bytes. Zero restarts.",
-    METRICS + "\n" + PATCH + "\nkubectl rollout status deployment/metrics-server -n kube-system\nkubectl delete deployment bookshop\nkubectl apply -f bookshop-health.yaml\n" + ROLL + "\n" + CROWD(45, 60) + "\nkubectl top pods\n" + CROWD(150, 60) + "\nkubectl top pods\n" + SEE + "\nkubectl exec " + FIRST + " -- cat /sys/fs/cgroup/memory.peak\n" + PODS)
+    METRICS + "\n" + PATCH + "\nkubectl rollout status deployment/metrics-server -n kube-system\nkubectl delete deployment bookshop\nkubectl apply -f bookshop-health.yaml\n" + ROLL + "\n" + CROWD(45, 60) + "\n" + W(50) + "kubectl top pods\n" + W(20) + CROWD(150, 60) + "\n" + W(50) + "kubectl top pods\n" + SEE + "\n" + PODS + "\nkubectl exec " + FIRST + " -- cat /sys/fs/cgroup/memory.peak")
 T7 = step("Three, six, and an empty server", 10,
-    ["Wait for one minute, so that the crowd of the last box is gone.",
-     "Run the first line of the box. Count to thirty, so that the autoscaler has its first number. Run the second line.",
-     "Run the next line. The crowd comes for two minutes. Count to ninety, and run the next two lines.",
-     "Run the next line. It sets the lower border to six, as for a sale at a known time.",
-     "Run the next two lines. The second one tries to empty your only server. It ends with an error after 20 seconds.",
-     "Run the last two lines."],
+    ["Run the box. The first `sleep` waits until the crowd of the last box is gone. The second one gives the autoscaler time for its first number.",
+     "The crowd comes for two minutes. Compare `REPLICAS` in the two tables.",
+     "The line with `patch` sets the lower border to six, as for a sale at a known time.",
+     "`drain` tries to empty your only server. It ends with an error after 20 seconds. Read why.",
+     "The last line opens the server for new copies again."],
     "`REPLICAS` goes from 3 to 6, and there are no white pages. The command that empties the server says `Cannot evict pod as it would violate the pod's disruption budget`. Two copies stay, because no other server can take them.",
-    "kubectl apply -f bookshop-hpa.yaml\nkubectl get hpa\n" + CROWD(150, 120) + "\nkubectl get hpa\n" + SEE + "\nkubectl patch hpa bookshop -p '{\"spec\":{\"minReplicas\":6}}'\nkubectl apply -f bookshop-pdb.yaml\nkubectl drain bookshop-control-plane --ignore-daemonsets --pod-selector=app=bookshop --timeout=20s\n" + PODS + "\nkubectl uncordon bookshop-control-plane")
+    W(60) + "kubectl apply -f bookshop-hpa.yaml\n" + W(30) + "kubectl get hpa\n" + CROWD(150, 120) + "\n" + W(90) + "kubectl get hpa\n" + SEE + "\nkubectl patch hpa bookshop -p '{\"spec\":{\"minReplicas\":6}}'\nkubectl apply -f bookshop-pdb.yaml\nkubectl drain bookshop-control-plane --ignore-daemonsets --pod-selector=app=bookshop --timeout=20s\n" + PODS + "\nkubectl uncordon bookshop-control-plane")
 COLS = "NAME:.metadata.name,REQUEST:.spec.containers[0].resources.requests.memory,LIMIT:.spec.containers[0].resources.limits.memory,CLASS:.status.qosClass"
 T8 = step("Find the apps with no numbers", 3,
     ["Run the first line of the box, and read the name of the cluster.",

@@ -6,7 +6,7 @@ def run(c):
     print("$ " + c, flush=True)
     r = subprocess.run(["bash", "-c", c.replace(" bookshop-control-plane", f" dfz-d43{os.environ.get('V', '')}-bookshop-control-plane")], cwd=W, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     print(back(r.stdout).rstrip() + (f"\n[exit {r.returncode}]" if r.returncode else ""), flush=True); return r.stdout.strip()
-WAIT = {(1, 7): 10, (2, 3): 10, (2, 4): 30, (2, 7): 20, (3, 6): 5, (4, 3): 15, (4, 4): 20, (4, 5): 45, (4, 7): 60, (6, 7): 50, (6, 8): 20, (6, 9): 50, (7, 0): 60, (7, 1): 30, (7, 3): 90}      # box, line: the seconds that the box tells the reader to wait before this line
+WAIT = {}      # the box waits by itself (sleep), so nothing is added here: this is a reader who pastes the box at once
 for i, s in enumerate(L["sections"], 1):
     print(f"\n## box {i}: {s['try']['title']}", flush=True)
     for n, c in enumerate(re.sub(r"\\\n\s*", "", s["try"]["code"]["src"]).split("\n")): time.sleep(WAIT.get((i, n), 0)); run(c)
