@@ -318,12 +318,12 @@ L = {
     "in_your_world": "You read a log in the page of a failed pipeline, with `docker logs web`, and with `kubectl logs web`. Each of them gives you text, so you can send it to grep: `docker logs web 2>&1 | grep -i refused`. In a code review, look at the log lines of your team. Can a person find one order in them, and does the line with the problem say the reason?",
     "mistake": "The usual mistake is to stop after an empty search for \"error\" and to say: the log is clean. Test your pattern first. Search for a text that is surely in the log, for example `INFO`. Then search for a value that you know: an order, a user, a time. Read the levels of the lines that you find, because the developer chose them.",
     "compare": {
-        "title": "Four ways to look at the same log",
-        "head": ["Question", "`cat`", "`less`", "`grep`", "`tail -f`"],
-        "rows": [["What do you see?", "All lines", "One screen", "The lines with your text", "The end, and each new line"],
-                 ["48,000 lines?", "They fly past", "960 screens of 50 lines", "3 lines for our three words", "Only what comes now"],
-                 ["Good for", "A short file", "The form of a log you do not know", "A question", "A test after a repair"],
-                 ["How does it end?", "By itself", "With `q`", "By itself", "With Ctrl+C"]],
+        "title": "Three ways to look at the same log",
+        "head": ["Question", "`less`", "`grep`", "`tail -f`"],
+        "rows": [["What do you see?", "One screen", "The lines with your text", "The end, and each new line"],
+                 ["48,000 lines?", "960 screens of 50 lines", "3 lines for our three words", "Only what comes now"],
+                 ["Good for", "The form of a log you do not know", "A question", "A test after a repair"],
+                 ["How does it end?", "With `q`", "By itself", "With Ctrl+C"]],
         "note": "Frequently you use them in this order: `less` to learn the form, `grep` to ask, `tail -f` to see that the repair works."},
     "worked": {
         "title": "Be grep for one minute",
@@ -355,7 +355,7 @@ L = {
               "The developer chooses the level of a line, so a large problem can be only a warning.",
               "`find` shows which logs changed, `wc -l` shows how large they are, and `less` shows the form of a line.",
               "`grep` prints the lines with your text. Start with a value that you know, such as an order number.",
-              "A regular expression describes a shape. Without `-E`, its signs are normal text, and the empty answer is no proof.",
+              "A regular expression describes a shape. Without `-E`, signs such as `+` and `|` are normal text, and an empty answer is no proof.",
               "`-C 2` shows the lines around a result, and `tail -f` shows new lines after a repair."],
     "quiz": [
         {"q": "A colleague searches a log for `ERROR` and gets 0 lines. The users still have a problem. What do you do first?",
@@ -418,13 +418,13 @@ You can also search in more than one log at the same time. Then grep writes the 
 ```text
 $ grep 'order=5521' *.log
 payments.log:2026-11-27 22:08:07 INFO payments order=5521 received: 24.90 EUR
-payments.log:2026-11-27 22:08:07 INFO payments order=5521 not started: payments stopped
-payments.log:2026-11-27 22:09:42 INFO payments order=5521 not started: payments stopped
+payments.log:2026-11-27 22:08:07 ... order=5521 not started: payments stopped
+payments.log:2026-11-27 22:09:42 ... order=5521 not started: payments stopped
 shop.log:2026-11-27 22:08:07 INFO shop order=5521 goes to payments
 shop.log:2026-11-27 22:08:08 INFO shop order=5521 page: please try again later
 ```
 
-Now one number shows the way of an order through two services. This works only because the two services write `order=5521` in the same form. With many services, a request gets one number of its own at the start, and each service writes it. The lesson [Follow one request with OpenTelemetry](#d57) goes on from here.
+We cut two long lines at the three dots. Now one number shows the way of an order through two services. This works only because the two services write `order=5521` in the same form. With many services, a request gets one number of its own at the start, and each service writes it. The lesson [Follow one request with OpenTelemetry](#d57) goes on from here.
 
 Be careful with times when you compare two servers. One server can write the local time, and the other one UTC. Our log has no time zone in its lines, and this is a weak point. A better form is `2026-11-27T22:00:03Z`, where the Z means UTC."""},
     "sources": [

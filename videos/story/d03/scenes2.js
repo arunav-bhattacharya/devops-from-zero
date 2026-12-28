@@ -9,6 +9,7 @@
     var s = '', X = 118, Y = 108, W = 548, tx = X + 12, ty = Y + 12, tw = W - 24, y = function (i) { return ty + 70 + i * 38; }, RX = 800, RW = 384;
     s += t.laptop(X, Y, W, { on: 0, now: [] }) + part('<rect class="hl" x="' + (RX - 7) + '" y="' + (Y + 47) + '" width="' + (RW + 14) + '" height="194" rx="22"/><g transform="translate(' + RX + ' ' + (Y + 54) + ')">' + k.rack(RW, 180, '', 'Server') + '</g>' + k.known('bookshop', RX + 66, Y + 156, 52) + text(RX + 106, Y + 165, 'Bookshop', B), KP({ on: 0, now: ['1@server', '2@server', '4@runs'] }));
     s += t.who('Jack', X + W / 2, Y + 178, 1.7, { on: 0, off: '2@window', now: ['1@jack'] }, {}, 0) + t.txt(X + W / 2, Y + 288, 'The laptop of Jack', { on: 0, off: '2@window' }, { a: 'middle', s: 'font-weight:650' });
+    s += t.tag('Ten minutes before the mistake', X + W / 2, 540, { on: 1, off: '2@window', now: ['1@ten'], wait: '@ten' });
     s += t.tag('No screen', RX + RW / 2, Y + 24, { on: 2, off: 4, now: ['2@screen'], wait: '@screen' });
     s += t.term(tx, ty, tw, W * .6 - 24, 'Terminal', { on: 2, now: ['2@terminal', '3@window'], wait: '@window' });
     s += part(k.promptOnly(tx + 12, y(0), 1), KP({ on: 2, off: '3@type', now: [], wait: '@terminal' })) + t.cmd(tx + 12, y(0), tw - 24, '$ ls', { on: 3, now: ['3@line'], wait: '@type' }) + t.cmd(tx + 12, y(1), tw - 24, 'app  config  logs  photos', { on: 3, now: ['3@answer'], wait: '@read' });

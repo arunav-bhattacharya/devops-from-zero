@@ -21,14 +21,9 @@ P1 = """One space makes the difference between two old folders and the full shop
 | `rm -rf logs/old *` | `logs/old app config logs photos` |
 | `rm -rf logs/old*` | `logs/old-2026-09 logs/old-2026-10` |
 
-We ran the first line in a container, a small Linux computer that you can throw away. `rm` printed nothing. Its exit code was 0, the number that means "no error". So no script and no monitoring tool sees a fault here.
+We ran the first line in a container, a small Linux computer that you can throw away. `rm` printed nothing. Its exit code was 0, the number that means "no error". So a script that checks this number sees no fault.
 
-Your Mac can give you a false idea of safety. We typed the same line there, in the shell zsh:
-
-```text
-$ rm -rf logs/old *
-zsh: sure you want to delete all 4 files in /tmp/x/bookshop [yn]?
-```
+Your Mac can give you a false idea of safety. We typed the same line there, in the shell zsh. It did not start `rm`, but asked: `zsh: sure you want to delete all 4 files in /tmp/x/bookshop [yn]?`
 
 This question comes from zsh, not from `rm`. The server of Jack has the shell bash, and bash has no such question. Many servers have bash or a smaller shell, so do not wait for a question there.
 
@@ -43,7 +38,7 @@ The first line only names the shell for a script file. You do not need to unders
 # ------------------------------------------------------------------ part 2
 P2 = """The shell cuts your line at the spaces. The first piece is the command, and all other pieces are arguments. The shell does not know what `-r` means: only the program gives it a meaning.
 
-A command is one of two things, and `type` tells you which one:
+Most commands are one of two things, and `type` tells you which one:
 
 ```text
 $ type rm
@@ -106,6 +101,11 @@ A failed `cd` is a trap, because the next command still runs, in the old folder.
 $ cd nothere; echo rm -r *
 bash: cd: nothere: No such file or directory
 rm -r app config logs photos
+```
+
+And this is the second form:
+
+```text
 $ cd nothere && echo rm -r *
 bash: cd: nothere: No such file or directory
 ```

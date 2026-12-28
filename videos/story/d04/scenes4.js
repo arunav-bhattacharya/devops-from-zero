@@ -41,8 +41,8 @@
   // step 19: the new key, and the new lines when they come
   S[19] = function () {
     k.dir = 'bookshop'; k.shell = 'bash';
-    var s = '', X = 96, W = 1088, a = X + 12, w = W - 24, y = function (i) { return 300 + i * 36; }, RX = 744, RW = 440, D2 = '2026-11-28 ', K0 = [440, 155], K1 = [RX + 396, 180];
-    s += k.duoI('d4bank', X, 108, 288, 'The bank', 'Gives a new key', { on: 1, now: ['1@bank'], wait: 0 }) + t.ar('M' + (X + 298) + ',155 H' + (RX - 22), [RX - 10, 155], { on: 1, wait: '@puts' }, NAVY, { w: 3.2, k: 1.2 });
+    var s = '', X = 96, W = 1088, a = X + 12, w = W - 24, y = function (i) { return 300 + i * 36; }, RX = 744, RW = 440, D2 = '2026-11-28 ', K0 = [480, 155], K1 = [RX + 396, 180];
+    s += k.duoI('d4bank', X, 108, 344, 'Page of the bank', 'Gives a new key', { on: 1, now: ['1@bank'], wait: 0 }) + t.ar('M' + (X + 354) + ',155 H' + (RX - 22), [RX - 10, 155], { on: 1, wait: '@puts' }, NAVY, { w: 3.2, k: 1.2 });
     var rack = function (st) { return '<g transform="translate(' + RX + ' 96)">' + k.rack(RW, 122, st, 'Server') + '</g>' + k.known('bookshop', RX + 50, 180, 42, st ? { state: 'off' } : 0) + text(RX + 82, 188, 'Payment service', B); };
     s += part('<rect class="hl" x="' + (RX - 7) + '" y="89" width="' + (RW + 14) + '" height="136" rx="22"/>' + rack(''), KP({ on: 0, now: ['1@settings'] })) + part(rack('dead').replace(/text-anchor/g, 'text-anchor'), KP({ on: 1, off: '1@again', now: [], wait: '@starts' }));
     s += part('<g id="k19">' + k.known('key', 0, 0, 50, { state: 'new' }) + '</g>', KP({ on: 1, now: [], wait: '@key' }));

@@ -37,7 +37,7 @@
 | 11 | First question: any error? |  | 35 s |
 | 12 | Second question: one order |  | 33 s |
 | 13 | The answer is the next question |  | 31 s |
-| 14 | What is a regular expression? |  | 34 s |
+| 14 | What is a regular expression? |  | 35 s |
 | 15 | One pattern for three words |  | 36 s |
 | 16 | Three lines of 48,000 |  | 29 s |
 | 17 | Why only a warning? |  | 32 s |
@@ -207,7 +207,7 @@ Total: about 12:30.
 3. Take a good payment: the word order, an equals sign, a number, and the word paid.
 4. The number is different in each line. Zero to nine in square brackets means: one digit.
 5. The plus sign after it means: one or more of them.
-6. For grep, the option capital E switches these signs on.
+6. For grep, the option capital E switches the plus sign on.
 7. Max counts this shape: four thousand four hundred and ninety-seven good payments on this day.
 
 ### 15. One pattern for three words

@@ -80,7 +80,8 @@ def term(src):
         while i < len(lines) and (t.rstrip().endswith("\\") or stop and lines[i - 1].strip() != stop.group(1) or (t.count("'") - t.count("\\'")) % 2):      # one command on more lines
             t += "\n" + lines[i]; i += 1
         git = f'<i class="git"><i data-t="{html.escape(TERM["branch"])}"></i></i>' if TERM.get("branch") else ""
-        out.append(f'<span class="tl cmd{" bad" if bad else ""}"><i class="ps1"><i class="dir" data-t="{html.escape(way[-1] or "~")}"></i>{git}</i>{words(t)}</span>'); bad = False; way = after_cd(t, way)
+        out.append(f'<span class="tl cmd{" bad" if bad else ""}"><i class="ps1"><i class="dir" data-t="{html.escape(way[-1] or "~")}"></i>{git}</i>{words(t)}</span>'); bad = False; old, way = way, after_cd(t, way)
+        if marked and i < len(lines) and re.match(r"(bash: |zsh: |-bash: )?(line \d+: )?cd: ", lines[i]): way = old      # the cd failed, so the person stays in the folder
     return "".join(out)
 
 
@@ -201,6 +202,10 @@ def mcq(q, lid=None):
 def code(c):
     if not c or not c.get("src"):
         return None
+    if c.get("terminal"):      # one box with another folder or shell than its lesson: "terminal": {"dir": "~", "shell": "zsh"}
+        home = dict(TERM); TERM.update(c["terminal"])
+        try: return code({k: v for k, v in c.items() if k != "terminal"})
+        finally: TERM.clear(); TERM.update(home)
     if c.get("lang") == "md":      # an answer in words: normal text, not a listing
         return {"lang": "md", "html": md(c["src"])}
     out = {"lang": c.get("lang", "text"), "title": c.get("title", ""), "html": hl(c.get("lang"), c["src"]),

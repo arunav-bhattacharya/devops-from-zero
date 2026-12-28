@@ -69,6 +69,7 @@ def words():
         for l in c.split("\n"):
             cmd = l.startswith("$ ") or go; go = cmd and l.rstrip().endswith("\\")
             if not cmd and len(l) > 84: print(f"LOOK page: a line of output with {len(l)} characters is cut on the page (80 fit): {l[:100]}")
+    if len((L.get("compare") or {}).get("head", [])) > 4: say("page", "the table of compare has more than four columns: a phone cuts it")
     an = ((S.get("view") or {}).get("analogy") or [0])[0]; want = next((k for k, x in enumerate(L["sections"], 1) if (x.get("steps") or [0, 0])[0] <= an <= (x.get("steps") or [0, 0])[1]), None)
     if want and L.get("analogy_part") != want: say("page", f"analogy_part must be {want}: the part (counted from 1) with the comparison of the film, step {an}")
     st = L.get("stage")

@@ -6,7 +6,7 @@
   var panel = function (B, T) {
     var d = T.d, W = 345, x = B.x, lx = x + 38, lw = W - 76, ly = B.y + 92, rh = 46, lh = 5 * rh + 22, hy = ly + lh - 8, hh = 82, by = hy + hh, bh = 190, sx = x + 24, sw = W - 48, s = '';
     var row = function (id, i, s1, fill, c, y0) { return T.g(id, T.svg(T.box(lx + 12, y0 + i * rh, lw - 24, rh - 8, 7, fill, 1.2)) + T.row(lx + 28, y0 + i * rh, rh - 8, s1, 23, { b: 1, c: c })); };
-    s += T.top('h0', '', 'One list of names') + T.top('h1', '', 'Four names too many', T.CLAY) + T.top('h2', '', 'No way back', T.CLAY) + T.top('h3', '', 'Only two names', OK);
+    s += T.top('h0', '', 'One list of names') + T.top('h1', '', 'Four names too many', T.CLAY) + T.top('h2', '', 'Photos of today: lost', T.CLAY) + T.top('h3', '', 'Only two names', OK);
     // the place of the list when it is gone
     s += T.g('em', T.svg(T.dash(lx, ly + 40, lw, 150, 12) + T.cross(lx + lw / 2, ly + 88, 19)) + T.row(lx, ly + 118, 44, 'The shop is gone', 25, { b: 2, c: T.CLAY, w: lw, al: 'center' }));
     // the wrong list: it goes down into the slot, behind the machine
@@ -33,7 +33,7 @@
   sc = k.scr({ id: 'o3', open: 1, pair: 'jack-office', clean: 1, dark: 1, title: 'Terminal', tag: 'Jack, engineer', sad: [5, '@gone'], three: [4, '@asks'], off: [7, '@shell'], ray: [1, '@delete'], x: 420, wide: 330, panelWidth: 345, shift: { x: -96 }, fade: 560,
     cue: { want: ['Two folders deleted', [1, '@two']], got: ['The shop is empty', [5, '@gone']] }, panel: panel, body: body });
   sc.play('c1', {}, []); sc.play('sa', { in: 1 }, [[2, '@stands'], [3, '@space', { o: 0 }, 140, 160]]); sc.play('sp', { o: 0 }, [[3, '@space', { o: 1 }, 260]]); sc.play('c2', { o: 0 }, [[4, '@prints', { o: 1 }, 200]]); sc.play('no', { in: 1 }, [[4, '@nothing']]); sc.play('go', { in: 1 }, [[5, '@gone']]); sc.play('bk', { in: 1 }, [[6, '@backup']]); sc.play('ph', { in: 1 }, [[6, '@photos']]);
-  [[null, [5, '@app']], [[5, '@app'], [6, '@backup']], [[6, '@backup'], [7, '@shell']], [[7, '@list'], null]].forEach(function (q, i) { sc.play('h' + i, q[0] ? { o: 0 } : {}, (q[0] ? [[q[0][0], q[0][1], { o: 1 }, 260, -180]] : []).concat(q[1] ? [[q[1][0], q[1][1], { o: 0 }, 180]] : [])); });
+  [[null, [5, '@app']], [[5, '@app'], [6, '@photos']], [[6, '@photos'], [7, '@shell']], [[7, '@list'], null]].forEach(function (q, i) { sc.play('h' + i, q[0] ? { o: 0 } : {}, (q[0] ? [[q[0][0], q[0][1], { o: 1 }, 260, -180]] : []).concat(q[1] ? [[q[1][0], q[1][1], { o: 0 }, 180]] : [])); });
   sc.play('n0', {}, []); [[1, '@app', 0], [2, '@settings', 0], [3, '@settings', -340], [4, '@photos', 0]].forEach(function (q) { sc.play('n' + q[0], {}, []); sc.play('r' + q[0], { o: 0 }, [[5, q[1], { o: 1 }, 240, q[2]]]); sc.play('x' + q[0], { s: .4, o: 0 }, [[5, q[1], { s: 1, o: 1 }, 240, q[2] - 80]]); });
   sc.play('li', {}, [[5, '@gone', { y: 250 }, 900], [5, '@gone', { o: 0 }, 60]]); sc.play('em', { o: 0 }, [[5, '@gone', { o: 1 }, 260, -920], [7, '@shell', { o: 0 }, 180]]);
   sc.play('st', { o: 0 }, [[5, '@gone', { o: 1 }, 500, -300], [7, '@shell', { o: 0 }, 200]]); sc.play('l1', { o: 0 }, [[5, '@app', { o: 1 }, 160], [7, '@shell', { o: 0 }, 160]]);
