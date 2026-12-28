@@ -50,3 +50,33 @@ A list with one object for each lesson, in the order of the course. All texts in
 Work only in your own output file. No git, no other file, no network account. Read only the lessons of your group. Each command must end in about a minute.
 At the end run `python3 -m json.tool` on your file, and read all your openings one after the other: two of them must not begin in the same way.
 Your final answer: the ids that you wrote, what you changed against the plan and why, the facts that you could not confirm.
+
+## The 16 new lessons (d69 to d84), added on 28 December 2026
+
+The owner said yes to these 16 topics: "these new lessons should follow the same rules". So all above is true for them too, with these changes:
+- Their lines are at the end of `plan.tsv`. There is no old text in `content/`, so you also write four more keys: `goal` (what the reader can do at the end, one sentence), `after` (the ids of the lessons that the reader needs first), `lab` (what runs on the laptop of the reader: images, memory, minutes; at most 4 GB of images and 4 GB of memory) and `sources` (3 to 6 links to official pages that you opened).
+- The pictures are used a second time. Each person keeps the name that the face has in the other story: `max-office` is Max, `cu10-airport` is Frank. The app can be another one.
+- Each lesson says what is new against its neighbours, and does not explain their topic again:
+
+| Lesson | Its own idea | Belongs to other lessons |
+|---|---|---|
+| d69 | Many alarms at the same time have one cause: group them, and count the wrong groups | d49 fewer alarms, d52 the grouping of Alertmanager, d61 Dynatrace |
+| d70 | An assistant reads, shows its evidence, and a person decides | d65 AI writes code, d66 an agent and the text of a stranger |
+| d71 | Normal is different for each hour, so a fixed limit is wrong | d49 SLO, d51 queries |
+| d72 | An AI app needs three numbers: time, cost, quality | d43 load and copies, d50 metrics |
+| d84 | A list of threats, a scan of the code, a scan for keys | d22 and d63 the image and its parts, d64 a password in the history |
+| d73 | Roles in the first minutes, stop the damage first, a review with no blame | d46 how to find a fault, d49 when an alarm rings |
+| d74 | The way back: how much is lost, how long it takes, a test each week | d07 the script that copies, d20 where data lives |
+| d75 | Add, copy, change, remove: the database and two versions of the app at one time | d40 new versions of the app |
+| d76 | A few customers first, compare the two groups, a switch in the code | d40 rollout, d58 to d60 the mesh, d48 the pull request |
+| d77 | A load like the real one, and the first part that is full | d43 more copies |
+| d78 | Empty a node with no pause, and the versions of the API | d43 health and copies, d47 GitOps |
+| d79 | What a managed database does for you, and what not | d74 the way back, d35 a bucket from code |
+| d80 | A queue between two programs, and a message that comes twice | d57 one request, d58 retries |
+| d81 | Read a policy, and cut a role to what it used | d13 a sign-in with no stored key, d35 the role of the pipeline |
+| d82 | Machines that come when Pods wait, and go when they are empty | d43 the number of Pods |
+| d83 | Walls between accounts, and rules above them | d12 one network, d81 one role |
+
+- **AI lessons:** a local model (Ollama) or a small stand-in, no paid model, no key. A number of quality comes from a run with at least 20 cases, and the text says that another model gives other numbers.
+- **Cloud lessons:** no account. moto (PyPI) or LocalStack-like stand-ins only if they need no sign-in; all else from the official documentation, and the film never shows an invented screen as a real one.
+- The order in the course: d78 after d46. Then, after d62: d76, d75, d77, d74, d73. Then d81, d79, d80, d82, d83. Then d84 before d63. d72 after d66. Then d69, d71, d70, and at the end d67 and d68.
