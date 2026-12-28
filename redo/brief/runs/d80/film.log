@@ -1,0 +1,241 @@
+
+## step 3
+$ ./practice.sh
+practice shop: ready. Now type: source practice/env
+$ python order_direct.py ingrid
+payment  4711  89.00 euros taken
+tea      4711  reserved
+email    4711  ERROR: the mail program does not answer
+answer   500  An error happened. Please try again.
+
+## step 4
+$ ./mailer.sh start
+mail program: up
+$ python order_direct.py ingrid
+payment  4712  89.00 euros taken
+tea      4712  reserved
+email    4712  sent
+answer   200  Thank you for your order.
+$ python look.py payments
+payments: 2
+  4711  ingrid  89.00 euros
+  4712  ingrid  89.00 euros
+
+## step 9
+$ echo $AWS_ENDPOINT_URL
+http://localhost:5070
+$ echo $EMAILS
+http://localhost:5070/123456789012/emails
+
+## step 11
+$ python empty.py
+the practice shop is empty
+$ ./mailer.sh stop
+mail program: down
+$ python order.py ingrid
+payment  4711  89.00 euros taken
+tea      4711  reserved
+message  4711  is in the queue
+answer   200  Thank you for your order.
+$ python look.py queue
+queue emails: 1 waiting, 0 hidden
+
+## step 12
+$ ./mailer.sh start
+mail program: up
+$ python worker.py
+  0 s  took 4711, try 1
+  0 s  email sent to ingrid@example.com
+  0 s  message 4711 deleted
+$ python look.py emails queue
+emails: 1
+  ingrid@example.com  your order 4711
+queue emails: 0 waiting, 0 hidden
+
+## step 14
+the practice shop is empty
+$ ./take.sh
+1	{"order": 4711, "to": "ingrid@example.com"}
+$ ./take.sh
+no message
+$ sleep 10
+$ ./take.sh
+2	{"order": 4711, "to": "ingrid@example.com"}
+
+## step 15
+$ python empty.py
+the practice shop is empty
+$ python order.py ingrid
+payment  4711  89.00 euros taken
+tea      4711  reserved
+message  4711  is in the queue
+answer   200  Thank you for your order.
+$ python worker.py --die
+  0 s  took 4711, try 1
+  0 s  email sent to ingrid@example.com
+  0 s  the worker dies here
+$ python worker.py
+  9 s  took 4711, try 2
+  9 s  email sent to ingrid@example.com
+  9 s  message 4711 deleted
+$ python look.py emails
+emails: 2
+  ingrid@example.com  your order 4711
+  ingrid@example.com  your order 4711
+
+## step 17
+the practice shop is empty
+A    0 s  took 4711, try 1
+A   15 s  email sent to ingrid@example.com
+A   15 s  message 4711 deleted
+          B    8 s  took 4711, try 2
+          B    8 s  email sent to ingrid@example.com
+          B    8 s  message 4711 deleted
+emails: 2
+  ingrid@example.com  your order 4711
+  ingrid@example.com  your order 4711
+
+## step 20
+$ python empty.py
+the practice shop is empty
+$ python order.py ingrid
+payment  4711  89.00 euros taken
+tea      4711  reserved
+message  4711  is in the queue
+answer   200  Thank you for your order.
+$ python worker_once.py --die
+  0 s  took 4711, try 1
+  0 s  email sent to ingrid@example.com, 4711 is in the list
+  0 s  the worker dies here
+$ python worker_once.py
+  9 s  took 4711, try 2
+  9 s  4711 is in the list, no email
+  9 s  message 4711 deleted
+$ python look.py emails
+emails: 1
+  ingrid@example.com  your order 4711
+
+## step 22
+$ python empty.py
+the practice shop is empty
+$ python order_key.py 4711 ingrid
+payment  4711  89.00 euros taken
+tea      4711  reserved
+message  4711  is in the queue
+answer   200  Thank you for your order.
+$ python order_key.py 4711 ingrid
+payment  4711  is paid already, no money taken
+message  4711  is in the queue
+answer   200  Thank you for your order.
+$ python look.py payments
+payments: 1
+  4711  ingrid  89.00 euros
+
+## step 23
+$ python empty.py
+the practice shop is empty
+$ python order.py otto.example.com
+payment  4711  89.00 euros taken
+tea      4711  reserved
+message  4711  is in the queue
+answer   200  Thank you for your order.
+$ python worker.py --seconds 35
+  0 s  took 4711, try 1
+  0 s  ERROR: the mail program says: no @ in the address
+ 10 s  took 4711, try 2
+ 10 s  ERROR: the mail program says: no @ in the address
+ 20 s  took 4711, try 3
+ 20 s  ERROR: the mail program says: no @ in the address
+ 30 s  took 4711, try 4
+ 30 s  ERROR: the mail program says: no @ in the address
+
+## step 24
+$ aws sqs create-queue --queue-name emails-failed --query QueueUrl --output text
+http://localhost:5070/123456789012/emails-failed
+$ aws sqs set-queue-attributes --queue-url http://localhost:5070/123456789012/emails --attributes file://failed.json
+$ python worker.py
+$ python look.py queue
+queue emails: 0 waiting, 0 hidden
+queue emails-failed: 1 waiting, 0 hidden
+
+## step 25
+$ python repair.py 4711 otto@example.com
+message 4711 is in the queue emails again, to otto@example.com
+$ python worker_once.py
+  0 s  took 4711, try 1
+  0 s  email sent to otto@example.com, 4711 is in the list
+  0 s  message 4711 deleted
+$ python look.py emails queue
+emails: 1
+  otto@example.com  your order 4711
+queue emails: 0 waiting, 0 hidden
+queue emails-failed: 0 waiting, 0 hidden
+
+## step 28, run 1
+the practice shop is empty
+$ python cloud.py --seconds 20
+  3 s  email sent to ingrid@example.com
+  3 s  function started now: 212 ms, ok
+  4 s  email sent to otto@example.com
+  4 s  function ready already: 4 ms, ok
+  9 s  no message, so the function stops
+ 14 s  email sent to nina@example.com
+ 14 s  function started now: 128 ms, ok
+ 20 s  no message, so the function stops
+
+## step 28, run 2
+the practice shop is empty
+$ python cloud.py --seconds 20
+  3 s  email sent to ingrid@example.com
+  3 s  function started now: 178 ms, ok
+  4 s  email sent to otto@example.com
+  4 s  function ready already: 8 ms, ok
+  9 s  no message, so the function stops
+ 15 s  email sent to nina@example.com
+ 15 s  function started now: 231 ms, ok
+ 20 s  no message, so the function stops
+
+## step 28, run 3
+the practice shop is empty
+$ python cloud.py --seconds 20
+  3 s  email sent to ingrid@example.com
+  3 s  function started now: 145 ms, ok
+  5 s  email sent to otto@example.com
+  5 s  function ready already: 23 ms, ok
+ 10 s  no message, so the function stops
+ 16 s  email sent to nina@example.com
+ 16 s  function started now: 168 ms, ok
+ 21 s  no message, so the function stops
+
+## step 32
+$ python empty.py
+the practice shop is empty
+$ ./mailer.sh stop
+mail program: down
+$ python order_key.py 4711 ingrid
+payment  4711  89.00 euros taken
+tea      4711  reserved
+message  4711  is in the queue
+answer   200  Thank you for your order.
+$ python order_key.py 4711 ingrid
+payment  4711  is paid already, no money taken
+message  4711  is in the queue
+answer   200  Thank you for your order.
+$ ./mailer.sh start
+mail program: up
+$ python worker_once.py
+  0 s  took 4711, try 1
+  0 s  email sent to ingrid@example.com, 4711 is in the list
+  0 s  message 4711 deleted
+  0 s  took 4711, try 1
+  0 s  4711 is in the list, no email
+  0 s  message 4711 deleted
+$ python look.py
+payments: 1
+  4711  ingrid  89.00 euros
+emails: 1
+  ingrid@example.com  your order 4711
+queue emails: 0 waiting, 0 hidden
+queue emails-failed: 0 waiting, 0 hidden
+$ ./practice.sh stop
+practice shop: stopped

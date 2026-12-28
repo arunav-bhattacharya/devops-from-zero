@@ -1,0 +1,66 @@
+./practice.sh
+
+source practice/env
+
+python order_direct.py ingrid
+
+./mailer.sh start
+
+python look.py payments
+
+echo $AWS_ENDPOINT_URL
+
+EMAILS=$(aws sqs create-queue \
+    --queue-name emails \
+    --attributes VisibilityTimeout=10 \
+    --query QueueUrl --output text)
+
+echo $EMAILS
+
+python empty.py
+
+./mailer.sh stop
+
+python order.py ingrid
+
+python look.py queue
+
+python worker.py
+
+python look.py emails queue
+
+./take.sh
+
+sleep 10
+
+python worker.py --die
+
+python look.py emails
+
+python worker.py --slow 15
+
+python worker_once.py --die
+
+python worker_once.py
+
+python order_key.py 4711 ingrid
+
+python order.py otto.example.com
+
+python worker.py --seconds 35
+
+aws sqs create-queue \
+    --queue-name emails-failed \
+    --query QueueUrl --output text
+
+aws sqs set-queue-attributes \
+    --queue-url $EMAILS \
+    --attributes file://failed.json
+
+python repair.py 4711 otto@example.com
+
+python cloud.py
+
+python order.py otto@example.com
+
+python order.py nina
