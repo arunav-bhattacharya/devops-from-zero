@@ -1,0 +1,23 @@
+# One test copy that needs 40 seconds for its start. The liveness check does not wait for it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookshop-slow
+spec:
+  selector:
+    matchLabels:
+      app: bookshop-slow
+  template:
+    metadata:
+      labels:
+        app: bookshop-slow
+    spec:
+      containers:
+        - name: shop
+          image: bookshop:1.5
+          env:
+            - name: START_SECONDS
+              value: "40"
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8000 }
+            periodSeconds: 5

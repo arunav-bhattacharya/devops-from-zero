@@ -1,0 +1,31 @@
+# The shop before the sale: a memory limit that nobody tested with a crowd.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookshop
+spec:
+  replicas: 3
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: bookshop
+  template:
+    metadata:
+      labels:
+        app: bookshop
+    spec:
+      containers:
+        - name: shop
+          image: bookshop:1.5
+          envFrom:
+            - configMapRef:
+                name: shop-config
+          resources:
+            requests: { memory: 128Mi }
+            limits: { memory: 256Mi }
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8000 }
+            periodSeconds: 3

@@ -1,0 +1,27 @@
+# The same test copy with a startup check: up to 30 x 2 = 60 seconds for the start.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookshop-slow
+spec:
+  selector:
+    matchLabels:
+      app: bookshop-slow
+  template:
+    metadata:
+      labels:
+        app: bookshop-slow
+    spec:
+      containers:
+        - name: shop
+          image: bookshop:1.5
+          env:
+            - name: START_SECONDS
+              value: "40"
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8000 }
+            periodSeconds: 5
+          startupProbe:
+            httpGet: { path: /healthz, port: 8000 }
+            periodSeconds: 2
+            failureThreshold: 30
