@@ -11,7 +11,7 @@ KIT.cues = {"2": [[3, "running", "good", "Running", 0], [5, "zero", "bad", "Zero
  "12": [[5, "good", "good", "He saw a good Pod", 0], [6, "error", "bad", "The app stopped by itself", 0], [8, "strange", "bad", "After the second stop", 0]],
  "13": [[5, "stopped", "bad", "The container stops", 0]],
  "14": [[3, "pause", "look", "It is only a pause", 0], [5, "ends", "look", "5 minutes", 0], [6, "protects", "good", "The server is protected", 0], [7, "begins", "good", "10 s again", 0]],
- "15": [[5, "warning", "bad", "Back off, again and again", 0], [6, "fault", "bad", "The fault is in it", 0]],
+ "15": [[5, "warning", "bad", "Back off, again and again", 0], [6, "stops", "bad", "It stops by itself", 0]],
  "16": [[4, "not", "bad", "LIBRARY_HOST is not set", 0]],
  "17": [[1, "corrects", "good", "LIBRARY_HOST", 0], [2, "no", "bad", "Most fields are fixed", 0], [6, "no", "good", "It runs, 0 restarts", 0]],
  "18": [[2, "only", "bad", "The address works only inside", 0]],

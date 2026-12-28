@@ -60,14 +60,14 @@
     s += k.duoI('node', 800, 214, 384, 'The server is protected', 'It gets a rest each time', { on: 6, now: ['6@server'], wait: '@protects' }, {}, { on: 6, wait: '@app' });
     s += part(k.pod('w14', 454, 300, { z: 2, name: 'reader', label: 'app: reader', states: ['runs', 'error', 'waits'], restarts: [5, 6] }), KP({ on: 1, off: 4, now: [], wait: 0 }));
     s += t.txt(96, 318, 'The reader, start after start', { on: 4, wait: 0 }, { s: t.bold });
-    s += k.pauses('p14', 96, 380, 1088, [['at once', 0], ['10 s', 10], ['20 s', 20], ['40 s', 40], ['80 s', 80], ['5 minutes', 300]], 300, { on: 4, now: [], wait: 0 });
+    s += k.pauses('p14', 96, 380, 1088, [['at once', 0, 90], ['10 s', 10], ['20 s', 20], ['40 s', 40], ['80 s', 80], ['160 s', 160], ['5 minutes', 300]], 300, { on: 4, now: [], wait: 0 });
     s += part('<g class="own"><rect x="700" y="472" width="22" height="26" rx="6" fill="#2C86B8"/><rect x="920" y="476" width="40" height="18" rx="6" fill="#F3D9CF" stroke="#C98F80" stroke-width="1.600"/></g>' + tx(732, 492, 'A run of 5 s', 21) + tx(970, 492, 'A pause', 21), KP({ on: 4, wait: 0 }));
     s += t.tag('Each pause is double', 350, 486, { on: 5, off: 6, now: ['5@double'], wait: '@each' });
     // a good run: the count begins again
     s += t.txt(96, 544, 'After ten good minutes', { on: 7, wait: 0 }, { s: t.bold }) + part('<g id="g14"><rect class="own" x="96" y="562" width="800" height="68" rx="9" fill="' + k.twoTone('#3F8F5F') + '"/></g>', KP({ on: 7, now: [], wait: 0 })) + part(tx(496, 605, 'The app runs for 10 minutes', 24, 'middle', 650, '#fff'), KP({ on: 7, now: [], wait: '@good' }));
     s += part('<rect class="own" x="903" y="581" width="34" height="30" rx="8" fill="#F3D9CF" stroke="#C98F80" stroke-width="1.600"/><rect class="own" x="944" y="562" width="26" height="68" rx="7" fill="#2C86B8"/>' + tx(986, 604, '10 s again', 24, 'start', 650, '#2F7D55'), KP({ on: 7, now: [], wait: '@count' }));
-    var AT = [0, 0, 0, 0, 2, 6, 6, 6]; [0, 1, 2, 3, 4, 5, 6, 7].forEach(function (n) { go[n] = function (mv) { var K = [];
-      if (mv && n === 4) K = [[L(4, '@once', 0), 1], [L(4, '@waits', 0), 2]]; if (mv && n === 5) K = [[L(5, '@twenty', 0), 3], [L(5, '@forty', 0), 4], [L(5, '@eighty', 0), 5], [L(5, '@five', 0), 6]];
+    var AT = [0, 0, 0, 0, 2, 7, 7, 7]; [0, 1, 2, 3, 4, 5, 6, 7].forEach(function (n) { go[n] = function (mv) { var K = [];
+      if (mv && n === 4) K = [[L(4, '@once', 0), 1], [L(4, '@waits', 0), 2]]; if (mv && n === 5) K = [[L(5, '@twenty', 0), 3], [L(5, '@forty', 0), 4], [L(5, '@eighty', 0), 5], [L(5, '@double', 0), 6], [L(5, '@five', 0), 7]];
       if (mv && K.length) k.pausesTo('p14', mv, AT[n - 1], K); else k.pausesTo('p14', false, AT[n]);
       k.podTo('w14', false, !n ? 'runs' : n < 2 ? 'error' : 'waits'); k.podCount('w14', false, n ? 6 : 5);
       if (mv && n === 1) { var c = L(1, '@crash', 0), l = L(1, '@happens', 0); k.podTo('w14', mv, 'runs', [[c, 'error'], [l, 'runs'], [Math.max(l + 500, L(1, '@again', 0) + 300), 'error']]); k.podCount('w14', mv, 5, [[l, 6]]); }
@@ -87,7 +87,7 @@
     s += k.duo(RX, 112, RW, 'An event', 'What, when, and who', { on: 3, now: ['3@event'], wait: '@event' }, GR, 0, { on: 3, wait: '@what' }) + k.duoI('scheduler', RX, 230, RW, 'Scheduler', 'Chose a node', { on: 4, now: ['4@scheduler'], wait: '@scheduler' }, {}, { on: 4, wait: '@chose' }) + k.duoI('kubelet', RX, 348, RW, 'kubelet', 'Created, started', { on: 4, now: ['4@kubelet'], wait: '@kubelet' }, {}, { on: 4, wait: '@created' });
     s += t.txt(X, 484, 'x7: seven starts', { on: 5, wait: '@again' }, { s: t.bold }) + t.txt(RX, 484, 'Back off, again and again', { on: 5, wait: '@back' }, { s: 'font-weight:650;fill:#8E3A26' });
     s += k.duoI('node', X, 508, 332, 'The node', 'It is good', { on: 6, now: ['6@node'], wait: '@node' }) + t.ok(X + 298, 542, { on: 6, wait: '@good' }) + k.duoI('image', X + 352, 508, 332, 'The image', 'It is there', { on: 6, now: ['6@image'], wait: '@image' }) + t.ok(X + 654, 542, { on: 6, wait: '@there' });
-    s += k.duoI('bookshop', X + 704, 508, 384, 'The app', 'The fault is in it', { on: 6, off: '7@why', now: ['6@fault'], wait: '@fault' }) + k.duoI('bookshop', X + 704, 508, 384, 'Why does it stop?', 'Only the app can say it', { on: 7, now: ['7@why', '7@app'], wait: '@why' }, {}, { on: 7, wait: '@only' });
+    s += k.duoI('bookshop', X + 704, 508, 384, 'The app', 'It stops by itself', { on: 6, off: '7@why', now: ['6@stops'], wait: '@app' }, {}, { on: 6, off: '7@why', wait: '@stops' }) + k.duoI('bookshop', X + 704, 508, 384, 'Why does it stop?', 'Only the app can say it', { on: 7, now: ['7@why', '7@app'], wait: '@why' }, {}, { on: 7, wait: '@only' });
     return { s: s, dy: 0 };
   };
 

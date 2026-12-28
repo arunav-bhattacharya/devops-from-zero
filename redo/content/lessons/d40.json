@@ -49,15 +49,15 @@
     "minutes": 10,
     "steps": [
      "Open Docker Desktop, and open the folder `labs/bookshop-shop` in the terminal.",
-     "Run the first five lines of the box. They make the cluster, two images and the basket image, and copy the images into the node.",
-     "Run the next three lines. They start the basket and version 1.1, and wait for the shop.",
+     "Run the first four lines of the box. They make the cluster and two images, and copy the images into the node.",
+     "Run the next four lines. They start the basket and version 1.1, and wait for the two. The node gets the image of the basket from Docker Hub.",
      "Count to five, and run the last line."
     ],
     "expect": "The last line prints `200 Travel guide paid, order 1`. If it prints `no answer` or `500`, the basket or the shop needs some more seconds. Run the line again.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kind create cluster --name bookshop\ndocker build -t bookshop:1.1 --build-arg VERSION=1.1 .\ndocker build -t bookshop:1.2 --build-arg VERSION=1.2 .\ndocker pull redis:8.10.3\nkind load docker-image bookshop:1.1 bookshop:1.2 redis:8.10.3 --name bookshop\nkubectl apply -f basket.yaml\nkubectl apply -f bookshop-1.1.yaml\nkubectl rollout status deployment/bookshop\nkubectl exec deployment/bookshop -- python pay.py"
+     "src": "kind create cluster --name bookshop\ndocker build -t bookshop:1.1 --build-arg VERSION=1.1 .\ndocker build -t bookshop:1.2 --build-arg VERSION=1.2 .\nkind load docker-image bookshop:1.1 bookshop:1.2 --name bookshop\nkubectl apply -f basket.yaml\nkubectl apply -f bookshop-1.1.yaml\nkubectl rollout status deployment/basket\nkubectl rollout status deployment/bookshop\nkubectl exec deployment/bookshop -- python pay.py"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the lab and its files.",
@@ -113,7 +113,7 @@
     9
    ],
    "still": "9.96",
-   "body": "Before you send a file, ask what it changes. `kubectl diff` compares the file with the cluster. If a line below `template` is different, new Pods come.\n\n```text\n$ kubectl diff -f bookshop-wrong.yaml\n       - env:\n         - name: BASKET_HOST\n-          value: basket\n-        image: bookshop:1.1\n+          value: basket-test\n+        image: bookshop:1.2\n```\n\nTwo lines change, and this is the place where a second person finds the wrong name. The command ends with exit code 1 when there is a difference, so do not read this 1 as an error.\n\nThese changes start a rollout, and these do not:\n\n| You change | New Pods? |\n|---|---|\n| The image, a setting, a check, a label in the template | Yes, all of them |\n| `replicas` | No. Only more or fewer of the same |\n| `maxSurge` or `maxUnavailable` | No |\n| Nothing, and you apply again | No, also when the answer says `configured` |\n\nThe last line has a trap. If you build a new image with the same name `bookshop:1.2`, the template is the same text. Kubernetes sees no change, and the old Pods stay.",
+   "body": "Before you send a file, ask what it changes. `kubectl diff` compares the file with the cluster. If a line below `template` is different, new Pods come.\n\n```text\n$ kubectl diff -f bookshop-wrong.yaml\n...\n       - env:\n         - name: BASKET_HOST\n-          value: basket\n-        image: bookshop:1.1\n+          value: basket-test\n+        image: bookshop:1.2\n...\n```\n\nTwo lines change, and this is the place where a second person finds the wrong name. The command ends with exit code 1 when there is a difference, so do not read this 1 as an error.\n\nThese changes start a rollout, and these do not:\n\n| You change | New Pods? |\n|---|---|\n| The image, a setting, a check, a label in the template | Yes, all of them |\n| `replicas` | No. Only more or fewer of the same |\n| `maxSurge` or `maxUnavailable` | No |\n| Nothing, and you apply again | No, also when the answer says `configured` |\n\nThe last line has a trap. If you build a new image with the same name `bookshop:1.2`, the template is the same text. Kubernetes sees no change, and the old Pods stay.",
    "try": {
     "title": "Send the bad version",
     "minutes": 5,
@@ -182,7 +182,7 @@
     13
    ],
    "still": "13.96",
-   "body": "When customers have a problem after a new version, go back first and look for the cause later:\n\n```text\n$ kubectl rollout undo deployment/bookshop\ndeployment.apps/bookshop rolled back\n$ kubectl rollout history deployment/bookshop\nREVISION  CHANGE-CAUSE\n2         <none>\n3         <none>\n```\n\nIn our runs, the undo was complete after 1 to 11 seconds. The shop of version 1.1 has no check, so it was quick, and some payments failed at the change. An undo is a normal rollout, so it needs a new Pod for each copy.\n\nWhat comes back, and what does not?\n\n| It comes back | It does not come back |\n|---|---|\n| The image | The number of copies |\n| The settings that stand in the template | A value in a ConfigMap or a Secret |\n| The checks and the labels of the template | The database and its data |\n\nThe second column is the reason for a rule: a new version that changes the database needs its own plan for the way back.\n\nLook into an old version before you go there: `kubectl rollout history deployment/bookshop --revision=2`. The output has the image and the settings, and you see `basket-test` in it: this is the bad version. Without a number, `undo` takes the version before. With `--to-revision` and a number, you choose one from the list.\n\nThe list is more useful with a reason. Write it after each `apply`: `kubectl annotate deployment/bookshop kubernetes.io/change-cause=\"1.2, new search\"`. The text stands in the column `CHANGE-CAUSE`.\n\nAfter an undo, your file and the cluster are different. The next `apply` of the file sends the bad version again. So correct the file in Git, or take the change back there too.",
+   "body": "When customers have a problem after a new version, go back first and look for the cause later:\n\n```text\n$ kubectl rollout undo deployment/bookshop\ndeployment.apps/bookshop rolled back\n$ kubectl rollout history deployment/bookshop\ndeployment.apps/bookshop\nREVISION  CHANGE-CAUSE\n2         <none>\n3         <none>\n```\n\nIn our runs, the undo was complete after 1 to 11 seconds. The shop of version 1.1 has no check, so it was quick, and some payments failed at the change. An undo is a normal rollout, so it needs a new Pod for each copy.\n\nWhat comes back, and what does not?\n\n| It comes back | It does not come back |\n|---|---|\n| The image | The number of copies |\n| The settings that stand in the template | A value in a ConfigMap or a Secret |\n| The checks and the labels of the template | The database and its data |\n\nThe second column is the reason for a rule: a new version that changes the database needs its own plan for the way back.\n\nLook into an old version before you go there: `kubectl rollout history deployment/bookshop --revision=2`. The output has the image and the settings, and you see `basket-test` in it: this is the bad version. Without a number, `undo` takes the version before. With `--to-revision` and a number, you choose one from the list.\n\nThe list is more useful with a reason. Write it after each `apply`: `kubectl annotate deployment/bookshop kubernetes.io/change-cause=\"1.2, new search\"`. The text stands in the column `CHANGE-CAUSE`.\n\nAfter an undo, your file and the cluster are different. The next `apply` of the file sends the bad version again. So correct the file in Git, or take the change back there too.",
    "try": {
     "title": "Go back",
     "minutes": 5,
@@ -192,7 +192,7 @@
      "Run the fourth line, and look for number 1.",
      "Run the last line, and find the wrong name in the old version."
     ],
-    "expect": "The payment is good again: `200 Travel guide paid`. The history shows 2 and 3, and no 1. The last line shows `BASKET_HOST: basket-test`.",
+    "expect": "Some versions of kubectl first print a warning that the undo does not change your file. The payment is good again: `200 Travel guide paid`. The history shows 2 and 3, and no 1. The last line shows `BASKET_HOST: basket-test`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
@@ -217,7 +217,7 @@
     17
    ],
    "still": "15.96",
-   "body": "Write three lines, and the next bad version stops at its first copy:\n\n```yaml bookshop-check.yaml:2\n          readinessProbe:\n            httpGet: { path: /readyz, port: 8000 }\n            periodSeconds: 3\n```\n\nThe other half is in the app. The page `/readyz` asks the basket, and an error becomes 503:\n\n```python shop.py:3\n        try:\n            if self.path == \"/readyz\":        # can this copy do its work?\n                basket(\"PING\")\n                self.answer(200, \"ready\")\n```\n\nThese fields decide how fast the answer counts:\n\n| Field | Normal value | What it does |\n|---|---|---|\n| `periodSeconds` | 10 | The time between two questions |\n| `timeoutSeconds` | 1 | Longer than this is a no |\n| `failureThreshold` | 3 | So many times no, and a ready Pod is not ready any more |\n\nEach code from 200 to 399 is a yes. A page that says \"error\" with the code 200 is a yes too.\n\nThis is the same bad version with the check, after one minute:\n\n```text\n$ kubectl rollout status deployment/bookshop --timeout=60s\nerror: timed out waiting for the condition\n$ kubectl get pods -l app=bookshop\nNAME                        READY   STATUS    RESTARTS   AGE\nbookshop-5558f66c4f-fctpk   0/1     Running   0          61s\nbookshop-6f66667cd7-5lqmx   1/1     Running   0          78s\nbookshop-6f66667cd7-7f6np   1/1     Running   0          83s\nbookshop-6f66667cd7-7vjq5   1/1     Running   0          76s\n```\n\nDuring this minute, our client sent 566 payments, and all of them were good. The Pod has 0 restarts, because a readiness check never starts a container again. It only says: no customers for this copy.\n\nThe time limit in `rollout status` belongs to this one command. The Deployment has a limit of its own: `progressDeadlineSeconds`, normally 600. After it, the Deployment gets the reason `ProgressDeadlineExceeded`, and `rollout status` ends with an error also without `--timeout`. Kubernetes does nothing more.",
+   "body": "Write three lines, and the next bad version stops at its first copy:\n\n```yaml bookshop-check.yaml:2\n          readinessProbe:\n            httpGet: { path: /readyz, port: 8000 }\n            periodSeconds: 3\n```\n\nThe other half is in the app. The page `/readyz` asks the basket, and an error becomes 503:\n\n```python shop.py:3\n        try:\n            if self.path == \"/readyz\":        # can this copy do its work?\n                basket(\"PING\")\n                self.answer(200, \"ready\")\n```\n\nThese fields decide how fast the answer counts:\n\n| Field | Normal value | What it does |\n|---|---|---|\n| `periodSeconds` | 10 | The time between two questions |\n| `timeoutSeconds` | 1 | Longer than this is a no |\n| `failureThreshold` | 3 | So many times no, and a ready Pod is not ready any more |\n\nEach code from 200 to 399 is a yes. A page that says \"error\" with the code 200 is a yes too.\n\nThis is the same bad version with the check, after one minute:\n\n```text\n$ kubectl rollout status deployment/bookshop --timeout=60s\n...\nerror: timed out waiting for the condition\n$ kubectl get pods -l app=bookshop\nNAME                        READY   STATUS    RESTARTS   AGE\nbookshop-5558f66c4f-fctpk   0/1     Running   0          61s\nbookshop-6f66667cd7-5lqmx   1/1     Running   0          78s\nbookshop-6f66667cd7-7f6np   1/1     Running   0          83s\nbookshop-6f66667cd7-7vjq5   1/1     Running   0          76s\n```\n\nDuring this minute, our client sent 566 payments, and all of them were good. The Pod has 0 restarts, because a readiness check never starts a container again. It only says: no customers for this copy.\n\nThe time limit in `rollout status` belongs to this one command. The Deployment has a limit of its own: `progressDeadlineSeconds`, normally 600. After it, the Deployment gets the reason `ProgressDeadlineExceeded`, and `rollout status` ends with an error also without `--timeout`. Kubernetes does nothing more.",
    "try": {
     "title": "Send it again, now with the check",
     "minutes": 7,
@@ -393,7 +393,7 @@
    },
    {
     "say": "The events of the new Pod say what the check gets.",
-    "code": "$ kubectl describe pod bookshop-5558f66c4f-fctpk\nWarning  Unhealthy  4s (x19 over 58s)  kubelet\n  Readiness probe failed: HTTP probe failed with statuscode: 503",
+    "code": "$ kubectl describe pod bookshop-5558f66c4f-fctpk\n...\nWarning  Unhealthy  4s (x19 over 58s)  kubelet\n  Readiness probe failed: HTTP probe failed with statuscode: 503",
     "lang": "text"
    },
    {
@@ -916,14 +916,14 @@
     "set": {
      "n1": {
       "pods": [
-       "new",
-       "new"
+       "purple",
+       "purple"
       ],
       "kubelet": true
      },
      "n2": {
       "pods": [
-       "new"
+       "purple"
       ],
       "kubelet": true
      },
@@ -1339,7 +1339,7 @@
        "n2": {
         "pods": [
          "on",
-         "new"
+         "purple"
         ],
         "kubelet": true
        }
@@ -1458,14 +1458,14 @@
        },
        "n1": {
         "pods": [
-         "new",
-         "new"
+         "purple",
+         "purple"
         ],
         "kubelet": true
        },
        "n2": {
         "pods": [
-         "new"
+         "purple"
         ],
         "kubelet": true
        }
@@ -1531,7 +1531,7 @@
      "n2": {
       "pods": [
        "on",
-       "new"
+       "purple"
       ],
       "kubelet": true
      },
@@ -1682,14 +1682,14 @@
     "set": {
      "n1": {
       "pods": [
-       "new",
-       "new"
+       "purple",
+       "purple"
       ],
       "kubelet": true
      },
      "n2": {
       "pods": [
-       "new"
+       "purple"
       ],
       "kubelet": true
      },
@@ -1774,7 +1774,7 @@
        },
        "n2": {
         "pods": [
-         "new",
+         "purple",
          "on"
         ],
         "kubelet": true
@@ -2086,14 +2086,14 @@
        },
        "n1": {
         "pods": [
-         "new",
-         "new"
+         "purple",
+         "purple"
         ],
         "kubelet": true
        },
        "n2": {
         "pods": [
-         "new"
+         "purple"
         ],
         "kubelet": true
        }
@@ -2175,7 +2175,7 @@
        "n2": {
         "pods": [
          "on",
-         "new"
+         "purple"
         ],
         "kubelet": true
        },
@@ -2295,14 +2295,14 @@
       "set": {
        "n1": {
         "pods": [
-         "new",
-         "new"
+         "purple",
+         "purple"
         ],
         "kubelet": true
        },
        "n2": {
         "pods": [
-         "new"
+         "purple"
         ],
         "kubelet": true
        },

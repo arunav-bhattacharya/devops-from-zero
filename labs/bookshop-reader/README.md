@@ -15,7 +15,7 @@ The app waits five seconds, as an app with a slow start does. Then it reads the 
 
 Start:
 
-1. Make the cluster: `kind create cluster --name bookshop`
+1. Make the cluster: `kind create cluster --name bookshop --wait 90s`
 2. Make the image: `docker build -t reader:1.0 .`
 3. Copy the image into the cluster: `kind load docker-image reader:1.0 --name bookshop`
 4. Start the Pod: `kubectl apply -f reader.yaml`

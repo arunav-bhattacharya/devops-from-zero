@@ -26,9 +26,8 @@ Start:
 
 1. Make the cluster: `kind create cluster --name bookshop`
 2. Make the images: `docker build -t bookshop:1.1 --build-arg VERSION=1.1 .` and `docker build -t bookshop:1.2 --build-arg VERSION=1.2 .`
-3. Get the basket: `docker pull redis:8.10.3`
-4. Copy the images into the cluster: `kind load docker-image bookshop:1.1 bookshop:1.2 redis:8.10.3 --name bookshop`
-5. Start the basket and the shop: `kubectl apply -f basket.yaml -f bookshop.yaml`
-6. Make a test payment: `kubectl exec deployment/bookshop -- python pay.py`
+3. Copy the images into the cluster: `kind load docker-image bookshop:1.1 bookshop:1.2 --name bookshop`
+4. Start the basket and the shop: `kubectl apply -f basket.yaml -f bookshop.yaml`. The node gets the image of the basket from Docker Hub.
+5. Make a test payment: `kubectl exec deployment/bookshop -- python pay.py`
 
 Remove all of it: `kind delete cluster --name bookshop`

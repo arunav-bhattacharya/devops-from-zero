@@ -8,7 +8,7 @@ The map, the same places in each step:
   right          the Deployment (outer): a form with one row for each ReplicaSet, "version: number of copies". The basket (inner), when the step speaks of it
   below          the nodes web-1 and web-2 with the copies of the shop
 
-A copy: orange = version 1.1, green = version 1.2, grey = a copy that is not ready. The bridge of the film is not in the diagram.
+A copy: orange = version 1.1, violet = version 1.2 (as in the film), grey = a copy that is not ready. The bridge of the film is not in the diagram.
 Nodes, places and links are as in d38_stage.py and d39_stage.py. The run behind it (one node): redo/brief/runs/d40.
 """
 import json
@@ -45,7 +45,7 @@ SEND, STORE = ("sam", "mine"), ("dep", "mine", 900)
 
 def node(pods=""):
     """one letter for each copy: o (version 1.1), n (version 1.2), p (not ready), x (lost)"""
-    return {"pods": [{"o": "on", "n": "new", "p": "plan", "x": "lost"}[c] for c in pods], "kubelet": True}
+    return {"pods": [{"o": "on", "n": "purple", "p": "plan", "x": "lost"}[c] for c in pods], "kubelet": True}
 
 
 def sets(old, new=None, mo=None, mn=None):

@@ -248,11 +248,11 @@ def step(title, minutes, steps, expect, src, name="Terminal"):
 
 T1 = step("Make the cluster and start the reader", 8,
     ["Open Docker Desktop, and open the folder `labs/bookshop-reader` in the terminal.",
-     "Run the first three lines of the box. They make the cluster `bookshop`, build the image, and copy it into the node.",
+     "Run the first three lines of the box. They make the cluster `bookshop`, wait until its node is ready, build the image, and copy it into the node.",
      "Run the fourth line. It starts the Pod with the correct file.",
      "Count to ten, and run the last line."],
-    "One line: `reader`, `1/1`, `Running`, `0`. The column `IP` has the address of the Pod, for example `10.244.0.2`, and `NODE` shows `bookshop-control-plane`. The first line needs some minutes when Docker must get the image of the node.",
-    "kind create cluster --name bookshop\ndocker build -t reader:1.0 .\nkind load docker-image reader:1.0 --name bookshop\nkubectl apply -f reader.yaml\nkubectl get pods -o wide")
+    "One line: `reader`, `1/1`, `Running`, `0`. The column `IP` has the address of the Pod, for example `10.244.0.2`, and `NODE` shows `bookshop-control-plane`. If you see `Pending` or `ContainerCreating`, wait some seconds and run the last line again. The first line needs some minutes when Docker must get the image of the node.",
+    "kind create cluster --name bookshop --wait 90s\ndocker build -t reader:1.0 .\nkind load docker-image reader:1.0 --name bookshop\nkubectl apply -f reader.yaml\nkubectl get pods -o wide")
 T2 = step("Write a file with kubectl", 5,
     ["Run the first line of the box. It writes a draft into `draft.yaml`. Open this file, and find the four parts.",
      "Run the second line. It prints the text for the field `env`.",
@@ -315,10 +315,10 @@ SECTIONS = [
      "q": "How do you find this Pod among many others?", "next": "Which errors in the file does Kubernetes find for you?",
      "refs": [{"title": "Kubernetes: labels and selectors", "url": K + "concepts/overview/working-with-objects/labels/", "kind": "docs"}, {"title": "Kubernetes: namespaces", "url": K + "concepts/overview/working-with-objects/namespaces/", "kind": "docs"}]},
     {"h": "What Kubernetes checks", "steps": [10, 11], "still": "11.96", "body": S4, "try": T4, "no_figure": "Four errors with the same properties are a table.",
-     "q": "Which errors in the file does Kubernetes find for you?", "next": "What do you see when the fault is in the app?",
+     "q": "Which errors in the file does Kubernetes find for you?", "next": "What do you see when the app stops by itself?",
      "refs": [{"title": "Kubernetes: the check of the fields", "url": K + "concepts/overview/working-with-objects/#server-side-field-validation", "kind": "docs"}]},
     {"h": "The life of a Pod", "steps": [12, 14], "still": "14.96", "body": S5, "figure": F5, "try": T5,
-     "q": "What do you see when the fault is in the app?", "next": "Where is the reason for the stop?",
+     "q": "What do you see when the app stops by itself?", "next": "Where is the reason for the stop?",
      "refs": [{"title": "Kubernetes: the life of a Pod", "url": K + "concepts/workloads/pods/pod-lifecycle/", "kind": "docs"}]},
     {"h": "Find the cause, replace the Pod", "steps": [15, 18], "still": "16.96", "body": S6, "try": T6, "no_figure": FILM + "The part adds the exact outputs.",
      "q": "Where is the reason for the stop?", "next": "When does a Pod have more than one container?",
@@ -443,7 +443,9 @@ L = {
          "a": "The Pod is lost, because a Pod never goes to a different node. If a Deployment made it, a controller makes a new Pod on a good node. If a person made it by hand, nobody makes a new one."}],
     "deeper": {"minutes": 6, "body": """Why does the kubelet not start the app again at once each time?
 
-An app that stops at once needs a full start each time: a new container, new memory, new connections to the database. Fifty such Pods can keep a node busy with starts only. The growing pause stops this. The price is that a repaired app can also wait. When the library comes back after a fault, the reader can wait up to five minutes for its next start. A replacement of the Pod sets the count to zero.
+An app that stops at once needs a full start each time: a new container, new memory, new connections to the database. Fifty such Pods can keep a node busy with starts only. The growing pause stops this.
+
+The price is that a repaired app can also wait. Think of an app that stops because its database is away. When the database comes back, the app can still wait up to five minutes for its next start. A replacement of the Pod sets the count to zero.
 
 One more part is in each Pod, and you do not see it with `kubectl`: a very small container, the pause container. It holds the IP address. So the app can stop and start, and the address of the Pod stays. After six restarts, our reader had the same address, `10.244.0.6`.
 

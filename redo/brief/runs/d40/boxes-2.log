@@ -1,0 +1,427 @@
+
+## box 1: Start the shop and pay one time
+$ kind create cluster --name bookshop
+Creating cluster "bookshop" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+Set kubectl context to "kind-bookshop"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-bookshop
+
+Thanks for using kind! 😊
+$ docker build -t bookshop:1.1 --build-arg VERSION=1.1 .
+sha256:35fd992a85f7e63b952bb4661f0022b326b71bb20ffa814a5942840abd7e4e61
+$ docker build -t bookshop:1.2 --build-arg VERSION=1.2 .
+sha256:cdc9641fc1eeb89b4c63e16d8442951ba9127cb52ca186b48b91b917e5ba144e
+$ kind load docker-image bookshop:1.1 bookshop:1.2 --name bookshop
+Image: "bookshop:1.1" with ID "sha256:35fd992a85f7e63b952bb4661f0022b326b71bb20ffa814a5942840abd7e4e61" not yet present on node "bookshop-control-plane", loading...
+Image: "bookshop:1.2" with ID "sha256:cdc9641fc1eeb89b4c63e16d8442951ba9127cb52ca186b48b91b917e5ba144e" not yet present on node "bookshop-control-plane", loading...
+$ kubectl apply -f basket.yaml
+deployment.apps/basket created
+service/basket created
+$ kubectl apply -f bookshop-1.1.yaml
+deployment.apps/bookshop created
+$ kubectl rollout status deployment/basket
+Waiting for deployment spec update to be observed...
+Waiting for deployment spec update to be observed...
+Waiting for deployment "basket" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "basket" rollout to finish: 0 of 1 updated replicas are available...
+deployment "basket" successfully rolled out
+$ kubectl rollout status deployment/bookshop
+deployment "bookshop" successfully rolled out
+$ kubectl exec deployment/bookshop -- python pay.py
+200 Travel guide paid, order 1
+
+## box 2: Follow the names
+$ kubectl get replicasets -l app=bookshop
+NAME                  DESIRED   CURRENT   READY   AGE
+bookshop-6f66667cd7   3         3         3       22s
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-6f66667cd7-5m6xr   1/1     Running   0          22s
+bookshop-6f66667cd7-959s9   1/1     Running   0          22s
+bookshop-6f66667cd7-ftts2   1/1     Running   0          22s
+$ kubectl scale deployment/bookshop --replicas=4
+deployment.apps/bookshop scaled
+$ kubectl get replicasets -l app=bookshop
+NAME                  DESIRED   CURRENT   READY   AGE
+bookshop-6f66667cd7   4         4         3       22s
+$ kubectl rollout history deployment/bookshop
+deployment.apps/bookshop 
+REVISION  CHANGE-CAUSE
+1         <none>
+$ kubectl scale deployment/bookshop --replicas=3
+deployment.apps/bookshop scaled
+
+## box 3: Send the bad version
+$ kubectl diff -f bookshop-wrong.yaml
+diff -u -N <folder>/apps.v1.Deployment.default.bookshop <folder>/apps.v1.Deployment.default.bookshop
+--- <folder>/apps.v1.Deployment.default.bookshop	2026-12-28 07:36:38
++++ <folder>/apps.v1.Deployment.default.bookshop	2026-12-28 07:36:38
+@@ -6,7 +6,7 @@
+     kubectl.kubernetes.io/last-applied-configuration: |
+       {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"name":"bookshop","namespace":"default"},"spec":{"replicas":3,"selector":{"matchLabels":{"app":"bookshop"}},"strategy":{"rollingUpdate":{"maxSurge":1,"maxUnavailable":0}},"template":{"metadata":{"labels":{"app":"bookshop"}},"spec":{"containers":[{"env":[{"name":"BASKET_HOST","value":"basket"}],"image":"bookshop:1.1","name":"shop"}]}}}}
+   creationTimestamp: "2026-12-28T14:36:12Z"
+-  generation: 3
++  generation: 4
+   name: bookshop
+   namespace: default
+   resourceVersion: "649"
+@@ -31,8 +31,8 @@
+       containers:
+       - env:
+         - name: BASKET_HOST
+-          value: basket
+-        image: bookshop:1.1
++          value: basket-test
++        image: bookshop:1.2
+         imagePullPolicy: IfNotPresent
+         name: shop
+         resources: {}
+[exit 1]
+$ kubectl apply -f bookshop-wrong.yaml
+deployment.apps/bookshop configured
+$ kubectl rollout status deployment/bookshop
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+deployment "bookshop" successfully rolled out
+$ kubectl get replicasets -l app=bookshop
+NAME                  DESIRED   CURRENT   READY   AGE
+bookshop-65f5b8b4f7   3         3         3       1s
+bookshop-6f66667cd7   0         0         0       24s
+$ kubectl exec deployment/bookshop -- python pay.py
+500 Payment not possible
+command terminated with exit code 1
+[exit 1]
+
+## box 4: Ready, but no answer
+$ kubectl scale deployment/bookshop --replicas=0
+deployment.apps/bookshop scaled
+$ kubectl scale deployment/bookshop --replicas=3
+deployment.apps/bookshop scaled
+$ kubectl rollout status deployment/bookshop && kubectl exec deployment/bookshop -- python pay.py
+Waiting for deployment "bookshop" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 2 of 3 updated replicas are available...
+deployment "bookshop" successfully rolled out
+no answer: <urlopen error [Errno 111] Connection refused>
+command terminated with exit code 1
+[exit 1]
+$ kubectl exec deployment/bookshop -- python pay.py
+500 Payment not possible
+command terminated with exit code 1
+[exit 1]
+
+## box 5: Go back
+$ kubectl rollout undo deployment/bookshop
+Warning: resource deployments/bookshop was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/bookshop rolled back
+$ kubectl rollout status deployment/bookshop
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+deployment "bookshop" successfully rolled out
+$ kubectl exec deployment/bookshop -- python pay.py
+200 Travel guide paid, order 2
+$ kubectl rollout history deployment/bookshop
+deployment.apps/bookshop 
+REVISION  CHANGE-CAUSE
+2         <none>
+3         <none>
+$ kubectl rollout history deployment/bookshop --revision=2
+deployment.apps/bookshop with revision #2
+Pod Template:
+  Labels:	app=bookshop
+	pod-template-hash=65f5b8b4f7
+  Containers:
+   shop:
+    Image:	bookshop:1.2
+    Port:	<none>
+    Host Port:	<none>
+    Environment:
+      BASKET_HOST:	basket-test
+    Mounts:	<none>
+  Volumes:	<none>
+  Node-Selectors:	<none>
+  Tolerations:	<none>
+
+## box 6: Send it again, now with the check
+$ kubectl apply -f bookshop-check.yaml
+deployment.apps/bookshop configured
+$ kubectl rollout status deployment/bookshop --timeout=60s
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+error: timed out waiting for the condition
+[exit 1]
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-5558f66c4f-n24kx   0/1     Running   0          61s
+bookshop-6f66667cd7-987l2   1/1     Running   0          68s
+bookshop-6f66667cd7-rdg9c   1/1     Running   0          68s
+bookshop-6f66667cd7-v2n96   1/1     Running   0          68s
+$ kubectl logs -l app=bookshop --tail=1 --prefix
+[pod/bookshop-5558f66c4f-n24kx/shop] no basket at basket-test: [Errno -2] Name or service not known
+[pod/bookshop-6f66667cd7-987l2/shop] /pay 200
+[pod/bookshop-6f66667cd7-rdg9c/shop] the shop listens on port 8000
+[pod/bookshop-6f66667cd7-v2n96/shop] the shop listens on port 8000
+$ kubectl apply -f bookshop.yaml
+deployment.apps/bookshop configured
+$ kubectl rollout status deployment/bookshop --timeout=120s
+Waiting for deployment "bookshop" rollout to finish: 0 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 0 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+deployment "bookshop" successfully rolled out
+$ kubectl exec deployment/bookshop -- python pay.py
+200 Travel guide paid, order 3
+
+## box 7: See the gap of Recreate
+(second terminal) $ kubectl get pods -l app=bookshop -w
+$ kubectl apply -f bookshop-recreate.yaml
+deployment.apps/bookshop configured
+$ kubectl rollout status deployment/bookshop
+Waiting for deployment "bookshop" rollout to finish: 0 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 0 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 0 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 0 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 0 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 0 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 2 of 3 updated replicas are available...
+deployment "bookshop" successfully rolled out
+(second terminal)
+NAME                        READY   STATUS        RESTARTS   AGE
+bookshop-67567c584d-gm5qg   1/1     Running       0          4s
+bookshop-67567c584d-mjhf2   1/1     Running       0          13s
+bookshop-67567c584d-rrlhm   1/1     Running       0          8s
+bookshop-6f66667cd7-v2n96   1/1     Terminating   0          81s
+bookshop-67567c584d-rrlhm   1/1     Terminating   0          10s
+bookshop-67567c584d-mjhf2   1/1     Terminating   0          15s
+bookshop-67567c584d-gm5qg   1/1     Terminating   0          6s
+bookshop-67567c584d-rrlhm   1/1     Terminating   0          10s
+bookshop-67567c584d-mjhf2   1/1     Terminating   0          15s
+bookshop-67567c584d-gm5qg   1/1     Terminating   0          6s
+bookshop-6f66667cd7-v2n96   0/1     Completed     0          84s
+bookshop-6f66667cd7-v2n96   0/1     Completed     0          85s
+bookshop-6f66667cd7-v2n96   0/1     Completed     0          85s
+bookshop-67567c584d-gm5qg   0/1     Completed     0          9s
+bookshop-67567c584d-mjhf2   0/1     Completed     0          18s
+bookshop-67567c584d-rrlhm   0/1     Completed     0          13s
+bookshop-59c5d89679-q4ldx   0/1     Pending       0          0s
+bookshop-59c5d89679-q4ldx   0/1     Pending       0          0s
+bookshop-59c5d89679-sjbc9   0/1     Pending       0          0s
+bookshop-59c5d89679-mkktm   0/1     Pending       0          0s
+bookshop-59c5d89679-sjbc9   0/1     Pending       0          0s
+bookshop-59c5d89679-mkktm   0/1     Pending       0          0s
+bookshop-59c5d89679-q4ldx   0/1     ContainerCreating   0          0s
+bookshop-59c5d89679-sjbc9   0/1     ContainerCreating   0          0s
+bookshop-59c5d89679-mkktm   0/1     ContainerCreating   0          0s
+bookshop-67567c584d-gm5qg   0/1     Completed           0          10s
+bookshop-67567c584d-gm5qg   0/1     Completed           0          10s
+bookshop-67567c584d-mjhf2   0/1     Completed           0          19s
+bookshop-67567c584d-mjhf2   0/1     Completed           0          19s
+bookshop-67567c584d-rrlhm   0/1     Completed           0          14s
+bookshop-67567c584d-rrlhm   0/1     Completed           0          14s
+bookshop-59c5d89679-q4ldx   0/1     ContainerCreating   0          1s
+bookshop-59c5d89679-mkktm   0/1     ContainerCreating   0          1s
+bookshop-59c5d89679-sjbc9   0/1     ContainerCreating   0          1s
+bookshop-59c5d89679-q4ldx   0/1     Running             0          1s
+bookshop-59c5d89679-sjbc9   0/1     Running             0          1s
+bookshop-59c5d89679-mkktm   0/1     Running             0          1s
+bookshop-59c5d89679-sjbc9   1/1     Running             0          5s
+bookshop-59c5d89679-q4ldx   1/1     Running             0          5s
+bookshop-59c5d89679-mkktm   1/1     Running             0          5s
+
+$ kubectl apply -f bookshop.yaml
+deployment.apps/bookshop configured
+$ kubectl rollout status deployment/bookshop
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+deployment "bookshop" successfully rolled out
+
+## box 8: Find the Deployments with no check
+$ kubectl config current-context
+kind-bookshop
+$ kubectl get deployments -A -o custom-columns='NAME:.metadata.name,CHECK:.spec.template.spec.containers[*].readinessProbe.httpGet.path'
+NAME                     CHECK
+basket                   <none>
+bookshop                 /readyz
+coredns                  /ready
+local-path-provisioner   <none>
+
+## the task
+$ kubectl apply -f task.yaml
+deployment.apps/night-shop created
+$ kubectl rollout status deployment/night-shop --timeout=40s
+Waiting for deployment "night-shop" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "night-shop" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "night-shop" rollout to finish: 2 of 3 updated replicas are available...
+deployment "night-shop" successfully rolled out
+$ kubectl exec deployment/night-shop -- python pay.py
+500 Payment not possible
+command terminated with exit code 1
+[exit 1]
+$ kubectl apply -f task.yaml
+deployment.apps/night-shop configured
+$ kubectl rollout status deployment/night-shop --timeout=40s
+Waiting for deployment "night-shop" rollout to finish: 0 out of 3 new replicas have been updated...
+Waiting for deployment "night-shop" rollout to finish: 1 out of 3 new replicas have been updated...
+error: timed out waiting for the condition
+[exit 1]
+$ kubectl get pods -l app=night-shop
+NAME                          READY   STATUS    RESTARTS   AGE
+night-shop-5588dbfd76-bzf6s   1/1     Running   0          51s
+night-shop-5588dbfd76-flnkn   1/1     Running   0          51s
+night-shop-5588dbfd76-wcgbm   1/1     Running   0          51s
+night-shop-75b67b4585-lb7fc   0/1     Running   0          40s
+$ kubectl exec deployment/night-shop -- python pay.py
+500 Payment not possible
+command terminated with exit code 1
+[exit 1]
+$ kubectl logs -l app=night-shop --tail=1 --prefix
+[pod/night-shop-75b67b4585-lb7fc/shop] no basket at basket-shop: [Errno -2] Name or service not known
+[pod/night-shop-5588dbfd76-bzf6s/shop] /pay 500
+[pod/night-shop-5588dbfd76-flnkn/shop] / 200
+[pod/night-shop-5588dbfd76-wcgbm/shop] / 200
+$ kubectl apply -f task.yaml
+deployment.apps/night-shop configured
+$ kubectl rollout status deployment/night-shop --timeout=120s
+Waiting for deployment "night-shop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "night-shop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "night-shop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "night-shop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "night-shop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "night-shop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "night-shop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "night-shop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "night-shop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "night-shop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "night-shop" rollout to finish: 1 old replicas are pending termination...
+deployment "night-shop" successfully rolled out
+$ kubectl exec deployment/night-shop -- python pay.py
+200 Travel guide paid, order 4
+
+## the drill
+$ kubectl apply --dry-run=server -f web.yaml
+deployment.apps/web created (server dry run)
+
+## more commands of the page
+$ kubectl annotate deployment/bookshop kubernetes.io/change-cause="1.2, new search"
+deployment.apps/bookshop annotated
+$ kubectl rollout history deployment/bookshop
+deployment.apps/bookshop 
+REVISION  CHANGE-CAUSE
+2         <none>
+3         <none>
+4         <none>
+6         <none>
+7         1.2, new search
+$ kubectl rollout undo deployment/bookshop --to-revision=2
+Warning: resource deployments/bookshop was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/bookshop rolled back
+$ kubectl rollout status deployment/bookshop
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+deployment "bookshop" successfully rolled out
+$ kubectl get deployment bookshop -o jsonpath='{.spec.template.spec.containers[0].env}'
+[{"name":"BASKET_HOST","value":"basket-test"}]
+$ bash deploy.sh
+deployment.apps/bookshop configured
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+deployment "bookshop" successfully rolled out
+200 Travel guide paid, order 5
+$ kubectl set image deployment/bookshop shop=bookshop:1.1
+deployment.apps/bookshop image updated
+$ kubectl diff -f bookshop.yaml | grep image:
+-        image: bookshop:1.1
++        image: bookshop:1.2
+$ kubectl apply -f bookshop.yaml
+deployment.apps/bookshop configured
+$ kubectl patch deployment bookshop -p '{"spec":{"strategy":{"rollingUpdate":{"maxSurge":2}}}}'
+deployment.apps/bookshop patched
+$ kubectl rollout history deployment/bookshop
+deployment.apps/bookshop 
+REVISION  CHANGE-CAUSE
+3         <none>
+4         <none>
+8         <none>
+10        <none>
+11        1.2, new search
+$ kubectl rollout pause deployment/bookshop
+deployment.apps/bookshop paused
+$ kubectl rollout resume deployment/bookshop
+deployment.apps/bookshop resumed
+$ kubectl apply -f bookshop.yaml
+deployment.apps/bookshop configured
+$ kubectl apply -f bookshop.yaml
+deployment.apps/bookshop configured
+$ kubectl apply -f bookshop.yaml
+deployment.apps/bookshop configured
+$ kubectl get deployment bookshop -o yaml | head -12
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    deployment.kubernetes.io/revision: "11"
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"name":"bookshop","namespace":"default"},"spec":{"replicas":3,"selector":{"matchLabels":{"app":"bookshop"}},"strategy":{"rollingUpdate":{"maxSurge":1,"maxUnavailable":0}},"template":{"metadata":{"labels":{"app":"bookshop"}},"spec":{"containers":[{"env":[{"name":"BASKET_HOST","value":"basket"}],"image":"bookshop:1.2","name":"shop","readinessProbe":{"httpGet":{"path":"/readyz","port":8000},"periodSeconds":3}}]}}}}
+  creationTimestamp: "2026-12-28T14:36:12Z"
+  generation: 20
+  name: bookshop
+  namespace: default
+  resourceVersion: "2024"
+end

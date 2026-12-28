@@ -29,7 +29,7 @@
 | 2 | The report says success |  | 34 s |
 | 3 | A bridge gets a new surface |  | 27 s |
 | 4 | The bridge and the Deployment |  | 26 s |
-| 5 | What is a Deployment? |  | 31 s |
+| 5 | What is a Deployment? |  | 30 s |
 | 6 | What is the Pod template? |  | 34 s |
 | 7 | What is a ReplicaSet? |  | 35 s |
 | 8 | Sam changes two lines |  | 33 s |
@@ -100,7 +100,7 @@ Total: about 11:45.
 **Picture:** The editor with bookshop.yaml, the version of before nine: labs/bookshop-shop/bookshop-1.1.yaml, lines 1 to 6 large: kind: Deployment, name: bookshop, replicas: 3. Beside it a card: which image, which settings, how many copies. Then the terminal: kubectl apply -f bookshop.yaml. Then the cluster with three copies of version 1.1, orange. At sentence 5 one copy goes out, and a new one comes to its place.
 
 1. A Deployment is the plan for one app: which image, which settings, and how many copies.
-2. Sam has this plan in a file: bookshop dot yaml. The number of copies is three.
+2. Sam has this plan in a file: bookshop.yaml. The number of copies is three.
 3. He sends the file with kubectl apply, and the cluster stores the plan.
 4. From now on, a controller compares the plan with the facts.
 5. When one copy is lost, it makes a new one.

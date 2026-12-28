@@ -73,12 +73,14 @@ S3 = """Before you send a file, ask what it changes. `kubectl diff` compares the
 
 ```text
 $ kubectl diff -f bookshop-wrong.yaml
+...
        - env:
          - name: BASKET_HOST
 -          value: basket
 -        image: bookshop:1.1
 +          value: basket-test
 +        image: bookshop:1.2
+...
 ```
 
 Two lines change, and this is the place where a second person finds the wrong name. The command ends with exit code 1 when there is a difference, so do not read this 1 as an error.
@@ -124,6 +126,7 @@ S5 = """When customers have a problem after a new version, go back first and loo
 $ kubectl rollout undo deployment/bookshop
 deployment.apps/bookshop rolled back
 $ kubectl rollout history deployment/bookshop
+deployment.apps/bookshop
 REVISION  CHANGE-CAUSE
 2         <none>
 3         <none>
@@ -178,6 +181,7 @@ This is the same bad version with the check, after one minute:
 
 ```text
 $ kubectl rollout status deployment/bookshop --timeout=60s
+...
 error: timed out waiting for the condition
 $ kubectl get pods -l app=bookshop
 NAME                        READY   STATUS    RESTARTS   AGE
@@ -251,11 +255,11 @@ def step(title, minutes, steps, expect, src, name="Terminal"):
 
 T1 = step("Start the shop and pay one time", 10,
     ["Open Docker Desktop, and open the folder `labs/bookshop-shop` in the terminal.",
-     "Run the first five lines of the box. They make the cluster, two images and the basket image, and copy the images into the node.",
-     "Run the next three lines. They start the basket and version 1.1, and wait for the shop.",
+     "Run the first four lines of the box. They make the cluster and two images, and copy the images into the node.",
+     "Run the next four lines. They start the basket and version 1.1, and wait for the two. The node gets the image of the basket from Docker Hub.",
      "Count to five, and run the last line."],
     "The last line prints `200 Travel guide paid, order 1`. If it prints `no answer` or `500`, the basket or the shop needs some more seconds. Run the line again.",
-    "kind create cluster --name bookshop\ndocker build -t bookshop:1.1 --build-arg VERSION=1.1 .\ndocker build -t bookshop:1.2 --build-arg VERSION=1.2 .\ndocker pull redis:8.10.3\nkind load docker-image bookshop:1.1 bookshop:1.2 redis:8.10.3 --name bookshop\nkubectl apply -f basket.yaml\nkubectl apply -f bookshop-1.1.yaml\nkubectl rollout status deployment/bookshop\nkubectl exec deployment/bookshop -- python pay.py")
+    "kind create cluster --name bookshop\ndocker build -t bookshop:1.1 --build-arg VERSION=1.1 .\ndocker build -t bookshop:1.2 --build-arg VERSION=1.2 .\nkind load docker-image bookshop:1.1 bookshop:1.2 --name bookshop\nkubectl apply -f basket.yaml\nkubectl apply -f bookshop-1.1.yaml\nkubectl rollout status deployment/basket\nkubectl rollout status deployment/bookshop\nkubectl exec deployment/bookshop -- python pay.py")
 T2 = step("Follow the names", 5,
     ["Run the first two lines of the box. Find the code of the template in the ReplicaSet and in the Pods.",
      "Run the third line. It asks for four copies.",
@@ -281,7 +285,7 @@ T5 = step("Go back", 5,
      "Count to five, and run the third line.",
      "Run the fourth line, and look for number 1.",
      "Run the last line, and find the wrong name in the old version."],
-    "The payment is good again: `200 Travel guide paid`. The history shows 2 and 3, and no 1. The last line shows `BASKET_HOST: basket-test`.",
+    "Some versions of kubectl first print a warning that the undo does not change your file. The payment is good again: `200 Travel guide paid`. The history shows 2 and 3, and no 1. The last line shows `BASKET_HOST: basket-test`.",
     "kubectl rollout undo deployment/bookshop\nkubectl rollout status deployment/bookshop\nkubectl exec deployment/bookshop -- python pay.py\nkubectl rollout history deployment/bookshop\nkubectl rollout history deployment/bookshop --revision=2")
 T6 = step("Send it again, now with the check", 7,
     ["Run the first two lines of the box. The second one waits for one minute and ends with an error.",
@@ -371,7 +375,7 @@ L = {
              "code": "$ kubectl get replicasets -l app=bookshop\nNAME                  DESIRED   CURRENT   READY   AGE\nbookshop-5558f66c4f   1         1         0       63s\nbookshop-65f5b8b4f7   0         0         0       104s\nbookshop-6f66667cd7   3         3         3       2m9s", "lang": "text"},
             {"say": "The youngest one wants 1 copy and has 0 ready. The one with 3 is the old version. The one with 0 is a version from before: it has no Pods, and it waits for an undo."},
             {"say": "The events of the new Pod say what the check gets.",
-             "code": "$ kubectl describe pod bookshop-5558f66c4f-fctpk\nWarning  Unhealthy  4s (x19 over 58s)  kubelet\n  Readiness probe failed: HTTP probe failed with statuscode: 503", "lang": "text"},
+             "code": "$ kubectl describe pod bookshop-5558f66c4f-fctpk\n...\nWarning  Unhealthy  4s (x19 over 58s)  kubelet\n  Readiness probe failed: HTTP probe failed with statuscode: 503", "lang": "text"},
             {"say": "503 comes from the app, so the app runs and says no. The next place is its log. `connection refused` in this line has a different meaning: nobody listens on the port yet."}]},
     "lab": {
         "title": "A check that is always green", "minutes": 20,

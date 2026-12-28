@@ -55,13 +55,13 @@
     s += k.duoI('deployment', RX, 112, 306, 'Deployment', 'The plan', { on: 1, now: ['1@deployment'], wait: '@deployment' }, {}, { on: 1, wait: '@deployment' });
     s += part('<rect class="own" x="' + (RX + 322) + '" y="112" width="314" height="94" rx="12" fill="#fff" fill-opacity=".7" stroke="#8DA3C4" stroke-width="2" stroke-dasharray="9 8"/>' + tx(RX + 346, 151, 'Readiness check', 24, 'start', 650), KP({ on: 2, wait: '@readiness' })) + part(tx(RX + 346, 185, 'Not there', 24, 'start', 500, '#8E3A26') + '<rect class="own" x="' + (RX + 322) + '" y="112" width="314" height="94" rx="12" fill="none" stroke="#B4553F" stroke-width="2.200" stroke-dasharray="9 8"/>', KP({ on: 3, wait: '@no' }));
     s += t.ar('M' + (RX + 153) + ',206 V246 H' + (RX + RW / 2) + ' V' + (PY - 28), [RX + RW / 2, PY - 14], { on: 1, wait: '@deployment+300' }, '#8DA3C4', { a: 90 });
-    s += part([0, 1, 2].map(function (i) { return k.podHole(px(i), PY, PW, PH); }).join(''), KP({ on: 1, wait: '@copies' })) + part(k.podHole(px(3), PY, PW, PH), KP({ on: 5, wait: '@add' }));
+    s += part([0, 1, 2].map(function (i) { return k.podHole(px(i), PY, PW, PH); }).join(''), KP({ on: 1, wait: '@copies' })) + part(k.podHole(px(3), PY, PW, PH), KP({ on: 4, wait: '@goes' }));
     s += part(k.pods('p4', [{ x: px(0), y: PY, v: '1.1', name: 'old' }, { x: px(1), y: PY, v: '1.1', name: 'old' }, { x: px(2), y: PY, v: '1.1', name: 'old' }, { x: px(2), y: PY, v: '1.2', name: 'new' }, { x: px(3), y: PY, v: '1.2', name: 'new' }], { w: PW, h: PH, word: { R: 'Runs', S: 'Starts' } }), KP({ on: 1, wait: '@copies' }));
     s += k.ring(px(0), PY, 3 * PW + 2 * G, PH, 13, { on: 1, off: 2, wait: '@copies' });
     s += k.duo(RX, 494, 310, 'An old lane', 'It is repaired', { on: 4, now: ['4@lane'], wait: '@lane' }, C.GR, 0, { on: 4, wait: '@repaired' }) + k.duo(RX + 326, 494, 310, 'An old copy goes', 'A new one comes', { on: 4, now: ['4@copy'], wait: '@copy' }, NAVY, 0, { on: 4, wait: '@comes' });
     s += k.one(RX, 596, RW, 'deployment', 'First an extra copy, so none is missing', { on: 5, now: ['5@extra'], wait: '@extra' }, { h: 48 });
-    [0, 1, 2, 3, 4, 5].forEach(function (n) { go[n] = function (mv) { if (n < 4 || !mv) { k.podsTo('p4', false, n < 4 ? 'RRR..' : n < 5 ? 'RR.R.' : 'R..RR'); return; } var u;
-      if (n === 4) { u = L(4, '@goes', 0); k.podsTo('p4', mv, 'RRR..', [[u, 'RR...'], [L(4, '@comes', 0) - 100, 'RR.S.'], [L(4, '@comes', 0) + 900, 'RR.R.']]); } else { u = L(5, '@extra', 0); k.podsTo('p4', mv, 'RR.R.', [[u, 'RR.RS'], [u + 1100, 'RR.RR'], [L(5, '@missing', 0) + 100, 'R..RR']]); } }; });
+    [0, 1, 2, 3, 4, 5].forEach(function (n) { go[n] = function (mv) { if (n < 4 || !mv) { k.podsTo('p4', false, n < 4 ? 'RRR..' : n < 5 ? 'RR..R' : 'R..RR'); return; } var u;
+      if (n === 4) { u = L(4, '@goes', 0); k.podsTo('p4', mv, 'RRR..', [[u, 'RRR.S'], [u + 700, 'RRR.R'], [Math.max(u + 1100, L(4, '@comes', 0)), 'RR..R']]); } else { u = L(5, '@extra', 0); k.podsTo('p4', mv, 'RR..R', [[u, 'RR.SR'], [u + 1100, 'RR.RR'], [L(5, '@missing', 0) + 100, 'R..RR']]); } }; });
     return { s: s, dy: 0, go: go };
   };
 })();

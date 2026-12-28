@@ -68,7 +68,7 @@ STEPS = [
 
  s("The four parts of the file",
    "The editor with reader.yaml, large, eleven lines: apiVersion, kind, metadata with name and labels, spec with the container and its image. One part after the other gets its frame and a short card beside it: 1 the rules, 2 the kind, 3 the name, 4 what must run. At the last sentence all four frames.",
-   "A manifest has four parts, and each kind of object in Kubernetes has the same four.",
+   "A manifest has four parts, and most kinds of object in Kubernetes have the same four.",
    ("The first one is apiVersion: the version of the rules for this file.", .3),
    ("The second one is kind: what is this thing? Here it is a Pod.", .3),
    ("The third one is metadata: the name of the thing, and some signs on it.", .3),
@@ -112,7 +112,7 @@ STEPS = [
 
  s("Kubernetes checks its own words",
    "The editor with two wrong words, each marked at its sentence: imgae in line 10, LIBRARY_HOTS in line 12. Terminal: kubectl apply -f reader.yaml, and the error with unknown field \"spec.containers[0].imgae\" in red. Sam corrects the word: image, green. Then a list of words that Kubernetes knows: name, image, env, value. imgae is not in it: cross. Beside it LIBRARY_HOTS goes through the gate, because it stands in the place for any text.",
-   "In fact, Sam made two errors in this file. The first one is in the word image.",
+   "In fact, Sam made two errors. First: when he typed the new lines, he also changed the word image.",
    ("He sends the file with kubectl apply, and Kubernetes says no: unknown field.", .4),
    "Nothing was stored. Sam corrects the word, and this error costs him ten seconds.",
    "The second error is in the name of the setting, and Kubernetes does not say a word about it.",
@@ -157,7 +157,7 @@ STEPS = [
    ("An event is a short note: what happened to this Pod, when, and who says it.", .4),
    "The scheduler chose a node. The kubelet created the container, and started it.",
    "Then comes the warning: back off, the container stopped again.",
-   "So the node is good, and the image is there. The fault is in the app itself.",
+   "So the node is good, and the image is there. The app stops by itself.",
    "The events do not say why the app stops. Only the app can say this."),
 
  s("The log of the run that stopped",

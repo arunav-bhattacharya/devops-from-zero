@@ -34,7 +34,7 @@
 | 8 | What is a label? |  | 27 s |
 | 9 | What is a namespace? |  | 32 s |
 | 10 | Sam adds one setting |  | 28 s |
-| 11 | Kubernetes checks its own words |  | 39 s |
+| 11 | Kubernetes checks its own words |  | 40 s |
 | 12 | Created, Running, Error |  | 33 s |
 | 13 | The phases of a Pod |  | 32 s |
 | 14 | What is CrashLoopBackOff? |  | 34 s |
@@ -115,7 +115,7 @@ Total: about 13:07.
 
 **Picture:** The editor with reader.yaml, large, eleven lines: apiVersion, kind, metadata with name and labels, spec with the container and its image. One part after the other gets its frame and a short card beside it: 1 the rules, 2 the kind, 3 the name, 4 what must run. At the last sentence all four frames.
 
-1. A manifest has four parts, and each kind of object in Kubernetes has the same four.
+1. A manifest has four parts, and most kinds of object in Kubernetes have the same four.
 2. The first one is apiVersion: the version of the rules for this file.
 3. The second one is kind: what is this thing? Here it is a Pod.
 4. The third one is metadata: the name of the thing, and some signs on it.
@@ -169,7 +169,7 @@ Total: about 13:07.
 
 **Picture:** The editor with two wrong words, each marked at its sentence: imgae in line 10, LIBRARY_HOTS in line 12. Terminal: kubectl apply -f reader.yaml, and the error with unknown field "spec.containers[0].imgae" in red. Sam corrects the word: image, green. Then a list of words that Kubernetes knows: name, image, env, value. imgae is not in it: cross. Beside it LIBRARY_HOTS goes through the gate, because it stands in the place for any text.
 
-1. In fact, Sam made two errors in this file. The first one is in the word image.
+1. In fact, Sam made two errors. First: when he typed the new lines, he also changed the word image.
 2. He sends the file with kubectl apply, and Kubernetes says no: unknown field.
 3. Nothing was stored. Sam corrects the word, and this error costs him ten seconds.
 4. The second error is in the name of the setting, and Kubernetes does not say a word about it.
@@ -222,7 +222,7 @@ Total: about 13:07.
 3. An event is a short note: what happened to this Pod, when, and who says it.
 4. The scheduler chose a node. The kubelet created the container, and started it.
 5. Then comes the warning: back off, the container stopped again.
-6. So the node is good, and the image is there. The fault is in the app itself.
+6. So the node is good, and the image is there. The app stops by itself.
 7. The events do not say why the app stops. Only the app can say this.
 
 ### 16. The log of the run that stopped
