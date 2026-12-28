@@ -1,0 +1,116 @@
+## The bad afternoon on your laptop
+./practice.sh
+source practice/env
+./size.sh
+export AWS_REGION=eu-central-1
+./shop-test.sh
+./size.sh
+./back-to-500.sh
+## Why the error looked normal
+unset AWS_REGION
+./shop-test.sh
+./shop-test.sh
+aws dynamodb list-tables --region eu-west-1 --output text
+aws dynamodb list-tables --region eu-central-1 --output text
+## Read the account in a name
+aws dynamodb describe-table --table-name customers \
+    --region eu-west-1 --query Table.TableArn --output text
+aws dynamodb describe-table --table-name customers \
+    --region eu-central-1 --query Table.TableArn --output text
+aws sts get-caller-identity --query Arn --output text
+aws dynamodb delete-table --table-name customers \
+    --region eu-west-1 --query TableDescription.TableName
+## Build the family
+./top.sh
+aws organizations create-account --account-name test \
+    --email test@example.com --profile top \
+    --query CreateAccountStatus.State
+aws organizations create-account --account-name logs \
+    --email logs@example.com --profile top \
+    --query CreateAccountStatus.State
+aws organizations list-accounts --profile top \
+    --query 'Accounts[].[Name,Id]' --output table
+./roles.sh
+aws sts get-caller-identity --profile test \
+    --query Arn --output text
+aws sts get-caller-identity --profile production \
+    --query Arn --output text
+## One script, three windows
+export AWS_REGION=eu-central-1
+export AWS_PROFILE=test
+./shop-test.sh
+./size.sh production
+export AWS_PROFILE=production
+./shop-test.sh
+export AWS_PROFILE=production-admin
+aws iam put-role-policy --role-name admin \
+    --policy-name guard --policy-document file://guard.json
+./shop-test.sh
+./size.sh production
+aws iam delete-role-policy --role-name admin --policy-name guard
+./shop-test.sh
+./back-to-500.sh
+./shop-test-safe.sh
+unset AWS_REGION
+## The same file above the account
+RULE=$(aws organizations create-policy --name guard \
+    --description "live tables" --type SERVICE_CONTROL_POLICY \
+    --content file://guard.json --profile top \
+    --query Policy.PolicySummary.Id --output text)
+aws organizations attach-policy --policy-id $RULE \
+    --target-id 123456789012 --profile top
+aws organizations list-policies-for-target \
+    --target-id 123456789012 --filter SERVICE_CONTROL_POLICY \
+    --query 'Policies[].Name' --output text --profile top
+python3 answer.py admin dynamodb:UpdateTable
+python3 answer.py reader dynamodb:DescribeTable
+python3 answer.py reader s3:CreateBucket
+## An exception, its hole, and a group
+python3 answer.py pipeline dynamodb:UpdateTable
+aws organizations update-policy --policy-id $RULE \
+    --content file://guard-but-pipeline.json --profile top \
+    --query Policy.PolicySummary.Name
+python3 answer.py pipeline dynamodb:UpdateTable
+python3 answer.py admin iam:UpdateAssumeRolePolicy role/pipeline
+aws organizations update-policy --policy-id $RULE \
+    --content file://live-rule.json --profile top \
+    --query Policy.PolicySummary.Name
+python3 answer.py admin iam:UpdateAssumeRolePolicy role/pipeline
+ROOT=$(aws organizations list-roots --profile top \
+    --query 'Roots[0].Id' --output text)
+LIVE=$(aws organizations create-organizational-unit \
+    --name live --parent-id $ROOT --profile top \
+    --query OrganizationalUnit.Id --output text)
+aws organizations attach-policy --policy-id $RULE \
+    --target-id $LIVE --profile top
+aws organizations move-account --account-id 123456789012 \
+    --source-parent-id $ROOT --destination-parent-id $LIVE \
+    --profile top
+aws organizations detach-policy --policy-id $RULE \
+    --target-id 123456789012 --profile top
+python3 answer.py admin dynamodb:DeleteTable
+## A log that production cannot delete
+aws s3 mb s3://teashop-logs-777788889999 --profile logs
+echo "16:04 leo, admin UpdateTable customers 500 to 1" > day-1.log
+aws s3 cp day-1.log s3://teashop-logs-777788889999/ --profile logs
+aws s3 rm s3://teashop-logs-777788889999/day-1.log \
+    --profile production-admin
+aws s3 ls s3://teashop-logs-777788889999 --profile logs
+## Task
+python3 answer.py --in logs admin s3:DeleteObject arn:aws:s3:::teashop-logs-777788889999/day-1.log
+sed 's/"dynamodb:UpdateTable", "dynamodb:DeleteTable"/"s3:DeleteObject", "s3:DeleteBucket"/; s#"Resource": "\*"#"Resource": ["arn:aws:s3:::teashop-logs-777788889999", "arn:aws:s3:::teashop-logs-777788889999/*"]#' guard.json > keep-logs.json
+cat keep-logs.json
+KEEP=$(aws organizations create-policy --name keep-logs --description "log files" --type SERVICE_CONTROL_POLICY --content file://keep-logs.json --profile top --query Policy.PolicySummary.Id --output text)
+aws organizations attach-policy --policy-id $KEEP --target-id 777788889999 --profile top
+python3 answer.py --in logs admin s3:DeleteObject arn:aws:s3:::teashop-logs-777788889999/day-1.log
+python3 answer.py --in logs admin s3:DeleteBucket arn:aws:s3:::teashop-logs-777788889999
+python3 answer.py --in logs admin s3:GetObject arn:aws:s3:::teashop-logs-777788889999/day-1.log
+## One step deeper
+sed 's#"arn:aws:iam::\*:role/pipeline"#["arn:aws:iam::*:role/pipeline", "arn:aws:iam::*:role/emergency"]#' live-rule.json > two-ways.json
+cat two-ways.json
+aws organizations update-policy --policy-id $RULE --content file://two-ways.json --profile top --query Policy.PolicySummary.Name
+python3 answer.py admin dynamodb:UpdateTable
+python3 answer.py pipeline dynamodb:UpdateTable
+python3 answer.py admin iam:UpdateAssumeRolePolicy role/emergency
+rm keep-logs.json day-1.log two-ways.json
+./practice.sh stop

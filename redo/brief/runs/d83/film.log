@@ -1,0 +1,225 @@
+practice AWS: one account, 123456789012
+Now type: source practice/env
+
+## step 4
+$ ./size.sh
+live table customers, reads in a second: 500
+
+## step 5
+$ export AWS_REGION=eu-central-1
+$ ./shop-test.sh
+
+aws: [ERROR]: An error occurred (ResourceInUseException) when calling the CreateTable operation: Table already exists: customers
+the size was 500, now it is 1
+test 1, new customer: good
+test 2, sign in: good
+test 3, customer leaves: good
+$ ./size.sh
+live table customers, reads in a second: 1
+$ echo $AWS_REGION
+eu-central-1
+
+## step 7
+$ unset AWS_REGION
+$ ./back-to-500.sh teashop
+live table customers, reads in a second: 500
+$ ./size.sh
+live table customers, reads in a second: 500
+
+## step 14
+$ ./top.sh
+top account: 111122223333
+the old account joined, its name is production
+$ aws organizations create-account --account-name test --email test@example.com --profile top --query CreateAccountStatus.State
+"SUCCEEDED"
+$ aws organizations create-account --account-name logs --email logs@example.com --profile top --query CreateAccountStatus.State
+"SUCCEEDED"
+$ aws organizations list-accounts --profile top --output table --query 'Accounts[].[Name,Id]'
+--------------------------------
+|         ListAccounts         |
++-------------+----------------+
+|  top        |  111122223333  |
+|  production |  123456789012  |
+|  test       |  444455556666  |
+|  logs       |  777788889999  |
++-------------+----------------+
+
+## step 15
+$ ./roles.sh
+test              role developer  all rights
+production        role reader     looks at tables
+production-admin  role admin      all rights
+The old user with all rights is gone.
+
+## step 16
+$ aws sts get-caller-identity --query Arn --output text --profile test
+arn:aws:sts::444455556666:assumed-role/developer/leo
+$ aws sts get-caller-identity --query Arn --output text --profile production
+arn:aws:sts::123456789012:assumed-role/reader/leo
+
+## step 17
+$ export AWS_REGION=eu-central-1
+$ export AWS_PROFILE=test
+$ ./shop-test.sh
+test 1, new customer: good
+test 2, sign in: good
+test 3, customer leaves: good
+$ ./size.sh production
+live table customers, reads in a second: 500
+$ aws dynamodb list-tables --output text --profile test
+TABLENAMES	customers
+
+## step 18
+$ export AWS_PROFILE=production
+$ ./shop-test.sh
+
+aws: [ERROR]: An error occurred (AccessDeniedException) when calling the CreateTable operation: User: arn:aws:sts::123456789012:assumed-role/reader/leo is not authorized to perform: dynamodb:CreateTable
+
+aws: [ERROR]: An error occurred (AccessDeniedException) when calling the UpdateTable operation: User: arn:aws:sts::123456789012:assumed-role/reader/leo is not authorized to perform: dynamodb:UpdateTable
+test 1, new customer: NOT good
+test 2, sign in: NOT good
+test 3, customer leaves: NOT good
+$ export AWS_PROFILE=production-admin
+$ ./shop-test.sh
+
+aws: [ERROR]: An error occurred (ResourceInUseException) when calling the CreateTable operation: Table already exists: customers
+the size was 500, now it is 1
+test 1, new customer: good
+test 2, sign in: good
+test 3, customer leaves: good
+$ ./size.sh production
+live table customers, reads in a second: 1
+$ ./back-to-500.sh
+live table customers, reads in a second: 500
+
+## step 19
+$ aws iam put-role-policy --role-name admin --policy-name guard --policy-document file://guard.json
+$ ./shop-test.sh
+
+aws: [ERROR]: An error occurred (ResourceInUseException) when calling the CreateTable operation: Table already exists: customers
+
+aws: [ERROR]: An error occurred (AccessDeniedException) when calling the UpdateTable operation: User: arn:aws:sts::123456789012:assumed-role/admin/leo is not authorized to perform: dynamodb:UpdateTable
+test 1, new customer: good
+test 2, sign in: good
+test 3, customer leaves: good
+$ ./size.sh production
+live table customers, reads in a second: 500
+$ aws iam delete-role-policy --role-name admin --policy-name guard
+$ ./shop-test.sh
+
+aws: [ERROR]: An error occurred (ResourceInUseException) when calling the CreateTable operation: Table already exists: customers
+the size was 500, now it is 1
+test 1, new customer: good
+test 2, sign in: good
+test 3, customer leaves: good
+$ ./size.sh production
+live table customers, reads in a second: 1
+$ ./back-to-500.sh
+live table customers, reads in a second: 500
+
+## step 20
+$ RULE=$(aws organizations create-policy --name guard --description "live tables" --type SERVICE_CONTROL_POLICY --content file://guard.json --profile top --output text --query Policy.PolicySummary.Id)
+$ aws organizations attach-policy --policy-id $RULE --target-id 123456789012 --profile top
+$ aws organizations list-policies-for-target --target-id 123456789012 --filter SERVICE_CONTROL_POLICY --profile top --output text --query 'Policies[].Name'
+FullAWSAccess	guard
+
+## step 22
+$ python3 answer.py admin dynamodb:UpdateTable
+above:  no   (guard says no)
+inside: yes  (admin says yes)
+answer: no
+$ python3 answer.py reader dynamodb:DescribeTable
+above:  yes  (FullAWSAccess says yes)
+inside: yes  (reader says yes)
+answer: yes
+$ python3 answer.py reader dynamodb:DeleteTable
+above:  no   (guard says no)
+inside: no   (no sentence says yes)
+answer: no
+$ python3 answer.py admin dynamodb:DescribeTable
+above:  yes  (FullAWSAccess says yes)
+inside: yes  (admin says yes)
+answer: yes
+
+## step 23
+$ python3 answer.py pipeline dynamodb:UpdateTable
+above:  no   (guard says no)
+inside: yes  (pipeline says yes)
+answer: no
+$ aws organizations update-policy --policy-id $RULE --content file://guard-but-pipeline.json --profile top --output text --query Policy.PolicySummary.Name
+guard
+$ python3 answer.py pipeline dynamodb:UpdateTable
+above:  yes  (FullAWSAccess says yes)
+inside: yes  (pipeline says yes)
+answer: yes
+$ python3 answer.py admin dynamodb:UpdateTable
+above:  no   (guard says no)
+inside: yes  (admin says yes)
+answer: no
+
+## step 24
+$ python3 answer.py admin iam:UpdateAssumeRolePolicy role/pipeline
+above:  yes  (FullAWSAccess says yes)
+inside: yes  (admin says yes)
+answer: yes
+$ aws organizations update-policy --policy-id $RULE --content file://live-rule.json --profile top --output text --query Policy.PolicySummary.Name
+guard
+$ python3 answer.py admin iam:UpdateAssumeRolePolicy role/pipeline
+above:  no   (guard says no)
+inside: yes  (admin says yes)
+answer: no
+$ python3 answer.py admin iam:UpdateAssumeRolePolicy role/reader
+above:  yes  (FullAWSAccess says yes)
+inside: yes  (admin says yes)
+answer: yes
+
+## step 25
+$ ROOT=$(aws organizations list-roots --profile top --output text --query 'Roots[0].Id')
+$ LIVE=$(aws organizations create-organizational-unit --name live --parent-id $ROOT --profile top --output text --query OrganizationalUnit.Id)
+$ aws organizations move-account --account-id 123456789012 --source-parent-id $ROOT --destination-parent-id $LIVE --profile top
+$ aws organizations attach-policy --policy-id $RULE --target-id $LIVE --profile top
+$ aws organizations detach-policy --policy-id $RULE --target-id 123456789012 --profile top
+$ aws organizations list-accounts-for-parent --parent-id $LIVE --profile top --output text --query 'Accounts[].Name'
+production
+$ python3 answer.py admin dynamodb:UpdateTable
+above:  no   (guard says no)
+inside: yes  (admin says yes)
+answer: no
+$ python3 answer.py pipeline dynamodb:UpdateTable
+above:  yes  (FullAWSAccess says yes)
+inside: yes  (pipeline says yes)
+answer: yes
+
+## moto does not obey the rule
+$ ./shop-test.sh
+
+aws: [ERROR]: An error occurred (ResourceInUseException) when calling the CreateTable operation: Table already exists: customers
+the size was 500, now it is 1
+test 1, new customer: good
+test 2, sign in: good
+test 3, customer leaves: good
+$ ./size.sh production
+live table customers, reads in a second: 1
+$ ./back-to-500.sh
+live table customers, reads in a second: 500
+
+## step 26
+$ aws organizations detach-policy --policy-id $RULE --target-id $LIVE --profile production-admin
+
+aws: [ERROR]: An error occurred (PolicyNotFoundException) when calling the DetachPolicy operation: We can't find a policy with the PolicyId that you specified.
+
+## step 27
+$ aws s3 mb s3://teashop-logs-777788889999 --profile logs
+make_bucket: teashop-logs-777788889999
+$ aws s3 ls --profile logs
+2026-12-28 10:30:19 teashop-logs-777788889999
+$ echo test > day-1.log
+$ aws s3 cp day-1.log s3://teashop-logs-777788889999/ --only-show-errors --profile logs
+$ aws s3 rb s3://teashop-logs-777788889999 --profile production-admin
+remove_bucket failed: s3://teashop-logs-777788889999 An error occurred (AccessDenied) when calling the DeleteBucket operation: Access Denied
+$ aws s3 rm s3://teashop-logs-777788889999/day-1.log --profile production-admin
+delete failed: s3://teashop-logs-777788889999/day-1.log An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+$ rm day-1.log
+$ aws s3 ls --profile logs
+2026-12-28 10:30:19 teashop-logs-777788889999
+practice AWS: stopped

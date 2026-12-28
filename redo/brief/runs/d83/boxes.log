@@ -1,0 +1,278 @@
+
+## The bad afternoon on your laptop
+$ ./practice.sh
+practice AWS: one account, 123456789012
+Now type: source practice/env
+$ source practice/env
+$ ./size.sh
+live table customers, reads in a second: 500
+$ export AWS_REGION=eu-central-1
+$ ./shop-test.sh
+
+aws: [ERROR]: An error occurred (ResourceInUseException) when calling the CreateTable operation: Table already exists: customers
+the size was 500, now it is 1
+test 1, new customer: good
+test 2, sign in: good
+test 3, customer leaves: good
+$ ./size.sh
+live table customers, reads in a second: 1
+$ ./back-to-500.sh
+live table customers, reads in a second: 500
+
+## Why the error looked normal
+$ unset AWS_REGION
+$ ./shop-test.sh
+test 1, new customer: good
+test 2, sign in: good
+test 3, customer leaves: good
+$ ./shop-test.sh
+
+aws: [ERROR]: An error occurred (ResourceInUseException) when calling the CreateTable operation: Table already exists: customers
+test 1, new customer: good
+test 2, sign in: good
+test 3, customer leaves: good
+$ aws dynamodb list-tables --region eu-west-1 --output text
+TABLENAMES	customers
+$ aws dynamodb list-tables --region eu-central-1 --output text
+TABLENAMES	customers
+
+## Read the account in a name
+$ aws dynamodb describe-table --table-name customers \
+    --region eu-west-1 --query Table.TableArn --output text
+arn:aws:dynamodb:eu-west-1:123456789012:table/customers
+$ aws dynamodb describe-table --table-name customers \
+    --region eu-central-1 --query Table.TableArn --output text
+arn:aws:dynamodb:eu-central-1:123456789012:table/customers
+$ aws sts get-caller-identity --query Arn --output text
+arn:aws:iam::123456789012:user/leo
+$ aws dynamodb delete-table --table-name customers \
+    --region eu-west-1 --query TableDescription.TableName
+"customers"
+
+## Build the family
+$ ./top.sh
+top account: 111122223333
+the old account joined, its name is production
+$ aws organizations create-account --account-name test \
+    --email test@example.com --profile top \
+    --query CreateAccountStatus.State
+"SUCCEEDED"
+$ aws organizations create-account --account-name logs \
+    --email logs@example.com --profile top \
+    --query CreateAccountStatus.State
+"SUCCEEDED"
+$ aws organizations list-accounts --profile top \
+    --query 'Accounts[].[Name,Id]' --output table
+--------------------------------
+|         ListAccounts         |
++-------------+----------------+
+|  top        |  111122223333  |
+|  production |  123456789012  |
+|  test       |  444455556666  |
+|  logs       |  777788889999  |
++-------------+----------------+
+$ ./roles.sh
+test              role developer  all rights
+production        role reader     looks at tables
+production-admin  role admin      all rights
+The old user with all rights is gone.
+$ aws sts get-caller-identity --profile test \
+    --query Arn --output text
+arn:aws:sts::444455556666:assumed-role/developer/leo
+$ aws sts get-caller-identity --profile production \
+    --query Arn --output text
+arn:aws:sts::123456789012:assumed-role/reader/leo
+
+## One script, three windows
+$ export AWS_REGION=eu-central-1
+$ export AWS_PROFILE=test
+$ ./shop-test.sh
+test 1, new customer: good
+test 2, sign in: good
+test 3, customer leaves: good
+$ ./size.sh production
+live table customers, reads in a second: 500
+$ export AWS_PROFILE=production
+$ ./shop-test.sh
+
+aws: [ERROR]: An error occurred (AccessDeniedException) when calling the CreateTable operation: User: arn:aws:sts::123456789012:assumed-role/reader/leo is not authorized to perform: dynamodb:CreateTable
+
+aws: [ERROR]: An error occurred (AccessDeniedException) when calling the UpdateTable operation: User: arn:aws:sts::123456789012:assumed-role/reader/leo is not authorized to perform: dynamodb:UpdateTable
+test 1, new customer: NOT good
+test 2, sign in: NOT good
+test 3, customer leaves: NOT good
+$ export AWS_PROFILE=production-admin
+$ aws iam put-role-policy --role-name admin \
+    --policy-name guard --policy-document file://guard.json
+$ ./shop-test.sh
+
+aws: [ERROR]: An error occurred (ResourceInUseException) when calling the CreateTable operation: Table already exists: customers
+
+aws: [ERROR]: An error occurred (AccessDeniedException) when calling the UpdateTable operation: User: arn:aws:sts::123456789012:assumed-role/admin/leo is not authorized to perform: dynamodb:UpdateTable
+test 1, new customer: good
+test 2, sign in: good
+test 3, customer leaves: good
+$ ./size.sh production
+live table customers, reads in a second: 500
+$ aws iam delete-role-policy --role-name admin --policy-name guard
+$ ./shop-test.sh
+
+aws: [ERROR]: An error occurred (ResourceInUseException) when calling the CreateTable operation: Table already exists: customers
+the size was 500, now it is 1
+test 1, new customer: good
+test 2, sign in: good
+test 3, customer leaves: good
+$ ./back-to-500.sh
+live table customers, reads in a second: 500
+$ ./shop-test-safe.sh
+stop: account 123456789012 is not the test account
+$ unset AWS_REGION
+
+## The same file above the account
+$ RULE=$(aws organizations create-policy --name guard \
+    --description "live tables" --type SERVICE_CONTROL_POLICY \
+    --content file://guard.json --profile top \
+    --query Policy.PolicySummary.Id --output text)
+$ aws organizations attach-policy --policy-id $RULE \
+    --target-id 123456789012 --profile top
+$ aws organizations list-policies-for-target \
+    --target-id 123456789012 --filter SERVICE_CONTROL_POLICY \
+    --query 'Policies[].Name' --output text --profile top
+FullAWSAccess	guard
+$ python3 answer.py admin dynamodb:UpdateTable
+above:  no   (guard says no)
+inside: yes  (admin says yes)
+answer: no
+$ python3 answer.py reader dynamodb:DescribeTable
+above:  yes  (FullAWSAccess says yes)
+inside: yes  (reader says yes)
+answer: yes
+$ python3 answer.py reader s3:CreateBucket
+above:  yes  (FullAWSAccess says yes)
+inside: no   (no sentence says yes)
+answer: no
+
+## An exception, its hole, and a group
+$ python3 answer.py pipeline dynamodb:UpdateTable
+above:  no   (guard says no)
+inside: yes  (pipeline says yes)
+answer: no
+$ aws organizations update-policy --policy-id $RULE \
+    --content file://guard-but-pipeline.json --profile top \
+    --query Policy.PolicySummary.Name
+"guard"
+$ python3 answer.py pipeline dynamodb:UpdateTable
+above:  yes  (FullAWSAccess says yes)
+inside: yes  (pipeline says yes)
+answer: yes
+$ python3 answer.py admin iam:UpdateAssumeRolePolicy role/pipeline
+above:  yes  (FullAWSAccess says yes)
+inside: yes  (admin says yes)
+answer: yes
+$ aws organizations update-policy --policy-id $RULE \
+    --content file://live-rule.json --profile top \
+    --query Policy.PolicySummary.Name
+"guard"
+$ python3 answer.py admin iam:UpdateAssumeRolePolicy role/pipeline
+above:  no   (guard says no)
+inside: yes  (admin says yes)
+answer: no
+$ ROOT=$(aws organizations list-roots --profile top \
+    --query 'Roots[0].Id' --output text)
+$ LIVE=$(aws organizations create-organizational-unit \
+    --name live --parent-id $ROOT --profile top \
+    --query OrganizationalUnit.Id --output text)
+$ aws organizations attach-policy --policy-id $RULE \
+    --target-id $LIVE --profile top
+$ aws organizations move-account --account-id 123456789012 \
+    --source-parent-id $ROOT --destination-parent-id $LIVE \
+    --profile top
+$ aws organizations detach-policy --policy-id $RULE \
+    --target-id 123456789012 --profile top
+$ python3 answer.py admin dynamodb:DeleteTable
+above:  no   (guard says no)
+inside: yes  (admin says yes)
+answer: no
+
+## A log that production cannot delete
+$ aws s3 mb s3://teashop-logs-777788889999 --profile logs
+make_bucket: teashop-logs-777788889999
+$ echo "16:04 leo, admin UpdateTable customers 500 to 1" > day-1.log
+$ aws s3 cp day-1.log s3://teashop-logs-777788889999/ --profile logs
+Completed 48 Bytes/48 Bytes (2.1 KiB/s) with 1 file(s) remainingupload: ./day-1.log to s3://teashop-logs-777788889999/day-1.log 
+$ aws s3 rm s3://teashop-logs-777788889999/day-1.log \
+    --profile production-admin
+delete failed: s3://teashop-logs-777788889999/day-1.log An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+$ aws s3 ls s3://teashop-logs-777788889999 --profile logs
+2026-12-28 10:33:59         48 day-1.log
+
+## Task
+$ python3 answer.py --in logs admin s3:DeleteObject arn:aws:s3:::teashop-logs-777788889999/day-1.log
+above:  yes  (FullAWSAccess says yes)
+inside: yes  (admin says yes)
+answer: yes
+$ sed 's/"dynamodb:UpdateTable", "dynamodb:DeleteTable"/"s3:DeleteObject", "s3:DeleteBucket"/; s#"Resource": "\*"#"Resource": ["arn:aws:s3:::teashop-logs-777788889999", "arn:aws:s3:::teashop-logs-777788889999/*"]#' guard.json > keep-logs.json
+$ cat keep-logs.json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Deny",
+      "Action": ["s3:DeleteObject", "s3:DeleteBucket"],
+      "Resource": ["arn:aws:s3:::teashop-logs-777788889999", "arn:aws:s3:::teashop-logs-777788889999/*"]
+    }
+  ]
+}
+$ KEEP=$(aws organizations create-policy --name keep-logs --description "log files" --type SERVICE_CONTROL_POLICY --content file://keep-logs.json --profile top --query Policy.PolicySummary.Id --output text)
+$ aws organizations attach-policy --policy-id $KEEP --target-id 777788889999 --profile top
+$ python3 answer.py --in logs admin s3:DeleteObject arn:aws:s3:::teashop-logs-777788889999/day-1.log
+above:  no   (keep-logs says no)
+inside: yes  (admin says yes)
+answer: no
+$ python3 answer.py --in logs admin s3:DeleteBucket arn:aws:s3:::teashop-logs-777788889999
+above:  no   (keep-logs says no)
+inside: yes  (admin says yes)
+answer: no
+$ python3 answer.py --in logs admin s3:GetObject arn:aws:s3:::teashop-logs-777788889999/day-1.log
+above:  yes  (FullAWSAccess says yes)
+inside: yes  (admin says yes)
+answer: yes
+
+## One step deeper
+$ sed 's#"arn:aws:iam::\*:role/pipeline"#["arn:aws:iam::*:role/pipeline", "arn:aws:iam::*:role/emergency"]#' live-rule.json > two-ways.json
+$ cat two-ways.json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Deny",
+      "Action": ["dynamodb:UpdateTable", "dynamodb:DeleteTable"],
+      "Resource": "*",
+      "Condition": {
+        "ArnNotLike": { "aws:PrincipalArn": ["arn:aws:iam::*:role/pipeline", "arn:aws:iam::*:role/emergency"] }
+      }
+    },
+    {
+      "Effect": "Deny",
+      "Action": "iam:*",
+      "Resource": ["arn:aws:iam::*:role/pipeline", "arn:aws:iam::*:role/emergency"]
+    }
+  ]
+}
+$ aws organizations update-policy --policy-id $RULE --content file://two-ways.json --profile top --query Policy.PolicySummary.Name
+"guard"
+$ python3 answer.py admin dynamodb:UpdateTable
+above:  no   (guard says no)
+inside: yes  (admin says yes)
+answer: no
+$ python3 answer.py pipeline dynamodb:UpdateTable
+above:  yes  (FullAWSAccess says yes)
+inside: yes  (pipeline says yes)
+answer: yes
+$ python3 answer.py admin iam:UpdateAssumeRolePolicy role/emergency
+above:  no   (guard says no)
+inside: yes  (admin says yes)
+answer: no
+$ rm keep-logs.json day-1.log two-ways.json
+$ ./practice.sh stop
+practice AWS: stopped

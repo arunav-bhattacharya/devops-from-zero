@@ -1,0 +1,85 @@
+## step 4
+./size.sh
+## step 5
+export AWS_REGION=eu-central-1
+./shop-test.sh
+./size.sh
+echo $AWS_REGION
+## step 7
+unset AWS_REGION
+./back-to-500.sh teashop
+./size.sh
+## step 14
+./top.sh
+aws organizations create-account --account-name test --email test@example.com --profile top --query CreateAccountStatus.State
+aws organizations create-account --account-name logs --email logs@example.com --profile top --query CreateAccountStatus.State
+aws organizations list-accounts --profile top --output table --query 'Accounts[].[Name,Id]'
+## step 15
+./roles.sh
+## step 16
+aws sts get-caller-identity --query Arn --output text --profile test
+aws sts get-caller-identity --query Arn --output text --profile production
+## step 17
+export AWS_REGION=eu-central-1
+export AWS_PROFILE=test
+./shop-test.sh
+./size.sh production
+aws dynamodb list-tables --output text --profile test
+## step 18
+export AWS_PROFILE=production
+./shop-test.sh
+export AWS_PROFILE=production-admin
+./shop-test.sh
+./size.sh production
+./back-to-500.sh
+## step 19
+aws iam put-role-policy --role-name admin --policy-name guard --policy-document file://guard.json
+./shop-test.sh
+./size.sh production
+aws iam delete-role-policy --role-name admin --policy-name guard
+./shop-test.sh
+./size.sh production
+./back-to-500.sh
+## step 20
+RULE=$(aws organizations create-policy --name guard --description "live tables" --type SERVICE_CONTROL_POLICY --content file://guard.json --profile top --output text --query Policy.PolicySummary.Id)
+aws organizations attach-policy --policy-id $RULE --target-id 123456789012 --profile top
+aws organizations list-policies-for-target --target-id 123456789012 --filter SERVICE_CONTROL_POLICY --profile top --output text --query 'Policies[].Name'
+## step 22
+python3 answer.py admin dynamodb:UpdateTable
+python3 answer.py reader dynamodb:DescribeTable
+python3 answer.py reader dynamodb:DeleteTable
+python3 answer.py admin dynamodb:DescribeTable
+## step 23
+python3 answer.py pipeline dynamodb:UpdateTable
+aws organizations update-policy --policy-id $RULE --content file://guard-but-pipeline.json --profile top --output text --query Policy.PolicySummary.Name
+python3 answer.py pipeline dynamodb:UpdateTable
+python3 answer.py admin dynamodb:UpdateTable
+## step 24
+python3 answer.py admin iam:UpdateAssumeRolePolicy role/pipeline
+aws organizations update-policy --policy-id $RULE --content file://live-rule.json --profile top --output text --query Policy.PolicySummary.Name
+python3 answer.py admin iam:UpdateAssumeRolePolicy role/pipeline
+python3 answer.py admin iam:UpdateAssumeRolePolicy role/reader
+## step 25
+ROOT=$(aws organizations list-roots --profile top --output text --query 'Roots[0].Id')
+LIVE=$(aws organizations create-organizational-unit --name live --parent-id $ROOT --profile top --output text --query OrganizationalUnit.Id)
+aws organizations move-account --account-id 123456789012 --source-parent-id $ROOT --destination-parent-id $LIVE --profile top
+aws organizations attach-policy --policy-id $RULE --target-id $LIVE --profile top
+aws organizations detach-policy --policy-id $RULE --target-id 123456789012 --profile top
+aws organizations list-accounts-for-parent --parent-id $LIVE --profile top --output text --query 'Accounts[].Name'
+python3 answer.py admin dynamodb:UpdateTable
+python3 answer.py pipeline dynamodb:UpdateTable
+## moto does not obey the rule
+./shop-test.sh
+./size.sh production
+./back-to-500.sh
+## step 26
+aws organizations detach-policy --policy-id $RULE --target-id $LIVE --profile production-admin
+## step 27
+aws s3 mb s3://teashop-logs-777788889999 --profile logs
+aws s3 ls --profile logs
+echo test > day-1.log
+aws s3 cp day-1.log s3://teashop-logs-777788889999/ --only-show-errors --profile logs
+aws s3 rb s3://teashop-logs-777788889999 --profile production-admin
+aws s3 rm s3://teashop-logs-777788889999/day-1.log --profile production-admin
+rm day-1.log
+aws s3 ls --profile logs

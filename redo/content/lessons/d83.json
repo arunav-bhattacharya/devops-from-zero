@@ -1,0 +1,2114 @@
+{
+ "id": "d83",
+ "format": 2,
+ "title": "Many accounts, one set of rules",
+ "minutes": 80,
+ "film": "d83-concept",
+ "terminal": {
+  "dir": "teashop-accounts",
+  "branch": ""
+ },
+ "lead": "A test script of Teashop makes the customer table of the live shop so small that almost nobody can sign in. Test and production stood in one account. Here you build a wall between them, and a rule above it.",
+ "goal": "By the end, you can plan three accounts with one rule above them. You can explain why this rule also stops an administrator, and find a way around it before somebody else does.",
+ "before": [
+  {
+   "id": "d13",
+   "idea": "A role is a name with rights, and a person or a program takes it for some hours. A profile is a set of settings with a name."
+  },
+  {
+   "id": "d34",
+   "idea": "Test and production are two full copies of one system."
+  },
+  {
+   "id": "d81",
+   "idea": "What no sentence permits, AWS refuses. A written no wins against each yes."
+  }
+ ],
+ "warmup": {
+  "q": "A role has a policy that allows everything. A second policy on the same role says no to one action. The role asks for this action. What is the answer?",
+  "options": [
+   "Yes, because the first policy allows everything",
+   "No, because a written no always wins",
+   "Yes, if the first policy is older",
+   "AWS asks the owner of the account"
+  ],
+  "answer": 1,
+  "why": "AWS looks for a no first. In this lesson, the question is a different one: who can take this no away?"
+ },
+ "sections": [
+  {
+   "h": "One script, the wrong table",
+   "steps": [
+    1,
+    5
+   ],
+   "still": "5.96",
+   "body": "Read the script as AWS sees it: a list of requests, and none of them says \"test\".\n\n```bash shop-test.sh:4,11,12\n#!/bin/bash\n# Makes a small test table, and tests the sign-in of the shop.\nask() { aws dynamodb \"$@\" --table-name customers; }\nask create-table --provisioned-throughput \\\n  ReadCapacityUnits=1,WriteCapacityUnits=1 \\\n  --attribute-definitions AttributeName=email,AttributeType=S \\\n  --key-schema AttributeName=email,KeyType=HASH > /dev/null\nask wait table-exists\nsize=$(ask describe-table --output text \\\n  --query Table.ProvisionedThroughput.ReadCapacityUnits)\nif [ \"$size\" != 1 ]; then\n  ask update-table --provisioned-throughput \\\n    ReadCapacityUnits=1,WriteCapacityUnits=1 > /dev/null &&\n    echo \"the size was $size, now it is 1\"\nfi\n./sign-in-tests.sh\n```\n\n`ask` in line 3 is a small function: a name for a command that comes again. It adds the name of the table to each request. `> /dev/null` hides the normal answer, but not an error.\n\n| Lines | What it asks | In the test | At the live shop |\n|---|---|---|---|\n| 4 to 7 | Make the table, size 1 | makes it, or it is there | error: it is there |\n| 8 | Wait until it is ready | some seconds | nothing to do |\n| 9 to 10 | How large is it? | 1 | 500 |\n| 11 to 15 | If not 1, make it 1 | nothing to do | 500 becomes 1 |\n| 16 | Three small tests | good | good |\n\nTwo lines together make the damage. Line 4 has an error that the script does not check, and line 12 changes a table that the script did not make. A script can only be sure about a thing that it made itself.\n\nThe size has two numbers. `ReadCapacityUnits` is the number of reads in a second, and `WriteCapacityUnits` is the number of writes. One read unit is one row of up to 4 kilobytes in each second, when the shop asks for the newest value. If a value can be one second old, one unit gives two reads.\n\nAbove this number, the table answers with an error: `ProvisionedThroughputExceededException`. The table also keeps up to five minutes of unused reads. So the first people in the evening still get in, and the errors begin some minutes later. All this is from the documentation: moto counts no reads.",
+   "try": {
+    "title": "The bad afternoon on your laptop",
+    "minutes": 7,
+    "steps": [
+     "You need uv, curl and version 2 of the AWS command line. Open the folder `labs/teashop-accounts` in the terminal.",
+     "Run the first three lines of the box. They start moto, connect this terminal to it, and show the size of the live table.",
+     "Run the next two lines. They set the wrong region, and start the test script. Read each line of the output.",
+     "Run the last two lines. They show the size, and repair it."
+    ],
+    "expect": "First `500`. The script shows one error, then `the size was 500, now it is 1`, then three times `good`. After it, the size is `1`, and at the end `500` again.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "./practice.sh\nsource practice/env\n./size.sh\nexport AWS_REGION=eu-central-1\n./shop-test.sh\n./size.sh\n./back-to-500.sh"
+    }
+   },
+   "no_figure": "Five requests with the same columns are a table, and the script is the thing to read.",
+   "q": "How can a test script change the live shop, and still say that all is good?",
+   "next": "Which word sent the script to the live table?",
+   "refs": [
+    {
+     "title": "DynamoDB: The size of a table (provisioned capacity)",
+     "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/provisioned-capacity-mode.html",
+     "kind": "docs"
+    },
+    {
+     "title": "DynamoDB: Unused reads (burst capacity)",
+     "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/burst-adaptive-capacity.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "One word, and no wall",
+   "steps": [
+    6,
+    7
+   ],
+   "still": "6.96",
+   "body": "Before you repair a script, ask which words decide where a command goes. For AWS, these are two: the profile and the region.\n\nThe command line takes the region from the first place in this list that has one:\n\n| Order | Place | Example |\n|---|---|---|\n| 1 | The option in the command | `--region eu-west-1` |\n| 2 | The variable `AWS_REGION` | `export AWS_REGION=...` |\n| 3 | The variable `AWS_DEFAULT_REGION` | an older name |\n| 4 | The profile | the line `region = eu-west-1` |\n\nSo the profile of Leo was right, and the variable from the morning won. You do not see it, because no command prints its region.\n\n`unset AWS_REGION` takes the variable away. A new window has not got it either.\n\nCan a check in the script help? Yes, and it is worth its four lines. But compare what each repair depends on:\n\n| Repair | It fails when |\n|---|---|\n| A check in this script | a different script starts, or a person types |\n| Two names, `customers-test` and `customers` | the program asks for the wrong name |\n| Two regions | one variable is wrong |\n| Rights only for one region | somebody has rights for both |\n| Two accounts | somebody takes a role in the wrong one |\n\nEach line is better than the one before, and no line is perfect. The next parts work on the last one.",
+   "try": {
+    "title": "Why the error looked normal",
+    "minutes": 4,
+    "steps": [
+     "Use the terminal of the last box. Run the first line. Now the region comes from the profile again: Ireland.",
+     "Run the script two times. Compare the two outputs.",
+     "Run the last two lines. They show the tables in the two regions."
+    ],
+    "expect": "The first run has no error. The second run shows `Table already exists`, and all is right. So for Leo, this error was a normal line. The two lists show the same name: `TABLENAMES customers`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "unset AWS_REGION\n./shop-test.sh\n./shop-test.sh\naws dynamodb list-tables --region eu-west-1 --output text\naws dynamodb list-tables --region eu-central-1 --output text"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact words and the files.",
+   "q": "Which word sent the script to the live table?",
+   "next": "What separates two tables, when no word in a terminal may decide it?",
+   "refs": [
+    {
+     "title": "AWS command line: Environment variables and their order",
+     "url": "https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-envvars.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "An account is a room with walls",
+   "steps": [
+    8,
+    12
+   ],
+   "still": "11.96",
+   "body": "Look at the full name of the table, because the account and the region both stand in it. In the terminal, it is one line:\n\n```text\narn:aws:dynamodb:eu-central-1\n:123456789012:table/customers\n```\n\n| Part | Meaning |\n|---|---|\n| `dynamodb` | the service |\n| `eu-central-1` | the region: where it stands |\n| `123456789012` | the account: whose it is |\n| `table/customers` | the thing |\n\nTwo things can have the same last part, if one of the parts before is different. So a table name is free again in each region, and also in each account.\n\nThis is what an account separates by default, and what it does not:\n\n| Thing | Separate in a new account? |\n|---|---|\n| Users, roles, rights | yes |\n| Tables, servers, buckets | yes |\n| Limits, for example how many servers | yes |\n| The cost | yes, one sum for each account |\n| The names of most buckets | no, they exist one time for all of AWS |\n| Your terminal | no, you can still choose the wrong profile |\n\n\"By default\" is important. You can open a way on purpose: a role that trusts another account, or a bucket policy that names one. Without such a way, the answer is no.\n\nAn *organization* joins the accounts. It has one *management account*, here the top account, and *member accounts*. An account can be in only one organization, and you cannot choose a different management account later. So decide well which one stands at the top.",
+   "try": {
+    "title": "Read the account in a name",
+    "minutes": 4,
+    "steps": [
+     "Run the first two commands of the box. Find the part that is different.",
+     "Run the third command. Find the account number in the name of the user.",
+     "Run the last command. It deletes the test table in Ireland. Look at the region before you press Enter."
+    ],
+    "expect": "The two tables differ in the region: `eu-west-1` and `eu-central-1`. The number `123456789012` is the same three times: one account for the test, the shop and Leo.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "aws dynamodb describe-table --table-name customers \\\n    --region eu-west-1 --query Table.TableArn --output text\naws dynamodb describe-table --table-name customers \\\n    --region eu-central-1 --query Table.TableArn --output text\naws sts get-caller-identity --query Arn --output text\naws dynamodb delete-table --table-name customers \\\n    --region eu-west-1 --query TableDescription.TableName"
+    }
+   },
+   "no_figure": "The film shows the four fields of accounts and regions. The parts of one name are a table.",
+   "q": "What separates two tables, when no word in a terminal may decide it?",
+   "next": "How do you come from one account to four, with a shop that must not stop?",
+   "refs": [
+    {
+     "title": "AWS Organizations: Terms and concepts",
+     "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS: Organizing your environment with multiple accounts",
+     "url": "https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/organizing-your-aws-environment.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Four accounts, one person",
+   "steps": [
+    13,
+    16
+   ],
+   "still": "15.96",
+   "body": "Make the top account first, and make it new. The old account with the shop joins later. From the documentation:\n\n1. Sign up for a new account with a shared email address of the team, and give its root user a second proof.\n2. In it, create the organization, with all features.\n3. Invite the old account by its number. In the old account, accept the invitation. The shop runs all the time.\n4. Create the test account from the top. AWS makes a role in it, `OrganizationAccountAccessRole`, with all rights for the top account.\n\n| | Account that you create | Account that you invite |\n|---|---|---|\n| Role for the top account | AWS makes it | you make it by hand |\n| Root user | has no password at the start | keeps its password |\n| Email address | a new one, never used | the old one |\n\nA new organization can have ten accounts or fewer at the start. You can ask for more.\n\nA person now needs a role in each account. In the settings of the command line, each role is one profile:\n\n```ini config\n[profile production]\nrole_arn = arn:aws:iam::123456789012:role/reader\nsource_profile = leo\nrole_session_name = leo\nregion = eu-central-1\n```\n\n`source_profile` is the sign-in, and `role_session_name` is the name that comes into the log. In the practice AWS, the sign-in is a user `leo` who can only take roles. A real team uses *IAM Identity Center* for this: one page where people sign in, and then choose an account and a role. There, you type `aws configure sso` one time, and `aws sso login` each day.\n\nShow the profile in your prompt. The file `prompt.zsh` of the lab does this for one window:\n\n```zsh prompt.zsh:7\n# Shows the profile in the prompt, only in this window.\n# Red is production, green is each other one.\nsetopt prompt_subst\nprofile_color() {\n  [[ $AWS_PROFILE == production* ]] && echo red || echo green\n}\nPROMPT='%F{$(profile_color)}${AWS_PROFILE:-no profile}%f '$PROMPT\n```\n\nOn the website of AWS, an administrator can also give each account a colour in the top line.",
+   "try": {
+    "title": "Build the family",
+    "minutes": 8,
+    "steps": [
+     "Run the first line of the box. It makes the top account, and the old account joins as `production`.",
+     "Run the next two commands. They make the accounts `test` and `logs`.",
+     "Run the command with `list-accounts`. Say for each number which room it is.",
+     "Run `./roles.sh`. It makes the roles and the profiles, and it deletes the old user with all rights.",
+     "Run the last two commands. Look at the number and at the role."
+    ],
+    "expect": "Two times `SUCCEEDED`, then four accounts. At the end `444455556666` with `developer/leo`, and `123456789012` with `reader/leo`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "./top.sh\naws organizations create-account --account-name test \\\n    --email test@example.com --profile top \\\n    --query CreateAccountStatus.State\naws organizations create-account --account-name logs \\\n    --email logs@example.com --profile top \\\n    --query CreateAccountStatus.State\naws organizations list-accounts --profile top \\\n    --query 'Accounts[].[Name,Id]' --output table\n./roles.sh\naws sts get-caller-identity --profile test \\\n    --query Arn --output text\naws sts get-caller-identity --profile production \\\n    --query Arn --output text"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact words and the files.",
+   "q": "How do you come from one account to four, with a shop that must not stop?",
+   "next": "Does the wall hold, when the same script runs again?",
+   "refs": [
+    {
+     "title": "AWS Organizations: Access to the accounts",
+     "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_access.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS Organizations: Limits",
+     "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_reference_limits.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS website: A colour for an account",
+     "url": "https://docs.aws.amazon.com/awsconsolehelpdocs/latest/gsg/getting-started-uxc.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The wall, its door, and the admin",
+   "steps": [
+    17,
+    19
+   ],
+   "still": "19.96",
+   "body": "Test a wall from both sides: with the role that must not pass, and with the role that can.\n\n```text\n$ export AWS_PROFILE=production\n$ ./shop-test.sh\naws: [ERROR]: An error occurred (AccessDeniedException) when\ncalling the CreateTable operation: User: ...:assumed-role/\nreader/leo is not authorized to perform: dynamodb:CreateTable\n...\n```\n\nThe same script gives a different result in each window:\n\n| Profile | Role | The live table |\n|---|---|---|\n| `test` | developer, all rights in test | 500, not touched |\n| `production` | reader | 500, refused |\n| `production-admin` | admin, all rights | 1 |\n| `production-admin` with a guard | admin, and a written no | 500, refused |\n\nThe last line looks like the end of the work. But the guard is a policy *in* the account, and the role admin may change all policies in the account. The command is short, and it prints nothing:\n\n```bash\naws iam delete-role-policy --role-name admin \\\n    --policy-name guard\n```\n\nCan you forbid this too, with no change of policies for the admin? Then nobody in the account can repair the rights when they are wrong. This is the real problem. In each account, somebody must be able to change the rights, and this person can always remove a rule that stands in the same account.\n\nLet your scripts check the account, and not the region. The file `shop-test-safe.sh` does it in five lines:\n\n```bash shop-test-safe.sh:3-7\n#!/bin/bash\n# Asks for the account number first, and then starts the test.\nhere=$(aws sts get-caller-identity --query Account --output text)\nif [ \"$here\" != 444455556666 ]; then\n  echo \"stop: account $here is not the test account\"\n  exit 1\nfi\n./shop-test.sh\n```",
+   "try": {
+    "title": "One script, three windows",
+    "minutes": 10,
+    "steps": [
+     "Run the first four lines of the box. The profile is `test`, and the region is wrong again. Look at the live table after it.",
+     "Run the next two lines: the same script in production, as reader.",
+     "Run the next four lines: as admin, with the guard. The size stays.",
+     "Run the next three lines. The admin deletes the guard, starts the script, and repairs the table.",
+     "Run the last two lines. The safe script asks for the account first, and stops."
+    ],
+    "expect": "In `test`: three times `good`, and the live table has `500`. As reader: `AccessDeniedException`, and three times `NOT good`. With the guard: `AccessDeniedException` for `UpdateTable`. With no guard: `now it is 1`. At the end: `stop: account 123456789012 is not the test account`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "export AWS_REGION=eu-central-1\nexport AWS_PROFILE=test\n./shop-test.sh\n./size.sh production\nexport AWS_PROFILE=production\n./shop-test.sh\nexport AWS_PROFILE=production-admin\naws iam put-role-policy --role-name admin \\\n    --policy-name guard --policy-document file://guard.json\n./shop-test.sh\n./size.sh production\naws iam delete-role-policy --role-name admin --policy-name guard\n./shop-test.sh\n./back-to-500.sh\n./shop-test-safe.sh\nunset AWS_REGION"
+    }
+   },
+   "no_figure": "Four windows with the same columns are a table.",
+   "q": "Does the wall hold, when the same script runs again?",
+   "next": "Where must a rule stand, so that the admin of the account cannot remove it?",
+   "refs": [
+    {
+     "title": "IAM: How AWS decides",
+     "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A rule above the account",
+   "steps": [
+    20,
+    22
+   ],
+   "still": "21.96",
+   "body": "Take the file that did not hold inside, and hang it above. The text is the same:\n\n```json guard.json:5-7\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Deny\",\n      \"Action\": [\"dynamodb:UpdateTable\", \"dynamodb:DeleteTable\"],\n      \"Resource\": \"*\"\n    }\n  ]\n}\n```\n\nA *service control policy* (SCP) has the form of the policies that you know: statements with `Effect`, `Action` and `Resource`. Three things are different:\n\n| | Policy of a role | Service control policy |\n|---|---|---|\n| Where it lies | in the account | in the top account |\n| Whom it is for | this one role | all users and roles of the account, also its root user |\n| What a yes means | you may | it is possible, if a policy inside also says yes |\n\nWhere does the first yes above come from? When you switch these policies on, AWS hangs one with the name `FullAWSAccess` on the top, on each group and on each account. It says yes to everything. Leave it there. If you take it away and put no other yes in its place, nobody in the account can do anything.\n\nSo the sum is always the same. With four requests:\n\n| Request | Above | Inside | Answer |\n|---|---|---|---|\n| admin changes a table | no | yes | no |\n| admin looks at a table | yes | yes | yes |\n| reader makes a bucket | yes | no | no |\n| reader deletes a table | no | no | no |\n\nmoto stores the rule, but it does not obey it. We tried it: with the rule in place, the script still made the table small. So `answer.py` reads the stored policies and calculates. The real AWS refuses, with a text of this form (from the documentation, with our names):\n\n```text\nUser: ...:assumed-role/admin/leo\nis not authorized to perform:\ndynamodb:UpdateTable\nwith an explicit deny in a\nservice control policy: ...\n```\n\nIf you see this end, do not add a yes in the account. It cannot help. Ask the people of the top account.",
+   "try": {
+    "title": "The same file above the account",
+    "minutes": 7,
+    "steps": [
+     "Run the first command of the box. It stores the rule in the top account, and keeps its id in the variable `RULE`.",
+     "Run the second command. It hangs the rule on production. The third one shows what hangs there.",
+     "Before each of the last three commands, say the two answers: above, and inside. Each one needs some seconds."
+    ],
+    "expect": "`FullAWSAccess` and `guard`. Then: no and yes, so `no`. Yes and yes, so `yes`. Yes and no, so `no`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "RULE=$(aws organizations create-policy --name guard \\\n    --description \"live tables\" --type SERVICE_CONTROL_POLICY \\\n    --content file://guard.json --profile top \\\n    --query Policy.PolicySummary.Id --output text)\naws organizations attach-policy --policy-id $RULE \\\n    --target-id 123456789012 --profile top\naws organizations list-policies-for-target \\\n    --target-id 123456789012 --filter SERVICE_CONTROL_POLICY \\\n    --query 'Policies[].Name' --output text --profile top\npython3 answer.py admin dynamodb:UpdateTable\npython3 answer.py reader dynamodb:DescribeTable\npython3 answer.py reader s3:CreateBucket"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact words and the files.",
+   "q": "Where must a rule stand, so that the admin of the account cannot remove it?",
+   "next": "How does the pipeline still change a table, when the rule says no to all?",
+   "refs": [
+    {
+     "title": "AWS Organizations: Service control policies",
+     "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html",
+     "kind": "docs"
+    },
+    {
+     "title": "IAM: The texts of a refusal",
+     "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/troubleshoot_access-denied.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "One way through, and its guard",
+   "steps": [
+    23,
+    25
+   ],
+   "still": "24.96",
+   "body": "Write each exception as a test on the role, and then protect this role.\n\n```json live-rule.json:8-10,12-16\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Deny\",\n      \"Action\": [\"dynamodb:UpdateTable\", \"dynamodb:DeleteTable\"],\n      \"Resource\": \"*\",\n      \"Condition\": {\n        \"ArnNotLike\": { \"aws:PrincipalArn\": \"arn:aws:iam::*:role/pipeline\" }\n      }\n    },\n    {\n      \"Effect\": \"Deny\",\n      \"Action\": \"iam:*\",\n      \"Resource\": \"arn:aws:iam::*:role/pipeline\"\n    }\n  ]\n}\n```\n\n| Lines | They say |\n|---|---|\n| 8 to 10 | The no counts only when the name of the role is not like `role/pipeline` |\n| 12 to 16 | Nobody does anything with the role `pipeline` itself |\n\n`aws:PrincipalArn` is the full name of the role that asks. The star stands for the account number, so the rule fits each account of the group.\n\nWithout the second sentence, the admin has a way around, in two steps. First, the admin writes the role `admin` into the trust policy of `pipeline`. Then the admin takes the role `pipeline`. The sum showed it: `iam:UpdateAssumeRolePolicy` got a yes. Make the role `pipeline` first, and hang the rule after that. If not, the rule also stops you.\n\nLook for two more ways around:\n\n- **The account leaves the family.** Then no rule from above holds. So hang a second rule on the top: a no for `organizations:LeaveOrganization` and `account:CloseAccount`. Organizations that were made on the website after 10 July 2026 have it from the start. With the command line, you must add it.\n- **The rows in the table.** Our rule protects the table: its size, and the table as a whole. An admin can still delete each row. For the rows, you need a copy, as in [Backup, and the way back](#d74).\n\nA *group of accounts* (organizational unit, OU) saves you from the forgotten account. The rule hangs one time on the group `live`, and each account that you move into it gets the rule.",
+   "figure": {
+    "title": "One no is enough, at each level",
+    "lead": "The same request from two roles. It goes through four levels, and needs a yes at each one.",
+    "svg": "<svg viewBox=\"0 0 700 210\" role=\"img\" aria-label=\"Two rows with four levels each: the top of the family, the group live, the account production, the role. The admin wants to change a table: yes at the top, no at the group, so the answer is no. The pipeline wants the same: yes at all four levels, so the answer is yes.\"><text class=\"cap sm mute\" x=\"6\" y=\"22\">The admin changes a table</text><rect class=\"card stone\" x=\"4\" y=\"34\" width=\"130\" height=\"56\" rx=\"6\"/><text class=\"lbl\" x=\"69\" y=\"60\" text-anchor=\"middle\">Top</text><text class=\"cap sm\" x=\"69\" y=\"76\" text-anchor=\"middle\">yes to all</text><line class=\"ln\" x1=\"134\" y1=\"62\" x2=\"146\" y2=\"62\"/><path class=\"ah\" d=\"M146 62L138.0 58.4L138.0 65.6Z\"/><rect class=\"card acc\" x=\"148\" y=\"34\" width=\"130\" height=\"56\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"213\" y=\"60\" text-anchor=\"middle\">Group live</text><text class=\"cap sm on-acc\" x=\"213\" y=\"76\" text-anchor=\"middle\">guard: no</text><line class=\"ln\" x1=\"278\" y1=\"62\" x2=\"290\" y2=\"62\"/><path class=\"ah\" d=\"M290 62L282.0 58.4L282.0 65.6Z\"/><rect class=\"card stone\" x=\"292\" y=\"34\" width=\"130\" height=\"56\" rx=\"6\"/><text class=\"lbl\" x=\"357\" y=\"60\" text-anchor=\"middle\">Account</text><text class=\"cap sm\" x=\"357\" y=\"76\" text-anchor=\"middle\">yes to all</text><line class=\"ln\" x1=\"422\" y1=\"62\" x2=\"434\" y2=\"62\"/><path class=\"ah\" d=\"M434 62L426.0 58.4L426.0 65.6Z\"/><rect class=\"card mint\" x=\"436\" y=\"34\" width=\"130\" height=\"56\" rx=\"6\"/><text class=\"lbl\" x=\"501\" y=\"60\" text-anchor=\"middle\">Role</text><text class=\"cap sm\" x=\"501\" y=\"76\" text-anchor=\"middle\">admin: yes</text><line class=\"ln\" x1=\"566\" y1=\"62\" x2=\"578\" y2=\"62\"/><path class=\"ah\" d=\"M578 62L570.0 58.4L570.0 65.6Z\"/><rect class=\"card peach\" x=\"580\" y=\"34\" width=\"116\" height=\"56\" rx=\"6\"/><text class=\"lbl\" x=\"638\" y=\"66.5\" text-anchor=\"middle\">Answer: no</text><text class=\"cap sm mute\" x=\"6\" y=\"134\">The pipeline changes a table</text><rect class=\"card stone\" x=\"4\" y=\"146\" width=\"130\" height=\"56\" rx=\"6\"/><text class=\"lbl\" x=\"69\" y=\"172\" text-anchor=\"middle\">Top</text><text class=\"cap sm\" x=\"69\" y=\"188\" text-anchor=\"middle\">yes to all</text><line class=\"ln\" x1=\"134\" y1=\"174\" x2=\"146\" y2=\"174\"/><path class=\"ah\" d=\"M146 174L138.0 170.4L138.0 177.6Z\"/><rect class=\"card stone\" x=\"148\" y=\"146\" width=\"130\" height=\"56\" rx=\"6\"/><text class=\"lbl\" x=\"213\" y=\"172\" text-anchor=\"middle\">Group live</text><text class=\"cap sm\" x=\"213\" y=\"188\" text-anchor=\"middle\">no does not fit</text><line class=\"ln\" x1=\"278\" y1=\"174\" x2=\"290\" y2=\"174\"/><path class=\"ah\" d=\"M290 174L282.0 170.4L282.0 177.6Z\"/><rect class=\"card stone\" x=\"292\" y=\"146\" width=\"130\" height=\"56\" rx=\"6\"/><text class=\"lbl\" x=\"357\" y=\"172\" text-anchor=\"middle\">Account</text><text class=\"cap sm\" x=\"357\" y=\"188\" text-anchor=\"middle\">yes to all</text><line class=\"ln\" x1=\"422\" y1=\"174\" x2=\"434\" y2=\"174\"/><path class=\"ah\" d=\"M434 174L426.0 170.4L426.0 177.6Z\"/><rect class=\"card mint\" x=\"436\" y=\"146\" width=\"130\" height=\"56\" rx=\"6\"/><text class=\"lbl\" x=\"501\" y=\"172\" text-anchor=\"middle\">Role</text><text class=\"cap sm\" x=\"501\" y=\"188\" text-anchor=\"middle\">pipeline: yes</text><line class=\"ln\" x1=\"566\" y1=\"174\" x2=\"578\" y2=\"174\"/><path class=\"ah\" d=\"M578 174L570.0 170.4L570.0 177.6Z\"/><rect class=\"card mint\" x=\"580\" y=\"146\" width=\"116\" height=\"56\" rx=\"6\"/><text class=\"lbl\" x=\"638\" y=\"178.5\" text-anchor=\"middle\">Answer: yes</text></svg>",
+    "phone": "<svg viewBox=\"0 0 340 672\" role=\"img\" aria-label=\"Two rows with four levels each: the top of the family, the group live, the account production, the role. The admin wants to change a table: yes at the top, no at the group, so the answer is no. The pipeline wants the same: yes at all four levels, so the answer is yes.\"><text class=\"cap sm mute\" x=\"60\" y=\"16\">The admin changes a table</text><rect class=\"card stone\" x=\"60\" y=\"26\" width=\"220\" height=\"48\" rx=\"6\"/><text class=\"lbl\" x=\"170\" y=\"48\" text-anchor=\"middle\">Top</text><text class=\"cap sm\" x=\"170\" y=\"64\" text-anchor=\"middle\">yes to all</text><line class=\"ln\" x1=\"170\" y1=\"74\" x2=\"170\" y2=\"86\"/><path class=\"ah\" d=\"M170 86L173.6 78.0L166.4 78.0Z\"/><rect class=\"card acc\" x=\"60\" y=\"88\" width=\"220\" height=\"48\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"170\" y=\"110\" text-anchor=\"middle\">Group live</text><text class=\"cap sm on-acc\" x=\"170\" y=\"126\" text-anchor=\"middle\">guard: no</text><line class=\"ln\" x1=\"170\" y1=\"136\" x2=\"170\" y2=\"148\"/><path class=\"ah\" d=\"M170 148L173.6 140.0L166.4 140.0Z\"/><rect class=\"card stone\" x=\"60\" y=\"150\" width=\"220\" height=\"48\" rx=\"6\"/><text class=\"lbl\" x=\"170\" y=\"172\" text-anchor=\"middle\">Account</text><text class=\"cap sm\" x=\"170\" y=\"188\" text-anchor=\"middle\">yes to all</text><line class=\"ln\" x1=\"170\" y1=\"198\" x2=\"170\" y2=\"210\"/><path class=\"ah\" d=\"M170 210L173.6 202.0L166.4 202.0Z\"/><rect class=\"card mint\" x=\"60\" y=\"212\" width=\"220\" height=\"48\" rx=\"6\"/><text class=\"lbl\" x=\"170\" y=\"234\" text-anchor=\"middle\">Role</text><text class=\"cap sm\" x=\"170\" y=\"250\" text-anchor=\"middle\">admin: yes</text><line class=\"ln\" x1=\"170\" y1=\"260\" x2=\"170\" y2=\"272\"/><path class=\"ah\" d=\"M170 272L173.6 264.0L166.4 264.0Z\"/><rect class=\"card peach\" x=\"60\" y=\"274\" width=\"220\" height=\"44\" rx=\"6\"/><text class=\"lbl\" x=\"170\" y=\"300.5\" text-anchor=\"middle\">Answer: no</text><text class=\"cap sm mute\" x=\"60\" y=\"364\">The pipeline changes a table</text><rect class=\"card stone\" x=\"60\" y=\"374\" width=\"220\" height=\"48\" rx=\"6\"/><text class=\"lbl\" x=\"170\" y=\"396\" text-anchor=\"middle\">Top</text><text class=\"cap sm\" x=\"170\" y=\"412\" text-anchor=\"middle\">yes to all</text><line class=\"ln\" x1=\"170\" y1=\"422\" x2=\"170\" y2=\"434\"/><path class=\"ah\" d=\"M170 434L173.6 426.0L166.4 426.0Z\"/><rect class=\"card stone\" x=\"60\" y=\"436\" width=\"220\" height=\"48\" rx=\"6\"/><text class=\"lbl\" x=\"170\" y=\"458\" text-anchor=\"middle\">Group live</text><text class=\"cap sm\" x=\"170\" y=\"474\" text-anchor=\"middle\">no does not fit</text><line class=\"ln\" x1=\"170\" y1=\"484\" x2=\"170\" y2=\"496\"/><path class=\"ah\" d=\"M170 496L173.6 488.0L166.4 488.0Z\"/><rect class=\"card stone\" x=\"60\" y=\"498\" width=\"220\" height=\"48\" rx=\"6\"/><text class=\"lbl\" x=\"170\" y=\"520\" text-anchor=\"middle\">Account</text><text class=\"cap sm\" x=\"170\" y=\"536\" text-anchor=\"middle\">yes to all</text><line class=\"ln\" x1=\"170\" y1=\"546\" x2=\"170\" y2=\"558\"/><path class=\"ah\" d=\"M170 558L173.6 550.0L166.4 550.0Z\"/><rect class=\"card mint\" x=\"60\" y=\"560\" width=\"220\" height=\"48\" rx=\"6\"/><text class=\"lbl\" x=\"170\" y=\"582\" text-anchor=\"middle\">Role</text><text class=\"cap sm\" x=\"170\" y=\"598\" text-anchor=\"middle\">pipeline: yes</text><line class=\"ln\" x1=\"170\" y1=\"608\" x2=\"170\" y2=\"620\"/><path class=\"ah\" d=\"M170 620L173.6 612.0L166.4 612.0Z\"/><rect class=\"card mint\" x=\"60\" y=\"622\" width=\"220\" height=\"44\" rx=\"6\"/><text class=\"lbl\" x=\"170\" y=\"648.5\" text-anchor=\"middle\">Answer: yes</text></svg>",
+    "caption": "The rules of AWS from its documentation, with the rule live-rule.json on the group."
+   },
+   "try": {
+    "title": "An exception, its hole, and a group",
+    "minutes": 9,
+    "steps": [
+     "Use the same window, because `RULE` lives in it. Run the first three commands. The pipeline gets its way through.",
+     "Run the next command. Can the admin change the role `pipeline`?",
+     "Run the next two commands. They close the hole.",
+     "Run the last six commands. They make the group `live`, hang the rule on it, move production into it, take the rule off the account, and ask again."
+    ],
+    "expect": "For the pipeline first `no`, then `yes`. For the hole first `yes`, then `no`. At the end `above:  no` and `answer: no`, now from the group.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "python3 answer.py pipeline dynamodb:UpdateTable\naws organizations update-policy --policy-id $RULE \\\n    --content file://guard-but-pipeline.json --profile top \\\n    --query Policy.PolicySummary.Name\npython3 answer.py pipeline dynamodb:UpdateTable\npython3 answer.py admin iam:UpdateAssumeRolePolicy role/pipeline\naws organizations update-policy --policy-id $RULE \\\n    --content file://live-rule.json --profile top \\\n    --query Policy.PolicySummary.Name\npython3 answer.py admin iam:UpdateAssumeRolePolicy role/pipeline\nROOT=$(aws organizations list-roots --profile top \\\n    --query 'Roots[0].Id' --output text)\nLIVE=$(aws organizations create-organizational-unit \\\n    --name live --parent-id $ROOT --profile top \\\n    --query OrganizationalUnit.Id --output text)\naws organizations attach-policy --policy-id $RULE \\\n    --target-id $LIVE --profile top\naws organizations move-account --account-id 123456789012 \\\n    --source-parent-id $ROOT --destination-parent-id $LIVE \\\n    --profile top\naws organizations detach-policy --policy-id $RULE \\\n    --target-id 123456789012 --profile top\npython3 answer.py admin dynamodb:DeleteTable"
+    }
+   },
+   "q": "How does the pipeline still change a table, when the rule says no to all?",
+   "next": "Who watches the people who can do everything?",
+   "refs": [
+    {
+     "title": "AWS Organizations: How the levels work together",
+     "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_evaluation.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS Organizations: The rule against leaving",
+     "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_security_default_controls.html",
+     "kind": "docs"
+    },
+    {
+     "title": "IAM: aws:PrincipalArn",
+     "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The logs, the top, and your first day",
+   "steps": [
+    26,
+    31
+   ],
+   "still": "28.96",
+   "body": "Send the logs away from the people that they are about. The film says why. These are the facts from the documentation:\n\n| Question | Answer |\n|---|---|\n| Who makes an organization trail? | the top account, or an account that it names for this |\n| Which accounts are in it? | all, also the ones that come later |\n| What can a member account do with it? | see it, but not change, stop or delete it |\n| Where do the files go? | into one bucket, with one folder for each account |\n\nThe command, for your notes. moto stores it, but it writes no log:\n\n```bash\naws cloudtrail create-trail --name all-accounts \\\n    --s3-bucket-name teashop-logs-777788889999 \\\n    --is-organization-trail --is-multi-region-trail\n```\n\nIn the real AWS, two things must be there first. The bucket needs a policy that lets CloudTrail write. And the top account must permit CloudTrail to work with the organization. After it, you start the trail with `aws cloudtrail start-logging`.\n\nWithout a trail, AWS keeps the changes of the last 90 days for each account and region. Nobody can delete this list, but it ends after 90 days, and you must look into each account.\n\nHow much of all this do you need?\n\n| Your team | Accounts | Rules above |\n|---|---|---|\n| One person, no real data | 1, with a budget | none |\n| The first real customer | 3: top, production, test | one, for live tables |\n| More than one admin | and one for the logs | and one for the logs |\n| Many teams | groups, and a tool that makes accounts | a list with an owner |\n\nYou also hear two names. A *landing zone* is a prepared set of accounts with its rules. A *guardrail* is a rule for all accounts; a tool of AWS, Control Tower, calls it a *control*. Some guardrails stop a thing, as ours does. Others only report it. AWS says that such a tool helps when you have more than a handful of accounts.",
+   "try": {
+    "title": "A log that production cannot delete",
+    "minutes": 5,
+    "steps": [
+     "Run the first command of the box. It makes a bucket in the account `logs`.",
+     "Run the next two lines. They write one line of a log, and put it into the bucket.",
+     "Run the next command: the admin of production tries to delete the file.",
+     "Run the last command. Is the file still there?"
+    ],
+    "expect": "`delete failed` with `AccessDenied`, and the file `day-1.log` is still there.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "aws s3 mb s3://teashop-logs-777788889999 --profile logs\necho \"16:04 leo, admin UpdateTable customers 500 to 1\" > day-1.log\naws s3 cp day-1.log s3://teashop-logs-777788889999/ --profile logs\naws s3 rm s3://teashop-logs-777788889999/day-1.log \\\n    --profile production-admin\naws s3 ls s3://teashop-logs-777788889999 --profile logs"
+    }
+   },
+   "no_figure": "The film shows all parts in one picture. How much a team needs is a table.",
+   "q": "Who watches the people who can do everything?",
+   "next": "The walls stand, and the rights are small. But the code of the shop can have a hole too. The lesson [Find the hole before the release](#d84) looks at this.",
+   "refs": [
+    {
+     "title": "CloudTrail: A trail for an organization",
+     "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS Organizations: Best practices for the top account",
+     "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_best-practices_mgmt-acct.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS Control Tower: What it is",
+     "url": "https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 3,
+ "analogy": "The film compares the accounts with a school. Each class has its own room, with its own list on the board. What you wipe away in one room stays in the next one. In each room hangs the same rule from the head of the school, and no teacher can take it down. The picture stops at one place: a teacher can ignore a rule on the wall. The cloud checks its rule at each request, also for an administrator.",
+ "in_your_world": "You meet this when a test sends an email to real customers. You meet it when one password opens the practice system and the real one. You meet it when the person who writes the numbers is also the only one who checks them. Ask the same question each time: is there a wall, or is there only a careful person?",
+ "mistake": "The usual mistake is to answer an accident with \"We must be more careful.\" Leo was careful one hundred times. The next time, the phone rings while he types. A wall works also on this day. So after an accident, ask which wall was missing, and not who was tired.",
+ "compare": {
+  "title": "Three ways to keep test and production apart",
+  "head": [
+   "Question",
+   "Two names",
+   "Two regions",
+   "Two accounts"
+  ],
+  "rows": [
+   [
+    "What must be wrong for an accident?",
+    "One name in a program",
+    "One variable in a window",
+    "A role in the wrong account"
+   ],
+   [
+    "Whose rights does a test need?",
+    "Rights for both",
+    "Rights for both, or a condition",
+    "Rights only in test"
+   ],
+   [
+    "Do you see the cost of each one?",
+    "Only with labels",
+    "Yes, by region",
+    "Yes, by account"
+   ],
+   [
+    "When is it enough?",
+    "A project with no real data",
+    "Never as a wall. A region is for the distance to your customers",
+    "From the first real customer"
+   ]
+  ],
+  "note": "You can use names, regions and accounts together. Only the account is a wall for rights by default."
+ },
+ "worked": {
+  "title": "Which level says no?",
+  "steps": [
+   {
+    "say": "On the group live hang `FullAWSAccess` and this rule. A new account, payments, is in the group. A developer has a role there with this policy.",
+    "code": "above   Deny   dynamodb:DeleteTable\n        on     *\ninside  Allow  dynamodb:*\n        on     *",
+    "lang": "text"
+   },
+   {
+    "say": "The developer wants to make a table: `dynamodb:CreateTable`. Above: the no names only DeleteTable, so it does not fit, and `FullAWSAccess` says yes. Inside: `dynamodb:*` says yes. The answer is yes."
+   },
+   {
+    "say": "Now the developer wants to delete the table again. Above: the no fits. The answer is no, and nobody has to look inside. So this account fills up with old tables. A rule from above can also be too wide: for a test account, it is wrong."
+   },
+   {
+    "say": "Now the developer wants to make a bucket: `s3:CreateBucket`. Above: yes. Inside: no sentence has S3. The answer is no. Which people can help? The admin of the account, because the yes is missing inside."
+   },
+   {
+    "say": "The admin of payments gives the developer `Allow *`. Can the developer delete a table now? No. The no stands above, and no yes inside reaches it. Only the top account can change it."
+   }
+  ]
+ },
+ "lab": {
+  "title": "A rule for the logs",
+  "minutes": 25,
+  "files": [
+   "labs/teashop-accounts/guard.json",
+   "labs/teashop-accounts/answer.py",
+   "labs/teashop-accounts/README.md"
+  ],
+  "run": "python3 answer.py --in logs admin s3:DeleteObject arn:aws:s3:::teashop-logs-777788889999/day-1.log",
+  "steps": [
+   "You need the four accounts and the bucket of the last box. Run the command above. It asks if the admin of the account `logs` can delete a log file, and the answer is yes.",
+   "Write the rule on paper first, as one sentence: who may not do what, with which thing? Think of the files, and also of the bucket itself.",
+   "Copy `guard.json` to `keep-logs.json`, and change the actions and the resources. Then store it: `KEEP=$(aws organizations create-policy --name keep-logs --description \"log files\" --type SERVICE_CONTROL_POLICY --content file://keep-logs.json --profile top --query Policy.PolicySummary.Id --output text)`",
+   "Hang it on the account logs: `aws organizations attach-policy --policy-id $KEEP --target-id 777788889999 --profile top`",
+   "Ask `answer.py` three questions: delete the file, delete the bucket, and read the file (`s3:GetObject`)."
+  ],
+  "hints": [
+   "The actions are `s3:DeleteObject` and `s3:DeleteBucket`.",
+   "A bucket and its files have two different names. The files have `/*` at the end. Write both into a list.",
+   "For the question about the bucket, the last word is `arn:aws:s3:::teashop-logs-777788889999`, with nothing after it."
+  ],
+  "done_when": "`answer.py` says `no` to the two deletes and `yes` to the read. At the end, delete `keep-logs.json` and `day-1.log`, and stop the practice with `./practice.sh stop`. Then close the window, because its variables still point to moto."
+ },
+ "drill": {
+  "title": "Above and inside, on paper",
+  "minutes": 5,
+  "prompt": "Close this page. On the account production hang `FullAWSAccess` and a rule with Deny for `s3:DeleteBucket`. The role helper has a policy with Allow for `s3:ListBucket` and `s3:DeleteBucket`. Write the answer and the reason for three requests of the helper: show the files of a bucket, delete a bucket, make a table. Then say who can change each no.",
+  "answer": {
+   "lang": "md",
+   "src": "1. Show the files: yes. Above says yes to all but one action, and inside has a yes for it.\n2. Delete a bucket: no. Above, a written no fits. Only the top account can change it.\n3. Make a table: no. Above says yes, but inside no sentence permits it. The admin of the account can change it."
+  }
+ },
+ "recap": [
+  "In one account, one wrong word is enough, because the rights are good for both sides.",
+  "A region says where a thing stands. An account says whose it is, and rights end at its wall.",
+  "Move the test out into a new account, and let the live shop stay where it is.",
+  "Who can remove a rule is not bound by it. So hang the rule in the account above.",
+  "A rule above gives no right. A request needs a yes from above and a yes from inside.",
+  "Each exception needs a guard, and the logs need a different account than the people in them."
+ ],
+ "quiz": [
+  {
+   "q": "A service control policy on an account has only one statement beside `FullAWSAccess`: Allow for `dynamodb:*`. A new role in this account has no policy. Can it read a table?",
+   "options": [
+    "Yes, because the rule above allows it",
+    "No, because a rule above gives no right",
+    "Yes, but only in one region",
+    "Only the first time"
+   ],
+   "answer": 1,
+   "why": "Above, it is possible. But inside, no sentence gives the role this right. A request needs both."
+  },
+  {
+   "q": "Teashop runs its live shop in the management account, and hangs a rule on the top of the organization: nobody deletes a table. An admin of the management account deletes a table. What happens?",
+   "options": [
+    "Access denied, because the rule stands at the top",
+    "AWS asks a second person",
+    "The table goes, because no such rule holds in the management account",
+    "The rule deletes itself"
+   ],
+   "answer": 2,
+   "why": "Service control policies hold only for the member accounts. This is why no shop belongs in the management account."
+  },
+  {
+   "q": "The refusal ends with: `with an explicit deny in a service control policy`. What do you do?",
+   "options": [
+    "Give the role `Allow *`",
+    "Wait some seconds, and try again",
+    "Sign in as the root user of this account",
+    "Ask the people of the top account, or take the way that the rule leaves open"
+   ],
+   "answer": 3,
+   "why": "The no does not lie in this account. No yes inside can reach it, and the root user of a member account is bound by it too."
+  },
+  {
+   "q": "A rule says no to all roles whose name is not `pipeline`. What must you check next?",
+   "options": [
+    "If the pipeline is fast",
+    "Who can take or change the role `pipeline`",
+    "If the name is long enough",
+    "If the account has a budget"
+   ],
+   "answer": 1,
+   "why": "The exception is a door. If the admin can write the own role into the trust policy of `pipeline`, the rule stops nobody."
+  },
+  {
+   "q": "How does a person in one account get into another one, with no second user?",
+   "from": "d13",
+   "options": [
+    "With the access key of a colleague",
+    "With the root user",
+    "The person takes a role there, and its trust policy names the person",
+    "It is not possible"
+   ],
+   "answer": 2,
+   "why": "A role has no password. Its trust policy says who may take it, and this can be a user or a role from a different account. Then short keys come."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Account",
+   "plain": "In the cloud: a closed set of things, users and rights with one number and one bill. Rights end at its border by default."
+  },
+  {
+   "term": "Organization",
+   "plain": "A family of accounts, with one bill and with rules from one place."
+  },
+  {
+   "term": "Management account",
+   "plain": "The account at the top of an organization. It makes accounts and hangs rules. The lesson calls it the top account."
+  },
+  {
+   "term": "Organizational unit (OU)",
+   "plain": "A group of accounts. A rule on the group counts for each account in it."
+  },
+  {
+   "term": "Service control policy (SCP)",
+   "plain": "A rule above an account. It gives no right, and it limits all users and roles inside, also the root user."
+  },
+  {
+   "term": "Organization trail",
+   "plain": "One order of the top account that sends the log of all accounts into one bucket."
+  },
+  {
+   "term": "Landing zone",
+   "plain": "A prepared set of accounts with its rules, for teams that come later."
+  },
+  {
+   "term": "Guardrail",
+   "plain": "A rule for all accounts that stops a dangerous thing or reports it."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "aws sts get-caller-identity",
+   "what": "Ask in which account you are, and with which role."
+  },
+  {
+   "cmd": "export AWS_PROFILE=test",
+   "what": "Choose the profile for this window."
+  },
+  {
+   "cmd": "unset AWS_REGION",
+   "what": "Take the region of this window away. Then the profile decides."
+  },
+  {
+   "cmd": "aws organizations list-accounts --profile top",
+   "what": "Show all accounts of the family."
+  },
+  {
+   "cmd": "aws organizations attach-policy --policy-id $RULE --target-id 123456789012 --profile top",
+   "what": "Hang a rule on an account or on a group."
+  },
+  {
+   "cmd": "aws organizations list-policies-for-target --target-id 123456789012 --filter SERVICE_CONTROL_POLICY --profile top",
+   "what": "Show the rules that hang directly on an account."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A colleague says: \"I am the administrator of production, so I must be able to do everything there.\" Answer in four sentences.",
+  "answer": "You can do everything that is possible in this account. What is possible, the rule above decides, and it lies in a different account. So a tired evening of yours cannot delete the live table, and nobody can use your role for it. If the table must really change, the pipeline does it, or two people change the rule."
+ },
+ "interview": [
+  {
+   "q": "Why do you give production its own account?",
+   "a": "An account is the border for rights by default. A test role has no rights in production, so a wrong script or a stolen key of the test cannot reach it. I also see the cost of each side, and the limits of one side do not stop the other. A region or a name does not give me this, because one set of rights is good for both."
+  },
+  {
+   "q": "What is the difference between an IAM policy and a service control policy?",
+   "a": "An IAM policy lies in the account and gives a right to a role or a user. A service control policy lies above the account. It gives nothing, it only limits what is possible, for all roles and users and also for the root user. A request needs a yes from both. The management account and the service-linked roles of AWS are not limited by it."
+  },
+  {
+   "q": "How do you bring a new service control policy into use?",
+   "a": "First I look in the logs or in the last accessed information if somebody uses the action. Then I hang the policy on a group with one test account, and try the work of each day and the pipeline. After that, I move it to the live group, never first to the top. I keep the policy in Git, and I know who can take it away in an emergency."
+  },
+  {
+   "q": "Where do you keep the logs of many accounts?",
+   "a": "In an account of its own. An organization trail writes the events of all accounts into one bucket there, and the member accounts cannot stop it. Only few people can read it, and nobody has the daily right to delete. If a person takes over production, the traces are still there."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "What if the pipeline is broken, and the live table must get larger in the next ten minutes? The rule stops the admin, and this is what you wanted. But now it hurts.\n\nPlan this case before it comes. Three ways, from the best to the worst:\n\n| Way | What it costs |\n|---|---|\n| A second exception: a role `emergency`, with an alarm for each use | one more door that needs a guard |\n| One of the two people of the top account takes the rule off for an hour | somebody must be awake, and must hang it on again |\n| The admin can always take the rule off | the rule is only a paper |\n\nFor the first way, the condition gets a list:\n\n```json\n\"ArnNotLike\": {\n  \"aws:PrincipalArn\": [\n    \"arn:aws:iam::*:role/pipeline\",\n    \"arn:aws:iam::*:role/emergency\"\n  ]\n}\n```\n\nAnd the second statement needs both roles too, or you open the hole of part 7 again.\n\n`answer.py` can read this list. Try it: change a copy of `live-rule.json`, give it to the rule with `update-policy`, and ask for the role `admin`. The answer must still be no.\n\nA second question: why is the rule a list of noes, when the lesson about rights said that such a list is never complete? Because it has a different job. The policy inside gives a role its few rights, and it is a short list of yeses. The rule above is only for the few things that must never occur, whoever makes a mistake inside."
+ },
+ "sources": [
+  {
+   "title": "AWS Organizations: Service control policies",
+   "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+  },
+  {
+   "title": "AWS Organizations: How the levels work together",
+   "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_evaluation.html"
+  },
+  {
+   "title": "AWS Organizations: Best practices for the management account",
+   "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_best-practices_mgmt-acct.html"
+  },
+  {
+   "title": "CloudTrail: A trail for an organization",
+   "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html"
+  },
+  {
+   "title": "AWS: Organizing your environment with multiple accounts",
+   "url": "https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/organizing-your-aws-environment.html"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. In the middle is AWS with its check. Leo is at the left in front, the live table is at the right behind, and the test table is at the right in front. From part four, the top account stands at the left behind. In the last part, the logs stand in the place of the test table.",
+  "legend": [
+   [
+    "a request, a rule or a log line",
+    "req"
+   ],
+   [
+    "an answer",
+    "back"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -285,
+    -200,
+    570,
+    410
+   ],
+   "phone": [
+    -207,
+    -180,
+    414,
+    370
+   ]
+  },
+  "slots": {
+   "front": {
+    "wide": [
+     -190,
+     128
+    ],
+    "phone": [
+     -120,
+     130
+    ]
+   },
+   "right": {
+    "wide": [
+     190,
+     128
+    ],
+    "phone": [
+     120,
+     130
+    ]
+   },
+   "back": {
+    "wide": [
+     -180,
+     -138
+    ],
+    "phone": [
+     -116,
+     -118
+    ]
+   },
+   "live": {
+    "wide": [
+     180,
+     -138
+    ],
+    "phone": [
+     116,
+     -118
+    ]
+   },
+   "low": {
+    "wide": [
+     0,
+     172
+    ],
+    "phone": [
+     0,
+     156
+    ]
+   }
+  },
+  "things": {
+   "aws": {
+    "kind": "Gate",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "AWS",
+    "opts": {
+     "state": "closed"
+    }
+   },
+   "leo": {
+    "kind": "Person",
+    "at": [
+     0,
+     -8
+    ],
+    "phone": [
+     0,
+     -5
+    ],
+    "name": "Leo",
+    "opts": {
+     "role": "engineer",
+     "cut": "short",
+     "hair": "#8C9099",
+     "shirt": "#36425C",
+     "wears": "jumper",
+     "skin": "light",
+     "face": "right",
+     "hold": "laptop",
+     "glasses": true
+    }
+   },
+   "live": {
+    "kind": "Cylinder",
+    "at": [
+     0,
+     8
+    ],
+    "phone": [
+     0,
+     5
+    ],
+    "name": "Live table",
+    "tag": "over",
+    "opts": {
+     "rx": 28,
+     "h": 34,
+     "icon": "database"
+    }
+   },
+   "test": {
+    "kind": "Cylinder",
+    "at": [
+     8,
+     0
+    ],
+    "phone": [
+     5,
+     0
+    ],
+    "name": "Test table",
+    "opts": {
+     "rx": 22,
+     "h": 18,
+     "icon": "database"
+    }
+   },
+   "logs": {
+    "kind": "Ledger",
+    "at": [
+     8,
+     0
+    ],
+    "phone": [
+     5,
+     0
+    ],
+    "name": "Logs"
+   },
+   "top": {
+    "kind": "ServiceDesk",
+    "at": [
+     -8,
+     0
+    ],
+    "phone": [
+     -5,
+     0
+    ],
+    "name": "Top account",
+    "tag": "over"
+   }
+  },
+  "links": {
+   "ask": [
+    "leo",
+    "aws",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "live": [
+    "aws",
+    "live",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "test": [
+    "aws",
+    "test",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "rule": [
+    "top",
+    "aws",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "log": [
+    "aws",
+    "logs",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "The script hits the live table",
+    "show": [
+     "aws",
+     "leo",
+     "live",
+     "test"
+    ],
+    "links": {
+     "rule": "hide",
+     "log": "hide"
+    },
+    "beats": [
+     {
+      "say": "The live table and the test table have the same name, customers.",
+      "mark": [
+       "live",
+       "test"
+      ],
+      "notes": [
+       [
+        "live",
+        "500 reads a second",
+        "mint"
+       ],
+       [
+        "right",
+        "1 read a second",
+        "sand"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "live": "dashed",
+       "test": "dashed"
+      }
+     },
+     {
+      "say": "Leo starts his test script, but his terminal points to the live table.",
+      "mark": [
+       "leo"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ],
+       [
+        "live",
+        "req",
+        800
+       ]
+      ],
+      "notes": [
+       [
+        "front",
+        "shop-test.sh",
+        "sand"
+       ],
+       [
+        "live",
+        "500 reads a second",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "test"
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "ask": "solid",
+       "live": "solid",
+       "test": "dashed"
+      }
+     },
+     {
+      "say": "The script sees an error, goes on, and sets the size to one.",
+      "mark": [
+       "live"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ],
+       [
+        "live",
+        "req",
+        800
+       ]
+      ],
+      "notes": [
+       [
+        "front",
+        "one error",
+        "danger"
+       ],
+       [
+        "live",
+        "1 read a second",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "test"
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "ask": "solid",
+       "live": "solid",
+       "test": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The size of this table is the number of reads in each second, not the number of rows."
+    ],
+    "part": 0
+   },
+   {
+    "title": "One word chooses the table",
+    "show": [
+     "aws",
+     "leo",
+     "live",
+     "test"
+    ],
+    "links": {
+     "rule": "hide",
+     "log": "hide"
+    },
+    "beats": [
+     {
+      "say": "Both tables stand in one account, in two regions.",
+      "mark": [
+       "live",
+       "test"
+      ],
+      "notes": [
+       [
+        "live",
+        "Frankfurt",
+        "sand"
+       ],
+       [
+        "right",
+        "Ireland",
+        "sand"
+       ],
+       [
+        "low",
+        "one account",
+        "sand"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "live": "dashed",
+       "test": "dashed"
+      }
+     },
+     {
+      "say": "With the word Ireland, the request goes to the test table.",
+      "mark": [
+       "test"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ],
+       [
+        "test",
+        "req",
+        800
+       ]
+      ],
+      "notes": [
+       [
+        "front",
+        "eu-west-1",
+        "mint"
+       ],
+       [
+        "right",
+        "Ireland",
+        "sand"
+       ]
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "ask": "solid",
+       "live": "dashed",
+       "test": "solid"
+      }
+     },
+     {
+      "say": "With the word Frankfurt, the same request goes to the live table.",
+      "mark": [
+       "live"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ],
+       [
+        "live",
+        "req",
+        800
+       ]
+      ],
+      "notes": [
+       [
+        "front",
+        "eu-central-1",
+        "danger"
+       ],
+       [
+        "live",
+        "Frankfurt",
+        "danger"
+       ]
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "ask": "solid",
+       "live": "solid",
+       "test": "dashed"
+      }
+     },
+     {
+      "say": "AWS says yes both times, because his rights are good for both.",
+      "mark": [
+       "aws"
+      ],
+      "notes": [
+       [
+        "low",
+        "one account, all rights",
+        "danger"
+       ]
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "ask": "dashed",
+       "live": "dashed",
+       "test": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "A variable stays in its window until you close it, also when you forgot it."
+    ],
+    "part": 1
+   },
+   {
+    "title": "A second account is a wall",
+    "show": [
+     "aws",
+     "leo",
+     "live",
+     "test"
+    ],
+    "links": {
+     "rule": "hide",
+     "log": "hide"
+    },
+    "beats": [
+     {
+      "say": "Now the live table stands in the account production, and the test table in its own.",
+      "mark": [
+       "live",
+       "test"
+      ],
+      "notes": [
+       [
+        "live",
+        "production",
+        "sand"
+       ],
+       [
+        "right",
+        "test",
+        "sand"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "live": "dashed",
+       "test": "dashed"
+      }
+     },
+     {
+      "say": "Leo works in the account test, and sends the wrong word again.",
+      "mark": [
+       "leo"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "front",
+        "eu-central-1",
+        "danger"
+       ]
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "ask": "solid",
+       "live": "dashed",
+       "test": "dashed"
+      }
+     },
+     {
+      "say": "AWS looks for the table only in the account test.",
+      "mark": [
+       "test"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ],
+       [
+        "test",
+        "req",
+        800
+       ]
+      ],
+      "notes": [
+       [
+        "front",
+        "eu-central-1",
+        "danger"
+       ],
+       [
+        "right",
+        "only in here",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "live"
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "ask": "solid",
+       "live": "dashed",
+       "test": "solid"
+      }
+     },
+     {
+      "say": "So the live table keeps its size, with the same name.",
+      "mark": [
+       "live"
+      ],
+      "notes": [
+       [
+        "live",
+        "500, as before",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "test"
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "ask": "dashed",
+       "live": "hide",
+       "test": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A region is a place. An account says whose things these are."
+    ],
+    "part": 2
+   },
+   {
+    "title": "One family, and one person with roles",
+    "show": [
+     "aws",
+     "leo",
+     "live",
+     "test",
+     "top"
+    ],
+    "links": {
+     "log": "hide"
+    },
+    "beats": [
+     {
+      "say": "A new account stands above the others, and it makes the account test.",
+      "mark": [
+       "top"
+      ],
+      "move": [
+       [
+        "rule",
+        "req"
+       ],
+       [
+        "test",
+        "req",
+        800
+       ]
+      ],
+      "notes": [
+       [
+        "back",
+        "makes accounts",
+        "sand"
+       ],
+       [
+        "right",
+        "test: new",
+        "mint"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "live": "dashed",
+       "test": "solid",
+       "rule": "solid"
+      }
+     },
+     {
+      "say": "The old account stays where it is, and becomes production.",
+      "mark": [
+       "live"
+      ],
+      "move": [
+       [
+        "rule",
+        "req"
+       ],
+       [
+        "live",
+        "req",
+        800
+       ]
+      ],
+      "notes": [
+       [
+        "back",
+        "an invitation",
+        "sand"
+       ],
+       [
+        "live",
+        "production",
+        "mint"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "live": "solid",
+       "test": "dashed",
+       "rule": "solid"
+      }
+     },
+     {
+      "say": "Leo signs in one time, and takes a role in each account.",
+      "mark": [
+       "leo"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "front",
+        "one sign-in",
+        "sand"
+       ],
+       [
+        "right",
+        "developer: all",
+        "mint"
+       ],
+       [
+        "live",
+        "reader: looks",
+        "mint"
+       ]
+      ],
+      "links": {
+       "ask": "solid",
+       "live": "dashed",
+       "test": "dashed",
+       "rule": "dashed"
+      }
+     },
+     {
+      "say": "Before each change, he asks AWS for the number of the account.",
+      "mark": [
+       "aws"
+      ],
+      "move": [
+       [
+        "ask",
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "front",
+        "who am I?",
+        "sand"
+       ],
+       [
+        "low",
+        "444455556666",
+        "mint"
+       ]
+      ],
+      "links": {
+       "ask": "solid",
+       "live": "dashed",
+       "test": "dashed",
+       "rule": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Move the test out, not the live shop. Test data has no worth, so nothing can get lost."
+    ],
+    "part": 3
+   },
+   {
+    "title": "The wall has a door for the admin",
+    "show": [
+     "aws",
+     "leo",
+     "live",
+     "test"
+    ],
+    "links": {
+     "rule": "hide",
+     "log": "hide"
+    },
+    "beats": [
+     {
+      "say": "With the role reader, Leo cannot change the live table.",
+      "mark": [
+       "aws"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "front",
+        "as reader",
+        "sand"
+       ],
+       [
+        "low",
+        "access denied",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "test"
+      ],
+      "set": {
+       "aws": {
+        "state": "closed"
+       }
+      },
+      "links": {
+       "ask": "solid",
+       "live": "dashed",
+       "test": "dashed"
+      }
+     },
+     {
+      "say": "With the role admin, the same script makes it small again.",
+      "mark": [
+       "live"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ],
+       [
+        "live",
+        "req",
+        800
+       ]
+      ],
+      "notes": [
+       [
+        "front",
+        "as admin",
+        "danger"
+       ],
+       [
+        "live",
+        "1 read a second",
+        "danger"
+       ],
+       [
+        "low",
+        "answer: yes",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "test"
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "ask": "solid",
+       "live": "solid",
+       "test": "dashed"
+      }
+     },
+     {
+      "say": "A written no in the role stops the script.",
+      "mark": [
+       "aws"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "front",
+        "with a guard",
+        "sand"
+       ],
+       [
+        "live",
+        "500, as before",
+        "mint"
+       ],
+       [
+        "low",
+        "access denied",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "test"
+      ],
+      "set": {
+       "aws": {
+        "state": "closed"
+       }
+      },
+      "links": {
+       "ask": "solid",
+       "live": "dashed",
+       "test": "dashed"
+      }
+     },
+     {
+      "say": "But the admin can delete this no, and then the way is open.",
+      "mark": [
+       "leo"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ],
+       [
+        "live",
+        "req",
+        800
+       ]
+      ],
+      "notes": [
+       [
+        "front",
+        "guard deleted",
+        "danger"
+       ],
+       [
+        "live",
+        "1 read a second",
+        "danger"
+       ],
+       [
+        "low",
+        "answer: yes",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "test"
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "ask": "solid",
+       "live": "solid",
+       "test": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "A rule that you can remove does not bind you."
+    ],
+    "part": 4
+   },
+   {
+    "title": "The rule hangs above the account",
+    "show": [
+     "aws",
+     "leo",
+     "live",
+     "test",
+     "top"
+    ],
+    "links": {
+     "log": "hide"
+    },
+    "beats": [
+     {
+      "say": "The top account hangs the same no on the account production.",
+      "mark": [
+       "top"
+      ],
+      "move": [
+       [
+        "rule",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "back",
+        "no change by hand",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "test"
+      ],
+      "links": {
+       "ask": "dashed",
+       "live": "dashed",
+       "test": "dashed",
+       "rule": "solid"
+      }
+     },
+     {
+      "say": "The admin asks to change the live table.",
+      "mark": [
+       "leo"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "front",
+        "as admin",
+        "sand"
+       ],
+       [
+        "back",
+        "no change by hand",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "test"
+      ],
+      "links": {
+       "ask": "solid",
+       "live": "dashed",
+       "test": "dashed",
+       "rule": "dashed"
+      }
+     },
+     {
+      "say": "Inside, his role says yes. Above, the rule says no.",
+      "mark": [
+       "aws"
+      ],
+      "move": [
+       [
+        "rule",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "front",
+        "inside: yes",
+        "sand"
+       ],
+       [
+        "back",
+        "above: no",
+        "mint"
+       ],
+       [
+        "low",
+        "answer: no",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "test"
+      ],
+      "set": {
+       "aws": {
+        "state": "closed"
+       }
+      },
+      "links": {
+       "ask": "dashed",
+       "live": "dashed",
+       "test": "dashed",
+       "rule": "solid"
+      }
+     },
+     {
+      "say": "He cannot delete the rule, because it lies in the top account.",
+      "mark": [
+       "top"
+      ],
+      "notes": [
+       [
+        "back",
+        "out of his reach",
+        "mint"
+       ],
+       [
+        "live",
+        "500, as before",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "test"
+      ],
+      "set": {
+       "aws": {
+        "state": "closed"
+       }
+      },
+      "links": {
+       "ask": "dashed",
+       "live": "dashed",
+       "test": "dashed",
+       "rule": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A rule above gives no right. It only says what is possible at all."
+    ],
+    "part": 5
+   },
+   {
+    "title": "One way through, and its guard",
+    "show": [
+     "aws",
+     "leo",
+     "live",
+     "test",
+     "top"
+    ],
+    "links": {
+     "log": "hide"
+    },
+    "beats": [
+     {
+      "say": "The pipeline must change the table, so the rule gets an exception.",
+      "mark": [
+       "top"
+      ],
+      "move": [
+       [
+        "rule",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "back",
+        "but not for pipeline",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "test",
+       "leo"
+      ],
+      "links": {
+       "ask": "dashed",
+       "live": "dashed",
+       "test": "dashed",
+       "rule": "solid"
+      }
+     },
+     {
+      "say": "Now the admin has a way around: he takes the role pipeline himself.",
+      "mark": [
+       "leo"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ],
+       [
+        "live",
+        "req",
+        800
+       ]
+      ],
+      "notes": [
+       [
+        "front",
+        "as pipeline?",
+        "danger"
+       ],
+       [
+        "back",
+        "but not for pipeline",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "test"
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "ask": "solid",
+       "live": "solid",
+       "test": "dashed",
+       "rule": "dashed"
+      }
+     },
+     {
+      "say": "So a second sentence says: nobody changes the role pipeline.",
+      "mark": [
+       "aws"
+      ],
+      "move": [
+       [
+        "rule",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "back",
+        "a guard for the role",
+        "mint"
+       ],
+       [
+        "low",
+        "answer: no",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "test"
+      ],
+      "set": {
+       "aws": {
+        "state": "closed"
+       }
+      },
+      "links": {
+       "ask": "dashed",
+       "live": "dashed",
+       "test": "dashed",
+       "rule": "solid"
+      }
+     },
+     {
+      "say": "On a group, the rule also counts for each new live account.",
+      "mark": [
+       "live"
+      ],
+      "move": [
+       [
+        "rule",
+        "req"
+       ],
+       [
+        "live",
+        "req",
+        800
+       ]
+      ],
+      "notes": [
+       [
+        "back",
+        "group: live",
+        "sand"
+       ],
+       [
+        "live",
+        "and the next one",
+        "mint"
+       ],
+       [
+        "front",
+        "as admin",
+        "sand"
+       ],
+       [
+        "low",
+        "one rule for all",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "test",
+       "leo"
+      ],
+      "links": {
+       "ask": "dashed",
+       "live": "solid",
+       "test": "dashed",
+       "rule": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "For each exception, ask who can become this exception."
+    ],
+    "part": 6
+   },
+   {
+    "title": "The logs lie somewhere else",
+    "show": [
+     "aws",
+     "leo",
+     "live",
+     "logs",
+     "top"
+    ],
+    "links": {
+     "test": "hide"
+    },
+    "beats": [
+     {
+      "say": "AWS writes one line for each change in each account.",
+      "mark": [
+       "logs"
+      ],
+      "move": [
+       [
+        "log",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "right",
+        "who, what, when",
+        "sand"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "live": "dashed",
+       "rule": "dashed",
+       "log": "solid"
+      }
+     },
+     {
+      "say": "The top account sends all these lines to the account logs.",
+      "mark": [
+       "top"
+      ],
+      "move": [
+       [
+        "rule",
+        "req"
+       ],
+       [
+        "log",
+        "req",
+        800
+       ]
+      ],
+      "notes": [
+       [
+        "back",
+        "one order for all",
+        "sand"
+       ],
+       [
+        "right",
+        "account: logs",
+        "mint"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "live": "dashed",
+       "rule": "solid",
+       "log": "solid"
+      }
+     },
+     {
+      "say": "The admin of production cannot delete them there.",
+      "mark": [
+       "logs"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "front",
+        "as admin",
+        "sand"
+       ],
+       [
+        "low",
+        "access denied",
+        "mint"
+       ]
+      ],
+      "set": {
+       "aws": {
+        "state": "closed"
+       }
+      },
+      "links": {
+       "ask": "solid",
+       "live": "dashed",
+       "rule": "dashed",
+       "log": "dashed"
+      }
+     },
+     {
+      "say": "No rule from above binds the top account, so keep it almost empty.",
+      "mark": [
+       "top"
+      ],
+      "notes": [
+       [
+        "back",
+        "two people, no shop",
+        "sand"
+       ],
+       [
+        "low",
+        "no rule holds at the top",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "logs",
+       "leo"
+      ],
+      "links": {
+       "ask": "dashed",
+       "live": "dashed",
+       "rule": "dashed",
+       "log": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Begin with three accounts: an empty top, production, and test."
+    ],
+    "part": 7
+   }
+  ]
+ }
+}

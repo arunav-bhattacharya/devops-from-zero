@@ -1,0 +1,107 @@
+./practice.sh
+
+source practice/env
+
+./size.sh
+
+export AWS_REGION=eu-central-1
+
+./shop-test.sh
+
+echo $AWS_REGION
+
+./back-to-500.sh teashop
+
+./top.sh
+
+aws organizations create-account \
+    --account-name test \
+    --email test@example.com \
+    --query CreateAccountStatus.State \
+    --profile top
+
+aws organizations create-account \
+    --account-name logs \
+    --email logs@example.com \
+    --query CreateAccountStatus.State \
+    --profile top
+
+aws organizations list-accounts \
+    --query 'Accounts[].[Name,Id]' \
+    --output table --profile top
+
+./roles.sh
+
+aws sts get-caller-identity \
+    --query Arn --output text \
+    --profile test
+
+aws sts get-caller-identity \
+    --query Arn --output text \
+    --profile production
+
+export AWS_PROFILE=test
+
+./size.sh production
+
+export AWS_PROFILE=production
+
+export AWS_PROFILE=production-admin
+
+aws iam put-role-policy \
+    --role-name admin \
+    --policy-name guard \
+    --policy-document file://guard.json
+
+aws iam delete-role-policy \
+    --role-name admin \
+    --policy-name guard
+
+RULE=$(aws organizations create-policy \
+    --name guard --description "live tables" \
+    --type SERVICE_CONTROL_POLICY \
+    --content file://guard.json \
+    --query Policy.PolicySummary.Id \
+    --output text --profile top)
+
+aws organizations attach-policy \
+    --policy-id $RULE \
+    --target-id 123456789012 \
+    --profile top
+
+python3 answer.py admin dynamodb:UpdateTable
+
+python3 answer.py pipeline dynamodb:UpdateTable
+
+aws organizations update-policy \
+    --policy-id $RULE \
+    --content file://guard-but-pipeline.json \
+    --query Policy.PolicySummary.Name \
+    --output text --profile top
+
+aws organizations update-policy \
+    --policy-id $RULE \
+    --content file://live-rule.json \
+    --query Policy.PolicySummary.Name \
+    --output text --profile top
+
+LIVE=$(aws organizations create-organizational-unit \
+    --name live --parent-id $ROOT \
+    --query OrganizationalUnit.Id \
+    --output text --profile top)
+
+aws organizations move-account \
+    --account-id 123456789012 \
+    --source-parent-id $ROOT \
+    --destination-parent-id $LIVE \
+    --profile top
+
+python3 answer.py admin \
+    iam:UpdateAssumeRolePolicy role/pipeline
+
+aws organizations attach-policy \
+    --policy-id $RULE --target-id $LIVE \
+    --profile top
+
+aws sts get-caller-identity \
+    --query Account --output text
