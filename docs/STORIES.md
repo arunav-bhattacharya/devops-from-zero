@@ -617,14 +617,14 @@ Daniel buys bread when the alarm comes: nobody can pay in Bookshop. He runs back
 
 ### Update a cluster that is in use (d78)
 
-The cup is empty, and Laura wants to pay in the app Tabletop and catch her train. For six minutes, each try ends with an error, and the train leaves without her. In three hundred other cafés, nobody can pay either. The team updated one machine of its cluster at noon. Two copies of the payment app exist for this case, but both stood on this one machine.
+The cup is empty, and Laura orders her lunch in the app Tabletop. For six minutes, each try ends with an error, and then her break is too short to eat. In three hundred other cafés, the kitchens get no orders either. The team updated one machine of its cluster at noon. Two copies of the order app exist for this case, but both stood on this one machine.
 
 - **Claim:** Move the copies away before you touch the machine, and tell the cluster how many copies must always run.
-- **Picture:** cu1-cafe. Fits as it is. The empty cup says that she has finished and wants to go.
-- **Signs:** "Paid in time" and "Six minutes closed"
-- **Behind the scene:** A basket on a table with two eggs in it: payment one and payment two. A hand lifts the basket away. A second basket beside it is empty. The lifted basket is red. Cure: Two baskets with one egg each. One basket is lifted, and the egg in the other one stays on the table, in green.
+- **Picture:** cu1-cafe. Fits as it is. The empty cup says that she waited for her lunch break.
+- **Signs:** "Lunch in the break" and "Six minutes closed"
+- **Behind the scene:** A basket on a table with two eggs in it: order app one and order app two. A hand lifts the basket away. A second basket beside it is empty. The lifted basket is red. Cure: Two baskets with one egg each. One basket is lifted, and the egg in the other one stays on the table, in green.
 - **Comparison:** A hotel paints its rooms floor by floor. The guests of one floor move first, and then the painters come.
-- **Example through the film:** The two payment copies of Tabletop: both on one machine, both away at noon, then spread, protected by a rule, and moved with no failed payment.
+- **Example through the film:** The two copies of the order app of Tabletop: both on one machine, both away at noon, then spread, protected by a rule, and moved with no failed order.
 - **Promise:** In this video, you spread the copies, say how many must always run, and empty a machine with no pause.
 - **Weak point:** Kind does not update a machine in place. The film replaces an old machine with a new one, and it must say so. The six minutes are an example: they need a large image and a slow start. A strict spread rule (DoNotSchedule) can keep the new copy out, because the closed machine still counts. Test this, or use ScheduleAnyway.
 
@@ -878,33 +878,33 @@ Frank landed, and the last bus to the rental cars leaves in three minutes. The d
 
 ### Load tests before the big day (d77)
 
-At ten, the ticket sale of a famous band begins, and Felix has his phone ready. One minute later, the page is dead for him and for 20,000 other people. At half past ten, the band says sorry and stops the sale. The team did test this page. In the test, one person bought one ticket, and it took less than a second.
+Rain falls, so the big concert of tonight moves from the park into a hall. Each guest must change the ticket in the app, and Felix does this at the bus stop. In the same minute, 20,000 other people do it too, and the page is dead for all. The first song begins, and Felix still has a ticket for the wrong place. The team did test this page: one person changed one ticket, in less than a second.
 
 - **Claim:** Send a crowd before the real crowd comes, and find the first part that is full.
-- **Picture:** cu4-bus. Fits as it is. He waits for the bus and for the start of the sale.
-- **Signs:** "Two tickets" and "A dead page"
+- **Picture:** cu4-bus. Fits as it is: it rains, and he has his phone. The rain is the reason for the crowd.
+- **Signs:** "A ticket for tonight" and "A dead page"
 - **Behind the scene:** The ice on a lake, seen from the side, with its thickness as a ruler. One person stands on it, and all is well. At the shore, a long crowd waits. A crack under the crowd is red. Cure: The same ice with weights on it that the team put there first. A mark says how much it holds, in green, and the crowd stays below the mark.
-- **Comparison:** A new bridge gets twenty full trucks before the first car may use it.
-- **Example through the film:** One buyer of Ticketline: written one time in k6, sent 33 times in each second, stopped at the four lines to the database, and sent again after the repair.
+- **Comparison:** A new grandstand gets a heavy sack on each seat before the first visitor may sit there.
+- **Example through the film:** One guest of Ticketline: written one time in k6, sent 33 times in each second, stopped at the four lines to the database, and sent again after the repair.
 - **Promise:** In this video, you make a crowd with k6, find the point where the shop breaks, and repair the first full part.
-- **Weak point:** 20 buyers in each second is a calculation (four divided by 0.2), not a run. k6, shop and database share one laptop, so k6 itself can become the first full part: look at its processor and its dropped iterations. The sale of signed books at ten in another film is a similar scene.
+- **Weak point:** 20 guests in each second is a calculation (four divided by 0.2), not a run. k6, shop and database share one laptop, so k6 itself can become the first full part: look at its processor and its dropped iterations. That all 20,000 come in one minute is the worst case, and the film says so.
 
 ### Backup, and the way back (d74)
 
-Clara opens the page of a patient, and the list of medicines is empty. A wrong command in Practice Desk deleted these lists for all practices, at three in the afternoon. The team is calm, because the backup was green each night for two years. But nobody ever brought it back. The way back needs eleven hours, and all that the doctors wrote today is lost.
+Clara opens the page of a patient, and the medicine is wrong. She opens the next page, and all patients have the same medicine. A wrong command in Practice Desk wrote it into each list, at three in the afternoon. The team is calm, because the backup was green each night for two years. But nobody ever brought it back. The way back needs eleven hours, and all that the doctors wrote today is lost.
 
 - **Claim:** A backup is only good when you came back from it. Know how much you lose and how long it takes.
 - **Picture:** cu13-practice. Fits as it is: she works at her desk with a laptop. The screen is the page of a patient.
 - **Signs:** "Back in minutes" and "Eleven hours"
 - **Behind the scene:** A parachute in its closed bag, straight from the front, with exact seams and one handle. A label hangs on it: packed two years ago, opened never. A row of small green ticks stands beside it, one for each night. Red: the word never. Cure: The same parachute is open, round and even. The label says in green: opened this week, 6 minutes.
 - **Comparison:** A spare wheel lies in the car for years. One night you need it. Is there air in it, is the tool there, and did you ever change a wheel?
-- **Example through the film:** The table medicine of Practice Desk: rows in the base copy, new rows only in the journal, all deleted at one moment, and all back.
+- **Example through the film:** The table medicine of Practice Desk: rows in the base copy, new rows only in the journal, all overwritten at one moment, and all back.
 - **Promise:** In this video, you bring a database back to a minute of your choice, and test this each week.
 - **Weak point:** The way back with the journal is not always fast: it needs the time to copy all files and to play the journal. So the film promises a known time, not a short one. The label of the panel shows 6 minutes, and this number must come from the run. A table with links to other tables is harder to copy back; the page says it.
 
 ### The first 30 minutes of an incident (d73)
 
-A new version of Bookshop breaks the payments, and twelve people in one call start to repair. After ten minutes, Nina puts the old version back, and the payments work. One minute later, Tom ships his own repair, and it is built on the broken version. So the payments fail again, and Nina thinks that the old version did not help. The team looks in the wrong place for two hours.
+A new version of Bookshop breaks the payments, and Zoe and eleven others start to repair in one call. After ten minutes, Nina puts the old version back, and the payments work. One minute later, Tom ships his own repair, and it is built on the broken version. So the payments fail again, and Nina thinks that the old version did not help. The team looks in the wrong place for two hours.
 
 - **Claim:** Give out the roles first, stop the damage second, and look for the cause third.
 - **Picture:** zoe-meeting. The chairs beside her are empty, so the twelve people are in a call on her laptop.
@@ -919,20 +919,20 @@ A new version of Bookshop breaks the payments, and twelve people in one call sta
 
 ### Rights in the cloud (d81)
 
-Every night, a small script of Victor counts the backup files of Bookshop. At the end, it deletes its own list, and only this list. Last night, it deleted all backups of a full year. One letter in the name of a folder was wrong, so the script told the cloud: delete everything here. And the cloud did it, because the role of the script may do everything.
+Every night, a small script of Victor counts the invoices of Bookshop in the cloud. At the end, it deletes its own list, and only this list. Yesterday he changed one line, and one letter in the name of a folder was wrong. So in the night, the script told the cloud: delete everything here. And the cloud did it, because the role of the script may do everything. The invoices of a full year are gone.
 
 - **Claim:** Give a program only the rights that it used, so that a typing error can break only a little.
-- **Picture:** victor-office. Fits as it is. The laptop shows an empty list of backups.
+- **Picture:** victor-office. Fits as it is. The laptop shows an empty list of invoices.
 - **Signs:** "One list deleted" and "A year deleted"
-- **Behind the scene:** A remote control with one hundred buttons in exact rows. Small labels: count, read, delete, users, servers. One button has a mark: the script needs this. The button delete all is red. Cure: The same remote control with a cover. Only three buttons are free, in green: list, write a list, delete a list.
+- **Behind the scene:** A remote control with one hundred buttons in exact rows. Small labels: count, read, delete, users, servers. Three buttons have a mark: the script needs these. The button delete all is red. Cure: The same remote control with a cover. Only three buttons are free, in green: list, write a list, delete a list.
 - **Comparison:** A prescription from a doctor. It says who gets which medicine, how much, and until when.
-- **Example through the film:** The counting script with the wrong letter: with all rights it empties the bucket, and with three rights the same run cannot touch one backup.
+- **Example through the film:** The counting script with the wrong letter: with all rights it empties the bucket, and with three rights the same run cannot touch one invoice.
 - **Promise:** In this video, you read a policy line by line, see what a role really used, and cut its rights to that.
 - **Weak point:** The empty name in a delete command is known to many shell users, and set -u or a review can stop it. The film must say this and still begin with the role. The lesson on deleting files in the shell has a similar fault: use other words there.
 
 ### A database that the cloud runs (d79)
 
-In the park, Kate gets an alarm: no customer can order at the Teashop. The disk of the database server is dead. The team runs this database by itself, because this looked cheaper. Now somebody must build a new server, but nobody ever did this step. Kate needs five hours, and it is the best Sunday of the year for the shop.
+In the park, Kate gets an alarm: no customer can order at the Teashop. The disk of the database server is dead. The team runs a second copy of the database by itself, and it stands ready. But nobody ever changed to this copy. The guide has one line: ask Peter, and Peter sits in a plane for five hours. So the shop sells nothing, on its best Sunday of the year.
 
 - **Claim:** A managed database takes the care of the machine from you, but your data, your queries and your settings stay your work.
 - **Picture:** kate-phone. Fits as it is. It is Sunday, and she is on call.
@@ -941,15 +941,15 @@ In the park, Kate gets an alarm: no customer can order at the Teashop. The disk 
 - **Comparison:** A laundry washes and repairs the uniforms of a restaurant. The restaurant still says who gets a uniform, and how many it needs.
 - **Example through the film:** The order database of the Teashop: dead for five hours, then written as code, copied, stopped on purpose, and at last described by a card with names.
 - **Promise:** In this video, you build a managed database from code, and write down what the cloud does and what stays your work.
-- **Weak point:** This is the weakest of the group in proof: the failover of the cloud comes only from the documentation, and moto gives only settings back. The film must keep the three signs moto, stand-in and documentation on the screen. The two minutes of the sign are true only if the app connects again.
+- **Weak point:** This is the weakest of the group in proof: the failover of the cloud comes only from the documentation, and moto gives only settings back. The film must keep the three signs moto, stand-in and documentation on the screen. The two minutes of the sign are true only if the app connects again. An engineer who knows Postgres can promote the copy in minutes, so the film must say why Kate waits: she cannot be sure that the first server stays off.
 
 ### Functions and queues (d80)
 
-Ingrid orders tea for 89 euros, and the shop says: an error happened, please try again. She tries again, and now it works. In the evening, she sees two payments of 89 euros. The first order was good: the money was paid, and the tea was reserved. Only the small program for the email was down, and the shop called this an error.
+At the post office, Ingrid gets two parcels from the Teashop, and she wanted only one. When she ordered the tea for 89 euros, the shop said: an error happened, please try again. So she tried again, and it worked. But the first order was good too: it was paid, and the tea was sent. Only the small program for the email was down, and the shop called this an error.
 
 - **Claim:** Put work that can wait into a queue, and make sure that the same message two times does no harm.
-- **Picture:** cu11-post. Fits as it is. She sends a parcel and orders tea while she waits.
-- **Signs:** "Paid one time" and "Paid two times"
+- **Picture:** cu11-post. Fits as it is. She stands at the counter and gets her parcels, and the phone shows the two orders.
+- **Signs:** "One parcel" and "Two parcels, two payments"
 - **Behind the scene:** A row of people who pass a full bucket: pay, reserve, email. The place of the third person is empty, and the water falls on the floor. The puddle and the empty place are red. Cure: At the third place stands a table with full buckets in a row. The person comes back later and takes them one by one, in green.
 - **Comparison:** The rail in a kitchen. The waiter hangs up a slip and goes back to the guests. The cook takes the slip when he is free.
 - **Example through the film:** Order 4711 of Ingrid: the email breaks it, then it waits in the queue, comes two times, and still makes one payment and one email.
@@ -958,39 +958,39 @@ Ingrid orders tea for 89 euros, and the shop says: an error happened, please try
 
 ### Machines that come and go (d82)
 
-The offer starts at eight: all cookbooks for half the price, for the first five hundred customers. Sarah opens Bookshop between two shelves, and the page does not load. Bookshop saw the crowd and ordered twenty more copies of the app. But all machines are full, so the twenty copies wait. A new machine comes after four minutes, and then the offer is over.
+A cook on the radio in the supermarket says: the recipe for tonight is in the Bookshop app. It is eight o'clock, and Sarah opens the app between two shelves, but the page does not load. Bookshop saw the crowd and ordered twenty more copies of the app. But all machines are full, so the twenty copies wait. A new machine comes after four minutes, and then Sarah and most others are gone.
 
 - **Claim:** More copies need more machines, and a machine needs minutes, so keep a little free space ready.
-- **Picture:** cu3-market. Fits as it is. She holds the basket and looks at the phone at eight o'clock.
-- **Signs:** "Half the price" and "No free machine"
+- **Picture:** cu3-market. Fits as it is. She holds the basket and looks at the phone, because she needs the list for her dinner.
+- **Signs:** "The recipe opens" and "No free machine"
 - **Behind the scene:** A car park from the side with four levels, all full. Twenty cars wait at the barrier. Above, the fifth level is only a frame with a sign: ready in four minutes. The waiting cars are red. Cure: The same car park. Level five is ready, and some places on it are always free. The cars drive in at once, in green.
 - **Comparison:** A bus company sends more buses before the rush hour, because a bus needs time to reach the stop.
-- **Example through the film:** The twenty copies for the offer at eight: first they wait for a machine, then they take the places of the reserve, and at night their machine goes.
+- **Example through the film:** The twenty copies for the cook at eight: first they wait for a machine, then they take the places of the reserve, and at night their machine goes.
 - **Promise:** In this video, you let machines come when copies wait, keep a small reserve, and let empty machines go.
-- **Weak point:** The four minutes are an example: a real cloud can be faster or slower. In the lab, a stopped container starts in seconds, so the script must wait on purpose, and the text must say this. The offer at eight looks like the sale at ten in two other films.
+- **Weak point:** The four minutes are an example: a real cloud can be faster or slower. In the lab, a stopped container starts in seconds, so the script must wait on purpose, and the text must say this. The crowd comes at a fixed time, so a careful team can prepare for it: step 16 says so.
 
 ### Many accounts, one set of rules (d83)
 
-Leo starts a test script that he used one hundred times. It makes a table with the name customers, tests the shop with it, and deletes the table. This time, his terminal points to the account with the live shop. There, a table customers already exists, with all real customers. The script does not stop, runs its tests, and deletes this table at the end.
+Leo starts a test script that he used one hundred times. It makes a table with the name customers, sets it to the smallest size, and runs its tests. This time, his terminal points to the region of the live shop. There, a table customers already exists, with all real customers. So the script makes this table as small as a test table, and in the evening nobody can sign in.
 
 - **Claim:** Put production into its own account, and put the most important rules above it, where nobody inside can remove them.
 - **Picture:** leo-office. Fits as it is. The plan on the wall with boxes and lines is the plan of the accounts.
-- **Signs:** "Test table deleted" and "All customers deleted"
+- **Signs:** "A small test table" and "Nobody can sign in"
 - **Behind the scene:** A ship from the side, cut open. It has no walls inside. One small hole in the room with the sign test, and the water stands in all rooms, also in production. The water is red. Cure: The same ship with walls between the rooms. The water stays in the room test, and production is dry, in green.
 - **Comparison:** A school. Each class has its own room with a door, and the same three rules hang in each room.
-- **Example through the film:** The table customers and the old test script: in one account it deletes the real customers, in two accounts only its own table, and the rule above protects production.
+- **Example through the film:** The table customers and the old test script: in one account it makes the live table too small, in two accounts it changes only its own table, and the rule above protects production.
 - **Promise:** In this video, you split one account, put a rule above production, and collect all logs in one place.
-- **Weak point:** The most important claim, the refused administrator, has no real output without an account. The film shows the sentence of AWS and our own sum, and says both. A live table can also have deletion protection, which is off by default: the film must name it as the fast first help.
+- **Weak point:** The most important claim, the refused administrator, has no real output without an account. The film shows the sentence of AWS and our own sum, and says both. A live table with auto scaling can get its size back, so the story needs a table with a fixed size. DynamoDB also saves some unused reads for a short time, so the errors come minutes later: this is why Leo does not see them.
 
 ## DevSecOps
 
 ### Find the hole before the release (d84)
 
-Nina reads the search words of her shop: hammer, drill, and then one very long line. A stranger typed it into the search field, and the shop put it into its own question to the database. So the answer had more than hammers in it: the names and addresses of all customers. This hole was open for a year, and each test was green.
+Nina reads the search words of her shop: hammer, drill, and then one very long line. A stranger typed it into the search field, and the shop put it into its own question to the database. So the answer had more than hammers in it: all voucher codes of the shop. Strangers used them and bought tools for six thousand euros. This hole was open for a year, and each test was green.
 
 - **Claim:** Ask first how a stranger can come in. Then let a tool search, and decide yourself which finding counts.
 - **Picture:** nina-office. Fits as it is: she works with a laptop, and the screen is a terminal with the log of the shop.
-- **Signs:** "Hammers and drills" and "All customers"
+- **Signs:** "Hammers and drills" and "All voucher codes"
 - **Behind the scene:** An open umbrella, straight from the front, with eight equal fields. One field has a small hole. The room is dry, and a sheet on the handle says: all tests green. Then the rain comes, and one line of drops falls through. Red: the hole. Cure: The same umbrella in the rain. The hole has a green patch, and the ground below it is dry.
 - **Comparison:** Before a house is sold, a builder walks through it. At each door and each window the builder asks: how can a thief come in here?
 - **Example through the film:** The search word of the stranger. It opens the database, it stands at the top of the list, the scan finds its line, and at the end it is a test.
@@ -1068,7 +1068,7 @@ A customer sends a bag back to the shoe shop Shoehouse after three weeks. She ha
 
 ### 300 alarms, one incident (d69)
 
-Three hundred alarms come in four minutes, and Max is alone on call. He reads the first twenty, and each one names a different server. So he looks for a fault in the servers, one after the other, for forty minutes. But all these servers are healthy. One small network box in front of them is dead, and its alarm is number one hundred and eighty-seven.
+Three hundred alarms come in four minutes, and Max is alone on call. He reads the first twenty, and each one names a different server. So he looks for a fault in the servers, one after the other, for forty minutes. But all these servers are healthy. One small network box in front of them is dead. Its own alarm came late, in the middle of all the others.
 
 - **Claim:** Many alarms at the same time often have one cause. Group them, and count how often your groups are wrong.
 - **Picture:** max-office. Fits as it is: it is night, and he works with a laptop. The large monitor beside him stays blank.
@@ -1081,16 +1081,16 @@ Three hundred alarms come in four minutes, and Max is alone on call. He reads th
 
 ### Unusual or normal? (d71)
 
-On a normal Monday, Adam has a hundred online orders at noon. Today he has fourteen. Since seven in the morning, the pay button does nothing on most phones. The alarm rings only when no order comes for one hour. But people with a laptop still sent two or three in each hour, so the alarm said nothing.
+On a normal Monday, Adam has a hundred online orders by noon. Today he has fourteen. His shelves are full, but since seven in the morning, his online shop says of most tools: sold out. The alarm rings only when no order comes for one hour. But a few tools still sold, two or three in each hour, so the alarm said nothing.
 
 - **Claim:** Normal is different for each hour of the week. So compare an hour with the same hour of the last weeks.
 - **Picture:** cu6-shop. Fits as it is: he reads his phone. The drawers with small parts are what he sells online too.
-- **Signs:** "100 orders at noon" and "14, and no alarm"
+- **Signs:** "100 orders by noon" and "14, and no alarm"
 - **Behind the scene:** A water gauge in a harbour, straight from the front, with exact marks. A pale blue curve shows the usual water: high at noon, low at night. One fixed line is painted at the bottom. The water of today stands far below the curve, but over the painted line. Red: the empty space between the curve and the water. Cure: The painted line is gone. A green band goes up and down with the usual water. The water of today is under the band, and a green bell hangs there.
 - **Comparison:** A baker knows how many rolls a normal Saturday needs, and how many a normal Tuesday. Forty rolls at ten are good on Tuesday and strange on Saturday.
 - **Example through the film:** The file orders.csv with twelve weeks of Nailbox. Eight weeks teach what is normal, and four weeks test it. The Monday of the fault is in the last one.
 - **Promise:** In this video, you calculate what is normal for each hour, and you see where this method fails.
-- **Weak point:** The orders are example data, so the shape is cleaner than in real life. A test in the browser before the release can also find a dead button; the film says it in "simpler". Adam also stands in d20, where his orders were gone too, so the sentences must sound different.
+- **Weak point:** The orders are example data, so the shape is cleaner than in real life. A check of the stock list (is it much shorter than yesterday?) can also find this fault; the film says it in "simpler". Adam also stands in d20, where his orders were gone too, so the sentences must sound different.
 
 ### An AI assistant for the night alarm (d70)
 

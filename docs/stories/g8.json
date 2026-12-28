@@ -5,14 +5,14 @@
   "claim": "Move the copies away before you touch the machine, and tell the cluster how many copies must always run.",
   "picture": "cu1-cafe",
   "person": "Laura, a guest in a café, with her phone",
-  "picture_note": "Fits as it is. The empty cup says that she has finished and wants to go.",
+  "picture_note": "Fits as it is. The empty cup says that she waited for her lunch break.",
   "app": "Tabletop, an app to order and pay at the table in cafés",
-  "problem": "The cup is empty, and Laura wants to pay in the app Tabletop and catch her train. For six minutes, each try ends with an error, and the train leaves without her. In three hundred other cafés, nobody can pay either. The team updated one machine of its cluster at noon. Two copies of the payment app exist for this case, but both stood on this one machine.",
+  "problem": "The cup is empty, and Laura orders her lunch in the app Tabletop. For six minutes, each try ends with an error, and then her break is too short to eat. In three hundred other cafés, the kitchens get no orders either. The team updated one machine of its cluster at noon. Two copies of the order app exist for this case, but both stood on this one machine.",
   "why_silent": "At the last update, both copies moved to the same machine, and Kubernetes does not move them apart again by itself. Two copies ran, all checks were green, and nobody looked at the machine names.",
   "form": "panel",
-  "panel": "A basket on a table with two eggs in it: payment one and payment two. A hand lifts the basket away. A second basket beside it is empty. The lifted basket is red.",
+  "panel": "A basket on a table with two eggs in it: order app one and order app two. A hand lifts the basket away. A second basket beside it is empty. The lifted basket is red.",
   "cure": "Two baskets with one egg each. One basket is lifted, and the egg in the other one stays on the table, in green.",
-  "expected": "Paid in time",
+  "expected": "Lunch in the break",
   "wrong": "Six minutes closed",
   "promise": "In this video, you spread the copies, say how many must always run, and empty a machine with no pause.",
   "comparison": {
@@ -50,7 +50,7 @@
   ],
   "map": null,
   "steps": [
-   "The empty cup: Laura cannot pay for six minutes, and the train leaves.",
+   "The empty cup: Laura cannot order for six minutes, and her break is over.",
    "Nina reads the proof: kubectl get pods -o wide shows both new copies with the same start time. Before noon, both stood on one machine, worker.",
    "The hotel: close the floor for new guests, let the guests move, then paint. One night porter always stays at work.",
    "Why were both on one machine? At the last update, worker2 was empty for some minutes. The copies went to worker and stayed there.",
@@ -58,7 +58,7 @@
    "What is drain? It closes the machine and then asks each Pod to leave. This request is an eviction.",
    "Nina repeats noon in a test cluster: with no rule, drain sends both copies away at the same time. A counter shows the seconds with no answer.",
    "What is a spread rule? Some lines in the Deployment: put the copies on different machines. It works only when a Pod starts, so she restarts the app one time.",
-   "What is a disruption budget? A small file: at least one payment copy must be ready at each moment.",
+   "What is a disruption budget? A small file: at least one copy of the order app must be ready at each moment.",
    "Both copies stand on one machine again, now with the rule. The first one leaves, and the cluster refuses the second one.",
    "Does drain stop? No. It says: cannot evict, will retry after 5s. It tries again until the new copy is ready, and then the second one leaves.",
    "The trap: two copies, and a rule that two must run. Drain waits with no end, because its time limit is zero, which means none. Nina adds --timeout=60s.",
@@ -66,19 +66,19 @@
    "What is version skew? The control plane gets the new version first. A machine may be up to three minor versions older, but never newer.",
    "What is an API version? Each file says it in line one. A new cluster can refuse an old one.",
    "Nina looks before the update: an old file with policy/v1beta1 gets the answer no matches. She writes policy/v1, and the file works.",
-   "The full job: drain the old machine, take it out, and let the copies start on the new machine with the new version. The counter shows no failed payment.",
+   "The full job: drain the old machine, take it out, and let the copies start on the new machine with the new version. The counter shows no failed order.",
    "When is it enough? For a tool that may be away for ten minutes, one copy and a message to the team are enough.",
    "Dos and don'ts: look at the machine names, one machine at a time, a readiness check first, a time limit for drain.",
-   "The café again: the basket is lifted, and Laura pays and gets her train. Your turn."
+   "The café again: the basket is lifted, and Laura orders and gets her lunch. Your turn."
   ],
-  "thread": "The two payment copies of Tabletop: both on one machine, both away at noon, then spread, protected by a rule, and moved with no failed payment.",
+  "thread": "The two copies of the order app of Tabletop: both on one machine, both away at noon, then spread, protected by a rule, and moved with no failed order.",
   "typed": [
    "kubectl get pods -o wide",
    "kubectl drain dfz-d78-worker --ignore-daemonsets --timeout=60s",
    "kubectl uncordon dfz-d78-worker"
   ],
   "chapters": [
-   "Six minutes with no payment",
+   "Six minutes with no order",
    "Close and empty a machine",
    "Spread the copies",
    "One must always run",
@@ -87,10 +87,10 @@
    "Update with no pause",
    "When, dos and don'ts"
   ],
-  "measure": "A new kind cluster of its own, for example dfz-d78: control plane v1.37, two workers v1.36, one empty worker v1.37 (kind takes an image for each node). A small payment app with a readiness check and a slow start, and a program that pays each second. Record: both copies on one machine after drain and uncordon of worker2; drain with no budget and the seconds with no answer; drain with minAvailable 1, its message and its time; drain with minAvailable 2 and --timeout=60s; the refused file with policy/v1beta1; the metric apiserver_requested_deprecated_apis. Read, not run: the text will retry after and the 5 seconds stand in the source of kubectl, and kubectl 1.34 on this Mac says --timeout=0s, zero means infinite.",
+  "measure": "A new kind cluster of its own, for example dfz-d78: control plane v1.37, two workers v1.36, one empty worker v1.37 (kind takes an image for each node). A small order app with a readiness check and a slow start, and a program that orders each second. Record: both copies on one machine after drain and uncordon of worker2; drain with no budget and the seconds with no answer; drain with minAvailable 1, its message and its time; drain with minAvailable 2 and --timeout=60s; the refused file with policy/v1beta1; the metric apiserver_requested_deprecated_apis. Read, not run: the text will retry after and the 5 seconds stand in the source of kubectl, and kubectl 1.34 on this Mac says --timeout=0s, zero means infinite.",
   "simpler": "A tool for the team at night needs one copy and a message: away from two until ten past two.",
   "today": "Run kubectl get pods -o wide, and look for an app that has all its copies on one machine.",
-  "changed": "The shop is now Tabletop, because the neighbour film already has the sentence that nobody can pay in Bookshop. The reason for the two copies on one machine is new: Kubernetes by itself tries to spread them, but it does not move them back after an update.",
+  "changed": "The shop is now Tabletop, because the neighbour film already has the sentence that nobody can pay in Bookshop. The reason for the two copies on one machine is new: Kubernetes by itself tries to spread them, but it does not move them back after an update. Fresh reader: Laura cannot order, where before she could not pay. Payments fail in d46, the film before, and in d40, and a train left in d40 and d57 too.",
   "risk": "Kind does not update a machine in place. The film replaces an old machine with a new one, and it must say so. The six minutes are an example: they need a large image and a slow start. A strict spread rule (DoNotSchedule) can keep the new copy out, because the closed machine still counts. Test this, or use ScheduleAnyway.",
   "goal": "The reader can empty and replace a machine of a cluster while customers use it, and can explain why drain sometimes waits.",
   "after": [
@@ -224,30 +224,30 @@
   "claim": "Send a crowd before the real crowd comes, and find the first part that is full.",
   "picture": "cu4-bus",
   "person": "Felix, a customer, at a bus stop in the rain",
-  "picture_note": "Fits as it is. He waits for the bus and for the start of the sale.",
+  "picture_note": "Fits as it is: it rains, and he has his phone. The rain is the reason for the crowd.",
   "app": "Ticketline, a shop for concert tickets",
-  "problem": "At ten, the ticket sale of a famous band begins, and Felix has his phone ready. One minute later, the page is dead for him and for 20,000 other people. At half past ten, the band says sorry and stops the sale. The team did test this page. In the test, one person bought one ticket, and it took less than a second.",
-  "why_silent": "With one person, no part of the shop is ever full. During the sale, the processor was almost free, so the usual picture on the dashboard looked calm.",
+  "problem": "Rain falls, so the big concert of tonight moves from the park into a hall. Each guest must change the ticket in the app, and Felix does this at the bus stop. In the same minute, 20,000 other people do it too, and the page is dead for all. The first song begins, and Felix still has a ticket for the wrong place. The team did test this page: one person changed one ticket, in less than a second.",
+  "why_silent": "With one person, no part of the shop is ever full. In the bad minute, the processor was almost free, so the usual picture on the dashboard looked calm.",
   "form": "panel",
   "panel": "The ice on a lake, seen from the side, with its thickness as a ruler. One person stands on it, and all is well. At the shore, a long crowd waits. A crack under the crowd is red.",
   "cure": "The same ice with weights on it that the team put there first. A mark says how much it holds, in green, and the crowd stays below the mark.",
-  "expected": "Two tickets",
+  "expected": "A ticket for tonight",
   "wrong": "A dead page",
   "promise": "In this video, you make a crowd with k6, find the point where the shop breaks, and repair the first full part.",
   "comparison": {
-   "picture": "A new bridge gets twenty full trucks before the first car may use it.",
+   "picture": "A new grandstand gets a heavy sack on each seat before the first visitor may sit there.",
    "pairs": [
     [
      "The load test",
-     "The twenty full trucks"
+     "The sacks on all seats"
     ],
     [
-     "The number of buyers in each second",
-     "The number of trucks on the bridge"
+     "The number of guests in each second",
+     "The number of sacks"
     ],
     [
      "The slowest answers",
-     "How far the bridge bends"
+     "How far the stand bends"
     ],
     [
      "The limit that you write down before",
@@ -258,7 +258,7 @@
      "The one beam that bends first"
     ]
    ],
-   "breaks": "A bridge stays in place while the engineers test it. A test against the live shop can stop the live shop, so use a copy."
+   "breaks": "Sacks sit still, and guests come and go in each second. And the stand is empty during the test: a test against the live shop can stop it, so use a copy."
   },
   "developer": "Ingrid, head of operations at Ticketline",
   "words": [
@@ -272,48 +272,48 @@
   ],
   "map": null,
   "steps": [
-   "The bus stop: ten o'clock, one minute past ten, and a dead page.",
-   "Ingrid reads the test of last week: one person, one ticket, all green. It answered a different question.",
-   "The bridge: twenty trucks first, a mark for the bend, and then the cars.",
-   "What does the real crowd do? 20,000 people in one minute are about 333 new buyers in each second.",
-   "Her laptop plays one tenth: a copy of the shop with one tenth of its connections, and 33 buyers in each second.",
-   "What is a load test? A program that acts like many customers. Ingrid takes k6 and writes one buyer: open, choose, pay.",
-   "What is a virtual user? One buyer in the program. If 50 of them each wait for the answer, a slow shop gets fewer orders. The test is too kind.",
-   "What is an arrival rate? New buyers come each second, also when the shop is slow. Real people do this too.",
+   "The bus stop: the message about the hall, one minute, and a dead page.",
+   "Ingrid reads the test of last week: one person, one changed ticket, all green. It answered a different question.",
+   "The grandstand: sacks on all seats first, a mark for the bend, and then the visitors.",
+   "What does the real crowd do? Each guest gets the message at the same time. 20,000 people in one minute are about 333 new guests in each second.",
+   "Her laptop plays one tenth: a copy of the shop with one tenth of its connections, and 33 guests in each second.",
+   "What is a load test? A program that acts like many customers. Ingrid takes k6 and writes one guest: open, choose a seat, get the new ticket.",
+   "What is a virtual user? One guest in the program. If 50 of them each wait for the answer, a slow shop gets fewer requests. The test is too kind.",
+   "What is an arrival rate? New guests come each second, also when the shop is slow. Real people do this too.",
    "What is the 95 percent line? 95 of 100 answers are faster than this number. The average hides the people who wait.",
    "What is a threshold? The limit that she writes down first: 95 percent under one second, and fewer than one percent errors.",
-   "First run: 1, then 10, 20 and 33 buyers in each second. Up to about 20, all is well. Then the time goes up like a wall.",
+   "First run: 1, then 10, 20 and 33 guests in each second. Up to about 20, all is well. Then the time goes up like a wall.",
    "Which part is full? Processor: almost free. Memory: free. Database: almost no work. Then why do all wait?",
-   "What is a connection pool? The shop has four lines to the database. Each buyer keeps one line for 0.2 seconds.",
-   "The sum: four lines, and 0.2 seconds for each buyer, give 20 buyers in each second. This is the wall in the picture.",
-   "More copies of the shop? They bring more lines, but the database allows only a certain number. First look at why each buyer keeps the line so long.",
-   "The shop keeps the line while it waits for the payment company. Ingrid holds the seat, gives the line back, waits, and then writes the order.",
+   "What is a connection pool? The shop has four lines to the database. Each guest keeps one line for 0.2 seconds.",
+   "The sum: four lines, and 0.2 seconds for each guest, give 20 guests in each second. This is the wall in the picture.",
+   "More copies of the shop? They bring more lines, but the database allows only a certain number. First look at why each guest keeps the line so long.",
+   "The shop keeps the line while it waits for the door system of the hall, which makes the new code. Ingrid holds the seat, gives the line back, waits, and then writes the ticket.",
    "Second run, same load: the limits hold. She goes on until the next part is full, and writes this number down.",
    "The threshold goes into the pipeline: if it fails, k6 ends with an error, and the pipeline stops.",
    "When is it enough? For an app with ten users, one run with thirty is enough. Never test the system of others without a yes.",
-   "Dos and don'ts: a copy and not the live shop, one change for each run, a limit before the run. Ten o'clock again, and your turn."
+   "Dos and don'ts: a copy and not the live shop, one change for each run, a limit before the run. The rain again: Felix has his ticket. Your turn."
   ],
-  "thread": "One buyer of Ticketline: written one time in k6, sent 33 times in each second, stopped at the four lines to the database, and sent again after the repair.",
+  "thread": "One guest of Ticketline: written one time in k6, sent 33 times in each second, stopped at the four lines to the database, and sent again after the repair.",
   "typed": [
    "docker compose up -d shop",
-   "docker compose run --rm k6 run /load/sale.js",
+   "docker compose run --rm k6 run /load/swap.js",
    "docker compose exec db psql -U shop -c 'select state, count(*) from pg_stat_activity group by state'"
   ],
   "chapters": [
    "One person is no crowd",
    "Count the real crowd",
-   "Write one buyer",
-   "Buyers who do not wait",
+   "Write one guest",
+   "Guests who do not wait",
    "Find the wall",
    "Name the full part",
    "Repair and test again",
    "When, dos and don'ts"
   ],
-  "measure": "A new lab folder with Docker Compose: postgres:18, a small Python shop with a pool of four connections and a payment stand-in of about 0.2 seconds, and k6 with the executor ramping-arrival-rate. The image grafana/k6 starts on this Mac (k6 v2.4.0, 71 MB). Record: requests, p95, errors and dropped iterations at 1, 10, 20, 33 and 50 buyers in each second, the waiting time for a line, the processor of each container, before and after the repair, and the exit code of k6. Show also the same shop with constant-vus, where the wall is hard to see. Pin the version of the image.",
-  "simpler": "For a small app: 30 buyers in each second for one minute, one time before the launch.",
+  "measure": "A new lab folder with Docker Compose: postgres:18, a small Python shop with a pool of four connections and a stand-in for the door system of the hall of about 0.2 seconds, and k6 with the executor ramping-arrival-rate. The image grafana/k6 starts on this Mac (k6 v2.4.0, 71 MB). Record: requests, p95, errors and dropped iterations at 1, 10, 20, 33 and 50 guests in each second, the waiting time for a line, the processor of each container, before and after the repair, and the exit code of k6. Show also the same shop with constant-vus, where the wall is hard to see. Pin the version of the image.",
+  "simpler": "For a small app: 30 guests in each second for one minute, one time before the launch.",
   "today": "Write down one number: how many customers come in the busiest minute of your app?",
-  "changed": "The first full part is now a definite one: the lines to the database. The processor stays almost free, so more copies of the shop do not solve it, which keeps this film away from the lesson about health, limits and more copies.",
-  "risk": "20 buyers in each second is a calculation (four divided by 0.2), not a run. k6, shop and database share one laptop, so k6 itself can become the first full part: look at its processor and its dropped iterations. The sale of signed books at ten in another film is a similar scene.",
+  "changed": "The first full part is now a definite one: the lines to the database. The processor stays almost free, so more copies of the shop do not solve it, which keeps this film away from the lesson about health, limits and more copies. Fresh reader: the sale at ten was the opening of d43 almost word for word, and d82 had an offer at eight. Now rain moves a concert, and all guests change their ticket at the same time. This fits the picture better. The numbers and the first full part stay. The bridge is a grandstand now, because d40 and d30 have bridges.",
+  "risk": "20 guests in each second is a calculation (four divided by 0.2), not a run. k6, shop and database share one laptop, so k6 itself can become the first full part: look at its processor and its dropped iterations. That all 20,000 come in one minute is the worst case, and the film says so.",
   "goal": "The reader can write a load test with a real arrival rate, find where an app breaks, and name the first full part.",
   "after": [
    "d21",
@@ -333,12 +333,12 @@
   "claim": "Give a program only the rights that it used, so that a typing error can break only a little.",
   "picture": "victor-office",
   "person": "Victor, engineer at Bookshop, at his desk with a view of the harbour",
-  "picture_note": "Fits as it is. The laptop shows an empty list of backups.",
+  "picture_note": "Fits as it is. The laptop shows an empty list of invoices.",
   "app": "Bookshop",
-  "problem": "Every night, a small script of Victor counts the backup files of Bookshop. At the end, it deletes its own list, and only this list. Last night, it deleted all backups of a full year. One letter in the name of a folder was wrong, so the script told the cloud: delete everything here. And the cloud did it, because the role of the script may do everything.",
+  "problem": "Every night, a small script of Victor counts the invoices of Bookshop in the cloud. At the end, it deletes its own list, and only this list. Yesterday he changed one line, and one letter in the name of a folder was wrong. So in the night, the script told the cloud: delete everything here. And the cloud did it, because the role of the script may do everything. The invoices of a full year are gone.",
   "why_silent": "A shell script does not stop at a name that it does not know: it reads it as empty text. The role with all rights worked from the first day, so nobody had a reason to look at it.",
   "form": "panel",
-  "panel": "A remote control with one hundred buttons in exact rows. Small labels: count, read, delete, users, servers. One button has a mark: the script needs this. The button delete all is red.",
+  "panel": "A remote control with one hundred buttons in exact rows. Small labels: count, read, delete, users, servers. Three buttons have a mark: the script needs these. The button delete all is red.",
   "cure": "The same remote control with a cover. Only three buttons are free, in green: list, write a list, delete a list.",
   "expected": "One list deleted",
   "wrong": "A year deleted",
@@ -382,8 +382,8 @@
   ],
   "map": null,
   "steps": [
-   "The morning: the list of backups is empty, and the script says that all is well.",
-   "Victor reads the script: LIST_DIR in line two, LISTDIR in line nine. The second name is empty, so the path ends after the name of the bucket.",
+   "The morning: the list of invoices is empty, and the script says that all is well.",
+   "Victor reads the script: LIST_DIR in line two, and since yesterday LISTDIR in line nine. The second name is empty, so the path ends after the name of the bucket.",
    "Two faults come together: one wrong letter, and a role with all rights. He can write a new wrong letter each day, so he begins with the role.",
    "The prescription: who, which medicine, how much, until when.",
    "What is a policy? A text with statements. Victor opens the one of the script: Action star, Resource star. (moto)",
@@ -394,20 +394,20 @@
    "What did the role really use? One normal night in the request log of the stand-in: list the bucket, write one list, delete one list. (moto)",
    "In a real account, the page of the role shows the last use of each service. It has no single S3 file actions: a trail with data events shows them. (documentation)",
    "Victor writes the new policy: two statements, three actions, and the exact paths. (moto)",
-   "He runs the same script with the same wrong letter. The list goes, each backup stays, and the answer is AccessDenied. (moto)",
+   "He runs the same script with the same wrong letter. The list goes, each invoice stays, and the answer is AccessDenied. (moto)",
    "The script ends with exit code 1, so the job is red in the morning. Now somebody sees it.",
    "He also repairs the script: set -u stops at an unknown name.",
-   "A second wall: an explicit deny for the backups, and versions in the bucket. With versions, a normal delete only hides a file. (moto and documentation)",
+   "A second wall: an explicit deny for the invoices, and versions in the bucket. With versions, a normal delete only hides a file. (moto and documentation)",
    "How do you cut a role that is in use? Look at 90 days, also at the end of a month, take away one part, and wait.",
    "When is a wide role right? In a test account with no real data, for one day.",
    "Dos and don'ts: one role for each job, exact names, no star with delete, look one time each quarter.",
    "The remote control with three buttons, and your turn."
   ],
-  "thread": "The counting script with the wrong letter: with all rights it empties the bucket, and with three rights the same run cannot touch one backup.",
+  "thread": "The counting script with the wrong letter: with all rights it empties the bucket, and with three rights the same run cannot touch one invoice.",
   "typed": [
-   "./count-backups.sh",
+   "./count-invoices.sh",
    "aws iam put-role-policy --role-name counter --policy-name counter --policy-document file://counter.json",
-   "aws s3 ls s3://bookshop-backup --recursive"
+   "aws s3 ls s3://bookshop-invoices --recursive"
   ],
   "chapters": [
    "One wrong letter",
@@ -418,10 +418,10 @@
    "A second wall",
    "When, dos and don'ts"
   ],
-  "measure": "Tried now with moto 5.2.7 and the AWS command on this Mac: with all rights, the wrong name deletes all files (exit 0). With the narrow policy, only the file under lists/ goes, each backup gives AccessDenied, and the exit code is 1. Moto tests rights only if it is switched on: INITIAL_NO_AUTH_ACTION_COUNT is the number of free calls before the tests begin. An explicit deny on backup files also worked. Moto does not test a condition for S3, and it has no policy simulator and no last accessed information. For the lab: build the real script, count the free calls, or switch the test on after the setup. The page of the last use comes only from the documentation, and the film draws no invented screen of it.",
+  "measure": "Tried now with moto 5.2.7 and the AWS command on this Mac: with all rights, the wrong name deletes all files (exit 0). With the narrow policy, only the file under lists/ goes, each invoice gives AccessDenied, and the exit code is 1. Moto tests rights only if it is switched on: INITIAL_NO_AUTH_ACTION_COUNT is the number of free calls before the tests begin. An explicit deny on invoice files also worked. Moto does not test a condition for S3, and it has no policy simulator and no last accessed information. For the lab: build the real script, count the free calls, or switch the test on after the setup. The page of the last use comes only from the documentation, and the film draws no invented screen of it. The trial used backup files with other names; the behaviour is the same.",
   "simpler": "For one person who learns in an empty test account, a wide role for one day is enough.",
   "today": "Look for a policy with a star at Action and a star at Resource, and write down which program uses it.",
-  "changed": "A script that only counts cannot delete a file. So it now writes a list and deletes this list at the end. The typing error is in the name of the folder.",
+  "changed": "A script that only counts cannot delete a file. So it now writes a list and deletes this list at the end. The typing error is in the name of the folder. Fresh reader: the files are invoices and not backups, because d07 already begins with an empty backup folder and d74 is about a backup. The wrong letter came yesterday: with an old fault, the first night deletes all.",
   "risk": "The empty name in a delete command is known to many shell users, and set -u or a review can stop it. The film must say this and still begin with the role. The lesson on deleting files in the shell has a similar fault: use other words there.",
   "goal": "The reader can read a policy, test it, and cut the rights of a role to the actions and paths that it used.",
   "after": [
@@ -447,8 +447,8 @@
   "person": "Kate, engineer on call for the Teashop, in a park, with her phone",
   "picture_note": "Fits as it is. It is Sunday, and she is on call.",
   "app": "Teashop, an online shop for tea",
-  "problem": "In the park, Kate gets an alarm: no customer can order at the Teashop. The disk of the database server is dead. The team runs this database by itself, because this looked cheaper. Now somebody must build a new server, but nobody ever did this step. Kate needs five hours, and it is the best Sunday of the year for the shop.",
-  "why_silent": "For three years, the server ran with no fault. The price list showed the cost of the server, but nobody wrote down the work for it: who builds a new one, and how?",
+  "problem": "In the park, Kate gets an alarm: no customer can order at the Teashop. The disk of the database server is dead. The team runs a second copy of the database by itself, and it stands ready. But nobody ever changed to this copy. The guide has one line: ask Peter, and Peter sits in a plane for five hours. So the shop sells nothing, on its best Sunday of the year.",
+  "why_silent": "For three years, the server ran with no fault. The price list showed the cost of the two servers, but nobody wrote down the work for them: who changes to the second copy, and how?",
   "form": "panel",
   "panel": "A large house plant with a card on a string. The card has three questions: who gives water, who cuts, who comes on Sunday? All three lines are empty and red.",
   "cure": "The same plant with names on the card, in green. Water: the cloud. Sunday: the cloud. Cut: Kate.",
@@ -493,8 +493,8 @@
   ],
   "map": null,
   "steps": [
-   "The park: the shop is down, the disk is dead, and nobody ever built a new server.",
-   "Five hours in a list: new machine, system, Postgres, backup, users, address, test. How many of these lines are about tea?",
+   "The park: the disk is dead, the second copy is ready, and nobody knows how to change to it.",
+   "Kate does not guess: with two live databases, the orders go into both. She lists the work: machine, system, updates, backup, second copy, the change to it. How many of these lines are about tea?",
    "The laundry: it washes and repairs, and the restaurant decides who gets what.",
    "What is a managed database? A real Postgres on a machine of the cloud. You get an address, and no way into the machine. (documentation)",
    "Kate writes it as code: Postgres, a small size, 20 GB, private. terraform plan shows one new database. (moto)",
@@ -532,8 +532,8 @@
   "measure": "Tried now with moto 5.2.7: it creates the database, stores the second zone and seven days, and refuses to delete a protected database. It starts no Postgres, and it is ready at once, so it shows only the settings and never a real failover. Not run: Terraform against moto for RDS (the images of Terraform and postgres:18 are on this Mac), and two Postgres containers with streaming replication, the stop, pg_promote and the seconds until an order works again. Do not use these seconds as a number of AWS. Test what terraform plan shows for backup_retention_period with no value: its documentation says 0. Look up on the day of the film: the price with and without a second zone.",
   "simpler": "For a test or a small tool, one Postgres in a container with a tested backup is enough.",
   "today": "Write a card for your database: who updates it, who restores it, and who comes on Sunday?",
-  "changed": "The opening says exactly what costs the five hours: a new server that nobody ever built. The lost data stays out, because it belongs to the lesson about backups.",
-  "risk": "This is the weakest of the group in proof: the failover of the cloud comes only from the documentation, and moto gives only settings back. The film must keep the three signs moto, stand-in and documentation on the screen. The two minutes of the sign are true only if the app connects again.",
+  "changed": "The opening says exactly what costs the five hours: a second copy that nobody ever changed to. The lost data stays out, because it belongs to the lesson about backups. Fresh reader: d31 has the same shop, a dead server and a new server that nobody can build. So now a second copy exists, and only the change to it is missing. This is also what the standby and the failover of the cloud do later in the film.",
+  "risk": "This is the weakest of the group in proof: the failover of the cloud comes only from the documentation, and moto gives only settings back. The film must keep the three signs moto, stand-in and documentation on the screen. The two minutes of the sign are true only if the app connects again. An engineer who knows Postgres can promote the copy in minutes, so the film must say why Kate waits: she cannot be sure that the first server stays off.",
   "goal": "The reader can describe a managed database in code, and can say for each task if the cloud or the team does it.",
   "after": [
    "d12",
@@ -557,15 +557,15 @@
   "claim": "Put work that can wait into a queue, and make sure that the same message two times does no harm.",
   "picture": "cu11-post",
   "person": "Ingrid, a customer of the Teashop, at the counter of a post office",
-  "picture_note": "Fits as it is. She sends a parcel and orders tea while she waits.",
+  "picture_note": "Fits as it is. She stands at the counter and gets her parcels, and the phone shows the two orders.",
   "app": "Teashop, an online shop for tea",
-  "problem": "Ingrid orders tea for 89 euros, and the shop says: an error happened, please try again. She tries again, and now it works. In the evening, she sees two payments of 89 euros. The first order was good: the money was paid, and the tea was reserved. Only the small program for the email was down, and the shop called this an error.",
+  "problem": "At the post office, Ingrid gets two parcels from the Teashop, and she wanted only one. When she ordered the tea for 89 euros, the shop said: an error happened, please try again. So she tried again, and it worked. But the first order was good too: it was paid, and the tea was sent. Only the small program for the email was down, and the shop called this an error.",
   "why_silent": "In each test, the email program was up. In the code, the email is only the last line of the order, so nobody asked what happens when this line fails.",
   "form": "panel",
   "panel": "A row of people who pass a full bucket: pay, reserve, email. The place of the third person is empty, and the water falls on the floor. The puddle and the empty place are red.",
   "cure": "At the third place stands a table with full buckets in a row. The person comes back later and takes them one by one, in green.",
-  "expected": "Paid one time",
-  "wrong": "Paid two times",
+  "expected": "One parcel",
+  "wrong": "Two parcels, two payments",
   "promise": "In this video, you put a queue behind the order, let a function do the email, and handle a message that comes twice.",
   "comparison": {
    "picture": "The rail in a kitchen. The waiter hangs up a slip and goes back to the guests. The cook takes the slip when he is free.",
@@ -605,7 +605,7 @@
   ],
   "map": null,
   "steps": [
-   "The post office: one order, two payments of 89 euros.",
+   "The post office: one wish, two parcels, two payments of 89 euros.",
    "Peter reads the log: payment good, tea reserved, email failed, answer 500. The last small step broke the full order.",
    "Which steps must be ready before the customer gets an answer? Payment and order. The email can wait.",
    "The kitchen rail: the waiter does not wait for the cook.",
@@ -623,7 +623,7 @@
    "What is a dead-letter queue? A message with a broken address fails three times and goes to a side place. An alarm looks at this place. (moto)",
    "In the cloud: the hidden time is at least six times the time limit of the function, and five tries are better than three. (documentation)",
    "When is no queue necessary? If the customer needs the result now, or if one program does all in a second.",
-   "Dos and don'ts: a number in each message, an alarm for old messages, no large files in a message. One payment, one email, and your turn."
+   "Dos and don'ts: a number in each message, an alarm for old messages, no large files in a message. One parcel, one payment, one email, and your turn."
   ],
   "thread": "Order 4711 of Ingrid: the email breaks it, then it waits in the queue, comes two times, and still makes one payment and one email.",
   "typed": [
@@ -632,7 +632,7 @@
    "aws sqs receive-message --queue-url $EMAILS --message-system-attribute-names ApproximateReceiveCount"
   ],
   "chapters": [
-   "Paid two times",
+   "Two parcels",
    "What can wait?",
    "Put a queue between",
    "A function does the work",
@@ -643,7 +643,7 @@
   "measure": "Tried now with moto 5.2.7: a message that nobody deletes is hidden for the set time and then comes back. With three allowed tries, it goes to the dead-letter queue after the third one. Moto can run a real function only in a container of its own, so the lab takes a small Python program for this part and says so. Still to write and run: order.py with the direct call and the 500, worker.py, the stop between email and delete, the table of sent numbers (SQLite), and a mail stand-in that only writes a line. Check the option --message-system-attribute-names with the installed AWS command.",
   "simpler": "For a small shop: save the order first, answer, and send open emails with a script each five minutes.",
   "today": "Find one request in your app that calls a second program, and ask: what does the customer see if that program is down?",
-  "changed": "The payment was good before the email failed, and the shop still said error. This makes the second payment true. The film also repairs the payment itself, because a queue for the email alone does not stop a second click.",
+  "changed": "The payment was good before the email failed, and the shop still said error. This makes the second payment true. The film also repairs the payment itself, because a queue for the email alone does not stop a second click. Fresh reader: the opening shows two parcels at the counter and not first the two payments, because Carl in d55 finds his ticket two times on his account, and d09 has customers who pay two times. It also fits the picture. The payment stays in the film.",
   "risk": "A strong payment page already gives each order one number, and then the second payment cannot happen. The film must show that this page did not do it. The function of the cloud is only a stand-in here, so its start time and its price come from the documentation.",
   "goal": "The reader can put a queue between two programs, and can write a worker that does no harm when a message comes twice.",
   "after": [
@@ -666,14 +666,14 @@
   "claim": "More copies need more machines, and a machine needs minutes, so keep a little free space ready.",
   "picture": "cu3-market",
   "person": "Sarah, a customer of the online bookshop Bookshop, in a supermarket",
-  "picture_note": "Fits as it is. She holds the basket and looks at the phone at eight o'clock.",
+  "picture_note": "Fits as it is. She holds the basket and looks at the phone, because she needs the list for her dinner.",
   "app": "Bookshop",
-  "problem": "The offer starts at eight: all cookbooks for half the price, for the first five hundred customers. Sarah opens Bookshop between two shelves, and the page does not load. Bookshop saw the crowd and ordered twenty more copies of the app. But all machines are full, so the twenty copies wait. A new machine comes after four minutes, and then the offer is over.",
+  "problem": "A cook on the radio in the supermarket says: the recipe for tonight is in the Bookshop app. It is eight o'clock, and Sarah opens the app between two shelves, but the page does not load. Bookshop saw the crowd and ordered twenty more copies of the app. But all machines are full, so the twenty copies wait. A new machine comes after four minutes, and then Sarah and most others are gone.",
   "why_silent": "On normal days, the crowd grows slowly, and four minutes hurt nobody. A copy that waits is no error for Kubernetes: it has the state Pending, and no alarm looks at it.",
   "form": "panel",
   "panel": "A car park from the side with four levels, all full. Twenty cars wait at the barrier. Above, the fifth level is only a frame with a sign: ready in four minutes. The waiting cars are red.",
   "cure": "The same car park. Level five is ready, and some places on it are always free. The cars drive in at once, in green.",
-  "expected": "Half the price",
+  "expected": "The recipe opens",
   "wrong": "No free machine",
   "promise": "In this video, you let machines come when copies wait, keep a small reserve, and let empty machines go.",
   "comparison": {
@@ -714,7 +714,7 @@
   ],
   "map": null,
   "steps": [
-   "Eight o'clock in the supermarket: the page does not load, and four minutes later the offer is over.",
+   "Eight o'clock in the supermarket: the recipe does not load, and four minutes later the people are gone.",
    "Sam looks: kubectl get pods shows twenty Pods with the state Pending. The event says: 0/2 nodes are available, insufficient cpu.",
    "Two different things: more Pods and more machines. The first autoscaler did its work in seconds, and then no place was free.",
    "The bus company: passengers, buses, and the time on the way.",
@@ -729,13 +729,13 @@
    "What is a priority? A number. The placeholder has a low one, so it must leave when a real Pod needs the place.",
    "The same crowd again: the real Pods start in seconds. The placeholders wait now, and this orders the next machine. (stand-in: kind)",
    "A trap: with a priority below minus ten, the Cluster Autoscaler orders no machine for a placeholder. Sam takes minus ten. (documentation)",
-   "The offer has a fixed time: so Sam also orders more copies at half past seven.",
+   "The cook speaks each Friday at eight: so Sam also orders more copies at half past seven.",
    "The other side is the night: ten empty machines cost money. After ten minutes without need, the Cluster Autoscaler takes a machine away. (documentation)",
    "It moves the last Pods with the same careful drain. A rule that is too strict keeps the empty machine, and the bill. (stand-in: kind)",
    "When is it enough? With the same load each day, a fixed number of machines is simpler and more quiet.",
    "Dos and don'ts: a request for each Pod, a highest number of machines, an alarm for Pending. Eight o'clock again, and your turn."
   ],
-  "thread": "The twenty copies for the offer at eight: first they wait for a machine, then they take the places of the reserve, and at night their machine goes.",
+  "thread": "The twenty copies for the cook at eight: first they wait for a machine, then they take the places of the reserve, and at night their machine goes.",
   "typed": [
    "kubectl get pods --field-selector status.phase=Pending",
    "kubectl scale deployment/bookshop --replicas=20",
@@ -753,8 +753,8 @@
   "measure": "A new kind cluster of its own, for example dfz-d82: one control plane and three workers. Each kind machine sees the processor of the full laptop, so make the machines small with reserved processor or a low number of Pods in the kubelet settings. Test first how a worker goes away and comes back: delete the node and stop its container, then start the container. If it does not join again, use a closed worker (cordon) and say so. Record: the event of a waiting Pod, the seconds from Pending to Running with and without the reserve, the placeholder that leaves, and the scale down. Nothing of this ran now. The image kindest/node:v1.37.0 is on this Mac.",
   "simpler": "If the load is almost the same each day, two machines more than you need are enough.",
   "today": "Run kubectl get pods -A, and look for the word Pending.",
-  "changed": "The panel is a car park now, because the comparison has buses, and a bus stop in the panel tells the same picture two times. The cost of the night is a step of its own, so the opening has one trouble.",
-  "risk": "The four minutes are an example: a real cloud can be faster or slower. In the lab, a stopped container starts in seconds, so the script must wait on purpose, and the text must say this. The offer at eight looks like the sale at ten in two other films.",
+  "changed": "The panel is a car park now, because the comparison has buses, and a bus stop in the panel tells the same picture two times. The cost of the night is a step of its own, so the opening has one trouble. Fresh reader: the offer for the first customers was too near to d43 (signed books at ten) and to the old opening of d77. Now a cook on the radio sends the crowd.",
+  "risk": "The four minutes are an example: a real cloud can be faster or slower. In the lab, a stopped container starts in seconds, so the script must wait on purpose, and the text must say this. The crowd comes at a fixed time, so a careful team can prepare for it: step 16 says so.",
   "goal": "The reader can explain why a Pod waits for a machine, and can keep a small reserve for a crowd.",
   "after": [
    "d43",
@@ -776,13 +776,13 @@
   "person": "Leo, developer at Teashop, at his desk",
   "picture_note": "Fits as it is. The plan on the wall with boxes and lines is the plan of the accounts.",
   "app": "Teashop, an online shop for tea",
-  "problem": "Leo starts a test script that he used one hundred times. It makes a table with the name customers, tests the shop with it, and deletes the table. This time, his terminal points to the account with the live shop. There, a table customers already exists, with all real customers. The script does not stop, runs its tests, and deletes this table at the end.",
-  "why_silent": "The first step gave an error: the table already exists. The script ignored it, because this often happens after a broken test. Test and production lived in one account, so his rights were good for both.",
+  "problem": "Leo starts a test script that he used one hundred times. It makes a table with the name customers, sets it to the smallest size, and runs its tests. This time, his terminal points to the region of the live shop. There, a table customers already exists, with all real customers. So the script makes this table as small as a test table, and in the evening nobody can sign in.",
+  "why_silent": "The first step gave an error: the table already exists. The script ignored it, because the table often stays from the last test. Test and production lived in one account, so his rights were good for both.",
   "form": "panel",
   "panel": "A ship from the side, cut open. It has no walls inside. One small hole in the room with the sign test, and the water stands in all rooms, also in production. The water is red.",
   "cure": "The same ship with walls between the rooms. The water stays in the room test, and production is dry, in green.",
-  "expected": "Test table deleted",
-  "wrong": "All customers deleted",
+  "expected": "A small test table",
+  "wrong": "Nobody can sign in",
   "promise": "In this video, you split one account, put a rule above production, and collect all logs in one place.",
   "comparison": {
    "picture": "A school. Each class has its own room with a door, and the same three rules hang in each room.",
@@ -842,18 +842,18 @@
   },
   "steps": [
    "The test script, one hundred times good, and one time in the wrong place.",
-   "Leo reads the output again: table already exists, then ten good tests, then the table is gone. (moto)",
-   "In one account and one region, a table name exists only one time. So test and production fought for one name.",
-   "First repair: the script stops at the first error. This helps with this script, but not with the next one.",
+   "Leo reads the output again: table already exists, then the new size, one read in each second, then ten good tests. (moto)",
+   "In one account and one region, a table name exists only one time. Test and production had two regions, and only one setting in the terminal stood between them.",
+   "First repair: the script looks at the region before it begins. This helps with this script, but not with the next one.",
    "The ship and its walls: a hole is a small thing if the water stays in one room.",
    "The school: own rooms, own doors, and the same three rules in each room.",
    "What is an account? A closed box with its own names, rights and bill. The same table name can exist in two accounts.",
    "What is an organization? A family of accounts with one account at the top, the management account. No shop runs there. (documentation)",
    "Leo makes three accounts: test, production and logs. (moto)",
-   "He runs the old script in test, with its fault. The table customers in production is still there. (moto)",
+   "He runs the old script in test, with its fault. The table customers in production still has its size. (moto)",
    "But a person can still sign in to the wrong account as an administrator. So production needs a rule from above.",
    "What is an OU? A group of accounts. A rule on the group is good for each account in it. (moto)",
-   "What is a service control policy? It gives no right. It only says what is never possible, here: delete a table. (moto)",
+   "What is a service control policy? It gives no right. It only says what is not possible, here: nobody changes or deletes a table by hand. Only the pipeline may. (moto)",
    "Why does it also stop an administrator? A call needs a yes from each level: the rule above and the policy inside. A deny at one level is the end. (documentation)",
    "Leo calculates it: a small script reads both files and says refused. This is our sum and not an answer of AWS. (stand-in: a small script)",
    "Who can change the rule? Only the account at the top. The rules do not hold for this account, so few people may use it. (documentation)",
@@ -862,7 +862,7 @@
    "When is it enough? For one person and a test project, one account with a budget is enough. The second account comes with the first real customer.",
    "Dos and don'ts: test a rule on one account first, clear colours for production in the terminal, protection for each live table. Your turn."
   ],
-  "thread": "The table customers and the old test script: in one account it deletes the real customers, in two accounts only its own table, and the rule above protects production.",
+  "thread": "The table customers and the old test script: in one account it makes the live table too small, in two accounts it changes only its own table, and the rule above protects production.",
   "typed": [
    "./shop-test.sh",
    "aws organizations create-account --account-name production --email production@example.com",
@@ -878,11 +878,11 @@
    "All logs in one place",
    "When, dos and don'ts"
   ],
-  "measure": "Tried now with moto 5.2.7: the second create-table gives ResourceInUseException, the delete then works, and the list is empty. In two accounts, the delete in the first one leaves the table in the second one. Moto stores the OU, the SCP and an organization trail, but it does not obey the SCP: a delete in the production account still worked. So the refusal of an administrator comes only from the documentation, and from a small script that reads the two policies. Still to write: shop-test.sh with the ignored error, setup.sh with the profiles (sts assume-role into OrganizationAccountAccessRole worked in moto) and would-allow.py. A free test of the real refusal needs a real organization.",
+  "measure": "Tried with moto on 28 December 2026: the second create-table gives ResourceInUseException, and update-table then sets the existing table to 1 read and 1 write in each second. In two accounts, a delete in the first one leaves the table in the second one: run this again with update-table and with two regions. Moto does not slow a table down, so the failed sign-in comes only from the documentation. Moto stores the OU, the SCP and an organization trail, but it does not obey the SCP: a delete in the production account still worked. So the refusal of an administrator comes only from the documentation, and from a small script that reads the two policies. Still to write: shop-test.sh with the ignored error, setup.sh with the profiles (sts assume-role into OrganizationAccountAccessRole worked in moto) and would-allow.py. A free test of the real refusal needs a real organization.",
   "simpler": "One person who learns: one account with a budget is enough, and no real customer data in it.",
   "today": "Look at the name of the account in your terminal before the next command: aws sts get-caller-identity.",
-  "changed": "In one account and one region, two tables cannot have the same name. So the test script does not find a second table: it finds the real one, because it ignores the error of its first step.",
-  "risk": "The most important claim, the refused administrator, has no real output without an account. The film shows the sentence of AWS and our own sum, and says both. A live table can also have deletion protection, which is off by default: the film must name it as the fast first help.",
+  "changed": "In one account and one region, two tables cannot have the same name. So the test script does not find a second table: it finds the real one, because it ignores the error of its first step. Fresh reader: the script does not delete the live table, it makes it too small. The delete was the shock of d03 and d81. The plan also had a fault: with one account and one region, the script hits the live table at its first run. So test and production now stand in two regions of one account.",
+  "risk": "The most important claim, the refused administrator, has no real output without an account. The film shows the sentence of AWS and our own sum, and says both. A live table with auto scaling can get its size back, so the story needs a table with a fixed size. DynamoDB also saves some unused reads for a short time, so the errors come minutes later: this is why Leo does not see them.",
   "goal": "The reader can plan three accounts with one rule above them, and can explain why this rule also stops an administrator.",
   "after": [
    "d13",
@@ -895,7 +895,7 @@
    "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_evaluation.html",
    "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html",
    "https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/benefits-of-using-multiple-aws-accounts.html",
-   "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/WorkingWithTables.Basics.html",
+   "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/provisioned-capacity-mode.html",
    "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html"
   ]
  }

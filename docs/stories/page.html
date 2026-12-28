@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DevOps from Zero: the stories</title>
-<meta name="claude:search" content="The story plans of 67 concept films for a DevOps course. Each one has the opening, the picture of a person, the shape of the panel, the comparison and the steps. The reader marks each story with OK or Change and copies the answers.">
+<meta name="claude:search" content="The story plans of 83 concept films for a DevOps course. The 16 new ones stand first and wait for an answer. Each one has the opening, the picture of a person, the shape of the panel, the comparison and the steps. The reader marks each story with OK or Change and copies the answers.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0F1420);--ink:light-dark(#17233F,#EFEBE2);--text:light-dark(#2B3654,#D5D3CE);--soft:light-dark(#5B6478,#9AA3B6);--tile:light-dark(#F5F3EE,#161D2C);--line:light-dark(#e2dfd8,#2a3348);--accent:light-dark(#F5B400,#FFC533);--on:#17233F;--good:light-dark(#1F6B46,#5CC98B);--gw:light-dark(#E3F1E6,#15301F);--bad:light-dark(#A03A2C,#F2857A);--bw:light-dark(#F8E9E5,#3A1A17)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -39,9 +39,9 @@ textarea{width:100%;min-height:74px;margin-top:10px;padding:10px 12px;border:1px
 </head>
 <body>
 <main>
-<h1>The stories of the films</h1>
-<p class="lead">Each lesson gets one film. A story has a person with a true problem, a drawing with a shape of its own, one comparison, and one example that goes through the full film. All openings use finished pictures, so no credits are necessary.</p>
-<p class="lead">Press <b>OK</b> or <b>Change</b> at a story. Then copy your answers at the bottom and send them in the chat. A story with no mark counts as OK if you say yes to the list.</p>
+<h1>16 new stories wait for your yes</h1>
+<p class="lead">They are about AIOps, live systems, the cloud and security. Each story has a person with a true problem, a drawing with a shape of its own, one comparison, and one example that goes through the full film. The openings use finished pictures a second time, so no credits are necessary.</p>
+<p class="lead">Press <b>OK</b> or <b>Change</b> at a story. Then copy your answers at the bottom and send them in the chat. A story with no mark counts as OK if you say yes to the list. The 67 stories below are approved already.</p>
 <nav id="nav" aria-label="Parts of the course"></nav>
 <div id="list"></div>
 </main>
@@ -57,7 +57,7 @@ function draw(DATA){DATA.forEach((g,gi)=>{const id='g'+gi,h=el('h2','',g.t);h.id
  g.l.forEach(s=>{const c=el('article');c.id=s.id;
   if(s.done){c.append(el('h3','',s.title),el('p','','Made and approved.'));list.append(c);return}
   const top=el('div','top'),im=el('img');im.dataset.p=s.picture;im.alt=text(s.person);im.width=150;im.height=175;
-  const t=el('div');t.append(el('div','id',s.id+' · '+text(s.app)),el('h3','',s.title));top.append(im,t,el('p','prob',s.problem));
+  const t=el('div');t.append(el('div','id',s.id+' · '+(s.place?s.place+' · ':'')+text(s.app)),el('h3','',s.title));top.append(im,t,el('p','prob',s.problem));
   const sg=el('div','signs');sg.append(el('span','g','✓ '+s.expected),el('span','b','✕ '+s.wrong));
   const dl=el('dl');row(dl,'Drawing',text(s.panel)||text(s.form));row(dl,'Comparison',s.comparison&&s.comparison.picture);row(dl,'Through the film',s.thread);row(dl,'You can then',s.promise);
   const d=el('details');d.append(el('summary','','All details'));const d2=el('dl');
@@ -70,7 +70,7 @@ function draw(DATA){DATA.forEach((g,gi)=>{const id='g'+gi,h=el('h2','',g.t);h.id
   const m=el('div','mark'),y=el('button','ok','OK'),n=el('button','no','Change'),ta=el('textarea');ta.placeholder='What must change?';ta.setAttribute('aria-label','What must change in '+s.title);
   const show=()=>{const v=A[s.id]||{};y.setAttribute('aria-pressed',String(v.s==='ok'));n.setAttribute('aria-pressed',String(v.s==='no'));ta.hidden=v.s!=='no';ta.value=v.n||'';count()};
   y.onclick=()=>{A[s.id]=(A[s.id]||{}).s==='ok'?undefined:{s:'ok'};if(!A[s.id])delete A[s.id];show()};n.onclick=()=>{if((A[s.id]||{}).s==='no')delete A[s.id];else A[s.id]={s:'no',n:''};show();if(!ta.hidden)ta.focus()};ta.oninput=()=>{A[s.id]={s:'no',n:ta.value};count()};
-  m.append(y,n);c.append(top,sg,dl,d,m,ta);list.append(c);show();})});if(location.hash){const t=document.getElementById(location.hash.slice(1));t&&t.scrollIntoView()}}
+  m.append(y,n);c.append(top,sg,dl,d);if(!s.yes)c.append(m,ta);list.append(c);if(!s.yes)show();})});if(location.hash){const t=document.getElementById(location.hash.slice(1));t&&t.scrollIntoView()}}
 const load=f=>fetch(f).then(r=>r.json());
 load('stories.json').then(draw).catch(()=>{list.textContent='The stories did not load. Load the page again.'})
  .then(()=>load('pictures.json')).then(P=>{const m=Object.fromEntries(P);for(const i of document.querySelectorAll('img[data-p]')){const u=String(m[i.dataset.p]||'');if(u.startsWith('data:image/'))i.src=u}}).catch(()=>{});

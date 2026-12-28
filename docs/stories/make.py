@@ -60,7 +60,8 @@ from PIL import Image
 for p in {s["picture"] for s in S.values()} & set(PLACES):
     a, b = PLACES[p]["free"]; im = Image.open(PEOPLE / f"places/{p}-2.webp").convert("RGB"); k = im.width / 1280; x0, x1 = (b, 1280) if a == 0 else (0, a); w = x1 - x0
     im = im.crop((int(x0 * k), 0, int(x1 * k), im.height)); r = 360 / im.width; im = im.resize((360, int(im.height * r)), Image.LANCZOS); im.crop((0, 0, 360, min(im.height, 420))).save(OUT / f"img/{p}.webp", quality=70)
-data = [{"t": title, "l": [({"id": i, "done": 1, "title": "Why Kubernetes"} if i == "d38" else S[i]) for i in L if i == "d38" or i in S]} for title, L in order]
+NEW = {f"d{n}" for n in range(69, 85)}      # they wait for the yes of the owner, so they stand first; the others are approved
+data = [{"t": "The 16 new stories", "l": [{**S[i], "place": title} for title, L in order for i in L if i in NEW and i in S]}] + [{"t": title, "l": [({"id": i, "done": 1, "title": "Why Kubernetes"} if i == "d38" else {**S[i], "yes": 1}) for i in L if i not in NEW and (i == "d38" or i in S)]} for title, L in order if any(i not in NEW for i in L)]
 (OUT / "stories.json").write_text("[\n" + ",\n".join(json.dumps(g, ensure_ascii=False) for g in data) + "\n]\n")
 import base64
 (OUT / "pictures.json").write_text("[\n" + ",\n".join(json.dumps([f.stem, "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode()]) for f in sorted((OUT / "img").glob("*.webp"))) + "\n]\n")
