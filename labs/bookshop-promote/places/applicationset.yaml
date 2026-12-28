@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: bookshop
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - place: test
+          - place: prod
+  template:
+    metadata:
+      name: "bookshop-{{.place}}"
+    spec:
+      project: default
+      source:
+        repoURL: http://bookshop-git:8000/bookshop-places.git
+        targetRevision: main
+        path: "overlays/{{.place}}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{.place}}"
+      syncPolicy:
+        automated:
+          enabled: true
+          selfHeal: true

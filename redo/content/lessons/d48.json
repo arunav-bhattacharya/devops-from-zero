@@ -1,0 +1,2238 @@
+{
+ "id": "d48",
+ "format": 2,
+ "title": "From test to production with GitOps",
+ "minutes": 85,
+ "film": "d48-concept",
+ "terminal": {
+  "dir": "bookshop-places",
+  "branch": "main"
+ },
+ "lead": "A team tested version 1.4.2 of its shop for three days. Then somebody built it again with the same name, and production got a program that nobody tested. No tool complained.",
+ "goal": "By the end, you can move one tested image to production with one line in Git, prove it, and go back.",
+ "before": [
+  {
+   "id": "d47",
+   "idea": "Argo CD keeps a cluster equal to a folder in Git. An Application says which folder goes where."
+  },
+  {
+   "id": "d45",
+   "idea": "A base has the lines that all places share. An overlay has the differences of one place."
+  },
+  {
+   "id": "d18",
+   "idea": "A tag is a label at an image, and it can move. A digest comes from the content."
+  }
+ ],
+ "warmup": {
+  "q": "The file of the test and the file of production both say `image: shop:1.4.2`. What do you know for sure?",
+  "options": [
+   "Both places run the same program",
+   "Both files have the same name of an image",
+   "The registry has only one image",
+   "Production is tested"
+  ],
+  "answer": 1,
+  "why": "A name is only a name. Each server can have a different content under it. The part \"A tag can move\" shows how this occurs."
+ },
+ "sections": [
+  {
+   "h": "One name, two programs",
+   "steps": [
+    1,
+    5
+   ],
+   "still": "5.96",
+   "body": "Start the practice system, and play Monday: build version 1.4.2, and put it into the test shop.\n\nHere are the two places of the lab. An [environment](#d34) is one full copy of a system for one purpose:\n\n| | Test | Production |\n|---|---|---|\n| Who orders | The team | The customers |\n| Copies of the shop | 1 | 3 |\n| Folder in Git | `overlays/test` | `overlays/prod` |\n| Namespace in the cluster | `test` | `prod` |\n\n`prod` is the usual short form of production. Both places are in one small cluster on your laptop, and each one has a server of its own. In many companies, production is a cluster of its own.\n\nThe shop answers one question: what does a book of 20 euros cost with this voucher?\n\n```python shop.py:7,13\n\"\"\"The order page: a book costs 20 euros, and a voucher takes 2 off.\"\"\"\nimport signal\nimport sys\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\nfrom urllib.parse import parse_qs, urlparse\n\nVOUCHERS = [\"BOOK10\"]\n\n\nclass Shop(BaseHTTPRequestHandler):\n    def do_GET(self):\n        code = parse_qs(urlparse(self.path).query).get(\"voucher\", [\"\"])[0]\n        if code in VOUCHERS:\n            text = \"Voucher counted: 18 euros\"\n        else:\n            text = \"Full price paid: 20 euros\"\n        self.send_response(200)\n        self.end_headers()\n        self.wfile.write(text.encode() + b\"\\n\")\n\n    def log_message(self, *args):\n        pass\n\n\nsignal.signal(signal.SIGTERM, lambda *args: sys.exit(0))\nprint(\"shop starts, vouchers:\", VOUCHERS)\nHTTPServer((\"\", 8000), Shop).serve_forever()\n```\n\nLine 7 is the list of vouchers. Line 13 looks for the word of the customer in this list.\n\nOn Wednesday, a colleague adds one line after line 12: `code = code.lower()`. It makes all letters small, so that customers can also type `book10`. But the list has `BOOK10` in big letters. Now no word fits any more, and each customer pays the full price.\n\nHe gives the new image the same name. On Thursday, production gets it. Ask the cluster for the name and for the content:\n\n```text\n$ ./ids.sh\nPLACE   IMAGE       IMAGE ID\nprod    ...:1.4.2   ...92390b...\nprod    ...:1.4.2   ...92390b...\nprod    ...:1.4.2   ...92390b...\ntest    ...:1.4.2   ...6bb11f...\n```\n\nThe names and the digests are cut here, with dots. The script `ids.sh` holds one long `kubectl` command. It takes three fields from each Pod: the namespace, the name of the image in the file, and the image ID. The image ID is the content that the server got.\n\nAll names are equal, and the content is not. A person who looks only at the version sees no problem.",
+   "try": {
+    "title": "Monday: build, push and test",
+    "minutes": 12,
+    "steps": [
+     "Open Docker Desktop, and open the folder `labs/bookshop-promote` in the terminal. You need `kind`, `kubectl` and `python3`.",
+     "Run the first line of the box. It starts a cluster with three servers, a small registry and a small Git server. This takes some minutes.",
+     "Run the next five lines. They copy the files of the shop into your home folder, and make a repository there. All next boxes work in this folder.",
+     "Run the next four lines. They build version 1.4.2, push it, and start the test shop. Count to five.",
+     "Run the last line. It orders one book with a voucher."
+    ],
+    "expect": "At the end: `Voucher counted: 18 euros`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "./start.sh\ncp -R places ~/bookshop-places\ncd ~/bookshop-places\ngit init -b main\ngit add .\ngit commit -m \"Bookshop 1.4.2\"\ndocker build -t localhost:5001/bookshop:1.4.2 shop\ndocker push localhost:5001/bookshop:1.4.2\nkubectl apply -k overlays/test\nkubectl rollout status -n test deployment/bookshop\nkubectl exec -n test deployment/bookshop -- python smoke.py",
+     "terminal": {
+      "dir": "bookshop-promote",
+      "branch": ""
+     }
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the lab and the list of the image IDs.",
+   "q": "Both places show version 1.4.2. Why does the voucher count in only one of them?",
+   "next": "What is this long number, and where does it come from?",
+   "refs": [
+    {
+     "title": "kubectl get: custom columns",
+     "url": "https://kubernetes.io/docs/reference/kubectl/#custom-columns",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A number from the content",
+   "steps": [
+    6,
+    11
+   ],
+   "still": "10.96",
+   "body": "Make a number from a content yourself, first in the head, and then with a tool.\n\nTake two short texts, `18` and `20`. The rule: add the digits.\n\n| Content | Digits | Number |\n|---|---|---|\n| `18` | 1 + 8 | 9 |\n| `20` | 2 + 0 | 2 |\n| `27` | 2 + 7 | 9 |\n\nThe first two rows show the use: a different content, a different number, and nobody had to choose it. The third row shows the weak point: two contents have the same number. Such a number proves nothing.\n\nSHA-256 is a rule for real work. It mixes each part of the content into the result, so one changed sign gives a completely different number. The result always has 64 signs, for a file with two digits and for a film.\n\n```text\n$ shasum -a 256 monday/1.4.2.txt wednesday/1.4.2.txt\n7ee29791fc17e986...  monday/1.4.2.txt\n5378796307535df3...  wednesday/1.4.2.txt\n```\n\nYour computer must show the same two numbers, because you have the same content. The command prints all 64 signs. Here you see the first 16.\n\nThree facts about such a number:\n\n- The name does not count: a copy with a different file name has the same number.\n- You cannot calculate backwards: the number does not tell you the content. It only tells you if two contents are equal.\n- Equal numbers are possible, but nobody has found them. There are more contents than numbers with 64 signs. But the count of these numbers is so large that no computer finds two equal ones by trying.\n\nFor an image, this number is called the [digest](#d18). It is written as `sha256:` and the 64 signs. A tag comes from a person, and a digest comes from the content.",
+   "try": {
+    "title": "Two files, one name",
+    "minutes": 4,
+    "steps": [
+     "Before you start: which number does the rule \"add the digits\" give for `36`? Find a second content with the same number.",
+     "Run the first five lines of the box. They make two files with the same name in two folders, and print them.",
+     "Run the next line. Compare the two numbers with the ones above.",
+     "Run the next two lines. Which number does the copy have?",
+     "Run the last two lines. They remove the small folder."
+    ],
+    "expect": "`36` gives 9, as `18` does. The two files have the two numbers of the text above. The copy has the number of Monday, because only the content counts.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "mkdir -p ~/names/monday ~/names/wednesday\ncd ~/names\necho 18 > monday/1.4.2.txt\necho 20 > wednesday/1.4.2.txt\ncat monday/1.4.2.txt wednesday/1.4.2.txt\nshasum -a 256 monday/1.4.2.txt wednesday/1.4.2.txt\ncp monday/1.4.2.txt copy.txt\nshasum -a 256 copy.txt\ncd ~/bookshop-places\nrm -r ~/names",
+     "terminal": {
+      "dir": "bookshop-places",
+      "branch": ""
+     }
+    }
+   },
+   "no_figure": "The three contents and their numbers are a table.",
+   "q": "What is this long number, and where does it come from?",
+   "next": "How can one tag have two contents at the same time?",
+   "refs": [
+    {
+     "title": "Docker: image digests",
+     "url": "https://docs.docker.com/dhi/core-concepts/digests/",
+     "kind": "docs"
+    }
+   ],
+   "terminal": {
+    "dir": "names",
+    "branch": ""
+   }
+  },
+  {
+   "h": "A tag can move",
+   "steps": [
+    12,
+    13
+   ],
+   "still": "13.96",
+   "body": "Play Wednesday and Thursday. Push a different image with the same tag, and look at the last line of each push:\n\n```text\n$ docker push localhost:5001/bookshop:1.4.2\n...\n1.4.2: digest: sha256:6bb11f... size: 1572\n$ docker push localhost:5001/bookshop:1.4.2\n...\n1.4.2: digest: sha256:92390b... size: 1572\n```\n\nThe tag is the same, and the digest is not. The registry moved the tag to the new image and said nothing.\n\nWhy did the test shop not see the new image? A server keeps the images that it got. When a copy starts, the field `imagePullPolicy` decides if the server asks the registry again. If you do not write this field, Kubernetes fills it from the name of the image:\n\n| Name of the image | Default | What the server does |\n|---|---|---|\n| A tag such as `1.4.2` | `IfNotPresent` | It asks only if it does not have this name |\n| `latest`, or no tag | `Always` | It asks at each start which content the tag has now |\n| A digest | `IfNotPresent` | It asks only if it does not have this content |\n\nWe tested the first row. After the push of Wednesday, we started the copy in the test shop again. It still ran the image of Monday, because its server had the name already.\n\nIs `Always` the cure? No. Then a copy that starts again at night gets the content that the tag has at that moment. So a restart becomes a new version, and nobody decided it.\n\nSome registries can lock a tag. On Docker Hub, this setting has the name \"immutable tags\": a second push with the same tag stops with an error. Turn it on if you have it. Then this story cannot occur in your registry.",
+   "try": {
+    "title": "Wednesday and Thursday: the same name again",
+    "minutes": 6,
+    "steps": [
+     "Run the first three lines of the box. They bring the change of Wednesday. Find the new line in the diff.",
+     "Run the next two lines. Compare the digest in the last line with the one of the first box.",
+     "Run the next two lines. They start production for the first time. Count to five.",
+     "Run the last two lines. What does a customer pay, and what is different in the list?"
+    ],
+    "expect": "The push gives a new digest and no warning. Production says `Full price paid: 20 euros`. The list shows one name for all copies, and a different image ID in `test`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cp steps/one-more-change/shop.py shop/\ngit diff\ngit commit -am \"Read vouchers in small letters\"\ndocker build -t localhost:5001/bookshop:1.4.2 shop\ndocker push localhost:5001/bookshop:1.4.2\nkubectl apply -k overlays/prod\nkubectl rollout status -n prod deployment/bookshop\nkubectl exec -n prod deployment/bookshop -- python smoke.py\n./ids.sh"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The rules for a new pull are a table.",
+   "q": "How can one tag have two contents at the same time?",
+   "next": "Which name do you write into the file, so that this cannot occur?",
+   "refs": [
+    {
+     "title": "Kubernetes: images, pull policy",
+     "url": "https://kubernetes.io/docs/concepts/containers/images/",
+     "kind": "docs"
+    },
+    {
+     "title": "Docker Hub: immutable tags",
+     "url": "https://docs.docker.com/docker-hub/repos/manage/hub-images/immutable-tags/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The digest in the file",
+   "steps": [
+    14,
+    16
+   ],
+   "still": "14.96",
+   "body": "Write the digest of the test into the overlay of production.\n\nYou know the [base and the overlay](#d45). The base has the lines that both places share. Each place has a small folder with its differences, and the image is one of them:\n\n```yaml overlays/prod/kustomization.yaml:8\nnamespace: prod\nresources:\n  - ../../base\npatches:\n  - path: settings.yaml\nimages:\n  - name: localhost:5001/bookshop\n    newTag: 1.4.2\n```\n\nThe block `images` says: look for this name in the base, and give it this tag. With `digest` in place of `newTag`, the finished plan has an `@` sign:\n\n```text\n$ git diff\n-    newTag: 1.4.2\n+    digest: sha256:6bb11f... # 1.4.2\n$ kubectl kustomize overlays/prod | grep image:\n      - image: localhost:5001/bookshop@sha256:6bb11f...\n```\n\nRead a full name of an image from the left: the registry, the name, and then `:` with a tag or `@` with a digest. If both stand there, Kubernetes uses only the digest.\n\nThe part after `#` is a comment. No program reads it, so it can be wrong. It is for the people who read the file.\n\nWhat if the registry does not have this content? We tried a digest with 64 zeros. The new copy did not start (`ImagePullBackOff`), and the old copy went on. So a wrong digest gives an error that you see, and a moved tag gives a wrong program that you do not see.\n\nWhy not build the image again, from the same code? We built the same folder three times, with no change and with no stored steps:\n\n| Build | Digest |\n|---|---|\n| First | `sha256:1ad2ab...` |\n| Second | `sha256:9b1d5e...` |\n| Third | `sha256:c36de3...` |\n\nOne reason is small: the files get the time of the build. The other one is a danger: `FROM python:3.13-slim` is also a tag, and a build can get newer packages than the last one. So a second build is a second program. **Build one time, and use this image in each place.**",
+   "try": {
+    "title": "Give production the tested image",
+    "minutes": 6,
+    "steps": [
+     "Run the first two lines of the box. They take the digest that runs in the test, and print it.",
+     "Run the next three lines. The small script `put.py` writes the digest into the last line of both overlays. Read the diff.",
+     "Run the next line. It shows the finished name of the image, and it changes nothing.",
+     "Run the next four lines. They send both plans to the cluster. Count to five.",
+     "Run the last three lines."
+    ],
+    "expect": "The diff shows `newTag` with a minus and `digest` with a plus, two times. At the end, all image IDs are equal, and production says `Voucher counted: 18 euros`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "D=$(./ids.sh | awk '$1 == \"test\" {print $3}' | cut -d @ -f 2)\necho $D\npython3 put.py test $D 1.4.2\npython3 put.py prod $D 1.4.2\ngit diff\nkubectl kustomize overlays/prod | grep image:\nkubectl apply -k overlays/test\nkubectl apply -k overlays/prod\nkubectl rollout status -n test deployment/bookshop\nkubectl rollout status -n prod deployment/bookshop\n./ids.sh\nkubectl exec -n prod deployment/bookshop -- python smoke.py\ngit commit -am \"Both places run the tested 1.4.2\""
+    }
+   },
+   "no_figure": "The change is one line of a file, and the three builds are a table.",
+   "q": "Which name do you write into the file, so that this cannot occur?",
+   "next": "Who sends two folders to two places, and forgets none?",
+   "refs": [
+    {
+     "title": "Kustomize: images",
+     "url": "https://kubectl.docs.kubernetes.io/references/kustomize/kustomization/images/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Two places from one pattern",
+   "steps": [
+    17,
+    18
+   ],
+   "still": "18.96",
+   "body": "Install Argo CD, and give it one file for both places.\n\n[Argo CD](#d47) keeps the cluster equal to Git. For each place, it needs an Application: this folder in Git goes into this namespace. The two texts are equal, and only one word is different. So write a template and a list:\n\n```yaml applicationset.yaml:12,13,16\napiVersion: argoproj.io/v1alpha1\nkind: ApplicationSet\nmetadata:\n  name: bookshop\n  namespace: argocd\nspec:\n  goTemplate: true\n  goTemplateOptions: [\"missingkey=error\"]\n  generators:\n    - list:\n        elements:\n          - place: test\n          - place: prod\n  template:\n    metadata:\n      name: \"bookshop-{{.place}}\"\n    spec:\n      project: default\n      source:\n        repoURL: http://bookshop-git:8000/bookshop-places.git\n        targetRevision: main\n        path: \"overlays/{{.place}}\"\n      destination:\n        server: https://kubernetes.default.svc\n        namespace: \"{{.place}}\"\n      syncPolicy:\n        automated:\n          enabled: true\n          selfHeal: true\n```\n\nRead it in three blocks:\n\n- Lines 7 and 8: the holes have the form of Go templates, `{{.place}}`. If a hole has no value, the second line makes an error. Without it, a typing mistake gives a strange text in place of an error.\n- Lines 9 to 13: the generator, the part that makes the values. Here it is a list with two entries.\n- From line 14 on: the template. It is a normal Application, with a hole in the name, in the folder and in the namespace.\n\n```text\n$ kubectl get -n argocd applications\nNAME            SYNC STATUS   HEALTH STATUS\nbookshop-prod   Synced        Healthy\nbookshop-test   Synced        Healthy\n```\n\nWhat happens when you change the list?\n\n| Change | Result |\n|---|---|\n| A new entry `load-test`, and a folder with this name | One more Application, and one more place |\n| An entry goes out | Its Application goes away, and its shop too. Be careful |\n| A new line in the template | Both Applications change |\n\nBoth Applications follow the branch `main`. The folder makes the difference, not the branch. Teams that use one branch for each place must merge between them, and the branches become different over time. With folders, you see both places side by side in one commit.",
+   "try": {
+    "title": "One file for two places",
+    "minutes": 10,
+    "steps": [
+     "You need the tool `argocd` (`brew install argocd`). Run the first four lines of the box. They install Argo CD and wait for it, for some minutes.",
+     "Run the next two lines. They connect the tool with your cluster.",
+     "Run the next two lines. They push your repository to the small Git server.",
+     "Run the next line. It gives Argo CD the ApplicationSet.",
+     "Run the next two lines. The script `follow.sh` asks Argo CD to read Git now, and waits until the place runs your last commit.",
+     "Run the last line. Who made these two Applications?"
+    ],
+    "expect": "`bookshop-prod` and `bookshop-test`, both `Synced` and `Healthy`. You applied only one file. Argo CD made the two Applications from it.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl create namespace argocd\nkubectl apply -n argocd --server-side -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml\nkubectl wait -n argocd deployment --all --for=condition=Available --timeout=900s\nkubectl rollout status -n argocd statefulset/argocd-application-controller\nkubectl config set-context --current --namespace=argocd\nargocd login --core\ngit remote add origin http://localhost:8048/bookshop-places.git\ngit push -u origin main\nkubectl apply -n argocd -f applicationset.yaml\n./follow.sh test\n./follow.sh prod\nkubectl get -n argocd applications"
+    }
+   },
+   "no_figure": "The template and its list are one file, and the film shows how two Applications come out of it.",
+   "q": "Who sends two folders to two places, and forgets none?",
+   "next": "How does a new version begin its way?",
+   "refs": [
+    {
+     "title": "Argo CD: list generator",
+     "url": "https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Generators-List/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The first stop: test",
+   "steps": [
+    19,
+    21
+   ],
+   "still": "20.96",
+   "body": "Build version 1.4.3 one time, and bring it into the test shop.\n\nThe new version has two changes:\n\n```diff shop.py\n-VOUCHERS = [\"BOOK10\"]\n+VOUCHERS = os.environ.get(\"VOUCHERS\", \"\").split()\n-        code = code.lower()\n+        code = code.upper()\n```\n\n- Each letter becomes big, as in the list. So `book10` and `BOOK10` both work.\n- The list comes from a setting, the environment variable `VOUCHERS`. So the team can add a voucher with no new build.\n\nA new setting needs a value in each place. In the test, it goes into the overlay:\n\n```yaml overlays/test/settings.yaml:14,15\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: bookshop\nspec:\n  replicas: 1\n  template:\n    spec:\n      nodeSelector:\n        place: test\n      containers:\n        - name: shop\n          env:\n            - name: VOUCHERS\n              value: BOOK10\n```\n\nAfter the push, only the test changes. Production follows its own folder, and this folder still has the old number.\n\nNow test it. `Healthy` says only that the copies answer. A smoke test is one short, real use of the app, directly after a new version starts:\n\n```text\n$ kubectl exec -n test deployment/bookshop -- python smoke.py\nVoucher counted: 18 euros\n```\n\nThe script orders one book with a voucher. It ends with the exit code 0 only if the voucher counts. So a pipeline can use it too, and not only a person.",
+   "try": {
+    "title": "Bring 1.4.3 into the test",
+    "minutes": 7,
+    "steps": [
+     "Run the first three lines of the box. They bring the code of the new version. Find the two changes.",
+     "Run the next two lines. This is the only build of 1.4.3.",
+     "Run the next line. It asks the registry for the digest.",
+     "Run the next five lines. They write the digest and the new setting into the overlay of the test, and push them.",
+     "Run the last three lines. Which place has the new image?"
+    ],
+    "expect": "`Voucher counted: 18 euros` in the test. The list shows a new image ID in `test`, and the old one in `prod`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cp steps/new-version/shop.py shop/\ngit diff\ngit commit -am \"Bookshop 1.4.3\"\ndocker build -t localhost:5001/bookshop:1.4.3 shop\ndocker push localhost:5001/bookshop:1.4.3\nD=$(docker buildx imagetools inspect localhost:5001/bookshop:1.4.3 --format '{{.Manifest.Digest}}')\npython3 put.py test $D 1.4.3\ncp steps/new-version/settings-test.yaml overlays/test/settings.yaml\ngit diff\ngit commit -am \"Test gets 1.4.3\"\ngit push\n./follow.sh test\nkubectl exec -n test deployment/bookshop -- python smoke.py\n./ids.sh"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact lines of the files.",
+   "q": "How does a new version begin its way?",
+   "next": "How does the same image get to the customers?",
+   "refs": [
+    {
+     "title": "Kubernetes: environment variables of a container",
+     "url": "https://kubernetes.io/docs/tasks/inject-data-application/define-environment-variable-container/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "One line for production",
+   "steps": [
+    22,
+    25
+   ],
+   "still": "23.96",
+   "body": "Write the same digest into the folder of production, on a branch of its own.\n\nThis step is called a promotion. Nobody builds, and nobody copies an image. One line changes:\n\n```diff overlays/prod/kustomization.yaml\n-    digest: sha256:6bb11f... # 1.4.2\n+    digest: sha256:61299d... # 1.4.3\n```\n\nThis line changes the shop for all customers, so a second person must say yes. On GitHub, this is a [pull request](#d23). With the program `gh`, you open it from the terminal:\n\n```bash\ngh pr create --reviewer sam \\\n  --title \"Production gets 1.4.3\" --body-file pr.md\n```\n\n**We did not run this command**, because it needs an account at GitHub. It comes from the documentation. In the lab, `git merge` takes the place of the button on the page.\n\nTwo numbers with 64 signs do not help a reader. So the text of the pull request must answer four questions:\n\n| Question of the reader | Example of an answer |\n|---|---|\n| Does exactly this image run in the test now? | Yes, `ids.sh` shows `sha256:61299d...` in `test` |\n| What is new for the customers? | Small letters in a voucher. The list of vouchers is a setting now |\n| Who tested it, how long, and with which result? | The team, since Monday. Smoke test: `Voucher counted` |\n| What is the way back? | The line with the minus: `sha256:6bb11f...`, version 1.4.2 |\n\nMake the second person necessary. In a [ruleset](#d25) for `main`, turn on \"Require a pull request before merging\", with one approval. Also turn on that a new commit takes the old approval away. If not, somebody can change the digest after the yes.\n\nAfter the merge, Kubernetes changes the three copies one after the other. All three have the tested image. And then the smoke test says:\n\n```text\n$ kubectl exec -n prod deployment/bookshop -- python smoke.py\nFull price paid: 20 euros\ncommand terminated with exit code 1\n```\n\nThe image is equal, and the result is not. The log shows the reason: `shop starts, vouchers: []`. Production does not have the setting `VOUCHERS`.",
+   "try": {
+    "title": "The promotion",
+    "minutes": 7,
+    "steps": [
+     "Run the first four lines of the box. They make a branch, take the digest that runs in the test, and write it into the overlay of production.",
+     "Run the next two lines. At work, you now open the pull request, and a colleague reads it.",
+     "Be the colleague: run the next line, and compare the two numbers.",
+     "Say yes: run the next three lines. They bring the branch into `main`.",
+     "Run the last three lines. The images are equal. What does a customer pay?"
+    ],
+    "expect": "All four image IDs are equal. But the smoke test says `Full price paid: 20 euros`, because production has no setting `VOUCHERS`. You repair it in the next box.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "git switch -c production-1.4.3\nD=$(./ids.sh | awk '$1 == \"test\" {print $3}' | cut -d @ -f 2)\npython3 put.py prod $D 1.4.3\ngit diff\ngit commit -am \"Production gets 1.4.3\"\ngit push -u origin production-1.4.3\ngrep digest overlays/*/kustomization.yaml\ngit switch main\ngit merge production-1.4.3\ngit push\n./follow.sh prod\n./ids.sh\nkubectl exec -n prod deployment/bookshop -- python smoke.py"
+    }
+   },
+   "no_figure": "The four questions of the reader are a table, and the film shows the page.",
+   "q": "How does the same image get to the customers?",
+   "next": "What do you do first, and how do you find the reason?",
+   "refs": [
+    {
+     "title": "GitHub CLI: gh pr create",
+     "url": "https://cli.github.com/manual/gh_pr_create",
+     "kind": "docs"
+    },
+    {
+     "title": "GitHub: rules for a branch",
+     "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The way back, and the missing setting",
+   "steps": [
+    26,
+    32
+   ],
+   "still": "28.96",
+   "body": "First go back, then look for the reason. The way back is the same line, backwards:\n\n```diff overlays/prod/kustomization.yaml\n-    digest: sha256:61299d... # 1.4.3\n+    digest: sha256:6bb11f... # 1.4.2\n```\n\n`git revert` writes this commit. In our run, production had its old copies back about 29 seconds after the push, with a refresh by hand. The server still had the old image, so it did not wait for a download. On GitHub, a merged pull request has a button \"Revert\". It opens a new pull request with the opposite change.\n\nThe old image must still be in the registry when you need it. Many registries delete old images with no tag. So look at this rule of your registry, and keep each image that ran in production.\n\nNow the reason. Compare the finished plans, and not only the images:\n\n```text\n$ python3 compare.py\nimage:    different\nsettings: VOUCHERS is only in test\n```\n\nWhat can be different between two places, and what cannot?\n\n| Thing | Different? | Because |\n|---|---|---|\n| Digest of the image | No, after a promotion | Else you run something that nobody tested |\n| Names of the settings | No | The program needs each of them in each place |\n| Values of the settings | Often yes | An address or a list can belong to one place |\n| Copies, memory, server | Yes | Production has more customers |\n\nSo a promotion carries two things: the digest, and each new setting. `compare.py` finds a name that is missing. It ends with the exit code 1 then, so it can be a [required check](#d25) for each pull request.\n\nWhy not write the setting into the base? A line in the base reaches both places with the same commit. We tested it with one number: test and production both had it after the same push. So the base is good for a line that is old and equal in both places, and bad for a try.\n\nThe figure shows the full story. Look at the two rows with 20 euros in production.\n\nIs this too much for you?\n\n- One place: you need no overlay. But write the digest, or a tag that nobody uses a second time.\n- A registry that locks its tags: then a tag is as fixed as a digest.\n- A test on your own laptop: a tag is enough.\n\nDo this:\n\n- Build one time, and move the digest.\n- Send an image and its new settings in one pull request.\n- Order one book after each new version, in each place.\n\nDo not do this:\n\n- Do not use a version number for a second build.\n- Do not read `Healthy` as \"the voucher counts\".\n- Do not change the base to try something.",
+   "try": {
+    "title": "Go back, and promote again",
+    "minutes": 9,
+    "steps": [
+     "Run the first five lines of the box. They take the promotion back, and order a book.",
+     "Run the next line. Which setting is missing?",
+     "Run the next five lines. They make a new branch with the digest and the setting. The check must be good now.",
+     "Run the next five lines. They bring the branch into `main`, and wait for production.",
+     "Run the last two lines."
+    ],
+    "expect": "After the revert: `Voucher counted: 18 euros`, with the old image. Then `VOUCHERS is only in test`. On the new branch: `the same` and `the same names`. At the end, production runs 1.4.3, and the voucher counts.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "git revert --no-edit HEAD\ngit show HEAD\ngit push\n./follow.sh prod\nkubectl exec -n prod deployment/bookshop -- python smoke.py\npython3 compare.py\ngit switch -c production-1.4.3-again\nD=$(./ids.sh | awk '$1 == \"test\" {print $3}' | cut -d @ -f 2)\npython3 put.py prod $D 1.4.3\ncp steps/new-version/settings-prod.yaml overlays/prod/settings.yaml\npython3 compare.py\ngit commit -am \"Production gets 1.4.3 and its setting\"\ngit switch main\ngit merge production-1.4.3-again\ngit push\n./follow.sh prod\n./ids.sh\nkubectl exec -n prod deployment/bookshop -- python smoke.py"
+    }
+   },
+   "figure": {
+    "title": "Production was wrong two times, for two different reasons",
+    "lead": "Each row is one change. A card shows the first four signs of the digest, and the price of the book with a voucher.",
+    "svg": "<svg viewBox=\"0 0 700 314\" role=\"img\" aria-label=\"Seven rows, one for each change. In each row the image in test and in production, by the first four signs of its digest, and the price that Henry pays with his voucher.\"><text class=\"lbl\" x=\"330\" y=\"18\" text-anchor=\"middle\">Test</text><text class=\"lbl\" x=\"572\" y=\"18\" text-anchor=\"middle\">Production</text><text class=\"cap\" x=\"8\" y=\"51\">Monday: build and test</text><rect class=\"card lilac\" x=\"215\" y=\"30\" width=\"230\" height=\"32\" rx=\"6\"/><text class=\"lbl\" x=\"330\" y=\"50.5\" text-anchor=\"middle\">6bb1: 18 euros</text><text class=\"cap sm mute\" x=\"572\" y=\"51\" text-anchor=\"middle\">older version</text><text class=\"cap\" x=\"8\" y=\"91\">Thursday: the tag 1.4.2</text><rect class=\"card lilac\" x=\"215\" y=\"70\" width=\"230\" height=\"32\" rx=\"6\"/><text class=\"lbl\" x=\"330\" y=\"90.5\" text-anchor=\"middle\">6bb1: 18 euros</text><rect class=\"card acc\" x=\"457\" y=\"70\" width=\"230\" height=\"32\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"572\" y=\"90.5\" text-anchor=\"middle\">9239: 20 euros</text><text class=\"cap\" x=\"8\" y=\"131\">The digest of the test</text><rect class=\"card lilac\" x=\"215\" y=\"110\" width=\"230\" height=\"32\" rx=\"6\"/><text class=\"lbl\" x=\"330\" y=\"130.5\" text-anchor=\"middle\">6bb1: 18 euros</text><rect class=\"card lilac\" x=\"457\" y=\"110\" width=\"230\" height=\"32\" rx=\"6\"/><text class=\"lbl\" x=\"572\" y=\"130.5\" text-anchor=\"middle\">6bb1: 18 euros</text><text class=\"cap\" x=\"8\" y=\"171\">1.4.3 goes into the test</text><rect class=\"card mint\" x=\"215\" y=\"150\" width=\"230\" height=\"32\" rx=\"6\"/><text class=\"lbl\" x=\"330\" y=\"170.5\" text-anchor=\"middle\">6129: 18 euros</text><rect class=\"card lilac\" x=\"457\" y=\"150\" width=\"230\" height=\"32\" rx=\"6\"/><text class=\"lbl\" x=\"572\" y=\"170.5\" text-anchor=\"middle\">6bb1: 18 euros</text><text class=\"cap\" x=\"8\" y=\"211\">Promotion with no setting</text><rect class=\"card mint\" x=\"215\" y=\"190\" width=\"230\" height=\"32\" rx=\"6\"/><text class=\"lbl\" x=\"330\" y=\"210.5\" text-anchor=\"middle\">6129: 18 euros</text><rect class=\"card mint\" x=\"457\" y=\"190\" width=\"230\" height=\"32\" rx=\"6\"/><text class=\"lbl\" x=\"572\" y=\"210.5\" text-anchor=\"middle\">6129: 20, no setting</text><text class=\"cap\" x=\"8\" y=\"251\">The way back</text><rect class=\"card mint\" x=\"215\" y=\"230\" width=\"230\" height=\"32\" rx=\"6\"/><text class=\"lbl\" x=\"330\" y=\"250.5\" text-anchor=\"middle\">6129: 18 euros</text><rect class=\"card lilac\" x=\"457\" y=\"230\" width=\"230\" height=\"32\" rx=\"6\"/><text class=\"lbl\" x=\"572\" y=\"250.5\" text-anchor=\"middle\">6bb1: 18 euros</text><text class=\"cap\" x=\"8\" y=\"291\">Number and setting</text><rect class=\"card mint\" x=\"215\" y=\"270\" width=\"230\" height=\"32\" rx=\"6\"/><text class=\"lbl\" x=\"330\" y=\"290.5\" text-anchor=\"middle\">6129: 18 euros</text><rect class=\"card mint\" x=\"457\" y=\"270\" width=\"230\" height=\"32\" rx=\"6\"/><text class=\"lbl\" x=\"572\" y=\"290.5\" text-anchor=\"middle\">6129: 18 euros</text></svg>",
+    "phone": "<svg viewBox=\"0 0 340 314\" role=\"img\" aria-label=\"Seven rows, one for each change. In each row the image in test and in production, by the first four signs of its digest, and the price that Henry pays with his voucher.\"><text class=\"lbl\" x=\"172\" y=\"18\" text-anchor=\"middle\">Test</text><text class=\"lbl\" x=\"280\" y=\"18\" text-anchor=\"middle\">Production</text><text class=\"cap sm\" x=\"8\" y=\"51\">Monday</text><rect class=\"card lilac\" x=\"122\" y=\"30\" width=\"100\" height=\"32\" rx=\"6\"/><text class=\"lbl sm\" x=\"172\" y=\"50.5\" text-anchor=\"middle\">6bb1: 18</text><text class=\"cap sm mute\" x=\"280\" y=\"51\" text-anchor=\"middle\">older</text><text class=\"cap sm\" x=\"8\" y=\"91\">Thursday, tag</text><rect class=\"card lilac\" x=\"122\" y=\"70\" width=\"100\" height=\"32\" rx=\"6\"/><text class=\"lbl sm\" x=\"172\" y=\"90.5\" text-anchor=\"middle\">6bb1: 18</text><rect class=\"card acc\" x=\"230\" y=\"70\" width=\"100\" height=\"32\" rx=\"6\"/><text class=\"lbl sm on-acc\" x=\"280\" y=\"90.5\" text-anchor=\"middle\">9239: 20</text><text class=\"cap sm\" x=\"8\" y=\"131\">Tested digest</text><rect class=\"card lilac\" x=\"122\" y=\"110\" width=\"100\" height=\"32\" rx=\"6\"/><text class=\"lbl sm\" x=\"172\" y=\"130.5\" text-anchor=\"middle\">6bb1: 18</text><rect class=\"card lilac\" x=\"230\" y=\"110\" width=\"100\" height=\"32\" rx=\"6\"/><text class=\"lbl sm\" x=\"280\" y=\"130.5\" text-anchor=\"middle\">6bb1: 18</text><text class=\"cap sm\" x=\"8\" y=\"171\">1.4.3 in test</text><rect class=\"card mint\" x=\"122\" y=\"150\" width=\"100\" height=\"32\" rx=\"6\"/><text class=\"lbl sm\" x=\"172\" y=\"170.5\" text-anchor=\"middle\">6129: 18</text><rect class=\"card lilac\" x=\"230\" y=\"150\" width=\"100\" height=\"32\" rx=\"6\"/><text class=\"lbl sm\" x=\"280\" y=\"170.5\" text-anchor=\"middle\">6bb1: 18</text><text class=\"cap sm\" x=\"8\" y=\"211\">No setting</text><rect class=\"card mint\" x=\"122\" y=\"190\" width=\"100\" height=\"32\" rx=\"6\"/><text class=\"lbl sm\" x=\"172\" y=\"210.5\" text-anchor=\"middle\">6129: 18</text><rect class=\"card mint\" x=\"230\" y=\"190\" width=\"100\" height=\"32\" rx=\"6\"/><text class=\"lbl sm\" x=\"280\" y=\"210.5\" text-anchor=\"middle\">6129: 20</text><text class=\"cap sm\" x=\"8\" y=\"251\">Way back</text><rect class=\"card mint\" x=\"122\" y=\"230\" width=\"100\" height=\"32\" rx=\"6\"/><text class=\"lbl sm\" x=\"172\" y=\"250.5\" text-anchor=\"middle\">6129: 18</text><rect class=\"card lilac\" x=\"230\" y=\"230\" width=\"100\" height=\"32\" rx=\"6\"/><text class=\"lbl sm\" x=\"280\" y=\"250.5\" text-anchor=\"middle\">6bb1: 18</text><text class=\"cap sm\" x=\"8\" y=\"291\">With setting</text><rect class=\"card mint\" x=\"122\" y=\"270\" width=\"100\" height=\"32\" rx=\"6\"/><text class=\"lbl sm\" x=\"172\" y=\"290.5\" text-anchor=\"middle\">6129: 18</text><rect class=\"card mint\" x=\"230\" y=\"270\" width=\"100\" height=\"32\" rx=\"6\"/><text class=\"lbl sm\" x=\"280\" y=\"290.5\" text-anchor=\"middle\">6129: 18</text></svg>",
+    "caption": "From one run of the lab. On Thursday the content was different. At the promotion with no setting, the content was equal and the setting was missing."
+   },
+   "q": "What do you do first, and how do you find the reason?",
+   "next": "Each version now reaches all customers at the same moment. The lesson [A few customers first](#d76) shows how a new version begins with a small part of them.",
+   "refs": [
+    {
+     "title": "GitHub: revert a pull request",
+     "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/reverting-a-pull-request",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 2,
+ "analogy": "The film compares the image with the set of a theatre. The workshop builds it one time. It stands on the rehearsal stage first, and then the same set goes to the main stage. A number that is burned into the wood shows that it is the same one, and the director says yes before it moves. This picture stops at one place: a theatre has only one set, and an image is copied. So test and production can run it at the same time.",
+ "in_your_world": "You see this fault when somebody says \"but it worked in the test\". Then ask two questions. Is it the same image ID in both places? And do both places have the same names of settings? In a review, a change of a version in a file is not enough: ask where exactly this image ran before.",
+ "mistake": "The usual mistake is to build two times: one image from the branch of the test, and one image from the branch of production. Both have the same code, so it seems safe. But the second image is a new program, and the first customer is its first tester.",
+ "compare": {
+  "title": "Three ways to name an image in a file",
+  "head": [
+   "Question",
+   "`latest`",
+   "A version, `1.4.3`",
+   "A digest"
+  ],
+  "rows": [
+   [
+    "Can it become a different content?",
+    "Yes, all the time",
+    "Yes, if the registry does not lock it",
+    "No"
+   ],
+   [
+    "Can a person read it?",
+    "Yes, but it says nothing",
+    "Yes",
+    "No, so write the version beside it"
+   ],
+   [
+    "What does `git revert` bring back?",
+    "The same word",
+    "The old name",
+    "The old content"
+   ],
+   [
+    "Good for",
+    "A try on your laptop",
+    "A registry that locks tags",
+    "Test and production"
+   ]
+  ],
+  "note": "A digest does not get security updates by itself. A tool such as Dependabot or Renovate can open a pull request when a newer image is there."
+ },
+ "worked": {
+  "title": "A pull request with a wrong number",
+  "steps": [
+   {
+    "say": "A colleague opens a pull request: \"Production gets 1.4.3\". Sam must read it. The version in the comment is right. So he compares the two numbers first.",
+    "code": "$ grep digest overlays/*/kustomization.yaml\noverlays/prod/kustomization.yaml:    digest: sha256:4933c3... # 1.4.3\noverlays/test/kustomization.yaml:    digest: sha256:61299d... # 1.4.3",
+    "lang": "text",
+    "terminal": {
+     "dir": "bookshop-places",
+     "branch": "production-again"
+    }
+   },
+   {
+    "say": "The version is equal, and the numbers are not. The check says the same.",
+    "code": "$ python3 compare.py\nimage:    different\nsettings: the same names",
+    "lang": "text",
+    "terminal": {
+     "dir": "bookshop-places",
+     "branch": "production-again"
+    }
+   },
+   {
+    "say": "Where does the new number come from? Sam asks the registry for the digest of 1.4.3, and then for the one of a second tag that the colleague made.",
+    "code": "$ docker buildx imagetools inspect localhost:5001/bookshop:1.4.3 --format '{{.Manifest.Digest}}'\nsha256:61299d...\n$ docker buildx imagetools inspect localhost:5001/bookshop:1.4.3-prod --format '{{.Manifest.Digest}}'\nsha256:4933c3...",
+    "lang": "text",
+    "terminal": {
+     "dir": "bookshop-places",
+     "branch": "production-again"
+    }
+   },
+   {
+    "say": "The colleague built the image again \"for production\", from the same code. It has a new digest, and nobody tested it."
+   },
+   {
+    "say": "Sam clicks \"Request changes\", and writes: \"Please use the digest that runs in the test. We build one time.\""
+   },
+   {
+    "say": "The rule: do not read the version. Compare the number with the one that runs in the test."
+   }
+  ]
+ },
+ "lab": {
+  "title": "Let the shop refuse to start",
+  "minutes": 25,
+  "files": [
+   "labs/bookshop-promote/task/shop.py"
+  ],
+  "run": "docker build -t localhost:5001/bookshop:1.4.4 shop",
+  "steps": [
+   "Version 1.4.3 starts with an empty list when the setting is missing. Copy `task/shop.py` from the lab into `shop/`. Read its line with `VOUCHERS`: what happens now with no setting?",
+   "Commit it, build it one time as 1.4.4 with the command above, push it, and bring it into the test.",
+   "Make a branch for production with the new digest. On purpose, take the last five lines out of `overlays/prod/settings.yaml`, from `containers:` to `value:`. Merge it and push.",
+   "Run `argocd app get bookshop-prod --refresh`, wait for one minute, and look with `kubectl get pods -n prod`. Then run the smoke test. What do the customers see?",
+   "Take it back with `git revert`. Then promote 1.4.4 in the right way. At the end, clean up: `./stop.sh` in the folder of the lab, and `rm -rf ~/bookshop-places`."
+  ],
+  "hints": [
+   "`os.environ[\"VOUCHERS\"]` stops the program with a `KeyError` when the name is not there. `os.environ.get` gives an empty text.",
+   "The file `settings.yaml` ends after the line `place: prod` then. Look at it with `git diff` before you commit.",
+   "`follow.sh` waits for five minutes if the new copy never becomes ready. So use `argocd app get` in step 4."
+  ],
+  "done_when": "In step 4, one new Pod does not start, and three old ones go on. The smoke test still says `Voucher counted: 18 euros`. At the end, `./ids.sh` shows the digest of 1.4.4 in both places."
+ },
+ "drill": {
+  "title": "Write an overlay with a digest",
+  "minutes": 5,
+  "prompt": "Close this page. Write `overlays/prod/kustomization.yaml` for an app `library`. It uses the base two folders higher, and goes into the namespace `prod`. The image `ghcr.io/example/library` gets the digest `sha256:abc123`, which is short only for this exercise. Add the version 2.1.0 for people. Then compare your text with the answer.",
+  "answer": {
+   "lang": "yaml",
+   "src": "namespace: prod\nresources:\n  - ../../base\nimages:\n  - name: ghcr.io/example/library\n    # 2.1.0\n    digest: sha256:abc123"
+  }
+ },
+ "recap": [
+  "A tag is a sticker, and a person can put it on a different image.",
+  "A digest is a number from the content. A different content gives a different number.",
+  "Build one time, and move the digest from test to production.",
+  "An ApplicationSet makes one Application for each place, from one template and a list.",
+  "The reader of the pull request must see the number of the test, what is new, the result, and the way back.",
+  "The same image can give a different result, if a setting is missing. Send both together."
+ ],
+ "quiz": [
+  {
+   "q": "You push a second image with the tag `1.4.2`. The registry has its normal settings. What happens?",
+   "options": [
+    "The registry refuses the push",
+    "The tag moves to the new image",
+    "The old image goes away at once",
+    "All servers get the new image"
+   ],
+   "answer": 1,
+   "why": "Normally, a registry moves the tag and says nothing. The old image stays there with its digest. A server that has the name already does not ask again."
+  },
+  {
+   "q": "Production and test have the same image ID, but production gives a different result. Where do you look first?",
+   "options": [
+    "In the registry",
+    "In the code of the last commit",
+    "In the settings of the two places",
+    "In the version of Argo CD"
+   ],
+   "answer": 2,
+   "why": "The program is equal. So something around it is different: a setting, an address, the data. Compare the finished plans of both overlays."
+  },
+  {
+   "q": "Your pipeline builds one image for the test and later a second one for production, from the same commit. What is wrong?",
+   "options": [
+    "Nobody tested the second image",
+    "Nothing, the code is the same",
+    "The registry becomes full",
+    "Git does not permit it"
+   ],
+   "answer": 0,
+   "why": "A second build can have newer packages, and it has a different digest. The test says nothing about it."
+  },
+  {
+   "q": "You write a new line into the base, and push it to `main`. Both overlays use this base. What changes?",
+   "options": [
+    "Only the test",
+    "Nothing, until a promotion",
+    "Only production",
+    "Both places, with the same commit"
+   ],
+   "answer": 3,
+   "why": "Both overlays read the same base. So no test comes before production."
+  },
+  {
+   "q": "Argo CD says `Synced` and `Healthy` for production. What does this not tell you?",
+   "from": "d47",
+   "options": [
+    "That the cluster is equal to Git",
+    "That the copies are ready",
+    "That a voucher counts",
+    "That the sync worked"
+   ],
+   "answer": 2,
+   "why": "The two words compare the cluster with Git, and look at the readiness of the copies. Only a real order tests the voucher."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Tag (of an image)",
+   "plain": "The part after the colon. A person chooses it, and it can move to a different image."
+  },
+  {
+   "term": "Digest",
+   "plain": "A number that is calculated from the content: sha256 and 64 signs. It cannot move."
+  },
+  {
+   "term": "Image ID",
+   "plain": "In the state of a Pod: the content that the server got."
+  },
+  {
+   "term": "ApplicationSet",
+   "plain": "A template and a list for Argo CD. It makes one Application for each entry of the list."
+  },
+  {
+   "term": "Smoke test",
+   "plain": "One short, real use of the app, directly after a new version starts."
+  },
+  {
+   "term": "Promotion",
+   "plain": "A tested image goes one place further, for example from test to production. Nobody builds again."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "docker push localhost:5001/bookshop:1.4.3",
+   "what": "Send an image to the registry. The last line shows its digest."
+  },
+  {
+   "cmd": "docker buildx imagetools inspect localhost:5001/bookshop:1.4.3",
+   "what": "Ask the registry which digest a tag has now."
+  },
+  {
+   "cmd": "kubectl kustomize overlays/prod",
+   "what": "Show the finished plan of one place, and change nothing."
+  },
+  {
+   "cmd": "kubectl get pods -n prod -o jsonpath='{.items[*].status.containerStatuses[*].imageID}'",
+   "what": "Show which content the servers really got."
+  },
+  {
+   "cmd": "kubectl get -n argocd applications",
+   "what": "Show the state of each place."
+  },
+  {
+   "cmd": "gh pr create --fill",
+   "what": "Open a pull request on GitHub. Title and text come from your commits."
+  },
+  {
+   "cmd": "git revert --no-edit HEAD",
+   "what": "Make a new commit that does the opposite of the last one."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate says: \"I tested 1.4.2 for three days. How can production be broken with 1.4.2?\" What do you answer? Explain it with the bookshop.",
+  "answer": "1.4.2 is only a sticker. You tested the image of Monday. On Wednesday, somebody built a second image and gave it the same tag, so the sticker moved. The test server had its image already and did not ask again. The production server asked on Thursday, and got the image of Wednesday. Compare the image IDs: they are different. So we write the digest into the file. It comes from the content, and nobody can put it on a different image."
+ },
+ "interview": [
+  {
+   "q": "Why do you build an image only one time?",
+   "a": "A test is only true for the thing that I tested. A second build can get a newer base image or newer packages, also from the same commit. So I build one time, test this image, and move its digest to production. The things that must be different, such as addresses and the number of copies, are settings outside of the image."
+  },
+  {
+   "q": "How does a promotion work with GitOps?",
+   "a": "Each environment has a folder with an overlay. The overlay names the image by its digest. A pull request copies the digest from the overlay of the test into the one of production, together with new settings. A colleague and the checks look at it. After the merge, Argo CD syncs production. The way back is a revert of this commit."
+  },
+  {
+   "q": "Folders or branches for the environments: what do you choose?",
+   "a": "Folders on one branch. I see all environments side by side, and a shared base holds the common lines. With one branch for each environment, I must merge between them, and a merge can also bring lines that I do not want. The rights can still be different: CODEOWNERS can ask for other people for the folder of production."
+  },
+  {
+   "q": "What is the danger of a change in the base?",
+   "a": "It reaches all environments at the same moment, so nobody tests it first. I try the line in the overlay of the test, promote it into production, and move it into the base when both have it."
+  }
+ ],
+ "deeper": {
+  "minutes": 7,
+  "body": "In this lesson, you start the smoke test by hand. Can Argo CD do it after each sync?\n\nYes, with a hook. A Job is an object of Kubernetes that runs a program one time. With one note, Argo CD starts it after each sync, when all copies are ready:\n\n```yaml smoke-job.yaml:6,7\napiVersion: batch/v1\nkind: Job\nmetadata:\n  name: smoke\n  annotations:\n    argocd.argoproj.io/hook: PostSync\n    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation\nspec:\n  backoffLimit: 0\n  template:\n    spec:\n      restartPolicy: Never\n      containers:\n        - name: smoke\n          image: localhost:5001/bookshop\n          command: [\"python\", \"smoke.py\"]\n```\n\nLine 6 says when. Line 7 says that the old Job goes away before the next one starts. We put this file into the base. Then we took the setting out of production and pushed again:\n\n```text\n$ kubectl get jobs -n prod\nNAME    STATUS   COMPLETIONS   DURATION   AGE\nsmoke   Failed   0/1           29s        29s\n$ kubectl logs -n prod job/smoke\nFull price paid: 20 euros\n```\n\nThe Job failed, and Argo CD said \"Retrying operation\": it tries the sync again some times, and then calls it failed. But the new copies run already, because the test comes after them. And the two words of the Application still said `Synced` and `Healthy`. So the hook finds the fault, but somebody must hear about it, and it does not take the version back. For this, you need a part of the customers first: [A few customers first](#d76).\n\nOne surprise from our run: a commit that only adds the hook starts no sync. The first Job came with the next change.\n\nA better place for the setting is the program itself. In the task, version 1.4.4 stops when `VOUCHERS` is missing. Then the new copy never becomes ready, and the old copies go on. A loud error in one new copy is better than a quiet one in all three.\n\nMust the code of the shop and the files for the cluster stand in one repository? In this lab they do, because it is simple. The documentation of Argo CD recommends two. Then a promotion does not start a new build of the code. And other people can have the right to change production.\n\nAnd who writes the digest into the overlay of the test each day? Often the pipeline does it. It builds, pushes, and makes a commit with the new digest in the folder of the test. The step to production stays a pull request with a person."
+ },
+ "sources": [
+  {
+   "title": "Kubernetes: images, tags and digests",
+   "url": "https://kubernetes.io/docs/concepts/containers/images/"
+  },
+  {
+   "title": "Kustomize: images",
+   "url": "https://kubectl.docs.kubernetes.io/references/kustomize/kustomization/images/"
+  },
+  {
+   "title": "Argo CD: ApplicationSet, list generator",
+   "url": "https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Generators-List/"
+  },
+  {
+   "title": "Argo CD: best practices",
+   "url": "https://argo-cd.readthedocs.io/en/stable/user-guide/best_practices/"
+  },
+  {
+   "title": "GitHub: available rules for rulesets",
+   "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. The files in Git are in the middle at the top, with Grace at the left and Argo CD at the right. Below are two servers: the test shop at the left, and production at the right. The registry with the images is at the bottom.",
+  "legend": [
+   [
+    "a question",
+    "req"
+   ],
+   [
+    "files or an image",
+    "mine"
+   ],
+   [
+    "an order",
+    "msg"
+   ],
+   [
+    "an answer",
+    "back"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -275,
+    -146,
+    550,
+    404
+   ],
+   "phone": [
+    -222,
+    -150,
+    444,
+    404
+   ]
+  },
+  "slots": {
+   "grace": {
+    "wide": [
+     -154,
+     24
+    ],
+    "phone": [
+     -140,
+     27
+    ]
+   },
+   "files": {
+    "wide": [
+     0,
+     62
+    ],
+    "phone": [
+     0,
+     62
+    ]
+   },
+   "argo": {
+    "wide": [
+     154,
+     -8
+    ],
+    "phone": [
+     140,
+     -10
+    ]
+   },
+   "test": {
+    "wide": [
+     -172,
+     136
+    ],
+    "phone": [
+     -140,
+     142
+    ]
+   },
+   "prod": {
+    "wide": [
+     178,
+     136
+    ],
+    "phone": [
+     140,
+     142
+    ]
+   },
+   "reg": {
+    "wide": [
+     0,
+     206
+    ],
+    "phone": [
+     0,
+     192
+    ]
+   }
+  },
+  "things": {
+   "files": {
+    "kind": "CommandPost",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "Files in Git",
+    "opts": {
+     "on": "plan",
+     "rows": [
+      {},
+      {}
+     ]
+    }
+   },
+   "grace": {
+    "kind": "Person",
+    "at": [
+     -11,
+     0
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Grace",
+    "opts": {
+     "role": "engineer",
+     "cut": "long",
+     "hair": "#241D1B",
+     "shirt": "#B0757C",
+     "wears": "jumper",
+     "skin": "dark",
+     "face": "right",
+     "hold": "laptop"
+    }
+   },
+   "argo": {
+    "kind": "CommandPost",
+    "at": [
+     0,
+     11
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "Argo CD",
+    "opts": {
+     "on": "api"
+    }
+   },
+   "test": {
+    "kind": "ClusterNode",
+    "at": [
+     0,
+     -11
+    ],
+    "phone": [
+     0,
+     -10
+    ],
+    "name": "Test"
+   },
+   "prod": {
+    "kind": "ClusterNode",
+    "at": [
+     11,
+     0
+    ],
+    "phone": [
+     10,
+     0
+    ],
+    "name": "Production"
+   },
+   "reg": {
+    "kind": "Cabinet",
+    "at": [
+     11,
+     -11
+    ],
+    "phone": [
+     10,
+     -10
+    ],
+    "name": "Registry",
+    "opts": {
+     "mat": "purple"
+    }
+   }
+  },
+  "links": {
+   "write": [
+    "grace",
+    "files",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "read": [
+    "argo",
+    "files",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "ptest": [
+    "files",
+    "test",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "pprod": [
+    "files",
+    "prod",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "gtest": [
+    "reg",
+    "test",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "gprod": [
+    "reg",
+    "prod",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "Both places say 1.4.2",
+    "show": [
+     "files",
+     "grace",
+     "test",
+     "prod",
+     "reg"
+    ],
+    "set": {
+     "files": {
+      "rows": [
+       {
+        "label": "test: 1.4.2"
+       },
+       {
+        "label": "prod: 1.4.2"
+       }
+      ]
+     },
+     "test": {
+      "pods": [],
+      "kubelet": true
+     },
+     "prod": {
+      "pods": [],
+      "kubelet": true
+     }
+    },
+    "links": {
+     "read": "hide"
+    },
+    "beats": [
+     {
+      "say": "On Monday, the image 1.4.2 goes from the registry into the test.",
+      "voice": "On Monday, the image one point four point two goes from the registry into the test.",
+      "mark": [
+       "test"
+      ],
+      "move": [
+       [
+        "gtest",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "test",
+        "Voucher counted",
+        "mint"
+       ]
+      ],
+      "set": {
+       "test": {
+        "pods": [
+         "purple"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "write": "dashed",
+       "ptest": "dashed",
+       "pprod": "dashed",
+       "gtest": "solid",
+       "gprod": "dashed"
+      }
+     },
+     {
+      "say": "On Wednesday, a colleague pushes a second image with the same name.",
+      "mark": [
+       "reg"
+      ],
+      "notes": [
+       [
+        "reg",
+        "1.4.2, again",
+        "danger"
+       ]
+      ],
+      "links": {
+       "write": "dashed",
+       "ptest": "dashed",
+       "pprod": "dashed",
+       "gtest": "dashed",
+       "gprod": "dashed"
+      }
+     },
+     {
+      "say": "On Thursday, production gets the image that has this name now.",
+      "mark": [
+       "prod"
+      ],
+      "move": [
+       [
+        "pprod",
+        "msg"
+       ],
+       [
+        "gprod",
+        "mine",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "prod",
+        "Full price paid",
+        "danger"
+       ]
+      ],
+      "set": {
+       "prod": {
+        "pods": [
+         "orange",
+         "orange",
+         "orange"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "write": "dashed",
+       "ptest": "dashed",
+       "pprod": "solid",
+       "gtest": "dashed",
+       "gprod": "solid"
+      }
+     },
+     {
+      "say": "In the files, both places have the same name, so nobody sees it.",
+      "mark": [
+       "files"
+      ],
+      "notes": [
+       [
+        "files",
+        "same name",
+        "sand"
+       ]
+      ],
+      "links": {
+       "write": "dashed",
+       "ptest": "dashed",
+       "pprod": "dashed",
+       "gtest": "dashed",
+       "gprod": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "Equal names do not mean equal programs."
+    ],
+    "part": 0
+   },
+   {
+    "title": "A number from the content",
+    "show": [
+     "files",
+     "grace",
+     "test",
+     "prod",
+     "reg"
+    ],
+    "set": {
+     "files": {
+      "rows": [
+       {
+        "label": "test: 1.4.2"
+       },
+       {
+        "label": "prod: 1.4.2"
+       }
+      ]
+     },
+     "test": {
+      "pods": [
+       "purple"
+      ],
+      "kubelet": true
+     },
+     "prod": {
+      "pods": [
+       "orange",
+       "orange",
+       "orange"
+      ],
+      "kubelet": true
+     }
+    },
+    "links": {
+     "read": "hide"
+    },
+    "beats": [
+     {
+      "say": "Grace asks each server for the number of its image.",
+      "mark": [
+       "test",
+       "prod"
+      ],
+      "move": [
+       [
+        "write",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "grace",
+        "which content?",
+        "sand"
+       ]
+      ],
+      "links": {
+       "write": "solid",
+       "ptest": "dashed",
+       "pprod": "dashed",
+       "gtest": "dashed",
+       "gprod": "dashed"
+      }
+     },
+     {
+      "say": "The number in the test begins with 6bb1.",
+      "voice": "The number in the test begins with other signs than the one in production.",
+      "mark": [
+       "test"
+      ],
+      "move": [
+       [
+        "ptest",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "test",
+        "6bb1...",
+        "violet"
+       ]
+      ],
+      "links": {
+       "write": "dashed",
+       "ptest": "solid",
+       "pprod": "dashed",
+       "gtest": "dashed",
+       "gprod": "dashed"
+      }
+     },
+     {
+      "say": "In production, it begins with 9239, so the content is different.",
+      "voice": "So the content in production is different.",
+      "mark": [
+       "prod"
+      ],
+      "move": [
+       [
+        "pprod",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "prod",
+        "9239...",
+        "danger"
+       ]
+      ],
+      "links": {
+       "write": "dashed",
+       "ptest": "dashed",
+       "pprod": "solid",
+       "gtest": "dashed",
+       "gprod": "dashed"
+      }
+     },
+     {
+      "say": "A computer calculates this number from the content: it is the digest.",
+      "mark": [
+       "reg"
+      ],
+      "notes": [
+       [
+        "reg",
+        "a digest for each image",
+        "mint"
+       ]
+      ],
+      "links": {
+       "write": "dashed",
+       "ptest": "dashed",
+       "pprod": "dashed",
+       "gtest": "dashed",
+       "gprod": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A person chooses a tag. The content makes the digest."
+    ],
+    "part": 1
+   },
+   {
+    "title": "Why the test stayed good",
+    "show": [
+     "files",
+     "grace",
+     "test",
+     "prod",
+     "reg"
+    ],
+    "set": {
+     "files": {
+      "rows": [
+       {
+        "label": "test: 1.4.2"
+       },
+       {
+        "label": "prod: 1.4.2"
+       }
+      ]
+     },
+     "test": {
+      "pods": [
+       "purple"
+      ],
+      "kubelet": true
+     },
+     "prod": {
+      "pods": [],
+      "kubelet": true
+     }
+    },
+    "links": {
+     "read": "hide"
+    },
+    "beats": [
+     {
+      "say": "The server of the test keeps the image of Monday.",
+      "mark": [
+       "test"
+      ],
+      "notes": [
+       [
+        "test",
+        "has 1.4.2 already",
+        "sand"
+       ]
+      ],
+      "links": {
+       "write": "dashed",
+       "ptest": "dashed",
+       "pprod": "dashed",
+       "gtest": "dashed",
+       "gprod": "dashed"
+      }
+     },
+     {
+      "say": "When a copy starts there again, it does not ask the registry.",
+      "mark": [
+       "test"
+      ],
+      "notes": [
+       [
+        "test",
+        "no question",
+        "sand"
+       ]
+      ],
+      "links": {
+       "write": "dashed",
+       "ptest": "dashed",
+       "pprod": "dashed",
+       "gtest": "dashed",
+       "gprod": "dashed"
+      }
+     },
+     {
+      "say": "The server of production never had 1.4.2, so it asks on Thursday.",
+      "voice": "The server of production never had this version, so it asks on Thursday.",
+      "mark": [
+       "prod",
+       "reg"
+      ],
+      "move": [
+       [
+        "gprod",
+        "req",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "prod",
+        "1.4.2?",
+        "violet"
+       ]
+      ],
+      "links": {
+       "write": "dashed",
+       "ptest": "dashed",
+       "pprod": "dashed",
+       "gtest": "dashed",
+       "gprod": "solid"
+      }
+     },
+     {
+      "say": "At this moment, the name belongs to the image of Wednesday.",
+      "mark": [
+       "reg",
+       "prod"
+      ],
+      "move": [
+       [
+        "gprod",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "reg",
+        "1.4.2 is 9239",
+        "danger"
+       ]
+      ],
+      "set": {
+       "prod": {
+        "pods": [
+         "orange",
+         "orange",
+         "orange"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "write": "dashed",
+       "ptest": "dashed",
+       "pprod": "dashed",
+       "gtest": "dashed",
+       "gprod": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "Two servers ask for one name on different days, and get different programs."
+    ],
+    "part": 2
+   },
+   {
+    "title": "The digest goes into the files",
+    "show": [
+     "files",
+     "grace",
+     "test",
+     "prod",
+     "reg"
+    ],
+    "set": {
+     "files": {
+      "rows": [
+       {
+        "label": "test: 1.4.2"
+       },
+       {
+        "label": "prod: 1.4.2"
+       }
+      ]
+     },
+     "test": {
+      "pods": [
+       "purple"
+      ],
+      "kubelet": true
+     },
+     "prod": {
+      "pods": [
+       "orange",
+       "orange",
+       "orange"
+      ],
+      "kubelet": true
+     }
+    },
+    "links": {
+     "read": "hide"
+    },
+    "beats": [
+     {
+      "say": "Grace takes the digest that runs in the test.",
+      "mark": [
+       "test"
+      ],
+      "move": [
+       [
+        "ptest",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "test",
+        "6bb1, tested",
+        "mint"
+       ]
+      ],
+      "links": {
+       "write": "dashed",
+       "ptest": "solid",
+       "pprod": "dashed",
+       "gtest": "dashed",
+       "gprod": "dashed"
+      }
+     },
+     {
+      "say": "She writes it into the files, in place of the tag.",
+      "mark": [
+       "files"
+      ],
+      "move": [
+       [
+        "write",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "files",
+        "digest, no tag",
+        "violet"
+       ]
+      ],
+      "set": {
+       "files": {
+        "rows": [
+         {
+          "label": "test: 6bb1"
+         },
+         {
+          "label": "prod: 6bb1"
+         }
+        ]
+       }
+      },
+      "links": {
+       "write": "solid",
+       "ptest": "dashed",
+       "pprod": "dashed",
+       "gtest": "dashed",
+       "gprod": "dashed"
+      }
+     },
+     {
+      "say": "The server of production asks the registry for exactly this content.",
+      "mark": [
+       "prod",
+       "reg"
+      ],
+      "move": [
+       [
+        "pprod",
+        "msg"
+       ],
+       [
+        "gprod",
+        "req",
+        700,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "reg",
+        "6bb1 is still here",
+        "mint"
+       ]
+      ],
+      "links": {
+       "write": "dashed",
+       "ptest": "dashed",
+       "pprod": "solid",
+       "gtest": "dashed",
+       "gprod": "solid"
+      }
+     },
+     {
+      "say": "Now both places run the tested image, and the voucher counts.",
+      "mark": [
+       "test",
+       "prod"
+      ],
+      "move": [
+       [
+        "gprod",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "prod",
+        "Voucher counted",
+        "mint"
+       ]
+      ],
+      "set": {
+       "prod": {
+        "pods": [
+         "purple",
+         "purple",
+         "purple"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "write": "dashed",
+       "ptest": "dashed",
+       "pprod": "dashed",
+       "gtest": "dashed",
+       "gprod": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "Build one time, and use this image in each place."
+    ],
+    "part": 3
+   },
+   {
+    "title": "Argo CD follows both folders",
+    "show": [
+     "files",
+     "grace",
+     "test",
+     "prod",
+     "reg",
+     "argo"
+    ],
+    "set": {
+     "files": {
+      "rows": [
+       {
+        "label": "test: 6bb1"
+       },
+       {
+        "label": "prod: 6bb1"
+       }
+      ]
+     },
+     "test": {
+      "pods": [
+       "purple"
+      ],
+      "kubelet": true
+     },
+     "prod": {
+      "pods": [
+       "purple",
+       "purple",
+       "purple"
+      ],
+      "kubelet": true
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Grace applies one file: a pattern, and a list with test and prod.",
+      "mark": [
+       "grace"
+      ],
+      "move": [
+       [
+        "write",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "grace",
+        "ApplicationSet",
+        "violet"
+       ]
+      ],
+      "links": {
+       "write": "solid",
+       "read": "dashed",
+       "ptest": "dashed",
+       "pprod": "dashed",
+       "gtest": "dashed",
+       "gprod": "dashed"
+      }
+     },
+     {
+      "say": "Argo CD makes one Application for each word in the list.",
+      "voice": "Argo C D makes one Application for each word in the list.",
+      "mark": [
+       "argo"
+      ],
+      "notes": [
+       [
+        "argo",
+        "2 Applications",
+        "mint"
+       ]
+      ],
+      "links": {
+       "write": "dashed",
+       "read": "dashed",
+       "ptest": "dashed",
+       "pprod": "dashed",
+       "gtest": "dashed",
+       "gprod": "dashed"
+      }
+     },
+     {
+      "say": "It reads the folder of each place in Git.",
+      "mark": [
+       "files"
+      ],
+      "move": [
+       [
+        "read",
+        "mine",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "files",
+        "two folders",
+        "sand"
+       ]
+      ],
+      "links": {
+       "write": "dashed",
+       "read": "solid",
+       "ptest": "dashed",
+       "pprod": "dashed",
+       "gtest": "dashed",
+       "gprod": "dashed"
+      }
+     },
+     {
+      "say": "Each place gets its own plan, and nobody can forget one.",
+      "mark": [
+       "test",
+       "prod"
+      ],
+      "move": [
+       [
+        "ptest",
+        "msg"
+       ],
+       [
+        "pprod",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "argo",
+        "both Synced",
+        "mint"
+       ]
+      ],
+      "links": {
+       "write": "dashed",
+       "read": "dashed",
+       "ptest": "solid",
+       "pprod": "solid",
+       "gtest": "dashed",
+       "gprod": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A new place is one more word and one more folder."
+    ],
+    "part": 4
+   },
+   {
+    "title": "Version 1.4.3 goes to the test first",
+    "show": [
+     "files",
+     "grace",
+     "test",
+     "prod",
+     "reg",
+     "argo"
+    ],
+    "set": {
+     "files": {
+      "rows": [
+       {
+        "label": "test: 6bb1"
+       },
+       {
+        "label": "prod: 6bb1"
+       }
+      ]
+     },
+     "test": {
+      "pods": [
+       "purple"
+      ],
+      "kubelet": true
+     },
+     "prod": {
+      "pods": [
+       "purple",
+       "purple",
+       "purple"
+      ],
+      "kubelet": true
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Grace builds 1.4.3 one time and pushes it to the registry.",
+      "voice": "Grace builds one point four point three one time and pushes it to the registry.",
+      "mark": [
+       "reg"
+      ],
+      "notes": [
+       [
+        "reg",
+        "1.4.3 is 6129",
+        "mint"
+       ]
+      ],
+      "links": {
+       "write": "dashed",
+       "read": "dashed",
+       "ptest": "dashed",
+       "pprod": "dashed",
+       "gtest": "dashed",
+       "gprod": "dashed"
+      }
+     },
+     {
+      "say": "She writes the new digest into the folder of the test.",
+      "mark": [
+       "files"
+      ],
+      "move": [
+       [
+        "write",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "files",
+        "only the test",
+        "violet"
+       ]
+      ],
+      "set": {
+       "files": {
+        "rows": [
+         {
+          "label": "test: 6129"
+         },
+         {
+          "label": "prod: 6bb1"
+         }
+        ]
+       }
+      },
+      "links": {
+       "write": "solid",
+       "read": "dashed",
+       "ptest": "dashed",
+       "pprod": "dashed",
+       "gtest": "dashed",
+       "gprod": "dashed"
+      }
+     },
+     {
+      "say": "Argo CD brings it into the test, and production does not change.",
+      "voice": "Argo C D brings it into the test, and production does not change.",
+      "mark": [
+       "test"
+      ],
+      "move": [
+       [
+        "ptest",
+        "msg"
+       ],
+       [
+        "gtest",
+        "mine",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "prod",
+        "no change",
+        "sand"
+       ]
+      ],
+      "set": {
+       "test": {
+        "pods": [
+         "green"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "write": "dashed",
+       "read": "dashed",
+       "ptest": "solid",
+       "pprod": "dashed",
+       "gtest": "solid",
+       "gprod": "dashed"
+      }
+     },
+     {
+      "say": "The smoke test orders one book there with a voucher.",
+      "mark": [
+       "test"
+      ],
+      "notes": [
+       [
+        "test",
+        "Voucher counted",
+        "mint"
+       ]
+      ],
+      "links": {
+       "write": "dashed",
+       "read": "dashed",
+       "ptest": "dashed",
+       "pprod": "dashed",
+       "gtest": "dashed",
+       "gprod": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Order one book after each new version."
+    ],
+    "part": 5
+   },
+   {
+    "title": "One line for production",
+    "show": [
+     "files",
+     "grace",
+     "test",
+     "prod",
+     "reg",
+     "argo"
+    ],
+    "set": {
+     "files": {
+      "rows": [
+       {
+        "label": "test: 6129"
+       },
+       {
+        "label": "prod: 6bb1"
+       }
+      ]
+     },
+     "test": {
+      "pods": [
+       "green"
+      ],
+      "kubelet": true
+     },
+     "prod": {
+      "pods": [
+       "purple",
+       "purple",
+       "purple"
+      ],
+      "kubelet": true
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Grace asks to write the same digest into the folder of production.",
+      "mark": [
+       "grace"
+      ],
+      "move": [
+       [
+        "write",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "grace",
+        "pull request",
+        "violet"
+       ]
+      ],
+      "links": {
+       "write": "solid",
+       "read": "dashed",
+       "ptest": "dashed",
+       "pprod": "dashed",
+       "gtest": "dashed",
+       "gprod": "dashed"
+      }
+     },
+     {
+      "say": "Sam compares it with the number in the test, and says yes.",
+      "mark": [
+       "test",
+       "files"
+      ],
+      "move": [
+       [
+        "ptest",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "files",
+        "Sam: yes",
+        "mint"
+       ]
+      ],
+      "set": {
+       "files": {
+        "rows": [
+         {
+          "label": "test: 6129"
+         },
+         {
+          "label": "prod: 6129"
+         }
+        ]
+       }
+      },
+      "links": {
+       "write": "dashed",
+       "read": "dashed",
+       "ptest": "solid",
+       "pprod": "dashed",
+       "gtest": "dashed",
+       "gprod": "dashed"
+      }
+     },
+     {
+      "say": "Argo CD changes the three copies of production, one after the other.",
+      "voice": "Argo C D changes the three copies of production, one after the other.",
+      "mark": [
+       "prod"
+      ],
+      "move": [
+       [
+        "pprod",
+        "msg"
+       ],
+       [
+        "gprod",
+        "mine",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "prod",
+        "same image",
+        "mint"
+       ]
+      ],
+      "set": {
+       "prod": {
+        "pods": [
+         "green",
+         "green",
+         "green"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "write": "dashed",
+       "read": "dashed",
+       "ptest": "dashed",
+       "pprod": "solid",
+       "gtest": "dashed",
+       "gprod": "solid"
+      }
+     },
+     {
+      "say": "But the smoke test pays the full price: a setting is missing there.",
+      "mark": [
+       "prod"
+      ],
+      "notes": [
+       [
+        "prod",
+        "no VOUCHERS",
+        "danger"
+       ]
+      ],
+      "links": {
+       "write": "dashed",
+       "read": "dashed",
+       "ptest": "dashed",
+       "pprod": "dashed",
+       "gtest": "dashed",
+       "gprod": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "The same image with other settings can give a different result."
+    ],
+    "part": 6
+   },
+   {
+    "title": "Back, and then both together",
+    "show": [
+     "files",
+     "grace",
+     "test",
+     "prod",
+     "reg",
+     "argo"
+    ],
+    "set": {
+     "files": {
+      "rows": [
+       {
+        "label": "test: 6129"
+       },
+       {
+        "label": "prod: 6129"
+       }
+      ]
+     },
+     "test": {
+      "pods": [
+       "green"
+      ],
+      "kubelet": true
+     },
+     "prod": {
+      "pods": [
+       "green",
+       "green",
+       "green"
+      ],
+      "kubelet": true
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "A revert writes the old number into the line again.",
+      "mark": [
+       "files"
+      ],
+      "move": [
+       [
+        "write",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "files",
+        "git revert",
+        "violet"
+       ]
+      ],
+      "set": {
+       "files": {
+        "rows": [
+         {
+          "label": "test: 6129"
+         },
+         {
+          "label": "prod: 6bb1"
+         }
+        ]
+       }
+      },
+      "links": {
+       "write": "solid",
+       "read": "dashed",
+       "ptest": "dashed",
+       "pprod": "dashed",
+       "gtest": "dashed",
+       "gprod": "dashed"
+      }
+     },
+     {
+      "say": "Production has its old copies back, and the voucher counts.",
+      "mark": [
+       "prod"
+      ],
+      "move": [
+       [
+        "pprod",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "prod",
+        "Voucher counted",
+        "mint"
+       ]
+      ],
+      "set": {
+       "prod": {
+        "pods": [
+         "purple",
+         "purple",
+         "purple"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "write": "dashed",
+       "read": "dashed",
+       "ptest": "dashed",
+       "pprod": "solid",
+       "gtest": "dashed",
+       "gprod": "dashed"
+      }
+     },
+     {
+      "say": "The next pull request has the digest and the missing setting.",
+      "mark": [
+       "files"
+      ],
+      "move": [
+       [
+        "write",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "files",
+        "digest and setting",
+        "violet"
+       ]
+      ],
+      "set": {
+       "files": {
+        "rows": [
+         {
+          "label": "test: 6129"
+         },
+         {
+          "label": "prod: 6129"
+         }
+        ]
+       }
+      },
+      "links": {
+       "write": "solid",
+       "read": "dashed",
+       "ptest": "dashed",
+       "pprod": "dashed",
+       "gtest": "dashed",
+       "gprod": "dashed"
+      }
+     },
+     {
+      "say": "Now both places have the same image and the same names of settings.",
+      "mark": [
+       "test",
+       "prod"
+      ],
+      "move": [
+       [
+        "pprod",
+        "msg"
+       ],
+       [
+        "gprod",
+        "mine",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "test",
+        "1.4.3",
+        "mint"
+       ],
+       [
+        "prod",
+        "Voucher counted",
+        "mint"
+       ]
+      ],
+      "set": {
+       "prod": {
+        "pods": [
+         "green",
+         "green",
+         "green"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "write": "dashed",
+       "read": "dashed",
+       "ptest": "dashed",
+       "pprod": "solid",
+       "gtest": "dashed",
+       "gprod": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "next",
+     "Your turn",
+     "Ask two places of your app for the image ID. Are the numbers equal?"
+    ],
+    "part": 7
+   }
+  ]
+ }
+}

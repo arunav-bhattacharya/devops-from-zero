@@ -1,0 +1,739 @@
+Mon Dec 28 13:13:43 MST 2026
+## two text files
+$ cat monday/1.4.2.txt wednesday/1.4.2.txt
+18
+20
+[exit 0]
+$ shasum -a 256 monday/1.4.2.txt wednesday/1.4.2.txt
+7ee29791fc17e986b97128845622b077fb45e349fdb80523fac9dba879b4ad60  monday/1.4.2.txt
+5378796307535df3ec8d8b15a2e2dc5641419c3d3060cfe32238c0fa973f7aa3  wednesday/1.4.2.txt
+[exit 0]
+$ shasum -a 256 copy.txt
+7ee29791fc17e986b97128845622b077fb45e349fdb80523fac9dba879b4ad60  copy.txt
+[exit 0]
+Creating cluster "bookshop-places" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+WARNING: Overriding docker network due to KIND_EXPERIMENTAL_DOCKER_NETWORK
+WARNING: Here be dragons! This is not supported currently.
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦 📦 📦   ...
+ ✓ Preparing nodes 📦 📦 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Joining worker nodes 🚜  ...
+ ✓ Joining worker nodes 🚜
+ • Waiting ≤ 3m0s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 3m0s for control-plane = Ready ⏳
+ • Ready after 13s 💚
+Set kubectl context to "kind-bookshop-places"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-bookshop-places
+
+Thanks for using kind! 😊
+c3721a27d3fcdfb8c8dd31edb849afa5cef88eea29c8c4789afe68aff7e1697c
+sha256:062056513d6b418bc423aa2d531def3154e10e29fceb04d6d6ef9b9465f0ab0a
+d6509551c86ab9d98020de8db4daaabba9a1b0b569aa6c2918401d84f7268f49
+namespace/test created
+namespace/prod created
+ready: the registry, the cluster and the Git server
+$ kubectl get nodes -L place
+NAME                                    STATUS   ROLES           AGE   VERSION   PLACE
+bookshop-places-control-plane   Ready    control-plane   41s   v1.37.0   
+bookshop-places-worker          Ready    <none>          29s   v1.37.0   test
+bookshop-places-worker2         Ready    <none>          29s   v1.37.0   prod
+[exit 0]
+## Monday: build, push, test
+$ docker build -q -t localhost:5001/bookshop:1.4.2 shop
+sha256:1011618845816efeb7ef29f0cd0455fe5e9fc264b28a94691bd91cfee5199eed
+[exit 0]
+$ docker push localhost:5001/bookshop:1.4.2
+The push refers to repository [localhost:5001/bookshop]
+64351646a382: Preparing
+9d77e92c6001: Preparing
+ac813387a3b2: Preparing
+c95cc7f41db8: Preparing
+3fb6f831a1f7: Preparing
+5de7abcf0b93: Preparing
+5de7abcf0b93: Waiting
+9d77e92c6001: Pushed
+64351646a382: Pushed
+ac813387a3b2: Pushed
+3fb6f831a1f7: Pushed
+c95cc7f41db8: Pushed
+5de7abcf0b93: Pushed
+1.4.2: digest: sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9 size: 1572
+[exit 0]
+A sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+$ kubectl apply -k overlays/test
+service/bookshop created
+deployment.apps/bookshop created
+[exit 0]
+deployment "bookshop" successfully rolled out
+$ kubectl exec -n test deployment/bookshop -- python smoke.py
+Voucher counted: 18 euros
+[exit 0]
+## Wednesday: one more change, the same name
+$ git diff
+diff --git a/shop/shop.py b/shop/shop.py
+index 491fada..da3d545 100644
+--- a/shop/shop.py
++++ b/shop/shop.py
+@@ -10,6 +10,7 @@ VOUCHERS = ["BOOK10"]
+ class Shop(BaseHTTPRequestHandler):
+     def do_GET(self):
+         code = parse_qs(urlparse(self.path).query).get("voucher", [""])[0]
++        code = code.lower()      # customers also type small letters
+         if code in VOUCHERS:
+             text = "Voucher counted: 18 euros"
+         else:
+[exit 0]
+$ docker build -q -t localhost:5001/bookshop:1.4.2 shop
+sha256:953d951971cb54991bfcdbefb4f9a4b37ad3014ca03db5480e6d6966c30c631c
+[exit 0]
+$ docker push localhost:5001/bookshop:1.4.2
+The push refers to repository [localhost:5001/bookshop]
+f32f3eda814f: Preparing
+9d77e92c6001: Preparing
+ac813387a3b2: Preparing
+c95cc7f41db8: Preparing
+3fb6f831a1f7: Preparing
+5de7abcf0b93: Preparing
+5de7abcf0b93: Waiting
+c95cc7f41db8: Layer already exists
+ac813387a3b2: Layer already exists
+9d77e92c6001: Layer already exists
+3fb6f831a1f7: Layer already exists
+5de7abcf0b93: Layer already exists
+f32f3eda814f: Pushed
+1.4.2: digest: sha256:92390bb54e84b4b860723a37fada602646e60a39d1fd7f354b12abcb5545a5c4 size: 1572
+[exit 0]
+B sha256:92390bb54e84b4b860723a37fada602646e60a39d1fd7f354b12abcb5545a5c4
+$ docker buildx imagetools inspect localhost:5001/bookshop:1.4.2
+Name:      localhost:5001/bookshop:1.4.2
+MediaType: application/vnd.docker.distribution.manifest.v2+json
+Digest:    sha256:92390bb54e84b4b860723a37fada602646e60a39d1fd7f354b12abcb5545a5c4
+[exit 0]
+## Thursday: production
+$ kubectl apply -k overlays/prod
+service/bookshop created
+deployment.apps/bookshop created
+[exit 0]
+deployment "bookshop" successfully rolled out
+$ kubectl get pods -A -l app=bookshop -o custom-columns=PLACE:.metadata.namespace,IMAGE:.spec.containers[0].image,IMAGE ID:.status.containerStatuses[0].imageID
+PLACE   IMAGE                           IMAGE ID
+prod    localhost:5001/bookshop:1.4.2   localhost:5001/bookshop@sha256:92390bb54e84b4b860723a37fada602646e60a39d1fd7f354b12abcb5545a5c4
+prod    localhost:5001/bookshop:1.4.2   localhost:5001/bookshop@sha256:92390bb54e84b4b860723a37fada602646e60a39d1fd7f354b12abcb5545a5c4
+prod    localhost:5001/bookshop:1.4.2   localhost:5001/bookshop@sha256:92390bb54e84b4b860723a37fada602646e60a39d1fd7f354b12abcb5545a5c4
+test    localhost:5001/bookshop:1.4.2   localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+[exit 0]
+$ kubectl exec -n prod deployment/bookshop -- python smoke.py
+Full price paid: 20 euros
+command terminated with exit code 1
+[exit 1]
+$ kubectl exec -n test deployment/bookshop -- python smoke.py
+Voucher counted: 18 euros
+[exit 0]
+$ kubectl get pods -A -l app=bookshop -o wide
+NAMESPACE   NAME                        READY   STATUS    RESTARTS   AGE   IP           NODE                              NOMINATED NODE   READINESS GATES
+prod        bookshop-66795f76f6-64mkg   1/1     Running   0          17s   10.244.1.2   bookshop-places-worker2   <none>           <none>
+prod        bookshop-66795f76f6-jcp2b   1/1     Running   0          17s   10.244.1.3   bookshop-places-worker2   <none>           <none>
+prod        bookshop-66795f76f6-rnpcz   1/1     Running   0          17s   10.244.1.4   bookshop-places-worker2   <none>           <none>
+test        bookshop-6d78d5d8d9-zvghg   1/1     Running   0          38s   10.244.3.2   bookshop-places-worker    <none>           <none>
+[exit 0]
+## the same tag again in test: does a new Pod get the new content?
+deployment.apps/bookshop restarted
+deployment "bookshop" successfully rolled out
+error: timed out waiting for the condition on pods/bookshop-6d78d5d8d9-zvghg
+$ kubectl get pods -A -l app=bookshop -o custom-columns=PLACE:.metadata.namespace,IMAGE:.spec.containers[0].image,IMAGE ID:.status.containerStatuses[0].imageID
+PLACE   IMAGE                           IMAGE ID
+prod    localhost:5001/bookshop:1.4.2   localhost:5001/bookshop@sha256:92390bb54e84b4b860723a37fada602646e60a39d1fd7f354b12abcb5545a5c4
+prod    localhost:5001/bookshop:1.4.2   localhost:5001/bookshop@sha256:92390bb54e84b4b860723a37fada602646e60a39d1fd7f354b12abcb5545a5c4
+prod    localhost:5001/bookshop:1.4.2   localhost:5001/bookshop@sha256:92390bb54e84b4b860723a37fada602646e60a39d1fd7f354b12abcb5545a5c4
+test    localhost:5001/bookshop:1.4.2   localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+[exit 0]
+$ kubectl exec -n test deployment/bookshop -- python smoke.py
+Voucher counted: 18 euros
+[exit 0]
+## the digest of the test goes to production
+$ kubectl kustomize overlays/prod
+apiVersion: v1
+kind: Service
+metadata:
+  name: bookshop
+  namespace: prod
+spec:
+  ports:
+  - port: 80
+    targetPort: 8000
+  selector:
+    app: bookshop
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookshop
+  namespace: prod
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: bookshop
+  template:
+    metadata:
+      labels:
+        app: bookshop
+    spec:
+      containers:
+      - image: localhost:5001/bookshop:1.4.2
+        name: shop
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8000
+          periodSeconds: 2
+      nodeSelector:
+        place: prod
+[exit 0]
+$ python3 put.py prod sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9 1.4.2
+overlays/prod/kustomization.yaml: sha256:6bb11f04e3a4... # 1.4.2
+[exit 0]
+$ git diff
+diff --git a/overlays/prod/kustomization.yaml b/overlays/prod/kustomization.yaml
+index 7cc2aff..baf6209 100644
+--- a/overlays/prod/kustomization.yaml
++++ b/overlays/prod/kustomization.yaml
+@@ -5,4 +5,4 @@ patches:
+   - path: settings.yaml
+ images:
+   - name: localhost:5001/bookshop
+-    newTag: 1.4.2
++    digest: sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9 # 1.4.2
+[exit 0]
+$ kubectl diff -k overlays/prod
+diff -u -N /var/folders/64/dw3kdy7n6sz3jkqdb3f6b4k40000gn/T//dfz-m2-d48-y9YC/LIVE-1526647697/apps.v1.Deployment.prod.bookshop /var/folders/64/dw3kdy7n6sz3jkqdb3f6b4k40000gn/T//dfz-m2-d48-y9YC/MERGED-880518528/apps.v1.Deployment.prod.bookshop
+--- /var/folders/64/dw3kdy7n6sz3jkqdb3f6b4k40000gn/T//dfz-m2-d48-y9YC/LIVE-1526647697/apps.v1.Deployment.prod.bookshop	2026-12-28 13:16:54
++++ /var/folders/64/dw3kdy7n6sz3jkqdb3f6b4k40000gn/T//dfz-m2-d48-y9YC/MERGED-880518528/apps.v1.Deployment.prod.bookshop	2026-12-28 13:16:54
+@@ -6,7 +6,7 @@
+     kubectl.kubernetes.io/last-applied-configuration: |
+       {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"name":"bookshop","namespace":"prod"},"spec":{"replicas":3,"selector":{"matchLabels":{"app":"bookshop"}},"template":{"metadata":{"labels":{"app":"bookshop"}},"spec":{"containers":[{"image":"localhost:5001/bookshop:1.4.2","name":"shop","readinessProbe":{"httpGet":{"path":"/","port":8000},"periodSeconds":2}}],"nodeSelector":{"place":"prod"}}}}}
+   creationTimestamp: "2026-12-28T20:15:27Z"
+-  generation: 1
++  generation: 2
+   name: bookshop
+   namespace: prod
+   resourceVersion: "799"
+@@ -29,7 +29,7 @@
+         app: bookshop
+     spec:
+       containers:
+-      - image: localhost:5001/bookshop:1.4.2
++      - image: localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+         imagePullPolicy: IfNotPresent
+         name: shop
+         readinessProbe:
+[exit 1]
+$ kubectl apply -k overlays/prod
+service/bookshop unchanged
+deployment.apps/bookshop configured
+[exit 0]
+deployment "bookshop" successfully rolled out
+error: timed out waiting for the condition on pods/bookshop-66795f76f6-rnpcz
+ready after 69.3 s
+$ kubectl get pods -A -l app=bookshop -o custom-columns=PLACE:.metadata.namespace,IMAGE:.spec.containers[0].image,IMAGE ID:.status.containerStatuses[0].imageID
+PLACE   IMAGE                                                                                             IMAGE ID
+prod    localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9   localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+prod    localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9   localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+prod    localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9   localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+test    localhost:5001/bookshop:1.4.2                                                                     localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+[exit 0]
+$ kubectl exec -n prod deployment/bookshop -- python smoke.py
+Voucher counted: 18 euros
+[exit 0]
+overlays/test/kustomization.yaml: sha256:6bb11f04e3a4... # 1.4.2
+service/bookshop unchanged
+deployment.apps/bookshop configured
+deployment "bookshop" successfully rolled out
+$ kubectl get pods -A -l app=bookshop -o custom-columns=PLACE:.metadata.namespace,IMAGE:.spec.containers[0].image,IMAGE ID:.status.containerStatuses[0].imageID
+PLACE   IMAGE                                                                                             IMAGE ID
+prod    localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9   localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+prod    localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9   localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+prod    localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9   localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+test    localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9   localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+[exit 0]
+$ python3 compare.py
+image:    the same
+settings: the same names
+[exit 0]
+## a digest that nobody has
+service/bookshop unchanged
+deployment.apps/bookshop configured
+$ kubectl get pods -n test
+NAME                        READY   STATUS             RESTARTS   AGE
+bookshop-5bbcbc4557-rk8sv   0/1     ImagePullBackOff   0          25s
+bookshop-6b6987d8dc-587tx   1/1     Running            0          32s
+[exit 0]
+2m52s       Warning   Unhealthy           pod/bookshop-68dd9597df-k68hn    Readiness probe failed: Get "http://10.244.3.3:8000/": dial tcp 10.244.3.3:8000: connect: connection refused
+32s         Warning   Unhealthy           pod/bookshop-6b6987d8dc-587tx    Readiness probe failed: Get "http://10.244.3.4:8000/": dial tcp 10.244.3.4:8000: connect: connection refused
+3m21s       Warning   Unhealthy           pod/bookshop-6d78d5d8d9-zvghg    Readiness probe failed: Get "http://10.244.3.2:8000/": dial tcp 10.244.3.2:8000: connect: connection refused
+service/bookshop unchanged
+deployment.apps/bookshop configured
+deployment "bookshop" successfully rolled out
+timed out waiting for the condition on pods/bookshop-5bbcbc4557-rk8sv
+timed out waiting for the condition on pods/bookshop-6b6987d8dc-587tx
+## the same code, built two times
+again-1 sha256:1ad2ab03a2b59532b01bfd757c8d8bc635333a3953d25e8ee14aaad0ccd205fa
+again-2 sha256:9b1d5e7cbbc81c9fa329557b003dfa90f4c7bb293e035525686e411b3d0a1aa7
+again-3 sha256:c36de3c51088a416a3ba48c4d7e7214e47ac4e58b20b324ee6a42082ce245887
+with the cache-1 sha256:c36de3c51088a416a3ba48c4d7e7214e47ac4e58b20b324ee6a42082ce245887
+with the cache-2 sha256:c36de3c51088a416a3ba48c4d7e7214e47ac4e58b20b324ee6a42082ce245887
+## Argo CD
+namespace/argocd created
+networkpolicy.networking.k8s.io/argocd-repo-server-network-policy serverside-applied
+networkpolicy.networking.k8s.io/argocd-server-network-policy serverside-applied
+deployment.apps/argocd-applicationset-controller condition met
+deployment.apps/argocd-dex-server condition met
+deployment.apps/argocd-notifications-controller condition met
+deployment.apps/argocd-redis condition met
+deployment.apps/argocd-repo-server condition met
+deployment.apps/argocd-server condition met
+partitioned roll out complete: 1 new pods have been updated...
+Argo CD is ready after 60.0 s
+Context 'kubernetes' updated
+$ git remote add origin http://localhost:8048/bookshop-places.git
+[exit 0]
+$ git push -u origin main
+To http://localhost:8048/bookshop-places.git
+ * [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.
+[exit 0]
+$ kubectl apply -n argocd -f applicationset.yaml
+applicationset.argoproj.io/bookshop created
+[exit 0]
+$ kubectl get -n argocd applications
+NAME            SYNC STATUS   HEALTH STATUS
+bookshop-prod   OutOfSync     Healthy
+bookshop-test   OutOfSync     Healthy
+[exit 0]
+$ ./follow.sh test
+NAME            SYNC STATUS   HEALTH STATUS
+bookshop-test   Synced        Healthy
+[exit 0]
+$ ./follow.sh prod
+NAME            SYNC STATUS   HEALTH STATUS
+bookshop-prod   Synced        Healthy
+[exit 0]
+$ kubectl get pods -A -l app=bookshop -o custom-columns=PLACE:.metadata.namespace,IMAGE:.spec.containers[0].image,IMAGE ID:.status.containerStatuses[0].imageID
+PLACE   IMAGE                                                                                             IMAGE ID
+prod    localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9   localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+prod    localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9   localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+prod    localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9   localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+test    localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9   localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+[exit 0]
+## 1.4.3, built one time
+$ git diff
+diff --git a/shop/shop.py b/shop/shop.py
+index da3d545..aa24a78 100644
+--- a/shop/shop.py
++++ b/shop/shop.py
+@@ -1,16 +1,17 @@
+ """The order page of Bookshop. A book costs 20 euros, and a voucher takes 2 euros off."""
++import os
+ import signal
+ import sys
+ from http.server import BaseHTTPRequestHandler, HTTPServer
+ from urllib.parse import parse_qs, urlparse
+ 
+-VOUCHERS = ["BOOK10"]
++VOUCHERS = os.environ.get("VOUCHERS", "").split()      # a setting, for example "BOOK10 BOOK20"
+ 
+ 
+ class Shop(BaseHTTPRequestHandler):
+     def do_GET(self):
+         code = parse_qs(urlparse(self.path).query).get("voucher", [""])[0]
+-        code = code.lower()      # customers also type small letters
++        code = code.upper()      # customers also type small letters
+         if code in VOUCHERS:
+             text = "Voucher counted: 18 euros"
+         else:
+[exit 0]
+$ docker build -q -t localhost:5001/bookshop:1.4.3 shop
+sha256:6a25eaa0a838a7794956783699cece4655ab1699539dda1a310ff8854367a5ca
+[exit 0]
+$ docker push localhost:5001/bookshop:1.4.3
+The push refers to repository [localhost:5001/bookshop]
+2cad4893d245: Preparing
+9d77e92c6001: Preparing
+ac813387a3b2: Preparing
+c95cc7f41db8: Preparing
+3fb6f831a1f7: Preparing
+5de7abcf0b93: Preparing
+5de7abcf0b93: Waiting
+c95cc7f41db8: Layer already exists
+9d77e92c6001: Layer already exists
+3fb6f831a1f7: Layer already exists
+ac813387a3b2: Layer already exists
+5de7abcf0b93: Layer already exists
+2cad4893d245: Pushed
+1.4.3: digest: sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1 size: 1572
+[exit 0]
+N sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1
+$ docker buildx imagetools inspect localhost:5001/bookshop:1.4.3 --format {{.Manifest.Digest}}
+sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1[exit 0]
+## test
+$ python3 put.py test sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1 1.4.3
+overlays/test/kustomization.yaml: sha256:61299d24870e... # 1.4.3
+[exit 0]
+$ git diff
+diff --git a/overlays/test/kustomization.yaml b/overlays/test/kustomization.yaml
+index 9f6c6f5..b3cd5a0 100644
+--- a/overlays/test/kustomization.yaml
++++ b/overlays/test/kustomization.yaml
+@@ -5,4 +5,4 @@ patches:
+   - path: settings.yaml
+ images:
+   - name: localhost:5001/bookshop
+-    digest: sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9 # 1.4.2
++    digest: sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1 # 1.4.3
+diff --git a/overlays/test/settings.yaml b/overlays/test/settings.yaml
+index 2ed5b8c..da52371 100644
+--- a/overlays/test/settings.yaml
++++ b/overlays/test/settings.yaml
+@@ -8,3 +8,8 @@ spec:
+     spec:
+       nodeSelector:
+         place: test
++      containers:
++        - name: shop
++          env:
++            - name: VOUCHERS
++              value: BOOK10
+[exit 0]
+$ git commit -am Test gets 1.4.3
+[main 5013cb5] Test gets 1.4.3
+ 2 files changed, 6 insertions(+), 1 deletion(-)
+[exit 0]
+$ git push
+To http://localhost:8048/bookshop-places.git
+   95be6e4..5013cb5  main -> main
+[exit 0]
+$ ./follow.sh test
+NAME            SYNC STATUS   HEALTH STATUS
+bookshop-test   Synced        Healthy
+[exit 0]
+test after 10.1 s
+$ kubectl exec -n test deployment/bookshop -- python smoke.py
+Voucher counted: 18 euros
+[exit 0]
+$ kubectl get pods -A -l app=bookshop -o custom-columns=PLACE:.metadata.namespace,IMAGE:.spec.containers[0].image,IMAGE ID:.status.containerStatuses[0].imageID
+PLACE   IMAGE                                                                                             IMAGE ID
+prod    localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9   localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+prod    localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9   localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+prod    localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9   localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+test    localhost:5001/bookshop@sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1   localhost:5001/bookshop@sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1
+[exit 0]
+$ kubectl get -n argocd applications
+NAME            SYNC STATUS   HEALTH STATUS
+bookshop-prod   Synced        Healthy
+bookshop-test   Synced        Healthy
+[exit 0]
+## promotion
+$ git switch -c production-1.4.3
+Switched to a new branch 'production-1.4.3'
+[exit 0]
+$ python3 put.py prod sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1 1.4.3
+overlays/prod/kustomization.yaml: sha256:61299d24870e... # 1.4.3
+[exit 0]
+$ git diff
+diff --git a/overlays/prod/kustomization.yaml b/overlays/prod/kustomization.yaml
+index baf6209..83268c5 100644
+--- a/overlays/prod/kustomization.yaml
++++ b/overlays/prod/kustomization.yaml
+@@ -5,4 +5,4 @@ patches:
+   - path: settings.yaml
+ images:
+   - name: localhost:5001/bookshop
+-    digest: sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9 # 1.4.2
++    digest: sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1 # 1.4.3
+[exit 0]
+$ git commit -am Production gets 1.4.3
+[production-1.4.3 a5d52de] Production gets 1.4.3
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[exit 0]
+$ git push -u origin production-1.4.3
+To http://localhost:8048/bookshop-places.git
+ * [new branch]      production-1.4.3 -> production-1.4.3
+branch 'production-1.4.3' set up to track 'origin/production-1.4.3'.
+[exit 0]
+$ grep digest overlays/test/kustomization.yaml overlays/prod/kustomization.yaml
+overlays/test/kustomization.yaml:    digest: sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1 # 1.4.3
+overlays/prod/kustomization.yaml:    digest: sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1 # 1.4.3
+[exit 0]
+$ kubectl get pods -A -l app=bookshop -o custom-columns=PLACE:.metadata.namespace,IMAGE:.spec.containers[0].image,IMAGE ID:.status.containerStatuses[0].imageID
+PLACE   IMAGE                                                                                             IMAGE ID
+prod    localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9   localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+prod    localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9   localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+prod    localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9   localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+test    localhost:5001/bookshop@sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1   localhost:5001/bookshop@sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1
+[exit 0]
+$ git switch main
+Switched to branch 'main'
+Your branch is up to date with 'origin/main'.
+[exit 0]
+$ git merge production-1.4.3
+Updating 5013cb5..a5d52de
+Fast-forward
+ overlays/prod/kustomization.yaml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[exit 0]
+$ git push
+To http://localhost:8048/bookshop-places.git
+   5013cb5..a5d52de  main -> main
+[exit 0]
+bookshop-56d4ff98f4-f7pmz 1/1 Running|bookshop-56d4ff98f4-hk5x6 1/1 Running|bookshop-56d4ff98f4-xmslw 1/1 Running|bookshop-5c78747785-xfkrw 0/1 ContainerCreating
+bookshop-56d4ff98f4-f7pmz 1/1 Running|bookshop-56d4ff98f4-hk5x6 1/1 Running|bookshop-56d4ff98f4-xmslw 1/1 Running|bookshop-5c78747785-xfkrw 0/1 Running
+bookshop-56d4ff98f4-f7pmz 1/1 Running|bookshop-56d4ff98f4-hk5x6 1/1 Running|bookshop-56d4ff98f4-xmslw 1/1 Terminating|bookshop-5c78747785-jkfkx 0/1 ContainerCreating|bookshop-5c78747785-xfkrw 1/1 Running
+bookshop-56d4ff98f4-f7pmz 1/1 Running|bookshop-56d4ff98f4-hk5x6 1/1 Running|bookshop-5c78747785-jkfkx 0/1 Running|bookshop-5c78747785-xfkrw 1/1 Running
+bookshop-56d4ff98f4-hk5x6 1/1 Running|bookshop-5c78747785-jkfkx 1/1 Running|bookshop-5c78747785-ndmzd 0/1 Running|bookshop-5c78747785-xfkrw 1/1 Running
+bookshop-5c78747785-jkfkx 1/1 Running|bookshop-5c78747785-ndmzd 1/1 Running|bookshop-5c78747785-xfkrw 1/1 Running
+bookshop-5c78747785-jkfkx 1/1 Running|bookshop-5c78747785-ndmzd 1/1 Running|bookshop-5c78747785-xfkrw 1/1 Running
+bookshop-5c78747785-jkfkx 1/1 Running|bookshop-5c78747785-ndmzd 1/1 Running|bookshop-5c78747785-xfkrw 1/1 Running
+$ ./follow.sh prod
+NAME            SYNC STATUS   HEALTH STATUS
+bookshop-prod   Synced        Healthy
+[exit 0]
+production after 26.3 s
+$ kubectl get pods -A -l app=bookshop -o custom-columns=PLACE:.metadata.namespace,IMAGE:.spec.containers[0].image,IMAGE ID:.status.containerStatuses[0].imageID
+PLACE   IMAGE                                                                                             IMAGE ID
+prod    localhost:5001/bookshop@sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1   localhost:5001/bookshop@sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1
+prod    localhost:5001/bookshop@sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1   localhost:5001/bookshop@sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1
+prod    localhost:5001/bookshop@sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1   localhost:5001/bookshop@sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1
+test    localhost:5001/bookshop@sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1   localhost:5001/bookshop@sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1
+[exit 0]
+$ kubectl exec -n prod deployment/bookshop -- python smoke.py
+Full price paid: 20 euros
+command terminated with exit code 1
+[exit 1]
+$ kubectl logs -n prod deployment/bookshop
+Found 3 pods, using pod/bookshop-5c78747785-xfkrw
+shop starts, vouchers: []
+[exit 0]
+$ python3 compare.py
+image:    the same
+settings: VOUCHERS is only in test
+[exit 1]
+## back
+$ git revert --no-edit HEAD
+[main 35bf947] Revert "Production gets 1.4.3"
+ Date: Mon Dec 28 13:22:15 2026 -0700
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[exit 0]
+$ git show --stat --oneline HEAD
+35bf947 Revert "Production gets 1.4.3"
+ overlays/prod/kustomization.yaml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[exit 0]
+$ git show HEAD
+commit 35bf94787ee98b5e4eb7b379a0c8e8518158fdf2
+Author: Grace <grace@bookshop.example>
+Date:   Mon Dec 28 13:22:15 2026 -0700
+
+    Revert "Production gets 1.4.3"
+    
+    This reverts commit a5d52deba9ee6d34fb2b130fa9d783a8883bfd3e.
+
+diff --git a/overlays/prod/kustomization.yaml b/overlays/prod/kustomization.yaml
+index 83268c5..baf6209 100644
+--- a/overlays/prod/kustomization.yaml
++++ b/overlays/prod/kustomization.yaml
+@@ -5,4 +5,4 @@ patches:
+   - path: settings.yaml
+ images:
+   - name: localhost:5001/bookshop
+-    digest: sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1 # 1.4.3
++    digest: sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9 # 1.4.2
+[exit 0]
+$ git push
+To http://localhost:8048/bookshop-places.git
+   a5d52de..35bf947  main -> main
+[exit 0]
+$ ./follow.sh prod
+NAME            SYNC STATUS   HEALTH STATUS
+bookshop-prod   Synced        Healthy
+[exit 0]
+back after 28.7 s
+$ kubectl exec -n prod deployment/bookshop -- python smoke.py
+Voucher counted: 18 euros
+[exit 0]
+$ kubectl get pods -A -l app=bookshop -o custom-columns=PLACE:.metadata.namespace,IMAGE:.spec.containers[0].image,IMAGE ID:.status.containerStatuses[0].imageID
+PLACE   IMAGE                                                                                             IMAGE ID
+prod    localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9   localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+prod    localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9   localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+prod    localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9   localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+test    localhost:5001/bookshop@sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1   localhost:5001/bookshop@sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1
+[exit 0]
+## the difference
+$ diff <this folder>/test.yaml <this folder>/prod.yaml
+5c5
+<   namespace: test
+---
+>   namespace: prod
+17c17
+<   namespace: test
+---
+>   namespace: prod
+19c19
+<   replicas: 1
+---
+>   replicas: 3
+29,32c29
+<       - env:
+<         - name: VOUCHERS
+<           value: BOOK10
+<         image: localhost:5001/bookshop@sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1
+---
+>       - image: localhost:5001/bookshop@sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9
+40c37
+<         place: test
+---
+>         place: prod
+[exit 1]
+$ python3 compare.py
+image:    different
+settings: VOUCHERS is only in test
+[exit 1]
+## box and setting
+$ git switch -c production-1.4.3-again
+Switched to a new branch 'production-1.4.3-again'
+[exit 0]
+overlays/prod/kustomization.yaml: sha256:61299d24870e... # 1.4.3
+$ python3 compare.py
+image:    the same
+settings: VOUCHERS is only in test
+[exit 1]
+$ python3 compare.py
+image:    the same
+settings: the same names
+[exit 0]
+$ git diff
+diff --git a/overlays/prod/kustomization.yaml b/overlays/prod/kustomization.yaml
+index baf6209..83268c5 100644
+--- a/overlays/prod/kustomization.yaml
++++ b/overlays/prod/kustomization.yaml
+@@ -5,4 +5,4 @@ patches:
+   - path: settings.yaml
+ images:
+   - name: localhost:5001/bookshop
+-    digest: sha256:6bb11f04e3a44b5b448ad3e4c83839a74d17b59fef28b6c416ae6cac565572b9 # 1.4.2
++    digest: sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1 # 1.4.3
+diff --git a/overlays/prod/settings.yaml b/overlays/prod/settings.yaml
+index 4be481c..a8cb9ce 100644
+--- a/overlays/prod/settings.yaml
++++ b/overlays/prod/settings.yaml
+@@ -8,3 +8,8 @@ spec:
+     spec:
+       nodeSelector:
+         place: prod
++      containers:
++        - name: shop
++          env:
++            - name: VOUCHERS
++              value: BOOK10
+[exit 0]
+$ git commit -am Production gets 1.4.3 and its setting
+[production-1.4.3-again 79cd245] Production gets 1.4.3 and its setting
+ 2 files changed, 6 insertions(+), 1 deletion(-)
+[exit 0]
+$ git push
+To http://localhost:8048/bookshop-places.git
+   35bf947..79cd245  main -> main
+[exit 0]
+$ ./follow.sh prod
+NAME            SYNC STATUS   HEALTH STATUS
+bookshop-prod   Synced        Healthy
+[exit 0]
+production after 16.7 s
+$ kubectl get pods -A -l app=bookshop -o custom-columns=PLACE:.metadata.namespace,IMAGE:.spec.containers[0].image,IMAGE ID:.status.containerStatuses[0].imageID
+PLACE   IMAGE                                                                                             IMAGE ID
+prod    localhost:5001/bookshop@sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1   localhost:5001/bookshop@sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1
+prod    localhost:5001/bookshop@sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1   localhost:5001/bookshop@sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1
+prod    localhost:5001/bookshop@sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1   localhost:5001/bookshop@sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1
+test    localhost:5001/bookshop@sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1   localhost:5001/bookshop@sha256:61299d24870ec14b4229677d90481634fc8a7c160b6dc390e47901384ab6c5e1
+[exit 0]
+$ kubectl exec -n prod deployment/bookshop -- python smoke.py
+Voucher counted: 18 euros
+[exit 0]
+$ kubectl exec -n test deployment/bookshop -- python smoke.py
+Voucher counted: 18 euros
+[exit 0]
+$ python3 compare.py
+image:    the same
+settings: the same names
+[exit 0]
+$ kubectl get -n argocd applications
+NAME            SYNC STATUS   HEALTH STATUS
+bookshop-prod   Synced        Healthy
+bookshop-test   Synced        Healthy
+[exit 0]
+$ git log --oneline
+79cd245 Production gets 1.4.3 and its setting
+35bf947 Revert "Production gets 1.4.3"
+a5d52de Production gets 1.4.3
+5013cb5 Test gets 1.4.3
+a5f7f5b Bookshop 1.4.3: small letters, vouchers from a setting
+95be6e4 Both places run the tested 1.4.2
+461dbae Read vouchers in small letters
+0ed4d69 Bookshop 1.4.2
+[exit 0]
+Voucher counted: 18 euros
+
+## a line in the base goes to both places at once
+NAME            SYNC STATUS   HEALTH STATUS
+bookshop-test   Synced        Healthy
+NAME            SYNC STATUS   HEALTH STATUS
+bookshop-prod   Synced        Healthy
+$ kubectl get -n test deployment bookshop -o jsonpath={.spec.template.spec.containers[0].readinessProbe.periodSeconds}
+3[exit 0]
+
+$ kubectl get -n prod deployment bookshop -o jsonpath={.spec.template.spec.containers[0].readinessProbe.periodSeconds}
+3[exit 0]
+
+## the smoke test as a job after each sync
+resources:
+  - bookshop.yaml
+  - service.yaml
+  - smoke-job.yaml
+NAME            SYNC STATUS   HEALTH STATUS
+bookshop-test   Synced        Healthy
+NAME            SYNC STATUS   HEALTH STATUS
+bookshop-prod   Synced        Healthy
+$ kubectl get jobs -A
+No resources found
+[exit 0]
+$ kubectl logs -n prod job/smoke
+error: error from server (NotFound): jobs.batch "smoke" not found in namespace "prod"
+[exit 1]
+Succeeded successfully synced (all tasks run)
+NAME            SYNC STATUS   HEALTH STATUS
+bookshop-prod   Synced        Healthy
+$ kubectl get jobs -A
+NAMESPACE   NAME    STATUS   COMPLETIONS   DURATION   AGE
+prod        smoke   Failed   0/1           29s        29s
+[exit 0]
+$ kubectl logs -n prod job/smoke
+Full price paid: 20 euros
+[exit 0]
+Running Retrying operation. Attempt #1
+$ kubectl get -n argocd applications
+NAME            SYNC STATUS   HEALTH STATUS
+bookshop-prod   Synced        Healthy
+bookshop-test   Synced        Healthy
+[exit 0]
+end
+Mon Dec 28 13:26:00 MST 2026

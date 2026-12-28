@@ -1,0 +1,48 @@
+kubectl get pods -A -l app=bookshop \
+  -o "custom-columns=PLACE:.metadata.namespace,\
+IMAGE:.spec.containers[0].image,\
+IMAGE ID:.status.containerStatuses[0].imageID"
+
+cat monday/1.4.2.txt wednesday/1.4.2.txt
+
+shasum -a 256 monday/1.4.2.txt wednesday/1.4.2.txt
+
+shasum -a 256 copy.txt
+
+docker build -t localhost:5001/bookshop:1.4.2 shop
+
+docker push localhost:5001/bookshop:1.4.2
+
+kubectl kustomize overlays/prod
+
+kubectl apply -k overlays/prod
+
+kubectl apply -n argocd -f applicationset.yaml
+
+kubectl get -n argocd applications
+
+docker push localhost:5001/bookshop:1.4.3
+
+git diff
+
+git commit -am "Test gets 1.4.3"
+
+git push
+
+kubectl exec -n test deployment/bookshop \
+  -- python smoke.py
+
+git switch -c production-1.4.3
+
+git commit -am "Production gets 1.4.3"
+
+grep digest overlays/*/kustomization.yaml
+
+kubectl exec -n prod deployment/bookshop \
+  -- python smoke.py
+
+kubectl logs -n prod deployment/bookshop
+
+git revert --no-edit HEAD
+
+python3 compare.py
