@@ -323,7 +323,7 @@ L = {
         "answer": 2,
         "why": "The release day does not move, so the fix only waits longer in front of it. In the example, the full way is 19 days and 2 hours with the two tests. The part \"What to change first\" has the calculation."},
     "sections": SECTIONS,
-    "analogy_part": 0,
+    "analogy_part": 1,
     "analogy": "The film compares the way of a change with a relay race. The change is the baton, a step is a runner, and the time is lost where the baton changes hands. This picture stops at one place: a race has one baton and one end. A team has many changes on the way at the same time, and what it learns from one change starts the next one.",
     "in_your_world": "You see the pipeline of a team on GitHub, under each pull request: some lines with a green tick or a red cross. You see its waits in the calendar, in entries such as \"release weekend\" or \"no changes before the holiday\". You also see them on the board: look for cards that stay in the column \"ready for test\" for days.",
     "mistake": "The usual mistake is a new name on an old wall. A company calls its operations team \"the DevOps team\", buys a tool for pipelines, and keeps the monthly release. The lead time stays the same, because the queue is still there. Ask one question to see the difference: who gets the call when a change fails in production? If it is a different team than the one that wrote the change, the wall stands.",

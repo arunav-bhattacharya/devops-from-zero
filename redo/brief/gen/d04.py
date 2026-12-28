@@ -313,7 +313,7 @@ L = {
         "answer": 2,
         "why": "Without `-E`, grep looks for the text `refused|expired`, with the vertical line in it. No line has this text, so the answer is empty. The part \"Describe a shape\" has the correct command."},
     "sections": SECTIONS,
-    "analogy_part": 2,
+    "analogy_part": 1,
     "analogy": "The film compares grep with a metal detector on a beach. The log is the beach, and the pattern is the setting of the detector. No sound can mean that no ring is there, or that the setting is wrong. This picture stops at one place: the detector only says where to dig, but grep shows the line itself.",
     "in_your_world": "You read a log in the page of a failed pipeline, with `docker logs web`, and with `kubectl logs web`. Each of them gives you text, so you can send it to grep: `docker logs web 2>&1 | grep -i refused`. In a code review, look at the log lines of your team. Can a person find one order in them, and does the line with the problem say the reason?",
     "mistake": "The usual mistake is to stop after an empty search for \"error\" and to say: the log is clean. Test your pattern first. Search for a text that is surely in the log, for example `INFO`. Then search for a value that you know: an order, a user, a time. Read the levels of the lines that you find, because the developer chose them.",

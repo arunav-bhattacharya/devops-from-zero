@@ -305,7 +305,7 @@ L = {
         "answer": 2,
         "why": "A budget with an email only tells you. The load balancer and the NAT gateways count each hour until you delete them. The part \"The cost with no use\" has the numbers."},
     "sections": SECTIONS,
-    "analogy_part": 1,
+    "analogy_part": 2,
     "analogy": "The film compares the cloud with two rented flats in two houses. The owner of the houses is the provider, and a house with its own power is a zone. A flat is a server, and the rent is the bill. This picture stops at one place: a flat has a contract for months, and you can give a server back after one minute.",
     "in_your_world": "You meet these words in the console of a cloud, in the files of Terraform, and in the settings of a cluster. Look for the word `availability_zone` or `subnet_ids` in the Terraform files of your team. A list with only one subnet is a place with only one zone. Kubernetes writes the zone on each server too, in the label `topology.kubernetes.io/zone`.",
     "mistake": "The usual mistake is to look at the names of the subnets and not at their zones. Two subnets with the names `app-1` and `app-2` can stand in the same zone, and then two copies in two subnets fail together. Put the letter of the zone into each name, as in `private-a`, and let a script compare the zones.",

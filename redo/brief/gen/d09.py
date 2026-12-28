@@ -361,7 +361,7 @@ L = {
         "answer": 2,
         "why": "In our run, Git answered with one line: `+ df68047...4086691 gift-cards -> gift-cards (forced update)`. The two commits of Nina were not on the shared branch any more. The part \"The green tests\" has this run."},
     "sections": SECTIONS,
-    "analogy_part": 1,
+    "analogy_part": 2,
     "analogy": "The film compares the shared branch with a travel plan on a kitchen wall. Two people change their own copies at home. A merge is one new plan with both changes, and a push with force is a copy that hangs over the plan on the wall. This picture stops at one place: two people talk about the line that both changed. Git only stops and shows both lines, and a person decides.",
     "in_your_world": "You meet this at each `git push` in a team. GitHub shows the button \"Update branch\" on a pull request when your branch is behind. Your editor shows two small numbers beside the name of the branch: the commits to get, and the commits to send. If an answer on the web says \"use force\", read the line of the refusal first.",
     "mistake": "The usual mistake is to solve a conflict with one side: you keep your own line, the marks are away, and Git is satisfied. In our case, the rule of Nina is lost again, this time with a normal push. Read what the other line wants to do, and run the tests. Her test, `test_one_payment.py`, fails when her rule is missing.",

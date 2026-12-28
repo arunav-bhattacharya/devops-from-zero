@@ -310,7 +310,7 @@ L = {
         "answer": 1,
         "why": "On the test Mac, the script printed `server errors: 0` and ended with 0. The line `pass` does nothing, so Python goes on to the last line. For the pipeline, this is a success. The part \"Green, and wrong\" has the file."},
     "sections": SECTIONS,
-    "analogy_part": 1,
+    "analogy_part": 2,
     "analogy": "The film compares the script with a clerk at a counter. The form is the arguments, the paper is the report, the words of the clerk are standard error, and the stamp is the exit code. This picture stops at one place: a clerk asks you when something is not clear. A script never asks, so your code must say what counts as a failure.",
     "in_your_world": "You meet exit codes in the log of a pipeline: GitHub writes `Process completed with exit code 2.` under a red step. You also meet them in `docker ps -a`, where a stopped container shows `Exited (1)`. In a code review, look for `except Exception: pass` in Python and for `|| true` in the shell. The two hide a failure in the same way.",
     "mistake": "The usual mistake is a normal value in place of an error: `except FileNotFoundError: errors = 0`. The name of the error is correct, but the script still turns \"I do not know\" into \"zero\". Write a message to standard error, and end with a code that is not 0. If the report can live without this file, write that in the report too.",

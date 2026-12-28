@@ -399,7 +399,7 @@ L = {
         "answer": 1,
         "why": "On the test Mac, a script found gh and wrote `done`, and the window that started it said `command not found`. Each shell gets its list of folders when it starts. The part \"How the shell finds a tool\" has the repair."},
     "sections": SECTIONS,
-    "analogy_part": 1,
+    "analogy_part": 2,
     "analogy": "The film compares the laptop with a new flat. A tool is a key, the disk is the flat with its drawers, and the PATH is your key ring: you look only there. The version command is the test of a key in its door. This picture stops at one place. A key opens one door, but two tools can have the same name, and then the shell takes the first one on its list.",
     "in_your_world": "You meet the PATH in the log of a pipeline. `command not found` with exit code 127 means that the runner did not find a tool on its list. You also meet it in a Dockerfile, in a line such as `ENV PATH=\"/venv/bin:$PATH\"`. And you meet it when a colleague says \"it works on my laptop\": first compare the versions, then compare `which` for this tool.",
     "mistake": "The usual mistake is `sudo pip install`, or a second installation, when a command is not found. A second installation puts the same file in the same place, and the list does not change. With `sudo`, a package can also change a Python that other tools need. First run `which` with the name of the tool. Then switch on the virtual environment, or repair the PATH.",

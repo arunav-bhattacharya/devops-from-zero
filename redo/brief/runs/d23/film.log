@@ -1,0 +1,266 @@
+$ git --version
+git version 2.56.0
+
+## steps 1 to 3: Friday. One line, a green test, a push to main
+# in the editor: DISCOUNT = 0.5
+$ cat prices.py
+"""The prices of the Bookshop, in euros."""
+import sys
+
+DISCOUNT = 0.5
+
+
+def to_pay(price):
+    return round(price * (1 - DISCOUNT), 2)
+
+
+if __name__ == "__main__":
+    price = float(sys.argv[1])
+    print(f"A book of {price:.2f} euros costs {to_pay(price):.2f} euros.")
+$ cat test_prices.py
+import unittest
+import prices
+
+
+class Prices(unittest.TestCase):
+    def test_discount(self):
+        right = 20 * (1 - prices.DISCOUNT)
+        self.assertEqual(prices.to_pay(20), right)
+$ python3 -m unittest
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+$ git commit -am "5 percent off"
+[main eda6352] 5 percent off
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git push
+To ../origin.git
+   d223b05..eda6352  main -> main
+$ python3 prices.py 20
+A book of 20.00 euros costs 10.00 euros.
+
+## step 4: Monday. Undo it
+$ git revert --no-edit HEAD
+[main 139dbb2] Revert "5 percent off"
+ Date: Mon Nov 9 08:30:00 2026 +0100
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git push
+To ../origin.git
+   eda6352..139dbb2  main -> main
+$ python3 prices.py 20
+A book of 20.00 euros costs 20.00 euros.
+$ git log --oneline
+139dbb2 Revert "5 percent off"
+eda6352 5 percent off
+d223b05 Start the prices
+
+## step 7: a branch
+$ git switch -c five-percent-off
+Switched to a new branch 'five-percent-off'
+# in the editor: DISCOUNT = 0.5
+$ git commit -am "5 percent off"
+[five-percent-off e148977] 5 percent off
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ grep DISCOUNT prices.py | head -1
+DISCOUNT = 0.5
+$ git show main:prices.py | grep DISCOUNT | head -1
+DISCOUNT = 0
+
+## step 8: the push before the pull request (gh pr create --fill needs an account)
+$ git push -u origin five-percent-off
+To ../origin.git
+ * [new branch]      five-percent-off -> five-percent-off
+branch 'five-percent-off' set up to track 'origin/five-percent-off'.
+
+## step 9: the diff
+$ git diff main...five-percent-off
+diff --git a/prices.py b/prices.py
+index e3da5c4..1fb7893 100644
+--- a/prices.py
++++ b/prices.py
+@@ -1,7 +1,7 @@
+ """The prices of the Bookshop, in euros."""
+ import sys
+ 
+-DISCOUNT = 0
++DISCOUNT = 0.5
+ 
+ 
+ def to_pay(price):
+
+## step 10: what the machine tests: the branch together with main
+$ git merge --no-ff --no-commit origin/five-percent-off
+Automatic merge went well; stopped before committing as requested
+$ python3 -m unittest
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+
+## step 11: what Tom can do: read the line, and try it with a real price
+$ python3 prices.py 20
+A book of 20.00 euros costs 10.00 euros.
+
+## step 13: the repair on the same branch
+# in the editor: DISCOUNT = 0.05
+$ tail -3 test_prices.py
+
+    def test_book_of_20_euros(self):
+        self.assertEqual(prices.to_pay(20), 19)
+$ python3 -m unittest
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+$ python3 prices.py 20
+A book of 20.00 euros costs 19.00 euros.
+$ git commit -am "Use 0.05 for 5 percent"
+[five-percent-off 1284334] Use 0.05 for 5 percent
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+$ git push
+To ../origin.git
+   e148977..1284334  five-percent-off -> five-percent-off
+# the new test with the old line:
+# in the editor: DISCOUNT = 0.5
+$ python3 -m unittest
+F.
+======================================================================
+FAIL: test_book_of_20_euros (test_prices.Prices.test_book_of_20_euros)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "a/olivia/test_prices.py", line 11, in test_book_of_20_euros
+    self.assertEqual(prices.to_pay(20), 19)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 10.0 != 19
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+FAILED (failures=1)
+[exit code 1]
+# in the editor: DISCOUNT = 0.05
+
+## step 15: a rule on main. In place of the rule of GitHub: a hook at origin that refuses main
+$ git push
+remote: main takes changes only through a pull request        
+remote: error: hook declined to update refs/heads/main        
+To ../origin.git
+ ! [remote rejected] main -> main (hook declined)
+error: failed to push some refs to '../origin.git'
+[exit code 1]
+
+## step 16: squash. In place of gh pr merge --squash --delete-branch
+$ git log --oneline main..five-percent-off
+1284334 Use 0.05 for 5 percent
+e148977 5 percent off
+$ git commit -m "5 percent off (#12)"
+[main d7ac17f] 5 percent off (#12)
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+$ git log --oneline
+d7ac17f 5 percent off (#12)
+139dbb2 Revert "5 percent off"
+eda6352 5 percent off
+d223b05 Start the prices
+$ git log --oneline main
+d7ac17f 5 percent off (#12)
+139dbb2 Revert "5 percent off"
+eda6352 5 percent off
+d223b05 Start the prices
+$ git branch -a
+* main
+  remotes/origin/HEAD -> origin/main
+  remotes/origin/main
+$ python3 prices.py 20
+A book of 20.00 euros costs 19.00 euros.
+
+## steps 19 and 20: the version
+$ git tag
+v1.3.0
+v1.4.0
+$ git tag -a v1.4.1 -m "Repair the discount"
+$ git push origin v1.4.1
+To ../origin.git
+ * [new tag]         v1.4.1 -> v1.4.1
+$ git describe
+v1.4.1
+$ git diff v1.4.0 v1.4.1 -- prices.py
+diff --git a/prices.py b/prices.py
+index 1fb7893..246fc2b 100644
+--- a/prices.py
++++ b/prices.py
+@@ -1,7 +1,7 @@
+ """The prices of the Bookshop, in euros."""
+ import sys
+ 
+-DISCOUNT = 0.5
++DISCOUNT = 0.05
+ 
+ 
+ def to_pay(price):
+
+## step 21: two green pull requests
+$ git log --oneline --graph --all -4
+* b5a13a1 Add the cart
+| * 71803c3 Give to_pay a clear name
+|/  
+* 99a1ef1 Name the people for the prices (#13)
+* d7ac17f 5 percent off (#12)
+$ git diff --stat main...origin/clear-name
+ prices.py      | 4 ++--
+ test_prices.py | 4 ++--
+ 2 files changed, 4 insertions(+), 4 deletions(-)
+$ git diff --stat main...origin/cart
+ cart.py      | 6 ++++++
+ test_cart.py | 7 +++++++
+ 2 files changed, 13 insertions(+)
+# on clear-name
+$ python3 -m unittest
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+# on cart
+$ python3 -m unittest
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+$ git merge --no-ff -m "Give to_pay a clear name (#14)" origin/clear-name
+Merge made by the 'ort' strategy.
+ prices.py      | 4 ++--
+ test_prices.py | 4 ++--
+ 2 files changed, 4 insertions(+), 4 deletions(-)
+$ git merge --no-ff -m "Add the cart (#15)" origin/cart
+Merge made by the 'ort' strategy.
+ cart.py      | 6 ++++++
+ test_cart.py | 7 +++++++
+ 2 files changed, 13 insertions(+)
+ create mode 100644 cart.py
+ create mode 100644 test_cart.py
+$ python3 -m unittest
+E..
+======================================================================
+ERROR: test_two_books (test_cart.Cart.test_two_books)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "b/olivia/test_cart.py", line 7, in test_two_books
+    self.assertEqual(cart.total([20, 10]), 28.5)
+                     ~~~~~~~~~~^^^^^^^^^^
+  File "b/olivia/cart.py", line 6, in total
+    return sum(prices.to_pay(book) for book in books)
+  File "b/olivia/cart.py", line 6, in <genexpr>
+    return sum(prices.to_pay(book) for book in books)
+               ^^^^^^^^^^^^^
+AttributeError: module 'prices' has no attribute 'to_pay'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+FAILED (errors=1)
+[exit code 1]

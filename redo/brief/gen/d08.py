@@ -334,7 +334,7 @@ L = {
         "answer": 2,
         "why": "A reset moves the name of the branch. It does not delete the commit. On the test Mac, `git reflog` still showed the id after the reset, and one command brought the commit back. The part \"Lost and found\" has the commands."},
     "sections": SECTIONS,
-    "analogy_part": 0,
+    "analogy_part": 1,
     "analogy": "The film compares Git with the photo album of a building site. A commit is one photo of the full house. The branch is the bookmark at the newest photo, and the reflog is the list of its places. This picture stops at one place: from a photo you cannot build the house again. From a commit, Git brings back each file exactly.",
     "in_your_world": "You meet the three places each day, also when you do not use the terminal. The view \"Source Control\" of VS Code has a list \"Changes\" and a list \"Staged Changes\". On GitHub, each pull request is a list of commits, and the button \"Revert\" makes a new commit that takes one back. In a chat about a fault, people name a commit by the first 7 characters of its id.",
     "mistake": "The usual mistake comes after the loss: you write the work again in a hurry, or you delete the folder and clone it again. The new clone has no old reflog, so then the lost commit is gone for you. Stop, change nothing, and run `git reflog` first. If you see your message in the list, give this commit a name with `git branch`.",

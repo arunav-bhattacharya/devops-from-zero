@@ -1,0 +1,318 @@
+
+## box: See the wrong price behind a green test
+$ bash make-shop.sh ~/bookshop friday
+The shop is ready (friday): ~/bookshop
+Next:  cd "~/bookshop/olivia"
+$ cd ~/bookshop/olivia
+$ python3 -m unittest
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+$ python3 prices.py 20
+A book of 20.00 euros costs 10.00 euros.
+$ git revert --no-edit HEAD
+[main 3429461] Revert "5 percent off"
+ Date: Mon Dec 28 06:18:16 2026 +0000
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git push
+To ../origin.git
+   eda6352..3429461  main -> main
+$ python3 prices.py 20
+A book of 20.00 euros costs 20.00 euros.
+
+## box: Put the line on a branch and read the diff
+$ git switch -c five-percent-off
+Switched to a new branch 'five-percent-off'
+# in the editor: DISCOUNT = 0.5
+$ git commit -am "5 percent off"
+[five-percent-off 503d8b5] 5 percent off
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git push -u origin five-percent-off
+branch 'five-percent-off' set up to track 'origin/five-percent-off'.
+To ../origin.git
+ * [new branch]      five-percent-off -> five-percent-off
+$ git diff main...five-percent-off
+diff --git a/prices.py b/prices.py
+index e3da5c4..1fb7893 100644
+--- a/prices.py
++++ b/prices.py
+@@ -1,7 +1,7 @@
+ """The prices of the Bookshop, in euros."""
+ import sys
+ 
+-DISCOUNT = 0
++DISCOUNT = 0.5
+ 
+ 
+ def to_pay(price):
+$ git show main:prices.py | grep ^DISCOUNT
+DISCOUNT = 0
+
+## box: Do the check, and then the review
+$ bash make-shop.sh ~/bookshop-review review
+The shop is ready (review): ~/bookshop-review
+Next:  cd "~/bookshop-review/tom"
+$ cd ~/bookshop-review/tom
+$ git fetch
+$ git switch --detach origin/main
+HEAD is now at 139dbb2 Revert "5 percent off"
+$ git merge --no-ff --no-commit origin/five-percent-off
+Automatic merge went well; stopped before committing as requested
+$ python3 -m unittest
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+$ git merge --abort
+$ git diff main...origin/five-percent-off
+diff --git a/prices.py b/prices.py
+index e3da5c4..1fb7893 100644
+--- a/prices.py
++++ b/prices.py
+@@ -1,7 +1,7 @@
+ """The prices of the Bookshop, in euros."""
+ import sys
+ 
+-DISCOUNT = 0
++DISCOUNT = 0.5
+ 
+ 
+ def to_pay(price):
+$ git switch five-percent-off
+branch 'five-percent-off' set up to track 'origin/five-percent-off'.
+Previous HEAD position was 139dbb2 Revert "5 percent off"
+Switched to a new branch 'five-percent-off'
+$ python3 prices.py 20
+A book of 20.00 euros costs 10.00 euros.
+
+## box: Find the people who know a file
+$ git shortlog -sn HEAD -- prices.py
+     3	Olivia
+     1	Tom
+$ git log --format='%an: %s' -- prices.py
+Olivia: 5 percent off
+Olivia: Revert "5 percent off"
+Olivia: 5 percent off
+Tom: Start the prices
+
+## box: Put two commits into one
+$ cd ~/bookshop/olivia
+# in the editor: DISCOUNT = 0.05
+$ git commit -am "Use 0.05 for 5 percent"
+[five-percent-off d748b36] Use 0.05 for 5 percent
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git push
+To ../origin.git
+   503d8b5..d748b36  five-percent-off -> five-percent-off
+$ git log --oneline main..five-percent-off
+d748b36 Use 0.05 for 5 percent
+503d8b5 5 percent off
+$ git switch main
+Your branch is up to date with 'origin/main'.
+Switched to branch 'main'
+$ git merge --squash five-percent-off
+Updating 3429461..d748b36
+Fast-forward
+Squash commit -- not updating HEAD
+ prices.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git commit -m "5 percent off (#12)"
+[main a1f25ae] 5 percent off (#12)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git log --oneline
+a1f25ae 5 percent off (#12)
+3429461 Revert "5 percent off"
+eda6352 5 percent off
+d223b05 Start the prices
+$ git push
+To ../origin.git
+   3429461..a1f25ae  main -> main
+$ python3 prices.py 20
+A book of 20.00 euros costs 19.00 euros.
+
+## box: Name the repair, and compare two versions
+$ git tag -n
+v1.3.0          The shop with no discount
+v1.4.0          The new discount
+$ git tag -a v1.4.1 -m "Repair the discount"
+$ git push origin v1.4.1
+To ../origin.git
+ * [new tag]         v1.4.1 -> v1.4.1
+$ git diff v1.4.0 v1.4.1 -- prices.py
+diff --git a/prices.py b/prices.py
+index 1fb7893..246fc2b 100644
+--- a/prices.py
++++ b/prices.py
+@@ -1,7 +1,7 @@
+ """The prices of the Bookshop, in euros."""
+ import sys
+ 
+-DISCOUNT = 0.5
++DISCOUNT = 0.05
+ 
+ 
+ def to_pay(price):
+$ git show v1.4.0:prices.py | grep ^DISCOUNT
+DISCOUNT = 0.5
+
+## box: Break main with two green branches
+$ bash make-shop.sh ~/bookshop-two two-branches
+The shop is ready (two-branches): ~/bookshop-two
+Next:  cd "~/bookshop-two/olivia"
+$ cd ~/bookshop-two/olivia
+$ git switch --detach origin/clear-name
+HEAD is now at 71803c3 Give to_pay a clear name
+$ python3 -m unittest
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK
+$ git switch --detach origin/cart
+Previous HEAD position was 71803c3 Give to_pay a clear name
+HEAD is now at b5a13a1 Add the cart
+$ python3 -m unittest
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+$ git switch main
+Your branch is up to date with 'origin/main'.
+Previous HEAD position was b5a13a1 Add the cart
+Switched to branch 'main'
+$ git merge --no-ff -m "Give to_pay a clear name (#14)" origin/clear-name
+Merge made by the 'ort' strategy.
+ prices.py      | 4 ++--
+ test_prices.py | 4 ++--
+ 2 files changed, 4 insertions(+), 4 deletions(-)
+$ git merge --no-ff -m "Add the cart (#15)" origin/cart
+Merge made by the 'ort' strategy.
+ cart.py      | 6 ++++++
+ test_cart.py | 7 +++++++
+ 2 files changed, 13 insertions(+)
+ create mode 100644 cart.py
+ create mode 100644 test_cart.py
+$ python3 -m unittest
+E..
+======================================================================
+ERROR: test_two_books (test_cart.Cart.test_two_books)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/bookshop-two/olivia/test_cart.py", line 7, in test_two_books
+    self.assertEqual(cart.total([20, 10]), 28.5)
+                     ~~~~~~~~~~^^^^^^^^^^
+  File "~/bookshop-two/olivia/cart.py", line 6, in total
+    return sum(prices.to_pay(book) for book in books)
+  File "~/bookshop-two/olivia/cart.py", line 6, in <genexpr>
+    return sum(prices.to_pay(book) for book in books)
+               ^^^^^^^^^^^^^
+AttributeError: module 'prices' has no attribute 'to_pay'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+FAILED (errors=1)
+[exit code 1]
+$ git grep -nw to_pay
+cart.py:6:    return sum(prices.to_pay(book) for book in books)
+
+## the task
+$ bash make-shop.sh ~/discount-lab review
+The shop is ready (review): ~/discount-lab
+Next:  cd "~/discount-lab/tom"
+$ cd ~/discount-lab/olivia
+$ git branch
+* five-percent-off
+  main
+# in the editor: the test with 20 and 19 euros
+$ python3 -m unittest
+F.
+======================================================================
+FAIL: test_book_of_20_euros (test_prices.Prices.test_book_of_20_euros)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/discount-lab/olivia/test_prices.py", line 11, in test_book_of_20_euros
+    self.assertEqual(prices.to_pay(20), 19)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 10.0 != 19
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+FAILED (failures=1)
+[exit code 1]
+# in the editor: DISCOUNT = 0.05
+$ python3 -m unittest
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+$ git commit -am "Use 0.05 for 5 percent"
+[five-percent-off 6faa5d1] Use 0.05 for 5 percent
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+$ git push
+To ../origin.git
+   e148977..6faa5d1  five-percent-off -> five-percent-off
+$ git switch main
+Your branch is up to date with 'origin/main'.
+Switched to branch 'main'
+$ git merge --squash five-percent-off
+Updating 139dbb2..6faa5d1
+Fast-forward
+Squash commit -- not updating HEAD
+ prices.py      | 2 +-
+ test_prices.py | 3 +++
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+$ git commit -m "5 percent off (#12)"
+[main 76a62e1] 5 percent off (#12)
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+$ git push
+To ../origin.git
+   139dbb2..76a62e1  main -> main
+$ git tag -a v1.4.1 -m "Repair the discount"
+$ git push origin v1.4.1
+To ../origin.git
+ * [new tag]         v1.4.1 -> v1.4.1
+$ python3 -m unittest
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+$ git log --oneline
+76a62e1 5 percent off (#12)
+139dbb2 Revert "5 percent off"
+eda6352 5 percent off
+d223b05 Start the prices
+$ git describe
+v1.4.1
+$ python3 prices.py 20
+A book of 20.00 euros costs 19.00 euros.
+
+## the drill (without gh)
+$ bash make-shop.sh ~/drill friday
+The shop is ready (friday): ~/drill
+Next:  cd "~/drill/olivia"
+$ cd ~/drill/olivia
+$ git revert --no-edit HEAD
+[main 4d4ca44] Revert "5 percent off"
+ Date: Mon Dec 28 06:18:30 2026 +0000
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git push
+To ../origin.git
+   eda6352..4d4ca44  main -> main
+# in the editor: DISCOUNT = 0.05
+$ git switch -c five-percent-off
+Switched to a new branch 'five-percent-off'
+$ git commit -am "5 percent off"
+[five-percent-off ec53d11] 5 percent off
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git push -u origin five-percent-off
+branch 'five-percent-off' set up to track 'origin/five-percent-off'.
+To ../origin.git
+ * [new branch]      five-percent-off -> five-percent-off

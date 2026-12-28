@@ -56,6 +56,8 @@ def words():
     for c in codes({k: v for k, v in L.items() if k != "stage"}):
         for l in c.split("\n"):
             if len(l) > 80 and "uses:" not in l: say("page", f"a code line with {len(l)} characters (75 fit): {l[:90]}")
+    an = ((S.get("view") or {}).get("analogy") or [0])[0]; want = next((k for k, x in enumerate(L["sections"], 1) if (x.get("steps") or [0, 0])[0] <= an <= (x.get("steps") or [0, 0])[1]), None)
+    if want and L.get("analogy_part") != want: say("page", f"analogy_part must be {want}: the part (counted from 1) with the comparison of the film, step {an}")
     st = L.get("stage")
     if not st: say("diagram", "no stage")
     elif len(st["steps"]) != len(L["sections"]): say("diagram", f"{len(st['steps'])} steps for {len(L['sections'])} parts")
