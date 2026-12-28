@@ -1,0 +1,25 @@
+## a value from outside: the shell wins over .env, and .env wins over the default
+@use compose.env.yaml
+docker compose config | grep image:
+echo "REDIS_VERSION=8.10.2" > .env
+docker compose config | grep image:
+REDIS_VERSION=8.10.1 docker compose config | grep image:
+rm .env
+## an override file
+@use compose.right.yaml
+printf 'services:\n  redis:\n    ports:\n      - "6379:6379"\n' > compose.override.yaml
+docker compose config | grep published
+docker compose -f compose.yaml config | grep published
+rm compose.override.yaml
+## --wait: the command ends when all services run or are healthy
+docker compose up -d --wait
+docker compose down
+## a wrong word in the file
+sed -i.bak 's/depends_on/depend_on/' compose.yaml
+docker compose config -q
+@use compose.right.yaml
+## a list of names in depends_on without a health check, but the condition asks for one
+sed -i.bak '/healthcheck:/,/retries/d' compose.yaml
+docker compose up -d
+docker compose down -v
+docker image rm nailbox-web

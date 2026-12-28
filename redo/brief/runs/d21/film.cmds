@@ -1,0 +1,76 @@
+## step 6: the same shop by hand, the five commands of before (see the runs of d20)
+## step 10: last month, an empty database
+docker compose up -d
+docker compose ps
+curl localhost:8000
+## step 9: the network and the volume of the project
+docker network ls --filter name=nailbox_
+docker volume ls --filter name=nailbox_
+docker compose exec web getent hosts redis
+## step 11: the short form, as Compose reads it
+docker compose config
+## step 12: the evening before
+docker compose run --rm web python fill.py
+curl localhost:8000
+docker compose down
+## step 1 to 3: ten o'clock
+docker compose up -d
+docker compose ps -a
+docker compose logs web
+curl localhost:8000
+docker compose down
+docker compose up -d
+docker compose ps -a
+docker compose exec redis redis-cli ping
+@until PONG | docker compose exec redis redis-cli ping
+docker compose logs redis --no-log-prefix | grep -E 'file:|Ready'
+docker compose up -d
+@wait 1
+curl localhost:8000
+## step 15: the check that reads only the exit code
+docker compose down
+docker compose up -d redis
+docker compose exec redis redis-cli ping; echo $?
+docker compose exec redis sh -c "redis-cli ping | grep PONG"; echo $?
+@until PONG | docker compose exec redis redis-cli ping
+docker compose exec redis redis-cli ping; echo $?
+docker compose exec redis sh -c "redis-cli ping | grep PONG"; echo $?
+docker compose down
+@use compose.weak.yaml
+docker compose up -d
+docker compose ps -a
+docker compose down
+## step 16 and 17: wait for healthy
+@use compose.health.yaml
+docker compose up -d
+@wait 1
+docker compose ps
+curl localhost:8000
+## step 18 and 19: the database stops
+docker compose exec redis redis-cli shutdown
+@wait 1
+docker compose ps -a
+curl localhost:8000
+@use compose.right.yaml
+docker compose up -d
+@wait 1
+docker compose exec redis redis-cli shutdown
+curl localhost:8000
+@wait 1
+docker compose ps
+curl localhost:8000
+@until orders | curl localhost:8000
+curl localhost:8000
+docker inspect nailbox-redis-1 --format '{{.RestartCount}}'
+## step 20: down, and down with -v
+docker compose down
+docker volume ls --filter name=nailbox_
+docker compose up -d
+@wait 1
+curl localhost:8000
+docker compose down -v
+docker volume ls --filter name=nailbox_
+docker compose up -d
+@wait 1
+curl localhost:8000
+docker compose down -v

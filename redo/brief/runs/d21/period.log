@@ -1,0 +1,77 @@
+$ docker compose run --rm web python fill.py
+[+]  3/3t 3/33
+ ✔ Network nailbox_default   Created                                                  0.2s
+ ✔ Volume nailbox_orders     Created                                                  0.1s
+ ✔ Container nailbox-redis-1 Started                                                  2.2s
+Image nailbox-web Building
+[+] Building 1.5s (12/12) FINISHED
+ => [internal] load local bake definitions                                           0.0s
+ => => reading from stdin 588B                                                       0.0s
+ => [internal] load build definition from Dockerfile                                 0.1s
+ => => transferring dockerfile: 238B                                                 0.0s
+ => [internal] load metadata for docker.io/library/python:3.13-slim                  0.0s
+ => [internal] load .dockerignore                                                    0.0s
+ => => transferring context: 77B                                                     0.0s
+ => [1/4] FROM docker.io/library/python:3.13-slim                                    0.0s
+ => CACHED [2/4] WORKDIR /app                                                        0.0s
+ => [internal] load build context                                                    0.1s
+ => => transferring context: 90B                                                     0.0s
+ => CACHED [3/5] COPY requirements.txt .                                             0.0s
+ => CACHED [4/5] RUN pip install --no-cache-dir -r requirements.txt                  0.0s
+ => CACHED [5/5] COPY app.py fill.py .                                               0.0s
+ => exporting to image                                                               0.1s
+ => => exporting layers                                                              0.0s
+ => => writing image sha256:fcf44c7f25164321243a94bf1ca194ca014c9a424974bc22d29d9e6  0.0s
+ => => naming to docker.io/library/nailbox-web                                       0.0s
+ => resolving provenance for metadata file                                           0.1s
+Image nailbox-web Built
+Container nailbox-web-run-5649732231e4 Creating
+Container nailbox-web-run-5649732231e4 Created
+orders: 2000000
+[96.0 s]
+$ docker compose down
+[+] down 2/2
+ ✔ Container nailbox-redis-1 Removed                                                  1.8s
+ ✔ Network nailbox_default   Removed                                                  0.5s
+[3.1 s]
+
+## three tries, and a start period of 60 seconds
+[compose.yaml is now compose.period.yaml]
+$ docker compose up -d
+[+] up 3/3
+ ✔ Network nailbox_default   Created                                                  0.1s
+ ✔ Container nailbox-redis-1 Healthy                                                 15.2s
+ ✔ Container nailbox-web-1   Started                                                 15.5s
+[16.2 s]
+$ docker compose ps
+NAME              IMAGE          COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     17 seconds ago   Up 16 seconds (healthy)   6379/tcp
+nailbox-web-1     nailbox-web    "python app.py"          web       17 seconds ago   Up 1 second               0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+[0.5 s]
+$ docker compose down
+[+] down 3/3
+ ✔ Container nailbox-web-1   Removed                                                  0.8s
+ ✔ Container nailbox-redis-1 Removed                                                  1.6s
+ ✔ Network nailbox_default   Removed                                                  0.3s
+[3.3 s]
+
+## start period with no start_interval: Docker asks each 5 seconds in this time
+[compose.yaml is now compose.period2.yaml]
+$ docker compose up -d
+[+] up 3/3
+ ✔ Network nailbox_default   Created                                                  0.1s
+ ✔ Container nailbox-redis-1 Healthy                                                 16.8s
+ ✔ Container nailbox-web-1   Started                                                 17.0s
+[17.9 s]
+$ docker inspect nailbox-redis-1 --format '{{range .State.Health.Log}}{{.Start}} {{.ExitCode}}{{println}}{{end}}'
+2026-12-28 06:14:27.363182377 +0000 UTC 1
+2026-12-28 06:14:32.555544671 +0000 UTC 1
+2026-12-28 06:14:37.765108381 +0000 UTC 0
+[0.2 s]
+$ docker compose down -v
+[+] down 4/4
+ ✔ Container nailbox-web-1   Removed                                                  0.9s
+ ✔ Container nailbox-redis-1 Removed                                                  1.5s
+ ✔ Volume nailbox_orders     Removed                                                  0.0s
+ ✔ Network nailbox_default   Removed                                                  0.3s
+[3.1 s]

@@ -1,0 +1,12 @@
+docker compose run --rm web python fill.py
+docker compose down
+## three tries, and a start period of 60 seconds
+@use compose.period.yaml
+docker compose up -d
+docker compose ps
+docker compose down
+## start period with no start_interval: Docker asks each 5 seconds in this time
+@use compose.period2.yaml
+docker compose up -d
+docker inspect nailbox-redis-1 --format '{{range .State.Health.Log}}{{.Start}} {{.ExitCode}}{{println}}{{end}}'
+docker compose down -v

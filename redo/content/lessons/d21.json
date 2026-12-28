@@ -1,0 +1,1805 @@
+{
+ "id": "d21",
+ "format": 2,
+ "title": "One file for all containers",
+ "minutes": 85,
+ "film": "d21-concept",
+ "terminal": {
+  "dir": "nailbox-compose",
+  "branch": ""
+ },
+ "lead": "Kate shows her shop Nailbox to a customer. Docker says started, and the page is not there. The app asked the database too early, and ended. Kate wants one file that starts all parts in the correct order.",
+ "goal": "By the end, you can write one file for an app and its database, make the app wait, and find why a start fails.",
+ "before": [
+  {
+   "id": "d20",
+   "idea": "A volume keeps data outside of a container, and in a network of your own the name of a container is its address."
+  },
+  {
+   "id": "d18",
+   "idea": "`docker build` makes an image from the Dockerfile of a folder."
+  },
+  {
+   "id": "d15",
+   "idea": "Each program ends with an exit code. Zero means that all is good."
+  }
+ ],
+ "warmup": {
+  "q": "The file says that the app depends on the database, in the short form. The database needs eight seconds to read its data. When does Compose start the app?",
+  "options": [
+   "After the eight seconds",
+   "When the container of the database runs, in less than a second",
+   "At the same moment as the database",
+   "Never, because the database is not healthy"
+  ],
+  "answer": 1,
+  "why": "The short form of `depends_on` waits only until the container runs. In our run, the app started about one second after the command, and it ended with an error. The part \"Started is not ready\" has the measured times."
+ },
+ "sections": [
+  {
+   "h": "Started, and not there",
+   "steps": [
+    1,
+    3
+   ],
+   "still": "3.96",
+   "body": "Two commands find this fault: `docker compose ps -a` shows who ended, and `docker compose logs` shows why.\n\nThe option `-a` is necessary. Without it, the list has only the containers that run, so the dead app is not in it. This is the list of the bad start, with three of its columns:\n\n```text\n$ docker compose ps -a\nNAME              SERVICE   STATUS\nnailbox-redis-1   redis     Up 1 second\nnailbox-web-1     web       Exited (1) Less than a second ago\n```\n\nThe number after `Exited` is the exit code of the program. `0` means that it ended with no error. Then ask the service for its words:\n\n```text\n$ docker compose logs web\nweb-1  | Nailbox reads the catalogue\nweb-1  | Nailbox ends, no catalogue: Redis is loading the dataset in memory\n```\n\nNow you know the reason: Redis got the question, and it was not ready.\n\nWhich start helps? We tried two ways:\n\n| What you type | What Redis does | The app |\n|---|---|---|\n| `docker compose down`, then `docker compose up -d` | It reads all orders again | It ends again |\n| Only `docker compose up -d`, some seconds later | It runs already, and it is ready | It starts |\n\nSo the habit \"stop all and start all\" makes this fault come back each time. The second way opens the shop, but the next full start has the same fault.",
+   "try": {
+    "title": "Make the fault of Kate",
+    "minutes": 8,
+    "steps": [
+     "Open a terminal in the folder `labs/nailbox-compose`. Run the first line of the box: it builds the image and starts the shop.",
+     "Run the next line. It writes two million orders, and it can need one minute.",
+     "Remove the containers, and start all again.",
+     "Wait three seconds. Then look at the list and at the log."
+    ],
+    "expect": "`web` has the state `Exited (1)`, and its last line ends with `Redis is loading the dataset in memory`. Redis needs about 530 MB of memory for this. If your computer has little memory, use `fill.py 500000`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker compose up -d --build\ndocker compose run --rm web python fill.py\ndocker compose down\ndocker compose up -d\nsleep 3\ndocker compose ps -a\ndocker compose logs web"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
+   "q": "Docker says started, and the browser finds no page. Where do you look first?",
+   "next": "One command started two containers. What stands in the file behind it?",
+   "refs": [
+    {
+     "title": "Docker Compose: the command ps",
+     "url": "https://docs.docker.com/reference/cli/docker/compose/ps/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "One file, two services",
+   "steps": [
+    4,
+    8
+   ],
+   "still": "8.96",
+   "body": "Write one service for each container, and declare each volume one time. This is the full file of Kate:\n\n```yaml compose.yaml:11\nname: nailbox\n\nservices:\n  web:\n    build: .\n    ports:\n      - \"8000:8000\"\n    environment:\n      REDIS_HOST: redis\n    depends_on:\n      - redis\n\n  redis:\n    image: redis:8.10.3\n    command: redis-server --appendonly yes\n    volumes:\n      - orders:/data\n\nvolumes:\n  orders:\n```\n\nEach option of the long commands has a line:\n\n| `docker` command | `compose.yaml` |\n|---|---|\n| `docker build .` | `build: .` |\n| `-p 8000:8000` | `ports:` |\n| `-e REDIS_HOST=redis` | `environment:` |\n| `-v nailbox-data:/data` | `volumes:` in the service |\n| `docker volume create` | `volumes:` at the end of the file |\n| `docker network create` | No line, because Compose makes a network |\n| `--name redis` | The name of the service |\n\nThe spaces at the start of a line have a meaning in YAML. A line with more spaces belongs to the line above it. Use two spaces for each level, and no tabs.\n\nAll things of one file are a project. The first line, `name: nailbox`, gives its name. Without this line, Compose takes the name of the folder. The name stands in front of each thing:\n\n- The containers are `nailbox-web-1` and `nailbox-redis-1`.\n- The network is `nailbox_default`.\n- The volume is `nailbox_orders`.\n\nThis volume is not the volume `nailbox-data` of the commands by hand. So the orders of a shop that you started by hand are not in the new project.",
+   "try": {
+    "title": "Find each thing of the project",
+    "minutes": 5,
+    "steps": [
+     "Open `compose.yaml` in your editor, and find the two services.",
+     "Run the first line of the box. It waits until Redis is ready. Then start the app with the second line.",
+     "Run the next three lines. Compare each name with the file.",
+     "Run the last line. It asks for the address of the name `redis`."
+    ],
+    "expect": "The services `redis` and `web`, the network `nailbox_default`, the volume `nailbox_orders`, and one line with an address and the name `redis`. Your address can be different.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "until docker compose exec redis redis-cli ping | grep PONG; do sleep 1; done\ndocker compose up -d\ndocker compose config --services\ndocker network ls --filter name=nailbox_\ndocker volume ls --filter name=nailbox_\ndocker compose exec web getent hosts redis"
+    }
+   },
+   "no_figure": "The film builds the file line by line. The table has the two forms side by side.",
+   "q": "One command started two containers. What stands in the file behind it?",
+   "next": "The file is there. Which commands do you type each day?",
+   "refs": [
+    {
+     "title": "Compose file: services",
+     "url": "https://docs.docker.com/reference/compose-file/services/",
+     "kind": "docs"
+    },
+    {
+     "title": "Docker Compose: the name of a project",
+     "url": "https://docs.docker.com/compose/how-tos/project-name/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Up, look, down",
+   "steps": [
+    9,
+    10
+   ],
+   "still": "10.96",
+   "body": "Five commands are enough for a normal day. Type them in the folder of the file:\n\n| Command | What it does |\n|---|---|\n| `docker compose up -d` | Makes and starts what is not there yet |\n| `docker compose ps -a` | Shows each container of the project and its state |\n| `docker compose logs -f web` | Follows the output of one service |\n| `docker compose exec redis redis-cli` | Runs a program in a container that runs |\n| `docker compose down` | Removes the containers and the network |\n\nYou can type `up` as often as you want. Compose compares the file with the containers. We changed only the service `redis` in the file. Compose made a new container for Redis, and the app continued to run:\n\n```text\n$ docker compose up -d\n ✔ Container nailbox-redis-1 Healthy     15.5s\n ✔ Container nailbox-web-1   Running      0.0s\n```\n\nThere is one trap. Compose builds an image only if the image is not there. After a change in `app.py`, `docker compose up -d` starts the old code, and it says nothing about it. Add `--build`:\n\n```bash\ndocker compose up -d --build\n```\n\n`run` and `exec` look the same, but they are not. `exec` goes into a container that runs. `run --rm` makes one more container of a service, for one job, and removes it at the end. The script `fill.py` needs `run`, because it is a job and not a part of the shop.",
+   "try": {
+    "title": "Use the commands of a normal day",
+    "minutes": 5,
+    "steps": [
+     "Run the first line of the box. All is there, so Compose changes nothing.",
+     "Ask Redis for the number of orders.",
+     "Remove the project with `down`.",
+     "Look for the containers, and then for the volume."
+    ],
+    "expect": "Two times `Running`, then `(integer) 2000000`. After `down`, the list of containers is empty, and the volume `nailbox_orders` is still there.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker compose up -d\ndocker compose exec redis redis-cli llen orders\ndocker compose down\ndocker compose ps -a\ndocker volume ls --filter name=nailbox_"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
+   "q": "The file is there. Which commands do you type each day?",
+   "next": "The start order was in the file. Why was it not enough?",
+   "refs": [
+    {
+     "title": "Docker Compose: networks and names",
+     "url": "https://docs.docker.com/compose/how-tos/networking/",
+     "kind": "docs"
+    },
+    {
+     "title": "Docker Compose: the command run",
+     "url": "https://docs.docker.com/reference/cli/docker/compose/run/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Started is not ready",
+   "steps": [
+    11,
+    13
+   ],
+   "still": "13.96",
+   "body": "The short form of `depends_on` waits for the start of a container, and for nothing more.\n\nDo you want to see what Compose understands? `docker compose config` prints the file with all details. The short form `- redis` becomes this:\n\n```yaml\ndepends_on:\n  redis:\n    condition: service_started\n```\n\n`service_started` is one of three conditions:\n\n| Condition | Compose waits until | Use it for |\n|---|---|---|\n| `service_started` | The container runs | A service that is ready at once |\n| `service_healthy` | The health check is good | A database, a queue |\n| `service_completed_successfully` | The container ended with exit code 0 | A job that must be done first |\n\nHow large is the gap between started and ready? Redis writes it into its log. With an empty database, it was 0.06 seconds. With two million orders, it was from 3 to about 20 seconds on our test Mac, because other programs used the same computer. The start of the film has about eight seconds, and this is a shorter run:\n\n```text\n$ docker compose logs redis | grep \"only file\"\nredis-1  | ... * DB loaded from append only file: 5.549 seconds\n```\n\nThis is why the fault is silent. The file is the same on each day, and only the data grows. A test with an empty database never shows it.",
+   "try": {
+    "title": "Measure the gap",
+    "minutes": 5,
+    "steps": [
+     "Run the first two lines of the box, one directly after the other. Only Redis starts, and it is not ready.",
+     "Run the third line. It asks each second, and it ends at the first `PONG`.",
+     "Read the time in the log.",
+     "Start the app now, and open the page."
+    ],
+    "expect": "First `(error) LOADING Redis is loading the dataset in memory`, later `PONG`. The log shows your number of seconds. The page shows `orders: 2000000`. If the second line says `PONG`, your computer was faster than you.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker compose up -d redis\ndocker compose exec redis redis-cli ping\nuntil docker compose exec redis redis-cli ping | grep PONG; do sleep 1; done\ndocker compose logs redis | grep \"only file\"\ndocker compose up -d\nsleep 1\ncurl localhost:8000"
+    }
+   },
+   "no_figure": "The film shows the line of time. The three conditions have the same properties, so a table says it.",
+   "q": "The start order was in the file. Why was it not enough?",
+   "next": "Who can tell Compose that Redis is ready?",
+   "refs": [
+    {
+     "title": "Docker Compose: control the start order",
+     "url": "https://docs.docker.com/compose/how-tos/startup-order/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The health check",
+   "steps": [
+    14,
+    17
+   ],
+   "still": "17.96",
+   "body": "Add a check that reads the answer, and let the app wait for `service_healthy`. These lines are new in `compose.right.yaml`:\n\n```yaml compose.right.yaml:12\nname: nailbox\n\nservices:\n  web:\n    build: .\n    ports:\n      - \"8000:8000\"\n    environment:\n      REDIS_HOST: redis\n    depends_on:\n      redis:\n        condition: service_healthy\n    restart: unless-stopped\n\n  redis:\n    image: redis:8.10.3\n    command: redis-server --appendonly yes\n    volumes:\n      - orders:/data\n    healthcheck:\n      test: [\"CMD-SHELL\", \"redis-cli ping | grep PONG\"]\n      interval: 2s\n      timeout: 3s\n      retries: 30\n    restart: unless-stopped\n\nvolumes:\n  orders:\n```\n\n`CMD-SHELL` runs the line in a shell, and the sign `|` needs a shell. Exit code 0 is good, and 1 is bad.\n\nWhy is `redis-cli ping` alone not enough? We typed it while Redis read its data:\n\n```text\n$ docker compose exec redis redis-cli ping\n(error) LOADING Redis is loading the dataset in memory\n$ echo $?\n0\n```\n\nWith this weak check, Redis was `healthy` after 2.7 seconds, and the app ended with code 1. With `grep PONG`, Redis was `healthy` after 9.1 seconds, and the page opened.\n\nThe three numbers decide how long Compose waits:\n\n| Line | Meaning |\n|---|---|\n| `interval: 2s` | The time between two checks |\n| `timeout: 3s` | A check that needs longer is bad |\n| `retries: 30` | So many bad checks in a row make the container unhealthy |\n\nWithout these lines, Docker takes 30 seconds, 30 seconds and 3. With `retries: 3` and `interval: 2s`, Redis had too little time, and Compose stopped with an error:\n\n```text\ndependency failed to start: container nailbox-redis-1 is unhealthy\n```",
+   "figure": {
+    "title": "grep turns the answer of Redis into an exit code",
+    "lead": "Time goes from the top to the bottom. A solid arrow is a question. A dashed arrow is the answer.",
+    "svg": "<svg viewBox=\"0 0 700 379\" role=\"img\" aria-label=\"Docker runs the check. redis-cli sends PING to Redis, and Redis answers LOADING. grep does not find PONG, so the check ends with 1. Docker repeats the check. Now Redis answers PONG, grep finds it, and the check ends with 0. The container is healthy.\"><line class=\"axis\" x1=\"116.667\" y1=\"46\" x2=\"116.667\" y2=\"375\"/><line class=\"axis\" x1=\"350\" y1=\"46\" x2=\"350\" y2=\"375\"/><line class=\"axis\" x1=\"583.333\" y1=\"46\" x2=\"583.333\" y2=\"188\"/><line class=\"axis\" x1=\"583.333\" y1=\"218\" x2=\"583.333\" y2=\"375\"/><rect class=\"card stone\" x=\"12\" y=\"8\" width=\"209.333\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"116.667\" y=\"31.5\" text-anchor=\"middle\">Docker</text><rect class=\"card sky\" x=\"245.333\" y=\"8\" width=\"209.333\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"350\" y=\"31.5\" text-anchor=\"middle\">The check</text><rect class=\"card mint\" x=\"478.667\" y=\"8\" width=\"209.333\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"583.333\" y=\"31.5\" text-anchor=\"middle\">Redis</text><text class=\"cap\" x=\"233.333\" y=\"71\" text-anchor=\"middle\">run the check</text><line class=\"ln\" x1=\"119.667\" y1=\"79\" x2=\"346\" y2=\"79\"/><path class=\"ah\" d=\"M346 79L338.0 75.4L338.0 82.6Z\"/><text class=\"cap\" x=\"466.667\" y=\"103\" text-anchor=\"middle\">PING</text><line class=\"ln\" x1=\"353\" y1=\"111\" x2=\"579.333\" y2=\"111\"/><path class=\"ah\" d=\"M579.333 111L571.3 107.4L571.3 114.6Z\"/><text class=\"cap\" x=\"466.667\" y=\"135\" text-anchor=\"middle\">LOADING ...</text><line class=\"ln-r\" x1=\"580.333\" y1=\"143\" x2=\"354\" y2=\"143\"/><path class=\"ah\" d=\"M354 143L362.0 146.6L362.0 139.4Z\"/><text class=\"cap\" x=\"233.333\" y=\"167\" text-anchor=\"middle\">no PONG: exit code 1</text><line class=\"ln-r\" x1=\"347\" y1=\"175\" x2=\"120.667\" y2=\"175\"/><path class=\"ah\" d=\"M120.667 175L128.7 178.6L128.7 171.4Z\"/><rect class=\"card mint\" x=\"470.833\" y=\"188\" width=\"225\" height=\"30\" rx=\"6\"/><text class=\"lbl\" x=\"583.333\" y=\"207.5\" text-anchor=\"middle\">all orders are in memory</text><text class=\"cap\" x=\"233.333\" y=\"243\" text-anchor=\"middle\">run it again</text><line class=\"ln\" x1=\"119.667\" y1=\"251\" x2=\"346\" y2=\"251\"/><path class=\"ah\" d=\"M346 251L338.0 247.4L338.0 254.6Z\"/><text class=\"cap\" x=\"466.667\" y=\"275\" text-anchor=\"middle\">PING</text><line class=\"ln\" x1=\"353\" y1=\"283\" x2=\"579.333\" y2=\"283\"/><path class=\"ah\" d=\"M579.333 283L571.3 279.4L571.3 286.6Z\"/><text class=\"cap\" x=\"466.667\" y=\"307\" text-anchor=\"middle\">PONG</text><line class=\"ln-r\" x1=\"580.333\" y1=\"315\" x2=\"354\" y2=\"315\"/><path class=\"ah\" d=\"M354 315L362.0 318.6L362.0 311.4Z\"/><rect class=\"card acc\" x=\"151.021\" y=\"326\" width=\"164.625\" height=\"28\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"233.333\" y=\"344.5\" text-anchor=\"middle\">PONG: exit code 0</text><line class=\"ln-r\" x1=\"347\" y1=\"362\" x2=\"120.667\" y2=\"362\"/><path class=\"ah\" d=\"M120.667 362L128.7 365.6L128.7 358.4Z\"/></svg>",
+    "phone": "<svg viewBox=\"0 0 340 379\" role=\"img\" aria-label=\"Docker runs the check. redis-cli sends PING to Redis, and Redis answers LOADING. grep does not find PONG, so the check ends with 1. Docker repeats the check. Now Redis answers PONG, grep finds it, and the check ends with 0. The container is healthy.\"><line class=\"axis\" x1=\"56.6667\" y1=\"46\" x2=\"56.6667\" y2=\"325\"/><line class=\"axis\" x1=\"56.6667\" y1=\"360\" x2=\"56.6667\" y2=\"375\"/><line class=\"axis\" x1=\"170\" y1=\"46\" x2=\"170\" y2=\"325\"/><line class=\"axis\" x1=\"170\" y1=\"360\" x2=\"170\" y2=\"375\"/><line class=\"axis\" x1=\"283.333\" y1=\"46\" x2=\"283.333\" y2=\"188\"/><line class=\"axis\" x1=\"283.333\" y1=\"218\" x2=\"283.333\" y2=\"375\"/><rect class=\"card stone\" x=\"3.5\" y=\"8\" width=\"106.333\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"56.6667\" y=\"31.5\" text-anchor=\"middle\">Docker</text><rect class=\"card sky\" x=\"116.833\" y=\"8\" width=\"106.333\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"170\" y=\"31.5\" text-anchor=\"middle\">Check</text><rect class=\"card mint\" x=\"230.167\" y=\"8\" width=\"106.333\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"283.333\" y=\"31.5\" text-anchor=\"middle\">Redis</text><text class=\"cap\" x=\"113.333\" y=\"71\" text-anchor=\"middle\">run</text><line class=\"ln\" x1=\"59.6667\" y1=\"79\" x2=\"166\" y2=\"79\"/><path class=\"ah\" d=\"M166 79L158.0 75.4L158.0 82.6Z\"/><text class=\"cap\" x=\"226.667\" y=\"103\" text-anchor=\"middle\">PING</text><line class=\"ln\" x1=\"173\" y1=\"111\" x2=\"279.333\" y2=\"111\"/><path class=\"ah\" d=\"M279.333 111L271.3 107.4L271.3 114.6Z\"/><text class=\"cap\" x=\"226.667\" y=\"135\" text-anchor=\"middle\">LOADING ...</text><line class=\"ln-r\" x1=\"280.333\" y1=\"143\" x2=\"174\" y2=\"143\"/><path class=\"ah\" d=\"M174 143L182.0 146.6L182.0 139.4Z\"/><text class=\"cap\" x=\"113.333\" y=\"167\" text-anchor=\"middle\">exit code 1</text><line class=\"ln-r\" x1=\"167\" y1=\"175\" x2=\"60.6667\" y2=\"175\"/><path class=\"ah\" d=\"M60.6667 175L68.7 178.6L68.7 171.4Z\"/><rect class=\"card mint\" x=\"252.771\" y=\"188\" width=\"61.125\" height=\"30\" rx=\"6\"/><text class=\"lbl\" x=\"283.333\" y=\"207.5\" text-anchor=\"middle\">ready</text><text class=\"cap\" x=\"113.333\" y=\"243\" text-anchor=\"middle\">run</text><line class=\"ln\" x1=\"59.6667\" y1=\"251\" x2=\"166\" y2=\"251\"/><path class=\"ah\" d=\"M166 251L158.0 247.4L158.0 254.6Z\"/><text class=\"cap\" x=\"226.667\" y=\"275\" text-anchor=\"middle\">PING</text><line class=\"ln\" x1=\"173\" y1=\"283\" x2=\"279.333\" y2=\"283\"/><path class=\"ah\" d=\"M279.333 283L271.3 279.4L271.3 286.6Z\"/><text class=\"cap\" x=\"226.667\" y=\"307\" text-anchor=\"middle\">PONG</text><line class=\"ln-r\" x1=\"280.333\" y1=\"315\" x2=\"174\" y2=\"315\"/><path class=\"ah\" d=\"M174 315L182.0 318.6L182.0 311.4Z\"/><rect class=\"card acc\" x=\"56.8958\" y=\"326\" width=\"112.875\" height=\"28\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"113.333\" y=\"344.5\" text-anchor=\"middle\">exit code 0</text><line class=\"ln-r\" x1=\"167\" y1=\"362\" x2=\"60.6667\" y2=\"362\"/><path class=\"ah\" d=\"M60.6667 362L68.7 365.6L68.7 358.4Z\"/></svg>",
+    "caption": "The first dashed arrow has the exit code 0 if the check is only redis-cli ping. Then Docker says healthy too early."
+   },
+   "try": {
+    "title": "Make the app wait",
+    "minutes": 8,
+    "steps": [
+     "Change `compose.yaml` in your editor: the long form of `depends_on`, the health check, and the two lines with `restart`.",
+     "Compare your file with the first line of the box. No output means that the two files are the same.",
+     "Run the next line. It copies the correct file, so you continue with the same text.",
+     "Remove the containers, and start all with one command. Look at the line of Redis.",
+     "Look at the list, and open the page."
+    ],
+    "expect": "The command `up` waits some seconds at Redis. Then it shows `Healthy`, and after it `Started` for the app. The page shows `orders: 2000000`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "diff compose.yaml compose.right.yaml\ncp compose.right.yaml compose.yaml\ndocker compose down\ndocker compose up -d\ndocker compose ps\nsleep 1\ncurl localhost:8000"
+    }
+   },
+   "q": "Who can tell Compose that Redis is ready?",
+   "next": "The start is safe. What happens when Redis stops at noon?",
+   "refs": [
+    {
+     "title": "Dockerfile: HEALTHCHECK, its numbers and exit codes",
+     "url": "https://docs.docker.com/reference/dockerfile/#healthcheck",
+     "kind": "docs"
+    },
+    {
+     "title": "Redis: the program redis-cli",
+     "url": "https://redis.io/docs/latest/develop/tools/cli/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Stop and restart",
+   "steps": [
+    18,
+    20
+   ],
+   "still": "19.96",
+   "body": "A restart policy starts a container again. It does not make your app wait, and it does not protect your data.\n\nThe line `restart: unless-stopped` stands in the two services. Docker Engine obeys it, also when no Compose command runs. You can choose from four values:\n\n| Value | Program ends with an error | You stop it yourself |\n|---|---|---|\n| `\"no\"`, the default | Stays down | Stays down |\n| `on-failure` | Starts again | Stays down |\n| `always` | Starts again | Stays down until Docker starts again |\n| `unless-stopped` | Starts again | Stays down |\n\nWe shut Redis down with the policy in the file. Docker started it again, and it read its orders. For these seconds, the page said `no database at redis`. Then it worked, and nobody typed a command.\n\nIs a restart policy for the app a cure for the bad start too? We tried it with the short form of `depends_on`. The app ended four times, started again each time, and was there at the fifth start. This works, but the log is full of errors, and a real fault looks the same. Use the health check for the start, and the policy for later.\n\nWhen you stop the shop, one letter decides about your data:\n\n| Command | Containers, network | Volume |\n|---|---|---|\n| `docker compose stop` | The containers stop, and stay there | Stays |\n| `docker compose down` | Removed | Stays |\n| `docker compose down -v` | Removed | Deleted |\n\n`down -v` asks no question. After it, our page said `orders: 0`.",
+   "try": {
+    "title": "Stop the database, and type nothing",
+    "minutes": 6,
+    "steps": [
+     "Run the first two lines of the box. They shut Redis down and ask for the page.",
+     "Run the third line. It asks each second until the page has the orders.",
+     "Look how often Docker started Redis again.",
+     "Remove the project, start it, and ask for the page one more time."
+    ],
+    "expect": "First `no database at redis`. Some seconds later, `orders: 2000000`. The number of restarts is `1`. After `down` and `up`, all orders are there.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker compose exec redis redis-cli shutdown\ncurl localhost:8000\nuntil curl -s localhost:8000 | grep orders; do sleep 1; done\ndocker inspect nailbox-redis-1 --format '{{.RestartCount}}'\ndocker compose down\ndocker compose up -d\nuntil curl -s localhost:8000 | grep orders; do sleep 1; done"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
+   "q": "The start is safe. What happens when Redis stops at noon?",
+   "next": "Is this file enough for each app?",
+   "refs": [
+    {
+     "title": "Docker: start containers automatically",
+     "url": "https://docs.docker.com/engine/containers/start-containers-automatically/",
+     "kind": "docs"
+    },
+    {
+     "title": "Docker Compose: the command down",
+     "url": "https://docs.docker.com/reference/cli/docker/compose/down/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When Compose is enough",
+   "steps": [
+    21,
+    24
+   ],
+   "still": "21.96",
+   "body": "Compose is for more than one container on one computer. Count the containers, and then count the computers:\n\n| You have | Use |\n|---|---|\n| One container, no database | `docker run` |\n| Two or more containers, one computer | `compose.yaml` |\n| Tests in a pipeline that need a database | `compose.yaml`, and `down -v` at the end |\n| One small server, and a short stop is allowed | `compose.yaml` with restart policies |\n| Many servers, or no stop is allowed | A system such as Kubernetes |\n\nYou meet the file in three places of your work:\n\n- In the main folder of a new project. Look for `compose.yaml` first, because it shows which parts the app needs. Older projects have `docker-compose.yml`, and Compose reads it too.\n- In a pull request that adds a service. Look for its health check and its volume.\n- In the script of a pipeline. There, `docker compose up -d --wait` ends only when all services run and all checks are good.\n\nWhat must not be in the file? No password that works. The file is in Git, and each person with the repository can read it.",
+   "try": {
+    "title": "Look for the short form",
+    "minutes": 4,
+    "steps": [
+     "Go to a folder with your own projects, and run the first line of the box. It finds each `depends_on` in a Compose file.",
+     "For each result, find the condition. A line such as `- redis` is the short form.",
+     "Go back to `labs/nailbox-compose`, and remove all things of this lesson."
+    ],
+    "expect": "In the folder of the lab, the first line shows `condition: service_healthy`. The last two lines remove the containers, the network, the volume and the image.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "grep -rn -A 2 \"depends_on\" --include=\"*compose*.y*ml\" .\ndocker compose down -v\ndocker image rm nailbox-web"
+    }
+   },
+   "no_figure": "The five cases have the same properties, so a table says it.",
+   "q": "Is this file enough for each app?",
+   "next": "The shop starts in the correct order. But what is in its image? The lesson [An image that is ready for the world](#d22) looks into it.",
+   "refs": [
+    {
+     "title": "How Compose works",
+     "url": "https://docs.docker.com/compose/intro/compose-application-model/",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 2,
+ "analogy": "The film compares the Compose file with the score of an orchestra, and the health check with the sign of a player: I am ready. This picture stops at one place. A conductor leads until the last note. Compose only starts the parts and ends, and then Docker Engine alone looks after them.",
+ "in_your_world": "Many repositories have a `compose.yaml` in the main folder, so a new developer starts the app and its database with one command. A pipeline uses the same file: it starts the database, waits until it is healthy, runs the tests, and removes all with `down -v`. On one small server, the file runs the real shop.",
+ "mistake": "The usual mistake is a health check that never says no. It runs a program that ends with zero also when the database is not ready. The state `healthy` comes too early, and the fault is still there. Test your check: start the database alone with much data, and run the check by hand in the first seconds. It must end with 1.",
+ "compare": {
+  "title": "Which start did what, with two million orders?",
+  "head": [
+   "What stands in the file",
+   "Redis in the output",
+   "The app"
+  ],
+  "rows": [
+   [
+    "`depends_on` in the short form",
+    "Started, 0.7 s",
+    "Exited (1)"
+   ],
+   [
+    "`service_healthy`, check `redis-cli ping`",
+    "Healthy, 2.7 s",
+    "Exited (1)"
+   ],
+   [
+    "`service_healthy`, check with `grep PONG`",
+    "Healthy, 9.1 s",
+    "Started, 9.2 s"
+   ],
+   [
+    "The same check, but `retries: 3`",
+    "Unhealthy, 7.3 s",
+    "Not started"
+   ]
+  ],
+  "note": "One run for each line, on a Mac with other work at the same time. We started each of the first three files three more times, and the app did the same. If your computer reads the data in less than two seconds, the weak check can look good."
+ },
+ "worked": {
+  "title": "From one long command to one service",
+  "steps": [
+   {
+    "say": "Kate starts Redis with this command. Take it apart from left to right. The word after `--name` becomes the name of the service. The network needs no line.",
+    "code": "docker run -d --name redis \\\n    --network nailbox-net \\\n    -v nailbox-data:/data redis:8.10.3 \\\n    redis-server --appendonly yes",
+    "lang": "bash"
+   },
+   {
+    "say": "The image and the words after it are the next two lines. `command` replaces the standard command of the image.",
+    "code": "redis:\n  image: redis:8.10.3\n  command: redis-server --appendonly yes",
+    "lang": "yaml"
+   },
+   {
+    "say": "The option `-v` becomes a line under `volumes`. The name on the left must also stand at the end of the file. Without this, Compose stops with an error about an undefined volume.",
+    "code": "redis:\n  image: redis:8.10.3\n  command: redis-server --appendonly yes\n  volumes:\n    - orders:/data",
+    "lang": "yaml"
+   },
+   {
+    "say": "Two things were not in the command: how to know that Redis is ready, and what to do when it ends. They are the last lines.",
+    "code": "redis:\n  image: redis:8.10.3\n  command: redis-server --appendonly yes\n  volumes:\n    - orders:/data\n  healthcheck:\n    test: [\"CMD-SHELL\", \"redis-cli ping | grep PONG\"]\n    interval: 2s\n    timeout: 3s\n    retries: 30\n  restart: unless-stopped",
+    "lang": "yaml"
+   }
+  ]
+ },
+ "lab": {
+  "title": "Let a job run before the shop opens",
+  "minutes": 15,
+  "files": [
+   "labs/nailbox-compose/app.py",
+   "labs/nailbox-compose/fill.py"
+  ],
+  "run": "docker compose down -v",
+  "steps": [
+   "Start with the correct file of the box \"Make the app wait\", and with no data: run the command above.",
+   "Add a third service with the name `fill`. It has the same `build` and `environment` as `web`, and the command `python fill.py 1000`. It waits until Redis is healthy.",
+   "Let `web` wait for two things: Redis is healthy, and `fill` ended with no error.",
+   "Start all with one command, and look at `docker compose ps -a`.",
+   "Save one order with `curl -d \"1001 pliers\" localhost:8000/orders`. Type `docker compose up -d` again, and look at the number of orders. What occurred, and why?"
+  ],
+  "hints": [
+   "The condition for a job is `service_completed_successfully`.",
+   "A job must not have a restart policy, because it is correct that it ends.",
+   "The script deletes the list of orders at its start. Compose starts a job again at each `up`, because its container does not run."
+  ],
+  "done_when": "After `down -v` and one `up -d`, the page shows `Nailbox, tools: 3, orders: 1000`, and `fill` has the state `Exited (0)`."
+ },
+ "drill": {
+  "title": "Write the two halves of the wait",
+  "minutes": 4,
+  "prompt": "Close this page. Write the lines that make `web` wait until `redis` is ready: the lines in the service `web`, and the lines in the service `redis`. Then compare.",
+  "answer": {
+   "lang": "yaml",
+   "src": "web:\n  depends_on:\n    redis:\n      condition: service_healthy    # wait for the check\n\nredis:\n  healthcheck:\n    # grep ends with 1 if PONG is not there\n    test: [\"CMD-SHELL\", \"redis-cli ping | grep PONG\"]\n    interval: 2s\n    timeout: 3s\n    retries: 30                     # about one minute"
+  }
+ },
+ "recap": [
+  "`docker compose ps -a` shows which container ended, and `docker compose logs` shows why.",
+  "A Compose file has one service for each container, and it declares the volumes.",
+  "`up` makes what is not there, and `down` removes the containers and the network.",
+  "The short form of `depends_on` waits until the container runs, not until its program can answer.",
+  "A health check ends with zero only when the service is ready, and `service_healthy` waits for it.",
+  "A restart policy starts a container again. The app must ask the database again itself."
+ ],
+ "quiz": [
+  {
+   "q": "Your app waits with `condition: service_healthy`. In the first seconds, it still finds a database that is not ready. `docker compose ps` says `healthy`. Where is the fault?",
+   "options": [
+    "In the start order",
+    "In the check: it ends with zero too early",
+    "In the network of the project",
+    "In the restart policy of the app"
+   ],
+   "answer": 1,
+   "why": "Docker believes the exit code of the check. If the check only sees that the program answers, an error is good enough for it. Let the check read the answer."
+  },
+  {
+   "q": "You correct a word in `app.py` and type `docker compose up -d`. The page shows the old word. What do you type?",
+   "options": [
+    "`docker compose down -v`",
+    "`docker compose restart web`",
+    "`docker compose up -d --build`",
+    "`docker compose logs web`"
+   ],
+   "answer": 2,
+   "why": "The code is in the image, and Compose builds an image only when it is not there. `--build` makes a new image, and then Compose replaces the container. `down -v` also deletes your data."
+  },
+  {
+   "q": "`web` and `redis` are two services of one file. The app uses the address `localhost:6379` and finds nothing. What is the correct address?",
+   "options": [
+    "`redis:6379`",
+    "`nailbox:6379`",
+    "`127.0.0.1:6379`",
+    "The address needs `ports:` in the service redis first"
+   ],
+   "answer": 0,
+   "why": "All services of a file are in one network, and the name of the service is the address. In the container of the app, `localhost` is this container. `ports:` opens a port for your computer, and the app does not need it."
+  },
+  {
+   "q": "At noon, the database ends for ten seconds and comes back because of its restart policy. The app stays broken until you restart it by hand. What must change?",
+   "options": [
+    "`depends_on` needs a longer time",
+    "The database needs a second volume",
+    "The health check needs more retries",
+    "The app must connect again after an error"
+   ],
+   "answer": 3,
+   "why": "`depends_on` and the health check work at the start. Later, only the app can help itself. Nailbox opens a new connection for each request, so it finds the database again."
+  },
+  {
+   "q": "The page after `docker compose down` and `docker compose up -d` shows all orders. Why are they still there?",
+   "from": "d20",
+   "options": [
+    "They are in the image",
+    "They are in a volume, and `down` does not remove it",
+    "They are in the writable layer of the container",
+    "Compose saves them in `compose.yaml`"
+   ],
+   "answer": 1,
+   "why": "`down` removes the containers with their writable layers. The orders are in the volume `nailbox_orders`, outside of the containers. Only `down -v` deletes it."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Compose file",
+   "plain": "The file `compose.yaml`. It says which containers and volumes an app needs."
+  },
+  {
+   "term": "Service",
+   "plain": "One entry in the Compose file: a name, and all that its container needs."
+  },
+  {
+   "term": "Project",
+   "plain": "All things that Compose makes from one file. They have the same name in front."
+  },
+  {
+   "term": "depends_on",
+   "plain": "The start order: which service must be there before this one starts."
+  },
+  {
+   "term": "Health check",
+   "plain": "A small command that Docker repeats in a container, to know if the program in it is ready."
+  },
+  {
+   "term": "Exit code",
+   "plain": "The number with which a program ends. Zero is good, and each other number is an error."
+  },
+  {
+   "term": "Restart policy",
+   "plain": "The rule that tells Docker when to start a container again after its program ended."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "docker compose up -d",
+   "what": "Make and start all that the file says, in the background."
+  },
+  {
+   "cmd": "docker compose up -d --build",
+   "what": "The same, with a new image from the code of now."
+  },
+  {
+   "cmd": "docker compose up -d --wait",
+   "what": "The same, and end only when all services run and are healthy."
+  },
+  {
+   "cmd": "docker compose ps -a",
+   "what": "List the containers of the project, also those that ended."
+  },
+  {
+   "cmd": "docker compose logs -f web",
+   "what": "Follow the output of one service."
+  },
+  {
+   "cmd": "docker compose exec redis redis-cli ping",
+   "what": "Run a program in a container that runs."
+  },
+  {
+   "cmd": "docker compose run --rm web python fill.py",
+   "what": "Run one job in an extra container of a service."
+  },
+  {
+   "cmd": "docker compose config",
+   "what": "Print the file as Compose understands it, or its error."
+  },
+  {
+   "cmd": "docker compose down",
+   "what": "Remove the containers and the network. The volumes stay."
+  },
+  {
+   "cmd": "docker compose down -v",
+   "what": "Remove the volumes too, with all data in them."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate says: \"We have `depends_on` in the file, so the app never starts before the database is ready.\" Explain in three or four sentences when this is wrong, and what is missing.",
+  "answer": "In its short form, `depends_on` waits only until the container of the database runs. The program in it can still read its data, and this time grows with the data. So the app can ask too early, although the order was correct. The database needs a health check that ends with zero only when it can answer, and the app needs the condition `service_healthy`."
+ },
+ "interview": [
+  {
+   "q": "What is the difference between `docker run` and Docker Compose?",
+   "a": "`docker run` starts one container, and I give all options in the command. A Compose file describes all containers, volumes and networks of an app, and it is in Git beside the code. `docker compose up` compares the file with what is there, and makes only the difference. I take it when an app has two or more containers on one computer."
+  },
+  {
+   "q": "How do you make an app wait for its database in Compose?",
+   "a": "I give the database a health check, and the app gets `depends_on` with the condition `service_healthy`. The check must test the answer and not only the connection. For example, `redis-cli ping` ends with zero while Redis still loads, so I look for `PONG`. I also let the app try again, because the condition helps only at the start."
+  },
+  {
+   "q": "Is Docker Compose good for production?",
+   "a": "It can be enough for a small app on one server, with restart policies, exact image versions and backups. It has a clear limit: it knows only one computer. When this computer dies, all is down, and a new version means a short stop. If the app must stay open, I choose a system for many servers, such as Kubernetes, or a service of a cloud."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "How do you change one value without a change in the file?\n\nWrite a variable with a default into `compose.yaml`:\n\n```yaml\nimage: redis:${REDIS_VERSION:-8.10.3}\n```\n\nCompose looks for the value in three places. We checked the order with `docker compose config`:\n\n| Where the value is | What we saw |\n|---|---|\n| In no place | `redis:8.10.3`, the default |\n| In a file `.env` beside `compose.yaml` | `redis:8.10.2` from `.env` |\n| In `.env` and in the shell | `redis:8.10.1` from the shell |\n\nA value in `.env` goes into the Compose file, not into the container. A container gets it only through `environment` or `env_file`. Keep `.env` out of Git if it has a password in it.\n\nHow do you add something only for your laptop? Write a second file, `compose.override.yaml`. Compose reads it after the first one and puts the two together. We opened the port of Redis in this way, and the main file stayed as it was. `docker compose -f compose.yaml up -d` ignores the second file, so a pipeline gets only the main file.\n\nWhat if a database needs minutes, and you still want to find a dead one quickly? Give the check a start time:\n\n```yaml\nhealthcheck:\n  test: [\"CMD-SHELL\", \"redis-cli ping | grep PONG\"]\n  interval: 2s\n  retries: 3\n  start_period: 60s\n  start_interval: 1s\n```\n\nIn the first 60 seconds, a bad answer does not count. After the first good answer, or after this time, three bad answers in a row are enough for `unhealthy`. In this time, Docker asks each `start_interval`, and its default is 5 seconds. With the lines above, our two million orders loaded with no error, although `retries` was only 3."
+ },
+ "sources": [
+  {
+   "title": "Docker Compose: control the start order",
+   "url": "https://docs.docker.com/compose/how-tos/startup-order/"
+  },
+  {
+   "title": "Compose file: services",
+   "url": "https://docs.docker.com/reference/compose-file/services/"
+  },
+  {
+   "title": "Dockerfile: HEALTHCHECK",
+   "url": "https://docs.docker.com/reference/dockerfile/#healthcheck"
+  },
+  {
+   "title": "Docker: start containers automatically",
+   "url": "https://docs.docker.com/engine/containers/start-containers-automatically/"
+  },
+  {
+   "title": "Redis: the program redis-cli",
+   "url": "https://redis.io/docs/latest/develop/tools/cli/"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. Kate with her laptop is at the left. The container web is at the top, the container redis is at the right, and the volume nailbox_orders is at the bottom. The thing in the middle changes: the file, the time, the health check, Docker Engine.",
+  "legend": [
+   [
+    "a command or a question",
+    "req"
+   ],
+   [
+    "orders",
+    "mine"
+   ],
+   [
+    "an answer",
+    "back"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -275,
+    -180,
+    550,
+    420
+   ],
+   "phone": [
+    -207,
+    -160,
+    414,
+    372
+   ]
+  },
+  "slots": {
+   "kate": {
+    "wide": [
+     -196,
+     86
+    ],
+    "phone": [
+     -140,
+     86
+    ]
+   },
+   "app": {
+    "wide": [
+     0,
+     -160
+    ],
+    "phone": [
+     0,
+     -140
+    ]
+   },
+   "redis": {
+    "wide": [
+     196,
+     78
+    ],
+    "phone": [
+     140,
+     76
+    ]
+   },
+   "vol": {
+    "wide": [
+     0,
+     220
+    ],
+    "phone": [
+     0,
+     192
+    ]
+   },
+   "mid": {
+    "wide": [
+     -84,
+     74
+    ],
+    "phone": [
+     -56,
+     80
+    ]
+   }
+  },
+  "things": {
+   "kate": {
+    "kind": "Person",
+    "at": [
+     -7,
+     -7
+    ],
+    "phone": [
+     -5,
+     -5
+    ],
+    "name": "Kate",
+    "opts": {
+     "role": "engineer",
+     "cut": "long",
+     "hair": "#C2A27E",
+     "shirt": "#4C5B7A",
+     "wears": "jumper",
+     "glasses": true,
+     "skin": "light",
+     "face": "right",
+     "hold": "laptop"
+    }
+   },
+   "app": {
+    "kind": "Container",
+    "at": [
+     -7,
+     7
+    ],
+    "phone": [
+     -5,
+     5
+    ],
+    "name": "web",
+    "tag": "over",
+    "opts": {
+     "mat": "blue"
+    }
+   },
+   "redis": {
+    "kind": "Container",
+    "at": [
+     7,
+     7
+    ],
+    "phone": [
+     5,
+     5
+    ],
+    "name": "redis",
+    "opts": {
+     "mat": "orange"
+    }
+   },
+   "vol": {
+    "kind": "Cabinet",
+    "at": [
+     7,
+     -7
+    ],
+    "phone": [
+     5,
+     -5
+    ],
+    "name": "Volume nailbox_orders",
+    "opts": {
+     "mat": "green"
+    }
+   },
+   "file": {
+    "kind": "Docs",
+    "at": [
+     -3,
+     -3
+    ],
+    "phone": [
+     -2,
+     -2
+    ],
+    "name": "compose.yaml"
+   },
+   "time": {
+    "kind": "Hourglass",
+    "at": [
+     -3,
+     -3
+    ],
+    "phone": [
+     -2,
+     -2
+    ],
+    "name": "Eight seconds"
+   },
+   "check": {
+    "kind": "Gate",
+    "at": [
+     -3,
+     -3
+    ],
+    "phone": [
+     -2,
+     -2
+    ],
+    "name": "Health check",
+    "opts": {
+     "state": "closed"
+    }
+   },
+   "engine": {
+    "kind": "Server",
+    "at": [
+     -3,
+     -3
+    ],
+    "phone": [
+     -2,
+     -2
+    ],
+    "name": "Docker Engine",
+    "opts": {
+     "units": 1,
+     "a": 36
+    }
+   },
+   "many": {
+    "kind": "Server",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "Many servers",
+    "opts": {
+     "units": 2,
+     "a": 40,
+     "mat": "purple"
+    }
+   }
+  },
+  "links": {
+   "kate": [
+    "kate",
+    "app",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "net": [
+    "app",
+    "redis",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "mount": [
+    "redis",
+    "vol",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "vol": [
+    "kate",
+    "vol",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "Started, and not there",
+    "show": [
+     "kate",
+     "app",
+     "redis",
+     "vol"
+    ],
+    "set": {},
+    "links": {
+     "vol": "hide"
+    },
+    "beats": [
+     {
+      "say": "Kate gives one command, and Docker starts the two containers.",
+      "mark": [
+       "app",
+       "redis"
+      ],
+      "move": [
+       [
+        "kate",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "app",
+        "Started",
+        "mint"
+       ],
+       [
+        "redis",
+        "Started",
+        "mint"
+       ]
+      ],
+      "links": {
+       "kate": "solid",
+       "net": "dashed",
+       "mount": "dashed"
+      }
+     },
+     {
+      "say": "Redis begins to read two million orders from its volume.",
+      "mark": [
+       "redis"
+      ],
+      "move": [
+       [
+        "mount",
+        "mine",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "redis",
+        "it reads its data",
+        "sand"
+       ]
+      ],
+      "set": {
+       "vol": {
+        "open": 2
+       }
+      },
+      "links": {
+       "kate": "dashed",
+       "net": "dashed",
+       "mount": "solid"
+      }
+     },
+     {
+      "say": "The app asks Redis for the catalogue, and it gets no good answer.",
+      "mark": [
+       "app"
+      ],
+      "move": [
+       [
+        "net",
+        "req"
+       ],
+       [
+        "net",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "app",
+        "no good answer",
+        "danger"
+       ]
+      ],
+      "links": {
+       "kate": "dashed",
+       "net": "solid",
+       "mount": "dashed"
+      }
+     },
+     {
+      "say": "So the app ends, and the browser of the customer finds no page.",
+      "mark": [
+       "app"
+      ],
+      "notes": [
+       [
+        "app",
+        "Exited (1)",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "app"
+      ],
+      "links": {
+       "kate": "dashed",
+       "net": "hide",
+       "mount": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "Docker says Started when the program starts, not when it can answer."
+    ],
+    "part": 0
+   },
+   {
+    "title": "One file, two services",
+    "show": [
+     "kate",
+     "app",
+     "redis",
+     "vol",
+     "file"
+    ],
+    "set": {},
+    "links": {
+     "kate": "hide",
+     "vol": "hide"
+    },
+    "beats": [
+     {
+      "say": "The file has one entry for each container: the services web and redis.",
+      "mark": [
+       "file"
+      ],
+      "notes": [
+       [
+        "app",
+        "service web",
+        "sand"
+       ],
+       [
+        "redis",
+        "service redis",
+        "sand"
+       ]
+      ],
+      "links": {
+       "net": "dashed",
+       "mount": "dashed"
+      }
+     },
+     {
+      "say": "The volume is in the file too, with the name orders.",
+      "mark": [
+       "vol"
+      ],
+      "move": [
+       [
+        "mount",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "vol",
+        "orders:/data",
+        "sand"
+       ]
+      ],
+      "links": {
+       "net": "dashed",
+       "mount": "solid"
+      }
+     },
+     {
+      "say": "The network is not in the file, because Compose makes it by itself.",
+      "mark": [
+       "app",
+       "redis"
+      ],
+      "move": [
+       [
+        "net",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "mid",
+        "nailbox_default",
+        "violet"
+       ]
+      ],
+      "links": {
+       "net": "solid",
+       "mount": "dashed"
+      }
+     },
+     {
+      "say": "In this network, the app finds Redis by the name of its service.",
+      "mark": [
+       "redis"
+      ],
+      "move": [
+       [
+        "net",
+        "req"
+       ],
+       [
+        "net",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "app",
+        "REDIS_HOST: redis",
+        "mint"
+       ]
+      ],
+      "links": {
+       "net": "solid",
+       "mount": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The file says what must be there. Compose finds the commands."
+    ],
+    "part": 1
+   },
+   {
+    "title": "Up, look, down",
+    "show": [
+     "kate",
+     "app",
+     "redis",
+     "vol",
+     "file"
+    ],
+    "set": {},
+    "links": {
+     "vol": "hide"
+    },
+    "beats": [
+     {
+      "say": "With up, Compose makes each thing of the file that is not there yet.",
+      "mark": [
+       "file"
+      ],
+      "move": [
+       [
+        "kate",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "kate",
+        "docker compose up -d",
+        "sand"
+       ]
+      ],
+      "links": {
+       "kate": "solid",
+       "net": "dashed",
+       "mount": "dashed"
+      }
+     },
+     {
+      "say": "With ps, Kate sees the state of the two containers.",
+      "voice": "With P S, Kate sees the state of the two containers.",
+      "mark": [
+       "app",
+       "redis"
+      ],
+      "move": [
+       [
+        "kate",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "kate",
+        "docker compose ps",
+        "sand"
+       ],
+       [
+        "app",
+        "Up",
+        "mint"
+       ],
+       [
+        "redis",
+        "Up",
+        "mint"
+       ]
+      ],
+      "links": {
+       "kate": "solid",
+       "net": "dashed",
+       "mount": "dashed"
+      }
+     },
+     {
+      "say": "With down, the two containers and the network go away.",
+      "mark": [
+       "kate"
+      ],
+      "move": [
+       [
+        "kate",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "kate",
+        "docker compose down",
+        "sand"
+       ],
+       [
+        "app",
+        "removed",
+        "danger"
+       ],
+       [
+        "redis",
+        "removed",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "app",
+       "redis"
+      ],
+      "links": {
+       "kate": "solid",
+       "net": "hide",
+       "mount": "hide"
+      }
+     },
+     {
+      "say": "The volume stays, so the next start finds all orders again.",
+      "mark": [
+       "vol"
+      ],
+      "notes": [
+       [
+        "vol",
+        "the orders are here",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "app",
+       "redis"
+      ],
+      "set": {
+       "vol": {
+        "open": 2
+       }
+      },
+      "links": {
+       "kate": "dashed",
+       "net": "hide",
+       "mount": "hide"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "After a change in the file, type up again. Compose replaces only what changed."
+    ],
+    "part": 2
+   },
+   {
+    "title": "Started is not ready",
+    "show": [
+     "kate",
+     "app",
+     "redis",
+     "vol",
+     "time"
+    ],
+    "set": {},
+    "links": {
+     "kate": "hide",
+     "vol": "hide"
+    },
+    "beats": [
+     {
+      "say": "The short form of depends_on waits until the container of Redis runs.",
+      "voice": "The short form of depends on waits until the container of Redis runs.",
+      "mark": [
+       "redis"
+      ],
+      "notes": [
+       [
+        "redis",
+        "the container runs",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "app"
+      ],
+      "links": {
+       "net": "hide",
+       "mount": "dashed"
+      }
+     },
+     {
+      "say": "Redis runs in less than a second, but it still reads its orders.",
+      "mark": [
+       "time"
+      ],
+      "move": [
+       [
+        "mount",
+        "mine",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "redis",
+        "not ready",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "app"
+      ],
+      "set": {
+       "vol": {
+        "open": 2
+       }
+      },
+      "links": {
+       "net": "hide",
+       "mount": "solid"
+      }
+     },
+     {
+      "say": "The app starts now, asks too early, and ends.",
+      "mark": [
+       "app"
+      ],
+      "move": [
+       [
+        "net",
+        "req"
+       ],
+       [
+        "net",
+        "back",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "app",
+        "Exited (1)",
+        "danger"
+       ]
+      ],
+      "links": {
+       "net": "solid",
+       "mount": "dashed"
+      }
+     },
+     {
+      "say": "About seven seconds later Redis is ready, and nobody asks any more.",
+      "mark": [
+       "redis"
+      ],
+      "notes": [
+       [
+        "redis",
+        "ready",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "app"
+      ],
+      "links": {
+       "net": "hide",
+       "mount": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "Started and ready are two moments. More data makes the gap larger."
+    ],
+    "part": 3
+   },
+   {
+    "title": "The health check",
+    "show": [
+     "kate",
+     "app",
+     "redis",
+     "vol",
+     "check"
+    ],
+    "set": {},
+    "links": {
+     "kate": "hide",
+     "vol": "hide"
+    },
+    "beats": [
+     {
+      "say": "Docker runs a small check in the container of Redis, each two seconds.",
+      "mark": [
+       "check"
+      ],
+      "notes": [
+       [
+        "redis",
+        "ping, then grep",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "app"
+      ],
+      "links": {
+       "net": "hide",
+       "mount": "dashed"
+      }
+     },
+     {
+      "say": "Redis still loads, so the check ends with 1, and the app must wait.",
+      "voice": "Redis still loads, so the check ends with one, and the app must wait.",
+      "mark": [
+       "check"
+      ],
+      "move": [
+       [
+        "mount",
+        "mine",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "mid",
+        "1: starting",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "app"
+      ],
+      "set": {
+       "vol": {
+        "open": 2
+       }
+      },
+      "links": {
+       "net": "hide",
+       "mount": "solid"
+      }
+     },
+     {
+      "say": "Then Redis answers PONG, and the check ends with 0.",
+      "voice": "Then Redis answers pong, and the check ends with zero.",
+      "mark": [
+       "check"
+      ],
+      "notes": [
+       [
+        "mid",
+        "0: healthy",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "app"
+      ],
+      "set": {
+       "check": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "net": "hide",
+       "mount": "dashed"
+      }
+     },
+     {
+      "say": "Only now Compose starts the app, and the app gets its catalogue.",
+      "mark": [
+       "app"
+      ],
+      "move": [
+       [
+        "net",
+        "req"
+       ],
+       [
+        "net",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "app",
+        "tools: 3, orders: 2000000",
+        "mint"
+       ]
+      ],
+      "links": {
+       "net": "solid",
+       "mount": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Write a check that reads the answer, and wait for service_healthy."
+    ],
+    "part": 4
+   },
+   {
+    "title": "Stop and restart",
+    "show": [
+     "kate",
+     "app",
+     "redis",
+     "vol",
+     "engine"
+    ],
+    "set": {
+     "vol": {
+      "open": 2
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Redis stops in the middle of the day, and the page says: no database.",
+      "mark": [
+       "redis"
+      ],
+      "move": [
+       [
+        "kate",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "redis",
+        "Exited (0)",
+        "danger"
+       ],
+       [
+        "app",
+        "no database at redis",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "redis"
+      ],
+      "links": {
+       "kate": "solid",
+       "net": "hide",
+       "mount": "hide",
+       "vol": "hide"
+      }
+     },
+     {
+      "say": "Docker Engine starts the container again, because the file has a restart policy.",
+      "mark": [
+       "engine"
+      ],
+      "move": [
+       [
+        "mount",
+        "mine",
+        800,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "redis",
+        "started again",
+        "mint"
+       ]
+      ],
+      "links": {
+       "kate": "dashed",
+       "net": "hide",
+       "mount": "solid",
+       "vol": "hide"
+      }
+     },
+     {
+      "say": "The app did not end, so its next question gets an answer.",
+      "mark": [
+       "app"
+      ],
+      "move": [
+       [
+        "net",
+        "req"
+       ],
+       [
+        "net",
+        "back",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "app",
+        "orders: 2000000",
+        "mint"
+       ]
+      ],
+      "links": {
+       "kate": "dashed",
+       "net": "solid",
+       "mount": "dashed",
+       "vol": "hide"
+      }
+     },
+     {
+      "say": "But down with the option -v also deletes the volume, with all orders.",
+      "voice": "But down with the option minus V also deletes the volume, with all orders.",
+      "mark": [
+       "vol"
+      ],
+      "move": [
+       [
+        "vol",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "vol",
+        "deleted",
+        "danger"
+       ],
+       [
+        "app",
+        "removed",
+        "danger"
+       ],
+       [
+        "redis",
+        "removed",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "app",
+       "redis",
+       "vol"
+      ],
+      "remove": [
+       "engine"
+      ],
+      "set": {
+       "vol": {
+        "open": 0
+       }
+      },
+      "links": {
+       "kate": "hide",
+       "net": "hide",
+       "mount": "hide",
+       "vol": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The limit",
+     "The start order helps only at the start. Later, the app must ask again."
+    ],
+    "part": 5
+   },
+   {
+    "title": "When Compose is enough",
+    "show": [
+     "kate",
+     "app",
+     "redis",
+     "vol"
+    ],
+    "set": {},
+    "links": {
+     "vol": "hide"
+    },
+    "beats": [
+     {
+      "say": "One container with no database needs only one docker run command.",
+      "mark": [
+       "app"
+      ],
+      "move": [
+       [
+        "kate",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "app",
+        "docker run",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "redis",
+       "vol"
+      ],
+      "links": {
+       "kate": "solid",
+       "net": "hide",
+       "mount": "hide"
+      }
+     },
+     {
+      "say": "Two or more containers on one computer are the normal case for Compose.",
+      "mark": [
+       "app",
+       "redis"
+      ],
+      "move": [
+       [
+        "net",
+        "req"
+       ],
+       [
+        "mount",
+        "mine",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "app",
+        "one project",
+        "mint"
+       ]
+      ],
+      "links": {
+       "kate": "dashed",
+       "net": "solid",
+       "mount": "solid"
+      }
+     },
+     {
+      "say": "But when this computer dies, the full project stops with it.",
+      "mark": [
+       "app",
+       "redis"
+      ],
+      "notes": [
+       [
+        "app",
+        "stopped",
+        "danger"
+       ],
+       [
+        "redis",
+        "stopped",
+        "danger"
+       ],
+       [
+        "vol",
+        "one disk",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "app",
+       "redis",
+       "vol"
+      ],
+      "links": {
+       "kate": "dashed",
+       "net": "hide",
+       "mount": "hide"
+      }
+     },
+     {
+      "say": "An app that must stay open then needs many servers, and a system such as Kubernetes.",
+      "mark": [
+       "many"
+      ],
+      "dim": [
+       "app",
+       "redis",
+       "vol"
+      ],
+      "add": [
+       "many"
+      ],
+      "links": {
+       "kate": "hide",
+       "net": "hide",
+       "mount": "hide"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Use Compose for each project with two or more containers on one computer."
+    ],
+    "part": 6
+   }
+  ]
+ }
+}

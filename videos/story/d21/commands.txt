@@ -1,0 +1,39 @@
+docker compose up -d
+
+docker compose ps -a
+
+docker compose logs web
+
+docker build -t nailbox:1.0 .
+
+docker volume create nailbox-data
+
+docker network create nailbox-net
+
+docker run -d --name redis \
+    --network nailbox-net \
+    -v nailbox-data:/data redis:8.10.3 \
+    redis-server --appendonly yes
+
+docker run -d --name nailbox \
+    --network nailbox-net \
+    -p 8000:8000 \
+    -e REDIS_HOST=redis nailbox:1.0
+
+docker compose ps
+
+curl localhost:8000
+
+docker compose run --rm web python fill.py
+
+docker compose down
+
+docker compose exec redis redis-cli ping
+
+echo $?
+
+docker compose exec redis redis-cli shutdown
+
+docker compose down -v
+
+grep -A 3 depends_on compose.yaml

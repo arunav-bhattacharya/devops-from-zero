@@ -1,0 +1,172 @@
+
+## a: with no orders, the short form works each time (three starts)
+$ docker compose up -d
+[+] up 4/4
+ ✔ Network nailbox_default   Created                                                  0.0s
+ ✔ Volume nailbox_orders     Created                                                  0.0s
+ ✔ Container nailbox-redis-1 Started                                                  0.5s
+ ✔ Container nailbox-web-1   Started                                                  0.8s
+[1.3 s]
+$ curl localhost:8000
+Nailbox, tools: 3, orders: 0
+[0.0 s]
+$ docker compose logs redis --no-log-prefix | grep -E 'only file:|starting oO|Ready'
+1:C 28 Dec 2026 06:04:51.206 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+1:M 28 Dec 2026 06:04:51.267 * Ready to accept connections tcp
+[0.3 s]
+$ docker compose down
+[+] down 3/3
+ ✔ Container nailbox-web-1   Removed                                                  0.4s
+ ✔ Container nailbox-redis-1 Removed                                                  0.5s
+ ✔ Network nailbox_default   Removed                                                  0.2s
+[1.3 s]
+$ docker compose up -d
+[+] up 3/3
+ ✔ Network nailbox_default   Created                                                  0.0s
+ ✔ Container nailbox-redis-1 Started                                                  0.4s
+ ✔ Container nailbox-web-1   Started                                                  0.5s
+[0.9 s]
+$ curl localhost:8000
+Nailbox, tools: 3, orders: 0
+[0.0 s]
+$ docker compose down
+[+] down 3/3
+ ✔ Container nailbox-web-1   Removed                                                  0.2s
+ ✔ Container nailbox-redis-1 Removed                                                  0.2s
+ ✔ Network nailbox_default   Removed                                                  0.2s
+[0.8 s]
+$ docker compose up -d
+[+] up 3/3
+ ✔ Network nailbox_default   Created                                                  0.1s
+ ✔ Container nailbox-redis-1 Started                                                  0.4s
+ ✔ Container nailbox-web-1   Started                                                  0.5s
+[0.9 s]
+$ curl localhost:8000
+Nailbox, tools: 3, orders: 0
+[0.0 s]
+$ docker compose down
+[+] down 3/3
+ ✔ Container nailbox-web-1   Removed                                                  0.2s
+ ✔ Container nailbox-redis-1 Removed                                                  0.2s
+ ✔ Network nailbox_default   Removed                                                  0.2s
+[0.7 s]
+
+## b: fill
+$ docker compose run --rm web python fill.py
+[+]  2/2t 2/22
+ ✔ Network nailbox_default   Created                                                  0.0s
+ ✔ Container nailbox-redis-1 Started                                                  0.2s
+Container nailbox-web-run-a63596c8f15c Creating
+Container nailbox-web-run-a63596c8f15c Created
+orders: 2000000
+[23.6 s]
+$ docker compose down
+[+] down 2/2
+ ✔ Container nailbox-redis-1 Removed                                                  1.6s
+ ✔ Network nailbox_default   Removed                                                  0.6s
+[2.7 s]
+
+## c: too few tries, so Compose gives up
+[compose.yaml is now compose.few.yaml]
+$ docker compose up -d
+[+] up 3/3
+ ✔ Network nailbox_default   Created                                                  0.1s
+ ✘ Container nailbox-redis-1 Error dependency redis failed to start                   7.3s
+ ✔ Container nailbox-web-1   Created                                                  0.1s
+dependency failed to start: container nailbox-redis-1 is unhealthy
+[exit 1]
+[8.0 s]
+$ docker compose ps -a
+NAME              IMAGE          COMMAND                  SERVICE   CREATED         STATUS                     PORTS
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     9 seconds ago   Up 8 seconds (unhealthy)   6379/tcp
+nailbox-web-1     nailbox-web    "python app.py"          web       9 seconds ago   Created
+[0.8 s]
+$ docker compose down
+[+] down 3/3
+ ✔ Container nailbox-web-1   Removed                                                  0.0s
+ ✔ Container nailbox-redis-1 Removed                                                  0.5s
+ ✔ Network nailbox_default   Removed                                                  0.4s
+[1.4 s]
+
+## d: the short form, and a restart policy only for the app: it heals, after some ends
+[compose.yaml is now compose.webrestart.yaml]
+$ docker compose up -d
+[+] up 3/3
+ ✔ Network nailbox_default   Created                                                  0.2s
+ ✔ Container nailbox-redis-1 Started                                                  0.7s
+ ✔ Container nailbox-web-1   Started                                                  1.3s
+[3.0 s]
+$ docker compose ps
+NAME              IMAGE          COMMAND                  SERVICE   CREATED         STATUS                                  PORTS
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     4 seconds ago   Up 4 seconds                            6379/tcp
+nailbox-web-1     nailbox-web    "python app.py"          web       4 seconds ago   Restarting (1) Less than a second ago
+[1.9 s]
+$ docker compose logs web --no-log-prefix
+Nailbox reads the catalogue
+Nailbox ends, no catalogue: Redis is loading the dataset in memory
+[0.4 s]
+[after 6.1 s: orders]
+$ docker compose logs web --no-log-prefix
+Nailbox reads the catalogue
+Nailbox ends, no catalogue: Redis is loading the dataset in memory
+Nailbox reads the catalogue
+Nailbox ends, no catalogue: Redis is loading the dataset in memory
+Nailbox reads the catalogue
+Nailbox ends, no catalogue: Redis is loading the dataset in memory
+Nailbox reads the catalogue
+Nailbox ends, no catalogue: Redis is loading the dataset in memory
+Nailbox reads the catalogue
+Nailbox is open on port 8000, tools: 3
+192.168.65.1 - - [28/Dec/2026 06:05:49] "GET / HTTP/1.1" 200 -
+[0.2 s]
+$ docker inspect nailbox-web-1 --format '{{.RestartCount}}'
+4
+[0.1 s]
+
+## e: up again with no change, then with one change
+$ docker compose up -d
+[+] up 2/2
+ ✔ Container nailbox-redis-1 Running                                                  0.0s
+ ✔ Container nailbox-web-1   Running                                                  0.0s
+[0.2 s]
+[compose.yaml is now compose.right.yaml]
+$ docker compose up -d
+[+] up 2/2
+ ✔ Container nailbox-redis-1 Healthy                                                 15.5s
+ ✔ Container nailbox-web-1   Running                                                  0.0s
+[15.7 s]
+$ docker compose up -d
+[+] up 2/2
+ ✔ Container nailbox-redis-1 Healthy                                                  0.5s
+ ✔ Container nailbox-web-1   Running                                                  0.0s
+[0.9 s]
+
+## f: docker compose stop is not a fault: the policy unless-stopped does not start it again
+$ docker compose stop redis
+[+] stop 1/1
+ ✔ Container nailbox-redis-1 Stopped                                                                                                                                  1.5s
+[1.9 s]
+$ docker compose ps -a --format "table {{.Service}}\t{{.Status}}"
+SERVICE   STATUS
+redis     Exited (137) 2 seconds ago
+web       Up 25 seconds
+[0.3 s]
+$ docker compose start redis
+[+] start 1/1
+ ✔ Container nailbox-redis-1 Started                                                                                                                                  0.3s
+[0.6 s]
+$ docker compose ps --format "table {{.Service}}\t{{.Status}}"
+SERVICE   STATUS
+redis     Up Less than a second (health: starting)
+web       Up 26 seconds
+[0.4 s]
+[after 12.7 s: healthy)]
+
+## g: the last checks of Docker
+$ docker inspect nailbox-redis-1 --format '{{range .State.Health.Log}}{{.ExitCode}} {{.Output}}{{end}}'
+1 1 1 1 0 PONG
+[0.4 s]
+$ docker compose exec redis redis-cli config get save
+1) "save"
+2) "3600 1 300 100 60 10000"
+[0.3 s]

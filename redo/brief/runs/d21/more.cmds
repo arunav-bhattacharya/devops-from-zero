@@ -1,0 +1,42 @@
+## a: with no orders, the short form works each time (three starts)
+docker compose up -d
+curl localhost:8000
+docker compose logs redis --no-log-prefix | grep -E 'only file:|starting oO|Ready'
+docker compose down
+docker compose up -d
+curl localhost:8000
+docker compose down
+docker compose up -d
+curl localhost:8000
+docker compose down
+## b: fill
+docker compose run --rm web python fill.py
+docker compose down
+## c: too few tries, so Compose gives up
+@use compose.few.yaml
+docker compose up -d
+docker compose ps -a
+docker compose down
+## d: the short form, and a restart policy only for the app: it heals, after some ends
+@use compose.webrestart.yaml
+docker compose up -d
+docker compose ps
+docker compose logs web --no-log-prefix
+@until orders | curl localhost:8000
+docker compose logs web --no-log-prefix
+docker inspect nailbox-web-1 --format '{{.RestartCount}}'
+## e: up again with no change, then with one change
+docker compose up -d
+@use compose.right.yaml
+docker compose up -d
+docker compose up -d
+## f: docker compose stop is not a fault: the policy unless-stopped does not start it again
+docker compose stop redis
+@wait 2
+docker compose ps -a --format "table {{.Service}}\t{{.Status}}"
+docker compose start redis
+docker compose ps --format "table {{.Service}}\t{{.Status}}"
+@until healthy) | docker compose ps
+## g: the last checks of Docker
+docker inspect nailbox-redis-1 --format '{{range .State.Health.Log}}{{.ExitCode}} {{.Output}}{{end}}'
+docker compose exec redis redis-cli config get save

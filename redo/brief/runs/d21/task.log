@@ -1,0 +1,73 @@
+$ docker compose down -v
+
+[0.5 s]
+[compose.yaml is now compose.job.yaml]
+$ docker compose up -d
+
+[+] Building 0.8s (12/12) FINISHED
+ => [internal] load local bake definitions                                           0.0s
+ => => reading from stdin 1.08kB                                                     0.0s
+ => [internal] load build definition from Dockerfile                                 0.0s
+ => => transferring dockerfile: 238B                                                 0.0s
+ => [internal] load metadata for docker.io/library/python:3.13-slim                  0.0s
+ => [internal] load .dockerignore                                                    0.0s
+ => => transferring context: 77B                                                     0.0s
+ => [1/5] FROM docker.io/library/python:3.13-slim                                    0.0s
+ => [internal] load build context                                                    0.1s
+ => => transferring context: 90B                                                     0.0s
+ => CACHED [2/5] WORKDIR /app                                                        0.0s
+ => CACHED [3/5] COPY requirements.txt .                                             0.0s
+ => CACHED [4/5] RUN pip install --no-cache-dir -r requirements.txt                  0.0s
+ => CACHED [5/5] COPY app.py fill.py .                                               0.0s
+ => exporting to image                                                               0.1s
+ => => exporting layers                                                              0.0s
+ => => writing image sha256:8647808d4e00c8572f1576574223c20ca161886f8c8a342a6755fee  0.0s
+ => => naming to docker.io/library/nailbox-fill                                      0.0s
+ => resolving provenance for metadata file                                           0.0s
+[+] up 6/7
+ ✔ Image nailbox-fill        Built                                                    1.1s
+ ⠼ Image nailbox-web         Building                                                 6.5s
+ ✔ Network nailbox_default   Created                                                  0.0s
+ ✔ Volume nailbox_orders     Created                                                  0.0s
+ ✔ Container nailbox-redis-1 Healthy                                                  3.9s
+ ✔ Container nailbox-fill-1  Exited                                                   5.0s
+ ✔ Container nailbox-web-1   Started                                                  5.2s
+[6.9 s]
+$ docker compose ps -a
+NAME              IMAGE          COMMAND                  SERVICE   CREATED         STATUS                    PORTS
+nailbox-fill-1    nailbox-fill   "python fill.py 1000"    fill      7 seconds ago   Exited (0) 1 second ago
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     7 seconds ago   Up 6 seconds (healthy)    6379/tcp
+nailbox-web-1     nailbox-web    "python app.py"          web       7 seconds ago   Up 1 second               0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+[0.1 s]
+$ curl localhost:8000
+Nailbox, tools: 3, orders: 1000
+[0.1 s]
+$ curl -d "1001 pliers" localhost:8000/orders
+saved: 1001 pliers
+[0.1 s]
+$ curl localhost:8000
+Nailbox, tools: 3, orders: 1001
+[0.0 s]
+$ docker compose up -d
+[+] up 3/3
+ ✔ Container nailbox-redis-1 Healthy                                                  1.2s
+ ✔ Container nailbox-web-1   Running                                                  0.0s
+ ✔ Container nailbox-fill-1  Exited                                                   2.4s
+[3.0 s]
+$ curl localhost:8000
+Nailbox, tools: 3, orders: 1000
+[0.1 s]
+$ docker compose down -v
+[+] down 5/5
+ ✔ Container nailbox-web-1   Removed                                                  0.5s
+ ✔ Container nailbox-fill-1  Removed                                                  0.0s
+ ✔ Container nailbox-redis-1 Removed                                                  0.6s
+ ✔ Volume nailbox_orders     Removed                                                  0.0s
+ ✔ Network nailbox_default   Removed                                                  0.4s
+[1.8 s]
+$ docker image rm nailbox-web nailbox-fill
+Untagged: nailbox-web:latest
+Deleted: sha256:fcf44c7f25164321243a94bf1ca194ca014c9a424974bc22d29d9e6b2a832d70
+Untagged: nailbox-fill:latest
+Deleted: sha256:8647808d4e00c8572f1576574223c20ca161886f8c8a342a6755feef615daa74
+[0.2 s]

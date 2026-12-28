@@ -1,0 +1,327 @@
+
+## step 6: the same shop by hand, the five commands of before (see the runs of d20)
+
+## step 10: last month, an empty database
+$ docker compose up -d
+
+[+] Building 0.5s (12/12) FINISHED
+ => [internal] load local bake definitions                                           0.0s
+ => => reading from stdin 588B                                                       0.0s
+ => [internal] load build definition from Dockerfile                                 0.0s
+ => => transferring dockerfile: 238B                                                 0.0s
+ => [internal] load metadata for docker.io/library/python:3.13-slim                  0.0s
+ => [internal] load .dockerignore                                                    0.0s
+ => => transferring context: 77B                                                     0.0s
+ => [1/5] FROM docker.io/library/python:3.13-slim                                    0.0s
+ => [internal] load build context                                                    0.0s
+ => => transferring context: 90B                                                     0.0s
+ => CACHED [2/5] WORKDIR /app                                                        0.0s
+ => CACHED [3/5] COPY requirements.txt .                                             0.0s
+ => CACHED [4/5] RUN pip install --no-cache-dir -r requirements.txt                  0.0s
+ => CACHED [5/5] COPY app.py fill.py .                                               0.0s
+ => exporting to image                                                               0.0s
+ => => exporting layers                                                              0.0s
+ => => writing image sha256:fcf44c7f25164321243a94bf1ca194ca014c9a424974bc22d29d9e6  0.0s
+ => => naming to docker.io/library/nailbox-web                                       0.0s
+ => resolving provenance for metadata file                                           0.0s
+[+] up 5/5
+ ✔ Image nailbox-web         Built                                                    0.7s
+ ✔ Network nailbox_default   Created                                                  0.2s
+ ✔ Volume nailbox_orders     Created                                                  0.0s
+ ✔ Container nailbox-redis-1 Started                                                  0.5s
+ ✔ Container nailbox-web-1   Started                                                  0.7s
+[2.0 s]
+$ docker compose ps
+NAME              IMAGE          COMMAND                  SERVICE   CREATED         STATUS        PORTS
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     2 seconds ago   Up 1 second   6379/tcp
+nailbox-web-1     nailbox-web    "python app.py"          web       2 seconds ago   Up 1 second   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+[0.2 s]
+$ curl localhost:8000
+Nailbox, tools: 3, orders: 0
+[0.1 s]
+
+## step 9: the network and the volume of the project
+$ docker network ls --filter name=nailbox_
+NETWORK ID     NAME              DRIVER    SCOPE
+06fdf2550577   nailbox_default   bridge    local
+[0.1 s]
+$ docker volume ls --filter name=nailbox_
+DRIVER    VOLUME NAME
+local     nailbox_orders
+[0.1 s]
+$ docker compose exec web getent hosts redis
+172.24.0.2      redis
+[0.3 s]
+
+## step 11: the short form, as Compose reads it
+$ docker compose config
+name: nailbox
+services:
+  redis:
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+    image: redis:8.10.3
+    networks:
+      default: null
+    volumes:
+      - type: volume
+        source: orders
+        target: /data
+        volume: {}
+  web:
+    build:
+      context: <this folder>
+      dockerfile: Dockerfile
+    depends_on:
+      redis:
+        condition: service_started
+        required: true
+    environment:
+      REDIS_HOST: redis
+    networks:
+      default: null
+    ports:
+      - mode: ingress
+        target: 8000
+        published: "8000"
+        protocol: tcp
+networks:
+  default:
+    name: nailbox_default
+volumes:
+  orders:
+    name: nailbox_orders
+[0.2 s]
+
+## step 12: the evening before
+$ docker compose run --rm web python fill.py
+[+]  1/1t 1/11
+ ✔ Container nailbox-redis-1 Running                                                  0.0s
+Container nailbox-web-run-e44cb9accefe Creating
+Container nailbox-web-run-e44cb9accefe Created
+orders: 2000000
+[54.0 s]
+$ curl localhost:8000
+Nailbox, tools: 3, orders: 2000000
+[0.1 s]
+$ docker compose down
+[+] down 3/3
+ ✔ Container nailbox-web-1   Removed                                                  0.5s
+ ✔ Container nailbox-redis-1 Removed                                                  1.6s
+ ✔ Network nailbox_default   Removed                                                  0.4s
+[2.8 s]
+
+## step 1 to 3: ten o'clock
+$ docker compose up -d
+[+] up 3/3
+ ✔ Network nailbox_default   Created                                                  0.1s
+ ✔ Container nailbox-redis-1 Started                                                  0.4s
+ ✔ Container nailbox-web-1   Started                                                  0.6s
+[0.9 s]
+$ docker compose ps -a
+NAME              IMAGE          COMMAND                  SERVICE   CREATED         STATUS        PORTS
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     2 seconds ago   Up 1 second   6379/tcp
+nailbox-web-1     nailbox-web    "python app.py"          web       2 seconds ago   Up 1 second   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+[0.4 s]
+$ docker compose logs web
+web-1  | Nailbox reads the catalogue
+web-1  | Nailbox ends, no catalogue: Redis is loading the dataset in memory
+[0.2 s]
+$ curl localhost:8000
+curl: (7) Failed to connect to localhost port 8000 after 0 ms: Couldn't connect to server
+[exit 7]
+[0.1 s]
+$ docker compose down
+[+] down 3/3
+ ✔ Container nailbox-web-1   Removed                                                  0.0s
+ ✔ Container nailbox-redis-1 Removed                                                  1.2s
+ ✔ Network nailbox_default   Removed                                                  0.3s
+[1.7 s]
+$ docker compose up -d
+[+] up 3/3
+ ✔ Network nailbox_default   Created                                                  0.1s
+ ✔ Container nailbox-redis-1 Started                                                  0.6s
+ ✔ Container nailbox-web-1   Started                                                  0.8s
+[1.5 s]
+$ docker compose ps -a
+NAME              IMAGE          COMMAND                  SERVICE   CREATED         STATUS        PORTS
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     3 seconds ago   Up 1 second   6379/tcp
+nailbox-web-1     nailbox-web    "python app.py"          web       2 seconds ago   Up 1 second   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+[0.4 s]
+$ docker compose exec redis redis-cli ping
+(error) LOADING Redis is loading the dataset in memory
+[0.3 s]
+[after 8.8 s: PONG]
+$ docker compose logs redis --no-log-prefix | grep -E 'file:|Ready'
+1:M 28 Dec 2026 06:16:29.696 * DB loaded from append only file: 10.100 seconds
+1:M 28 Dec 2026 06:16:29.696 * Ready to accept connections tcp
+[0.4 s]
+$ docker compose up -d
+[+] up 2/2
+ ✔ Container nailbox-redis-1 Running                                                  0.0s
+ ✔ Container nailbox-web-1   Started                                                  0.2s
+[0.5 s]
+$ curl localhost:8000
+Nailbox, tools: 3, orders: 2000000
+[0.1 s]
+
+## step 15: the check that reads only the exit code
+$ docker compose down
+[+] down 3/3
+ ✔ Container nailbox-web-1   Removed                                                  0.6s
+ ✔ Container nailbox-redis-1 Removed                                                  1.7s
+ ✔ Network nailbox_default   Removed                                                  0.5s
+[3.1 s]
+$ docker compose up -d redis
+[+] up 2/2
+ ✔ Network nailbox_default   Created                                                  0.2s
+ ✔ Container nailbox-redis-1 Started                                                  0.8s
+[1.8 s]
+$ docker compose exec redis redis-cli ping; echo $?
+(error) LOADING Redis is loading the dataset in memory
+0
+[1.3 s]
+$ docker compose exec redis sh -c "redis-cli ping | grep PONG"; echo $?
+1
+[0.6 s]
+[after 7.4 s: PONG]
+$ docker compose exec redis redis-cli ping; echo $?
+PONG
+0
+[0.3 s]
+$ docker compose exec redis sh -c "redis-cli ping | grep PONG"; echo $?
+PONG
+0
+[0.5 s]
+$ docker compose down
+[+] down 2/2
+ ✔ Container nailbox-redis-1 Removed                                                  1.5s
+ ✔ Network nailbox_default   Removed                                                  0.3s
+[2.1 s]
+[compose.yaml is now compose.weak.yaml]
+$ docker compose up -d
+[+] up 3/3
+ ✔ Network nailbox_default   Created                                                  0.1s
+ ✔ Container nailbox-redis-1 Healthy                                                  3.1s
+ ✔ Container nailbox-web-1   Started                                                  3.3s
+[3.7 s]
+$ docker compose ps -a
+NAME              IMAGE          COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     4 seconds ago   Up 4 seconds (healthy)   6379/tcp
+nailbox-web-1     nailbox-web    "python app.py"          web       4 seconds ago   Up 1 second              0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+[0.3 s]
+$ docker compose down
+[+] down 3/3
+ ✔ Container nailbox-web-1   Removed                                                  0.1s
+ ✔ Container nailbox-redis-1 Removed                                                  0.3s
+ ✔ Network nailbox_default   Removed                                                  0.3s
+[0.9 s]
+
+## step 16 and 17: wait for healthy
+[compose.yaml is now compose.health.yaml]
+$ docker compose up -d
+[+] up 3/3
+ ✔ Network nailbox_default   Created                                                  0.1s
+ ✔ Container nailbox-redis-1 Healthy                                                 11.6s
+ ✔ Container nailbox-web-1   Started                                                 11.8s
+[12.5 s]
+$ docker compose ps
+NAME              IMAGE          COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     14 seconds ago   Up 13 seconds (healthy)   6379/tcp
+nailbox-web-1     nailbox-web    "python app.py"          web       14 seconds ago   Up 2 seconds              0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+[0.3 s]
+$ curl localhost:8000
+Nailbox, tools: 3, orders: 2000000
+[0.1 s]
+
+## step 18 and 19: the database stops
+$ docker compose exec redis redis-cli shutdown
+
+[exit 137]
+[8.3 s]
+$ docker compose ps -a
+NAME              IMAGE          COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     24 seconds ago   Exited (0) 1 second ago
+nailbox-web-1     nailbox-web    "python app.py"          web       24 seconds ago   Up 12 seconds             0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+[0.3 s]
+$ curl localhost:8000
+no database at redis
+[0.1 s]
+[compose.yaml is now compose.right.yaml]
+$ docker compose up -d
+[+] up 2/2
+ ✔ Container nailbox-redis-1 Healthy                                                 14.2s
+ ✔ Container nailbox-web-1   Started                                                 14.4s
+[14.8 s]
+$ docker compose exec redis redis-cli shutdown
+
+[exit 137]
+[9.2 s]
+$ curl localhost:8000
+no database at redis
+[1.2 s]
+$ docker compose ps
+NAME              IMAGE          COMMAND                  SERVICE   CREATED          STATUS                            PORTS
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     29 seconds ago   Up 2 seconds (health: starting)   6379/tcp
+nailbox-web-1     nailbox-web    "python app.py"          web       29 seconds ago   Up 14 seconds                     0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+[0.5 s]
+$ curl localhost:8000
+no database at redis
+[0.2 s]
+[after 11.5 s: orders]
+$ curl localhost:8000
+Nailbox, tools: 3, orders: 2000000
+[0.1 s]
+$ docker inspect nailbox-redis-1 --format '{{.RestartCount}}'
+1
+[0.1 s]
+
+## step 20: down, and down with -v
+$ docker compose down
+[+] down 3/3
+ ✔ Container nailbox-web-1   Removed                                                  0.6s
+ ✔ Container nailbox-redis-1 Removed                                                  1.4s
+ ✔ Network nailbox_default   Removed                                                  0.3s
+[2.6 s]
+$ docker volume ls --filter name=nailbox_
+DRIVER    VOLUME NAME
+local     nailbox_orders
+[0.1 s]
+$ docker compose up -d
+[+] up 3/3
+ ✔ Network nailbox_default   Created                                                  0.1s
+ ✔ Container nailbox-redis-1 Healthy                                                 13.5s
+ ✔ Container nailbox-web-1   Started                                                 13.6s
+[14.1 s]
+$ curl localhost:8000
+Nailbox, tools: 3, orders: 2000000
+[0.1 s]
+$ docker compose down -v
+[+] down 4/4
+ ✔ Container nailbox-web-1   Removed                                                  0.6s
+ ✔ Container nailbox-redis-1 Removed                                                  1.5s
+ ✔ Volume nailbox_orders     Removed                                                  0.1s
+ ✔ Network nailbox_default   Removed                                                  0.3s
+[2.7 s]
+$ docker volume ls --filter name=nailbox_
+DRIVER    VOLUME NAME
+[0.1 s]
+$ docker compose up -d
+[+] up 4/4
+ ✔ Network nailbox_default   Created                                                  0.2s
+ ✔ Volume nailbox_orders     Created                                                  0.0s
+ ✔ Container nailbox-redis-1 Healthy                                                  3.2s
+ ✔ Container nailbox-web-1   Started                                                  3.3s
+[4.1 s]
+$ curl localhost:8000
+Nailbox, tools: 3, orders: 0
+[0.3 s]
+$ docker compose down -v
+[+] down 4/4
+ ✔ Container nailbox-web-1   Removed                                                  0.7s
+ ✔ Container nailbox-redis-1 Removed                                                  1.2s
+ ✔ Volume nailbox_orders     Removed                                                  0.1s
+ ✔ Network nailbox_default   Removed                                                  0.5s
+[2.8 s]

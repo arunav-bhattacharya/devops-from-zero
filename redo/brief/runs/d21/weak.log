@@ -1,0 +1,242 @@
+$ docker compose run --rm web python fill.py
+[+]  3/3t 3/33
+ ✔ Network nailbox_default   Created                                                  0.0s
+ ✔ Volume nailbox_orders     Created                                                  0.0s
+ ✔ Container nailbox-redis-1 Started                                                  0.7s
+Image nailbox-web Building
+[+] Building 0.2s (12/12) FINISHED
+ => [internal] load local bake definitions                                           0.0s
+ => => reading from stdin 588B                                                       0.0s
+ => [internal] load build definition from Dockerfile                                 0.0s
+ => => transferring dockerfile: 238B                                                 0.0s
+ => [internal] load metadata for docker.io/library/python:3.13-slim                  0.0s
+ => [internal] load .dockerignore                                                    0.0s
+ => => transferring context: 77B                                                     0.0s
+ => [1/4] FROM docker.io/library/python:3.13-slim                                    0.0s
+ => CACHED [2/4] WORKDIR /app                                                        0.0s
+ => [internal] load build context                                                    0.0s
+ => => transferring context: 90B                                                     0.0s
+ => CACHED [3/5] COPY requirements.txt .                                             0.0s
+ => CACHED [4/5] RUN pip install --no-cache-dir -r requirements.txt                  0.0s
+ => CACHED [5/5] COPY app.py fill.py .                                               0.0s
+ => exporting to image                                                               0.0s
+ => => exporting layers                                                              0.0s
+ => => writing image sha256:fcf44c7f25164321243a94bf1ca194ca014c9a424974bc22d29d9e6  0.0s
+ => => naming to docker.io/library/nailbox-web                                       0.0s
+ => resolving provenance for metadata file                                           0.0s
+Image nailbox-web Built
+Container nailbox-web-run-76fbaddc185e Creating
+Container nailbox-web-run-76fbaddc185e Created
+orders: 2000000
+[23.3 s]
+$ docker compose down
+[+] down 2/2
+ ✔ Container nailbox-redis-1 Removed                                                  1.2s
+ ✔ Network nailbox_default   Removed                                                  0.2s
+[1.4 s]
+
+## the check redis-cli ping alone, three starts
+[compose.yaml is now compose.weak.yaml]
+$ docker compose up -d
+[+] up 3/3
+ ✔ Network nailbox_default   Created                                                  0.0s
+ ✔ Container nailbox-redis-1 Healthy                                                  2.6s
+ ✔ Container nailbox-web-1   Started                                                  2.7s
+[2.8 s]
+$ docker compose ps -a
+NAME              IMAGE          COMMAND                  SERVICE   CREATED         STATUS                     PORTS
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     8 seconds ago   Up 7 seconds (healthy)     6379/tcp
+nailbox-web-1     nailbox-web    "python app.py"          web       8 seconds ago   Exited (1) 4 seconds ago
+[0.3 s]
+$ docker compose logs web --no-log-prefix
+Nailbox reads the catalogue
+Nailbox ends, no catalogue: Redis is loading the dataset in memory
+[0.4 s]
+$ docker compose down
+[+] down 3/3
+ ✔ Container nailbox-web-1   Removed                                                  0.0s
+ ✔ Container nailbox-redis-1 Removed                                                  1.2s
+ ✔ Network nailbox_default   Removed                                                  0.2s
+[1.6 s]
+$ docker compose up -d
+[+] up 3/3
+ ✔ Network nailbox_default   Created                                                  0.0s
+ ✔ Container nailbox-redis-1 Healthy                                                  2.7s
+ ✔ Container nailbox-web-1   Started                                                  2.7s
+[2.9 s]
+$ docker compose ps -a
+NAME              IMAGE          COMMAND                  SERVICE   CREATED         STATUS                     PORTS
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     9 seconds ago   Up 8 seconds (healthy)     6379/tcp
+nailbox-web-1     nailbox-web    "python app.py"          web       9 seconds ago   Exited (1) 5 seconds ago
+[1.1 s]
+$ docker compose logs web --no-log-prefix
+Nailbox reads the catalogue
+Nailbox ends, no catalogue: Redis is loading the dataset in memory
+[0.3 s]
+$ docker compose down
+[+] down 3/3
+ ✔ Container nailbox-web-1   Removed                                                  0.0s
+ ✔ Container nailbox-redis-1 Removed                                                  1.9s
+ ✔ Network nailbox_default   Removed                                                  0.6s
+[3.0 s]
+$ docker compose up -d
+[+] up 3/3
+ ✔ Network nailbox_default   Created                                                  0.3s
+ ✔ Container nailbox-redis-1 Healthy                                                  3.4s
+ ✔ Container nailbox-web-1   Started                                                  3.3s
+[4.3 s]
+$ docker compose ps -a
+NAME              IMAGE          COMMAND                  SERVICE   CREATED         STATUS                     PORTS
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     9 seconds ago   Up 8 seconds (healthy)     6379/tcp
+nailbox-web-1     nailbox-web    "python app.py"          web       9 seconds ago   Exited (1) 4 seconds ago
+[0.2 s]
+$ docker compose logs web --no-log-prefix
+Nailbox reads the catalogue
+Nailbox ends, no catalogue: Redis is loading the dataset in memory
+[0.1 s]
+$ docker compose down
+[+] down 3/3
+ ✔ Container nailbox-web-1   Removed                                                  0.0s
+ ✔ Container nailbox-redis-1 Removed                                                  1.4s
+ ✔ Network nailbox_default   Removed                                                  0.3s
+[1.8 s]
+
+## the short form, three starts
+[compose.yaml is now compose.yaml]
+$ docker compose up -d
+[+] up 3/3
+ ✔ Network nailbox_default   Created                                                  0.1s
+ ✔ Container nailbox-redis-1 Started                                                  0.3s
+ ✔ Container nailbox-web-1   Started                                                  0.5s
+[1.0 s]
+$ docker compose ps -a
+NAME              IMAGE          COMMAND                  SERVICE   CREATED         STATUS                     PORTS
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     6 seconds ago   Up 5 seconds               6379/tcp
+nailbox-web-1     nailbox-web    "python app.py"          web       6 seconds ago   Exited (1) 4 seconds ago
+[0.2 s]
+$ docker compose logs web --no-log-prefix
+Nailbox reads the catalogue
+Nailbox ends, no catalogue: Redis is loading the dataset in memory
+[0.2 s]
+$ docker compose down
+[+] down 3/3
+ ✔ Container nailbox-web-1   Removed                                                  0.0s
+ ✔ Container nailbox-redis-1 Removed                                                  0.4s
+ ✔ Network nailbox_default   Removed                                                  0.2s
+[0.8 s]
+$ docker compose up -d
+[+] up 3/3
+ ✔ Network nailbox_default   Created                                                  0.0s
+ ✔ Container nailbox-redis-1 Started                                                  0.3s
+ ✔ Container nailbox-web-1   Started                                                  0.4s
+[0.7 s]
+$ docker compose ps -a
+NAME              IMAGE          COMMAND                  SERVICE   CREATED         STATUS                     PORTS
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     6 seconds ago   Up 5 seconds               6379/tcp
+nailbox-web-1     nailbox-web    "python app.py"          web       6 seconds ago   Exited (1) 4 seconds ago
+[0.1 s]
+$ docker compose logs web --no-log-prefix
+Nailbox reads the catalogue
+Nailbox ends, no catalogue: Redis is loading the dataset in memory
+[0.1 s]
+$ docker compose down
+[+] down 3/3
+ ✔ Container nailbox-web-1   Removed                                                  0.0s
+ ✔ Container nailbox-redis-1 Removed                                                  1.2s
+ ✔ Network nailbox_default   Removed                                                  0.2s
+[1.5 s]
+$ docker compose up -d
+[+] up 3/3
+ ✔ Network nailbox_default   Created                                                  0.1s
+ ✔ Container nailbox-redis-1 Started                                                  0.1s
+ ✔ Container nailbox-web-1   Started                                                  0.3s
+[0.5 s]
+$ docker compose ps -a
+NAME              IMAGE          COMMAND                  SERVICE   CREATED         STATUS                     PORTS
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     5 seconds ago   Up 5 seconds               6379/tcp
+nailbox-web-1     nailbox-web    "python app.py"          web       5 seconds ago   Exited (1) 4 seconds ago
+[0.1 s]
+$ docker compose logs web --no-log-prefix
+Nailbox reads the catalogue
+Nailbox ends, no catalogue: Redis is loading the dataset in memory
+[0.2 s]
+$ docker compose down
+[+] down 3/3
+ ✔ Container nailbox-web-1   Removed                                                  0.0s
+ ✔ Container nailbox-redis-1 Removed                                                  0.4s
+ ✔ Network nailbox_default   Removed                                                  0.2s
+[1.0 s]
+
+## the check with grep PONG, three starts
+[compose.yaml is now compose.health.yaml]
+$ docker compose up -d
+[+] up 3/3
+ ✔ Network nailbox_default   Created                                                  0.1s
+ ✔ Container nailbox-redis-1 Healthy                                                 11.9s
+ ✔ Container nailbox-web-1   Started                                                 12.0s
+[12.6 s]
+$ docker compose ps -a
+NAME              IMAGE          COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     17 seconds ago   Up 16 seconds (healthy)   6379/tcp
+nailbox-web-1     nailbox-web    "python app.py"          web       17 seconds ago   Up 5 seconds              0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+[0.2 s]
+$ docker compose logs web --no-log-prefix
+Nailbox reads the catalogue
+Nailbox is open on port 8000, tools: 3
+[0.3 s]
+$ docker compose down
+[+] down 3/3
+ ✔ Container nailbox-web-1   Removed                                                  0.7s
+ ✔ Container nailbox-redis-1 Removed                                                  1.6s
+ ✔ Network nailbox_default   Removed                                                  0.5s
+[4.2 s]
+$ docker compose up -d
+[+] up 3/3
+ ✔ Network nailbox_default   Created                                                  0.1s
+ ✔ Container nailbox-redis-1 Healthy                                                 11.7s
+ ✔ Container nailbox-web-1   Started                                                 11.8s
+[12.7 s]
+$ docker compose ps -a
+NAME              IMAGE          COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     17 seconds ago   Up 16 seconds (healthy)   6379/tcp
+nailbox-web-1     nailbox-web    "python app.py"          web       17 seconds ago   Up 5 seconds              0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+[0.1 s]
+$ docker compose logs web --no-log-prefix
+Nailbox reads the catalogue
+Nailbox is open on port 8000, tools: 3
+[0.1 s]
+$ docker compose down
+[+] down 3/3
+ ✔ Container nailbox-web-1   Removed                                                  0.2s
+ ✔ Container nailbox-redis-1 Removed                                                  1.2s
+ ✔ Network nailbox_default   Removed                                                  0.2s
+[1.8 s]
+$ docker compose up -d
+[+] up 3/3
+ ✔ Network nailbox_default   Created                                                  0.0s
+ ✔ Container nailbox-redis-1 Healthy                                                  6.7s
+ ✔ Container nailbox-web-1   Started                                                  6.8s
+[7.0 s]
+$ docker compose ps -a
+NAME              IMAGE          COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+nailbox-redis-1   redis:8.10.3   "docker-entrypoint.s…"   redis     12 seconds ago   Up 11 seconds (healthy)   6379/tcp
+nailbox-web-1     nailbox-web    "python app.py"          web       12 seconds ago   Up 5 seconds              0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+[0.1 s]
+$ docker compose logs web --no-log-prefix
+Nailbox reads the catalogue
+Nailbox is open on port 8000, tools: 3
+[0.1 s]
+$ docker compose down
+[+] down 3/3
+ ✔ Container nailbox-web-1   Removed                                                  0.2s
+ ✔ Container nailbox-redis-1 Removed                                                  1.2s
+ ✔ Network nailbox_default   Removed                                                  0.2s
+[1.7 s]
+$ docker compose down -v
+[+] down 1/1
+ ✔ Volume nailbox_orders Removed                                                      0.0s
+[0.1 s]
+$ docker image rm nailbox-web
+Untagged: nailbox-web:latest
+Deleted: sha256:fcf44c7f25164321243a94bf1ca194ca014c9a424974bc22d29d9e6b2a832d70
+[0.0 s]

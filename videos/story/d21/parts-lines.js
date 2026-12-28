@@ -1,0 +1,25 @@
+// the commands of this film with their colours, made from commands.txt by redo/tools/zshlines.py
+Object.assign(KIT.LINES, {
+ "$ docker compose up -d": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">compose</tspan> up <tspan fill=\"#3CCFE0\">-d</tspan>",
+ "$ docker compose ps -a": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">compose</tspan> ps <tspan fill=\"#3CCFE0\">-a</tspan>",
+ "$ docker compose logs web": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">compose</tspan> logs web",
+ "$ docker build -t nailbox:1.0 .": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">build</tspan> <tspan fill=\"#3CCFE0\">-t</tspan> nailbox:1.0 <tspan fill=\"#D392F0\" text-decoration=\"underline\">.</tspan>",
+ "$ docker volume create nailbox-data": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">volume</tspan> create nailbox-data",
+ "$ docker network create nailbox-net": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">network</tspan> create nailbox-net",
+ "$ docker run -d --name redis \\": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">run</tspan> <tspan fill=\"#3CCFE0\">-d</tspan> <tspan fill=\"#3CCFE0\">--name</tspan> redis \\",
+ "    --network nailbox-net \\": "    <tspan fill=\"#3CCFE0\">--network</tspan> nailbox-net \\",
+ "    -v nailbox-data:/data redis:8.10.3 \\": "    <tspan fill=\"#3CCFE0\">-v</tspan> nailbox-data:/data redis:8.10.3 \\",
+ "    redis-server --appendonly yes": "    redis-server <tspan fill=\"#3CCFE0\">--appendonly</tspan> yes",
+ "$ docker run -d --name nailbox \\": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">run</tspan> <tspan fill=\"#3CCFE0\">-d</tspan> <tspan fill=\"#3CCFE0\">--name</tspan> nailbox \\",
+ "    -p 8000:8000 \\": "    <tspan fill=\"#3CCFE0\">-p</tspan> 8000:8000 \\",
+ "    -e REDIS_HOST=redis nailbox:1.0": "    <tspan fill=\"#3CCFE0\">-e</tspan> REDIS_HOST=redis nailbox:1.0",
+ "$ docker compose ps": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">compose</tspan> ps",
+ "$ curl localhost:8000": "<tspan fill=\"#3FD36B\">curl</tspan> localhost:8000",
+ "$ docker compose run --rm web python fill.py": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">compose</tspan> run <tspan fill=\"#3CCFE0\">--rm</tspan> web python <tspan fill=\"#D392F0\">fill.py</tspan>",
+ "$ docker compose down": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">compose</tspan> down",
+ "$ docker compose exec redis redis-cli ping": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">compose</tspan> exec redis redis-cli ping",
+ "$ echo $?": "<tspan fill=\"#3FD36B\">echo</tspan> <tspan fill=\"#87D75F\">$?</tspan>",
+ "$ docker compose exec redis redis-cli shutdown": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">compose</tspan> exec redis redis-cli shutdown",
+ "$ docker compose down -v": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">compose</tspan> down <tspan fill=\"#3CCFE0\">-v</tspan>",
+ "$ grep -A 3 depends_on compose.yaml": "<tspan fill=\"#3FD36B\">grep</tspan> <tspan fill=\"#3CCFE0\">-A</tspan> 3 depends_on <tspan fill=\"#D392F0\">compose.yaml</tspan>"
+});
