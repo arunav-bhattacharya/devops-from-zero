@@ -1,0 +1,28 @@
+// the commands of this film with their colours, made from commands.txt by redo/tools/zshlines.py
+Object.assign(KIT.LINES, {
+ "$ curl -s 'localhost:9200/_cat/allocation?h=node,disk.percent' \\": "<tspan fill=\"#3FD36B\">curl</tspan> <tspan fill=\"#3CCFE0\">-s</tspan> <tspan fill=\"#E9CF5E\">'localhost:9200/_cat/allocation?h=node,disk.percent'</tspan> \\",
+ "    | grep store": "    | <tspan fill=\"#3FD36B\">grep</tspan> store",
+ "$ curl -s -H 'Content-Type: application/json' \\": "<tspan fill=\"#3FD36B\">curl</tspan> <tspan fill=\"#3CCFE0\">-s</tspan> <tspan fill=\"#3CCFE0\">-H</tspan> <tspan fill=\"#E9CF5E\">'Content-Type: application/json'</tspan> \\",
+ "    localhost:9200/k8s-logs-2026.05.09/_doc \\": "    localhost:9200/k8s-logs-2026.05.09/_doc \\",
+ "    -d '{\"event\": \"test\"}' | jq '.status, .error.reason'": "    <tspan fill=\"#3CCFE0\">-d</tspan> <tspan fill=\"#E9CF5E\">'{\"event\": \"test\"}'</tspan> | <tspan fill=\"#3FD36B\">jq</tspan> <tspan fill=\"#E9CF5E\">'.status, .error.reason'</tspan>",
+ "$ docker exec train-tickets-worker ls /var/log/containers": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">exec</tspan> train-tickets-worker ls /var/log/containers",
+ "$ helm upgrade --install fluent-bit fluent/fluent-bit \\": "<tspan fill=\"#3FD36B\">helm</tspan> upgrade <tspan fill=\"#3CCFE0\">--install</tspan> fluent-bit fluent/fluent-bit \\",
+ "    -n logging --create-namespace -f fluent-bit-values.yaml": "    <tspan fill=\"#3CCFE0\">-n</tspan> logging <tspan fill=\"#3CCFE0\">--create-namespace</tspan> <tspan fill=\"#3CCFE0\">-f</tspan> <tspan fill=\"#D392F0\">fluent-bit-values.yaml</tspan>",
+ "$ kubectl -n logging get pods -o wide": "<tspan fill=\"#3FD36B\">kubectl</tspan> <tspan fill=\"#3CCFE0\">-n</tspan> logging get pods <tspan fill=\"#3CCFE0\">-o</tspan> wide",
+ "$ curl -d seat=12A localhost:8000/orders/4820": "<tspan fill=\"#3FD36B\">curl</tspan> <tspan fill=\"#3CCFE0\">-d</tspan> seat=12A localhost:8000/orders/4820",
+ "$ curl -d seat=99Z localhost:8000/orders/4830": "<tspan fill=\"#3FD36B\">curl</tspan> <tspan fill=\"#3CCFE0\">-d</tspan> seat=99Z localhost:8000/orders/4830",
+ "$ python3 fill.py": "<tspan fill=\"#3FD36B\">python3</tspan> <tspan fill=\"#D392F0\">fill.py</tspan>",
+ "    localhost:9200/k8s-logs-2026.05.15/_doc \\": "    localhost:9200/k8s-logs-2026.05.15/_doc \\",
+ "$ curl -s -X DELETE localhost:9200/k8s-logs-2026.05.05": "<tspan fill=\"#3FD36B\">curl</tspan> <tspan fill=\"#3CCFE0\">-s</tspan> <tspan fill=\"#3CCFE0\">-X</tspan> DELETE localhost:9200/k8s-logs-2026.05.05",
+ "$ curl -s -X PUT localhost:9200/_ilm/policy/seven-days \\": "<tspan fill=\"#3FD36B\">curl</tspan> <tspan fill=\"#3CCFE0\">-s</tspan> <tspan fill=\"#3CCFE0\">-X</tspan> PUT localhost:9200/_ilm/policy/seven-days \\",
+ "    -H 'Content-Type: application/json' -d @seven-days.json": "    <tspan fill=\"#3CCFE0\">-H</tspan> <tspan fill=\"#E9CF5E\">'Content-Type: application/json'</tspan> <tspan fill=\"#3CCFE0\">-d</tspan> <tspan fill=\"#D392F0\">@seven-days.json</tspan>",
+ "$ curl -s -X PUT localhost:9200/_index_template/k8s-logs \\": "<tspan fill=\"#3FD36B\">curl</tspan> <tspan fill=\"#3CCFE0\">-s</tspan> <tspan fill=\"#3CCFE0\">-X</tspan> PUT localhost:9200/_index_template/k8s-logs \\",
+ "    -H 'Content-Type: application/json' -d @template.json": "    <tspan fill=\"#3CCFE0\">-H</tspan> <tspan fill=\"#E9CF5E\">'Content-Type: application/json'</tspan> <tspan fill=\"#3CCFE0\">-d</tspan> <tspan fill=\"#D392F0\">@template.json</tspan>",
+ "$ curl -s -X PUT 'localhost:9200/k8s-logs-*/_settings' \\": "<tspan fill=\"#3FD36B\">curl</tspan> <tspan fill=\"#3CCFE0\">-s</tspan> <tspan fill=\"#3CCFE0\">-X</tspan> PUT <tspan fill=\"#E9CF5E\">'localhost:9200/k8s-logs-*/_settings'</tspan> \\",
+ "    -H 'Content-Type: application/json' -d @old-indices.json": "    <tspan fill=\"#3CCFE0\">-H</tspan> <tspan fill=\"#E9CF5E\">'Content-Type: application/json'</tspan> <tspan fill=\"#3CCFE0\">-d</tspan> <tspan fill=\"#D392F0\">@old-indices.json</tspan>",
+ "$ for n in 4821 4822 4823; do \\": "<tspan fill=\"#E9CF5E\">for</tspan> n in 4821 4822 4823; <tspan fill=\"#E9CF5E\">do</tspan> \\",
+ "    curl -d seat=12A localhost:8000/orders/$n; done": "    <tspan fill=\"#3FD36B\">curl</tspan> <tspan fill=\"#3CCFE0\">-d</tspan> seat=12A localhost:8000/orders/<tspan fill=\"#87D75F\">$n</tspan>; <tspan fill=\"#E9CF5E\">done</tspan>",
+ "$ curl -s 'localhost:9200/k8s-logs-*/_search?q=seat:12A+AND+event:\"seat+sold\"' \\": "<tspan fill=\"#3FD36B\">curl</tspan> <tspan fill=\"#3CCFE0\">-s</tspan> <tspan fill=\"#E9CF5E\">'localhost:9200/k8s-logs-*/_search?q=seat:12A+AND+event:\"seat+sold\"'</tspan> \\",
+ "    | jq -r '.hits.hits[]._source": "    | <tspan fill=\"#3FD36B\">jq</tspan> <tspan fill=\"#3CCFE0\">-r</tspan> <tspan fill=\"#E9CF5E\">'.hits.hits[]._source</tspan>",
+ "      | [.event, .order, .kubernetes.pod_name] | join(\"  \")'": "<tspan fill=\"#E9CF5E\">      | [.event, .order, .kubernetes.pod_name] | join(\"  \")'</tspan>"
+});

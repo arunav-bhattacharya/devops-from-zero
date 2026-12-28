@@ -1,0 +1,81 @@
+Mon Dec 28 13:39:35 UTC 2026
+"fluent" has been added to your repositories
+NAME                        	CHART VERSION	APP VERSION	DESCRIPTION                                       
+fluent/fluent-bit           	0.59.1       	5.2.2      	Fast and lightweight log processor and forwarde...
+fluent/fluent-bit-aggregator	1.2.1        	5.2.2      	Helm chart for Fluent Bit running as an aggrega...
+fluent/fluent-bit-collector 	1.2.1        	5.2.2      	Helm chart for Fluent Bit running as a collecto...
+$ docker build -q -t tickets:2.0 --label dfz=d56 .
+sha256:3384df85ef17277c177cc9ce12664900d5e92f154d1cacef75dd0cfc6b1233b3
+
+real	0m1.883s
+user	0m0.095s
+sys	0m0.138s
+$ kind create cluster --config kind.yaml --image kindest/node:v1.37.0
+Creating cluster "train-tickets" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦 📦 📦   ...
+ ✓ Preparing nodes 📦 📦 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Joining worker nodes 🚜  ...
+ ✓ Joining worker nodes 🚜
+Set kubectl context to "kind-train-tickets"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-train-tickets
+
+Have a question, bug, or feature request? Let us know! https://kind.sigs.k8s.io/#community 🙂
+
+real	0m37.036s
+user	0m1.316s
+sys	0m1.388s
+$ kind load docker-image tickets:2.0 --name train-tickets
+Image: "tickets:2.0" with ID "sha256:3384df85ef17277c177cc9ce12664900d5e92f154d1cacef75dd0cfc6b1233b3" not yet present on node "train-tickets-worker", loading...
+Image: "tickets:2.0" with ID "sha256:3384df85ef17277c177cc9ce12664900d5e92f154d1cacef75dd0cfc6b1233b3" not yet present on node "train-tickets-control-plane", loading...
+Image: "tickets:2.0" with ID "sha256:3384df85ef17277c177cc9ce12664900d5e92f154d1cacef75dd0cfc6b1233b3" not yet present on node "train-tickets-worker2", loading...
+$ kubectl apply -f store.yaml -f shop.yaml
+namespace/logging created
+deployment.apps/elasticsearch created
+service/elasticsearch created
+deployment.apps/tickets created
+service/tickets created
+$ kubectl -n logging rollout status deploy/elasticsearch --timeout 600s
+Waiting for deployment "elasticsearch" rollout to finish: 0 of 1 updated replicas are available...
+deployment "elasticsearch" successfully rolled out
+
+real	0m41.366s
+user	0m0.039s
+sys	0m0.026s
+$ kubectl rollout status deploy/tickets
+deployment "tickets" successfully rolled out
+$ kubectl get pods -A -o wide
+NAMESPACE            NAME                                                          READY   STATUS    RESTARTS   AGE   IP           NODE                                  NOMINATED NODE   READINESS GATES
+default              tickets-7d79b7bf-7rkjl                                        1/1     Running   0          44s   10.244.2.3   train-tickets-worker2         <none>           <none>
+default              tickets-7d79b7bf-gnfvz                                        1/1     Running   0          44s   10.244.1.2   train-tickets-worker          <none>           <none>
+kube-system          coredns-559f6c778d-kcg4k                                      1/1     Running   0          69s   10.244.0.2   train-tickets-control-plane   <none>           <none>
+kube-system          coredns-559f6c778d-t7n2h                                      1/1     Running   0          69s   10.244.0.4   train-tickets-control-plane   <none>           <none>
+kube-system          etcd-train-tickets-control-plane                      1/1     Running   0          76s   172.18.0.3   train-tickets-control-plane   <none>           <none>
+kube-system          kindnet-k85bs                                                 1/1     Running   0          65s   172.18.0.2   train-tickets-worker2         <none>           <none>
+kube-system          kindnet-xdmt7                                                 1/1     Running   0          70s   172.18.0.3   train-tickets-control-plane   <none>           <none>
+kube-system          kindnet-z62cw                                                 1/1     Running   0          65s   172.18.0.4   train-tickets-worker          <none>           <none>
+kube-system          kube-apiserver-train-tickets-control-plane            1/1     Running   0          78s   172.18.0.3   train-tickets-control-plane   <none>           <none>
+kube-system          kube-controller-manager-train-tickets-control-plane   1/1     Running   0          76s   172.18.0.3   train-tickets-control-plane   <none>           <none>
+kube-system          kube-proxy-24jd4                                              1/1     Running   0          70s   172.18.0.3   train-tickets-control-plane   <none>           <none>
+kube-system          kube-proxy-p4mjk                                              1/1     Running   0          65s   172.18.0.2   train-tickets-worker2         <none>           <none>
+kube-system          kube-proxy-pks96                                              1/1     Running   0          65s   172.18.0.4   train-tickets-worker          <none>           <none>
+kube-system          kube-scheduler-train-tickets-control-plane            1/1     Running   0          76s   172.18.0.3   train-tickets-control-plane   <none>           <none>
+local-path-storage   local-path-provisioner-75f7fc7dc5-mjl2s                       1/1     Running   0          69s   10.244.0.3   train-tickets-control-plane   <none>           <none>
+logging              elasticsearch-54cf57b99d-srnpl                                1/1     Running   0          44s   10.244.2.2   train-tickets-worker2         <none>           <none>
+$ curl -s 'localhost:9200/_cat/allocation?v'
+shards shards.undesired write_load.forecast disk.indices.forecast disk.indices disk.used disk.avail disk.total disk.percent host       ip         node  node.role
+     0                0                 0.0                    0b           0b      76kb    319.9mb      320mb            0 10.244.2.2 10.244.2.2 store cdfhilmrstw
+000b8441d787   train-tickets-worker          1.44%     156.8MiB / 19.49GiB   0.79%     473kB / 125kB    69.6kB / 391MB    101
+ad5218f195a7   train-tickets-control-plane   14.82%    589.5MiB / 19.49GiB   2.95%     325kB / 3.55MB   242kB / 823MB     261
+3af687ad269d   train-tickets-worker2         4.60%     1.083GiB / 19.49GiB   5.56%     748MB / 1.85MB   61.4kB / 2.33GB   198

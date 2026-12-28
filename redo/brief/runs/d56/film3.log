@@ -1,0 +1,82 @@
+Mon Dec 28 14:15:41 UTC 2026
+$ curl -s 'localhost:9200/_cat/indices/k8s-logs-*?h=index,store.size&s=index'
+k8s-logs-2026.12.19   27mb
+k8s-logs-2026.12.20   27mb
+k8s-logs-2026.12.21   27mb
+k8s-logs-2026.12.22 30.1mb
+k8s-logs-2026.12.23   27mb
+k8s-logs-2026.12.24   27mb
+k8s-logs-2026.12.25   27mb
+k8s-logs-2026.12.26   27mb
+k8s-logs-2026.12.27   27mb
+k8s-logs-2026.12.28 29.2mb
+$ curl -s -X PUT localhost:9200/_ilm/policy/seven-days -H 'Content-Type: application/json' -d @seven-days.json
+{"acknowledged":true}
+$ curl -s -X PUT localhost:9200/_index_template/k8s-logs -H 'Content-Type: application/json' -d @template.json
+{"acknowledged":true}
+## the old indices have no rule
+$ curl -s 'localhost:9200/_cat/indices/k8s-logs-*?h=index,store.size&s=index'
+k8s-logs-2026.12.19   27mb
+k8s-logs-2026.12.20   27mb
+k8s-logs-2026.12.21   27mb
+k8s-logs-2026.12.22 30.1mb
+k8s-logs-2026.12.23   27mb
+k8s-logs-2026.12.24   27mb
+k8s-logs-2026.12.25   27mb
+k8s-logs-2026.12.26   27mb
+k8s-logs-2026.12.27   27mb
+k8s-logs-2026.12.28 29.3mb
+$ curl -s 'localhost:9200/k8s-logs-*/_ilm/explain' | jq -c '.indices[] | {index, managed}'
+{"index":"k8s-logs-2026.12.19","managed":false}
+{"index":"k8s-logs-2026.12.20","managed":false}
+{"index":"k8s-logs-2026.12.21","managed":false}
+{"index":"k8s-logs-2026.12.22","managed":false}
+{"index":"k8s-logs-2026.12.23","managed":false}
+{"index":"k8s-logs-2026.12.24","managed":false}
+{"index":"k8s-logs-2026.12.25","managed":false}
+{"index":"k8s-logs-2026.12.26","managed":false}
+{"index":"k8s-logs-2026.12.27","managed":false}
+{"index":"k8s-logs-2026.12.28","managed":false}
+$ curl -s -X PUT 'localhost:9200/k8s-logs-*/_settings' -H 'Content-Type: application/json' -d @old-indices.json
+{"acknowledged":true}
+14:16:11       10 indices, disk 86
+14:16:16       10 indices, disk 86
+14:16:22       10 indices, disk 86
+14:16:27       10 indices, disk 86
+14:16:32        7 indices, disk 61
+14:16:37        7 indices, disk 61
+14:16:42        7 indices, disk 61
+14:16:47        7 indices, disk 61
+14:16:52        7 indices, disk 61
+14:16:59        7 indices, disk 61
+14:17:04        7 indices, disk 61
+14:17:09        7 indices, disk 61
+$ curl -s 'localhost:9200/_cat/indices/k8s-logs-*?h=index,store.size&s=index'
+k8s-logs-2026.12.22 30.1mb
+k8s-logs-2026.12.23   27mb
+k8s-logs-2026.12.24   27mb
+k8s-logs-2026.12.25   27mb
+k8s-logs-2026.12.26   27mb
+k8s-logs-2026.12.27   27mb
+k8s-logs-2026.12.28   29mb
+$ curl -s 'localhost:9200/_cat/allocation?v&h=node,disk.percent'
+node       disk.percent
+store                61
+UNASSIGNED             
+$ curl -s 'localhost:9200/k8s-logs-*/_ilm/explain' | jq -c '.indices[] | {index, age, phase}'
+{"index":"k8s-logs-2026.12.22","age":"6.59d","phase":"new"}
+{"index":"k8s-logs-2026.12.23","age":"5.59d","phase":"new"}
+{"index":"k8s-logs-2026.12.24","age":"4.59d","phase":"new"}
+{"index":"k8s-logs-2026.12.25","age":"3.59d","phase":"new"}
+{"index":"k8s-logs-2026.12.26","age":"2.59d","phase":"new"}
+{"index":"k8s-logs-2026.12.27","age":"1.59d","phase":"new"}
+{"index":"k8s-logs-2026.12.28","age":"14.28h","phase":"new"}
+## a new index gets the rule and the types
+$ curl -s -X PUT localhost:9200/k8s-logs-2026.12.29
+{"acknowledged":true,"shards_acknowledged":true,"index":"k8s-logs-2026.12.29"}
+$ curl -s localhost:9200/k8s-logs-2026.12.29/_settings | jq -c '.[].settings.index | {lifecycle, number_of_replicas}'
+{"lifecycle":{"name":"seven-days","parse_origination_date":"true","origination_date":"1798502400000"},"number_of_replicas":"0"}
+$ curl -s localhost:9200/k8s-logs-2026.12.29/_mapping | jq -c '.[].mappings.properties'
+{"event":{"type":"keyword"},"filler":{"type":"object","enabled":false},"order":{"type":"keyword"},"seat":{"type":"keyword"}}
+$ curl -s -X DELETE localhost:9200/k8s-logs-2026.12.29
+{"acknowledged":true}

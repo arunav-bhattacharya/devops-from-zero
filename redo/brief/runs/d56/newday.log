@@ -1,0 +1,43 @@
+k8s-logs-2026.12.28: the store refuses new lines
+k8s-logs-2026.12.27  disk 87 percent
+node       disk.percent
+store                95
+UNASSIGNED             
+$ curl -s -H 'Content-Type: application/json' 'localhost:9200/k8s-logs-2026.12.29/_doc?timeout=20s' -d '{"event": "test"}' | jq '.status, .error.reason'
+503
+"[k8s-logs-2026.12.29][0] primary shard is not active Timeout: [20s], request: [BulkShardRequest [[k8s-logs-2026.12.29][0]] containing [index {[k8s-logs-2026.12.29][Ct0PvaIBFNpn3Y-HsDHP], source[{\"event\": \"test\"}]}]]"
+$ curl -s localhost:9200/_cluster/health | jq -c '{status}'
+{"status":"red"}
+$ curl -s 'localhost:9200/_cat/indices/k8s-logs-*?h=index,health&s=index'
+k8s-logs-2026.12.18 yellow
+k8s-logs-2026.12.19 yellow
+k8s-logs-2026.12.20 yellow
+k8s-logs-2026.12.21 yellow
+k8s-logs-2026.12.22 yellow
+k8s-logs-2026.12.23 yellow
+k8s-logs-2026.12.24 yellow
+k8s-logs-2026.12.25 yellow
+k8s-logs-2026.12.26 yellow
+k8s-logs-2026.12.27 yellow
+k8s-logs-2026.12.28 yellow
+k8s-logs-2026.12.29 red
+$ curl -s 'localhost:9200/_cluster/allocation/explain' -H 'Content-Type: application/json' -d '{"index": "k8s-logs-2026.12.29", "shard": 0, "primary": true}' | jq -r '.node_allocation_decisions[].deciders[].explanation'
+the node is above the high watermark cluster setting [cluster.routing.allocation.disk.watermark.high=90%], having less than the minimum required [32mb] free space, actual free: [15.1mb], actual used: [95.2%]
+## a search in the old days
+$ curl -s 'localhost:9200/k8s-logs-*/_search?size=0' | jq -c '{timed_out, _shards, hits}'
+{"timed_out":false,"_shards":{"total":12,"successful":11,"skipped":0,"failed":1,"failures":[{"shard":0,"index":"k8s-logs-2026.12.29","node":null,"reason":{"type":"no_shard_available_action_exception","reason":null}}]},"hits":{"total":{"value":10000,"relation":"gte"},"max_score":null,"hits":[]}}
+{"acknowledged":true}{"acknowledged":true}
+node       disk.percent
+store                77
+UNASSIGNED             
+$ curl -s 'localhost:9200/_cat/indices/k8s-logs-*?h=index,health&s=index'
+k8s-logs-2026.12.20 yellow
+k8s-logs-2026.12.21 yellow
+k8s-logs-2026.12.22 yellow
+k8s-logs-2026.12.23 yellow
+k8s-logs-2026.12.24 yellow
+k8s-logs-2026.12.25 yellow
+k8s-logs-2026.12.26 yellow
+k8s-logs-2026.12.27 yellow
+k8s-logs-2026.12.28 yellow
+k8s-logs-2026.12.29 yellow

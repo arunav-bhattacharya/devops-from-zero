@@ -1,0 +1,56 @@
+STATUS: deployed
+## with the rule
+$ curl -s -d seat=99Z localhost:8000/orders/4831
+order 4831: error
+$ curl -s 'localhost:9200/k8s-logs-*/_count?q=log:KeyError' | jq .count
+1
+STATUS: deployed
+## without the rule
+$ curl -s -d seat=98Z localhost:8000/orders/4832
+order 4832: error
+$ curl -s 'localhost:9200/k8s-logs-*/_search?size=50&sort=time.keyword' -H 'Content-Type: application/json' -d '{"query":{"bool":{"filter":[{"term":{"kubernetes.container_name.keyword":"shop"}},{"exists":{"field":"log"}},{"range":{"@timestamp":{"gte":"2026-12-28T14:35:41Z"}}}]}}}' | jq -c '.hits.hits[]._source.log'
+jq: error (at <stdin>:0): Cannot iterate over null (null)
+## without the toleration
+STATUS: deployed
+daemon set "fluent-bit" successfully rolled out
+NAME               STATUS    NODE
+fluent-bit-4627s   Running   train-tickets-worker
+fluent-bit-xw6kn   Running   train-tickets-worker2
+## a node goes, and it comes back
+STATUS: deployed
+daemon set "fluent-bit" successfully rolled out
+NAME               STATUS    NODE
+fluent-bit-4r4r2   Running   train-tickets-worker2
+fluent-bit-d69cf   Running   train-tickets-worker
+fluent-bit-p4zlj   Running   train-tickets-control-plane
+$ kubectl delete node train-tickets-worker2
+node "train-tickets-worker2" deleted
+NAME               STATUS    NODE
+fluent-bit-4r4r2   Running   train-tickets-worker2
+fluent-bit-d69cf   Running   train-tickets-worker
+fluent-bit-p4zlj   Running   train-tickets-control-plane
+the node is there again
+NAME               STATUS    NODE
+fluent-bit-4r4r2   Running   train-tickets-worker2
+fluent-bit-d69cf   Running   train-tickets-worker
+fluent-bit-p4zlj   Running   train-tickets-control-plane
+NAME                                  STATUS   ROLES           AGE   VERSION
+train-tickets-control-plane   Ready    control-plane   57m   v1.37.0
+train-tickets-worker          Ready    <none>          56m   v1.37.0
+train-tickets-worker2         Ready    <none>          25s   v1.37.0
+## sizes
+docker.io/fluent/fluent-bit                     5.1.5                3b460cb941fd2       50MB
+docker.io/library/tickets               2.0                  ed31e09c094d4       43.4MB
+docker.io/library/elasticsearch                 9.5.5                7a9d7dd30f29c       740MB
+docker.io/fluent/fluent-bit                     5.1.5                3b460cb941fd2       50MB
+docker.io/library/tickets               2.0                  ed31e09c094d4       43.4MB
+docker.io/library/elasticsearch                 9.5.5                7a9d7dd30f29c       740MB
+IMAGE                                                                                  ID             DISK USAGE   CONTENT SIZE   EXTRA
+kindest/node:v1.37.0                                                                   a1ed56cfb0e7        1.3GB          355MB   U    
+kindest/node@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5   a1ed56cfb0e7        1.3GB          355MB   U    
+train-tickets-worker 352kB (virtual 945MB)
+train-tickets-control-plane 3.98MB (virtual 949MB)
+train-tickets-worker2 352kB (virtual 945MB)
+control-plane 1.3G	/var/lib/containerd
+worker 2.0G	/var/lib/containerd
+worker2 2.0G	/var/lib/containerd

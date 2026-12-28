@@ -1,0 +1,41 @@
+curl -s 'localhost:9200/_cat/allocation?h=node,disk.percent' \
+    | grep store
+
+curl -s -H 'Content-Type: application/json' \
+    localhost:9200/k8s-logs-2026.05.09/_doc \
+    -d '{"event": "test"}' | jq '.status, .error.reason'
+
+docker exec train-tickets-worker ls /var/log/containers
+
+helm upgrade --install fluent-bit fluent/fluent-bit \
+    -n logging --create-namespace -f fluent-bit-values.yaml
+
+kubectl -n logging get pods -o wide
+
+curl -d seat=12A localhost:8000/orders/4820
+
+curl -d seat=99Z localhost:8000/orders/4830
+
+python3 fill.py
+
+curl -s -H 'Content-Type: application/json' \
+    localhost:9200/k8s-logs-2026.05.15/_doc \
+    -d '{"event": "test"}' | jq '.status, .error.reason'
+
+curl -s -X DELETE localhost:9200/k8s-logs-2026.05.05
+
+curl -s -X PUT localhost:9200/_ilm/policy/seven-days \
+    -H 'Content-Type: application/json' -d @seven-days.json
+
+curl -s -X PUT localhost:9200/_index_template/k8s-logs \
+    -H 'Content-Type: application/json' -d @template.json
+
+curl -s -X PUT 'localhost:9200/k8s-logs-*/_settings' \
+    -H 'Content-Type: application/json' -d @old-indices.json
+
+for n in 4821 4822 4823; do \
+    curl -d seat=12A localhost:8000/orders/$n; done
+
+curl -s 'localhost:9200/k8s-logs-*/_search?q=seat:12A+AND+event:"seat+sold"' \
+    | jq -r '.hits.hits[]._source
+      | [.event, .order, .kubernetes.pod_name] | join("  ")'

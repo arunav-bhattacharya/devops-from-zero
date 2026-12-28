@@ -1,0 +1,11 @@
+## the task
+cp seven-days.json three-days.json
+sed -i.old 's/7d/3d/' three-days.json
+curl -s -X PUT localhost:9200/_ilm/policy/three-days -H 'Content-Type: application/json' -d @three-days.json
+sed -i.old 's/seven-days/three-days/' template.json old-indices.json
+curl -s -X PUT localhost:9200/_index_template/k8s-logs -H 'Content-Type: application/json' -d @template.json
+curl -s -X PUT 'localhost:9200/k8s-logs-*/_settings' -H 'Content-Type: application/json' -d @old-indices.json
+sleep 60
+curl -s 'localhost:9200/_cat/indices/k8s-logs-*?h=index&s=index'
+curl -s 'localhost:9200/_cat/allocation?h=node,disk.percent' | grep store
+curl -s 'localhost:9200/k8s-logs-*/_ilm/explain' | jq -c '.indices[] | [.index, .managed, .policy]'

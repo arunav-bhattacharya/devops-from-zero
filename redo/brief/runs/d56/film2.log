@@ -1,0 +1,141 @@
+Mon Dec 28 14:12:49 UTC 2026
+$ curl -s 'localhost:9200/_cat/indices/k8s-logs-*?h=index,health,docs.count,store.size&s=index'
+k8s-logs-2026.12.28 yellow 4454 1.4mb
+$ python3 fill.py
+k8s-logs-2026.12.18  disk 10 percent
+k8s-logs-2026.12.19  disk 19 percent
+k8s-logs-2026.12.20  disk 27 percent
+k8s-logs-2026.12.21  disk 36 percent
+k8s-logs-2026.12.22  disk 44 percent
+k8s-logs-2026.12.23  disk 53 percent
+k8s-logs-2026.12.24  disk 61 percent
+k8s-logs-2026.12.25  disk 70 percent
+k8s-logs-2026.12.26  disk 78 percent
+k8s-logs-2026.12.27  disk 87 percent
+k8s-logs-2026.12.28  disk 95 percent
+
+real	0m53.953s
+user	0m0.964s
+sys	0m1.380s
+$ curl -s 'localhost:9200/_cat/allocation?v&h=node,disk.percent,disk.used,disk.total'
+node       disk.percent disk.used disk.total
+store                95   304.9mb      320mb
+UNASSIGNED                                  
+$ curl -s 'localhost:9200/_cat/allocation?v&h=node,disk.percent,disk.used,disk.total'
+node       disk.percent disk.used disk.total
+store                95   304.8mb      320mb
+UNASSIGNED                                  
+$ curl -s 'localhost:9200/_cat/indices/k8s-logs-*?h=index,health,docs.count,store.size&s=index'
+k8s-logs-2026.12.18 yellow 3503   27mb
+k8s-logs-2026.12.19 yellow 3506   27mb
+k8s-logs-2026.12.20 yellow 3495   27mb
+k8s-logs-2026.12.21 yellow 3507   27mb
+k8s-logs-2026.12.22 yellow 3897 30.1mb
+k8s-logs-2026.12.23 yellow 3504   27mb
+k8s-logs-2026.12.24 yellow 3507   27mb
+k8s-logs-2026.12.25 yellow 3506   27mb
+k8s-logs-2026.12.26 yellow 3506   27mb
+k8s-logs-2026.12.27 yellow 3507   27mb
+k8s-logs-2026.12.28 yellow 8105 28.8mb
+$ curl -s 'localhost:9200/k8s-logs-2026.12.28/_settings' | jq '.[].settings.index.blocks'
+{
+  "read_only_allow_delete": "true"
+}
+$ curl -s -H 'Content-Type: application/json' localhost:9200/k8s-logs-2026.12.28/_doc -d '{"event": "test"}' | jq
+{
+  "error": {
+    "root_cause": [
+      {
+        "type": "cluster_block_exception",
+        "reason": "index [k8s-logs-2026.12.28] blocked by: [TOO_MANY_REQUESTS/12/disk usage exceeded flood-stage watermark, index has read-only-allow-delete block; for more information, see https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors?version=9.5];"
+      }
+    ],
+    "type": "cluster_block_exception",
+    "reason": "index [k8s-logs-2026.12.28] blocked by: [TOO_MANY_REQUESTS/12/disk usage exceeded flood-stage watermark, index has read-only-allow-delete block; for more information, see https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors?version=9.5];"
+  },
+  "status": 429
+}
+## status code
+429
+## orders while the store is closed
+Mon Dec 28 14:13:58 UTC 2026
+$ curl -s -d seat=10C localhost:8000/orders/4840
+order 4840: seat 10C is yours
+$ curl -s -d seat=11C localhost:8000/orders/4841
+order 4841: seat 11C is yours
+$ curl -s -d seat=12C localhost:8000/orders/4842
+order 4842: seat 12C is yours
+Mon Dec 28 14:13:58 UTC 2026
+$ curl -s localhost:9200/_cluster/health | jq -c '{status}'
+{"status":"yellow"}
+$ curl -s 'localhost:9200/k8s-logs-*/_search?size=1&sort=@timestamp:desc' | jq -r '.hits.hits[0]._source."@timestamp"'
+2026-12-28T14:13:49.131Z
+$ curl -s 'localhost:9200/k8s-logs-*/_count?q=order:4840' | jq .count
+0
+pod/fluent-bit-dbvsm
+[2026/12/28 14:14:44.471] [error] [output:es:es.0] error: Output part 1/1: {"errors":true,"took":0,"items":[{"create":{"_index":"k8s-logs-2026.12.28","_id":"80075f9f-c09e-1bea-6205-c4bb0cb7e551","status":429,"error":{"type":"cluster_block_exception","reason":"index [k8s-logs-2026.12.28] blocked by: [TOO_MANY_REQUESTS/12/disk usage exceeded flood-stage watermark, index has read-only-allow-delete block; for more inform
+[2026/12/28 14:14:44.471] [ warn] [engine] failed to flush chunk '1-1798467250.193747570.flb', retry in 10 seconds: task_id=2, input=tail.0 > output=es.0 (out_id=0)
+pod/fluent-bit-lpp9l
+[2026/12/28 14:14:45.462] [error] [output:es:es.0] error: Output part 1/1: {"errors":true,"took":0,"items":[{"create":{"_index":"k8s-logs-2026.12.28","_id":"25148c21-7d0b-f202-36df-a8df0c4d6f4a","status":429,"error":{"type":"cluster_block_exception","reason":"index [k8s-logs-2026.12.28] blocked by: [TOO_MANY_REQUESTS/12/disk usage exceeded flood-stage watermark, index has read-only-allow-delete block; for more inform
+[2026/12/28 14:14:45.467] [ warn] [engine] failed to flush chunk '1-1798467279.194382637.flb', retry in 12 seconds: task_id=6, input=tail.0 > output=es.0 (out_id=0)
+pod/fluent-bit-qp7r5
+[2026/12/28 14:14:42.447] [error] [output:es:es.0] error: Output part 1/1: {"errors":true,"took":0,"items":[{"create":{"_index":"k8s-logs-2026.12.28","_id":"926a142b-e43b-4be0-56c5-0b05205ca3cd","status":429,"error":{"type":"cluster_block_exception","reason":"index [k8s-logs-2026.12.28] blocked by: [TOO_MANY_REQUESTS/12/disk usage exceeded flood-stage watermark, index has read-only-allow-delete block; for more inform
+[2026/12/28 14:14:42.447] [ warn] [engine] failed to flush chunk '1-1798467258.945787509.flb', retry in 19 seconds: task_id=2, input=tail.0 > output=es.0 (out_id=0)
+## delete the oldest
+Mon Dec 28 14:14:47 UTC 2026
+$ curl -s -X DELETE localhost:9200/k8s-logs-2026.12.18
+{"acknowledged":true}14:14:47 disk 86 block {"read_only_allow_delete":"true"} orders 0
+14:14:50 disk 86 block null orders 0
+14:14:53 disk 86 block null orders 3
+14:14:55 disk 86 block null orders 3
+14:14:57 disk 86 block null orders 3
+14:14:59 disk 87 block null orders 3
+14:15:01 disk 86 block null orders 3
+14:15:04 disk 86 block null orders 3
+14:15:06 disk 86 block null orders 3
+14:15:08 disk 87 block null orders 3
+14:15:10 disk 86 block null orders 3
+14:15:14 disk 86 block null orders 3
+14:15:16 disk 86 block null orders 3
+14:15:18 disk 86 block null orders 3
+14:15:21 disk 86 block null orders 3
+14:15:24 disk 86 block null orders 3
+14:15:27 disk 86 block null orders 3
+14:15:29 disk 86 block null orders 3
+14:15:31 disk 86 block null orders 3
+14:15:33 disk 86 block null orders 3
+14:15:35 disk 86 block null orders 3
+14:15:37 disk 86 block null orders 3
+$ curl -s 'localhost:9200/_cat/allocation?v&h=node,disk.percent,disk.used,disk.total'
+node       disk.percent disk.used disk.total
+store                86   278.2mb      320mb
+UNASSIGNED                                  
+$ curl -s 'localhost:9200/k8s-logs-*/_search?size=1&sort=@timestamp:desc' | jq -r '.hits.hits[0]._source."@timestamp"'
+2026-12-28T14:15:30.192Z
+pod/fluent-bit-dbvsm
+[2026/12/28 14:14:56.449] [ info] [engine] flush chunk '1-1798467240.446383212.flb' succeeded at retry 3: task_id=1, input=tail.0 > output=es.0 (out_id=0)
+[2026/12/28 14:15:06.451] [ info] [engine] flush chunk '1-1798467280.444333845.flb' succeeded at retry 2: task_id=5, input=tail.0 > output=es.0 (out_id=0)
+pod/fluent-bit-lpp9l
+[2026/12/28 14:15:07.447] [ info] [engine] flush chunk '1-1798467249.194001957.flb' succeeded at retry 4: task_id=3, input=tail.0 > output=es.0 (out_id=0)
+[2026/12/28 14:15:12.455] [ info] [engine] flush chunk '1-1798467239.194902996.flb' succeeded at retry 4: task_id=0, input=tail.0 > output=es.0 (out_id=0)
+pod/fluent-bit-qp7r5
+[2026/12/28 14:15:01.447] [ info] [engine] flush chunk '1-1798467258.945787509.flb' succeeded at retry 3: task_id=2, input=tail.0 > output=es.0 (out_id=0)
+[2026/12/28 14:15:07.447] [ info] [engine] flush chunk '1-1798467238.944290268.flb' succeeded at retry 4: task_id=0, input=tail.0 > output=es.0 (out_id=0)
+$ kubectl -n logging logs deploy/elasticsearch | grep -E 'watermark|read-only' | jq -r '."@timestamp", .message' | tail -14
+2026-12-28T14:13:59.402Z
+flood stage disk watermark [95%] exceeded on [cDYsxkz9TOWpEPwtv7atVw][store][/usr/share/elasticsearch/data] free: 15.1mb[4.7%], all indices on this node will be marked read-only
+2026-12-28T14:14:09.406Z
+flood stage disk watermark [95%] exceeded on [cDYsxkz9TOWpEPwtv7atVw][store][/usr/share/elasticsearch/data] free: 15.1mb[4.7%], all indices on this node will be marked read-only
+2026-12-28T14:14:19.409Z
+flood stage disk watermark [95%] exceeded on [cDYsxkz9TOWpEPwtv7atVw][store][/usr/share/elasticsearch/data] free: 15.1mb[4.7%], all indices on this node will be marked read-only
+2026-12-28T14:14:29.414Z
+flood stage disk watermark [95%] exceeded on [cDYsxkz9TOWpEPwtv7atVw][store][/usr/share/elasticsearch/data] free: 15.1mb[4.7%], all indices on this node will be marked read-only
+2026-12-28T14:14:39.418Z
+flood stage disk watermark [95%] exceeded on [cDYsxkz9TOWpEPwtv7atVw][store][/usr/share/elasticsearch/data] free: 15.1mb[4.7%], all indices on this node will be marked read-only
+2026-12-28T14:14:49.423Z
+high disk watermark [90%] no longer exceeded on [cDYsxkz9TOWpEPwtv7atVw][store][/usr/share/elasticsearch/data] free: 42.2mb[13.2%], but low disk watermark [85%] is still exceeded
+2026-12-28T14:14:49.424Z
+releasing read-only block on indices [[.ds-ilm-history-7-2026.12.28-000001/ro6Fuc9xQ3SPTfEFBotwdg], [k8s-logs-2026.12.23/Ur3OSi5ER5G7zureNXhNtw], [k8s-logs-2026.12.26/RLbdHyjASdaxT9BfYlupOw], [k8s-logs-2026.12.24/jEt1ChycTjiVpJsJ0f6X7g], [k8s-logs-2026.12.27/Z27Eu8hyR2urnz28S1vt0g], [k8s-logs-2026.12.21/hI_0uOhcRUyO4_7zrjDL0A], [k8s-logs-2026.12.28/BnKkX5sUR7uzI_QC_2fjNg], [k8s-logs-2026.12.25/sN4ssk_aSI65ylEfJC26-Q], [k8s-logs-2026.12.20/7KndXtmpQlyzE0GUyxTXyw], [k8s-logs-2026.12.22/crRt_Q8TSy2quJOEyv_HJQ], [.ds-.logs-elasticsearch.deprecation-default-2026.12.28-000001/ieNB7RLnRkmBh1rr_tMmeA], [k8s-logs-2026.12.19/Tmty-S8PTuC8jOPOOMFyCQ]] since they are now allocated to nodes with sufficient disk space
+000b8441d787   train-tickets-worker          7.39%     310.7MiB / 19.49GiB   1.56%     1.34GB / 24.4MB   7.12MB / 2.55GB   111
+ad5218f195a7   train-tickets-control-plane   47.70%    754.5MiB / 19.49GiB   3.78%     1.22GB / 1.19GB   5.3MB / 1.13GB    286
+3af687ad269d   train-tickets-worker2         15.78%    1.659GiB / 19.49GiB   8.51%     1.42GB / 25.4MB   8.16MB / 2.55GB   272
