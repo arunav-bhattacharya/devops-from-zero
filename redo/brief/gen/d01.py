@@ -92,7 +92,7 @@ We ran the tests on the test Mac. These are the important lines, and the first o
 $ python3 test_price.py
 FAIL: test_book_with_gift_wrap
 AssertionError: 20 != 25
-Ran 2 tests in 0.000s
+Ran 2 tests in 0.001s
 FAILED (failures=1)
 ```
 
@@ -120,8 +120,8 @@ This is the course, in its order. You begin with the ground, then you go along t
 | Infrastructure as code | Terraform and Ansible: servers and networks from files | Under Run |
 | Run on Kubernetes | Many copies of an app on many computers, and Argo CD | Deliver and Run |
 | Observability | Prometheus, Grafana, logs and traces | Observe |
-| Operate at scale | A service mesh, and Dynatrace | Run and observe |
-| Security, AI and the last project | Safe code and keys, AI with control, and one project with all parts | All steps |
+| Operate at scale | Safe calls between services, work on a live system, and the cloud each day | Deliver, Run and observe |
+| Security, AI and the last project | Safe code and keys, AI with control, AI that helps to find a fault, and one project with all parts | All steps |
 
 You do not need these names now. Each tool gets its own lesson, and the lesson starts with the problem that the tool solves.
 
@@ -143,6 +143,8 @@ number  sent       live       result
 9       Thu 16:30  Thu 17:35  good, not planned: it repairs 8
 10      Fri 09:00  Fri 11:00  good, the price fix
 ```
+
+The way back of number 4 has no line of its own. The pipeline writes it into the line of the deployment that failed.
 
 The film uses short names. DORA uses these full names, and each number has one exact meaning:
 
@@ -177,7 +179,7 @@ DORA does not say if you must use the median or the average. We use the median f
 Older texts name four numbers. DORA renamed the recovery time in 2023, and it added the rework rate in 2024."""
 
 # ------------------------------------------------------------------ part 6
-S5 = """Change the longest wait first. A faster step before a closed hatch saves nothing.
+S5 = """Change the longest wait first. A faster step before a fixed release day saves nothing.
 
 We calculated the way of the first price fix again, with the same work and other rules for the release. The full way is the time from the first line of code until the customers have the fix:
 
@@ -191,7 +193,7 @@ We calculated the way of the first price fix again, with the same work and other
 
 The faster test ends at 10:45 and not at 11:00. But the release day is the same, so the fix only waits 15 minutes more.
 
-After you open the hatch, measure again, because now a different wait is the longest one. This is why DevOps is a habit and not a project with an end.
+After you change the release, measure again, because now a different wait is the longest one. This is why DevOps is a habit and not a project with an end.
 
 The five numbers tell you where to look:
 

@@ -112,7 +112,7 @@ STEPS = [
         beat("But the engine is off, so no container can start.", None,
              ["engine"], [("engine", "req")], [("right2", "the engine is off", "danger"), ("mia", "failed to connect", "danger")], off=["net"]),
         beat("Mia opens Docker Desktop, and the engine starts on a small Linux computer.", None,
-             ["engine"], [("engine", "req")], [("right2", "it runs on Linux", "mint")], off=["net"], engine=ENGINE([])),
+             ["engine"], [("engine", "req")], [("right2", "it runs on Linux", "mint"), ("mia", "tries again", "sand")], off=["net"], engine=ENGINE([])),
         beat("Docker gets Redis from the internet, starts it, and the version comes back to her.", None,
              ["engine"], [("net", "mine"), ("engine", "mine", 900), ("engine", "back", 1900, "back"), ("mia", "msg", 2700, "back")], [("right2", "a container with Redis", "mint"), ("mia", "Redis 8.10.3", "mint")], engine=ENGINE(["new"])),
     ], ("insight", "Key idea", "When a version says too little, give the tool one small, real job."),

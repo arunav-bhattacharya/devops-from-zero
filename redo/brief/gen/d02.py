@@ -26,7 +26,7 @@ MACD = "https://docs.docker.com/desktop/setup/install/mac-install/"
 WSL = "https://learn.microsoft.com/en-us/windows/wsl/install"
 SPACE = "https://docs.github.com/en/codespaces/overview"
 FILM = "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions."
-LAPTOP, HELLO = {"dir": "laptop", "branch": ""}, {"dir": "hello-devops", "branch": ""}
+HOME, LAPTOP, HELLO = {"dir": "~", "branch": ""}, {"dir": "laptop", "branch": ""}, {"dir": "hello-devops", "branch": ""}
 
 S0 = """Do not install a lost tool again. First ask three questions: is the file there, does it start, and does the shell find it?
 
@@ -225,7 +225,7 @@ zsh: command not found: pytest
 $ source .venv/bin/activate
 $ pytest -q
 ...                                                                [100%]
-3 passed in 0.08s
+3 passed in 0.09s
 $ deactivate
 $ pytest -q
 zsh: command not found: pytest
@@ -273,7 +273,7 @@ S6 = """Choose the smallest setup that does the job. For one exercise, a machine
 | One exercise, on a computer that is not yours | GitHub Codespaces | It needs the internet, and the free time in each month ends |
 | The same tools each day | Your own laptop, with Homebrew | You must update it |
 | One team, the same tools for all | A `Brewfile` in the repository | Only for Homebrew |
-| One team, the same versions for all | A dev container | Each person needs Docker |
+| One team, the same versions for all | A dev container: a container with all tools of the project | Each person needs Docker |
 
 A `Brewfile` is a list of tools. Each person runs `brew bundle install` in the folder, and Homebrew installs what is missing:
 
@@ -297,24 +297,24 @@ brew upgrade
 After an update, run the check again. A new version can change a command that your scripts use."""
 
 
-def step(title, minutes, steps, expect, src):
-    return {"title": title, "minutes": minutes, "steps": steps, "expect": expect, "code": {"lang": "bash", "title": "Terminal", "src": src}}
+def step(title, minutes, steps, expect, src, at=HOME):
+    return {"title": title, "minutes": minutes, "steps": steps, "expect": expect, "code": {"lang": "bash", "title": "Terminal", "terminal": {**at, "shell": "zsh"}, "src": src}}
 
 
 T0 = step("Make the fault on your own laptop", 5,
-    ["Run the first three lines of the box. They get the files of the course into the folder `code` of your home folder.",
-     "If your Mac asks for the Command Line Tools, agree. When they are there, run line 2 again.",
+    ["Run the first four lines of the box. They get the files of the course into the folder `code` of your home folder.",
+     "If your Mac asks for the Command Line Tools, agree. When they are there, run the line with `git clone` again.",
      "Run `bash setup.sh`. This small script does what the setup script of Mia did, but it installs nothing.",
      "Run the last three lines: ask for the tool, look for its file, and start it with its path."],
     "The script writes `hello-tool version 1.0` and `done`. Then your window says `command not found: hello-tool`. The file is there, and with its path it answers.",
-    "mkdir -p ~/code && cd ~/code\ngit clone https://github.com/arunav-bhattacharya/devops-from-zero.git\ncd devops-from-zero/labs/laptop\nbash setup.sh\nhello-tool\nls drawer\ndrawer/hello-tool")
+    "mkdir -p ~/code\ncd ~/code\ngit clone https://github.com/arunav-bhattacharya/devops-from-zero.git\ncd devops-from-zero/labs/laptop\nbash setup.sh\nhello-tool\nls drawer\ndrawer/hello-tool")
 T1 = step("Put a folder on the list", 4,
     ["Stay in the folder `labs/laptop`. Run the first line of the box, and count your folders.",
      "Run the next three lines. They put the folder `drawer` at the start of the list, and ask for the tool again.",
      "Open a second terminal window, and type `hello-tool` there. Then close it.",
      "Run the last line in the first window. It shows each `git` on your list."],
     "In the first window, the tool answers `hello-tool version 1.0`. The second window says `command not found`, because it has its own list. Your change is gone when you close the first window.",
-    "echo $PATH | tr ':' '\\n'\nPATH=\"$PWD/drawer:$PATH\"\nhello-tool\nwhich hello-tool\nwhich -a git")
+    "echo $PATH | tr ':' '\\n'\nPATH=\"$PWD/drawer:$PATH\"\nhello-tool\nwhich hello-tool\nwhich -a git", LAPTOP)
 T2 = step("Ask all tools at one time", 3,
     ["Open a new terminal window, and go to the folder with the first line of the box.",
      "Run `cat check.sh`, and read which commands it runs. It changes nothing on your laptop.",
@@ -329,20 +329,20 @@ T3 = step("Give Docker one real job", 4,
     "The engine gives a version, for example `29.5.3`. Redis gives `v=8.10.3`. Your Mac says `Darwin`, and the container says `Linux`. The last line shows no container with Redis, because of `--rm`.",
     "docker version --format '{{.Server.Version}}'\ndocker run --rm redis:8.10.3 redis-server --version\nuname -s\ndocker run --rm redis:8.10.3 uname -s\ndocker ps -a --filter ancestor=redis:8.10.3")
 T4 = step("Start the project", 8,
-    ["Run the first four lines of the box. They make the folder of the project and copy the five files.",
+    ["Run the first five lines of the box. They make the folder of the project and copy the five files.",
      "Run the next three lines. They make the virtual environment, switch it on, and fill it.",
      "Run `pytest -q`, and read the last line.",
      "Run the last line. Open `http://localhost:8000` in your browser, and load the page two times.",
      "Stop the app with Ctrl+C."],
     "`3 passed`. The browser shows one line of JSON with `Hello, DevOps!`, the name of your computer, and `visits`. This number is 1, then 2.",
-    "mkdir -p ~/code/hello-devops && cd ~/code/hello-devops\nLAB=../devops-from-zero/labs/hello-devops\ncp $LAB/app.py $LAB/test_app.py $LAB/.gitignore .\ncp $LAB/requirements.txt $LAB/requirements-dev.txt .\npython3.14 -m venv .venv\nsource .venv/bin/activate\npip install -r requirements-dev.txt\npytest -q\npython app.py")
+    "mkdir -p ~/code/hello-devops\ncd ~/code/hello-devops\nLAB=../devops-from-zero/labs/hello-devops\ncp $LAB/app.py $LAB/test_app.py $LAB/.gitignore .\ncp $LAB/requirements.txt $LAB/requirements-dev.txt .\npython3.14 -m venv .venv\nsource .venv/bin/activate\npip install -r requirements-dev.txt\npytest -q\npython app.py")
 T5 = step("Push to a remote on your own disk", 5,
     ["In `~/code/hello-devops`, run the first three lines of the box. They make the repository and the first commit.",
      "Run the next two lines. They make an empty repository in the folder `shelf.git`, and save it as a remote with the name `shelf`.",
      "Run the push. It sends your commit to this folder, as it does with GitHub.",
      "Run the last two lines. They show the remote and its commit."],
     "The commit says `5 files changed`, and the folder `.venv` is not in it. The push ends with `[new branch]      main -> main`. The last line shows one long number and `refs/heads/main`.",
-    "git init -b main\ngit add .\ngit commit -m \"First version\"\ngit init --bare -b main ../shelf.git\ngit remote add shelf ../shelf.git\ngit push shelf main\ngit remote -v\ngit ls-remote shelf main")
+    "git init -b main\ngit add .\ngit commit -m \"First version\"\ngit init --bare -b main ../shelf.git\ngit remote add shelf ../shelf.git\ngit push shelf main\ngit remote -v\ngit ls-remote shelf main", HELLO)
 T6 = step("Write your own list of checks", 4,
     ["Write down the five tools that you use most. Write the version command beside each name.",
      "Type each command. Write the answer beside it.",
@@ -351,23 +351,23 @@ T6 = step("Write your own list of checks", 4,
     "cd ~/code/devops-from-zero/labs/laptop\nbash check.sh all; echo $?")
 
 SECTIONS = [
-    {"h": "Done, but not found", "steps": [1, 2], "still": "2.96", "body": S0, "try": T0, "no_figure": FILM, "terminal": LAPTOP,
+    {"h": "Done, but not found", "steps": [1, 2], "still": "2.96", "body": S0, "try": T0, "no_figure": FILM, "terminal": HOME,
      "q": "The script said done. Why does the terminal not find the tool?",
      "next": "Where does the shell look for a tool?",
      "refs": [{"title": "Homebrew: installation", "url": BREW + "Installation", "kind": "docs"}]},
-    {"h": "How the shell finds a tool", "steps": [3, 10], "still": "7.96", "body": S1, "try": T1, "figure": F2, "terminal": LAPTOP,
+    {"h": "How the shell finds a tool", "steps": [3, 10], "still": "7.96", "body": S1, "try": T1, "figure": F2, "terminal": HOME,
      "q": "Where does the shell look for a tool?",
      "next": "How do all the tools get onto the laptop, and how do you know that each one works?",
      "refs": [{"title": "zsh: the files that it reads at its start", "url": "https://zsh.sourceforge.io/Intro/intro_3.html", "kind": "docs"},
               {"title": "The install script of Homebrew", "url": "https://github.com/Homebrew/install/blob/HEAD/install.sh", "kind": "docs"}]},
-    {"h": "Install and check", "steps": [11, 12], "still": "12.96", "body": S2, "try": T2, "no_figure": "The tools have the same properties, so a table says it.", "terminal": LAPTOP,
+    {"h": "Install and check", "steps": [11, 12], "still": "12.96", "body": S2, "try": T2, "no_figure": "The tools have the same properties, so a table says it.", "terminal": HOME,
      "q": "How do all the tools get onto the laptop, and how do you know that each one works?",
      "next": "Why is the version not enough for Docker?",
      "refs": [{"title": "Homebrew on Linux", "url": BREW + "Homebrew-on-Linux", "kind": "docs"},
               {"title": "Install WSL", "url": WSL, "kind": "docs"},
               {"title": "Docker Desktop and WSL 2", "url": "https://docs.docker.com/desktop/features/wsl/", "kind": "docs"},
               {"title": "Install Terraform", "url": "https://developer.hashicorp.com/terraform/install", "kind": "docs"}]},
-    {"h": "Docker works too", "steps": [13, 14], "still": "14.96", "body": S3, "try": T3, "no_figure": FILM, "terminal": LAPTOP,
+    {"h": "Docker works too", "steps": [13, 14], "still": "14.96", "body": S3, "try": T3, "no_figure": FILM, "terminal": HOME,
      "q": "Why is the version not enough for Docker?",
      "next": "All tools work. What do you make with them first?",
      "refs": [{"title": "Install Docker Desktop on a Mac", "url": MACD, "kind": "docs"}]},
@@ -380,7 +380,7 @@ SECTIONS = [
      "next": "Does each person need a setup like this?",
      "refs": [{"title": "gh repo create", "url": CREATE, "kind": "docs"},
               {"title": "gh auth login", "url": LOGIN, "kind": "docs"}]},
-    {"h": "Dos and don\u2019ts", "steps": [21, 23], "still": "22.96", "body": S6, "try": T6, "no_figure": "Four cases with one answer each are a table.", "terminal": LAPTOP,
+    {"h": "Dos and don\u2019ts", "steps": [21, 23], "still": "22.96", "body": S6, "try": T6, "no_figure": "Four cases with one answer each are a table.", "terminal": HOME,
      "q": "Does each person need a setup like this?",
      "next": "Your shell now finds each tool. What does it do with the rest of the line, for example with a star? The lesson [The shell and the file system](#d03) shows it.",
      "refs": [{"title": "GitHub Codespaces", "url": SPACE, "kind": "docs"},
@@ -401,7 +401,7 @@ L = {
     "sections": SECTIONS,
     "analogy_part": 2,
     "analogy": "The film compares the laptop with a new flat. A tool is a key, the disk is the flat with its drawers, and the PATH is your key ring: you look only there. The version command is the test of a key in its door. This picture stops at one place. A key opens one door, but two tools can have the same name, and then the shell takes the first one on its list.",
-    "in_your_world": "You meet the PATH in the log of a pipeline. `command not found` with exit code 127 means that the runner did not find a tool on its list. You also meet it in a Dockerfile, in a line such as `ENV PATH=\"/venv/bin:$PATH\"`. And you meet it when a colleague says \"it works on my laptop\": first compare the versions, then compare `which` for this tool.",
+    "in_your_world": "You meet the PATH in the log of a pipeline. `command not found` with exit code 127 means that the machine of the pipeline did not find a tool on its list. You also meet it in a Dockerfile, the build file of a container, in a line such as `ENV PATH=\"/venv/bin:$PATH\"`. And you meet it when a colleague says \"it works on my laptop\": first compare the versions, then compare `which` for this tool.",
     "mistake": "The usual mistake is `sudo pip install`, or a second installation, when a command is not found. A second installation puts the same file in the same place, and the list does not change. With `sudo`, a package can also change a Python that other tools need. First run `which` with the name of the tool. Then switch on the virtual environment, or repair the PATH.",
     "compare": {
         "title": "The open window does not find gh. What helps?",
@@ -461,7 +461,7 @@ L = {
          "options": ["The repository", "Production", "The remote", "The pipeline"],
          "answer": 1, "why": "Production is the live system that the customers use. A push to GitHub makes a second copy of the code, and it does not change production."}],
     "terms": [
-        {"term": "Terminal", "plain": "The window that takes your keys and shows text."},
+        {"term": "Terminal", "plain": "The window in which you type. It shows text."},
         {"term": "Shell", "plain": "The program in the terminal. It reads your line, finds the tool and starts it."},
         {"term": "PATH", "plain": "The list of folders in which the shell looks for a tool, in this order."},
         {"term": "Package manager", "plain": "A tool that installs, updates and removes other tools. On a Mac, Homebrew is the usual one."},
@@ -506,7 +506,7 @@ You can also use a virtual environment with no `activate`. On the test Mac, this
 ```text
 $ .venv/bin/pytest -q
 ...                                                                [100%]
-3 passed in 0.08s
+3 passed in 0.09s
 ```
 
 A path in the command goes past the list. Scripts and timed jobs use this form, because nobody runs `activate` for them.

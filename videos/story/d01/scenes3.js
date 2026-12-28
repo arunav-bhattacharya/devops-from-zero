@@ -32,8 +32,8 @@
     s += R.checks(108, 368, 676, [['Tests', 'busy', 'Running', { on: 0, off: '4@but', now: ['1@test'] }]], o0);
     var st = function (kind, w, o) { return part('<g class="own">' + R.icon[kind](134, 392) + '</g>' + R.tx(156, 399.400, 'Tests', 21, 0, 650) + R.tx(768, 399.400, w, 20, kind === 'bad' ? '#8E3A26' : '#2F7D55', 650, 'end'), KP(o)); };
     s += st('bad', '1 of 2 failed', { on: 4, off: '7@green', wait: '@but', now: ['4@but'] }) + st('ok', '2 of 2 passed', { on: 7, wait: '@green', now: ['7@green'] });
-    s += tcard(98, 'Book alone', '€20', '€20', 1, { on: 2, wait: '@first', now: ['2@first'] }, [['€20', 1, { on: 2, wait: '@does', now: ['2@does', '7@tests'] }]]);
-    s += tcard(266, 'With gift wrap', '€25', '€20', 0, { on: 3, wait: '@second', now: ['3@second'] }, [['€20', 0, { on: 4, off: '7@tests', wait: '@twenty', now: ['4@twenty'] }], ['€25', 1, { on: 7, wait: '@tests', now: ['7@tests'] }]]);
+    s += tcard(98, 'New: book alone', '€20', '€20', 1, { on: 2, wait: '@first', now: ['2@first'] }, [['€20', 1, { on: 2, wait: '@does', now: ['2@does', '7@tests'] }]]);
+    s += tcard(266, 'Older: with gift wrap', '€25', '€20', 0, { on: 3, wait: '@second', now: ['3@second'] }, [['€20', 0, { on: 4, off: '7@tests', wait: '@twenty', now: ['4@twenty'] }], ['€25', 1, { on: 7, wait: '@tests', now: ['7@tests'] }]]);
     s += k.duoI('test', 816, 98, 368, 'A test', 'A small program', { on: 1, off: 2, wait: '@small', now: ['1@program'] }, { c: 'k' }) + k.duoI('d1eye', 816, 210, 368, 'Uses the shop', 'and checks the answer', { on: 1, off: 2, wait: '@uses', now: ['1@checks'] }, { c: 'k' }, { on: 1, off: 2, wait: '@checks' });
     // four minutes against nineteen days
     s += t.txt(96, 470, '4 minutes', { on: 5, wait: '@four', now: ['5@four'] }, { s: 'font-size:24px;' + D.BLU }) + D.block(232, 452, 10, 26, D.WORK, '', '', { on: 5, wait: '@four', now: [] }) + t.txt(96, 520, '19 days', { on: 5, wait: '@nineteen' }, { s: 'font-size:24px;font-weight:650;fill:#7C879C' }) + D.grow('n10', 232, 502, 564, 26, '#A9B3C5', { on: 5, wait: '@nineteen' });
@@ -59,7 +59,7 @@
     s += part('<rect class="hl" x="1009" y="93" width="182" height="422" rx="20"/>' + '<rect class="sheet" x="1016" y="100" width="168" height="408" rx="14"/>' + text(1100, 142, 'Customers', { a: 'middle', s: t.bold }), KP({ on: 3, wait: '@customers', now: ['3@customers', '5@customers'] })) + D.crowd(1100, 214, 1, 0, .98, { on: 3, wait: '@customers' }) + D.crowd(1100, 326, 1, 0, .98, { on: 3, wait: '@customers' }, 1) + D.crowd(1100, 438, 1, 0, .98, { on: 3, wait: '@customers' }, 2);
     s += part('<g id="k11">' + pack(0, 0, 244, 172, 'Version 42') + '</g>', KP({ on: 2, wait: '@package', now: ['2@package', '4@version'] }));
     s += t.txt(577, 184, 'The full shop in one file', { on: 2, off: 3, wait: '@full' }, MID(D.S22));
-    s += D.friday('f11', FY, { on: 0 }, [{ o: { on: 0, now: [] } }, { o: { on: 0, now: [] }, c: D.GOOD }, { o: { on: 1, wait: '@yes', now: [] } }]);
+    s += D.friday('f11', FY, { on: 0 }, [{ o: { on: 0, now: [] } }, { s: 'Error', c: D.BAD, o: { on: 0, now: [] } }, { o: { on: 1, wait: '@yes', now: [] } }]);
     return { s: s, go: D.each(6, function (n, mv) { var a = [455, 221]; D.path('k11', n, mv, a, 1, [[5, '@goes', [752, 221], 1, 1100], [6, '@bookshop', a, 1, 800]]); }) };
   };
 
@@ -76,7 +76,7 @@
     s += k.duoI('d1watch', 884, 450, 300, 'On its way', '2 hours', { on: 5, wait: '@way', now: ['5@two'] }, { s: 'font-size:24px;' + D.GRN }, { on: 5, wait: '@two' });
     s += k.duoI('package', 96, 450, 300, 'Version 41', 'Still there', { on: 6, wait: '@old', now: ['6@there'] }, { c: 'k' });
     s += t.ar('M' + (RX + 34) + ',' + (C2 + 40) + ' C' + (RX - 34) + ',' + (C2 + 26) + ' ' + (RX - 34) + ',' + (C1 + 66) + ' ' + (RX + 14) + ',' + (C1 + 58), [RX + 28, C1 + 56], { on: 6, wait: '@back', now: [] }, '#7A5FB4', { dash: 1, w: 4.500, k: 1.500 }) + D.pill(270, 374, 'Rollback', '#7A5FB4', { on: 7, wait: '@rollback', now: ['7@rollback'] }, { z: 27 });
-    s += D.friday('f12', FY, { on: 0 }, [{ o: { on: 0, now: ['5@nine'] } }, { o: { on: 0, now: [] }, c: D.GOOD }, { o: { on: 0, now: [] } }, { o: { on: 2, wait: '@clicks', now: [] } }, { c: D.GOOD, o: { on: 4, wait: '@eleven', now: ['5@two'] } }]);
+    s += D.friday('f12', FY, { on: 0 }, [{ o: { on: 0, now: ['5@nine'] } }, { s: 'Error', c: D.BAD, o: { on: 0, now: [] } }, { o: { on: 0, now: [] } }, { o: { on: 2, wait: '@clicks', now: [] } }, { c: D.GOOD, o: { on: 4, wait: '@eleven', now: ['5@two'] } }]);
     return { s: s, go: D.each(7, function (n, mv) { D.path('o12', n, mv, [0, 0], 1, [[3, '@stops', [0, 0], .38, 500]]); }) };
   };
 

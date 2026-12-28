@@ -2,7 +2,7 @@
 KIT.cues = {"2": [[4, "complete", "good", "Monday 11:00", 0], [8, "nineteen", "bad", "19 days", 0]],
  "3": [[4, "not", "bad", "The next place is empty", 0], [5, "waits", "bad", "The baton waits", 0]],
  "4": [[2, "waited", "bad", "the fix waited here", 0], [4, "where", "look", "Where does the baton wait?", 0]],
- "5": [[2, "live", "look", "Production", 0], [3, "no", "bad", "No customer can see it", 0]],
+ "5": [[1, "not", "bad", "The laptop of Olivia", 0], [2, "live", "look", "Production", 0], [3, "no", "bad", "No customer can see it", 0]],
  "6": [[3, "forty", "look", "40 changes", 0], [5, "afraid", "bad", "Later", 0]],
  "7": [[4, "name", "look", "DevOps", 0]],
  "8": [[2, "nobody", "bad", "+ €5 on each book", 0], [6, "always", "good", "Does the steps that never change", 0]],

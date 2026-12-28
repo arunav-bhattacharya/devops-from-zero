@@ -40,8 +40,8 @@
     "title": "Make the fault on your own laptop",
     "minutes": 5,
     "steps": [
-     "Run the first three lines of the box. They get the files of the course into the folder `code` of your home folder.",
-     "If your Mac asks for the Command Line Tools, agree. When they are there, run line 2 again.",
+     "Run the first four lines of the box. They get the files of the course into the folder `code` of your home folder.",
+     "If your Mac asks for the Command Line Tools, agree. When they are there, run the line with `git clone` again.",
      "Run `bash setup.sh`. This small script does what the setup script of Mia did, but it installs nothing.",
      "Run the last three lines: ask for the tool, look for its file, and start it with its path."
     ],
@@ -49,12 +49,17 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "mkdir -p ~/code && cd ~/code\ngit clone https://github.com/arunav-bhattacharya/devops-from-zero.git\ncd devops-from-zero/labs/laptop\nbash setup.sh\nhello-tool\nls drawer\ndrawer/hello-tool"
+     "terminal": {
+      "dir": "~",
+      "branch": "",
+      "shell": "zsh"
+     },
+     "src": "mkdir -p ~/code\ncd ~/code\ngit clone https://github.com/arunav-bhattacharya/devops-from-zero.git\ncd devops-from-zero/labs/laptop\nbash setup.sh\nhello-tool\nls drawer\ndrawer/hello-tool"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
    "terminal": {
-    "dir": "laptop",
+    "dir": "~",
     "branch": ""
    },
    "q": "The script said done. Why does the terminal not find the tool?",
@@ -88,6 +93,11 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
+     "terminal": {
+      "dir": "laptop",
+      "branch": "",
+      "shell": "zsh"
+     },
      "src": "echo $PATH | tr ':' '\\n'\nPATH=\"$PWD/drawer:$PATH\"\nhello-tool\nwhich hello-tool\nwhich -a git"
     }
    },
@@ -99,7 +109,7 @@
     "caption": "From two new windows on the test Mac. The figure leaves out the other folders of Apple, which have no `git`."
    },
    "terminal": {
-    "dir": "laptop",
+    "dir": "~",
     "branch": ""
    },
    "q": "Where does the shell look for a tool?",
@@ -138,12 +148,17 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
+     "terminal": {
+      "dir": "~",
+      "branch": "",
+      "shell": "zsh"
+     },
      "src": "cd ~/code/devops-from-zero/labs/laptop\ncat check.sh\nbash check.sh; echo $?"
     }
    },
    "no_figure": "The tools have the same properties, so a table says it.",
    "terminal": {
-    "dir": "laptop",
+    "dir": "~",
     "branch": ""
    },
    "q": "How do all the tools get onto the laptop, and how do you know that each one works?",
@@ -191,12 +206,17 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
+     "terminal": {
+      "dir": "~",
+      "branch": "",
+      "shell": "zsh"
+     },
      "src": "docker version --format '{{.Server.Version}}'\ndocker run --rm redis:8.10.3 redis-server --version\nuname -s\ndocker run --rm redis:8.10.3 uname -s\ndocker ps -a --filter ancestor=redis:8.10.3"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
    "terminal": {
-    "dir": "laptop",
+    "dir": "~",
     "branch": ""
    },
    "q": "Why is the version not enough for Docker?",
@@ -216,12 +236,12 @@
     18
    ],
    "still": "18.96",
-   "body": "Five files are a complete project. The course uses this small app again and again, so read it one time. We broke two long lines for this page.\n\n```python app.py:34\n\"\"\"hello-devops: the tiny web app you ship all through the course.\"\"\"\n\nimport os\nimport socket\n\nimport redis\nfrom flask import Flask, jsonify\nfrom prometheus_client import (\n    CONTENT_TYPE_LATEST, Counter, generate_latest)\n\n# Settings come from environment variables,\n# so the same image runs anywhere.\nAPP_VERSION = os.getenv(\"APP_VERSION\", \"dev\")\nGREETING = os.getenv(\"GREETING\", \"Hello, DevOps!\")\nREDIS_HOST = os.getenv(\"REDIS_HOST\", \"\")  # empty: count visits in memory\n\napp = Flask(__name__)\nREQUESTS = Counter(\"hello_requests_total\", \"Requests served\", [\"path\"])\n_visits = 0\n\n\ndef redis_client():\n    return redis.Redis(host=REDIS_HOST, port=6379, socket_timeout=1)\n\n\ndef count_visit():\n    global _visits\n    if REDIS_HOST:\n        return redis_client().incr(\"visits\")\n    _visits += 1\n    return _visits\n\n\n@app.get(\"/\")\ndef index():\n    REQUESTS.labels(path=\"/\").inc()\n    return jsonify(\n        message=GREETING,\n        version=APP_VERSION,\n        host=socket.gethostname(),  # which container or pod answered\n        visits=count_visit(),\n    )\n\n\n@app.get(\"/healthz\")\ndef healthz():\n    # Liveness: the process is up and can answer.\n    return jsonify(status=\"ok\")\n\n\n@app.get(\"/readyz\")\ndef readyz():\n    # Readiness: the app can do real work (Redis answers, if we use it).\n    if REDIS_HOST:\n        try:\n            redis_client().ping()\n        except redis.RedisError:\n            return jsonify(status=\"redis unavailable\"), 503\n    return jsonify(status=\"ready\")\n\n\n@app.get(\"/metrics\")\ndef metrics():\n    return generate_latest(), 200, {\"Content-Type\": CONTENT_TYPE_LATEST}\n\n\nif __name__ == \"__main__\":\n    app.run(host=\"0.0.0.0\", port=int(os.getenv(\"PORT\", \"8000\")))\n```\n\nThe line `@app.get(\"/\")` says: when somebody opens the address `/`, run the function below it. The three other addresses are for machines: `/healthz` and `/readyz` say that the app is well, and `/metrics` has numbers for a monitoring system.\n\nThe app counts its visits in memory, so the count starts again after each start. Later, Redis keeps it.\n\nThese are the tests:\n\n```python test_app.py:7\nfrom app import app\n\n\ndef test_index_says_hello():\n    client = app.test_client()\n    body = client.get(\"/\").get_json()\n    assert body[\"message\"] == \"Hello, DevOps!\"\n    assert body[\"visits\"] >= 1\n\n\ndef test_health_and_ready():\n    client = app.test_client()\n    assert client.get(\"/healthz\").status_code == 200\n    assert client.get(\"/readyz\").status_code == 200\n\n\ndef test_metrics_are_exposed():\n    client = app.test_client()\n    client.get(\"/\")\n    assert b\"hello_requests_total\" in client.get(\"/metrics\").data\n```\n\nTwo files name the packages. `==3.1.*` means: each version that begins with 3.1.\n\n```text requirements.txt\nflask==3.1.*\ngunicorn==26.*\nredis==8.*\nprometheus-client==0.26.*\n```\n\n```text requirements-dev.txt\n-r requirements.txt\npytest==9.*\nruff==0.17.*\n```\n\nThe first line of the second file reads the first file. So the tests and the tool `ruff` are only on your laptop, and not on the server.\n\nA virtual environment is a folder on the PATH, and nothing more. This is the proof:\n\n```text\n$ pytest -q\nzsh: command not found: pytest\n$ source .venv/bin/activate\n$ pytest -q\n...                                                                [100%]\n3 passed in 0.08s\n$ deactivate\n$ pytest -q\nzsh: command not found: pytest\n```\n\nIf you move or rename the project, make the folder `.venv` again. The programs in it have the old path in their first line.",
+   "body": "Five files are a complete project. The course uses this small app again and again, so read it one time. We broke two long lines for this page.\n\n```python app.py:34\n\"\"\"hello-devops: the tiny web app you ship all through the course.\"\"\"\n\nimport os\nimport socket\n\nimport redis\nfrom flask import Flask, jsonify\nfrom prometheus_client import (\n    CONTENT_TYPE_LATEST, Counter, generate_latest)\n\n# Settings come from environment variables,\n# so the same image runs anywhere.\nAPP_VERSION = os.getenv(\"APP_VERSION\", \"dev\")\nGREETING = os.getenv(\"GREETING\", \"Hello, DevOps!\")\nREDIS_HOST = os.getenv(\"REDIS_HOST\", \"\")  # empty: count visits in memory\n\napp = Flask(__name__)\nREQUESTS = Counter(\"hello_requests_total\", \"Requests served\", [\"path\"])\n_visits = 0\n\n\ndef redis_client():\n    return redis.Redis(host=REDIS_HOST, port=6379, socket_timeout=1)\n\n\ndef count_visit():\n    global _visits\n    if REDIS_HOST:\n        return redis_client().incr(\"visits\")\n    _visits += 1\n    return _visits\n\n\n@app.get(\"/\")\ndef index():\n    REQUESTS.labels(path=\"/\").inc()\n    return jsonify(\n        message=GREETING,\n        version=APP_VERSION,\n        host=socket.gethostname(),  # which container or pod answered\n        visits=count_visit(),\n    )\n\n\n@app.get(\"/healthz\")\ndef healthz():\n    # Liveness: the process is up and can answer.\n    return jsonify(status=\"ok\")\n\n\n@app.get(\"/readyz\")\ndef readyz():\n    # Readiness: the app can do real work (Redis answers, if we use it).\n    if REDIS_HOST:\n        try:\n            redis_client().ping()\n        except redis.RedisError:\n            return jsonify(status=\"redis unavailable\"), 503\n    return jsonify(status=\"ready\")\n\n\n@app.get(\"/metrics\")\ndef metrics():\n    return generate_latest(), 200, {\"Content-Type\": CONTENT_TYPE_LATEST}\n\n\nif __name__ == \"__main__\":\n    app.run(host=\"0.0.0.0\", port=int(os.getenv(\"PORT\", \"8000\")))\n```\n\nThe line `@app.get(\"/\")` says: when somebody opens the address `/`, run the function below it. The three other addresses are for machines: `/healthz` and `/readyz` say that the app is well, and `/metrics` has numbers for a monitoring system.\n\nThe app counts its visits in memory, so the count starts again after each start. Later, Redis keeps it.\n\nThese are the tests:\n\n```python test_app.py:7\nfrom app import app\n\n\ndef test_index_says_hello():\n    client = app.test_client()\n    body = client.get(\"/\").get_json()\n    assert body[\"message\"] == \"Hello, DevOps!\"\n    assert body[\"visits\"] >= 1\n\n\ndef test_health_and_ready():\n    client = app.test_client()\n    assert client.get(\"/healthz\").status_code == 200\n    assert client.get(\"/readyz\").status_code == 200\n\n\ndef test_metrics_are_exposed():\n    client = app.test_client()\n    client.get(\"/\")\n    assert b\"hello_requests_total\" in client.get(\"/metrics\").data\n```\n\nTwo files name the packages. `==3.1.*` means: each version that begins with 3.1.\n\n```text requirements.txt\nflask==3.1.*\ngunicorn==26.*\nredis==8.*\nprometheus-client==0.26.*\n```\n\n```text requirements-dev.txt\n-r requirements.txt\npytest==9.*\nruff==0.17.*\n```\n\nThe first line of the second file reads the first file. So the tests and the tool `ruff` are only on your laptop, and not on the server.\n\nA virtual environment is a folder on the PATH, and nothing more. This is the proof:\n\n```text\n$ pytest -q\nzsh: command not found: pytest\n$ source .venv/bin/activate\n$ pytest -q\n...                                                                [100%]\n3 passed in 0.09s\n$ deactivate\n$ pytest -q\nzsh: command not found: pytest\n```\n\nIf you move or rename the project, make the folder `.venv` again. The programs in it have the old path in their first line.",
    "try": {
     "title": "Start the project",
     "minutes": 8,
     "steps": [
-     "Run the first four lines of the box. They make the folder of the project and copy the five files.",
+     "Run the first five lines of the box. They make the folder of the project and copy the five files.",
      "Run the next three lines. They make the virtual environment, switch it on, and fill it.",
      "Run `pytest -q`, and read the last line.",
      "Run the last line. Open `http://localhost:8000` in your browser, and load the page two times.",
@@ -231,7 +251,12 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "mkdir -p ~/code/hello-devops && cd ~/code/hello-devops\nLAB=../devops-from-zero/labs/hello-devops\ncp $LAB/app.py $LAB/test_app.py $LAB/.gitignore .\ncp $LAB/requirements.txt $LAB/requirements-dev.txt .\npython3.14 -m venv .venv\nsource .venv/bin/activate\npip install -r requirements-dev.txt\npytest -q\npython app.py"
+     "terminal": {
+      "dir": "~",
+      "branch": "",
+      "shell": "zsh"
+     },
+     "src": "mkdir -p ~/code/hello-devops\ncd ~/code/hello-devops\nLAB=../devops-from-zero/labs/hello-devops\ncp $LAB/app.py $LAB/test_app.py $LAB/.gitignore .\ncp $LAB/requirements.txt $LAB/requirements-dev.txt .\npython3.14 -m venv .venv\nsource .venv/bin/activate\npip install -r requirements-dev.txt\npytest -q\npython app.py"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
@@ -270,6 +295,11 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
+     "terminal": {
+      "dir": "hello-devops",
+      "branch": "",
+      "shell": "zsh"
+     },
      "src": "git init -b main\ngit add .\ngit commit -m \"First version\"\ngit init --bare -b main ../shelf.git\ngit remote add shelf ../shelf.git\ngit push shelf main\ngit remote -v\ngit ls-remote shelf main"
     }
    },
@@ -300,7 +330,7 @@
     23
    ],
    "still": "22.96",
-   "body": "Choose the smallest setup that does the job. For one exercise, a machine in the browser is enough.\n\n| Your case | Use | The limit |\n|---|---|---|\n| One exercise, on a computer that is not yours | GitHub Codespaces | It needs the internet, and the free time in each month ends |\n| The same tools each day | Your own laptop, with Homebrew | You must update it |\n| One team, the same tools for all | A `Brewfile` in the repository | Only for Homebrew |\n| One team, the same versions for all | A dev container | Each person needs Docker |\n\nA `Brewfile` is a list of tools. Each person runs `brew bundle install` in the folder, and Homebrew installs what is missing:\n\n```ruby Brewfile\nbrew \"git\"\nbrew \"gh\"\nbrew \"kind\"\nbrew \"python@3.14\"\ncask \"docker-desktop\"\n```\n\n`brew bundle check` compares the list with the laptop, and it installs nothing. But it only knows what Homebrew installed. It does not know if your shell finds the tool, so you need the version check too.\n\nUpdate your tools on a quiet day, and not one hour before a release:\n\n```bash\nbrew update\nbrew upgrade\n```\n\nAfter an update, run the check again. A new version can change a command that your scripts use.",
+   "body": "Choose the smallest setup that does the job. For one exercise, a machine in the browser is enough.\n\n| Your case | Use | The limit |\n|---|---|---|\n| One exercise, on a computer that is not yours | GitHub Codespaces | It needs the internet, and the free time in each month ends |\n| The same tools each day | Your own laptop, with Homebrew | You must update it |\n| One team, the same tools for all | A `Brewfile` in the repository | Only for Homebrew |\n| One team, the same versions for all | A dev container: a container with all tools of the project | Each person needs Docker |\n\nA `Brewfile` is a list of tools. Each person runs `brew bundle install` in the folder, and Homebrew installs what is missing:\n\n```ruby Brewfile\nbrew \"git\"\nbrew \"gh\"\nbrew \"kind\"\nbrew \"python@3.14\"\ncask \"docker-desktop\"\n```\n\n`brew bundle check` compares the list with the laptop, and it installs nothing. But it only knows what Homebrew installed. It does not know if your shell finds the tool, so you need the version check too.\n\nUpdate your tools on a quiet day, and not one hour before a release:\n\n```bash\nbrew update\nbrew upgrade\n```\n\nAfter an update, run the check again. A new version can change a command that your scripts use.",
    "try": {
     "title": "Write your own list of checks",
     "minutes": 4,
@@ -313,12 +343,17 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
+     "terminal": {
+      "dir": "~",
+      "branch": "",
+      "shell": "zsh"
+     },
      "src": "cd ~/code/devops-from-zero/labs/laptop\nbash check.sh all; echo $?"
     }
    },
    "no_figure": "Four cases with one answer each are a table.",
    "terminal": {
-    "dir": "laptop",
+    "dir": "~",
     "branch": ""
    },
    "q": "Does each person need a setup like this?",
@@ -339,7 +374,7 @@
  ],
  "analogy_part": 2,
  "analogy": "The film compares the laptop with a new flat. A tool is a key, the disk is the flat with its drawers, and the PATH is your key ring: you look only there. The version command is the test of a key in its door. This picture stops at one place. A key opens one door, but two tools can have the same name, and then the shell takes the first one on its list.",
- "in_your_world": "You meet the PATH in the log of a pipeline. `command not found` with exit code 127 means that the runner did not find a tool on its list. You also meet it in a Dockerfile, in a line such as `ENV PATH=\"/venv/bin:$PATH\"`. And you meet it when a colleague says \"it works on my laptop\": first compare the versions, then compare `which` for this tool.",
+ "in_your_world": "You meet the PATH in the log of a pipeline. `command not found` with exit code 127 means that the machine of the pipeline did not find a tool on its list. You also meet it in a Dockerfile, the build file of a container, in a line such as `ENV PATH=\"/venv/bin:$PATH\"`. And you meet it when a colleague says \"it works on my laptop\": first compare the versions, then compare `which` for this tool.",
  "mistake": "The usual mistake is `sudo pip install`, or a second installation, when a command is not found. A second installation puts the same file in the same place, and the list does not change. With `sudo`, a package can also change a Python that other tools need. First run `which` with the name of the tool. Then switch on the virtual environment, or repair the PATH.",
  "compare": {
   "title": "The open window does not find gh. What helps?",
@@ -496,7 +531,7 @@
  "terms": [
   {
    "term": "Terminal",
-   "plain": "The window that takes your keys and shows text."
+   "plain": "The window in which you type. It shows text."
   },
   {
    "term": "Shell",
@@ -585,7 +620,7 @@
  ],
  "deeper": {
   "minutes": 6,
-  "body": "What does Homebrew do on the disk? It keeps the files of each tool in a folder with the version, and it puts only a link into `/opt/homebrew/bin`:\n\n```text\n$ ls -l /opt/homebrew/bin/gh\n/opt/homebrew/bin/gh -> ../Cellar/gh/2.105.0/bin/gh\n```\n\n(We cut the first columns of this line.) The folder of the links is on your PATH, and the folder `Cellar` is not. So an update only changes the link.\n\nSome tools get no link. Homebrew calls them keg-only, and `openjdk@21` is one of them. Then the installation prints one more command. Read the last lines of an installation, because such a line stands there.\n\nYou can also use a virtual environment with no `activate`. On the test Mac, this worked with the environment switched off:\n\n```text\n$ .venv/bin/pytest -q\n...                                                                [100%]\n3 passed in 0.08s\n```\n\nA path in the command goes past the list. Scripts and timed jobs use this form, because nobody runs `activate` for them.\n\nOne small surprise of the test: `python3.14 -m venv` writes its own `.gitignore` into the folder `.venv`. So Git ignores the folder also when your own file has no line for it. Older versions of Python, before 3.13, do not do this. Keep the line in your file."
+  "body": "What does Homebrew do on the disk? It keeps the files of each tool in a folder with the version, and it puts only a link into `/opt/homebrew/bin`:\n\n```text\n$ ls -l /opt/homebrew/bin/gh\n/opt/homebrew/bin/gh -> ../Cellar/gh/2.105.0/bin/gh\n```\n\n(We cut the first columns of this line.) The folder of the links is on your PATH, and the folder `Cellar` is not. So an update only changes the link.\n\nSome tools get no link. Homebrew calls them keg-only, and `openjdk@21` is one of them. Then the installation prints one more command. Read the last lines of an installation, because such a line stands there.\n\nYou can also use a virtual environment with no `activate`. On the test Mac, this worked with the environment switched off:\n\n```text\n$ .venv/bin/pytest -q\n...                                                                [100%]\n3 passed in 0.09s\n```\n\nA path in the command goes past the list. Scripts and timed jobs use this form, because nobody runs `activate` for them.\n\nOne small surprise of the test: `python3.14 -m venv` writes its own `.gitignore` into the folder `.venv`. So Git ignores the folder also when your own file has no line for it. Older versions of Python, before 3.13, do not do this. Keep the line in your file."
  },
  "sources": [
   {
@@ -1591,6 +1626,11 @@
         "right2",
         "it runs on Linux",
         "mint"
+       ],
+       [
+        "mia",
+        "tries again",
+        "sand"
        ]
       ],
       "set": {

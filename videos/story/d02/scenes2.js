@@ -10,7 +10,7 @@
     s += k.ring(96, 112, 620, 268, 14, { on: 2, off: '3@second', wait: '@terminal' }) + k.ring(108, 168, 596, 200, 8, { on: 3, off: '4@line', wait: '@second' });
     s += part('<rect class="own" x="116" y="' + (T.y(1) - 19) + '" width="44" height="36" rx="7" fill="none" stroke="#F2BD62" stroke-width="3.400"/>', KP({ on: 6, now: [], wait: '@shell' }));
     s += k.card(752, 112, 432, 100, '<g class="own"><circle cx="806" cy="162" r="30" fill="' + k.twoTone(BLUE) + '"/><text x="806" y="174" text-anchor="middle" style="font-size:34px;font-weight:700;fill:#fff">?</text></g>' + text(856, 171, 'Who looks for the tool?', { s: 'font-size:26px;font-weight:650' }), { on: 1, off: '2@terminal', now: ['1@looks'], wait: '@program' });
-    s += k.duoI('laptop', 752, 112, 432, 'The terminal', 'The window: keys and text', { on: 2, now: ['2@terminal'], wait: '@terminal' }, {}, { on: 2, wait: '@keys' });
+    s += k.duoI('laptop', 752, 112, 432, 'The terminal', 'You type, it shows text', { on: 2, now: ['2@terminal'], wait: '@terminal' }, {}, { on: 2, wait: '@type' });
     s += k.duoI('shell', 752, 230, 432, 'The shell', 'The program in the window', { on: 3, now: ['3@shell', '4@shell', '6@shell'], wait: '@shell' }) + t.txt(790, 366, 'On a Mac: zsh, the Z shell', { on: 3, wait: '@mac' }, B);
     // the line, large, and the file
     var a = k.anatomy(100, 520, [['gh', 'The tool', { on: 4, now: ['4@first'], wait: '@line' }, '#24292F', { on: 4, wait: '@name' }], ['--version', 'For the tool', { on: 4, now: ['5@other'], wait: '@line' }, BLUE, { on: 5, wait: '@other' }]], { z: 40, gap: 20 }); s += a.s;

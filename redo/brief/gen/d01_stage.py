@@ -72,12 +72,12 @@ STEPS = [
     step("The fix that waits", "hatch", None, [
         beat("On Monday at 11:00, the price fix of Olivia is complete after 2 hours.", "On Monday at eleven, the price fix of Olivia is complete after two hours.",
              ["olivia"], [("olivia", "req")], [("olivia", "2 hours of work", "mint")], hatch={"items": 1}),
-        beat("The hatch to the other team is closed, so the fix waits 455 hours.", "The hatch to the other team is closed, so the fix waits four hundred and fifty-five hours.",
+        beat("The hatch, a small door to the other team, is closed. The fix waits 455 hours.", "The hatch, a small door to the other team, is closed. The fix waits four hundred and fifty-five hours.",
              ["hatch"], [], [("post", "waits 455 h", "danger")], hatch={"items": 6}),
         beat("Until then, 900 customers pay 5 euros too much.", "Until then, nine hundred customers pay five euros too much.",
              ["crowd"], [("crowd", "req", 0, "back")], [("prod", "the old price", "danger")]),
         beat("On the fourth Saturday, the operations team needs 1 hour, and the price is correct.", "On the fourth Saturday, the operations team needs one hour, and the price is correct.",
-             ["ops"], [("ops", "msg", 0, "back"), ("prod", "req", 1100)], [("ops", "1 hour of work", "mint"), ("prod", "correct price", "mint")],
+             ["ops"], [("ops", "msg", 0, "back"), ("prod", "req", 1100)], [("ops", "1 hour of work", "mint"), ("prod", "correct price", "mint"), ("post", "open today", "mint")],
              hatch={"items": 0, "shut": False, "name": "Open hatch"}),
     ], ("insight", "Key idea", "The work is 3 hours of 458. The rest is a queue.")),
 
@@ -88,8 +88,8 @@ STEPS = [
              ["prod"], [("prod", "req")], [("prod", "it fails: which one?", "danger")]),
         beat("Now one team writes the changes and runs production, so the hatch stays open.", None,
              ["olivia", "ops"], [], [("olivia", "one team", "mint"), ("ops", "one team", "mint"), ("post", "no pile", "mint"), ("prod", "run by one team", "mint")], hatch={"items": 0, "shut": False, "name": "Open hatch"}),
-        beat("Each release has one change, so a failure has one suspect.", None,
-             ["prod"], [("olivia", "req"), ("prod", "req", 1100)], [("prod", "one suspect", "mint")], hatch={"items": 1}),
+        beat("Each release has one change, so a failure has one possible cause.", None,
+             ["prod"], [("olivia", "req"), ("prod", "req", 1100)], [("prod", "one possible cause", "mint")], hatch={"items": 1}),
     ], ("insight", "Key idea", "The people who write a change also run it."),
         hatch={"items": 6}),
 

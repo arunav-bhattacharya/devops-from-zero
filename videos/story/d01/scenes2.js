@@ -15,7 +15,7 @@
     // the way of the customers to the laptop ends at a wall
     s += part(D.wall(560, 108, 34, 420, 0, 0), KP({ on: 3, wait: '@no', now: [] })) + t.ar('M' + (RX + 44) + ',506 H612', [600, 506], { on: 3, wait: '@no', now: [] }, D.BAD, { a: 180, w: 3.4, k: 1.3 }) + part(k.label(LX + 200, 470, 'No customer can see it'), { on: 3, wait: '@see', now: ['3@see'] });
     // done
-    s += part('<g id="p5d">' + D.pill(0, 0, 'Done', D.GOOD, { on: 0 }, { mid: 1, z: 28 }) + '</g>', KP({ on: 1, wait: '@laptop', now: ['6@done'] }));
+    s += part('<g id="p5d">' + D.pill(0, 0, 'Done', D.GOOD, { on: 0 }, { mid: 1, z: 28 }) + '</g>', KP({ on: 1, off: '6@customers', wait: '@laptop', now: ['6@done'] })) + D.pill(RX + 254, 602, 'Done: only when it is live', D.WORK, { on: 6, wait: '@customers', now: [] }, { mid: 1, z: 24 });
     s += D.pill(RX + 254, 602, 'Complete only when it runs here', D.WORK, { on: 5, off: 6, wait: '@complete', now: ['5@complete'] }, { mid: 1, z: 22 });
     return { s: s, go: D.each(6, function (n, mv) { D.path('p5d', n, mv, [LX + 200, 540], 1, [[6, '@done', [RX + 254, 602], 1, 1100]]); }) };
   };
@@ -24,7 +24,7 @@
   S[6] = function () {
     var s = '', G = 60, H = 46, X = 104, Y = 226, WX = 690, HY = 262, HH = 150, P = 21, i, xy = function (j) { return [X + (j % 8) * (G + 5), Y + Math.floor(j / 8) * (H + 6)]; }, W8 = 8 * (G + 5) - 5, H5 = 5 * (H + 6) - 6, SX = 824;
     s += part(D.wall(WX, 98, 54, 470, HY, HH) + D.shut('sh6', WX, 54, HY, HH), KP({ on: 1, wait: 0, now: [] }));
-    s += k.duoI('schedule', SX, 98, 360, 'The hatch', 'One time in a month', { on: 2, wait: '@month', now: ['2@month'], off: '4@imagine' }, { c: 'k' });
+    s += k.duoI('schedule', SX, 98, 360, 'The release', 'One time in a month', { on: 2, wait: '@month', now: ['2@month'], off: '4@imagine' }, { c: 'k' });
     s += D.page(SX, 212, 360, 218, { on: 1, wait: '@customers', now: ['1@customers'] }) + D.crowd(SX + 74, 500, 3, 104, 1, { on: 1, wait: '@customers', now: [] });
     // the boxes: they come one after the other, then they go through, and pale places stay
     s += '<defs><clipPath id="c6"><rect x="0" y="90" width="' + (WX + 27) + '" height="520"/></clipPath></defs>';
@@ -42,7 +42,7 @@
     s += big + D.pill(X + W8 / 2, Y + H5 + 22, 'Larger pile, larger risk', D.BAD, { on: 6, off: '7@one', wait: '@risk', now: ['6@risk'] }, { mid: 1 });
     // one box alone
     s += part('<g id="o6">' + D.box(-60, -52, 120, 104, 'Fix', 'good') + '</g>', KP({ on: 7, wait: '@one', now: [] }));
-    s += D.price(SX, 212, 218, '€20', { on: 7, wait: '@suspect', now: [] }, 'good') + D.pill(X + W8 / 2, 200, 'One suspect', D.GOOD, { on: 7, wait: '@suspect', now: ['7@suspect'] }, { mid: 1, z: 28 });
+    s += D.price(SX, 212, 218, '€20', { on: 7, wait: '@change', now: [] }, 'good') + D.pill(X + W8 / 2, 200, 'One possible cause', D.GOOD, { on: 7, wait: '@cause', now: ['7@cause'] }, { mid: 1, z: 28 });
     s += D.strip('t6', 588, { on: 2, wait: '@month', off: 7 }) + t.txt(96, 637, 'Example numbers', { on: 2, wait: '@changes' }, { c: 'k', s: 'font-size:20px' });
     return { s: s, go: D.each(7, function (n, mv) {
       D.path('sh6', n, mv, [0, 0], 1, [[4, '@imagine', [0, -HH + 14], 1, 500], [5, '@search', [0, 0], 1, 500], [7, '@release', [0, -HH + 14], 1, 500]]);

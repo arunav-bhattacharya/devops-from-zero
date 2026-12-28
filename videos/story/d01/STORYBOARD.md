@@ -25,10 +25,10 @@
 |---|---|---|---|
 | 1 | The price fix that waits nineteen days |  | 40 s |
 | 2 | Olivia draws the way of her fix |  | 45 s |
-| 3 | A relay race | Relay race | 23 s |
+| 3 | A relay race | Relay race | 24 s |
 | 4 | The time of the full race | Relay race | 33 s |
 | 5 | What is production? |  | 29 s |
-| 6 | What is a release? |  | 35 s |
+| 6 | What is a release? |  | 36 s |
 | 7 | What is DevOps? |  | 37 s |
 | 8 | What is a pipeline? |  | 42 s |
 | 9 | What is continuous integration? |  | 38 s |
@@ -42,12 +42,12 @@
 | 17 | How often does a change hurt? |  | 31 s |
 | 18 | What are the DORA numbers? |  | 34 s |
 | 19 | A number is not a target |  | 33 s |
-| 20 | What do you change first? |  | 33 s |
-| 21 | Do you need all this? |  | 33 s |
+| 20 | What do you change first? |  | 34 s |
+| 21 | Do you need all this? |  | 35 s |
 | 22 | Dos and don’ts |  | 35 s |
-| 23 | The price fix again, and your turn |  | 37 s |
+| 23 | The price fix again, and your turn |  | 36 s |
 
-Total: about 13:17.
+Total: about 13:22.
 
 ### 1. The price fix that waits nineteen days
 
@@ -78,7 +78,7 @@ Total: about 13:17.
 
 **Picture:** Soft 3D: a part of a running track with four runners, each one at a place of the track, and one baton. The first runner runs to the second place. At “look” the picture goes near to the place where the baton changes hands. The first runner holds the baton out, and the place of the next runner is empty. A clock over the track goes on (red ring at “clock”). Then the next runner comes and takes the baton.
 
-1. Think of a relay race: four runners, and one baton that goes from hand to hand.
+1. Think of a relay race: four runners, and one short stick, the baton, that goes from hand to hand.
 2. Each runner is fast, and still the team can lose.
 3. Look at the place where the baton changes hands.
 4. One runner holds the baton out, but the next runner is not there yet.
@@ -108,7 +108,7 @@ Total: about 13:17.
 
 ### 6. What is a release?
 
-**Picture:** The wall with the closed hatch, flat and large. Boxes come one after the other and make a pile of 40; the box “price fix” is blue in the middle of them. At “release” one frame closes around the full pile, with the word “release”. The hatch opens, all 40 go through, and the shop at the right gets a red cross. At “which” a question mark goes over the boxes. At “larger” the next pile is higher. At the end, one box alone goes through, and it has the mark “one suspect”. Note: Example numbers.
+**Picture:** The wall with the closed hatch, flat and large. Boxes come one after the other and make a pile of 40; the box “price fix” is blue in the middle of them. At “release” one frame closes around the full pile, with the word “release”. The hatch opens, all 40 go through, and the shop at the right gets a red cross. At “which” a question mark goes over the boxes. At “larger” the next pile is higher. At the end, one box alone goes through, and it has the mark “one possible cause”. Note: Example numbers.
 
 1. A release is a set of changes that goes to the customers together.
 2. The Bookshop has one release in a month, so all changes of the month wait in one pile.
@@ -116,7 +116,7 @@ Total: about 13:17.
 4. Now imagine that the shop fails after this release. Which of the forty changes did it?
 5. The search is long, so the team is afraid of the next release, and makes it later.
 6. Then the next pile is larger, and its risk is larger too.
-7. A release with one change has only one suspect.
+7. A release with one change has only one possible cause when it fails.
 
 ### 7. What is DevOps?
 
@@ -159,8 +159,8 @@ Total: about 13:17.
 **Picture:** The pull request at the left, small. At the right two test cards, one under the other. Card 1 “book alone”: must be 20, is 20, green tick. Card 2 “book with gift wrap”: must be 25, is 20, red cross, comes at “second”. The line “Tests” in the pull request gets red. A line of time with “9:00” and “9:04” at “four minutes”, and under it a grey line “19 days”. At “repairs” the code line changes to “return book + (GIFT_WRAP if wrap else 0)”. Both cards are run again: 20 and 25, two green ticks, and the line “Tests” is green. A small group of customers at the right never gets a red mark.
 
 1. A test is a small program that uses the shop and checks the answer.
-2. The first test buys a book with no gift wrap. It must cost twenty euros, and it does.
-3. The second test buys the same book with gift wrap. It must cost twenty-five euros.
+2. Olivia wrote the first test with her fix: a book alone must cost twenty euros, and it does.
+3. The second test is older: the same book with gift wrap must cost twenty-five euros.
 4. But the fix says twenty: Olivia took the five euros away from all orders.
 5. The machine tells her this after four minutes, not after nineteen days.
 6. She repairs the line: five euros, but only for an order with gift wrap.
@@ -275,8 +275,8 @@ Total: about 13:17.
 1. How did the Bookshop get here? It did not buy ten tools in one day.
 2. Olivia went back to her white board, and searched for the longest wait.
 3. A faster test does not help: the fix is still live only on the fourth Saturday.
-4. So the closed hatch came first: one team, and a release for each good change.
-5. Then the slowest thing was the test by hand, so a machine does it now.
+4. So the fourth Saturday went away first: one team, and a release for each good change.
+5. After that, each small release needed a test by hand again, so a machine does it now.
 6. This is the rule: find the longest wait, take it away, and measure again.
 
 ### 21. Do you need all this?
@@ -285,7 +285,7 @@ Total: about 13:17.
 
 1. Does each app need all this? Ask three questions.
 2. Do you work alone on one small app, and nobody waits for it?
-3. Then a test and one script that deploys are enough.
+3. Then a test is enough, and one script: a file with the commands that deploy the app.
 4. Do more people change the same app, or do customers need it each day?
 5. Then you need one team that builds it and runs it, and one pipeline for all changes.
 6. Do many teams make the same pipeline again and again?
@@ -293,7 +293,7 @@ Total: about 13:17.
 
 ### 22. Dos and don’ts
 
-**Picture:** Two columns: three things to do (green ticks), three things not to do (red crosses), each one comes at its sentence with its reason in a small line. Do: small changes / one suspect. A machine for fixed steps / nobody forgets one. Look at production after each deployment / a test does not know everything. Do not: only hire a “DevOps engineer” / the wall stays. Start with a tool / the queue stays. Make a number the target / people work for the number.
+**Picture:** Two columns: three things to do (green ticks), three things not to do (red crosses), each one comes at its sentence with its reason in a small line. Do: small changes / a bad one is easy to find. A machine for fixed steps / nobody forgets one. Look at production after each deployment / a test does not know everything. Do not: only hire a “DevOps engineer” / the wall stays. Start with a tool / the queue stays. Make a number the target / people work for the number.
 
 1. Bring small changes, because a bad one is easy to find and easy to take back.
 2. Give each fixed step to a machine, because a person forgets one on a bad day.
@@ -307,8 +307,8 @@ Total: about 13:17.
 **Picture:** The two ways, one under the other, on the same board. Top: Monday 9:00, three small blocks, the long red queue, Saturday 24, “19 days”. Below, at “new way”: Friday 9:00, the small belt with the red and then green test, 11:00, “2 hours”, green. At “one team” the one room without the wall, with the open hatch as a small green sign. Then a card for the viewer with three lines, each at its word: “sent: ...”, “live: ...”, “it waited: ...”.
 
 1. Look at the price fix one more time.
-2. In the old way, it had three hours of work, and it waited nineteen days at a closed hatch.
-3. In the new way, it was live after two hours, and a test found an error on the way.
+2. In the old way, it had three hours of work, and it waited nineteen days for the monthly release.
+3. In the new way, the second fix was live after two hours, and a test found an error.
 4. One team builds the software and runs it, in small steps, and it measures the way to the customer.
 5. Now take your own last change, and write down when you sent it.
 6. Write down when the customers got it, and where it waited.

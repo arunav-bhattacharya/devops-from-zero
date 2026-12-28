@@ -15,7 +15,7 @@
 
 1. A key opens one door. The shell goes through a list of folders in order and takes the first tool with the correct name. Step 4 says this, and step 10 shows it.
 2. The first morning, the twenty minutes, the noon, the company Bookshop, the account mia-bookshop and the computer mia-laptop are examples.
-3. The terminal lines come from real runs in clean shells on a Mac (redo/brief/runs/d02/film.log). Two are not from a run. The output of gh repo create in step 20 comes from the source code of gh, because it needs an account. The installation of step 11 shows no output, because the tools were on the test Mac already.
+3. The terminal lines come from real runs in clean shells on a Mac (redo/brief/runs/d02/film.log). Two are not from a run. The output of gh repo create in step 20 comes from the source code of gh, because it needs an account. The installation of step 11 shows no output, because the tools were on the test Mac already. Before the first commit, Git must know a name and an email. The page has these two lines.
 4. The PATH of a new Mac has some more folders of Apple. Step 6 shows the five that each Mac has. The page says this.
 5. The app of step 18 ran on another port in the test. Its answer is real, only the name of the computer is changed.
 
@@ -34,7 +34,7 @@
 | 9 | Put the folder on the list |  | 31 s |
 | 10 | The first tool wins |  | 30 s |
 | 11 | What is a package manager? |  | 38 s |
-| 12 | One tool, one check |  | 32 s |
+| 12 | One tool, one check |  | 33 s |
 | 13 | What is a container? |  | 32 s |
 | 14 | A version says too little |  | 36 s |
 | 15 | The first project |  | 32 s |
@@ -42,12 +42,12 @@
 | 17 | The tests answer |  | 29 s |
 | 18 | The app answers |  | 27 s |
 | 19 | What is a repository? |  | 34 s |
-| 20 | What is a remote? |  | 38 s |
+| 20 | What is a remote? |  | 39 s |
 | 21 | Do you need all of this? |  | 31 s |
 | 22 | Dos and don’ts |  | 37 s |
 | 23 | The first morning again, and your turn |  | 37 s |
 
-Total: about 12:41.
+Total: about 12:44.
 
 ### 1. Done, but not found
 
@@ -71,7 +71,7 @@ Total: about 12:41.
 3. Now she needs gh, the tool that talks to the website GitHub.
 4. She asks it for its version, and the terminal says: command not found.
 5. So she looks into the folder where the script puts its tools, and the file is there.
-6. She types the full path of this file, and gh answers with its version.
+6. She types the folder and the name, the full path of the file, and gh answers.
 7. The tool is good. The terminal only does not know where it is.
 
 ### 3. A new flat and its keys
@@ -100,7 +100,7 @@ Total: about 12:41.
 **Picture:** Flat again. A terminal window, large. At “terminal” its frame gets a mark and the word terminal. At “second program” the text area gets a mark and the word shell, with the small word zsh. Then the line `gh --version` stands large as an anatomy: “gh” with the word “the tool” at “first word”, “--version” with the words “for the tool” at “other”. The shell carries the word gh to a file with this name, and the file starts. At the last sentence the line “zsh: command not found: gh”, with a mark on the word zsh.
 
 1. Which program looks for a tool on a laptop?
-2. The window is the terminal. It takes your keys, and it shows text.
+2. The window is the terminal. It takes what you type, and it shows text.
 3. In this window, a second program runs: the shell. On a Mac, it is the Z shell.
 4. The shell reads your line. The first word is the name of a tool.
 5. The shell finds the file with this name, and starts it. The other words go to the tool.
@@ -180,7 +180,7 @@ Total: about 12:41.
 1. Now Mia does the step that the script did not do. She asks each tool for its version.
 2. She asks git, which keeps the history of her code, and it answers.
 3. She asks Python, the language of her first app, and it answers.
-4. She asks kind, which makes a small Kubernetes cluster for tests, and it answers.
+4. She asks kind, which lets her laptop work like a group of servers, and it answers.
 5. Each answer proves two things: the shell finds the tool, and the tool can start.
 6. Read the number too, because an old version can be too old for your project.
 
@@ -215,7 +215,7 @@ Total: about 12:41.
 2. A project is a folder. She makes it, and goes into it.
 3. A colleague gives her five files. The first one is the app itself, in Python.
 4. The second one has three tests. A test is code that checks other code.
-5. Two files name the packages that the app needs. A package is finished code from other people.
+5. Two files name packages for the app and its tests. A package is finished code from other people.
 6. The last file names the things that Git must not keep.
 
 ### 16. What is a virtual environment?
@@ -232,7 +232,7 @@ Total: about 12:41.
 
 ### 17. The tests answer
 
-**Picture:** The terminal with (.venv) in the prompt. pip install -r requirements-dev.txt: packages go onto the shelf of the project: flask, redis, pytest and others; only the start of the last output line stands there, “Successfully installed blinker-1.9.0 click-8.5.1 flask-3.1.3 ...”. typed: pytest -q, output “...” and “3 passed in 0.08s”, green. The three checks of the file test_app.py get a tick. At “new window” a second window without (.venv): pytest -q, “zsh: command not found: pytest”, red; its PATH list has no row .venv. At “on again” the row comes, green.
+**Picture:** The terminal with (.venv) in the prompt. pip install -r requirements-dev.txt: packages go onto the shelf of the project: flask, redis, pytest and others; only the start of the last output line stands there, “Successfully installed blinker-1.9.0 click-8.5.1 flask-3.1.3 ...”. typed: pytest -q, output “...” and “3 passed in 0.09s”, green. The three checks of the file test_app.py get a tick. At “new window” a second window without (.venv): pytest -q, “zsh: command not found: pytest”, red; its PATH list has no row .venv. At “on again” the row comes, green.
 
 1. The tool pip puts the packages on the shelf. It reads their names from the file.
 2. Then Mia starts the tests with pytest.
@@ -267,7 +267,7 @@ Total: about 12:41.
 **Picture:** At the left the laptop with the repository and its one point. At “breaks” the laptop goes dark for a moment, and the point with it, red. Then GitHub at the right, with its sign. At “remote” the word stands at the place on GitHub, and the name origin. gh auth login: a browser page with the question for a sign-in, and a tick. typed: gh repo create hello-devops --public --source=. --push. Three jobs, each with its tick at its word: an empty repository on GitHub, the line origin between the two, the point goes over the line. Output, from the source code of gh and not from a run: “✓ Created repository mia-bookshop/hello-devops on github.com”, “✓ Added remote https://github.com/mia-bookshop/hello-devops.git”, “✓ Pushed commits to https://github.com/mia-bookshop/hello-devops.git”. At the end the page on GitHub with the five files, and the tool gh from the tool board beside it.
 
 1. This history is only on the laptop. If the laptop breaks, all of it is lost.
-2. So Mia wants a second copy on GitHub. Git calls such a copy a remote.
+2. So Mia wants a second copy on GitHub. Git calls the address of such a copy a remote.
 3. First, she runs gh auth login, one time. It opens the browser, and she signs in.
 4. Then one line does the full job, and she types it in the project folder.
 5. It makes a new repository on GitHub, and saves its address as the remote.

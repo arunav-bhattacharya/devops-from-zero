@@ -20,6 +20,7 @@
     // the customers
     s += T.svg([0, 1, 2].map(function (i) { return k.ink.portrait(rx + 62 + i * 78, fl - 88, .78, D.CU[i], 1, {}); }).join('')) + T.row(rx, fl - 70, 30, 'Customers', 22, { b: 1, c: T.MUT, w: rr, al: 'center' });
     s += T.g('cu', T.t(rx, y + 74, '900', 54, { b: 2, c: T.CLAY, w: rr, al: 'center', lh: 1.1 }) + T.row(rx, y + 134, 32, 'pay €5 too much', 24, { b: 2, c: T.CLAY, w: rr, al: 'center' }));
+    s += T.g('wp', T.t(rx, y + 74, '€25', 54, { b: 2, c: T.CLAY, w: rr, al: 'center', lh: 1.1 }) + T.row(rx, y + 134, 32, 'must be €20', 24, { b: 2, c: T.CLAY, w: rr, al: 'center' }));
     // the line of time, to its scale
     s += T.g('wk', T.row(x, by, 40, 'Work', 25, { b: 2 }) + T.svg(d.box(bx, by, 6, 40, 1, d.c.deep, 0)) + T.row(bx + 20, by, 40, '3 hours', 25, { b: 2, c: T.BLUE }));
     s += T.g('qu', T.row(x, by + 60, 56, 'Queue', 25, { b: 2 })) + '<div class="a" style="left:' + bx + 'px;top:' + (by + 60) + 'px;width:' + bw + 'px;height:56px;overflow:hidden;border-radius:8px">' + T.g('qb', T.svg(d.box(0, 0, bw, 56, 8, d.c.red, 0))) + '</div>' + T.g('qt', T.row(bx, by + 60, 56, '19 days, and no list shows it', 26, { b: 2, c: '#fff', w: bw, al: 'center' }));
@@ -39,7 +40,7 @@
     cue: { want: ['Correct price today', [2, '@done']], got: ['19 days later', [4, '@nineteen']] } });
   sc.play('fx', { in: 1 }, [[1, '@repair']]); sc.play('dn', { in: 1 }, [[2, '@done'], [4, '@nineteen', { o: 0 }, 160, 160]]); sc.play('mo', { in: 1 }, [[3, '@month']]);
   [0, 1, 2, 3, 4, 5, 6, 7].forEach(function (i) { sc.play('p' + i, { y: -40, o: 0 }, [[4, '@fix', { y: 0, o: 1 }, 300, -i * 70 + 200]]); });
-  sc.play('dy', { o: 0 }, [[4, '@nineteen', { o: 1 }, 260, -60]]); sc.play('cu', { in: 1 }, [[4, '@hundred']]);
+  sc.play('dy', { o: 0 }, [[4, '@nineteen', { o: 1 }, 260, -60]]); sc.play('cu', { in: 1 }, [[4, '@hundred']]); sc.play('wp', { in: 1 }, [[1, '@five'], [4, '@nine', { o: 0 }, 160, 0]]);
   sc.play('wk', { in: 1 }, [[5, '@three']]); sc.play('qu', { in: 1 }, [[5, '@rest']]); sc.play('qb', { x: -590 }, [[5, '@rest', { x: 0 }, 1100]]); sc.play('qt', { o: 0 }, [[5, '@queue', { o: 1 }, 260, -500]]);
   sc.play('gb', { x: -190, s: 1, o: 1 }, [[6, '@same', { x: 0 }, 900]]); sc.play('gl', { o: 0 }, [[6, '@same', { o: 1 }, 260, -700]]); sc.play('gs', { in: 1 }, [[6, '@runs']]);
   S[1] = function () {

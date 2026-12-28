@@ -14,7 +14,7 @@ KIT.cues = {"6": [[1, "far", "bad", "Far too many files", 0], [4, "colon", "look
  "14": [[3, "cannot", "bad", "failed to connect to the docker API", 0], [4, "starts", "good", "Engine running", 0], [6, "version", "good", "Redis server v=8.10.3", 0]],
  "15": [[6, "git", "look", "Git must not keep: .venv/", 0]],
  "16": [[3, "breaks", "bad", "It breaks", 0], [7, "python#2", "good", "~/hello-devops/.venv/bin/python", 0]],
- "17": [[3, "pass", "good", "3 passed in 0.08s", 0], [4, "not", "bad", "zsh: command not found: pytest", 0], [5, "not", "bad", "Missing: .venv/bin", 0], [6, "answers", "good", "3 passed in 0.08s##2", 0]],
+ "17": [[3, "pass", "good", "3 passed in 0.09s", 0], [4, "not", "bad", "zsh: command not found: pytest", 0], [5, "not", "bad", "Missing: .venv/bin", 0], [6, "answers", "good", "3 passed in 0.09s##2", 0]],
  "18": [[3, "localhost", "look", "This computer", 0]],
  "20": [[1, "only", "bad", "One copy, on one laptop", 0], [5, "remote", "look", "origin", 0]],
  "21": [[4, "limit", "bad", "Needs internet, free time has a limit", 0]],
