@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 51, scenes 33, check 16.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 51, scenes 33, check 18.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -29,15 +29,15 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d16 Read an API to its last page | ready | ready | in work | 1 to run later (notes) |
 | **Docker** | | | | |
 | d17 Your first container | ready | ready | ready |  |
-| d18 Images, layers and versions | ready | ready | in work |  |
-| d19 A Dockerfile that builds in seconds | ready | ready | in work |  |
+| d18 Images, layers and versions | ready | ready | ready |  |
+| d19 A Dockerfile that builds in seconds | ready | ready | ready |  |
 | d20 Where the data of a container lives | ready | ready | ready |  |
 | d21 One file for all containers | ready | ready | ready |  |
-| d22 An image that is ready for the world | ready | ready |  |  |
+| d22 An image that is ready for the world | ready | ready | in work |  |
 | **CI/CD with GitHub Actions** | | | | |
-| d23 Pull requests and code review | ready | ready |  | 9 to run later (notes) |
-| d24 Your first GitHub Actions workflow | ready | ready |  | 2 to run later (notes) |
-| d25 A CI pipeline that people wait for | ready | ready |  | 10 to run later (notes) |
+| d23 Pull requests and code review | ready | ready |  | 3 to run later (notes) |
+| d24 Your first GitHub Actions workflow | ready | ready |  | 1 to run later (notes) |
+| d25 A CI pipeline that people wait for | ready | ready |  | 3 to run later (notes) |
 | d26 When does a step run? | ready |  |  | 9 to run later (notes) |
 | d27 Publish an image safely | ready |  |  | 10 to run later (notes) |
 | **Builds with Gradle** | | | | |
