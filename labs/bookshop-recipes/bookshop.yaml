@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookshop
+spec:
+  replicas: 8
+  selector:
+    matchLabels:
+      app: bookshop
+  template:
+    metadata:
+      labels:
+        app: bookshop
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: bookshop
+          image: bookshop-recipes:1.0
+          resources:
+            requests:
+              cpu: 250m
+          readinessProbe:
+            httpGet: { path: /, port: 8000 }
+            periodSeconds: 1

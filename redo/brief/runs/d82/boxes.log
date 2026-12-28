@@ -1,0 +1,293 @@
+12 cores; Docker: 12 processors, 8321232896 bytes
+Mon Dec 28 22:30:42 UTC 2026
+15:30  up 10:01, 2 users, load averages: 121.10 153.08 139.81
+
+## box 1: Fill two machines
+$ bash start.sh
+Creating cluster "recipes" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦 📦 📦 📦 📦   ...
+ ✓ Preparing nodes 📦 📦 📦 📦 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Joining worker nodes 🚜  ...
+ ✓ Joining worker nodes 🚜
+ • Waiting ≤ 2m0s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 2m0s for control-plane = Ready ⏳
+ • Ready after 9s 💚
+Set kubectl context to "kind-recipes"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-recipes
+
+Thanks for using kind! 😊
+Image: "bookshop-recipes:1.0" with ID "sha256:a4fb65d6563e8090d02ad12bcca77f3438b3a2ab5263d4a99619a8d564dd9a30" not yet present on node "recipes-control-plane", loading...
+Image: "bookshop-recipes:1.0" with ID "sha256:a4fb65d6563e8090d02ad12bcca77f3438b3a2ab5263d4a99619a8d564dd9a30" not yet present on node "recipes-worker2", loading...
+Image: "bookshop-recipes:1.0" with ID "sha256:a4fb65d6563e8090d02ad12bcca77f3438b3a2ab5263d4a99619a8d564dd9a30" not yet present on node "recipes-worker", loading...
+Image: "bookshop-recipes:1.0" with ID "sha256:a4fb65d6563e8090d02ad12bcca77f3438b3a2ab5263d4a99619a8d564dd9a30" not yet present on node "recipes-worker4", loading...
+Image: "bookshop-recipes:1.0" with ID "sha256:a4fb65d6563e8090d02ad12bcca77f3438b3a2ab5263d4a99619a8d564dd9a30" not yet present on node "recipes-worker3", loading...
+Ready. Two machines are on, and two are off.
+$ kubectl apply -f bookshop.yaml
+deployment.apps/bookshop created
+$ kubectl rollout status deployment/bookshop
+Waiting for deployment "bookshop" rollout to finish: 0 of 8 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 1 of 8 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 2 of 8 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 3 of 8 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 4 of 8 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 5 of 8 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 6 of 8 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 7 of 8 updated replicas are available...
+deployment "bookshop" successfully rolled out
+$ kubectl describe node recipes-worker | grep -A 5 'Allocated resources'
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests      Limits
+  --------           --------      ------
+  cpu                1100m (100%)  0 (0%)
+  memory             50Mi (0%)     0 (0%)
+$ docker stats --no-stream recipes-worker recipes-worker2
+CONTAINER ID   NAME               CPU %     MEM USAGE / LIMIT    MEM %     NET I/O         BLOCK I/O        PIDS
+5811880d79d7   recipes-worker    2.74%     271MiB / 7.75GiB     3.41%     707kB / 185kB   45.2MB / 500MB   138
+54086e03ca1e   recipes-worker2   5.20%     263.2MiB / 7.75GiB   3.32%     700kB / 188kB   53.1MB / 500MB   143
+
+## box 2: Four copies with no place
+$ kubectl scale deployment/bookshop --replicas=12
+deployment.apps/bookshop scaled
+$ sleep 5
+$ kubectl get pods --field-selector status.phase=Pending
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-77774bb5fd-2kplw   0/1     Pending   0          5s
+bookshop-77774bb5fd-5tcr7   0/1     Pending   0          5s
+bookshop-77774bb5fd-vs2cs   0/1     Pending   0          5s
+bookshop-77774bb5fd-zrhzz   0/1     Pending   0          5s
+$ kubectl get events --field-selector reason=FailedScheduling
+LAST SEEN   TYPE      REASON             OBJECT                          MESSAGE
+5s          Warning   FailedScheduling   pod/bookshop-77774bb5fd-2kplw   0/3 nodes are available: 1 node(s) had untolerated taint(s), 2 Insufficient cpu. preemption: 0/3 nodes are available: 1 Preemption is not helpful for scheduling, 2 No preemption victims found for incoming pod.
+5s          Warning   FailedScheduling   pod/bookshop-77774bb5fd-5tcr7   0/3 nodes are available: 1 node(s) had untolerated taint(s), 2 Insufficient cpu. preemption: 0/3 nodes are available: 1 Preemption is not helpful for scheduling, 2 No preemption victims found for incoming pod.
+5s          Warning   FailedScheduling   pod/bookshop-77774bb5fd-vs2cs   0/3 nodes are available: 1 node(s) had untolerated taint(s), 2 Insufficient cpu. preemption: 0/3 nodes are available: 1 Preemption is not helpful for scheduling, 2 No preemption victims found for incoming pod.
+5s          Warning   FailedScheduling   pod/bookshop-77774bb5fd-zrhzz   0/3 nodes are available: 1 node(s) had untolerated taint(s), 2 Insufficient cpu. preemption: 0/3 nodes are available: 1 Preemption is not helpful for scheduling, 2 No preemption victims found for incoming pod.
+$ kubectl scale deployment/bookshop --replicas=8
+deployment.apps/bookshop scaled
+
+## box 3: Let a machine come
+$ python3 cloud.py > cloud.log 2>&1 &
+$ echo $! > cloud.pid
+$ python3 crowd.py 12
+   0 s   ready:  8   without a place: 4
+  65 s   ready:  8   without a place: 0
+  70 s   ready: 12   without a place: 0
+$ cat cloud.log
+15:32:54  I look every 10 seconds. At least 1 machine, at most 4.
+15:32:55  4 Pods wait for a place. I order 1 new machine.
+15:33:59  recipes-worker3 is ready.
+$ kubectl get nodes
+NAME                     STATUS   ROLES           AGE     VERSION
+recipes-control-plane   Ready    control-plane   3m3s    v1.37.0
+recipes-worker          Ready    <none>          2m48s   v1.37.0
+recipes-worker2         Ready    <none>          2m48s   v1.37.0
+recipes-worker3         Ready    <none>          7s      v1.37.0
+
+## box 4: Make one piece shorter
+$ kubectl scale deployment/bookshop --replicas=8
+deployment.apps/bookshop scaled
+$ kubectl wait --for=delete node/recipes-worker3 --timeout=180s
+node/recipes-worker3 condition met
+$ kill "$(cat cloud.pid)"
+$ MACHINE=20 python3 cloud.py > cloud.log 2>&1 &
+$ echo $! > cloud.pid
+$ python3 crowd.py 12
+   0 s   ready:  8   without a place: 4
+  24 s   ready:  8   without a place: 0
+  28 s   ready: 12   without a place: 0
+$ kubectl scale deployment/bookshop --replicas=8
+deployment.apps/bookshop scaled
+$ kill "$(cat cloud.pid)"
+$ python3 cloud.py > cloud.log 2>&1 &
+$ echo $! > cloud.pid
+
+## box 5: Build the reserve
+$ kubectl wait --for=delete node/recipes-worker3 --timeout=180s
+node/recipes-worker3 condition met
+$ kubectl apply -f priority.yaml
+priorityclass.scheduling.k8s.io/placeholder created
+$ kubectl apply -f reserve.yaml
+deployment.apps/reserve created
+$ kubectl get pods -l app=reserve
+NAME                       READY   STATUS    RESTARTS   AGE
+reserve-78df6645b8-8bqkt   0/1     Pending   0          1s
+reserve-78df6645b8-h4fm7   0/1     Pending   0          1s
+reserve-78df6645b8-pxv65   0/1     Pending   0          1s
+reserve-78df6645b8-q5gt9   0/1     Pending   0          1s
+$ kubectl rollout status deployment/reserve --timeout=180s
+Waiting for deployment "reserve" rollout to finish: 0 of 4 updated replicas are available...
+Waiting for deployment "reserve" rollout to finish: 1 of 4 updated replicas are available...
+Waiting for deployment "reserve" rollout to finish: 2 of 4 updated replicas are available...
+Waiting for deployment "reserve" rollout to finish: 3 of 4 updated replicas are available...
+deployment "reserve" successfully rolled out
+$ kubectl get pods -l app=reserve -o wide
+NAME                       READY   STATUS    RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+reserve-78df6645b8-8bqkt   1/1     Running   0          78s   10.244.6.2   recipes-worker3   <none>           <none>
+reserve-78df6645b8-h4fm7   1/1     Running   0          78s   10.244.6.3   recipes-worker3   <none>           <none>
+reserve-78df6645b8-pxv65   1/1     Running   0          78s   10.244.6.4   recipes-worker3   <none>           <none>
+reserve-78df6645b8-q5gt9   1/1     Running   0          78s   10.244.6.5   recipes-worker3   <none>           <none>
+
+## box 6: The same crowd, with a reserve
+$ python3 crowd.py 12
+   0 s   ready:  8   without a place: 4
+   2 s   ready:  8   without a place: 0
+   6 s   ready: 12   without a place: 0
+$ kubectl get pods -l app=reserve
+NAME                       READY   STATUS    RESTARTS   AGE
+reserve-78df6645b8-dqsxv   0/1     Pending   0          6s
+reserve-78df6645b8-mdj8p   0/1     Pending   0          6s
+reserve-78df6645b8-pxzjs   0/1     Pending   0          6s
+reserve-78df6645b8-xk6xd   0/1     Pending   0          6s
+$ kubectl rollout status deployment/reserve --timeout=180s
+Waiting for deployment "reserve" rollout to finish: 0 of 4 updated replicas are available...
+Waiting for deployment "reserve" rollout to finish: 1 of 4 updated replicas are available...
+Waiting for deployment "reserve" rollout to finish: 2 of 4 updated replicas are available...
+Waiting for deployment "reserve" rollout to finish: 3 of 4 updated replicas are available...
+deployment "reserve" successfully rolled out
+$ cat cloud.log
+15:35:52  I look every 10 seconds. At least 1 machine, at most 4.
+15:37:08  recipes-worker3 is empty. I take it away.
+15:37:11  recipes-worker3 is switched off.
+15:37:23  4 Pods wait for a place. I order 1 new machine.
+15:38:27  recipes-worker3 is ready.
+15:38:38  4 Pods wait for a place. I order 1 new machine.
+15:39:40  recipes-worker4 is ready.
+$ kubectl get nodes
+NAME                     STATUS   ROLES           AGE     VERSION
+recipes-control-plane   Ready    control-plane   8m40s   v1.37.0
+recipes-worker          Ready    <none>          8m25s   v1.37.0
+recipes-worker2         Ready    <none>          8m25s   v1.37.0
+recipes-worker3         Ready    <none>          76s     v1.37.0
+recipes-worker4         Ready    <none>          2s      v1.37.0
+
+## box 7: Let the machines go
+$ kubectl scale deployment/bookshop --replicas=8
+deployment.apps/bookshop scaled
+$ kubectl scale deployment/reserve --replicas=0
+deployment.apps/reserve scaled
+$ python3 until.py 2
+2 machines are on.
+$ kubectl apply -f budget-eight.yaml
+poddisruptionbudget.policy/bookshop created
+$ kubectl scale deployment/bookshop --replicas=4
+deployment.apps/bookshop scaled
+$ sleep 30
+$ tail -n 1 cloud.log
+15:42:26  The Pods of recipes-worker2 fit on the other machines, but the budget bookshop lets nobody leave.
+$ kubectl get pdb
+NAME       MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+bookshop   8               N/A               0                     30s
+$ kubectl apply -f budget-one-away.yaml
+poddisruptionbudget.policy/bookshop configured
+$ python3 until.py 1
+1 machines are on.
+$ cat cloud.log
+15:35:52  I look every 10 seconds. At least 1 machine, at most 4.
+15:37:08  recipes-worker3 is empty. I take it away.
+15:37:11  recipes-worker3 is switched off.
+15:37:23  4 Pods wait for a place. I order 1 new machine.
+15:38:27  recipes-worker3 is ready.
+15:38:38  4 Pods wait for a place. I order 1 new machine.
+15:39:40  recipes-worker4 is ready.
+15:40:57  recipes-worker4 is empty. I take it away.
+15:41:00  recipes-worker4 is switched off.
+15:42:15  recipes-worker3 is empty. I take it away.
+15:42:16  recipes-worker3 is switched off.
+15:42:26  The Pods of recipes-worker2 fit on the other machines, but the budget bookshop lets nobody leave.
+15:44:02  The Pods of recipes-worker2 fit on the other machines. I empty it.
+15:44:09  recipes-worker2 is switched off.
+$ kubectl get nodes
+NAME                     STATUS   ROLES           AGE   VERSION
+recipes-control-plane   Ready    control-plane   13m   v1.37.0
+recipes-worker          Ready    <none>          12m   v1.37.0
+
+## box 8: Find apps with no request
+$ kubectl get pods -A --field-selector status.phase=Pending
+No resources found
+$ kubectl get pods -A -o custom-columns='NAME:.metadata.name,CPU:.spec.containers[*].resources.requests.cpu'
+NAME                                             CPU
+bookshop-77774bb5fd-dz6wm                        250m
+bookshop-77774bb5fd-fbjzt                        250m
+bookshop-77774bb5fd-n278s                        250m
+bookshop-77774bb5fd-xfp9c                        250m
+coredns-6565759cd4-7df7c                         100m
+coredns-6565759cd4-s6chk                         100m
+etcd-recipes-control-plane                      100m
+kindnet-8wn9s                                    100m
+kindnet-c2tnb                                    100m
+kindnet-xgvdg                                    100m
+kube-apiserver-recipes-control-plane            250m
+kube-controller-manager-recipes-control-plane   200m
+kube-proxy-542fx                                 <none>
+kube-proxy-ljfw5                                 <none>
+kube-proxy-w4ckt                                 <none>
+kube-scheduler-recipes-control-plane            100m
+local-path-provisioner-75f7fc7dc5-942gh          <none>
+
+## the task
+$ kubectl apply -f newsletter.yaml
+deployment.apps/newsletter created
+$ sleep 40
+$ kubectl get pods -l app=newsletter
+NAME                          READY   STATUS    RESTARTS   AGE
+newsletter-6df644d786-h2x7m   0/1     Pending   0          40s
+newsletter-6df644d786-r5lkw   0/1     Pending   0          40s
+$ tail -n 3 cloud.log
+15:44:09  recipes-worker2 is switched off.
+15:44:19  newsletter-6df644d786-h2x7m asks for 2500m. A new machine has only 1000m, so I order nothing.
+15:44:19  newsletter-6df644d786-r5lkw asks for 2500m. A new machine has only 1000m, so I order nothing.
+$ sed -i.x 's/2500m/250m/' newsletter.yaml
+$ kubectl apply -f newsletter.yaml
+deployment.apps/newsletter configured
+$ kubectl rollout status deployment/newsletter --timeout=240s
+Waiting for deployment "newsletter" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "newsletter" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "newsletter" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "newsletter" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "newsletter" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "newsletter" rollout to finish: 1 old replicas are pending termination...
+deployment "newsletter" successfully rolled out
+$ kubectl get nodes
+NAME                     STATUS   ROLES           AGE   VERSION
+recipes-control-plane   Ready    control-plane   15m   v1.37.0
+recipes-worker          Ready    <none>          14m   v1.37.0
+recipes-worker2         Ready    <none>          10s   v1.37.0
+$ kubectl get pods -o wide
+NAME                          READY   STATUS    RESTARTS   AGE    IP           NODE               NOMINATED NODE   READINESS GATES
+bookshop-77774bb5fd-dz6wm     1/1     Running   0          13m    10.244.2.3   recipes-worker    <none>           <none>
+bookshop-77774bb5fd-fbjzt     1/1     Running   0          2m2s   10.244.2.6   recipes-worker    <none>           <none>
+bookshop-77774bb5fd-n278s     1/1     Running   0          13m    10.244.2.4   recipes-worker    <none>           <none>
+bookshop-77774bb5fd-xfp9c     1/1     Running   0          13m    10.244.2.2   recipes-worker    <none>           <none>
+newsletter-6768b7dd9b-gbtzc   1/1     Running   0          74s    10.244.3.2   recipes-worker2   <none>           <none>
+newsletter-6768b7dd9b-j5vxc   1/1     Running   0          4s     10.244.3.3   recipes-worker2   <none>           <none>
+$ tail -n 4 cloud.log
+15:44:19  newsletter-6df644d786-h2x7m asks for 2500m. A new machine has only 1000m, so I order nothing.
+15:44:19  newsletter-6df644d786-r5lkw asks for 2500m. A new machine has only 1000m, so I order nothing.
+15:44:51  1 Pods wait for a place. I order 1 new machine.
+15:45:55  recipes-worker2 is ready.
+
+## the drill
+$ kubectl apply --dry-run=server -f drill.yaml
+priorityclass.scheduling.k8s.io/spare created (server dry run)
+
+## the end
+$ kill "$(cat cloud.pid)"
+$ kind delete cluster --name recipes
+Deleting cluster "recipes" ...
+Deleted nodes: ["recipes-control-plane" "recipes-worker2" "recipes-worker" "recipes-worker4" "recipes-worker3"]
+$ rm cloud.log cloud.pid
+end
+Mon Dec 28 22:46:14 UTC 2026
+15:46  up 10:17, 2 users, load averages: 119.68 120.68 129.20

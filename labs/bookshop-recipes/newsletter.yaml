@@ -1,0 +1,24 @@
+# The task of the lesson: an app of another team that never starts.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: newsletter
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: newsletter
+  template:
+    metadata:
+      labels:
+        app: newsletter
+    spec:
+      containers:
+        - name: newsletter
+          image: bookshop-recipes:1.0
+          resources:
+            requests:
+              cpu: 2500m
+          readinessProbe:
+            httpGet: { path: /, port: 8000 }
+            periodSeconds: 1

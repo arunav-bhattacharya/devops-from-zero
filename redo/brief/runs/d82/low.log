@@ -1,0 +1,64 @@
+12 cores; Docker: 12 processors, 8321232896 bytes
+Mon Dec 28 22:46:42 UTC 2026
+15:46  up 10:17, 2 users, load averages: 109.57 118.72 128.23
+Creating cluster "recipes" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦 📦 📦 📦 📦   ...
+ ✓ Preparing nodes 📦 📦 📦 📦 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Joining worker nodes 🚜  ...
+ ✓ Joining worker nodes 🚜
+ • Waiting ≤ 2m0s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 2m0s for control-plane = Ready ⏳
+ • Ready after 19s 💚
+Set kubectl context to "kind-recipes"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-recipes
+
+Have a question, bug, or feature request? Let us know! https://kind.sigs.k8s.io/#community 🙂
+Image: "bookshop-recipes:1.0" with ID "sha256:a4fb65d6563e8090d02ad12bcca77f3438b3a2ab5263d4a99619a8d564dd9a30" not yet present on node "recipes-worker2", loading...
+Image: "bookshop-recipes:1.0" with ID "sha256:a4fb65d6563e8090d02ad12bcca77f3438b3a2ab5263d4a99619a8d564dd9a30" not yet present on node "recipes-worker3", loading...
+Image: "bookshop-recipes:1.0" with ID "sha256:a4fb65d6563e8090d02ad12bcca77f3438b3a2ab5263d4a99619a8d564dd9a30" not yet present on node "recipes-worker4", loading...
+Image: "bookshop-recipes:1.0" with ID "sha256:a4fb65d6563e8090d02ad12bcca77f3438b3a2ab5263d4a99619a8d564dd9a30" not yet present on node "recipes-control-plane", loading...
+Image: "bookshop-recipes:1.0" with ID "sha256:a4fb65d6563e8090d02ad12bcca77f3438b3a2ab5263d4a99619a8d564dd9a30" not yet present on node "recipes-worker", loading...
+Ready. Two machines are on, and two are off.
+[92.6 s]
+## minus one thousand
+$ kubectl apply -f low.yaml
+priorityclass.scheduling.k8s.io/placeholder created
+$ kubectl apply -f reserve.yaml
+deployment.apps/reserve created
+$ kubectl get pods -l app=reserve
+NAME                       READY   STATUS    RESTARTS   AGE
+reserve-78df6645b8-55xc2   0/1     Pending   0          100s
+reserve-78df6645b8-qv6cj   0/1     Pending   0          100s
+reserve-78df6645b8-r6zs7   0/1     Pending   0          100s
+reserve-78df6645b8-r79cz   0/1     Pending   0          100s
+recipes-control-plane Ready recipes-worker Ready recipes-worker2 Ready 
+--- cloud.log
+15:48:21  I look every 10 seconds. At least 1 machine, at most 4.
+---
+## minus ten
+$ kubectl apply -f priority.yaml
+priorityclass.scheduling.k8s.io/placeholder created
+$ kubectl apply -f reserve.yaml
+deployment.apps/reserve created
+recipes-control-plane Ready recipes-worker Ready recipes-worker2 Ready recipes-worker3 Ready 
+--- cloud.log
+15:48:21  I look every 10 seconds. At least 1 machine, at most 4.
+15:50:18  4 Pods wait for a place. I order 1 new machine.
+15:51:23  recipes-worker3 is ready.
+---
+end
+Mon Dec 28 22:51:26 UTC 2026
+15:51  up 10:22, 2 users, load averages: 138.50 124.38 127.28
+redo/brief/runs/d82/lib.sh: line 8: 41445 Terminated: 15          python3 -u cloud.py > cloud.log 2>&1

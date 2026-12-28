@@ -1,0 +1,515 @@
+12 cores; Docker: 12 processors, 8321232896 bytes
+Mon Dec 28 22:11:27 UTC 2026
+15:11  up  9:42, 2 users, load averages: 135.16 99.40 92.60
+Creating cluster "recipes" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦 📦 📦 📦 📦   ...
+ ✓ Preparing nodes 📦 📦 📦 📦 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Joining worker nodes 🚜  ...
+ ✓ Joining worker nodes 🚜
+ • Waiting ≤ 2m0s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 2m0s for control-plane = Ready ⏳
+ • Ready after 9s 💚
+Set kubectl context to "kind-recipes"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-recipes
+
+Have a nice day! 👋
+Image: "bookshop-recipes:1.0" with ID "sha256:a4fb65d6563e8090d02ad12bcca77f3438b3a2ab5263d4a99619a8d564dd9a30" not yet present on node "recipes-control-plane", loading...
+Image: "bookshop-recipes:1.0" with ID "sha256:a4fb65d6563e8090d02ad12bcca77f3438b3a2ab5263d4a99619a8d564dd9a30" not yet present on node "recipes-worker2", loading...
+Image: "bookshop-recipes:1.0" with ID "sha256:a4fb65d6563e8090d02ad12bcca77f3438b3a2ab5263d4a99619a8d564dd9a30" not yet present on node "recipes-worker3", loading...
+Image: "bookshop-recipes:1.0" with ID "sha256:a4fb65d6563e8090d02ad12bcca77f3438b3a2ab5263d4a99619a8d564dd9a30" not yet present on node "recipes-worker4", loading...
+Image: "bookshop-recipes:1.0" with ID "sha256:a4fb65d6563e8090d02ad12bcca77f3438b3a2ab5263d4a99619a8d564dd9a30" not yet present on node "recipes-worker", loading...
+Ready. Two machines are on, and two are off.
+[116.8 s]
+recipes-control-plane 967.8MiB / 7.75GiB
+recipes-worker2 185.1MiB / 7.75GiB
+recipes-worker 174.9MiB / 7.75GiB
+## two machines
+$ kubectl get nodes
+NAME                    STATUS   ROLES           AGE   VERSION
+recipes-control-plane   Ready    control-plane   84s   v1.37.0
+recipes-worker          Ready    <none>          65s   v1.37.0
+recipes-worker2         Ready    <none>          65s   v1.37.0
+$ kubectl apply -f bookshop.yaml
+deployment.apps/bookshop created
+$ kubectl get pods -o wide
+NAME                       READY   STATUS    RESTARTS   AGE   IP           NODE              NOMINATED NODE   READINESS GATES
+bookshop-9cd464797-457lh   1/1     Running   0          6s    10.244.2.5   recipes-worker2   <none>           <none>
+bookshop-9cd464797-46b5h   1/1     Running   0          6s    10.244.4.5   recipes-worker    <none>           <none>
+bookshop-9cd464797-cpjgm   1/1     Running   0          6s    10.244.2.4   recipes-worker2   <none>           <none>
+bookshop-9cd464797-dlgqt   1/1     Running   0          6s    10.244.4.2   recipes-worker    <none>           <none>
+bookshop-9cd464797-gdpvt   1/1     Running   0          6s    10.244.2.3   recipes-worker2   <none>           <none>
+bookshop-9cd464797-k9hbr   1/1     Running   0          6s    10.244.4.3   recipes-worker    <none>           <none>
+bookshop-9cd464797-r88zx   1/1     Running   0          6s    10.244.4.4   recipes-worker    <none>           <none>
+bookshop-9cd464797-z2j2h   1/1     Running   0          6s    10.244.2.2   recipes-worker2   <none>           <none>
+bookshop-9cd464797-457lh 1/1 Running recipes-worker2
+bookshop-9cd464797-46b5h 1/1 Running recipes-worker
+bookshop-9cd464797-cpjgm 1/1 Running recipes-worker2
+bookshop-9cd464797-dlgqt 1/1 Running recipes-worker
+bookshop-9cd464797-gdpvt 1/1 Running recipes-worker2
+bookshop-9cd464797-k9hbr 1/1 Running recipes-worker
+bookshop-9cd464797-r88zx 1/1 Running recipes-worker
+bookshop-9cd464797-z2j2h 1/1 Running recipes-worker2
+## full on paper
+$ kubectl describe node recipes-worker
+Name:               recipes-worker
+Roles:              <none>
+Labels:             beta.kubernetes.io/arch=arm64
+                    beta.kubernetes.io/os=linux
+                    kubernetes.io/arch=arm64
+                    kubernetes.io/hostname=recipes-worker
+                    kubernetes.io/os=linux
+Annotations:        node.alpha.kubernetes.io/ttl: 0
+                    volumes.kubernetes.io/controller-managed-attach-detach: true
+CreationTimestamp:  Mon, 28 Dec 2026 15:12:21 -0700
+Taints:             <none>
+Unschedulable:      false
+Lease:
+  HolderIdentity:  recipes-worker
+  AcquireTime:     <unset>
+  RenewTime:       Mon, 28 Dec 2026 15:13:23 -0700
+Conditions:
+  Type             Status  LastHeartbeatTime                 LastTransitionTime                Reason                       Message
+  ----             ------  -----------------                 ------------------                ------                       -------
+  MemoryPressure   False   Mon, 28 Dec 2026 15:13:23 -0700   Mon, 28 Dec 2026 15:12:21 -0700   KubeletHasSufficientMemory   kubelet has sufficient memory available
+  DiskPressure     False   Mon, 28 Dec 2026 15:13:23 -0700   Mon, 28 Dec 2026 15:12:21 -0700   KubeletHasNoDiskPressure     kubelet has no disk pressure
+  PIDPressure      False   Mon, 28 Dec 2026 15:13:23 -0700   Mon, 28 Dec 2026 15:12:21 -0700   KubeletHasSufficientPID      kubelet has sufficient PID available
+  Ready            True    Mon, 28 Dec 2026 15:13:23 -0700   Mon, 28 Dec 2026 15:12:38 -0700   KubeletReady                 kubelet is posting ready status
+Addresses:
+  InternalIP:  172.23.0.3
+  Hostname:    recipes-worker
+Capacity:
+  cpu:                12
+  ephemeral-storage:  62671097856
+  hugepages-1Gi:      0
+  hugepages-2Mi:      0
+  hugepages-32Mi:     0
+  hugepages-64Ki:     0
+  memory:             8126204Ki
+  pods:               110
+Allocatable:
+  cpu:                1100m
+  ephemeral-storage:  62671097856
+  hugepages-1Gi:      0
+  hugepages-2Mi:      0
+  hugepages-32Mi:     0
+  hugepages-64Ki:     0
+  memory:             8126204Ki
+  pods:               110
+System Info:
+  Machine ID:                 18c05da41fbb41959415adcf198a651b
+  System UUID:                18c05da41fbb41959415adcf198a651b
+  Boot ID:                    f573090d-0ab5-48e9-be52-87461fdd52e7
+  Kernel Version:             6.12.76-linuxkit
+  OS Image:                   Debian GNU/Linux 13 (trixie)
+  Operating System:           linux
+  Architecture:               arm64
+  Container Runtime Version:  containerd://2.3.4
+  Kubelet Version:            v1.37.0
+  Kube-Proxy Version:         
+PodCIDR:                      10.244.4.0/24
+PodCIDRs:                     10.244.4.0/24
+ProviderID:                   kind://docker/recipes/recipes-worker
+Non-terminated Pods:          (6 in total)
+  Namespace                   Name                        CPU Requests  CPU Limits  Memory Requests  Memory Limits  Age
+  ---------                   ----                        ------------  ----------  ---------------  -------------  ---
+  default                     bookshop-9cd464797-46b5h    250m (22%)    0 (0%)      0 (0%)           0 (0%)         6s
+  default                     bookshop-9cd464797-dlgqt    250m (22%)    0 (0%)      0 (0%)           0 (0%)         6s
+  default                     bookshop-9cd464797-k9hbr    250m (22%)    0 (0%)      0 (0%)           0 (0%)         6s
+  default                     bookshop-9cd464797-r88zx    250m (22%)    0 (0%)      0 (0%)           0 (0%)         6s
+  kube-system                 kindnet-sbsfd               100m (9%)     0 (0%)      50Mi (0%)        0 (0%)         71s
+  kube-system                 kube-proxy-xl46g            0 (0%)        0 (0%)      0 (0%)           0 (0%)         71s
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests      Limits
+  --------           --------      ------
+  cpu                1100m (100%)  0 (0%)
+  memory             50Mi (0%)     0 (0%)
+  ephemeral-storage  0 (0%)        0 (0%)
+  hugepages-1Gi      0 (0%)        0 (0%)
+  hugepages-2Mi      0 (0%)        0 (0%)
+  hugepages-32Mi     0 (0%)        0 (0%)
+  hugepages-64Ki     0 (0%)        0 (0%)
+Events:
+  Type    Reason          Age   From             Message
+  ----    ------          ----  ----             -------
+  Normal  RegisteredNode  70s   node-controller  Node recipes-worker event: Registered Node recipes-worker in Controller
+  Normal  NodeReady       54s   kubelet          Node recipes-worker status is now: NodeReady
+$ docker stats --no-stream recipes-worker recipes-worker2
+CONTAINER ID   NAME              CPU %     MEM USAGE / LIMIT    MEM %     NET I/O         BLOCK I/O        PIDS
+7304148da719   recipes-worker    3.48%     260MiB / 7.75GiB     3.28%     803kB / 188kB   208MB / 507MB    134
+27fd97db64be   recipes-worker2   4.69%     270.3MiB / 7.75GiB   3.41%     767kB / 173kB   79.8MB / 507MB   134
+$ docker stats --no-stream recipes-worker recipes-worker2
+CONTAINER ID   NAME              CPU %     MEM USAGE / LIMIT    MEM %     NET I/O         BLOCK I/O        PIDS
+7304148da719   recipes-worker    16.68%    262.1MiB / 7.75GiB   3.30%     804kB / 189kB   208MB / 507MB    135
+27fd97db64be   recipes-worker2   14.67%    269.4MiB / 7.75GiB   3.40%     767kB / 173kB   79.8MB / 507MB   134
+$ docker stats --no-stream recipes-worker recipes-worker2
+CONTAINER ID   NAME              CPU %     MEM USAGE / LIMIT    MEM %     NET I/O         BLOCK I/O        PIDS
+7304148da719   recipes-worker    4.02%     262MiB / 7.75GiB     3.30%     805kB / 190kB   208MB / 507MB    134
+27fd97db64be   recipes-worker2   3.10%     268.9MiB / 7.75GiB   3.39%     768kB / 174kB   79.8MB / 507MB   134
+## twelve, no autoscaler
+$ kubectl scale deployment/bookshop --replicas=12
+deployment.apps/bookshop scaled
+$ kubectl get pods --field-selector status.phase=Pending
+NAME                       READY   STATUS    RESTARTS   AGE
+bookshop-9cd464797-jg7fp   0/1     Pending   0          8s
+bookshop-9cd464797-q2kvv   0/1     Pending   0          8s
+bookshop-9cd464797-qzsl4   0/1     Pending   0          8s
+bookshop-9cd464797-z2tcz   0/1     Pending   0          8s
+$ kubectl describe pod/bookshop-9cd464797-jg7fp
+Name:             bookshop-9cd464797-jg7fp
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             <none>
+Labels:           app=bookshop
+                  pod-template-hash=9cd464797
+Annotations:      <none>
+Status:           Pending
+IP:               
+IPs:              <none>
+Controlled By:    ReplicaSet/bookshop-9cd464797
+Containers:
+  bookshop:
+    Image:      bookshop-recipes:1.0
+    Port:       <none>
+    Host Port:  <none>
+    Requests:
+      cpu:        250m
+    Readiness:    http-get http://:8000/ delay=0s timeout=1s period=1s #success=1 #failure=3
+    Environment:  <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-f9w67 (ro)
+Conditions:
+  Type           Status
+  PodScheduled   False 
+Volumes:
+  kube-api-access-f9w67:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason            Age   From               Message
+  ----     ------            ----  ----               -------
+  Warning  FailedScheduling  9s    default-scheduler  0/3 nodes are available: 1 node(s) had untolerated taint(s), 2 Insufficient cpu. preemption: 0/3 nodes are available: 1 Preemption is not helpful for scheduling, 2 No preemption victims found for incoming pod.
+$ kubectl get events --field-selector reason=FailedScheduling
+LAST SEEN   TYPE      REASON             OBJECT                         MESSAGE
+9s          Warning   FailedScheduling   pod/bookshop-9cd464797-jg7fp   0/3 nodes are available: 1 node(s) had untolerated taint(s), 2 Insufficient cpu. preemption: 0/3 nodes are available: 1 Preemption is not helpful for scheduling, 2 No preemption victims found for incoming pod.
+9s          Warning   FailedScheduling   pod/bookshop-9cd464797-q2kvv   0/3 nodes are available: 1 node(s) had untolerated taint(s), 2 Insufficient cpu. preemption: 0/3 nodes are available: 1 Preemption is not helpful for scheduling, 2 No preemption victims found for incoming pod.
+9s          Warning   FailedScheduling   pod/bookshop-9cd464797-qzsl4   0/3 nodes are available: 1 node(s) had untolerated taint(s), 2 Insufficient cpu. preemption: 0/3 nodes are available: 1 Preemption is not helpful for scheduling, 2 No preemption victims found for incoming pod.
+9s          Warning   FailedScheduling   pod/bookshop-9cd464797-z2tcz   0/3 nodes are available: 1 node(s) had untolerated taint(s), 2 Insufficient cpu. preemption: 0/3 nodes are available: 1 Preemption is not helpful for scheduling, 2 No preemption victims found for incoming pod.
+$ kubectl get deployment bookshop
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+bookshop   8/12    12           8           98s
+$ kubectl scale deployment/bookshop --replicas=8
+deployment.apps/bookshop scaled
+## a machine comes
+$ python3 crowd.py 12
+   0 s   ready:  8   without a place: 4
+  71 s   ready:  8   without a place: 0
+  76 s   ready: 12   without a place: 0
+NAME                    STATUS   ROLES           AGE     VERSION
+recipes-control-plane   Ready    control-plane   3m3s    v1.37.0
+recipes-worker          Ready    <none>          2m44s   v1.37.0
+recipes-worker2         Ready    <none>          2m44s   v1.37.0
+recipes-worker3         NotReady   <none>          0s      v1.37.0
+recipes-worker3         NotReady   <none>          0s      v1.37.0
+recipes-worker3         NotReady   <none>          0s      v1.37.0
+recipes-worker3         Ready      <none>          0s      v1.37.0
+recipes-worker3         Ready      <none>          0s      v1.37.0
+recipes-control-plane Ready recipes-worker Ready recipes-worker2 Ready recipes-worker3 Ready 
+bookshop-9cd464797-457lh 1/1 Running recipes-worker2
+bookshop-9cd464797-46b5h 1/1 Running recipes-worker
+bookshop-9cd464797-cpjgm 1/1 Running recipes-worker2
+bookshop-9cd464797-dlgqt 1/1 Running recipes-worker
+bookshop-9cd464797-f7nzh 1/1 Running recipes-worker3
+bookshop-9cd464797-gdpvt 1/1 Running recipes-worker2
+bookshop-9cd464797-k9hbr 1/1 Running recipes-worker
+bookshop-9cd464797-klmm5 1/1 Running recipes-worker3
+bookshop-9cd464797-pqp85 1/1 Running recipes-worker3
+bookshop-9cd464797-qzgs8 1/1 Running recipes-worker3
+bookshop-9cd464797-r88zx 1/1 Running recipes-worker
+bookshop-9cd464797-z2j2h 1/1 Running recipes-worker2
+--- cloud.log
+15:15:05  I look every 10 seconds. At least 1 machine, at most 4.
+15:15:26  4 Pods wait for a place. I order 1 new machine.
+15:16:29  recipes-worker3 is ready.
+---
+## the crowd goes
+bookshop-9cd464797-457lh 1/1 Running recipes-worker2
+bookshop-9cd464797-46b5h 1/1 Running recipes-worker
+bookshop-9cd464797-cpjgm 1/1 Running recipes-worker2
+bookshop-9cd464797-dlgqt 1/1 Running recipes-worker
+bookshop-9cd464797-gdpvt 1/1 Running recipes-worker2
+bookshop-9cd464797-k9hbr 1/1 Running recipes-worker
+bookshop-9cd464797-r88zx 1/1 Running recipes-worker
+bookshop-9cd464797-z2j2h 1/1 Running recipes-worker2
+[71.0 s]
+recipes-control-plane Ready recipes-worker Ready recipes-worker2 Ready 
+bookshop-9cd464797-457lh 1/1 Running recipes-worker2
+bookshop-9cd464797-46b5h 1/1 Running recipes-worker
+bookshop-9cd464797-cpjgm 1/1 Running recipes-worker2
+bookshop-9cd464797-dlgqt 1/1 Running recipes-worker
+bookshop-9cd464797-gdpvt 1/1 Running recipes-worker2
+bookshop-9cd464797-k9hbr 1/1 Running recipes-worker
+bookshop-9cd464797-r88zx 1/1 Running recipes-worker
+bookshop-9cd464797-z2j2h 1/1 Running recipes-worker2
+--- cloud.log
+15:15:05  I look every 10 seconds. At least 1 machine, at most 4.
+15:15:26  4 Pods wait for a place. I order 1 new machine.
+15:16:29  recipes-worker3 is ready.
+15:17:51  recipes-worker3 is empty. I take it away.
+15:17:51  recipes-worker3 is switched off.
+---
+## the reserve
+$ kubectl apply -f priority.yaml
+priorityclass.scheduling.k8s.io/placeholder created
+$ kubectl get priorityclass
+NAME                      VALUE        GLOBAL-DEFAULT   AGE     PREEMPTIONPOLICY
+placeholder               -10          false            0s      PreemptLowerPriority
+system-cluster-critical   2000000000   false            5m51s   PreemptLowerPriority
+system-node-critical      2000001000   false            5m51s   PreemptLowerPriority
+$ kubectl apply -f reserve.yaml
+deployment.apps/reserve created
+$ kubectl get pods -l app=reserve
+NAME                       READY   STATUS    RESTARTS   AGE
+reserve-78df6645b8-2qntm   0/1     Pending   0          4s
+reserve-78df6645b8-9gmxf   0/1     Pending   0          4s
+reserve-78df6645b8-nvphn   0/1     Pending   0          4s
+reserve-78df6645b8-rfrmt   0/1     Pending   0          4s
+recipes-control-plane Ready recipes-worker Ready recipes-worker2 Ready recipes-worker3 Ready 
+bookshop-9cd464797-457lh 1/1 Running recipes-worker2
+bookshop-9cd464797-46b5h 1/1 Running recipes-worker
+bookshop-9cd464797-cpjgm 1/1 Running recipes-worker2
+bookshop-9cd464797-dlgqt 1/1 Running recipes-worker
+bookshop-9cd464797-gdpvt 1/1 Running recipes-worker2
+bookshop-9cd464797-k9hbr 1/1 Running recipes-worker
+bookshop-9cd464797-r88zx 1/1 Running recipes-worker
+bookshop-9cd464797-z2j2h 1/1 Running recipes-worker2
+reserve-78df6645b8-2qntm 1/1 Running recipes-worker3
+reserve-78df6645b8-9gmxf 1/1 Running recipes-worker3
+reserve-78df6645b8-nvphn 1/1 Running recipes-worker3
+reserve-78df6645b8-rfrmt 1/1 Running recipes-worker3
+--- cloud.log
+15:15:05  I look every 10 seconds. At least 1 machine, at most 4.
+15:15:26  4 Pods wait for a place. I order 1 new machine.
+15:16:29  recipes-worker3 is ready.
+15:17:51  recipes-worker3 is empty. I take it away.
+15:17:51  recipes-worker3 is switched off.
+15:18:02  4 Pods wait for a place. I order 1 new machine.
+15:19:06  recipes-worker3 is ready.
+---
+## the crowd again
+$ python3 crowd.py 12
+   1 s   ready:  8   without a place: 4
+   4 s   ready:  8   without a place: 0
+  11 s   ready: 12   without a place: 0
+bookshop-9cd464797-457lh 1/1 Running recipes-worker2
+bookshop-9cd464797-46b5h 1/1 Running recipes-worker
+bookshop-9cd464797-52wm7 1/1 Running recipes-worker3
+bookshop-9cd464797-cpjgm 1/1 Running recipes-worker2
+bookshop-9cd464797-ddngv 1/1 Running recipes-worker3
+bookshop-9cd464797-dlgqt 1/1 Running recipes-worker
+bookshop-9cd464797-gdpvt 1/1 Running recipes-worker2
+bookshop-9cd464797-k9hbr 1/1 Running recipes-worker
+bookshop-9cd464797-r88zx 1/1 Running recipes-worker
+bookshop-9cd464797-wmgms 1/1 Running recipes-worker3
+bookshop-9cd464797-x8ffg 1/1 Running recipes-worker3
+bookshop-9cd464797-z2j2h 1/1 Running recipes-worker2
+reserve-78df6645b8-7bl45 0/1 Pending <none>
+reserve-78df6645b8-jpcbb 0/1 Pending <none>
+reserve-78df6645b8-kpssw 0/1 Pending <none>
+reserve-78df6645b8-s77z6 0/1 Pending <none>
+$ kubectl get pods -l app=reserve
+NAME                       READY   STATUS    RESTARTS   AGE
+reserve-78df6645b8-7bl45   0/1     Pending   0          12s
+reserve-78df6645b8-jpcbb   0/1     Pending   0          12s
+reserve-78df6645b8-kpssw   0/1     Pending   0          13s
+reserve-78df6645b8-s77z6   0/1     Pending   0          12s
+$ kubectl get events --field-selector reason=Preempted
+LAST SEEN   TYPE     REASON      OBJECT                         MESSAGE
+14s         Normal   Preempted   pod/reserve-78df6645b8-2qntm   Preempted by pod 58945283-53fe-49d9-b0ba-1975aded3394 on node recipes-worker3
+14s         Normal   Preempted   pod/reserve-78df6645b8-2qntm   Preempted by pod 6565c45b-d68a-4d65-8a5b-0e6f54b2cf7d on node recipes-worker3
+14s         Normal   Preempted   pod/reserve-78df6645b8-2qntm   Preempted by pod 9b879b73-44f3-410d-8f72-ec3afb124c60 on node recipes-worker3
+14s         Normal   Preempted   pod/reserve-78df6645b8-9gmxf   Preempted by pod 6565c45b-d68a-4d65-8a5b-0e6f54b2cf7d on node recipes-worker3
+14s         Normal   Preempted   pod/reserve-78df6645b8-9gmxf   Preempted by pod 9b879b73-44f3-410d-8f72-ec3afb124c60 on node recipes-worker3
+15s         Normal   Preempted   pod/reserve-78df6645b8-nvphn   Preempted by pod 037eb608-bb47-4fc7-bbe1-cd84d5ffe1cc on node recipes-worker3
+14s         Normal   Preempted   pod/reserve-78df6645b8-nvphn   Preempted by pod 6565c45b-d68a-4d65-8a5b-0e6f54b2cf7d on node recipes-worker3
+14s         Normal   Preempted   pod/reserve-78df6645b8-nvphn   Preempted by pod 58945283-53fe-49d9-b0ba-1975aded3394 on node recipes-worker3
+14s         Normal   Preempted   pod/reserve-78df6645b8-rfrmt   Preempted by pod 9b879b73-44f3-410d-8f72-ec3afb124c60 on node recipes-worker3
+recipes-control-plane Ready recipes-worker Ready recipes-worker2 Ready recipes-worker3 Ready recipes-worker4 Ready 
+bookshop-9cd464797-457lh 1/1 Running recipes-worker2
+bookshop-9cd464797-46b5h 1/1 Running recipes-worker
+bookshop-9cd464797-52wm7 1/1 Running recipes-worker3
+bookshop-9cd464797-cpjgm 1/1 Running recipes-worker2
+bookshop-9cd464797-ddngv 1/1 Running recipes-worker3
+bookshop-9cd464797-dlgqt 1/1 Running recipes-worker
+bookshop-9cd464797-gdpvt 1/1 Running recipes-worker2
+bookshop-9cd464797-k9hbr 1/1 Running recipes-worker
+bookshop-9cd464797-r88zx 1/1 Running recipes-worker
+bookshop-9cd464797-wmgms 1/1 Running recipes-worker3
+bookshop-9cd464797-x8ffg 1/1 Running recipes-worker3
+bookshop-9cd464797-z2j2h 1/1 Running recipes-worker2
+reserve-78df6645b8-7bl45 1/1 Running recipes-worker4
+reserve-78df6645b8-jpcbb 1/1 Running recipes-worker4
+reserve-78df6645b8-kpssw 1/1 Running recipes-worker4
+reserve-78df6645b8-s77z6 1/1 Running recipes-worker4
+--- cloud.log
+15:15:05  I look every 10 seconds. At least 1 machine, at most 4.
+15:15:26  4 Pods wait for a place. I order 1 new machine.
+15:16:29  recipes-worker3 is ready.
+15:17:51  recipes-worker3 is empty. I take it away.
+15:17:51  recipes-worker3 is switched off.
+15:18:02  4 Pods wait for a place. I order 1 new machine.
+15:19:06  recipes-worker3 is ready.
+15:19:19  4 Pods wait for a place. I order 1 new machine.
+15:20:25  recipes-worker4 is ready.
+---
+## the evening ends
+bookshop-9cd464797-457lh 1/1 Running recipes-worker2
+bookshop-9cd464797-46b5h 1/1 Running recipes-worker
+bookshop-9cd464797-cpjgm 1/1 Running recipes-worker2
+bookshop-9cd464797-dlgqt 1/1 Running recipes-worker
+bookshop-9cd464797-gdpvt 1/1 Running recipes-worker2
+bookshop-9cd464797-k9hbr 1/1 Running recipes-worker
+bookshop-9cd464797-r88zx 1/1 Running recipes-worker
+bookshop-9cd464797-z2j2h 1/1 Running recipes-worker2
+reserve-78df6645b8-7bl45 1/1 Running recipes-worker4
+reserve-78df6645b8-jpcbb 1/1 Running recipes-worker4
+reserve-78df6645b8-kpssw 1/1 Running recipes-worker4
+reserve-78df6645b8-s77z6 1/1 Running recipes-worker4
+[72.2 s]
+recipes-control-plane Ready recipes-worker Ready recipes-worker2 Ready recipes-worker4 Ready 
+bookshop-9cd464797-457lh 1/1 Running recipes-worker2
+bookshop-9cd464797-46b5h 1/1 Running recipes-worker
+bookshop-9cd464797-cpjgm 1/1 Running recipes-worker2
+bookshop-9cd464797-dlgqt 1/1 Running recipes-worker
+bookshop-9cd464797-gdpvt 1/1 Running recipes-worker2
+bookshop-9cd464797-k9hbr 1/1 Running recipes-worker
+bookshop-9cd464797-r88zx 1/1 Running recipes-worker
+bookshop-9cd464797-z2j2h 1/1 Running recipes-worker2
+reserve-78df6645b8-7bl45 1/1 Running recipes-worker4
+reserve-78df6645b8-jpcbb 1/1 Running recipes-worker4
+reserve-78df6645b8-kpssw 1/1 Running recipes-worker4
+reserve-78df6645b8-s77z6 1/1 Running recipes-worker4
+--- cloud.log
+15:15:05  I look every 10 seconds. At least 1 machine, at most 4.
+15:15:26  4 Pods wait for a place. I order 1 new machine.
+15:16:29  recipes-worker3 is ready.
+15:17:51  recipes-worker3 is empty. I take it away.
+15:17:51  recipes-worker3 is switched off.
+15:18:02  4 Pods wait for a place. I order 1 new machine.
+15:19:06  recipes-worker3 is ready.
+15:19:19  4 Pods wait for a place. I order 1 new machine.
+15:20:25  recipes-worker4 is ready.
+15:21:46  recipes-worker3 is empty. I take it away.
+15:21:47  recipes-worker3 is switched off.
+---
+## no reserve at night
+$ kubectl scale deployment/reserve --replicas=0
+deployment.apps/reserve scaled
+[85.2 s]
+recipes-control-plane Ready recipes-worker Ready recipes-worker2 Ready 
+bookshop-9cd464797-457lh 1/1 Running recipes-worker2
+bookshop-9cd464797-46b5h 1/1 Running recipes-worker
+bookshop-9cd464797-cpjgm 1/1 Running recipes-worker2
+bookshop-9cd464797-dlgqt 1/1 Running recipes-worker
+bookshop-9cd464797-gdpvt 1/1 Running recipes-worker2
+bookshop-9cd464797-k9hbr 1/1 Running recipes-worker
+bookshop-9cd464797-r88zx 1/1 Running recipes-worker
+bookshop-9cd464797-z2j2h 1/1 Running recipes-worker2
+--- cloud.log
+15:15:05  I look every 10 seconds. At least 1 machine, at most 4.
+15:15:26  4 Pods wait for a place. I order 1 new machine.
+15:16:29  recipes-worker3 is ready.
+15:17:51  recipes-worker3 is empty. I take it away.
+15:17:51  recipes-worker3 is switched off.
+15:18:02  4 Pods wait for a place. I order 1 new machine.
+15:19:06  recipes-worker3 is ready.
+15:19:19  4 Pods wait for a place. I order 1 new machine.
+15:20:25  recipes-worker4 is ready.
+15:21:46  recipes-worker3 is empty. I take it away.
+15:21:47  recipes-worker3 is switched off.
+15:23:09  recipes-worker4 is empty. I take it away.
+---
+## the night, with a rule for eight
+$ kubectl apply -f budget-eight.yaml
+poddisruptionbudget.policy/bookshop created
+$ kubectl scale deployment/bookshop --replicas=4
+deployment.apps/bookshop scaled
+bookshop-9cd464797-457lh 1/1 Running recipes-worker2
+bookshop-9cd464797-46b5h 1/1 Running recipes-worker
+bookshop-9cd464797-dlgqt 1/1 Running recipes-worker
+bookshop-9cd464797-k9hbr 1/1 Running recipes-worker
+$ kubectl get pdb
+NAME       MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+bookshop   8               N/A               0                     107s
+recipes-control-plane Ready recipes-worker Ready recipes-worker2 Ready 
+bookshop-9cd464797-457lh 1/1 Running recipes-worker2
+bookshop-9cd464797-46b5h 1/1 Running recipes-worker
+bookshop-9cd464797-dlgqt 1/1 Running recipes-worker
+bookshop-9cd464797-k9hbr 1/1 Running recipes-worker
+--- cloud.log
+15:15:05  I look every 10 seconds. At least 1 machine, at most 4.
+15:15:26  4 Pods wait for a place. I order 1 new machine.
+15:16:29  recipes-worker3 is ready.
+15:17:51  recipes-worker3 is empty. I take it away.
+15:17:51  recipes-worker3 is switched off.
+15:18:02  4 Pods wait for a place. I order 1 new machine.
+15:19:06  recipes-worker3 is ready.
+15:19:19  4 Pods wait for a place. I order 1 new machine.
+15:20:25  recipes-worker4 is ready.
+15:21:46  recipes-worker3 is empty. I take it away.
+15:21:47  recipes-worker3 is switched off.
+15:23:09  recipes-worker4 is empty. I take it away.
+15:23:14  recipes-worker4 is switched off.
+15:23:24  The Pods of recipes-worker2 fit on the other machines, but the budget bookshop lets nobody leave.
+---
+## one may be away
+$ kubectl apply -f budget-one-away.yaml
+poddisruptionbudget.policy/bookshop configured
+$ kubectl get pdb
+NAME       MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+bookshop   N/A             1                 1                     112s
+[83.7 s]
+recipes-control-plane Ready recipes-worker Ready 
+bookshop-9cd464797-46b5h 1/1 Running recipes-worker
+bookshop-9cd464797-9qwbp 1/1 Running recipes-worker
+bookshop-9cd464797-dlgqt 1/1 Running recipes-worker
+bookshop-9cd464797-k9hbr 1/1 Running recipes-worker
+--- cloud.log
+15:15:05  I look every 10 seconds. At least 1 machine, at most 4.
+15:15:26  4 Pods wait for a place. I order 1 new machine.
+15:16:29  recipes-worker3 is ready.
+15:17:51  recipes-worker3 is empty. I take it away.
+15:17:51  recipes-worker3 is switched off.
+15:18:02  4 Pods wait for a place. I order 1 new machine.
+15:19:06  recipes-worker3 is ready.
+15:19:19  4 Pods wait for a place. I order 1 new machine.
+15:20:25  recipes-worker4 is ready.
+15:21:46  recipes-worker3 is empty. I take it away.
+15:21:47  recipes-worker3 is switched off.
+15:23:09  recipes-worker4 is empty. I take it away.
+15:23:14  recipes-worker4 is switched off.
+15:23:24  The Pods of recipes-worker2 fit on the other machines, but the budget bookshop lets nobody leave.
+15:26:23  The Pods of recipes-worker2 fit on the other machines. I empty it.
+---
+end
+(The last part, minus one thousand, is in low.log: here, the shop took the machine first.)
