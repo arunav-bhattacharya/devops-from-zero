@@ -10,8 +10,8 @@
 # Not there: the voice of d38. An image that you build stays in the Docker of that Mac: name and remove it as here. The address of the second Mac stands only in ~/.ssh/config.
 cd "$(dirname "$0")/../.." || exit 2; L=$PWD; id=${1:-}; what=${2:-}; shift 2 2>/dev/null || { sed -n '2,10p' "$0"; exit 2; }
 [[ $id =~ ^d[0-9][0-9]$ ]] || { echo "the first word is a lesson, for example d19"; exit 2; }
-# both Macs share the checks: four at a time there (the other project also uses that Mac), four here. Labs run only there, five at a time: its 10 processors are full with that
-[ -z "${DFZ_PLACE:-}" ] && { P=m2:${M2_PLACES:-4},here:4; [[ $what = lab || $what = run ]] && P=lab:5; exec python3 redo/tools/turn.py $P 0 -- "$L/redo/tools/m2.sh" "$id" "$what" "$@"; }
+# both Macs share the checks: four at a time there (the other project also uses that Mac), four here. Labs run there, five at a time (its 10 processors are full with that); a lab with no cluster can also get one of two places here
+[ -z "${DFZ_PLACE:-}" ] && { P=m2:${M2_PLACES:-4},here:2; [[ $what = lab || $what = run ]] && { P=lab:5; grep -qE "kind |istioctl|linkerd|kubectl" "${1:-/dev/null}" "$(dirname "${1:-x}")/lib.sh" 2>/dev/null || [[ "$*" = *kind* ]] || P=lab:5,labhere:2; }; exec python3 redo/tools/turn.py $P 0 -- "$L/redo/tools/m2.sh" "$id" "$what" "$@"; }
 back_runs=
 # the diagram: some hundred lines say that a word on an object is small on a phone. The approved diagram has them too, and they hide the real faults
 tidy() { if [ "$what" = stage ]; then awk '/SMALL/ {n++; next} {print} END {if (n) print n " small words on objects (normal)"}'; else cat; fi; }
@@ -28,7 +28,7 @@ esac
 T=$(mktemp -d "${TMPDIR:-/tmp}/dfz-m2-$id-XXXX"); N=$(basename "$T"); [ -d "$T" ] && [ -n "$N" ] || exit 2; H=mac2; D=dfz-mirror/devops-from-zero
 SSH=(ssh -o BatchMode=yes -o ConnectTimeout=8 -o ControlMaster=auto -o "ControlPath=/tmp/dfz-m2-$id-%C" -o ControlPersist=300)
 here() { echo "[$1, so this runs here]" >&2; export NODE_PATH=~/.cache/explainer-video/node_modules; "${C[@]//@T/$T}"; exit $?; }
-[ "$DFZ_PLACE" = here ] && { export NODE_PATH=~/.cache/explainer-video/node_modules; "${C[@]//@T/$T}" 2>&1 | tidy; exit ${PIPESTATUS[0]}; }
+[[ $DFZ_PLACE = here || $DFZ_PLACE = labhere ]] && { export TMPDIR="$T"; export NODE_PATH=~/.cache/explainer-video/node_modules; "${C[@]//@T/$T}" 2>&1 | tidy; exit ${PIPESTATUS[0]}; }
 # many helpers at one moment: ssh refuses some of them, so try again
 for n in 1 2 3 4 5 no; do [ $n = no ] && here "the second Mac does not answer"; "${SSH[@]}" $H "mkdir -p $D/build/engine $D/build/story/$id $D/redo/{site,tools,content/lessons,content/stage,brief/gen,brief/runs} $D/videos/story/$id $D/docs/stories/notes $D/labs dfz-mirror/tmp/$N && ln -sfn ../labs $D/redo/labs" 2>/dev/null && break; sleep $((RANDOM % 3 + 1)); done
 up() { rsync -az --exclude __pycache__ --exclude .DS_Store --exclude node_modules --exclude .terraform -e "${SSH[*]}" "$@"; }
