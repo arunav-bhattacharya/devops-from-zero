@@ -1,0 +1,130 @@
+
+## box 1: Find line nineteen
+$ tail -n +2 alarms.csv | cut -d, -f4 | sort | uniq -c
+   9 checkout
+   4 mail
+   1 orders-db
+   8 payments
+  12 web
+$ tail -n +2 alarms.csv | sort -t, -k2,2 | head -n 4
+19,19:52,logs,orders-db,AVAILABILITY,remaining connection slots are reserved
+20,19:53,logs,payments,ERROR,Cannot save the payment
+25,19:53,requests,payments,ERROR,Failed request: POST /pay
+6,19:53,graphs,payments,ERROR,Failed payments high
+$ grep -n orders-db alarms.csv
+20:19,19:52,logs,orders-db,AVAILABILITY,remaining connection slots are reserved
+
+## box 2: Follow the map
+$ cat map.csv
+from,link,to
+web,calls,checkout
+checkout,calls,payments
+payments,calls,orders-db
+mail,calls,orders-db
+$ uv run find_cause.py alarms.csv map.csv
+34 alarms, 5 sick parts
+
+PROBLEM 1, alarms: 34
+  probable cause: orders-db
+  also affected:  checkout, mail, payments, web
+
+## box 3: Load a library into an old and a new program
+$ cat old-and-new.sh
+#!/bin/bash
+# Which programs load a library from /etc/ld.so.preload?
+# Run it only in a container: it changes a file of the system.
+sleep 600 & old=$!
+ls /lib/*/libresolv.so.2 > /etc/ld.so.preload
+sleep 600 & new=$!
+sleep 1
+echo "old: $(grep -c libresolv /proc/$old/maps)"
+echo "new: $(grep -c libresolv /proc/$new/maps)"
+$ docker run --rm -v "$PWD":/lab python:3.13-slim bash /lab/old-and-new.sh
+old: 0
+new: 4
+
+## box 4: Give the map one more part
+$ cp map.csv my-map.csv
+
+$ echo "web,calls,seats" >> my-map.csv
+
+$ cp alarms.csv my-alarms.csv
+
+$ echo "35,19:53,graphs,seats,SLOWDOWN,Response time high" >> my-alarms.csv
+
+$ uv run find_cause.py my-alarms.csv my-map.csv
+35 alarms, 6 sick parts
+
+PROBLEM 1, alarms: 35
+  probable cause: orders-db
+  probable cause: seats
+  also affected:  checkout, mail, payments, web
+$ rm my-map.csv my-alarms.csv
+
+
+## box 5: Same minute, but not one problem
+$ cp alarms.csv my-alarms.csv
+
+$ echo "35,19:52,graphs,backup,RESOURCE,Disk is 80 percent full" >> my-alarms.csv
+
+$ uv run find_cause.py my-alarms.csv map.csv
+35 alarms, 6 sick parts
+
+PROBLEM 1, alarms: 1
+  probable cause: backup
+  no link on the map
+
+PROBLEM 2, alarms: 34
+  probable cause: orders-db
+  also affected:  checkout, mail, payments, web
+$ sed 's/19:52/18:52/' alarms.csv > early.csv
+
+$ uv run find_cause.py early.csv map.csv
+34 alarms, 5 sick parts
+
+PROBLEM 1, alarms: 1
+  probable cause: orders-db
+
+PROBLEM 2, alarms: 29
+  probable cause: payments
+  also affected:  checkout, web
+
+PROBLEM 3, alarms: 4
+  probable cause: mail
+$ rm my-alarms.csv early.csv
+
+
+## box 6: a tour in the Playground of Dynatrace. It needs a sign-up, so nobody ran it
+
+## box 7: Take the database off the map
+$ diff map.csv map-no-database.csv
+4,5d3
+< payments,calls,orders-db
+< mail,calls,orders-db
+[exit 1]
+$ uv run find_cause.py alarms.csv map-no-database.csv
+34 alarms, 5 sick parts
+
+PROBLEM 1, alarms: 1
+  probable cause: orders-db
+  no link on the map
+
+PROBLEM 2, alarms: 29
+  probable cause: payments
+  also affected:  checkout, web
+
+PROBLEM 3, alarms: 4
+  probable cause: mail
+  no link on the map
+
+## the lab
+$ grep -v ',payments,' alarms.csv > silent.csv; uv run find_cause.py silent.csv map.csv
+26 alarms, 4 sick parts
+
+PROBLEM 1, alarms: 21
+  probable cause: checkout
+  also affected:  web
+
+PROBLEM 2, alarms: 5
+  probable cause: orders-db
+  also affected:  mail

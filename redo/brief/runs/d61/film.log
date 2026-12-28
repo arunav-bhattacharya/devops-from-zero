@@ -1,0 +1,35 @@
+
+## step 7: the rule, with the full map
+$ cat map.csv
+from,link,to
+web,calls,checkout
+checkout,calls,payments
+payments,calls,orders-db
+mail,calls,orders-db
+$ uv run find_cause.py alarms.csv map.csv
+34 alarms, 5 sick parts
+
+PROBLEM 1, alarms: 34
+  probable cause: orders-db
+  also affected:  checkout, mail, payments, web
+
+## step 21: nobody watches the database
+$ uv run find_cause.py alarms.csv map-no-database.csv
+34 alarms, 5 sick parts
+
+PROBLEM 1, alarms: 1
+  probable cause: orders-db
+  no link on the map
+
+PROBLEM 2, alarms: 29
+  probable cause: payments
+  also affected:  checkout, web
+
+PROBLEM 3, alarms: 4
+  probable cause: mail
+  no link on the map
+
+## step 9: an old and a new program
+$ docker run --rm --name old-new -v "$PWD":/lab python:3.13-slim bash /lab/old-and-new.sh
+old: 0
+new: 4

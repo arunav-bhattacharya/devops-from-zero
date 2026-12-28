@@ -1,0 +1,15 @@
+// Two queries for a notebook in the Playground of Dynatrace.
+// Run one query at a time. They come from the documented field names.
+// We have not run them, because the Playground needs a sign-up.
+
+// 1. The problems of the last seven days, the newest first
+fetch dt.davis.problems, from:now() - 7d
+| filter not(dt.davis.is_duplicate)
+| fields event.start, display_id, event.name, root_cause.smartscape_entity
+| sort event.start desc
+| limit 20
+
+// 2. Who calls whom: the links between services
+smartscapeEdges "calls"
+| filter source_type == "SERVICE" and target_type == "SERVICE"
+| limit 20
