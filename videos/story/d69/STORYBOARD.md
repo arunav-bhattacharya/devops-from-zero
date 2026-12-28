@@ -28,34 +28,34 @@
 |---|---|---|---|
 | 1 | Three hundred alarms in four minutes |  | 43 s |
 | 2 | One box for twenty-four servers |  | 40 s |
-| 3 | Why the important alarm came late |  | 35 s |
+| 3 | Why the important alarm came late |  | 38 s |
 | 4 | What is an alarm storm? |  | 34 s |
 | 5 | Each flat calls the caretaker | House | 27 s |
 | 6 | The call that does not belong | House | 25 s |
 | 7 | What is an incident? |  | 28 s |
-| 8 | Seven alarms stayed |  | 37 s |
+| 8 | Seven alarms stayed |  | 38 s |
 | 9 | Ten alarms on one screen |  | 34 s |
-| 10 | The answers of a person |  | 32 s |
-| 11 | The first rule: near in time |  | 33 s |
-| 12 | Ten alarms, one group |  | 28 s |
+| 10 | The answers of a person |  | 35 s |
+| 11 | The first rule: near in time |  | 40 s |
+| 12 | Ten alarms, one group |  | 34 s |
 | 13 | What is a hidden alarm? |  | 34 s |
 | 14 | The full night by time |  | 29 s |
 | 15 | The second rule: the same place |  | 32 s |
-| 16 | The same time and the same place |  | 34 s |
+| 16 | The same time and the same place |  | 35 s |
 | 17 | What is a split alarm? |  | 35 s |
 | 18 | The full night by time and place |  | 27 s |
 | 19 | The third rule: equal words |  | 30 s |
-| 20 | Is one half enough? |  | 29 s |
-| 21 | Two limits, two results |  | 34 s |
+| 20 | Is one half enough? |  | 30 s |
+| 21 | Two limits, two results |  | 41 s |
 | 22 | Which alarm do you read first? |  | 34 s |
 | 23 | A test with a different night |  | 34 s |
-| 24 | The rules do not fit each fault |  | 34 s |
+| 24 | The rules do not fit each fault |  | 37 s |
 | 25 | What is AIOps? |  | 37 s |
-| 26 | When is a simpler thing enough? |  | 34 s |
-| 27 | Dos and don’ts |  | 39 s |
-| 28 | The night again, and your turn |  | 35 s |
+| 26 | When is a simpler thing enough? |  | 37 s |
+| 27 | Dos and don’ts |  | 40 s |
+| 28 | The night again, and your turn |  | 36 s |
 
-Total: about 15:27.
+Total: about 16:04.
 
 ### 1. Three hundred alarms in four minutes
 
@@ -87,10 +87,10 @@ Total: about 15:27.
 **Picture:** At the left a watch program: a card with an eye and the name “monitoring”. At the right the rack of step 2 with its red box. At “are you there” a question goes from the card to one server; before the fault, an answer comes back, green. At “twenty to two” the clock says 01:40:00 and the box dies: all questions stop at the box. Then two rows on one line of time from 01:40:00 to 01:42:40. Upper row “servers: every 15 seconds”: at “fifteen” 24 small bells come between 01:40:02 and 01:40:17. Lower row “network box: every minute”: at “three missed answers” three crosses at 01:40:32, 01:41:32 and 01:42:32, and only at the third one a bell. At “one hundred and eighty-seven” this bell gets the number 187.
 
 1. A program watches the shop. It asks each server again and again: are you there?
-2. When no answer comes, the program sends an alarm.
+2. When no answer comes, the program sends an alarm. For a server, one missed answer is enough.
 3. It asks the servers every fifteen seconds. So the first twenty-four alarms came almost at once.
 4. It asks the network box only one time in a minute, and it waits for three missed answers.
-5. Why three? One lost answer can be chance, and nobody must get up for that.
+5. Each check has its own number. Here it is three, because one lost answer can be chance.
 6. So the alarm of the box came after two and a half minutes.
 7. It was alarm number one hundred and eighty-seven.
 
@@ -142,7 +142,7 @@ Total: about 15:27.
 1. At twenty past two, Max finds the dead box. Later in the night, a new one is in the rack.
 2. Two hundred and ninety-three alarms go away. So the box was their cause.
 3. But seven alarms stay, and Max did not see them in the storm.
-4. Six come from the mail servers: the certificate is too old.
+4. Six come from the servers that send the emails: the certificate is too old.
 5. A certificate is a small file that proves the name of a server, and it has an end date.
 6. The last one comes from the payment check: the bank does not answer.
 7. So in the same four minutes, three different things were broken.
@@ -166,19 +166,20 @@ Total: about 15:27.
 2. Seven alarms belong to the box, two to the certificate, and one to the bank.
 3. So the correct result for these ten alarms is three groups.
 4. He saves the causes in a second file. The rules of the script must not see this file.
-5. It is like the paper with the answers of a teacher.
+5. It is like the paper with the answers of a teacher: if you see it, a good result proves nothing.
 6. The script makes its groups first. Then this file shows which alarms are in the wrong place.
 
 ### 11. The first rule: near in time
 
-**Picture:** A line of time. Three bells come on it, each at its word: 10:00:00, 10:00:20, 10:05:00. Between the first two “20 seconds”, green; between the second and the third “280 seconds”. At “same group” one frame closes around the first two; at “new group” a second frame comes around the third one. At “sixty” the rule stands under the line, large: “less than 60 seconds after the last one: same group”. The small note “Example times”.
+**Picture:** A line of time. Three bells come on it, each at its word: 10:00:00, 10:00:20, 10:05:00. Between the first two “20 seconds”, green; between the second and the third “280 seconds”. At “same group” one frame closes around the first two; at “new group” a second frame comes around the third one. At “sixty” the rule stands over the line, large: “less than 60 seconds after the last one: same group”. At the last sentence a card: “In one minute, each check asks at least one time”. The small note “Example times”.
 
 1. Now the rules. What can a script see, when it reads two alarms? First, their times.
 2. One fault makes many alarms, and they come shortly one after the other.
 3. Take three alarms: one at ten o'clock, one twenty seconds later, and one at five past ten.
 4. The first two are near in time, so they go into the same group.
 5. The third one comes much later, so it starts a new group.
-6. Max needs a limit for near. He takes sixty seconds after the last alarm of the group.
+6. How near? Max sets a limit: less than sixty seconds after the last alarm of the group.
+7. Why sixty? In one minute, each check asks at least one time, so each one can see the fault.
 
 ### 12. Ten alarms, one group
 
@@ -189,6 +190,7 @@ Total: about 15:27.
 3. The longest pause between two of these alarms is forty seconds. So no new group begins.
 4. The answer is one group with ten alarms. One line is easy to read.
 5. But Max knows the causes, and three of the ten do not belong to the box.
+6. The last line of the output counts this, in three words. The next steps explain them.
 
 ### 13. What is a hidden alarm?
 
@@ -198,7 +200,7 @@ Total: about 15:27.
 2. The certificates and the bank stand in the same group, but nobody looks for them.
 3. This is a hidden alarm: it stands in a group where most alarms have a different cause.
 4. It is the lamp on the paper of the broken pipe.
-5. The script compares its group with the answers of Max, and counts: three alarms are hidden.
+5. The script compares its group with the answers of Max, and counts: three hidden, seven right.
 6. This mistake is dangerous. You repair the box and go home, and the second fault stays.
 
 ### 14. The full night by time
@@ -227,11 +229,11 @@ Total: about 15:27.
 
 **Picture:** The terminal, empty: python3 group.py ten.csv --by time,place, and its lines (notes): five groups. At the right the ten dots of step 12 go into frames: at “rack seven” five dots in the frame “rack-7”, at “rack two” two dots in the frame “rack-2”; three dots stand alone. At “names rack seven itself” the line “network box rack-7 does not answer” gets a blue mark. At “nothing is hidden” the words “hidden: 0” get green. At the last sentence “5” and “7” stand beside each other with a question mark.
 
-1. Now an alarm joins a group only when the time and the place are the same.
+1. Now an alarm joins a group only when it is near in time and has the same place.
 2. Four alarms name servers in rack seven, so they go together.
 3. The alarm of the box names rack seven itself, so it joins them.
 4. The two certificates come from mail servers in rack two, and they get a group of their own.
-5. The bank stands alone. So nothing is hidden now, and nobody can miss the second fault.
+5. The bank has no rack, so it stands alone. Nothing is hidden, and nobody can miss the second fault.
 6. But the group of the box has five alarms, and Max found seven. Where are the other two?
 
 ### 17. What is a split alarm?
@@ -273,19 +275,20 @@ Total: about 15:27.
 1. Now compare a page check with the alarm of the bank: payment check, bank does not answer.
 2. Four words are in both: check, does, not, answer. All together, there are eight words.
 3. Four divided by eight is one half. The texts are similar, but the causes are different.
-4. So the script needs a limit. From which likeness does an alarm join a group?
+4. The script needs a limit: how similar must an alarm be to one alarm of a group, to join it?
 5. Is one half enough, or must the limit be higher? Max tries both, and counts.
 
 ### 21. Two limits, two results
 
-**Picture:** The terminal, empty: python3 group.py --by time,place,words --like 0.5 and its lines (notes): 4 groups, hidden: 1, split: 21. At “bank” a page of the group of 21 opens at the right: twenty page checks, and between them the bank with a red mark. Then the old lines go away, and typed: python3 group.py --by time,place,words --like 0.6, with its lines: 5 groups, hidden: 0. At “alone again” the line “1  payment check: bank does not answer” gets a green mark. At “too few orders” the last single line gets a yellow mark.
+**Picture:** The terminal, empty: python3 group.py --by time,place,words --like 0.5 and its lines (notes): 4 groups, hidden: 1, split: 21. At “bank” a page of the group of 21 opens at the right: twenty page checks, and between them the bank with a red mark. Then the old lines go away, and typed: python3 group.py --by time,place,words --like 0.6, with its lines: 5 groups, hidden: 0. At “alone again” the line “1  payment check: bank does not answer” gets a green mark. At “too few orders” the last single line gets a mark, and a card says why the box is its cause: no page, no order.
 
 1. The script uses this rule only for an alarm with no place. First, the limit is one half.
 2. Now the night has four groups. But one alarm is hidden: the bank stands with the page checks.
 3. With the limit zero point six, the bank stands alone again, and nobody can miss it.
 4. These are five groups, and nothing is hidden.
-5. Twenty-one alarms are still split: the page checks, and one alarm about too few orders.
-6. Max accepts this. He reads five lines in place of three hundred, and each fault has its line.
+5. Twenty-one alarms are still split, so not in the group of the box: the page checks and one more.
+6. This one says: too few orders. Customers cannot buy, because the pages do not open.
+7. Max accepts this. He reads five lines in place of three hundred, and each fault has its line.
 
 ### 22. Which alarm do you read first?
 
@@ -293,7 +296,7 @@ Total: about 15:27.
 
 1. The first group has two hundred and seventy-two alarms. Which one does the script show?
 2. The first in time says: web seventeen does not answer. This one sent Max to the wrong place.
-3. So the script looks for an alarm that names the place itself, and not a server in it.
+3. A fault of the place explains all its servers. So the script looks for an alarm that names it.
 4. It finds one: network box rack seven does not answer.
 5. In the storm, this was number one hundred and eighty-seven. Now it is the first line.
 6. It is a good guess, not a proof. Max must still look at the box.
@@ -306,18 +309,18 @@ Total: about 15:27.
 2. So the good result is no surprise. It is a test where he knew the questions before.
 3. He takes the alarms of a second night, which he did not use for the rules: ninety-six alarms.
 4. In that night, the name server was dead. This machine gives the address for each name.
-5. All machines ask it, in six racks. Without it, no program finds another one.
+5. The machines in six racks ask it. Without it, no program finds another one.
 6. And in the same minutes, one server had a broken disk.
 
 ### 24. The rules do not fit each fault
 
-**Picture:** The terminal, empty: python3 group.py night2.csv --by time,place,words, and its eight lines (notes). At “six groups” six frames, one for each rack, all with the same colour inside; at “one fault” a line joins them to dns-1. At “hidden” the two alarms of app-9 in the frame of rack-4 get a red mark. At “eighteen” the words “right: 18” get a red mark, with “of 96”. At “not in one rack” the list places.csv comes, and beside it the empty line “who needs whom?”. At the last sentence a card with two rows: “fault of a rack: good”, “fault of a shared service: bad”.
+**Picture:** The terminal, empty: python3 group.py night2.csv --by time,place,words, and its eight lines (notes). At “six groups” six frames, one for each rack, all with the same colour inside; at “one fault” a line joins them to dns-1. At “largest” the frame of rack-4 lights up, and at “hidden” the two alarms of app-9 in it get a red mark. At “seventy-six” the number of the split alarms comes. At “eighteen” the words “right: 18” get a red mark, with “of 96”. At “not in one rack” the list places.csv comes, and beside it the empty line “who needs whom?”. At the last sentence a card with two rows: “fault of a rack: good”, “fault of a shared service: bad”.
 
 1. The script makes six groups, one for each rack. But the name server was one fault, not six.
-2. Seventy-six alarms are split, and the two alarms of the broken disk are hidden.
-3. Only eighteen of the ninety-six are in the right place.
+2. The largest group counts as the main one. Two alarms in it are hidden: the broken disk.
+3. The seventy-six in the other groups are split. So only eighteen of the ninety-six are right.
 4. Why? The rule asks which rack is broken, and this fault was not in one rack.
-5. All machines need the name server, and the list of Max does not say this.
+5. These machines all need the name server, and the list of Max does not say this.
 6. Max writes this result down too. Now the team knows when it can trust the script, and when not.
 
 ### 25. What is AIOps?
@@ -337,9 +340,9 @@ Total: about 15:27.
 **Picture:** Three cases from top to bottom, each with its answer at the right. “10 alarms in a night”: a person reads them, green. “Each alarm has a label for its rack”: at “label” a bell with “rack=rack-7”, then the sign of Alertmanager and one envelope “rack-7: 272 alarms”; at “mute” the bells of the servers get grey while the bell of the box rings. “Many tools, many teams”: a finished product as an empty window with three words: time, place, words. At the last sentence two questions under it: “How many hidden?”, “How many split?”.
 
 1. With ten alarms in a night, read all of them. You need no script.
-2. Alertmanager, the program that sends the messages, can group alarms by a label.
+2. Alertmanager sends the messages. It can group alarms by a label: a name and a value on the alarm.
 3. So if each alarm has a label with its rack, this is enough for the second rule.
-4. It can also mute alarms: when the box is dead, its servers send no message.
+4. It can also mute: while the box has an alarm, the alarms of its servers send no new message.
 5. With many tools and many teams, a finished product helps. It uses the same ideas.
 6. Ask it the two questions of Max: how many alarms are hidden, and how many are split?
 
@@ -352,14 +355,14 @@ Total: about 15:27.
 3. Count the hidden alarms first, because a hidden alarm can be a second fault.
 4. Keep the list of places new. When a server moves, an old list puts it into the wrong group.
 5. Do not delete an alarm because it is in a group. You need it when the group is wrong.
-6. Do not test the rules only with the night that you made them for.
+6. Do not test the rules only with the night that you made them for: they fit it already.
 7. Do not say that one thing caused another, only because both came at the same time.
 
 ### 28. The night again, and your turn
 
 **Picture:** Max at his desk again, 01:40. The phone, now with groups. At “after two and a half minutes” the clock says 01:42, and the first line, large and green, is “network box rack-7 does not answer”, with no number yet. At “own lines” the clock says 01:44, the first line gets its number 272, and the next lines come: “page check: /login does not answer” 20, “mail-1: certificate is too old” 6, “payment check: bank does not answer” 1, “too few orders in the last minute” 1. Then the row of dominoes of the opening in its green frame, small. Below, two steps for the viewer: “1. Take the busiest ten minutes of your alarms” and “2. Write the place behind each one”.
 
-1. Look at the night of Max one more time. At twenty to two, the storm comes.
+1. At twenty to two, the storm comes again. Now the script groups each alarm of Max as it comes.
 2. After two and a half minutes, the first line on his phone names the network box.
 3. So Max looks at one box, and not at twenty-four healthy servers.
 4. And the certificate and the bank have their own lines, so nobody forgets them.

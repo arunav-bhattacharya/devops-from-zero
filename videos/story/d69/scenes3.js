@@ -44,7 +44,7 @@
     s += small(310, Y - 34, '20 s', { on: 4, wait: '@near' }, 'middle', '#1F5B3E') + part('<path class="own" d="M' + 262 + ',' + (Y - 22) + ' H' + 358 + '" stroke="#3F8F5F" stroke-width="4" stroke-linecap="round"/>', KP({ on: 4, now: [], wait: '@near' }));
     s += part('<path class="own" d="M478,' + (Y - 64) + ' H882" stroke="' + BLUE + '" stroke-width="3.4" stroke-linecap="round"/>' + text(680, Y - 78, '280 seconds: much later', { a: 'middle', s: 'font-size:23px;font-weight:650' }), KP({ on: 5, now: [], wait: '@later' }));
     s += part(A.hl(96, 104, 1088, 100, 20) + '<g class="own"><rect x="96" y="104" width="1088" height="100" rx="16" fill="#E4EDFB" stroke="#4F7FCB" stroke-width="2.4"/></g>' + text(640, 166, 'Less than 60 seconds after the last one: the same group', { a: 'middle', s: 'font-size:32px;font-weight:650' }), KP({ on: 6, now: ['6@sixty'], wait: '@limit' }));
-    s += D(96, 544, 520, '20 is less than 60', 'The same group', 6, '@sixty', 'good') + D(664, 544, 520, '280 is more than 60', 'A new group', 6, '@seconds', 'blue');
+    s += D(96, 544, 520, '20 is less than 60', 'The same group', 6, '@sixty', 'good', { off: 7 }) + D(664, 544, 520, '280 is more than 60', 'A new group', 6, '@seconds', 'blue', { off: 7 }) + D(96, 544, 1088, 'Why 60 seconds?', 'In one minute, each check asks at least one time', 7, 0, '', { icon: 'schedule', w2: '@minute' });
     return { s: s, dy: 0 };
   };
 
@@ -58,12 +58,12 @@
     s += small(CX + 480, 112, 'Colour: the true cause, only for you', { on: 0 }, 'end', '#5F6F8C');
     s += A.column('p12c', CX, CY, function (i) { return { on: 0, now: A.TEN[i][2] === 'box' ? [] : ['5@three'] }; }, { edge: { on: 0 } });
     s += TT.box(5) + t.typ('c12a', TX + 12, TT.y(0), TW - 24, '$ python3 group.py ten.csv \\', { on: 1, now: [], wait: 0 }, L(1, '@writes', 0), 44) + t.typ('c12b', TX + 12, TT.y(1), TW - 24, '    --by time', { on: 1, now: ['2@option'], wait: 0 }, L(1, '@gives', 0), 46);
-    s += TT.line(2, '  10  web-17 does not answer', { on: 4, now: ['4@ten'], wait: 0 }) + TT.line(3, '1 group', { on: 4, now: ['4@one'], wait: '@one' }) + TT.line(4, 'hidden: 3, split: 0, right: 7', { on: 5, now: ['5@three'], wait: '@three' });
+    s += TT.line(2, '  10  web-17 does not answer', { on: 4, now: ['4@ten'], wait: 0 }) + TT.line(3, '1 group', { on: 4, now: ['4@one'], wait: '@one' }) + TT.line(4, 'hidden: 3, split: 0, right: 7', { on: 5, now: ['5@three', '6@line'], wait: '@three' });
     s += D(TX, 382, TW, 'The option by', 'The rules: here, only the time', 2, '@option', '', { w2: '@rules', off: 4 });
     s += part('<path class="own" d="M' + (CX + 456) + ',' + (CY + 66) + ' v40" stroke="' + BLUE + '" stroke-width="4" stroke-linecap="round"/>', KP({ on: 3, off: 5, now: [], wait: '@longest' })) + A.pill(CX + 384, CY + 47, '40 s', '', { on: 3, off: 5, wait: '@forty' });
     s += D(TX, 496, TW, 'The longest pause: 40 seconds', 'Less than 60, so no new group', 3, '@longest', '', { w2: '@new', off: 5 });
     s += D(TX, 382, TW, 'Ten alarms, one line', 'Easy to read', 4, '@easy', '', {}) + D(TX, 496, TW, 'Three do not belong to the box', 'Two certificates and the bank', 5, '@three', 'bad', { w2: '@not' });
-    return k.typed({ s: s, dy: 0 , go: A.ev(5, function (n, mv) { A.move('p12c', false, A.zero, A.zero); }) }, 5);
+    return k.typed({ s: s, dy: 0 , go: A.ev(6, function (n, mv) { A.move('p12c', false, A.zero, A.zero); }) }, 6);
   };
 
   S[13] = function () {

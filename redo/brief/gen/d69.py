@@ -40,6 +40,8 @@ Four things in the shop can send an alarm in this night:
 
 A rack is a tall cupboard for servers. The network box at its top connects these servers with all others. Its usual name is *switch*.
 
+Each check has its own number of answers that it can miss. For the network box, somebody chose three, because one lost answer can be chance.
+
 Look at the last line of the table. The most patient check belongs to the most important thing. So the alarm that names the cause comes after most of the others."""
 
 S1 = """Write down the cause of an alarm only when you know it. The repair gives you the proof: repair one thing, and look which alarms go away.
@@ -67,7 +69,7 @@ Which ten lines do you take? Not the first ten, because they all look the same. 
 With the two files, a script can count. It looks at each group and takes the cause that most of its alarms have. Then each alarm gets one of three marks:
 
 - Hidden: it stands in a group where most alarms have a different cause.
-- Split: it has the same cause as a group, but it stands outside of it.
+- Split: it has the same cause as a group, but it stands outside of it. When a cause has more than one group, the largest one counts as its group.
 - Right: all others.
 
 These words are names of this lesson. The documentation of PagerDuty says *overgrouping* when an alarm lands in a group where it does not belong."""
@@ -78,7 +80,7 @@ S3 = """The first rule needs only the time. An alarm joins a group when the last
 """ + part("def find(", "    if \"place\" in a.by and").replace("    \"\"\"Gives the group that fits to this alarm, or None.\"\"\"\n", '    """Gives the group that fits to this alarm, or None."""\n') + """
 ```
 
-`g[-1]` is the last alarm of a group, and `["at"]` is its time in seconds. `a.gap` is the limit, 60. Change it with `--gap`.
+`g[-1]` is the last alarm of a group, and `["at"]` is its time in seconds. `a.gap` is the limit, 60. Change it with `--gap`. Why 60? In one minute, each check of the shop asks at least one time, so each one can see the fault.
 
 What does a different limit do with the ten alarms?
 
@@ -113,7 +115,7 @@ The list is the weak point. In the box, you use an old list. In it, three mail s
 
 So do not write such a list by hand for a real system. Make it each night from a source that is always new. This can be the files of Terraform or Ansible, or the labels of Kubernetes.
 
-The SRE book of Google gives the same warning. Its teams have few rules that depend on such a map of parts, because their systems change all the time."""
+SRE means site reliability engineering: the work that keeps large services running. The SRE book of Google gives the same warning. Its teams have few rules that depend on such a map of parts, because their systems change all the time."""
 
 S5 = """The third rule helps an alarm that names no place. It compares words:
 
@@ -121,7 +123,7 @@ S5 = """The third rule helps an alarm that names no place. It compares words:
 """ + fn("like") + """
 ```
 
-`one` and `two` are the words of two texts, each word one time. `&` gives the words that are in both, and `|` gives all words. The usual name of this number is the Jaccard index.
+`one` and `two` are the words of two texts, each word one time. `&` gives the words that are in both, and `|` gives all words. The usual name of this number is the Jaccard index. A group has many alarms, so the script compares the new alarm with each one, and the best number counts.
 
 | Compared with `page check: /cart does not answer` | In both | All | Likeness |
 |---|---|---|---|
@@ -140,6 +142,8 @@ Which limit is right? Count, with the alarms of the night:
 
 Look at the first line. It has the most alarms in the right place, and it is not the best one. It hides the alarm of the bank. One hidden fault is worse than twenty more lines, so Max takes 0.6.
 
+Why are 21 alarms split with 0.6? Their cause is the box, but they do not stand in its group. 20 are the page checks. The last one is `too few orders in the last minute`: customers cannot buy, because the pages do not open.
+
 Words are a weak proof. Two texts can be almost equal because the same person wrote them. So the script asks for the place first."""
 
 S6 = """Test the rules with a night that you did not use to make them. Do not change them before you write the result down.
@@ -151,6 +155,8 @@ In the second night, `night2.csv`, the name server `dns-1` is dead. The programs
 | Time | 1 group, 7 hidden, 0 split | 1 group, 2 hidden, 0 split |
 | Time, place, words | 5 groups, 0 hidden, 21 split | 6 groups, 2 hidden, 76 split |
 | Time and words, no place | 11 groups, 0 hidden, 157 split | 7 groups, 0 hidden, 28 split |
+
+How does the script count the second line for the second night? The cause `name server` has six groups. The largest one is rack-4 with 20 alarms: 18 are right, and the 2 of the broken disk are hidden. The other five groups have 76 alarms, and all of them are split.
 
 The rule of the place is good for a fault that stays in one place. It is bad for a service that all places use.
 
@@ -185,6 +191,8 @@ Alertmanager is the program from the lesson [Alarms with Prometheus and Alertman
 
 `group_by` makes one message for each rack. `inhibit_rules` mutes: when the alarm `NetworkBoxDown` is there, all other alarms with the same rack send no message. We gave Alertmanager 24 alarms of rack-7, one of rack-2, and then the alarm of the box. It muted the 24, and the alarm of rack-2 stayed.
 
+The rule begins only when the alarm of the box is there. In the night of Max, this is after two and a half minutes, so the first messages about the servers are out already.
+
 A muted alarm is not deleted, but nobody gets a message. So a second fault in the same rack is hidden until the box works again.
 
 The products use the same three ideas. This is from their documentation, not from a test:
@@ -206,7 +214,7 @@ def step(title, minutes, steps, expect, src):
 T0 = step("Look at the storm", 4,
     ["Open the folder `labs/alarm-storm` in the terminal. Run the first line of the box. It counts the alarms.",
      "Run the second line. It shows the first 20 alarms. Look for a server that comes two times.",
-     "Run the third line. It counts the alarms of each minute.",
+     "Run the third line. `cut -c1-5` keeps the first five characters of each line: the hour and the minute. Then `uniq -c` counts the alarms of each minute.",
      "Run the last line. The option `-n` of `grep` shows the number of the line."],
     "300 alarms, and 20 different servers in the first 20 lines. Each of the four minutes has 63 to 84 alarms. The alarm of the box is line 187, at `01:42:32`.",
     "wc -l alarms.csv\nhead -n 20 alarms.csv\ncut -c1-5 alarms.csv | sort | uniq -c\ngrep -n \"network box\" alarms.csv")
@@ -232,7 +240,7 @@ T3 = step("One rule, three limits", 4,
 T4 = step("A good list and an old list", 5,
     ["Run the first line of the box, and look for the two split alarms.",
      "Run the second line for the full night.",
-     "Run the third line. It makes an old list: here, `mail-1` to `mail-3` stand in rack-7.",
+     "Run the third line. `sed` copies the list and changes some words: in the old list, `mail-1` to `mail-3` stand in rack-7.",
      "Run the last line with the old list. Compare the numbers of hidden alarms."],
     "`hidden: 0, split: 2`, then `hidden: 0, split: 21`. With the old list: `hidden: 3, split: 21`. The first group grows from 272 to 275, and no error comes.",
     "python3 group.py ten.csv --by time,place\npython3 group.py --by time,place\nsed -E 's/^(mail-[123]),rack-2/\\1,rack-7/' places.csv > old-places.csv\npython3 group.py --by time,place --places old-places.csv")
@@ -262,11 +270,11 @@ SECTIONS = [
     {"h": "Three hundred alarms", "steps": [1, 4], "still": "4.96", "body": S0, "try": T0, "no_figure": "Four checks with the same properties are a table.",
      "q": "Why does the alarm that names the cause come so late?",
      "next": "How do you know which alarms belong to one cause?",
-     "refs": [doc("SRE book: Monitoring distributed systems", SRE)]},
+     "refs": [doc("Google: Monitoring distributed systems", SRE)]},
     {"h": "One cause, many alarms", "steps": [5, 8], "still": "8.96", "body": S1, "try": T1, "no_figure": "Three repairs with the same two numbers are a table.",
      "q": "How do you know which alarms belong to one cause?",
      "next": "How do you check a script that makes groups?",
-     "refs": [doc("SRE book: Monitoring distributed systems", SRE)]},
+     "refs": [doc("Google: Monitoring distributed systems", SRE)]},
     {"h": "The true causes by hand", "steps": [9, 10], "still": "10.96", "body": S2, "try": T2, "no_figure": FILM,
      "q": "How do you check a script that makes groups?",
      "next": "What can a script see in the time of an alarm?",
@@ -325,7 +333,7 @@ L = {
             {"say": "With the limit 0.5, the ten alarms make 3 groups. The second one has three alarms.",
              "code": "$ python3 group.py ten.csv --by time,place,words --like 0.5\n   5  network box rack-7 does not answer\n   3  page check: /cart does not answer\n   2  mail-1: certificate is too old\n3 groups\nhidden: 1, split: 2, right: 7", "lang": "text"},
             {"say": "First, name the alarms of this group and their true causes.",
-             "code": "box   page check: /cart does not answer\nbox   page check: /search does not answer\nbank  payment check: bank does not answer", "lang": "text"},
+             "code": "box   page check: /cart\nbox   page check: /search\nbank  payment check: bank", "lang": "text"},
             {"say": "Most alarms of the group have the cause `box`. So the bank is hidden: 1."},
             {"say": "The cause `box` has a larger group already, with five alarms. So the two page checks are split: 2."},
             {"say": "All others are right: 10 minus 1 minus 2 is 7. The last line of the script says the same."},
