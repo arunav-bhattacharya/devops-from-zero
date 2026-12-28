@@ -1,0 +1,54 @@
+# Both versions, with one folder that stays: the claim invoice-files.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: invoices
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: invoices }
+  template:
+    metadata:
+      labels: { app: invoices }
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+        - name: invoices
+          image: invoices:1.0
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8000 }
+            periodSeconds: 2
+          volumeMounts:
+            - name: files
+              mountPath: /invoices
+      volumes:
+        - name: files
+          persistentVolumeClaim:
+            claimName: invoice-files
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: invoices-new
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: invoices-new }
+  template:
+    metadata:
+      labels: { app: invoices-new }
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+        - name: invoices
+          image: invoices:1.1
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8000 }
+            periodSeconds: 2
+          volumeMounts:
+            - name: files
+              mountPath: /invoices
+      volumes:
+        - name: files
+          persistentVolumeClaim:
+            claimName: invoice-files

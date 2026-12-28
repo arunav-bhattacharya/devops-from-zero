@@ -1,0 +1,30 @@
+# The new version 1.1 beside the old one, with a Service of its own.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: invoices-new
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: invoices-new }
+  template:
+    metadata:
+      labels: { app: invoices-new }
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+        - name: invoices
+          image: invoices:1.1
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8000 }
+            periodSeconds: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: invoices-new
+spec:
+  selector: { app: invoices-new }
+  ports:
+    - port: 80
+      targetPort: 8000

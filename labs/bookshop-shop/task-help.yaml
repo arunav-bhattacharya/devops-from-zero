@@ -1,0 +1,39 @@
+# The task of the lesson "One door for all apps": the help pages, their Service and their route.
+# Two lines of the route are wrong, and the page stands in the container.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: help
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: help }
+  template:
+    metadata:
+      labels: { app: help }
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.28
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: help
+spec:
+  selector: { app: help }
+  ports:
+    - port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: help
+spec:
+  parentRefs:
+    - name: bookshop-door
+  hostnames: ["help.bookshop.example"]
+  rules:
+    - backendRefs:
+        - name: help
+          port: 8080

@@ -1,0 +1,27 @@
+# Who builds the door, and how: Envoy Gateway, with two copies of the proxy.
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: envoy
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+  parametersRef:
+    group: gateway.envoyproxy.io
+    kind: EnvoyProxy
+    name: two-copies
+    namespace: default
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: two-copies
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyDeployment:
+        name: bookshop-door
+        replicas: 2
+      envoyService:
+        name: bookshop-door
+        type: ClusterIP # only for a cluster on a laptop: a cloud uses LoadBalancer

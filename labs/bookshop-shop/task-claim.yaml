@@ -1,0 +1,27 @@
+# The worked example: a claim that never gets its disk, and a Pod that waits for it.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: reviews
+spec:
+  storageClassName: fast
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: reviews
+spec:
+  containers:
+    - name: app
+      image: nginx:1.28
+      volumeMounts:
+        - name: files
+          mountPath: /reviews
+  volumes:
+    - name: files
+      persistentVolumeClaim:
+        claimName: reviews
