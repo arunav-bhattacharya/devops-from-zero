@@ -64,7 +64,7 @@ Total: about 10:50.
 
 **Picture:** Ines and her laptop at the left, the terminal at the right, folder nailbox. At "libraries" in sentence 2 three small packets with the names pillow, reportlab, stripe, and in sentence 3 their jobs: photos, invoices, payments. At "builds" the end of the output of the first build comes: the four numbered lines [1/4] to [4/4], each with its time at the right edge. At "copy" in sentence 5 the line COPY is marked, at "install" in sentence 6 the line RUN pip install is marked in red. In sentence 7 the bar of this line grows: a long list of packets for the large shop, "Example: more than 10 minutes".
 
-1. Ines works alone on Nailbox, a small online shop for tools.
+1. Ines works on Nailbox, a small online shop for tools.
 2. To find the reason, she makes a small copy of the shop, with only three libraries.
 3. A library is finished code of other people: here for photos, for invoices and for payments.
 4. She builds the small copy, and reads the output. Each line has its time at the end.
@@ -228,7 +228,7 @@ Total: about 10:50.
 2. Ines wants a new library, qrcode. It draws square codes that a phone can read.
 3. She writes it into the list, and builds.
 4. The list is new, so the install runs again, and the new library goes in.
-5. This wait is correct. And it comes some times in a month, not twenty times each day.
+5. This wait is correct. And it comes a few times in a month, not twenty times each day.
 
 ### 18. What must stay out
 

@@ -31,7 +31,7 @@
 | 5 | What is a layer? |  | 40 s |
 | 6 | She looks at the layers |  | 37 s |
 | 7 | A deleted file stays in the image |  | 37 s |
-| 8 | Two images share their layers |  | 34 s |
+| 8 | Two images share their layers |  | 37 s |
 | 9 | What is a tag? |  | 32 s |
 | 10 | A small registry on her laptop |  | 35 s |
 | 11 | The label moves |  | 34 s |
@@ -48,7 +48,7 @@
 | 22 | One price for Alice |  | 31 s |
 | 23 | Your turn |  | 28 s |
 
-Total: about 13:07.
+Total: about 13:10.
 
 ### 1. 79 euros, then 89
 
@@ -70,7 +70,7 @@ Total: about 13:07.
 1. Nina is the developer of Nailbox.
 2. The price does not come from a database. It is a rule in the code.
 3. The drill has a list price of ninety-nine euros, and the offer was twenty euros less.
-4. On Thursday, the offer became smaller: ten euros less. So Nina built a new image with that name.
+4. On Thursday, the offer became smaller: ten euros. So Nina built a new image with the same name.
 5. She started the shop again on server one, and also on a new server, server two.
 6. Now she asks both servers which image they run, and the name is the same: nailbox, latest.
 7. Then she asks both for the price: seventy-nine on server one, and eighty-nine on server two.
@@ -127,7 +127,7 @@ Total: about 13:07.
 **Picture:** The stack grows by two layers: photos.zip, 20 MB (large, lilac) at "twenty", then a thin one: rm photos.zip at "deletes". Left the terminal: docker run --rm nailbox:photos ls, then "app.py" and "price.py", green tick at "gone". Then docker history nailbox:photos with the lines RUN rm photos.zip 0B and COPY photos.zip 20MB; the 20MB gets a red mark at "still". At "hides" the thin layer throws a cover over photos.zip, but the layer stays in the stack. At "each server" the full stack goes to the two racks. At "password" a key lies in the layer below the cover, red.
 
 1. Layers have one surprise. Last month, Nina copied twenty megabytes of photos into an image.
-2. She did not need it, so she added one more step that deletes it.
+2. She did not need this file, so she added one more step that deletes it.
 3. In the container, the file is gone. She sees only the shop and the price rule.
 4. But docker history still shows the layer with twenty megabytes.
 5. The new step cannot change the layer below it. It only hides the file.
@@ -143,8 +143,8 @@ Total: about 13:07.
 3. Six of them are the same. Only the layer with the price rule is different.
 4. Docker keeps a layer only one time, also when two images use it.
 5. And when an image goes to a server, only the missing layers travel.
-6. The full image is almost forty-five megabytes on its way.
-7. The new price rule is only two hundred and nineteen bytes.
+6. On its way, each layer is compressed, so the full image has almost forty-five megabytes.
+7. The layer with the new price rule has only two hundred and nineteen bytes.
 
 ### 9. What is a tag?
 

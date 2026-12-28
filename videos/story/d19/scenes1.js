@@ -1,17 +1,22 @@
 /* Steps 2 to 4: the small copy of the shop and its slow line, then the comparison: the suitcase with the shirts at the bottom, and the same suitcase with the shirts on top. The lines of the terminal are from redo/brief/runs/d19/film2.log. */
 (function () {
+  // a lone dot with a line under it looks like another sign, and the dot of docker build is important here
+  Object.keys(KIT.LINES).forEach(function (q) { KIT.LINES[q] = KIT.LINES[q].replace(' text-decoration="underline">.</tspan>', '>.</tspan>'); });
   var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, each = k.each, Q = PRO.Q, F = 2.36, HT = k.HT19;
 
   S[2] = function () {
     k.dir = 'nailbox';
-    var s = '', X = 452, W = 732, T = k.tt(X, 96, W, 236, 'Terminal', 0, 36, 72), LW = 332, i;
-    s += t.who('cu3', 156, 208, 1.3, { on: 0, now: ['1@ines', '2@she'] }, {}, 0) + part(text(232, 150, 'Ines', { s: 'font-size:28px;font-weight:700' }) + text(232, 184, 'She works alone', { c: 'k' }), KP({ on: 0, now: ['1@alone'] }));
+    var s = '', X = 452, W = 732, T = k.tt(X, 96, W, 246, 'Terminal', { on: 4, wait: 0 }, 35, 71), LW = 332, i;
+    s += t.who('cu3', 156, 208, 1.3, { on: 0, now: ['1@ines', '2@she'] }, {}, 0) + part(text(232, 150, 'Ines', { s: 'font-size:28px;font-weight:700' }) + text(232, 184, 'A developer', { c: 'k' }), KP({ on: 0, now: ['1@works'] }));
     s += k.duoI('nailbox', 96, 246, LW, 'Nailbox', 'A shop for tools', { on: 1, now: ['1@nailbox'], wait: '@nailbox' }, {}, { on: 1, off: '2@small', wait: '@shop' }) + t.txt(190, 319, 'A small copy', { on: 2, wait: '@small' }, { c: 'k' });
     [['pillow', 'For photos', '@photos'], ['reportlab', 'For invoices', '@invoices'], ['stripe', 'For payments', '@payments']].forEach(function (q, i) { s += k.duoI('package', 96, 356 + i * 98, LW, q[0], q[2] ? q[1] : '', { on: 2, now: ['3' + q[2]], wait: L(2, '@libraries', 0) + i * 160 }, {}, { on: 3, wait: q[2] }); });
+    // before the first build: her real shop with its many libraries, and the small copy with three
+    s += k.card19(X, 96, W, 246, text(X + 30, 144, 'Her real shop', { s: 'font-size:28px;font-weight:700' }) + text(X + 30, 180, 'Many libraries', { c: 'k' }) + text(X + W - 30, 144, 'Example', { a: 'end', c: 'k' }), { on: 1, off: 4, now: ['1@shop'], wait: '@shop' }) + k.grid(X + 30, 212, 20, 60, 34, '#6A5BA6', { on: 1, off: 4, wait: '@shop' });
+    s += k.card19(X, 366, W, 180, text(X + 30, 414, 'The small copy', { s: 'font-size:28px;font-weight:700' }) + text(X + 30, 450, 'Only three libraries', { c: 'k' }), { on: 2, off: 4, now: ['2@copy'], wait: '@small' }) + k.grid(X + 30, 484, 3, 3, 34, '#6A5BA6', { on: 2, off: 4, wait: '@three' });
     // the end of the first build
-    s += T.s + T.idle('4@builds') + T.l(0, '$ docker build -t nailbox:1.0 .', { on: 4, now: ['4@builds'], wait: '@builds' });
-    [['1/4', 'FROM docker.io/library/python:3.13-slim', '0.0s', []], ['3/4', 'COPY . .', '0.8s', ['5@copies']], ['4/4', 'RUN pip install -r requirements.txt', '10.8s', []]].forEach(function (q, i) { s += T.l(i + 1, k.bl(0, q[0], q[1], q[2], 57), { on: 4, off: i === 2 ? '6@install' : 0, now: q[3], wait: L(4, '@reads', 0) + i * 200 }); });
-    s += T.l(3, k.bl(0, '4/4', 'RUN pip install -r requirements.txt', '10.8s', 57), { on: 6, now: ['6@install'], wait: '@install' }, 1);
+    s += T.s + T.idle('4@builds', 4) + T.l(0, '$ docker build -t nailbox:1.0 .', { on: 4, now: ['4@builds'], wait: '@builds' });
+    [['1/4', 'FROM docker.io/library/python:3.13-slim', '0.0s', []], ['2/4', 'WORKDIR /app', '0.0s', []], ['3/4', 'COPY . .', '0.8s', ['5@copies']], ['4/4', 'RUN pip install -r requirements.txt', '10.8s', []]].forEach(function (q, i) { s += T.l(i + 1, k.bl(0, q[0], q[1], q[2], 57), { on: 4, off: i === 3 ? '6@install' : 0, now: q[3], wait: L(4, '@reads', 0) + i * 200 }); });
+    s += T.l(4, k.bl(0, '4/4', 'RUN pip install -r requirements.txt', '10.8s', 57), { on: 6, now: ['6@install'], wait: '@install' }, 1);
     // the time of the two steps as bars, and the large shop
     s += k.hole(X, 356, W, 290, ['Where does the time go?'], { on: 4, off: '5@step', wait: '@time' }, 'font-size:27px;font-weight:650');
     s += part('<rect class="sheet" x="' + X + '" y="356" width="' + W + '" height="290" rx="14"/>', KP({ on: 5, now: [], wait: '@step' }));

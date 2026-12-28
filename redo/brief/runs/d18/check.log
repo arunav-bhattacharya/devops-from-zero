@@ -1,0 +1,230 @@
+
+## box 1: Make two prices with one name
+$ docker build -q --provenance=false -t nailbox:latest .
+sha256:195845e5a7f0826e90f5e4bba5fd0c20abe158abe6df438b136076e4493058eb
+$ docker run -d --name server1 -p 8001:8000 nailbox:latest
+8b364f03f3afd7c0faa70d089e00e66c0d245217b454026b76d1897e4ee381c4
+$ sed -i.bak 's/OFFER = .*/OFFER = 10/' price.py
+
+$ docker build -q --provenance=false -t nailbox:latest .
+sha256:b2671dfc8f7377cbc0374f97c85af8ce04f4512b5f6170fbe4cd40b284d8cc12
+$ docker run -d --name server2 -p 8002:8000 nailbox:latest
+f2ed6a1a41aafe55c1a32301359eb87c800c8d9500c41ddd49cef96a78f60b6e
+$ curl localhost:8001
+Drill: 79 euros
+$ curl localhost:8002
+Drill: 89 euros
+$ docker ps
+CONTAINER ID   IMAGE                    COMMAND           CREATED         STATUS         PORTS                                           NAMES
+f2ed6a1a41aa   nailbox:latest   "python app.py"   1 second ago    Up 1 second    0.0.0.0:8002->8000/tcp, [::]:8002->8000/tcp   server2
+8b364f03f3af   e13aa6f7c073             "python app.py"   3 seconds ago   Up 2 seconds   0.0.0.0:8001->8000/tcp, [::]:8001->8000/tcp   server1
+$ docker rm -f server1 server2
+server1
+server2
+
+## box 2: Find a file that is deleted
+$ docker history nailbox:latest
+IMAGE          CREATED          CREATED BY                                      SIZE      COMMENT
+497c8a39d8a8   6 minutes ago    CMD ["python" "app.py"]                         0B        buildkit.dockerfile.v0
+<missing>      6 minutes ago    COPY price.py . # buildkit                      12.3kB    buildkit.dockerfile.v0
+<missing>      6 minutes ago    COPY app.py . # buildkit                        12.3kB    buildkit.dockerfile.v0
+<missing>      22 minutes ago   WORKDIR /app                                    8.19kB    buildkit.dockerfile.v0
+<missing>      9 days ago       CMD ["python3"]                                 0B        buildkit.dockerfile.v0
+<missing>      9 days ago       RUN /bin/sh -c set -eux;  for src in idle3 p…   16.4kB    buildkit.dockerfile.v0
+<missing>      9 days ago       RUN /bin/sh -c set -eux;   savedAptMark="$(a…   43.8MB    buildkit.dockerfile.v0
+<missing>      9 days ago       ENV PYTHON_SHA256=abb0102e6d4ae027509bcb8232…   0B        buildkit.dockerfile.v0
+<missing>      9 days ago       ENV PYTHON_VERSION=3.13.18                      0B        buildkit.dockerfile.v0
+<missing>      9 days ago       ENV GPG_KEY=7169605F62C751356D054A26A821E680…   0B        buildkit.dockerfile.v0
+<missing>      9 days ago       RUN /bin/sh -c set -eux;  apt-get update;  a…   4.84MB    buildkit.dockerfile.v0
+<missing>      9 days ago       ENV LANG=C.UTF-8                                0B        buildkit.dockerfile.v0
+<missing>      9 days ago       ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago      # debian.sh --arch 'arm64' out/ 'trixie' '@1…   110MB     debuerreotype 0.18
+$ head -c 20000000 /dev/urandom > photos.zip
+
+$ docker build -q --provenance=false -f Dockerfile.photos -t nailbox:photos .
+sha256:4261c918c3d225f196af14e9f6af656266abc8c493e822d36982fa406587f9a0
+$ docker run --rm nailbox:photos ls
+app.py
+price.py
+$ docker history nailbox:photos
+IMAGE          CREATED          CREATED BY                                      SIZE      COMMENT
+aee8c676513c   1 second ago     CMD ["python" "app.py"]                         0B        buildkit.dockerfile.v0
+<missing>      1 second ago     RUN /bin/sh -c rm photos.zip # buildkit         8.19kB    buildkit.dockerfile.v0
+<missing>      1 second ago     COPY photos.zip . # buildkit                    20MB      buildkit.dockerfile.v0
+<missing>      6 minutes ago    COPY price.py . # buildkit                      12.3kB    buildkit.dockerfile.v0
+<missing>      6 minutes ago    COPY app.py . # buildkit                        12.3kB    buildkit.dockerfile.v0
+<missing>      22 minutes ago   WORKDIR /app                                    8.19kB    buildkit.dockerfile.v0
+<missing>      9 days ago       CMD ["python3"]                                 0B        buildkit.dockerfile.v0
+<missing>      9 days ago       RUN /bin/sh -c set -eux;  for src in idle3 p…   16.4kB    buildkit.dockerfile.v0
+<missing>      9 days ago       RUN /bin/sh -c set -eux;   savedAptMark="$(a…   43.8MB    buildkit.dockerfile.v0
+<missing>      9 days ago       ENV PYTHON_SHA256=abb0102e6d4ae027509bcb8232…   0B        buildkit.dockerfile.v0
+<missing>      9 days ago       ENV PYTHON_VERSION=3.13.18                      0B        buildkit.dockerfile.v0
+<missing>      9 days ago       ENV GPG_KEY=7169605F62C751356D054A26A821E680…   0B        buildkit.dockerfile.v0
+<missing>      9 days ago       RUN /bin/sh -c set -eux;  apt-get update;  a…   4.84MB    buildkit.dockerfile.v0
+<missing>      9 days ago       ENV LANG=C.UTF-8                                0B        buildkit.dockerfile.v0
+<missing>      9 days ago       ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago      # debian.sh --arch 'arm64' out/ 'trixie' '@1…   110MB     debuerreotype 0.18
+$ docker image ls nailbox
+IMAGE   ID             DISK USAGE   CONTENT SIZE   EXTRA
+$ docker image rm nailbox:photos
+Untagged: nailbox:photos
+Deleted: sha256:aee8c676513c332450eda7bd87aaca43da917b7c5611ee5cb164f403fbf8b1eb
+$ rm photos.zip
+
+
+## box 3: Watch the label move
+$ sed -i.bak 's/OFFER = .*/OFFER = 20/' price.py
+
+$ docker build -q --provenance=false -t nailbox:latest .
+sha256:195845e5a7f0826e90f5e4bba5fd0c20abe158abe6df438b136076e4493058eb
+$ docker run -d --name registry -p 127.0.0.1:5001:5000 registry:3.1.5
+eb9dbe1a5785cbc87e714f896b6cd8e28351c7e9eb7c8a655046eb79285f4c3b
+$ docker tag nailbox:latest localhost:5001/nailbox:latest
+
+$ docker push localhost:5001/nailbox:latest
+The push refers to repository [localhost:5001/nailbox]
+6a1be8c87e21: Waiting
+0c2e7a4bd168: Waiting
+1b282ffb122b: Waiting
+9ecb652be573: Waiting
+ab010c4b1e95: Waiting
+f46b1d995f0f: Waiting
+12c38eeaf3c3: Pushed
+1b282ffb122b: Pushed
+ab010c4b1e95: Pushed
+f46b1d995f0f: Pushed
+6a1be8c87e21: Pushed
+0c2e7a4bd168: Pushed
+9ecb652be573: Pushed
+latest: digest: sha256:e13aa6f7c073cbca688e11cf4ff354617b88836e7cde43862185ad2f897decb7 size: 1676
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:latest > old.txt
+
+$ cat old.txt
+sha256:e13aa6f7c073cbca688e11cf4ff354617b88836e7cde43862185ad2f897decb7
+$ sed -i.bak 's/OFFER = .*/OFFER = 10/' price.py
+
+$ docker build -q --provenance=false -t nailbox:latest .
+sha256:b2671dfc8f7377cbc0374f97c85af8ce04f4512b5f6170fbe4cd40b284d8cc12
+$ docker tag nailbox:latest localhost:5001/nailbox:latest
+
+$ docker push localhost:5001/nailbox:latest
+The push refers to repository [localhost:5001/nailbox]
+1b282ffb122b: Layer already exists
+12c38eeaf3c3: Layer already exists
+6a1be8c87e21: Layer already exists
+0c2e7a4bd168: Layer already exists
+9ecb652be573: Layer already exists
+ab010c4b1e95: Layer already exists
+60eda49f34e0: Pushed
+latest: digest: sha256:497c8a39d8a83311c12442a566ee09c697c80a8f38ff4b2d9290fd399b0c676a size: 1676
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:latest
+sha256:497c8a39d8a83311c12442a566ee09c697c80a8f38ff4b2d9290fd399b0c676a
+$ curl localhost:5001/v2/nailbox/tags/list
+{"name":"nailbox","tags":["latest"]}
+
+## box 4: Calculate the digest yourself
+$ docker buildx imagetools inspect --raw localhost:5001/nailbox:latest
+{
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+  "config": {
+    "mediaType": "application/vnd.docker.container.image.v1+json",
+    "digest": "sha256:b2671dfc8f7377cbc0374f97c85af8ce04f4512b5f6170fbe4cd40b284d8cc12",
+    "size": 6450
+  },
+  "layers": [
+    {
+      "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+      "digest": "sha256:9ecb652be573c707bd41b8b97f2597c2edd52a5ca421b966f5c8fc8a118ba6ed",
+      "size": 30284291
+    },
+    {
+      "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+      "digest": "sha256:6a1be8c87e21d2f5fe5a5b6f5da6ca06294f62e02255f1c9c219d81a287e309b",
+      "size": 1231346
+    },
+    {
+      "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+      "digest": "sha256:0c2e7a4bd16813f055825a8a283a08a1596dda817f9c7e68e94170710d489aff",
+      "size": 11860161
+    },
+    {
+      "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+      "digest": "sha256:1b282ffb122b6cbb84546919431911961982d0f3feaee2b20ca3a7eed024d61b",
+      "size": 249
+    },
+    {
+      "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+      "digest": "sha256:ab010c4b1e958f876b0dd90eafcae400a967651d82cae0ea6ecde150b5900ebe",
+      "size": 93
+    },
+    {
+      "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+      "digest": "sha256:12c38eeaf3c3b66e9016b7fb74e396d539036e5070183c9a4fb1a03e190d4b9b",
+      "size": 622
+    },
+    {
+      "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+      "digest": "sha256:60eda49f34e059ddc769120a93868a7acfaa35559a4af512d72f58088163f21a",
+      "size": 220
+    }
+  ]
+}
+$ docker buildx imagetools inspect --raw localhost:5001/nailbox:latest | shasum -a 256
+497c8a39d8a83311c12442a566ee09c697c80a8f38ff4b2d9290fd399b0c676a  -
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:latest
+sha256:497c8a39d8a83311c12442a566ee09c697c80a8f38ff4b2d9290fd399b0c676a
+
+## box 5: Start two servers with one digest
+$ docker tag nailbox:latest localhost:5001/nailbox:1.1
+
+$ docker push localhost:5001/nailbox:1.1
+The push refers to repository [localhost:5001/nailbox]
+9ecb652be573: Layer already exists
+1b282ffb122b: Layer already exists
+ab010c4b1e95: Layer already exists
+6a1be8c87e21: Layer already exists
+12c38eeaf3c3: Layer already exists
+60eda49f34e0: Layer already exists
+0c2e7a4bd168: Layer already exists
+1.1: digest: sha256:497c8a39d8a83311c12442a566ee09c697c80a8f38ff4b2d9290fd399b0c676a size: 1676
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' localhost:5001/nailbox:1.1 > new.txt
+
+$ docker run -d --name server1 -p 8001:8000 localhost:5001/nailbox@$(cat new.txt)
+a77248ff8b9795f0f0ad08c36f1e2c028fec663c4d0e9126059fa3cb2a4ae9f7
+$ docker run -d --name server2 -p 8002:8000 localhost:5001/nailbox@$(cat new.txt)
+ef124f37d30b1e539430a085e0fc5f5a933b8e604ab2aab8b9282f7484614584
+$ curl localhost:8001
+Drill: 89 euros
+$ curl localhost:8002
+Drill: 89 euros
+$ docker run -d --name old -p 8003:8000 localhost:5001/nailbox@$(cat old.txt)
+Unable to find image 'localhost:5001/nailbox@sha256:e13aa6f7c073cbca688e11cf4ff354617b88836e7cde43862185ad2f897decb7' locally
+localhost:5001/nailbox@sha256:e13aa6f7c073cbca688e11cf4ff354617b88836e7cde43862185ad2f897decb7: Pulling from nailbox
+Digest: sha256:e13aa6f7c073cbca688e11cf4ff354617b88836e7cde43862185ad2f897decb7
+Status: Downloaded newer image for localhost:5001/nailbox@sha256:e13aa6f7c073cbca688e11cf4ff354617b88836e7cde43862185ad2f897decb7
+14f0598b3a3b01e880f57c81aead1f8f4b069f1acf6a73fde0e3efcb304fcca0
+$ curl localhost:8003
+Drill: 79 euros
+$ docker rm -f server1 server2 old
+server1
+server2
+old
+
+## box 6: Look for names that can move
+$ grep -rnE '^FROM|image:' .
+./Dockerfile:1:FROM python:3.13-slim
+./Dockerfile.photos:1:FROM python:3.13-slim
+$ docker images --digests python
+REPOSITORY   TAG         DIGEST                                                                    IMAGE ID       CREATED      SIZE
+python       3.13-slim   sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f   8ecf205d1da0   9 days ago   204MB
+$ docker buildx imagetools inspect --format '{{.Manifest.Digest}}' python:3.13-slim
+sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+$ docker rm -fv registry
+registry
+
+## the lab
+$ docker run -d --name registry -p 127.0.0.1:5001:5000 registry:3.1.5
+843feca156b876e55112c973f5892056c1332ff6831a9d6d5129d1fbddbc54fc
+
+[left behind, remove it: container dfz-d18-registry]

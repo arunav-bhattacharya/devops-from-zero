@@ -43,7 +43,7 @@
     4
    ],
    "still": "2.96",
-   "body": "Build one time, and read the time at the end of each line. The slow step is there, so you do not have to guess.\n\nThis is the first build of the small copy of Nailbox. We cut the lines of Docker itself, and `[2/4] WORKDIR`, which needs no time:\n\n```text\n$ docker build -f Dockerfile.slow -t nailbox:slow .\n => [1/4] FROM docker.io/library/python:3.13-slim              0.0s\n => [3/4] COPY . .                                             0.8s\n => [4/4] RUN pip install -r requirements.txt                 10.8s\n```\n\nHow do you read such a line?\n\n- `[4/4]` is the number of the step, and the number of all steps.\n- After it stands the line of the Dockerfile.\n- At the end is the time of this step.\n- `CACHED` in front of the number means that Docker did not do the step. It used the result of an earlier build.\n\nThe base needs no time here, because the image is on the computer already. At the first time, Docker downloads it.\n\nDocker shows only the last lines of a step while it runs, and it hides them at the end. To see the full output of `pip`, add `--progress=plain`.\n\nThe copy of the shop is small: three libraries, 83 MB. The eleven minutes of Ines are an example of a large app. The time is different in each project, but the line to look for is frequently the same: the install.",
+   "body": "Build one time, and read the time at the end of each line. The slow step is there, so you do not have to guess.\n\nThis is the first build of the small copy of Nailbox. We cut the lines of Docker itself:\n\n```text\n$ docker build -f Dockerfile.slow -t nailbox:slow .\n => [1/4] FROM docker.io/library/python:3.13-slim              0.0s\n => [2/4] WORKDIR /app                                         0.0s\n => [3/4] COPY . .                                             0.8s\n => [4/4] RUN pip install -r requirements.txt                 10.8s\n```\n\nHow do you read such a line?\n\n- `[4/4]` is the number of the step, and the number of all steps.\n- After it stands the line of the Dockerfile.\n- At the end is the time of this step.\n- `CACHED` in front of the number means that Docker did not do the step. It used the result of an earlier build.\n\nThe base needs no time here, because the image is on the computer already. At the first time, Docker downloads it.\n\nDocker shows only the last lines of a step while it runs, and it hides them at the end. To see the full output of `pip`, add `--progress=plain`.\n\nThe copy of the shop is small: three libraries, 83 MB. The eleven minutes of Ines are an example of a large app. The time is different in each project, but the line to look for is frequently the same: the install.",
    "try": {
     "title": "Find the slow line",
     "minutes": 4,
@@ -87,7 +87,7 @@
      "Run the second line. A command after the name of the image replaces `CMD`.",
      "Run the last line, and find `CMD` in the settings of the image."
     ],
-    "expect": "The layer of `pip install` has 83 MB. The second line prints `Python 3.13` and a small number. The last line prints `[\"python\",\"app.py\"]`.",
+    "expect": "The layer of `pip install` has 83 MB, or about 97 MB in a new installation of Docker, which counts the space on the disk. The second line prints `Python 3.13` and a small number. The last line prints `[\"python\",\"app.py\"]`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",

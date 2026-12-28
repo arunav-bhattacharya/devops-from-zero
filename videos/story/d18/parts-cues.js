@@ -1,7 +1,7 @@
 // signs on the things that the voice explains, made from signs.txt by cv.py DIR signs
 KIT.cues = {"2": [[2, "rule", "look", "The price is a rule in the code", 0], [6, "name", "look", "nailbox:latest", 0], [7, "eighty", "look", "Drill: 89 euros", 0], [8, "both", "bad", "One name, two prices", 0]],
  "3": [[3, "same", "look", "Still the same", 0], [4, "eighty", "bad", "The new person says 89", 0], [5, "not", "bad", "It does not name the person", 0]],
- "4": [[2, "cannot", "good", "It cannot move", 0], [4, "push", "look", "A push with the same tag", 0], [5, "fingerprint", "look", "The digest", 0], [6, "equal", "bad", "Closed image", 0]],
+ "4": [[2, "cannot", "good", "It cannot move", 0], [4, "push", "look", "A push with the same tag", 0], [5, "fingerprint", "look", "The digest", 0], [6, "equal", "bad", "They look equal", 0]],
  "5": [[5, "layer", "look", "One layer", 0], [7, "change", "look", "It stays as it is", 0]],
  "6": [[5, "bytes", "look", "109 bytes", 0], [7, "nothing", "bad", "The tag does not say this", 0]],
  "7": [[3, "gone", "good", "No photos.zip", 0], [4, "still", "bad", "20 MB", 0], [5, "hides", "bad", "It only hides the file", 0], [7, "danger", "bad", "A password: a real danger", 0]],

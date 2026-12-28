@@ -13,11 +13,12 @@ FILM = "The film and the lesson diagram show this picture already. The part adds
 
 S1 = """Build one time, and read the time at the end of each line. The slow step is there, so you do not have to guess.
 
-This is the first build of the small copy of Nailbox. We cut the lines of Docker itself, and `[2/4] WORKDIR`, which needs no time:
+This is the first build of the small copy of Nailbox. We cut the lines of Docker itself:
 
 ```text
 $ docker build -f Dockerfile.slow -t nailbox:slow .
  => [1/4] FROM docker.io/library/python:3.13-slim              0.0s
+ => [2/4] WORKDIR /app                                         0.0s
  => [3/4] COPY . .                                             @C@
  => [4/4] RUN pip install -r requirements.txt                 @P@
 ```
@@ -223,7 +224,7 @@ T2 = step("Look at the layers and the default command", 4,
      "Find the layer of `pip install`.",
      "Run the second line. A command after the name of the image replaces `CMD`.",
      "Run the last line, and find `CMD` in the settings of the image."],
-    "The layer of `pip install` has 83 MB. The second line prints `Python 3.13` and a small number. The last line prints `[\"python\",\"app.py\"]`.",
+    "The layer of `pip install` has 83 MB, or about 97 MB in a new installation of Docker, which counts the space on the disk. The second line prints `Python 3.13` and a small number. The last line prints `[\"python\",\"app.py\"]`.",
     "docker history nailbox:slow\ndocker run --rm nailbox:slow python --version\ndocker image inspect nailbox:slow --format '{{json .Config.Cmd}}'")
 T3 = step("Start the image, then leave the build context", 5,
     ["Run the first three lines of the box, and read the page with care.",

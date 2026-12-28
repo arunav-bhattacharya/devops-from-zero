@@ -1,0 +1,821 @@
+
+## box 1: Find the slow line
+$ docker build -f Dockerfile.slow -t nailbox:slow .
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.slow
+#1 transferring dockerfile: 147B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/4] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#4 resolve docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 219B 0.0s done
+#5 DONE 0.0s
+
+#6 [3/4] COPY . .
+#6 CACHED
+
+#7 [2/4] WORKDIR /app
+#7 CACHED
+
+#8 [4/4] RUN pip install -r requirements.txt
+#8 CACHED
+
+#9 exporting to image
+#9 exporting layers done
+#9 exporting manifest sha256:e0e41a6d5fe5c453435bd02a9d4c0647eed0d5159b3759885505f7233066748d done
+#9 exporting config sha256:de929679febc7a1bf4a51246a5b782bacb4cee87d2997b4719bd3737843fb76c done
+#9 exporting attestation manifest sha256:e1a2336022ff039f2ea5af5bc5aaeaef439ed77c8a66638494af79d7e857013f 0.0s done
+#9 exporting manifest list sha256:f2f45ebd386e71c49765a11d89b19ec3e876ada1394b7b8034d9d57c7294f388
+#9 exporting manifest list sha256:f2f45ebd386e71c49765a11d89b19ec3e876ada1394b7b8034d9d57c7294f388 done
+#9 naming to docker.io/library/nailbox:slow done
+#9 unpacking to docker.io/library/nailbox:slow done
+#9 DONE 0.1s
+
+## box 2: Look at the layers and the default command
+$ docker history nailbox:slow
+IMAGE          CREATED          CREATED BY                                      SIZE      COMMENT
+f2f45ebd386e   5 seconds ago    CMD ["python" "app.py"]                         0B        buildkit.dockerfile.v0
+<missing>      5 seconds ago    RUN /bin/sh -c pip install -r requirements.t…   96.7MB    buildkit.dockerfile.v0
+<missing>      11 seconds ago   COPY . . # buildkit                             36.9kB    buildkit.dockerfile.v0
+<missing>      18 minutes ago   WORKDIR /app                                    8.19kB    buildkit.dockerfile.v0
+<missing>      9 days ago       CMD ["python3"]                                 0B        buildkit.dockerfile.v0
+<missing>      9 days ago       RUN /bin/sh -c set -eux;  for src in idle3 p…   16.4kB    buildkit.dockerfile.v0
+<missing>      9 days ago       RUN /bin/sh -c set -eux;   savedAptMark="$(a…   43.8MB    buildkit.dockerfile.v0
+<missing>      9 days ago       ENV PYTHON_SHA256=abb0102e6d4ae027509bcb8232…   0B        buildkit.dockerfile.v0
+<missing>      9 days ago       ENV PYTHON_VERSION=3.13.18                      0B        buildkit.dockerfile.v0
+<missing>      9 days ago       ENV GPG_KEY=7169605F62C751356D054A26A821E680…   0B        buildkit.dockerfile.v0
+<missing>      9 days ago       RUN /bin/sh -c set -eux;  apt-get update;  a…   4.84MB    buildkit.dockerfile.v0
+<missing>      9 days ago       ENV LANG=C.UTF-8                                0B        buildkit.dockerfile.v0
+<missing>      9 days ago       ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago      # debian.sh --arch 'arm64' out/ 'trixie' '@1…   110MB     debuerreotype 0.18
+$ docker run --rm nailbox:slow python --version
+Python 3.13.18
+$ docker image inspect nailbox:slow --format '{{json .Config.Cmd}}'
+["python","app.py"]
+
+## box 3: Start the image, then leave the build context
+$ docker run -d --name nailbox -p 8000:8000 nailbox:slow
+39e697b927d7c32466a4fc94eb52641b3102e6bff96f3d76ab00a7f61db774dc
+$ curl localhost:8000
+<h1>Tools for yuor home</h1>
+$ docker rm -f nailbox
+nailbox
+$ printf 'FROM python:3.13-slim\nCOPY ../nailbox/app.py .\n' > Dockerfile.out
+
+$ docker build -f Dockerfile.out -t nailbox:try .
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.out
+#1 transferring dockerfile: 88B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [2/2] COPY ../nailbox/app.py .
+#5 ERROR: failed to calculate checksum of ref za7mhfmvo82zhkd8m24t6n46p::tsb0sfd8dz0sa0plxknr7mp0d: "/nailbox/app.py": not found
+
+#6 [1/2] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#6 resolve docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f done
+#6 CANCELED
+------
+ > [2/2] COPY ../nailbox/app.py .:
+------
+Dockerfile.out:2
+--------------------
+   1 |     FROM python:3.13-slim
+   2 | >>> COPY ../nailbox/app.py .
+   3 |     
+--------------------
+ERROR: failed to build: failed to solve: failed to compute cache key: failed to calculate checksum of ref za7mhfmvo82zhkd8m24t6n46p::tsb0sfd8dz0sa0plxknr7mp0d: "/nailbox/app.py": not found
+[exit 1]
+$ rm Dockerfile.out
+
+
+## box 4: One word, and all libraries again
+$ docker build -f Dockerfile.slow -t nailbox:slow .
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.slow
+#1 transferring dockerfile: 147B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B 0.0s done
+#3 DONE 0.0s
+
+#4 [1/4] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#4 resolve docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 2.72kB 0.0s done
+#5 DONE 0.0s
+
+#6 [2/4] WORKDIR /app
+#6 CACHED
+
+#7 [3/4] COPY . .
+#7 CACHED
+
+#8 [4/4] RUN pip install -r requirements.txt
+#8 CACHED
+
+#9 exporting to image
+#9 exporting layers done
+#9 exporting manifest sha256:e0e41a6d5fe5c453435bd02a9d4c0647eed0d5159b3759885505f7233066748d done
+#9 exporting config sha256:de929679febc7a1bf4a51246a5b782bacb4cee87d2997b4719bd3737843fb76c done
+#9 exporting attestation manifest sha256:c10084abadcdd40bdc782206e73775c1ace9483583ce11c017427fe7aa6a75da
+#9 exporting attestation manifest sha256:c10084abadcdd40bdc782206e73775c1ace9483583ce11c017427fe7aa6a75da 0.0s done
+#9 exporting manifest list sha256:4ab1c2211392b99d7f2ee30e4b6cf88be18d9ee7d1d0650f264432894a82ada4 done
+#9 naming to docker.io/library/nailbox:slow done
+#9 unpacking to docker.io/library/nailbox:slow done
+#9 DONE 0.1s
+$ echo '<h1>Tools for your home</h1>' > page.html
+
+$ docker build -f Dockerfile.slow -t nailbox:slow .
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.slow
+#1 transferring dockerfile: 147B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 0.1s
+#3 transferring context: 2B 0.5s done
+#3 DONE 0.5s
+
+#4 [internal] load build context
+#4 DONE 0.0s
+
+#5 [1/4] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#5 resolve docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#5 resolve docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f 0.0s done
+#5 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 258B 0.0s done
+#4 DONE 0.0s
+
+#6 [2/4] WORKDIR /app
+#6 CACHED
+
+#7 [3/4] COPY . .
+#7 DONE 0.0s
+
+#8 [4/4] RUN pip install -r requirements.txt
+#8 2.046 Collecting pillow==13.0.0 (from -r requirements.txt (line 1))
+#8 2.127   Downloading pillow-13.0.0-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl.metadata (9.1 kB)
+#8 2.221 Collecting reportlab==5.2.0 (from -r requirements.txt (line 2))
+#8 2.238   Downloading reportlab-5.2.0-py3-none-any.whl.metadata (1.7 kB)
+#8 2.299 Collecting stripe==17.2.0 (from -r requirements.txt (line 3))
+#8 2.314   Downloading stripe-17.2.0-py3-none-any.whl.metadata (22 kB)
+#8 2.418 Collecting charset-normalizer (from reportlab==5.2.0->-r requirements.txt (line 2))
+#8 2.431   Downloading charset_normalizer-3.5.3-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (43 kB)
+#8 2.481 Collecting typing_extensions>=4.7.0 (from stripe==17.2.0->-r requirements.txt (line 3))
+#8 2.493   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#8 2.536 Collecting requests>=2.20 (from stripe==17.2.0->-r requirements.txt (line 3))
+#8 2.554   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+#8 2.596 Collecting idna<4,>=2.5 (from requests>=2.20->stripe==17.2.0->-r requirements.txt (line 3))
+#8 2.640   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+#8 2.679 Collecting urllib3<3,>=1.26 (from requests>=2.20->stripe==17.2.0->-r requirements.txt (line 3))
+#8 2.691   Downloading urllib3-2.8.1-py3-none-any.whl.metadata (6.9 kB)
+#8 2.727 Collecting certifi>=2023.5.7 (from requests>=2.20->stripe==17.2.0->-r requirements.txt (line 3))
+#8 2.740   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#8 2.762 Downloading pillow-13.0.0-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl (6.5 MB)
+#8 2.931    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.5/6.5 MB 44.7 MB/s  0:00:00
+#8 2.943 Downloading reportlab-5.2.0-py3-none-any.whl (2.0 MB)
+#8 2.979    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 103.7 MB/s  0:00:00
+#8 3.030 Downloading stripe-17.2.0-py3-none-any.whl (2.9 MB)
+#8 3.097    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.9/2.9 MB 73.4 MB/s  0:00:00
+#8 3.108 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+#8 3.133 Downloading charset_normalizer-3.5.3-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (238 kB)
+#8 3.166 Downloading idna-3.22-py3-none-any.whl (70 kB)
+#8 3.188 Downloading urllib3-2.8.1-py3-none-any.whl (137 kB)
+#8 3.210 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#8 3.231 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#8 3.367 Installing collected packages: urllib3, typing_extensions, pillow, idna, charset-normalizer, certifi, requests, reportlab, stripe
+#8 6.082 
+#8 6.085 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#8 6.085 Successfully installed certifi-2026.11.20 charset-normalizer-3.5.3 idna-3.22 pillow-13.0.0 reportlab-5.2.0 requests-2.34.2 stripe-17.2.0 typing_extensions-4.16.0 urllib3-2.8.1
+#8 6.086 
+#8 6.086 [notice] A new release of pip is available: 26.2.2 -> 26.3.1
+#8 6.086 [notice] To update, run: pip install --upgrade pip
+#8 DONE 6.3s
+
+#9 exporting to image
+#9 exporting layers
+#9 exporting layers 2.6s done
+#9 exporting manifest sha256:86b85430154a8c9b5d5ef07e0b0a5e0c4c048fea4323bfa3afe0b92cb6542895 0.0s done
+#9 exporting config sha256:dcfa65ee8e7462a2e4e71ca2c53b197dcbf461d097b89fd468e863e8f7ae3021 done
+#9 exporting attestation manifest sha256:8bbe98e438c59ddcba70e9faf359dbc6c6576c3d8dbd2dcb4a6cbdc18ff3e3b5 0.0s done
+#9 exporting manifest list sha256:db13fec2956f42ab77eea0eee5abcafa98e7fe1eefc1f90734a0bd3aebba3f49 0.0s done
+#9 naming to docker.io/library/nailbox:slow
+#9 naming to docker.io/library/nailbox:slow done
+#9 unpacking to docker.io/library/nailbox:slow
+#9 unpacking to docker.io/library/nailbox:slow 6.6s done
+#9 DONE 9.3s
+$ touch page.html
+
+$ docker build -f Dockerfile.slow -t nailbox:slow .
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.slow
+#1 transferring dockerfile:
+#1 transferring dockerfile: 147B 0.3s done
+#1 DONE 0.4s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 0.4s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B 0.1s done
+#3 DONE 0.2s
+
+#4 [internal] load build context
+#4 DONE 0.0s
+
+#5 [1/4] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#5 resolve docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#5 resolve docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f 0.4s done
+#5 DONE 0.6s
+
+#4 [internal] load build context
+#4 transferring context: 258B 0.3s done
+#4 DONE 0.5s
+
+#6 [3/4] COPY . .
+#6 CACHED
+
+#7 [2/4] WORKDIR /app
+#7 CACHED
+
+#8 [4/4] RUN pip install -r requirements.txt
+#8 CACHED
+
+#9 exporting to image
+#9 exporting layers
+#9 exporting layers 0.0s done
+#9 exporting manifest sha256:86b85430154a8c9b5d5ef07e0b0a5e0c4c048fea4323bfa3afe0b92cb6542895 0.0s done
+#9 exporting config sha256:dcfa65ee8e7462a2e4e71ca2c53b197dcbf461d097b89fd468e863e8f7ae3021 0.0s done
+#9 exporting attestation manifest sha256:c3a25770d49c42c2022ddf6e590da3964428ef98d2c505d3d5d535cd0a94488d
+#9 exporting attestation manifest sha256:c3a25770d49c42c2022ddf6e590da3964428ef98d2c505d3d5d535cd0a94488d 0.5s done
+#9 exporting manifest list sha256:cfda1b229e76999617ba1d4c7892f743addd79e14e1d34451cd3d0f8a29db1c0
+#9 exporting manifest list sha256:cfda1b229e76999617ba1d4c7892f743addd79e14e1d34451cd3d0f8a29db1c0 0.2s done
+#9 naming to docker.io/library/nailbox:slow
+#9 naming to docker.io/library/nailbox:slow 0.1s done
+#9 unpacking to docker.io/library/nailbox:slow 0.1s done
+#9 DONE 1.5s
+
+## box 5: The same change with the good order
+$ docker build -t nailbox:1.0 .
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 168B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B 0.0s done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 219B done
+#4 DONE 0.0s
+
+#5 [1/5] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#5 resolve docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f 0.0s done
+#5 DONE 0.0s
+
+#6 [2/5] WORKDIR /app
+#6 CACHED
+
+#7 [3/5] COPY requirements.txt .
+#7 DONE 0.0s
+
+#8 [4/5] RUN pip install -r requirements.txt
+#8 1.846 Collecting pillow==13.0.0 (from -r requirements.txt (line 1))
+#8 1.913   Downloading pillow-13.0.0-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl.metadata (9.1 kB)
+#8 1.997 Collecting reportlab==5.2.0 (from -r requirements.txt (line 2))
+#8 2.015   Downloading reportlab-5.2.0-py3-none-any.whl.metadata (1.7 kB)
+#8 2.070 Collecting stripe==17.2.0 (from -r requirements.txt (line 3))
+#8 2.083   Downloading stripe-17.2.0-py3-none-any.whl.metadata (22 kB)
+#8 2.183 Collecting charset-normalizer (from reportlab==5.2.0->-r requirements.txt (line 2))
+#8 2.196   Downloading charset_normalizer-3.5.3-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (43 kB)
+#8 2.228 Collecting typing_extensions>=4.7.0 (from stripe==17.2.0->-r requirements.txt (line 3))
+#8 2.240   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#8 2.270 Collecting requests>=2.20 (from stripe==17.2.0->-r requirements.txt (line 3))
+#8 2.291   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+#8 2.324 Collecting idna<4,>=2.5 (from requests>=2.20->stripe==17.2.0->-r requirements.txt (line 3))
+#8 2.338   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+#8 2.370 Collecting urllib3<3,>=1.26 (from requests>=2.20->stripe==17.2.0->-r requirements.txt (line 3))
+#8 2.393   Downloading urllib3-2.8.1-py3-none-any.whl.metadata (6.9 kB)
+#8 2.425 Collecting certifi>=2023.5.7 (from requests>=2.20->stripe==17.2.0->-r requirements.txt (line 3))
+#8 2.447   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#8 2.490 Downloading pillow-13.0.0-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl (6.5 MB)
+#8 2.650    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.5/6.5 MB 46.5 MB/s  0:00:00
+#8 2.678 Downloading reportlab-5.2.0-py3-none-any.whl (2.0 MB)
+#8 2.704    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 106.8 MB/s  0:00:00
+#8 2.716 Downloading stripe-17.2.0-py3-none-any.whl (2.9 MB)
+#8 2.766    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.9/2.9 MB 69.8 MB/s  0:00:00
+#8 2.778 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+#8 2.802 Downloading charset_normalizer-3.5.3-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (238 kB)
+#8 2.824 Downloading idna-3.22-py3-none-any.whl (70 kB)
+#8 2.842 Downloading urllib3-2.8.1-py3-none-any.whl (137 kB)
+#8 2.861 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#8 2.882 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#8 3.014 Installing collected packages: urllib3, typing_extensions, pillow, idna, charset-normalizer, certifi, requests, reportlab, stripe
+#8 5.617 
+#8 5.619 Successfully installed certifi-2026.11.20 charset-normalizer-3.5.3 idna-3.22 pillow-13.0.0 reportlab-5.2.0 requests-2.34.2 stripe-17.2.0 typing_extensions-4.16.0 urllib3-2.8.1
+#8 5.619 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#8 5.619 
+#8 5.619 [notice] A new release of pip is available: 26.2.2 -> 26.3.1
+#8 5.619 [notice] To update, run: pip install --upgrade pip
+#8 DONE 5.8s
+
+#9 [5/5] COPY . .
+#9 DONE 0.0s
+
+#10 exporting to image
+#10 exporting layers
+#10 exporting layers 2.3s done
+#10 exporting manifest sha256:fbd301b85c1b678c201910e0c0e464c8e7953510513a1705b4087b2c1d52aae1 done
+#10 exporting config sha256:7355f8fb837ea2b7d1427f6f56ba7b2b4911e25d77932a31ebb8de6e4712c8e8 0.0s done
+#10 exporting attestation manifest sha256:7a7465ca20fab2eff57bfea20421a21caa478aee27e435d8026c1d7d6b90f505 0.0s done
+#10 exporting manifest list sha256:b060f562ff70c4651631a75076ef7ce2e7d6d2504e494c1217a45ef73614eee2 done
+#10 naming to docker.io/library/nailbox:1.0 done
+#10 unpacking to docker.io/library/nailbox:1.0
+#10 unpacking to docker.io/library/nailbox:1.0 0.7s done
+#10 DONE 3.1s
+$ echo '<h1>Good tools for your home</h1>' > page.html
+
+$ docker build -t nailbox:1.0 .
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 168B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B 0.0s done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 263B done
+#4 DONE 0.0s
+
+#5 [1/5] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#5 resolve docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f 0.0s done
+#5 DONE 0.0s
+
+#6 [3/5] COPY requirements.txt .
+#6 CACHED
+
+#7 [2/5] WORKDIR /app
+#7 CACHED
+
+#8 [4/5] RUN pip install -r requirements.txt
+#8 CACHED
+
+#9 [5/5] COPY . .
+#9 DONE 0.0s
+
+#10 exporting to image
+#10 exporting layers 0.0s done
+#10 exporting manifest sha256:c13ceab67327b34d527a7712c93d6e6512c34c47063e9849c636319bd540c2b3 done
+#10 exporting config sha256:6da7bc73b874234ba9e7c0fc74c3ff8e34ba2d0c7731cc2b9edf22dda32eb2c4 done
+#10 exporting attestation manifest sha256:4a2b822163dc5a97637e6a8e533e78876d3f825290c845a669eef4ef44a0ca06 0.0s done
+#10 exporting manifest list sha256:36293ab90b189d571417eab35cc6471fb68863a1bc263661ba014fcdab8bdb0b done
+#10 naming to docker.io/library/nailbox:1.0
+#10 naming to docker.io/library/nailbox:1.0 done
+#10 unpacking to docker.io/library/nailbox:1.0 0.0s done
+#10 DONE 0.1s
+$ echo 'qrcode==8.3.1' >> requirements.txt
+
+$ docker build -t nailbox:1.0 .
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 168B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B 0.0s done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 290B done
+#4 DONE 0.0s
+
+#5 [1/5] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#5 resolve docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f 0.0s done
+#5 DONE 0.0s
+
+#6 [2/5] WORKDIR /app
+#6 CACHED
+
+#7 [3/5] COPY requirements.txt .
+#7 DONE 0.0s
+
+#8 [4/5] RUN pip install -r requirements.txt
+#8 1.687 Collecting pillow==13.0.0 (from -r requirements.txt (line 1))
+#8 1.744   Downloading pillow-13.0.0-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl.metadata (9.1 kB)
+#8 1.821 Collecting reportlab==5.2.0 (from -r requirements.txt (line 2))
+#8 1.834   Downloading reportlab-5.2.0-py3-none-any.whl.metadata (1.7 kB)
+#8 1.897 Collecting stripe==17.2.0 (from -r requirements.txt (line 3))
+#8 1.910   Downloading stripe-17.2.0-py3-none-any.whl.metadata (22 kB)
+#8 1.952 Collecting qrcode==8.3.1 (from -r requirements.txt (line 4))
+#8 1.963   Downloading qrcode-8.3.1-py3-none-any.whl.metadata (26 kB)
+#8 2.058 Collecting charset-normalizer (from reportlab==5.2.0->-r requirements.txt (line 2))
+#8 2.069   Downloading charset_normalizer-3.5.3-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (43 kB)
+#8 2.105 Collecting typing_extensions>=4.7.0 (from stripe==17.2.0->-r requirements.txt (line 3))
+#8 2.120   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#8 2.200 Collecting requests>=2.20 (from stripe==17.2.0->-r requirements.txt (line 3))
+#8 2.224   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+#8 2.259 Collecting idna<4,>=2.5 (from requests>=2.20->stripe==17.2.0->-r requirements.txt (line 3))
+#8 2.275   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+#8 2.308 Collecting urllib3<3,>=1.26 (from requests>=2.20->stripe==17.2.0->-r requirements.txt (line 3))
+#8 2.323   Downloading urllib3-2.8.1-py3-none-any.whl.metadata (6.9 kB)
+#8 2.355 Collecting certifi>=2023.5.7 (from requests>=2.20->stripe==17.2.0->-r requirements.txt (line 3))
+#8 2.371   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#8 2.394 Downloading pillow-13.0.0-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl (6.5 MB)
+#8 2.591    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.5/6.5 MB 37.0 MB/s  0:00:00
+#8 2.624 Downloading reportlab-5.2.0-py3-none-any.whl (2.0 MB)
+#8 2.659    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 56.3 MB/s  0:00:00
+#8 2.670 Downloading stripe-17.2.0-py3-none-any.whl (2.9 MB)
+#8 2.733    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.9/2.9 MB 71.4 MB/s  0:00:00
+#8 2.745 Downloading qrcode-8.3.1-py3-none-any.whl (68 kB)
+#8 2.777 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+#8 2.819 Downloading charset_normalizer-3.5.3-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (238 kB)
+#8 2.849 Downloading idna-3.22-py3-none-any.whl (70 kB)
+#8 2.867 Downloading urllib3-2.8.1-py3-none-any.whl (137 kB)
+#8 2.884 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#8 2.905 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#8 3.050 Installing collected packages: urllib3, typing_extensions, qrcode, pillow, idna, charset-normalizer, certifi, requests, reportlab, stripe
+#8 5.733 
+#8 5.735 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#8 5.735 Successfully installed certifi-2026.11.20 charset-normalizer-3.5.3 idna-3.22 pillow-13.0.0 qrcode-8.3.1 reportlab-5.2.0 requests-2.34.2 stripe-17.2.0 typing_extensions-4.16.0 urllib3-2.8.1
+#8 5.736 
+#8 5.736 [notice] A new release of pip is available: 26.2.2 -> 26.3.1
+#8 5.736 [notice] To update, run: pip install --upgrade pip
+#8 DONE 6.0s
+
+#9 [5/5] COPY . .
+#9 DONE 0.1s
+
+#10 exporting to image
+#10 exporting layers
+#10 exporting layers 2.7s done
+#10 exporting manifest sha256:e95b4441237c6c19c3b92ca14b21bba3b2b0142e1110c661ea6b3be25992d22e 0.0s done
+#10 exporting config sha256:1bd7380ae2293e64981e95de78ac287d80ef09bac01ec6ca4104c0f5d8727dd3 0.0s done
+#10 exporting attestation manifest sha256:8e77e70f7fcaa975aa3113cde1c58d9c52817496dd80d185eb1e97d9a4826c19 0.0s done
+#10 exporting manifest list sha256:bc0e97320d7541f8d85e2d96f9461a6b69d2d85bc18682575841c808ebc04ed0 0.0s done
+#10 naming to docker.io/library/nailbox:1.0 done
+#10 unpacking to docker.io/library/nailbox:1.0
+#10 unpacking to docker.io/library/nailbox:1.0 0.8s done
+#10 DONE 3.6s
+
+## box 6: Find a password in an image, and keep it out
+$ echo 'DB_PASSWORD=example' > .env
+
+$ docker build -t nailbox:1.0 .
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 168B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B 0.0s done
+#3 DONE 0.0s
+
+#4 [1/5] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#4 resolve docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 268B 0.0s done
+#5 DONE 0.0s
+
+#6 [2/5] WORKDIR /app
+#6 CACHED
+
+#7 [3/5] COPY requirements.txt .
+#7 CACHED
+
+#8 [4/5] RUN pip install -r requirements.txt
+#8 CACHED
+
+#9 [5/5] COPY . .
+#9 DONE 0.1s
+
+#10 exporting to image
+#10 exporting layers 0.1s done
+#10 exporting manifest sha256:609c07cf5e48e501886b39295fabca7ef3fa44f5659dd088d009a1e054ba6490 0.0s done
+#10 exporting config sha256:d8c4e31fc0182b40828286599e09d190cf370a78205d45017a3334adb881cbb0 0.0s done
+#10 exporting attestation manifest sha256:d79c8036fd761a79eda425e64f591c3f3d447349ebcd5c733f0042d8b625bad3 0.0s done
+#10 exporting manifest list sha256:780293c42a5b4bf190f330432a0e3e21ac18ceae87290b88fdb6b9b17a9dd767 0.0s done
+#10 naming to docker.io/library/nailbox:1.0 done
+#10 unpacking to docker.io/library/nailbox:1.0 0.0s done
+#10 DONE 0.2s
+$ docker run --rm nailbox:1.0 cat .env
+DB_PASSWORD=example
+$ printf '.git\n.venv\n.env\n' > .dockerignore
+
+$ docker build -t nailbox:1.1 .
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 168B 0.1s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 56B 0.0s done
+#3 DONE 0.0s
+
+#4 [1/5] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#4 resolve docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 273B 0.1s done
+#5 DONE 0.1s
+
+#6 [2/5] WORKDIR /app
+#6 CACHED
+
+#7 [3/5] COPY requirements.txt .
+#7 CACHED
+
+#8 [4/5] RUN pip install -r requirements.txt
+#8 CACHED
+
+#9 [5/5] COPY . .
+#9 DONE 0.0s
+
+#10 exporting to image
+#10 exporting layers 0.0s done
+#10 exporting manifest sha256:1a6a9919aa3dcabb1d3e1e088ba2d170305d29d21d7a04a478f35882c0dd9090 done
+#10 exporting config sha256:36fe97ef8c64058ef88bd0f02f54102d37810181551ff9c9c2ca9a4b04366604 0.0s done
+#10 exporting attestation manifest sha256:2360fccef3ba6cb22334cf4a54a8a3a24f1add08de9cc6226200ad583e36a123 0.0s done
+#10 exporting manifest list sha256:af0781e2243099c0223001cb9ead113ba9750f0a6839525b712aea4da6bd8408 done
+#10 naming to docker.io/library/nailbox:1.1
+#10 naming to docker.io/library/nailbox:1.1 done
+#10 unpacking to docker.io/library/nailbox:1.1 0.0s done
+#10 DONE 0.2s
+$ docker run --rm nailbox:1.1 cat .env
+cat: .env: No such file or directory
+[exit 1]
+$ docker run -d --name nailbox -p 8000:8000 nailbox:1.1
+2182587b2586e594bd9ae75a5c659ad472abee6bbd45fad2115ba888886dce3f
+$ curl localhost:8000
+<h1>Good tools for your home</h1>
+$ docker rm -f nailbox
+nailbox
+
+## box 7: Check a Dockerfile, and clean up
+$ docker build --check .
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 168B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 56B 0.0s done
+#3 DONE 0.1s
+Check complete, no warnings found.
+$ docker build --check -f Dockerfile.task .
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.task
+#1 transferring dockerfile: 189B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 56B 0.0s done
+#3 DONE 0.0s
+Check complete, 1 warning has been found!
+
+WARNING: JSONArgsRecommended - https://docs.docker.com/go/dockerfile/rule/json-args-recommended/
+JSON arguments recommended for CMD to prevent unintended behavior related to OS signals
+Dockerfile.task:6
+--------------------
+   4 |     RUN pip install -r requirements.txt
+   5 |     RUN apt-get update && apt-get install -y jq
+   6 | >>> CMD python app.py
+   7 |     
+--------------------
+[exit 1]
+$ docker image rm nailbox:slow nailbox:1.0 nailbox:1.1
+Untagged: nailbox:slow
+Deleted: sha256:cfda1b229e76999617ba1d4c7892f743addd79e14e1d34451cd3d0f8a29db1c0
+Untagged: nailbox:1.0
+Deleted: sha256:780293c42a5b4bf190f330432a0e3e21ac18ceae87290b88fdb6b9b17a9dd767
+Untagged: nailbox:1.1
+Deleted: sha256:af0781e2243099c0223001cb9ead113ba9750f0a6839525b712aea4da6bd8408
+$ rm .env .dockerignore
+
+
+## the lab
+$ docker build -f Dockerfile.task -t nailbox:task .
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.task
+#1 transferring dockerfile: 189B done
+#1 WARN: JSONArgsRecommended: JSON arguments recommended for CMD to prevent unintended behavior related to OS signals (line 6)
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/5] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#4 resolve docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f 0.0s done
+#4 CACHED
+
+#5 [internal] load build context
+#5 transferring context: 219B done
+#5 DONE 0.0s
+
+#6 [2/5] COPY . /app
+#6 DONE 0.0s
+
+#7 [3/5] WORKDIR /app
+#7 DONE 0.0s
+
+#8 [4/5] RUN pip install -r requirements.txt
+#8 1.728 Collecting pillow==13.0.0 (from -r requirements.txt (line 1))
+#8 1.804   Downloading pillow-13.0.0-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl.metadata (9.1 kB)
+#8 1.910 Collecting reportlab==5.2.0 (from -r requirements.txt (line 2))
+#8 1.925   Downloading reportlab-5.2.0-py3-none-any.whl.metadata (1.7 kB)
+#8 1.991 Collecting stripe==17.2.0 (from -r requirements.txt (line 3))
+#8 2.002   Downloading stripe-17.2.0-py3-none-any.whl.metadata (22 kB)
+#8 2.036 Collecting qrcode==8.3.1 (from -r requirements.txt (line 4))
+#8 2.051   Downloading qrcode-8.3.1-py3-none-any.whl.metadata (26 kB)
+#8 2.145 Collecting charset-normalizer (from reportlab==5.2.0->-r requirements.txt (line 2))
+#8 2.157   Downloading charset_normalizer-3.5.3-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (43 kB)
+#8 2.195 Collecting typing_extensions>=4.7.0 (from stripe==17.2.0->-r requirements.txt (line 3))
+#8 2.207   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#8 2.234 Collecting requests>=2.20 (from stripe==17.2.0->-r requirements.txt (line 3))
+#8 2.248   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+#8 2.274 Collecting idna<4,>=2.5 (from requests>=2.20->stripe==17.2.0->-r requirements.txt (line 3))
+#8 2.287   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+#8 2.313 Collecting urllib3<3,>=1.26 (from requests>=2.20->stripe==17.2.0->-r requirements.txt (line 3))
+#8 2.325   Downloading urllib3-2.8.1-py3-none-any.whl.metadata (6.9 kB)
+#8 2.351 Collecting certifi>=2023.5.7 (from requests>=2.20->stripe==17.2.0->-r requirements.txt (line 3))
+#8 2.361   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#8 2.376 Downloading pillow-13.0.0-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl (6.5 MB)
+#8 2.542    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.5/6.5 MB 45.0 MB/s  0:00:00
+#8 2.557 Downloading reportlab-5.2.0-py3-none-any.whl (2.0 MB)
+#8 2.592    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 56.1 MB/s  0:00:00
+#8 2.605 Downloading stripe-17.2.0-py3-none-any.whl (2.9 MB)
+#8 2.662    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.9/2.9 MB 51.0 MB/s  0:00:00
+#8 2.675 Downloading qrcode-8.3.1-py3-none-any.whl (68 kB)
+#8 2.692 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+#8 2.709 Downloading charset_normalizer-3.5.3-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (238 kB)
+#8 2.732 Downloading idna-3.22-py3-none-any.whl (70 kB)
+#8 2.751 Downloading urllib3-2.8.1-py3-none-any.whl (137 kB)
+#8 2.771 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#8 2.795 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#8 2.925 Installing collected packages: urllib3, typing_extensions, qrcode, pillow, idna, charset-normalizer, certifi, requests, reportlab, stripe
+#8 5.382 
+#8 5.384 Successfully installed certifi-2026.11.20 charset-normalizer-3.5.3 idna-3.22 pillow-13.0.0 qrcode-8.3.1 reportlab-5.2.0 requests-2.34.2 stripe-17.2.0 typing_extensions-4.16.0 urllib3-2.8.1
+#8 5.385 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#8 5.386 
+#8 5.386 [notice] A new release of pip is available: 26.2.2 -> 26.3.1
+#8 5.386 [notice] To update, run: pip install --upgrade pip
+#8 DONE 5.6s
+
+#9 [5/5] RUN apt-get update && apt-get install -y jq
+#9 0.354 Hit:1 http://deb.debian.org/debian trixie InRelease
+#9 0.354 Get:2 http://deb.debian.org/debian trixie-updates InRelease [47.3 kB]
+#9 0.379 Get:3 http://deb.debian.org/debian-security trixie-security InRelease [43.4 kB]
+#9 0.395 Get:4 http://deb.debian.org/debian trixie/main arm64 Packages [9615 kB]
+#9 0.626 Get:5 http://deb.debian.org/debian trixie-updates/main arm64 Packages [1108 B]
+#9 0.627 Get:6 http://deb.debian.org/debian-security trixie-security/main arm64 Packages [322 kB]
+#9 1.393 Fetched 10.0 MB in 1s (8962 kB/s)
+#9 1.393 Reading package lists...
+#9 1.957 Reading package lists...
+#9 2.469 Building dependency tree...
+#9 2.628 Reading state information...
+#9 2.960 The following additional packages will be installed:
+#9 2.960   libjq1 libonig5
+#9 3.013 The following NEW packages will be installed:
+#9 3.013   jq libjq1 libonig5
+#9 3.089 0 upgraded, 3 newly installed, 0 to remove and 0 not upgraded.
+#9 3.089 Need to get 411 kB of archives.
+#9 3.089 After this operation, 1299 kB of additional disk space will be used.
+#9 3.089 Get:1 http://deb.debian.org/debian trixie/main arm64 libonig5 arm64 6.9.9-1+b1 [181 kB]
+#9 3.130 Get:2 http://deb.debian.org/debian trixie/main arm64 libjq1 arm64 1.7.1-6+deb13u4 [152 kB]
+#9 3.135 Get:3 http://deb.debian.org/debian trixie/main arm64 jq arm64 1.7.1-6+deb13u4 [78.4 kB]
+#9 3.317 debconf: unable to initialize frontend: Dialog
+#9 3.317 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#9 3.317 debconf: falling back to frontend: Readline
+#9 3.317 debconf: unable to initialize frontend: Readline
+#9 3.317 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/aarch64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/aarch64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/aarch64-linux-gnu/perl-base /usr/lib/aarch64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 3.)
+#9 3.317 debconf: falling back to frontend: Teletype
+#9 3.321 debconf: unable to initialize frontend: Teletype
+#9 3.321 debconf: (This frontend requires a controlling tty.)
+#9 3.321 debconf: falling back to frontend: Noninteractive
+#9 3.891 Fetched 411 kB in 0s (3596 kB/s)
+#9 3.922 Selecting previously unselected package libonig5:arm64.
+#9 3.922 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 5654 files and directories currently installed.)
+#9 3.936 Preparing to unpack .../libonig5_6.9.9-1+b1_arm64.deb ...
+#9 3.944 Unpacking libonig5:arm64 (6.9.9-1+b1) ...
+#9 3.976 Selecting previously unselected package libjq1:arm64.
+#9 3.977 Preparing to unpack .../libjq1_1.7.1-6+deb13u4_arm64.deb ...
+#9 3.979 Unpacking libjq1:arm64 (1.7.1-6+deb13u4) ...
+#9 4.008 Selecting previously unselected package jq.
+#9 4.009 Preparing to unpack .../jq_1.7.1-6+deb13u4_arm64.deb ...
+#9 4.011 Unpacking jq (1.7.1-6+deb13u4) ...
+#9 4.039 Setting up libonig5:arm64 (6.9.9-1+b1) ...
+#9 4.047 Setting up libjq1:arm64 (1.7.1-6+deb13u4) ...
+#9 4.059 Setting up jq (1.7.1-6+deb13u4) ...
+#9 4.066 Processing triggers for libc-bin (2.41-12+deb13u6) ...
+#9 DONE 4.1s
+
+#10 exporting to image
+#10 exporting layers
+#10 exporting layers 2.5s done
+#10 exporting manifest sha256:1517d729f19e70eb119f4a22d9bbd657e27d08ee0167ba216e783a33bc67a33f 0.0s done
+#10 exporting config sha256:a4eaad557c07ab364a3c29ba987db46efa878fb70dc9b46cef31f2bcdc31bb2d 0.0s done
+#10 exporting attestation manifest sha256:3f6973464e9066a9e75af3c124184ae4aca912da0251003141dcf6bc7a997ca6 0.0s done
+#10 exporting manifest list sha256:a554872173d4a24b1bc31e0d2a9ccda10ef318019ebcde8e63a40f00ecebc4cd done
+#10 naming to docker.io/library/nailbox:task done
+#10 unpacking to docker.io/library/nailbox:task
+#10 unpacking to docker.io/library/nailbox:task 0.9s done
+#10 DONE 3.5s
+
+ [33m1 warning found (use docker --debug to expand):
+[0m - JSONArgsRecommended: JSON arguments recommended for CMD to prevent unintended behavior related to OS signals (line 6)

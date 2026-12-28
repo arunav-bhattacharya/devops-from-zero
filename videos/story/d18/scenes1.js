@@ -1,5 +1,7 @@
 /* Steps 2 to 4: the price rule and the two servers, then the comparison: the sign on the door, and the fingerprint. All lines of the terminals are from redo/brief/runs/d18/film1.log. */
 (function () {
+  // a lone dot with a line under it looks like another sign, and the dot of docker build is important here
+  Object.keys(KIT.LINES).forEach(function (q) { KIT.LINES[q] = KIT.LINES[q].replace(' text-decoration="underline">.</tspan>', '>.</tspan>'); });
   var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, each = k.each, D = k.tokd, W = k.W18, BLUE = '#2F6FD8';
 
   S[2] = function () {
@@ -60,8 +62,8 @@
     s += card(P1, 1, { on: 1, off: '6@images', now: ['1@fingerprint', '2@fingerprint', '5@fingerprint'], wait: '@fingerprint' }) + card(P2, 2, { on: 2, off: '6@images', now: ['2@fingerprint', '5@fingerprint'], wait: '@fingerprint' });
     s += k.duoI('person', X, 324, RW, 'It belongs to one person', 'It cannot move', { on: 1, off: 3, now: ['1@belongs'], wait: '@belongs' }, {}, { on: 2, off: 3, wait: '@cannot' });
     s += k.duoI('tag', X, 100, RW, 'The sign on the door', 'The tag: latest', { on: 3, now: ['3@tag'], wait: '@tag' }) + k.duoI('image', X, 236, RW, 'The person behind the door', 'The image', { on: 4, now: ['4@image'], wait: '@image' }) + k.duoI('cloud', X, 372, RW, 'A new person, the old sign', 'A push with the same tag', { on: 4, now: ['4@push'], wait: '@push' }) + k.duoI('digest', X, 508, RW, 'The fingerprint', 'The digest', { on: 5, now: ['5@digest'], wait: '@digest' });
-    [P1, P2].forEach(function (x, i) { s += part('<g class="own"><rect x="' + (x - 90) + '" y="414" width="180" height="150" rx="12" fill="' + k.twoTone('#9AA5B8') + '"/><path d="M' + (x - 90) + ',456 h180 M' + x + ',414 v42" stroke="#6E7B94" stroke-width="2.400"/></g>' + k.tagD(x - k.tagW('latest') / 2, 492, 'latest') + text(x, 606, 'Closed image', { a: 'middle', s: 'font-size:23px;font-weight:650' }), KP({ on: 6, now: ['6@images'], wait: '@images' })); });
-    s += part('<g class="own"><path d="M' + ((P1 + P2) / 2 - 20) + ',478 h40 M' + ((P1 + P2) / 2 - 20) + ',496 h40" stroke="#1F2A44" stroke-width="6" stroke-linecap="round"/></g>', KP({ on: 6, now: [], wait: '@equal' }));
+    [P1, P2].forEach(function (x, i) { s += part('<g class="own"><rect x="' + (x - 90) + '" y="414" width="180" height="150" rx="12" fill="' + k.twoTone('#9AA5B8') + '"/><path d="M' + (x - 90) + ',456 h180 M' + x + ',414 v42" stroke="#6E7B94" stroke-width="2.400"/></g>' + k.tagD(x - k.tagW('latest') / 2, 492, 'latest') + text(x, 594, 'Closed image', { a: 'middle', s: 'font-size:23px;font-weight:650' }), KP({ on: 6, now: ['6@images'], wait: '@images' })); });
+    s += part('<g class="own"><path d="M' + ((P1 + P2) / 2 - 20) + ',478 h40 M' + ((P1 + P2) / 2 - 20) + ',496 h40" stroke="#1F2A44" stroke-width="6" stroke-linecap="round"/></g>', KP({ on: 6, now: [], wait: '@equal' })) + t.txt((P1 + P2) / 2, 634, 'They look equal', { on: 6, wait: '@equal' }, { a: 'middle', s: 'font-size:25px;font-weight:700' });
     return { s: s, dy: 0, go: each(6, function (n, mv) { var T = [P2 - P1, 0]; if (n < 2) k.go('sg4', false, [[0, [0, 0], 1]]); else if (n === 2 && mv) { var u = L(2, '@move', 0); k.go('sg4', mv, [[0, [0, 0], 1], [u, [0, 0], 1], [u + 1000, T, 1]]); } else k.go('sg4', false, [[0, T, 1]]); }) };
   };
 })();

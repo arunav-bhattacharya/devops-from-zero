@@ -44,7 +44,9 @@ nailbox:latest   server2
 b6285b4e58ef     server1
 ```
 
-This is a part of the output. An ID in the column `IMAGE` says: at this moment, this container has no image name on this computer. On two servers you do not get this help, because each server knows only its own images."""
+This is a part of the output. An ID in the column `IMAGE` says: at this moment, this container has no image name on this computer. On two servers you do not get this help, because each server knows only its own images.
+
+The builds in the boxes have the option `--provenance=false`. It leaves out a note about the build, so you get the same list of layers as we did."""
 
 S2 = """An image has two things: layers with files, and a small file with settings. A step of the Dockerfile that changes files makes a layer. A step such as `CMD` changes only the settings.
 
@@ -70,6 +72,10 @@ CMD ["python", "app.py"]
 | `debian.sh`: a small Linux | 101MB | Base |
 
 A size of `0B` has two possible reasons. `CMD` makes no layer. `WORKDIR` makes a layer with a folder in it, and a folder has no bytes of its own. For the exact number, count the layers: `docker image inspect --format '{{len .RootFS.Layers}}' nailbox:latest` prints 7, and 4 for `python:3.13-slim`.
+
+Docker has two ways to store images, and the newer one counts the space on the disk. There, the same small file has `12.3kB` in this list and not `109B`, and Python has `43.8MB`.
+
+On its way to a server, each layer is packed and compressed. So all seven layers have 44.6 MB there, and not 144 MB. The layer with `price.py` has 219 bytes. The file has only 109 bytes, but the layer also has its name, its rights and its time.
 
 What does a delete cost? We built the same shop in three ways:
 
@@ -122,9 +128,14 @@ The second line is a frequent trap. `docker pull` changes what is on the disk. A
 S4 = """SHA-256 is a calculation. It reads any number of bytes and gives 256 bits, and people write them as 64 characters: `0` to `9` and `a` to `f`. One changed digit in `price.py` gives a different result:
 
 ```text
-$ shasum -a 256 price.py          # OFFER = 20
+$ shasum -a 256 price.py
 19437ed4b358eef9b1307e708d6e08122b94558a642e1aabe31deacbc87db619  price.py
-$ shasum -a 256 price.py          # OFFER = 10
+```
+
+This was the file with `OFFER = 20`. And this is the same file with `OFFER = 10`:
+
+```text
+$ shasum -a 256 price.py
 8c80db262e40f0cca170cabdc23ed747a63b59ac88463801069a348827080842  price.py
 ```
 
@@ -220,7 +231,7 @@ def step(title, minutes, steps, expect, src):
 
 
 TO = lambda n: f"sed -i.bak 's/OFFER = .*/OFFER = {n}/' price.py"
-BUILD = "docker build -q -t nailbox:latest ."
+BUILD = "docker build -q --provenance=false -t nailbox:latest ."
 REG = "docker run -d --name registry -p 127.0.0.1:5001:5000 registry:3.1.5"
 PUSH = "docker tag nailbox:latest localhost:5001/nailbox:latest\ndocker push localhost:5001/nailbox:latest"
 RUN = "docker run -d --name {} -p {}:8000 localhost:5001/nailbox@$(cat {})"
@@ -236,8 +247,8 @@ T2 = step("Find a file that is deleted", 5,
      "Run the next two lines. They make a file of 20 MB and build with `Dockerfile.photos`, which copies the file and deletes it.",
      "Look for the file, first in the container, then in the history.",
      "Compare the sizes, and remove the image and the file."],
-    "`ls` prints only `app.py` and `price.py`. The history has a line `COPY photos.zip` with `20MB`. The image `nailbox:photos` is 20 MB larger than `nailbox:latest`.",
-    "docker history nailbox:latest\nhead -c 20000000 /dev/urandom > photos.zip\ndocker build -q -f Dockerfile.photos -t nailbox:photos .\ndocker run --rm nailbox:photos ls\ndocker history nailbox:photos\ndocker image ls nailbox\ndocker image rm nailbox:photos\nrm photos.zip")
+    "`ls` prints only `app.py` and `price.py`. The history has a line `COPY photos.zip` with `20MB`. The image `nailbox:photos` is 20 MB larger than `nailbox:latest`, or 40 MB in a new installation of Docker, which also counts the packed layer.",
+    "docker history nailbox:latest\nhead -c 20000000 /dev/urandom > photos.zip\ndocker build -q --provenance=false -f Dockerfile.photos -t nailbox:photos .\ndocker run --rm nailbox:photos ls\ndocker history nailbox:photos\ndocker image ls nailbox\ndocker image rm nailbox:photos\nrm photos.zip")
 T3 = step("Watch the label move", 6,
     ["Run the first two lines of the box. The offer is 20 again, as on Monday.",
      "Start the registry, and push the image to it.",
@@ -260,6 +271,7 @@ T5 = step("Start two servers with one digest", 6,
      "Remove the three containers."],
     "`Drill: 89 euros` two times. Then `Drill: 79 euros` from the old digest.",
     f"docker tag nailbox:latest localhost:5001/nailbox:1.1\ndocker push localhost:5001/nailbox:1.1\n{DIG}1.1 > new.txt\n" + RUN.format("server1", 8001, "new.txt") + "\n" + RUN.format("server2", 8002, "new.txt") + "\ncurl localhost:8001\ncurl localhost:8002\n" + RUN.format("old", 8003, "old.txt") + "\ncurl localhost:8003\ndocker rm -f server1 server2 old")
+T5["code"]["terminal"] = {"dir": "nailbox-price", "shell": "zsh"}
 T6 = step("Look for names that can move", 4,
     ["Run the first line of the box. It lists each image name in the files of this folder. Run it in a project of your own too.",
      "Run the second line. It shows the digest of the base on your computer.",
@@ -288,7 +300,7 @@ SECTIONS = [
      "q": "Which name cannot move?",
      "next": "How do you start this exact content on each server?",
      "refs": [docs("Docker: pull an image by its digest", PULL), docs("Docker: the image store of new installations", D + "engine/storage/containerd/")]},
-    {"h": "The same content on each server", "steps": [15, 18], "still": "17.96", "body": S5.replace("@@FIG@@\n\n", ""), "figure": F5, "try": T5,
+    {"h": "The same content on each server", "steps": [15, 18], "still": "17.96", "terminal": {"dir": "nailbox", "shell": "bash"}, "body": S5.replace("@@FIG@@\n\n", ""), "figure": F5, "try": T5,
      "q": "How do you start this exact content on each server?",
      "next": "Is this work necessary each time?",
      "refs": [docs("Docker: pull an image by its digest", PULL)]},
@@ -329,7 +341,7 @@ L = {
         "title": "Nina pulled the new image, and the price is still 79",
         "steps": [
             {"say": "On server 1, Nina gets the new image with `docker pull`. Docker says that it downloaded a newer one. But the shop still shows the old price.",
-             "code": "$ docker pull registry.nailbox.example/nailbox:latest\nlatest: Pulling from nailbox\nDigest: sha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb\nStatus: Downloaded newer image for registry.nailbox.example/nailbox:latest\nregistry.nailbox.example/nailbox:latest\n$ curl localhost:8000\nDrill: 79 euros", "lang": "text"},
+             "code": "$ docker pull registry.nailbox.example/nailbox:latest\nlatest: Pulling from nailbox\nDigest: sha256:cce9aceb19a9...\nStatus: Downloaded newer image for ...\nregistry.nailbox.example/nailbox:latest\n$ curl localhost:8000\nDrill: 79 euros", "lang": "text"},
             {"say": "She asks two questions. From which image did the container start? And which image has the label now?",
              "code": "$ docker inspect --format '{{.Image}}' nailbox\nsha256:1da069bce6f6d9685ec2a24f56e04537172185e8954e3c77e62f028aba0a5374\n$ docker image inspect --format '{{.Id}}' registry.nailbox.example/nailbox:latest\nsha256:cce9aceb19a9c71d4fc1318354db712403edfcf5341b4e2292198cfd4501a1fb", "lang": "text"},
             {"say": "The two numbers are different. So the new image is on the disk, and the container still uses the old one. A container never changes its image. She removes it and starts a new one.",
