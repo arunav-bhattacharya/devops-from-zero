@@ -12,7 +12,7 @@
     return T.top('h0', '', 'Change after change', T.CLAY) + T.top('h1', '', 'Two hours later', T.CLAY) + T.top('h2', '', 'The cause: one line') + T.top('h3', '', 'Many faults, one look') + T.top('h4', '', 'Look first, then change', OK)
       + T.svg(s) + [0, 1, 2, 3].map(function (i) { return step('e' + i, i, 'e') + step('g' + i, i, 'g'); }).join('') + step('e4', 4, 'o') + step('r4', 4, 'r') + step('g4', 4, 'g')
       + T.g('me', T.svg(T.box(rx, Y(4) + 4, rw, 54, 8, '#DCE6F6', 1.4)) + T.row(rx, Y(4) + 4, 54, 'Daniel is here', 22, { b: 2, w: rw, al: 'center' }), rx + rw / 2, Y(4) + 30)
-      + chip('c0', 0, 'Payment app') + chip('c1', 1, 'Database') + chip('c2', 2, 'Full server') + T.g('cl', T.row(rx, Y(4) + 152, 40, '10:12 to 12:12', 22, { b: 2, w: rw, al: 'center', c: RED }))
+      + chip('c0', 0, 'Payment app') + chip('c1', 1, 'Database') + chip('c2', 2, 'Whole server') + T.g('cl', T.row(rx, Y(4) + 152, 40, '10:12 to 12:12', 22, { b: 2, w: rw, al: 'center', c: RED }))
       + same('f0', 0) + same('f1', 1) + same('f2', 2)
       + T.g('ln', card('a', '#fff', '#24345A') + T.svg(d.line('M' + (x + LW + 1) + ' ' + (Y(1) + 31) + 'h16V' + cy, '#B24A31', 2.4)) + T.row(x + 18, cy + 8, 32, 'One line in the events', 22, { b: 2 }), x + w / 2, cy + 60)
       + T.g('b0', T.svg(d.box(x + 18, cy + 58, w - 60, 12, 6, '#DCE6F6', 0) + d.box(x + 18, cy + 88, w - 150, 12, 6, '#DCE6F6', 0)))

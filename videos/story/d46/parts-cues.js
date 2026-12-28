@@ -24,4 +24,4 @@ KIT.cues = {"3": [[3, "answer", "look", "Why did it stop?", 0], [4, "shows", "lo
  "26": [[2, "forbidden", "look", "=Forbidden", 0], [3, "protects", "good", "and it protects the shop", 0], [5, "still", "good", "yes", 0]],
  "27": [[4, "not", "bad", "NotReady", 0], [5, "still", "look", "Running", 0], [6, "dead", "look", "no new one comes", 0]],
  "28": [[3, "no", "good", "So this step is no guess", 0], [6, "back", "look", "to what?", 0]],
- "31": [[3, "not", "look", "checkout-config not found", 0]]};
+ "31": [[3, "not", "look", "checkout-config not found", 0], [6, "pay", "good", "Payment works", 0]]};

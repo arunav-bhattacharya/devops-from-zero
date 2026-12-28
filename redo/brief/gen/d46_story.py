@@ -14,7 +14,7 @@ def step(title, picture, lines, more=None, **k):
 step("Two hours, and one line",
     "Daniel at the counter of a café (daniel-phone). The large phone shows an alarm, 10:12: “Bookshop: payment fails”. Signs: Expected “Cause in two minutes” (green), Wrong “Two hours, no cause” (red). Behind the scene a ladder, straight and large, with five steps from the bottom to the top: state, events, log, way, change. At “starts” Daniel's mark stands at the fifth step, change, red; the four steps below it are empty, dashed. The change says “restart” three times: payment app, database, server; the clock runs to 12:12. At “one line” a small paper with one line lies at the empty step events. At “new name” the two names come on it: checkout-config (red), checkout-settings. At the title the cure: the same ladder with green ticks on the four lower steps, and one single green change on the fifth.",
     ["Daniel buys bread in a café when the alarm comes: nobody can pay in the bookshop.",
-     "He runs to his laptop and starts things again: the payment app, the database, a full server.",
+     "He runs to his laptop and starts things again: the payment app, the database, a whole server.",
      "After two hours, nothing works better, and the shop has lost four hundred orders.",
      "The cause stood in one line all the time, and Daniel never read it.",
      "The payment app looks for a list of settings. Since Tuesday, this list has a new name.",
@@ -27,7 +27,7 @@ step("Two hours, and one line",
           "promise": "You learn one fixed order of commands, and you repair four broken apps with it."})
 
 step("Three orders, and no question",
-    "Daniel at the left with his laptop, now in the office, a clock 10:20. At “cluster” a frame with three servers and the name “cluster”. At “Pod” one copy of the payment app gets a thin box around its container, with the name “Pod”. At “kubectl” a line goes from the laptop to the cluster. At “start again” three arrows go out, one after the other: “payment app: start again”, “database: start again”, “server: start again”. At “same fault” a new Pod comes in the place of the old one, with the same red cross. At the last sentence a large question mark stands over the cluster, and an empty sheet with the title “What is wrong?”.",
+    "Daniel at the left with his laptop, now in the office, a clock 10:20. At “cluster” a frame with two servers and the name “cluster”: web-1 has two copies, web-2 has one, as in step 17. At “Pod” one copy of the payment app gets a thin box around its container, with the name “Pod”. At “kubectl” a line goes from the laptop to the cluster. At “start again” three arrows go out, one after the other: “payment app: start again”, “database: start again”, “server: start again”. At “same fault” a new Pod comes in the place of the old one, with the same red cross. At the last sentence a large question mark stands over the cluster, and an empty sheet with the title “What is wrong?”.",
     ["Daniel is an engineer at this bookshop. Today, he is on call: the alarms come to his phone.",
      "The shop runs in a cluster, a group of servers that Kubernetes manages.",
      "Each copy of an app lives in a Pod, a small box around the container with the program.",
@@ -127,9 +127,9 @@ step("Can you find the cause?",
     {4: 0.4, 6: 2.2})
 
 step("Four broken apps",
-    "Sam at his keyboard; the terminal: kubectl apply -f broken/, and its six lines (notes) in a small window at the left. A clock: two minutes go by. Then the window is clear, typed: kubectl get pods, and the five lines (notes, without AGE): catalog ImagePullBackOff, checkout CreateContainerConfigError, reports CrashLoopBackOff with its number of restarts, search two times Running 1/1. Each line comes at its word. At the last sentence the four words stand large, one below the other, and each one is grey.",
+    "Sam at his keyboard; the terminal: kubectl delete -f gift.yaml and its line, then kubectl apply -f broken/, and its six lines (notes) in a small window at the left. A clock: two minutes go by. Then the window is clear, typed: kubectl get pods, and the five lines (notes, without AGE): catalog ImagePullBackOff, checkout CreateContainerConfigError, reports CrashLoopBackOff with its number of restarts, search two times Running 1/1. Each line comes at its word. At the last sentence the four words stand large, one below the other, and each one is grey.",
     ["Did he need the log? No. A program that never started has no diary.",
-     "Now Sam makes it harder. He starts four apps at one time, and each one has a different fault.",
+     "Now Sam makes it harder. He removes gift and starts four apps, each one with a different fault.",
      "Daniel waits two minutes, because some faults show only after some tries. Then question one again.",
      "The catalog says: ImagePullBackOff. The checkout says: CreateContainerConfigError.",
      "The reports app says: CrashLoopBackOff, and it was started again @RESW@ times.",
@@ -217,7 +217,7 @@ step("Stopped from outside",
      "The cluster keeps a record of the last stop. In kubectl describe pod, its name is last state.",
      "It gives a reason, OOMKilled, and an exit code, one hundred thirty-seven.",
      "An exit code is the number that a program leaves at its end. Zero is good.",
-     "This one is one hundred twenty-eight and nine. Nine is an order of Linux: stop at once.",
+     "One hundred twenty-eight is the sign for an order of Linux. And order nine is: stop at once.",
      "O O M means out of memory: the program needed more than its limit, and Linux stopped it.",
      "Between two starts, the state can also show this word. So look two times."],
     {2: 0.4, 4: 0.4, 7: 0.5})
@@ -226,8 +226,8 @@ step("How much memory is enough?",
     "The editor with broken/reports.yaml: limits: { memory: 40Mi }, red mark. At “guess” 80, 100, 200 come as pale numbers with question marks. At “five hundred” the value becomes 512Mi, with the sign “only in the test cluster”; the app gets ready. The terminal: kubectl exec deployment/reports -- python peak.py -> highest use: @PEAK@ MiB. A bar grows to @PEAK@, the old limit 40 far below its top, red. At “two hundred fifty-six” a line at 256, green, with the free space above the bar: “room for more orders”. At “ten times” a pale line far up, sand, and the neighbours on the server in small. At the last sentence 1/1 Running.",
     ["In the file, the limit is forty mebibytes. So a larger number helps. But which one?",
      "Daniel does not guess. In the test cluster, he gives the app far too much: five hundred twelve.",
-     "It starts, and it is ready. Now he asks for its highest use since the start.",
-     "Linux counts this for each container. The answer is @PEAKW@ mebibytes.",
+     "It starts, and it is ready. Kubectl exec runs a small command in this container.",
+     "It asks Linux for the highest use since the start. The answer: @PEAKW@ mebibytes.",
      "So he sets the limit to two hundred fifty-six, a little more than two times as much.",
      "Why not exactly the highest use? Next month, the shop has more orders to read.",
      "Why not ten times? Then a fault in this program can take the memory of its neighbours."],
@@ -238,7 +238,7 @@ step("All is healthy, and nobody gets an answer",
     ["The last app is search. Two copies run, both are ready, and none of them was started again.",
      "The events show a normal start. The log says: ready.",
      "And still, the page with the search is empty. So Daniel tries a call himself.",
-     "Kubectl exec starts a command in a container that runs. From the catalog, he calls the search app.",
+     "Again with kubectl exec: in the container of the catalog, he starts a call to the search app.",
      "The answer is: connection refused.",
      "Five stations are good, and the call does not arrive. So only question four is left: the way."],
     {2: 0.4, 5: 0.5})
@@ -270,8 +270,8 @@ step("All the words on one map",
     ["Now look at the full way with all its words.",
      "Pending: no server. ImagePull: no image. ConfigError: no settings.",
      "CrashLoopBackOff, Error, or OOMKilled: the program started, and it stopped.",
-     "One case is left. Running, but zero of one: the program runs, and it says no to the check.",
-     "Then the events name the check, and the log often says why.",
+     "One case is left. Running, but zero of one: it runs, and to the question “ready?” it says no.",
+     "Then the events show this question, and the log often says why.",
      "Running, one of one, and no answer: look at the list of the Service.",
      "And if you meet a word that you do not know? Ask how far the Pod came."],
     {2: 0.5, 4: 0.5, 6: 0.5})
@@ -304,7 +304,7 @@ step("Many Pods at the same time",
      "Often, it is the server. So begin with kubectl get nodes. A node is a server of the cluster.",
      "In a test, we stopped one of them. Some time later, the list says: not ready.",
      "And its Pods? They still say Running. How can this be?",
-     "The helper on each server reports about its Pods. When the server is dead, no new report comes.",
+     "The kubelet, a small program on each server, reports about its Pods. A dead server sends none.",
      "So you read the last report. For many Pods, ask for the servers first."],
     {3: 0.4, 6: 0.5})
 
@@ -312,7 +312,7 @@ step("When do you act first?",
     "A scale or two rows. Row 1: “10:00 new version 2.2”, then “10:03 payment fails”, on a line of time; at “go back” an arrow kubectl rollout undo to 2.1, green, customers can pay. Before it, at “save”, two small papers go into a folder: “events”, “log”, green: “half a minute”. Row 2: Saturday, no new version of the app; the arrow back is grey with a question mark: “back to what?”. At the last sentence the folder with the two papers opens, and Daniel reads with a cup of tea, clock 11:00.",
     ["Must the customers always wait until you know the cause? No.",
      "Did a new version of the app come just before the fault? Then go back first: kubectl rollout undo.",
-     "The old version worked an hour ago, so this step is no guess.",
+     "The old version worked until ten o’clock, so this step is no guess.",
      "But save the events and the log before it, because the bad Pods go away. This takes half a minute.",
      "Then the shop is open, and you can look for the cause in peace.",
      "On Saturday, this was not possible. The app had no new version, so Daniel had no way back."],
@@ -340,16 +340,18 @@ step("Dos and don’ts",
      "Do not raise a limit without a measurement, because the next number is a guess too."])
 
 step("Saturday again, and your turn",
-    "Daniel in the café again, 10:12, with the same alarm; then his laptop on the table of the office, 10:20. The ladder of the opening: at each word a step gets its green tick: state “CreateContainerConfigError”, events “checkout-config not found”. The two steps log and way get a grey sign “not needed”. At “one name” the fifth step gets one green change: checkout-settings. The clock says 10:22, and the phone “Payment works”, green. At “your turn” a card “profile”: Running, 1/1, RESTARTS goes up, and its log looks good. At the last sentence the five words of the ladder as a small card, ready to copy.",
+    "Daniel in the café again, 10:12, with the same alarm; then his laptop on the table of the office, 10:20. The ladder of the opening: at each word a step gets its green tick: state “CreateContainerConfigError”, events “checkout-config not found”. The two steps log and way get a grey sign “not needed”. At “two minutes” the clock says 10:22. At “right name” the fifth step gets one green change: checkout-settings. At “pay again” the clock says 10:23, and the phone “Payment works”, green. At “your turn” a card “profile”: Running, 1/1, RESTARTS goes up, and its log looks good. At the last sentence the five words of the ladder as a small card, ready to copy.",
     ["Saturday again. The alarm comes, and Daniel goes to his laptop. This time, he has his card.",
      "Question one: CreateContainerConfigError, station three. So the settings are not there.",
      "Question two: ConfigMap checkout-config, not found.",
-     "Two commands, one line, one name. After two minutes, he knows the cause and can repair it.",
+     "Two commands, one line, one name. After two minutes, he knows the cause.",
+     "So he writes the right name, checkout-settings, into the file of the app, and he sends it.",
+     "Each new copy finds its list, and the customers can pay again.",
      "The log and the way were not necessary, because the Pod never came so far.",
      "Now it is your turn. The lab has a fifth app, profile. It runs, but it starts again and again.",
      "Its log looks healthy. Which question gives you the answer?",
      "And write the five words on a card: state, events, log, way, change."],
-    {4: 0.5, 7: 0.8})
+    {4: 0.5, 6: 0.5, 9: 0.8})
 
 NUM = {"MEM": "8", "MEMW": "eight", "RESW": "four", "PEAK": "116", "PEAKW": "one hundred sixteen"}
 def fill(o):
@@ -388,6 +390,8 @@ kubectl apply -f gift.yaml
 kubectl get pods
 
 kubectl describe pod gift-@@G@@
+
+kubectl delete -f gift.yaml
 
 kubectl apply -f broken/
 

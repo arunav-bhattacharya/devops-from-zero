@@ -43,7 +43,7 @@
     3
    ],
    "still": "3.96",
-   "body": "Look at what a restart costs, before you use one.\n\nA short reminder: a [cluster](#d38) is a group of servers that Kubernetes manages. A [Pod](#d39) is one copy of an app in it. The [log](#d04) is the text that a program writes about its own work.\n\nThe word \"restart\" has two meanings in Kubernetes, and they do not cost the same:\n\n| What happens | What stays | What is lost |\n|---|---|---|\n| The program stops, and Kubernetes starts the container again in the same Pod | The log of the last run, the last state, the events | Older runs |\n| You delete the Pod, or you use `kubectl rollout restart` | The events of the old Pod, for about one hour | Its logs and its last state |\n\nThe first one keeps the traces. The second one, the one that people type, takes them away.\n\nWe tested it with `letters`, a small app that prints labels. One order had no address, and the program stopped. Kubernetes started the container again, and the reason was still there:\n\n```text\n$ kubectl logs LETTERS-POD --previous\nletters 3.0 starts\nready on port 8000\n/ 200\norder 1042\nletters stops: order 1042 has no address\n```\n\nThen we deleted the Pod, and asked the new one the same question:\n\n```text\n$ kubectl logs NEW-LETTERS-POD --previous\nError from server (BadRequest): previous terminated container \"letters\" in\npod \"letters-6d884ff685-qm9ht\" not found\n```\n\n`LETTERS-POD` stands for the name of the Pod in your cluster. The names of Pods are different in each cluster, so this page writes them in this form.\n\nThe new Pod says `Running` and zero restarts. It looks better than the old one, but the order with no address is still there. So the program stops again one day.",
+   "body": "Look at what a restart costs, before you use one.\n\nA short reminder: a [cluster](#d38) is a group of servers that Kubernetes manages. A [Pod](#d39) is one copy of an app in it. The [log](#d04) is the text that a program writes about its own work.\n\nThe word \"restart\" has two meanings in Kubernetes, and they do not cost the same:\n\n| What happens | What stays | What is lost |\n|---|---|---|\n| The program stops, and Kubernetes starts the container again in the same Pod | The log of the last run, the last state (a record of the stop), the events | Older runs |\n| You delete the Pod, or you use `kubectl rollout restart` | The events of the old Pod, for about one hour | Its logs and its last state |\n\nThe first one keeps the traces. The second one, the one that people type, takes them away.\n\nWe tested it with `letters`, a small app that prints labels. One order had no address, and the program stopped. Kubernetes started the container again, and the reason was still there:\n\n```text\n$ kubectl logs LETTERS-POD --previous\nletters 3.0 starts\nready on port 8000\n/ 200\norder 1042\nletters stops: order 1042 has no address\n```\n\nThen we deleted the Pod, and asked the new one the same question:\n\n```text\n$ kubectl logs NEW-LETTERS-POD --previous\nError from server (BadRequest): previous terminated container \"letters\" in\npod \"letters-6d884ff685-qm9ht\" not found\n```\n\n`LETTERS-POD` stands for the name of the Pod in your cluster. The names of Pods are different in each cluster, so this page writes them in this form.\n\nThe new Pod says `Running` and zero restarts. It looks better than the old one, but the order with no address is still there. So the program stops again one day.",
    "try": {
     "title": "Lose a trace on purpose",
     "minutes": 9,
@@ -51,14 +51,14 @@
      "Open Docker Desktop, and open the folder `labs/bookshop-broken` in the terminal. If you have a cluster `bookshop` from before, delete it.",
      "Run the first three lines of the box. They make a cluster with one server, and an image for all apps of this lesson.",
      "Run the next three lines. The last one sends the bad order 1042, and the program stops.",
-     "Count to five, and run the next two lines. Find the reason.",
+     "Run the next three lines. The first one waits ten seconds, because the container needs some seconds to start again. Find the reason.",
      "Run the last three lines. They delete the Pod, wait for the new one, and ask again."
     ],
     "expect": "The command with the order ends with an error, because its container stops. Then `RESTARTS` is 1, and the old log ends with `letters stops: order 1042 has no address`. After the delete, the answer is `previous terminated container ... not found`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kind create cluster --name bookshop --wait 90s\ndocker build -t bookshop:3.0 .\nkind load docker-image bookshop:3.0 --name bookshop\nkubectl apply -f letters.yaml\nkubectl rollout status deployment/letters\nkubectl exec deployment/letters -- python ask.py http://localhost:8000/print/1042\nkubectl get pods\nkubectl logs deployment/letters --previous\nkubectl delete pod -l app=letters\nkubectl rollout status deployment/letters\nkubectl logs deployment/letters --previous"
+     "src": "kind create cluster --name bookshop --wait 90s\ndocker build -t bookshop:3.0 .\nkind load docker-image bookshop:3.0 --name bookshop\nkubectl apply -f letters.yaml\nkubectl rollout status deployment/letters\nkubectl exec deployment/letters -- python ask.py http://localhost:8000/print/1042\nsleep 10\nkubectl get pods\nkubectl logs deployment/letters --previous\nkubectl delete pod -l app=letters\nkubectl rollout status deployment/letters\nkubectl logs deployment/letters --previous"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The two kinds of a restart are a table.",
@@ -114,12 +114,12 @@
     12
    ],
    "still": "12.96",
-   "body": "Start with the smallest case: one app, one wrong number. Then sort four apps in one look.\n\n```text\n$ kubectl get pods\nNAME                    READY   STATUS    RESTARTS\ngift-6b8c9f6595-mp2rp   0/1     Pending   0\n```\n\nThe column AGE is left out here, and later also the time of the last restart. Read the other columns like this:\n\n| Column | What it says |\n|---|---|\n| READY | How many containers of the Pod are ready, and how many belong to it |\n| STATUS | How far the Pod came, or why it waits |\n| RESTARTS | How many times a container of this Pod was started again |\n\n`Pending` in this list means that no server has the Pod yet. So the events must know more. Read the end of `kubectl describe pod`:\n\n```text\n0/1 nodes are available: 1 Insufficient memory. preemption: 0/1 nodes are\navailable: 1 Preemption is not helpful for scheduling.\n```\n\n`0/1 nodes are available` means: the cluster has one server, and none fits. The important words are `Insufficient memory`: the server does not have the 500 gibibytes that the Pod asks for. This small app needs less than 50 mebibytes. The last part speaks about preemption: can Kubernetes take away less important Pods to make room? Here, this does not help.\n\nIn a cluster with more servers, you find one reason for each group of them. A reason with the word `taint` belongs to a server that is kept free for a purpose, for example the control plane.\n\nNow four apps with four faults, after two minutes:\n\n```text\n$ kubectl get pods\nNAME                        READY   STATUS                       RESTARTS\ncatalog-6d7c54d69b-d5j42    0/1     ImagePullBackOff             0\ncheckout-78fdbfc7cd-5hxmt   0/1     CreateContainerConfigError   0\nreports-7fcff78c97-xnpm2    0/1     CrashLoopBackOff             4\nsearch-5999554694-f5szh     1/1     Running                      0\nsearch-5999554694-pg5gb     1/1     Running                      0\n```\n\nLook for the station in each word:\n\n| Word | Part that helps | Station | Next question |\n|---|---|---|---|\n| `ImagePullBackOff` | Image | 2 | Events |\n| `CreateContainerConfigError` | Config | 3 | Events |\n| `CrashLoopBackOff` | Crash | 4 | Log |\n| `Running`, `1/1` | No fault in the Pod | 6 | Way |\n\nThis took one command. You have no cause yet, but for each app you know where to look.",
+   "body": "Start with the smallest case: one app, one wrong number. Then sort four apps in one look.\n\n```text\n$ kubectl get pods\nNAME       READY   STATUS    RESTARTS\ngift-...   0/1     Pending   0\n```\n\nThe end of the name and the column AGE are left out here. Read the other columns like this:\n\n| Column | What it says |\n|---|---|\n| READY | How many containers of the Pod are ready, and how many belong to it |\n| STATUS | How far the Pod came, or why it waits |\n| RESTARTS | How many times a container of this Pod was started again |\n\n`Pending` in this list means that no server has the Pod yet. So the events must know more. Read the end of `kubectl describe pod`:\n\n```text\n0/1 nodes are available: 1 Insufficient memory. preemption: 0/1 nodes are\navailable: 1 Preemption is not helpful for scheduling.\n```\n\n`0/1 nodes are available` means: the cluster has one server, and none fits. The important words are `Insufficient memory`: the server does not have the 500 gibibytes that the Pod asks for. This small app needs less than 50 mebibytes. The last part speaks about preemption: can Kubernetes take away less important Pods to make room? Here, this does not help.\n\nIn a cluster with more servers, you find one reason for each group of them. A reason with the word `taint` belongs to a server that is kept free for a purpose, for example the control plane.\n\nNow four apps with four faults, after two minutes. The first three say `0/1`. Look for the station in the word of the column STATUS:\n\n| App | STATUS | Station | Next question |\n|---|---|---|---|\n| catalog | `ImagePullBackOff` | 2: Image | Events |\n| checkout | `CreateContainerConfigError` | 3: Config | Events |\n| reports | `CrashLoopBackOff` | 4: Crash | Log |\n| search | `Running`, and `1/1` | 6: Call | Way |\n\nAt a different moment, `reports` can show `OOMKilled`, the reason of its last stop. This is station 4 too, because a program must start before it can stop.\n\nThis took one command. You have no cause yet, but for each app you know where to look.",
    "try": {
     "title": "Find the first cause alone",
     "minutes": 8,
     "steps": [
-     "Run the first line of the box. Count to five, and run the next two lines.",
+     "Run the box. Its second line waits five seconds, until the event is there.",
      "Which station is it? Which words in the event name the cause?",
      "Open `gift.yaml` in your editor, and change `500Gi` to `50Mi`. Save it. Run `kubectl apply -f gift.yaml`, and then `kubectl get pods` until you see `1/1`.",
      "Run `kubectl delete -f gift.yaml`."
@@ -128,7 +128,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl apply -f gift.yaml\nkubectl get pods\nkubectl describe pod -l app=gift"
+     "src": "kubectl apply -f gift.yaml\nsleep 5\nkubectl get pods\nkubectl describe pod -l app=gift"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The words and their stations are a table.",
@@ -154,16 +154,16 @@
     "title": "Repair the image and the settings",
     "minutes": 10,
     "steps": [
-     "Run the first line of the box, and wait two minutes. Then run the second line, and write the station beside each app.",
+     "Run the first three lines of the box. The second one waits two minutes, because some faults show only after some tries. Write the station beside each app.",
      "Run the line about the catalog. Read its events. Then change the version in `broken/catalog.yaml` to `3.0`, and send this file with `kubectl apply -f broken/catalog.yaml`.",
      "Run the last three lines about the checkout. Compare the name in the event with the list of names.",
-     "Correct the name in `broken/checkout.yaml`, send this file, and run `kubectl get pods`."
+     "Correct the name in `broken/checkout.yaml`, send this file, and run `kubectl get pods` until both apps say `1/1`."
     ],
-    "expect": "At first, no app but `search` is ready. After your two changes, `catalog` and `checkout` say `1/1` and `Running`. The reports app still fails.",
+    "expect": "At first, no app but `search` is ready. `reports` says `CrashLoopBackOff` or `OOMKilled`, because the word changes with the moment. After your two changes, `catalog` and `checkout` say `1/1` and `Running`. The reports app still fails.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl apply -f broken/\nkubectl get pods\nkubectl describe pod -l app=catalog\nkubectl logs -l app=checkout\nkubectl describe pod -l app=checkout\nkubectl get configmaps"
+     "src": "kubectl apply -f broken/\nsleep 120\nkubectl get pods\nkubectl describe pod -l app=catalog\nkubectl logs -l app=checkout\nkubectl describe pod -l app=checkout\nkubectl get configmaps"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The two causes of a failed pull are a table.",
@@ -184,7 +184,7 @@
     20
    ],
    "still": "19.96",
-   "body": "Ask the program when it did start. And when it says nothing, ask how it ended.\n\nThe reports app has `CrashLoopBackOff`. This word is [a pause and not a cause](#d39). At other moments, the same line says `OOMKilled`, the reason of the last stop. So look two times. The events say `Pulled`, `Created` and `Started`, so stations 1 to 3 are good. Now the log of the run that stopped:\n\n```text\n$ kubectl logs REPORTS-POD --previous\nreports 3.0 starts\nreads the orders of this year\n```\n\nLeave `--previous` out if the answer is `unable to retrieve container logs`. Then the container is stopped at this moment, and its log is the last one.\n\nA healthy run has one more line, `ready on port 8000`. Here, it does not come, and no error comes either. So read the part `Last State` in `kubectl describe pod`:\n\n```text\nLast State:     Terminated\n  Reason:       OOMKilled\n  Exit Code:    137\n```\n\nThe exit code tells you who ended the program:\n\n| Exit code | Who ended it | Where you look next |\n|---|---|---|\n| 0 | The program itself, with no error | Why does it end? Or a check stopped it: read the events |\n| 1 | The program itself, with an error | The last lines of the old log |\n| 137 with `OOMKilled` | Linux, because of the [memory limit](#d43) | The limit and the highest use |\n| 137 with `Error` | A stop at once from outside | The events: often a check, and a program that did not end in time |\n\nOne more case: the old log is empty. Then perhaps the program never started, because its name is not in the image. The events say `executable file not found`.\n\n137 is 128 + 9, and 9 is the [signal](#d30) that ends a program at once. So it has no time for a last line.\n\nNow the repair. The limit is 40 MiB, and you need a better number. Give the app far too much in the test cluster, and measure:\n\n```text\n$ kubectl exec deployment/reports -- python peak.py\nhighest use: 116 MiB\n```\n\n`peak.py` reads the file `memory.peak`, in which Linux keeps the highest use of a container since its start. We started the app four times, and each time it was 116 MiB.\n\nWe set the limit to 256 MiB, a little more than two times the measured value. With exactly the measured value, the next larger month stops the app again. With ten times the value, a fault in the program can use the memory of all other apps on the server. Two times is a first number, not a law. Measure again with real work.",
+   "body": "Ask the program when it did start. And when it says nothing, ask how it ended.\n\nThe reports app has `CrashLoopBackOff`. This word is [a pause and not a cause](#d39). At other moments, the same line says `OOMKilled`, the reason of the last stop. So look two times. The events say `Pulled`, `Created` and `Started`, so stations 1 to 3 are good. Now the log of the run that stopped:\n\n```text\n$ kubectl logs REPORTS-POD --previous\nreports 3.0 starts\nreads the orders of this year\n```\n\nLeave `--previous` out if the answer is `unable to retrieve container logs`. Then the container is stopped at this moment, and its log is the last one.\n\nA healthy run has one more line, `ready on port 8000`. Here, it does not come, and no error comes either. So read the part `Last State` in `kubectl describe pod`:\n\n```text\nLast State:     Terminated\n  Reason:       OOMKilled\n  Exit Code:    137\n```\n\nThe exit code tells you who ended the program:\n\n| Exit code | Who ended it | Where you look next |\n|---|---|---|\n| 0 | The program itself, with no error | Why does it end? Or a check stopped it: read the events |\n| 1 | The program itself, with an error | The last lines of the old log |\n| 137 with `OOMKilled` | Linux, because of the [memory limit](#d43) | The limit and the highest use |\n| 137 with `Error` | A stop at once from outside | The events: often a check, and a program that did not end in time |\n\nOne more case: the old log is empty. Then perhaps the program never started, because its name is not in the image. The events say `executable file not found`.\n\n137 is 128 + 9, and 9 is the [signal](#d30) that ends a program at once. So it has no time for a last line.\n\nNow the repair. The limit is 40 MiB, and you need a better number. Give the app far too much in the test cluster, and measure:\n\n```text\n$ kubectl exec deployment/reports -- python peak.py\nhighest use: 116 MiB\n```\n\n`peak.py` reads the file `memory.peak`, in which Linux keeps the highest use of a container since its start. We started the app five times. The number was 115 or 116 MiB.\n\nWe set the limit to 256 MiB, a little more than two times the measured value. With exactly the measured value, the next larger month stops the app again. With ten times the value, a fault in the program can use the memory of all other apps on the server. Two times is a first number, not a law. Measure again with real work.",
    "try": {
     "title": "Find a stop from outside, and measure",
     "minutes": 9,
@@ -268,14 +268,14 @@
     "steps": [
      "Run the first four lines of the box. They make the small image and start it.",
      "Run the line with `exec`. It must fail.",
-     "Run the line with `debug`, and count to ten, because the cluster gets the tools from Docker Hub. Then run the line with `logs`. If it shows nothing, count to ten again.",
+     "Run the next three lines. The cluster gets the tools from Docker Hub, so the box waits twenty seconds before it asks for the answer. If you see no answer, run the line with `logs` again.",
      "Run the last four lines. `--as=daniel` asks the question for a different user, and the file `daniel.yaml` gives this user only the right to look."
     ],
     "expect": "`executable file not found`, then `covers: 3 pictures`. For Daniel, first `yes` and then `no`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker build -t covers:1.0 -f Dockerfile.covers .\nkind load docker-image covers:1.0 --name bookshop\nkubectl apply -f covers.yaml\nkubectl wait --for=condition=Ready pod/covers --timeout=60s\nkubectl exec covers -- sh\nkubectl debug covers -c helper --image=busybox:1.37 --target=covers -- wget -qO- http://localhost:8000\nkubectl logs covers -c helper\nkubectl delete pod covers\nkubectl apply -f daniel.yaml\nkubectl auth can-i get pods --as=daniel\nkubectl auth can-i get secrets --as=daniel"
+     "src": "docker build -t covers:1.0 -f Dockerfile.covers .\nkind load docker-image covers:1.0 --name bookshop\nkubectl apply -f covers.yaml\nkubectl wait --for=condition=Ready pod/covers --timeout=60s\nkubectl exec covers -- sh\nkubectl debug covers -c helper --image=busybox:1.37 --target=covers -- wget -qO- http://localhost:8000\nsleep 20\nkubectl logs covers -c helper\nkubectl delete pod covers\nkubectl apply -f daniel.yaml\nkubectl auth can-i get pods --as=daniel\nkubectl auth can-i get secrets --as=daniel"
     }
    },
    "q": "What do you do when the usual questions do not work?",
@@ -311,7 +311,7 @@
     "minutes": 6,
     "steps": [
      "Run the first line of the box. It gives the catalog a version that does not exist, like a new version with a fault.",
-     "Count to fifteen, and run the second line. The old copy still works, because the new one is not ready.",
+     "Run the next two lines. After fifteen seconds, the new copy shows its fault. The old copy still works, because the new one is not ready.",
      "Run the next line. It saves the events in a file.",
      "Run the last four lines. They go back, wait, show the Pods and search the saved file for the cause.",
      "Then think of your own team: who types a restart first? Give this person your card with the five words."
@@ -320,7 +320,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl set image deployment/catalog catalog=bookshop:9.9\nkubectl get pods -l app=catalog\nkubectl get events --sort-by=.lastTimestamp > events.txt\nkubectl rollout undo deployment/catalog\nkubectl rollout status deployment/catalog\nkubectl get pods -l app=catalog\ngrep 'bookshop:9.9' events.txt"
+     "src": "kubectl set image deployment/catalog catalog=bookshop:9.9\nsleep 15\nkubectl get pods -l app=catalog\nkubectl get events --sort-by=.lastTimestamp > events.txt\nkubectl rollout undo deployment/catalog\nkubectl rollout status deployment/catalog\nkubectl get pods -l app=catalog\ngrep 'bookshop:9.9' events.txt"
     }
    },
    "no_figure": "The choice is a table, and two lists of rules have no relation to draw.",
@@ -1059,6 +1059,7 @@
      },
      "n1": {
       "pods": [
+       "new",
        "new"
       ],
       "kubelet": true,
@@ -1066,7 +1067,6 @@
      },
      "n2": {
       "pods": [
-       "new",
        "new"
       ],
       "kubelet": true,
@@ -1160,6 +1160,7 @@
       "set": {
        "n1": {
         "pods": [
+         "plan",
          "plan"
         ],
         "kubelet": true,
@@ -1167,7 +1168,6 @@
        },
        "n2": {
         "pods": [
-         "plan",
          "plan"
         ],
         "kubelet": true,
@@ -2480,6 +2480,7 @@
     "set": {
      "n1": {
       "pods": [
+       "plan",
        "plan"
       ],
       "kubelet": true,
@@ -2487,7 +2488,6 @@
      },
      "n2": {
       "pods": [
-       "plan",
        "plan"
       ],
       "kubelet": true,
@@ -2524,6 +2524,11 @@
         "daniel",
         "1: state",
         "violet"
+       ],
+       [
+        "n1",
+        "station 3",
+        "sand"
        ],
        [
         "n2",
@@ -2574,6 +2579,11 @@
         "violet"
        ],
        [
+        "n1",
+        "not found",
+        "danger"
+       ],
+       [
         "n2",
         "not found",
         "danger"
@@ -2606,7 +2616,7 @@
       "notes": [
        [
         "card",
-        "log, way: later",
+        "log, way: no need",
         "sand"
        ]
       ],
@@ -2618,7 +2628,7 @@
       }
      },
      {
-      "say": "One change, one look, and all Pods run.",
+      "say": "Daniel writes the right name into the file of the app, and all Pods run.",
       "mark": [
        "n1",
        "n2"
@@ -2664,6 +2674,7 @@
       "set": {
        "n1": {
         "pods": [
+         "new",
          "new"
         ],
         "kubelet": true,
@@ -2671,7 +2682,6 @@
        },
        "n2": {
         "pods": [
-         "new",
          "new"
         ],
         "kubelet": true,

@@ -18,8 +18,7 @@ NOAGE = lambda t, only=None: re.sub(r" \(\w+ ago\)", "", table(t, "AGE", only=on
 # ---- the outputs
 tr, gi, fo, ca, ch, re_, se = "the traces", "the first broken copy", "four broken apps", "catalog", "checkout", "reports", "search"
 PREV = out(tr, "kubectl logs letters", 1); LOST = out(tr, "kubectl logs letters", 2)
-GIFT = NOAGE(out("gift", "kubectl get pods")); FAILED = event(out("gift", "kubectl describe pod"), "FailedScheduling")      # one server, as in the box
-FOUR = NOAGE(out("four", "kubectl get pods"))
+GIFT = table(re.sub(r"gift-\S+", "gift-...", out("gift", "kubectl get pods")), "AGE"); FAILED = event(out("gift", "kubectl describe pod"), "FailedScheduling")      # one server, as in the box
 PULL = event(out(ca, "kubectl describe pod"), "Failed", "to pull"); WAITS = out(ch, "kubectl logs checkout"); NOLIST = event(out(ch, "kubectl describe pod"), "Failed")
 LISTS = table(out(ch, "kubectl get configmaps"), "AGE")
 RLOG = out("four", "kubectl logs reports"); REP = out(re_, "kubectl describe pod"); a = REP.find("    Last State:"); LAST = "\n".join(l[4:] for l in REP[a:].split("\n")[:3])
@@ -36,7 +35,7 @@ The word "restart" has two meanings in Kubernetes, and they do not cost the same
 
 | What happens | What stays | What is lost |
 |---|---|---|
-| The program stops, and Kubernetes starts the container again in the same Pod | The log of the last run, the last state, the events | Older runs |
+| The program stops, and Kubernetes starts the container again in the same Pod | The log of the last run, the last state (a record of the stop), the events | Older runs |
 | You delete the Pod, or you use `kubectl rollout restart` | The events of the old Pod, for about one hour | Its logs and its last state |
 
 The first one keeps the traces. The second one, the one that people type, takes them away.
@@ -84,7 +83,7 @@ S3 = f"""Start with the smallest case: one app, one wrong number. Then sort four
 
 {T("$ kubectl get pods", GIFT)}
 
-The column AGE is left out here, and later also the time of the last restart. Read the other columns like this:
+The end of the name and the column AGE are left out here. Read the other columns like this:
 
 | Column | What it says |
 |---|---|
@@ -102,18 +101,16 @@ The column AGE is left out here, and later also the time of the last restart. Re
 
 In a cluster with more servers, you find one reason for each group of them. A reason with the word `taint` belongs to a server that is kept free for a purpose, for example the control plane.
 
-Now four apps with four faults, after two minutes:
+Now four apps with four faults, after two minutes. The first three say `0/1`. Look for the station in the word of the column STATUS:
 
-{T("$ kubectl get pods", FOUR)}
-
-Look for the station in each word:
-
-| Word | Part that helps | Station | Next question |
+| App | STATUS | Station | Next question |
 |---|---|---|---|
-| `ImagePullBackOff` | Image | 2 | Events |
-| `CreateContainerConfigError` | Config | 3 | Events |
-| `CrashLoopBackOff` | Crash | 4 | Log |
-| `Running`, `1/1` | No fault in the Pod | 6 | Way |
+| catalog | `ImagePullBackOff` | 2: Image | Events |
+| checkout | `CreateContainerConfigError` | 3: Config | Events |
+| reports | `CrashLoopBackOff` | 4: Crash | Log |
+| search | `Running`, and `1/1` | 6: Call | Way |
+
+At a different moment, `reports` can show `OOMKilled`, the reason of its last stop. This is station 4 too, because a program must start before it can stop.
 
 This took one command. You have no cause yet, but for each app you know where to look."""
 
@@ -187,7 +184,7 @@ Now the repair. The limit is 40 MiB, and you need a better number. Give the app 
 
 {T("$ kubectl exec deployment/reports -- python peak.py", PEAK)}
 
-`peak.py` reads the file `memory.peak`, in which Linux keeps the highest use of a container since its start. We started the app four times, and each time it was {MI[0]} MiB.
+`peak.py` reads the file `memory.peak`, in which Linux keeps the highest use of a container since its start. We started the app five times. The number was 115 or {MI[0]} MiB.
 
 We set the limit to 256 MiB, a little more than two times the measured value. With exactly the measured value, the next larger month stops the app again. With ten times the value, a fault in the program can use the memory of all other apps on the server. Two times is a first number, not a law. Measure again with real work."""
 
@@ -289,10 +286,10 @@ T1 = step("Lose a trace on purpose", 9,
     ["Open Docker Desktop, and open the folder `labs/bookshop-broken` in the terminal. If you have a cluster `bookshop` from before, delete it.",
      "Run the first three lines of the box. They make a cluster with one server, and an image for all apps of this lesson.",
      "Run the next three lines. The last one sends the bad order 1042, and the program stops.",
-     "Count to five, and run the next two lines. Find the reason.",
+     "Run the next three lines. The first one waits ten seconds, because the container needs some seconds to start again. Find the reason.",
      "Run the last three lines. They delete the Pod, wait for the new one, and ask again."],
     "The command with the order ends with an error, because its container stops. Then `RESTARTS` is 1, and the old log ends with `letters stops: order 1042 has no address`. After the delete, the answer is `previous terminated container ... not found`.",
-    "kind create cluster --name bookshop --wait 90s\ndocker build -t bookshop:3.0 .\nkind load docker-image bookshop:3.0 --name bookshop\nkubectl apply -f letters.yaml\nkubectl rollout status deployment/letters\nkubectl exec deployment/letters -- python ask.py http://localhost:8000/print/1042\nkubectl get pods\nkubectl logs deployment/letters --previous\nkubectl delete pod -l app=letters\nkubectl rollout status deployment/letters\nkubectl logs deployment/letters --previous")
+    "kind create cluster --name bookshop --wait 90s\ndocker build -t bookshop:3.0 .\nkind load docker-image bookshop:3.0 --name bookshop\nkubectl apply -f letters.yaml\nkubectl rollout status deployment/letters\nkubectl exec deployment/letters -- python ask.py http://localhost:8000/print/1042\nsleep 10\nkubectl get pods\nkubectl logs deployment/letters --previous\nkubectl delete pod -l app=letters\nkubectl rollout status deployment/letters\nkubectl logs deployment/letters --previous")
 T2 = step("Walk the way with a healthy app", 5,
     ["Run the first four lines of the box. They start the app new, and show what the cluster knows about it.",
      "Read only the end, below `Events`. Put each event at its station: `Scheduled`, `Pulled`, `Created`, `Started`.",
@@ -301,19 +298,19 @@ T2 = step("Walk the way with a healthy app", 5,
     "Four events in this order. A `Warning` with `Readiness probe failed` is normal here: the first check came before the app was ready. For station 3, no event comes when all is good: `Created` says that the settings were there. The log has `letters 3.0 starts` and `ready on port 8000`.",
     "kubectl delete -f letters.yaml\nkubectl apply -f letters.yaml\nkubectl rollout status deployment/letters\nkubectl describe pod -l app=letters\nkubectl logs deployment/letters\nkubectl delete -f letters.yaml")
 T3 = step("Find the first cause alone", 8,
-    ["Run the first line of the box. Count to five, and run the next two lines.",
+    ["Run the box. Its second line waits five seconds, until the event is there.",
      "Which station is it? Which words in the event name the cause?",
      "Open `gift.yaml` in your editor, and change `500Gi` to `50Mi`. Save it. Run `kubectl apply -f gift.yaml`, and then `kubectl get pods` until you see `1/1`.",
      "Run `kubectl delete -f gift.yaml`."],
     "First `Pending` with `0/1`, and an event `FailedScheduling` with `Insufficient memory`. After your change, `Running` with `1/1`.",
-    "kubectl apply -f gift.yaml\nkubectl get pods\nkubectl describe pod -l app=gift")
+    "kubectl apply -f gift.yaml\nsleep 5\nkubectl get pods\nkubectl describe pod -l app=gift")
 T4 = step("Repair the image and the settings", 10,
-    ["Run the first line of the box, and wait two minutes. Then run the second line, and write the station beside each app.",
+    ["Run the first three lines of the box. The second one waits two minutes, because some faults show only after some tries. Write the station beside each app.",
      "Run the line about the catalog. Read its events. Then change the version in `broken/catalog.yaml` to `3.0`, and send this file with `kubectl apply -f broken/catalog.yaml`.",
      "Run the last three lines about the checkout. Compare the name in the event with the list of names.",
-     "Correct the name in `broken/checkout.yaml`, send this file, and run `kubectl get pods`."],
-    "At first, no app but `search` is ready. After your two changes, `catalog` and `checkout` say `1/1` and `Running`. The reports app still fails.",
-    "kubectl apply -f broken/\nkubectl get pods\nkubectl describe pod -l app=catalog\nkubectl logs -l app=checkout\nkubectl describe pod -l app=checkout\nkubectl get configmaps")
+     "Correct the name in `broken/checkout.yaml`, send this file, and run `kubectl get pods` until both apps say `1/1`."],
+    "At first, no app but `search` is ready. `reports` says `CrashLoopBackOff` or `OOMKilled`, because the word changes with the moment. After your two changes, `catalog` and `checkout` say `1/1` and `Running`. The reports app still fails.",
+    "kubectl apply -f broken/\nsleep 120\nkubectl get pods\nkubectl describe pod -l app=catalog\nkubectl logs -l app=checkout\nkubectl describe pod -l app=checkout\nkubectl get configmaps")
 T5 = step("Find a stop from outside, and measure", 9,
     ["Run the first two lines of the box. The log has no error, so read the reason and the exit code below `Last State`.",
      "Open `broken/reports.yaml`, and change both numbers from `40Mi` to `512Mi`. Send the file with `kubectl apply -f broken/reports.yaml`.",
@@ -331,18 +328,18 @@ T6 = step("Fill the empty list", 7,
 T7 = step("Look into a container with no shell", 8,
     ["Run the first four lines of the box. They make the small image and start it.",
      "Run the line with `exec`. It must fail.",
-     "Run the line with `debug`, and count to ten, because the cluster gets the tools from Docker Hub. Then run the line with `logs`. If it shows nothing, count to ten again.",
+     "Run the next three lines. The cluster gets the tools from Docker Hub, so the box waits twenty seconds before it asks for the answer. If you see no answer, run the line with `logs` again.",
      "Run the last four lines. `--as=daniel` asks the question for a different user, and the file `daniel.yaml` gives this user only the right to look."],
     "`executable file not found`, then `covers: 3 pictures`. For Daniel, first `yes` and then `no`.",
-    "docker build -t covers:1.0 -f Dockerfile.covers .\nkind load docker-image covers:1.0 --name bookshop\nkubectl apply -f covers.yaml\nkubectl wait --for=condition=Ready pod/covers --timeout=60s\nkubectl exec covers -- sh\nkubectl debug covers -c helper --image=busybox:1.37 --target=covers -- wget -qO- http://localhost:8000\nkubectl logs covers -c helper\nkubectl delete pod covers\nkubectl apply -f daniel.yaml\nkubectl auth can-i get pods --as=daniel\nkubectl auth can-i get secrets --as=daniel")
+    "docker build -t covers:1.0 -f Dockerfile.covers .\nkind load docker-image covers:1.0 --name bookshop\nkubectl apply -f covers.yaml\nkubectl wait --for=condition=Ready pod/covers --timeout=60s\nkubectl exec covers -- sh\nkubectl debug covers -c helper --image=busybox:1.37 --target=covers -- wget -qO- http://localhost:8000\nsleep 20\nkubectl logs covers -c helper\nkubectl delete pod covers\nkubectl apply -f daniel.yaml\nkubectl auth can-i get pods --as=daniel\nkubectl auth can-i get secrets --as=daniel")
 T8 = step("Save the traces, then go back", 6,
     ["Run the first line of the box. It gives the catalog a version that does not exist, like a new version with a fault.",
-     "Count to fifteen, and run the second line. The old copy still works, because the new one is not ready.",
+     "Run the next two lines. After fifteen seconds, the new copy shows its fault. The old copy still works, because the new one is not ready.",
      "Run the next line. It saves the events in a file.",
      "Run the last four lines. They go back, wait, show the Pods and search the saved file for the cause.",
      "Then think of your own team: who types a restart first? Give this person your card with the five words."],
     "One new Pod with `ErrImagePull` or `ImagePullBackOff`, and the old one with `1/1`. After the `undo`, only the good one stays. The other one can still say `Terminating` for some seconds. The file still names `bookshop:9.9`.",
-    "kubectl set image deployment/catalog catalog=bookshop:9.9\nkubectl get pods -l app=catalog\nkubectl get events --sort-by=.lastTimestamp > events.txt\nkubectl rollout undo deployment/catalog\nkubectl rollout status deployment/catalog\nkubectl get pods -l app=catalog\ngrep 'bookshop:9.9' events.txt")
+    "kubectl set image deployment/catalog catalog=bookshop:9.9\nsleep 15\nkubectl get pods -l app=catalog\nkubectl get events --sort-by=.lastTimestamp > events.txt\nkubectl rollout undo deployment/catalog\nkubectl rollout status deployment/catalog\nkubectl get pods -l app=catalog\ngrep 'bookshop:9.9' events.txt")
 
 FILMED = "The film and the lesson diagram show this picture already. "
 def ref(t, u): return {"title": t, "url": u, "kind": "docs"}

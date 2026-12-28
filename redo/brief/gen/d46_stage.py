@@ -77,12 +77,12 @@ STEPS = [
         beat("The running Pods read them long before, so nobody sees it.", None,
              ["n1", "n2"], [], [("n1", "still works", "mint"), ("n2", "still works", "mint")]),
         beat("On Saturday, the servers get an update, and all Pods start new.", None,
-             ["n1", "n2"], [("n1", "msg"), ("n2", "msg")], [("n1", "a new start", "sand"), ("n2", "a new start", "sand")], n1=node("w"), n2=node("ww")),
+             ["n1", "n2"], [("n1", "msg"), ("n2", "msg")], [("n1", "a new start", "sand"), ("n2", "a new start", "sand")], n1=node("ww"), n2=node("w")),
         beat("They look for the old name, and no program starts.", None,
              ["n1", "n2"], [("right", "kill")], [("n1", "not found", "danger"), ("n2", "not found", "danger")]),
         beat("Daniel restarts them for two hours, and they ask the same again.", None,
              ["daniel"], [("daniel", "req"), ("n1", "msg", 900), ("n2", "msg", 900)], [("daniel", "restart", "danger")]),
-    ], ("warn", "The trap", "A restart asks the same question again. It does not read the answer for you."), conf=rows("-config", ""), n1=node("g"), n2=node("gg")),
+    ], ("warn", "The trap", "A restart asks the same question again. It does not read the answer for you."), conf=rows("-config", ""), n1=node("gg"), n2=node("g")),
 
     step("Six stations on the way", "svc", [
         beat("Daniel sends a plan, and the cluster chooses the server web-2.", "Daniel sends a plan, and the cluster chooses the server web two.",
@@ -152,14 +152,14 @@ STEPS = [
 
     step("Four looks, one change", "card", [
         beat("Saturday again: the state says that the settings are not there.", None,
-             ["daniel"], [("daniel", "req"), ("daniel", "back", 900, "back")], [("daniel", "1: state", "violet"), ("n2", "station 3", "sand")], card=rows("state", "")),
+             ["daniel"], [("daniel", "req"), ("daniel", "back", 900, "back")], [("daniel", "1: state", "violet"), ("n1", "station 3", "sand"), ("n2", "station 3", "sand")], card=rows("state", "")),
         beat("The events name the list: checkout-config, not found.", "The events name the list, checkout config, not found.",
-             ["daniel", "card"], [("daniel", "req"), ("daniel", "back", 900, "back")], [("daniel", "2: events", "violet"), ("n2", "not found", "danger")], card=rows("state", "events")),
+             ["daniel", "card"], [("daniel", "req"), ("daniel", "back", 900, "back")], [("daniel", "2: events", "violet"), ("n1", "not found", "danger"), ("n2", "not found", "danger")], card=rows("state", "events")),
         beat("The log and the way are not necessary, because no program started.", None,
-             ["card"], [], [("card", "log, way: later", "sand")]),
-        beat("One change, one look, and all Pods run.", None,
-             ["n1", "n2"], [("daniel", "mine"), ("n1", "msg", 900), ("n2", "msg", 900)], [("daniel", "5: one change", "mint"), ("n1", "it runs", "mint"), ("n2", "it runs", "mint"), ("card", "done", "mint")], n1=node("g"), n2=node("gg")),
-    ], ("next", "Your turn", "Write the five words on a card: state, events, log, way, change."), n1=node("w"), n2=node("ww"), card=rows("", "")),
+             ["card"], [], [("card", "log, way: no need", "sand")]),
+        beat("Daniel writes the right name into the file of the app, and all Pods run.", None,
+             ["n1", "n2"], [("daniel", "mine"), ("n1", "msg", 900), ("n2", "msg", 900)], [("daniel", "5: one change", "mint"), ("n1", "it runs", "mint"), ("n2", "it runs", "mint"), ("card", "done", "mint")], n1=node("gg"), n2=node("g")),
+    ], ("next", "Your turn", "Write the five words on a card: state, events, log, way, change."), n1=node("ww"), n2=node("w"), card=rows("", "")),
 ]
 for i, s in enumerate(STEPS): s["part"] = i
 

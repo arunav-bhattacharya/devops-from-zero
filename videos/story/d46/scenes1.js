@@ -3,13 +3,13 @@
   var k = KIT, S = k.S, t = k.work, part = k.part, L = k.when, KP = t.KP, tx = k.tx, mo = k.mo, Q = k.q46, C = Q.C, TX = 200;
 
   S[2] = function () {
-    var s = '', X = 400, W = 784, i, px = function (i) { return X + 18 + i * 252; };
+    var s = '', X = 400, W = 784, i, RK = [[18, 394], [424, 342]], px = function (i) { return X + [27, 217, 505][i]; };      // three copies on two servers, as in step 17
     s += t.who('Daniel', 239, 320, 2.1, { on: 0, now: ['1@daniel'] }) + Q.time(164, 412, '10:20', { on: 0, now: [] }) + Q.one(96, 484, 286, 'alarm', 'On call today', { on: 1, off: 5, now: ['1@call'], wait: '@call' }, { z: 25, h: 60 });
     s += part(Q.hl(X, 104, W, 330, 20) + '<rect class="own" x="' + X + '" y="104" width="' + W + '" height="330" rx="20" fill="#EEF4FF" stroke="#326CE5" stroke-width="2.400"/>' + k.known('cluster', X + 36, 134, 36) + tx(X + 64, 143, 'Cluster: a group of servers', 25, 'start', 700), KP({ on: 2, now: ['2@cluster'], wait: 0 }));
     s += Q.field(X, 104, W, 330, { on: 0, off: 2, now: ['1@alarms'] }, { c: '#FBF3EE', s: '#C98F80' }) + part(k.known('alarm', X + 170, 268, 150) + tx(X + 280, 258, 'Payment fails', 46, 'start', 750, C.BAD) + tx(X + 280, 306, 'Alarm of 10:12', 28, 'start', 650), KP({ on: 0, off: 2, now: [] }));
-    ['Payment app', 'Payment app', 'Database'].forEach(function (n, i) { s += Q.rack(px(i), 164, 244, 252, 'web-' + (i + 1), { on: 2, wait: L(2, '@group', 0) + i * 160 }); });
-    [0, 1, 2].forEach(function (i) { s += part(k.crate(px(i) + 46, 262, 152, 78, '', { c: '#7A5FB4' }) + '<rect x="' + (px(i) + 98) + '" y="279" width="48" height="44" rx="9" fill="#fff"/>' + k.known('cost', px(i) + 122, 301, 32, { c: '#7A5FB4' }), KP({ on: 2, off: '3@pod', now: [], wait: L(2, '@servers', 0) + i * 120 })); });
-    [0, 1, 2].forEach(function (i) { s += part(k.pod('q2' + i, px(i) + 26, 232, { name: 'Pod', states: ['runs', 'error', 'gone'].slice(1), z: 1.03, app: 'cost' }), KP({ on: 3, now: ['3@pod', i ? '' : '5@new'].filter(String), wait: L(3, '@pod', 0) + i * 140 })); });
+    RK.forEach(function (r, i) { s += Q.rack(X + r[0], 164, r[1], 252, 'web-' + (i + 1), { on: 2, wait: L(2, '@group', 0) + i * 160 }); });
+    [0, 1, 2].forEach(function (i) { s += part(k.crate(px(i) + 13, 262, 152, 78, '', { c: '#7A5FB4' }) + '<rect x="' + (px(i) + 65) + '" y="279" width="48" height="44" rx="9" fill="#fff"/>' + k.known('cost', px(i) + 89, 301, 32, { c: '#7A5FB4' }), KP({ on: 2, off: '3@pod', now: [], wait: L(2, '@servers', 0) + i * 120 })); });
+    [0, 1, 2].forEach(function (i) { s += part(k.pod('q2' + i, px(i), 240, { name: 'Pod', states: ['runs', 'error', 'gone'].slice(1), z: .96, app: 'cost' }), KP({ on: 3, now: ['3@pod', i ? '' : '5@new'].filter(String), wait: L(3, '@pod', 0) + i * 140 })); });
     s += t.ar('M330,250 H376', [388, 250], { on: 4, now: [], wait: '@kubectl' }, '#46536C', { w: 5 }) + part('<rect class="own" x="292" y="176" width="104" height="38" rx="9" fill="#15171A"/>' + mo(344, 202, 'kubectl', 20, 'middle', 700, '#8FE0AE'), KP({ on: 4, now: [], wait: '@kubectl' }));
     [['Payment app', '@start'], ['Database', 1], ['Server', 2]].forEach(function (q, i) { s += k.duoI('restart', X + i * 265.5, 456, 253, q[0], 'Start again', { on: 4, now: ['6@orders'], wait: i ? L(4, '@start', 0) + i * 330 : '@start' }, {}); });
     [0, 1, 2].forEach(function (i) { s += Q.one(X + i * 265.5, 566, 253, 0, 'A guess', { on: 6, now: [], wait: L(6, '@guess', 0) - 500 + i * 220 }, { kind: 'r', mid: 1, z: 25, h: 62 }); });

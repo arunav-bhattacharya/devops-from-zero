@@ -55,16 +55,16 @@
 | 28 | When do you act first? |  | 35 s |
 | 29 | When is a restart right? |  | 39 s |
 | 30 | Dos and don’ts |  | 37 s |
-| 31 | Saturday again, and your turn |  | 41 s |
+| 31 | Saturday again, and your turn |  | 50 s |
 
-Total: about 19:41.
+Total: about 19:50.
 
 ### 1. Two hours, and one line
 
 **Picture:** Daniel at the counter of a café (daniel-phone). The large phone shows an alarm, 10:12: “Bookshop: payment fails”. Signs: Expected “Cause in two minutes” (green), Wrong “Two hours, no cause” (red). Behind the scene a ladder, straight and large, with five steps from the bottom to the top: state, events, log, way, change. At “starts” Daniel's mark stands at the fifth step, change, red; the four steps below it are empty, dashed. The change says “restart” three times: payment app, database, server; the clock runs to 12:12. At “one line” a small paper with one line lies at the empty step events. At “new name” the two names come on it: checkout-config (red), checkout-settings. At the title the cure: the same ladder with green ticks on the four lower steps, and one single green change on the fifth.
 
 1. Daniel buys bread in a café when the alarm comes: nobody can pay in the bookshop.
-2. He runs to his laptop and starts things again: the payment app, the database, a full server.
+2. He runs to his laptop and starts things again: the payment app, the database, a whole server.
 3. After two hours, nothing works better, and the shop has lost four hundred orders.
 4. The cause stood in one line all the time, and Daniel never read it.
 5. The payment app looks for a list of settings. Since Tuesday, this list has a new name.
@@ -74,7 +74,7 @@ Total: about 19:41.
 
 ### 2. Three orders, and no question
 
-**Picture:** Daniel at the left with his laptop, now in the office, a clock 10:20. At “cluster” a frame with three servers and the name “cluster”. At “Pod” one copy of the payment app gets a thin box around its container, with the name “Pod”. At “kubectl” a line goes from the laptop to the cluster. At “start again” three arrows go out, one after the other: “payment app: start again”, “database: start again”, “server: start again”. At “same fault” a new Pod comes in the place of the old one, with the same red cross. At the last sentence a large question mark stands over the cluster, and an empty sheet with the title “What is wrong?”.
+**Picture:** Daniel at the left with his laptop, now in the office, a clock 10:20. At “cluster” a frame with two servers and the name “cluster”: web-1 has two copies, web-2 has one, as in step 17. At “Pod” one copy of the payment app gets a thin box around its container, with the name “Pod”. At “kubectl” a line goes from the laptop to the cluster. At “start again” three arrows go out, one after the other: “payment app: start again”, “database: start again”, “server: start again”. At “same fault” a new Pod comes in the place of the old one, with the same red cross. At the last sentence a large question mark stands over the cluster, and an empty sheet with the title “What is wrong?”.
 
 1. Daniel is an engineer at this bookshop. Today, he is on call: the alarms come to his phone.
 2. The shop runs in a cluster, a group of servers that Kubernetes manages.
@@ -183,10 +183,10 @@ Total: about 19:41.
 
 ### 11. Four broken apps
 
-**Picture:** Sam at his keyboard; the terminal: kubectl apply -f broken/, and its six lines (notes) in a small window at the left. A clock: two minutes go by. Then the window is clear, typed: kubectl get pods, and the five lines (notes, without AGE): catalog ImagePullBackOff, checkout CreateContainerConfigError, reports CrashLoopBackOff with its number of restarts, search two times Running 1/1. Each line comes at its word. At the last sentence the four words stand large, one below the other, and each one is grey.
+**Picture:** Sam at his keyboard; the terminal: kubectl delete -f gift.yaml and its line, then kubectl apply -f broken/, and its six lines (notes) in a small window at the left. A clock: two minutes go by. Then the window is clear, typed: kubectl get pods, and the five lines (notes, without AGE): catalog ImagePullBackOff, checkout CreateContainerConfigError, reports CrashLoopBackOff with its number of restarts, search two times Running 1/1. Each line comes at its word. At the last sentence the four words stand large, one below the other, and each one is grey.
 
 1. Did he need the log? No. A program that never started has no diary.
-2. Now Sam makes it harder. He starts four apps at one time, and each one has a different fault.
+2. Now Sam makes it harder. He removes gift and starts four apps, each one with a different fault.
 3. Daniel waits two minutes, because some faults show only after some tries. Then question one again.
 4. The catalog says: ImagePullBackOff. The checkout says: CreateContainerConfigError.
 5. The reports app says: CrashLoopBackOff, and it was started again four times.
@@ -282,7 +282,7 @@ Total: about 19:41.
 3. The cluster keeps a record of the last stop. In kubectl describe pod, its name is last state.
 4. It gives a reason, OOMKilled, and an exit code, one hundred thirty-seven.
 5. An exit code is the number that a program leaves at its end. Zero is good.
-6. This one is one hundred twenty-eight and nine. Nine is an order of Linux: stop at once.
+6. One hundred twenty-eight is the sign for an order of Linux. And order nine is: stop at once.
 7. O O M means out of memory: the program needed more than its limit, and Linux stopped it.
 8. Between two starts, the state can also show this word. So look two times.
 
@@ -292,8 +292,8 @@ Total: about 19:41.
 
 1. In the file, the limit is forty mebibytes. So a larger number helps. But which one?
 2. Daniel does not guess. In the test cluster, he gives the app far too much: five hundred twelve.
-3. It starts, and it is ready. Now he asks for its highest use since the start.
-4. Linux counts this for each container. The answer is one hundred sixteen mebibytes.
+3. It starts, and it is ready. Kubectl exec runs a small command in this container.
+4. It asks Linux for the highest use since the start. The answer: one hundred sixteen mebibytes.
 5. So he sets the limit to two hundred fifty-six, a little more than two times as much.
 6. Why not exactly the highest use? Next month, the shop has more orders to read.
 7. Why not ten times? Then a fault in this program can take the memory of its neighbours.
@@ -305,7 +305,7 @@ Total: about 19:41.
 1. The last app is search. Two copies run, both are ready, and none of them was started again.
 2. The events show a normal start. The log says: ready.
 3. And still, the page with the search is empty. So Daniel tries a call himself.
-4. Kubectl exec starts a command in a container that runs. From the catalog, he calls the search app.
+4. Again with kubectl exec: in the container of the catalog, he starts a call to the search app.
 5. The answer is: connection refused.
 6. Five stations are good, and the call does not arrive. So only question four is left: the way.
 
@@ -340,8 +340,8 @@ Total: about 19:41.
 1. Now look at the full way with all its words.
 2. Pending: no server. ImagePull: no image. ConfigError: no settings.
 3. CrashLoopBackOff, Error, or OOMKilled: the program started, and it stopped.
-4. One case is left. Running, but zero of one: the program runs, and it says no to the check.
-5. Then the events name the check, and the log often says why.
+4. One case is left. Running, but zero of one: it runs, and to the question “ready?” it says no.
+5. Then the events show this question, and the log often says why.
 6. Running, one of one, and no answer: look at the list of the Service.
 7. And if you meet a word that you do not know? Ask how far the Pod came.
 
@@ -377,7 +377,7 @@ Total: about 19:41.
 3. Often, it is the server. So begin with kubectl get nodes. A node is a server of the cluster.
 4. In a test, we stopped one of them. Some time later, the list says: not ready.
 5. And its Pods? They still say Running. How can this be?
-6. The helper on each server reports about its Pods. When the server is dead, no new report comes.
+6. The kubelet, a small program on each server, reports about its Pods. A dead server sends none.
 7. So you read the last report. For many Pods, ask for the servers first.
 
 ### 28. When do you act first?
@@ -386,7 +386,7 @@ Total: about 19:41.
 
 1. Must the customers always wait until you know the cause? No.
 2. Did a new version of the app come just before the fault? Then go back first: kubectl rollout undo.
-3. The old version worked an hour ago, so this step is no guess.
+3. The old version worked until ten o’clock, so this step is no guess.
 4. But save the events and the log before it, because the bad Pods go away. This takes half a minute.
 5. Then the shop is open, and you can look for the cause in peace.
 6. On Saturday, this was not possible. The app had no new version, so Daniel had no way back.
@@ -417,13 +417,15 @@ Total: about 19:41.
 
 ### 31. Saturday again, and your turn
 
-**Picture:** Daniel in the café again, 10:12, with the same alarm; then his laptop on the table of the office, 10:20. The ladder of the opening: at each word a step gets its green tick: state “CreateContainerConfigError”, events “checkout-config not found”. The two steps log and way get a grey sign “not needed”. At “one name” the fifth step gets one green change: checkout-settings. The clock says 10:22, and the phone “Payment works”, green. At “your turn” a card “profile”: Running, 1/1, RESTARTS goes up, and its log looks good. At the last sentence the five words of the ladder as a small card, ready to copy.
+**Picture:** Daniel in the café again, 10:12, with the same alarm; then his laptop on the table of the office, 10:20. The ladder of the opening: at each word a step gets its green tick: state “CreateContainerConfigError”, events “checkout-config not found”. The two steps log and way get a grey sign “not needed”. At “two minutes” the clock says 10:22. At “right name” the fifth step gets one green change: checkout-settings. At “pay again” the clock says 10:23, and the phone “Payment works”, green. At “your turn” a card “profile”: Running, 1/1, RESTARTS goes up, and its log looks good. At the last sentence the five words of the ladder as a small card, ready to copy.
 
 1. Saturday again. The alarm comes, and Daniel goes to his laptop. This time, he has his card.
 2. Question one: CreateContainerConfigError, station three. So the settings are not there.
 3. Question two: ConfigMap checkout-config, not found.
-4. Two commands, one line, one name. After two minutes, he knows the cause and can repair it.
-5. The log and the way were not necessary, because the Pod never came so far.
-6. Now it is your turn. The lab has a fifth app, profile. It runs, but it starts again and again.
-7. Its log looks healthy. Which question gives you the answer?
-8. And write the five words on a card: state, events, log, way, change.
+4. Two commands, one line, one name. After two minutes, he knows the cause.
+5. So he writes the right name, checkout-settings, into the file of the app, and he sends it.
+6. Each new copy finds its list, and the customers can pay again.
+7. The log and the way were not necessary, because the Pod never came so far.
+8. Now it is your turn. The lab has a fifth app, profile. It runs, but it starts again and again.
+9. Its log looks healthy. Which question gives you the answer?
+10. And write the five words on a card: state, events, log, way, change.

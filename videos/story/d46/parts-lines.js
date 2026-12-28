@@ -7,6 +7,7 @@ Object.assign(KIT.LINES, {
  "$ kubectl apply -f gift.yaml": "<tspan fill=\"#3FD36B\">kubectl</tspan> apply <tspan fill=\"#3CCFE0\">-f</tspan> <tspan fill=\"#D392F0\">gift.yaml</tspan>",
  "$ kubectl get pods": "<tspan fill=\"#3FD36B\">kubectl</tspan> get pods",
  "$ kubectl describe pod gift-6b8c9f6595-5h2pf": "<tspan fill=\"#3FD36B\">kubectl</tspan> describe pod gift-6b8c9f6595-5h2pf",
+ "$ kubectl delete -f gift.yaml": "<tspan fill=\"#3FD36B\">kubectl</tspan> delete <tspan fill=\"#3CCFE0\">-f</tspan> <tspan fill=\"#D392F0\">gift.yaml</tspan>",
  "$ kubectl apply -f broken/": "<tspan fill=\"#3FD36B\">kubectl</tspan> apply <tspan fill=\"#3CCFE0\">-f</tspan> broken/",
  "$ kubectl describe pod catalog-6d7c54d69b-d5j42": "<tspan fill=\"#3FD36B\">kubectl</tspan> describe pod catalog-6d7c54d69b-d5j42",
  "$ kubectl apply -f broken/catalog.yaml": "<tspan fill=\"#3FD36B\">kubectl</tspan> apply <tspan fill=\"#3CCFE0\">-f</tspan> <tspan fill=\"#D392F0\">broken/catalog.yaml</tspan>",
