@@ -10,7 +10,7 @@ for t in C["tracks"]:
     for l in t["lessons"]:
         i = l["id"]; N = T / f"docs/stories/notes/{i}.md"; s = N.read_text() if N.exists() else ""
         if i == "d38": rows.append(f"| d38 {l['title']} | approved | approved | done | film and voice are made |"); continue
-        a = f"redo/content/lessons/{i}.json" in G and f"docs/stories/notes/{i}.md" in G; b = f"videos/story/{i}/scenes0.js" in G; c = "\n## Check" in s; n = [n[0] + a, n[1] + b, n[2] + c]
+        a = f"redo/content/lessons/{i}.json" in G and f"docs/stories/notes/{i}.md" in G; b = f"videos/story/{i}/scenes0.js" in G; c = "\n## Check" in s and W.get(i) != "check"; n = [n[0] + a, n[1] + b, n[2] + c]
         r = re.search(r"\n## To run\n(.*?)(?=\n## |\Z)", s, re.S); r = r[1].strip() if r else ""; k = len(re.findall(r"^(?:[-*]|\d+\.|\|) ", r, re.M)); run = "" if not a or re.match(r"[-*]?\s*nothing\b", r, re.I) else f"{max(k, 1)} to run later (notes)"
         st = lambda ok, key: "ready" if ok else "in work" if W.get(i) == key else ""
         rows.append(f"| {i} {l['title']} | {st(a, 'words')} | {st(b, 'scenes')} | {st(c, 'check')} | {run} |")

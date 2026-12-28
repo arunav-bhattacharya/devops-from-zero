@@ -2,42 +2,42 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 67: words 51, scenes 25, check 10.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 67: words 51, scenes 33, check 10.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
 | **Start here** | | | | |
 | d01 What DevOps is | ready | in work |  |  |
-| d02 Set up your laptop | ready |  |  | 7 to run later (notes) |
+| d02 Set up your laptop | ready | in work |  | 7 to run later (notes) |
 | **The Linux command line** | | | | |
 | d03 The shell and the file system | ready | ready | ready |  |
 | d04 Search in log files | ready | ready | ready |  |
 | d05 Pipes and small tools | ready | ready | ready | 2 to run later (notes) |
-| d06 Users, permissions and services | ready | ready |  |  |
-| d07 Scripts that you can trust | ready | ready |  |  |
+| d06 Users, permissions and services | ready | ready | in work |  |
+| d07 Scripts that you can trust | ready | ready | in work |  |
 | **Version control with Git** | | | | |
 | d08 How Git keeps your work | ready | ready | ready |  |
 | d09 Branches and a safe push | ready | ready | in work |  |
 | **Networking and the cloud** | | | | |
-| d10 Names, addresses and ports | ready | in work |  |  |
+| d10 Names, addresses and ports | ready | ready |  |  |
 | d11 HTTPS and the server in front | ready | ready | in work | 1 to run later (notes) |
 | d12 A small network in the cloud | ready | ready |  |  |
-| d13 An AWS account with no stored key | ready | in work |  | 6 to run later (notes) |
-| d14 A server with no open door | ready |  |  | 5 to run later (notes) |
+| d13 An AWS account with no stored key | ready | ready |  | 6 to run later (notes) |
+| d14 A server with no open door | ready | in work |  | 5 to run later (notes) |
 | **Python scripts for automation** | | | | |
 | d15 A script that tells the truth | ready | ready | ready | 1 to run later (notes) |
 | d16 Read an API to its last page | ready | ready |  | 1 to run later (notes) |
 | **Docker** | | | | |
 | d17 Your first container | ready | ready | ready |  |
-| d18 Images, layers and versions | ready | ready |  |  |
-| d19 A Dockerfile that builds in seconds | ready | ready |  |  |
+| d18 Images, layers and versions | ready | ready | in work |  |
+| d19 A Dockerfile that builds in seconds | ready | ready | in work |  |
 | d20 Where the data of a container lives | ready | ready | ready |  |
 | d21 One file for all containers | ready | ready | ready |  |
-| d22 An image that is ready for the world | ready | in work |  |  |
+| d22 An image that is ready for the world | ready | ready |  |  |
 | **CI/CD with GitHub Actions** | | | | |
 | d23 Pull requests and code review | ready | ready |  | 9 to run later (notes) |
 | d24 Your first GitHub Actions workflow | ready | ready |  | 2 to run later (notes) |
-| d25 A CI pipeline that people wait for | ready | in work |  | 10 to run later (notes) |
+| d25 A CI pipeline that people wait for | ready | ready |  | 10 to run later (notes) |
 | d26 When does a step run? | ready |  |  | 9 to run later (notes) |
 | d27 Publish an image safely | ready |  |  | 10 to run later (notes) |
 | **Builds with Gradle** | | | | |
@@ -48,17 +48,17 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d31 Your first Terraform | ready | ready | ready | 2 to run later (notes) |
 | d32 Terraform: names, not numbers | ready | ready | ready |  |
 | d33 The state: the memory of Terraform | ready | ready |  |  |
-| d34 One module for test and production | ready | in work |  |  |
-| d35 Terraform on a real cloud | ready |  |  | 5 to run later (notes) |
+| d34 One module for test and production | ready | ready |  |  |
+| d35 Terraform on a real cloud | ready | in work |  | 5 to run later (notes) |
 | **Ansible** | | | | |
 | d36 Ansible: one instruction for all servers | ready | ready | in work |  |
 | d37 Ansible roles: which value wins? | ready | ready | in work | 1 to run later (notes) |
 | **Kubernetes** | | | | |
 | d38 Why Kubernetes | approved | approved | done | film and voice are made |
 | d39 Your first Pod | ready | ready |  |  |
-| d40 New versions with a Deployment | ready | in work |  |  |
-| d41 A fixed name with a Service | ready |  |  |  |
-| d42 Settings: ConfigMap and Secret | ready |  |  |  |
+| d40 New versions with a Deployment | ready | ready |  |  |
+| d41 A fixed name with a Service | ready | in work |  |  |
+| d42 Settings: ConfigMap and Secret | ready | in work |  |  |
 | d43 Health, limits and more copies | in work |  |  |  |
 | d44 One door for all apps |  |  |  |  |
 | d45 Helm and Kustomize |  |  |  |  |
@@ -67,9 +67,9 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d47 GitOps with Argo CD |  |  |  |  |
 | d48 From test to production with GitOps |  |  |  |  |
 | **Monitoring with Prometheus** | | | | |
-| d49 SLOs, error budgets and alarms | ready | in work |  |  |
-| d50 How Prometheus collects numbers | ready |  |  |  |
-| d51 Questions to Prometheus with PromQL | ready |  |  |  |
+| d49 SLOs, error budgets and alarms | ready | ready |  |  |
+| d50 How Prometheus collects numbers | ready | in work |  |  |
+| d51 Questions to Prometheus with PromQL | ready | in work |  |  |
 | d52 Alarms with Prometheus and Alertmanager | in work |  |  |  |
 | **Dashboards with Grafana** | | | | |
 | d53 A dashboard that you read in one minute |  |  |  |  |
@@ -79,7 +79,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d56 Collect the logs of a whole cluster | in work |  |  |  |
 | d57 Follow one request with OpenTelemetry | ready |  |  |  |
 | **Service mesh** | | | | |
-| d58 Why a service mesh | ready | in work |  |  |
+| d58 Why a service mesh | ready | ready |  |  |
 | d59 Istio: who may call whom | in work |  |  |  |
 | d60 Do you need a service mesh? |  |  |  |  |
 | **Dynatrace** | | | | |
