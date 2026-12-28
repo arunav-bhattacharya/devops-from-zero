@@ -125,6 +125,18 @@ def private():
                 if m: say("private", f"{f.relative_to(TOP)}: {m[0]}")
 
 
+def quick():
+    """The checks that need some seconds and no browser come first: a fault there stops, before a slow check begins."""
+    if LP.exists():
+        c, o = run(sys.executable, R / "site/validate.py", LP)
+        if c: say("validate", tail("\n".join(l for l in o.split("\n") if "warn:" not in l), 14))
+    if (F / "story.json").exists():
+        c, o = run(sys.executable, CV, F, "text")
+        if c or re.search(r"\bCHECK\b", o): say("text", tail("\n".join(l for l in o.split("\n") if "CHECK" in l) or o, 14))
+
+
+quick()
+if bad: print("\n".join(bad)); print(f"NOT READY: {len(bad)} (the quick checks; the slow ones did not start)"); sys.exit(1)
 if WHAT in ("words", "all"): words()
 if WHAT in ("scenes", "all"): scenes()
 private(); print("\n".join(bad)); print(f"NOT READY: {len(bad)}" if bad else f"READY {WHAT}"); sys.exit(bool(bad))
