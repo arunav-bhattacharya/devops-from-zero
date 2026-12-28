@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 67: words 38, scenes 9, check 2.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 67: words 38, scenes 11, check 2.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -32,10 +32,10 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d18 Images, layers and versions | ready | in work |  |  |
 | d19 A Dockerfile that builds in seconds | ready |  |  |  |
 | d20 Where the data of a container lives | ready | ready | ready |  |
-| d21 One file for all containers | ready | in work |  |  |
+| d21 One file for all containers | ready | ready |  |  |
 | d22 An image that is ready for the world | ready |  |  |  |
 | **CI/CD with GitHub Actions** | | | | |
-| d23 Pull requests and code review | ready |  |  | 9 to run later (notes) |
+| d23 Pull requests and code review | ready | in work |  | 9 to run later (notes) |
 | d24 Your first GitHub Actions workflow | ready |  |  | 2 to run later (notes) |
 | d25 A CI pipeline that people wait for | ready |  |  | 10 to run later (notes) |
 | d26 When does a step run? | ready |  |  | 9 to run later (notes) |
@@ -51,8 +51,8 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d34 One module for test and production |  |  |  |  |
 | d35 Terraform on a real cloud |  |  |  |  |
 | **Ansible** | | | | |
-| d36 Ansible: one instruction for all servers | ready | in work |  |  |
-| d37 Ansible roles: which value wins? | ready |  |  | 1 to run later (notes) |
+| d36 Ansible: one instruction for all servers | ready | ready |  |  |
+| d37 Ansible roles: which value wins? | ready | in work |  | 1 to run later (notes) |
 | **Kubernetes** | | | | |
 | d38 Why Kubernetes | approved | approved | done | film and voice are made |
 | d39 Your first Pod | ready |  |  |  |
