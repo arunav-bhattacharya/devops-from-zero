@@ -1,0 +1,48 @@
+kubectl apply -f shop.yaml
+
+kubectl config set-context --current --namespace shop
+
+kubectl exec deploy/newsletter -- curl -sS \
+  -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+
+kubectl logs deploy/payments
+
+./listen.sh
+
+kubectl exec deploy/checkout -- curl -sS \
+  -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+
+kubectl rollout restart deployment/newsletter
+
+kubectl run copy --image=nginx:1.28 --labels app=checkout
+
+istioctl install --set profile=minimal -y
+
+kubectl get pods -n istio-system
+
+kubectl label namespace shop istio-injection=enabled
+
+kubectl get pods
+
+kubectl rollout restart deployment
+
+istioctl proxy-config secret deploy/newsletter
+
+kubectl get pods -n office
+
+kubectl exec -n office deploy/report -- curl -sS \
+  -w '\n%{http_code}\n' payments.shop/version
+
+kubectl get peerauthentication
+
+kubectl apply -f peerauthentication.yaml
+
+kubectl apply -f authorizationpolicy.yaml
+
+kubectl apply -f canary.yaml
+
+kubectl apply -f payments-v2.yaml
+
+kubectl exec deploy/checkout -- sh -c \
+  'for i in $(seq 100); do curl -s payments/version; echo; done' \
+  | sort | uniq -c

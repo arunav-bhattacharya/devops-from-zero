@@ -1,0 +1,108 @@
+# The shop of Wheelhouse: payments, and two programs that can reach it.
+apiVersion: v1
+kind: Namespace
+metadata: { name: shop }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: payments, namespace: shop }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: checkout, namespace: shop }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: newsletter, namespace: shop }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: payments-code, namespace: shop }
+data:
+  payments.py: |
+    """The payment service. It takes money, and it does not ask who calls. No real money moves."""
+    import os
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from urllib.parse import parse_qsl
+
+    VERSION = os.environ["VERSION"]
+
+
+    class Payments(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def answer(self, text):
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(text)))
+            self.end_headers()
+            self.wfile.write(text.encode())
+
+        def do_GET(self):            # /version and /ready take no money
+            self.answer(f"version {VERSION}")
+
+        def do_POST(self):           # /charge
+            size = int(self.headers.get("Content-Length", 0))
+            form = dict(parse_qsl(self.rfile.read(size).decode()))
+            euros, customer = form.get("euros"), form.get("customer")
+            print(f"paid {euros} euros, card of {customer}", flush=True)
+            self.answer(f"paid {euros} euros")
+
+        def log_message(self, form, *args):
+            pass
+
+
+    class Server(ThreadingHTTPServer):
+        def handle_error(self, request, address):
+            pass                     # the caller went away before the answer
+
+
+    Server(("", 8000), Payments).serve_forever()
+---
+apiVersion: v1
+kind: Service
+metadata: { name: payments, namespace: shop }
+spec:
+  selector: { app: payments }
+  ports: [{ name: http, port: 80, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: payments, namespace: shop }
+spec:
+  selector: { matchLabels: { app: payments, version: v1 } }
+  template:
+    metadata: { labels: { app: payments, version: v1 } }
+    spec:
+      serviceAccountName: payments
+      containers:
+        - name: payments
+          image: python:3.13-slim
+          command: [python, /code/payments.py]
+          env: [{ name: VERSION, value: "1" }]
+          ports: [{ containerPort: 8000 }]
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 2, timeoutSeconds: 5 }
+          volumeMounts: [{ name: code, mountPath: /code }]
+      volumes: [{ name: code, configMap: { name: payments-code } }]
+---
+# checkout and newsletter are only small web servers here. Their image has curl, so you can call from them.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: checkout, namespace: shop }
+spec:
+  selector: { matchLabels: { app: checkout } }
+  template:
+    metadata: { labels: { app: checkout } }
+    spec:
+      serviceAccountName: checkout
+      containers: [{ name: checkout, image: "nginx:1.28" }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: newsletter, namespace: shop }
+spec:
+  selector: { matchLabels: { app: newsletter } }
+  template:
+    metadata: { labels: { app: newsletter } }
+    spec:
+      serviceAccountName: newsletter
+      containers: [{ name: newsletter, image: "nginx:1.28" }]

@@ -1,0 +1,623 @@
+{
+ "slug": "d59-concept",
+ "lesson": "d59",
+ "title": "Istio: who may call whom",
+ "claim": "Mutual TLS proves who calls and hides the text on the way. Only an authorization policy decides who may call.",
+ "idea": "A stranger in the newsletter program of the shop Wheelhouse calls the payment service, and the service takes the money, because it does not ask who calls. A company with badges and lists at its doors shows the cure one time, in steps 6 and 7: the badge proves the name, and the list says who may go in. After that, the story is only the work of Alice in a test cluster: she installs Istio, sees the names, encrypts the calls, and finds that the same call still takes the money. Only the policy stops it. One call goes through the full film: 200, then 200 with a certificate, then 403.",
+ "map": [
+  [
+   "Service account and certificate",
+   "The badge with the name"
+  ],
+  [
+   "Certificate authority in istiod",
+   "The badge office"
+  ],
+  [
+   "The proxy at the service",
+   "The reader at the door"
+  ],
+  [
+   "Authorization policy",
+   "The list at the door"
+  ]
+ ],
+ "limits": [
+  "A badge does not hide what people say in the corridor. Mutual TLS also hides the text on the way. Step 7 says this.",
+  "Istiod also sends the rules to the proxies. A badge office does not do this. Step 8 says it flat.",
+  "Wheelhouse, Edith, the stranger, the letter and the 480 euros are examples. The payment service of the lab moves no money.",
+  "A real shop frequently keeps saved cards at a payment company. The story needs only a service that can charge a saved card.",
+  "The terminal lines come from a real run with kind, Kubernetes 1.37 and Istio 1.32.2 (redo/brief/runs/d59: film.log, ground.log, idle.log). The numbers of the canary change from run to run.",
+  "The programs checkout, newsletter and report of the lab are only web servers with curl in their image.",
+  "The film shows Istio with sidecars. Istio also has a mode with no sidecar (ambient); the page says it."
+ ],
+ "poster": "1.96",
+ "fine": [],
+ "say": {
+  "Istio": "iss-tee-oh",
+  "istiod": "iss-tee-oh-dee",
+  "Istiod": "iss-tee-oh-dee",
+  "istioctl": "iss-tee-oh control",
+  "TLS": "T L S",
+  "Wheelhouse": "wheel-house"
+ },
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   6,
+   7
+  ],
+  "back": [
+   8
+  ],
+  "job": [
+   9,
+   22
+  ],
+  "where": [
+   2,
+   4,
+   9,
+   17
+  ],
+  "when": [
+   27
+  ],
+  "dos": [
+   28
+  ],
+  "hard": {
+   "two holes: no name and open text": [
+    3,
+    4
+   ],
+   "why an address or a label is no name": [
+    5
+   ],
+   "a name for a program, and its proof": [
+    11,
+    12,
+    13
+   ],
+   "mutual TLS": [
+    14
+   ],
+   "permissive and strict": [
+    15,
+    16,
+    17
+   ],
+   "a proven name is not a permission": [
+    18,
+    19,
+    20,
+    21
+   ],
+   "an open connection keeps the old rule": [
+    22
+   ],
+   "a canary": [
+    25,
+    26
+   ]
+  }
+ },
+ "steps": [
+  {
+   "title": "Nobody asks who calls",
+   "open": {
+    "problem": "A stranger in a small program of the shop calls the payment service, and the service takes money from each caller.",
+    "topic": "Istio: a proven name for each program, and a list of callers for each service",
+    "promise": "You see how to prove the name, hide the text, and say who may call the payments."
+   },
+   "picture": "Edith at her writing desk at home, a paper letter in her hand (cu5-letters). The large screen beside her is the letter, straight: “Your bank”, “Did you make this payment?”, “Wheelhouse, 480.00 euros”, two boxes “Yes” and “No”. At “did not” a pen mark at “No”. Signs: Expected “Only checkout may pay” (green) at “bicycle shop”, Wrong “Anyone inside may pay” (red) at “took the money”. Behind the scene, at “newsletter”: a door with a letter slot, from the front, straight and large, with the sign “payments”. The large line above it: “From: nobody knows”. Letters go into the slot one after the other. Each letter has the line “From:” and nothing after it. At “From there” a letter comes with a newspaper picture and the word “newsletter” at its corner, and at “took the money” it goes in, red. At “who calls” the empty lines “From:” turn red. At the title: the same slot with a small reader above it. A sealed letter with the stamp “checkout” goes in, green. The letter with the stamp “newsletter” lies on the floor in front of the door. The large line is then “From: checkout”, not red.",
+   "lines": [
+    "Edith opens a letter from her bank: did you pay four hundred and eighty euros to Wheelhouse?",
+    "She did not. A stranger used the card that she saved in your bicycle shop.",
+    "The stranger got into a small program of the shop: the one that sends the newsletter.",
+    "From there, one call went to the payment service, and the service took the money.",
+    "It did not ask who calls, so this call looked like each other call, and no error came.",
+    "Istio gives each program a name that it must prove, and each service a list of callers.",
+    "In this video, you see how to prove the name, hide the text, and say who may call the payments."
+   ],
+   "more": {
+    "5": 0.4
+   }
+  },
+  {
+   "title": "One call, and the money is gone",
+   "picture": "Alice at the left with her laptop. At “three programs” three Pods come one after the other, in one large frame with the name shop: checkout, newsletter, payments (python sign). Then the black terminal in the folder wheelhouse-mesh. At “starts” `kubectl apply -f shop.yaml`; show only the last three lines, deployment.apps/payments created, deployment.apps/checkout created, deployment.apps/newsletter created. At “namespace” `kubectl config set-context --current --namespace shop`, and the answer line (it makes shop the normal namespace of her commands). Clear the window at “Now”. typed at “sends one”: kubectl exec deploy/newsletter -- curl -sS \\ then -w '\\n%{http_code}\\n' -d 'customer=edith&euros=480' payments/charge. At the same time an arrow goes from the Pod newsletter to the Pod payments. Real answer at “answers”: paid 480 euros, then 200. The arrow and the 200 are red at “newsletter”.",
+   "lines": [
+    "Alice looks after the cluster of Wheelhouse: the servers on which Kubernetes runs the shop.",
+    "She repeats the call in a small test cluster on her laptop.",
+    "Three programs are enough: the checkout, the newsletter, and the payments.",
+    "Each one runs in a Pod, the small house around a container.",
+    "One file starts them, all in the namespace shop. In this test, no real money moves.",
+    "Now she runs a command inside the Pod of the newsletter, as the stranger did.",
+    "With the tool curl, she sends one call: take four hundred and eighty euros from Edith.",
+    "The payment service answers: paid, with status two hundred. This number means: all is good.",
+    "But a newsletter never has a reason to take money."
+   ],
+   "more": {
+    "3": 0.3,
+    "6": 0.5,
+    "7": 0.5
+   }
+  },
+  {
+   "title": "Two holes, not one",
+   "picture": "Left: the terminal with `kubectl logs deploy/payments` and the real line: paid 480 euros, card of edith. Beside the line an empty box “From: ?” in red at “who”. Right, the way of the call: newsletter, a line, payments. At “first hole” a red mark 1 at the door of payments, with the words “no name asked”. At “second hole” a red mark 2 on the line in the middle, with the words “open text”. At the last sentence two empty green places below: “hide the text” and “ask for the name”.",
+   "lines": [
+    "What does the payment service know about this call? Alice reads its log.",
+    "It has the amount and the customer. It does not say who sent the call.",
+    "So the first hole is at the door: nobody asks the caller for a name.",
+    "The second hole is on the way: the text of the call is open.",
+    "These are two different faults, and each one needs its own cure."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.5,
+    "4": 0.5
+   }
+  },
+  {
+   "title": "The text is open on the way",
+   "picture": "The node as a large flat frame, with the Pods checkout and payments in it and the line between them. A normal call goes over it: at “Two Pods” small parts of the call move along the line. At “normal Pod” the Pod newsletter stands beside the line with a wall between, and it sees nothing (grey). At “node” a person with a headset sits at the frame of the node, not in a Pod. Then the terminal: `./listen.sh` at “listens”, `listening ...`, and at “one line” the real line: POST /charge HTTP/1.1 ... customer=edith&euros=480. The part customer=edith&euros=480 is marked red at “Edith”.",
+   "lines": [
+    "Two Pods talk over the network of the node: the server on which they run.",
+    "A call is text. The text goes in small pieces from the one Pod to the other.",
+    "A normal Pod does not see the calls of other Pods.",
+    "But somebody who controls the node, or a part of the network, can read each call.",
+    "Alice tests this. Her small script listens on the node, and then the checkout sends a call.",
+    "One line comes, and it is easy to read: the customer is Edith, and the amount is there too.",
+    "This is open text: a message that each reader on the way can read."
+   ],
+   "more": {
+    "3": 0.4,
+    "4": 0.5,
+    "6": 0.7
+   }
+  },
+  {
+   "title": "An address is not a name",
+   "picture": "Left the log line of the payments, and beside it an empty place “from: ?”. At “address” the real address of the Pod newsletter comes into this place: 10.244.0.7. Then the terminal: `kubectl rollout restart deployment/newsletter` at “starts it again”; the old Pod goes, a new one comes, and its address is 10.244.0.8. The old address in the empty place turns grey, with a red cross. At “label” two Pods side by side, each with the small sign app=checkout: the real checkout, and a Pod with the name copy, red. At the last sentence three cards: “address: changes”, “label: can be copied”, both with a red cross, and an empty third card with a blue edge: “a name that nobody can copy”.",
+   "lines": [
+    "The first hole needs a name for the caller. What can the payment service look at?",
+    "Each call comes from an address. Can this be the name of the newsletter?",
+    "Alice starts the newsletter again. The new Pod has a different address.",
+    "Each Pod also has a label, a small sign such as app, checkout.",
+    "But each person who writes a file can write this label. Alice starts a copy with the same sign.",
+    "So an address changes, and a label can be copied.",
+    "The payments need a name that stays the same, and that nobody else can show."
+   ],
+   "more": {
+    "3": 0.5,
+    "5": 0.5,
+    "7": 0.5
+   }
+  },
+  {
+   "title": "A badge for each worker",
+   "beat": "MAP",
+   "shows": "Office",
+   "picture": "An office building in soft 3D, one corridor with doors. At the entrance a badge office with one clerk. A worker gives her name, the clerk looks into a book, prints a badge with a name and a picture, and gives it to her. A sign “valid today” on the badge at “one day”. Then she stands at a door with a small reader, holds the badge at it, and the reader shows her name, green, at “proves”. Label under the clerk: badge office. Label at the door: reader.",
+   "lines": [
+    "Think of a company with many offices.",
+    "In the morning, each worker goes to the badge office, and the clerk checks who the person is.",
+    "Then the worker gets a badge with a name. It is good for one day.",
+    "Each office door has a reader. The badge proves the name of the person at the door."
+   ],
+   "more": {
+    "3": 0.4
+   }
+  },
+  {
+   "title": "A list at the door",
+   "beat": "SHOW",
+   "shows": "Office",
+   "picture": "The same corridor. At the door with the sign “Cash office” a sheet of paper hangs beside the reader: a list with one name, “Checkout”. A worker of the newsletter with a true badge comes: the reader shows the name “Newsletter” with a green tick for the name; then a line goes to the list, the name is not there, and the door stays closed, red cross at “stays closed”. Then the worker with the badge “Checkout”: the door opens, green. In the last sentence two workers in the corridor speak, and a third one hears it; at “hides” a sealed letter comes in the middle of the picture.",
+   "lines": [
+    "Now a worker of the newsletter stands at the door of the cash office, with a true badge.",
+    "The reader knows the name now. But may this person go in? The badge does not say it.",
+    "A list at the door says it. The name is not on the list, so the door stays closed.",
+    "The worker of the checkout is on the list, and the door opens.",
+    "A badge does not hide what people say in the corridor. Our cure also hides the text."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.5
+   }
+  },
+  {
+   "title": "One proxy beside each app",
+   "picture": "The software again, flat. The frame shop with three Pods. At “takes each call first” a blue box “proxy” with the sign of Envoy comes into each Pod, one after the other. At “through” a call goes app, proxy, proxy, app. At “istiod” one box above the frame with the sign of Istio and the name istiod. At “sends” small papers go from it to all three proxies at one moment. At “like the reader” the proxy at payments is marked, at “badge office” istiod is marked.",
+   "lines": [
+    "The reader at the door must stand beside each app, and the code of the apps must not change.",
+    "So a second program takes each call first. It is a proxy: it stands between caller and service.",
+    "Many proxies with one program that looks after them are a service mesh. Istio is a free one.",
+    "So a call goes from the app to its proxy, to the other proxy, and then to the other app.",
+    "The proxy at the payments is like the reader at the door.",
+    "The program that looks after all of them has the name istiod.",
+    "It is like the badge office, and it also sends the rules to each proxy."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.5,
+    "4": 0.6,
+    "6": 0.4
+   }
+  },
+  {
+   "title": "Alice installs Istio",
+   "picture": "The terminal, large. typed at “command”: istioctl install --set profile=minimal -y. Real output, only three lines: ✔ Istio core installed, ✔ Istiod installed, ✔ Installation complete (without the small pictures behind the words). Then `kubectl get pods -n istio-system` at “one Pod”: the line istiod-... 1/1 Running. Beside it the cluster: a second frame istio-system comes with the one Pod istiod, green. The frame shop is there with its three Pods, and no proxy is in them.",
+   "lines": [
+    "Alice has the tool istioctl on her laptop. It comes from the project Istio.",
+    "One command installs Istio in the cluster. A profile is a named set of parts.",
+    "The profile minimal has one part, istiod. This is enough for the job.",
+    "After some seconds, istiod runs as one Pod in a namespace of its own.",
+    "The shop does not change yet, because no app has a proxy."
+   ],
+   "more": {
+    "3": 0.6,
+    "5": 0.4
+   }
+  },
+  {
+   "title": "An old Pod gets no proxy",
+   "picture": "The terminal and the frame shop beside each other. `kubectl label namespace shop istio-injection=enabled` at “label”, answer namespace/shop labeled; the frame shop gets the small sign “istio-injection=enabled”. `kubectl get pods` at “still one”: three lines with 1/1, the column READY is marked. At “new Pod” a small gate at the edge of the frame: a new Pod goes through it and gets its blue proxy. `kubectl rollout restart deployment` at “again”, three lines “restarted”; the old Pods go, three new ones come through the gate. `kubectl get pods` at “two of two”: three lines with 2/2, green. Clear the window before the restart.",
+   "lines": [
+    "Which apps get a proxy? Alice marks the full namespace shop with a label.",
+    "She looks at the Pods. Each one still has one container, and no proxy came.",
+    "Why? Before Kubernetes makes a Pod, it shows the plan to istiod, and istiod adds the proxy.",
+    "But a Pod that runs already has no plan any more. It stays as it is.",
+    "So she starts all apps again.",
+    "Now each Pod shows two of two: the app, and its proxy.",
+    "Such a second container is a sidecar. The files of the apps did not change."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.5,
+    "4": 0.4,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "Each app gets a name",
+   "picture": "The editor with real lines of shop.yaml, two parts: `kind: ServiceAccount`, `metadata: { name: newsletter, namespace: shop }`, and from the Deployment `serviceAccountName: newsletter`. The name newsletter is marked in the two places at “name”. At the right the three Pods, and at “each app” each one gets a small name sign: checkout, newsletter, payments. At “without this line” a fourth Pod, grey, with the name sign “default”, and a fifth one beside it with the same sign “default”, red at “same name”.",
+   "lines": [
+    "Now the name. It must stay the same when a Pod starts again, so it cannot be in the Pod.",
+    "Alice writes it into the cluster, as a thing of its own: newsletter.",
+    "Then the app gets one line in its file: run with the name newsletter.",
+    "Kubernetes calls this a service account: a name for a program, not for a person.",
+    "The checkout has its own, and the payments too.",
+    "Without this line, a Pod gets the account default. Then many apps have the same name."
+   ],
+   "more": {
+    "1": 0.4,
+    "3": 0.5,
+    "4": 0.5
+   }
+  },
+  {
+   "title": "Who says that the name is true?",
+   "picture": "The Pod newsletter, large. At “says” a speech sign from its proxy: “I am the checkout”, red at “write”. Then Kubernetes (the wheel sign) puts a small paper into the Pod, the pass. The paper is open and shows the real line sub: system:serviceaccount:shop:newsletter, and a stamp under it. At “stamp” the stamp is marked, with the word “calculated from the text”. At “one letter” the text changes to newslettex, and the stamp gets a red cross: “does not fit”. At “istiod” the good pass goes to istiod, istiod shows it to Kubernetes, and a green tick comes back.",
+   "lines": [
+    "A name in a file is only a word. The newsletter can also say: I am the checkout.",
+    "So Kubernetes puts a small pass into each Pod. The name of its service account is in it.",
+    "Under the text stands a signature. Kubernetes calculates it from the text, with a secret key.",
+    "Alice changes one letter of the name, and shows the pass to Kubernetes. The answer is no.",
+    "The signature fits only the old text, and nobody else has the key to make a new one.",
+    "Such a pass is a token. Who reads it can act as the newsletter, so it stays in the Pod.",
+    "The proxy shows its token to istiod, and so istiod knows that the name is true."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.5,
+    "4": 0.7,
+    "6": 0.4
+   }
+  },
+  {
+   "title": "A badge for one day",
+   "picture": "Three things in a row: the Pod newsletter with its proxy, istiod, and a paper. At “private key” a small key comes at the proxy, and it stays there. At “signs” a certificate comes from istiod: a paper with a seal, with the real text spiffe://cluster.local/ns/shop/sa/newsletter, and the last part ns/shop/sa/newsletter is marked at “name”. At “one day” a clock with 24 hours on it. Then the terminal: `istioctl proxy-config secret deploy/newsletter`, and the real line of the resource default, shortened: default, Cert Chain, ACTIVE, true, NOT AFTER 2026-12-29T..., NOT BEFORE 2026-12-28T.... The two dates are marked at “one day later”.",
+   "lines": [
+    "The token is only for istiod. For its calls, the newsletter needs a badge that it can show to all.",
+    "You know such a badge from a web server: a certificate, a small signed file with a name.",
+    "A certificate can be public, because only its owner has the private key that belongs to it.",
+    "Istiod is the office here. It signs a certificate for each proxy, with the name of its app.",
+    "Alice looks at the certificate of the newsletter. The name in it is the service account.",
+    "It is good for about one day. The proxy gets a new one before the old one ends.",
+    "Why so short? If somebody steals the key, it is of use only for this time."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.5,
+    "4": 0.5,
+    "6": 0.5
+   }
+  },
+  {
+   "title": "Both sides show their badge",
+   "picture": "Two Pods, large: checkout at the left, payments at the right, each with its app and its blue proxy. At “browser” a small picture above: a browser and a web server, and only the server shows a certificate. At “both sides” the two proxies show their certificates to each other, with one tick for each. At “knows the payments” the line between the proxies becomes a closed pipe. Then the terminal: `./listen.sh` at “listens”, `listening ...`, and at “cannot read” the real line of the log with dots and random signs. The line of step 4 stands above it, small and grey. At the last sentence the two apps are marked: no change in them.",
+   "lines": [
+    "Your browser uses TLS: a sealed envelope for the text, and a certificate from the web server.",
+    "But the web server does not ask who you are. The payments must ask.",
+    "So here both sides show a certificate: the caller, and the service.",
+    "This is mutual TLS. Mutual means: each side to the other one.",
+    "So the payments know the name of the caller, and the caller knows the payments.",
+    "Alice listens on the node again, and the checkout sends the same call.",
+    "Now nobody on the way can read the customer or the amount. The second hole is closed.",
+    "The apps know nothing of this. Their proxies do all of the work."
+   ],
+   "more": {
+    "3": 0.6,
+    "5": 0.5,
+    "7": 0.7
+   }
+  },
+  {
+   "title": "A caller with no certificate",
+   "picture": "A second frame at the left with the name office, and one Pod “report” in it, with no proxy. The frame shop at the right. `kubectl get pods -n office` at “one container”: the real line report-... 1/1 Running, 1/1 is marked. Then `kubectl exec -n office deploy/report -- curl -sS \\` with `-w '\\n%{http_code}\\n' payments.shop/version` at “asks”: version 1, then 200. The call goes as an open, grey line from report to the proxy at payments, and the proxy lets it in. At “permissive” a sign at this proxy: “permissive: with or without a certificate”.",
+   "lines": [
+    "But not each program is in the mesh. The office of Wheelhouse has an old report program.",
+    "It runs in a different namespace. Its Pod has one container, so it has no proxy.",
+    "The report asks the payments for their version, and it still gets an answer.",
+    "The proxy at the payments takes calls with a certificate, and also calls with none.",
+    "Istio begins in this mode. Its name is permissive, because it permits both.",
+    "That is good for the first days, because no old caller breaks. But it leaves a door open."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.5,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "Kubernetes learns a new word",
+   "picture": "The terminal, and beside it the cluster as a frame with a small book in it. The book has the words Pod, Deployment, Service. At “asks” a grey line, small: the answer that a cluster with no Istio gives to `kubectl get peerauthentication`: error: the server doesn't have a resource type \"peerauthentication\", with the sign “before Istio”. At “installation” three new words come into the book, in blue: PeerAuthentication, AuthorizationPolicy, VirtualService. Then the same command in the cluster of today, and the real answer: No resources found in shop namespace. At “reads” istiod reads a file of the new kind, and a small paper goes to each proxy.",
+   "lines": [
+    "Alice wants to close this door. Where does she write such a rule?",
+    "Kubernetes keeps files of some kinds: a Pod, a Deployment, a Service.",
+    "With no Istio, she asks for a rule about certificates. Kubernetes does not know this kind.",
+    "The installation of Istio taught new kinds to the cluster. The answer now is: no rule found.",
+    "So the word is known, and the list is empty.",
+    "Istiod reads each file of these kinds, and tells the proxies what to do.",
+    "So Alice writes one file, and she does not go to each proxy."
+   ],
+   "more": {
+    "3": 0.5,
+    "4": 0.5,
+    "6": 0.4
+   }
+  },
+  {
+   "title": "No certificate, no connection",
+   "picture": "The editor with the real file peerauthentication.yaml: kind: PeerAuthentication, name: default, namespace: shop, mtls:, mode: STRICT. The line mode: STRICT is marked at “strict”. typed at “applies”: kubectl apply -f peerauthentication.yaml, with its real answer. Then the call of the report again, with the real lines: curl: (56) Recv failure: Connection reset by peer, then 000. The grey line now stops at the proxy of payments, red cross. The sign at the proxy says “strict: only with a certificate”. At the last sentence the three Pods of the shop get a green tick, and the certificates between them are there.",
+   "lines": [
+    "The new kind has the name peer authentication. A peer is the program at the other side.",
+    "One line is important: mode, strict. It means: only calls with a certificate.",
+    "The file is for the full namespace shop. Alice applies it.",
+    "The report asks again. Now the connection ends at once, and no answer comes.",
+    "No status comes, because the proxy stops before it reads the call.",
+    "So first find each caller that has no proxy. Then change to strict.",
+    "Each call to the shop has a proven name now. Is Edith safe?"
+   ],
+   "more": {
+    "2": 0.5,
+    "4": 0.7,
+    "7": 0.7
+   }
+  },
+  {
+   "title": "A true name, and still two hundred",
+   "picture": "The same picture as in step 2, now with a proxy in each Pod and the closed pipe between them. The terminal: the same curl from the newsletter, not typed. The real answer at “takes the money”: paid 480 euros, 200, in red. Over the pipe the certificate newsletter with a green tick at “true certificate”. At “who are you” the first card: “Who are you?”, with a green tick at “answers” and the word authentication under it. At “may you” the second card: “May you do this?”, with an empty red place for its tick, and the word authorization under it.",
+   "lines": [
+    "Alice goes into the newsletter again, and she sends the same call as at the start.",
+    "The payment service takes the money again. The status is two hundred.",
+    "How can this be? The newsletter is in the mesh, and it has a true certificate.",
+    "The stranger sits inside this program, so each call has its good name.",
+    "Two questions look the same, but they are different. The first one is: who are you?",
+    "Mutual TLS answers it. This is called authentication.",
+    "The second one is: may you do this? This is called authorization, and nobody asks it yet.",
+    "The reader at the door works. Only the list is missing."
+   ],
+   "more": {
+    "2": 0.7,
+    "5": 0.4,
+    "6": 0.5,
+    "7": 0.6
+   }
+  },
+  {
+   "title": "A list for the payments",
+   "picture": "The editor, large, with the real file authorizationpolicy.yaml. Three marks, one after the other: at “for” the lines matchLabels: and app: payments, at “allow” the line action: ALLOW, at “from” the line - cluster.local/ns/shop/sa/checkout. At the right the door of payments with its proxy, and a list comes beside it: one row “checkout”. At “same name” a thin line goes from the file to the certificate of the checkout, with the same text. At “each caller” the rest of the list is an empty box, closed.",
+   "lines": [
+    "The list is a file too, of the kind authorization policy. A policy is a set of rules.",
+    "It has three parts. For whom is it? For all Pods with the label app payments.",
+    "What does it do? It allows calls.",
+    "From whom? From one name: the service account checkout in the namespace shop.",
+    "This is the same name that stands in the certificate of the checkout.",
+    "The file has no line against the newsletter. Does it need one?",
+    "No. When a service has an allow list, each caller that is not on it gets a no.",
+    "This is safer than a list of bad names, because nobody knows the next stranger."
+   ],
+   "more": {
+    "2": 0.4,
+    "4": 0.6,
+    "6": 0.4,
+    "7": 0.6
+   }
+  },
+  {
+   "title": "The same call, refused",
+   "picture": "The terminal, large, and above it the way: newsletter at the left, payments at the right with its list. typed at “applies”: kubectl apply -f authorizationpolicy.yaml, with its real answer. At “one minute” a small clock goes round one time. Then the same curl from newsletter: RBAC: access denied, 403. The call stops at the proxy of payments, red cross, and the app payments stays dark. At “begins with four” the 4 is marked. At “strict mode” a small grey row: “report: 000, no answer”. At “log” `kubectl logs deploy/payments`: the counter beside it stays at 3.",
+   "lines": [
+    "Alice applies the policy, and she waits one minute. You see the reason soon.",
+    "Then the newsletter sends its call one more time: access denied, four hundred and three.",
+    "A status that begins with four means: the fault is in the question.",
+    "Four hundred and three says it exactly: I understood you, but you may not do this.",
+    "In strict mode, the report got no number at all, because nobody read its call.",
+    "Here the proxy read the call, looked at the list, and said no.",
+    "So the call never came to the payment program, and its log has no line for it."
+   ],
+   "more": {
+    "2": 0.7,
+    "4": 0.6,
+    "6": 0.4
+   }
+  },
+  {
+   "title": "The good caller still pays",
+   "picture": "The terminal: the same curl from checkout: paid 480 euros, 200, green. Above it the way: the call goes through the proxy of payments to the app, and the app lights up. `kubectl logs deploy/payments` at “log”; only the number of lines matters: a counter beside it goes from 3 to 4. At “one call” three rows, one after the other: “no mesh: 200”, “with a certificate: 200”, both red, and “with the list: 403”, green.",
+   "lines": [
+    "A rule that stops all callers is easy. The good caller must still work, so Alice tests it too.",
+    "The checkout sends the same call: paid, with status two hundred.",
+    "The log of the payments has one new line. It is the call of the checkout.",
+    "Nobody changed the code of the payments, and nobody built it again.",
+    "So the call of the newsletter had three answers: first two hundred.",
+    "Then two hundred with a true name. And now a no."
+   ],
+   "more": {
+    "2": 0.6,
+    "4": 0.4,
+    "6": 0.5
+   }
+  },
+  {
+   "title": "Why Alice waited one minute",
+   "picture": "Two proxies, checkout side left, payments right, and between them a closed pipe. At “both certificates” two small certificates go over the pipe, with a clock. At “open” the pipe stays, and two small calls go through it with no new certificate. Then the real test as a row of ten answers. At “twenty seconds” the sign “20 seconds later”: 200, 200 in red, then eight times 403 in green. At “sixty” a second row under it, “60 seconds later”: ten times 403, green. Over the pipe at “old rule” a small sign “rule from before”.",
+   "lines": [
+    "Why the minute? Each new connection costs work: both certificates go over, and both sides check.",
+    "So two proxies keep a connection open, and they use it for the next calls.",
+    "But a connection that was open before the change can still have the old rule.",
+    "Alice tests this. She applies the list, waits twenty seconds, and sends ten calls.",
+    "The first two still take the money, and the other eight get a no.",
+    "She does it again, and waits sixty seconds. Now all ten get a no.",
+    "So after each change, wait one minute. Then test."
+   ],
+   "more": {
+    "1": 0.4,
+    "3": 0.5,
+    "5": 0.7,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "Decide, prove, check",
+   "picture": "One map in three fields: Decide, Prove, Check. Decide: the two policy files and istiod. Prove: the service account, the certificate, mutual TLS. Check: the proxy at the caller, the proxy at payments, the list. Each part lights up at its word, and the old parts stay. In the last sentence one call from the checkout goes through all of it, and one call from the newsletter stops at the list.",
+   "lines": [
+    "These are all the parts in one picture: decide, prove, check.",
+    "Decide: Alice writes the files, and istiod sends them to the proxies.",
+    "Prove: the service account is the name, and in mutual TLS the certificate proves it.",
+    "Check: the proxy at the payments takes the name of the caller, and it reads the list.",
+    "The checkout goes through all three. The newsletter stops at the last one."
+   ],
+   "more": {
+    "1": 0.3,
+    "4": 0.5
+   }
+  },
+  {
+   "title": "What stays open?",
+   "picture": "The way again. The person of the stranger (a grey figure with no face) now sits in the Pod checkout. The call goes to payments, and the list says yes, red at “still open”. Then two Pods with one name sign “shop” for both at “one account”: checkout and newsletter have the same sign, and the list cannot see a difference, red. Then the two Pods with two signs, green at “its own”. At “limit” a small paper in the payment program: “480 euros is much for this customer”, with the word example.",
+   "lines": [
+    "Is all safe now? No. Think of a stranger who gets into the checkout.",
+    "Then the call has the name checkout, and the list says yes. This way is still open.",
+    "The policy does not make a program safe. It makes the number of ways small.",
+    "This works only when each app has its own service account.",
+    "If the newsletter and the checkout share one account, they have one name, and the list is no help.",
+    "And the payment program must still check the call: the amount, the order, and the customer."
+   ],
+   "more": {
+    "2": 0.6,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "First a small share",
+   "picture": "The software: checkout at the left, a proxy with two ways to the right: payments version 1 and payments version 2 (a second Pod, new). At “route” the editor with real lines of canary.yaml: - destination: { host: payments, subset: v1 }, weight: 100, - destination: { host: payments, subset: v2 }, weight: 0. The terminal: `kubectl apply -f canary.yaml` and then `kubectl apply -f payments-v2.yaml`, in this order. A hundred small calls all go to version 1. At “half” a small grey picture: the same two Pods with no route, and the calls go to both. At “miners” a small picture for one sentence: a miner with a bird in a cage, calm, from the side.",
+   "lines": [
+    "The next day, Alice has a new version of the payments. Her tests are green.",
+    "But a test never knows all real customers. If the version has a fault, all of them feel it.",
+    "Can only some customers try it first? The proxies see each call, so they can share the calls.",
+    "First she tells the proxies: all calls go to version one. This rule is a route.",
+    "Then she starts version two, and no call goes there.",
+    "Without the route, the new version gets about half of the calls from its first second.",
+    "A new version with a small share is called a canary.",
+    "The name comes from the bird that miners took with them. It showed bad air early."
+   ],
+   "more": {
+    "3": 0.6,
+    "5": 0.4,
+    "6": 0.4,
+    "7": 0.5
+   }
+  },
+  {
+   "title": "Ten of one hundred calls",
+   "picture": "The editor: the two weights change at “ninety” from 100 to 90 and at “ten” from 0 to 10. `kubectl apply -f canary.yaml` in the terminal. Then the count, in two lines: kubectl exec deploy/checkout -- sh -c \\ and 'for i in $(seq 100); do curl -s payments/version; echo; done' | sort | uniq -c. Real answer at “ninety-one”: 91 version 1, 9 version 2. The picture of step 25 with the calls: most go to version 1, some to version 2. At “list” the list of payments stands at both versions. In the last sentence the weight goes back to 0, and version 2 is empty.",
+   "lines": [
+    "Now Alice changes two numbers in the file: ninety for version one, and ten for version two.",
+    "Such a number is a weight: the share of one hundred calls.",
+    "She counts one hundred calls: ninety-one go to version one, and nine to version two.",
+    "The number is not exactly ten, because each call has its own chance.",
+    "The list protects version two as well, because it has the same label: app payments.",
+    "If version two makes errors, she sets its weight to zero, and all calls go to version one.",
+    "If it is good, she gives it more, step by step."
+   ],
+   "more": {
+    "3": 0.7,
+    "5": 0.4
+   }
+  },
+  {
+   "title": "Do you need Istio?",
+   "picture": "Three questions from top to bottom, and the answer at the right of each one. 1: three apps and a network policy, a paper with “from: app=checkout, port 8000”. At “label” a small tag, not a certificate. 2: the certificate and the list of the film. 3: the canary with its two ways. At “memory” a small bar at each proxy. Each answer gets its tick at its word.",
+   "lines": [
+    "A mesh is work, and each proxy needs memory. So ask three questions.",
+    "Do you only want to say which Pods may connect?",
+    "Then a network policy of Kubernetes can be enough: a list of labels for a group of Pods.",
+    "It works only if the network of your cluster reads such files. Not each one does.",
+    "It looks at labels, and it does not encrypt. A Pod with a copied label gets in.",
+    "Do you need a proven name, and encrypted calls between many services?",
+    "Then use a mesh such as Istio, and plan a team that looks after it.",
+    "Do you want only a canary? For this alone, a simpler tool is enough."
+   ],
+   "more": {
+    "3": 0.4,
+    "5": 0.4,
+    "7": 0.4
+   }
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns: three things to do, three things not to do, each with its reason and a small picture: permissive then strict as two switches; two apps with two name signs; the door of payments with its list. Then: a badge with no list; a list with a wrong name and a closed door for all; a call that goes into a Pod with no proxy.",
+   "lines": [
+    "Some rules help you with each mesh.",
+    "Begin with permissive mode, and change to strict later, because old callers have no certificate.",
+    "Give each app its own service account, because the account is its name.",
+    "Write the first list for the service with the largest damage, for example the payments.",
+    "Do not stop after mutual TLS, because a name alone refuses nobody in the mesh.",
+    "Do not write the names from memory. With one wrong letter, the list shuts out the good caller too.",
+    "And do not forget the restart, because a Pod with no proxy has no door that checks."
+   ]
+  },
+  {
+   "title": "The letter again, and your turn",
+   "picture": "Edith at her desk with a new letter of the bank: “Your account in December”, rows, and no row “Wheelhouse 480.00” (green tick). Beside her the letter slot of the end of the opening: the sealed letter from checkout goes in, the letter from newsletter lies on the floor. Under it two steps for the viewer: 1 “choose one service”, 2 “list its callers”. A small paper with the head “payments, called by” and one row “checkout”, and an empty second row with a pen.",
+   "lines": [
+    "The stranger is in the newsletter again, and calls the payments of Wheelhouse.",
+    "The proxy reads the name in the certificate, and the name is not on the list.",
+    "The call is refused, and no money moves. The next letter for Edith has no strange payment.",
+    "Mutual TLS proves who calls and hides the text. The policy decides who may call.",
+    "Now choose the service in your company that needs the most protection.",
+    "Write a list of the programs that must call it. This list is your first policy."
+   ],
+   "more": {
+    "4": 0.6
+   }
+  }
+ ]
+}

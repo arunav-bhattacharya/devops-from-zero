@@ -1,0 +1,19 @@
+# The new version of the payments: the same label app, the same service account, a different label version.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: payments-v2, namespace: shop }
+spec:
+  selector: { matchLabels: { app: payments, version: v2 } }
+  template:
+    metadata: { labels: { app: payments, version: v2 } }
+    spec:
+      serviceAccountName: payments
+      containers:
+        - name: payments
+          image: python:3.13-slim
+          command: [python, /code/payments.py]
+          env: [{ name: VERSION, value: "2" }]
+          ports: [{ containerPort: 8000 }]
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 2, timeoutSeconds: 5 }
+          volumeMounts: [{ name: code, mountPath: /code }]
+      volumes: [{ name: code, configMap: { name: payments-code } }]

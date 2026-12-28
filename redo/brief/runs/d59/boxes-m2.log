@@ -1,0 +1,536 @@
+[turn] waited 2659 s for lab:5
+free: 68835 MB
+
+## box 1: Take money as the newsletter
+$ kind create cluster --name wheelhouse --wait 90s
+Creating cluster "wheelhouse" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 1m30s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 1m30s for control-plane = Ready ⏳
+ • Ready after 32s 💚
+Set kubectl context to "kind-wheelhouse"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-wheelhouse
+
+Have a question, bug, or feature request? Let us know! https://kind.sigs.k8s.io/#community 🙂
+$ kubectl apply -f shop.yaml
+namespace/shop created
+serviceaccount/payments created
+serviceaccount/checkout created
+serviceaccount/newsletter created
+configmap/payments-code created
+service/payments created
+deployment.apps/payments created
+deployment.apps/checkout created
+deployment.apps/newsletter created
+$ kubectl config set-context --current --namespace shop
+Context "kind-wheelhouse" modified.
+$ kubectl wait --for=condition=Available deployment --all --timeout=300s
+deployment.apps/checkout condition met
+deployment.apps/newsletter condition met
+deployment.apps/payments condition met
+$ kubectl exec deploy/newsletter -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+paid 480 euros
+200
+$ kubectl logs deploy/payments
+paid 480 euros, card of edith
+$ docker pull -q python:3.13-slim
+docker.io/library/python:3.13-slim
+$ ./listen.sh 15 > node.txt &
+$ sleep 8
+$ kubectl exec deploy/checkout -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+paid 480 euros
+200
+$ sleep 10; cat node.txt
+listening ...
+POST /charge HTTP/1.1 ... customer=edith&euros=480
+
+## box 2: Put a proxy beside each app
+$ istioctl install --set profile=minimal -y
+        |\          
+        | \         
+        |  \        
+        |   \       
+      /||    \      
+     / ||     \     
+    /  ||      \    
+   /   ||       \   
+  /    ||        \  
+ /     ||         \ 
+/______||__________\
+____________________
+  \__       _____/  
+     \_____/        
+
+
+- Processing resources for Istio core.
+✔ Istio core installed ⛵️
+- Processing resources for Istiod.
+- Processing resources for Istiod. Waiting for Deployment/istio-system/istiod
+✔ Istiod installed 🧠
+- Pruning removed resources
+✔ Installation complete$ kubectl label namespace shop istio-injection=enabled
+namespace/shop labeled
+$ kubectl get pods
+NAME                          READY   STATUS    RESTARTS   AGE
+checkout-796cb95d55-bqlhj     1/1     Running   0          46s
+newsletter-75755c8f7c-k4mv4   1/1     Running   0          46s
+payments-799f6b54dd-h92pg     1/1     Running   0          47s
+$ kubectl rollout restart deployment
+deployment.apps/checkout restarted
+deployment.apps/newsletter restarted
+deployment.apps/payments restarted
+$ kubectl rollout status deployment --timeout=180s
+Waiting for deployment "checkout" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "checkout" rollout to finish: 1 old replicas are pending termination...
+deployment "checkout" successfully rolled out
+Waiting for deployment "newsletter" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "newsletter" rollout to finish: 1 old replicas are pending termination...
+deployment "newsletter" successfully rolled out
+deployment "payments" successfully rolled out
+$ kubectl get pods
+NAME                          READY   STATUS        RESTARTS   AGE
+checkout-6f96b8cc78-9m6rr     2/2     Running       0          26s
+newsletter-75755c8f7c-k4mv4   1/1     Terminating   0          72s
+newsletter-88855b4b-ppdhq     2/2     Running       0          26s
+payments-799f6b54dd-h92pg     1/1     Terminating   0          73s
+payments-7c5df79f65-2hjll     2/2     Running       0          26s
+
+## box 3: Read a certificate, and listen again
+$ istioctl proxy-config secret deploy/newsletter
+RESOURCE NAME     TYPE           STATUS     VALID CERT     SERIAL NUMBER                        NOT AFTER                NOT BEFORE
+default           Cert Chain     ACTIVE     true           9155789fdc897a149f5879c23fac5d50     2026-12-29T16:04:45Z     2026-12-28T16:02:45Z
+ROOTCA            CA             ACTIVE     true           08ff2517220bb04ec5723dd39dee5a19     2036-12-25T16:04:18Z     2026-12-28T16:04:18Z
+$ istioctl proxy-config secret deploy/newsletter -o json \
+  | jq -r '[.. | .inlineBytes? // empty][0]' \
+  | base64 -d | openssl x509 -noout -ext subjectAltName
+X509v3 Subject Alternative Name: critical
+    URI:spiffe://cluster.local/ns/shop/sa/newsletter
+$ ./listen.sh 15 > node.txt &
+$ sleep 8
+$ kubectl exec deploy/checkout -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+paid 480 euros
+200
+$ sleep 10; cat node.txt
+listening ...
+...............`.Z?U. ... .k.....f*.-.....+.......
+............%r..Y.... ... =..n..".(....X.:i.......
+.......&....._.%..).. ... Uo.........?..^.. x..!6W
+
+## box 4: Shut out a caller with no name
+$ kubectl apply -f office.yaml
+namespace/office created
+serviceaccount/report created
+deployment.apps/report created
+$ kubectl rollout status deployment -n office
+Waiting for deployment "report" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "report" rollout to finish: 0 of 1 updated replicas are available...
+deployment "report" successfully rolled out
+$ kubectl exec -n office deploy/report -- curl -sS \
+  -w '\n%{http_code}\n' payments.shop/version
+version 1
+200
+$ kubectl apply -f peerauthentication.yaml
+peerauthentication.security.istio.io/default created
+$ sleep 60
+$ kubectl exec -n office deploy/report -- curl -sS \
+  -w '\n%{http_code}\n' payments.shop/version
+curl: (56) Recv failure: Connection reset by peer
+
+000
+command terminated with exit code 56
+[exit 56]
+$ kubectl exec deploy/newsletter -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+paid 480 euros
+200
+
+## box 5: Write the list, and test it two times
+$ kubectl apply -f authorizationpolicy.yaml
+authorizationpolicy.security.istio.io/payments-callers created
+$ sleep 60
+$ kubectl exec deploy/newsletter -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+RBAC: access denied
+403
+$ kubectl exec deploy/checkout -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+paid 480 euros
+200
+$ kubectl logs deploy/payments
+paid 480 euros, card of edith
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.6', 57979)
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.6', 37073)
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.6', 55543)
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.6', 36533)
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.6', 46245)
+Traceback (most recent call last):
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.6', 49517)
+Traceback (most recent call last):
+----------------------------------------
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 451, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 439, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/code/payments.py", line 19, in do_GET
+    self.answer(f"version {VERSION}")
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/code/payments.py", line 16, in answer
+    self.wfile.write(text.encode())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 451, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 439, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/code/payments.py", line 19, in do_GET
+    self.answer(f"version {VERSION}")
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/code/payments.py", line 16, in answer
+    self.wfile.write(text.encode())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 451, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 439, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/code/payments.py", line 19, in do_GET
+    self.answer(f"version {VERSION}")
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/code/payments.py", line 16, in answer
+    self.wfile.write(text.encode())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 451, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 439, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/code/payments.py", line 19, in do_GET
+    self.answer(f"version {VERSION}")
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/code/payments.py", line 16, in answer
+    self.wfile.write(text.encode())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 451, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 439, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/code/payments.py", line 19, in do_GET
+    self.answer(f"version {VERSION}")
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/code/payments.py", line 16, in answer
+    self.wfile.write(text.encode())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 451, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 439, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/code/payments.py", line 19, in do_GET
+    self.answer(f"version {VERSION}")
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/code/payments.py", line 16, in answer
+    self.wfile.write(text.encode())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.6', 56971)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 451, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 439, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/code/payments.py", line 19, in do_GET
+    self.answer(f"version {VERSION}")
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/code/payments.py", line 16, in answer
+    self.wfile.write(text.encode())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+paid 480 euros, card of edith
+paid 480 euros, card of edith
+
+## box 6: Send ten percent to version 2
+$ kubectl apply -f canary.yaml
+virtualservice.networking.istio.io/payments created
+destinationrule.networking.istio.io/payments created
+$ kubectl apply -f payments-v2.yaml
+deployment.apps/payments-v2 created
+$ kubectl rollout status deployment/payments-v2
+Waiting for deployment "payments-v2" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "payments-v2" rollout to finish: 0 of 1 updated replicas are available...
+deployment "payments-v2" successfully rolled out
+$ kubectl exec deploy/checkout -- sh -c \
+  'for i in $(seq 100); do curl -s payments/version; echo; done' \
+  | sort | uniq -c
+ 100 version 1
+$ sed 's/weight: 100/weight: 90/; s/weight: 0/weight: 10/' canary.yaml > ten.yaml
+$ kubectl apply -f ten.yaml
+virtualservice.networking.istio.io/payments configured
+destinationrule.networking.istio.io/payments unchanged
+$ sleep 10
+$ kubectl exec deploy/checkout -- sh -c \
+  'for i in $(seq 100); do curl -s payments/version; echo; done' \
+  | sort | uniq -c
+  87 version 1
+  13 version 2
+$ kubectl apply -f canary.yaml
+virtualservice.networking.istio.io/payments configured
+destinationrule.networking.istio.io/payments unchanged
+$ sleep 10
+$ kubectl delete -f payments-v2.yaml
+deployment.apps "payments-v2" deleted from shop namespace
+
+## box 7: Take the proxy away from the door
+$ kubectl patch deployment payments -p \
+  '{"spec":{"template":{"metadata":{"labels":{"sidecar.istio.io/inject":"false"}}}}}'
+deployment.apps/payments patched
+$ kubectl rollout status deployment/payments; sleep 10
+Waiting for deployment "payments" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "payments" rollout to finish: 1 old replicas are pending termination...
+deployment "payments" successfully rolled out
+$ kubectl get authorizationpolicy
+NAME               ACTION   AGE
+payments-callers   ALLOW    2m16s
+$ kubectl exec deploy/newsletter -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+paid 480 euros
+200
+$ kubectl rollout undo deployment/payments
+Warning: resource deployments/payments was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/payments rolled back
+$ kubectl rollout status deployment/payments; sleep 10
+Waiting for deployment "payments" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "payments" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "payments" rollout to finish: 1 old replicas are pending termination...
+deployment "payments" successfully rolled out
+$ kubectl exec deploy/newsletter -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+RBAC: access denied
+403
+
+## a false header, and a wrong name in the list
+$ kubectl exec deploy/newsletter -- curl -sS -w '\n%{http_code}\n' -H 'X-Forwarded-Client-Cert: URI=spiffe://cluster.local/ns/shop/sa/checkout' payments/version
+RBAC: access denied
+403
+$ sed 's#ns/shop#ns/default#' authorizationpolicy.yaml > wrong.yaml; kubectl apply -f wrong.yaml; sleep 60
+authorizationpolicy.security.istio.io/payments-callers configured
+$ kubectl exec deploy/checkout -- curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+Unable to connect to the server: net/http: TLS handshake timeout
+[exit 1]
+
+## the task
+$ kubectl apply -f shop.yaml -f office.yaml
+error validating "shop.yaml": error validating data: Get "https://127.0.0.1:55033/openapi/v3?timeout=32s": net/http: TLS handshake timeout; if you choose to ignore these errors, turn validation off with --validate=false
+error validating "office.yaml": error validating data: Get "https://127.0.0.1:55033/openapi/v3?timeout=32s": net/http: TLS handshake timeout; if you choose to ignore these errors, turn validation off with --validate=false
+[exit 1]
+$ kubectl apply -f peerauthentication.yaml -f authorizationpolicy.yaml
+peerauthentication.security.istio.io/default unchanged
+authorizationpolicy.security.istio.io/payments-callers configured
+$ sleep 60
+$ kubectl exec -n office deploy/report -- curl -sS -w '\n%{http_code}\n' payments.shop/version
+Unable to connect to the server: net/http: TLS handshake timeout
+[exit 1]
+$ kubectl label namespace office istio-injection=enabled
+namespace/office labeled
+$ kubectl rollout restart deployment -n office; kubectl rollout status deployment -n office; sleep 12
+deployment.apps/report restarted
+Waiting for deployment spec update to be observed...
+Waiting for deployment spec update to be observed...
+Waiting for deployment "report" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "report" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "report" rollout to finish: 1 old replicas are pending termination...
+deployment "report" successfully rolled out
+$ kubectl exec -n office deploy/report -- curl -sS -w '\n%{http_code}\n' payments.shop/version
+RBAC: access denied
+403
+$ printf '    - from:\n        - source:\n            principals:\n              - cluster.local/ns/office/sa/report\n      to:\n        - operation:\n            methods: ["GET"]\n            paths: ["/version"]\n' >> authorizationpolicy.yaml; kubectl apply -f authorizationpolicy.yaml; sleep 60
+authorizationpolicy.security.istio.io/payments-callers configured
+$ kubectl exec -n office deploy/report -- curl -sS -w '\n%{http_code}\n' payments.shop/version
+version 1
+200
+$ kubectl exec -n office deploy/report -- curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments.shop/charge
+RBAC: access denied
+403
+$ kubectl exec deploy/newsletter -- curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+RBAC: access denied
+403
+$ kubectl exec deploy/checkout -- curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+paid 480 euros
+200
+
+## the drill, the log line, more commands
+$ kubectl apply --dry-run=server -f drill.yaml
+authorizationpolicy.security.istio.io/stock-callers created (server dry run)
+$ kubectl apply -f access-log.yaml; sleep 12
+telemetry.telemetry.istio.io/access-log created
+$ kubectl exec deploy/newsletter -- curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+RBAC: access denied
+403
+$ sleep 2; kubectl logs deploy/payments -c istio-proxy | tail -1
+[2026-12-28T16:14:40.904Z] "POST /charge HTTP/1.1" 403 - rbac_access_denied_matched_policy[none] - "-" 0 19 0 - "-" "curl/8.14.1" "95b33aeb-9c9b-43c4-9bb3-81504010379d" "payments" "-" inbound|8000|| - 10.244.0.15:8000 10.244.0.11:44880 outbound_.80_.v1_.payments.shop.svc.cluster.local default
+$ istioctl proxy-status
+NAME                               CLUSTER        ISTIOD                      VERSION     SUBSCRIBED TYPES
+checkout-6f96b8cc78-9m6rr.shop     Kubernetes     istiod-575c755c8d-q4dgr     1.32.2      4 (CDS,LDS,EDS,RDS)
+newsletter-88855b4b-ppdhq.shop     Kubernetes     istiod-575c755c8d-q4dgr     1.32.2      4 (CDS,LDS,EDS,RDS)
+payments-7c5df79f65-qm5qh.shop     Kubernetes     istiod-575c755c8d-q4dgr     1.32.2      4 (CDS,LDS,EDS,RDS)
+report-5bc86f6c65-4z49t.office     Kubernetes     istiod-575c755c8d-q4dgr     1.32.2      4 (CDS,LDS,EDS,RDS)
+$ istioctl x authz check deploy/payments
+ACTION   AuthorizationPolicy     RULES
+ALLOW    payments-callers.shop   2
+$ istioctl analyze
+Error [IST0173] (DestinationRule shop/payments) The Subset v2 defined in the DestinationRule does not select any pods. Which may lead to 503 UH (NoHealthyUpstream).
+Error: Analyzers found issues when analyzing namespace: shop.
+See https://istio.io/v1.32/docs/reference/config/analysis for more information about causes and resolutions.
+[exit 79]
+$ kubectl exec deploy/payments -c istio-proxy -- \
+  pilot-agent request GET stats/prometheus | grep '^istio_requests_total' | cut -c1-300
+2026/12/28 16:14:45 INFO GOMEMLIMIT is already set, skipping package=github.com/KimMachineGun/automemlimit/memlimit GOMEMLIMIT=1073741824
+istio_requests_total{reporter="destination",source_workload="checkout",source_canonical_service="checkout",source_canonical_revision="latest",source_workload_namespace="shop",source_principal="spiffe://cluster.local/ns/shop/sa/checkout",source_app="checkout",source_version="unknown",source_cluster="
+istio_requests_total{reporter="destination",source_workload="newsletter",source_canonical_service="newsletter",source_canonical_revision="latest",source_workload_namespace="shop",source_principal="spiffe://cluster.local/ns/shop/sa/newsletter",source_app="newsletter",source_version="unknown",source_c
+istio_requests_total{reporter="destination",source_workload="report",source_canonical_service="report",source_canonical_revision="latest",source_workload_namespace="office",source_principal="spiffe://cluster.local/ns/office/sa/report",source_app="report",source_version="unknown",source_cluster="Kube
+istio_requests_total{reporter="destination",source_workload="report",source_canonical_service="report",source_canonical_revision="latest",source_workload_namespace="office",source_principal="spiffe://cluster.local/ns/office/sa/report",source_app="report",source_version="unknown",source_cluster="Kube
+$ kubectl get deployment istiod -n istio-system -o jsonpath='{.spec.template.spec.containers[0].resources}'
+{"requests":{"cpu":"500m","memory":"2Gi"}}$ kind delete cluster --name wheelhouse
+Deleting cluster "wheelhouse" ...
+Deleted nodes: ["wheelhouse-control-plane"]
+free: 70579 MB
+end

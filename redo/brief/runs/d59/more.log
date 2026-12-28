@@ -1,0 +1,241 @@
+free: 6163 MB
+$ kind create cluster --name wheelhouse
+Creating cluster "wheelhouse" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+Set kubectl context to "kind-wheelhouse"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-wheelhouse
+
+Not sure what to do next? 😅  Check out https://kind.sigs.k8s.io/docs/user/quick-start/
+node/dfz-d59-wheelhouse-control-plane condition met
+$ kind load docker-image nginx:1.28 python:3.13-slim --name wheelhouse
+Image: "nginx:1.28" with ID "sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726" not yet present on node "wheelhouse-control-plane", loading...
+Image: "python:3.13-slim" with ID "sha256:084a483ab8a718ecadc5b0fe14b2ad61988bfd3c7563baee5a141422b197b2b7" not yet present on node "wheelhouse-control-plane", loading...
+Context "kind-dfz-d59-wheelhouse" modified.
+namespace/shop labeled
+## a. the policy with no strict mode
+authorizationpolicy.security.istio.io/payments-callers created
+$ kubectl exec deploy/newsletter -- curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+RBAC: access denied
+403
+$ kubectl exec -n office deploy/report -- curl -sS -w '\n%{http_code}\n' payments.shop/version
+RBAC: access denied
+403
+$ kubectl exec deploy/checkout -- curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+paid 480 euros
+200
+## b. how long until the policy works, three times
+403 after 0.1 s
+403 after 0.1 s
+403 after 0.2 s
+## c. a wrong name in the policy
+authorizationpolicy.security.istio.io/payments-callers configured
+$ kubectl exec deploy/checkout -- curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+paid 480 euros
+200
+## d. an empty policy
+authorizationpolicy.security.istio.io/payments-callers configured
+$ kubectl exec deploy/checkout -- curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+RBAC: access denied
+403
+## e. method and path
+authorizationpolicy.security.istio.io "payments-callers" deleted from shop namespace
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/shop/sa/checkout
+      to:
+        - operation:
+            methods: ["POST"]
+            paths: ["/charge"]
+authorizationpolicy.security.istio.io/payments-callers created
+$ kubectl exec deploy/checkout -- curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+paid 480 euros
+200
+$ kubectl exec deploy/checkout -- curl -sS -w '\n%{http_code}\n' payments/version
+RBAC: access denied
+403
+authorizationpolicy.security.istio.io/payments-callers configured
+## f. a caller that goes around its own proxy (user 1337), no strict mode, then strict
+$ kubectl exec deploy/newsletter -- setpriv --reuid=1337 --regid=1337 --clear-groups curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+RBAC: access denied
+403
+authorizationpolicy.security.istio.io "payments-callers" deleted from shop namespace
+$ kubectl exec deploy/newsletter -- setpriv --reuid=1337 --regid=1337 --clear-groups curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+paid 480 euros
+200
+authorizationpolicy.security.istio.io/payments-callers created
+peerauthentication.security.istio.io/default created
+$ kubectl exec deploy/newsletter -- setpriv --reuid=1337 --regid=1337 --clear-groups curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+curl: (56) Recv failure: Connection reset by peer
+
+000
+command terminated with exit code 56
+[exit 56]
+## g. a false header
+$ kubectl exec deploy/newsletter -- curl -sS -w '\n%{http_code}\n' -H 'X-Forwarded-Client-Cert: URI=spiffe://cluster.local/ns/shop/sa/checkout' payments/version
+RBAC: access denied
+403
+## h. two programs with one service account
+$ kubectl set serviceaccount deployment/newsletter checkout
+deployment.apps/newsletter serviceaccount updated
+$ kubectl exec deploy/newsletter -- curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+paid 480 euros
+200
+$ kubectl set serviceaccount deployment/newsletter newsletter
+deployment.apps/newsletter serviceaccount updated
+$ kubectl exec deploy/newsletter -- curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+RBAC: access denied
+403
+## i. the counters of the proxy
+$ kubectl exec deploy/payments -c istio-proxy -- pilot-agent request GET stats/prometheus | grep '^istio_requests_total' | grep -oE '(source_principal|response_code|source_workload)="[^"]*"|[0-9]+$' | paste -sd' ' -
+2026/12/28 13:24:01 INFO GOMEMLIMIT is already set, skipping package=github.com/KimMachineGun/automemlimit/memlimit GOMEMLIMIT=1073741824
+source_workload="checkout" source_principal="spiffe://cluster.local/ns/shop/sa/checkout" response_code="200" 3 source_workload="checkout" source_principal="spiffe://cluster.local/ns/shop/sa/checkout" response_code="403" 2 source_workload="newsletter" source_principal="spiffe://cluster.local/ns/shop/sa/checkout" response_code="200" 1 source_workload="newsletter" source_principal="spiffe://cluster.local/ns/shop/sa/newsletter" response_code="200" 2 source_workload="newsletter" source_principal="spiffe://cluster.local/ns/shop/sa/newsletter" response_code="403" 6 source_workload="unknown" source_principal="unknown" response_code="200" 1 source_workload="unknown" source_principal="unknown" response_code="403" 2
+$ istioctl x authz check deploy/payments
+ACTION   AuthorizationPolicy     RULES
+ALLOW    payments-callers.shop   1
+$ istioctl analyze
+
+✔ No validation issues found when analyzing namespace: shop.
+2026/12/28 13:24:01 INFO GOMEMLIMIT is already set, skipping package=github.com/KimMachineGun/automemlimit/memlimit GOMEMLIMIT=1073741824
+http.InboundPassthroughCluster;.rbac.allowed: 0
+http.InboundPassthroughCluster;.rbac.denied: 0
+http.InboundPassthroughCluster;.rbac.istio_dry_run_allow_.shadow_allowed: 0
+http.InboundPassthroughCluster;.rbac.istio_dry_run_allow_.shadow_denied: 0
+http.inbound_0.0.0.0_8000;.rbac.allowed: 4
+http.inbound_0.0.0.0_8000;.rbac.denied: 10
+http.inbound_0.0.0.0_8000;.rbac.istio_dry_run_allow_.shadow_allowed: 0
+http.inbound_0.0.0.0_8000;.rbac.istio_dry_run_allow_.shadow_denied: 0
+tcp.rbac.allowed: 0
+tcp.rbac.denied: 0
+tcp.rbac.istio_dry_run_allow_.shadow_allowed: 0
+tcp.rbac.istio_dry_run_allow_.shadow_denied: 0
+## j. a log line for each refused call
+telemetry.telemetry.istio.io/access-log created
+$ kubectl exec deploy/newsletter -- curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+RBAC: access denied
+403
+app URL path = /ready
+[2026-12-28T13:24:06.640Z] "POST /charge HTTP/1.1" 403 - rbac_access_denied_matched_policy[none] - "-" 0 19 0 - "-" "curl/8.14.1" "6da68086-6337-4623-bd94-ae6977363d6a" "payments" "-" inbound|8000|| - 10.244.0.11:8000 10.244.0.14:58990 outbound_.80_._.payments.shop.svc.cluster.local default
+## k. the report joins
+$ kubectl exec -n office deploy/report -- curl -sS -w '\n%{http_code}\n' payments.shop/version
+curl: (56) Recv failure: Connection reset by peer
+
+000
+command terminated with exit code 56
+[exit 56]
+$ kubectl label namespace office istio-injection=enabled
+namespace/office labeled
+$ kubectl rollout restart deployment -n office
+deployment.apps/report restarted
+$ kubectl exec -n office deploy/report -- curl -sS -w '\n%{http_code}\n' payments.shop/version
+RBAC: access denied
+403
+        - source:
+            principals:
+              - cluster.local/ns/shop/sa/checkout
+              - cluster.local/ns/office/sa/report
+authorizationpolicy.security.istio.io/payments-callers configured
+$ kubectl exec -n office deploy/report -- curl -sS -w '\n%{http_code}\n' payments.shop/version
+version 1
+200
+$ kubectl exec deploy/newsletter -- curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+RBAC: access denied
+403
+authorizationpolicy.security.istio.io/payments-callers configured
+## l. dry run
+authorizationpolicy.security.istio.io "payments-callers" deleted from shop namespace
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: payments-callers
+  namespace: shop
+  annotations:
+    istio.io/dry-run: "true"
+spec:
+  selector:
+authorizationpolicy.security.istio.io/payments-callers created
+$ kubectl exec deploy/newsletter -- curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+paid 480 euros
+200
+2026/12/28 13:24:25 INFO GOMEMLIMIT is already set, skipping package=github.com/KimMachineGun/automemlimit/memlimit GOMEMLIMIT=1073741824
+http.InboundPassthroughCluster;.rbac.allowed: 0
+http.InboundPassthroughCluster;.rbac.denied: 0
+http.InboundPassthroughCluster;.rbac.istio_dry_run_allow_.shadow_allowed: 0
+http.InboundPassthroughCluster;.rbac.istio_dry_run_allow_.shadow_denied: 0
+http.inbound_0.0.0.0_8000;.rbac.allowed: 5
+http.inbound_0.0.0.0_8000;.rbac.denied: 13
+http.inbound_0.0.0.0_8000;.rbac.istio_dry_run_allow_.shadow_allowed: 0
+http.inbound_0.0.0.0_8000;.rbac.istio_dry_run_allow_.shadow_denied: 1
+tcp.rbac.allowed: 0
+tcp.rbac.denied: 0
+tcp.rbac.istio_dry_run_allow_.shadow_allowed: 0
+tcp.rbac.istio_dry_run_allow_.shadow_denied: 0
+[2026-12-28T13:24:20.424Z] "POST /charge HTTP/1.1" 403 - rbac_access_denied_matched_policy[none] - "-" 0 19 0 - "-" "curl/8.14.1" "bfe4c578-9397-44aa-8638-f3c5e2bd7cf4" "payments" "-" inbound|8000|| - 10.244.0.11:8000 10.244.0.14:46964 outbound_.80_._.payments.shop.svc.cluster.local default
+## m. payments with no proxy
+authorizationpolicy.security.istio.io/payments-callers configured
+deployment.apps/payments patched
+$ kubectl get pods
+NAME                          READY   STATUS    RESTARTS   AGE
+checkout-59c855ddd9-g94g2     2/2     Running   0          2m58s
+newsletter-5cd5d9858f-nkmxp   2/2     Running   0          69s
+payments-5cc8d9bc96-n5qlj     1/1     Running   0          37s
+$ kubectl exec deploy/newsletter -- curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+paid 480 euros
+200
+$ kubectl exec -n office deploy/report -- curl -sS -w '\n%{http_code}\n' payments.shop/version
+version 1
+200
+deployment.apps/payments patched
+$ kubectl exec deploy/newsletter -- curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+RBAC: access denied
+403
+## n. who has no proxy
+$ kubectl get pods -A -o custom-columns=NS:.metadata.namespace,POD:.metadata.name,INIT:.spec.initContainers[*].name | grep -v istio-proxy
+NS                   POD                                                        INIT
+istio-system         istiod-575c755c8d-t92db                                    <none>
+kube-system          coredns-559f6c778d-9b5jk                                   <none>
+kube-system          coredns-559f6c778d-ftb4j                                   <none>
+kube-system          etcd-wheelhouse-control-plane                      <none>
+kube-system          kindnet-5j47j                                              <none>
+kube-system          kube-apiserver-wheelhouse-control-plane            <none>
+kube-system          kube-controller-manager-wheelhouse-control-plane   <none>
+kube-system          kube-proxy-hsvz6                                           <none>
+kube-system          kube-scheduler-wheelhouse-control-plane            <none>
+local-path-storage   local-path-provisioner-75f7fc7dc5-lfb25                    <none>
+## o. version 2 with no route
+deployment.apps/payments-v2 created
+$ kubectl exec deploy/checkout -- sh -c 'for i in $(seq 100); do curl -s payments/version; echo; done' | sort | uniq -c
+  45 version 1
+  55 version 2
+## p. the route sends 10 percent to a version that is not there
+deployment.apps "payments-v2" deleted from shop namespace
+virtualservice.networking.istio.io/payments created
+destinationrule.networking.istio.io/payments created
+$ kubectl exec deploy/checkout -- sh -c 'for i in $(seq 100); do curl -s -o /dev/null -w "%{http_code}\n" payments/version; done' | sort | uniq -c
+  89 200
+  11 503
+## q. memory
+[2J[HCONTAINER           NAME                      CPU %               MEM                 DISK                INODES              SWAP
+3c51960400ef3       istio-proxy               0.23                28.7MB              86.02kB             19                  0B
+48d8b5ac909d8       istio-proxy               0.21                28.62MB             86.02kB             19                  0B
+9be2dcb7c7367       payments                  0.19                13.91MB             1.802MB             89                  0B
+d0ee2b3e0300c       istio-proxy               0.37                33.77MB             86.02kB             19                  0B
+eb1c8539cb388       istio-proxy               0.25                31.43MB             86.02kB             19                  0B
+fcac78c0c9600       discovery                 0.02                57.39MB             57.34kB             14                  0B
+free: 3951 MB
+end
+done

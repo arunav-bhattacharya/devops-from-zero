@@ -1,0 +1,93 @@
+$ kind create cluster --name wheelhouse --wait 90s
+Creating cluster "wheelhouse" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 1m30s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 1m30s for control-plane = Ready ⏳
+ • Ready after 16s 💚
+Set kubectl context to "kind-wheelhouse"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-wheelhouse
+
+Have a question, bug, or feature request? Let us know! https://kind.sigs.k8s.io/#community 🙂
+node/dfz-d59-wheelhouse-control-plane condition met
+## a. the address changes
+$ kubectl get pods -o custom-columns=NAME:.metadata.name,IP:.status.podIP
+NAME                          IP
+checkout-796cb95d55-gcmb6     10.244.0.6
+newsletter-75755c8f7c-6lpgk   10.244.0.7
+payments-799f6b54dd-dp8hn     10.244.0.5
+$ kubectl rollout restart deployment/newsletter
+deployment.apps/newsletter restarted
+$ kubectl get pods -o custom-columns=NAME:.metadata.name,IP:.status.podIP
+NAME                         IP
+checkout-796cb95d55-gcmb6    10.244.0.6
+newsletter-d99bb449b-mg27b   10.244.0.8
+payments-799f6b54dd-dp8hn    10.244.0.5
+## b. a label can be copied
+$ kubectl run copy --image=nginx:1.28 --labels app=checkout
+pod/copy created
+$ kubectl get pods -l app=checkout
+NAME                        READY   STATUS    RESTARTS   AGE
+checkout-796cb95d55-gcmb6   1/1     Running   0          17s
+copy                        1/1     Running   0          1s
+## c. a kind that Kubernetes does not know
+$ kubectl get peerauthentication
+error: the server doesn't have a resource type "peerauthentication"
+[exit 1]
+$ kubectl apply -f peerauthentication.yaml
+error: resource mapping not found for name: "default" namespace: "shop" from "peerauthentication.yaml": no matches for kind "PeerAuthentication" in version "security.istio.io/v1"
+ensure CRDs are installed first
+[exit 1]
+✔ Istio core installed ⛵️
+✔ Istiod installed 🧠
+✔ Installation complete
+$ kubectl get peerauthentication
+No resources found in shop namespace.
+$ kubectl get crd -o name
+customresourcedefinition.apiextensions.k8s.io/authorizationpolicies.security.istio.io
+customresourcedefinition.apiextensions.k8s.io/destinationrules.networking.istio.io
+customresourcedefinition.apiextensions.k8s.io/envoyfilters.networking.istio.io
+customresourcedefinition.apiextensions.k8s.io/gateways.networking.istio.io
+customresourcedefinition.apiextensions.k8s.io/peerauthentications.security.istio.io
+customresourcedefinition.apiextensions.k8s.io/proxyconfigs.networking.istio.io
+customresourcedefinition.apiextensions.k8s.io/requestauthentications.security.istio.io
+customresourcedefinition.apiextensions.k8s.io/serviceentries.networking.istio.io
+customresourcedefinition.apiextensions.k8s.io/sidecars.networking.istio.io
+customresourcedefinition.apiextensions.k8s.io/telemetries.telemetry.istio.io
+customresourcedefinition.apiextensions.k8s.io/trafficextensions.extensions.istio.io
+customresourcedefinition.apiextensions.k8s.io/virtualservices.networking.istio.io
+customresourcedefinition.apiextensions.k8s.io/wasmplugins.extensions.istio.io
+customresourcedefinition.apiextensions.k8s.io/workloadentries.networking.istio.io
+customresourcedefinition.apiextensions.k8s.io/workloadgroups.networking.istio.io
+namespace/shop labeled
+## d. the pass of a Pod: only the name and the end, never the full text
+$ kubectl exec deploy/newsletter -- cat /var/run/secrets/kubernetes.io/serviceaccount/token | cut -d. -f2 | (base64, then JSON)
+parts: 3
+sub: system:serviceaccount:shop:newsletter
+iss: https://kubernetes.default.svc.cluster.local
+pod: newsletter-6b5f47c6-rnkz7
+hours: 8760.0
+the pass for istiod:
+sub: system:serviceaccount:shop:newsletter  aud: ['istio-ca']  hours: 12.0
+## e. one changed letter: Kubernetes checks the signature (TokenReview)
+as_it_is: true system:serviceaccount:shop:newsletter
+one_letter_changed:  
+## f. who asks istiod before a Pod is made
+$ kubectl get mutatingwebhookconfigurations
+NAME                         WEBHOOKS   AGE
+istio-revision-tag-default   4          42s
+istio-sidecar-injector       4          52s
+free: 15591 MB
+end

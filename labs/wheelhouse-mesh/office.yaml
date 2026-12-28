@@ -1,0 +1,19 @@
+# An old report program in a different namespace. It has no proxy, so it has no certificate.
+apiVersion: v1
+kind: Namespace
+metadata: { name: office }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: report, namespace: office }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: report, namespace: office }
+spec:
+  selector: { matchLabels: { app: report } }
+  template:
+    metadata: { labels: { app: report } }
+    spec:
+      serviceAccountName: report
+      containers: [{ name: report, image: "nginx:1.28" }]

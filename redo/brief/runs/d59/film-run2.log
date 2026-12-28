@@ -1,0 +1,255 @@
+free: 6165 MB
+$ kind create cluster --name wheelhouse
+Creating cluster "wheelhouse" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+Set kubectl context to "kind-wheelhouse"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-wheelhouse
+
+Not sure what to do next? 😅  Check out https://kind.sigs.k8s.io/docs/user/quick-start/
+node/dfz-d59-wheelhouse-control-plane condition met
+$ kind load docker-image nginx:1.28 python:3.13-slim --name wheelhouse
+Image: "nginx:1.28" with ID "sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726" not yet present on node "wheelhouse-control-plane", loading...
+Image: "python:3.13-slim" with ID "sha256:084a483ab8a718ecadc5b0fe14b2ad61988bfd3c7563baee5a141422b197b2b7" not yet present on node "wheelhouse-control-plane", loading...
+
+## 1. nobody asks
+$ kubectl apply -f shop.yaml
+namespace/shop created
+serviceaccount/payments created
+serviceaccount/checkout created
+serviceaccount/newsletter created
+configmap/payments-code created
+service/payments created
+deployment.apps/payments created
+deployment.apps/checkout created
+deployment.apps/newsletter created
+$ kubectl config set-context --current --namespace shop
+Context "kind-wheelhouse" modified.
+$ kubectl get pods
+NAME                          READY   STATUS    RESTARTS   AGE
+checkout-796cb95d55-pj4w9     1/1     Running   0          7s
+newsletter-75755c8f7c-4cj7f   1/1     Running   0          7s
+payments-799f6b54dd-cncbb     1/1     Running   0          7s
+$ kubectl exec deploy/newsletter -- curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+paid 480 euros
+200
+$ kubectl logs deploy/payments
+paid 480 euros, card of edith
+
+## 2. open text on the node
+$ kubectl exec deploy/checkout -- curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+paid 480 euros
+200
+$ ./listen.sh
+listening ...
+POST /charge HTTP/1.1 ... customer=edith&euros=480
+
+## 3. install
+$ istioctl install --set profile=minimal -y
+        |\          
+        | \         
+        |  \        
+        |   \       
+      /||    \      
+     / ||     \     
+    /  ||      \    
+   /   ||       \   
+  /    ||        \  
+ /     ||         \ 
+/______||__________\
+____________________
+  \__       _____/  
+     \_____/        
+
+
+- Processing resources for Istio core.
+✔ Istio core installed ⛵️
+- Processing resources for Istiod.
+- Processing resources for Istiod. Waiting for Deployment/istio-system/istiod
+✔ Istiod installed 🧠
+- Pruning removed resources
+✔ Installation complete
+real	0m11.217s
+user	0m0.421s
+sys	0m0.118s
+$ kubectl get pods -n istio-system
+NAME                      READY   STATUS    RESTARTS   AGE
+istiod-575c755c8d-6g4jt   1/1     Running   0          11s
+$ kubectl label namespace shop istio-injection=enabled
+namespace/shop labeled
+$ kubectl get pods
+NAME                          READY   STATUS    RESTARTS   AGE
+checkout-796cb95d55-pj4w9     1/1     Running   0          32s
+newsletter-75755c8f7c-4cj7f   1/1     Running   0          32s
+payments-799f6b54dd-cncbb     1/1     Running   0          32s
+$ kubectl rollout restart deployment
+deployment.apps/checkout restarted
+deployment.apps/newsletter restarted
+deployment.apps/payments restarted
+$ kubectl get pods
+NAME                          READY   STATUS    RESTARTS   AGE
+checkout-6499f4bd4d-vhfr5     2/2     Running   0          43s
+newsletter-75d6d4b46d-d9pn5   2/2     Running   0          43s
+payments-75dcc78d99-k6bcm     2/2     Running   0          43s
+$ istioctl proxy-status
+NAME                                 CLUSTER        ISTIOD                      VERSION     SUBSCRIBED TYPES
+checkout-6499f4bd4d-vhfr5.shop       Kubernetes     istiod-575c755c8d-6g4jt     1.32.2      4 (CDS,LDS,EDS,RDS)
+newsletter-75d6d4b46d-d9pn5.shop     Kubernetes     istiod-575c755c8d-6g4jt     1.32.2      4 (CDS,LDS,EDS,RDS)
+payments-75dcc78d99-k6bcm.shop       Kubernetes     istiod-575c755c8d-6g4jt     1.32.2      4 (CDS,LDS,EDS,RDS)
+
+## 4. name
+$ istioctl proxy-config secret deploy/newsletter
+RESOURCE NAME     TYPE           STATUS     VALID CERT     SERIAL NUMBER                        NOT AFTER                NOT BEFORE
+default           Cert Chain     ACTIVE     true           433bdbc5e3aa146c9edf3892e303455f     2026-12-29T13:30:16Z     2026-12-28T13:28:16Z
+ROOTCA            CA             ACTIVE     true           021e820154e4368f8fc8a5d75853632f     2036-12-25T13:29:55Z     2026-12-28T13:29:55Z
+$ istioctl proxy-config secret deploy/newsletter -o json | jq -r '.dynamicActiveSecrets[0].secret.tlsCertificate.certificateChain.inlineBytes' | base64 -d | openssl x509 -noout -ext subjectAltName -dates
+X509v3 Subject Alternative Name: critical
+    URI:spiffe://cluster.local/ns/shop/sa/newsletter
+notBefore=Dec 28 13:28:16 2026 GMT
+notAfter=Dec 29 13:30:16 2026 GMT
+
+## 5. mutual TLS on the node
+$ kubectl exec deploy/checkout -- curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+paid 480 euros
+200
+$ ./listen.sh
+listening ...
+............G...._... ... ^.....Ng .-.....+.......
+...........B...4G.... ... .__.#p=H..[.5.woL;..W.H.
+......#....aF8:a.i_.. ... ...........I..t....D....
+
+## 6. permissive: a caller with no proxy
+$ kubectl apply -f office.yaml
+namespace/office created
+serviceaccount/report created
+deployment.apps/report created
+$ kubectl get pods -A -l app
+NAMESPACE            NAME                                      READY   STATUS    RESTARTS   AGE
+istio-system         istiod-575c755c8d-6g4jt                   1/1     Running   0          71s
+kube-system          kindnet-rz9zv                             1/1     Running   0          105s
+local-path-storage   local-path-provisioner-75f7fc7dc5-rjkvs   1/1     Running   0          105s
+office               report-6cdbcb847f-tc8gv                   1/1     Running   0          2s
+shop                 checkout-6499f4bd4d-vhfr5                 2/2     Running   0          56s
+shop                 newsletter-75d6d4b46d-d9pn5               2/2     Running   0          56s
+shop                 payments-75dcc78d99-k6bcm                 2/2     Running   0          56s
+$ kubectl get pods -n office
+NAME                      READY   STATUS    RESTARTS   AGE
+report-6cdbcb847f-tc8gv   1/1     Running   0          2s
+$ kubectl exec -n office deploy/report -- curl -sS -w '\n%{http_code}\n' payments.shop/version
+version 1
+200
+
+## 7. strict
+$ kubectl apply -f peerauthentication.yaml
+peerauthentication.security.istio.io/default created
+$ kubectl exec -n office deploy/report -- curl -sS -w '\n%{http_code}\n' payments.shop/version
+curl: (56) Recv failure: Connection reset by peer
+
+000
+command terminated with exit code 56
+[exit 56]
+$ kubectl exec deploy/newsletter -- curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+paid 480 euros
+200
+$ kubectl exec deploy/checkout -- curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+paid 480 euros
+200
+
+## 8. policy
+$ kubectl logs deploy/payments
+paid 480 euros, card of edith
+paid 480 euros, card of edith
+paid 480 euros, card of edith
+$ kubectl apply -f authorizationpolicy.yaml
+authorizationpolicy.security.istio.io/payments-callers created
+[the policy works after 0.1 s]
+$ kubectl exec deploy/newsletter -- curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+paid 480 euros
+200
+$ kubectl logs deploy/payments
+paid 480 euros, card of edith
+paid 480 euros, card of edith
+paid 480 euros, card of edith
+paid 480 euros, card of edith
+$ kubectl exec deploy/checkout -- curl -sS -w '\n%{http_code}\n' -d 'customer=edith&euros=480' payments/charge
+paid 480 euros
+200
+$ kubectl logs deploy/payments
+paid 480 euros, card of edith
+paid 480 euros, card of edith
+paid 480 euros, card of edith
+paid 480 euros, card of edith
+paid 480 euros, card of edith
+$ kubectl exec -n office deploy/report -- curl -sS -w '\n%{http_code}\n' payments.shop/version
+curl: (56) Recv failure: Connection reset by peer
+
+000
+command terminated with exit code 56
+[exit 56]
+
+## 9. canary
+$ kubectl apply -f canary.yaml
+virtualservice.networking.istio.io/payments created
+destinationrule.networking.istio.io/payments created
+$ kubectl apply -f payments-v2.yaml
+deployment.apps/payments-v2 created
+Waiting for deployment "payments-v2" rollout to finish: 0 of 1 updated replicas are available...
+deployment "payments-v2" successfully rolled out
+$ kubectl exec deploy/checkout -- sh -c 'for i in $(seq 100); do curl -s payments/version; echo; done' | sort | uniq -c
+ 100 version 1
+12c12
+<           weight: 100
+---
+>           weight: 90
+14c14
+<           weight: 0
+---
+>           weight: 10
+$ kubectl apply -f canary.yaml
+virtualservice.networking.istio.io/payments configured
+destinationrule.networking.istio.io/payments unchanged
+$ kubectl exec deploy/checkout -- sh -c 'for i in $(seq 100); do curl -s payments/version; echo; done' | sort | uniq -c
+  86 version 1
+  14 version 2
+$ kubectl exec deploy/checkout -- sh -c 'for i in $(seq 100); do curl -s payments/version; echo; done' | sort | uniq -c
+  87 version 1
+  13 version 2
+$ kubectl exec deploy/checkout -- sh -c 'for i in $(seq 100); do curl -s payments/version; echo; done' | sort | uniq -c
+  95 version 1
+   5 version 2
+$ kubectl exec deploy/newsletter -- curl -sS -w '\n%{http_code}\n' payments/version
+RBAC: access denied
+403
+free: 5691 MB
+IMAGE                                           TAG                  IMAGE ID            SIZE
+docker.io/istio/pilot                           1.32.2               f6f9e9d8b1998       73.3MB
+docker.io/istio/proxyv2                         1.32.2               e6b570c1c766a       92.9MB
+docker.io/kindest/kindnetd                      v20260820-69b56db7   8e13ccc0aaa68       35.7MB
+docker.io/kindest/local-path-helper             v20260131-7181c60a   8f375e9f93513       2.74MB
+docker.io/kindest/local-path-provisioner        v20260820-69b56db7   0771a8a05619f       14.2MB
+docker.io/library/nginx                         1.28                 9ccac550fb08f       184MB
+docker.io/library/python                        3.13-slim            084a483ab8a71       148MB
+registry.k8s.io/coredns/coredns                 v1.14.6              fbccbf70a429f       21.2MB
+registry.k8s.io/etcd                            3.7.0-0              c2e426bbd1cd6       20.5MB
+registry.k8s.io/kube-apiserver-arm64            v1.37.0              6003d52023b9d       97.1MB
+registry.k8s.io/kube-apiserver                  v1.37.0              6003d52023b9d       97.1MB
+registry.k8s.io/kube-controller-manager-arm64   v1.37.0              b1ad0e33c9012       85.1MB
+registry.k8s.io/kube-controller-manager         v1.37.0              b1ad0e33c9012       85.1MB
+registry.k8s.io/kube-proxy-arm64                v1.37.0              550b682d81d41       84.5MB
+registry.k8s.io/kube-proxy                      v1.37.0              550b682d81d41       84.5MB
+registry.k8s.io/kube-scheduler-arm64            v1.37.0              384eabc4fe526       59.1MB
+registry.k8s.io/kube-scheduler                  v1.37.0              384eabc4fe526       59.1MB
+registry.k8s.io/pause                           3.10                 afb61768ce381       268kB
+end

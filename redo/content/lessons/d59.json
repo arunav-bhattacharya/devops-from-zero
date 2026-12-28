@@ -1,0 +1,2227 @@
+{
+ "id": "d59",
+ "format": 2,
+ "title": "Istio: who may call whom",
+ "minutes": 95,
+ "film": "d59-concept",
+ "terminal": {
+  "dir": "wheelhouse-mesh",
+  "branch": ""
+ },
+ "lead": "Edith did not buy anything, but Wheelhouse took 480 euros from her card. The call came from the newsletter program, and the payment service did not ask who calls.",
+ "goal": "By the end, you can give each program a proven name, encrypt the calls, and write a list of the callers of one service. You can also send a small share of the calls to a new version.",
+ "before": [
+  {
+   "id": "d58",
+   "idea": "A proxy beside each app makes the calls, and one control plane sends the settings to all proxies."
+  },
+  {
+   "id": "d41",
+   "idea": "A Service gives some Pods one fixed name. A label is not a proof of who a Pod is."
+  },
+  {
+   "id": "d11",
+   "idea": "With TLS, a server shows a certificate, and nobody on the way can read the text."
+  }
+ ],
+ "warmup": {
+  "q": "All programs of a shop are in a mesh with strict mutual TLS. A stranger gets into the newsletter program, and calls the payment service from there. What happens?",
+  "options": [
+   "The call is refused, because the stranger has no certificate",
+   "The payment service takes the money",
+   "The call is refused, because its text is encrypted",
+   "The mesh takes the certificate away from the newsletter"
+  ],
+  "answer": 1,
+  "why": "We tried it: `paid 480 euros`, status `200`. The newsletter has a true certificate, and the stranger uses it. Mutual TLS proves the name. It does not say what this name may do."
+ },
+ "sections": [
+  {
+   "h": "Nobody asks who calls",
+   "steps": [
+    1,
+    5
+   ],
+   "still": "4.96",
+   "body": "Run a command inside a Pod that has no business with the payments, and call them from there. If the answer is `200`, nobody checks the caller.\n\nA Pod is the small house around a container. A Service is a fixed name for some Pods, here `payments`. Kubernetes lets each Pod call each Service, until you say something else. The payment service of the lab does not stop it either. This is the part that takes the money:\n\n```python payments.py:5\ndef do_POST(self):           # /charge\n    size = int(self.headers.get(\"Content-Length\", 0))\n    form = dict(parse_qsl(self.rfile.read(size).decode()))\n    euros, customer = form.get(\"euros\"), form.get(\"customer\")\n    print(f\"paid {euros} euros, card of {customer}\", flush=True)\n    self.answer(f\"paid {euros} euros\")\n```\n\nThe code reads the amount and the customer. It does not read who calls, so the log cannot say it.\n\nThe same call has two faults, and people frequently mix them:\n\n| Fault | Who can use it | The cure |\n|---|---|---|\n| Nobody asks for a name | Each program in the cluster | A proven name and a list |\n| The text is open | Somebody who controls the node or a part of the network | Encryption on the way |\n\nA computer sends a text in small pieces, called packets. The script `listen.sh` starts a container in the network of the node, the server under the Pods. It reads each packet to port 8000. A normal Pod cannot do this, because it has a network of its own.\n\nUse such a script only in your own practice cluster.\n\nWhat can the payments use as the name of a caller? We tested the two things that each Pod has already:\n\n| Thing | Our test | A good name? |\n|---|---|---|\n| The address of the Pod | A new start of the newsletter changed it from `10.244.0.7` to `10.244.0.8` | No, it changes |\n| The label of the Pod | We started a Pod with the label `app=checkout`, and Kubernetes put it into the list beside the real one | No, each person can copy it |\n\nSo the payments need a name that stays the same, and that nobody else can show.",
+   "try": {
+    "title": "Take money as the newsletter",
+    "minutes": 8,
+    "steps": [
+     "Open the folder `labs/wheelhouse-mesh` in the terminal. Run the first four commands of the box. They make a cluster with the shop, and they wait until it is ready.",
+     "Run the next command. It sends a payment from the Pod of the newsletter. No real money moves.",
+     "Run the log command, and look for the name of the caller.",
+     "Run the last five commands together. Docker gets the image of the script first. Then the script listens on the node for 15 seconds, and the checkout sends a payment."
+    ],
+    "expect": "The answer is `paid 480 euros` and `200`. The log says `paid 480 euros, card of edith`, and no caller. The file `node.txt` has the line `POST /charge HTTP/1.1 ... customer=edith&euros=480`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kind create cluster --name wheelhouse --wait 90s\nkubectl apply -f shop.yaml\nkubectl config set-context --current --namespace shop\nkubectl wait --for=condition=Available deployment --all --timeout=300s\nkubectl exec deploy/newsletter -- curl -sS \\\n  -w '\\n%{http_code}\\n' \\\n  -d 'customer=edith&euros=480' payments/charge\nkubectl logs deploy/payments\ndocker pull -q python:3.13-slim\n./listen.sh 15 > node.txt &\nsleep 8\nkubectl exec deploy/checkout -- curl -sS \\\n  -w '\\n%{http_code}\\n' \\\n  -d 'customer=edith&euros=480' payments/charge\nsleep 10; cat node.txt"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the commands, a table and exceptions.",
+   "q": "Why does the payment service take money from a newsletter?",
+   "next": "How do you check each call and leave the code of the apps as it is?",
+   "refs": [
+    {
+     "title": "Kubernetes: Pods can reach each other",
+     "url": "https://kubernetes.io/docs/concepts/services-networking/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A proxy beside each app",
+   "steps": [
+    6,
+    10
+   ],
+   "still": "10.96",
+   "body": "Install Istio, label the namespace, and start the Pods again. The third step is the one that people forget.\n\n`istioctl install` takes a profile: a named set of parts. We use `minimal`, because it has only istiod. The profile `default` adds a gateway for calls from outside.\n\nIstiod has three jobs in our lab:\n\n| Job of istiod | When |\n|---|---|\n| It adds a proxy to a Pod | When a new Pod starts |\n| It signs the certificates | At the start of a proxy, and again before the old one ends |\n| It sends the rules to the proxies | After each change of a rule |\n\nWhy is the restart necessary? A Pod gets its list of containers one time, when Kubernetes makes it. In a namespace with the label, Kubernetes sends the plan of each new Pod to istiod first. Istiod adds the proxy to the plan and sends it back. This question before a thing is made is called an admission webhook.\n\nA Pod that runs already has no such moment any more. So look at the column READY:\n\n```text\n$ kubectl get pods\nNAME                          READY   STATUS    RESTARTS   AGE\ncheckout-7cf8c57d84-56sx5     2/2     Running   0          41s\nnewsletter-5d64856f88-br5l4   2/2     Running   0          40s\npayments-5574c9b6c5-qq94n     2/2     Running   0          40s\n```\n\n`1/1` means: only the app. `2/2` means: the app and its proxy.\n\nA proxy is not free. In our lab, each one used about 30 MB of memory, and the payment program itself used 14 MB. Istiod also asks Kubernetes to keep 2 GB of memory for it.\n\nIstio also has a newer form with no sidecar: one small proxy for each node, in place of one for each app. Its name is ambient mode. This lesson does not use it.",
+   "try": {
+    "title": "Put a proxy beside each app",
+    "minutes": 5,
+    "steps": [
+     "Run the first command of the box. It installs Istio with only istiod.",
+     "Run the next two commands. Look at the column READY.",
+     "Run the next two commands. They start all apps again, and they wait for the new Pods.",
+     "Run the last command, and compare the column READY."
+    ],
+    "expect": "After the label, each Pod still shows `1/1`. After the restart, each Pod shows `2/2`. For some seconds, you can also see old Pods that end.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "istioctl install --set profile=minimal -y\nkubectl label namespace shop istio-injection=enabled\nkubectl get pods\nkubectl rollout restart deployment\nkubectl rollout status deployment --timeout=180s\nkubectl get pods"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the commands, a table and exceptions.",
+   "q": "How do you check each call and leave the code of the apps as it is?",
+   "next": "How does a proxy know who calls?",
+   "refs": [
+    {
+     "title": "Istio: profiles",
+     "url": "https://istio.io/latest/docs/setup/additional-setup/config-profiles/",
+     "kind": "docs"
+    },
+    {
+     "title": "Istio: how the sidecar comes into the Pod",
+     "url": "https://istio.io/latest/docs/setup/additional-setup/sidecar-injection/",
+     "kind": "docs"
+    },
+    {
+     "title": "Istio: sidecar or ambient",
+     "url": "https://istio.io/latest/docs/overview/dataplane-modes/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Prove the name",
+   "steps": [
+    11,
+    14
+   ],
+   "still": "14.96",
+   "body": "Give each app its own service account. This account is the name that Istio puts into the certificate.\n\nYou need two things in the file: the account, and one line in the Deployment.\n\n```yaml shop.yaml:15\napiVersion: v1\nkind: ServiceAccount\nmetadata: { name: newsletter, namespace: shop }\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata: { name: newsletter, namespace: shop }\nspec:\n  selector: { matchLabels: { app: newsletter } }\n  template:\n    metadata: { labels: { app: newsletter } }\n    spec:\n      # the name of the program\n      # without this line: the account \"default\"\n      serviceAccountName: newsletter\n      containers: [{ name: newsletter, image: \"nginx:1.28\" }]\n```\n\nThe name in the certificate is an address with four parts:\n\n| Part | In our lab |\n|---|---|\n| Kind of the name | `spiffe://` |\n| Trust domain: whose names are these? | `cluster.local` |\n| Namespace | `ns/shop` |\n| Service account | `sa/newsletter` |\n\nSPIFFE is an open standard for the names of programs. The name does not have the Deployment, the Pod or the address in it.\n\nSo the account is the name, and not the app. We gave the newsletter the account `checkout` for a test. Then it was the checkout for each service of the mesh.\n\nHow does istiod know that a Pod tells the truth? Kubernetes puts a small text into each Pod, the token. It has three parts: a head, the facts and a signature. Among the facts is the name of the service account:\n\n```text\nsub: system:serviceaccount:shop:newsletter\n```\n\nA signature is a number that is calculated from the text and a secret key. When the text changes, the number does not fit any more. We changed one letter of the name and gave the token to Kubernetes. The true token got the answer `true`, and the changed one did not.\n\nThe way to the certificate has three steps:\n\n1. A helper program beside the proxy makes a private key. The key does not leave the Pod.\n2. It sends a request to istiod, with the token as proof.\n3. Istiod lets Kubernetes check the token. Then it signs a certificate for 24 hours.\n\nThe helper asks for the next one after about half of this time.\n\nCan the stranger write a false name into a header? We tried it with the header `X-Forwarded-Client-Cert`, in which proxies write the name of a caller. The name of the checkout in this header did not help. Istio takes the name from the certificate of the connection, not from the text of the call.",
+   "try": {
+    "title": "Read a certificate, and listen again",
+    "minutes": 5,
+    "steps": [
+     "Run the first command of the box. It lists the certificates in the proxy of the newsletter.",
+     "Run the second command. It takes the certificate out of the proxy and shows its name. You need `jq` and `openssl` for it.",
+     "Run the last four commands together. This is the same test as before."
+    ],
+    "expect": "The certificate has `true` in the column VALID CERT, and its end is one day after its start. The name is `spiffe://cluster.local/ns/shop/sa/newsletter`. In `node.txt`, you see only dots and random signs, and no `edith`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "istioctl proxy-config secret deploy/newsletter\nistioctl proxy-config secret deploy/newsletter -o json \\\n  | jq -r '[.. | .inlineBytes? // empty][0]' \\\n  | base64 -d | openssl x509 -noout -ext subjectAltName\n./listen.sh 15 > node.txt &\nsleep 8\nkubectl exec deploy/checkout -- curl -sS \\\n  -w '\\n%{http_code}\\n' \\\n  -d 'customer=edith&euros=480' payments/charge\nsleep 10; cat node.txt"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the commands, a table and exceptions.",
+   "q": "How does a proxy know who calls?",
+   "next": "What happens to a caller that has no name?",
+   "refs": [
+    {
+     "title": "Istio: identity and certificates",
+     "url": "https://istio.io/latest/docs/concepts/security/",
+     "kind": "docs"
+    },
+    {
+     "title": "Kubernetes: service accounts",
+     "url": "https://kubernetes.io/docs/concepts/security/service-accounts/",
+     "kind": "docs"
+    },
+    {
+     "title": "Istio: the settings of the agent",
+     "url": "https://istio.io/latest/docs/reference/commands/pilot-agent/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Refuse a caller with no name",
+   "steps": [
+    15,
+    18
+   ],
+   "still": "17.96",
+   "body": "Find each caller with no proxy first. Then make mutual TLS strict with one file.\n\nThe file has a kind that Kubernetes does not know on its own. We asked for it before and after the installation of Istio:\n\n```text\n$ kubectl get peerauthentication\nerror: the server doesn't have a resource type \"peerauthentication\"\n$ kubectl get peerauthentication\nNo resources found in shop namespace.\n```\n\nThe first answer means: I do not know this word. The second one means: I know it, and the list is empty. Istio taught its kinds to the cluster. Such a kind is called a custom resource. Kubernetes only keeps the file, and istiod reads it and tells the proxies what to do.\n\nThis is the file. A peer is the program at the other side of a connection:\n\n```yaml peerauthentication.yaml:8\napiVersion: security.istio.io/v1\nkind: PeerAuthentication\nmetadata:\n  name: default\n  namespace: shop\nspec:\n  mtls:\n    mode: STRICT\n```\n\nThe name `default` and no `selector` mean: this is the rule for the full namespace. The same file in the namespace `istio-system` is the rule for the full mesh.\n\n| Mode | Call with a certificate | Call with no certificate |\n|---|---|---|\n| `PERMISSIVE`, also when no file is there | Yes | Yes |\n| `STRICT` | Yes | No |\n| `DISABLE` | Mutual TLS is off, so do not use this | Yes |\n\nA refused caller gets no status. The certificates come at the start of a connection, before the first request. The proxy ends the connection there, so it never reads the request:\n\n```text\n$ kubectl exec -n office deploy/report -- curl -sS \\\n  -w '\\n%{http_code}\\n' payments.shop/version\ncurl: (56) Recv failure: Connection reset by peer\n\n000\ncommand terminated with exit code 56\n```\n\nRemember this text. When somebody says \"connection reset\" after a change to strict, look for a caller with no proxy.\n\nTwo groups need care before you change the mode:\n\n- Old programs in other namespaces, as our report. Give them a proxy, or remove them.\n- Tools that read your apps, for example a Prometheus with no proxy.\n\nThe health checks of Kubernetes are not a problem. The kubelet has no certificate, but Istio sends these checks to its own helper program in the Pod. In our lab, all Pods stayed ready in strict mode.\n\nAfter this step, the newsletter still gets `200` for its payment. It has a true certificate, and strict mode asks for no more. Two words help you to keep the questions apart:\n\n| Question | Word | Who answers it |\n|---|---|---|\n| Who are you? | Authentication | Mutual TLS |\n| May you do this? | Authorization | Nobody yet |",
+   "try": {
+    "title": "Shut out a caller with no name",
+    "minutes": 5,
+    "steps": [
+     "Run the first two commands of the box. They start the report in the namespace `office`.",
+     "Run the next command. The report asks the payments for their version.",
+     "Run the next two commands. They make the mode strict, and they wait one minute.",
+     "Run the last two commands. First the report asks again, and then the newsletter takes money."
+    ],
+    "expect": "The report gets `version 1` and `200` at first. In strict mode, it gets `Connection reset by peer`. The newsletter still gets `paid 480 euros` and `200`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl apply -f office.yaml\nkubectl rollout status deployment -n office\nkubectl exec -n office deploy/report -- curl -sS \\\n  -w '\\n%{http_code}\\n' payments.shop/version\nkubectl apply -f peerauthentication.yaml\nsleep 60\nkubectl exec -n office deploy/report -- curl -sS \\\n  -w '\\n%{http_code}\\n' payments.shop/version\nkubectl exec deploy/newsletter -- curl -sS \\\n  -w '\\n%{http_code}\\n' \\\n  -d 'customer=edith&euros=480' payments/charge"
+    }
+   },
+   "no_figure": "Three modes with the same two questions are a table.",
+   "q": "What happens to a caller that has no name?",
+   "next": "The newsletter has a name, and it still takes money. Who stops it?",
+   "refs": [
+    {
+     "title": "Istio: PeerAuthentication",
+     "url": "https://istio.io/latest/docs/reference/config/security/peer_authentication/",
+     "kind": "docs"
+    },
+    {
+     "title": "Kubernetes: custom resources",
+     "url": "https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/",
+     "kind": "docs"
+    },
+    {
+     "title": "Istio: change to strict",
+     "url": "https://istio.io/latest/docs/tasks/security/authentication/mtls-migration/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Say who may call",
+   "steps": [
+    19,
+    24
+   ],
+   "still": "20.96",
+   "body": "Write one allow list for the service that you protect. Then each other caller gets `403`. A status that begins with 4 says that the fault is in the question. `403` means: I understood you, but you may not do this.\n\n```yaml authorizationpolicy.yaml:15\napiVersion: security.istio.io/v1\nkind: AuthorizationPolicy\nmetadata:\n  name: payments-callers\n  namespace: shop\nspec:\n  selector:\n    matchLabels:\n      app: payments\n  action: ALLOW\n  rules:\n    - from:\n        - source:\n            principals:\n              - cluster.local/ns/shop/sa/checkout\n```\n\n| Lines | Question |\n|---|---|\n| `selector` | Whom does the list protect? No selector means: all Pods of the namespace |\n| `action` | What does it do? `ALLOW` or `DENY` |\n| `from` | Which callers? `principals` are the names in the certificates, without `spiffe://` |\n| `to` | Which methods and paths? No `to` means: all of them |\n\nHow does the proxy decide? It looks at the `DENY` policies first. When one fits, the call is refused. Then it looks for `ALLOW` policies. When a Pod has none, each call goes in. When it has one or more, a call must fit one of them.\n\nSo the first `ALLOW` policy of a service changes much: it is also a no for all callers that it does not name. A mistake in the name shuts out the good caller too. We wrote `ns/default` in place of `ns/shop`, and the checkout got `403`.\n\nCan the checkout do less? Our checkout only needs to send payments. Add these lines under `from`, and it cannot read `/version` any more:\n\n```yaml\n      to:\n        - operation:\n            methods: [\"POST\"]\n            paths: [\"/charge\"]\n```\n\nThe proxy of the payments does the check, not the proxy of the caller. In a test, the newsletter went around its own proxy. This did not help: with the policy alone it got `403`, and in strict mode its connection ended.\n\nWait one minute after each change. The proxies keep their connections open, and a connection from before the change can still give the old answer. We applied the list, waited 20 seconds, and sent ten calls: two of them still took money. After 60 seconds, no call did. Test each list with two calls: one that must work, and one that must not.\n\nHow do you find refused calls later? The app sees nothing of them. Apply `access-log.yaml`, and the proxy writes one line for each call:\n\n```text\n$ kubectl logs deploy/payments -c istio-proxy | tail -1\n... \"POST /charge HTTP/1.1\" 403 - rbac_access_denied_matched_policy[none]...\n```\n\n`matched_policy[none]` says: no allow list has this caller.",
+   "try": {
+    "title": "Write the list, and test it two times",
+    "minutes": 5,
+    "steps": [
+     "Run the first two commands of the box. They apply the list, and they wait one minute.",
+     "Run the next command. The newsletter sends its payment again.",
+     "Run the next command. The checkout sends the same payment.",
+     "Run the last command. It shows all payments that the program saw. Count the lines before and after a call of the newsletter."
+    ],
+    "expect": "The newsletter gets `RBAC: access denied` and `403`. The checkout gets `paid 480 euros` and `200`. The refused call has no line in the log. RBAC is short for role-based access control. The minute is necessary: an open connection can keep the old rule.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl apply -f authorizationpolicy.yaml\nsleep 60\nkubectl exec deploy/newsletter -- curl -sS \\\n  -w '\\n%{http_code}\\n' \\\n  -d 'customer=edith&euros=480' payments/charge\nkubectl exec deploy/checkout -- curl -sS \\\n  -w '\\n%{http_code}\\n' \\\n  -d 'customer=edith&euros=480' payments/charge\nkubectl logs deploy/payments"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the commands, a table and exceptions.",
+   "q": "The newsletter has a name, and it still takes money. Who stops it?",
+   "next": "The proxies see each call. What else can they do for you?",
+   "refs": [
+    {
+     "title": "Istio: AuthorizationPolicy",
+     "url": "https://istio.io/latest/docs/reference/config/security/authorization-policy/",
+     "kind": "docs"
+    },
+    {
+     "title": "Istio: safe patterns for policies",
+     "url": "https://istio.io/latest/docs/ops/best-practices/security/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A small share for a new version",
+   "steps": [
+    25,
+    26
+   ],
+   "still": "26.96",
+   "body": "Apply the route before you start the new version. A Service shares its calls between all Pods with the right label, so a new Pod gets its part from the first second.\n\nA route is a rule that says where a call goes. The file of the lab has two parts, with two kinds of Istio:\n\n| Kind | Its question | In our file |\n|---|---|---|\n| `VirtualService` | How many calls go to which group? | 100 to `v1`, 0 to `v2` |\n| `DestinationRule` | Which Pods are in a group? | `v1`: the Pods with the label `version: v1` |\n\nSuch a group is called a subset. The number beside it is its weight: the share of 100 calls.\n\n```yaml canary.yaml:14\napiVersion: networking.istio.io/v1\nkind: VirtualService\nmetadata:\n  name: payments\n  namespace: shop\nspec:\n  hosts:\n    - payments\n  http:\n    - route:\n        - destination: { host: payments, subset: v1 }\n          weight: 100\n        - destination: { host: payments, subset: v2 }\n          weight: 0\n---\napiVersion: networking.istio.io/v1\nkind: DestinationRule\nmetadata:\n  name: payments\n  namespace: shop\nspec:\n  host: payments\n  subsets:\n    - name: v1\n      labels: { version: v1 }\n    - name: v2\n      labels: { version: v2 }\n```\n\nThe proxy of the caller reads the route, here the proxy of the checkout. So a caller with no proxy does not follow it.\n\nThe weights are chances, not a counter. With weight 10, we saw 9, 13 and 6 calls out of 100. For ten calls, you can also see none.\n\nThree mistakes are easy to make:\n\n| Mistake | What happens |\n|---|---|\n| The new Pods start before the route is there | They get about half of the calls |\n| The weight is 10, but version 2 is not there | 11 of our 100 calls got `503`. `istioctl analyze` names this mistake |\n| The new Pods have a different label `app` | The Service does not find them, and the allow list does not protect them |\n\nWatch two numbers of version 2 before you give it more: the part of calls with an error, and the time for an answer. A canary that nobody watches is only a slow way to break all.\n\nIstio also reads the Gateway API of Kubernetes, and the project wants to make it the normal way. The lesson [Do you need a service mesh?](#d60) uses its `HTTPRoute`.",
+   "figure": {
+    "title": "Without a route, the new version gets half of the calls at once",
+    "lead": "Calls to version 2, out of 100 calls from the checkout. One Pod runs version 1, and one Pod runs version 2.",
+    "svg": "<svg viewBox=\"0 0 700 122\" role=\"img\" aria-label=\"Three bars: calls to version 2 out of 100. With no route 55, with weight 0 none, with weight 10 nine.\"><line class=\"axis\" x1=\"93.625\" y1=\"12\" x2=\"93.625\" y2=\"114\"/><text class=\"lbl\" x=\"10\" y=\"33\">No route</text><rect class=\"bar acc\" x=\"93.625\" y=\"17\" width=\"311.919\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"33\" text-anchor=\"end\">55</text><text class=\"lbl\" x=\"10\" y=\"67\">Weight 0</text><rect class=\"bar stone\" x=\"93.625\" y=\"51\" width=\"2\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"67\" text-anchor=\"end\">0</text><text class=\"lbl\" x=\"10\" y=\"101\">Weight 10</text><rect class=\"bar stone\" x=\"93.625\" y=\"85\" width=\"51.0412\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"101\" text-anchor=\"end\">9</text></svg>",
+    "phone": "<svg viewBox=\"0 0 340 148\" role=\"img\" aria-label=\"Three bars: calls to version 2 out of 100. With no route 55, with weight 0 none, with weight 10 nine.\"><text class=\"lbl\" x=\"10\" y=\"21\">No route</text><rect class=\"bar acc\" x=\"10\" y=\"26\" width=\"159.912\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"40\" text-anchor=\"end\">55</text><text class=\"lbl\" x=\"10\" y=\"67\">Weight 0</text><rect class=\"bar stone\" x=\"10\" y=\"72\" width=\"2\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"86\" text-anchor=\"end\">0</text><text class=\"lbl\" x=\"10\" y=\"113\">Weight 10</text><rect class=\"bar stone\" x=\"10\" y=\"118\" width=\"26.1675\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"132\" text-anchor=\"end\">9</text></svg>",
+    "caption": "Measured in the lab. Two more runs with weight 10 gave 13 and 6 calls."
+   },
+   "try": {
+    "title": "Send ten percent to version 2",
+    "minutes": 5,
+    "steps": [
+     "Run the first three commands of the box. The route comes first, and then version 2.",
+     "Run the next command. It counts the versions in 100 answers.",
+     "Run the next three commands. They change the weights to 90 and 10. Then count again.",
+     "Run the last three commands. They send all calls back to version 1, and they remove version 2."
+    ],
+    "expect": "The first count is `100 version 1`. The second count has about 90 for version 1 and about 10 for version 2. Your numbers change with each run.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl apply -f canary.yaml\nkubectl apply -f payments-v2.yaml\nkubectl rollout status deployment/payments-v2\nkubectl exec deploy/checkout -- sh -c \\\n  'for i in $(seq 100); do curl -s payments/version; echo; done' \\\n  | sort | uniq -c\nsed 's/weight: 100/weight: 90/; s/weight: 0/weight: 10/' canary.yaml > ten.yaml\nkubectl apply -f ten.yaml\nsleep 10\nkubectl exec deploy/checkout -- sh -c \\\n  'for i in $(seq 100); do curl -s payments/version; echo; done' \\\n  | sort | uniq -c\nkubectl apply -f canary.yaml\nsleep 10\nkubectl delete -f payments-v2.yaml"
+    }
+   },
+   "q": "The proxies see each call. What else can they do for you?",
+   "next": "Do you need all of this for your cluster?",
+   "refs": [
+    {
+     "title": "Istio: move calls to a new version",
+     "url": "https://istio.io/latest/docs/tasks/traffic-management/traffic-shifting/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When you need it",
+   "steps": [
+    27,
+    29
+   ],
+   "still": "27.96",
+   "body": "Choose the smallest tool that answers your question. A mesh is right when you need a proven name and encryption between many services.\n\n| Your question | Use |\n|---|---|\n| Which Pods may connect to this port? | A network policy |\n| Which program is this, with a proof? | Mutual TLS in a mesh |\n| May this program use this path? | An authorization policy in a mesh |\n| Is this order right for this customer? | The code of your app |\n\nA network policy looks at labels and ports. It knows no proven name, it knows no path, and it encrypts nothing.\n\nKubernetes itself does not enforce it. The network plugin does this: the part of a cluster that connects the Pods. Some plugins cannot do it. Then Kubernetes takes the file, and nothing happens. The lesson [A fixed name with a Service](#d41) shows one, and also how a stranger with a copied label gets in.\n\nUse the two together for an important service. The network policy still works when somebody removes a proxy.\n\nThis case is real. We started the payments one time with no proxy. The strict file and the allow list were still there, and Kubernetes showed both of them. But no proxy was at the door, so the newsletter took the money again with `200`.\n\nThe last row of the table stays with you in each case. A stranger in the checkout has the name of the checkout. So the payment service must still ask: does this order exist, is the amount right, and is this the customer of the order?",
+   "try": {
+    "title": "Take the proxy away from the door",
+    "minutes": 4,
+    "steps": [
+     "Run the first two commands of the box. They start the payments with no proxy.",
+     "Run the next two commands. The list is still there, and the newsletter sends its payment.",
+     "Run the last three commands. They bring the proxy back, and the newsletter tries again."
+    ],
+    "expect": "With no proxy, the newsletter gets `paid 480 euros` and `200`, and the list is still in the cluster. With the proxy, it gets `403` again. A rule that nobody enforces gives no error.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl patch deployment payments -p \\\n  '{\"spec\":{\"template\":{\"metadata\":{\"labels\":{\"sidecar.istio.io/inject\":\"false\"}}}}}'\nkubectl rollout status deployment/payments; sleep 10\nkubectl get authorizationpolicy\nkubectl exec deploy/newsletter -- curl -sS \\\n  -w '\\n%{http_code}\\n' \\\n  -d 'customer=edith&euros=480' payments/charge\nkubectl rollout undo deployment/payments\nkubectl rollout status deployment/payments; sleep 10\nkubectl exec deploy/newsletter -- curl -sS \\\n  -w '\\n%{http_code}\\n' \\\n  -d 'customer=edith&euros=480' payments/charge"
+    }
+   },
+   "no_figure": "Four questions with one answer each are a table.",
+   "q": "Do you need all of this for your cluster?",
+   "next": "Istio is one mesh, and it is not the only one. What does a mesh cost, and when is it too much? The lesson [Do you need a service mesh?](#d60) shows it.",
+   "refs": [
+    {
+     "title": "Kubernetes: network policies",
+     "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 2,
+ "analogy": "The film compares Istio with a company that gives each worker a badge. The badge office is istiod, the reader at the door is the proxy, and the list at the door is the authorization policy. A true badge does not open each door. This picture stops at one place: a badge does not hide what people say in the corridor. Mutual TLS also hides the text of the call.",
+ "in_your_world": "You meet this in the log of an app: `RBAC: access denied` with `403` is the text of an Istio proxy, not of your app. `Connection reset by peer` after a change of the mesh usually shows a caller with no proxy. You also meet it in a review. When a pull request adds a Deployment with no `serviceAccountName`, ask for one.",
+ "mistake": "The usual mistake is to stop after `mode: STRICT`. All calls are encrypted, and the team thinks that the payments are safe. But each program in the mesh may still call them. Write an authorization policy for the most important service, and test it with a caller that must get `403`.",
+ "compare": {
+  "title": "Three rules that sound the same",
+  "head": [
+   "Question",
+   "Network policy",
+   "Peer authentication",
+   "Authorization policy"
+  ],
+  "rows": [
+   [
+    "What does it ask?",
+    "Has this Pod the right label?",
+    "Has this caller a certificate?",
+    "Is this name on the list?"
+   ],
+   [
+    "Does it stop the newsletter?",
+    "Yes, if its label is not allowed",
+    "No",
+    "Yes, with `403`"
+   ],
+   [
+    "Does it look at a path?",
+    "No",
+    "No",
+    "Yes"
+   ],
+   [
+    "Who enforces it?",
+    "The network plugin",
+    "The proxy",
+    "The proxy"
+   ],
+   [
+    "What does the caller see?",
+    "No connection",
+    "Connection reset",
+    "`403`"
+   ]
+  ],
+  "note": "The network policy column comes from the documentation and from the lesson on Services. The two others were measured in this lab."
+ },
+ "worked": {
+  "title": "Be the proxy of the payments for four calls",
+  "steps": [
+   {
+    "say": "You stand in front of the payments. The mode is strict, and your list has one name: `cluster.local/ns/shop/sa/checkout`."
+   },
+   {
+    "say": "Call 1 comes from the report in the namespace `office`. It shows no certificate. Strict mode is your first question, so you end the connection. No status goes back.",
+    "code": "report      no certificate       connection reset",
+    "lang": "text"
+   },
+   {
+    "say": "Call 2 comes from the newsletter. Its certificate is true, and the name is `ns/shop/sa/newsletter`. The first question is answered with yes."
+   },
+   {
+    "say": "Now you read the list. The name is not on it, and a service with an allow list refuses all other names.",
+    "code": "newsletter  true certificate     not on the list    403",
+    "lang": "text"
+   },
+   {
+    "say": "Call 3 comes from the checkout. Its certificate is true, and its name is on the list. You give the call to the payment program.",
+    "code": "checkout    true certificate     on the list        200",
+    "lang": "text"
+   },
+   {
+    "say": "Call 4 comes from the newsletter, with a header that says: I am the checkout. You do not read names from headers. You take the name from the certificate, so the answer is `403` again."
+   }
+  ]
+ },
+ "lab": {
+  "title": "Let the report read, and no more",
+  "minutes": 20,
+  "files": [
+   "labs/wheelhouse-mesh/authorizationpolicy.yaml",
+   "labs/wheelhouse-mesh/office.yaml"
+  ],
+  "run": "kubectl apply -f shop.yaml -f office.yaml\nkubectl apply -f peerauthentication.yaml -f authorizationpolicy.yaml",
+  "steps": [
+   "The office needs its report again. It may read `/version` of the payments, and it may not take money. Write down which of the two files must change, and which name the report has.",
+   "Give the report a proxy: label the namespace `office`, and start its Deployment again. Then run the call of the report, and write down the status.",
+   "Add a second rule to `authorizationpolicy.yaml`. It has the name of the report, the method `GET` and the path `/version`. Apply the file, and wait one minute.",
+   "Test four calls. The report reads `/version`. Then the report, the newsletter and the checkout each send a payment.",
+   "Remove the cluster with `kind delete cluster --name wheelhouse`."
+  ],
+  "hints": [
+   "The name has the namespace in it: `cluster.local/ns/office/sa/report`.",
+   "Each `- from:` begins a new rule. Put `to:` under the same rule, at the same indent as `from:`.",
+   "For the payment of the report, call `payments.shop/charge`, because the report is in a different namespace."
+  ],
+  "done_when": "The report gets `200` for `/version` and `403` for a payment. The newsletter gets `403`, and the checkout gets `200`."
+ },
+ "drill": {
+  "title": "Write a list from memory",
+  "minutes": 5,
+  "prompt": "Close this page. Write an authorization policy for the Pods with the label `app: stock` in the namespace `shop`. Only the service account `checkout` of the same namespace may call, and only with `GET`. Then compare your lines with the answer.",
+  "answer": {
+   "lang": "yaml",
+   "src": "apiVersion: security.istio.io/v1\nkind: AuthorizationPolicy\nmetadata:\n  name: stock-callers\n  namespace: shop\nspec:\n  selector:\n    matchLabels:\n      app: stock\n  action: ALLOW\n  rules:\n    - from:\n        - source:\n            principals:\n              - cluster.local/ns/shop/sa/checkout\n      to:\n        - operation:\n            methods: [\"GET\"]"
+  }
+ },
+ "recap": [
+  "In a cluster with no rules, each program can call the payments, and somebody who controls the node can read the text.",
+  "Istio puts a proxy beside each app when a Pod starts, so start old Pods again.",
+  "The service account is the name of a program, and istiod signs a certificate with this name for 24 hours.",
+  "Strict mutual TLS refuses a caller with no certificate. It does not refuse a caller with the wrong name.",
+  "An authorization policy is the list of callers. One allow list refuses each name that is not on it.",
+  "A route with weights gives a new version a small share. Apply it before the new version starts."
+ ],
+ "quiz": [
+  {
+   "q": "You label a namespace with `istio-injection=enabled`. One hour later, a policy on its Pods has no effect. What do you look at first?",
+   "options": [
+    "The end date of the certificate of istiod",
+    "The column READY: the Pods can still have no proxy",
+    "The number of nodes",
+    "The weight in the route"
+   ],
+   "answer": 1,
+   "why": "Istio adds the proxy only when a new Pod starts. With `1/1`, no proxy is there, so nobody enforces the policy. Start the Deployments again."
+  },
+  {
+   "q": "After the change to `STRICT`, one old program gets `Connection reset by peer`. What is the best repair?",
+   "options": [
+    "Set the full mesh to `DISABLE`",
+    "Add the program to the allow list, and change nothing else",
+    "Give the program a proxy, so that it has a certificate",
+    "Give the program the certificate of the checkout"
+   ],
+   "answer": 2,
+   "why": "The program shows no certificate, so strict mode ends the connection before a list is read. With a proxy, it gets its own name. Then the list can allow it."
+  },
+  {
+   "q": "The checkout and the newsletter use the same service account `shop-app`. Your policy allows `sa/shop-app`. Who can call the payments?",
+   "options": [
+    "The two programs",
+    "Only the checkout, because Istio knows the Deployment",
+    "Nobody, because two programs share a name",
+    "Only the program that started first"
+   ],
+   "answer": 0,
+   "why": "The name in the certificate is the service account. Istio cannot see a difference. We gave the newsletter the account of the checkout, and its payment got `200`."
+  },
+  {
+   "q": "You add the first `ALLOW` policy to a service, for a new program. At once, an old program gets `403`. Why?",
+   "options": [
+    "Two policies cannot work together",
+    "The certificate of the old program ended at this moment",
+    "The old program needs a restart after each policy",
+    "An allow list refuses each caller that it does not name"
+   ],
+   "answer": 3,
+   "why": "With no `ALLOW` policy, all calls go in. With the first one, a call must fit one of the rules. Put all good callers on the list before you apply it."
+  },
+  {
+   "q": "A Pod is new, and a network policy allows only Pods with the label `app=checkout`. How can a stranger who may start Pods get in?",
+   "from": "d41",
+   "options": [
+    "The stranger cannot get in, because labels are secret",
+    "With a Pod that has the same label",
+    "Only with the private key of the checkout",
+    "With a second Service of the same name"
+   ],
+   "answer": 1,
+   "why": "A label is a word that each writer of a file can choose. It proves nothing. A certificate from istiod needs the token of the service account."
+  }
+ ],
+ "terms": [
+  {
+   "term": "istiod",
+   "plain": "The main program of Istio. It adds the proxies, signs the certificates and sends the rules."
+  },
+  {
+   "term": "Service account",
+   "plain": "The identity of a program in Kubernetes. For Istio, it is the name of the program."
+  },
+  {
+   "term": "Mutual TLS",
+   "plain": "TLS in which the two sides show a certificate: the caller and the service."
+  },
+  {
+   "term": "Permissive and strict",
+   "plain": "Permissive takes calls with and without a certificate. Strict takes only calls with a certificate."
+  },
+  {
+   "term": "Authorization policy",
+   "plain": "The list that says which names may call a service, and with which methods and paths."
+  },
+  {
+   "term": "Token of a Pod",
+   "plain": "A small signed text in each Pod with the name of its service account. Kubernetes can check it."
+  },
+  {
+   "term": "Principal",
+   "plain": "The word for the name of a caller in a policy, for example `cluster.local/ns/shop/sa/checkout`."
+  },
+  {
+   "term": "Canary",
+   "plain": "A new version that gets only a small share of the calls."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "istioctl install --set profile=minimal -y",
+   "what": "Install Istio with only istiod."
+  },
+  {
+   "cmd": "kubectl label namespace shop istio-injection=enabled",
+   "what": "Each new Pod of this namespace gets a proxy."
+  },
+  {
+   "cmd": "kubectl rollout restart deployment",
+   "what": "Start all Deployments of the namespace again, so that the Pods are new."
+  },
+  {
+   "cmd": "istioctl proxy-status",
+   "what": "List the proxies that istiod knows."
+  },
+  {
+   "cmd": "istioctl proxy-config secret deploy/newsletter",
+   "what": "Show the certificates in one proxy, with their dates."
+  },
+  {
+   "cmd": "istioctl x authz check deploy/payments",
+   "what": "Show the authorization policies that one proxy has."
+  },
+  {
+   "cmd": "istioctl analyze",
+   "what": "Look for known mistakes in the Istio files of the namespace."
+  },
+  {
+   "cmd": "kubectl logs deploy/payments -c istio-proxy",
+   "what": "Read the log of the proxy, not of the app."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate says: \"We have strict mutual TLS now, so nobody can call the payments without permission.\" Explain what is right, what is wrong, and what you add.",
+  "answer": "Strict mutual TLS refuses a caller with no certificate, and it hides the text on the way. But each program in the mesh has a certificate, also the newsletter. So a stranger in the newsletter can still call the payments. I add an authorization policy that allows only the service account of the checkout. Then I test it with one call that must work and one that must get 403."
+ },
+ "interview": [
+  {
+   "q": "What is the difference between authentication and authorization in a mesh?",
+   "a": "Authentication answers: who is this? Mutual TLS does it with the certificate of the caller. Authorization answers: may this name do this? An authorization policy does it. The first one alone refuses no program that is in the mesh."
+  },
+  {
+   "q": "How does a Pod get its identity in Istio?",
+   "a": "The Pod runs with a service account. The Istio agent beside the proxy makes a private key and sends a signing request with the token of this account to istiod. Istiod checks the token and signs a certificate for 24 hours. The name in it has the namespace and the service account."
+  },
+  {
+   "q": "How do you move a running system to strict mutual TLS?",
+   "a": "I begin in permissive mode and give all callers a proxy. Then I look in the numbers of the proxies for calls with no name. When I find none, I change one namespace to strict, and I watch for connection resets. Then I take the next namespace."
+  },
+  {
+   "q": "What does a service mesh not protect?",
+   "a": "A stranger in a program that is allowed. The call has the right name, so the policy says yes. The app must still check the order, the amount and the customer. A Pod with no proxy is also not protected."
+  }
+ ],
+ "deeper": {
+  "minutes": 8,
+  "body": "How do you test a list before it refuses real callers? Add one annotation to the policy:\n\n```yaml authorizationpolicy.yaml:5\nmetadata:\n  name: payments-callers\n  namespace: shop\n  annotations:\n    istio.io/dry-run: \"true\"\n```\n\nNow the proxy counts the calls that the list refuses, but it lets them in. In our test, the newsletter still got `200`, and the counter `shadow_denied` of the proxy went from 0 to 1. The documentation calls this annotation experimental.\n\n**See the counters.** Each proxy counts its calls with the name of the caller. This command shows them for the payments:\n\n```bash\nkubectl exec deploy/payments -c istio-proxy -- \\\n  pilot-agent request GET stats/prometheus | grep '^istio_requests_total'\n```\n\nLook at `source_principal` and `response_code`. A line with `source_principal=\"unknown\"` is a caller with no certificate. When you see no new call with `unknown` for some days, you can change to strict.\n\n**Refuse all callers at first.** A policy with the empty line `spec: {}` allows nobody. We tried it, and the checkout got `403` too. Some teams begin a new namespace in this way, and then add one list for each service.\n\nWhose certificates are these? Istiod makes its own authority at the first install. If you lose it, all names must get new certificates. For a real cluster, you can give istiod a certificate of the authority of your company."
+ },
+ "sources": [
+  {
+   "title": "Istio: security, the ideas",
+   "url": "https://istio.io/latest/docs/concepts/security/"
+  },
+  {
+   "title": "Istio: AuthorizationPolicy",
+   "url": "https://istio.io/latest/docs/reference/config/security/authorization-policy/"
+  },
+  {
+   "title": "Istio: change to strict mutual TLS",
+   "url": "https://istio.io/latest/docs/tasks/security/authentication/mtls-migration/"
+  },
+  {
+   "title": "Istio: test a policy with no effect",
+   "url": "https://istio.io/latest/docs/tasks/security/authorization/authz-dry-run/"
+  },
+  {
+   "title": "Kubernetes: network policies",
+   "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. The payment service is in the middle. Istiod is at the left, and a paper is at the right. The programs checkout and newsletter are below.",
+  "legend": [
+   [
+    "a call",
+    "req"
+   ],
+   [
+    "an answer",
+    "back"
+   ],
+   [
+    "a rule or a certificate",
+    "msg"
+   ],
+   [
+    "a refused call",
+    "kill"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -275,
+    -136,
+    550,
+    334
+   ],
+   "phone": [
+    -207,
+    -170,
+    414,
+    366
+   ]
+  },
+  "slots": {
+   "left": {
+    "wide": [
+     -196,
+     27
+    ],
+    "phone": [
+     -140,
+     27
+    ]
+   },
+   "post": {
+    "wide": [
+     0,
+     101
+    ],
+    "phone": [
+     0,
+     101
+    ]
+   },
+   "paper": {
+    "wide": [
+     210,
+     20
+    ],
+    "phone": [
+     140,
+     27
+    ]
+   },
+   "a": {
+    "wide": [
+     -140,
+     180
+    ],
+    "phone": [
+     -126,
+     175
+    ]
+   },
+   "b": {
+    "wide": [
+     140,
+     180
+    ],
+    "phone": [
+     126,
+     175
+    ]
+   }
+  },
+  "things": {
+   "post": {
+    "kind": "CommandPost",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "Payments",
+    "opts": {
+     "on": "api"
+    }
+   },
+   "pl": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -2
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "pd": {
+    "kind": "LinkPoint",
+    "at": [
+     2,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "p1": {
+    "kind": "LinkPoint",
+    "at": [
+     1,
+     0
+    ],
+    "phone": [
+     1,
+     0
+    ]
+   },
+   "p2": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -1
+    ],
+    "phone": [
+     0,
+     -1
+    ]
+   },
+   "edith": {
+    "kind": "Person",
+    "at": [
+     -13,
+     -2
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Edith",
+    "opts": {
+     "role": "engineer",
+     "cut": "afro",
+     "hair": "#C3C6CB",
+     "shirt": "#D8C9AC",
+     "wears": "jumper",
+     "skin": "dark",
+     "face": "right",
+     "hold": "book"
+    }
+   },
+   "istiod": {
+    "kind": "Server",
+    "at": [
+     -12,
+     -2
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "istiod",
+    "opts": {
+     "units": 2,
+     "a": 50,
+     "mat": "purple"
+    }
+   },
+   "left": {
+    "kind": "ClusterNode",
+    "at": [
+     -12,
+     -2
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Report"
+   },
+   "paper": {
+    "kind": "Form",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "Log",
+    "opts": {
+     "scale": 1.35,
+     "rows": [
+      {},
+      {}
+     ]
+    }
+   },
+   "a": {
+    "kind": "ClusterNode",
+    "at": [
+     1,
+     -11
+    ],
+    "phone": [
+     1,
+     -10
+    ],
+    "name": "Checkout"
+   },
+   "b": {
+    "kind": "ClusterNode",
+    "at": [
+     11,
+     -1
+    ],
+    "phone": [
+     10,
+     -1
+    ],
+    "name": "Newsletter"
+   }
+  },
+  "links": {
+   "edith": [
+    "edith",
+    "pl",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "istiod": [
+    "istiod",
+    "pl",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "left": [
+    "left",
+    "pl",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "paper": [
+    "pd",
+    "paper",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "a": [
+    "p1",
+    "a",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "b": [
+    "p2",
+    "b",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "Nobody asks who calls",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "edith",
+     "paper",
+     "a",
+     "b"
+    ],
+    "set": {
+     "a": {
+      "pods": [
+       null,
+       "on"
+      ]
+     },
+     "b": {
+      "pods": [
+       null,
+       "on"
+      ]
+     },
+     "paper": {
+      "rows": [
+       {
+        "label": "480"
+       },
+       {
+        "label": "from ?"
+       }
+      ]
+     }
+    },
+    "links": {
+     "istiod": "hide",
+     "left": "hide",
+     "paper": "hide"
+    },
+    "beats": [
+     {
+      "say": "The checkout calls the payments, and this is right: Edith buys something.",
+      "mark": [
+       "a"
+      ],
+      "move": [
+       [
+        "a",
+        "req",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "a",
+        "a good call",
+        "mint"
+       ]
+      ],
+      "links": {
+       "edith": "dashed",
+       "a": "solid",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "A stranger sits in the newsletter, and sends the same call.",
+      "mark": [
+       "b"
+      ],
+      "move": [
+       [
+        "b",
+        "req",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "b",
+        "the stranger",
+        "danger"
+       ]
+      ],
+      "set": {
+       "b": {
+        "pods": [
+         null,
+         "red"
+        ]
+       }
+      },
+      "links": {
+       "edith": "dashed",
+       "a": "dashed",
+       "b": "solid"
+      }
+     },
+     {
+      "say": "The payments answer 200, and the money of Edith is gone.",
+      "voice": "The payments answer two hundred, and the money of Edith is gone.",
+      "mark": [
+       "edith"
+      ],
+      "move": [
+       [
+        "edith",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "480 euros less",
+        "danger"
+       ],
+       [
+        "post",
+        "status 200",
+        "danger"
+       ]
+      ],
+      "links": {
+       "edith": "solid",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "The log has the amount, but it does not say who called.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "post",
+        "no name asked",
+        "danger"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "480"
+         },
+         {
+          "label": "from ?",
+          "mark": "bad"
+         }
+        ]
+       }
+      },
+      "links": {
+       "edith": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "A service that asks nobody for a name writes no error."
+    ],
+    "part": 0
+   },
+   {
+    "title": "A proxy beside each app",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "istiod",
+     "paper",
+     "a",
+     "b"
+    ],
+    "set": {
+     "a": {
+      "pods": [
+       "on",
+       null,
+       null
+      ]
+     },
+     "b": {
+      "pods": [
+       "on",
+       null,
+       null
+      ]
+     },
+     "paper": {
+      "name": "To do",
+      "rows": [
+       {
+        "label": "label"
+       },
+       {
+        "label": "restart"
+       }
+      ]
+     }
+    },
+    "links": {
+     "edith": "hide",
+     "left": "hide",
+     "paper": "hide"
+    },
+    "beats": [
+     {
+      "say": "Alice installs Istio, and its main program istiod runs in the cluster.",
+      "mark": [
+       "istiod"
+      ],
+      "notes": [
+       [
+        "left",
+        "looks after proxies",
+        "violet"
+       ]
+      ],
+      "links": {
+       "istiod": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "She labels the namespace, but the old Pods still have no proxy.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "a",
+        "1/1: no proxy",
+        "sand"
+       ],
+       [
+        "b",
+        "1/1: no proxy",
+        "sand"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "label",
+          "mark": "ok"
+         },
+         {
+          "label": "restart"
+         }
+        ]
+       }
+      },
+      "links": {
+       "istiod": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "She starts the apps again, and each new Pod gets a proxy.",
+      "mark": [
+       "a",
+       "b"
+      ],
+      "notes": [
+       [
+        "a",
+        "2/2: with a proxy",
+        "violet"
+       ],
+       [
+        "b",
+        "2/2: with a proxy",
+        "violet"
+       ]
+      ],
+      "set": {
+       "a": {
+        "pods": [
+         "on",
+         null,
+         "purple"
+        ]
+       },
+       "b": {
+        "pods": [
+         "on",
+         null,
+         "purple"
+        ]
+       },
+       "paper": {
+        "rows": [
+         {
+          "label": "label",
+          "mark": "ok"
+         },
+         {
+          "label": "restart",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "istiod": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "Now each call goes through two proxies, and the apps did not change.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "a",
+        "req",
+        0,
+        "back"
+       ],
+       [
+        "a",
+        "back",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "has a proxy too",
+        "violet"
+       ]
+      ],
+      "links": {
+       "istiod": "dashed",
+       "a": "solid",
+       "b": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "Istio adds the proxy when a Pod starts. An old Pod stays as it is."
+    ],
+    "part": 1
+   },
+   {
+    "title": "Prove the name",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "istiod",
+     "paper",
+     "a",
+     "b"
+    ],
+    "set": {
+     "a": {
+      "pods": [
+       "on",
+       null,
+       "purple"
+      ]
+     },
+     "b": {
+      "pods": [
+       "on",
+       null,
+       "purple"
+      ]
+     },
+     "paper": {
+      "name": "Certificate",
+      "rows": [
+       {
+        "label": "name"
+       },
+       {
+        "label": "24 hours"
+       }
+      ]
+     }
+    },
+    "links": {
+     "edith": "hide",
+     "left": "hide",
+     "paper": "hide"
+    },
+    "beats": [
+     {
+      "say": "Each app has its own service account, and this account is its name.",
+      "mark": [
+       "a",
+       "b"
+      ],
+      "notes": [
+       [
+        "a",
+        "name: checkout",
+        "mint"
+       ],
+       [
+        "b",
+        "name: newsletter",
+        "mint"
+       ]
+      ],
+      "links": {
+       "istiod": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "Istiod signs a certificate with this name, for about one day.",
+      "mark": [
+       "istiod"
+      ],
+      "move": [
+       [
+        "istiod",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "signs the names",
+        "violet"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "name",
+          "mark": "ok"
+         },
+         {
+          "label": "24 hours",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "istiod": "solid",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "In mutual TLS, the checkout and the payments show their certificates to each other.",
+      "mark": [
+       "a",
+       "post"
+      ],
+      "move": [
+       [
+        "a",
+        "msg",
+        0,
+        "back"
+       ],
+       [
+        "a",
+        "msg",
+        1100
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "two certificates",
+        "violet"
+       ]
+      ],
+      "links": {
+       "istiod": "dashed",
+       "a": "solid",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "Then the call is encrypted, and nobody on the node can read it.",
+      "mark": [
+       "a"
+      ],
+      "move": [
+       [
+        "a",
+        "req",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "a",
+        "text hidden",
+        "mint"
+       ]
+      ],
+      "links": {
+       "istiod": "dashed",
+       "a": "solid",
+       "b": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A certificate proves the name. The proxies do all of the work."
+    ],
+    "part": 2
+   },
+   {
+    "title": "Refuse a caller with no name",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "left",
+     "paper",
+     "a",
+     "b"
+    ],
+    "set": {
+     "a": {
+      "pods": [
+       "on",
+       null,
+       "purple"
+      ]
+     },
+     "b": {
+      "pods": [
+       "red",
+       null,
+       "purple"
+      ]
+     },
+     "left": {
+      "name": "Report",
+      "pods": [
+       null,
+       "on"
+      ]
+     },
+     "paper": {
+      "name": "Mode",
+      "rows": [
+       {
+        "label": "permissive"
+       },
+       {
+        "label": "strict"
+       }
+      ]
+     }
+    },
+    "links": {
+     "edith": "hide",
+     "istiod": "hide",
+     "paper": "hide"
+    },
+    "beats": [
+     {
+      "say": "The report runs in a different namespace, and it has no proxy.",
+      "mark": [
+       "left"
+      ],
+      "notes": [
+       [
+        "left",
+        "1/1: no proxy",
+        "sand"
+       ]
+      ],
+      "links": {
+       "left": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "In permissive mode, its call still gets an answer.",
+      "mark": [
+       "paper"
+      ],
+      "move": [
+       [
+        "left",
+        "req"
+       ],
+       [
+        "left",
+        "back",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "takes both",
+        "sand"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "permissive",
+          "mark": "ok"
+         },
+         {
+          "label": "strict"
+         }
+        ]
+       }
+      },
+      "links": {
+       "left": "solid",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "In strict mode, the proxy of the payments ends this connection at once.",
+      "mark": [
+       "left"
+      ],
+      "move": [
+       [
+        "left",
+        "kill"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "connection reset",
+        "danger"
+       ],
+       [
+        "post",
+        "strict mode",
+        "violet"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "permissive"
+         },
+         {
+          "label": "strict",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "left": "solid",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "But the newsletter has a true certificate, and it still takes the money.",
+      "mark": [
+       "b"
+      ],
+      "move": [
+       [
+        "b",
+        "req",
+        0,
+        "back"
+       ],
+       [
+        "b",
+        "back",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "b",
+        "still 200",
+        "danger"
+       ]
+      ],
+      "links": {
+       "left": "dashed",
+       "a": "dashed",
+       "b": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "Mutual TLS proves who calls. It does not say who may call."
+    ],
+    "part": 3
+   },
+   {
+    "title": "Say who may call",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "istiod",
+     "paper",
+     "a",
+     "b"
+    ],
+    "set": {
+     "a": {
+      "pods": [
+       "on",
+       null,
+       "purple"
+      ]
+     },
+     "b": {
+      "pods": [
+       "red",
+       null,
+       "purple"
+      ]
+     },
+     "paper": {
+      "name": "Allow list",
+      "rows": [
+       {},
+       {}
+      ]
+     }
+    },
+    "links": {
+     "edith": "hide",
+     "left": "hide",
+     "paper": "hide"
+    },
+    "beats": [
+     {
+      "say": "Alice writes a list for the payments, with one name: checkout.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "post",
+        "allow: checkout",
+        "violet"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "checkout",
+          "mark": "ok"
+         },
+         {}
+        ]
+       }
+      },
+      "links": {
+       "istiod": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "Istiod sends the list to the proxy of the payments.",
+      "mark": [
+       "istiod"
+      ],
+      "move": [
+       [
+        "istiod",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "sends the rule",
+        "violet"
+       ]
+      ],
+      "links": {
+       "istiod": "solid",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "The newsletter calls again, and the proxy answers 403.",
+      "voice": "The newsletter calls again, and the proxy answers four hundred and three.",
+      "mark": [
+       "b"
+      ],
+      "move": [
+       [
+        "b",
+        "kill",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "b",
+        "403: access denied",
+        "danger"
+       ],
+       [
+        "post",
+        "app sees nothing",
+        "mint"
+       ]
+      ],
+      "links": {
+       "istiod": "dashed",
+       "a": "dashed",
+       "b": "solid"
+      }
+     },
+     {
+      "say": "The checkout is on the list, so its call gets 200.",
+      "voice": "The checkout is on the list, so its call gets two hundred.",
+      "mark": [
+       "a"
+      ],
+      "move": [
+       [
+        "a",
+        "req",
+        0,
+        "back"
+       ],
+       [
+        "a",
+        "back",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "a",
+        "200: paid",
+        "mint"
+       ],
+       [
+        "post",
+        "on the list",
+        "mint"
+       ]
+      ],
+      "links": {
+       "istiod": "dashed",
+       "a": "solid",
+       "b": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "One allow list refuses each caller that is not on it."
+    ],
+    "part": 4
+   },
+   {
+    "title": "A small share for version 2",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "left",
+     "paper",
+     "a",
+     "b"
+    ],
+    "set": {
+     "post": {
+      "name": "Route"
+     },
+     "left": {
+      "name": "Checkout",
+      "pods": [
+       "on",
+       null,
+       "purple"
+      ]
+     },
+     "a": {
+      "name": "Payments 1",
+      "pods": [
+       "on",
+       null,
+       "purple"
+      ]
+     },
+     "b": {
+      "name": "Payments 2",
+      "pods": [
+       "on",
+       null,
+       "purple"
+      ]
+     },
+     "paper": {
+      "name": "Weights",
+      "rows": [
+       {
+        "label": "v1 100"
+       },
+       {
+        "label": "v2 0"
+       }
+      ]
+     }
+    },
+    "links": {
+     "edith": "hide",
+     "istiod": "hide",
+     "paper": "hide"
+    },
+    "beats": [
+     {
+      "say": "The proxy of the checkout reads a route with two weights.",
+      "mark": [
+       "paper"
+      ],
+      "move": [
+       [
+        "left",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "in the proxy",
+        "violet"
+       ]
+      ],
+      "links": {
+       "left": "solid",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "First, version 1 gets all calls, and version 2 gets none.",
+      "voice": "First, version one gets all calls, and version two gets none.",
+      "mark": [
+       "a"
+      ],
+      "move": [
+       [
+        "left",
+        "req"
+       ],
+       [
+        "a",
+        "req",
+        1000
+       ]
+      ],
+      "notes": [
+       [
+        "a",
+        "all calls",
+        "mint"
+       ],
+       [
+        "b",
+        "no call",
+        "sand"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "v1 100"
+         },
+         {
+          "label": "v2 0"
+         }
+        ]
+       }
+      },
+      "links": {
+       "left": "solid",
+       "a": "solid",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "Then Alice changes the weights to 90 and 10.",
+      "voice": "Then Alice changes the weights to ninety and ten.",
+      "mark": [
+       "b"
+      ],
+      "move": [
+       [
+        "a",
+        "req"
+       ],
+       [
+        "a",
+        "req",
+        600
+       ],
+       [
+        "b",
+        "req",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "a",
+        "about 90 of 100",
+        "mint"
+       ],
+       [
+        "b",
+        "about 10 of 100",
+        "mint"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "v1 90",
+          "mark": "ok"
+         },
+         {
+          "label": "v2 10",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "left": "dashed",
+       "a": "solid",
+       "b": "solid"
+      }
+     },
+     {
+      "say": "If version 2 makes errors, one number sends all calls back to version 1.",
+      "voice": "If version two makes errors, one number sends all calls back to version one.",
+      "mark": [
+       "paper"
+      ],
+      "move": [
+       [
+        "a",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "a",
+        "all calls",
+        "mint"
+       ],
+       [
+        "b",
+        "weight 0",
+        "sand"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "v1 100"
+         },
+         {
+          "label": "v2 0"
+         }
+        ]
+       }
+      },
+      "links": {
+       "left": "dashed",
+       "a": "solid",
+       "b": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Apply the route first. Then start the new version."
+    ],
+    "part": 5
+   },
+   {
+    "title": "When you need it",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "istiod",
+     "paper",
+     "a",
+     "b"
+    ],
+    "set": {
+     "a": {
+      "pods": [
+       "on",
+       null,
+       "purple"
+      ]
+     },
+     "b": {
+      "pods": [
+       "on",
+       null,
+       "purple"
+      ]
+     },
+     "paper": {
+      "name": "You need",
+      "rows": [
+       {
+        "label": "label"
+       },
+       {
+        "label": "name"
+       },
+       {
+        "label": "hidden"
+       }
+      ]
+     }
+    },
+    "links": {
+     "edith": "hide",
+     "left": "hide",
+     "paper": "hide"
+    },
+    "beats": [
+     {
+      "say": "To say which Pods may connect, a network policy with labels can be enough.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "post",
+        "looks at labels",
+        "sand"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "label",
+          "mark": "ok"
+         },
+         {
+          "label": "name"
+         },
+         {
+          "label": "hidden"
+         }
+        ]
+       }
+      },
+      "links": {
+       "istiod": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "For a proven name and hidden text, use a mesh.",
+      "mark": [
+       "a"
+      ],
+      "move": [
+       [
+        "a",
+        "req",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "a",
+        "a proven name",
+        "mint"
+       ],
+       [
+        "post",
+        "looks at names",
+        "violet"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "label"
+         },
+         {
+          "label": "name",
+          "mark": "ok"
+         },
+         {
+          "label": "hidden",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "istiod": "dashed",
+       "a": "solid",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "Each Pod then has a proxy, and somebody must look after them.",
+      "mark": [
+       "istiod"
+      ],
+      "move": [
+       [
+        "istiod",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "a team",
+        "sand"
+       ]
+      ],
+      "links": {
+       "istiod": "solid",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "Write the first list for the service with the largest damage.",
+      "mark": [
+       "post"
+      ],
+      "notes": [
+       [
+        "post",
+        "payments first",
+        "mint"
+       ]
+      ],
+      "links": {
+       "istiod": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Choose one service, and write down which programs must call it."
+    ],
+    "part": 6
+   }
+  ]
+ }
+}
