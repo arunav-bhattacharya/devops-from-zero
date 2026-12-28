@@ -776,7 +776,7 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Custom resource definition | d47, page only | only on the page |
 | Tracking note, finalizer, app of apps | d47, page only | only in "Go deeper" |
 | Big and small letters: a changed line with no error | d48, 4 | built up from the ground |
-| Image ID in the state of a Pod | d48, 5 | In the state of a Pod: the content that the server really got. |
+| Image ID in the state of a Pod | d48, 5 | In the state of a Pod: the content that the server got. |
 | `prod` as the short word | d48, 5 | built up from the ground |
 | The same name for two contents, in two folders | d48, 9 | built up from the ground |
 | A number from a content: add the digits | d48, 10 | built up from the ground |
@@ -788,7 +788,7 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Smoke test | d48, 21 | One short, real use of the app, directly after a new version starts. |
 | Promotion | d48, 22 | A tested image goes one place further, for example from test to production. Nobody builds again. |
 | What a reader of this pull request must see | d48, 23 | built up from the ground |
-| The same image with other settings | d48, 25 | In the state of a Pod: the content that the server really got. |
+| The same image with other settings | d48, 25 | In the state of a Pod: the content that the server got. |
 | Comparison of the finished plans, names of settings | d48, 27 | built up from the ground |
 | A change in the base reaches both places | d48, 28 | built up from the ground |
 | Concept | d48, page only | Known from, or new |
