@@ -33,7 +33,7 @@
   // step 15: the name that Compose writes on a container
   S[15] = function () {
     var s = '', e = A.ide(96, 352, 704, 290, 'loki/config.alloy', { on: 4, wait: 0 }, 34), st = K.s, kk = K.k, i;
-    s += A.box(0, '1c73f0e27b5b', 96, 110, 420, 126, { on: 0, off: '7@new', now: ['1@container'] }, { fs: 34, c: HW }) + A.box(0, '138332b000e8', 96, 110, 420, 126, { on: 7, now: ['7@number'], wait: '@new' }, { fs: 34, state: 'new' }) + p(big(580, 208, '?', 104, A.CLAY), { on: 1, off: '3@writes', wait: '@know' });
+    s += A.box(0, '1c73f0e27b5b', 96, 110, 420, 126, { on: 0, off: '7@new', now: ['1@container'] }, { fs: 34, c: HW }) + A.box(0, '138332b000e8', 96, 110, 420, 126, { on: 7, now: ['7@number'], wait: '@new' }, { fs: 34, state: 'new' }) + p(big(580, 208, '?', 104, '#5F7FA8'), { on: 1, off: '3@writes', wait: '@know' });
     s += p(A.sheet(700, 104, 484, 222) + mono(724, 142, 'compose.yaml', 23, '#46536C'), { on: 2, now: ['2@file'], wait: '@file' }) + p(mono(724, 184, 'services:', 24), { on: 2, wait: '@file' });
     for (i = 0; i < 3; i++) s += p((i === 2 ? '<rect class="hl" x="744" y="' + (194 + i * 38) + '" width="200" height="38" rx="8"/>' : '') + mono(752, 221 + i * 38, SV[i][0] + ':', 25, SV[i][2], 0, 700), { on: 2, now: i === 2 ? ['2@name'] : [], wait: L(2, '@service', 0) + i * 160 });
     s += p('<g id="n15"><rect class="own" x="96" y="254" width="560" height="66" rx="10" fill="#FFFEFA" stroke="' + HW + '" stroke-width="2.6"/>' + mono(114, 295, 'com.docker.compose.service = homework', 22, 0, 0, 700) + '</g>', { on: 3, wait: '@writes' }) + A.ar('M740,306 H680', 666, 296, 180, HW, { on: 3, off: 4, wait: '@writes' });

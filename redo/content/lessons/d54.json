@@ -43,7 +43,7 @@
     6
    ],
    "still": "5.96",
-   "body": "Before you add a new program, compare the two names and the two clocks that you have already. These two commands show them:\n\n```text\n$ docker compose ps --format '{{.ID}} {{.Service}}'\n1c73f0e27b5b homework\n$ docker compose logs -t --no-log-prefix --tail 2 homework\n2026-12-28T09:13:30.525491212Z {... \"status\": 201, \"ms\": 1, \"student\" ...\n2026-12-28T09:13:31.523552671Z {... \"status\": 201, \"ms\": 0, \"student\" ...\n```\n\nThe option `-t` puts the time of Docker in front of each line. It ends with `Z`, and so does the time that the program wrote. `Z` means UTC, the world time.\n\n| Where you look | Name of the app | Clock |\n|---|---|---|\n| The graph in Grafana | `homework`, from `prometheus.yml` | Your own |\n| The file of Docker on the server | 1c73f0e27b5b... | UTC |\n| The text of the line | no name | UTC |\n\nOn the evening of David, 17:15 in the graph was 16:15 in the log. To change UTC into your time, add the difference of your time zone. `date` prints your clock, and `date -u` prints the world time.\n\nThree things to know about the difference:\n\n- It changes in many countries two times a year. Paris is one hour ahead of UTC in winter, and two hours in summer.\n- It can be half an hour too: India is five and a half hours ahead.\n- UTC never jumps. This is why a program writes it. With a local clock, one hour comes two times in autumn, and nobody can put these lines into order.\n\nOn a Linux server, Docker keeps the lines in `/var/lib/docker/containers`, one folder and one file for each container. On a Mac, this folder is inside the small Linux computer of Docker. You see it only through Docker.\n\nA line about one event is a log line. Here it is JSON: names with their values. A good line for a request has the time, the page, the result, how long it took, and the text of an error. It never has a password or a key.",
+   "body": "Before you add a new program, compare the two names and the two clocks that you have already. These two commands show them:\n\n```text\n$ docker compose ps --format '{{.ID}} {{.Service}}'\n...\n1c73f0e27b5b homework\n$ docker compose logs -t --no-log-prefix --tail 2 homework\n2026-12-28T09:13:30.525491212Z {... \"status\": 201, \"ms\": 1, \"student\" ...\n2026-12-28T09:13:31.523552671Z {... \"status\": 201, \"ms\": 0, \"student\" ...\n```\n\nThe option `-t` puts the time of Docker in front of each line. It ends with `Z`, and so does the time that the program wrote. `Z` means UTC, the world time.\n\n| Where you look | Name of the app | Clock |\n|---|---|---|\n| The graph in Grafana | `homework`, from `prometheus.yml` | Your own |\n| The file of Docker on the server | 1c73f0e27b5b... | UTC |\n| The text of the line | no name | UTC |\n\nOn the evening of David, 17:15 in the graph was 16:15 in the log. To change UTC into your time, add the difference of your time zone. `date` prints your clock, and `date -u` prints the world time.\n\nThree things to know about the difference:\n\n- It changes in many countries two times a year. Paris is one hour ahead of UTC in winter, and two hours in summer.\n- It can be half an hour too: India is five and a half hours ahead.\n- UTC never jumps. This is why a program writes it. With a local clock, one hour comes two times in autumn, and nobody can put these lines into order.\n\nOn a Linux server, Docker keeps the lines in `/var/lib/docker/containers`, one folder and one file for each container. On a Mac, this folder is inside the small Linux computer of Docker. You see it only through Docker.\n\nA line about one event is a log line. Here it is JSON: names with their values. A good line for a request has the time, the page, the result, how long it took, and the text of an error. It never has a password or a key.",
    "q": "Why does nobody find the line?",
    "refs": [
     {
@@ -117,7 +117,7 @@
     17
    ],
    "still": "15.96",
-   "body": "Bring the lines to Loki with two small files: one for the containers, and one for Alloy, the collector.\n\n`docker compose` can read two files. The second one adds to the first:\n\n```text\n$ docker compose -f compose.yaml \\\n  -f compose.loki.yaml up -d --wait\n Container campus-logs-alloy-1 Healthy\n$ curl localhost:3100/ready\nready\n```\n\nJust after the start, the last command can say `Ingester not ready: waiting for 15s after being ready`. Wait, and ask again.\n\nThe file of Alloy has four blocks. Each one gives its result to the next one:\n\n| Block | Its job |\n|---|---|\n| `discovery.docker` | Ask Docker which containers of this project run |\n| `discovery.relabel` | Make our label from what Docker knows |\n| `loki.source.docker` | Read each new line of these containers |\n| `loki.write` | Send the lines to the address of Loki |\n\nThis is the second block, where the name comes from:\n\n```text loki/config.alloy\ndiscovery.relabel \"campus\" {\n  targets = discovery.docker.campus.targets\n  rule {\n    source_labels = [\n      \"__meta_docker_container_label_com_docker_compose_service\",\n    ]\n    target_label = \"service\"\n  }\n}\n```\n\n`source_labels` is the name that Compose wrote on the container. `target_label` is our word. In `prometheus.yml` stands the same word: `labels: {service: homework}`. If one side says `app` and the other one `service`, nothing breaks. But then a person must translate again.\n\nGrafana needs the address, as for each data source:\n\n```yaml grafana/loki.yaml:7\napiVersion: 1\n\ndatasources:\n  - name: Loki\n    type: loki\n    uid: loki\n    url: http://loki:3100\n```\n\nWhat happens when a part stops?\n\n| Stopped | What the students feel | What you lose |\n|---|---|---|\n| Alloy | Nothing | Nothing at first. Docker keeps the lines, and Alloy goes on where it stopped |\n| Alloy, and then you delete a container | Nothing | The lines that Alloy did not read |\n| Loki | Nothing | Alloy tries again for some minutes. After that, it gives up on these lines |\n\n**Take care with one line of `compose.loki.yaml`:** `/var/run/docker.sock` is the door of Docker. Who can use this door can start each container, and so has all rights on the computer. The `:ro` behind it does not change this. So give it only to a program that you trust, and never open the port of Alloy to the internet.",
+   "body": "Bring the lines to Loki with two small files: one for the containers, and one for Alloy, the collector.\n\n`docker compose` can read two files. The second one adds to the first:\n\n```text\n$ docker compose -f compose.yaml \\\n  -f compose.loki.yaml up -d --wait\n...\n Container campus-logs-alloy-1 Healthy\n$ curl localhost:3100/ready\nready\n```\n\nJust after the start, the last command can say `Ingester not ready: waiting for 15s after being ready`. Wait, and ask again.\n\nThe file of Alloy has four blocks. Each one gives its result to the next one:\n\n| Block | Its job |\n|---|---|\n| `discovery.docker` | Ask Docker which containers of this project run |\n| `discovery.relabel` | Make our label from what Docker knows |\n| `loki.source.docker` | Read each new line of these containers |\n| `loki.write` | Send the lines to the address of Loki |\n\nThis is the second block, where the name comes from:\n\n```text loki/config.alloy\ndiscovery.relabel \"campus\" {\n  targets = discovery.docker.campus.targets\n  rule {\n    source_labels = [\n      \"__meta_docker_container_label_com_docker_compose_service\",\n    ]\n    target_label = \"service\"\n  }\n}\n```\n\n`source_labels` is the name that Compose wrote on the container. The long word ends with `compose_service`. `target_label` is our word. In `prometheus.yml` stands the same word: `labels: {service: homework}`. If one side says `app` and the other one `service`, nothing breaks. But then a person must translate again.\n\nGrafana needs the address, as for each data source:\n\n```yaml grafana/loki.yaml:7\napiVersion: 1\n\ndatasources:\n  - name: Loki\n    type: loki\n    uid: loki\n    url: http://loki:3100\n```\n\nWhat happens when a part stops?\n\n| Stopped | What the students feel | What you lose |\n|---|---|---|\n| Alloy | Nothing | Nothing at first. Docker keeps the lines, and Alloy goes on where it stopped |\n| Alloy, and then you delete a container | Nothing | The lines that Alloy did not read |\n| Loki | Nothing | Alloy tries again for some minutes. After that, it gives up on these lines |\n\n**Take care with one line of `compose.loki.yaml`:** `/var/run/docker.sock` is the door of Docker. Who can use this door can start each container, and so has all rights on the computer. The `:ro` behind it does not change this. So give it only to a program that you trust, and never open the port of Alloy to the internet.",
    "q": "How do the lines come to Loki, with the right name?",
    "refs": [
     {
@@ -227,7 +227,7 @@
     27
    ],
    "still": "27.96",
-   "body": "Count log lines only for a reason that no counter knows. Then make the count an alarm.\n\n```text\n$ python3 look.py 'sum(count_over_time(\n  {service=\"homework\"} |= \"ConnectionError\" [1m]))'\n54\nLoki read 60 lines in 0.00 seconds\n```\n\nThe answer is about 54. `count_over_time` counts the lines of a window, here one minute. `sum` adds all streams together.\n\nIn Grafana, an alert rule has two boxes: a question, and a limit for its answer. This is the first rule in `grafana/alarm.yaml`, with only its important lines:\n\n```yaml grafana/alarm.yaml\ntitle: StoreAway\nexpr: sum(count_over_time(\n  {service=\"homework\"} |= \"ConnectionError\" [1m]))\ntype: threshold\nevaluator: {type: gt, params: [5]}   # more than 5\nfor: 1m\nnoDataState: OK\n```\n\n| Line | Reason |\n|---|---|\n| `params: [5]` | One or two failures can be a short break. A stopped store makes about 54 in a minute |\n| `for: 1m` | A slow new start does not call a person |\n| `noDataState: OK` | No such line is good news |\n\nThe rule is asked every 10 seconds. Grafana takes only times that you can divide by 10. With 15 seconds, it did not start in our test.\n\nWhat must happen when the answer is empty? You choose it for each rule:\n\n| `noDataState` | Take it when |\n|---|---|\n| `OK` | The question looks for bad lines |\n| `Alerting` | The question counts all lines, and silence is bad |\n| `NoData` | You want a message of its own for this. This is the normal value |\n\nSo the second rule, `NoLines`, counts all lines of `homework` in two minutes, and it has `Alerting`. The lab shows both. The messages come to a script that plays a phone:\n\n```text\n$ docker logs campus-logs-messages-1\nthe phone waits for messages\nFIRING StoreAway: Students cannot hand in: no connection to the store\nRESOLVED StoreAway: Students cannot hand in: no connection to the store\nFIRING NoLines: No log lines from homework. Does Alloy run?\n```\n\n`RESOLVED` repeats the text of the alarm, but it means: this is over.\n\nA contact point is the place for messages: an email address, a chat, or the address of a program. It is the same idea as the [receiver of Alertmanager](#d52). A notification policy says which alarm goes to which contact point. Here, all go to `phone`.\n\nWhich program gets which alarm? Keep the alarms on numbers in Prometheus, because they also ring when Grafana is stopped. Put the alarms on log lines into Grafana. Never make the same alarm in both.",
+   "body": "Count log lines only for a reason that no counter knows. Then make the count an alarm.\n\n```text\n$ python3 look.py 'sum(count_over_time(\n  {service=\"homework\"} |= \"ConnectionError\" [1m]))'\n54\nLoki read 60 lines in 0.00 seconds\n```\n\nThis was asked while the store was stopped, and the answer is about 54. With the store back, it falls to `no answer` after a minute. `count_over_time` counts the lines of a window, here one minute. `sum` adds all streams together.\n\nIn Grafana, an alert rule has two boxes: a question, and a limit for its answer. This is the first rule in `grafana/alarm.yaml`, with only its important lines:\n\n```yaml grafana/alarm.yaml\ntitle: StoreAway\nexpr: sum(count_over_time(\n  {service=\"homework\"}\n    |= \"ConnectionError\" [1m]))\ntype: threshold\nevaluator: {type: gt, params: [5]}\nfor: 1m\nnoDataState: OK\n```\n\n| Line | Reason |\n|---|---|\n| `gt`, `[5]` | `gt` is \"greater than\": more than 5. One or two failures can be a short break. A stopped store makes about 54 in a minute |\n| `for: 1m` | A break that ends in less than a minute does not call a person |\n| `noDataState: OK` | No such line is good news |\n\nThe rule is asked every 10 seconds. Grafana takes only times that you can divide by 10. With 15 seconds, it did not start in our test.\n\nWhat must happen when the answer is empty? You choose it for each rule:\n\n| `noDataState` | Take it when |\n|---|---|\n| `OK` | The question looks for bad lines |\n| `Alerting` | The question counts all lines, and silence is bad |\n| `NoData` | You want a message of its own for this. This is the normal value |\n\nSo the second rule, `NoLines`, counts all lines of `homework` in two minutes, and it has `Alerting`. The lab shows both. The messages come to a script that plays a phone:\n\n```text\n$ docker logs campus-logs-messages-1\nthe phone waits for messages\nFIRING StoreAway: Students cannot hand in: no connection to the store\nRESOLVED StoreAway: Students cannot hand in: no connection to the store\nFIRING NoLines: No log lines from homework. Does Alloy run?\n```\n\n`RESOLVED` repeats the text of the alarm, but it means: this is over.\n\nA contact point is the place for messages: an email address, a chat, or the address of a program. It is the same idea as the [receiver of Alertmanager](#d52). A notification policy says which alarm goes to which contact point. Here, all go to `phone`.\n\nWhich program gets which alarm? Keep the alarms on numbers in Prometheus, because they also ring when Grafana is stopped. Put the alarms on log lines into Grafana. Never make the same alarm in both.",
    "q": "How do log lines call a person?",
    "refs": [
     {
@@ -267,7 +267,7 @@
     32
    ],
    "still": "28.96",
-   "body": "Choose the tool by the question that people ask most. Loki reads the lines at the time of the question. Another kind of tool writes a list of all words when a line comes.\n\nOne day of the campus has 864,000 lines, invented by a script. One of them has the number of a lost parcel. With no service and no hour, Loki must read all of them:\n\n```text\n$ python3 look.py --since 50h --until 23h \\\n  '{day=\"example\"} |= \"8841\"'\n19:41:49 {... \"status\": 200, \"ms\": 79, \"parcel\": \"8841\"}\nLoki read 864,000 lines in 0.15 seconds\n```\n\nWith the service `homework` and one hour, the same search read only 6,810 lines. This hour has 3,600 lines. Loki always opens full packs, so it also reads some lines before and after the hour. The times are from our test computer, a fast laptop.\n\n| Your question | Take |\n|---|---|\n| Why did this app fail at 17:15? | Loki: you know the app and the time |\n| Which app wrote this number, at any time? | A list of all words, for example Elasticsearch |\n| How many, how fast, since when? | Prometheus |\n| What did my one container say just now? | `docker compose logs --since 10m` |\n\nThe second kind has its price in memory and disk each day, also on days when nobody asks. The lesson [All logs in one place](#d55) builds it, and shows its list.\n\nIf you take Loki, decide three things on the first day:\n\n- The labels: the same words as in Prometheus.\n- The end date: the lab deletes lines after 7 days (`retention_period: 168h`). With no such line, Loki keeps them until the disk is full.\n- Who can read: log lines show what people did. The lab has no sign-in, because its ports answer only on your own computer.",
+   "body": "Choose the tool by the question that people ask most. Loki reads the lines at the time of the question. Another kind of tool writes a list of all words when a line comes.\n\nOne day of the campus has 864,000 lines, invented by a script. They have the label `day=\"example\"`, so they never stand between the real lines. One of them has the number of a lost parcel. With no service and no hour, Loki must read all of them. The day lies between 50 and 23 hours before now, so the question names these two times:\n\n```text\n$ python3 look.py --since 50h --until 23h \\\n  '{day=\"example\"} |= \"8841\"'\n19:41:49 {... \"status\": 200, \"ms\": 79, \"parcel\": \"8841\"}\nLoki read 864,000 lines in 0.15 seconds\n```\n\nWith the service `homework` and one hour, the same search read only 6,810 lines. This hour has 3,600 lines. Loki always opens full packs, so it also reads some lines before and after the hour. The times are from our test computer, a fast laptop.\n\n| Your question | Take |\n|---|---|\n| Why did this app fail at 17:15? | Loki: you know the app and the time |\n| Which app wrote this number, at any time? | A list of all words, for example Elasticsearch |\n| How many, how fast, since when? | Prometheus |\n| What did my one container say just now? | `docker compose logs --since 10m` |\n\nThe second kind has its price in memory and disk each day, also on days when nobody asks. The lesson [All logs in one place](#d55) builds it, and shows its list.\n\nIf you take Loki, decide three things on the first day:\n\n- The labels: the same words as in Prometheus.\n- The end date: the lab deletes lines after 7 days (`retention_period: 168h`), so you can still find a fault from five days ago. With no such line, Loki keeps them until the disk is full.\n- Who can read: log lines show what people did. The lab has no sign-in, because its ports answer only on your own computer.",
    "q": "When is Loki the right tool?",
    "refs": [
     {
@@ -354,17 +354,17 @@
    },
    {
     "say": "The campus writes ten lines each second. One of them comes from `homework`.",
-    "code": "one hour, homework:   1 x 3,600 =   3,600 lines",
+    "code": "one hour, homework\n  1 x 3,600   =   3,600 lines",
     "lang": "text"
    },
    {
     "say": "Without the label, Loki reads the lines of all services in this hour.",
-    "code": "one hour, all:       10 x 3,600 =  36,000 lines",
+    "code": "one hour, all services\n  10 x 3,600  =  36,000 lines",
     "lang": "text"
    },
    {
     "say": "Without the hour, it reads the full day.",
-    "code": "one day, all:       10 x 86,400 = 864,000 lines",
+    "code": "one day, all services\n  10 x 86,400 = 864,000 lines",
     "lang": "text"
    },
    {
@@ -631,8 +631,8 @@
      -132
     ],
     "phone": [
-     -120,
-     66
+     -164,
+     -101
     ]
    },
    "app": {
@@ -651,8 +651,8 @@
      184
     ],
     "phone": [
-     94,
-     112
+     106,
+     121
     ]
    },
    "loki": {
@@ -661,8 +661,8 @@
      122
     ],
     "phone": [
-     -38,
-     14
+     -32,
+     32
     ]
    }
   },
@@ -1046,7 +1046,7 @@
       "notes": [
        [
         "loki",
-        "reads 3,600 lines",
+        "3,600 lines",
         "mint"
        ]
       ],
@@ -1136,7 +1136,7 @@
       "notes": [
        [
         "alloy",
-        "service = homework",
+        "label: homework",
         "mint"
        ]
       ],
@@ -1481,7 +1481,7 @@
     "part": 4
    },
    {
-    "title": "Two alarms that look after each other",
+    "title": "The second alarm watches the first one",
     "show": [
      "alice",
      "graf",
@@ -1721,7 +1721,7 @@
        [
         "loki",
         "864,000 lines",
-        "danger"
+        "sand"
        ]
       ],
       "links": {

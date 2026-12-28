@@ -30,7 +30,7 @@
 |---|---|---|---|
 | 1 | Two clocks that do not agree |  | 44 s |
 | 2 | What does a graph not say? |  | 47 s |
-| 3 | One app with two names |  | 42 s |
+| 3 | One app with two names |  | 44 s |
 | 4 | What is world time? |  | 43 s |
 | 5 | Three lines, and nobody finds them |  | 37 s |
 | 6 | One name and one clock |  | 34 s |
@@ -40,28 +40,28 @@
 | 10 | What is a stream? |  | 36 s |
 | 11 | What can Loki find? |  | 36 s |
 | 12 | What does this save, and what does it cost? |  | 45 s |
-| 13 | Is the number of a student a good label? |  | 44 s |
+| 13 | Is the number of a student a good label? |  | 46 s |
 | 14 | What is Alloy? |  | 37 s |
 | 15 | Where does the label come from? |  | 42 s |
 | 16 | Alice adds the two new programs |  | 35 s |
-| 17 | One page, one clock |  | 42 s |
+| 17 | One page, one clock |  | 44 s |
 | 18 | The fault again |  | 35 s |
-| 19 | First the shelf |  | 37 s |
+| 19 | First the shelf |  | 38 s |
 | 20 | Then the word |  | 39 s |
 | 21 | Read the names in the line |  | 35 s |
 | 22 | The graph and the lines side by side |  | 40 s |
 | 23 | Keep both on one page |  | 35 s |
 | 24 | A number from log lines |  | 39 s |
-| 25 | What is an alert rule in Grafana? |  | 41 s |
+| 25 | What is an alert rule in Grafana? |  | 43 s |
 | 26 | Who gets the message? |  | 39 s |
-| 27 | An empty answer has two meanings |  | 45 s |
+| 27 | An empty answer has two meanings |  | 47 s |
 | 28 | Write, keep, look |  | 31 s |
 | 29 | When is another tool better? |  | 44 s |
 | 30 | When is a simpler thing enough? |  | 28 s |
-| 31 | Dos and don’ts |  | 41 s |
+| 31 | Dos and don’ts |  | 44 s |
 | 32 | The work is handed in |  | 38 s |
 
-Total: about 20:32.
+Total: about 20:46.
 
 ### 1. Two clocks that do not agree
 
@@ -97,7 +97,7 @@ Total: about 20:32.
 3. Docker, which runs them, writes down all that they print.
 4. It keeps one file for each container. The name of the file is the number of the container.
 5. In the graph, the same program has the name homework.
-6. This name stands in the settings of Prometheus.
+6. This name stands in the settings of Prometheus, the program that keeps the numbers.
 7. The program itself knows neither of the two. So no name stands in its lines.
 8. Docker can translate: it knows which container has which number.
 9. But each new version of the app is a new container, and it has a new number.
@@ -226,8 +226,8 @@ Total: about 20:32.
 5. This is a library with a shelf for each page.
 6. The list of the shelves is as long as the text.
 7. Each stream needs a place in the memory.
-8. With six thousand students, Loki says no: too many streams.
-9. So the number stays in the line. Loki can read it there, and this comes soon.
+8. So Loki permits only five thousand. With six thousand students, it says no: too many streams.
+9. So the number stays in the line. Loki can read it there, as you will see soon.
 
 ### 14. What is Alloy?
 
@@ -272,7 +272,7 @@ Total: about 20:32.
 1. Grafana draws the graphs, and it asks Prometheus for the numbers. It can also ask Loki.
 2. For this, it needs one more data source: a name, the kind of program, and the address.
 3. And the clocks? Prometheus and Loki do not keep a clock time.
-4. They count the seconds since the year nineteen seventy.
+4. They count the seconds since the start of nineteen seventy, as most computers do.
 5. This number is the same in London and in Paris.
 6. So a point and a line of the same moment have the same number.
 7. Grafana makes a clock time from it, for the time zone of the reader.
@@ -295,7 +295,7 @@ Total: about 20:32.
 **Picture:** The terminal. Typed: python3 look.py '{service="homework"}'. At “braces” the two braces get a mark, at “shelf” the shelf homework comes small above and lights up. The answer, five lines (notes, shortened with …), and the last row “Loki read …”. At “left” the clock time at the left end of one line gets a mark: “10:15:08”; at “inside” the time in the text: “09:15:08Z”; at “letter Z” the Z gets a small note “world time”. At “LogQL” the word in blue above the question.
 
 1. Loki has a language for questions.
-2. It is called LogQL, and it has the same form as the one of Prometheus.
+2. It is called LogQL, a query language for logs, with the same form as the one of Prometheus.
 3. A question begins with the shelf, in braces: service is homework.
 4. Alice sends it with a small script, look.py. Later, the same question works in Grafana too.
 5. The answer is the newest lines of homework. All lines are here, the good ones too.
@@ -334,7 +334,7 @@ Total: about 20:32.
 2. She splits it. At the left stands the graph from Prometheus, at the right the lines from Loki.
 3. The two sides are linked, so they always show the same time. She marks the minutes of the jump.
 4. Now both sides show only these minutes, and the failed lines say: connection error.
-5. In simple words: homework looks for a computer with the name store, and finds none.
+5. In simple words: homework looks for a container with the name store, and finds none.
 6. The container of the store does not run, so nobody has this name.
 7. From the point in the graph to the reason, she needed one minute.
 
@@ -351,11 +351,11 @@ Total: about 20:32.
 
 ### 24. A number from log lines
 
-**Picture:** Five short log lines of one minute, one below the other: ok, ConnectionError, ok, ConnectionError, ok (example). At “contain” the two lines get a mark, and at “two” the number 2 comes. At “count_over_time” the question comes in the terminal: python3 look.py 'sum(count_over_time( \ {service="homework"} |= "ConnectionError" [1m]))'; its parts get a mark at their words: the shelf, the text, one minute. At “fifty-four” the answer 54. At “three reasons” three cards side by side: “503”, and under it “store away”, “disk full”, “fault in the code”; the graph sees only 503. At the last sentence a sheet with a tip: “A counter in the program is cheaper”.
+**Picture:** Five short log lines of one minute, one below the other: ok, ConnectionError, ok, ConnectionError, ok (example). At “contain” the two lines get a mark, and at “two” the number 2 comes. At “count_over_time” the question comes in the terminal: python3 look.py 'sum(count_over_time( \ {service="homework"} |= "ConnectionError" [1m]))'; its parts get a mark at their words: the shelf, the text, one minute. The title of the terminal says “While the store was away”, because step 23 started the store again. At “fifty-four” the answer 54. At “three reasons” three cards side by side: “503”, and under it “store away”, “disk full”, “fault in the code”; the graph sees only 503. At the last sentence a sheet with a tip: “A counter in the program is cheaper”.
 
 1. Nobody looks at a page all evening. So Alice wants an alarm, and an alarm needs a number.
 2. Take five lines of one minute. Two of them contain the word ConnectionError. So the number is two.
-3. LogQL can count in this way: count over time, for one minute. Now the answer is fifty-four.
+3. LogQL has count over time, here for one minute. While the store was away, it gave fifty-four.
 4. Why count lines, when Prometheus already counts the failed requests?
 5. Prometheus knows only that they failed.
 6. The lines know the reason, so the message can say what to repair.
@@ -372,7 +372,7 @@ Total: about 20:32.
 4. The query counts the lines with ConnectionError in one minute. The limit is five. Why five?
 5. One or two can come from a short break, and nobody must get up for this.
 6. A dead store makes about fifty.
-7. And the number must stay over the limit for one minute.
+7. And the number must stay over the limit for one minute, because a break can end by itself.
 8. Each limit has two costs.
 9. Four failed students give no call, and a slow new start can call for nothing.
 
@@ -399,8 +399,8 @@ Total: about 20:32.
 4. But now she stops Alloy. No new line comes to Loki, so the answer is empty too.
 5. This time it is no good news. The store can be dead, and nobody knows it.
 6. So she adds a second rule. It counts all lines of homework, good or bad.
-7. If none came in two minutes, it rings.
-8. She waits, and the message comes: no log lines. The two rules look after each other.
+7. Homework writes sixty lines in a minute. If none came in two, it rings.
+8. She waits, and the message comes: no log lines. So the second rule watches over the first one.
 9. This is right only for an app that always has visitors. At night, silence can be normal.
 
 ### 28. Write, keep, look
@@ -446,7 +446,7 @@ Total: about 20:32.
 1. Do this: use the same label for the graph and for the log, because then nobody must translate.
 2. Do this: let each program write world time, because this clock never goes back.
 3. Do this: give the lines an end date, because each disk gets full.
-4. Here, Loki deletes them after seven days.
+4. Here, Loki deletes them after seven days, so a fault of this week is still there.
 5. Do not do this: put a student or an order into a label. Each one makes a new stream.
 6. Do not do this: write a password into a log line. Everybody who can search can read it.
 7. Do not do this: trust an alarm that never rang.

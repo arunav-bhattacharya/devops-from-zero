@@ -17,8 +17,8 @@ LOG = (ROOT / "brief/runs/d54/film.log").read_text().split("\n")
 SHORT = 73
 
 
-def out(cmd, shown=None, n=1, keep=None, cut=None):
-    """The n-th time that this command stands in the log, with its output. shown: the command as the page breaks it. keep: only the lines with this text. cut: the length of a line."""
+def out(cmd, shown=None, n=1, keep=None, cut=None, raw=0):
+    """The n-th time that this command stands in the log, with its output. shown: the command as the page breaks it. keep: only the lines with this text, after a line `...`. cut: the length of a line."""
     at, k = 0, cmd.count("\n") + 1
     for i in range(len(LOG)):
         if "\n".join(LOG[i:i + k]) == "$ " + cmd:
@@ -28,7 +28,7 @@ def out(cmd, shown=None, n=1, keep=None, cut=None):
                 while j < len(LOG) and not LOG[j].startswith(("$ ", "## ", "clock ")): j += 1
                 R = [x.rstrip() for x in LOG[i + k:j] if x.strip() and (not keep or keep in x)]
                 R = [re.sub(r'\{"time": .*?"path": "[^"]*", ', "{... ", x) for x in R] if cut == SHORT else R      # the time and the page stand in the line, but the page is too narrow for them
-                return "\n".join(["$ " + (shown or cmd)] + [x if not cut or len(x) <= cut else x[:cut - 4].rstrip() + " ..." for x in R])
+                return "\n".join(["$ " + (shown or cmd)] + (["..."] if keep and not raw else []) + [x if not cut or len(x) <= cut else x[:cut - 4].rstrip() + " ..." for x in R])
     raise SystemExit(f"not in film.log ({n}): {cmd}")
 
 
@@ -114,7 +114,7 @@ This is the second block, where the name comes from:
 """ + re.search(r'discovery\.relabel "campus" \{.*?\n\}', code("loki/config.alloy"), re.S)[0] + """
 ```
 
-`source_labels` is the name that Compose wrote on the container. `target_label` is our word. In `prometheus.yml` stands the same word: `labels: {service: homework}`. If one side says `app` and the other one `service`, nothing breaks. But then a person must translate again.
+`source_labels` is the name that Compose wrote on the container. The long word ends with `compose_service`. `target_label` is our word. In `prometheus.yml` stands the same word: `labels: {service: homework}`. If one side says `app` and the other one `service`, nothing breaks. But then a person must translate again.
 
 Grafana needs the address, as for each data source:
 
@@ -194,24 +194,25 @@ S5 = """Count log lines only for a reason that no counter knows. Then make the c
 
 """ + term(out(f"python3 look.py '{COUNT}'", f"python3 look.py 'sum(count_over_time(\n  {H} |= \"ConnectionError\" [1m]))'")) + """
 
-The answer is about 54. `count_over_time` counts the lines of a window, here one minute. `sum` adds all streams together.
+This was asked while the store was stopped, and the answer is about 54. With the store back, it falls to `no answer` after a minute. `count_over_time` counts the lines of a window, here one minute. `sum` adds all streams together.
 
 In Grafana, an alert rule has two boxes: a question, and a limit for its answer. This is the first rule in `grafana/alarm.yaml`, with only its important lines:
 
 ```yaml grafana/alarm.yaml
 title: StoreAway
 expr: sum(count_over_time(
-  {service="homework"} |= "ConnectionError" [1m]))
+  {service="homework"}
+    |= "ConnectionError" [1m]))
 type: threshold
-evaluator: {type: gt, params: [5]}   # more than 5
+evaluator: {type: gt, params: [5]}
 for: 1m
 noDataState: OK
 ```
 
 | Line | Reason |
 |---|---|
-| `params: [5]` | One or two failures can be a short break. A stopped store makes about 54 in a minute |
-| `for: 1m` | A slow new start does not call a person |
+| `gt`, `[5]` | `gt` is "greater than": more than 5. One or two failures can be a short break. A stopped store makes about 54 in a minute |
+| `for: 1m` | A break that ends in less than a minute does not call a person |
 | `noDataState: OK` | No such line is good news |
 
 The rule is asked every 10 seconds. Grafana takes only times that you can divide by 10. With 15 seconds, it did not start in our test.
@@ -236,7 +237,7 @@ Which program gets which alarm? Keep the alarms on numbers in Prometheus, becaus
 
 S6 = """Choose the tool by the question that people ask most. Loki reads the lines at the time of the question. Another kind of tool writes a list of all words when a line comes.
 
-One day of the campus has 864,000 lines, invented by a script. One of them has the number of a lost parcel. With no service and no hour, Loki must read all of them:
+One day of the campus has 864,000 lines, invented by a script. They have the label `day="example"`, so they never stand between the real lines. One of them has the number of a lost parcel. With no service and no hour, Loki must read all of them. The day lies between 50 and 23 hours before now, so the question names these two times:
 
 """ + term(out("python3 look.py --since 50h --until 23h '{day=\"example\"} |= \"8841\"'", "python3 look.py --since 50h --until 23h \\\n  '{day=\"example\"} |= \"8841\"'", n=2, cut=SHORT)) + """
 
@@ -254,7 +255,7 @@ The second kind has its price in memory and disk each day, also on days when nob
 If you take Loki, decide three things on the first day:
 
 - The labels: the same words as in Prometheus.
-- The end date: the lab deletes lines after 7 days (`retention_period: 168h`). With no such line, Loki keeps them until the disk is full.
+- The end date: the lab deletes lines after 7 days (`retention_period: 168h`), so you can still find a fault from five days ago. With no such line, Loki keeps them until the disk is full.
 - Who can read: log lines show what people did. The lab has no sign-in, because its ports answer only on your own computer."""
 
 
@@ -357,9 +358,9 @@ L = {
         "title": "How many lines does Loki read?",
         "steps": [
             {"say": "Alice knows that `homework` failed between 10:00 and 11:00. How much must Loki read, and how much with no label?"},
-            {"say": "The campus writes ten lines each second. One of them comes from `homework`.", "code": "one hour, homework:   1 x 3,600 =   3,600 lines", "lang": "text"},
-            {"say": "Without the label, Loki reads the lines of all services in this hour.", "code": "one hour, all:       10 x 3,600 =  36,000 lines", "lang": "text"},
-            {"say": "Without the hour, it reads the full day.", "code": "one day, all:       10 x 86,400 = 864,000 lines", "lang": "text"},
+            {"say": "The campus writes ten lines each second. One of them comes from `homework`.", "code": "one hour, homework\n  1 x 3,600   =   3,600 lines", "lang": "text"},
+            {"say": "Without the label, Loki reads the lines of all services in this hour.", "code": "one hour, all services\n  10 x 3,600  =  36,000 lines", "lang": "text"},
+            {"say": "Without the hour, it reads the full day.", "code": "one day, all services\n  10 x 86,400 = 864,000 lines", "lang": "text"},
             {"say": "The label makes the work 10 times smaller, and the hour 24 times. Together this is 240 times. Both cost nothing to write."}]},
     "lab": {
         "title": "Show a colleague what a bad label costs", "minutes": 15,
@@ -441,7 +442,7 @@ try:
 except FileNotFoundError:
     print("no stage yet")
 
-ID = said("docker compose ps --format '{{.ID}} {{.Service}}'", keep="homework").split()[0]
+ID = said("docker compose ps --format '{{.ID}} {{.Service}}'", keep="homework", raw=1).split()[0]
 one = re.search(r"Loki read ([\d,]+) lines in ([\d.]+) seconds", said("python3 look.py --since 30h --until 29h '{day=\"example\", service=\"homework\"} |= \"8841\"'"))
 VALUES = {"ID": ID, "SMALL": f"With the service `homework` and one hour, the same search read only {one[1]} lines. This hour has 3,600 lines. Loki always opens full packs, so it also reads some lines before and after the hour. The times are from our test computer, a fast laptop."}
 t = json.dumps(L, indent=1, ensure_ascii=False)

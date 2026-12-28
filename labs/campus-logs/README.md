@@ -17,7 +17,7 @@ Three small services of a university site, a script that plays the students, Pro
 | `make_day.py` | Brings an invented day with 864,000 lines to Loki |
 | `wrong_label.py` | Shows what the number of a student costs as a label |
 
-You need Docker and Python 3. All images need about 2.5 GB on the disk, and the containers need about 1 GB of memory.
+You need Docker and Python 3. All images need about 3 GB on the disk, and the containers need about 1 GB of memory.
 
 ## Start and stop
 

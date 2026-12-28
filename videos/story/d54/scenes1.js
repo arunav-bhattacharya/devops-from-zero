@@ -29,7 +29,7 @@
   // step 3: the number of the container and the name in the graph
   S[3] = function () {
     var s = '', cx = [112, 344, 640], cw = [212, 276, 168], i, id = ['c03f…', '7b96c1d0e2f4…', 'a81e…'], fw = 196;
-    s += p('<g transform="translate(96 104)">' + k.rack(728, 200, '', 'Server') + '</g>', { on: 1, now: ['2@server'], wait: 0 }) + p(big(1010, 250, '?', 170, A.CLAY), { on: 0, off: '5@graph' }) + p(big(460, 480, 'Why was it hard to find?', 50) + big(460, 556, '1. The name', 56, '#1F4C9A'), { on: 0, off: '3@docker', now: [] });
+    s += p('<g transform="translate(96 104)">' + k.rack(728, 200, '', 'Server') + '</g>', { on: 1, now: ['2@server'], wait: 0 }) + p(big(1010, 250, '?', 170, '#5F7FA8'), { on: 0, off: '5@graph' }) + p(big(460, 480, 'Why was it hard to find?', 50) + big(460, 556, '1. The name', 56, '#1F4C9A'), { on: 0, off: '3@docker', now: [] });
     var C = [[122, 196], [336, 248], [602, 196]];
     C.forEach(function (c, i) { s += i === 1 ? A.box(0, 'program', c[0], 164, c[1], 114, { on: 2, off: '9@new', now: ['2@container', '7@program'], wait: '@container' }, { fs: 26 }) : A.box(0, 'program', c[0], 164, c[1], 114, { on: 2, wait: '@container' }, { fs: 24, c: '#7E93B0' }); });
     s += A.box(0, 'new version', 336, 164, 248, 114, { on: 9, now: ['9@new'], wait: '@new' }, { fs: 26, state: 'new' });

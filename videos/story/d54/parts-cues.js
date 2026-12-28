@@ -28,5 +28,5 @@ KIT.cues = {"2": [[6, "error", "bad", "no connection to the store", 0], [7, "lin
  "28": [[2, "adds", "look", "+ 1", 0], [6, "same", "good", "homework, 17:15", 0]],
  "29": [[2, "no", "bad", "no label helps", 0], [4, "less", "look", "Loki read 864,000 lines in 0.15 seconds", 0], [6, "list", "look", "a list of all words", 0], [8, "elasticsearch", "look", "Elasticsearch", 0]],
  "30": [[3, "no", "good", "no new program", 0], [6, "nothing", "good", "one name for each app: it costs nothing", 0]],
- "31": [[4, "seven", "look", "Each disk gets full. Here: 7 days", 0], [8, "wait", "look", "Stop something, wait for the message", 0]],
- "32": [[3, "no", "bad", "17:15:06  no connection to the store", 0], [5, "handed", "good", "handed in", 0], [8, "clocks", "look", "the two clocks", 0]]};
+ "31": [[4, "seven", "look", "Here: 7 days", 0], [8, "wait", "look", "Stop something, wait for the message", 0]],
+ "32": [[3, "no", "bad", "17:15:04  no connection to the store", 0], [5, "handed", "good", "handed in", 0], [8, "clocks", "look", "the two clocks", 0]]};

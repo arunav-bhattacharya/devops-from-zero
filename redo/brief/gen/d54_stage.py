@@ -24,10 +24,10 @@ LINKS = {"look": ["alice", "graf", "both"], "askp": ["graf", "prom", "both"], "a
 SLOTS = {
     "alice": {"wide": [-318, 142], "phone": [20, -226]},
     "graf": {"wide": [-196, -112], "phone": [-132, -170]},
-    "prom": {"wide": [84, -132], "phone": [-120, 66]},
+    "prom": {"wide": [84, -132], "phone": [-164, -101]},
     "app": {"wide": [196, 122], "phone": [-20, 192]},
-    "alloy": {"wide": [46, 184], "phone": [94, 112]},
-    "loki": {"wide": [-104, 122], "phone": [-38, 14]},
+    "alloy": {"wide": [46, 184], "phone": [106, 121]},
+    "loki": {"wide": [-104, 122], "phone": [-32, 32]},
 }
 LOOK, SEE = ("look", "req"), ("look", "back", 1600, "back")
 ASKP, GETP, ASKL, GETL = ("askp", "req"), ("askp", "back", 800, "back"), ("askl", "req"), ("askl", "back", 800, "back")
@@ -62,13 +62,13 @@ STEPS = [
         beat("Loki keeps all lines with the same labels together, as one stream.", None, ["loki"], [PUSH], [("loki", "3 streams", "violet")]),
         beat("Its list has only the labels, and no words from the lines.", None, ["loki"], [], [("loki", "list: 3 rows", "violet")]),
         beat("A question names the label, so Loki takes one stream of three.", None, ["graf"], [ASKL], [("graf", "homework, 1 hour", "sand")]),
-        beat("Then it needs only 3,600 lines, and not 36,000.", "Then it needs only three thousand six hundred lines, and not thirty-six thousand.", ["loki"], [("askl", "back", 0, "back")], [("loki", "reads 3,600 lines", "mint")]),
+        beat("Then it needs only 3,600 lines, and not 36,000.", "Then it needs only three thousand six hundred lines, and not thirty-six thousand.", ["loki"], [("askl", "back", 0, "back")], [("loki", "3,600 lines", "mint")]),
     ], ("insight", "Key idea", "The label finds. The text is read.")),
 
     step("Alloy brings the lines and puts the label on", [
         beat("The app only prints its lines, and it does not know Loki.", None, ["app"], [], [("app", "prints a line", "sand")]),
         beat("Alloy asks Docker for the containers and reads each new line.", None, ["alloy"], [LINE], [("alloy", "reads the line", "violet")]),
-        beat("It takes the name that Compose wrote, and makes the label service.", None, ["alloy"], [], [("alloy", "service = homework", "mint")]),
+        beat("It takes the name that Compose wrote, and makes the label service.", None, ["alloy"], [], [("alloy", "label: homework", "mint")]),
         beat("The line goes to Loki, with the same label as in Prometheus.", None, ["loki"], [("push", "msg")], [("loki", "homework", "mint"), ("prom", "homework", "mint")]),
     ], ("tip", "Do this", "Use one word for the label on both sides.")),
 
@@ -86,7 +86,7 @@ STEPS = [
         beat("Below the jump stands the reason: no connection to the store.", None, ["alice"], [("look", "back", 0, "back")], [("alice", "the store is stopped", "mint")]),
     ], ("insight", "Key idea", "One label and one moment join the two sides.")),
 
-    step("Two alarms that look after each other", [
+    step("The second alarm watches the first one", [
         beat("Grafana counts the lines with ConnectionError, every ten seconds.", None, ["graf"], [ASKL, GETL], [("graf", "more than 5: ring", "violet")]),
         beat("The store stops, the count goes to 54, and Alice gets a message.", "The store stops, the count goes to fifty-four, and Alice gets a message.", ["alice"], [("look", "back")], [("alice", "StoreAway", "danger")]),
         beat("Later Alloy stops, and no line comes to Loki.", None, ["alloy"], [], [("alloy", "stopped", "danger"), ("loki", "no new lines", "danger"), ("graf", "count: no answer", "sand")]),
@@ -96,7 +96,7 @@ STEPS = [
     step("Known app, known time: Loki. One rare word: another tool", [
         beat("Alice asks for one hour of homework, and this is 3,600 lines.", "Alice asks for one hour of homework, and this is three thousand six hundred lines.", ["loki"], [ASKL, GETL], [("loki", "3,600 lines", "mint")]),
         beat("Then she looks for a parcel number, with no service and no hour.", None, ["alice"], [LOOK], [("alice", "8841 ?", "sand")]),
-        beat("Loki must read the full day: 864,000 lines.", "Loki must read the full day: eight hundred and sixty-four thousand lines.", ["loki"], [ASKL, GETL], [("loki", "864,000 lines", "danger")]),
+        beat("Loki must read the full day: 864,000 lines.", "Loki must read the full day: eight hundred and sixty-four thousand lines.", ["loki"], [ASKL, GETL], [("loki", "864,000 lines", "sand")]),
         beat("If people ask this all day, take a tool with a list of words.", None, ["graf"], [], [("graf", "choose by the question", "violet")]),
     ], ("tip", "Do this", "Compare two names today: graph and log.")),
 ]
