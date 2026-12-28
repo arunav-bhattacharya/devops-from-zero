@@ -82,7 +82,8 @@ SLO for the payments of the bookshop
 Request:  each POST to /pay
 Good:     the status is below 500
 Target:   99.9 percent in 30 days
-Budget:   0.1 percent. When it is empty, we repair before we add features.
+Budget:   0.1 percent
+Rule:     budget empty: repair first
 ```
 
 The error budget is 100 percent minus the target. This small script calculates it, and part 5 uses it for the burn rate:
@@ -110,8 +111,8 @@ An SLA is a different thing: a contract with a customer, which says what you pay
 S4 = """Divide the share that fails now by the budget. The result is the burn rate:
 
 ```text
-burn rate = failed share / error budget
-2% / 0.1% = 20
+burn rate = failed share / budget
+20        = 2%           / 0.1%
 ```
 
 A burn rate of 1 uses the budget in exactly the time of the SLO. For 99.9 percent in 30 days:
@@ -145,11 +146,14 @@ Each page has a note. Keep it short, and write the command into it:
 
 ```text
 Customers cannot pay
-What it means:   payments fail, and the budget is empty in hours
-Look first:      docker compose ps -a        is the store redis there?
-Repair:          docker compose start --wait redis
-                 Then pay one time.
-No success after 15 minutes:  call Leo
+What it means:
+  payments fail, the budget goes fast
+Look first: does the store redis run?
+  docker compose ps -a
+Repair, and then pay one time:
+  docker compose start --wait redis
+No success after 15 minutes:
+  call Leo
 ```
 
 Tools such as Prometheus calculate the burn rate all the time and send the page. The lesson [Alarms with Prometheus and Alertmanager](#d52) writes these rules."""
@@ -297,7 +301,7 @@ L = {
              "code": "1 / 60 = 1.7%", "lang": "text"},
             {"say": "1.7 is more than 1.44, so the rule is true in the first minute. This is correct when each minute has the same number of payments."},
             {"say": "The other window, 5 minutes, is also above the value: one minute of five is 20 percent."},
-            {"say": "A tool also needs about a minute to count and to send. So the 02:12 of the story is possible, and Frida has the full budget of 43 minutes in front of her."}]},
+            {"say": "A tool also needs about a minute to count and to send. So the 02:12 of the story is possible, and Frida has still about 41 of the 43 minutes of the budget."}]},
     "lab": {
         "title": "An SLO for the speed of the shop", "minutes": 20,
         "files": ["labs/bookshop-watch/app.py", "labs/bookshop-watch/error_budget.py"],

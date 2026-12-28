@@ -136,7 +136,7 @@ STEPS = [
         beat("A small shop needs only one check from outside in each minute.", None,
              ["cust"], [PAY, GOOD], [("cust", "one check", "sand")]),
         beat("The store stops, but the front page is still good.", None,
-             ["post"], [PAY, GOOD], [("redis", "stopped", "danger"), ("cust", "front page: good", "danger")]),
+             ["post"], [PAY, GOOD], [("redis", "stopped", "danger"), ("cust", "front page: good", "sand")]),
         beat("So the check asks for the page with the orders, which needs the store.", None,
              ["redis"], [PAY, ("redis", "back", 900), ("cust", "kill", 2000, "back")], [("cust", "orders: 503", "mint")]),
         beat("With many customers, use the SLO: then one alarm in the night is the right one.", None,

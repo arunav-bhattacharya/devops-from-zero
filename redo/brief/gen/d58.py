@@ -154,7 +154,7 @@ outlier_detection:
 
 A try that ends at the time limit counts as a failure too. The real break is a little longer than 30 seconds, because Envoy looks at the list only every 5 seconds. The break also grows: its base is 30 seconds, then 60, then 90.
 
-The line `max_ejection_percent` is important in a small cluster. The normal value is 10 percent, and 10 percent of two copies is less than one copy. Without this line, Envoy took no copy out: 9 of 10 requests waited for one second.
+The line `max_ejection_percent` is important in a small cluster. The normal value is 10 percent, and 10 percent of two copies is less than one copy. Without this line, Envoy took no copy out: 9 of 10 requests waited for one second. It is not each second request, because each retry takes the turn of copy A. So the next request goes to copy B again.
 
 An active health check is the other way: Envoy asks a page such as `/health` again and again. Here it does damage. When the page says `ok`, Envoy puts the copy back into the list. We measured it with copy B sick all the time:
 
@@ -285,10 +285,10 @@ SECTIONS = [
      "refs": [ref("Envoy: life of a request", EN + "intro/life_of_a_request")]},
     {"h": "Time limit and retry", "steps": [13, 15], "still": "14.96", "body": S3, "try": T3, "no_figure": FILM,
      "q": "What does Envoy do when a copy says nothing?",
-     "next": "Must half of the customers wait until somebody repairs copy B?",
+     "next": "Must the customers wait until somebody repairs copy B?",
      "refs": [ref("Envoy: the time limit and the retry of a route", EN + "api-v3/config/route/v3/route_components.proto"), ref("Envoy: when it makes a retry", EN + "configuration/http/http_filters/router_filter")]},
     {"h": "Take a sick copy out", "steps": [16, 19], "still": "17.96", "body": S4, "figure": WATCH, "try": T4,
-     "q": "Must half of the customers wait until somebody repairs copy B?",
+     "q": "Must the customers wait until somebody repairs copy B?",
      "next": "Who writes such a file for one hundred proxies?",
      "refs": [ref("Envoy: outlier detection", EN + "intro/arch_overview/upstream/outlier"), ref("Envoy: its settings", EN + "api-v3/config/cluster/v3/outlier_detection.proto")]},
     {"h": "From one proxy to a mesh", "steps": [20, 21], "still": "21.96", "body": S5, "try": T5, "no_figure": FILM,

@@ -66,14 +66,14 @@
     return '<path d="M' + P.n(p[0] - 12) + ',' + (py - 8) + ' v-32 q0,-10 11,-10 q13,0 13,10 v32 Z" fill="#8792A8"/><clipPath id="' + id + '"><rect x="' + (px - 40) + '" y="' + (py - 90) + '" width="80" height="78"/></clipPath><g clip-path="url(#' + id + ')">' + K.Figure(p[0], p[1] + 28, Object.assign({ flip: 1, pose: o.off ? 'phone' : 'stand' }, o.who)) + '</g>' + K[o.desk || 'PhoneDesk'](x, y, { off: o.off, file: 0 });
   };
 })();
-/* the toll station of the opening, small, in its last state (step 24): the bad lane is closed, the others move. And a motorcycle with a sidecar (step 20) */
+/* the toll station of the opening, small, in its last state (step 24): the four workers are free, each lane is open and has its limit. And a motorcycle with a sidecar (step 20) */
 (function () {
   var k = KIT, INK = '#24345A', b = function (x, y, w, h, r, f, sw) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="' + f + '"' + (sw === 0 ? '' : ' stroke="' + INK + '" stroke-width="' + (sw || 1.5) + '"') + '/>'; }, tx = k.mesh.tx;
   var car = function (cx, cy, f) { var a = cx - 35; return b(a + 8, cy + 40, 12, 12, 3, INK, 0) + b(a + 50, cy + 40, 12, 12, 3, INK, 0) + '<path d="M' + (a + 12) + ' ' + (cy + 18) + 'l8 -16q1 -2 4 -2h22q3 0 4 2l8 16z" fill="#fff" stroke="' + INK + '" stroke-width="1.400"/>' + b(a, cy + 16, 70, 28, 8, f) + b(a + 5, cy + 23, 12, 8, 3, '#fff', 1) + b(a + 53, cy + 23, 12, 8, 3, '#fff', 1); };
   k.station = function (x, y, w, o) {
     var LW = w / 4, s = '<rect x="' + x + '" y="' + (y + 40) + '" width="' + w + '" height="236" fill="#F4F7FC"/>', i; for (i = 1; i < 4; i++) s += '<path d="M' + (x + i * LW) + ' ' + (y + 190) + 'v84" stroke="#A9BEE0" stroke-width="2" stroke-dasharray="14 12"/>';
     s += b(x - 5, y, w + 10, 42, 6, '#2E5FB4') + tx(x + w / 2, y + 29, 'The four workers', 23, '#fff', 650, 'middle'); for (i = 0; i < 5; i++) s += b(x + i * LW - 4, y + 42, 9, 134, 0, '#BFD0EE', 1.3);
-    for (i = 0; i < 4; i++) { var cx = x + (i + .5) * LW + 2; s += i === 2 ? b(cx - 50, y + 74, 100, 48, 8, INK, 0) + tx(cx, y + 106, 'Closed', 22, '#fff', 650, 'middle') + b(cx - 58, y + 156, 116, 12, 4, '#BFD0EE') : b(x + i * LW + 6, y + 78, 10, 84, 4, '#2F7D55') + '<circle cx="' + cx + '" cy="' + (y + 98) + '" r="27" fill="#fff" stroke="#2F7D55" stroke-width="2.600"/>' + tx(cx, y + 106, '1 s', 22, '#2F7D55', 700, 'middle') + '<g id="' + (o && o.id || 'st') + i + '">' + car(cx, y + 196, '#CFE8DF') + '</g>'; }
+    for (i = 0; i < 4; i++) { var cx = x + (i + .5) * LW + 2; s += b(x + i * LW + 6, y + 78, 10, 84, 4, '#2F7D55') + '<circle cx="' + cx + '" cy="' + (y + 98) + '" r="27" fill="#fff" stroke="#2F7D55" stroke-width="2.600"/>' + tx(cx, y + 106, '1 s', 22, '#2F7D55', 700, 'middle') + '<g id="' + (o && o.id || 'st') + i + '">' + car(cx, y + 196, '#CFE8DF') + '</g>'; }
     return '<g class="own">' + s + '</g>';
   };
   k.sidecar = function (x, y, z) {      // 250 x 130 at size 1; the seat at the side is blue

@@ -16,7 +16,7 @@ back_runs=
 # the diagram: some hundred lines say that a word on an object is small on a phone. The approved diagram has them too, and they hide the real faults
 tidy() { if [ "$what" = stage ]; then awk '/SMALL/ {n++; next} {print} END {if (n) print n " small words on objects (normal)"}'; else cat; fi; }
 case $what in
-  lab) C=(bash "$@"); back_runs=1;;
+  lab) C=(perl -e "alarm 2700; exec @ARGV" bash "$@"); back_runs=1;;      # 45 minutes at most: a script that hangs gives its place back
   run) C=("$@"); back_runs=1;;
   ready) C=(python3 redo/tools/ready.py "$id" "$@");;
   cv) C=(python3 build/engine/engine/cv.py "videos/story/$id" "$@");;

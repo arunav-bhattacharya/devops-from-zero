@@ -12,7 +12,7 @@ KIT.cues = {"2": [[6, "byte", "bad", "0 bytes received", 0], [7, "ok", "good", "
  "13": [[2, "full", "good", "timeout: 3 s", 0], [4, "fifteen", "look", "With no number in the file", 0], [5, "long", "bad", "A customer waits up to 15 s", 0]],
  "14": [[3, "no", "bad", "Copy B: no answer", 0], [4, "retry", "look", "=Retry", 0], [5, "success", "good", "1.056649 s", 0], [6, "error", "bad", "Without a retry: an error", 0]],
  "15": [[1, "slow", "bad", "Slow already", 0], [3, "twenty", "bad", "=27", 0], [6, "two", "bad", "64 euros", 0]],
- "16": [[1, "wait", "bad", "Every second request waits", 0], [3, "thirty", "good", "Out for 30 s", 0], [5, "nobody", "good", "Nobody waits", 0], [6, "longer", "look", "Out for longer", 0]],
+ "16": [[1, "wait", "bad", "The next requests wait too", 0], [3, "thirty", "good", "Out for 30 s", 0], [5, "nobody", "good", "Nobody waits", 0], [6, "longer", "look", "Out for longer", 0]],
  "17": [[1, "once", "good", "0.019942 s", 0], [4, "failed", "bad", "/failed_outlier_check", 0], [5, "real", "good", "Envoy looks at these", 0]],
  "18": [[2, "sent", "good", "20 sent", 0], [3, "open", "good", "front page: open", 0], [4, "repaired", "bad", "The fault is still there", 0], [5, "small", "good", "The fault stays small", 0]],
  "19": [[5, "sick", "bad", "B is out", 0]],

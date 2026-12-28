@@ -215,7 +215,7 @@ Total: about 12:42.
 
 **Picture:** The way again: Envoy, copy A, copy B. The editor with the real lines `outlier_detection:`, `consecutive_5xx: 3`, `base_ejection_time: 30s`. At “counts” a counter beside copy B: 1, 2, 3, each with a request that comes back after one second. At three, a closed sign comes in front of copy B (the sign of the opening), and a clock of 30 s beside it. The next requests all go to copy A, with no wait, green.
 
-1. But half of all requests still wait for one second. Envoy can do better.
+1. But the next requests also wait for one second. Envoy can do better.
 2. It counts the failed answers of each copy. A silent try counts as a failure too.
 3. After three failures, one after the other, Envoy takes copy B out for thirty seconds.
 4. This is outlier detection: it finds the copy that is not like the others.
@@ -301,7 +301,7 @@ Total: about 12:42.
 
 ### 24. The order of Ben again, and your turn
 
-**Picture:** Ben with his phone: the page of the shop shows “Order sent. Delivery: Thursday”, green. Beside him the toll station of the end of the opening: the bad lane closed, the cars in the other lanes, 1 s on each clock. Under it two steps for the viewer: 1 “find one call to a different service”, 2 “look for its time limit”. The words timeout = ? in a small editor get a green number at “set one”.
+**Picture:** Ben with his phone: the page of the shop shows “Order sent. Delivery: Thursday”, green. The shop stands between his phone and Envoy, because the proxy repeats only the question for the day, not the order. Then the toll station of the opening: the four workers, all four lanes open, 1 s on each clock; under it the limit, the second try, and copy B with its closed sign. Under it two steps for the viewer: 1 “find one call to a different service”, 2 “look for its time limit”. The words timeout = ? in a small editor get a green number at “set one”.
 
 1. Ben orders his chain again, and copy B of the delivery service is still sick.
 2. The proxy waits for one second, and then it asks copy A.

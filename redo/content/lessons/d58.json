@@ -170,7 +170,7 @@
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the commands, a table and exceptions.",
    "q": "What does Envoy do when a copy says nothing?",
-   "next": "Must half of the customers wait until somebody repairs copy B?",
+   "next": "Must the customers wait until somebody repairs copy B?",
    "refs": [
     {
      "title": "Envoy: the time limit and the retry of a route",
@@ -191,7 +191,7 @@
     19
    ],
    "still": "17.96",
-   "body": "Let Envoy count the real answers, and let it take a bad copy out of the list. This is outlier detection.\n\n```yaml envoy.yaml:2,5\noutlier_detection:\n  consecutive_5xx: 3           # failures one after the other\n  interval: 5s                 # how often Envoy looks at the list\n  base_ejection_time: 30s      # the first break\n  max_ejection_percent: 50     # not more than half of the copies\n```\n\nA try that ends at the time limit counts as a failure too. The real break is a little longer than 30 seconds, because Envoy looks at the list only every 5 seconds. The break also grows: its base is 30 seconds, then 60, then 90.\n\nThe line `max_ejection_percent` is important in a small cluster. The normal value is 10 percent, and 10 percent of two copies is less than one copy. Without this line, Envoy took no copy out: 9 of 10 requests waited for one second.\n\nAn active health check is the other way: Envoy asks a page such as `/health` again and again. Here it does damage. When the page says `ok`, Envoy puts the copy back into the list. We measured it with copy B sick all the time:\n\n| Settings | Slow requests of 40 |\n|---|---|\n| Only outlier detection | 6 |\n| Also a health check of `/health` | 20 |\n| The same, and `successful_active_health_check_uneject_host: false` | 6 |\n\nSo use the two together only with the last line, or write a health page that tests the real work.\n\nTo see what Envoy thinks, read its admin page. `/clusters` shows the flags of each copy, and `/stats` shows the counters. The flag `/failed_outlier_check` comes from the real answers, and `/failed_active_hc` comes from a health check.",
+   "body": "Let Envoy count the real answers, and let it take a bad copy out of the list. This is outlier detection.\n\n```yaml envoy.yaml:2,5\noutlier_detection:\n  consecutive_5xx: 3           # failures one after the other\n  interval: 5s                 # how often Envoy looks at the list\n  base_ejection_time: 30s      # the first break\n  max_ejection_percent: 50     # not more than half of the copies\n```\n\nA try that ends at the time limit counts as a failure too. The real break is a little longer than 30 seconds, because Envoy looks at the list only every 5 seconds. The break also grows: its base is 30 seconds, then 60, then 90.\n\nThe line `max_ejection_percent` is important in a small cluster. The normal value is 10 percent, and 10 percent of two copies is less than one copy. Without this line, Envoy took no copy out: 9 of 10 requests waited for one second. It is not each second request, because each retry takes the turn of copy A. So the next request goes to copy B again.\n\nAn active health check is the other way: Envoy asks a page such as `/health` again and again. Here it does damage. When the page says `ok`, Envoy puts the copy back into the list. We measured it with copy B sick all the time:\n\n| Settings | Slow requests of 40 |\n|---|---|\n| Only outlier detection | 6 |\n| Also a health check of `/health` | 20 |\n| The same, and `successful_active_health_check_uneject_host: false` | 6 |\n\nSo use the two together only with the last line, or write a health page that tests the real work.\n\nTo see what Envoy thinks, read its admin page. `/clusters` shows the flags of each copy, and `/stats` shows the counters. The flag `/failed_outlier_check` comes from the real answers, and `/failed_active_hc` comes from a health check.",
    "figure": {
     "title": "Nine of 150 requests waited, and copy B stays out longer each time",
     "lead": "One request in each second for 150 seconds, and copy B is sick all the time. Each bar in the first row is three answers, and each of them took one second.",
@@ -215,7 +215,7 @@
      "src": "docker restart wheelhouse-envoy-1\nsleep 2\npython3 watch.py 60\ncurl -s localhost:9901/clusters | grep -E 'hostname|health_flags'"
     }
    },
-   "q": "Must half of the customers wait until somebody repairs copy B?",
+   "q": "Must the customers wait until somebody repairs copy B?",
    "next": "Who writes such a file for one hundred proxies?",
    "refs": [
     {

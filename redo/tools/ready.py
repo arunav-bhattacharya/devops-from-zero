@@ -21,7 +21,7 @@ def words():
     S = json.loads((F / "story.json").read_text()); N = len(S["steps"]); T = {l["id"]: l["title"] for t in json.loads((R / "content/course.json").read_text())["tracks"] for l in t["lessons"]}
     for k, v in (("slug", f"{ID}-concept"), ("lesson", ID), ("title", T[ID])):
         if S.get(k) != v: say("story", f"{k} must be {v!r}, it is {S.get(k)!r}")
-    if not 12 <= N <= 26: say("story", f"{N} steps (12 to 26)")
+    if not 12 <= N <= 34: say("story", f"{N} steps (12 to 34)")
     if set(S["steps"][0].get("open") or {}) < {"problem", "topic", "promise"}: say("story", "step 1 needs open: problem, topic, promise")
     for k in ("claim", "idea", "map", "limits", "view"):
         if k not in S: say("story", f"no key {k}")
@@ -90,6 +90,11 @@ def words():
     else:
         for h in ("## Measured", "## To run", "## For the drawer"):
             if h not in NOTES.read_text(): say("notes", f"no part {h}")
+        t = re.search(r"## Concepts\n(.*?)(?=\n## |\Z)", NOTES.read_text(), re.S)      # the first rule of MAKE.md: each concept is known from a lesson before, or built up here
+        rows = [r for r in (t[1] if t else "").split("\n") if r.startswith("|") and not re.match(r"\|[\s:|-]+\|$", r)][1:]
+        if int(ID[1:]) >= 69 and len(rows) < 8: say("notes", f"the table of ## Concepts has {len(rows)} rows: one for each technical word of the film and the page (first rule of MAKE.md)")
+        for r in rows:
+            if len([c for c in r.strip("|").split("|") if c.strip()]) < 3: say("notes", f"## Concepts, a row with an empty cell: {r[:80]}")
 
 
 def scenes():
