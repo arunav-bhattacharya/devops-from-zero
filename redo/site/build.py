@@ -71,11 +71,16 @@ def after_cd(t, at):
 def term(src):
     way = [TERM["dir"]]
     marked, out, lines, i, bad = re.search(r"^\$ ", src, re.M) is not None, [], src.rstrip("\n").split("\n"), 0, False
+    free, blk = set(), []      # answers with no columns: on a phone their long lines break (class txt). An answer with columns (two spaces between words) keeps its form
+    for n, t in enumerate([*lines, "$ "]):
+        if marked and not t.startswith("$ "): blk.append(n); continue
+        if not any(re.search(r"\S {2,}\S", lines[k]) for k in blk): free.update(blk)
+        blk = []
     while i < len(lines):
         t = lines[i]; i += 1
         if marked and not t.startswith("$ ") or not marked and (not t.strip() or t.startswith("#")):      # an answer, an empty line, a remark
             bad = bad or marked and re.match(r"(error|Error|fatal)\b|.*: (command not found|No such file)", t) is not None
-            out.append(f'<span class="tl{" rem" if t.startswith("#") and not marked else ""}">{html.escape(t, quote=False) or " "}</span>'); continue
+            out.append(f'<span class="tl{" rem" if t.startswith("#") and not marked else " txt" if i - 1 in free else ""}">{html.escape(t, quote=False) or " "}</span>'); continue
         t = t[2:] if marked else t; stop = re.search(r"<<-?\s*['\"]?(\w+)", t)
         while i < len(lines) and (t.rstrip().endswith("\\") or stop and lines[i - 1].strip() != stop.group(1) or (t.count("'") - t.count("\\'")) % 2):      # one command on more lines
             t += "\n" + lines[i]; i += 1
