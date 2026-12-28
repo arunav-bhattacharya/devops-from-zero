@@ -1,6 +1,6 @@
 # What the viewer knows: the concepts in the order of the scripts
 
-Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1335 rows.
+Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1336 rows.
 
 **How to use it:** find your lesson in `redo/content/course.json`. All rows of the lessons before it are known. Give such a concept one sentence of reminder at its first use. A concept that is not here before your lesson needs a step of its own.
 
@@ -718,14 +718,14 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Fixed order of questions | d46, 4 | built up from the ground |
 | Way of a Pod, six stations | d46, 6 | the parts are in d38 to d41; the way is new |
 | Station as a part of a status word | d46, 12 | built up from the ground |
-| ImagePullBackOff, ErrImagePull | d46, 13 | built up from the ground |
+| ImagePullBackOff, ErrImagePull | d46, 13 | The node did not get the image, and it waits before the next try. |
 | `kubectl get configmaps` | d46, 16 | built up from the ground |
 | Last state | d46, 19 | as a word (d43 shows it |
 | Highest use of a container | d46, 20 | d43 (peak); the file of Linux is new |
 | Why one change | d46, 23 | built up from the ground |
 | A second fault at a later station | d46, 23 | built up from the ground |
 | Image with no shell | d46, 25 | built up from the ground |
-| Debug container, `kubectl debug` | d46, 25 | built up from the ground |
+| Debug container, `kubectl debug` | d46, 25 | A helper container with tools that you put into a Pod while its app goes on. |
 | Forbidden, `kubectl auth can-i` | d46, 26 | the word in d39 for a field |
 | NotReady, old report | d46, 27 | d38 has the node; the old report is new |
 | When a restart is right | d46, 29 | `rollout restart` in d42, stuck in d43 |
@@ -1113,6 +1113,7 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Full and not busy | d77, 8 | built up from the ground |
 | k6 | d77, 11 | built up from the ground |
 | Report of k6 | d77, 11 | built up from the ground |
+| Iteration (one guest of k6) | d77, 11 | built up from the ground |
 | Virtual user | d77, 12 | An invented guest in a load test program. It sends requests as a person does. |
 | Polite guests (closed model) | d77, 13 | built up from the ground |
 | Arrival rate (open model) | d77, 14 | How many come in one unit of time, for example 33 guests in each second. |

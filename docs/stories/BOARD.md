@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 75, scenes 72, check 69.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 76, scenes 74, check 70.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -61,11 +61,11 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d42 Settings: ConfigMap and Secret | ready | ready | ready |  |
 | d43 Health, limits and more copies | ready | ready | ready |  |
 | d44 One door for all apps | in work |  |  |  |
-| d45 Helm and Kustomize | ready | in work |  |  |
+| d45 Helm and Kustomize | ready | ready | in work |  |
 | d46 Find the fault in Kubernetes | in work |  |  |  |
 | d78 Update a cluster that is in use | in work |  |  |  |
 | **GitOps with Argo CD** | | | | |
-| d47 GitOps with Argo CD | ready | in work |  |  |
+| d47 GitOps with Argo CD | ready | ready | in work |  |
 | d48 From test to production with GitOps | in work |  |  |  |
 | **Monitoring with Prometheus** | | | | |
 | d49 SLOs, error budgets and alarms | ready | ready | ready |  |
@@ -82,7 +82,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | **Service mesh** | | | | |
 | d58 Why a service mesh | ready | ready | ready |  |
 | d59 Istio: who may call whom | ready | ready | ready |  |
-| d60 Do you need a service mesh? | in work |  |  |  |
+| d60 Do you need a service mesh? | ready | in work |  |  |
 | **Dynatrace** | | | | |
 | d61 Dynatrace: one problem, one cause | ready | ready | ready | 4 to run later (notes) |
 | d62 DQL: ask the right question | ready | ready | ready | 6 to run later (notes) |
@@ -94,7 +94,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d73 The first 30 minutes of an incident | in work |  |  |  |
 | **The cloud in daily work** | | | | |
 | d81 Rights in the cloud | ready | ready | ready |  |
-| d79 A database that the cloud runs | ready | ready | in work |  |
+| d79 A database that the cloud runs | ready | ready | ready |  |
 | d80 Functions and queues | ready | ready | ready |  |
 | d82 Machines that come and go |  |  |  |  |
 | d83 Many accounts, one set of rules | ready | ready | ready |  |
