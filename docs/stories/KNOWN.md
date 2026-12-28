@@ -1,6 +1,6 @@
 # What the viewer knows: the concepts in the order of the scripts
 
-Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1223 rows.
+Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1250 rows.
 
 **How to use it:** find your lesson in `redo/content/course.json`. All rows of the lessons before it are known. Give such a concept one sentence of reminder at its first use. A concept that is not here before your lesson needs a step of its own.
 
@@ -828,6 +828,32 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Variable | d53, 23 | for a page; the reader knows it from code |
 | Provisioning | d53, 28 | Grafana reads its sources and dashboards from files, so nobody clicks them together. |
 | Concept | d53, page only | Known from, or new |
+| Log, log line | d54, 2 | d03, d04; "a graph counts, a line says why" is new |
+| Log file of a container, its number | d54, 3 | built up from the ground |
+| Two names for one app | d54, 3 | built up from the ground |
+| Time zone | d54, 4 | d74 comes later |
+| UTC, world time | d54, 4 | the word was only a name in d17 |
+| Shelf and sign (comparison) | d54, 7 | built up from the ground |
+| Loki | d54, 9 | built up from the ground |
+| Stream | d54, 10 | built up from the ground |
+| The label finds, the text is read | d54, 11 | built up from the ground |
+| A list with each value (no word "index") | d54, 12 | only the need and the price |
+| 864,000 and 3,600 lines | d54, 12 | calculation |
+| Bad label, too many streams | d54, 13 | d50 has it for numbers; new for lines |
+| Alloy, collector | d54, 14 | built up from the ground |
+| Name that Compose writes on a container | d54, 15 | service of Compose d21; the plate is new |
+| Two Compose files, option f | d54, 16 | built up from the ground |
+| Seconds since 1970, a moment | d54, 17 | built up from the ground |
+| LogQL, braces | d54, 19 | braces d50; LogQL new |
+| "Contains" (pipe and equals sign) | d54, 20 | pipe d05; new |
+| JSON, reading of the names | d54, 21 | d05; new for a question |
+| Explore, two sides with one time | d54, 22 | built up from the ground |
+| Count of lines over a time | d54, 24 | rate d51; new for lines |
+| Limit five, one minute, with both costs | d54, 25 | built up from the ground |
+| Contact point | d54, 26 | receiver d52; new name |
+| Empty answer with two meanings | d54, 27 | d52 (absent); new for a collector |
+| Concept | d54, page only | Known from, or new |
+| Structured metadata, small filters | d54, page only | built up from the ground |
 
 ### Logs and traces
 
@@ -1143,6 +1169,7 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | At sign refused by the mail program | d80, 23 | built up from the ground |
 | Four days in a queue | d80, 23 | A service that keeps pieces of work until a program has done them. |
 | Dead-letter queue | d80, 24 | A service that keeps pieces of work until a program has done them. |
+| Why three tries (not one, not thirty) | d80, 24 | built up from the ground |
 | Send a failed message again | d80, 25 | One piece of work in a queue: a small text, often JSON. |
 | Function | d80, 26 | built up from the ground |
 | Lambda | d80, 26 | built up from the ground |
@@ -1367,7 +1394,7 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Catalog | d67, 14 | built up from the ground |
 | Team label | d67, 15 | A key and a value on a Pod that name its team, for example `team: print`. |
 | Price of a processor, cost of a Pod | d67, 20 | built up from the ground |
-| Showback (page: chargeback, FinOps) | d67, 22 | Each team sees the cost of what it uses. The money stays in one budget. |
+| Showback (page: chargeback, FinOps) | d67, 22 | Each team sees its own cost. The money stays in one budget. |
 | Idle cost | d67, 23 | The price of the part of a server that nobody reserved. |
 | Tag in the cloud, switch for the bill | d67, 24 | built up from the ground |
 | Off, wait, delete | d67, 25 | built up from the ground |

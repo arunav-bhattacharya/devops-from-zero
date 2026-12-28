@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 71, scenes 68, check 61.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 72, scenes 70, check 62.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -73,7 +73,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d51 Questions to Prometheus with PromQL | ready | ready | ready |  |
 | d52 Alarms with Prometheus and Alertmanager | ready | ready | ready |  |
 | **Dashboards with Grafana** | | | | |
-| d53 A dashboard that you read in one minute | ready | in work |  |  |
+| d53 A dashboard that you read in one minute | ready | ready | in work |  |
 | d54 Logs beside the graphs with Loki | in work |  |  |  |
 | **Logs and traces** | | | | |
 | d55 All logs in one place | ready | ready | ready |  |
@@ -94,8 +94,8 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d73 The first 30 minutes of an incident |  |  |  |  |
 | **The cloud in daily work** | | | | |
 | d81 Rights in the cloud | ready | ready | ready |  |
-| d79 A database that the cloud runs | in work |  |  |  |
-| d80 Functions and queues | ready | ready | in work |  |
+| d79 A database that the cloud runs | ready | in work |  |  |
+| d80 Functions and queues | ready | ready | ready |  |
 | d82 Machines that come and go |  |  |  |  |
 | d83 Many accounts, one set of rules | ready | ready | in work |  |
 | **DevSecOps** | | | | |
@@ -111,5 +111,5 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d71 Unusual or normal? | ready | ready | ready |  |
 | d70 An AI assistant for the night alarm | ready | in work |  |  |
 | **Platform engineering** | | | | |
-| d67 Golden paths and the cost of each team | ready | in work |  | 3 to run later (notes) |
+| d67 Golden paths and the cost of each team | ready | ready | in work | 3 to run later (notes) |
 | d68 Your own final project |  |  |  |  |
