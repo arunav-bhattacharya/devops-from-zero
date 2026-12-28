@@ -1,0 +1,53 @@
+./practice.sh
+
+source practice/env
+
+./count-invoices.sh
+
+echo $?
+
+aws s3 ls s3://bookshop-invoices \
+    --recursive
+
+./fill.sh
+
+aws iam delete-role-policy \
+    --role-name counter \
+    --policy-name counter
+
+aws s3 ls \
+    s3://bookshop-invoices/invoices/ \
+    --profile counter
+
+aws iam put-role-policy \
+    --role-name counter \
+    --policy-name counter \
+    --policy-document file://list-only.json
+
+aws s3 ls \
+    s3://bookshop-invoices/invoices/ \
+    --profile counter | wc -l
+
+aws s3 rm \
+    s3://bookshop-invoices/invoices/2025-01.txt \
+    --profile counter
+
+aws iam list-users --profile counter \
+    --query 'Users[].UserName' --output text
+
+./requests.sh new
+
+./count-last-week.sh
+
+./requests.sh
+
+aws iam put-role-policy \
+    --role-name counter \
+    --policy-name counter \
+    --policy-document file://counter.json
+
+bash -u count-invoices.sh
+
+aws s3 ls s3://bookshop-invoices/lists/
+
+./bring-back.sh

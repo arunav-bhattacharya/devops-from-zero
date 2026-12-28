@@ -1,0 +1,176 @@
+invoices in the bucket: 12
+practice AWS: ready. Now type: source practice/env
+
+## step 9
+$ aws sts get-caller-identity --query Arn --output text
+arn:aws:iam::123456789012:user/victor
+
+## step 14
+$ ./count-invoices.sh
+invoices: 12
+$ echo $?
+0
+$ aws s3 ls s3://bookshop-invoices --recursive
+
+$ ./fill.sh
+invoices in the bucket: 12
+
+## no sentence
+$ aws iam delete-role-policy --role-name counter --policy-name counter
+
+$ aws s3 ls s3://bookshop-invoices --profile counter
+
+aws: [ERROR]: An error occurred (AccessDenied) when calling the ListObjectsV2 operation: Access Denied
+[exit 254]
+$ aws iam put-role-policy --role-name counter --policy-name counter --policy-document file://list-only.json
+
+$ aws s3 ls s3://bookshop-invoices/invoices/ --profile counter | wc -l
+      12
+$ aws s3 rm s3://bookshop-invoices/invoices/2025-01.txt --profile counter
+delete failed: s3://bookshop-invoices/invoices/2025-01.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+[exit 1]
+$ aws s3 ls s3://bookshop-invoices/invoices/ --profile counter | wc -l
+      12
+
+## deny
+$ aws iam put-role-policy --role-name counter --policy-name counter --policy-document file://all.json
+
+$ aws iam put-role-policy --role-name counter --policy-name guard --policy-document file://guard.json
+
+$ aws iam list-role-policies --role-name counter --output text
+POLICYNAMES	counter
+POLICYNAMES	guard
+$ aws s3 rm s3://bookshop-invoices/invoices/2025-01.txt --profile counter
+delete failed: s3://bookshop-invoices/invoices/2025-01.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+[exit 1]
+$ aws iam list-users --profile counter --query 'Users[].UserName' --output text
+victor
+$ ./count-invoices.sh 2>&1 | cut -c1-60
+invoices: 12
+delete failed: s3://bookshop-invoices/invoices/2025-01.txt A
+delete failed: s3://bookshop-invoices/invoices/2025-02.txt A
+delete failed: s3://bookshop-invoices/invoices/2025-03.txt A
+delete failed: s3://bookshop-invoices/invoices/2025-06.txt A
+delete failed: s3://bookshop-invoices/invoices/2025-08.txt A
+delete failed: s3://bookshop-invoices/invoices/2025-04.txt A
+delete failed: s3://bookshop-invoices/invoices/2025-07.txt A
+delete failed: s3://bookshop-invoices/invoices/2025-05.txt A
+delete failed: s3://bookshop-invoices/invoices/2025-12.txt A
+delete failed: s3://bookshop-invoices/invoices/2025-09.txt A
+delete failed: s3://bookshop-invoices/invoices/2025-11.txt A
+delete failed: s3://bookshop-invoices/invoices/2025-10.txt A
+$ aws iam delete-role-policy --role-name counter --policy-name guard
+
+
+## normal night
+$ ./requests.sh new
+the log is empty now
+$ ./count-last-week.sh
+invoices: 12
+$ ./requests.sh
+200 GET    ?prefix=invoices/
+200 PUT    /lists/names.txt
+200 GET    ?prefix=lists/
+204 DELETE /lists/names.txt
+
+## new policy
+$ aws iam put-role-policy --role-name counter --policy-name counter --policy-document file://counter.json
+
+$ ./count-last-week.sh
+invoices: 12
+$ echo $?
+0
+$ aws iam list-users --profile counter
+
+aws: [ERROR]: An error occurred (AccessDenied) when calling the ListUsers operation: User: arn:aws:sts::123456789012:assumed-role/counter/botocore-session-1798475817 is not authorized to perform: iam:ListUsers
+[exit 254]
+$ ./requests.sh new
+the log is empty now
+$ ./count-invoices.sh
+invoices: 12
+delete failed: s3://bookshop-invoices/invoices/2025-04.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+delete failed: s3://bookshop-invoices/invoices/2025-09.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+delete failed: s3://bookshop-invoices/invoices/2025-01.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+delete failed: s3://bookshop-invoices/invoices/2025-07.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+delete failed: s3://bookshop-invoices/invoices/2025-03.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+delete failed: s3://bookshop-invoices/invoices/2025-05.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+delete failed: s3://bookshop-invoices/invoices/2025-02.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+delete failed: s3://bookshop-invoices/invoices/2025-11.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+delete failed: s3://bookshop-invoices/invoices/2025-08.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+delete failed: s3://bookshop-invoices/invoices/2025-06.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+delete failed: s3://bookshop-invoices/invoices/2025-10.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+delete failed: s3://bookshop-invoices/invoices/2025-12.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+[exit 1]
+$ echo $?
+0
+$ aws s3 ls s3://bookshop-invoices --recursive | wc -l
+      12
+$ aws s3 ls s3://bookshop-invoices --recursive | grep lists
+
+[exit 1]
+$ ./requests.sh
+200 GET    ?prefix=invoices/
+200 PUT    /lists/names.txt
+200 GET    ?prefix=
+403 DELETE /invoices/2025-04.txt
+403 DELETE /invoices/2025-09.txt
+403 DELETE /invoices/2025-01.txt
+403 DELETE /invoices/2025-07.txt
+403 DELETE /invoices/2025-03.txt
+403 DELETE /invoices/2025-05.txt
+403 DELETE /invoices/2025-02.txt
+403 DELETE /invoices/2025-11.txt
+403 DELETE /invoices/2025-08.txt
+403 DELETE /invoices/2025-06.txt
+204 DELETE /lists/names.txt
+403 DELETE /invoices/2025-10.txt
+403 DELETE /invoices/2025-12.txt
+200 GET    ?prefix=
+200 GET    ?prefix=
+
+## set -u
+$ bash -u count-invoices.sh
+invoices: 12
+count-invoices.sh: line 9: LIST: unbound variable
+[exit 1]
+$ aws s3 ls s3://bookshop-invoices/lists/
+2026-12-28 09:37:23        624 names.txt
+$ ./count-repaired.sh
+invoices: 12
+$ aws s3 ls s3://bookshop-invoices/lists/
+
+[exit 1]
+
+## second wall
+$ aws iam put-role-policy --role-name counter --policy-name guard --policy-document file://guard.json
+
+$ aws s3api put-bucket-versioning --bucket bookshop-invoices --versioning-configuration Status=Enabled
+
+$ aws iam put-role-policy --role-name counter --policy-name counter --policy-document file://all.json
+
+$ aws iam delete-role-policy --role-name counter --policy-name guard
+
+$ ./count-invoices.sh
+invoices: 12
+$ aws s3 ls s3://bookshop-invoices --recursive | wc -l
+       0
+$ aws s3api list-object-versions --bucket bookshop-invoices --prefix invoices/ --query 'length(Versions)'
+12
+$ aws s3api list-object-versions --bucket bookshop-invoices --prefix invoices/ --query 'length(DeleteMarkers)'
+12
+$ ./bring-back.sh
+invoices in the bucket: 12
+$ aws s3 ls s3://bookshop-invoices --recursive
+2026-12-28 09:37:02         31 invoices/2025-01.txt
+2026-12-28 09:37:02         31 invoices/2025-02.txt
+2026-12-28 09:37:02         31 invoices/2025-03.txt
+2026-12-28 09:37:02         31 invoices/2025-04.txt
+2026-12-28 09:37:02         31 invoices/2025-05.txt
+2026-12-28 09:37:02         31 invoices/2025-06.txt
+2026-12-28 09:37:02         31 invoices/2025-07.txt
+2026-12-28 09:37:02         31 invoices/2025-08.txt
+2026-12-28 09:37:02         31 invoices/2025-09.txt
+2026-12-28 09:37:02         31 invoices/2025-10.txt
+2026-12-28 09:37:02         31 invoices/2025-11.txt
+2026-12-28 09:37:02         31 invoices/2025-12.txt
+practice AWS: stopped

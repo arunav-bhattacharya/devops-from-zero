@@ -1,0 +1,53 @@
+## step 9
+aws sts get-caller-identity --query Arn --output text
+## step 14
+./count-invoices.sh
+echo $?
+aws s3 ls s3://bookshop-invoices --recursive
+./fill.sh
+## no sentence
+aws iam delete-role-policy --role-name counter --policy-name counter
+aws s3 ls s3://bookshop-invoices --profile counter
+aws iam put-role-policy --role-name counter --policy-name counter --policy-document file://list-only.json
+aws s3 ls s3://bookshop-invoices/invoices/ --profile counter | wc -l
+aws s3 rm s3://bookshop-invoices/invoices/2025-01.txt --profile counter
+aws s3 ls s3://bookshop-invoices/invoices/ --profile counter | wc -l
+## deny
+aws iam put-role-policy --role-name counter --policy-name counter --policy-document file://all.json
+aws iam put-role-policy --role-name counter --policy-name guard --policy-document file://guard.json
+aws iam list-role-policies --role-name counter --output text
+aws s3 rm s3://bookshop-invoices/invoices/2025-01.txt --profile counter
+aws iam list-users --profile counter --query 'Users[].UserName' --output text
+./count-invoices.sh 2>&1 | cut -c1-60
+aws iam delete-role-policy --role-name counter --policy-name guard
+## normal night
+./requests.sh new
+./count-last-week.sh
+./requests.sh
+## new policy
+aws iam put-role-policy --role-name counter --policy-name counter --policy-document file://counter.json
+./count-last-week.sh
+echo $?
+aws iam list-users --profile counter
+./requests.sh new
+./count-invoices.sh
+echo $?
+aws s3 ls s3://bookshop-invoices --recursive | wc -l
+aws s3 ls s3://bookshop-invoices --recursive | grep lists
+./requests.sh
+## set -u
+bash -u count-invoices.sh
+aws s3 ls s3://bookshop-invoices/lists/
+./count-repaired.sh
+aws s3 ls s3://bookshop-invoices/lists/
+## second wall
+aws iam put-role-policy --role-name counter --policy-name guard --policy-document file://guard.json
+aws s3api put-bucket-versioning --bucket bookshop-invoices --versioning-configuration Status=Enabled
+aws iam put-role-policy --role-name counter --policy-name counter --policy-document file://all.json
+aws iam delete-role-policy --role-name counter --policy-name guard
+./count-invoices.sh
+aws s3 ls s3://bookshop-invoices --recursive | wc -l
+aws s3api list-object-versions --bucket bookshop-invoices --prefix invoices/ --query 'length(Versions)'
+aws s3api list-object-versions --bucket bookshop-invoices --prefix invoices/ --query 'length(DeleteMarkers)'
+./bring-back.sh
+aws s3 ls s3://bookshop-invoices --recursive

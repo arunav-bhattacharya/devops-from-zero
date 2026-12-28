@@ -1,0 +1,155 @@
+
+## An empty name in a command
+$ LISTS=lists
+$ echo "delete all in bookshop-invoices/$LISTS"
+delete all in bookshop-invoices/lists
+$ echo "delete all in bookshop-invoices/$LIST"
+delete all in bookshop-invoices/
+$ grep -n LIST count-invoices.sh
+4:LISTS=lists
+7:aws s3 cp names.txt "$BUCKET/$LISTS/names.txt" --only-show-errors
+9:aws s3 rm "$BUCKET/$LIST" --recursive --only-show-errors
+
+## From a file back to a sentence
+$ jq -c '.Statement[]' all.json
+{"Effect":"Allow","Action":"*","Resource":"*"}
+$ jq -c '.Statement[]' counter.json
+{"Effect":"Allow","Action":"s3:ListBucket","Resource":"arn:aws:s3:::bookshop-invoices"}
+{"Effect":"Allow","Action":["s3:PutObject","s3:DeleteObject"],"Resource":"arn:aws:s3:::bookshop-invoices/lists/*"}
+$ jq -c '.Statement[].Principal' trust.json
+{"AWS":"arn:aws:iam::123456789012:user/victor"}
+
+## Which files does this name take?
+$ jq -r '.Statement[0].Resource' one-sentence.json
+arn:aws:s3:::bookshop-invoices/lists/*
+$ fits() { case $1 in lists/*) echo "yes $1";; *) echo "no  $1";; esac; }
+$ fits lists/names.txt; fits lists/old/names.txt
+yes lists/names.txt
+yes lists/old/names.txt
+$ fits invoices/2025-01.txt
+no  invoices/2025-01.txt
+
+## The bad night, and an empty paper
+$ ./practice.sh
+invoices in the bucket: 12
+practice AWS: ready. Now type: source practice/env
+$ source practice/env
+$ aws sts get-caller-identity --query Arn --output text
+arn:aws:iam::123456789012:user/victor
+$ ./count-invoices.sh
+invoices: 12
+$ aws s3 ls s3://bookshop-invoices --recursive | wc -l
+       0
+$ ./fill.sh
+invoices in the bucket: 12
+$ aws iam delete-role-policy --role-name counter \
+    --policy-name counter
+$ aws s3 ls s3://bookshop-invoices/invoices/ --profile counter
+
+aws: [ERROR]: An error occurred (AccessDenied) when calling the ListObjectsV2 operation: Access Denied
+$ aws iam put-role-policy --role-name counter \
+    --policy-name counter --policy-document file://list-only.json
+$ aws s3 ls s3://bookshop-invoices/invoices/ --profile counter | wc -l
+      12
+
+## A yes and a no for the same request
+$ aws iam put-role-policy --role-name counter \
+    --policy-name counter --policy-document file://all.json
+$ aws iam put-role-policy --role-name counter \
+    --policy-name guard --policy-document file://guard.json
+$ aws s3 rm s3://bookshop-invoices/invoices/2025-01.txt \
+    --profile counter
+delete failed: s3://bookshop-invoices/invoices/2025-01.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+$ aws iam list-users --profile counter \
+    --query 'Users[].UserName' --output text
+victor
+$ aws iam delete-role-policy --role-name counter \
+    --policy-name guard
+
+## Read the use from the log
+$ ./requests.sh new
+the log is empty now
+$ ./count-last-week.sh
+invoices: 12
+$ ./requests.sh
+200 GET    ?prefix=invoices/
+200 PUT    /lists/names.txt
+200 GET    ?prefix=lists/
+204 DELETE /lists/names.txt
+$ aws s3 cp s3://bookshop-invoices/invoices/2025-01.txt - \
+    --profile counter
+Bookshop, invoices of month 01
+$ ./requests.sh
+200 GET    ?prefix=invoices/
+200 PUT    /lists/names.txt
+200 GET    ?prefix=lists/
+204 DELETE /lists/names.txt
+206 GET    /invoices/2025-01.txt
+
+## Three rights, and the same wrong letter
+$ aws iam put-role-policy --role-name counter \
+    --policy-name counter --policy-document file://counter.json
+$ ./count-last-week.sh
+invoices: 12
+$ echo $?
+0
+$ aws iam list-users --profile counter
+
+aws: [ERROR]: An error occurred (AccessDenied) when calling the ListUsers operation: User: arn:aws:sts::123456789012:assumed-role/counter/botocore-session-1798475879 is not authorized to perform: iam:ListUsers
+$ ./count-invoices.sh
+invoices: 12
+delete failed: s3://bookshop-invoices/invoices/2025-08.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+delete failed: s3://bookshop-invoices/invoices/2025-03.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+delete failed: s3://bookshop-invoices/invoices/2025-04.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+delete failed: s3://bookshop-invoices/invoices/2025-01.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+delete failed: s3://bookshop-invoices/invoices/2025-02.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+delete failed: s3://bookshop-invoices/invoices/2025-07.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+delete failed: s3://bookshop-invoices/invoices/2025-09.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+delete failed: s3://bookshop-invoices/invoices/2025-05.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+delete failed: s3://bookshop-invoices/invoices/2025-10.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+delete failed: s3://bookshop-invoices/invoices/2025-11.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+delete failed: s3://bookshop-invoices/invoices/2025-06.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+delete failed: s3://bookshop-invoices/invoices/2025-12.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+$ echo $?
+1
+$ aws s3 ls s3://bookshop-invoices --recursive | wc -l
+      12
+
+## A delete that destroys nothing
+$ aws s3api put-bucket-versioning --bucket bookshop-invoices \
+    --versioning-configuration Status=Enabled
+$ aws iam put-role-policy --role-name counter \
+    --policy-name counter --policy-document file://all.json
+$ ./count-invoices.sh
+invoices: 12
+$ aws s3 ls s3://bookshop-invoices --recursive | wc -l
+       0
+$ ./bring-back.sh
+invoices in the bucket: 12
+$ aws iam put-role-policy --role-name counter \
+    --policy-name counter --policy-document file://counter.json
+$ bash -u count-invoices.sh
+invoices: 12
+count-invoices.sh: line 9: LIST: unbound variable
+
+## Task
+$ ./new-role.sh mailer
+role mailer: made, with no rights
+$ sed 's/"s3:PutObject", "s3:DeleteObject"/"s3:GetObject"/; s#lists/#invoices/#' counter.json > mailer.json
+$ aws iam put-role-policy --role-name mailer --policy-name mailer --policy-document file://mailer.json
+$ aws s3 ls s3://bookshop-invoices/invoices/ --profile mailer | wc -l
+      12
+$ aws s3 cp s3://bookshop-invoices/invoices/2025-01.txt - --profile mailer
+Bookshop, invoices of month 01
+$ aws s3 rm s3://bookshop-invoices/invoices/2025-01.txt --profile mailer
+delete failed: s3://bookshop-invoices/invoices/2025-01.txt An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+$ aws iam list-users --profile mailer
+
+aws: [ERROR]: An error occurred (AccessDenied) when calling the ListUsers operation: User: arn:aws:sts::123456789012:assumed-role/mailer/botocore-session-1798475952 is not authorized to perform: iam:ListUsers
+$ aws iam get-role-policy --role-name counter --policy-name counter --query PolicyName
+"counter"
+$ aws iam list-role-policies --role-name counter --output text
+POLICYNAMES	counter
+$ rm mailer.json
+$ ./practice.sh stop
+practice AWS: stopped
