@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 65, scenes 60, check 56.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 66, scenes 64, check 58.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -77,7 +77,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d54 Logs beside the graphs with Loki |  |  |  |  |
 | **Logs and traces** | | | | |
 | d55 All logs in one place | ready | ready | ready |  |
-| d56 Collect the logs of a whole cluster | ready | in work |  |  |
+| d56 Collect the logs of a whole cluster | ready | ready | in work |  |
 | d57 Follow one request with OpenTelemetry | ready | ready | ready |  |
 | **Service mesh** | | | | |
 | d58 Why a service mesh | ready | ready | ready |  |
@@ -87,28 +87,28 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d61 Dynatrace: one problem, one cause | ready | ready | ready | 4 to run later (notes) |
 | d62 DQL: ask the right question | ready | ready | ready | 6 to run later (notes) |
 | **Run a live system** | | | | |
-| d76 Release to a few customers first | ready | ready | in work |  |
-| d75 Change a database with no pause | ready | in work |  |  |
+| d76 Release to a few customers first | ready | ready | ready |  |
+| d75 Change a database with no pause | ready | ready | in work |  |
 | d77 Load tests before the big day | in work |  |  |  |
 | d74 Backup, and the way back | ready | in work |  |  |
 | d73 The first 30 minutes of an incident |  |  |  |  |
 | **The cloud in daily work** | | | | |
-| d81 Rights in the cloud | ready | in work |  |  |
+| d81 Rights in the cloud | ready | ready | in work |  |
 | d79 A database that the cloud runs | in work |  |  |  |
-| d80 Functions and queues | in work |  |  |  |
+| d80 Functions and queues | ready | in work |  |  |
 | d82 Machines that come and go |  |  |  |  |
 | d83 Many accounts, one set of rules | in work |  |  |  |
 | **DevSecOps** | | | | |
 | d84 Find the hole before the release | ready | ready | ready |  |
 | d63 The software supply chain | ready | ready | ready |  |
-| d64 Secrets, access and policies | ready | in work |  |  |
+| d64 Secrets, access and policies | ready | ready | in work |  |
 | **AI in DevOps** | | | | |
 | d65 Check what an AI assistant writes | ready | ready | ready | 1 to run later (notes) |
 | d66 AI agents with tools | ready | ready | ready | 1 to run later (notes) |
 | d72 Run an AI app | ready | ready | ready | 2 to run later (notes) |
 | **AIOps** | | | | |
 | d69 300 alarms, one incident | ready | ready | ready |  |
-| d71 Unusual or normal? | ready | ready | in work |  |
+| d71 Unusual or normal? | ready | ready | ready |  |
 | d70 An AI assistant for the night alarm | in work |  |  |  |
 | **Platform engineering** | | | | |
 | d67 Golden paths and the cost of each team | in work |  |  |  |

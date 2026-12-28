@@ -1,6 +1,6 @@
 # What the viewer knows: the concepts in the order of the scripts
 
-Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1120 rows.
+Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1155 rows.
 
 **How to use it:** find your lesson in `redo/content/course.json`. All rows of the lessons before it are known. Give such a concept one sentence of reminder at its first use. A concept that is not here before your lesson needs a step of its own.
 
@@ -1069,6 +1069,41 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Look at 90 days, one service at a time | d81, 29 | built up from the ground |
 | Concept | d81, page only | Known from, or new |
 | IAM Access Analyzer | d81, page only | built up from the ground |
+| Direct call (ask, and stand still) | d80, 2 | A program asks a second one and waits for its answer. Both must run at the same moment. |
+| Order number, a new one at each click | d80, 3 | built up from the ground |
+| Both programs at the same moment | d80, 5 | built up from the ground |
+| Slip on a rail, the cook is away | d80, 6 | comparison, new |
+| SQS, Simple Queue Service | d80, 8 | A service that keeps pieces of work until a program has done them. |
+| Address of a queue | d80, 9 | A service that keeps pieces of work until a program has done them. |
+| Message | d80, 10 | the slip with two facts first |
+| Waiting | d80, 11 | built up from the ground |
+| Why take and delete are two things | d80, 13 | built up from the ground |
+| Hidden message | d80, 13 | One piece of work in a queue: a small text, often JSON. |
+| Visibility timeout | d80, 14 | The time in which a taken message is hidden from other workers. After it, the message comes back. |
+| Number of tries | d80, 14 | built up from the ground |
+| Death between work and delete | d80, 15 | built up from the ground |
+| At least once | d80, 16 | The promise of a queue: each message comes one time, or more often. |
+| Copies on some servers | d80, 16 | built up from the ground |
+| Hidden time against length of the work | d80, 17 | built up from the ground |
+| Number that belongs to the work | d80, 19 | for a worker |
+| Gap between two systems | d80, 21 | built up from the ground |
+| One row takes a number one time (PRIMARY KEY) | d80, 22 | d75 table and row; the rule is new |
+| At sign refused by the mail program | d80, 23 | built up from the ground |
+| Four days in a queue | d80, 23 | A service that keeps pieces of work until a program has done them. |
+| Dead-letter queue | d80, 24 | A service that keeps pieces of work until a program has done them. |
+| Send a failed message again | d80, 25 | One piece of work in a queue: a small text, often JSON. |
+| Function | d80, 26 | built up from the ground |
+| Lambda | d80, 26 | built up from the ground |
+| handler, event, Records | d80, 27 | built up from the ground |
+| Cold start | d80, 28 | built up from the ground |
+| Seconds times memory | d80, 29 | built up from the ground |
+| Limit of 30 minutes | d80, 30 | built up from the ground |
+| Table with a mark as a small queue | d80, 30 | A service that keeps pieces of work until a program has done them. |
+| Concept | d80, page only | Known from, or new |
+| Synchronous, asynchronous | d80, page only | built up from the ground |
+| Receipt of a try | d80, page only | built up from the ground |
+| Transactional outbox | d80, page only | built up from the ground |
+| FIFO queue | d80, page only | A service that keeps pieces of work until a program has done them. |
 | Database service of the cloud, DynamoDB | d83, 2 | cloud d12; the service is new |
 | Why the test table has the same name | d83, 2 | built up from the ground |
 | Size of a table: reads in a second (capacity) | d83, 3 | built up from the ground |
