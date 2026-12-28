@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 76, scenes 74, check 70.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 76, scenes 75, check 72.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -74,10 +74,10 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d52 Alarms with Prometheus and Alertmanager | ready | ready | ready |  |
 | **Dashboards with Grafana** | | | | |
 | d53 A dashboard that you read in one minute | ready | ready | ready |  |
-| d54 Logs beside the graphs with Loki | ready | in work |  |  |
+| d54 Logs beside the graphs with Loki | ready | ready | in work |  |
 | **Logs and traces** | | | | |
 | d55 All logs in one place | ready | ready | ready |  |
-| d56 Collect the logs of a whole cluster | ready | ready | in work |  |
+| d56 Collect the logs of a whole cluster | ready | ready | ready |  |
 | d57 Follow one request with OpenTelemetry | ready | ready | ready |  |
 | **Service mesh** | | | | |
 | d58 Why a service mesh | ready | ready | ready |  |
@@ -89,7 +89,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | **Run a live system** | | | | |
 | d76 Release to a few customers first | ready | ready | ready |  |
 | d75 Change a database with no pause | ready | ready | ready |  |
-| d77 Load tests before the big day | ready | ready | in work |  |
+| d77 Load tests before the big day | ready | ready | ready |  |
 | d74 Backup, and the way back | ready | ready | ready |  |
 | d73 The first 30 minutes of an incident | in work |  |  |  |
 | **The cloud in daily work** | | | | |
