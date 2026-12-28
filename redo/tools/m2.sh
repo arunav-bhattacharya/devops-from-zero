@@ -34,6 +34,8 @@ case $what in
   stage) C=(node redo/site/stageshot.cjs "$id" @T/stage);;
   *) echo "not known: $what"; exit 2;;
 esac
+# the pictures of a check stay for three hours, then the next check removes them (one day left 3,222 folders and 11 GB)
+G=$(getconf DARWIN_USER_TEMP_DIR 2>/dev/null); [ -d "$G" ] && find "$G" -maxdepth 1 -name 'dfz-*' -user "$(id -un)" -mmin +180 -exec rm -r {} + 2>/dev/null
 T=$(mktemp -d "${TMPDIR:-/tmp}/dfz-m2-$id-XXXX"); N=$(basename "$T"); [ -d "$T" ] && [ -n "$N" ] || exit 2; H=mac2; D=dfz-mirror/devops-from-zero
 SSH=(ssh -o BatchMode=yes -o ConnectTimeout=8 -o ControlMaster=auto -o "ControlPath=/tmp/dfz-m2-$id-%C" -o ControlPersist=300)
 here() { [[ $what = lab || $what = run ]] && { echo "[$1: the lab did not end, and it does not start on this Mac. Look at the second Mac for a rest of it (docker ps), then start it again]" >&2; exit 3; }; echo "[$1, so this runs here]" >&2; export NODE_PATH=~/.cache/explainer-video/node_modules; "${C[@]//@T/$T}"; exit $?; }
