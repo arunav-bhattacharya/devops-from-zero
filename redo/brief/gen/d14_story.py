@@ -20,10 +20,10 @@ STEPS = [
     "The cure is a server with no open door: it calls out, and AWS checks who wants to come in.",
     "In this video, you start such a server, get in, watch it, and delete it."],
    open={"problem": "A door for remote work stays open for half a year, with a user test and the password test. A stranger comes in, and his program uses the full processor.", "topic": "A server with no open door", "promise": "You start a server that has no open port, get in, watch it, and delete it."}),
- s("Which door was it?", "The terminal, folder practice-desk-server. At \"script\" the command ./open-rules.sh and its line: sg-2cb1f49407027dd7c  22  22  for five minutes. At \"twenty-two\" the two numbers are marked in red, at \"description\" the words \"for five minutes\". At \"keys\" a flat server with two small signs: a key with a tick, a password field with a cross. At \"changed\" the cross at the password becomes a tick, in red. Then the terminal is clear, and the second command comes at \"log\": grep \"password for\" auth.log | tail -3, with its three real lines. At \"wrong\" the two lines Failed, at \"accepted\" the line \"Accepted password for test\" in red.",
+ s("Which door was it?", "The terminal, folder practice-desk-server. At \"script\" the command ./open-rules.sh and its line: sg-2cb1f49407027dd7c  22  22  for five minutes. At \"twenty-two\" the two numbers are marked in red, at \"five\" the words \"for five minutes\". At \"public\" the words \"Public address: not removed\" in red in the server. At \"keys\" a flat server with two small signs: a key with a tick, a password field with a cross. At \"changed\" the cross at the password becomes a tick, in red. Then the terminal is clear, and the second command comes at \"log\": grep \"password for\" auth.log | tail -3, with its three real lines. At \"wrong\" the two lines Failed, at \"accepted\" the line \"Accepted password for test\" in red.",
    ["Emma is an engineer of Practice Desk. A small script lists each rule for the full internet.",
     "It finds port twenty-two. A port is a door with a number. This one is for SSH, the remote sign-in.",
-    "The description of the rule still says: for five minutes.",
+    "The rule still says: for five minutes. And nobody removed the public address of this old server.",
     "Usually, a new server in AWS accepts only keys. In spring, Emma also allowed passwords.",
     "Then she searches the log of the server for the word password.",
     "The first lines are wrong guesses, each one from the same stranger.",
@@ -95,7 +95,7 @@ STEPS = [
     "This one allows two things: talk to Session Manager, and read the app files.",
     "Programs on the server ask for keys, and AWS gives them short ones.",
     "The role can do nothing else. It cannot delete a file, and it cannot start a server.",
-    "Without the first right, the agent calls, and AWS does not answer. Then Emma has no way in."],
+    "Without the first right, the agent calls, and AWS refuses. Then Emma has no way in."],
    {"3": 0.4, "7": 0.4}),
  s("What is user data?", "The editor with first-start.sh, large. At \"user data\" the name stands above the file. At \"one time\" a small line of time of the server: first start with the script, second start without it. At \"packages\" the echo line 1 and apt-get, at \"command line\" the echo line 2, at \"user\" the line useradd ... desk, at \"files\" the line aws s3 cp, at \"service\" the line systemctl enable --quiet --now practice-desk. Each line gets its mark at its word, and the file moves up. At \"set, e\" the line set -euo pipefail is marked. At \"note\" one small flat sign of the note.",
    ["Who installs the app, when nobody goes onto the server? A script: the note for the first day.",
@@ -106,13 +106,13 @@ STEPS = [
     "At the end, systemd starts the app as a service.",
     "Near the top is the line set, e. With it, the script stops at the first error."],
    {"2": 0.5, "5": 0.4}),
- s("Ask before you start", "The terminal, folder practice-desk-server: ./server-up.sh test. Its four real lines come one after the other: 1. app files ... / 2. role: practice-desk-server / 3. security group: sg-... / 4. dry run: the start is allowed. Beside it, at \"files\", \"role\" and \"group\", the three things get their place on an empty floor. At \"dry run\" line 4 is marked, and a paper with a question goes to AWS: \"May I?\". At \"starts nothing\" the place of the server stays empty, with a dashed edge. At \"image\" and \"right\" two small red examples of a refusal.",
+ s("Ask before you start", "The terminal, folder practice-desk-server: ./server-up.sh test. Its four real lines come one after the other: 1. app files ... / 2. role: practice-desk-server / 3. security group: sg-... / 4. dry run: the start is allowed. Beside it, at \"files\", \"role\" and \"group\", the three things get their place on an empty floor. At \"dry run\" line 4 is marked, and a paper with a question goes to AWS: \"May I?\". At \"starts nothing\" the place of the server stays empty, with a dashed edge. At \"right\" a small red example of a refusal, at \"pays\" a green card: no server, no cost.",
    ["All parts are clear now. One script puts them together: server up.",
     "Emma starts it with the word test. So it makes the small parts, but no server.",
     "The app files go into the bucket. The role and the security group are there too.",
     "The last line is the dry run. The script asks AWS: may I start this server?",
-    "AWS checks the rights and the settings, and says yes. But it starts nothing.",
-    "If a right is missing, or the image does not exist, Emma sees it here."],
+    "AWS checks the rights, and says yes. But it starts nothing.",
+    "If a right is missing, Emma sees it here, before she pays for a server."],
    {"4": 0.4}),
  s("The server starts", "The terminal: typed: ./server-up.sh. The four lines of the step before come fast, then line 5: \"5. server: i-8469058dcb4841d0b is running\", and below it the line export INSTANCE_ID=i-8469058dcb4841d0b. At \"number\" the ID is marked. At \"copies\" the command export INSTANCE_ID=... comes at the prompt. Beside it the rack gets its light at \"runs\". At \"running\" a small sign: \"running = the computer is on\". At \"note\" the script paper in the rack, its lines get ticks one after the other. At \"some minutes\" a clock.",
    ["Now for real. Emma types: dot, slash, server up.",
@@ -251,6 +251,8 @@ aws ssm start-session --target $INSTANCE_ID
 whoami
 
 sudo tail -2 /var/log/cloud-init-output.log
+
+sudo tail -1 /var/log/cloud-init-output.log
 
 curl localhost:8000
 

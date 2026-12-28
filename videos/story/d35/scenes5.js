@@ -26,7 +26,7 @@
     // the old versions, and the rule
     s += H.store(96, 92, 1088, 250, T.bucket, { on: 0, now: ['1@bucket'], off: F }, { z: 22 }) + H.inv(150, 164, '2207', o(1, '@corrects', [], F), { w: 120, h: 146, z: 32 }) + H.inv(700, 164, '2207', o(1, '@old', [], '2@old'), { w: 120, h: 146, z: 32, c: 'old' }) + t.txt(290, 246, 'corrected today', o(1, '@corrects', [], F), { s: 'font-size:27px;font-weight:650' }) + t.txt(840, 246, 'the old version', o(1, '@version', [], '2@old'), { c: 'k', s: 'font-size:27px' });
     s += H.ghost(700, 164, 120, 146, '', o(2, '@old', [], F)) + t.txt(840, 246, 'goes after 90 days', o(2, '@old', [], F), { s: 'font-size:27px;font-weight:650' }) + H.ghost(96, 366, 1088, 270, 'No rule for old versions', o(1, 0, [], 2));
-    s += t.ide(96, 366, 1088, 270, 'bucket/old-versions.tf', o(2, 0, ['2@rule'], F)) + H.code(96, 366, 1088, [[D.k('resource') + ' ' + D.s('"aws_s3_bucket_lifecycle_configuration"') + ' ' + D.s('"invoices"') + ' {', o(2, 0, [], F)], ['  # ...'.replace(/^(.*)$/, function (z) { return D.c(z); }), o(2, 0, [], F)], ['    noncurrent_days = ' + D.n('90'), o(2, '@ninety', ['2@ninety'], F)], ['}', o(2, 0, [], F)]], 1, 42);
+    s += t.ide(96, 366, 1088, 270, 'bucket/old-versions.tf', o(2, 0, ['2@rule'], F)) + H.code(96, 366, 1088, [[D.k('resource') + ' ' + D.s('"aws_s3_bucket_lifecycle_configuration"') + ' ' + D.s('"invoices"') + ' {', o(2, 0, [], F)], ['  # ...'.replace(/^(.*)$/, function (z) { return D.c(z); }), o(2, 0, [], F)]], 2, 42) + H.code(96, 450, 1088, [['    noncurrent_days = ' + D.n('90'), o(2, '@ninety', ['2@ninety'], F)]], 10, 42) + H.code(96, 492, 1088, [['}', o(2, 0, [], F)]], 13, 42);
     // the pull request with its checks
     s += R.page(96, 92, PW, 304, o(2, '@opens', ['2@pull']), { title: 'Delete old versions after 90 days', no: 42, repo: 'teashop / invoices', by: 'peter', from: 'old-versions' });
     [['terraform fmt -check', '@format'], ['security scan', '@scan'], ['terraform test', '@test']].forEach(function (q, i) { var y = 262 + i * 46; s += part('<rect class="hl" x="112" y="' + (y - 21) + '" width="' + (PW - 32) + '" height="42" rx="8"/><g class="own">' + R.icon.ok(136, y) + '</g>' + mono(160, y + 7, q[0], 21), KP(o(3, q[1], ['3' + q[1]]))) + t.txt(96 + PW - 28, y + 7, 'no cloud', o(3, q[1]), { a: 'end', c: 'k', s: 'font-size:21px' }); });
@@ -43,7 +43,7 @@
   S[18] = function () {
     var s = '', RW = 660, RX = 780, CW = 404, Y = 92, LY = 402;
     s += k.run(96, Y, RW, 554, 'teashop / invoices', 'terraform', { on: 0, now: ['1@job'] });
-    ['Format, scan, test', 'Plan'].forEach(function (q, i) { s += k.runStep(108, 168 + i * 46, RW - 24, q, 'ok', N0()); });
+    ['Format and security scan', 'Test'].forEach(function (q, i) { s += k.runStep(108, 168 + i * 46, RW - 24, q, 'ok', N0()); });
     s += k.runStep(108, 260, RW - 24, 'Apply', 'wait', o(1, '@job', ['1@waits'], '3@starts'), 'waits') + k.runStep(108, 260, RW - 24, 'Apply', 'busy', o(3, '@starts', ['3@job'], '4@added'), 'runs') + k.runStep(108, 260, RW - 24, 'Apply', 'ok', o(4, '@added'), 'done');
     s += part('<rect class="own" x="116" y="298" width="' + (RW - 40) + '" height="86" rx="12" fill="#FFF8E6" stroke="#D9B978" stroke-width="1.800"/>' + I.clock(150, 341, 17, '#A87B1E') + big(182, 350, T.wait, 25, 650), KP(o(2, '@production', ['2@production'], '3@starts')));
     s += R.btn(116, 400, T.approve, 'grey', o(2, '@yes', [], '3@yes')) + R.btn(116, 400, T.approve, 'green', o(3, '@yes', ['3@yes'], '3@starts'));

@@ -72,7 +72,7 @@ def step(title, show, links, beats, rule):
 OPEN, SHUT = {"state": "open"}, {"state": "closed"}
 STEPS = [
     step("Port 22 is open, and one guess is right", ["server", "emma", "thief", "lb", "copy"], ["guess", "lb", "lbcopy"], [
-        beat("Emma opens port 22 for all addresses, and forgets it.", "Emma opens port twenty-two for all addresses, and forgets it.", ["emma"], [], [("left", "port 22 open", "danger")], ("copy",), off=["lbcopy"]),
+        beat("Emma opens port 22 for all addresses, and forgets it.", "Emma opens port twenty-two for all addresses, and forgets it.", ["emma"], [], [("left", "port 22 open", "danger"), ("low", "a public address", "danger")], ("copy",), off=["lbcopy"]),
         beat("A stranger tries many passwords, and the one of the user test is right.", None, ["thief"], [("guess", "req")], [("net", "test / test", "danger")], ("copy",), off=["lbcopy"]),
         beat("Emma deletes the rule, but the strange program still uses the processor.", None, ["server"], [], [("left", "rule deleted", "mint"), ("low", "the program still runs", "danger")], ("copy",), off=["guess", "lbcopy"]),
         beat("So the load balancer sends all customers to the second copy.", None, ["copy"], [("lbcopy", "req")], [("right", "customers are here", "mint"), ("low", "build this one new", "sand")], ("thief",), off=["guess", "lb"]),

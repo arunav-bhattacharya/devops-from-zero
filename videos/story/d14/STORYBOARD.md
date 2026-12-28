@@ -26,7 +26,7 @@
 | Step | Title | View | About |
 |---|---|---|---|
 | 1 | Five minutes in spring |  | 46 s |
-| 2 | Which door was it? |  | 37 s |
+| 2 | Which door was it? |  | 40 s |
 | 3 | Do not clean this server |  | 32 s |
 | 4 | A house with no front door | A house with no front door | 34 s |
 | 5 | The note for the first day | A house with no front door | 39 s |
@@ -34,9 +34,9 @@
 | 7 | What is an image? |  | 35 s |
 | 8 | What is a security group? |  | 35 s |
 | 9 | The server calls out |  | 36 s |
-| 10 | What is an instance role? |  | 42 s |
+| 10 | What is an instance role? |  | 41 s |
 | 11 | What is user data? |  | 39 s |
-| 12 | Ask before you start |  | 33 s |
+| 12 | Ask before you start |  | 32 s |
 | 13 | The server starts |  | 31 s |
 | 14 | Get in with no open port |  | 38 s |
 | 15 | Did the first start work? |  | 38 s |
@@ -50,7 +50,7 @@
 | 23 | Dos and don’ts |  | 38 s |
 | 24 | Your turn |  | 27 s |
 
-Total: about 14:12.
+Total: about 14:13.
 
 ### 1. Five minutes in spring
 
@@ -67,11 +67,11 @@ Total: about 14:12.
 
 ### 2. Which door was it?
 
-**Picture:** The terminal, folder practice-desk-server. At "script" the command ./open-rules.sh and its line: sg-2cb1f49407027dd7c  22  22  for five minutes. At "twenty-two" the two numbers are marked in red, at "description" the words "for five minutes". At "keys" a flat server with two small signs: a key with a tick, a password field with a cross. At "changed" the cross at the password becomes a tick, in red. Then the terminal is clear, and the second command comes at "log": grep "password for" auth.log | tail -3, with its three real lines. At "wrong" the two lines Failed, at "accepted" the line "Accepted password for test" in red.
+**Picture:** The terminal, folder practice-desk-server. At "script" the command ./open-rules.sh and its line: sg-2cb1f49407027dd7c  22  22  for five minutes. At "twenty-two" the two numbers are marked in red, at "five" the words "for five minutes". At "public" the words "Public address: not removed" in red in the server. At "keys" a flat server with two small signs: a key with a tick, a password field with a cross. At "changed" the cross at the password becomes a tick, in red. Then the terminal is clear, and the second command comes at "log": grep "password for" auth.log | tail -3, with its three real lines. At "wrong" the two lines Failed, at "accepted" the line "Accepted password for test" in red.
 
 1. Emma is an engineer of Practice Desk. A small script lists each rule for the full internet.
 2. It finds port twenty-two. A port is a door with a number. This one is for SSH, the remote sign-in.
-3. The description of the rule still says: for five minutes.
+3. The rule still says: for five minutes. And nobody removed the public address of this old server.
 4. Usually, a new server in AWS accepts only keys. In spring, Emma also allowed passwords.
 5. Then she searches the log of the server for the word password.
 6. The first lines are wrong guesses, each one from the same stranger.
@@ -167,7 +167,7 @@ Total: about 14:12.
 4. This one allows two things: talk to Session Manager, and read the app files.
 5. Programs on the server ask for keys, and AWS gives them short ones.
 6. The role can do nothing else. It cannot delete a file, and it cannot start a server.
-7. Without the first right, the agent calls, and AWS does not answer. Then Emma has no way in.
+7. Without the first right, the agent calls, and AWS refuses. Then Emma has no way in.
 
 ### 11. What is user data?
 
@@ -183,14 +183,14 @@ Total: about 14:12.
 
 ### 12. Ask before you start
 
-**Picture:** The terminal, folder practice-desk-server: ./server-up.sh test. Its four real lines come one after the other: 1. app files ... / 2. role: practice-desk-server / 3. security group: sg-... / 4. dry run: the start is allowed. Beside it, at "files", "role" and "group", the three things get their place on an empty floor. At "dry run" line 4 is marked, and a paper with a question goes to AWS: "May I?". At "starts nothing" the place of the server stays empty, with a dashed edge. At "image" and "right" two small red examples of a refusal.
+**Picture:** The terminal, folder practice-desk-server: ./server-up.sh test. Its four real lines come one after the other: 1. app files ... / 2. role: practice-desk-server / 3. security group: sg-... / 4. dry run: the start is allowed. Beside it, at "files", "role" and "group", the three things get their place on an empty floor. At "dry run" line 4 is marked, and a paper with a question goes to AWS: "May I?". At "starts nothing" the place of the server stays empty, with a dashed edge. At "right" a small red example of a refusal, at "pays" a green card: no server, no cost.
 
 1. All parts are clear now. One script puts them together: server up.
 2. Emma starts it with the word test. So it makes the small parts, but no server.
 3. The app files go into the bucket. The role and the security group are there too.
 4. The last line is the dry run. The script asks AWS: may I start this server?
-5. AWS checks the rights and the settings, and says yes. But it starts nothing.
-6. If a right is missing, or the image does not exist, Emma sees it here.
+5. AWS checks the rights, and says yes. But it starts nothing.
+6. If a right is missing, Emma sees it here, before she pays for a server.
 
 ### 13. The server starts
 

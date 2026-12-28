@@ -42,7 +42,7 @@
 | 13 | What are a role and its trust policy? |  | 38 s |
 | 14 | One role to look, one role to change |  | 32 s |
 | 15 | Ask, check, build |  | 34 s |
-| 16 | What is a security scan? |  | 34 s |
+| 16 | What is a security scan? |  | 35 s |
 | 17 | The plan on the page of the pull request |  | 35 s |
 | 18 | A second person says yes |  | 26 s |
 | 19 | Open the door again, on purpose |  | 33 s |
@@ -81,7 +81,7 @@ Total: about 13:31.
 
 **Picture:** Soft 3D: the corridor of a large office house at night, with four doors and a guard with a lamp. At “list” the list comes, large: four doors, each with the word “closed”. At “walks” he goes from door to door, and a tick comes on the list for the first two doors. At “open” the third door stands open, with warm light, red mark. At “closes” he closes it, green tick.
 
-1. Think of a large office house at night. A guard sits at the entrance, and he has a list.
+1. Think of a large office house at night. A guard waits at the entrance, and he has a list.
 2. The list says which doors must be closed.
 3. Each night, he walks through the house, and compares each door with his list.
 4. One door is open. Somebody needed it in the afternoon, and forgot it.
@@ -224,8 +224,8 @@ Total: about 13:31.
 
 **Picture:** A page of a pull request from Kate, a colleague, with the title “Help customer 5120 with a download”. The change: - block_public_policy = true, + block_public_policy = false. At “scan” the check “security scan” starts, and the program reads the file from top to bottom, with no cloud beside it. At “line” it stops at line 27. The output: “AWS-0087 (HIGH): Public access block does not block public policies”, “main.tf:27”, “block_public_policy = false”, red. At “stops” the pull request has a red cross and the bucket at the right does not change. At “signed link” a link with a small clock goes to one single paper, green.
 
-1. Some weeks later, one more customer has trouble with a download. Kate, a colleague, wants to help.
-2. This time, she works in the code. In a pull request, she turns one switch off.
+1. The invoices move here soon. A customer cannot download one, and Kate, a colleague, wants to help.
+2. This time, the change is in the code: in a pull request, she turns one switch off.
 3. A security scan starts. This program reads the files, and searches for known dangers.
 4. It needs no cloud and no key, because it reads only text.
 5. It finds the line of the switch, and says: high. The pull request gets a red cross.

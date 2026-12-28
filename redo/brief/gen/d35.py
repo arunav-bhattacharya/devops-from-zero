@@ -239,7 +239,7 @@ Three lines are special in the job for the apply:
 | `concurrency` | Two applies run one after the other |
 | `id-token: write` | The job may ask GitHub for a pass |
 
-You set the second person on GitHub: Settings, Environments, `production`, Required reviewers. For a private repository, this needs GitHub Enterprise. With another plan, protect the branch `main`, so that each merge needs a review.
+You set the second person on GitHub: Settings, Environments, `production`, Required reviewers. Turn on Prevent self-review there too. Without it, a reviewer who started the run can say yes to it alone. For a private repository, this needs GitHub Enterprise. With another plan, protect the branch `main`, so that each merge needs a review.
 
 Each action from another team has a full commit SHA and not a tag. The lesson [Publish an image safely](#d27) says why."""
 
@@ -266,12 +266,12 @@ A script does not read this text. It reads the exit code of `-detailed-exitcode`
 | 2 | Something is different | Red |
 
 ```yaml .github/workflows/terraform.yml:2
-""" + cut(FLOW, at(FLOW, "schedule:"), at(FLOW, "cron")) + """
+""" + cut(FLOW, at(FLOW, "schedule:"), at(FLOW, "workflow_dispatch")) + """
 ```
 
 Do not take a full hour for the time: GitHub says that jobs can be late then, or can be lost. The email goes to the person who last changed the line with `cron`. Send it to the channel of your team too, because this person can be on holiday.
 
-Why does the night job not apply? The change by hand can have a good reason, for example a repair in the night. Then the right answer is a change in the code. A person decides this.
+Why does the night job not apply? The change by hand can have a good reason, for example a repair in the night. Then the right answer is a change in the code. A person decides this. If the change was a mistake, this person opens Actions on GitHub, then `terraform`, and starts it with Run workflow. The apply waits for the second person, as after a merge.
 
 A plan does not see all things. We turned the switches on again, and wrote a policy for everybody by hand. The plan said this:
 

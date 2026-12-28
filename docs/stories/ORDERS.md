@@ -59,7 +59,7 @@ Each helper reads `docs/stories/MAKE.md`, then only the part of its own lesson h
 
 ## The 16 new lessons (d69 to d84)
 
-The owner said yes to these stories on 28 December 2026, with one rule above all: first principles, nothing assumed, each new concept built up from the ground (the first part of `MAKE.md`). The plans are in `g7.json` (d69 to d75, d84) and `g8.json` (d76 to d83); read their keys `measure`, `risk`, `lab` and `changed`. There is no old lesson for them. New lab folders only.
+The owner said yes to these stories on 28 December 2026, with one rule above all: first principles, nothing assumed, each new concept built up from the ground (the first part of `MAKE.md`). The plans are in `g7.json` (d69 to d75, d84) and `g8.json` (d76 to d83); read their keys `measure`, `risk`, `lab` and `changed`. There is no old lesson for them. New lab folders only. The second Mac has no `aws` program, so the labs with moto (d79, d80, d81, d83) run here, with no Docker.
 
 | Lesson | After | Notes |
 |---|---|---|

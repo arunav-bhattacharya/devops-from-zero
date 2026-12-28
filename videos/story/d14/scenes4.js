@@ -37,7 +37,7 @@
     [['Delete a file', '@delete'], ['Start a server', '@start']].forEach(function (q, i) { var y = 440 + i * 100; s += I.req('q10' + i, 330, y, 270, q[0], { on: 6, off: 7, now: [], wait: q[1] }, { sign: 0, icon: 'document', ic: '#8794AE' }) + t.ar('M' + (SX - 4) + ',' + (y + 33) + ' H628', [616, y + 33], { on: 6, off: 7, now: [], wait: q[1] }, '#8794AE', { a: 180 }) + I.lamp(214, y + 33, 0, { on: 6, off: 7, wait: q[1] + '+300' }, 'No'); });
     s += d.pill(331, 380, 'It can do nothing else', 'ok', { on: 6, off: 7, now: [], wait: '@nothing' });
     // without the first right
-    s += d.sm(214, 440, 84, { on: 7, now: [], wait: '@calls' }) + t.ar('M' + (SX + 32) + ',201 H640 V440 H292', [280, 440], { on: 7, now: [], wait: '@calls' }, '#8794AE', { a: 180, dash: '10 8' }) + d.pill(470, 440, 'No answer', 'bad', { on: 7, now: [], wait: '@answer' }) + d.pill(331, 594, 'Emma has no way in', 'bad', { on: 7, now: [], wait: '@emma' });
+    s += d.sm(214, 440, 84, { on: 7, now: [], wait: '@calls' }) + t.ar('M' + (SX + 32) + ',201 H640 V440 H292', [280, 440], { on: 7, now: [], wait: '@calls' }, '#8794AE', { a: 180, dash: '10 8' }) + d.pill(470, 440, 'AWS refuses', 'bad', { on: 7, now: [], wait: '@refuses' }) + d.pill(331, 594, 'Emma has no way in', 'bad', { on: 7, now: [], wait: '@emma' });
     var WB = 384 - 40; return { s: s, dy: 0, go: d.each(7, function (n, mv) { if (n === 2 && mv) { var u = L(2, '@copy', 0); k.fly('k10', mv, [[0, [-500, 0], 0], [u, [-500, 0], 0], [u + 100, [-500, 0], 1, E], [u + 1000, [0, 0], 1]]); } else k.fly('k10', false, [[0, [0, 0], 1]]);
       I.passTime('p10', WB, n === 5 && mv, 1, n === 5 ? [[L(5, '@gives', 0) + 300, .1, 900], [L(5, '@short', 0) + 500, 1, 200]] : []); k.see('q100', 1); k.see('q101', 1); }) };
   };

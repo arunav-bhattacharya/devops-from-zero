@@ -6,6 +6,7 @@ on:
     branches: [main]
   schedule:
     - cron: "17 2 * * *" # each night at 02:17 UTC
+  workflow_dispatch: # a person starts the apply by hand
 
 permissions:
   contents: read
@@ -16,6 +17,7 @@ env:
 
 defaults:
   run:
+    shell: bash # stops also when a command before a | fails
     working-directory: bucket
 
 jobs:
@@ -60,10 +62,10 @@ jobs:
         run: |
           { echo '```'; cat plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
-  # After the merge, and after a person says yes.
+  # After the merge or a start by hand, and after a person says yes.
   apply:
     needs: checks
-    if: github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'schedule'
     runs-on: ubuntu-latest
     environment: production
     concurrency: teashop-invoices

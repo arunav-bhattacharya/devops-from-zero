@@ -28,7 +28,13 @@ S0 = """Close the rule first, and then replace the server. A clean server is onl
 
 How long does an open port 22 stay alone? In 2021, security researchers put 320 test servers on the internet, some with passwords such as `guest:guest`. Strangers got into 80 percent of them in 24 hours. An SSH server of the test was taken 26 times each day, on average.
 
-An open port alone does not let a stranger in. Two things came together on the server of Emma: port 22 was open to all addresses, and the server accepted passwords. A usual image in AWS accepts only keys.
+An open port alone does not let a stranger in. Three things came together on the old server of Emma:
+
+- It still had a public address, because nobody removed it.
+- Port 22 was open to all addresses.
+- It accepted passwords.
+
+In [the network of Practice Desk](#d12), the servers of the app have no public address. A usual image in AWS accepts only keys.
 
 The box shows it with two containers on your computer, an old server and a stranger. These are the last lines of its log:
 
@@ -83,6 +89,8 @@ S2 = """Check four things before you call a server with Session Manager. If one 
 | Way out | Port 443, to `ssm`, `ssmmessages` and `ec2messages` | Open by default |
 | Plugin | Your laptop | Version 1.2.764.0 or newer |
 
+The test server has a public address for its way out, but no rule lets a call in. A server in a private subnet has no public address. It uses a NAT gateway or private endpoints of AWS for the way out.
+
 The same message also comes when the region of your profile is wrong.
 
 The role has two policies. The first one is from AWS, for the agent. The second one is your own, for the app files:
@@ -129,7 +137,7 @@ E: Unable to locate package gunicron
 
 What does the container not show? The role on a real server, the agent, and the time of a real first start. AWS says only: allow some minutes."""
 
-S4 = """Open a session with the ID of the server. This needs a real account and the plugin on your laptop.
+S4 = """Open a session with the ID of the server. This needs a real account and the plugin on your laptop. **A real server costs money** until you terminate it. So run `./cleanup.sh` on the same day.
 
 ```bash
 $ export INSTANCE_ID=i-0123456789abcdef0
@@ -435,7 +443,7 @@ What can the practice of this lesson not teach you? These things are different i
 | Email | None | A message to confirm, then the alarm |
 | Cost | None | Server, address and disk |
 
-For a real account, close the terminal of the practice first. Sign in with `aws login`, and use the same scripts. Run `./cleanup.sh` on the same day, and look at the bill one day later."""},
+In a real account, these scripts cost money: about 1.5 cents for each hour, for the server, its address and its disk. If you forget the server, this is about 10 dollars each month. To do it, close the terminal of the practice first. Sign in with `aws login`, and use the same scripts. Run `./cleanup.sh` on the same day, and look at the bill one day later."""},
     "sources": [
         doc("AWS: Session Manager", SSM + "session-manager.html"), doc("AWS: user data", EC2 + "user-data.html"),
         doc("AWS: rules of a security group", EC2 + "security-group-rules.html"), doc("AWS: how an alarm decides", CW + "alarm-evaluation.html"),

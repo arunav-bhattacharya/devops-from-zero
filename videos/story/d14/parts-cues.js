@@ -1,5 +1,5 @@
 // signs on the things that the voice explains, made from signs.txt by cv.py DIR signs
-KIT.cues = {"2": [[3, "five", "bad", "Open since spring", 0], [7, "accepted", "bad", "test / test", 0]],
+KIT.cues = {"2": [[3, "five", "bad", "Open since spring", 0], [3, "public", "bad", "Public address: not removed", 0], [7, "accepted", "bad", "test / test", 0]],
  "3": [[1, "no", "good", "=empty", 0], [2, "runs", "bad", "100%", 0], [4, "nobody", "bad", "Nobody knows what is", 0], [5, "customers", "good", "Practice Desk", 0], [6, "new", "look", "A new server", 0]],
  "4": [[1, "ask", "look", "Ask the person inside", 0], [3, "stays", "look", "The line stays open", 0], [5, "speak", "good", "You speak with him", 0], [6, "no#2", "good", "No door, no lock", 0]],
  "5": [[4, "ready", "good", "The house is ready", 0], [6, "rest", "bad", "The rest stays undone", 0]],
@@ -7,9 +7,9 @@ KIT.cues = {"2": [[3, "five", "bad", "Open since spring", 0], [7, "accepted", "b
  "7": [[1, "empty", "look", "empty", 0], [4, "old", "bad", "It gets old", 0], [5, "newest", "good", "Always the newest image", 0]],
  "8": [[3, "old", "bad", "The old group", 0], [4, "empty", "good", "No door", 0], [5, "stops", "good", "practice-desk-web", 0], [6, "open", "good", "Open for each call", 0]],
  "9": [[1, "closed", "bad", "No way in, also for Emma", 0], [2, "inside", "good", "The call begins inside", 0], [3, "stays", "good", "The line stays open", 0], [6, "empty", "good", "Way in: empty", 0]],
- "10": [[3, "no", "good", "No password, no stored key", 0], [6, "nothing", "good", "It can do nothing else", 0], [7, "answer", "bad", "No answer", 0], [7, "no", "bad", "Emma has no way in", 0]],
+ "10": [[3, "no", "good", "No password, no stored key", 0], [6, "nothing", "good", "It can do nothing else", 0], [7, "refuses", "bad", "AWS refuses", 0], [7, "no", "bad", "Emma has no way in", 0]],
  "11": [[2, "user", "look", "user data", 0], [5, "no", "good", "no key here", 0]],
- "12": [[5, "nothing", "good", "no server yet", 0], [6, "missing", "bad", "If a right is missing", 0], [6, "exist", "bad", "If the image does not exist", 0]],
+ "12": [[5, "nothing", "good", "no server yet", 0], [6, "missing", "bad", "If a right is missing", 0], [6, "pays", "good", "Nothing to pay", 0]],
  "13": [[4, "only", "look", "the computer is on", 0], [6, "no", "bad", "no answer yet", 0]],
  "14": [[3, "plugin", "look", "with the plugin", 0], [4, "works", "good", "Emma is on the server", 0], [6, "empty", "good", "Way in: empty", 0]],
  "15": [[3, "worked", "good", "All five steps worked", 0], [4, "wrong", "bad", "wrong letters", 1], [6, "app", "bad", "No app", 0]],
@@ -19,5 +19,5 @@ KIT.cues = {"2": [[3, "five", "bad", "Open since spring", 0], [7, "accepted", "b
  "19": [[3, "calm", "good", "The processor is calm", 0]],
  "20": [[4, "nobody", "good", "Instance", 0], [6, "only", "good", "Only the load balancer", 0]],
  "21": [[2, "money", "bad", "still costs money", 0], [8, "real", "good", "New, with no way in", 0]],
- "22": [[1, "work", "look", "It is work", 0], [2, "enough", "good", "A container service", 0], [4, "same", "good", "The same idea", 0], [6, "only", "look", "If you must keep SSH", 0]],
+ "22": [[1, "work", "look", "It is work", 0], [2, "enough", "good", "A container service", 0], [4, "same", "good", "The same idea", 0], [6, "only", "look", "You must keep SSH", 0]],
  "24": [[2, "calls", "good", "The server calls out", 0], [2, "checks", "good", "AWS checks who you are", 0], [4, "five", "bad", "Only for five minutes?", 0]]};

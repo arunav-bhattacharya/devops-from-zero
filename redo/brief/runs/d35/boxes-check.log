@@ -1,0 +1,427 @@
+
+## box 1
+
+$ cp -r labs/teashop/invoices ~/invoices
+
+$ cd ~/invoices
+
+$ ./practice.sh
+practice AWS: ready. Now type: source practice/env
+
+$ source practice/env
+
+$ aws s3 mb s3://teashop-invoices-old
+make_bucket: teashop-invoices-old
+
+$ aws s3api put-bucket-policy --bucket teashop-invoices-old \
+  --policy file://later/everybody.json
+
+$ aws s3api get-bucket-policy-status --bucket teashop-invoices-old
+{
+    "PolicyStatus": {
+        "IsPublic": true
+    }
+}
+
+$ grep -rn teashop-invoices-old --include='*.tf' .
+[exit 1]
+
+## box 3
+
+$ cd ~/invoices/bucket
+
+$ aws sts get-caller-identity
+{
+    "UserId": "rbum7l520kw41hlyc0w2",
+    "Account": "123456789012",
+    "Arn": "arn:aws:iam::123456789012:user/peter"
+}
+
+$ terraform init
+Initializing the backend...
+Initializing provider plugins...
+- Installed hashicorp/aws v6.75.0 (signed by HashiCorp)
+Terraform has been successfully initialized!
+
+$ terraform plan
+  # aws_s3_bucket.invoices will be created
+  # aws_s3_bucket_public_access_block.invoices will be created
+  # aws_s3_bucket_server_side_encryption_configuration.invoices will be created
+  # aws_s3_bucket_versioning.invoices will be created
+Plan: 4 to add, 0 to change, 0 to destroy.
+Changes to Outputs:
+
+$ terraform apply
+  # aws_s3_bucket.invoices will be created
+  # aws_s3_bucket_public_access_block.invoices will be created
+  # aws_s3_bucket_server_side_encryption_configuration.invoices will be created
+  # aws_s3_bucket_versioning.invoices will be created
+Plan: 4 to add, 0 to change, 0 to destroy.
+Changes to Outputs:
+Do you want to perform these actions?
+  Enter a value: 
+Apply complete! Resources: 4 added, 0 changed, 0 destroyed.
+Outputs:
+bucket = "teashop-invoices-123456789012"
+
+$ aws s3 cp ../invoice-2207.txt s3://teashop-invoices-123456789012/2207.txt
+Completed 159 Bytes/159 Bytes (20.7 KiB/s) with 1 file(s) remainingupload: ../invoice-2207.txt to s3://teashop-invoices-123456789012/2207.txt
+
+$ curl -s -o /dev/null -w '%{http_code}\n' \
+  $AWS_ENDPOINT_URL/teashop-invoices-123456789012/2207.txt
+403
+
+## box 4
+
+$ cd ~/invoices/access
+
+$ terraform init
+Initializing the backend...
+Initializing provider plugins...
+- Installed hashicorp/aws v6.75.0 (signed by HashiCorp)
+Terraform has been successfully initialized!
+
+$ terraform apply
+  # data.aws_iam_policy_document.apply will be read during apply
+  # (config refers to values not yet known)
+  # data.aws_iam_policy_document.plan will be read during apply
+  # (config refers to values not yet known)
+  # data.aws_iam_policy_document.trust["teashop-apply"] will be read during apply
+  # (config refers to values not yet known)
+  # data.aws_iam_policy_document.trust["teashop-plan"] will be read during apply
+  # (config refers to values not yet known)
+  # aws_iam_openid_connect_provider.github will be created
+  # aws_iam_role.github["teashop-apply"] will be created
+  # aws_iam_role.github["teashop-plan"] will be created
+  # aws_iam_role_policy.github["teashop-apply"] will be created
+  # aws_iam_role_policy.github["teashop-plan"] will be created
+  # aws_s3_bucket.state will be created
+  # aws_s3_bucket_public_access_block.state will be created
+  # aws_s3_bucket_server_side_encryption_configuration.state will be created
+  # aws_s3_bucket_versioning.state will be created
+Plan: 9 to add, 0 to change, 0 to destroy.
+Changes to Outputs:
+Do you want to perform these actions?
+  Enter a value: 
+Apply complete! Resources: 9 added, 0 changed, 0 destroyed.
+Outputs:
+roles = {
+  "teashop-apply" = "arn:aws:iam::123456789012:role/teashop-apply"
+  "teashop-plan" = "arn:aws:iam::123456789012:role/teashop-plan"
+}
+
+$ cd ~/invoices/bucket
+
+$ cp ../later/backend.tf .
+
+$ terraform init -migrate-state
+Initializing the backend...
+Do you want to copy existing state to the new backend?
+  Pre-existing state was found while migrating the previous "local" backend to the
+  newly configured "s3" backend. No existing state was found in the newly
+  configured "s3" backend. Do you want to copy this state to the new "s3"
+  backend? Enter "yes" to copy and "no" to start with an empty state.
+  Enter a value: 
+Successfully configured the backend "s3"! Terraform will automatically
+use this backend unless the backend configuration changes.
+Initializing provider plugins...
+- Reusing version 6.75.0 of hashicorp/aws from the dependency lock file
+- Using previously-installed hashicorp/aws v6.75.0
+Terraform has been successfully initialized!
+
+$ aws s3 ls s3://teashop-state-123456789012
+2026-12-28 07:50:55       6684 invoices.tfstate
+
+$ terraform plan
+No changes. Your infrastructure matches the configuration.
+
+## box 5
+
+$ ../borrow-role.sh teashop-plan
+teashop-plan: ready. Now type: source practice/teashop-plan.env
+
+$ source ../practice/teashop-plan.env
+
+$ aws sts get-caller-identity
+{
+    "UserId": "AROARZPUZDIKCF6PY56FQ:practice",
+    "Account": "123456789012",
+    "Arn": "arn:aws:sts::123456789012:assumed-role/teashop-plan/practice"
+}
+
+$ terraform plan -lock=false
+No changes. Your infrastructure matches the configuration.
+
+$ aws s3 cp s3://teashop-invoices-123456789012/2207.txt -
+download failed: s3://teashop-invoices-123456789012/2207.txt to - An error occurred (403) when calling the HeadObject operation: Forbidden
+[exit 1]
+
+$ aws s3api put-public-access-block --bucket teashop-invoices-123456789012 \
+  --public-access-block-configuration \
+  BlockPublicAcls=false,IgnorePublicAcls=false,\
+BlockPublicPolicy=false,RestrictPublicBuckets=false
+
+aws: [ERROR]: An error occurred (AccessDenied) when calling the PutPublicAccessBlock operation: Access Denied
+[exit 254]
+
+$ source ../practice/env
+
+$ aws sts get-caller-identity
+{
+    "UserId": "rbum7l520kw41hlyc0w2",
+    "Account": "123456789012",
+    "Arn": "arn:aws:iam::123456789012:user/peter"
+}
+
+## box 6
+
+$ terraform test
+tests/closed.tftest.hcl... in progress
+  run "the_invoices_are_closed"... fail
+tests/closed.tftest.hcl... tearing down
+╷
+│ Error: Test assertion failed
+│ 
+│   on tests/closed.tftest.hcl line 8, in run "the_invoices_are_closed":
+│    8:     condition = alltrue([
+│    9:       aws_s3_bucket_public_access_block.invoices.block_public_acls,
+│   10:       aws_s3_bucket_public_access_block.invoices.ignore_public_acls,
+│   11:       aws_s3_bucket_public_access_block.invoices.block_public_policy,
+│   12:       aws_s3_bucket_public_access_block.invoices.restrict_public_buckets,
+│   13:     ])
+│     ├────────────────
+│     │ aws_s3_bucket_public_access_block.invoices.block_public_acls is true
+│     │ aws_s3_bucket_public_access_block.invoices.block_public_policy is false
+│     │ aws_s3_bucket_public_access_block.invoices.ignore_public_acls is true
+│     │ aws_s3_bucket_public_access_block.invoices.restrict_public_buckets is true
+│ 
+│ All four switches of the block must be on.
+╵
+tests/closed.tftest.hcl... fail
+Failure! 0 passed, 1 failed.
+[exit 1]
+
+$ terraform test
+tests/closed.tftest.hcl... in progress
+  run "the_invoices_are_closed"... pass
+tests/closed.tftest.hcl... tearing down
+tests/closed.tftest.hcl... pass
+Success! 1 passed, 0 failed.
+
+$ cp ../later/old-versions.tf .
+
+$ terraform plan
+  # aws_s3_bucket_lifecycle_configuration.invoices will be created
+Plan: 1 to add, 0 to change, 0 to destroy.
+
+$ ../borrow-role.sh teashop-apply
+teashop-apply: ready. Now type: source practice/teashop-apply.env
+
+$ source ../practice/teashop-apply.env
+
+$ terraform apply
+  # aws_s3_bucket_lifecycle_configuration.invoices will be created
+Plan: 1 to add, 0 to change, 0 to destroy.
+Do you want to perform these actions?
+  Enter a value: 
+aws_s3_bucket_lifecycle_configuration.invoices: Still creating... [00m10s elapsed]
+aws_s3_bucket_lifecycle_configuration.invoices: Still creating... [00m20s elapsed]
+aws_s3_bucket_lifecycle_configuration.invoices: Still creating... [00m30s elapsed]
+aws_s3_bucket_lifecycle_configuration.invoices: Still creating... [00m40s elapsed]
+aws_s3_bucket_lifecycle_configuration.invoices: Still creating... [00m50s elapsed]
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+Outputs:
+bucket = "teashop-invoices-123456789012"
+
+$ source ../practice/env
+
+## box 7
+
+$ aws s3api put-public-access-block --bucket teashop-invoices-123456789012 \
+  --public-access-block-configuration \
+  BlockPublicAcls=false,IgnorePublicAcls=false,\
+BlockPublicPolicy=false,RestrictPublicBuckets=false
+
+$ terraform plan
+  ~ update in-place
+  # aws_s3_bucket_public_access_block.invoices will be updated in-place
+  ~ resource "aws_s3_bucket_public_access_block" "invoices" {
+      ~ block_public_acls       = false -> true
+      ~ block_public_policy     = false -> true
+        id                      = "teashop-invoices-123456789012"
+      ~ ignore_public_acls      = false -> true
+      ~ restrict_public_buckets = false -> true
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+$ terraform plan -lock=false -detailed-exitcode > /dev/null; echo $?
+2
+
+$ terraform apply
+  ~ update in-place
+  # aws_s3_bucket_public_access_block.invoices will be updated in-place
+  ~ resource "aws_s3_bucket_public_access_block" "invoices" {
+      ~ block_public_acls       = false -> true
+      ~ block_public_policy     = false -> true
+        id                      = "teashop-invoices-123456789012"
+      ~ ignore_public_acls      = false -> true
+      ~ restrict_public_buckets = false -> true
+Plan: 0 to add, 1 to change, 0 to destroy.
+Do you want to perform these actions?
+  Enter a value: 
+aws_s3_bucket_public_access_block.invoices: Modifying... [id=teashop-invoices-123456789012]
+aws_s3_bucket_public_access_block.invoices: Modifications complete after 0s [id=teashop-invoices-123456789012]
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+Outputs:
+bucket = "teashop-invoices-123456789012"
+
+$ terraform plan
+No changes. Your infrastructure matches the configuration.
+
+## the lab
+
+$ aws s3api put-bucket-policy --bucket teashop-invoices-123456789012 --policy file://../everybody.json
+
+$ terraform plan
+No changes. Your infrastructure matches the configuration.
+
+$ terraform fmt -check
+
+$ terraform plan
+  # aws_s3_bucket_policy.invoices will be created
+            {
+        )
+Plan: 1 to add, 0 to change, 0 to destroy.
+
+$ terraform apply
+  # aws_s3_bucket_policy.invoices will be created
+            {
+        )
+Plan: 1 to add, 0 to change, 0 to destroy.
+Do you want to perform these actions?
+  Enter a value: 
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+Outputs:
+bucket = "teashop-invoices-123456789012"
+
+$ aws s3api put-bucket-policy --bucket teashop-invoices-123456789012 --policy file://../everybody.json
+
+$ terraform plan
+  ~ update in-place
+  # aws_s3_bucket_policy.invoices will be updated in-place
+  ~ resource "aws_s3_bucket_policy" "invoices" {
+        id     = "teashop-invoices-123456789012"
+      ~ policy = jsonencode(
+          ~ {
+              ~ Statement = [
+                  ~ {
+                      ~ Action    = "s3:GetObject" -> "s3:DeleteBucket"
+                      ~ Effect    = "Allow" -> "Deny"
+                      ~ Resource  = "arn:aws:s3:::teashop-invoices-123456789012/*" -> "arn:aws:s3:::teashop-invoices-123456789012"
+        )
+Plan: 0 to add, 1 to change, 0 to destroy.
+  # aws_s3_bucket_policy.invoices will be updated in-place
+  ~ resource "aws_s3_bucket_policy" "invoices" {
+        id     = "teashop-invoices-123456789012"
+      ~ policy = jsonencode(
+          ~ {
+              ~ Statement = [
+                  ~ {
+                      ~ Action    = "s3:GetObject" -> "s3:DeleteBucket"
+                      ~ Effect    = "Allow" -> "Deny"
+                      ~ Resource  = "arn:aws:s3:::teashop-invoices-123456789012/*" -> "arn:aws:s3:::teashop-invoices-123456789012"
+                      + Sid       = "NobodyDeletesThisBucket"
+                        # (1 unchanged attribute hidden)
+                    },
+                ]
+                # (1 unchanged attribute hidden)
+            }
+        )
+        # (2 unchanged attributes hidden)
+    }
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+$ terraform apply
+  ~ update in-place
+  # aws_s3_bucket_policy.invoices will be updated in-place
+  ~ resource "aws_s3_bucket_policy" "invoices" {
+        id     = "teashop-invoices-123456789012"
+      ~ policy = jsonencode(
+          ~ {
+              ~ Statement = [
+                  ~ {
+                      ~ Action    = "s3:GetObject" -> "s3:DeleteBucket"
+                      ~ Effect    = "Allow" -> "Deny"
+                      ~ Resource  = "arn:aws:s3:::teashop-invoices-123456789012/*" -> "arn:aws:s3:::teashop-invoices-123456789012"
+        )
+Plan: 0 to add, 1 to change, 0 to destroy.
+Do you want to perform these actions?
+  Enter a value: 
+aws_s3_bucket_policy.invoices: Modifying... [id=teashop-invoices-123456789012]
+aws_s3_bucket_policy.invoices: Modifications complete after 0s [id=teashop-invoices-123456789012]
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+Outputs:
+bucket = "teashop-invoices-123456789012"
+
+$ terraform plan
+No changes. Your infrastructure matches the configuration.
+
+## box 8
+
+$ terraform destroy
+  # aws_s3_bucket.invoices will be destroyed
+            {
+        ) -> null
+  # aws_s3_bucket_lifecycle_configuration.invoices will be destroyed
+  # aws_s3_bucket_policy.invoices will be destroyed
+            {
+        ) -> null
+  # aws_s3_bucket_public_access_block.invoices will be destroyed
+  # aws_s3_bucket_server_side_encryption_configuration.invoices will be destroyed
+  # aws_s3_bucket_versioning.invoices will be destroyed
+Plan: 0 to add, 0 to change, 6 to destroy.
+Changes to Outputs:
+Do you really want to destroy all resources?
+  There is no undo. Only 'yes' will be accepted to confirm.
+  Enter a value: 
+aws_s3_bucket_policy.invoices: Destroying... [id=teashop-invoices-123456789012]
+aws_s3_bucket_public_access_block.invoices: Destroying... [id=teashop-invoices-123456789012]
+aws_s3_bucket_server_side_encryption_configuration.invoices: Destroying... [id=teashop-invoices-123456789012]
+aws_s3_bucket_versioning.invoices: Destroying... [id=teashop-invoices-123456789012]
+aws_s3_bucket_lifecycle_configuration.invoices: Destroying... [id=teashop-invoices-123456789012]
+aws_s3_bucket_server_side_encryption_configuration.invoices: Destruction complete after 0s
+aws_s3_bucket_versioning.invoices: Destruction complete after 0s
+aws_s3_bucket_public_access_block.invoices: Destruction complete after 0s
+aws_s3_bucket_policy.invoices: Destruction complete after 0s
+aws_s3_bucket_lifecycle_configuration.invoices: Destruction complete after 0s
+aws_s3_bucket.invoices: Destroying... [id=teashop-invoices-123456789012]
+╷
+│ Error: deleting S3 Bucket (teashop-invoices-123456789012): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: rrkF51WudAbKGNWOPoQmUgaHS6VPC1nU0UkPqG32DOITv8pWXAe5, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
+│ 
+│ 
+╵
+[exit 1]
+
+$ aws s3api get-public-access-block --bucket teashop-invoices-123456789012
+
+aws: [ERROR]: An error occurred (NoSuchPublicAccessBlockConfiguration) when calling the GetPublicAccessBlock operation: The public access block configuration was not found
+[exit 254]
+
+$ ../empty-bucket.sh teashop-invoices-123456789012
+deleted one version of 2207.txt
+
+$ terraform destroy
+  # aws_s3_bucket.invoices will be destroyed
+Plan: 0 to add, 0 to change, 1 to destroy.
+Changes to Outputs:
+Do you really want to destroy all resources?
+  There is no undo. Only 'yes' will be accepted to confirm.
+  Enter a value: 
+aws_s3_bucket.invoices: Destroying... [id=teashop-invoices-123456789012]
+aws_s3_bucket.invoices: Destruction complete after 0s
+Destroy complete! Resources: 1 destroyed.
+
+$ cd ~/invoices
+
+$ ./practice.sh stop
+practice AWS: stopped
