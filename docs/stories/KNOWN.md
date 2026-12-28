@@ -6,7 +6,7 @@ Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `
 
 “First look” means: the film gives one sentence, and a later lesson builds the concept up. Do not let your lesson stand on a first look.
 
-Lessons with no script yet: d68. When one of them is written, its concepts come into this list. The course order counts, not the day of writing: d56, d62 and d67 use Helm, and d45 must build it up.
+Lessons with no script yet: none. When one of them is written, its concepts come into this list. The course order counts, not the day of writing: d56, d62 and d67 use Helm, and d45 must build it up.
 
 ## Words that had no ground
 
