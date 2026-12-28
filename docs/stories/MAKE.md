@@ -28,7 +28,7 @@ The owner, 28 December 2026: "Think from a first principles standpoint and don't
 **The reader** can write a small program and use a phone. The reader does not know what a server, a port, a log, a cluster, a database lock or an alarm is, until this course has built it up. English is a second language.
 
 **Make the list first.** Before you write the script, write down every technical word, sign, tool, unit and idea that your story needs, also the small ones ("replica", "p95", "UTC", "JSON", "the exit code"). For each one:
-- `python3 redo/tools/concepts.py <id>` shows what the reader knows from the lessons before yours. A concept that is there gets **one sentence of reminder** at its first use ("A Pod, the small house around a container, ...") and a link on the page.
+- `python3 redo/tools/concepts.py <id>` shows what the reader knows from the lessons before yours, and `docs/stories/KNOWN.md` says at which step a film really built it up (this list wins). The words **database, network, connection, private and public address, encrypt, signature, web server, memory, processor, build, YAML** get their ground in d01 to d21 now, so later films give them one sentence of reminder. A concept that is there gets **one sentence of reminder** at its first use ("A Pod, the small house around a container, ...") and a link on the page.
 - A concept that is not there is **built up from the ground, in a step of its own, before you use it.** If it needs another new concept, that one comes first.
 
 **How to build up one concept** (this order, always):
@@ -40,7 +40,7 @@ The owner, 28 December 2026: "Think from a first principles standpoint and don't
 
 **Reasons, not claims.** Each "must", "always" and "better" has its "because", and the reason goes back to a thing that the viewer saw. Ask "why?" of your own text until the answer is a fact about computers, networks, time or people. If you cannot answer, measure it or look it up.
 
-**Never:** a definition that uses a word with no explanation; a name in the title of a step before the need; "simply", "just", "of course", "as you know", "obviously"; two new concepts in one step; an abbreviation with no long form at its first use; a diagram with a sign or an arrow that nobody explained.
+**Never:** a definition that uses a word with no explanation; a name in the title of a step before the need (a title as a question, "What is a node?", is right when the word came up in the step before, because then the viewer asks it too); "simply", "just", "of course", "as you know", "obviously"; two new concepts in one step; an abbreviation with no long form at its first use; a diagram with a sign or an arrow that nobody explained.
 
 **Proof.** The notes have a part `## Concepts` with one table: concept | known from (lesson) or new | step where it is built up or reminded | part of the page. `ready.py` asks for it, and the fresh checker reads the script with only this knowledge.
 
