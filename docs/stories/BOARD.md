@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 69, scenes 65, check 59.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 70, scenes 65, check 61.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -88,9 +88,9 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d62 DQL: ask the right question | ready | ready | ready | 6 to run later (notes) |
 | **Run a live system** | | | | |
 | d76 Release to a few customers first | ready | ready | ready |  |
-| d75 Change a database with no pause | ready | ready | in work |  |
+| d75 Change a database with no pause | ready | ready | ready |  |
 | d77 Load tests before the big day | ready | in work |  |  |
-| d74 Backup, and the way back | ready | ready | in work |  |
+| d74 Backup, and the way back | ready | ready | ready |  |
 | d73 The first 30 minutes of an incident |  |  |  |  |
 | **The cloud in daily work** | | | | |
 | d81 Rights in the cloud | ready | ready | ready |  |
@@ -111,5 +111,5 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d71 Unusual or normal? | ready | ready | ready |  |
 | d70 An AI assistant for the night alarm | in work |  |  |  |
 | **Platform engineering** | | | | |
-| d67 Golden paths and the cost of each team | in work |  |  |  |
+| d67 Golden paths and the cost of each team | ready | in work |  | 3 to run later (notes) |
 | d68 Your own final project |  |  |  |  |
