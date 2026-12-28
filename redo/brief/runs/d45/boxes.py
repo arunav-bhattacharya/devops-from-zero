@@ -7,8 +7,8 @@ def run(c):
     print(back(r.stdout).rstrip() + (f"\n[exit {r.returncode}]" if r.returncode else ""), flush=True); return r.stdout
 def edit(f, a, b, n=1):
     p = W / f; t = p.read_text(); assert t.count(a) >= 1, (f, a); p.write_text(t.replace(a, b, n)); print(f"(the reader changes {f}: {a!r} becomes {b!r})", flush=True)
-BEFORE = {(1, 8): lambda: time.sleep(20), (5, 8): lambda: time.sleep(20), (2, 2): lambda: edit("two-files/bookshop-test.yaml", "periodSeconds: 2", "periodSeconds: 5"), (3, 2): lambda: edit("hole/values.yaml", "6", "1"),
-    (3, 3): lambda: edit("hole/templates/one.yaml", "}}\n", "}}\nmemory: {{ .Values.memory }}\n"), (3, 4): lambda: edit("hole/values.yaml", "\n", "\nmemory: 256Mi\n"), (6, 4): lambda: edit("values-prod.yaml", "2.0", "2.1"),
+BEFORE = {(2, 2): lambda: edit("two-files/bookshop-test.yaml", "periodSeconds: 2", "periodSeconds: 5"), (3, 2): lambda: edit("hole/values.yaml", "6", "1"),
+    (3, 3): lambda: edit("hole/templates/one.yaml", "}}\n", "}}\nmemory: {{ .Values.memory }}\n"), (3, 4): lambda: edit("hole/values.yaml", "\n", "\nmemory: 256Mi\n"), (6, 5): lambda: edit("values-prod.yaml", "2.0", "2.1"),
     (7, 7): lambda: edit("overlays/test/kustomization.yaml", "  - ../../base\n", "  - ../../base\nimages:\n  - name: bookshop\n    newTag: \"2.1\"\n")}      # box, line: what the box tells the reader to do before this line
 for i, s in enumerate(L["sections"], 1):
     print(f"\n## box {i}: {s['try']['title']}", flush=True)

@@ -1,4 +1,4 @@
-Mon Dec 28 11:17:14 MST 2026
+Mon Dec 28 13:39:57 MST 2026
 
 ## box 1: One copy against six
 $ kind create cluster --name bookshop --wait 90s
@@ -23,20 +23,19 @@ You can now use your cluster with:
 
 kubectl cluster-info --context kind-bookshop
 
-Have a question, bug, or feature request? Let us know! https://kind.sigs.k8s.io/#community 🙂
+Have a nice day! 👋
 $ docker build -t bookshop:2.0 .
-sha256:b3b9b4e6fb189979209a743116862fad9ed83af8e99fb4288721349dcac71be6
+sha256:aec084c3deb3209aa08aae0f572126563d3e7d2d3d1b9262ba2f3262c73bd094
 $ docker build -t bookshop:2.1 --build-arg VERSION=2.1 .
-sha256:7bf03d727f589947c967ba70738f86ae5c8c339b1cd09642029fdf21172873d6
+sha256:698cf31c8a2318c6ebddc1bcd5c050f12ba8686e7947a98ea0571321742b86da
 $ kind load docker-image bookshop:2.0 bookshop:2.1 --name bookshop
-Image: "bookshop:2.0" with ID "sha256:b3b9b4e6fb189979209a743116862fad9ed83af8e99fb4288721349dcac71be6" not yet present on node "bookshop-control-plane", loading...
-Image: "bookshop:2.1" with ID "sha256:7bf03d727f589947c967ba70738f86ae5c8c339b1cd09642029fdf21172873d6" not yet present on node "bookshop-control-plane", loading...
+Image: "bookshop:2.0" with ID "sha256:aec084c3deb3209aa08aae0f572126563d3e7d2d3d1b9262ba2f3262c73bd094" not yet present on node "bookshop-control-plane", loading...
+Image: "bookshop:2.1" with ID "sha256:698cf31c8a2318c6ebddc1bcd5c050f12ba8686e7947a98ea0571321742b86da" not yet present on node "bookshop-control-plane", loading...
 $ kubectl apply -f customers.yaml -f two-files/service.yaml -f two-files/bookshop-prod.yaml
 pod/customers created
 service/bookshop created
 deployment.apps/bookshop created
 $ kubectl rollout status deployment/bookshop
-Waiting for deployment "bookshop" rollout to finish: 0 out of 6 new replicas have been updated...
 Waiting for deployment "bookshop" rollout to finish: 0 of 6 updated replicas are available...
 Waiting for deployment "bookshop" rollout to finish: 1 of 6 updated replicas are available...
 Waiting for deployment "bookshop" rollout to finish: 2 of 6 updated replicas are available...
@@ -45,22 +44,24 @@ Waiting for deployment "bookshop" rollout to finish: 4 of 6 updated replicas are
 Waiting for deployment "bookshop" rollout to finish: 5 of 6 updated replicas are available...
 deployment "bookshop" successfully rolled out
 $ kubectl exec customers -- python orders.py 60
-an order after   0 s waits   0.6 s
+an order after   0 s waits   0.5 s
 an order after  15 s waits   0.5 s
 an order after  30 s waits   0.5 s
-an order after  45 s waits   0.5 s
+an order after  45 s waits   0.6 s
 an order after  60 s waits   0.5 s
 $ kubectl scale deployment/bookshop --replicas=1
 deployment.apps/bookshop scaled
+$ sleep 20
+
 $ kubectl get deployment bookshop
 NAME       READY   UP-TO-DATE   AVAILABLE   AGE
-bookshop   1/1     1            1           95s
+bookshop   1/1     1            1           92s
 $ kubectl exec customers -- python orders.py 60
-an order after   0 s waits   0.6 s
-an order after  15 s waits  16.0 s
+an order after   0 s waits   0.5 s
+an order after  15 s waits  15.6 s
 an order after  30 s waits  32.3 s
-an order after  45 s waits  47.5 s
-an order after  60 s waits  62.7 s
+an order after  45 s waits  47.4 s
+an order after  60 s waits  60.8 s
 $ kubectl delete -f two-files/service.yaml -f two-files/bookshop-prod.yaml
 service "bookshop" deleted from default namespace
 deployment.apps "bookshop" deleted from default namespace
@@ -226,14 +227,13 @@ $ helm template bookshop ./chart -f values-prod.yaml --show-only templates/books
 ## box 5: Install, and lose five copies
 $ helm install bookshop ./chart -f values-prod.yaml
 NAME: bookshop
-LAST DEPLOYED: Mon Dec 28 11:23:08 2026
+LAST DEPLOYED: Mon Dec 28 13:45:12 2026
 NAMESPACE: default
 STATUS: deployed
 REVISION: 1
 DESCRIPTION: Install complete
 TEST SUITE: None
 $ kubectl rollout status deployment/bookshop
-Waiting for deployment "bookshop" rollout to finish: 0 out of 6 new replicas have been updated...
 Waiting for deployment "bookshop" rollout to finish: 0 of 6 updated replicas are available...
 Waiting for deployment "bookshop" rollout to finish: 1 of 6 updated replicas are available...
 Waiting for deployment "bookshop" rollout to finish: 2 of 6 updated replicas are available...
@@ -243,12 +243,12 @@ Waiting for deployment "bookshop" rollout to finish: 5 of 6 updated replicas are
 deployment "bookshop" successfully rolled out
 $ kubectl get deployment bookshop
 NAME       READY   UP-TO-DATE   AVAILABLE   AGE
-bookshop   6/6     6            6           7s
+bookshop   6/6     6            6           4s
 $ kubectl exec customers -- python page.py
 Bookshop 2.0: Free delivery for books
 $ kubectl get secrets
 NAME                             TYPE                 DATA   AGE
-sh.helm.release.v1.bookshop.v1   helm.sh/release.v1   1      8s
+sh.helm.release.v1.bookshop.v1   helm.sh/release.v1   1      5s
 $ helm get values bookshop
 USER-SUPPLIED VALUES:
 copies: 6
@@ -258,7 +258,7 @@ version: "2.0"
 $ helm upgrade bookshop ./chart --set version=2.1
 Release "bookshop" has been upgraded. Happy Helming!
 NAME: bookshop
-LAST DEPLOYED: Mon Dec 28 11:23:17 2026
+LAST DEPLOYED: Mon Dec 28 13:45:17 2026
 NAMESPACE: default
 STATUS: deployed
 REVISION: 2
@@ -268,9 +268,11 @@ $ kubectl rollout status deployment/bookshop
 Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
 deployment "bookshop" successfully rolled out
+$ sleep 20
+
 $ kubectl get deployment bookshop
 NAME       READY   UP-TO-DATE   AVAILABLE   AGE
-bookshop   1/1     1            1           33s
+bookshop   1/1     1            1           28s
 $ kubectl exec customers -- python page.py
 Bookshop 2.1: Welcome
 $ helm get values bookshop
@@ -280,38 +282,31 @@ version: "2.1"
 ## box 6: Go back, and do it right
 $ helm history bookshop
 REVISION	UPDATED                 	STATUS    	CHART         	APP VERSION	DESCRIPTION     
-1       	Mon Dec 28 11:23:08 2026	superseded	bookshop-1.0.0	           	Install complete
-2       	Mon Dec 28 11:23:17 2026	deployed  	bookshop-1.0.0	           	Upgrade complete
+1       	Mon Dec 28 13:45:12 2026	superseded	bookshop-1.0.0	           	Install complete
+2       	Mon Dec 28 13:45:17 2026	deployed  	bookshop-1.0.0	           	Upgrade complete
 $ helm rollback bookshop 1
 Rollback was a success! Happy Helming!
 $ kubectl rollout status deployment/bookshop
-Waiting for deployment "bookshop" rollout to finish: 0 out of 6 new replicas have been updated...
-Waiting for deployment "bookshop" rollout to finish: 2 out of 6 new replicas have been updated...
-Waiting for deployment "bookshop" rollout to finish: 2 out of 6 new replicas have been updated...
-Waiting for deployment "bookshop" rollout to finish: 2 out of 6 new replicas have been updated...
 Waiting for deployment "bookshop" rollout to finish: 3 out of 6 new replicas have been updated...
 Waiting for deployment "bookshop" rollout to finish: 3 out of 6 new replicas have been updated...
 Waiting for deployment "bookshop" rollout to finish: 3 out of 6 new replicas have been updated...
 Waiting for deployment "bookshop" rollout to finish: 3 out of 6 new replicas have been updated...
 Waiting for deployment "bookshop" rollout to finish: 3 out of 6 new replicas have been updated...
-Waiting for deployment "bookshop" rollout to finish: 3 out of 6 new replicas have been updated...
-Waiting for deployment "bookshop" rollout to finish: 3 out of 6 new replicas have been updated...
-Waiting for deployment "bookshop" rollout to finish: 4 out of 6 new replicas have been updated...
-Waiting for deployment "bookshop" rollout to finish: 4 out of 6 new replicas have been updated...
-Waiting for deployment "bookshop" rollout to finish: 4 out of 6 new replicas have been updated...
-Waiting for deployment "bookshop" rollout to finish: 4 out of 6 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 5 out of 6 new replicas have been updated...
 Waiting for deployment "bookshop" rollout to finish: 5 out of 6 new replicas have been updated...
 Waiting for deployment "bookshop" rollout to finish: 5 out of 6 new replicas have been updated...
 Waiting for deployment "bookshop" rollout to finish: 2 old replicas are pending termination...
 Waiting for deployment "bookshop" rollout to finish: 2 old replicas are pending termination...
 Waiting for deployment "bookshop" rollout to finish: 2 old replicas are pending termination...
 Waiting for deployment "bookshop" rollout to finish: 2 old replicas are pending termination...
-Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
-Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "bookshop" rollout to finish: 2 old replicas are pending termination...
 Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
 deployment "bookshop" successfully rolled out
+$ kubectl get deployment bookshop
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+bookshop   6/6     6            6           37s
 $ kubectl exec customers -- python page.py
 Bookshop 2.0: Free delivery for books
 (the reader changes values-prod.yaml: '2.0' becomes '2.1')
@@ -321,22 +316,18 @@ $ helm template bookshop ./chart -f values-prod.yaml | grep -E 'replicas|image'
 $ helm upgrade bookshop ./chart -f values-prod.yaml
 Release "bookshop" has been upgraded. Happy Helming!
 NAME: bookshop
-LAST DEPLOYED: Mon Dec 28 11:23:59 2026
+LAST DEPLOYED: Mon Dec 28 13:45:50 2026
 NAMESPACE: default
 STATUS: deployed
 REVISION: 4
 DESCRIPTION: Upgrade complete
 TEST SUITE: None
 $ kubectl rollout status deployment/bookshop
-Waiting for deployment "bookshop" rollout to finish: 2 out of 6 new replicas have been updated...
-Waiting for deployment "bookshop" rollout to finish: 2 out of 6 new replicas have been updated...
 Waiting for deployment "bookshop" rollout to finish: 3 out of 6 new replicas have been updated...
 Waiting for deployment "bookshop" rollout to finish: 3 out of 6 new replicas have been updated...
 Waiting for deployment "bookshop" rollout to finish: 3 out of 6 new replicas have been updated...
 Waiting for deployment "bookshop" rollout to finish: 3 out of 6 new replicas have been updated...
 Waiting for deployment "bookshop" rollout to finish: 3 out of 6 new replicas have been updated...
-Waiting for deployment "bookshop" rollout to finish: 3 out of 6 new replicas have been updated...
-Waiting for deployment "bookshop" rollout to finish: 4 out of 6 new replicas have been updated...
 Waiting for deployment "bookshop" rollout to finish: 4 out of 6 new replicas have been updated...
 Waiting for deployment "bookshop" rollout to finish: 4 out of 6 new replicas have been updated...
 Waiting for deployment "bookshop" rollout to finish: 2 old replicas are pending termination...
@@ -346,18 +337,20 @@ Waiting for deployment "bookshop" rollout to finish: 2 old replicas are pending 
 Waiting for deployment "bookshop" rollout to finish: 2 old replicas are pending termination...
 Waiting for deployment "bookshop" rollout to finish: 2 old replicas are pending termination...
 Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
 deployment "bookshop" successfully rolled out
 $ kubectl get deployment bookshop
 NAME       READY   UP-TO-DATE   AVAILABLE   AGE
-bookshop   6/6     6            6           70s
+bookshop   6/6     6            6           43s
 $ kubectl exec customers -- python page.py
 Bookshop 2.1: Free delivery for books
 $ helm history bookshop
 REVISION	UPDATED                 	STATUS    	CHART         	APP VERSION	DESCRIPTION     
-1       	Mon Dec 28 11:23:08 2026	superseded	bookshop-1.0.0	           	Install complete
-2       	Mon Dec 28 11:23:17 2026	superseded	bookshop-1.0.0	           	Upgrade complete
-3       	Mon Dec 28 11:23:42 2026	superseded	bookshop-1.0.0	           	Rollback to 1   
-4       	Mon Dec 28 11:23:59 2026	deployed  	bookshop-1.0.0	           	Upgrade complete
+1       	Mon Dec 28 13:45:12 2026	superseded	bookshop-1.0.0	           	Install complete
+2       	Mon Dec 28 13:45:17 2026	superseded	bookshop-1.0.0	           	Upgrade complete
+3       	Mon Dec 28 13:45:42 2026	superseded	bookshop-1.0.0	           	Rollback to 1   
+4       	Mon Dec 28 13:45:50 2026	deployed  	bookshop-1.0.0	           	Upgrade complete
 
 ## box 7: One base, two results
 $ kubectl kustomize overlays/prod | grep replicas
@@ -374,10 +367,10 @@ Waiting for deployment "bookshop" rollout to finish: 0 of 1 updated replicas are
 deployment "bookshop" successfully rolled out
 $ kubectl get deployment bookshop -n test
 NAME       READY   UP-TO-DATE   AVAILABLE   AGE
-bookshop   1/1     1            1           5s
+bookshop   1/1     1            1           1s
 $ helm list --all-namespaces
 NAME    	NAMESPACE	REVISION	UPDATED                             	STATUS  	CHART         	APP VERSION
-bookshop	default  	4       	2026-12-28 11:23:59.164383 -0700 MST	deployed	bookshop-1.0.0
+bookshop	default  	4       	2026-12-28 13:45:50.581191 -0700 MST	deployed	bookshop-1.0.0
 (the reader changes overlays/test/kustomization.yaml: '  - ../../base\n' becomes '  - ../../base\nimages:\n  - name: bookshop\n    newTag: "2.1"\n')
 $ kubectl apply -k overlays/test
 service/bookshop unchanged
@@ -388,7 +381,7 @@ Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending 
 deployment "bookshop" successfully rolled out
 $ kubectl get deployment bookshop -n test -o wide
 NAME       READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES         SELECTOR
-bookshop   1/1     1            1           13s   shop         bookshop:2.1   app=bookshop
+bookshop   1/1     1            1           5s    shop         bookshop:2.1   app=bookshop
 
 ## box 8: Let Helm refuse a wrong name
 $ helm template bookshop ./chart --set Copies=6 | grep replicas
@@ -405,7 +398,7 @@ $ helm template bookshop ./chart -f values-prod.yaml | grep replicas
 $ helm upgrade bookshop ./chart -f values-prod.yaml
 Release "bookshop" has been upgraded. Happy Helming!
 NAME: bookshop
-LAST DEPLOYED: Mon Dec 28 11:24:35 2026
+LAST DEPLOYED: Mon Dec 28 13:46:03 2026
 NAMESPACE: default
 STATUS: deployed
 REVISION: 5
@@ -453,14 +446,13 @@ $ helm template gifts ./gifts | diff - task/gifts-test.yaml
 [exit 1]
 $ helm install gifts ./gifts -f gifts-prod-values.yaml
 NAME: gifts
-LAST DEPLOYED: Mon Dec 28 11:24:38 2026
+LAST DEPLOYED: Mon Dec 28 13:46:04 2026
 NAMESPACE: default
 STATUS: deployed
 REVISION: 1
 DESCRIPTION: Install complete
 TEST SUITE: None
 $ kubectl rollout status deployment/gifts --timeout=90s
-Waiting for deployment "gifts" rollout to finish: 0 out of 4 new replicas have been updated...
 Waiting for deployment "gifts" rollout to finish: 0 of 4 updated replicas are available...
 Waiting for deployment "gifts" rollout to finish: 1 of 4 updated replicas are available...
 Waiting for deployment "gifts" rollout to finish: 2 of 4 updated replicas are available...
@@ -470,24 +462,19 @@ deployment "gifts" successfully rolled out
 $ helm upgrade gifts ./gifts -f gifts-prod-values.yaml
 Release "gifts" has been upgraded. Happy Helming!
 NAME: gifts
-LAST DEPLOYED: Mon Dec 28 11:24:59 2026
+LAST DEPLOYED: Mon Dec 28 13:46:08 2026
 NAMESPACE: default
 STATUS: deployed
 REVISION: 2
 DESCRIPTION: Upgrade complete
 TEST SUITE: None
 $ kubectl rollout status deployment/gifts --timeout=90s
-Waiting for deployment spec update to be observed...
-Waiting for deployment "gifts" rollout to finish: 1 out of 4 new replicas have been updated...
-Waiting for deployment "gifts" rollout to finish: 1 out of 4 new replicas have been updated...
 Waiting for deployment "gifts" rollout to finish: 2 out of 4 new replicas have been updated...
 Waiting for deployment "gifts" rollout to finish: 2 out of 4 new replicas have been updated...
 Waiting for deployment "gifts" rollout to finish: 2 out of 4 new replicas have been updated...
 Waiting for deployment "gifts" rollout to finish: 2 out of 4 new replicas have been updated...
 Waiting for deployment "gifts" rollout to finish: 3 out of 4 new replicas have been updated...
 Waiting for deployment "gifts" rollout to finish: 3 out of 4 new replicas have been updated...
-Waiting for deployment "gifts" rollout to finish: 3 out of 4 new replicas have been updated...
-Waiting for deployment "gifts" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "gifts" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "gifts" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "gifts" rollout to finish: 1 old replicas are pending termination...
@@ -496,19 +483,14 @@ Waiting for deployment "gifts" rollout to finish: 3 of 4 updated replicas are av
 deployment "gifts" successfully rolled out
 $ kubectl get deployment gifts -o wide
 NAME    READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES         SELECTOR
-gifts   4/4     4            4           33s   gifts        bookshop:2.1   app=gifts
+gifts   4/4     4            4           9s    gifts        bookshop:2.1   app=gifts
 $ helm rollback gifts 1
 Rollback was a success! Happy Helming!
 $ kubectl rollout status deployment/gifts --timeout=90s
-Waiting for deployment "gifts" rollout to finish: 0 out of 4 new replicas have been updated...
-Waiting for deployment "gifts" rollout to finish: 1 out of 4 new replicas have been updated...
-Waiting for deployment "gifts" rollout to finish: 1 out of 4 new replicas have been updated...
 Waiting for deployment "gifts" rollout to finish: 2 out of 4 new replicas have been updated...
 Waiting for deployment "gifts" rollout to finish: 2 out of 4 new replicas have been updated...
 Waiting for deployment "gifts" rollout to finish: 2 out of 4 new replicas have been updated...
 Waiting for deployment "gifts" rollout to finish: 2 out of 4 new replicas have been updated...
-Waiting for deployment "gifts" rollout to finish: 3 out of 4 new replicas have been updated...
-Waiting for deployment "gifts" rollout to finish: 3 out of 4 new replicas have been updated...
 Waiting for deployment "gifts" rollout to finish: 3 out of 4 new replicas have been updated...
 Waiting for deployment "gifts" rollout to finish: 3 out of 4 new replicas have been updated...
 Waiting for deployment "gifts" rollout to finish: 1 old replicas are pending termination...
@@ -520,12 +502,12 @@ Waiting for deployment "gifts" rollout to finish: 3 of 4 updated replicas are av
 deployment "gifts" successfully rolled out
 $ kubectl get deployment gifts -o wide
 NAME    READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES         SELECTOR
-gifts   4/4     4            4           47s   gifts        bookshop:2.0   app=gifts
+gifts   4/4     4            4           14s   gifts        bookshop:2.0   app=gifts
 $ helm history gifts
 REVISION	UPDATED                 	STATUS    	CHART      	APP VERSION	DESCRIPTION     
-1       	Mon Dec 28 11:24:38 2026	superseded	gifts-1.0.0	           	Install complete
-2       	Mon Dec 28 11:24:59 2026	superseded	gifts-1.0.0	           	Upgrade complete
-3       	Mon Dec 28 11:25:11 2026	deployed  	gifts-1.0.0	           	Rollback to 1
+1       	Mon Dec 28 13:46:04 2026	superseded	gifts-1.0.0	           	Install complete
+2       	Mon Dec 28 13:46:08 2026	superseded	gifts-1.0.0	           	Upgrade complete
+3       	Mon Dec 28 13:46:13 2026	deployed  	gifts-1.0.0	           	Rollback to 1
 
 ## the drill
 $ helm template mail ./mail-chart -f mail-prod.yaml
@@ -536,4 +518,4 @@ $ kind delete cluster --name bookshop
 Deleting cluster "bookshop" ...
 Deleted nodes: ["bookshop-control-plane"]
 end
-Mon Dec 28 11:25:38 MST 2026
+Mon Dec 28 13:46:21 MST 2026

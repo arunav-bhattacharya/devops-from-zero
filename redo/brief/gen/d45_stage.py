@@ -152,11 +152,11 @@ STEPS = [
         beat("Sam goes back to revision 1, and Helm sends its files again.", "Sam goes back to revision one, and Helm sends its files again.",
              ["sam", "notes"], [("sam", "req"), ("notes", "back", 900, "back")], [("sam", "helm rollback", "violet")]),
         beat("Six copies are back, with the old version 2.0.", "Six copies are back, with the old version two point zero.",
-             ["n1", "n2"], [("n1", "msg"), ("n2", "msg"), ("notes", "write", 900)], [("n1", "6 copies, 2.0", "sand"), ("notes", "3: rollback to 1", "sand")], n1=node("ooo"), n2=node("ooo"), notes_=note(3)),
+             ["n1", "n2"], [("n1", "msg"), ("n2", "msg"), ("notes", "write", 900)], [("n1", "3 copies, 2.0", "sand"), ("n2", "3 copies, 2.0", "sand"), ("notes", "3: rollback to 1", "sand")], n1=node("ooo"), n2=node("ooo"), notes_=note(3)),
         beat("Now he writes the new version into his list.", None,
              ["conf"], [], [("conf", "version: 2.1", "violet")], conf=NEW),
         beat("He gives the full list with the upgrade, so nothing is lost.", None,
-             ["n1", "n2"], [("sam", "mine"), ("n1", "msg", 900), ("n2", "msg", 900), ("notes", "write", 900)], [("sam", "the full list", "violet"), ("n1", "6 copies, 2.1", "mint"), ("notes", "4: the full list", "mint")], n1=node("nnn"), n2=node("nnn"), notes_=note(4)),
+             ["n1", "n2"], [("sam", "mine"), ("n1", "msg", 900), ("n2", "msg", 900), ("notes", "write", 900)], [("sam", "the full list", "violet"), ("n1", "3 copies, 2.1", "mint"), ("n2", "3 copies, 2.1", "mint"), ("notes", "4: the full list", "mint")], n1=node("nnn"), n2=node("nnn"), notes_=note(4)),
     ], ("tip", "Do this", "Give the full list with each upgrade."), ALL, n1=node("n"), n2=node(), chart=ONE, conf=SIX, notes=note(2)),
 
     step("A small change on a normal file", [

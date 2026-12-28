@@ -36,7 +36,7 @@ Calculate the queue:
 | In the queue after 60 seconds | 120 | It does not grow |
 | Wait of the next order | 120 ÷ 2 = 60 seconds | Mostly less than 1 second |
 
-The lab has the same shop. Each copy completes one order after the other, and one order needs half a second. A Pod with the name `customers` sends four orders in each second. We ran each test three times, and the figure has the middle value.
+The lab has the same shop. Each copy completes one order after the other, and one order needs half a second. A [Pod](#d38), the thin box around a container, has the name `customers` here. It sends four orders in each second. We ran each test three times, and the figure has the middle value.
 
 With one copy, the last order waited 63 to 71 seconds, because this computer was busy. With six copies, some orders waited up to 4 seconds. The Service chooses a copy by chance, so two orders can meet at one copy.
 
@@ -48,7 +48,9 @@ Look at the output of the command that Sam used (the column AGE is left out here
 
 `READY 1/1` means: one copy is ready, and the plan wants one. Both numbers come from the plan of now. So this command can never tell you that the plan itself is wrong. You need a second thing to compare with: the file in which your team wrote the number.
 
-The numbers 4 and 2 are examples of this lab. But the rule holds for each app: when more work comes than the copies complete, the queue grows until customers give up."""
+The numbers 4 and 2 are examples of this lab. But the rule holds for each app: when more work comes than the copies complete, the queue grows until customers give up.
+
+This is also why the wait in the story is one minute, and not longer, after a full hour. When a customer gives up, the shop removes the order from the queue. The small shop of the lab does not do this. There, the wait grows as long as orders come."""
 
 S2 = f"""Compare the two files of the shop, and count the lines that must be different.
 
@@ -162,7 +164,7 @@ S5 = f"""Install the shop, and then make the mistake of Sam in your own cluster.
 
 A chart that is installed with a name is a release. In Helm, this word means one installation. The [release of a new version](#d01) for the customers is something else.
 
-Helm has no program that stays in the cluster. After each command it ends. What it knows stands in a [Secret](#d42), a list that only few people can open:
+Helm has no program that stays in the cluster. After each command it ends. What it knows stands in a [Secret](#d42), a list that opens only with a right of its own:
 
 ```text
 @@SECRET@@
@@ -185,6 +187,8 @@ Compare what Helm does with the last list:
 | `helm upgrade ... -f values-prod.yaml` | The defaults, and only this file |
 
 We ran all three. So the rule has one question: does the command have a value? If yes, the last list does not count.
+
+Why does Helm not add the new value to the last list? A line that is not in your file can have two meanings: "keep the old value" or "take the default again". Helm cannot know which one you want. So it uses only what you give, and the same file always gives the same result.
 
 `STATUS: deployed` does not say that the shop works. It says that the cluster took the files. We gave a version that does not exist, 9.9, and Helm said `deployed` for this one too."""
 
@@ -304,13 +308,13 @@ ROLL, GET, PAGE, ORD = "kubectl rollout status deployment/bookshop", "kubectl ge
 PLAIN = "-f two-files/service.yaml -f two-files/bookshop-prod.yaml"
 T1 = step("One copy against six", 12,
     ["Open Docker Desktop, and open the folder `labs/bookshop-chart` in the terminal. If you have a cluster `bookshop` from before, delete it.",
-     "Run the first six lines of the box. They make a cluster with one node, make two versions of the shop, and start six copies of the first one.",
+     "Run the first six lines of the box. They make a cluster with one server, make two versions of the shop, and start six copies of the first one.",
      "Run the next line. Orders come for one minute.",
-     "Run the line with `scale`. Count to twenty, so that the old copies are gone.",
+     "Run the line with `scale`, and the line with `sleep`. It waits 20 seconds, so that the old copies are gone.",
      "Run the next two lines. The second one needs about two minutes.",
      "Run the last line. It removes the shop, so that Helm can install it later."],
     "With six copies, most orders wait less than one second, and some wait up to 4 seconds. With one copy, the wait grows with each line, and the last one says between 50 and 75 seconds. `READY` says `1/1`, and nothing shows a fault.",
-    "kind create cluster --name bookshop --wait 90s\ndocker build -t bookshop:2.0 .\ndocker build -t bookshop:2.1 --build-arg VERSION=2.1 .\nkind load docker-image bookshop:2.0 bookshop:2.1 --name bookshop\nkubectl apply -f customers.yaml " + PLAIN + "\n" + ROLL + "\n" + ORD + "\nkubectl scale deployment/bookshop --replicas=1\n" + GET + "\n" + ORD + "\nkubectl delete " + PLAIN)
+    "kind create cluster --name bookshop --wait 90s\ndocker build -t bookshop:2.0 .\ndocker build -t bookshop:2.1 --build-arg VERSION=2.1 .\nkind load docker-image bookshop:2.0 bookshop:2.1 --name bookshop\nkubectl apply -f customers.yaml " + PLAIN + "\n" + ROLL + "\n" + ORD + "\nkubectl scale deployment/bookshop --replicas=1\nsleep 20\n" + GET + "\n" + ORD + "\nkubectl delete " + PLAIN)
 T2 = step("Find the lines that must be different", 4,
     ["Run the first two lines of the box. How many lines does each file have, and how many are different?",
      "Open `two-files/bookshop-test.yaml` in your editor. Change `periodSeconds: 2` to `periodSeconds: 5`, and save it.",
@@ -335,17 +339,18 @@ T4 = step("Look at the finished file", 6,
 T5 = step("Install, and lose five copies", 7,
     ["Run the first three lines of the box. The shop starts with six copies.",
      "Run the next three lines. Read the text on the page, the note in the cluster, and your list.",
-     "Run the line with `--set`. This is the command of Sam. Run the line after it, and count to twenty, because an old copy can still answer at first.",
+     "Run the line with `--set`. This is the command of Sam.",
+     "Run the two lines after it. The second one waits 20 seconds, because an old copy can still answer at first.",
      "Run the last three lines, and compare them with the first answers."],
     "First `6/6`, the text about free delivery and four values. After the short command `1/1`, `Bookshop 2.1: Welcome` and one value. Helm said `deployed` both times.",
-    "helm install bookshop ./chart -f values-prod.yaml\n" + ROLL + "\n" + GET + "\n" + PAGE + "\nkubectl get secrets\nhelm get values bookshop\nhelm upgrade bookshop ./chart --set version=2.1\n" + ROLL + "\n" + GET + "\n" + PAGE + "\nhelm get values bookshop")
+    "helm install bookshop ./chart -f values-prod.yaml\n" + ROLL + "\n" + GET + "\n" + PAGE + "\nkubectl get secrets\nhelm get values bookshop\nhelm upgrade bookshop ./chart --set version=2.1\n" + ROLL + "\nsleep 20\n" + GET + "\n" + PAGE + "\nhelm get values bookshop")
 T6 = step("Go back, and do it right", 7,
-    ["Run the first four lines of the box. How many copies are there, and which version?",
+    ["Run the first five lines of the box. How many copies are there, and which version?",
      "Open `values-prod.yaml`, change the version from `\"2.0\"` to `\"2.1\"`, and save it.",
      "Run the line with `helm template`. Read the number of copies and the version before you go on.",
      "Run the last five lines. If the page still says 2.0, an old copy answered: run this line again."],
     "After the rollback: six copies, and the page says 2.0. After the upgrade: six copies, 2.1 and the text about free delivery. The history has four lines, and the third one says `Rollback to 1`.",
-    "helm history bookshop\nhelm rollback bookshop 1\n" + ROLL + "\n" + PAGE + "\nhelm template bookshop ./chart -f values-prod.yaml | grep -E 'replicas|image'\nhelm upgrade bookshop ./chart -f values-prod.yaml\n" + ROLL + "\n" + GET + "\n" + PAGE + "\nhelm history bookshop")
+    "helm history bookshop\nhelm rollback bookshop 1\n" + ROLL + "\n" + GET + "\n" + PAGE + "\nhelm template bookshop ./chart -f values-prod.yaml | grep -E 'replicas|image'\nhelm upgrade bookshop ./chart -f values-prod.yaml\n" + ROLL + "\n" + GET + "\n" + PAGE + "\nhelm history bookshop")
 T7 = step("One base, two results", 7,
     ["Run the first two lines of the box. Which number of copies does each folder give?",
      "Run the next four lines. The test shop starts in a [namespace](#d39) of its own, a folder for objects in the cluster. So it does not touch the shop of Helm.",

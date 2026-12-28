@@ -35,7 +35,7 @@
     s += H.field(96, 508, 1088, 132, { on: 2, now: [], wait: '@four' });
     s += H.sum(130, 592, [['4 come', { on: 2, off: 3, wait: '@four' }], ['−', { on: 2, off: 3, wait: '@stay' }], ['2 go', { on: 2, off: 3, wait: '@stay' }], ['=', { on: 2, off: 3, wait: '@stay' }], ['2 wait, in each second', { on: 2, off: 3, wait: '@wait' }, C.BAD]], 44);
     s += H.sum(130, 592, [['60 seconds', { on: 3, off: 4, wait: '@minute' }], ['×', { on: 3, off: 4, wait: '@one' }], ['2', { on: 3, off: 4, wait: '@one' }], ['=', { on: 3, off: 4, wait: '@orders' }], ['120 orders wait', { on: 3, off: 4, wait: '@orders' }, C.BAD]], 44);
-    s += H.sum(130, 592, [['120', { on: 4, off: 5, wait: '@needs' }], [':', { on: 4, off: 5, wait: '@needs' }], ['2', { on: 4, off: 5, wait: '@needs' }], ['=', { on: 4, off: 5, wait: '@minute' }], ['60 seconds', { on: 4, off: 5, wait: '@minute' }, C.BAD]], 44) + part(k.known('phone', 850, 574, 62) + tx(896, 584, 'Carl waits', 30, 'start', 700), KP({ on: 4, off: 5, wait: '@carl' }));
+    s += H.sum(130, 592, [['120', { on: 4, off: 5, wait: '@needs' }], [':', { on: 4, off: 5, wait: '@needs' }], ['2', { on: 4, off: 5, wait: '@needs' }], ['=', { on: 4, off: 5, wait: '@minute' }], ['60 seconds', { on: 4, off: 5, wait: '@minute' }, C.BAD]], 44) + part(k.known('phone', 850, 574, 62) + tx(896, 584, 'Carl gives up', 30, 'start', 700), KP({ on: 4, off: 5, wait: '@carl' }));
     s += H.say(130, 592, 'Most orders: less than 1 second', 44, { on: 5, off: 6, wait: '@queue' }, C.OK, 0, 700) + part(k.known('cluster', 152, 574, 56) + tx(196, 588, 'One is wanted, one is there: no fault', 38, 'start', 700), KP({ on: 6, wait: '@kubernetes' }));
     return { s: s, dy: 0, go: H.each(6, function (n, mv) {
       var a, i, mid = [830, 289], SL = function (id, from, to, at, ms, end) { if (!mv || at === undefined) { k.fly(id, false, [[0, to, end ? 1 : 0]]); return; } k.fly(id, mv, [[0, from, 0], [at, from, 0], [at + 120, from, 1, E], [at + ms, to, 1], [at + ms + 120, to, end ? 1 : 0]]); };
@@ -80,7 +80,7 @@
     ['bookshop-test.yaml', 'bookshop-prod.yaml'].forEach(function (nm, n) { s += H.mini(X[n], Y0, W, HH, nm, o({ on: 0, now: [] }), { skip: [25] });
       s += part('<rect class="hl" x="' + (X[n] + 10) + '" y="' + (ly(25) - 9) + '" width="' + (W - 20) + '" height="28" rx="7"/>' + mo(X[n] + 24, ly(25) + 12, 'periodSeconds: 2', 22, 'start', 700), KP(o({ on: 1, off: n ? '6@one' : '2@writes', now: n ? ['1@line', '2@forgets'] : ['1@line'], wait: '@line' }))); });
     s += part('<rect class="hl" x="106" y="' + (ly(25) - 9) + '" width="' + (W - 20) + '" height="28" rx="7"/>' + mo(120, ly(25) + 12, 'periodSeconds: 5', 22, 'start', 700, C.BLUE), KP(o({ on: 2, now: ['2@writes'], wait: '@writes' })));
-    s += H.duo2(RX, 112, RW, 'One look each', '2 or 5 seconds?', o({ on: 1, off: 2, now: ['1@often'], wait: '@often' }));
+    s += H.duo2(RX, 112, RW, '“Are you ready?”', 'every 2 or 5 seconds?', o({ on: 1, off: 2, now: ['1@often'], wait: '@often' }));
     s += part(H.call(RX + 84, 188, 74) + tx(RX + 176, 197, 'A call', 27, 'start', 700), KP(o({ on: 2, off: 4, now: ['2@calls'], wait: '@calls' }))) + H.say(RX, 288, 'Second file: forgotten', 25, o({ on: 2, off: 4, wait: '@forgets' }), C.BAD, 0, 700);
     s += H.one(RX, 336, RW, 'cluster', 'Both files: correct', o({ on: 3, off: 4, now: ['3@correct'], wait: '@correct' }), { h: 66, z: 24 }) + H.one(RX, 420, RW, 'bookshop', 'Both shops: start', o({ on: 3, off: 4, now: ['3@start'], wait: '@start' }), { h: 66, z: 24 });
     // a year later: nine lines

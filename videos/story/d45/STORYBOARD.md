@@ -16,9 +16,10 @@
 1. A kitchen shop calls you when most lines are empty. Helm does not call. It takes the default, and it says deployed. Step 5 says this.
 2. Carl, the book and the times of the day are examples. The shop of the lab is made for this lesson: one copy completes two orders in a second, and four orders come in each second. With these numbers, an order after one minute waits one minute (redo/brief/runs/d45). A real shop has other numbers.
 3. Each terminal line comes from a real run in a kind cluster (redo/brief/runs/d45). In the run, minutes stood for the weeks and the hour of the story.
-4. The nine different lines after a year in step 7 are an example.
-5. The shop of this lesson has a fixed number of copies and no autoscaler. With an autoscaler, the chart must leave the line replicas out. The page says this.
-6. Helm keeps the last ten revisions of a release, if nobody changes this number. The page says this.
+4. In step 3, the order of a customer who gives up leaves the queue, so the wait stays at about a minute also after an hour. The small shop of the lab does not remove such orders: there the queue grows as long as orders come. The page says this.
+5. The nine different lines after a year in step 7 are an example.
+6. The shop of this lesson has a fixed number of copies and no autoscaler. With an autoscaler, the chart must leave the line replicas out. The page says this.
+7. Helm keeps the last ten revisions of a release, if nobody changes this number. The page says this.
 
 ## Steps
 
@@ -26,7 +27,7 @@
 |---|---|---|---|
 | 1 | One minute for one order |  | 46 s |
 | 2 | Sam counts the copies |  | 34 s |
-| 3 | Why one copy needs a minute |  | 32 s |
+| 3 | Why one copy needs a minute |  | 34 s |
 | 4 | A kitchen from a catalogue |  | 33 s |
 | 5 | The kitchen and the shop |  | 28 s |
 | 6 | Two files for one shop |  | 40 s |
@@ -40,7 +41,7 @@
 | 14 | Your own list |  | 33 s |
 | 15 | Look before you send |  | 29 s |
 | 16 | Into the cluster |  | 30 s |
-| 17 | What does Helm remember? |  | 36 s |
+| 17 | What does Helm remember? |  | 37 s |
 | 18 | The short command |  | 30 s |
 | 19 | Only one line is left |  | 30 s |
 | 20 | With a value, or with none |  | 40 s |
@@ -50,11 +51,11 @@
 | 24 | The other idea: no holes |  | 33 s |
 | 25 | What are a base and an overlay? |  | 37 s |
 | 26 | One base, two results |  | 32 s |
-| 27 | Which one do you take? |  | 38 s |
+| 27 | Which one do you take? |  | 37 s |
 | 28 | Dos and don’ts |  | 39 s |
 | 29 | Six copies, and your turn |  | 34 s |
 
-Total: about 16:32.
+Total: about 16:35.
 
 ### 1. One minute for one order
 
@@ -87,7 +88,7 @@ Total: about 16:32.
 1. First, the minute. In this shop, one copy completes two orders in a second.
 2. But four new orders come in each second. So each second, two of them stay and wait.
 3. After one minute, one hundred twenty orders stand in the queue.
-4. The copy needs one more minute for them. This is the minute of Carl.
+4. The copy needs a minute for them. Then Carl and others give up, so the queue stays this long.
 5. Six copies complete twelve orders in a second. Then the queue does not grow.
 6. The one copy is not broken. It only has too much work, so Kubernetes reports no fault.
 
@@ -128,7 +129,7 @@ Total: about 16:32.
 
 **Picture:** The two sheets side by side, 25 thin lines each. At “one line” the line “periodSeconds: 2” lights up in both. At “writes it” in the left sheet it becomes 5, blue. At “calls” a telephone rings on the desk of Sam, and the right sheet stays as it was. At “No tool” both sheets get a green tick from Kubernetes. At “A year later” more lines get a mark, until nine lines in both sheets are different (small note “example”); at “mistakes” question marks stand beside them. At the last sentence the 22 equal lines go together into one sheet, and an empty small card stays beside it with a question mark.
 
-1. Now one line must change in both shops, for example: how often Kubernetes looks at a copy.
+1. Now one line must change in both shops: how often Kubernetes asks a copy if it is ready.
 2. Sam writes it into the file of the test. Then somebody calls, and he forgets the second file.
 3. No tool tells him. Both files are correct, and both shops start.
 4. After a year, nine lines are different. Which ones did somebody want? Which ones are mistakes?
@@ -232,11 +233,11 @@ Total: about 16:32.
 
 ### 17. What does Helm remember?
 
-**Picture:** At the left the laptop: the window of Helm closes at “program ends”. At “note” a small paper is written and goes into the cluster, to the store beside the Deployment. At “Secret” it gets the sign of a Secret (a sheet with a key). At “three things” it opens: “the finished files”, “the chart”, “your list”. Then the terminal: helm get values bookshop, with five lines (notes). At “number one” the note gets a number: 1, blue, and a pale second note with 2 stands behind it. A second laptop of the team also reads the note at “full team”.
+**Picture:** At the left the laptop: the window of Helm closes at “program ends”. At “note” a small paper is written and goes into the cluster, to the store beside the Deployment. At “Secret” it gets the sign of a Secret (a sheet with a key). At “three things” it opens: “the finished files”, “the chart”, “your list”. Then the terminal: helm get values bookshop, with five lines (notes). At “number one” the note gets a number: 1, blue, and a pale second note with 2 stands behind it. A second laptop of the team also finds the note at “each laptop”.
 
 1. After the installation, the program ends. How does Helm know tomorrow what it installed today?
-2. It writes a note, and it puts this note into the cluster. So the full team can read it.
-3. The note is a Secret, a list in the cluster that only few people can open.
+2. It writes a note and puts it into the cluster, so each laptop of the team can find it.
+3. The note is a Secret, a list in the cluster that opens only with a special right. Sam has it.
 4. It has three things in it: the finished files, the chart, and the list that Sam gave.
 5. The command helm get values reads this list back. All four lines of production are there.
 6. This note has the number one. Each later change writes a new note: the next revision.
@@ -346,7 +347,7 @@ Total: about 16:32.
 1. Both tools end with the same thing: finished files for Kubernetes. So ask how you work.
 2. Do other people install your app? Take Helm, because a chart is a package with a version.
 3. Do you install a program of other people? Often a chart is there already. Take Helm too.
-4. Is it your own app, in two or three places? Kustomize is enough, and its files are easier to read.
+4. Is it your own app, in two or three places? Kustomize is enough, and its files have no holes.
 5. Do you need a way back with numbers? Helm has it. With Kustomize, you use Git.
 6. And one app in one place needs neither of them. A plain file and kubectl apply are enough.
 
@@ -359,7 +360,7 @@ Total: about 16:32.
 3. Give the full list with each upgrade, because Helm reads your values as the full list.
 4. Look at the finished files first, because deployed does not mean that the numbers are right.
 5. Do not use set for production, because no file shows this value to the next person.
-6. Do not expect an error for a wrong name in your list. Helm is silent, and the default stays.
+6. Do not expect an error for a wrong name. Helm ignores it, because no hole asks for this name.
 7. Do not write a password into the list, because the file lies in Git.
 
 ### 29. Six copies, and your turn
