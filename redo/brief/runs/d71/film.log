@@ -1,0 +1,97 @@
+$ wc -l orders.csv
+    2016 orders.csv
+$ tail -n 3 orders.csv
+2026-10-04 Sun 21:00,6
+2026-10-04 Sun 22:00,0
+2026-10-04 Sun 23:00,2
+$ grep "Mon 10:00" orders.csv | tail -n 9
+2026-08-03 Mon 10:00,24
+2026-08-10 Mon 10:00,26
+2026-08-17 Mon 10:00,20
+2026-08-24 Mon 10:00,27
+2026-08-31 Mon 10:00,3
+2026-09-07 Mon 10:00,21
+2026-09-14 Mon 10:00,28
+2026-09-21 Mon 10:00,24
+2026-09-28 Mon 10:00,3
+$ python3 normal.py --show "2026-09-28 Mon 10:00"
+earlier: 24 26 20 27 3 21 28 24
+sorted:  3 20 21 24 24 26 27 28
+usual 24, spread 3, limit 15
+now: 3 too low
+$ python3 normal.py --limit 1
+2026-10-02 Fri 04:00   0 orders, limit 1
+2026-10-02 Fri 23:00   0 orders, limit 1
+2026-10-03 Sat 02:00   0 orders, limit 1
+2026-10-03 Sat 03:00   0 orders, limit 1
+2026-10-04 Sun 03:00   0 orders, limit 1
+2026-10-04 Sun 22:00   0 orders, limit 1
+hours checked: 672, hours that can never ring: 0
+alarms: 56, false: 53, found: 3 of 8 bad hours
+$ python3 normal.py --limit 5
+2026-10-04 Sun 02:00   1 orders, limit 5
+2026-10-04 Sun 03:00   0 orders, limit 5
+2026-10-04 Sun 04:00   2 orders, limit 5
+2026-10-04 Sun 05:00   2 orders, limit 5
+2026-10-04 Sun 22:00   0 orders, limit 5
+2026-10-04 Sun 23:00   2 orders, limit 5
+hours checked: 672, hours that can never ring: 0
+alarms: 236, false: 228, found: 8 of 8 bad hours
+$ python3 normal.py
+2026-09-28 Mon 07:00   3 orders, limit 7
+2026-09-28 Mon 08:00   3 orders, limit 13
+2026-09-28 Mon 09:00   2 orders, limit 14
+2026-09-28 Mon 10:00   3 orders, limit 15
+2026-09-28 Mon 11:00   3 orders, limit 10
+2026-10-02 Fri 13:00   9 orders, limit 10
+hours checked: 672, hours that can never ring: 274
+alarms: 30, false: 25, found: 5 of 8 bad hours
+$ python3 normal.py --show "2026-10-02 Fri 13:00"
+earlier: 13 16 14 18 16 16 18 18
+sorted:  13 14 16 16 16 18 18 18
+usual 16, spread 2, limit 10
+now: 9 too low
+$ python3 normal.py --twice
+2026-09-17 Thu 20:00   3 orders, limit 5
+2026-09-17 Thu 21:00   2 orders, limit 3.5
+2026-09-28 Mon 08:00   3 orders, limit 13
+2026-09-28 Mon 09:00   2 orders, limit 14
+2026-09-28 Mon 10:00   3 orders, limit 15
+2026-09-28 Mon 11:00   3 orders, limit 10
+hours checked: 672, hours that can never ring: 274
+alarms: 16, false: 12, found: 4 of 8 bad hours
+$ python3 normal.py --twice --holidays holidays.txt
+2026-09-28 Mon 08:00   3 orders, limit 15
+2026-09-28 Mon 09:00   2 orders, limit 14
+2026-09-28 Mon 10:00   3 orders, limit 15
+2026-09-28 Mon 11:00   3 orders, limit 14
+hours checked: 648, hours that can never ring: 258
+alarms: 4, false: 0, found: 4 of 8 bad hours
+$ python3 normal.py --show "2026-09-23 Wed 03:00"
+earlier: 0 0 1 0 1 0 1 2
+sorted:  0 0 0 0 1 1 1 2
+usual 0.5, spread 2, limit -5.5
+now: 0 normal
+$ head -n 504 orders.csv > new.csv
+
+$ python3 normal.py new.csv
+hours checked: 0, hours that can never ring: 0
+alarms: 0
+$ python3 normal.py slow.csv --twice
+2026-09-15 Tue 20:00   5 orders, limit 6
+2026-09-25 Fri 09:00   7 orders, limit 9
+hours checked: 672, hours that can never ring: 310
+alarms: 2
+$ awk -F, '{s += $2} NR % 168 == 0 {print NR / 168, s; s = 0}' slow.csv
+1 1698
+2 1590
+3 1587
+4 1549
+5 1385
+6 1355
+7 1325
+8 1223
+9 1233
+10 1216
+11 1115
+12 1126
