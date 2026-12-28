@@ -69,6 +69,7 @@
   S[11] = function () {
     var s = '', X = 96, w = 372, GX = 580, gw = 604, i, RW = gw - 48, y = function (i) { return 190 + i * 104; };
     s += k.dyna(GX, 112, gw, 410, { on: 0, now: ['1@store', '3@grail'] }, 'Grail', 'One store');
+    s += part(text(GX + gw - 4, 546, 'Example records', { a: 'end', c: 'k', s: 'font-size:21px' }), KP({ on: 3, wait: '@numbers' }));
     [['metric', 'Numbers'], ['log', 'Log lines'], ['trace', 'Requests']].forEach(function (q, i) { var yy = 190 + i * 104; s += row(X, yy, w, 78, q[0], q[1], { on: 1, off: '2@before', now: ['1@signals'], wait: L(1, '@signals', 0) + i * 160 }) + t.ar('M' + (X + w + 10) + ',' + (yy + 39) + ' H' + (GX - 16), [GX - 4, yy + 39], { on: 1, off: '2@before', now: [], wait: L(1, '@go', 0) + i * 160 }, BLUE, { w: 4 }); });
     s += [0, 1, 2].map(function (i) { return hole(GX + 24, y(i), RW, 88, '', { on: 1, off: '3@' + ['numbers', 'log', 'requests'][i], wait: '@store' }); }).join('');
     // before: four tools, each with its own store

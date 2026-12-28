@@ -32,7 +32,7 @@ Sorted by time, the database is first. But in real life, the clocks of four tool
 Why was the database team so sure? We built this fault with PostgreSQL 18. By default, it permits 100 connections, and it reserves 3 of them for administrators. One program took 97 and did not close them. A new connection of the shop got this answer:
 
 ```text
-FATAL:  remaining connection slots are reserved for roles with the SUPERUSER attribute
+FATAL:  remaining connection slots are reserved for roles with the SUPERUSER ...
 ```
 
 At this moment, the processor of the database container was at 0.01%. A graph of the processor looks perfect while nobody can buy a ticket."""

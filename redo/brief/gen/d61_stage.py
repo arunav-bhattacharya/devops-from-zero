@@ -136,7 +136,7 @@ STEPS = [
         beat("The team stops the sales report, and the connections are free.", None,
              ["db"], [], [("db", "connections are free", "mint")]),
         beat("The orders go through again, from the web page to the database.", None,
-             ["web"], [("wc", "req"), ("cp", "req", 700), ("pd", "req", 1400)], [("web", "it sells again", "mint")], dyn=R(("signals", "ok"), ("closed", "ok"))),
+             ["web"], [("wc", "req"), ("cp", "req", 700), ("pd", "req", 1400)], [("web", "it sells again", "mint"), ("dyn", "problem closed", "mint")], dyn=R(("signals", "ok"), ("closed", "ok"))),
     ], ("tip", "Do this", "Draw the lines of your last incident on paper.")),
 ]
 for i, s in enumerate(STEPS):

@@ -176,7 +176,7 @@ Read the three values together:
 
 The order of the commands counts too. A `limit` before `summarize` makes a false count, because `summarize` sees only these few records.
 
-A wide range has a price. Dynatrace measures the uncompressed data that a query reads. An example with 100 GB of logs a day: seven days are 700 GB, or 652 GiB. At the list price of 0.0035 dollars for each GiB, one run costs up to 2.28 dollars.
+A wide range has a price. Dynatrace measures the uncompressed data that a query reads. An example with 100 GB of logs a day: seven days are 700 GB, or 652 GiB. If one run reads all of it, this costs 2.28 dollars at the list price of 0.0035 dollars for each GiB.
 
 A report each week is cheap. A dashboard that asks each minute for eight hours makes 480 runs, and up to 1,094 dollars a day. Some contracts include the queries, so look into yours.
 

@@ -18,6 +18,6 @@ KIT.cues = {"2": [[4, "slow", "bad", "Slow", 0]],
  "18": [[6, "cause", "good", "Cause: found", 0]],
  "19": [[6, "probably", "good", "So the card is probably right", 0]],
  "20": [[4, "removes", "look", "Each problem only one time", 0], [7, "which", "look", "Which part began it?", 0]],
- "21": [[2, "nobody", "bad", "Nobody told it", 0], [3, "wrong", "bad", "probable cause: payments", 0], [3, "part", "bad", "probable cause: mail", 0], [5, "not", "bad", "It does not give the reason", 0], [6, "sales", "bad", "sales-report: 97 connections, 0 closed", 0]],
+ "21": [[2, "nobody", "bad", "Nobody told it", 0], [3, "wrong", "bad", "=cause: payments", 0], [3, "part", "bad", "probable cause: mail", 0], [5, "not", "bad", "It does not give the reason", 0], [6, "sales", "bad", "sales-report: 97 connections, 0 closed", 0]],
  "22": [[2, "enough", "good", "Free tools are enough", 0], [4, "money", "bad", "The price: money for these three", 0], [5, "tie", "bad", "A strong tie to one company", 0]],
  "24": [[3, "sells", "good", "The report stops, the shop sells again", 0], [4, "map", "good", "34 true alarms, one cause", 0]]};

@@ -43,7 +43,7 @@
     3
    ],
    "still": "3.96",
-   "body": "Most alarms come from the part that the customers see, not from the part that broke.\n\nThe file `alarms.csv` has the 34 alarms of the evening. They are an example, sorted by tool, as four windows beside each other show them:\n\n| Part | Alarms | First alarm | What it says |\n|---|---|---|---|\n| `web` | 12 | 19:55 | The pages are slow, and a check from outside fails |\n| `checkout` | 9 | 19:54 | `payments` does not answer |\n| `payments` | 8 | 19:53 | It cannot save the payment |\n| `mail` | 4 | 19:58 | It cannot read the paid orders |\n| `orders-db` | 1 | 19:52 | It has no free place for a connection |\n\nSorted by time, the database is first. But in real life, the clocks of four tools do not agree to the minute. Each tool also waits a different time before it sends an alarm. So the first line is a hint only.\n\nWhy was the database team so sure? We built this fault with PostgreSQL 18. By default, it permits 100 connections, and it reserves 3 of them for administrators. One program took 97 and did not close them. A new connection of the shop got this answer:\n\n```text\nFATAL:  remaining connection slots are reserved for roles with the SUPERUSER attribute\n```\n\nAt this moment, the processor of the database container was at 0.01%. A graph of the processor looks perfect while nobody can buy a ticket.",
+   "body": "Most alarms come from the part that the customers see, not from the part that broke.\n\nThe file `alarms.csv` has the 34 alarms of the evening. They are an example, sorted by tool, as four windows beside each other show them:\n\n| Part | Alarms | First alarm | What it says |\n|---|---|---|---|\n| `web` | 12 | 19:55 | The pages are slow, and a check from outside fails |\n| `checkout` | 9 | 19:54 | `payments` does not answer |\n| `payments` | 8 | 19:53 | It cannot save the payment |\n| `mail` | 4 | 19:58 | It cannot read the paid orders |\n| `orders-db` | 1 | 19:52 | It has no free place for a connection |\n\nSorted by time, the database is first. But in real life, the clocks of four tools do not agree to the minute. Each tool also waits a different time before it sends an alarm. So the first line is a hint only.\n\nWhy was the database team so sure? We built this fault with PostgreSQL 18. By default, it permits 100 connections, and it reserves 3 of them for administrators. One program took 97 and did not close them. A new connection of the shop got this answer:\n\n```text\nFATAL:  remaining connection slots are reserved for roles with the SUPERUSER ...\n```\n\nAt this moment, the processor of the database container was at 0.01%. A graph of the processor looks perfect while nobody can buy a ticket.",
    "try": {
     "title": "Find line nineteen",
     "minutes": 3,
@@ -246,7 +246,7 @@
     20
    ],
    "still": "19.96",
-   "body": "Read each problem in the same order: impact, root cause, one trace.\n\nThe Playground is a free environment of Dynatrace with example shops, for example Astroshop. It has faults that change.\n\n**You need a sign-up with an email address and a password.** You must also accept the terms. We did not sign up for this lesson. So the box has the names from the documentation, and your list of problems is different from each other list.\n\nThe page of a problem has these parts in its tab \"Overview\":\n\n| Part | Your question |\n|---|---|\n| Impact | Which services, programs and servers are sick? |\n| Root cause | Which one began it, and where does it run? |\n| Visual resolution path | How are they linked? |\n| Automation and remediation | Which messages and actions started already? |\n\nBy default, the list shows the problems of the last 2 hours, and open problems always stay at the top. For a full week, write a query in a notebook. The language is DQL:\n\n```text problems.dql\nfetch dt.davis.problems, from:now() - 7d\n| filter not(dt.davis.is_duplicate)\n| fields event.start, display_id, event.name, root_cause.smartscape_entity\n| sort event.start desc\n| limit 20\n```\n\nLine by line:\n\n1. `fetch` takes the records of all problems, and `from` gives the time range.\n2. `filter not(...)` removes duplicates: the same incident, found two times.\n3. `fields` picks four columns. The last one is a record with the type and the name of the cause.\n4. `sort` puts the newest problem first, and `limit` stops after 20 lines.\n\nOld examples have the column `root_cause_entity_name`. The documentation calls it deprecated: it will go away. The lesson [DQL: ask the right question](#d62) goes on with this language.",
+   "body": "Read each problem in the same order: impact, root cause, one trace.\n\nThe Playground is a free environment of Dynatrace with example shops, for example Astroshop. It has faults that change.\n\n**You need a sign-up with an email address and a password.** You must also accept the terms. We did not sign up for this lesson. So the box has the names from the documentation, and your list of problems is different from each other list.\n\nThe page of a problem has these parts in its tab \"Overview\":\n\n| Part | Your question |\n|---|---|\n| Impact | Which services, programs and servers are sick? |\n| Root cause | Which one began it, and where does it run? |\n| Visual resolution path | How are they linked? |\n| Automation and remediation | Which messages and actions started already? |\n\nBy default, the list shows the problems of the last 2 hours, and open problems always stay at the top. For a full week, write a query in a notebook. The language is DQL:\n\n```text problems.dql\nfetch dt.davis.problems, from:now() - 7d\n| filter not(dt.davis.is_duplicate)\n| fields event.start, display_id, event.name,\n    root_cause.smartscape_entity\n| sort event.start desc\n| limit 20\n```\n\nLine by line:\n\n1. `fetch` takes the records of all problems, and `from` gives the time range.\n2. `filter not(...)` removes duplicates: the same incident, found two times.\n3. `fields` picks four columns. The last one is a record with the type and the name of the cause.\n4. `sort` puts the newest problem first, and `limit` stops after 20 lines.\n\nOld examples have the column `root_cause_entity_name`. The documentation calls it deprecated: it will go away. The lesson [DQL: ask the right question](#d62) goes on with this language.",
    "try": {
     "title": "Follow one problem in the Playground",
     "minutes": 15,
@@ -261,7 +261,7 @@
     "code": {
      "lang": "text",
      "title": "DQL",
-     "src": "fetch dt.davis.problems, from:now() - 7d\n| filter not(dt.davis.is_duplicate)\n| fields event.start, display_id, event.name, root_cause.smartscape_entity\n| sort event.start desc\n| limit 20"
+     "src": "fetch dt.davis.problems, from:now() - 7d\n| filter not(dt.davis.is_duplicate)\n| fields event.start, display_id, event.name,\n    root_cause.smartscape_entity\n| sort event.start desc\n| limit 20"
     }
    },
    "no_figure": "Four parts of one page with one question each are a table.",
@@ -2043,6 +2043,11 @@
        [
         "web",
         "it sells again",
+        "mint"
+       ],
+       [
+        "dyn",
+        "problem closed",
         "mint"
        ]
       ],

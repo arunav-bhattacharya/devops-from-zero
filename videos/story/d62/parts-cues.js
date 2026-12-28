@@ -18,4 +18,4 @@ KIT.cues = {"2": [[1, "bad", "bad", "Payments failed in the big sale", 0], [2, "
  "19": [[1, "after", "bad", "It comes after the damage", 0], [1, "before", "good", "It asks before, while only a test runs", 0], [4, "guardian", "look", "Site Reliability Guardian", 0], [5, "correct", "good", "no range: this is correct", 0], [7, "know", "bad", "Nobody? Then it is two hours.", 0]],
  "20": [[3, "more", "bad", "More than the limit of 1 percent", 0], [6, "pass", "good", "Below the limit of 1 percent", 0]],
  "21": [[2, "enough", "good", "A saved log search is enough", 0], [3, "keep", "good", "Keep it", 0], [4, "helps", "good", "One store, one language", 0], [5, "fault", "bad", "1 of 10 is 10 percent", 0]],
- "23": [[2, "four", "bad", "of 2,000", 0], [3, "waits", "good", "The sale waits until the fault is gone", 0], [4, "only", "bad", "The answer to a much smaller question", 0], [6, "nobody", "bad", "So it is a default", 0]]};
+ "23": [[2, "four", "bad", "412", 0], [3, "waits", "good", "The sale waits until the fault is gone", 0], [4, "only", "bad", "The answer to a much smaller question", 0], [6, "nobody", "bad", "So it is a default", 0]]};

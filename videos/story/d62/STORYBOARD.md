@@ -26,7 +26,7 @@
 |---|---|---|---|
 | 1 | Three errors, and the truth |  | 39 s |
 | 2 | One query, two answers |  | 34 s |
-| 3 | Three umbrellas | Shop assistant | 31 s |
+| 3 | Three umbrellas | Shop assistant | 30 s |
 | 4 | Ask for the days | Shop assistant | 28 s |
 | 5 | What is a time range? |  | 37 s |
 | 6 | The picker hides the fault |  | 34 s |
@@ -42,7 +42,7 @@
 | 16 | A number that shows its range |  | 35 s |
 | 17 | A wide range has a price |  | 33 s |
 | 18 | All parts in one picture |  | 28 s |
-| 19 | What is a release check? |  | 36 s |
+| 19 | What is a release check? |  | 37 s |
 | 20 | The pipeline stops |  | 35 s |
 | 21 | When do you need this? |  | 29 s |
 | 22 | Dos and don’ts |  | 38 s |
@@ -66,7 +66,7 @@ Total: about 12:44.
 
 **Picture:** Nina (cast) at her desk at the left, a window beside her. In the window, a neutral page with the word “Notebook” and the note “Example”. The file report.dql comes line by line: fetch logs / | filter k8s.workload.name == "payments" / | filter loglevel == "ERROR" / | summarize errors = count(). At “log lines” three lines of a log come beside it (order 42958: bank: no answer in 10 s). At “keeps the payments” the second line gets the blue mark, at “keeps the errors” the third, at “counts” the fourth. At “four hundred” the notebook shows 412. At “three” the email of step 1 comes at the right with 3. At the last sentence a question mark stands between the two numbers.
 
-1. Nina writes the reports of Ticketline. After the bad Friday, she opens the query behind this one.
+1. Nina writes the reports of Ticketline. After the bad Friday, she opens the query of that report.
 2. It has four short lines, and it runs with no fault.
 3. It takes the log lines: the lines that each program writes about its work.
 4. It keeps the payments, it keeps the errors, and then it counts them.
@@ -76,12 +76,12 @@ Total: about 12:44.
 
 ### 3. Three umbrellas
 
-**Picture:** Soft 3D: a small shop for umbrellas on a Saturday evening. The owner stands in front of the counter, the assistant behind it, with a short paper list. At “own list” he lifts the list: three lines. At “three” three umbrellas stand on the counter. At “shelf” a hat stands on the umbrella shelf, in grey, as a thought. At “two o’clock” a clock on the wall shows 14:00, and the top of the list gets the same time. At the last sentence the space above the list is dashed and empty.
+**Picture:** Soft 3D: a small shop for umbrellas on a Saturday evening. The owner stands in front of the counter, the assistant behind it, with a short paper list. At “own list” he lifts the list: three lines. At “three” three umbrellas stand on the counter. At “hats” a hat stands in the place of the umbrellas, as a thought. At “two o’clock” a clock on the wall shows 14:00, and the top of the list gets the same time. At the last sentence the space above the list is dashed and empty.
 
 1. On Saturday evening, the owner of a small shop comes in and asks: what did we sell this week?
 2. The assistant looks at his own list and says: three umbrellas.
 3. For a full week, this is very little. So the owner thinks: nobody buys umbrellas here.
-4. Next week, a different thing can stand on this shelf.
+4. Next week, hats can stand in their place.
 5. But his shift started today at two o’clock, and his list begins there.
 6. The number is correct. He only does not say which hours it has.
 
@@ -261,7 +261,7 @@ Total: about 12:44.
 2. The question is almost the same: what part of the payments failed, in percent?
 3. New is the limit. More than one percent stops the release.
 4. In Dynatrace, the name of this tool is Site Reliability Guardian.
-5. Look at the first line: this query has no range, and here this is correct.
+5. Look at the line with fetch: this query has no range, and here this is correct.
 6. The check itself gives the range: the time of the test, from the start to the end.
 7. So somebody must give the range, and you must know who it is.
 

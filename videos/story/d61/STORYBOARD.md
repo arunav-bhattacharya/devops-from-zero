@@ -46,7 +46,7 @@
 | 21 | Where does it stop? |  | 36 s |
 | 22 | When do you need it? |  | 34 s |
 | 23 | Dos and don’ts |  | 38 s |
-| 24 | The phone call again, and your turn |  | 32 s |
+| 24 | The phone call again, and your turn |  | 33 s |
 
 Total: about 13:16.
 
@@ -316,6 +316,6 @@ Total: about 13:16.
 1. Look at the evening one more time, now with a map.
 2. At eight o’clock, the phone of Ingrid shows one problem, and it names the database.
 3. She calls one team. They stop the report, and the shop sells tickets again.
-4. The thirty-four alarms were all true. But only the map shows which one came first.
+4. The thirty-four alarms were all true. But only the map shows which part made the others sick.
 5. Now take your last incident. Write down the first alarm, the cause, and the parts between them.
 6. If you cannot draw the lines, you know what is missing. Begin with this map.
