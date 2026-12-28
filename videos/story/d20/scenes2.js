@@ -15,6 +15,7 @@
     s += part('<g id="g5w">' + k.draw('Swimmer', 0, 0, F, { c: '#C07F6E' }) + '</g>', KP({ on: 0, now: [] }));
     s += t.tag('Your locker', 356, 110, { on: 1, off: 2, now: ['1@locker'], wait: '@locker' }) + t.tag('Your bag is there', 356, 110, { on: 3, off: 4, now: ['3@bag'], wait: '@still' }) + t.tag('Nothing is lost', 356, 110, { on: 4, off: 5, now: ['4@nothing'], wait: '@nothing' });
     s += t.tag('Noon', 1080, 110, { on: 4, off: 5, now: ['4@noon'], wait: '@noon' }) + t.tag('Evening', 1080, 110, { on: 5, now: ['5@evening'], wait: '@evening' }) + t.tag('The staff empty each locker', 356, 110, { on: 5, off: 6, now: ['5@staff'], wait: '@empty' }) + t.tag('Your bag is gone', 356, 110, { on: 6, now: ['6@not'], wait: '@not' });
+    s += t.tag('You', G[0], G[1] + 34, { on: 1, off: '2@put', now: [], wait: 0 }) + t.tag('Staff', at(A, -40, 12)[0], at(A, -40, 12)[1] + 34, { on: 5, now: [], wait: '@locker' });
     s += t.tag('For the guests of the next day', 356, 624, { on: 5, now: ['5@guests'], wait: '@guests' });
     var IN = [at(H, -20, -24)[0], at(H, -20, -24)[1]], OUT = [at(H, 60, -24)[0], at(H, 60, -24)[1]];
     var hand = [G[0] + 26, G[1] - 40], far = [D[0], D[1]];

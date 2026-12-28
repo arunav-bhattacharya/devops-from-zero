@@ -231,7 +231,7 @@
     19
    ],
    "still": "19.96",
-   "body": "Pack the volume into one file, copy the file to a different computer, and unpack it one time as a test.\n\nDocker has no command `docker volume backup`. You use a helper container: it mounts the volume, does one job, and goes away because of `--rm`. The image `redis:8.10.3` has the program `tar`, and it is on your computer already.\n\n```bash\ndocker run --rm \\\n    -v nailbox-data:/data:ro \\\n    -v \"$PWD\":/backup redis:8.10.3 \\\n    tar czf /backup/orders.tgz -C /data .\n```\n\nThe command has two mounts of two kinds:\n\n| Mount | Kind | Job |\n|---|---|---|\n| `nailbox-data:/data:ro` | Volume, read-only | The data to pack |\n| `\"$PWD\":/backup` | Bind mount: your folder of now | The place for the file |\n\nA name on the left side means a volume. A path on the left side means a bind mount.\n\nStop the database before you pack. If it writes at the same moment, the file can have one half of a change. Our file had 529 bytes, with one order in it.\n\nThe way back is the same command with `tar xzf`, into an empty volume. We removed the container and the volume, unpacked the file into a new volume, and started Redis. The list showed `1042 hammer` again.\n\nA shop that cannot stop needs a different way. Databases have their own backup programs, such as `pg_dump` for Postgres, and they work while the database runs.",
+   "body": "Pack the volume into one file, copy the file to a different computer, and unpack it one time as a test.\n\nDocker has no command `docker volume backup`. You use a helper container: it mounts the volume, does one job, and goes away because of `--rm`. The image `redis:8.10.3` has the program `tar`, and it is on your computer already.\n\n```bash\ndocker run --rm \\\n    -v nailbox-data:/data:ro \\\n    -v \"$PWD\":/backup redis:8.10.3 \\\n    tar czf /backup/orders.tgz -C /data .\n```\n\nThe command has two mounts of two kinds:\n\n| Mount | Kind | Job |\n|---|---|---|\n| `nailbox-data:/data:ro` | Volume, read-only | The data to pack |\n| `\"$PWD\":/backup` | Bind mount: your folder of now | The place for the file |\n\nA name on the left side means a volume. A path on the left side means a bind mount.\n\nStop the database before you pack. If it writes at the same moment, the file can have one half of a change. Our file had about 520 bytes, with one order in it.\n\nThe way back is the same command with `tar xzf`, into an empty volume. We removed the container and the volume, unpacked the file into a new volume, and started Redis. The list showed `1042 hammer` again.\n\nA shop that cannot stop needs a different way. Databases have their own backup programs, such as `pg_dump` for Postgres, and they work while the database runs.",
    "try": {
     "title": "Pack the volume, lose it, get it back",
     "minutes": 8,
@@ -242,7 +242,7 @@
      "Make a new volume, and unpack the file into it.",
      "Start Redis, and ask for the list."
     ],
-    "expect": "`tar tzf` shows the folder `appendonlydir` with three files. The last line shows `1042 hammer`.",
+    "expect": "`tar tzf` shows `dump.rdb` and the folder `appendonlydir` with three files. The last line shows `1042 hammer`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
@@ -285,7 +285,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker ps -a --no-trunc --format '{{.Names}}: {{.Mounts}}'\ndocker rm -f nailbox redis\ndocker volume rm nailbox-data\ndocker network rm nailbox-net\nrm orders.txt orders.tgz"
+     "src": "docker ps -a --no-trunc --format '{{.Names}}: {{.Mounts}}'\ndocker rm -f nailbox redis\ndocker volume rm nailbox-data\ndocker network rm nailbox-net\nrm -f orders.txt orders.tgz"
     }
    },
    "no_figure": "The four kinds of storage have the same properties, so a table says it.",

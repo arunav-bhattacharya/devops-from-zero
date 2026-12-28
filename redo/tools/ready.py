@@ -102,6 +102,8 @@ def scenes():
         c, o = run(sys.executable, CV, F, st)
         if st in ("check", "scan"):      # hints: the approved film has some too. Look at each one and say in the notes why it can stay
             print(f"LOOK {st}: {tail(o, 18)}\n")
+            small = re.search(r"smallest ([\d.]+) units", o)
+            if st == "check" and small and float(small[1]) < 19: say(st, f"a text with only {small[1]} units (19 or more): nobody can read it on a phone")
             if st == "check" and ("[err] no error" not in o or not re.search(r", 0 too late", o)): say(st, tail(o, 18))
         elif c: say(st, tail(o, 16))
     c, o = run(sys.executable, CV, F, "read", "open"); print("[read open]", tail(o, 12))

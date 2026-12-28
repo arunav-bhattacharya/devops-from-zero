@@ -50,7 +50,7 @@
   S[12] = function () {
     k.dir = 'log-report';
     var s = '', X = 96, W = 1088, ly = 190;
-    s += t.ide(X, 112, W, 108, 'logsum.py', { on: 0, now: ['1@code'] }) + t.src(X + 12, ly, W - 24, 5, '    ' + D.k('with') + ' ' + D.f('open') + '(' + D.s('"logs/access.log"') + ') ' + D.k('as') + ' log:', { on: 0, off: '3@takes+600', now: ['1@path'] }, 'bad') + t.src(X + 12, ly, W - 24, 54, '    requests, skipped, errors = read_log(' + D.p('args.file') + ')', { on: 3, now: ['3@gets'], wait: '@takes+600' });
+    s += t.ide(X, 112, W, 108, 'logsum.py', { on: 0, now: ['1@code'] }) + t.src(X + 12, ly, W - 24, 5, '    ' + D.k('with') + ' ' + D.f('open') + '(' + D.s('"logs/access.log"') + ') ' + D.k('as') + ' log:', { on: 0, off: '3@takes+600', now: ['1@path'] }, 'bad') + t.src(X + 12, ly, W - 24, 50, '    requests, skipped, errors = read_log(' + D.p('args.file') + ')', { on: 3, now: ['3@gets'], wait: '@takes+600' });
     s += t.tag('New folder, new code', 1010, 254, { on: 1, off: 2, now: ['1@change'], wait: '@code#2' });
     var a = k.anatomy(148, 306, [['uv run logsum.py', 'The script', { on: 1, now: ['2@name'], wait: '@code#2' }, '#46536C', { on: 2, wait: '@name' }], ['shop/access.log', 'An argument', { on: 3, now: ['3@file'], wait: '@gets' }, '#2F6FD8', { on: 2, wait: '@argument' }], ['--max-error-rate 5', 'An option', { on: 4, now: ['4@option', '5@option'], wait: '@option' }, '#7A5FB4', { on: 4, wait: '@name' }]]);
     s += part('<rect class="own" x="' + a.x[1] + '" y="277" width="' + a.w[1] + '" height="58" rx="13" fill="#F3F6FB" stroke="#8EA3C6" stroke-width="1.8" stroke-dasharray="8 7"/>' + text(a.x[1] + a.w[1] / 2, 315, 'a word', { a: 'middle', c: 'k' }), KP({ on: 2, off: '3@gets', now: [], wait: '@word' })) + a.s;
@@ -88,7 +88,7 @@
     k.dir = 'log-report';
     var s = '', X = 96, W = 640, y = function (i) { return 478 + i * 33; }, RX = 780, RW = 404;
     s += k.gauge('g14', 150, 218, 980, 6, 4.6, '4.6% failed', { on: 0 }, { limit: { on: 1, wait: '@limit' }, now: ['1@limit', '2@one', '5@limit', '6@one'], value: ['1@four', '4@same', '5@numbers'] });
-    s += t.term(X, 412, W, 224, 'Terminal', { on: 2, now: [], wait: 0 }) + t.cmd(X + 12, y(0), W - 24, '$ echo $?', { on: 2, off: 3, now: [], wait: '@exit' }) + t.cmd(X + 12, y(1), W - 24, '1', { on: 2, off: 3, now: ['2@one#2'], wait: '@one#2' });
+    s += t.term(X, 412, W, 224, 'Terminal', { on: 2, now: [], wait: 0 }) + t.cmd(X + 12, y(0), W - 24, '$ uv run logsum.py shop/access.log', { on: 2, off: 3, now: ['2@gave'], wait: 0 }) + t.cmd(X + 12, y(1), W - 24, REPORT[4], { on: 2, off: 3, now: ['2@normal'], wait: 0 }) + t.cmd(X + 12, y(2), W - 24, '$ echo $?', { on: 2, off: 3, now: [], wait: '@exit' }) + t.cmd(X + 12, y(3), W - 24, '1', { on: 2, off: 3, now: ['2@one#2'], wait: '@one#2' });
     s += t.typ('c14a', X + 12, y(0), W - 24, '$ uv run logsum.py shop/access.log \\', { on: 3, now: [], wait: 420 }, 460, 40) + t.typ('c14b', X + 12, y(1), W - 24, '    --max-error-rate 5', { on: 3, now: ['3@option'], wait: 1900 }, Math.max(1950, L(3, '@sets', 0)), 46);
     s += t.cmd(X + 12, y(2), W - 24, REPORT[0], { on: 4, now: ['4@same'], wait: '@same' }) + t.cmd(X + 12, y(3), W - 24, '$ echo $?', { on: 4, now: [], wait: '@exit' }) + t.cmd(X + 12, y(4), W - 24, '0', { on: 4, now: ['4@zero'], wait: '@zero' });
     s += CODES(RX, 412, RW, { on: 2, wait: 0 }, ['4@zero'], ['2@one#2'], []);

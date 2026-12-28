@@ -16,13 +16,13 @@
     RW4.forEach(function (r, i) { var y = 96 + i * 65; s += part('<rect class="hl" x="' + (RX + 8) + '" y="' + (y + 5) + '" width="' + (RW - 16) + '" height="55" rx="10"/>' + text(RX + 66, y + 27, r[0], { s: 'font-size:22px;font-weight:650' }), KP({ on: r[2], now: [r[2] + r[3]], wait: r[3] })) + t.txt(RX + 66, y + 53, r[1], { on: r[2], wait: r[4] }, { s: 'font-size:21px;font-weight:500' }) + k.num(RX + 36, y + 32, i + 1, { on: 1, wait: '@follow' }); });
     s += t.txt(430, 540, 'Keeps nothing', { on: 6, wait: '@nothing' }, { a: 'middle', s: 'font-size:20px;font-weight:650;fill:#2B6B49' }) + part(text(P.data[0], 554, 'Only', { a: 'middle', s: T20 }) + text(P.data[0], 580, 'the way', { a: 'middle', s: T20 }), KP({ on: 6, now: [], wait: '@nothing' }));
     s += paper('o15');
-    var at = [P.laptop, P.laptop, P.nail, P.redis, P.data, P.vol, P.vol];
+    var DOOR = [770, 446], at = [P.laptop, P.laptop, P.nail, DOOR, P.data, P.vol, P.vol];
     return { s: s, dy: 0, go: each(6, function (n, mv) {
-      k.go('o15', false, [[0, at[n], n ? 1 : 0]]); if (!mv) return; var a;
+      k.go('o15', false, [[0, at[n], n ? 1 : 0, 1]]); if (!mv) return; var a;
       if (n === 1) { a = L(1, '@order', 0); k.go('o15', mv, [[0, [P.laptop[0], P.laptop[1] - 40], 0], [a, [P.laptop[0], P.laptop[1] - 40], 0], [a + 500, P.laptop, 1]]); }
       if (n === 2) { a = L(2, '@nailbox', 0) - 200; k.go('o15', mv, [[0, P.laptop], [a, P.laptop], [a + 1500, P.nail]]); }
-      if (n === 3) { a = L(3, '@sends', 0); k.go('o15', mv, [[0, P.nail], [a, P.nail], [a + 700, [446, U], 1, .62], [a + 1600, [646, U], 1, .62], [a + 2300, P.redis]]); }
-      if (n === 4) { a = L(4, '@writes', 0) - 100; k.go('o15', mv, [[0, P.redis], [a, P.redis], [a + 1000, P.data]]); }
+      if (n === 3) { a = L(3, '@sends', 0); k.go('o15', mv, [[0, P.nail], [a, P.nail], [a + 700, [446, U], 1, .62], [a + 1500, [646, U], 1, .62], [a + 2200, DOOR, 1, 1]]); }
+      if (n === 4) { var h = L(4, '@takes', 0) - 100; a = Math.max(h + 1100, L(4, '@writes', 0) - 100); k.go('o15', mv, [[0, DOOR, 1, 1], [h, DOOR, 1, 1], [h + 700, P.redis, 1, 1], [a, P.redis, 1, 1], [a + 1000, P.data, 1, 1]]); }
       if (n === 5) { a = L(5, '@order', 0) - 100; k.go('o15', mv, [[0, P.data], [a, P.data], [a + 1300, P.vol]]); }
     }) };
   };

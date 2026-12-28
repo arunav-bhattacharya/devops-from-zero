@@ -46,6 +46,7 @@ What you cannot run now: write the text so that it is true without the number, o
 - Each sentence has something to see. The `picture` of a step says what stands there, what comes at which word, and what is red and green. The drawer works from it and does not know your lesson.
 - `commands.txt`: each command that a terminal of the film shows, as it stands there, with an empty line between two commands. Break a long command with `\`. `python3 redo/tools/zshlines.py videos/story/<id>` makes `parts-lines.js`.
 - Mark at most 4 commands that are typed letter by letter: in `picture`, "typed: ...".
+- **Faults that the first checker found, so look for them yourself:** the sentence at the title names the cure that the picture shows; all clocks agree (the log, the schedule, the phone, the words "morning" and "evening"); an action keeps its real order (the stamp comes before the paper goes home); "You should see" is copied from the log, and a number that changes gets the word "about".
 - Check: `python3 <engine>/cv.py videos/story/<id> text`, until it says `0 to check`. It also writes `STORYBOARD.md`. Read this file aloud in your head, from the start to the end: is it one story that a person tells?
 
 ### 3. The page: `redo/brief/gen/<id>.py` writes `redo/content/lessons/<id>.json`
@@ -71,7 +72,7 @@ What you cannot run now: write the text so that it is true without the number, o
 - A person has the same look in the film and in the diagram: `from people import person`, then `person("Nina", hold="laptop")` (`redo/brief/gen/people.py`). The name of a tall object stands lower, so its note needs a lower slot. A drawing that is more than 12 units off its centre fails.
 
 ### 5. Close
-- `python3 redo/tools/runbox.py` runs each box of the page, or a list of the commands of the film, with the names and ports of the lesson, and prints them as a terminal. Its head says how. Save this output as your proof.
+- `python3 redo/tools/runbox.py` runs each box of the page, or a list of the commands of the film, with the names and ports of the lesson, and prints them as a terminal. Its head says how. Give the full name of each container, volume and network in `--names`, and read its last lines: it tells you which Docker things it left behind.
 - `docs/stories/notes/<id>.md` with these parts: `## Measured` (what, how, the numbers, where the log is), `## From documentation` (fact, link), `## To run` (one line for each: the command, the tool that is missing, each place in the script and on the page that depends on it; or "nothing"), `## Changed against the plan`, `## For the drawer` (the real output that each terminal shows, line by line, and what must not be drawn wrongly).
 - `python3 redo/tools/ready.py <id> words` until it says READY. Then look at its pictures: the full page, the figures, each step of the diagram. Repair what you see.
 
@@ -90,6 +91,7 @@ What you cannot run now: write the text so that it is true without the number, o
 4. Known things have their known signs. A server is a rack, a container is a shipping container, an app has its name. No generic block for a known thing, and no sign without a reason.
 5. Terminals: `k.dir` for the folder, `t.cmd('$ ...')`, the real output of the notes. At most 4 typed commands (a command in two lines counts as one), 42 to 48 ms for a letter, always while the voice speaks. One letter is 12 units wide, and the prompt needs its place too: a command of 40 letters needs a window of about 680. When the window is full, clear it, or leave out lines and say it in the notes.
 6. New words get time: one thing after the other, one big picture with a camera when the lesson has a system, numbers that grow in front of the viewer.
+   Faults that the first checker found, so look for them yourself: the line numbers of an editor come from the final file; `echo $?` always stands under its command; an empty place shows no name of a file that is not there; each person of the comparison has a label; a thing on its way never stops on a sign or a name; the phone of the opening says 9:41 if you do not change it (`sc.html.replace('>9:41<', '>22:10<')`).
 7. Signs: `signs.txt`, then `cv.py ... signs`. Red with a cross on each problem, green with a tick on each cure, blue on the explained thing. Not on a question or a name.
 8. `slides` and look at every sheet with its sentence. `check`, `empty`, `scan`, `read open`, `panel`; `motion S,FROM,TO` for each movement that you cannot judge from one picture.
 9. **Fill the page.** The picture uses the place from y 90 to 646 when the step is complete. When a sentence has only one or two things, make them larger, or put them in the middle. A viewer on a phone must read each word: no code under 20 units. Not more than three large things at one time; if the `picture` text asks for more, choose, and write it into the notes.

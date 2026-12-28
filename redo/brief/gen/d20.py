@@ -169,7 +169,7 @@ The command has two mounts of two kinds:
 
 A name on the left side means a volume. A path on the left side means a bind mount.
 
-Stop the database before you pack. If it writes at the same moment, the file can have one half of a change. Our file had 529 bytes, with one order in it.
+Stop the database before you pack. If it writes at the same moment, the file can have one half of a change. Our file had about 520 bytes, with one order in it.
 
 The way back is the same command with `tar xzf`, into an empty volume. We removed the container and the volume, unpacked the file into a new volume, and started Redis. The list showed `1042 hammer` again.
 
@@ -248,7 +248,7 @@ T6 = step("Pack the volume, lose it, get it back", 8,
      "Remove the container and the volume. Now Docker has no order.",
      "Make a new volume, and unpack the file into it.",
      "Start Redis, and ask for the list."],
-    "`tar tzf` shows the folder `appendonlydir` with three files. The last line shows `1042 hammer`.",
+    "`tar tzf` shows `dump.rdb` and the folder `appendonlydir` with three files. The last line shows `1042 hammer`.",
     'docker stop redis\ndocker run --rm -v nailbox-data:/data:ro -v "$PWD":/backup redis:8.10.3 tar czf /backup/orders.tgz -C /data .\ntar tzf orders.tgz\ndocker rm -f redis\ndocker volume rm nailbox-data\n'
     f'docker volume create nailbox-data\ndocker run --rm -v nailbox-data:/data -v "$PWD":/backup:ro redis:8.10.3 tar xzf /backup/orders.tgz -C /data\n{REDIS}\ncurl localhost:8000/orders')
 T7 = step("Find a container with no mount", 3,
@@ -256,7 +256,7 @@ T7 = step("Find a container with no mount", 3,
      "Find the containers with nothing after the name. Does one of them keep data that you need?",
      "Run the last four lines. They remove all things of the boxes, and the task starts from zero."],
     "`redis: nailbox-data`, and `nailbox:` with nothing after it. For the shop this is correct, because its orders are in Redis.",
-    "docker ps -a --no-trunc --format '{{.Names}}: {{.Mounts}}'\ndocker rm -f nailbox redis\ndocker volume rm nailbox-data\ndocker network rm nailbox-net\nrm orders.txt orders.tgz")
+    "docker ps -a --no-trunc --format '{{.Names}}: {{.Mounts}}'\ndocker rm -f nailbox redis\ndocker volume rm nailbox-data\ndocker network rm nailbox-net\nrm -f orders.txt orders.tgz")
 
 docs = lambda t, u: {"title": t, "url": u, "kind": "docs"}
 SECTIONS = [

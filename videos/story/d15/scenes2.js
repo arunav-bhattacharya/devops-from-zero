@@ -18,7 +18,7 @@
     s += O.room({ on: 0 }) + O.cabinet({ on: 0, now: [] }, {}) + O.cabinet({ on: 2, now: [], wait: '@cabinet' }, { open: 1, full: 1 });
     s += O.person('o5c', CLERK, A[0], A[1], { on: 0, now: ['1@clerk', '3@clerk'] }) + O.counter({ on: 0, now: [] });
     s += name('Clerk', A[0], A[1], -176, { on: 1, off: '2@clerk', now: ['1@clerk'], wait: '@clerk' }, 60) + name('Counter', 44, -22, 34, { on: 1, off: 2, now: ['1@counter'], wait: '@counter' }, -40);
-    s += O.person('o5y', YOU, ME[0], ME[1], { on: 2, now: ['2@fill', '3@take'], wait: 0 }) + name('You', ME[0], ME[1], 34, { on: 2, now: ['2@you'], wait: 0 });
+    s += O.person('o5y', YOU, ME[0], ME[1], { on: 2, now: ['2@fill', '5@next'], wait: 0 }) + name('You', ME[0], ME[1], 34, { on: 2, now: ['2@you'], wait: 0 });
     s += O.thing('o5f', 'D15Sheet', SH[0] - 4, SH[1], SH[2], { on: 2, off: 3, wait: '@form' }, { kind: 'form' }) + O.thing('o5a', 'D15Sheet', SH[0], SH[1], SH[2], { on: 3, wait: 0 }, { kind: 'answer' }) + O.thing('o5s', 'D15Stamp', 68, -11, 39.4, { on: 0 });
     s += part('<g id="o5m">' + draw('D15Sheet', O.at(SH[0], SH[1], SH[2])[0], O.at(SH[0], SH[1], SH[2])[1], O.F, { kind: 'answer', stamp: 1 }) + '</g>', KP({ on: 4, now: [], wait: '@stamp+360' }));
     s += part(k.bubble(O.at(A[0], A[1])[0] - 10, O.at(A[0], A[1])[1] - 236, 'One line is not clear!', O.at(A[0], A[1])[0] + 4), { on: 3, off: 4, now: ['3@tells'], wait: '@wrong' });

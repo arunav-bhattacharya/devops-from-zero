@@ -158,7 +158,7 @@ With `--json`, the report has the same numbers for a program:
 
 S5 = """In a pipeline, write the same command as on your laptop. GitHub Actions makes the step red when the exit code is not zero.
 
-This is a complete workflow. It starts at 06:00 UTC on each day, and you can also start it by hand:
+This is a complete workflow. It starts at 10:00 UTC on each day, after the hour of this log, and you can also start it by hand:
 
 ```yaml .github/workflows/report.yaml:14
 """ + code("report.yaml") + """
@@ -359,7 +359,7 @@ L = {
         {"q": "Your backup script ends with 0 each night, but the backup folder is empty. What do you look for first in its code?",
          "options": ["A missing `print` at the end", "A block that catches each error and does nothing", "A number in `sys.exit` that is too small", "An option with no help text"],
          "answer": 1, "why": "Code 0 and no result means that the script went on after a failure. `except Exception: pass` is the usual cause in Python, and `|| true` in the shell."},
-        {"q": "A step runs `uv run logsum.py shop/access.log --json | jq .server_errors` with no `shell` key. The rate is above the limit. Which color has the step?",
+        {"q": "A step runs `uv run logsum.py shop/access.log --json | jq .server_errors` with no `shell` key. The rate is above the limit. What color does the step have?",
          "options": ["Red, because the script ends with 1", "Red, because `jq` reads the message as JSON", "Green, because the exit code comes from `jq`", "Green, because the limit is only for people"],
          "answer": 2, "why": "GitHub starts this step with `bash -e`. Then the code of a pipe is the code of its last program. `jq` had no problem, so it gives 0. With `shell: bash`, the step is red."},
         {"q": "A teammate writes the warning \"3 lines skipped\" with a normal `print`. The report goes into `jq`. What occurs?",

@@ -58,7 +58,7 @@ Total: about 12:39.
 4. You count eleven server errors in the log of this morning, eight of them at the checkout.
 5. The log file moved to another folder, and your script did not find it.
 6. But the script hid this error, wrote zero, and told the pipeline that all is good.
-7. It told this with its exit code: the one number that a program gives back at its end.
+7. The cure is a true exit code: the one number that a program gives back at its end.
 8. In this video, you write a log report with options, clear errors and an exit code you can trust.
 
 ### 2. What is a script?
@@ -102,7 +102,7 @@ Total: about 12:39.
 
 1. Think of a clerk at a counter in an office.
 2. You fill in a form, and the clerk looks into the cabinet for you.
-3. You take a paper with the answer home. If something is wrong, the clerk tells you.
+3. The clerk writes the answer on a paper. If something is wrong, the clerk tells you.
 4. The last thing is a stamp on the paper: done, or refused.
 5. The next office has a long queue. It does not read the paper. It looks only at the stamp.
 

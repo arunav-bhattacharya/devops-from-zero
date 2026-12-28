@@ -4,7 +4,7 @@
   var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, C = k.COL, each = k.each, T20 = 'font-size:20px;font-weight:600';
   var X = 96, W = 640, RX = 772, RW = 412, CY = 100, CH = 262, IN = [RX + 290, CY + 158];      // IN = the place of the paper in the container
   // the container of the three steps: the app at the left, and in it the folder of the app with its file
-  var box = function (id, o, f) { f = f || {}; return k.nbBox(id, RX, CY, RW, CH, 'nailbox', 'nailbox', o, Object.assign({ top: 48, inner: k.nbApp(RX + 78, CY + 134, 'The app', 'nailbox', 84, f.state === 'off' ? { state: 'off' } : 0) + k.nbDir(RX + 176, CY + 66, 212, 174, '/app') + text(RX + 282, CY + 224, 'orders.txt', { a: 'middle', s: T20 }) }, f)); };
+  var box = function (id, o, f) { f = f || {}; return k.nbBox(id, RX, CY, RW, CH, 'nailbox', 'nailbox', o, Object.assign({ top: 48, inner: k.nbApp(RX + 78, CY + 134, 'The app', 'nailbox', 84, f.state === 'off' ? { state: 'off' } : 0) + k.nbDir(RX + 176, CY + 66, 212, 174, '/app') + (f.none ? '' : text(RX + 282, CY + 224, 'orders.txt', { a: 'middle', s: T20 })) }, f)); };
   k.BOX3 = box;
 
   S[2] = function () {
@@ -54,7 +54,7 @@
     s += box('c4', { on: 0, now: ['2@container', '3@old'] });
     s += k.nbOrder('o4', IN[0], IN[1], { on: 0, now: [] }) + k.nbOld('b4', BX, BY - 62, 154, 104, 'nailbox', '1042', { on: 3, wait: 0 });
     s += part(k.nbBin(BX, BY, 216, 156, 'front'), KP({ on: 3, now: [], wait: 0 }));
-    s += box('c4n', { on: 4, now: ['4@new', '5@list'], wait: '@new' }) + t.txt(IN[0], IN[1] + 6, 'Empty', { on: 5, wait: '@no' }, { a: 'middle', s: 'font-weight:650;fill:#8E4636' });
+    s += box('c4n', { on: 4, now: ['4@new', '5@list'], wait: '@new' }, { none: 1 }) + t.txt(IN[0], IN[1] + 6, 'No orders.txt', { on: 5, wait: '@no' }, { a: 'middle', s: 'font-weight:650;fill:#8E4636' });
     s += k.duoI('image', X, 412, 310, 'nailbox:1.0', 'The same image', { on: 4, now: ['4@image'], wait: 0 });
     s += k.duo(426, 412, 310, 'No error', 'And 1042 is gone', { on: 6, now: ['6@gone'], wait: '@error' }, '#C07F6E', {}, { on: 6, wait: '@gone' });
     s += k.duoI('restart', X, 532, 310, 'Restart', 'Keeps the files', { on: 7, now: ['7@restart'], wait: '@restart' }, {}, { on: 7, wait: '@keeps' }) + k.duo(426, 532, 310, 'Remove', 'Deletes the files', { on: 7, now: ['7@remove'], wait: '@remove' }, '#C07F6E', {}, { on: 7, wait: '@deletes' });
