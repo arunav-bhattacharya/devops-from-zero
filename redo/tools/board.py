@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""board.py [ID=words|scenes|check ...]: writes docs/stories/BOARD.md, the state of each lesson, from the files in git. ID=... marks what is in work now.
+"""board.py [ID=words|scenes|check ...]: writes docs/stories/BOARD.md, the state of each lesson, from the files in git. ID=words marks what is in work now, ID= takes the mark away; the marks stay in docs/status/now.json.
 Words: the script, the page and the notes are committed. Scenes: scenes0.js is committed. Check: the notes have the part "## Check"."""
 import json, pathlib, re, subprocess, sys
 T = pathlib.Path(__file__).resolve().parents[2]; G = set(subprocess.run(["git", "ls-files"], cwd=T, capture_output=True, text=True).stdout.split("\n")); W = {}
-for a in sys.argv[1:]: i, w = a.split("="); W[i] = w
+K = T / "docs/status/now.json"; J = json.loads(K.read_text()); W = J.setdefault("work", {})
+for a in sys.argv[1:]:      # the list of the work now stays in now.json: d43=words adds one, d43= takes it out
+    i, w = a.split("=")
+    if w: W[i] = w
+    else: W.pop(i, None)
+K.write_text(json.dumps(J, indent=1, ensure_ascii=False) + "\n")
 C = json.loads((T / "redo/content/course.json").read_text()); rows, n = [], [0, 0, 0]
 for t in C["tracks"]:
     rows.append(f"| **{t['title']}** | | | | |")
