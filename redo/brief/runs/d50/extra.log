@@ -1,0 +1,106 @@
+
+## four targets with a fault: the texts of the page Targets
+$ export COMPOSE_FILE=compose.yaml:compose.watch.yaml
+$ docker compose up -d --wait
+ Network bookshop-watch_default Creating 
+ Network bookshop-watch_default Created 
+ Volume bookshop-watch_numbers Creating 
+ Volume bookshop-watch_numbers Created 
+ Container bookshop-watch-node-exporter-1 Creating 
+ Container bookshop-watch-redis-1 Creating 
+ Container bookshop-watch-prometheus-1 Creating 
+ Container bookshop-watch-redis-1 Created 
+ Container bookshop-watch-shop-1 Creating 
+ Container bookshop-watch-node-exporter-1 Created 
+ Container bookshop-watch-prometheus-1 Created 
+ Container bookshop-watch-shop-1 Created 
+ Container bookshop-watch-node-exporter-1 Starting 
+ Container bookshop-watch-redis-1 Starting 
+ Container bookshop-watch-prometheus-1 Starting 
+ Container bookshop-watch-redis-1 Started 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-node-exporter-1 Started 
+ Container bookshop-watch-prometheus-1 Started 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Starting 
+ Container bookshop-watch-shop-1 Started 
+ Container bookshop-watch-prometheus-1 Waiting 
+ Container bookshop-watch-node-exporter-1 Waiting 
+ Container bookshop-watch-shop-1 Waiting 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-node-exporter-1 Healthy 
+ Container bookshop-watch-prometheus-1 Healthy 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Healthy 
+$ cat prometheus/prometheus.yml
+global: {scrape_interval: 5s, scrape_timeout: 5s}
+scrape_configs:
+  - {job_name: port, static_configs: [{targets: ["shop:8001"]}]}
+  - {job_name: name, static_configs: [{targets: ["shopp:8000"]}]}
+  - {job_name: page, metrics_path: /numbers, static_configs: [{targets: ["shop:8000"]}]}
+  - {job_name: slow, scrape_timeout: 1ms, static_configs: [{targets: ["node-exporter:9100"]}]}
+$ docker compose restart prometheus
+ Container bookshop-watch-prometheus-1 Restarting 
+ Container bookshop-watch-prometheus-1 Started 
+$ curl -s localhost:9090/api/v1/targets | python3 -c "import json,sys; [print(t['labels']['job'], t['health'], t['lastError']) for t in json.load(sys.stdin)['data']['activeTargets']]"
+name down Get "http://shopp:8000/metrics": dial tcp: lookup shopp on 127.0.0.11:53: no such host
+page down server returned HTTP status 404 NOT FOUND
+port down Get "http://shop:8001/metrics": dial tcp 172.24.0.5:8001: connect: connection refused
+slow down Get "http://node-exporter:9100/metrics": context deadline exceeded
+
+## the rule that drops the metric at the door
+$ export METRICS=./customer_metrics.py
+$ docker compose up -d --wait shop
+ Container bookshop-watch-redis-1 Running 
+ Container bookshop-watch-shop-1 Recreate 
+ Container bookshop-watch-shop-1 Recreated 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Starting 
+ Container bookshop-watch-shop-1 Started 
+ Container bookshop-watch-shop-1 Waiting 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Healthy 
+$ docker compose restart prometheus
+ Container bookshop-watch-prometheus-1 Restarting 
+ Container bookshop-watch-prometheus-1 Started 
+$ python3 customers.py 1 1000
+201: 1000
+$ python3 ask.py 'count(shop_responses_total)'
+1000
+$ head -n 13 prometheus/prometheus.yml
+# Which pages Prometheus reads, and when.
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: shop
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: shop_responses_total
+        action: drop
+    static_configs:
+      - targets: ["shop:8000"]
+
+$ docker compose exec prometheus promtool check config /etc/prometheus/prometheus.yml
+Checking /etc/prometheus/prometheus.yml
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+$ docker compose kill -s HUP prometheus
+ Container bookshop-watch-prometheus-1 Killing 
+ Container bookshop-watch-prometheus-1 Killed 
+$ python3 ask.py 'count(shop_responses_total)'
+1000
+$ python3 ask.py 'up'
+up{instance="localhost:9090", job="prometheus"}  1
+up{instance="node-exporter:9100", job="node"}  1
+up{instance="node-exporter:9100", job="slow"}  0
+up{instance="shop:8000", job="page"}  0
+up{instance="shop:8000", job="shop"}  1
+up{instance="shop:8001", job="port"}  0
+up{instance="shopp:8000", job="name"}  0
+$ python3 ask.py 'scrape_samples_scraped{job="shop"}'
+scrape_samples_scraped{instance="shop:8000", job="shop"}  1029
+$ python3 ask.py 'scrape_samples_post_metric_relabeling{job="shop"}'
+scrape_samples_post_metric_relabeling{instance="shop:8000", job="shop"}  29

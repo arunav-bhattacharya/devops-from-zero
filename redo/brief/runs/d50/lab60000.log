@@ -1,0 +1,65 @@
+
+## the lab, three times with 60,000 customers at once and 64 MiB. One earlier run with 40,000 did not stop Prometheus (boxes.log), one did
+$ export COMPOSE_FILE=compose.yaml:compose.watch.yaml
+$ export METRICS=./customer_metrics.py PROM_MEMORY=64m
+201: 60000
+run 1, 15 s later: exited 137, series http://localhost:9090, up of the shop http://localhost:9090, seconds of the visit http://localhost:9090
+run 1, 30 s later: exited 137, series http://localhost:9090, up of the shop http://localhost:9090, seconds of the visit http://localhost:9090
+run 1, 45 s later: exited 137, series http://localhost:9090, up of the shop http://localhost:9090, seconds of the visit http://localhost:9090
+201: 60000
+run 2, 15 s later: exited 137, series http://localhost:9090, up of the shop http://localhost:9090, seconds of the visit http://localhost:9090
+run 2, 30 s later: exited 137, series http://localhost:9090, up of the shop http://localhost:9090, seconds of the visit http://localhost:9090
+run 2, 45 s later: exited 137, series http://localhost:9090, up of the shop http://localhost:9090, seconds of the visit http://localhost:9090
+201: 60000
+run 3, 15 s later: exited 137, series http://localhost:9090, up of the shop http://localhost:9090, seconds of the visit http://localhost:9090
+run 3, 30 s later: exited 137, series http://localhost:9090, up of the shop http://localhost:9090, seconds of the visit http://localhost:9090
+run 3, 45 s later: exited 137, series http://localhost:9090, up of the shop http://localhost:9090, seconds of the visit http://localhost:9090
+$ export COMPOSE_FILE=compose.yaml:compose.watch.yaml
+$ export METRICS=./customer_metrics.py PROM_MEMORY=64m
+
+## one time with the limit
+$ docker compose down -v
+$ docker compose up -d --wait
+ Network bookshop-watch_default Creating 
+ Network bookshop-watch_default Created 
+ Volume bookshop-watch_numbers Creating 
+ Volume bookshop-watch_numbers Created 
+ Container bookshop-watch-node-exporter-1 Creating 
+ Container bookshop-watch-redis-1 Creating 
+ Container bookshop-watch-prometheus-1 Creating 
+ Container bookshop-watch-node-exporter-1 Created 
+ Container bookshop-watch-prometheus-1 Created 
+ Container bookshop-watch-redis-1 Created 
+ Container bookshop-watch-shop-1 Creating 
+ Container bookshop-watch-shop-1 Created 
+ Container bookshop-watch-node-exporter-1 Starting 
+ Container bookshop-watch-redis-1 Starting 
+ Container bookshop-watch-prometheus-1 Starting 
+ Container bookshop-watch-redis-1 Started 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-node-exporter-1 Started 
+ Container bookshop-watch-prometheus-1 Started 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Starting 
+ Container bookshop-watch-shop-1 Started 
+ Container bookshop-watch-node-exporter-1 Waiting 
+ Container bookshop-watch-shop-1 Waiting 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-prometheus-1 Waiting 
+ Container bookshop-watch-prometheus-1 Healthy 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-node-exporter-1 Healthy 
+ Container bookshop-watch-shop-1 Healthy 
+$ python3 customers.py 1 60000
+201: 60000
+$ sleep 20
+$ docker compose ps -a --format 'table {{.Service}}\t{{.Status}}'
+SERVICE         STATUS
+node-exporter   Up About a minute
+prometheus      Up About a minute (healthy)
+redis           Up About a minute (healthy)
+shop            Up About a minute (healthy)
+$ python3 ask.py 'up'
+up{instance="localhost:9090", job="prometheus"}  1
+up{instance="node-exporter:9100", job="node"}  1
+up{instance="shop:8000", job="shop"}  0

@@ -1,0 +1,523 @@
+{
+ "slug": "d50-concept",
+ "lesson": "d50",
+ "title": "How Prometheus collects numbers",
+ "claim": "Each new value of a label makes new time series, so give a label only a few fixed values.",
+ "idea": "Leo is on call for the bookshop. In the minute when the shop gets slow, all graphs stop, because a label with the customer number filled the memory of Prometheus. A nurse on her round shows one time, in steps 3 and 4, why a program that comes again and again and writes down values is useful. After that, the story is only the work of Leo on his laptop: the metric shop_responses_total goes from the page of the shop into Prometheus, he counts its time series, gives it the bad label, stops a small Prometheus with it, finds the label, and takes it out.",
+ "map": [
+  [
+   "Prometheus",
+   "The nurse"
+  ],
+  [
+   "A target",
+   "A bed"
+  ],
+  [
+   "The page /metrics",
+   "The screen beside the bed, which knows only this moment"
+  ],
+  [
+   "A time series",
+   "One line in the chart: this bed, this measurement"
+  ],
+  [
+   "A scrape",
+   "One look at one bed on the round"
+  ]
+ ],
+ "limits": [
+  "A nurse has a line for each patient, and this is right in a hospital. In Prometheus, a line for each customer is the fault. Step 4 says this.",
+  "The bookshop, the times of the two afternoons, the forty requests that wait, and the numbers in the graphs of steps 2, 7, 13, 14 and 24 are examples.",
+  "Each terminal line comes from a real run (redo/brief/runs/d50) of the small shop in labs/bookshop-watch.",
+  "The thirty thousand customers are the number for a Prometheus with only 64 megabytes, on the test computer, and the exact number changes from run to run. They are not a limit of Prometheus. A normal server holds many more time series. What counts is the product of customers, pages and copies of the shop.",
+  "A histogram can also have the native form, with no fixed boxes and with fewer time series. The page says this.",
+  "Prometheus can also receive numbers that a program sends to it, for example with OTLP. The film shows the normal way."
+ ],
+ "poster": "1.96",
+ "fine": [
+  "morning",
+  "nothing",
+  "missing",
+  "during"
+ ],
+ "say": {
+  "shop_responses_total": "shop responses total",
+  "prometheus.yml": "prometheus dot Y M L",
+  "ask.py": "ask dot pie",
+  "grep": "grep",
+  "TSDB": "T S D B"
+ },
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   3,
+   4
+  ],
+  "back": [
+   5
+  ],
+  "job": [
+   16,
+   20
+  ],
+  "where": [
+   2,
+   5,
+   10,
+   18
+  ],
+  "when": [
+   22
+  ],
+  "dos": [
+   23
+  ],
+  "hard": {
+   "a page that knows only this moment": [
+    2,
+    7
+   ],
+   "Prometheus comes, the shop sends nothing": [
+    7,
+    8,
+    11
+   ],
+   "one name with one set of labels is one row": [
+    6,
+    12
+   ],
+   "three kinds of metric": [
+    13,
+    14
+   ],
+   "a new value costs memory": [
+    15,
+    16,
+    17
+   ],
+   "how many and who": [
+    19
+   ]
+  }
+ },
+ "steps": [
+  {
+   "title": "The graphs that stopped",
+   "open": {
+    "problem": "A colleague gave one measurement the number of the customer, so each customer makes new rows of numbers. The program that watches the shop has no memory left and stops, exactly when Leo needs its graphs.",
+    "topic": "Prometheus, and the labels of a measurement",
+    "promise": "You see how Prometheus gets its numbers, and you find and remove a bad label."
+   },
+   "picture": "Leo (grey hair, glasses, dark blue top) on a bench in a large station hall (leo-phone), with his phone. The phone shows the dashboard “Bookshop” with three graphs. At “ten past three” the clock says 15:10, the line “Time for one answer” goes up, and in the same moment all three lines end; the rest of each graph stays empty. Signs: Expected “Graph until now” (green), Wrong “Graph stops” (red). Behind the scene, at “each customer”: a chest of drawers in a small room. Each drawer has the number of one customer: 1, 2, 3. New red drawers come at the top (17, 18, 19 and so on), until the chest goes through the ceiling at “the memory is full”. At “dead” the sign of Prometheus gets a red cross; the shop beside it is only slow (a round wait sign). At “The cure” the same chest has four drawers with fixed names: 200, 404, 500, 503. They are green, and the chest fits into the room.",
+   "lines": [
+    "At ten past three, many customers come. The bookshop gets slow, and all its graphs stop.",
+    "Leo is on call. He looks at his phone, and he needs these graphs now.",
+    "Last week, a colleague added one word to a measurement: the number of the customer.",
+    "So each customer makes a new row of numbers, and all rows stay in the memory.",
+    "In the test there were three customers. Today there are many thousands, and the memory is full.",
+    "The shop is only slow, but Prometheus, the program that watches it, is dead.",
+    "Such a word is called a label. The cure: a label gets only a few fixed values.",
+    "In this video, you see how Prometheus gets its numbers, and you find and remove a bad label."
+   ],
+   "more": {
+    "1": 0.5,
+    "5": 0.6,
+    "6": 0.6,
+    "7": 0.5
+   }
+  },
+  {
+   "title": "What did Leo lose?",
+   "picture": "Flat. At the left the shop: a card with the name “Bookshop”, with a round wait sign. At “a small page” a white page comes out of it, with the address /metrics and one line: “requests that wait now   40”. Leo with his phone at the right looks at it. At “before” a question mark comes at the left of the 40, in an empty graph with the times 14:10 to 15:10: only one point stands at its right end. At “this moment” the point gets the word “now” in blue. At “gone” the rest of the graph, one hour, gets a red frame with the words “the last hour”. A small note: Example numbers.",
+   "lines": [
+    "The shop itself still runs. Can Leo not ask the shop?",
+    "Yes, he can. The shop shows its numbers on a small page.",
+    "The page says: forty requests wait for their answer now.",
+    "But is forty much? And how many were it before the shop got slow?",
+    "The page does not know this. It shows only this moment.",
+    "Leo needs the last hour, with a time at each number. Exactly this is gone."
+   ],
+   "more": {
+    "3": 0.5,
+    "5": 0.6,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "A nurse on her round",
+   "shows": "Hospital",
+   "picture": "Soft 3D: a hospital room at night with four beds in one row, each with a patient. Beside each bed stands a screen with a pulse line and one number: 62, 71, 68, 80. At “remembers nothing” the 71 at bed two changes to 74, and the 71 fades. At “a nurse” the nurse comes from the left with a chart on a board, and goes from bed to bed; at each bed the number of the screen goes into the chart. At “comes again” the clock on the wall goes from 1:00 to 2:00, she makes the same round, and a second column comes into the chart.",
+   "lines": [
+    "Think of a hospital at night. Beside each bed is a screen.",
+    "It shows the pulse of one patient, at this moment.",
+    "The screen remembers nothing. A new value comes, and the old one is gone.",
+    "So a nurse goes from bed to bed, reads each screen, and writes the pulse into a chart.",
+    "One hour later, she makes the same round again. Each value in the chart has its time."
+   ],
+   "more": {
+    "3": 0.6,
+    "5": 0.6
+   }
+  },
+  {
+   "title": "One line for each bed",
+   "shows": "Hospital",
+   "picture": "The same room; the chart comes near and large: four lines (“Bed 1, pulse” to “Bed 4, pulse”), columns with the times 1:00, 2:00, 3:00. At “one bed and one measurement” line 4 gets a blue mark. At “empty” the patient of bed three is gone, the bed is empty, and in line 3 the last field has a line “no value”. At “Prometheus” the sign of Prometheus stands beside the nurse; at “the page of the shop” the small white page /metrics stands beside a screen. At “right in a hospital” a green tick at the chart. At “the fault” a long red chart, whose lines are “Customer 1”, “Customer 2”, “Customer 3” and go down out of the picture.",
+   "lines": [
+    "In the morning, the doctor reads the chart and sees the full night.",
+    "Each line belongs to one bed and one measurement: bed four, pulse.",
+    "Bed three is empty now. Nobody told the nurse, but she sees it on her round.",
+    "Prometheus is this nurse, and the page of the shop is the screen beside the bed.",
+    "One thing is different. A nurse has a line for each patient, and this is right in a hospital.",
+    "In Prometheus, a line for each customer is exactly the fault."
+   ],
+   "more": {
+    "2": 0.5,
+    "4": 0.6,
+    "6": 0.7
+   }
+  },
+  {
+   "title": "What is a metric?",
+   "picture": "Flat again. The black terminal, folder bookshop-watch. First: export COMPOSE_FILE=compose.yaml:compose.watch.yaml. At its word two small files come beside it: “compose.yaml: the shop”, “compose.watch.yaml: the programs that watch it”. Then docker compose up -d --wait shop, with the last line “Container bookshop-watch-shop-1 Healthy”; at the right the container of the shop with the name “Bookshop”. Then curl -X POST localhost:8000/pay: “paid: order 1”. Then typed: curl -s localhost:8000/metrics | grep '^shop_responses_total'. Its line: shop_responses_total{code=\"201\",path=\"/pay\"} 1.0. At “a name” the name gets a blue mark, at “a number” the 1.0. At “again” the old lines go away; the payment and the question come a second time, and the line ends with 2.0. Eight lines at most.",
+   "lines": [
+    "Later, Leo sits at his desk. He starts a copy of the shop on his laptop, with Docker.",
+    "A setting names two files: one for the shop, and one for the programs that watch it.",
+    "He starts only the shop, and pays one time.",
+    "Then he asks for the page with the numbers. Its address ends with metrics.",
+    "The page has many lines, so grep keeps only the ones that he wants to see.",
+    "The line has a name and, at its end, a number. This is a metric: a number with a name.",
+    "Leo pays again, and asks again. The number goes from one to two."
+   ],
+   "more": {
+    "4": 0.4,
+    "6": 0.7,
+    "7": 0.6
+   }
+  },
+  {
+   "title": "Read one line from left to right",
+   "picture": "Only the line, very large, in the middle: shop_responses_total{code=\"201\",path=\"/pay\"} 2.0. Its parts light up one after the other in blue, each with a short word below: “name”, “labels”, “value”. At “slash pay” the part path=\"/pay\", at “two hundred and one” the part code=\"201\", with a small card “201 = paid”. At the last sentence the two labels become two questions below the line: “How many for this page?” at path and “How many errors?” at code.",
+   "lines": [
+    "Read this line from the left to the right.",
+    "First comes the name: shop_responses_total. It counts the answers of the shop.",
+    "In the braces are the labels. A label says to which part of the shop the number belongs.",
+    "Here, the path is slash pay, and the code is two hundred and one. This means: paid.",
+    "At the end is the value: two such answers since the shop started.",
+    "With labels, Leo can ask later: how many for this page? And how many of them were errors?"
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.6,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "What is Prometheus?",
+   "picture": "At the left the shop with its page, which shows “2.0”; the old “1.0” falls out of the page and fades at “forgot”. At “Prometheus” its sign comes at the right, large, with the name. At “gets the page” an arrow goes from Prometheus to the shop, and a copy of the page comes back; this happens two times. At “with its time” a table grows beside Prometheus: “23:01:00  1”, “23:01:15  2”, “23:01:30  2”. At “disk” the sign of a disk under the table. At “sends nothing” an arrow from the shop to Prometheus comes in grey and gets a red cross; the arrow from Prometheus to the shop stays in blue. At the last sentence Prometheus turns grey with a red cross, and a payment of a customer still goes through the shop, with a green tick. A small note: Example times.",
+   "lines": [
+    "The page shows two now, and it forgot the one. So another program must remember it.",
+    "This program is Prometheus.",
+    "It gets the page of the shop again and again, and keeps each value with its time, on a disk.",
+    "Look at the direction. The shop sends nothing. Prometheus comes and gets the numbers.",
+    "So the shop never waits for Prometheus.",
+    "When Prometheus is dead, the customers can still pay. Only the graphs stop."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.6,
+    "4": 0.6
+   }
+  },
+  {
+   "title": "What is a scrape?",
+   "picture": "One arrow from Prometheus to the page of the shop and back, with the name “scrape” at its word; at “target” the page gets the name “target”. Then the editor with the file prometheus/prometheus.yml, the real lines: global: / scrape_interval: 15s / (empty) / scrape_configs: / - job_name: shop / static_configs: / - targets: [\"shop:8000\"]. At “every fifteen seconds” the line scrape_interval gets a mark, and a small clock ticks: 0, 15, 30, 45. At “shop” the line job_name, at “port eight thousand” the line targets. At “adds” the address grows below the editor: http://shop:8000 and then /metrics. At “Without” the lines of the job turn grey, no arrow goes to the shop, and the values 1, 2, 3 fall out of its page.",
+   "lines": [
+    "One visit of Prometheus is called a scrape. A page that it visits is called a target.",
+    "Both are in the file prometheus.yml, a small text file.",
+    "The first setting says how frequently: every fifteen seconds.",
+    "Below it is the list of jobs. The first job is the shop, and its target has port eight thousand.",
+    "Prometheus adds slash metrics, and the address is complete.",
+    "Without this job, the shop still counts. But nobody comes, and each old value is lost."
+   ],
+   "more": {
+    "1": 0.6,
+    "3": 0.5,
+    "6": 0.5
+   }
+  },
+  {
+   "title": "What is an exporter?",
+   "picture": "The editor of step 8 gets two more lines at “second job”: - job_name: node / - targets: [\"node-exporter:9100\"] (static_configs between them). At the right a server as a rack with the sign of Linux; at “processor, memory and disk” three small gauges on it. At “no such page” an empty white page with a question mark at the rack. At “small helper” a small box comes onto the rack, reads the three gauges, and shows a page /metrics with three lines. At “exporter” it gets this name in blue. At “Redis” and “Postgres” their signs come, each with its own small helper.",
+   "lines": [
+    "The second job is the server: its processor, its memory and its disk.",
+    "But Linux has no such page. Prometheus cannot read it directly.",
+    "So a small helper runs on the server. It reads the numbers of Linux, and shows them as a page.",
+    "Such a helper is called an exporter. This one has the name node exporter.",
+    "For Redis, for Postgres and for many other programs, you can find an exporter too."
+   ],
+   "more": {
+    "2": 0.4,
+    "4": 0.7
+   }
+  },
+  {
+   "title": "Leo starts Prometheus",
+   "picture": "The terminal. typed: docker compose up -d --wait. Of its output only the last four lines: “Container bookshop-watch-node-exporter-1 Healthy”, “... redis-1 Healthy”, “... prometheus-1 Healthy”, “... shop-1 Healthy”. At the right the containers: shop and Redis are there already, Prometheus and node exporter come at their words. Then the page of Prometheus in a browser window, address localhost:9090/targets, title “Target health”, with three rows: node http://node-exporter:9100/metrics UP, prometheus http://localhost:9090/metrics UP, shop http://shop:8000/metrics UP. Each row comes at its word, with the green sign UP. An arrow from Prometheus to each of the three, and one round arrow to itself.",
+   "lines": [
+    "One command starts the two missing parts: Prometheus and the node exporter.",
+    "Prometheus has a page of its own, on port ninety ninety. Leo opens the list of the targets.",
+    "It has three rows: the node exporter, Prometheus and the shop.",
+    "Yes, Prometheus also reads its own numbers. So it can also say how full it is.",
+    "Each row says up. This means: the last visit was good."
+   ],
+   "more": {
+    "1": 0.8,
+    "3": 0.5,
+    "5": 0.6
+   }
+  },
+  {
+   "title": "A target that does not answer",
+   "picture": "The terminal: docker compose stop node-exporter, output “Container bookshop-watch-node-exporter-1 Stopped”. The container turns grey. A small clock runs to 15 at “next visit”: the arrow from Prometheus goes to the grey container and comes back empty. Then python3 ask.py 'up' with three rows: up{instance=\"localhost:9090\", job=\"prometheus\"}  1, up{instance=\"node-exporter:9100\", job=\"node\"}  0, up{instance=\"shop:8000\", job=\"shop\"}  1. At “zero” the row of node gets a red mark. At “cannot call” a grey program with a closed mouth line, that is: an arrow that does not start. At the end docker compose start node-exporter, and the container is green again.",
+   "lines": [
+    "What does Prometheus do when a target is dead? Leo tests it.",
+    "He stops the node exporter, and waits for the next visit.",
+    "Then he asks Prometheus. The small script ask.py sends his question, and it is only one word: up.",
+    "Prometheus writes this number at each visit: one for a good answer, zero for no answer.",
+    "The shop has a one, and the node exporter has a zero.",
+    "A dead program cannot call for help. But Prometheus comes, and sees that nobody answers.",
+    "Leo starts the node exporter again."
+   ],
+   "more": {
+    "3": 0.6,
+    "5": 0.6,
+    "6": 0.5
+   }
+  },
+  {
+   "title": "What is a time series?",
+   "picture": "The terminal: curl -X POST localhost:8000/pay (“paid: order 3”) and curl localhost:8000/ (“Bookshop: open”). Then python3 ask.py 'shop_responses_total' with two rows: shop_responses_total{code=\"200\", instance=\"shop:8000\", job=\"shop\", path=\"/\"}  1 and shop_responses_total{code=\"201\", instance=\"shop:8000\", job=\"shop\", path=\"/pay\"}  3. At “added” the labels instance and job get a mark in both rows. Then the old lines go away: python3 ask.py 'shop_responses_total{code=\"201\"}[1m]' and the row with four times and the values 2, 2, 3, 3 (the real times are in the notes). At “time series” the row becomes a line of four points beside the terminal, with the name “time series” in blue. At “another value” the word path=\"/pay\" changes to path=\"/orders\", and a second line comes below the first one.",
+   "lines": [
+    "Leo pays one more time, and opens the front page. Then he asks for the metric of the start.",
+    "He gets two rows. The name is the same, but the labels are different.",
+    "Prometheus added two labels: the job from the file, and the address of the shop.",
+    "Now he asks for one minute, and gets one row with its times: two, two, three, three.",
+    "This is a time series: one name, one set of labels, and the values with their times.",
+    "Another value in one label makes another time series. This rule stopped the graphs of Leo."
+   ],
+   "more": {
+    "2": 0.5,
+    "4": 0.7,
+    "5": 0.8,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "A count and a level",
+   "picture": "Two graphs beside each other. Left, at “counter”: the line of shop_responses_total goes up in steps: 0, 40, 90, 150; at “starts again” it falls to 0 and goes up again. At “how fast” a small slope mark at the line. Right, at “gauge”: the line of shop_requests_now goes up and down: 2, 5, 40, 12, 3; at “as it is” the last point gets its number 3. The names “counter” and “gauge” in blue above the graphs, each at its word. A small note: Example numbers.",
+   "lines": [
+    "Not all metrics are of the same kind. Three kinds are enough for the start.",
+    "The first kind only goes up, for example the answers of the shop. It is called a counter.",
+    "When the shop starts again, its counter begins at zero.",
+    "So the count alone does not say much. More important is how fast it grows.",
+    "The second kind goes up and down: the requests that wait at this moment.",
+    "It is called a gauge, and you read its value as it is."
+   ],
+   "more": {
+    "2": 0.6,
+    "4": 0.5,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "Times go into boxes",
+   "picture": "At the left ten small payments as points with their times: nine at 0.03 s and one at 2 s; at “average” the number “0.23 s” comes and gets a red cross. Then a row of eight boxes with their limits: 0.01, 0.025, 0.05, 0.1, 0.3, 0.5, 1, 2.5 seconds, and a last one “all”. At “thirty milliseconds” one payment falls into the box 0.05, and at “each larger box” the same payment also counts in 0.1, 0.3, 0.5, 1, 2.5 and “all”: each of these boxes shows 1, the two small ones 0. At “histogram” the name in blue above the row. At the last sentence each box gets its own small time series below it, and these lines light up one after the other. A small note: Example numbers.",
+   "lines": [
+    "The third kind is for times. How long does a payment take?",
+    "An average hides the slow ones. One customer waits two seconds, and nobody sees it.",
+    "So the shop has boxes with fixed limits: from ten milliseconds to two and a half seconds.",
+    "Each box counts the payments that are not slower than its limit.",
+    "A payment of thirty milliseconds counts in the box of fifty, and in each larger box.",
+    "This kind is called a histogram. It costs more, because each box is a time series."
+   ],
+   "more": {
+    "3": 0.5,
+    "5": 0.6,
+    "6": 0.7
+   }
+  },
+  {
+   "title": "What does one new value cost?",
+   "picture": "The terminal: python3 ask.py 'count({__name__=~\"shop_.*\"})' and 26. At the right twenty-six small rows in an exact block, each one a time series, blue. Then curl localhost:8000/orders with its three lines (order 3, order 2, order 1, each “customer guest”). At “next visit” a small clock. The same question again: 38. At the right twelve more rows come below the block, first one, then eleven, in a second blue. At “cardinality” the word above the block, with the number 38. At “three pages” three small pages: /, /pay, /orders, with a green tick.",
+   "lines": [
+    "How many time series does the shop have now? Leo asks Prometheus to count them: twenty-six.",
+    "Then he opens one page that nobody opened before: the list of the orders.",
+    "After the next visit, he counts again: thirty-eight.",
+    "One new path made twelve time series: one for the answers, and eleven for the times.",
+    "The number of time series of a metric is called its cardinality.",
+    "This shop has only three pages, so the number stays small. This is good."
+   ],
+   "more": {
+    "1": 0.6,
+    "3": 0.6,
+    "4": 0.6,
+    "5": 0.7
+   }
+  },
+  {
+   "title": "One word more",
+   "picture": "The editor with one line of shop_metrics.py: RESPONSES = Counter(\"shop_responses_total\", \"Answers of the shop\", [\"path\", \"code\"]). At “customer” the list grows to [\"path\", \"code\", \"customer\"], the new word in red. Then the terminal: export METRICS=./customer_metrics.py, docker compose up -d --wait shop, python3 customers.py 1 1000 with “201: 1000”, python3 ask.py 'count(shop_responses_total)' with 1000. While the script runs, the chest of the opening does not come back; small red rows fill a block at the right until it has 1,000. At “three customers” a small block with 3 rows beside it, with a green tick that turns grey. At “multiply” a short sum: customers x pages x copies of the shop.",
+   "lines": [
+    "Now Leo tests the change of last week. In the code, the counter has two labels: path and code.",
+    "The colleague added a third one: customer. It is only one word.",
+    "Leo starts the shop with this change. A script sends one thousand customers, and each one pays.",
+    "He counts only this metric, and gets one thousand time series. One for each customer.",
+    "In the test of the colleague were three customers, so it had three. No error, and no alarm.",
+    "And these numbers multiply: the customers, the pages, and the copies of the shop."
+   ],
+   "more": {
+    "2": 0.6,
+    "4": 0.8,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "Until the memory is full",
+   "picture": "Prometheus in the middle as a container with a vertical memory bar beside it, a line at its top “64 MB”. The terminal: PROM_MEMORY=64m docker compose up -d --wait prometheus, then python3 customers.py 1 30000 with “201: 30000”. While it runs, red rows go into the container, and the bar grows to the line. Then docker compose ps -a --format 'table {{.Service}}\\t{{.Status}}': the header and four rows; “prometheus  Exited (137)” gets a red mark, “shop  Up” a green one. At “too much memory” the bar is over the line, red. At “again” docker compose start prometheus: the bar begins at zero, the rows come back from the disk below, the bar goes over the line, and the container is dead a second time.",
+   "lines": [
+    "Prometheus keeps the newest values of each time series in the memory, so its answers are fast.",
+    "How many are too many? This depends on the memory. Leo gives it only sixty-four megabytes.",
+    "Then thirty thousand customers come. The shop answers all of them.",
+    "But Prometheus has the status exited, with the code one hundred and thirty-seven.",
+    "This means: it was killed, because it used too much memory.",
+    "Leo starts it again, and it dies again. It reads all rows back from the disk.",
+    "A real server has more memory. But a real shop also has more customers."
+   ],
+   "more": {
+    "3": 0.6,
+    "5": 0.6,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "Find the bad label",
+   "picture": "The terminal: docker compose up -d --wait prometheus; the line of the memory bar moves up to “1 GB”, and the container is green. Then typed: python3 ask.py 'topk(3, count by (__name__) ({__name__=~\".+\"}))' with three rows: shop_responses_total  30000, node_nfs_requests_total  99, node_cpu_seconds_total  96. Beside it three bars; the first one is so long that it leaves the picture, red. Then the page of Prometheus, address localhost:9090/tsdb-status, title “TSDB status”, with the table “Top 10 label names with value count”: customer 30000, __name__ 611, le 93. The row customer comes last, at its word, with a red mark. At “two looks” the two results stand beside each other: “which metric” and “which label”.",
+   "lines": [
+    "Leo gives Prometheus its normal memory back, and now it runs.",
+    "He asks for the three metrics with the most time series.",
+    "The first one has thirty thousand, and the second one has only ninety-nine.",
+    "So he knows the metric. But which of its labels is the bad one?",
+    "Prometheus has a page for this: TSDB status. TSDB means time series database.",
+    "The page has a list of labels, and the top one is customer, with thirty thousand values.",
+    "Leo did not read any code. He looked at two places, and he has the name of the fault."
+   ],
+   "more": {
+    "3": 0.7,
+    "6": 0.8
+   }
+  },
+  {
+   "title": "Take it out",
+   "picture": "The editor line of step 16: the word \"customer\" gets a red minus and goes away. The terminal: unset METRICS, docker compose up -d --wait shop, curl -X POST -d customer=17 localhost:8000/pay with “paid: order 31004”, python3 ask.py 'count(shop_responses_total)' with 1. The block of red rows at the right turns grey, and one green row stays. At “hours” a small clock at the grey rows, and they fade. Then docker compose logs shop | grep 'customer 17$' and one line of the log: the time, “order 31004 paid, customer 17” (see the notes); customer 17 gets a green mark. At the end two cards: “Metric: how many?” and “Log: who?”.",
+   "lines": [
+    "Leo takes the word out of the code. He starts the shop again, and pays as customer seventeen.",
+    "After the next visit, he counts again: one time series.",
+    "The old rows leave the memory too, but only after some hours.",
+    "And when he wants to know what customer seventeen did? The question is good.",
+    "But its place is the log. One line has the time, the order and the customer.",
+    "A log line is written one time. A time series gets a new value every fifteen seconds.",
+    "So a metric says how many, and a log says who."
+   ],
+   "more": {
+    "2": 0.7,
+    "5": 0.6,
+    "7": 0.6
+   }
+  },
+  {
+   "title": "A limit for each visit",
+   "picture": "The editor with prometheus.yml: at “one line” sample_limit: 500 comes below job_name: shop, with a green plus. Beside it the page of the shop with “about 50 lines” and a line at 500 far above it. The terminal: docker compose restart prometheus, export METRICS=./customer_metrics.py, docker compose up -d --wait shop, python3 customers.py 1 1000 with “201: 1000”; then the old lines go away: python3 ask.py 'up' with the shop 0 (red), node 1, prometheus 1. At “throws” the long page of the shop comes to Prometheus and goes into a bin. In the page Targets the row shop has DOWN and the words “sample limit exceeded”. At “lives” Prometheus is green, and the graphs of the others continue; the graph of the shop has a gap. At the end the word customer goes away again, and the shop is green.",
+   "lines": [
+    "One bad app must not stop the graphs of all the others.",
+    "So Leo adds one line to the job of the shop: a sample limit of five hundred.",
+    "The page of the shop has about fifty lines, so this leaves enough room.",
+    "Now he tests it: the bad label again, and one thousand customers.",
+    "The page has too many lines, so Prometheus throws the full visit away. For the shop, up is zero.",
+    "The graphs of the shop stop, but Prometheus lives, and all other graphs continue.",
+    "After the test, Leo takes the bad label out again."
+   ],
+   "more": {
+    "2": 0.6,
+    "5": 0.7,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "Show, collect, ask",
+   "picture": "One large picture with three fields beside each other, which builds from the left to the right. “Show”: the shop with its page /metrics, and the node exporter with its page. “Collect”: the arrow “scrape, every 15 s” from Prometheus to each page, Prometheus itself, and below it the time series on the disk. “Ask”: Leo with the script ask.py, the query page of Prometheus, and a dashboard with a graph. Each part comes at its word. At “limit” a small gate stands at the arrow of the shop. At the last sentence shop_responses_total goes the full way as a small blue card: from the page, to the disk, to the graph.",
+   "lines": [
+    "This is the full way in one picture, in three fields: show, collect, ask.",
+    "The shop and the exporter show their numbers, each on its own page.",
+    "Prometheus collects them every fifteen seconds. The limit stands at its door.",
+    "On the disk, each value goes into its time series.",
+    "Then people ask: Leo with his script, the page of Prometheus, or a dashboard with graphs.",
+    "So one payment becomes a number on a page, a point in a row, and a line on a phone."
+   ],
+   "more": {
+    "1": 0.5,
+    "4": 0.4,
+    "6": 0.7
+   }
+  },
+  {
+   "title": "When is a simpler thing enough?",
+   "picture": "Two cases beside each other. Left, at “one small app”: one small shop; a clock that sends one request each minute to it, and a log with some lines, both with a green tick. At “cloud platform” a cloud with a ready graph. Right, at “many programs”: six containers and two servers, with Prometheus in the middle and one graph for all. At “before” an empty hour in the graph fills with a line. At the last sentence one customer with a question mark, and an arrow to the log, not to Prometheus.",
+   "lines": [
+    "Does each app need Prometheus? No.",
+    "For one small app, a service that asks for the page each minute and the log are enough.",
+    "Many cloud platforms also show such graphs, and you install nothing.",
+    "Take Prometheus when you have many programs, and one place must show them all.",
+    "Take it when you ask: how was it before? And when a number must wake a person.",
+    "But for the question of one customer, open the log."
+   ],
+   "more": {
+    "2": 0.5,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns: three things to do (green ticks), three things not to do (red crosses), each with its reason in smaller words. Do: “A few fixed values in a label”, “One name for all wrong addresses”, “A limit for each scrape”. Do not: “Customer, email or order in a label”, “A label for later”, “No look at up”. Each line comes at its sentence.",
+   "lines": [
+    "Do this: give a label only a few fixed values, for example a path or a status.",
+    "Do this: give all wrong addresses one name, because strangers can invent new ones all day.",
+    "Do this: set a limit for each scrape, because then one bad app stops only itself.",
+    "Do not do this: put a customer, an email or an order into a label. Each one makes new rows.",
+    "Do not do this: add a label that you maybe need later. It costs memory now.",
+    "And do not forget the metric up, because a dead target shows no error, only a gap."
+   ]
+  },
+  {
+   "title": "The graph is there again",
+   "picture": "Leo on the bench in the station hall again (leo-phone), with his phone. The clock says 15:10. The dashboard “Bookshop” has all three graphs, and each line goes to the right edge, to the point “now”, green. At “two to forty” the graph “Requests that wait” is large: flat at 2, then from 15:05 up to 40. Beside it, small, the chest of the opening with its four green drawers 200, 404, 500, 503. Below two steps for the viewer: “1. Ask for your five largest metrics” with the question topk(5, count by (__name__) ({__name__=~\".+\"})) and “2. Look at the labels of the first one”. A small note: Example numbers.",
+   "lines": [
+    "It is ten past three again, some days later. Many customers come, and the shop gets slow.",
+    "Leo looks at his phone, and this time all graphs are there.",
+    "A new customer makes no new row, so the memory has enough room.",
+    "The requests that wait went from two to forty, and this began at five past three.",
+    "Now he knows where to look first.",
+    "Now it is your turn. Ask your Prometheus for the five metrics with the most time series.",
+    "Look at the labels of the first one. Is one of them a customer or an order? Take it out."
+   ],
+   "more": {
+    "2": 0.6,
+    "4": 0.6,
+    "6": 0.4
+   }
+  }
+ ]
+}

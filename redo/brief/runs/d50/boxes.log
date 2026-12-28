@@ -1,0 +1,257 @@
+
+## box 1: Find the one word
+$ diff shop_metrics.py customer_metrics.py
+1c1
+< """The numbers of the bookshop, and the page /metrics that shows them. app.py calls watch(app) one time."""
+---
+> """The same as shop_metrics.py, with one more label: the number of the customer. This is the fault of the lesson. Do not copy it."""
+10c10
+< RESPONSES = Counter("shop_responses_total", "Answers of the shop", ["path", "code"])
+---
+> RESPONSES = Counter("shop_responses_total", "Answers of the shop", ["path", "code", "customer"])
+34c34,35
+<             RESPONSES.labels(path=path, code=str(answer.status_code)).inc()
+---
+>             RESPONSES.labels(path=path, code=str(answer.status_code),
+>                              customer=request.form.get("customer", "guest")).inc()
+$ grep -n -A2 'def path_label' shop_metrics.py
+18:def path_label():
+19-    # The path as the code names it. A wrong address is always "other", so nobody can make new series.
+20-    return request.url_rule.rule if request.url_rule else "other"
+
+## box 2: Read the page of the shop
+$ export COMPOSE_FILE=compose.yaml:compose.watch.yaml
+$ docker compose up -d --wait shop
+ Network bookshop-watch_default Creating 
+ Network bookshop-watch_default Created 
+ Container bookshop-watch-redis-1 Creating 
+ Container bookshop-watch-redis-1 Created 
+ Container bookshop-watch-shop-1 Creating 
+ Container bookshop-watch-shop-1 Created 
+ Container bookshop-watch-redis-1 Starting 
+ Container bookshop-watch-redis-1 Started 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Starting 
+ Container bookshop-watch-shop-1 Started 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-shop-1 Waiting 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Healthy 
+$ curl -X POST localhost:8000/pay
+paid: order 1
+$ curl -X POST localhost:8000/pay
+paid: order 2
+$ curl -s localhost:8000/metrics | grep shop_responses_total
+# HELP shop_responses_total Answers of the shop
+# TYPE shop_responses_total counter
+shop_responses_total{code="201",path="/pay"} 2.0
+$ curl -s -o /dev/null localhost:8000/wp-login.php
+$ curl -s localhost:8000/metrics | grep '^shop_responses_total'
+shop_responses_total{code="201",path="/pay"} 2.0
+shop_responses_total{code="404",path="other"} 1.0
+
+## box 3: Start Prometheus, and stop one target
+$ docker compose up -d --wait
+ Volume bookshop-watch_numbers Creating 
+ Volume bookshop-watch_numbers Created 
+ Container bookshop-watch-node-exporter-1 Creating 
+ Container bookshop-watch-redis-1 Running 
+ Container bookshop-watch-prometheus-1 Creating 
+ Container bookshop-watch-shop-1 Running 
+ Container bookshop-watch-prometheus-1 Created 
+ Container bookshop-watch-node-exporter-1 Created 
+ Container bookshop-watch-node-exporter-1 Starting 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-prometheus-1 Starting 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-node-exporter-1 Started 
+ Container bookshop-watch-prometheus-1 Started 
+ Container bookshop-watch-prometheus-1 Waiting 
+ Container bookshop-watch-node-exporter-1 Waiting 
+ Container bookshop-watch-shop-1 Waiting 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-node-exporter-1 Healthy 
+ Container bookshop-watch-shop-1 Healthy 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-prometheus-1 Healthy 
+$ docker compose exec prometheus promtool check config /etc/prometheus/prometheus.yml
+Checking /etc/prometheus/prometheus.yml
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+$ docker compose stop node-exporter
+ Container bookshop-watch-node-exporter-1 Stopping 
+ Container bookshop-watch-node-exporter-1 Stopped 
+$ sleep 20
+$ python3 ask.py 'up'
+up{instance="localhost:9090", job="prometheus"}  1
+up{instance="node-exporter:9100", job="node"}  0
+up{instance="shop:8000", job="shop"}  1
+$ docker compose start node-exporter
+ Container bookshop-watch-node-exporter-1 Starting 
+ Container bookshop-watch-node-exporter-1 Started 
+
+## box 4: See the samples of one time series
+$ curl -X POST localhost:8000/pay
+paid: order 3
+$ curl localhost:8000/
+Bookshop: open
+$ sleep 20
+$ python3 ask.py 'shop_responses_total'
+shop_responses_total{code="200", instance="shop:8000", job="shop", path="/"}  1
+shop_responses_total{code="201", instance="shop:8000", job="shop", path="/pay"}  3
+shop_responses_total{code="404", instance="shop:8000", job="shop", path="other"}  1
+$ python3 ask.py 'shop_responses_total{path="/pay"}[1m]'
+shop_responses_total{code="201", instance="shop:8000", job="shop", path="/pay"}
+  00:21:07  2
+  00:21:22  3
+  00:21:37  3
+$ python3 ask.py 'shop_response_seconds_bucket{path="/pay"}'
+shop_response_seconds_bucket{instance="shop:8000", job="shop", le="+Inf", path="/pay"}  3
+shop_response_seconds_bucket{instance="shop:8000", job="shop", le="0.01", path="/pay"}  3
+shop_response_seconds_bucket{instance="shop:8000", job="shop", le="0.025", path="/pay"}  3
+shop_response_seconds_bucket{instance="shop:8000", job="shop", le="0.05", path="/pay"}  3
+shop_response_seconds_bucket{instance="shop:8000", job="shop", le="0.1", path="/pay"}  3
+shop_response_seconds_bucket{instance="shop:8000", job="shop", le="0.3", path="/pay"}  3
+shop_response_seconds_bucket{instance="shop:8000", job="shop", le="0.5", path="/pay"}  3
+shop_response_seconds_bucket{instance="shop:8000", job="shop", le="1.0", path="/pay"}  3
+shop_response_seconds_bucket{instance="shop:8000", job="shop", le="2.5", path="/pay"}  3
+
+## box 5: Add one path, then one thousand customers
+$ python3 ask.py 'count({__name__=~"shop_.*"})'
+38
+$ curl localhost:8000/orders
+order 3, customer guest
+order 2, customer guest
+order 1, customer guest
+$ sleep 20
+$ python3 ask.py 'count({__name__=~"shop_.*"})'
+50
+$ export METRICS=./customer_metrics.py
+$ docker compose up -d --wait shop
+ Container bookshop-watch-redis-1 Running 
+ Container bookshop-watch-shop-1 Recreate 
+ Container bookshop-watch-shop-1 Recreated 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Starting 
+ Container bookshop-watch-shop-1 Started 
+ Container bookshop-watch-shop-1 Waiting 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Healthy 
+$ python3 customers.py 1 1000
+201: 1000
+$ sleep 20
+$ python3 ask.py 'count(shop_responses_total)'
+1000
+
+## box 6: Find it, limit it, take it out
+$ python3 ask.py 'topk(3, count by (__name__) ({__name__=~".+"}))'
+shop_responses_total  1000
+node_nfs_requests_total  99
+node_cpu_seconds_total  96
+
+# Now add the line "sample_limit: 500" to prometheus/prometheus.yml
+$ docker compose restart prometheus
+ Container bookshop-watch-prometheus-1 Restarting 
+ Container bookshop-watch-prometheus-1 Started 
+$ sleep 25
+$ python3 ask.py 'up'
+up{instance="localhost:9090", job="prometheus"}  1
+up{instance="node-exporter:9100", job="node"}  1
+up{instance="shop:8000", job="shop"}  0
+$ unset METRICS
+$ docker compose up -d --wait shop
+ Container bookshop-watch-redis-1 Running 
+ Container bookshop-watch-shop-1 Recreate 
+ Container bookshop-watch-shop-1 Recreated 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Starting 
+ Container bookshop-watch-shop-1 Started 
+ Container bookshop-watch-shop-1 Waiting 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Healthy 
+$ sleep 20
+$ python3 ask.py 'up'
+up{instance="localhost:9090", job="prometheus"}  1
+up{instance="node-exporter:9100", job="node"}  1
+up{instance="shop:8000", job="shop"}  1
+
+## box 7: How large is your Prometheus?
+$ python3 ask.py 'prometheus_tsdb_head_series'
+prometheus_tsdb_head_series{instance="localhost:9090", job="prometheus"}  3300
+$ python3 ask.py 'process_resident_memory_bytes{job="prometheus"}'
+process_resident_memory_bytes{instance="localhost:9090", job="prometheus"}  103206912
+$ python3 ask.py 'scrape_samples_scraped'
+scrape_samples_scraped{instance="localhost:9090", job="prometheus"}  785
+scrape_samples_scraped{instance="node-exporter:9100", job="node"}  1434
+scrape_samples_scraped{instance="shop:8000", job="shop"}  18
+$ docker compose down -v
+ Container bookshop-watch-shop-1 Stopping 
+ Container bookshop-watch-prometheus-1 Stopping 
+ Container bookshop-watch-node-exporter-1 Stopping 
+ Container bookshop-watch-node-exporter-1 Stopped 
+ Container bookshop-watch-node-exporter-1 Removing 
+ Container bookshop-watch-node-exporter-1 Removed 
+ Container bookshop-watch-prometheus-1 Stopped 
+ Container bookshop-watch-prometheus-1 Removing 
+ Container bookshop-watch-prometheus-1 Removed 
+ Container bookshop-watch-shop-1 Stopped 
+ Container bookshop-watch-shop-1 Removing 
+ Container bookshop-watch-shop-1 Removed 
+ Container bookshop-watch-redis-1 Stopping 
+ Container bookshop-watch-redis-1 Stopped 
+ Container bookshop-watch-redis-1 Removing 
+ Container bookshop-watch-redis-1 Removed 
+ Volume bookshop-watch_numbers Removing 
+ Network bookshop-watch_default Removing 
+ Volume bookshop-watch_numbers Removed 
+ Network bookshop-watch_default Removed 
+
+## the lab
+$ export COMPOSE_FILE=compose.yaml:compose.watch.yaml
+$ export METRICS=./customer_metrics.py PROM_MEMORY=64m
+$ docker compose down -v
+$ docker compose up -d --wait
+ Network bookshop-watch_default Creating 
+ Network bookshop-watch_default Created 
+ Volume bookshop-watch_numbers Creating 
+ Volume bookshop-watch_numbers Created 
+ Container bookshop-watch-node-exporter-1 Creating 
+ Container bookshop-watch-prometheus-1 Creating 
+ Container bookshop-watch-redis-1 Creating 
+ Container bookshop-watch-node-exporter-1 Created 
+ Container bookshop-watch-prometheus-1 Created 
+ Container bookshop-watch-redis-1 Created 
+ Container bookshop-watch-shop-1 Creating 
+ Container bookshop-watch-shop-1 Created 
+ Container bookshop-watch-node-exporter-1 Starting 
+ Container bookshop-watch-redis-1 Starting 
+ Container bookshop-watch-prometheus-1 Starting 
+ Container bookshop-watch-redis-1 Started 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-prometheus-1 Started 
+ Container bookshop-watch-node-exporter-1 Started 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Starting 
+ Container bookshop-watch-shop-1 Started 
+ Container bookshop-watch-node-exporter-1 Waiting 
+ Container bookshop-watch-shop-1 Waiting 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-prometheus-1 Waiting 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-node-exporter-1 Healthy 
+ Container bookshop-watch-prometheus-1 Healthy 
+ Container bookshop-watch-shop-1 Healthy 
+$ python3 customers.py 1 40000
+201: 40000
+$ sleep 20
+$ docker compose ps -a --format 'table {{.Service}}\t{{.Status}}'
+SERVICE         STATUS
+node-exporter   Up 3 minutes
+prometheus      Up 3 minutes (healthy)
+redis           Up 3 minutes (healthy)
+shop            Up 2 minutes (healthy)

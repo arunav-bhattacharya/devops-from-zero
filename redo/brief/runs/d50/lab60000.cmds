@@ -1,0 +1,12 @@
+## the lab, three times with 60,000 customers at once and 64 MiB. One earlier run with 40,000 did not stop Prometheus (boxes.log), one did
+export COMPOSE_FILE=compose.yaml:compose.watch.yaml
+export METRICS=./customer_metrics.py PROM_MEMORY=64m
+@for run in 1 2 3; do docker compose down -v >/dev/null 2>&1; docker compose up -d --wait >/dev/null 2>&1; python3 customers.py 1 60000; for i in 1 2 3; do sleep 15; echo "run $run, $((i*15)) s later: $(docker inspect -f '{{.State.Status}} {{.State.ExitCode}}' $COMPOSE_PROJECT_NAME-prometheus-1), series $(python3 ask.py prometheus_tsdb_head_series 2>&1 | awk '{print $NF}'), up of the shop $(python3 ask.py 'up{job="shop"}' 2>&1 | awk '{print $NF}'), seconds of the visit $(python3 ask.py 'scrape_duration_seconds{job="shop"}' 2>&1 | awk '{print $NF}')"; done; done
+## one time with the limit
+@sed -i.old 's/  - job_name: shop/&\n    sample_limit: 500/' prometheus/prometheus.yml
+docker compose down -v
+docker compose up -d --wait
+python3 customers.py 1 60000
+sleep 20
+docker compose ps -a --format 'table {{.Service}}\t{{.Status}}'
+python3 ask.py 'up'

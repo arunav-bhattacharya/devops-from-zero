@@ -1,0 +1,53 @@
+export COMPOSE_FILE=compose.yaml:compose.watch.yaml
+
+docker compose up -d --wait shop
+
+curl -X POST localhost:8000/pay
+
+curl -s localhost:8000/metrics | grep '^shop_responses_total'
+
+docker compose up -d --wait
+
+docker compose stop node-exporter
+
+python3 ask.py 'up'
+
+docker compose start node-exporter
+
+curl localhost:8000/
+
+python3 ask.py 'shop_responses_total'
+
+python3 ask.py 'shop_responses_total{code="201"}[1m]'
+
+python3 ask.py 'count({__name__=~"shop_.*"})'
+
+curl localhost:8000/orders
+
+export METRICS=./customer_metrics.py
+
+python3 customers.py 1 1000
+
+python3 ask.py 'count(shop_responses_total)'
+
+PROM_MEMORY=64m docker compose up -d --wait prometheus
+
+python3 customers.py 1 30000
+
+docker compose ps -a --format 'table {{.Service}}\t{{.Status}}'
+
+docker compose start prometheus
+
+docker compose up -d --wait prometheus
+
+python3 ask.py 'topk(3, count by (__name__) ({__name__=~".+"}))'
+
+unset METRICS
+
+curl -X POST -d customer=17 localhost:8000/pay
+
+docker compose logs shop | grep 'customer 17$'
+
+docker compose restart prometheus
+
+python3 ask.py 'topk(5, count by (__name__) ({__name__=~".+"}))'

@@ -1,0 +1,81 @@
+## the shop alone, and its page
+export COMPOSE_FILE=compose.yaml:compose.watch.yaml
+docker compose up -d --wait shop
+curl -X POST localhost:8000/pay
+curl -s localhost:8000/metrics | grep '^shop_responses_total'
+curl -X POST localhost:8000/pay
+curl -s localhost:8000/metrics | grep '^shop_responses_total'
+## Prometheus starts
+docker compose up -d --wait
+@sleep 62
+curl -X POST localhost:8000/pay
+curl localhost:8000/
+@sleep 18
+python3 ask.py 'shop_responses_total'
+python3 ask.py 'shop_responses_total{code="201"}[1m]'
+## a target that does not answer
+docker compose stop node-exporter
+@sleep 18
+python3 ask.py 'up'
+docker compose start node-exporter
+## count and level, and the boxes
+curl -s localhost:8000/metrics | grep '^shop_requests_now'
+curl -s localhost:8000/metrics | grep '^shop_response_seconds.*"/pay"'
+## what one new value costs
+python3 ask.py 'count({__name__=~"shop_.*"})'
+curl localhost:8000/orders
+@sleep 18
+python3 ask.py 'count({__name__=~"shop_.*"})'
+curl -s localhost:8000/metrics | grep 'path="/orders"'
+## one word more
+diff shop_metrics.py customer_metrics.py
+export METRICS=./customer_metrics.py
+docker compose up -d --wait shop
+python3 customers.py 1 1000
+@sleep 18
+python3 ask.py 'count(shop_responses_total)'
+python3 ask.py 'count({__name__=~"shop_.*"})'
+curl -s localhost:8000/metrics | grep 'customer="17"'
+## until the memory is full
+PROM_MEMORY=64m docker compose up -d --wait prometheus
+python3 customers.py 1 30000
+@sleep 20
+docker compose ps -a --format 'table {{.Service}}\t{{.Status}}'
+python3 ask.py 'up'
+## a start again
+docker compose start prometheus
+@sleep 40
+docker compose ps -a --format 'table {{.Service}}\t{{.Status}}'
+## find it
+docker compose up -d --wait prometheus
+@sleep 20
+python3 ask.py 'topk(3, count by (__name__) ({__name__=~".+"}))'
+curl -s localhost:9090/api/v1/status/tsdb | python3 -c "import json,sys; d=json.load(sys.stdin)['data']; print(d['headStats']); [print(k, [(x['name'], x['value']) for x in d[k][:4]]) for k in d if k != 'headStats']"
+python3 ask.py 'process_resident_memory_bytes'
+## take it out
+unset METRICS
+docker compose up -d --wait shop
+curl -X POST -d customer=17 localhost:8000/pay
+@sleep 18
+python3 ask.py 'count(shop_responses_total)'
+python3 ask.py 'prometheus_tsdb_head_series'
+docker compose logs shop | grep 'customer 17$'
+## the limit
+sed -i.old 's/  - job_name: shop/&\n    sample_limit: 500/' prometheus/prometheus.yml
+head -n 9 prometheus/prometheus.yml
+docker compose exec prometheus promtool check config /etc/prometheus/prometheus.yml
+docker compose restart prometheus
+@sleep 25
+python3 ask.py 'up'
+export METRICS=./customer_metrics.py
+docker compose up -d --wait shop
+python3 customers.py 1 1000
+@sleep 18
+python3 ask.py 'up'
+curl -s localhost:9090/api/v1/targets | python3 -c "import json,sys; [print(t['labels']['job'], t['health'], t['lastError']) for t in json.load(sys.stdin)['data']['activeTargets']]"
+unset METRICS
+docker compose up -d --wait shop
+@sleep 18
+python3 ask.py 'up'
+## today
+python3 ask.py 'topk(5, count by (__name__) ({__name__=~".+"}))'

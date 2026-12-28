@@ -1,0 +1,25 @@
+## four targets with a fault: the texts of the page Targets
+export COMPOSE_FILE=compose.yaml:compose.watch.yaml
+docker compose up -d --wait
+@cp prometheus/prometheus.yml good.yml; printf '%s\n' 'global: {scrape_interval: 5s, scrape_timeout: 5s}' 'scrape_configs:' '  - {job_name: port, static_configs: [{targets: ["shop:8001"]}]}' '  - {job_name: name, static_configs: [{targets: ["shopp:8000"]}]}' '  - {job_name: page, metrics_path: /numbers, static_configs: [{targets: ["shop:8000"]}]}' '  - {job_name: slow, scrape_timeout: 1ms, static_configs: [{targets: ["node-exporter:9100"]}]}' > prometheus/prometheus.yml
+cat prometheus/prometheus.yml
+docker compose restart prometheus
+@sleep 15
+curl -s localhost:9090/api/v1/targets | python3 -c "import json,sys; [print(t['labels']['job'], t['health'], t['lastError']) for t in json.load(sys.stdin)['data']['activeTargets']]"
+@cp good.yml prometheus/prometheus.yml
+## the rule that drops the metric at the door
+export METRICS=./customer_metrics.py
+docker compose up -d --wait shop
+docker compose restart prometheus
+python3 customers.py 1 1000
+@sleep 25
+python3 ask.py 'count(shop_responses_total)'
+@sed -i.old 's/  - job_name: shop/&\n    metric_relabel_configs:\n      - source_labels: [__name__]\n        regex: shop_responses_total\n        action: drop/' prometheus/prometheus.yml
+head -n 13 prometheus/prometheus.yml
+docker compose exec prometheus promtool check config /etc/prometheus/prometheus.yml
+docker compose kill -s HUP prometheus
+@sleep 25
+python3 ask.py 'count(shop_responses_total)'
+python3 ask.py 'up'
+python3 ask.py 'scrape_samples_scraped{job="shop"}'
+python3 ask.py 'scrape_samples_post_metric_relabeling{job="shop"}'
