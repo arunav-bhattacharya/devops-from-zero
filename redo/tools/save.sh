@@ -12,6 +12,7 @@ if os.path.exists(p):
 E
 done
 for p in "$@"; do git add "$p"; done
+git diff --cached --quiet && { echo "nothing new to save for ${ids[*]}"; exit 0; }
 me=$(git config user.email); me=${me%%@*}; me=${me//./\\.}      # the private words come from the settings of git, so they do not stand here
 bad=$(git diff --cached | grep -nE "^\+.*(/Users/[a-z]|${me:-no-mail}|BEGIN [A-Z ]*PRIVATE KEY-*([^-\`]|$)|AKIA[A-Z0-9]{9}[A-Z0-9]{7}|gh[pousr]_[A-Za-z0-9]{36})" | grep -vE "AKIA[A-Z0-9]*EXAMPLE" | cut -c1-160 | head -5); [ -n "$bad" ] && { echo "STOP, private text: $bad"; exit 1; }
 big=$(git diff --cached --name-only --diff-filter=A | while read -r f; do s=$(stat -f %z "$f"); [ "$s" -gt 1500000 ] && echo "$f $s"; done); [ -n "$big" ] && { echo "STOP, large: $big"; exit 1; }
