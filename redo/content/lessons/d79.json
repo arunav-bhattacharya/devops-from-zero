@@ -1,0 +1,2134 @@
+{
+ "id": "d79",
+ "format": 2,
+ "title": "A database that the cloud runs",
+ "minutes": 90,
+ "film": "d79-concept",
+ "terminal": {
+  "dir": "laptop",
+  "branch": ""
+ },
+ "lead": "The disk of the Teashop database dies on a Sunday. A second copy is ready, but only one person knows how to use it. Kate gives this work to the cloud, and she finds out what stays hers.",
+ "goal": "By the end, you can write a managed database as code, and say for each task if the cloud or your team does it.",
+ "before": [
+  {
+   "id": "d12",
+   "idea": "A zone is one or more data centres with their own power. A private subnet has no way in from the internet."
+  },
+  {
+   "id": "d74",
+   "idea": "Postgres writes each change into its journal first. A copy and the journal give each moment after the copy."
+  },
+  {
+   "id": "d35",
+   "idea": "Terraform reads a text and builds it in the cloud. moto answers like AWS on your laptop."
+  }
+ ],
+ "warmup": {
+  "q": "Your database has a second copy in a different zone, and it gets each change at once. Somebody runs a DELETE with no WHERE. What is in the second copy?",
+  "options": [
+   "All rows, because it is in a different zone",
+   "No rows",
+   "The rows of yesterday",
+   "An error, because it is read-only"
+  ],
+  "answer": 1,
+  "why": "The second copy follows each line of the journal, also the wrong one. Read-only means only that your app cannot write into it. The part \"Days, a second database, and a no\" shows what helps."
+ },
+ "sections": [
+  {
+   "h": "The work that nobody wrote down",
+   "steps": [
+    1,
+    6
+   ],
+   "still": "4.96",
+   "body": "Write the list of the work before you compare prices. It is the same list for each database that holds data for people:\n\n| Work | How often | What happens without it |\n|---|---|---|\n| A broken machine or disk | Once in some years | All orders stop |\n| A full disk | Slowly, then at once | No new order can be saved |\n| Small new versions of Postgres | At least each two months | Known faults stay open |\n| A copy of the data | Each day | A wrong command is final |\n| The change to a second copy | Once in some years | The second copy is there, and nobody uses it |\n\nThe last line is the dangerous one. The work comes so seldom that nobody learns it, and then it comes at a bad hour.\n\nWhy is the change not only one command? We made the mistake on purpose. Both copies took an order, each one from a different customer, and both orders have the number 5004:\n\n| Asked for order 5004 | Answer |\n|---|---|\n| First copy | Sencha |\n| Second copy | Rooibos |\n\nPostgres gave no error in either copy. This is a split brain. No tool can say which order 5004 is the right one, because both are real. So each good guide has two steps in this order: first make sure that the old copy stays off, and then start the new one.\n\nA plan in the head of one person is not a guide. Write the command, the place where it runs, and the person who decides.",
+   "try": {
+    "title": "Make a split brain",
+    "minutes": 7,
+    "steps": [
+     "You need Docker. Open the folder `labs/teashop-database/laptop` in the terminal.",
+     "Run the first line of the box. It starts two databases, and db2 copies db1.",
+     "The next two commands cut the line between them, and tell db1 not to wait for db2.",
+     "Tell db2 to be a main copy too. This is what an unsure person does on a bad Sunday.",
+     "Save order 5004 in each of the two, and compare them."
+    ],
+    "expect": "Two times `INSERT 0 1`, and no error. db1 says `Sencha`, and db2 says `Rooibos`. The first start gets the images and needs some minutes.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "./again.sh\ndocker network disconnect teashop-inside teashop-db2\ndocker exec teashop-db1 psql -q -c \"ALTER SYSTEM \\\n    SET synchronous_standby_names = '';\" \\\n    -c \"SELECT pg_reload_conf();\"\ndocker exec teashop-db2 psql -c \"SELECT pg_promote();\"\ndocker exec teashop-db1 psql -c \\\n    \"INSERT INTO orders VALUES (5004, 'Sencha');\"\ndocker exec teashop-db2 psql -c \\\n    \"INSERT INTO orders VALUES (5004, 'Rooibos');\"\ndocker exec teashop-db1 psql -c \\\n    \"SELECT * FROM orders WHERE number = 5004;\"\ndocker exec teashop-db2 psql -c \\\n    \"SELECT * FROM orders WHERE number = 5004;\"",
+     "terminal": {
+      "dir": "laptop",
+      "branch": ""
+     }
+    }
+   },
+   "terminal": {
+    "dir": "laptop",
+    "branch": ""
+   },
+   "no_figure": "The things have the same properties, so a table says them.",
+   "q": "The second copy was ready. Why did the shop stand still for five hours?",
+   "next": "Which part of this work can you give away?",
+   "refs": [
+    {
+     "title": "Postgres: how often new versions come",
+     "url": "https://www.postgresql.org/support/versioning/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "What you rent, and what stays closed",
+   "steps": [
+    7,
+    8
+   ],
+   "still": "7.96",
+   "body": "RDS runs a normal Postgres, but some doors are closed. This is what you get, and what you do not get:\n\n| You get | You do not get |\n|---|---|\n| An address and a port | A sign-in on the machine |\n| A user with many rights | The superuser of Postgres |\n| Extensions from the list of AWS | Each extension that exists |\n| Settings through AWS | The files on the disk |\n\nAn extension is an extra piece for Postgres, for example for maps. The superuser is the user that may do everything. AWS keeps this user for its own work, because with it you can stop the copies or open the files.\n\nYou choose the size with the instance class. Read the name from left to right: `db` is a database, `t4g` is the family of the machine, `small` is the size.\n\n| Class | Processors | Memory | One hour, one zone |\n|---|---|---|---|\n| `db.t4g.micro` | 2 | 1 GB | $0.019 |\n| `db.t4g.small` | 2 | 2 GB | $0.037 |\n| `db.t4g.medium` | 2 | 4 GB | $0.074 |\n\nThese are the prices for Postgres in Frankfurt on 28 December 2026. The `t` families are for work that comes in short pieces. For a database that works hard all day, look at the `m` families.\n\nA new class gives a pause. The disk is different. You can make it larger while the database works, but AWS never makes it smaller. So begin with a small disk.\n\nDo you want the disk to grow alone? `max_allocated_storage` is the limit that you permit. AWS adds space when less than 10 percent is free for five minutes. Without this line, a full disk is still your problem, also in a managed database.",
+   "no_figure": "The things have the same properties, so a table says them.",
+   "q": "Which part of this work can you give away?",
+   "next": "How do you order such a database, so that a colleague can read the order?",
+   "refs": [
+    {
+     "title": "AWS: who does what",
+     "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS: Postgres on RDS",
+     "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_PostgreSQL.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS: a disk that grows",
+     "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIOPS.Autoscaling.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A database from a text",
+   "steps": [
+    9,
+    10
+   ],
+   "still": "10.96",
+   "body": "This is the first text of Kate. Terraform turns it into a database:\n\n```hcl main.tf:12\nresource \"aws_db_instance\" \"orders\" {\n  identifier           = \"teashop\"\n  engine               = \"postgres\"\n  engine_version       = \"18\"\n  instance_class       = \"db.t4g.small\"\n  storage_type         = \"gp3\"\n  allocated_storage    = 20\n  db_name              = \"teashop\"\n  db_subnet_group_name = \"teashop-private\"\n\n  username                    = \"teashop\"\n  manage_master_user_password = true\n\n  final_snapshot_identifier = \"teashop-last\"\n}\n```\n\n`gp3` is the normal kind of disk, and 20 GB is its smallest size. `db_subnet_group_name` names a group of subnets in two zones or more. The group is there already in our practice network, with the two private subnets of the lesson [Your first network in the cloud](#d12).\n\n`manage_master_user_password` lets AWS make the password. It goes into Secrets Manager, the store of AWS for secrets. With the line `password = \"...\"`, the password stands in the text and in the state file of Terraform.\n\n`final_snapshot_identifier` is a name for one last copy. When you delete the database, AWS makes this copy first.\n\nNow read the plan with care. For three settings it says only this:\n\n| Setting | In the plan |\n|---|---|\n| `backup_retention_period` | `(known after apply)` |\n| `maintenance_window` | `(known after apply)` |\n| `multi_az` | `(known after apply)` |\n\nThis means: your text says nothing about it, so somebody else decides. Ask after the apply, and you see the decision. The practice cloud gave 0 days of backup, one zone, no protection, and a window on Wednesday morning.\n\nmoto answers like AWS, but it starts no database. So you cannot connect to the address `teashop.aaaaaaaaaa...`. A real one has other letters at this place, and AWS needs some minutes to build it.",
+   "try": {
+    "title": "Build it in the practice cloud",
+    "minutes": 12,
+    "steps": [
+     "You need Docker, uv, curl and version 2 of the AWS command line. Open the folder `labs/teashop-database` in the terminal.",
+     "Run the first two lines of the box. They start moto and connect this terminal to it.",
+     "Run `terraform init` in the folder `cloud`. The first time, it loads about 1 GB.",
+     "Read the plan. Look for lines with `known after apply`.",
+     "Apply it, and answer `yes`. This needs between one and two minutes, because Terraform asks again and again if the database is ready.",
+     "Run the last command. It shows what you did not write."
+    ],
+    "expect": "`Plan: 1 to add, 0 to change, 0 to destroy.`, then an address that ends with `rds.amazonaws.com`. The table says: `Copies 0`, `Protected False`, `TwoZones False`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "./practice.sh\nsource practice/env\ncd cloud\nterraform init\nterraform plan\nterraform apply\naws rds describe-db-instances --output table \\\n    --query 'DBInstances[0].{Copies:BackupRetentionPeriod,\n    TwoZones:MultiAZ,Protected:DeletionProtection,\n    Window:PreferredMaintenanceWindow}'",
+     "terminal": {
+      "dir": "teashop-database",
+      "branch": ""
+     }
+    }
+   },
+   "terminal": {
+    "dir": "cloud",
+    "branch": ""
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
+   "q": "How do you order such a database, so that a colleague can read the order?",
+   "next": "It is still one machine. How does a second copy stay equal?",
+   "refs": [
+    {
+     "title": "Terraform: aws_db_instance",
+     "url": "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_instance",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS: passwords in Secrets Manager",
+     "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-secrets-manager.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A second copy that is never late",
+   "steps": [
+    11,
+    15
+   ],
+   "still": "12.96",
+   "body": "A second copy follows the journal of the first one, line by line. Ask db1 who listens to it:\n\n```text\n$ docker exec teashop-db1 psql -c \\\n    \"SELECT application_name, state, sync_state\n     FROM pg_stat_replication;\"\n application_name |   state   | sync_state\n------------------+-----------+------------\n db2              | streaming | sync\n```\n\n`streaming` means that the lines come at once. `sync` means that db1 waits: it says \"saved\" only when db2 has the line on its disk. One setting makes the difference, and we tested both values. We took the network of db2 away, and then saved an order in db1:\n\n| | db1 does not wait | db1 waits |\n|---|---|---|\n| Answer to the shop | `INSERT 0 1` at once | No answer |\n| db1 dies now | db2 does not have the order | The shop knows that nothing is sure |\n\nSo without the wait, a customer read \"saved\", and the order was lost. Postgres does not wait by default. RDS with two zones always does.\n\nThe wait has a price. On a quiet Mac, one order needed less than 1 ms with it and without it, because both copies are on one computer. Between two zones the way is longer, and AWS says that each change can take more time.\n\nIn our lab, db1 stops all changes when db2 is gone, because nobody is there to say yes. A real plan needs a rule for this case. The documentation of AWS does not say what RDS does then.\n\nWhat does the second zone cost? We take the class small, 720 hours and 20 GB:\n\n| | One zone | Two zones |\n|---|---|---|\n| Machine | $26.64 | $53.28 |\n| Disk | $2.74 | $5.48 |\n| One month | $29.38 | $58.76 |\n\nThe prices come from the public price file of AWS for Frankfurt, 28 December 2026, with no tax. Copies above the size of your disk and data that leaves the region cost extra.",
+   "try": {
+    "title": "A second copy that follows",
+    "minutes": 6,
+    "steps": [
+     "Open the folder `labs/teashop-database/laptop` in a second terminal. Run the first line of the box. It starts new databases and the shop.",
+     "Save one order in db1, and ask db2 for all orders.",
+     "Now try to save an order in db2.",
+     "Ask db1 who follows it."
+    ],
+    "expect": "db2 shows four orders. Then it refuses: `cannot execute INSERT in a read-only transaction`. The last answer is `db2`, `streaming` and `sync`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "./again.sh\ndocker exec teashop-db1 psql -c \\\n    \"INSERT INTO orders VALUES (5004, 'Earl Grey');\"\ndocker exec teashop-db2 psql -c \"SELECT * FROM orders;\"\ndocker exec teashop-db2 psql -c \\\n    \"INSERT INTO orders VALUES (5005, 'Assam');\"\ndocker exec teashop-db1 psql -c \\\n    \"SELECT application_name, state, sync_state \\\n     FROM pg_stat_replication;\"",
+     "terminal": {
+      "dir": "laptop",
+      "branch": ""
+     }
+    }
+   },
+   "terminal": {
+    "dir": "laptop",
+    "branch": ""
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
+   "q": "It is still one machine. How does a second copy stay equal?",
+   "next": "The first copy dies. What must happen, and in which order?",
+   "refs": [
+    {
+     "title": "AWS: a second zone",
+     "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZSingleStandby.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Postgres: synchronous replication",
+     "url": "https://www.postgresql.org/docs/18/warm-standby.html#SYNCHRONOUS-REPLICATION",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS: price file for Frankfurt",
+     "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/eu-central-1/index.csv",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "First off, then on",
+   "steps": [
+    16,
+    18
+   ],
+   "still": "18.96",
+   "body": "The change has four steps, and their order matters. The script `takeover.sh` does them on the laptop:\n\n| Step | Command in the lab | Reason |\n|---|---|---|\n| 1. Be sure | Three missing answers | One can be chance |\n| 2. Old one off | `docker kill teashop-db1` | No split brain |\n| 3. New one on | `SELECT pg_promote();` | db2 now takes orders |\n| 4. Move the name | `docker network connect --alias ...` | New connections find db2 |\n\n`pg_promote` ends the waiting of a second copy. After that, it is a normal main copy, and there is no way back. The old db1 cannot come back as it was: its journal ends at a different line. You build a new second copy from db2.\n\nIn RDS with two zones, you type none of these commands. AWS sees the fault, changes to the standby, and changes the entry of the name in the DNS. Later it builds a new standby in another zone. The documentation gives 60 to 120 seconds as typical, and more after a large change that is not complete.\n\nWhat starts this change? A broken disk, a machine that does not answer, a lost zone, a new instance class, or an update of the system. A slow query does not start it.\n\nOur lab is only a stand-in. It has two small databases on one computer, a name in a Docker network and no DNS. Its seconds say nothing about AWS.",
+   "try": {
+    "title": "Do the change by hand",
+    "minutes": 6,
+    "steps": [
+     "Go on in the same terminal. Ask the shop where the name leads.",
+     "Stop db1 at once. Ask again: the name leads to nothing now, so you see an empty line.",
+     "Make db2 the main copy, and save order 5005 in it.",
+     "Give the name to db2, and ask the last time."
+    ],
+    "expect": "First `172.31.79.11`, then nothing. `pg_promote` answers `t`, and the order says `INSERT 0 1`. At the end, the name leads to `172.31.79.12`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker exec teashop-shop getent hosts teashop-db\ndocker kill teashop-db1\ndocker exec teashop-shop getent hosts teashop-db\ndocker exec teashop-db2 psql -c \"SELECT pg_promote();\"\ndocker exec teashop-db2 psql -c \\\n    \"INSERT INTO orders VALUES (5005, 'Assam');\"\ndocker network connect --alias teashop-db \\\n    --ip 172.31.79.12 teashop-door teashop-db2\ndocker exec teashop-shop getent hosts teashop-db",
+     "terminal": {
+      "dir": "laptop",
+      "branch": ""
+     }
+    }
+   },
+   "terminal": {
+    "dir": "laptop",
+    "branch": ""
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
+   "q": "The first copy dies. What must happen, and in which order?",
+   "next": "The second copy takes orders. Does the shop come back alone?",
+   "refs": [
+    {
+     "title": "AWS: failover",
+     "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.Failover.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Postgres: pg_promote",
+     "url": "https://www.postgresql.org/docs/18/functions-admin.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The part that your app must do",
+   "steps": [
+    19,
+    23
+   ],
+   "still": "20.96",
+   "body": "The name moves, but an open connection does not. So the cloud can change to the second copy perfectly, and your app still fails. Our shop did this with its first connection: 23 orders saved, and 76 lost in 20 seconds.\n\nYour app needs three things:\n\n| Part | Without it | In `shop.py` |\n|---|---|---|\n| New connection after an error | It fails until a restart | `db = connect()` |\n| A limit for silence | It waits for many minutes | `tcp_user_timeout=5000` |\n| A number for each order | Two orders in place of one | `ON CONFLICT (number) DO NOTHING` |\n\nThe limit is the part that most people forget. When a program ends, its computer sends a last message, so the other side gets an error. When a machine loses its power or its network, nobody sends this message. In our test, a shop with no limit still waited after 40 seconds, although db2 was ready long before.\n\nThe number is for the worst moment: the order is saved, and the answer is lost. We measured both ways:\n\n| | Orders sent | New rows |\n|---|---|---|\n| The same number again (5028) | 83 | 83 |\n| A new number for each try | 83 | 84 |\n\nIn the second line, one customer has two orders. The lesson [Functions and queues](#d80) goes on with this idea.\n\nHow long was the gap? We ran each test some times, on two computers:\n\n| The longest wait of one order | Quiet Mac | Very busy Mac |\n|---|---|---|\n| db1 dies, five runs | 3.0 to 3.6 s | 4.6 to 25.7 s |\n| db1 loses its network | 5.6 to 6.0 s | 6.0 to 10.9 s |\n\nIn these runs, no order was lost. The busy Mac had many other programs, so each step came later.\n\nIn a different run on this busy Mac, the watcher turned db1 off before the test began. db1 was healthy, and only too slow with its answers. So \"no answer\" does not always mean dead.\n\nOn the quiet Mac, about three seconds are our own choice: the watcher waits for three missing answers. A quicker watcher makes the gap shorter, but it also changes for a small fault of the network.\n\nOne more trap is the memory for names. Some programs keep an address for many minutes, and old settings of Java keep it for ever. AWS recommends less than 30 seconds.",
+   "figure": {
+    "title": "The shop finds db2 only over a new connection",
+    "lead": "One order during the change. Time goes from the top to the bottom. A solid arrow is a call, and a dashed arrow is an answer.",
+    "svg": "<svg viewBox=\"0 0 700 347\" role=\"img\" aria-label=\"The shop sends an order to db1 and gets an error. In the same seconds, the watcher asks db1 three times and gets no answer. It turns db1 off, tells db2 to take over, and gives db2 the name. The shop tries again each half second. After the change of the name, its new connection reaches db2, and the order is saved.\"><line class=\"axis\" x1=\"87.5\" y1=\"46\" x2=\"87.5\" y2=\"343\"/><line class=\"axis\" x1=\"262.5\" y1=\"46\" x2=\"262.5\" y2=\"101\"/><line class=\"axis\" x1=\"262.5\" y1=\"121\" x2=\"262.5\" y2=\"133\"/><line class=\"axis\" x1=\"262.5\" y1=\"153\" x2=\"262.5\" y2=\"261\"/><line class=\"axis\" x1=\"262.5\" y1=\"296\" x2=\"262.5\" y2=\"343\"/><line class=\"axis\" x1=\"437.5\" y1=\"46\" x2=\"437.5\" y2=\"60\"/><line class=\"axis\" x1=\"437.5\" y1=\"90\" x2=\"437.5\" y2=\"229\"/><line class=\"axis\" x1=\"437.5\" y1=\"249\" x2=\"437.5\" y2=\"261\"/><line class=\"axis\" x1=\"437.5\" y1=\"296\" x2=\"437.5\" y2=\"343\"/><line class=\"axis\" x1=\"612.5\" y1=\"46\" x2=\"612.5\" y2=\"343\"/><rect class=\"card sky\" x=\"12\" y=\"8\" width=\"151\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"87.5\" y=\"31.5\" text-anchor=\"middle\">Shop</text><rect class=\"card lilac\" x=\"187\" y=\"8\" width=\"151\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"262.5\" y=\"31.5\" text-anchor=\"middle\">Watcher</text><rect class=\"card stone\" x=\"362\" y=\"8\" width=\"151\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"437.5\" y=\"31.5\" text-anchor=\"middle\">db1</text><rect class=\"card mint\" x=\"537\" y=\"8\" width=\"151\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"612.5\" y=\"31.5\" text-anchor=\"middle\">db2</text><rect class=\"card peach\" x=\"394\" y=\"60\" width=\"87\" height=\"30\" rx=\"6\"/><text class=\"lbl\" x=\"437.5\" y=\"79.5\" text-anchor=\"middle\">db1 dies</text><text class=\"cap\" x=\"262.5\" y=\"115\" text-anchor=\"middle\">order</text><line class=\"ln\" x1=\"90.5\" y1=\"123\" x2=\"433.5\" y2=\"123\"/><path class=\"ah\" d=\"M433.5 123L425.5 119.4L425.5 126.6Z\"/><text class=\"cap\" x=\"262.5\" y=\"147\" text-anchor=\"middle\">error</text><line class=\"ln-r\" x1=\"434.5\" y1=\"155\" x2=\"91.5\" y2=\"155\"/><path class=\"ah\" d=\"M91.5 155L99.5 158.6L99.5 151.4Z\"/><text class=\"cap\" x=\"350\" y=\"179\" text-anchor=\"middle\">there? three times</text><line class=\"ln\" x1=\"265.5\" y1=\"187\" x2=\"433.5\" y2=\"187\"/><path class=\"ah\" d=\"M433.5 187L425.5 183.4L425.5 190.6Z\"/><text class=\"cap\" x=\"350\" y=\"211\" text-anchor=\"middle\">off</text><line class=\"ln\" x1=\"265.5\" y1=\"219\" x2=\"433.5\" y2=\"219\"/><path class=\"ah\" d=\"M433.5 219L425.5 215.4L425.5 222.6Z\"/><text class=\"cap\" x=\"437.5\" y=\"243\" text-anchor=\"middle\">take over, and get the name</text><line class=\"ln\" x1=\"265.5\" y1=\"251\" x2=\"608.5\" y2=\"251\"/><path class=\"ah\" d=\"M608.5 251L600.5 247.4L600.5 254.6Z\"/><rect class=\"card acc\" x=\"228.875\" y=\"262\" width=\"242.25\" height=\"28\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"350\" y=\"280.5\" text-anchor=\"middle\">new connection, same order</text><line class=\"ln\" x1=\"90.5\" y1=\"298\" x2=\"608.5\" y2=\"298\"/><path class=\"ah\" d=\"M608.5 298L600.5 294.4L600.5 301.6Z\"/><text class=\"cap\" x=\"350\" y=\"322\" text-anchor=\"middle\">saved</text><line class=\"ln-r\" x1=\"609.5\" y1=\"330\" x2=\"91.5\" y2=\"330\"/><path class=\"ah\" d=\"M91.5 330L99.5 333.6L99.5 326.4Z\"/></svg>",
+    "phone": "<svg viewBox=\"0 0 340 347\" role=\"img\" aria-label=\"The shop sends an order to db1 and gets an error. In the same seconds, the watcher asks db1 three times and gets no answer. It turns db1 off, tells db2 to take over, and gives db2 the name. The shop tries again each half second. After the change of the name, its new connection reaches db2, and the order is saved.\"><line class=\"axis\" x1=\"42.5\" y1=\"46\" x2=\"42.5\" y2=\"343\"/><line class=\"axis\" x1=\"127.5\" y1=\"46\" x2=\"127.5\" y2=\"101\"/><line class=\"axis\" x1=\"127.5\" y1=\"121\" x2=\"127.5\" y2=\"133\"/><line class=\"axis\" x1=\"127.5\" y1=\"153\" x2=\"127.5\" y2=\"261\"/><line class=\"axis\" x1=\"127.5\" y1=\"296\" x2=\"127.5\" y2=\"343\"/><line class=\"axis\" x1=\"212.5\" y1=\"46\" x2=\"212.5\" y2=\"60\"/><line class=\"axis\" x1=\"212.5\" y1=\"90\" x2=\"212.5\" y2=\"229\"/><line class=\"axis\" x1=\"212.5\" y1=\"249\" x2=\"212.5\" y2=\"261\"/><line class=\"axis\" x1=\"212.5\" y1=\"296\" x2=\"212.5\" y2=\"343\"/><line class=\"axis\" x1=\"297.5\" y1=\"46\" x2=\"297.5\" y2=\"343\"/><rect class=\"card sky\" x=\"3.5\" y=\"8\" width=\"78\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"42.5\" y=\"31.5\" text-anchor=\"middle\">Shop</text><rect class=\"card lilac\" x=\"88.5\" y=\"8\" width=\"78\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"127.5\" y=\"31.5\" text-anchor=\"middle\">Watcher</text><rect class=\"card stone\" x=\"173.5\" y=\"8\" width=\"78\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"212.5\" y=\"31.5\" text-anchor=\"middle\">db1</text><rect class=\"card mint\" x=\"258.5\" y=\"8\" width=\"78\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"297.5\" y=\"31.5\" text-anchor=\"middle\">db2</text><rect class=\"card peach\" x=\"186.25\" y=\"60\" width=\"52.5\" height=\"30\" rx=\"6\"/><text class=\"lbl\" x=\"212.5\" y=\"79.5\" text-anchor=\"middle\">dies</text><text class=\"cap\" x=\"127.5\" y=\"115\" text-anchor=\"middle\">order</text><line class=\"ln\" x1=\"45.5\" y1=\"123\" x2=\"208.5\" y2=\"123\"/><path class=\"ah\" d=\"M208.5 123L200.5 119.4L200.5 126.6Z\"/><text class=\"cap\" x=\"127.5\" y=\"147\" text-anchor=\"middle\">error</text><line class=\"ln-r\" x1=\"209.5\" y1=\"155\" x2=\"46.5\" y2=\"155\"/><path class=\"ah\" d=\"M46.5 155L54.5 158.6L54.5 151.4Z\"/><text class=\"cap\" x=\"170\" y=\"179\" text-anchor=\"middle\">there? x3</text><line class=\"ln\" x1=\"130.5\" y1=\"187\" x2=\"208.5\" y2=\"187\"/><path class=\"ah\" d=\"M208.5 187L200.5 183.4L200.5 190.6Z\"/><text class=\"cap\" x=\"170\" y=\"211\" text-anchor=\"middle\">off</text><line class=\"ln\" x1=\"130.5\" y1=\"219\" x2=\"208.5\" y2=\"219\"/><path class=\"ah\" d=\"M208.5 219L200.5 215.4L200.5 222.6Z\"/><text class=\"cap\" x=\"212.5\" y=\"243\" text-anchor=\"middle\">take over, name</text><line class=\"ln\" x1=\"130.5\" y1=\"251\" x2=\"293.5\" y2=\"251\"/><path class=\"ah\" d=\"M293.5 251L285.5 247.4L285.5 254.6Z\"/><rect class=\"card acc\" x=\"117.875\" y=\"262\" width=\"104.25\" height=\"28\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"170\" y=\"280.5\" text-anchor=\"middle\">same order</text><line class=\"ln\" x1=\"45.5\" y1=\"298\" x2=\"293.5\" y2=\"298\"/><path class=\"ah\" d=\"M293.5 298L285.5 294.4L285.5 301.6Z\"/><text class=\"cap\" x=\"170\" y=\"322\" text-anchor=\"middle\">saved</text><line class=\"ln-r\" x1=\"294.5\" y1=\"330\" x2=\"46.5\" y2=\"330\"/><path class=\"ah\" d=\"M46.5 330L54.5 333.6L54.5 326.4Z\"/></svg>",
+    "caption": "Order of the messages: from the outputs of the shop and the watcher in one run. The box below shows both."
+   },
+   "try": {
+    "title": "What the shop feels",
+    "minutes": 10,
+    "steps": [
+     "Each line of the box is one full try. It starts new databases, a watcher and a shop for 20 seconds. After 5 seconds, db1 stops.",
+     "First, the shop keeps its old connection. Count the lost orders.",
+     "Then it opens a new connection. Compare the two results.",
+     "In the third try, db1 loses its network, and the shop has no limit. In the fourth one, it has a limit.",
+     "The last try stops db1 between the saving and the answer."
+    ],
+    "expect": "First, most orders are lost. After that, `0 lost`, with a longest wait of some seconds, or more on a busy computer. The third try prints `the shop still waits after 40 seconds`. The last one prints `was there already`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "./try.sh dead --keep\n./try.sh dead\n./try.sh silent --no-limit\n./try.sh silent\n./try.sh worst",
+     "terminal": {
+      "dir": "laptop",
+      "branch": ""
+     }
+    }
+   },
+   "terminal": {
+    "dir": "laptop",
+    "branch": ""
+   },
+   "q": "The second copy takes orders. Does the shop come back alone?",
+   "next": "A dead machine is no problem now. And a wrong command?",
+   "refs": [
+    {
+     "title": "AWS: best practices, names and a test of the failover",
+     "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_BestPractices.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS: restart with a failover",
+     "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_RebootInstance.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Days, a second database, and a no",
+   "steps": [
+    24,
+    27
+   ],
+   "still": "25.96",
+   "body": "When the number of days is not zero, RDS copies the database each day. It also copies the journal every five minutes. With both, you can go back to each second in these days, but not to the last minutes before now. The value `LatestRestorableTime` tells you how far you can go.\n\nThe number of days depends on who asks:\n\n| You make the database with | Days, if you say nothing |\n|---|---|\n| Terraform | 0 |\n| The AWS command line | 1 |\n| The website of AWS | 7 |\n\nZero means no backup. So write the number down. The largest one is 35.\n\nThese five lines are missing in the first text:\n\n```hcl main.tf\n  multi_az                = true\n  backup_retention_period = 7\n  deletion_protection     = true\n  maintenance_window      = \"mon:03:00-mon:03:30\"\n  max_allocated_storage   = 100\n```\n\nWrite them before the first customer comes. On the real AWS, a change from 0 to another number of days gives a short pause. Terraform also leaves most changes for the next maintenance window. The line `apply_immediately = true` makes them start at once. moto does not show this: it changes everything at once.\n\nA restore never goes into the old database. You get a second one with a new name and a new address. Look at the data, and then choose. Give the shop the new address, or take back only one table, as in [Backup, and the way back](#d74). Check the settings of the new database too, because some of them come from a default.\n\nDeletion protection stops one wrong command. It does not stop a person who first takes the line away. It also does not protect the rows in the tables. And read this default of Terraform: `delete_automated_backups = true`. With it, the daily copies go away together with the database. Only the last snapshot stays, if you gave it a name.",
+   "try": {
+    "title": "Seven days, a way back, and a no",
+    "minutes": 12,
+    "steps": [
+     "Use the first terminal, in the folder `cloud`. The first line of the box must print `http://127.0.0.1:5050`. If not, stop: this terminal does not talk to the practice cloud.",
+     "Run `diff`. `>` marks the lines that your text does not have.",
+     "Take the better text, read the plan, and apply it with `yes`.",
+     "Try to delete the database.",
+     "Build a second one from the copies, and look at the two addresses. moto brings no rows back.",
+     "The next line deletes the second one again.",
+     "Clean up with the last two lines. Now the terminal has no practice cloud, so close it."
+    ],
+    "expect": "The plan has five lines with `~`, for example `0 -> 7`. The delete says `Cannot delete protected DB Instance`. Then you see two addresses: `teashop...` and `teashop-back...`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "echo $AWS_ENDPOINT_URL\ndiff main.tf later/main.tf\ncp later/main.tf main.tf\nterraform plan\nterraform apply\naws rds delete-db-instance \\\n    --db-instance-identifier teashop --skip-final-snapshot\naws rds restore-db-instance-to-point-in-time \\\n    --source-db-instance-identifier teashop \\\n    --target-db-instance-identifier teashop-back \\\n    --restore-time 2026-12-28T14:29:59Z \\\n    --query DBInstance.Endpoint.Address\naws rds describe-db-instances --output text \\\n    --query 'DBInstances[].Endpoint.Address'\naws rds delete-db-instance --query DBInstance.Endpoint \\\n    --db-instance-identifier teashop-back --skip-final-snapshot\n../practice.sh stop\nrm -rf .terraform terraform.tfstate*",
+     "terminal": {
+      "dir": "cloud",
+      "branch": ""
+     }
+    }
+   },
+   "terminal": {
+    "dir": "cloud",
+    "branch": ""
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
+   "q": "A dead machine is no problem now. And a wrong command?",
+   "next": "Who does what, from now on?",
+   "refs": [
+    {
+     "title": "AWS: the number of days",
+     "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.BackupRetention.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS: restore to a point in time",
+     "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS: when a change begins",
+     "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ModifyInstance.Settings.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The card with a name on each line",
+   "steps": [
+    28,
+    32
+   ],
+   "still": "29.96",
+   "body": "This is the card of Kate. Take it, and change the names in the second column:\n\n| Work | Who | What you write down |\n|---|---|---|\n| Machine, system, power | Cloud | Nothing |\n| Change to the second copy | Cloud | `multi_az = true` |\n| Copy each day | Cloud | The number of days |\n| Small new versions | Cloud | The hour in the week |\n| Large new versions | You | A date, and a test before it |\n| Space on the disk | Cloud | Your limit |\n| Tables, users, slow queries | You | A name |\n| App: connection, limit, number | You | The date of the last test |\n| Failover and restore tested | You | The date and the minutes |\n\nThe maintenance window is half an hour in each week, in UTC. It says when the work begins, and not when it ends. Two zones make the pause short for an update of the system, because AWS works on the standby first. But for a new version of Postgres, both copies stop at the same time. You also cannot move the window again and again to escape an important update.\n\nWhen is an own database better? Compare the money with the hours of people:\n\n| One month | Two rented servers | Managed, two zones |\n|---|---|---|\n| Machines | $27.65 | $53.28 |\n| Disks | $3.81 | $5.48 |\n| Sum | $31.46 | $58.76 |\n| Work of the list | You | Mostly the cloud |\n\nThe difference is $27.30 in a month. If the list takes even one hour of a person, the managed one is usually cheaper. With forty large databases, the difference is large, and a team that knows this work can be the better choice. An own database is also right when you need the superuser, an extension that AWS does not have, or a computer in your own house.\n\nAnd something smaller? For a test or a small tool, one Postgres in a container and a tested backup are enough. A pause of an hour harms nobody there.",
+   "try": {
+    "title": "A slow question stays yours",
+    "minutes": 7,
+    "steps": [
+     "Go back to the folder `laptop`. Start new databases, and fill the table with 300,000 orders.",
+     "Ask for the one order with Matcha. `EXPLAIN ANALYZE` shows how Postgres found it, and how long it needed.",
+     "Build an index: a sorted list of the teas, each with the way to its rows.",
+     "Ask the same question again, and compare the two last lines.",
+     "Clean up with the last two lines."
+    ],
+    "expect": "First `Seq Scan`, or `Parallel Seq Scan`: Postgres reads the full table. With the index: `Index Scan`, and a much shorter `Execution Time`. A larger machine does not do this for you.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "./again.sh\ndocker exec teashop-db1 psql -q -c \"INSERT INTO orders \\\n    SELECT n, 'Assam' FROM generate_series(10001, 310000) n;\" \\\n    -c \"INSERT INTO orders VALUES (400000, 'Matcha');\" \\\n    -c \"ANALYZE orders;\"\ndocker exec teashop-db1 psql -c \"EXPLAIN ANALYZE \\\n    SELECT * FROM orders WHERE tea = 'Matcha';\"\ndocker exec teashop-db1 psql -c \\\n    \"CREATE INDEX orders_tea ON orders (tea);\"\ndocker exec teashop-db1 psql -c \"EXPLAIN ANALYZE \\\n    SELECT * FROM orders WHERE tea = 'Matcha';\"\ndocker compose down -v\ndocker rmi teashop-shop:1",
+     "terminal": {
+      "dir": "laptop",
+      "branch": ""
+     }
+    }
+   },
+   "terminal": {
+    "dir": "laptop",
+    "branch": ""
+   },
+   "no_figure": "The things have the same properties, so a table says them.",
+   "q": "Who does what, from now on?",
+   "next": "One worker is left who waits for work all day: a server for a small job. [Functions and queues](#d80) runs it only when a message comes.",
+   "refs": [
+    {
+     "title": "AWS: maintenance window",
+     "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_UpgradeDBInstance.Maintenance.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS: price file of the servers",
+     "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/eu-central-1/index.csv",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 1,
+ "analogy": "The film compares a managed database with a laundry for the uniforms of a restaurant. The laundry washes, repairs and keeps a second set. The restaurant says who gets which uniform. The picture stops at one place: a spot on one uniform is not on the second set, but a wrong command is in both copies.",
+ "in_your_world": "Other clouds have the same service: Cloud SQL at Google, and Azure Database for PostgreSQL at Microsoft. The names of the settings are different, but the questions on the card stay the same. They also fit a managed cluster or a managed queue. Who updates it, who brings it back, and who comes on Sunday?",
+ "mistake": "The usual mistake is to read \"managed\" as \"nothing to do\". Then the days of the backup are 0, nobody tested the failover, and the app holds a dead connection. The cloud did its part on that day, and the shop still stands still.",
+ "compare": {
+  "title": "Three ways to run a Postgres",
+  "head": [
+   "",
+   "Container",
+   "Own servers",
+   "Managed"
+  ],
+  "rows": [
+   [
+    "Broken machine",
+    "Pause until you repair it",
+    "Your guide and your team",
+    "1 to 2 minutes, with two zones"
+   ],
+   [
+    "Updates",
+    "You",
+    "You",
+    "The cloud, in your window"
+   ],
+   [
+    "Superuser",
+    "Yes",
+    "Yes",
+    "No"
+   ],
+   [
+    "Good for",
+    "Tests, small tools",
+    "Special needs, many databases",
+    "Most live apps"
+   ]
+  ],
+  "note": "The last row is advice, and not a rule. In all three, a tested backup is your work."
+ },
+ "worked": {
+  "title": "Three bad days: who does what?",
+  "steps": [
+   {
+    "say": "Read each case, and say who acts before you read on. The first one: at 02:10, the zone of the main copy loses its power. The database has two zones. AWS changes to the standby. You do nothing at the database, but your app must open new connections. In the morning, read the events of the last day: they show the start and the end of the change.",
+    "code": "aws rds describe-events --source-type db-instance \\\n    --source-identifier teashop --duration 1440",
+    "lang": "bash"
+   },
+   {
+    "say": "The second one: at 09:15, a script writes the price 0 for each tea. Both copies have it. AWS sees no fault, so nobody acts until you do. You build a new database with the moment before the script, compare the table, and take the prices back.",
+    "code": "aws rds restore-db-instance-to-point-in-time \\\n    --source-db-instance-identifier teashop \\\n    --target-db-instance-identifier teashop-prices \\\n    --restore-time 2026-12-28T09:14:59Z",
+    "lang": "bash"
+   },
+   {
+    "say": "The third one: since Monday, the page with old orders needs nine seconds. The machine is healthy, and AWS sees no fault again. A larger class costs more each month. So first ask Postgres how it finds the rows. `Seq Scan` in the answer means that it reads the full table, and then an index can help. This is always your work, because only you know the questions of your app.",
+    "code": "EXPLAIN SELECT * FROM orders WHERE tea = 'Assam';",
+    "lang": "sql"
+   }
+  ]
+ },
+ "lab": {
+  "title": "A watcher that is too quick",
+  "minutes": 20,
+  "files": [
+   "labs/teashop-database/laptop/takeover.sh",
+   "labs/teashop-database/laptop/try.sh",
+   "labs/teashop-database/laptop/shop.py"
+  ],
+  "run": "./try.sh dead",
+  "steps": [
+   "Work in the folder `labs/teashop-database/laptop`. Run the command above two times, and write down the longest wait of an order.",
+   "In `takeover.sh`, change the limit from three missing answers to one. The number stands at two places.",
+   "Run the try two times again. Compare the wait.",
+   "Now give db1 a small fault, and no real one. Run `./again.sh`, and then `./takeover.sh` in a second terminal. In the first terminal, run `docker pause teashop-db1; sleep 2; docker unpause teashop-db1`.",
+   "Write one sentence: what does the shorter wait cost?"
+  ],
+  "hints": [
+   "Look for `[ \"$missing\" = 3 ]`. The first place ends the loop, and the second one decides if the change begins.",
+   "`docker pause` stops all programs in a container, and `docker unpause` lets them go on. Real machines also stand still sometimes, for example when they have too much work.",
+   "To clean up, run `docker compose down -v` and `docker rmi teashop-shop:1`. Then set the two numbers back to 3."
+  ],
+  "done_when": "With one missing answer, the wait is shorter, but the watcher turns a healthy db1 off after a pause of two seconds. With three, it can live through a short pause."
+ },
+ "drill": {
+  "title": "Five lines from memory",
+  "minutes": 4,
+  "prompt": "Close this page. Write the five lines that make the first text of Kate safe. They are about the zone, the days, the delete, the updates and the disk. Write one short reason beside each line. Then compare.",
+  "answer": {
+   "lang": "hcl",
+   "src": "multi_az                = true\nbackup_retention_period = 7\ndeletion_protection     = true\nmaintenance_window      = \"mon:03:00-mon:03:30\"\nmax_allocated_storage   = 100\n\n# multi_az    one zone can lose its power\n# backup      a wrong command goes to both copies\n# deletion    one command must not be enough\n# window      if you say nothing, chance chooses the hour\n# max         a full disk stops all orders"
+  }
+ },
+ "recap": [
+  "A second copy helps only when somebody, or something, can change to it.",
+  "Turn the old copy off before the new one takes orders. Two main copies are a split brain.",
+  "A synchronous copy is never late: \"saved\" means that both copies have the change.",
+  "The name of the database stays, but your app needs a new connection.",
+  "A standby follows each mistake. Only a backup keeps an older moment.",
+  "Write the number of days yourself. With Terraform, no line means no backup."
+ ],
+ "quiz": [
+  {
+   "q": "After a failover, the standby works, and its name has the new address. Your app still gets errors for each order. What is the most probable reason?",
+   "options": [
+    "The standby has no orders",
+    "The app uses its old connection",
+    "The password is different on the standby",
+    "The app must know the new address"
+   ],
+   "answer": 1,
+   "why": "A connection is tied to the old machine. The name helps only when the app opens a new connection. The data and the users are equal in both copies, and the name in the settings of the app stays the same."
+  },
+  {
+   "q": "Kate makes a database with Terraform and writes no line about backups. How many days can she go back?",
+   "options": [
+    "35 days",
+    "7 days",
+    "1 day",
+    "None"
+   ],
+   "answer": 3,
+   "why": "Terraform uses 0, and 0 turns the backup off. The command of AWS uses 1 and the website uses 7. So write the number down."
+  },
+  {
+   "q": "Why does the watcher turn the first copy off, although it already looks dead?",
+   "options": [
+    "It can come back and take orders beside the new main copy",
+    "It costs money while it is on",
+    "The standby cannot read its journal in another way",
+    "Postgres needs a restart before each change"
+   ],
+   "answer": 0,
+   "why": "\"No answer\" can also mean a pause or a broken network. If the first copy comes back, two copies take orders, and the tables get different."
+  },
+  {
+   "q": "An order is saved, but the answer is lost, and the shop sends the order again. What prevents two orders?",
+   "options": [
+    "A second zone",
+    "A longer time limit",
+    "A number that the shop chooses before the first try",
+    "A new connection"
+   ],
+   "answer": 2,
+   "why": "With the same number in both tries, the table refuses the second row. A new connection is necessary to send the order again, but it does not see that this order is the same one."
+  },
+  {
+   "q": "At 15:00, a wrong UPDATE changes all rows. The daily copy is from 02:00. What more do you need to go back to 14:59:59?",
+   "from": "d74",
+   "options": [
+    "The standby",
+    "The journal from 02:00 to 14:59:59",
+    "A dump from 15:00",
+    "The log file of the app"
+   ],
+   "answer": 1,
+   "why": "The copy gives the start, and the journal has each change after it. Postgres does the lines again and stops before the wrong one. The standby has the wrong change too."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Managed database",
+   "plain": "A database that a cloud runs for you: machine, disk, updates and copies. You get an address and a user."
+  },
+  {
+   "term": "Instance class",
+   "plain": "A fixed size of processor and memory, for example `db.t4g.small`."
+  },
+  {
+   "term": "Standby",
+   "plain": "A second copy that follows the first one and waits. At AWS, it stands in a different zone."
+  },
+  {
+   "term": "Synchronous",
+   "plain": "A change counts as saved only when both copies have it."
+  },
+  {
+   "term": "Failover",
+   "plain": "The change to the second copy when the first one fails."
+  },
+  {
+   "term": "Split brain",
+   "plain": "Two copies take changes at the same time, so their data gets different."
+  },
+  {
+   "term": "Maintenance window",
+   "plain": "The half hour in each week in which the cloud may begin updates."
+  },
+  {
+   "term": "Deletion protection",
+   "plain": "A setting that refuses each command to delete the database, until you turn it off."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "terraform plan",
+   "what": "Show what Terraform wants to change, before it changes anything."
+  },
+  {
+   "cmd": "aws rds describe-db-instances",
+   "what": "Show the settings of your databases, also those that you did not write."
+  },
+  {
+   "cmd": "aws rds reboot-db-instance --db-instance-identifier teashop --force-failover",
+   "what": "Test the failover of a database with two zones. Do it in a quiet hour."
+  },
+  {
+   "cmd": "aws rds describe-events --source-type db-instance --source-identifier teashop",
+   "what": "Show when a failover or an update began and ended."
+  },
+  {
+   "cmd": "aws rds restore-db-instance-to-point-in-time ...",
+   "what": "Build a new database with the data of an older moment."
+  },
+  {
+   "cmd": "docker exec teashop-db2 psql -c \"SELECT pg_promote();\"",
+   "what": "Make a second copy of Postgres the main copy."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate says: \"Our database is managed and has two zones, so we need no backup and no work on failures.\" Explain in four sentences what is wrong.",
+  "answer": "Two zones help when a machine or a building fails, because the standby takes over. A wrong command goes to both copies, so we still need the daily copy with its journal, and we must check that the number of days is not zero. During the change, our app loses its connection, so it must open a new one, have a limit for silence, and send an order again with the same number. Nobody but us can test this, so we force one failover in a quiet hour and bring one backup back."
+ },
+ "interview": [
+  {
+   "q": "What does Multi-AZ in RDS protect you from, and what not?",
+   "a": "It keeps a synchronous standby in a second availability zone. When the main instance or its zone fails, RDS changes to the standby and moves the DNS name, typically in 60 to 120 seconds. It does not protect me from a wrong DELETE, because the standby has it too. With one standby, it also does not make reads quicker, because the standby answers no queries."
+  },
+  {
+   "q": "Your app does not recover after a failover. Where do you look?",
+   "a": "First I check the events, to see that the failover is complete. Then I look at the app. Does it open a new connection after an error? Does it have a time limit for a silent connection? Does it keep the old address in a cache? I also check that a repeated write has the same key, so it is not saved two times.\n\nAfter the repair, I force a failover and measure the gap."
+  },
+  {
+   "q": "When do you run Postgres yourself?",
+   "a": "When I need something that the managed service does not permit, for example the superuser or a special extension. Another reason is data that must stay in our own building. A large number of databases and a team that knows the work can also be a reason. For one or two databases, the price difference is usually smaller than the cost of our hours."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "How does a watcher know that the other side is dead? It does not. It knows only that no answer came. A dead machine, a machine with too much work and a broken cable look the same from outside.\n\nSo each watcher chooses between two mistakes. If it waits for one second, it sometimes changes for no reason. If it waits for ten minutes, the shop stands still for ten minutes. Three questions, one each second, is our choice for a lab, and not a recommendation.\n\nTurning the old one off has a name of its own: fencing. A fence keeps the old copy away from the customers, also when it wakes up later. In our lab, `docker kill` is the fence. With real servers, a program turns off the power, or closes the way to the disk. If the fence fails, a careful watcher does not change at all.\n\nAnd who watches the watcher? If it stands beside the first copy, both can lose their power together. If two watchers cannot see each other, each one can start a change. Large systems use three or more of them, and a change needs the yes of more than half. The tools for an own Postgres, for example Patroni, do this. It is one more line on your list if you run it yourself.\n\nRDS has a second form with two standbys, the Multi-AZ DB cluster. There, the two copies answer queries that only read. It costs more, and it is not the form of this lesson.\n\nA read replica is again something else. It is a copy that gets the changes a little later, with no wait. It is good for many readers, but it can be some seconds behind. Do not confuse it with a standby."
+ },
+ "sources": [
+  {
+   "title": "AWS: Multi-AZ with one standby",
+   "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZSingleStandby.html"
+  },
+  {
+   "title": "AWS: failover, its reasons and its time",
+   "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.Failover.html"
+  },
+  {
+   "title": "AWS: restore to a point in time",
+   "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html"
+  },
+  {
+   "title": "AWS: number of days for the backup",
+   "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.BackupRetention.html"
+  },
+  {
+   "title": "Terraform: aws_db_instance",
+   "url": "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_instance"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. The shop is at the top, the first copy of the database is at the right, and the second copy is at the bottom. At the left stands one paper: a list, the text for Terraform, or the name with its address. Kate with her laptop stands in the middle.",
+  "legend": [
+   [
+    "a step that works",
+    "mine"
+   ],
+   [
+    "a fault or a loss",
+    "msg"
+   ],
+   [
+    "a question or an answer",
+    "req"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -269,
+    -180,
+    550,
+    424
+   ],
+   "phone": [
+    -212,
+    -170,
+    436,
+    396
+   ]
+  },
+  "slots": {
+   "left": {
+    "wide": [
+     -196,
+     86
+    ],
+    "phone": [
+     -150,
+     92
+    ]
+   },
+   "top": {
+    "wide": [
+     0,
+     -160
+    ],
+    "phone": [
+     0,
+     -150
+    ]
+   },
+   "right": {
+    "wide": [
+     196,
+     78
+    ],
+    "phone": [
+     158,
+     80
+    ]
+   },
+   "low": {
+    "wide": [
+     0,
+     216
+    ],
+    "phone": [
+     0,
+     200
+    ]
+   },
+   "mid": {
+    "wide": [
+     0,
+     66
+    ],
+    "phone": [
+     0,
+     62
+    ]
+   }
+  },
+  "things": {
+   "shop": {
+    "kind": "Server",
+    "at": [
+     -7,
+     7
+    ],
+    "phone": [
+     -6,
+     6
+    ],
+    "name": "Shop"
+   },
+   "first": {
+    "kind": "Cylinder",
+    "at": [
+     7,
+     7
+    ],
+    "phone": [
+     6,
+     6
+    ],
+    "name": "First copy",
+    "opts": {
+     "mat": "blue"
+    }
+   },
+   "second": {
+    "kind": "Cylinder",
+    "at": [
+     7,
+     -7
+    ],
+    "phone": [
+     6,
+     -6
+    ],
+    "name": "Second copy"
+   },
+   "paper": {
+    "kind": "Form",
+    "at": [
+     -7,
+     -7
+    ],
+    "phone": [
+     -6,
+     -6
+    ],
+    "name": "List",
+    "tag": "over",
+    "opts": {
+     "rows": [
+      {},
+      {},
+      {}
+     ]
+    }
+   },
+   "back": {
+    "kind": "Cylinder",
+    "at": [
+     -7,
+     -7
+    ],
+    "phone": [
+     -6,
+     -6
+    ],
+    "name": "New database",
+    "tag": "over",
+    "opts": {
+     "mat": "green"
+    }
+   },
+   "kate": {
+    "kind": "Person",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "Kate",
+    "opts": {
+     "role": "engineer",
+     "cut": "long",
+     "hair": "#C2A27E",
+     "shirt": "#4C5B7A",
+     "wears": "jumper",
+     "skin": "light",
+     "face": "right",
+     "hold": "laptop",
+     "glasses": true
+    }
+   }
+  },
+  "links": {
+   "order": [
+    "shop",
+    "first",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "journal": [
+    "first",
+    "second",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "name": [
+    "shop",
+    "paper",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "leads": [
+    "paper",
+    "second",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "new": [
+    "shop",
+    "back",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "A list with one empty line",
+    "show": [
+     "kate",
+     "shop",
+     "first",
+     "second",
+     "paper"
+    ],
+    "set": {
+     "paper": {
+      "name": "List",
+      "rows": [
+       {
+        "label": "machine"
+       },
+       {
+        "label": "updates"
+       },
+       {
+        "label": "change"
+       }
+      ]
+     }
+    },
+    "links": {
+     "name": "hide",
+     "leads": "hide",
+     "new": "hide"
+    },
+    "beats": [
+     {
+      "say": "The shop sends each order to the first copy, and the second copy follows it.",
+      "mark": [
+       "shop"
+      ],
+      "move": [
+       [
+        "order",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "right",
+        "takes orders",
+        "sand"
+       ]
+      ],
+      "links": {
+       "order": "solid",
+       "journal": "dashed"
+      }
+     },
+     {
+      "say": "Then the disk of this server dies, and no order can be saved.",
+      "mark": [
+       "first"
+      ],
+      "move": [
+       [
+        "order",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "right",
+        "disk is dead",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "first"
+      ],
+      "links": {
+       "order": "solid",
+       "journal": "hide"
+      }
+     },
+     {
+      "say": "The second copy has all orders, but nothing leads the shop to it.",
+      "mark": [
+       "second"
+      ],
+      "notes": [
+       [
+        "low",
+        "ready, and alone",
+        "sand"
+       ],
+       [
+        "right",
+        "disk is dead",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "first"
+      ],
+      "links": {
+       "order": "hide",
+       "journal": "hide"
+      }
+     },
+     {
+      "say": "On the list of Kate, the change to the second copy has no name.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "left",
+        "who does it?",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "first"
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "machine"
+         },
+         {
+          "label": "updates"
+         },
+         {
+          "label": "change",
+          "mark": "bad"
+         }
+        ]
+       }
+      },
+      "links": {
+       "order": "hide",
+       "journal": "hide"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "A second copy does not help when nobody can change to it."
+    ],
+    "part": 0
+   },
+   {
+    "title": "You rent the database, not the server",
+    "show": [
+     "kate",
+     "shop",
+     "first",
+     "paper"
+    ],
+    "set": {
+     "first": {
+      "name": "Database"
+     },
+     "paper": {
+      "name": "Size",
+      "rows": [
+       {
+        "label": "processor"
+       },
+       {
+        "label": "memory"
+       },
+       {
+        "label": "disk"
+       }
+      ]
+     }
+    },
+    "links": {
+     "journal": "hide",
+     "name": "hide",
+     "leads": "hide",
+     "new": "hide"
+    },
+    "beats": [
+     {
+      "say": "AWS now looks after the machine, the disk and Postgres.",
+      "voice": "A W S now looks after the machine, the disk and Postgres.",
+      "mark": [
+       "first"
+      ],
+      "notes": [
+       [
+        "right",
+        "work of the cloud",
+        "violet"
+       ]
+      ],
+      "links": {
+       "order": "dashed"
+      }
+     },
+     {
+      "say": "The shop sends the same commands to it as before.",
+      "mark": [
+       "shop"
+      ],
+      "move": [
+       [
+        "order",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "top",
+        "SELECT, INSERT",
+        "sand"
+       ]
+      ],
+      "links": {
+       "order": "solid"
+      }
+     },
+     {
+      "say": "Kate still chooses the size: two processors, two gigabytes of memory, a small disk.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "left",
+        "db.t4g.small, 20 GB",
+        "mint"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "2 CPUs",
+          "mark": "ok"
+         },
+         {
+          "label": "2 GB",
+          "mark": "ok"
+         },
+         {
+          "label": "20 GB",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "order": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "You get an address and a user, and no way into the machine."
+    ],
+    "part": 1
+   },
+   {
+    "title": "A text becomes a database",
+    "show": [
+     "kate",
+     "shop",
+     "first",
+     "paper"
+    ],
+    "set": {
+     "first": {
+      "name": "Database"
+     },
+     "paper": {
+      "name": "Text",
+      "rows": [
+       {
+        "label": ""
+       },
+       {
+        "label": ""
+       },
+       {
+        "label": ""
+       }
+      ]
+     }
+    },
+    "links": {
+     "journal": "hide",
+     "name": "hide",
+     "leads": "hide",
+     "new": "hide"
+    },
+    "beats": [
+     {
+      "say": "Kate writes the database as a text, and no password stands in it.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "left",
+        "main.tf",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "first"
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "postgres"
+         },
+         {
+          "label": "small"
+         },
+         {
+          "label": "private"
+         }
+        ]
+       }
+      },
+      "links": {
+       "order": "hide"
+      }
+     },
+     {
+      "say": "Terraform reads the text, builds the database, and gives an address back.",
+      "mark": [
+       "first"
+      ],
+      "notes": [
+       [
+        "right",
+        "1 added",
+        "mint"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "postgres",
+          "mark": "ok"
+         },
+         {
+          "label": "small",
+          "mark": "ok"
+         },
+         {
+          "label": "private",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "order": "hide"
+      }
+     },
+     {
+      "say": "The shop gets this address, and it does not see the machine behind it.",
+      "mark": [
+       "shop"
+      ],
+      "move": [
+       [
+        "order",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "top",
+        "teashop... .com",
+        "sand"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "postgres",
+          "mark": "ok"
+         },
+         {
+          "label": "small",
+          "mark": "ok"
+         },
+         {
+          "label": "private",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "order": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Read the plan, because it also tells you what you did not write."
+    ],
+    "part": 2
+   },
+   {
+    "title": "Saved means: in both copies",
+    "show": [
+     "kate",
+     "shop",
+     "first",
+     "second",
+     "paper"
+    ],
+    "set": {
+     "paper": {
+      "name": "Order 5004",
+      "rows": [
+       {
+        "label": "zone a"
+       },
+       {
+        "label": "zone b"
+       }
+      ]
+     }
+    },
+    "links": {
+     "name": "hide",
+     "leads": "hide",
+     "new": "hide"
+    },
+    "beats": [
+     {
+      "say": "The shop sends an order to the first copy, which stands in zone a.",
+      "mark": [
+       "first"
+      ],
+      "move": [
+       [
+        "order",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "right",
+        "zone a",
+        "sand"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "zone a",
+          "mark": "ok"
+         },
+         {
+          "label": "zone b"
+         }
+        ]
+       }
+      },
+      "links": {
+       "order": "solid",
+       "journal": "dashed"
+      }
+     },
+     {
+      "say": "The line of the journal goes on to the second copy in zone b.",
+      "mark": [
+       "second"
+      ],
+      "move": [
+       [
+        "journal",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "right",
+        "zone a",
+        "sand"
+       ],
+       [
+        "low",
+        "zone b",
+        "sand"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "zone a",
+          "mark": "ok"
+         },
+         {
+          "label": "zone b"
+         }
+        ]
+       }
+      },
+      "links": {
+       "order": "dashed",
+       "journal": "solid"
+      }
+     },
+     {
+      "say": "The second copy writes it to its disk, and says: I have it.",
+      "mark": [
+       "second"
+      ],
+      "move": [
+       [
+        "journal",
+        "req",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "low",
+        "on the disk",
+        "mint"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "zone a",
+          "mark": "ok"
+         },
+         {
+          "label": "zone b",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "order": "dashed",
+       "journal": "solid"
+      }
+     },
+     {
+      "say": "Only now, the first copy tells the shop that the order is saved.",
+      "mark": [
+       "shop"
+      ],
+      "move": [
+       [
+        "order",
+        "mine",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "top",
+        "saved",
+        "mint"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "zone a",
+          "mark": "ok"
+         },
+         {
+          "label": "zone b",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "order": "solid",
+       "journal": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "Because it waits, no saved order is only in the first copy."
+    ],
+    "part": 3
+   },
+   {
+    "title": "First off, then on",
+    "show": [
+     "kate",
+     "shop",
+     "first",
+     "second",
+     "paper"
+    ],
+    "set": {
+     "paper": {
+      "name": "teashop-db",
+      "rows": [
+       {
+        "label": "... .11"
+       }
+      ]
+     }
+    },
+    "links": {
+     "journal": "hide",
+     "name": "hide",
+     "new": "hide"
+    },
+    "beats": [
+     {
+      "say": "A small program, the watcher, asks the first copy, and three answers are missing.",
+      "mark": [
+       "first"
+      ],
+      "notes": [
+       [
+        "right",
+        "no answer (3)",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "first"
+      ],
+      "links": {
+       "order": "hide",
+       "leads": "hide"
+      }
+     },
+     {
+      "say": "So it turns the first copy off, and this copy never takes an order again.",
+      "mark": [
+       "first"
+      ],
+      "notes": [
+       [
+        "right",
+        "off",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "first"
+      ],
+      "links": {
+       "order": "hide",
+       "leads": "hide"
+      }
+     },
+     {
+      "say": "Only after this, the second copy becomes the main copy.",
+      "mark": [
+       "second"
+      ],
+      "notes": [
+       [
+        "low",
+        "takes orders",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "first"
+      ],
+      "set": {
+       "second": {
+        "name": "Main copy"
+       }
+      },
+      "links": {
+       "order": "hide",
+       "leads": "hide"
+      }
+     },
+     {
+      "say": "At the end, the name teashop-db leads to the new address.",
+      "voice": "At the end, the name teashop D B leads to the new address.",
+      "mark": [
+       "paper"
+      ],
+      "move": [
+       [
+        "leads",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "the name stays",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "first"
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "... .12",
+          "mark": "ok"
+         }
+        ]
+       },
+       "second": {
+        "name": "Main copy"
+       }
+      },
+      "links": {
+       "order": "hide",
+       "leads": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "Two copies that both take orders are worse than none."
+    ],
+    "part": 4
+   },
+   {
+    "title": "The app must do its part",
+    "show": [
+     "kate",
+     "shop",
+     "first",
+     "second",
+     "paper"
+    ],
+    "set": {
+     "second": {
+      "name": "Main copy"
+     },
+     "paper": {
+      "name": "teashop-db",
+      "rows": [
+       {
+        "label": "... .12",
+        "mark": "ok"
+       }
+      ]
+     }
+    },
+    "links": {
+     "journal": "hide",
+     "new": "hide"
+    },
+    "beats": [
+     {
+      "say": "The shop holds its old connection, so each order fails.",
+      "mark": [
+       "shop"
+      ],
+      "move": [
+       [
+        "order",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "top",
+        "each order fails",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "first"
+      ],
+      "links": {
+       "order": "solid",
+       "name": "hide",
+       "leads": "hide"
+      }
+     },
+     {
+      "say": "After an error, it must look up the name again.",
+      "mark": [
+       "paper"
+      ],
+      "move": [
+       [
+        "name",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "leads to .12",
+        "mint"
+       ],
+       [
+        "top",
+        "asks for the name",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "first"
+      ],
+      "links": {
+       "order": "hide",
+       "name": "solid",
+       "leads": "dashed"
+      }
+     },
+     {
+      "say": "Over a new connection, it sends the same order with the same number.",
+      "mark": [
+       "second"
+      ],
+      "move": [
+       [
+        "name",
+        "mine"
+       ],
+       [
+        "leads",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "low",
+        "order 5028",
+        "sand"
+       ],
+       [
+        "top",
+        "new connection",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "first"
+      ],
+      "links": {
+       "order": "hide",
+       "name": "solid",
+       "leads": "solid"
+      }
+     },
+     {
+      "say": "The table has this number already, so the order is there only one time.",
+      "mark": [
+       "second"
+      ],
+      "notes": [
+       [
+        "low",
+        "was there already",
+        "mint"
+       ],
+       [
+        "top",
+        "saved",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "first"
+      ],
+      "links": {
+       "order": "hide",
+       "name": "dashed",
+       "leads": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "New connection, a limit for the silence, and a number for each order."
+    ],
+    "part": 5
+   },
+   {
+    "title": "A second copy is no backup",
+    "show": [
+     "kate",
+     "shop",
+     "first",
+     "second",
+     "back"
+    ],
+    "set": {},
+    "links": {
+     "name": "hide",
+     "leads": "hide"
+    },
+    "beats": [
+     {
+      "say": "A wrong command deletes all orders in the first copy.",
+      "mark": [
+       "first"
+      ],
+      "move": [
+       [
+        "order",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "right",
+        "0 orders",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "back"
+      ],
+      "links": {
+       "order": "solid",
+       "journal": "dashed",
+       "new": "hide"
+      }
+     },
+     {
+      "say": "The journal takes this line to the second copy, and the orders go there too.",
+      "mark": [
+       "second"
+      ],
+      "move": [
+       [
+        "journal",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "right",
+        "0 orders",
+        "danger"
+       ],
+       [
+        "low",
+        "0 orders",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "back"
+      ],
+      "links": {
+       "order": "dashed",
+       "journal": "solid",
+       "new": "hide"
+      }
+     },
+     {
+      "say": "AWS builds a new database from the copy of the day and the journal.",
+      "voice": "A W S builds a new database from the copy of the day and the journal.",
+      "mark": [
+       "back"
+      ],
+      "notes": [
+       [
+        "left",
+        "one second before",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "second"
+      ],
+      "links": {
+       "order": "dashed",
+       "journal": "dashed",
+       "new": "hide"
+      }
+     },
+     {
+      "say": "It has a new address, and Kate must give this address to the shop.",
+      "mark": [
+       "shop"
+      ],
+      "move": [
+       [
+        "new",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "teashop-back",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "second",
+       "first"
+      ],
+      "links": {
+       "order": "hide",
+       "journal": "hide",
+       "new": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "With zero days in the settings, AWS keeps no backup at all."
+    ],
+    "part": 6
+   },
+   {
+    "title": "A card with a name on each line",
+    "show": [
+     "kate",
+     "shop",
+     "first",
+     "second",
+     "paper"
+    ],
+    "set": {
+     "paper": {
+      "name": "Card",
+      "rows": [
+       {
+        "label": "machine"
+       },
+       {
+        "label": "updates"
+       },
+       {
+        "label": "change"
+       },
+       {
+        "label": "tables"
+       },
+       {
+        "label": "tests"
+       }
+      ]
+     }
+    },
+    "links": {
+     "name": "hide",
+     "leads": "hide",
+     "new": "hide"
+    },
+    "beats": [
+     {
+      "say": "The machine, the updates and the change to the second copy belong to the cloud.",
+      "mark": [
+       "first",
+       "second"
+      ],
+      "move": [
+       [
+        "journal",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "right",
+        "the cloud",
+        "violet"
+       ],
+       [
+        "low",
+        "the cloud",
+        "violet"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "machine",
+          "mark": "ok"
+         },
+         {
+          "label": "updates",
+          "mark": "ok"
+         },
+         {
+          "label": "change",
+          "mark": "ok"
+         },
+         {
+          "label": ""
+         },
+         {
+          "label": ""
+         }
+        ]
+       }
+      },
+      "links": {
+       "order": "dashed",
+       "journal": "solid"
+      }
+     },
+     {
+      "say": "The shop, the tables and each slow question belong to Kate.",
+      "mark": [
+       "shop"
+      ],
+      "move": [
+       [
+        "order",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "top",
+        "Kate",
+        "sand"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "machine",
+          "mark": "ok"
+         },
+         {
+          "label": "updates",
+          "mark": "ok"
+         },
+         {
+          "label": "change",
+          "mark": "ok"
+         },
+         {
+          "label": "tables",
+          "mark": "ok"
+         },
+         {
+          "label": ""
+         }
+        ]
+       }
+      },
+      "links": {
+       "order": "solid",
+       "journal": "dashed"
+      }
+     },
+     {
+      "say": "She also tests the failover and the way back, and writes the date on the card.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "left",
+        "two dates",
+        "mint"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "machine",
+          "mark": "ok"
+         },
+         {
+          "label": "updates",
+          "mark": "ok"
+         },
+         {
+          "label": "change",
+          "mark": "ok"
+         },
+         {
+          "label": "tables",
+          "mark": "ok"
+         },
+         {
+          "label": "tests",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "order": "dashed",
+       "journal": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Write a name on each line, also for a Sunday."
+    ],
+    "part": 7
+   }
+  ]
+ }
+}

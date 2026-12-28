@@ -1,0 +1,56 @@
+terraform plan
+
+terraform apply
+
+docker compose up -d --build --wait
+
+docker exec teashop-db1 psql -c \
+    "INSERT INTO orders VALUES (5004, 'Earl Grey');"
+
+docker exec teashop-db2 psql -c "SELECT * FROM orders;"
+
+docker exec teashop-db2 psql -c \
+    "INSERT INTO orders VALUES (5005, 'Assam');"
+
+docker kill teashop-db1
+
+docker exec teashop-db2 psql -c "SELECT pg_promote();"
+
+docker network connect --alias teashop-db \
+    --ip 172.31.79.12 teashop-door teashop-db2
+
+docker exec teashop-shop getent hosts teashop-db
+
+./again.sh
+
+./takeover.sh
+
+docker exec teashop-shop python shop.py 20 --keep
+
+docker exec teashop-shop python shop.py 20
+
+./try.sh silent --no-limit
+
+./try.sh silent
+
+./try.sh worst
+
+aws rds reboot-db-instance \
+    --db-instance-identifier teashop --force-failover
+
+docker exec teashop-db1 psql -c "DELETE FROM orders;"
+
+docker exec teashop-db2 psql -c \
+    "SELECT count(*) FROM orders;"
+
+aws rds describe-db-instances \
+    --query 'DBInstances[0].BackupRetentionPeriod'
+
+aws rds restore-db-instance-to-point-in-time \
+    --source-db-instance-identifier teashop \
+    --target-db-instance-identifier teashop-back \
+    --restore-time 2026-12-28T14:29:59Z \
+    --query DBInstance.Endpoint.Address
+
+aws rds delete-db-instance \
+    --db-instance-identifier teashop --skip-final-snapshot

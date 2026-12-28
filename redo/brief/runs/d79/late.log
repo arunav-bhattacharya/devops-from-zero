@@ -1,0 +1,121 @@
+Docker 29.5.3, 12 processors
+$ cd laptop
+
+
+## db1 does not wait for db2
+$ ./again.sh
+db1 takes orders, db2 follows
+$ docker exec teashop-db1 psql -qc "ALTER SYSTEM SET synchronous_standby_names = '';" -c "SELECT pg_reload_conf();"
+ pg_reload_conf 
+----------------
+ t
+(1 row)
+$ docker network disconnect teashop-inside teashop-db2
+
+$ docker exec teashop-db1 psql -c "INSERT INTO orders VALUES (5004, 'Earl Grey');"
+INSERT 0 1
+$ docker kill teashop-db1
+teashop-db1
+$ docker exec teashop-db2 psql -c "SELECT pg_promote();"
+ pg_promote 
+------------
+ t
+(1 row)
+$ docker exec teashop-db2 psql -c "SELECT * FROM orders;"
+ number |   tea   
+--------+---------
+   5001 | Assam
+   5002 | Sencha
+   5003 | Rooibos
+(3 rows)
+
+## db1 waits for db2
+$ ./again.sh
+db1 takes orders, db2 follows
+$ docker network disconnect teashop-inside teashop-db2
+
+$ docker exec teashop-db1 timeout 5 psql -c "INSERT INTO orders VALUES (5004, 'Earl Grey');"
+
+[exit 124]
+$ docker network connect teashop-inside teashop-db2
+
+$ docker exec teashop-db2 psql -c "SELECT * FROM orders;"
+ number |    tea    
+--------+-----------
+   5001 | Assam
+   5002 | Sencha
+   5003 | Rooibos
+   5004 | Earl Grey
+(4 rows)
+
+## both take orders: db1 comes back after db2 was promoted
+$ ./again.sh
+db1 takes orders, db2 follows
+$ docker network disconnect teashop-inside teashop-db2
+
+$ docker exec teashop-db1 psql -qc "ALTER SYSTEM SET synchronous_standby_names = '';" -c "SELECT pg_reload_conf();"
+ pg_reload_conf 
+----------------
+ t
+(1 row)
+$ docker exec teashop-db2 psql -c "SELECT pg_promote();"
+ pg_promote 
+------------
+ t
+(1 row)
+$ docker exec teashop-db1 psql -c "INSERT INTO orders VALUES (5004, 'Sencha');"
+INSERT 0 1
+$ docker exec teashop-db2 psql -c "INSERT INTO orders VALUES (5004, 'Rooibos');"
+INSERT 0 1
+$ docker exec teashop-db1 psql -c "SELECT * FROM orders WHERE number = 5004;"
+ number |  tea   
+--------+--------
+   5004 | Sencha
+(1 row)
+$ docker exec teashop-db2 psql -c "SELECT * FROM orders WHERE number = 5004;"
+ number |   tea   
+--------+---------
+   5004 | Rooibos
+(1 row)
+
+## what does one order cost: 4 seconds, three times, with and without the wait
+$ ./again.sh
+db1 takes orders, db2 follows
+$ docker exec teashop-db1 bash -c "echo 'INSERT INTO t DEFAULT VALUES;' > /tmp/i.sql; psql -qc 'CREATE TABLE t (n serial)'; for i in 1 2 3; do pgbench -n -f /tmp/i.sql -T 4 | grep 'latency average'; done"
+latency average = 0.275 ms
+latency average = 0.277 ms
+latency average = 0.316 ms
+$ docker exec teashop-db1 psql -qc "ALTER SYSTEM SET synchronous_standby_names = '';" -c "SELECT pg_reload_conf();"
+ pg_reload_conf 
+----------------
+ t
+(1 row)
+$ docker exec teashop-db1 bash -c "for i in 1 2 3; do pgbench -n -f /tmp/i.sql -T 4 | grep 'latency average'; done"
+latency average = 0.383 ms
+latency average = 0.364 ms
+latency average = 0.276 ms
+$ docker stats --no-stream --format '{{.Name}} {{.MemUsage}}' teashop-db1 teashop-db2 teashop-shop
+teashop-db1 34.25MiB / 7.75GiB
+teashop-db2 30.25MiB / 7.75GiB
+teashop-shop 616KiB / 7.75GiB
+$ docker compose down -v
+ Container teashop-db2 Stopping 
+ Container teashop-shop Stopping 
+ Container teashop-db2 Stopped 
+ Container teashop-db2 Removing 
+ Container teashop-db2 Removed 
+ Container teashop-db1 Stopping 
+ Container teashop-db1 Stopped 
+ Container teashop-db1 Removing 
+ Container teashop-db1 Removed 
+ Container teashop-shop Stopped 
+ Container teashop-shop Removing 
+ Container teashop-shop Removed 
+ Network teashop-inside Removing 
+ Network teashop-door Removing 
+ Network teashop-inside Removed 
+ Network teashop-door Removed 
+$ docker compose ps -a
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+
+## left behind: []

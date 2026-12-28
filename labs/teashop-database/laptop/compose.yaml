@@ -1,0 +1,62 @@
+name: teashop-database
+
+x-postgres: &postgres
+  image: postgres:18
+  environment: &login
+    POSTGRES_USER: teashop
+    POSTGRES_PASSWORD: practice-only
+    PGUSER: teashop               # so "psql" needs no option
+    PGPASSWORD: practice-only
+    PGDATABASE: teashop
+  healthcheck:
+    test: ["CMD", "pg_isready", "-h", "localhost"]
+    interval: 1s
+    retries: 60
+
+services:
+  db1:
+    <<: *postgres
+    container_name: teashop-db1
+    volumes:
+      - ./orders.sql:/docker-entrypoint-initdb.d/1.sql:ro
+      - ./let-db2-in.sh:/docker-entrypoint-initdb.d/2.sh:ro
+    networks:
+      inside:
+      door:
+        aliases: [teashop-db]     # the name that the shop knows
+        ipv4_address: 172.31.79.11
+
+  db2:
+    <<: *postgres
+    container_name: teashop-db2
+    user: postgres
+    entrypoint: ["bash", "/follow.sh"]
+    volumes:
+      - ./follow.sh:/follow.sh:ro
+    depends_on:
+      db1:
+        condition: service_healthy
+    networks:
+      inside:
+
+  shop:
+    build: .
+    image: teashop-shop:1
+    container_name: teashop-shop
+    environment:
+      PGHOST: teashop-db
+      PGUSER: teashop
+      PGPASSWORD: practice-only
+      PGDATABASE: teashop
+      PGCONNECT_TIMEOUT: 2
+    networks:
+      door:
+
+networks:
+  inside:
+    name: teashop-inside
+  door:
+    name: teashop-door
+    ipam:
+      config:
+        - subnet: 172.31.79.0/24

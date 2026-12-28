@@ -1,0 +1,33 @@
+cd laptop
+## db1 does not wait for db2
+./again.sh
+docker exec teashop-db1 psql -qc "ALTER SYSTEM SET synchronous_standby_names = '';" -c "SELECT pg_reload_conf();"
+docker network disconnect teashop-inside teashop-db2
+docker exec teashop-db1 psql -c "INSERT INTO orders VALUES (5004, 'Earl Grey');"
+docker kill teashop-db1
+docker exec teashop-db2 psql -c "SELECT pg_promote();"
+docker exec teashop-db2 psql -c "SELECT * FROM orders;"
+## db1 waits for db2
+./again.sh
+docker network disconnect teashop-inside teashop-db2
+docker exec teashop-db1 timeout 5 psql -c "INSERT INTO orders VALUES (5004, 'Earl Grey');"
+docker network connect teashop-inside teashop-db2
+~8
+docker exec teashop-db2 psql -c "SELECT * FROM orders;"
+## both take orders: db1 comes back after db2 was promoted
+./again.sh
+docker network disconnect teashop-inside teashop-db2
+docker exec teashop-db1 psql -qc "ALTER SYSTEM SET synchronous_standby_names = '';" -c "SELECT pg_reload_conf();"
+docker exec teashop-db2 psql -c "SELECT pg_promote();"
+docker exec teashop-db1 psql -c "INSERT INTO orders VALUES (5004, 'Sencha');"
+docker exec teashop-db2 psql -c "INSERT INTO orders VALUES (5004, 'Rooibos');"
+docker exec teashop-db1 psql -c "SELECT * FROM orders WHERE number = 5004;"
+docker exec teashop-db2 psql -c "SELECT * FROM orders WHERE number = 5004;"
+## what does one order cost: 4 seconds, three times, with and without the wait
+./again.sh
+docker exec teashop-db1 bash -c "echo 'INSERT INTO t DEFAULT VALUES;' > /tmp/i.sql; psql -qc 'CREATE TABLE t (n serial)'; for i in 1 2 3; do pgbench -n -f /tmp/i.sql -T 4 | grep 'latency average'; done"
+docker exec teashop-db1 psql -qc "ALTER SYSTEM SET synchronous_standby_names = '';" -c "SELECT pg_reload_conf();"
+docker exec teashop-db1 bash -c "for i in 1 2 3; do pgbench -n -f /tmp/i.sql -T 4 | grep 'latency average'; done"
+docker stats --no-stream --format '{{.Name}} {{.MemUsage}}' teashop-db1 teashop-db2 teashop-shop
+docker compose down -v
+docker compose ps -a

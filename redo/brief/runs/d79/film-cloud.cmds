@@ -1,0 +1,40 @@
+## steps 9, 10: a database from code
+./practice.sh
+source practice/env
+cd cloud
+terraform init
+terraform plan
+echo yes | terraform apply
+aws rds describe-db-instances --output table --query 'DBInstances[0].{Copies:BackupRetentionPeriod,TwoZones:MultiAZ,Protected:DeletionProtection,Window:PreferredMaintenanceWindow,Public:PubliclyAccessible,Version:EngineVersion}'
+aws rds describe-db-instances --query 'DBInstances[0].BackupRetentionPeriod'
+## step 14: a second zone
+perl -0pi -e 's/(  final_snapshot_identifier.*\n)/$1\n  multi_az                = true\n/' main.tf
+terraform plan
+echo yes | terraform apply
+## step 25: seven days
+perl -0pi -e 's/(  multi_az .*\n)/$1  backup_retention_period = 7\n/' main.tf
+terraform plan
+echo yes | terraform apply
+aws rds describe-db-instances --query 'DBInstances[0].BackupRetentionPeriod'
+## step 26: a new database beside the old one
+aws rds restore-db-instance-to-point-in-time --source-db-instance-identifier teashop --target-db-instance-identifier teashop-back --restore-time 2026-12-28T14:29:59Z --query DBInstance.Endpoint.Address
+aws rds describe-db-instances --output text --query 'DBInstances[].Endpoint.Address'
+aws rds describe-db-instances --output text --query 'DBInstances[].[DBInstanceIdentifier,BackupRetentionPeriod,DeletionProtection,MultiAZ]'
+## moto gives the restored database the same inner number as the old one, and then terraform finds two. So it goes away before the next apply
+aws rds delete-db-instance --db-instance-identifier teashop-back --skip-final-snapshot --query DBInstance.DBInstanceStatus
+## step 27: deletion protection
+perl -0pi -e 's/(  backup_retention_period .*\n)/$1  deletion_protection     = true\n/' main.tf
+echo yes | terraform apply
+aws rds delete-db-instance --db-instance-identifier teashop --skip-final-snapshot
+echo yes | terraform destroy
+## step 28: the window
+aws rds describe-db-instances --query 'DBInstances[0].PreferredMaintenanceWindow'
+perl -0pi -e 's/(  deletion_protection .*\n)/$1  maintenance_window      = "mon:03:00-mon:03:30"\n/' main.tf
+terraform plan
+echo yes | terraform apply
+## the AWS command with no days
+aws rds create-db-instance --db-instance-identifier try --engine postgres --db-instance-class db.t4g.small --allocated-storage 20 --master-username teashop --manage-master-user-password --query 'DBInstance.[BackupRetentionPeriod,DeletionProtection]' --output text
+## the end
+cat main.tf
+diff main.tf later/main.tf
+aws rds delete-db-instance --db-instance-identifier try --skip-final-snapshot --query DBInstance.DBInstanceStatus

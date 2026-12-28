@@ -1,0 +1,67 @@
+Docker 29.5.3, 12 processors
+$ cd laptop
+
+
+## three missing answers, and a pause of two seconds
+$ ./again.sh
+db1 takes orders, db2 follows
+$ ./takeover.sh > t3.log 2>&1 & sleep 12; kill $!; cat t3.log      [in a second terminal]
+$ docker pause teashop-db1; sleep 2; docker unpause teashop-db1
+teashop-db1
+teashop-db1
+[the second terminal]
+10:47:39 I ask db1 each second
+10:47:43 db1 gives no answer (1)
+bash: line 1: 74911 Terminated: 15          ./takeover.sh > t3.log 2>&1
+
+## one missing answer
+$ perl -pi -e 's/"\$missing" = 3/"\$missing" = 1/' takeover.sh
+
+$ grep -n '"\$missing" = 1' takeover.sh
+17:  [ "$missing" = 1 ] && break
+20:[ "$missing" = 1 ] || { say "db1 was good for all this time"; exit 0; }
+$ ./try.sh dead
+db1 takes orders, db2 follows
+--- the shop
+connected: teashop-db is 172.31.79.11
+order 5027: consuming input failed: server closed the connection unexpectedly
+connected: teashop-db is 172.31.79.12
+92 orders sent, 0 lost, 92 new rows in the table
+the longest wait of an order: 1.0 s
+--- the watcher
+10:47:56 I ask db1 each second
+10:48:02 db1 gives no answer (1)
+10:48:02 db1 is off
+10:48:02 db2 takes orders
+10:48:02 the name teashop-db leads to db2
+$ ./try.sh dead
+db1 takes orders, db2 follows
+--- the shop
+connected: teashop-db is 172.31.79.11
+order 5028: consuming input failed: server closed the connection unexpectedly
+connected: teashop-db is 172.31.79.12
+92 orders sent, 0 lost, 92 new rows in the table
+the longest wait of an order: 1.0 s
+--- the watcher
+10:48:22 I ask db1 each second
+10:48:28 db1 gives no answer (1)
+10:48:28 db1 is off
+10:48:28 db2 takes orders
+10:48:28 the name teashop-db leads to db2
+
+## one missing answer, and a pause of two seconds
+$ ./again.sh
+db1 takes orders, db2 follows
+$ ./takeover.sh      [in a second terminal]
+$ docker pause teashop-db1; sleep 2; docker unpause teashop-db1
+teashop-db1
+Error response from daemon: Container f613251ec47a146348212fc58abf0adaa283d9434ba6095d286abca2b4c9e78c is not paused
+[exit 1]
+[the second terminal]
+10:48:48 I ask db1 each second
+10:48:52 db1 gives no answer (1)
+10:48:53 db1 is off
+10:48:53 db2 takes orders
+10:48:53 the name teashop-db leads to db2
+
+## left behind: []

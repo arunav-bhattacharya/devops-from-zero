@@ -1,0 +1,192 @@
+Docker 29.5.2, 10 processors
+$ cd laptop
+
+
+## five times: db1 dies, the shop opens a new connection
+$ ./try.sh dead
+db1 takes orders, db2 follows
+--- the shop
+connected: teashop-db is 172.31.79.11
+order 5005: consuming input failed: server closed the connection unexpectedly
+connected: teashop-db is 172.31.79.12
+2 orders sent, 0 lost, 2 new rows in the table
+the longest wait of an order: 25.7 s
+--- the watcher
+10:52:58 I ask db1 each second
+10:53:03 db1 gives no answer (1)
+10:53:15 db1 gives no answer (2)
+10:53:21 db1 gives no answer (3)
+10:53:24 db1 is off
+10:53:27 db2 takes orders
+10:53:29 the name teashop-db leads to db2
+$ ./try.sh dead
+db1 takes orders, db2 follows
+--- the shop
+connected: teashop-db is 172.31.79.11
+order 5023: consuming input failed: server closed the connection unexpectedly
+connected: teashop-db is 172.31.79.12
+41 orders sent, 0 lost, 41 new rows in the table
+the longest wait of an order: 9.7 s
+--- the watcher
+10:55:49 I ask db1 each second
+10:55:55 db1 gives no answer (1)
+10:55:59 db1 gives no answer (2)
+10:56:02 db1 gives no answer (3)
+10:56:02 db1 is off
+10:56:03 db2 takes orders
+10:56:05 the name teashop-db leads to db2
+$ ./try.sh dead
+db1 takes orders, db2 follows
+--- the shop
+connected: teashop-db is 172.31.79.11
+order 5021: consuming input failed: server closed the connection unexpectedly
+connected: teashop-db is 172.31.79.12
+18 orders sent, 0 lost, 18 new rows in the table
+the longest wait of an order: 16.1 s
+--- the watcher
+10:57:09 I ask db1 each second
+10:57:17 db1 gives no answer (1)
+10:57:19 db1 gives no answer (2)
+10:57:23 db1 gives no answer (3)
+10:57:24 db1 is off
+10:57:29 db2 takes orders
+10:57:31 the name teashop-db leads to db2
+$ ./try.sh dead
+db1 takes orders, db2 follows
+--- the shop
+connected: teashop-db is 172.31.79.11
+order 5022: consuming input failed: server closed the connection unexpectedly
+connected: teashop-db is 172.31.79.12
+55 orders sent, 0 lost, 55 new rows in the table
+the longest wait of an order: 7.8 s
+--- the watcher
+10:58:56 I ask db1 each second
+10:59:02 db1 gives no answer (1)
+10:59:05 db1 gives no answer (2)
+10:59:07 db1 gives no answer (3)
+10:59:07 db1 is off
+10:59:08 db2 takes orders
+10:59:08 the name teashop-db leads to db2
+$ ./try.sh dead
+db1 takes orders, db2 follows
+--- the shop
+connected: teashop-db is 172.31.79.11
+order 5006: terminating connection due to unexpected postmaster exit
+connected: teashop-db is 172.31.79.12
+40 orders sent, 0 lost, 40 new rows in the table
+the longest wait of an order: 4.6 s
+--- the watcher
+11:00:03 I ask db1 each second
+11:00:07 db1 gives no answer (1)
+11:00:08 db1 gives no answer (2)
+11:00:09 db1 gives no answer (3)
+11:00:09 db1 is off
+11:00:10 db2 takes orders
+11:00:10 the name teashop-db leads to db2
+
+## three times: the worst moment
+$ ./try.sh worst
+db1 takes orders, db2 follows
+--- the shop
+connected: teashop-db is 172.31.79.11
+order 5019: consuming input failed: server closed the connection unexpectedly
+the shop still waits after 40 seconds, so I stop it
+--- the watcher
+11:02:00 I ask db1 each second
+11:02:15 db1 gives no answer (1)
+11:02:17 db1 gives no answer (2)
+11:02:19 db1 gives no answer (3)
+11:02:25 db1 is off
+11:02:40 db2 takes orders
+11:02:42 the name teashop-db leads to db2
+$ ./try.sh worst
+db1 takes orders, db2 follows
+--- the shop
+connected: teashop-db is 172.31.79.11
+order 5004: consuming input failed: server closed the connection unexpectedly
+connected: teashop-db is 172.31.79.12
+order 5004 was there already
+1 orders sent, 0 lost, 1 new rows in the table
+the longest wait of an order: 25.8 s
+the shop still waits after 40 seconds, so I stop it
+--- the watcher
+11:04:17 I ask db1 each second
+11:04:28 db1 gives no answer (1)
+11:04:30 db1 gives no answer (2)
+11:04:34 db1 gives no answer (3)
+11:04:34 db1 is off
+11:04:42 db2 takes orders
+11:04:51 the name teashop-db leads to db2
+$ ./try.sh worst
+db1 takes orders, db2 follows
+--- the shop
+Traceback (most recent call last):
+  File "/app/shop.py", line 36, in <module>
+    db = connect()
+  File "/app/shop.py", line 27, in connect
+    db = psycopg.connect(autocommit=True, **LIMIT)
+  File "/usr/local/lib/python3.13/site-packages/psycopg/connection.py", line 101, in connect
+    attempts = conninfo_attempts(params)
+  File "/usr/local/lib/python3.13/site-packages/psycopg/_conninfo_attempts.py", line 55, in conninfo_attempts
+    raise last_exc
+psycopg.OperationalError: failed to resolve host None: [Errno -2] Name or service not known
+--- the watcher
+11:08:09 I ask db1 each second
+11:08:11 db1 gives no answer (1)
+11:08:13 db1 gives no answer (2)
+11:08:20 db1 gives no answer (3)
+11:08:21 db1 is off
+11:08:22 db2 takes orders
+11:08:23 the name teashop-db leads to db2
+
+## three times: silence
+$ ./try.sh silent
+db1 takes orders, db2 follows
+--- the shop
+connected: teashop-db is 172.31.79.11
+order 5023: consuming input failed: could not receive data from server: Connection timed out
+connected: teashop-db is 172.31.79.12
+60 orders sent, 0 lost, 60 new rows in the table
+the longest wait of an order: 6.0 s
+--- the watcher
+11:09:35 I ask db1 each second
+11:09:40 db1 gives no answer (1)
+11:09:42 db1 gives no answer (2)
+11:09:43 db1 gives no answer (3)
+11:09:43 db1 is off
+11:09:44 db2 takes orders
+11:09:44 the name teashop-db leads to db2
+$ ./try.sh silent
+db1 takes orders, db2 follows
+--- the shop
+connected: teashop-db is 172.31.79.11
+order 5022: consuming input failed: could not receive data from server: Connection timed out
+connected: teashop-db is 172.31.79.12
+57 orders sent, 0 lost, 57 new rows in the table
+the longest wait of an order: 6.7 s
+--- the watcher
+11:10:40 I ask db1 each second
+11:10:45 db1 gives no answer (1)
+11:10:47 db1 gives no answer (2)
+11:10:49 db1 gives no answer (3)
+11:10:50 db1 is off
+11:10:51 db2 takes orders
+11:10:51 the name teashop-db leads to db2
+$ ./try.sh silent
+db1 takes orders, db2 follows
+--- the shop
+connected: teashop-db is 172.31.79.11
+order 5021: consuming input failed: could not receive data from server: Connection timed out
+connected: teashop-db is 172.31.79.12
+40 orders sent, 0 lost, 40 new rows in the table
+the longest wait of an order: 10.9 s
+--- the watcher
+11:11:53 I ask db1 each second
+11:11:59 db1 gives no answer (1)
+11:12:00 db1 gives no answer (2)
+11:12:02 db1 gives no answer (3)
+11:12:06 db1 is off
+11:12:07 db2 takes orders
+11:12:09 the name teashop-db leads to db2
+
+## left behind: []

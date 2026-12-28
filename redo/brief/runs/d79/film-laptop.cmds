@@ -1,0 +1,41 @@
+cd laptop
+## step 11: two containers, db2 follows
+docker compose up -d --build --wait
+docker exec teashop-db1 psql -c "SELECT application_name, state, sync_state FROM pg_stat_replication;"
+docker exec teashop-shop getent hosts teashop-db
+docker exec teashop-db1 psql -c "INSERT INTO orders VALUES (5004, 'Earl Grey');"
+docker exec teashop-db2 psql -c "SELECT * FROM orders;"
+## step 13: db2 takes no orders
+docker exec teashop-db2 psql -c "INSERT INTO orders VALUES (5005, 'Assam');"
+## step 16: by hand
+docker kill teashop-db1
+docker exec teashop-db2 psql -c "SELECT pg_promote();"
+docker exec teashop-db2 psql -c "INSERT INTO orders VALUES (5005, 'Assam');"
+## step 17: the name
+docker exec teashop-shop getent hosts teashop-db
+docker network connect --alias teashop-db --ip 172.31.79.12 teashop-door teashop-db2
+docker exec teashop-shop getent hosts teashop-db
+## steps 18, 19: the watcher, and a shop that keeps its connection
+./again.sh
+& ./takeover.sh
+~2
+(sleep 5; docker kill teashop-db1) > /dev/null & docker exec teashop-shop python shop.py 20 --keep
+=
+## step 20: a new connection
+./again.sh
+& ./takeover.sh
+~2
+(sleep 5; docker kill teashop-db1) > /dev/null & docker exec teashop-shop python shop.py 20
+=
+## step 21: db1 loses its network, no limit
+./try.sh silent --no-limit
+## step 21: db1 loses its network, with a limit
+./try.sh silent
+## step 22: the answer is lost
+./try.sh worst
+## step 22: the same with a new number
+./try.sh worst --new-number
+## step 24: the wrong command
+./again.sh
+docker exec teashop-db1 psql -c "DELETE FROM orders;"
+docker exec teashop-db2 psql -c "SELECT count(*) FROM orders;"
