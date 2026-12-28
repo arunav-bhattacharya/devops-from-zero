@@ -1,0 +1,16 @@
+// signs on the things that the voice explains, made from signs.txt by cv.py DIR signs
+KIT.cues = {"2": [[5, "later", "good", "Up 1 second", 0], [6, "dies", "bad", "The shop is gone", 0], [6, "dies#2", "bad", "The rule is gone", 0]],
+ "3": [[4, "die", "bad", "All three are gone", 0], [5, "server", "good", "One server for each copy", 0]],
+ "4": [[4, "four", "bad", "At noon", 0], [4, "nobody", "bad", "Nobody brings new ones", 0], [5, "always", "good", "Always six cartons", 0]],
+ "5": [[5, "full", "good", "No new order, and always full", 0]],
+ "10": [[2, "hand", "bad", "Sam must choose, each time", 0]],
+ "11": [[6, "dies", "bad", "This node is dead", 0], [6, "other", "good", "This node continues", 0]],
+ "12": [[5, "dead", "bad", "This node is dead", 0], [5, "not", "good", "The shop still answers", 0], [6, "new", "good", "New Pods, new names", 0]],
+ "14": [[6, "same", "good", "The same Pod, the same node", 0], [7, "only", "bad", "Only a server", 0]],
+ "15": [[7, "nothing", "bad", "No repairs", 0], [7, "shop", "good", "The shop stays open", 0]],
+ "16": [[3, "no", "bad", "0 run", 0], [4, "no", "bad", "no node", 0], [7, "ready", "good", "3 run", 0]],
+ "17": [[4, "not", "bad", "No image yet", 0], [5, "registry", "good", "No registry needed", 0], [7, "ready", "bad", "Created, not ready", 0], [8, "ready", "good", "Three are ready", 0]],
+ "18": [[4, "pod#2", "good", "A new Pod", 0], [5, "change", "good", "Change the plan: replicas 2", 0]],
+ "19": [[2, "no", "bad", "Most requests get no answer", 0], [3, "marked", "bad", "NotReady", 0], [3, "all", "good", "All requests go to the third copy", 0], [5, "ready", "good", "Three copies ready", 0], [6, "less", "good", "Closed for less than 1 minute, not 40", 0]],
+ "20": [[1, "work", "look", "A cluster is work", 0], [3, "rule", "good", "One server, with Docker", 0], [5, "hides", "good", "A container service of a cloud", 0], [7, "right", "good", "=Kubernetes", 0]],
+ "22": [[2, "keeps", "good", "The shop is open", 0], [5, "it", "good", "The plan is true again", 0]]};

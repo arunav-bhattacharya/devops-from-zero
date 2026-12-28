@@ -1,0 +1,464 @@
+{
+ "slug": "d38-concept",
+ "lesson": "d38",
+ "title": "Why Kubernetes",
+ "claim": "You write one time what must run. Kubernetes compares this plan with the facts again and again, and it repairs the difference.",
+ "idea": "Sam looks after an online bookshop on one server. At three in the morning the server dies, and nothing starts the shop on the second server. A start command acts one time. A supermarket shows the cure one time, in steps 3 and 4: a plan on the milk shelf, and a worker who compares it with the shelf again and again. After that, the story is only the work of Sam: a real cluster on his laptop, one deleted copy, one stopped server.",
+ "map": [
+  [
+   "The desired state: three copies",
+   "The plan on the shelf: six cartons"
+  ],
+  [
+   "The actual state: the copies that run",
+   "The cartons on the shelf"
+  ],
+  [
+   "The controller",
+   "The worker, who compares the two again and again"
+  ],
+  [
+   "A new Pod in place of a lost one",
+   "A new carton from the cold store"
+  ]
+ ],
+ "limits": [
+  "In the supermarket, an empty place is normal, because customers buy milk. In a cluster, a lost copy is a fault. The mechanism is the same: compare and repair.",
+  "The scheduler, the kubelet, the API server and etcd have no partner in the supermarket. Steps 7 to 16 show them with the signs that the industry knows.",
+  "The start of the night, the forty minutes, the forty apps and the twenty servers are examples. The terminal lines and the times of steps 2, 8 and 17 to 19 come from real runs on a laptop with kind (redo/brief/runs/d38b), and the build of step 8 is real too (image.log). A small web server, nginx, stands in for the shop."
+ ],
+ "poster": "1.96",
+ "fine": [
+  "morning",
+  "evening",
+  "nothing",
+  "running"
+ ],
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   4,
+   5
+  ],
+  "back": [
+   6
+  ],
+  "job": [
+   16,
+   19
+  ],
+  "where": [
+   2,
+   3,
+   6,
+   8,
+   17,
+   20
+  ],
+  "when": [
+   20
+  ],
+  "dos": [
+   21
+  ],
+  "hard": {
+   "a plan is not a command": [
+    4,
+    5,
+    6
+   ],
+   "who does what in a cluster": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "created does not mean that it runs": [
+    16,
+    17
+   ],
+   "a dead server is replaced late": [
+    19
+   ],
+   "a server and a container": [
+    2,
+    3
+   ],
+   "an image, and Docker": [
+    7,
+    8,
+    9
+   ]
+  }
+ },
+ "steps": [
+  {
+   "title": "The shop that nobody started",
+   "picture": "Sam at his kitchen table at night, the pager app on his phone, and behind the scene a rack with two servers. The shop is in the upper server. The server goes dark, and the lower server has a free place that stays empty. At the title the shop stands in the lower server, in green, and the unit on top says: plan and facts are equal.",
+   "open": {
+    "problem": "A server dies in the night, a second one is free, and nothing starts the shop there, because a start command acts only one time.",
+    "topic": "Kubernetes",
+    "promise": "You see its loop, its parts, and when you need it."
+   },
+   "lines": [
+    "In the evening, you start your online bookshop on a server, and all is well.",
+    "At three in the morning, an alarm wakes you: the server is dead, and the shop with it.",
+    "A second server is free, but nothing starts the shop there.",
+    "You get up and start it by hand, and the shop is closed for forty minutes.",
+    "Your start command acted one time, and then nothing checked that the shop still ran.",
+    "Kubernetes runs your apps on many servers: you write what must run, and it keeps this true.",
+    "In this video, you see its loop, its parts, and when you need it."
+   ]
+  },
+  {
+   "title": "One command, one time",
+   "picture": "Sam and his terminal at the left. At the right the server web-1, a metal box, with the bookshop in it as one container. The rule starts the container again. Then the server dies, and the rule with it.",
+   "lines": [
+    "This was the night of Sam, an engineer who looks after an online bookshop.",
+    "The shop runs on a server: a computer that is always on.",
+    "On the server, the shop runs in a container: a program, packed with all that it needs.",
+    "One Docker command starts the container, with a rule: when the program stops, start it again.",
+    "Sam tests the rule. The program stops, and seconds later it runs again.",
+    "But the rule lives on this one server. When the server dies, the rule dies too."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.5,
+    "5": 0.3
+   }
+  },
+  {
+   "title": "The company grows",
+   "picture": "One server with one container, each with its name. More copies come into it, then each copy moves to a server of its own. A second app comes. Then the picture gets smaller, and the three servers become twenty, with 120 containers.",
+   "lines": [
+    "Now watch how the company grows. The metal box is a server.",
+    "The blue box in it is a container: one running copy of one app.",
+    "The bookshop gets more customers, so Sam starts two more copies of it.",
+    "But when all copies stand on one server, they die together.",
+    "So each copy gets a server of its own.",
+    "Then a second app comes, for the payments. It needs three copies too.",
+    "And so it goes on: forty small apps, with three copies of each.",
+    "These are one hundred and twenty containers, on twenty servers.",
+    "Each of them can stop at three in the morning. Who looks after them all?"
+   ],
+   "more": {
+    "1": 0.5,
+    "2": 0.7,
+    "4": 0.5,
+    "5": 0.6,
+    "6": 0.5,
+    "7": 0.8,
+    "8": 0.6
+   }
+  },
+  {
+   "title": "A shelf that must stay full",
+   "beat": "MAP",
+   "shows": "Supermarket",
+   "picture": "A supermarket in soft 3D: the milk shelf with six places, the manager and a worker. The worker puts six cartons there. Two cartons go. Then the manager puts the plan on the shelf: always 6.",
+   "lines": [
+    "A supermarket has a similar problem with its milk shelf.",
+    "In the morning, the manager tells a worker: put six cartons on the shelf.",
+    "The worker does it, and the job is complete.",
+    "Customers buy milk. At noon, four cartons are left, and nobody brings new ones.",
+    "So the manager changes the job. She puts a plan on the shelf: always six cartons."
+   ]
+  },
+  {
+   "title": "Look, compare, repair",
+   "beat": "SHOW",
+   "shows": "Supermarket",
+   "picture": "The same shelf with its plan. The worker walks to it. Two numbers beside it: plan 6, shelf 4. Two new cartons come from the cold store. The numbers are equal, with a green tick. Then one more round.",
+   "lines": [
+    "Now the worker walks past the shelf again and again.",
+    "The worker reads the plan and counts the cartons: the plan says six, and four are there.",
+    "So the worker brings two new cartons from the cold store.",
+    "The worker does not ask who took the old ones. The number is right again.",
+    "Nobody gives a new order, and the shelf stays full all day."
+   ]
+  },
+  {
+   "title": "The same loop in Kubernetes",
+   "picture": "At the left the file web.yaml in the editor, with replicas: 3. In the middle the loop: read the plan, count, compare. At the right the copies that run. One copy goes, and a new one comes.",
+   "lines": [
+    "Kubernetes works like this shelf.",
+    "Sam writes his plan in a file: three copies of the shop.",
+    "This is the desired state: what must be true.",
+    "The copies that run now are the actual state.",
+    "A small program compares the two, like the worker. It is called a controller.",
+    "The plan says three, and two copies run, so it asks for one new copy.",
+    "Then it compares again, and this loop does not end."
+   ]
+  },
+  {
+   "title": "What is an image?",
+   "picture": "The last line of the plan, and the container that comes from it. The program, its files and its settings go into one packed file: the image. It goes to a store, the registry, beside the images of other apps. A server gets it and starts a container from it. Then more containers start from the same image.",
+   "lines": [
+    "Look at the last line of the plan: image. Each container comes from an image.",
+    "An image is a file with your app and all that it needs, packed one time.",
+    "It waits in a store for images, until a server needs it. This store is called a registry.",
+    "The server gets the image, and starts a container from it.",
+    "One image can start many containers, and each one starts in the same way.",
+    "So the image is the packed file, and the container is its running copy."
+   ],
+   "more": {
+    "1": 0.7,
+    "2": 0.7,
+    "3": 0.7,
+    "4": 0.4,
+    "5": 0.6
+   }
+  },
+  {
+   "title": "How do you make an image?",
+   "picture": "Sam's two files: the page of the shop and the Dockerfile with two lines. The base comes as a stack of seven layers, and the page lies on top as one new layer. The terminal shows docker build. Then Sam changes the page, and only the top layer is new. At the end docker tag writes the address of the registry in front of the name, and docker push sends the image there.",
+   "lines": [
+    "How does Sam make an image? He needs two files: the page of the shop, and a list of steps.",
+    "The list has the name Dockerfile, and here it has only two lines.",
+    "The first line takes a finished image with a web server in it. This is the base.",
+    "The second line copies the page of the shop onto the base.",
+    "Then one command, docker build, reads the two lines and makes the image.",
+    "An image is a stack of layers. Seven come from the base, and one is new: the page of Sam.",
+    "When Sam changes the page, Docker makes only this one layer again. The other seven stay.",
+    "Now the image goes to the registry, with two commands.",
+    "First, docker tag puts the address of the registry into the name of the image.",
+    "Then docker push sends the image to this address."
+   ],
+   "more": {
+    "1": 0.6,
+    "2": 0.4,
+    "3": 0.6,
+    "4": 0.5,
+    "5": 0.8,
+    "6": 0.8,
+    "7": 0.7,
+    "8": 0.5,
+    "9": 0.8
+   }
+  },
+  {
+   "title": "Where does Docker fit in?",
+   "picture": "Three places beside each other. At the left the laptop of Sam with Docker, which makes the image and runs a container. In the middle the registry. At the right the servers of Kubernetes with containerd. The image goes from the left to the right. Below: pack, store, run.",
+   "lines": [
+    "So where does Docker fit in? Docker is a tool for one computer, and it has two jobs.",
+    "First, it makes images. Second, it runs containers from them, here on the laptop of Sam.",
+    "Kubernetes does not make images. It runs containers, on many servers.",
+    "These servers do not need Docker. A smaller program, containerd, starts the containers there.",
+    "Docker and containerd use the same form of image, so the image of Sam runs in both places.",
+    "In short: Docker packs, the registry stores, and Kubernetes runs."
+   ],
+   "more": {
+    "1": 0.5,
+    "2": 0.6,
+    "3": 0.5,
+    "4": 0.7,
+    "5": 0.8
+   }
+  },
+  {
+   "title": "What is a cluster?",
+   "picture": "Three servers that stand alone. Sam must choose one for each copy. Then a frame closes around them: the cluster. Sam gives his plan to it, and the copies find their servers alone. Then the big picture comes: the full cluster, with places that are still free.",
+   "lines": [
+    "Sam has many servers now. Each one stands alone, and knows nothing about the others.",
+    "So Sam must choose a server for each copy, by hand.",
+    "Kubernetes joins the servers into one group. This group is a cluster.",
+    "Now Sam gives his plan to the cluster, and the cluster chooses the servers.",
+    "So a cluster works like one large computer, made of many small ones.",
+    "This is the big picture. Now we go into it, one part after the other."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.8,
+    "4": 0.5,
+    "5": 0.4
+   }
+  },
+  {
+   "title": "What is a node?",
+   "picture": "The big picture. The camera goes near to one server, the node. Copies fill it, and its bars fill too. Then the camera goes back out: the next copy goes to the second node. The first node dies, and the second one continues.",
+   "lines": [
+    "Go near to one of the servers. In a cluster, a server has a new name: node.",
+    "A node is one computer: your own machine, or a rented one in a cloud.",
+    "It gives your apps three things: a processor, memory and a network.",
+    "Each copy takes a part of them, until the node is full.",
+    "So we go back out: the next copy goes to the second node.",
+    "And when one node dies, the other nodes continue."
+   ],
+   "more": {
+    "1": 0.8,
+    "2": 0.5,
+    "3": 0.7,
+    "4": 0.4,
+    "5": 0.6
+   }
+  },
+  {
+   "title": "What is a Pod?",
+   "picture": "The big picture. The camera goes into a node, then into a Pod, then into the container, to the app. Then it goes all the way back out: three Pods on two nodes. One node dies, and new Pods with new names come.",
+   "lines": [
+    "Now go into a node again. This small box is a Pod.",
+    "A Pod is a thin box around your container, with a name and a network address of its own.",
+    "Go in once more: in the Pod is the container, and in the container is your app.",
+    "Now all the way back out. One Pod is one copy of your app, so three copies are three Pods.",
+    "Kubernetes tries to put them on different nodes, so one dead node does not take them all.",
+    "A Pod is easy to replace. When one is lost, a new one comes, with a new name."
+   ],
+   "more": {
+    "1": 0.8,
+    "2": 0.9,
+    "3": 0.9,
+    "4": 0.5,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "What is the control plane?",
+   "picture": "The big picture. The camera goes to the control plane. The control plane as a group of four cards around the API server. Each card comes with its name, what it is, and its job. At the end the lines go only to the API server.",
+   "lines": [
+    "One part of the cluster makes the decisions: the control plane. It has four main programs.",
+    "The API server is the door. Each command and each question goes through it.",
+    "Behind the door is etcd, the database that keeps the plan.",
+    "The controllers compare the plan with the facts.",
+    "The scheduler picks a node with free space for each new Pod.",
+    "The scheduler and the controllers do not call each other. They talk only to the API server."
+   ],
+   "more": {
+    "1": 0.6,
+    "2": 0.5,
+    "3": 0.5,
+    "4": 0.5,
+    "5": 0.4
+   }
+  },
+  {
+   "title": "What is the kubelet?",
+   "picture": "The big picture. The camera goes to one node. One node, large, with the kubelet and two Pods. The kubelet asks the API server, gets the image, starts the container and reports back. Then the program in one Pod stops and starts again. At the end the node has no kubelet, and it is only a server.",
+   "lines": [
+    "The control plane decides. But who does the work on a node? The kubelet.",
+    "The kubelet is a small program. One runs on each node, and it talks to the control plane.",
+    "It asks the API server: which Pods are for my node?",
+    "Then it tells containerd to get the image, and containerd starts the container.",
+    "It also reports what runs, and so the API server knows the facts.",
+    "When only the program in a Pod stops, the kubelet starts it again, on the same node.",
+    "Without a kubelet, a server is only a server. The cluster cannot use it."
+   ],
+   "more": {
+    "1": 0.5,
+    "2": 0.7,
+    "3": 0.5,
+    "4": 0.5,
+    "5": 0.4,
+    "6": 0.4
+   }
+  },
+  {
+   "title": "The full cluster in one picture",
+   "picture": "One map of the cluster in three parts. At the left Sam with his command, in the middle the control plane with its four programs, at the right two nodes with their kubelet and their Pods. The way of the customers goes below the control plane, to a Pod.",
+   "lines": [
+    "This is the full cluster in one picture. It has three parts: ask, decide, work.",
+    "You ask, at the left. Your command goes to the API server, the one door.",
+    "The control plane decides, in the middle. etcd keeps the plan, and the controllers compare.",
+    "The scheduler picks a node for each new Pod.",
+    "The nodes work, at the right. The kubelet gets the image and starts the containers.",
+    "Your customers use a different way: network rules on the nodes send their requests to a Pod.",
+    "So when the control plane stops, nothing is repaired, but the shop stays open."
+   ]
+  },
+  {
+   "title": "Created does not mean that it runs",
+   "picture": "Sam’s command at the left, the API server in the middle with a table of the Pods: name, node, state. The table fills step by step. At the right the two nodes with the containers.",
+   "lines": [
+    "Follow one request. Sam asks for three copies of the shop.",
+    "The API server stores the plan, and answers: created.",
+    "At this moment, no copy runs. Only the plan is there.",
+    "A controller reads three, counts zero, and adds three Pods. They have no node.",
+    "The scheduler picks a node for each Pod, and writes the name of the node there.",
+    "The kubelets see their Pods, and start the containers.",
+    "They report back, and now three copies are ready."
+   ]
+  },
+  {
+   "title": "Sam tries it on his laptop",
+   "picture": "The black terminal with the real output: kind makes the cluster, kind load copies the image from Docker into each of the three nodes, kubectl asks for three copies, the first look shows none ready, the second look shows three ready.",
+   "lines": [
+    "Sam tries this on his laptop first, because it costs nothing.",
+    "A free tool, kind, makes a small cluster in Docker: one control plane and two nodes for apps.",
+    "On his laptop, each node is a container that plays a server.",
+    "But the nodes do not have the image of Sam yet.",
+    "The command kind load copies it into each node, so this test needs no registry.",
+    "The command kubectl talks to the cluster. This time it has the plan: three copies.",
+    "The answer comes at once: created. He looks, and no copy is ready.",
+    "One second later he looks again, and all three are ready."
+   ],
+   "more": {
+    "5": 0.7
+   }
+  },
+  {
+   "title": "He deletes one copy",
+   "picture": "The terminal with the real output of the delete, and at the right the count: plan 3, ready 2, then ready 3. The new name is marked.",
+   "lines": [
+    "Now Sam tests the promise, and deletes one Pod by hand.",
+    "The plan still says three, but only two copies run.",
+    "The controller sees the difference, and in less than one second, three are ready again.",
+    "One Pod has a new name: Kubernetes did not repair the old Pod, it made a new one.",
+    "So the loop replaces what you delete. For two copies, change the number in the plan."
+   ]
+  },
+  {
+   "title": "He stops one server",
+   "picture": "The two trays of glass. One goes dark, with two Pods in it. A line of time under them: the stop, the mark NotReady, the wait of five minutes, three copies again.",
+   "lines": [
+    "Now the hard test: Sam stops one node, and two of the three copies are on it.",
+    "At first Kubernetes does not know it, and most requests get no answer.",
+    "In less than one minute, the node is marked not ready, and all requests go to the third copy.",
+    "Then Kubernetes waits five minutes, because a silent server can come back.",
+    "After almost six minutes, three copies are ready again, all on the other node.",
+    "The shop lost less than one minute, not forty, and nobody got up."
+   ]
+  },
+  {
+   "title": "Do you need Kubernetes?",
+   "picture": "Three questions from top to bottom, and what to use for each one at the right.",
+   "lines": [
+    "A cluster is also work: somebody must learn it and update it. So ask three questions.",
+    "Do you have one small app, and is it fine when it is closed for an hour?",
+    "Then one server and the restart rule of Docker are enough.",
+    "Do you need copies on more servers, but nobody can look after a cluster?",
+    "Then use a container service of a cloud, because it hides the servers from you.",
+    "Do you have many apps, many servers, and a team for them?",
+    "Then Kubernetes is right, and a cloud can run the control plane for you."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns: three things to do, three things not to do, each with its reason.",
+   "lines": [
+    "Some rules help you from the first cluster on.",
+    "Keep the plan in a file in Git, because then you see who changed it, and when.",
+    "Run at least two copies on different nodes, because a replacement needs minutes.",
+    "Look at the nodes too, because a Pod on a dead node can still show the state running.",
+    "Do not repair a Pod by hand, because its replacement does not have your repair.",
+    "Do not delete a Pod to remove an app, because the loop makes a new one. Delete the plan.",
+    "And do not start with a large cluster. Start with one app on your laptop."
+   ]
+  },
+  {
+   "title": "The night again, and your turn",
+   "picture": "The two trays of glass with the plan and the count, the controller, the scheduler and the kubelet around them. Under it: two steps for the viewer.",
+   "lines": [
+    "Look at the night one more time, now with Kubernetes.",
+    "A server dies, but a copy on another server keeps the shop open.",
+    "After some minutes, the controller asks for new copies, and the scheduler picks a good node.",
+    "The kubelet starts them there, and Sam sleeps.",
+    "You do not tell Kubernetes each step. You tell it what must stay true.",
+    "Now take one app that you know, and write its plan: what must run, and how many copies.",
+    "Then make a cluster with kind, delete one Pod, and see how the loop makes a new one."
+   ]
+  }
+ ]
+}
