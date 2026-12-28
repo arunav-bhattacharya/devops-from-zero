@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 54, scenes 53, check 52.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 56, scenes 53, check 52.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -59,9 +59,9 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d40 New versions with a Deployment | ready | ready | ready |  |
 | d41 A fixed name with a Service | ready | ready | ready |  |
 | d42 Settings: ConfigMap and Secret | ready | ready | ready |  |
-| d43 Health, limits and more copies | in work |  |  |  |
-| d44 One door for all apps |  |  |  |  |
-| d45 Helm and Kustomize |  |  |  |  |
+| d43 Health, limits and more copies | ready | in work |  |  |
+| d44 One door for all apps | in work |  |  |  |
+| d45 Helm and Kustomize | in work |  |  |  |
 | d46 Find the fault in Kubernetes |  |  |  |  |
 | d78 Update a cluster that is in use |  |  |  |  |
 | **GitOps with Argo CD** | | | | |
@@ -89,7 +89,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | **Run a live system** | | | | |
 | d76 Release to a few customers first | in work |  |  |  |
 | d75 Change a database with no pause | in work |  |  |  |
-| d77 Load tests before the big day |  |  |  |  |
+| d77 Load tests before the big day | in work |  |  |  |
 | d74 Backup, and the way back | in work |  |  |  |
 | d73 The first 30 minutes of an incident |  |  |  |  |
 | **The cloud in daily work** | | | | |
@@ -99,7 +99,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d82 Machines that come and go |  |  |  |  |
 | d83 Many accounts, one set of rules |  |  |  |  |
 | **DevSecOps** | | | | |
-| d84 Find the hole before the release | in work |  |  |  |
+| d84 Find the hole before the release | ready | in work |  |  |
 | d63 The software supply chain | ready | ready | ready |  |
 | d64 Secrets, access and policies | in work |  |  |  |
 | **AI in DevOps** | | | | |
