@@ -59,7 +59,7 @@
     [['Old version', y1, .4, 0], ['New version', y2, 4.6, 1]].forEach(function (q, i) { s += part('<rect class="own" x="118" y="' + (q[1] - 13) + '" width="22" height="22" rx="6" fill="' + V[i][0] + '"/>' + big(150, q[1] + 6, q[0], 24), KP(o(4, 0, [])));
       s += part('<clipPath id="b12c' + i + '"><rect class="own" id="b12' + i + '" x="' + X + '" y="' + (q[1] - 28) + '" width="' + W * q[2] / 5 + '" height="52"/></clipPath><g clip-path="url(#b12c' + i + ')"><rect class="own" x="' + X + '" y="' + (q[1] - 26) + '" width="' + W * q[2] / 5 + '" height="48" rx="8" fill="' + V[i][0] + '" fill-opacity=".82"/></g>', KP(o(5 + i, 0, [])));
       s += part('<path class="own" d="M' + SC(.2) + ',' + (q[1] - 32) + ' v60" stroke="#1F3A78" stroke-width="5" stroke-linecap="round"/>', KP(o(4, '@first', []))); });
-    s += t.txt(SC(.2) + 14, 412, 'First word: about 0.2 s in both', o(4, '@quarter', ['4@quarter']), { s: 'font-size:22px;font-weight:650;fill:#1F3A78' });
+    s += t.txt(SC(.2) + 14, 412, 'First word: about 0.2 s in both', o(4, '@two', ['4@two']), { s: 'font-size:22px;font-weight:650;fill:#1F3A78' });
     s += t.txt(SC(.4) + 16, y1 + 8, 'Last word: 0.4 s', o(5, '@half', ['5@half']), { s: 'font-size:25px;font-weight:700' }) + t.txt(SC(4.6) - 16, y2 + 8, 'Last word: 4.6 s', o(6, '@four', ['6@four']), { a: 'end', s: 'font-size:25px;font-weight:700;fill:#fff' });
     return { s: s, dy: 0, go: M.both(M.down('a12', 4, 110, 6), M.each(6, function (n, mv) { [[5, .4, 300], [6, 4.6, 2600]].forEach(function (q, i) { var w = W * q[1] / 5; k.fly('b12' + i, n === q[0] && mv, n === q[0] && mv ? [[0, [-w, 0], 1], [L(n, '@last', 0), [-w, 0], 1, 'linear'], [L(n, '@last', 0) + q[2], [0, 0], 1]] : [[0, [0, 0], 1]]); }); })) };
   };

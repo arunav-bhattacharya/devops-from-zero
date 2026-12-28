@@ -8,5 +8,9 @@ body = {"model": MODEL, "stream": False, "think": False, "messages": [
     {"role": "user", "content": "Hello"}]}
 data = json.dumps(body).encode()
 request = urllib.request.Request(URL + "/api/chat", data)
-status = urllib.request.urlopen(request, timeout=300).status
+try:
+    status = urllib.request.urlopen(request, timeout=300).status
+except OSError as fault:  # the server is down, or its status is an error
+    status = fault
 print(status, "healthy" if status == 200 else "NOT healthy")
+sys.exit(status != 200)

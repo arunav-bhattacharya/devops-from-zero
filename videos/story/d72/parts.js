@@ -9,6 +9,8 @@
   // lines of a terminal: rows = [[text, options, bad], ...]
   H.term = function (x, y, w, rows, op, f) { f = f || {}; var p = f.p || 32, h = f.h || 56 + rows.length * p, s = t.term(x, y, w, h, f.title || 'Terminal', op); rows.forEach(function (r, i) { if (!r) return; s += t.cmd(x + 12, y + 66 + i * p, w - 24, r[0], r[1], r[2]); }); return s; };
   // small cards with a number, in one row: the test cases. st(i) = '' | 'ok' | 'bad'
+  // how many answers the numbers of a table come from: 20 (one run) or 60 (three runs)
+  H.many = function (T, n, op) { return t.txt(T.x + 116, T.y + 29, n + ' answers', op, { s: 'font-size:21px;font-weight:650;fill:#1D4FA3' }); };
   H.card = function (x, y, w, h, s, st, op) { var c = { ok: ['#E3F1E8', '#7FB08F', M.GOOD], bad: ['#F8E5DF', '#CF8F7C', M.BAD], blue: ['#E3ECFB', '#8FB0E4', '#1D4FA3'], sand: ['#F8EFE0', '#D8BC8C', '#6E4E22'], '': ['#fff', '#B9C6DE', '#1F2A44'] }[st || '']; return part('<rect class="hl" x="' + (x - 5) + '" y="' + (y - 5) + '" width="' + (w + 10) + '" height="' + (h + 10) + '" rx="14"/><rect class="own" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1.800"/>' + (s ? M.mid(x + w / 2, y + h / 2 + 8, s, 22, 650, c[2]) : ''), KP(op)); };
   H.pay = function (x, y, z, n) { var s = '', i; for (i = 0; i < n; i++) s += '<g transform="translate(' + x + ' ' + (y - i * z * .34) + ')"><path d="M' + -z + ',0 v' + z * .3 + ' a' + z + ',' + z * .4 + ' 0 0 0 ' + 2 * z + ',0 v' + -z * .3 + '" fill="#B98F45" stroke="#7D6230" stroke-width="1.200"/><ellipse rx="' + z + '" ry="' + z * .4 + '" fill="#E6CB8C" stroke="#7D6230" stroke-width="1.200"/></g>'; return '<g class="own">' + s + '</g>'; };
 

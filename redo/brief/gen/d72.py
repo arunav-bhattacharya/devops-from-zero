@@ -20,7 +20,7 @@ S0 = """Look at what a health check asks before you trust its green light. This 
 """ + code("health.py") + """
 ```
 
-The last two lines look at one thing: the status code. `200` means that the request worked and an answer came back. The text of the answer is in the same message, but no line reads it.
+The last lines look at one thing: the status code. If the server is down, there is no code, and the check says `NOT healthy` too. `200` means that the request worked and an answer came back. The text of the answer is in the same message, but no line reads it.
 
 We ran the check for the two versions of the helper:
 
@@ -99,7 +99,7 @@ S3 = """Read the full text that goes to the model, not only the question of the 
 |---|---|---|
 | The rules of the shop | `rules.txt` | the largest part |
 | The instruction | `old.txt` or another one | the part that Tom changes |
-| The question | the customer | 6 to 14 words |
+| The question | the customer | 4 to 11 words |
 
 The three parts together had about 250 tokens. The model keeps nothing from the last customer, so the helper must send the rules each time.
 
@@ -156,6 +156,8 @@ A real price list has the same form. On the list of Anthropic from December 2026
 
 The third version has the longest instruction, and it is still cheap. A longer text in costs a little. A longer text out costs time and money.
 
+Why does a token out cost more? The computer works longer for it. In our runs, the model read about 250 tokens in and wrote the first word in 0.2 seconds. In one full second, it wrote only about 65 tokens.
+
 Two traps when you measure time:
 
 - The first call loads the model from the disk. `measure.py` asks "Hello" first, and does not count it.
@@ -176,7 +178,7 @@ A case can have more than one text in `right`, and one of them is enough. `measu
 
 Rule one looks for a right word. Rule two takes each number of days, dollars or percent, and looks for it in the rules and in the question. `30 days` is not there, so the answer is wrong.
 
-This was the first result of the old version, from our recorded run:
+This was the first result of the old version. It comes from one run with twenty answers, so the cost is not exactly the $0.38 of all sixty answers:
 
 ```text
 $ python3 measure.py old.txt --recorded
@@ -191,8 +193,13 @@ quality  13 of 20 right: 65 percent
 |---|---|---|
 | "No, we only deliver inside the country." | wrong: it knew only the words "only inside" | right |
 | "the delivery fee is $0.00" for 45 dollars, and later "$4" | right: it found `$4` | wrong |
+| "No rule answers this question. I do not know" for two discount codes | right: it found the word "no" | wrong: a rule answers it |
 
-Repair the first kind in the test case. After two repairs, the old version had 15 of 20. The second kind is worse, because nobody looks at a green line. So read some right answers too.
+Repair the first kind in the test case. After two repairs, the old version had 15 of 20. The file `cases-repaired.json` has these two repairs. It also permits "no rule" in all eight cases with no rule, and `$4` in case 4, because other answers had these words.
+
+Number 15 stays red, and it is nearly good. It says that there are no "specific student discount rules listed", and "please call us", but not the words of the case. You can always find one more form of words, so the number is never exact. Number 19 of the new version is such a case too: it says that it has no access to the codes of this month. The other wrong answers of the new version are invented.
+
+The second kind is worse, because nobody looks at a green line. So read some right answers too.
 
 A number in percent needs many cases. With ten cases, one answer moves the number by ten percent. With twenty, it is five."""
 
@@ -292,7 +299,7 @@ T5 = step("Find the two bad test cases", 7,
      "Read number 12 and number 13. Compare each one with the rules in `rules.txt`.",
      "Run the next two lines. They put the repaired cases in place, and judge the same answers again.",
      "Run the last two lines. Read the answer that the program calls right."],
-    "First `13 of 20 right: 65 percent`. Numbers 12 and 13 are good answers in other words. After the repair: `15 of 20 right: 75 percent`. The last answer says `$0.00` for an order of 45 dollars. The rule says 4 dollars.",
+    "First `13 of 20 right: 65 percent`. If you see 15, the repaired cases are there already: `git checkout cases.json` brings the first ones back. Numbers 12 and 13 are good answers in other words. After the repair: `15 of 20 right: 75 percent`. The last answer says `$0.00` for an order of 45 dollars. The rule says 4 dollars.",
     "python3 measure.py old.txt --recorded\ngrep -A 1 '^WRONG' answers-old.txt\ncp cases-repaired.json cases.json\npython3 measure.py old.txt --recorded | tail -1\npython3 measure.py new.txt --recorded | tail -1\ngrep -A 4 '^right 4' answers-new.txt")
 T6 = step("Send three versions through the gate", 6,
     ["Do the box before this one first, because the gate needs the repaired cases.",

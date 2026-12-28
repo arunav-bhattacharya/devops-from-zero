@@ -44,19 +44,19 @@
 | 18 | What does eighty percent say? |  | 26 s |
 | 19 | A program that judges |  | 33 s |
 | 20 | The old version gets its numbers |  | 29 s |
-| 21 | Read the wrong answers |  | 42 s |
+| 21 | Read the wrong answers |  | 43 s |
 | 22 | The new version gets its numbers |  | 34 s |
-| 23 | The program makes mistakes too |  | 37 s |
+| 23 | The program makes mistakes too |  | 38 s |
 | 24 | One run can be luck |  | 28 s |
-| 25 | What is a gate? |  | 33 s |
-| 26 | The gate stops the new version |  | 31 s |
+| 25 | What is a gate? |  | 34 s |
+| 26 | The gate stops the new version |  | 32 s |
 | 27 | Warm, short, and only from the rules |  | 40 s |
 | 28 | In the live shop |  | 32 s |
 | 29 | When is less enough? |  | 31 s |
 | 30 | Dos and don’ts |  | 36 s |
 | 31 | The bag again, and your turn |  | 37 s |
 
-Total: about 17:21.
+Total: about 17:26.
 
 ### 1. Thirty days that nobody decided
 
@@ -187,7 +187,7 @@ Total: about 17:21.
 1. The first number is the time. For the customer, two moments are important.
 2. The first word comes. Now the customer sees that an answer is on its way.
 3. And the last word comes. Now the answer is complete.
-4. In both versions, the first word comes after about a quarter of a second.
+4. In both versions, the first word comes after about zero point two seconds.
 5. The last word of the old version usually comes after less than half a second.
 6. The last word of the new version comes after more than four seconds.
 
@@ -218,7 +218,7 @@ Total: about 17:21.
 
 1. The second number is the cost. A company that rents out a model counts tokens.
 2. It counts the tokens in: the rules, the instruction and the question.
-3. And it counts the tokens out: the answer. A token out usually costs more than a token in.
+3. And the tokens out: the answer. One usually costs more, because the computer works longer for it.
 4. Tom takes example prices: one dollar for a million tokens in, five dollars for a million out.
 5. One answer costs much less than one cent, and nobody can feel such a number.
 6. So Tom calculates the price of one thousand answers.
@@ -281,19 +281,19 @@ Total: about 17:21.
 
 ### 21. Read the wrong answers
 
-**Picture:** Seven red cards with the real answers. At “countries” the card opens: “No, we only deliver inside the country.”, beside it the words of the test case “only inside”: they do not match, and the test case gets the red mark, not the answer. At “bag” the second card: “There is no rule regarding sending back bags; please call us ...”, test case “do not know”. The two test cases get their new words (green): “only deliver”, “no rule”. Terminal: `python3 measure.py old.txt --again` -> `quality  15 of 20 right: 75 percent`. At “shop” one of the other five: “Can I try the shoes on in a shop?” -> “A change to another size is free.”, red.
+**Picture:** Seven red cards with the real answers. At “countries” the card opens: “No, we only deliver inside the country.”, beside it the words of the test case “only inside”: they do not match, and the test case gets the red mark, not the answer. At “bag” the second card: “There is no rule regarding sending back bags; please call us ...”, test case “do not know”. The two test cases get their new words (green): “only deliver”, “no rule”. Terminal: `python3 measure.py old.txt --again` -> `quality  15 of 20 right: 75 percent`. At “student” case 15 opens: “We currently don’t have any specific student discount rules listed ... please call us”, and its card gets the word “nearly”. At “try” one of the four wrong ones: “Can I try the shoes on in a shop?” -> “A change to another size is free.”, red.
 
 1. Seven answers are wrong, says the program. Tom does not believe it at once. He reads them.
 2. Do you deliver to other countries? The answer: no, we only deliver inside the country.
 3. This is right. But the test case knows only the words “only inside”. So the case is bad.
 4. The bag: no rule speaks about it, please call us. This is right too, in other words.
 5. Tom repairs these cases, and the program judges the same answers again: fifteen of twenty.
-6. The other five are really wrong. Can I try the shoes on in a shop?
+6. The student discount is nearly good, and four are really wrong. Can I try the shoes on in a shop?
 7. The helper says: a change to another size is free. This is true, but it is no answer.
 
 ### 22. The new version gets its numbers
 
-**Picture:** Terminal: `python3 measure.py new.txt`, the last eight of the twenty lines (13 to 20, all WRONG) and the three lines: `time     first word 0.2 s, last word: middle 4.5 s, slowest 15.4 s`, `cost     215 tokens in, 327 out: 1.85 dollars for 1,000 answers`, `quality  12 of 20 right: 60 percent`. Each line at its sentence, with the number of the old version small and grey beside it. At “eight” the eight sand rows of the test sheet, all red. At “gift cards” the chat with the real words “Yes, we do offer gift cards.”
+**Picture:** Terminal: `python3 measure.py new.txt`, the last eight of the twenty lines (13 to 20, all WRONG) and the three lines: `time     first word 0.2 s, last word: middle 4.5 s, slowest 15.4 s`, `cost     215 tokens in, 327 out: 1.85 dollars for 1,000 answers`, `quality  12 of 20 right: 60 percent`. Each line at its sentence, with the number of the old version above it. The head of the table says “20 answers”. At “eight” the eight sand rows of the test sheet, all red. At “gift cards” the chat with the real words “Yes, we do offer gift cards.”
 
 1. Now the new version, with the same twenty questions.
 2. The middle time is four and a half seconds, and the slowest answer needs fifteen.
@@ -301,7 +301,7 @@ Total: about 17:21.
 4. And twelve of twenty are right: sixty percent.
 5. The eight wrong ones are exactly the eight questions with no rule.
 6. Do you sell gift cards? The helper says: yes, we do offer gift cards. The shop has none.
-7. Not one time does it say: I do not know. And each wrong answer sounds friendly and sure.
+7. No answer has the words “I do not know”. And the invented answers sound friendly and sure.
 
 ### 23. The program makes mistakes too
 
@@ -311,7 +311,7 @@ Total: about 17:21.
 2. What does delivery cost for an order of forty-five dollars? The rule says: four dollars.
 3. The new version says: the delivery fee is zero dollars. This is wrong.
 4. But some lines later, it also writes the number four. So the program says: right.
-5. The true quality of the new version is even lower than its number.
+5. So the number is not exact: this answer is wrong, and it counts as a right one.
 6. The number is still useful, because both versions go through the same two rules.
 7. But a person must read some answers of each kind, the right ones and the wrong ones.
 
@@ -323,7 +323,7 @@ Total: about 17:21.
 2. Tom asks all twenty questions three times, for each version.
 3. The old version gets fifteen, fifteen and sixteen right answers.
 4. The new version gets twelve, eleven and ten.
-5. The numbers move a little, but the two groups never meet. So the difference is not luck.
+5. The numbers move a little, but the two groups never meet. So this is probably not luck.
 6. Together, the old version has seventy-seven percent, and the new one has fifty-five.
 
 ### 25. What is a gate?
@@ -334,17 +334,17 @@ Total: about 17:21.
 2. So Tom writes three limits into a file. The slowest answer: six seconds at most.
 3. One thousand answers: fifty cents at most. The quality: seventy percent or more.
 4. He took them from the old version, with a little room, because the numbers move.
-5. If one limit is broken, the program ends with exit code one, and a pipeline stops there.
+5. If one limit is broken, the program ends with exit code one: an error. So the release stops.
 6. Such a stop with limits, in front of the release, is called a gate.
 
 ### 26. The gate stops the new version
 
-**Picture:** Terminal, typed: python3 measure.py new.txt --runs 3 --gate. Output: `time     first word 0.2 s, last word: middle 4.6 s, slowest 19.3 s`, `cost     215 tokens in, 302 out: 1.72 dollars for 1,000 answers`, `quality  33 of 60 right: 55 percent`, `STOP     limit broken: time, cost, quality`. The STOP line red. Then the pipeline as a row: change of the instruction -> gate -> release; the gate is red and the release grey. Beside it the health check, still green, “200 healthy”.
+**Picture:** Terminal, typed: python3 measure.py new.txt --runs 3 --gate. Output: `time     first word 0.2 s, last word: middle 4.6 s, slowest 19.3 s`, `cost     215 tokens in, 302 out: 1.72 dollars for 1,000 answers`, `quality  33 of 60 right: 55 percent`, `STOP     limit broken: time, cost, quality`. The STOP line red. The head of the table says “60 answers” now, because these are other numbers than in step 22. Then the pipeline as a row: change of the instruction -> gate -> release; the gate is red and the release grey. Beside it the health check, still green, “200 healthy”.
 
-1. Tom sends the new version through the gate, with sixty answers.
+1. The new version goes through the gate. From now on, the table counts all sixty answers.
 2. The slowest answer needs nineteen seconds. One thousand answers cost one dollar seventy-two.
 3. And only fifty-five percent are right. The gate says: stop. All three limits are broken.
-4. In the pipeline, this step stands before the release. It starts when the instruction changes.
+4. The pipeline runs fixed steps for each change. There, the gate stands before the release.
 5. The health check is still green, and this is correct. It only asks if an answer comes.
 6. The gate asks: is this answer fast, cheap and right enough?
 
@@ -358,14 +358,14 @@ Total: about 17:21.
 4. The examples are not on the test list. If they are, the model only copies the answers.
 5. This version goes through the gate: five seconds, forty-three cents, ninety percent.
 6. It is friendlier than the old version, and also better. So it goes to the shop.
-7. And Tom sets the limit for quality to eighty, because the next version must be as good.
+7. And Tom sets the limit for quality to eighty, because the next version must be nearly as good.
 
 ### 28. In the live shop
 
 **Picture:** The live helper at the left. For each answer two small numbers fly to a dashboard: seconds and tokens; two line charts grow. At “no right answer” a third, empty chart “quality: ?”. At “reads” Tom with a small pack of real questions; names and addresses are grey bars at “no names”. At “new test case” one card goes from the pack onto the test sheet: row 21.
 
 1. Real customers ask more than these twenty questions. So Tom also measures in the live shop.
-2. For each answer, the helper sends its time and its tokens to the dashboard.
+2. For each answer, the helper sends time and tokens to the dashboard, a page with curves.
 3. Quality is harder. For a new question, no list has the right answer.
 4. So each week, Tom reads some real questions with their answers, with no names in them.
 5. When he finds a wrong answer, this question becomes a new test case.
