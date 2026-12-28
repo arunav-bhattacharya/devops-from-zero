@@ -2,7 +2,7 @@
 
 Each output comes from a run on the test Mac (macOS 27, Git 2.56, Docker 29.5, actionlint 1.7.12, zizmor 1.33.1). The workflows ran in the practice runner of the lab, a model, and the release also on GitHub: redo/brief/runs/d27/github/.
 The scripts and the logs: redo/brief/runs/d27/ (film, extra, boxes). The film: videos/story/d27. The files of the reader: labs/publish-safely.
-gh actions-lock did not run: docs/stories/notes/d27.md, "To run". The text obeys ASD-STE100. The page has the work at the desk.
+gh actions-lock did not run, and the page says so: docs/stories/notes/d27.md, "To run". The text obeys ASD-STE100. The page has the work at the desk.
 """
 import json, pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -103,9 +103,11 @@ dependencies:
         repo_id: 287743349
 ```
 
+We did not run this tool. The commands come from the documentation of GitHub, and the form of the entry comes from a public project of GitHub. In the box below, our practice runner writes a file with the same form.
+
 The two numbers at the end belong to the account and to the project. So GitHub also sees if another person takes over the old name of a project.
 
-Read the difference before you commit. The tool can also change your workflow, for example from `@v4` to the full version. Do not change the lockfile by hand. After each new `uses` line, start the tool again, or the run stops with `lockfile missing pin for ...`.
+Read the difference before you commit. The tool can also change your workflow, for example from `@v4` to the full version. Do not change the lockfile by hand. After each new `uses` line, start the tool again, or the run stops. The documentation shows the error `lockfile missing pin for ...`.
 
 This is the way by hand. The version behind the `#` is only a note for people:
 
@@ -192,7 +194,7 @@ $ git push origin v1.5.0
 - You work alone? Then do not switch on the rule against a review of your own run, or nobody can say yes.
 - The secrets of an environment open only after the yes. So put a necessary key there, and not into the project.
 
-While it waits, the page of the run shows `Waiting`, and at the job `production waiting for review`.
+While it waits, the page of the run shows `Waiting`, and at the job `production waiting for review`. The reviewer clicks `Approve and deploy` or `Reject`. We gave our yes and our no with the API of GitHub. So the names of these buttons and of the settings come from the documentation.
 
 One limit is important: in the plans Free, Pro and Team, required reviewers work only in public projects."""
 
@@ -220,17 +222,17 @@ The name and the digest are examples from the test Mac. The media type is the on
 
 ```bash
 docker run -d -p 8000:8000 \\
-  ghcr.io/bookshop-example/shop@{DIGEST}
+ghcr.io/bookshop-example/shop@{DIGEST}
 ```
 
 Four things surprise people with `ghcr.io`:
 
-| What you see | Why | What helps |
-|---|---|---|
-| `docker pull` is refused | The package is private | Make it public in the settings of the package |
-| `no matching manifest for linux/arm64/v8` | GitHub built for Intel and AMD, and your Mac has an Apple processor | Write `--platform linux/amd64` after `docker pull` and `docker run` |
-| The push is refused, but the job has `packages: write` | You pushed this package by hand before, so it does not belong to the project | Connect the package to the project in its settings |
-| The name of the image is not valid | Your account has a capital letter, and an image name cannot have one | Write the name in small letters in the file |
+| What you see | The cause, and what helps |
+|---|---|
+| `docker pull` is refused | The package is private. Make it public in the settings of the package |
+| `no matching manifest for linux/arm64/v8` | GitHub built for Intel and AMD, and your Mac has an Apple processor. Write `--platform linux/amd64` after `docker pull` and `docker run` |
+| The push is refused, but the job has `packages: write` | You pushed this package by hand before, so it does not belong to the project. Connect it to the project in the settings of the package |
+| The name of the image is not valid | Your account has a capital letter, and an image name cannot have one. Write the name in small letters in the file |
 
 Look at the sign of the package before you give its name to other people. The documentation says that a new package is private at first. But our public repository got a public package in its first run, and nobody changed a setting.
 
@@ -262,7 +264,7 @@ For new versions, use Dependabot. This file makes Dependabot look each week. It 
 
 In our practice repository, the first pull request came after about a minute: `Bump docker/login-action from 4.7.0 to 4.8.0`.
 
-With no `cooldown`, Dependabot waits three days. For a locked workflow, it changes the lockfile in the same pull request. For ids by hand, it changes the id and the note behind it. The runs of its pull requests get no secrets.
+With no `cooldown`, Dependabot waits three days. For a locked workflow, it changes the lockfile in the same pull request. The documentation says this: our practice repository had no lockfile. For ids by hand, it changes the id and the note behind it. The runs of its pull requests get no secrets.
 
 For changes from strangers, choose the event with care. Two events have almost the same name:
 
@@ -362,6 +364,7 @@ T7 = step("Find the names in your own workflows", 5,
      "You have no such repository? Run the box in `~/release/bookshop`."],
     "A list of borrowed steps with only a name, and then the report of `zizmor`. In the shop, the first command shows five lines, and `zizmor` finds nothing, because the lockfile has all of them.",
     "grep -nE \"uses: +[^.].*@\" .github/workflows/*.yml \\\n  | grep -vE \"@[0-9a-f]{40}\"\nuvx zizmor --offline .")
+T0["code"]["terminal"] = {"dir": "publish-safely", "branch": ""}
 
 SECTIONS = [
     {"h": "Nobody changed a line", "steps": [1, 3], "still": "3.96", "body": S0, "try": T0, "no_figure": "The film shows the two logs beside each other. The part has the lines of the file that open the door.",

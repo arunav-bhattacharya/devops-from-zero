@@ -143,7 +143,7 @@ STEPS = [
         beat("Somebody must get up at night? Then use an alarm with failure.", None,
              ["phone"], [("ring", "write")], [("deploy", "failure()", "violet"), ("low", "the alarm rings", "mint")], phone={"state": "ring"}),
         beat("Two jobs need the same value? Then use an output and needs.", None,
-             ["version"], [("vl", "write", 0, "back"), ("dl", "mine", 1300)], [("version", "outputs", "violet"), ("deploy", "needs", "violet")], phone={"state": "down"}),
+             ["version"], [("vl", "write", 0, "back"), ("dl", "mine", 1300)], [("version", "outputs", "violet"), ("deploy", "needs", "violet"), ("low", "quiet again", "sand")], phone={"state": "down"}),
     ], ("tip", "Do this", "Find each condition with the word failure. Is it there as a function?"), hide=["shop", "next"]),
 ]
 for i, s in enumerate(STEPS):

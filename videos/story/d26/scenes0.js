@@ -19,7 +19,7 @@
       + m('g0', 0, '✓ Get the code', { c: D.ok }) + m('g1', 1, '✓ Get the package', { c: D.ok }) + T.g('rb', T.svg('<rect x="' + (x - 8) + '" y="' + (y + 134 + 72) + '" width="' + (w + 16) + '" height="34" rx="8" fill="#4A2B2B"/>')) + m('g2', 2, 'X Deploy', { c: D.bad, b: 1 }) + m('g3', 3, '- Ring the alarm', { c: D.dim }) + T.g('sk', T.svg('<rect x="' + (x + w - 92) + '" y="' + (y + 243) + '" width="94" height="32" rx="16" fill="#5A6376"/>') + T.row(x + w - 92, y + 243, 32, 'skipped', 20.5, { b: 1, c: '#fff', w: 94, al: 'center' }))
       + T.card2('al', x, y + 134, w, 'If the deploy fails', 'Ring my phone', '') + T.card2('sh', x, y + 300, w, 'Bookshop', 'Closed all night', 'bad');
   };
-  sc = k.scr({ id: 'o26', open: 1, pair: 'sam-office', clean: 1, dark: 1, screen: 'window', tag: 'Sam, engineer', title: 'Terminal', sad: [3, '@not'], three: [4, '@alarm'], off: [8, '@video'], ray: [1, '@start'], x: 420, wide: 330, panelWidth: 360, shift: { x: 96 }, fade: 580,
+  sc = k.scr({ id: 'o26', open: 1, pair: 'sam-office', clean: 1, dark: 1, screen: 'window', tag: 'Sam, engineer', title: 'Terminal', sad: [5, '@morning'], three: [4, '@alarm'], off: [8, '@video'], ray: [1, '@start'], x: 420, wide: 330, panelWidth: 360, shift: { x: 96 }, fade: 580,
     cue: { want: ['The alarm rings', [2, '@ring']], got: ['Alarm step skipped', [4, '@not']] }, panel: panel, body: body });
   var one = function (id, on, off) { sc.play(id, on ? { o: 0 } : {}, (on ? [[on[0], on[1], { o: 1 }, 240, on[2] || 0]] : []).concat(off ? [[off[0], off[1], { o: 0 }, 180, off[2] || 0]] : [])); }, N = [3, '@night'], M = [5, '@morning'], END = [8, '@video', -200];
   one('t0', 0, N); one('t1', [3, '@night', -160], M); one('t2', [5, '@morning', -160]); one('c0', 0); one('c1', 0);
@@ -28,5 +28,8 @@
   one('l0', 0, [4, '@quiet']); one('l1', [4, '@quiet', 60], [8, '@failure', 60]); one('l2', [8, '@failure', -80]); one('s0', 0, [6, '@condition']); one('s1', [6, '@condition', -60], [7, '@only']); one('s2', [7, '@only', -60], [8, '@failure', 60]); one('s3', [8, '@failure', -80]);
   sc.play('lf', {}, [[8, '@failure', { y: -158 }, 700, -120]]); one('p0', 0, [8, '@value']); one('p1', [8, '@value', 0]);
   sc.play('bt', {}, [[8, '@failure', { x: 212 }, 1500, -700]]); 
+  // at night nobody sits here: the office goes dark, and Sam is at home. In the morning he is back and sees it
+  one('vl', [3, '@night', -100], M);
+  sc.html = sc.html.replace(/(<img id="o26rq"[^>]*>)/, '$1<div class="a" id="o26hvl" style="inset:0;background:#1B2742"><svg class="a" style="left:0;top:0" width="1280" height="720">' + k.D.moonD(980, 180, 46, '#D9E1F0') + '</svg><div class="a hand norm" style="left:800px;top:252px;width:360px;text-align:center;font-size:27px;line-height:1.3;font-weight:650;color:#fff"><span class="t" style="color:#fff">Sam is at home</span></div></div>');
   S[1] = function () { return { bare: 1, go: sc.all(8), s: t.light() + sc.html + t.name(84, 86, ['When does', 'a step run?'], ['Each step has a condition:', 'a question that GitHub asks first'], { on: 8, wait: '@video+800' }, '@video+1100', 70) + t.promise(92, 400, [['Run a step after a failure', '@failure'], ['Send a value to the next job', '@value'], ['Repeat less', '@repeat']], 8) }; };
 })();

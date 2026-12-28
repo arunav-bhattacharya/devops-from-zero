@@ -36,4 +36,4 @@ def chart(wide):
 LIMITFIG = figure("A time limit at the step leaves time for the alarm",
                   "A deploy that hangs, with two different time limits. The numbers are minutes.",
                   chart(True), chart(False),
-                  "The limits are those of the file: 5 minutes for the step, 10 for the job. The first steps are left out, and the alarm needs only seconds. From the documentation and the source of the runner, not from a run.")
+                  "The limits are those of the file: 5 minutes for the step, 10 for the job. The first steps are left out, and the alarm needs only seconds. We tried both cases on GitHub with shorter limits.")

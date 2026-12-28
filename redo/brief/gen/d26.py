@@ -48,7 +48,7 @@ S0 = """Look at the grey steps of a run, and not only at the red ones. A grey st
 |---|---|---|
 | `success` | `✓` | The step ran, and its exit code was 0 |
 | `failure` | `X` | The step ran, and it ended with a fault |
-| `cancelled` | `X` | Somebody or a time limit stopped it |
+| `cancelled` | `X` | Somebody stopped the run, or the job came to its time limit |
 | `skipped` | `-` | Its condition said no, so it did not run |
 
 Compare the alarm in two runs. In the lab, a good deploy and a broken deploy gave the same line:
@@ -104,7 +104,7 @@ The second part decides which faults ring. When `Get the package` fails, the old
 
 A deploy can also hang, and this is a different case. At the time limit of a job, GitHub cancels the job. A cancelled job is not a failed job, so `failure()` says no. At the time limit of a step, the step is red. So give the deploy step a limit that is shorter than the limit of the job.
 
-On GitHub, we tried both with a deploy that slept. The alarm ran only with the limit at the step.
+On GitHub, we tried both with a deploy that slept, and with shorter limits: one minute for the step, two for the job. The alarm ran only with the limit at the step.
 
 `alarm.sh` prints its text. With an address in `ALARM_URL`, it also sends the text there. An alarm service gives you such an address. It is a secret, so it comes from the settings of the repository:
 
@@ -312,6 +312,8 @@ T6 = step("Look for a quiet alarm in your own files", 5,
      "You have no such repository? Run the command in `~/alarm/bookshop`."],
     "No output, or a list of conditions that you must read. In the shop, the command finds one line: the step `The wrong alarm` in `questions.yml`.",
     "grep -nE \"if:.*failure\" \\\n  .github/workflows/*.yml \\\n  | grep -vE \"(failure|always|cancelled) *\\(\"")
+T0["code"]["terminal"] = {"dir": "when-a-step-runs", "branch": ""}
+T5["code"]["terminal"] = {"dir": "bookshop", "branch": "tidy"}
 
 SECTIONS = [
     {"h": "The alarm that did not ring", "steps": [1, 3], "still": "3.96", "body": S0, "try": T0, "no_figure": "The film shows the run and the grey step. Four results with the same properties are a table.",

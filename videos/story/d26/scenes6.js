@@ -40,7 +40,7 @@
     // the two calls
     [['test-server', 'test', 430], ['shop', 'shop', 544]].forEach(function (q, i) {
       var y = q[2], sen = i ? '@second' : '@first', mk = function (st, o, right) { return J.card(X + 0, y, EW, q[0], st, o, { h: 92, fs: 31, right: right }); };
-      s += mk('', A(5, sen, ['5' + sen], i ? '6@skips' : '6@fails'), 'server: ' + q[1]) + (i ? mk('skip', A(6, '@skips', ['6@skips']), 'skipped') : mk('bad', A(6, '@fails', ['6@fails']), 'server: test'));
+      s += mk('', A(5, sen, ['5' + sen], i ? '6@skips' : '6@fails'), 'server: ' + q[1]) + (i ? mk('skip', A(6, '@skips', ['6@skips']), 'needs test-server: skipped') : mk('bad', A(6, '@fails', ['6@fails']), 'server: test'));
       if (!i) s += D.svg('<path d="M' + (X + 120) + ',426 V404 m-10,10 l10,-11 l10,11" fill="none" stroke="#3F5C96" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>', A(5, '@call'));
     });
     s += D.t(X + 150, 416, 'call', 22, A(5, '@call'), D.BLUET, 0, 650);

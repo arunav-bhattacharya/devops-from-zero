@@ -29,7 +29,7 @@
 | 1 | Nobody changed a line |  | 42 s |
 | 2 | One line in the log is new |  | 37 s |
 | 3 | What the long line says |  | 36 s |
-| 4 | This really happened |  | 36 s |
+| 4 | This really happened |  | 37 s |
 | 5 | The wine of the house | Restaurant | 29 s |
 | 6 | The same name, another bottle | Restaurant | 32 s |
 | 7 | What is a version tag? |  | 42 s |
@@ -50,7 +50,7 @@
 | 22 | Dos and don'ts |  | 32 s |
 | 23 | The name moves, your id does not |  | 35 s |
 
-Total: about 13:11.
+Total: about 13:13.
 
 ### 1. Nobody changed a line
 
@@ -95,7 +95,7 @@ Total: about 13:11.
 1. Is this only a story? No. In March of twenty twenty-five, it happened to a well-known step.
 2. More than twenty-three thousand projects used it.
 3. A stranger moved many of its version names to one bad commit.
-4. So the next run of each project started the bad code.
+4. So the next run of each project with such a name started the bad code.
 5. It looked for secrets in the memory of the machine, and wrote them into the log.
 6. In a public project, everybody can read this log. In a private one, only its members can.
 7. On the next day, the names were right again. But a key that was public stays public.
