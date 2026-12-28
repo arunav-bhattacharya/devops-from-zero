@@ -1,0 +1,39 @@
+/* Steps 5 and 6: the comparison, one time. A small restaurant in the evening. The line "Wine of the house" on the menu stays, and the bottle behind it changes. At the right stand the menu and the shelf, large. */
+(function () {
+  var k = KIT, S = k.S, D = k.D, A = D.A, G = k.git, I = k.ident, t = k.work, part = k.part, text = k.text, KP = t.KP, L = k.when, X = 706, W = 478, SY = 352, SH = 290, HOUSE = 'Wine of the house';
+  var GU = [-46, -30], TB = [-14, -34], CK = [62, 26];
+  // the room with its two people. e: when it goes
+  var room = function (g, c, e) { return D.room(A(0, 0, g[0], e)) + D.obj('Cook', CK[0], CK[1], A(0, 0, c, e), { flip: 1, pose: 'stand', cap: 1, who: 'work', nr: 1 }, 0, D.F * 1.05) + D.tagAt('The cook', CK[0], CK[1], 112, A(0, 0, [], e), 20, 0) + D.obj('Seated', GU[0], GU[1], A(0, 0, g[1], e), { who: { who: 0, top: '#5E86B0', topD: '#46698F', hair: '#8C9099', cut: 'short', glasses: 1 } }, 0, D.F * 1.05) + D.obj('CafeTable', TB[0], TB[1], A(0, 0, [], e), { r: 19 }) + D.tagAt('The guest', GU[0], GU[1], 92, A(0, 0, [], e), -20, -14); };
+  // the menu: the line of the house on top
+  var menu = function (o, top, rows, r2) { return part('<rect class="hl" x="' + (X - 6) + '" y="86" width="' + (W + 12) + '" height="246" rx="18"/><rect class="sheet" x="' + X + '" y="92" width="' + W + '" height="234" rx="12"/><g class="own"><path d="M' + (X + 24) + ',142 H' + (X + W - 24) + '" stroke="#C9B48C" stroke-width="2.4"/></g>' + text(X + W / 2, 129, 'Menu', { a: 'middle', s: 'font-size:28px;font-weight:700' }), KP(o)) + part('<rect class="hl" x="' + (X + 14) + '" y="150" width="' + (W - 28) + '" height="46" rx="10"/>' + text(X + 32, 183, HOUSE, { s: 'font-size:30px;font-weight:700' }), KP(top)) + part('<rect class="hl" x="' + (X + 14) + '" y="200" width="' + (W - 28) + '" height="118" rx="10"/>' + ['Riesling', 'Merlot', 'Chianti'].map(function (n, i) { return text(X + 32, 230 + i * 37, n, { s: 'font-size:26px;font-weight:500' }); }).join(''), KP(r2 || rows)); };
+  // the shelf of the cook, near: the place behind the line of the house, and two others
+  var P0 = X + 96, FY = SY + SH - 26, shelf = function (o, pl) { return part('<rect class="hl" x="' + (X - 6) + '" y="' + (SY - 6) + '" width="' + (W + 12) + '" height="' + (SH + 12) + '" rx="18"/><g class="own"><rect x="' + X + '" y="' + SY + '" width="' + W + '" height="' + SH + '" rx="12" fill="#F1E8DB" stroke="#B99C72" stroke-width="1.8"/><rect x="' + (X + 12) + '" y="' + (SY + 12) + '" width="' + (W - 24) + '" height="' + (SH - 38) + '" rx="6" fill="#FBF7F0"/><rect x="' + X + '" y="' + FY + '" width="' + W + '" height="14" fill="#D6C5AF" stroke="#B99C72" stroke-width="1.4"/></g>', KP(o)) + D.bottle('', X + 262, FY, .98, 'c', Object.assign({}, o, { now: [] })) + D.bottle('', X + 380, FY, .98, 'd', Object.assign({}, o, { now: [] })) + part('<rect class="hl" x="' + (P0 - 66) + '" y="' + (SY + 22) + '" width="132" height="' + (SH - 52) + '" rx="14"/><rect class="own" x="' + (P0 - 60) + '" y="' + (SY + 28) + '" width="120" height="' + (SH - 64) + '" rx="10" fill="none" stroke="#2F6FD8" stroke-width="2.6" stroke-dasharray="9 7"/>', KP(pl)); };
+  var way = function (o) { return D.svg('<path d="M' + (X + 24) + ',174 H' + (X - 14) + ' q-12,0 -12,12 V' + 480 + ' q0,12 12,12 H' + (P0 - 80) + '" fill="none" stroke="#2F6FD8" stroke-width="4.500" stroke-linecap="round"/><path d="M' + (P0 - 64) + ',492 l-18,-10 v20 z" fill="#2F6FD8"/>', o); };
+
+  S[5] = function () {
+    var s = room([['1@restaurant'], ['3@guest']], ['4@cook', '5@cook']) + menu(A(1, '@menu', ['1@menu', '5@menu']), A(2, 0, ['2@line', '4@line', '5@same']), A(1, '@wines', ['1@name']));
+    // the same glass, three times
+    s += part('<rect class="sheet" x="' + X + '" y="' + SY + '" width="' + W + '" height="' + (SH - 30) + '" rx="14"/>' + text(X + W / 2, SY + 40, 'Each time the same', { a: 'middle', s: 'font-size:26px;font-weight:650' }), KP(A(3, '@orders', [], 4)));
+    [0, 1, 2].forEach(function (i) { var x = X + 96 + i * 143; s += D.glass('', x, SY + 216, 1.35, 'a', A(3, '@years+' + i * 260, ['3@good'], 4)) + t.ok(x + 46, SY + 96, A(3, '@good+' + i * 160, [], 4)); });
+    s += shelf(A(4, 0, ['4@bottle']), A(4, '@bottle', ['4@there', '5@change'])) + way(A(4, '@means')) + D.bottle('b5', 0, 0, .98, 'a', A(4, '@bottle', ['4@puts']));
+    s += D.t(P0, SY + 140, '?', 72, A(5, '@change+500'), '#2F6FD8', 'middle', 700);
+    return { s: s, dy: 0, go: D.go(5, [G.track('b5', [P0, FY, 1], [[5, '@change', [P0, FY - 190, 0], 700]])]) };
+  };
+
+  S[6] = function () {
+    var E = 3, s = room([[], ['2@guest']], ['1@evening'], E), J = k.J;
+    s += menu(A(0, 0, ['1@menu'], E), A(0, 0, ['1@line', '2@same'], E), A(0, 0, [], E)) + shelf(A(0, 0, [], 2), A(0, 0, ['1@bottle'], 2)) + way(A(0, 0, [], 2)) + D.bottle('b6', 0, 0, .98, 'b', A(1, 0, ['1@bottle', '1@stands'], 2));
+    // the guest says the same words, and gets a different wine
+    s += D.says(110, 96, '“The wine of the house”', A(2, '@says', [], E), 116) + part('<rect class="sheet" x="' + X + '" y="' + SY + '" width="' + W + '" height="' + (SH - 30) + '" rx="14"/>', KP(A(2, 0, [], E)));
+    s += D.glass('', X + 118, SY + 206, 1.5, 'a', A(2, 0, [], E)) + D.t(X + 118, SY + 250, 'For years', 23, A(2, 0, [], E), 0, 'middle') + D.glass('', X + 354, SY + 206, 1.5, 'b', A(2, '@different', ['2@wine'], E)) + D.t(X + 354, SY + 250, 'This evening', 23, A(2, '@different', [], E), D.BADT, 'middle') + D.arr(X + 182, SY + 140, X + 296, A(2, '@gets', [], E)) + D.cross(X + 416, SY + 56, 17, A(2, '@different', [], E));
+    // two bottles, near: each paper has its own number
+    s += part('<rect class="sheet" x="96" y="96" width="528" height="546" rx="20"/>', KP(A(3, 0, [], 6))) + D.bottle('', 232, 604, 2.06, 'a', A(3, 0, ['3@number', '4@number'], 6), 1) + D.bottle('', 488, 604, 2.06, 'b', A(3, 0, ['3@number'], 6), 1);
+    s += D.say(X, 106, W, 124, 0, 'One number, one bottle', 'No other bottle has it', A(3, '@number', ['3@other'], 6), '', 32);
+    s += part('<rect class="hl" x="' + (X - 6) + '" y="246" width="' + (W + 12) + '" height="152" rx="20"/><rect class="sheet" x="' + X + '" y="252" width="' + W + '" height="140" rx="14"/>' + text(X + 34, 300, 'The guest orders', { s: 'font-size:24px' }) + text(X + 34, 358, 'No. 25', { s: 'font-size:50px;font-weight:700' }) + D.bottleD(X + 402, 382, .57, 'a', 0), KP(A(4, '@orders', ['4@number'], 6))) + t.ok(X + 448, 286, A(4, '@bottle', [], 6)) + D.t(X + 34, 432, 'This bottle, or no bottle at all', 26, A(4, '@gets', [], 5), D.OKT, 0, 650);
+    // taste it, and send it back
+    s += part('<rect class="hl" x="' + (X - 6) + '" y="410" width="' + (W + 12) + '" height="238" rx="20"/><rect class="sheet" x="' + X + '" y="416" width="' + W + '" height="226" rx="14"/>' + text(X + 34, 462, 'A wine can go back', { s: 'font-size:28px;font-weight:700' }), KP(A(5, 0, ['5@taste'], 6))) + D.glass('g6', 0, 0, 1.25, 'b', A(5, '@taste', [], 6)) + t.ar('M' + (X + 128) + ',560 H' + (X + 316), [X + 334, 560], A(5, '@send', [], 6), k.NAVY, { w: 5, k: 1.5 }) + part(k.label(X + 402, 560, 'The cook'), KP(A(5, '@send', [], 6)));
+    // flat: the step
+    s += D.t(640, 146, 'A step has no way back', 40, A(6, 0), 0, 'middle', 700) + D.rack(260, 190, 760, 330, 'The machine', A(6, 0, ['6@runs'])) + J.card(300, 270, 680, 'A step from another project', 'run', A(6, '@runs', ['6@once']), { h: 84, fs: 29, right: 'starts at once' }) + D.oldKey('', 520, 440, 1.5, A(6, '@keys', ['6@keys'])) + D.oldKey('', 760, 440, 1.5, A(6, '@keys+150', ['6@keys'])) + D.t(640, 578, 'It has your keys in its hands', 32, A(6, '@hands'), D.BADT, 'middle', 700);
+    return { s: s, dy: 0, go: D.go(6, [G.track('b6', [P0, FY - 190, 0], [[1, '@bottle', [P0, FY, 1], 700]]), G.track('g6', [X + 76, 612, 1], [[5, '@send', [X + 76, 612, 1], 10]])]) };
+  };
+})();
