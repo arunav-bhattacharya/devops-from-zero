@@ -1,0 +1,565 @@
+
+## box 1: See a run that changes nothing
+$ ./parcels.sh
+Ingrid: parcel taken  (web1)
+Oscar: parcel taken  (web2)
+Lena: parcel taken  (web3)
+$ sleep 5; ./inbox.sh
+No email
+$ ansible-playbook site.yml
+
+PLAY [Mail on all servers] *****************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [web2]
+ok: [web3]
+ok: [web1]
+
+TASK [mail : The mail settings are correct] ************************************
+ok: [web2]
+ok: [web1]
+ok: [web3]
+
+TASK [mail : The mail service runs] ********************************************
+ok: [web2]
+ok: [web3]
+ok: [web1]
+
+PLAY RECAP *********************************************************************
+web1                       : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web2                       : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web3                       : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+$ ansible web -a 'ls /var/lib/mailer'
+web2 | CHANGED | rc=0 >>
+PP-4822.mail
+web3 | CHANGED | rc=0 >>
+PP-4823.mail
+web1 | CHANGED | rc=0 >>
+PP-4821.mail
+
+## box 2: Compare the template with the finished files
+$ cat roles/mail/templates/mail.env.j2
+MAIL_HOST={{ mail_host }}
+MAIL_PASSWORD={{ mail_password }}
+MAIL_PORT={{ mail_port }}
+MAIL_TIMEOUT={{ mail_timeout }}
+MAIL_SENDER={{ ansible_facts['hostname'] }}
+$ ansible web -a 'cat /etc/parcelpost/mail.env'
+web1 | CHANGED | rc=0 >>
+MAIL_HOST=mail-old.parcelpost.example
+MAIL_PASSWORD=practice-mail-one
+MAIL_PORT=25
+MAIL_TIMEOUT=5
+MAIL_SENDER=web1
+web3 | CHANGED | rc=0 >>
+MAIL_HOST=mail-old.parcelpost.example
+MAIL_PASSWORD=practice-mail-one
+MAIL_PORT=25
+MAIL_TIMEOUT=20
+MAIL_SENDER=web3
+web2 | CHANGED | rc=0 >>
+MAIL_HOST=mail-old.parcelpost.example
+MAIL_PASSWORD=practice-mail-one
+MAIL_PORT=25
+MAIL_TIMEOUT=5
+MAIL_SENDER=web2
+$ ansible web1 -m ansible.builtin.setup -a 'filter=ansible_distribution*'
+web1 | SUCCESS => {
+    "ansible_facts": {
+        "ansible_distribution": "Ubuntu",
+        "ansible_distribution_cpe_name": null,
+        "ansible_distribution_file_parsed": true,
+        "ansible_distribution_file_path": "/etc/os-release",
+        "ansible_distribution_file_variety": "Debian",
+        "ansible_distribution_major_version": "24",
+        "ansible_distribution_release": "noble",
+        "ansible_distribution_version": "24.04"
+    },
+    "changed": false
+}
+
+## box 3: Ask the wrong question, then the right one
+$ ansible web -m ansible.builtin.debug -a var=mail_host
+web2 | SUCCESS => {
+    "mail_host": "mail-new.parcelpost.example"
+}
+web3 | SUCCESS => {
+    "mail_host": "mail-new.parcelpost.example"
+}
+web1 | SUCCESS => {
+    "mail_host": "mail-new.parcelpost.example"
+}
+$ ansible web -a 'grep MAIL_HOST /etc/parcelpost/mail.env'
+web1 | CHANGED | rc=0 >>
+MAIL_HOST=mail-old.parcelpost.example
+web2 | CHANGED | rc=0 >>
+MAIL_HOST=mail-old.parcelpost.example
+web3 | CHANGED | rc=0 >>
+MAIL_HOST=mail-old.parcelpost.example
+$ grep -rn mail_host .
+./group_vars/web.yml:2:mail_host: mail-new.parcelpost.example
+./roles/mail/vars/main.yml:3:mail_host: mail-old.parcelpost.example
+./roles/mail/templates/mail.env.j2:1:MAIL_HOST={{ mail_host }}
+./README.md:13:grep -rn mail_host .                       # where does the address stand?
+
+## box 4: Two lines in one file: one wins and one loses
+$ python3 edit.py port-on
+
+$ ansible-playbook site.yml --check --diff --limit web1
+
+PLAY [Mail on all servers] *****************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [web1]
+
+TASK [mail : The mail settings are correct] ************************************
+--- before: /etc/parcelpost/mail.env
++++ after: <temporary>/mail.env.j2
+@@ -1,5 +1,5 @@
+ MAIL_HOST=mail-old.parcelpost.example
+ MAIL_PASSWORD=practice-mail-one
+-MAIL_PORT=25
++MAIL_PORT=2525
+ MAIL_TIMEOUT=5
+ MAIL_SENDER=web1
+
+changed: [web1]
+
+TASK [mail : The mail service runs] ********************************************
+ok: [web1]
+
+RUNNING HANDLER [mail : Restart the mail service] ******************************
+changed: [web1]
+
+PLAY RECAP *********************************************************************
+web1                       : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+$ python3 edit.py port-off
+
+
+## box 5: Give the address one home
+$ python3 edit.py repair
+
+$ grep -rn mail_host .
+./group_vars/web.yml:2:mail_host: mail-new.parcelpost.example
+./roles/mail/templates/mail.env.j2:1:MAIL_HOST={{ mail_host }}
+./README.md:13:grep -rn mail_host .                       # where does the address stand?
+$ ansible-playbook site.yml --check --diff
+
+PLAY [Mail on all servers] *****************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [web2]
+ok: [web3]
+ok: [web1]
+
+TASK [mail : The mail settings are correct] ************************************
+--- before: /etc/parcelpost/mail.env
++++ after: <temporary>/mail.env.j2
+@@ -1,4 +1,4 @@
+-MAIL_HOST=mail-old.parcelpost.example
++MAIL_HOST=mail-new.parcelpost.example
+ MAIL_PASSWORD=practice-mail-one
+ MAIL_PORT=25
+ MAIL_TIMEOUT=5
+
+changed: [web2]
+--- before: /etc/parcelpost/mail.env
++++ after: <temporary>/mail.env.j2
+@@ -1,4 +1,4 @@
+-MAIL_HOST=mail-old.parcelpost.example
++MAIL_HOST=mail-new.parcelpost.example
+ MAIL_PASSWORD=practice-mail-one
+ MAIL_PORT=25
+ MAIL_TIMEOUT=5
+
+changed: [web1]
+--- before: /etc/parcelpost/mail.env
++++ after: <temporary>/mail.env.j2
+@@ -1,4 +1,4 @@
+-MAIL_HOST=mail-old.parcelpost.example
++MAIL_HOST=mail-new.parcelpost.example
+ MAIL_PASSWORD=practice-mail-one
+ MAIL_PORT=25
+ MAIL_TIMEOUT=20
+
+changed: [web3]
+
+TASK [mail : The mail service runs] ********************************************
+ok: [web1]
+ok: [web3]
+ok: [web2]
+
+RUNNING HANDLER [mail : Restart the mail service] ******************************
+changed: [web2]
+changed: [web3]
+changed: [web1]
+
+PLAY RECAP *********************************************************************
+web1                       : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web2                       : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web3                       : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+$ ansible-playbook site.yml
+
+PLAY [Mail on all servers] *****************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [web2]
+ok: [web1]
+ok: [web3]
+
+TASK [mail : The mail settings are correct] ************************************
+changed: [web1]
+changed: [web2]
+changed: [web3]
+
+TASK [mail : The mail service runs] ********************************************
+ok: [web1]
+ok: [web3]
+ok: [web2]
+
+RUNNING HANDLER [mail : Restart the mail service] ******************************
+changed: [web3]
+changed: [web1]
+changed: [web2]
+
+PLAY RECAP *********************************************************************
+web1                       : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web2                       : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web3                       : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+$ sleep 5; ./inbox.sh
+lena@customer.example: Your tracking number is PP-4823  (web3)
+ingrid@customer.example: Your tracking number is PP-4821  (web1)
+oscar@customer.example: Your tracking number is PP-4822  (web2)
+$ ansible-playbook site.yml
+
+PLAY [Mail on all servers] *****************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [web1]
+ok: [web2]
+ok: [web3]
+
+TASK [mail : The mail settings are correct] ************************************
+ok: [web3]
+ok: [web2]
+ok: [web1]
+
+TASK [mail : The mail service runs] ********************************************
+ok: [web2]
+ok: [web3]
+ok: [web1]
+
+PLAY RECAP *********************************************************************
+web1                       : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web2                       : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web3                       : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+## box 6: Lock the password, and close the file
+$ python3 hidden.py mail_password practice-mail-two -- ansible-vault encrypt_string --prompt > ../lock.txt; cat ../lock.txt; python3 paste.py ../lock.txt
+Variable name (enter for no name): mail_password
+String to encrypt (hidden): 
+Encryption successful
+mail_password: !vault |
+          $ANSIBLE_VAULT;1.1;AES256
+          61316338306230613662383165656137643032316666653336616534626436393635636166663039
+          6665373961623737333030333634353530316630666435310a376238666536333434616662346537
+          31633134656538626139373562653564646438643033656531613437313330396132623237666262
+          6335366135323365330a386333613462613037333232303665663561373764333166316166363638
+          35616264373632356263356438336332633964663964306566653562643439656664
+$ ansible-lint
+
+
+
+
+WARNING  Listing 1 violation(s) that are fatal
+Read documentation for instructions on how to ignore specific rule violations.
+
+# Rule Violation Summary
+
+  1 risky-file-permissions profile:safety tags:unpredictability
+
+Failed: 1 failure(s), 0 warning(s) in 12 files processed of 21 encountered. Last profile that met the validation criteria was 'moderate'. Rating: 2/5 star
+risky-file-permissions: File permissions unset or incorrect.
+roles/mail/tasks/main.yml:1 Task/Handler: The mail settings are correct
+[exit 2]
+$ python3 edit.py mode
+
+$ python3 edit.py diff
+
+$ ansible-lint
+
+
+
+
+
+Passed: 0 failure(s), 0 warning(s) in 12 files processed of 21 encountered. Last profile that met the validation criteria was 'production'.
+$ ansible-playbook site.yml --diff
+
+PLAY [Mail on all servers] *****************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [web2]
+ok: [web3]
+ok: [web1]
+
+TASK [mail : The mail settings are correct] ************************************
+changed: [web2]
+changed: [web3]
+changed: [web1]
+
+TASK [mail : The mail service runs] ********************************************
+ok: [web2]
+ok: [web1]
+ok: [web3]
+
+RUNNING HANDLER [mail : Restart the mail service] ******************************
+changed: [web1]
+changed: [web2]
+changed: [web3]
+
+PLAY RECAP *********************************************************************
+web1                       : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web2                       : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web3                       : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+$ ./parcels.sh
+Ingrid: parcel taken  (web1)
+Oscar: parcel taken  (web2)
+Lena: parcel taken  (web3)
+$ ansible web -b -a 'stat -c "%a %U" /etc/parcelpost/mail.env'
+web2 | CHANGED | rc=0 >>
+600 root
+web1 | CHANGED | rc=0 >>
+600 root
+web3 | CHANGED | rc=0 >>
+600 root
+$ sleep 5; ./inbox.sh
+lena@customer.example: Your tracking number is PP-4823  (web3)
+ingrid@customer.example: Your tracking number is PP-4821  (web1)
+oscar@customer.example: Your tracking number is PP-4822  (web2)
+ingrid@customer.example: Your tracking number is PP-4821  (web1)
+oscar@customer.example: Your tracking number is PP-4822  (web2)
+lena@customer.example: Your tracking number is PP-4823  (web3)
+
+## box 7: A repair that does not stay
+$ ansible-playbook site.yml -e mail_timeout=30
+
+PLAY [Mail on all servers] *****************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [web1]
+ok: [web2]
+ok: [web3]
+
+TASK [mail : The mail settings are correct] ************************************
+changed: [web2]
+changed: [web3]
+changed: [web1]
+
+TASK [mail : The mail service runs] ********************************************
+ok: [web2]
+ok: [web1]
+ok: [web3]
+
+RUNNING HANDLER [mail : Restart the mail service] ******************************
+changed: [web1]
+changed: [web2]
+changed: [web3]
+
+PLAY RECAP *********************************************************************
+web1                       : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web2                       : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web3                       : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+$ ansible web -b -a 'grep TIMEOUT /etc/parcelpost/mail.env'
+web2 | CHANGED | rc=0 >>
+MAIL_TIMEOUT=30
+web1 | CHANGED | rc=0 >>
+MAIL_TIMEOUT=30
+web3 | CHANGED | rc=0 >>
+MAIL_TIMEOUT=30
+$ ansible-playbook site.yml
+
+PLAY [Mail on all servers] *****************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [web1]
+ok: [web2]
+ok: [web3]
+
+TASK [mail : The mail settings are correct] ************************************
+changed: [web2]
+changed: [web3]
+changed: [web1]
+
+TASK [mail : The mail service runs] ********************************************
+ok: [web1]
+ok: [web3]
+ok: [web2]
+
+RUNNING HANDLER [mail : Restart the mail service] ******************************
+changed: [web3]
+changed: [web2]
+changed: [web1]
+
+PLAY RECAP *********************************************************************
+web1                       : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web2                       : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web3                       : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+$ ansible web -b -a 'grep TIMEOUT /etc/parcelpost/mail.env'
+web2 | CHANGED | rc=0 >>
+MAIL_TIMEOUT=5
+web1 | CHANGED | rc=0 >>
+MAIL_TIMEOUT=5
+web3 | CHANGED | rc=0 >>
+MAIL_TIMEOUT=20
+
+## the lab
+$ python3 edit.py group-10
+
+$ ansible-playbook site.yml
+
+PLAY [Mail on all servers] *****************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [web3]
+ok: [web1]
+ok: [web2]
+
+TASK [mail : The mail settings are correct] ************************************
+ok: [web3]
+changed: [web2]
+changed: [web1]
+
+TASK [mail : The mail service runs] ********************************************
+ok: [web2]
+ok: [web3]
+ok: [web1]
+
+RUNNING HANDLER [mail : Restart the mail service] ******************************
+changed: [web1]
+changed: [web2]
+
+PLAY RECAP *********************************************************************
+web1                       : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web2                       : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web3                       : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+$ ansible web -b -a 'grep TIMEOUT /etc/parcelpost/mail.env'
+web3 | CHANGED | rc=0 >>
+MAIL_TIMEOUT=20
+web2 | CHANGED | rc=0 >>
+MAIL_TIMEOUT=10
+web1 | CHANGED | rc=0 >>
+MAIL_TIMEOUT=10
+$ python3 edit.py play-15
+
+$ ansible-playbook site.yml
+
+PLAY [Mail on all servers] *****************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [web1]
+ok: [web2]
+ok: [web3]
+
+TASK [mail : The mail settings are correct] ************************************
+changed: [web3]
+changed: [web2]
+changed: [web1]
+
+TASK [mail : The mail service runs] ********************************************
+ok: [web2]
+ok: [web1]
+ok: [web3]
+
+RUNNING HANDLER [mail : Restart the mail service] ******************************
+changed: [web1]
+changed: [web2]
+changed: [web3]
+
+PLAY RECAP *********************************************************************
+web1                       : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web2                       : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web3                       : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+$ ansible web -b -a 'grep TIMEOUT /etc/parcelpost/mail.env'
+web2 | CHANGED | rc=0 >>
+MAIL_TIMEOUT=15
+web1 | CHANGED | rc=0 >>
+MAIL_TIMEOUT=15
+web3 | CHANGED | rc=0 >>
+MAIL_TIMEOUT=15
+$ python3 edit.py play-off
+
+$ ansible-playbook site.yml
+
+PLAY [Mail on all servers] *****************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [web3]
+ok: [web2]
+ok: [web1]
+
+TASK [mail : The mail settings are correct] ************************************
+changed: [web1]
+changed: [web2]
+changed: [web3]
+
+TASK [mail : The mail service runs] ********************************************
+ok: [web2]
+ok: [web1]
+ok: [web3]
+
+RUNNING HANDLER [mail : Restart the mail service] ******************************
+changed: [web2]
+changed: [web1]
+changed: [web3]
+
+PLAY RECAP *********************************************************************
+web1                       : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web2                       : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web3                       : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+$ ansible web -b -a 'grep TIMEOUT /etc/parcelpost/mail.env'
+web1 | CHANGED | rc=0 >>
+MAIL_TIMEOUT=10
+web3 | CHANGED | rc=0 >>
+MAIL_TIMEOUT=20
+web2 | CHANGED | rc=0 >>
+MAIL_TIMEOUT=10
+$ grep -rn mail_timeout .
+./group_vars/web.yml:10:mail_timeout: 10
+./roles/mail/defaults/main.yml:3:mail_timeout: 5
+./roles/mail/templates/mail.env.j2:4:MAIL_TIMEOUT={{ mail_timeout }}
+./host_vars/web3.yml:2:mail_timeout: 20
+
+## the drill: the answer is the finished task of the role
+$ head -8 roles/mail/tasks/main.yml
+- name: The mail settings are correct
+  ansible.builtin.template:
+    src: mail.env.j2
+    dest: /etc/parcelpost/mail.env
+    mode: "0600"
+  diff: false
+  notify: Restart the mail service
+
+## step 22
+$ ./setup.sh down
+ Container parcelpost-emails-mail-1 Stopping 
+ Container parcelpost-emails-lb-1 Stopping 
+ Container parcelpost-emails-mail-1 Stopped 
+ Container parcelpost-emails-mail-1 Removing 
+ Container parcelpost-emails-mail-1 Removed 
+ Container parcelpost-emails-lb-1 Stopped 
+ Container parcelpost-emails-lb-1 Removing 
+ Container parcelpost-emails-lb-1 Removed 
+ Container parcelpost-emails-web3-1 Stopping 
+ Container parcelpost-emails-web1-1 Stopping 
+ Container parcelpost-emails-web2-1 Stopping 
+ Container parcelpost-emails-web2-1 Stopped 
+ Container parcelpost-emails-web2-1 Removing 
+ Container parcelpost-emails-web2-1 Removed 
+ Container parcelpost-emails-web1-1 Stopped 
+ Container parcelpost-emails-web1-1 Removing 
+ Container parcelpost-emails-web1-1 Removed 
+ Container parcelpost-emails-web3-1 Stopped 
+ Container parcelpost-emails-web3-1 Removing 
+ Container parcelpost-emails-web3-1 Removed 
+ Network parcelpost-emails_default Removing 
+ Network parcelpost-emails_default Removed 

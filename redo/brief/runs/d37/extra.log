@@ -1,0 +1,144 @@
+
+## the log of the mail service
+$ ./parcels.sh
+Ingrid: parcel taken  (web1)
+Oscar: parcel taken  (web2)
+Lena: parcel taken  (web3)
+$ sleep 4; ansible web1 -b -a 'journalctl -u mailer -n 1 -o cat'
+web1 | CHANGED | rc=0 >>
+PP-4821.mail waits, mail-old.parcelpost.example: [Errno -2] Name or service not known
+
+## the time limit without the role
+$ ansible web -m ansible.builtin.debug -a var=mail_timeout
+[WARNING]: Encountered 1 template error.
+error 1 - 'mail_timeout' is undefined
+Origin: <CLI option '-a'>
+
+mail_timeout
+
+web3 | SUCCESS => {
+    "mail_timeout": 20
+}
+web2 | SUCCESS => {
+    "mail_timeout": "<< error 1 - 'mail_timeout' is undefined >>"
+}
+web1 | SUCCESS => {
+    "mail_timeout": "<< error 1 - 'mail_timeout' is undefined >>"
+}
+
+## an older Ansible shows a value from Vault
+$ python3 hidden.py mail_password practice-mail-two -- ansible-vault encrypt_string --prompt > ../lock.txt; cat ../lock.txt; python3 paste.py ../lock.txt
+Variable name (enter for no name): mail_password
+String to encrypt (hidden): 
+Encryption successful
+mail_password: !vault |
+          $ANSIBLE_VAULT;1.1;AES256
+          34663565643737396266383237343330356361393564613265306436663830636430343032313437
+          6165333265366133323234313662353865306164323266630a633364343234636539643537653234
+          30646239306662306535613530303634333461303432326461376531393665616333326563303161
+          3130333936383739380a313663323264653261613935633239656437643734336530663038613336
+          62333933613761383466633237666132633465616131313135626565383831346330
+$ ansible web1 -m ansible.builtin.debug -a var=mail_password
+web1 | SUCCESS => {
+    "mail_password": "$REDACTED$"
+}
+$ uv tool run -q --from 'ansible-core<2.22' ansible --version | head -1
+ansible [core 2.21.7]
+$ uv tool run -q --from 'ansible-core<2.22' ansible web1 -m ansible.builtin.debug -a var=mail_password
+web1 | SUCCESS => {
+    "mail_password": "practice-mail-two"
+}
+
+## no password file, then a wrong password
+$ mv .vault_pass ../keep
+
+$ ansible-playbook site.yml --syntax-check
+[WARNING]: Error getting vault password file (default): The vault password file <this folder>/.vault_pass was not found
+[ERROR]: The vault password file <this folder>/.vault_pass was not found
+[exit 1]
+$ echo no-real-password > .vault_pass
+
+$ ansible-playbook site.yml --syntax-check
+
+playbook: site.yml
+$ python3 edit.py mode
+
+$ ansible-lint
+
+
+
+
+
+Passed: 0 failure(s), 0 warning(s) in 12 files processed of 21 encountered. Last profile that met the validation criteria was 'production'.
+$ ansible-playbook site.yml --limit web1
+
+PLAY [Mail on all servers] *****************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [web1]
+
+TASK [mail : The mail settings are correct] ************************************
+[ERROR]: Task failed: Error rendering template: Attempt to use undecryptable variable: Decryption failed (no vault secrets were found that could decrypt).
+
+Task failed.
+Origin: <this folder>/roles/mail/tasks/main.yml:1:3
+
+1 - name: The mail settings are correct
+    ^ column 3
+
+<<< caused by >>>
+
+Error rendering template.
+Origin: <this folder>/roles/mail/templates/mail.env.j2
+
+<<< caused by >>>
+
+Attempt to use undecryptable variable: Decryption failed (no vault secrets were found that could decrypt).
+Origin: <this folder>/group_vars/web.yml:3:16
+
+1 # The values for all servers of the group web.
+2 mail_host: mail-new.parcelpost.example
+3 mail_password: !vault |
+                 ^ column 16
+
+fatal: [web1]: FAILED! => {"changed": false, "msg": "Task failed: Error rendering template: Attempt to use undecryptable variable: Decryption failed (no vault secrets were found that could decrypt)."}
+
+PLAY RECAP *********************************************************************
+web1                       : ok=1    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+[exit 2]
+$ mv ../keep .vault_pass
+
+
+## the folders of a new role
+$ ansible-galaxy role init --init-path ../new demo
+- Role demo was created successfully
+$ ls ../new/demo
+README.md
+defaults
+files
+handlers
+meta
+tasks
+templates
+tests
+vars
+
+## a file with a wrong group name is not read
+$ mv group_vars/web.yml group_vars/webs.yml
+
+$ ansible web1 -m ansible.builtin.debug -a var=mail_host
+[WARNING]: Encountered 1 template error.
+error 1 - 'mail_host' is undefined
+Origin: <CLI option '-a'>
+
+mail_host
+
+web1 | SUCCESS => {
+    "mail_host": "<< error 1 - 'mail_host' is undefined >>"
+}
+$ mv group_vars/webs.yml group_vars/web.yml
+
+
+## how many facts
+$ ansible web1 -m ansible.builtin.setup | grep -c '^        "ansible_'
+97

@@ -1,0 +1,43 @@
+## step 1 and 2: three parcels, no email, and a run that changes nothing
+./parcels.sh
+sleep 4; ./inbox.sh
+ansible-playbook site.yml
+ansible web -a 'ls /var/lib/mailer'
+## step 6: the finished files
+ansible web -a 'cat /etc/parcelpost/mail.env'
+## step 7: facts
+ansible web1 -m ansible.builtin.setup -a 'filter=ansible_distribution*'
+## step 10
+ansible web -a 'grep MAIL_HOST /etc/parcelpost/mail.env'
+ansible web -m ansible.builtin.debug -a var=mail_host
+## step 11
+grep -rn mail_host .
+## step 14: the line goes out; without an address, the run stops
+EDIT repair
+grep -rn mail_host .
+EDIT no-host
+ansible-playbook site.yml
+EDIT host
+## step 15
+ansible-playbook site.yml --check --diff
+## step 16
+ansible-playbook site.yml
+sleep 4; ./inbox.sh
+ansible web -a 'ls /var/lib/mailer'
+## step 17
+LOCK
+cat group_vars/web.yml
+## step 18: first the plan without diff false, then with it
+ansible-playbook site.yml --check --diff --limit web1
+EDIT diff
+ansible-playbook site.yml --diff
+## step 19
+ansible-lint
+EDIT mode
+ansible-lint
+ansible-playbook site.yml
+ansible web -b -a 'stat -c "%a %U" /etc/parcelpost/mail.env'
+ansible-playbook site.yml
+## step 22
+./parcels.sh
+sleep 4; ./inbox.sh

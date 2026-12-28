@@ -1,0 +1,28 @@
+## the log of the mail service
+./parcels.sh
+sleep 4; ansible web1 -b -a 'journalctl -u mailer -n 1 -o cat'
+## the time limit without the role
+ansible web -m ansible.builtin.debug -a var=mail_timeout
+## an older Ansible shows a value from Vault
+LOCK
+ansible web1 -m ansible.builtin.debug -a var=mail_password
+uv tool run -q --from 'ansible-core<2.22' ansible --version | head -1
+uv tool run -q --from 'ansible-core<2.22' ansible web1 -m ansible.builtin.debug -a var=mail_password
+## no password file, then a wrong password
+mv .vault_pass ../keep
+ansible-playbook site.yml --syntax-check
+echo no-real-password > .vault_pass
+ansible-playbook site.yml --syntax-check
+EDIT mode
+ansible-lint
+ansible-playbook site.yml --limit web1
+mv ../keep .vault_pass
+## the folders of a new role
+ansible-galaxy role init --init-path ../new demo
+ls ../new/demo
+## a file with a wrong group name is not read
+mv group_vars/web.yml group_vars/webs.yml
+ansible web1 -m ansible.builtin.debug -a var=mail_host
+mv group_vars/webs.yml group_vars/web.yml
+## how many facts
+ansible web1 -m ansible.builtin.setup | grep -c '^        "ansible_'

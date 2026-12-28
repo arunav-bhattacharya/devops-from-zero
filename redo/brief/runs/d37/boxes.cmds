@@ -1,0 +1,54 @@
+## box 1: See a run that changes nothing
+./parcels.sh
+sleep 5; ./inbox.sh
+ansible-playbook site.yml
+ansible web -a 'ls /var/lib/mailer'
+## box 2: Compare the template with the finished files
+cat roles/mail/templates/mail.env.j2
+ansible web -a 'cat /etc/parcelpost/mail.env'
+ansible web1 -m ansible.builtin.setup -a 'filter=ansible_distribution*'
+## box 3: Ask the wrong question, then the right one
+ansible web -m ansible.builtin.debug -a var=mail_host
+ansible web -a 'grep MAIL_HOST /etc/parcelpost/mail.env'
+grep -rn mail_host .
+## box 4: Two lines in one file: one wins and one loses
+EDIT port-on
+ansible-playbook site.yml --check --diff --limit web1
+EDIT port-off
+## box 5: Give the address one home
+EDIT repair
+grep -rn mail_host .
+ansible-playbook site.yml --check --diff
+ansible-playbook site.yml
+sleep 5; ./inbox.sh
+ansible-playbook site.yml
+## box 6: Lock the password, and close the file
+LOCK
+ansible-lint
+EDIT mode
+EDIT diff
+ansible-lint
+ansible-playbook site.yml --diff
+./parcels.sh
+ansible web -b -a 'stat -c "%a %U" /etc/parcelpost/mail.env'
+sleep 5; ./inbox.sh
+## box 7: A repair that does not stay
+ansible-playbook site.yml -e mail_timeout=30
+ansible web -b -a 'grep TIMEOUT /etc/parcelpost/mail.env'
+ansible-playbook site.yml
+ansible web -b -a 'grep TIMEOUT /etc/parcelpost/mail.env'
+## the lab
+EDIT group-10
+ansible-playbook site.yml
+ansible web -b -a 'grep TIMEOUT /etc/parcelpost/mail.env'
+EDIT play-15
+ansible-playbook site.yml
+ansible web -b -a 'grep TIMEOUT /etc/parcelpost/mail.env'
+EDIT play-off
+ansible-playbook site.yml
+ansible web -b -a 'grep TIMEOUT /etc/parcelpost/mail.env'
+grep -rn mail_timeout .
+## the drill: the answer is the finished task of the role
+head -8 roles/mail/tasks/main.yml
+## step 22
+./setup.sh down

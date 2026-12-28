@@ -1,0 +1,2191 @@
+{
+ "id": "d37",
+ "format": 2,
+ "title": "Ansible roles: which value wins?",
+ "minutes": 85,
+ "film": "d37-concept",
+ "terminal": {
+  "dir": "emails",
+  "branch": ""
+ },
+ "lead": "Grace wrote the new address of the mail server into the settings. Ansible says that all is well, and no customer gets an email. The old address stands in a second place, and this place is stronger.",
+ "goal": "By the end, you can say which value of a variable wins, and build a role with safe defaults. You can also lock a password for Git.",
+ "before": [
+  {
+   "id": "d36",
+   "idea": "A playbook says how each server must be, and a second run changes nothing."
+  },
+  {
+   "id": "d08",
+   "idea": "Git keeps each version of a file, also the versions that you deleted."
+  },
+  {
+   "id": "d06",
+   "idea": "File permissions say which user can read a file."
+  }
+ ],
+ "warmup": {
+  "q": "`group_vars/web.yml` says `mail_host: mail-new`. The file `vars/main.yml` of the role says `mail_host: mail-old`. You run the playbook. What do the servers get?",
+  "options": [
+   "`mail-new`, because it is the newest line",
+   "`mail-old`, and Ansible says nothing",
+   "`mail-old`, and Ansible writes a warning",
+   "An error, because one name has two values"
+  ],
+  "answer": 1,
+  "why": "The vars of a role are stronger than the values of a group, and the date does not count. In our run, all three servers kept `mail-old`, with `changed=0` and no warning. The part \"Which value wins\" has the order."
+ },
+ "sections": [
+  {
+   "h": "Changed, and nothing changed",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "2.96",
+   "body": "You changed a value, and the run says `changed=0`. Do not read this as good news. It means that your new value did not reach a server.\n\nThe practice place has three servers, a load balancer and the new mail server. The old mail server does not exist any more. The script `parcels.sh` brings three parcels, and `inbox.sh` shows each email that the new mail server took:\n\n```text\n$ ./parcels.sh\nIngrid: parcel taken  (web1)\nOscar: parcel taken  (web2)\nLena: parcel taken  (web3)\n$ ./inbox.sh\nNo email\n```\n\nThe customer sees no error, because the server took the parcel. The app writes each email into a queue, a folder on the server. It tries to send the queue every three seconds. The reason stands only in its log:\n\n```text\n$ ansible web1 -b -a 'journalctl -u mailer -n 1 -o cat'\nweb1 | CHANGED | rc=0 >>\nPP-4821.mail waits, mail-old.parcelpost.example:\n  [Errno -2] Name or service not known\n```\n\nThe log has the last two lines as one long line.\n\nThese four signs were there on Tuesday, and each one looks good alone:\n\n| Sign | What it says | What it does not say |\n|---|---|---|\n| The recap | `changed=0`, `failed=0` | That a new value did not arrive |\n| The start page | The server answers | That the emails wait |\n| The mail service | It runs | That it speaks to nobody |\n| The file `group_vars/web.yml` | `mail-new` | That another file is stronger |\n\nA better check looks at the queue: how old is its oldest email?",
+   "try": {
+    "title": "See a run that changes nothing",
+    "minutes": 6,
+    "steps": [
+     "Start Docker. If the practice place of the lesson before still runs, stop it with `./setup.sh down` in `labs/parcelpost`.",
+     "Open the folder `labs/parcelpost/emails`, and run the first line of the box. It needs Ansible, one or two minutes at the first time.",
+     "Run the next two lines. Three parcels come, and you look for the emails.",
+     "Run the last two lines. Compare the address in your file `group_vars/web.yml` with the recap."
+    ],
+    "expect": "`No email`, and `changed=0` on all three servers. The last command shows one waiting email on each server, for example `PP-4821.mail`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "./setup.sh\n./parcels.sh\n./inbox.sh\nansible-playbook site.yml\nansible web -a 'ls /var/lib/mailer'"
+    }
+   },
+   "no_figure": "Four signs with the same two properties are a table.",
+   "q": "Why does a run say changed=0 after you changed a value?",
+   "next": "How do three servers get a file from one template?",
+   "refs": [
+    {
+     "title": "Ansible: check mode and diff mode",
+     "url": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_checkmode.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "One file for many servers",
+   "steps": [
+    5,
+    7
+   ],
+   "still": "6.96",
+   "body": "Write one template for all servers, and put into it only the names of the values. Ansible fills it in for each server.\n\n```jinja roles/mail/templates/mail.env.j2:4\nMAIL_HOST={{ mail_host }}\nMAIL_PASSWORD={{ mail_password }}\nMAIL_PORT={{ mail_port }}\nMAIL_TIMEOUT={{ mail_timeout }}\nMAIL_SENDER={{ ansible_facts['hostname'] }}\n```\n\nThe ending `.j2` stands for Jinja, the template language that Ansible uses. A field has two curly brackets on each side. Ansible fills the template on the control node, so the servers do not need Jinja.\n\nThese are the finished files of two servers. Two lines are different:\n\n| Line | web1 | web3 | Where the value comes from |\n|---|---|---|---|\n| `MAIL_PORT` | 25 | 25 | `roles/mail/defaults/main.yml` |\n| `MAIL_TIMEOUT` | 5 | 20 | The default, and `host_vars/web3.yml` |\n| `MAIL_SENDER` | web1 | web3 | A fact of the server |\n\nThe name of the server is a **fact**. The step `Gathering Facts` at the start of a run collects about a hundred of them. You read one with `ansible_facts['hostname']`.\n\nA second kind of value comes from Ansible itself. `inventory_hostname` is the name of the server in your inventory. It can be different from the name that the server has for itself.\n\nTwo rules prevent errors in YAML:\n\n- A value that begins with a field needs quotes: `name: \"{{ mail_service }}\"`.\n- A name has only small letters, digits and the sign `_`. `mail-host` is not a correct name.",
+   "try": {
+    "title": "Compare the template with the finished files",
+    "minutes": 5,
+    "steps": [
+     "Run the first line of the box. It shows the template with its fields.",
+     "Run the second line, and find the two lines that are different on `web3`.",
+     "Run the last line. It shows some facts of `web1`."
+    ],
+    "expect": "`web3` has `MAIL_TIMEOUT=20`, and the others have 5. Each server has its own name in `MAIL_SENDER`. The facts say `Ubuntu` and `24.04`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cat roles/mail/templates/mail.env.j2\nansible web -a 'cat /etc/parcelpost/mail.env'\nansible web1 -m ansible.builtin.setup -a 'filter=ansible_distribution*'"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the files, a table and exceptions.",
+   "q": "How do three servers get a file from one template?",
+   "next": "What occurs when one name has two values?",
+   "refs": [
+    {
+     "title": "Ansible: templates with Jinja",
+     "url": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_templating.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Ansible: facts and magic variables",
+     "url": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_vars_facts.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Which value wins",
+   "steps": [
+    8,
+    11
+   ],
+   "still": "9.96",
+   "body": "Learn six places and their order. The strongest place wins, and Ansible does not name the places that lose.\n\n| Place, from weak to strong | For whom | Example |\n|---|---|---|\n| `roles/mail/defaults/main.yml` | Each server with the role | `mail_port: 25` |\n| `group_vars/web.yml` | The group `web` | `mail_host: ...` |\n| `host_vars/web3.yml` | One server | `mail_timeout: 20` |\n| `vars:` in the playbook | This playbook | |\n| `roles/mail/vars/main.yml` | Each server with the role | `mail_service: mailer` |\n| `-e` in the command | This one run | `-e mail_timeout=30` |\n\nThe documentation has 22 levels. Two of the others are frequent: `group_vars/all.yml` is for all servers and is weaker than a named group. The values that a task makes with `set_fact` are stronger than the vars of a role.\n\nThe files in `group_vars` must have the name of the group. A file `group_vars/webs.yml` has no group, so Ansible never reads it, and no message names this file.\n\nWhich value does Ansible use? The module `debug` answers for the group and for the server:\n\n```text\n$ ansible web -m ansible.builtin.debug -a var=mail_timeout\nweb1 | SUCCESS => {\n    \"mail_timeout\": \"<< error 1 - 'mail_timeout' is undefined >>\"\n}\nweb3 | SUCCESS => {\n    \"mail_timeout\": 20\n}\n```\n\nWe left out `web2` and a warning. The result proves the trap: `web1` has a default of 5 in the role, and this command does not see it. The ad-hoc command uses no role.\n\nTwo questions are safer:\n\n1. Where does the name stand? `grep -rn mail_host .` shows each place in your files.\n2. What does the server get? `ansible-playbook site.yml --check --diff` uses the role, so it shows the true value.",
+   "try": {
+    "title": "Ask the wrong question, then the right one",
+    "minutes": 5,
+    "steps": [
+     "Run the first line of the box. It asks Ansible for the value.",
+     "Run the second line. It asks the servers for the line in their file.",
+     "Run the last line, and count the places that give the name a value."
+    ],
+    "expect": "Ansible says `mail-new`, and the servers say `mail-old`. The search shows three lines: two of them give a value, and the template only uses it.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "ansible web -m ansible.builtin.debug -a var=mail_host\nansible web -a 'grep MAIL_HOST /etc/parcelpost/mail.env'\ngrep -rn mail_host ."
+    }
+   },
+   "no_figure": "Six places with the same properties are a table, and the film shows them as a tower.",
+   "q": "What occurs when one name has two values?",
+   "next": "Why does a role have a weak place and a strong place?",
+   "refs": [
+    {
+     "title": "Ansible: variables, and the full list of 22 levels",
+     "url": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_variables.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A role keeps a job together",
+   "steps": [
+    12,
+    13
+   ],
+   "still": "13.96",
+   "body": "Put values that people change into `defaults`, and only fixed details into `vars`. A role that does the opposite cannot be used by another team.\n\nThis is the role of the emails:\n\n| Folder | Content | Question that it answers |\n|---|---|---|\n| `tasks` | Two tasks | What must be true? |\n| `templates` | `mail.env.j2` | Which file does each server get? |\n| `handlers` | The restart | What occurs after a change? |\n| `defaults` | Port 25, time limit 5 | What is normal? |\n| `vars` | The name of the service | What belongs to the role? |\n\nA role can also have `files` for files with no fields, and `meta` for a description. Ansible reads the file `main.yml` of each folder. A folder that you do not need can be missing.\n\nThe tasks do not say in which folder the template is. A role looks in its own folder `templates`:\n\n```yaml roles/mail/tasks/main.yml:3\n- name: The mail settings are correct\n  ansible.builtin.template:\n    src: mail.env.j2\n    dest: /etc/parcelpost/mail.env\n  notify: Restart the mail service\n\n- name: The mail service runs\n  ansible.builtin.service:\n    name: \"{{ mail_service }}\"\n    state: started\n    enabled: true\n```\n\nThe playbook only says who gets the role:\n\n```yaml site.yml:5\n- name: Mail on all servers\n  hosts: web\n  become: true\n  roles:\n    - mail\n```\n\nAll roles of a server share one set of names. If two roles have a variable `port`, they disturb each other. So each name begins with the name of its role: `mail_port`, `mail_host`.\n\n`ansible-galaxy role init roles/shop` makes an empty role with all folders. Roles of other people are on the site Ansible Galaxy. Read such a role before you run it, because it works as `root` on your servers.",
+   "try": {
+    "title": "Two lines in one file: one wins and one loses",
+    "minutes": 6,
+    "steps": [
+     "Open `group_vars/web.yml`. Add the line `mail_port: 2525` at its end, and save the file.",
+     "Now the file has a new address and a new port. Say which one goes to the server.",
+     "Run the box.",
+     "Take the line `mail_port: 2525` out again."
+    ],
+    "expect": "The plan changes only `MAIL_PORT`, from 25 to 2525. The port beats a default. The address loses against the vars of the role, so `MAIL_HOST` still says `mail-old`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "ansible-playbook site.yml --check --diff --limit web1"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the files, a table and exceptions.",
+   "q": "Why does a role have a weak place and a strong place?",
+   "next": "How do you repair a value that loses?",
+   "refs": [
+    {
+     "title": "Ansible: roles",
+     "url": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_reuse_roles.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The repair",
+   "steps": [
+    14,
+    16
+   ],
+   "still": "15.96",
+   "body": "Delete the second value. Do not only make it equal, or the same fault comes back with the next change.\n\nThe file `vars/main.yml` keeps the fixed detail and loses the address:\n\n```diff roles/mail/vars/main.yml\n # The fixed values of this role.\n mail_service: mailer\n-mail_host: mail-old.parcelpost.example\n```\n\nDoes each value need a default? Decide with this table:\n\n| The value | Example | Default |\n|---|---|---|\n| Is right for almost each team | The port, the time limit | Yes |\n| Is different for each team, and nobody can guess it | The address of the mail server | No, so a missing value stops the run |\n| Is a secret | The password | No |\n\nThis is the stop, when nobody gives an address:\n\n```text\n$ ansible-playbook site.yml\nTASK [mail : The mail settings are correct] ***\n[ERROR]: Task failed: 'mail_host' is undefined\n```\n\nWe left out the other lines. The run failed on all three servers before it changed the file.\n\nAfter the repair, the plan shows the two lines that were missing on Tuesday:\n\n```text\n$ ansible-playbook site.yml --check --diff --limit web1\n-MAIL_HOST=mail-old.parcelpost.example\n+MAIL_HOST=mail-new.parcelpost.example\n MAIL_PASSWORD=practice-mail-one\n MAIL_PORT=25\n MAIL_TIMEOUT=5\nchanged: [web1]\n```\n\nA diff also shows some lines around the change. Here, one of them is the password. If a pipeline runs this command, the password is in its log.",
+   "try": {
+    "title": "Give the address one home",
+    "minutes": 7,
+    "steps": [
+     "Open `roles/mail/vars/main.yml`, and delete the line with `mail_host`.",
+     "Run the first line of the box. One line gives the value, and one line uses it.",
+     "Run the second line. Find the line with a minus and the line with a plus.",
+     "Run the last three lines. Wait five seconds before `./inbox.sh`."
+    ],
+    "expect": "The plan shows `mail-old` with a minus and `mail-new` with a plus on each server. After the run, `./inbox.sh` shows three emails, with the numbers `PP-4821` to `PP-4823`. Their order can change. The last recap says `changed=0`, and now this is good.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "grep -rn mail_host .\nansible-playbook site.yml --check --diff\nansible-playbook site.yml\n./inbox.sh\nansible-playbook site.yml"
+    }
+   },
+   "no_figure": "Three kinds of values with one answer each are a table.",
+   "q": "How do you repair a value that loses?",
+   "next": "How can a password stand in Git?",
+   "refs": [
+    {
+     "title": "Ansible: check mode and diff mode",
+     "url": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_checkmode.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A password in Git",
+   "steps": [
+    17,
+    19
+   ],
+   "still": "17.96",
+   "body": "Lock one value, not the full file. Then a search still finds the name, and a review still shows which value changed.\n\n```text\n$ ansible-vault encrypt_string --prompt\nVariable name (enter for no name): mail_password\nString to encrypt (hidden):\nEncryption successful\nmail_password: !vault |\n          $ANSIBLE_VAULT;1.1;AES256\n          3033396639366637643931353039373236346130643836633833...\n```\n\nThe real text has five lines of numbers. Your numbers are different in each run, also for the same password.\n\nTwo shorter ways have a trap. If you write the password into the command, it stays in the history of your shell. If you type it without `--prompt` and press Enter, the Enter becomes a part of the password.\n\nAnsible finds the password of the Vault with this line in `ansible.cfg`:\n\n```ini ansible.cfg:4\n[defaults]\ninventory = inventory.ini\ninterpreter_python = /usr/bin/python3\nvault_password_file = .vault_pass\n\n[ssh_connection]\nssh_args = -F ssh_config -o ControlMaster=auto -o ControlPersist=60s\n```\n\nWhat does the lock protect? We looked at each place:\n\n| Place | What a reader sees |\n|---|---|\n| The file in Git | The locked text |\n| The old versions in Git | The old password. So get a new one |\n| The screen, ansible-core 2.22 | `$REDACTED$` |\n| The screen, ansible-core 2.21 | The open password |\n| The file on the server | The open password |\n\nThe new version hides only what comes out of the Vault. The old password in the minus line of a diff comes from the server, and it stays visible. So the task gets `diff: false`.\n\nThe last line of the table needs file permissions. `ansible-lint` finds that they are missing:\n\n```text\n$ ansible-lint\nrisky-file-permissions: File permissions unset or incorrect.\nroles/mail/tasks/main.yml:1 Task/Handler: The mail settings are correct\n```\n\nTwo lines repair the task:\n\n```yaml roles/mail/tasks/main.yml:5\n- name: The mail settings are correct\n  ansible.builtin.template:\n    src: mail.env.j2\n    dest: /etc/parcelpost/mail.env\n    mode: \"0600\"\n  diff: false\n  notify: Restart the mail service\n```\n\nIn a pipeline, the file `.vault_pass` does not exist, and then Ansible stops at once. The lint does not open a locked value, so any text in this file is enough:\n\n```yaml .github/workflows/ansible.yml:9\non: pull_request\njobs:\n  lint:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - run: pipx install ansible-lint\n      - run: echo no-real-password > .vault_pass\n      - run: ansible-lint\n```\n\nWe ran the last two commands on the test Mac, and not on GitHub.",
+   "try": {
+    "title": "Lock the password, and close the file",
+    "minutes": 10,
+    "steps": [
+     "Run the first line of the box. Type `mail_password` as the name and `practice-mail-two` as the secret. You do not see the secret.",
+     "Open `group_vars/web.yml`. Replace the line with the open password by the new text, from `mail_password: !vault |` to the last number.",
+     "Run the next two lines. They install the lint and start it. It finds one problem, and it can also write some warnings about itself.",
+     "Open `roles/mail/tasks/main.yml`, and add the two lines `mode: \"0600\"` and `diff: false` from the text above. Keep the indent.",
+     "Run the last four lines."
+    ],
+    "expect": "The lint says `Passed: 0 failure(s)`. The run says only `changed` for the settings, with no line of the file. The last command shows `600 root` for each server.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "ansible-vault encrypt_string --prompt\nuv tool install ansible-lint\nansible-lint\nansible-lint\nansible-playbook site.yml --diff\n./parcels.sh\nansible web -b -a 'stat -c \"%a %U\" /etc/parcelpost/mail.env'"
+    }
+   },
+   "no_figure": "Five places with one answer each are a table.",
+   "q": "How can a password stand in Git?",
+   "next": "Do you need all this for each playbook?",
+   "refs": [
+    {
+     "title": "Ansible Vault: how to encrypt content",
+     "url": "https://docs.ansible.com/ansible/latest/vault_guide/vault_encrypting_content.html",
+     "kind": "docs"
+    },
+    {
+     "title": "ansible-core 2.22: secret masking",
+     "url": "https://docs.ansible.com/ansible/latest/porting_guides/porting_guide_core_2.22.html",
+     "kind": "docs"
+    },
+    {
+     "title": "ansible-lint: the rule risky-file-permissions",
+     "url": "https://docs.ansible.com/projects/lint/rules/risky-file-permissions/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When, dos and don’ts",
+   "steps": [
+    20,
+    22
+   ],
+   "still": "21.96",
+   "body": "Begin with a playbook and three values. Add a place only when you have a reason for it.\n\n| Your case | Use |\n|---|---|\n| One playbook, three values | `vars:` in the playbook |\n| Some servers need another value | `group_vars` or `host_vars` |\n| Two playbooks do the same job | A role |\n| One value is secret | Vault, from the first day |\n| Many teams and many secrets | A store for secrets, for example a cloud service |\n\nThe option `-e` is good for a value that belongs to one run, such as a version number. It is bad for a repair. The next run without it brings the old value back.\n\nWhen a value does not arrive, use this order:\n\n1. Search for the name: `grep -rn mail_host .`\n2. Count the places that give it a value, and find the strongest one.\n3. Delete all places except one.\n4. Look at the plan with `--check --diff`. Your new value must be in it.\n5. Start the run, and test the service.\n\nNo tool did this work for us. `ansible-lint` read 12 files of the practice role, and it said nothing about the two addresses.",
+   "figure": {
+    "title": "A value with -e lives for one run only",
+    "lead": "Two runs one after the other, and the time limit in the file of web1 after each run.",
+    "svg": "<svg viewBox=\"0 0 700 230\" role=\"img\" aria-label=\"Two runs for web1. Run 1 has the option -e with a time limit of 30, so the file on the server says 30. Run 2 has no option, Ansible takes the default of 5, and the file says 5 again.\"><text class=\"lbl\" x=\"60\" y=\"44\" text-anchor=\"middle\">Run 1</text><rect class=\"card butter\" x=\"130\" y=\"12\" width=\"240\" height=\"54\" rx=\"6\"/><text class=\"lbl\" x=\"250\" y=\"37\" text-anchor=\"middle\">-e says 30</text><text class=\"cap sm\" x=\"250\" y=\"53\" text-anchor=\"middle\">strongest place</text><line class=\"ln\" x1=\"376\" y1=\"39\" x2=\"418\" y2=\"39\"/><path class=\"ah\" d=\"M418 39L410.0 35.4L410.0 42.6Z\"/><rect class=\"card mint\" x=\"424\" y=\"12\" width=\"240\" height=\"54\" rx=\"6\"/><text class=\"lbl\" x=\"544\" y=\"37\" text-anchor=\"middle\">30 seconds</text><text class=\"cap sm\" x=\"544\" y=\"53\" text-anchor=\"middle\">the file on web1</text><text class=\"lbl\" x=\"60\" y=\"116\" text-anchor=\"middle\">Run 2</text><rect class=\"card stone\" x=\"130\" y=\"84\" width=\"240\" height=\"54\" rx=\"6\"/><text class=\"lbl\" x=\"250\" y=\"109\" text-anchor=\"middle\">defaults say 5</text><text class=\"cap sm\" x=\"250\" y=\"125\" text-anchor=\"middle\">no option</text><line class=\"ln\" x1=\"376\" y1=\"111\" x2=\"418\" y2=\"111\"/><path class=\"ah\" d=\"M418 111L410.0 107.4L410.0 114.6Z\"/><rect class=\"card peach\" x=\"424\" y=\"84\" width=\"240\" height=\"54\" rx=\"6\"/><text class=\"lbl\" x=\"544\" y=\"109\" text-anchor=\"middle\">5 seconds</text><text class=\"cap sm\" x=\"544\" y=\"125\" text-anchor=\"middle\">the file on web1</text><rect class=\"card acc\" x=\"130\" y=\"162\" width=\"534\" height=\"48\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"397\" y=\"190.5\" text-anchor=\"middle\">nobody changed a file, so the repair is gone</text></svg>",
+    "phone": "<svg viewBox=\"0 0 340 262\" role=\"img\" aria-label=\"Two runs for web1. Run 1 has the option -e with a time limit of 30, so the file on the server says 30. Run 2 has no option, Ansible takes the default of 5, and the file says 5 again.\"><text class=\"lbl\" x=\"85\" y=\"20\" text-anchor=\"middle\">Run 1</text><rect class=\"card butter\" x=\"6\" y=\"34\" width=\"158\" height=\"54\" rx=\"6\"/><text class=\"lbl\" x=\"85\" y=\"59\" text-anchor=\"middle\">-e says 30</text><text class=\"cap sm\" x=\"85\" y=\"75\" text-anchor=\"middle\">strongest place</text><line class=\"ln\" x1=\"85\" y1=\"93\" x2=\"85\" y2=\"117\"/><path class=\"ah\" d=\"M85 117L88.6 109.0L81.4 109.0Z\"/><rect class=\"card mint\" x=\"6\" y=\"122\" width=\"158\" height=\"54\" rx=\"6\"/><text class=\"lbl\" x=\"85\" y=\"147\" text-anchor=\"middle\">30 seconds</text><text class=\"cap sm\" x=\"85\" y=\"163\" text-anchor=\"middle\">the file on web1</text><text class=\"lbl\" x=\"255\" y=\"20\" text-anchor=\"middle\">Run 2</text><rect class=\"card stone\" x=\"176\" y=\"34\" width=\"158\" height=\"54\" rx=\"6\"/><text class=\"lbl\" x=\"255\" y=\"59\" text-anchor=\"middle\">defaults say 5</text><text class=\"cap sm\" x=\"255\" y=\"75\" text-anchor=\"middle\">no option</text><line class=\"ln\" x1=\"255\" y1=\"93\" x2=\"255\" y2=\"117\"/><path class=\"ah\" d=\"M255 117L258.6 109.0L251.4 109.0Z\"/><rect class=\"card peach\" x=\"176\" y=\"122\" width=\"158\" height=\"54\" rx=\"6\"/><text class=\"lbl\" x=\"255\" y=\"147\" text-anchor=\"middle\">5 seconds</text><text class=\"cap sm\" x=\"255\" y=\"163\" text-anchor=\"middle\">the file on web1</text><rect class=\"card acc\" x=\"6\" y=\"192\" width=\"328\" height=\"60\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"170\" y=\"217\" text-anchor=\"middle\">nobody changed a file,</text><text class=\"lbl on-acc\" x=\"170\" y=\"239\" text-anchor=\"middle\">so the repair is gone</text></svg>",
+    "caption": "Two runs of `site.yml` on the practice servers, the first one with `-e mail_timeout=30`."
+   },
+   "try": {
+    "title": "A repair that does not stay",
+    "minutes": 5,
+    "steps": [
+     "Run the first two lines of the box. The option `-e` gives all servers a time limit of 30 seconds.",
+     "Say what `web1` and `web3` have after the next run without the option.",
+     "Run the last two lines."
+    ],
+    "expect": "First, all three servers have 30. After the second run, `web1` and `web2` have 5 again, and `web3` has 20.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "ansible-playbook site.yml -e mail_timeout=30\nansible web -b -a 'grep TIMEOUT /etc/parcelpost/mail.env'\nansible-playbook site.yml\nansible web -b -a 'grep TIMEOUT /etc/parcelpost/mail.env'"
+    }
+   },
+   "q": "Do you need all this for each playbook?",
+   "next": "Ansible repairs servers that live for months or years. What if nobody repairs a server, because something replaces the broken part? The lesson [Why Kubernetes](#d38) shows it.",
+   "refs": [
+    {
+     "title": "Ansible: variables, and where to set them",
+     "url": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_variables.html",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 1,
+ "analogy": "The film shows an office. The team leader writes a new rule today, and an old rule of the director still wins, because the rank counts and not the date. The team leader is `group_vars`, and the director is the vars of a role. This picture stops at one place: a person asks when two rules do not agree. Ansible does not ask.",
+ "in_your_world": "Look for the folders `roles`, `group_vars` and `host_vars` in a repository with Ansible. In a code review, open the file `vars/main.yml` of each role. Does it have an address, a size or a version that a team changes? Then it belongs in `defaults` or in `group_vars`. In the log of a pipeline, look for `changed=0` directly after a change of a value.",
+ "mistake": "The usual mistake is a quick repair with `-e`. The value is correct after this run, so nobody looks for the second place. Some days later, a timer starts the playbook without the option, and the old value comes back at night. Use `-e` for values of one run only. Repair the file, and prove it with a run that has no options.",
+ "compare": {
+  "title": "Three homes for a value",
+  "head": [
+   "Question",
+   "`defaults`",
+   "`group_vars`",
+   "`vars` of the role"
+  ],
+  "rows": [
+   [
+    "Who writes it?",
+    "The author of the role",
+    "The team that uses the role",
+    "The author of the role"
+   ],
+   [
+    "What is in it?",
+    "Normal values",
+    "The values of these servers",
+    "Fixed details of the role"
+   ],
+   [
+    "Can `host_vars` replace it?",
+    "Yes",
+    "Yes",
+    "No"
+   ],
+   [
+    "Example",
+    "`mail_port: 25`",
+    "`mail_host: ...`",
+    "`mail_service: mailer`"
+   ]
+  ],
+  "note": "If you are not sure, take `defaults`. A weak value can always be replaced."
+ },
+ "worked": {
+  "title": "Find four values by hand",
+  "steps": [
+   {
+    "say": "You are Ansible, and you fill the template for `web3`. The first field is `mail_host`. You begin at the strongest place: the command has no `-e`."
+   },
+   {
+    "say": "The next place is the vars of the role. The name stands there, so you stop. You do not read `group_vars` for this name.",
+    "code": "MAIL_HOST=mail-old.parcelpost.example",
+    "lang": "text"
+   },
+   {
+    "say": "The field `mail_port`: no `-e`, not in the vars of the role, not in the playbook, not in `host_vars`, not in `group_vars`. The last place is `defaults`, with 25.",
+    "code": "MAIL_PORT=25",
+    "lang": "text"
+   },
+   {
+    "say": "The field `mail_timeout`: `host_vars/web3.yml` has 20. You stop before you come to the default of 5.",
+    "code": "MAIL_TIMEOUT=20",
+    "lang": "text"
+   },
+   {
+    "say": "The last field is a fact. The server gave you its name at the start of the run.",
+    "code": "MAIL_SENDER=web3",
+    "lang": "text"
+   }
+  ]
+ },
+ "lab": {
+  "title": "Three places for one time limit",
+  "minutes": 15,
+  "files": [
+   "labs/parcelpost/emails/host_vars/web3.yml",
+   "labs/parcelpost/emails/roles/mail/defaults/main.yml"
+  ],
+  "run": "ansible-playbook site.yml\nansible web -b -a 'grep TIMEOUT /etc/parcelpost/mail.env'",
+  "steps": [
+   "Make a table with three columns: `web1`, `web2` and `web3`. Write your guess before each run, and the result after it.",
+   "Add `mail_timeout: 10` at the end of `group_vars/web.yml`. Run the two commands above.",
+   "Add a block `vars:` with `mail_timeout: 15` to `site.yml`, above `roles:`. Run the two commands again.",
+   "Take the block out of `site.yml`. Run the two commands one more time.",
+   "Run `grep -rn mail_timeout .`, and say for each line which servers use it."
+  ],
+  "hints": [
+   "The order from weak to strong: defaults, group, one server, playbook, vars of the role, `-e`.",
+   "The block in `site.yml` has the same indent as `roles:`. Its value has two spaces more."
+  ],
+  "done_when": "Your three results are 10, 10, 20, then 15, 15, 15, then 10, 10, 20, and you can give the reason for each one. At the end, `./setup.sh down` removes all servers and keys, and `git checkout .` puts the files back."
+ },
+ "drill": {
+  "title": "Write a safe task from memory",
+  "minutes": 5,
+  "prompt": "Close this page. Write a task for a role: the template `mail.env.j2` goes to `/etc/parcelpost/mail.env`. Only the owner can read the file, no line of it comes onto the screen, and the handler `Restart the mail service` runs after a change. Then compare your lines with the answer.",
+  "answer": {
+   "lang": "yaml",
+   "src": "- name: The mail settings are correct\n  ansible.builtin.template:\n    src: mail.env.j2\n    dest: /etc/parcelpost/mail.env\n    mode: \"0600\"\n  diff: false\n  notify: Restart the mail service"
+  }
+ },
+ "recap": [
+  "A run with changed=0 directly after a change of a value means that your value did not arrive.",
+  "A template has the names of the values, and Ansible fills it for each server, also with facts.",
+  "The strongest place wins with no warning, and a search for the name finds all places.",
+  "A role is a folder for one job: weak defaults for normal values, strong vars for fixed details.",
+  "Delete the second value, look for the new one in the plan, and do not repair a value with `-e`.",
+  "Vault protects a value in Git, and the file on the server needs its own permissions."
+ ],
+ "quiz": [
+  {
+   "q": "A role has `mail_timeout: 5` in its defaults. `group_vars/web.yml` says 10, and `host_vars/web3.yml` says 20. Which time limits do `web1` and `web3` get?",
+   "options": [
+    "5 and 5",
+    "10 and 10",
+    "5 and 20",
+    "10 and 20"
+   ],
+   "answer": 3,
+   "why": "The defaults are the weakest place, so the group beats them on `web1`. One server is stronger than its group, so `web3` gets 20."
+  },
+  {
+   "q": "`ansible web -m ansible.builtin.debug -a var=mail_host` shows the new address. The file on the server has the old one, also after a run. Where do you look first?",
+   "options": [
+    "In the vars of the role",
+    "In the cache of the server",
+    "In the inventory",
+    "In the defaults of the role"
+   ],
+   "answer": 0,
+   "why": "The debug command does not read the role. The vars of the role are stronger than the group, so a value there wins in the playbook. The defaults cannot win against the group."
+  },
+  {
+   "q": "You write a role for five teams. Each team has another number of worker processes, and four is a good start. Where does this value go?",
+   "options": [
+    "Into the vars of the role, so that it is safe",
+    "Into the template, as a fixed number",
+    "Into the defaults of the role",
+    "Only into the command, with `-e`"
+   ],
+   "answer": 2,
+   "why": "A default is weak, so each team can replace it in `group_vars`. In the vars of the role, the value beats the group, and no team can change it there."
+  },
+  {
+   "q": "You locked a password with Ansible Vault, and the playbook ran. Who can still read the password?",
+   "options": [
+    "Nobody, because it is encrypted everywhere",
+    "Each person who can read the finished file on the server",
+    "Each person who can read the repository",
+    "Only the program Ansible"
+   ],
+   "answer": 1,
+   "why": "Ansible opens the value during the run and writes it into the file in open text. So the file needs a mode such as `0600`. The repository has only the locked text."
+  },
+  {
+   "q": "A teammate changes a file on `web2` by hand. Your playbook has a task for this file. What does the next run report for `web2`?",
+   "from": "d36",
+   "options": [
+    "`changed`, because the file is different",
+    "`ok`, because Ansible did the task before",
+    "`failed`, because somebody changed the file",
+    "`unreachable`, because the server is different"
+   ],
+   "answer": 0,
+   "why": "Ansible compares the file with the state in the playbook in each run. The file is different, so it writes the correct content back and reports `changed`."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Variable",
+   "plain": "A name for a value, for example `mail_port` for 25."
+  },
+  {
+   "term": "group_vars and host_vars",
+   "plain": "Two folders with values: one file for each group, and one file for each server."
+  },
+  {
+   "term": "Precedence",
+   "plain": "The order of strength. It says which value wins when one name has two values."
+  },
+  {
+   "term": "Template",
+   "plain": "A file with empty fields that Ansible fills for each server."
+  },
+  {
+   "term": "Fact",
+   "plain": "A value that comes from the server itself, for example its name or its system."
+  },
+  {
+   "term": "Role",
+   "plain": "A folder for one job, with its tasks, templates, handlers and values."
+  },
+  {
+   "term": "Ansible Vault",
+   "plain": "The part of Ansible that encrypts a value or a file with a password."
+  },
+  {
+   "term": "Lint",
+   "plain": "A program that reads your files and looks for known mistakes. It needs no server."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "grep -rn mail_host .",
+   "what": "Show each place where a name stands, with the line number."
+  },
+  {
+   "cmd": "ansible web -m ansible.builtin.debug -a var=mail_host",
+   "what": "Show the value of the group and of the server. It does not read a role."
+  },
+  {
+   "cmd": "ansible web1 -m ansible.builtin.setup",
+   "what": "Show all facts of one server."
+  },
+  {
+   "cmd": "ansible-playbook site.yml --check --diff",
+   "what": "Show the lines that a run wants to change. Change nothing."
+  },
+  {
+   "cmd": "ansible-playbook site.yml -e mail_timeout=30",
+   "what": "Give a value for this run only. It beats all others."
+  },
+  {
+   "cmd": "ansible-galaxy role init roles/shop",
+   "what": "Make the folders of a new role."
+  },
+  {
+   "cmd": "ansible-vault encrypt_string --prompt",
+   "what": "Lock one value. The secret does not come onto the screen."
+  },
+  {
+   "cmd": "ansible-lint",
+   "what": "Read the files and look for known mistakes."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate says: \"I changed the version in group_vars, the playbook is green, and the servers still have the old version. Ansible is broken.\" Explain what probably happened, and how your teammate can prove it.",
+  "answer": "Ansible takes the strongest value and gives no warning about the others. The version probably also stands in a stronger place, for example in the vars of the role or in host_vars. Search for the name with grep and count the places that give it a value. Then delete all except one, and look at the plan with check and diff. The new version must be in the plan before you start the run."
+ },
+ "interview": [
+  {
+   "q": "What is the difference between the defaults and the vars of a role?",
+   "a": "The defaults are the weakest place of all, so each user of the role can replace them in group_vars or host_vars. The vars of a role are stronger than both. So I put normal values that people change into defaults, and only fixed details of the role into vars."
+  },
+  {
+   "q": "You changed a variable, and the playbook reports changed=0. What do you do?",
+   "a": "I search for the name in the full folder, because the same variable can have a value in a stronger place. An ad-hoc debug command is not enough, since it does not load the role. After the repair, I run check and diff and look for my new value."
+  },
+  {
+   "q": "How do you keep a password in a repository with Ansible?",
+   "a": "I encrypt the single value with ansible-vault, so the name stays readable. The password of the Vault stays out of Git. Ansible opens the value during the run, so I also set the mode of the finished file and turn off the diff for this task. A password that was open in Git before must be replaced."
+  },
+  {
+   "q": "When do you make a role?",
+   "a": "When a second playbook needs the same job, or when one playbook gets too long to read. For one playbook with some values, a vars block is enough. A role with one user only adds folders."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "How do you prove that a role is right, before a real server gets it? Use small servers that you can throw away.\n\nThe practice place of this lesson does this by hand. It starts three containers, runs the playbook, and you run it a second time. The tool Molecule does the same for a role in a pipeline. It makes test servers, runs the role two times, starts your checks, and removes all servers.\n\nWhat if your servers come and go in a cloud? Then a fixed list gets old. A dynamic inventory asks the cloud for its servers at the start of each run. For AWS, the plugin `amazon.aws.aws_ec2` does this. It can make groups from the tags of a server, so your `group_vars` still work.\n\nWhat about two environments, test and production? Give each one its own inventory folder with its own `group_vars`:\n\n```text\ninventories/\n  test/        hosts.ini   group_vars/web.yml\n  production/  hosts.ini   group_vars/web.yml\nroles/mail/\nsite.yml\n```\n\nThe command chooses the folder: `ansible-playbook -i inventories/test site.yml`. The role is the same for both, and the values are different. We did not run these three examples here. The links are in the documentation of Ansible."
+ },
+ "sources": [
+  {
+   "title": "Ansible: variables and their precedence",
+   "url": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_variables.html"
+  },
+  {
+   "title": "Ansible: roles",
+   "url": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_reuse_roles.html"
+  },
+  {
+   "title": "Ansible Vault: how to encrypt content",
+   "url": "https://docs.ansible.com/ansible/latest/vault_guide/vault_encrypting_content.html"
+  },
+  {
+   "title": "ansible-core 2.22: porting guide, secret masking",
+   "url": "https://docs.ansible.com/ansible/latest/porting_guides/porting_guide_core_2.22.html"
+  },
+  {
+   "title": "ansible-lint: risky-file-permissions",
+   "url": "https://docs.ansible.com/projects/lint/rules/risky-file-permissions/"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. Grace is at the left, and her laptop with Ansible is in the middle. Above it are two places for a value: the role and the file of the group. The server web3 is at the right, and web1 and web2 are below.",
+  "legend": [
+   [
+    "a question",
+    "req"
+   ],
+   [
+    "an answer",
+    "back"
+   ],
+   [
+    "a file that Ansible reads",
+    "mine"
+   ],
+   [
+    "a change",
+    "write"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -266,
+    -136,
+    550,
+    348
+   ],
+   "phone": [
+    -207,
+    -170,
+    414,
+    380
+   ]
+  },
+  "slots": {
+   "grace": {
+    "wide": [
+     -210,
+     20
+    ],
+    "phone": [
+     -154,
+     22
+    ]
+   },
+   "post": {
+    "wide": [
+     0,
+     101
+    ],
+    "phone": [
+     0,
+     101
+    ]
+   },
+   "web1": {
+    "wide": [
+     -140,
+     182
+    ],
+    "phone": [
+     -126,
+     178
+    ]
+   },
+   "web2": {
+    "wide": [
+     140,
+     182
+    ],
+    "phone": [
+     126,
+     178
+    ]
+   },
+   "web3": {
+    "wide": [
+     210,
+     20
+    ],
+    "phone": [
+     150,
+     14
+    ]
+   }
+  },
+  "things": {
+   "post": {
+    "kind": "CommandPost",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "Ansible",
+    "opts": {
+     "on": "laptop"
+    }
+   },
+   "pl": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -2
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "pc": {
+    "kind": "LinkPoint",
+    "at": [
+     -2,
+     0
+    ],
+    "phone": [
+     -4,
+     0
+    ]
+   },
+   "pr": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     2
+    ],
+    "phone": [
+     0,
+     4
+    ]
+   },
+   "pd": {
+    "kind": "LinkPoint",
+    "at": [
+     2,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "p1": {
+    "kind": "LinkPoint",
+    "at": [
+     1,
+     0
+    ],
+    "phone": [
+     1,
+     0
+    ]
+   },
+   "p2": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -1
+    ],
+    "phone": [
+     0,
+     -1
+    ]
+   },
+   "grace": {
+    "kind": "Person",
+    "at": [
+     -13,
+     -2
+    ],
+    "phone": [
+     -11,
+     0
+    ],
+    "name": "Grace",
+    "opts": {
+     "role": "engineer",
+     "cut": "long",
+     "hair": "#241D1B",
+     "shirt": "#B0757C",
+     "wears": "jumper",
+     "skin": "dark",
+     "face": "right",
+     "hold": "none"
+    }
+   },
+   "role": {
+    "kind": "Form",
+    "at": [
+     -10,
+     2
+    ],
+    "phone": [
+     -9,
+     4
+    ],
+    "name": "roles/mail",
+    "tag": "over",
+    "opts": {
+     "scale": 1.2,
+     "rows": [
+      {},
+      {},
+      {},
+      {}
+     ]
+    }
+   },
+   "file": {
+    "kind": "Form",
+    "at": [
+     -2,
+     10
+    ],
+    "phone": [
+     -4,
+     9
+    ],
+    "name": "group_vars",
+    "tag": "over",
+    "opts": {
+     "scale": 1.2,
+     "rows": [
+      {},
+      {}
+     ]
+    }
+   },
+   "web1": {
+    "kind": "Server",
+    "at": [
+     1,
+     -11
+    ],
+    "phone": [
+     1,
+     -10
+    ],
+    "name": "web1",
+    "opts": {
+     "units": 2,
+     "a": 44,
+     "mat": "blue",
+     "leds": [
+      "#7DBB6E"
+     ]
+    }
+   },
+   "web2": {
+    "kind": "Server",
+    "at": [
+     11,
+     -1
+    ],
+    "phone": [
+     10,
+     -1
+    ],
+    "name": "web2",
+    "opts": {
+     "units": 2,
+     "a": 44,
+     "mat": "blue",
+     "leds": [
+      "#7DBB6E"
+     ]
+    }
+   },
+   "web3": {
+    "kind": "Server",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     11
+    ],
+    "name": "web3",
+    "opts": {
+     "units": 2,
+     "a": 44,
+     "mat": "blue",
+     "leds": [
+      "#7DBB6E"
+     ]
+    }
+   }
+  },
+  "links": {
+   "grace": [
+    "grace",
+    "pl",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "role": [
+    "role",
+    "pr",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "file": [
+    "file",
+    "pc",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "web1": [
+    "p1",
+    "web1",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "web2": [
+    "p2",
+    "web2",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "web3": [
+    "pd",
+    "web3",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "Changed, and nothing changed",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pr",
+     "pd",
+     "p1",
+     "p2",
+     "grace",
+     "file",
+     "web1",
+     "web2",
+     "web3"
+    ],
+    "set": {
+     "web1": {
+      "leds": [
+       "#D56157"
+      ]
+     },
+     "web2": {
+      "leds": [
+       "#D56157"
+      ]
+     },
+     "web3": {
+      "leds": [
+       "#D56157"
+      ]
+     }
+    },
+    "links": {
+     "role": "hide"
+    },
+    "beats": [
+     {
+      "say": "Grace writes the new address of the mail server into group_vars.",
+      "voice": "Grace writes the new address of the mail server into group vars.",
+      "mark": [
+       "file"
+      ],
+      "notes": [
+       [
+        "post",
+        "mail-new",
+        "violet"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "file": "dashed",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     },
+     {
+      "say": "She starts the playbook, and Ansible looks at all three servers.",
+      "mark": [
+       "grace"
+      ],
+      "move": [
+       [
+        "grace",
+        "req"
+       ],
+       [
+        "web1",
+        "req",
+        900
+       ],
+       [
+        "web2",
+        "req",
+        900
+       ],
+       [
+        "web3",
+        "req",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "a run",
+        "violet"
+       ]
+      ],
+      "links": {
+       "grace": "solid",
+       "file": "dashed",
+       "web1": "solid",
+       "web2": "solid",
+       "web3": "solid"
+      }
+     },
+     {
+      "say": "Each server answers ok, so nothing changes and no error comes.",
+      "move": [
+       [
+        "web1",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "web2",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "web3",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "web1",
+        "changed=0",
+        "sand"
+       ],
+       [
+        "web2",
+        "changed=0",
+        "sand"
+       ],
+       [
+        "web3",
+        "changed=0",
+        "sand"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "file": "dashed",
+       "web1": "solid",
+       "web2": "solid",
+       "web3": "solid"
+      }
+     },
+     {
+      "say": "But the emails wait on the servers, and no customer gets one.",
+      "notes": [
+       [
+        "web1",
+        "emails wait",
+        "danger"
+       ],
+       [
+        "web2",
+        "emails wait",
+        "danger"
+       ],
+       [
+        "web3",
+        "emails wait",
+        "danger"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "file": "dashed",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "changed=0 after a change means: your value did not arrive."
+    ],
+    "part": 0
+   },
+   {
+    "title": "One file for many servers",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pr",
+     "pd",
+     "p1",
+     "p2",
+     "grace",
+     "role",
+     "file",
+     "web1",
+     "web2",
+     "web3"
+    ],
+    "set": {
+     "web1": {
+      "leds": [
+       "#D56157"
+      ]
+     },
+     "web2": {
+      "leds": [
+       "#D56157"
+      ]
+     },
+     "web3": {
+      "leds": [
+       "#D56157"
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "The role has one template with empty fields.",
+      "mark": [
+       "role"
+      ],
+      "move": [
+       [
+        "role",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "mail.env.j2",
+        "violet"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "role": "solid",
+       "file": "dashed",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     },
+     {
+      "say": "Ansible asks each server for its facts, for example its name.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "web1",
+        "req",
+        0
+       ],
+       [
+        "web2",
+        "req",
+        0
+       ],
+       [
+        "web3",
+        "req",
+        0
+       ],
+       [
+        "web1",
+        "back",
+        1300,
+        "back"
+       ],
+       [
+        "web2",
+        "back",
+        1300,
+        "back"
+       ],
+       [
+        "web3",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "gathers facts",
+        "violet"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "role": "dashed",
+       "file": "dashed",
+       "web1": "solid",
+       "web2": "solid",
+       "web3": "solid"
+      }
+     },
+     {
+      "say": "Then it fills the fields and writes one file on each server.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "web1",
+        "write",
+        0
+       ],
+       [
+        "web2",
+        "write",
+        0
+       ],
+       [
+        "web3",
+        "write",
+        0
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "fills the fields",
+        "violet"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "role": "dashed",
+       "file": "dashed",
+       "web1": "solid",
+       "web2": "solid",
+       "web3": "solid"
+      }
+     },
+     {
+      "say": "The file on web3 has a longer time limit than the others.",
+      "voice": "The file on web three has a longer time limit than the others.",
+      "mark": [
+       "web3"
+      ],
+      "notes": [
+       [
+        "web1",
+        "5 seconds",
+        "sand"
+       ],
+       [
+        "web2",
+        "5 seconds",
+        "sand"
+       ],
+       [
+        "web3",
+        "20 seconds",
+        "violet"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "role": "dashed",
+       "file": "dashed",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "One template, and each server has its own values."
+    ],
+    "part": 1
+   },
+   {
+    "title": "Which value wins",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pr",
+     "pd",
+     "p1",
+     "p2",
+     "grace",
+     "role",
+     "file",
+     "web1",
+     "web2",
+     "web3"
+    ],
+    "set": {
+     "web1": {
+      "leds": [
+       "#D56157"
+      ]
+     },
+     "web2": {
+      "leds": [
+       "#D56157"
+      ]
+     },
+     "web3": {
+      "leds": [
+       "#D56157"
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "In group_vars, the name mail_host has the new address.",
+      "voice": "In group vars, the name mail host has the new address.",
+      "mark": [
+       "file"
+      ],
+      "move": [
+       [
+        "file",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "group: mail-new",
+        "sand"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "role": "dashed",
+       "file": "solid",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     },
+     {
+      "say": "In the role, the same name has the old address.",
+      "mark": [
+       "role"
+      ],
+      "move": [
+       [
+        "role",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "role: mail-old",
+        "danger"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "role": "solid",
+       "file": "dashed",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     },
+     {
+      "say": "The vars of the role are stronger, and Ansible gives no warning.",
+      "mark": [
+       "post"
+      ],
+      "notes": [
+       [
+        "post",
+        "mail-old wins",
+        "danger"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "role": "dashed",
+       "file": "dashed",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     },
+     {
+      "say": "So each server keeps the old address in its file.",
+      "move": [
+       [
+        "web1",
+        "req",
+        0
+       ],
+       [
+        "web2",
+        "req",
+        0
+       ],
+       [
+        "web3",
+        "req",
+        0
+       ]
+      ],
+      "notes": [
+       [
+        "web1",
+        "mail-old",
+        "danger"
+       ],
+       [
+        "web2",
+        "mail-old",
+        "danger"
+       ],
+       [
+        "web3",
+        "mail-old",
+        "danger"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "role": "dashed",
+       "file": "dashed",
+       "web1": "solid",
+       "web2": "solid",
+       "web3": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The strongest place wins. The date does not count."
+    ],
+    "part": 2
+   },
+   {
+    "title": "A role keeps a job together",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pr",
+     "pd",
+     "p1",
+     "p2",
+     "grace",
+     "role",
+     "file",
+     "web1",
+     "web2",
+     "web3"
+    ],
+    "set": {
+     "web1": {
+      "leds": [
+       "#D56157"
+      ]
+     },
+     "web2": {
+      "leds": [
+       "#D56157"
+      ]
+     },
+     "web3": {
+      "leds": [
+       "#D56157"
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "The role has tasks, a template, a handler and two places for values.",
+      "mark": [
+       "role"
+      ],
+      "move": [
+       [
+        "role",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "one job: emails",
+        "violet"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "role": "solid",
+       "file": "dashed",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     },
+     {
+      "say": "Its defaults are weak, so group_vars can replace the port.",
+      "voice": "Its defaults are weak, so group vars can replace the port.",
+      "mark": [
+       "file"
+      ],
+      "move": [
+       [
+        "file",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "the group wins",
+        "mint"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "role": "dashed",
+       "file": "solid",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     },
+     {
+      "say": "Its vars are strong, so group_vars cannot replace the address.",
+      "voice": "Its vars are strong, so group vars cannot replace the address.",
+      "mark": [
+       "role"
+      ],
+      "move": [
+       [
+        "role",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "the role wins",
+        "danger"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "role": "solid",
+       "file": "dashed",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Put a value that people change into defaults."
+    ],
+    "part": 3
+   },
+   {
+    "title": "The repair",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pr",
+     "pd",
+     "p1",
+     "p2",
+     "grace",
+     "role",
+     "file",
+     "web1",
+     "web2",
+     "web3"
+    ],
+    "set": {
+     "web1": {
+      "leds": [
+       "#D56157"
+      ]
+     },
+     "web2": {
+      "leds": [
+       "#D56157"
+      ]
+     },
+     "web3": {
+      "leds": [
+       "#D56157"
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Grace deletes the address in the role, so one home is left.",
+      "mark": [
+       "role"
+      ],
+      "notes": [
+       [
+        "post",
+        "group: mail-new",
+        "mint"
+       ]
+      ],
+      "set": {
+       "role": {
+        "rows": [
+         {},
+         {},
+         {}
+        ]
+       }
+      },
+      "links": {
+       "grace": "dashed",
+       "role": "dashed",
+       "file": "dashed",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     },
+     {
+      "say": "The plan shows the old line and the new line for each server.",
+      "mark": [
+       "grace"
+      ],
+      "move": [
+       [
+        "grace",
+        "req"
+       ],
+       [
+        "web1",
+        "req",
+        800
+       ],
+       [
+        "web2",
+        "req",
+        800
+       ],
+       [
+        "web3",
+        "req",
+        800
+       ],
+       [
+        "web1",
+        "back",
+        2000,
+        "back"
+       ],
+       [
+        "web2",
+        "back",
+        2000,
+        "back"
+       ],
+       [
+        "web3",
+        "back",
+        2000,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "--check --diff",
+        "violet"
+       ]
+      ],
+      "set": {
+       "role": {
+        "rows": [
+         {},
+         {},
+         {}
+        ]
+       }
+      },
+      "links": {
+       "grace": "solid",
+       "role": "dashed",
+       "file": "dashed",
+       "web1": "solid",
+       "web2": "solid",
+       "web3": "solid"
+      }
+     },
+     {
+      "say": "The real run writes the file and starts the mail service again.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "web1",
+        "write",
+        0
+       ],
+       [
+        "web2",
+        "write",
+        0
+       ],
+       [
+        "web3",
+        "write",
+        0
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "the real run",
+        "violet"
+       ],
+       [
+        "web1",
+        "changed=2",
+        "violet"
+       ],
+       [
+        "web2",
+        "changed=2",
+        "violet"
+       ],
+       [
+        "web3",
+        "changed=2",
+        "violet"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "role": "dashed",
+       "file": "dashed",
+       "web1": "solid",
+       "web2": "solid",
+       "web3": "solid"
+      }
+     },
+     {
+      "say": "Now the waiting emails go out, one from each server.",
+      "notes": [
+       [
+        "web1",
+        "email sent",
+        "mint"
+       ],
+       [
+        "web2",
+        "email sent",
+        "mint"
+       ],
+       [
+        "web3",
+        "email sent",
+        "mint"
+       ]
+      ],
+      "set": {
+       "web1": {
+        "leds": [
+         "#7DBB6E"
+        ]
+       },
+       "web2": {
+        "leds": [
+         "#7DBB6E"
+        ]
+       },
+       "web3": {
+        "leds": [
+         "#7DBB6E"
+        ]
+       }
+      },
+      "links": {
+       "grace": "dashed",
+       "role": "dashed",
+       "file": "dashed",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "Look for your new value in the plan before the run."
+    ],
+    "part": 4
+   },
+   {
+    "title": "A password in Git",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pr",
+     "pd",
+     "p1",
+     "p2",
+     "grace",
+     "role",
+     "file",
+     "web1",
+     "web2",
+     "web3"
+    ],
+    "set": {
+     "role": {
+      "rows": [
+       {},
+       {},
+       {}
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "The password in group_vars is locked, so the file can go into Git.",
+      "voice": "The password in group vars is locked, so the file can go into Git.",
+      "mark": [
+       "file"
+      ],
+      "notes": [
+       [
+        "post",
+        "password: locked",
+        "mint"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "role": "dashed",
+       "file": "dashed",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     },
+     {
+      "say": "The laptop has the password of the Vault and opens the value in the run.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "file",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "opens the lock",
+        "violet"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "role": "dashed",
+       "file": "solid",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     },
+     {
+      "say": "On the servers, the password stands in open text.",
+      "move": [
+       [
+        "web1",
+        "write",
+        0
+       ],
+       [
+        "web2",
+        "write",
+        0
+       ],
+       [
+        "web3",
+        "write",
+        0
+       ]
+      ],
+      "notes": [
+       [
+        "web1",
+        "open text",
+        "danger"
+       ],
+       [
+        "web2",
+        "open text",
+        "danger"
+       ],
+       [
+        "web3",
+        "open text",
+        "danger"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "role": "dashed",
+       "file": "dashed",
+       "web1": "solid",
+       "web2": "solid",
+       "web3": "solid"
+      }
+     },
+     {
+      "say": "So the file gets the mode 0600, and only root can read it.",
+      "voice": "So the file gets a new mode, and only root can read it.",
+      "move": [
+       [
+        "web1",
+        "write",
+        0
+       ],
+       [
+        "web2",
+        "write",
+        0
+       ],
+       [
+        "web3",
+        "write",
+        0
+       ]
+      ],
+      "notes": [
+       [
+        "web1",
+        "mode 0600",
+        "mint"
+       ],
+       [
+        "web2",
+        "mode 0600",
+        "mint"
+       ],
+       [
+        "web3",
+        "mode 0600",
+        "mint"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "role": "dashed",
+       "file": "dashed",
+       "web1": "solid",
+       "web2": "solid",
+       "web3": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "Vault protects the file in Git, not the file on the server."
+    ],
+    "part": 5
+   },
+   {
+    "title": "When, dos and don’ts",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pr",
+     "pd",
+     "p1",
+     "p2",
+     "grace",
+     "role",
+     "file",
+     "web1",
+     "web2",
+     "web3"
+    ],
+    "set": {
+     "role": {
+      "rows": [
+       {},
+       {},
+       {}
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Give each value one home, and search for its name before a change.",
+      "mark": [
+       "file"
+      ],
+      "move": [
+       [
+        "file",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "one home",
+        "mint"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "role": "dashed",
+       "file": "solid",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     },
+     {
+      "say": "A value with the option -e is good for one run only.",
+      "voice": "A value with the option dash E is good for one run only.",
+      "mark": [
+       "grace"
+      ],
+      "move": [
+       [
+        "grace",
+        "req"
+       ],
+       [
+        "web1",
+        "write",
+        900
+       ],
+       [
+        "web2",
+        "write",
+        900
+       ],
+       [
+        "web3",
+        "write",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "-e: 30 seconds",
+        "violet"
+       ],
+       [
+        "web1",
+        "30 seconds",
+        "violet"
+       ],
+       [
+        "web2",
+        "30 seconds",
+        "violet"
+       ],
+       [
+        "web3",
+        "30 seconds",
+        "violet"
+       ]
+      ],
+      "links": {
+       "grace": "solid",
+       "role": "dashed",
+       "file": "dashed",
+       "web1": "solid",
+       "web2": "solid",
+       "web3": "solid"
+      }
+     },
+     {
+      "say": "The next run without it brings the old values back.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "web1",
+        "write",
+        0
+       ],
+       [
+        "web2",
+        "write",
+        0
+       ],
+       [
+        "web3",
+        "write",
+        0
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "no option",
+        "sand"
+       ],
+       [
+        "web1",
+        "5 seconds",
+        "sand"
+       ],
+       [
+        "web2",
+        "5 seconds",
+        "sand"
+       ],
+       [
+        "web3",
+        "20 seconds",
+        "sand"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "role": "dashed",
+       "file": "dashed",
+       "web1": "solid",
+       "web2": "solid",
+       "web3": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Search one important name, and count its values."
+    ],
+    "part": 6
+   }
+  ]
+ }
+}
