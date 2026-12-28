@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 58, scenes 53, check 53.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 59, scenes 53, check 53.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -87,13 +87,13 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d61 Dynatrace: one problem, one cause | ready | ready | ready | 4 to run later (notes) |
 | d62 DQL: ask the right question | ready | ready | ready | 6 to run later (notes) |
 | **Run a live system** | | | | |
-| d76 Release to a few customers first | in work |  |  |  |
+| d76 Release to a few customers first | ready | in work |  |  |
 | d75 Change a database with no pause | in work |  |  |  |
 | d77 Load tests before the big day | in work |  |  |  |
 | d74 Backup, and the way back | in work |  |  |  |
 | d73 The first 30 minutes of an incident |  |  |  |  |
 | **The cloud in daily work** | | | | |
-| d81 Rights in the cloud |  |  |  |  |
+| d81 Rights in the cloud | in work |  |  |  |
 | d79 A database that the cloud runs |  |  |  |  |
 | d80 Functions and queues |  |  |  |  |
 | d82 Machines that come and go |  |  |  |  |

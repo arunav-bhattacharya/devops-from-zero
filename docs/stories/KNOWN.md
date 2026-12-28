@@ -1,6 +1,6 @@
 # What the viewer knows: the concepts in the order of the scripts
 
-Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1014 rows.
+Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1042 rows.
 
 **How to use it:** find your lesson in `redo/content/course.json`. All rows of the lessons before it are known. Give such a concept one sentence of reminder at its first use. A concept that is not here before your lesson needs a step of its own.
 
@@ -165,16 +165,16 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Byte, megabyte, gigabyte | d07, 4 | built up from the ground |
 | Script | d07, 5 | built up from the ground |
 | Environment variable, `env` | d07, 9 | A setting with a name and a value. A program gets a copy from the program that starts it. |
-| cron, crontab | d07, 10 | starts jobs at fixed times |
+| cron, crontab | d07, 12 | starts jobs at fixed times |
 | Exit code | d07, 13 | The number that a program gives back at its end. 0 is good, and each other number is an error. |
 | Strict mode (`-e`, `-u`, `pipefail`) | d07, 15 | The line `set -euo pipefail`. A Bash script then stops at an error. |
 | Output, error output, number two | d07, 19 | d05; number one and the sign `&` are new |
 | SSH, SSH key | d07, 20 | Two files that belong together: the private part signs, and the public part checks. |
 | Passphrase | d07, 20 | one sentence |
 | Private and public part | d07, 20 | what each one can do |
-| New file first, then replace | d07, 20 | old backup stays until proof |
 | Signature | d07, 21 | a name that everybody can write, a number that fits one text, then the name |
 | SFTP, SCP | d07, 23 | one sentence each, long forms on the screen and on the page |
+| New file first, then replace | d07, 23 | old backup stays until proof |
 | SQL | d07, 24 | one sentence at the first question; d84 builds it up |
 | Restore | d07, 24 | built up from the ground |
 | Concept | d07, page only | Known from, or new |
@@ -664,6 +664,34 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Concept | d43, page only | Known from, or new |
 | Class of a Pod (BestEffort, ...) | d43, page only | page only |
 | Memory leak | d43, page only | page only |
+| A Service gives no way in from outside | d44, 2 | built up from the ground |
+| Price for an hour and a month | d44, 4 | built up from the ground |
+| List: one line for each app | d44, 9 | built up from the ground |
+| New kind (CRD) | d44, 11 | built up from the ground |
+| Envoy Gateway | d44, 12 | The public door of a cluster as an object: its port, its names and its certificate. |
+| helm | d44, 12 | d45 builds it up |
+| Gateway | d44, 13 | The public door of a cluster as an object: its port, its names and its certificate. |
+| Class of a Gateway | d44, 13 | The public door of a cluster as an object: its port, its names and its certificate. |
+| Listener, port 443 | d44, 13 | d10 (port); listener new |
+| Certificate for all names | d44, 14 | built up from the ground |
+| The encrypted part ends at the door | d44, 14 | built up from the ground |
+| PROGRAMMED | d44, 15 | built up from the ground |
+| `curl -K door.txt` | d44, 15 | built up from the ground |
+| HTTPRoute, parent, backend | d44, 16 | One line of the list at the door: which host or path goes to which Service. |
+| Who owns which file | d44, 17 | built up from the ground |
+| Accepted, ResolvedRefs | d44, 18 | built up from the ground |
+| Weight | d44, 19 | d59 comes later; new |
+| A share jumps with few requests | d44, 20 | built up from the ground |
+| `kubectl cp` | d44, 22 | built up from the ground |
+| Persistent volume | d44, 23 | A disk of the cluster that stays when the Pod goes. |
+| PersistentVolumeClaim, Gi | d44, 24 | Mi from d43 |
+| Pending, Bound | d44, 24 | d39 (Pending of a Pod); new here |
+| Access mode | d44, 24 | built up from the ground |
+| StorageClass | d44, 25 | It names the program that makes the disk, the kind of the disk, and what happens at its end. |
+| Rule at the end: Delete, Retain | d44, 27 | built up from the ground |
+| Ingress | d44, 30 | built up from the ground |
+| Concept | d44, page only | Known from, or new |
+| SNI | d44, page only | page only |
 | diff, the signs < and >, 6c6 | d45, 6 | git diff in d08; the tool is new |
 | The same line in two places gets different (drift) | d45, 7 | built up from the ground |
 | A line with a hole, and a list | d45, 8 | built up from the ground |
