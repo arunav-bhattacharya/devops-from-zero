@@ -2,7 +2,7 @@
 
 Each output comes from a run on the test Mac (macOS 27, uv 0.13.15 with Python 3.13.15, curl 8.7.1, pytest 9.2.0) against the stand-in
 labs/repo-list/stand_in.py. The public API of GitHub was read with no token, to prove the form. The scripts and the logs:
-redo/brief/runs/d16/ (film, github, libs, slow, boxes). The film: videos/story/d16. The files of the reader: labs/repo-list.
+redo/brief/runs/d16/ (film, github, libs, slow, boxes, github/paginate). The film: videos/story/d16. The files of the reader: labs/repo-list.
 The text obeys ASD-STE100. The page has the work at the desk. It does not tell the story of the film again.
 """
 import json, pathlib, sys
@@ -205,11 +205,13 @@ Do you need your own script at all?
 | A list, one time, and you read it yourself | `gh api --paginate` |
 | A list that other work depends on | A script with the loop, a time limit and a test |
 
-For the list one time, this line is enough. It needs `gh` with your login, so we did not run it for this lesson:
+For the list one time, this line is enough. It needs `gh` with your login:
 
 ```text
 $ gh api --paginate "/orgs/YOUR-ORG/repos?per_page=100" --jq '.[].name'
-```"""
+```
+
+We ran it on 28 December 2026 with the public organisation `open-telemetry`. It gave 113 names, from two pages. Without `--paginate`, the same line gave only 100."""
 
 
 def step(title, minutes, steps, expect, src):
