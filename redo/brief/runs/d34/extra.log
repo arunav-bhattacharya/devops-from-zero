@@ -1,0 +1,60 @@
+## the test builds for real by default (command = apply)
+
+$ terraform test (mock, no Docker, run 1)
+tests/mailer.tftest.hcl... in progress
+  run "prod_reads_the_prod_database"... pass
+  run "a_wrong_word_stops"... pass
+tests/mailer.tftest.hcl... tearing down
+tests/mailer.tftest.hcl... pass
+
+Success! 2 passed, 0 failed.
+2.2 s
+
+$ terraform test (mock, no Docker, run 2)
+tests/mailer.tftest.hcl... in progress
+  run "prod_reads_the_prod_database"... pass
+  run "a_wrong_word_stops"... pass
+tests/mailer.tftest.hcl... tearing down
+tests/mailer.tftest.hcl... pass
+
+Success! 2 passed, 0 failed.
+1.8 s
+
+$ terraform test (mock, no Docker, run 3)
+tests/mailer.tftest.hcl... in progress
+  run "prod_reads_the_prod_database"... pass
+  run "a_wrong_word_stops"... pass
+tests/mailer.tftest.hcl... tearing down
+tests/mailer.tftest.hcl... pass
+
+Success! 2 passed, 0 failed.
+1.6 s
+
+$ terraform test (no mock, no Docker)
+tests/mailer.tftest.hcl... in progress
+  run "prod_reads_the_prod_database"... fail
+  run "a_wrong_word_stops"... skip
+tests/mailer.tftest.hcl... tearing down
+
+Error: failed to create Docker client: Error pinging Docker server, please make sure that unix:///var/run/docker.sock is reachable and has a  '_ping' endpoint. Error: Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+
+  with docker_image.mail,
+  on main.tf line 10, in resource "docker_image" "mail":
+  10: resource "docker_image" "mail" {
+
+tests/mailer.tftest.hcl... fail
+
+Failure! 0 passed, 1 failed, 1 skipped.
+[exit 1]
+
+$ terraform test (no mock, with Docker)
+tests/mailer.tftest.hcl... in progress
+  run "prod_reads_the_prod_database"... pass
+  run "a_wrong_word_stops"... pass
+tests/mailer.tftest.hcl... tearing down
+tests/mailer.tftest.hcl... pass
+
+Success! 2 passed, 0 failed.
+containers that were seen during this test:
+   5 mailer-prod
+after it:

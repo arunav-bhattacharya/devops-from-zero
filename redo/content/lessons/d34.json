@@ -1,0 +1,2076 @@
+{
+ "id": "d34",
+ "format": 2,
+ "title": "One module for test and production",
+ "minutes": 75,
+ "film": "d34-concept",
+ "terminal": {
+  "dir": "mailer",
+  "branch": ""
+ },
+ "lead": "Two hundred customers get an email for a person with the name Test Testman. The folder of production was a copy, and one line was old. Peter moves the shape into one module, and a test guards it.",
+ "goal": "By the end, you can write a module with inputs, a rule and outputs. You can use it for two environments, bring running things into it with no loss, and test it with no real server.",
+ "before": [
+  {
+   "id": "d32",
+   "idea": "A variable can have a rule. A `moved` block changes the address of a thing, and the thing stays."
+  },
+  {
+   "id": "d33",
+   "idea": "The state joins an address in the files with the id of the real thing. Each folder has its own state."
+  },
+  {
+   "id": "d31",
+   "idea": "Some settings cannot change while a container runs. Then Terraform replaces it."
+  }
+ ],
+ "warmup": {
+  "q": "The folder of production is a copy of the folder of test. One line still has the name of the test database. Which tool shows this line?",
+  "options": [
+   "`terraform plan`, because the name is wrong",
+   "`diff`, because it compares the two files",
+   "`terraform validate`, because it checks the text",
+   "None of them"
+  ],
+  "answer": 3,
+  "why": "The name exists, so Terraform accepts it. And the line is equal in both files, so `diff` has nothing to show. You need a check that knows what must differ."
+ },
+ "sections": [
+  {
+   "h": "A copy with one old line",
+   "steps": [
+    1,
+    3
+   ],
+   "still": "1.96",
+   "body": "The mail program of this lesson is small. It prints the email, and it sends nothing. Each of the two copied files has 41 lines. These settings are in the file of production:\n\n```hcl envs/prod/main.tf:9\nresource \"docker_container\" \"mail\" {\n  name    = \"mailer-prod\"\n  image   = docker_image.mail.image_id\n  command = [\"perl\", \"/mailer.pl\"]\n  restart = \"unless-stopped\"\n\n  env = [\n    \"SHOP_ENV=prod\",\n    \"DB_HOST=db-test\",\n  ]\n\n  ports {\n    internal = 80\n    external = 8202\n  }\n```\n\nFour settings belong to one environment:\n\n| Setting | Test | Production |\n|---|---|---|\n| `name` | `mailer-test` | `mailer-prod` |\n| `SHOP_ENV` | `test` | `prod` |\n| `external` | `8201` | `8202` |\n| `DB_HOST` | `db-test` | `db-prod` |\n\nThe file above has the first three right. The last one still says `db-test`.\n\n`SHOP_ENV` is the reason that a test does not disturb customers. With `test`, the program writes each email to `test-inbox@example.com`.\n\nFour guards looked at the last line, and none of them stopped it:\n\n| Guard | Why it said nothing |\n|---|---|\n| `terraform validate` | The text is correct |\n| `terraform plan` | The container is the same as the file: `No changes.` |\n| `diff` | The line is equal in both files |\n| The mail program | The test database had an order with this number |\n\nA good network is a fifth guard. We put `db-test` into another network and asked again. The email was `No order 1250`, and the log said this:\n\n```text\n$ docker logs mailer-prod\npsql: error: could not translate host name \"db-test\" to address: ...\n```\n\nSo keep test and production in separate networks, with separate passwords. Then this fault is loud. The module of this lesson removes the fault, and the network makes the next one visible.",
+   "try": {
+    "title": "Build the two copies, and find the wrong line",
+    "minutes": 8,
+    "steps": [
+     "Run the first four commands in the folder of the course. They make your copy and the two databases.",
+     "Run the next two lines. Type `yes` two times.",
+     "Ask production for the email of order 1250.",
+     "Run the last three lines. Before the last one, guess what `diff` did not show."
+    ],
+    "expect": "The email goes to `frank@example.com`, but it says `Test Testman`. `diff` shows three pairs of lines. `grep` shows `db-test` two times. If you have no Terraform, make the function from the README of the lab first.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cp -r labs/teashop/mailer ~/mailer\ncd ~/mailer\n./databases.sh start\ndocker ps\ncd ~/mailer/envs/test && terraform init && terraform apply\ncd ~/mailer/envs/prod && terraform init && terraform apply\ncurl localhost:8202/mail/1250/frank@example.com\ncd ~/mailer\ndiff envs/test/main.tf envs/prod/main.tf\ngrep DB_HOST envs/*/main.tf"
+    }
+   },
+   "no_figure": "The items have the same properties, so a table says it.",
+   "terminal": {
+    "dir": "devops-from-zero",
+    "branch": ""
+   },
+   "q": "Why did no tool see that production read the test database?",
+   "next": "Where does the shape stand when nobody copies it?",
+   "refs": [
+    {
+     "title": "terraform validate",
+     "url": "https://developer.hashicorp.com/terraform/cli/commands/validate",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A pattern for many sizes",
+   "steps": [
+    4,
+    6
+   ],
+   "still": "6.96",
+   "body": "These are the words of Terraform for the parts of a module:\n\n| Word | What it is | In this lesson |\n|---|---|---|\n| Module | A folder with `.tf` files | `modules/mailer` |\n| Child module | A module that another folder calls | `modules/mailer` |\n| Root module | The folder where you type `terraform` | `envs/test`, `envs/prod` |\n| Module call | A `module` block | `module \"mailer\"` |\n\nSo each folder of the last lessons was a module too: a root module. Nothing in the file says it. The place where you type `terraform` decides it.\n\nThis is the tree at the end, without the folder `done` of the lab. Nobody uses the old `mailer.pl` beside `envs` any more, so you can delete it:\n\n```text\nmailer/\n  databases.sh\n  envs/\n    prod/   main.tf  moved.tf\n    test/   main.tf  moved.tf\n  modules/\n    mailer/ main.tf  variables.tf  outputs.tf  mailer.pl\n      tests/  mailer.tftest.hcl\n```\n\nThe names `main.tf`, `variables.tf` and `outputs.tf` are only a custom. Terraform reads all `.tf` files of a folder as one text. But most teams use these names, so other people find the inputs at once.\n\nOne line is different in a module: the way to a file. In the old folder, it was `file(\"../../mailer.pl\")`. In the module, it is this:\n\n```hcl modules/mailer/main.tf\n  upload {\n    file    = \"/mailer.pl\"\n    content = file(\"${path.module}/mailer.pl\")\n  }\n```\n\n`path.module` is the folder of the module. Without it, Terraform looks for the file in the folder where you typed the command.",
+   "try": {
+    "title": "Put the module into its place",
+    "minutes": 3,
+    "steps": [
+     "Run the first two lines. They copy the finished module, and show its files.",
+     "Run the third line. It shows what is different between the old file and the module.",
+     "Look at the lines with `>`. Find the two inputs."
+    ],
+    "expect": "Each value with `prod` or a port is now `var.env` or `var.port`. The block `provider \"docker\" {}` is not in the module.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cp -r done/modules .\nls modules/mailer\ndiff envs/prod/main.tf modules/mailer/main.tf"
+    }
+   },
+   "no_figure": "The items have the same properties, so a table says it.",
+   "q": "Where does the shape stand when nobody copies it?",
+   "next": "Which values does the module ask for?",
+   "refs": [
+    {
+     "title": "Modules",
+     "url": "https://developer.hashicorp.com/terraform/language/modules",
+     "kind": "docs"
+    },
+    {
+     "title": "The files of a module",
+     "url": "https://developer.hashicorp.com/terraform/language/modules/develop/structure",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "What a module asks for",
+   "steps": [
+    7,
+    10
+   ],
+   "still": "9.96",
+   "body": "This file is all that a caller must know about the module:\n\n```hcl modules/mailer/variables.tf:5\nvariable \"env\" {\n  type        = string\n  description = \"The environment: test or prod\"\n\n  validation {\n    condition     = contains([\"test\", \"prod\"], var.env)\n    error_message = \"The env must be test or prod.\"\n  }\n}\n\nvariable \"port\" {\n  type        = number\n  description = \"The port of the mail program on this computer\"\n}\n```\n\nNo input has a `default`, so a caller cannot forget one. Without the port, our plan stopped with `Missing required argument`.\n\nThe container uses the two inputs. The database is not an input:\n\n```hcl modules/mailer/main.tf:9\nresource \"docker_container\" \"mail\" {\n  name    = \"mailer-${var.env}\"\n  image   = docker_image.mail.image_id\n  command = [\"perl\", \"/mailer.pl\"]\n  restart = \"unless-stopped\"\n\n  env = [\n    \"SHOP_ENV=${var.env}\",\n    \"DB_HOST=db-${var.env}\",\n  ]\n\n  ports {\n    internal = 80\n    external = var.port\n  }\n```\n\nThis makes the old mistake impossible at the place where it occurred. We wrote it into the short file of production again:\n\n```text\n$ terraform plan\nError: Unsupported argument\n  16:   db_host = \"db-test\"\nAn argument named \"db_host\" is not expected here.\n```\n\nThree questions help you to choose the inputs:\n\n| Question | Then |\n|---|---|\n| Is it different in each environment? | An input |\n| Can you make it from another input? | An expression in the module |\n| Is it always the same? | A fixed value in the module |\n\nThe outputs are the other side:\n\n```hcl modules/mailer/outputs.tf\noutput \"address\" {\n  description = \"Where the shop asks for an email\"\n  value       = \"http://localhost:${var.port}\"\n}\n\noutput \"container\" {\n  description = \"The name of the container\"\n  value       = docker_container.mail.name\n}\n```\n\nThe caller reads one with `module.mailer.address`. It cannot read a thing that has no output. We tried `module.mailer.docker_container.mail.id`, and the plan stopped with `Unsupported attribute`.\n\nA module needs its own `required_providers` block, because it does not take the source from the caller. We removed this block, and `init` looked for `hashicorp/docker`, which does not exist. The documentation says to write only the oldest version there, for example `>= 4.7`. The caller sets the limit. The block `provider \"docker\" {}` stands only in the root module.",
+   "try": {
+    "title": "Give the module some values",
+    "minutes": 5,
+    "steps": [
+     "Go into the folder of the module, and run `terraform init`. For this box, the module is the root module.",
+     "Run the first plan with `grep`. It shows the names for production, and builds nothing.",
+     "Run the second plan. The word is wrong on purpose.",
+     "Do not type `apply` here. This folder must have no state."
+    ],
+    "expect": "The first plan has `DB_HOST=db-prod`, `SHOP_ENV=prod` and `mailer-prod`. The second one stops with `The env must be test or prod.`",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cd ~/mailer/modules/mailer\nterraform init\nterraform plan -var='env=prod' -var='port=8202' | grep -E 'prod|8202'\nterraform plan -var='env=prodd' -var='port=8202'"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact files, commands and exceptions.",
+   "terminal": {
+    "dir": "mailer",
+    "branch": ""
+   },
+   "q": "Which values does the module ask for?",
+   "next": "How do test and production use the module?",
+   "refs": [
+    {
+     "title": "Providers in modules",
+     "url": "https://developer.hashicorp.com/terraform/language/modules/develop/providers",
+     "kind": "docs"
+    },
+    {
+     "title": "Variables",
+     "url": "https://developer.hashicorp.com/terraform/language/values/variables",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Test and production, two short folders",
+   "steps": [
+    11,
+    13
+   ],
+   "still": "11.96",
+   "body": "This is the complete file of production:\n\n```hcl envs/prod/main.tf:15\nterraform {\n  required_providers {\n    docker = {\n      source  = \"kreuzwerker/docker\"\n      version = \"~> 4.7\"\n    }\n  }\n}\n\nprovider \"docker\" {}\n\nmodule \"mailer\" {\n  source = \"../../modules/mailer\"\n\n  env  = \"prod\"\n  port = 8202\n}\n\noutput \"address\" {\n  value = module.mailer.address\n}\n```\n\nA teammate who reviews this file reads two values. In the old file, there were four of them, between thirty-seven other lines.\n\n`source` is the way from this folder to the folder of the module. A local way must begin with `./` or `../`. Terraform reads the files at that place and makes no copy. So a change in the module comes into the next plan with no new `init`.\n\nYou need `init` in three cases: after a new `module` block, after a new `source`, and after a new provider. If you forget it, the plan says so:\n\n| Message | What occurred |\n|---|---|\n| `Module not installed` | A new `module` block |\n| `Module source has changed` | Another way or another version in `source` |\n\nThere are three usual ways to have two environments. We tried the second and the third one with this module:\n\n| Way | State | What we saw |\n|---|---|---|\n| One folder for each | One each | A plan for test never shows production |\n| One folder, `-var-file=prod.tfvars` | One for both | The plan replaced test by production |\n| One folder, two workspaces | One each, in one backend | With a fixed name: `Conflict` |\n\nThe documentation of Terraform says that workspaces are not right when the environments need different passwords and rights, because all of them use one backend. For test and production, this is the usual case. So use one folder for each.",
+   "try": {
+    "title": "Make the file of test short",
+    "minutes": 4,
+    "steps": [
+     "Run the first two lines. The short file takes the place of the old one.",
+     "Run `terraform plan`. It stops, because Terraform does not know the module.",
+     "Run `terraform init`, and plan again. Do not apply. Read the last line."
+    ],
+    "expect": "First `Module not installed`. After `init`, the plan says `2 to add, 0 to change, 2 to destroy`. The next part repairs this.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cd ~/mailer\ncp done/envs/test/main.tf envs/test/main.tf\ncd ~/mailer/envs/test\nterraform plan\nterraform init\nterraform plan"
+    }
+   },
+   "figure": {
+    "title": "With one state, the plan for production replaces the test",
+    "lead": "From the values, over the state, to the real container.",
+    "svg": "<svg viewBox=\"0 0 700 258\" role=\"img\" aria-label=\"Two panels. Left, one folder with one state: test.tfvars and prod.tfvars go to the same state, and the state leads to the container mailer-test, which must go when the values of prod come. Right, two folders with two states: the state of test leads to mailer-test, and the state of prod leads to mailer-prod.\"><text class=\"lbl\" x=\"170\" y=\"18\" text-anchor=\"middle\">One folder, two files of values</text><rect class=\"card peach\" x=\"14\" y=\"38\" width=\"136\" height=\"40\" rx=\"6\"/><text class=\"lbl\" x=\"82\" y=\"62.5\" text-anchor=\"middle\">test.tfvars</text><rect class=\"card peach\" x=\"190\" y=\"38\" width=\"136\" height=\"40\" rx=\"6\"/><text class=\"lbl\" x=\"258\" y=\"62.5\" text-anchor=\"middle\">prod.tfvars</text><line class=\"ln\" x1=\"82\" y1=\"82\" x2=\"136\" y2=\"108\"/><path class=\"ah\" d=\"M136 108L130.4 101.3L127.2 107.8Z\"/><line class=\"ln\" x1=\"258\" y1=\"82\" x2=\"204\" y2=\"108\"/><path class=\"ah\" d=\"M204 108L212.8 107.8L209.6 101.3Z\"/><rect class=\"card lilac\" x=\"102\" y=\"114\" width=\"136\" height=\"40\" rx=\"6\"/><text class=\"lbl\" x=\"170\" y=\"138.5\" text-anchor=\"middle\">One state</text><line class=\"ln\" x1=\"170\" y1=\"158\" x2=\"170\" y2=\"184\"/><path class=\"ah\" d=\"M170 184L173.6 176.0L166.4 176.0Z\"/><rect class=\"card acc\" x=\"102\" y=\"190\" width=\"136\" height=\"48\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"170\" y=\"212\" text-anchor=\"middle\">mailer-test</text><text class=\"cap sm on-acc\" x=\"170\" y=\"228\" text-anchor=\"middle\">goes with prod</text><text class=\"lbl\" x=\"530\" y=\"18\" text-anchor=\"middle\">Two folders</text><rect class=\"card peach\" x=\"374\" y=\"38\" width=\"136\" height=\"40\" rx=\"6\"/><text class=\"lbl\" x=\"442\" y=\"62.5\" text-anchor=\"middle\">envs/test</text><line class=\"ln\" x1=\"442\" y1=\"82\" x2=\"442\" y2=\"108\"/><path class=\"ah\" d=\"M442 108L445.6 100.0L438.4 100.0Z\"/><rect class=\"card lilac\" x=\"374\" y=\"114\" width=\"136\" height=\"40\" rx=\"6\"/><text class=\"lbl\" x=\"442\" y=\"138.5\" text-anchor=\"middle\">State of test</text><line class=\"ln\" x1=\"442\" y1=\"158\" x2=\"442\" y2=\"184\"/><path class=\"ah\" d=\"M442 184L445.6 176.0L438.4 176.0Z\"/><rect class=\"card mint\" x=\"374\" y=\"190\" width=\"136\" height=\"48\" rx=\"6\"/><text class=\"lbl\" x=\"442\" y=\"212\" text-anchor=\"middle\">mailer-test</text><text class=\"cap sm\" x=\"442\" y=\"228\" text-anchor=\"middle\">stays</text><rect class=\"card peach\" x=\"550\" y=\"38\" width=\"136\" height=\"40\" rx=\"6\"/><text class=\"lbl\" x=\"618\" y=\"62.5\" text-anchor=\"middle\">envs/prod</text><line class=\"ln\" x1=\"618\" y1=\"82\" x2=\"618\" y2=\"108\"/><path class=\"ah\" d=\"M618 108L621.6 100.0L614.4 100.0Z\"/><rect class=\"card lilac\" x=\"550\" y=\"114\" width=\"136\" height=\"40\" rx=\"6\"/><text class=\"lbl\" x=\"618\" y=\"138.5\" text-anchor=\"middle\">State of prod</text><line class=\"ln\" x1=\"618\" y1=\"158\" x2=\"618\" y2=\"184\"/><path class=\"ah\" d=\"M618 184L621.6 176.0L614.4 176.0Z\"/><rect class=\"card mint\" x=\"550\" y=\"190\" width=\"136\" height=\"48\" rx=\"6\"/><text class=\"lbl\" x=\"618\" y=\"212\" text-anchor=\"middle\">mailer-prod</text><text class=\"cap sm\" x=\"618\" y=\"228\" text-anchor=\"middle\">stays</text><line class=\"axis\" x1=\"350\" y1=\"8\" x2=\"350\" y2=\"250\"/></svg>",
+    "phone": "<svg viewBox=\"0 0 340 520\" role=\"img\" aria-label=\"Two panels. Left, one folder with one state: test.tfvars and prod.tfvars go to the same state, and the state leads to the container mailer-test, which must go when the values of prod come. Right, two folders with two states: the state of test leads to mailer-test, and the state of prod leads to mailer-prod.\"><text class=\"lbl\" x=\"170\" y=\"18\" text-anchor=\"middle\">One folder, two files of values</text><rect class=\"card peach\" x=\"14\" y=\"38\" width=\"136\" height=\"40\" rx=\"6\"/><text class=\"lbl\" x=\"82\" y=\"62.5\" text-anchor=\"middle\">test.tfvars</text><rect class=\"card peach\" x=\"190\" y=\"38\" width=\"136\" height=\"40\" rx=\"6\"/><text class=\"lbl\" x=\"258\" y=\"62.5\" text-anchor=\"middle\">prod.tfvars</text><line class=\"ln\" x1=\"82\" y1=\"82\" x2=\"136\" y2=\"108\"/><path class=\"ah\" d=\"M136 108L130.4 101.3L127.2 107.8Z\"/><line class=\"ln\" x1=\"258\" y1=\"82\" x2=\"204\" y2=\"108\"/><path class=\"ah\" d=\"M204 108L212.8 107.8L209.6 101.3Z\"/><rect class=\"card lilac\" x=\"102\" y=\"114\" width=\"136\" height=\"40\" rx=\"6\"/><text class=\"lbl\" x=\"170\" y=\"138.5\" text-anchor=\"middle\">One state</text><line class=\"ln\" x1=\"170\" y1=\"158\" x2=\"170\" y2=\"184\"/><path class=\"ah\" d=\"M170 184L173.6 176.0L166.4 176.0Z\"/><rect class=\"card acc\" x=\"102\" y=\"190\" width=\"136\" height=\"48\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"170\" y=\"212\" text-anchor=\"middle\">mailer-test</text><text class=\"cap sm on-acc\" x=\"170\" y=\"228\" text-anchor=\"middle\">goes with prod</text><text class=\"lbl\" x=\"170\" y=\"280\" text-anchor=\"middle\">Two folders</text><rect class=\"card peach\" x=\"14\" y=\"300\" width=\"136\" height=\"40\" rx=\"6\"/><text class=\"lbl\" x=\"82\" y=\"324.5\" text-anchor=\"middle\">envs/test</text><line class=\"ln\" x1=\"82\" y1=\"344\" x2=\"82\" y2=\"370\"/><path class=\"ah\" d=\"M82 370L85.6 362.0L78.4 362.0Z\"/><rect class=\"card lilac\" x=\"14\" y=\"376\" width=\"136\" height=\"40\" rx=\"6\"/><text class=\"lbl\" x=\"82\" y=\"400.5\" text-anchor=\"middle\">State of test</text><line class=\"ln\" x1=\"82\" y1=\"420\" x2=\"82\" y2=\"446\"/><path class=\"ah\" d=\"M82 446L85.6 438.0L78.4 438.0Z\"/><rect class=\"card mint\" x=\"14\" y=\"452\" width=\"136\" height=\"48\" rx=\"6\"/><text class=\"lbl\" x=\"82\" y=\"474\" text-anchor=\"middle\">mailer-test</text><text class=\"cap sm\" x=\"82\" y=\"490\" text-anchor=\"middle\">stays</text><rect class=\"card peach\" x=\"190\" y=\"300\" width=\"136\" height=\"40\" rx=\"6\"/><text class=\"lbl\" x=\"258\" y=\"324.5\" text-anchor=\"middle\">envs/prod</text><line class=\"ln\" x1=\"258\" y1=\"344\" x2=\"258\" y2=\"370\"/><path class=\"ah\" d=\"M258 370L261.6 362.0L254.4 362.0Z\"/><rect class=\"card lilac\" x=\"190\" y=\"376\" width=\"136\" height=\"40\" rx=\"6\"/><text class=\"lbl\" x=\"258\" y=\"400.5\" text-anchor=\"middle\">State of prod</text><line class=\"ln\" x1=\"258\" y1=\"420\" x2=\"258\" y2=\"446\"/><path class=\"ah\" d=\"M258 446L261.6 438.0L254.4 438.0Z\"/><rect class=\"card mint\" x=\"190\" y=\"452\" width=\"136\" height=\"48\" rx=\"6\"/><text class=\"lbl\" x=\"258\" y=\"474\" text-anchor=\"middle\">mailer-prod</text><text class=\"cap sm\" x=\"258\" y=\"490\" text-anchor=\"middle\">stays</text><line class=\"axis\" x1=\"10\" y1=\"256\" x2=\"330\" y2=\"256\"/></svg>",
+    "caption": "From our runs. In the left case, the plan said `1 to add, 0 to change, 1 to destroy`."
+   },
+   "terminal": {
+    "dir": "test",
+    "branch": ""
+   },
+   "q": "How do test and production use the module?",
+   "next": "What occurs to the containers that run already?",
+   "refs": [
+    {
+     "title": "Workspaces, and when they do not fit",
+     "url": "https://developer.hashicorp.com/terraform/cli/workspaces",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "From the copy to the module",
+   "steps": [
+    14,
+    16
+   ],
+   "still": "14.96",
+   "body": "The address of a thing in a module has the name of the call in front:\n\n```text\ndocker_container.mail                  before\nmodule.mailer.docker_container.mail    after\n```\n\nThis file brings both things over:\n\n```hcl envs/prod/moved.tf\nmoved {\n  from = docker_image.mail\n  to   = module.mailer.docker_image.mail\n}\n\nmoved {\n  from = docker_container.mail\n  to   = module.mailer.docker_container.mail\n}\n```\n\nWhat occurs without it? We did the `apply` three times, each time with a new start. It was the same each time:\n\n```text\nPlan: 2 to add, 0 to change, 2 to destroy.\ndocker_container.mail: Destruction complete after 1s\nError: Unable to create container: Error response from daemon:\nConflict. The container name \"/mailer-test\" is already in use\n```\n\nTerraform does both jobs at the same time, because for it they are two different things. The old container still had the name when the new one came. At the end, the old one was gone and no new one was there. In production, this means: no emails until the next `apply`.\n\nThen read the plan of production. A `1 to destroy` is not always bad. Ask what the plan replaces, and why:\n\n```text\n  # module.mailer.docker_container.mail must be replaced\n  # (moved from docker_container.mail)\n      ~ env = [ # forces replacement\n          - \"DB_HOST=db-test\",\n          + \"DB_HOST=db-prod\",\nPlan: 1 to add, 0 to change, 1 to destroy.\n```\n\nThe setting is the one that you want to repair, and the mail program keeps no data. So this plan is good. For a database, the same line is a reason to stop.\n\nAfter the `apply`, we removed `moved.tf`, and the plan said `No changes.` You can do this when each state of your team has the new address. If other teams use your module, keep the blocks. Without them, a team with an old state gets the plan with `2 to destroy`.",
+   "try": {
+    "title": "Bring both environments over",
+    "minutes": 7,
+    "steps": [
+     "Run the first three lines in the folder of test. Type `yes` only if the plan has three zeros.",
+     "Run the next two lines. Production gets both new files.",
+     "Run `init` and `plan`. Find the two lines with `DB_HOST`.",
+     "Run `apply`, type `yes`, and ask for the email again."
+    ],
+    "expect": "In test, `Resources: 0 added, 0 changed, 0 destroyed.` In production, `1 added, 0 changed, 1 destroyed`. The email says `Thank you, Frank Weber`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cp ~/mailer/done/envs/test/moved.tf .\nterraform plan\nterraform apply\ncd ~/mailer/envs/prod\ncp ~/mailer/done/envs/prod/*.tf .\nterraform init\nterraform plan\nterraform apply\ncurl localhost:8202/mail/1250/frank@example.com"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact files, commands and exceptions.",
+   "terminal": {
+    "dir": "test",
+    "branch": ""
+   },
+   "q": "What occurs to the containers that run already?",
+   "next": "Who sees it when somebody writes the old mistake again?",
+   "refs": [
+    {
+     "title": "Move things into a module",
+     "url": "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Test it with no server",
+   "steps": [
+    17,
+    19
+   ],
+   "still": "19.96",
+   "body": "This is the complete test file:\n\n```hcl modules/mailer/tests/mailer.tftest.hcl:1\nmock_provider \"docker\" {}\n\nrun \"prod_reads_the_prod_database\" {\n  variables {\n    env  = \"prod\"\n    port = 8202\n  }\n\n  assert {\n    condition = docker_container.mail.env == toset([\n      \"SHOP_ENV=prod\",\n      \"DB_HOST=db-prod\",\n    ])\n    error_message = \"Production must read db-prod.\"\n  }\n}\n\nrun \"a_wrong_word_stops\" {\n  command = plan\n\n  variables {\n    env  = \"prodd\"\n    port = 8202\n  }\n\n  expect_failures = [var.env]\n}\n```\n\n| Part | What it does |\n|---|---|\n| `mock_provider \"docker\" {}` | Puts a stand-in in the place of Docker |\n| `run` | One test. Terraform does them in this order |\n| `variables` | The inputs for this test |\n| `assert` | What must be true, and your message when it is not |\n| `command = plan` | Only plans. Without this line, the test does an `apply` |\n| `expect_failures` | The test passes only if this rule says no |\n\nWhy does the test compare the full list `env`, and not only the database? When two sides must be equal and are not, Terraform shows both of them:\n\n```text\n$ terraform test\n  run \"prod_reads_the_prod_database\"... fail\n    │ --- actual\n    │ +++ expected\n    │ -   \"DB_HOST=db-test\",\n    │ +   \"DB_HOST=db-prod\",\nProduction must read db-prod.\n  run \"a_wrong_word_stops\"... pass\nFailure! 1 passed, 1 failed.\n```\n\nAfter a failed test, the exit code is 1, so a pipeline stops there.\n\nWe also ran the file without the first line:\n\n| | With the stand-in | Without it |\n|---|---|---|\n| Docker is there | 2 passed | 2 passed, but Docker had a real `mailer-prod` until the end of the test |\n| Docker is not there | 2 passed | `Cannot connect to the Docker daemon` |\n\nThe upper right case is dangerous. A test must not build a thing with the name of production in the Docker of production. So use the stand-in, or a separate place for tests.\n\nThe stand-in has a limit. It gives each unknown text eight random signs. In our run, the id of the container was `n507zv1e`. It does not check if an image exists, or if a port is free.",
+   "try": {
+    "title": "Let the test find the old mistake",
+    "minutes": 5,
+    "steps": [
+     "Run the first two lines. Two tests pass.",
+     "Open `main.tf` of the module. Write `\"DB_HOST=db-test\",` in place of the line with `db-${var.env}`.",
+     "Run `terraform test` again, and find the wrong and the right name.",
+     "Put the old line back, and run the test one more time."
+    ],
+    "expect": "`Success! 2 passed, 0 failed.`, then `Failure! 1 passed, 1 failed.`, then again `Success!`",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cd ~/mailer/modules/mailer\nterraform test\nterraform test\nterraform test"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact files, commands and exceptions.",
+   "terminal": {
+    "dir": "mailer",
+    "branch": ""
+   },
+   "q": "Who sees it when somebody writes the old mistake again?",
+   "next": "How does a change in the module get to both environments?",
+   "refs": [
+    {
+     "title": "Tests",
+     "url": "https://developer.hashicorp.com/terraform/language/tests",
+     "kind": "docs"
+    },
+    {
+     "title": "Mock providers",
+     "url": "https://developer.hashicorp.com/terraform/language/tests/mocking",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "One change for both",
+   "steps": [
+    20,
+    21
+   ],
+   "still": "20.96",
+   "body": "A local module and a module from another place are different in one point: when does a change get to you?\n\n| Source | When a change comes |\n|---|---|\n| `../../modules/mailer` | At the next plan |\n| A Git address with `?ref=v1.0.0` | When you write a new version, and type `init` |\n| A Git address with no `ref` | At the first `init` of a new clone, or with `init -upgrade` |\n| The registry, with `version = \"6.0.1\"` | When you write a new version, and type `init` |\n\nWe made a small Git repository with two versions of this module. The second one has another rule for the restart. This is the call. The address is an example, because our repository was a folder on the same computer:\n\n```hcl\nmodule \"mailer\" {\n  source = \"git::https://git.example.com/shared.git//mailer?ref=v1.0.0\"\n\n  env  = \"test\"\n  port = 8201\n}\n```\n\nThe two signs `//` stand before a folder in the repository. The argument `version` is only for the registry, so a Git address needs `ref`.\n\nWith `v1.0.0`, the plan said `No changes.` Then we wrote `v1.1.0`:\n\n```text\n$ terraform init\nDownloading git::https://git.example.com/shared.git?ref=v1.1.0 for ...\n$ terraform plan\n      ~ restart = \"unless-stopped\" -> \"always\"\nPlan: 0 to add, 1 to change, 0 to destroy.\n```\n\nWithout `ref`, we got the second version at once, and no line in our files said it. The lock file `.terraform.lock.hcl` does not help here. It has the versions of the providers, and not of the modules.\n\nSo bring a new version in this order: one pull request for `envs/test`, then a look at the result, then one for `envs/prod`. For some days, the two folders have different versions, and each reader can see it in the file.\n\nA module runs with your rights. Before you use one from outside, read its files, and read the first plan.",
+   "try": {
+    "title": "Change one line for both",
+    "minutes": 5,
+    "steps": [
+     "Open `main.tf` of the module, and change `unless-stopped` to `always`.",
+     "Run the first two lines. You need no `init`, because the module is a local folder.",
+     "Run the next two lines. Production has the same change.",
+     "Run the last two lines, and type `yes` two times: test first, then production."
+    ],
+    "expect": "Each plan says `0 to add, 1 to change, 0 to destroy`, with `\"unless-stopped\" -> \"always\"`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cd ~/mailer/envs/test\nterraform plan\ncd ~/mailer/envs/prod\nterraform plan\ncd ~/mailer/envs/test && terraform apply\ncd ~/mailer/envs/prod && terraform apply"
+    }
+   },
+   "no_figure": "The items have the same properties, so a table says it.",
+   "terminal": {
+    "dir": "test",
+    "branch": ""
+   },
+   "q": "How does a change in the module get to both environments?",
+   "next": "When is a module too much?",
+   "refs": [
+    {
+     "title": "Sources of a module",
+     "url": "https://developer.hashicorp.com/terraform/language/modules/sources",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When you need it",
+   "steps": [
+    22,
+    24
+   ],
+   "still": "22.96",
+   "body": "Choose by the number of copies, and by how long they live:\n\n| Your case | Use |\n|---|---|\n| One environment, a small file | One plain folder |\n| Test and production | One module, two folders |\n| A copy for one day, the same rights | A workspace |\n| Three equal things in one environment | `for_each`, from [Terraform: names, not numbers](#d32) |\n\nFor a workspace, put its name into each name. `terraform.workspace` gives it. We used `name = \"mailer-${terraform.workspace}\"` and no fixed port, and two copies ran side by side: `mailer-default` and `mailer-tryout`.\n\nHow large is a good module? Try to give it a name. \"The mail program of the shop\" is a good name: one team changes it, and all its parts belong together. If the only good name is \"a container\", the module adds nothing. The documentation also says this: do not write a module that is only a thin cover around one resource.\n\nSome faults stay possible with a module. Know them:\n\n| Fault | What stops it |\n|---|---|\n| `env = \"test\"` in `envs/prod` | Your eyes: the plan shows `\"mailer-prod\" -> \"mailer-test\"` |\n| The wrong port | A review: it is one of two values |\n| A wrong line in the module | The test |\n\nWe applied the first one. Terraform destroyed `mailer-prod`. Then Docker refused the new container, because `mailer-test` was in use. So production had no mail program, and an error told us. This is bad, but it is not silent.",
+   "try": {
+    "title": "Clean up",
+    "minutes": 3,
+    "steps": [
+     "Run the first two lines, and type `yes` two times.",
+     "Run the last two lines. They remove the databases and the network.",
+     "Keep the folder `~/mailer` for the lab below."
+    ],
+    "expect": "`Destroy complete! Resources: 2 destroyed.` comes two times, one time for each state.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cd ~/mailer/envs/prod && terraform destroy\ncd ~/mailer/envs/test && terraform destroy\ncd ~/mailer\n./databases.sh stop"
+    }
+   },
+   "no_figure": "The items have the same properties, so a table says it.",
+   "q": "When is a module too much?",
+   "next": "All this ran on your own computer. In a cloud, a wrong setting can open a door to the internet. The lesson [Terraform on a real cloud](#d35) shows how to close it.",
+   "refs": [
+    {
+     "title": "When to write a module",
+     "url": "https://developer.hashicorp.com/terraform/language/modules/develop",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 2,
+ "analogy": "The film compares a module with a sewing pattern on paper. The inputs are the size, each call is an order for one size, and the containers are the finished shirts. The outputs are the label in the collar. The picture stops at one point: a finished shirt stays as it is when the pattern changes. A change in a module reaches each environment at its next `apply`.",
+ "in_your_world": "Look for two folders with names such as `staging` and `production` that have the same long files. Look for a folder `modules` beside them. In a pull request, a change below `modules/` is a change for all environments, also when the title names only one. In a plan, an address that begins with `module.` tells you which call it belongs to.",
+ "mistake": "The usual mistake is to move resources into a module and to apply at once. The settings are the same, so the change looks safe. But the addresses are new, and the plan says `2 to destroy`. In our three runs, the old container was gone, and the new one did not start. Write the `moved` blocks first, and wait for three zeros.",
+ "compare": {
+  "title": "Three ways to have test and production",
+  "head": [
+   "Question",
+   "Copy the folder",
+   "Workspaces",
+   "Module and two folders"
+  ],
+  "rows": [
+   [
+    "Where is the shape?",
+    "In each folder",
+    "One time",
+    "One time, in the module"
+   ],
+   [
+    "Own state?",
+    "Yes",
+    "Yes, in one backend",
+    "Yes"
+   ],
+   [
+    "Own passwords and rights?",
+    "Yes",
+    "Not with one backend",
+    "Yes"
+   ],
+   [
+    "You forget one line",
+    "No error",
+    "The value comes from the name of the workspace",
+    "Not possible for a value that the module makes"
+   ],
+   [
+    "Good for",
+    "Nothing that lives long",
+    "A copy for one day",
+    "Environments that stay"
+   ]
+  ],
+  "note": "A module does not replace the review of the plan. It makes the plan shorter to read."
+ },
+ "worked": {
+  "title": "Choose the inputs of a module",
+  "steps": [
+   {
+    "say": "A teammate wants a module for the web shop. The first idea has six inputs. You look at each of them.",
+    "code": "env, port, container_name, database, image, network",
+    "lang": "text"
+   },
+   {
+    "say": "`env` and `port` differ in each environment, and you cannot make them from something else. They stay."
+   },
+   {
+    "say": "`container_name` and `database` always follow from `env`. As inputs, they can be wrong. So the module makes them.",
+    "code": "name = \"shop-${var.env}\"",
+    "lang": "hcl"
+   },
+   {
+    "say": "`network` is always `tea-shop`. It is a fixed value in the module."
+   },
+   {
+    "say": "`image` is special. Test must get a new version before production does. So it differs for some days, and it is an input.",
+    "code": "variable \"image\" {\n  type = string\n}",
+    "lang": "hcl"
+   },
+   {
+    "say": "Three inputs stay. For the two names, you write a test, because no caller sees them now."
+   }
+  ]
+ },
+ "lab": {
+  "title": "A third environment, with the test first",
+  "minutes": 20,
+  "files": [
+   "labs/teashop/mailer/done/modules/mailer/variables.tf"
+  ],
+  "run": "terraform test",
+  "steps": [
+   "The team wants `staging`: a last look before production, on port 8203. Work in `~/mailer`, in the folder `modules/mailer`.",
+   "Add a third `run` block to the test file. It gives `env = \"staging\"`, and it says that the program reads `db-staging`.",
+   "Run the command above. The new test must fail. Read why.",
+   "Change the rule and its message in `variables.tf`, so that `staging` is right too. Run the test again.",
+   "Make the folder `envs/staging` with a `main.tf` of 21 lines. Run `terraform init` and `terraform plan` there. Do not apply, because the database is not there."
+  ],
+  "hints": [
+   "The rule has a list of the good words: `contains([\"test\", \"prod\"], var.env)`.",
+   "The new folder needs no `moved.tf`, because nothing runs there."
+  ],
+  "done_when": "The first test run said `2 passed, 1 failed`, and the second one `3 passed, 0 failed`. The plan in `envs/staging` says `2 to add, 0 to change, 0 to destroy`, with `mailer-staging` and `db-staging`."
+ },
+ "drill": {
+  "title": "Write a call and a test from memory",
+  "minutes": 5,
+  "prompt": "Close this page. Write the module block that calls `../../modules/mailer` for test on port 8201. Then write a `run` block that checks one thing: for `env = \"test\"`, the output `container` is `mailer-test`.",
+  "answer": {
+   "lang": "hcl",
+   "src": "module \"mailer\" {\n  source = \"../../modules/mailer\"\n\n  env  = \"test\"\n  port = 8201\n}\n\nrun \"test_has_its_name\" {\n  variables {\n    env  = \"test\"\n    port = 8201\n  }\n\n  assert {\n    condition     = output.container == \"mailer-test\"\n    error_message = \"The name must end with the environment.\"\n  }\n}"
+  }
+ },
+ "recap": [
+  "`diff` shows lines that differ. It does not show a line that must differ and does not.",
+  "A module is a folder with Terraform files that another folder calls.",
+  "Ask only for the values that differ, and make the other ones from them in the module.",
+  "Each environment has its own short folder and its own state.",
+  "A `moved` block brings a thing that runs into a module, and nothing is destroyed.",
+  "`terraform test` with a mock provider checks a module with no real server."
+ ],
+ "quiz": [
+  {
+   "q": "You add a second `module` block to a folder. The provider is there already. What do you type before the next plan?",
+   "options": [
+    "`terraform init`",
+    "`terraform validate`",
+    "`terraform apply`",
+    "Nothing, because the module is a local folder"
+   ],
+   "answer": 0,
+   "why": "Terraform must write down where each module is. Without `init`, the plan stops with `Module not installed`. Only a change in the files of a local module needs no `init`."
+  },
+  {
+   "q": "You move a container into the module `web`, and change no setting. The plan says `1 to add, 0 to change, 1 to destroy`. What is missing?",
+   "options": [
+    "An output for the container",
+    "A `moved` block with `module.web` in the new address",
+    "A second provider block in the module",
+    "The option `-var-file`"
+   ],
+   "answer": 1,
+   "why": "The state has the address without `module.web`. Without the block, Terraform sees one thing that goes and one that comes."
+  },
+  {
+   "q": "A module has the inputs `env`, `port` and `database`. The database is always `db-` and the environment. What is better?",
+   "options": [
+    "Give `database` the default `db-test`",
+    "Check `database` with `diff`",
+    "Remove `database`, and make the name from `env`",
+    "Put `database` into the outputs too"
+   ],
+   "answer": 2,
+   "why": "A value that follows from another one must not be an input. A default is worse: production gets `db-test`, and no error comes."
+  },
+  {
+   "q": "A test with a mock provider passes. The `apply` in test fails, because the port is in use. Is the test wrong?",
+   "options": [
+    "Yes, a mock provider knows all ports",
+    "Yes, because it must use `command = plan`",
+    "No, but the test file has the wrong ending",
+    "No, the stand-in does not ask the real Docker"
+   ],
+   "answer": 3,
+   "why": "The stand-in says yes to each request. It checks your logic, and not the real world. So the first `apply` is always in the test environment."
+  },
+  {
+   "q": "Two people run `terraform apply` in `envs/prod` from two laptops. Each has a state file of their own. What is the danger?",
+   "from": "d33",
+   "options": [
+    "The state of the second person does not know what the first one built",
+    "The module is installed two times",
+    "Terraform joins the two states with no question",
+    "The validation does not run"
+   ],
+   "answer": 0,
+   "why": "A module does not share a state. Production needs one state in one place, with a lock. Put a backend block into each folder of `envs`."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Environment",
+   "plain": "One full copy of a system for one purpose, for example test or production."
+  },
+  {
+   "term": "Module",
+   "plain": "A folder with Terraform files that another folder can use."
+  },
+  {
+   "term": "Root module",
+   "plain": "The folder where you type `terraform`. It has the state."
+  },
+  {
+   "term": "Module call",
+   "plain": "A `module` block: the way to the module, and the values for its inputs."
+  },
+  {
+   "term": "Source",
+   "plain": "The place of a module: a folder, a Git address, or a name in the registry."
+  },
+  {
+   "term": "Workspace",
+   "plain": "A second state for the same folder, with a name of its own."
+  },
+  {
+   "term": "terraform test",
+   "plain": "Runs a module with chosen inputs, and checks what must be true."
+  },
+  {
+   "term": "Mock provider",
+   "plain": "A stand-in for a provider in a test. It builds nothing, and it invents values such as ids."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "diff envs/test/main.tf envs/prod/main.tf",
+   "what": "Show the lines that differ in two files."
+  },
+  {
+   "cmd": "terraform init",
+   "what": "Find the modules and the providers. Again after each new call."
+  },
+  {
+   "cmd": "terraform state list",
+   "what": "Show the addresses. A thing in a module begins with `module.`"
+  },
+  {
+   "cmd": "terraform output -raw address",
+   "what": "Show one output of the root module, for a script."
+  },
+  {
+   "cmd": "terraform test",
+   "what": "Run the test files of this folder."
+  },
+  {
+   "cmd": "terraform workspace new tryout",
+   "what": "Make a second, empty state for this folder."
+  },
+  {
+   "cmd": "terraform workspace select default",
+   "what": "Go back to the first state."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate says: \"Our folder for production is a copy of the folder for test. I compared both with diff, and all lines that differ are right. So we are safe.\" What do you answer?",
+  "answer": "The lines that differ are only a half of the check. The other half is each line that must differ and does not, and `diff` does not show it. An old name of a database is such a line. Terraform cannot find it, because a database with this name exists. The repair is a module: the shape stands there one time, and the module makes the names from the word for the environment. A test then says that `prod` must read `db-prod`. So a wrong line in the module stops before the merge."
+ },
+ "interview": [
+  {
+   "q": "How do you set up Terraform for test and production?",
+   "a": "I write the shape one time as a module. Each environment has a short folder: the provider, the backend, and one call with the few values that differ. Each folder has its own state and its own rights. A change goes to test first, and then to production."
+  },
+  {
+   "q": "Why not one folder with workspaces?",
+   "a": "All workspaces of a folder use one backend, so test and production have the same place and the same rights for the state. The documentation says that they do not fit when environments need separate credentials. I use a workspace for a copy that lives for a day."
+  },
+  {
+   "q": "How do you move resources that run into a module?",
+   "a": "I change nothing but the place. For each resource, I write a `moved` block from the old address to the address with `module.` in front. The plan must say 0 to add, 0 to change, 0 to destroy. I apply this alone, before other changes."
+  },
+  {
+   "q": "What can `terraform test` with a mock provider find, and what not?",
+   "a": "It finds faults in my logic: a wrong name, a rule that lets a wrong value in, an output that is not right. It does not find faults of the real world, for example a missing right, an image that does not exist, or a port in use. For these, I apply in a test environment."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "Where can a check stand? Terraform has three places for one, and they answer different questions.\n\n| Place | When it runs | Who writes it |\n|---|---|---|\n| `validation` in a variable | At each plan of each caller | The author of the module |\n| `precondition` or `postcondition` in a resource | At each plan or apply of this resource | The author of the module |\n| `assert` in a test file | Only with `terraform test` | The author of the module, for the next author |\n\nThe first two protect the person who uses the module. The caller gives a wrong word, and the plan stops. The third one protects the module from its own authors. A caller never sees it.\n\nSo where does the check of the database belong? A caller cannot give a wrong database, because there is no input for it. Only a person who changes the module can break it. This is a job for a test.\n\nAnd the word `prodd`? A caller can type it. This is a job for a validation. The test file has a run for it too, but this run checks the rule itself. If somebody deletes the rule, the test `a_wrong_word_stops` fails.\n\nThere is also a value that no check of the module can find: `env = \"test\"` in the folder of production. The word is right, and the module works as written. Only the place is wrong. Separate rights help here. With the rights of production, nobody can build in the account of test. So a cloud refuses this `apply`.\n\nA good order for your own module is this. First take inputs away until only the necessary ones stay. Then give each one a type and a rule. Then write tests for the values that the module makes."
+ },
+ "sources": [
+  {
+   "title": "Terraform: modules",
+   "url": "https://developer.hashicorp.com/terraform/language/modules"
+  },
+  {
+   "title": "Terraform: how to move things into modules",
+   "url": "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring"
+  },
+  {
+   "title": "Terraform: tests",
+   "url": "https://developer.hashicorp.com/terraform/language/tests"
+  },
+  {
+   "title": "Terraform: mock providers",
+   "url": "https://developer.hashicorp.com/terraform/language/tests/mocking"
+  },
+  {
+   "title": "Terraform: workspaces",
+   "url": "https://developer.hashicorp.com/terraform/cli/workspaces"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. Peter is at the left, and Terraform is in the middle. The module and the two folders of the environments are at the right. Docker with the two mail programs, and the test file, are below.",
+  "legend": [
+   [
+    "a command",
+    "req"
+   ],
+   [
+    "the module",
+    "mine"
+   ],
+   [
+    "values of a folder or a test",
+    "back"
+   ],
+   [
+    "an answer",
+    "msg"
+   ],
+   [
+    "a change",
+    "write"
+   ],
+   [
+    "a removal",
+    "kill"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -275,
+    -136,
+    550,
+    348
+   ],
+   "phone": [
+    -207,
+    -170,
+    414,
+    380
+   ]
+  },
+  "slots": {
+   "peter": {
+    "wide": [
+     -210,
+     20
+    ],
+    "phone": [
+     -140,
+     27
+    ]
+   },
+   "post": {
+    "wide": [
+     0,
+     101
+    ],
+    "phone": [
+     0,
+     101
+    ]
+   },
+   "envs": {
+    "wide": [
+     210,
+     20
+    ],
+    "phone": [
+     140,
+     27
+    ]
+   },
+   "docker": {
+    "wide": [
+     -140,
+     194
+    ],
+    "phone": [
+     -126,
+     190
+    ]
+   },
+   "tests": {
+    "wide": [
+     140,
+     194
+    ],
+    "phone": [
+     126,
+     190
+    ]
+   }
+  },
+  "things": {
+   "post": {
+    "kind": "CommandPost",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "Terraform",
+    "opts": {
+     "on": "api"
+    }
+   },
+   "pl": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -2
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "pc": {
+    "kind": "LinkPoint",
+    "at": [
+     -2,
+     0
+    ],
+    "phone": [
+     -3,
+     0
+    ]
+   },
+   "pd": {
+    "kind": "LinkPoint",
+    "at": [
+     2,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "p1": {
+    "kind": "LinkPoint",
+    "at": [
+     1,
+     0
+    ],
+    "phone": [
+     1,
+     0
+    ]
+   },
+   "p2": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -1
+    ],
+    "phone": [
+     0,
+     -1
+    ]
+   },
+   "peter": {
+    "kind": "Person",
+    "at": [
+     -13,
+     -2
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Peter",
+    "opts": {
+     "role": "engineer",
+     "cut": "short",
+     "hair": "#7A4A2C",
+     "shirt": "#5F6F52",
+     "wears": "shirt",
+     "skin": "light",
+     "face": "right",
+     "hold": "laptop",
+     "beard": true
+    }
+   },
+   "module": {
+    "kind": "Form",
+    "at": [
+     -2,
+     10
+    ],
+    "phone": [
+     -3,
+     8
+    ],
+    "name": "Module",
+    "tag": "over",
+    "opts": {
+     "scale": 1.2,
+     "rows": [
+      {},
+      {}
+     ]
+    }
+   },
+   "envs": {
+    "kind": "Form",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "envs",
+    "opts": {
+     "scale": 1.2,
+     "rows": [
+      {},
+      {}
+     ]
+    }
+   },
+   "docker": {
+    "kind": "ClusterNode",
+    "at": [
+     1,
+     -11
+    ],
+    "phone": [
+     1,
+     -10
+    ],
+    "name": "Docker",
+    "opts": {
+     "pods": [],
+     "kubelet": false
+    }
+   },
+   "tests": {
+    "kind": "Form",
+    "at": [
+     11,
+     -1
+    ],
+    "phone": [
+     10,
+     -1
+    ],
+    "name": "Test file",
+    "opts": {
+     "scale": 1.2,
+     "rows": [
+      {},
+      {}
+     ]
+    }
+   }
+  },
+  "links": {
+   "peter": [
+    "peter",
+    "pl",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "module": [
+    "module",
+    "pc",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "envs": [
+    "pd",
+    "envs",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "docker": [
+    "p1",
+    "docker",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "tests": [
+    "p2",
+    "tests",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "Two copied folders, one old line",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "peter",
+     "envs",
+     "docker"
+    ],
+    "set": {
+     "docker": {
+      "pods": [
+       "blue",
+       "purple"
+      ]
+     }
+    },
+    "beats": [
+     {
+      "say": "Each environment has its own folder, and each folder has all the settings.",
+      "mark": [
+       "envs"
+      ],
+      "move": [
+       [
+        "envs",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "envs",
+        "41 lines, two times",
+        "sand"
+       ]
+      ],
+      "links": {
+       "peter": "dashed",
+       "envs": "solid",
+       "docker": "dashed"
+      }
+     },
+     {
+      "say": "Terraform builds both mail programs from them, with no error.",
+      "mark": [
+       "docker"
+      ],
+      "move": [
+       [
+        "docker",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "docker",
+        "mailer-test, mailer-prod",
+        "sand"
+       ],
+       [
+        "post",
+        "no error",
+        "sand"
+       ]
+      ],
+      "links": {
+       "peter": "dashed",
+       "envs": "dashed",
+       "docker": "solid"
+      }
+     },
+     {
+      "say": "But the purple one, production, reads the test database.",
+      "mark": [
+       "docker"
+      ],
+      "notes": [
+       [
+        "docker",
+        "prod reads db-test",
+        "danger"
+       ]
+      ],
+      "links": {
+       "peter": "dashed",
+       "envs": "dashed",
+       "docker": "dashed"
+      }
+     },
+     {
+      "say": "Peter compares the folders, and this line is equal in both.",
+      "mark": [
+       "peter",
+       "envs"
+      ],
+      "notes": [
+       [
+        "envs",
+        "db-test, db-test",
+        "danger"
+       ],
+       [
+        "peter",
+        "diff shows 3 lines",
+        "sand"
+       ]
+      ],
+      "links": {
+       "peter": "dashed",
+       "envs": "dashed",
+       "docker": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "diff shows what differs. It does not show what must differ."
+    ],
+    "part": 0
+   },
+   {
+    "title": "The shape gets a place of its own",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "peter",
+     "module",
+     "envs",
+     "docker"
+    ],
+    "set": {
+     "docker": {
+      "pods": [
+       "blue",
+       "purple"
+      ]
+     }
+    },
+    "beats": [
+     {
+      "say": "Peter puts the shape of the mail program into one module.",
+      "mark": [
+       "module"
+      ],
+      "move": [
+       [
+        "peter",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "peter",
+        "modules/mailer",
+        "mint"
+       ]
+      ],
+      "links": {
+       "peter": "solid",
+       "module": "dashed",
+       "envs": "dashed",
+       "docker": "dashed"
+      }
+     },
+     {
+      "say": "Each environment calls this module with its own values.",
+      "mark": [
+       "envs"
+      ],
+      "move": [
+       [
+        "envs",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "module",
+        "mine",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "envs",
+        "2 calls",
+        "violet"
+       ]
+      ],
+      "links": {
+       "peter": "dashed",
+       "module": "solid",
+       "envs": "solid",
+       "docker": "dashed"
+      }
+     },
+     {
+      "say": "Terraform puts both together, and builds the real containers.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "docker",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "shape + values",
+        "violet"
+       ],
+       [
+        "docker",
+        "one for each call",
+        "mint"
+       ]
+      ],
+      "links": {
+       "peter": "dashed",
+       "module": "dashed",
+       "envs": "dashed",
+       "docker": "solid"
+      }
+     },
+     {
+      "say": "The containers are the real things, and the module is only the description.",
+      "mark": [
+       "docker"
+      ],
+      "notes": [
+       [
+        "docker",
+        "real containers",
+        "sand"
+       ]
+      ],
+      "links": {
+       "peter": "dashed",
+       "module": "dashed",
+       "envs": "dashed",
+       "docker": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "One shape, many calls."
+    ],
+    "part": 1
+   },
+   {
+    "title": "Two values in, two values out",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "peter",
+     "module",
+     "envs",
+     "docker"
+    ],
+    "set": {
+     "docker": {
+      "pods": [
+       "blue",
+       "purple"
+      ]
+     }
+    },
+    "beats": [
+     {
+      "say": "The module asks for two inputs: the environment and the port.",
+      "mark": [
+       "module"
+      ],
+      "move": [
+       [
+        "module",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "env, port",
+        "violet"
+       ]
+      ],
+      "links": {
+       "peter": "dashed",
+       "module": "solid",
+       "envs": "dashed",
+       "docker": "dashed"
+      }
+     },
+     {
+      "say": "With prod, the module makes the names mailer-prod and db-prod.",
+      "voice": "With prod, the module makes the names mailer prod and D B prod.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "envs",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "envs",
+        "env = prod",
+        "violet"
+       ],
+       [
+        "post",
+        "db-prod",
+        "mint"
+       ]
+      ],
+      "links": {
+       "peter": "dashed",
+       "module": "dashed",
+       "envs": "solid",
+       "docker": "dashed"
+      }
+     },
+     {
+      "say": "The outputs go back to the folder: an address and a name.",
+      "mark": [
+       "envs"
+      ],
+      "move": [
+       [
+        "envs",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "envs",
+        "address, container",
+        "mint"
+       ]
+      ],
+      "links": {
+       "peter": "dashed",
+       "module": "dashed",
+       "envs": "solid",
+       "docker": "dashed"
+      }
+     },
+     {
+      "say": "All other things in the module stay hidden from the folder.",
+      "mark": [
+       "module"
+      ],
+      "notes": [
+       [
+        "post",
+        "the rest is inside",
+        "sand"
+       ]
+      ],
+      "links": {
+       "peter": "dashed",
+       "module": "dashed",
+       "envs": "dashed",
+       "docker": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Ask only for what differs, and make the rest from it."
+    ],
+    "part": 2
+   },
+   {
+    "title": "Two short folders, two states",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "peter",
+     "module",
+     "envs",
+     "docker"
+    ],
+    "set": {
+     "docker": {
+      "pods": [
+       "blue",
+       "purple"
+      ]
+     }
+    },
+    "beats": [
+     {
+      "say": "Both folders are short now, and only two lines differ.",
+      "mark": [
+       "envs"
+      ],
+      "notes": [
+       [
+        "envs",
+        "21 lines each",
+        "mint"
+       ]
+      ],
+      "links": {
+       "peter": "dashed",
+       "module": "dashed",
+       "envs": "dashed",
+       "docker": "dashed"
+      }
+     },
+     {
+      "say": "Peter types init, and Terraform finds the folder of the module.",
+      "mark": [
+       "module"
+      ],
+      "move": [
+       [
+        "peter",
+        "req"
+       ],
+       [
+        "module",
+        "mine",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "module found",
+        "mint"
+       ]
+      ],
+      "links": {
+       "peter": "solid",
+       "module": "solid",
+       "envs": "dashed",
+       "docker": "dashed"
+      }
+     },
+     {
+      "say": "A wrong word for the environment stops at the plan.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "envs",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "peter",
+        "msg",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "env = tset",
+        "danger"
+       ],
+       [
+        "peter",
+        "only test or prod",
+        "sand"
+       ]
+      ],
+      "links": {
+       "peter": "solid",
+       "module": "dashed",
+       "envs": "solid",
+       "docker": "dashed"
+      }
+     },
+     {
+      "say": "Each folder has its own state, so the two never mix.",
+      "mark": [
+       "envs"
+      ],
+      "notes": [
+       [
+        "envs",
+        "2 states",
+        "violet"
+       ]
+      ],
+      "links": {
+       "peter": "dashed",
+       "module": "dashed",
+       "envs": "dashed",
+       "docker": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "One folder and one state for each environment."
+    ],
+    "part": 3
+   },
+   {
+    "title": "The running containers come over",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "peter",
+     "module",
+     "envs",
+     "docker"
+    ],
+    "set": {
+     "docker": {
+      "pods": [
+       "blue",
+       "purple"
+      ]
+     }
+    },
+    "beats": [
+     {
+      "say": "The first plan wants to destroy the test container and build it again.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "peter",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "2 to destroy",
+        "danger"
+       ]
+      ],
+      "links": {
+       "peter": "solid",
+       "module": "dashed",
+       "envs": "dashed",
+       "docker": "dashed"
+      }
+     },
+     {
+      "say": "Moved blocks tell Terraform the new address, and all numbers are zero.",
+      "mark": [
+       "envs"
+      ],
+      "move": [
+       [
+        "envs",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "envs",
+        "moved",
+        "violet"
+       ],
+       [
+        "post",
+        "0 to destroy",
+        "mint"
+       ]
+      ],
+      "links": {
+       "peter": "dashed",
+       "module": "dashed",
+       "envs": "solid",
+       "docker": "dashed"
+      }
+     },
+     {
+      "say": "In production, the purple container goes, because its database is wrong.",
+      "mark": [
+       "docker"
+      ],
+      "move": [
+       [
+        "docker",
+        "kill"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "1 to destroy",
+        "sand"
+       ],
+       [
+        "docker",
+        "without db-test",
+        "sand"
+       ]
+      ],
+      "set": {
+       "docker": {
+        "pods": [
+         "blue"
+        ]
+       }
+      },
+      "links": {
+       "peter": "dashed",
+       "module": "dashed",
+       "envs": "dashed",
+       "docker": "solid"
+      }
+     },
+     {
+      "say": "A new one comes, and it reads the database of production.",
+      "mark": [
+       "docker"
+      ],
+      "move": [
+       [
+        "docker",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "docker",
+        "prod reads db-prod",
+        "mint"
+       ]
+      ],
+      "set": {
+       "docker": {
+        "pods": [
+         "blue",
+         "purple"
+        ]
+       }
+      },
+      "links": {
+       "peter": "dashed",
+       "module": "dashed",
+       "envs": "dashed",
+       "docker": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Ask for each destroy: do I want this one?"
+    ],
+    "part": 4
+   },
+   {
+    "title": "A test with a stand-in for Docker",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "peter",
+     "module",
+     "envs",
+     "docker",
+     "tests"
+    ],
+    "set": {
+     "docker": {
+      "pods": [
+       "blue",
+       "purple"
+      ]
+     }
+    },
+    "beats": [
+     {
+      "say": "The test file gives the module the word prod.",
+      "mark": [
+       "tests"
+      ],
+      "move": [
+       [
+        "tests",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "module",
+        "mine",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "tests",
+        "env = prod",
+        "violet"
+       ]
+      ],
+      "links": {
+       "peter": "dashed",
+       "module": "solid",
+       "envs": "dashed",
+       "docker": "dashed",
+       "tests": "solid"
+      }
+     },
+     {
+      "say": "A stand-in answers in place of Docker, so nothing real is built.",
+      "mark": [
+       "post"
+      ],
+      "notes": [
+       [
+        "post",
+        "mock provider",
+        "violet"
+       ],
+       [
+        "docker",
+        "not used",
+        "sand"
+       ]
+      ],
+      "links": {
+       "peter": "dashed",
+       "module": "dashed",
+       "envs": "dashed",
+       "docker": "dashed",
+       "tests": "dashed"
+      }
+     },
+     {
+      "say": "Peter writes the old mistake into the module, and the test stops.",
+      "mark": [
+       "module",
+       "tests"
+      ],
+      "move": [
+       [
+        "module",
+        "mine"
+       ],
+       [
+        "tests",
+        "msg",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "tests",
+        "1 failed: db-test",
+        "danger"
+       ]
+      ],
+      "links": {
+       "peter": "dashed",
+       "module": "solid",
+       "envs": "dashed",
+       "docker": "dashed",
+       "tests": "solid"
+      }
+     },
+     {
+      "say": "With the right line again, both tests pass.",
+      "mark": [
+       "tests"
+      ],
+      "move": [
+       [
+        "module",
+        "mine"
+       ],
+       [
+        "tests",
+        "msg",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "tests",
+        "2 passed",
+        "mint"
+       ]
+      ],
+      "links": {
+       "peter": "dashed",
+       "module": "solid",
+       "envs": "dashed",
+       "docker": "dashed",
+       "tests": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The test shows the line that diff does not show."
+    ],
+    "part": 5
+   },
+   {
+    "title": "One change reaches both",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "peter",
+     "module",
+     "envs",
+     "docker",
+     "tests"
+    ],
+    "set": {
+     "docker": {
+      "pods": [
+       "blue",
+       "purple"
+      ]
+     }
+    },
+    "beats": [
+     {
+      "say": "Peter changes the restart rule in the module, one time.",
+      "mark": [
+       "module"
+      ],
+      "move": [
+       [
+        "module",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "restart = always",
+        "violet"
+       ]
+      ],
+      "links": {
+       "peter": "dashed",
+       "module": "solid",
+       "envs": "dashed",
+       "docker": "dashed",
+       "tests": "dashed"
+      }
+     },
+     {
+      "say": "The plan of each folder shows this change.",
+      "mark": [
+       "envs"
+      ],
+      "move": [
+       [
+        "envs",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "envs",
+        "1 to change each",
+        "sand"
+       ]
+      ],
+      "links": {
+       "peter": "dashed",
+       "module": "dashed",
+       "envs": "solid",
+       "docker": "dashed",
+       "tests": "dashed"
+      }
+     },
+     {
+      "say": "He applies it in test first, and looks at the blue container.",
+      "mark": [
+       "docker"
+      ],
+      "move": [
+       [
+        "peter",
+        "req"
+       ],
+       [
+        "docker",
+        "write",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "docker",
+        "mailer-test: always",
+        "mint"
+       ]
+      ],
+      "links": {
+       "peter": "solid",
+       "module": "dashed",
+       "envs": "dashed",
+       "docker": "solid",
+       "tests": "dashed"
+      }
+     },
+     {
+      "say": "Production comes later, after the test is good.",
+      "mark": [
+       "docker"
+      ],
+      "move": [
+       [
+        "docker",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "docker",
+        "both: always",
+        "mint"
+       ]
+      ],
+      "links": {
+       "peter": "dashed",
+       "module": "dashed",
+       "envs": "dashed",
+       "docker": "solid",
+       "tests": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "A mistake in the module reaches both environments too."
+    ],
+    "part": 6
+   },
+   {
+    "title": "When you need it",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "peter",
+     "module",
+     "envs",
+     "docker",
+     "tests"
+    ],
+    "set": {
+     "docker": {
+      "pods": [
+       "blue",
+       "purple"
+      ]
+     }
+    },
+    "beats": [
+     {
+      "say": "One small environment needs only one plain folder.",
+      "mark": [
+       "envs"
+      ],
+      "notes": [
+       [
+        "envs",
+        "1 folder",
+        "sand"
+       ]
+      ],
+      "links": {
+       "peter": "dashed",
+       "module": "dashed",
+       "envs": "dashed",
+       "docker": "dashed",
+       "tests": "dashed"
+      }
+     },
+     {
+      "say": "Test and production need the same shape, so they need a module.",
+      "mark": [
+       "module"
+      ],
+      "move": [
+       [
+        "module",
+        "mine"
+       ],
+       [
+        "envs",
+        "back",
+        600,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "1 module, 2 calls",
+        "violet"
+       ]
+      ],
+      "links": {
+       "peter": "dashed",
+       "module": "solid",
+       "envs": "solid",
+       "docker": "dashed",
+       "tests": "dashed"
+      }
+     },
+     {
+      "say": "The test file guards the values that must differ.",
+      "mark": [
+       "tests"
+      ],
+      "move": [
+       [
+        "tests",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "tests",
+        "db-prod for prod",
+        "mint"
+       ]
+      ],
+      "links": {
+       "peter": "dashed",
+       "module": "dashed",
+       "envs": "dashed",
+       "docker": "dashed",
+       "tests": "solid"
+      }
+     },
+     {
+      "say": "Now each mail program reads its own database.",
+      "mark": [
+       "docker"
+      ],
+      "move": [
+       [
+        "docker",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "docker",
+        "db-test, db-prod",
+        "mint"
+       ]
+      ],
+      "links": {
+       "peter": "dashed",
+       "module": "dashed",
+       "envs": "dashed",
+       "docker": "solid",
+       "tests": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Compare your two folders, and look for a line that must differ."
+    ],
+    "part": 7
+   }
+  ]
+ }
+}

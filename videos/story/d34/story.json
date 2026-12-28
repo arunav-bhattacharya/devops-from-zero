@@ -1,0 +1,506 @@
+{
+ "slug": "d34-concept",
+ "lesson": "d34",
+ "title": "One module for test and production",
+ "claim": "Write the shape one time as a module, and give each environment only the few values that differ.",
+ "idea": "The mail program of the Teashop thanks Frank with the name Test Testman, because one line in the copied folder of production still names the test database. A paper pattern shows the cure one time, in steps 4 and 5: one shape, many sizes, and nobody draws the shirt again. After that, the story is only the work of Peter: he moves the mail program into a module, calls it from two short folders, brings the running containers over with moved blocks, and writes a test that catches the old mistake.",
+ "map": [
+  [
+   "The module",
+   "The paper pattern"
+  ],
+  [
+   "The inputs of the module",
+   "The size that you choose"
+  ],
+  [
+   "The module call in each environment",
+   "One order for one size"
+  ],
+  [
+   "The real containers",
+   "The finished shirts"
+  ],
+  [
+   "The outputs",
+   "The label with the size in the collar"
+  ]
+ ],
+ "limits": [
+  "A finished shirt stays as it is when the pattern changes. A change in a module reaches each environment that uses it, at its next apply. Step 6 says this.",
+  "The Teashop, Frank, his order, the two hundred emails and the twelve stamps are examples. In the lab, four settings carry the name of the environment or its port, and not twelve.",
+  "The mail program of the lab is a small script. It prints the email and sends nothing.",
+  "Both databases stand in one network, and neither asks for a password. With separate networks, the same fault gives an error: we measured it (more.log). Step 2 says that they share a network.",
+  "The mock provider also accepts settings that the real Docker refuses. Step 18 says this.",
+  "The Git address of step 21 is an example. We measured the same steps with a local repository.",
+  "Each terminal line comes from a real run (redo/brief/runs/d34) with Terraform 1.17.3 and the provider kreuzwerker/docker 4.7.0. The film shows long outputs in a short form."
+ ],
+ "poster": "1.96",
+ "fine": [],
+ "say": {
+  "db-test": "D B test",
+  "db-prod": "D B prod",
+  "db": "D B"
+ },
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   4,
+   5
+  ],
+  "back": [
+   6
+  ],
+  "job": [
+   8,
+   19
+  ],
+  "where": [
+   2,
+   21,
+   24
+  ],
+  "when": [
+   22
+  ],
+  "dos": [
+   23
+  ],
+  "hard": {
+   "diff does not show the missing difference": [
+    3
+   ],
+   "inputs and names made from them": [
+    9
+   ],
+   "the address changes, the container stays": [
+    14,
+    15
+   ],
+   "a right plan that destroys": [
+    16
+   ],
+   "test and stand-in": [
+    17,
+    18,
+    19
+   ]
+  }
+ },
+ "steps": [
+  {
+   "title": "Test Testman, thank you for your order",
+   "open": {
+    "problem": "One copied line kept its old value, so the real mail program reads the test database.",
+    "topic": "One module for test and production",
+    "promise": "You write one module, use it for test and production, and test it with no real server."
+   },
+   "picture": "Frank, a customer of the Teashop, in the hallway of his home with his phone (cu10-hallway). The large phone shows a mail app: from “Teashop”, to “frank@example.com”, subject “Your order 1250”. At “order” the text: “Thank you, Test Testman, for your order 1250: one test product”; red at “Test Testman”. At “forty euros” a small line “his order: Earl Grey tea, 40 euros”. Signs: Expected “Your tea order” (green), Wrong “Test Testman” (red). At “two hundred” the small line “today: 200 emails”. Behind the scene, at “copy”: a sheet of twelve equal stamps, straight and large. Each stamp is one setting of production and carries the word prod. At “one line” the stamp in the middle turns out to have another picture and the word test, red. At the title the sheet comes from one printing plate, and all twelve stamps carry the word prod, green.",
+   "lines": [
+    "Frank ordered tea for forty euros, and now an email from the shop comes.",
+    "Thank you, Test Testman, for your order of one test product.",
+    "Frank thinks that his order is lost, so he calls the shop.",
+    "This morning, two hundred customers got the same wrong email, and no program showed an error.",
+    "The settings of the real shop were a copy of the test settings, and one line was still old.",
+    "So the mail program had his right address, but it looked up his order in the test database.",
+    "A module cures this: you write the settings one time, and use them for test and for production.",
+    "In this video, you write one module, use it two times, and test it with no real server."
+   ],
+   "more": {
+    "2": 0.5,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "The right address, the wrong order",
+   "picture": "Peter, engineer of the Teashop, at his desk with his laptop. At “small program” at the right the mail program as a container mailer-prod with an envelope sign; from the left the shop gives it two small papers: “order 1250” and “frank@example.com”. At “database” a line goes from the container to a database. The terminal in the folder mailer: curl localhost:8202/mail/1250/frank@example.com, output “To: frank@example.com”, “Thank you, Test Testman, for your order 1250:”, “one test product”. Green mark on the address, red mark on Test Testman. At “practice orders” the database opens: it is db-test, its rows are 1249, 1250, 1251, each with Test Testman; beside it, grey, db-prod with 1250 Frank Weber, Earl Grey tea, 40 euros. At “same network” a line around both databases and the mail program.",
+   "lines": [
+    "This is Peter, an engineer of the Teashop. He looks after the program that writes the emails.",
+    "The shop gives it two things: the number of the order, and the address of the customer.",
+    "The program looks up the number in a database, and writes the email.",
+    "With curl, Peter asks for the email of order twelve fifty. Right address, wrong name.",
+    "The test database is full of practice orders. It has one for each number, so it also has this one.",
+    "Both databases stand in the same network, so the program got an answer, and no error."
+   ],
+   "more": {
+    "3": 0.4,
+    "4": 0.7,
+    "5": 0.5,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "Two folders, and three lines that differ",
+   "picture": "The tree of the folder mailer: envs/test/main.tf and envs/prod/main.tf. At “copy” the first folder makes the second one. At “forty-one” the number 41 at each file. The terminal, folder mailer: diff envs/test/main.tf envs/prod/main.tf, output (only the lines with < and >): name = \"mailer-test\" and \"mailer-prod\", \"SHOP_ENV=test\" and \"SHOP_ENV=prod\", external = 8201 and 8202. Three green ticks. At “does not show” an empty place below with a question mark. The terminal gets clear: grep DB_HOST envs/*/main.tf, output “envs/prod/main.tf:    \"DB_HOST=db-test\",” and “envs/test/main.tf:    \"DB_HOST=db-test\",”; red mark on db-test in the line of prod. At “cannot know” the sign of Terraform with “No changes.” beside it.",
+   "lines": [
+    "The team has one folder for test and one for production. The second one began as a copy.",
+    "Each folder has one file with forty-one lines. Peter compares the two files with diff.",
+    "Three lines are different: the name, the kind of shop, and the port. All three are right.",
+    "But diff does not show a line that must be different and is not.",
+    "He looks for the database with grep. Production has the line of the test: db-test.",
+    "A database with this name is there. So Terraform cannot know that it is the wrong one."
+   ],
+   "more": {
+    "3": 0.5,
+    "4": 0.8,
+    "5": 0.7,
+    "6": 0.5
+   }
+  },
+  {
+   "title": "A paper pattern for each size",
+   "picture": "Soft 3D: a sewing room with a large table. On the table a paper pattern of a shirt, with lines for the sizes small, medium and large. At “choose” the tailor marks the line medium. At “cut” the scissors follow this line in blue cloth. At “shirt” the finished shirt hangs on a rail, and in its collar the label “medium”.",
+   "lines": [
+    "Think of a person who sews shirts. She has a pattern: the shape of the shirt on paper.",
+    "The pattern has lines for each size. She chooses a size, puts the paper on the cloth, and cuts.",
+    "Then she sews the parts together, and puts a label with the size into the collar.",
+    "The first shirt is medium. It hangs on the rail."
+   ],
+   "more": {
+    "2": 0.4,
+    "4": 0.4
+   }
+  },
+  {
+   "title": "Nobody draws the shirt again",
+   "picture": "The same sewing room. At “large” she takes the same paper and marks the line large; a second, larger shirt comes to the rail, with the label “large”. At “draws it again” for a moment a hand that draws a second pattern with free hand, one sleeve too short, red; then it goes away. The one paper pattern stays in the middle, with the two shirts at its right.",
+   "lines": [
+    "The next order is for a large shirt. She takes the same paper, and chooses another line.",
+    "She does not draw the shirt again for the next size.",
+    "If she draws it again, one sleeve can be wrong, and nobody sees it before the first customer.",
+    "With one pattern, both shirts have the same shape. Only the size is different."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.4
+   }
+  },
+  {
+   "title": "The pattern is a module",
+   "picture": "Flat again. Pairs come one after the other, each at its word: the paper pattern = the module (a folder with files); the size = the inputs env and port; one order for one size = the call in each environment; the shirts = the containers mailer-test and mailer-prod; the label = the outputs. At “stops” a finished shirt on the rail beside a changed pattern: the shirt stays as it is. At “reaches” the module changes one line, and an arrow goes to test and to prod with the words “at the next apply”.",
+   "lines": [
+    "In Terraform, the paper pattern is a module, and the size is its input.",
+    "Each order for one size is a call of the module. The shirts are the real containers.",
+    "And the label in the collar is an output: the module tells you what it made.",
+    "The picture stops at one point. A finished shirt stays as it is when the pattern changes.",
+    "A change in a module reaches each place that uses it, at the next apply."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.5,
+    "5": 0.6
+   }
+  },
+  {
+   "title": "What is an environment?",
+   "picture": "Two equal fields side by side, “test” at the left and “production” at the right. In each one at its word: the mail program (mailer-test, mailer-prod) and the database (db-test, db-prod). At “engineers” Peter at the left field, at “customers” Frank at the right field. In test, the envelope goes to “test-inbox@example.com”; in production to “frank@example.com”. At “not equal” the three small tags name, port, database blink in both fields. At “crossed” the red line from mailer-prod to db-test, then it goes.",
+   "lines": [
+    "An environment is one full copy of a system for one purpose.",
+    "Test is for the engineers. They try each change there, and a mistake hurts nobody.",
+    "Production is for the customers. Its emails go to real people.",
+    "Both need the same shape, or the test tells you nothing about production.",
+    "But some values must be different: the names, the port, and the database.",
+    "And no line may go from one environment into the other. Here, this occurred."
+   ],
+   "more": {
+    "1": 0.6,
+    "3": 0.4,
+    "5": 0.5,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "What is a module?",
+   "picture": "The tree of the folder mailer. At “folder” the new folder modules/mailer comes, empty. At “moves” the two blocks resource \"docker_image\" \"mail\" and resource \"docker_container\" \"mail\" go from envs/test/main.tf into modules/mailer/main.tf. At “program itself” the file mailer.pl goes into the folder too. Then the editor with modules/mailer/main.tf: resource \"docker_container\" \"mail\" { name = \"mailer-test\" ... env = [\"SHOP_ENV=test\", \"DB_HOST=db-test\"] ... external = 8201 }. At “still” a blue mark on the four values with test and 8201.",
+   "lines": [
+    "A module is a folder with Terraform files that another folder can use.",
+    "Peter makes a new folder with the name modules slash mailer.",
+    "He moves two blocks into it: the image, and the container of the mail program.",
+    "The program itself is one small file, and it goes into this folder too.",
+    "Now the shape stands in one place. But the values of the test are still in it.",
+    "A pattern with only one size does not help. So these values must come from outside."
+   ],
+   "more": {
+    "1": 0.7,
+    "3": 0.4,
+    "5": 0.6
+   }
+  },
+  {
+   "title": "What does the module ask for?",
+   "picture": "The editor with modules/mailer/variables.tf: variable \"env\" { type = string } and variable \"port\" { type = number }; each comes at its word. Then modules/mailer/main.tf: each fixed value turns into a new one at its word: name = \"mailer-${var.env}\", \"SHOP_ENV=${var.env}\", \"DB_HOST=db-${var.env}\", external = var.port. At “prod” a small example moves: prod goes into ${var.env}, and mailer-prod and db-prod come out, green. At “nobody types” the line with DB_HOST large, green mark.",
+   "lines": [
+    "The values from outside are the inputs. In the module, each input is a variable block.",
+    "Peter asks only for what really differs: env, the word for the environment, and the port.",
+    "The module makes all other values from these two. The name is mailer, and then the word env.",
+    "The database gets its name in the same way: D B, and then the word env.",
+    "Give it the word prod, and the program reads the database of production.",
+    "So nobody types the name of the database again, and nobody can forget to change it."
+   ],
+   "more": {
+    "2": 0.6,
+    "4": 0.6,
+    "5": 0.7,
+    "6": 0.5
+   }
+  },
+  {
+   "title": "What does the module give back?",
+   "picture": "A box modules/mailer in the middle with walls that hide what is in it: the image and the container, pale. At the left two openings env and port. At “see inside” a hand from outside stops at the wall. At “output” an opening at the right with address and container. The editor with modules/mailer/outputs.tf: output \"address\" { value = \"http://localhost:${var.port}\" } and output \"container\" { value = docker_container.mail.name }. At “shop” the shop takes the paper http://localhost:8202.",
+   "lines": [
+    "The shop must know where the mail program is. But another folder cannot see inside a module.",
+    "It sees only the outputs: the values that the module gives back.",
+    "Peter writes two of them. One is the address of the program, with its port.",
+    "The other one is the name of the container.",
+    "All other things stay inside. So he can change them later, and no other folder breaks."
+   ],
+   "more": {
+    "1": 0.4,
+    "2": 0.6,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "Two short folders",
+   "picture": "Two editors side by side: envs/test/main.tf and envs/prod/main.tf. In both, the forty-one old lines go away, and the new file comes, block by block at its word: provider \"docker\" {}, then module \"mailer\" { source = \"../../modules/mailer\", env = \"test\", port = 8201 }, then output \"address\" { value = module.mailer.address }. At the right env = \"prod\" and port = 8202. At “two lines” a green mark on these two lines in both files, and “41 lines” becomes “21 lines”. At “state” one open notebook below each folder.",
+   "lines": [
+    "The folder where you type terraform has a name too: it is the root module.",
+    "Peter has two of them, one for test and one for production. He makes both files short.",
+    "First, the provider. Then one module block: source is the way to the folder of the module.",
+    "Below it stand the two inputs. In test, env is test. In production, env is prod.",
+    "The last block passes on the address. Now only two lines differ, and he can read them at a glance.",
+    "Each folder keeps a state of its own. So a plan for test never touches production."
+   ],
+   "more": {
+    "1": 0.6,
+    "3": 0.6,
+    "4": 0.5,
+    "5": 0.6,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "Terraform must find the module first",
+   "picture": "The terminal, folder mailer: cd envs/test. Then terraform plan, output “Error: Module not installed” and “This module is not yet installed. Run \"terraform init\" to install all modules”, red. The terminal gets clear. typed: terraform init. Output: “Initializing modules...”, “- mailer in ../../modules/mailer”, “Terraform has been successfully initialized!”. At “writes down” a line goes from envs/test to modules/mailer in a small tree of the folders, green.",
+   "lines": [
+    "Peter begins with test. He goes into the folder envs slash test, and types terraform plan.",
+    "It stops with an error: module not installed.",
+    "After each new module block, Terraform needs an init, also when the provider is there already.",
+    "He types terraform init. It finds the folder of the module, and writes down the way to it."
+   ],
+   "more": {
+    "2": 0.6,
+    "4": 0.7
+   }
+  },
+  {
+   "title": "What is a validation?",
+   "picture": "The editor with envs/test/main.tf: at “tset” env = \"test\" becomes env = \"tset\", red. A small picture: the module makes the name db-tset, and no database with this name is there. Then the editor with modules/mailer/variables.tf: in variable \"env\" the block validation { condition = contains([\"test\", \"prod\"], var.env), error_message = \"The env must be test or prod.\" }. The terminal, folder test: terraform plan, output “Error: Invalid value for variable”, “var.env is \"tset\"”, “The env must be test or prod.” At “stops” a red stop between the plan and Docker. At “right word” env = \"test\" again, green.",
+   "lines": [
+    "One word now decides the names and the database. So a wrong word is dangerous.",
+    "A validation is a rule for an input. Peter writes it into the module: only test or prod.",
+    "He tries it, and changes two letters in the word test. Then he types terraform plan.",
+    "The plan stops: env must be test or prod. Terraform builds nothing.",
+    "The rule stands in the module, so it helps each folder that uses it.",
+    "He writes the right word again."
+   ],
+   "more": {
+    "2": 0.6,
+    "4": 0.7,
+    "5": 0.4
+   }
+  },
+  {
+   "title": "The plan wants to destroy both things",
+   "picture": "The terminal, folder test. typed: terraform plan. Output: “# docker_container.mail will be destroyed”, “# (because docker_container.mail is not in configuration)”, “# module.mailer.docker_container.mail will be created”, “Plan: 2 to add, 0 to change, 2 to destroy.”, red mark on the last 2. At “address” two addresses one above the other, large: docker_container.mail in the notebook, module.mailer.docker_container.mail in the file; red sign for “not equal”. At “moved” the editor with envs/test/moved.tf: moved { from = docker_container.mail, to = module.mailer.docker_container.mail } and the same for docker_image.mail. The terminal gets clear: terraform plan, “# docker_container.mail has moved to module.mailer.docker_container.mail”, “Plan: 0 to add, 0 to change, 0 to destroy.”, green.",
+   "lines": [
+    "He types terraform plan again. Two to add, and two to destroy: the image, and the container.",
+    "But the container runs already, and all its settings are the same. Why must it go?",
+    "In the state, its address is docker container dot mail. In a module, the address gets longer.",
+    "Now it begins with the words module dot mailer. For Terraform, this is another thing.",
+    "A moved block says that the old address and the new address are the same thing.",
+    "Peter writes one for the container, and one for the image. Then he plans again: three zeros."
+   ],
+   "more": {
+    "1": 0.6,
+    "3": 0.5,
+    "4": 0.7,
+    "5": 0.6,
+    "6": 0.8
+   }
+  },
+  {
+   "title": "Test first",
+   "picture": "The terminal, folder test: terraform apply, “Plan: 0 to add, 0 to change, 0 to destroy.”, “Enter a value: yes”, “Apply complete! Resources: 0 added, 0 changed, 0 destroyed.”, “address = \"http://localhost:8201\"”. At the right the container mailer-test with its id 2ca5c8372cdb; it does not move. The notebook of test: docker_container.mail becomes module.mailer.docker_container.mail, and the id 2ca5c8372cdb beside it stays, green. At “email” the command curl localhost:8201/mail/1250/frank@example.com with “To: test-inbox@example.com” and “Thank you, Test Testman, for your order 1250:”; green, because this is test.",
+   "lines": [
+    "He types terraform apply, and then yes. Zero added, zero changed, zero destroyed.",
+    "Only the address in the state is new. The container is the same one, with the same id.",
+    "At the end, Terraform prints the output: the address of the mail program.",
+    "Peter asks the test for an email. It says Test Testman, and here this is right.",
+    "Test works as before, now with the module. So production is next."
+   ],
+   "more": {
+    "1": 0.5,
+    "2": 0.6,
+    "4": 0.5
+   }
+  },
+  {
+   "title": "Then production",
+   "picture": "The terminal, folder prod: terraform init with “- mailer in ../../modules/mailer”. Then terraform plan: “# module.mailer.docker_container.mail must be replaced”, “~ env = [ # forces replacement”, “- \"DB_HOST=db-test\",”, “+ \"DB_HOST=db-prod\",”, “Plan: 1 to add, 0 to change, 1 to destroy.” Red mark on db-test, green mark on db-prod. The terminal gets clear: terraform apply, “Enter a value: yes”, “Apply complete! Resources: 1 added, 0 changed, 1 destroyed.” At the right the container mailer-prod fd76af41730b goes, and the new one 60ec4404dc25 comes; its line goes to db-prod, green, and no line goes to db-test any more. Then curl localhost:8202/mail/1250/frank@example.com: “To: frank@example.com”, “Thank you, Frank Weber, for your order 1250:”, “Earl Grey tea, 40 euros”, green tick.",
+   "lines": [
+    "In production, Peter does the same work: the short file, the moved blocks, and terraform init.",
+    "Then he types terraform plan, and reads it: one to add, and one to destroy.",
+    "This time, the plan is right. It shows the old mistake: D B test goes, and D B prod comes.",
+    "Docker cannot change this setting in a container that runs, so Terraform replaces it.",
+    "Peter types apply, and yes. The mail program is away for some seconds, and it has no data to lose.",
+    "He asks for order twelve fifty again. Thank you, Frank Weber, for your order: Earl Grey tea."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.8,
+    "5": 0.5,
+    "6": 0.8
+   }
+  },
+  {
+   "title": "What is terraform test?",
+   "picture": "The tree: in modules/mailer the new folder tests with mailer.tftest.hcl. The editor with this file, block by block at its word: run \"prod_reads_the_prod_database\" { ... }, variables { env = \"prod\", port = 8202 }, assert { condition = docker_container.mail.env == toset([\"SHOP_ENV=prod\", \"DB_HOST=db-prod\"]) }, error_message = \"Production must read db-prod.\" At “wrong word” the second block run \"a_wrong_word_stops\" with env = \"prodd\" and expect_failures = [var.env]. No terminal yet.",
+   "lines": [
+    "The module is right today. But who sees it when somebody breaks it next month?",
+    "Terraform has a tool for this: terraform test. It runs the module, and checks the result.",
+    "Peter writes a test file into the folder of the module. A run block is one test.",
+    "It gives the module two inputs: env is prod, and a port.",
+    "The assert block says what must be true: in the container, the database is D B prod.",
+    "A second run gives a wrong word on purpose. There, the test passes only if the rule says no."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.4,
+    "5": 0.7,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "What is a mock provider?",
+   "picture": "Left the test, right Docker with the two containers that run. At “real container” the test puts a real container into Docker for a moment, then takes it out again. At “mock provider” a stand-in, a plain cardboard sign with the sign of Docker, stands between the test and Docker; the line to Docker ends there. At “invents” it gives back a paper “id = n507zv1e”, with the note “example”. The editor: one line, mock_provider \"docker\" {}. The terminal, folder mailer (the module): terraform init, then typed: terraform test. Output: “run \"prod_reads_the_prod_database\"... pass”, “run \"a_wrong_word_stops\"... pass”, “Success! 2 passed, 0 failed.” At “no Docker” the whole Docker field turns pale, and the test stays green.",
+   "lines": [
+    "As it stands, this test builds a real container, and destroys it at the end.",
+    "In a cloud, this costs time and money, and it needs a password.",
+    "A mock provider is a stand-in. It says yes to each request, and invents values such as the id.",
+    "Peter needs one line for it. In the folder of the module, he types init, and terraform test.",
+    "Two passed, zero failed. The test also passes on a computer with no Docker at all.",
+    "But a stand-in does not know if the real Docker accepts your settings. Only an apply shows this."
+   ],
+   "more": {
+    "1": 0.5,
+    "3": 0.8,
+    "5": 0.6,
+    "6": 0.5
+   }
+  },
+  {
+   "title": "The old mistake, on purpose",
+   "picture": "The editor with modules/mailer/main.tf: \"DB_HOST=db-${var.env}\" becomes \"DB_HOST=db-test\", red. The terminal, folder mailer: terraform test, output “run \"prod_reads_the_prod_database\"... fail”, “Error: Test assertion failed”, “- \"DB_HOST=db-test\",”, “+ \"DB_HOST=db-prod\",”, “Production must read db-prod.”, “Failure! 1 passed, 1 failed.” At “beside each other” the two lines large, red and green, with the words “actual” and “expected”. At “back” the editor has db-${var.env} again, and the terminal says “Success! 2 passed, 0 failed.” At “pipeline” a pipeline with the box “terraform test” before the merge.",
+   "lines": [
+    "Does the test really find the fault? Peter writes the old mistake into the module.",
+    "The database is D B test again, for each environment. He types terraform test.",
+    "One failed. It shows the wrong name and the right name, one below the other.",
+    "And his own message stands there too: production must read D B prod.",
+    "He puts the right line back, and the test passes.",
+    "In a pipeline, this test runs before each merge. So the mistake does not get to a customer."
+   ],
+   "more": {
+    "1": 0.4,
+    "3": 0.8,
+    "5": 0.5,
+    "6": 0.4
+   }
+  },
+  {
+   "title": "One change for both",
+   "picture": "The full picture: in the middle modules/mailer with its test file; at the left envs/test with its notebook, at the right envs/prod with its notebook; below them the containers mailer-test with db-test and mailer-prod with db-prod. The camera looks at the module first. At “restart” one line in the module changes: restart = \"unless-stopped\" becomes \"always\". At “test first” the line runs to envs/test, and the terminal line “Plan: 0 to add, 1 to change, 0 to destroy.” comes there; at “production” the same at envs/prod. At “for bad ones” the line in the module is red for a moment, and both ways turn red too.",
+   "lines": [
+    "Look at the full picture. One module is in the middle, and two short folders use it.",
+    "Each folder has its own inputs, its own state, and its own real containers.",
+    "Peter changes one line in the module: the rule for a restart.",
+    "Now the plan for test shows one change, and the plan for production shows the same one.",
+    "He applies it in test first, looks at the result, and then applies it in production.",
+    "This is the strong side of a module, and its danger: a mistake in it reaches both too."
+   ],
+   "more": {
+    "2": 0.5,
+    "4": 0.7,
+    "5": 0.5,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "A module from another team",
+   "picture": "At “another team” a second repository “shared” with the folder mailer and two flags on its history: v1.0.0 and v1.1.0. The editor: source = \"git::https://git.example.com/shared.git//mailer?ref=v1.0.0\", broken into two lines, a mark on ref=v1.0.0. At “without” the part ?ref=v1.0.0 goes, and the way goes to the newest commit, red. At “new version” v1.0.0 becomes v1.1.0, then terraform init, terraform plan, “~ restart = \"unless-stopped\" -> \"always\"”, “Plan: 0 to add, 1 to change, 0 to destroy.”",
+   "lines": [
+    "A module can also come from another team, or from the public registry of Terraform.",
+    "Then the source is the address of a Git repository, and at its end stands an exact version.",
+    "Without a version, the next init can get newer files, and your plan changes with no work from you.",
+    "For a new version, Peter changes this number, types init, and reads the plan.",
+    "The plan shows what the other team changed. Test gets it first, and production later."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.5,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "Do you need a module?",
+   "picture": "Three questions from top to bottom, each with its answer at the right, each at its sentence. “One environment, a small file?” with one folder, green: “a plain folder”. “The same shape two times?” with two folders and one module: “a module”. “A copy for one day?” with one folder and two notebooks: “a workspace”; at “names” the two names mailer-default and mailer-tryout.",
+   "lines": [
+    "Do you need a module? Ask how many times you need the same shape.",
+    "You have one environment and one small file. Then a plain folder is enough.",
+    "You have test and production. Then write a module, before you copy the folder.",
+    "You need a second copy for one day only. Then a workspace is enough.",
+    "A workspace is a second state for the same folder. The names in it must differ too."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.4,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns: three things to do (green ticks), three things not to do (red crosses), each with its reason. Do: “Few inputs”, “One folder and one state for each environment”, “A test for each value that must differ”. Do not: “Copy a folder for production”, “A module around one single resource”, “A password as a fixed text in the module”.",
+   "lines": [
+    "Some rules help you with each module.",
+    "Ask for few inputs, because each input is one more value that somebody can set wrong.",
+    "Give each environment its own folder and state, because then a mistake in test stays in test.",
+    "Write a test for the values that must differ, because diff does not show them.",
+    "Do not copy a folder for production, because one old line is enough to send wrong emails.",
+    "Do not write a module around one single resource, because it only adds one more file to read.",
+    "Do not write a password into a module, because each person who uses the module can read it."
+   ],
+   "more": {
+    "1": 0.3
+   }
+  },
+  {
+   "title": "Thank you, Frank Weber, and your turn",
+   "picture": "Frank in the hallway again, calm, with his phone. The mail on the large phone: “Thank you, Frank Weber, for your order 1250: Earl Grey tea, 40 euros”, green. The sheet of twelve stamps of the opening, all with the word prod, green, and the printing plate beside it. At “copy” the red stamp for a moment, then it goes away. Below two steps for the viewer: “1. Compare the test folder and the production folder with diff” and “2. Look for the lines that do not differ, and must”.",
+   "lines": [
+    "The email again. Thank you, Frank Weber, for your order: Earl Grey tea for forty euros.",
+    "One old line in a copy gave production the wrong database, and no error came.",
+    "Now the shape stands in one module, and each environment gives it only two values.",
+    "Write the shape one time, and give each environment only what differs.",
+    "Today, compare your test folder and your production folder with diff.",
+    "Explain each line that differs. Then look for a line that must differ, and does not."
+   ],
+   "more": {
+    "2": 0.4,
+    "4": 0.7,
+    "5": 0.4
+   }
+  }
+ ]
+}

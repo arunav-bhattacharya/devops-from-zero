@@ -1,0 +1,1331 @@
+## before: two databases, and two copied folders
+
+$ ./databases.sh start
+db-test and db-prod are ready
+
+$ terraform apply (test)
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # docker_container.mail will be created
+  + resource "docker_container" "mail" {
+      + attach                                      = false
+      + bridge                                      = (known after apply)
+      + command                                     = [
+          + "perl",
+          + "/mailer.pl",
+        ]
+      + container_logs                              = (known after apply)
+      + container_read_refresh_timeout_milliseconds = 15000
+      + entrypoint                                  = (known after apply)
+      + env                                         = [
+          + "DB_HOST=db-test",
+          + "SHOP_ENV=test",
+        ]
+      + exit_code                                   = (known after apply)
+      + hostname                                    = (known after apply)
+      + id                                          = (known after apply)
+      + image                                       = (known after apply)
+      + init                                        = (known after apply)
+      + ipc_mode                                    = (known after apply)
+      + log_driver                                  = (known after apply)
+      + logs                                        = false
+      + memory_reservation                          = 0
+      + must_run                                    = true
+      + name                                        = "mailer-test"
+      + network_data                                = (known after apply)
+      + network_mode                                = "bridge"
+      + platform                                    = (known after apply)
+      + read_only                                   = false
+      + remove_volumes                              = true
+      + restart                                     = "unless-stopped"
+      + rm                                          = false
+      + runtime                                     = (known after apply)
+      + security_opts                               = (known after apply)
+      + shm_size                                    = (known after apply)
+      + start                                       = true
+      + stdin_open                                  = false
+      + stop_signal                                 = (known after apply)
+      + stop_timeout                                = (known after apply)
+      + tty                                         = false
+      + wait                                        = false
+      + wait_timeout                                = 60
+
+      + healthcheck (known after apply)
+
+      + labels (known after apply)
+
+      + networks_advanced {
+          + aliases        = []
+          + driver_opts    = []
+          + link_local_ips = []
+          + name           = "tea-mail"
+            # (3 unchanged attributes hidden)
+        }
+
+      + ports {
+          + external = 8201
+          + internal = 80
+          + ip       = "0.0.0.0"
+          + protocol = "tcp"
+        }
+
+      + upload {
+          + content        = <<-EOT
+                #!/usr/bin/perl
+                # A very small mail program. It prints the email, and it sends nothing.
+                # The shop asks for one email:  GET /mail/ORDER/ADDRESS
+                # The program reads the order in the database DB_HOST.
+                use strict;
+                use IO::Socket::INET;
+                my ($shop, $db) = @ENV{"SHOP_ENV", "DB_HOST"};
+                my $door = IO::Socket::INET->new(LocalPort => 80, Listen => 5, ReuseAddr => 1) or die $!;
+                $SIG{TERM} = sub { exit };
+                while (my $c = $door->accept) {
+                  my $ask = <$c>;
+                  while (<$c>) { last if /^\r?$/ }
+                  my ($order, $to) = $ask =~ m{^GET /mail/(\d+)/([\w.@+-]+)};
+                  my $sql = "select name, item from orders where number = " . ($order || 0);
+                  open my $q, "-|", "psql", "-h", $db, "-U", "postgres", "-AtF|", "-c", $sql;
+                  my ($name, $item) = split /\|/, <$q> // "";
+                  $to = 'test-inbox@example.com' if $shop ne "prod";    # a test must not write to customers
+                  my $mail = $name ? "To: $to\nThank you, $name, for your order $order:\n$item" : "No order $order\n";
+                  print $c "HTTP/1.0 200 OK\r\nContent-Type: text/plain\r\n\r\n$mail";
+                  close $c;
+                }
+            EOT
+          + executable     = false
+          + file           = "/mailer.pl"
+            # (6 unchanged attributes hidden)
+        }
+    }
+
+  # docker_image.mail will be created
+  + resource "docker_image" "mail" {
+      + id           = (known after apply)
+      + image_id     = (known after apply)
+      + keep_locally = true
+      + name         = "postgres:18"
+      + repo_digest  = (known after apply)
+    }
+
+Plan: 2 to add, 0 to change, 0 to destroy.
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: 
+docker_image.mail: Creating...
+docker_image.mail: Creation complete after 1s [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+docker_container.mail: Creating...
+docker_container.mail: Creation complete after 1s [id=2ca5c8372cdb3fe1c96a148fb5418a6f8277f2c41b48f0e8d70b410f38c3d4d9]
+
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+
+$ terraform apply (prod)
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # docker_container.mail will be created
+  + resource "docker_container" "mail" {
+      + attach                                      = false
+      + bridge                                      = (known after apply)
+      + command                                     = [
+          + "perl",
+          + "/mailer.pl",
+        ]
+      + container_logs                              = (known after apply)
+      + container_read_refresh_timeout_milliseconds = 15000
+      + entrypoint                                  = (known after apply)
+      + env                                         = [
+          + "DB_HOST=db-test",
+          + "SHOP_ENV=prod",
+        ]
+      + exit_code                                   = (known after apply)
+      + hostname                                    = (known after apply)
+      + id                                          = (known after apply)
+      + image                                       = (known after apply)
+      + init                                        = (known after apply)
+      + ipc_mode                                    = (known after apply)
+      + log_driver                                  = (known after apply)
+      + logs                                        = false
+      + memory_reservation                          = 0
+      + must_run                                    = true
+      + name                                        = "mailer-prod"
+      + network_data                                = (known after apply)
+      + network_mode                                = "bridge"
+      + platform                                    = (known after apply)
+      + read_only                                   = false
+      + remove_volumes                              = true
+      + restart                                     = "unless-stopped"
+      + rm                                          = false
+      + runtime                                     = (known after apply)
+      + security_opts                               = (known after apply)
+      + shm_size                                    = (known after apply)
+      + start                                       = true
+      + stdin_open                                  = false
+      + stop_signal                                 = (known after apply)
+      + stop_timeout                                = (known after apply)
+      + tty                                         = false
+      + wait                                        = false
+      + wait_timeout                                = 60
+
+      + healthcheck (known after apply)
+
+      + labels (known after apply)
+
+      + networks_advanced {
+          + aliases        = []
+          + driver_opts    = []
+          + link_local_ips = []
+          + name           = "tea-mail"
+            # (3 unchanged attributes hidden)
+        }
+
+      + ports {
+          + external = 8202
+          + internal = 80
+          + ip       = "0.0.0.0"
+          + protocol = "tcp"
+        }
+
+      + upload {
+          + content        = <<-EOT
+                #!/usr/bin/perl
+                # A very small mail program. It prints the email, and it sends nothing.
+                # The shop asks for one email:  GET /mail/ORDER/ADDRESS
+                # The program reads the order in the database DB_HOST.
+                use strict;
+                use IO::Socket::INET;
+                my ($shop, $db) = @ENV{"SHOP_ENV", "DB_HOST"};
+                my $door = IO::Socket::INET->new(LocalPort => 80, Listen => 5, ReuseAddr => 1) or die $!;
+                $SIG{TERM} = sub { exit };
+                while (my $c = $door->accept) {
+                  my $ask = <$c>;
+                  while (<$c>) { last if /^\r?$/ }
+                  my ($order, $to) = $ask =~ m{^GET /mail/(\d+)/([\w.@+-]+)};
+                  my $sql = "select name, item from orders where number = " . ($order || 0);
+                  open my $q, "-|", "psql", "-h", $db, "-U", "postgres", "-AtF|", "-c", $sql;
+                  my ($name, $item) = split /\|/, <$q> // "";
+                  $to = 'test-inbox@example.com' if $shop ne "prod";    # a test must not write to customers
+                  my $mail = $name ? "To: $to\nThank you, $name, for your order $order:\n$item" : "No order $order\n";
+                  print $c "HTTP/1.0 200 OK\r\nContent-Type: text/plain\r\n\r\n$mail";
+                  close $c;
+                }
+            EOT
+          + executable     = false
+          + file           = "/mailer.pl"
+            # (6 unchanged attributes hidden)
+        }
+    }
+
+  # docker_image.mail will be created
+  + resource "docker_image" "mail" {
+      + id           = (known after apply)
+      + image_id     = (known after apply)
+      + keep_locally = true
+      + name         = "postgres:18"
+      + repo_digest  = (known after apply)
+    }
+
+Plan: 2 to add, 0 to change, 0 to destroy.
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: 
+docker_image.mail: Creating...
+docker_image.mail: Creation complete after 0s [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+docker_container.mail: Creating...
+docker_container.mail: Creation complete after 1s [id=fd76af41730b761b346d29422d27e77b8f89051d546e80abf3ae4820b7e8be8d]
+
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+
+## the fault   (folder mailer/.)
+
+$ docker ps
+fd76af41730b  mailer-prod
+2ca5c8372cdb  mailer-test
+
+$ curl localhost:8202/mail/1250/frank@example.com
+To: frank@example.com
+Thank you, Test Testman, for your order 1250:
+one test product
+
+$ curl localhost:8201/mail/1250/frank@example.com
+To: test-inbox@example.com
+Thank you, Test Testman, for your order 1250:
+one test product
+
+$ diff envs/test/main.tf envs/prod/main.tf
+18c18
+<   name    = "mailer-test"
+---
+>   name    = "mailer-prod"
+24c24
+<     "SHOP_ENV=test",
+---
+>     "SHOP_ENV=prod",
+30c30
+<     external = 8201
+---
+>     external = 8202
+[exit 1]
+
+$ grep DB_HOST envs/*/main.tf
+envs/prod/main.tf:    "DB_HOST=db-test",
+envs/test/main.tf:    "DB_HOST=db-test",
+
+$ terraform plan (prod, before)
+docker_image.mail: Refreshing state... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+docker_container.mail: Refreshing state... [id=fd76af41730b761b346d29422d27e77b8f89051d546e80abf3ae4820b7e8be8d]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+## the module   (folder mailer/.)
+
+$ ls modules/mailer
+mailer.pl
+main.tf
+outputs.tf
+variables.tf
+
+## test: init, wrong word, plan with and without moved   (folder mailer/envs/test)
+
+$ terraform plan
+
+Error: Module not installed
+
+  on main.tf line 12:
+  12: module "mailer" {
+
+This module is not yet installed. Run "terraform init" to install all modules
+required by this configuration.
+[exit 1]
+
+$ terraform init
+Initializing the backend...
+
+Initializing modules...
+- mailer in ../../modules/mailer
+
+Initializing provider plugins...
+- Reusing version 4.7.0 of kreuzwerker/docker from the dependency lock file
+- Using previously-installed kreuzwerker/docker v4.7.0
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+
+$ terraform plan (env = tset)
+
+Error: Invalid value for variable
+
+  on main.tf line 15, in module "mailer":
+  15:   env  = "tset"
+    ├────────────────
+    │ var.env is "tset"
+
+The env must be test or prod.
+
+This was checked by the validation rule at
+../../modules/mailer/variables.tf:5,3-13.
+[exit 1]
+
+$ terraform plan
+docker_container.mail: Refreshing state... [id=2ca5c8372cdb3fe1c96a148fb5418a6f8277f2c41b48f0e8d70b410f38c3d4d9]
+docker_image.mail: Refreshing state... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+  - destroy
+
+Terraform will perform the following actions:
+
+  # docker_container.mail will be destroyed
+  # (because docker_container.mail is not in configuration)
+  - resource "docker_container" "mail" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "perl",
+          - "/mailer.pl",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "docker-entrypoint.sh",
+        ] -> null
+      - env                                         = [
+          - "DB_HOST=db-test",
+          - "SHOP_ENV=test",
+        ] -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "2ca5c8372cdb" -> null
+      - id                                          = "2ca5c8372cdb3fe1c96a148fb5418a6f8277f2c41b48f0e8d70b410f38c3d4d9" -> null
+      - image                                       = "sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {} -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 0 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 0 -> null
+      - must_run                                    = true -> null
+      - name                                        = "mailer-test" -> null
+      - network_data                                = [
+          - {
+              - gateway                   = "172.26.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.26.0.4"
+              - ip_prefix_length          = 16
+              - mac_address               = "82:7a:fb:d0:f2:28"
+              - network_name              = "tea-mail"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "unless-stopped" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_signal                                 = "SIGINT" -> null
+      - stop_timeout                                = 1 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 60 -> null
+        # (6 unchanged attributes hidden)
+
+      - networks_advanced {
+          - aliases        = [] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "tea-mail" -> null
+            # (3 unchanged attributes hidden)
+        }
+
+      - ports {
+          - external = 8201 -> null
+          - internal = 80 -> null
+          - ip       = "0.0.0.0" -> null
+          - protocol = "tcp" -> null
+        }
+
+      - upload {
+          - content        = <<-EOT
+                #!/usr/bin/perl
+                # A very small mail program. It prints the email, and it sends nothing.
+                # The shop asks for one email:  GET /mail/ORDER/ADDRESS
+                # The program reads the order in the database DB_HOST.
+                use strict;
+                use IO::Socket::INET;
+                my ($shop, $db) = @ENV{"SHOP_ENV", "DB_HOST"};
+                my $door = IO::Socket::INET->new(LocalPort => 80, Listen => 5, ReuseAddr => 1) or die $!;
+                $SIG{TERM} = sub { exit };
+                while (my $c = $door->accept) {
+                  my $ask = <$c>;
+                  while (<$c>) { last if /^\r?$/ }
+                  my ($order, $to) = $ask =~ m{^GET /mail/(\d+)/([\w.@+-]+)};
+                  my $sql = "select name, item from orders where number = " . ($order || 0);
+                  open my $q, "-|", "psql", "-h", $db, "-U", "postgres", "-AtF|", "-c", $sql;
+                  my ($name, $item) = split /\|/, <$q> // "";
+                  $to = 'test-inbox@example.com' if $shop ne "prod";    # a test must not write to customers
+                  my $mail = $name ? "To: $to\nThank you, $name, for your order $order:\n$item" : "No order $order\n";
+                  print $c "HTTP/1.0 200 OK\r\nContent-Type: text/plain\r\n\r\n$mail";
+                  close $c;
+                }
+            EOT -> null
+          - executable     = false -> null
+          - file           = "/mailer.pl" -> null
+            # (6 unchanged attributes hidden)
+        }
+    }
+
+  # docker_image.mail will be destroyed
+  # (because docker_image.mail is not in configuration)
+  - resource "docker_image" "mail" {
+      - id           = "sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18" -> null
+      - image_id     = "sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384" -> null
+      - keep_locally = true -> null
+      - name         = "postgres:18" -> null
+      - repo_digest  = "postgres@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579" -> null
+    }
+
+  # module.mailer.docker_container.mail will be created
+  + resource "docker_container" "mail" {
+      + attach                                      = false
+      + bridge                                      = (known after apply)
+      + command                                     = [
+          + "perl",
+          + "/mailer.pl",
+        ]
+      + container_logs                              = (known after apply)
+      + container_read_refresh_timeout_milliseconds = 15000
+      + entrypoint                                  = (known after apply)
+      + env                                         = [
+          + "DB_HOST=db-test",
+          + "SHOP_ENV=test",
+        ]
+      + exit_code                                   = (known after apply)
+      + hostname                                    = (known after apply)
+      + id                                          = (known after apply)
+      + image                                       = (known after apply)
+      + init                                        = (known after apply)
+      + ipc_mode                                    = (known after apply)
+      + log_driver                                  = (known after apply)
+      + logs                                        = false
+      + memory_reservation                          = 0
+      + must_run                                    = true
+      + name                                        = "mailer-test"
+      + network_data                                = (known after apply)
+      + network_mode                                = "bridge"
+      + platform                                    = (known after apply)
+      + read_only                                   = false
+      + remove_volumes                              = true
+      + restart                                     = "unless-stopped"
+      + rm                                          = false
+      + runtime                                     = (known after apply)
+      + security_opts                               = (known after apply)
+      + shm_size                                    = (known after apply)
+      + start                                       = true
+      + stdin_open                                  = false
+      + stop_signal                                 = (known after apply)
+      + stop_timeout                                = (known after apply)
+      + tty                                         = false
+      + wait                                        = false
+      + wait_timeout                                = 60
+
+      + healthcheck (known after apply)
+
+      + labels (known after apply)
+
+      + networks_advanced {
+          + aliases        = []
+          + driver_opts    = []
+          + link_local_ips = []
+          + name           = "tea-mail"
+            # (3 unchanged attributes hidden)
+        }
+
+      + ports {
+          + external = 8201
+          + internal = 80
+          + ip       = "0.0.0.0"
+          + protocol = "tcp"
+        }
+
+      + upload {
+          + content        = <<-EOT
+                #!/usr/bin/perl
+                # A very small mail program. It prints the email, and it sends nothing.
+                # The shop asks for one email:  GET /mail/ORDER/ADDRESS
+                # The program reads the order in the database DB_HOST.
+                use strict;
+                use IO::Socket::INET;
+                my ($shop, $db) = @ENV{"SHOP_ENV", "DB_HOST"};
+                my $door = IO::Socket::INET->new(LocalPort => 80, Listen => 5, ReuseAddr => 1) or die $!;
+                $SIG{TERM} = sub { exit };
+                while (my $c = $door->accept) {
+                  my $ask = <$c>;
+                  while (<$c>) { last if /^\r?$/ }
+                  my ($order, $to) = $ask =~ m{^GET /mail/(\d+)/([\w.@+-]+)};
+                  my $sql = "select name, item from orders where number = " . ($order || 0);
+                  open my $q, "-|", "psql", "-h", $db, "-U", "postgres", "-AtF|", "-c", $sql;
+                  my ($name, $item) = split /\|/, <$q> // "";
+                  $to = 'test-inbox@example.com' if $shop ne "prod";    # a test must not write to customers
+                  my $mail = $name ? "To: $to\nThank you, $name, for your order $order:\n$item" : "No order $order\n";
+                  print $c "HTTP/1.0 200 OK\r\nContent-Type: text/plain\r\n\r\n$mail";
+                  close $c;
+                }
+            EOT
+          + executable     = false
+          + file           = "/mailer.pl"
+            # (6 unchanged attributes hidden)
+        }
+    }
+
+  # module.mailer.docker_image.mail will be created
+  + resource "docker_image" "mail" {
+      + id           = (known after apply)
+      + image_id     = (known after apply)
+      + keep_locally = true
+      + name         = "postgres:18"
+      + repo_digest  = (known after apply)
+    }
+
+Plan: 2 to add, 0 to change, 2 to destroy.
+
+Changes to Outputs:
+  + address = "http://localhost:8201"
+
+─────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.
+
+$ terraform plan
+module.mailer.docker_image.mail: Refreshing state... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+module.mailer.docker_container.mail: Refreshing state... [id=2ca5c8372cdb3fe1c96a148fb5418a6f8277f2c41b48f0e8d70b410f38c3d4d9]
+
+Terraform will perform the following actions:
+
+  # docker_container.mail has moved to module.mailer.docker_container.mail
+    resource "docker_container" "mail" {
+        id                                          = "2ca5c8372cdb3fe1c96a148fb5418a6f8277f2c41b48f0e8d70b410f38c3d4d9"
+        name                                        = "mailer-test"
+        # (51 unchanged attributes hidden)
+
+        # (3 unchanged blocks hidden)
+    }
+
+  # docker_image.mail has moved to module.mailer.docker_image.mail
+    resource "docker_image" "mail" {
+        id           = "sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18"
+        name         = "postgres:18"
+        # (3 unchanged attributes hidden)
+    }
+
+Plan: 0 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + address = "http://localhost:8201"
+
+You can apply this plan to save these new output values to the Terraform
+state, without changing any real infrastructure.
+
+─────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.
+
+$ terraform apply
+module.mailer.docker_image.mail: Refreshing state... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+module.mailer.docker_container.mail: Refreshing state... [id=2ca5c8372cdb3fe1c96a148fb5418a6f8277f2c41b48f0e8d70b410f38c3d4d9]
+
+Terraform will perform the following actions:
+
+  # docker_container.mail has moved to module.mailer.docker_container.mail
+    resource "docker_container" "mail" {
+        id                                          = "2ca5c8372cdb3fe1c96a148fb5418a6f8277f2c41b48f0e8d70b410f38c3d4d9"
+        name                                        = "mailer-test"
+        # (51 unchanged attributes hidden)
+
+        # (3 unchanged blocks hidden)
+    }
+
+  # docker_image.mail has moved to module.mailer.docker_image.mail
+    resource "docker_image" "mail" {
+        id           = "sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18"
+        name         = "postgres:18"
+        # (3 unchanged attributes hidden)
+    }
+
+Plan: 0 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + address = "http://localhost:8201"
+
+You can apply this plan to save these new output values to the Terraform
+state, without changing any real infrastructure.
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: 
+
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+address = "http://localhost:8201"
+
+$ terraform state list
+module.mailer.docker_container.mail
+module.mailer.docker_image.mail
+
+$ docker ps
+fd76af41730b  mailer-prod
+2ca5c8372cdb  mailer-test
+
+## prod   (folder mailer/envs/prod)
+
+$ terraform init
+Initializing the backend...
+
+Initializing modules...
+- mailer in ../../modules/mailer
+
+Initializing provider plugins...
+- Reusing version 4.7.0 of kreuzwerker/docker from the dependency lock file
+- Using previously-installed kreuzwerker/docker v4.7.0
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+
+$ terraform plan
+module.mailer.docker_image.mail: Refreshing state... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+module.mailer.docker_container.mail: Refreshing state... [id=fd76af41730b761b346d29422d27e77b8f89051d546e80abf3ae4820b7e8be8d]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+-/+ destroy and then create replacement
+
+Terraform will perform the following actions:
+
+  # module.mailer.docker_container.mail must be replaced
+  # (moved from docker_container.mail)
+-/+ resource "docker_container" "mail" {
+      + bridge                                      = (known after apply)
+      + container_logs                              = (known after apply)
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      ~ entrypoint                                  = [
+          - "docker-entrypoint.sh",
+        ] -> (known after apply)
+      ~ env                                         = [ # forces replacement
+          - "DB_HOST=db-test",
+          + "DB_HOST=db-prod",
+            # (1 unchanged element hidden)
+        ]
+      + exit_code                                   = (known after apply)
+      - group_add                                   = [] -> null
+      ~ hostname                                    = "fd76af41730b" -> (known after apply)
+      ~ id                                          = "fd76af41730b761b346d29422d27e77b8f89051d546e80abf3ae4820b7e8be8d" -> (known after apply)
+      ~ init                                        = false -> (known after apply)
+      ~ ipc_mode                                    = "private" -> (known after apply)
+      ~ log_driver                                  = "json-file" -> (known after apply)
+      - log_opts                                    = {} -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 0 -> null
+      - memory_swap                                 = 0 -> null
+        name                                        = "mailer-prod"
+      ~ network_data                                = [
+          - {
+              - gateway                   = "172.26.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.26.0.5"
+              - ip_prefix_length          = 16
+              - mac_address               = "12:04:7c:04:fb:3e"
+              - network_name              = "tea-mail"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> (known after apply)
+      ~ platform                                    = "linux" -> (known after apply)
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      ~ runtime                                     = "runc" -> (known after apply)
+      ~ security_opts                               = [] -> (known after apply)
+      ~ shm_size                                    = 64 -> (known after apply)
+      ~ stop_signal                                 = "SIGINT" -> (known after apply)
+      ~ stop_timeout                                = 1 -> (known after apply)
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+        # (22 unchanged attributes hidden)
+
+      ~ healthcheck (known after apply)
+
+      ~ labels (known after apply)
+
+      - networks_advanced {
+          - aliases        = [] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "tea-mail" -> null
+            # (3 unchanged attributes hidden)
+        }
+      + networks_advanced {
+          + aliases        = []
+          + driver_opts    = []
+          + link_local_ips = []
+          + name           = "tea-mail"
+            # (3 unchanged attributes hidden)
+        }
+
+        # (2 unchanged blocks hidden)
+    }
+
+  # docker_image.mail has moved to module.mailer.docker_image.mail
+    resource "docker_image" "mail" {
+        id           = "sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18"
+        name         = "postgres:18"
+        # (3 unchanged attributes hidden)
+    }
+
+Plan: 1 to add, 0 to change, 1 to destroy.
+
+Changes to Outputs:
+  + address = "http://localhost:8202"
+
+─────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.
+
+$ terraform apply
+module.mailer.docker_image.mail: Refreshing state... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+module.mailer.docker_container.mail: Refreshing state... [id=fd76af41730b761b346d29422d27e77b8f89051d546e80abf3ae4820b7e8be8d]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+-/+ destroy and then create replacement
+
+Terraform will perform the following actions:
+
+  # module.mailer.docker_container.mail must be replaced
+  # (moved from docker_container.mail)
+-/+ resource "docker_container" "mail" {
+      + bridge                                      = (known after apply)
+      + container_logs                              = (known after apply)
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      ~ entrypoint                                  = [
+          - "docker-entrypoint.sh",
+        ] -> (known after apply)
+      ~ env                                         = [ # forces replacement
+          - "DB_HOST=db-test",
+          + "DB_HOST=db-prod",
+            # (1 unchanged element hidden)
+        ]
+      + exit_code                                   = (known after apply)
+      - group_add                                   = [] -> null
+      ~ hostname                                    = "fd76af41730b" -> (known after apply)
+      ~ id                                          = "fd76af41730b761b346d29422d27e77b8f89051d546e80abf3ae4820b7e8be8d" -> (known after apply)
+      ~ init                                        = false -> (known after apply)
+      ~ ipc_mode                                    = "private" -> (known after apply)
+      ~ log_driver                                  = "json-file" -> (known after apply)
+      - log_opts                                    = {} -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 0 -> null
+      - memory_swap                                 = 0 -> null
+        name                                        = "mailer-prod"
+      ~ network_data                                = [
+          - {
+              - gateway                   = "172.26.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.26.0.5"
+              - ip_prefix_length          = 16
+              - mac_address               = "12:04:7c:04:fb:3e"
+              - network_name              = "tea-mail"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> (known after apply)
+      ~ platform                                    = "linux" -> (known after apply)
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      ~ runtime                                     = "runc" -> (known after apply)
+      ~ security_opts                               = [] -> (known after apply)
+      ~ shm_size                                    = 64 -> (known after apply)
+      ~ stop_signal                                 = "SIGINT" -> (known after apply)
+      ~ stop_timeout                                = 1 -> (known after apply)
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+        # (22 unchanged attributes hidden)
+
+      ~ healthcheck (known after apply)
+
+      ~ labels (known after apply)
+
+      - networks_advanced {
+          - aliases        = [] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "tea-mail" -> null
+            # (3 unchanged attributes hidden)
+        }
+      + networks_advanced {
+          + aliases        = []
+          + driver_opts    = []
+          + link_local_ips = []
+          + name           = "tea-mail"
+            # (3 unchanged attributes hidden)
+        }
+
+        # (2 unchanged blocks hidden)
+    }
+
+  # docker_image.mail has moved to module.mailer.docker_image.mail
+    resource "docker_image" "mail" {
+        id           = "sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18"
+        name         = "postgres:18"
+        # (3 unchanged attributes hidden)
+    }
+
+Plan: 1 to add, 0 to change, 1 to destroy.
+
+Changes to Outputs:
+  + address = "http://localhost:8202"
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: 
+module.mailer.docker_container.mail: Destroying... [id=fd76af41730b761b346d29422d27e77b8f89051d546e80abf3ae4820b7e8be8d]
+module.mailer.docker_container.mail: Destruction complete after 0s
+module.mailer.docker_container.mail: Creating...
+module.mailer.docker_container.mail: Creation complete after 1s [id=60ec4404dc254ee295e025d623e2f52afb32668b2749e7b2f6adfe351709a57b]
+
+Apply complete! Resources: 1 added, 0 changed, 1 destroyed.
+
+Outputs:
+
+address = "http://localhost:8202"
+
+$ docker ps
+60ec4404dc25  mailer-prod
+2ca5c8372cdb  mailer-test
+
+$ curl localhost:8202/mail/1250/frank@example.com
+To: frank@example.com
+Thank you, Frank Weber, for your order 1250:
+Earl Grey tea, 40 euros
+
+$ terraform plan
+module.mailer.docker_image.mail: Refreshing state... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+module.mailer.docker_container.mail: Refreshing state... [id=60ec4404dc254ee295e025d623e2f52afb32668b2749e7b2f6adfe351709a57b]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+## the test, with no Docker socket and no network   (folder mailer/modules/mailer)
+
+$ terraform init
+Initializing the backend...
+
+Initializing provider plugins...
+- Finding kreuzwerker/docker versions matching ">= 4.7.0"...
+- Installing kreuzwerker/docker v4.7.0...
+- Installed kreuzwerker/docker v4.7.0 (self-signed, key ID 0DCE698927DAF8EC)
+Partner and community providers are signed by their developers.
+If you'd like to know more about provider signing, you can read about it here:
+https://developer.hashicorp.com/terraform/cli/plugins/signing
+
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+
+$ terraform test
+tests/mailer.tftest.hcl... in progress
+  run "prod_reads_the_prod_database"... pass
+  run "a_wrong_word_stops"... pass
+tests/mailer.tftest.hcl... tearing down
+tests/mailer.tftest.hcl... pass
+
+Success! 2 passed, 0 failed.
+23:    "DB_HOST=db-test",
+
+$ terraform test (with the old mistake)
+tests/mailer.tftest.hcl... in progress
+  run "prod_reads_the_prod_database"... fail
+
+Error: Test assertion failed
+
+  on tests/mailer.tftest.hcl line 10, in run "prod_reads_the_prod_database":
+  10:     condition = docker_container.mail.env == toset([
+  11:       "SHOP_ENV=prod",
+  12:       "DB_HOST=db-prod",
+  13:     ])
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │   [
+    │ -   "DB_HOST=db-test",
+    │ +   "DB_HOST=db-prod",
+    │     "SHOP_ENV=prod"
+    │   ]
+
+
+Production must read db-prod.
+  run "a_wrong_word_stops"... pass
+tests/mailer.tftest.hcl... tearing down
+tests/mailer.tftest.hcl... fail
+
+Failure! 1 passed, 1 failed.
+[exit 1]
+
+$ terraform test
+tests/mailer.tftest.hcl... in progress
+  run "prod_reads_the_prod_database"... pass
+  run "a_wrong_word_stops"... pass
+tests/mailer.tftest.hcl... tearing down
+tests/mailer.tftest.hcl... pass
+
+Success! 2 passed, 0 failed.
+
+## end   (folder mailer/.)
+
+$ terraform destroy (prod)
+module.mailer.docker_image.mail: Refreshing state... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+module.mailer.docker_container.mail: Refreshing state... [id=60ec4404dc254ee295e025d623e2f52afb32668b2749e7b2f6adfe351709a57b]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  - destroy
+
+Terraform will perform the following actions:
+
+  # module.mailer.docker_container.mail will be destroyed
+  - resource "docker_container" "mail" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "perl",
+          - "/mailer.pl",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "docker-entrypoint.sh",
+        ] -> null
+      - env                                         = [
+          - "DB_HOST=db-prod",
+          - "SHOP_ENV=prod",
+        ] -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "60ec4404dc25" -> null
+      - id                                          = "60ec4404dc254ee295e025d623e2f52afb32668b2749e7b2f6adfe351709a57b" -> null
+      - image                                       = "sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {} -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 0 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 0 -> null
+      - must_run                                    = true -> null
+      - name                                        = "mailer-prod" -> null
+      - network_data                                = [
+          - {
+              - gateway                   = "172.26.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.26.0.5"
+              - ip_prefix_length          = 16
+              - mac_address               = "c6:97:73:7e:80:0d"
+              - network_name              = "tea-mail"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "unless-stopped" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_signal                                 = "SIGINT" -> null
+      - stop_timeout                                = 1 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 60 -> null
+        # (6 unchanged attributes hidden)
+
+      - networks_advanced {
+          - aliases        = [] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "tea-mail" -> null
+            # (3 unchanged attributes hidden)
+        }
+
+      - ports {
+          - external = 8202 -> null
+          - internal = 80 -> null
+          - ip       = "0.0.0.0" -> null
+          - protocol = "tcp" -> null
+        }
+
+      - upload {
+          - content        = <<-EOT
+                #!/usr/bin/perl
+                # A very small mail program. It prints the email, and it sends nothing.
+                # The shop asks for one email:  GET /mail/ORDER/ADDRESS
+                # The program reads the order in the database DB_HOST.
+                use strict;
+                use IO::Socket::INET;
+                my ($shop, $db) = @ENV{"SHOP_ENV", "DB_HOST"};
+                my $door = IO::Socket::INET->new(LocalPort => 80, Listen => 5, ReuseAddr => 1) or die $!;
+                $SIG{TERM} = sub { exit };
+                while (my $c = $door->accept) {
+                  my $ask = <$c>;
+                  while (<$c>) { last if /^\r?$/ }
+                  my ($order, $to) = $ask =~ m{^GET /mail/(\d+)/([\w.@+-]+)};
+                  my $sql = "select name, item from orders where number = " . ($order || 0);
+                  open my $q, "-|", "psql", "-h", $db, "-U", "postgres", "-AtF|", "-c", $sql;
+                  my ($name, $item) = split /\|/, <$q> // "";
+                  $to = 'test-inbox@example.com' if $shop ne "prod";    # a test must not write to customers
+                  my $mail = $name ? "To: $to\nThank you, $name, for your order $order:\n$item" : "No order $order\n";
+                  print $c "HTTP/1.0 200 OK\r\nContent-Type: text/plain\r\n\r\n$mail";
+                  close $c;
+                }
+            EOT -> null
+          - executable     = false -> null
+          - file           = "/mailer.pl" -> null
+            # (6 unchanged attributes hidden)
+        }
+    }
+
+  # module.mailer.docker_image.mail will be destroyed
+  - resource "docker_image" "mail" {
+      - id           = "sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18" -> null
+      - image_id     = "sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384" -> null
+      - keep_locally = true -> null
+      - name         = "postgres:18" -> null
+      - repo_digest  = "postgres@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579" -> null
+    }
+
+Plan: 0 to add, 0 to change, 2 to destroy.
+
+Changes to Outputs:
+  - address = "http://localhost:8202" -> null
+
+Do you really want to destroy all resources?
+  Terraform will destroy all your managed infrastructure, as shown above.
+  There is no undo. Only 'yes' will be accepted to confirm.
+
+  Enter a value: 
+module.mailer.docker_container.mail: Destroying... [id=60ec4404dc254ee295e025d623e2f52afb32668b2749e7b2f6adfe351709a57b]
+module.mailer.docker_container.mail: Destruction complete after 1s
+module.mailer.docker_image.mail: Destroying... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+module.mailer.docker_image.mail: Destruction complete after 0s
+
+Destroy complete! Resources: 2 destroyed.
+
+$ terraform destroy (test)
+module.mailer.docker_image.mail: Refreshing state... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+module.mailer.docker_container.mail: Refreshing state... [id=2ca5c8372cdb3fe1c96a148fb5418a6f8277f2c41b48f0e8d70b410f38c3d4d9]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  - destroy
+
+Terraform will perform the following actions:
+
+  # module.mailer.docker_container.mail will be destroyed
+  - resource "docker_container" "mail" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "perl",
+          - "/mailer.pl",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "docker-entrypoint.sh",
+        ] -> null
+      - env                                         = [
+          - "DB_HOST=db-test",
+          - "SHOP_ENV=test",
+        ] -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "2ca5c8372cdb" -> null
+      - id                                          = "2ca5c8372cdb3fe1c96a148fb5418a6f8277f2c41b48f0e8d70b410f38c3d4d9" -> null
+      - image                                       = "sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {} -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 0 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 0 -> null
+      - must_run                                    = true -> null
+      - name                                        = "mailer-test" -> null
+      - network_data                                = [
+          - {
+              - gateway                   = "172.26.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.26.0.4"
+              - ip_prefix_length          = 16
+              - mac_address               = "82:7a:fb:d0:f2:28"
+              - network_name              = "tea-mail"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "unless-stopped" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_signal                                 = "SIGINT" -> null
+      - stop_timeout                                = 1 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 60 -> null
+        # (6 unchanged attributes hidden)
+
+      - networks_advanced {
+          - aliases        = [] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "tea-mail" -> null
+            # (3 unchanged attributes hidden)
+        }
+
+      - ports {
+          - external = 8201 -> null
+          - internal = 80 -> null
+          - ip       = "0.0.0.0" -> null
+          - protocol = "tcp" -> null
+        }
+
+      - upload {
+          - content        = <<-EOT
+                #!/usr/bin/perl
+                # A very small mail program. It prints the email, and it sends nothing.
+                # The shop asks for one email:  GET /mail/ORDER/ADDRESS
+                # The program reads the order in the database DB_HOST.
+                use strict;
+                use IO::Socket::INET;
+                my ($shop, $db) = @ENV{"SHOP_ENV", "DB_HOST"};
+                my $door = IO::Socket::INET->new(LocalPort => 80, Listen => 5, ReuseAddr => 1) or die $!;
+                $SIG{TERM} = sub { exit };
+                while (my $c = $door->accept) {
+                  my $ask = <$c>;
+                  while (<$c>) { last if /^\r?$/ }
+                  my ($order, $to) = $ask =~ m{^GET /mail/(\d+)/([\w.@+-]+)};
+                  my $sql = "select name, item from orders where number = " . ($order || 0);
+                  open my $q, "-|", "psql", "-h", $db, "-U", "postgres", "-AtF|", "-c", $sql;
+                  my ($name, $item) = split /\|/, <$q> // "";
+                  $to = 'test-inbox@example.com' if $shop ne "prod";    # a test must not write to customers
+                  my $mail = $name ? "To: $to\nThank you, $name, for your order $order:\n$item" : "No order $order\n";
+                  print $c "HTTP/1.0 200 OK\r\nContent-Type: text/plain\r\n\r\n$mail";
+                  close $c;
+                }
+            EOT -> null
+          - executable     = false -> null
+          - file           = "/mailer.pl" -> null
+            # (6 unchanged attributes hidden)
+        }
+    }
+
+  # module.mailer.docker_image.mail will be destroyed
+  - resource "docker_image" "mail" {
+      - id           = "sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18" -> null
+      - image_id     = "sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384" -> null
+      - keep_locally = true -> null
+      - name         = "postgres:18" -> null
+      - repo_digest  = "postgres@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579" -> null
+    }
+
+Plan: 0 to add, 0 to change, 2 to destroy.
+
+Changes to Outputs:
+  - address = "http://localhost:8201" -> null
+
+Do you really want to destroy all resources?
+  Terraform will destroy all your managed infrastructure, as shown above.
+  There is no undo. Only 'yes' will be accepted to confirm.
+
+  Enter a value: 
+module.mailer.docker_container.mail: Destroying... [id=2ca5c8372cdb3fe1c96a148fb5418a6f8277f2c41b48f0e8d70b410f38c3d4d9]
+module.mailer.docker_container.mail: Destruction complete after 1s
+module.mailer.docker_image.mail: Destroying... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+module.mailer.docker_image.mail: Destruction complete after 0s
+
+Destroy complete! Resources: 2 destroyed.
+
+$ ./databases.sh stop
+db-test
+db-prod
+tea-mail

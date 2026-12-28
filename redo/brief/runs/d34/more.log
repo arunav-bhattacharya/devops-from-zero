@@ -1,0 +1,685 @@
+db-test and db-prod are ready
+
+## no moved block, run 1: apply   (folder mailer/envs/test)
+Plan: 2 to add, 0 to change, 2 to destroy.
+docker_container.mail: Destroying... [id=7a003a02bc48f1698bdefde5f51d147a0a3eedaf411fb885d24ccf74f8f12e97]
+module.mailer.docker_image.mail: Creating...
+module.mailer.docker_image.mail: Creation complete after 0s [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+module.mailer.docker_container.mail: Creating...
+docker_container.mail: Destruction complete after 1s
+docker_image.mail: Destroying... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+docker_image.mail: Destruction complete after 0s
+Error: Unable to create container: Error response from daemon: Conflict. The container name "/mailer-test" is already in use by container "7a003a02bc48f1698bdefde5f51d147a0a3eedaf411fb885d24ccf74f8f12e97". You have to remove (or rename) that container to be able to reuse that name.
+module.mailer.docker_image.mail
+
+## no moved block, run 2: apply   (folder mailer/envs/test)
+Plan: 2 to add, 0 to change, 2 to destroy.
+docker_container.mail: Destroying... [id=cef7518fa2e067ee4c811f390c4863e6e43727805defc0e74a3cf476c7af472b]
+module.mailer.docker_image.mail: Creating...
+module.mailer.docker_image.mail: Creation complete after 0s [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+module.mailer.docker_container.mail: Creating...
+docker_container.mail: Destruction complete after 1s
+docker_image.mail: Destroying... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+docker_image.mail: Destruction complete after 0s
+Error: Unable to create container: Error response from daemon: Conflict. The container name "/mailer-test" is already in use by container "cef7518fa2e067ee4c811f390c4863e6e43727805defc0e74a3cf476c7af472b". You have to remove (or rename) that container to be able to reuse that name.
+module.mailer.docker_image.mail
+
+## no moved block, run 3: apply   (folder mailer/envs/test)
+Plan: 2 to add, 0 to change, 2 to destroy.
+module.mailer.docker_image.mail: Creating...
+docker_container.mail: Destroying... [id=9d20710405137f1367cee9f0afd8d514ce77f3a5df41a8eb50c423ff06208827]
+module.mailer.docker_image.mail: Creation complete after 0s [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+module.mailer.docker_container.mail: Creating...
+docker_container.mail: Destruction complete after 1s
+docker_image.mail: Destroying... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+docker_image.mail: Destruction complete after 0s
+Error: Unable to create container: Error response from daemon: Conflict. The container name "/mailer-test" is already in use by container "9d20710405137f1367cee9f0afd8d514ce77f3a5df41a8eb50c423ff06208827". You have to remove (or rename) that container to be able to reuse that name.
+module.mailer.docker_image.mail
+Plan: 0 to add, 0 to change, 0 to destroy.
+Plan: 1 to add, 0 to change, 1 to destroy.
+
+## moved.tf goes after the apply   (folder mailer/envs/test)
+
+$ terraform plan
+No changes. Your infrastructure matches the configuration.
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+$ terraform output -raw address
+http://localhost:8201
+$ terraform state show
+# module.mailer.docker_image.mail:
+resource "docker_image" "mail" {
+    id           = "sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18"
+    image_id     = "sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384"
+    keep_locally = true
+    name         = "postgres:18"
+    repo_digest  = "postgres@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579"
+}
+
+## the old mistake through the call   (folder mailer/envs/prod)
+
+$ terraform plan (db_host = db-test)
+
+Error: Unsupported argument
+
+  on main.tf line 16, in module "mailer":
+  16:   db_host = "db-test"
+
+An argument named "db_host" is not expected here.
+[exit 1]
+
+$ terraform plan (no port)
+
+Error: Missing required argument
+
+  on main.tf line 12, in module "mailer":
+  12: module "mailer" {
+
+The argument "port" is required, but no definition was found.
+[exit 1]
+
+$ terraform plan (env = test in envs/prod)
+-/+ destroy and then create replacement
+  # module.mailer.docker_container.mail must be replaced
+-/+ resource "docker_container" "mail" {
+      ~ entrypoint                                  = [
+          - "docker-entrypoint.sh",
+      ~ env                                         = [ # forces replacement
+          - "DB_HOST=db-prod",
+          - "SHOP_ENV=prod",
+          + "DB_HOST=db-test",
+          + "SHOP_ENV=test",
+        ]
+      ~ name                                        = "mailer-prod" -> "mailer-test" # forces replacement
+      ~ network_data                                = [
+          - {
+              - gateway                   = "172.24.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.24.0.5"
+              - ip_prefix_length          = 16
+              - mac_address               = "62:1e:0a:38:46:69"
+              - network_name              = "tea-mail"
+            },
+      - networks_advanced {
+        }
+      + networks_advanced {
+          + aliases        = []
+          + driver_opts    = []
+          + link_local_ips = []
+          + name           = "tea-mail"
+        }
+    }
+Plan: 1 to add, 0 to change, 1 to destroy.
+
+$ terraform apply
+-/+ destroy and then create replacement
+  # module.mailer.docker_container.mail must be replaced
+-/+ resource "docker_container" "mail" {
+      ~ entrypoint                                  = [
+          - "docker-entrypoint.sh",
+      ~ env                                         = [ # forces replacement
+          - "DB_HOST=db-prod",
+          - "SHOP_ENV=prod",
+          + "DB_HOST=db-test",
+          + "SHOP_ENV=test",
+        ]
+      ~ name                                        = "mailer-prod" -> "mailer-test" # forces replacement
+      ~ network_data                                = [
+          - {
+              - gateway                   = "172.24.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.24.0.5"
+              - ip_prefix_length          = 16
+              - mac_address               = "62:1e:0a:38:46:69"
+              - network_name              = "tea-mail"
+            },
+      - networks_advanced {
+        }
+      + networks_advanced {
+          + aliases        = []
+          + driver_opts    = []
+          + link_local_ips = []
+          + name           = "tea-mail"
+        }
+    }
+Plan: 1 to add, 0 to change, 1 to destroy.
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+  Enter a value: 
+module.mailer.docker_container.mail: Destroying... [id=98611f1a40dc64b1b7d3ee248d5a7328fef811c7dd00cf4b4961e98d73404be1]
+module.mailer.docker_container.mail: Destruction complete after 0s
+module.mailer.docker_container.mail: Creating...
+Error: Unable to create container: Error response from daemon: Conflict. The container name "/mailer-test" is already in use by container "f15ba6616294123f7c9f3ab2696dbadd141da25fc72d5fcf3760ff7b46026ffa". You have to remove (or rename) that container to be able to reuse that name.
+  with module.mailer.docker_container.mail,
+  on ../../modules/mailer/main.tf line 15, in resource "docker_container" "mail":
+  15: resource "docker_container" "mail" {
+[exit 1]
+mailer-test Up 30 seconds
+
+$ terraform apply (right again)
+  + create
+  # module.mailer.docker_container.mail will be created
+  + resource "docker_container" "mail" {
+      + attach                                      = false
+      + command                                     = [
+          + "perl",
+          + "/mailer.pl",
+        ]
+      + container_read_refresh_timeout_milliseconds = 15000
+      + env                                         = [
+          + "DB_HOST=db-prod",
+          + "SHOP_ENV=prod",
+        ]
+      + image                                       = "sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384"
+      + logs                                        = false
+      + memory_reservation                          = 0
+      + must_run                                    = true
+      + name                                        = "mailer-prod"
+      + network_mode                                = "bridge"
+      + read_only                                   = false
+      + remove_volumes                              = true
+      + restart                                     = "unless-stopped"
+      + rm                                          = false
+      + start                                       = true
+      + stdin_open                                  = false
+      + tty                                         = false
+      + wait                                        = false
+      + wait_timeout                                = 60
+      + networks_advanced {
+          + aliases        = []
+          + driver_opts    = []
+          + link_local_ips = []
+          + name           = "tea-mail"
+        }
+      + ports {
+          + external = 8202
+          + internal = 80
+          + ip       = "0.0.0.0"
+          + protocol = "tcp"
+        }
+      + upload {
+          + content        = <<-EOT
+                #!/usr/bin/perl
+                # A very small mail program. It prints the email, and it sends nothing.
+                # The shop asks for one email:  GET /mail/ORDER/ADDRESS
+                # The program reads the order in the database DB_HOST.
+                use strict;
+                use IO::Socket::INET;
+                my ($shop, $db) = @ENV{"SHOP_ENV", "DB_HOST"};
+                my $door = IO::Socket::INET->new(LocalPort => 80, Listen => 5, ReuseAddr => 1) or die $!;
+                $SIG{TERM} = sub { exit };
+                while (my $c = $door->accept) {
+                  my $ask = <$c>;
+                  while (<$c>) { last if /^\r?$/ }
+                  my ($order, $to) = $ask =~ m{^GET /mail/(\d+)/([\w.@+-]+)};
+                  my $sql = "select name, item from orders where number = " . ($order || 0);
+                  open my $q, "-|", "psql", "-h", $db, "-U", "postgres", "-AtF|", "-c", $sql;
+                  my ($name, $item) = split /\|/, <$q> // "";
+                  $to = 'test-inbox@example.com' if $shop ne "prod";    # a test must not write to customers
+                  my $mail = $name ? "To: $to\nThank you, $name, for your order $order:\n$item" : "No order $order\n";
+                  print $c "HTTP/1.0 200 OK\r\nContent-Type: text/plain\r\n\r\n$mail";
+                  close $c;
+                }
+            EOT
+          + executable     = false
+          + file           = "/mailer.pl"
+        }
+    }
+Plan: 1 to add, 0 to change, 0 to destroy.
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+  Enter a value: 
+module.mailer.docker_container.mail: Creating...
+module.mailer.docker_container.mail: Creation complete after 2s [id=706492521d239ed3c404f8b5f5e1fe57142bb0c0ab1ef76f248a3b0cc321a6f5]
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+Outputs:
+address = "http://localhost:8202"
+
+$ terraform plan (a thing that is no output)
+
+Error: Unsupported attribute
+
+  on main.tf line 20, in output "address":
+  20:   value = module.mailer.docker_container.mail.id
+    ├────────────────
+    │ module.mailer is object with 2 attributes
+
+This object does not have an attribute named "docker_container".
+[exit 1]
+
+## a change in the module reaches both   (folder mailer/.)
+
+$ terraform plan (test, no init)
+  ~ update in-place
+  # module.mailer.docker_container.mail will be updated in-place
+  ~ resource "docker_container" "mail" {
+        id                                          = "f15ba6616294123f7c9f3ab2696dbadd141da25fc72d5fcf3760ff7b46026ffa"
+        name                                        = "mailer-test"
+      ~ restart                                     = "unless-stopped" -> "always"
+    }
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+$ terraform plan (prod, no init)
+  ~ update in-place
+  # module.mailer.docker_container.mail will be updated in-place
+  ~ resource "docker_container" "mail" {
+        id                                          = "706492521d239ed3c404f8b5f5e1fe57142bb0c0ab1ef76f248a3b0cc321a6f5"
+        name                                        = "mailer-prod"
+      ~ restart                                     = "unless-stopped" -> "always"
+    }
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+## the test: time, no mock, invented ids   (folder mailer/modules/mailer)
+Success! 2 passed, 0 failed.
+6.9 s
+Success! 2 passed, 0 failed.
+6.1 s
+Success! 2 passed, 0 failed.
+1.9 s
+
+$ terraform test (no mock, no Docker)
+tests/mailer.tftest.hcl... in progress
+  run "prod_reads_the_prod_database"... pass
+  run "a_wrong_word_stops"... pass
+tests/mailer.tftest.hcl... tearing down
+tests/mailer.tftest.hcl... pass
+
+Success! 2 passed, 0 failed.
+
+$ terraform test (apply with a mock, prints the id)
+tests/mailer.tftest.hcl... in progress
+  run "ids"... fail
+tests/mailer.tftest.hcl... tearing down
+
+Error: Test assertion failed
+
+  on tests/mailer.tftest.hcl line 9, in run "ids":
+   9:     condition     = docker_container.mail.id == "x"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "n507zv1e"
+    │ + "x"
+
+
+This shows the id.
+tests/mailer.tftest.hcl... fail
+
+Failure! 0 passed, 1 failed.
+[exit 1]
+
+## a module with no required_providers   (folder mailer/modules/mailer)
+
+$ terraform init
+Initializing the backend...
+
+Initializing modules...
+- mailer in ../../modules/mailer
+
+Initializing provider plugins...
+- Finding latest version of hashicorp/docker...
+- Reusing version 4.7.0 of kreuzwerker/docker from the dependency lock file
+- Using kreuzwerker/docker v4.7.0 from the shared cache directory
+
+Error: Failed to query available provider packages
+
+Could not retrieve the list of available versions for provider
+hashicorp/docker: provider registry registry.terraform.io does not have a
+provider named registry.terraform.io/hashicorp/docker
+
+Did you intend to use kreuzwerker/docker? If so, you must specify that source
+address in each module which requires that provider. To see which modules are
+currently depending on hashicorp/docker, run the following command:
+    terraform providers
+[exit 1]
+
+## a module with versions, from a git repository   (folder mailer/.)
+module "mailer" {
+  source = "git::file://~/shared//mailer?ref=v1.0.0"
+  value = module.mailer.address
+
+$ terraform plan (no init)
+
+Error: Module source has changed
+
+  on main.tf line 13, in module "mailer":
+  13:   source = "git::file://~/shared//mailer?ref=v1.0.0"
+
+The source address was changed since this module was installed. Run
+"terraform init" to install all modules required by this configuration.
+[exit 1]
+
+$ terraform init
+Initializing the backend...
+Initializing modules...
+Downloading git::file://~/shared?ref=v1.0.0 for mailer...
+- mailer in .terraform/modules/mailer/mailer
+Initializing provider plugins...
+- Reusing version 4.7.0 of kreuzwerker/docker from the dependency lock file
+- Using previously-installed kreuzwerker/docker v4.7.0
+Terraform has been successfully initialized!
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+
+$ terraform plan (v1.0.0)
+No changes. Your infrastructure matches the configuration.
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+$ terraform plan (v1.1.0, no init)
+
+Error: Module source has changed
+
+  on main.tf line 13, in module "mailer":
+  13:   source = "git::file://~/shared//mailer?ref=v1.1.0"
+
+The source address was changed since this module was installed. Run
+"terraform init" to install all modules required by this configuration.
+[exit 1]
+
+$ terraform init
+Initializing the backend...
+Initializing modules...
+Downloading git::file://~/shared?ref=v1.1.0 for mailer...
+- mailer in .terraform/modules/mailer/mailer
+Initializing provider plugins...
+- Reusing version 4.7.0 of kreuzwerker/docker from the dependency lock file
+- Using previously-installed kreuzwerker/docker v4.7.0
+Terraform has been successfully initialized!
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+
+$ terraform plan (v1.1.0)
+  ~ update in-place
+  # module.mailer.docker_container.mail will be updated in-place
+  ~ resource "docker_container" "mail" {
+        id                                          = "f15ba6616294123f7c9f3ab2696dbadd141da25fc72d5fcf3760ff7b46026ffa"
+        name                                        = "mailer-test"
+      ~ restart                                     = "unless-stopped" -> "always"
+    }
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+$ terraform init (no ref)
+Initializing the backend...
+Initializing modules...
+Downloading git::file://~/shared for mailer...
+- mailer in .terraform/modules/mailer/mailer
+Initializing provider plugins...
+- Reusing version 4.7.0 of kreuzwerker/docker from the dependency lock file
+- Using previously-installed kreuzwerker/docker v4.7.0
+Terraform has been successfully initialized!
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+
+$ terraform plan (no ref: the newest)
+  ~ update in-place
+  # module.mailer.docker_container.mail will be updated in-place
+  ~ resource "docker_container" "mail" {
+        id                                          = "f15ba6616294123f7c9f3ab2696dbadd141da25fc72d5fcf3760ff7b46026ffa"
+        name                                        = "mailer-test"
+      ~ restart                                     = "unless-stopped" -> "always"
+    }
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+## workspace   (folder mailer/envs/test)
+
+$ terraform workspace new tryout
+Created and switched to workspace "tryout"!
+
+You're now on a new, empty workspace. Workspaces isolate their state,
+so if you run "terraform plan" Terraform will not see any existing state
+for this configuration.
+
+$ terraform workspace list
+  default
+* tryout
+
+
+$ terraform apply
+  + create
+  # module.mailer.docker_container.mail will be created
+  + resource "docker_container" "mail" {
+      + attach                                      = false
+      + command                                     = [
+          + "perl",
+          + "/mailer.pl",
+        ]
+      + container_read_refresh_timeout_milliseconds = 15000
+      + env                                         = [
+          + "DB_HOST=db-test",
+          + "SHOP_ENV=test",
+        ]
+      + logs                                        = false
+      + memory_reservation                          = 0
+      + must_run                                    = true
+      + name                                        = "mailer-test"
+      + network_mode                                = "bridge"
+      + read_only                                   = false
+      + remove_volumes                              = true
+      + restart                                     = "unless-stopped"
+      + rm                                          = false
+      + start                                       = true
+      + stdin_open                                  = false
+      + tty                                         = false
+      + wait                                        = false
+      + wait_timeout                                = 60
+      + networks_advanced {
+          + aliases        = []
+          + driver_opts    = []
+          + link_local_ips = []
+          + name           = "tea-mail"
+        }
+      + ports {
+          + external = 8201
+          + internal = 80
+          + ip       = "0.0.0.0"
+          + protocol = "tcp"
+        }
+      + upload {
+          + content        = <<-EOT
+                #!/usr/bin/perl
+                # A very small mail program. It prints the email, and it sends nothing.
+                # The shop asks for one email:  GET /mail/ORDER/ADDRESS
+                # The program reads the order in the database DB_HOST.
+                use strict;
+                use IO::Socket::INET;
+                my ($shop, $db) = @ENV{"SHOP_ENV", "DB_HOST"};
+                my $door = IO::Socket::INET->new(LocalPort => 80, Listen => 5, ReuseAddr => 1) or die $!;
+                $SIG{TERM} = sub { exit };
+                while (my $c = $door->accept) {
+                  my $ask = <$c>;
+                  while (<$c>) { last if /^\r?$/ }
+                  my ($order, $to) = $ask =~ m{^GET /mail/(\d+)/([\w.@+-]+)};
+                  my $sql = "select name, item from orders where number = " . ($order || 0);
+                  open my $q, "-|", "psql", "-h", $db, "-U", "postgres", "-AtF|", "-c", $sql;
+                  my ($name, $item) = split /\|/, <$q> // "";
+                  $to = 'test-inbox@example.com' if $shop ne "prod";    # a test must not write to customers
+                  my $mail = $name ? "To: $to\nThank you, $name, for your order $order:\n$item" : "No order $order\n";
+                  print $c "HTTP/1.0 200 OK\r\nContent-Type: text/plain\r\n\r\n$mail";
+                  close $c;
+                }
+            EOT
+          + executable     = false
+          + file           = "/mailer.pl"
+        }
+    }
+  # module.mailer.docker_image.mail will be created
+  + resource "docker_image" "mail" {
+      + keep_locally = true
+      + name         = "postgres:18"
+    }
+Plan: 2 to add, 0 to change, 0 to destroy.
+Changes to Outputs:
+  + address = "http://localhost:8201"
+Do you want to perform these actions in workspace "tryout"?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+  Enter a value: 
+module.mailer.docker_image.mail: Creating...
+module.mailer.docker_image.mail: Creation complete after 0s [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+module.mailer.docker_container.mail: Creating...
+Error: Unable to create container: Error response from daemon: Conflict. The container name "/mailer-test" is already in use by container "f15ba6616294123f7c9f3ab2696dbadd141da25fc72d5fcf3760ff7b46026ffa". You have to remove (or rename) that container to be able to reuse that name.
+  with module.mailer.docker_container.mail,
+  on ../../modules/mailer/main.tf line 15, in resource "docker_container" "mail":
+  15: resource "docker_container" "mail" {
+[exit 1]
+Switched to workspace "default".
+./terraform.tfstate
+./terraform.tfstate.d/tryout/terraform.tfstate
+
+## one folder, one state, two files of values   (folder mailer/.)
+
+$ terraform apply -var-file=test.tfvars
+  + create
+  # module.mailer.docker_container.mail will be created
+  + resource "docker_container" "mail" {
+      + attach                                      = false
+      + command                                     = [
+          + "perl",
+          + "/mailer.pl",
+        ]
+      + container_read_refresh_timeout_milliseconds = 15000
+      + env                                         = [
+          + "DB_HOST=db-test",
+          + "SHOP_ENV=test",
+        ]
+      + logs                                        = false
+      + memory_reservation                          = 0
+      + must_run                                    = true
+      + name                                        = "mailer-test"
+      + network_mode                                = "bridge"
+      + read_only                                   = false
+      + remove_volumes                              = true
+      + restart                                     = "unless-stopped"
+      + rm                                          = false
+      + start                                       = true
+      + stdin_open                                  = false
+      + tty                                         = false
+      + wait                                        = false
+      + wait_timeout                                = 60
+      + networks_advanced {
+          + aliases        = []
+          + driver_opts    = []
+          + link_local_ips = []
+          + name           = "tea-mail"
+        }
+      + ports {
+          + external = 8201
+          + internal = 80
+          + ip       = "0.0.0.0"
+          + protocol = "tcp"
+        }
+      + upload {
+          + content        = <<-EOT
+                #!/usr/bin/perl
+                # A very small mail program. It prints the email, and it sends nothing.
+                # The shop asks for one email:  GET /mail/ORDER/ADDRESS
+                # The program reads the order in the database DB_HOST.
+                use strict;
+                use IO::Socket::INET;
+                my ($shop, $db) = @ENV{"SHOP_ENV", "DB_HOST"};
+                my $door = IO::Socket::INET->new(LocalPort => 80, Listen => 5, ReuseAddr => 1) or die $!;
+                $SIG{TERM} = sub { exit };
+                while (my $c = $door->accept) {
+                  my $ask = <$c>;
+                  while (<$c>) { last if /^\r?$/ }
+                  my ($order, $to) = $ask =~ m{^GET /mail/(\d+)/([\w.@+-]+)};
+                  my $sql = "select name, item from orders where number = " . ($order || 0);
+                  open my $q, "-|", "psql", "-h", $db, "-U", "postgres", "-AtF|", "-c", $sql;
+                  my ($name, $item) = split /\|/, <$q> // "";
+                  $to = 'test-inbox@example.com' if $shop ne "prod";    # a test must not write to customers
+                  my $mail = $name ? "To: $to\nThank you, $name, for your order $order:\n$item" : "No order $order\n";
+                  print $c "HTTP/1.0 200 OK\r\nContent-Type: text/plain\r\n\r\n$mail";
+                  close $c;
+                }
+            EOT
+          + executable     = false
+          + file           = "/mailer.pl"
+        }
+    }
+  # module.mailer.docker_image.mail will be created
+  + resource "docker_image" "mail" {
+      + keep_locally = true
+      + name         = "postgres:18"
+    }
+Plan: 2 to add, 0 to change, 0 to destroy.
+Changes to Outputs:
+  + address = "http://localhost:8201"
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+  Enter a value: 
+module.mailer.docker_image.mail: Creating...
+module.mailer.docker_image.mail: Creation complete after 0s [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+module.mailer.docker_container.mail: Creating...
+module.mailer.docker_container.mail: Creation complete after 3s [id=be6b8862108e6bb7bbb8d5732d1851e1715e573c095bec89b1cf77779f9abdd8]
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+Outputs:
+address = "http://localhost:8201"
+
+$ terraform plan -var-file=prod.tfvars
+-/+ destroy and then create replacement
+  # module.mailer.docker_container.mail must be replaced
+-/+ resource "docker_container" "mail" {
+      ~ entrypoint                                  = [
+          - "docker-entrypoint.sh",
+      ~ env                                         = [ # forces replacement
+          - "DB_HOST=db-test",
+          - "SHOP_ENV=test",
+          + "DB_HOST=db-prod",
+          + "SHOP_ENV=prod",
+        ]
+      ~ name                                        = "mailer-test" -> "mailer-prod" # forces replacement
+      ~ network_data                                = [
+          - {
+              - gateway                   = "172.24.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.24.0.4"
+              - ip_prefix_length          = 16
+              - mac_address               = "d6:40:8f:54:fd:61"
+              - network_name              = "tea-mail"
+            },
+      - networks_advanced {
+        }
+      + networks_advanced {
+          + aliases        = []
+          + driver_opts    = []
+          + link_local_ips = []
+          + name           = "tea-mail"
+        }
+      ~ ports {
+          ~ external = 8201 -> 8202 # forces replacement
+        }
+    }
+Plan: 1 to add, 0 to change, 1 to destroy.
+Changes to Outputs:
+  ~ address = "http://localhost:8201" -> "http://localhost:8202"
+
+## two networks: the fault is loud   (folder mailer/.)
+
+$ curl (one network)
+To: frank@example.com
+Thank you, Test Testman, for your order 1250:
+one test product
+
+$ curl (db-test in another network)
+No order 1250
+
+$ docker logs mailer-prod
+psql: error: could not translate host name "db-test" to address: Name or service not known
