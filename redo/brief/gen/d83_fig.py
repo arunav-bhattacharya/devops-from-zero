@@ -24,7 +24,7 @@ def levels(wide):
                 hue = "acc" if stop and i == 1 else "mint" if i == 3 else "stone"
                 s.card(x, y, 130, 56, name, hue, "lbl", sub=sub or (group if i == 1 else role))
                 s.line(x + 130, y + 28, x + 142, y + 28, "ln", True)
-            s.card(580, y, 116, 56, answer, "peach" if stop else "mint", "lbl")
+            s.card(580, y, 116, 56, answer, "stone" if stop else "mint", "lbl")
         return s.svg()
     s = Svg(340, 672, ALT)
     for r, (who, (group, role), answer, stop) in enumerate(ROWS):
@@ -34,7 +34,7 @@ def levels(wide):
             hue = "acc" if stop and i == 1 else "mint" if i == 3 else "stone"
             s.card(60, y + i * 62, 220, 48, name, hue, "lbl", sub=sub or (group if i == 1 else role))
             s.line(170, y + i * 62 + 48, 170, y + i * 62 + 60, "ln", True)
-        s.card(60, y + 248, 220, 44, answer, "peach" if stop else "mint", "lbl")
+        s.card(60, y + 248, 220, 44, answer, "stone" if stop else "mint", "lbl")
     return s.svg()
 
 

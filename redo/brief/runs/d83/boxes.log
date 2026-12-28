@@ -46,7 +46,8 @@ arn:aws:dynamodb:eu-central-1:123456789012:table/customers
 $ aws sts get-caller-identity --query Arn --output text
 arn:aws:iam::123456789012:user/leo
 $ aws dynamodb delete-table --table-name customers \
-    --region eu-west-1 --query TableDescription.TableName
+    --region eu-west-1 --endpoint-url $AWS_ENDPOINT_URL \
+    --query TableDescription.TableName
 "customers"
 
 ## Build the family
@@ -199,12 +200,12 @@ $ aws s3 mb s3://teashop-logs-777788889999 --profile logs
 make_bucket: teashop-logs-777788889999
 $ echo "16:04 leo, admin UpdateTable customers 500 to 1" > day-1.log
 $ aws s3 cp day-1.log s3://teashop-logs-777788889999/ --profile logs
-Completed 48 Bytes/48 Bytes (2.1 KiB/s) with 1 file(s) remainingupload: ./day-1.log to s3://teashop-logs-777788889999/day-1.log 
+Completed 48 Bytes/48 Bytes (6.6 KiB/s) with 1 file(s) remainingupload: ./day-1.log to s3://teashop-logs-777788889999/day-1.log 
 $ aws s3 rm s3://teashop-logs-777788889999/day-1.log \
     --profile production-admin
 delete failed: s3://teashop-logs-777788889999/day-1.log An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
 $ aws s3 ls s3://teashop-logs-777788889999 --profile logs
-2026-12-28 10:33:59         48 day-1.log
+2026-12-28 11:29:01         48 day-1.log
 
 ## Task
 $ python3 answer.py --in logs admin s3:DeleteObject arn:aws:s3:::teashop-logs-777788889999/day-1.log
@@ -249,7 +250,7 @@ $ cat two-ways.json
       "Action": ["dynamodb:UpdateTable", "dynamodb:DeleteTable"],
       "Resource": "*",
       "Condition": {
-        "ArnNotLike": { "aws:PrincipalArn": ["arn:aws:iam::*:role/pipeline", "arn:aws:iam::*:role/emergency"] }
+        "ArnNotLike": {"aws:PrincipalArn": ["arn:aws:iam::*:role/pipeline", "arn:aws:iam::*:role/emergency"]}
       }
     },
     {

@@ -27,7 +27,7 @@ Where moto is not AWS:
 - It stores a rule above an account, but it does not obey it. So `answer.py` calculates the answer. It is our sum, and not an answer of AWS.
 - It does not count the reads of a table, so nobody is refused at size 1.
 - It has no invitation for an old account, and `top.sh` puts it in directly.
-- It stores an organization trail, but it writes no log.
+- It cannot make an organization trail with a bucket in a different account, and it writes no log.
 - The account numbers are examples from the documentation. AWS chooses the number itself.
 
-Do not run `shop-test.sh` against a real account.
+Do not run `shop-test.sh` against a real account. Its third line stops it in a window that is not connected to moto.

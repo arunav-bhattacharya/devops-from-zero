@@ -19,6 +19,8 @@ fi
 
 if curl -s -o /dev/null "$URL/moto-api/" 2> /dev/null; then
   echo "Port $PORT is busy. Run ./practice.sh stop first, or choose a port: PORT=5080 ./practice.sh"
+  # the box goes on after this line, so its next commands must not reach a real account
+  [ -f practice/env ] || { mkdir -p practice; echo "export AWS_ENDPOINT_URL=$URL AWS_REGION=eu-central-1 AWS_ACCESS_KEY_ID=practice AWS_SECRET_ACCESS_KEY=practice; unset AWS_PROFILE AWS_SESSION_TOKEN" > practice/env; }
   exit 1
 fi
 rm -rf practice && mkdir practice && touch practice/config practice/credentials

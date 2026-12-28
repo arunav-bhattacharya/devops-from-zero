@@ -245,7 +245,7 @@ def step(title, minutes, steps, expect, src):
 
 T0 = step("The bad day", 6,
     ["You need uv, curl and version 2 of the AWS command line. Open the folder `labs/tea-orders` in the terminal.",
-     "Run the first two lines. They start the practice shop, and connect this terminal to it. Your real AWS account is not used.",
+     "Run the first two lines. They start the practice shop, and connect this terminal to it. Your real AWS account is not used.", "Type `source practice/env` again in each new terminal window. Without it, the commands go to your real AWS account, if you have one.",
      "Run the third line. The mail program does not run now. Read the four lines of the answer.",
      "Run the next two lines. The mail program starts, and the customer clicks again.",
      "Run the last line, and count the payments."],

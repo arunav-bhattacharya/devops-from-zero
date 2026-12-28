@@ -29,27 +29,27 @@
 | 1 | The test that made the live shop small |  | 47 s |
 | 2 | What the test script does |  | 35 s |
 | 3 | How large is a table? |  | 42 s |
-| 4 | A practice cloud on the laptop |  | 34 s |
-| 5 | The afternoon again |  | 39 s |
+| 4 | A practice cloud on the laptop |  | 35 s |
+| 5 | The afternoon again |  | 40 s |
 | 6 | One word between test and production |  | 39 s |
 | 7 | The first repair is too small |  | 37 s |
 | 8 | A school with one room for each class |  | 31 s |
 | 9 | The rule from the head of the school |  | 31 s |
-| 10 | What is an account? |  | 40 s |
+| 10 | What is an account? |  | 41 s |
 | 11 | The same name in two accounts |  | 39 s |
 | 12 | What is an organization? |  | 33 s |
 | 13 | Who moves out? |  | 36 s |
 | 14 | Leo makes the accounts |  | 33 s |
-| 15 | One person, two doors |  | 41 s |
-| 16 | Where am I now? |  | 36 s |
+| 15 | One person, two doors |  | 42 s |
+| 16 | Where am I now? |  | 37 s |
 | 17 | The old script in the test account |  | 31 s |
 | 18 | The wall has a door |  | 34 s |
-| 19 | A rule that the admin can delete |  | 40 s |
+| 19 | A rule that the admin can delete |  | 41 s |
 | 20 | The same rule, one floor higher |  | 35 s |
 | 21 | A yes from above, and a yes from inside |  | 42 s |
 | 22 | Is the admin really refused? |  | 36 s |
-| 23 | The pipeline needs a way through |  | 34 s |
-| 24 | The way around the rule |  | 35 s |
+| 23 | The pipeline needs a way through |  | 36 s |
+| 24 | The way around the rule |  | 41 s |
 | 25 | What is a group of accounts? |  | 34 s |
 | 26 | Who stands above the rule? |  | 37 s |
 | 27 | Why the logs lie in another account |  | 41 s |
@@ -58,7 +58,7 @@
 | 30 | Dos and don’ts |  | 40 s |
 | 31 | The ship with walls, and your turn |  | 36 s |
 
-Total: about 19:03.
+Total: about 19:15.
 
 ### 1. The test that made the live shop small
 
@@ -103,7 +103,7 @@ Total: about 19:03.
 1. In the evening, Leo finds the small size, and sets it back. Now he wants to know why.
 2. He does not test with the real shop. He uses moto: this free program answers like AWS does.
 3. It is a stand-in on his own laptop, so no real customer can feel it.
-4. The first command starts it, and builds one account with the live table and three customers.
+4. The first command starts it, and builds one account: the place of the shop, with the live table.
 5. The second command connects this terminal to moto.
 6. A small script asks for the size of the live table: five hundred reads in a second.
 
@@ -114,7 +114,7 @@ Total: about 19:03.
 1. Leo sets the terminal as it was that afternoon, and starts the script.
 2. First comes an error: table already exists. The script wanted to make a table, and one is there.
 3. The script goes on. Leo wrote it so, because in the test, a table often stays from the last run.
-4. Then it checks the size, as always. The size was five hundred, now it is one.
+4. Then it gives the table the size one, as always. The size was five hundred, now it is one.
 5. No test table ever had five hundred. But Leo read only the end: three times good.
 6. And the tests are right, because one test customer needs only one read.
 7. He asks for the live table again. Its size is one.
@@ -170,7 +170,7 @@ Total: about 19:03.
 
 1. What is the wall in the cloud? When the shop signed up at AWS, it got four things.
 2. A number with twelve digits. One bill for all that runs there.
-3. One list of users and roles. And one place for all its things: tables, buckets, servers.
+3. One list of users and roles. And one place for all its things: tables, buckets for files, servers.
 4. These four together are an account. The word has two meanings, so be careful.
 5. On a website, an account is one person. In the cloud, it is a full room with many people.
 6. Rights end at its wall: a right in one account opens nothing in another one, by default.
@@ -180,7 +180,7 @@ Total: about 19:03.
 
 **Picture:** Four fields in a square: the two columns are the accounts “production” and “test”, the two rows are the regions Frankfurt and Ireland. The live table customers stands in production, Frankfurt. At “wrong word” an arrow with “eu-central-1” comes from the terminal of Leo; it goes into the column test, row Frankfurt. This field is empty. At “makes one” a small new table customers (1) comes there, green. The live table (500) stays, green, behind the thick line between the columns. At “region is a place” the row gets a small globe, at “account is an owner” the column gets a badge.
 
-1. Now think the afternoon again, but with two accounts: one for production, and one for test.
+1. Now go through the afternoon again, with two accounts: red for production, and green for test.
 2. The live table stands in production, in Frankfurt.
 3. Leo works in the test account, and his terminal has the same wrong word again: Frankfurt.
 4. The script looks for customers in his account. In Frankfurt, his account has no such table.
@@ -192,7 +192,7 @@ Total: about 19:03.
 
 **Picture:** Four rooms with no order, each with its own bill: four sheets fly to Leo. At “second question” the sheet with the seal from the school comes, small and flat, with no place to hang. At “family” three rooms go into a row, and one room goes above them; lines go from it to the three. At “one bill” the sheets join into one, at the room above. At “organization” the name comes in blue around all of them. At “management account” the upper room gets its name, and below it the short word of this film: “top account”. At “costs nothing” the empty rooms get “0”, and a table in a room gets a coin.
 
-1. More accounts bring new questions. Who pays four bills? And who writes a rule for all of them?
+1. With four accounts come new questions. Who pays the bills? And who writes a rule for all?
 2. For this, the accounts become one family, with one account above the others.
 3. This family is an organization. It gets one bill, and it can have rules for all its accounts.
 4. The account above has the name management account. Leo calls it the top account.
@@ -227,7 +227,7 @@ Total: about 19:03.
 
 1. How does Leo get into a room? He does not make a new user in each account.
 2. He signs in one time, in one place. Then he takes a role in the account that he needs.
-3. A role is a name with rights, and it can trust a person from a different account.
+3. A role is a name with rights. A paper, its trust policy, names who may take it, also from outside.
 4. In test, his role is developer, with all rights. There, a mistake hurts nobody.
 5. In production, his role is reader. It can look at the tables, and change nothing.
 6. For repairs, a third role waits: admin, with all rights in production.
@@ -239,7 +239,7 @@ Total: about 19:03.
 
 1. Two rooms can look the same from inside. So before each change, Leo asks where he is.
 2. The question is: aws, S T S, get caller identity. In simple words: who am I?
-3. The profile test answers with the number of the test account, and with the role developer.
+3. A profile names a role and a region. Test answers with the number of its account, and developer.
 4. The profile production answers with a different number, and with the role reader.
 5. He also puts the name of the profile into his prompt: green for test, red for production.
 6. The name is only a word on his laptop. The number comes from AWS, so the number is the proof.
@@ -271,7 +271,7 @@ Total: about 19:03.
 **Picture:** The badge admin with its paper “may do everything”. At “written no” a second paper, guard.json, comes: “may not change or delete a table”; the editor shows its lines 5 to 7. The terminal, title “practice (moto)”: aws iam put-role-policy ... guard.json (prints nothing), ./shop-test.sh with “(AccessDeniedException) ... UpdateTable”: green shield at the live table, 500. Then at “deletes” the line aws iam delete-role-policy ... (prints nothing), and the paper guard falls off the badge. ./shop-test.sh again: “the size was 500, now it is 1”. At the last sentence a sheet and a hand of the same colour: the badge admin holds its own rule.
 
 1. Leo knows a cure for this: a written no. It wins against each yes.
-2. He gives the role admin a second policy, guard: it may not change or delete a table.
+2. He gives the role admin a second policy, guard: a file that says, do not change or delete a table.
 3. He starts the script again. Access denied. The live table keeps its size.
 4. But the admin has all rights in this account. So he can also delete the guard.
 5. One command, no error, and the script makes the table small again.
@@ -314,18 +314,18 @@ Total: about 19:03.
 
 ### 23. The pipeline needs a way through
 
-**Picture:** The live table at the right. Two badges come with the same request “change the size”: “admin” and “pipeline”. At first the rule stops both, red at the pipeline. The terminal, title “practice (moto)”: python3 answer.py pipeline dynamodb:UpdateTable with “answer: no”. Then the editor with guard-but-pipeline.json: at “condition” its lines 8 to 10 come: "Condition": { "ArnNotLike": { "aws:PrincipalArn": "arn:aws:iam::*:role/pipeline" } }. Then aws organizations update-policy --policy-id $RULE --content file://guard-but-pipeline.json (answer: guard), and the first command again: “answer: yes”; and for admin: “answer: no”. At “pull request” a small page with two names stands in front of the pipeline, green.
+**Picture:** The live table at the right. Two badges come with the same request “change the size”: “admin” and “pipeline”. At first the rule stops both, red at the pipeline. The terminal, title “practice (moto)”: python3 answer.py pipeline dynamodb:UpdateTable with “answer: no”. Then the editor with guard-but-pipeline.json: at “condition” its lines 8 to 10 come: "Condition": { "ArnNotLike": {"aws:PrincipalArn": "arn:aws:iam::*:role/pipeline"} }. Then aws organizations update-policy --policy-id $RULE --content file://guard-but-pipeline.json (answer: guard), and the first command again: “answer: yes”; and for admin: “answer: no”. At “pull request” a small page with two names stands in front of the pipeline, green.
 
 1. One day, the shop grows, and the live table must get larger. Who may do this?
-2. Leo wants only one way: a change in the code, a second person who reads it, then the pipeline.
-3. But the rule is a no for everybody, so it stops the pipeline too.
+2. Leo wants only one way: a change in the code, a second person reads it, the pipeline does it.
+3. The pipeline is a machine with a role. The rule is a no for everybody, so it stops this role.
 4. He adds a condition: one more test in the sentence.
 5. It says: this no counts for each role whose name is not pipeline.
 6. He gives the new text to the rule, and calculates again. The pipeline gets a yes, the admin a no.
 
 ### 24. The way around the rule
 
-**Picture:** The badge admin in front of the rule, and at the side the badge pipeline with the paper at its door “who may take it: GitHub”. At “changes this paper” the admin writes “admin” on it, takes the coat pipeline and walks through the gate: red line. The terminal, title “practice (moto)”: python3 answer.py admin iam:UpdateAssumeRolePolicy role/pipeline with “answer: yes”, red. Then the editor with live-rule.json: the second statement, lines 12 to 16: Deny, iam:*, arn:aws:iam::*:role/pipeline. Then aws organizations update-policy ... file://live-rule.json (answer: guard), and the same question: “above:  no”, “answer: no”, green. At the last sentence a magnifying glass over the rule with the question “Which way is left?”.
+**Picture:** The badge admin in front of the rule, and at the side the badge pipeline with the paper at its door “who may take it: GitHub”. At “changes this paper” the admin writes “admin” on it, takes the coat pipeline and walks through the gate: red line. The terminal, title “practice (moto)”: python3 answer.py admin iam:UpdateAssumeRolePolicy role/pipeline with “answer: yes”, red. Then the editor with live-rule.json: the second statement, lines 12 to 16: Deny, iam:*, arn:aws:iam::*:role/pipeline. Then aws organizations update-policy ... file://live-rule.json (answer: guard), and the same question: “above:  no”, “answer: no”, green. At the last sentence the terminal goes, and two cards come: “production leaves the family: no rule holds” (red), and “a second rule: no account may leave” (green).
 
 1. Is the rule complete now? Leo looks for a way around it, as a person in a hurry does.
 2. The rule trusts one name, pipeline. Who may take this role? A paper in production says it.
@@ -333,6 +333,7 @@ Total: about 19:03.
 4. The sum says yes to this change. So the rule has a hole.
 5. Leo adds a second sentence: nobody may change the role pipeline itself.
 6. Now the answer is no. Each exception in a rule needs a guard of its own.
+7. One way is left: the account leaves the family. A second rule from above forbids this too.
 
 ### 25. What is a group of accounts?
 
@@ -358,7 +359,7 @@ Total: about 19:03.
 
 ### 27. Why the logs lie in another account
 
-**Picture:** At the left the room production with the admin and a log as a long paper; one line large: “16:04  leo, admin  UpdateTable  customers  500 -> 1”. At “delete the log” the admin takes the paper off the wall, and an empty place stays, red. Then the paper moves out: at “one order” a line goes from the room top to all rooms, with the name “organization trail”; from each room, lines of the log go to the room logs, into a bucket. At “cannot stop it” the admin reaches for the line, and it stays. At “only read” Leo stands at the bucket with an eye, and no hand. A small note: “from the documentation; moto stores the order, but writes no log”.
+**Picture:** At the left the room production with the admin and a log as a long paper; one line large: “16:04  leo, admin  UpdateTable  customers  500 -> 1”. At “delete the log” the admin takes the paper off the wall, and an empty place stays, red. Then the paper moves out: at “one order” a line goes from the room top to all rooms, with the name “organization trail”; from each room, lines of the log go to the room logs, into a bucket. At “cannot stop it” the admin reaches for the line, and it stays. At “only read” Leo stands at the bucket with an eye, and no hand. A small note: “from the documentation; moto writes no log”.
 
 1. After such an afternoon, the first question is: who did what, and when? The log knows it.
 2. CloudTrail, the log service of AWS, writes a line for each change. But where does the log lie?

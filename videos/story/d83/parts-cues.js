@@ -18,7 +18,7 @@ KIT.cues = {"3": [[2, "size", "look", "How many reads in one second?", 0], [5, "
  "21": [[6, "gives", "look", "A rule above gives no right. It says what is possible.", 0]],
  "22": [[1, "obey", "look", "stored, not obeyed", 0], [4, "sum", "look", "AWS did not answer here", 0], [6, "root", "good", "The same rule stops this key", 0]],
  "23": [[2, "second", "good", "A second person", 0], [5, "not", "look", "\"ArnNotLike\"", 0]],
- "24": [[3, "becomes", "bad", "The admin becomes the pipeline,", 0], [6, "guard", "good", "needs a guard of its own", 0]],
+ "24": [[3, "becomes", "bad", "The admin becomes the pipeline,", 0], [6, "guard", "good", "needs a guard of its own", 0], [7, "account", "bad", "then no rule from above holds", 0], [7, "second", "good", "no account may leave", 0]],
  "25": [[2, "forgets", "bad", "no rule here", 0], [4, "each", "good", "guard: for each account in the group", 0]],
  "26": [[2, "binds", "look", "No service control policy", 0], [5, "still", "good", "One is ill: the other one still can", 0]],
  "27": [[3, "nobody", "bad", "No log: nobody knows", 0], [4, "hold", "good", "The admin must not hold", 0], [7, "few", "good", "Few people", 0]],

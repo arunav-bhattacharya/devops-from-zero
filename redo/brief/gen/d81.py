@@ -257,7 +257,7 @@ T2 = step("Which files does this name take?", 4,
     "The resource ends with `/lists/*`. The first two files fit, and the invoice does not. The star also takes a slash, so a folder in the folder is inside too.",
     "jq -r '.Statement[0].Resource' one-sentence.json\nfits() { case $1 in lists/*) echo \"yes $1\";; *) echo \"no  $1\";; esac; }\nfits lists/names.txt; fits lists/old/names.txt\nfits invoices/2025-01.txt")
 T3 = step("The bad night, and an empty paper", 8,
-    ["You need uv, curl and version 2 of the AWS command line. Run the first two lines of the box. They start moto and connect this terminal to it.",
+    ["You need uv, curl and version 2 of the AWS command line. Run the first two lines of the box. They start moto and connect this terminal to it.", "Type `source practice/env` again in each new terminal window. Without it, the commands go to your real AWS account, if you have one.",
      "Run the next line. The answer must end with `user/victor`. If not, stop here.",
      "Run the next three lines. They are the bad night, and the look into the bucket after it.",
      "Fill the bucket again. Then take the policy away from the role, and ask for the names.",

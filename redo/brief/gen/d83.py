@@ -15,23 +15,27 @@ SCP, EVAL, CONCEPTS, MGMT = ORG + "orgs_manage_policies_scps.html", ORG + "orgs_
 SIZE, DENIED = DDB + "provisioned-capacity-mode.html", IAM + "troubleshoot_access-denied.html"
 WHITE = "https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/organizing-your-aws-environment.html"
 
-S0 = """Read the script as AWS sees it: a list of requests, and none of them says "test".
+S0 = """The customers of the shop stand in *DynamoDB*. This is the database service of AWS: you make a table there, and you run no server for it.
 
-```bash shop-test.sh:4,11,12
+Read the script as AWS sees it: a list of requests, and none of them says "test".
+
+```bash shop-test.sh:5,12,13
 """ + f("shop-test.sh") + """
 ```
 
-`ask` in line 3 is a small function: a name for a command that comes again. It adds the name of the table to each request. `> /dev/null` hides the normal answer, but not an error.
+Line 3 is only for your safety. It stops the script in a window that is not connected to the practice AWS, so it can never reach a real account.
+
+`ask` in line 4 is a small function: a name for a command that comes again. It adds the name of the table to each request. `> /dev/null` hides the normal answer, but not an error.
 
 | Lines | What it asks | In the test | At the live shop |
 |---|---|---|---|
-| 4 to 7 | Make the table, size 1 | makes it, or it is there | error: it is there |
-| 8 | Wait until it is ready | some seconds | nothing to do |
-| 9 to 10 | How large is it? | 1 | 500 |
-| 11 to 15 | If not 1, make it 1 | nothing to do | 500 becomes 1 |
-| 16 | Three small tests | good | good |
+| 5 to 8 | Make the table, size 1 | makes it, or it is there | error: it is there |
+| 9 | Wait until it is ready | some seconds | nothing to do |
+| 10 to 11 | How large is it? | 1 | 500 |
+| 12 to 16 | If not 1, make it 1 | nothing to do | 500 becomes 1 |
+| 17 | Three small tests | good | good |
 
-Two lines together make the damage. Line 4 has an error that the script does not check, and line 12 changes a table that the script did not make. A script can only be sure about a thing that it made itself.
+Two lines together make the damage. Line 5 has an error that the script does not check, and line 13 changes a table that the script did not make. A script can only be sure about a thing that it made itself.
 
 The size has two numbers. `ReadCapacityUnits` is the number of reads in a second, and `WriteCapacityUnits` is the number of writes. One read unit is one row of up to 4 kilobytes in each second, when the shop asks for the newest value. If a value can be one second old, one unit gives two reads.
 
@@ -108,7 +112,7 @@ S3 = """Make the top account first, and make it new. The old account with the sh
 | Root user | has no password at the start | keeps its password |
 | Email address | a new one, never used | the old one |
 
-A new organization can have ten accounts or fewer at the start. You can ask for more.
+A new organization can have ten accounts or fewer at the start. You can ask for more. The real AWS makes the account in the background, so `create-account` first answers `IN_PROGRESS`. moto says `SUCCEEDED` at once.
 
 A person now needs a role in each account. In the settings of the command line, each role is one profile:
 
@@ -120,7 +124,7 @@ role_session_name = leo
 region = eu-central-1
 ```
 
-`source_profile` is the sign-in, and `role_session_name` is the name that comes into the log. In the practice AWS, the sign-in is a user `leo` who can only take roles. A real team uses *IAM Identity Center* for this: one page where people sign in, and then choose an account and a role. There, you type `aws configure sso` one time, and `aws sso login` each day.
+`source_profile` is the sign-in, and `role_session_name` is the name that comes into the log. In the practice AWS, the sign-in is a user `leo` who can only take roles. A real team uses *IAM Identity Center* for this: one page where people sign in, and then choose an account and a role. There, you type `aws configure sso` one time for each profile. After it, `aws sso login` opens the browser for a new sign-in when the old one is over.
 
 Show the profile in your prompt. The file `prompt.zsh` of the lab does this for one window:
 
@@ -233,10 +237,11 @@ S7 = """Send the logs away from the people that they are about. The film says wh
 | What can a member account do with it? | see it, but not change, stop or delete it |
 | Where do the files go? | into one bucket, with one folder for each account |
 
-The command, for your notes. moto stores it, but it writes no log:
+This is the command, for your notes. The practice AWS cannot run it, because moto looks for the bucket only in the top account:
 
 ```bash
 aws cloudtrail create-trail --name all-accounts \\
+    --profile top \\
     --s3-bucket-name teashop-logs-777788889999 \\
     --is-organization-trail --is-multi-region-trail
 ```
@@ -263,7 +268,7 @@ def step(title, minutes, steps, expect, src):
 
 T0 = step("The bad afternoon on your laptop", 7,
     ["You need uv, curl and version 2 of the AWS command line. Open the folder `labs/teashop-accounts` in the terminal.",
-     "Run the first three lines of the box. They start moto, connect this terminal to it, and show the size of the live table.",
+     "Run the first three lines of the box. They start moto, the free program that answers like AWS on your laptop. They connect this terminal to it, and show the size of the live table.", "Type `source practice/env` again in each new terminal window. Without it, the commands go to your real AWS account, if you have one.",
      "Run the next two lines. They set the wrong region, and start the test script. Read each line of the output.",
      "Run the last two lines. They show the size, and repair it."],
     "First `500`. The script shows one error, then `the size was 500, now it is 1`, then three times `good`. After it, the size is `1`, and at the end `500` again.",
@@ -277,12 +282,12 @@ T1 = step("Why the error looked normal", 4,
 T2 = step("Read the account in a name", 4,
     ["Run the first two commands of the box. Find the part that is different.",
      "Run the third command. Find the account number in the name of the user.",
-     "Run the last command. It deletes the test table in Ireland. Look at the region before you press Enter."],
+     "Run the last command. It deletes the test table in Ireland. The option `--endpoint-url` names moto, so in a window with no practice the command fails and deletes nothing."],
     "The two tables differ in the region: `eu-west-1` and `eu-central-1`. The number `123456789012` is the same three times: one account for the test, the shop and Leo.",
     "aws dynamodb describe-table --table-name customers \\\n    --region eu-west-1 --query Table.TableArn --output text\n"
     "aws dynamodb describe-table --table-name customers \\\n    --region eu-central-1 --query Table.TableArn --output text\n"
     "aws sts get-caller-identity --query Arn --output text\n"
-    "aws dynamodb delete-table --table-name customers \\\n    --region eu-west-1 --query TableDescription.TableName")
+    "aws dynamodb delete-table --table-name customers \\\n    --region eu-west-1 --endpoint-url $AWS_ENDPOINT_URL \\\n    --query TableDescription.TableName")
 T3 = step("Build the family", 8,
     ["Run the first line of the box. It makes the top account, and the old account joins as `production`.",
      "Run the next two commands. They make the accounts `test` and `logs`.",
@@ -298,11 +303,11 @@ T3 = step("Build the family", 8,
     "aws sts get-caller-identity --profile test \\\n    --query Arn --output text\n"
     "aws sts get-caller-identity --profile production \\\n    --query Arn --output text")
 T4 = step("One script, three windows", 10,
-    ["Run the first four lines of the box. The profile is `test`, and the region is wrong again. Look at the live table after it.",
-     "Run the next two lines: the same script in production, as reader.",
-     "Run the next four lines: as admin, with the guard. The size stays.",
-     "Run the next three lines. The admin deletes the guard, starts the script, and repairs the table.",
-     "Run the last two lines. The safe script asks for the account first, and stops."],
+    ["Run the first four commands of the box. The profile is `test`, and the region is wrong again. Look at the live table after it.",
+     "Run the next two commands: the same script in production, as reader.",
+     "Run the next four commands: as admin, with the guard. The size stays.",
+     "Run the next three commands. The admin deletes the guard, starts the script, and repairs the table.",
+     "Run the last two commands. The safe script asks for the account first, and stops."],
     "In `test`: three times `good`, and the live table has `500`. As reader: `AccessDeniedException`, and three times `NOT good`. With the guard: `AccessDeniedException` for `UpdateTable`. With no guard: `now it is 1`. At the end: `stop: account 123456789012 is not the test account`.",
     "export AWS_REGION=eu-central-1\nexport AWS_PROFILE=test\n./shop-test.sh\n./size.sh production\n"
     "export AWS_PROFILE=production\n./shop-test.sh\n"
@@ -313,7 +318,7 @@ T4 = step("One script, three windows", 10,
 T5 = step("The same file above the account", 7,
     ["Run the first command of the box. It stores the rule in the top account, and keeps its id in the variable `RULE`.",
      "Run the second command. It hangs the rule on production. The third one shows what hangs there.",
-     "Before each of the last three commands, say the two answers: above, and inside. Each one needs some seconds."],
+     "Before each of the last three commands, say the two answers: above, and inside. `answer.py` gives our sum: moto stores the rule, but it does not obey it."],
     "`FullAWSAccess` and `guard`. Then: no and yes, so `no`. Yes and yes, so `yes`. Yes and no, so `no`.",
     "RULE=$(aws organizations create-policy --name guard \\\n    --description \"live tables\" --type SERVICE_CONTROL_POLICY \\\n    --content file://guard.json --profile top \\\n    --query Policy.PolicySummary.Id --output text)\n"
     "aws organizations attach-policy --policy-id $RULE \\\n    --target-id 123456789012 --profile top\n"
@@ -355,7 +360,7 @@ SECTIONS = [
     {"h": "One script, the wrong table", "steps": [1, 5], "still": "5.96", "body": S0, "try": T0, "no_figure": "Five requests with the same columns are a table, and the script is the thing to read.",
      "q": "How can a test script change the live shop, and still say that all is good?",
      "next": "Which word sent the script to the live table?",
-     "refs": [doc("DynamoDB: The size of a table (provisioned capacity)", SIZE), doc("DynamoDB: Unused reads (burst capacity)", DDB + "burst-adaptive-capacity.html")]},
+     "refs": [doc("DynamoDB: The size of a table (provisioned capacity)", SIZE), doc("DynamoDB: Unused reads (burst capacity)", DDB + "burst-adaptive-capacity.html"), doc("DynamoDB: The errors", DDB + "Programming.Errors.html")]},
     {"h": "One word, and no wall", "steps": [6, 7], "still": "6.96", "body": S1, "try": T1, "no_figure": FILM,
      "q": "Which word sent the script to the live table?",
      "next": "What separates two tables, when no word in a terminal may decide it?",
@@ -367,7 +372,7 @@ SECTIONS = [
     {"h": "Four accounts, one person", "steps": [13, 16], "still": "15.96", "body": S3, "try": T3, "no_figure": FILM,
      "q": "How do you come from one account to four, with a shop that must not stop?",
      "next": "Does the wall hold, when the same script runs again?",
-     "refs": [doc("AWS Organizations: Access to the accounts", ORG + "orgs_manage_accounts_access.html"), doc("AWS Organizations: Limits", ORG + "orgs_reference_limits.html"), doc("AWS website: A colour for an account", "https://docs.aws.amazon.com/awsconsolehelpdocs/latest/gsg/getting-started-uxc.html")]},
+     "refs": [doc("AWS Organizations: Access to the accounts", ORG + "orgs_manage_accounts_access.html"), doc("AWS Organizations: Make an account", ORG + "orgs_manage_accounts_create.html"), doc("AWS command line: Sign in with IAM Identity Center", "https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html"), doc("AWS Organizations: Limits", ORG + "orgs_reference_limits.html"), doc("AWS website: A colour for an account", "https://docs.aws.amazon.com/awsconsolehelpdocs/latest/gsg/getting-started-uxc.html")]},
     {"h": "The wall, its door, and the admin", "steps": [17, 19], "still": "19.96", "body": S4, "try": T4, "no_figure": "Four windows with the same columns are a table.",
      "q": "Does the wall hold, when the same script runs again?",
      "next": "Where must a rule stand, so that the admin of the account cannot remove it?",
@@ -383,7 +388,7 @@ SECTIONS = [
     {"h": "The logs, the top, and your first day", "steps": [26, 31], "still": "28.96", "body": S7, "try": T7, "no_figure": "The film shows all parts in one picture. How much a team needs is a table.",
      "q": "Who watches the people who can do everything?",
      "next": "The walls stand, and the rights are small. But the code of the shop can have a hole too. The lesson [Find the hole before the release](#d84) looks at this.",
-     "refs": [doc("CloudTrail: A trail for an organization", TRAIL), doc("AWS Organizations: Best practices for the top account", MGMT), doc("AWS Control Tower: What it is", "https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html")]},
+     "refs": [doc("CloudTrail: A trail for an organization", TRAIL), doc("CloudTrail: The last 90 days", "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html"), doc("AWS Organizations: Best practices for the top account", MGMT), doc("AWS Control Tower: What it is", "https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html")]},
 ]
 
 L = {
@@ -441,7 +446,7 @@ L = {
     "recap": ["In one account, one wrong word is enough, because the rights are good for both sides.",
               "A region says where a thing stands. An account says whose it is, and rights end at its wall.",
               "Move the test out into a new account, and let the live shop stay where it is.",
-              "Who can remove a rule is not bound by it. So hang the rule in the account above.",
+              "A rule does not bind a person who can remove it. So hang the rule in the account above.",
               "A rule above gives no right. A request needs a yes from above and a yes from inside.",
               "Each exception needs a guard, and the logs need a different account than the people in them."],
     "quiz": [
@@ -456,7 +461,7 @@ L = {
          "why": "The no does not lie in this account. No yes inside can reach it, and the root user of a member account is bound by it too."},
         {"q": "A rule says no to all roles whose name is not `pipeline`. What must you check next?",
          "options": ["If the pipeline is fast", "Who can take or change the role `pipeline`", "If the name is long enough", "If the account has a budget"], "answer": 1,
-         "why": "The exception is a door. If the admin can write the own role into the trust policy of `pipeline`, the rule stops nobody."},
+         "why": "The exception is a door. If an admin can write the role `admin` into the trust policy of `pipeline`, the rule stops nobody."},
         {"q": "How does a person in one account get into another one, with no second user?", "from": "d13",
          "options": ["With the access key of a colleague", "With the root user", "The person takes a role there, and its trust policy names the person", "It is not possible"], "answer": 2,
          "why": "A role has no password. Its trust policy says who may take it, and this can be a user or a role from a different account. Then short keys come."}],
@@ -483,7 +488,7 @@ L = {
         {"q": "Why do you give production its own account?",
          "a": "An account is the border for rights by default. A test role has no rights in production, so a wrong script or a stolen key of the test cannot reach it. I also see the cost of each side, and the limits of one side do not stop the other. A region or a name does not give me this, because one set of rights is good for both."},
         {"q": "What is the difference between an IAM policy and a service control policy?",
-         "a": "An IAM policy lies in the account and gives a right to a role or a user. A service control policy lies above the account. It gives nothing, it only limits what is possible, for all roles and users and also for the root user. A request needs a yes from both. The management account and the service-linked roles of AWS are not limited by it."},
+         "a": "An IAM policy lies in the account and gives a right to a role or a user. A service control policy lies above the account. It gives nothing, it only limits what is possible, for all roles and users and also for the root user. A request needs a yes from both. It does not limit the management account, and it does not limit the roles that AWS services make for themselves (service-linked roles)."},
         {"q": "How do you bring a new service control policy into use?",
          "a": "First I look in the logs or in the last accessed information if somebody uses the action. Then I hang the policy on a group with one test account, and try the work of each day and the pipeline. After that, I move it to the live group, never first to the top. I keep the policy in Git, and I know who can take it away in an emergency."},
         {"q": "Where do you keep the logs of many accounts?",

@@ -253,7 +253,7 @@ T0 = step("Watch a stranger at an open port", 8,
     "Seven guesses end with `no`, and `test:test` ends with `in`. The log has 7 wrong passwords and one line `Accepted password for test`. With keys, all eight guesses end with `no`.",
     "./open-door.sh\ngrep -c \"Failed password\" auth.log\ngrep \"Accepted\" auth.log\n./open-door.sh keys\n./open-door.sh stop")
 T1 = step("Look at a rented server", 5,
-    ["Run the first two lines of the box. They start the practice AWS. You need uv and version 2 of the AWS command line.",
+    ["Run the first two lines of the box. They start the practice AWS. You need uv and version 2 of the AWS command line.", "Type `source practice/env` again in each new terminal window. Without it, the commands go to your real AWS account, if you have one.",
      "Run the next command. It lists the servers. The old server of Emma is there.",
      "Run the last command. It asks for the size `t4g.micro`."],
     "One server with the size `t4g.micro` and the state `running`. The size has 2 processors and 1024 MiB of memory.",

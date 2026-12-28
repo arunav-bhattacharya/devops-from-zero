@@ -226,7 +226,7 @@ def step(title, minutes, steps, expect, src):
 
 
 T0 = step("Find the servers of a stranger", 6,
-    ["Open the folder `labs/practice-desk-access` in the terminal. Run the first two lines of the box. They start the practice AWS.",
+    ["Open the folder `labs/practice-desk-access` in the terminal. Run the first two lines of the box. They start the practice AWS.", "Type `source practice/env` again in each new terminal window. Without it, the commands go to your real AWS account, if you have one.",
      "Run the `echo` line. If it prints no address with `localhost`, stop, because the next command goes to a real account. There, two such servers cost about 17 dollars for each hour.",
      "Run the next command. It is the stranger: two large servers in Sao Paulo.",
      "Run the command after it. It shows the servers of your own region.",

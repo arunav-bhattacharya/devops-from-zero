@@ -295,8 +295,8 @@ docker compose down -v
 docker rmi teashop-shop:1''', "laptop")
 T3 = step("Build it in the practice cloud", 12,
     ["You need Docker, uv, curl and version 2 of the AWS command line. Open the folder `labs/teashop-database` in the terminal.",
-     "Run the first two lines of the box. They start moto and connect this terminal to it.",
-     "Run `terraform init` in the folder `cloud`. The first time, it loads about 1 GB.",
+     "Run the first two lines of the box. They start moto and connect this terminal to it.", "Type `source practice/env` again in each new terminal window. Without it, the commands go to your real AWS account, if you have one.",
+     "Run `terraform init` in the folder `cloud`. The first time, it loads about 1 GB. The file `practice-only.tf` there stops Terraform in each account that is not the practice account.",
      "Read the plan. Look for lines with `known after apply`.",
      "Apply it, and answer `yes`. This needs between one and two minutes, because Terraform asks again and again if the database is ready.",
      "Run the last command. It shows what you did not write."],

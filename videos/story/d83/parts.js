@@ -71,7 +71,7 @@
     return { s: s, f: F };
   };
   // the lines of the policy files of the lab, by their number
-  var cond = [[8, '      ' + J.k('Condition') + ': {'], [9, '        ' + J.k('ArnNotLike') + ': { ' + J.k('aws:PrincipalArn') + ': ' + J.v('arn:aws:iam::*:role/pipeline') + ' }'], [10, '      }']], T2 = ['dynamodb:UpdateTable', 'dynamodb:DeleteTable'];
+  var cond = [[8, '      ' + J.k('Condition') + ': {'], [9, '        ' + J.k('ArnNotLike') + ': {' + J.k('aws:PrincipalArn') + ': ' + J.v('arn:aws:iam::*:role/pipeline') + '}'], [10, '      }']], T2 = ['dynamodb:UpdateTable', 'dynamodb:DeleteTable'];
   d.GUARD = [[5, J.pair(6, 'Effect', 'Deny', ',')], [6, J.pair(6, 'Action', T2, ',')], [7, J.pair(6, 'Resource', '*')]];
   d.COND = [[5, J.pair(6, 'Effect', 'Deny', ',')], [6, J.pair(6, 'Action', T2, ',')], [7, J.pair(6, 'Resource', '*', ',')]].concat(cond);
   d.LIVE = [[12, '    {'], [13, J.pair(6, 'Effect', 'Deny', ',')], [14, J.pair(6, 'Action', 'iam:*', ',')], [15, J.pair(6, 'Resource', 'arn:aws:iam::*:role/pipeline')], [16, '    }']];
