@@ -1,0 +1,83 @@
+== who listens on the new server
+new $ ss -tln
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess
+LISTEN 0      511          0.0.0.0:443        0.0.0.0:*          
+LISTEN 0      5          127.0.0.1:8000       0.0.0.0:*          
+LISTEN 0      1            0.0.0.0:5432       0.0.0.0:*          
+LISTEN 0      4096      127.0.0.11:42285      0.0.0.0:*          
+[exit 0]
+
+== a program that listens only for its own machine
+phone $ nc -zv 203.0.113.80 8000
+nc: connect to 203.0.113.80 port 8000 (tcp) failed: Connection refused
+[exit 1]
+
+new $ nc -zv 127.0.0.1 8000
+Connection to 127.0.0.1 8000 port [tcp/*] succeeded!
+[exit 0]
+
+== the number of questions that reach the name server: 5 questions of the phone
+www.bookshop.example.	86400	IN	A	203.0.113.20
+www.bookshop.example.	86398	IN	A	203.0.113.20
+www.bookshop.example.	86397	IN	A	203.0.113.20
+www.bookshop.example.	86395	IN	A	203.0.113.20
+www.bookshop.example.	86393	IN	A	203.0.113.20
+names $ nsd-control stats_noreset | grep -E "^num.queries="
+num.queries=1
+[exit 0]
+
+== the hosts file wins for curl, dig does not read it
+phone $ echo "203.0.113.80 www.bookshop.example" >> /etc/hosts; curl -sI https://www.bookshop.example | grep X-Served; dig +noall +answer www.bookshop.example
+X-Served-By: new
+www.bookshop.example.	86392	IN	A	203.0.113.20
+[exit 0]
+
+== a name that is not there yet
+phone $ dig new.bookshop.example | grep -E "status|SOA"
+;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 30603
+bookshop.example.	60	IN	SOA	ns1.bookshop.example. admin.bookshop.example. 1 3600 600 604800 60
+[exit 0]
+
+names $ nsd-control reload
+ok
+[exit 0]
+
+
+[exit 0]
+
+phone $ dig @203.0.113.10 +noall +answer new.bookshop.example
+new.bookshop.example.	60	IN	A	203.0.113.80
+[exit 0]
+
+phone $ dig +noall +answer new.bookshop.example; dig new.bookshop.example | grep -E "status|SOA"
+;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 36540
+bookshop.example.	57	IN	SOA	ns1.bookshop.example. admin.bookshop.example. 1 3600 600 604800 60
+[exit 0]
+
+phone $ dig +noall +answer new.bookshop.example
+new.bookshop.example.	60	IN	A	203.0.113.80
+[exit 0]
+
+== a timeout with no limit
+phone $ curl -sS -o /dev/null -w "%{time_connect}\n" --connect-timeout 2 http://203.0.113.80:8080
+phone $ time timeout 100 nc -zv 203.0.113.80 5432
+curl: (7) Failed to connect to 203.0.113.80 port 8080 after 0 ms: Couldn't connect to server
+0.000000
+[exit 7]
+
+phone $ curl -sS -o /dev/null -w "%{time_connect}\n" --connect-timeout 2 http://203.0.113.80:8080
+curl: (7) Failed to connect to 203.0.113.80 port 8080 after 0 ms: Couldn't connect to server
+0.000000
+[exit 7]
+
+phone $ curl -sS -o /dev/null -w "%{time_connect}\n" --connect-timeout 2 http://203.0.113.80:8080
+curl: (7) Failed to connect to 203.0.113.80 port 800.000000
+80 after 0 ms: Couldn't connect to server
+[exit 7]
+
+
+real	1m40.023s
+user	0m0.004s
+sys	0m0.002s
+[exit 124]
+

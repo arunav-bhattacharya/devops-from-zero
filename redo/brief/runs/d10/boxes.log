@@ -1,0 +1,111 @@
+
+## box 1: Start the shop, and ask for its address
+$ docker compose up -d --build
+
+$ docker compose exec phone dig +noall +answer www.bookshop.example
+www.bookshop.example.	86400	IN	A	203.0.113.20
+$ docker compose exec phone curl -sI https://www.bookshop.example
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Mon, 28 Dec 2026 07:19:57 GMT
+Content-Type: text/plain
+Content-Length: 9
+Connection: keep-alive
+X-Served-By: old
+
+## box 2: Look into the cache
+$ cat dns/bookshop.zone
+$ORIGIN bookshop.example.
+@    3600   IN  SOA  ns1 admin 1 3600 600 604800 60
+@    3600   IN  NS   ns1
+ns1  3600   IN  A    203.0.113.10
+www  86400  IN  A    203.0.113.20
+$ docker compose exec phone dig @203.0.113.10 +noall +answer www.bookshop.example
+www.bookshop.example.	86400	IN	A	203.0.113.20
+$ docker compose exec phone dig +noall +answer www.bookshop.example; sleep 3
+www.bookshop.example.	86399	IN	A	203.0.113.20
+$ docker compose exec phone dig +noall +answer www.bookshop.example
+www.bookshop.example.	86395	IN	A	203.0.113.20
+
+## box 3: Move the shop, and lose an order
+$ cp steps/2-moved.zone dns/bookshop.zone
+
+$ docker compose exec names nsd-control reload; sleep 1
+ok
+$ docker compose exec laptop dig +noall +answer www.bookshop.example
+www.bookshop.example.	86400	IN	A	203.0.113.80
+$ docker compose exec phone dig +noall +answer www.bookshop.example
+www.bookshop.example.	86392	IN	A	203.0.113.20
+$ docker compose exec phone curl -s https://www.bookshop.example/orders \
+    -d customer=Laura -d book=The_Blue_Harbour -d price=18.00
+Thank you. Your order is 3119.
+$ docker compose exec old tail -n 2 /data/orders.txt
+3118 18:47 Clara  A_Garden_in_May     15.50
+3119 07:20 Laura  The_Blue_Harbour    18.00
+$ docker compose exec new tail -n 2 /data/orders.txt
+3117 18:22 Ivan   Maps_of_the_North   24.00
+3118 18:47 Clara  A_Garden_in_May     15.50
+
+## box 4: Test four ports
+$ docker compose exec phone nc -zv 203.0.113.80 443
+Connection to 203.0.113.80 443 port [tcp/https] succeeded!
+$ docker compose exec phone nc -zv 203.0.113.80 8080
+nc: connect to 203.0.113.80 port 8080 (tcp) failed: Connection refused
+[exit 1]
+$ docker compose exec phone nc -zv -w 3 203.0.113.80 5432
+nc: connect to 203.0.113.80 port 5432 (tcp) timed out: Operation now in progress
+[exit 1]
+$ docker compose exec phone nc -zv 203.0.113.80 8000
+nc: connect to 203.0.113.80 port 8000 (tcp) failed: Connection refused
+[exit 1]
+$ docker compose exec new nc -zv 127.0.0.1 8000
+Connection to 127.0.0.1 8000 port [tcp/*] succeeded!
+
+## box 5: Make each error one time
+$ docker compose exec phone curl -sSI https://ww.bookshop.example
+curl: (6) Could not resolve host: ww.bookshop.example
+[exit 6]
+$ docker compose exec phone dig ww.bookshop.example | grep status
+;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 6362
+$ docker compose exec phone curl -sSI https://www.bookshop.example:8080
+curl: (7) Failed to connect to www.bookshop.example port 8080 after 24 ms: Couldn't connect to server
+[exit 7]
+$ docker compose exec phone curl -sSI --connect-timeout 3 https://203.0.113.80:5432
+curl: (28) Failed to connect to 203.0.113.80 port 5432 after 3003 ms: Timeout was reached
+[exit 28]
+
+## box 6: Let the old server send all on
+$ cp steps/send-on.conf old/site.conf
+
+$ docker compose exec old nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+$ docker compose exec old nginx -s reload; sleep 1
+2026/12/28 07:20:24 [notice] 37#37: signal process started
+$ docker compose exec phone dig +noall +answer www.bookshop.example
+www.bookshop.example.	86370	IN	A	203.0.113.20
+$ docker compose exec phone curl -sI https://www.bookshop.example | grep X-Served
+X-Served-By: new
+$ docker compose exec phone curl -s https://www.bookshop.example/orders \
+    -d customer=Rita -d book=A_Garden_in_May -d price=15.50
+Thank you. Your order is 3119.
+$ docker compose exec new tail -n 2 /data/orders.txt
+3118 18:47 Clara  A_Garden_in_May     15.50
+3119 07:20 Rita   A_Garden_in_May     15.50
+$ docker compose exec new python3 shop.py add 08:10 Laura The_Blue_Harbour 18.00
+order 3120 added
+
+## box 7: Find the time to live of a real name
+$ dig +short NS wikipedia.org
+ns2.wikimedia.org.
+ns1.wikimedia.org.
+ns0.wikimedia.org.
+$ dig @ns0.wikimedia.org +noall +answer www.wikipedia.org
+www.wikipedia.org.	86400	IN	CNAME	dyna.wikimedia.org.
+$ dig +noall +answer www.wikipedia.org
+www.wikipedia.org.	12089	IN	CNAME	dyna.wikimedia.org.
+dyna.wikimedia.org.	30	IN	A	198.35.26.224
+
+## the lab
+$ cp steps/3-short-time.zone dns/bookshop.zone && cp steps/shop.conf old/site.conf && docker compose up -d --force-recreate
+

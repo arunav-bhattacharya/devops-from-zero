@@ -1,0 +1,227 @@
+
+== the clock: day 1, 17:55:00
+laptop $ dig +noall +answer www.bookshop.example
+www.bookshop.example.	86400	IN	A	203.0.113.20
+[exit 0]
+
+
+== the clock: day 1, 18:00:00
+(somebody in the mobile network asks)
+phone $ dig +noall +answer www.bookshop.example
+www.bookshop.example.	86400	IN	A	203.0.113.20
+[exit 0]
+
+
+== the clock: day 1, 19:00:00
+(the move)
+names $ nsd-control reload
+ok
+[exit 0]
+
+laptop $ dig @203.0.113.10 +noall +answer www.bookshop.example
+www.bookshop.example.	86400	IN	A	203.0.113.80
+[exit 0]
+
+laptop $ dig +noall +answer www.bookshop.example
+www.bookshop.example.	82505	IN	A	203.0.113.20
+[exit 0]
+
+office-dns $ unbound-control flush www.bookshop.example
+ok
+[exit 0]
+
+laptop $ dig +noall +answer www.bookshop.example
+www.bookshop.example.	86400	IN	A	203.0.113.80
+[exit 0]
+
+
+== the clock: day 1, 20:15:00
+
+== the clock: day 1, 21:32:00
+
+== the clock: day 2, 08:03:00
+
+== the clock: day 2, 08:09:57
+phone $ dig +noall +answer www.bookshop.example
+www.bookshop.example.	35400	IN	A	203.0.113.20
+[exit 0]
+
+phone $ curl https://www.bookshop.example/orders -d customer=Laura -d book=The_Blue_Harbour -d price=18.00
+Thank you. Your order is 3120.
+[exit 0]
+
+
+== the clock: day 2, 09:59:55
+laptop $ dig +noall +answer www.bookshop.example
+www.bookshop.example.	32400	IN	A	203.0.113.80
+[exit 0]
+
+
+== the clock: day 2, 09:59:57
+phone $ dig +noall +answer www.bookshop.example
+www.bookshop.example.	28800	IN	A	203.0.113.20
+[exit 0]
+
+phone $ dig +noall +answer www.bookshop.example
+www.bookshop.example.	28795	IN	A	203.0.113.20
+[exit 0]
+
+new $ tail -n 3 /data/orders.txt
+3118 18:47 Clara  A_Garden_in_May     15.50
+3119 20:15 Ida    Bread_at_Home       21.00
+3120 08:03 Paul   The_Night_Train     12.00
+[exit 0]
+
+old $ tail -n 3 /data/orders.txt
+3118 18:47 Clara  A_Garden_in_May     15.50
+3119 21:32 Omar   Maps_of_the_North   24.00
+3120 08:10 Laura  The_Blue_Harbour    18.00
+[exit 0]
+
+old $ tail -n 2 /var/log/nginx/access.log
+203.0.113.129 - - [28/Dec/2026:07:19:04 +0000] "POST /orders HTTP/1.1" 201 31 "-" "curl/8.5.0"
+203.0.113.129 - - [28/Dec/2026:07:19:09 +0000] "POST /orders HTTP/1.1" 201 31 "-" "curl/8.5.0"
+[exit 0]
+
+
+== the clock: day 2, 10:20:00
+phone $ curl -I --resolve www.bookshop.example:443:203.0.113.80 https://www.bookshop.example
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Mon, 28 Dec 2026 07:19:26 GMT
+Content-Type: text/plain
+Content-Length: 9
+Connection: keep-alive
+X-Served-By: new
+
+[exit 0]
+
+old $ nc -zv 203.0.113.80 443
+Connection to 203.0.113.80 443 port [tcp/https] succeeded!
+[exit 0]
+
+old $ nc -zv 203.0.113.80 8080
+nc: connect to 203.0.113.80 port 8080 (tcp) failed: Connection refused
+[exit 1]
+
+old $ time nc -zv -w 3 203.0.113.80 5432
+nc: connect to 203.0.113.80 port 5432 (tcp) timed out: Operation now in progress
+
+real	0m3.017s
+user	0m0.001s
+sys	0m0.012s
+[exit 1]
+
+phone $ curl -I https://ww.bookshop.example
+curl: (6) Could not resolve host: ww.bookshop.example
+[exit 6]
+
+phone $ curl -I https://www.bookshop.example:8080
+curl: (7) Failed to connect to www.bookshop.example port 8080 after 24 ms: Couldn't connect to server
+[exit 7]
+
+phone $ curl -I --connect-timeout 3 https://203.0.113.80:5432
+curl: (28) Failed to connect to 203.0.113.80 port 5432 after 3003 ms: Timeout was reached
+[exit 28]
+
+
+== the clock: day 2, 10:30:00
+phone $ curl -I https://www.bookshop.example
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Mon, 28 Dec 2026 07:19:39 GMT
+Content-Type: text/plain
+Content-Length: 9
+Connection: keep-alive
+X-Served-By: old
+
+[exit 0]
+
+old $ nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+[exit 0]
+
+old $ nginx -s reload
+2027/01/13 10:30:03 [notice] 62#62: signal process started
+[exit 0]
+
+phone $ dig +noall +answer www.bookshop.example
+www.bookshop.example.	26996	IN	A	203.0.113.20
+[exit 0]
+
+phone $ curl -I https://www.bookshop.example
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Mon, 28 Dec 2026 07:19:42 GMT
+Content-Type: text/plain
+Content-Length: 9
+Connection: keep-alive
+X-Served-By: new
+
+[exit 0]
+
+new $ python3 shop.py add 21:32 Omar Maps_of_the_North 24.00
+order 3121 added
+[exit 0]
+
+new $ python3 shop.py add 08:10 Laura The_Blue_Harbour 18.00
+order 3122 added
+[exit 0]
+
+new $ tail -n 4 /data/orders.txt
+3119 20:15 Ida    Bread_at_Home       21.00
+3120 08:03 Paul   The_Night_Train     12.00
+3121 21:32 Omar   Maps_of_the_North   24.00
+3122 08:10 Laura  The_Blue_Harbour    18.00
+[exit 0]
+
+(a smaller time at the name server now does not change the cache)
+names $ nsd-control reload
+ok
+[exit 0]
+
+phone $ dig +noall +answer www.bookshop.example
+www.bookshop.example.	26993	IN	A	203.0.113.20
+[exit 0]
+
+
+== the clock: day 2, 17:41:00
+new $ tail -n 1 /data/orders.txt
+3123 17:41 Rita   A_Garden_in_May     15.50
+[exit 0]
+
+old $ tail -n 1 /data/orders.txt
+3120 08:10 Laura  The_Blue_Harbour    18.00
+[exit 0]
+
+
+== the clock: day 2, 17:59:50
+phone $ dig +noall +answer www.bookshop.example
+www.bookshop.example.	10	IN	A	203.0.113.20
+[exit 0]
+
+
+== the clock: day 2, 18:00:05
+phone $ dig +noall +answer www.bookshop.example
+www.bookshop.example.	86400	IN	A	203.0.113.80
+[exit 0]
+
+phone $ curl -I https://www.bookshop.example
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Mon, 28 Dec 2026 07:19:47 GMT
+Content-Type: text/plain
+Content-Length: 9
+Connection: keep-alive
+X-Served-By: new
+
+[exit 0]
+
+
+== the clock: day 2, 18:10:00
+old $ tail -n 2 /var/log/nginx/access.log
+203.0.113.129 - - [28/Dec/2026:07:19:42 +0000] "HEAD / HTTP/1.1" 200 0 "-" "curl/8.5.0"
+203.0.113.129 - - [28/Dec/2026:07:19:45 +0000] "POST /orders HTTP/1.1" 201 31 "-" "curl/8.5.0"
+[exit 0]
+

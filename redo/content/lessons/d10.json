@@ -1,0 +1,1934 @@
+{
+ "id": "d10",
+ "format": 2,
+ "title": "Names, addresses and ports",
+ "minutes": 75,
+ "film": "d10-concept",
+ "terminal": {
+  "dir": "shop-move",
+  "branch": ""
+ },
+ "lead": "The Bookshop moved to a new server. Laura orders on the next morning, and her mobile network still has the old address. The old server takes her order and her money, and nobody sees it.",
+ "goal": "By the end, you can find the address of a name and see how old the answer is. You can also say which part of a connection fails, and move an app with no lost data.",
+ "before": [
+  {
+   "id": "d05",
+   "idea": "A pipe, the sign `|`, gives the output of one program to the next one."
+  },
+  {
+   "id": "d06",
+   "idea": "A service runs a program on a server, also when nobody is logged in."
+  }
+ ],
+ "warmup": {
+  "q": "The record of a shop can stay in a cache for one day. At 19:00, you change it to a new address. When does the last customer get the new address?",
+  "options": [
+   "At once, because the record is new",
+   "At midnight, when the day ends",
+   "At 19:00 on the next day, at the latest",
+   "After the customer starts the phone again"
+  ],
+  "answer": 2,
+  "why": "A resolver can ask one second before the change. Then it keeps the old address for one full day. In our test, a resolver asked at 18:00 and got the new address at 18:00 on the next day. The part \"How long the old address lives\" has all numbers."
+ },
+ "sections": [
+  {
+   "h": "The order that nobody sees",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "2.96",
+   "body": "Ask two questions when a customer sees a different shop than you: which address did this customer get, and which server answered?\n\nThe lab has the shop from the film, with seven small computers in containers. You only copy the Docker commands now. The lesson [Your first container](#d17) explains them.\n\n| Computer | What it is | Address |\n|---|---|---|\n| `names` | the name server of the shop | 203.0.113.10 |\n| `mobile-dns`, `office-dns` | two resolvers, each with its own cache | 203.0.113.53 and .54 |\n| `old`, `new` | the two web servers | 203.0.113.20 and .80 |\n| `phone`, `laptop` | a computer in the mobile network, and one in the office | |\n\n`docker compose exec phone` starts a command on the computer `phone`. So this line asks for the address, as the phone of Laura does:\n\n```text\n$ docker compose exec phone dig +noall +answer www.bookshop.example\nwww.bookshop.example.   86400   IN   A   203.0.113.20\n```\n\n`curl` shows which server answered. The shop writes the name of its server into the last header:\n\n```text\n$ docker compose exec phone curl -sI https://www.bookshop.example\nHTTP/1.1 200 OK\nServer: nginx/1.24.0 (Ubuntu)\nContent-Type: text/plain\nContent-Length: 9\nX-Served-By: old\n```\n\nWe left out two headers here. Many teams add such a header to their servers. It costs one line in the settings, and it answers the second question at once.\n\nThe addresses that begin with `203.0.113` are reserved for examples in documents. They work only between the containers, and no server on the internet has them.",
+   "try": {
+    "title": "Start the shop, and ask for its address",
+    "minutes": 6,
+    "steps": [
+     "Start Docker. Open the folder `labs/shop-move` in the terminal.",
+     "Run the first line of the box. The first start takes one or two minutes.",
+     "Run the second line. Read the address and the number of seconds.",
+     "Run the last line, and look for `X-Served-By`."
+    ],
+    "expect": "The address is 203.0.113.20 with 86400 seconds. The shop answers with `200 OK` and `X-Served-By: old`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker compose up -d --build\ndocker compose exec phone dig +noall +answer www.bookshop.example\ndocker compose exec phone curl -sI https://www.bookshop.example"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the commands, a table and exceptions.",
+   "q": "Why does a customer see a different shop than you?",
+   "next": "Who tells the phone the address of the shop?",
+   "refs": [
+    {
+     "title": "RFC 5737: addresses for documents",
+     "url": "https://www.rfc-editor.org/rfc/rfc5737.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A name becomes an address",
+   "steps": [
+    5,
+    9
+   ],
+   "still": "9.96",
+   "body": "The owner of a name writes the records into a zone file on a name server. This is the complete file of the shop:\n\n```text bookshop.zone:5\n$ORIGIN bookshop.example.\n@    3600   IN  SOA  ns1 admin 1 3600 600 604800 60\n@    3600   IN  NS   ns1\nns1  3600   IN  A    203.0.113.10\nwww  86400  IN  A    203.0.113.20\n```\n\nThe marked line is the record of the film: name, time to live, type, address. `IN` means internet, and it is always there. The line with `SOA` has facts about the zone, and `NS` names the name server.\n\nYou meet these types of records:\n\n| Type | The answer is | Example |\n|---|---|---|\n| A | an address with four parts (IPv4) | `203.0.113.20` |\n| AAAA | a long address (IPv6) | `2001:db8::20` |\n| CNAME | a different name: look there | `dyna.wikimedia.org` |\n| TXT | a text, for example a proof that you own the name | `\"site=4711\"` |\n\nHow does a resolver find the correct name server, out of millions? It reads the name from the right to the left. First it asks a root server for `org`, then a server of `org` for `wikipedia.org`, and then the name server of Wikipedia. The figure shows this way.\n\nThe cache is the reason that this works for the full internet. On the test Mac, the phone asked five times. The name server counted one question.\n\nTwo places come before DNS, and they can confuse you:\n\n- The file `/etc/hosts` on your own computer has names and addresses too, and it wins. We wrote the new address into this file on `phone`. `curl` went to the new server, and `dig` still showed the old address, because `dig` does not read the file.\n- Your browser can have a small cache of its own. So test with a tool that you know, such as `curl`.",
+   "figure": {
+    "title": "The first question needs three servers, and the next one needs none",
+    "lead": "The way of a question for www.wikipedia.org, first with an empty cache and then with a full one.",
+    "svg": "<svg viewBox=\"0 0 700 428\" role=\"img\" aria-label=\"Four parties: your device, the resolver, the servers for the root and for org, and the name server of wikipedia.org. Your device asks for www.wikipedia.org. The resolver asks the root, then the servers of org, then the name server. It keeps the answer and gives it to your device. The next question gets the answer from the cache.\"><line class=\"axis\" x1=\"87.5\" y1=\"46\" x2=\"87.5\" y2=\"424\"/><line class=\"axis\" x1=\"262.5\" y1=\"46\" x2=\"262.5\" y2=\"153\"/><line class=\"axis\" x1=\"262.5\" y1=\"173\" x2=\"262.5\" y2=\"284\"/><line class=\"axis\" x1=\"262.5\" y1=\"314\" x2=\"262.5\" y2=\"424\"/><line class=\"axis\" x1=\"437.5\" y1=\"46\" x2=\"437.5\" y2=\"153\"/><line class=\"axis\" x1=\"437.5\" y1=\"173\" x2=\"437.5\" y2=\"217\"/><line class=\"axis\" x1=\"437.5\" y1=\"237\" x2=\"437.5\" y2=\"249\"/><line class=\"axis\" x1=\"437.5\" y1=\"269\" x2=\"437.5\" y2=\"424\"/><line class=\"axis\" x1=\"612.5\" y1=\"46\" x2=\"612.5\" y2=\"424\"/><rect class=\"card sky\" x=\"12\" y=\"8\" width=\"151\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"87.5\" y=\"31.5\" text-anchor=\"middle\">Your device</text><rect class=\"card stone\" x=\"187\" y=\"8\" width=\"151\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"262.5\" y=\"31.5\" text-anchor=\"middle\">Resolver</text><rect class=\"card lilac\" x=\"362\" y=\"8\" width=\"151\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"437.5\" y=\"31.5\" text-anchor=\"middle\">Root and .org</text><rect class=\"card lilac\" x=\"537\" y=\"8\" width=\"151\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"612.5\" y=\"31.5\" text-anchor=\"middle\">Name server</text><text class=\"cap\" x=\"175\" y=\"71\" text-anchor=\"middle\">www.wikipedia.org?</text><line class=\"ln\" x1=\"90.5\" y1=\"79\" x2=\"258.5\" y2=\"79\"/><path class=\"ah\" d=\"M258.5 79L250.5 75.4L250.5 82.6Z\"/><text class=\"cap\" x=\"350\" y=\"103\" text-anchor=\"middle\">root: who has .org?</text><line class=\"ln\" x1=\"265.5\" y1=\"111\" x2=\"433.5\" y2=\"111\"/><path class=\"ah\" d=\"M433.5 111L425.5 107.4L425.5 114.6Z\"/><text class=\"cap\" x=\"350\" y=\"135\" text-anchor=\"middle\">these servers</text><line class=\"ln-r\" x1=\"434.5\" y1=\"143\" x2=\"266.5\" y2=\"143\"/><path class=\"ah\" d=\"M266.5 143L274.5 146.6L274.5 139.4Z\"/><text class=\"cap\" x=\"350\" y=\"167\" text-anchor=\"middle\">.org: who has wikipedia.org?</text><line class=\"ln\" x1=\"265.5\" y1=\"175\" x2=\"433.5\" y2=\"175\"/><path class=\"ah\" d=\"M433.5 175L425.5 171.4L425.5 178.6Z\"/><text class=\"cap\" x=\"350\" y=\"199\" text-anchor=\"middle\">ns0.wikimedia.org</text><line class=\"ln-r\" x1=\"434.5\" y1=\"207\" x2=\"266.5\" y2=\"207\"/><path class=\"ah\" d=\"M266.5 207L274.5 210.6L274.5 203.4Z\"/><text class=\"cap\" x=\"437.5\" y=\"231\" text-anchor=\"middle\">www.wikipedia.org?</text><line class=\"ln\" x1=\"265.5\" y1=\"239\" x2=\"608.5\" y2=\"239\"/><path class=\"ah\" d=\"M608.5 239L600.5 235.4L600.5 242.6Z\"/><text class=\"cap\" x=\"437.5\" y=\"263\" text-anchor=\"middle\">the record</text><line class=\"ln-r\" x1=\"609.5\" y1=\"271\" x2=\"266.5\" y2=\"271\"/><path class=\"ah\" d=\"M266.5 271L274.5 274.6L274.5 267.4Z\"/><rect class=\"card acc\" x=\"171.562\" y=\"284\" width=\"181.875\" height=\"30\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"262.5\" y=\"303.5\" text-anchor=\"middle\">it keeps the answer</text><text class=\"cap\" x=\"175\" y=\"339\" text-anchor=\"middle\">the answer</text><line class=\"ln-r\" x1=\"259.5\" y1=\"347\" x2=\"91.5\" y2=\"347\"/><path class=\"ah\" d=\"M91.5 347L99.5 350.6L99.5 343.4Z\"/><text class=\"cap\" x=\"175\" y=\"371\" text-anchor=\"middle\">www.wikipedia.org?</text><line class=\"ln\" x1=\"90.5\" y1=\"379\" x2=\"258.5\" y2=\"379\"/><path class=\"ah\" d=\"M258.5 379L250.5 375.4L250.5 382.6Z\"/><text class=\"cap\" x=\"175\" y=\"403\" text-anchor=\"middle\">from the cache</text><line class=\"ln-r\" x1=\"259.5\" y1=\"411\" x2=\"91.5\" y2=\"411\"/><path class=\"ah\" d=\"M91.5 411L99.5 414.6L99.5 407.4Z\"/></svg>",
+    "phone": "<svg viewBox=\"0 0 340 428\" role=\"img\" aria-label=\"Four parties: your device, the resolver, the servers for the root and for org, and the name server of wikipedia.org. Your device asks for www.wikipedia.org. The resolver asks the root, then the servers of org, then the name server. It keeps the answer and gives it to your device. The next question gets the answer from the cache.\"><line class=\"axis\" x1=\"42.5\" y1=\"46\" x2=\"42.5\" y2=\"424\"/><line class=\"axis\" x1=\"127.5\" y1=\"46\" x2=\"127.5\" y2=\"89\"/><line class=\"axis\" x1=\"127.5\" y1=\"109\" x2=\"127.5\" y2=\"153\"/><line class=\"axis\" x1=\"127.5\" y1=\"173\" x2=\"127.5\" y2=\"284\"/><line class=\"axis\" x1=\"127.5\" y1=\"314\" x2=\"127.5\" y2=\"424\"/><line class=\"axis\" x1=\"212.5\" y1=\"46\" x2=\"212.5\" y2=\"89\"/><line class=\"axis\" x1=\"212.5\" y1=\"109\" x2=\"212.5\" y2=\"153\"/><line class=\"axis\" x1=\"212.5\" y1=\"173\" x2=\"212.5\" y2=\"217\"/><line class=\"axis\" x1=\"212.5\" y1=\"237\" x2=\"212.5\" y2=\"249\"/><line class=\"axis\" x1=\"212.5\" y1=\"269\" x2=\"212.5\" y2=\"424\"/><line class=\"axis\" x1=\"297.5\" y1=\"46\" x2=\"297.5\" y2=\"424\"/><rect class=\"card sky\" x=\"3.5\" y=\"8\" width=\"78\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"42.5\" y=\"31.5\" text-anchor=\"middle\">Device</text><rect class=\"card stone\" x=\"88.5\" y=\"8\" width=\"78\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"127.5\" y=\"31.5\" text-anchor=\"middle\">Resolver</text><rect class=\"card lilac\" x=\"173.5\" y=\"8\" width=\"78\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"212.5\" y=\"31.5\" text-anchor=\"middle\">Root/org</text><rect class=\"card lilac\" x=\"258.5\" y=\"8\" width=\"78\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"297.5\" y=\"31.5\" text-anchor=\"middle\">Names</text><text class=\"cap\" x=\"85\" y=\"71\" text-anchor=\"middle\">address?</text><line class=\"ln\" x1=\"45.5\" y1=\"79\" x2=\"123.5\" y2=\"79\"/><path class=\"ah\" d=\"M123.5 79L115.5 75.4L115.5 82.6Z\"/><text class=\"cap\" x=\"170\" y=\"103\" text-anchor=\"middle\">who has .org?</text><line class=\"ln\" x1=\"130.5\" y1=\"111\" x2=\"208.5\" y2=\"111\"/><path class=\"ah\" d=\"M208.5 111L200.5 107.4L200.5 114.6Z\"/><text class=\"cap\" x=\"170\" y=\"135\" text-anchor=\"middle\">these</text><line class=\"ln-r\" x1=\"209.5\" y1=\"143\" x2=\"131.5\" y2=\"143\"/><path class=\"ah\" d=\"M131.5 143L139.5 146.6L139.5 139.4Z\"/><text class=\"cap\" x=\"170\" y=\"167\" text-anchor=\"middle\">who has it?</text><line class=\"ln\" x1=\"130.5\" y1=\"175\" x2=\"208.5\" y2=\"175\"/><path class=\"ah\" d=\"M208.5 175L200.5 171.4L200.5 178.6Z\"/><text class=\"cap\" x=\"170\" y=\"199\" text-anchor=\"middle\">ns0</text><line class=\"ln-r\" x1=\"209.5\" y1=\"207\" x2=\"131.5\" y2=\"207\"/><path class=\"ah\" d=\"M131.5 207L139.5 210.6L139.5 203.4Z\"/><text class=\"cap\" x=\"212.5\" y=\"231\" text-anchor=\"middle\">address?</text><line class=\"ln\" x1=\"130.5\" y1=\"239\" x2=\"293.5\" y2=\"239\"/><path class=\"ah\" d=\"M293.5 239L285.5 235.4L285.5 242.6Z\"/><text class=\"cap\" x=\"212.5\" y=\"263\" text-anchor=\"middle\">the record</text><line class=\"ln-r\" x1=\"294.5\" y1=\"271\" x2=\"131.5\" y2=\"271\"/><path class=\"ah\" d=\"M131.5 271L139.5 274.6L139.5 267.4Z\"/><rect class=\"card acc\" x=\"71.0625\" y=\"284\" width=\"112.875\" height=\"30\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"127.5\" y=\"303.5\" text-anchor=\"middle\">it keeps it</text><text class=\"cap\" x=\"85\" y=\"339\" text-anchor=\"middle\">the answer</text><line class=\"ln-r\" x1=\"124.5\" y1=\"347\" x2=\"46.5\" y2=\"347\"/><path class=\"ah\" d=\"M46.5 347L54.5 350.6L54.5 343.4Z\"/><text class=\"cap\" x=\"85\" y=\"371\" text-anchor=\"middle\">address?</text><line class=\"ln\" x1=\"45.5\" y1=\"379\" x2=\"123.5\" y2=\"379\"/><path class=\"ah\" d=\"M123.5 379L115.5 375.4L115.5 382.6Z\"/><text class=\"cap\" x=\"85\" y=\"403\" text-anchor=\"middle\">from cache</text><line class=\"ln-r\" x1=\"124.5\" y1=\"411\" x2=\"46.5\" y2=\"411\"/><path class=\"ah\" d=\"M46.5 411L54.5 414.6L54.5 407.4Z\"/></svg>",
+    "caption": "The servers come from a run of `dig +trace` on the test Mac. A resolver also keeps the servers of .org, so it seldom begins at the root."
+   },
+   "try": {
+    "title": "Look into the cache",
+    "minutes": 4,
+    "steps": [
+     "Run the first line of the box, and find the record with the name `www`.",
+     "Run the second line. It asks the name server directly.",
+     "Run the last two lines. They ask the resolver of the mobile network, with three seconds between them.",
+     "Compare the numbers of seconds. Which computer counts down?"
+    ],
+    "expect": "The name server always says 86400. The resolver says less, because it counts from the first question of the box before. The second number is 3 or 4 seconds smaller than the first one.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cat dns/bookshop.zone\ndocker compose exec phone dig @203.0.113.10 +noall +answer www.bookshop.example\ndocker compose exec phone dig +noall +answer www.bookshop.example; sleep 3\ndocker compose exec phone dig +noall +answer www.bookshop.example"
+    }
+   },
+   "q": "Who tells the phone the address of the shop?",
+   "next": "How long can a resolver give an old answer?",
+   "refs": [
+    {
+     "title": "Cloudflare: what is DNS?",
+     "url": "https://www.cloudflare.com/learning/dns/what-is-dns/",
+     "kind": "read"
+    },
+    {
+     "title": "RFC 1034: names, resolvers and caches",
+     "url": "https://www.rfc-editor.org/rfc/rfc1034.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "How long the old address lives",
+   "steps": [
+    10,
+    12
+   ],
+   "still": "11.96",
+   "body": "Calculate one number after each move: the time of the move, plus one full time to live. Until then, an old answer can live.\n\nThe resolver starts to count when it gets the answer, and not when you change the record. In the film it asked at 18:00, one hour before the move:\n\n| Time | Seconds left | The address that the phone gets |\n|---|---|---|\n| 18:00, the resolver asks | 86400 | 203.0.113.20 |\n| 19:00, the move | 82800 | 203.0.113.20 |\n| 08:10, Laura orders | 35400 | 203.0.113.20 |\n| 10:00, Sam asks | 28800 | 203.0.113.20 |\n| 18:00, five seconds later | 86400 | 203.0.113.80 |\n\nAll these numbers come from a real resolver, except the one for 19:00, which we calculated. We set the clock of the containers forward, so the test did not need a day.\n\nA smaller number does not help after the move. We tried it: we wrote 60 into the record at the name server. The resolver of the mobile network continued to count from 26,993. It reads the new number only with the next answer.\n\nWho can empty a cache?\n\n- The owner of the resolver. Sam did it in the office with `unbound-control flush www.bookshop.example`.\n- You, on your own computer. A restart of the browser or of the computer is the simple way.\n- Not you, in the network of a customer.\n\nA resolver also keeps the answer \"this name does not exist\". If you ask for a new name too early, you wait too. In our test, the name `new.bookshop.example` was at the name server, and the resolver still said `NXDOMAIN`. The zone file permits 60 seconds for this answer, and after 62 seconds the address came.",
+   "try": {
+    "title": "Move the shop, and lose an order",
+    "minutes": 6,
+    "steps": [
+     "Run the first two lines of the box. They change the record, and the name server reads it again.",
+     "Run the next two lines. Compare the answer for the laptop with the answer for the phone.",
+     "Run the command with `customer=Laura`. It sends an order from the phone.",
+     "Run the last two lines. They show the end of the two lists of orders."
+    ],
+    "expect": "The laptop gets 203.0.113.80, because nobody in the office asked before. The phone still gets 203.0.113.20. The answer is `Thank you. Your order is 3119.`, and this order is only in the list of `old`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cp steps/2-moved.zone dns/bookshop.zone\ndocker compose exec names nsd-control reload; sleep 1\ndocker compose exec laptop dig +noall +answer www.bookshop.example\ndocker compose exec phone dig +noall +answer www.bookshop.example\ndocker compose exec phone curl -s https://www.bookshop.example/orders \\\n    -d customer=Laura -d book=The_Blue_Harbour -d price=18.00\ndocker compose exec old tail -n 2 /data/orders.txt\ndocker compose exec new tail -n 2 /data/orders.txt"
+    }
+   },
+   "no_figure": "The film shows the line of time. Five times with their numbers are a table.",
+   "q": "How long can a resolver give an old answer?",
+   "next": "The address leads to a machine. Which program on it answers?",
+   "refs": [
+    {
+     "title": "dig: all options",
+     "url": "https://bind9.readthedocs.io/en/stable/manpages.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Unbound: the settings of the cache",
+     "url": "https://unbound.docs.nlnetlabs.nl/en/latest/manpages/unbound.conf.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The port",
+   "steps": [
+    13,
+    15
+   ],
+   "still": "15.96",
+   "body": "Test the port before you search in the app. `nc -zv` opens a connection and closes it again. It sends no data.\n\n```text\n$ docker compose exec phone nc -zv 203.0.113.80 443\nConnection to 203.0.113.80 443 port [tcp/https] succeeded!\n$ docker compose exec phone nc -zv 203.0.113.80 8080\nnc: connect to 203.0.113.80 port 8080 (tcp) failed: Connection refused\n$ docker compose exec phone nc -zv -w 3 203.0.113.80 5432\nnc: connect to 203.0.113.80 port 5432 (tcp) timed out: ...\n```\n\n- `-z` means: only test the connection.\n- `-v` means: say what happened.\n- `-w 3` means: wait three seconds at most. Without it, you can wait for more than one minute.\n\nA port is a number from 0 to 65535. These are the ones that you see most:\n\n| Port | Program |\n|---|---|\n| 22 | the login with SSH |\n| 53 | DNS |\n| 80 and 443 | web pages with HTTP and HTTPS |\n| 5432 | PostgreSQL, a database |\n| 6379 | Redis, a store in memory |\n\nA program can run and still refuse you. The shop itself listens on port 8000. From the phone, this port is refused. On the server, it is open. The command `ss -tln` on the server shows the reason. We left out some columns, and one line of Docker:\n\n```text\n$ docker compose exec new ss -tln\nState    Local Address:Port\nLISTEN         0.0.0.0:443\nLISTEN       127.0.0.1:8000\nLISTEN         0.0.0.0:5432\n```\n\n`127.0.0.1` always means \"this same machine\". So port 8000 takes connections only from programs on the server. `0.0.0.0` means \"each address of this machine\", so other computers can connect. Port 5432 listens for all, but the firewall throws the messages away.\n\nThis is a frequent fault with containers: an app listens on `127.0.0.1` in its container, and nobody outside gets an answer.",
+   "try": {
+    "title": "Test four ports",
+    "minutes": 4,
+    "steps": [
+     "Run the first three lines of the box, one after the other.",
+     "Say for each one: open, refused or no answer?",
+     "Run the last two lines. They test port 8000, one time from the phone and one time on the server itself."
+    ],
+    "expect": "443 is open, 8080 is refused at once, and 5432 gives no answer for three seconds. Port 8000 is refused for the phone and open on the server.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker compose exec phone nc -zv 203.0.113.80 443\ndocker compose exec phone nc -zv 203.0.113.80 8080\ndocker compose exec phone nc -zv -w 3 203.0.113.80 5432\ndocker compose exec phone nc -zv 203.0.113.80 8000\ndocker compose exec new nc -zv 127.0.0.1 8000"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the commands, a table and exceptions.",
+   "q": "The address leads to a machine. Which program on it answers?",
+   "next": "A connection fails. Which part is it?",
+   "refs": [
+    {
+     "title": "nc: the manual",
+     "url": "https://man.openbsd.org/nc.1",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Find the step that fails",
+   "steps": [
+    16,
+    17
+   ],
+   "still": "16.96",
+   "body": "Read the error before you change something. Each text names one part of the way:\n\n| Error of curl | The part | Look at |\n|---|---|---|\n| `Could not resolve host` (6) | look up | the letters of the name, the record, the resolver |\n| `Couldn't connect to server` (7) | connect: refused | does the program run, on which port, for which address? |\n| `Timeout was reached` (28) | connect: no answer | the address, the firewall, the network |\n| A page, but the wrong one | none of them | the address in the cache, and the server that answered |\n\nThe number is the exit code of curl. A script can read it. The refusal came after some milliseconds, and the timeout only after the three seconds that we permitted. So the time to the error is a clue too.\n\nIf a firewall answers with a refusal, you see `refused` and not a timeout. And if a server is off, a timeout can come. So the text shows you where to look first, and it is not a proof.\n\nDo these four tests in this order, and stop at the first one that fails:\n\n1. `dig +noall +answer NAME`: which address do I get, and how old is it?\n2. `dig @NAMESERVER +noall +answer NAME`: which address is in the record?\n3. `nc -zv ADDRESS PORT`: does a program listen there?\n4. `curl -I https://NAME`: does the page come, and from which server?\n\nIf the first two tests give different addresses, you found an old answer in a cache. No error message says this. Each part works, and this is why Laura saw a normal shop.\n\n`ping` is not in the list. Many firewalls stop it, so a server can be well and not answer to `ping`.",
+   "try": {
+    "title": "Make each error one time",
+    "minutes": 5,
+    "steps": [
+     "Run the first line of the box. The name has only two letters `w`.",
+     "Run the second line. It shows how DNS says that a name does not exist.",
+     "Run the last two lines. They connect to a port with no program, and to a port behind the firewall.",
+     "Write the exit code and the part of the way for each error of curl."
+    ],
+    "expect": "`curl: (6) Could not resolve host`, then `status: NXDOMAIN`, then `curl: (7) Failed to connect`, and after three seconds `curl: (28)` with `Timeout was reached`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker compose exec phone curl -sSI https://ww.bookshop.example\ndocker compose exec phone dig ww.bookshop.example | grep status\ndocker compose exec phone curl -sSI https://www.bookshop.example:8080\ndocker compose exec phone curl -sSI --connect-timeout 3 https://203.0.113.80:5432"
+    }
+   },
+   "no_figure": "Four errors with the same three properties are a table.",
+   "q": "A connection fails. Which part is it?",
+   "next": "How do you move a shop, and lose no order?",
+   "refs": [
+    {
+     "title": "curl: the exit codes",
+     "url": "https://curl.se/docs/manpage.html#EXIT",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A move with no lost order",
+   "steps": [
+    18,
+    20
+   ],
+   "still": "20.96",
+   "body": "Let the old server send all requests on, before you change the record. These are the complete settings for nginx on the old server:\n\n```nginx send-on.conf:8\nserver {\n    listen 443 ssl;\n    server_name www.bookshop.example;\n    ssl_certificate     /etc/ssl/shop.crt;\n    ssl_certificate_key /etc/ssl/private/shop.key;\n\n    location / {\n        proxy_pass https://203.0.113.80:443;\n        proxy_set_header Host $host;\n        proxy_ssl_server_name on;\n        proxy_ssl_name $host;\n        proxy_ssl_verify on;\n        proxy_ssl_trusted_certificate /etc/ssl/shop.crt;\n    }\n}\n```\n\n- `proxy_pass` has the address of the new server, and not its name. With the name, the old server can get its own address and ask itself.\n- `Host` gives the new server the name that the customer used.\n- The four lines with `proxy_ssl` check that the new server is the correct one. The lesson [HTTPS and the server in front](#d11) explains a certificate.\n\nThis is the full plan for a move. In the example, the old time to live is one day:\n\n| When | What you do | Why |\n|---|---|---|\n| One day before, or earlier | Set the time to live to 60 | The resolvers learn the short time only with their next answer |\n| Before the move | Test the new server with `curl --resolve` | You see the page before a customer does |\n| The move, 1 | Stop new orders for some minutes, and copy the data | Then only one list of orders grows |\n| The move, 2 | The old server sends all on | Old addresses lose no order |\n| The move, 3 | Change the record | New customers go to the new server |\n| After the move | Read the log of the old server. If it stays empty for some days, stop the server | Some programs keep an address for longer |\n| At the end | Set the time to live back to a higher number | The name server gets fewer questions |\n\nHow fast is the short time? We changed the record directly after the resolver asked, so this is the slowest case. The new address came after 61, 61 and 62 seconds in three runs.\n\n`curl --resolve` gives curl an address for one name and one port. Then curl does not ask DNS:\n\n```text\n$ docker compose exec phone curl -sI \\\n    --resolve www.bookshop.example:443:203.0.113.80 \\\n    https://www.bookshop.example | grep X-Served\nX-Served-By: new\n```",
+   "try": {
+    "title": "Let the old server send all on",
+    "minutes": 6,
+    "steps": [
+     "Run the first three lines of the box. They give nginx on the old server its new settings.",
+     "Run the next two lines. The address is the old one, and the server is the new one.",
+     "Send the order of Rita from the phone, and look into the list of the new server.",
+     "Run the last line. It writes the lost order of Laura into the new list, with no second payment."
+    ],
+    "expect": "The phone still gets 203.0.113.20, and the header says `X-Served-By: new`. The order of Rita has the number 3119 on the new server. The order of Laura gets the number 3120.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cp steps/send-on.conf old/site.conf\ndocker compose exec old nginx -t\ndocker compose exec old nginx -s reload; sleep 1\ndocker compose exec phone dig +noall +answer www.bookshop.example\ndocker compose exec phone curl -sI https://www.bookshop.example | grep X-Served\ndocker compose exec phone curl -s https://www.bookshop.example/orders \\\n    -d customer=Rita -d book=A_Garden_in_May -d price=15.50\ndocker compose exec new tail -n 2 /data/orders.txt\ndocker compose exec new python3 shop.py add 08:10 Laura The_Blue_Harbour 18.00"
+    }
+   },
+   "no_figure": "The film shows the plan on a line of time. The page has it as a table that you can use at work.",
+   "q": "How do you move a shop, and lose no order?",
+   "next": "Do you need this plan for each change?",
+   "refs": [
+    {
+     "title": "nginx: the proxy module",
+     "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When, dos and don’ts",
+   "steps": [
+    21,
+    23
+   ],
+   "still": "21.96",
+   "body": "Use the smallest plan that loses no data.\n\n| Your change | The plan |\n|---|---|\n| A new version of the program, the same address | Do not touch DNS |\n| A new server behind a load balancer | Change the list of the load balancer. The name stays |\n| A page that only shows text, on a new address | Change the record, and let the two servers run for one time to live |\n| An app that writes data, on a new address | The full plan of the part before |\n\nWhich time to live is good? These are values that we use as a start, not rules:\n\n| Case | Seconds | Reason |\n|---|---|---|\n| A name that seldom changes | 3600 to 86400 | few questions, and a copy in the cache helps when the name server is off |\n| The days before a move | 60 | a change comes to the customers in about one minute |\n\nAsk for the number of your own app now, not on the day of the move. This is a real answer for Wikipedia. The first command finds the name servers, and the second one asks one of them:\n\n```text\n$ dig +short NS wikipedia.org\nns0.wikimedia.org.\nns1.wikimedia.org.\nns2.wikimedia.org.\n$ dig @ns0.wikimedia.org +noall +answer www.wikipedia.org\nwww.wikipedia.org.   86400   IN   CNAME   dyna.wikimedia.org.\n```\n\nThe answer from the name server always has the full number. Your resolver shows the seconds that are left. On the test Mac, it showed 12891 for this name, and four seconds later 12887.\n\nNot each resolver shows the true rest. For `example.com`, the network of the test Mac gave 30 two times, again with four seconds between the questions. So take the full number from the name server.",
+   "try": {
+    "title": "Find the time to live of a real name",
+    "minutes": 3,
+    "steps": [
+     "Run the three lines of the box on your own computer.",
+     "Compare the number of the name server with the number of your resolver.",
+     "Do the same for your own app. Take one of its name servers for the second line."
+    ],
+    "expect": "Three name servers, then one line with 86400, then one or more lines with a smaller number. The numbers can change, because this is a real site. If `dig` is not on your computer, put `docker compose exec phone` before each line.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "dig +short NS wikipedia.org\ndig @ns0.wikimedia.org +noall +answer www.wikipedia.org\ndig +noall +answer www.wikipedia.org"
+    }
+   },
+   "no_figure": "Four cases with one answer each are a table.",
+   "q": "Do you need this plan for each change?",
+   "next": "The phone found the correct server. How does it know that this server is no thief? The lesson [HTTPS and the server in front](#d11) shows it.",
+   "refs": [
+    {
+     "title": "Cloudflare: DNS records",
+     "url": "https://www.cloudflare.com/learning/dns/dns-records/",
+     "kind": "read"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 1,
+ "analogy": "The film compares the move of the shop with a move to a new flat. DNS is the address book of the town, and the cache is the note of a friend. The time to live is the time that she can use this note. The port is the number of the door in the house. The post that brings old letters to the new house is the old server that sends requests on. This picture stops at one place: you can call a friend, but nobody can call the cache of a network.",
+ "in_your_world": "You meet a record in the settings of a cloud or of the company where you bought your name. You meet an address and a port in each settings file, for example `DB_HOST` and `DB_PORT`. In the log of an app, look for `could not resolve`, `refused` and `timed out`: these words tell you which team to ask. In a review of a move, ask one question: what does the old server do after the change?",
+ "mistake": "The usual mistake is to change the record and to stop the old server in the same minute. Then each customer with an old answer gets an error for up to one day. The opposite is worse: the old server continues to take orders, and nobody sees them. Let the old server send all requests on until its log stays empty.",
+ "compare": {
+  "title": "What can the old server do after the move?",
+  "head": [
+   "Question",
+   "It works as before",
+   "It is off",
+   "It sends all on"
+  ],
+  "rows": [
+   [
+    "What does a customer with the old address see?",
+    "A normal shop",
+    "An error",
+    "A normal shop"
+   ],
+   [
+    "Where does the order go?",
+    "Into the old list",
+    "Nowhere",
+    "Into the new list"
+   ],
+   [
+    "Who sees a problem?",
+    "Nobody",
+    "The customer, at once",
+    "There is no problem"
+   ]
+  ],
+  "note": "We ran the first case and the third case in the lab. For the second case, a server that is off gives no answer, or a refusal when only the program stopped."
+ },
+ "worked": {
+  "title": "Be the cache for one minute",
+  "steps": [
+   {
+    "say": "You are the resolver of the mobile network. It is 18:00, and your cache is empty. A phone asks for `www.bookshop.example`."
+   },
+   {
+    "say": "You ask the name server and get one line. You write down the end of its life: 18:00 plus 86,400 seconds is 18:00 tomorrow.",
+    "code": "www.bookshop.example.   86400   IN   A   203.0.113.20",
+    "lang": "text"
+   },
+   {
+    "say": "At 19:00, the record changes. Nobody tells you."
+   },
+   {
+    "say": "At 08:10, the phone of Laura asks. 14 hours and 10 minutes are gone. This is 51,000 seconds. You have 86,400 - 51,000 = 35,400 seconds left."
+   },
+   {
+    "say": "35,400 is more than zero, so you do not ask the name server. You give the old address, and the number 35400.",
+    "code": "www.bookshop.example.   35400   IN   A   203.0.113.20",
+    "lang": "text"
+   },
+   {
+    "say": "At 18:00, your number is zero. The next question goes to the name server, and you get 203.0.113.80."
+   }
+  ]
+ },
+ "lab": {
+  "title": "The next move, in the correct order",
+  "minutes": 15,
+  "files": [
+   "labs/shop-move/compose.yaml",
+   "labs/shop-move/shop.py"
+  ],
+  "run": "cp steps/3-short-time.zone dns/bookshop.zone && cp steps/shop.conf old/site.conf && docker compose up -d --force-recreate",
+  "steps": [
+   "Run the command above. All computers start again, with empty caches. The record has the old address and a time to live of 60.",
+   "Test the new server from `phone` with `curl -sI --resolve`, before any name leads to it.",
+   "Let the old server send all on: copy `steps/send-on.conf` to `old/site.conf`, and do a reload of nginx on `old`.",
+   "Ask for the address from `phone`. Then copy `steps/4-short-time-moved.zone` to `dns/bookshop.zone`, and reload the name server.",
+   "Send an order from `phone` at once. Then ask for the address each ten seconds, and write how long the old one lives. Compare the two lists of orders."
+  ],
+  "hints": [
+   "The box of the part \"A move with no lost order\" has the commands for nginx. The box of the part \"How long the old address lives\" has the command for the name server.",
+   "This loop asks eight times: `for i in 1 2 3 4 5 6 7 8; do docker compose exec phone dig +noall +answer www.bookshop.example; sleep 10; done`.",
+   "If no answer comes from the name server, look at `docker compose logs names`."
+  ],
+  "done_when": "The new address comes after about 60 seconds or less. The list of `old` still ends with order 3118, and your order is in the list of `new`."
+ },
+ "drill": {
+  "title": "Three tests from memory",
+  "minutes": 4,
+  "prompt": "Close this page. A page at `www.bookshop.example` does not open. Write three commands: one for the name, one for the port 443 of 203.0.113.80, and one for the page. Then compare.",
+  "answer": {
+   "lang": "bash",
+   "src": "dig +noall +answer www.bookshop.example\nnc -zv 203.0.113.80 443\ncurl -I https://www.bookshop.example"
+  }
+ },
+ "recap": [
+  "If a customer sees a different shop, ask which address this customer got and which server answered.",
+  "DNS gives an address for a name, and a resolver keeps the answer in its cache.",
+  "An old answer can live for one full time to live after a change.",
+  "The address finds the machine, the port finds the program, and each error names the part that failed.",
+  "Make the time short, wait one old time, let the old server send all on, and then change the record.",
+  "If the address stays the same, do not touch DNS."
+ ],
+ "quiz": [
+  {
+   "q": "`dig` at your desk gives the new address. A customer still sees the old shop. The time to live is one hour, and you changed the record 20 minutes ago. What is the best answer?",
+   "options": [
+    "The record is wrong, so write it again",
+    "The resolver of the customer still has the old answer, for 40 minutes at most",
+    "The phone of the customer has a defect",
+    "The new server refuses the customer"
+   ],
+   "answer": 1,
+   "why": "Your resolver and the resolver of the customer have different caches. The last possible question with the old answer was 20 minutes ago, so the old answer ends in 40 minutes at the latest."
+  },
+  {
+   "q": "`nc -zv 203.0.113.80 443` says `Connection refused`, at once. Where do you look first?",
+   "options": [
+    "At the record in DNS",
+    "At the cache of the resolver",
+    "At the cable of the server",
+    "At the program that must listen on port 443"
+   ],
+   "answer": 3,
+   "why": "You used an address, so DNS had no part in it. A fast refusal came back, so the machine is there. Most of the time, no program listens on this port, or it listens only for its own machine."
+  },
+  {
+   "q": "Your record has a time to live of one day. You want to move tomorrow at 19:00. When do you set it to 60 seconds?",
+   "options": [
+    "Today, before 19:00",
+    "Tomorrow at 18:59",
+    "Directly after the move",
+    "Never, because the move does this alone"
+   ],
+   "answer": 0,
+   "why": "A resolver that asks one second before your change keeps the old answer, with the long time, for one full day. So the short time must be there one old time to live before the move."
+  },
+  {
+   "q": "An app runs in a container and listens on `127.0.0.1:8000`. From outside, the port does not work. What do you change?",
+   "options": [
+    "The name of the app in DNS",
+    "The time to live of its record",
+    "The address on which it listens, to `0.0.0.0`",
+    "The number of the port, to 443"
+   ],
+   "answer": 2,
+   "why": "`127.0.0.1` takes connections only from the same machine, and a container counts as a machine of its own. `0.0.0.0` means each address of the container. The number of the port is not the problem."
+  },
+  {
+   "q": "`dig +noall +answer new.bookshop.example | wc -l` prints 0. What does this tell you?",
+   "from": "d05",
+   "options": [
+    "The pipe is broken",
+    "The resolver found no address for this name",
+    "The server has zero open ports",
+    "The time to live is zero"
+   ],
+   "answer": 1,
+   "why": "`wc -l` counts the lines that come through the pipe. The two options of `dig` print only the lines of the answer. Zero lines mean that there is no answer for this name."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Server",
+   "plain": "A computer that waits for questions and answers them. The program that does this has the same name."
+  },
+  {
+   "term": "IP address",
+   "plain": "The number of a machine on a network, for example 203.0.113.80."
+  },
+  {
+   "term": "DNS",
+   "plain": "The address book of the internet. It gives you an address for a name."
+  },
+  {
+   "term": "Record",
+   "plain": "One line at the name server: a name, a time to live, a type and the answer."
+  },
+  {
+   "term": "Resolver",
+   "plain": "A helper in your network. It asks the name servers for you, and keeps the answers."
+  },
+  {
+   "term": "Cache",
+   "plain": "A store of answers, so that nobody must ask again."
+  },
+  {
+   "term": "Time to live",
+   "plain": "The number of seconds that a resolver can keep an answer. Its short name is TTL."
+  },
+  {
+   "term": "Port",
+   "plain": "A number from 0 to 65535 that leads to one program on a machine."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "dig +noall +answer www.bookshop.example",
+   "what": "Show the address that your resolver gives, and the seconds that are left."
+  },
+  {
+   "cmd": "dig @203.0.113.10 +noall +answer www.bookshop.example",
+   "what": "Ask one name server directly, with no cache."
+  },
+  {
+   "cmd": "dig +short NS wikipedia.org",
+   "what": "Show the name servers of a name."
+  },
+  {
+   "cmd": "nc -zv 203.0.113.80 443",
+   "what": "Test if a program listens on this port."
+  },
+  {
+   "cmd": "curl -I --resolve NAME:443:ADDRESS https://NAME",
+   "what": "Ask one server for the page, before its name leads there."
+  },
+  {
+   "cmd": "ss -tln",
+   "what": "On a Linux server: show which ports have a program that listens."
+  },
+  {
+   "cmd": "docker compose down --rmi local",
+   "what": "Stop the lab, and remove its containers and its image."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate says: \"I changed the record yesterday evening, and I see the new server. So the move is done, and we can remove the old one.\" Explain what is missing.",
+  "answer": "You see the answer of your own resolver. Other networks have other caches, and an old answer lives for up to one full time to live after the change. Some programs keep an address for longer. First the old server must send all requests on. When its log stays empty, we can remove it."
+ },
+ "interview": [
+  {
+   "q": "What happens between the name in the browser and an open connection?",
+   "a": "The browser and the system look into their own caches and into the hosts file. Then they ask the resolver of the network. If the resolver has no answer, it asks a root server. Then it asks the servers for the ending of the name, and then the name server of the owner. The answer has an address and a time to live. With this address and the port, 443 for HTTPS, the browser opens a TCP connection."
+  },
+  {
+   "q": "What is the difference between `connection refused` and a timeout?",
+   "a": "With refused, an answer came back: the machine is there, but no program listens on this port, or a firewall refuses. It is fast. With a timeout, no answer came: a firewall drops the packets, the address is wrong, or the machine is off. So I look at the program first for refused, and at the address and the firewall for a timeout."
+  },
+  {
+   "q": "How do you move a service to a new address with no lost data?",
+   "a": "I set the time to live to 60 seconds at least one old time to live before the move. I test the new server with `curl --resolve`. At the move, I copy the data, let the old server send all requests on, and change the record. I stop the old server when its log stays empty, and then I set the time to live back."
+  },
+  {
+   "q": "Why is the word \"propagation\" for a DNS change not exact?",
+   "a": "Nothing travels to the resolvers. The new record is at the name server at once. Each resolver keeps its old answer until the time to live is over, and then it asks again. So I can calculate the latest time, and I can make it short before the change."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "Who keeps an address for longer than the time to live?\n\n- A program that asks only one time. Many programs look up a name at their start. Then they keep the address until they stop. nginx does this with a name in `proxy_pass` that has no variable.\n- A program with its own cache. Java keeps an address for 30 seconds, says its documentation. The setting is `networkaddress.cache.ttl`. A value of -1 keeps it for all time.\n- An open connection. An app with a pool of connections to a database asks DNS only for a new connection. The old connections stay at the old server until somebody closes them.\n- A resolver with its own rules. Unbound can give an old answer when the name server does not answer (`serve-expired`). This is off at the start. It also keeps no answer for longer than one day (`cache-max-ttl`), also when the record says one week.\n\nSo the log of the old server is the only proof that nobody uses the old address.\n\nThe first standard for DNS already had the plan of this lesson. RFC 1034 from 1987 says that you can make the time shorter before a change that you expect, and set it back after the change.\n\nDNS uses port 53. Most questions go with UDP: one small message goes out, and one comes back, with no connection. `nc -zv` tests TCP, which first makes a connection. So for a name server, use `dig` as the test, and not `nc`."
+ },
+ "sources": [
+  {
+   "title": "RFC 1034: names, caches and the time to live",
+   "url": "https://www.rfc-editor.org/rfc/rfc1034.html"
+  },
+  {
+   "title": "BIND 9: the manual of dig",
+   "url": "https://bind9.readthedocs.io/en/stable/manpages.html"
+  },
+  {
+   "title": "Unbound: the settings file",
+   "url": "https://unbound.docs.nlnetlabs.nl/en/latest/manpages/unbound.conf.html"
+  },
+  {
+   "title": "Oracle: Java networking, the cache for addresses",
+   "url": "https://docs.oracle.com/en/java/javase/25/core/java-networking.html"
+  },
+  {
+   "title": "nginx: the proxy module",
+   "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. Laura with her phone is in the middle. The resolver with its cache and the name server with the record are at the left. The old server and the new server are at the right. Sam with his laptop is below.",
+  "legend": [
+   [
+    "a question",
+    "req"
+   ],
+   [
+    "an address",
+    "mine"
+   ],
+   [
+    "an order",
+    "msg"
+   ],
+   [
+    "an answer",
+    "back"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -325,
+    -145,
+    650,
+    375
+   ],
+   "phone": [
+    -183,
+    -224,
+    380,
+    548
+   ]
+  },
+  "slots": {
+   "names": {
+    "wide": [
+     -252,
+     88
+    ],
+    "phone": [
+     -70,
+     -206
+    ]
+   },
+   "res": {
+    "wide": [
+     -126,
+     25
+    ],
+    "phone": [
+     70,
+     -134
+    ]
+   },
+   "laura": {
+    "wide": [
+     0,
+     -72
+    ],
+    "phone": [
+     -70,
+     79
+    ]
+   },
+   "old": {
+    "wide": [
+     126,
+     12
+    ],
+    "phone": [
+     84,
+     145
+    ]
+   },
+   "new": {
+    "wide": [
+     252,
+     75
+    ],
+    "phone": [
+     -70,
+     222
+    ]
+   },
+   "sam": {
+    "wide": [
+     0,
+     208
+    ],
+    "phone": [
+     84,
+     306
+    ]
+   }
+  },
+  "things": {
+   "names": {
+    "kind": "Form",
+    "at": [
+     -9,
+     -9
+    ],
+    "phone": [
+     -13,
+     8
+    ],
+    "name": "Name server",
+    "opts": {
+     "scale": 1.35,
+     "rows": [
+      {},
+      {}
+     ]
+    }
+   },
+   "res": {
+    "kind": "Form",
+    "at": [
+     -9,
+     0
+    ],
+    "phone": [
+     -3,
+     8
+    ],
+    "name": "Resolver",
+    "opts": {
+     "scale": 1.35,
+     "rows": [
+      {},
+      {}
+     ]
+    }
+   },
+   "laura": {
+    "kind": "Person",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     -3,
+     -2
+    ],
+    "name": "Laura",
+    "opts": {
+     "role": "customer",
+     "cut": "bob",
+     "hair": "#5A4A44",
+     "shirt": "#3C4668",
+     "wears": "cardigan",
+     "skin": "mid",
+     "face": "right",
+     "hold": "phone"
+    }
+   },
+   "old": {
+    "kind": "Server",
+    "at": [
+     0,
+     9
+    ],
+    "phone": [
+     8,
+     -2
+    ],
+    "name": "Old server",
+    "opts": {
+     "units": 2
+    }
+   },
+   "new": {
+    "kind": "Server",
+    "at": [
+     9,
+     9
+    ],
+    "phone": [
+     8,
+     -13
+    ],
+    "name": "New server",
+    "opts": {
+     "units": 2
+    }
+   },
+   "sam": {
+    "kind": "Person",
+    "at": [
+     9,
+     -9
+    ],
+    "phone": [
+     19,
+     -13
+    ],
+    "name": "Sam",
+    "opts": {
+     "role": "engineer",
+     "cut": "short",
+     "hair": "#4A3325",
+     "shirt": "#6F8F6B",
+     "wears": "jumper",
+     "skin": "light",
+     "face": "right",
+     "hold": "laptop",
+     "beard": true
+    }
+   }
+  },
+  "links": {
+   "ask": [
+    "laura",
+    "res",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "up": [
+    "res",
+    "names",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "old": [
+    "laura",
+    "old",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "on": [
+    "old",
+    "new",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "sam": [
+    "sam",
+    "new",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "The order that nobody sees",
+    "show": [
+     "names",
+     "res",
+     "laura",
+     "old",
+     "new",
+     "sam"
+    ],
+    "set": {
+     "names": {
+      "rows": [
+       {
+        "label": ".80",
+        "mark": "ok"
+       },
+       {
+        "label": "86400"
+       }
+      ]
+     },
+     "res": {
+      "rows": [
+       {
+        "label": ".20",
+        "mark": "bad"
+       },
+       {
+        "label": "35400"
+       }
+      ]
+     }
+    },
+    "links": {
+     "ask": "hide",
+     "on": "hide",
+     "up": "hide"
+    },
+    "beats": [
+     {
+      "say": "Laura opens the shop on her phone, and she gets the old server.",
+      "mark": [
+       "laura"
+      ],
+      "move": [
+       [
+        "old",
+        "req"
+       ],
+       [
+        "old",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "old",
+        "203.0.113.20",
+        "sand"
+       ]
+      ],
+      "links": {
+       "old": "solid",
+       "sam": "dashed"
+      }
+     },
+     {
+      "say": "She pays for a book, and the old server writes order 3120 into its list.",
+      "voice": "She pays for a book, and the old server writes order thirty-one twenty into its list.",
+      "mark": [
+       "old"
+      ],
+      "move": [
+       [
+        "old",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "old",
+        "order 3120 is here",
+        "danger"
+       ]
+      ],
+      "links": {
+       "old": "solid",
+       "sam": "dashed"
+      }
+     },
+     {
+      "say": "Sam opens the same name in the office, and he gets the new server.",
+      "mark": [
+       "sam"
+      ],
+      "move": [
+       [
+        "sam",
+        "req"
+       ],
+       [
+        "sam",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "new",
+        "203.0.113.80",
+        "mint"
+       ]
+      ],
+      "links": {
+       "old": "dashed",
+       "sam": "solid"
+      }
+     },
+     {
+      "say": "On the new server, no order of Laura is in the list.",
+      "mark": [
+       "new"
+      ],
+      "notes": [
+       [
+        "new",
+        "no order of Laura",
+        "danger"
+       ]
+      ],
+      "links": {
+       "old": "dashed",
+       "sam": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "Your own test shows only what your own network gets."
+    ],
+    "part": 0
+   },
+   {
+    "title": "A name becomes an address",
+    "show": [
+     "names",
+     "res",
+     "laura",
+     "old",
+     "new",
+     "sam"
+    ],
+    "set": {
+     "names": {
+      "rows": [
+       {
+        "label": ".20",
+        "mark": "ok"
+       },
+       {
+        "label": "86400"
+       }
+      ]
+     },
+     "res": {
+      "rows": [
+       {},
+       {}
+      ]
+     }
+    },
+    "links": {
+     "sam": "hide",
+     "on": "hide"
+    },
+    "beats": [
+     {
+      "say": "The phone of Laura asks the resolver for the address of the shop.",
+      "mark": [
+       "laura"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "laura",
+        "where is the shop?",
+        "sand"
+       ]
+      ],
+      "links": {
+       "ask": "solid",
+       "up": "dashed",
+       "old": "dashed"
+      }
+     },
+     {
+      "say": "Its cache is empty, so the resolver asks the name server of the shop.",
+      "mark": [
+       "res"
+      ],
+      "move": [
+       [
+        "up",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "res",
+        "nothing here",
+        "sand"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "up": "solid",
+       "old": "dashed"
+      }
+     },
+     {
+      "say": "The name server gives the record, and the resolver keeps a copy of it.",
+      "mark": [
+       "names"
+      ],
+      "move": [
+       [
+        "up",
+        "mine",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "names",
+        "the record",
+        "violet"
+       ],
+       [
+        "res",
+        "a copy in the cache",
+        "mint"
+       ]
+      ],
+      "set": {
+       "res": {
+        "rows": [
+         {
+          "label": ".20",
+          "mark": "ok"
+         },
+         {
+          "label": "86400"
+         }
+        ]
+       }
+      },
+      "links": {
+       "ask": "dashed",
+       "up": "solid",
+       "old": "dashed"
+      }
+     },
+     {
+      "say": "The phone gets the address, and only now it connects to the server.",
+      "mark": [
+       "laura"
+      ],
+      "move": [
+       [
+        "ask",
+        "mine",
+        0,
+        "back"
+       ],
+       [
+        "old",
+        "req",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "laura",
+        "now it has the address",
+        "mint"
+       ]
+      ],
+      "links": {
+       "ask": "solid",
+       "up": "dashed",
+       "old": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The next phone gets its answer from the cache, and not from the name server."
+    ],
+    "part": 1
+   },
+   {
+    "title": "How long the old address lives",
+    "show": [
+     "names",
+     "res",
+     "laura",
+     "old",
+     "new",
+     "sam"
+    ],
+    "set": {
+     "names": {
+      "rows": [
+       {
+        "label": ".20",
+        "mark": "ok"
+       },
+       {
+        "label": "86400"
+       }
+      ]
+     },
+     "res": {
+      "rows": [
+       {
+        "label": ".20",
+        "mark": "bad"
+       },
+       {
+        "label": "82800"
+       }
+      ]
+     }
+    },
+    "links": {
+     "sam": "hide",
+     "on": "hide",
+     "old": "hide"
+    },
+    "beats": [
+     {
+      "say": "At 19:00, Sam writes the new address into the record.",
+      "voice": "At seven in the evening, Sam writes the new address into the record.",
+      "mark": [
+       "names"
+      ],
+      "notes": [
+       [
+        "names",
+        "changed at 19:00",
+        "mint"
+       ]
+      ],
+      "set": {
+       "names": {
+        "rows": [
+         {
+          "label": ".80",
+          "mark": "ok"
+         },
+         {
+          "label": "86400"
+         }
+        ]
+       }
+      },
+      "links": {
+       "ask": "dashed",
+       "up": "dashed"
+      }
+     },
+     {
+      "say": "The resolver does not hear of it, because it asked at 18:00.",
+      "voice": "The resolver does not hear of it, because it asked at six.",
+      "mark": [
+       "res"
+      ],
+      "notes": [
+       [
+        "res",
+        "asked at 18:00",
+        "sand"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "up": "dashed"
+      }
+     },
+     {
+      "say": "At 08:10, it still has the old address, with 35,400 seconds left.",
+      "voice": "At ten past eight, it still has the old address, with thirty-five thousand four hundred seconds left.",
+      "mark": [
+       "res"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ],
+       [
+        "ask",
+        "mine",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "res",
+        "35,400 seconds left",
+        "danger"
+       ]
+      ],
+      "set": {
+       "res": {
+        "rows": [
+         {
+          "label": ".20",
+          "mark": "bad"
+         },
+         {
+          "label": "35400"
+         }
+        ]
+       }
+      },
+      "links": {
+       "ask": "solid",
+       "up": "dashed"
+      }
+     },
+     {
+      "say": "At 18:00, the time is over, so the resolver asks again.",
+      "voice": "At six in the evening, the time is over, so the resolver asks again.",
+      "mark": [
+       "res"
+      ],
+      "move": [
+       [
+        "up",
+        "req"
+       ],
+       [
+        "up",
+        "mine",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "res",
+        "the new address",
+        "mint"
+       ]
+      ],
+      "set": {
+       "res": {
+        "rows": [
+         {
+          "label": ".80",
+          "mark": "ok"
+         },
+         {
+          "label": "86400"
+         }
+        ]
+       }
+      },
+      "links": {
+       "ask": "dashed",
+       "up": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "An old answer can live for one full time to live after the change."
+    ],
+    "part": 2
+   },
+   {
+    "title": "The port",
+    "show": [
+     "names",
+     "res",
+     "laura",
+     "old",
+     "new",
+     "sam"
+    ],
+    "set": {
+     "names": {
+      "rows": [
+       {
+        "label": ".80",
+        "mark": "ok"
+       },
+       {
+        "label": "86400"
+       }
+      ]
+     },
+     "res": {
+      "rows": [
+       {
+        "label": ".20",
+        "mark": "bad"
+       },
+       {
+        "label": "28800"
+       }
+      ]
+     }
+    },
+    "links": {
+     "ask": "hide",
+     "sam": "hide",
+     "old": "hide",
+     "up": "hide"
+    },
+    "beats": [
+     {
+      "say": "Sam wants the old server to reach the shop on the new one.",
+      "mark": [
+       "old"
+      ],
+      "move": [
+       [
+        "on",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "old",
+        "from here",
+        "sand"
+       ]
+      ],
+      "links": {
+       "on": "solid"
+      }
+     },
+     {
+      "say": "Port 443 is open, because the shop listens there.",
+      "voice": "Port four hundred and forty-three is open, because the shop listens there.",
+      "mark": [
+       "new"
+      ],
+      "move": [
+       [
+        "on",
+        "req"
+       ],
+       [
+        "on",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "new",
+        "443: open",
+        "mint"
+       ]
+      ],
+      "links": {
+       "on": "solid"
+      }
+     },
+     {
+      "say": "Port 8080 has no program, so a refusal comes back at once.",
+      "voice": "Port eighty eighty has no program, so a refusal comes back at once.",
+      "mark": [
+       "new"
+      ],
+      "move": [
+       [
+        "on",
+        "req"
+       ],
+       [
+        "on",
+        "back",
+        700,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "new",
+        "8080: refused",
+        "danger"
+       ]
+      ],
+      "links": {
+       "on": "solid"
+      }
+     },
+     {
+      "say": "Port 5432 is behind a firewall, so no answer comes at all.",
+      "voice": "Port fifty-four thirty-two is behind a firewall, so no answer comes at all.",
+      "mark": [
+       "new"
+      ],
+      "move": [
+       [
+        "on",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "new",
+        "5432: no answer",
+        "danger"
+       ]
+      ],
+      "links": {
+       "on": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "Refused is a fast no. A timeout is silence."
+    ],
+    "part": 3
+   },
+   {
+    "title": "Find the step that fails",
+    "show": [
+     "names",
+     "res",
+     "laura",
+     "old",
+     "new",
+     "sam"
+    ],
+    "set": {
+     "names": {
+      "rows": [
+       {
+        "label": ".80",
+        "mark": "ok"
+       },
+       {
+        "label": "86400"
+       }
+      ]
+     },
+     "res": {
+      "rows": [
+       {
+        "label": ".20",
+        "mark": "bad"
+       },
+       {
+        "label": "28800"
+       }
+      ]
+     }
+    },
+    "links": {
+     "sam": "hide",
+     "on": "hide"
+    },
+    "beats": [
+     {
+      "say": "First test the name: which address comes, and how old is it?",
+      "mark": [
+       "res"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ],
+       [
+        "ask",
+        "mine",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "res",
+        "1. the name",
+        "violet"
+       ]
+      ],
+      "links": {
+       "ask": "solid",
+       "up": "dashed",
+       "old": "dashed"
+      }
+     },
+     {
+      "say": "Then test the port at this address: open, refused, or no answer?",
+      "mark": [
+       "old"
+      ],
+      "move": [
+       [
+        "old",
+        "req"
+       ],
+       [
+        "old",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "old",
+        "2. address and port",
+        "violet"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "up": "dashed",
+       "old": "solid"
+      }
+     },
+     {
+      "say": "Then ask for the page, and read which server gave it.",
+      "mark": [
+       "laura"
+      ],
+      "move": [
+       [
+        "old",
+        "req"
+       ],
+       [
+        "old",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "laura",
+        "3. the page",
+        "violet"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "up": "dashed",
+       "old": "solid"
+      }
+     },
+     {
+      "say": "For Laura all three work, but the address in the cache is old.",
+      "mark": [
+       "res"
+      ],
+      "notes": [
+       [
+        "res",
+        "old, and no error",
+        "danger"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "up": "dashed",
+       "old": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Stop at the first test that fails. The error names the part."
+    ],
+    "part": 4
+   },
+   {
+    "title": "A move with no lost order",
+    "show": [
+     "names",
+     "res",
+     "laura",
+     "old",
+     "new",
+     "sam"
+    ],
+    "set": {
+     "names": {
+      "rows": [
+       {
+        "label": ".80",
+        "mark": "ok"
+       },
+       {
+        "label": "86400"
+       }
+      ]
+     },
+     "res": {
+      "rows": [
+       {
+        "label": ".20",
+        "mark": "bad"
+       },
+       {
+        "label": "27000"
+       }
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Now the old server sends each request on to the new one.",
+      "mark": [
+       "old"
+      ],
+      "move": [
+       [
+        "on",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "old",
+        "sends all on",
+        "mint"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "up": "dashed",
+       "old": "dashed",
+       "on": "solid",
+       "sam": "dashed"
+      }
+     },
+     {
+      "say": "The phone of Laura still has the old address, but a new order arrives.",
+      "mark": [
+       "new"
+      ],
+      "move": [
+       [
+        "old",
+        "msg"
+       ],
+       [
+        "on",
+        "msg",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "new",
+        "the order is here",
+        "mint"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "up": "dashed",
+       "old": "solid",
+       "on": "solid",
+       "sam": "dashed"
+      }
+     },
+     {
+      "say": "Sam writes the order of Laura into the new list by hand.",
+      "mark": [
+       "sam"
+      ],
+      "move": [
+       [
+        "sam",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "no second payment",
+        "mint"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "up": "dashed",
+       "old": "dashed",
+       "on": "dashed",
+       "sam": "solid"
+      }
+     },
+     {
+      "say": "Before the next move, he makes the time to live short: 60 seconds.",
+      "voice": "Before the next move, he makes the time to live short: sixty seconds.",
+      "mark": [
+       "names"
+      ],
+      "notes": [
+       [
+        "names",
+        "60 seconds",
+        "mint"
+       ]
+      ],
+      "set": {
+       "names": {
+        "rows": [
+         {
+          "label": ".80",
+          "mark": "ok"
+         },
+         {
+          "label": "60"
+         }
+        ]
+       }
+      },
+      "links": {
+       "ask": "dashed",
+       "up": "dashed",
+       "old": "dashed",
+       "on": "dashed",
+       "sam": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Set the short time one old time to live before the move."
+    ],
+    "part": 5
+   },
+   {
+    "title": "When, dos and don’ts",
+    "show": [
+     "names",
+     "res",
+     "laura",
+     "old",
+     "new",
+     "sam"
+    ],
+    "set": {
+     "names": {
+      "rows": [
+       {
+        "label": ".80",
+        "mark": "ok"
+       },
+       {
+        "label": "60"
+       }
+      ]
+     },
+     "res": {
+      "rows": [
+       {
+        "label": ".80",
+        "mark": "ok"
+       },
+       {
+        "label": "60"
+       }
+      ]
+     }
+    },
+    "links": {
+     "sam": "hide",
+     "on": "hide"
+    },
+    "beats": [
+     {
+      "say": "With the short time, the cache of the resolver is never old for long.",
+      "mark": [
+       "res"
+      ],
+      "move": [
+       [
+        "up",
+        "req"
+       ],
+       [
+        "up",
+        "mine",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "res",
+        "60 seconds at most",
+        "mint"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "up": "solid",
+       "old": "dashed"
+      }
+     },
+     {
+      "say": "So the phone of Laura gets the new address, with no old answer between.",
+      "mark": [
+       "laura"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ],
+       [
+        "ask",
+        "mine",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "laura",
+        "the new address",
+        "mint"
+       ]
+      ],
+      "links": {
+       "ask": "solid",
+       "up": "dashed",
+       "old": "dashed"
+      }
+     },
+     {
+      "say": "When no request comes to the old server any more, Sam stops it.",
+      "mark": [
+       "old"
+      ],
+      "notes": [
+       [
+        "old",
+        "no request: stop",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "old"
+      ],
+      "links": {
+       "ask": "dashed",
+       "up": "dashed",
+       "old": "dashed"
+      }
+     },
+     {
+      "say": "If only the program changes, the address stays, and DNS stays too.",
+      "voice": "If only the program changes, the address stays, and D N S stays too.",
+      "mark": [
+       "new"
+      ],
+      "notes": [
+       [
+        "new",
+        "same address",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "old"
+      ],
+      "links": {
+       "ask": "dashed",
+       "up": "dashed",
+       "old": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Ask for the time to live of your own app today."
+    ],
+    "part": 6
+   }
+  ]
+ }
+}

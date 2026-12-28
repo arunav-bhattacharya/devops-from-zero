@@ -1,0 +1,47 @@
+
+## the task: step 1
+$ cp steps/3-short-time.zone dns/bookshop.zone && cp steps/shop.conf old/site.conf && docker compose up -d --force-recreate
+
+$ sleep 2
+
+
+## step 2
+$ docker compose exec phone curl -sI --resolve www.bookshop.example:443:203.0.113.80 https://www.bookshop.example
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Mon, 28 Dec 2026 07:20:52 GMT
+Content-Type: text/plain
+Content-Length: 9
+Connection: keep-alive
+X-Served-By: new
+
+## step 3
+$ cp steps/send-on.conf old/site.conf; docker compose exec old nginx -s reload; sleep 1
+2026/12/28 07:20:52 [notice] 23#23: signal process started
+
+## step 4
+$ docker compose exec phone dig +noall +answer www.bookshop.example
+www.bookshop.example.	60	IN	A	203.0.113.20
+$ cp steps/4-short-time-moved.zone dns/bookshop.zone; docker compose exec names nsd-control reload
+ok
+
+## step 5
+$ docker compose exec phone curl -s https://www.bookshop.example/orders -d customer=Laura -d book=The_Blue_Harbour -d price=18.00
+Thank you. Your order is 3119.
+$ for i in 1 2 3 4 5 6 7 8; do docker compose exec phone dig +noall +answer www.bookshop.example; sleep 10; done
+www.bookshop.example.	59	IN	A	203.0.113.20
+www.bookshop.example.	49	IN	A	203.0.113.20
+www.bookshop.example.	37	IN	A	203.0.113.20
+www.bookshop.example.	26	IN	A	203.0.113.20
+www.bookshop.example.	15	IN	A	203.0.113.20
+www.bookshop.example.	3	IN	A	203.0.113.20
+www.bookshop.example.	60	IN	A	203.0.113.80
+www.bookshop.example.	50	IN	A	203.0.113.80
+$ docker compose exec old tail -n 2 /data/orders.txt
+3117 18:22 Ivan   Maps_of_the_North   24.00
+3118 18:47 Clara  A_Garden_in_May     15.50
+$ docker compose exec new tail -n 2 /data/orders.txt
+3118 18:47 Clara  A_Garden_in_May     15.50
+3119 07:20 Laura  The_Blue_Harbour    18.00
+$ docker compose down
+

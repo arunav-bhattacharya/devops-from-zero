@@ -1,0 +1,56 @@
+name: shop-move
+
+# Each service is one computer. 203.0.113.0/24 is a range of addresses for examples (RFC 5737).
+x-computer: &computer
+  image: ${COMPOSE_PROJECT_NAME}:1
+  init: true
+
+services:
+  names:                      # the name server of the shop
+    <<: *computer
+    build: .
+    command: nsd -d
+    volumes: ["./dns:/etc/nsd:ro"]
+    networks: {street: {ipv4_address: 203.0.113.10}}
+
+  mobile-dns:                 # the resolver of the mobile network
+    <<: *computer
+    command: unbound -d
+    volumes: ["./resolver:/etc/unbound:ro"]
+    networks: {street: {ipv4_address: 203.0.113.53}}
+
+  office-dns:                 # the resolver of the office
+    <<: *computer
+    command: unbound -d
+    volumes: ["./resolver:/etc/unbound:ro"]
+    networks: {street: {ipv4_address: 203.0.113.54}}
+
+  old:                        # the old web server
+    <<: *computer
+    command: sh /shop/start.sh old
+    volumes: [".:/shop:ro", "./old:/etc/nginx/conf.d:ro"]
+    cap_add: [NET_ADMIN]
+    networks: {street: {ipv4_address: 203.0.113.20}}
+
+  new:                        # the new web server
+    <<: *computer
+    command: sh /shop/start.sh new
+    volumes: [".:/shop:ro", "./new:/etc/nginx/conf.d:ro"]
+    cap_add: [NET_ADMIN]
+    networks: {street: {ipv4_address: 203.0.113.80}}
+
+  phone:                      # a computer in the mobile network
+    <<: *computer
+    command: sleep infinity
+    dns: 203.0.113.53
+    networks: [street]
+
+  laptop:                     # a computer in the office
+    <<: *computer
+    command: sleep infinity
+    dns: 203.0.113.54
+    networks: [street]
+
+networks:
+  street:
+    ipam: {config: [{subnet: 203.0.113.0/24, ip_range: 203.0.113.128/25}]}
