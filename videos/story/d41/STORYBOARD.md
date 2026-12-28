@@ -18,7 +18,7 @@
 2. Sarah, the prices, the days, the three weeks and the message of the support team are examples. Each terminal line and each address comes from a real run on a laptop with kind and three nodes (redo/brief/runs/d41). For the night, the run took one node out with kubectl drain, as an update does it.
 3. The shop and the price service are two small programs in Python. The basket is a Redis.
 4. That a different app can get the old address is a possibility. Step 4 says “can”, and the picture has the note “Example”.
-5. The two seconds in step 17 are from the test Mac, with an app that starts at once. Sam deletes both Pods at one time, as a test only.
+5. The two seconds in step 17 are from the test Mac, with an app that starts at once. The old addresses left the list 1.4 seconds later (3.4 seconds after the delete); the picture takes them out at once. Sam deletes both Pods at one time, as a test only.
 6. In the film, the shop has one file, bookshop.yaml. In the lab, its two states are two files.
 
 ## Steps
@@ -26,17 +26,17 @@
 | Step | Title | View | About |
 |---|---|---|---|
 | 1 | No price for the cookbook |  | 42 s |
-| 2 | Everything is healthy |  | 35 s |
+| 2 | Everything is healthy |  | 38 s |
 | 3 | The address of last night |  | 38 s |
-| 4 | What is a Pod address? |  | 31 s |
+| 4 | What is a Pod address? |  | 32 s |
 | 5 | One number for the taxi company | Taxi company | 25 s |
-| 6 | The taxi company and the Service |  | 32 s |
-| 7 | What is a Service? |  | 32 s |
+| 6 | The taxi company and the Service |  | 35 s |
+| 7 | What is a Service? |  | 33 s |
 | 8 | What is a selector? |  | 30 s |
-| 9 | What is an EndpointSlice? |  | 34 s |
+| 9 | What is an EndpointSlice? |  | 35 s |
 | 10 | What is the ClusterIP? |  | 23 s |
-| 11 | What does kube-proxy do? |  | 30 s |
-| 12 | What is the cluster DNS? |  | 30 s |
+| 11 | What does kube-proxy do? |  | 32 s |
+| 12 | What is the cluster DNS? |  | 32 s |
 | 13 | What are port and targetPort? |  | 32 s |
 | 14 | Name, choose, answer |  | 27 s |
 | 15 | Sam writes the Service |  | 27 s |
@@ -44,12 +44,12 @@
 | 17 | The night again, on purpose |  | 31 s |
 | 18 | One wrong letter |  | 34 s |
 | 19 | What is a NetworkPolicy? |  | 32 s |
-| 20 | Only the shop may call |  | 34 s |
+| 20 | Only the shop may call |  | 33 s |
 | 21 | Which type do you need? |  | 26 s |
 | 22 | Dos and don’ts |  | 37 s |
 | 23 | Twenty-two euros, and your turn |  | 32 s |
 
-Total: about 11:55.
+Total: about 12:08.
 
 ### 1. No price for the cookbook
 
@@ -70,9 +70,9 @@ Total: about 11:55.
 
 1. Sam is an engineer at the bookshop. This morning, the support team writes to him.
 2. Many customers see books with no price.
-3. He looks at the Pods first, with kubectl get pods.
+3. kubectl get pods lists the Pods. A Pod is the thin box around one copy of an app.
 4. The shop has three copies, and the price service has two. All of them are ready.
-5. Then he opens the page of the cookbook in one copy of the shop, with kubectl exec.
+5. With kubectl exec, he starts a command in one copy. It opens the page of the cookbook.
 6. The answer is: no price. But the page comes, so nobody got an error or an alarm.
 7. Each part is healthy, but one part does not find the other.
 
@@ -85,14 +85,14 @@ Total: about 11:55.
 3. This address stands in the settings of the shop. A colleague wrote it there three weeks ago.
 4. Now Sam asks for the addresses of today: kubectl get pods, with minus o wide.
 5. Both copies of the price service are there, but none has the address from the settings.
-6. In the night, a server got an update, so Kubernetes made a new Pod on another server.
+6. The cluster is a group of servers. One got an update, so Kubernetes made a new Pod on another.
 7. The shop calls a Pod that does not exist any more.
 
 ### 4. What is a Pod address?
 
 **Picture:** One Pod as a container with a tag 10.244.1.3. A line comes from another Pod to this tag, green. At “goes” the Pod and its tag go away together, and the line ends in an empty place, red. A new Pod prices comes beside it with its own tag 10.244.3.6. At sentence 4 three small signs, one after the other: new version, update of a server, fault. At sentence 5 a different app, “newsletter”, comes and gets the tag 10.244.1.3, and the old line now ends at the wrong app, red, with the small note “Example”. At the last sentence a settings file with the address, and a red cross.
 
-1. Each Pod gets an address in the cluster, and other Pods can call it there.
+1. Each Pod gets a number in the network of the cluster: its address. Other Pods call it there.
 2. The address belongs to this one Pod. When the Pod goes, its address goes too.
 3. The new Pod does the same job, but it gets another address.
 4. And Pods go often: with each new version, each update of a server, and each fault.
@@ -116,15 +116,15 @@ Total: about 11:55.
 1. The drivers are the Pods, and the one number of the company is the Service.
 2. The sign on the car shows its company. In Kubernetes, this sign is a label.
 3. The list of the free drivers has a name too: the EndpointSlice.
-4. And the name in the DNS is the entry taxi in your phone.
+4. The DNS is the address book of the network. A name in it is the entry taxi in your phone.
 5. One thing is different. At the company, a person answers and chooses a driver.
 6. A Service has no person and no program in the middle. Rules on each server do this job.
 
 ### 7. What is a Service?
 
-**Picture:** The big picture of the lesson begins here: at the left the shop (container, name bookshop), at the right two Pods prices. At “object” the Service comes between them as a wide sign with the name prices, and under it an address 10.96.192.174. At sentence 3 a call goes from the shop to the name and on to one of the Pods. At sentence 4 one Pod goes and another one comes, and the sign does not move. At sentence 5 below it the same picture, small: the shop, the sign basket, the database basket, green. At the last sentence the sign prices is only a dashed empty place, red.
+**Picture:** The big picture of the lesson begins here: at the left the shop (container, name bookshop), at the right two Pods prices. Below, for this sentence only, two cards: “On a Linux server: a service is a program that runs” and “In Kubernetes: a Service is a fixed name, and no program”. At “object” the Service comes between them as a wide sign with the name prices, and under it an address 10.96.192.174. At sentence 3 a call goes from the shop to the name and on to one of the Pods. At sentence 4 one Pod goes and another one comes, and the sign does not move. At sentence 5 below it the same picture, small: the shop, the sign basket, the database basket, green. At the last sentence the sign prices is only a dashed empty place, red.
 
-1. A Service is an object in the cluster, like a Pod or a Deployment.
+1. So far, a service was a program that runs. In Kubernetes, a Service is an object, and no program.
 2. It gives a group of Pods two things that do not change: a name and an address.
 3. Here, the name is prices. The shop calls this name, and one of the Pods answers.
 4. Pods can come and go behind the name, and the shop does not see it.
@@ -145,8 +145,8 @@ Total: about 11:55.
 
 **Picture:** The big picture with a sheet beside the sign: the title EndpointSlice, two rows: 10.244.3.6 ready, 10.244.3.2 ready, both green. At sentence 1 a controller (a small machine that goes in a circle) looks at the Pods and writes the rows. At sentence 4 the mark of the second row goes to “not ready”, sand, and a call goes only to the first Pod; then it is ready again. At sentence 5 the first Pod goes, its row goes out, a new Pod comes with the row 10.244.1.7. At the last sentence a magnifying glass on the sheet.
 
-1. Who asks this question again and again? A controller in the cluster does it.
-2. It writes the answer into a list: the EndpointSlice. It has the addresses of all Pods that fit.
+1. Who asks this again and again? A controller: a program that compares and repairs, all the time.
+2. It writes the answer into a list, the EndpointSlice. An endpoint is the address of one Pod.
 3. Two Pods fit now, so the list has two addresses.
 4. Each one has a mark: ready, or not ready. Calls go to those that are ready.
 5. A Pod goes, and its address goes off the list. A new Pod comes, and its address comes in.
@@ -171,7 +171,7 @@ Total: about 11:55.
 3. A rule says: a call to this address goes to one of these two Pods.
 4. When the list changes, kube-proxy writes the rule again.
 5. The call itself goes directly from the shop to a Pod, and not through kube-proxy.
-6. The rule takes one Pod at random for each new connection.
+6. A connection is an open line between two programs. Each new one gets a Pod at random.
 
 ### 12. What is the cluster DNS?
 
@@ -180,15 +180,15 @@ Total: about 11:55.
 1. One thing is missing: the shop calls a name, and not an address.
 2. For this, the cluster has a DNS server of its own. In most clusters, CoreDNS does this job.
 3. The shop asks for prices, and the ClusterIP comes back.
-4. The short name works for all Pods in the same namespace.
+4. A namespace is a folder for objects. In the same one, the short name is enough for all Pods.
 5. From another namespace, you also say where the Service is: prices dot default.
 6. And the same name works in each cluster, also when all addresses are different.
 
 ### 13. What are port and targetPort?
 
-**Picture:** Three things in a row: the shop, the sign of the Service, one Pod prices. At sentence 2 the door of the Pod gets the number 8000, with the word targetPort. At sentence 3 the sign gets the number 80, with the word port. At sentence 4 the card of the shop: http://prices. A call goes to 80, and from there to 8000. At sentence 5 the door of the Pod changes to 9000, one line in the Service changes with it, and the card of the shop stays. At the last sentence the door is 8000, but the Service says 8080: the list has two green addresses, and the call bounces back, red.
+**Picture:** Three things in a row: the shop, the sign of the Service, one Pod prices. At sentence 1 a card: “A port: the number of one program at an address”. At sentence 2 the door of the Pod gets the number 8000, with the word targetPort. At sentence 3 the sign gets the number 80, with the word port. At sentence 4 the card of the shop: http://prices. A call goes to 80, and from there to 8000. At sentence 5 the door of the Pod changes to 9000, one line in the Service changes with it, and the card of the shop stays. At the last sentence the door is 8000, but the Service says 8080: the list has two green addresses, and the call bounces back, red.
 
-1. A call needs a port too, and a Service has two of them.
+1. A port is the number of one program at an address. A Service has two ports.
 2. The app in the Pod listens on port eight thousand. In the Service, this is the targetPort.
 3. The Service itself has the port eighty, the normal port for the web.
 4. So the shop writes only the name, and no number.
@@ -270,7 +270,7 @@ Total: about 11:55.
 4. He sends the file, and the door is closed for all others.
 5. The stranger asks again, and it gets no answer: timed out.
 6. The shop asks, and it gets its price.
-7. One warning: the network of your cluster must support these rules. So always test the closed door.
+7. Kubernetes only stores this list. The cluster network must apply it, so test the closed door.
 
 ### 21. Which type do you need?
 

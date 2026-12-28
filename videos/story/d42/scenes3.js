@@ -35,11 +35,12 @@
 
   S[13] = function () {
     k.dir = 'bookshop-shop';
-    var s = '', X = 460, W = 232, G = 14, px = function (i) { return X + i * (W + G); }, TY = 384, ln = function (i, q, o) { return t.cmd(108, TY + 68 + i * 32, 616, q, Object.assign({ now: [] }, o)); }, N = ['676qj', 'fjmjn', 'sdfj2', 'fmfc7'];
+    var s = '', X = 460, W = 146, R = [[460, 478, 'web-1'], [952, 232, 'web-2']], px = function (i) { return i < 3 ? X + 12 + i * (W + 8) : 995; }, TY = 384, ln = function (i, q, o) { return t.cmd(108, TY + 68 + i * 32, 616, q, Object.assign({ now: [] }, o)); }, N = ['fjmjn', 'sdfj2', 'fmfc7', '676qj'];
     s += k.cfg('c13', 96, 150, 340, { vals: [6] }, { on: 0, now: ['2@settings'] });
-    s += [0, 1, 2].map(function (i) { return part('<rect class="hl" x="' + (px(i) - 7) + '" y="105" width="' + (W + 14) + '" height="264" rx="22"/><g transform="translate(' + px(i) + ' 112)">' + k.rack(W, 250, '', 'web-' + (i + 1)) + '</g>', KP({ on: 0, now: i ? [] : ['1@server'] })); }).join('');
-    s += part(k.known('restart', px(0) + 116, 232, 60) + tx(px(0) + 116, 300, 'Update', 24, 'middle', 650), KP({ on: 1, off: '2@new', now: [], wait: L(1, '@away', 0) + 300 }));
-    s += part(k.shop('p13', [0, 1, 2, 0].map(function (q, i) { return { x: px(q) + 22, y: 166, n: N[i] }; }), { w: W - 44, h: 174, use: ['4', '6', 't'] }), KP({ on: 0, now: ['2@copy'] }));
+    // the updated server is web-2, and the new copy starts on web-1: a new Pod does not wait for the old server (d41)
+    s += R.map(function (q, i) { return part('<rect class="hl" x="' + (q[0] - 7) + '" y="105" width="' + (q[1] + 14) + '" height="264" rx="22"/><g transform="translate(' + q[0] + ' 112)">' + k.rack(q[1], 250, '', q[2]) + '</g>', KP({ on: 0, now: i ? ['1@server'] : [] })); }).join('') + k.hole42(px(2), 166, W, 174, { on: 1, now: [], wait: '@away' });
+    s += part(k.known('restart', 1068, 232, 60) + tx(1068, 300, 'Update', 24, 'middle', 650), KP({ on: 1, off: 3, now: [], wait: L(1, '@away', 0) + 300 }));
+    s += part(k.shop('p13', [0, 1, 2, 3].map(function (i) { return { x: px(i), y: 166, n: N[i] }; }), { w: W, h: 174, use: ['4', '6', 't'] }), KP({ on: 0, now: ['2@copy'] }));
     s += k.one(96, 280, 340, 'schedule', 'In the night', { on: 1, off: 3, now: ['1@night'], wait: 0 }, { h: 64 }) + k.one(96, 280, 340, 'schedule', 'In the morning', { on: 3, now: ['3@now'], wait: 0 }, { h: 64 });
     s += t.term(96, TY, 640, 180, 'Terminal of Sam', { on: 3, now: ['3@sam'], wait: 0 }) + ln(0, '$ kubectl exec deployment/bookshop \\', { on: 3, now: ['3@asks'], wait: '@asks' }) + ln(1, '    -- python delivery.py 20', { on: 3, now: ['3@asks'], wait: '@asks' }) + ln(2, ' 13 times  Delivery: <tspan fill="#F0C079" font-weight="700">4 euros</tspan>', { on: 3, now: ['3@thirteen'], wait: '@thirteen' }) + ln(3, '  7 times  Delivery: <tspan fill="#8DBBFF" font-weight="700">6 euros</tspan>', { on: 3, now: ['3@seven'], wait: '@seven' });
     var a = [], b = [], i; for (i = 0; i < 20; i++) (i < 13 ? a : b).push(i);
@@ -47,7 +48,7 @@
     s += k.one(96, 582, 640, 'restart', 'The new start only shows the fault', { on: 4, now: ['4@only'], wait: '@only' }, { h: 58 });
     s += k.field(760, 522, 424, 118, { on: 5, now: ['5@adam'], wait: '@shop' }) + part(k.known('phone', 804, 581, 54) + k.price(908, 581, 4, 50) + '<path class="own" d="M988,581 h30 m-10,-8 l10,8 l-10,8" fill="none" stroke="#5F6F8C" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/>' + k.price(1098, 581, 6, 50), KP({ on: 5, wait: '@adam' }));
     return { s: s, dy: 0, go: k.each42(5, function (n, mv) {
-      if (n === 1) k.shopTo('p13', mv, '444.', [[L(1, '@away', 0) - 200, '.44.']]); else if (n === 2) k.shopTo('p13', mv, '.44.', [[L(2, '@new', 0), '.44t'], [L(2, '@six', 0), '.446']]); else k.shopTo('p13', false, n ? '.446' : '444.'); }) };
+      if (n === 1) k.shopTo('p13', mv, '44.4', [[L(1, '@away', 0) - 200, '44..']]); else if (n === 2) k.shopTo('p13', mv, '44..', [[L(2, '@new', 0), '44t.'], [L(2, '@six', 0), '446.']]); else k.shopTo('p13', false, n ? '446.' : '44.4'); }) };
   };
 
   S[14] = function () {

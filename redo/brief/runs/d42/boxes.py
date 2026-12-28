@@ -6,7 +6,7 @@ def run(c):
     print("$ " + c, flush=True)
     r = subprocess.run(["bash", "-c", c], cwd=W, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     print(back(r.stdout).rstrip() + (f"\n[exit {r.returncode}]" if r.returncode else ""), flush=True); return r.stdout.strip()
-WAIT = {(1, 9): 10, (1, 11): 5, (3, 4): 15, (4, 2): 5, (5, 6): 120, (6, 1): 15, (6, 5): 5, (6, 8): 5, (7, 6): 5}      # box, line: the seconds that the box tells the reader to wait before this line
+WAIT = {(1, 8): 10, (1, 10): 5, (3, 4): 15, (4, 2): 5, (5, 6): 120, (6, 1): 15, (6, 5): 5, (6, 8): 5, (7, 6): 5}      # box, line: the seconds that the box tells the reader to wait before this line
 for i, s in enumerate(L["sections"], 1):
     print(f"\n## box {i}: {s['try']['title']}", flush=True)
     for n, c in enumerate(s["try"]["code"]["src"].split("\n")): time.sleep(WAIT.get((i, n), 0)); run(c)

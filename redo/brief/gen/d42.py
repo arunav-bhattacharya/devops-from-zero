@@ -217,7 +217,7 @@ no
 
 `kubectl describe secret` shows only `PAYMENT_PASSWORD: 13 bytes`. But who can read the object gets the text with one command, as the film shows.
 
-Now the disk. Kubernetes keeps all objects in a store with the name etcd. We read the Secret there directly, before and after encryption at rest:
+Now the disk. To encrypt a text means: mix it with a key, so that nobody can read it without this key. Encryption at rest does this before the text goes to the disk. Kubernetes keeps all objects in a store with the name etcd. We read the Secret there directly, before and after encryption at rest:
 
 | State of the store | What stands on the disk |
 |---|---|
@@ -271,12 +271,12 @@ ASK = "kubectl exec deployment/bookshop -- python delivery.py 20"
 EACH = "for p in $(kubectl get pods -l app=bookshop -o name); do kubectl exec $p -- printenv DELIVERY_PRICE; done"
 T1 = step("Make a shop with two prices", 12,
     ["Open Docker Desktop, and open the folder `labs/bookshop-shop` in the terminal. If you have a cluster `bookshop` from before, delete it.",
-     "Run the first eight lines of the box. They make a cluster with one node, and start the shop with a price of four euros.",
+     "Run the first seven lines of the box. They make a cluster with one node, and start the shop with a price of four euros. The cluster gets the image of the basket itself.",
      "Run the next line. It sends the new price, six euros. Count to ten.",
      "Run the next two lines. They delete one copy and wait for a new one.",
      "Count to five, and run the last line. It asks the shop 20 times."],
     "Two prices. In our three runs, 13 to 15 of the 20 answers said 4 euros, and the others said 6 euros. Your numbers can be different.",
-    "kind create cluster --name bookshop\ndocker build -t bookshop:1.4 -f Dockerfile.settings .\ndocker pull redis:8.10.3\nkind load docker-image bookshop:1.4 redis:8.10.3 --name bookshop\nkubectl apply -f shop-config.yaml -f basket.yaml\nkubectl rollout status deployment/basket\nkubectl apply -f bookshop-service.yaml -f bookshop-config.yaml\nkubectl rollout status deployment/bookshop\nkubectl apply -f shop-config-six.yaml\nkubectl delete $(kubectl get pods -l app=bookshop -o name | head -1)\nkubectl rollout status deployment/bookshop\n" + ASK)
+    "kind create cluster --name bookshop --wait 90s\ndocker build -t bookshop:1.4 -f Dockerfile.settings .\nkind load docker-image bookshop:1.4 --name bookshop\nkubectl apply -f shop-config.yaml -f basket.yaml\nkubectl rollout status deployment/basket\nkubectl apply -f bookshop-service.yaml -f bookshop-config.yaml\nkubectl rollout status deployment/bookshop\nkubectl apply -f shop-config-six.yaml\nkubectl delete $(kubectl get pods -l app=bookshop -o name | head -1)\nkubectl rollout status deployment/bookshop\n" + ASK)
 T2 = step("Follow a value from the list to the app", 4,
     ["Run the first line of the box. Find `DELIVERY_PRICE` below `data`.",
      "Run the second line. It shows the lines in the Deployment that name the list.",
@@ -440,7 +440,7 @@ L = {
         {"term": "Rollout restart", "plain": "A command that makes new copies of an app, one after the other, with the same version."},
         {"term": "Secret", "plain": "An object as a ConfigMap, for passwords and keys. The right to read it is a right of its own."},
         {"term": "Base64", "plain": "A way to write each content with simple signs. It has no key, and each person can turn it back."},
-        {"term": "Encryption at rest", "plain": "Kubernetes locks a Secret before it writes it to the disk of the cluster."}],
+        {"term": "Encryption at rest", "plain": "Kubernetes mixes a Secret with a key before it writes it to the disk of the cluster. Without the key, nobody can read it."}],
     "commands": [
         {"cmd": "kubectl get configmap shop-config -o yaml", "what": "Show the list with its values."},
         {"cmd": "kubectl exec deployment/bookshop -- printenv", "what": "Show the variables of one copy. It shows passwords too."},

@@ -8,7 +8,8 @@
     s += part(k.svPod('w7s', 96, 268, 'bookshop', { w: 226, ch: 104, name: 'shop' }), KP({ on: 0, now: ['3@shop', '4@shop'] }));
     s += part(k.svPod('w7a', PX, PY[0], 'prices', { w: 236, ch: 56, ip: '10.244.3.6' }) + k.svPod('w7n', PX, PY[0], 'prices', { w: 236, ch: 56, ip: '10.244.1.7' }) + k.svPod('w7b', PX, PY[1], 'prices', { w: 236, ch: 56, ip: '10.244.3.2' }), KP({ on: 0, now: ['2@group', '4@pods'] }));
     // the Service hangs above the way of the call
-    s += k.svSign(396, 112, 384, 'prices', { on: 1, off: '6@never', now: ['1@service', '3@name'], wait: '@object' }, { z: 38, ip: [CIP, { on: 2, off: '6@never', now: ['2@address'], wait: '@address' }] }) + k.svSign(396, 112, 384, '', { on: 6, now: [], wait: '@never' }, { gone: 'No Service prices' }).replace(/height="84"/, 'height="128"');
+    s += k.svSign(396, 112, 384, 'prices', { on: 1, off: '6@never', now: ['1@service#2', '3@name'], wait: '@object' }, { z: 38, ip: [CIP, { on: 2, off: '6@never', now: ['2@address'], wait: '@address' }] }) + k.svSign(396, 112, 384, '', { on: 6, now: [], wait: '@never' }, { gone: 'No Service prices' }).replace(/height="84"/, 'height="128"');
+    s += k.duo(96, 470, 536, 'On a Linux server', 'A service is a program that runs', { on: 1, off: 2, now: ['1@program'], wait: '@far' }, C.GR) + k.duo(648, 470, 536, 'In Kubernetes', 'A Service is a fixed name, and no program', { on: 1, off: 3, now: ['1@object'], wait: '@kubernetes' }, C.OK);
     s += part('<rect class="own" x="470" y="150" width="160" height="42" rx="12" fill="none" stroke="#4F8AEA" stroke-opacity=".75" stroke-width="5"/>', KP({ on: 2, off: 3, now: [], wait: '@name' }));
     s += t.ar(P0, B[0].map(function (v, i) { return v + (i ? 0 : 12); }), { on: 3, off: 6, now: [], wait: '@calls' }, '#8DA3C4', { w: 3 }) + t.ar(P1, [B[1][0] + 12, B[1][1]], { on: 3, off: 6, now: [], wait: '@calls' }, '#8DA3C4', { w: 3 }) + k.bubbleCall(520, 320, 'http://prices', { on: 3, off: 6, now: ['3@calls'], wait: '@calls' });
     s += t.txt(588, 408, 'The name stays', { on: 4, off: 6, now: [], wait: '@behind' }, { a: 'middle', s: 'font-size:24px;font-weight:650;fill:#2F7D55' });
@@ -19,7 +20,7 @@
     s += t.ar('M316,' + (Y + 122) + ' H948', [960, Y + 122], { on: 5, now: [], wait: '@finds' }, OKC, { w: 3.4 });
     s += k.dot('d7');
     [0, 1, 2, 3, 4, 5, 6].forEach(function (n) { go[n] = function (mv) { k.see('d7', 0); ['s', 'b', 't', 'k'].forEach(function (q) { k.svPodTo('w7' + q, false, 'R'); });
-      if (mv && n === 4) { var u = L(4, '@come', 0); k.svPodTo('w7a', mv, 'R', [[u + 300, '.']]); k.svPodTo('w7n', mv, '.', [[u + 900, 'R']]); } else { k.svPodTo('w7a', false, n < 4 ? 'R' : '.'); k.svPodTo('w7n', false, n < 4 ? '.' : 'R'); }
+      if (mv && n === 4) { var u = L(4, '@come', 0); k.svPodTo('w7a', mv, 'R', [[u + 300, '.']]); k.svPodTo('w7n', mv, '.', [[u + 900, 'R']]); } else { var now = n < 4 || n === 6; k.svPodTo('w7a', false, now ? 'R' : '.'); k.svPodTo('w7n', false, now ? '.' : 'R'); }      // step 7.6 goes back to today: no Service, and the addresses of this morning
       if (mv && n === 3) k.along('d7', P1, mv, L(3, '@calls', 0) + 500, 1300); }; });
     return { s: s, dy: 0, go: go };
   };
@@ -41,7 +42,7 @@
   S[9] = function () {
     var s = '', go = {}, O = { w: 236, ch: 50, ip: 1, label: 1 }, H = k.svPodH(O), PX = 948, PY = [112, 322], SX = 430, SW = 404, SY = 226, R = 584, A = [328, R], J = [800, R], pod = function (id, y, ip) { return k.svPod(id, PX, y, 'prices', { w: 236, ch: 50, ip: ip, label: 'app: prices' }); };
     s += part(pod('w9a', PY[0], '10.244.3.6') + pod('w9n', PY[0], '10.244.1.7') + pod('w9b', PY[1], '10.244.3.2'), KP({ on: 0, now: ['3@pods'] }));
-    s += k.svSign(SX, 112, SW, 'prices', { on: 0, now: ['1@question'] });
+    s += k.svSign(SX, 112, SW, 'prices', { on: 0, now: ['1@again'] });
     s += part('<rect class="hl" x="90" y="106" width="284" height="254" rx="22"/><rect class="sheet" x="96" y="112" width="272" height="242" rx="16"/><g id="c9">' + k.known('controller', 232, 190, 96) + '</g>' + tx(232, 276, 'Controller', 24, 'middle', 700) + tx(232, 312, 'Which Pods have', 21, 'middle', 500) + tx(232, 339, 'app: prices?', 21, 'middle', 650), KP({ on: 1, now: ['1@controller'], wait: '@asks' }));
     s += t.ar('M374,302 H406', [418, 302], { on: 2, now: [], wait: '@writes' }, NAVY, { w: 3 });
     s += k.slice('e9', SX, SY, SW, [{ ip: '10.244.3.6', slot: 0 }, { ip: '10.244.1.7', slot: 0 }, { ip: '10.244.3.2', slot: 1 }], { on: 2, now: ['2@endpointslice', '3@list'], wait: '@endpointslice' }, { slots: 2, rows: { on: 3, wait: '@list' } });

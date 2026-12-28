@@ -6,5 +6,5 @@ gone() { pkill -P $$ kubectl 2>/dev/null; command kind delete cluster --name $C 
 name() { docker exec $C-control-plane ctr -n k8s.io images tag docker.io/library/$I:$1 docker.io/library/bookshop:$1 >/dev/null; }
 up() { trap gone EXIT; cp $LAB/* $W/; cd $W; for v in "$@"; do docker build -q -t $I:$v --build-arg VERSION=$v . >/dev/null; done
   kind create cluster --name $C 2>&1 | clean; kubectl wait --for=condition=Ready node --all --timeout=120s >/dev/null
-  until kubectl get serviceaccount default >/dev/null 2>&1; do sleep .3; done
+  for _ in $(seq 200); do kubectl get serviceaccount default >/dev/null 2>&1 && break; sleep .3; done
   kind load docker-image $(for v in "$@"; do echo $I:$v; done) redis:8.10.3 --name $C 2>&1 | clean; for v in "$@"; do name $v; done; }

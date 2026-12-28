@@ -21,9 +21,9 @@ On this morning, three answers of Sam did not fit together:
 
 ```text
 $ kubectl get pods -l app=prices
-NAME                      READY   STATUS    RESTARTS   AGE
-prices-7b58554d9f-4wgmk   1/1     Running   0          79s
-prices-7b58554d9f-55t25   1/1     Running   0          90s
+NAME                      READY   STATUS
+prices-7b58554d9f-4wgmk   1/1     Running
+prices-7b58554d9f-55t25   1/1     Running
 $ kubectl exec deployment/bookshop -- python book.py
 Cookbook: no price
 $ kubectl logs deployment/bookshop --tail=2
@@ -31,7 +31,7 @@ no price from http://10.244.1.3:8000: <urlopen error timed out>
 /cookbook 200
 ```
 
-The last line has the status 200. The shop shows the page also without a price, so no check and no alarm saw the fault. The option `-o wide` shows the addresses of today:
+The columns `RESTARTS` and `AGE` are left out here. The last line has the status 200. The shop shows the page also without a price, so no check and no alarm saw the fault. The option `-o wide` shows the addresses of today:
 
 | Pod | Address | Node |
 |---|---|---|
@@ -43,7 +43,9 @@ Each node has a range of its own. Here, `bookshop-worker` has all addresses that
 
 The words address, port and DNS come from [Names, addresses and ports](#d10)."""
 
-S2 = """A Service file is short, because it has only a question and two ports:
+S2 = """Be careful with this word. On a Linux server, a service is a program that runs all the time: [Users, permissions and services](#d06). In Kubernetes, a Service is an object: a fixed name and a fixed address for a group of Pods. No program runs for it. In this lesson, the large S means the object, and "price service" is the name of our app.
+
+A Service file is short, because it has only a question and two ports:
 
 ```yaml prices-service.yaml:7
 """ + FILE("prices-service.yaml") + """
@@ -102,7 +104,7 @@ $ docker exec bookshop-worker iptables-save | grep 'default/prices ->'
 ... "default/prices -> 10.244.2.2:8000" ...
 ```
 
-The first rule takes half of the new connections, and the second one takes the rest. Linux remembers the choice until the connection ends. So a program that keeps one connection open stays at one Pod, as the figure shows. Database pools and gRPC do this.
+A connection is an open line between two programs. It can carry one call, or many calls one after the other. The first rule takes half of the new connections, and the second one takes the rest. Linux remembers the choice until the connection ends. So a program that keeps one connection open stays at one Pod, as the figure shows. Database pools and gRPC do this.
 
 At last, the answer. The Service has the port 80, and the Pod has the port 8000:
 
@@ -200,7 +202,7 @@ These rules decide who can come in:
 - Policies only add callers. No policy can say "never this one".
 - Calls from the node of the Pod are always allowed. So the readiness checks of the kubelet go on.
 
-Two limits are important. First, the network of the cluster must support policies. If it does not, the policy does nothing, and you get no error. kind supports them, and the box proves it. Second, the policy believes a label. We started the stranger again with the label `app=bookshop`, and it got the price:
+Two limits are important. First, Kubernetes only stores the policy. The network of the cluster must apply it. If it does not, the policy does nothing, and you get no error. kind supports them, and the box proves it. Second, the policy believes a label. We started the stranger again with the label `app=bookshop`, and it got the price:
 
 ```text
 $ kubectl run stranger --image=bookshop:1.3 --labels=app=bookshop \\
@@ -245,12 +247,12 @@ def step(title, minutes, steps, expect, src, name="Terminal"):
 STR = "kubectl run stranger --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py"
 T1 = step("Make the night", 15,
     ["Open Docker Desktop, and open the folder `labs/bookshop-shop` in the terminal. If you have a cluster `bookshop` from before, delete it.",
-     "Run the first eight lines of the box. They make a cluster with three nodes, two images and the price service, and show its addresses.",
+     "Run the first seven lines of the box. They make a cluster with three nodes, two images and the price service, and show its addresses. The cluster gets the image of the basket itself.",
      "Open `bookshop-address.yaml`. In the last setting, write the address of the copy on `bookshop-worker`. In our run it was 10.244.1.3, and this address is there already.",
      "Run the next three lines, count to five, and run the line with `book.py`.",
      "Run the last four lines. They take the server away, bring it back empty, wait for the shop, and open the page again."],
     "Before the night: `Cookbook: 22 euros`. After it: `Cookbook: no price`, and `kubectl get pods` shows only healthy Pods.",
-    "kind create cluster --name bookshop --config cluster.yaml\ndocker build -t prices:1.0 -f Dockerfile.prices --target prices .\ndocker build -t bookshop:1.3 -f Dockerfile.prices --target shop .\ndocker pull redis:8.10.3\nkind load docker-image prices:1.0 bookshop:1.3 redis:8.10.3 --name bookshop\nkubectl apply -f basket.yaml -f prices.yaml\nkubectl rollout status deployment/prices\nkubectl get pods -l app=prices -o wide\nkubectl apply -f bookshop-address.yaml\nkubectl rollout status deployment/basket\nkubectl rollout status deployment/bookshop\nkubectl exec deployment/bookshop -- python book.py\nkubectl drain bookshop-worker --ignore-daemonsets\nkubectl uncordon bookshop-worker\nkubectl rollout status deployment/bookshop\nkubectl exec deployment/bookshop -- python book.py")
+    "kind create cluster --name bookshop --config cluster.yaml --wait 90s\ndocker build -t prices:1.0 -f Dockerfile.prices --target prices .\ndocker build -t bookshop:1.3 -f Dockerfile.prices --target shop .\nkind load docker-image prices:1.0 bookshop:1.3 --name bookshop\nkubectl apply -f basket.yaml -f prices.yaml\nkubectl rollout status deployment/prices\nkubectl get pods -l app=prices -o wide\nkubectl apply -f bookshop-address.yaml\nkubectl rollout status deployment/basket\nkubectl rollout status deployment/bookshop\nkubectl exec deployment/bookshop -- python book.py\nkubectl drain bookshop-worker --ignore-daemonsets\nkubectl uncordon bookshop-worker\nkubectl rollout status deployment/bookshop\nkubectl exec deployment/bookshop -- python book.py")
 T2 = step("Give the Pods a Service", 6,
     ["Run the first three lines of the box. Compare the addresses in the list with those of the Pods.",
      "Run the fourth line. One copy takes a break: its readiness check now says no.",
@@ -262,7 +264,7 @@ T3 = step("Follow the name and the choice", 6,
     ["Run the first line of the box, and compare the address with the second line.",
      "Run the third line. It calls the name from the namespace `default` 20 times, with a new connection each time.",
      "Run the fourth line. It makes the same 20 calls through one connection.",
-     "Run the last two lines. They call the short name and the longer name from another namespace."],
+     "Run the last three lines. They make the namespace `test`, and call the short name and the longer name from there."],
     "The two addresses are the same. The first 20 calls go to both copies, and the second 20 go to one copy. From `test`, only `prices.default` gets the price.",
     "kubectl exec deployment/bookshop -- python -c \"import socket; print(socket.gethostbyname('prices'))\"\nkubectl get service prices\nkubectl exec deployment/bookshop -- python calls.py 20\nkubectl exec deployment/bookshop -- python calls.py 20 one\nkubectl create namespace test\nkubectl run caller -n test --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py\nkubectl run caller -n test --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py 1 prices.default")
 T4 = step("Repair the shop, and delete the Pods", 6,
@@ -400,9 +402,9 @@ L = {
          "options": ["The two ready copies get them", "One of three calls fails", "Kubernetes starts the container again", "All calls wait"],
          "answer": 0, "why": "A copy that is not ready stays in the list with a mark, and it gets no calls. The readiness check never starts a container again."}],
     "terms": [
-        {"term": "Service", "plain": "An object that gives a group of Pods one fixed name and one fixed address."},
+        {"term": "Service", "plain": "An object that gives a group of Pods one fixed name and one fixed address. It is not a program that runs, as a service of Linux is."},
         {"term": "Selector", "plain": "The question of a Service: which Pods have this label?"},
-        {"term": "EndpointSlice", "plain": "The list of the addresses of all Pods that fit, each one with the mark ready or not ready."},
+        {"term": "EndpointSlice", "plain": "The list of the addresses of all Pods that fit, each one with the mark ready or not ready. An endpoint is the address of one Pod with its port."},
         {"term": "ClusterIP", "plain": "The fixed address of a Service. It works only in the cluster, and no program listens there. It is also the name of the normal type."},
         {"term": "kube-proxy", "plain": "A helper on each node. It writes the rules that send a call from the ClusterIP to a Pod."},
         {"term": "Cluster DNS", "plain": "The DNS server in the cluster, normally CoreDNS. It makes the ClusterIP from the name of a Service."},

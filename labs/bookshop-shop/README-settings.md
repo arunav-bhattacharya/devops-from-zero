@@ -23,11 +23,12 @@ The shop has the version 1.4. Its page `/delivery` shows the price of a delivery
 
 Start:
 
-1. Make a cluster with one node: `kind create cluster --name bookshop`
+1. Make a cluster with one node: `kind create cluster --name bookshop --wait 90s`
 2. Make the image: `docker build -t bookshop:1.4 -f Dockerfile.settings .`
-3. Get the basket: `docker pull redis:8.10.3`
-4. Copy the images into the cluster: `kind load docker-image bookshop:1.4 redis:8.10.3 --name bookshop`
-5. Start all: `kubectl apply -f shop-config.yaml -f basket.yaml -f bookshop-service.yaml -f bookshop-config.yaml`
-6. Ask for the price: `kubectl exec deployment/bookshop -- python delivery.py`
+3. Copy the image into the cluster: `kind load docker-image bookshop:1.4 --name bookshop`
+4. Start all: `kubectl apply -f shop-config.yaml -f basket.yaml -f bookshop-service.yaml -f bookshop-config.yaml`
+5. Ask for the price: `kubectl exec deployment/bookshop -- python delivery.py`
+
+The cluster gets the image of the basket, `redis:8.10.3`, from Docker Hub itself.
 
 Remove all of it: `kind delete cluster --name bookshop`

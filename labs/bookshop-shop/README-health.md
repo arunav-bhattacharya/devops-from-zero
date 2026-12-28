@@ -26,12 +26,11 @@ The shop has the version 1.5. Its page `/signed-book` holds a picture of 4 MB in
 
 Start:
 
-1. Make a cluster with one node: `kind create cluster --name bookshop`
+1. Make a cluster with one node: `kind create cluster --name bookshop --wait 90s`
 2. Make the image: `docker build -t bookshop:1.5 -f Dockerfile.health .`
-3. Get the basket: `docker pull redis:8.10.3`
-4. Copy the images into the cluster: `kind load docker-image bookshop:1.5 redis:8.10.3 --name bookshop`
-5. Start all: `kubectl apply -f shop-config.yaml -f basket.yaml -f bookshop-service.yaml -f crowd.yaml -f bookshop-health.yaml`
-6. Send a crowd of 150 customers for 60 seconds: `kubectl exec crowd -- python crowd.py 150`
+3. Copy the image into the cluster: `kind load docker-image bookshop:1.5 --name bookshop`
+4. Start all: `kubectl apply -f shop-config.yaml -f basket.yaml -f bookshop-service.yaml -f crowd.yaml -f bookshop-health.yaml`. The cluster gets the image of the basket by itself
+5. Send a crowd of 150 customers for 60 seconds: `kubectl exec crowd -- python crowd.py 150`
 
 The autoscaler and `kubectl top` need the metrics server. The lesson has the two commands for it.
 

@@ -21,6 +21,7 @@
     var s = '', AY = 306, X1 = 96, X2 = 1184, A = 330, B = 640, N = 1010, W = 150, G = 8, PY = 376, px = function (i) { return X1 + i * (W + G); }, NX = N - W / 2, o0 = { on: 0, now: [] };
     s += part('<path d="M' + X1 + ',' + AY + ' H' + X2 + ' m-12,-8 l12,8 l-12,8" fill="none" stroke="#8794AE" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>', KP(o0));
     var mark = function (x, a, o) { return part('<circle class="own" cx="' + x + '" cy="' + AY + '" r="11" fill="#fff" stroke="#46536E" stroke-width="4"/>' + tx(x, AY + 44, a, 24, 'middle', 700), KP(o)); };
+    s += k.duoI('schedule', 96, 130, 620, 'Why are they different?', 'When did each copy start?', { on: 1, off: 2, now: ['1@why'], wait: 0 }, {}, { on: 1, off: 2, wait: '@looks' });
     s += mark(A, 'Last week', { on: 1, now: [], wait: '@time' }) + mark(B, 'Two days ago', { on: 2, now: [], wait: '@two' }) + mark(N, 'Last night', { on: 3, now: [], wait: '@last' });
     // the change
     s += part('<path d="M' + B + ',222 V' + (AY - 14) + '" stroke="#4F7DB8" stroke-width="2.600"/>', KP({ on: 2, now: [], wait: '@changed' })) + k.cfg('c3', B - 175, 112, 350, { vals: [4, 6] }, { on: 2, now: ['2@changed', '6@cluster'], wait: '@changed' });

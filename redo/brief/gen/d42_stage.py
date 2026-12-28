@@ -73,14 +73,14 @@ def step(title, beats, rule, more=(), **state):
 STEPS = [
     step("Three copies, two prices", [
         beat("The shop has three copies, and all of them are healthy.", None,
-             ["n1", "n2"], [], [("n1", "2 healthy copies", "mint"), ("n2", "1 healthy copy", "mint")]),
-        beat("The two copies on web-1 say that the delivery costs 4 euros.", "The two copies on web one say that the delivery costs four euros.",
-             ["n1"], [("n1", "back", 0, "back")], [("n1", "4 euros", "danger")]),
-        beat("The copy on web-2 is younger, and it says 6 euros.", "The copy on web two is younger, and it says six euros.",
-             ["n2"], [("n2", "back", 0, "back")], [("n2", "6 euros", "mint")]),
+             ["n1"], [], [("n1", "3 healthy copies", "mint")]),
+        beat("Two of them say that the delivery costs 4 euros.", "Two of them say that the delivery costs four euros.",
+             ["n1"], [("n1", "back", 0, "back")], [("n1", "4 euros, two times", "danger")]),
+        beat("The third copy is younger, and it says 6 euros.", "The third copy is younger, and it says six euros.",
+             ["n1"], [("n1", "back", 0, "back")], [("n1", "4, 4 and 6 euros", "danger")]),
         beat("Sam wrote the 6 into the ConfigMap two days ago.", "Sam wrote the six into the config map two days ago.",
              ["conf"], [], [("conf", "2 days ago", "sand")]),
-    ], ("warn", "The trap", "The new price is in the cluster, but two copies do not have it."), n1=node("oo"), n2=node("n"), conf=SIX),
+    ], ("warn", "The trap", "The new price is in the cluster, but two copies do not have it."), n1=node("oon"), n2=node(), conf=SIX),
 
     step("From the list into the app", [
         beat("Sam sends a ConfigMap with the delivery price: 4 euros.", "Sam sends a config map with the delivery price, four euros.",
@@ -101,19 +101,19 @@ STEPS = [
         beat("In the night, the copy on web-2 goes away.", "In the night, the copy on web two goes away.",
              ["n2"], [("n2", "kill")], [("n2", "one copy is gone", "danger")], n2=node("x")),
         beat("The new copy reads the list of today, and it says 6 euros.", "The new copy reads the list of today, and it says six euros.",
-             ["n2", "conf"], [("conf", "back", 0, "back"), ("n2", "msg", 900)], [("n2", "a new copy: 6 euros", "mint")], n2=node("n")),
+             ["n1", "conf"], [("conf", "back", 0, "back"), ("n1", "msg", 900)], [("n1", "a new copy: 6 euros", "mint")], n1=node("oon"), n2=node()),
     ], ("insight", "Key idea", "The start of the container decides which value a copy has."), n1=node("oo"), n2=node("o"), conf=FOUR),
 
     step("Start all copies again", [
         beat("Sam sends one more command: kubectl rollout restart.", "Sam sends one more command, cube control rollout restart.",
              ["sam"], [("sam", "req")], [("sam", "rollout restart", "violet")]),
         beat("The Deployment replaces the first old copy, and the shop stays open.", None,
-             ["n1"], [("n1", "msg")], [("n1", "one is new", "sand")], n1=node("no")),
+             ["n1", "n2"], [("n2", "msg")], [("n2", "one is new", "sand")], n1=node("on"), n2=node("n")),
         beat("Then it replaces the other copies, one after the other.", None,
-             ["n1", "n2"], [("n1", "msg"), ("n2", "msg", 900)], [("n1", "both are new", "mint"), ("n2", "new too", "mint")], n1=node("nn")),
+             ["n1"], [("n1", "msg")], [("n1", "both are new", "mint")], n1=node("nn")),
         beat("Now all three copies have the same price: 6 euros.", "Now all three copies have the same price, six euros.",
              ["n1", "n2"], [], [("n1", "6 euros", "mint"), ("n2", "6 euros", "mint")]),
-    ], ("tip", "Do this", "After each change of the list, start the copies again."), n1=node("oo"), n2=node("n"), conf=SIX),
+    ], ("tip", "Do this", "After each change of the list, start the copies again."), n1=node("oon"), n2=node(), conf=SIX),
 
     step("A file changes with no new start", [
         beat("Sam starts one test copy on web-2 with the list as a folder.", "Sam starts one test copy on web two with the list as a folder.",

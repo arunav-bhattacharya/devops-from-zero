@@ -29,7 +29,7 @@
 | 3 | Before and after the change |  | 32 s |
 | 4 | The menu and the chalk board |  | 24 s |
 | 5 | The restaurant and the settings |  | 32 s |
-| 6 | Why not in the image? |  | 27 s |
+| 6 | Why not in the image? |  | 29 s |
 | 7 | What is a ConfigMap? |  | 27 s |
 | 8 | What is an environment variable? |  | 22 s |
 | 9 | What does envFrom do? |  | 28 s |
@@ -45,11 +45,11 @@
 | 19 | What is a Secret? |  | 26 s |
 | 20 | What is base64? |  | 28 s |
 | 21 | What protects the password? |  | 28 s |
-| 22 | When do you need which one? |  | 27 s |
+| 22 | When do you need which one? |  | 28 s |
 | 23 | Dos and don’ts |  | 35 s |
 | 24 | One price, and your turn |  | 32 s |
 
-Total: about 11:34.
+Total: about 11:37.
 
 ### 1. Four euros, then six
 
@@ -70,7 +70,7 @@ Total: about 11:34.
 
 1. Sam is an engineer at the bookshop. The support team writes to him: two prices for one delivery.
 2. The shop has three copies, and all of them are healthy.
-3. So Sam asks each copy for its setting, with kubectl exec and printenv.
+3. With kubectl exec, Sam starts a command in each copy: printenv. It prints the settings.
 4. The first copy says four, the second one says six, and the third one says four.
 5. It is the same app from the same image. But it does not have the same price in each copy.
 
@@ -110,7 +110,7 @@ Total: about 11:34.
 
 **Picture:** One image as a closed crate with the name bookshop:1.4. At sentence 2 the same crate goes into two frames, “test” and “production”. At sentence 3 a sheet of settings lies beside each frame: test with DELIVERY_PRICE 0 (example), production with DELIVERY_PRICE 4. At sentence 4 the wrong way: the price is painted on the crate, and two different crates stand there, red: “tested” and “not tested”. At the last sentence the good way again, green: one crate, two sheets.
 
-1. Why does the price stand outside the image at all?
+1. An image has the packed files of an app. Why does the price stand outside of it?
 2. The bookshop builds one image. It runs in the test cluster first, and then in production.
 3. Only the settings are different: the price, or the address of a database.
 4. If the price is in the image, each new price needs a new image. Then you run what nobody tested.
@@ -140,7 +140,7 @@ Total: about 11:34.
 
 **Picture:** The editor with bookshop.yaml, only the lines 20 to 24. At “one by one” the old form for a moment: env with one name and one value, and more of them below. At “envFrom” the three lines envFrom, configMapRef, name: shop-config come in large. In the big picture three lines go from the three rows of the sheet to three tags on the container. At sentence 4 a fourth row comes onto the sheet, and a fourth tag comes at a new container. At the last sentence the Deployment file has only the name shop-config, and a second cluster has another sheet with the same name.
 
-1. Now the two things need a connection. It stands in the Deployment file of the shop.
+1. Now the two things need a link. It stands in the Deployment file, the plan for all copies.
 2. You can name each setting there, one by one. The shop uses a shorter way: envFrom.
 3. It says: take the full list shop-config, and make a variable from each row.
 4. If the list gets one more row, the file of the shop does not change.
@@ -202,7 +202,7 @@ Total: about 11:34.
 
 **Picture:** The big picture with a small sign “namespace test”, and one test copy. The sheet shop-config at the left. At “folder” a folder /settings opens in the container, and the three rows become three files: DELIVERY_PRICE, BASKET_HOST, PRICES_URL. At sentence 3 the file DELIVERY_PRICE opens: 4. At sentence 4 the editor with bookshop-file.yaml, lines 24 to 30, with volumeMounts, mountPath: /settings and volumes, configMap. At the last sentence the container has both: the tag DELIVERY_PRICE=4 and the file with 4.
 
-1. Must it always be a new start? Sam tries the second way, with one copy in the namespace test.
+1. Must it be a new start? Sam tests a second way with one copy, in a namespace for tests.
 2. This time, the ConfigMap comes as a folder. Each name is a file, and each value is its text.
 3. The file DELIVERY_PRICE has one character in it: a four.
 4. This is a mounted file: it is in the container, but it comes from outside.
@@ -267,7 +267,7 @@ Total: about 11:34.
 1. Three things protect the password, and you must do all three.
 2. First, few people can read it. The support team can see the ConfigMaps, but not the Secrets.
 3. Second, the store. If nobody locks it, the password lies readable on the disk.
-4. The answer is encryption at rest: Kubernetes locks each Secret before it writes it to the disk.
+4. Encryption at rest mixes each Secret with a key, before Kubernetes writes it to the disk.
 5. Third, Git. Never put a Secret file there, because each reader of the repository can decode it.
 
 ### 22. When do you need which one?
@@ -278,7 +278,7 @@ Total: about 11:34.
 2. One short value, such as a price or an address? Take a variable from a ConfigMap.
 3. A long file, or a value that changes while the app runs? Take a mounted file.
 4. A password, or a key? Take a Secret, and protect it.
-5. And one app on one computer needs none of this. An env file outside of Git is enough.
+5. One app on one computer needs none of this. An env file is enough: a text file outside of Git.
 
 ### 23. Dos and don’ts
 

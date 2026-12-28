@@ -49,7 +49,7 @@
     "minutes": 12,
     "steps": [
      "Open Docker Desktop, and open the folder `labs/bookshop-shop` in the terminal. If you have a cluster `bookshop` from before, delete it.",
-     "Run the first eight lines of the box. They make a cluster with one node, and start the shop with a price of four euros.",
+     "Run the first seven lines of the box. They make a cluster with one node, and start the shop with a price of four euros. The cluster gets the image of the basket itself.",
      "Run the next line. It sends the new price, six euros. Count to ten.",
      "Run the next two lines. They delete one copy and wait for a new one.",
      "Count to five, and run the last line. It asks the shop 20 times."
@@ -58,7 +58,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kind create cluster --name bookshop\ndocker build -t bookshop:1.4 -f Dockerfile.settings .\ndocker pull redis:8.10.3\nkind load docker-image bookshop:1.4 redis:8.10.3 --name bookshop\nkubectl apply -f shop-config.yaml -f basket.yaml\nkubectl rollout status deployment/basket\nkubectl apply -f bookshop-service.yaml -f bookshop-config.yaml\nkubectl rollout status deployment/bookshop\nkubectl apply -f shop-config-six.yaml\nkubectl delete $(kubectl get pods -l app=bookshop -o name | head -1)\nkubectl rollout status deployment/bookshop\nkubectl exec deployment/bookshop -- python delivery.py 20"
+     "src": "kind create cluster --name bookshop --wait 90s\ndocker build -t bookshop:1.4 -f Dockerfile.settings .\nkind load docker-image bookshop:1.4 --name bookshop\nkubectl apply -f shop-config.yaml -f basket.yaml\nkubectl rollout status deployment/basket\nkubectl apply -f bookshop-service.yaml -f bookshop-config.yaml\nkubectl rollout status deployment/bookshop\nkubectl apply -f shop-config-six.yaml\nkubectl delete $(kubectl get pods -l app=bookshop -o name | head -1)\nkubectl rollout status deployment/bookshop\nkubectl exec deployment/bookshop -- python delivery.py 20"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the lab and the counted answers.",
@@ -263,7 +263,7 @@
     21
    ],
    "still": "21.96",
-   "body": "Make the Secret from a file that is not in Git, and give it to the shop with two more lines:\n\n```yaml bookshop-secret.yaml:4\n          envFrom:\n            - configMapRef:\n                name: shop-config\n            - secretRef:\n                name: shop-payment\n```\n\nThis block begins at line 22 of the file. A Secret is an object of its own, and this helps you: the right to read it is a right of its own. The role `view` of Kubernetes shows this. We gave it to a user with the name `support`:\n\n```text\n$ kubectl auth can-i get configmaps --as=support\nyes\n$ kubectl auth can-i get secrets --as=support\nno\n```\n\n`kubectl describe secret` shows only `PAYMENT_PASSWORD: 13 bytes`. But who can read the object gets the text with one command, as the film shows.\n\nNow the disk. Kubernetes keeps all objects in a store with the name etcd. We read the Secret there directly, before and after encryption at rest:\n\n| State of the store | What stands on the disk |\n|---|---|\n| Normal kind cluster | `PAYMENT_PASSWORD` and `blue-teapot-7`, readable |\n| Encryption on, old Secret | Still readable |\n| Encryption on, Secret written again | `k8s:enc:secretbox:v1:key1:` and noise |\n\nThe second line is the trap: encryption works only for a Secret that is written after it. So write all Secrets again one time. For the app and for `kubectl`, nothing changes: the API server makes the value readable again when somebody with the right asks for it.\n\nThese doors stay open, also with encryption:\n\n- Who can start a Pod in the namespace can give it each Secret of this namespace. So this right is a right to read Secrets.\n- Who can use `kubectl exec` in the shop can run `printenv`, and sees the password.\n- An app that writes all its variables into the log writes the password too. Our shop writes only the number of characters.\n\nIn a cloud, ask how your cluster locks its Secrets. The documentation of Kubernetes recommends a key that is held outside the cluster. [Secrets, access and policies](#d64) goes on from here.",
+   "body": "Make the Secret from a file that is not in Git, and give it to the shop with two more lines:\n\n```yaml bookshop-secret.yaml:4\n          envFrom:\n            - configMapRef:\n                name: shop-config\n            - secretRef:\n                name: shop-payment\n```\n\nThis block begins at line 22 of the file. A Secret is an object of its own, and this helps you: the right to read it is a right of its own. The role `view` of Kubernetes shows this. We gave it to a user with the name `support`:\n\n```text\n$ kubectl auth can-i get configmaps --as=support\nyes\n$ kubectl auth can-i get secrets --as=support\nno\n```\n\n`kubectl describe secret` shows only `PAYMENT_PASSWORD: 13 bytes`. But who can read the object gets the text with one command, as the film shows.\n\nNow the disk. To encrypt a text means: mix it with a key, so that nobody can read it without this key. Encryption at rest does this before the text goes to the disk. Kubernetes keeps all objects in a store with the name etcd. We read the Secret there directly, before and after encryption at rest:\n\n| State of the store | What stands on the disk |\n|---|---|\n| Normal kind cluster | `PAYMENT_PASSWORD` and `blue-teapot-7`, readable |\n| Encryption on, old Secret | Still readable |\n| Encryption on, Secret written again | `k8s:enc:secretbox:v1:key1:` and noise |\n\nThe second line is the trap: encryption works only for a Secret that is written after it. So write all Secrets again one time. For the app and for `kubectl`, nothing changes: the API server makes the value readable again when somebody with the right asks for it.\n\nThese doors stay open, also with encryption:\n\n- Who can start a Pod in the namespace can give it each Secret of this namespace. So this right is a right to read Secrets.\n- Who can use `kubectl exec` in the shop can run `printenv`, and sees the password.\n- An app that writes all its variables into the log writes the password too. Our shop writes only the number of characters.\n\nIn a cloud, ask how your cluster locks its Secrets. The documentation of Kubernetes recommends a key that is held outside the cluster. [Secrets, access and policies](#d64) goes on from here.",
    "try": {
     "title": "Make a Secret, and open it",
     "minutes": 7,
@@ -529,7 +529,7 @@
   },
   {
    "term": "Encryption at rest",
-   "plain": "Kubernetes locks a Secret before it writes it to the disk of the cluster."
+   "plain": "Kubernetes mixes a Secret with a key before it writes it to the disk of the cluster. Without the key, nobody can read it."
   }
  ],
  "commands": [
@@ -908,14 +908,13 @@
      "n1": {
       "pods": [
        "on",
-       "on"
+       "on",
+       "new"
       ],
       "kubelet": true
      },
      "n2": {
-      "pods": [
-       "new"
-      ],
+      "pods": [],
       "kubelet": true
      },
      "conf": {
@@ -932,18 +931,12 @@
      {
       "say": "The shop has three copies, and all of them are healthy.",
       "mark": [
-       "n1",
-       "n2"
+       "n1"
       ],
       "notes": [
        [
         "n1",
-        "2 healthy copies",
-        "mint"
-       ],
-       [
-        "n2",
-        "1 healthy copy",
+        "3 healthy copies",
         "mint"
        ]
       ],
@@ -955,8 +948,8 @@
       }
      },
      {
-      "say": "The two copies on web-1 say that the delivery costs 4 euros.",
-      "voice": "The two copies on web one say that the delivery costs four euros.",
+      "say": "Two of them say that the delivery costs 4 euros.",
+      "voice": "Two of them say that the delivery costs four euros.",
       "mark": [
        "n1"
       ],
@@ -971,7 +964,7 @@
       "notes": [
        [
         "n1",
-        "4 euros",
+        "4 euros, two times",
         "danger"
        ]
       ],
@@ -983,14 +976,14 @@
       }
      },
      {
-      "say": "The copy on web-2 is younger, and it says 6 euros.",
-      "voice": "The copy on web two is younger, and it says six euros.",
+      "say": "The third copy is younger, and it says 6 euros.",
+      "voice": "The third copy is younger, and it says six euros.",
       "mark": [
-       "n2"
+       "n1"
       ],
       "move": [
        [
-        "n2",
+        "n1",
         "back",
         0,
         "back"
@@ -998,16 +991,16 @@
       ],
       "notes": [
        [
-        "n2",
-        "6 euros",
-        "mint"
+        "n1",
+        "4, 4 and 6 euros",
+        "danger"
        ]
       ],
       "links": {
        "sam": "dashed",
        "conf": "dashed",
-       "n1": "dashed",
-       "n2": "solid"
+       "n1": "solid",
+       "n2": "dashed"
       }
      },
      {
@@ -1369,7 +1362,7 @@
       "say": "The new copy reads the list of today, and it says 6 euros.",
       "voice": "The new copy reads the list of today, and it says six euros.",
       "mark": [
-       "n2",
+       "n1",
        "conf"
       ],
       "move": [
@@ -1380,31 +1373,37 @@
         "back"
        ],
        [
-        "n2",
+        "n1",
         "msg",
         900
        ]
       ],
       "notes": [
        [
-        "n2",
+        "n1",
         "a new copy: 6 euros",
         "mint"
        ]
       ],
       "set": {
-       "n2": {
+       "n1": {
         "pods": [
+         "on",
+         "on",
          "new"
         ],
+        "kubelet": true
+       },
+       "n2": {
+        "pods": [],
         "kubelet": true
        }
       },
       "links": {
        "sam": "dashed",
        "conf": "solid",
-       "n1": "dashed",
-       "n2": "solid"
+       "n1": "solid",
+       "n2": "dashed"
       }
      }
     ],
@@ -1433,14 +1432,13 @@
      "n1": {
       "pods": [
        "on",
-       "on"
+       "on",
+       "new"
       ],
       "kubelet": true
      },
      "n2": {
-      "pods": [
-       "new"
-      ],
+      "pods": [],
       "kubelet": true
      },
      "conf": {
@@ -1483,6 +1481,47 @@
      {
       "say": "The Deployment replaces the first old copy, and the shop stays open.",
       "mark": [
+       "n1",
+       "n2"
+      ],
+      "move": [
+       [
+        "n2",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "n2",
+        "one is new",
+        "sand"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "on",
+         "new"
+        ],
+        "kubelet": true
+       },
+       "n2": {
+        "pods": [
+         "new"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "conf": "dashed",
+       "n1": "dashed",
+       "n2": "solid"
+      }
+     },
+     {
+      "say": "Then it replaces the other copies, one after the other.",
+      "mark": [
        "n1"
       ],
       "move": [
@@ -1494,52 +1533,7 @@
       "notes": [
        [
         "n1",
-        "one is new",
-        "sand"
-       ]
-      ],
-      "set": {
-       "n1": {
-        "pods": [
-         "new",
-         "on"
-        ],
-        "kubelet": true
-       }
-      },
-      "links": {
-       "sam": "dashed",
-       "conf": "dashed",
-       "n1": "solid",
-       "n2": "dashed"
-      }
-     },
-     {
-      "say": "Then it replaces the other copies, one after the other.",
-      "mark": [
-       "n1",
-       "n2"
-      ],
-      "move": [
-       [
-        "n1",
-        "msg"
-       ],
-       [
-        "n2",
-        "msg",
-        900
-       ]
-      ],
-      "notes": [
-       [
-        "n1",
         "both are new",
-        "mint"
-       ],
-       [
-        "n2",
-        "new too",
         "mint"
        ]
       ],
@@ -1556,7 +1550,7 @@
        "sam": "dashed",
        "conf": "dashed",
        "n1": "solid",
-       "n2": "solid"
+       "n2": "dashed"
       }
      },
      {

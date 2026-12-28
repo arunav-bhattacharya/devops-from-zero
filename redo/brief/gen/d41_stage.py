@@ -31,8 +31,8 @@ THINGS = {
     "dns": {"kind": "Server", "at": [-2, 10], "phone": [-10, 7], "name": "DNS", "tag": "over", "opts": {"units": 1, "a": 34, "mat": "purple"}},
     "svc": {"kind": "Form", "at": [2, 13], "phone": [0, 10], "name": "Service", "opts": {"scale": 1.35, "rows": [{}, {}]}},
     "conf": {"kind": "Form", "at": [2, 13], "phone": [0, 10], "name": "Setting", "opts": {"scale": 1.35, "rows": [{"label": "10.244.1.3"}, {}]}},
-    "n1": {"kind": "ClusterNode", "at": [1, -11], "phone": [1, -10], "name": "web-1: shop"},
-    "n2": {"kind": "ClusterNode", "at": [11, -1], "phone": [10, -1], "name": "web-2: prices"},
+    "n1": {"kind": "ClusterNode", "at": [1, -11], "phone": [1, -10], "name": "web-1"},
+    "n2": {"kind": "ClusterNode", "at": [11, -1], "phone": [10, -1], "name": "web-2"},
 }
 LINKS = {"sam": ["sam", "pl", "both"], "svc": ["pd", "svc", "both"], "n1": ["p1", "n1", "both"], "n2": ["p2", "n2", "both"]}
 SLOTS = {
@@ -74,25 +74,25 @@ def step(title, beats, rule, more=(), **state):
 STEPS = [
     step("The address is gone", [
         beat("The shop calls the price service at the address 10.244.1.3.", "The shop calls the price service at the address of one Pod.",
-             ["n1"], [], [("n1", "calls 10.244.1.3", "sand")]),
+             ["n1"], [], [("n1", "shop calls 10.244.1.3", "sand"), ("n2", "green: prices", "mint")]),
         beat("In the night, a server gets an update, and this Pod goes away.", None,
-             ["n2"], [("n2", "kill")], [("n2", "the Pod 10.244.1.3 is gone", "danger")], n2=node("px")),
+             ["n1"], [("n1", "kill")], [("n1", "10.244.1.3 is gone", "danger")], n1=node("ssx")),
         beat("Kubernetes starts a new Pod, and the new Pod has a new address.", None,
-             ["n2"], [("n2", "msg")], [("n2", "a new Pod: 10.244.3.6", "mint")], n2=node("pp")),
+             ["n2"], [("n2", "msg")], [("n2", "a new Pod: 10.244.3.6", "mint")], n1=node("ss"), n2=node("spp")),
         beat("But the setting of the shop is still the old one: no price.", None,
              ["n1", "conf"], [], [("n1", "timed out: no price", "danger"), ("svc", "10.244.1.3", "danger")]),
-    ], ("warn", "The trap", "All Pods are healthy, and one setting has an old address."), hide=("svc", "pd"), more=["conf"], n1=node("sss"), n2=node("pp")),
+    ], ("warn", "The trap", "All Pods are healthy, and one setting has an old address."), hide=("svc", "pd"), more=["conf"], n1=node("ssp"), n2=node("sp")),
 
     step("The Service and its list", [
-        beat("Sam sends a Service with the name prices.", None,
+        beat("Sam sends a Service: a fixed name, and no program.", None,
              ["sam"], [("sam", "mine"), ("svc", "mine", 900)], [("sam", "prices-service.yaml", "violet")]),
         beat("Its selector asks for all Pods with the label app: prices.", "Its selector asks for all Pods with the label app, prices.",
              ["svc", "n2"], [], [("svc", "app: prices?", "violet"), ("n2", "2 Pods fit", "mint")]),
         beat("A controller writes their addresses into the EndpointSlice.", "A controller writes their addresses into the endpoint slice.",
              ["svc"], [("n2", "back", 0, "back"), ("svc", "msg", 900)], [("svc", "2 addresses", "mint")], svc=LIST),
         beat("One Pod is not ready. Its address stays, but it gets no calls.", None,
-             ["svc"], [], [("svc", "1 of 2 is ready", "sand"), ("n2", "1 is not ready", "sand")], svc=rows("3.6 not ready", "3.2 ready"), n2=node("wp")),
-    ], ("insight", "Key idea", "You write a question about labels. The cluster writes the list."), n1=node("sss"), n2=node("pp"), svc=NONE),
+             ["svc"], [], [("svc", "1 of 2 is ready", "sand"), ("n2", "1 is not ready", "sand")], svc=rows("3.6 not ready", "3.2 ready"), n2=node("swp")),
+    ], ("insight", "Key idea", "You write a question about labels. The cluster writes the list."), n1=node("ss"), n2=node("spp"), svc=NONE),
 
     step("The way of one call", [
         beat("The shop asks the cluster DNS for the name prices.", "The shop asks the cluster D N S for the name prices.",
@@ -103,18 +103,18 @@ STEPS = [
              ["n1", "n2"], [("n1", "msg"), ("n2", "msg")], [("n1", "rules", "sand"), ("n2", "rules", "sand")]),
         beat("A rule takes one Pod, and the call goes directly to it.", None,
              ["n2"], [], [("n1", "call to port 80", "violet"), ("n2", "a Pod answers on 8000", "mint")]),
-    ], ("insight", "Key idea", "Name, choose, answer. No program stands in the middle."), more=["dns"], n1=node("sss"), n2=node("pp"), svc=LIST),
+    ], ("insight", "Key idea", "Name, choose, answer. No program stands in the middle."), more=["dns"], n1=node("ss"), n2=node("spp"), svc=LIST),
 
     step("New Pods, same name", [
         beat("Sam writes the name into the settings, and the shop has its price.", None,
              ["sam", "n1"], [("sam", "mine"), ("n1", "msg", 900)], [("sam", "http://prices", "violet"), ("n1", "22 euros", "mint")]),
         beat("Then he deletes both Pods of the price service, as a test.", None,
-             ["n2"], [("sam", "req"), ("n2", "kill", 900)], [("sam", "delete pod", "violet"), ("n2", "both go away", "danger")], n2=node("xx"), svc=rows("3.6 not ready", "3.2 not ready")),
+             ["n2"], [("sam", "req"), ("n2", "kill", 900)], [("sam", "delete pod", "violet"), ("n2", "both go away", "danger")], n2=node("sxx"), svc=rows("3.6 not ready", "3.2 not ready")),
         beat("Two new Pods come, and their addresses come into the list.", None,
-             ["n2", "svc"], [("n2", "msg"), ("svc", "msg", 900)], [("n2", "2 new Pods", "mint"), ("svc", "2 new addresses", "mint")], n2=node("pp"), svc=rows("1.7 ready", "3.9 ready")),
+             ["n1", "n2"], [("n1", "msg"), ("n2", "msg"), ("svc", "msg", 900)], [("n1", "new: 10.244.1.7", "mint"), ("n2", "new: 10.244.3.9", "mint"), ("svc", "2 new addresses", "mint")], n1=node("ssp"), n2=node("sp"), svc=rows("1.7 ready", "3.9 ready")),
         beat("The shop calls the same name, and it still gets its price.", None,
              ["n1"], [], [("n1", "still 22 euros", "mint")]),
-    ], ("tip", "Do this", "Delete the Pods one time as a test. The caller must not see it."), n1=node("sss"), n2=node("pp"), svc=LIST),
+    ], ("tip", "Do this", "Delete the Pods one time as a test. The caller must not see it."), n1=node("ss"), n2=node("spp"), svc=LIST),
 
     step("One wrong letter, an empty list", [
         beat("Sam sends the Service with a wrong label: price, not prices.", None,
@@ -124,8 +124,8 @@ STEPS = [
         beat("No Pod has this label, so the list is empty.", None,
              ["svc"], [], [("svc", "no address", "danger")], svc=NONE),
         beat("The Pods are healthy, but each call is refused.", None,
-             ["n1"], [], [("n1", "refused: no price", "danger"), ("n2", "2 healthy Pods", "mint")]),
-    ], ("tip", "Do this", "When a Service does not answer, read its EndpointSlice first."), n1=node("sss"), n2=node("pp"), svc=rows("1.7 ready", "3.9 ready")),
+             ["n1"], [], [("n1", "refused: no price", "danger"), ("n2", "healthy Pods", "mint")]),
+    ], ("tip", "Do this", "When a Service does not answer, read its EndpointSlice first."), n1=node("ssp"), n2=node("sp"), svc=rows("1.7 ready", "3.9 ready")),
 
     step("Only the shop can call", [
         beat("A test Pod asks for the price, and it gets an answer.", None,
@@ -136,7 +136,7 @@ STEPS = [
              ["n2"], [], [("n1", "stranger: timed out", "danger")]),
         beat("The shop has the allowed label, so it gets its price.", None,
              ["n1"], [], [("n1", "shop: 22 euros", "mint")]),
-    ], ("insight", "Key idea", "With no policy, each Pod can call each other Pod."), n1=node("sss"), n2=node("pp"), svc=rows("1.7 ready", "3.9 ready")),
+    ], ("insight", "Key idea", "With no policy, each Pod can call each other Pod."), n1=node("ssp"), n2=node("sp"), svc=rows("1.7 ready", "3.9 ready")),
 
     step("When you need it", [
         beat("Only apps in the cluster call prices, so ClusterIP is enough.", "Only apps in the cluster call prices, so cluster I P is enough.",
@@ -147,14 +147,14 @@ STEPS = [
              ["svc"], [], [("svc", "LoadBalancer", "violet")]),
         beat("In all three types, the callers know a name and no Pod.", None,
              ["svc"], [], [("svc", "one name: prices", "mint")]),
-    ], ("next", "Your turn", "Search your settings for an address that begins with 10."), n1=node("sss"), n2=node("pp"), svc=rows("1.7 ready", "3.9 ready")),
+    ], ("next", "Your turn", "Search your settings for an address that begins with 10."), n1=node("ssp"), n2=node("sp"), svc=rows("1.7 ready", "3.9 ready")),
 ]
 for i, s in enumerate(STEPS):
     s["part"] = i
 
 STAGE = {
     "alt": "The map of the lesson, on an isometric floor. Sam is at the left with his laptop. The API server is in the middle, and the Service prices with its list "
-           "of addresses is at the right. Below are two servers: one with the shop, one with the price service. In one step, the cluster DNS stands at the back.",
+           "of addresses is at the right. Below are two servers with the copies of the shop (orange) and of the price service (green). In one step, the cluster DNS stands at the back.",
     "legend": [["a command", "req"], ["the file", "mine"], ["an order", "msg"], ["an answer", "back"], ["a copy goes", "kill"]],
     "view": {"wide": [-275, -136, 550, 344], "phone": [-207, -170, 414, 376]},
     "slots": SLOTS, "things": THINGS,

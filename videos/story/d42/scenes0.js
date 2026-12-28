@@ -23,7 +23,7 @@
   };
   var body = function (b, T) {
     var x = b.x, y = b.y + 2, w = b.w, d = T.d, cw = 132;
-    return T.g('pg', T.t(x, y, 'Travel guide', 26, { b: 2 }) + T.svg(d.box(x + w / 2 - cw / 2, y + 44, cw, 146, 6, '#3F7C86', 1.6) + d.line('M' + (x + w / 2 - cw / 2 + 12) + ' ' + (y + 44) + 'v146', '#fff', 1.6) + k.known.sign('bookshop', x + w / 2 + 6, y + 117, 64, '#fff')) + T.line('bk', x, y + 206, w, 'Book', '$12') + T.btn('bt', x, y + 330, w, 'Order'))
+    return T.g('pg', T.t(x, y, 'Travel guide', 26, { b: 2 }) + T.svg(d.box(x + w / 2 - cw / 2, y + 44, cw, 146, 6, '#3F7C86', 1.6) + d.line('M' + (x + w / 2 - cw / 2 + 12) + ' ' + (y + 44) + 'v146', '#fff', 1.6) + k.known.sign('bookshop', x + w / 2 + 6, y + 117, 64, '#fff')) + T.line('bk', x, y + 206, w, 'Book', '12.00 euros') + T.btn('bt', x, y + 330, w, 'Order'))
       + T.svg(T.dash(x, y + 262, w, 50, 12)) + T.line('p4', x, y + 262, w, 'Delivery', '4.00 euros') + T.g('p6', T.svg(T.box(x, y + 262, w, 50, 12, '#F6D5CB', 1.4, '#B24A31')) + T.row(x + 14, y + 262, 50, 'Delivery', 21, { c: T.CLAY }) + T.row(x + 14, y + 262, 50, '6.00 euros', 21, { b: 2, c: T.CLAY, w: w - 28, al: 'right' }), x + w / 2, y + 287)
       + T.g('no', T.svg(T.box(x - 4, y - 4, w + 8, 396, 0, '#fff', 0) + T.dash(x, y + 130, w, 110, 14)) + T.row(x, y + 146, 40, 'Page closed', 26, { b: 2, w: w, al: 'center' }) + T.row(x, y + 188, 34, 'No order', 23, { b: 1, c: T.CLAY, w: w, al: 'center' }), x + w / 2, y + 185);
   };
@@ -35,7 +35,7 @@
   [[null, [5, '@two'], 'h0'], [[5, '@two'], [6, '@reads'], 'h1'], [[6, '@reads'], [7, '@configmap'], 'h2'], [[7, '@configmap'], null, 'h3']].forEach(function (q) { sc.play(q[2], q[0] ? { o: 0 } : {}, (q[0] ? [[q[0][0], q[0][1], { o: 1 }, 260, -180]] : []).concat(q[1] ? [[q[1][0], q[1][1], { o: 0 }, 180]] : [])); });
   // the board: 4 stands there, the upper half turns to 6, and the leaf hangs in the middle
   sc.play('f4', {}, [[7, '@configmap', { o: 0 }, 160]]); sc.play('u6', { o: 0 }, [[4, '@six', { o: 1 }, 120], [7, '@configmap', { o: 0 }, 160]]);
-  sc.play('lf', { y: -44, o: 0 }, [[4, '@six', { o: 1 }, 60], [4, '@six', { y: 0 }, 320, -60], [7, '@configmap', { o: 0 }, 160]]); sc.play('g6', { o: 0 }, [[7, '@configmap', { o: 1 }, 240, -160]]);
+  sc.play('lf', { y: -44, o: 0 }, [[5, '@two', { o: 1 }, 60], [5, '@two', { y: 0 }, 320, -60], [7, '@configmap', { o: 0 }, 160]]); sc.play('g6', { o: 0 }, [[7, '@configmap', { o: 1 }, 240, -160]]);
   ['@two', '@three', '@old'].forEach(function (q, i) { sc.play('l' + [0, 2, 1][i], { o: 0 }, [[5, i === 1 ? '@two' : i ? '@old' : '@two', { o: 1 }, 220, i === 1 ? -240 : 0], [7, '@start', { o: 0 }, 160, i * -160]]); sc.play('g' + i, { o: 0 }, [[7, '@start', { o: 1 }, 220, i * -160 - 100]]); });
   [0, 1, 2].forEach(function (i) { sc.play('s' + i, { o: 0 }, [[6, '@starts', { o: 1 }, 240, i * -120], [7, '@configmap', { o: 0 }, 160]]); });
   sc.play('c3', {}, [[6, '@starts', { o: 0 }, 160, 260]]); sc.play('ag', { o: 0 }, [[7, '@again', { o: 1 }, 260, 200]]);

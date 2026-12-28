@@ -14,9 +14,9 @@ KIT.cues = {"2": [[1, "two", "bad", "Two prices for one delivery: 4 and 6 euros"
  "15": [[4, "mounted", "look", "Mounted file", 0]],
  "16": [[2, "six", "good", "After about one minute", 0], [3, "same", "look", "The same container", 0], [4, "six", "good", "This app opens the file for each page", 0], [5, "old", "bad", "Another app read its file one time", 0]],
  "17": [[4, "without", "good", "No restart", 0], [5, "price", "good", "The old price", 0]],
- "18": [[1, "forgets", "bad", "Not there", 0], [3, "customer", "good", "Customers see 6 euros, as before", 0], [4, "found", "bad", "\"shop-config-2\" not found", 0], [6, "offer", "bad", "Too early: the offer starts next week", 0], [6, "six", "good", "Customers see 6 euros again", 0]],
+ "18": [[1, "forgets", "bad", "Not there", 0], [3, "customer", "good", "Customers see 6 euros, as before", 0], [4, "found", "bad", "\"shop-config-2\" not found", 0], [6, "offer", "bad", "Too early: the offer starts next week", 0], [6, "six", "good", "Each new copy has 6 euros again", 0]],
  "19": [[3, "git", "good", "Not in Git", 0], [5, "secret#2", "look", "Is the password safe now?", 0]],
  "20": [[2, "base64", "look", "base64", 0]],
- "21": [[3, "readable", "bad", "The password lies on the disk", 0], [4, "locks", "good", "First lock it, then write it to the disk", 0], [5, "reader", "bad", "Each reader of the repository can decode it", 0]],
+ "21": [[3, "readable", "bad", "The password lies on the disk", 0], [4, "mixes", "good", "Mix it with a key, then write it", 0], [5, "reader", "bad", "Each reader of the repository can decode it", 0]],
  "22": [[5, "enough", "good", "Outside of Git", 0]],
  "24": [[2, "still", "good", "Second look", 0], [4, "ready", "good", "When all copies have it", 0]]};

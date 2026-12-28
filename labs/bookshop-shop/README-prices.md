@@ -21,11 +21,12 @@ The shop has the version 1.3. It shows a cookbook, and for the price it asks a s
 
 Start:
 
-1. Make the cluster: `kind create cluster --name bookshop --config cluster.yaml`
+1. Make the cluster: `kind create cluster --name bookshop --config cluster.yaml --wait 90s`
 2. Make the images: `docker build -t prices:1.0 -f Dockerfile.prices --target prices .` and `docker build -t bookshop:1.3 -f Dockerfile.prices --target shop .`
-3. Get the basket: `docker pull redis:8.10.3`
-4. Copy the images into the cluster: `kind load docker-image prices:1.0 bookshop:1.3 redis:8.10.3 --name bookshop`
-5. Start all: `kubectl apply -f basket.yaml -f prices.yaml -f prices-service.yaml -f bookshop-prices.yaml`
-6. Open the page of the cookbook: `kubectl exec deployment/bookshop -- python book.py`
+3. Copy the images into the cluster: `kind load docker-image prices:1.0 bookshop:1.3 --name bookshop`
+4. Start all: `kubectl apply -f basket.yaml -f prices.yaml -f prices-service.yaml -f bookshop-prices.yaml`
+5. Open the page of the cookbook: `kubectl exec deployment/bookshop -- python book.py`
+
+The cluster gets the image of the basket, `redis:8.10.3`, from Docker Hub itself.
 
 Remove all of it: `kind delete cluster --name bookshop`
