@@ -22,5 +22,8 @@ Object.assign(KIT.LINES, {
  "$ kubectl uncordon tabletop-worker3": "<tspan fill=\"#3FD36B\">kubectl</tspan> uncordon tabletop-worker3",
  "    --ignore-daemonsets --timeout=120s": "    <tspan fill=\"#3CCFE0\">--ignore-daemonsets</tspan> <tspan fill=\"#3CCFE0\">--timeout=120s</tspan>",
  "$ kubectl delete node tabletop-worker": "<tspan fill=\"#3FD36B\">kubectl</tspan> delete node tabletop-worker",
- "$ kubectl get pods -A -o wide": "<tspan fill=\"#3FD36B\">kubectl</tspan> get pods <tspan fill=\"#3CCFE0\">-A</tspan> <tspan fill=\"#3CCFE0\">-o</tspan> wide"
+ "$ kubectl get pods -A -o wide": "<tspan fill=\"#3FD36B\">kubectl</tspan> get pods <tspan fill=\"#3CCFE0\">-A</tspan> <tspan fill=\"#3CCFE0\">-o</tspan> wide",
+ "$ kubectl drain tabletop-worker2 --ignore-daemonsets": "<tspan fill=\"#3FD36B\">kubectl</tspan> drain tabletop-worker2 <tspan fill=\"#3CCFE0\">--ignore-daemonsets</tspan>",
+ "$ kubectl drain tabletop-worker --ignore-daemonsets --timeout=60s": "<tspan fill=\"#3FD36B\">kubectl</tspan> drain tabletop-worker <tspan fill=\"#3CCFE0\">--ignore-daemonsets</tspan> <tspan fill=\"#3CCFE0\">--timeout=60s</tspan>",
+ "$ kubectl drain tabletop-worker --ignore-daemonsets": "<tspan fill=\"#3FD36B\">kubectl</tspan> drain tabletop-worker <tspan fill=\"#3CCFE0\">--ignore-daemonsets</tspan>"
 });
