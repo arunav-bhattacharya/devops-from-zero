@@ -13,7 +13,7 @@ for i in ids:
         lines = (b.get("code") or {}).get("src", "").replace("\\\n", " ").split("\n"); steps = " ".join(b.get("steps", []))
         for k, l in enumerate(lines[:-1]):
             c = l.strip(); c = re.sub(r"^(\w+=\S+ )+", "", c)
-            if c.endswith("&") or c.startswith("#") or re.search(r"timeout \d|< /dev/null|<<|\| head|\|\s*grep -m", c): continue
+            if c.endswith("&") or c.startswith("#") or re.search(r"\|\s*jq\b.* -f ", c) or re.search(r"timeout \d|< /dev/null|<<|\| head|\|\s*grep -m", c): continue
             for why, what, start in TRAP:
                 if re.search(what, c) and re.search(start or "", c): n += 1; print(f"{i} {name}, line {k + 1} of {len(lines)}: {why}: {c[:110]}"); break
 print(f"{len(ids)} lessons, {n} places to look at")

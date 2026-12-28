@@ -1,5 +1,5 @@
 // signs on the things that the voice explains, made from signs.txt by cv.py DIR signs
-KIT.cues = {"3": [[7, "empty", "bad", "Pods have an empty field", 0]],
+KIT.cues = {"3": [[8, "empty", "bad", "Pods have an empty field", 0]],
  "4": [[5, "twelve", "look", "12 times", 0], [7, "forget", "bad", "forget it", 0]],
  "7": [[3, "wait", "bad", "3 days", 0], [4, "alone", "good", "You take it alone", 0], [7, "nobody", "bad", "A tool that nobody needs", 0]],
  "8": [[4, "golden", "look", "Golden path", 0]],

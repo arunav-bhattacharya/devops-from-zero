@@ -69,7 +69,7 @@
   };
 
   S[18] = function () {
-    k.dir = 'cargobird'; var s = '', T = Z.term(96, 290, 1088, 354, 'Terminal of Olivia', O(5, 0));
+    k.dir = 'cargobird'; var s = '', T = Z.term(96, 290, 1088, 354, 'Terminal of Olivia', O(5, 0, { off: 7 }));
     // the question
     s += Z.way(150, { gate: O(1, 0, { off: 4, n: ['1@check'] }), guard: O(1, 0, { off: 4 }), room: O(1, 0, { off: 4 }) }) + Z.app(96, 200, 300, 'an old app', '', O(1, '@app', { off: 3 })) + Z.wayAr(245, 406, 458, O(1, '@app', { off: 4 }));
     s += Z.p(tx(640, 460, 'Refuse it?', 60, 'middle', 750) + tx(640, 516, 'The check can say no', 28, 'middle', 600, C.MUT), O(1, '@refuse', { off: 2 }));
@@ -80,19 +80,26 @@
     s += Z.p('<circle class="own" cx="764" cy="245" r="44" fill="' + C.BAD + '"/>' + tx(764, 257, 'No', 34, 'middle', 750, '#fff'), O(3, '@no', { off: 4 })) + Z.word(245, 326, 'It waits outside', 'bad', O(3, '@waits', { off: 4 }), 25);
     s += Z.sheet(652, 380, 532, 230, [0, 1, 2, 3].map(function (j) { return k.draw('Figure', 716 + j * 76, 560, 1.9, Object.assign({ pose: 'stand' }, [k.CAST.Alice, k.CAST.Jack, k.CAST.Grace, k.CAST.Tom][j])); }).join('') + tx(1010, 480, 'Customers', 27, 0, 700) + tx(1010, 520, 'wait too', 27, 0, 700, C.BADT), O(3, '@customers', { off: 4 }));
     // the word Audit
-    var E = Z.code(96, 108, 620, 'team-label.yaml', [[5, PL[5], {}], [6, PL[6], { now: ['4@audit'] }], [7, PL[7], {}]], O(4, 0), 166); s += E.s;
+    var E = Z.code(96, 108, 620, 'team-label.yaml', [[5, PL[5], {}], [6, PL[6], { now: ['4@audit'] }], [7, PL[7], { now: ['8@ignore'] }]], O(4, 0), 166); s += E.s;
     s += Z.sheet(740, 108, 444, 166, mn(766, 162, 'Audit', 34, 0, 700, '#1F4FA0') + k.tick(780, 202) + tx(806, 211, 'let it in', 27, 0, 650), O(4, '@audit', { off: 6 })) + Z.p(k.tick(780, 242) + tx(806, 251, 'write a report', 27, 0, 650), O(4, '@write', { off: 6 }));
     s += Z.g('w18', Z.way(340, { gate: O(4, '@let', { off: 5 }), guard: O(4, '@let', { off: 5 }), room: O(4, '@let', { off: 5 }) }) + Z.wayAr(435, 356, 458, O(4, '@let', { off: 5 })) + Z.wayAr(435, 712, 818, O(4, '@let', { off: 5 }), C.OK) + Z.p('<g id="a18">' + Z.R(96, 392, 250, 86, 13, '#fff', '#4F7DB8', 2.2) + k.known('pod', 136, 435, 48) + tx(170, 429, 'An app', 25, 0, 700) + tx(170, 460, 'no team', 22, 0, 650, C.BADT) + '</g>', O(4, '@let', { off: 5 })) + Z.sheet(470, 556, 714, 86, k.known('document', 516, 599, 54) + tx(556, 608, 'Report: this app has no team', 27, 0, 700), O(4, '@report', { off: 5, h: 1 })));
     // the report
     s += T.s + T.l(0, '$ kubectl apply -f team-label.yaml', O(5, '@sends', { off: 6, h: 1 })) + T.l(1, 'validatingpolicy.policies.kyverno.io/team-label created', O(5, '@policy', { off: 6 })) + T.l(3, '$ kubectl get policyreports -n cargo', O(5, '@looks', { off: 6, h: 1 }));
     s += Z.word(900, T.y(5), 'It reads the seven apps that run', '', O(5, '@already', { off: 6 }), 24);
-    s += T.l(0, '$ kubectl get policyreports -n cargo', O(6, 0)) + T.l(1, HEAD, O(6, 0));
-    REP.forEach(function (q, j) { s += T.l(j + 2, line(q, q[2]), O(6, '@report', { n: q[2] ? ['6@three'] : ['6@four'] }), 0); });
-    s += Z.sheet(740, 108, 210, 166, tx(845, 196, '3', 76, 'middle', 750, C.OKT) + tx(845, 246, 'pass', 28, 'middle', 700), O(6, '@three')) + Z.sheet(974, 108, 210, 166, tx(1079, 196, '4', 76, 'middle', 750, C.BADT) + tx(1079, 246, 'fail', 28, 'middle', 700), O(6, '@four'));
-    return { s: s, dy: 0, go: Z.each(6, function (n, mv) { var a = L(3, '@no', 0), b = L(4, '@let', 0); if (n === 3) Z.go('r18', mv, [[0, [0, 0]], [Math.max(50, a - 700), [0, 0]], [Math.max(200, a - 200), [64, 0]], [Math.max(500, a + 100), [0, 0]]]); else k.fly('r18', false, [[0, [0, 0], 1]]); if (n === 4) Z.go('a18', mv, [[0, [0, 0]], [b + 200, [0, 0]], [b + 1100, [786, 14]]]); else k.fly('a18', false, [[0, [0, 0], 1]]); }) };
+    s += T.l(0, '$ kubectl get policyreports -n cargo', O(6, 0, { off: 7 })) + T.l(1, HEAD, O(6, 0, { off: 7 }));
+    REP.forEach(function (q, j) { s += T.l(j + 2, line(q, q[2]), O(6, '@report', { off: 7, n: q[2] ? ['6@three'] : ['6@four'] }), 0); });
+    s += Z.sheet(740, 108, 210, 166, tx(845, 196, '3', 76, 'middle', 750, C.OKT) + tx(845, 246, 'pass', 28, 'middle', 700), O(6, '@three', { off: 7 })) + Z.sheet(974, 108, 210, 166, tx(1079, 196, '4', 76, 'middle', 750, C.BADT) + tx(1079, 246, 'fail', 28, 'middle', 700), O(6, '@four', { off: 7 }));
+    // Kyverno itself stops
+    var rep = Z.R(96, 392, 300, 86, 13, '#fff', '#4F7DB8', 2.2) + k.known('tool', 136, 435, 48) + tx(172, 429, 'Urgent repair', 25, 0, 700) + mn(172, 461, 'address-check', 20);
+    s += Z.way(340, { gate: O(7, 0), guard: O(7, 0, { off: '7@stop' }), room: O(7, 0) }) + Z.p(k.known('guardrail', 638, 416, 72, { state: 'dead' }), O(7, '@stop')) + Z.wayAr(435, 406, 458, O(7, 0)) + Z.p('<g id="q18">' + rep + '</g>', O(7, 0));
+    s += Z.whatif(585, 307, O(7, '@stop'));
+    s += Z.word(585, 580, 'Kyverno does not answer', 'bad', O(7, '@nobody', { off: '8@ignore' }), 27);
+    s += Z.sheet(740, 108, 444, 166, mn(766, 162, 'Ignore', 34, 0, 700, '#1F4FA0') + tx(766, 204, 'If Kyverno does not answer:', 25, 0, 650, C.MUT) + k.tick(780, 238) + tx(806, 247, 'let it in', 27, 0, 650), O(8, '@ignore', { h: 1 })) + Z.wayAr(435, 712, 818, O(8, '@let'), C.OK);
+    s += Z.sheet(96, 556, 1088, 86, k.known('tool', 146, 599, 54, { state: 'new' }) + tx(190, 608, 'A missing name does not stop a repair', 29, 0, 700, C.OKT), O(8, '@missing'));
+    return { s: s, dy: 0, go: Z.each(8, function (n, mv) { var c = L(8, '@let', 0); if (n === 8) Z.go('q18', mv, [[0, [0, 0]], [c + 100, [0, 0]], [c + 1000, [761, 14]]]); else k.fly('q18', false, [[0, [0, 0], 1]]); var a = L(3, '@no', 0), b = L(4, '@let', 0); if (n === 3) Z.go('r18', mv, [[0, [0, 0]], [Math.max(50, a - 700), [0, 0]], [Math.max(200, a - 200), [64, 0]], [Math.max(500, a + 100), [0, 0]]]); else k.fly('r18', false, [[0, [0, 0], 1]]); if (n === 4) Z.go('a18', mv, [[0, [0, 0]], [b + 200, [0, 0]], [b + 1100, [786, 14]]]); else k.fly('a18', false, [[0, [0, 0], 1]]); }) };
   };
   var HEAD = 'NAME      KIND         NAME            PASS   FAIL   WARN   ERROR   SKIP   AGE', REP = [['09e0...', 'parcel-print ', 1], ['157e...', 'route-plan   ', 0], ['5254...', 'pickup-time  ', 0], ['7091...', 'price-list   ', 0], ['7b52...', 'driver-app   ', 1], ['8b1a...', 'parcel-track ', 1], ['faf0...', 'address-check', 0]];
-  var line = function (q, ok) { return q[0] + '   Deployment   ' + q[1] + '   ' + (ok ? gr('1') + '      0' : '0      ' + rd('1')) + '      0      0       0      10s'; };
+  var line = function (q, ok, age) { return q[0] + '   Deployment   ' + q[1] + '   ' + (ok ? gr('1') + '      0' : '0      ' + rd('1')) + '      0      0       0      ' + (age || '10s'); };
 
   S[19] = function () {
     k.dir = 'cargobird'; var s = '', T = Z.term(96, 290, 1088, 354, 'Terminal of Olivia', O(4, 0, { off: 6 })), N = [['address-check', 'addresses', 'grace'], ['pickup-time', 'pickup', 'tom'], ['price-list', 'prices', 'zoe'], ['route-plan', 'routes', 'max']], X = function (i) { return 96 + i * 278; };
@@ -108,14 +115,18 @@
     N.forEach(function (q, i) { s += Z.app(X(i), 130, 254, q[0], q[1], O(4, 0, { off: 6 })); });
     s += Z.t(640, 262, 'Each app names its team now', O(5, '@each', { off: 6 }), 25, 'middle', 700, C.OKT);
     s += T.s + T.l(0, '$ kubectl apply -f apps-named.yaml', O(4, '@files', { off: 5, h: 1 })) + ['namespace/cargo unchanged', 'deployment.apps/address-check configured', 'deployment.apps/driver-app unchanged', 'deployment.apps/parcel-track unchanged', 'deployment.apps/pickup-time configured', 'deployment.apps/price-list configured', 'deployment.apps/route-plan configured'].map(function (q, j) { return T.l(j + 1, q, O(4, '@cluster', { off: 5 })); }).join('');
-    s += T.l(8, '$ kubectl get policyreports -n cargo', O(4, '@asks', { off: 5, h: 1 })) + T.l(0, '$ kubectl get policyreports -n cargo', O(5, 0, { off: 6 })) + T.l(1, HEAD, O(5, 0, { off: 6 })) + REP.map(function (q, j) { return T.l(j + 2, line(q, 1), O(5, '@seven+' + j * 40, { off: 6 })); }).join('');
-    s += Z.word(1085, T.y(0), '7 pass', 'ok', O(5, '@pass', { off: 6 }), 24);
+    s += T.l(8, '$ kubectl get policyreports -n cargo', O(4, '@asks', { off: 5, h: 1 })) + T.l(0, '$ kubectl get policyreports -n cargo', O(5, 0, { off: 6 })) + T.l(1, HEAD, O(5, 0, { off: 6 })) + REP.map(function (q, j) { return T.l(j + 2, line(q, 1, '88s'), O(5, '@seven+' + j * 40, { off: 6 })); }).join('');
+    s += Z.word(1085, T.y(0) - 11, '7 pass', 'ok', O(5, '@pass', { off: 6 }), 24);
     // Deny
-    var D = Z.code(96, 112, 1088, 'team-label.yaml', [[5, PL[5], {}], [6, PL[6], { off: '6@audit', now: ['6@word'] }], [7, PL[7], {}]], O(6, 0), 166); s += D.s + D.l(1, 6, '  ' + Y('validationActions', '[' + gr('Deny') + ']'), O(6, '@audit', { h: 1 }));
+    var D = Z.code(96, 112, 1088, 'team-label.yaml', [[5, PL[5], {}], [6, PL[6], { off: '6@audit', now: ['6@word'] }], [7, PL[7], { now: ['9@stops'] }]], O(6, 0), 166); s += D.s + D.l(1, 6, '  ' + Y('validationActions', '[' + gr('Deny') + ']'), O(6, '@audit', { h: 1 }));
     s += Z.word(960, D.y(1), 'Deny: say no', 'ok', O(6, '@deny'), 27);
-    s += Z.way(316, { gate: O(6, 0), guard: O(6, 0), room: O(6, 0) }) + Z.wayAr(411, 366, 458, O(7, 0)) + Z.t(1007, 424, '7 apps run here,', O(6, 0, { off: 8 }), 26, 'middle', 700) + Z.t(1007, 460, 'each with its team', O(6, 0, { off: 8 }), 24, 'middle', 650, C.OKT);
+    s += Z.way(316, { gate: O(6, 0), guard: O(6, 0, { off: '9@stops' }), room: O(6, 0) }) + Z.wayAr(411, 366, 458, O(7, 0)) + Z.t(1007, 424, '7 apps run here,', O(6, 0, { off: 8 }), 26, 'middle', 700) + Z.t(1007, 460, 'each with its team', O(6, 0, { off: 8 }), 24, 'middle', 650, C.OKT);
     s += Z.app(96, 356, 254, 'new-app', '', O(7, '@app', { off: 8 })) + Z.p('<circle class="own" cx="764" cy="411" r="38" fill="' + C.OK + '"/>' + tx(764, 422, 'No', 30, 'middle', 750, '#fff'), O(7, '@refuses', { off: 8 })) + Z.sheet(96, 540, 1088, 92, k.known('guardrail', 146, 586, 56) + tx(190, 595, 'An app with no team stays outside', 29, 0, 700, C.OKT), O(7, '@refuses', { off: 8 }));
-    s += Z.p('<g id="a19">' + Z.R(96, 356, 254, 92, 13, '#fff', C.OK, 2.2) + k.known('pod', 122, 382, 30) + mn(144, 389, 'address-check', 20, 0, 700) + Z.tagArt(223, 422, 'addresses', 'ok', 20, 226) + '</g>', O(8, 0)) + Z.wayAr(411, 712, 818, O(8, '@send'), C.OK) + Z.sheet(96, 540, 1088, 92, k.known('tool', 146, 586, 56, { state: 'new' }) + tx(190, 595, 'It has a name, so its repair comes in', 29, 0, 700, C.OKT), O(8, '@repairs'));
-    return { s: s, dy: 0, go: Z.each(8, function (n, mv) { var a = L(3, '@new', 0), b = L(3, '@old', 0); if (n === 3) { Z.go('n19', mv, [[0, [0, -30], 0], [a, [0, -30], 0], [a + 400, [0, 0], 1]]); Z.go('o19', mv, [[0, [0, 0], 1], [Math.max(a + 1000, b), [0, 0], 1], [Math.max(a + 1000, b) + 400, [0, 30], 0]]); } else { k.see('n19', 1); k.see('o19', n < 3); } var c = L(8, '@send', 0); if (n === 8) Z.go('a19', mv, [[0, [0, 0]], [c, [0, 0]], [c + 1000, [784, 14]]]); else k.fly('a19', false, [[0, [0, 0], 1]]); }) };
+    s += Z.p('<g id="a19">' + Z.R(96, 356, 254, 92, 13, '#fff', C.OK, 2.2) + k.known('pod', 122, 382, 30) + mn(144, 389, 'address-check', 20, 0, 700) + Z.tagArt(223, 422, 'addresses', 'ok', 20, 226) + '</g>', O(8, 0, { off: 9 })) + Z.wayAr(411, 712, 818, O(8, '@send', { off: 9 }), C.OK) + Z.sheet(96, 540, 1088, 92, k.known('tool', 146, 586, 56, { state: 'new' }) + tx(190, 595, 'It has a name, so its repair comes in', 29, 0, 700, C.OKT), O(8, '@repairs', { off: 9 }));
+    // the gap: Kyverno stops
+    s += Z.whatif(585, 297, O(9, 0));
+    s += Z.p(k.known('guardrail', 638, 392, 72, { state: 'dead' }), O(9, '@stops')) + Z.p('<g id="g19">' + Z.R(96, 356, 254, 92, 13, '#fff', C.BAD, 2.2) + k.known('pod', 122, 382, 30) + mn(144, 389, 'new-app', 20, 0, 700) + Z.tagArt(223, 422, ' ', 'none', 20, 226) + '</g>', O(9, 0)) + Z.wayAr(411, 712, 818, O(9, '@comes'), C.BAD);
+    s += Z.sheet(96, 540, 1088, 92, k.known('document', 146, 586, 54) + tx(190, 595, 'The report names it later, so she reads it each week', 29, 0, 700), O(9, '@report', { h: 1 }));
+    return { s: s, dy: 0, go: Z.each(9, function (n, mv) { var e = L(9, '@comes', 0); if (n === 9) Z.go('g19', mv, [[0, [0, 0]], [e, [0, 0]], [e + 1000, [784, 14]]]); else k.fly('g19', false, [[0, [0, 0], 1]]); var a = L(3, '@new', 0), b = L(3, '@old', 0); if (n === 3) { Z.go('n19', mv, [[0, [0, -30], 0], [a, [0, -30], 0], [a + 400, [0, 0], 1]]); Z.go('o19', mv, [[0, [0, 0], 1], [Math.max(a + 1000, b), [0, 0], 1], [Math.max(a + 1000, b) + 400, [0, 30], 0]]); } else { k.see('n19', 1); k.see('o19', n < 3); } var c = L(8, '@send', 0); if (n === 8) Z.go('a19', mv, [[0, [0, 0]], [c, [0, 0]], [c + 1000, [784, 14]]]); else k.fly('a19', false, [[0, [0, 0], 1]]); }) };
   };
 })();

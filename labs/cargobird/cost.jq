@@ -4,7 +4,9 @@ def fit($n): . + (" " * ($n - length));
 def two: (. * 100 | round) as $n
   | "\($n / 100 | floor).\("0\($n % 100)"[-2:])";
 
+# A Pod that is on its way out has a deletionTimestamp. Its successor is there already, so the list leaves it out.
 [ .items[]
+  | select(.metadata.deletionTimestamp == null)
   | select(.status.phase == "Running" or .status.phase == "Pending")
   | { team: (.metadata.labels.team // "NO NAME"),
       cpu: ([.spec.containers[].resources.requests.cpu // "0" | cores] | add) } ]

@@ -36,13 +36,13 @@
     s += Z.p(Z.R(CX + 20, 250, 684, 350, 20, '#33456B') + Z.R(CX + 34, 264, 656, 322, 10, '#F4F7FC') + '<path class="own" d="M' + (CX - 10) + ',606 h744 l-24,30 h-696 z" fill="#8896AE"/>' + k.known('cluster', CX + 66, 296, 36) + tx(CX + 94, 305, 'Practice cluster', 25, 0, 700), O(3, '@practice', { off: '4@asks' }));
     Z.APPS.forEach(function (q, j) { var x = CX + 52 + j % 2 * 318, y = 334 + Math.floor(j / 2) * 82; s += Z.p('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="314" height="78" rx="16"/><rect class="sheet" x="' + x + '" y="' + y + '" width="302" height="66" rx="12"/>' + k.known('pod', x + 36, y + 33, 42) + mn(x + 68, y + 41, q[0], 23, 0, 700), O(3, '@six', { off: '4@asks', n: [] })); });
     // the list
-    s += T.s + T.typ('ty3', 0, '$ kubectl get pods -n cargo -L team', O(4, '@asks', { n: ['5@option'] }), L(4, '@asks', 0) + 260, 44) + T.l(1, HEAD, O(6, 0)) + ROWS.map(function (q, j) { var m = /(drivers|tracking)$/.exec(q); return m ? T.l(j + 2, q, O(6, '@seven', { off: '6@have' })) + T.l(j + 2, q.replace(m[0], Z.gd(m[0])), O(6, '@have')) : T.l(j + 2, q, O(6, '@seven')); }).join('');
-    var LX = 120 + 12 * (11 + 28); s += k.ring(LX + 1, T.y(0) - 14, 12 * 7 - 2, 28, 5, O(5, '@option', { off: 6 }));
-    s += k.ring(120 + 12 * 67 - 2, T.y(1) - 15, 12 * 8 + 6, 32 * 8 - 2, 7, O(6, '@have', { off: 7 }));
-    [0, 4, 5, 6].forEach(function (j) { s += Z.p(Z.R(120 + 12 * 67 - 4, T.y(j + 2) - 13, 12 * 8 + 10, 26, 6, 'none', '#FF9C8E', 2.4, '7 6'), O(7, '@empty')); });
-    s += k.duoI('pod', 96, 512, 520, 'A Pod', 'One copy of an app that runs', O(4, '@pod', { h: 1, off: 6 }), {}, O(4, '@copy', { off: 6 })) + k.duoI('person', 640, 512, 544, 'The big L', 'One more column: the team', O(5, '@option', { h: 1, off: 6 }), {}, O(5, '@column', { off: 6 }));
-    s += Z.sheet(96, 512, 532, 110, tx(140, 582, '3', 56, 'middle', 750, C.OKT) + tx(186, 577, 'Pods have a team', 28, 0, 700), O(6, '@three', { h: 1 })) + Z.sheet(652, 512, 532, 110, tx(696, 582, '4', 56, 'middle', 750, C.BADT) + tx(742, 560, 'Pods have an empty field', 26, 0, 700) + tx(742, 595, 'Whose are they?', 25, 0, 650, C.BADT), O(7, '@four', { h: 1 }));
-    return k.typed({ s: s, dy: 0 }, 7);
+    s += T.s + T.typ('ty3', 0, '$ kubectl get pods -n cargo -L team', O(4, '@asks', { n: ['5@small', '6@option'] }), L(4, '@asks', 0) + 260, 44) + T.l(1, HEAD, O(7, 0)) + ROWS.map(function (q, j) { var m = /(drivers|tracking)$/.exec(q); return m ? T.l(j + 2, q, O(7, '@seven', { off: '7@have', n: m[0] === 'tracking' ? ['7@copies'] : [] })) + T.l(j + 2, q.replace(m[0], Z.gd(m[0])), O(7, '@have')) : T.l(j + 2, q, O(7, '@seven')); }).join('');
+    var LX = 120 + 12 * (11 + 28); s += k.ring(LX - 12 * 9 + 1, T.y(0) - 14, 12 * 8 - 2, 28, 5, O(5, '@small', { off: 6 })) + k.ring(LX + 1, T.y(0) - 14, 12 * 7 - 2, 28, 5, O(6, '@option', { off: 7 }));
+    s += k.ring(120 + 12 * 67 - 2, T.y(1) - 15, 12 * 8 + 6, 32 * 8 - 2, 7, O(7, '@have', { off: 8 }));
+    [0, 4, 5, 6].forEach(function (j) { s += Z.p(Z.R(120 + 12 * 67 - 4, T.y(j + 2) - 13, 12 * 8 + 10, 26, 6, 'none', '#FF9C8E', 2.4, '7 6'), O(8, '@empty')); });
+    s += k.duoI('pod', 96, 512, 520, 'A Pod', 'One copy of an app that runs', O(4, '@pod', { h: 1, off: 7 }), {}, O(4, '@copy', { off: 7 })) + k.duoI('cluster', 640, 512, 544, 'The small n', 'The namespace: a folder in the cluster', O(5, '@small', { h: 1, off: 6 }), {}, O(5, '@folder', { off: 6 })) + k.duoI('person', 640, 512, 544, 'The big L', 'One more column: the team', O(6, '@option', { h: 1, off: 7 }), {}, O(6, '@column', { off: 7 }));
+    s += Z.sheet(96, 512, 532, 110, tx(140, 582, '3', 56, 'middle', 750, C.OKT) + tx(186, 577, 'Pods have a team', 28, 0, 700), O(7, '@three', { h: 1 })) + Z.sheet(652, 512, 532, 110, tx(696, 582, '4', 56, 'middle', 750, C.BADT) + tx(742, 560, 'Pods have an empty field', 26, 0, 700) + tx(742, 595, 'Whose are they?', 25, 0, 650, C.BADT), O(8, '@four', { h: 1 }));
+    return k.typed({ s: s, dy: 0 }, 8);
   };
 
   S[4] = function () {

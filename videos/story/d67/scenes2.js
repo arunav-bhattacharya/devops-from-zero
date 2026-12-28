@@ -8,7 +8,7 @@
     s += Z.p(Z.win('w5', 100, 108, 170, 130), O(0, 0));
     s += Z.p(Z.fridge(FX, FY, FW, FH), O(0, 0, { n: ['1@fridge'] }));
     // the boxes: Tom, Lena, and three with no name
-    s += Z.p(Z.box(bx[1], sh(1) - BH, BW, BH, 'Lena', BC[1]), O(1, '@everybody+150'));
+    s += Z.p(Z.box(bx[1], sh(1) - BH, BW, BH, 'Lena', BC[1]), O(1, '@everybody+150', { off: 4 })) + Z.p(Z.box(bx[1], sh(1) - BH, BW, BH, 'Omar', BC[0]), O(4, '@months'));      // a box with a name goes home, and the next one comes
     [[0, 2, BC[2]], [1, 2, BC[3]], [0, 3, BC[4]]].forEach(function (q, j) { s += Z.p(Z.box(bx[q[0]], sh(q[1]) - BH, BW, BH, '', q[2]), O(1, '@everybody+' + (300 + j * 150))); });
     s += Z.p('<g id="p5t">' + k.halo(200, 582, 60, 26) + k.draw('Figure', 200, 582, 3.7, Object.assign({ pose: 'stand' }, Z.WHO.tom[1])) + k.label(200, 624, 'Tom') + '</g>', O(2, '@evening', { off: 3 }));
     s += Z.p('<g id="b5t">' + Z.box(bx[0], sh(1) - BH, BW, BH, 'Tom', BC[0]) + '</g>', O(1, '@everybody'));      // after Tom, so the box lies in front of him
@@ -38,7 +38,7 @@
   S[6] = function () {
     var s = '', FX = 96, FY = 96, FW = 300, FH = 540, sh = function (n) { return Z.shelf(FY, FH, n); }, BW = 116, BH = 62, bx = [FX + 26, FX + 158], CX = 700, CW = 484;
     s += Z.p(Z.fridge(FX, FY, FW, FH), O(0, 0)) + Z.p(Z.R(FX + 24, FY + 14, 226, 108, 6, '#FFFDF6', '#B07C3A', 2.2) + tx(FX + 137, FY + 62, 'No name:', 27, 'middle', 700) + tx(FX + 137, FY + 100, '3 boxes', 29, 'middle', 750, C.BADT), O(0, 0));
-    s += Z.p(Z.box(bx[1], sh(1) - BH, BW, BH, 'Lena', BC[1]) + Z.box(bx[0], sh(2) - BH, BW, BH, '', BC[2]) + Z.box(bx[1], sh(2) - BH, BW, BH, '', BC[3]) + Z.box(bx[0], sh(3) - BH, BW, BH, '', BC[4]), O(0, 0));
+    s += Z.p(Z.box(bx[1], sh(1) - BH, BW, BH, 'Omar', BC[0]) + Z.box(bx[0], sh(2) - BH, BW, BH, '', BC[2]) + Z.box(bx[1], sh(2) - BH, BW, BH, '', BC[3]) + Z.box(bx[0], sh(3) - BH, BW, BH, '', BC[4]), O(0, 0));
     [0, 1].forEach(function (i) { s += Z.p(Z.box(496, 580 - i * 82, 150, 52, '', '#7FA0BE', { bare: 1 }) + Z.R(504, 588 - i * 82, 134, 36, 6, '#fff', '#8A9BB6', 1.8) + tx(514, 614 - i * 82, 'Name:', 22, 0, 700, C.MUT), O(0, 0)); });
     // which thing is which
     var line = function (d, a, o) { return Z.p(Z.ln(d, '#4F8AEA', 3.4, '9 8') + Z.dotAt(a[0], a[1], '#4F8AEA', 9), o); };
@@ -46,7 +46,7 @@
       var o = O(q[4], q[5], { off: 5, h: 1 }); s += line(q[6], q[7], O(q[4], q[5], { off: 5 })) + Z.sheet(CX, q[3], CW, 94, k.known(q[0], CX + 50, q[3] + 47, 58, q[4] === 3 ? { state: 'dead' } : 0) + tx(CX + 94, q[3] + 41, q[1], 27, 0, 700) + tx(CX + 94, q[3] + 75, q[2], 22, 0, 600, C.MUT), o); });
     // the difference
     s += Z.sheet(CX, 112, CW, 210, Z.box(CX + 34, 188, 130, 74, '', BC[2]) + tx(CX + 200, 172, 'The old box', 27, 0, 700) + tx(CX + 200, 240, '$0', 54, 0, 750) + tx(CX + 284, 240, 'more', 28, 0, 650) + tx(CX + 200, 284, 'It costs nothing more', 23, 0, 600, C.MUT), O(5, '@old', { h: 1 }));
-    s += Z.sheet(CX, 346, CW, 290, Z.rackAt(CX + 26, 384, 146, 116) + tx(CX + 200, 396, 'No owner', 27, 0, 700, C.BADT) + tx(CX + 200, 530, 'more each hour', 25, 0, 650), O(6, '@computer', { h: 1 }), { c: '#FFF6F3', s: C.BAD }) + k.roll('r6', CX + 200, 480, ['$0.10', '$0.20', '$0.30', '$0.40', '$0.50', '$0.60'], 66, O(6, '@costs'), { a: 'start', c: C.BADT });
+    s += Z.sheet(CX, 346, CW, 290, Z.rackAt(CX + 26, 384, 146, 116) + tx(CX + 200, 396, 'No owner', 27, 0, 700, C.BADT) + tx(CX + 200, 530, 'and more each hour', 25, 0, 650), O(6, '@computer', { h: 1 }), { c: '#FFF6F3', s: C.BAD }) + k.roll('r6', CX + 200, 480, ['$0.10', '$0.20', '$0.30', '$0.40', '$0.50', '$0.60'], 66, O(6, '@costs'), { a: 'start', c: C.BADT });
     s += Z.p(Z.power(CX + 66, 592, 28, 0) + tx(CX + 116, 601, 'until somebody switches it off', 25, 0, 650), O(6, '@until'));
     return { s: s, dy: 0, go: Z.each(6, function (n, mv) { var a = L(6, '@costs', 0); k.rollTo('r6', 6, mv && n === 6, n < 6 ? 0 : mv ? 0 : 5, mv && n === 6 ? [1, 2, 3, 4, 5].map(function (i) { return [a + i * 420, i]; }) : []); }) };
   };

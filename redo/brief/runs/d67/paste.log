@@ -1,0 +1,426 @@
+2026-12-28
+
+## box 1: finished, 26 s
+%                                                                               ^[[200~kind create cluster --name cargobird --wait 90s
+kubectl apply -f apps.yaml
+kubectl wait -n cargo --for=condition=Available \
+    deployment --all --timeout=120s
+kubectl get pods -n cargo -L team
+kubectl get pods -n cargo -l '!team'
+echo BOX_END_$((1+1))^[[201~
+$ <argo -l '!team'\necho BOX_END_$((1+1))<argo -l '!team'\necho BOX_END_$((1+1))
+Creating cluster "cargobird" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 1m30s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 1m30s for control-plane = Ready ⏳
+ • Ready after 16s 💚
+Set kubectl context to "kind-cargobird"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-cargobird
+
+Have a nice day! 👋
+namespace/cargo created
+deployment.apps/address-check created
+deployment.apps/driver-app created
+deployment.apps/parcel-track created
+deployment.apps/pickup-time created
+deployment.apps/price-list created
+deployment.apps/route-plan created
+deployment.apps/address-check condition met
+deployment.apps/driver-app condition met
+deployment.apps/parcel-track condition met
+deployment.apps/pickup-time condition met
+deployment.apps/price-list condition met
+deployment.apps/route-plan condition met
+NAME                            READY   STATUS    RESTARTS   AGE   TEAM
+address-check-dd754ffb4-dlvrn   1/1     Running   0          1s    
+driver-app-58bcfc8b45-pvtkz     1/1     Running   0          1s    drivers
+parcel-track-84ff96bd4b-ql477   1/1     Running   0          1s    tracking
+parcel-track-84ff96bd4b-qxwrw   1/1     Running   0          1s    tracking
+pickup-time-7d55f78c9-whbkj     1/1     Running   0          1s    
+price-list-d9fbc7b56-npcqn      1/1     Running   0          1s    
+route-plan-557f486b4c-d6fbj     1/1     Running   0          1s    
+NAME                            READY   STATUS    RESTARTS   AGE
+address-check-dd754ffb4-dlvrn   1/1     Running   0          1s
+pickup-time-7d55f78c9-whbkj     1/1     Running   0          1s
+price-list-d9fbc7b56-npcqn      1/1     Running   0          1s
+route-plan-557f486b4c-d6fbj     1/1     Running   0          1s
+BOX_END_2
+
+
+## box 2: finished, 0 s
+%                                                                               ^[[200~ls -A service-template
+service-template/check.sh
+echo BOX_END_$((1+1))^[[201~
+$ ls -A service-template\nservice-template/check.sh\necho BOX_END_$((1+1))  ls -A service-template\nservice-template/check.sh\necho BOX_END_$((1+1))
+.github			app.py			check.sh
+Dockerfile		catalog-info.yaml	test_app.py
+README.md		chart
+PASS  tests
+PASS  scripts
+PASS  workflow
+FAIL  team name
+      chart/parcel-track/values.yaml:2:team: my-team
+      catalog-info.yaml:8:  owner: my-team
+PASS  chart
+BOX_END_2
+
+
+## box 3: finished, 1 s
+%                                                                               ^[[200~cp -R service-template parcel-print
+cd parcel-print
+perl -pi -e 's/parcel-track/parcel-print/g;' \
+    -e 's/my-team/print/g' \
+    $(grep -rl --exclude-dir=.git parcel-track .)
+./check.sh
+mv chart/parcel-track chart/parcel-print
+./check.sh
+
+cd ..
+cp repaired/* service-template/
+ls service-template
+echo BOX_END_$((1+1))^[[201~
+$ <ervice-template\necho BOX_END_$((1+1))<ervice-template\necho BOX_END_$((1+1))
+PASS  tests
+PASS  scripts
+PASS  workflow
+PASS  team name
+FAIL  chart
+      ==> Linting chart/parcel-print
+      Error unable to check Chart.yaml file in chart: stat chart/parcel-print/Chart.yaml: no such file or directory
+      Error: 1 chart(s) linted, 1 chart(s) failed
+PASS  tests
+PASS  scripts
+PASS  workflow
+PASS  team name
+PASS  chart
+Dockerfile		catalog-info.yaml	start.sh
+README.md		chart			test_app.py
+app.py			check.sh
+BOX_END_2
+
+
+## box 4: finished, 5 s
+%                                                                               ^[[200~docker build --label dfz=d67 -q -t parcel-print:1.0 parcel-print
+kind load docker-image parcel-print:1.0 --name cargobird
+helm install parcel-print parcel-print/chart/parcel-print \
+    -n cargo
+kubectl rollout status deployment/parcel-print -n cargo
+kubectl get pods -n cargo -L team
+kubectl get deployments -n cargo -L team
+echo BOX_END_$((1+1))^[[201~
+$ <n cargo -L team\necho BOX_END_$((1+1))<n cargo -L team\necho BOX_END_$((1+1))
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+sha256:49e2e685fbc5add69763415805b5ddc6ea4d7a06d1a4f5bb80756cebb2adc7cb
+Image: "parcel-print:1.0" with ID "sha256:49e2e685fbc5add69763415805b5ddc6ea4d7a06d1a4f5bb80756cebb2adc7cb" not yet present on node "cargobird-control-plane", loading...
+NAME: parcel-print
+LAST DEPLOYED: Mon Dec 28 11:32:49 2026
+NAMESPACE: cargo
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+Waiting for deployment "parcel-print" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "parcel-print" rollout to finish: 1 of 2 updated replicas are available...
+deployment "parcel-print" successfully rolled out
+NAME                            READY   STATUS    RESTARTS   AGE   TEAM
+address-check-dd754ffb4-dlvrn   1/1     Running   0          7s    
+driver-app-58bcfc8b45-pvtkz     1/1     Running   0          7s    drivers
+parcel-print-6584c9b89-p5qgj    1/1     Running   0          1s    print
+parcel-print-6584c9b89-p9xp7    1/1     Running   0          1s    print
+parcel-track-84ff96bd4b-ql477   1/1     Running   0          7s    tracking
+parcel-track-84ff96bd4b-qxwrw   1/1     Running   0          7s    tracking
+pickup-time-7d55f78c9-whbkj     1/1     Running   0          7s    
+price-list-d9fbc7b56-npcqn      1/1     Running   0          7s    
+route-plan-557f486b4c-d6fbj     1/1     Running   0          7s    
+NAME            READY   UP-TO-DATE   AVAILABLE   AGE   TEAM
+address-check   1/1     1            1           7s    
+driver-app      1/1     1            1           7s    
+parcel-print    2/2     2            2           1s    
+parcel-track    2/2     2            2           7s    
+pickup-time     1/1     1            1           7s    
+price-list      1/1     1            1           7s    
+route-plan      1/1     1            1           7s    routes
+BOX_END_2
+
+
+## box 5: finished, 132 s
+%                                                                               ^[[200~helm install kyverno kyverno --version 3.10.0 \
+    -f kyverno.yaml --repo https://kyverno.github.io/kyverno \
+    -n kyverno --create-namespace --wait
+sleep 20
+kubectl apply -f team-label.yaml
+sleep 30
+kubectl get policyreports -n cargo
+kubectl apply -f apps-named.yaml
+kubectl rollout status deployment -n cargo
+sleep 30
+kubectl get policyreports -n cargo
+sed -i.bak 's/Audit/Deny/' team-label.yaml
+kubectl apply -f team-label.yaml
+sleep 20
+kubectl create deployment new-app -n cargo \
+    --image=registry.k8s.io/pause:3.10
+echo BOX_END_$((1+1))^[[201~
+$ <s.io/pause:3.10\necho BOX_END_$((1+1))<s.io/pause:3.10\necho BOX_END_$((1+1))
+NAME: kyverno
+LAST DEPLOYED: Mon Dec 28 11:32:51 2026
+NAMESPACE: kyverno
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+NOTES:
+Chart version: 3.10.0
+Kyverno version: v1.20.0
+
+Thank you for installing kyverno! Your release is named kyverno.
+
+The following components have been installed in your cluster:
+- CRDs
+- Admission controller
+- Reports controller
+
+
+⚠️  WARNING: Setting the admission controller replica count below 2 means Kyverno is not running in high availability mode.
+
+
+⚠️  WARNING: PolicyExceptions are disabled by default. To enable them, set '--enablePolicyException' to true.
+⚠️  WARNING: The legacy kyverno.io policy types are deprecated and will be removed in a future release. Migrate to their policies.kyverno.io replacements:
+    - ClusterPolicy / Policy → ValidatingPolicy, MutatingPolicy, GeneratingPolicy, ImageValidatingPolicy (and their namespaced variants)
+    - ClusterCleanupPolicy / CleanupPolicy → DeletingPolicy / NamespacedDeletingPolicy
+    - PolicyException (kyverno.io) → PolicyException (policies.kyverno.io)
+    See https://kyverno.io/docs/guides/migration-to-cel/ for the migration guide.
+
+💡 Note: There is a trade-off when deciding which approach to take regarding Namespace exclusions. Please see the documentation at https://kyverno.io/docs/installation/#security-vs-operability to understand the risks.
+validatingpolicy.policies.kyverno.io/team-label created
+NAME                                   KIND         NAME            PASS   FAIL   WARN   ERROR   SKIP   AGE
+3d8a5624-ddcb-4dd4-923d-778819393e89   Deployment   parcel-track    1      0      0      0       0      20s
+4f76645e-21c3-41f7-ac8c-dc8c389ce406   Deployment   driver-app      1      0      0      0       0      20s
+7df30253-0d12-4166-b306-741016fdf90b   Deployment   route-plan      0      1      0      0       0      20s
+85324a06-5463-4b00-8d14-3d7782ed9280   Deployment   address-check   0      1      0      0       0      20s
+cad6a164-6936-4bbd-8954-ed5c4c0eb0df   Deployment   pickup-time     0      1      0      0       0      20s
+e61c48c9-ecaa-4532-b3e5-3366fc40a850   Deployment   parcel-print    1      0      0      0       0      20s
+f9763f9d-0f7f-4622-8448-ad5445da4641   Deployment   price-list      0      1      0      0       0      20s
+namespace/cargo unchanged
+deployment.apps/address-check configured
+deployment.apps/driver-app unchanged
+deployment.apps/parcel-track unchanged
+deployment.apps/pickup-time configured
+deployment.apps/price-list configured
+deployment.apps/route-plan configured
+Waiting for deployment "address-check" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "address-check" rollout to finish: 1 old replicas are pending termination...
+deployment "address-check" successfully rolled out
+deployment "driver-app" successfully rolled out
+deployment "parcel-print" successfully rolled out
+deployment "parcel-track" successfully rolled out
+Waiting for deployment "pickup-time" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "pickup-time" rollout to finish: 1 old replicas are pending termination...
+deployment "pickup-time" successfully rolled out
+Waiting for deployment "price-list" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "price-list" rollout to finish: 1 old replicas are pending termination...
+deployment "price-list" successfully rolled out
+Waiting for deployment "route-plan" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "route-plan" rollout to finish: 1 old replicas are pending termination...
+deployment "route-plan" successfully rolled out
+NAME                                   KIND         NAME            PASS   FAIL   WARN   ERROR   SKIP   AGE
+3d8a5624-ddcb-4dd4-923d-778819393e89   Deployment   parcel-track    1      0      0      0       0      52s
+4f76645e-21c3-41f7-ac8c-dc8c389ce406   Deployment   driver-app      1      0      0      0       0      52s
+7df30253-0d12-4166-b306-741016fdf90b   Deployment   route-plan      1      0      0      0       0      52s
+85324a06-5463-4b00-8d14-3d7782ed9280   Deployment   address-check   1      0      0      0       0      52s
+cad6a164-6936-4bbd-8954-ed5c4c0eb0df   Deployment   pickup-time     1      0      0      0       0      52s
+e61c48c9-ecaa-4532-b3e5-3366fc40a850   Deployment   parcel-print    1      0      0      0       0      52s
+f9763f9d-0f7f-4622-8448-ad5445da4641   Deployment   price-list      1      0      0      0       0      52s
+validatingpolicy.policies.kyverno.io/team-label configured
+error: failed to create deployment: admission webhook "vpol.validate.kyverno.svc-ignore" denied the request: Policy team-label failed: Write the label "team" into the part that makes the Pods.
+BOX_END_2
+%                                                                               
+
+## Kyverno stops, and the policy says Deny (Ignore): finished, 87 s
+^[[200~grep -n 'Actions\|failure' team-label.yaml
+kubectl scale deployment -n kyverno --all --replicas=0
+kubectl wait -n kyverno --for=delete pod --all --timeout=120s
+kubectl create deployment gap-app -n cargo --image=registry.k8s.io/pause:3.10
+kubectl scale deployment -n kyverno --all --replicas=1
+kubectl rollout status deployment -n kyverno
+sleep 60
+kubectl get policyreports -n cargo
+kubectl delete deployment gap-app -n cargo
+kubectl rollout status deployment -n cargo
+echo BOX_END_$((1+1))^[[201~
+$ <oyment -n cargo\necho BOX_END_$((1+1))<oyment -n cargo\necho BOX_END_$((1+1))
+6:  validationActions: [Deny]
+7:  failurePolicy: Ignore
+deployment.apps/kyverno-admission-controller scaled
+deployment.apps/kyverno-reports-controller scaled
+pod/kyverno-admission-controller-6fd58bb44f-ks5v5 condition met
+pod/kyverno-reports-controller-6cd666d57d-lspz5 condition met
+deployment.apps/gap-app created
+deployment.apps/kyverno-admission-controller scaled
+deployment.apps/kyverno-reports-controller scaled
+Waiting for deployment "kyverno-admission-controller" rollout to finish: 0 of 1 updated replicas are available...
+deployment "kyverno-admission-controller" successfully rolled out
+deployment "kyverno-reports-controller" successfully rolled out
+NAME                                   KIND         NAME            PASS   FAIL   WARN   ERROR   SKIP   AGE
+3d8a5624-ddcb-4dd4-923d-778819393e89   Deployment   parcel-track    1      0      0      0       0      2m40s
+4f76645e-21c3-41f7-ac8c-dc8c389ce406   Deployment   driver-app      1      0      0      0       0      2m40s
+7df30253-0d12-4166-b306-741016fdf90b   Deployment   route-plan      1      0      0      0       0      2m40s
+85324a06-5463-4b00-8d14-3d7782ed9280   Deployment   address-check   1      0      0      0       0      2m40s
+cad6a164-6936-4bbd-8954-ed5c4c0eb0df   Deployment   pickup-time     1      0      0      0       0      2m40s
+e61c48c9-ecaa-4532-b3e5-3366fc40a850   Deployment   parcel-print    1      0      0      0       0      2m40s
+f9763f9d-0f7f-4622-8448-ad5445da4641   Deployment   price-list      1      0      0      0       0      2m40s
+fa20cbf0-eaef-4a80-9d37-105bd167d5d5   Deployment   gap-app         0      1      0      0       0      28s
+deployment.apps "gap-app" deleted from cargo namespace
+deployment "address-check" successfully rolled out
+deployment "driver-app" successfully rolled out
+deployment "parcel-print" successfully rolled out
+deployment "parcel-track" successfully rolled out
+deployment "pickup-time" successfully rolled out
+deployment "price-list" successfully rolled out
+deployment "route-plan" successfully rolled out
+BOX_END_2
+%                                                                               
+
+## box 6: finished, 1 s
+$ <q -r -f cost.jq\necho BOX_END_$((1+1))<q -r -f cost.jq\necho BOX_END_$((1+1))
+TEAM        PROCESSORS  DOLLARS
+routes      1.00        40.00
+addresses   0.50        20.00
+tracking    0.40        16.00
+pickup      0.30        12.00
+drivers     0.25        10.00
+print       0.20        8.00
+prices      0.15        6.00
+all         2.80        112.00
+deployment.apps/route-plan resource requirements updated
+Waiting for deployment "route-plan" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "route-plan" rollout to finish: 1 old replicas are pending termination...
+deployment "route-plan" successfully rolled out
+TEAM        PROCESSORS  DOLLARS
+addresses   0.50        20.00
+routes      0.50        20.00
+tracking    0.40        16.00
+pickup      0.30        12.00
+drivers     0.25        10.00
+print       0.20        8.00
+prices      0.15        6.00
+all         2.30        92.00
+BOX_END_2
+
+
+## box 7: finished, 0 s
+%                                                                               ^[[200~kubectl get nodes -o jsonpath='{.items[0].status.allocatable.cpu}'
+kubectl describe node | grep -A 6 'Allocated resources'
+echo BOX_END_$((1+1))^[[201~
+$ <ated resources'\necho BOX_END_$((1+1))<ated resources'\necho BOX_END_$((1+1))
+12Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests      Limits
+  --------           --------      ------
+  cpu                3450m (28%)   100m (0%)
+  memory             1954Mi (24%)  980Mi (12%)
+  ephemeral-storage  0 (0%)        0 (0%)
+BOX_END_2
+%                                                                               
+
+## the task: finished, 13 s
+$ <pods -A -L team\necho BOX_END_$((1+1))<pods -A -L team\necho BOX_END_$((1+1))
+parcel-photo belongs to the team delivery now. Next: ./check.sh
+PASS  tests
+PASS  scripts
+PASS  workflow
+PASS  team name
+PASS  chart
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+sha256:5106615a6a55f5298d830dac1dec229719859c31f2b4410f3e9ff32078472467
+Image: "parcel-photo:1.0" with ID "sha256:5106615a6a55f5298d830dac1dec229719859c31f2b4410f3e9ff32078472467" not yet present on node "cargobird-control-plane", loading...
+NAME: parcel-photo
+LAST DEPLOYED: Mon Dec 28 11:36:43 2026
+NAMESPACE: cargo
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+Waiting for deployment "parcel-photo" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "parcel-photo" rollout to finish: 1 of 2 updated replicas are available...
+deployment "parcel-photo" successfully rolled out
+TEAM        PROCESSORS  DOLLARS
+addresses   0.50        20.00
+routes      0.50        20.00
+tracking    0.40        16.00
+pickup      0.30        12.00
+drivers     0.25        10.00
+print       0.20        8.00
+prices      0.15        6.00
+delivery    0.10        4.00
+all         2.40        96.00
+NAMESPACE            NAME                                                       READY   STATUS    RESTARTS   AGE     TEAM
+cargo                address-check-54c7958fff-lnvzp                             1/1     Running   0          2m33s   addresses
+cargo                driver-app-58bcfc8b45-pvtkz                                1/1     Running   0          4m      drivers
+cargo                parcel-photo-6c45495f6b-6x5gk                              1/1     Running   0          1s      delivery
+cargo                parcel-photo-6c45495f6b-8s424                              1/1     Running   0          1s      delivery
+cargo                parcel-print-6584c9b89-p5qgj                               1/1     Running   0          3m54s   print
+cargo                parcel-print-6584c9b89-p9xp7                               1/1     Running   0          3m54s   print
+cargo                parcel-track-84ff96bd4b-ql477                              1/1     Running   0          4m      tracking
+cargo                parcel-track-84ff96bd4b-qxwrw                              1/1     Running   0          4m      tracking
+cargo                pickup-time-57b6fc45b4-plrmq                               1/1     Running   0          2m33s   pickup
+cargo                price-list-57b566576c-8rwlb                                1/1     Running   0          2m33s   prices
+cargo                route-plan-5c99ccbcc9-s4vhs                                1/1     Running   0          14s     routes
+kube-system          coredns-559f6c778d-gcn9p                                   1/1     Running   0          4m11s   
+kube-system          coredns-559f6c778d-l7lx8                                   1/1     Running   0          4m11s   
+kube-system          etcd-cargobird-control-plane                      1/1     Running   0          4m18s   
+kube-system          kindnet-2sfb7                                              1/1     Running   0          4m11s   
+kube-system          kube-apiserver-cargobird-control-plane            1/1     Running   0          4m18s   
+kube-system          kube-controller-manager-cargobird-control-plane   1/1     Running   0          4m18s   
+kube-system          kube-proxy-4pwp5                                           1/1     Running   0          4m11s   
+kube-system          kube-scheduler-cargobird-control-plane            1/1     Running   0          4m18s   
+kyverno              kyverno-admission-controller-6fd58bb44f-t7s4s              1/1     Running   0          98s     
+kyverno              kyverno-reports-controller-6cd666d57d-tc95m                1/1     Running   0          98s     
+local-path-storage   local-path-provisioner-75f7fc7dc5-ssh5q                    1/1     Running   0          4m11s   
+BOX_END_2
+
+
+## box 8: finished, 1 s
+%                                                                               ^[[200~kind delete cluster --name cargobird
+docker rmi -f parcel-print:1.0 parcel-photo:1.0
+rm -rf parcel-print parcel-photo team-label.yaml.bak \
+    service-template/start.sh
+git restore .
+kind get clusters
+echo BOX_END_$((1+1))^[[201~
+$ <nd get clusters\necho BOX_END_$((1+1))<nd get clusters\necho BOX_END_$((1+1))
+Deleting cluster "cargobird" ...
+Deleted nodes: ["cargobird-control-plane"]
+Untagged: parcel-print:1.0
+Deleted: sha256:49e2e685fbc5add69763415805b5ddc6ea4d7a06d1a4f5bb80756cebb2adc7cb
+Deleted: sha256:88e2910c9bf7ccad9401ff9c4325e687a270ccde682c69eb75f645e9f57bcbdb
+Deleted: sha256:a6fb70721ee027995f550b812353b47f84c509fe9b2fcc56994fefc10deae746
+Deleted: sha256:9632dd340f27f48db3e810209537b8895c2d03be31d8d15cedf9ee0cb9d323e4
+Deleted: sha256:ace0fe05838f8045cfa215bb8b4bd61b5bc5419beddf6b0724b96084e2575917
+Untagged: parcel-photo:1.0
+Deleted: sha256:5106615a6a55f5298d830dac1dec229719859c31f2b4410f3e9ff32078472467
+Deleted: sha256:62faee28a410471e07c7b626aec4283697a006cce976062b43d40aa717a60660
+Deleted: sha256:eaf779b4b0426d7683b26dca288cd596ac1bec0567078c0b301d1bb3a1f4d28d
+Deleted: sha256:a8b60019059434b23c6c9cde9b0121b0198e0753ac57d31baa20475a44c41524
+Deleted: sha256:f866bbdfb6f5e1b160bcbdf18f1a7fff778bbfaa34cdf6ba9409a24060fadd21
+No kind clusters found.
+BOX_END_2
+

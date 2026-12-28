@@ -27,7 +27,7 @@
 |---|---|---|---|
 | 1 | A bill with no names |  | 47 s |
 | 2 | Why does a forgotten computer cost money? |  | 34 s |
-| 3 | Olivia asks: whose is this? |  | 39 s |
+| 3 | Olivia asks: whose is this? |  | 46 s |
 | 4 | Twelve teams, each one alone |  | 40 s |
 | 5 | The box with no name | Fridge at work | 35 s |
 | 6 | The fridge and the bill | Fridge at work | 30 s |
@@ -42,19 +42,19 @@
 | 15 | The name goes into the cluster |  | 41 s |
 | 16 | The right place for the label |  | 38 s |
 | 17 | The cluster looks for the name |  | 37 s |
-| 18 | First a report, then a no |  | 33 s |
-| 19 | Four teams write their name |  | 41 s |
+| 18 | First a report, then a no |  | 45 s |
+| 19 | Four teams write their name |  | 47 s |
 | 20 | What does one Pod cost? |  | 41 s |
 | 21 | The sum of each team |  | 34 s |
-| 22 | Each team sees its part |  | 35 s |
-| 23 | Who pays for the empty part? |  | 39 s |
+| 22 | Each team sees its part |  | 34 s |
+| 23 | Who pays for the empty part? |  | 38 s |
 | 24 | A name for all other machines |  | 38 s |
 | 25 | And if nobody answers? |  | 35 s |
 | 26 | When is less enough? |  | 35 s |
-| 27 | Dos and don’ts |  | 38 s |
+| 27 | Dos and don’ts |  | 39 s |
 | 28 | The bill again, and your turn |  | 38 s |
 
-Total: about 17:35.
+Total: about 17:59.
 
 ### 1. A bill with no names
 
@@ -82,15 +82,16 @@ Total: about 17:35.
 
 ### 3. Olivia asks: whose is this?
 
-**Picture:** Olivia at her desk with a laptop. Sentence 1: the sign of Cargobird (a parcel with a wing) and her name. Sentence 2: three servers with a frame around them, name: cluster. Sentence 3: the small practice cluster on her laptop with six apps as boxes. Sentence 4, the terminal, folder cargobird: typed: kubectl get pods -n cargo -L team. Sentence 5: the table of the log, first run (seven Pods). Sentence 6: the column TEAM is marked, three names are green. Sentence 7: the four empty fields are red.
+**Picture:** Olivia at her desk with a laptop. Sentence 1: the sign of Cargobird (a parcel with a wing) and her name. Sentence 2: three servers with a frame around them, name: cluster. Sentence 3: the small practice cluster on her laptop with six apps as boxes. Sentence 4, the terminal, folder cargobird: typed: kubectl get pods -n cargo -L team. Sentence 5: -n cargo is marked, with the word namespace. Sentence 6: -L team is marked. Sentence 7: the table of the log, first run (seven Pods); the two Pods of parcel-track are marked at "copies", then the column TEAM, three names are green. Sentence 8: the four empty fields are red.
 
 1. Henry works at Cargobird, a parcel company. Olivia is an engineer there.
 2. The apps of all teams run in one cluster: a group of servers that Kubernetes manages as one.
 3. Olivia starts with a small practice cluster on her laptop. It has six of the apps.
 4. She asks for the Pods. A Pod is one copy of an app that runs in the cluster.
-5. The option with the big L adds one more column: the name of the team.
-6. Seven Pods come back, and three of them have a team.
-7. The other four have an empty field. They run and they cost money, but whose are they?
+5. The small n names the namespace: the folder in the cluster where these apps are.
+6. The option with the big L adds one more column: the name of the team.
+7. Seven Pods come back, because parcel-track runs two copies. Three of them have a team.
+8. The other four have an empty field. They run and they cost money, but whose are they?
 
 ### 4. Twelve teams, each one alone
 
@@ -213,7 +214,7 @@ Total: about 17:35.
 
 **Picture:** Sentence 1: Nina from another team with a phone: an alarm names parcel-print. Sentence 2: many boxes with service names and a question mark for the owner. Sentence 3: a plain page with a table: service, owner (title "Example"; not a copy of a real screen), the name catalog comes at its word. Sentence 4: the sign of Backstage; a small file goes from each repository to the page. Sentence 5: the editor with catalog-info.yaml of parcel-print, the lines type, lifecycle, owner are marked. Sentence 6: the row parcel-print, print comes into the table. Sentence 7: an old row with the owner crossed out.
 
-1. Nina from another team has a problem: parcel-print does not answer. Whom does she call?
+1. Think of a later day: parcel-print does not answer. Whom does Nina from another team call?
 2. Three services are easy to remember. But soon Cargobird has fifty.
 3. So the company keeps one page with each service and its owner. This is called a catalog.
 4. A known tool for it is Backstage. It reads one small file from each repository.
@@ -258,7 +259,7 @@ Total: about 17:35.
 
 ### 18. First a report, then a no
 
-**Picture:** Sentence 1: the entrance, an app with no label stands before it. Sentence 2 and 3: a picture "What if", with these words on it: the check says no, and an urgent repair of address-check stops at the entrance, red; then it is taken back. Sentence 4: the editor: validationActions: [Audit] is marked blue. Sentence 5: the terminal: kubectl apply -f team-label.yaml, then kubectl get policyreports -n cargo. Sentence 6: the table of the notes: three rows PASS 1, four rows FAIL 1, the four are marked.
+**Picture:** Sentence 1: the entrance, an app with no label stands before it. Sentence 2 and 3: a picture "What if", with these words on it: the check says no, and an urgent repair of address-check stops at the entrance, red; then it is taken back. Sentence 4: the editor: validationActions: [Audit] is marked blue. Sentence 5: the terminal: kubectl apply -f team-label.yaml, then kubectl get policyreports -n cargo. Sentence 6: the table of the notes: three rows PASS 1, four rows FAIL 1, the four are marked. Sentence 7: the sign of Kyverno at the entrance is off, red, and a repair stands there with no answer. Sentence 8: the editor: failurePolicy: Ignore is marked, and the repair goes in.
 
 1. What must the check do with an app that has no team? It can refuse it.
 2. But think of an old app with a fault. Its team sends an urgent repair.
@@ -266,10 +267,12 @@ Total: about 17:35.
 4. So Olivia writes the word Audit into the rule. It means: let it in, and write a report.
 5. She sends the policy. Kyverno also looks at the apps that run already.
 6. Soon the report is there. Three apps pass, and four fail.
+7. Kyverno is a program too, so it can stop. Then nobody answers at the entrance.
+8. Here the word Ignore helps: let each app in, because a missing name must not stop a repair.
 
 ### 19. Four teams write their name
 
-**Picture:** Sentence 1: the list with the four names goes to all teams; four teams raise a hand, one for each app. Sentence 2: the editor of address-check with one new line, green: team: addresses. Sentence 3: an old Pod goes only when the new one with its note is ready. Sentence 4: the terminal: kubectl apply -f apps-named.yaml, then kubectl get policyreports -n cargo. Sentence 5: all rows PASS 1, FAIL 0. Sentence 6: in the file the word Audit becomes Deny. Sentence 7: a new app with no team stops at the entrance, green sign on the policy.
+**Picture:** Sentence 1: the list with the four names goes to all teams; four teams raise a hand, one for each app. Sentence 2: the editor of address-check with one new line, green: team: addresses. Sentence 3: an old Pod goes only when the new one with its note is ready. Sentence 4: the terminal: kubectl apply -f apps-named.yaml, then kubectl get policyreports -n cargo. Sentence 5: all rows PASS 1, FAIL 0. Sentence 6: in the file the word Audit becomes Deny. Sentence 7: a new app with no team stops at the entrance, green sign on the policy. Sentence 9: Kyverno is off, the same app goes in, red, and the report names it.
 
 1. Olivia sends the four names to all teams, and each app finds its owner.
 2. Each of these teams writes one line into the part that makes the Pods.
@@ -279,6 +282,7 @@ Total: about 17:35.
 6. Only now she changes one word in the rule: Audit becomes Deny.
 7. From now on, the cluster refuses an app with no team.
 8. An old app can still send its repairs, because it has a name now.
+9. One gap is left: when Kyverno stops, an app with no name comes in. So she keeps the report.
 
 ### 20. What does one Pod cost?
 
@@ -287,7 +291,7 @@ Total: about 17:35.
 1. Now the money. The provider sends a price for a server, and not for a Pod.
 2. Say that a server costs four hundred dollars a month, and it has ten processors. One is forty.
 3. A Pod says how much of a processor it needs, for example one half. This is its request.
-4. Kubernetes keeps this half free for the Pod. It does not give it to another Pod.
+4. Kubernetes keeps this half free for the Pod. No other Pod can reserve it.
 5. It stays reserved also when the app sleeps. So the reserved part is the part that costs.
 6. One half of forty is twenty. This Pod costs twenty dollars a month.
 7. A server has memory too. To keep the sum small, Olivia counts only the processors here.
@@ -312,7 +316,7 @@ Total: about 17:35.
 2. Only the team routes knows its app. So each week, each team gets its own row.
 3. Routes sees forty dollars and asks: do we need all of this?
 4. The team compares its request with the real use. If the request is too high, it makes it lower.
-5. This is called showback: you show each team the cost of what it uses.
+5. This is called showback: you show each team its own cost.
 6. No team pays from its own purse. The money stays in one budget, and only the view changes.
 
 ### 23. Who pays for the empty part?
@@ -325,7 +329,7 @@ Total: about 17:35.
 4. Two hundred and forty-two dollars are left. Nobody reserved this part, but you pay for it.
 5. This is called idle cost: the price of the empty part.
 6. Some of it is good. When a crowd comes, a new copy finds a place at once.
-7. Too much of it is waste. So this row needs an owner too: the platform team, who picks the servers.
+7. Too much of it is waste. The platform team picks the servers, so it owns this row.
 
 ### 24. A name for all other machines
 
@@ -367,7 +371,7 @@ Total: about 17:35.
 1. Some rules help you with each golden path.
 2. Ask the teams first, because nobody takes a path to a place where nobody goes.
 3. Test the template after each change, because each fault in it goes into each new service.
-4. Show the cost each week, because after a month nobody remembers what changed.
+4. Show the cost each week, because a day shows too little, and after a month nobody remembers.
 5. Do not refuse on the first day. Report first, because old apps have no label yet.
 6. Do not write the label only at the top of the file, because the Pods do not get it.
 7. And do not use the list to blame people, because then they hide their costs.

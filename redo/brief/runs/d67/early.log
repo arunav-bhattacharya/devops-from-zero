@@ -1,0 +1,99 @@
+2026-12-28
+12 processors, Docker 29.5.3
+$ kubectl apply -f apps.yaml
+namespace/cargo created
+deployment.apps/address-check created
+deployment.apps/driver-app created
+deployment.apps/parcel-track created
+deployment.apps/pickup-time created
+deployment.apps/price-list created
+deployment.apps/route-plan created
+$ kubectl rollout status deployment -n cargo --timeout=300s
+Waiting for deployment "address-check" rollout to finish: 0 of 1 updated replicas are available...
+deployment "address-check" successfully rolled out
+deployment "driver-app" successfully rolled out
+deployment "parcel-track" successfully rolled out
+deployment "pickup-time" successfully rolled out
+deployment "price-list" successfully rolled out
+deployment "route-plan" successfully rolled out
+$ kubectl get pods -n cargo -o json | jq -r -f cost.jq
+TEAM        PROCESSORS  DOLLARS
+NO NAME     1.95        78.00
+tracking    0.40        16.00
+drivers     0.25        10.00
+all         2.60        104.00
+## the names: the list at once
+$ kubectl apply -f apps-named.yaml; kubectl get pods -n cargo -o json | jq -r -f cost.jq; kubectl get pods -n cargo -L team
+namespace/cargo unchanged
+deployment.apps/address-check configured
+deployment.apps/driver-app unchanged
+deployment.apps/parcel-track unchanged
+deployment.apps/pickup-time configured
+deployment.apps/price-list configured
+deployment.apps/route-plan configured
+TEAM        PROCESSORS  DOLLARS
+NO NAME     1.95        78.00
+addresses   0.50        20.00
+tracking    0.40        16.00
+pickup      0.30        12.00
+drivers     0.25        10.00
+prices      0.15        6.00
+all         3.55        142.00
+NAME                             READY   STATUS              RESTARTS   AGE   TEAM
+address-check-54c7958fff-s9mxv   0/1     ContainerCreating   0          0s    addresses
+address-check-dd754ffb4-2lss9    1/1     Running             0          1s    
+driver-app-58bcfc8b45-4zv68      1/1     Running             0          1s    drivers
+parcel-track-84ff96bd4b-dc4v6    1/1     Running             0          1s    tracking
+parcel-track-84ff96bd4b-znzq8    1/1     Running             0          1s    tracking
+pickup-time-57b6fc45b4-2ls97     0/1     ContainerCreating   0          0s    pickup
+pickup-time-7d55f78c9-prx9n      1/1     Running             0          1s    
+price-list-57b566576c-48zj6      0/1     ContainerCreating   0          0s    prices
+price-list-d9fbc7b56-zcgrf       1/1     Running             0          1s    
+route-plan-557f486b4c-szrhd      1/1     Running             0          1s    
+route-plan-568c474946-6xnpx      0/1     Pending             0          0s    routes
+## kubectl wait for Available is no help: the old Pods are available
+$ kubectl wait -n cargo --for=condition=Available deployment --all --timeout=120s; kubectl get pods -n cargo -o json | jq -r -f cost.jq
+deployment.apps/address-check condition met
+deployment.apps/driver-app condition met
+deployment.apps/parcel-track condition met
+deployment.apps/pickup-time condition met
+deployment.apps/price-list condition met
+deployment.apps/route-plan condition met
+TEAM        PROCESSORS  DOLLARS
+NO NAME     1.00        40.00
+routes      1.00        40.00
+addresses   0.50        20.00
+tracking    0.40        16.00
+pickup      0.30        12.00
+drivers     0.25        10.00
+prices      0.15        6.00
+all         3.60        144.00
+## after kubectl rollout status, five times
+$ kubectl rollout status deployment -n cargo --timeout=300s; kubectl get pods -n cargo -o json | jq -r -f cost.jq
+deployment "address-check" successfully rolled out
+deployment "driver-app" successfully rolled out
+deployment "parcel-track" successfully rolled out
+Waiting for deployment "pickup-time" rollout to finish: 1 old replicas are pending termination...
+deployment "pickup-time" successfully rolled out
+Waiting for deployment "price-list" rollout to finish: 1 old replicas are pending termination...
+deployment "price-list" successfully rolled out
+Waiting for deployment "route-plan" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "route-plan" rollout to finish: 1 old replicas are pending termination...
+deployment "route-plan" successfully rolled out
+TEAM        PROCESSORS  DOLLARS
+routes      1.00        40.00
+addresses   0.50        20.00
+tracking    0.40        16.00
+pickup      0.30        12.00
+drivers     0.25        10.00
+prices      0.15        6.00
+all         2.60        104.00
+at once: all         2.60        104.00
+after rollout status: all         2.60        104.00
+at once: all         3.10        124.00
+after rollout status: all         2.60        104.00
+at once: all         2.60        104.00
+after rollout status: all         2.60        104.00
+at once: all         2.60        104.00
+after rollout status: all         2.60        104.00
+2026-12-28

@@ -22,8 +22,14 @@ def out(cmd, nth=0, end=None, LOG=LOG):
 
 
 def short(t):
-    """The table of the reports with only the first four signs of each long id."""
-    return "\n".join(l[:4] + ("... " if l[:4] != "NAME" else "    ") + l[39:] for l in t.split("\n"))
+    """The table of the reports: the app, PASS and FAIL. The values at the end of a row must stay in sight on a phone."""
+    return "\n".join(f"{l.split()[2]:<16}{l.split()[3]:<7}{l.split()[4]}" for l in t.split("\n"))
+
+
+def pods(t):
+    """The table of the Pods: the name (with ... for its last letters) and the team, so the team stays in sight on a phone."""
+    rows = [l for l in t.split("\n")][1:]; at = t.split("\n")[0].index("TEAM")
+    return "\n".join(["NAME                 ...  TEAM"] + [f"{'-'.join(l.split()[0].split('-')[:-2]) + '-...':<21}...  {l[at:].strip()}".rstrip() for l in rows])
 
 
 PODS = "kubectl get pods -n cargo -L team"
@@ -46,14 +52,16 @@ The apps of Cargobird run in a cluster, a group of servers that Kubernetes manag
 
 ```text
 $ {PODS}
-{out(PODS)}
+{pods(out(PODS))}
 ```
+
+Here, `...` stands for the last letters of each name and for four more columns. The app `parcel-track` runs two copies, so six apps give seven Pods.
 
 The parts of the command:
 
 | Part | Meaning |
 |---|---|
-| `-n cargo` | Look only at the namespace `cargo`, a folder for names in the cluster |
+| `-n cargo` | Look only at the namespace `cargo`, a folder for objects in the cluster |
 | `-L team` | Add a column with the value of the label `team` |
 
 Your Pod names have other letters at the end. An empty field gives no error, because Kubernetes does not need a team. Only people need it.
@@ -91,16 +99,16 @@ The check script of this lab prints one line for each check. `PASS` means good, 
 
 S3 = f"""These are the files of the template:
 
-```text service-template
-app.py                       the service: a small web server
-test_app.py                  its test
-Dockerfile                   the steps for the image
-check.sh                     all checks
-.github/workflows/check.yml  the pipeline, it runs check.sh
-chart/parcel-track/          the files for the cluster
-catalog-info.yaml            the row for the catalog
-README.md                    the instructions
-```
+| File | What it is |
+|---|---|
+| `app.py` | The service: a small web server |
+| `test_app.py` | Its test |
+| `Dockerfile` | The steps for the image |
+| `check.sh` | All checks |
+| `check.yml` in `.github/workflows` | The pipeline. It runs `check.sh` |
+| `chart/` | The files for the cluster |
+| `catalog-info.yaml` | The row for the catalog |
+| `README.md` | The instructions |
 
 The chart is a Helm chart: files for the cluster with open fields. The values for the fields stand in one file. The lesson [Helm and Kustomize](#d45) explains it.
 
@@ -225,7 +233,7 @@ $ {REPORT}
 {short(out(REPORT, 0))}
 ```
 
-The first column is a long id, and we cut it here. `FAIL` counts the broken rules. This command shows only the names of the apps that fail:
+We show only three columns here. In your terminal, there are more, and the first one is a long id. `PASS` counts the rules that are good, and `FAIL` counts the broken rules. This command shows only the names of the apps that fail:
 
 ```bash
 kubectl get policyreports -n cargo -o json \\
@@ -252,7 +260,7 @@ One more case is easy to miss. Kyverno is a program, so it can stop. What does t
 | `Fail`, the normal value | The cluster refuses the app, also with `Audit`, and also an app with a good label |
 | `Ignore` | The app comes in, and a later report finds it |
 
-We tested both. For a missing name, `Ignore` is right, because no label is worth a stopped repair. For a check of signatures, `Fail` is right, because there a gap is a danger.
+We tested both. For a missing name, `Ignore` is right, because no label is worth a stopped repair. The price is a gap: while Kyverno is down, an app with no team comes in, also with `Deny`. So read the report each week, also after the change to `Deny`. For a check of signatures, `Fail` is right, because there a gap is a danger.
 
 A real policy also has exceptions, for example for the namespaces of Kubernetes itself. This one looks only at `cargo`."""
 
@@ -273,18 +281,19 @@ $ {COST2}
 
 `kubectl` prints all Pods as JSON, a text form for data with names and values. `jq` reads JSON. The file `cost.jq` tells it what to do. These are its three main steps, in short:
 
-```text cost.jq
-take from each Pod:   its team, or "NO NAME", and its request
-group_by(.team)       put all Pods of one team together
-add                   add up the requests, then multiply by 40
-```
+1. Take the team and the request of each Pod. A Pod with no team gets the word `NO NAME`.
+2. `group_by(.team)` puts all Pods of one team together.
+3. `add` adds up the requests. Then the sum is multiplied by 40.
 
 A processor can stand in the file as `1` or as `1000m`. Both mean the same, and `cost.jq` can read both.
+
+The sum is too high while Kubernetes replaces a Pod. It starts the new Pod first, and the old one goes only when the new one is ready. Until then both reserve their part, so both stand in the list, maybe one of them under `NO NAME`. On a busy computer this can take minutes. So wait for `kubectl rollout status` before you make the list.
 
 Know what this small list leaves out:
 
 - Memory. A server also ends when its memory is full. A cost tool gives a part of the price to it.
 - A Pod that uses more than its request. OpenCost, a free tool for this work, takes the larger one of the two numbers.
+- A Pod with no request. It stands in the list with 0 dollars, but it uses the server too.
 - Disks and network traffic.
 - The time. The list shows this moment. A tool adds up each hour of the month.
 
@@ -384,18 +393,18 @@ T4 = step("Bring the name into the cluster", 8,
 T5 = step("Report first, then refuse", 12,
     ["Install Kyverno. The line `sleep 20` waits 20 seconds, because Kyverno does not take a policy at once.",
      "Send the policy, wait, and read the report.",
-     "Give the four apps their names, wait, and read the report again.",
+     "Give the four apps their names. `kubectl rollout status` waits until all old Pods are replaced. Then read the report again.",
      "Change `Audit` to `Deny`, and send the policy again. If you see `connection refused`, Kyverno is not ready: wait one minute, and repeat the command.",
      "Try to start an app with no team."],
-    "The first report has four rows with `FAIL` 1. The second one has none. The last command says `denied the request`, with the message of the policy.",
-    f"helm install kyverno kyverno --version 3.10.0 \\\n    -f kyverno.yaml --repo https://kyverno.github.io/kyverno \\\n    -n kyverno --create-namespace --wait\nsleep 20\nkubectl apply -f team-label.yaml\nsleep 30\n{REPORT}\nkubectl apply -f apps-named.yaml\nsleep 40\n{REPORT}\nsed -i.bak 's/Audit/Deny/' team-label.yaml\nkubectl apply -f team-label.yaml\nsleep 20\nkubectl create deployment new-app -n cargo \\\n    --image=registry.k8s.io/pause:3.10")
+    "The first report has four rows with `FAIL` 1. The second one has none. The last command says `denied the request`, with the message of the policy. If a report is not complete yet, wait one minute, and show it again.",
+    f"helm install kyverno kyverno --version 3.10.0 \\\n    -f kyverno.yaml --repo https://kyverno.github.io/kyverno \\\n    -n kyverno --create-namespace --wait\nsleep 20\nkubectl apply -f team-label.yaml\nsleep 30\n{REPORT}\nkubectl apply -f apps-named.yaml\nkubectl rollout status deployment -n cargo\nsleep 30\n{REPORT}\nsed -i.bak 's/Audit/Deny/' team-label.yaml\nkubectl apply -f team-label.yaml\nsleep 20\nkubectl create deployment new-app -n cargo \\\n    --image=registry.k8s.io/pause:3.10")
 T6 = step("Make the list, then lower one row", 6,
     ["`jq` is on a new Mac already. On Linux, install it with your package tool.",
      "Show the list of the teams.",
      "The team `routes` needs only half a processor. Change its request.",
-     "Wait until the new Pod runs and the old one is gone. Then show the list again."],
-    "`routes` goes from `1.00` and `40.00` to `0.50` and `20.00`. The row `all` goes from `112.00` to `92.00`.",
-    f"{COST2}\nkubectl set resources deployment route-plan -n cargo \\\n    --requests=cpu=500m\nkubectl rollout status deployment/route-plan -n cargo\nsleep 40\n{COST2}")
+     "Wait until the new Pod is ready and the old one leaves. Then show the list again."],
+    "`routes` goes from `1.00` and `40.00` to `0.50` and `20.00`. The row `all` goes from `112.00` to `92.00`. If the sum is higher, an old Pod is still there: repeat `kubectl rollout status`, then the list.",
+    f"{COST2}\nkubectl set resources deployment route-plan -n cargo \\\n    --requests=cpu=500m\nkubectl rollout status deployment/route-plan -n cargo\n{COST2}")
 T7 = step("Find your own idle cost", 4,
     ["Show how many processors your cluster has.",
      "Show how much of them the Pods reserve. Read the line `cpu`.",
@@ -531,7 +540,7 @@ L = {
         {"term": "Service catalog", "plain": "One page with all services and their owners."},
         {"term": "Team label", "plain": "A key and a value on a Pod that name its team, for example `team: print`."},
         {"term": "Audit mode", "plain": "A policy lets each object in and writes a report. The other mode, Deny, refuses."},
-        {"term": "Showback", "plain": "Each team sees the cost of what it uses. The money stays in one budget."},
+        {"term": "Showback", "plain": "Each team sees its own cost. The money stays in one budget."},
         {"term": "Idle cost", "plain": "The price of the part of a server that nobody reserved."}],
     "commands": [
         {"cmd": "kubectl get pods -A -L team", "what": "Show all Pods with a column for their team."},

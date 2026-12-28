@@ -103,7 +103,7 @@
   S[14] = function () {
     var s = '', RX = 700, RW = 484, NM = ['parcel-track', 'driver-app', 'parcel-print'], i;
     s += Z.p(k.halo(210, 580, 70, 30) + k.draw('Figure', 210, 580, 4.2, Object.assign({}, k.CAST.Nina, { pose: 'phone' })) + k.label(210, 622, 'Nina'), O(1, 0, { off: 3 }));
-    s += Z.sheet(340, 150, 330, 170, k.known('alarm', 384, 194, 50) + tx(420, 203, 'Alarm', 27, 0, 700) + mn(364, 256, 'parcel-print', 25, 0, 700) + tx(364, 294, 'does not answer', 25, 0, 650, C.BADT), O(1, '@problem', { off: 3 }), { c: '#FFF6F3', s: C.BAD }) + Z.sheet(340, 350, 330, 110, k.known('phone', 390, 405, 58) + tx(432, 414, 'Whom to call?', 28, 0, 700), O(1, '@whom', { off: 3, h: 1 }));
+    s += Z.sheet(340, 150, 330, 170, k.known('alarm', 384, 194, 50) + tx(420, 203, 'Alarm', 27, 0, 700) + mn(364, 256, 'parcel-print', 25, 0, 700) + tx(364, 294, 'does not answer', 25, 0, 650, C.BADT), O(1, '@later', { off: 3 }), { c: '#FFF6F3', s: C.BAD }) + Z.sheet(340, 350, 330, 110, k.known('phone', 390, 405, 58) + tx(432, 414, 'Whom to call?', 28, 0, 700), O(1, '@whom', { off: 3, h: 1 }));
     [0, 1, 2].forEach(function (j) { s += Z.p(k.known('package', 740 + j * 170, 170, 70), O(2, '@three', { off: 3 })); }); s += Z.t(910, 244, '3 services: easy', O(2, '@easy', { off: 3 }), 25, 'middle', 700, C.OKT);
     s += Z.p([].concat.apply([], [0, 1, 2, 3, 4].map(function (r) { return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (c) { return k.known('package', 722 + c * 48, 310 + r * 56, 40, { state: 'off' }); }); })).join('') + tx(910, 610, '50 services: who owns them?', 27, 'middle', 700, C.BADT), O(2, '@fifty', { off: 3 }));
     // the page

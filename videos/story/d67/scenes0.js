@@ -24,7 +24,7 @@
   var G = [7, '@golden'];
   sc.play('nn', { o: 0 }, [[2, '@names', { o: 1 }, 260]]); sc.play('tw', { o: 0 }, [[2, '@twelve', { o: 1 }, 260]]);
   sc.play('h0', {}, [[4, '@test', { o: 0 }, 180]]); sc.play('h1', { o: 0 }, [[4, '@test', { o: 1 }, 260, -180], [7, G[1], { o: 0 }, 160]]); sc.play('h2', { o: 0 }, [[7, G[1], { o: 1 }, 260, -200]]);
-  Z.TEAMS.forEach(function (q, i) { sc.play('e' + i, {}, [[7, G[1], { o: 0 }, 160]]); sc.play('n' + i, { o: 0 }, [[7, '@team', { o: 1 }, 200, -1100 - i * 60]]); });
+  Z.TEAMS.forEach(function (q, i) { sc.play('e' + i, {}, [[7, G[1], { o: 0 }, 160]]); sc.play('n' + i, { o: 0 }, [[7, '@team', { o: 1 }, 200, -120 - i * 40]]); });
   sc.play('gb', { o: 0 }, [[7, G[1], { o: 1 }, 200]]); sc.play('be', {}, [[4, '@test', { o: 0 }, 160]]); sc.play('bt', { o: 0 }, [[4, '@test', { o: 1 }, 260, -160], [7, G[1], { o: 0 }, 160]]); sc.play('ba', {}, [[7, G[1], { o: 0 }, 160]]);
   sc.play('bg', { o: 0 }, [[7, G[1], { o: 1 }, 200, -160]]); sc.play('ln', { o: 0 }, [[7, '@team', { o: 1 }, 260]]); sc.play('s0', {}, [[7, '@team', { o: 0 }, 160]]); sc.play('s1', { o: 0 }, [[7, '@team', { o: 1 }, 260, -160]]);
   S[1] = function () {
