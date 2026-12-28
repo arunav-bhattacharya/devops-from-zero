@@ -64,8 +64,8 @@
     s += V.p('<g class="own">' + [0, 1, 2].map(function (i) { return '<g transform="translate(' + (190 + i * 330) + ' 440)"><rect width="240" height="150" rx="10" fill="#DCE5F1" stroke="#5B6B85" stroke-width="2.600"/>' + [0, 1].map(function (r) { return [0, 1, 2, 3].map(function (c) { return '<rect x="' + (20 + c * 52) + '" y="' + (22 + r * 60) + '" width="40" height="40" rx="4" fill="#fff" stroke="#8896AE" stroke-width="1.600"/>'; }).join(''); }).join('') + '</g>'; }).join('') + '</g>' + text(640, 632, 'A zone: one or more data centres, with their own power', V.mid(27, 0, 700)), o(2, '@zone', '3'));
     s += V.edit(96, 372, 480, 234, 25, 25, o(3), o(3, '@multi'), ['3@multi']) + V.cx(331, 636, 'AZ = availability zone', o(3, '@means'), 25);
     var A = V.tt(592, 372, 592, 234, o(4), { title: 'practice (moto)' }); s += A.s + A.l(0, '$ terraform plan', o(4, 0)) + A.l(1, '...', o(4, '@says')) + A.l(2, '  ' + k.tfPlan('~', ' multi_az = false -> true'), o(4, '@setting', 0, ['4@setting'])) + A.l(4, 'Plan: 0 to add, ' + V.co('1 to change', '#F0C75E') + ', 0 to destroy.', o(4, '@one', 0, ['4@one']));
-    s += V.pill(884, 638, 'No second server, no copy by hand', 'ok', o(5, '@rents', 6), 23);
-    s += V.arr('M344,212 H930', [946, 212], o(5, '@aws'), NAVY, { w: 5 }) + V.pill(630, 178, 'each new line', 0, o(5, '@aws'), 23) + V.arr('M944,272 H360', [344, 272], o(6, '@wait'), '#3F8F5F', { a: 180, w: 5 }) + V.pill(630, 306, 'I have it', 'ok', o(6, '@wait'), 23) + V.pill(884, 638, 'The first one waits for this answer', 'look', o(6, '@waits'), 23);
+    s += V.pill(884, 630, 'No second server, no copy by hand', 'ok', o(5, '@rents', 6), 23);
+    s += V.arr('M344,212 H930', [946, 212], o(5, '@aws'), NAVY, { w: 5 }) + V.pill(630, 178, 'each new line', 0, o(5, '@aws'), 23) + V.arr('M944,272 H360', [344, 272], o(6, '@wait'), '#3F8F5F', { a: 180, w: 5 }) + V.pill(630, 306, 'I have it', 'ok', o(6, '@wait'), 23) + V.pill(884, 630, 'The first one waits for this answer', 'look', o(6, '@waits'), 23);
     return { s: s, dy: 0, go: V.life(6, T) };
   };
 
