@@ -29,21 +29,25 @@
   // step 18: the timer
   D.TIMER = [C.k('[Unit]'), 'Description=Sales report each night', '', C.k('[Timer]'), 'OnCalendar=' + C.s('*-*-* 23:30:00'), 'Persistent=' + C.s('true'), '', C.k('[Install]'), 'WantedBy=' + C.s('timers.target')].map(function (q) { return q.replace(/\[(\w+)\]/, k.apart('[$1]')).replace('*-*-*', k.apart('*-*-*')); });
   S[18] = function () {
-    k.dir = '~'; var s = '', EW = 560, R = 680, RW = 504, y = function (i) { return 184 + i * 31; }, tx = X + 12, w = W - 24, a3 = { off: 4 }, q4 = { off: 5 }, T = {};
+    k.dir = '~'; var s = '', EW = 560, R = 680, RW = 504, y = function (i) { return 184 + i * 31; }, tx = X + 12, w = W - 24, a3 = { off: 4 }, q4 = { off: 6 }, T = {};
     s += k.duoI('d6job', R, 112, RW, F1, 'What runs', o(0, 0, { now: ['1@service'] }), { c: 'k' }) + k.duoI('schedule', R, 222, RW, F2, 'When', o(1, '@timer', { now: ['1@timer', '2@timer'] }), { c: 'k' }, { on: 1, wait: '@when' });
-    s += t.ide(X, 112, EW, 344, F2, o(2, '@timer', { now: [] })); D.TIMER.forEach(function (q, i) { s += t.src(X + 8, y(i), EW - 16, i + 1, q, o(2, L(2, '@timer', 0) + 100 + i * 50, { now: i === 4 ? ['2@time'] : i === 5 ? ['3@persistent'] : i > 6 ? [] : [] }), 0); });
+    s += t.ide(X, 112, EW, 344, F2, o(2, '@timer', { now: [] })); D.TIMER.forEach(function (q, i) { s += t.src(X + 8, y(i), EW - 16, i + 1, q, o(2, L(2, '@timer', 0) + 100 + i * 50, { now: i === 4 ? ['2@time'] : i === 5 ? ['3@persistent'] : i > 6 && q ? ['4@last'] : [] }), 0); });
     s += part(k.known('schedule', X + 280, 260, 150) + text(X + 280, 384, 'A timer', { a: 'middle', s: 'font-size:38px;font-weight:700' }), KP(o(1, '@timer', { off: '2@timer' })));
     s += D.card(R, 332, RW, 124, '', o(2, '@time', { now: ['2@night'] })) + D.night(R + 72, 394, 46, o(2, '@time')) + part(D.mono(R + 146, 388, '23:30', 40, '#1F4FA8', 0, 700) + text(R + 146, 426, 'Each night', { c: 'k', s: 'font-size:25px' }), KP(o(2, '@night')));
     // the server was off at the time
     s += D.card(X, 476, W, 160, text(X + 24, 518, 'Server', { c: 'k', s: 'font-size:22px' }) + D.box(X + 130, 496, 330, 34, '#CFE8DF', '#7FB59B', 8) + text(X + 295, 521, 'On', midW(22)) + text(X + 24, 588, 'Job', { c: 'k', s: 'font-size:22px' }), o(3, '@server', a3));
     s += part(D.box(X + 460, 496, 220, 34, '#F6D5CB', '#C98F80', 8) + text(X + 570, 521, 'Off', midW(22, RED)), KP(o(3, '@off', a3))) + part('<path class="own" d="M' + (X + 560) + ',538 V604" stroke="#B4553F" stroke-width="3" stroke-dasharray="7 6"/>' + text(X + 548, 594, '23:30: missed', { a: 'end', s: 'font-size:23px;font-weight:650;fill:' + RED }), KP(o(3, '@time', a3))) + part(D.box(X + 680, 496, 380, 34, '#CFE8DF', '#7FB59B', 8) + text(X + 870, 521, 'The next start', midW(22)), KP(o(3, '@next', a3))) + part(gearBig(X + 716, 584, 26) + text(X + 754, 593, 'The job runs now', leftW(24, GRN)), KP(o(3, '@runs', a3)));
-    s += t.term(X, 474, W, 162, 'Terminal', o(4, 0, q4)) + t.cmd(tx, 536, w, '$ sudo systemctl enable --now sales-report.timer', o(4, '@enable', Object.assign({ now: ['4@enable'] }, q4))) + t.cmd(tx, 566, w, '$ systemctl list-timers sales-report.timer', o(4, '@switches', q4)) + t.cmd(tx, 592, w, '<tspan fill="#A9B4C6">NEXT                         UNIT                ACTIVATES</tspan>', o(4, '@later', q4)) + t.cmd(tx, 618, w, 'Thu 2026-12-10 23:30:00 UTC  sales-report.timer  sales-report.service', o(4, '@later', q4));
+    // the last two lines: this timer starts with all the others
+    s += D.card(X, 476, W, 160, k.known('node', X + 62, 556, 64) + text(X + 108, 566, 'The server starts', leftW(26)), o(4, 0, { off: 5, now: [] })) + t.ar('M' + (X + 336) + ',556 H' + (X + 396), [X + 410, 556], o(4, '@start', { off: 5 }), NAVY, { w: 4, k: 1.3 });
+    [0, 1, 2, 3].forEach(function (i) { var x = X + 456 + i * 74; s += part(k.known('schedule', x, 536, 58, i ? { c: '#A9B4C6' } : {}), KP(o(4, i ? '@all' : '@timer', { off: 5 }))); }); s += t.txt(X + 426, 606, 'All the timers start together', o(4, '@all', { off: 5 }), leftW(24));
+    s += t.txt(X + 790, 545, 'This one is with them', o(4, '@together', { off: 5 }), leftW(25, GRN));
+    s += t.term(X, 474, W, 162, 'Terminal', o(5, 0, q4)) + t.cmd(tx, 536, w, '$ sudo systemctl enable --now sales-report.timer', o(5, '@enable', Object.assign({ now: ['5@enable'] }, q4))) + t.cmd(tx, 566, w, '$ systemctl list-timers sales-report.timer', o(5, '@switches', q4)) + t.cmd(tx, 592, w, '<tspan fill="#A9B4C6">NEXT                         UNIT                ACTIVATES</tspan>', o(5, '@later', q4)) + t.cmd(tx, 618, w, 'Thu 2026-12-10 23:30:00 UTC  sales-report.timer  sales-report.service', o(5, '@later', q4));
     // the line of cron
-    s += D.mv('c18', '<g class="own"><rect x="0" y="0" width="500" height="150" rx="6" fill="#FBF8EE" stroke="#C9BE9C" stroke-width="1.800"/><path d="M20,52 H480" stroke="#DDD3B4" stroke-width="1.800"/></g>' + text(24, 36, 'cron, the older timetable', leftW(24)) + D.mono(24, 88, '23:30  sales-report', 24, 0, 0, 650) + text(24, 126, 'The old start of the job', { c: 'k', s: 'font-size:22px' }), { on: 5 });
-    s += t.txt(640, 520, 'Timer and cron:', { on: 6, wait: '@two' }, leftW(26)) + t.txt(640, 556, 'two times each night', { on: 6, wait: '@two' }, leftW(26, RED)) + t.chip(620, 604, 564, '$ sudo rm /etc/cron.d/sales-report', o(6, '@deletes', { now: ['6@deletes'] }));
-    T.c18 = [[X, 520, 0], [5, '@line', { y: 484, o: 1 }, 400], [6, '@deletes', { x: X - 30, o: 0 }, 420, 500]];
-    s += part(D.box(X, 484, 500, 150, '#F3F6FB', '#A9B9D6', 12, 1) + text(X + 250, 568, 'No line in cron', midW(26, GRN)), KP(o(6, L(6, '@deletes', 0) + 1000)));
-    return { s: s, dy: 2, go: D.go(6, T) };
+    s += D.mv('c18', '<g class="own"><rect x="0" y="0" width="500" height="150" rx="6" fill="#FBF8EE" stroke="#C9BE9C" stroke-width="1.800"/><path d="M20,52 H480" stroke="#DDD3B4" stroke-width="1.800"/></g>' + text(24, 36, 'cron, the older timetable', leftW(24)) + D.mono(24, 88, '23:30  sales-report', 24, 0, 0, 650) + text(24, 126, 'The old start of the job', { c: 'k', s: 'font-size:22px' }), { on: 6 });
+    s += t.txt(640, 520, 'Timer and cron:', { on: 7, wait: '@two' }, leftW(26)) + t.txt(640, 556, 'two times each night', { on: 7, wait: '@two' }, leftW(26, RED)) + t.chip(620, 604, 564, '$ sudo rm /etc/cron.d/sales-report', o(7, '@deletes', { now: ['7@deletes'] }));
+    T.c18 = [[X, 520, 0], [6, '@line', { y: 484, o: 1 }, 400], [7, '@deletes', { x: X - 30, o: 0 }, 420, 500]];
+    s += part(D.box(X, 484, 500, 150, '#F3F6FB', '#A9B9D6', 12, 1) + text(X + 250, 568, 'No line in cron', midW(26, GRN)), KP(o(7, L(7, '@deletes', 0) + 1000)));
+    return { s: s, dy: 2, go: D.go(7, T) };
   };
 
   // step 19: Victor gives the order, systemd starts the job

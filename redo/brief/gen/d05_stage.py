@@ -117,7 +117,7 @@ STEPS = [
         log={"name": "events.jsonl"}, first={"name": "jq"}, count={"name": "sort, uniq, wc", **tools("sort", "uniq", "wc")}),
 
     step("Block the correct address", ["alice", "web", "bad"], ["rule", "try"], [
-        beat("Alice writes the address of the attacker into the list of the web server.", None,
+        beat("Alice blocks the address in nginx, the web server that takes each request first.", None,
              ["alice"], [("rule", "req")], [("alice", "deny 203.0.113.66", "violet")]),
         beat("After a reload, the server refuses each request from this address.", None,
              ["web"], [("try", "msg")], [("top", "status 403", "mint"), ("right", "gets no page", "danger")]),

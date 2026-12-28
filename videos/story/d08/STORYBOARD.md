@@ -40,7 +40,7 @@
 | 14 | A name for the lost commit |  | 30 s |
 | 15 | The cart comes back |  | 26 s |
 | 16 | What is really gone? |  | 44 s |
-| 17 | Which undo is the correct one? |  | 43 s |
+| 17 | Which undo is the correct one? |  | 47 s |
 | 18 | One commit back, and no work lost |  | 35 s |
 | 19 | What is a revert? |  | 36 s |
 | 20 | What stays out of Git? |  | 43 s |
@@ -48,7 +48,7 @@
 | 22 | Dos and don’ts |  | 37 s |
 | 23 | That Tuesday again, and your turn |  | 38 s |
 
-Total: about 14:02.
+Total: about 14:07.
 
 ### 1. One command, three hours away
 
@@ -234,15 +234,16 @@ Total: about 14:02.
 
 ### 17. Which undo is the correct one?
 
-**Picture:** Two questions as a path from the top to the bottom. “Committed?” with “no” to the right: a card “git restore cart.py”, with the small note “first look: git diff”. “yes” goes down to “Pushed?”. At “push” a small picture: the chain on the laptop, a copy of it goes to GitHub, and from there to two other laptops. “no” to the right: a card “git reset --soft”. “yes” to the right: a card “git revert”. At the last sentence a light runs down the path of Grace: committed yes, pushed no, git reset --soft.
+**Picture:** Two questions as a path from the top to the bottom. “Committed?” with “no” to the right: a card “git restore cart.py”, with the note “git diff: each different line” and, one sentence later, “It does not come back”. “yes” goes down to “Pushed?”. At “push” a small picture: the chain on the laptop, a copy of it goes to GitHub, and from there to two other laptops. “no” to the right: a card “git reset --soft”. “yes” to the right: a card “git revert”. At the last sentence a light runs down the path of Grace: committed yes, pushed no, git reset --soft.
 
 1. So which command is the correct undo? Two questions decide it.
 2. Did you commit the change? If not, git restore with the name of the file takes your edit away.
-3. Look at it first with git diff, because it does not come back.
-4. If you committed it, did you push it? To push means: send your commits to a copy for the team.
-5. If you did not push it, only you have this commit. So you can use a reset.
-6. If you pushed it, the team has it too. Then use git revert, and the history stays as it is.
-7. The cart of Grace is committed, but not pushed. So a reset is correct, but this time with soft.
+3. Before that, git diff shows each line that is different from the last saved state.
+4. So look first, because your edit does not come back.
+5. If you committed it, did you push it? To push means: send your commits to a copy for the team.
+6. If you did not push it, only you have this commit. So you can use a reset.
+7. If you pushed it, the team has it too. Then use git revert, and the history stays as it is.
+8. The cart of Grace is committed, but not pushed. So a reset is correct, but this time with soft.
 
 ### 18. One commit back, and no work lost
 

@@ -36,11 +36,11 @@
 | 11 | Linux goes down the list |  | 28 s |
 | 12 | Who makes a file is its owner |  | 35 s |
 | 13 | The repair: chown |  | 29 s |
-| 14 | Why not chmod 777? |  | 34 s |
+| 14 | Why not chmod 777? |  | 39 s |
 | 15 | What is a process? |  | 30 s |
 | 16 | What is a service? |  | 28 s |
 | 17 | What is systemd? |  | 29 s |
-| 18 | What is a timer? |  | 34 s |
+| 18 | What is a timer? |  | 39 s |
 | 19 | Start it by hand, with the correct user |  | 27 s |
 | 20 | The log of the service |  | 26 s |
 | 21 | A bad night has a name |  | 34 s |
@@ -48,7 +48,7 @@
 | 23 | Dos and don’ts |  | 37 s |
 | 24 | The first of the next month, and your turn |  | 35 s |
 
-Total: about 12:37.
+Total: about 12:48.
 
 ### 1. The report that stands still
 
@@ -197,15 +197,16 @@ Total: about 12:37.
 
 ### 14. Why not chmod 777?
 
-**Picture:** A page of a forum with one line: chmod 777 (large command sudo chmod 777 /srv/reports/sales-2026-12.csv, with a red cross at the end). At “seven” the sum 4 read + 2 write + 1 run = 7. At “three sevens” rwx | rwx | rwx, below owner, group, others. At “website” the user www-data writes a 0 into the line of The Winter Harbour, red. At the end two cards: “chown: one user more” green, “777: each user” red.
+**Picture:** A page of a forum with one line: chmod 777 (large command sudo chmod 777 /srv/reports/sales-2026-12.csv, with a red cross at the end). At “seven” the sum 4 read + 2 write + 1 run = 7. At “three sevens” rwx | rwx | rwx, below owner, group, others. At “web server” a card: the web server sends the pages, and it runs as the user www-data. At “website” the user www-data writes a 0 into the line of The Winter Harbour, red. At the end two cards: “chown: one user more” green, “777: each user” red.
 
 1. In a forum, Victor finds a shorter answer: chmod seven seven seven.
 2. The command chmod changes the nine letters.
 3. Read counts four, write counts two, and run counts one. Together, this is seven.
 4. Three sevens give all rights to the owner, to the group and to all others.
-5. The job can write then. But the web server can write too, and each other program.
-6. An attacker who comes in through the website can then change your sales numbers.
-7. So repair the owner, and do not open the file for all.
+5. The job can write then. But each other user can write too.
+6. One of them is www-data, the user of the web server: the program that sends the pages.
+7. An attacker who comes in through the website can then change your sales numbers.
+8. So repair the owner, and do not open the file for all.
 
 ### 15. What is a process?
 
@@ -242,14 +243,15 @@ Total: about 12:37.
 
 ### 18. What is a timer?
 
-**Picture:** The editor with sales-report.timer: [Unit], Description=Sales report each night, [Timer], OnCalendar=*-*-* 23:30:00, Persistent=true, [Install], WantedBy=timers.target. At “when” the line OnCalendar is blue with a small clock 23:30. At “off at this time” the line Persistent. Then the terminal: sudo systemctl enable --now sales-report.timer (its output line is left out), then systemctl list-timers sales-report.timer with the columns NEXT, UNIT, ACTIVATES. At “cron” sudo rm /etc/cron.d/sales-report, and an old paper timetable goes away.
+**Picture:** The editor with sales-report.timer: [Unit], Description=Sales report each night, [Timer], OnCalendar=*-*-* 23:30:00, Persistent=true, [Install], WantedBy=timers.target. At “when” the line OnCalendar is blue with a small clock 23:30. At “off at this time” the line Persistent. At “last two lines” the lines [Install] and WantedBy=timers.target are blue, and below them: the server starts, then all the timers, and this one is with them. Then the terminal: sudo systemctl enable --now sales-report.timer (its output line is left out), then systemctl list-timers sales-report.timer with the columns NEXT, UNIT, ACTIVATES. At “cron” sudo rm /etc/cron.d/sales-report, and an old paper timetable goes away.
 
 1. The service says what runs, and a timer says when.
 2. The timer is a second file with the same name. It has the time: each night at half past eleven.
 3. Persistent means: if the server was off at this time, the job runs after the next start.
-4. With enable and now, Victor switches the timer on, also for each later start of the server.
-5. Before, a line in cron started the job. Cron is the older timetable of Linux.
-6. He deletes this line, or the job runs two times each night.
+4. The last two lines tell systemd to start this timer together with all the other timers.
+5. With enable and now, Victor switches the timer on, also for each later start of the server.
+6. Before, a line in cron started the job. Cron is the older timetable of Linux.
+7. He deletes this line, or the job runs two times each night.
 
 ### 19. Start it by hand, with the correct user
 

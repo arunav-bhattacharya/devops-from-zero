@@ -19,7 +19,7 @@ Three accounts have a part in this story:
 |---|---|---|
 | `victor` | He signs in and works | No |
 | `report` | It runs the job each night | It must, but it cannot |
-| `www-data` | It runs the web server, which shows the file | No, it only reads |
+| `www-data` | It runs the web server, the program that sends the pages. One page shows the file | No, it only reads |
 
 The box below starts the practice server in the state of the tenth of December. On this server, the job wrote its messages into the file `/var/log/sales-report.log`. Since the first of December, each new line ends with the words `Permission denied`.
 
@@ -153,7 +153,7 @@ If you leave out the line `User=`, the service runs as root. No message tells yo
 | `Type=oneshot` | The program does its work and stops. `systemctl start` waits for its end |
 | `OnCalendar=` | The time. The three stars are the year, the month and the day |
 | `Persistent=true` | A start that was lost while the server was off comes later |
-| `WantedBy=timers.target` | With `enable`, the timer starts each time with the server |
+| `[Install]`, `WantedBy=timers.target` | For `enable`: systemd starts this timer together with all other timers, each time the server starts |
 
 You enable the timer, not the service. The service has no `[Install]` part, because the timer starts it.
 

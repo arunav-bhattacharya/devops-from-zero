@@ -13,6 +13,17 @@ NGINX = "https://nginx.org/en/docs/http/"
 
 S0 = """To count something in a log, first look at one line and find the two fields that you need. Alice needs the address and the status.
 
+Four words stand behind each line of this log:
+
+| Word | What it means here |
+|---|---|
+| Address | The number of a computer that sends data. Many computers behind one box can share it |
+| Request | One question to the shop. `GET /cart` means: give me the page of my cart |
+| Web server | The program that takes each request first, and gives the page back. Here it is nginx |
+| Attacker | A person or a program that tries many passwords. Each wrong one is a line with 401 |
+
+The lesson [Names, addresses and ports](#d10) shows how an address works.
+
 This is the first line of her log. We cut its end, which has the name of the browser:
 
 ```text
@@ -20,7 +31,7 @@ $ head -n 1 access.log
 192.0.2.214 - - [30/Oct/2026:00:00:50 +0000] "GET /cart HTTP/1.1" 200 2026
 ```
 
-The web server nginx writes this form with the name `combined`. The spaces cut it into fields:
+nginx writes this form with the name `combined`. The spaces cut it into fields:
 
 | Field | Value | Meaning |
 |---|---|---|
@@ -389,14 +400,14 @@ L = {
          "options": ["`grep` counts the error output too", "`grep` counts each line two times", "awk skips the first lines of a file", "`401` also stands in other parts of some lines"],
          "answer": 3, "why": "`grep` looks for the text in the full line. Some lines have `401` in the number of bytes, for example. A longer pattern such as `'\" 401 '` gives 1290."}],
     "terms": [
+        {"term": "Address", "plain": "The number of a computer that sends or gets data. Many computers can share one."},
+        {"term": "Request", "plain": "One question to a web server, for example: give me this page."},
         {"term": "Output", "plain": "The result that a program writes. It goes to the screen, if you give it no other place."},
         {"term": "Pipe", "plain": "The sign `|`. It gives the output of one tool to the next one."},
         {"term": "Filter", "plain": "A tool that reads lines and writes lines, for example `sort`."},
-        {"term": "Field", "plain": "One part of a line. For awk, spaces stand between the fields."},
         {"term": "Redirection", "plain": "The signs `>`, `>>` and `2>`. They send an output into a file."},
         {"term": "Error output", "plain": "The second way out of a program, for messages. It has the number 2, and it does not go through a pipe."},
-        {"term": "JSON", "plain": "A form of text for data, where each value has a name."},
-        {"term": "jq", "plain": "A tool that takes values out of JSON by their names."}],
+        {"term": "JSON", "plain": "A form of text for data, where each value has a name. The tool jq reads it."}],
     "commands": [
         {"cmd": "awk '$9 >= 400 {print $1}' access.log", "what": "Print field 1 of each line with a status of 400 or more."},
         {"cmd": "sort | uniq -c | sort -rn | head", "what": "Count equal lines, and show the ten largest counts. It stands after a pipe."},

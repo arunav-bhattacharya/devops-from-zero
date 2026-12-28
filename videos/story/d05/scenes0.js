@@ -27,15 +27,21 @@
       + D.TEN.map(function (q, i) { var v = y + (i ? 206 + (i - 1) * 42.5 : 138), first = !i; return T.svg(T.box(x, v, w, first ? 58 : 37, 9, first ? '#CFE8DF' : '#F3F6FB', first ? 1.8 : 0)) + T.row(x + 18, v, first ? 58 : 37, T.mono(String(q[0]).padStart(3, '\u00a0')), first ? 27 : 22.5, { b: first ? 2 : 1, c: first ? OK : 0 }) + T.row(x + (first ? 92 : 92), v, first ? 58 : 37, T.mono(q[1]), first ? 27 : 22.5, { b: first ? 2 : 0, c: first ? OK : 0 }); }).join('')
       + T.g('tk', T.svg(T.tick(x + w - 34, y + 167, 17)), x + w - 34, y + 167);
   };
-  sc = k.scr({ id: 'o5', pair: 'alice-office', clean: 1, tag: 'Alice, developer', sad: [4, '@school'], three: [0], off: [7, '@pipe'], ray: [0], x: TX, wide: 608, panelWidth: 470, shift: { x: 96 }, big: { x: 96 }, fade: 540, free: free, fin: fin,
+  // what an address is, and what the attacker does: two cards on the windows
+  var free0 = free; free = function (b, T) { var y = b.y + 214, X1 = CX + 14, W1 = CW - 28, X2 = TX + 12, W2 = TW - 24, y2 = b.y + 196;
+    return free0(b, T) + T.g('ad', T.svg(T.box(X1, y, W1, 168, 12, '#DCE6F6', 1.5)) + T.row(X1, y + 12, 36, 'An address', 22, { b: 1, c: T.MUT, w: W1, al: 'center' }) + T.row(X1, y + 54, 46, T.mono('192.0.2.22'), 30, { b: 2, w: W1, al: 'center' }) + T.row(X1, y + 112, 36, 'one computer', 23, { b: 1, w: W1, al: 'center' }), CX + CW / 2, y + 84)
+      + T.g('pw', T.svg(T.box(X2, y2, W2, 262, 12, '#F6D5CB', 1.8)) + T.row(X2 + 14, y2 + 10, 34, 'The attacker', 23, { b: 2, c: T.CLAY }) + T.row(X2 + 14, y2 + 44, 34, T.mono('203.0.113.66'), 21.5, { b: 1 })) + ['Password 1', 'Password 2', 'Password 3'].map(function (q, i) { var v = y2 + 90 + i * 54; return T.g('pw' + i, T.svg(T.box(X2 + 12, v, W2 - 24, 44, 8, '#fff', 0) + T.cross(X2 + W2 - 36, v + 22, 13)) + T.row(X2 + 26, v, 44, q, 21.5, { b: 1 }), X2 + W2 / 2, v + 22); }).join(''); };
+  sc = k.scr({ id: 'o5', pair: 'alice-office', clean: 1, tag: 'Alice, developer', sad: [4, '@school'], three: [0], off: [8, '@pipe'], ray: [0], x: TX, wide: 608, panelWidth: 470, shift: { x: 96 }, big: { x: 96 }, fade: 540, free: free, fin: fin,
     cue: { want: ['Block the attacker', [3, '@blocks']], got: ['A school is blocked', [4, '@school']] } });
   sc.play('ls', {}, [[2, '@copies', { y: -4 * 34 }, 1000], [2, '@counts', { y: -8 * 34 }, 1400], [3, '@full', { y: -10 * 34 }, 1000]]);
   CNT.forEach(function (q, i) { sc.play('r' + i, { o: 0 }, i < 4 ? [[2, '@counts', { o: 1 }, 200, -420 * i]] : [[3, '@takes', { o: 1 }, 200, -(i - 4) * 260]]); });
   sc.play('tp', { y: 118 + 4 * RH, s: .96, o: 0 }, [[3, '@blocks', { o: 1 }, 160], [3, '@top', { y: 0, s: 1 }, 560], [4, '@school', { o: 0 }, 160]]);
   sc.play('sl', { o: 0 }, [[4, '@school', { o: 1 }, 260, 60]]);
-  sc.play('hi', { o: 0 }, [[5, '@two', { o: 1 }, 260]]); sc.play('hf', { in: 1 }, [[6, '@half']]);
-  sc.play('tk', { s: .4, o: 0 }, [[7, '@pipe', { s: 1, o: 1 }, 280, -1100]]);
+  sc.play('hi', { o: 0 }, [[6, '@two', { o: 1 }, 260]]); sc.play('hf', { in: 1 }, [[7, '@half']]);
+  sc.play('tk', { s: .4, o: 0 }, [[8, '@pipe', { s: 1, o: 1 }, 280, -1100]]);
+  sc.play('ad', { o: 0 }, [[1, '@number', { o: 1 }, 240], [2, '@copies', { o: 0 }, 160]]);
+  ['pw', 'pw0', 'pw1', 'pw2'].forEach(function (id, i) { sc.play(id, { o: 0 }, [[5, i ? '@tries' : '@attacker', { o: 1 }, 200, i ? (i - 1) * 380 : 0], [6, '@two', { o: 0 }, 160, -200]]); });
   S[1] = function () {
-    return { bare: 1, go: sc.all(8), s: t.light() + sc.html + t.name(84, 92, ['Pipes'], ['Small tools', 'that work together'], { on: 7, wait: '@pipe+800' }, '@small+500', 112) + t.promise(92, 420, [['Join small tools with a pipe', '@join'], ['Keep errors in a file', '@errors'], ['Read JSON', '@read']], 8) };
+    return { bare: 1, go: sc.all(9), s: t.light() + sc.html + t.name(84, 92, ['Pipes'], ['Small tools', 'that work together'], { on: 8, wait: '@pipe+800' }, '@small+500', 112) + t.promise(92, 420, [['Join small tools with a pipe', '@join'], ['Keep errors in a file', '@errors'], ['Read JSON', '@read']], 9) };
   };
 })();

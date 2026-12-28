@@ -23,14 +23,14 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The wrong address |  | 47 s |
-| 2 | The question again |  | 40 s |
+| 1 | The wrong address |  | 55 s |
+| 2 | The question again |  | 45 s |
 | 3 | Three machines, one line |  | 28 s |
 | 4 | The second belt |  | 27 s |
 | 5 | What is output? |  | 28 s |
 | 6 | What is a pipe? |  | 33 s |
 | 7 | What is a filter? |  | 29 s |
-| 8 | What is awk? |  | 23 s |
+| 8 | What is awk? |  | 28 s |
 | 9 | Only the rows with an error |  | 27 s |
 | 10 | What is uniq? |  | 29 s |
 | 11 | One address in two places |  | 33 s |
@@ -42,39 +42,41 @@
 | 17 | Keep the message in a file |  | 33 s |
 | 18 | What is JSON? |  | 32 s |
 | 19 | What is jq? |  | 27 s |
-| 20 | Who is behind the address? |  | 31 s |
-| 21 | The correct address, and a small script |  | 30 s |
+| 20 | Who is behind the address? |  | 37 s |
+| 21 | The correct address, and a small script |  | 34 s |
 | 22 | When is a table enough? |  | 23 s |
 | 23 | Dos and don’ts |  | 40 s |
 | 24 | The same morning, and your turn |  | 34 s |
 
-Total: about 12:30.
+Total: about 12:59.
 
 ### 1. The wrong address
 
-**Picture:** Full screen of Alice (alice-office) at her desk, with the calculator and the pile of paper. The wide place beside her is one table: two columns, address and status, with small rows that run on to “1,900 rows”. At “counts” a second, narrow table comes at the right: her hand count, address and number, in no order of size: “203.0.113.66  206”, some small ones, “198.51.100.20  238”, some small ones, “203.0.113.66  206”. At “top” the largest number, 238 with 198.51.100.20, goes to the top and gets the word “blocked”. At “school” it is red, with the text “a school, 200 readers”. At “two places” the two rows with 203.0.113.66 light up, 206 and 206, far from each other. Signs: Expected “Block the attacker” (green), Wrong “A school is blocked” (red). At the title the tables are gone: one command line stands there with ten sorted rows, and 203.0.113.66 with 412 is at the top, in green with a tick.
+**Picture:** Full screen of Alice (alice-office) at her desk, with the calculator and the pile of paper. The wide place beside her is one table: two columns, address and status, with small rows that run on to “1,900 rows”. At “number” one row of the table is large: 192.0.2.22, “the number of one computer”. At “counts” a second, narrow table comes at the right: her hand count, address and number, in no order of size: “203.0.113.66  206”, some small ones, “198.51.100.20  238”, some small ones, “203.0.113.66  206”. At “top” the largest number, 238 with 198.51.100.20, goes to the top and gets the word “blocked”. At “school” it is red, with the text “a school, 200 readers”. At “attacker” a red card on the table: 203.0.113.66, password one, two, three, each wrong, each one an error. At “two places” the two rows with 203.0.113.66 light up, 206 and 206, far from each other. Signs: Expected “Block the attacker” (green), Wrong “A school is blocked” (red). At the title the tables are gone: one command line stands there with ten sorted rows, and 203.0.113.66 with 412 is at the top, in green with a tick.
 
-1. Which address sends the most errors to your shop?
+1. Which address sends the most errors to your shop? The address is the number of a computer.
 2. Alice copies nineteen hundred rows from the log into a table, and she counts them by hand.
 3. It takes the full morning, and then she blocks the address at the top of her list.
 4. But it is the address of a school, and two hundred readers cannot order their books.
-5. The attacker came two times in the night, so it stands in two places of her list.
-6. Each place has only half of its errors, and a wrong total looks like a right total.
-7. A pipe joins small tools: each one does one job, and gives its lines to the next one.
-8. In this video, you join small tools with a pipe, keep errors in a file, and read JSON.
+5. The real sender is an attacker. This program tries many passwords, and each wrong one is an error.
+6. It came two times in the night, so it stands in two places of her list.
+7. Each place has only half of its errors, and a wrong total looks like a right total.
+8. A pipe joins small tools: each one does one job, and gives its lines to the next one.
+9. In this video, you join small tools with a pipe, keep errors in a file, and read JSON.
 
 ### 2. The question again
 
-**Picture:** Alice at the left, a small mail “From: a teacher. Nobody in our school can order.” At “off the list” the list of blocked addresses: 198.51.100.20 goes out, and the list is empty. Then the terminal: wc -l access.log, output “12400 access.log”. Then head -n 1 access.log with its real line, large and shortened after the status: “192.0.2.214 - - [30/Oct/2026:00:00:50 +0000] "GET /cart HTTP/1.1" 200 2026”. At “address” the first part gets a mark, at “status” the 200. At “error” three small cards: 200 without colour, 401 and 404 red. At the end the question stands as one line, with ten empty rows below it.
+**Picture:** Alice at the left, a small mail “From: a teacher. Nobody in our school can order.” At “off the list” the list of blocked addresses: 198.51.100.20 goes out, and the list is empty. Then the terminal: wc -l access.log, output “12400 access.log”. Then head -n 1 access.log with its real line, large and shortened after the status: “192.0.2.214 - - [30/Oct/2026:00:00:50 +0000] "GET /cart HTTP/1.1" 200 2026”. At “address” the first part gets a mark, at “status” the 200. At “error” three small cards: 200 without colour, 401 and 404 red. At the end the question stands as one line, with ten empty rows below it. At “A request is” a browser asks the shop “Show me my cart”, and one line comes into the log.
 
 1. This was the morning of Alice, a developer at Bookshop, an online shop for books.
 2. Now a teacher writes: nobody in our school can order.
 3. So Alice takes the school off the list of blocked addresses, and starts again.
 4. She has the log of one day on her laptop: a file with one line for each request.
-5. The command wc counts the lines: twelve thousand four hundred.
-6. With head, she looks at the first line. It begins with the address of the sender.
-7. Later comes the status, a number. Four hundred or more means an error.
-8. Her question is the same: which ten addresses send the most errors?
+5. A request is one question to the shop, for example: show me my cart.
+6. The command wc counts the lines: twelve thousand four hundred.
+7. With head, she looks at the first line. It begins with the address of the sender.
+8. Later comes the status, a number. Four hundred or more means an error.
+9. Her question is the same: which ten addresses send the most errors?
 
 ### 3. Three machines, one line
 
@@ -130,13 +132,14 @@ Total: about 12:30.
 
 ### 8. What is awk?
 
-**Picture:** The log line of step 2, large, in one row. At “spaces” it breaks into parts, and small numbers 1 to 9 come below them. At “dollar one” part 1 gets a mark and the name $1, at “dollar nine” part 9 with the name $9. Then the terminal: awk '{print $1, $9}' access.log \ | head -n 3, output three lines: “192.0.2.214 200”, “192.0.2.39 200”, “198.51.100.234 200”.
+**Picture:** The log line of step 2, large, in one row. At “spaces” it breaks into parts, and small numbers 1 to 9 come below them. At “dollar one” part 1 gets a mark and the name $1, at “dollar nine” part 9 with the name $9. Then the terminal: awk '{print $1, $9}' access.log \ | head -n 3, output three lines: “192.0.2.214 200”, “192.0.2.39 200”, “198.51.100.234 200”. At “braces” the program for awk is large: { } = the job for each line, ' ' = one argument for awk.
 
 1. The first one is awk. It cuts each line at its spaces, and each part is a field.
 2. Dollar one is the first field: the address.
 3. Dollar nine is the ninth field: the status.
 4. Alice tells awk to print only these two, and head shows three lines.
-5. From each long line, an address and a number stay.
+5. In braces stands the job for each line. The quotes keep it together as one argument.
+6. From each long line, an address and a number stay.
 
 ### 9. Only the rows with an error
 
@@ -262,25 +265,27 @@ Total: about 12:30.
 
 ### 20. Who is behind the address?
 
-**Picture:** The terminal: jq 'select(.address == "198.51.100.20") \ | .customer' events.jsonl \ | sort | uniq | wc -l, output 200. At “select” a gate: only events with this address go through. At “customer number” the numbers 3001, 3002, 3003 ... fall into sort and uniq, and a double one goes away. At “two hundred” 200 small readers stand behind the address of the school. Then the same command with 203.0.113.66, output 0: behind this address nobody stands, red, with “412 errors, 0 customers”.
+**Picture:** The terminal: jq 'select(.address == "198.51.100.20") \ | .customer' events.jsonl \ | sort | uniq | wc -l, output 200. At “select” a gate: only events with this address go through. At “customer number” the numbers 3001, 3002, 3003 ... fall into sort and uniq, and a double one goes away. At “two hundred” 200 small readers stand behind the address of the school. Then the same command with 203.0.113.66, output 0: behind this address nobody stands, red, with “412 errors, 0 customers”. At “computers of a school” many laptops go into one small box, and only one address comes out.
 
 1. Now the question about the school. With select, jq keeps only the events of one address.
 2. From each of these events, it takes the customer number.
 3. One customer can have more events, so sort and uniq come again. Then wc counts.
 4. Behind the address of the school are two hundred customers.
-5. Then Alice asks the same about the address of the attacker. The answer is zero.
-6. So it has four hundred and twelve errors, and not one customer signed in from there.
+5. The computers of a school go to the internet through one small box, so they share one address.
+6. Then Alice asks the same about the address of the attacker. The answer is zero.
+7. So it has four hundred and twelve errors, and not one customer signed in from there.
 
 ### 21. The correct address, and a small script
 
-**Picture:** An editor with the file blocked.conf, one line: “deny 203.0.113.66;”. At “refuses” a request from 203.0.113.66 comes to the web server (a rack) and gets 403, red; a request from the school goes through, green, and a book order comes. At “reload” the terminal: sudo nginx -s reload, no output. Then a second file, top-errors.sh, with its three real lines: “#!/bin/bash”, “awk '$9 >= 400 {print $1}' access.log |” and “  sort | uniq -c | sort -rn | head”. At “bash” the terminal: bash top-errors.sh, and the first three rows of the ten.
+**Picture:** At “web server” a browser sends a request to the rack, and nginx takes it first and gives the page back. Then: An editor with the file blocked.conf, one line: “deny 203.0.113.66;”. At “refuses” a request from 203.0.113.66 comes to the web server (a rack) and gets 403, red; a request from the school goes through, green, and a book order comes. At “reload” the terminal: sudo nginx -s reload, no output. Then a second file, top-errors.sh, with its three real lines: “#!/bin/bash”, “awk '$9 >= 400 {print $1}' access.log |” and “  sort | uniq -c | sort -rn | head”. At “bash” the terminal: bash top-errors.sh, and the first three rows of the ten.
 
-1. Now Alice is sure. She writes the address of the attacker into the list of the web server.
-2. The word deny in front of it means: the server refuses this address.
-3. With reload, the web server nginx reads its list again.
-4. The school orders its books, and the attacker gets no page.
-5. Then she saves her long line in a file, top errors, for the full team.
-6. The program bash runs this file, and the same ten lines come.
+1. Now Alice is sure. The program that takes each request first is the web server, here nginx.
+2. It has a list. She writes the address of the attacker into it.
+3. The word deny in front of it means: the server refuses this address.
+4. With reload, nginx reads its list again.
+5. The school orders its books, and the attacker gets no page.
+6. Then she saves her long line in a file, top errors, for the full team.
+7. The program bash runs this file, and the same ten lines come.
 
 ### 22. When is a table enough?
 

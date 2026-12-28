@@ -51,7 +51,8 @@
   "ls": "L S",
   "cron": "kron",
   "adm": "A D M",
-  "ps": "P S"
+  "ps": "P S",
+  "www-data": "W W W data"
  },
  "view": {
   "open": [
@@ -337,13 +338,14 @@
   },
   {
    "title": "Why not chmod 777?",
-   "picture": "A page of a forum with one line: chmod 777 (large command sudo chmod 777 /srv/reports/sales-2026-12.csv, with a red cross at the end). At “seven” the sum 4 read + 2 write + 1 run = 7. At “three sevens” rwx | rwx | rwx, below owner, group, others. At “website” the user www-data writes a 0 into the line of The Winter Harbour, red. At the end two cards: “chown: one user more” green, “777: each user” red.",
+   "picture": "A page of a forum with one line: chmod 777 (large command sudo chmod 777 /srv/reports/sales-2026-12.csv, with a red cross at the end). At “seven” the sum 4 read + 2 write + 1 run = 7. At “three sevens” rwx | rwx | rwx, below owner, group, others. At “web server” a card: the web server sends the pages, and it runs as the user www-data. At “website” the user www-data writes a 0 into the line of The Winter Harbour, red. At the end two cards: “chown: one user more” green, “777: each user” red.",
    "lines": [
     "In a forum, Victor finds a shorter answer: chmod seven seven seven.",
     "The command chmod changes the nine letters.",
     "Read counts four, write counts two, and run counts one. Together, this is seven.",
     "Three sevens give all rights to the owner, to the group and to all others.",
-    "The job can write then. But the web server can write too, and each other program.",
+    "The job can write then. But each other user can write too.",
+    "One of them is www-data, the user of the web server: the program that sends the pages.",
     "An attacker who comes in through the website can then change your sales numbers.",
     "So repair the owner, and do not open the file for all."
    ],
@@ -351,7 +353,8 @@
     "2": 0.4,
     "3": 0.8,
     "4": 0.6,
-    "5": 0.4
+    "5": 0.4,
+    "6": 0.5
    }
   },
   {
@@ -409,11 +412,12 @@
   },
   {
    "title": "What is a timer?",
-   "picture": "The editor with sales-report.timer: [Unit], Description=Sales report each night, [Timer], OnCalendar=*-*-* 23:30:00, Persistent=true, [Install], WantedBy=timers.target. At “when” the line OnCalendar is blue with a small clock 23:30. At “off at this time” the line Persistent. Then the terminal: sudo systemctl enable --now sales-report.timer (its output line is left out), then systemctl list-timers sales-report.timer with the columns NEXT, UNIT, ACTIVATES. At “cron” sudo rm /etc/cron.d/sales-report, and an old paper timetable goes away.",
+   "picture": "The editor with sales-report.timer: [Unit], Description=Sales report each night, [Timer], OnCalendar=*-*-* 23:30:00, Persistent=true, [Install], WantedBy=timers.target. At “when” the line OnCalendar is blue with a small clock 23:30. At “off at this time” the line Persistent. At “last two lines” the lines [Install] and WantedBy=timers.target are blue, and below them: the server starts, then all the timers, and this one is with them. Then the terminal: sudo systemctl enable --now sales-report.timer (its output line is left out), then systemctl list-timers sales-report.timer with the columns NEXT, UNIT, ACTIVATES. At “cron” sudo rm /etc/cron.d/sales-report, and an old paper timetable goes away.",
    "lines": [
     "The service says what runs, and a timer says when.",
     "The timer is a second file with the same name. It has the time: each night at half past eleven.",
     "Persistent means: if the server was off at this time, the job runs after the next start.",
+    "The last two lines tell systemd to start this timer together with all the other timers.",
     "With enable and now, Victor switches the timer on, also for each later start of the server.",
     "Before, a line in cron started the job. Cron is the older timetable of Linux.",
     "He deletes this line, or the job runs two times each night."
@@ -421,8 +425,9 @@
    "more": {
     "2": 0.8,
     "3": 0.5,
-    "4": 1.0,
-    "6": 0.6
+    "4": 0.5,
+    "5": 1.0,
+    "7": 0.6
    }
   },
   {

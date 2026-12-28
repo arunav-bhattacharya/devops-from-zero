@@ -162,6 +162,8 @@ A merge with no conflict can also be wrong. Two people can change two different 
 
 S4 = """Clean only the commits that no other person builds on. A rebase does not move commits: it writes new ones, and the old ones lose their name.
 
+Why do this work? A straight history is easier to search. When a test was green before and is red now, go back one commit after the other. The first red commit brought the fault, because it changed only the state directly before it. In a history with two lines, the fault can also come from the join of the two. The command `git bisect` does this search for you: it always tests the commit in the middle.
+
 In the list of `git rebase -i`, the word at the start of a line decides:
 
 | Word | What Git does with the commit |

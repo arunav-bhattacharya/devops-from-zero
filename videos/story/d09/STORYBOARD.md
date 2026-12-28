@@ -37,7 +37,7 @@
 | 11 | One line from two people |  | 35 s |
 | 12 | The normal push |  | 32 s |
 | 13 | A branch of his own |  | 33 s |
-| 14 | What is a rebase? |  | 32 s |
+| 14 | What is a rebase? |  | 44 s |
 | 15 | Three commits become one |  | 39 s |
 | 16 | New numbers |  | 38 s |
 | 17 | What does force do? |  | 28 s |
@@ -47,9 +47,9 @@
 | 21 | Into the shared branch |  | 29 s |
 | 22 | When is one branch enough? |  | 33 s |
 | 23 | Dos and don’ts |  | 35 s |
-| 24 | Monday again, and your turn |  | 39 s |
+| 24 | Monday again, and your turn |  | 44 s |
 
-Total: about 14:04.
+Total: about 14:20.
 
 ### 1. The push that took two days
 
@@ -206,7 +206,7 @@ Total: about 14:04.
 
 ### 14. What is a rebase?
 
-**Picture:** The lines, large: 1946066, from there the purple 5d19bd3 below (gift-cards) and the three teal points above (card-message). At “takes” the three teal points lift off. At “start” the line where they begin moves to 5d19bd3. At “one after the other” three new teal points are written on top, one by one; the old ones stay as grey shadows. At “types” the terminal: git rebase origin/gift-cards, “Successfully rebased and updated refs/heads/card-message.” At “straight” git log --oneline --graph -5: “* a08a62e Fix a typo”, “* 554770d wip”, “* 1df9170 Show what is on a card”, “* 5d19bd3 Add a card of 50 euros”. Then beside it, small, the same with a merge: two lines and one more point.
+**Picture:** The lines, large: 1946066, from there the purple 5d19bd3 below (gift-cards) and the three teal points above (card-message). At “takes” the three teal points lift off. At “start” the line where they begin moves to 5d19bd3. At “one after the other” three new teal points are written on top, one by one; the old ones stay as grey shadows. At “types” the terminal: git rebase origin/gift-cards, “Successfully rebased and updated refs/heads/card-message.” At “straight” git log --oneline --graph -5: “* a08a62e Fix a typo”, “* 554770d wip”, “* 1df9170 Show what is on a card”, “* 5d19bd3 Add a card of 50 euros”. Then beside it, small, the same with a merge: two lines and one more point. At “straight line” the row of five commits, large. At “one by one” a mark goes back from the newest one: test red, red, then green. The first red commit brought the fault.
 
 1. Tom can merge again. But for a branch of his own, he has a second way: a rebase.
 2. A rebase takes his three commits off, and looks for the newest commit of gift-cards.
@@ -214,6 +214,8 @@ Total: about 14:04.
 4. He types git rebase, and the name origin/gift-cards.
 5. Now the history is one straight line: the new card of Nina, then his three commits.
 6. With a merge, the history has two lines, and one commit more that joins them.
+7. Why is a straight line better? Each commit changes only the state directly before it.
+8. So if a fault comes, you go back one by one, and you find the commit that brought it.
 
 ### 15. Three commits become one
 
@@ -327,3 +329,4 @@ Total: about 14:04.
 5. Fetch first, join the work, and never overwrite a shared branch that you did not look at.
 6. Now open a project of your own. Type git fetch before your next push.
 7. Then read what is new on the branch, with git log and the two dots.
+8. The sign at, with a u in braces, means: your branch at origin.

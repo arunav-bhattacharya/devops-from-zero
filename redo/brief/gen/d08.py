@@ -174,6 +174,8 @@ Your editor can help with the last case, because many editors have a history of 
 
 S6 = """Ask two questions: is it committed, and is it pushed? Then take the command from this table.
 
+Before you throw an edit away, look at it. `git diff` shows each line that is different from the staging area: a line with `+` is new, and a line with `-` is gone. `git diff --staged` compares the staging area with the last commit.
+
 | Your case | Command | What happens |
 |---|---|---|
 | Not staged, and you do not want it | `git restore cart.py` | The file gets the state of the staging area. The edit is gone |

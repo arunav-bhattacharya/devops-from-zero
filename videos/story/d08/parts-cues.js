@@ -13,7 +13,7 @@ KIT.cues = {"2": [[4, "empties", "bad", "It empties the full cart", 0], [5, "thr
  "14": [[3, "good", "good", "That is good", 0], [5, "all", "good", "All three are there", 0]],
  "15": [[2, "brings", "good", "Now it brings the cart back", 0], [5, "two", "good", "Two commands", 0]],
  "16": [[4, "nothing", "bad", "Finds nothing", 0], [5, "no", "bad", "No line for her edit", 0], [6, "gone", "bad", "gone", 1], [8, "commit", "good", "Then it comes back", 0]],
- "17": [[2, "takes", "bad", "Your edit goes away", 0], [3, "not", "bad", "It does not come back", 0], [7, "soft", "good", "The cart of Grace: not pushed, so soft", 0]],
+ "17": [[2, "takes", "bad", "Your edit goes away", 0], [4, "not", "bad", "It does not come back", 0], [8, "soft", "good", "The cart of Grace: not pushed, so soft", 0]],
  "18": [[3, "still", "good", "Her work is still there", 0], [4, "removes", "good", "del cart[book]", 0]],
  "19": [[1, "twenty", "look", "FREE_FROM = 20", 0], [5, "thirty", "good", "FREE_FROM = 30", 0]],
  "20": [[1, "bad", "bad", "Bad for a password", 0], [5, "nobody", "good", "What Git leaves out", 0], [6, "before", "good", "The list first", 0], [7, "not", "bad", "Not a secret any more", 0]],

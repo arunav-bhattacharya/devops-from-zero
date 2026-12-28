@@ -39,7 +39,7 @@
     2
    ],
    "still": "1.96",
-   "body": "To count something in a log, first look at one line and find the two fields that you need. Alice needs the address and the status.\n\nThis is the first line of her log. We cut its end, which has the name of the browser:\n\n```text\n$ head -n 1 access.log\n192.0.2.214 - - [30/Oct/2026:00:00:50 +0000] \"GET /cart HTTP/1.1\" 200 2026\n```\n\nThe web server nginx writes this form with the name `combined`. The spaces cut it into fields:\n\n| Field | Value | Meaning |\n|---|---|---|\n| 1 | `192.0.2.214` | The address of the sender |\n| 4 | `[30/Oct/2026:00:00:50` | The day and the time |\n| 7 | `/cart` | The page |\n| 9 | `200` | The status: the answer in one number |\n\nThe log has 12,400 lines and five different statuses:\n\n| Status | Lines | Meaning |\n|---|---|---|\n| 200 | 9,019 | Good |\n| 303 | 1,100 | Good: the reader signed in and goes to the next page |\n| 201 | 381 | Good: a new order |\n| 401 | 1,290 | Error: wrong name or password |\n| 404 | 610 | Error: the page is not there |\n\nSo 1,900 lines have an error. If you go through them from the top to the bottom, the address changes 1,383 times. This is why a count by hand goes wrong.",
+   "body": "To count something in a log, first look at one line and find the two fields that you need. Alice needs the address and the status.\n\nFour words stand behind each line of this log:\n\n| Word | What it means here |\n|---|---|\n| Address | The number of a computer that sends data. Many computers behind one box can share it |\n| Request | One question to the shop. `GET /cart` means: give me the page of my cart |\n| Web server | The program that takes each request first, and gives the page back. Here it is nginx |\n| Attacker | A person or a program that tries many passwords. Each wrong one is a line with 401 |\n\nThe lesson [Names, addresses and ports](#d10) shows how an address works.\n\nThis is the first line of her log. We cut its end, which has the name of the browser:\n\n```text\n$ head -n 1 access.log\n192.0.2.214 - - [30/Oct/2026:00:00:50 +0000] \"GET /cart HTTP/1.1\" 200 2026\n```\n\nnginx writes this form with the name `combined`. The spaces cut it into fields:\n\n| Field | Value | Meaning |\n|---|---|---|\n| 1 | `192.0.2.214` | The address of the sender |\n| 4 | `[30/Oct/2026:00:00:50` | The day and the time |\n| 7 | `/cart` | The page |\n| 9 | `200` | The status: the answer in one number |\n\nThe log has 12,400 lines and five different statuses:\n\n| Status | Lines | Meaning |\n|---|---|---|\n| 200 | 9,019 | Good |\n| 303 | 1,100 | Good: the reader signed in and goes to the next page |\n| 201 | 381 | Good: a new order |\n| 401 | 1,290 | Error: wrong name or password |\n| 404 | 610 | Error: the page is not there |\n\nSo 1,900 lines have an error. If you go through them from the top to the bottom, the address changes 1,383 times. This is why a count by hand goes wrong.",
    "try": {
     "title": "Make the log and look at it",
     "minutes": 4,
@@ -434,6 +434,14 @@
  ],
  "terms": [
   {
+   "term": "Address",
+   "plain": "The number of a computer that sends or gets data. Many computers can share one."
+  },
+  {
+   "term": "Request",
+   "plain": "One question to a web server, for example: give me this page."
+  },
+  {
    "term": "Output",
    "plain": "The result that a program writes. It goes to the screen, if you give it no other place."
   },
@@ -446,10 +454,6 @@
    "plain": "A tool that reads lines and writes lines, for example `sort`."
   },
   {
-   "term": "Field",
-   "plain": "One part of a line. For awk, spaces stand between the fields."
-  },
-  {
    "term": "Redirection",
    "plain": "The signs `>`, `>>` and `2>`. They send an output into a file."
   },
@@ -459,11 +463,7 @@
   },
   {
    "term": "JSON",
-   "plain": "A form of text for data, where each value has a name."
-  },
-  {
-   "term": "jq",
-   "plain": "A tool that takes values out of JSON by their names."
+   "plain": "A form of text for data, where each value has a name. The tool jq reads it."
   }
  ],
  "commands": [
@@ -1626,7 +1626,7 @@
     },
     "beats": [
      {
-      "say": "Alice writes the address of the attacker into the list of the web server.",
+      "say": "Alice blocks the address in nginx, the web server that takes each request first.",
       "mark": [
        "alice"
       ],
