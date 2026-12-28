@@ -1,0 +1,63 @@
+  # docker_container.main will be created
+  # docker_image.postgres will be created
+  # docker_volume.data will be created
+Plan: 3 to add, 0 to change, 0 to destroy.
+Changes to Outputs:
+docker_volume.data: Creation complete after 0s [id=tea-data]
+docker_image.postgres: Creation complete after 0s [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+docker_container.main: Creation complete after 1s [id=a95deb6088016ec67d3b494d76ae311cb158ab4e600977bcf1a82614e20bde1b]
+Apply complete! Resources: 3 added, 0 changed, 0 destroyed.
+Outputs:
+database = "tea-db"
+
+## the second folder
+exit 1
+Plan: 3 to add, 0 to change, 0 to destroy.
+  Enter a value: 
+docker_volume.data: Creating...
+docker_image.postgres: Creating...
+docker_volume.data: Creation complete after 0s [id=tea-data]
+docker_image.postgres: Creation complete after 0s [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+docker_container.main: Creating...
+
+Error: Unable to create container: Error response from daemon: Conflict. The container name "/tea-db" is already in use by container "a95deb6088016ec6
+
+  with docker_container.main,
+  on main.tf line 30, in resource "docker_container" "main":
+  30: resource "docker_container" "main" {
+
+
+$ terraform state list
+docker_image.postgres
+docker_volume.data
+
+Zoe wants to remove what she made, while the database of Tom runs
+exit 1
+Plan: 0 to add, 0 to change, 2 to destroy.
+  Enter a value: 
+docker_volume.data: Destroying... [id=tea-data]
+docker_image.postgres: Destroying... [id=sha256:644959e2c7897416e0b673dc111c5eefbff0815d2574ceab9bc931eab2238384postgres:18]
+docker_image.postgres: Destruction complete after 0s
+docker_volume.data: Still destroying... [id=tea-data, 00m10s elapsed]
+docker_volume.data: Still destroying... [id=tea-data, 00m20s elapsed]
+docker_volume.data: Still destroying... [id=tea-data, 00m30s elapsed]
+
+Error: timeout while waiting for state to become 'removed' (last state: 'in_use', timeout: 30s)
+
+
+$ docker volume ls
+tea-data
+
+and when the container of Tom is gone for a moment
+
+$ terraform state list
+docker_volume.data
+exit 0
+Plan: 0 to add, 0 to change, 1 to destroy.
+  Enter a value: 
+docker_volume.data: Destroying... [id=tea-data]
+docker_volume.data: Destruction complete after 2s
+
+Destroy complete! Resources: 1 destroyed.
+
+$ docker volume ls

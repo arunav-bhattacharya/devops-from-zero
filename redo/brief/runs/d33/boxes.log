@@ -1,0 +1,286 @@
+
+## box 1: Make two laptops and two databases
+$ docker network create tea-net
+7528effce47a57a30a87580936b10a189f5a565e4da182e5defe7ba67f89d8d1
+$ mkdir ~/tom ~/zoe
+
+$ cp -r labs/teashop/orders-db ~/tom
+
+$ cp -r labs/teashop/orders-db ~/zoe
+
+$ cd ~/tom/orders-db
+
+$ terraform init
+Terraform has been successfully initialized!
+$ terraform apply
+  # docker_container.main will be created
+      + memory                                      = 256
+      + restart                                     = "unless-stopped"
+  # docker_image.postgres will be created
+  # docker_volume.data will be created
+  # random_pet.name will be created
+Plan: 4 to add, 0 to change, 0 to destroy.
+Apply complete! Resources: 4 added, 0 changed, 0 destroyed.
+database = "tea-db-ample-porpoise"
+$ cd ~/zoe/orders-db
+
+$ terraform init
+Terraform has been successfully initialized!
+$ terraform apply
+  # docker_container.main will be created
+      + memory                                      = 256
+      + restart                                     = "unless-stopped"
+  # docker_image.postgres will be created
+  # docker_volume.data will be created
+  # random_pet.name will be created
+Plan: 4 to add, 0 to change, 0 to destroy.
+Apply complete! Resources: 4 added, 0 changed, 0 destroyed.
+database = "tea-db-renewing-mako"
+$ docker ps
+CONTAINER ID   IMAGE          COMMAND                  CREATED          STATUS          PORTS      NAMES
+ac7800b084a4   644959e2c789   "docker-entrypoint.s…"   2 seconds ago    Up 1 second     5432/tcp   tea-db-renewing-mako
+ea5f37f555c4   644959e2c789   "docker-entrypoint.s…"   17 seconds ago   Up 17 seconds   5432/tcp   tea-db-ample-porpoise
+
+## box 2: Compare the two states
+$ cd ~/tom/orders-db
+
+$ terraform state list
+docker_container.main
+docker_image.postgres
+docker_volume.data
+random_pet.name
+$ terraform state show random_pet.name
+    id        = "ample-porpoise"
+$ cd ~/zoe/orders-db
+
+$ terraform state show docker_container.main
+    id                                          = "ac7800b084a42160432bb3a0a4e734c2f5ab8129fbf7625dcaffdd9b6228cdd8"
+    memory                                      = 256
+    name                                        = "tea-db-renewing-mako"
+    restart                                     = "unless-stopped"
+$ docker ps --no-trunc --format '{{.ID}} {{.Names}}'
+ac7800b084a42160432bb3a0a4e734c2f5ab8129fbf7625dcaffdd9b6228cdd8 tea-db-renewing-mako
+ea5f37f555c42a323d449596350dff2aa2563943b4f027cfb06481cfd527afa6 tea-db-ample-porpoise
+
+## box 3: Find the password, and watch the refresh
+$ cd ~/tom/orders-db
+
+$ terraform plan
+No changes. Your infrastructure matches the configuration.
+$ grep PASSWORD terraform.tfstate
+              "POSTGRES_PASSWORD=practice-only"
+
+## box 4: Lose an order, and save it
+$ tom=$(cd ~/tom/orders-db && terraform output -raw database)
+
+$ cd ~/zoe/orders-db
+
+$ zoe=$(terraform output -raw database)
+
+$ echo "DB_HOST=$zoe" > shop.env
+
+$ ./shop.sh order 1042 "Darjeeling"
+
+$ ./shop.sh list $tom
+ number | tea 
+--------+-----
+(0 rows)
+$ echo "DB_HOST=$tom" > shop.env
+
+$ docker exec $zoe pg_dump \
+  -U postgres --data-only -t orders postgres \
+  | docker exec -i $tom psql -U postgres
+SET
+SET
+SET
+SET
+SET
+SET
+ set_config 
+------------
+ 
+(1 row)
+
+SET
+SET
+SET
+SET
+COPY 1
+$ ./shop.sh list
+ number |    tea     
+--------+------------
+   1042 | Darjeeling
+(1 row)
+$ terraform destroy
+  # docker_container.main will be destroyed
+      - memory                                      = 256 -> null
+      - restart                                     = "unless-stopped" -> null
+  # docker_image.postgres will be destroyed
+  # docker_volume.data will be destroyed
+  # random_pet.name will be destroyed
+Plan: 0 to add, 0 to change, 4 to destroy.
+Destroy complete! Resources: 4 destroyed.
+$ docker ps
+CONTAINER ID   IMAGE          COMMAND                  CREATED          STATUS          PORTS      NAMES
+ea5f37f555c4   644959e2c789   "docker-entrypoint.s…"   44 seconds ago   Up 43 seconds   5432/tcp   tea-db-ample-porpoise
+
+## box 5: Give a new address, and bring in the network
+$ cd ~/tom/orders-db
+
+   (edit: "docker_container" "main" -> "docker_container" "db")
+   (edit: docker_container.main.name -> docker_container.db.name)
+$ terraform plan
+  # docker_container.db will be created
+      + memory                                      = 256
+      + restart                                     = "unless-stopped"
+  # docker_container.main will be destroyed
+  # (because docker_container.main is not in configuration)
+      - memory                                      = 256 -> null
+      - restart                                     = "unless-stopped" -> null
+Plan: 1 to add, 0 to change, 1 to destroy.
+$ cp later/moved.tf .
+
+$ terraform plan
+  # docker_container.main has moved to docker_container.db
+Plan: 0 to add, 0 to change, 0 to destroy.
+$ terraform apply
+  # docker_container.main has moved to docker_container.db
+Plan: 0 to add, 0 to change, 0 to destroy.
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+database = "tea-db-ample-porpoise"
+$ docker network inspect -f '{{.Id}}' tea-net
+7528effce47a57a30a87580936b10a189f5a565e4da182e5defe7ba67f89d8d1
+$ cp later/network.tf .
+
+   (edit: PUT-THE-ID-HERE -> 7528effce47a57a30a87580936b10a189f5a565e4da182e5defe7ba67f89d8d1)
+$ terraform plan
+  # docker_network.tea will be imported
+Plan: 1 to import, 0 to add, 0 to change, 0 to destroy.
+$ terraform apply
+  # docker_network.tea will be imported
+Plan: 1 to import, 0 to add, 0 to change, 0 to destroy.
+Apply complete! Resources: 1 imported, 0 added, 0 changed, 0 destroyed.
+database = "tea-db-ample-porpoise"
+$ terraform state list
+docker_container.db
+docker_image.postgres
+docker_network.tea
+docker_volume.data
+random_pet.name
+
+## box 6: Change a setting by hand
+$ docker update --restart no $(terraform output -raw database)
+tea-db-ample-porpoise
+$ terraform plan -refresh-only
+Note: Objects have changed outside of Terraform
+  # docker_container.db has changed
+      ~ restart                                     = "unless-stopped" -> "no"
+$ terraform plan
+  # docker_container.db will be updated in-place
+      ~ restart                                     = "no" -> "unless-stopped"
+Plan: 0 to add, 1 to change, 0 to destroy.
+$ terraform apply
+  # docker_container.db will be updated in-place
+      ~ restart                                     = "no" -> "unless-stopped"
+Plan: 0 to add, 1 to change, 0 to destroy.
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+database = "tea-db-ample-porpoise"
+
+## box 7: Move the state to one place, and meet the lock
+$ docker run -d --name tea-state -p 127.0.0.1:5433:5432 \
+  -e POSTGRES_PASSWORD=practice-only \
+  -e POSTGRES_DB=state postgres:18
+fab2ad1f91568353323b813260472c19840cc1e3fdd532210edc039ce46fd160
+$ export PG_CONN_STR='postgres://postgres:practice-only@localhost:5433/state?sslmode=disable'
+
+$ cd ~/tom/orders-db
+
+$ cp later/backend.tf .
+
+$ terraform init -migrate-state
+Do you want to copy existing state to the new backend?
+Successfully configured the backend "pg"! Terraform will automatically
+Terraform has been successfully initialized!
+$ cp *.tf ~/zoe/orders-db/
+
+$ cd ~/zoe/orders-db
+
+$ terraform init
+Successfully configured the backend "pg"! Terraform will automatically
+Terraform has been successfully initialized!
+$ terraform state list
+docker_container.db
+docker_image.postgres
+docker_network.tea
+docker_volume.data
+random_pet.name
+$ terraform plan
+No changes. Your infrastructure matches the configuration.
+
+(the second terminal: Tom types terraform apply -replace=docker_container.db, and does not answer)
+$ terraform plan
+│ Error message: Workspace is already locked: default
+[exit 1]
+(Tom: Plan: 1 to add, 0 to change, 1 to destroy. / Apply cancelled.)
+$ terraform plan
+No changes. Your infrastructure matches the configuration.
+
+## box 8: Make the small change, and clean up
+   (edit: memory      = 256 -> memory      = 512)
+$ terraform apply
+  # docker_container.db will be updated in-place
+      ~ memory                                      = 256 -> 512
+Plan: 0 to add, 1 to change, 0 to destroy.
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+database = "tea-db-ample-porpoise"
+$ ./shop.sh list
+ number |    tea     
+--------+------------
+   1042 | Darjeeling
+(1 row)
+$ terraform destroy
+  # docker_container.db will be destroyed
+      - memory                                      = 512 -> null
+      - restart                                     = "unless-stopped" -> null
+  # docker_image.postgres will be destroyed
+  # docker_network.tea will be destroyed
+  # docker_volume.data will be destroyed
+  # random_pet.name will be destroyed
+Plan: 0 to add, 0 to change, 5 to destroy.
+Destroy complete! Resources: 5 destroyed.
+$ docker rm -f tea-state
+tea-state
+$ docker ps -a
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+
+## the lab
+$ docker network create lab-net
+e4e4ae65d5e142803aeb06dba6f92bdcdd6c31009c7efdba9592e5051bcd52a0
+$ docker volume create lab-data
+lab-data
+$ terraform init
+Terraform has been successfully initialized!
+$ terraform plan
+  # docker_network.net will be created
+  # docker_volume.data will be created
+Plan: 2 to add, 0 to change, 0 to destroy.
+$ terraform plan
+  # docker_network.net will be imported
+  # docker_volume.data will be imported
+Plan: 2 to import, 0 to add, 0 to change, 0 to destroy.
+$ terraform apply
+  # docker_network.net will be imported
+  # docker_volume.data will be imported
+Plan: 2 to import, 0 to add, 0 to change, 0 to destroy.
+Apply complete! Resources: 2 imported, 0 added, 0 changed, 0 destroyed.
+$ terraform plan
+No changes. Your infrastructure matches the configuration.
+   (edit: "docker_volume" "data" -> "docker_volume" "orders")
+$ terraform plan
+  # docker_volume.data has moved to docker_volume.orders
+Plan: 0 to add, 0 to change, 0 to destroy.
+$ terraform destroy
+  # docker_network.net will be destroyed
+  # docker_volume.orders will be destroyed
+Plan: 0 to add, 0 to change, 2 to destroy.
+Destroy complete! Resources: 2 destroyed.

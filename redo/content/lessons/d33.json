@@ -1,0 +1,2096 @@
+{
+ "id": "d33",
+ "format": 2,
+ "title": "The state: the memory of Terraform",
+ "minutes": 85,
+ "film": "d33-concept",
+ "terminal": {
+  "dir": "orders-db",
+  "branch": ""
+ },
+ "lead": "Zoe makes a small change with Terraform. No error comes, but a second, empty database takes all new orders. The reason is one file, the state, that only her colleague had. She repairs it, and shares it.",
+ "goal": "By the end, you can read the state and say why a plan wants to build things again. You can rename and import with no loss, and find changes by hand. You can also move the state to one place with a lock.",
+ "before": [
+  {
+   "id": "d31",
+   "idea": "The plan compares the files with the state, and shows what Terraform will add, change and destroy."
+  },
+  {
+   "id": "d32",
+   "idea": "Each thing has an address, and a moved block gives it a new one."
+  },
+  {
+   "id": "d20",
+   "idea": "A volume keeps the data when a container goes."
+  }
+ ],
+ "warmup": {
+  "q": "You delete the file `terraform.tfstate`. The database that it describes still runs, and its name has a random end. What does the next `terraform apply` do?",
+  "options": [
+   "It finds the database in Docker, and does nothing",
+   "It builds a second database",
+   "It removes the database that runs",
+   "It stops with an error, because the state is missing"
+  ],
+  "answer": 1,
+  "why": "Terraform knows only what is in its state. With no state, each thing in the files is new. The random end is new too, so no name is in use, and no error comes."
+ },
+ "sections": [
+  {
+   "h": "Two states, two databases",
+   "steps": [
+    1,
+    3
+   ],
+   "still": "2.96",
+   "body": "The two copies of the folder are equal. Only one file is different, and Git does not have it:\n\n| File | Tom | Zoe, from Git |\n|---|---|---|\n| `main.tf` | yes | yes |\n| `shop.sh`, `shop.env` | yes | yes |\n| `terraform.tfstate` | yes | no |\n\nTerraform gives no warning for this. For a new folder, an empty state is normal. So the only sign is the plan. Before you type `yes`, compare it with the change that you want:\n\n| You want | A good last line | A sign of an empty state |\n|---|---|---|\n| One other setting | `0 to add, 1 to change, 0 to destroy` | Each thing of the folder is `to add` |\n| One more thing | `1 to add, 0 to change, 0 to destroy` | More things are `to add` than you wrote |\n\nThere is also a test before the plan. In a folder with no state, `terraform state list` stops with the message `No state file was found!`\n\nThe second fault is in the settings of the shop. A new address of a database is not normal after a change of its memory. So ask first why the name is different, and only then change `shop.env`.\n\nThe boxes of this page use two folders, `~/tom` and `~/zoe`, for the two laptops.",
+   "try": {
+    "title": "Make two laptops and two databases",
+    "minutes": 6,
+    "steps": [
+     "Run the first four lines in the folder of the course. They make the network by hand, and two copies of the folder.",
+     "Run the next three lines. You are Tom now. Type `yes` for the `apply`.",
+     "Run the three lines after them. You are Zoe now, with the same files and no state. Read the last line of the plan, and type `yes`.",
+     "Run the last line, and count the databases."
+    ],
+    "expect": "Both plans say `4 to add, 0 to change, 0 to destroy`, and no error comes. `docker ps` shows two containers with the name `tea-db-` and two words. Your words are different from the words in the film.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker network create tea-net\nmkdir ~/tom ~/zoe\ncp -r labs/teashop/orders-db ~/tom\ncp -r labs/teashop/orders-db ~/zoe\ncd ~/tom/orders-db\nterraform init\nterraform apply\ncd ~/zoe/orders-db\nterraform init\nterraform apply\ndocker ps"
+    }
+   },
+   "no_figure": "The items have the same properties, so a table says it.",
+   "terminal": {
+    "dir": "devops-from-zero",
+    "branch": ""
+   },
+   "q": "Why did a small change build a second database?",
+   "next": "What is in the file that only Tom had?",
+   "refs": [
+    {
+     "title": "The state",
+     "url": "https://developer.hashicorp.com/terraform/language/state",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "What is in the state",
+   "steps": [
+    4,
+    8
+   ],
+   "still": "8.96",
+   "body": "The state is a file in JSON, a text format with names and values. These are its first lines on the laptop of Tom:\n\n```json terraform.tfstate\n{\n  \"version\": 4,\n  \"terraform_version\": \"1.17.3\",\n  \"serial\": 5,\n  \"lineage\": \"8f99200c-dc90-fbb8-2919-778ded42a2cd\",\n```\n\n| Key | What it says |\n|---|---|\n| `serial` | A number that grows when Terraform writes a new state |\n| `lineage` | The id of this state. A second, new state gets another one |\n| `outputs` | The outputs of the last `apply` |\n| `resources` | Each address with its real id and all its settings |\n\nDo not change this file in an editor. The documentation says this too. Three commands read it for you, and they change nothing:\n\n| Command | What you get |\n|---|---|\n| `terraform state list` | All addresses |\n| `terraform state show 'ADDRESS'` | All settings of one thing |\n| `terraform show` | All settings of all things |\n\nWhat is the real id? The provider decides it:\n\n| Address | Real id |\n|---|---|\n| `docker_container.main` | The long id of the container |\n| `docker_volume.data` | The name of the volume |\n| `random_pet.name` | The two words |\n\nThe last one is special. The words are not in Docker. They are only in the state, so with the state you also lose the names.\n\nTerraform wants exactly one address for each real thing. In the film, this rule is not broken: each state has its own container. It breaks when two states know the same thing, and the next part shows this.",
+   "try": {
+    "title": "Compare the two states",
+    "minutes": 4,
+    "steps": [
+     "Run the first three lines in the folder of Tom. Write down the two words.",
+     "Run the next two lines in the folder of Zoe. The addresses are the same.",
+     "Run the last line. It shows the full ids of the containers. Compare them with the `id` in the output of `state show`."
+    ],
+    "expect": "The four addresses are the same in both folders. The two words are different, and each id is there one time in Docker.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cd ~/tom/orders-db\nterraform state list\nterraform state show random_pet.name\ncd ~/zoe/orders-db\nterraform state show docker_container.main\ndocker ps --no-trunc --format '{{.ID}} {{.Names}}'"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact commands and exceptions.",
+   "q": "What is in the file that only Tom had?",
+   "next": "Why did no error come, and why is this file not in Git?",
+   "refs": [
+    {
+     "title": "The purpose of the state",
+     "url": "https://developer.hashicorp.com/terraform/language/state/purpose",
+     "kind": "docs"
+    },
+    {
+     "title": "terraform state list",
+     "url": "https://developer.hashicorp.com/terraform/cli/commands/state/list",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Names, passwords and the refresh",
+   "steps": [
+    9,
+    12
+   ],
+   "still": "11.96",
+   "body": "This block makes the two words, and the names use them:\n\n```hcl main.tf:9\nresource \"random_pet\" \"name\" {}\n\nresource \"docker_image\" \"postgres\" {\n  name         = \"postgres:18\"\n  keep_locally = true\n}\n\nresource \"docker_volume\" \"data\" {\n  name = \"tea-data-${random_pet.name.id}\"\n}\n\nresource \"docker_container\" \"main\" {\n  name        = \"tea-db-${random_pet.name.id}\"\n```\n\nWe took the words out, so the names were only `tea-data` and `tea-db`. Then we ran `apply` in a second folder with an empty state:\n\n```text\ndocker_volume.data: Creation complete after 0s [id=tea-data]\ndocker_container.main: Creating...\nError: Unable to create container: Error response from daemon:\nConflict. The container name \"/tea-db\" is already in use\n```\n\nDocker stopped the container, but not the volume. When you create a volume with a name that is there already, Docker gives you the old one, with no error. So the volume with the orders was in two states after this run.\n\nThis is dangerous. We removed the first container, as in a repair, and typed `terraform destroy` in the second folder. The volume was gone, with all its orders. While the database ran, the volume was safe: `destroy` stopped with an error after 30 seconds.\n\nSo a fixed name is a good alarm, but it does not replace a shared state.\n\nThe second problem of the state is the password. The variable has `sensitive = true`, and this hides it on the screen only:\n\n| Where | What stands there |\n|---|---|\n| `terraform plan`, `terraform state show` | `(sensitive value)` |\n| `terraform.tfstate` | `practice-only`, in plain text |\n| `terraform.tfstate.backup` | The same password |\n\nProtect both files, and each copy, like the password itself. For some settings, a provider has a second form that ends in `_wo` (write-only). Terraform does not write such a value into the state. It needs Terraform 1.11 or newer.",
+   "try": {
+    "title": "Find the password, and watch the refresh",
+    "minutes": 3,
+    "steps": [
+     "Run the first two lines. The plan has one line `Refreshing state...` for each thing of this state.",
+     "Look for the words of Zoe in these lines. They are not there.",
+     "Run the last line. It looks for the password in the state."
+    ],
+    "expect": "The plan ends with `No changes.` The last command prints `\"POSTGRES_PASSWORD=practice-only\"`, in plain text.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cd ~/tom/orders-db\nterraform plan\ngrep PASSWORD terraform.tfstate"
+    }
+   },
+   "figure": {
+    "title": "With a fixed name, two states claim one volume",
+    "lead": "The arrows go from each state to the volume that it has in its list after `apply`.",
+    "svg": "<svg viewBox=\"0 0 700 220\" role=\"img\" aria-label=\"Two panels. Left, random names: the state of Tom has a line to the volume tea-data-calm-owl, and the state of Zoe has a line to the volume tea-data-brave-fox. Right, fixed names: the lines of both states go to the same volume, tea-data.\"><text class=\"lbl\" x=\"170\" y=\"18\" text-anchor=\"middle\">Name with random words</text><rect class=\"card lilac\" x=\"18\" y=\"44\" width=\"128\" height=\"40\" rx=\"6\"/><text class=\"lbl\" x=\"82\" y=\"68.5\" text-anchor=\"middle\">State of Tom</text><rect class=\"card lilac\" x=\"194\" y=\"44\" width=\"128\" height=\"40\" rx=\"6\"/><text class=\"lbl\" x=\"258\" y=\"68.5\" text-anchor=\"middle\">State of Zoe</text><line class=\"ln\" x1=\"82\" y1=\"88\" x2=\"82\" y2=\"146\"/><path class=\"ah\" d=\"M82 146L85.6 138.0L78.4 138.0Z\"/><line class=\"ln\" x1=\"258\" y1=\"88\" x2=\"258\" y2=\"146\"/><path class=\"ah\" d=\"M258 146L261.6 138.0L254.4 138.0Z\"/><rect class=\"card mint\" x=\"14\" y=\"152\" width=\"136\" height=\"48\" rx=\"6\"/><text class=\"lbl\" x=\"82\" y=\"174\" text-anchor=\"middle\">Volume</text><text class=\"cap sm\" x=\"82\" y=\"190\" text-anchor=\"middle\">...-calm-owl</text><rect class=\"card mint\" x=\"190\" y=\"152\" width=\"136\" height=\"48\" rx=\"6\"/><text class=\"lbl\" x=\"258\" y=\"174\" text-anchor=\"middle\">Volume</text><text class=\"cap sm\" x=\"258\" y=\"190\" text-anchor=\"middle\">...-brave-fox</text><text class=\"lbl\" x=\"530\" y=\"18\" text-anchor=\"middle\">Fixed name</text><rect class=\"card lilac\" x=\"378\" y=\"44\" width=\"128\" height=\"40\" rx=\"6\"/><text class=\"lbl\" x=\"442\" y=\"68.5\" text-anchor=\"middle\">State of Tom</text><rect class=\"card lilac\" x=\"554\" y=\"44\" width=\"128\" height=\"40\" rx=\"6\"/><text class=\"lbl\" x=\"618\" y=\"68.5\" text-anchor=\"middle\">State of Zoe</text><line class=\"ln\" x1=\"442\" y1=\"88\" x2=\"496\" y2=\"146\"/><path class=\"ah\" d=\"M496 146L493.2 137.7L487.9 142.6Z\"/><line class=\"ln\" x1=\"618\" y1=\"88\" x2=\"564\" y2=\"146\"/><path class=\"ah\" d=\"M564 146L572.1 142.6L566.8 137.7Z\"/><rect class=\"card acc\" x=\"462\" y=\"152\" width=\"136\" height=\"48\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"530\" y=\"174\" text-anchor=\"middle\">Volume</text><text class=\"cap sm on-acc\" x=\"530\" y=\"190\" text-anchor=\"middle\">tea-data</text><line class=\"axis\" x1=\"350\" y1=\"8\" x2=\"350\" y2=\"212\"/></svg>",
+    "phone": "<svg viewBox=\"0 0 340 444\" role=\"img\" aria-label=\"Two panels. Left, random names: the state of Tom has a line to the volume tea-data-calm-owl, and the state of Zoe has a line to the volume tea-data-brave-fox. Right, fixed names: the lines of both states go to the same volume, tea-data.\"><text class=\"lbl\" x=\"170\" y=\"18\" text-anchor=\"middle\">Name with random words</text><rect class=\"card lilac\" x=\"18\" y=\"44\" width=\"128\" height=\"40\" rx=\"6\"/><text class=\"lbl\" x=\"82\" y=\"68.5\" text-anchor=\"middle\">State of Tom</text><rect class=\"card lilac\" x=\"194\" y=\"44\" width=\"128\" height=\"40\" rx=\"6\"/><text class=\"lbl\" x=\"258\" y=\"68.5\" text-anchor=\"middle\">State of Zoe</text><line class=\"ln\" x1=\"82\" y1=\"88\" x2=\"82\" y2=\"146\"/><path class=\"ah\" d=\"M82 146L85.6 138.0L78.4 138.0Z\"/><line class=\"ln\" x1=\"258\" y1=\"88\" x2=\"258\" y2=\"146\"/><path class=\"ah\" d=\"M258 146L261.6 138.0L254.4 138.0Z\"/><rect class=\"card mint\" x=\"14\" y=\"152\" width=\"136\" height=\"48\" rx=\"6\"/><text class=\"lbl\" x=\"82\" y=\"174\" text-anchor=\"middle\">Volume</text><text class=\"cap sm\" x=\"82\" y=\"190\" text-anchor=\"middle\">...-calm-owl</text><rect class=\"card mint\" x=\"190\" y=\"152\" width=\"136\" height=\"48\" rx=\"6\"/><text class=\"lbl\" x=\"258\" y=\"174\" text-anchor=\"middle\">Volume</text><text class=\"cap sm\" x=\"258\" y=\"190\" text-anchor=\"middle\">...-brave-fox</text><text class=\"lbl\" x=\"170\" y=\"242\" text-anchor=\"middle\">Fixed name</text><rect class=\"card lilac\" x=\"18\" y=\"268\" width=\"128\" height=\"40\" rx=\"6\"/><text class=\"lbl\" x=\"82\" y=\"292.5\" text-anchor=\"middle\">State of Tom</text><rect class=\"card lilac\" x=\"194\" y=\"268\" width=\"128\" height=\"40\" rx=\"6\"/><text class=\"lbl\" x=\"258\" y=\"292.5\" text-anchor=\"middle\">State of Zoe</text><line class=\"ln\" x1=\"82\" y1=\"312\" x2=\"136\" y2=\"370\"/><path class=\"ah\" d=\"M136 370L133.2 361.7L127.9 366.6Z\"/><line class=\"ln\" x1=\"258\" y1=\"312\" x2=\"204\" y2=\"370\"/><path class=\"ah\" d=\"M204 370L212.1 366.6L206.8 361.7Z\"/><rect class=\"card acc\" x=\"102\" y=\"376\" width=\"136\" height=\"48\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"170\" y=\"398\" text-anchor=\"middle\">Volume</text><text class=\"cap sm on-acc\" x=\"170\" y=\"414\" text-anchor=\"middle\">tea-data</text><line class=\"axis\" x1=\"10\" y1=\"218\" x2=\"330\" y2=\"218\"/></svg>",
+    "caption": "From our runs with two folders. Docker refused the second container, but it gave no error for the volume."
+   },
+   "q": "Why did no error come, and why is this file not in Git?",
+   "next": "How do you get back to one database, with all orders?",
+   "refs": [
+    {
+     "title": "Sensitive data in Terraform",
+     "url": "https://developer.hashicorp.com/terraform/language/manage-sensitive-data",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The repair",
+   "steps": [
+    13,
+    14
+   ],
+   "still": "13.96",
+   "body": "The order of the repair is important. If you remove the second database first, its orders are lost:\n\n| Step | Why at this place |\n|---|---|\n| 1. Settings of the shop | No new order goes to the wrong database |\n| 2. Copy the orders | Both databases still run |\n| 3. Look at the orders | You see a fault while you can still copy again |\n| 4. `terraform destroy` | Now nobody needs the second database |\n\nThe copy is one command with a pipe between two tools:\n\n```bash\ndocker exec tea-db-brave-fox pg_dump \\\n  -U postgres --data-only -t orders postgres \\\n  | docker exec -i tea-db-calm-owl psql -U postgres\n```\n\n`pg_dump` reads a database, and `psql` writes into one. The option `--data-only` leaves out the table itself, because the first database has it already. The option `-t orders` takes only this table. The last line of the output was `COPY 3`: three orders.\n\nThis works because no order number is in both databases. The number is the primary key of the table. So with the same number two times, `psql` stops with an error.\n\nIn which folder do you type `destroy`? Its plan shows the name of each thing that goes. Search it for the name, and type `yes` only if you see the name that must go:\n\n```text\n      - name    = \"tea-db-brave-fox\" -> null\nPlan: 0 to add, 0 to change, 4 to destroy.\n```\n\n`destroy` removes all that this state knows, and nothing else. This time, two states were a help.",
+   "try": {
+    "title": "Lose an order, and save it",
+    "minutes": 7,
+    "steps": [
+     "Run the first three lines. They keep the names of the two databases as `$tom` and `$zoe`.",
+     "Run the next two lines. The shop gets the wrong address, and an order comes in.",
+     "Run the next line. The database of Tom does not have the order.",
+     "Run the next lines, up to `./shop.sh list`. They repair the settings, copy the order, and show it.",
+     "Run `terraform destroy`. Read the name in the plan. If it has the words of Zoe, type `yes`."
+    ],
+    "expect": "First the list of Tom has `(0 rows)`. After `COPY 1`, it has order 1042. `destroy` ends with `Resources: 4 destroyed.`, and one database is left.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "tom=$(cd ~/tom/orders-db && terraform output -raw database)\ncd ~/zoe/orders-db\nzoe=$(terraform output -raw database)\necho \"DB_HOST=$zoe\" > shop.env\n./shop.sh order 1042 \"Darjeeling\"\n./shop.sh list $tom\necho \"DB_HOST=$tom\" > shop.env\ndocker exec $zoe pg_dump \\\n  -U postgres --data-only -t orders postgres \\\n  | docker exec -i $tom psql -U postgres\n./shop.sh list\nterraform destroy\ndocker ps"
+    }
+   },
+   "no_figure": "The items have the same properties, so a table says it.",
+   "q": "How do you get back to one database, with all orders?",
+   "next": "How do you change what the state knows, and touch nothing real?",
+   "refs": [
+    {
+     "title": "pg_dump",
+     "url": "https://www.postgresql.org/docs/current/app-pgdump.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A new name, and a thing made by hand",
+   "steps": [
+    15,
+    16
+   ],
+   "still": "16.96",
+   "body": "The lesson [Terraform: names, not numbers](#d32) has the `moved` block for copies. It also works for one thing with a new name:\n\n```hcl moved.tf\nmoved {\n  from = docker_container.main\n  to   = docker_container.db\n}\n```\n\nAn `import` block is for a thing that no state has. This is the full file for the network:\n\n```hcl network.tf:3\nimport {\n  to = docker_network.tea\n  id = \"PUT-THE-ID-HERE\"\n}\n\nresource \"docker_network\" \"tea\" {\n  name = \"tea-net\"\n}\n```\n\nWhich id does it need? The page of the resource in the documentation of the provider says this. In our runs, a volume took its name, and a container took its long id. With the name of the container, the plan stopped with `Cannot import non-existent remote object`.\n\nAfter the `apply`, the import block has no more work. We removed it, and the plan said `No changes.` Keep the block of the resource. Without it, the plan wants to destroy the network.\n\n**Read the plan of an import with care.** The provider cannot read each setting from a real thing. We did the same with the container of the database, and the plan said this:\n\n```text\n  # docker_container.main must be replaced\n  # Warning: this will destroy the imported resource\nPlan: 1 to import, 1 to add, 0 to change, 1 to destroy.\n```\n\nThe words `forces replacement` stood at three settings: `env`, `volumes` and `networks_advanced`. The provider did not read them from the container. With this block in the resource, the plan had zero to destroy:\n\n```hcl\nlifecycle {\n  ignore_changes = [env, volumes, networks_advanced]\n}\n```\n\nThe block must stay there. When we took it out again, the next plan wanted to replace the container.\n\nFour blocks and commands change what the state knows. No line of this table touches the real thing:\n\n| You want | Use |\n|---|---|\n| Another address | `moved` block |\n| A real thing comes in | `import` block |\n| A thing goes out, and still runs | `removed` block with `destroy = false` |\n| The same, with no plan | `terraform state rm ADDRESS` |\n\nUse the blocks. They stand in Git, so a teammate can read them, and the plan shows what they do. After `state rm`, the next plan wants to build the thing again.",
+   "try": {
+    "title": "Give a new address, and bring in the network",
+    "minutes": 8,
+    "steps": [
+     "Go into the folder of Tom. In `main.tf`, change `\"docker_container\" \"main\"` to `\"docker_container\" \"db\"`, and `docker_container.main.name` to `docker_container.db.name`.",
+     "Run the first `plan`, and do not apply it. Copy `moved.tf`, and run `plan` again. Type `yes` only for three zeros.",
+     "Run the line with `docker network inspect`. It prints the id of the network.",
+     "Copy `network.tf`, open it, and put your id in the place of `PUT-THE-ID-HERE`.",
+     "Run the last three lines. Type `yes` only if the plan has zero to destroy."
+    ],
+    "expect": "The plans say `1 to add, 0 to change, 1 to destroy`, then three zeros, and at the end `1 to import, 0 to add, 0 to change, 0 to destroy`. The state has five addresses.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cd ~/tom/orders-db\nterraform plan\ncp later/moved.tf .\nterraform plan\nterraform apply\ndocker network inspect -f '{{.Id}}' tea-net\ncp later/network.tf .\nterraform plan\nterraform apply\nterraform state list"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact commands and exceptions.",
+   "q": "How do you change what the state knows, and touch nothing real?",
+   "next": "What occurs when a person changes the real thing?",
+   "refs": [
+    {
+     "title": "Import",
+     "url": "https://developer.hashicorp.com/terraform/language/import",
+     "kind": "docs"
+    },
+    {
+     "title": "The removed block",
+     "url": "https://developer.hashicorp.com/terraform/language/block/removed",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Changes by hand",
+   "steps": [
+    17,
+    17
+   ],
+   "still": "17.96",
+   "body": "Terraform finds a change by hand in each plan, because each plan begins with a refresh. Three commands show it in three ways:\n\n| Command | What it shows or does |\n|---|---|\n| `terraform plan -refresh-only` | What is different in the real world. It changes nothing |\n| `terraform plan` | What Terraform wants to do now |\n| `terraform apply -refresh-only` | Writes the real values into the state |\n\nThe third one does not keep the change by hand. We tested it. After `apply -refresh-only`, the state said `restart = \"no\"`, and the file still said `unless-stopped`. The next plan was this:\n\n```text\n$ terraform plan\n      ~ restart = \"no\" -> \"unless-stopped\"\nPlan: 0 to add, 1 to change, 0 to destroy.\n```\n\nSo you decide which value is right:\n\n| The right value | What you do |\n|---|---|\n| The one in the file | `terraform apply` |\n| The one that a person set by hand | Write it into the file. Then the plan has no changes |\n| Another program changes it all the time | `ignore_changes` for this setting |\n\nRead the direction of the arrow. In the plan with `-refresh-only`, the new value is what runs now. In the normal plan, the new value is what the file wants.\n\nTerraform sees only the settings of things that are in its state. A container that somebody starts by hand is not in it, so no plan shows this container.",
+   "try": {
+    "title": "Change a setting by hand",
+    "minutes": 4,
+    "steps": [
+     "Run the first line in the folder of Tom. It changes the container, but not the file.",
+     "Run the next two lines. Compare the direction of the two arrows.",
+     "Run the last line, and type `yes`."
+    ],
+    "expect": "First `\"unless-stopped\" -> \"no\"`, then `\"no\" -> \"unless-stopped\"`. The `apply` ends with `0 added, 1 changed, 0 destroyed`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker update --restart no $(terraform output -raw database)\nterraform plan -refresh-only\nterraform plan\nterraform apply"
+    }
+   },
+   "no_figure": "The items have the same properties, so a table says it.",
+   "q": "What occurs when a person changes the real thing?",
+   "next": "How do two people use the same state?",
+   "refs": [
+    {
+     "title": "terraform plan",
+     "url": "https://developer.hashicorp.com/terraform/cli/commands/plan",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "One state, one lock",
+   "steps": [
+    18,
+    21
+   ],
+   "still": "19.96",
+   "body": "The backend is a block of three lines:\n\n```hcl backend.tf:2\nterraform {\n  backend \"pg\" {}\n}\n```\n\nThe address of the database and the password do not go into this file, because the file goes into Git. Terraform reads them from the environment:\n\n```bash\nexport PG_CONN_STR='postgres://USER:PASSWORD@SERVER/state?sslmode=disable'\n```\n\n`sslmode=disable` is only for this practice on your own computer. On a network, use an encrypted connection.\n\n`terraform init -migrate-state` copies the state, and it asks first. After the copy, the local file `terraform.tfstate` has zero bytes. But `terraform.tfstate.backup` still has the full old state, with the password. Delete it when the shared state works.\n\nThe question changes when both sides have a state. Then a `yes` replaces the state of the team:\n\n```text\n$ terraform init -migrate-state\nAn existing non-empty state already exists in the new backend.\n  Do you want to overwrite the state in the new backend\n  with the previous state?\n```\n\nWe answered `no`, and the folder used the state of the team. So only one person migrates, and all others type `terraform init`.\n\nThe lock comes with the backend. Each command that can write the state takes it, also `plan`:\n\n| Case | What occurred in our run |\n|---|---|\n| A second `plan` during an `apply` | `Error acquiring the state lock` |\n| The same with `-lock-timeout=60s` | It waited, and then it worked |\n| We stopped the first run with `docker kill` | The lock was open again |\n\nThe last row is special for PostgreSQL: the lock belongs to the connection, so it goes with it. At other backends, a lock can stay after a crash. There, `terraform force-unlock` removes it. Use it only for your own lock, and only when you are sure that the run is dead.\n\nOne line of the message can confuse you. With PostgreSQL, `Who:` showed the laptop that was refused, not the laptop that had the lock. With a local file, it showed the run that had the lock.\n\n| Backend | Good for |\n|---|---|\n| Local file | One person |\n| `pg`: PostgreSQL | A team with a database server of its own |\n| `s3`: a bucket at AWS, with `use_lockfile = true` | A team at AWS |\n| HCP Terraform | A team that wants a finished service |\n\nThe lesson [Terraform on a real cloud](#d35) uses the bucket.",
+   "try": {
+    "title": "Move the state to one place, and meet the lock",
+    "minutes": 10,
+    "steps": [
+     "Run the first command. It starts a database for the state. Wait some seconds.",
+     "Run the line with `export`. If you use the function `terraform` from the README of the lab, write `host.docker.internal` in place of `localhost`.",
+     "Run the next three lines as Tom, and type `yes` for the copy of the state. Then run the last lines as Zoe.",
+     "Open a second terminal, and run the `export` line there too. In `~/tom/orders-db`, type `terraform apply -replace=docker_container.db`, and do not answer.",
+     "Run `terraform plan` as Zoe. Then answer `no` in the second terminal, and plan again."
+    ],
+    "expect": "Zoe sees five addresses, and her plan says `No changes.` During the open question of Tom, her plan stops with `Error acquiring the state lock`. After his `no`, it works again.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker run -d --name tea-state -p 127.0.0.1:5433:5432 \\\n  -e POSTGRES_PASSWORD=practice-only \\\n  -e POSTGRES_DB=state postgres:18\nexport PG_CONN_STR='postgres://postgres:practice-only@localhost:5433/state?sslmode=disable'\ncd ~/tom/orders-db\ncp later/backend.tf .\nterraform init -migrate-state\ncp *.tf ~/zoe/orders-db/\ncd ~/zoe/orders-db\nterraform init\nterraform state list\nterraform plan"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact commands and exceptions.",
+   "q": "How do two people use the same state?",
+   "next": "When do you need all this?",
+   "refs": [
+    {
+     "title": "The backend pg",
+     "url": "https://developer.hashicorp.com/terraform/language/backend/pg",
+     "kind": "docs"
+    },
+    {
+     "title": "The backend s3",
+     "url": "https://developer.hashicorp.com/terraform/language/backend/s3",
+     "kind": "docs"
+    },
+    {
+     "title": "State locking",
+     "url": "https://developer.hashicorp.com/terraform/language/state/locking",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When you need it",
+   "steps": [
+    22,
+    24
+   ],
+   "still": "22.96",
+   "body": "A shared state needs a little care. Four questions help you to look at your own:\n\n| Question | A good answer |\n|---|---|\n| Who can read it? | Only people who can know the passwords |\n| Is a copy of old versions there? | Yes, a backup or the versions of a bucket |\n| Does it have a lock? | Yes, and nobody uses `-lock=false` |\n| Is it too large? | One state for each system, not one for the company |\n\nA copy by hand is one command. It works with each backend:\n\n```text\n$ terraform state pull > copy.tfstate\n```\n\nThis file has the passwords too, so do not leave it in the folder.\n\nWhat occurs when the state is lost, and nobody has a copy? We moved the file away, and the plan said `4 to add` for a system that ran. Stop at this point. Then you have two ways:\n\n| You have | Way |\n|---|---|\n| A copy of the state | Put it back, and run `terraform plan` |\n| No copy | Write an `import` block for each real thing, until the plan has zero to add and zero to destroy |\n\nThe second way is much work, and not each kind of thing can come in with `import`. A copy is better.",
+   "try": {
+    "title": "Make the small change, and clean up",
+    "minutes": 5,
+    "steps": [
+     "In the folder of Zoe, open `main.tf`, and change `memory` from 256 to 512.",
+     "Run the first line. Read the last line of the plan, and type `yes`.",
+     "Run the second line. The order is still there.",
+     "Run the last two lines, so that nothing stays on your computer. The `destroy` also removes the network, because it is in the state now."
+    ],
+    "expect": "The plan says `0 to add, 1 to change, 0 to destroy`, and the list has order 1042. The `destroy` ends with `Resources: 5 destroyed.`",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "terraform apply\n./shop.sh list\nterraform destroy\ndocker rm -f tea-state"
+    }
+   },
+   "no_figure": "The items have the same properties, so a table says it.",
+   "q": "When do you need all this?",
+   "next": "The team has one database and one state. Now it wants the same setup two times on purpose: for tests, and for the real shop. The lesson [One module for test and production](#d34) shows it.",
+   "refs": [
+    {
+     "title": "terraform state pull",
+     "url": "https://developer.hashicorp.com/terraform/cli/commands/state/pull",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 2,
+ "analogy": "The film compares the state with the catalogue of a library. The list of wishes is the Terraform files, and the books on the shelves are the real containers. A second clerk with an empty catalogue buys each book again. The picture stops at one point: a clerk can walk to the shelves and look. Terraform does not search for things that are not in its state.",
+ "in_your_world": "Look for a `backend` block in the Terraform files of your team. If you find none, the state is in the folder of the person who typed the last `apply`. In a pull request, a `moved` or an `import` block says that only the state changes. In the log of a pipeline, `Error acquiring the state lock` says that another run is still at work.",
+ "mistake": "The usual mistake is to read only the number before `to destroy`. In this story, it was zero, and the damage came from `4 to add`. If you change one setting and the plan wants to add all things, the state is empty or wrong. Do not type `yes`. Run `terraform state list` first, and ask who has the state.",
+ "compare": {
+  "title": "Three places for the state",
+  "head": [
+   "Question",
+   "Your folder",
+   "Git",
+   "A backend with a lock"
+  ],
+  "rows": [
+   [
+    "Who has it?",
+    "One person",
+    "All, but each one an old copy",
+    "All, the same one"
+   ],
+   [
+    "Two runs at one time?",
+    "Not on two laptops",
+    "Two different states",
+    "The second one stops"
+   ],
+   [
+    "Passwords",
+    "On one laptop",
+    "In each clone, and in the history",
+    "In one place that you protect"
+   ],
+   [
+    "Good for",
+    "One person, practice",
+    "Never",
+    "A team, a pipeline"
+   ]
+  ],
+  "note": "The local file has a lock too. But it works only for two runs in the same folder."
+ },
+ "worked": {
+  "title": "Read a plan as a detective",
+  "steps": [
+   {
+    "say": "A teammate changed one tag, and the pipeline shows this plan. You must say yes or no.",
+    "code": "Plan: 12 to add, 0 to change, 0 to destroy.",
+    "lang": "text"
+   },
+   {
+    "say": "Compare it with the change. One tag is `1 to change`. Twelve new things do not fit, so you say no."
+   },
+   {
+    "say": "Count the things in the files. There are twelve. So Terraform thinks that nothing is there: the state is empty."
+   },
+   {
+    "say": "Look at the state of this run.",
+    "code": "$ terraform state list\nNo state file was found!",
+    "lang": "text"
+   },
+   {
+    "say": "Look for the backend. Somebody removed `backend.tf` in the same pull request, so the pipeline used an empty local state."
+   },
+   {
+    "say": "Put the file back. The plan is right now, and you say yes.",
+    "code": "Plan: 0 to add, 1 to change, 0 to destroy.",
+    "lang": "text"
+   }
+  ]
+ },
+ "lab": {
+  "title": "Bring two things into a new state",
+  "minutes": 20,
+  "files": [
+   "labs/teashop/orders-db/main.tf"
+  ],
+  "run": "terraform plan",
+  "steps": [
+   "Make two things by hand: `docker network create lab-net` and `docker volume create lab-data`.",
+   "Make a new folder `~/adopt`. Write a `main.tf` with only the provider for Docker, and one block for each of the two things. Run `terraform init`.",
+   "Run the command above. It says `2 to add`. Do not apply it.",
+   "Write one `import` block for each thing. The network needs its long id, and the volume needs its name. Apply only with zero to add and zero to destroy.",
+   "Remove the two `import` blocks, and plan again. Then change the name of one resource in the file, and add a `moved` block. At the end, run `terraform destroy`."
+  ],
+  "hints": [
+   "The head of `labs/teashop/orders-db/main.tf` has the provider. You do not need the provider `random`.",
+   "`docker network inspect -f '{{.Id}}' lab-net` prints the id of the network."
+  ],
+  "done_when": "The first `apply` said `2 imported, 0 added, 0 changed, 0 destroyed`. The plan without the import blocks said `No changes.`, and the plan with the new name had three zeros."
+ },
+ "drill": {
+  "title": "Write two blocks from memory",
+  "minutes": 5,
+  "prompt": "Close this page. Write the import block for a volume with the name `tea-data`, and the block of its resource with the name `data`. Then write the block that puts the state into PostgreSQL, with no password in it.",
+  "answer": {
+   "lang": "hcl",
+   "src": "import {\n  to = docker_volume.data\n  id = \"tea-data\"\n}\n\nresource \"docker_volume\" \"data\" {\n  name = \"tea-data\"\n}\n\nterraform {\n  backend \"pg\" {}\n}"
+  }
+ },
+ "recap": [
+  "The state joins each address in the files with the id of a real thing.",
+  "Terraform does not search for things that are not in its state.",
+  "The state has passwords in plain text, so it does not go into Git.",
+  "A `moved` block changes an address, and an `import` block brings a real thing into the state.",
+  "Drift is a change by hand, and a normal plan wants to set it back.",
+  "A team needs one state, in one backend, with a lock."
+ ],
+ "quiz": [
+  {
+   "q": "You change one setting. The plan says `9 to add, 0 to change, 0 to destroy`. The folder has nine things, and all of them run. What do you do first?",
+   "options": [
+    "Type `yes`, because nothing is destroyed",
+    "Remove the nine things by hand",
+    "Run `terraform state list`, and look for the right state",
+    "Run `terraform plan -lock=false`"
+   ],
+   "answer": 2,
+   "why": "All things are new for Terraform, so its state is empty. With a `yes`, you get a second system, or errors for names that are in use."
+  },
+  {
+   "q": "A teammate sets `restart` to `no` by hand. You run `terraform apply -refresh-only` and type `yes`. The file still says `unless-stopped`. What does the next `terraform plan` say?",
+   "options": [
+    "No changes, because the state has the new value",
+    "1 to change, back to `unless-stopped`",
+    "1 to add, 1 to destroy",
+    "An error, because the state is locked"
+   ],
+   "answer": 1,
+   "why": "The command wrote `no` into the state. But the plan compares with the file, and the file still wants `unless-stopped`. We measured this."
+  },
+  {
+   "q": "An import block for a server gives this plan: `1 to import, 1 to add, 0 to change, 1 to destroy`. What is true?",
+   "options": [
+    "Terraform replaces the server directly after the import",
+    "The import is safe, because the number of servers stays the same",
+    "The id is wrong",
+    "The backend is missing"
+   ],
+   "answer": 0,
+   "why": "A setting in your block is not equal to the real one, or the provider cannot read it. Change your block, or use `ignore_changes`, until the plan has zero to destroy."
+  },
+  {
+   "q": "The team moved its state to PostgreSQL. You still have a full state of your own in your folder. `terraform init -migrate-state` asks if it can overwrite the state in the new backend. What do you answer?",
+   "options": [
+    "`yes`, because the newest state wins",
+    "`yes`, and then you put both together by hand",
+    "It does not matter",
+    "`no`, because a `yes` replaces the state of the team"
+   ],
+   "answer": 3,
+   "why": "Only the first person moves a state. With `no`, your folder uses the state of the team."
+  },
+  {
+   "q": "Two states know the same volume with a fixed name. No container uses the volume at this moment. Somebody types `terraform destroy` with the second state. Where are the orders?",
+   "from": "d20",
+   "options": [
+    "Still in the volume, because the first state protects it",
+    "In the image",
+    "Gone, because the data was only in the volume",
+    "In the backup of the state"
+   ],
+   "answer": 2,
+   "why": "A volume keeps its data when a container goes, but not when the volume itself goes. The second state does not know that the first one needs it."
+  }
+ ],
+ "terms": [
+  {
+   "term": "State",
+   "plain": "The list of all things that Terraform built, with their addresses, ids and settings."
+  },
+  {
+   "term": "Real id",
+   "plain": "The name or number that the provider uses for one real thing, for example the id of a container."
+  },
+  {
+   "term": "Refresh",
+   "plain": "The look at the real world before a plan. Terraform asks only for ids in its state."
+  },
+  {
+   "term": "moved block",
+   "plain": "Gives a thing a new address in the state. The real thing stays."
+  },
+  {
+   "term": "import block",
+   "plain": "Brings a real thing into the state, and does not build it."
+  },
+  {
+   "term": "Drift",
+   "plain": "A difference between the files and the real world, because of a change from outside."
+  },
+  {
+   "term": "Backend",
+   "plain": "The place where Terraform keeps the state."
+  },
+  {
+   "term": "State lock",
+   "plain": "Permits only one run at a time to use the state."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "terraform state list",
+   "what": "Show all addresses in the state."
+  },
+  {
+   "cmd": "terraform state show docker_container.db",
+   "what": "Show the real id and all settings of one thing."
+  },
+  {
+   "cmd": "terraform plan -refresh-only",
+   "what": "Show changes from outside. It changes nothing."
+  },
+  {
+   "cmd": "terraform init -migrate-state",
+   "what": "Copy the state to a new backend."
+  },
+  {
+   "cmd": "terraform plan -lock-timeout=60s",
+   "what": "Wait 60 seconds for the lock."
+  },
+  {
+   "cmd": "terraform state pull > copy.tfstate",
+   "what": "Write a copy of the state. It has the passwords."
+  },
+  {
+   "cmd": "terraform state rm docker_network.tea",
+   "what": "Take one thing out of the state. The real thing still runs."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate says: \"I have the same files as you, and I only changed the memory. Why do we have two databases now?\" Explain it, and say how to prevent it.",
+  "answer": "The files say what you want. The state says what is there already. The state was only on my laptop, because Git must not have it: it has the password in plain text. So your state was empty, and Terraform built all things again. The names have two random words, so Docker saw no conflict, and no error came. The plan said it: 4 to add. To prevent it, we put the state into one backend with a lock. Then all of us use the same state, and one small change is `1 to change`."
+ },
+ "interview": [
+  {
+   "q": "What is the state of Terraform, and why is it necessary?",
+   "a": "It joins each address in my files with the id of a real thing, and it keeps the last known settings. Without it, Terraform cannot know which containers or servers belong to this folder. So with an empty state, it wants to build all things again."
+  },
+  {
+   "q": "Where do you keep the state in a team?",
+   "a": "In a remote backend with a lock, for example a bucket at AWS with `use_lockfile`, or PostgreSQL. It has a backup or versions. Only a few people can read it, because it has passwords in plain text. It never goes into Git."
+  },
+  {
+   "q": "Somebody built a server by hand. How do you bring it into Terraform?",
+   "a": "I write the resource and an `import` block with the real id. Then I read the plan. It must say 1 to import and 0 to destroy. If it wants to replace the server, I change my block until it agrees with the real one. After the `apply`, I can remove the import block."
+  },
+  {
+   "q": "The pipeline says that it cannot get the state lock. What do you do?",
+   "a": "First I look for the run that has the lock, and I wait for its end. The option `-lock-timeout` does this by itself. Only if the run is dead and the lock is still there, I use `terraform force-unlock`. If I break a lock that a run still needs, two runs write the same state."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "Why does Terraform not look into Docker and find the things by itself?\n\nIt cannot know which things belong to it. A server has many containers: yours, those of another team, and some that a person started by hand. A name is not a proof, because another folder can make the same name. A label can help, but not each kind of thing at each provider has labels.\n\nSo Terraform keeps its own list. This gives it three other things too:\n\n| The state also gives | Example |\n|---|---|\n| The order for a removal | The container goes before its volume, also when the block is not in the file any more |\n| Values that are nowhere else | The two words of `random_pet` |\n| A check for the right history | `lineage` and `serial` |\n\nThe third one protects you. When Terraform writes a state with `terraform state push`, it compares the two numbers. If the lineage is different, or if the serial of the new one is lower, it refuses. This fact comes from the documentation of the command.\n\nThe PostgreSQL backend is a good place to see that a state is only data. After the move, one table had one row:\n\n```text\n$ docker exec tea-state psql -U postgres -d state -c \\\n    \"select id, name, length(data) from terraform_remote_state.states\"\n id |  name   | length\n----+---------+--------\n  1 | default |   8587\n```\n\nThe column `data` has the same JSON as the file before. `default` is the name of the workspace. The lock is not in the table: it is an advisory lock, a kind of lock that PostgreSQL gives to a connection. When the connection ends, the lock ends too."
+ },
+ "sources": [
+  {
+   "title": "Terraform: the state",
+   "url": "https://developer.hashicorp.com/terraform/language/state"
+  },
+  {
+   "title": "Terraform: sensitive data",
+   "url": "https://developer.hashicorp.com/terraform/language/manage-sensitive-data"
+  },
+  {
+   "title": "Terraform: import",
+   "url": "https://developer.hashicorp.com/terraform/language/import"
+  },
+  {
+   "title": "Terraform: the backend pg",
+   "url": "https://developer.hashicorp.com/terraform/language/backend/pg"
+  },
+  {
+   "title": "Terraform: state locking",
+   "url": "https://developer.hashicorp.com/terraform/language/state/locking"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. Zoe is at the left, and Terraform is in the middle. The file main.tf and the state, an open notebook, are at the right. Docker with the databases, and Tom with his laptop, are below.",
+  "legend": [
+   [
+    "a command",
+    "req"
+   ],
+   [
+    "the file",
+    "mine"
+   ],
+   [
+    "a look at the state or Docker",
+    "back"
+   ],
+   [
+    "an answer",
+    "msg"
+   ],
+   [
+    "a change",
+    "write"
+   ],
+   [
+    "a removal",
+    "kill"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -275,
+    -136,
+    550,
+    348
+   ],
+   "phone": [
+    -207,
+    -170,
+    414,
+    380
+   ]
+  },
+  "slots": {
+   "zoe": {
+    "wide": [
+     -210,
+     20
+    ],
+    "phone": [
+     -140,
+     27
+    ]
+   },
+   "post": {
+    "wide": [
+     0,
+     101
+    ],
+    "phone": [
+     0,
+     101
+    ]
+   },
+   "state": {
+    "wide": [
+     210,
+     20
+    ],
+    "phone": [
+     140,
+     27
+    ]
+   },
+   "docker": {
+    "wide": [
+     -140,
+     194
+    ],
+    "phone": [
+     -126,
+     190
+    ]
+   },
+   "tom": {
+    "wide": [
+     140,
+     194
+    ],
+    "phone": [
+     126,
+     190
+    ]
+   }
+  },
+  "things": {
+   "post": {
+    "kind": "CommandPost",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "Terraform",
+    "opts": {
+     "on": "api"
+    }
+   },
+   "pl": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -2
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "pc": {
+    "kind": "LinkPoint",
+    "at": [
+     -2,
+     0
+    ],
+    "phone": [
+     -3,
+     0
+    ]
+   },
+   "pd": {
+    "kind": "LinkPoint",
+    "at": [
+     2,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "p1": {
+    "kind": "LinkPoint",
+    "at": [
+     1,
+     0
+    ],
+    "phone": [
+     1,
+     0
+    ]
+   },
+   "p2": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -1
+    ],
+    "phone": [
+     0,
+     -1
+    ]
+   },
+   "zoe": {
+    "kind": "Person",
+    "at": [
+     -13,
+     -2
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Zoe",
+    "opts": {
+     "role": "engineer",
+     "cut": "afro",
+     "hair": "#1F1B1A",
+     "shirt": "#8A8F5C",
+     "wears": "hoodie",
+     "skin": "deep",
+     "face": "right",
+     "hold": "laptop"
+    }
+   },
+   "file": {
+    "kind": "Form",
+    "at": [
+     -2,
+     10
+    ],
+    "phone": [
+     -3,
+     8
+    ],
+    "name": "main.tf",
+    "tag": "over",
+    "opts": {
+     "scale": 1.2,
+     "rows": [
+      {},
+      {}
+     ]
+    }
+   },
+   "state": {
+    "kind": "Ledger",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "State",
+    "opts": {
+     "rows": 0
+    }
+   },
+   "docker": {
+    "kind": "ClusterNode",
+    "at": [
+     1,
+     -11
+    ],
+    "phone": [
+     1,
+     -10
+    ],
+    "name": "Docker",
+    "opts": {
+     "pods": [],
+     "kubelet": false
+    }
+   },
+   "tom": {
+    "kind": "Person",
+    "at": [
+     11,
+     -1
+    ],
+    "phone": [
+     10,
+     -1
+    ],
+    "name": "Tom",
+    "opts": {
+     "role": "engineer",
+     "cut": "short",
+     "hair": "#6B4A35",
+     "shirt": "#5E9698",
+     "wears": "jumper",
+     "skin": "light",
+     "face": "left",
+     "hold": "laptop"
+    }
+   }
+  },
+  "links": {
+   "zoe": [
+    "zoe",
+    "pl",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "file": [
+    "file",
+    "pc",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "state": [
+    "pd",
+    "state",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "docker": [
+    "p1",
+    "docker",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "tom": [
+    "p2",
+    "tom",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "Two states, two databases",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "zoe",
+     "file",
+     "state",
+     "docker",
+     "tom"
+    ],
+    "set": {
+     "docker": {
+      "pods": [
+       "blue"
+      ]
+     },
+     "state": {
+      "rows": 0
+     }
+    },
+    "beats": [
+     {
+      "say": "Docker has one database, in blue, and only Tom has its state.",
+      "mark": [
+       "tom"
+      ],
+      "notes": [
+       [
+        "tom",
+        "has the state",
+        "sand"
+       ],
+       [
+        "docker",
+        "calm-owl",
+        "sand"
+       ]
+      ],
+      "links": {
+       "zoe": "dashed",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "dashed",
+       "tom": "dashed"
+      }
+     },
+     {
+      "say": "Zoe types apply with the same files, but her state is empty.",
+      "mark": [
+       "state"
+      ],
+      "move": [
+       [
+        "zoe",
+        "req"
+       ],
+       [
+        "state",
+        "back",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "state",
+        "empty",
+        "danger"
+       ]
+      ],
+      "links": {
+       "zoe": "solid",
+       "file": "dashed",
+       "state": "solid",
+       "docker": "dashed",
+       "tom": "dashed"
+      }
+     },
+     {
+      "say": "So Terraform builds all things again, with no error.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "file",
+        "mine"
+       ],
+       [
+        "docker",
+        "write",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "4 to add",
+        "danger"
+       ],
+       [
+        "docker",
+        "calm-owl, brave-fox",
+        "danger"
+       ]
+      ],
+      "set": {
+       "docker": {
+        "pods": [
+         "blue",
+         "purple"
+        ]
+       }
+      },
+      "links": {
+       "zoe": "dashed",
+       "file": "solid",
+       "state": "dashed",
+       "docker": "solid",
+       "tom": "dashed"
+      }
+     },
+     {
+      "say": "Zoe puts the new address into the shop, and new orders go there.",
+      "mark": [
+       "zoe"
+      ],
+      "move": [
+       [
+        "zoe",
+        "msg",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "zoe",
+        "to brave-fox",
+        "danger"
+       ]
+      ],
+      "links": {
+       "zoe": "solid",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "dashed",
+       "tom": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "Zero to destroy looks safe. Read the number of add too."
+    ],
+    "part": 0
+   },
+   {
+    "title": "What is in the state",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "zoe",
+     "file",
+     "state",
+     "docker",
+     "tom"
+    ],
+    "set": {
+     "docker": {
+      "pods": [
+       "blue",
+       "purple"
+      ]
+     },
+     "state": {
+      "rows": 4
+     }
+    },
+    "beats": [
+     {
+      "say": "On the laptop of Tom, the state has four lines.",
+      "mark": [
+       "state"
+      ],
+      "move": [
+       [
+        "tom",
+        "req"
+       ],
+       [
+        "state",
+        "back",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "state",
+        "4 addresses",
+        "violet"
+       ]
+      ],
+      "links": {
+       "zoe": "dashed",
+       "file": "dashed",
+       "state": "solid",
+       "docker": "dashed",
+       "tom": "solid"
+      }
+     },
+     {
+      "say": "Each line joins an address in the file with a real id.",
+      "mark": [
+       "file",
+       "state"
+      ],
+      "move": [
+       [
+        "file",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "state",
+        "main: 4b8d1b...",
+        "violet"
+       ]
+      ],
+      "links": {
+       "zoe": "dashed",
+       "file": "solid",
+       "state": "dashed",
+       "docker": "dashed",
+       "tom": "dashed"
+      }
+     },
+     {
+      "say": "Docker has the same id, at the blue database.",
+      "mark": [
+       "docker"
+      ],
+      "move": [
+       [
+        "docker",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "docker",
+        "4b8d1b...",
+        "mint"
+       ]
+      ],
+      "links": {
+       "zoe": "dashed",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "solid",
+       "tom": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The state joins your files with the real world."
+    ],
+    "part": 1
+   },
+   {
+    "title": "Names, passwords and the refresh",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "zoe",
+     "file",
+     "state",
+     "docker",
+     "tom"
+    ],
+    "set": {
+     "docker": {
+      "pods": [
+       "blue",
+       "purple"
+      ]
+     },
+     "state": {
+      "rows": 4
+     }
+    },
+    "beats": [
+     {
+      "say": "The names end with two random words, so the two databases never meet.",
+      "mark": [
+       "docker"
+      ],
+      "notes": [
+       [
+        "docker",
+        "calm-owl, brave-fox",
+        "sand"
+       ]
+      ],
+      "links": {
+       "zoe": "dashed",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "dashed",
+       "tom": "dashed"
+      }
+     },
+     {
+      "say": "The words and the password stand in the state, in plain text.",
+      "mark": [
+       "state"
+      ],
+      "move": [
+       [
+        "state",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "state",
+        "practice-only",
+        "danger"
+       ]
+      ],
+      "links": {
+       "zoe": "dashed",
+       "file": "dashed",
+       "state": "solid",
+       "docker": "dashed",
+       "tom": "dashed"
+      }
+     },
+     {
+      "say": "Before a plan, Terraform asks Docker for each id in this state.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "state",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "docker",
+        "req",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "refresh",
+        "sand"
+       ]
+      ],
+      "links": {
+       "zoe": "dashed",
+       "file": "dashed",
+       "state": "solid",
+       "docker": "solid",
+       "tom": "dashed"
+      }
+     },
+     {
+      "say": "It asks for the blue one, but not for the purple one.",
+      "mark": [
+       "docker"
+      ],
+      "move": [
+       [
+        "docker",
+        "msg",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "docker",
+        "only calm-owl",
+        "violet"
+       ]
+      ],
+      "links": {
+       "zoe": "dashed",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "solid",
+       "tom": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "Terraform does not search for things that are not in its state."
+    ],
+    "part": 2
+   },
+   {
+    "title": "The repair",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "zoe",
+     "file",
+     "state",
+     "docker",
+     "tom"
+    ],
+    "set": {
+     "docker": {
+      "pods": [
+       "blue",
+       "purple"
+      ]
+     },
+     "state": {
+      "rows": 4
+     }
+    },
+    "beats": [
+     {
+      "say": "Zoe puts the first address into the shop again.",
+      "mark": [
+       "zoe"
+      ],
+      "notes": [
+       [
+        "zoe",
+        "to calm-owl",
+        "mint"
+       ]
+      ],
+      "links": {
+       "zoe": "dashed",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "dashed",
+       "tom": "dashed"
+      }
+     },
+     {
+      "say": "She copies three orders from the purple database to the blue one.",
+      "mark": [
+       "docker"
+      ],
+      "notes": [
+       [
+        "docker",
+        "COPY 3",
+        "mint"
+       ]
+      ],
+      "links": {
+       "zoe": "dashed",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "dashed",
+       "tom": "dashed"
+      }
+     },
+     {
+      "say": "In her own folder, she types destroy, and only brave-fox is in this state.",
+      "voice": "In her own folder, she types destroy, and only brave fox is in this state.",
+      "mark": [
+       "state"
+      ],
+      "move": [
+       [
+        "zoe",
+        "req"
+       ],
+       [
+        "state",
+        "back",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "state",
+        "brave-fox",
+        "violet"
+       ],
+       [
+        "post",
+        "4 to destroy",
+        "sand"
+       ]
+      ],
+      "links": {
+       "zoe": "solid",
+       "file": "dashed",
+       "state": "solid",
+       "docker": "dashed",
+       "tom": "dashed"
+      }
+     },
+     {
+      "say": "The purple database goes, and the blue one stays with all seven orders.",
+      "mark": [
+       "docker"
+      ],
+      "move": [
+       [
+        "docker",
+        "kill"
+       ]
+      ],
+      "notes": [
+       [
+        "docker",
+        "7 orders",
+        "mint"
+       ]
+      ],
+      "set": {
+       "docker": {
+        "pods": [
+         "blue"
+        ]
+       },
+       "state": {
+        "rows": 0
+       }
+      },
+      "links": {
+       "zoe": "dashed",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "solid",
+       "tom": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Read the names in the plan before you say yes to destroy."
+    ],
+    "part": 3
+   },
+   {
+    "title": "A new name, and a thing made by hand",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "zoe",
+     "file",
+     "state",
+     "docker",
+     "tom"
+    ],
+    "set": {
+     "docker": {
+      "pods": [
+       "blue"
+      ]
+     },
+     "state": {
+      "rows": 4
+     }
+    },
+    "beats": [
+     {
+      "say": "In the file of Tom, the database gets a better name: db.",
+      "voice": "In the file of Tom, the database gets a better name: D B.",
+      "mark": [
+       "file"
+      ],
+      "move": [
+       [
+        "file",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "1 to add, 1 to destroy",
+        "danger"
+       ]
+      ],
+      "links": {
+       "zoe": "dashed",
+       "file": "solid",
+       "state": "dashed",
+       "docker": "dashed",
+       "tom": "dashed"
+      }
+     },
+     {
+      "say": "A moved block changes only the address, and the id stays.",
+      "mark": [
+       "state"
+      ],
+      "move": [
+       [
+        "state",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "state",
+        "main is db now",
+        "violet"
+       ],
+       [
+        "post",
+        "0 to destroy",
+        "mint"
+       ]
+      ],
+      "links": {
+       "zoe": "dashed",
+       "file": "dashed",
+       "state": "solid",
+       "docker": "dashed",
+       "tom": "dashed"
+      }
+     },
+     {
+      "say": "The network was made by hand, so it is not in the state.",
+      "mark": [
+       "docker"
+      ],
+      "notes": [
+       [
+        "docker",
+        "tea-net: by hand",
+        "sand"
+       ]
+      ],
+      "links": {
+       "zoe": "dashed",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "dashed",
+       "tom": "dashed"
+      }
+     },
+     {
+      "say": "An import block brings it in, and nothing is built.",
+      "mark": [
+       "state"
+      ],
+      "move": [
+       [
+        "docker",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "state",
+        "write",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "state",
+        "5 addresses",
+        "mint"
+       ],
+       [
+        "post",
+        "1 to import",
+        "mint"
+       ]
+      ],
+      "set": {
+       "state": {
+        "rows": 5
+       }
+      },
+      "links": {
+       "zoe": "dashed",
+       "file": "dashed",
+       "state": "solid",
+       "docker": "solid",
+       "tom": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "Both blocks change the state, and not the real thing."
+    ],
+    "part": 4
+   },
+   {
+    "title": "Changes by hand",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "zoe",
+     "file",
+     "state",
+     "docker",
+     "tom"
+    ],
+    "set": {
+     "docker": {
+      "pods": [
+       "blue"
+      ]
+     },
+     "state": {
+      "rows": 5
+     }
+    },
+    "beats": [
+     {
+      "say": "In the night, a teammate changes a setting of the database by hand.",
+      "mark": [
+       "docker"
+      ],
+      "notes": [
+       [
+        "docker",
+        "restart = no",
+        "danger"
+       ]
+      ],
+      "links": {
+       "zoe": "dashed",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "dashed",
+       "tom": "dashed"
+      }
+     },
+     {
+      "say": "The refresh finds it: the file and the real world are different.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "docker",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "file",
+        "mine",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "drift",
+        "danger"
+       ]
+      ],
+      "links": {
+       "zoe": "dashed",
+       "file": "solid",
+       "state": "dashed",
+       "docker": "solid",
+       "tom": "dashed"
+      }
+     },
+     {
+      "say": "Zoe types apply, and the value of the file comes back.",
+      "mark": [
+       "docker"
+      ],
+      "move": [
+       [
+        "zoe",
+        "req"
+       ],
+       [
+        "docker",
+        "write",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "docker",
+        "unless-stopped",
+        "mint"
+       ],
+       [
+        "post",
+        "1 to change",
+        "mint"
+       ]
+      ],
+      "links": {
+       "zoe": "solid",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "solid",
+       "tom": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "If the change by hand is right, write it into the file."
+    ],
+    "part": 5
+   },
+   {
+    "title": "One state, one lock",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "zoe",
+     "file",
+     "state",
+     "docker",
+     "tom"
+    ],
+    "set": {
+     "docker": {
+      "pods": [
+       "blue"
+      ]
+     },
+     "state": {
+      "rows": 0
+     }
+    },
+    "beats": [
+     {
+      "say": "Tom moves the state from his laptop to a PostgreSQL database.",
+      "mark": [
+       "tom"
+      ],
+      "move": [
+       [
+        "tom",
+        "req"
+       ],
+       [
+        "state",
+        "write",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "state",
+        "backend: pg",
+        "mint"
+       ]
+      ],
+      "set": {
+       "state": {
+        "rows": 5
+       }
+      },
+      "links": {
+       "zoe": "dashed",
+       "file": "dashed",
+       "state": "solid",
+       "docker": "dashed",
+       "tom": "solid"
+      }
+     },
+     {
+      "say": "Tom types apply, and his run takes the lock.",
+      "mark": [
+       "state"
+      ],
+      "move": [
+       [
+        "tom",
+        "req"
+       ],
+       [
+        "state",
+        "back",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "state",
+        "locked",
+        "violet"
+       ],
+       [
+        "tom",
+        "his run waits",
+        "sand"
+       ]
+      ],
+      "links": {
+       "zoe": "dashed",
+       "file": "dashed",
+       "state": "solid",
+       "docker": "dashed",
+       "tom": "solid"
+      }
+     },
+     {
+      "say": "Zoe types plan at the same moment, and Terraform stops her.",
+      "mark": [
+       "zoe"
+      ],
+      "move": [
+       [
+        "zoe",
+        "req"
+       ],
+       [
+        "zoe",
+        "msg",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "zoe",
+        "no state lock",
+        "danger"
+       ]
+      ],
+      "links": {
+       "zoe": "solid",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "dashed",
+       "tom": "dashed"
+      }
+     },
+     {
+      "say": "Tom answers no, the lock opens, and the plan of Zoe works.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "tom",
+        "msg"
+       ],
+       [
+        "zoe",
+        "msg",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "state",
+        "open",
+        "mint"
+       ],
+       [
+        "zoe",
+        "no changes",
+        "mint"
+       ],
+       [
+        "tom",
+        "types no",
+        "sand"
+       ]
+      ],
+      "links": {
+       "zoe": "solid",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "dashed",
+       "tom": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "One state, in one place, and one run at a time."
+    ],
+    "part": 6
+   },
+   {
+    "title": "When you need it",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "zoe",
+     "file",
+     "state",
+     "docker",
+     "tom"
+    ],
+    "set": {
+     "docker": {
+      "pods": [
+       "blue"
+      ]
+     },
+     "state": {
+      "rows": 5
+     }
+    },
+    "beats": [
+     {
+      "say": "If you work alone on one laptop, a local file is enough.",
+      "mark": [
+       "zoe"
+      ],
+      "notes": [
+       [
+        "zoe",
+        "local file + copy",
+        "sand"
+       ]
+      ],
+      "links": {
+       "zoe": "dashed",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "dashed",
+       "tom": "dashed"
+      }
+     },
+     {
+      "say": "For two people or a pipeline, the state needs one shared place.",
+      "mark": [
+       "state"
+      ],
+      "move": [
+       [
+        "zoe",
+        "req"
+       ],
+       [
+        "tom",
+        "req",
+        600
+       ],
+       [
+        "state",
+        "back",
+        1500,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "state",
+        "backend and lock",
+        "violet"
+       ]
+      ],
+      "links": {
+       "zoe": "solid",
+       "file": "dashed",
+       "state": "solid",
+       "docker": "dashed",
+       "tom": "solid"
+      }
+     },
+     {
+      "say": "Zoe makes her small change again, and it is one change.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "file",
+        "mine"
+       ],
+       [
+        "docker",
+        "write",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "1 to change",
+        "mint"
+       ],
+       [
+        "docker",
+        "calm-owl, more memory",
+        "mint"
+       ]
+      ],
+      "links": {
+       "zoe": "dashed",
+       "file": "solid",
+       "state": "dashed",
+       "docker": "solid",
+       "tom": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Ask in your team: where is the state file, and who has it?"
+    ],
+    "part": 7
+   }
+  ]
+ }
+}
