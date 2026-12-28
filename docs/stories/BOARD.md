@@ -2,13 +2,13 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 52, scenes 44, check 26.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 52, scenes 48, check 28.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
 | **Start here** | | | | |
-| d01 What DevOps is | ready | ready | in work |  |
-| d02 Set up your laptop | ready | ready | in work | 7 to run later (notes) |
+| d01 What DevOps is | ready | ready | ready |  |
+| d02 Set up your laptop | ready | ready | ready | 7 to run later (notes) |
 | **The Linux command line** | | | | |
 | d03 The shell and the file system | ready | ready | ready |  |
 | d04 Search in log files | ready | ready | ready |  |
@@ -37,13 +37,13 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | **CI/CD with GitHub Actions** | | | | |
 | d23 Pull requests and code review | ready | ready | in work | 3 to run later (notes) |
 | d24 Your first GitHub Actions workflow | ready | ready | in work | 1 to run later (notes) |
-| d25 A CI pipeline that people wait for | ready | ready |  | 3 to run later (notes) |
+| d25 A CI pipeline that people wait for | ready | ready | in work | 3 to run later (notes) |
 | d26 When does a step run? | ready | in work |  | 2 to run later (notes) |
 | d27 Publish an image safely | ready | in work |  | 4 to run later (notes) |
 | **Builds with Gradle** | | | | |
-| d28 What Gradle does | ready | ready |  |  |
-| d29 Which version of a library do you get? | ready | in work |  |  |
-| d30 Java in a container: fast builds and a memory limit | ready | in work |  | 1 to run later (notes) |
+| d28 What Gradle does | ready | ready | in work |  |
+| d29 Which version of a library do you get? | ready | ready | in work |  |
+| d30 Java in a container: fast builds and a memory limit | ready | ready | in work | 1 to run later (notes) |
 | **Terraform** | | | | |
 | d31 Your first Terraform | ready | ready | ready | 2 to run later (notes) |
 | d32 Terraform: names, not numbers | ready | ready | ready |  |
@@ -69,7 +69,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d48 From test to production with GitOps |  |  |  |  |
 | **Monitoring with Prometheus** | | | | |
 | d49 SLOs, error budgets and alarms | ready | ready | in work |  |
-| d50 How Prometheus collects numbers | ready |  | in work |  |
+| d50 How Prometheus collects numbers | ready | ready | in work |  |
 | d51 Questions to Prometheus with PromQL | ready | ready | in work |  |
 | d52 Alarms with Prometheus and Alertmanager | in work |  |  |  |
 | **Dashboards with Grafana** | | | | |
@@ -84,8 +84,8 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d59 Istio: who may call whom | in work |  |  |  |
 | d60 Do you need a service mesh? |  |  |  |  |
 | **Dynatrace** | | | | |
-| d61 Dynatrace: one problem, one cause | ready | ready |  | 4 to run later (notes) |
-| d62 DQL: ask the right question | ready | in work |  | 6 to run later (notes) |
+| d61 Dynatrace: one problem, one cause | ready | ready | in work | 4 to run later (notes) |
+| d62 DQL: ask the right question | ready | ready | in work | 6 to run later (notes) |
 | **Run a live system** | | | | |
 | d76 Release to a few customers first |  |  |  |  |
 | d75 Change a database with no pause |  |  |  |  |
