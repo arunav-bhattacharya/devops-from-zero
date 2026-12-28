@@ -19,7 +19,7 @@
     var x = b.x, y = b.y, w = b.w, D = T.dark, s = '';
     s += T.cmd('k0', x, y, 'git reset --hard HEAD~3', { b: 1, c: '#fff' }) + T.card2('one', x, y + 318, w, 'One saved state', 'A commit') + T.card2('big', x, y + 50, w, 'This morning', '3 hours of work: gone', 'bad');
     s += T.g('fh', T.t(x, y, 'Files', 21, { c: D.dim })) + ['README.md', 'delivery.py', 'cart.py'].map(function (q, i) { return T.cmd('f' + i, x, y + 30 + i * 34, q); }).join('') + T.cmd('fx', x, y + 98, '<span style="text-decoration:line-through">cart.py</span> is gone', { c: D.bad });
-    s += T.g('ch', T.t(x, y + 152, 'Commits of this morning', 21, { c: D.dim })) + ['Add the cart', 'Change the number', 'Remove a book'].map(function (q, i) { return T.did('c' + i, x, y + 184 + i * 34, q, { ok: 1 }) + T.did('d' + i, x, y + 184 + i * 34, q, { bad: 1 }); }).join('');
+    s += T.g('ch', T.t(x, y + 152, 'Commits of this morning', 21, { c: D.dim })) + ['Add the cart', 'Change the number', 'Remove a book'].map(function (q, i) { return T.did('c' + i, x, y + 184 + i * 34, q, { ok: 1 }) + T.did('d' + i, x, y + 184 + i * 34, q, { bad: 1 }); }).join('') + T.did('df', x, y + 252, 'Remove a book: fault', { bad: 1 });
     s += T.cmd('k1', x, y + 312, 'git reset --hard HEAD~3', { b: 1, c: '#fff' }) + T.g('k2', T.cmd('k3', x, y + 350, 'HEAD is now at d24e5f5') + T.cmd('k4', x, y + 380, 'Free delivery from 20') + T.cmd('k5', x, y + 410, 'euros'));
     return s;
   };
@@ -29,7 +29,8 @@
   sc.play('big', { o: 0 }, [[1, '@three', { o: 1 }, 300], [2, '@grace', { o: 0 }, 200]]);
   sc.play('fh', { o: 0 }, [[2, '@wrote', { o: 1 }, 260]]); sc.play('f0', { o: 0 }, [[2, '@wrote', { o: 1 }, 260]]); sc.play('f1', { o: 0 }, [[2, '@wrote', { o: 1 }, 260, -100]]); sc.play('f2', { o: 0 }, [[2, '@cart', { o: 1 }, 260], [6, '@gone', { o: 0 }, 200]]); sc.play('fx', { o: 0 }, [[6, '@gone', { o: 1 }, 260, -200]]);
   sc.play('ch', { o: 0 }, [[2, '@saved', { o: 1 }, 260]]);
-  [0, 1, 2].forEach(function (i) { sc.play('c' + i, { o: 0 }, [[2, '@three', { o: 1 }, 260, -i * 240], [6, '@history', { o: 0 }, 180, -i * 120]]); sc.play('d' + i, { o: 0 }, [[6, '@history', { o: 1 }, 240, -180 - i * 120]]); });
+  [0, 1, 2].forEach(function (i) { sc.play('c' + i, { o: 0 }, [[2, '@three', { o: 1 }, 260, -i * 240], i === 2 ? [4, '@fault', { o: 0 }, 180] : [6, '@history', { o: 0 }, 180, -i * 120]]); sc.play('d' + i, { o: 0 }, [[6, '@history', { o: 1 }, 240, -180 - i * 120]]); });
+  sc.play('df', { o: 0 }, [[4, '@fault', { o: 1 }, 240], [6, '@history', { o: 0 }, 180, -420]]);   // the last commit has a fault: red at its word
   sc.play('k1', { o: 0 }, [[4, '@copies', { o: 1 }, 260]]); sc.play('k2', { o: 0 }, [[6, '@answers', { o: 1 }, 260]]); ['k3', 'k4', 'k5'].forEach(function (q) { sc.play(q, {}, []); });
   // the photos: they fall straight, are red on the floor, and go up again in green
   var M = [[null, [5, '@gives']], [[5, '@gives'], [7, '@still']], [[7, '@still'], [8, '@video']], [[8, '@undo'], null]];

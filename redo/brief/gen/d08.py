@@ -266,12 +266,12 @@ T5 = step("Get the three commits back", 4,
     "`HEAD@{1}` has the id `9d8d7c6`. After the reset, `cart.py` is in the list again. The last line says `Deleted branch rescue (was 9d8d7c6).`",
     "cd ~/bookshop\ngit reflog -4\ngit branch rescue HEAD@{1}\ngit log --oneline -4 rescue\ngit reset --hard rescue\nls\ngit branch -d rescue")
 T6 = step("Undo one commit, revert another one", 6,
-    ["Move the name one commit back, and look at the status.",
+    ["Run the first two lines of the box. They move the name one commit back, and show the status.",
      "Open `cart.py` in your editor. In the last line, write `del cart[book]` in place of `cart.clear()`, and save the file.",
      "Run the lines from `git add` to `git commit`.",
      "Take the free delivery from 20 euros back, and look at the last line of the file."],
     "After the soft reset, the cart has the letter `M` in the first place. After the revert, the log has one commit more, and the last line of `delivery.py` is `FREE_FROM = 30`.",
-    'git reset --soft HEAD~1\ngit status --short\n# now change the last line of cart.py in your editor\ngit add cart.py\ngit commit -m "Remove one book from the cart"\ngit revert --no-edit d24e5f5\ngit log --oneline -3\ntail -1 delivery.py')
+    'git reset --soft HEAD~1\ngit status --short\ngit add cart.py\ngit commit -m "Remove one book from the cart"\ngit revert --no-edit d24e5f5\ngit log --oneline -3\ntail -1 delivery.py')
 T7 = step("Test the ignore file", 3,
     ["Make a log file, and look at the status. Git shows only the ideas.",
      "Ask Git which line of the file is the reason.",
@@ -339,8 +339,8 @@ L = {
     "in_your_world": "You meet the three places each day, also when you do not use the terminal. The view \"Source Control\" of VS Code has a list \"Changes\" and a list \"Staged Changes\". On GitHub, each pull request is a list of commits, and the button \"Revert\" makes a new commit that takes one back. In a chat about a fault, people name a commit by the first 7 characters of its id.",
     "mistake": "The usual mistake comes after the loss: you write the work again in a hurry, or you delete the folder and clone it again. The new clone has no old reflog, so then the lost commit is gone for you. Stop, change nothing, and run `git reflog` first. If you see your message in the list, give this commit a name with `git branch`.",
     "compare": {
-        "title": "Three commands that undo something",
-        "head": ["Question", "`git restore`", "`git reset`", "`git revert`"],
+        "title": "Three Git commands that undo something",
+        "head": ["Question", "restore", "reset", "revert"],
         "rows": [["What does it take back?", "An edit in a file", "The last commits", "One commit, also an old one"],
                  ["What does it change?", "Files", "The name of the branch, and with options more", "It adds a new commit"],
                  ["Is the history the same after it?", "Yes", "No, it is shorter", "Yes, plus one commit"],

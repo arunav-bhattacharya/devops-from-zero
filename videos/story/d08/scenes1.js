@@ -7,7 +7,7 @@
   S[2] = function () {
     k.dir = 'bookshop';
     var s = '', X = 96, W = 724, y = function (i) { return 180 + i * 36; }, RX = 852, RW = 332, o1 = function (on, w, now, off) { return { on: on, off: off || '5@pastes', now: now || [], wait: w }; };
-    s += t.term(X, 112, W, 270, 'Terminal', { on: 0, now: [] });
+    s += t.term(X, 112, W, 270, 'Terminal', { on: 2, now: [], wait: 0 });
     s += t.typ('c2a', X + 12, y(0), W - 24, '$ git log --oneline -4', { on: 2, off: '5@pastes', now: ['2@git'], wait: 0 }, L(2, '@command', 0), 46);
     [H('9d8d7c6') + ' (<tspan fill="#3CCFE0">HEAD</tspan> -> <tspan fill="#3FD36B">main</tspan>) Remove a book from the cart', H('f66b595') + ' Change the number of a book', H('0b50436') + ' Add the cart', H('d24e5f5') + ' Free delivery from 20 euros'].forEach(function (q, i) { s += t.cmd(X + 12, y(i + 1), W - 24, q, o1(2, L(2, '@history', 0) + i * 260, i < 3 ? ['3@three'].concat(i ? [] : ['4@newest']) : ['3@older'])); });
     s += t.typ('c2b', X + 12, y(0), W - 24, '$ git reset --hard HEAD~3', { on: 5, off: 8, now: [], wait: '@pastes+300' }, L(5, '@git', 0), 46) + t.cmd(X + 12, y(1), W - 24, 'HEAD is now at ' + H('d24e5f5') + ' Free delivery from 20 euros', { on: 6, off: 8, now: ['6@now'], wait: '@says' });
@@ -19,12 +19,12 @@
     s += k.duo(RX, 288, RW, 'Her morning', 'Three commits', { on: 3, off: 6, now: ['3@three'], wait: '@three' }, C.BLUE[1]);
     s += k.duo(RX, 288, RW, 'No word about it', 'Three commits left', { on: 7, now: ['7@nothing'], wait: '@nothing' }, '#C07F6E', {}, { on: 7, wait: '@three' });
     // Bookshop, and the same four commits as points
-    s += part('<rect class="hl" x="89" y="407" width="1102" height="212" rx="22"/><rect class="sheet" x="96" y="414" width="1088" height="198" rx="16"/>' + k.known('bookshop', 220, 513, 120) + text(320, 502, 'Bookshop', { s: 'font-size:40px;font-weight:700' }) + text(320, 548, 'An online shop for books', { s: 'font-size:27px' }), KP({ on: 1, off: 2, now: ['1@bookshop'], wait: '@bookshop' }));
+    s += part('<rect class="hl" x="89" y="105" width="738" height="514" rx="22"/><rect class="sheet" x="96" y="112" width="724" height="500" rx="16"/>' + k.known('bookshop', 458, 290, 200) + text(458, 470, 'Bookshop', { a: 'middle', s: 'font-size:48px;font-weight:700' }) + text(458, 524, 'An online shop for books', { a: 'middle', s: 'font-size:30px' }), KP({ on: 1, off: 2, now: ['1@bookshop'], wait: '@bookshop' }));
     s += part('<rect class="own" x="452" y="430" width="732" height="194" rx="20" fill="#E7EFFC" stroke="#8DB0EA" stroke-width="2"/>' + text(818, 462, 'Her morning', { a: 'middle', s: 'font-weight:650' }), KP({ on: 3, off: 4, now: [], wait: '@three' }));
     s += [['d24e5f5', '20 euros'], ['0b50436', 'Cart'], ['f66b595', 'Number'], ['9d8d7c6', 'Remove']].map(function (q, i) { var on = { on: 2, off: 4, now: i ? ['3@three'] : ['3@older'], wait: L(2, '@each', 0) + i * 260 }; return (i ? G.link(300 + i * 250, 520, 50 + i * 250, 520, on, { r: 20 }) : '') + G.commit(300 + i * 250, 520, q[0], q[1], on, { r: 20 }); }).join('');
     s += t.txt(156, 528, 'Older', { on: 3, off: 4, wait: '@older' }, { c: 'k' });
     // the fault
-    s += t.ide(X, 414, 520, 156, 'cart.py', { on: 4, off: '5@pastes', now: [], wait: '@newest' }) + t.src(X + 12, 494, 496, 15, DEF, o1(4, '@newest', ['4@remove'])) + t.src(X + 12, 532, 496, 16, '    cart.' + D.f('clear') + '()', o1(4, '@newest', ['4@empties']), 'bad');
+    s += t.ide(X, 414, 520, 156, 'cart.py', { on: 4, off: '5@pastes', now: [], wait: '@newest' }) + t.src(X + 12, 494, 496, 14, DEF, o1(4, '@newest', ['4@remove'])) + t.src(X + 12, 532, 496, 15, '    cart.' + D.f('clear') + '()', o1(4, '@newest', ['4@empties']), 'bad');
     s += k.duo(652, 414, 532, 'Remove one book', 'It empties the full cart', { on: 4, off: '5@pastes', now: ['4@remove'], wait: '@remove' }, '#C07F6E', {}, { on: 4, off: '5@pastes', wait: '@empties' });
     // the line, large, in its parts
     var a = k.anatomy(228, 462, [['git reset', 'The command', { on: 5, off: 8, now: ['5@reset'], wait: '@reset' }, '#46536C'], ['--hard', 'The option', { on: 5, off: 8, now: ['5@option'], wait: '@option' }, '#7A5FB4'], ['HEAD~3', '3 commits back', { on: 5, off: 8, now: ['5@three'], wait: '@three' }, '#B4553F', { on: 5, off: 8, wait: '@three' }]], { z: 34, gap: 58 });

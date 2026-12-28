@@ -162,6 +162,8 @@ $ grep -c '"198.51.100.20"' events.jsonl
 
 The first number has 11 lines too many. They belong to longer addresses, such as `198.51.100.206`. With `==`, jq compares the full value.
 
+Newer Macs have jq already. On Ubuntu or Debian, install it one time with `sudo apt install jq`.
+
 One trap is silent. If you write a name that does not exist, jq gives `null` and no error. So look at one event before you count."""
 
 S5 = """Before you block an address, collect two facts: what it did, and who is behind it. Then write one rule, test it, and load it.

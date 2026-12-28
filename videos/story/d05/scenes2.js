@@ -9,6 +9,7 @@
   S[5] = function () {
     k.dir = 'error-count'; var s = '', my = 360, i, dash = function (x, y, w, q) { return part('<rect class="own" x="' + x + '" y="' + y + '" width="' + w + '" height="40" rx="8" fill="#F3F6FB" stroke="#8EA3C6" stroke-width="2" stroke-dasharray="8 7"/>', KP(q)); };
     s += D.pipe('M300,' + my + ' H400', o(0)) + D.pipe('M540,' + my + ' H700', o(2, '@writes'));
+    [[108, 170, 4, '@screen'], [313, 98, 5, '@file'], [450, 156, 5, '@second']].forEach(function (q) { s += part('<rect class="own" x="752" y="' + q[0] + '" width="432" height="' + q[1] + '" rx="14" fill="#F3F6FB" stroke="#8EA3C6" stroke-width="2" stroke-dasharray="9 8"/>', KP(o(0, 0, { off: q[2] + q[3] }))); });
     s += D.pipe('M700,360 H716 V196 H742', o(4, '@screen')) + D.pipe('M700,360 H742', o(5, '@file'), '#B9C6DC') + D.pipe('M700,360 H716 V528 H742', o(5, '@second'), '#B9C6DC');
     [0, 1, 2].forEach(function (i) { s += D.mv('l5' + i, D.row(['192.0.2.214 - - ...', '192.0.2.39 - - ...', '198.51.100.234 ...'][i], { c: 'plain', w: 230, z: 20, h: 30 }), {}, [312, 330, 78, 60]); });
     s += paper(X, 250, 214, 220, 'access.log', { on: 0, now: ['2@reads', '3@log'] }) + D.mach(470, my, 156, 176, 'wc', 'wc', { on: 0, now: ['1@tool', '2@job', '3@wc'] }, { z: 34 });
@@ -36,7 +37,9 @@
     // without a pipe
     s += part(k.halo(596, 372, 46, 18) + k.draw('Figure', 596, 374, 2.7, Object.assign({}, k.CAST.Alice, { pose: 'carry' })), KP(o(6, '@person'))) + D.at(604, 206, D.row(R3[0]), o(6, '@carries')) + D.at(604, 240, D.row(R3[1]), o(6, '@tool')) + D.at(640, 344, D.row(R3[2], { c: 'bad' }), o(6, '@mistakes')) + D.sign(904, 344, 1, o(6, '@mistakes'), 1.1) + D.big(1128, y + 25, '2', 74, D.BAD, o(6, '@mistakes')) + cap(1050, 352, 'One line is lost', o(6, '@mistakes'), '#8E3A26');
     // the terminal
-    s += t.term(X, 410, W, 206, 'Terminal', o(0)) + t.typ('ty6', X + 14, 480, W - 28, '$ head -n 3 access.log | wc -l', { on: 3, wait: 0 }, 500, 46) + t.cmd(X + 14, 518, W - 28, '       3', o(5, '@number', { now: ['5@number'] })) + part('<text class="mono term" x="' + (X + 26) + '" y="487" xml:space="preserve"><tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">error-count</tspan></text>', KP(o(0, 0, { off: 3 })));
+    s += t.term(X, 410, W, 206, 'Terminal', o(3, 0)) + t.typ('ty6', X + 14, 480, W - 28, '$ head -n 3 access.log | wc -l', { on: 3, wait: 0 }, 500, 46) + t.cmd(X + 14, 518, W - 28, '       3', o(5, '@number', { now: ['5@number'] }));
+    // before the first try: the two commands, large, and the sign between them
+    s += part(D.mono(500, 520, 'head', 72, '#4A5D86', 'end', 700) + D.mono(832, 520, 'wc', 72, '#5B6C93', 0, 700), KP(o(1, '@output', { off: 3 }))) + part(D.mono(666, 520, '|', 84, D.ATT, 'middle', 700), KP(o(2, '@upright', { off: 3 }))) + cap(666, 586, 'One upright line between two commands', o(2, '@commands', { off: 3 }), 0, 28);
     s += t.txt(X + 26, 590, 'The three lines do not come here. They are in the pipe.', { on: 5, off: '6@without', wait: '@screen' }, { s: 'font-size:22px;font-weight:600;fill:#A9B4C6' });
     var T = {}; for (i = 0; i < 3; i++) T['p6' + i] = [[HX - 172, y, 0], [4, '@carries', { o: 1 }, 40, i * 380], [4, '@carries', { x: 860 }, 1000], [4, '@carries', { o: 0 }, 40]];
     // the lines go one after the other, so each one has its own clock
@@ -86,9 +89,9 @@
     s += D.pipe('M380,350 H820', o(1, '@awk'), 0, 50);
     IN.forEach(function (q, i) { var a = q[0] + '  ' + q[1], y = y0 + i * 42; s += D.at(X, y, D.row(a, { w: 230, c: q[2] ? undefined : 'pale' }), o(1, '@rows')); });
     IN.forEach(function (q, i) { var a = q[0] + '  ' + q[1], y = y0 + i * 42; s += D.mv('m9' + i, D.row(a, { w: 230, c: q[2] ? undefined : 'pale' }), { on: 3 }, [90, 240, 534, 220]); T['m9' + i] = [[X, y, 0], [3, '@fits', { o: 1 }, 30, i * 60], [3, '@fits', { x: q[2] ? 626 : 340, y: q[2] ? 350 : y }, 620], [3, '@fits', { o: q[2] ? 0 : 1 }, 60]];
-      if (q[2]) { s += D.at(870, y0 + 42 + out * 42, D.row(q[0]), o(3, L(3, '@address', 0) + out * 200)); out++; } else s += D.sign(594, y, 1, o(3, '@nothing'), .8); });
+      if (q[2]) { s += D.at(870, y0 + 42 + out * 42, D.row(q[0]), o(3, L(3, '@address', 0) + out * 200)); out++; } else s += D.sign(594, y, 2, o(3, '@nothing'), .8); });
     s += D.mach(690, 350, 130, 176, 'awk', 'awk', { on: 1, now: ['1@awk', '6@awk'], wait: '@awk' }, { z: 32 }) + t.txt(870, y0 - 0 + 8, 'Only addresses', { on: 3, wait: '@address' }, { s: 'font-weight:650' });
-    s += k.duo(X, 516, 532, '200: the line does not fit', 'awk prints nothing', { on: 3, off: 4, now: [], wait: '@not' }, D.BAD, 0, { on: 3, off: 4, wait: '@nothing' }) + k.duo(X + 556, 516, 532, '401 or 404: the line fits', 'awk prints its address', { on: 3, off: 4, now: [], wait: '@fits' }, D.GOOD, 0, { on: 3, off: 4, wait: '@prints' });
+    s += k.duo(X, 516, 532, '200: the line does not fit', 'awk prints nothing', { on: 3, off: 4, now: [], wait: '@not' }, '#7C8AA5', 0, { on: 3, off: 4, wait: '@nothing' }) + k.duo(X + 556, 516, 532, '401 or 404: the line fits', 'awk prints its address', { on: 3, off: 4, now: [], wait: '@fits' }, D.GOOD, 0, { on: 3, off: 4, wait: '@prints' });
     s += t.term(X, 482, 700, 150, 'Terminal', o(4, 0)) + t.cmd(X + 14, 547, 672, "$ awk '$9 &gt;= 400 {print $1}' access.log \\", o(4, 0, { now: ['4@counts'] })) + t.cmd(X + 14, 579, 672, '    | wc -l', o(4, '@wc', { now: ['4@wc'] })) + t.cmd(X + 14, 611, 672, '    1900', o(4, '@nineteen', { now: ['4@nineteen'] }));
     // the table of the morning has the same rows
     s += D.sheet(850, 482, 334, 150, 'Her table', { on: 5, now: ['5@table'], wait: '@rows' }) + part(D.lines(870, 534, [118, 112, 118, 106], '#B9C8E0', 22, 9), KP(o(5, '@rows'))) + D.big(1096, 592, '1,900', 50, D.ATT, o(5, '@rows')) + D.big(824, 572, '=', 44, 0, o(5, '@same'));

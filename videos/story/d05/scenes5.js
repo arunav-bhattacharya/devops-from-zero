@@ -12,7 +12,7 @@
     s += t.term(X, 296, 500, 118, 'Terminal', o(3, 0, q1)) + t.cmd(X + 14, 368, tw, '$ sudo nginx -s reload', o(3, '@reload', { off: 5, now: ['3@reload'] }));
     // the web server, and the two requests
     s += part('<rect class="hl" x="' + (RX - 7) + '" y="97" width="478" height="354" rx="22"/><g transform="translate(' + RX + ' 104)">' + k.rack(464, 340, '', 'Web server') + '</g>', KP({ on: 0, off: 5, now: ['3@nginx'] })) + t.txt(RX + 36, 194, 'nginx', { on: 0, off: 5 }, { s: 'font-size:32px;font-weight:700' });
-    s += D.card(RX + 30, 214, 404, 100, text(RX + 50, 248, 'Its list of blocked addresses', { c: 'k' }), o(0, 0, q1)) + D.at(RX + 48, 284, D.row('deny ' + A66, { h: 34, c: 'bad' }), o(3, '@reads', q1)) + t.txt(RX + 420, 293, 'empty', { on: 0, off: '3@reads' }, { a: 'end', c: 'k' });
+    s += D.card(RX + 30, 214, 404, 100, text(RX + 50, 248, 'Its list of blocked addresses', { c: 'k' }), o(0, 0, q1)) + D.at(RX + 48, 284, D.row('deny ' + A66, { h: 34, c: 'att' }), o(3, '@reads', q1)) + t.txt(RX + 420, 293, 'empty', { on: 0, off: '3@reads' }, { a: 'end', c: 'k' });
     s += k.duoI('bookshop', RX + 30, 326, 404, 'Bookshop', 'A book order comes', { on: 4, off: 5, now: ['4@books'], wait: '@orders' }, { c: 'k' });
     s += k.duoI('d5school', X, 440, 500, 'The school', 'Orders its books', { on: 4, off: 5, now: ['4@school'], wait: '@school' }, { c: 'k' }) + k.duoI('d5bad', X, 546, 500, 'The attacker', 'Gets no page: 403', { on: 4, off: 5, now: ['4@attacker'], wait: '@attacker' }, { c: 'k' }, { on: 4, off: 5, wait: '@no' });
     s += t.ar('M604,487 H658 V366 H702', [714, 366], o(4, '@orders', q1), D.GOOD, { w: 5, k: 1.5 }) + t.ar('M604,593 H686 V416 H702', [714, 416], o(4, '@attacker', q1), D.BAD, { w: 5, k: 1.5 }) + D.sign(686, 520, 1, o(4, '@no', q1), 1.25) + D.sign(658, 430, 0, o(4, '@orders', q1), 1.1);
@@ -20,7 +20,7 @@
     // the script
     s += t.ide(X, 104, 640, 200, 'top-errors.sh', o(5, 0)) + t.src(X + 10, 186, 620, 1, GR('#!/bin/bash'), o(5, '@saves')) + t.src(X + 10, 226, 620, 2, "awk " + Y("'$9 " + D.plain('&gt;=') + " 400 {print $1}'") + ' access.log |', o(5, '@long')) + t.src(X + 10, 266, 620, 3, '  sort | uniq -c | sort -rn | head', o(5, '@line'));
     s += k.duoI('person', 760, 104, 424, 'For the full team', 'One file for all', { on: 5, now: ['5@team'], wait: '@team' }, { c: 'k' }) + k.duoI('restart', 760, 210, 424, 'The next day', 'Run it one more time', { on: 6, now: [], wait: '@same' }, { c: 'k' });
-    s += t.term(X, 330, 640, 300, 'Terminal', o(5, 0)) + prompt(X + 14, 402, o(5, 0, { off: 6 })) + t.cmd(X + 14, 402, 612, '$ bash top-errors.sh', o(6, '@bash', { now: ['6@bash'] }));
+    s += t.term(X, 330, 640, 300, 'Terminal', o(6, 0)) + t.cmd(X + 14, 402, 612, '$ bash top-errors.sh', o(6, '@bash', { now: ['6@bash'] }));
     D.TEN.slice(0, 5).forEach(function (q, i) { s += t.cmd(X + 14, 438 + i * 36, 612, ' ' + ten(q), o(6, L(6, '@ten', 0) + i * 80)); });
     s += D.sheet(760, 330, 424, 300, 'The same ten lines', o(6, '@same')) + D.TEN.map(function (q, i) { return D.at(776, 386 + i * 25.3, D.row(ten(q), { w: 392, h: 23, z: 20, c: i ? undefined : 'ok' }), o(6, L(6, '@ten', 0) + i * 50)); }).join('');
     return { s: s, dy: 2 };
