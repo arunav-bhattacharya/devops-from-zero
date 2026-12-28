@@ -16,7 +16,7 @@
 
 1. A post worker comes some times each day and keeps nothing. Fluent Bit reads all the time and remembers its last line. Step 5 says this.
 2. Ines, the train and the days in May are examples. The runs were on 28 December 2026. The film writes 15 May for this day and moves each other day in the same way; nothing else in the output is changed.
-3. The film shows the work on a small test cluster (kind, three nodes) with a disk of 320 MB. The store of the shop is a story. Its answer at 95 percent is the answer of the test store.
+3. The film shows the work on a small test cluster (kind, three nodes) with a disk of 320 MB. The store of the shop is a story. Its answer at 95 percent is the answer of the test store. In the film, both stores have the address localhost:9200, and the title of the terminal says which one it is.
 4. The 95 percent is the default for normal disks. On a disk of more than two terabytes, the store closes when less than 100 GB are free.
 5. After the ninth, a new index for the next day finds no place on the full disk. The error is then 503, not 429. The page shows this.
 6. The numbers of the lost lines come from a test with small log files on the node (two of 1 MB). A node with normal settings keeps five files of 10 MB for each container, so it can wait longer.
@@ -33,8 +33,8 @@
 | 5 | The town and the computers |  | 31 s |
 | 6 | Many computers work as one |  | 29 s |
 | 7 | Where does a line go first? |  | 31 s |
-| 8 | The name of the file helps |  | 26 s |
-| 9 | The node throws lines away |  | 43 s |
+| 8 | The name of the file helps |  | 28 s |
+| 9 | The node throws lines away |  | 48 s |
 | 10 | One collector on each node |  | 37 s |
 | 11 | Max installs the collector |  | 32 s |
 | 12 | Is there one on each node? |  | 19 s |
@@ -43,23 +43,23 @@
 | 15 | The stamp on the line |  | 31 s |
 | 16 | One error, eight pieces |  | 29 s |
 | 17 | Where does an event begin? |  | 36 s |
-| 18 | One drawer for each day |  | 35 s |
+| 18 | One drawer for each day |  | 36 s |
 | 19 | When is the disk full? |  | 31 s |
-| 20 | Why it closes before the end |  | 36 s |
+| 20 | Why it closes before the end |  | 46 s |
 | 21 | The same fault in the test |  | 24 s |
 | 22 | Where do the new lines wait? |  | 32 s |
 | 23 | Which lines are lost? |  | 33 s |
 | 24 | Max opens the store again |  | 32 s |
-| 25 | A rule with an age |  | 36 s |
+| 25 | A rule with an age |  | 42 s |
 | 26 | Each new drawer gets the rule |  | 35 s |
 | 27 | And the old drawers? |  | 28 s |
 | 28 | Why was the seat sold two times? |  | 38 s |
-| 29 | The full way of a line |  | 34 s |
+| 29 | The full way of a line |  | 45 s |
 | 30 | When do you need this? |  | 32 s |
 | 31 | Dos and don’ts |  | 39 s |
 | 32 | The fourteenth is there |  | 37 s |
 
-Total: about 17:16.
+Total: about 17:52.
 
 ### 1. The logs stop on the ninth
 
@@ -142,12 +142,12 @@ Total: about 17:16.
 1. Look at the long name of this file. It has three parts, with a line between them.
 2. First comes the name of the Pod.
 3. Then comes the namespace. This is a folder for names in the cluster, and this one is default.
-4. The last part is the name of the container: shop.
+4. The third part is the container: shop. Behind it comes only its ID, a long number.
 5. So the name of the file says who wrote the lines in it. We need this later.
 
 ### 9. The node throws lines away
 
-**Picture:** A small example, large in the middle: a file with room for three lines. Lines 1, 2, 3 fall in; it is full. At “new file” a second file comes, lines 4, 5, 6. At “seventh” a third file comes, and the first one with 1, 2, 3 falls out: red at “gone”. Title of the example “2 files with 3 lines”. Then at “rotation” the name. At “five” the real numbers: five files, “10 MB each”.
+**Picture:** A small example, large in the middle: a file with room for three lines. Lines 1, 2, 3 fall in; it is full. At “new file” a second file comes, lines 4, 5, 6. At “seventh” a third file comes, and the first one with 1, 2, 3 falls out: red at “gone”. Title of the example “2 files with 3 lines”. Then at “rotation” the name. At “five” the real numbers: five files, “10 MB each”. At “fifty” beside them “5 x 10 = 50 MB for each container”; it goes away at “leave”.
 
 1. A disk has an end, so a file cannot grow for ever. What does the node do?
 2. Take a small example: a file has a place for three lines, and the node keeps two files.
@@ -155,7 +155,8 @@ Total: about 17:16.
 4. With line seven, it begins again. Now it has too many files, and the first one is deleted.
 5. Lines one, two and three are gone. This change of files is called log rotation.
 6. A real node normally keeps five files for each container, with ten megabytes in each.
-7. So a line can stay here only for some time. It must leave the node before its file goes.
+7. Why not more? Many containers share this disk, and each one takes these fifty megabytes.
+8. So a line can stay here only for some time. It must leave the node before its file goes.
 
 ### 10. One collector on each node
 
@@ -171,7 +172,7 @@ Total: about 17:16.
 
 ### 11. Max installs the collector
 
-**Picture:** At the left the editor with fluent-bit-values.yaml, only these lines: inputs: - name: tail / path: /var/log/containers/*.log / filters: - name: kubernetes / outputs: - name: es / host: elasticsearch. The three groups get a mark at their words: “read”, “change”, “send”. At “Helm” its known sign, with a parcel “chart”. Then the terminal, large. typed: helm upgrade --install fluent-bit fluent/fluent-bit -n logging --create-namespace -f fluent-bit-values.yaml. Output, three lines: NAME: fluent-bit / NAMESPACE: logging / STATUS: deployed.
+**Picture:** At the left the editor with fluent-bit-values.yaml, only these lines: inputs: - name: tail / path: /var/log/containers/*.log / filters: - name: kubernetes / outputs: - name: es / host: elasticsearch. The three groups get a mark at their words: “read”, “change”, “send”. At “Helm” its known sign, with a parcel “chart”. Then the terminal, large. typed: helm upgrade --install fluent-bit fluent/fluent-bit -n logging -f fluent-bit-values.yaml. Output, three lines: NAME: fluent-bit / NAMESPACE: logging / STATUS: deployed.
 
 1. The collector needs some files: the rule for each node, its rights, and its settings.
 2. Other people wrote them already. Helm installs such a parcel of files, a chart.
@@ -194,7 +195,7 @@ Total: about 17:16.
 **Picture:** The node control-plane large, with the brain of the cluster in it: a list “which Pod runs where”. At “busy” a loud Pod comes in, and the brain gets slow (red). At “sign” a no-entry sign comes at its door, with the name “taint”. A Pod of the shop comes and goes away. Then Fluent Bit comes with a permit in its hand, “toleration”, and goes in (green). At “without” the count: “2 collectors, 3 nodes”, red.
 
 1. One of the three nodes is special: the control plane. It decides which Pod runs where.
-2. If other programs make it busy, the full cluster feels it. So it refuses normal Pods.
+2. If other programs make it busy, all nodes wait for it. So it refuses normal Pods.
 3. It has a sign at its door, and this sign is called a taint.
 4. But it writes logs too. So the collector needs a permit for this door: a toleration.
 5. It stands in the settings of Max.
@@ -248,7 +249,7 @@ Total: about 17:16.
 
 1. Now the second question: why was the disk full? Look how the store keeps the lines.
 2. It has a drawer for each day, and the day stands in its name. Such a drawer is an index.
-3. The line of today goes into the index of the fifteenth of May.
+3. The line of today goes into the last index. K8s means Kubernetes: K, eight letters, and s.
 4. Why not one large box for all days? Because one day the old lines must go.
 5. Out of one box, the store must take line after line, and this is slow.
 6. But a drawer goes away as one piece, and its space on the disk is free.
@@ -265,14 +266,16 @@ Total: about 17:16.
 
 ### 20. Why it closes before the end
 
-**Picture:** The glass again. First without a mark: the level goes to 100 %, and the sign of Elasticsearch turns grey: “error 503” (red). At “before” the level goes back, and a red mark comes at 95 % with the name “watermark”. The level climbs to it, and a lid closes. Three small signs at their words: new line (red cross), search (green tick), delete an index (green tick). At “flood stage” this name stands at the mark.
+**Picture:** The glass again. First without a mark: the level goes to 100 %, and the sign of Elasticsearch turns grey: “error 503” (red). At “before” the level goes back, and a red mark comes at 95 % with the name “watermark”. The level climbs to it, and a lid closes. Three small signs at their words: new line (red cross), search (green tick), delete an index (green tick). At “flood stage” this name stands at the mark. At “ninety-nine” and “eighty” the three signs go, and one card for each question comes: “Why not 99 %?”, “Why not 80 %?”.
 
 1. What if the store uses the disk up to the last place?
-2. Max tried it. The store also writes its own notes on this disk. With no place, it cannot work.
+2. Max tried it in practice. The store writes its own notes here too. With no place, it cannot work.
 3. So it must close before the end, while some space is free.
 4. So it has a mark, as a line on a glass: a watermark. This one is at ninety-five percent.
 5. Over this mark, it takes no new line. This is the four twenty-nine from the start.
 6. To search still works, and to delete a day works too. The name of this last mark is flood stage.
+7. Why not ninety-nine? The store looks at its disk only each thirty seconds, and lines come between.
+8. Why not eighty? Then one fifth of the disk stays empty for ever.
 
 ### 21. The same fault in the test
 
@@ -318,14 +321,15 @@ Total: about 17:16.
 
 ### 25. A rule with an age
 
-**Picture:** Ten drawers, 05.06 to 05.15, each with its age under it: 9 days, 8 days, ... today. A tired Max with a calendar at “each day” (red: “forgot it”). At “write” the editor with seven-days.json, complete (seven lines); “min_age”: “7d” gets a mark at “age”, “delete” at “action”. At the name the word “lifecycle”. Then the terminal: curl -X PUT localhost:9200/_ilm/policy/seven-days ... -d @seven-days.json, {“acknowledged”:true}.
+**Picture:** Ten drawers, 05.06 to 05.15, each with its age under it: 9 days, 8 days, ... today. A tired Max with a calendar at “each day” (red: “forgot it”). At “write” the editor with seven-days.json, complete (seven lines); “min_age”: “7d” gets a mark at “age”, “delete” at “action”. At the name the word “lifecycle”. Then the terminal: curl -X PUT localhost:9200/_ilm/policy/seven-days ... -d @seven-days.json, {“acknowledged”:true}. At “people” a green brace under the drawers from the ninth to today; at “eleven” in its place “Today and 10 days: 11 x 27 = 297 of 320 MB”, red.
 
 1. Must a person delete a day each morning? A person is ill, or forgets it.
 2. The store knows the age of each drawer. So it can do the job, when it has a rule.
 3. The rule needs one age and one action. After seven days: delete the index.
 4. From its first line to its end, an index has a life. So this rule is called a lifecycle.
 5. Max writes it into a file, and sends it to the store under the name seven-days.
-6. Why seven? He asked his team how long after a sale people report a fault.
+6. Why seven? His team says: people report a wrong ticket in the first days after the sale.
+7. Why not ten? Ten days and today are eleven, and eleven days nearly fill this disk.
 
 ### 26. Each new drawer gets the rule
 
@@ -334,7 +338,7 @@ Total: about 17:16.
 1. The rule is there, but nothing happens. No drawer knows that the rule is for it.
 2. And tomorrow, the store makes a new drawer, while Max sleeps.
 3. So he gives the store a stencil. It prints the same things on each new drawer.
-4. One thing is the rule. The other one is the kind of each field: an order stays in one piece.
+4. One is the rule. The other is the kind of a field: the order is a keyword, in one piece.
 5. On the stencil stands a name with a star: k8s-logs, and then any day.
 6. This is an index template. The store uses it when it makes an index with such a name.
 
@@ -342,7 +346,7 @@ Total: about 17:16.
 
 **Picture:** The drawers from the sixth to the fifteenth. The stencil stands at the right and touches only the new one. At “by hand” the terminal: curl -X PUT 'localhost:9200/k8s-logs-*/_settings' ... -d @old-indices.json, {“acknowledged”:true}; the rule is printed on each old drawer, one after the other. Then the drawers of the sixth, the seventh and the eighth go away by themselves; the glass falls from 86 to 61 percent (green).
 
-1. Max looks again. The drawers from last week are still there, and the disk is still full.
+1. Max looks again. The drawers from last week are there, and the disk is at eighty-six percent.
 2. Why? A stencil works only in the moment when a drawer is made. These are older.
 3. So he gives them the rule one time by hand, with one command for all of them.
 4. Some seconds later, the sixth, the seventh and the eighth of May go away.
@@ -361,7 +365,7 @@ Total: about 17:16.
 
 ### 29. The full way of a line
 
-**Picture:** The map, one drawing from the left to the right, three fields with a title: write, collect, keep. In “write”: the Pod and the log file on the node. In “collect”: Fluent Bit on each node, with multiline and the Kubernetes filter. In “keep”: Elasticsearch with an index for each day, the index template and the lifecycle. The line of order 4820 goes the full way as a card. At “eighty” a bell at the disk of the store with “80 %”; at “busy” the layers of the glass get thicker.
+**Picture:** The map, one drawing from the left to the right, three fields with a title: write, collect, keep. In “write”: the Pod and the log file on the node. In “collect”: Fluent Bit on each node, with multiline and the Kubernetes filter. In “keep”: Elasticsearch with an index for each day, the index template and the lifecycle. The line of order 4820 goes the full way as a card. At “eighty” a bell at the disk of the store with “80 %”; at “busy” the layers of the glass get thicker. At “normal” and “eighty” two small cards: “A normal week, 61 %: no alarm” and “From 80 to 95 %: one more day fits”.
 
 1. This is the full way of a line, in three parts: write, collect, keep.
 2. A Pod writes it, and it stands in a file on the node.
@@ -369,6 +373,8 @@ Total: about 17:16.
 4. The store puts it into the drawer of its day, and after seven days this drawer goes away.
 5. One thing more. In a busy week, each day needs more space, and seven days can be too many.
 6. So an alarm calls a person at eighty percent, before the store closes.
+7. Why eighty? A normal week stays under it, so the alarm does not ring for nothing.
+8. And from eighty to ninety-five, one more day of lines still has a place.
 
 ### 30. When do you need this?
 

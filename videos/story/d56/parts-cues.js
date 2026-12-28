@@ -2,7 +2,7 @@
 KIT.cues = {"2": [[5, "percent", "bad", "95 %", 0]],
  "4": [[2, "again", "look", "Post worker", 0]],
  "7": [[2, "file", "look", "Log files", 0]],
- "9": [[7, "leave", "good", "Leave the node", 0]],
+ "9": [[8, "leave", "good", "Leave the node", 0]],
  "10": [[1, "only", "look", "Reads only the disk", 0], [4, "each", "good", "but one on each node", 0]],
  "11": [[6, "deployed", "good", "STATUS: deployed", 0]],
  "13": [[6, "two", "bad", "Collectors", 0]],

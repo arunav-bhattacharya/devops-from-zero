@@ -1,8 +1,9 @@
-Mon Dec 28 16:15:12 UTC 2026
+Mon Dec 28 19:29:14 UTC 2026
+12:29  up 7 hrs, 2 users, load averages: 11.97 9.70 15.38
 
 ## box 1: Start the small cluster
 $ docker build -q -t tickets:2.0 .
-sha256:61f4bef70bb8600567b00dd1bf1553f556c96cd53183a66198d02ebf67b8169e
+sha256:156e026fe6db0c2eb14514dfb6ec003951c3ff0f4bd2aebbf340d974694bd24c
 $ kind create cluster --config kind.yaml \
     --image kindest/node:v1.37.0 --wait 90s
 Creating cluster "train-tickets" ...
@@ -22,7 +23,7 @@ Creating cluster "train-tickets" ...
  ✓ Joining worker nodes 🚜
  • Waiting ≤ 1m30s for control-plane = Ready ⏳  ...
  ✓ Waiting ≤ 1m30s for control-plane = Ready ⏳
- • Ready after 11s 💚
+ • Ready after 5s 💚
 Set kubectl context to "kind-train-tickets"
 You can now use your cluster with:
 
@@ -30,44 +31,44 @@ kubectl cluster-info --context kind-train-tickets
 
 Have a question, bug, or feature request? Let us know! https://kind.sigs.k8s.io/#community 🙂
 $ kind load docker-image tickets:2.0 --name train-tickets
-Image: "tickets:2.0" with ID "sha256:61f4bef70bb8600567b00dd1bf1553f556c96cd53183a66198d02ebf67b8169e" not yet present on node "train-tickets-control-plane", loading...
-Image: "tickets:2.0" with ID "sha256:61f4bef70bb8600567b00dd1bf1553f556c96cd53183a66198d02ebf67b8169e" not yet present on node "train-tickets-worker2", loading...
-Image: "tickets:2.0" with ID "sha256:61f4bef70bb8600567b00dd1bf1553f556c96cd53183a66198d02ebf67b8169e" not yet present on node "train-tickets-worker", loading...
+Image: "tickets:2.0" with ID "sha256:156e026fe6db0c2eb14514dfb6ec003951c3ff0f4bd2aebbf340d974694bd24c" not yet present on node "train-tickets-control-plane", loading...
+Image: "tickets:2.0" with ID "sha256:156e026fe6db0c2eb14514dfb6ec003951c3ff0f4bd2aebbf340d974694bd24c" not yet present on node "train-tickets-worker2", loading...
+Image: "tickets:2.0" with ID "sha256:156e026fe6db0c2eb14514dfb6ec003951c3ff0f4bd2aebbf340d974694bd24c" not yet present on node "train-tickets-worker", loading...
 $ kubectl apply -f store.yaml -f shop.yaml
 namespace/logging created
 deployment.apps/elasticsearch created
 service/elasticsearch created
 deployment.apps/tickets created
 service/tickets created
-$ kubectl -n logging rollout status deploy/elasticsearch --timeout 600s
+$ kubectl -n logging rollout status deploy/elasticsearch --timeout 1200s
 Waiting for deployment "elasticsearch" rollout to finish: 0 of 1 updated replicas are available...
 deployment "elasticsearch" successfully rolled out
 $ kubectl get nodes
-NAME                                  STATUS   ROLES           AGE     VERSION
-train-tickets-control-plane   Ready    control-plane   2m10s   v1.37.0
-train-tickets-worker          Ready    <none>          119s    v1.37.0
-train-tickets-worker2         Ready    <none>          119s    v1.37.0
+NAME                                  STATUS   ROLES           AGE   VERSION
+train-tickets-control-plane   Ready    control-plane   64s   v1.37.0
+train-tickets-worker          Ready    <none>          50s   v1.37.0
+train-tickets-worker2         Ready    <none>          50s   v1.37.0
 $ kubectl get pods -o wide
-NAME                     READY   STATUS    RESTARTS   AGE    IP           NODE                            NOMINATED NODE   READINESS GATES
-tickets-7d79b7bf-np62w   1/1     Running   0          102s   10.244.1.2   train-tickets-worker2   <none>           <none>
-tickets-7d79b7bf-qjlsq   1/1     Running   0          102s   10.244.2.3   train-tickets-worker    <none>           <none>
+NAME                     READY   STATUS    RESTARTS   AGE   IP           NODE                            NOMINATED NODE   READINESS GATES
+tickets-7d79b7bf-mr6sb   1/1     Running   0          36s   10.244.2.2   train-tickets-worker2   <none>           <none>
+tickets-7d79b7bf-xnx9x   1/1     Running   0          36s   10.244.1.3   train-tickets-worker    <none>           <none>
 $ curl -s 'localhost:9200/_cat/allocation?h=node,disk.percent' \
     | grep store
 store 0
 
 ## box 2: One collector on each node
 $ docker exec train-tickets-worker ls /var/log/containers
-elasticsearch-54cf57b99d-sjwfl_logging_elasticsearch-ccfe488e9e8dd50b0dcfa7fc1f033e2618b1923e2d0b00a89b74eff087bad788.log
-kindnet-t4gfv_kube-system_kindnet-cni-45963ef96ceda14c127dbf5c337d5b794d61148e45aac5f1404b6ead8d9d6139.log
-kube-proxy-jhqmz_kube-system_kube-proxy-5dfe8acce66443e985bd4637f0667a5d80252ab84d6ea1ad0d7e316a60060d0b.log
-tickets-7d79b7bf-qjlsq_default_shop-a2d31dc36aabf66ab53d1fb7493a8ec94f3a4a135d6c48a5d74d1d0b9aac359d.log
+elasticsearch-54cf57b99d-v2g76_logging_elasticsearch-450106bd952305b0dd246921e9f452d0dfaa06d17166228ed188e603eab15ae7.log
+kindnet-fx8wf_kube-system_kindnet-cni-034d5d39ad53d57105aed4a8a3ab4a0e62cf55607d1d72c76f3e20ce1d0d3969.log
+kube-proxy-vbm4t_kube-system_kube-proxy-1c4a383fd5a8225b58e433341ec791253e7ba9f13cbcaca7d7d5c609198e0f8a.log
+tickets-7d79b7bf-xnx9x_default_shop-775aaa68c606d03ad5b163bfcec87a70a23355a75cc20519c43f5b2b547a8a6e.log
 $ helm repo add fluent https://fluent.github.io/helm-charts
-"fluent" has been added to your repositories
+"fluent" already exists with the same configuration, skipping
 $ helm upgrade --install fluent-bit fluent/fluent-bit \
     --version 0.59.1 -n logging -f fluent-bit-values.yaml
 Release "fluent-bit" does not exist. Installing it now.
 NAME: fluent-bit
-LAST DEPLOYED: Mon Dec 28 09:17:36 2026
+LAST DEPLOYED: Mon Dec 28 12:30:26 2026
 NAMESPACE: logging
 STATUS: deployed
 REVISION: 1
@@ -84,11 +85,11 @@ Waiting for daemon set "fluent-bit" rollout to finish: 1 of 3 updated pods are a
 Waiting for daemon set "fluent-bit" rollout to finish: 2 of 3 updated pods are available...
 daemon set "fluent-bit" successfully rolled out
 $ kubectl -n logging get pods -o wide
-NAME                             READY   STATUS    RESTARTS   AGE     IP           NODE                                  NOMINATED NODE   READINESS GATES
-elasticsearch-54cf57b99d-sjwfl   1/1     Running   0          2m15s   10.244.2.2   train-tickets-worker          <none>           <none>
-fluent-bit-9gkd9                 1/1     Running   0          29s     10.244.2.4   train-tickets-worker          <none>           <none>
-fluent-bit-ffhhm                 1/1     Running   0          29s     10.244.1.3   train-tickets-worker2         <none>           <none>
-fluent-bit-zqlh7                 1/1     Running   0          29s     10.244.0.5   train-tickets-control-plane   <none>           <none>
+NAME                             READY   STATUS    RESTARTS   AGE   IP           NODE                                  NOMINATED NODE   READINESS GATES
+elasticsearch-54cf57b99d-v2g76   1/1     Running   0          45s   10.244.1.2   train-tickets-worker          <none>           <none>
+fluent-bit-prvxq                 1/1     Running   0          9s    10.244.2.3   train-tickets-worker2         <none>           <none>
+fluent-bit-psfvz                 1/1     Running   0          9s    10.244.1.4   train-tickets-worker          <none>           <none>
+fluent-bit-vcfjm                 1/1     Running   0          9s    10.244.0.5   train-tickets-control-plane   <none>           <none>
 
 ## box 3: Sell one seat two times
 $ for n in 4820 4821 4822 4823 4824 4825 4826 4827; do \
@@ -101,17 +102,17 @@ order 4824: seat 12A is not free
 order 4825: seat 12A is not free
 order 4826: seat 12A is not free
 order 4827: seat 12A is not free
-$ sleep 10
+$ sleep 20
 
 $ curl -s 'localhost:9200/k8s-logs-*/_search?q=seat:12A+AND+event:"seat+sold"' \
     | jq -r '.hits.hits[]._source | [.event, .order, .kubernetes.pod_name] | join("  ")'
-seat sold  4821  tickets-7d79b7bf-np62w
-seat sold  4820  tickets-7d79b7bf-qjlsq
+seat sold  4821  tickets-7d79b7bf-mr6sb
+seat sold  4820  tickets-7d79b7bf-xnx9x
 
 ## box 4: Read an error in one piece
 $ curl -d seat=99Z localhost:8000/orders/4830
 order 4830: error
-$ sleep 10
+$ sleep 20
 
 $ curl -s 'localhost:9200/k8s-logs-*/_count?q=log:KeyError' | jq .count
 1
@@ -139,7 +140,7 @@ k8s-logs-2026.12.25  disk 69 percent
 k8s-logs-2026.12.26  disk 78 percent
 k8s-logs-2026.12.27  disk 87 percent
 k8s-logs-2026.12.28  disk 95 percent
-$ sleep 15
+$ sleep 30
 
 $ curl -s -H 'Content-Type: application/json' \
     localhost:9200/k8s-logs-$(date -u +%Y.%m.%d)/_doc \
@@ -162,7 +163,7 @@ $ sleep 45
 
 $ curl -s 'localhost:9200/_cat/allocation?h=node,disk.percent' \
     | grep store
-store      87
+store      86
 $ curl -s 'localhost:9200/k8s-logs-*/_count?q=order:4840' | jq .count
 1
 
@@ -187,12 +188,9 @@ k8s-logs-2026.12.28
 $ curl -s -X PUT 'localhost:9200/k8s-logs-*/_settings' \
     -H 'Content-Type: application/json' -d @old-indices.json
 {"acknowledged":true}
-$ sleep 30
+$ sleep 60
 
 $ curl -s 'localhost:9200/_cat/indices/k8s-logs-*?h=index&s=index'
-k8s-logs-2026.12.19
-k8s-logs-2026.12.20
-k8s-logs-2026.12.21
 k8s-logs-2026.12.22
 k8s-logs-2026.12.23
 k8s-logs-2026.12.24
@@ -202,17 +200,17 @@ k8s-logs-2026.12.27
 k8s-logs-2026.12.28
 $ curl -s 'localhost:9200/_cat/allocation?h=node,disk.percent' \
     | grep store
-store      87
+store      60
 
 ## box 7: Ask for the oldest and the newest line
 $ curl -s 'localhost:9200/k8s-logs-*/_search?size=1&sort=@timestamp:asc' \
     | jq -r '.hits.hits[0]._source."@timestamp"'
-null
+2026-12-22T12:00:00Z
 $ curl -s 'localhost:9200/k8s-logs-*/_search?size=1&sort=@timestamp:desc' \
     | jq -r '.hits.hits[0]._source."@timestamp"'
-2026-12-28T16:24:07.989Z
+2026-12-28T19:34:42.592Z
 $ date -u
-Mon Dec 28 16:24:10 UTC 2026
+Mon Dec 28 19:34:44 UTC 2026
 
 ## the lab
 $ cp seven-days.json three-days.json
@@ -233,7 +231,7 @@ $ curl -s -X PUT localhost:9200/_index_template/k8s-logs -H 'Content-Type: appli
 {"acknowledged":true}
 $ curl -s -X PUT 'localhost:9200/k8s-logs-*/_settings' -H 'Content-Type: application/json' -d @old-indices.json
 {"acknowledged":true}
-$ sleep 30
+$ sleep 60
 
 $ curl -s 'localhost:9200/_cat/indices/k8s-logs-*?h=index&s=index'
 k8s-logs-2026.12.26
@@ -245,6 +243,7 @@ $ curl -s 'localhost:9200/k8s-logs-*/_ilm/explain' | jq -c '.indices[] | [.index
 ["k8s-logs-2026.12.26",true,"three-days"]
 ["k8s-logs-2026.12.27",true,"three-days"]
 ["k8s-logs-2026.12.28",true,"three-days"]
-00fbabd6637c   train-tickets-control-plane   54.94%    642.7MiB / 19.49GiB   3.22%     378MB / 335MB     1.05MB / 1.09GB   311
-a8adfd5658c6   train-tickets-worker2         12.28%    186.7MiB / 19.49GiB   0.94%     51.6MB / 915kB    221kB / 580MB     125
-c85db6d9ad6a   train-tickets-worker          25.48%    1.423GiB / 19.49GiB   7.30%     1.12GB / 12.3MB   246kB / 2.54GB    284
+21b2667869b6   train-tickets-control-plane      5.96%     907.1MiB / 7.75GiB   11.43%    377MB / 332MB     41.8MB / 1.14GB   293
+bf1ebaca8a83   train-tickets-worker2            1.23%     227.7MiB / 7.75GiB   2.87%     51.2MB / 685kB    107MB / 692MB     117
+56940214ff02   train-tickets-worker             2.09%     1.45GiB / 7.75GiB    18.71%    1.11GB / 10.2MB   263MB / 2.64GB    292
+12:35  up  7:06, 2 users, load averages: 12.62 14.21 15.68

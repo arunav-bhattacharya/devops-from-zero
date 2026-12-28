@@ -7,7 +7,7 @@
 The computer is shared. So each container, volume and network of --names and each image of --images (only those that the lesson builds itself) gets "dfz-<lesson>-" in front while a command runs, and the first port of --ports becomes 20000 + 10 x lesson, the next one 1 more. The print has the names and ports of the lesson again,
 and the path of FOLDER becomes <this folder>. Look at the first run with care: a name that is also a normal word can change at a wrong place (then give a different list, or a name that is not a word)."""
 import argparse, json, os, pathlib, re, socket, subprocess, sys, tempfile, time
-a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument("lesson"); a.add_argument("folder"); a.add_argument("file", nargs="?"); a.add_argument("--page", action="store_true"); a.add_argument("--names", default=""); a.add_argument("--images", default=""); a.add_argument("--ports", default=""); a.add_argument("--shell", default="bash"); A = a.parse_args()
+a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument("lesson"); a.add_argument("folder"); a.add_argument("file", nargs="?"); a.add_argument("--page", action="store_true"); a.add_argument("--names", default=""); a.add_argument("--images", default=""); a.add_argument("--ports", default=""); a.add_argument("--limit", type=int, default=0, help="seconds for each command (0: 15 minutes for a command that waits, 110 seconds for each other one)"); a.add_argument("--shell", default="bash"); A = a.parse_args()
 P = f"dfz-{A.lesson}-"; N = sorted(filter(None, A.names.split(",")), key=len, reverse=True); PORT = {p: str(20000 + 10 * int(A.lesson[1:]) + i) for i, p in enumerate(filter(None, A.ports.split(",")))}
 HOME = tempfile.mkdtemp(prefix="dfz-run-"); pathlib.Path(HOME, ".curlrc").write_text("silent\nshow-error\n")      # curl shows no progress in a terminal, but it does in a file
 D = pathlib.Path(A.folder).resolve()
@@ -22,7 +22,7 @@ def there(c):
 
 
 # a command whose work is to wait (for an image, a Pod, a cluster) gets 15 minutes, each other one 110 seconds: a box that goes on too early makes all later ones fail
-LIMIT = lambda c: 900 if re.search(r"rollout status|kubectl[^|;]* wait |--wait\b|docker (compose )?(pull|build)|docker compose[^|;]* up|kind create|helm (install|upgrade)", c) else 110
+LIMIT = lambda c: A.limit if A.limit else 900 if re.search(r"rollout status|kubectl[^|;]* wait |--wait\b|docker (compose )?(pull|build)|docker compose[^|;]* up|kind create|helm (install|upgrade)", c) else 110
 
 
 def back(o):

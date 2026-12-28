@@ -30,23 +30,25 @@ kind create cluster --config kind.yaml \
     --image kindest/node:v1.37.0 --wait 90s
 kind load docker-image tickets:2.0 --name train-tickets
 kubectl apply -f store.yaml -f shop.yaml
-kubectl -n logging rollout status deploy/elasticsearch --timeout 600s
+kubectl -n logging rollout status deploy/elasticsearch --timeout 1200s
 helm repo add fluent https://fluent.github.io/helm-charts
 helm upgrade --install fluent-bit fluent/fluent-bit \
     --version 0.59.1 -n logging -f fluent-bit-values.yaml
 kubectl -n logging get pods -o wide
 ```
 
+The first time, the node downloads Elasticsearch, about 740 MB. The command `rollout status` waits for it, and this can need some minutes. If it ends with "timed out", run it one more time.
+
 ## Fill the disk
 
 ```bash
 python3 fill.py
-sleep 15
+sleep 30
 curl -s -H 'Content-Type: application/json' \
     localhost:9200/k8s-logs-$(date -u +%Y.%m.%d)/_doc -d '{"event": "test"}' | jq
 ```
 
-The answer has the status 429. Delete the oldest index, and some seconds later the store takes new lines again.
+The answer has the status 429. If it has no error, the store did not look at its disk yet: wait some seconds, and send the line again. Delete the oldest index, and some seconds later the store takes new lines again.
 
 ## Stop it
 

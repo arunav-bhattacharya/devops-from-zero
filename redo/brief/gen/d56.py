@@ -31,7 +31,9 @@ disk usage exceeded flood-stage watermark, index has
 read-only-allow-delete block; ..."
 ```
 
-The first command shows only the line of the store: of 100 parts of the disk, 95 are used. The second one sends a line to the index of 9 May. An index is a drawer for the lines of one day. The outputs on this page have the days of the story, from 5 to 15 May. On your computer, the last index has the date of today.
+The first command shows only the line of the store: of 100 parts of the disk, 95 are used. The second one sends a line to the index of 9 May. The option `-d` gives the text, and `-H` says that this text is JSON. Then `jq` takes two values out of the answer.
+
+An index is a drawer for the lines of one day. In the name, `k8s` is a short form of Kubernetes: K, eight letters, s. The outputs on this page have the days of the story, from 5 to 15 May. On your computer, the last index has the date of today.
 
 The number 429 means "too many requests". Here, this name is wrong: one request is already too many. Read the reason behind it.
 
@@ -71,14 +73,14 @@ tickets-7d79b7bf-qjlsq_default_shop-....log
 The name has a fixed form: `<Pod>_<namespace>_<container>-<ID of the container>.log`. The line in the file has more than the shop wrote. The time, the stream and the letter `F` (a full line) stand in front of it:
 
 ```text
-2026-05-15T13:40:38.903071365Z stdout F {"level": "INFO", ...}
+...14:32:41.320885919Z stdout F {...}
 ```
 
 The first part is the Pod, then comes the namespace (a folder for names in the cluster), and then the container.
 
 The node does not keep the files for ever, because its disk has an end. When a file is full, it begins a new one, and it deletes the oldest one. This is log rotation. A small example: a file has room for 3 lines, and the node keeps 2 files. Line 7 begins the third file, so the lines 1, 2 and 3 are deleted.
 
-With normal settings, a node keeps 5 files of 10 MB for each container. In our small cluster, `kind.yaml` says 2 files of 1 MB, so you see the end sooner.
+With normal settings, a node keeps 5 files of 10 MB for each container. Why not more? All containers of the node share its disk: 100 containers with 50 MB each already need 5 GB. In our small cluster, `kind.yaml` says 2 files of 1 MB, so you see the end sooner.
 
 So a collector must run on each node and read the files in time. A Deployment gives a number of Pods, and two of them can stand on the same node. A **DaemonSet** has another rule: one Pod on each node.
 
@@ -98,6 +100,12 @@ tolerations:                       # also run on the control plane
 ```
 
 - `path` is the folder on the node. The Helm chart gives the Pod this folder of its node, and it can only read the lines of its own node.
+- `tag` gives each line a name that begins with `kube.`. A filter or an output says with `match` which names it takes.
+- `multiline.parser: cri` knows the form of the file: it takes the time, the stream and the letter `F` away from the line. `cri` is the name of this form.
+- `mem_buf_limit` is the place for lines that wait in memory. 5 MB is small, because this memory is used on each node. When it is full, Fluent Bit reads no more, and the lines wait in the file.
+
+Three settings say what it reads, and from where:
+
 - `exclude_path` leaves out the namespace `logging`. Without it, Fluent Bit reads its own errors, and each error makes a new one.
 - `db` is the bookmark. After a new start, Fluent Bit goes on at its last line.
 - `read_from_head: on` also reads what was in the files before Fluent Bit came.
@@ -115,7 +123,7 @@ A part of Fluent Bit that changes a line on its way is a filter. The filter `kub
 
 ```json
 {
-    "event": "seat sold",
+  "event": "seat sold",
   "order": "4820",
   "seat": "12A",
   "kubernetes": {
@@ -174,7 +182,7 @@ A rule for `multiline` says this in two states. The first one says how an event 
 """ + cut("      multiline_parsers:\n", "      pipeline:\n") + """
 ```
 
-`(?!...)` means "does not begin with". So each line that begins with a brace or with `Traceback` is a new event, and each other line goes to the event before it. The number 1000 is in milliseconds: after one second with no new line, the event is complete.
+In these patterns, `^` is the start of the line and `|` means "or". `(?!...)` means "does not begin with". So each line that begins with a brace or with `Traceback` is a new event, and each other line goes to the event before it. The number 1000 is in milliseconds: after one second with no new line, the event is complete. One second is enough, because Python writes all eight lines in one moment. A longer time makes each error come later.
 
 Fluent Bit also has ready rules, for example `python`, `java` and `go`. Try them with a real error of your own program. We made our own rule, because the shop writes JSON and errors into the same log.
 
@@ -187,6 +195,10 @@ S4 = """A store that uses its disk up to the last place cannot write its own not
 | `low` | 85 percent | It puts no second copy of a new index on this node |
 | `high` | 90 percent | It tries to move data to other nodes |
 | `flood_stage` | 95 percent | It closes each index with a part on this node: no new line |
+
+Why 95, and not 99? A normal store looks at its disk only every 30 seconds. Lines still come between two looks, and they need a place. Why not 80? Then one fifth of the disk stays empty for ever.
+
+The store opens at 90, not at 94, because the next lines close it again at once. You can change the numbers, but keep the order: `low`, `high`, `flood_stage`.
 
 On a large disk, the marks come later. The store closes when less than 100 GB are free, so on a disk of 10 TB this is at 99 percent.
 
@@ -207,6 +219,8 @@ What happens to the new lines in the meantime? Fluent Bit keeps them in its memo
 """ + cut("        outputs:\n") + """
 ```
 
+`logstash_format: on` makes one index for each day, and `logstash_prefix` is the start of its name. The name comes from Logstash, an older collector. `suppress_type_name: on` leaves out an old field that new versions of Elasticsearch refuse. `trace_error: on` writes the answer of the store into the log of Fluent Bit when it refuses a line.
+
 `generate_id: on` gives each line a number of its own. So a second try does not store a line two times.
 
 But "no limits" is not "no loss". The lines wait in the memory of Fluent Bit, here up to 5 MB, and then in the files on the node. We closed the store for about 75 seconds and let two Pods write: a quiet one with 300 lines, and a loud one with 60,000. The figure shows what came later. The node replaced the files with the missing lines before Fluent Bit read them.
@@ -220,7 +234,7 @@ Two things that people try, and that do not help:
 
 S5 = """To delete a day by hand is work for each day, and a person forgets it. The store knows the age of each index, so it can do this alone. It needs three things from you.
 
-First the rule, with an age and an action. Its name is lifecycle policy:
+First the rule, with an age and an action. Its name is lifecycle policy. In the address, `_ilm` means "index lifecycle management":
 
 ```json seven-days.json:4
 """ + pol + """
@@ -234,8 +248,9 @@ The rule alone does nothing, because no index has it. And tomorrow, the store ma
 
 - `index.lifecycle.name` ties the index to the rule.
 - `parse_origination_date` takes the age from the date in the name. Without it, the age begins when the index is made.
+- `priority` is for a store with many templates: when two of them fit the same name, the larger number wins. Here only one fits, so 500 is only an example.
 - `number_of_replicas: 0` is only for this lab with one node. At work, keep one copy on another node.
-- `mappings` sets the types. An order number is a `keyword`, so it stays in one piece.
+- `mappings` sets the types. An order number is a `keyword`, so it stays in one piece. `filler` is only the practice text of `fill.py`, and the store does not search in it.
 
 The third part is for the indices that are there already. A template does not change them. In our test, ten old indices had `"managed": false` after the template came. This file, sent one time to `k8s-logs-*/_settings`, gives them the rule:
 
@@ -248,10 +263,15 @@ The three indices older than seven days went away in less than a minute, and the
 How many days do you need? Take the size of one day, and calculate:
 
 ```text
-size of one day x (number of days + 1) x copies < 80 percent of the disk
+size of one day x (days + 1) x copies
+    < 80 percent of the disk
 ```
 
-The "+ 1" is for the day of today. In our lab, one day has 27 MB, and seven days and today have 216 MB. This is 68 percent of 320 MB. Also ask the people who need the logs: a fault that a customer reports after ten days needs more than seven days. Some laws also say how long you must keep a log, or when you must delete it."""
+Our store normally has seven indices: today and the six days before it. The "+ 1" is for the time after midnight: the new day begins, and the oldest one is not away yet. In our lab, one day has 27 MB, so eight days have 216 MB. This is 68 percent of 320 MB.
+
+Why under 80 percent? A normal week then never starts the alarm. And from 80 to 95 percent, 48 MB are free in our lab, more than one day of lines. So a person has time.
+
+Why seven days, and not ten? Ten days and today are eleven, and 11 x 27 MB = 297 MB. This is 93 percent of the disk. Also ask the people who need the logs: a fault that a customer reports after ten days needs more than seven days. Some laws also say how long you must keep a log, or when you must delete it."""
 
 S6 = """Take the smallest thing that does your job:
 
@@ -266,7 +286,7 @@ The way of the logs needs its own alarms, because the shop does not feel a fault
 | Alarm | Why |
 |---|---|
 | The disk is over 80 percent | You have time before the first mark at 85 |
-| No new line for ten minutes | It finds each fault: a full disk, a wrong password, no collector |
+| No new line for ten minutes | It finds each fault: a full disk, a wrong password, no collector. Choose a time in which your programs always write a line |
 | The health of the store is red | An index has no place. In our test, this came with the first new day |
 | Fluent Bit repeats many tries | The store is slow, or it refuses lines |
 
@@ -294,10 +314,11 @@ J = "-H 'Content-Type: application/json'"
 T0 = step("Start the small cluster", 10,
     ["Open the folder `labs/train-tickets/cluster-logs`. Give Docker at least 4 GB of memory.",
      "Run the first three commands. They build the shop, make a cluster with three nodes, and load the shop into it.",
-     "Run the next two commands. The first time, the node downloads Elasticsearch, and this needs some minutes.",
+     "Run the next two commands. The first time, the node downloads Elasticsearch, about 740 MB. So the terminal can say `Waiting for deployment` for some minutes (six on a busy computer).",
+     "If the command ends with \"timed out\", run it one more time. Go on only when it says `successfully rolled out`.",
      "Ask the store how full its disk is."],
     "Three nodes, two Pods of the shop, and one store. The disk of the store is at 0 or 1 percent.",
-    "docker build -q -t tickets:2.0 .\nkind create cluster --config kind.yaml \\\n    --image kindest/node:v1.37.0 --wait 90s\nkind load docker-image tickets:2.0 --name train-tickets\nkubectl apply -f store.yaml -f shop.yaml\nkubectl -n logging rollout status deploy/elasticsearch --timeout 600s\nkubectl get nodes\nkubectl get pods -o wide\ncurl -s 'localhost:9200/_cat/allocation?h=node,disk.percent' \\\n    | grep store")
+    "docker build -q -t tickets:2.0 .\nkind create cluster --config kind.yaml \\\n    --image kindest/node:v1.37.0 --wait 90s\nkind load docker-image tickets:2.0 --name train-tickets\nkubectl apply -f store.yaml -f shop.yaml\nkubectl -n logging rollout status deploy/elasticsearch --timeout 1200s\nkubectl get nodes\nkubectl get pods -o wide\ncurl -s 'localhost:9200/_cat/allocation?h=node,disk.percent' \\\n    | grep store")
 T1 = step("One collector on each node", 5,
     ["Look into the log folder of one node, and find the file of the shop.",
      "Tell Helm where the chart is, and install Fluent Bit.",
@@ -306,24 +327,24 @@ T1 = step("One collector on each node", 5,
     "docker exec train-tickets-worker ls /var/log/containers\nhelm repo add fluent https://fluent.github.io/helm-charts\nhelm upgrade --install fluent-bit fluent/fluent-bit \\\n    --version 0.59.1 -n logging -f fluent-bit-values.yaml\nkubectl -n logging rollout status daemonset/fluent-bit\nkubectl -n logging get pods -o wide")
 T2 = step("Sell one seat two times", 4,
     ["Buy the seat 12A eight times. Kubernetes sends each call to one of the two Pods.",
-     "Wait 10 seconds. Then ask the store for the sales of this seat.",
+     "Wait 20 seconds. Then ask the store for the sales of this seat.",
      "Compare the two names at the end of the lines."],
     "Two of the eight answers say `seat 12A is yours`. The store shows two lines `seat sold`, and each one has another Pod. If you see only one, all calls went to the same Pod: buy the seat some times more.",
-    "for n in 4820 4821 4822 4823 4824 4825 4826 4827; do \\\n    curl -d seat=12A localhost:8000/orders/$n; done\nsleep 10\ncurl -s 'localhost:9200/k8s-logs-*/_search?q=seat:12A+AND+event:\"seat+sold\"' \\\n    | jq -r '.hits.hits[]._source | [.event, .order, .kubernetes.pod_name] | join(\"  \")'")
+    "for n in 4820 4821 4822 4823 4824 4825 4826 4827; do \\\n    curl -d seat=12A localhost:8000/orders/$n; done\nsleep 20\ncurl -s 'localhost:9200/k8s-logs-*/_search?q=seat:12A+AND+event:\"seat+sold\"' \\\n    | jq -r '.hits.hits[]._source | [.event, .order, .kubernetes.pod_name] | join(\"  \")'")
 T3 = step("Read an error in one piece", 3,
     ["Buy a seat that does not exist.",
-     "Wait 10 seconds. Then count the documents with the word `KeyError`.",
+     "Wait 20 seconds. Then count the documents with the word `KeyError`.",
      "Read the full text of the document."],
-    "The count is 1, and the text has all eight lines, from `Traceback` to `KeyError: 99`.",
-    "curl -d seat=99Z localhost:8000/orders/4830\nsleep 10\ncurl -s 'localhost:9200/k8s-logs-*/_count?q=log:KeyError' | jq .count\ncurl -s 'localhost:9200/k8s-logs-*/_search?q=log:KeyError' \\\n    | jq -r '.hits.hits[0]._source.log'")
+    "The count is 1, and the text has all eight lines, from `Traceback` to `KeyError: 99`. If the count is 0, the line is still on its way: wait some seconds, and ask again.",
+    "curl -d seat=99Z localhost:8000/orders/4830\nsleep 20\ncurl -s 'localhost:9200/k8s-logs-*/_count?q=log:KeyError' | jq .count\ncurl -s 'localhost:9200/k8s-logs-*/_search?q=log:KeyError' \\\n    | jq -r '.hits.hits[0]._source.log'")
 T4 = step("Fill the disk, and open the store again", 8,
-    ["Run `fill.py`. It writes ten old days in about one minute.",
-     "Wait 15 seconds. Then send one line to the index of today: the answer is 429.",
+    ["Run `fill.py`. It writes ten old days and today. This needs about one minute, and some minutes on a busy computer.",
+     "Wait 30 seconds, because the store must look at its disk first. Then send one line to the index of today: the answer is 429. If it is `null`, the store still took the line, so wait and send it again.",
      "Buy the seat 10C, and look for the order. It is not in the store.",
      "Read the name of the oldest index. It must be ten days old. Then run the next command, which deletes it.",
      "Wait 45 seconds, and look for the order again."],
     "First 95 percent and 429, and the count of the order is 0. After the deletion, about 87 percent, and the count is 1: the line waited in Fluent Bit.",
-    "python3 fill.py\nsleep 15\ncurl -s " + J + " \\\n    localhost:9200/k8s-logs-$(date -u +%Y.%m.%d)/_doc \\\n    -d '{\"event\": \"test\"}' | jq '.status, .error.reason'\ncurl -d seat=10C localhost:8000/orders/4840\nsleep 10\ncurl -s 'localhost:9200/k8s-logs-*/_count?q=order:4840' | jq .count\ncurl -s 'localhost:9200/_cat/indices/k8s-logs-*?h=index&s=index' \\\n    | head -1\ncurl -s -X DELETE localhost:9200/$(curl -s \\\n    'localhost:9200/_cat/indices/k8s-logs-*?h=index&s=index' | head -1)\nsleep 45\ncurl -s 'localhost:9200/_cat/allocation?h=node,disk.percent' \\\n    | grep store\ncurl -s 'localhost:9200/k8s-logs-*/_count?q=order:4840' | jq .count")
+    "python3 fill.py\nsleep 30\ncurl -s " + J + " \\\n    localhost:9200/k8s-logs-$(date -u +%Y.%m.%d)/_doc \\\n    -d '{\"event\": \"test\"}' | jq '.status, .error.reason'\ncurl -d seat=10C localhost:8000/orders/4840\nsleep 10\ncurl -s 'localhost:9200/k8s-logs-*/_count?q=order:4840' | jq .count\ncurl -s 'localhost:9200/_cat/indices/k8s-logs-*?h=index&s=index' \\\n    | head -1\ncurl -s -X DELETE localhost:9200/$(curl -s \\\n    'localhost:9200/_cat/indices/k8s-logs-*?h=index&s=index' | head -1)\nsleep 45\ncurl -s 'localhost:9200/_cat/allocation?h=node,disk.percent' \\\n    | grep store\ncurl -s 'localhost:9200/k8s-logs-*/_count?q=order:4840' | jq .count")
 T5 = step("Give each day an end", 5,
     ["Send the rule and the template to the store.",
      "List the indices. The old days are all there, because the template came after them.",
@@ -403,9 +424,9 @@ L = {
         "steps": [
             {"say": "You are the disk of the lab, with 320 MB. Each day brings 27 MB. Your mark is 95 percent, or 304 MB."},
             {"say": "With no rule, you count: how many days have a place?",
-             "code": "304 MB / 27 MB for each day = 11.3 days", "lang": "text"},
+             "code": "304 MB / 27 MB = 11.3 days", "lang": "text"},
             {"say": "So after eleven days you are nearly full, and on day twelve the store closes. Nobody changed a thing on this day."},
-            {"say": "Now you get the rule: an index goes away after seven days. You keep today and the seven days before it, at most eight.",
+            {"say": "Now you get the rule: an index goes away after seven days. You keep today and the six days before it. After midnight, there are eight until the oldest one is deleted, so you calculate with eight.",
              "code": "8 x 27 MB = 216 MB = 68 percent", "lang": "text"},
             {"say": "Then a busy week comes, and each day has 40 MB. You calculate again.",
              "code": "8 x 40 MB = 320 MB = 100 percent", "lang": "text"},

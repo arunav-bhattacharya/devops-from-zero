@@ -35,7 +35,7 @@
 
   // step 8: the long name in three parts
   S[8] = function () {
-    var s = '', Y = 212, A = k.anatomy(96, Y, [[POD, 0, { on: 2, now: ['2@pod', '5@says'], wait: 0 }, '#326CE5'], ['default', 0, { on: 3, now: ['3@namespace', '5@says'], wait: 0 }, '#7A5FB4'], ['shop', 0, { on: 4, now: ['4@last', '5@says'], wait: 0 }, '#2C86B8'], ['....log', 0, { on: 4, now: [], wait: 0 }, '#8794AE']], { z: 32, gap: 32 }), G = k.anatomy(96, Y, [[POD, 0, { on: 1, off: 2, now: [], wait: '@three' }, '#8794AE'], ['default', 0, { on: 1, off: 3, now: [], wait: '@three+160' }, '#8794AE'], ['shop', 0, { on: 1, off: 4, now: [], wait: '@three+320' }, '#8794AE'], ['....log', 0, { on: 1, off: 4, now: [], wait: '@three+320' }, '#8794AE']], { z: 32, gap: 32 });
+    var s = '', Y = 212, A = k.anatomy(96, Y, [[POD, 0, { on: 2, now: ['2@pod', '5@says'], wait: 0 }, '#326CE5'], ['default', 0, { on: 3, now: ['3@namespace', '5@says'], wait: 0 }, '#7A5FB4'], ['shop', 0, { on: 4, now: ['4@third', '5@says'], wait: 0 }, '#2C86B8'], ['....log', 0, { on: 4, now: ['4@long'], wait: 0 }, '#8794AE']], { z: 32, gap: 32 }), G = k.anatomy(96, Y, [[POD, 0, { on: 1, off: 2, now: [], wait: '@three' }, '#8794AE'], ['default', 0, { on: 1, off: 3, now: [], wait: '@three+160' }, '#8794AE'], ['shop', 0, { on: 1, off: 4, now: [], wait: '@three+320' }, '#8794AE'], ['....log', 0, { on: 1, off: 4, now: [], wait: '@three+320' }, '#8794AE']], { z: 32, gap: 32 });
     var gapx = function (i) { return A.x[i] + A.w[i] + 16; };
     s += '<g id="g8">' + D.sheet(96, Y - 40, 1024, 80, { on: 0, off: '1@three', now: ['1@name'] }, k.known('log', 142, Y, 46) + mo(190, Y + 10, POD + '_default_shop-....log', 29)) + G.s + A.s;
     s += part([0, 1].map(function (i) { return '<rect class="hl" x="' + (gapx(i) - 14) + '" y="' + (Y - 28) + '" width="28" height="60" rx="8"/>' + mo(gapx(i), Y + 8, '_', 32, INK, 'middle'); }).join('') + mo(gapx(2), Y + 10, '-', 28, INK, 'middle'), KP({ on: 1, now: ['1@line'], wait: '@three+160' }));
@@ -62,8 +62,9 @@
     // the name, and the real numbers
     s += '</g>' + k.duo(430, 440, 420, 'Log rotation', 'New file in, oldest file out', { on: 5, off: 6, now: ['5@rotation'], wait: '@change' }, C.BLUE[1]);
     s += D.t(96, 446, 'A real node, for each container', 24, INK, { on: 6, wait: 0 });
-    [1, 2, 3, 4, 5].forEach(function (n, i) { var x = 96 + i * 150; s += D.sheet(x, 466, 136, 112, { on: 6, now: i ? ['6@five'] : ['6@five', '7@file'], wait: L(6, '@five', 0) + i * 130 }, k.known('log', x + 68, 498, 36) + tx(x + 68, 554, '10 MB', 25, INK, 700, 'middle')); });
-    s += D.t(96, 614, 'The oldest one: deleted next', 23, D.RED, { on: 7, wait: '@some' }) + t.ar('M856,522 H930', [942, 522], { on: 7, now: [], wait: '@leave' }, '#3F8F5F', { w: 5, k: 1.3 }) + D.sheet(956, 474, 228, 96, { on: 7, now: ['7@leave'], wait: '@leave' }, tx(1070, 514, 'Leave the node', 23, D.OK, 700, 'middle') + tx(1070, 546, 'in time', 23, D.OK, 700, 'middle'));
-    return { s: s, dy: 6, go: D.each(7, function (n, mv) { D.lift('g9', mv, n, 5, [0, 90]); D.go('f91', mv, n, 4, L(4, '@deleted', 0), [0, 0], [0, 110, 0], 700); }) };
+    s += D.sheet(884, 474, 300, 96, { on: 7, off: 8, now: ['7@fifty'], wait: '@each' }, tx(1034, 514, '5 x 10 = 50 MB', 26, INK, 700, 'middle') + tx(1034, 548, 'for each container', 23, MUT, 600, 'middle'));
+    [1, 2, 3, 4, 5].forEach(function (n, i) { var x = 96 + i * 150; s += D.sheet(x, 466, 136, 112, { on: 6, now: i ? ['6@five'] : ['6@five', '8@file'], wait: L(6, '@five', 0) + i * 130 }, k.known('log', x + 68, 498, 36) + tx(x + 68, 554, '10 MB', 25, INK, 700, 'middle')); });
+    s += D.t(96, 614, 'The oldest one: deleted next', 23, D.RED, { on: 8, wait: '@some' }) + t.ar('M856,522 H930', [942, 522], { on: 8, now: [], wait: '@leave' }, '#3F8F5F', { w: 5, k: 1.3 }) + D.sheet(956, 474, 228, 96, { on: 8, now: ['8@leave'], wait: '@leave' }, tx(1070, 514, 'Leave the node', 23, D.OK, 700, 'middle') + tx(1070, 546, 'in time', 23, D.OK, 700, 'middle'));
+    return { s: s, dy: 6, go: D.each(8, function (n, mv) { D.lift('g9', mv, n, 5, [0, 90]); D.go('f91', mv, n, 4, L(4, '@deleted', 0), [0, 0], [0, 110, 0], 700); }) };
   };
 })();

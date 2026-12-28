@@ -1,5 +1,5 @@
 """The film of d56, "Collect the logs of a whole cluster". Run: python3 redo/brief/gen/d56_story.py   (writes story.json and commands.txt in videos/story/d56)
-Each output of a terminal comes from redo/brief/runs/d56 (boxes.log, film2.log, film3.log, norule.log, extra.log, lost.log). The runs were on 28 December; the film writes 15 May for this day, and moves all other days in the same way."""
+Each output of a terminal comes from redo/brief/runs/d56 (boxes-film.log, film2.log, film3.log, norule.log, extra.log, lost.log). The runs were on 28 December; the film writes 15 May for this day, and moves all other days in the same way."""
 import json, pathlib
 F = pathlib.Path(__file__).resolve().parents[3] / "videos/story/d56"
 S = []
@@ -87,20 +87,21 @@ step("The name of the file helps",
      "Look at the long name of this file. It has three parts, with a line between them.",
      "First comes the name of the Pod.",
      "Then comes the namespace. This is a folder for names in the cluster, and this one is default.",
-     "The last part is the name of the container: shop.",
+     "The third part is the container: shop. Behind it comes only its ID, a long number.",
      "So the name of the file says who wrote the lines in it. We need this later.",
      more={3: .5, 5: .5})
 
 step("The node throws lines away",
-     "A small example, large in the middle: a file with room for three lines. Lines 1, 2, 3 fall in; it is full. At “new file” a second file comes, lines 4, 5, 6. At “seventh” a third file comes, and the first one with 1, 2, 3 falls out: red at “gone”. Title of the example “2 files with 3 lines”. Then at “rotation” the name. At “five” the real numbers: five files, “10 MB each”.",
+     "A small example, large in the middle: a file with room for three lines. Lines 1, 2, 3 fall in; it is full. At “new file” a second file comes, lines 4, 5, 6. At “seventh” a third file comes, and the first one with 1, 2, 3 falls out: red at “gone”. Title of the example “2 files with 3 lines”. Then at “rotation” the name. At “five” the real numbers: five files, “10 MB each”. At “fifty” beside them “5 x 10 = 50 MB for each container”; it goes away at “leave”.",
      "A disk has an end, so a file cannot grow for ever. What does the node do?",
      "Take a small example: a file has a place for three lines, and the node keeps two files.",
      "Lines one, two and three go into the first file. Then the node begins a new file.",
      "With line seven, it begins again. Now it has too many files, and the first one is deleted.",
      "Lines one, two and three are gone. This change of files is called log rotation.",
      "A real node normally keeps five files for each container, with ten megabytes in each.",
+     "Why not more? Many containers share this disk, and each one takes these fifty megabytes.",
      "So a line can stay here only for some time. It must leave the node before its file goes.",
-     more={4: .6, 5: .6, 7: .4})
+     more={4: .6, 5: .6, 7: .5, 8: .4})
 
 step("One collector on each node",
      "The three nodes of the big picture, each with its folder. At “three copies” three Fluent Bits (known sign) come: two on worker, one on worker2, none on control-plane; its folder is red at “nobody”. The label “Deployment: 3 copies”. Then they go, and at “each node” one comes into each node, one after the other, green. At the name the label “DaemonSet”. At “new node” a fourth rack comes in from the right, and half a second later its Fluent Bit stands in it.",
@@ -114,7 +115,7 @@ step("One collector on each node",
      more={3: .6, 5: .6})
 
 step("Max installs the collector",
-     "At the left the editor with fluent-bit-values.yaml, only these lines: inputs: - name: tail / path: /var/log/containers/*.log / filters: - name: kubernetes / outputs: - name: es / host: elasticsearch. The three groups get a mark at their words: “read”, “change”, “send”. At “Helm” its known sign, with a parcel “chart”. Then the terminal, large. typed: helm upgrade --install fluent-bit fluent/fluent-bit -n logging --create-namespace -f fluent-bit-values.yaml. Output, three lines: NAME: fluent-bit / NAMESPACE: logging / STATUS: deployed.",
+     "At the left the editor with fluent-bit-values.yaml, only these lines: inputs: - name: tail / path: /var/log/containers/*.log / filters: - name: kubernetes / outputs: - name: es / host: elasticsearch. The three groups get a mark at their words: “read”, “change”, “send”. At “Helm” its known sign, with a parcel “chart”. Then the terminal, large. typed: helm upgrade --install fluent-bit fluent/fluent-bit -n logging -f fluent-bit-values.yaml. Output, three lines: NAME: fluent-bit / NAMESPACE: logging / STATUS: deployed.",
      "The collector needs some files: the rule for each node, its rights, and its settings.",
      "Other people wrote them already. Helm installs such a parcel of files, a chart.",
      "Max writes only his own settings: read this folder, change the lines, and send them to the store.",
@@ -134,7 +135,7 @@ step("Is there one on each node?",
 step("The node that refuses Pods",
      "The node control-plane large, with the brain of the cluster in it: a list “which Pod runs where”. At “busy” a loud Pod comes in, and the brain gets slow (red). At “sign” a no-entry sign comes at its door, with the name “taint”. A Pod of the shop comes and goes away. Then Fluent Bit comes with a permit in its hand, “toleration”, and goes in (green). At “without” the count: “2 collectors, 3 nodes”, red.",
      "One of the three nodes is special: the control plane. It decides which Pod runs where.",
-     "If other programs make it busy, the full cluster feels it. So it refuses normal Pods.",
+     "If other programs make it busy, all nodes wait for it. So it refuses normal Pods.",
      "It has a sign at its door, and this sign is called a taint.",
      "But it writes logs too. So the collector needs a permit for this door: a toleration.",
      "It stands in the settings of Max.",
@@ -183,7 +184,7 @@ step("One drawer for each day",
      "The store as a cupboard with drawers, one for each day: k8s-logs-2026.05.05 up to k8s-logs-2026.05.15. The line of order 4820 goes into the drawer of the fifteenth. At the name the word “index” comes on a drawer. At “one box” a small picture at the side: one large box, single cards out of it, one after the other; the box keeps its size (red). At “one piece” the drawer of the fifth goes out as a whole (green), its place is free.",
      "Now the second question: why was the disk full? Look how the store keeps the lines.",
      "It has a drawer for each day, and the day stands in its name. Such a drawer is an index.",
-     "The line of today goes into the index of the fifteenth of May.",
+     "The line of today goes into the last index. K8s means Kubernetes: K, eight letters, and s.",
      "Why not one large box for all days? Because one day the old lines must go.",
      "Out of one box, the store must take line after line, and this is slow.",
      "But a drawer goes away as one piece, and its space on the disk is free.",
@@ -199,14 +200,16 @@ step("When is the disk full?",
      more={3: .6, 5: .5})
 
 step("Why it closes before the end",
-     "The glass again. First without a mark: the level goes to 100 %, and the sign of Elasticsearch turns grey: “error 503” (red). At “before” the level goes back, and a red mark comes at 95 % with the name “watermark”. The level climbs to it, and a lid closes. Three small signs at their words: new line (red cross), search (green tick), delete an index (green tick). At “flood stage” this name stands at the mark.",
+     "The glass again. First without a mark: the level goes to 100 %, and the sign of Elasticsearch turns grey: “error 503” (red). At “before” the level goes back, and a red mark comes at 95 % with the name “watermark”. The level climbs to it, and a lid closes. Three small signs at their words: new line (red cross), search (green tick), delete an index (green tick). At “flood stage” this name stands at the mark. At “ninety-nine” and “eighty” the three signs go, and one card for each question comes: “Why not 99 %?”, “Why not 80 %?”.",
      "What if the store uses the disk up to the last place?",
-     "Max tried it. The store also writes its own notes on this disk. With no place, it cannot work.",
+     "Max tried it in practice. The store writes its own notes here too. With no place, it cannot work.",
      "So it must close before the end, while some space is free.",
      "So it has a mark, as a line on a glass: a watermark. This one is at ninety-five percent.",
      "Over this mark, it takes no new line. This is the four twenty-nine from the start.",
      "To search still works, and to delete a day works too. The name of this last mark is flood stage.",
-     more={2: .6, 4: .5, 5: .5})
+     "Why not ninety-nine? The store looks at its disk only each thirty seconds, and lines come between.",
+     "Why not eighty? Then one fifth of the disk stays empty for ever.",
+     more={2: .6, 4: .5, 5: .5, 7: .6})
 
 step("The same fault in the test",
      "The terminal: python3 fill.py, the last three lines of its output (“k8s-logs-2026.05.13  disk 78 percent”, “k8s-logs-2026.05.14  disk 87 percent”, “k8s-logs-2026.05.15  disk 95 percent”). Beside it the drawers of the days fill one after the other, and the glass climbs with them to 95. Then the curl with one line, of the answer: 429. Red cross on the closed lid.",
@@ -247,28 +250,29 @@ step("Max opens the store again",
      more={3: .4, 4: .6, 6: .5})
 
 step("A rule with an age",
-     "Ten drawers, 05.06 to 05.15, each with its age under it: 9 days, 8 days, ... today. A tired Max with a calendar at “each day” (red: “forgot it”). At “write” the editor with seven-days.json, complete (seven lines); “min_age”: “7d” gets a mark at “age”, “delete” at “action”. At the name the word “lifecycle”. Then the terminal: curl -X PUT localhost:9200/_ilm/policy/seven-days ... -d @seven-days.json, {“acknowledged”:true}.",
+     "Ten drawers, 05.06 to 05.15, each with its age under it: 9 days, 8 days, ... today. A tired Max with a calendar at “each day” (red: “forgot it”). At “write” the editor with seven-days.json, complete (seven lines); “min_age”: “7d” gets a mark at “age”, “delete” at “action”. At the name the word “lifecycle”. Then the terminal: curl -X PUT localhost:9200/_ilm/policy/seven-days ... -d @seven-days.json, {“acknowledged”:true}. At “people” a green brace under the drawers from the ninth to today; at “eleven” in its place “Today and 10 days: 11 x 27 = 297 of 320 MB”, red.",
      "Must a person delete a day each morning? A person is ill, or forgets it.",
      "The store knows the age of each drawer. So it can do the job, when it has a rule.",
      "The rule needs one age and one action. After seven days: delete the index.",
      "From its first line to its end, an index has a life. So this rule is called a lifecycle.",
      "Max writes it into a file, and sends it to the store under the name seven-days.",
-     "Why seven? He asked his team how long after a sale people report a fault.",
-     more={3: .6, 4: .5})
+     "Why seven? His team says: people report a wrong ticket in the first days after the sale.",
+     "Why not ten? Ten days and today are eleven, and eleven days nearly fill this disk.",
+     more={3: .6, 4: .5, 6: .4, 7: .5})
 
 step("Each new drawer gets the rule",
      "The drawers with no mark; the rule stands beside them as a card, and no line goes to a drawer (at “no drawer”). Then tomorrow's drawer comes in from the right, empty: k8s-logs-2026.05.16. At “stencil” a stencil with two windows lies over it: “rule: seven-days” and “order: keyword”. When it lifts, both are printed on the drawer (green). At “star” the name k8s-logs-* stands on the stencil. Then the terminal: curl -X PUT localhost:9200/_index_template/k8s-logs ... -d @template.json, {“acknowledged”:true}.",
      "The rule is there, but nothing happens. No drawer knows that the rule is for it.",
      "And tomorrow, the store makes a new drawer, while Max sleeps.",
      "So he gives the store a stencil. It prints the same things on each new drawer.",
-     "One thing is the rule. The other one is the kind of each field: an order stays in one piece.",
+     "One is the rule. The other is the kind of a field: the order is a keyword, in one piece.",
      "On the stencil stands a name with a star: k8s-logs, and then any day.",
      "This is an index template. The store uses it when it makes an index with such a name.",
      more={3: .6, 6: .5})
 
 step("And the old drawers?",
      "The drawers from the sixth to the fifteenth. The stencil stands at the right and touches only the new one. At “by hand” the terminal: curl -X PUT 'localhost:9200/k8s-logs-*/_settings' ... -d @old-indices.json, {“acknowledged”:true}; the rule is printed on each old drawer, one after the other. Then the drawers of the sixth, the seventh and the eighth go away by themselves; the glass falls from 86 to 61 percent (green).",
-     "Max looks again. The drawers from last week are still there, and the disk is still full.",
+     "Max looks again. The drawers from last week are there, and the disk is at eighty-six percent.",
      "Why? A stencil works only in the moment when a drawer is made. These are older.",
      "So he gives them the rule one time by hand, with one command for all of them.",
      "Some seconds later, the sixth, the seventh and the eighth of May go away.",
@@ -287,14 +291,16 @@ step("Why was the seat sold two times?",
      more={3: .6, 4: .7, 5: .5})
 
 step("The full way of a line",
-     "The map, one drawing from the left to the right, three fields with a title: write, collect, keep. In “write”: the Pod and the log file on the node. In “collect”: Fluent Bit on each node, with multiline and the Kubernetes filter. In “keep”: Elasticsearch with an index for each day, the index template and the lifecycle. The line of order 4820 goes the full way as a card. At “eighty” a bell at the disk of the store with “80 %”; at “busy” the layers of the glass get thicker.",
+     "The map, one drawing from the left to the right, three fields with a title: write, collect, keep. In “write”: the Pod and the log file on the node. In “collect”: Fluent Bit on each node, with multiline and the Kubernetes filter. In “keep”: Elasticsearch with an index for each day, the index template and the lifecycle. The line of order 4820 goes the full way as a card. At “eighty” a bell at the disk of the store with “80 %”; at “busy” the layers of the glass get thicker. At “normal” and “eighty” two small cards: “A normal week, 61 %: no alarm” and “From 80 to 95 %: one more day fits”.",
      "This is the full way of a line, in three parts: write, collect, keep.",
      "A Pod writes it, and it stands in a file on the node.",
      "Fluent Bit takes it, puts the pieces of an error together, and adds the stamp.",
      "The store puts it into the drawer of its day, and after seven days this drawer goes away.",
      "One thing more. In a busy week, each day needs more space, and seven days can be too many.",
      "So an alarm calls a person at eighty percent, before the store closes.",
-     more={4: .4, 5: .4})
+     "Why eighty? A normal week stays under it, so the alarm does not ring for nothing.",
+     "And from eighty to ninety-five, one more day of lines still has a place.",
+     more={4: .4, 5: .4, 6: .4, 8: .4})
 
 step("When do you need this?",
      "Three cases from top to bottom, each with its answer at the right, each at its sentence. One server: “the journal of the server”. A small cluster: “the log service of the cloud, or Loki with seven days”. Many teams that search for words and numbers in all lines: Elasticsearch with its known sign. At “memory” a bar for the small test: about 2.7 GB for the full lab, of it about 1.4 GB for Elasticsearch.",
@@ -334,13 +340,13 @@ D = {
             ["The names of Pod, namespace and node on each line", "The stamp on the letter"], ["Elasticsearch", "The sorting centre"]],
     "limits": ["A post worker comes some times each day and keeps nothing. Fluent Bit reads all the time and remembers its last line. Step 5 says this.",
                "Ines, the train and the days in May are examples. The runs were on 28 December 2026. The film writes 15 May for this day and moves each other day in the same way; nothing else in the output is changed.",
-               "The film shows the work on a small test cluster (kind, three nodes) with a disk of 320 MB. The store of the shop is a story. Its answer at 95 percent is the answer of the test store.",
+               "The film shows the work on a small test cluster (kind, three nodes) with a disk of 320 MB. The store of the shop is a story. Its answer at 95 percent is the answer of the test store. In the film, both stores have the address localhost:9200, and the title of the terminal says which one it is.",
                "The 95 percent is the default for normal disks. On a disk of more than two terabytes, the store closes when less than 100 GB are free.",
                "After the ninth, a new index for the next day finds no place on the full disk. The error is then 503, not 429. The page shows this.",
                "The numbers of the lost lines come from a test with small log files on the node (two of 1 MB). A node with normal settings keeps five files of 10 MB for each container, so it can wait longer.",
                "The team can also find the double seat in its database. The log is necessary for the reason. The rule after seven days also deletes the fourteenth, so the search must come in time."],
     "poster": "1.96", "fine": ["logging", "nothing", "morning", "evening", "missing", "during", "sorting"],
-    "say": {"helm upgrade": "helm upgrade", "k8s-logs": "K eight S logs", "fluent-bit": "fluent bit", "seven-days": "seven days", "curl": "curl", "DaemonSet": "daemon set", "kubectl": "cube control"},
+    "say": {"helm upgrade": "helm upgrade", "k8s-logs": "K eight S logs", "K8s": "K eight S", "fluent-bit": "fluent bit", "seven-days": "seven days", "curl": "curl", "DaemonSet": "daemon set", "kubectl": "cube control"},
     "view": {"open": [1], "analogy": [4, 5], "back": [15], "job": [21, 28], "where": [2, 7, 11, 12], "when": [30], "dos": [31],
              "hard": {"where the log of a container is": [7, 8], "files that change": [9], "one collector on each node": [10, 12, 13], "who wrote the line": [14, 15], "one error in one piece": [16, 17], "a day as one piece": [18], "the sum of the days": [19], "the marks of the disk": [20, 24],
                       "lines that wait and lines that are lost": [22, 23], "a rule with an age": [25, 26, 27], "why the seat was sold two times": [28]}},
@@ -358,7 +364,7 @@ curl -s -H 'Content-Type: application/json' \
 docker exec train-tickets-worker ls /var/log/containers
 
 helm upgrade --install fluent-bit fluent/fluent-bit \
-    -n logging --create-namespace -f fluent-bit-values.yaml
+    -n logging -f fluent-bit-values.yaml
 
 kubectl -n logging get pods -o wide
 
@@ -386,7 +392,8 @@ curl -s -X PUT 'localhost:9200/k8s-logs-*/_settings' \
 for n in 4821 4822 4823; do \
     curl -d seat=12A localhost:8000/orders/$n; done
 
-curl -s 'localhost:9200/k8s-logs-*/_search?q=seat:12A+AND+event:"seat+sold"' \
+curl -s \
+    'localhost:9200/k8s-logs-*/_search?q=seat:12A+AND+event:"seat+sold"' \
     | jq -r '.hits.hits[]._source
       | [.event, .order, .kubernetes.pod_name] | join("  ")'
 """)

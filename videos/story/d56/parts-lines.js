@@ -7,7 +7,7 @@ Object.assign(KIT.LINES, {
  "    -d '{\"event\": \"test\"}' | jq '.status, .error.reason'": "    <tspan fill=\"#3CCFE0\">-d</tspan> <tspan fill=\"#E9CF5E\">'{\"event\": \"test\"}'</tspan> | <tspan fill=\"#3FD36B\">jq</tspan> <tspan fill=\"#E9CF5E\">'.status, .error.reason'</tspan>",
  "$ docker exec train-tickets-worker ls /var/log/containers": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">exec</tspan> train-tickets-worker ls /var/log/containers",
  "$ helm upgrade --install fluent-bit fluent/fluent-bit \\": "<tspan fill=\"#3FD36B\">helm</tspan> upgrade <tspan fill=\"#3CCFE0\">--install</tspan> fluent-bit fluent/fluent-bit \\",
- "    -n logging --create-namespace -f fluent-bit-values.yaml": "    <tspan fill=\"#3CCFE0\">-n</tspan> logging <tspan fill=\"#3CCFE0\">--create-namespace</tspan> <tspan fill=\"#3CCFE0\">-f</tspan> <tspan fill=\"#D392F0\">fluent-bit-values.yaml</tspan>",
+ "    -n logging -f fluent-bit-values.yaml": "    <tspan fill=\"#3CCFE0\">-n</tspan> logging <tspan fill=\"#3CCFE0\">-f</tspan> <tspan fill=\"#D392F0\">fluent-bit-values.yaml</tspan>",
  "$ kubectl -n logging get pods -o wide": "<tspan fill=\"#3FD36B\">kubectl</tspan> <tspan fill=\"#3CCFE0\">-n</tspan> logging get pods <tspan fill=\"#3CCFE0\">-o</tspan> wide",
  "$ curl -d seat=12A localhost:8000/orders/4820": "<tspan fill=\"#3FD36B\">curl</tspan> <tspan fill=\"#3CCFE0\">-d</tspan> seat=12A localhost:8000/orders/4820",
  "$ curl -d seat=99Z localhost:8000/orders/4830": "<tspan fill=\"#3FD36B\">curl</tspan> <tspan fill=\"#3CCFE0\">-d</tspan> seat=99Z localhost:8000/orders/4830",
