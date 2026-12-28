@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 53, scenes 51, check 37.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 53, scenes 52, check 39.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -65,7 +65,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d46 Find the fault in Kubernetes |  |  |  |  |
 | d78 Update a cluster that is in use |  |  |  |  |
 | **GitOps with Argo CD** | | | | |
-| d47 GitOps with Argo CD |  |  |  |  |
+| d47 GitOps with Argo CD | in work |  |  |  |
 | d48 From test to production with GitOps |  |  |  |  |
 | **Monitoring with Prometheus** | | | | |
 | d49 SLOs, error budgets and alarms | ready | ready | in work |  |
@@ -76,13 +76,13 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d53 A dashboard that you read in one minute | in work |  |  |  |
 | d54 Logs beside the graphs with Loki |  |  |  |  |
 | **Logs and traces** | | | | |
-| d55 All logs in one place | ready | ready | in work |  |
+| d55 All logs in one place | ready | ready | ready |  |
 | d56 Collect the logs of a whole cluster | in work |  |  |  |
-| d57 Follow one request with OpenTelemetry | ready | ready | in work |  |
+| d57 Follow one request with OpenTelemetry | ready | ready | ready |  |
 | **Service mesh** | | | | |
 | d58 Why a service mesh | ready | ready | in work |  |
 | d59 Istio: who may call whom | in work |  |  |  |
-| d60 Do you need a service mesh? |  |  |  |  |
+| d60 Do you need a service mesh? | in work |  |  |  |
 | **Dynatrace** | | | | |
 | d61 Dynatrace: one problem, one cause | ready | ready | ready | 4 to run later (notes) |
 | d62 DQL: ask the right question | ready | ready | ready | 6 to run later (notes) |
@@ -100,7 +100,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d83 Many accounts, one set of rules |  |  |  |  |
 | **DevSecOps** | | | | |
 | d84 Find the hole before the release |  |  |  |  |
-| d63 The software supply chain | ready | in work |  |  |
+| d63 The software supply chain | ready | ready | in work |  |
 | d64 Secrets, access and policies | in work |  |  |  |
 | **AI in DevOps** | | | | |
 | d65 Check what an AI assistant writes | ready | ready | ready | 1 to run later (notes) |
@@ -111,5 +111,5 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d71 Unusual or normal? |  |  |  |  |
 | d70 An AI assistant for the night alarm |  |  |  |  |
 | **Platform engineering** | | | | |
-| d67 Golden paths and the cost of each team |  |  |  |  |
+| d67 Golden paths and the cost of each team | in work |  |  |  |
 | d68 Your own final project |  |  |  |  |
