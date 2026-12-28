@@ -27,6 +27,7 @@
     s += part(k.under(LW[0], LW[1], 58, 34, Z) + draw('D31Lawn', LW[0], LW[1], Z, { U: 66, V: 40 }) + draw('D31House', H[0], H[1], Z, { door: -6, win: [-26, 13] }), KP({ on: 0, now: ['3@house'] }));
     s += part(draw('D31Shed', SH[0], SH[1], Z, { ghost: 1 }), KP(o(4, '@missing', [], '5@builds'))) + part('<g id="shed5">' + k.halo(SH[0], SH[1], 80, 38) + draw('D31Shed', SH[0], SH[1], Z, {}) + '</g>', KP(o(5, '@builds', ['5@shed#2'])));
     s += k.builder('bld5', P[0], P[1], 2.2, { on: 0, now: ['2@builder', '3@builder'] });
+    s += part(label(P[0], 626, 'Builder'), KP({ on: 0, off: '6@goes', now: ['2@builder'] }));
     // the notebook, large
     s += t.paper(NX, NY, NW, 192, 'Notebook', '#B9A77C', o(2, '@notebook', ['2@notebook', '3@notebook'])) + t.row(NX, NY + 104, NW, 'House', 'plot 1', o(2, '@built', ['2@built'])) + t.row(NX, NY + 156, NW, 'Shed', 'beside the house', o(5, '@else', ['5@else']));
     // the three looks

@@ -44,7 +44,7 @@
   S[13] = function () {
     k.dir = 'teashop'; var s = '', X = TF.X[1], o = function (on, w, now, off) { return { on: on, wait: w, now: now || [], off: off }; };
     // the folder, then the terminal
-    s += k.folder(96, 100, 480, 280, 'teashop', { on: 0, off: 4, now: ['1@folder'] }) + k.file(120, 164, 'main.tf', { on: 0, off: 4, now: [] }).s + k.file(120, 230, '.terraform.lock.hcl', { on: 0, off: 4, now: [] }, { icon: 'key' }).s + k.file(120, 296, 'terraform.tfstate', o(1, '@file', ['1@file', '1@state'], 4), { icon: 'document' }).s;
+    s += k.folder(96, 100, 480, 280, 'teashop', { on: 0, off: 4, now: ['1@folder'] }) + k.file(120, 164, 'main.tf', { on: 0, off: 4, now: [] }).s + k.file(330, 164, '.terraform', { on: 0, off: 4, now: [] }, { icon: 'package' }).s + k.file(120, 230, '.terraform.lock.hcl', { on: 0, off: 4, now: [] }, { icon: 'key' }).s + k.file(120, 296, 'terraform.tfstate', o(1, '@file', ['1@file', '1@state'], 4), { icon: 'document' }).s;
     s += t.ar('M384,322 H640 V' + (TF.Y - 26), [640, TF.Y - 12], o(2, '@notebook', [], 4), NAVY, { a: 90 });
     s += k.duo(660, 124, 524, 'The state', 'The notebook of Terraform', o(1, '@state#2', ['1@state#2', '2@notebook'], 4), C.BLUE[1], {}, o(2, '@notebook', [], 4));
     s += k.duo(660, 246, 524, 'Two things together', 'The name in the file, and the real id', o(2, '@keeps', ['2@name', '2@real'], 4), C.BLUE[1], {}, o(2, '@name', [], 4));

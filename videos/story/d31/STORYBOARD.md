@@ -47,7 +47,7 @@
 | 21 | Dos and don’ts |  | 40 s |
 | 22 | The garden gate again, and your turn |  | 34 s |
 
-Total: about 11:49.
+Total: about 11:48.
 
 ### 1. Forty settings in one head
 
@@ -74,7 +74,7 @@ Total: about 11:49.
 
 ### 3. A list of commands is not enough
 
-**Picture:** The black terminal in the folder teashop. First the command docker run in two lines with its output, the long id (shortened: 127ae5defd24...), and at the right a shipping container with the name tea-shop. Then the same command again: “Conflict. The container name "/tea-shop" is already in use”, red mark on “already in use”. At “steps” a paper with three numbered lines: 1. get the image, 2. start the container, 3. open the port; a red cross on line 2 at the second run. At the end docker rm -f tea-shop, and the container goes away.
+**Picture:** The black terminal in the home folder (~, because the folder teashop comes in step 8). First the command docker run in two lines with its output, the long id (shortened: 127ae5defd24...), and at the right a shipping container with the name tea-shop. Then the same command again: “Conflict. The container name "/tea-shop" is already in use”, red mark on “already in use”. At “steps” a paper with three numbered lines: 1. get the image, 2. start the container, 3. open the port; a red cross on line 2 at the second run. At the end docker rm -f tea-shop, and the container goes away.
 
 1. Her first idea is a script: a file with the commands, one after the other.
 2. She tries it with Docker on her laptop. Docker run starts a container with the name tea-shop.
@@ -225,7 +225,7 @@ Total: about 11:49.
 
 **Picture:** The editor: 8090 becomes 8091 in the line external. The terminal: terraform apply, then “# docker_container.shop must be replaced”, “~ external = 8090 -> 8091 # forces replacement”, “Plan: 1 to add, 0 to change, 1 to destroy.” “forces replacement” and “1 to destroy” get red marks at their words. The signs minus and plus stand large. Only after the yes: at the right the container with the id 2b9a62a62049 goes away, then a new one comes with the id 96df932c2aae. At “database” a cylinder with data for a moment, which becomes empty (red). Then curl localhost:8091 with “The Teashop is open”.
 
-1. The next change looks as small: the port, from eighty ninety to eighty ninety-one.
+1. The next change looks small too: the port, from eighty ninety to eighty ninety-one.
 2. But this time, the plan shows a minus and a plus. The line ends with: forces replacement.
 3. Docker cannot change the port of a container. So the old one goes, and a new one comes.
 4. The last line says it too: one to add, one to destroy.
@@ -251,7 +251,7 @@ Total: about 11:49.
 2. The list has only minus signs: two to destroy. She reads it, and types yes.
 3. Terraform removes only what is in its state.
 4. Another container, which she started by hand, stays. Terraform does not know it.
-5. The file is still there, so one apply brings the shop back at each time.
+5. The file is still there, so one apply brings the shop back again.
 
 ### 20. When do you need it?
 
@@ -278,7 +278,7 @@ Total: about 11:49.
 
 ### 22. The garden gate again, and your turn
 
-**Picture:** Rosa at the garden gate again, calm, the phone in her hand. The phone shows a message from the office: “New server is ready. Where is the setup?” and her answer: “In Git: folder teashop”. Then the terminal of the office with two commands: terraform init, terraform apply, and “The Teashop is open”. The building plan of the opening, small, with its green field main.tf. Below two steps for the viewer: “1. Choose one server or service” and “2. Write its first three settings into a file”.
+**Picture:** Rosa at the garden gate again, calm, the phone in her hand. The phone shows a message from the office: “New server is ready. Where is the setup?” and her answer: “In Git: folder teashop”. Then the terminal of the office with two commands: terraform init, terraform apply, the plan, yes and “Apply complete!”; then a message of the office on the phone: “The shop is open!”. The building plan of the opening, small, with its green field main.tf. Below two steps for the viewer: “1. Choose one server or service” and “2. Write its first three settings into a file”.
 
 1. Look at the garden gate one more time. The server is dead again, but now the setup is in Git.
 2. The office takes the folder from Git and types two commands: terraform init, and terraform apply.

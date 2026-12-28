@@ -35,11 +35,11 @@
     k.dir = 'teashop'; var s = '', PX = 96, PW = 330;
     // the phone of Rosa, the people
     s += t.phone(PX, 96, PW, { on: 0, now: [] }, { h: 380, name: 'Office' });
-    s += t.chat(PX, 96, PW, [{ t: 'The new server is ready.', o: o(1, '@again') }, { t: 'Where is the setup?', o: o(1, '@dead') }, { me: 1, t: 'In Git: teashop', o: o(1, '@git', ['1@git']) }], { at: 112, gap: 14 });
+    s += t.chat(PX, 96, PW, [{ t: 'The new server is ready.', o: o(1, '@again') }, { t: 'Where is the setup?', o: o(1, '@dead') }, { me: 1, t: 'In Git: teashop', o: o(1, '@git', ['1@git']) }, { t: 'The shop is open!', o: o(3, '@open', ['3@open']) }], { at: 112, gap: 14 });
     s += t.who('Rosa', 508, 198, 1.05, { on: 0, now: ['3@rosa'] }, {}, 0) + t.txt(576, 148, 'Rosa', { on: 0 }, { s: 'font-size:26px;font-weight:650' }) + t.txt(576, 182, 'At the garden gate', { on: 0, off: '3@stays' }, { c: 'k' }) + t.txt(576, 182, 'Stays on holiday', o(3, '@stays', ['3@holiday']), { s: 'font-weight:650;fill:#2B6B49' });
     // the terminal of the office
     var TX = 446, TW = 440, y = function (i) { return 292 + i * 32; }, c = function (i, q, op) { return t.cmd(TX + 10, y(i), TW - 20, q, op); };
-    s += t.term(TX, 226, TW, 250, 'The office', o(2, '@office')) + c(0, '$ terraform init', o(2, '@init', ['2@init'])) + c(1, '$ terraform apply', o(2, '@apply', ['2@apply'])) + c(2, 'Plan: 2 to add, 0 to change, ...', o(3, '@plan', ['3@plan'])) + c(3, '  Enter a value: <tspan font-weight="700" fill="#6FD38F">yes</tspan>', o(3, '@yes', ['3@yes'])) + c(5, 'The Teashop is open', o(3, '@open', ['3@open'])) + t.ok(TX + TW - 34, y(5), o(3, '@open'));
+    s += t.term(TX, 226, TW, 250, 'The office', o(2, '@office')) + c(0, '$ terraform init', o(2, '@init', ['2@init'])) + c(1, '$ terraform apply', o(2, '@apply', ['2@apply'])) + c(2, 'Plan: 2 to add, 0 to change, ...', o(3, '@plan', ['3@plan'])) + c(3, '  Enter a value: <tspan font-weight="700" fill="#6FD38F">yes</tspan>', o(3, '@yes', ['3@yes'])) + c(4, 'Apply complete! Resources: 2 ...', o(3, '@shop', ['3@shop'])) + t.ok(TX + TW - 34, y(5), o(3, '@open'));
     // the plan of the opening, small, with its green field
     var z = .68, BX = 906, BY = 122; s += part('<rect class="hl" x="' + (BX - 14) + '" y="' + (BY - 14) + '" width="290" height="346" rx="18"/><g class="own" transform="translate(' + (BX + 4) + ' ' + BY + ') scale(' + z + ')">' + k.plan31(0, 0, 'base') + k.plan31(0, 0, 'full') + '</g><text class="mono" x="' + (BX + 4 + 192 * z) + '" y="' + (BY + 262 * z) + '" text-anchor="middle" style="font-size:30px;font-weight:700;fill:#1F5B3E">main.tf</text>', KP(o(1, '@setup', ['1@setup', '2@folder', '4@write'])));
     s = '<g id="g22">' + s + '</g>';

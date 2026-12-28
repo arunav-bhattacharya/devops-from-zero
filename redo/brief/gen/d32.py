@@ -91,7 +91,7 @@ These are the types that you meet most frequently:
 
 Terraform changes a type if it can. The text `"8101"` becomes a number. A number in a list of texts becomes a text, so `cities=[8101]` gives a shop with `CITY=8101`, and no error comes.
 
-A value can come from five places. We gave `first_port` a different value at each place, and asked which one wins. Each row wins against the rows above it:
+A value can come from different places. We gave `first_port` another value at each of these five places, and asked which one wins. Each row wins against the rows above it:
 
 | Place | Example |
 |---|---|

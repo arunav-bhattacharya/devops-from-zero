@@ -262,10 +262,10 @@ T0 = step("Run the same command two times", 3,
     "docker run -d --name tea-shop -p 8090:80 nginx:1.28\ndocker run -d --name tea-shop -p 8090:80 nginx:1.28; echo $?\ndocker rm -f tea-shop")
 T1 = step("Get Terraform and make your folder", 5,
     ["Install Terraform, or use the function above. Then run the first line of the box.",
-     "Run the next two lines in the folder of the course. They make your copy of the lab, and go into it.",
+     "Run the next three lines in the folder of the course. They make a new folder, copy two files of the lab, and go into the folder.",
      "Run the last line. It shows all files, also those with a dot at the start."],
-    "The first line prints `Terraform v1.17.3` or a newer version. The folder has `.gitignore`, `README.md` and `main.tf`.",
-    "terraform version\ncp -r labs/teashop ~/teashop\ncd ~/teashop\nls -A")
+    "The first line prints `Terraform v1.17.3` or a newer version. The folder has `.gitignore` and `main.tf`.",
+    "terraform version\nmkdir ~/teashop\ncp labs/teashop/main.tf labs/teashop/.gitignore ~/teashop\ncd ~/teashop\nls -A")
 T2 = step("Get the provider and check the file", 4,
     ["Run the first three lines of the box.",
      "Open `main.tf` in your editor. Change `external` to `extern`, and save the file.",

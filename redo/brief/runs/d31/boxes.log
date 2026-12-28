@@ -1,9 +1,9 @@
 
 ## box 1: Run the same command two times
 $ docker run -d --name tea-shop -p 8090:80 nginx:1.28
-b447fbed1d640f6b8080693ebf3fc8eb4408bd7179334abc60dd53f999d00823
+0aee3a316e2f2e404ceafc7d39fb119cbe4f65a4ed7e40f6313048810edcab6a
 $ docker run -d --name tea-shop -p 8090:80 nginx:1.28; echo $?
-docker: Error response from daemon: Conflict. The container name "/tea-shop" is already in use by container "b447fbed1d640f6b8080693ebf3fc8eb4408bd7179334abc60dd53f999d00823". You have to remove (or rename) that container to be able to reuse that name.
+docker: Error response from daemon: Conflict. The container name "/tea-shop" is already in use by container "0aee3a316e2f2e404ceafc7d39fb119cbe4f65a4ed7e40f6313048810edcab6a". You have to remove (or rename) that container to be able to reuse that name.
 
 Run 'docker run --help' for more information
 125
@@ -14,13 +14,14 @@ tea-shop
 $ terraform version
 Terraform v1.17.3
 on linux_arm64
-$ cp -r labs/teashop ~/teashop
+$ mkdir ~/teashop
+
+$ cp labs/teashop/main.tf labs/teashop/.gitignore ~/teashop
 
 $ cd ~/teashop
 
 $ ls -A
 .gitignore
-README.md
 main.tf
 
 ## box 3: Get the provider and check the file
@@ -48,7 +49,6 @@ $ ls -A
 .gitignore
 .terraform
 .terraform.lock.hcl
-README.md
 main.tf
 
 ## box 4: Plan, apply and look
@@ -62,17 +62,13 @@ $ terraform apply
 Plan: 2 to add, 0 to change, 0 to destroy.
 Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
 $ curl localhost:8090
-  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
 
-  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
-100    20  100    20    0     0    927      0 --:--:-- --:--:-- --:--:--   952
 The Teashop is open
 
 ## box 5: Find a change that somebody made by hand
 $ terraform plan
 docker_image.nginx: Refreshing state... [id=sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726nginx:1.28]
-docker_container.shop: Refreshing state... [id=1a6fb960e2b582eb9dc605958dd461546efdaa3529fa1926d3fc106d6ef4b20e]
+docker_container.shop: Refreshing state... [id=d4b57e86ff5da2dde150068071a87c56f72564c99b06004085abd43f41f210ba]
 
 No changes. Your infrastructure matches the configuration.
 
@@ -95,9 +91,9 @@ $ terraform state list
 docker_container.shop
 docker_image.nginx
 $ docker ps --filter name=tea-shop --format '{{.ID}} {{.Names}}'
-1a6fb960e2b5 tea-shop
+d4b57e86ff5d tea-shop
 $ grep '"hostname"' terraform.tfstate
-            "hostname": "1a6fb960e2b5",
+            "hostname": "d4b57e86ff5d",
 
 ## box 6: A small change, then a large one
    (edit: image_id -> image_id
@@ -120,22 +116,14 @@ $ terraform apply
 Plan: 1 to add, 0 to change, 1 to destroy.
 Apply complete! Resources: 1 added, 0 changed, 1 destroyed.
 $ curl localhost:8091
-  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
 
-  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
-100    20  100    20    0     0  13793      0 --:--:-- --:--:-- --:--:-- 20000
 The Teashop is open
 
 ## box 7: Lose the shop, and get it back
 $ docker rm -f tea-shop
 tea-shop
 $ curl localhost:8091
-  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
 
-  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
-  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
 curl: (7) Failed to connect to localhost port 8091 after 0 ms: Couldn't connect to server
 [exit 7]
 $ terraform apply
@@ -143,11 +131,7 @@ $ terraform apply
 Plan: 1 to add, 0 to change, 0 to destroy.
 Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
 $ curl localhost:8091
-  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
 
-  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
-100    20  100    20    0     0  12338      0 --:--:-- --:--:-- --:--:-- 20000
 The Teashop is open
 $ terraform destroy
   # docker_container.shop will be destroyed
@@ -155,7 +139,6 @@ $ terraform destroy
 Plan: 0 to add, 0 to change, 2 to destroy.
 Destroy complete! Resources: 2 destroyed.
 $ ls
-README.md
 main.tf
 terraform.tfstate
 terraform.tfstate.backup
@@ -176,11 +159,7 @@ $ terraform apply
 Plan: 2 to add, 0 to change, 0 to destroy.
 Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
 $ curl localhost:8091
-  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
 
-  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
-100    20  100    20    0     0  15302      0 --:--:-- --:--:-- --:--:-- 20000
 The Teashop is open
 $ terraform destroy
   # docker_container.shop will be destroyed
@@ -218,7 +197,7 @@ $ terraform plan
 Plan: 0 to add, 0 to change, 1 to destroy.
 $ terraform plan
 docker_image.nginx: Refreshing state... [id=sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726nginx:1.28]
-docker_container.shop: Refreshing state... [id=b870ad39e0a8b7ae14667072fb83375efa8e324fd4564475d12f68dae4a912c7]
+docker_container.shop: Refreshing state... [id=0a04134057ba168f908b285b8d3a7f1dd4f18918518975ecc837279f020f1d11]
 
 No changes. Your infrastructure matches the configuration.
 

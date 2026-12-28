@@ -41,8 +41,9 @@
 
   // step 16: an order goes into Oslo
   S[16] = function () {
-    k.dir = 'cities'; var s = '';
-    s += term(230) + out(0, '$ docker exec tea-shop-8102 sh -c \\', o(2, '@docker', ['2@exec', '2@command'])) + out(1, "    'echo order 1042 &gt; /orders.txt'", o(2, '@docker+150', ['2@writes'])) + out(3, '$ docker exec tea-shop-8102 cat /orders.txt', o(3, '@reads', ['3@second'])) + out(4, 'order 1042', o(3, '@order', ['3@order']));
+    k.dir = 'cities'; var s = '', was = { on: 0, off: '2@docker', now: [] };
+    // the last command of step 15 stays until the next one comes
+    s += term(230) + out(0, '$ terraform state list', was) + [0, 1, 2].map(function (i) { return out(1 + i, 'docker_container.shop[' + i + ']', was); }).join('') + out(4, 'docker_image.nginx', was) + out(0, '$ docker exec tea-shop-8102 sh -c \\', o(2, '@docker', ['2@exec', '2@command'])) + out(1, "    'echo order 1042 &gt; /orders.txt'", o(2, '@docker+150', ['2@writes'])) + out(3, '$ docker exec tea-shop-8102 cat /orders.txt', o(3, '@reads', ['3@second'])) + out(4, 'order 1042', o(3, '@order', ['3@order']));
     // the order comes in
     s += H.box(916, 92, 268, 230, k.known('person', 966, 142, 58) + text(1008, 136, 'A customer', B) + text(1008, 168, 'in Oslo', { c: 'k' }), { on: 0, off: 4, now: ['1@order'] }) + part(mono(1050, 240, 'order', 28, { a: 'middle' }) + mono(1050, 290, '1042', 48, { a: 'middle', b: 700, c: '#1D4FA3' }), KP(o(1, '@forty', ['1@forty'], 4)));
     s += H.box(916, 92, 268, 230, text(1050, 130, 'In a real shop', { a: 'middle', s: 'font-weight:650' }) + k.known('database', 1050, 200, 96) + text(1050, 284, 'A database keeps', { a: 'middle' }) + text(1050, 312, 'the orders', { a: 'middle' }), o(4, 0, ['4@database'])) + t.ok(1108, 160, o(4, '@database'));

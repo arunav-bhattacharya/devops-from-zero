@@ -65,7 +65,7 @@ Total: about 12:47.
 
 ### 2. The plan that nobody read
 
-**Picture:** Kate at her desk with a laptop. At the left a commit on GitHub, “Berlin closes”, with the two lines - default = ["berlin", "oslo", "rome"] and + default = ["oslo", "rome"]; at “one word” a mark on berlin, at “right” a green tick on the change. At “pipeline” the page of a run: change, then plan, then apply, with no person between them. At “log” the dark log of this run with three lines: “forces replacement”, “Plan: 2 to add, 0 to change, 3 to destroy.”, “Apply complete!”; at “three to destroy” the number 3 gets a red mark. At “start script” a server (rack) with a small paper: “CITY=berlin”; at “new server” the paper changes to “CITY=oslo”, the rack goes away and an empty one comes. A small note: “Example”.
+**Picture:** Kate at her desk with a laptop. At the left a commit on GitHub, “Berlin closes”, with the two lines - default = ["berlin", "oslo", "rome"] and + default = ["oslo", "rome"]; at “one word” a mark on berlin, at “right” a green tick on the change. At “pipeline” the page of a run: change, then plan, then apply, with no person between them. At “log” the dark log of this run with the lines: “~ ...startup_script = # forces replacement” (a server in a cloud has no env), “Plan: 2 to add, 0 to change, 3 to destroy.”, “Apply complete!”; at “three to destroy” the number 3 gets a red mark. At “start script” a server (rack) with a small paper: “CITY=berlin”; at “new server” the paper changes to “CITY=oslo”, the rack goes away and an empty one comes. A small note: “Example”.
 
 1. This was the alarm of Kate, an engineer on call for the Teashop. Now she is at her desk.
 2. She opens the change of her colleague. Only one word is gone, berlin, and the change is right.

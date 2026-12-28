@@ -8,7 +8,7 @@
   S[4] = function () {
     var s = '', i;
     for (i = 0; i < 3; i++) s += w.chair(i, { on: 0, now: [] }, 'ch4' + i);
-    s += w.guest(0, o(2, '@anna', ['2@anna']), 'g40') + w.guest(1, o(2, '@ben', ['2@ben']), 'g41') + w.guest(2, o(2, '@clara', ['2@clara']), 'g42') + w.table({ on: 0, now: [] });
+    s += w.guest(0, o(2, '@anna', ['2@anna']), 'g40', 'Anna') + w.guest(1, o(2, '@ben', ['2@ben']), 'g41', 'Ben') + w.guest(2, o(2, '@clara', ['2@clara']), 'g42', 'Clara') + w.table({ on: 0, now: [] });
     [1, 2].forEach(function (n) { s += w.card(n - 1, String(n), { on: 0, now: ['1@card', '1@number', '4@' + (n === 1 ? 'one' : 'two')] }, 'cd4' + n); });
     s += w.card(2, '3', { on: 0, now: ['1@card', '1@number'] }, 'cd43');
     s += list(0, o(2, '@list', ['2@list'])) + row(0, ['1', 'Anna'], o(2, '@anna', ['2@first'], '3@takes')) + row(1, ['2', 'Ben'], o(2, '@ben', ['2@second'], '4@ben')) + row(2, ['3', 'Clara'], o(2, '@clara', ['2@third'], '4@clara'));

@@ -2,13 +2,18 @@
 # m2.sh LESSON COMMAND: runs a check of one lesson on the second Mac ("ssh mac2", 18 cores), so this one stays free for Docker and the helpers.
 #   m2.sh d19 ready scenes        the gate (redo/tools/ready.py)
 #   m2.sh d19 cv slides 1,13      each command of the film engine that makes pictures (look, slides, check, empty, scan, signs, motion, panel, read, people, text)
+#   m2.sh d43 lab redo/brief/runs/d43/oom.sh      a script with Docker or kind (Colima there: 10 processors, 20 GB memory, 100 GB disk; helm, istioctl, linkerd, argocd, trivy, syft, cosign are there too)
+#   m2.sh d43 run python3 redo/tools/runbox.py d43 labs/bookshop-shop --page --names ...      each other command, from the project folder. After lab and run, the new files of redo/brief/runs/<lesson> come back
 #   m2.sh d19 page                the full page, wide and phone. Also: figures, stage (the lesson diagram)
 # It copies the lesson and the shared files there, runs the command, and brings back only what this run made: the pictures of build/story/<lesson>, the pictures of a page (their folder is printed),
 # parts-cues.js, parts-lines.js and STORYBOARD.md. It never brings back a script or a scene, so your work here is safe. If the second Mac does not answer, the command runs here.
-# Not there: Docker (labs and runbox.py run here), and the voice of d38. The address of the second Mac stands only in ~/.ssh/config.
-cd "$(dirname "$0")/../.." || exit 2; L=$PWD; id=${1:-}; what=${2:-}; shift 2 2>/dev/null || { sed -n '2,8p' "$0"; exit 2; }
+# Not there: the voice of d38. An image that you build stays in the Docker of that Mac: name and remove it as here. The address of the second Mac stands only in ~/.ssh/config.
+cd "$(dirname "$0")/../.." || exit 2; L=$PWD; id=${1:-}; what=${2:-}; shift 2 2>/dev/null || { sed -n '2,10p' "$0"; exit 2; }
 [[ $id =~ ^d[0-9][0-9]$ ]] || { echo "the first word is a lesson, for example d19"; exit 2; }
+PLACE='m2 8'; back_runs=
 case $what in
+  lab) C=(bash "$@"); PLACE='lab 4'; back_runs=1;;
+  run) C=("$@"); PLACE='lab 4'; back_runs=1;;
   ready) C=(python3 redo/tools/ready.py "$id" "$@");;
   cv) C=(python3 build/engine/engine/cv.py "videos/story/$id" "$@");;
   page) C=(node redo/tools/onepage.cjs "$id" @T/page);;
@@ -29,8 +34,9 @@ own() { for p in "videos/story/$id" "redo/brief/runs/$id" "redo/content/lessons/
 export H D id; export -f up one shared; export SSHS="${SSH[*]}"
 { python3 redo/tools/turn.py m2copy 1 -- bash -c 'SSH=($SSHS); shared' && own; } || here "the copy to the second Mac stopped"
 Q=$(printf '%q ' "${C[@]}"); Q=${Q//@T/\$TMPDIR}
-"${SSH[@]}" $H "cd $D && touch ../tmp/$N/.start && export PATH=/opt/homebrew/bin:\$PATH TMPDIR=\$HOME/dfz-mirror/tmp/$N CV_EYES=12 NODE_PATH=\$HOME/.cache/explainer-video/node_modules && nice -n 10 caffeinate -is python3 redo/tools/turn.py m2 8 -- $Q" 2>&1 | sed -E "s#/Users/[a-z]+/dfz-mirror/tmp/$N#$T#g; s#/Users/[a-z]+/$D#$L#g"; c=${PIPESTATUS[0]}
+"${SSH[@]}" $H "cd $D && touch ../tmp/$N/.start && export PATH=\$HOME/dfz-mirror/bin:/opt/homebrew/bin:\$PATH DOCKER_CONFIG=\$HOME/dfz-mirror/docker DOCKER_HOST=unix://\$HOME/.colima/default/docker.sock TMPDIR=\$HOME/dfz-mirror/tmp/$N CV_EYES=12 NODE_PATH=\$HOME/.cache/explainer-video/node_modules && nice -n 10 caffeinate -is python3 redo/tools/turn.py $PLACE -- $Q" 2>&1 | sed -E "s#/Users/[a-z]+/dfz-mirror/tmp/$N#$T#g; s#/Users/[a-z]+/$D#$L#g"; c=${PIPESTATUS[0]}
 [ "$c" = 255 ] && here "the line to the second Mac broke"
 back() { "${SSH[@]}" $H "cd $1 && find . -type f -newer \$HOME/dfz-mirror/tmp/$N/.start $2 | tar cf - -T -" | tar xf - -C "$3"; }
+[ -n "$back_runs" ] && { mkdir -p "redo/brief/runs/$id"; back "$D/redo/brief/runs/$id" "-not -name '*.pyc'" "redo/brief/runs/$id"; }
 mkdir -p "build/story/$id"; back "$D/build/story/$id" "-not -name '*.html' -not -path './voice/*'" "build/story/$id"; back "$D/videos/story/$id" "\\( -name parts-cues.js -o -name parts-lines.js -o -name STORYBOARD.md \\)" "videos/story/$id"; back "dfz-mirror/tmp/$N" "-name '*.png' -o -newer \$HOME/dfz-mirror/tmp/$N/.start -name '*.jpg'" "$T"
 "${SSH[@]}" $H "rm -rf dfz-mirror/tmp/$N"; exit "$c"

@@ -53,7 +53,8 @@
   };
   w.WHO = [{ who: 'cu20' }, { who: 'cu23' }, { who: 'cu22' }];      // Anna, Ben, Clara: three guests of the fixed set
   w.chair = function (i, o, id) { var p = w.at(U[i] - 6, 42); return part('<g id="' + id + '">' + k.draw('D32Chair', p[0], p[1], Z, {}) + '</g>', KP(o)); };
-  w.guest = function (i, o, id) { var p = w.at(U[i], 34); return part('<g id="' + id + '">' + k.draw('Figure', p[0], p[1] + 31 * Z, Z, w.WHO[i]) + '</g>', KP(o)); };
+  // name: a small badge, for the cards that have only a number
+  w.guest = function (i, o, id, name) { var p = w.at(U[i], 34); return part('<g id="' + id + '">' + k.draw('Figure', p[0], p[1] + 31 * Z, Z, w.WHO[i]) + (name ? '<g class="own"><rect x="' + (p[0] - 40) + '" y="' + (p[1] - 98) + '" width="80" height="34" rx="8" fill="#fff" stroke="#8DA3C4" stroke-width="1.6"/><text x="' + p[0] + '" y="' + (p[1] - 73) + '" text-anchor="middle" style="font-size:24px;font-weight:700;fill:#1F2A44">' + name + '</text></g>' : '') + '</g>', KP(o)); };
   w.table = function (o) { return part(k.draw('D32Table', CX, CY, Z, {}), KP(o)); };
   // a card on the table: a number or a name. c: 'ok' green, 'off' grey
   w.card = function (i, s, o, id, c) {

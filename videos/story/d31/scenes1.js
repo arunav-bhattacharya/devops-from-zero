@@ -30,7 +30,7 @@
 
   // step 3: the same command two times
   S[3] = function () {
-    k.dir = 'teashop'; var s = '', X = 96, W = 720, y = function (i) { return 158 + i * 31; }, c = function (i, q, op, bad) { return t.cmd(X + 12, y(i), W - 24, q, op, bad); }, DX = 840, DW = 344, dk = { x: DX, y: 92, w: DW, h: 300, boxH: 130, top: 96 };
+    k.dir = '~'; /* the folder teashop comes in step 8 */ var s = '', X = 96, W = 720, y = function (i) { return 158 + i * 31; }, c = function (i, q, op, bad) { return t.cmd(X + 12, y(i), W - 24, q, op, bad); }, DX = 840, DW = 344, dk = { x: DX, y: 92, w: DW, h: 300, boxH: 130, top: 96 };
     s += t.term(X, 92, W, 300, 'Terminal', o(2, 0));
     s += c(0, '$ docker run -d --name tea-shop \\', o(2, '@docker', ['2@run'], '6@removes')) + c(1, '    -p 8090:80 nginx:1.28', o(2, '@docker+150', ['2@run'], '6@removes')) + c(2, '127ae5defd24...', o(2, '@starts', [], '6@removes'));
     s += c(3, '$ docker run -d --name tea-shop \\', o(4, '@runs', ['4@same'], '6@removes')) + c(4, '    -p 8090:80 nginx:1.28', o(4, '@runs+150', ['4@same'], '6@removes')) + c(5, 'docker: Error response from daemon: Conflict.', o(4, '@fails', [], '6@removes'), 1) + c(6, 'The container name "/tea-shop" is <tspan fill="#F4A79A">already in use</tspan> ...', o(4, '@name', ['4@already'], '6@removes'), 1);
@@ -83,7 +83,7 @@
     s = '<g id="t7">' + s + '</g>';
     // the difference
     var DY = 420, DH = 220;
-    s += part('<rect class="hl" x="90" y="' + (DY - 6) + '" width="292" height="' + (DH + 12) + '" rx="20"/><rect class="sheet" x="96" y="' + DY + '" width="280" height="' + DH + '" rx="14"/>' + k.known('source', 236, DY + 72, 84) + '<text class="mono" x="236" y="' + (DY + 152) + '" text-anchor="middle" style="font-size:24px;font-weight:700">main.tf</text>' + text(236, DY + 190, 'Two containers', { a: 'middle', c: 'k' }), KP(o(4, '@file', ['4@file'])));
+    s += part('<rect class="hl" x="90" y="' + (DY - 6) + '" width="292" height="' + (DH + 12) + '" rx="20"/><rect class="sheet" x="96" y="' + DY + '" width="280" height="' + DH + '" rx="14"/>' + k.known('source', 236, DY + 72, 84) + '<text class="mono" x="236" y="' + (DY + 152) + '" text-anchor="middle" style="font-size:24px;font-weight:700">main.tf</text>' + text(236, DY + 190, 'Example: two', { a: 'middle', c: 'k' }), KP(o(4, '@file', ['4@file'])));
     s += part('<rect class="hl" x="452" y="' + (DY + 8) + '" width="196" height="' + (DH - 16) + '" rx="24"/>' + k.known('terraform', 550, DY + 86, 120) + text(550, DY + 184, 'Terraform', { a: 'middle', s: 'font-size:26px;font-weight:650' }), KP(o(4, '@terraform', ['4@terraform', '5@makes'])));
     s += t.ar('M390,' + (DY + 86) + ' H452', [466, DY + 86], o(4, '@reads'), NAVY, { w: 4 }) + t.ar('M648,' + (DY + 86) + ' H712', [726, DY + 86], o(4, '@looks'), NAVY, { w: 4 });
     s += part('<rect class="hl" x="734" y="' + (DY - 6) + '" width="456" height="' + (DH + 12) + '" rx="22"/><rect class="own" x="740" y="' + DY + '" width="444" height="' + DH + '" rx="16" fill="#EFF5FF" stroke="#5B8BE0" stroke-width="2"/>' + text(762, DY + 34, 'The real world', B), KP(o(4, '@looks', ['4@real'])));

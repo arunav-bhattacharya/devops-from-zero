@@ -6,11 +6,13 @@ Terraform builds one web server for the Teashop, an online shop for tea. It uses
 |---|---|
 | `main.tf` | The setup: the provider for Docker, one image and one container with the name `tea-shop` on port 8090 |
 | `.gitignore` | The files that do not go into Git: the provider, the state and saved plans |
+| `cities/` and the other folders | Setups of later lessons. Terraform does not read them from here |
 
 Make a copy, and work in the copy:
 
 ```bash
-cp -r labs/teashop ~/teashop
+mkdir ~/teashop
+cp labs/teashop/main.tf labs/teashop/.gitignore ~/teashop
 cd ~/teashop
 terraform init
 terraform plan
