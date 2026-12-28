@@ -1,12 +1,12 @@
 # What the viewer knows: the concepts in the order of the scripts
 
-Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1159 rows.
+Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1160 rows.
 
 **How to use it:** find your lesson in `redo/content/course.json`. All rows of the lessons before it are known. Give such a concept one sentence of reminder at its first use. A concept that is not here before your lesson needs a step of its own.
 
 “First look” means: the film gives one sentence, and a later lesson builds the concept up. Do not let your lesson stand on a first look.
 
-Lessons with no script yet: d46, d78, d48, d54, d73, d79, d82, d68. When one of them is written, its concepts come into this list. The course order counts, not the day of writing: d56, d62 and d67 use Helm, and d45 must build it up.
+Lessons with no script yet: d46, d78, d48, d54, d73, d82, d68. When one of them is written, its concepts come into this list. The course order counts, not the day of writing: d56, d62 and d67 use Helm, and d45 must build it up.
 
 ## Words that had no ground
 
@@ -1192,10 +1192,11 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Role in Kubernetes | d64, 15 | d13 has the role of AWS |
 | Role binding, RBAC | d64, 16 | Role-based access control: a role lists what is permitted, and a role binding gives it to somebody. |
 | Audit, Deny, report | d64, 24 | built up from the ground |
-| Scanner for secrets | d64, 27 | d22 scans for faults |
+| Store of the cluster on the disk of a server, `hostPath` | d64, 26 | d38 (etcd) in short; the way is new |
+| Pod Security | d64, 26 | A check of Kubernetes with three ready levels. The level `baseline` stops known ways from a Pod to its server. |
+| Scanner for secrets | d64, 28 | d22 scans for faults |
 | Concept | d64, page only | Known from, or new |
 | CEL | d64, page only | built up from the ground |
-| Pod Security | d64, page only | A check of Kubernetes with three ready levels. The level `baseline` stops known ways from a Pod to its server. |
 | Push protection | d64, page only | built up from the ground |
 
 ### AI in DevOps
