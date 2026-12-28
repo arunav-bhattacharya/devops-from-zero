@@ -1,0 +1,222 @@
+
+## box 1: Make your own browser old
+$ docker compose up -d --wait
+ Network wheelhouse-canary_default Creating 
+ Network wheelhouse-canary_default Created 
+ Container wheelhouse-canary-shop-old-1 Creating 
+ Container wheelhouse-canary-shop-new-1 Creating 
+ Container wheelhouse-canary-shop-old-1 Created 
+ Container wheelhouse-canary-shop-new-1 Created 
+ Container wheelhouse-canary-nginx-1 Creating 
+ Container wheelhouse-canary-nginx-1 Created 
+ Container wheelhouse-canary-shop-new-1 Starting 
+ Container wheelhouse-canary-shop-old-1 Starting 
+ Container wheelhouse-canary-shop-old-1 Started 
+ Container wheelhouse-canary-shop-new-1 Started 
+ Container wheelhouse-canary-nginx-1 Starting 
+ Container wheelhouse-canary-nginx-1 Started 
+ Container wheelhouse-canary-shop-old-1 Waiting 
+ Container wheelhouse-canary-shop-new-1 Waiting 
+ Container wheelhouse-canary-nginx-1 Waiting 
+ Container wheelhouse-canary-nginx-1 Healthy 
+ Container wheelhouse-canary-shop-old-1 Healthy 
+ Container wheelhouse-canary-shop-new-1 Healthy 
+$ curl -s localhost:8082/pay | grep randomUUID
+  const number = crypto.randomUUID();
+
+## box 2: The release to all, played again
+$ sed -i.bak 's/5%/100%/' nginx/groups.conf
+
+$ docker compose exec nginx nginx -s reload
+2026/12/28 16:15:15 [notice] 30#30: signal process started
+$ sleep 2
+
+$ python3 customers.py 1000
+1000 customers came, 0 got an error
+$ docker compose logs --no-log-prefix nginx | grep '/pay' | grep -vc '"status": 200'
+0
+[exit 1]
+$ docker compose logs --no-log-prefix nginx | python3 compare.py 1000
+group           opened   paid   of 100
+new               1000    917     91.7
+$ sed -i.bak 's/100%/5%/' nginx/groups.conf
+
+$ docker compose exec nginx nginx -s reload
+2026/12/28 16:15:20 [notice] 45#45: signal process started
+$ sleep 2
+
+
+## box 3: One number, one group
+$ curl -s -D - -o /dev/null localhost:8080/pay | grep Set-Cookie
+Set-Cookie: visitor=87a7d42107d116a6f7844d38aa3769a0; Path=/; Max-Age=2592000; HttpOnly; SameSite=Lax
+$ for i in 1 2 3 4 5; do curl -s -H 'Cookie: visitor=4703' localhost:8080/pay | grep '<button'; done
+<button id="pay">Pay</button>
+<button id="pay">Pay</button>
+<button id="pay">Pay</button>
+<button id="pay">Pay</button>
+<button id="pay">Pay</button>
+$ for n in $(seq 1 200); do curl -s -H "Cookie: visitor=$n" localhost:8080/pay; done | grep -c 'Pay now'
+9
+
+## box 4: Two thousand customers, two groups
+$ python3 customers.py 2000
+2000 customers came, 0 got an error
+$ docker compose logs --no-log-prefix nginx | python3 compare.py 2000
+group           opened   paid   of 100
+new                 97     88     90.7
+old               1903   1861     97.8
+$ python3 chance.py 20
+ten groups of 20 customers, all with the old page. Paid of each 100:
+100  100  95  90  100  100  100  100  100  100
+$ python3 chance.py 100
+ten groups of 100 customers, all with the old page. Paid of each 100:
+97  100  96  98  99  98  99  98  97  96
+$ python3 limit.py 100 5
+100 customers, limit 5 points
+good page goes back:   0.4 of 100 releases
+bad page goes back:   88.6 of 100 releases
+
+## box 5: Go back, find the cause, start again
+$ sed -i.bak '/new;/d' nginx/groups.conf
+
+$ docker compose exec nginx nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+$ docker compose exec nginx nginx -s reload
+2026/12/28 16:15:31 [notice] 67#67: signal process started
+$ sleep 2
+
+$ docker compose logs --no-log-prefix nginx | python3 compare.py 2000 --browser
+group           opened   paid   of 100
+new, Safari 12       5      0      0.0
+new, Safari 18      92     88     95.7
+old, Safari 12     154    147     95.5
+old, Safari 18    1749   1714     98.0
+$ sed -i.bak 's/pay-new/pay-repaired/' compose.yaml
+
+$ docker compose up -d --wait shop-new
+ Container wheelhouse-canary-shop-new-1 Recreate 
+ Container wheelhouse-canary-shop-new-1 Recreated 
+ Container wheelhouse-canary-shop-new-1 Starting 
+ Container wheelhouse-canary-shop-new-1 Started 
+ Container wheelhouse-canary-shop-new-1 Waiting 
+ Container wheelhouse-canary-shop-new-1 Healthy 
+$ printf 'split_clients $visitor $group {\n    25%%   new;\n    *     old;\n}\n' > nginx/groups.conf
+
+$ docker compose exec nginx nginx -s reload
+2026/12/28 16:15:49 [notice] 84#84: signal process started
+$ sleep 2
+
+$ python3 customers.py 2000
+2000 customers came, 0 got an error
+$ docker compose logs --no-log-prefix nginx | python3 compare.py 2000
+group           opened   paid   of 100
+new                503    497     98.8
+old               1497   1462     97.7
+
+## box 6: Turn the wheel for each request
+$ sed -i.bak 's/$visitor/$request_id/' nginx/groups.conf
+
+$ docker compose exec nginx nginx -s reload
+2026/12/28 16:15:54 [notice] 99#99: signal process started
+$ sleep 2
+
+$ for i in $(seq 1 40); do curl -s -H 'Cookie: visitor=4703' localhost:8080/pay | grep '<button'; done | sort | uniq -c
+   9 <button id="pay">Pay now</button>
+  31 <button id="pay">Pay</button>
+$ sed -i.bak 's/$request_id/$visitor/' nginx/groups.conf
+
+$ docker compose exec nginx nginx -s reload
+2026/12/28 16:15:58 [notice] 114#114: signal process started
+$ sleep 2
+
+$ for i in $(seq 1 40); do curl -s -H 'Cookie: visitor=4703' localhost:8080/pay | grep '<button'; done | sort | uniq -c
+  40 <button id="pay">Pay</button>
+
+## box 7: Switch a button off with no release
+$ docker compose -f compose.flag.yaml up -d --wait
+ Network wheelhouse-flag_default Creating 
+ Network wheelhouse-flag_default Created 
+ Container wheelhouse-flag-shop-1 Creating 
+ Container wheelhouse-flag-shop-1 Created 
+ Container wheelhouse-flag-shop-1 Starting 
+ Container wheelhouse-flag-shop-1 Started 
+ Container wheelhouse-flag-shop-1 Waiting 
+ Container wheelhouse-flag-shop-1 Healthy 
+$ python3 customers.py 2000 http://localhost:8090
+2000 customers came, 0 got an error
+$ docker compose -f compose.flag.yaml logs --no-log-prefix shop | python3 compare.py 2000
+group           opened   paid   of 100
+off               1903   1868     98.2
+on                  97     97    100.0
+$ sed -i.bak 's/5/0/' flags/flags.json
+
+$ sleep 2
+
+$ python3 customers.py 2000 http://localhost:8090
+2000 customers came, 0 got an error
+$ docker compose -f compose.flag.yaml logs --no-log-prefix shop | python3 compare.py 2000
+group           opened   paid   of 100
+off               2000   1965     98.2
+$ docker compose -f compose.flag.yaml ps --format 'table {{.Service}}\t{{.Status}}'
+SERVICE   STATUS
+shop      Up 33 seconds (healthy)
+
+## box 8: Is your group large enough?
+$ python3 limit.py 20 5
+20 customers, limit 5 points
+good page goes back:   6.1 of 100 releases
+bad page goes back:   60.8 of 100 releases
+$ python3 limit.py 500 5
+500 customers, limit 5 points
+good page goes back:   0.0 of 100 releases
+bad page goes back:   99.2 of 100 releases
+$ docker compose down
+ Container wheelhouse-canary-nginx-1 Stopping 
+ Container wheelhouse-canary-nginx-1 Stopped 
+ Container wheelhouse-canary-nginx-1 Removing 
+ Container wheelhouse-canary-nginx-1 Removed 
+ Container wheelhouse-canary-shop-old-1 Stopping 
+ Container wheelhouse-canary-shop-new-1 Stopping 
+ Container wheelhouse-canary-shop-old-1 Stopped 
+ Container wheelhouse-canary-shop-old-1 Removing 
+ Container wheelhouse-canary-shop-old-1 Removed 
+ Container wheelhouse-canary-shop-new-1 Stopped 
+ Container wheelhouse-canary-shop-new-1 Removing 
+ Container wheelhouse-canary-shop-new-1 Removed 
+ Network wheelhouse-canary_default Removing 
+ Network wheelhouse-canary_default Removed 
+$ docker compose -f compose.flag.yaml down
+ Container wheelhouse-flag-shop-1 Stopping 
+ Container wheelhouse-flag-shop-1 Stopped 
+ Container wheelhouse-flag-shop-1 Removing 
+ Container wheelhouse-flag-shop-1 Removed 
+ Network wheelhouse-flag_default Removing 
+ Network wheelhouse-flag_default Removed 
+
+## the lab
+$ docker compose up -d --wait
+ Network wheelhouse-canary_default Creating 
+ Network wheelhouse-canary_default Created 
+ Container wheelhouse-canary-shop-old-1 Creating 
+ Container wheelhouse-canary-shop-new-1 Creating 
+ Container wheelhouse-canary-shop-new-1 Created 
+ Container wheelhouse-canary-shop-old-1 Created 
+ Container wheelhouse-canary-nginx-1 Creating 
+ Container wheelhouse-canary-nginx-1 Created 
+ Container wheelhouse-canary-shop-new-1 Starting 
+ Container wheelhouse-canary-shop-old-1 Starting 
+ Container wheelhouse-canary-shop-old-1 Started 
+ Container wheelhouse-canary-shop-new-1 Started 
+ Container wheelhouse-canary-nginx-1 Starting 
+ Container wheelhouse-canary-nginx-1 Started 
+ Container wheelhouse-canary-shop-old-1 Waiting 
+ Container wheelhouse-canary-shop-new-1 Waiting 
+ Container wheelhouse-canary-nginx-1 Waiting 
+ Container wheelhouse-canary-nginx-1 Healthy 
+ Container wheelhouse-canary-shop-old-1 Healthy 
+ Container wheelhouse-canary-shop-new-1 Healthy 
+
+[left behind, remove it: container dfz-d76-wheelhouse-canary-nginx-1 dfz-d76-wheelhouse-canary-shop-new-1 dfz-d76-wheelhouse-canary-shop-old-1]
+
+[left behind, remove it: network dfz-d76-wheelhouse-canary_default]

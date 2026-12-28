@@ -1,0 +1,28 @@
+# Two versions of the shop, side by side, and nginx in front of them.
+# Start: docker compose up -d --wait
+name: wheelhouse-canary
+
+services:
+  nginx:
+    image: nginx:1.28
+    volumes: ["./nginx:/etc/nginx/conf.d:ro"]
+    ports: ["127.0.0.1:8080:80"]
+    depends_on: [shop-old, shop-new]
+
+  shop-old:
+    image: python:3.13-slim
+    command: python /app/shop.py
+    volumes: ["./shop.py:/app/shop.py:ro", "./pages:/app/pages:ro"]
+    environment: {PAGE: pay-old.html}
+    healthcheck: &health
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 2s
+      timeout: 2s
+
+  shop-new:
+    image: python:3.13-slim
+    command: python /app/shop.py
+    volumes: ["./shop.py:/app/shop.py:ro", "./pages:/app/pages:ro"]
+    environment: {PAGE: pay-new.html}
+    ports: ["127.0.0.1:8082:8000"]      # only for the team: the new shop, without nginx
+    healthcheck: *health

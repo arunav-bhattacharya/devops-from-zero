@@ -1,0 +1,51 @@
+## two versions side by side
+docker compose up -d --wait
+docker compose ps --format 'table {{.Service}}\t{{.Status}}'
+cat nginx/groups.conf
+## 2,000 customers, played by a script
+python3 customers.py 2000
+docker compose logs --no-log-prefix nginx | grep '"group": "new"' | head -1
+docker compose logs --no-log-prefix nginx | python3 compare.py 2000
+docker compose logs --no-log-prefix nginx | grep -c '"status": 200'
+docker compose logs --no-log-prefix nginx | grep '"path": "/pay"' | grep -vc '"status": 200'
+## only chance
+python3 chance.py 20
+python3 chance.py 100
+## look into the group
+docker compose logs --no-log-prefix nginx | python3 compare.py 2000 --browser
+## back in seconds
+sed -i.bak '/new;/d' nginx/groups.conf
+cat nginx/groups.conf
+docker compose exec nginx nginx -t
+docker compose exec nginx nginx -s reload
+python3 customers.py 2000
+docker compose logs --no-log-prefix nginx | python3 compare.py 2000
+## the repaired page
+sed -i.bak 's/pay-new/pay-repaired/' compose.yaml
+docker compose up -d --wait shop-new
+cp nginx/groups.conf.bak nginx/groups.conf
+docker compose exec nginx nginx -s reload
+python3 customers.py 2000
+docker compose logs --no-log-prefix nginx | python3 compare.py 2000
+sed -i.bak 's/5%/25%/' nginx/groups.conf
+docker compose exec nginx nginx -s reload
+python3 customers.py 2000
+docker compose logs --no-log-prefix nginx | python3 compare.py 2000
+sed -i.bak 's/25%/100%/' nginx/groups.conf
+cat nginx/groups.conf
+docker compose exec nginx nginx -t
+docker compose exec nginx nginx -s reload
+python3 customers.py 2000
+docker compose logs --no-log-prefix nginx | python3 compare.py 2000
+## the switch in the code
+docker compose down
+docker compose -f compose.flag.yaml up -d --wait
+cat flags/flags.json
+python3 customers.py 2000 http://localhost:8090
+docker compose -f compose.flag.yaml logs --no-log-prefix shop | python3 compare.py 2000
+sed -i.bak 's/5/0/' flags/flags.json
+cat flags/flags.json
+python3 customers.py 2000 http://localhost:8090
+docker compose -f compose.flag.yaml logs --no-log-prefix shop | python3 compare.py 2000
+docker compose -f compose.flag.yaml ps --format 'table {{.Service}}\t{{.Status}}'
+docker compose -f compose.flag.yaml down

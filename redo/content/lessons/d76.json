@@ -1,0 +1,2513 @@
+{
+ "id": "d76",
+ "format": 2,
+ "title": "Release to a few customers first",
+ "minutes": 80,
+ "film": "d76-concept",
+ "terminal": {
+  "dir": "wheelhouse-canary",
+  "branch": ""
+ },
+ "lead": "All customers of the shop get a new payment page at noon. On old phones, its button is dead. The server counts no error, and the team hears of it only after two days.",
+ "goal": "By the end, you can give a new version to a few customers, compare two groups with one number, and go back in seconds.",
+ "before": [
+  {
+   "id": "d40",
+   "idea": "A rollout changes the copies of an app one after the other, and asks each copy: can you work?"
+  },
+  {
+   "id": "d11",
+   "idea": "nginx stands in front of an app. A reload lets it read its settings again."
+  },
+  {
+   "id": "d21",
+   "idea": "One file, `compose.yaml`, starts some containers, and they find each other by name."
+  }
+ ],
+ "warmup": {
+  "q": "The new payment page has a button that does nothing on old phones. What does the log of the server show for a customer with such a phone?",
+  "options": [
+   "One good request, and then nothing",
+   "An error 500 for each press of the button",
+   "A request that waits with no end",
+   "No line at all"
+  ],
+  "answer": 0,
+  "why": "The phone asked for the page, and the server sent it with the status 200. The browser stopped before it sent the payment. So the log has one good line, and the missing second line looks like a customer who went away."
+ },
+ "sections": [
+  {
+   "h": "A button that does nothing",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "4.96",
+   "body": "To see why no error comes, look at the program inside the page. It runs in the browser of the customer, and the server does not see it.\n\nA page of a shop is a text file. The part between `<script>` and `</script>` is a small program in the language JavaScript. This is the program of the new payment page:\n\n```html pages/pay-new.html:4\n<button id=\"pay\">Pay now</button>\n<script>\npay.onclick = async () => {\n  const number = crypto.randomUUID();\n  const reply = await fetch(\"/pay\", { method: \"POST\",\n    headers: { \"Payment-Number\": number } });\n  answer.textContent = await reply.text();\n};\n</script>\n```\n\nRead it from the top to the bottom:\n\n| Line | What it does |\n|---|---|\n| `pay.onclick = ...` | When somebody presses the button, do the lines below |\n| `crypto.randomUUID()` | Make a long random number. It is the number of this payment |\n| `fetch(\"/pay\", ...)` | Send a request to the server: `POST /pay` |\n| `answer.textContent = ...` | Show the answer of the server under the button |\n\nA browser does the lines one after the other. When it does not know a command, it stops at this line and writes an error into its own console. The console is a hidden window of the browser, and no customer opens it. The line with `fetch` never runs, so the server gets no request.\n\nWe opened this page in Chromium 87, a browser from the end of 2020, and pressed the button. The console said `crypto.randomUUID is not a function`, and no second request went out.\n\n`randomUUID` is a real example. These are the first versions that know it:\n\n| Browser | First version |\n|---|---|\n| Chrome | 92 |\n| Firefox | 95 |\n| Safari | 15.4, from March 2022 |\n\nAn old phone often gets no new browser, because the maker sends no new software for it.\n\nThe status codes that you know do not help here. A `200` says \"the server gave a good answer to this request\". It says nothing about a request that never came.",
+   "try": {
+    "title": "Make your own browser old",
+    "minutes": 6,
+    "steps": [
+     "Open the folder `labs/wheelhouse-canary` in the terminal. Run the box. It starts nginx and the two shops, and it shows the command in the new page.",
+     "Open `http://localhost:8082/pay` in Chrome on your computer. This is the new page, without nginx. Press \"Pay now\".",
+     "Open the console: press the right mouse button on the page, choose \"Inspect\", then \"Console\". Type `delete Crypto.prototype.randomUUID` and press Enter. Now your browser does not know the command, as an old one.",
+     "Press \"Pay now\" two more times, and look at the page and at the console."
+    ],
+    "expect": "The first time, the page says `Lamp is paid`. After the third step, the button does nothing more. Only the console has a red line: `crypto.randomUUID is not a function`. When you load the page again, your browser is new again.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker compose up -d --wait\ncurl -s localhost:8082/pay | grep randomUUID"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the commands, a table and exceptions.",
+   "q": "Why does a dead button make no error?",
+   "next": "Which number shows a fault that sends no request?",
+   "refs": [
+    {
+     "title": "MDN: crypto.randomUUID",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A few customers first",
+   "steps": [
+    5,
+    9
+   ],
+   "still": "9.96",
+   "body": "Count how many customers open the page, and how many of them pay. Divide the second number by the first one.\n\n```text\npaid 9  :  opened 10  =  0.9   ->  90 of 100\n```\n\nThis is the success rate. *Of 100* and *percent* are the same thing: 90 percent is 90 of 100.\n\nYou know two numbers that look like it. They answer other questions:\n\n| Number | Its question | A dead button |\n|---|---|---|\n| Readiness check | Can this copy take customers? | Yes |\n| Share of good answers (SLI) | How many requests got a good answer? | 100 percent |\n| Success rate | How many customers got what they came for? | It goes down |\n\nThe first two look at requests. A request that never comes is not in them. The third one looks at people, from the first page to the last step.\n\nA success rate is almost never 100. People open a payment page to see the price, and then they leave. So one number alone says little. You need a second number to compare it with: the same rate for the old page, in the same hours.\n\nThat is the reason for the two groups. Yesterday is a weaker comparison, because yesterday had other customers, other weather and maybe an advertisement.\n\nA canary release makes the damage small, but not zero. Calculate it for 1,000 customers, when 8 of 100 have a dead button:\n\n| New page for | Customers with the new page | Dead buttons |\n|---|---|---|\n| All | 1,000 | 80 |\n| 5 of 100 | 50 | 4 |",
+   "try": {
+    "title": "The release to all, played again",
+    "minutes": 5,
+    "steps": [
+     "Run the first three lines of the box. They give the new page to all customers.",
+     "Run the next line. A script plays 1,000 customers.",
+     "Run the next line. It counts the requests for the payment page that did not get the status 200.",
+     "Run the next line, and look at the success rate.",
+     "Run the last three lines. They bring the 5 percent back."
+    ],
+    "expect": "The script says `0 got an error`, and the count of bad answers is `0`. But the success rate is about 90 of 100, and not 98. Our run had 91.6. Each reload prints only the note `signal process started`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "sed -i.bak 's/5%/100%/' nginx/groups.conf\ndocker compose exec nginx nginx -s reload\nsleep 2\npython3 customers.py 1000\ndocker compose logs --no-log-prefix nginx | grep '/pay' | grep -vc '\"status\": 200'\ndocker compose logs --no-log-prefix nginx | python3 compare.py 1000\nsed -i.bak 's/100%/5%/' nginx/groups.conf\ndocker compose exec nginx nginx -s reload\nsleep 2"
+    }
+   },
+   "no_figure": "Three numbers with one question each are a table.",
+   "q": "Which number shows a fault that sends no request?",
+   "next": "How does a server choose the few customers?",
+   "refs": []
+  },
+  {
+   "h": "One customer, one group",
+   "steps": [
+    10,
+    15
+   ],
+   "still": "14.96",
+   "body": "Give each browser a number, and make a group from this number. Then send each group to its own shop. nginx does this with a few lines.\n\nThe first file has the weights:\n\n```nginx nginx/groups.conf:3,4\n# The share of the customers for each version.\nsplit_clients $visitor $group {\n    5%    new;\n    *     old;\n}\n```\n\nThe second file has the number and the way to the shops. This is its first half:\n\n```nginx nginx/shop.conf:3,4,9\n# The number of a customer: from the cookie,\n# or a new one at the first visit.\nmap $cookie_visitor $visitor {\n    \"\"       $request_id;\n    default  $cookie_visitor;\n}\n# At the first visit, the answer carries the number back.\nmap $cookie_visitor $new_cookie {\n    \"\"       \"visitor=$request_id; Path=/; Max-Age=2592000; ...\";\n    default  \"\";\n}\nupstream old { server shop-old:8000; }\nupstream new { server shop-new:8000; }\n```\n\nA word with a dollar sign is a variable: a name for a value that is different for each request. `map` is a small table. It looks at the first variable, and it fills the second one.\n\n| Variable | Its value |\n|---|---|\n| `$cookie_visitor` | The cookie `visitor` of this request. Empty at the first visit |\n| `$request_id` | 32 random signs that nginx makes for each request |\n| `$visitor` | The cookie, or at the first visit the new random signs |\n| `$group` | `new` or `old`, from `split_clients` |\n\nThe other half has the line `proxy_pass http://$group;`. It sends the request to the `upstream` with this name.\n\nIn the film, the rule is easy: the last two digits. How does `split_clients` choose? It makes a number from the text in `$visitor`. This calculation is a hash: the same text always gives the same number, and a small change in the text gives a very different one. The number lies between 0 and 4,294,967,295. The first 5 percent of this line are `new`.\n\n`Max-Age=2592000` is the life of the cookie in seconds: 30 days. A cookie is not a person. One customer with a phone and a laptop has two cookies, and can see two versions.\n\nIn many countries, a shop must tell its customers which cookies it uses. Ask the person who looks after privacy in your company.",
+   "try": {
+    "title": "One number, one group",
+    "minutes": 5,
+    "steps": [
+     "Run the first line of the box. It shows the cookie that nginx gives at the first visit.",
+     "Run the second line. Customer 4703 opens the page five times.",
+     "Run the last line. It opens the page for 200 customers with the numbers 1 to 200, and it counts the new pages."
+    ],
+    "expect": "The first line shows `Set-Cookie: visitor=` and 32 random signs. Customer 4703 gets the same button five times. It is the old page, `Pay`. For nginx, the last two digits alone do not count, because it mixes all signs. The last line prints `9`: 9 of 200 numbers are new, near 5 percent.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "curl -s -D - -o /dev/null localhost:8080/pay | grep Set-Cookie\nfor i in 1 2 3 4 5; do curl -s -H 'Cookie: visitor=4703' localhost:8080/pay | grep '<button'; done\nfor n in $(seq 1 200); do curl -s -H \"Cookie: visitor=$n\" localhost:8080/pay; done | grep -c 'Pay now'"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the commands, a table and exceptions.",
+   "q": "How does a server choose the few customers?",
+   "next": "The new group is worse. Is this the page, or chance?",
+   "refs": [
+    {
+     "title": "nginx: split_clients",
+     "url": "https://nginx.org/en/docs/http/ngx_http_split_clients_module.html",
+     "kind": "docs"
+    },
+    {
+     "title": "nginx: map",
+     "url": "https://nginx.org/en/docs/http/ngx_http_map_module.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Compare the two groups",
+   "steps": [
+    16,
+    20
+   ],
+   "still": "17.96",
+   "body": "Compare the two rates only when the new group is large enough. Write the size and the limit down before you look.\n\nThe script `compare.py` reads the log of nginx. Each line of the log is one request, as JSON:\n\n```json\n{\"visitor\": \"8f3c...\", \"group\": \"new\", \"method\": \"GET\",\n \"path\": \"/pay\", \"status\": 200, \"browser\": \"Mozilla/5.0 ...\"}\n```\n\nThis is the result of our run. The film shows the same one:\n\n```text\ngroup           opened   paid   of 100\nnew                109     99     90.8\nold               1891   1860     98.4\n```\n\nWe played this three times. The new group had 96, 110 and 109 customers, and its rate was 86.5, 90.9 and 90.8. The old group had 97.6, 98.3 and 98.4. So the numbers move, but the gap is there each time.\n\nThe customers are a script, so say it when you show such a table to somebody. `customers.py` throws dice for each customer: 8 of 100 get an old phone, and 2 of 100 go away. Your numbers are a little different each time.\n\nNow the question of chance. We made groups of customers who all have the same good page. So each difference between them is only chance. The figure of this part shows the groups.\n\nWhat does this mean for a decision? The script `limit.py` plays 10,000 releases with a good page, and 10,000 with a bad page (90 of 100 pay). The rule is always the same: go back when the new group is 5 points lower than 98, or more.\n\n| Customers in the new group | A good page goes back | A bad page goes back |\n|---|---|---|\n| 20 | 6.1 of 100 releases | 60.8 of 100 |\n| 50 | 1.8 of 100 | 75.1 of 100 |\n| 100 | 0.4 of 100 | 88.6 of 100 |\n| 200 | 0 of 100 | 94.2 of 100 |\n| 500 | 0 of 100 | 99.2 of 100 |\n\nWith 20 customers, the rule is wrong very often, in both directions. With 100, it finds a fault of this size in about nine of ten releases. A smaller fault needs a larger group. If only 1 of 100 customers has a dead button, a group of 100 cannot show it.",
+   "figure": {
+    "title": "With 20 customers, a good page can also show 90",
+    "lead": "Each small square is one group of customers, and all groups have the same good page. Its place is the number of payments of each 100 customers.",
+    "svg": "<svg viewBox=\"0 0 700 484\" role=\"img\" aria-label=\"A scale from 88 to 100 paid of each 100. Ten groups of 20 customers lie at 90, 95 and eight times at 100. Ten groups of 100 customers lie between 96 and 100. Ten groups of 1,000 customers lie between 97 and 99.\"><text class=\"lbl\" x=\"12\" y=\"162\">20 customers</text><line class=\"axis\" x1=\"156\" y1=\"172\" x2=\"684\" y2=\"172\"/><rect class=\"bar acc\" x=\"205.978\" y=\"150\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"423.37\" y=\"150\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"640.761\" y=\"150\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"640.761\" y=\"132\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"640.761\" y=\"114\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"640.761\" y=\"96\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"640.761\" y=\"78\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"640.761\" y=\"60\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"640.761\" y=\"42\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"640.761\" y=\"24\" width=\"15\" height=\"15\" rx=\"7.5\"/><text class=\"lbl\" x=\"12\" y=\"252\">100 customers</text><line class=\"axis\" x1=\"156\" y1=\"262\" x2=\"684\" y2=\"262\"/><rect class=\"bar sky\" x=\"466.848\" y=\"240\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"466.848\" y=\"222\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"510.326\" y=\"240\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"510.326\" y=\"222\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"553.804\" y=\"240\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"553.804\" y=\"222\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"553.804\" y=\"204\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"597.283\" y=\"240\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"597.283\" y=\"222\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"640.761\" y=\"240\" width=\"15\" height=\"15\" rx=\"7.5\"/><text class=\"lbl\" x=\"12\" y=\"422\">1,000 customers</text><line class=\"axis\" x1=\"156\" y1=\"432\" x2=\"684\" y2=\"432\"/><rect class=\"bar sky\" x=\"510.326\" y=\"410\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"553.804\" y=\"410\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"553.804\" y=\"392\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"553.804\" y=\"374\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"553.804\" y=\"356\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"553.804\" y=\"338\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"553.804\" y=\"320\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"553.804\" y=\"302\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"553.804\" y=\"284\" width=\"15\" height=\"15\" rx=\"7.5\"/><rect class=\"bar sky\" x=\"597.283\" y=\"410\" width=\"15\" height=\"15\" rx=\"7.5\"/><text class=\"cap\" x=\"213.478\" y=\"452\" text-anchor=\"middle\">90</text><text class=\"cap\" x=\"300.435\" y=\"452\" text-anchor=\"middle\">92</text><text class=\"cap\" x=\"387.391\" y=\"452\" text-anchor=\"middle\">94</text><text class=\"cap\" x=\"474.348\" y=\"452\" text-anchor=\"middle\">96</text><text class=\"cap\" x=\"561.304\" y=\"452\" text-anchor=\"middle\">98</text><text class=\"cap\" x=\"648.261\" y=\"452\" text-anchor=\"middle\">100</text></svg>",
+    "phone": "<svg viewBox=\"0 0 340 440\" role=\"img\" aria-label=\"A scale from 88 to 100 paid of each 100. Ten groups of 20 customers lie at 90, 95 and eight times at 100. Ten groups of 100 customers lie between 96 and 100. Ten groups of 1,000 customers lie between 97 and 99.\"><text class=\"lbl\" x=\"12\" y=\"36\">20 customers</text><line class=\"axis\" x1=\"12\" y1=\"158\" x2=\"332\" y2=\"158\"/><rect class=\"bar acc\" x=\"45.8913\" y=\"141\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"172.848\" y=\"141\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"299.804\" y=\"141\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"299.804\" y=\"128\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"299.804\" y=\"115\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"299.804\" y=\"102\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"299.804\" y=\"89\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"299.804\" y=\"76\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"299.804\" y=\"63\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"299.804\" y=\"50\" width=\"11\" height=\"11\" rx=\"5.5\"/><text class=\"lbl\" x=\"12\" y=\"182\">100 customers</text><line class=\"axis\" x1=\"12\" y1=\"242\" x2=\"332\" y2=\"242\"/><rect class=\"bar sky\" x=\"198.239\" y=\"225\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"198.239\" y=\"212\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"223.63\" y=\"225\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"223.63\" y=\"212\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"249.022\" y=\"225\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"249.022\" y=\"212\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"249.022\" y=\"199\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"274.413\" y=\"225\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"274.413\" y=\"212\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"299.804\" y=\"225\" width=\"11\" height=\"11\" rx=\"5.5\"/><text class=\"lbl\" x=\"12\" y=\"266\">1,000 customers</text><line class=\"axis\" x1=\"12\" y1=\"388\" x2=\"332\" y2=\"388\"/><rect class=\"bar sky\" x=\"223.63\" y=\"371\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"249.022\" y=\"371\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"249.022\" y=\"358\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"249.022\" y=\"345\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"249.022\" y=\"332\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"249.022\" y=\"319\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"249.022\" y=\"306\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"249.022\" y=\"293\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"249.022\" y=\"280\" width=\"11\" height=\"11\" rx=\"5.5\"/><rect class=\"bar sky\" x=\"274.413\" y=\"371\" width=\"11\" height=\"11\" rx=\"5.5\"/><text class=\"cap\" x=\"51.3913\" y=\"408\" text-anchor=\"middle\">90</text><text class=\"cap\" x=\"102.174\" y=\"408\" text-anchor=\"middle\">92</text><text class=\"cap\" x=\"152.957\" y=\"408\" text-anchor=\"middle\">94</text><text class=\"cap\" x=\"203.739\" y=\"408\" text-anchor=\"middle\">96</text><text class=\"cap\" x=\"254.522\" y=\"408\" text-anchor=\"middle\">98</text><text class=\"cap\" x=\"305.304\" y=\"408\" text-anchor=\"middle\">100</text></svg>",
+    "caption": "Played with `python3 chance.py 20`, `100` and `1000`. Each customer pays with a chance of 98 of 100."
+   },
+   "try": {
+    "title": "Two thousand customers, two groups",
+    "minutes": 5,
+    "steps": [
+     "Run the first two lines of the box. The script plays 2,000 customers, and then you see the two groups.",
+     "Write down the difference between the two rates. Is it more than 5 points?",
+     "Run the next two lines. All these groups have the same good page.",
+     "Run the last line. Try it again with your own group size in place of 100."
+    ],
+    "expect": "Your new group has about 80 to 130 customers, and its rate is some points lower than the rate of the old group. In our four runs, it was between 86 and 91. The groups of 20 show one `90`, and the groups of 100 show no number below 96. The last line is `88.6 of 100 releases`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "python3 customers.py 2000\ndocker compose logs --no-log-prefix nginx | python3 compare.py 2000\npython3 chance.py 20\npython3 chance.py 100\npython3 limit.py 100 5"
+    }
+   },
+   "q": "Is the difference the page, or only chance?",
+   "next": "How do you go back, and who has the fault?",
+   "refs": []
+  },
+  {
+   "h": "Back in seconds",
+   "steps": [
+    21,
+    23
+   ],
+   "still": "21.96",
+   "body": "Go back first, then look for the cause. For nginx, the way back is one line less and one reload.\n\n```nginx nginx/groups.conf\nsplit_clients $visitor $group {\n    *     old;\n}\n```\n\nDo not write `0%`. nginx does not take it: `invalid percent value \"0%\"`. The test finds this before the reload, and the old settings go on. The star alone is correct.\n\nA reload is not a restart. nginx reads the files again, and it starts new workers with the new settings. The old workers finish their open requests, and then they end.\n\nWe gave ten reloads while a script asked the shop again and again. All 19,230 requests got a good answer. Then we did a restart in place of a reload, and more than 2,000 requests got no answer in some seconds.\n\nThe new settings do not work at once. In one of our three runs, one customer still got the new page directly after the reload. So wait two seconds before you count again.\n\nTo find the cause, make the groups smaller. Each request has the header `User-Agent`: a text in which the browser says its name and its version. The log has it, so `compare.py --browser` counts each browser alone:\n\n```text\ngroup           opened   paid   of 100\nnew, Safari 12       7      0      0.0\nnew, Safari 18     102     99     97.1\nold, Safari 12     152    148     97.4\nold, Safari 18    1739   1712     98.4\n```\n\nRead the first and the third row. The same old browser pays with the old page, and never with the new page. So the reason is not the phone alone and not the page alone, but the two together. Seven customers are few. But zero of seven is far from 98 of 100, so this is hardly chance.\n\nThe rate of the full new group hides this. Most of its customers have a new phone, so the few with an old phone change it only a little.\n\nGood things to split a group by: the browser, the country, the language, new and old customers. Each smaller group needs enough customers too, or you see only chance again.\n\nThe repaired page gets the number from the server. The old browser finds no unknown command in it:\n\n```js pages/pay-repaired.html\nconst number = \"{{number}}\";     // shop.py writes the number here\n```\n\nThen the weight grows in steps:\n\n| Weight of the repaired page | New group | Old group |\n|---|---|---|\n| 5 percent | 96.2 of 100 (106 customers) | 98.4 |\n| 25 percent | 97.3 of 100 (473 customers) | 98.5 |\n| 100 percent | 98.0 of 100 (2,000 customers) | Nobody |\n\nAt 5 percent, the new group was 2.2 points lower. Is this a second fault? The limit is 5 points, so Tom goes on. At 25 percent, the gap is only 1.2 points. In our two other runs, the new group was even a little better at 5 percent. So this is probably chance.\n\nA customer who is `new` at 5 percent is also `new` at 25 percent, because the part for `new` only gets longer. We tested it with 2,000 fixed numbers: 94 were `new` at 5 percent, and all 94 were still `new` at 25 percent.",
+   "try": {
+    "title": "Go back, find the cause, start again",
+    "minutes": 8,
+    "steps": [
+     "Run the first four lines of the box. They take the line `new` out, test the file and give the reload. Then they wait two seconds.",
+     "Run the next line. It looks at the 2,000 customers from before, one row for each browser.",
+     "Run the next two lines. They give shop-new the repaired page.",
+     "Run the next three lines. The new page gets 25 percent.",
+     "Run the last two lines, and compare the groups."
+    ],
+    "expect": "The test says `test is successful`. In the table with the browsers, the row `new, Safari 12` has `0.0`, and each other row has more than 90. With the repaired page, about 500 customers are new, and the two rates are near each other.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "sed -i.bak '/new;/d' nginx/groups.conf\ndocker compose exec nginx nginx -t\ndocker compose exec nginx nginx -s reload\nsleep 2\ndocker compose logs --no-log-prefix nginx | python3 compare.py 2000 --browser\nsed -i.bak 's/pay-new/pay-repaired/' compose.yaml\ndocker compose up -d --wait shop-new\nprintf 'split_clients $visitor $group {\\n    25%%   new;\\n    *     old;\\n}\\n' > nginx/groups.conf\ndocker compose exec nginx nginx -s reload\nsleep 2\npython3 customers.py 2000\ndocker compose logs --no-log-prefix nginx | python3 compare.py 2000"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the commands, a table and exceptions.",
+   "q": "How do you go back, and who has the fault?",
+   "next": "Does Kubernetes do the same?",
+   "refs": [
+    {
+     "title": "nginx: what a reload does",
+     "url": "https://nginx.org/en/docs/control.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Kubernetes, and blue-green",
+   "steps": [
+    24,
+    25
+   ],
+   "still": "25.96",
+   "body": "In Kubernetes, write two weights into an HTTPRoute. This example is from the documentation of the Gateway API, with the names of our shop. We did not run it:\n\n```yaml route.yaml:9,12\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata: { name: shop }\nspec:\n  parentRefs: [{ name: shop-gateway }]\n  rules:\n    - backendRefs:\n        - name: shop-old\n          weight: 95\n          port: 8000\n        - name: shop-new\n          weight: 5\n          port: 8000\n```\n\n`backendRefs` is the list of Services that can get the request. A weight is not a percentage. The tool adds all weights and divides: 5 of 95 + 5. With the weights 19 and 1, you get the same share. Here, `weight: 0` is allowed, and this Service gets nothing.\n\nThe weights count requests, not customers. We played this with nginx: the wheel turned for each request. We sent two requests for each of 2,000 customers, with a weight of 5 percent. For 205 customers, the two answers came from two different versions. So one customer of ten met both.\n\nTo keep a customer in one group, the tool must know the customer again. The name of this is *session persistence* or *sticky sessions*. In the Gateway API, it is still an experiment, so each tool has its own way. If your tool cannot do it, give the choice to the app: use a feature flag.\n\nBlue-green is the other way with two versions. Compare the three ways that you know now:\n\n| Question | Rollout | Canary | Blue-green |\n|---|---|---|---|\n| Who gets the new version first? | More customers with each copy | A few customers | All, at one moment |\n| What decides? | A check of the copy | The success of the customers | A test of the team |\n| The way back | A second rollout | One weight | One switch |\n| Extra copies | One, for example | A few | A second full shop |\n\nOne thing is the same for all of them: the two versions often use one database. The switch goes back in a second, but the data that the new version wrote stays. The lesson [Change a database with no pause](#d75) is about this.",
+   "try": {
+    "title": "Turn the wheel for each request",
+    "minutes": 4,
+    "steps": [
+     "Run the first three lines of the box. Now nginx chooses with the number of the request, not of the customer.",
+     "Run the next line. One customer opens the page 40 times, and the line counts each kind of button.",
+     "Run the next three lines. They bring the number of the customer back.",
+     "Run the last line, and compare."
+    ],
+    "expect": "First, one customer gets both buttons: `Pay now` about 10 times, and `Pay` about 30 times. Then the same customer gets `Pay` 40 times.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "sed -i.bak 's/$visitor/$request_id/' nginx/groups.conf\ndocker compose exec nginx nginx -s reload\nsleep 2\nfor i in $(seq 1 40); do curl -s -H 'Cookie: visitor=4703' localhost:8080/pay | grep '<button'; done | sort | uniq -c\nsed -i.bak 's/$request_id/$visitor/' nginx/groups.conf\ndocker compose exec nginx nginx -s reload\nsleep 2\nfor i in $(seq 1 40); do curl -s -H 'Cookie: visitor=4703' localhost:8080/pay | grep '<button'; done | sort | uniq -c"
+    }
+   },
+   "no_figure": "Three ways with the same four questions are a table.",
+   "q": "Does Kubernetes do the same?",
+   "next": "What if only one part of a version must go back?",
+   "refs": [
+    {
+     "title": "Gateway API: split the traffic",
+     "url": "https://gateway-api.sigs.k8s.io/guides/traffic-splitting/",
+     "kind": "docs"
+    },
+    {
+     "title": "Martin Fowler: blue-green",
+     "url": "https://martinfowler.com/bliki/BlueGreenDeployment.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A switch in the code",
+   "steps": [
+    26,
+    29
+   ],
+   "still": "27.96",
+   "body": "Put a new part of the app behind an `if`, and read the answer from a setting that can change while the app runs.\n\nThis is the complete flag of the lab:\n\n```python shop_flag.py:4\ndef flag_on(name, visitor):\n    flags = json.loads((HERE / \"flags/flags.json\").read_text())\n    place = zlib.crc32(f\"{name} {visitor}\".encode()) % 100  # 0 to 99\n    return place < flags.get(name, 0)       # no such flag: off\n```\n\n`zlib.crc32` is a hash, as in nginx. `% 100` keeps only the last two digits, so the result lies between 0 and 99. The name of the flag is part of the text. So a different flag gives different customers, and the same few people do not get each new thing.\n\nThe last line has a safe end: when the file has no such flag, the answer is `off`. Do this in your code too. A shop must also work when nobody can read the flags.\n\nThe page asks the flag at one place:\n\n```python shop_flag.py:2\nbutton = \"\"\nif flag_on(\"pay-by-invoice\", visitor):\n    button = INVOICE\n```\n\nWith the flag at 5 percent, 95 of 2,000 customers had the button. After the zero, no customer had it, and the container was never started again. The program reads the file for each request.\n\nA canary and a flag are two tools, and many teams use both:\n\n| Question | Canary | Feature flag |\n|---|---|---|\n| What goes back? | The full version | One part of the app |\n| Where is the switch? | In front of the app | In the code |\n| It helps when the new version does not start | Yes | No |\n| It can choose a person, a team or a city | Only with extra rules | Yes |\n| Work that stays | None, when the old version is gone | Remove the `if` and the flag |\n\nOur flag is a file, and this is enough for one small app. With many apps, teams use a service for flags, with a page to switch them and a list of who did it. OpenFeature is an open standard for the question in your code. With it, you can change the service, and the code stays the same.",
+   "try": {
+    "title": "Switch a button off with no release",
+    "minutes": 5,
+    "steps": [
+     "Run the first line of the box. It starts the shop with the flag, on port 8090.",
+     "Run the next two lines. In this table, `on` and `off` are the two groups of the flag.",
+     "Run the next two lines. They write a zero into the file, and wait two seconds.",
+     "Run the last three lines. Look at the table, and at the time since the start of the shop."
+    ],
+    "expect": "The first table has about 100 customers in the group `on`. After the zero, the table has only the group `off`. The time since the start goes on, so nobody started the shop again.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker compose -f compose.flag.yaml up -d --wait\npython3 customers.py 2000 http://localhost:8090\ndocker compose -f compose.flag.yaml logs --no-log-prefix shop | python3 compare.py 2000\nsed -i.bak 's/5/0/' flags/flags.json\nsleep 2\npython3 customers.py 2000 http://localhost:8090\ndocker compose -f compose.flag.yaml logs --no-log-prefix shop | python3 compare.py 2000\ndocker compose -f compose.flag.yaml ps --format 'table {{.Service}}\\t{{.Status}}'"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the commands, a table and exceptions.",
+   "q": "What if only one part of a version must go back?",
+   "next": "Do you need all this for your app?",
+   "refs": [
+    {
+     "title": "OpenFeature: what a feature flag is",
+     "url": "https://openfeature.dev/docs/reference/intro/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When you need it",
+   "steps": [
+    30,
+    32
+   ],
+   "still": "30.96",
+   "body": "First count your customers, then choose the tool. The group must get large enough in a time that you can wait.\n\n```text\ncustomers a day  x  weight  =  new group after one day\n          2,000  x    5 %   =  100\n             10  x    5 %   =  0.5\n```\n\n| Your case | Use |\n|---|---|\n| Ten customers a day | A test on one old phone, and the undo of the Deployment |\n| Thousands a day, and a full new version | A canary with a number for the success |\n| Two versions must never work for customers at one time | Blue-green |\n| One part of the app must have its own switch | A feature flag |\n\nA canary does not replace a test. An old phone on the desk finds this fault in one minute, before any customer sees it. The canary is for the faults that nobody thought of.\n\nSome faults need more than some minutes. A page that slowly fills the memory looks good in the first hour. A fault in the monthly bill comes at the end of the month. So keep the old version ready for a time that fits your change.",
+   "try": {
+    "title": "Is your group large enough?",
+    "minutes": 3,
+    "steps": [
+     "Run the first line of the box. It plays releases with 20 customers in the new group.",
+     "Run the second line, with 500 customers. Compare the two last rows.",
+     "Run the last two lines. They remove the containers of this lesson."
+    ],
+    "expect": "With 20 customers, `bad page goes back` is `60.8 of 100 releases`. With 500, it is `99.2`. The dice of this script begin with the same number each time, so you get the same results.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "python3 limit.py 20 5\npython3 limit.py 500 5\ndocker compose down\ndocker compose -f compose.flag.yaml down"
+    }
+   },
+   "no_figure": "Four cases with one answer each are a table.",
+   "q": "Do you need all this for your app?",
+   "next": "The app goes back in seconds. But what if the new version changed the database? The lesson [Change a database with no pause](#d75) shows it.",
+   "refs": []
+  }
+ ],
+ "analogy_part": 2,
+ "analogy": "The film compares the new version with a new soup. The cook gives it to one table first, and she looks at the plates that come back. This picture stops at one place: the cook can ask the guests. A customer with a dead button says nothing and leaves, so in a shop, the numbers must speak.",
+ "in_your_world": "You meet this in the plan of a release: \"5 percent on Tuesday, all on Thursday\". You meet flags in code reviews, as an `if` with a name such as `new-checkout`. And you meet the two groups in a meeting, when somebody says that the new page is better. Then ask: how many customers were in each group, and in which hours?",
+ "mistake": "The usual mistake is to look too early. After ten minutes, the new group has 20 customers, and all of them paid. The team is happy and gives the page to all. But with 20 customers, our rule missed the bad page in 39 of 100 releases. Write down the size of the group first, and wait for it.",
+ "compare": {
+  "title": "Which question does each tool ask?",
+  "head": [
+   "Tool",
+   "It asks",
+   "It finds",
+   "It misses"
+  ],
+  "rows": [
+   [
+    "Test before the release",
+    "Does it do what we thought of?",
+    "Known faults",
+    "A phone that nobody tried"
+   ],
+   [
+    "Rollout",
+    "Does the copy run?",
+    "A version that cannot start",
+    "A dead button"
+   ],
+   [
+    "Canary",
+    "Do the customers succeed?",
+    "A fault for some customers",
+    "Very small or very slow faults"
+   ],
+   [
+    "Feature flag",
+    "Is this part on?",
+    "Nothing alone",
+    "It only switches"
+   ]
+  ],
+  "note": "They work together. The test finds the most faults, and it costs no customer anything."
+ },
+ "worked": {
+  "title": "Be nginx for five customers",
+  "steps": [
+   {
+    "say": "Your rule is: take the last two digits of the number. Below 05 is `new`, and all others are `old`. Your weight is 5 percent."
+   },
+   {
+    "say": "A customer comes with no cookie. You make a number, 4703, and you send it back with the page.",
+    "code": "4703 -> 03 -> new",
+    "lang": "text"
+   },
+   {
+    "say": "Two more customers come, 4761 and 1204.",
+    "code": "4761 -> 61 -> old\n1204 -> 04 -> new",
+    "lang": "text"
+   },
+   {
+    "say": "Customer 4703 comes again and wants to pay. The browser shows the cookie, so you calculate the same group. The payment goes to the new shop.",
+    "code": "4703 -> 03 -> new",
+    "lang": "text"
+   },
+   {
+    "say": "Tom changes the weight to 25 percent. Now, below 25 is `new`. Customer 4703 stays `new`, and customer 8812 changes from `old` to `new`.",
+    "code": "4703 -> 03 -> new\n8812 -> 12 -> new",
+    "lang": "text"
+   },
+   {
+    "say": "Tom takes the new line out. All numbers are `old`, also 4703. You keep no list, so you have nothing to clean up."
+   }
+  ]
+ },
+ "lab": {
+  "title": "The team goes first",
+  "minutes": 20,
+  "files": [
+   "labs/wheelhouse-canary/nginx/groups.conf",
+   "labs/wheelhouse-canary/nginx/shop.conf"
+  ],
+  "run": "docker compose up -d --wait",
+  "steps": [
+   "The team always wants the new shop, and each person of the team has a cookie `team=yes`. Add a `map` to `groups.conf`. It looks at `$cookie_team` and fills a new variable `$shop`: `new` for `yes`, and `$group` for all others.",
+   "In `shop.conf`, use `$shop` in place of `$group`, in the line `proxy_pass` and in the log.",
+   "Test the file with `docker compose exec nginx nginx -t`, and give the reload.",
+   "Ask ten times as a person of the team: `for i in $(seq 1 10); do curl -s -H 'Cookie: team=yes' localhost:8080/pay | grep '<button'; done`.",
+   "Remove all with `docker compose down`."
+  ],
+  "hints": [
+   "The cookie `team` has the variable `$cookie_team`, as the cookie `visitor` has `$cookie_visitor`.",
+   "The map has two lines: `yes  new;` and `default  $group;`.",
+   "If the test says `unknown \"shop\" variable`, the name in `groups.conf` is not the same as in `shop.conf`."
+  ],
+  "done_when": "All ten answers have the button \"Pay now\". Without the cookie, most answers have the button \"Pay\"."
+ },
+ "drill": {
+  "title": "Write the two groups from memory",
+  "minutes": 5,
+  "prompt": "Close this page. Write the block for nginx that gives 10 percent of the visitors to the group `new`, and all others to `old`. The number of the visitor is in `$visitor`. Then compare your lines with the answer.",
+  "answer": {
+   "lang": "nginx",
+   "src": "split_clients $visitor $group {\n    10%   new;\n    *     old;\n}"
+  }
+ },
+ "recap": [
+  "A server counts only what comes to it. A dead button sends nothing, so it makes no error.",
+  "The success rate counts people: how many of 100 customers who try get to the end.",
+  "A canary gives the new version to a few customers and compares them with the others. A cookie keeps each customer in one group.",
+  "A small group jumps by chance. Write down the size and the limit before you look.",
+  "Go back first. Then split the group, for example by browser, and find who has the fault.",
+  "A feature flag switches one part of the app with no release. Take it out when all customers have the part."
+ ],
+ "quiz": [
+  {
+   "q": "All copies of the new version are ready, and the server has no error. But fewer customers pay. What do you look at first?",
+   "options": [
+    "The memory of the servers",
+    "How many of the customers who open the page also pay, in the old and in the new group",
+    "The number of requests for each second",
+    "The certificate of the shop"
+   ],
+   "answer": 1,
+   "why": "The steps before the payment are good, so the missing thing is a request that never comes. Only the two counts, opened and paid, show it."
+  },
+  {
+   "q": "The new group has 20 customers, and 18 of them paid. The old group has 98 of 100. What do you do?",
+   "options": [
+    "Go back, because 90 is lower than 98",
+    "Give the new version to all, because 18 is almost 20",
+    "Remove the two customers from the count",
+    "Wait for the group size that you wrote down before"
+   ],
+   "answer": 3,
+   "why": "In a group of 20, two people who go away make 10 points. A good page showed 90 in our test too. If your limit for a group of 20 says something else, you wrote it down for this size."
+  },
+  {
+   "q": "nginx splits by `$request_id` in place of the cookie. What happens to a customer?",
+   "options": [
+    "The customer can open the new page and pay in the old shop",
+    "The customer always gets the new page",
+    "Nothing, because the weight is the same",
+    "nginx sends an error"
+   ],
+   "answer": 0,
+   "why": "`$request_id` is new for each request, so the choice is new for each request too. One payment is two requests."
+  },
+  {
+   "q": "A release has five changes. One of them must go away, and the other four must stay. Which tool does this in one minute?",
+   "options": [
+    "The undo of the Deployment",
+    "The weight of the canary",
+    "A feature flag for this change",
+    "The switch of blue-green"
+   ],
+   "answer": 2,
+   "why": "The first, the second and the fourth tool bring the full old version back. Only a flag switches one part. But somebody must put it into the code before the release."
+  },
+  {
+   "q": "During a rollout, a new copy runs, but its readiness check says no. What does the Deployment do?",
+   "from": "d40",
+   "options": [
+    "It deletes all old copies",
+    "It waits, and the old copies go on",
+    "It goes back to the old version by itself",
+    "It sends the customers to the new copy"
+   ],
+   "answer": 1,
+   "why": "A Deployment takes an old copy away only when a new one is ready. This check finds a copy that cannot work. It does not find a dead button."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Live system",
+   "plain": "A system that real customers use now. You cannot stop it for a repair."
+  },
+  {
+   "term": "Success rate",
+   "plain": "Of 100 customers who try, how many get to the end."
+  },
+  {
+   "term": "Canary release",
+   "plain": "A few real customers get the new version first, and you compare them with the others."
+  },
+  {
+   "term": "Weight",
+   "plain": "The share of the customers or requests that a version gets."
+  },
+  {
+   "term": "Cookie",
+   "plain": "A small text that a server gives to a browser. The browser brings it back with each request."
+  },
+  {
+   "term": "Hash",
+   "plain": "A calculation that makes a number from a text. The same text always gives the same number."
+  },
+  {
+   "term": "Blue-green",
+   "plain": "Two complete copies of an app and one switch. All customers change at one moment."
+  },
+  {
+   "term": "Feature flag",
+   "plain": "An `if` in the code that reads a setting while the app runs. It switches one part on or off."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "docker compose exec nginx nginx -t",
+   "what": "Test the settings of nginx, and change nothing."
+  },
+  {
+   "cmd": "docker compose exec nginx nginx -s reload",
+   "what": "Let nginx read its settings again, with no pause."
+  },
+  {
+   "cmd": "python3 customers.py 2000",
+   "what": "Play 2,000 customers with new and old phones."
+  },
+  {
+   "cmd": "docker compose logs --no-log-prefix nginx | python3 compare.py 2000",
+   "what": "Compare the two groups of the last 2,000 customers."
+  },
+  {
+   "cmd": "docker compose logs --no-log-prefix nginx | python3 compare.py 2000 --browser",
+   "what": "The same, with one row for each browser."
+  },
+  {
+   "cmd": "python3 chance.py 20",
+   "what": "Ten groups of the same page: this is only chance."
+  },
+  {
+   "cmd": "python3 limit.py 100 5",
+   "what": "How often does a limit of 5 points find a bad page?"
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate says: \"The rollout was green and we have no errors, so the new page is good for all customers.\" Explain why this can be wrong, and what you want to do next time.",
+  "answer": "Green means that each copy runs. No error means that each request that came got a good answer. A button that is dead on some phones sends no request, so both signs stay good. Next time I give the page to 5 percent of the customers. I count how many of them open the page and how many pay, and I compare this with the other customers in the same hours."
+ },
+ "interview": [
+  {
+   "q": "What is the difference between a rolling update and a canary release?",
+   "a": "A rolling update changes the copies one after the other, and it asks each copy if it is ready. It goes on when the copies run. A canary gives the new version to a small part of the customers and stops there. It goes on only when these customers succeed as often as the others."
+  },
+  {
+   "q": "Why must a customer stay in one group?",
+   "a": "One action of a customer is often more than one request, for example open and pay. With a new choice for each request, the two versions mix, and a request can come to a version that does not know it. The count is wrong too, because the customer belongs to no group. So I choose with a cookie or with the number of the account."
+  },
+  {
+   "q": "How large must the canary group be?",
+   "a": "It depends on the fault that I want to see. In a group of 20, one customer is 5 points, so chance alone makes large jumps. I take a fault of 8 points and a limit of 5. With 100 customers, I find it in about nine of ten releases. With 200, I find it in 94 of 100. A smaller fault needs a larger group."
+  },
+  {
+   "q": "When do you use a feature flag in place of a canary?",
+   "a": "When one part of the app must have its own switch, or when I want to choose the people. The code is on the server, and the flag shows it to nobody, to some or to all. The price is a second way through the code, so each flag gets an end date."
+  }
+ ],
+ "deeper": {
+  "minutes": 7,
+  "body": "**A machine can take the steps.** Argo Rollouts and Flagger are two tools for Kubernetes. They change the weight, ask Prometheus for a number, and go on or go back. The thinking stays with you: which number, which limit, how many customers.\n\nTo count the errors in the browser too, let the page report them. The program in the page can see its own fault. This small part sends the error text to the server:\n\n```js\nwindow.addEventListener(\"error\", (e) => {\n  navigator.sendBeacon(\"/browser-error\", e.message);\n});\n```\n\n`sendBeacon` sends a small message and waits for no answer. Now the dead button makes a line in a log. We did not run this part, and our button needs one thing more. An error in an `async` function comes as the event `unhandledrejection`, so listen for this one too.\n\nThe limit of 5 points is a choice. A lower limit finds smaller faults, but it also sends more good pages back. We tried 200 customers and a limit of 4 points. The script found 98.3 of 100 bad pages. It sent 0.1 of 100 good pages back.\n\n**Do not look again and again with a small group.** Each look is a new chance for a bad accident. A team that looks each five minutes, and stops at the first bad number, sends many good versions back. So decide only at the group size that you wrote down."
+ },
+ "sources": [
+  {
+   "title": "nginx: split_clients",
+   "url": "https://nginx.org/en/docs/http/ngx_http_split_clients_module.html"
+  },
+  {
+   "title": "nginx: control, and what a reload does",
+   "url": "https://nginx.org/en/docs/control.html"
+  },
+  {
+   "title": "Gateway API: split the traffic",
+   "url": "https://gateway-api.sigs.k8s.io/guides/traffic-splitting/"
+  },
+  {
+   "title": "MDN: crypto.randomUUID",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID"
+  },
+  {
+   "title": "OpenFeature: introduction",
+   "url": "https://openfeature.dev/docs/reference/intro/"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. The customers are at the left, and nginx is in the middle. A dial and a paper are at the right. The shop with the old page and the shop with the new page are below.",
+  "legend": [
+   [
+    "a request",
+    "req"
+   ],
+   [
+    "an answer",
+    "back"
+   ],
+   [
+    "a setting or a cookie",
+    "msg"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -275,
+    -136,
+    550,
+    334
+   ],
+   "phone": [
+    -207,
+    -170,
+    414,
+    366
+   ]
+  },
+  "slots": {
+   "who": {
+    "wide": [
+     -210,
+     20
+    ],
+    "phone": [
+     -140,
+     27
+    ]
+   },
+   "post": {
+    "wide": [
+     0,
+     101
+    ],
+    "phone": [
+     0,
+     101
+    ]
+   },
+   "paper": {
+    "wide": [
+     210,
+     20
+    ],
+    "phone": [
+     140,
+     27
+    ]
+   },
+   "a": {
+    "wide": [
+     -140,
+     180
+    ],
+    "phone": [
+     -126,
+     175
+    ]
+   },
+   "b": {
+    "wide": [
+     140,
+     180
+    ],
+    "phone": [
+     126,
+     175
+    ]
+   }
+  },
+  "things": {
+   "post": {
+    "kind": "CommandPost",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "nginx",
+    "opts": {
+     "on": "api"
+    }
+   },
+   "pl": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -2
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "pc": {
+    "kind": "LinkPoint",
+    "at": [
+     -2,
+     0
+    ],
+    "phone": [
+     -3,
+     0
+    ]
+   },
+   "pd": {
+    "kind": "LinkPoint",
+    "at": [
+     2,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "p1": {
+    "kind": "LinkPoint",
+    "at": [
+     1,
+     0
+    ],
+    "phone": [
+     1,
+     0
+    ]
+   },
+   "p2": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -1
+    ],
+    "phone": [
+     0,
+     -1
+    ]
+   },
+   "alice": {
+    "kind": "Person",
+    "at": [
+     -13,
+     -2
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Alice",
+    "opts": {
+     "role": "engineer",
+     "cut": "long",
+     "hair": "#8A4B2E",
+     "shirt": "#8E78A8",
+     "wears": "jumper",
+     "skin": "light",
+     "face": "right",
+     "hold": "phone"
+    }
+   },
+   "tom": {
+    "kind": "Person",
+    "at": [
+     -13,
+     -2
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Tom",
+    "opts": {
+     "role": "engineer",
+     "cut": "short",
+     "hair": "#6B4A35",
+     "shirt": "#5E9698",
+     "wears": "jumper",
+     "skin": "light",
+     "face": "right",
+     "hold": "laptop"
+    }
+   },
+   "rate": {
+    "kind": "Gauge",
+    "at": [
+     -2,
+     10
+    ],
+    "phone": [
+     -3,
+     8
+    ],
+    "name": "Missing payments",
+    "tag": "over",
+    "opts": {
+     "value": 0.05,
+     "scale": 1.3
+    }
+   },
+   "paper": {
+    "kind": "Form",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "Log",
+    "opts": {
+     "scale": 1.35,
+     "rows": [
+      {},
+      {},
+      {}
+     ]
+    }
+   },
+   "a": {
+    "kind": "ClusterNode",
+    "at": [
+     1,
+     -11
+    ],
+    "phone": [
+     1,
+     -10
+    ],
+    "name": "Old page"
+   },
+   "b": {
+    "kind": "ClusterNode",
+    "at": [
+     11,
+     -1
+    ],
+    "phone": [
+     10,
+     -1
+    ],
+    "name": "New page"
+   }
+  },
+  "links": {
+   "alice": [
+    "alice",
+    "pl",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "tom": [
+    "tom",
+    "pl",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "rate": [
+    "rate",
+    "pc",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "paper": [
+    "pd",
+    "paper",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "a": [
+    "p1",
+    "a",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "b": [
+    "p2",
+    "b",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "A dead button makes no error",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "alice",
+     "paper",
+     "a",
+     "b"
+    ],
+    "set": {
+     "post": {
+      "on": "laptop",
+      "name": "Server"
+     },
+     "a": {
+      "pods": [
+       null,
+       null
+      ],
+      "off": true
+     },
+     "b": {
+      "pods": [
+       null,
+       "red"
+      ],
+      "off": false
+     },
+     "paper": {
+      "name": "Log",
+      "rows": [
+       {
+        "label": "1 open"
+       },
+       {
+        "label": "2 pay"
+       },
+       {
+        "label": "errors"
+       }
+      ]
+     }
+    },
+    "links": {
+     "tom": "hide",
+     "rate": "hide",
+     "paper": "hide",
+     "a": "hide"
+    },
+    "beats": [
+     {
+      "say": "Alice opens the payment page, and the server sends it with the status 200.",
+      "voice": "Alice opens the payment page, and the server sends it with the status two hundred.",
+      "mark": [
+       "alice"
+      ],
+      "move": [
+       [
+        "alice",
+        "req"
+       ],
+       [
+        "alice",
+        "back",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "a good answer",
+        "mint"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "1 open",
+          "mark": "ok"
+         },
+         {
+          "label": "2 pay"
+         },
+         {
+          "label": "errors"
+         }
+        ]
+       }
+      },
+      "links": {
+       "alice": "solid",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "She presses the button, and her old browser does not know one command.",
+      "mark": [
+       "alice"
+      ],
+      "notes": [
+       [
+        "who",
+        "it stops here",
+        "danger"
+       ]
+      ],
+      "links": {
+       "alice": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "The second request never leaves her phone.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "who",
+        "nothing is sent",
+        "danger"
+       ],
+       [
+        "paper",
+        "no request 2",
+        "danger"
+       ]
+      ],
+      "links": {
+       "alice": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "The server counts only what comes to it, so it counts no error.",
+      "mark": [
+       "post"
+      ],
+      "notes": [
+       [
+        "post",
+        "errors: 0",
+        "sand"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "1 open",
+          "mark": "ok"
+         },
+         {
+          "label": "2 pay"
+         },
+         {
+          "label": "0 errors",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "alice": "dashed",
+       "b": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "No error can also mean: the request never came."
+    ],
+    "part": 0
+   },
+   {
+    "title": "Count people, not only errors",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "alice",
+     "rate",
+     "paper",
+     "a",
+     "b"
+    ],
+    "set": {
+     "a": {
+      "pods": [
+       null,
+       "on"
+      ],
+      "off": false
+     },
+     "b": {
+      "pods": [
+       null,
+       "purple"
+      ],
+      "off": false
+     },
+     "rate": {
+      "value": 0.08
+     },
+     "alice": {
+      "name": "Customers"
+     },
+     "paper": {
+      "name": "Count",
+      "rows": [
+       {
+        "label": "opened"
+       },
+       {
+        "label": "paid"
+       }
+      ]
+     }
+    },
+    "links": {
+     "tom": "hide",
+     "rate": "hide",
+     "paper": "hide"
+    },
+    "beats": [
+     {
+      "say": "The success rate says how many of 100 customers get to the end.",
+      "voice": "The success rate says how many of one hundred customers get to the end.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "paper",
+        "paid : opened",
+        "sand"
+       ]
+      ],
+      "links": {
+       "alice": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "Most customers get the old page. They are the old group.",
+      "mark": [
+       "a"
+      ],
+      "move": [
+       [
+        "alice",
+        "req"
+       ],
+       [
+        "a",
+        "req",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "a",
+        "about 98 of 100 pay",
+        "mint"
+       ]
+      ],
+      "links": {
+       "alice": "solid",
+       "a": "solid",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "A few customers get the new page first. This is the canary.",
+      "mark": [
+       "b"
+      ],
+      "move": [
+       [
+        "alice",
+        "req"
+       ],
+       [
+        "b",
+        "req",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "b",
+        "about 91 of 100 pay",
+        "danger"
+       ]
+      ],
+      "set": {
+       "rate": {
+        "value": 0.85
+       },
+       "b": {
+        "pods": [
+         null,
+         "red"
+        ],
+        "off": false
+       }
+      },
+      "links": {
+       "alice": "solid",
+       "a": "dashed",
+       "b": "solid"
+      }
+     },
+     {
+      "say": "Only the comparison of the two groups shows that something is wrong.",
+      "mark": [
+       "rate"
+      ],
+      "notes": [
+       [
+        "a",
+        "about 98 of 100 pay",
+        "mint"
+       ],
+       [
+        "b",
+        "about 91 of 100 pay",
+        "danger"
+       ]
+      ],
+      "links": {
+       "alice": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A rollout asks: do you run? A canary asks: did it work for the customer?"
+    ],
+    "part": 1
+   },
+   {
+    "title": "One customer, one group",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "alice",
+     "paper",
+     "a",
+     "b"
+    ],
+    "set": {
+     "a": {
+      "pods": [
+       null,
+       "on"
+      ],
+      "off": false
+     },
+     "b": {
+      "pods": [
+       null,
+       "purple"
+      ],
+      "off": false
+     },
+     "alice": {
+      "name": "Customers"
+     },
+     "paper": {
+      "name": "Groups",
+      "rows": [
+       {},
+       {}
+      ]
+     }
+    },
+    "links": {
+     "tom": "hide",
+     "rate": "hide",
+     "paper": "hide"
+    },
+    "beats": [
+     {
+      "say": "At the first visit, nginx gives the browser a number, as a cookie.",
+      "mark": [
+       "alice"
+      ],
+      "move": [
+       [
+        "alice",
+        "req"
+       ],
+       [
+        "alice",
+        "msg",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "who",
+        "cookie: 4703",
+        "violet"
+       ]
+      ],
+      "links": {
+       "alice": "solid",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "From this number, nginx calculates the group, always in the same way.",
+      "mark": [
+       "post"
+      ],
+      "notes": [
+       [
+        "post",
+        "03: new",
+        "violet"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "4703 new",
+          "mark": "ok"
+         },
+         {}
+        ]
+       }
+      },
+      "links": {
+       "alice": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "The payment shows the same cookie, so it goes to the same shop.",
+      "mark": [
+       "b"
+      ],
+      "move": [
+       [
+        "alice",
+        "req"
+       ],
+       [
+        "b",
+        "req",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "b",
+        "page and payment",
+        "mint"
+       ]
+      ],
+      "links": {
+       "alice": "solid",
+       "a": "dashed",
+       "b": "solid"
+      }
+     },
+     {
+      "say": "The number 4761 is above the limit, so this customer gets the old page.",
+      "voice": "The number forty-seven sixty-one is above the limit, so this customer gets the old page.",
+      "mark": [
+       "a"
+      ],
+      "move": [
+       [
+        "alice",
+        "req"
+       ],
+       [
+        "a",
+        "req",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "who",
+        "cookie: 4761",
+        "violet"
+       ],
+       [
+        "post",
+        "61: old",
+        "violet"
+       ],
+       [
+        "a",
+        "the old page",
+        "mint"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "4703 new",
+          "mark": "ok"
+         },
+         {
+          "label": "4761 old",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "alice": "solid",
+       "a": "solid",
+       "b": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The same number always gives the same group. Nobody keeps a list."
+    ],
+    "part": 2
+   },
+   {
+    "title": "Wait until the group is large enough",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "tom",
+     "rate",
+     "paper",
+     "a",
+     "b"
+    ],
+    "set": {
+     "a": {
+      "pods": [
+       null,
+       "on"
+      ],
+      "off": false
+     },
+     "b": {
+      "pods": [
+       null,
+       "purple"
+      ],
+      "off": false
+     },
+     "rate": {
+      "value": 0.08
+     },
+     "paper": {
+      "name": "Plan",
+      "rows": [
+       {},
+       {}
+      ]
+     }
+    },
+    "links": {
+     "alice": "hide",
+     "rate": "hide",
+     "paper": "hide"
+    },
+    "beats": [
+     {
+      "say": "Tom writes two numbers down first: 100 customers, and a limit of 5 points.",
+      "voice": "Tom writes two numbers down first: one hundred customers, and a limit of five points.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "paper",
+        "before the release",
+        "sand"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "wait 100",
+          "mark": "ok"
+         },
+         {
+          "label": "limit 5",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "tom": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "With 20 customers, one person is 5 points, so chance alone makes large jumps.",
+      "voice": "With twenty customers, one person is five points, so chance alone makes large jumps.",
+      "mark": [
+       "b"
+      ],
+      "move": [
+       [
+        "b",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "b",
+        "20: too few",
+        "sand"
+       ]
+      ],
+      "links": {
+       "tom": "dashed",
+       "a": "dashed",
+       "b": "solid"
+      }
+     },
+     {
+      "say": "With 100 customers, the numbers are calm, and the groups can be compared.",
+      "voice": "With one hundred customers, the numbers are calm, and Tom can compare the groups.",
+      "mark": [
+       "a",
+       "b"
+      ],
+      "move": [
+       [
+        "a",
+        "req"
+       ],
+       [
+        "b",
+        "req",
+        500
+       ]
+      ],
+      "notes": [
+       [
+        "a",
+        "98 of 100",
+        "mint"
+       ],
+       [
+        "b",
+        "91 of 100",
+        "danger"
+       ]
+      ],
+      "set": {
+       "b": {
+        "pods": [
+         null,
+         "red"
+        ],
+        "off": false
+       }
+      },
+      "links": {
+       "tom": "dashed",
+       "a": "solid",
+       "b": "solid"
+      }
+     },
+     {
+      "say": "The gap is almost 8 points, over the limit, so the new page goes back.",
+      "voice": "The gap is almost eight points, over the limit, so the new page goes back.",
+      "mark": [
+       "rate"
+      ],
+      "notes": [
+       [
+        "a",
+        "98 of 100",
+        "mint"
+       ],
+       [
+        "b",
+        "over the limit",
+        "danger"
+       ]
+      ],
+      "set": {
+       "rate": {
+        "value": 0.85
+       }
+      },
+      "links": {
+       "tom": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "A small group jumps with no reason. Do not decide too early."
+    ],
+    "part": 3
+   },
+   {
+    "title": "Go back first, then look",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "tom",
+     "rate",
+     "paper",
+     "a",
+     "b"
+    ],
+    "set": {
+     "a": {
+      "pods": [
+       null,
+       "on"
+      ],
+      "off": false
+     },
+     "b": {
+      "pods": [
+       null,
+       "red"
+      ],
+      "off": false
+     },
+     "rate": {
+      "value": 0.85
+     },
+     "paper": {
+      "name": "Settings",
+      "rows": [
+       {
+        "label": "5% new"
+       },
+       {
+        "label": "* old"
+       }
+      ]
+     }
+    },
+    "links": {
+     "alice": "hide",
+     "rate": "hide",
+     "paper": "hide"
+    },
+    "beats": [
+     {
+      "say": "Tom takes one line out of the file, and nginx reads its settings again.",
+      "mark": [
+       "tom"
+      ],
+      "move": [
+       [
+        "tom",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "reload",
+        "violet"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "5% new",
+          "mark": "bad"
+         },
+         {
+          "label": "* old",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "tom": "solid",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "All customers get the old page now, and nobody loses the connection.",
+      "mark": [
+       "a"
+      ],
+      "move": [
+       [
+        "a",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "a",
+        "all customers",
+        "mint"
+       ],
+       [
+        "b",
+        "it runs, for nobody",
+        "sand"
+       ]
+      ],
+      "set": {
+       "b": {
+        "pods": [
+         null,
+         "purple"
+        ],
+        "off": false
+       },
+       "rate": {
+        "value": 0.08
+       }
+      },
+      "links": {
+       "tom": "dashed",
+       "a": "solid",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "Then he counts each browser alone: with Safari 12, nobody paid.",
+      "voice": "Then he counts each browser alone: with Safari twelve, nobody paid.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "paper",
+        "0 of 7 paid",
+        "danger"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "name": "New group",
+        "rows": [
+         {
+          "label": "Safari 18",
+          "mark": "ok"
+         },
+         {
+          "label": "Safari 12",
+          "mark": "bad"
+         }
+        ]
+       }
+      },
+      "links": {
+       "tom": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "The repaired page starts again with 5 percent, then 25, then 100.",
+      "voice": "The repaired page starts again with five percent, then twenty-five, then one hundred.",
+      "mark": [
+       "b"
+      ],
+      "move": [
+       [
+        "b",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "a",
+        "until 100 percent",
+        "sand"
+       ],
+       [
+        "b",
+        "5, 25, 100 percent",
+        "mint"
+       ]
+      ],
+      "set": {
+       "b": {
+        "pods": [
+         null,
+         "purple"
+        ],
+        "off": false
+       }
+      },
+      "links": {
+       "tom": "dashed",
+       "a": "dashed",
+       "b": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Split the group, for example by browser. The average hides a few customers."
+    ],
+    "part": 4
+   },
+   {
+    "title": "Two other ways with two versions",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "alice",
+     "paper",
+     "a",
+     "b"
+    ],
+    "set": {
+     "a": {
+      "pods": [
+       null,
+       "on"
+      ],
+      "off": false
+     },
+     "b": {
+      "pods": [
+       null,
+       "purple"
+      ],
+      "off": false
+     },
+     "alice": {
+      "name": "Customers"
+     },
+     "post": {
+      "name": "HTTPRoute"
+     },
+     "paper": {
+      "name": "Weights",
+      "rows": [
+       {
+        "label": "95 old"
+       },
+       {
+        "label": "5 new"
+       }
+      ]
+     }
+    },
+    "links": {
+     "tom": "hide",
+     "rate": "hide",
+     "paper": "hide"
+    },
+    "beats": [
+     {
+      "say": "In Kubernetes, an HTTPRoute has two weights, for example 95 and 5.",
+      "voice": "In Kubernetes, an H T T P route has two weights, for example ninety-five and five.",
+      "mark": [
+       "post"
+      ],
+      "notes": [
+       [
+        "a",
+        "weight 95",
+        "violet"
+       ],
+       [
+        "b",
+        "weight 5",
+        "violet"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "95 old",
+          "mark": "ok"
+         },
+         {
+          "label": "5 new",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "alice": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "It chooses for each request, so one customer can get both versions.",
+      "mark": [
+       "alice"
+      ],
+      "move": [
+       [
+        "alice",
+        "req"
+       ],
+       [
+        "b",
+        "req",
+        800
+       ],
+       [
+        "alice",
+        "req",
+        1600
+       ],
+       [
+        "a",
+        "req",
+        2400
+       ]
+      ],
+      "notes": [
+       [
+        "b",
+        "1 open",
+        "sand"
+       ],
+       [
+        "a",
+        "2 pay",
+        "danger"
+       ]
+      ],
+      "links": {
+       "alice": "solid",
+       "a": "solid",
+       "b": "solid"
+      }
+     },
+     {
+      "say": "Blue-green has two full shops and one switch before them.",
+      "mark": [
+       "post"
+      ],
+      "notes": [
+       [
+        "a",
+        "blue: all customers",
+        "sand"
+       ],
+       [
+        "b",
+        "green: only the team",
+        "sand"
+       ]
+      ],
+      "set": {
+       "post": {
+        "name": "Switch"
+       },
+       "paper": {
+        "name": "Blue-green",
+        "rows": [
+         {
+          "label": "blue",
+          "mark": "ok"
+         },
+         {
+          "label": "green"
+         }
+        ]
+       }
+      },
+      "links": {
+       "alice": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "The switch sends all customers at one moment, and it can go back.",
+      "mark": [
+       "b"
+      ],
+      "move": [
+       [
+        "alice",
+        "req"
+       ],
+       [
+        "b",
+        "req",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "a",
+        "waits",
+        "sand"
+       ],
+       [
+        "b",
+        "all customers",
+        "mint"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "blue"
+         },
+         {
+          "label": "green",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "alice": "solid",
+       "a": "dashed",
+       "b": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A canary changes a few customers. Blue-green changes all at one moment."
+    ],
+    "part": 5
+   },
+   {
+    "title": "A switch for one part",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "tom",
+     "paper",
+     "a",
+     "b"
+    ],
+    "set": {
+     "post": {
+      "on": "laptop",
+      "name": "Shop"
+     },
+     "a": {
+      "pods": [
+       null,
+       "on"
+      ],
+      "off": false,
+      "name": "Flag off"
+     },
+     "b": {
+      "pods": [
+       null,
+       "purple"
+      ],
+      "off": false,
+      "name": "Flag on"
+     },
+     "paper": {
+      "name": "flags.json",
+      "rows": [
+       {
+        "label": "invoice 5"
+       },
+       {}
+      ]
+     }
+    },
+    "links": {
+     "alice": "hide",
+     "rate": "hide"
+    },
+    "beats": [
+     {
+      "say": "The shop has one version, and an if in its code asks a flag.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "paper",
+        "msg",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "pay by invoice?",
+        "violet"
+       ]
+      ],
+      "links": {
+       "tom": "dashed",
+       "paper": "solid",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "The flag says 5, so 5 percent of the customers see the button.",
+      "voice": "The flag says five, so five percent of the customers see the button.",
+      "mark": [
+       "b"
+      ],
+      "move": [
+       [
+        "b",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "b",
+        "with the button",
+        "mint"
+       ],
+       [
+        "a",
+        "without it",
+        "sand"
+       ]
+      ],
+      "links": {
+       "tom": "dashed",
+       "paper": "dashed",
+       "a": "dashed",
+       "b": "solid"
+      }
+     },
+     {
+      "say": "Tom writes a zero, and nobody sees the button. No release, no restart.",
+      "mark": [
+       "paper"
+      ],
+      "move": [
+       [
+        "paper",
+        "msg",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "paper",
+        "off",
+        "mint"
+       ],
+       [
+        "a",
+        "all customers",
+        "mint"
+       ],
+       [
+        "b",
+        "nobody",
+        "sand"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "invoice 0",
+          "mark": "ok"
+         },
+         {}
+        ]
+       },
+       "b": {
+        "pods": [
+         null,
+         null
+        ],
+        "off": true
+       }
+      },
+      "links": {
+       "tom": "dashed",
+       "paper": "solid",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "Each flag gets an end date, because old switches stay in the code.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "paper",
+        "then delete it",
+        "sand"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "invoice 0",
+          "mark": "ok"
+         },
+         {
+          "label": "end date",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "tom": "dashed",
+       "paper": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "Two flags make four ways through the code. Somebody must test each way."
+    ],
+    "part": 6
+   },
+   {
+    "title": "Choose by the number of customers",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "alice",
+     "paper",
+     "a",
+     "b"
+    ],
+    "set": {
+     "a": {
+      "pods": [
+       null,
+       "on"
+      ],
+      "off": false
+     },
+     "b": {
+      "pods": [
+       null,
+       "purple"
+      ],
+      "off": false
+     },
+     "alice": {
+      "name": "Customers"
+     },
+     "paper": {
+      "name": "Your choice",
+      "rows": [
+       {
+        "label": "test"
+       },
+       {
+        "label": "canary"
+       },
+       {
+        "label": "flag"
+       }
+      ]
+     }
+    },
+    "links": {
+     "tom": "hide",
+     "rate": "hide",
+     "paper": "hide"
+    },
+    "beats": [
+     {
+      "say": "With 10 customers a day, no group is ever large enough. Test on an old phone.",
+      "voice": "With ten customers a day, no group is ever large enough. Test on an old phone.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "paper",
+        "10 a day",
+        "sand"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "test",
+          "mark": "ok"
+         },
+         {
+          "label": "canary"
+         },
+         {
+          "label": "flag"
+         }
+        ]
+       }
+      },
+      "links": {
+       "alice": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "With 2,000 a day, the new group has 100 customers after one day.",
+      "voice": "With two thousand a day, the new group has one hundred customers after one day.",
+      "mark": [
+       "b"
+      ],
+      "move": [
+       [
+        "alice",
+        "req"
+       ],
+       [
+        "b",
+        "req",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "paper",
+        "2,000 a day",
+        "sand"
+       ],
+       [
+        "b",
+        "100 after one day",
+        "mint"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "test",
+          "mark": "ok"
+         },
+         {
+          "label": "canary",
+          "mark": "ok"
+         },
+         {
+          "label": "flag"
+         }
+        ]
+       }
+      },
+      "links": {
+       "alice": "solid",
+       "a": "dashed",
+       "b": "solid"
+      }
+     },
+     {
+      "say": "When one part needs its own switch, put a flag into the code.",
+      "mark": [
+       "paper"
+      ],
+      "notes": [
+       [
+        "paper",
+        "one part",
+        "sand"
+       ]
+      ],
+      "set": {
+       "paper": {
+        "rows": [
+         {
+          "label": "test",
+          "mark": "ok"
+         },
+         {
+          "label": "canary",
+          "mark": "ok"
+         },
+         {
+          "label": "flag",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "alice": "dashed",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     },
+     {
+      "say": "Alice presses the button on her old phone, and the lamp is paid.",
+      "mark": [
+       "alice"
+      ],
+      "move": [
+       [
+        "alice",
+        "req"
+       ],
+       [
+        "alice",
+        "back",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "who",
+        "Lamp is paid",
+        "mint"
+       ]
+      ],
+      "set": {
+       "alice": {
+        "name": "Alice"
+       }
+      },
+      "links": {
+       "alice": "solid",
+       "a": "dashed",
+       "b": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Open your newest page on the oldest phone in your home, and press the main button."
+    ],
+    "part": 7
+   }
+  ]
+ }
+}

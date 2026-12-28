@@ -1,0 +1,13 @@
+# One shop with a flag in its code. Start: docker compose -f compose.flag.yaml up -d --wait
+name: wheelhouse-flag
+
+services:
+  shop:
+    image: python:3.13-slim
+    command: python /app/shop_flag.py
+    volumes: ["./shop_flag.py:/app/shop_flag.py:ro", "./pages:/app/pages:ro", "./flags:/app/flags:ro"]
+    ports: ["127.0.0.1:8090:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 2s
+      timeout: 2s
