@@ -1,0 +1,18 @@
+# A Pod that looks into the disk of the server, not into a Secret object. Only for your own practice cluster.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: look-node
+  namespace: shop
+spec:
+  restartPolicy: Never
+  containers:
+    - name: look
+      image: greenleaf:1.5.0
+      securityContext: {runAsUser: 0}
+      command: [sh, -c, "grep -ac shop-db /node/etcd/member/snap/db"]
+      volumeMounts:
+        - {name: node, mountPath: /node, readOnly: true}
+  volumes:
+    - name: node
+      hostPath: {path: /var/lib}

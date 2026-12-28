@@ -1,0 +1,24 @@
+# The app for the plant labels. It reads a price every ten seconds, with its own copy of the Secret in its own namespace.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: labels
+  namespace: labels
+spec:
+  selector:
+    matchLabels: {app: labels}
+  template:
+    metadata:
+      labels: {app: labels}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: labels
+          image: greenleaf:1.5.0
+          command:
+            - sh
+            - -c
+            - while true; do python -c "import app; print(app.app.test_client().get('/price/lavender').text, end='', flush=True)"; sleep 10; done
+          envFrom:
+            - secretRef:
+                name: shop-db
