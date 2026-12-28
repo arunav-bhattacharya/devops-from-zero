@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 56, scenes 53, check 52.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 57, scenes 53, check 53.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -71,7 +71,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d49 SLOs, error budgets and alarms | ready | ready | ready |  |
 | d50 How Prometheus collects numbers | ready | ready | ready |  |
 | d51 Questions to Prometheus with PromQL | ready | ready | ready |  |
-| d52 Alarms with Prometheus and Alertmanager | ready | ready | in work |  |
+| d52 Alarms with Prometheus and Alertmanager | ready | ready | ready |  |
 | **Dashboards with Grafana** | | | | |
 | d53 A dashboard that you read in one minute | in work |  |  |  |
 | d54 Logs beside the graphs with Loki |  |  |  |  |
@@ -105,7 +105,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | **AI in DevOps** | | | | |
 | d65 Check what an AI assistant writes | ready | ready | ready | 1 to run later (notes) |
 | d66 AI agents with tools | ready | ready | ready | 1 to run later (notes) |
-| d72 Run an AI app | in work |  |  |  |
+| d72 Run an AI app | ready | in work |  | 2 to run later (notes) |
 | **AIOps** | | | | |
 | d69 300 alarms, one incident | ready | in work |  |  |
 | d71 Unusual or normal? | in work |  |  |  |
