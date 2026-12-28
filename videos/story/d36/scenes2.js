@@ -86,7 +86,7 @@
     s += part('<rect class="own" x="372" y="518" width="88" height="106" rx="8" fill="#FBEAE4" stroke="#B4553F" stroke-width="2.200" stroke-dasharray="7 6"/>', KP({ on: 6, off: '6@copies', now: [], wait: '@there' })) + part('<g id="p9">' + k.certPaper(372, 518, .92) + '</g>', KP({ on: 6, now: [], wait: '@copies' }));
     s += F.racks({ on: 0, now: ['5@same'] }) + F.four(0, ['', '', null, ''], { on: 0 }) + F.four(1, ['', '', null, ''], { on: 0 }) + F.four(2, ['', '', null, ''], { on: 0 });
     for (i = 0; i < 2; i++) s += F.cell(i, 2, '', { on: 0, off: '5@ok' }) + F.cell(i, 2, 'ok', { on: 5, wait: '@ok' }) + F.badge(i, 'ok', { on: 5, wait: '@ok' });
-    s += F.cell(2, 2, 'miss', { on: 0, off: '6@copies' }) + F.cell(2, 2, 'changed', { on: 6, now: ['6@copies'], wait: '@copies' }) + F.badge(2, 'changed', { on: 6, wait: '@changed' });
+    s += F.cell(2, 2, 'miss', { on: 0, now: ['6@there'] }) + F.badge(2, 'not yet', { on: 6, wait: '@changed' }, 'grey');   // the real copy comes in step 15
     return { s: s, dy: 0, go: each(7, function (n, mv) { if (mv && n === 6) { var u = L(6, '@copies', 0); k.fly('p9', mv, [[0, [-172, 0], 0], [u, [-172, 0], 0], [u + 60, [-172, 0], 1, E], [u + 760, [0, 0], 1]]); } else k.fly('p9', false, [[0, [0, 0], 1]]); }) };
   };
 })();

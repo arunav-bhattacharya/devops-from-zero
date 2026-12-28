@@ -10,5 +10,5 @@ Object.assign(KIT.LINES, {
  "$ sudo sed -i s/5/50/ \\": "<tspan fill=\"#3FD36B\">sudo</tspan> <tspan fill=\"#3FD36B\">sed</tspan> <tspan fill=\"#3CCFE0\">-i</tspan> s/5/50/ \\",
  "    /etc/parcelpost/payments.conf": "    /etc/parcelpost/payments.conf",
  "$ ansible web -a 'ls /etc/parcelpost'": "<tspan fill=\"#3FD36B\">ansible</tspan> web <tspan fill=\"#3CCFE0\">-a</tspan> <tspan fill=\"#E9CF5E\">'ls /etc/parcelpost'</tspan>",
- "$ ansible all -a 'ls -l /path/of/a/file'": "<tspan fill=\"#3FD36B\">ansible</tspan> all <tspan fill=\"#3CCFE0\">-a</tspan> <tspan fill=\"#E9CF5E\">'ls -l /path/of/a/file'</tspan>"
+ "$ ansible all -i inventory.ini -a 'ls -l /path/of/a/file'": "<tspan fill=\"#3FD36B\">ansible</tspan> all <tspan fill=\"#3CCFE0\">-i</tspan> <tspan fill=\"#D392F0\">inventory.ini</tspan> <tspan fill=\"#3CCFE0\">-a</tspan> <tspan fill=\"#E9CF5E\">'ls -l /path/of/a/file'</tspan>"
 });

@@ -1,7 +1,7 @@
 // signs on the things that the voice explains, made from signs.txt by cv.py DIR signs
 KIT.cues = {"2": [[8, "nothing", "bad", "No error, no message", 0]],
  "3": [[4, "open", "bad", "An open shoe", 0], [4, "knot", "good", "Now it has a knot", 0]],
- "4": [[2, "nobody", "good", "The shoes must be tied", 0], [4, "nothing", "bad", "A shoe opens", 0]],
+ "4": [[4, "nothing", "bad", "A shoe opens", 0]],
  "5": [[5, "needs", "good", "SSH and Python", 0], [6, "ready", "good", "It is almost ready for Ansible", 0]],
  "6": [[4, "all", "look", "The full file", 0], [6, "without", "bad", "A person must remember each server", 0]],
  "7": [[4, "works", "good", "SSH and Python work", 0], [6, "unreachable", "bad", "web4: UNREACHABLE!", 0]],

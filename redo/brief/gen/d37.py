@@ -60,8 +60,8 @@ These are the finished files of two servers. Two lines are different:
 
 | Line | web1 | web3 | Where the value comes from |
 |---|---|---|---|
-| `MAIL_PORT` | 25 | 25 | `roles/mail/defaults/main.yml` |
-| `MAIL_TIMEOUT` | 5 | 20 | The default, and `host_vars/web3.yml` |
+| `MAIL_PORT` | 25 | 25 | The `defaults` of the role |
+| `MAIL_TIMEOUT` | 5 | 20 | The `defaults`, and `host_vars` for web3 |
 | `MAIL_SENDER` | web1 | web3 | A fact of the server |
 
 The name of the server is a **fact**. The step `Gathering Facts` at the start of a run collects about a hundred of them. You read one with `ansible_facts['hostname']`.
@@ -77,11 +77,11 @@ S2 = """Learn six places and their order. The strongest place wins, and Ansible 
 
 | Place, from weak to strong | For whom | Example |
 |---|---|---|
-| `roles/mail/defaults/main.yml` | Each server with the role | `mail_port: 25` |
-| `group_vars/web.yml` | The group `web` | `mail_host: ...` |
-| `host_vars/web3.yml` | One server | `mail_timeout: 20` |
+| `defaults` of the role | Each server with the role | `mail_port: 25` |
+| `group_vars` | The group `web` | `mail_host: ...` |
+| `host_vars` | One server, `web3` | `mail_timeout: 20` |
 | `vars:` in the playbook | This playbook | |
-| `roles/mail/vars/main.yml` | Each server with the role | `mail_service: mailer` |
+| `vars` of the role | Each server with the role | `mail_service: mailer` |
 | `-e` in the command | This one run | `-e mail_timeout=30` |
 
 The documentation has 22 levels. Two of the others are frequent: `group_vars/all.yml` is for all servers and is weaker than a named group. The values that a task makes with `set_fact` are stronger than the vars of a role.
@@ -247,7 +247,9 @@ jobs:
       - run: ansible-lint
 ```
 
-We ran the last two commands on the test Mac, and not on GitHub."""
+This file is for a repository that has `ansible.cfg` and `site.yml` at its top. Add it after the two lines above, because without `mode` the job is red.
+
+We ran the last two commands on the test Mac, and not on GitHub. On the Mac, the lint read 13 files with this workflow file, and 12 without it."""
 
 S6 = """Begin with a playbook and three values. Add a place only when you have a reason for it.
 
@@ -311,7 +313,7 @@ T4 = step("Give the address one home", 7,
     "grep -rn mail_host .\nansible-playbook site.yml --check --diff\nansible-playbook site.yml\n./inbox.sh\nansible-playbook site.yml")
 T5 = step("Lock the password, and close the file", 10,
     ["Run the first line of the box. Type `mail_password` as the name and `practice-mail-two` as the secret. You do not see the secret.",
-     "Open `group_vars/web.yml`. Replace the line with the open password by the new text, from `mail_password: !vault |` to the last number.",
+     "Open `group_vars/web.yml`. Replace the line of the open password with the new text, from `mail_password: !vault |` to the last number.",
      "Run the next two lines. They install the lint and start it. It finds one problem, and it can also write some warnings about itself.",
      "Open `roles/mail/tasks/main.yml`, and add the two lines `mode: \"0600\"` and `diff: false` from the text above. Keep the indent.",
      "Run the last four lines."],
@@ -379,11 +381,11 @@ L = {
     "mistake": "The usual mistake is a quick repair with `-e`. The value is correct after this run, so nobody looks for the second place. Some days later, a timer starts the playbook without the option, and the old value comes back at night. Use `-e` for values of one run only. Repair the file, and prove it with a run that has no options.",
     "compare": {
         "title": "Three homes for a value",
-        "head": ["Question", "`defaults`", "`group_vars`", "`vars` of the role"],
+        "head": ["Question", "Role defaults", "Group vars", "Role vars"],
         "rows": [["Who writes it?", "The author of the role", "The team that uses the role", "The author of the role"],
                  ["What is in it?", "Normal values", "The values of these servers", "Fixed details of the role"],
-                 ["Can `host_vars` replace it?", "Yes", "Yes", "No"],
-                 ["Example", "`mail_port: 25`", "`mail_host: ...`", "`mail_service: mailer`"]],
+                 ["Can the value of one server replace it?", "Yes", "Yes", "No"],
+                 ["Example", "The port, 25", "The address of the mail server", "The name of the service"]],
         "note": "If you are not sure, take `defaults`. A weak value can always be replaced."},
     "worked": {
         "title": "Find four values by hand",

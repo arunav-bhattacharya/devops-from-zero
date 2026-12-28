@@ -72,7 +72,7 @@ The inventory has one group:
 
 The names are the names that SSH knows. In the practice place, the file `ssh_config` says that `web1` is port 2201 on your own computer. For real servers, you can also write the address into the inventory: `web1 ansible_host=192.0.2.11`.
 
-The third file has the settings for this folder. Ansible reads `ansible.cfg` when you start it from here:
+The third file has the settings for this folder. Ansible reads `ansible.cfg` when you start it from here. In a folder without this file, name the inventory in each command: `-i inventory.ini`.
 
 ```ini ansible.cfg:2
 """ + code("ansible.cfg") + """
@@ -143,7 +143,7 @@ Most modules of Ansible work like this. Each one has its own way to say the stat
 | `apt` | A package on Ubuntu and Debian | `state: present`, `state: absent` |
 | `service` | A service | `state: started`, `enabled: true` |
 
-Two values of `service` look like states, but they are steps: `restarted` and `reloaded` do their work in each run. So they belong into a handler.
+Two values of `service` look like states, but they are steps: `restarted` and `reloaded` do their work in each run. So they belong in a handler.
 
 The modules `command` and `shell` also do their work in each run. Use them only when no other module does the job.
 

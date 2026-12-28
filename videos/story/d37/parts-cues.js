@@ -5,7 +5,6 @@ KIT.cues = {"2": [[6, "zero", "look", "failed=0", 0], [7, "changed", "bad", "A n
  "5": [[4, "change", "good", "one change, in one place", 0], [5, "forgets", "bad", "One file is forgotten", 0]],
  "6": [[4, "values", "good", "the values come in", 0]],
  "7": [[4, "server", "look", "A value that comes from the server", 0]],
- "8": [[6, "problem", "bad", "Which one?", 0]],
  "9": [[4, "own", "good", "timeout: 20", 0]],
  "10": [[2, "still", "bad", "So the old address is still there", 0], [5, "not", "bad", "It does not read the role", 0]],
  "11": [[3, "right", "good", "only uses the name", 0], [5, "old", "bad", "gives: mail-old", 1]],

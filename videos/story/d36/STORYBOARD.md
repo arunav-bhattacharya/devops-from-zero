@@ -294,7 +294,7 @@ Total: about 12:32.
 
 ### 22. Nine payments, and your turn
 
-**Picture:** The three clipboards of the opening, all twelve boxes with a green tick. Under them the row of nine payments: at “nine” all of them get green, one after the other, with web1, web2, web3 under them in turn. Laura with her phone: “Label paid”. Then two steps for the viewer: “1. Write two servers into an inventory” and “2. ansible all -a 'ls -l /path/of/a/file'”.
+**Picture:** The three clipboards of the opening, all twelve boxes with a green tick. Under them the row of nine payments: at “nine” all of them get green, one after the other, with web1, web2, web3 under them in turn. Laura with her phone: “Label paid”. Then two steps for the viewer: “1. Write two servers into an inventory” and “2. ansible all -i inventory.ini -a 'ls -l /path/of/a/file'”.
 
 1. Back to Laura. She buys her next parcel label, and this payment goes to web three.
 2. Label paid, at the first try.

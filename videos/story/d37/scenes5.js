@@ -32,7 +32,7 @@
     k.dir = '';
     var s = '', A = k.ladder(806, 112, 378, { rh: 42, gap: 6, fs: 20, nw: 120 });
     s += part(k.door(124, 122, .92), KP({ on: 0, now: ['3@home'] })) + part(k.sticky(144, 206, 190, 86, 'mail-new', 'win', 30), KP({ on: 0, now: ['3@one'] }));
-    s += t.who('cu11', 446, 196, 1.2, { on: 0, now: ['1@ingrid', '2@her'] }, {}, 'Ingrid') + k.duoI('mail', 404 - 4, 292, 376, 'Your tracking number', 'PP-4821', { on: 1, now: ['1@email'], wait: '@email' }, {}, { on: 1, wait: '@tracking' });
+    s += t.who('cu11', 446, 196, 1.2, { on: 0, now: ['1@ingrid', '2@her'] }, { pose: 'phone' }, 'Ingrid') + k.duoI('mail', 404 - 4, 292, 376, 'Your tracking number', 'PP-4821', { on: 1, now: ['1@email'], wait: '@email' }, {}, { on: 1, wait: '@tracking' });
     s += part('<rect class="hl" x="522" y="130" width="260" height="106" rx="15"/><rect class="own" x="528" y="136" width="248" height="94" rx="12" fill="#CFE8DF" stroke="#2F7D55" stroke-width="2"/>' + text(550, 178, '80 euros', { s: 'font-size:29px;font-weight:700;fill:#1F5B3E' }) + text(550, 212, 'paid by the shop', { s: 'font-size:22px;fill:#1F5B3E' }), KP({ on: 2, now: ['2@pays'], wait: '@pays' }));
     s += [0, 1, 2, 3, 4, 5].map(function (i) { return A.step(i, { on: 3, now: i === 1 ? ['3@one'] : [], wait: L(3, '@strongest', 0) - 300 + i * 70 }); }).join('') + A.note(1, 'mail-new', 'win', { on: 3, wait: '@one' });
     s += k.duoI('ansible', 96, 446, 532, 'Ansible takes the strongest value', 'It says nothing about the others', { on: 3, off: 4, now: ['3@strongest'], wait: '@strongest' }, {}, { on: 3, off: 4, wait: '@nothing' }) + k.duo(652, 446, 532, 'So give each value one home', 'mail_host: only in group_vars', { on: 3, off: 4, now: ['3@home'], wait: '@give' }, C.OK[1]);

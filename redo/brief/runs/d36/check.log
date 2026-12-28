@@ -1,0 +1,1078 @@
+
+## box 1: Find the server with the fault
+$ ./pay.sh 9
+1  Label paid      (web1)
+2  Label paid      (web2)
+3  Payment failed  (web3)
+4  Label paid      (web1)
+5  Label paid      (web2)
+6  Payment failed  (web3)
+7  Label paid      (web1)
+8  Label paid      (web2)
+9  Payment failed  (web3)
+$ ssh -F ssh_config web1 ls /etc/parcelpost
+bank-ca.crt
+old-bank-ca.crt
+payments.conf
+$ ssh -F ssh_config web3 ls /etc/parcelpost
+old-bank-ca.crt
+payments.conf
+
+## box 2: Say hello to three servers
+$ uv tool install ansible-core
+Resolved 9 packages in 5ms
+Checked 9 packages in 0.28ms
+Installed 10 executables: ansible, ansible-config, ansible-console, ansible-doc, ansible-galaxy, ansible-inventory, ansible-playbook, ansible-pull, ansible-test, ansible-vault
+$ ansible-inventory --graph
+@all:
+  |--@ungrouped:
+  |--@web:
+  |  |--web1
+  |  |--web2
+  |  |--web3
+$ ansible all -m ansible.builtin.ping
+web1 | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+web3 | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+web2 | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+$ ansible all -i inventory.ini -i web4, -m ansible.builtin.ping
+[ERROR]: Task failed: Failed to connect to the host via ssh: Host key verification failed.
+Origin: <adhoc 'ansible.builtin.ping' task>
+
+{'action': 'ansible.builtin.ping', 'args': {}, 'timeout': 0, 'async_val': 0, 'poll': 15}
+
+web4 | UNREACHABLE! => {
+    "changed": false,
+    "msg": "Task failed: Failed to connect to the host via ssh: Host key verification failed.",
+    "unreachable": true
+}
+web2 | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+web1 | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+web3 | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+[exit 4]
+
+## box 3: Ask three questions
+$ ansible web -a 'ls /etc/parcelpost/bank-ca.crt'
+web2 | CHANGED | rc=0 >>
+/etc/parcelpost/bank-ca.crt
+web1 | CHANGED | rc=0 >>
+/etc/parcelpost/bank-ca.crt
+[ERROR]: Task failed: Module failed: The command exited with a non-zero return code.
+Origin: <adhoc 'command' task>
+
+{'action': 'command', 'args': {'_raw_params': 'ls /etc/parcelpost/bank-ca.crt'}, 'timeout': 0, 'async_val': 0, [...]
+
+web3 | FAILED | rc=2 >>
+ls: cannot access '/etc/parcelpost/bank-ca.crt': No such file or directoryThe command exited with a non-zero return code.
+[exit 2]
+$ ansible web -a 'sha256sum /etc/parcelpost/payments.conf'
+web1 | CHANGED | rc=0 >>
+f03641c06910592b0b8d5185df078bde8ee8ee50096c68df7913874295ff1e2c  /etc/parcelpost/payments.conf
+web3 | CHANGED | rc=0 >>
+f03641c06910592b0b8d5185df078bde8ee8ee50096c68df7913874295ff1e2c  /etc/parcelpost/payments.conf
+web2 | CHANGED | rc=0 >>
+f03641c06910592b0b8d5185df078bde8ee8ee50096c68df7913874295ff1e2c  /etc/parcelpost/payments.conf
+$ ansible web3 -b -a 'journalctl -u payments -n 1 -o cat'
+web3 | CHANGED | rc=0 >>
+payment failed: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1001)
+
+## box 4: Do a step and a state two times
+$ ansible web1 -m ansible.builtin.shell -a 'echo "color=blue" >> /tmp/step.txt'
+web1 | CHANGED | rc=0 >>
+$ ansible web1 -m ansible.builtin.shell -a 'echo "color=blue" >> /tmp/step.txt'
+web1 | CHANGED | rc=0 >>
+$ ansible web1 -a 'cat /tmp/step.txt'
+web1 | CHANGED | rc=0 >>
+color=blue
+color=blue
+$ ansible web1 -m ansible.builtin.lineinfile -a 'path=/tmp/state.txt line=color=blue create=true'
+web1 | CHANGED => {
+    "backup": "",
+    "changed": true,
+    "msg": "line added"
+}
+$ ansible web1 -m ansible.builtin.lineinfile -a 'path=/tmp/state.txt line=color=blue create=true'
+web1 | SUCCESS => {
+    "backup": "",
+    "changed": false,
+    "msg": ""
+}
+$ ansible web1 -a 'cat /tmp/state.txt'
+web1 | CHANGED | rc=0 >>
+color=blue
+
+## box 5: Read the plan
+$ ansible-playbook payments.yml --syntax-check
+
+playbook: payments.yml
+$ ansible-playbook payments.yml --check --diff
+
+PLAY [Payment servers] *********************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [web1]
+ok: [web3]
+ok: [web2]
+
+TASK [The package is installed] ************************************************
+ok: [web2]
+ok: [web1]
+ok: [web3]
+
+TASK [The setting is correct] **************************************************
+ok: [web2]
+ok: [web3]
+ok: [web1]
+
+TASK [The certificate of the bank is there] ************************************
+--- before
++++ after: <this folder>/files/bank-ca.crt
+@@ -0,0 +1,19 @@
++-----BEGIN CERTIFICATE-----
++-----END CERTIFICATE-----
+
+changed: [web3]
+ok: [web2]
+ok: [web1]
+
+TASK [The service runs] ********************************************************
+ok: [web3]
+ok: [web2]
+ok: [web1]
+
+RUNNING HANDLER [Restart payments] *********************************************
+changed: [web3]
+
+PLAY RECAP *********************************************************************
+web1                       : ok=5    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web2                       : ok=5    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web3                       : ok=6    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+$ ansible web3 -a 'ls /etc/parcelpost'
+web3 | CHANGED | rc=0 >>
+old-bank-ca.crt
+payments.conf
+
+## box 6: Repair, repeat, and find a change by hand
+$ ansible-playbook payments.yml
+
+PLAY [Payment servers] *********************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [web3]
+ok: [web1]
+ok: [web2]
+
+TASK [The package is installed] ************************************************
+ok: [web3]
+ok: [web1]
+ok: [web2]
+
+TASK [The setting is correct] **************************************************
+ok: [web1]
+ok: [web2]
+ok: [web3]
+
+TASK [The certificate of the bank is there] ************************************
+ok: [web1]
+ok: [web2]
+changed: [web3]
+
+TASK [The service runs] ********************************************************
+ok: [web1]
+ok: [web2]
+ok: [web3]
+
+RUNNING HANDLER [Restart payments] *********************************************
+changed: [web3]
+
+PLAY RECAP *********************************************************************
+web1                       : ok=5    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web2                       : ok=5    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web3                       : ok=6    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+$ ansible-playbook payments.yml
+
+PLAY [Payment servers] *********************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [web1]
+ok: [web2]
+ok: [web3]
+
+TASK [The package is installed] ************************************************
+ok: [web2]
+ok: [web1]
+ok: [web3]
+
+TASK [The setting is correct] **************************************************
+ok: [web3]
+ok: [web2]
+ok: [web1]
+
+TASK [The certificate of the bank is there] ************************************
+ok: [web3]
+ok: [web2]
+ok: [web1]
+
+TASK [The service runs] ********************************************************
+ok: [web1]
+ok: [web3]
+ok: [web2]
+
+PLAY RECAP *********************************************************************
+web1                       : ok=5    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web2                       : ok=5    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web3                       : ok=5    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+$ ./pay.sh 9
+1  Label paid      (web1)
+2  Label paid      (web2)
+3  Label paid      (web3)
+4  Label paid      (web1)
+5  Label paid      (web2)
+6  Label paid      (web3)
+7  Label paid      (web1)
+8  Label paid      (web2)
+9  Label paid      (web3)
+$ ssh -F ssh_config web2 sudo sed -i s/5/50/ /etc/parcelpost/payments.conf
+
+$ ansible-playbook payments.yml --diff
+
+PLAY [Payment servers] *********************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [web3]
+ok: [web1]
+ok: [web2]
+
+TASK [The package is installed] ************************************************
+ok: [web1]
+ok: [web3]
+ok: [web2]
+
+TASK [The setting is correct] **************************************************
+ok: [web3]
+ok: [web1]
+--- before: /etc/parcelpost/payments.conf
++++ after: <this folder>/files/payments.conf
+@@ -1,3 +1,3 @@
+ [bank]
+ url = https://pay.bank.example/pay
+-timeout_seconds = 50
++timeout_seconds = 5
+
+changed: [web2]
+
+TASK [The certificate of the bank is there] ************************************
+ok: [web2]
+ok: [web3]
+ok: [web1]
+
+TASK [The service runs] ********************************************************
+ok: [web3]
+ok: [web1]
+ok: [web2]
+
+RUNNING HANDLER [Restart payments] *********************************************
+changed: [web2]
+
+PLAY RECAP *********************************************************************
+web1                       : ok=5    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web2                       : ok=6    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web3                       : ok=5    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+## box 7: Remove the old certificate
+$ ansible web -a 'ls /etc/parcelpost'
+web3 | CHANGED | rc=0 >>
+bank-ca.crt
+old-bank-ca.crt
+payments.conf
+web2 | CHANGED | rc=0 >>
+bank-ca.crt
+old-bank-ca.crt
+payments.conf
+web1 | CHANGED | rc=0 >>
+bank-ca.crt
+old-bank-ca.crt
+payments.conf
+$ python3 ../task.py
+
+$ ansible-playbook payments.yml
+
+PLAY [Payment servers] *********************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [web2]
+ok: [web3]
+ok: [web1]
+
+TASK [The package is installed] ************************************************
+ok: [web2]
+ok: [web3]
+ok: [web1]
+
+TASK [The setting is correct] **************************************************
+ok: [web1]
+ok: [web3]
+ok: [web2]
+
+TASK [The certificate of the bank is there] ************************************
+ok: [web2]
+ok: [web1]
+ok: [web3]
+
+TASK [The old certificate is gone] *********************************************
+changed: [web1]
+changed: [web2]
+changed: [web3]
+
+TASK [The service runs] ********************************************************
+ok: [web2]
+ok: [web3]
+ok: [web1]
+
+PLAY RECAP *********************************************************************
+web1                       : ok=6    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web2                       : ok=6    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web3                       : ok=6    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+$ ansible web -a 'ls /etc/parcelpost'
+web2 | CHANGED | rc=0 >>
+bank-ca.crt
+payments.conf
+web1 | CHANGED | rc=0 >>
+bank-ca.crt
+payments.conf
+web3 | CHANGED | rc=0 >>
+bank-ca.crt
+payments.conf
+
+## the lab
+$ ansible web3 -b -m ansible.builtin.file -a 'path=/etc/parcelpost/bank-ca.crt state=absent'
+web3 | CHANGED => {
+    "changed": true,
+    "path": "/etc/parcelpost/bank-ca.crt",
+    "state": "absent"
+}
+$ ansible web3 -b -m ansible.builtin.service -a 'name=payments state=restarted'
+web3 | CHANGED => {
+    "changed": true,
+    "name": "payments",
+    "state": "started",
+    "status": {
+        "ActiveEnterTimestamp": "Mon 2026-12-28 13:31:31 UTC",
+        "ActiveEnterTimestampMonotonic": "1031124860",
+        "ActiveExitTimestamp": "Mon 2026-12-28 13:31:31 UTC",
+        "ActiveExitTimestampMonotonic": "1031108426",
+        "ActiveState": "active",
+        "After": "systemd-journald.socket basic.target system.slice sysinit.target",
+        "AllowIsolate": "no",
+        "AssertResult": "yes",
+        "AssertTimestamp": "Mon 2026-12-28 13:31:31 UTC",
+        "AssertTimestampMonotonic": "1031110372",
+        "Before": "shutdown.target multi-user.target",
+        "BlockIOAccounting": "no",
+        "BlockIOWeight": "[not set]",
+        "CPUAccounting": "yes",
+        "CPUAffinityFromNUMA": "no",
+        "CPUQuotaPerSecUSec": "infinity",
+        "CPUQuotaPeriodUSec": "infinity",
+        "CPUSchedulingPolicy": "0",
+        "CPUSchedulingPriority": "0",
+        "CPUSchedulingResetOnFork": "no",
+        "CPUShares": "[not set]",
+        "CPUUsageNSec": "68548000",
+        "CPUWeight": "[not set]",
+        "CacheDirectoryMode": "0755",
+        "CanFreeze": "yes",
+        "CanIsolate": "no",
+        "CanReload": "no",
+        "CanStart": "yes",
+        "CanStop": "yes",
+        "CapabilityBoundingSet": "cap_chown cap_dac_override cap_dac_read_search cap_fowner cap_fsetid cap_kill cap_setgid cap_setuid cap_setpcap cap_linux_immutable cap_net_bind_service cap_net_broadcast cap_net_admin cap_net_raw cap_ipc_lock cap_ipc_owner cap_sys_module cap_sys_rawio cap_sys_chroot cap_sys_ptrace cap_sys_pacct cap_sys_admin cap_sys_boot cap_sys_nice cap_sys_resource cap_sys_time cap_sys_tty_config cap_mknod cap_lease cap_audit_write cap_audit_control cap_setfcap cap_mac_override cap_mac_admin cap_syslog cap_wake_alarm cap_block_suspend cap_audit_read cap_perfmon cap_bpf cap_checkpoint_restore",
+        "CleanResult": "success",
+        "CollectMode": "inactive",
+        "ConditionResult": "yes",
+        "ConditionTimestamp": "Mon 2026-12-28 13:31:31 UTC",
+        "ConditionTimestampMonotonic": "1031110361",
+        "ConfigurationDirectoryMode": "0755",
+        "Conflicts": "shutdown.target",
+        "ControlGroup": "/system.slice/payments.service",
+        "ControlGroupId": "37956",
+        "ControlPID": "0",
+        "CoredumpFilter": "0x33",
+        "CoredumpReceive": "no",
+        "DefaultDependencies": "yes",
+        "DefaultMemoryLow": "0",
+        "DefaultMemoryMin": "0",
+        "DefaultStartupMemoryLow": "0",
+        "Delegate": "no",
+        "Description": "Parcelpost payments",
+        "DevicePolicy": "auto",
+        "DynamicUser": "no",
+        "ExecMainCode": "0",
+        "ExecMainExitTimestampMonotonic": "0",
+        "ExecMainPID": "587",
+        "ExecMainStartTimestamp": "Mon 2026-12-28 13:31:31 UTC",
+        "ExecMainStartTimestampMonotonic": "1031124721",
+        "ExecMainStatus": "0",
+        "ExecStart": "{ path=/usr/bin/python3 ; argv[]=/usr/bin/python3 -u /opt/payments/payments.py ; ignore_errors=no ; start_time=[Mon 2026-12-28 13:31:31 UTC] ; stop_time=[n/a] ; pid=587 ; code=(null) ; status=0/0 }",
+        "ExecStartEx": "{ path=/usr/bin/python3 ; argv[]=/usr/bin/python3 -u /opt/payments/payments.py ; flags= ; start_time=[Mon 2026-12-28 13:31:31 UTC] ; stop_time=[n/a] ; pid=587 ; code=(null) ; status=0/0 }",
+        "ExitType": "main",
+        "ExtensionImagePolicy": "root=verity+signed+encrypted+unprotected+absent:usr=verity+signed+encrypted+unprotected+absent:home=encrypted+unprotected+absent:srv=encrypted+unprotected+absent:tmp=encrypted+unprotected+absent:var=encrypted+unprotected+absent",
+        "FailureAction": "none",
+        "FileDescriptorStoreMax": "0",
+        "FileDescriptorStorePreserve": "restart",
+        "FinalKillSignal": "9",
+        "FragmentPath": "/etc/systemd/system/payments.service",
+        "FreezerState": "running",
+        "GID": "33",
+        "GuessMainPID": "yes",
+        "IOAccounting": "no",
+        "IOReadBytes": "[not set]",
+        "IOReadOperations": "[not set]",
+        "IOSchedulingClass": "2",
+        "IOSchedulingPriority": "4",
+        "IOWeight": "[not set]",
+        "IOWriteBytes": "[not set]",
+        "IOWriteOperations": "[not set]",
+        "IPAccounting": "no",
+        "IPEgressBytes": "[no data]",
+        "IPEgressPackets": "[no data]",
+        "IPIngressBytes": "[no data]",
+        "IPIngressPackets": "[no data]",
+        "Id": "payments.service",
+        "IgnoreOnIsolate": "no",
+        "IgnoreSIGPIPE": "yes",
+        "InactiveEnterTimestamp": "Mon 2026-12-28 13:31:31 UTC",
+        "InactiveEnterTimestampMonotonic": "1031109733",
+        "InactiveExitTimestamp": "Mon 2026-12-28 13:31:31 UTC",
+        "InactiveExitTimestampMonotonic": "1031124860",
+        "InvocationID": "db2184ec49824b30908f61db066e57e1",
+        "JobRunningTimeoutUSec": "infinity",
+        "JobTimeoutAction": "none",
+        "JobTimeoutUSec": "infinity",
+        "KeyringMode": "private",
+        "KillMode": "control-group",
+        "KillSignal": "15",
+        "LimitAS": "infinity",
+        "LimitASSoft": "infinity",
+        "LimitCORE": "infinity",
+        "LimitCORESoft": "infinity",
+        "LimitCPU": "infinity",
+        "LimitCPUSoft": "infinity",
+        "LimitDATA": "infinity",
+        "LimitDATASoft": "infinity",
+        "LimitFSIZE": "infinity",
+        "LimitFSIZESoft": "infinity",
+        "LimitLOCKS": "infinity",
+        "LimitLOCKSSoft": "infinity",
+        "LimitMEMLOCK": "8388608",
+        "LimitMEMLOCKSoft": "8388608",
+        "LimitMSGQUEUE": "819200",
+        "LimitMSGQUEUESoft": "819200",
+        "LimitNICE": "0",
+        "LimitNICESoft": "0",
+        "LimitNOFILE": "524288",
+        "LimitNOFILESoft": "1024",
+        "LimitNPROC": "infinity",
+        "LimitNPROCSoft": "infinity",
+        "LimitRSS": "infinity",
+        "LimitRSSSoft": "infinity",
+        "LimitRTPRIO": "0",
+        "LimitRTPRIOSoft": "0",
+        "LimitRTTIME": "infinity",
+        "LimitRTTIMESoft": "infinity",
+        "LimitSIGPENDING": "79656",
+        "LimitSIGPENDINGSoft": "79656",
+        "LimitSTACK": "infinity",
+        "LimitSTACKSoft": "8388608",
+        "LoadState": "loaded",
+        "LockPersonality": "no",
+        "LogLevelMax": "-1",
+        "LogRateLimitBurst": "0",
+        "LogRateLimitIntervalUSec": "0",
+        "LogsDirectoryMode": "0755",
+        "MainPID": "587",
+        "ManagedOOMMemoryPressure": "auto",
+        "ManagedOOMMemoryPressureLimit": "0",
+        "ManagedOOMPreference": "none",
+        "ManagedOOMSwap": "auto",
+        "MemoryAccounting": "yes",
+        "MemoryAvailable": "20868657152",
+        "MemoryCurrent": "13316096",
+        "MemoryDenyWriteExecute": "no",
+        "MemoryHigh": "infinity",
+        "MemoryKSM": "no",
+        "MemoryLimit": "infinity",
+        "MemoryLow": "0",
+        "MemoryMax": "infinity",
+        "MemoryMin": "0",
+        "MemoryPeak": "14065664",
+        "MemoryPressureThresholdUSec": "200ms",
+        "MemoryPressureWatch": "auto",
+        "MemorySwapCurrent": "0",
+        "MemorySwapMax": "infinity",
+        "MemorySwapPeak": "0",
+        "MemoryZSwapCurrent": "0",
+        "MemoryZSwapMax": "infinity",
+        "MountAPIVFS": "no",
+        "MountImagePolicy": "root=verity+signed+encrypted+unprotected+absent:usr=verity+signed+encrypted+unprotected+absent:home=encrypted+unprotected+absent:srv=encrypted+unprotected+absent:tmp=encrypted+unprotected+absent:var=encrypted+unprotected+absent",
+        "NFileDescriptorStore": "0",
+        "NRestarts": "0",
+        "NUMAPolicy": "n/a",
+        "Names": "payments.service",
+        "NeedDaemonReload": "no",
+        "Nice": "0",
+        "NoNewPrivileges": "no",
+        "NonBlocking": "no",
+        "NotifyAccess": "none",
+        "OOMPolicy": "stop",
+        "OOMScoreAdjust": "0",
+        "OnFailureJobMode": "replace",
+        "OnSuccessJobMode": "fail",
+        "Perpetual": "no",
+        "PrivateDevices": "no",
+        "PrivateIPC": "no",
+        "PrivateMounts": "no",
+        "PrivateNetwork": "no",
+        "PrivateTmp": "no",
+        "PrivateUsers": "no",
+        "ProcSubset": "all",
+        "ProtectClock": "no",
+        "ProtectControlGroups": "no",
+        "ProtectHome": "no",
+        "ProtectHostname": "no",
+        "ProtectKernelLogs": "no",
+        "ProtectKernelModules": "no",
+        "ProtectKernelTunables": "no",
+        "ProtectProc": "default",
+        "ProtectSystem": "no",
+        "RefuseManualStart": "no",
+        "RefuseManualStop": "no",
+        "ReloadResult": "success",
+        "ReloadSignal": "1",
+        "RemainAfterExit": "no",
+        "RemoveIPC": "no",
+        "Requires": "system.slice sysinit.target",
+        "Restart": "on-failure",
+        "RestartKillSignal": "15",
+        "RestartMaxDelayUSec": "infinity",
+        "RestartMode": "normal",
+        "RestartSteps": "0",
+        "RestartUSec": "1s",
+        "RestartUSecNext": "1s",
+        "RestrictNamespaces": "no",
+        "RestrictRealtime": "no",
+        "RestrictSUIDSGID": "no",
+        "Result": "success",
+        "RootDirectoryStartOnly": "no",
+        "RootEphemeral": "no",
+        "RootImagePolicy": "root=verity+signed+encrypted+unprotected+absent:usr=verity+signed+encrypted+unprotected+absent:home=encrypted+unprotected+absent:srv=encrypted+unprotected+absent:tmp=encrypted+unprotected+absent:var=encrypted+unprotected+absent",
+        "RuntimeDirectoryMode": "0755",
+        "RuntimeDirectoryPreserve": "no",
+        "RuntimeMaxUSec": "infinity",
+        "RuntimeRandomizedExtraUSec": "0",
+        "SameProcessGroup": "no",
+        "SecureBits": "0",
+        "SendSIGHUP": "no",
+        "SendSIGKILL": "yes",
+        "SetLoginEnvironment": "no",
+        "Slice": "system.slice",
+        "StandardError": "inherit",
+        "StandardInput": "null",
+        "StandardOutput": "journal",
+        "StartLimitAction": "none",
+        "StartLimitBurst": "5",
+        "StartLimitIntervalUSec": "10s",
+        "StartupBlockIOWeight": "[not set]",
+        "StartupCPUShares": "[not set]",
+        "StartupCPUWeight": "[not set]",
+        "StartupIOWeight": "[not set]",
+        "StartupMemoryHigh": "infinity",
+        "StartupMemoryLow": "0",
+        "StartupMemoryMax": "infinity",
+        "StartupMemorySwapMax": "infinity",
+        "StartupMemoryZSwapMax": "infinity",
+        "StateChangeTimestamp": "Mon 2026-12-28 13:31:31 UTC",
+        "StateChangeTimestampMonotonic": "1031124860",
+        "StateDirectoryMode": "0755",
+        "StatusErrno": "0",
+        "StopWhenUnneeded": "no",
+        "SubState": "running",
+        "SuccessAction": "none",
+        "SurviveFinalKillSignal": "no",
+        "SyslogFacility": "3",
+        "SyslogLevel": "6",
+        "SyslogLevelPrefix": "yes",
+        "SyslogPriority": "30",
+        "SystemCallErrorNumber": "2147483646",
+        "TTYReset": "no",
+        "TTYVHangup": "no",
+        "TTYVTDisallocate": "no",
+        "TasksAccounting": "yes",
+        "TasksCurrent": "1",
+        "TasksMax": "23896",
+        "TimeoutAbortUSec": "1min 30s",
+        "TimeoutCleanUSec": "infinity",
+        "TimeoutStartFailureMode": "terminate",
+        "TimeoutStartUSec": "1min 30s",
+        "TimeoutStopFailureMode": "terminate",
+        "TimeoutStopUSec": "1min 30s",
+        "TimerSlackNSec": "50000",
+        "Transient": "no",
+        "Type": "simple",
+        "UID": "33",
+        "UMask": "0022",
+        "UnitFilePreset": "enabled",
+        "UnitFileState": "enabled",
+        "User": "www-data",
+        "UtmpMode": "init",
+        "WantedBy": "multi-user.target",
+        "WatchdogSignal": "6",
+        "WatchdogTimestampMonotonic": "0",
+        "WatchdogUSec": "0"
+    }
+}
+$ ./pay.sh 3
+1  Label paid      (web1)
+2  Label paid      (web2)
+3  Payment failed  (web3)
+$ ansible-playbook broken.yml
+
+PLAY [Payment servers] *********************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [web2]
+ok: [web1]
+ok: [web3]
+
+TASK [The package is installed] ************************************************
+ok: [web1]
+ok: [web3]
+ok: [web2]
+
+TASK [The setting is correct] **************************************************
+ok: [web2]
+ok: [web1]
+ok: [web3]
+
+TASK [The certificate of the bank is there] ************************************
+ok: [web1]
+ok: [web2]
+changed: [web3]
+
+TASK [The service runs] ********************************************************
+[ERROR]: Task failed: Module failed: Could not find the requested service payment: host
+Origin: <this folder>/broken.yml:25:7
+
+23       notify: Restart payments
+24
+25     - name: The service runs
+         ^ column 7
+
+fatal: [web2]: FAILED! => {"changed": false, "msg": "Could not find the requested service payment: host"}
+fatal: [web1]: FAILED! => {"changed": false, "msg": "Could not find the requested service payment: host"}
+fatal: [web3]: FAILED! => {"changed": false, "msg": "Could not find the requested service payment: host"}
+
+PLAY RECAP *********************************************************************
+web1                       : ok=4    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+web2                       : ok=4    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+web3                       : ok=4    changed=1    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+[exit 2]
+$ sed -i.bak 's/name: payment$/name: payments/' broken.yml
+
+$ ansible-playbook broken.yml
+
+PLAY [Payment servers] *********************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [web3]
+ok: [web1]
+ok: [web2]
+
+TASK [The package is installed] ************************************************
+ok: [web3]
+ok: [web1]
+ok: [web2]
+
+TASK [The setting is correct] **************************************************
+ok: [web2]
+ok: [web1]
+ok: [web3]
+
+TASK [The certificate of the bank is there] ************************************
+ok: [web2]
+ok: [web1]
+ok: [web3]
+
+TASK [The service runs] ********************************************************
+ok: [web1]
+ok: [web2]
+ok: [web3]
+
+PLAY RECAP *********************************************************************
+web1                       : ok=5    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web2                       : ok=5    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web3                       : ok=5    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+$ ./pay.sh 3
+1  Label paid      (web1)
+2  Label paid      (web2)
+3  Payment failed  (web3)
+$ ansible web3 -b -m ansible.builtin.service -a 'name=payments state=restarted'
+web3 | CHANGED => {
+    "changed": true,
+    "name": "payments",
+    "state": "started",
+    "status": {
+        "ActiveEnterTimestamp": "Mon 2026-12-28 13:31:59 UTC",
+        "ActiveEnterTimestampMonotonic": "1059181624",
+        "ActiveExitTimestamp": "Mon 2026-12-28 13:31:59 UTC",
+        "ActiveExitTimestampMonotonic": "1059162520",
+        "ActiveState": "active",
+        "After": "systemd-journald.socket basic.target system.slice sysinit.target",
+        "AllowIsolate": "no",
+        "AssertResult": "yes",
+        "AssertTimestamp": "Mon 2026-12-28 13:31:59 UTC",
+        "AssertTimestampMonotonic": "1059165236",
+        "Before": "shutdown.target multi-user.target",
+        "BlockIOAccounting": "no",
+        "BlockIOWeight": "[not set]",
+        "CPUAccounting": "yes",
+        "CPUAffinityFromNUMA": "no",
+        "CPUQuotaPerSecUSec": "infinity",
+        "CPUQuotaPeriodUSec": "infinity",
+        "CPUSchedulingPolicy": "0",
+        "CPUSchedulingPriority": "0",
+        "CPUSchedulingResetOnFork": "no",
+        "CPUShares": "[not set]",
+        "CPUUsageNSec": "121910000",
+        "CPUWeight": "[not set]",
+        "CacheDirectoryMode": "0755",
+        "CanFreeze": "yes",
+        "CanIsolate": "no",
+        "CanReload": "no",
+        "CanStart": "yes",
+        "CanStop": "yes",
+        "CapabilityBoundingSet": "cap_chown cap_dac_override cap_dac_read_search cap_fowner cap_fsetid cap_kill cap_setgid cap_setuid cap_setpcap cap_linux_immutable cap_net_bind_service cap_net_broadcast cap_net_admin cap_net_raw cap_ipc_lock cap_ipc_owner cap_sys_module cap_sys_rawio cap_sys_chroot cap_sys_ptrace cap_sys_pacct cap_sys_admin cap_sys_boot cap_sys_nice cap_sys_resource cap_sys_time cap_sys_tty_config cap_mknod cap_lease cap_audit_write cap_audit_control cap_setfcap cap_mac_override cap_mac_admin cap_syslog cap_wake_alarm cap_block_suspend cap_audit_read cap_perfmon cap_bpf cap_checkpoint_restore",
+        "CleanResult": "success",
+        "CollectMode": "inactive",
+        "ConditionResult": "yes",
+        "ConditionTimestamp": "Mon 2026-12-28 13:31:59 UTC",
+        "ConditionTimestampMonotonic": "1059165226",
+        "ConfigurationDirectoryMode": "0755",
+        "Conflicts": "shutdown.target",
+        "ControlGroup": "/system.slice/payments.service",
+        "ControlGroupId": "38691",
+        "ControlPID": "0",
+        "CoredumpFilter": "0x33",
+        "CoredumpReceive": "no",
+        "DefaultDependencies": "yes",
+        "DefaultMemoryLow": "0",
+        "DefaultMemoryMin": "0",
+        "DefaultStartupMemoryLow": "0",
+        "Delegate": "no",
+        "Description": "Parcelpost payments",
+        "DevicePolicy": "auto",
+        "DynamicUser": "no",
+        "ExecMainCode": "0",
+        "ExecMainExitTimestampMonotonic": "0",
+        "ExecMainPID": "1075",
+        "ExecMainStartTimestamp": "Mon 2026-12-28 13:31:59 UTC",
+        "ExecMainStartTimestampMonotonic": "1059180994",
+        "ExecMainStatus": "0",
+        "ExecStart": "{ path=/usr/bin/python3 ; argv[]=/usr/bin/python3 -u /opt/payments/payments.py ; ignore_errors=no ; start_time=[Mon 2026-12-28 13:31:59 UTC] ; stop_time=[n/a] ; pid=1075 ; code=(null) ; status=0/0 }",
+        "ExecStartEx": "{ path=/usr/bin/python3 ; argv[]=/usr/bin/python3 -u /opt/payments/payments.py ; flags= ; start_time=[Mon 2026-12-28 13:31:59 UTC] ; stop_time=[n/a] ; pid=1075 ; code=(null) ; status=0/0 }",
+        "ExitType": "main",
+        "ExtensionImagePolicy": "root=verity+signed+encrypted+unprotected+absent:usr=verity+signed+encrypted+unprotected+absent:home=encrypted+unprotected+absent:srv=encrypted+unprotected+absent:tmp=encrypted+unprotected+absent:var=encrypted+unprotected+absent",
+        "FailureAction": "none",
+        "FileDescriptorStoreMax": "0",
+        "FileDescriptorStorePreserve": "restart",
+        "FinalKillSignal": "9",
+        "FragmentPath": "/etc/systemd/system/payments.service",
+        "FreezerState": "running",
+        "GID": "33",
+        "GuessMainPID": "yes",
+        "IOAccounting": "no",
+        "IOReadBytes": "[not set]",
+        "IOReadOperations": "[not set]",
+        "IOSchedulingClass": "2",
+        "IOSchedulingPriority": "4",
+        "IOWeight": "[not set]",
+        "IOWriteBytes": "[not set]",
+        "IOWriteOperations": "[not set]",
+        "IPAccounting": "no",
+        "IPEgressBytes": "[no data]",
+        "IPEgressPackets": "[no data]",
+        "IPIngressBytes": "[no data]",
+        "IPIngressPackets": "[no data]",
+        "Id": "payments.service",
+        "IgnoreOnIsolate": "no",
+        "IgnoreSIGPIPE": "yes",
+        "InactiveEnterTimestamp": "Mon 2026-12-28 13:31:59 UTC",
+        "InactiveEnterTimestampMonotonic": "1059164630",
+        "InactiveExitTimestamp": "Mon 2026-12-28 13:31:59 UTC",
+        "InactiveExitTimestampMonotonic": "1059181624",
+        "InvocationID": "b0b66f1794824d6385df93e803064768",
+        "JobRunningTimeoutUSec": "infinity",
+        "JobTimeoutAction": "none",
+        "JobTimeoutUSec": "infinity",
+        "KeyringMode": "private",
+        "KillMode": "control-group",
+        "KillSignal": "15",
+        "LimitAS": "infinity",
+        "LimitASSoft": "infinity",
+        "LimitCORE": "infinity",
+        "LimitCORESoft": "infinity",
+        "LimitCPU": "infinity",
+        "LimitCPUSoft": "infinity",
+        "LimitDATA": "infinity",
+        "LimitDATASoft": "infinity",
+        "LimitFSIZE": "infinity",
+        "LimitFSIZESoft": "infinity",
+        "LimitLOCKS": "infinity",
+        "LimitLOCKSSoft": "infinity",
+        "LimitMEMLOCK": "8388608",
+        "LimitMEMLOCKSoft": "8388608",
+        "LimitMSGQUEUE": "819200",
+        "LimitMSGQUEUESoft": "819200",
+        "LimitNICE": "0",
+        "LimitNICESoft": "0",
+        "LimitNOFILE": "524288",
+        "LimitNOFILESoft": "1024",
+        "LimitNPROC": "infinity",
+        "LimitNPROCSoft": "infinity",
+        "LimitRSS": "infinity",
+        "LimitRSSSoft": "infinity",
+        "LimitRTPRIO": "0",
+        "LimitRTPRIOSoft": "0",
+        "LimitRTTIME": "infinity",
+        "LimitRTTIMESoft": "infinity",
+        "LimitSIGPENDING": "79656",
+        "LimitSIGPENDINGSoft": "79656",
+        "LimitSTACK": "infinity",
+        "LimitSTACKSoft": "8388608",
+        "LoadState": "loaded",
+        "LockPersonality": "no",
+        "LogLevelMax": "-1",
+        "LogRateLimitBurst": "0",
+        "LogRateLimitIntervalUSec": "0",
+        "LogsDirectoryMode": "0755",
+        "MainPID": "1075",
+        "ManagedOOMMemoryPressure": "auto",
+        "ManagedOOMMemoryPressureLimit": "0",
+        "ManagedOOMPreference": "none",
+        "ManagedOOMSwap": "auto",
+        "MemoryAccounting": "yes",
+        "MemoryAvailable": "20868530176",
+        "MemoryCurrent": "13336576",
+        "MemoryDenyWriteExecute": "no",
+        "MemoryHigh": "infinity",
+        "MemoryKSM": "no",
+        "MemoryLimit": "infinity",
+        "MemoryLow": "0",
+        "MemoryMax": "infinity",
+        "MemoryMin": "0",
+        "MemoryPeak": "14106624",
+        "MemoryPressureThresholdUSec": "200ms",
+        "MemoryPressureWatch": "auto",
+        "MemorySwapCurrent": "0",
+        "MemorySwapMax": "infinity",
+        "MemorySwapPeak": "0",
+        "MemoryZSwapCurrent": "0",
+        "MemoryZSwapMax": "infinity",
+        "MountAPIVFS": "no",
+        "MountImagePolicy": "root=verity+signed+encrypted+unprotected+absent:usr=verity+signed+encrypted+unprotected+absent:home=encrypted+unprotected+absent:srv=encrypted+unprotected+absent:tmp=encrypted+unprotected+absent:var=encrypted+unprotected+absent",
+        "NFileDescriptorStore": "0",
+        "NRestarts": "0",
+        "NUMAPolicy": "n/a",
+        "Names": "payments.service",
+        "NeedDaemonReload": "no",
+        "Nice": "0",
+        "NoNewPrivileges": "no",
+        "NonBlocking": "no",
+        "NotifyAccess": "none",
+        "OOMPolicy": "stop",
+        "OOMScoreAdjust": "0",
+        "OnFailureJobMode": "replace",
+        "OnSuccessJobMode": "fail",
+        "Perpetual": "no",
+        "PrivateDevices": "no",
+        "PrivateIPC": "no",
+        "PrivateMounts": "no",
+        "PrivateNetwork": "no",
+        "PrivateTmp": "no",
+        "PrivateUsers": "no",
+        "ProcSubset": "all",
+        "ProtectClock": "no",
+        "ProtectControlGroups": "no",
+        "ProtectHome": "no",
+        "ProtectHostname": "no",
+        "ProtectKernelLogs": "no",
+        "ProtectKernelModules": "no",
+        "ProtectKernelTunables": "no",
+        "ProtectProc": "default",
+        "ProtectSystem": "no",
+        "RefuseManualStart": "no",
+        "RefuseManualStop": "no",
+        "ReloadResult": "success",
+        "ReloadSignal": "1",
+        "RemainAfterExit": "no",
+        "RemoveIPC": "no",
+        "Requires": "system.slice sysinit.target",
+        "Restart": "on-failure",
+        "RestartKillSignal": "15",
+        "RestartMaxDelayUSec": "infinity",
+        "RestartMode": "normal",
+        "RestartSteps": "0",
+        "RestartUSec": "1s",
+        "RestartUSecNext": "1s",
+        "RestrictNamespaces": "no",
+        "RestrictRealtime": "no",
+        "RestrictSUIDSGID": "no",
+        "Result": "success",
+        "RootDirectoryStartOnly": "no",
+        "RootEphemeral": "no",
+        "RootImagePolicy": "root=verity+signed+encrypted+unprotected+absent:usr=verity+signed+encrypted+unprotected+absent:home=encrypted+unprotected+absent:srv=encrypted+unprotected+absent:tmp=encrypted+unprotected+absent:var=encrypted+unprotected+absent",
+        "RuntimeDirectoryMode": "0755",
+        "RuntimeDirectoryPreserve": "no",
+        "RuntimeMaxUSec": "infinity",
+        "RuntimeRandomizedExtraUSec": "0",
+        "SameProcessGroup": "no",
+        "SecureBits": "0",
+        "SendSIGHUP": "no",
+        "SendSIGKILL": "yes",
+        "SetLoginEnvironment": "no",
+        "Slice": "system.slice",
+        "StandardError": "inherit",
+        "StandardInput": "null",
+        "StandardOutput": "journal",
+        "StartLimitAction": "none",
+        "StartLimitBurst": "5",
+        "StartLimitIntervalUSec": "10s",
+        "StartupBlockIOWeight": "[not set]",
+        "StartupCPUShares": "[not set]",
+        "StartupCPUWeight": "[not set]",
+        "StartupIOWeight": "[not set]",
+        "StartupMemoryHigh": "infinity",
+        "StartupMemoryLow": "0",
+        "StartupMemoryMax": "infinity",
+        "StartupMemorySwapMax": "infinity",
+        "StartupMemoryZSwapMax": "infinity",
+        "StateChangeTimestamp": "Mon 2026-12-28 13:31:59 UTC",
+        "StateChangeTimestampMonotonic": "1059181624",
+        "StateDirectoryMode": "0755",
+        "StatusErrno": "0",
+        "StopWhenUnneeded": "no",
+        "SubState": "running",
+        "SuccessAction": "none",
+        "SurviveFinalKillSignal": "no",
+        "SyslogFacility": "3",
+        "SyslogLevel": "6",
+        "SyslogLevelPrefix": "yes",
+        "SyslogPriority": "30",
+        "SystemCallErrorNumber": "2147483646",
+        "TTYReset": "no",
+        "TTYVHangup": "no",
+        "TTYVTDisallocate": "no",
+        "TasksAccounting": "yes",
+        "TasksCurrent": "1",
+        "TasksMax": "23896",
+        "TimeoutAbortUSec": "1min 30s",
+        "TimeoutCleanUSec": "infinity",
+        "TimeoutStartFailureMode": "terminate",
+        "TimeoutStartUSec": "1min 30s",
+        "TimeoutStopFailureMode": "terminate",
+        "TimeoutStopUSec": "1min 30s",
+        "TimerSlackNSec": "50000",
+        "Transient": "no",
+        "Type": "simple",
+        "UID": "33",
+        "UMask": "0022",
+        "UnitFilePreset": "enabled",
+        "UnitFileState": "enabled",
+        "User": "www-data",
+        "UtmpMode": "init",
+        "WantedBy": "multi-user.target",
+        "WatchdogSignal": "6",
+        "WatchdogTimestampMonotonic": "0",
+        "WatchdogUSec": "0"
+    }
+}
+$ ./pay.sh 3
+1  Label paid      (web1)
+2  Label paid      (web2)
+3  Label paid      (web3)
+
+## the drill
+$ python3 ../drill.py
+
+$ ansible-playbook drill.yml
+
+PLAY [Payment servers] *********************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [web3]
+ok: [web2]
+ok: [web1]
+
+TASK [The setting is correct] **************************************************
+ok: [web1]
+ok: [web3]
+ok: [web2]
+
+PLAY RECAP *********************************************************************
+web1                       : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web2                       : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web3                       : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+## serial: 1, and a task that fails: the other servers keep their state
+$ sed 's/^  hosts: web$/  hosts: web\n  serial: 1/; s/name: payments$/name: payment/' payments.yml > serial.yml
+
+$ ansible-playbook serial.yml
+
+PLAY [Payment servers] *********************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [web1]
+
+TASK [The package is installed] ************************************************
+ok: [web1]
+
+TASK [The setting is correct] **************************************************
+ok: [web1]
+
+TASK [The certificate of the bank is there] ************************************
+ok: [web1]
+
+TASK [The old certificate is gone] *********************************************
+ok: [web1]
+
+TASK [The service runs] ********************************************************
+[ERROR]: Task failed: Module failed: Could not find the requested service payment: host
+Origin: <this folder>/serial.yml:30:7
+
+28         state: absent
+29
+30     - name: The service runs
+         ^ column 7
+
+fatal: [web1]: FAILED! => {"changed": false, "msg": "Could not find the requested service payment: host"}
+
+PLAY RECAP *********************************************************************
+web1                       : ok=5    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+[exit 2]

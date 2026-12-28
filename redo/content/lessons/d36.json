@@ -77,7 +77,7 @@
     7
    ],
    "still": "6.96",
-   "body": "Install Ansible on one computer, the control node, and write your servers into an inventory.\n\n```bash\n$ uv tool install ansible-core\n```\n\n`ansible-core` is the small package: the commands and the normal modules. The package `ansible` has the same commands and many more modules. The control node can be macOS or Linux. On Windows, Ansible needs WSL.\n\nThe inventory has one group:\n\n```ini inventory.ini:1\n[web]\nweb1\nweb2\nweb3\n```\n\nThe names are the names that SSH knows. In the practice place, the file `ssh_config` says that `web1` is port 2201 on your own computer. For real servers, you can also write the address into the inventory: `web1 ansible_host=192.0.2.11`.\n\nThe third file has the settings for this folder. Ansible reads `ansible.cfg` when you start it from here:\n\n```ini ansible.cfg:2\n[defaults]\ninventory = inventory.ini\ninterpreter_python = /usr/bin/python3\n\n[ssh_connection]\nssh_args = -F ssh_config -o ControlMaster=auto -o ControlPersist=60s\n```\n\nThe module `ping` is not the ping of the network. It does a login with SSH and starts Python on the server. So `pong` proves the two things that Ansible needs.\n\n| Answer | Meaning | Look at |\n|---|---|---|\n| `SUCCESS`, `pong` | SSH and Python work | |\n| `UNREACHABLE!` | The login does not work | The address, the port, the key, the user |\n| `FAILED!` | The login works, but the task does not | The text after `msg` |\n\nAnsible can write a warning about the key type DSA when it starts. It comes from one of its packages. You do not use this key type, so ignore it.",
+   "body": "Install Ansible on one computer, the control node, and write your servers into an inventory.\n\n```bash\n$ uv tool install ansible-core\n```\n\n`ansible-core` is the small package: the commands and the normal modules. The package `ansible` has the same commands and many more modules. The control node can be macOS or Linux. On Windows, Ansible needs WSL.\n\nThe inventory has one group:\n\n```ini inventory.ini:1\n[web]\nweb1\nweb2\nweb3\n```\n\nThe names are the names that SSH knows. In the practice place, the file `ssh_config` says that `web1` is port 2201 on your own computer. For real servers, you can also write the address into the inventory: `web1 ansible_host=192.0.2.11`.\n\nThe third file has the settings for this folder. Ansible reads `ansible.cfg` when you start it from here. In a folder without this file, name the inventory in each command: `-i inventory.ini`.\n\n```ini ansible.cfg:2\n[defaults]\ninventory = inventory.ini\ninterpreter_python = /usr/bin/python3\n\n[ssh_connection]\nssh_args = -F ssh_config -o ControlMaster=auto -o ControlPersist=60s\n```\n\nThe module `ping` is not the ping of the network. It does a login with SSH and starts Python on the server. So `pong` proves the two things that Ansible needs.\n\n| Answer | Meaning | Look at |\n|---|---|---|\n| `SUCCESS`, `pong` | SSH and Python work | |\n| `UNREACHABLE!` | The login does not work | The address, the port, the key, the user |\n| `FAILED!` | The login works, but the task does not | The text after `msg` |\n\nAnsible can write a warning about the key type DSA when it starts. It comes from one of its packages. You do not use this key type, so ignore it.",
    "try": {
     "title": "Say hello to three servers",
     "minutes": 5,
@@ -151,7 +151,7 @@
     10
    ],
    "still": "10.96",
-   "body": "Choose a module that knows a state. Then the second run does no harm.\n\nWe did the same small job two times on `web1`, first as a step and then as a state:\n\n| Module | Run 1 | Run 2 | Lines |\n|---|---|---|---|\n| `shell`, a step | changed | changed | 2 |\n| `lineinfile`, a state | changed | not changed | 1 |\n\nThe word for the second row is `idempotent`: two runs have the same result as one run.\n\nMost modules of Ansible work like this. Each one has its own way to say the state. The full names begin with `ansible.builtin.`, for example `ansible.builtin.copy`:\n\n| Module | It looks after | The state |\n|---|---|---|\n| `copy` | A file with a content | `src` or `content`, `dest`, `mode` |\n| `file` | A file, a folder, or the rights | `state: directory`, `state: absent` |\n| `apt` | A package on Ubuntu and Debian | `state: present`, `state: absent` |\n| `service` | A service | `state: started`, `enabled: true` |\n\nTwo values of `service` look like states, but they are steps: `restarted` and `reloaded` do their work in each run. So they belong into a handler.\n\nThe modules `command` and `shell` also do their work in each run. Use them only when no other module does the job.\n\n`ansible-doc ansible.builtin.copy` shows the help page of a module in the terminal, with examples at the end.",
+   "body": "Choose a module that knows a state. Then the second run does no harm.\n\nWe did the same small job two times on `web1`, first as a step and then as a state:\n\n| Module | Run 1 | Run 2 | Lines |\n|---|---|---|---|\n| `shell`, a step | changed | changed | 2 |\n| `lineinfile`, a state | changed | not changed | 1 |\n\nThe word for the second row is `idempotent`: two runs have the same result as one run.\n\nMost modules of Ansible work like this. Each one has its own way to say the state. The full names begin with `ansible.builtin.`, for example `ansible.builtin.copy`:\n\n| Module | It looks after | The state |\n|---|---|---|\n| `copy` | A file with a content | `src` or `content`, `dest`, `mode` |\n| `file` | A file, a folder, or the rights | `state: directory`, `state: absent` |\n| `apt` | A package on Ubuntu and Debian | `state: present`, `state: absent` |\n| `service` | A service | `state: started`, `enabled: true` |\n\nTwo values of `service` look like states, but they are steps: `restarted` and `reloaded` do their work in each run. So they belong in a handler.\n\nThe modules `command` and `shell` also do their work in each run. Use them only when no other module does the job.\n\n`ansible-doc ansible.builtin.copy` shows the help page of a module in the terminal, with examples at the end.",
    "try": {
     "title": "Do a step and a state two times",
     "minutes": 5,
@@ -1493,7 +1493,7 @@
       }
      },
      {
-      "say": "The file is not there: it copies the file and says changed.",
+      "say": "If the file is not there, the module copies it and says changed.",
       "mark": [
        "web3"
       ],
@@ -1512,17 +1512,10 @@
       "notes": [
        [
         "web3",
-        "changed",
+        "then: changed",
         "violet"
        ]
       ],
-      "set": {
-       "web3": {
-        "leds": [
-         "#7DBB6E"
-        ]
-       }
-      },
       "links": {
        "grace": "dashed",
        "file": "dashed",

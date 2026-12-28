@@ -117,8 +117,8 @@ STEPS = [
              [], [], [("web1", "the same?", "sand"), ("web2", "the same?", "sand"), ("web3", "the same?", "sand")]),
         beat("The same file is there already: it changes nothing and says ok.", None,
              ["web1", "web2"], back(0, only=["web1", "web2"]), [("web1", "ok", "mint"), ("web2", "ok", "mint")]),
-        beat("The file is not there: it copies the file and says changed.", None,
-             ["web3"], [("web3", "write"), ("web3", "back", 1300, "back")], [("web3", "changed", "violet")], web3=GREEN),
+        beat("If the file is not there, the module copies it and says changed.", None,
+             ["web3"], [("web3", "write"), ("web3", "back", 1300, "back")], [("web3", "then: changed", "violet")]),
     ], ("tip", "Do this", "Say how the server must be. The module finds out what is missing."), web3=RED),
 
     step("The first playbook", [
