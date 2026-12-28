@@ -1,0 +1,2063 @@
+{
+ "id": "d41",
+ "format": 2,
+ "title": "A fixed name with a Service",
+ "minutes": 80,
+ "film": "d41-concept",
+ "terminal": {
+  "dir": "bookshop-shop",
+  "branch": ""
+ },
+ "lead": "Sarah scans a cookbook in the supermarket, and the app of the bookshop shows no price. All Pods of the price service are healthy. But in the night, one address went away, and the shop still calls it.",
+ "goal": "By the end, you can put a Service in front of your Pods, call it by name, and choose its callers.",
+ "before": [
+  {
+   "id": "d40",
+   "idea": "A Deployment keeps a number of equal Pods. A readiness check says if a Pod can work."
+  },
+  {
+   "id": "d39",
+   "idea": "A Pod has labels, and it stands in a namespace."
+  },
+  {
+   "id": "d10",
+   "idea": "DNS makes an address from a name. A port is the number of one program at an address."
+  }
+ ],
+ "warmup": {
+  "q": "A Service has the selector `app: price`, and the Pods have the label `app: prices`. What does Kubernetes do when you send the Service?",
+  "options": [
+   "It refuses the file",
+   "It makes the Service, and the Service finds no Pod",
+   "It finds the Pods, because the names are almost the same",
+   "It changes the label of the Pods"
+  ],
+  "answer": 1,
+  "why": "A label can be any word, so Kubernetes cannot know that this one is wrong. We tried it: the Service was there with its address, and each call was refused. The part \"When the list is empty\" explains it."
+ },
+ "sections": [
+  {
+   "h": "An address that is gone",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "3.96",
+   "body": "Make the night on your own cluster first. You write the address of a Pod into a setting, and then you take its server away.\n\nThe lab is the shop of [the lesson about Deployments](#d40), with some new files. The price service is a small program with two copies. The shop has the version 1.3, and it has one more setting: `PRICES_URL`. `book.py` in the image opens the page of the cookbook and prints it.\n\nThis cluster has three nodes, so that you can take one away. The two nodes for your apps have the names `bookshop-worker` and `bookshop-worker2`.\n\nOn this morning, three answers of Sam did not fit together:\n\n```text\n$ kubectl get pods -l app=prices\nNAME                      READY   STATUS    RESTARTS   AGE\nprices-7b58554d9f-4wgmk   1/1     Running   0          79s\nprices-7b58554d9f-55t25   1/1     Running   0          90s\n$ kubectl exec deployment/bookshop -- python book.py\nCookbook: no price\n$ kubectl logs deployment/bookshop --tail=2\nno price from http://10.244.1.3:8000: <urlopen error timed out>\n/cookbook 200\n```\n\nThe last line has the status 200. The shop shows the page also without a price, so no check and no alarm saw the fault. The option `-o wide` shows the addresses of today:\n\n| Pod | Address | Node |\n|---|---|---|\n| The lost one | 10.244.1.3 | `bookshop-worker` |\n| `prices-7b58554d9f-4wgmk` | 10.244.3.6 | `bookshop-worker2` |\n| `prices-7b58554d9f-55t25` | 10.244.3.2 | `bookshop-worker2` |\n\nEach node has a range of its own. Here, `bookshop-worker` has all addresses that begin with `10.244.1.`, so a Pod on another node always gets a different address. A new Pod on the same node got the next free number in our run.\n\nThe words address, port and DNS come from [Names, addresses and ports](#d10).",
+   "try": {
+    "title": "Make the night",
+    "minutes": 15,
+    "steps": [
+     "Open Docker Desktop, and open the folder `labs/bookshop-shop` in the terminal. If you have a cluster `bookshop` from before, delete it.",
+     "Run the first eight lines of the box. They make a cluster with three nodes, two images and the price service, and show its addresses.",
+     "Open `bookshop-address.yaml`. In the last setting, write the address of the copy on `bookshop-worker`. In our run it was 10.244.1.3, and this address is there already.",
+     "Run the next three lines, count to five, and run the line with `book.py`.",
+     "Run the last four lines. They take the server away, bring it back empty, wait for the shop, and open the page again."
+    ],
+    "expect": "Before the night: `Cookbook: 22 euros`. After it: `Cookbook: no price`, and `kubectl get pods` shows only healthy Pods.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kind create cluster --name bookshop --config cluster.yaml\ndocker build -t prices:1.0 -f Dockerfile.prices --target prices .\ndocker build -t bookshop:1.3 -f Dockerfile.prices --target shop .\ndocker pull redis:8.10.3\nkind load docker-image prices:1.0 bookshop:1.3 redis:8.10.3 --name bookshop\nkubectl apply -f basket.yaml -f prices.yaml\nkubectl rollout status deployment/prices\nkubectl get pods -l app=prices -o wide\nkubectl apply -f bookshop-address.yaml\nkubectl rollout status deployment/basket\nkubectl rollout status deployment/bookshop\nkubectl exec deployment/bookshop -- python book.py\nkubectl drain bookshop-worker --ignore-daemonsets\nkubectl uncordon bookshop-worker\nkubectl rollout status deployment/bookshop\nkubectl exec deployment/bookshop -- python book.py"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the lab and the exact answers.",
+   "q": "All Pods are healthy, and the shop has no price. How is this possible?",
+   "next": "How do many Pods with new addresses get one name?",
+   "refs": [
+    {
+     "title": "Kubernetes: networking, Services and load balancing",
+     "url": "https://kubernetes.io/docs/concepts/services-networking/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "One name for many Pods",
+   "steps": [
+    5,
+    9
+   ],
+   "still": "9.96",
+   "body": "A Service file is short, because it has only a question and two ports:\n\n```yaml prices-service.yaml:7\napiVersion: v1\nkind: Service\nmetadata:\n  name: prices\nspec:\n  selector:\n    app: prices\n  ports:\n    - port: 80\n      targetPort: 8000\n```\n\nLines 6 and 7 are the selector. It must be the same as a label in the Pod template, not as the name of the Deployment. If the selector has two labels, a Pod needs both.\n\nFrom this question, a controller makes the EndpointSlice. Kubernetes puts the name of the Service on it as a label, so you can ask for the list of one Service:\n\n```text\n$ kubectl get endpointslices -l kubernetes.io/service-name=prices\nNAME           ADDRESSTYPE   PORTS   ENDPOINTS               AGE\nprices-55xcf   IPv4          8000    10.244.3.6,10.244.3.2   1s\n```\n\nThis table has a trap. The column `ENDPOINTS` shows each Pod that fits, also a Pod that is not ready. We told one copy to say no to its readiness check:\n\n| Command | What it showed with one copy not ready |\n|---|---|\n| `kubectl get endpointslices` | Two addresses |\n| `kubectl describe service prices` | One address: only the ready copy |\n| 20 calls from the shop | All 20 went to the ready copy |\n\nSo use the first command for the question \"does the label fit?\", and the second one for \"who gets calls now?\".\n\nThe label also works in the other direction. We changed the label of one running Pod to `app=old`. The Pod went on, but its address left the list, and the Deployment made a new copy. This is a way to look at a bad copy in peace, without customers.",
+   "try": {
+    "title": "Give the Pods a Service",
+    "minutes": 6,
+    "steps": [
+     "Run the first three lines of the box. Compare the addresses in the list with those of the Pods.",
+     "Run the fourth line. One copy takes a break: its readiness check now says no.",
+     "Count to five, and run the next two lines. Find the difference between the two answers.",
+     "Wait for one minute. The break ends alone, and the copy is ready again."
+    ],
+    "expect": "With the break, the EndpointSlice still shows two addresses. `Endpoints:` in the output of `describe` shows only one.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl apply -f prices-service.yaml\nkubectl get endpointslices -l kubernetes.io/service-name=prices\nkubectl get pods -l app=prices -o wide\nkubectl exec deployment/prices -- touch /tmp/pause\nkubectl get endpointslices -l kubernetes.io/service-name=prices\nkubectl describe service prices"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. What each command shows is a table.",
+   "q": "How do many Pods with new addresses get one name?",
+   "next": "How does a call get from the name to one of the Pods?",
+   "refs": [
+    {
+     "title": "Kubernetes: Service",
+     "url": "https://kubernetes.io/docs/concepts/services-networking/service/",
+     "kind": "docs"
+    },
+    {
+     "title": "Kubernetes: EndpointSlices",
+     "url": "https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The way of a call",
+   "steps": [
+    10,
+    14
+   ],
+   "still": "14.96",
+   "body": "Follow one call with your own commands. Each part of the way has one that shows it.\n\nFirst, the name. The kubelet writes a file into each Pod, and this file says where names are looked up:\n\n```text\n$ kubectl exec deployment/bookshop -- cat /etc/resolv.conf\nsearch default.svc.cluster.local svc.cluster.local cluster.local\nnameserver 10.96.0.10\noptions ndots:5\n```\n\nThe address 10.96.0.10 is a Service too: `kube-dns` in the namespace `kube-system`. The line `search` has the endings that the lookup tries after a short name. So `prices` becomes `prices.default.svc.cluster.local`.\n\nA Pod in the namespace `test` has other endings, so there the short name leads to nothing:\n\n| A Pod in `test` calls | Answer |\n|---|---|\n| `prices` | `Name or service not known` |\n| `prices.default` | 22 euros |\n| `prices.default.svc.cluster.local` | 22 euros |\n\nBe careful when `test` has a Service `prices` too. Then the short name finds that one, with no error.\n\nThen the choice. kube-proxy writes the rules on each node. In a kind cluster, you can read them. This is another run with other addresses, and the lines are shorter here:\n\n```text\n$ docker exec bookshop-worker iptables-save | grep 'default/prices ->'\n... \"default/prices -> 10.244.1.3:8000\" --mode random --probability 0.5...\n... \"default/prices -> 10.244.2.2:8000\" ...\n```\n\nThe first rule takes half of the new connections, and the second one takes the rest. Linux remembers the choice until the connection ends. So a program that keeps one connection open stays at one Pod, as the figure shows. Database pools and gRPC do this.\n\nAt last, the answer. The Service has the port 80, and the Pod has the port 8000:\n\n| Field | Where it is | Here |\n|---|---|---|\n| `port` | At the Service. The callers use it | 80 |\n| `targetPort` | At the Pod. The app listens there | 8000 |\n| `nodePort` | On each node, only for NodePort and LoadBalancer | none |\n\nIf you leave `targetPort` out, it is the same number as `port`.",
+   "figure": {
+    "title": "The rule chooses for each connection",
+    "lead": "Each small square is one call for the price. In the first picture, each call opens a new connection. In the second one, all calls use the same connection.",
+    "svg": "<svg viewBox=\"0 0 700 204\" role=\"img\" aria-label=\"The same 20 calls two times. With new connections, copy 1 gets 9 and copy 2 gets 11. With one connection, copy 2 gets all 20.\"><text class=\"lbl\" x=\"170\" y=\"18\" text-anchor=\"middle\">20 new connections</text><rect class=\"card sky\" x=\"10\" y=\"88\" width=\"76\" height=\"48\" rx=\"6\"/><text class=\"lbl\" x=\"48\" y=\"116.5\" text-anchor=\"middle\">Shop</text><line class=\"ln\" x1=\"86\" y1=\"112\" x2=\"134\" y2=\"68\"/><path class=\"ah\" d=\"M134 68L125.7 70.8L130.5 76.1Z\"/><rect class=\"card mint\" x=\"140\" y=\"36\" width=\"186\" height=\"64\" rx=\"6\"/><text class=\"lbl\" x=\"152\" y=\"56\">Copy 1: 9 calls</text><rect class=\"bar sky\" x=\"152\" y=\"66\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"168\" y=\"66\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"184\" y=\"66\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"200\" y=\"66\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"216\" y=\"66\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"232\" y=\"66\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"248\" y=\"66\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"264\" y=\"66\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"280\" y=\"66\" width=\"10\" height=\"10\" rx=\"2\"/><line class=\"ln\" x1=\"86\" y1=\"112\" x2=\"134\" y2=\"160\"/><path class=\"ah\" d=\"M134 160L130.9 151.8L125.8 156.9Z\"/><rect class=\"card mint\" x=\"140\" y=\"128\" width=\"186\" height=\"64\" rx=\"6\"/><text class=\"lbl\" x=\"152\" y=\"148\">Copy 2: 11 calls</text><rect class=\"bar sky\" x=\"152\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"168\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"184\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"200\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"216\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"232\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"248\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"264\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"280\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"296\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"152\" y=\"173\" width=\"10\" height=\"10\" rx=\"2\"/><text class=\"lbl\" x=\"530\" y=\"18\" text-anchor=\"middle\">20 calls, one connection</text><rect class=\"card sky\" x=\"370\" y=\"88\" width=\"76\" height=\"48\" rx=\"6\"/><text class=\"lbl\" x=\"408\" y=\"116.5\" text-anchor=\"middle\">Shop</text><rect class=\"card mint\" x=\"500\" y=\"36\" width=\"186\" height=\"64\" rx=\"6\"/><text class=\"lbl\" x=\"512\" y=\"56\">Copy 1: 0 calls</text><line class=\"ln\" x1=\"446\" y1=\"112\" x2=\"494\" y2=\"160\"/><path class=\"ah\" d=\"M494 160L490.9 151.8L485.8 156.9Z\"/><rect class=\"card acc\" x=\"500\" y=\"128\" width=\"186\" height=\"64\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"512\" y=\"148\">Copy 2: 20 calls</text><rect class=\"bar sky\" x=\"512\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"528\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"544\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"560\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"576\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"592\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"608\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"624\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"640\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"656\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"512\" y=\"173\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"528\" y=\"173\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"544\" y=\"173\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"560\" y=\"173\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"576\" y=\"173\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"592\" y=\"173\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"608\" y=\"173\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"624\" y=\"173\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"640\" y=\"173\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"656\" y=\"173\" width=\"10\" height=\"10\" rx=\"2\"/><line class=\"axis\" x1=\"350\" y1=\"8\" x2=\"350\" y2=\"196\"/></svg>",
+    "phone": "<svg viewBox=\"0 0 340 412\" role=\"img\" aria-label=\"The same 20 calls two times. With new connections, copy 1 gets 9 and copy 2 gets 11. With one connection, copy 2 gets all 20.\"><text class=\"lbl\" x=\"170\" y=\"18\" text-anchor=\"middle\">20 new connections</text><rect class=\"card sky\" x=\"10\" y=\"88\" width=\"76\" height=\"48\" rx=\"6\"/><text class=\"lbl\" x=\"48\" y=\"116.5\" text-anchor=\"middle\">Shop</text><line class=\"ln\" x1=\"86\" y1=\"112\" x2=\"134\" y2=\"68\"/><path class=\"ah\" d=\"M134 68L125.7 70.8L130.5 76.1Z\"/><rect class=\"card mint\" x=\"140\" y=\"36\" width=\"186\" height=\"64\" rx=\"6\"/><text class=\"lbl\" x=\"152\" y=\"56\">Copy 1: 9 calls</text><rect class=\"bar sky\" x=\"152\" y=\"66\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"168\" y=\"66\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"184\" y=\"66\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"200\" y=\"66\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"216\" y=\"66\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"232\" y=\"66\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"248\" y=\"66\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"264\" y=\"66\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"280\" y=\"66\" width=\"10\" height=\"10\" rx=\"2\"/><line class=\"ln\" x1=\"86\" y1=\"112\" x2=\"134\" y2=\"160\"/><path class=\"ah\" d=\"M134 160L130.9 151.8L125.8 156.9Z\"/><rect class=\"card mint\" x=\"140\" y=\"128\" width=\"186\" height=\"64\" rx=\"6\"/><text class=\"lbl\" x=\"152\" y=\"148\">Copy 2: 11 calls</text><rect class=\"bar sky\" x=\"152\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"168\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"184\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"200\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"216\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"232\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"248\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"264\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"280\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"296\" y=\"158\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"152\" y=\"173\" width=\"10\" height=\"10\" rx=\"2\"/><text class=\"lbl\" x=\"170\" y=\"226\" text-anchor=\"middle\">20 calls, one connection</text><rect class=\"card sky\" x=\"10\" y=\"296\" width=\"76\" height=\"48\" rx=\"6\"/><text class=\"lbl\" x=\"48\" y=\"324.5\" text-anchor=\"middle\">Shop</text><rect class=\"card mint\" x=\"140\" y=\"244\" width=\"186\" height=\"64\" rx=\"6\"/><text class=\"lbl\" x=\"152\" y=\"264\">Copy 1: 0 calls</text><line class=\"ln\" x1=\"86\" y1=\"320\" x2=\"134\" y2=\"368\"/><path class=\"ah\" d=\"M134 368L130.9 359.8L125.8 364.9Z\"/><rect class=\"card acc\" x=\"140\" y=\"336\" width=\"186\" height=\"64\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"152\" y=\"356\">Copy 2: 20 calls</text><rect class=\"bar sky\" x=\"152\" y=\"366\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"168\" y=\"366\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"184\" y=\"366\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"200\" y=\"366\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"216\" y=\"366\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"232\" y=\"366\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"248\" y=\"366\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"264\" y=\"366\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"280\" y=\"366\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"296\" y=\"366\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"152\" y=\"381\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"168\" y=\"381\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"184\" y=\"381\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"200\" y=\"381\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"216\" y=\"381\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"232\" y=\"381\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"248\" y=\"381\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"264\" y=\"381\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"280\" y=\"381\" width=\"10\" height=\"10\" rx=\"2\"/><rect class=\"bar sky\" x=\"296\" y=\"381\" width=\"10\" height=\"10\" rx=\"2\"/><line class=\"axis\" x1=\"10\" y1=\"202\" x2=\"330\" y2=\"202\"/></svg>",
+    "caption": "Measured in a kind cluster on the test Mac, the first of three runs. The other two runs with new connections gave 12 and 8. With one connection, it was always one copy with 20."
+   },
+   "try": {
+    "title": "Follow the name and the choice",
+    "minutes": 6,
+    "steps": [
+     "Run the first line of the box, and compare the address with the second line.",
+     "Run the third line. It calls the name from the namespace `default` 20 times, with a new connection each time.",
+     "Run the fourth line. It makes the same 20 calls through one connection.",
+     "Run the last two lines. They call the short name and the longer name from another namespace."
+    ],
+    "expect": "The two addresses are the same. The first 20 calls go to both copies, and the second 20 go to one copy. From `test`, only `prices.default` gets the price.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl exec deployment/bookshop -- python -c \"import socket; print(socket.gethostbyname('prices'))\"\nkubectl get service prices\nkubectl exec deployment/bookshop -- python calls.py 20\nkubectl exec deployment/bookshop -- python calls.py 20 one\nkubectl create namespace test\nkubectl run caller -n test --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py\nkubectl run caller -n test --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py 1 prices.default"
+    }
+   },
+   "q": "How does a call get from the name to one of the Pods?",
+   "next": "Does the shop see it when the Pods change?",
+   "refs": [
+    {
+     "title": "Kubernetes: virtual IPs and kube-proxy",
+     "url": "https://kubernetes.io/docs/reference/networking/virtual-ips/",
+     "kind": "docs"
+    },
+    {
+     "title": "Kubernetes: DNS for Services and Pods",
+     "url": "https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The repair",
+   "steps": [
+    15,
+    17
+   ],
+   "still": "17.96",
+   "body": "Write the name into the setting, and then prove it with a delete.\n\n```yaml bookshop-prices.yaml:5\n          env:\n            - name: BASKET_HOST\n              value: basket\n            - name: PRICES_URL\n              value: http://prices\n```\n\nThe basket always had a Service, and you see it in line 3: there is a name, and no number. In the lab, this state of the file has the name `bookshop-prices.yaml`. In the film, Sam has only one file, `bookshop.yaml`.\n\nNow the test. We deleted both Pods and watched the list. The seconds begin at the delete:\n\n| Seconds | Old addresses | New addresses |\n|---|---|---|\n| 0 | both not ready | none |\n| 1 | both not ready | two, not ready |\n| 1.5 | both not ready | one ready |\n| 2 | both not ready | two ready |\n| 3.4 | gone | two ready |\n\nIn another run, a small client asked for the price ten times each second. We deleted both Pods three times, and made three rollouts. All 897 calls got a price.\n\nWhy is there no gap? When no Pod of the list is ready, the rules use the old Pods that still answer. Our app helps: it goes on for three seconds after the stop signal. An app that stops at once can have a gap here.\n\nThe ClusterIP stayed the same: 10.96.192.174 before and after. It belongs to the Service, not to the Pods. But when we deleted the Service itself and made it new, it had another address. So write the name into your settings, and never the ClusterIP.",
+   "try": {
+    "title": "Repair the shop, and delete the Pods",
+    "minutes": 6,
+    "steps": [
+     "Run the first line of the box. The address goes out, and the name comes in.",
+     "Run the next two lines. Count to five, and run the line with `book.py`.",
+     "Run the next two lines. They delete both copies and show the new ones.",
+     "Run the last line."
+    ],
+    "expect": "Both times `Cookbook: 22 euros`. The two new Pods have new names and new addresses, and you changed no setting between the two answers.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl diff -f bookshop-prices.yaml\nkubectl apply -f bookshop-prices.yaml\nkubectl rollout status deployment/bookshop\nkubectl exec deployment/bookshop -- python book.py\nkubectl delete pod -l app=prices\nkubectl get pods -l app=prices -o wide\nkubectl exec deployment/bookshop -- python book.py"
+    }
+   },
+   "no_figure": "The list, second by second, is a table.",
+   "q": "Does the shop see it when the Pods change?",
+   "next": "The Service is there, but nobody answers. Where do you look?",
+   "refs": [
+    {
+     "title": "Kubernetes: conditions in an EndpointSlice",
+     "url": "https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/#conditions",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When the list is empty",
+   "steps": [
+    18,
+    18
+   ],
+   "still": "18.96",
+   "body": "The error text of the caller shows you the place of the fault, before you look at any object:\n\n| The caller says | Look here |\n|---|---|\n| `Name or service not known` | The name of the Service, or its namespace |\n| `Connection refused` | The list is empty, or `targetPort` is wrong |\n| `timed out` | The address is gone, or a NetworkPolicy stops the call |\n\nWe made each of these faults on purpose, and these were the answers in our cluster. One case is mixed: with a NetworkPolicy in front of the Pods, a wrong `targetPort` also gives `timed out`, because the policy stops the call first.\n\nWith the wrong letter, the Service looks normal, and the list does not:\n\n```text\n$ kubectl get service prices\nNAME     TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE\nprices   ClusterIP   10.96.192.174   <none>        80/TCP    37s\n$ kubectl get endpointslices\nNAME           ADDRESSTYPE   PORTS     ENDPOINTS    AGE\nbasket-hjrqh   IPv4          6379      10.244.3.7   2m9s\nkubernetes     IPv4          6443      172.23.0.4   6m14s\nprices-55xcf   IPv4          <unset>   <unset>      37s\n```\n\n`<unset>` means: no address. Now you compare two texts, the selector and the labels:\n\n```text\n$ kubectl get service prices -o jsonpath='{.spec.selector}'\n{\"app\":\"price\"}\n$ kubectl get pods --show-labels -l app=prices\nNAME                      READY   STATUS    RESTARTS   AGE   LABELS\nprices-7b58554d9f-jnc4s   1/1     Running   0          14s   app=prices,...\n```\n\nAn empty list has one more normal cause: a Deployment with zero copies. We tried this too, and the caller got the same `Connection refused`.\n\nThere is a third case, and it is harder to see. The list has addresses, but all Pods say no to their readiness check. Then `kubectl get endpointslices` looks full, and `kubectl describe service` shows no address. The next step is the Pods, not the Service.\n\nAsk always from the place of the caller, so from a Pod in the same namespace. A call from your laptop cannot reach a ClusterIP, and its error tells you nothing about the Service.",
+   "try": {
+    "title": "Take one letter away",
+    "minutes": 5,
+    "steps": [
+     "Run the first two lines of the box. The page has no price again.",
+     "Run the third line, and read the reason in the log.",
+     "Run the next two lines. Compare the empty list with the labels of the Pods.",
+     "Run the last two lines. They send the correct file and show the list."
+    ],
+    "expect": "The log says `Connection refused`. The list of `prices` shows `<unset>`, and after the correct file, it has two addresses.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl apply -f prices-service-wrong.yaml\nkubectl exec deployment/bookshop -- python book.py\nkubectl logs -l app=bookshop --tail=2\nkubectl get endpointslices\nkubectl get pods -l app=prices --show-labels\nkubectl apply -f prices-service.yaml\nkubectl get endpointslices -l kubernetes.io/service-name=prices"
+    }
+   },
+   "no_figure": "Errors and their places are a table.",
+   "q": "The Service is there, but nobody answers. Where do you look?",
+   "next": "The name helps each app in the cluster. Who may use it?",
+   "refs": [
+    {
+     "title": "Kubernetes: find the fault in a Service",
+     "url": "https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Who may call",
+   "steps": [
+    19,
+    20
+   ],
+   "still": "20.96",
+   "body": "Close the door of the price service with one file. It has three questions: whose door, who can come in, and on which port.\n\n```yaml prices-callers.yaml:14\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: prices-callers\nspec:\n  podSelector:\n    matchLabels:\n      app: prices\n  policyTypes: [Ingress]\n  ingress:\n    - from:\n        - podSelector:\n            matchLabels:\n              app: bookshop\n      ports:\n        - port: 8000\n```\n\n- Lines 6 to 8: the policy is for the Pods with `app: prices`.\n- Line 9: it is about incoming calls. Outgoing calls stay as they are.\n- Lines 10 to 16: the allowed callers and the port.\n\nThe port is the port of the Pod, 8000. We tried it with 80, the port of the Service, and then the shop too got `timed out`.\n\nThese rules decide who can come in:\n\n- A Pod with no policy is open for all.\n- As soon as one policy names a Pod, only the allowed callers can reach it.\n- Policies only add callers. No policy can say \"never this one\".\n- Calls from the node of the Pod are always allowed. So the readiness checks of the kubelet go on.\n\nTwo limits are important. First, the network of the cluster must support policies. If it does not, the policy does nothing, and you get no error. kind supports them, and the box proves it. Second, the policy believes a label. We started the stranger again with the label `app=bookshop`, and it got the price:\n\n```text\n$ kubectl run stranger --image=bookshop:1.3 --labels=app=bookshop \\\n    --rm -i --restart=Never --quiet -- python calls.py\n22 euros\n```\n\nSo a policy is only as good as the rule who can start Pods in your cluster. [Istio: who may call whom](#d59) goes on from here, with an identity that a label cannot copy.",
+   "try": {
+    "title": "Close the door",
+    "minutes": 6,
+    "steps": [
+     "Run the first line of the box. A stranger asks for the price.",
+     "Run the second line, and count to five.",
+     "Run the third line. The stranger asks again, and it waits for three seconds.",
+     "Run the last line. The shop asks."
+    ],
+    "expect": "The stranger first gets `22 euros`, and then `no answer from prices: timed out`. The shop still gets `Cookbook: 22 euros`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl run stranger --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py\nkubectl apply -f prices-callers.yaml\nkubectl run stranger --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py\nkubectl exec deployment/bookshop -- python book.py"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. Here is the complete file.",
+   "q": "The name helps each app in the cluster. Who may use it?",
+   "next": "When do you need which type of Service?",
+   "refs": [
+    {
+     "title": "Kubernetes: network policies",
+     "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When you need it, dos and don’ts",
+   "steps": [
+    21,
+    23
+   ],
+   "still": "22.96",
+   "body": "Choose the smallest type that does the job. You write it as `type` below `spec`, and with no line it is ClusterIP.\n\n| Type | Who can call | Our cluster on a laptop |\n|---|---|---|\n| ClusterIP | Pods in the cluster | 22 euros from the shop |\n| NodePort | Each one who reaches a node, on a port from 30000 to 32767 | 22 euros on all three nodes |\n| LoadBalancer | The internet, through your cloud | `EXTERNAL-IP` stays `<pending>` |\n\nThe third line is not a fault: kind has no cloud that can give an address. In a cloud, each LoadBalancer costs money. So most teams put one door in front of many ClusterIP Services: [One door for all apps](#d44).\n\nFor one short look from your laptop, you need none of these types: `kubectl port-forward service/prices 8080:80`. But this command takes one Pod and stays there. Our six calls all got their answer from the same copy, so it is no test of the choice.\n\nDo this:\n\n- Write the name of the Service into the settings. Add the namespace when the caller is in another one.\n- Read the list of a new Service one time, before the first caller uses it.\n- Give each app a label of its own.\n- Delete a Pod in the test cluster, and look at the caller.\n\nDo not do this:\n\n- Do not copy an address from `kubectl get pods -o wide` into a file.\n- Do not write a ClusterIP into a file. A new Service gets a new one.\n- Do not think that a namespace closes a door. With no policy, a Pod in `test` can call `prices.default`.\n\nTwo containers on one computer do not need Kubernetes for this. The network of Docker Compose gives them names too: [One file starts the app](#d21).",
+   "try": {
+    "title": "Read the Services of a cluster",
+    "minutes": 3,
+    "steps": [
+     "Run the first line of the box, and read the name of the cluster.",
+     "Run the second line. Look for types that are open to the outside.",
+     "Run the third line. Which namespaces have a policy?"
+    ],
+    "expect": "Four Services, all with the type ClusterIP: `basket`, `kubernetes`, `prices` and `kube-dns`. One policy: `prices-callers`. In a cluster at work, each NodePort and each LoadBalancer in the list needs a reason.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl config current-context\nkubectl get services -A\nkubectl get networkpolicies -A"
+    }
+   },
+   "no_figure": "The types are a table, and two lists of rules have no relation to draw.",
+   "q": "When do you need which type of Service?",
+   "next": "The name `prices` now stands in the Deployment file, and so do all other settings. How do you change a setting without a change of this file? The lesson [Settings: ConfigMap and Secret](#d42) shows it.",
+   "refs": [
+    {
+     "title": "Kubernetes: types of a Service",
+     "url": "https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 2,
+ "analogy": "The film compares a Service with the one number of a taxi company. The drivers change each shift, but the number in your phone stays the same. This picture stops at one place. At the company, a person answers and chooses a driver. A Service has nobody in the middle: rules on each node send the connection to a Pod.",
+ "in_your_world": "You see this fault after an update of the cluster. A call worked for weeks, and now it ends with `timed out`, without a new version. Search the settings of your team for `10.`, `172.` and `192.168.`. In a review of a Service, put the selector and the labels of the Pod template side by side, and compare them letter by letter.",
+ "mistake": "The usual mistake is to read `kubectl get service`, to see a name and an address, and to think that all is well. This output looks the same when no Pod is behind the Service. The proof is one step further: `kubectl get endpointslices`. No address means a wrong label or no Pods.",
+ "compare": {
+  "title": "Which address or name do you write into a setting?",
+  "head": [
+   "Question",
+   "Address of a Pod",
+   "ClusterIP",
+   "Name of the Service"
+  ],
+  "rows": [
+   [
+    "A new Pod comes",
+    "Wrong at once",
+    "Still right",
+    "Still right"
+   ],
+   [
+    "The Service is made new",
+    "No change",
+    "Wrong",
+    "Still right"
+   ],
+   [
+    "Another cluster",
+    "Wrong",
+    "Wrong",
+    "Still right"
+   ],
+   [
+    "More than one copy",
+    "One copy does all the work",
+    "All copies",
+    "All copies"
+   ],
+   [
+    "Use it for",
+    "A short test of one Pod",
+    "A test without DNS",
+    "Each setting"
+   ]
+  ],
+  "note": "The basket of the shop had the third way from the start. So only the price was gone on this morning."
+ },
+ "worked": {
+  "title": "The list is full, but nobody answers",
+  "steps": [
+   {
+    "say": "After a change in the Service, the shop has no price. The cluster has no NetworkPolicy yet. You ask from the place of the caller.",
+    "code": "$ kubectl exec deployment/bookshop -- python calls.py\nno answer from prices: [Errno 111] Connection refused",
+    "lang": "text"
+   },
+   {
+    "say": "The name was found, so DNS is good. `refused` means: an empty list, or a wrong port. Look at the list.",
+    "code": "$ kubectl get endpointslices -l kubernetes.io/service-name=prices\nNAME           ADDRESSTYPE   PORTS   ENDPOINTS               AGE\nprices-xnqpl   IPv4          8080    10.244.2.9,10.244.1.9   2m14s",
+    "lang": "text"
+   },
+   {
+    "say": "Two addresses are there, so the label is right. But read the column `PORTS`: 8080. Now ask one Pod directly, at its address and at the port of the app.",
+    "code": "$ kubectl exec deployment/bookshop -- python calls.py 1 10.244.1.9:8000\n22 euros",
+    "lang": "text"
+   },
+   {
+    "say": "The Pod answers on 8000, so the app is good. The fault is between the Service and the Pod: `targetPort` says 8080."
+   },
+   {
+    "say": "Write 8000 into the file, send it, and ask by name again.",
+    "code": "$ kubectl apply -f prices-service.yaml\nservice/prices configured\n$ kubectl exec deployment/bookshop -- python calls.py\n22 euros",
+    "lang": "text"
+   },
+   {
+    "say": "You went from the caller to the Pod: name, list, port, app. This order works for each Service."
+   }
+  ]
+ },
+ "lab": {
+  "title": "Three faults on one way",
+  "minutes": 20,
+  "files": [
+   "labs/bookshop-shop/task-search.yaml"
+  ],
+  "run": "kubectl apply -f task-search.yaml",
+  "steps": [
+   "Use the cluster of the boxes. Start the search service with the command above. Both copies run.",
+   "Ask from the shop: `kubectl exec deployment/bookshop -- python calls.py 1 search`. Write the error text into your notes.",
+   "Find the first fault and correct it in the file. Send the file, wait for five seconds, and ask again.",
+   "Go on until the shop gets `22 euros`. Write one line for each fault: the error text, the command that showed the cause, the change.",
+   "Remove the cluster: `kind delete cluster --name bookshop`."
+  ],
+  "hints": [
+   "Read the list of `search` first. Which two texts must be the same?",
+   "The app listens on port 8000. Which two ports in the file belong to the Pod?",
+   "`timed out` after you corrected the Service means that a closed door is in the way. Read the last object of the file."
+  ],
+  "done_when": "The command with `calls.py 1 search` prints `22 euros`, and your notes have three faults with their error texts."
+ },
+ "drill": {
+  "title": "Write a Service with no help",
+  "minutes": 5,
+  "prompt": "Close this page. Write the file of a Service `reviews`. Its Pods have the label `app: reviews` and listen on port 3000. The callers use port 80, and only apps in the cluster call it. Then compare your file with the answer.",
+  "answer": {
+   "lang": "yaml",
+   "src": "apiVersion: v1\nkind: Service\nmetadata:\n  name: reviews\nspec:\n  selector:\n    app: reviews\n  ports:\n    - port: 80\n      targetPort: 3000"
+  }
+ },
+ "recap": [
+  "A Pod address belongs to one Pod. The next Pod gets a new one.",
+  "A Service gives a group of Pods one name and one ClusterIP.",
+  "The selector is a question about labels, and the EndpointSlice is the answer.",
+  "kube-proxy writes the rules, and a rule takes one Pod for each new connection.",
+  "Another namespace needs the longer name: `prices.default`.",
+  "With no NetworkPolicy, each Pod in the cluster can call each other Pod."
+ ],
+ "quiz": [
+  {
+   "q": "`kubectl get service orders` shows a name and a ClusterIP, but each call is refused. What do you look at next?",
+   "options": [
+    "The log of CoreDNS",
+    "The rules on the nodes",
+    "The EndpointSlice of `orders`",
+    "The number of nodes"
+   ],
+   "answer": 2,
+   "why": "The Service looks normal also with no Pod behind it. The list shows if an address is there, and on which port."
+  },
+  {
+   "q": "The shop is in the namespace `web`. The Service `orders` is in the namespace `sales`, with port 80. What does the shop write?",
+   "options": [
+    "`http://orders.sales`",
+    "`http://orders`",
+    "`http://sales.orders`",
+    "`http://web.orders`"
+   ],
+   "answer": 0,
+   "why": "First the name of the Service, then its namespace. The short name works only in the same namespace."
+  },
+  {
+   "q": "A Service has `port: 80` and `targetPort: 8000`. A NetworkPolicy closes its Pods. Which port must the policy allow?",
+   "options": [
+    "80",
+    "Both",
+    "None, because the Service is open",
+    "8000"
+   ],
+   "answer": 3,
+   "why": "The policy stands at the Pod, and the Pod listens on 8000. We tried 80, and the shop got no answer."
+  },
+  {
+   "q": "A program opens one connection to a Service at its start and keeps it for hours. The Service has four Pods. Who gets the calls?",
+   "options": [
+    "All four Pods in turn",
+    "One Pod",
+    "The Pod with the least work",
+    "Two Pods"
+   ],
+   "answer": 1,
+   "why": "The rule chooses when a connection begins. All calls on this connection go to the same Pod."
+  },
+  {
+   "q": "One of three copies says `0/1`, and its container runs. What occurs with the calls to the Service?",
+   "from": "d40",
+   "options": [
+    "The two ready copies get them",
+    "One of three calls fails",
+    "Kubernetes starts the container again",
+    "All calls wait"
+   ],
+   "answer": 0,
+   "why": "A copy that is not ready stays in the list with a mark, and it gets no calls. The readiness check never starts a container again."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Service",
+   "plain": "An object that gives a group of Pods one fixed name and one fixed address."
+  },
+  {
+   "term": "Selector",
+   "plain": "The question of a Service: which Pods have this label?"
+  },
+  {
+   "term": "EndpointSlice",
+   "plain": "The list of the addresses of all Pods that fit, each one with the mark ready or not ready."
+  },
+  {
+   "term": "ClusterIP",
+   "plain": "The fixed address of a Service. It works only in the cluster, and no program listens there. It is also the name of the normal type."
+  },
+  {
+   "term": "kube-proxy",
+   "plain": "A helper on each node. It writes the rules that send a call from the ClusterIP to a Pod."
+  },
+  {
+   "term": "Cluster DNS",
+   "plain": "The DNS server in the cluster, normally CoreDNS. It makes the ClusterIP from the name of a Service."
+  },
+  {
+   "term": "targetPort",
+   "plain": "The port on which the app in the Pod listens. The port of the Service itself is `port`."
+  },
+  {
+   "term": "NetworkPolicy",
+   "plain": "A list of the allowed callers for a group of Pods."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "kubectl get pods -l app=prices -o wide",
+   "what": "Show the Pods with their addresses and nodes."
+  },
+  {
+   "cmd": "kubectl get service prices",
+   "what": "Show the type, the ClusterIP and the port. It does not show if a Pod is behind it."
+  },
+  {
+   "cmd": "kubectl get endpointslices -l kubernetes.io/service-name=prices",
+   "what": "Show the addresses of all Pods that fit, also of those that are not ready."
+  },
+  {
+   "cmd": "kubectl describe service prices",
+   "what": "Show the selector, and only the ready addresses."
+  },
+  {
+   "cmd": "kubectl get pods --show-labels",
+   "what": "Show the labels, to compare them with the selector."
+  },
+  {
+   "cmd": "kubectl run stranger --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py",
+   "what": "Start a Pod for one call, and delete it after that."
+  },
+  {
+   "cmd": "kubectl port-forward service/prices 8080:80",
+   "what": "Open the Service on your laptop for a short look. It takes one Pod."
+  },
+  {
+   "cmd": "kubectl describe networkpolicy prices-callers",
+   "what": "Show in words who can call, and on which port."
+  },
+  {
+   "cmd": "kubectl drain bookshop-worker --ignore-daemonsets",
+   "what": "Take all apps away from a node, as before an update."
+  },
+  {
+   "cmd": "kubectl uncordon bookshop-worker",
+   "what": "Allow new Pods on this node again."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate says: \"Our price service runs on two Pods with fixed addresses, so we do not need a Service.\" What do you answer? Explain it with the bookshop.",
+  "answer": "A Pod address is not fixed. It belongs to one Pod, and the next Pod gets a new one. In the bookshop, the address was right for three weeks. Then a server got an update, a new Pod came, and the shop had no price, although all Pods were healthy. A Service gives the Pods one name that stays. It finds them by their label, keeps a list of their addresses, and sends each connection to a ready one. The shop writes only the name `prices`."
+ },
+ "interview": [
+  {
+   "q": "What happens when a Pod calls a Service by its name?",
+   "a": "The Pod asks the cluster DNS for the name and gets the ClusterIP. It opens a connection to this address. No program listens there. On the node, rules from kube-proxy take one address from the EndpointSlice and send the connection to this Pod, at the targetPort. The answer comes back the same way. The choice is for the connection, not for each call."
+  },
+  {
+   "q": "A Service does not answer. How do you find the cause?",
+   "a": "I start at the caller and read the error. If the name is not found, I look at the name and the namespace. If the connection is refused, I read the EndpointSlice. No address means a wrong label or no Pods. A wrong port there means a wrong targetPort. If it times out, I look for a NetworkPolicy or an old address."
+  },
+  {
+   "q": "What is the difference between ClusterIP, NodePort and LoadBalancer?",
+   "a": "ClusterIP is for calls in the cluster. NodePort also opens one port on each node, from 30000 to 32767. LoadBalancer also asks the cloud for an address outside. Each one has all of the type before it. For many web apps, I use ClusterIP and one common door in front of them."
+  },
+  {
+   "q": "Are Pods in different namespaces separated from each other?",
+   "a": "Not in the network. A namespace separates names and rights, but each Pod can call each other Pod. I need a NetworkPolicy for a border. And the network of the cluster must support it, so I test it with a Pod that must get no answer."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "Why does Kubernetes need an address that nobody has? Why does the name not give the addresses of the Pods directly?\n\nIt can do this. That is called a Service with no ClusterIP, or a headless Service: `clusterIP: None`. We made one with the name `prices-list` for the same Pods:\n\n```text\n$ kubectl exec deployment/bookshop -- python -c \\\n    \"import socket; print(socket.gethostbyname_ex('prices-list'))\"\n('prices-list.default...', [], ['10.244.2.2', '10.244.1.5'])\n```\n\nThe DNS gives both addresses, and the caller must choose. A database with some copies needs this, because its client must know which copy it calls.\n\nFor normal apps, it has a problem that you know from [Names, addresses and ports](#d10): programs keep an old answer. Some ask only one time, at their start. Then they call an address that is gone, and you are back at the morning of Sam. The ClusterIP does not change, so an old answer is still right.\n\nA second question: what do you do when one caller must always come back to the same Pod? Write `sessionAffinity: ClientIP` into the Service. We did not test this here. It is better when the app keeps its data in a database, because then each copy can answer.\n\nAnd a third one: where do the rules stand? In our cluster, kube-proxy uses iptables, a part of Linux. nftables is the newer way. The documentation says that a later version of Kubernetes will take it as the normal way. For your files, nothing changes."
+ },
+ "sources": [
+  {
+   "title": "Kubernetes: Service",
+   "url": "https://kubernetes.io/docs/concepts/services-networking/service/"
+  },
+  {
+   "title": "Kubernetes: EndpointSlices",
+   "url": "https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/"
+  },
+  {
+   "title": "Kubernetes: DNS for Services and Pods",
+   "url": "https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/"
+  },
+  {
+   "title": "Kubernetes: virtual IPs and kube-proxy",
+   "url": "https://kubernetes.io/docs/reference/networking/virtual-ips/"
+  },
+  {
+   "title": "Kubernetes: network policies",
+   "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. Sam is at the left with his laptop. The API server is in the middle, and the Service prices with its list of addresses is at the right. Below are two servers: one with the shop, one with the price service. In one step, the cluster DNS stands at the back.",
+  "legend": [
+   [
+    "a command",
+    "req"
+   ],
+   [
+    "the file",
+    "mine"
+   ],
+   [
+    "an order",
+    "msg"
+   ],
+   [
+    "an answer",
+    "back"
+   ],
+   [
+    "a copy goes",
+    "kill"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -275,
+    -136,
+    550,
+    344
+   ],
+   "phone": [
+    -207,
+    -170,
+    414,
+    376
+   ]
+  },
+  "slots": {
+   "sam": {
+    "wide": [
+     -210,
+     20
+    ],
+    "phone": [
+     -140,
+     27
+    ]
+   },
+   "post": {
+    "wide": [
+     0,
+     101
+    ],
+    "phone": [
+     0,
+     101
+    ]
+   },
+   "svc": {
+    "wide": [
+     210,
+     32
+    ],
+    "phone": [
+     140,
+     39
+    ]
+   },
+   "n1": {
+    "wide": [
+     -140,
+     180
+    ],
+    "phone": [
+     -126,
+     175
+    ]
+   },
+   "n2": {
+    "wide": [
+     140,
+     180
+    ],
+    "phone": [
+     126,
+     175
+    ]
+   }
+  },
+  "things": {
+   "post": {
+    "kind": "CommandPost",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "API server",
+    "opts": {
+     "on": "api"
+    }
+   },
+   "pl": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -2
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "pc": {
+    "kind": "LinkPoint",
+    "at": [
+     -2,
+     0
+    ],
+    "phone": [
+     -2,
+     0
+    ]
+   },
+   "pd": {
+    "kind": "LinkPoint",
+    "at": [
+     2,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "p1": {
+    "kind": "LinkPoint",
+    "at": [
+     1,
+     0
+    ],
+    "phone": [
+     1,
+     0
+    ]
+   },
+   "p2": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -1
+    ],
+    "phone": [
+     0,
+     -1
+    ]
+   },
+   "sam": {
+    "kind": "Person",
+    "at": [
+     -13,
+     -2
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Sam",
+    "opts": {
+     "role": "engineer",
+     "cut": "short",
+     "hair": "#4A3325",
+     "shirt": "#6F8F6B",
+     "wears": "jumper",
+     "skin": "light",
+     "face": "right",
+     "hold": "laptop",
+     "beard": true
+    }
+   },
+   "dns": {
+    "kind": "Server",
+    "at": [
+     -2,
+     10
+    ],
+    "phone": [
+     -10,
+     7
+    ],
+    "name": "DNS",
+    "tag": "over",
+    "opts": {
+     "units": 1,
+     "a": 34,
+     "mat": "purple"
+    }
+   },
+   "svc": {
+    "kind": "Form",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "Service",
+    "opts": {
+     "scale": 1.35,
+     "rows": [
+      {},
+      {}
+     ]
+    }
+   },
+   "conf": {
+    "kind": "Form",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "Setting",
+    "opts": {
+     "scale": 1.35,
+     "rows": [
+      {
+       "label": "10.244.1.3"
+      },
+      {}
+     ]
+    }
+   },
+   "n1": {
+    "kind": "ClusterNode",
+    "at": [
+     1,
+     -11
+    ],
+    "phone": [
+     1,
+     -10
+    ],
+    "name": "web-1: shop"
+   },
+   "n2": {
+    "kind": "ClusterNode",
+    "at": [
+     11,
+     -1
+    ],
+    "phone": [
+     10,
+     -1
+    ],
+    "name": "web-2: prices"
+   }
+  },
+  "links": {
+   "sam": [
+    "sam",
+    "pl",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "svc": [
+    "pd",
+    "svc",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "n1": [
+    "p1",
+    "n1",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "n2": [
+    "p2",
+    "n2",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "The address is gone",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "p1",
+     "p2",
+     "sam",
+     "n1",
+     "n2",
+     "conf"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on",
+       "on",
+       "on"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [
+       "new",
+       "new"
+      ],
+      "kubelet": true
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "The shop calls the price service at the address 10.244.1.3.",
+      "voice": "The shop calls the price service at the address of one Pod.",
+      "mark": [
+       "n1"
+      ],
+      "notes": [
+       [
+        "n1",
+        "calls 10.244.1.3",
+        "sand"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "svc": "hide",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "In the night, a server gets an update, and this Pod goes away.",
+      "mark": [
+       "n2"
+      ],
+      "move": [
+       [
+        "n2",
+        "kill"
+       ]
+      ],
+      "notes": [
+       [
+        "n2",
+        "the Pod 10.244.1.3 is gone",
+        "danger"
+       ]
+      ],
+      "set": {
+       "n2": {
+        "pods": [
+         "new",
+         "lost"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "svc": "hide",
+       "n1": "dashed",
+       "n2": "solid"
+      }
+     },
+     {
+      "say": "Kubernetes starts a new Pod, and the new Pod has a new address.",
+      "mark": [
+       "n2"
+      ],
+      "move": [
+       [
+        "n2",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "n2",
+        "a new Pod: 10.244.3.6",
+        "mint"
+       ]
+      ],
+      "set": {
+       "n2": {
+        "pods": [
+         "new",
+         "new"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "svc": "hide",
+       "n1": "dashed",
+       "n2": "solid"
+      }
+     },
+     {
+      "say": "But the setting of the shop is still the old one: no price.",
+      "mark": [
+       "n1",
+       "conf"
+      ],
+      "notes": [
+       [
+        "n1",
+        "timed out: no price",
+        "danger"
+       ],
+       [
+        "svc",
+        "10.244.1.3",
+        "danger"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "svc": "hide",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "All Pods are healthy, and one setting has an old address."
+    ],
+    "part": 0
+   },
+   {
+    "title": "The Service and its list",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "svc",
+     "n1",
+     "n2"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on",
+       "on",
+       "on"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [
+       "new",
+       "new"
+      ],
+      "kubelet": true
+     },
+     "svc": {
+      "rows": [
+       {},
+       {}
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Sam sends a Service with the name prices.",
+      "mark": [
+       "sam"
+      ],
+      "move": [
+       [
+        "sam",
+        "mine"
+       ],
+       [
+        "svc",
+        "mine",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "prices-service.yaml",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "solid",
+       "svc": "solid",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Its selector asks for all Pods with the label app: prices.",
+      "voice": "Its selector asks for all Pods with the label app, prices.",
+      "mark": [
+       "svc",
+       "n2"
+      ],
+      "notes": [
+       [
+        "svc",
+        "app: prices?",
+        "violet"
+       ],
+       [
+        "n2",
+        "2 Pods fit",
+        "mint"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "svc": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "A controller writes their addresses into the EndpointSlice.",
+      "voice": "A controller writes their addresses into the endpoint slice.",
+      "mark": [
+       "svc"
+      ],
+      "move": [
+       [
+        "n2",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "svc",
+        "msg",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "svc",
+        "2 addresses",
+        "mint"
+       ]
+      ],
+      "set": {
+       "svc": {
+        "rows": [
+         {
+          "label": "3.6 ready"
+         },
+         {
+          "label": "3.2 ready"
+         }
+        ]
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "svc": "solid",
+       "n1": "dashed",
+       "n2": "solid"
+      }
+     },
+     {
+      "say": "One Pod is not ready. Its address stays, but it gets no calls.",
+      "mark": [
+       "svc"
+      ],
+      "notes": [
+       [
+        "svc",
+        "1 of 2 is ready",
+        "sand"
+       ],
+       [
+        "n2",
+        "1 is not ready",
+        "sand"
+       ]
+      ],
+      "set": {
+       "svc": {
+        "rows": [
+         {
+          "label": "3.6 not ready"
+         },
+         {
+          "label": "3.2 ready"
+         }
+        ]
+       },
+       "n2": {
+        "pods": [
+         "plan",
+         "new"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "svc": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "You write a question about labels. The cluster writes the list."
+    ],
+    "part": 1
+   },
+   {
+    "title": "The way of one call",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "svc",
+     "n1",
+     "n2",
+     "dns"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on",
+       "on",
+       "on"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [
+       "new",
+       "new"
+      ],
+      "kubelet": true
+     },
+     "svc": {
+      "rows": [
+       {
+        "label": "3.6 ready"
+       },
+       {
+        "label": "3.2 ready"
+       }
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "The shop asks the cluster DNS for the name prices.",
+      "voice": "The shop asks the cluster D N S for the name prices.",
+      "mark": [
+       "n1",
+       "dns"
+      ],
+      "notes": [
+       [
+        "n1",
+        "prices?",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "svc": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "The answer is the ClusterIP, the fixed address of the Service.",
+      "voice": "The answer is the cluster I P, the fixed address of the Service.",
+      "mark": [
+       "dns"
+      ],
+      "notes": [
+       [
+        "n1",
+        "10.96.192.174",
+        "mint"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "svc": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "On each server, kube-proxy wrote rules for this address.",
+      "voice": "On each server, cube proxy wrote rules for this address.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "move": [
+       [
+        "n1",
+        "msg"
+       ],
+       [
+        "n2",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "n1",
+        "rules",
+        "sand"
+       ],
+       [
+        "n2",
+        "rules",
+        "sand"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "svc": "dashed",
+       "n1": "solid",
+       "n2": "solid"
+      }
+     },
+     {
+      "say": "A rule takes one Pod, and the call goes directly to it.",
+      "mark": [
+       "n2"
+      ],
+      "notes": [
+       [
+        "n1",
+        "call to port 80",
+        "violet"
+       ],
+       [
+        "n2",
+        "a Pod answers on 8000",
+        "mint"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "svc": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "Name, choose, answer. No program stands in the middle."
+    ],
+    "part": 2
+   },
+   {
+    "title": "New Pods, same name",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "svc",
+     "n1",
+     "n2"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on",
+       "on",
+       "on"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [
+       "new",
+       "new"
+      ],
+      "kubelet": true
+     },
+     "svc": {
+      "rows": [
+       {
+        "label": "3.6 ready"
+       },
+       {
+        "label": "3.2 ready"
+       }
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Sam writes the name into the settings, and the shop has its price.",
+      "mark": [
+       "sam",
+       "n1"
+      ],
+      "move": [
+       [
+        "sam",
+        "mine"
+       ],
+       [
+        "n1",
+        "msg",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "http://prices",
+        "violet"
+       ],
+       [
+        "n1",
+        "22 euros",
+        "mint"
+       ]
+      ],
+      "links": {
+       "sam": "solid",
+       "svc": "dashed",
+       "n1": "solid",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Then he deletes both Pods of the price service, as a test.",
+      "mark": [
+       "n2"
+      ],
+      "move": [
+       [
+        "sam",
+        "req"
+       ],
+       [
+        "n2",
+        "kill",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "delete pod",
+        "violet"
+       ],
+       [
+        "n2",
+        "both go away",
+        "danger"
+       ]
+      ],
+      "set": {
+       "n2": {
+        "pods": [
+         "lost",
+         "lost"
+        ],
+        "kubelet": true
+       },
+       "svc": {
+        "rows": [
+         {
+          "label": "3.6 not ready"
+         },
+         {
+          "label": "3.2 not ready"
+         }
+        ]
+       }
+      },
+      "links": {
+       "sam": "solid",
+       "svc": "dashed",
+       "n1": "dashed",
+       "n2": "solid"
+      }
+     },
+     {
+      "say": "Two new Pods come, and their addresses come into the list.",
+      "mark": [
+       "n2",
+       "svc"
+      ],
+      "move": [
+       [
+        "n2",
+        "msg"
+       ],
+       [
+        "svc",
+        "msg",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "n2",
+        "2 new Pods",
+        "mint"
+       ],
+       [
+        "svc",
+        "2 new addresses",
+        "mint"
+       ]
+      ],
+      "set": {
+       "n2": {
+        "pods": [
+         "new",
+         "new"
+        ],
+        "kubelet": true
+       },
+       "svc": {
+        "rows": [
+         {
+          "label": "1.7 ready"
+         },
+         {
+          "label": "3.9 ready"
+         }
+        ]
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "svc": "solid",
+       "n1": "dashed",
+       "n2": "solid"
+      }
+     },
+     {
+      "say": "The shop calls the same name, and it still gets its price.",
+      "mark": [
+       "n1"
+      ],
+      "notes": [
+       [
+        "n1",
+        "still 22 euros",
+        "mint"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "svc": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Delete the Pods one time as a test. The caller must not see it."
+    ],
+    "part": 3
+   },
+   {
+    "title": "One wrong letter, an empty list",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "svc",
+     "n1",
+     "n2"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on",
+       "on",
+       "on"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [
+       "new",
+       "new"
+      ],
+      "kubelet": true
+     },
+     "svc": {
+      "rows": [
+       {
+        "label": "1.7 ready"
+       },
+       {
+        "label": "3.9 ready"
+       }
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Sam sends the Service with a wrong label: price, not prices.",
+      "mark": [
+       "sam"
+      ],
+      "move": [
+       [
+        "sam",
+        "mine"
+       ],
+       [
+        "svc",
+        "mine",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "app: price",
+        "danger"
+       ]
+      ],
+      "links": {
+       "sam": "solid",
+       "svc": "solid",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Kubernetes accepts it, because a label can be any word.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "sam",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "configured",
+        "sand"
+       ]
+      ],
+      "links": {
+       "sam": "solid",
+       "svc": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "No Pod has this label, so the list is empty.",
+      "mark": [
+       "svc"
+      ],
+      "notes": [
+       [
+        "svc",
+        "no address",
+        "danger"
+       ]
+      ],
+      "set": {
+       "svc": {
+        "rows": [
+         {},
+         {}
+        ]
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "svc": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "The Pods are healthy, but each call is refused.",
+      "mark": [
+       "n1"
+      ],
+      "notes": [
+       [
+        "n1",
+        "refused: no price",
+        "danger"
+       ],
+       [
+        "n2",
+        "2 healthy Pods",
+        "mint"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "svc": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "When a Service does not answer, read its EndpointSlice first."
+    ],
+    "part": 4
+   },
+   {
+    "title": "Only the shop can call",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "svc",
+     "n1",
+     "n2"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on",
+       "on",
+       "on"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [
+       "new",
+       "new"
+      ],
+      "kubelet": true
+     },
+     "svc": {
+      "rows": [
+       {
+        "label": "1.7 ready"
+       },
+       {
+        "label": "3.9 ready"
+       }
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "A test Pod asks for the price, and it gets an answer.",
+      "mark": [
+       "n1"
+      ],
+      "notes": [
+       [
+        "n1",
+        "stranger: 22 euros",
+        "sand"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "svc": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Sam sends a NetworkPolicy with one allowed caller: the shop.",
+      "voice": "Sam sends a network policy with one allowed caller, the shop.",
+      "mark": [
+       "sam"
+      ],
+      "move": [
+       [
+        "sam",
+        "mine"
+       ],
+       [
+        "n2",
+        "msg",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "prices-callers.yaml",
+        "violet"
+       ],
+       [
+        "n2",
+        "only app: bookshop",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "solid",
+       "svc": "dashed",
+       "n1": "dashed",
+       "n2": "solid"
+      }
+     },
+     {
+      "say": "The test Pod asks again, and nobody answers.",
+      "mark": [
+       "n2"
+      ],
+      "notes": [
+       [
+        "n1",
+        "stranger: timed out",
+        "danger"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "svc": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "The shop has the allowed label, so it gets its price.",
+      "mark": [
+       "n1"
+      ],
+      "notes": [
+       [
+        "n1",
+        "shop: 22 euros",
+        "mint"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "svc": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "With no policy, each Pod can call each other Pod."
+    ],
+    "part": 5
+   },
+   {
+    "title": "When you need it",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "svc",
+     "n1",
+     "n2"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on",
+       "on",
+       "on"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [
+       "new",
+       "new"
+      ],
+      "kubelet": true
+     },
+     "svc": {
+      "rows": [
+       {
+        "label": "1.7 ready"
+       },
+       {
+        "label": "3.9 ready"
+       }
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Only apps in the cluster call prices, so ClusterIP is enough.",
+      "voice": "Only apps in the cluster call prices, so cluster I P is enough.",
+      "mark": [
+       "svc"
+      ],
+      "notes": [
+       [
+        "svc",
+        "ClusterIP",
+        "mint"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "svc": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "NodePort opens one port on each server, for a short test.",
+      "voice": "Node port opens one port on each server, for a short test.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "move": [
+       [
+        "n1",
+        "msg"
+       ],
+       [
+        "n2",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "n1",
+        "port 30000 to 32767",
+        "sand"
+       ],
+       [
+        "n2",
+        "the same port",
+        "sand"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "svc": "dashed",
+       "n1": "solid",
+       "n2": "solid"
+      }
+     },
+     {
+      "say": "LoadBalancer asks your cloud for an address on the internet.",
+      "voice": "Load balancer asks your cloud for an address on the internet.",
+      "mark": [
+       "svc"
+      ],
+      "notes": [
+       [
+        "svc",
+        "LoadBalancer",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "svc": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "In all three types, the callers know a name and no Pod.",
+      "mark": [
+       "svc"
+      ],
+      "notes": [
+       [
+        "svc",
+        "one name: prices",
+        "mint"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "svc": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "next",
+     "Your turn",
+     "Search your settings for an address that begins with 10."
+    ],
+    "part": 6
+   }
+  ]
+ }
+}

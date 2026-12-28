@@ -1,0 +1,295 @@
+sha256:14a4f2a69cb82c045ed678cb73eb4018147e95f07530ac91f8769a34c452dd71
+sha256:6ebca0b4c6fc5d883b77c8c2eefe93ac25c94b04ebe4993fcd506c4cd2f8d6db
+Creating cluster "bookshop" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦 📦 📦   ...
+ ✓ Preparing nodes 📦 📦 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Joining worker nodes 🚜  ...
+ ✓ Joining worker nodes 🚜
+Set kubectl context to "kind-bookshop"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-bookshop
+
+Have a nice day! 👋
+node/dfz-d41-bookshop-control-plane condition met
+node/dfz-d41-bookshop-worker condition met
+node/dfz-d41-bookshop-worker2 condition met
+Image: "bookshop:1.3" with ID "sha256:6ebca0b4c6fc5d883b77c8c2eefe93ac25c94b04ebe4993fcd506c4cd2f8d6db" not yet present on node "bookshop-worker2", loading...
+Image: "bookshop:1.3" with ID "sha256:6ebca0b4c6fc5d883b77c8c2eefe93ac25c94b04ebe4993fcd506c4cd2f8d6db" not yet present on node "bookshop-worker", loading...
+Image: "bookshop:1.3" with ID "sha256:6ebca0b4c6fc5d883b77c8c2eefe93ac25c94b04ebe4993fcd506c4cd2f8d6db" not yet present on node "bookshop-control-plane", loading...
+Image: "prices:1.0" with ID "sha256:14a4f2a69cb82c045ed678cb73eb4018147e95f07530ac91f8769a34c452dd71" not yet present on node "bookshop-worker2", loading...
+Image: "prices:1.0" with ID "sha256:14a4f2a69cb82c045ed678cb73eb4018147e95f07530ac91f8769a34c452dd71" not yet present on node "bookshop-worker", loading...
+Image: "prices:1.0" with ID "sha256:14a4f2a69cb82c045ed678cb73eb4018147e95f07530ac91f8769a34c452dd71" not yet present on node "bookshop-control-plane", loading...
+Image: "redis:8.10.3" with ID "sha256:ca89a71da5a9497562c66dc3f8c6f240225282de9d56e8a332992500bebbc49d" not yet present on node "bookshop-worker2", loading...
+Image: "redis:8.10.3" with ID "sha256:ca89a71da5a9497562c66dc3f8c6f240225282de9d56e8a332992500bebbc49d" not yet present on node "bookshop-worker", loading...
+Image: "redis:8.10.3" with ID "sha256:ca89a71da5a9497562c66dc3f8c6f240225282de9d56e8a332992500bebbc49d" not yet present on node "bookshop-control-plane", loading...
+Mon Dec 28 00:48:02 MST 2026
+deployment.apps/basket created
+service/basket created
+deployment.apps/prices created
+service/prices created
+deployment.apps/bookshop created
+Waiting for deployment "prices" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "prices" rollout to finish: 1 of 2 updated replicas are available...
+deployment "prices" successfully rolled out
+Waiting for deployment "bookshop" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 2 of 3 updated replicas are available...
+deployment "bookshop" successfully rolled out
+## the rules on a node
+    mode: iptables
+$ kubectl get endpointslices -l kubernetes.io/service-name=prices
+NAME           ADDRESSTYPE   PORTS   ENDPOINTS               AGE
+prices-dzw4f   IPv4          8000    10.244.1.3,10.244.2.2   10s
+[exit 0]
+$ kubectl get service prices
+NAME     TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE
+prices   ClusterIP   10.96.6.102   <none>        80/TCP    10s
+[exit 0]
+worker:
+-A KUBE-SEP-R5CHIXMLKDX2ZGOG -s 10.244.1.3/32 -m comment --comment "default/prices" -j KUBE-MARK-MASQ
+-A KUBE-SEP-R5CHIXMLKDX2ZGOG -p tcp -m comment --comment "default/prices" -m tcp -j DNAT --to-destination 10.244.1.3:8000
+-A KUBE-SEP-SO3B7A5GUXB3HUNC -s 10.244.2.2/32 -m comment --comment "default/prices" -j KUBE-MARK-MASQ
+-A KUBE-SEP-SO3B7A5GUXB3HUNC -p tcp -m comment --comment "default/prices" -m tcp -j DNAT --to-destination 10.244.2.2:8000
+-A KUBE-SERVICES -d 10.96.6.102/32 -p tcp -m comment --comment "default/prices cluster IP" -m tcp --dport 80 -j KUBE-SVC-6NBURGKAEXG46JWF
+-A KUBE-SVC-6NBURGKAEXG46JWF ! -s 10.244.0.0/16 -d 10.96.6.102/32 -p tcp -m comment --comment "default/prices cluster IP" -m tcp --dport 80 -j KUBE-MARK-MASQ
+-A KUBE-SVC-6NBURGKAEXG46JWF -m comment --comment "default/prices -> 10.244.1.3:8000" -m statistic --mode random --probability 0.50000000000 -j KUBE-SEP-R5CHIXMLKDX2ZGOG
+-A KUBE-SVC-6NBURGKAEXG46JWF -m comment --comment "default/prices -> 10.244.2.2:8000" -j KUBE-SEP-SO3B7A5GUXB3HUNC
+0
+control-plane:
+-A KUBE-SEP-R5CHIXMLKDX2ZGOG -s 10.244.1.3/32 -m comment --comment "default/prices" -j KUBE-MARK-MASQ
+-A KUBE-SEP-R5CHIXMLKDX2ZGOG -p tcp -m comment --comment "default/prices" -m tcp -j DNAT --to-destination 10.244.1.3:8000
+-A KUBE-SEP-SO3B7A5GUXB3HUNC -s 10.244.2.2/32 -m comment --comment "default/prices" -j KUBE-MARK-MASQ
+-A KUBE-SEP-SO3B7A5GUXB3HUNC -p tcp -m comment --comment "default/prices" -m tcp -j DNAT --to-destination 10.244.2.2:8000
+-A KUBE-SERVICES -d 10.96.6.102/32 -p tcp -m comment --comment "default/prices cluster IP" -m tcp --dport 80 -j KUBE-SVC-6NBURGKAEXG46JWF
+-A KUBE-SVC-6NBURGKAEXG46JWF ! -s 10.244.0.0/16 -d 10.96.6.102/32 -p tcp -m comment --comment "default/prices cluster IP" -m tcp --dport 80 -j KUBE-MARK-MASQ
+-A KUBE-SVC-6NBURGKAEXG46JWF -m comment --comment "default/prices -> 10.244.1.3:8000" -m statistic --mode random --probability 0.50000000000 -j KUBE-SEP-R5CHIXMLKDX2ZGOG
+-A KUBE-SVC-6NBURGKAEXG46JWF -m comment --comment "default/prices -> 10.244.2.2:8000" -j KUBE-SEP-SO3B7A5GUXB3HUNC
+0
+## 20 calls
+$ kubectl exec deployment/bookshop -- python calls.py 20
+22 euros
+  9 answers from prices-7b58554d9f-4dzht
+ 11 answers from prices-7b58554d9f-52lnz
+[exit 0]
+$ kubectl exec deployment/bookshop -- python calls.py 20 one
+22 euros
+ 20 answers from prices-7b58554d9f-52lnz
+[exit 0]
+$ kubectl exec deployment/bookshop -- python calls.py 20
+22 euros
+ 12 answers from prices-7b58554d9f-4dzht
+  8 answers from prices-7b58554d9f-52lnz
+[exit 0]
+$ kubectl exec deployment/bookshop -- python calls.py 20 one
+22 euros
+ 20 answers from prices-7b58554d9f-4dzht
+[exit 0]
+$ kubectl exec deployment/bookshop -- python calls.py 20
+22 euros
+ 12 answers from prices-7b58554d9f-4dzht
+  8 answers from prices-7b58554d9f-52lnz
+[exit 0]
+$ kubectl exec deployment/bookshop -- python calls.py 20 one
+22 euros
+ 20 answers from prices-7b58554d9f-52lnz
+[exit 0]
+$ kubectl exec deployment/bookshop -- python calls.py 1000
+22 euros
+490 answers from prices-7b58554d9f-4dzht
+510 answers from prices-7b58554d9f-52lnz
+[exit 0]
+## a break
+$ kubectl exec pod/prices-7b58554d9f-4dzht -- touch /tmp/pause
+[exit 0]
+$ kubectl get pods -l app=prices
+NAME                      READY   STATUS    RESTARTS   AGE
+prices-7b58554d9f-4dzht   0/1     Running   0          23s
+prices-7b58554d9f-52lnz   1/1     Running   0          23s
+[exit 0]
+$ kubectl get endpointslices -l kubernetes.io/service-name=prices
+NAME           ADDRESSTYPE   PORTS   ENDPOINTS               AGE
+prices-dzw4f   IPv4          8000    10.244.1.3,10.244.2.2   23s
+[exit 0]
+$ kubectl get endpointslices -l kubernetes.io/service-name=prices -o custom-columns=IP:.endpoints[*].addresses[0],READY:.endpoints[*].conditions.ready
+IP                      READY
+10.244.1.3,10.244.2.2   false,true
+[exit 0]
+$ kubectl describe service prices
+Name:                     prices
+Namespace:                default
+Labels:                   <none>
+Annotations:              <none>
+Selector:                 app=prices
+Type:                     ClusterIP
+IP Family Policy:         SingleStack
+IP Families:              IPv4
+IP:                       10.96.6.102
+IPs:                      10.96.6.102
+Port:                     <unset>  80/TCP
+TargetPort:               8000/TCP
+Endpoints:                10.244.2.2:8000
+Session Affinity:         None
+Internal Traffic Policy:  Cluster
+Events:                   <none>
+[exit 0]
+$ kubectl exec deployment/bookshop -- python calls.py 20
+22 euros
+ 20 answers from prices-7b58554d9f-52lnz
+[exit 0]
+$ kubectl exec deployment/bookshop -- python calls.py 20
+22 euros
+ 11 answers from prices-7b58554d9f-4dzht
+  9 answers from prices-7b58554d9f-52lnz
+[exit 0]
+  0.04 s  IP                      READY
+  0.04 s  10.244.1.3,10.244.2.2   true,true
+  4.06 s  10.244.1.3,10.244.2.2   false,true
+  8.10 s  10.244.1.3,10.244.2.2   true,true
+## a label is taken off
+$ kubectl label pod/prices-7b58554d9f-4dzht app=old --overwrite
+pod/prices-7b58554d9f-4dzht labeled
+[exit 0]
+$ kubectl get pods -L app
+NAME                        READY   STATUS    RESTARTS   AGE   APP
+basket-78fd959bfd-xl2zx     1/1     Running   0          31s   basket
+bookshop-7df5dbcf9b-8br8g   1/1     Running   0          31s   bookshop
+bookshop-7df5dbcf9b-96bkg   1/1     Running   0          31s   bookshop
+bookshop-7df5dbcf9b-ngl6k   1/1     Running   0          31s   bookshop
+prices-7b58554d9f-2mcwk     1/1     Running   0          3s    prices
+prices-7b58554d9f-4dzht     1/1     Running   0          31s   old
+prices-7b58554d9f-52lnz     1/1     Running   0          31s   prices
+[exit 0]
+$ kubectl get endpointslices -l kubernetes.io/service-name=prices
+NAME           ADDRESSTYPE   PORTS   ENDPOINTS               AGE
+prices-dzw4f   IPv4          8000    10.244.2.2,10.244.1.5   31s
+[exit 0]
+pod "prices-7b58554d9f-4dzht" deleted from default namespace
+## other namespace
+namespace/test created
+$ kubectl run caller -n test --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py
+no answer from prices: [Errno -2] Name or service not known
+pod test/caller terminated (Error)
+[exit 1]
+$ kubectl run caller -n test --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py 1 prices.default
+22 euros
+[exit 0]
+$ kubectl run caller -n test --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py 1 prices.default.svc.cluster.local
+22 euros
+[exit 0]
+$ kubectl run caller -n test --image=bookshop:1.3 --rm -i --restart=Never --quiet -- cat /etc/resolv.conf
+[exit 0]
+## types
+service/prices-node created
+service/prices-node patched (no change)
+service/prices-world exposed
+service/prices-list exposed
+$ kubectl get services
+NAME           TYPE           CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
+basket         ClusterIP      10.96.165.30   <none>        6379/TCP       51s
+kubernetes     ClusterIP      10.96.0.1      <none>        443/TCP        2m4s
+prices         ClusterIP      10.96.6.102    <none>        80/TCP         51s
+prices-list    ClusterIP      None           <none>        8000/TCP       3s
+prices-node    NodePort       10.96.63.116   <none>        80:32338/TCP   3s
+prices-world   LoadBalancer   10.96.16.251   <pending>     80:32123/TCP   3s
+[exit 0]
+node worker, port 32338:
+22 euros
+node worker2, port 32338:
+22 euros
+node control-plane, port 32338:
+22 euros
+$ kubectl get service prices-world
+NAME           TYPE           CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
+prices-world   LoadBalancer   10.96.16.251   <pending>     80:32123/TCP   11s
+[exit 0]
+$ kubectl exec deployment/bookshop -- python -c import socket; print(socket.gethostbyname_ex('prices-list'))
+('prices-list.default.svc.cluster.local', [], ['10.244.2.2', '10.244.1.5'])
+[exit 0]
+$ kubectl exec deployment/bookshop -- python -c import socket; print(socket.gethostbyname_ex('prices'))
+('prices.default.svc.cluster.local', [], ['10.96.6.102'])
+[exit 0]
+X-Copy: prices-7b58554d9f-52lnz
+X-Copy: prices-7b58554d9f-52lnz
+X-Copy: prices-7b58554d9f-52lnz
+X-Copy: prices-7b58554d9f-52lnz
+X-Copy: prices-7b58554d9f-52lnz
+X-Copy: prices-7b58554d9f-52lnz
+## wrong port, no Service
+service/prices patched
+$ kubectl exec deployment/bookshop -- python calls.py
+no answer from prices: [Errno 111] Connection refused
+command terminated with exit code 1
+[exit 1]
+service/prices configured
+$ kubectl exec deployment/bookshop -- python calls.py 1 price
+no answer from price: [Errno -2] Name or service not known
+command terminated with exit code 1
+[exit 1]
+$ kubectl scale deployment/prices --replicas=0
+deployment.apps/prices scaled
+[exit 0]
+$ kubectl get endpointslices -l kubernetes.io/service-name=prices
+NAME           ADDRESSTYPE   PORTS     ENDPOINTS   AGE
+prices-dzw4f   IPv4          <unset>   <unset>     73s
+[exit 0]
+$ kubectl exec deployment/bookshop -- python calls.py
+no answer from prices: [Errno 111] Connection refused
+command terminated with exit code 1
+[exit 1]
+deployment.apps/prices scaled
+Waiting for deployment "prices" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "prices" rollout to finish: 1 of 2 updated replicas are available...
+deployment "prices" successfully rolled out
+## the Service is made new
+$ kubectl get service prices
+NAME     TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE
+prices   ClusterIP   10.96.6.102   <none>        80/TCP    75s
+[exit 0]
+service "prices" deleted from default namespace
+service/prices created
+$ kubectl get service prices
+NAME     TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE
+prices   ClusterIP   10.96.33.47   <none>        80/TCP    0s
+[exit 0]
+$ kubectl exec deployment/bookshop -- python calls.py
+22 euros
+[exit 0]
+## a policy with the port of the Service
+networkpolicy.networking.k8s.io/prices-callers created
+$ kubectl exec deployment/bookshop -- python calls.py
+no answer from prices: timed out
+command terminated with exit code 1
+[exit 1]
+networkpolicy.networking.k8s.io/prices-callers configured
+$ kubectl exec deployment/bookshop -- python calls.py
+22 euros
+[exit 0]
+$ kubectl exec deployment/bookshop -- python -c import urllib.request as u; print(u.urlopen('http://10.244.1.10:8000/cookbook').read())
+b'22 euros\n'
+[exit 0]
+networkpolicy.networking.k8s.io "prices-callers" deleted from default namespace
+## addresses of new Pods on one node
+basket-78fd959bfd-xl2zx 10.244.1.2
+bookshop-7df5dbcf9b-96bkg 10.244.1.4
+prices-7b58554d9f-b82tm 10.244.1.10
+kindnet-nsv2r 172.23.0.2
+kube-proxy-xj95v 172.23.0.2
+a1 10.244.1.11
+a2 10.244.1.12
+a3 10.244.1.13
+a4 10.244.1.14
+a5 10.244.1.15
+a6 10.244.1.16
+end
+Mon Dec 28 00:49:55 MST 2026

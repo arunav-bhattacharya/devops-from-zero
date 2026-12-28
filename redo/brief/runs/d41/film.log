@@ -1,0 +1,342 @@
+sha256:14a4f2a69cb82c045ed678cb73eb4018147e95f07530ac91f8769a34c452dd71
+sha256:6ebca0b4c6fc5d883b77c8c2eefe93ac25c94b04ebe4993fcd506c4cd2f8d6db
+Creating cluster "bookshop" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦 📦 📦   ...
+ ✓ Preparing nodes 📦 📦 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Joining worker nodes 🚜  ...
+ ✓ Joining worker nodes 🚜
+Set kubectl context to "kind-bookshop"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-bookshop
+
+Have a nice day! 👋
+node/dfz-d41-bookshop-control-plane condition met
+node/dfz-d41-bookshop-worker condition met
+node/dfz-d41-bookshop-worker2 condition met
+Image: "bookshop:1.3" with ID "sha256:6ebca0b4c6fc5d883b77c8c2eefe93ac25c94b04ebe4993fcd506c4cd2f8d6db" not yet present on node "bookshop-control-plane", loading...
+Image: "bookshop:1.3" with ID "sha256:6ebca0b4c6fc5d883b77c8c2eefe93ac25c94b04ebe4993fcd506c4cd2f8d6db" not yet present on node "bookshop-worker2", loading...
+Image: "bookshop:1.3" with ID "sha256:6ebca0b4c6fc5d883b77c8c2eefe93ac25c94b04ebe4993fcd506c4cd2f8d6db" not yet present on node "bookshop-worker", loading...
+Image: "prices:1.0" with ID "sha256:14a4f2a69cb82c045ed678cb73eb4018147e95f07530ac91f8769a34c452dd71" not yet present on node "bookshop-control-plane", loading...
+Image: "prices:1.0" with ID "sha256:14a4f2a69cb82c045ed678cb73eb4018147e95f07530ac91f8769a34c452dd71" not yet present on node "bookshop-worker2", loading...
+Image: "prices:1.0" with ID "sha256:14a4f2a69cb82c045ed678cb73eb4018147e95f07530ac91f8769a34c452dd71" not yet present on node "bookshop-worker", loading...
+Image: "redis:8.10.3" with ID "sha256:ca89a71da5a9497562c66dc3f8c6f240225282de9d56e8a332992500bebbc49d" not yet present on node "bookshop-control-plane", loading...
+Image: "redis:8.10.3" with ID "sha256:ca89a71da5a9497562c66dc3f8c6f240225282de9d56e8a332992500bebbc49d" not yet present on node "bookshop-worker2", loading...
+Image: "redis:8.10.3" with ID "sha256:ca89a71da5a9497562c66dc3f8c6f240225282de9d56e8a332992500bebbc49d" not yet present on node "bookshop-worker", loading...
+Mon Dec 28 00:42:44 MST 2026
+## the state of three weeks ago (node with 10.244.1.x: bookshop-worker)
+$ kubectl get nodes -o custom-columns=NAME:.metadata.name,PODS:.spec.podCIDR
+NAME                             PODS
+bookshop-control-plane   10.244.0.0/24
+bookshop-worker          10.244.1.0/24
+bookshop-worker2         10.244.3.0/24
+[exit 0]
+node/dfz-d41-bookshop-worker2 cordoned
+deployment.apps/basket created
+service/basket created
+Waiting for deployment "basket" rollout to finish: 0 of 1 updated replicas are available...
+deployment "basket" successfully rolled out
+node/dfz-d41-bookshop-worker2 uncordoned
+$ kubectl apply -f prices.yaml
+deployment.apps/prices created
+[exit 0]
+$ kubectl rollout status deployment/prices
+Waiting for deployment "prices" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "prices" rollout to finish: 1 of 2 updated replicas are available...
+deployment "prices" successfully rolled out
+[exit 0]
+$ kubectl get pods -l app=prices -o wide
+NAME                      READY   STATUS    RESTARTS   AGE   IP           NODE                       NOMINATED NODE   READINESS GATES
+prices-7b58554d9f-55t25   1/1     Running   0          2s    10.244.3.2   bookshop-worker2   <none>           <none>
+prices-7b58554d9f-bhjjf   1/1     Running   0          2s    10.244.1.3   bookshop-worker    <none>           <none>
+[exit 0]
+address of the copy on this node: 10.244.1.3
+$ kubectl apply -f bookshop-address.yaml
+deployment.apps/bookshop created
+[exit 0]
+$ kubectl rollout status deployment/bookshop
+Waiting for deployment "bookshop" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 2 of 3 updated replicas are available...
+deployment "bookshop" successfully rolled out
+[exit 0]
+$ kubectl exec deployment/bookshop -- python book.py
+Cookbook: 22 euros
+[exit 0]
+## the night: the node gets an update
+$ kubectl drain bookshop-worker --ignore-daemonsets --delete-emptydir-data
+node/bookshop-worker cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-6jms9, kube-system/kube-proxy-ngxh6
+evicting pod default/prices-7b58554d9f-bhjjf
+evicting pod default/basket-78fd959bfd-v9fmq
+evicting pod default/bookshop-7d5b44bf99-wksh5
+pod/basket-78fd959bfd-v9fmq evicted
+pod/bookshop-7d5b44bf99-wksh5 evicted
+pod/prices-7b58554d9f-bhjjf evicted
+node/bookshop-worker drained
+[exit 0]
+$ kubectl uncordon bookshop-worker
+node/bookshop-worker uncordoned
+[exit 0]
+$ kubectl rollout status deployment/bookshop
+deployment "bookshop" successfully rolled out
+[exit 0]
+$ kubectl rollout status deployment/basket
+deployment "basket" successfully rolled out
+[exit 0]
+## the morning
+$ kubectl exec deployment/bookshop -- python book.py
+Cookbook: no price
+[exit 0]
+$ kubectl logs deployment/bookshop --tail=2
+Found 3 pods, using pod/bookshop-7d5b44bf99-ntjbw
+no price from http://10.244.1.3:8000: <urlopen error timed out>
+/cookbook 200
+[exit 0]
+<urlopen error timed out> 20.1 s
+<urlopen error timed out> 20.0 s
+<urlopen error timed out> 20.0 s
+$ kubectl get pods
+NAME                        READY   STATUS    RESTARTS   AGE
+basket-78fd959bfd-mtmbz     1/1     Running   0          79s
+bookshop-7d5b44bf99-bjnch   1/1     Running   0          79s
+bookshop-7d5b44bf99-ntjbw   1/1     Running   0          88s
+bookshop-7d5b44bf99-zx4mk   1/1     Running   0          88s
+prices-7b58554d9f-4wgmk     1/1     Running   0          79s
+prices-7b58554d9f-55t25     1/1     Running   0          90s
+[exit 0]
+$ kubectl get pods -l app=prices -o wide
+NAME                      READY   STATUS    RESTARTS   AGE   IP           NODE                       NOMINATED NODE   READINESS GATES
+prices-7b58554d9f-4wgmk   1/1     Running   0          79s   10.244.3.6   bookshop-worker2   <none>           <none>
+prices-7b58554d9f-55t25   1/1     Running   0          90s   10.244.3.2   bookshop-worker2   <none>           <none>
+[exit 0]
+$ kubectl get deployment bookshop -o jsonpath={.spec.template.spec.containers[0].env}
+[{"name":"BASKET_HOST","value":"basket"},{"name":"PRICES_URL","value":"http://10.244.1.3:8000"}][exit 0]
+$ kubectl get events --field-selector type=Warning
+LAST SEEN   TYPE      REASON                   OBJECT                          MESSAGE
+92s         Warning   FailedToCreateEndpoint   endpoints/basket                Failed to create endpoint for service default/basket: endpoints "basket" already exists
+72s         Warning   Unhealthy                pod/bookshop-7d5b44bf99-bjnch   Readiness probe failed: Get "http://10.244.3.5:8000/readyz": dial tcp 10.244.3.5:8000: connect: connection refused
+88s         Warning   Unhealthy                pod/bookshop-7d5b44bf99-ntjbw   Readiness probe failed: Get "http://10.244.3.3:8000/readyz": dial tcp 10.244.3.3:8000: connect: connection refused
+79s         Warning   Unhealthy                pod/bookshop-7d5b44bf99-ntjbw   Readiness probe failed: HTTP probe failed with statuscode: 503
+85s         Warning   Unhealthy                pod/bookshop-7d5b44bf99-wksh5   Readiness probe failed: Get "http://10.244.1.4:8000/readyz": dial tcp 10.244.1.4:8000: connect: connection refused
+76s         Warning   Unhealthy                pod/bookshop-7d5b44bf99-wksh5   Readiness probe failed: Get "http://10.244.1.4:8000/readyz": read tcp 10.244.1.1:59312->10.244.1.4:8000: read: connection reset by peer
+88s         Warning   Unhealthy                pod/bookshop-7d5b44bf99-zx4mk   Readiness probe failed: Get "http://10.244.3.4:8000/readyz": dial tcp 10.244.3.4:8000: connect: connection refused
+79s         Warning   Unhealthy                pod/bookshop-7d5b44bf99-zx4mk   Readiness probe failed: HTTP probe failed with statuscode: 503
+75s         Warning   Unhealthy                pod/prices-7b58554d9f-4wgmk     Readiness probe failed: Get "http://10.244.3.6:8000/readyz": dial tcp 10.244.3.6:8000: connect: connection refused
+90s         Warning   Unhealthy                pod/prices-7b58554d9f-55t25     Readiness probe failed: Get "http://10.244.3.2:8000/readyz": dial tcp 10.244.3.2:8000: connect: connection refused
+76s         Warning   Unhealthy                pod/prices-7b58554d9f-bhjjf     Readiness probe failed: Get "http://10.244.1.3:8000/readyz": dial tcp 10.244.1.3:8000: connect: connection refused
+[exit 0]
+## the Service
+$ kubectl apply -f prices-service.yaml
+service/prices created
+[exit 0]
+$ kubectl get service prices
+NAME     TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+prices   ClusterIP   10.96.192.174   <none>        80/TCP    1s
+[exit 0]
+$ kubectl get endpointslices -l kubernetes.io/service-name=prices
+NAME           ADDRESSTYPE   PORTS   ENDPOINTS               AGE
+prices-55xcf   IPv4          8000    10.244.3.6,10.244.3.2   1s
+[exit 0]
+$ kubectl describe service prices
+Name:                     prices
+Namespace:                default
+Labels:                   <none>
+Annotations:              <none>
+Selector:                 app=prices
+Type:                     ClusterIP
+IP Family Policy:         SingleStack
+IP Families:              IPv4
+IP:                       10.96.192.174
+IPs:                      10.96.192.174
+Port:                     <unset>  80/TCP
+TargetPort:               8000/TCP
+Endpoints:                10.244.3.6:8000,10.244.3.2:8000
+Session Affinity:         None
+Internal Traffic Policy:  Cluster
+Events:                   <none>
+[exit 0]
+## names
+$ kubectl exec deployment/bookshop -- cat /etc/resolv.conf
+search default.svc.cluster.local svc.cluster.local cluster.local
+nameserver 10.96.0.10
+options ndots:5
+[exit 0]
+$ kubectl exec deployment/bookshop -- python -c import socket; print(socket.gethostbyname_ex('prices'))
+('prices.default.svc.cluster.local', [], ['10.96.192.174'])
+[exit 0]
+$ kubectl get service kube-dns -n kube-system
+NAME       TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)                  AGE
+kube-dns   ClusterIP   10.96.0.10   <none>        53/UDP,53/TCP,9153/TCP   5m40s
+[exit 0]
+## the shop uses the name
+$ kubectl diff -f bookshop-prices.yaml
+diff -u -N LIVE-3644386077/apps.v1.Deployment.default.bookshop MERGED-3056872454/apps.v1.Deployment.default.bookshop
+--- LIVE-3644386077/apps.v1.Deployment.default.bookshop	2026-12-28 00:44:20
++++ MERGED-3056872454/apps.v1.Deployment.default.bookshop	2026-12-28 00:44:20
+@@ -6,7 +6,7 @@
+     kubectl.kubernetes.io/last-applied-configuration: |
+       {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"name":"bookshop","namespace":"default"},"spec":{"replicas":3,"selector":{"matchLabels":{"app":"bookshop"}},"strategy":{"rollingUpdate":{"maxSurge":1,"maxUnavailable":0}},"template":{"metadata":{"labels":{"app":"bookshop"}},"spec":{"containers":[{"env":[{"name":"BASKET_HOST","value":"basket"},{"name":"PRICES_URL","value":"http://10.244.1.3:8000"}],"image":"bookshop:1.3","name":"shop","readinessProbe":{"httpGet":{"path":"/readyz","port":8000},"periodSeconds":3}}]}}}}
+   creationTimestamp: "2026-12-28T07:42:47Z"
+-  generation: 1
++  generation: 2
+   name: bookshop
+   namespace: default
+   resourceVersion: "1210"
+@@ -33,7 +33,7 @@
+         - name: BASKET_HOST
+           value: basket
+         - name: PRICES_URL
+-          value: http://10.244.1.3:8000
++          value: http://prices
+         image: bookshop:1.3
+         imagePullPolicy: IfNotPresent
+         name: shop
+[exit 1]
+$ kubectl apply -f bookshop-prices.yaml
+deployment.apps/bookshop configured
+[exit 0]
+$ kubectl rollout status deployment/bookshop
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+deployment "bookshop" successfully rolled out
+[exit 0]
+$ kubectl exec deployment/bookshop -- python book.py
+Cookbook: 22 euros
+[exit 0]
+## both Pods are deleted
+$ kubectl delete pod -l app=prices
+pod "prices-7b58554d9f-4wgmk" deleted from default namespace
+pod "prices-7b58554d9f-55t25" deleted from default namespace
+[exit 0]
+$ kubectl get pods -l app=prices -o wide
+NAME                      READY   STATUS    RESTARTS   AGE   IP           NODE                       NOMINATED NODE   READINESS GATES
+prices-7b58554d9f-jnc4s   1/1     Running   0          5s    10.244.3.9   bookshop-worker2   <none>           <none>
+prices-7b58554d9f-tx2qt   1/1     Running   0          5s    10.244.1.7   bookshop-worker    <none>           <none>
+[exit 0]
+$ kubectl get endpointslices -l kubernetes.io/service-name=prices
+NAME           ADDRESSTYPE   PORTS   ENDPOINTS               AGE
+prices-55xcf   IPv4          8000    10.244.1.7,10.244.3.9   30s
+[exit 0]
+$ kubectl exec deployment/bookshop -- python book.py
+Cookbook: 22 euros
+[exit 0]
+$ kubectl get service prices
+NAME     TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+prices   ClusterIP   10.96.192.174   <none>        80/TCP    31s
+[exit 0]
+## the wrong selector
+$ kubectl apply -f prices-service-wrong.yaml
+service/prices configured
+[exit 0]
+$ kubectl get service prices
+NAME     TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+prices   ClusterIP   10.96.192.174   <none>        80/TCP    37s
+[exit 0]
+$ kubectl get endpointslices
+NAME           ADDRESSTYPE   PORTS     ENDPOINTS    AGE
+basket-hjrqh   IPv4          6379      10.244.3.7   2m9s
+kubernetes     IPv4          6443      172.23.0.4   6m14s
+prices-55xcf   IPv4          <unset>   <unset>      37s
+[exit 0]
+$ kubectl get endpointslices -l kubernetes.io/service-name=prices
+NAME           ADDRESSTYPE   PORTS     ENDPOINTS   AGE
+prices-55xcf   IPv4          <unset>   <unset>     38s
+[exit 0]
+$ kubectl get pods -l app=prices --show-labels
+NAME                      READY   STATUS    RESTARTS   AGE   LABELS
+prices-7b58554d9f-jnc4s   1/1     Running   0          14s   app=prices,pod-template-hash=7b58554d9f
+prices-7b58554d9f-tx2qt   1/1     Running   0          14s   app=prices,pod-template-hash=7b58554d9f
+[exit 0]
+$ kubectl exec deployment/bookshop -- python book.py
+Cookbook: no price
+[exit 0]
+$ kubectl logs deployment/bookshop --tail=2
+Found 3 pods, using pod/bookshop-7df5dbcf9b-b755z
+no price from http://prices: <urlopen error [Errno 111] Connection refused>
+/cookbook 200
+[exit 0]
+$ kubectl apply -f prices-service.yaml
+service/prices configured
+[exit 0]
+$ kubectl get endpointslices -l kubernetes.io/service-name=prices
+NAME           ADDRESSTYPE   PORTS   ENDPOINTS               AGE
+prices-55xcf   IPv4          8000    10.244.1.7,10.244.3.9   44s
+[exit 0]
+$ kubectl exec deployment/bookshop -- python book.py
+Cookbook: 22 euros
+[exit 0]
+## who may call
+$ kubectl run stranger --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py
+22 euros
+[exit 0]
+$ kubectl apply -f prices-callers.yaml
+networkpolicy.networking.k8s.io/prices-callers created
+[exit 0]
+$ kubectl run stranger --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py
+no answer from prices: timed out
+pod default/stranger terminated (Error)
+[exit 1]
+$ kubectl exec deployment/bookshop -- python book.py
+Cookbook: 22 euros
+[exit 0]
+$ kubectl get pods -l app=prices
+NAME                      READY   STATUS    RESTARTS   AGE
+prices-7b58554d9f-jnc4s   1/1     Running   0          35s
+prices-7b58554d9f-tx2qt   1/1     Running   0          35s
+[exit 0]
+$ kubectl describe networkpolicy prices-callers
+Name:         prices-callers
+Namespace:    default
+Created on:   2026-12-28 00:45:04 -0700 MST
+Labels:       <none>
+Annotations:  <none>
+Spec:
+  PodSelector:     app=prices
+  Allowing ingress traffic:
+    To Port: 8000/TCP
+    From:
+      PodSelector: app=bookshop
+  Not affecting egress traffic
+  Policy Types: Ingress
+[exit 0]
+with the label of the shop:
+$ kubectl run stranger --image=bookshop:1.3 --rm -i --restart=Never --quiet --labels=app=bookshop -- python calls.py
+22 euros
+[exit 0]
+end
+  0.02 s  NAME           IP                      READY
+  0.02 s  prices-55xcf   10.244.3.6,10.244.3.2   true,true
+  1.09 s  prices-55xcf   10.244.3.6,10.244.3.2   false,true
+  1.13 s  prices-55xcf   10.244.3.6,10.244.3.2   false,false
+  2.03 s  prices-55xcf   10.244.3.6,10.244.3.2,10.244.1.7   false,false,false
+  2.05 s  prices-55xcf   10.244.3.6,10.244.3.2,10.244.1.7,10.244.3.9   false,false,false,false
+  2.56 s  prices-55xcf   10.244.3.6,10.244.3.2,10.244.1.7,10.244.3.9   false,false,true,false
+  3.09 s  prices-55xcf   10.244.3.6,10.244.3.2,10.244.1.7,10.244.3.9   false,false,true,true
+  4.41 s  prices-55xcf   10.244.3.2,10.244.1.7,10.244.3.9              false,true,true
+  4.46 s  prices-55xcf   10.244.1.7,10.244.3.9                         true,true
+ 10.57 s  prices-55xcf   <none>                                        <none>
+ 17.09 s  prices-55xcf   10.244.1.7,10.244.3.9                         true,true
+  0.31 s  NAME           ADDRESSTYPE   PORTS   ENDPOINTS               AGE
+  0.31 s  prices-55xcf   IPv4          8000    10.244.1.7,10.244.3.9   33s
+  1.64 s  prices-55xcf   IPv4          <unset>   <unset>                 35s
+  8.16 s  prices-55xcf   IPv4          8000      10.244.1.7,10.244.3.9   41s
+Mon Dec 28 00:45:19 MST 2026

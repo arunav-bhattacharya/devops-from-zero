@@ -1,0 +1,352 @@
+[turn] waited 30 s for kube
+
+## box 1: Make the night
+$ kind create cluster --name bookshop --config cluster.yaml
+Creating cluster "bookshop" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦 📦 📦   ...
+ ✓ Preparing nodes 📦 📦 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Joining worker nodes 🚜  ...
+ ✓ Joining worker nodes 🚜
+Set kubectl context to "kind-bookshop"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-bookshop
+
+Have a nice day! 👋
+$ docker build -t prices:1.0 -f Dockerfile.prices --target prices .
+sha256:aae7e614dfc5ad3ae07fe8c673ab30ac6bbeb2de2f31ee695a4d05ef58b08728
+$ docker build -t bookshop:1.3 -f Dockerfile.prices --target shop .
+sha256:6ebca0b4c6fc5d883b77c8c2eefe93ac25c94b04ebe4993fcd506c4cd2f8d6db
+$ docker pull redis:8.10.3
+8.10.3: Pulling from library/redis
+Digest: sha256:91cc9227bca4d2f717b1ad33d2ebba8127c16b0c2ca731dd9e6010d7629227a5
+Status: Image is up to date for redis:8.10.3
+docker.io/library/redis:8.10.3
+$ kind load docker-image prices:1.0 bookshop:1.3 redis:8.10.3 --name bookshop
+Image: "prices:1.0" with ID "sha256:aae7e614dfc5ad3ae07fe8c673ab30ac6bbeb2de2f31ee695a4d05ef58b08728" not yet present on node "bookshop-worker2", loading...
+Image: "prices:1.0" with ID "sha256:aae7e614dfc5ad3ae07fe8c673ab30ac6bbeb2de2f31ee695a4d05ef58b08728" not yet present on node "bookshop-worker", loading...
+Image: "prices:1.0" with ID "sha256:aae7e614dfc5ad3ae07fe8c673ab30ac6bbeb2de2f31ee695a4d05ef58b08728" not yet present on node "bookshop-control-plane", loading...
+Image: "bookshop:1.3" with ID "sha256:6ebca0b4c6fc5d883b77c8c2eefe93ac25c94b04ebe4993fcd506c4cd2f8d6db" not yet present on node "bookshop-worker2", loading...
+Image: "bookshop:1.3" with ID "sha256:6ebca0b4c6fc5d883b77c8c2eefe93ac25c94b04ebe4993fcd506c4cd2f8d6db" not yet present on node "bookshop-worker", loading...
+Image: "bookshop:1.3" with ID "sha256:6ebca0b4c6fc5d883b77c8c2eefe93ac25c94b04ebe4993fcd506c4cd2f8d6db" not yet present on node "bookshop-control-plane", loading...
+Image: "redis:8.10.3" with ID "sha256:ca89a71da5a9497562c66dc3f8c6f240225282de9d56e8a332992500bebbc49d" not yet present on node "bookshop-worker2", loading...
+Image: "redis:8.10.3" with ID "sha256:ca89a71da5a9497562c66dc3f8c6f240225282de9d56e8a332992500bebbc49d" not yet present on node "bookshop-worker", loading...
+Image: "redis:8.10.3" with ID "sha256:ca89a71da5a9497562c66dc3f8c6f240225282de9d56e8a332992500bebbc49d" not yet present on node "bookshop-control-plane", loading...
+$ kubectl apply -f basket.yaml -f prices.yaml
+deployment.apps/basket created
+service/basket created
+deployment.apps/prices created
+$ kubectl rollout status deployment/prices
+Waiting for deployment "prices" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "prices" rollout to finish: 1 of 2 updated replicas are available...
+deployment "prices" successfully rolled out
+$ kubectl get pods -l app=prices -o wide
+NAME                      READY   STATUS    RESTARTS   AGE   IP           NODE                       NOMINATED NODE   READINESS GATES
+prices-7b58554d9f-2zzc8   1/1     Running   0          3s    10.244.2.3   bookshop-worker    <none>           <none>
+prices-7b58554d9f-7n2ft   1/1     Running   0          3s    10.244.1.2   bookshop-worker2   <none>           <none>
+(the reader writes into the file: 10.244.2.3)
+$ kubectl apply -f bookshop-address.yaml
+deployment.apps/bookshop created
+$ kubectl rollout status deployment/basket
+deployment "basket" successfully rolled out
+$ kubectl rollout status deployment/bookshop
+Waiting for deployment "bookshop" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "bookshop" rollout to finish: 2 of 3 updated replicas are available...
+deployment "bookshop" successfully rolled out
+$ kubectl exec deployment/bookshop -- python book.py
+Cookbook: 22 euros
+$ kubectl drain bookshop-worker --ignore-daemonsets
+node/bookshop-worker cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-bscnv, kube-system/kube-proxy-m6vvk
+evicting pod default/prices-7b58554d9f-2zzc8
+evicting pod default/basket-78fd959bfd-pgn7g
+evicting pod default/bookshop-6fd66dbb7d-l47cx
+pod/basket-78fd959bfd-pgn7g evicted
+pod/prices-7b58554d9f-2zzc8 evicted
+pod/bookshop-6fd66dbb7d-l47cx evicted
+node/bookshop-worker drained
+$ kubectl uncordon bookshop-worker
+node/bookshop-worker uncordoned
+$ kubectl rollout status deployment/bookshop
+Waiting for deployment "bookshop" rollout to finish: 2 of 3 updated replicas are available...
+deployment "bookshop" successfully rolled out
+$ kubectl exec deployment/bookshop -- python book.py
+Cookbook: no price
+
+## box 2: Give the Pods a Service
+$ kubectl apply -f prices-service.yaml
+service/prices created
+$ kubectl get endpointslices -l kubernetes.io/service-name=prices
+NAME           ADDRESSTYPE   PORTS   ENDPOINTS               AGE
+prices-xnqpl   IPv4          8000    10.244.1.6,10.244.1.2   0s
+$ kubectl get pods -l app=prices -o wide
+NAME                      READY   STATUS    RESTARTS   AGE   IP           NODE                       NOMINATED NODE   READINESS GATES
+prices-7b58554d9f-7n2ft   1/1     Running   0          26s   10.244.1.2   bookshop-worker2   <none>           <none>
+prices-7b58554d9f-cs5pv   1/1     Running   0          10s   10.244.1.6   bookshop-worker2   <none>           <none>
+$ kubectl exec deployment/prices -- touch /tmp/pause
+
+$ kubectl get endpointslices -l kubernetes.io/service-name=prices
+NAME           ADDRESSTYPE   PORTS   ENDPOINTS               AGE
+prices-xnqpl   IPv4          8000    10.244.1.6,10.244.1.2   6s
+$ kubectl describe service prices
+Name:                     prices
+Namespace:                default
+Labels:                   <none>
+Annotations:              <none>
+Selector:                 app=prices
+Type:                     ClusterIP
+IP Family Policy:         SingleStack
+IP Families:              IPv4
+IP:                       10.96.116.120
+IPs:                      10.96.116.120
+Port:                     <unset>  80/TCP
+TargetPort:               8000/TCP
+Endpoints:                10.244.1.6:8000
+Session Affinity:         None
+Internal Traffic Policy:  Cluster
+Events:                   <none>
+
+## box 3: Follow the name and the choice
+$ kubectl exec deployment/bookshop -- python -c "import socket; print(socket.gethostbyname('prices'))"
+10.96.116.120
+$ kubectl get service prices
+NAME     TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+prices   ClusterIP   10.96.116.120   <none>        80/TCP    69s
+$ kubectl exec deployment/bookshop -- python calls.py 20
+22 euros
+ 11 answers from prices-7b58554d9f-7n2ft
+  9 answers from prices-7b58554d9f-cs5pv
+$ kubectl exec deployment/bookshop -- python calls.py 20 one
+22 euros
+ 20 answers from prices-7b58554d9f-cs5pv
+$ kubectl create namespace test
+namespace/test created
+$ kubectl run caller -n test --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py
+no answer from prices: [Errno -2] Name or service not known
+pod test/caller terminated (Error)
+[exit 1]
+$ kubectl run caller -n test --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py 1 prices.default
+22 euros
+
+## box 4: Repair the shop, and delete the Pods
+$ kubectl diff -f bookshop-prices.yaml
+diff -u -N apps.v1.Deployment.default.bookshop apps.v1.Deployment.default.bookshop
+--- apps.v1.Deployment.default.bookshop	2026-12-28 01:09:51
++++ apps.v1.Deployment.default.bookshop	2026-12-28 01:09:51
+@@ -6,7 +6,7 @@
+     kubectl.kubernetes.io/last-applied-configuration: |
+       {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"name":"bookshop","namespace":"default"},"spec":{"replicas":3,"selector":{"matchLabels":{"app":"bookshop"}},"strategy":{"rollingUpdate":{"maxSurge":1,"maxUnavailable":0}},"template":{"metadata":{"labels":{"app":"bookshop"}},"spec":{"containers":[{"env":[{"name":"BASKET_HOST","value":"basket"},{"name":"PRICES_URL","value":"http://10.244.2.3:8000"}],"image":"bookshop:1.3","name":"shop","readinessProbe":{"httpGet":{"path":"/readyz","port":8000},"periodSeconds":3}}]}}}}
+   creationTimestamp: "2026-12-28T08:08:08Z"
+-  generation: 1
++  generation: 2
+   name: bookshop
+   namespace: default
+   resourceVersion: "1025"
+@@ -33,7 +33,7 @@
+         - name: BASKET_HOST
+           value: basket
+         - name: PRICES_URL
+-          value: http://10.244.2.3:8000
++          value: http://prices
+         image: bookshop:1.3
+         imagePullPolicy: IfNotPresent
+         name: shop
+[exit 1]
+$ kubectl apply -f bookshop-prices.yaml
+deployment.apps/bookshop configured
+$ kubectl rollout status deployment/bookshop
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+deployment "bookshop" successfully rolled out
+$ kubectl exec deployment/bookshop -- python book.py
+Cookbook: 22 euros
+$ kubectl delete pod -l app=prices
+pod "prices-7b58554d9f-7n2ft" deleted from default namespace
+pod "prices-7b58554d9f-cs5pv" deleted from default namespace
+$ kubectl get pods -l app=prices -o wide
+NAME                      READY   STATUS    RESTARTS   AGE   IP           NODE                       NOMINATED NODE   READINESS GATES
+prices-7b58554d9f-lgmlz   1/1     Running   0          6s    10.244.1.9   bookshop-worker2   <none>           <none>
+prices-7b58554d9f-nf8sm   1/1     Running   0          6s    10.244.2.9   bookshop-worker    <none>           <none>
+$ kubectl exec deployment/bookshop -- python book.py
+Cookbook: 22 euros
+
+## box 5: Take one letter away
+$ kubectl apply -f prices-service-wrong.yaml
+service/prices configured
+$ kubectl exec deployment/bookshop -- python book.py
+Cookbook: no price
+$ kubectl logs -l app=bookshop --tail=2
+shop 1.3 starts
+the shop listens on port 8000
+no price from http://prices: <urlopen error [Errno 111] Connection refused>
+/cookbook 200
+shop 1.3 starts
+the shop listens on port 8000
+$ kubectl get endpointslices
+NAME           ADDRESSTYPE   PORTS     ENDPOINTS    AGE
+basket-ffvqg   IPv4          6379      10.244.1.7   2m16s
+kubernetes     IPv4          6443      172.23.0.3   4m7s
+prices-xnqpl   IPv4          <unset>   <unset>      110s
+$ kubectl get pods -l app=prices --show-labels
+NAME                      READY   STATUS    RESTARTS   AGE   LABELS
+prices-7b58554d9f-lgmlz   1/1     Running   0          8s    app=prices,pod-template-hash=7b58554d9f
+prices-7b58554d9f-nf8sm   1/1     Running   0          8s    app=prices,pod-template-hash=7b58554d9f
+$ kubectl apply -f prices-service.yaml
+service/prices configured
+$ kubectl get endpointslices -l kubernetes.io/service-name=prices
+NAME           ADDRESSTYPE   PORTS   ENDPOINTS               AGE
+prices-xnqpl   IPv4          8000    10.244.2.9,10.244.1.9   111s
+
+## box 6: Close the door
+$ kubectl run stranger --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py
+22 euros
+$ kubectl apply -f prices-callers.yaml
+networkpolicy.networking.k8s.io/prices-callers created
+$ kubectl run stranger --image=bookshop:1.3 --rm -i --restart=Never --quiet -- python calls.py
+no answer from prices: timed out
+pod default/stranger terminated (Error)
+[exit 1]
+$ kubectl exec deployment/bookshop -- python book.py
+Cookbook: 22 euros
+
+## box 7: Read the Services of a cluster
+$ kubectl config current-context
+kind-bookshop
+$ kubectl get services -A
+NAMESPACE     NAME         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                  AGE
+default       basket       ClusterIP   10.96.209.147   <none>        6379/TCP                 2m36s
+default       kubernetes   ClusterIP   10.96.0.1       <none>        443/TCP                  4m27s
+default       prices       ClusterIP   10.96.116.120   <none>        80/TCP                   2m10s
+kube-system   kube-dns     ClusterIP   10.96.0.10      <none>        53/UDP,53/TCP,9153/TCP   4m26s
+$ kubectl get networkpolicies -A
+NAMESPACE   NAME             POD-SELECTOR   AGE
+default     prices-callers   app=prices     14s
+
+## the worked example
+$ kubectl delete -f prices-callers.yaml
+networkpolicy.networking.k8s.io "prices-callers" deleted from default namespace
+$ kubectl apply -f w.yaml
+service/prices configured
+$ kubectl exec deployment/bookshop -- python calls.py
+no answer from prices: [Errno 111] Connection refused
+command terminated with exit code 1
+[exit 1]
+$ kubectl get endpointslices -l kubernetes.io/service-name=prices
+NAME           ADDRESSTYPE   PORTS   ENDPOINTS               AGE
+prices-xnqpl   IPv4          8080    10.244.2.9,10.244.1.9   2m14s
+$ kubectl get pods -l app=prices -o jsonpath='{.items[0].status.podIP}'
+10.244.1.9
+$ kubectl exec deployment/bookshop -- python calls.py 1 10.244.1.9:8000
+22 euros
+$ kubectl apply -f prices-service.yaml
+service/prices configured
+$ kubectl exec deployment/bookshop -- python calls.py
+22 euros
+$ kubectl apply -f prices-service-wrong.yaml
+service/prices configured
+$ kubectl get service prices -o jsonpath='{.spec.selector}'
+{"app":"price"}
+$ kubectl apply -f prices-service.yaml -f prices-callers.yaml
+service/prices configured
+networkpolicy.networking.k8s.io/prices-callers created
+
+## the task
+$ kubectl apply -f task-search.yaml
+deployment.apps/search created
+service/search created
+networkpolicy.networking.k8s.io/search-callers created
+$ kubectl rollout status deployment/search
+Waiting for deployment "search" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "search" rollout to finish: 1 of 2 updated replicas are available...
+deployment "search" successfully rolled out
+$ kubectl get pods -l app=search
+NAME                      READY   STATUS    RESTARTS   AGE
+search-7d9b68d5b5-dmkpp   1/1     Running   0          10s
+search-7d9b68d5b5-ljmcx   1/1     Running   0          10s
+$ kubectl exec deployment/bookshop -- python calls.py 1 search
+no answer from search: [Errno 111] Connection refused
+command terminated with exit code 1
+[exit 1]
+$ kubectl get endpointslices -l kubernetes.io/service-name=search
+NAME           ADDRESSTYPE   PORTS     ENDPOINTS   AGE
+search-28bpb   IPv4          <unset>   <unset>     13s
+$ kubectl apply -f task-search.yaml
+deployment.apps/search unchanged
+service/search configured
+networkpolicy.networking.k8s.io/search-callers configured
+$ kubectl exec deployment/bookshop -- python calls.py 1 search
+no answer from search: [Errno 111] Connection refused
+command terminated with exit code 1
+[exit 1]
+$ kubectl get endpointslices -l kubernetes.io/service-name=search
+NAME           ADDRESSTYPE   PORTS   ENDPOINTS                 AGE
+search-28bpb   IPv4          80      10.244.2.12,10.244.1.10   21s
+$ kubectl apply -f task-search.yaml
+deployment.apps/search unchanged
+service/search configured
+networkpolicy.networking.k8s.io/search-callers configured
+$ kubectl exec deployment/bookshop -- python calls.py 1 search
+no answer from search: timed out
+command terminated with exit code 1
+[exit 1]
+$ kubectl get endpointslices -l kubernetes.io/service-name=search
+NAME           ADDRESSTYPE   PORTS   ENDPOINTS                 AGE
+search-28bpb   IPv4          8000    10.244.2.12,10.244.1.10   32s
+$ kubectl apply -f task-search.yaml
+deployment.apps/search unchanged
+service/search unchanged
+networkpolicy.networking.k8s.io/search-callers configured
+$ kubectl exec deployment/bookshop -- python calls.py 1 search
+22 euros
+$ kubectl get endpointslices -l kubernetes.io/service-name=search
+NAME           ADDRESSTYPE   PORTS   ENDPOINTS                 AGE
+search-28bpb   IPv4          8000    10.244.2.12,10.244.1.10   39s
+
+## the drill
+$ kubectl apply --dry-run=server -f reviews.yaml
+service/reviews created (server dry run)
+
+## more commands of the page
+$ kubectl get endpointslices
+NAME           ADDRESSTYPE   PORTS   ENDPOINTS                 AGE
+basket-ffvqg   IPv4          6379    10.244.1.7                3m28s
+kubernetes     IPv4          6443    172.23.0.3                5m19s
+prices-xnqpl   IPv4          8000    10.244.2.9,10.244.1.9     3m2s
+search-28bpb   IPv4          8000    10.244.2.12,10.244.1.10   39s
+$ kubectl describe networkpolicy prices-callers
+Name:         prices-callers
+Namespace:    default
+Created on:   2026-12-28 01:10:54 -0700 MST
+Labels:       <none>
+Annotations:  <none>
+Spec:
+  PodSelector:     app=prices
+  Allowing ingress traffic:
+    To Port: 8000/TCP
+    From:
+      PodSelector: app=bookshop
+  Not affecting egress traffic
+  Policy Types: Ingress
+$ docker exec dfz-d41-bookshop-worker iptables-save | grep 'default/prices ->'
+-A KUBE-SVC-6NBURGKAEXG46JWF -m comment --comment "default/prices -> 10.244.1.9:8000" -m statistic --mode random --probability 0.50000000000 -j KUBE-SEP-O7SYBOM3MV5OOHQY
+-A KUBE-SVC-6NBURGKAEXG46JWF -m comment --comment "default/prices -> 10.244.2.9:8000" -j KUBE-SEP-TJLZRKR23YS3GQOH
+end
