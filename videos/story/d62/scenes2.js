@@ -1,0 +1,46 @@
+/* Steps 5 and 6: the fault again in a small test, and the time picker. The terminal lines are from redo/brief/runs/d62/film.log. */
+(function () {
+  var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, C = k.COL, D = k.tokd, BLUE = '#2F6FD8', GR = '#7FA487', RD = '#C07F6E', q = k.Q;
+
+  S[5] = function () {
+    k.dir = 'ticketline-report';
+    var s = '', X = 96, w = 744, RX = 860, rw = 324, y = function (i) { return 176 + i * 36; };
+    // the two files
+    s += t.ide(X, 104, 536, 232, 'logs.csv', { on: 2, off: 4, now: ['2@lines'], wait: '@copies' }, 'seven days') + ['timestamp,loglevel,k8s.workload.n...', '2026-11-12 12:10:09,' + D.k('INFO') + ',mail,ticke...', '2026-11-12 12:25:43,' + D.k('INFO') + ',web,page s...', '2026-11-12 12:26:27,' + D.k('INFO') + ',payments,...'].map(function (r, i) { return t.src(X + 12, 184 + i * 40, 512, i + 1, r, { on: 2, off: 4, now: [], wait: L(2, '@copies', 0) + 200 + i * 160 }); }).join('');
+    s += t.ide(648, 104, 536, 232, 'ask.py', { on: 2, off: 4, now: ['2@python', '3@script'], wait: '@python' }, 'Python') + [D.s('This is a model for learning. ...'), D.s('fetch, filter, fields, ...'), D.s('"""'), D.k('import') + ' argparse'].map(function (r, i) { return t.src(660, 184 + i * 40, 512, i + 7, r, { on: 2, off: 4, now: [], wait: L(2, '@python', 0) + 200 + i * 160 }); }).join('');
+    s += k.big(X, 104, 536, 232, 'In the notebook', '412', { on: 0, off: '2@copies', now: [] }, 0, 'errors') + k.big(648, 104, 536, 232, 'In the report', '3', { on: 0, off: '2@copies', now: ['1@fault'] }, 0, 'errors');
+    s += t.who('Nina', 210, 600, 2.3, { on: 0, off: 4, now: ['1@nina'] }, {}, 0) + k.duo(360, 400, 400, 'See the fault again', 'In a small test', { on: 1, off: 4, now: ['1@fault'], wait: '@see' }, C.BLUE[1], {}, { on: 1, off: 4, wait: '@small' }) + k.duo(360, 520, 824, 'A model of DQL, not Dynatrace', 'It knows only a small part of the language', { on: 3, off: 4, now: ['3@model'], wait: '@model' }, BLUE);
+    // the run
+    s += t.term(X, 104, w, 172, 'Terminal', { on: 4, off: 6, now: [], wait: 0 }) + t.typ('c5', X + 12, y(0), w - 24, '$ uv run ask.py logs.csv report.dql', { on: 4, off: 6, now: [], wait: 0 }, L(4, '@gives', 0) - 300, 44) + t.cmd(X + 12, y(1), w - 24, 'errors', { on: 5, off: 6, now: [], wait: '@three' }) + t.cmd(X + 12, y(2), w - 24, '3', { on: 5, off: 6, now: ['5@three'], wait: '@three' });
+    s += k.duoI('schedule', RX, 104, rw, 'Thu 19 Nov, 12:00', 'Clock of the script', { on: 4, off: 6, now: ['4@clock'], wait: 0 }) + part(k.note(RX + rw, 262, 'A model of DQL, not Dynatrace', 'end'), KP({ on: 4, off: 6 }));
+    s += k.item(X, 372, 300, 78, 'log', 'logs.csv', { on: 4, off: 6, now: ['4@log'], wait: '@log' }, { sub: 'The log lines' }) + k.item(X, 500, 300, 78, 'source', 'report.dql', { on: 4, off: 6, now: ['4@query'], wait: '@query' }, { sub: 'The query' }) + k.item(520, 430, 260, 90, 'python', 'ask.py', { on: 4, off: 6, now: ['4@gives'], wait: '@gives' }, { sub: 'The model' });
+    s += t.ar('M406,411 H440 q16,0 16,16 V446 q0,16 16,16 H500', [512, 462], { on: 4, off: 6, now: [], wait: '@log+300' }, BLUE, { w: 4 }) + t.ar('M406,539 H440 q16,0 16,-16 V504 q0,-16 16,-16 H500', [512, 488], { on: 4, off: 6, now: [], wait: '@query+300' }, BLUE, { w: 4 }) + t.ar('M790,475 H842', [854, 475], { on: 5, off: 6, now: [], wait: 0 }, BLUE, { w: 4 }) + k.big(RX + 4, 382, rw - 4, 186, 'The answer', '3', { on: 5, off: 6, now: [], wait: '@three' });
+    // the query has no "when"
+    s += k.qed(X, 104, 620, 'report.dql', [[q.fetch, { now: ['6@when'] }], [q.pay], [q.err], [q.count, { now: ['6@count'] }]], { on: 6, now: [], wait: 0 }, { g: 36, y0: 78 }) + part('<rect class="own" x="' + k.col(X, 10.8) + '" y="165" width="250" height="34" rx="8" fill="#26344F" stroke="#7FA6E8" stroke-width="2.200" stroke-dasharray="7 6"/><text class="own" x="' + (k.col(X, 10.8) + 125) + '" y="189" text-anchor="middle" style="font-size:21px;font-weight:600;fill:#DCE6F6">no words for “when”</text>', KP({ on: 6, now: [], wait: '@not' }));
+    s += k.big(740, 104, 444, 216, 'The answer', '3', { on: 6, now: [], wait: 0 }, 0, 'errors');
+    s += k.week('w5', X, 350, 1088, 292, { on: 6, wait: '@when' }, { p: 9, marks: { on: 6, wait: '@when+300' }, win: { on: 6, wait: '@last' } });
+    s += part(text(640, 392, '412 failed payments', { s: 'font-size:28px;font-weight:700;fill:#8E3A26' }), KP({ on: 6, wait: '@when+500' })) + part(text(1150, 430, 'The query looks', { a: 'end', s: 'font-weight:650;fill:#2457B0' }) + text(1150, 462, 'only at these 3', { a: 'end', s: 'font-weight:650;fill:#2457B0' }), KP({ on: 6, off: 7, wait: '@two' }));
+    s += part('<g class="own"><rect x="914" y="404" width="236" height="82" rx="13" fill="' + BLUE + '"/></g><text class="own" x="1032" y="438" text-anchor="middle" style="font-size:24px;font-weight:700;fill:#fff">The time range</text><text class="own" x="1032" y="470" text-anchor="middle" style="font-size:22px;fill:#fff">the last two hours</text>', KP({ on: 7, now: [], wait: '@time' }));
+    return k.typed({ s: s, dy: 0, go: k.ev(7, function (n, mv) { k.weekTo('w5', false, 0); }) }, 7);
+  };
+
+  S[6] = function () {
+    k.dir = 'ticketline-report';
+    var s = '', X = 96, w = 616, RX = 732, rw = 452, y = function (i) { return 432 + i * 34; };
+    s += t.ide(X, 104, w, 262, 'Notebook', { on: 0, now: ['1@notebook', '2@notebook'] }, 'Example') + [q.fetch, q.pay, q.err, q.count].map(function (r, i) { return t.src(X + 12, 238 + i * 34, w - 24, i + 1, r, { on: 0, now: i ? [] : ['3@query'] }); }).join('');
+    s += part('<rect class="hl hterm" x="' + (X + 16) + '" y="162" width="334" height="52" rx="13"/><g class="own"><rect x="' + (X + 22) + '" y="168" width="322" height="40" rx="10" fill="#E9F0FB"/><path d="M' + (X + 318) + ',184 l7,8 l7,-8" fill="none" stroke="#2457B0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>' + k.known('schedule', X + 44, 188, 28) + text(X + 66, 196, 'Time picker', { s: 'font-size:21px' }), KP({ on: 2, now: ['2@picker'], wait: '@above' })) + part(text(X + 198, 196, 'Last 7 days', { s: 'font-size:21px;font-weight:700;fill:#2457B0' }), KP({ on: 3, wait: '@seven' }));
+    s += part('<path class="own" d="M' + (X + 354) + ',188 H' + (X + 420) + ' q14,0 14,14 V' + 212 + '" fill="none" stroke="#7FA6E8" stroke-width="4.500" stroke-linecap="round"/>', KP({ on: 3, now: [], wait: '@went', cls: 'draw keep' })) + part('<rect class="own" x="' + (X + 330) + '" y="221" width="220" height="34" rx="9" fill="#2F6FD8"/><text class="own" x="' + (X + 440) + '" y="245" text-anchor="middle" style="font-size:21px;font-weight:650;fill:#fff">seven days</text>', KP({ on: 3, now: [], wait: '@into' }));
+    s += k.big(RX, 104, rw, 170, 'The notebook', '412', { on: 1, off: 5, now: ['1@correct'], wait: '@notebook' }, 0, 'The correct number') + part(text(RX + 24, 322, 'A page for queries', B), KP({ on: 2, off: 5, wait: '@page' })) + part(text(RX + 24, 354, 'The range comes from the picker', {}), KP({ on: 3, off: 5, wait: '@range' }));
+    // the workflow
+    s += part(k.hlr(RX, 104, rw, 262, 20) + '<rect class="sheet" x="' + RX + '" y="104" width="' + rw + '" height="262" rx="14"/>' + k.known('pipeline', RX + 38, 134, 38) + text(RX + 66, 143, 'Workflow', B) + k.note(RX + rw - 22, 142, 'Example', 'end'), KP({ on: 5, now: ['5@workflow'], wait: '@alone' }));
+    [['schedule', 'Thursday 12:00'], ['find', 'Run the query'], ['tl-mail', 'Send the email']].forEach(function (r, i) { var yy = 166 + i * 66; s += k.item(RX + 20, yy, 248, 50, r[0], r[1], { on: 5, now: [], wait: L(5, '@list', 0) + i * 300 }, { fs: 22 }) + (i ? t.ar('M' + (RX + 144) + ',' + (yy - 14) + ' v2', [RX + 144, yy - 1], { on: 5, now: [], wait: L(5, '@list', 0) + i * 300 }, BLUE, { a: 90, w: 3 }) : ''); });
+    s += k.hole(RX + 288, 232, 146, 50, 'No picker', { on: 6, wait: '@no' }, { c: '', s: 'font-size:22px;font-weight:650;fill:#8E3A26' });
+    // below: the same in the script
+    s += t.who('Nina', 200, 590, 2.3, { on: 0, off: 3, now: [] }, {}, 0) + k.duo(360, 460, 480, 'Why is this number correct?', 'The query is the same', { on: 1, off: 3, now: ['1@why'], wait: '@why' }, C.BLUE[1]);
+    s += k.duo(X, 408, 1088, 'The picker gave the range: seven days', 'So the query looked at the full week', { on: 3, off: 4, now: ['3@range'], wait: '@range' }, GR);
+    s += k.week('w6', X, 542, 1088, 102, { on: 3, wait: '@seven' }, { p: 4.3, win: { on: 3, wait: '@range' } }) ;
+    s += t.term(X, 380, 860, 148, 'Terminal', { on: 4, now: [], wait: 0 }) + t.typ('c6', X + 12, y(0) + 10, 836, '$ uv run ask.py logs.csv report.dql --picker 7d', { on: 4, now: ['4@picker'], wait: 0 }, L(4, '@script', 0), 42) + t.cmd(X + 12, y(0) + 41, 836, 'errors', { on: 4, now: [], wait: '@says' }) + t.cmd(X + 12, y(0) + 72, 836, '412', { on: 4, now: ['4@four'], wait: '@says' });
+    s += k.big(974, 380, 210, 148, 'Script', '412', { on: 4, off: '6@two', now: ['4@four'], wait: '@four' }) + k.big(974, 380, 210, 148, 'Report', '3', { on: 6, now: [], wait: '@two' });
+    return k.typed({ s: s, dy: 0, go: k.ev(6, function (n, mv) { if (n === 6) k.weekTo('w6', mv, 1, [[L(6, '@two', 0), 0]]); else if (n === 3) k.weekTo('w6', mv, 0, [[L(3, '@went', 0), 1]]); else k.weekTo('w6', false, n > 3 ? 1 : 0); }) }, 6);
+  };
+})();
