@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")"; umask 077; mkdir -p ~/keys
 OLD=$(git -C shop-code show "$(git -C shop-code rev-list --max-parents=0 HEAD)":settings.py | sed -n 's/^DB_PASSWORD = "\(.*\)"/\1/p')
 echo "DB_PASSWORD=$OLD" > ~/keys/shop-db-old.env
-kind create cluster --name greenleaf --config cluster.yaml -q
+kind create cluster --name greenleaf --config cluster.yaml --wait 90s -q
 docker run -d --name db --network kind --network-alias db.greenleaf.example \
     -e POSTGRES_DB=shop -e POSTGRES_PASSWORD="$(openssl rand -hex 12)" postgres:18 -c log_connections=receipt,authorization > /dev/null
 until docker exec db pg_isready -q -h db.greenleaf.example; do sleep 1; done
@@ -14,6 +14,8 @@ echo "create role shop login" | ./admin.sh
 docker build -q -t greenleaf:1.5.0 . > /dev/null
 kind load docker-image greenleaf:1.5.0 --name greenleaf -q
 kubectl create namespace shop
-kubectl create secret generic shop-db -n shop --from-env-file="$HOME/keys/shop-db-old.env"
+kubectl create secret generic shop-db -n shop --save-config \
+    --from-env-file="$HOME/keys/shop-db-old.env"
 kubectl apply -f shop.yaml
 kubectl rollout status deployment/shop -n shop --timeout=90s
+for i in $(seq 30); do curl -sf -o /dev/null localhost:8000/price/olive-tree && break; sleep 1; done

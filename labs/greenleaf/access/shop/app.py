@@ -19,4 +19,6 @@ def price(plant):
     except psycopg.OperationalError as fault:
         print(fault, file=sys.stderr, flush=True)
         return "No price now. Please come back later.\n", 503
-    return f"{name}: {row[0]} euros\n" if row else ("We do not have this plant.\n", 404)
+    if not row:
+        return "We do not have this plant.\n", 404
+    return f"{name}: {row[0]} {'euro' if row[0] == 1 else 'euros'}\n"

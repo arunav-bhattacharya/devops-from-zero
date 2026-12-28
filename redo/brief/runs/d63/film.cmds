@@ -20,7 +20,7 @@ docker run --rm greenleaf:1.4.0 pip list | grep textfix
 ## steps 6, 7: exact versions and fingerprints
 sed -i.bak -e 's/textfix==3.\*/textfix==3.1.0/' requirements.in
 cat requirements.in
-uv pip compile requirements.in --generate-hashes --index-url http://localhost:8063/simple/ -o requirements.txt > compile.log 2>&1; grep Resolved compile.log
+uv pip compile requirements.in --generate-hashes --index-url http://localhost:8063/simple/ --no-header -o requirements.txt > compile.log 2>&1; grep Resolved compile.log
 grep -A1 textfix requirements.txt
 grep -c "==" requirements.txt
 cp packages/textfix-3.1.0.py good.py
@@ -44,7 +44,7 @@ trivy image -q --ignore-unfixed greenleaf:1.4.0 | grep Total
 trivy image -q --ignore-unfixed --skip-dirs usr/local/lib/python3.13/site-packages/pip greenleaf:1.4.0 | grep Total
 ## step 14: the good shop
 sed -i.bak -e 's/flask==3.1.2/flask==3.1.3/' requirements.in
-uv pip compile requirements.in --generate-hashes --index-url http://localhost:8063/simple/ -o requirements.txt > compile.log 2>&1; grep Resolved compile.log
+uv pip compile requirements.in --generate-hashes --index-url http://localhost:8063/simple/ --no-header -o requirements.txt > compile.log 2>&1; grep Resolved compile.log
 docker build -q --no-cache -t greenleaf:1.4.1 .
 syft -q greenleaf:1.4.1 -o spdx-json=sbom/greenleaf-1.4.1.json
 grep -o "textfix@[0-9.]*" sbom/greenleaf-1.4.1.json
@@ -56,7 +56,7 @@ docker run -d --name registry -p 5001:5001 -e REGISTRY_HTTP_ADDR=:5001 registry:
 docker tag greenleaf:1.4.1 registry.localhost:5001/greenleaf:1.4.1
 docker push registry.localhost:5001/greenleaf:1.4.1 | tail -1
 ## step 15: the digest
-IMAGE=$(docker inspect -f '{{index .RepoDigests 0}}' registry.localhost:5001/greenleaf:1.4.1)
+IMAGE=$(docker inspect -f '{{join .RepoDigests "\n"}}' registry.localhost:5001/greenleaf:1.4.1 | grep registry)
 echo $IMAGE
 ## steps 16, 17: the keys and the signature
 mkdir -p ~/keys
@@ -67,7 +67,7 @@ cosign verify --key ~/keys/cosign.pub --rekor-threshold=0 $IMAGE
 ## step 18: the poisoned image gets a signature too
 docker tag greenleaf:1.4.0 registry.localhost:5001/test:1.4.0
 docker push registry.localhost:5001/test:1.4.0 | tail -1
-BAD=$(docker inspect -f '{{index .RepoDigests 0}}' registry.localhost:5001/test:1.4.0)
+BAD=$(docker inspect -f '{{join .RepoDigests "\n"}}' registry.localhost:5001/test:1.4.0 | grep registry)
 cosign sign --key ~/keys/cosign.key --signing-config no-log.json $BAD
 cosign verify --key ~/keys/cosign.pub --rekor-threshold=0 $BAD
 ## steps 19, 20: the cluster and its check

@@ -1,0 +1,27 @@
+2026-12-28 07:59 | free: 69G
+
+## a Docker with the new store for images: an image has a digest for each of its names
+$ docker run -d --name registry -p 5001:5001 -e REGISTRY_HTTP_ADDR=:5001 registry:3.1.5
+98a89b46146eb0a15b361df2ed10af9fc8967172452f5f50740696c7dea33ff0
+
+$ echo 'FROM python:3.13-slim' | docker build -q -t stock:1.1 -
+sha256:bc11384f564f7b49a60de412f11a0f718ccf27147d891e7f934c43398b5171f1
+
+$ docker tag stock:1.1 localhost:5001/stock:1.1
+
+$ docker push localhost:5001/stock:1.1 | tail -1
+1.1: digest: sha256:bc11384f564f7b49a60de412f11a0f718ccf27147d891e7f934c43398b5171f1 size: 856
+
+$ docker inspect -f '{{index .RepoDigests 0}}' localhost:5001/stock:1.1
+stock@sha256:bc11384f564f7b49a60de412f11a0f718ccf27147d891e7f934c43398b5171f1
+
+$ docker inspect -f '{{join .RepoDigests "\n"}}' localhost:5001/stock:1.1 | grep localhost
+localhost:5001/stock@sha256:bc11384f564f7b49a60de412f11a0f718ccf27147d891e7f934c43398b5171f1
+
+$ docker info 2>/dev/null | grep -E "Storage Driver|driver-type"
+ Storage Driver: overlayfs
+  driver-type: io.containerd.snapshotter.v1
+
+
+free: 69G | end
+note: in this run, a first build of stock:1.1 failed because the small store was off. Its lines are left out, and the .cmds file has only the build that worked.

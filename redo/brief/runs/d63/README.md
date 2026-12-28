@@ -10,3 +10,5 @@
 | `film2.log`, `film3.log` | `film.cmds` two more times |
 | `worked.cmds`, `worked.log` | A signature for a name, a moved name, and the worked example |
 | `boxes.log` | Each box of the page from the record itself, then the task (`task.cmds`) and the clean-up |
+| `store-off.cmds`, `store-off.log` | The small store is off: uv and pip stop, and do not ask the public store |
+| `two-names.cmds`, `two-names.log` | A Docker with the new store for images prints two digests for one image |

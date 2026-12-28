@@ -5,7 +5,8 @@ docker exec shop cat /tmp/copy.txt
 docker run --rm greenleaf:1.4.0 python -m unittest
 
 uv pip compile requirements.in --generate-hashes \
-    -o requirements.txt
+    --index-url http://localhost:8063/simple/ \
+    --no-header -o requirements.txt
 
 docker build -t greenleaf:try .
 
@@ -17,14 +18,18 @@ trivy sbom --ignore-unfixed sbom/greenleaf-1.4.0.json
 
 docker build -t greenleaf:1.4.1 .
 
+syft greenleaf:1.4.1 -o spdx-json=sbom/greenleaf-1.4.1.json
+
 grep -o "textfix@[0-9.]*" sbom/greenleaf-1.4.1.json
 
 trivy sbom --ignore-unfixed sbom/greenleaf-1.4.1.json
 
+docker tag greenleaf:1.4.1 registry.localhost:5001/greenleaf:1.4.1
+
 docker push registry.localhost:5001/greenleaf:1.4.1
 
-IMAGE=$(docker inspect -f '{{index .RepoDigests 0}}' \
-    registry.localhost:5001/greenleaf:1.4.1)
+IMAGE=$(docker inspect -f '{{join .RepoDigests "\n"}}' \
+    registry.localhost:5001/greenleaf:1.4.1 | grep registry)
 
 echo $IMAGE
 

@@ -4,7 +4,7 @@ grep -o "textfix@[0-9.]*" sbom/labels-2.1.json
 docker tag labels:2.1 registry.localhost:5001/labels:2.1
 docker push -q registry.localhost:5001/labels:2.1
 kubectl run labels --image=registry.localhost:5001/labels:2.1
-IMAGE=$(docker inspect -f '{{index .RepoDigests 0}}' registry.localhost:5001/labels:2.1)
+IMAGE=$(docker inspect -f '{{join .RepoDigests "\n"}}' registry.localhost:5001/labels:2.1 | grep registry)
 cosign sign --key ~/keys/cosign.key --signing-config no-log.json $IMAGE
 cosign verify --key ~/keys/cosign.pub --rekor-threshold=0 $IMAGE 2>&1 | grep public
 kubectl run labels --image=registry.localhost:5001/labels:2.1

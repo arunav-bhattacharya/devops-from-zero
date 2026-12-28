@@ -27,7 +27,7 @@
 
   S[20] = function () {
     k.dir = 'greenleaf'; var s = '', Y = 96, H = 276, GX = 600, GW = 250, T = k.tt(96, 396, 1088, 218, 'Terminal', { on: 2, off: 5, wait: 0 }, 34, 74), U = k.tt(96, 396, 1088, 128, 'Terminal', { on: 5, wait: 0 }, 32, 68);
-    s += '<g id="p20">' + k.store(0, 96, Y, 330, H, 'Registry', { on: 0, now: ['1@pushes'] }, { shelves: [Y + 244] }) + k.im63(0, 116, Y + 72, 114, 170, { v: '1.4.1', part: 'ok', fs: 25, sign: 0 }, { on: 0, now: ['5@shop'] }) + part(k.sealD63(262, Y + 160, 56), KP({ on: 0, now: ['5@signature'] }));
+    s += '<g id="p20">' + k.store(0, 96, Y, 330, H, 'Registry', { on: 0, now: ['1@pushes'] }, { shelves: [Y + 244] }) + k.im63(0, 116, Y + 72, 114, 170, { v: '1.4.1', part: 'ok', fs: 25, sign: 0 }, { on: 0, now: ['5@shop'] }) + part(k.sealD63(224, Y + 222, 56), KP({ on: 0, now: ['5@signature'] }));
     s += k.g63('i20', k.im63(0, 294, Y + 72, 114, 170, { v: '1.4.2', part: '', fs: 25, sign: 0, c: '#6B7690' }, { on: 1, now: ['1@image', '2@good'], wait: '@pushes' })) + k.anon63(560, 240, 90, { on: 1, off: '2@order', now: ['1@stranger'], wait: '@stranger' }) + t.txt(560, 322, 'A stranger (a test)', { on: 1, off: '2@order', wait: '@stranger' }, k.mid(22));
     s += gate(GX, Y, GW, H, { on: 2, now: [], wait: '@order' }) + guard(GX + GW / 2, 232, { on: 2, now: ['3@kyverno', '6@kyverno'], wait: '@order' });
     s += k.srv(0, 890, Y, 294, H, 'Server', { on: 2, now: ['4@nothing'], wait: '@order' });

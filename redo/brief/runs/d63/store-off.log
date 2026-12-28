@@ -1,0 +1,57 @@
+
+2026-12-28 07:47 | free: 70G
+
+## the store of the lab is on: only the address after --index-url has the package textfix
+$ docker run -d --name packages -p 8063:8063 -v "$PWD/packages":/srv python:3.13-slim python /srv/store.py
+5a0f36733e220034d64a5f4e1fa1abb4ae5c57741bce71ea8be15bcaa72697ad
+
+$ sed -i.bak 's/textfix==3.*/textfix==3.1.0/' requirements.in
+
+$ cat requirements.in
+flask==3.1.2
+gunicorn==23.0.0
+textfix==3.1.0
+# textfix is an invention. Only the store of this lab has it.
+
+$ uv pip compile requirements.in --generate-hashes --index-url http://localhost:8063/simple/ -o requirements.txt 2>&1 | grep Resolved
+Resolved 10 packages in 1.21s
+
+$ grep -A1 textfix== requirements.txt
+textfix==3.1.0 \
+    --hash=sha256:eb515dfe22458aefc0d997a44038c17f3e7d62d25b262da4a00e40304d252239
+
+$ docker build -q --no-cache -t greenleaf:1.4.1 .
+sha256:1da17b1bbb0f660843d439ae9a869a30f400970839e209b36f5a30405ae69568
+[5.4 s]
+
+## the store is off: each command stops, and none asks the public store for textfix
+$ docker rm -f packages
+packages
+
+$ uv pip compile requirements.in --no-cache --index-url http://localhost:8063/simple/ -o r2.txt 2>&1 | tail -3
+  cause: client error (Connect)
+  cause: tcp connect error
+  cause: Connection refused (os error 61)
+[7.0 s]
+$ docker build --no-cache -f Dockerfile.loose -t greenleaf:try . 2>&1 | grep -E "ERROR|Looking" | cut -c1-160
+#8 1.040 Looking in indexes: http://host.docker.internal:8063/simple/
+#8 8.549 ERROR: Could not find a version that satisfies the requirement flask==3.1.2 (from versions: none)
+#8 8.549 ERROR: No matching distribution found for flask==3.1.2
+#8 ERROR: process "/bin/sh -c pip install -r requirements.in --trusted-host host.docker.internal     --index-url http://host.docker.internal:8063/simple/" did 
+1.040 Looking in indexes: http://host.docker.internal:8063/simple/
+8.549 ERROR: Could not find a version that satisfies the requirement flask==3.1.2 (from versions: none)
+8.549 ERROR: No matching distribution found for flask==3.1.2
+ERROR: failed to build: failed to solve: process "/bin/sh -c pip install -r requirements.in --trusted-host host.docker.internal     --index-url http://host.dock
+[9.0 s]
+$ docker build --no-cache -t greenleaf:try . 2>&1 | grep -E "ERROR|Looking" | cut -c1-160
+#8 1.053 Looking in indexes: http://host.docker.internal:8063/simple/
+#8 8.567 ERROR: Could not find a version that satisfies the requirement blinker==1.9.0 (from versions: none)
+#8 8.568 ERROR: No matching distribution found for blinker==1.9.0
+#8 ERROR: process "/bin/sh -c pip install --require-hashes -r requirements.txt     --trusted-host host.docker.internal     --index-url http://host.docker.intern
+1.053 Looking in indexes: http://host.docker.internal:8063/simple/
+8.567 ERROR: Could not find a version that satisfies the requirement blinker==1.9.0 (from versions: none)
+8.568 ERROR: No matching distribution found for blinker==1.9.0
+ERROR: failed to build: failed to solve: process "/bin/sh -c pip install --require-hashes -r requirements.txt     --trusted-host host.docker.internal     --inde
+[8.9 s]
+
+free: 69G | end

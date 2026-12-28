@@ -5,10 +5,10 @@
   var person = function (x, y, z, o) { return part('<circle class="hl" cx="' + x + '" cy="' + y + '" r="' + (z / 2 + 8) + '"/>' + k.known('person', x, y, z), KP(o)); };
 
   S[14] = function () {
-    k.dir = 'greenleaf'; var s = '', T = k.tt(96, 96, 1088, 214, 'Terminal', { on: 1, wait: 0 }, 33, 72), Y = 346, o5 = { on: 5, now: [], wait: '@pushes' };
+    k.dir = 'greenleaf'; var s = '', T = k.tt(96, 96, 1088, 214, 'Terminal', { on: 1, wait: 0 }, 31, 66), Y = 346, o5 = { on: 5, now: [], wait: '@pushes' };
     s += T.s + T.l(0, '$ docker build -t greenleaf:1.4.1 .', { on: 1, off: 3, now: ['1@builds'], wait: '@builds' });
-    s += T.l(0, '$ grep -o "textfix@[0-9.]*" sbom/greenleaf-1.4.1.json', { on: 3, off: 5, now: ['3@list'], wait: '@list' }) + T.l(1, k.gd('textfix@3.1.0'), { on: 3, off: 5, now: ['3@good'], wait: '@textfix' }) + T.l(2, '$ trivy sbom --ignore-unfixed sbom/greenleaf-1.4.1.json', { on: 3, off: 5, now: ['3@scans'], wait: '@scans' }) + T.l(3, 'Python    python-pkg    ' + k.gd('0'), { on: 3, off: 5, now: ['3@no'], wait: '@no' });
-    s += T.l(0, '$ docker push registry.localhost:5001/greenleaf:1.4.1', { on: 5, now: ['5@pushes'], wait: '@pushes' });
+    s += T.l(0, '$ syft greenleaf:1.4.1 -o spdx-json=sbom/greenleaf-1.4.1.json', { on: 3, off: 5, now: ['3@list'], wait: '@makes' }) + T.l(1, '$ grep -o "textfix@[0-9.]*" sbom/greenleaf-1.4.1.json', { on: 3, off: 5, now: ['3@textfix'], wait: '@textfix' }) + T.l(2, k.gd('textfix@3.1.0'), { on: 3, off: 5, now: ['3@good'], wait: '@good' }) + T.l(3, '$ trivy sbom --ignore-unfixed sbom/greenleaf-1.4.1.json', { on: 3, off: 5, now: ['3@no'], wait: '@no' }) + T.l(4, 'Python    python-pkg    ' + k.gd('0'), { on: 3, off: 5, now: ['3@no'], wait: '@no' });
+    s += T.l(0, '$ docker tag greenleaf:1.4.1 registry.localhost:5001/greenleaf:1.4.1', { on: 5, now: ['5@name'], wait: '@gives' }) + T.l(1, '$ docker push registry.localhost:5001/greenleaf:1.4.1', { on: 5, now: ['5@pushes'], wait: '@pushes' });
     // the fixed list goes into the build
     s += k.g63('f14', k.sheet63(96, Y, 300, 290, k.known('source', 132, Y + 36, 38) + k.mo(160, Y + 43, 'requirements.txt', 21, 0, 0, 700) + k.pkgD63(116, Y + 78, 260, 'textfix', '3.1.0', 'ok', { h: 58, fs: 22, icon: 0 }) + k.pkgD63(116, Y + 146, 260, 'flask', '3.1.3', 'ok', { h: 58, fs: 22, icon: 0 }) + text(246, Y + 252, 'The fixed list', k.mid(22)), { on: 2, off: 5, now: ['2@list'], wait: '@takes' }));
     s += t.ar('M406,490 H462', [474, 490], { on: 2, off: 5, now: [], wait: '@list' }, GREEN, { w: 3.4, k: 1.2 });
@@ -16,17 +16,17 @@
     s += part(k.tick(728, Y + 4), KP({ on: 3, off: 5, now: [], wait: '@no' }));
     s += k.im63(0, 830, Y + 40, 210, 250, { v: '2.1', part: 'ok', fs: 34, sign: 'tag', c: '#5F6FA8' }, { on: 4, off: 5, now: ['4@app'], wait: '@app' }) + t.txt(935, Y + 24, 'The app for the labels', { on: 4, off: 5, wait: '@labels' }, k.mid(23));
     // the registry
-    s += k.store(0, 640, Y, 544, 290, 'Registry', Object.assign({}, o5, { now: ['5@registry'], wait: '@registry' }), { shelves: [Y + 262], sub: REG }) + k.g63('j14', k.im63(0, 740, Y + 62, 160, 198, { v: '1.4.1', part: 'ok', fs: 28 }, { on: 5, now: [], wait: '@shop' })) + t.txt(930, Y + 150, 'For this test:', { on: 5, wait: '@test' }, k.fz(23)) + t.txt(930, Y + 184, 'on her laptop', { on: 5, wait: '@laptop' }, k.fz(23)) + part(k.known('laptop', 1130, Y + 164, 56), KP({ on: 5, now: [], wait: '@laptop' }));
-    s += t.ar('M' + 380 + ',490 H612', [626, 490], { on: 5, now: [], wait: '@registry' }, NAVY, { w: 3.4, k: 1.2 });
-    return { s: s, dy: 0, go: each(5, function (n, mv) {
+    s += k.store(0, 640, Y, 544, 290, 'Registry', Object.assign({}, o5, { now: ['5@registry'], wait: '@registry' }), { shelves: [Y + 262], sub: REG }) + k.g63('j14', k.im63(0, 740, Y + 62, 160, 198, { v: '1.4.1', part: 'ok', fs: 28 }, { on: 5, now: [], wait: '@pushes' })) + t.txt(930, Y + 150, 'For this test:', { on: 6, wait: '@test' }, k.fz(23)) + t.txt(930, Y + 184, 'on her laptop', { on: 6, wait: '@laptop' }, k.fz(23)) + part(k.known('laptop', 1130, Y + 164, 56), KP({ on: 6, now: [], wait: '@laptop' }));
+    s += t.ar('M' + 380 + ',490 H612', [626, 490], { on: 5, now: [], wait: '@pushes' }, NAVY, { w: 3.4, k: 1.2 });
+    return { s: s, dy: 0, go: each(6, function (n, mv) {
       if (n === 2 && mv) { var u = L(2, '@takes', 0); k.go('f14', mv, [[0, [-60, 0]], [u, [-60, 0]], [u + 700, [0, 0]]]); } else k.go('f14', false, [[0, [0, 0]]]);
-      if (n === 5 && mv) { k.go('i14', mv, [[0, [0, 0]], [80, [0, 0]], [800, [-368, 0]]]); var w = L(5, '@registry', 0); k.go('j14', mv, [[0, [-420, 0], 0], [w, [-420, 0], 0], [w + 60, [-420, 0], 1], [w + 1000, [0, 0], 1]]); } else { k.go('i14', false, [[0, n < 5 ? [0, 0] : [-368, 0]]]); k.go('j14', false, [[0, [0, 0]]]); } }) };
+      if (n === 5 && mv) { k.go('i14', mv, [[0, [0, 0]], [80, [0, 0]], [800, [-368, 0]]]); var w = L(5, '@pushes', 0); k.go('j14', mv, [[0, [-420, 0], 0], [w, [-420, 0], 0], [w + 60, [-420, 0], 1], [w + 1000, [0, 0], 1]]); } else { k.go('i14', false, [[0, n < 5 ? [0, 0] : [-368, 0]]]); k.go('j14', false, [[0, [0, 0]]]); } }) };
   };
 
   S[15] = function () {
     k.dir = 'greenleaf'; var s = '', T = k.tt(96, 96, 1088, 150, 'Terminal', { on: 0 }, 34, 74), Y = 276, H = 364;
     s += T.s + T.l(0, '$ docker push registry.localhost:5001/greenleaf:1.4.1', { on: 0, off: 5, now: [] }) + T.l(1, '1.4.1: digest: ' + k.bl('sha256:3bb255bc080a3ccfaa1f5b48...') + ' size: 1991', { on: 1, off: 5, now: ['1@digest'], wait: '@push' });
-    s += T.l(0, "$ IMAGE=$(docker inspect -f '{{index .RepoDigests 0}}' \\", { on: 5, now: ['5@asks'], wait: '@helen' }) + T.l(1, '    registry.localhost:5001/greenleaf:1.4.1)', { on: 5, now: ['5@asks'], wait: '@helen' });
+    s += T.l(0, "$ IMAGE=$(docker inspect -f '{{join .RepoDigests \"\\n\"}}' \\", { on: 5, now: ['5@asks'], wait: '@helen' }) + T.l(1, '    registry.localhost:5001/greenleaf:1.4.1 | grep registry)', { on: 5, now: ['5@asks'], wait: '@helen' });
     s += k.store(0, 96, Y, 700, H, 'Registry', { on: 0, now: [] }, { shelves: [Y + 288], sub: REG });
     s += k.im63(0, 150, Y + 92, 170, 194, { v: '1.4.1', part: 'ok', fs: 28, sign: 0 }, { on: 0, now: ['1@image', '4@content'] });
     s += k.im63(0, 540, Y + 92, 170, 194, { v: 'other', part: '', fs: 28, sign: 0, c: BAD }, { on: 3, off: 5, now: ['3@different', '4@different'], wait: '@somebody' });
@@ -42,7 +42,7 @@
 
   S[16] = function () {
     k.dir = 'greenleaf'; var s = '', T = k.tt(96, 424, 1088, 200, 'Terminal', { on: 5, off: 6, wait: 0 }, 34, 74), KX = 330;
-    s += '<g id="i16">' + k.im63(0, 96, 116, 196, 230, { v: '1.4.1', part: 'ok', fs: 30, sign: 0 }, { on: 1, now: ['1@image'], wait: 0 }) + k.digest(0, 96, 360, 196, '3bb255bc...', { on: 1, now: ['1@digest'], wait: '@digest' }, { fs: 21, h: 42, kind: 'app' }) + t.txt(480, 200, 'The digest says which image it is.', { on: 1, off: 2, wait: '@which' }, k.fz(31)) + t.txt(480, 260, 'But who made it?', { on: 1, off: 2, wait: '@who' }, k.fz(40, '#2C5CB0'));
+    s += '<g id="i16">' + k.im63(0, 96, 116, 196, 230, { v: '1.4.1', part: 'ok', fs: 30, sign: 0 }, { on: 1, now: ['1@image'], wait: 0 }) + k.digest(0, 96, 360, 196, '3bb255bc...', { on: 1, now: ['1@digest'], wait: '@digest' }, { fs: 21, h: 42, kind: 'app' }) + t.txt(480, 200, 'The digest says which image it is.', { on: 1, off: 2, wait: '@which' }, k.fz(31)) + t.txt(480, 260, 'But who says that it is ours?', { on: 1, off: 2, wait: '@who' }, k.fz(40, '#2C5CB0'));
     var key = function (y, name, sub, c, o, w) { return part(k.hl63(KX, y, 330, 130, 14) + '<rect class="sheet" x="' + KX + '" y="' + y + '" width="330" height="130" rx="14"/>' + k.key63(KX + 42, y + 44, 1.5, c) + text(KX + 126, y + 53, name, { s: 'font-size:26px;font-weight:700' }) + text(KX + 24, y + 104, sub, { s: 'font-size:23px' }), KP(o)); };
     s += key(100, 'Private key', 'It signs', k.PRIV, { on: 2, now: ['3@private'], wait: '@keys' }) + key(258, 'Public key', 'It checks a signature', k.PUB, { on: 2, now: ['4@public'], wait: '@keys' });
     s += part('<path class="own" d="M' + (KX - 8) + ',165 h-14 v158 h14" fill="none" stroke="#8DA3C4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>', KP({ on: 2, now: [], wait: '@belong' }));

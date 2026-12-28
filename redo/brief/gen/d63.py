@@ -22,7 +22,7 @@ S1 = """If one of your parts is poisoned, act in this order:
 3. Find all other images with the same part.
 4. Find out which data went away, and tell the people.
 
-Never start a real poisoned package, also not for a test. In this lab, the package `textfix` is an invention, and it is harmless. Its bad version writes into a file of its own container and sends nothing:
+Never start a real poisoned package on your own computer. Specialists do this in a closed system with no network. In this lab, the package `textfix` is an invention, and it is harmless. Its bad version writes into a file of its own container and sends nothing:
 
 ```python textfix-3.2.0.py:3,4
 def tidy(text):
@@ -51,15 +51,19 @@ $ cat requirements.in
 flask==3.1.2
 gunicorn==23.0.0
 textfix==3.1.0
+# textfix is an invention. Only the store of this lab has it.
 $ uv pip compile requirements.in --generate-hashes \\
-    --index-url http://localhost:8063/simple/ -o requirements.txt
+    --index-url http://localhost:8063/simple/ \\
+    --no-header -o requirements.txt
 Resolved 10 packages in 236ms
 $ grep -A1 textfix requirements.txt
 textfix==3.1.0 \\
     --hash=sha256:eb515dfe22458aefc0d997a44038c17f3e7d62d25b262da4a00e...
 ```
 
-You edit `requirements.in`. The tool uv writes `requirements.txt`, and it also prints this long file. We left that out here. Both files belong into Git. The address after `--index-url` is the small store of this lab. Without this option, uv asks the public store.
+You edit `requirements.in`. The tool uv writes `requirements.txt`, and it also prints this long file. We left that out here. Without `--no-header`, the first lines of the file repeat the command, but with no address of the store. Both files belong into Git. The address after `--index-url` is the small store of this lab.
+
+**Never leave out `--index-url` when you install `textfix`.** Without it, uv and pip ask the public store. There, a stranger can take this free name and publish bad code. When the small store is off, the command stops with an error. It does not ask the public store for `textfix`.
 
 The build then uses the second file:
 
@@ -135,7 +139,7 @@ The two ways do not find the same. The scan of the image found eight faults more
 
 Two things help in this time:
 
-- Wait. `uv pip compile requirements.in --exclude-newer "7 days"` takes only versions that are older than seven days. Dependabot waits three days by default, but not for a security update.
+- Wait. In your own project, `uv pip compile` with the option `--exclude-newer "7 days"` takes only versions that are older than seven days. Dependabot waits three days by default, but not for a security update.
 - Look. Read the pull request with the new version. Does a small library suddenly want the network, or a new maintainer?
 
 The store must say when a version came. The small store of this lab does not, so uv refused its packages with this option. The public store says it."""
@@ -143,8 +147,8 @@ The store must say when a version came. The small store of this lab does not, so
 S5 = """Sign the name with the digest, and never the name alone:
 
 ```text
-$ IMAGE=$(docker inspect -f '{{index .RepoDigests 0}}' \\
-    registry.localhost:5001/greenleaf:1.4.1)
+$ IMAGE=$(docker inspect -f '{{join .RepoDigests "\\n"}}' \\
+    registry.localhost:5001/greenleaf:1.4.1 | grep registry)
 $ cosign sign --key ~/keys/cosign.key \\
     --signing-config no-log.json $IMAGE
 Signing artifact...
@@ -155,7 +159,9 @@ $ cosign verify --key ~/keys/cosign.pub \\
   - The signatures were verified against the specified public key
 ```
 
-Docker knows the digest only after the push. Before it, the first command has an error.
+Run the first command after the push, because the registry must have the image. `grep` is there because a new version of Docker can print two names, and only one of them has the registry.
+
+The push needs a Docker that takes `registry.localhost` as a place on your own computer. Docker Desktop does. Does another program say `server gave HTTP response to HTTPS client`? Then add `registry.localhost:5001` to `insecure-registries` in the settings of Docker.
 
 | Option | Meaning |
 |---|---|
@@ -163,7 +169,7 @@ Docker knows the digest only after the push. Before it, the first command has an
 | `--signing-config no-log.json` | A file with no online service in it, so nothing goes into the public log |
 | `--rekor-threshold=0` | Do not ask for an entry in the public log |
 
-These two options are for a private test. Without them, cosign writes each signature into Rekor, a public log on the internet. This is good for public software: everybody can see when a key signed something. It also makes the name of your registry public, and nobody can delete the entry. The warning `Skipping tlog verification is an insecure practice` speaks about this log.
+These two options are for a private test. Without them, cosign writes each signature into Rekor, a public log on the internet. This is good for public software: everybody can see when a key signed something. The public key and the fingerprint of the signed content then stay there, and nobody can delete the entry. The warning `Skipping tlog verification is an insecure practice` speaks about this log.
 
 What does `verify` say in the other cases? We tested them:
 
@@ -255,7 +261,7 @@ def step(title, minutes, steps, expect, src):
 
 
 STORE = "docker run -d --name packages -p 8063:8063 \\\n    -v \"$PWD/packages\":/srv python:3.13-slim python /srv/store.py"
-COMPILE = "uv pip compile requirements.in --generate-hashes \\\n    --index-url http://localhost:8063/simple/ -o requirements.txt"
+COMPILE = "uv pip compile requirements.in --generate-hashes \\\n    --index-url http://localhost:8063/simple/ \\\n    --no-header -o requirements.txt"
 T1 = step("See the part with two jobs", 8,
     ["Open a terminal in the folder `labs/greenleaf`.",
      "Run the first two commands. They start the small store and build the shop 1.3.0.",
@@ -297,7 +303,7 @@ T5 = step("Sign the good image", 10,
      "Check the signature with the public key."],
     "`cosign verify` prints the line `The signatures were verified against the specified public key`.",
     f"docker run -d --name registry -p 5001:5001 \\\n    -e REGISTRY_HTTP_ADDR=:5001 registry:3.1.5\ndocker build -q -t greenleaf:1.4.1 .\ndocker tag greenleaf:1.4.1 {REG}/greenleaf:1.4.1\ndocker push {REG}/greenleaf:1.4.1\n"
-    f"IMAGE=$(docker inspect -f '{{{{index .RepoDigests 0}}}}' \\\n    {REG}/greenleaf:1.4.1)\nmkdir -p ~/keys\ncosign generate-key-pair --output-key-prefix ~/keys/cosign\ncosign sign {KEY} \\\n    --signing-config no-log.json $IMAGE\ncosign verify --key ~/keys/cosign.pub \\\n    --rekor-threshold=0 $IMAGE")
+    f"IMAGE=$(docker inspect -f '{{{{join .RepoDigests \"\\n\"}}}}' \\\n    {REG}/greenleaf:1.4.1 | grep registry)\nmkdir -p ~/keys\ncosign generate-key-pair --output-key-prefix ~/keys/cosign\ncosign sign {KEY} \\\n    --signing-config no-log.json $IMAGE\ncosign verify --key ~/keys/cosign.pub \\\n    --rekor-threshold=0 $IMAGE")
 T6 = step("Let the cluster check it", 12,
     ["Install kind, kubectl and helm. Then make the cluster, and connect it with the registry.",
      "Install Kyverno, and count to 20. Without this pause, the next command can end with `connection refused`.",
@@ -373,7 +379,7 @@ L = {
                  ["List of parts (SBOM)", "What is in the image?", "If a part is bad"],
                  ["Scan", "Is there a known fault?", "Poison that nobody reported"],
                  ["Signature", "Who signed it, and is it unchanged?", "What is in it"],
-                 ["Admission check", "Can this image start here?", "What happens in a Pod that runs"]],
+                 ["Admission check", "Is our signature there?", "What happens in a Pod that runs"]],
         "note": "No step replaces another one. The poisoned image of the lab passes the scan and the signature, and only the list shows the part."},
     "worked": {
         "title": "The check fails, and nobody changed the signature",
@@ -396,13 +402,13 @@ L = {
                   "Sign the digest of the image, and check the signature.",
                   "Start the Pod again. Then try the old `labels:2.0` with a push and no signature."],
         "hints": ["`grep -o \"textfix@[0-9.]*\" sbom/labels-2.1.json` prints the version in the list.",
-                  "The digest is there only after the push: `docker inspect -f '{{index .RepoDigests 0}}' " + REG + "/labels:2.1`.",
+                  "The digest is there only after the push: `docker inspect -f '{{join .RepoDigests \"\\n\"}}' " + REG + "/labels:2.1 | grep registry`.",
                   "Kyverno looks at each image of the registry, so you do not need a new policy."],
         "done_when": "`kubectl get pods` shows `labels` with `Running`, and the order to start `labels:2.0` ends with `no signatures found`."},
     "drill": {
         "title": "From the image to the checked signature", "minutes": 4,
-        "prompt": "Close this page. For the image `shop:2.0`, write the command that makes its list of parts. Then write the two commands that sign the digest in `$IMAGE` and check it. Leave out the options for the public log. Compare with the page.",
-        "answer": {"lang": "bash", "src": "syft shop:2.0 -o spdx-json=sbom/shop-2.0.json\ncosign sign --key ~/keys/cosign.key $IMAGE\ncosign verify --key ~/keys/cosign.pub $IMAGE"}},
+        "prompt": "Close this page. For the image `shop:2.0`, write the command that makes its list of parts. Then write the two commands that sign the digest in `$IMAGE` and check it. The signature must stay out of the public log. Compare with the page.",
+        "answer": {"lang": "bash", "src": "syft shop:2.0 -o spdx-json=sbom/shop-2.0.json\ncosign sign --key ~/keys/cosign.key \\\n    --signing-config no-log.json $IMAGE\ncosign verify --key ~/keys/cosign.pub \\\n    --rekor-threshold=0 $IMAGE"}},
     "recap": ["Most parts of an image come from other people, and each one runs with the rights of your app.",
               "An exact version with a hash lets no new part in by itself.",
               "With a list of parts for each image, a warning is a search of one second.",
@@ -435,7 +441,7 @@ L = {
         {"term": "Admission check", "plain": "A check at the entrance of a cluster. It says yes or no before a new object is stored."},
         {"term": "Policy", "plain": "A rule as a file. The cluster applies it to each new object."}],
     "commands": [
-        {"cmd": "uv pip compile requirements.in --generate-hashes -o requirements.txt", "what": "Write all packages with exact versions and hashes into one file."},
+        {"cmd": "uv pip compile requirements.in --generate-hashes --index-url http://localhost:8063/simple/ --no-header -o requirements.txt", "what": "Write all packages with exact versions and hashes into one file."},
         {"cmd": "syft greenleaf:1.4.0 -o spdx-json=sbom/greenleaf-1.4.0.json", "what": "Make the list of parts of an image."},
         {"cmd": "grep -l \"textfix@3.2.0\" sbom/*.json", "what": "Show which lists have a part."},
         {"cmd": "trivy sbom --ignore-unfixed sbom/greenleaf-1.4.0.json", "what": "Scan a list with no image."},

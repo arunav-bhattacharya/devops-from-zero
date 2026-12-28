@@ -18,7 +18,7 @@
 2. A label on a jar can be wrong. An SBOM can also miss a part: syft reads the notes of the packages, and a loose file has none. Step 10 says it.
 3. Greenleaf, Simon, the package textfix, the stolen account, the three days and the warning are inventions. On the day of the test, the public store of Python had no package with the name textfix. In the lab, the package comes from a small store on the laptop. Its version 3.2.0 is harmless: it writes the text into a file in its own container, and sends nothing. Never start a really poisoned package, also not for a test.
 4. The scanner does not know textfix because it is an invention. For real poison, it can take hours or days until it is in a list.
-5. All lines in the terminal come from runs (redo/brief/runs/d63). The scan is from the day of the test, and it changes. Two commands are shorter in the film: in the lab, uv also gets the address of the small store, and helm gets a file with settings (kyverno.yaml).
+5. All lines in the terminal come from runs (redo/brief/runs/d63). The scan is from the day of the test, and it changes. The address after --index-url is the small store of the lab. Without it, uv asks the public store, and there a stranger can take the free name textfix. One command is shorter in the film: in the lab, helm also gets a file with settings (kyverno.yaml).
 6. The signature stays away from the public log and needs no sign-in. A real release usually writes into this log. The page says it.
 
 ## Steps
@@ -38,9 +38,9 @@
 | 11 | Which images have the part? |  | 36 s |
 | 12 | What is a scanner? |  | 30 s |
 | 13 | What does a scan miss? |  | 32 s |
-| 14 | A good image goes to the registry |  | 28 s |
+| 14 | A good image goes to the registry |  | 31 s |
 | 15 | What is a digest? |  | 29 s |
-| 16 | What is a signature? |  | 32 s |
+| 16 | What is a signature? |  | 33 s |
 | 17 | Helen closes the image |  | 33 s |
 | 18 | What does it not prove? |  | 32 s |
 | 19 | What is an admission check? |  | 40 s |
@@ -50,7 +50,7 @@
 | 23 | Dos and don’ts |  | 35 s |
 | 24 | A chain with names, and your turn |  | 36 s |
 
-Total: about 13:15.
+Total: about 13:19.
 
 ### 1. One poisoned part
 
@@ -111,7 +111,7 @@ Total: about 13:15.
 
 ### 6. What is a fixed version?
 
-**Picture:** The editor with requirements.in: at "writes" in sentence 2 textfix==3.* becomes textfix==3.1.0, green. In sentence 3 the tree of step 4, small: three blocks have a lock, seven are open. In sentence 4 the terminal, typed: uv pip compile requirements.in --generate-hashes -o requirements.txt, and the answer Resolved 10 packages. In sentence 5 a second file requirements.txt with ten lines, and all ten blocks of the tree get a lock. In sentence 6 two builds side by side with the same ten versions.
+**Picture:** The editor with requirements.in: at "writes" in sentence 2 textfix==3.* becomes textfix==3.1.0, green. In sentence 3 the tree of step 4, small: three blocks have a lock, seven are open. In sentence 4 the terminal, typed: uv pip compile requirements.in --generate-hashes --index-url http://localhost:8063/simple/ --no-header -o requirements.txt, with a label at the address (the small store of this lab), and the answer Resolved 10 packages. In sentence 5 a second file requirements.txt with ten lines, and all ten blocks of the tree get a lock. In sentence 6 two builds side by side with the same ten versions.
 
 1. The first cure is a fixed version: one exact number in place of any version three.
 2. Helen goes back to the good version. She writes three dot one dot zero into her file.
@@ -206,11 +206,12 @@ Total: about 13:15.
 2. The build takes the fixed list, with the good textfix and the new Flask.
 3. She makes a new list of parts and scans it. Textfix is the good one, and no fault comes back.
 4. The app for the labels gets the good version too.
-5. Then she pushes the shop to a registry, the store for images. For this test, it is on her laptop.
+5. Then she gives it the name of a registry, the store for images, and pushes it there.
+6. For this test, the registry is on her laptop.
 
 ### 15. What is a digest?
 
-**Picture:** The registry with the image greenleaf:1.4.1. In sentence 1 the last line of the push: 1.4.1: digest: sha256:..., the digest is marked blue. In sentence 2 the tag 1.4.1 as a label on a string. In sentence 3 the label moves to a second, different image, red. In sentence 4 the digest is pressed into the image like a stamp and does not move. In sentence 5 the terminal: IMAGE=$(docker inspect -f '{{index .RepoDigests 0}}' registry.localhost:5001/greenleaf:1.4.1), then echo $IMAGE with the full name.
+**Picture:** The registry with the image greenleaf:1.4.1. In sentence 1 the last line of the push: 1.4.1: digest: sha256:..., the digest is marked blue. In sentence 2 the tag 1.4.1 as a label on a string. In sentence 3 the label moves to a second, different image, red. In sentence 4 the digest is pressed into the image like a stamp and does not move. In sentence 5 the terminal: IMAGE=$(docker inspect -f '{{join .RepoDigests "\n"}}' registry.localhost:5001/greenleaf:1.4.1 | grep registry), then echo $IMAGE with the full name.
 
 1. The push gives back a digest. It is the fingerprint of the complete image.
 2. Why does Helen need it? The image already has a name: greenleaf, one dot four dot one.
@@ -222,7 +223,7 @@ Total: about 13:15.
 
 **Picture:** In sentence 1 the image with its digest, and a question mark over it: who? In sentence 2 two keys, one clay and one blue. In sentence 3 the private key goes to Helen, with a lock. In sentence 4 copies of the public key go to three people and to a cluster. In sentence 5 the terminal: cosign generate-key-pair --output-key-prefix ~/keys/cosign, and the answers Private key written to, Public key written to. In sentence 6 the folder ~/keys stands outside of the folder greenleaf, which has the sign of Git. In sentence 7 a small page of a GitHub run with no key in it.
 
-1. The digest says which image it is. But who made it?
+1. The digest says which image it is. But who says that it is ours?
 2. A signature gives the answer. It needs two keys that belong together.
 3. The private key signs. Only Helen has it.
 4. The public key checks a signature. All people can have it.

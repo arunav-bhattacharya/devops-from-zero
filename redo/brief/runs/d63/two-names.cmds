@@ -1,0 +1,8 @@
+## a Docker with the new store for images: an image has a digest for each of its names
+docker run -d --name registry -p 5001:5001 -e REGISTRY_HTTP_ADDR=:5001 registry:3.1.5
+echo 'FROM python:3.13-slim' | docker build -q -t stock:1.1 -
+docker tag stock:1.1 localhost:5001/stock:1.1
+docker push localhost:5001/stock:1.1 | tail -1
+docker inspect -f '{{index .RepoDigests 0}}' localhost:5001/stock:1.1
+docker inspect -f '{{join .RepoDigests "\n"}}' localhost:5001/stock:1.1 | grep localhost
+docker info 2>/dev/null | grep -E "Storage Driver|driver-type"

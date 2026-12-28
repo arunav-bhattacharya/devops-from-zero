@@ -1,0 +1,12 @@
+## the store of the lab is on: only the address after --index-url has the package textfix
+docker run -d --name packages -p 8063:8063 -v "$PWD/packages":/srv python:3.13-slim python /srv/store.py
+sed -i.bak 's/textfix==3.*/textfix==3.1.0/' requirements.in
+cat requirements.in
+uv pip compile requirements.in --generate-hashes --index-url http://localhost:8063/simple/ --no-header -o requirements.txt 2>&1 | grep Resolved
+grep -A1 textfix== requirements.txt
+docker build -q --no-cache -t greenleaf:1.4.1 .
+## the store is off: each command stops, and none asks the public store for textfix
+docker rm -f packages
+uv pip compile requirements.in --no-cache --index-url http://localhost:8063/simple/ -o r2.txt 2>&1 | tail -3
+docker build --no-cache -f Dockerfile.loose -t greenleaf:try . 2>&1 | grep -E "ERROR|Looking" | cut -c1-160
+docker build --no-cache -t greenleaf:try . 2>&1 | grep -E "ERROR|Looking" | cut -c1-160
