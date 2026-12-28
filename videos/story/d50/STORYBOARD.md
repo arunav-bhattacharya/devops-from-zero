@@ -202,7 +202,7 @@ Total: about 13:25.
 
 1. The third kind is for times. How long does a payment take?
 2. An average hides the slow ones. One customer waits two seconds, and nobody sees it.
-3. So the shop has boxes with fixed limits: from ten milliseconds to two and a half seconds.
+3. The shop has boxes with fixed limits. The first is ten milliseconds: ten thousandths of a second.
 4. Each box counts the payments that are not slower than its limit.
 5. A payment of thirty milliseconds counts in the box of fifty, and in each larger box.
 6. This kind is called a histogram. It costs more, because each box is a time series.
