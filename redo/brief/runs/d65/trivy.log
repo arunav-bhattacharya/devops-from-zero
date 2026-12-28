@@ -1,0 +1,129 @@
+$ trivy config --quiet draft-1/report.tf
+
+Report Summary
+
+┌────────┬───────────┬───────────────────┐
+│ Target │   Type    │ Misconfigurations │
+├────────┼───────────┼───────────────────┤
+│ .      │ terraform │         0         │
+└────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+[exit 0]
+$ trivy config --quiet draft-3/report.tf
+
+Report Summary
+
+┌────────┬───────────┬───────────────────┐
+│ Target │   Type    │ Misconfigurations │
+├────────┼───────────┼───────────────────┤
+│ .      │ terraform │         0         │
+└────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+[exit 0]
+$ trivy config --quiet draft-2/report.tf
+
+Report Summary
+
+┌────────┬───────────┬───────────────────┐
+│ Target │   Type    │ Misconfigurations │
+├────────┼───────────┼───────────────────┤
+│ .      │ terraform │         0         │
+└────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+[exit 0]
+$ trivy config --quiet wrong-name/report.tf
+
+Report Summary
+
+┌────────┬───────────┬───────────────────┐
+│ Target │   Type    │ Misconfigurations │
+├────────┼───────────┼───────────────────┤
+│ .      │ terraform │         0         │
+└────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+[exit 0]
+$ trivy config --quiet port-22/report.tf
+
+Report Summary
+
+┌────────┬───────────┬───────────────────┐
+│ Target │   Type    │ Misconfigurations │
+├────────┼───────────┼───────────────────┤
+│ .      │ terraform │         0         │
+└────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+[exit 0]
+$ trivy config --quiet port-22-group/report.tf
+
+Report Summary
+
+┌───────────┬───────────┬───────────────────┐
+│  Target   │   Type    │ Misconfigurations │
+├───────────┼───────────┼───────────────────┤
+│ .         │ terraform │         0         │
+├───────────┼───────────┼───────────────────┤
+│ report.tf │ terraform │         1         │
+└───────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+report.tf (terraform)
+=====================
+Tests: 1 (SUCCESSES: 0, FAILURES: 1)
+Failures: 1 (UNKNOWN: 0, LOW: 0, MEDIUM: 0, HIGH: 1, CRITICAL: 0)
+
+AWS-0107 (HIGH): Security group rule allows unrestricted ingress from any IP address.
+════════════════════════════════════════
+Security groups provide stateful filtering of ingress and egress network traffic to AWS
+resources. It is recommended that no security group allows unrestricted ingress access to
+remote server administration ports, such as SSH to port 22 and RDP to port 3389.
+
+
+See https://avd.aquasec.com/misconfig/aws-0107
+────────────────────────────────────────
+ report.tf:13
+   via report.tf:7-14 (aws_vpc_security_group_ingress_rule.report)
+────────────────────────────────────────
+   7   resource "aws_vpc_security_group_ingress_rule" "report" {
+   8     security_group_id = aws_security_group.db.id
+   9     description       = "A test: SSH for all addresses"
+  10     ip_protocol       = "tcp"
+  11     from_port         = 22
+  12     to_port           = 22
+  13 [   cidr_ipv4         = "0.0.0.0/0"
+  14   }
+────────────────────────────────────────
+
+
+[exit 0]
+$ trivy config --quiet old-form/report.tf
+
+Report Summary
+
+┌────────┬───────────┬───────────────────┐
+│ Target │   Type    │ Misconfigurations │
+├────────┼───────────┼───────────────────┤
+│ .      │ terraform │         0         │
+└────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+[exit 0]

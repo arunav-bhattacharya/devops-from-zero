@@ -9,7 +9,10 @@ One firewall rule for a database, in three drafts, and one rule of our own that 
 | `draft-3/` | Only the rule with one address |
 | `wrong-name/` | One field has a name that does not exist |
 | `port-22/` | A test for the scanner: port 22 is open for all addresses |
+| `port-22-group/` | The same test, with the security group in the file. trivy needs it |
 | `old-form/` | The open rule again, in the older form with a block `ingress`. It is for the task |
+| `versions.tf` | The AWS provider and its region |
+| `practice_override.tf` | Invented keys, so that `terraform plan` runs with no AWS account. Remove it for real work |
 | `answers/` | Fifteen real answers of two small local models, with no change |
 | `check_plan.py` | Our own rule: port 5432 never opens for all addresses |
 | `test_check_plan.py` | Six tests of this rule |
@@ -26,6 +29,15 @@ uv run check_plan.py plan.json
 
 You need `uv`. The first run of `uvx` gets checkov from PyPI.
 
-Each `plan.json` is written by hand, in the form of `terraform show -json`. It is not from a real AWS account. With Terraform and an account, `terraform plan -out=plan.out` and `terraform show -json plan.out > plan.json` make this file.
+Each `plan.json` is a real plan of Terraform 1.17.3 with the AWS provider 6.75.0. We only added line breaks. With Terraform, you make it again, and you need no AWS account:
+
+```bash
+terraform init
+terraform validate
+terraform plan -out=plan.out
+terraform show -json plan.out > plan.json
+```
+
+The provider needs about 720 MB on your disk. Do not run `terraform apply`: the keys are invented.
 
 All addresses and names are examples. `203.0.113.25` is from a block for documentation.

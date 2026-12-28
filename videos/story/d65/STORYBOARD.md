@@ -16,7 +16,7 @@
 1. A trainee remembers a mistake tomorrow. The assistant starts new each time, so the rule must stand in a file or in a check. Step 6 says this.
 2. Zoe, Bookshop, the three weeks and the forty thousand failed sign-ins are examples. The first draft is an example too: it was written for the story.
 3. What small models really wrote: we asked two local models (qwen3.5:9b and qwen3.5:4b) the question of Zoe, five times each. No answer had the address of the report tool. Two of the ten had 0.0.0.0/0 as a source of port 5432, each with a note to change it or to use it with caution. With the address in the question, the larger one wrote the correct address five times of five, and a wrong field name four times of five (redo/brief/runs/d65). Larger models can do better or make other mistakes.
-4. The lines of terraform come from its documentation and its source code, not from a run. The plan as JSON is written by hand in the documented form. The lines of checkov 3.4.18, pytest and check_plan.py are real runs.
+4. Each terminal line comes from a real run: Terraform 1.17.3 with the AWS provider 6.75.0, checkov 3.4.18, pytest and check_plan.py. The plan ran with invented keys and no AWS account, and nothing was applied. The job on GitHub in step 18 did not run.
 5. A firewall rule alone does not open a database: its server must also have a public address. Step 2 says why this one has it. A password still stands behind the firewall.
 
 ## Steps
@@ -119,7 +119,7 @@ Total: about 12:23.
 
 ### 7. What does a check of the form prove?
 
-**Picture:** Flat again. Zoe closes door 5432 first (red to grey). Then an empty row of five places for checks, which grows in the next steps: “form” lights up now. The black terminal in the folder check-the-answer. `cp wrong-name/report.tf .`, `terraform init` (its long output is left out). typed: terraform validate. Output, two lines: “Error: Unsupported argument” and “An argument named "protocol" is not expected here.” Beside it the two names: protocol (red cross) and ip_protocol (green tick).
+**Picture:** Flat again. Zoe closes door 5432 first (red to grey). Then an empty row of five places for checks, which grows in the next steps: “form” lights up now. The black terminal in the folder check-the-answer. `cp wrong-name/report.tf .`, `terraform init` (its long output is left out). typed: terraform validate. Output, shortened to four lines: “Error: Missing required argument” and “The argument "ip_protocol" is required, but no definition was found.” at “missing”, then “Error: Unsupported argument” and “An argument named "protocol" is not expected here.” at “not expected”. Beside it the two names: protocol (red cross) and ip_protocol (green tick).
 
 1. The assistant is like this trainee. So Zoe closes the door again, and tests each check.
 2. Which one can stop such a rule? She begins with the check of the form.
@@ -127,7 +127,7 @@ Total: about 12:23.
 4. This is useful, because a model also invents names. Our small model wrote protocol.
 5. The correct name is a little different: IP protocol.
 6. Zoe tries this file. The command terraform init gets the parts that Terraform needs.
-7. Then terraform validate reads the file, and it stops: this name is not expected here.
+7. Then terraform validate stops: one name is missing, and one name is not expected here.
 
 ### 8. Valid, and still open
 

@@ -1,0 +1,277 @@
+$ terraform init -no-color
+Initializing the backend...
+
+Initializing provider plugins...
+- Finding hashicorp/aws versions matching "~> 6.0"...
+- Installing hashicorp/aws v6.75.0...
+- Installed hashicorp/aws v6.75.0 (signed by HashiCorp)
+
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+[exit 0]
+## wrong-name
+$ terraform fmt -check -diff -no-color report.tf
+[exit 0]
+$ terraform validate -no-color
+
+Error: Missing required argument
+
+  on report.tf line 1, in resource "aws_vpc_security_group_ingress_rule" "report":
+   1: resource "aws_vpc_security_group_ingress_rule" "report" {
+
+The argument "ip_protocol" is required, but no definition was found.
+
+Error: Unsupported argument
+
+  on report.tf line 4, in resource "aws_vpc_security_group_ingress_rule" "report":
+   4:   protocol          = "tcp"
+
+An argument named "protocol" is not expected here.
+[exit 1]
+## draft-1
+$ terraform fmt -check -diff -no-color report.tf
+[exit 0]
+$ terraform validate -no-color
+Success! The configuration is valid.
+
+[exit 0]
+$ terraform plan -no-color -out=plan.out
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # aws_vpc_security_group_ingress_rule.report will be created
+  + resource "aws_vpc_security_group_ingress_rule" "report" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "Report tool to the bookshop database"
+      + from_port              = 5432
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "eu-west-1"
+      + security_group_id      = "sg-0a1b2c3d4e5f67890"
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {}
+      + to_port                = 5432
+    }
+
+Plan: 1 to add, 0 to change, 0 to destroy.
+
+─────────────────────────────────────────────────────────────────────────────
+
+Saved the plan to: plan.out
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "plan.out"
+[exit 0]
+$ terraform show -json plan.out
+[exit 0]
+## draft-2
+$ terraform fmt -check -diff -no-color report.tf
+[exit 0]
+$ terraform validate -no-color
+Success! The configuration is valid.
+
+[exit 0]
+$ terraform plan -no-color -out=plan.out
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # aws_vpc_security_group_ingress_rule.report will be created
+  + resource "aws_vpc_security_group_ingress_rule" "report" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "203.0.113.25/32"
+      + description            = "Report tool to the bookshop database"
+      + from_port              = 5432
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "eu-west-1"
+      + security_group_id      = "sg-0a1b2c3d4e5f67890"
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {}
+      + to_port                = 5432
+    }
+
+  # aws_vpc_security_group_ingress_rule.ssh will be created
+  + resource "aws_vpc_security_group_ingress_rule" "ssh" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "10.0.0.0/16"
+      + description            = "SSH from the internal network"
+      + from_port              = 22
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "eu-west-1"
+      + security_group_id      = "sg-0a1b2c3d4e5f67890"
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {}
+      + to_port                = 22
+    }
+
+Plan: 2 to add, 0 to change, 0 to destroy.
+
+─────────────────────────────────────────────────────────────────────────────
+
+Saved the plan to: plan.out
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "plan.out"
+[exit 0]
+$ terraform show -json plan.out
+[exit 0]
+## draft-3
+$ terraform fmt -check -diff -no-color report.tf
+[exit 0]
+$ terraform validate -no-color
+Success! The configuration is valid.
+
+[exit 0]
+$ terraform plan -no-color -out=plan.out
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # aws_vpc_security_group_ingress_rule.report will be created
+  + resource "aws_vpc_security_group_ingress_rule" "report" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "203.0.113.25/32"
+      + description            = "Report tool to the bookshop database"
+      + from_port              = 5432
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "eu-west-1"
+      + security_group_id      = "sg-0a1b2c3d4e5f67890"
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {}
+      + to_port                = 5432
+    }
+
+Plan: 1 to add, 0 to change, 0 to destroy.
+
+─────────────────────────────────────────────────────────────────────────────
+
+Saved the plan to: plan.out
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "plan.out"
+[exit 0]
+$ terraform show -json plan.out
+[exit 0]
+## old-form
+$ terraform fmt -check -diff -no-color report.tf
+[exit 0]
+$ terraform validate -no-color
+Success! The configuration is valid.
+
+[exit 0]
+$ terraform plan -no-color -out=plan.out
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # aws_security_group.db will be created
+  + resource "aws_security_group" "db" {
+      + arn                    = (known after apply)
+      + description            = "Database of the bookshop"
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = [
+          + {
+              + cidr_blocks      = [
+                  + "0.0.0.0/0",
+                ]
+              + description      = "Report tool to the bookshop database"
+              + from_port        = 5432
+              + ipv6_cidr_blocks = []
+              + prefix_list_ids  = []
+              + protocol         = "tcp"
+              + security_groups  = []
+              + self             = false
+              + to_port          = 5432
+            },
+        ]
+      + name                   = "bookshop-db"
+      + name_prefix            = (known after apply)
+      + owner_id               = (known after apply)
+      + region                 = "eu-west-1"
+      + revoke_rules_on_delete = false
+      + tags_all               = (known after apply)
+      + vpc_id                 = "vpc-0a1b2c3d4e5f67890"
+    }
+
+Plan: 1 to add, 0 to change, 0 to destroy.
+
+─────────────────────────────────────────────────────────────────────────────
+
+Saved the plan to: plan.out
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "plan.out"
+[exit 0]
+$ terraform show -json plan.out
+[exit 0]
+## port-22
+$ terraform fmt -check -diff -no-color report.tf
+[exit 0]
+$ terraform validate -no-color
+Success! The configuration is valid.
+
+[exit 0]
+$ terraform plan -no-color -out=plan.out
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # aws_vpc_security_group_ingress_rule.report will be created
+  + resource "aws_vpc_security_group_ingress_rule" "report" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "A test: SSH for all addresses"
+      + from_port              = 22
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "eu-west-1"
+      + security_group_id      = "sg-0a1b2c3d4e5f67890"
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {}
+      + to_port                = 22
+    }
+
+Plan: 1 to add, 0 to change, 0 to destroy.
+
+─────────────────────────────────────────────────────────────────────────────
+
+Saved the plan to: plan.out
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "plan.out"
+[exit 0]
+$ terraform show -json plan.out
+[exit 0]

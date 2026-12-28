@@ -1,8 +1,7 @@
 """Lesson d65, "Check what an AI assistant writes", one part for each chapter of the film. Run: python3 redo/brief/gen/d65.py
 
-The outputs of checkov 3.4.18, pytest, check_plan.py, PostgreSQL 18 and the two local models come from runs on the test Mac:
-redo/brief/runs/d65/ (film, boxes, ask, task, postgres). The outputs of terraform come from its documentation and its source code, and
-the plans as JSON are written by hand: the text says so. The film: videos/story/d65. The files of the reader: labs/check-the-answer.
+The outputs of Terraform 1.17.3 (container, AWS provider 6.75.0, invented keys), checkov 3.4.18, trivy 0.77.0, pytest, check_plan.py,
+PostgreSQL 18 and the two local models come from runs on the test Mac: redo/brief/runs/d65/ (terraform, trivy, film, boxes, ask, task, postgres). The film: videos/story/d65. The files of the reader: labs/check-the-answer.
 The text obeys ASD-STE100. The page has the work at the desk. It does not tell the story of the film again.
 """
 import json, pathlib, sys
@@ -61,27 +60,28 @@ These are the faults to expect in such answers:
 
 S2 = """Run the check of the form first, because it is fast. Then run the scan. Do not read a green result as "safe".
 
-`terraform validate` needs the parts of the provider, but no account. Run `terraform init` one time before it:
+`terraform validate` needs the AWS provider, about 720 MB, but no account. Run `terraform init` one time before it:
 
 ```bash
-$ terraform init -backend=false
+$ terraform init
 $ terraform validate
 ```
 
-For the first draft, the documentation and the source code of Terraform give this answer:
+For the first draft, Terraform 1.17.3 gave this answer:
 
 ```text
 Success! The configuration is valid.
 ```
 
-The folder `wrong-name` has a field with the name `protocol`. The correct name is `ip_protocol`. For this fault, Terraform has this text:
+The folder `wrong-name` has a field with the name `protocol`. The correct name is `ip_protocol`. Terraform finds two errors, one for each name (we left out the lines with the place):
 
 ```text
+Error: Missing required argument
+The argument "ip_protocol" is required, but no definition was found.
+
 Error: Unsupported argument
 An argument named "protocol" is not expected here.
 ```
-
-We did not run Terraform for this page, so your output has more lines than these.
 
 The scanner checkov is different: it does not know each field, but it knows common faults. On the test Mac, version 3.4.18 gave these results:
 
@@ -91,13 +91,20 @@ The scanner checkov is different: it does not know each field, but it knows comm
 | `port-22`: port 22 open for all | 4 passed, 1 failed | The check `CKV_AWS_24` has it |
 | `wrong-name` | 5 passed, 0 failed | It does not look for wrong names |
 
-A second scanner, trivy, has the same limit here. The source code of its check `AWS-0107` looks only at the ports for SSH and RDP, 22 and 3389. We read this code and did not run trivy.
+A second scanner, trivy 0.77, was also green for `draft-1`: 0 faults. Its check `AWS-0107` looks only at the ports for SSH and RDP, 22 and 3389.
+
+trivy has one more limit. For `port-22`, it found 0 faults too, because the file has only the number of the security group. For `port-22-group`, with the group in the same file, it found the open port 22. So a scan of one file can miss a fault that a scan of the full folder finds:
+
+```bash
+$ trivy config --quiet port-22/report.tf
+$ trivy config --quiet port-22-group/report.tf
+```
 
 This is no fault of the scanners. A web server must be open for all addresses on port 443, so a general check cannot forbid `0.0.0.0/0`. Only your team knows that port 5432 is different."""
 
 S3 = """Write the rule on the plan, not on the file. In the plan, each variable has its value, so `var.source` cannot hide an open address.
 
-These two commands make the plan as data. They need Terraform and an account:
+These two commands make the plan as data:
 
 ```bash
 $ terraform plan -out=plan.out
@@ -125,7 +132,9 @@ The list `resource_changes` has one entry for each resource. `after` is the reso
 }
 ```
 
-This is a shorter copy. The complete `plan.json` files of the lab are written by hand in the documented form, because the test Mac has no Terraform.
+This is a shorter copy. The `plan.json` files of the lab are real plans, and you can use them without Terraform.
+
+We made them with no AWS account. The file `practice_override.tf` gives the provider invented keys and switches off its first calls to AWS. This works for a plan of new resources only. Remove this file before you work with a real account, and never run `terraform apply` with it.
 
 The rule reads this list. It uses only Python, with no package:
 
@@ -177,7 +186,7 @@ S5 = """Read the difference, not the summary of the assistant. Ask three questio
 
 The second draft passes each check of this page. A person finds its fault in the lines that begin with `+`.
 
-Which check found which fault? All results except the column "Form" come from our runs:
+Which check found which fault? The columns "Form" and "Scan" (checkov) and the results of the own rule come from our runs:
 
 | The fault | Form | Scan | Own rule and person |
 |---|---|---|---|
@@ -192,7 +201,7 @@ Then put the checks into the pipeline. This is the complete job of the lab:
 """ + code("checks.yaml") + """
 ```
 
-This job did not run on GitHub for this page. The step with the plan needs a role in your AWS account that can only read. The lesson [Terraform on a real cloud](#d35) makes one.
+This job did not run on GitHub for this page. In a real repository, `practice_override.tf` must not be there. The step with the plan needs a role in your AWS account that can only read. The lesson [Terraform on a real cloud](#d35) makes one.
 
 A red job alone stops nobody. Two settings of the repository do it:
 
@@ -417,7 +426,7 @@ L = {
 - A different way in. A change of a second security group, or a rule in the web console of AWS, never comes into this plan.
 - An old rule. The rule reads all resources of the plan, also the ones that do not change. But it sees only what this Terraform folder has.
 
-A plan as JSON also has a danger of its own. The documentation of Terraform says that `-json` shows sensitive values in plain text. So do not keep `plan.json` as a public artifact of the pipeline, and do not paste it into a question.
+A plan as JSON also has a danger of its own. The documentation of Terraform says that `-json` shows sensitive values in plain text. You can see it in the lab: the invented `secret_key` stands in `plan.json`. So do not keep `plan.json` as a public artifact of the pipeline, and do not paste it into a question.
 
 Do you want to repeat our test with the models? The script `redo/brief/runs/d65/ask.py` in the repository of this course asks a local model through Ollama, with no key and no cost. Your answers will be different from ours."""},
     "sources": [
