@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 81, scenes 77, check 75.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 81, scenes 77, check 76.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -82,7 +82,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | **Service mesh** | | | | |
 | d58 Why a service mesh | ready | ready | ready |  |
 | d59 Istio: who may call whom | ready | ready | ready |  |
-| d60 Do you need a service mesh? | ready | ready | in work | 1 to run later (notes) |
+| d60 Do you need a service mesh? | ready | ready | ready | 1 to run later (notes) |
 | **Dynatrace** | | | | |
 | d61 Dynatrace: one problem, one cause | ready | ready | ready | 4 to run later (notes) |
 | d62 DQL: ask the right question | ready | ready | ready | 6 to run later (notes) |
