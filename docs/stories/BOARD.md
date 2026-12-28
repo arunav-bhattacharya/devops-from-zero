@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 72, scenes 70, check 62.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 73, scenes 70, check 62.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -61,9 +61,9 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d42 Settings: ConfigMap and Secret | ready | ready | ready |  |
 | d43 Health, limits and more copies | ready | ready | in work |  |
 | d44 One door for all apps | in work |  |  |  |
-| d45 Helm and Kustomize | in work |  |  |  |
-| d46 Find the fault in Kubernetes |  |  |  |  |
-| d78 Update a cluster that is in use |  |  |  |  |
+| d45 Helm and Kustomize | ready | in work |  |  |
+| d46 Find the fault in Kubernetes | in work |  |  |  |
+| d78 Update a cluster that is in use | in work |  |  |  |
 | **GitOps with Argo CD** | | | | |
 | d47 GitOps with Argo CD | in work |  |  |  |
 | d48 From test to production with GitOps |  |  |  |  |
@@ -91,7 +91,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d75 Change a database with no pause | ready | ready | ready |  |
 | d77 Load tests before the big day | ready | ready | in work |  |
 | d74 Backup, and the way back | ready | ready | ready |  |
-| d73 The first 30 minutes of an incident |  |  |  |  |
+| d73 The first 30 minutes of an incident | in work |  |  |  |
 | **The cloud in daily work** | | | | |
 | d81 Rights in the cloud | ready | ready | ready |  |
 | d79 A database that the cloud runs | ready | in work |  |  |

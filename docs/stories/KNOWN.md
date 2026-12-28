@@ -1,6 +1,6 @@
 # What the viewer knows: the concepts in the order of the scripts
 
-Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1250 rows.
+Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1253 rows.
 
 **How to use it:** find your lesson in `redo/content/course.json`. All rows of the lessons before it are known. Give such a concept one sentence of reminder at its first use. A concept that is not here before your lesson needs a step of its own.
 
@@ -834,20 +834,20 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Time zone | d54, 4 | d74 comes later |
 | UTC, world time | d54, 4 | the word was only a name in d17 |
 | Shelf and sign (comparison) | d54, 7 | built up from the ground |
-| Loki | d54, 9 | built up from the ground |
-| Stream | d54, 10 | built up from the ground |
+| Loki | d54, 9 | A store for log lines. It finds them by a few labels, and reads the text when you ask. |
+| Stream | d54, 10 | All log lines in Loki that have exactly the same labels. |
 | The label finds, the text is read | d54, 11 | built up from the ground |
 | A list with each value (no word "index") | d54, 12 | only the need and the price |
 | 864,000 and 3,600 lines | d54, 12 | calculation |
 | Bad label, too many streams | d54, 13 | d50 has it for numbers; new for lines |
-| Alloy, collector | d54, 14 | built up from the ground |
+| Alloy, collector | d54, 14 | A collector: it reads the log lines of the containers, puts labels on them, and sends them to Loki. |
 | Name that Compose writes on a container | d54, 15 | service of Compose d21; the plate is new |
 | Two Compose files, option f | d54, 16 | built up from the ground |
 | Seconds since 1970, a moment | d54, 17 | built up from the ground |
 | LogQL, braces | d54, 19 | braces d50; LogQL new |
 | "Contains" (pipe and equals sign) | d54, 20 | pipe d05; new |
 | JSON, reading of the names | d54, 21 | d05; new for a question |
-| Explore, two sides with one time | d54, 22 | built up from the ground |
+| Explore, two sides with one time | d54, 22 | The page of Grafana for a question that you ask one time. |
 | Count of lines over a time | d54, 24 | rate d51; new for lines |
 | Limit five, one minute, with both costs | d54, 25 | built up from the ground |
 | Contact point | d54, 26 | receiver d52; new name |
@@ -1192,6 +1192,7 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Account in the cloud: number, bill, users, things | d83, 10 | the word is in d13 with no ground; new here |
 | Two meanings of "account" | d83, 10 | In the cloud: a closed set of things, users and rights with one number and one bill. Rights end at its border by default. |
 | Region against account | d83, 11 | In the cloud: a closed set of things, users and rights with one number and one bill. Rights end at its border by default. |
+| Colour of an account: red for production, green for test | d83, 11 | In the cloud: a closed set of things, users and rights with one number and one bill. Rights end at its border by default. |
 | Organization, one bill | d83, 12 | A family of accounts, with one bill and with rules from one place. |
 | Management account ("top account") | d83, 12 | In the cloud: a closed set of things, users and rights with one number and one bill. Rights end at its border by default. |
 | Invitation of an old account | d83, 13 | In the cloud: a closed set of things, users and rights with one number and one bill. Rights end at its border by default. |
@@ -1204,6 +1205,7 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Yes from above and yes from inside | d83, 21 | "no sentence means no" d81 |
 | Our sum against an answer of AWS | d83, 22 | built up from the ground |
 | An exception makes a hole | d83, 24 | built up from the ground |
+| The account leaves the organization, and no rule holds | d83, 24 | In the cloud: a closed set of things, users and rights with one number and one bill. Rights end at its border by default. |
 | Group of accounts (OU) | d83, 25 | In the cloud: a closed set of things, users and rights with one number and one bill. Rights end at its border by default. |
 | Organization trail, log account | d83, 27 | In the cloud: a closed set of things, users and rights with one number and one bill. Rights end at its border by default. |
 | Landing zone, guardrail | d83, 28 | A prepared set of accounts with its rules, for teams that come later. |
@@ -1386,13 +1388,14 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Concept | Lesson, step | The viewer knows then |
 |---|---|---|
 | Golden path | d67, 1 | A ready and tested way to do a common job, for example to start a new service. |
-| kubectl, option -L, namespace | d67, 3 | d39; -L is new |
+| kubectl, namespace, option -n, option -L | d67, 3 | d39; -L is new |
 | Rule against ready way | d67, 4 | built up from the ground |
 | Platform team | d67, 7 | A team that builds tools for the other teams, so they can do common jobs alone and at once. |
 | Service template | d67, 9 | A project with all first files. Each new service starts as a copy of it. |
 | Placeholder (my-team) and its check | d67, 10 | built up from the ground |
 | Catalog | d67, 14 | built up from the ground |
 | Team label | d67, 15 | A key and a value on a Pod that name its team, for example `team: print`. |
+| What happens when Kyverno itself stops (`failurePolicy: Ignore`), and the gap that it leaves | d67, 18 | built up from the ground |
 | Price of a processor, cost of a Pod | d67, 20 | built up from the ground |
 | Showback (page: chargeback, FinOps) | d67, 22 | Each team sees its own cost. The money stays in one budget. |
 | Idle cost | d67, 23 | The price of the part of a server that nobody reserved. |
