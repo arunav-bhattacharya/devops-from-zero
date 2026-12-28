@@ -25,5 +25,7 @@ Object.assign(KIT.LINES, {
  "$ kubectl exec -n prod deployment/bookshop \\": "<tspan fill=\"#3FD36B\">kubectl</tspan> exec <tspan fill=\"#3CCFE0\">-n</tspan> prod deployment/bookshop \\",
  "$ kubectl logs -n prod deployment/bookshop": "<tspan fill=\"#3FD36B\">kubectl</tspan> logs <tspan fill=\"#3CCFE0\">-n</tspan> prod deployment/bookshop",
  "$ git revert --no-edit HEAD": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">revert</tspan> <tspan fill=\"#3CCFE0\">--no-edit</tspan> HEAD",
- "$ python3 compare.py": "<tspan fill=\"#3FD36B\">python3</tspan> <tspan fill=\"#D392F0\">compare.py</tspan>"
+ "$ python3 compare.py": "<tspan fill=\"#3FD36B\">python3</tspan> <tspan fill=\"#D392F0\">compare.py</tspan>",
+ "$ git push -u origin production-1.4.3": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">push</tspan> <tspan fill=\"#3CCFE0\">-u</tspan> origin production-1.4.3",
+ "$ kubectl get pods -A -l app=my-app \\": "<tspan fill=\"#3FD36B\">kubectl</tspan> get pods <tspan fill=\"#3CCFE0\">-A</tspan> <tspan fill=\"#3CCFE0\">-l</tspan> app=my-app \\"
 });
