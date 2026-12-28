@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 51, scenes 33, check 14.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 51, scenes 33, check 16.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -13,16 +13,16 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d03 The shell and the file system | ready | ready | ready |  |
 | d04 Search in log files | ready | ready | ready |  |
 | d05 Pipes and small tools | ready | ready | ready | 2 to run later (notes) |
-| d06 Users, permissions and services | ready | ready | in work |  |
-| d07 Scripts that you can trust | ready | ready | in work |  |
+| d06 Users, permissions and services | ready | ready | ready |  |
+| d07 Scripts that you can trust | ready | ready | ready |  |
 | **Version control with Git** | | | | |
 | d08 How Git keeps your work | ready | ready | ready |  |
 | d09 Branches and a safe push | ready | ready | ready |  |
 | **Networking and the cloud** | | | | |
 | d10 Names, addresses and ports | ready | ready | in work |  |
 | d11 HTTPS and the server in front | ready | ready | ready | 1 to run later (notes) |
-| d12 A small network in the cloud | ready | ready |  |  |
-| d13 An AWS account with no stored key | ready | ready |  | 6 to run later (notes) |
+| d12 A small network in the cloud | ready | ready | in work |  |
+| d13 An AWS account with no stored key | ready | ready | in work | 6 to run later (notes) |
 | d14 A server with no open door | ready | in work |  | 5 to run later (notes) |
 | **Python scripts for automation** | | | | |
 | d15 A script that tells the truth | ready | ready | ready | 1 to run later (notes) |
