@@ -1,0 +1,478 @@
+git version 2.56.0
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin26)
+1.7.12
+
+## a good run, and the test of the old alarm
+$ uv run -q ../practice_runner.py . deploy.yml
+
+build
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Pack the shop
+  ✓ Keep the package
+
+deploy
+  ✓ Get the code
+  ✓ Get the package
+  ✓ Deploy
+  - Ring the alarm
+
+$ uv run -q ../practice_runner.py . deploy.yml -f break-deploy=true
+
+build
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Pack the shop
+  ✓ Keep the package
+
+deploy
+  ✓ Get the code
+  ✓ Get the package
+  X Deploy
+      Server: test. The old version stops.
+      The new version starts.
+      KeyError: 'DISCOUNT'
+      The shop does not answer.
+      Process completed with exit code 1.
+  - Ring the alarm
+[exit 1]
+
+$ uv run -q ../practice_runner.py . deploy.yml -f break-deploy=true --why | tail -8
+      if success()  ->  yes
+      Server: test. The old version stops.
+      The new version starts.
+      KeyError: 'DISCOUNT'
+      The shop does not answer.
+      Process completed with exit code 1.
+  - Ring the alarm
+      if success() && (steps.deploy.outcome == 'failure')  ->  no
+
+$ actionlint
+
+## the repair
+$ git diff -U0
+diff --git a/.github/workflows/deploy.yml b/.github/workflows/deploy.yml
+index 70704b3..f196164 100644
+--- a/.github/workflows/deploy.yml
++++ b/.github/workflows/deploy.yml
+@@ -53 +53 @@ jobs:
+-        if: steps.deploy.outcome == 'failure'
++        if: failure() && steps.deploy.outcome == 'failure'
+
+$ actionlint
+
+$ git commit -am "Ring after a failed deploy"
+[main dd536e1] Ring after a failed deploy
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+$ git push
+To ~/shop.git
+   e390eb5..dd536e1  main -> main
+
+$ uv run -q ../practice_runner.py . deploy.yml -f break-deploy=true --why | tail -10
+  X Deploy
+      if success()  ->  yes
+      Server: test. The old version stops.
+      The new version starts.
+      KeyError: 'DISCOUNT'
+      The shop does not answer.
+      Process completed with exit code 1.
+  ✓ Ring the alarm
+      if failure() && steps.deploy.outcome == 'failure'  ->  yes
+      ALARM: The deploy failed
+
+$ uv run -q ../practice_runner.py . deploy.yml
+
+build
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Pack the shop
+  ✓ Keep the package
+
+deploy
+  ✓ Get the code
+  ✓ Get the package
+  ✓ Deploy
+  - Ring the alarm
+
+## the version
+$ git diff --stat
+ .github/workflows/deploy.yml | 25 ++++++++++++++++++++-----
+ 1 file changed, 20 insertions(+), 5 deletions(-)
+
+$ actionlint
+
+$ git commit -am "The alarm names the version"
+[main 0eaf411] The alarm names the version
+ 1 file changed, 20 insertions(+), 5 deletions(-)
+
+$ git push
+To ~/shop.git
+   dd536e1..0eaf411  main -> main
+
+$ git rev-parse HEAD
+0eaf411767ac49d4208045a0f37dc986ba2ff59c
+
+$ uv run -q ../practice_runner.py . deploy.yml --log
+
+version
+  ✓ Make the version
+
+build
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+      Collecting pytest==9.2.0 (from -r requirements-dev.txt (line 1))
+        Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+      Collecting ruff==0.17.8 (from -r requirements-dev.txt (line 2))
+        Downloading ruff-0.17.8-py3-none-macosx_11_0_arm64.whl.metadata (20 kB)
+      Collecting iniconfig>=2 (from pytest==9.2.0->-r requirements-dev.txt (line 1))
+        Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+      Collecting packaging>=24 (from pytest==9.2.0->-r requirements-dev.txt (line 1))
+        Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+      Collecting pluggy<2,>=1.6 (from pytest==9.2.0->-r requirements-dev.txt (line 1))
+        Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+      Collecting pygments>=2.15 (from pytest==9.2.0->-r requirements-dev.txt (line 1))
+        Downloading pygments-2.21.1-py3-none-any.whl.metadata (2.5 kB)
+      Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+      Downloading ruff-0.17.8-py3-none-macosx_11_0_arm64.whl (9.6 MB)
+         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.6/9.6 MB 51.0 MB/s  0:00:00
+      Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+      Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+      Downloading packaging-26.4-py3-none-any.whl (140 kB)
+      Downloading pygments-2.21.1-py3-none-any.whl (1.3 MB)
+         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 39.9 MB/s  0:00:00
+      Installing collected packages: ruff, pygments, pluggy, packaging, iniconfig, pytest
+      
+      Successfully installed iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.1 pytest-9.2.0 ruff-0.17.8
+  ✓ Run the tests
+      ============================= test session starts ==============================
+      platform darwin -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0
+      rootdir: ~/work
+      collected 1 item
+      
+      test_app.py .                                                            [100%]
+      
+      ============================== 1 passed in 0.04s ===============================
+  ✓ Pack the shop
+  ✓ Keep the package
+      kept: bookshop-1.4.0-ci.0eaf411.tar.gz
+
+deploy
+  ✓ Get the code
+  ✓ Get the package
+      got: bookshop-1.4.0-ci.0eaf411.tar.gz
+  ✓ Deploy
+      Server: shop. The old version stops.
+      The new version starts: 1.4.0-ci.0eaf411.
+      The shop answers.
+  - Ring the alarm
+
+$ uv run -q ../practice_runner.py . deploy.yml -f break-deploy=true
+
+version
+  ✓ Make the version
+
+build
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Pack the shop
+  ✓ Keep the package
+
+deploy
+  ✓ Get the code
+  ✓ Get the package
+  X Deploy
+      Server: test. The old version stops.
+      The new version starts: 1.4.0-ci.0eaf411.
+      KeyError: 'DISCOUNT'
+      The shop does not answer.
+      Process completed with exit code 1.
+  ✓ Ring the alarm
+      ALARM: Version 1.4.0-ci.0eaf411 did not start
+[exit 1]
+
+$ uv run -q ../practice_runner.py . deploy.yml -f break-deploy=true | grep ALARM
+      ALARM: Version 1.4.0-ci.0eaf411 did not start
+
+## two moments
+$ uv run -q ../practice_runner.py . title.yml --log
+
+print
+  ✓ The text goes into the command
+      A new page
+  ✓ The text goes through env
+      A new page
+
+$ uv run -q ../practice_runner.py . title.yml --log -f 'title=New page"; echo "I am a command'
+
+print
+  ✓ The text goes into the command
+      New page
+      I am a command
+  ✓ The text goes through env
+      New page"; echo "I am a command
+
+$ uv run -q ../practice_runner.py . title.yml --log -f 'title=Sam says "yes"'
+
+print
+  ✓ The text goes into the command
+      Sam says yes
+  ✓ The text goes through env
+      Sam says "yes"
+
+## write it one time
+$ git switch -c tidy
+Switched to a new branch 'tidy'
+
+$ git diff --stat
+ .github/workflows/ci.yml     | 16 ++++------------
+ .github/workflows/deploy.yml |  8 ++------
+ 2 files changed, 6 insertions(+), 18 deletions(-)
+
+$ actionlint
+
+$ git commit -m "One setup for three jobs"
+[tidy 499f68b] One setup for three jobs
+ 3 files changed, 18 insertions(+), 18 deletions(-)
+ create mode 100644 .github/actions/setup-app/action.yml
+
+$ uv run -q ../practice_runner.py . ci.yml
+
+lint
+  ✓ Get the code
+  ✓ Set up the shop
+  ✓ Check the style
+
+test
+  ✓ Get the code
+  ✓ Set up the shop
+  ✓ Run the tests
+
+$ uv run -q ../practice_runner.py . deploy.yml
+
+version
+  ✓ Make the version
+
+build
+  ✓ Get the code
+  ✓ Set up the shop
+  ✓ Run the tests
+  ✓ Pack the shop
+  ✓ Keep the package
+
+deploy
+  ✓ Get the code
+  ✓ Get the package
+  ✓ Deploy
+  - Ring the alarm
+
+$ actionlint
+
+$ git commit -m "One deploy for two servers"
+[tidy 548e6b2] One deploy for two servers
+ 2 files changed, 52 insertions(+), 22 deletions(-)
+ create mode 100644 .github/workflows/deploy-to.yml
+
+$ uv run -q ../practice_runner.py . deploy.yml
+
+version
+  ✓ Make the version
+
+build
+  ✓ Get the code
+  ✓ Set up the shop
+  ✓ Run the tests
+  ✓ Pack the shop
+  ✓ Keep the package
+
+test-server / deploy
+  ✓ Get the code
+  ✓ Get the package
+  ✓ Deploy
+  - Ring the alarm
+
+shop / deploy
+  ✓ Get the code
+  ✓ Get the package
+  ✓ Deploy
+  - Ring the alarm
+
+$ uv run -q ../practice_runner.py . deploy.yml -f break-deploy=true
+
+version
+  ✓ Make the version
+
+build
+  ✓ Get the code
+  ✓ Set up the shop
+  ✓ Run the tests
+  ✓ Pack the shop
+  ✓ Keep the package
+
+test-server / deploy
+  ✓ Get the code
+  ✓ Get the package
+  X Deploy
+      Server: test. The old version stops.
+      The new version starts: 1.4.0-ci.548e6b2.
+      KeyError: 'DISCOUNT'
+      The shop does not answer.
+      Process completed with exit code 1.
+  ✓ Ring the alarm
+      ALARM: Version 1.4.0-ci.548e6b2 did not start on test
+
+shop
+  - skipped
+[exit 1]
+
+## the four questions: good, broken, stopped
+$ uv run -q ../practice_runner.py . questions.yml --why
+
+ask
+  ✓ Do the work
+      if success()  ->  yes
+  ✓ No condition
+      if success()  ->  yes
+  - The wrong alarm
+      if success() && (steps.work.outcome == 'failure')  ->  no
+  ✓ success
+      if success()  ->  yes
+  - failure
+      if failure()  ->  no
+  - cancelled
+      if cancelled()  ->  no
+  ✓ always
+      if always()  ->  yes
+  ✓ not cancelled
+      if !cancelled()  ->  yes
+
+$ uv run -q ../practice_runner.py . questions.yml -f break-work=true --why
+
+ask
+  X Do the work
+      if success()  ->  yes
+      Process completed with exit code 1.
+  - No condition
+      if success()  ->  no
+  - The wrong alarm
+      if success() && (steps.work.outcome == 'failure')  ->  no
+  - success
+      if success()  ->  no
+  ✓ failure
+      if failure()  ->  yes
+  - cancelled
+      if cancelled()  ->  no
+  ✓ always
+      if always()  ->  yes
+  ✓ not cancelled
+      if !cancelled()  ->  yes
+[exit 1]
+
+$ uv run -q ../practice_runner.py . questions.yml --stop-at 'Do the work' --why
+
+ask
+  ! Do the work
+      if success()  ->  yes
+  - No condition
+      if success()  ->  no
+  - The wrong alarm
+      if success() && (steps.work.outcome == 'failure')  ->  no
+  - success
+      if success()  ->  no
+  - failure
+      if failure()  ->  no
+  ✓ cancelled
+      if cancelled()  ->  yes
+  ✓ always
+      if always()  ->  yes
+  - not cancelled
+      if !cancelled()  ->  no
+
+## the task: four faults, then the solution
+$ actionlint -oneline
+.github/workflows/deploy.yml:25:20: property "version" is not defined in object type {} [expression]
+.github/workflows/deploy.yml:43:30: property "version" is not defined in object type {} [expression]
+.github/workflows/deploy.yml:50:20: property "version" is not defined in object type {build: {outputs: {}; result: string}} [expression]
+[exit 1]
+
+$ uv run -q ../practice_runner.py . deploy.yml
+
+version
+  ✓ Make the version
+
+build
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Pack the shop
+  ✓ Keep the package
+
+deploy
+  ✓ Get the code
+  ✓ Get the package
+  X Deploy
+      tar: bookshop.tar.gz: m: No such file or directory
+      Process completed with exit code 1.
+  - Keep the log of the shop
+  - Ring the alarm
+[exit 1]
+
+$ actionlint
+
+$ uv run -q ../practice_runner.py . deploy.yml
+
+version
+  ✓ Make the version
+
+build
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Pack the shop
+  ✓ Keep the package
+
+deploy
+  ✓ Get the code
+  ✓ Get the package
+  ✓ Deploy
+  ✓ Keep the log of the shop
+  - Ring the alarm
+
+$ uv run -q ../practice_runner.py . deploy.yml -f break-deploy=true
+
+version
+  ✓ Make the version
+
+build
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Pack the shop
+  ✓ Keep the package
+
+deploy
+  ✓ Get the code
+  ✓ Get the package
+  X Deploy
+      Server: test. The old version stops.
+      The new version starts: 1.4.0-ci.7803dc4.
+      KeyError: 'DISCOUNT'
+      The shop does not answer.
+      Process completed with exit code 1.
+  ✓ Keep the log of the shop
+  ✓ Ring the alarm
+      ALARM: Version 1.4.0-ci.7803dc4 did not start
+[exit 1]
+

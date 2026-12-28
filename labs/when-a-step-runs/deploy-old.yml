@@ -1,0 +1,54 @@
+name: deploy
+on:
+  workflow_dispatch:
+    inputs:
+      break-deploy:
+        description: Make the deploy fail, on the test server
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+      - name: Get Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install the tools
+        run: pip install -r requirements-dev.txt
+      - name: Run the tests
+        run: pytest
+      - name: Pack the shop
+        run: tar -czf bookshop.tar.gz app.py discount.py
+      - name: Keep the package
+        uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: bookshop.tar.gz
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+      - name: Get the package
+        uses: actions/download-artifact@v8
+        with:
+          name: package
+      - name: Deploy
+        id: deploy
+        timeout-minutes: 5
+        env:
+          DISCOUNT: "10"
+          BREAK: ${{ inputs.break-deploy }}
+        run: ./deploy.sh
+      - name: Ring the alarm
+        if: steps.deploy.outcome == 'failure'
+        run: ./alarm.sh "The deploy failed"

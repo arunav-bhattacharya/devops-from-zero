@@ -1,0 +1,40 @@
+name: questions
+on:
+  workflow_dispatch:
+    inputs:
+      break-work:
+        description: Make the first step fail
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Do the work
+        id: work
+        env:
+          BREAK: ${{ inputs.break-work }}
+        run: test "$BREAK" != true
+      - name: No condition
+        run: echo "all was good"
+      - name: The wrong alarm
+        if: steps.work.outcome == 'failure'
+        run: echo "I never run"
+      - name: success
+        if: success()
+        run: echo "all was good"
+      - name: failure
+        if: failure()
+        run: echo "something failed"
+      - name: cancelled
+        if: cancelled()
+        run: echo "somebody stopped the run"
+      - name: always
+        if: always()
+        run: echo "I run each time"
+      - name: not cancelled
+        if: ${{ !cancelled() }}
+        run: echo "good or bad, but not stopped"

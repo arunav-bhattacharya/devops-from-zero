@@ -1,0 +1,1869 @@
+{
+ "id": "d26",
+ "format": 2,
+ "title": "When does a step run?",
+ "minutes": 75,
+ "film": "d26-concept",
+ "terminal": {
+  "dir": "bookshop",
+  "branch": "main"
+ },
+ "lead": "Sam starts a deploy in the evening and goes home. At night, the new version does not start, and the shop is closed until the morning. The step for the alarm was there, but GitHub skipped it.",
+ "goal": "By the end, you can write a condition that is true after a failure, and prove it. You can also send a value from one job to the next, and keep repeated lines in one file.",
+ "before": [
+  {
+   "id": "d24",
+   "idea": "A workflow has jobs, a job is one new machine, and its steps go from top to bottom."
+  },
+  {
+   "id": "d25",
+   "idea": "With `needs`, a job waits for other jobs, and it is skipped when one of them is red."
+  },
+  {
+   "id": "d15",
+   "idea": "A command ends with an exit code: 0 is good, each other number is a fault."
+  }
+ ],
+ "warmup": {
+  "q": "The step `Deploy` has the id `deploy`, and it fails. The next step has the line `if: steps.deploy.outcome == 'failure'`. Does this step run?",
+  "options": [
+   "Yes, because the result is failure",
+   "Yes, but only on the branch main",
+   "No, because GitHub puts `success()` in front of the condition",
+   "No, because a condition cannot read the result of a step"
+  ],
+  "answer": 2,
+  "why": "GitHub adds `success()` to each condition that has no status function. After a failed step, `success()` is false, so the full question is false. Write `failure()` in front, and the step runs."
+ },
+ "sections": [
+  {
+   "h": "The alarm that did not ring",
+   "steps": [
+    1,
+    3
+   ],
+   "still": "3.96",
+   "body": "Look at the grey steps of a run, and not only at the red ones. A grey step can be correct, or it can be an alarm that never rings. These are the last two steps of the old file:\n\n```yaml .github/workflows/deploy.yml:9\n      - name: Deploy\n        id: deploy\n        timeout-minutes: 5\n        env:\n          DISCOUNT: \"10\"\n          BREAK: ${{ inputs.break-deploy }}\n        run: ./deploy.sh\n      - name: Ring the alarm\n        if: steps.deploy.outcome == 'failure'\n        run: ./alarm.sh \"The deploy failed\"\n```\n\n`steps.deploy.outcome` is the result of the step with the id `deploy`. A step has one of four results:\n\n| Result | In `gh` | What it means |\n|---|---|---|\n| `success` | `✓` | The step ran, and its exit code was 0 |\n| `failure` | `X` | The step ran, and it ended with a fault |\n| `cancelled` | `X` | Somebody or a time limit stopped it |\n| `skipped` | `-` | Its condition said no, so it did not run |\n\nCompare the alarm in two runs. In the lab, a good deploy and a broken deploy gave the same line:\n\n```text\n  - Ring the alarm\n```\n\nSo a person who sees this line learns nothing. Only a failed run shows if an alarm works. The setting that was missing in the night is the variable `DISCOUNT`. The tests did not find this, because the test file brings its own `DISCOUNT`.\n\nThe lesson [Your first GitHub Actions workflow](#d24) explains the words workflow, job and step.",
+   "try": {
+    "title": "See the alarm that does not ring",
+    "minutes": 6,
+    "steps": [
+     "Open the folder `labs/when-a-step-runs` in the terminal. Run the first six lines of the box. They make your copy of the shop, with the old workflow.",
+     "Run the next line. The practice runner does the workflow of your last commit on your computer. It needs no account.",
+     "Run the last line. It breaks the deploy on purpose. Compare the line of the alarm in the two runs."
+    ],
+    "expect": "First: `✓ Deploy` and `- Ring the alarm`. Then: `X Deploy` with `KeyError: 'DISCOUNT'`, and again `- Ring the alarm`. Stay in this terminal for the next boxes.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "mkdir ~/alarm && cp -R . ~/alarm && cd ~/alarm/bookshop\nmkdir -p .github/workflows\ncp ../deploy-old.yml .github/workflows/deploy.yml\ncp ../ci.yml ../questions.yml ../title.yml .github/workflows\ngit init -b main\ngit add . && git commit -m \"The shop with its deploy\"\nuv run ../practice_runner.py . deploy.yml\nuv run ../practice_runner.py . deploy.yml -f break-deploy=true"
+    }
+   },
+   "no_figure": "The film shows the run and the grey step. Four results with the same properties are a table.",
+   "q": "Why was the step for the alarm skipped?",
+   "next": "The condition looks right. What does GitHub ask?",
+   "refs": [
+    {
+     "title": "GitHub: the steps context, outcome and conclusion",
+     "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#steps-context",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The hidden success()",
+   "steps": [
+    4,
+    8
+   ],
+   "still": "7.96",
+   "body": "Say each condition aloud, with the hidden part in front. The runner of GitHub does the same with your text. In its source code, the new condition is `success() && (your text)`, if your text has no status function.\n\n| You write | GitHub asks |\n|---|---|\n| No `if` | `success()` |\n| `steps.deploy.outcome == 'failure'` | `success() && (steps.deploy.outcome == 'failure')` |\n| `failure()` | `failure()` |\n| `failure() && steps.deploy.outcome == 'failure'` | The same text, nothing is added |\n\nThe file `questions.yml` has one step for each function. We ran it three times in the practice runner:\n\n| Condition | Good run | After a fault | After a stop |\n|---|---|---|---|\n| `success()` or no `if` | runs | skipped | skipped |\n| `failure()` | skipped | runs | skipped |\n| `cancelled()` | skipped | skipped | runs |\n| `always()` | runs | runs | runs |\n| `!cancelled()` | runs | runs | skipped |\n\nThe documentation of GitHub recommends `!cancelled()` in place of `always()` for most work. A step with `always()` also starts after somebody stops the run. If it hangs, the run goes on until its time limit.\n\nA job has a condition too, with the same hidden part. There, `success()` and `failure()` look at the jobs that it needs, and also at the jobs before those.\n\nThree forms look correct and are wrong:\n\n| You write | What happens |\n|---|---|\n| `if: ${{ steps.deploy.outcome }} == 'failure'` | Always true, because text stands beside the braces |\n| `if: !cancelled()` | An error, because `!` has its own meaning in YAML. Write `${{ !cancelled() }}` |\n| `if: steps.deploy.outcome == 'failure'` on a job | An error, because a job condition cannot read `steps` |\n\n`actionlint` finds these three. It does not find the alarm of Sam, because his line is correct text with a wrong meaning.",
+   "try": {
+    "title": "Ask the four questions",
+    "minutes": 5,
+    "steps": [
+     "Open `.github/workflows/questions.yml` in your editor. Write down which steps run when the first step fails.",
+     "Run the first line of the box: a good run. The option `--why` shows the full question of each step, also the hidden part.",
+     "Run the second line: the first step fails. Compare the result with your list.",
+     "Run the last line. It plays a person who stops the run in the first step."
+    ],
+    "expect": "The step `The wrong alarm` is skipped in all three runs. Its question is `success() && (steps.work.outcome == 'failure')`. After the fault, `failure`, `always` and `not cancelled` run. After the stop, only `cancelled` and `always` run.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "uv run ../practice_runner.py . questions.yml --why\nuv run ../practice_runner.py . questions.yml -f break-work=true --why\nuv run ../practice_runner.py . questions.yml --stop-at \"Do the work\""
+    }
+   },
+   "no_figure": "Five conditions in three kinds of run are a table.",
+   "q": "The condition looks right. What does GitHub ask?",
+   "next": "How do you write an alarm that rings, and how do you prove it?",
+   "refs": [
+    {
+     "title": "GitHub: status check functions",
+     "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/expressions#status-check-functions",
+     "kind": "docs"
+    },
+    {
+     "title": "The source of the runner: success() in front of a condition",
+     "url": "https://github.com/actions/runner/blob/main/src/Sdk/DTPipelines/Pipelines/ObjectTemplating/PipelineTemplateConverter.cs",
+     "kind": "docs"
+    },
+    {
+     "title": "actionlint: the list of its checks",
+     "url": "https://github.com/rhysd/actionlint/blob/main/docs/checks.md",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "An alarm that you can trust",
+   "steps": [
+    9,
+    10
+   ],
+   "still": "10.96",
+   "body": "Write `failure()` first, and then the exact step. This is the repaired file:\n\n```yaml .github/workflows/deploy.yml:9\n      - name: Deploy\n        id: deploy\n        timeout-minutes: 5\n        env:\n          DISCOUNT: \"10\"\n          BREAK: ${{ inputs.break-deploy }}\n        run: ./deploy.sh\n      - name: Ring the alarm\n        if: failure() && steps.deploy.outcome == 'failure'\n        run: ./alarm.sh \"The deploy failed\"\n```\n\nThe second part decides which faults ring. When `Get the package` fails, the old version still runs, and nobody must get up. Do you want an alarm for each fault of the job? Then `failure()` alone is enough.\n\nA deploy can also hang, and this is a different case. At the time limit of a job, GitHub cancels the job. A cancelled job is not a failed job, so `failure()` says no. At the time limit of a step, the step is red. So give the deploy step a limit that is shorter than the limit of the job.\n\n`alarm.sh` prints its text. With an address in `ALARM_URL`, it also sends the text there. An alarm service gives you such an address. It is a secret, so it comes from the settings of the repository:\n\n```yaml .github/workflows/deploy.yml:3\n      - name: Ring the alarm\n        if: failure() && steps.deploy.outcome == 'failure'\n        env:\n          ALARM_URL: ${{ secrets.ALARM_URL }}\n        run: ./alarm.sh \"The deploy failed\"\n```\n\nTest the full way to the phone, not only the tick of the step. On GitHub, these two commands do the test:\n\n```text\n$ gh workflow run deploy.yml -f break-deploy=true\n$ gh run watch\n```\n\n`gh run watch` asks you which run you want to see. The first command works only when the file is on the default branch, for example `main`, and has `workflow_dispatch`.",
+   "figure": {
+    "title": "A time limit at the step leaves time for the alarm",
+    "lead": "A deploy that hangs, with two different time limits. The numbers are minutes.",
+    "svg": "<svg viewBox=\"0 0 700 210\" role=\"img\" aria-label=\"Two lines of time in minutes, for a deploy that hangs. With a limit only at the job, GitHub cancels the job at minute 10, and the alarm does not run. With a limit of 5 minutes at the step, the step is red at minute 5, and the alarm runs directly after it.\"><text class=\"lbl\" x=\"12\" y=\"18\">Limit only at the job</text><text class=\"cap sm mute\" x=\"688\" y=\"18\" text-anchor=\"end\">minute 10: the job is cancelled, no alarm</text><rect class=\"bar stone\" x=\"12\" y=\"28\" width=\"674\" height=\"30\" rx=\"3\"/><text class=\"cap sm\" x=\"350\" y=\"48\" text-anchor=\"middle\">the deploy hangs</text><text class=\"lbl\" x=\"12\" y=\"110\">Limit at the step too</text><text class=\"cap sm mute\" x=\"688\" y=\"110\" text-anchor=\"end\">minute 5: the step is red, the alarm rings</text><rect class=\"bar stone\" x=\"12\" y=\"120\" width=\"336\" height=\"30\" rx=\"3\"/><text class=\"cap sm\" x=\"181\" y=\"140\" text-anchor=\"middle\">the deploy hangs</text><rect class=\"bar acc\" x=\"350\" y=\"120\" width=\"135.2\" height=\"30\" rx=\"3\"/><text class=\"cap sm\" x=\"417.6\" y=\"140\" text-anchor=\"middle\">alarm</text><text class=\"cap sm mute\" x=\"12\" y=\"202\">0</text><text class=\"cap sm mute\" x=\"350\" y=\"202\" text-anchor=\"middle\">5</text><text class=\"cap sm mute\" x=\"688\" y=\"202\" text-anchor=\"end\">10</text></svg>",
+    "phone": "<svg viewBox=\"0 0 340 250\" role=\"img\" aria-label=\"Two lines of time in minutes, for a deploy that hangs. With a limit only at the job, GitHub cancels the job at minute 10, and the alarm does not run. With a limit of 5 minutes at the step, the step is red at minute 5, and the alarm runs directly after it.\"><text class=\"lbl\" x=\"8\" y=\"18\">Limit only at the job</text><text class=\"cap sm mute\" x=\"8\" y=\"36\">minute 10: the job is cancelled, no alarm</text><rect class=\"bar stone\" x=\"8\" y=\"46\" width=\"320\" height=\"30\" rx=\"3\"/><text class=\"cap sm\" x=\"169\" y=\"66\" text-anchor=\"middle\">the deploy hangs</text><text class=\"lbl\" x=\"8\" y=\"130\">Limit at the step too</text><text class=\"cap sm mute\" x=\"8\" y=\"148\">minute 5: the step is red, the alarm rings</text><rect class=\"bar stone\" x=\"8\" y=\"158\" width=\"159\" height=\"30\" rx=\"3\"/><text class=\"cap sm\" x=\"88.5\" y=\"178\" text-anchor=\"middle\">the deploy hangs</text><rect class=\"bar acc\" x=\"169\" y=\"158\" width=\"64.4\" height=\"30\" rx=\"3\"/><text class=\"cap sm\" x=\"201.2\" y=\"178\" text-anchor=\"middle\">alarm</text><text class=\"cap sm mute\" x=\"8\" y=\"242\">0</text><text class=\"cap sm mute\" x=\"169\" y=\"242\" text-anchor=\"middle\">5</text><text class=\"cap sm mute\" x=\"330\" y=\"242\" text-anchor=\"end\">10</text></svg>",
+    "caption": "The limits are those of the file: 5 minutes for the step, 10 for the job. The first steps are left out, and the alarm needs only seconds. From the documentation and the source of the runner, not from a run."
+   },
+   "try": {
+    "title": "Repair the alarm, and prove it",
+    "minutes": 5,
+    "steps": [
+     "Open `.github/workflows/deploy.yml`. In the step `Ring the alarm`, write `failure() && ` in front of `steps.deploy.outcome`.",
+     "Run the first line of the box. No output means that the file is correct.",
+     "Run the next two lines. They commit the repair and break the deploy again.",
+     "Run the last line: a good run."
+    ],
+    "expect": "After the broken deploy: `✓ Ring the alarm` and `ALARM: The deploy failed`. After the good run: `- Ring the alarm`. Now the grey line is right.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "uvx --from actionlint-py actionlint\ngit commit -am \"Ring after a failed deploy\"\nuv run ../practice_runner.py . deploy.yml -f break-deploy=true --why\nuv run ../practice_runner.py . deploy.yml"
+    }
+   },
+   "q": "How do you write an alarm that rings, and how do you prove it?",
+   "next": "The alarm rings. How does it know which version failed?",
+   "refs": [
+    {
+     "title": "GitHub: a time limit for a step",
+     "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idstepstimeout-minutes",
+     "kind": "docs"
+    },
+    {
+     "title": "GitHub: run a workflow by hand",
+     "url": "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A value for the next step",
+   "steps": [
+    11,
+    12
+   ],
+   "still": "12.96",
+   "body": "Give the step an `id`, and write one line into the file `$GITHUB_OUTPUT`:\n\n```yaml .github/workflows/deploy.yml:8\n  version:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    outputs:\n      version: ${{ steps.make.outputs.version }}\n    steps:\n      - name: Make the version\n        id: make\n        run: echo \"version=1.4.0-ci.${GITHUB_SHA::7}\" >> \"$GITHUB_OUTPUT\"\n```\n\n`GITHUB_SHA` is the id of the commit. The shell takes its first seven characters with `::7`. The two signs `>>` add a line at the end of a file.\n\nGitHub gives each step more than one such file. Each one has a different reader:\n\n| The step writes to | Who reads it |\n|---|---|\n| `$GITHUB_OUTPUT` | Later steps by its id and name, and other jobs through a job output |\n| `$GITHUB_ENV` | All later steps of this job, as a variable, but not the step that writes it |\n| `$GITHUB_STEP_SUMMARY` | A person, on the page of the run |\n| The log | A person, but no step |\n\nThree details save time:\n\n- The name stands directly before the equals sign, with no space: `version=1.4.0`.\n- An output is text. If a step writes `ready=true`, compare it with a text: `steps.check.outputs.ready == 'true'`.\n- A step that did not run has no output. Then the value is empty, and an empty value is no error.",
+   "try": {
+    "title": "Be the runner for one step",
+    "minutes": 4,
+    "steps": [
+     "Run the first two lines of the box. They do the work of the runner: they make an empty file and give the id of your commit.",
+     "Run the third line. It is the command from the workflow.",
+     "Run the last line, and read the file as the runner reads it."
+    ],
+    "expect": "One line, for example `version=1.4.0-ci.0eaf411`. The last seven characters are different for you, because your commit has a different id. The command itself printed nothing.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "export GITHUB_OUTPUT=$(mktemp)\nexport GITHUB_SHA=$(git rev-parse HEAD)\necho \"version=1.4.0-ci.${GITHUB_SHA::7}\" >> \"$GITHUB_OUTPUT\"\ncat \"$GITHUB_OUTPUT\""
+    }
+   },
+   "no_figure": "The film shows the file and its line. Four places with one reader each are a table.",
+   "q": "How does a step give a value to others?",
+   "next": "The next job has another machine. How does the value get there?",
+   "refs": [
+    {
+     "title": "GitHub: workflow commands and environment files",
+     "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A value for the next job",
+   "steps": [
+    13,
+    16
+   ],
+   "still": "16.96",
+   "body": "Name the job in `needs` before you read its value. These are the two ends of the way:\n\n```yaml .github/workflows/deploy.yml:4,10,12\n  version:\n    runs-on: ubuntu-latest\n    outputs:\n      version: ${{ steps.make.outputs.version }}\n\n  deploy:\n    needs: [version, build]\n    runs-on: ubuntu-latest\n    env:\n      VERSION: ${{ needs.version.outputs.version }}\n    steps:\n      - run: ./deploy.sh \"$VERSION\"\n```\n\n`deploy` needs `build`, and `build` needs `version`. This is not enough: `needs` has only the jobs that you name yourself. So `version` stands in the list too.\n\nA break in this way is quiet, because GitHub reads a missing name as an empty text:\n\n| What is missing | The value in `deploy` | `actionlint` |\n|---|---|---|\n| The lines `outputs:` in the job `version` | empty | finds it |\n| `version` in the list `needs` | empty | finds it |\n| The `id` of the step | empty | finds it |\n| The line that writes to `$GITHUB_OUTPUT` | empty | finds nothing |\n\nAn expression, `${{ ... }}`, is ready before the shell starts. So its result is a part of your command, with all its signs. The lab has a small workflow for this. It prints one title in two ways:\n\n```yaml .github/workflows/title.yml:2,7\n      - name: The text goes into the command\n        run: echo \"${{ inputs.title }}\"\n      - name: The text goes through env\n        if: ${{ !cancelled() }}\n        env:\n          TITLE: ${{ inputs.title }}\n        run: echo \"$TITLE\"\n```\n\nWith the title `New page\"; echo \"I am a command`, the practice runner printed this:\n\n```text\n  ✓ The text goes into the command\n      New page\n      I am a command\n  ✓ The text goes through env\n      New page\"; echo \"I am a command\n```\n\nTitles, branch names, commit messages and comments can come from strangers. Give them to a step only with `env`, and put the variable in quotes.",
+   "try": {
+    "title": "Send the version to the alarm",
+    "minutes": 7,
+    "steps": [
+     "Run the first three lines of the box. They bring the job `version` into the workflow. The last one shows each line that is new.",
+     "Run the next two lines, and find the version in the text of the alarm.",
+     "Run the last two lines. The first title is normal, and the second one has quote marks and a command."
+    ],
+    "expect": "`ALARM: Version 1.4.0-ci.` with your seven characters, and `did not start`. With the second title, the first step prints two lines, and the last one is `I am a command`. The second step prints the title as it is.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cp ../repaired/deploy-2-version.yml .github/workflows/deploy.yml\nuvx --from actionlint-py actionlint\ngit --no-pager diff -U0\ngit commit -am \"The alarm names the version\"\nuv run ../practice_runner.py . deploy.yml -f break-deploy=true\nuv run ../practice_runner.py . title.yml --log\nuv run ../practice_runner.py . title.yml --log -f 'title=New page\"; echo \"I am a command'"
+    }
+   },
+   "no_figure": "The film and the diagram show the way of the value. The part has the two ends of it and a table of breaks.",
+   "q": "The next job has another machine. How does the value get there?",
+   "next": "Three jobs have the same lines. Must each one keep its own copy?",
+   "refs": [
+    {
+     "title": "GitHub: pass information between jobs",
+     "url": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/pass-job-outputs",
+     "kind": "docs"
+    },
+    {
+     "title": "GitHub: script injections",
+     "url": "https://docs.github.com/en/actions/concepts/security/script-injections",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Write it one time",
+   "steps": [
+    17,
+    19
+   ],
+   "still": "18.96",
+   "body": "Take the lines that repeat out of the jobs, and leave one line in their place. This is the complete composite action:\n\n```yaml .github/actions/setup-app/action.yml:4,12\nname: Set up the shop\ndescription: Get Python and the tools of the shop\nruns:\n  using: composite\n  steps:\n    - name: Get Python\n      uses: actions/setup-python@v7\n      with:\n        python-version: \"3.14\"\n    - name: Install the tools\n      run: pip install -r requirements-dev.txt\n      shell: bash\n```\n\nEach `run` in such a file needs the line `shell`. The path in `uses` is the folder, not the file. The step must come after `actions/checkout`:\n\n```yaml .github/workflows/ci.yml:4\n      - name: Get the code\n        uses: actions/checkout@v7\n      - name: Set up the shop\n        uses: ./.github/actions/setup-app\n```\n\nA reusable workflow has its own start, `workflow_call`, and it names its inputs:\n\n```yaml .github/workflows/deploy-to.yml:3\nname: deploy to one server\non:\n  workflow_call:\n    inputs:\n      server:\n        type: string\n        required: true\n      version:\n        type: string\n        required: true\n      break-deploy:\n        type: boolean\n        default: false\n```\n\nTwo jobs of `deploy.yml` call it. A job that calls has no `runs-on` and no `steps`:\n\n```yaml .github/workflows/deploy.yml:3,11\n  test-server:\n    needs: [version, build]\n    uses: ./.github/workflows/deploy-to.yml\n    with:\n      server: test\n      version: ${{ needs.version.outputs.version }}\n      break-deploy: ${{ inputs.break-deploy }}\n\n  shop:\n    needs: [version, test-server]\n    uses: ./.github/workflows/deploy-to.yml\n    with:\n      server: shop\n      version: ${{ needs.version.outputs.version }}\n```\n\n| Question | Composite action | Reusable workflow |\n|---|---|---|\n| Where is it? | A folder with `action.yml` | A file in `.github/workflows` |\n| Who uses it? | A step | A job |\n| Can it have several jobs? | No | Yes |\n| Can it read secrets? | No, give them as inputs | Yes, when the caller passes them |\n| What does the log show? | One step | Each job and each step |\n\nA called job has a new name on the page of the run: the calling job, a slash, and the called job, for example `shop / deploy`. If a rule on `main` asks for a check with the old name, change the rule too. The lesson [A CI pipeline that people wait for](#d25) shows this rule.",
+   "try": {
+    "title": "Write the setup and the deploy one time",
+    "minutes": 7,
+    "steps": [
+     "Run the first four lines of the box. They make a branch and bring the shared files into it.",
+     "Open `.github/workflows/deploy.yml`, and find the three lines with `uses: ./`.",
+     "Run the next three lines. The jobs `lint` and `test` use the composite action.",
+     "Run the last line. The deploy to the test server fails."
+    ],
+    "expect": "In `ci.yml`, both jobs have one step `Set up the shop`. In the last run, `test-server / deploy` is red, its alarm rings and names the server `test`, and `shop` is skipped.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "git switch -c tidy\nmkdir -p .github/actions\ncp -R ../tidy/setup-app .github/actions/\ncp ../tidy/*.yml .github/workflows/\nuvx --from actionlint-py actionlint\ngit add . && git commit -m \"Write it one time\"\nuv run ../practice_runner.py . ci.yml\nuv run ../practice_runner.py . deploy.yml -f break-deploy=true"
+    }
+   },
+   "no_figure": "Two things with the same five questions are a table.",
+   "q": "Three jobs have the same lines. Must each one keep its own copy?",
+   "next": "Do you need all this for each workflow?",
+   "refs": [
+    {
+     "title": "GitHub: reusable workflows and composite actions",
+     "url": "https://docs.github.com/en/actions/concepts/workflows-and-actions/reusing-workflow-configurations",
+     "kind": "docs"
+    },
+    {
+     "title": "GitHub: create a composite action",
+     "url": "https://docs.github.com/en/actions/tutorials/create-actions/create-a-composite-action",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When you need it",
+   "steps": [
+    20,
+    22
+   ],
+   "still": "22.96",
+   "body": "Begin with the email of GitHub, and add an alarm only when somebody must act before the morning. GitHub tells the person who started the run. You can set in your notification settings that it writes only after a failure.\n\n| You want | Write |\n|---|---|\n| To know tomorrow that a run failed | Nothing, read the email |\n| To wake somebody after a failed deploy | `if: failure()`, and the exact step |\n| A test report after green and after red | `if: ${{ !cancelled() }}` |\n| To clean up in each case | `if: always()`, with `timeout-minutes` |\n| One value in two jobs | A step output and a job output |\n| The same lines, for the third time | A composite action or a reusable workflow |\n\nThis command shows each condition that has the word failure but no status function:\n\n```text\n$ grep -nE \"if:.*failure\" .github/workflows/*.yml \\\n    | grep -vE \"(failure|always|cancelled) *\\(\"\n```\n\nIn the lab, it finds the alarm of the old file. A line that it finds is not always a fault. A step with `continue-on-error: true` can fail, and the job stays green. Then a later step can ask for `steps.check.outcome == 'failure'` with no function, and this works.\n\nA shared file has a price too. A reader must open two files to see one job, and a fault in the shared file is in all jobs at the same time. So change it on a branch.",
+   "try": {
+    "title": "Look for a quiet alarm in your own files",
+    "minutes": 5,
+    "steps": [
+     "Open a repository of your team in the terminal, and run the box there. Its three lines are one command.",
+     "Look at each line that it shows. Say the full question with `success()` in front. Can it be true?",
+     "Count the alarms that somebody has heard one time. The other ones are not tested.",
+     "You have no such repository? Run the command in `~/alarm/bookshop`."
+    ],
+    "expect": "No output, or a list of conditions that you must read. In the shop, the command finds one line: the step `The wrong alarm` in `questions.yml`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "grep -nE \"if:.*failure\" \\\n  .github/workflows/*.yml \\\n  | grep -vE \"(failure|always|cancelled) *\\(\""
+    }
+   },
+   "no_figure": "Six wishes with one answer each are a table.",
+   "q": "Do you need all this for each workflow?",
+   "next": "The workflow makes a package and gives it to a server. How do you give an image to other people, and how do they know that it is yours? The lesson [Publish an image safely](#d27) shows it.",
+   "refs": [
+    {
+     "title": "GitHub: notifications for workflow runs",
+     "url": "https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 2,
+ "analogy": "The film compares the conditions with three lamps in a stairwell. The normal lamp is on while the power is good: `success()`. The emergency lamp comes on only if the power fails: `failure()`. The exit sign is always on: `always()`. The alarm of Sam is an emergency lamp behind the normal lamp, so it can never come on. This picture stops at one place: a lamp can come on at any time, but a step gets only one turn.",
+ "in_your_world": "Open the page Actions of a project on GitHub, and click a red run. The grey steps under the red one had the hidden `success()`. A step that ran after the red one has its own condition. GitLab has the same idea with one word for a job: `when: on_success`, `when: on_failure` and `when: always`. In Jenkins, the block `post` has the parts `success`, `failure` and `always`.",
+ "mistake": "The usual mistake is a condition that names the fault but not the function: `if: steps.deploy.outcome == 'failure'`. It reads well, no tool finds a fault in it, and in each good run it is grey, as it must be. It fails on the one night when you need it. Break the step on purpose after each change of the alarm, and look for the tick.",
+ "compare": {
+  "title": "Three conditions for the same alarm",
+  "head": [
+   "What happens",
+   "Only the outcome",
+   "Only failure",
+   "Both"
+  ],
+  "rows": [
+   [
+    "All is good",
+    "quiet",
+    "quiet",
+    "quiet"
+   ],
+   [
+    "The deploy fails",
+    "quiet, and this is the fault",
+    "rings",
+    "rings"
+   ],
+   [
+    "The package is missing, and the old shop runs",
+    "quiet",
+    "rings",
+    "quiet"
+   ],
+   [
+    "Somebody stops the run",
+    "quiet",
+    "quiet",
+    "quiet"
+   ]
+  ],
+  "note": "Only the outcome is the old line of Sam. Both is his repaired line. The last row has a reason: the person who stops a run knows about it. For an alarm in this case too, add `cancelled()` with `||`."
+ },
+ "worked": {
+  "title": "Be GitHub for one failed deploy",
+  "steps": [
+   {
+    "say": "Sam starts `deploy.yml` with `break-deploy=true`. The workflow has the jobs `version`, `build` and `deploy`, and the repaired alarm."
+   },
+   {
+    "say": "`version` needs nothing, so it starts first. Its step writes one line, and the job output takes the value from it.",
+    "code": "version=1.4.0-ci.0eaf411",
+    "lang": "text"
+   },
+   {
+    "say": "`build` needs `version`, and `version` is green. You put the value into `VERSION`, and then the shell packs the shop.",
+    "code": "bookshop-1.4.0-ci.0eaf411.tar.gz",
+    "lang": "text"
+   },
+   {
+    "say": "In `deploy`, the first two steps have no `if`. The question is `success()`, and the answer is yes. The step `Deploy` has the same question, and it runs too.",
+    "code": "Server: test. The old version stops.\nThe new version starts: 1.4.0-ci.0eaf411.\nKeyError: 'DISCOUNT'\nThe shop does not answer.\nProcess completed with exit code 1.",
+    "lang": "text"
+   },
+   {
+    "say": "The exit code is 1, so the outcome of `deploy` is failure. From now on, `success()` is false in this job, and `failure()` is true."
+   },
+   {
+    "say": "The last step has a status function, so you add nothing. `failure()` is true, and the outcome is failure. Both are true, and the step runs.",
+    "code": "ALARM: Version 1.4.0-ci.0eaf411 did not start",
+    "lang": "text"
+   }
+  ]
+ },
+ "lab": {
+  "title": "Find four faults in a deploy",
+  "minutes": 20,
+  "files": [
+   "labs/when-a-step-runs/task/deploy.yml",
+   "labs/when-a-step-runs/task/solution.yml",
+   "labs/when-a-step-runs/practice_runner.py"
+  ],
+  "run": "git switch main\ncp ../task/deploy.yml .github/workflows/deploy.yml\ngit commit -am \"The deploy of another team\"\nuv run ../practice_runner.py . deploy.yml",
+  "steps": [
+   "Run the commands above in the folder `bookshop`. The code is good, but the deploy is red. Read the message of `tar`: which part of the name is missing?",
+   "Run `actionlint`. It shows the way of the version. Repair the two faults that break this way, make a commit, and run the last command again.",
+   "Now the deploy is green. Break it on purpose with `-f break-deploy=true`. Two steps are grey, and `actionlint` says nothing about them.",
+   "Repair the two conditions. Make a commit, and run the broken deploy and the good deploy again."
+  ],
+  "hints": [
+   "The version leaves its job only through a job output. Compare the job `version` with the part about the next step.",
+   "The job `deploy` reads `needs.version`. Look at the list in its line `needs`.",
+   "An alarm runs after a fault. A log is useful after a good run and after a fault. These are two different functions."
+  ],
+  "done_when": "After the broken deploy, `Keep the log of the shop` and `Ring the alarm` have a tick, and the alarm names the version. After the good deploy, the log is kept and the alarm is grey."
+ },
+ "drill": {
+  "title": "Write the job with the alarm from memory",
+  "minutes": 8,
+  "prompt": "Close this page. Write the job `deploy`. It needs `version` and `build`, and it puts the version into a variable. It deploys, and it rings only after a failed deploy. Then compare it with the answer.",
+  "answer": {
+   "lang": "yaml",
+   "src": "  deploy:\n    needs: [version, build]\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    env:\n      VERSION: ${{ needs.version.outputs.version }}\n    steps:\n      - name: Get the code\n        uses: actions/checkout@v7\n      - name: Get the package\n        uses: actions/download-artifact@v8\n        with:\n          name: package\n      - name: Deploy\n        id: deploy\n        timeout-minutes: 5\n        env:\n          DISCOUNT: \"10\"\n          BREAK: ${{ inputs.break-deploy }}\n        run: ./deploy.sh \"$VERSION\"\n      - name: Ring the alarm\n        if: failure() && steps.deploy.outcome == 'failure'\n        run: ./alarm.sh \"Version $VERSION did not start\""
+  }
+ },
+ "recap": [
+  "Each step has a condition. With no `if`, it is `success()`: all steps before were good.",
+  "GitHub also puts `success()` in front of your own condition, if it has no status function.",
+  "An alarm needs `failure()`. A report needs `!cancelled()`. A deploy never needs `always()`.",
+  "A step output goes into `$GITHUB_OUTPUT`. A job output takes it to the jobs that name this job in `needs`.",
+  "GitHub fills in each expression before the shell starts. So text from strangers goes through `env`.",
+  "Repeat some steps: a composite action. Repeat a full job: a reusable workflow."
+ ],
+ "quiz": [
+  {
+   "q": "A nightly job makes a backup and then copies it to another place. A last step must send a message if the copy fails. Which condition is right?",
+   "options": [
+    "`if: failure() && steps.copy.outcome == 'failure'`",
+    "`if: steps.copy.outcome == 'failure'`",
+    "`if: always()`",
+    "`if: ${{ steps.copy.outcome }} == 'failure'`"
+   ],
+   "answer": 0,
+   "why": "The function `failure()` takes the place of the hidden `success()`. The second condition can never be true. The third one sends a message each night. The last one is always true, because text stands beside the braces."
+  },
+  {
+   "q": "The job `test` is green, and the job `deploy` needs only `build`. It reads `needs.test.outputs.count`. What does it get?",
+   "options": [
+    "The value, because all jobs are in one workflow",
+    "An error that stops the job",
+    "The value of the last run",
+    "An empty text, because `test` is not in its list `needs`"
+   ],
+   "answer": 3,
+   "why": "`needs` has only the jobs that the job names itself. A missing name gives an empty text and no error in the run. `actionlint` finds it before you push."
+  },
+  {
+   "q": "A workflow has the line `run: echo \"Branch ${{ github.head_ref }}\"`. A stranger opens a pull request from a branch with a quote mark and a command in its name. What happens?",
+   "options": [
+    "GitHub refuses such a name",
+    "The shell runs the command, because the name is a part of the line",
+    "The name is printed as it is",
+    "The step is skipped"
+   ],
+   "answer": 1,
+   "why": "GitHub puts the name into the line before the shell starts. The quote mark ends the text, and the rest is a command. Give the name to the step with `env`, and print the variable."
+  },
+  {
+   "q": "Five workflows get Node.js, install the packages and set up a cache. All three steps are the same, and each job then does different work on the same machine. What fits?",
+   "options": [
+    "A reusable workflow, because five workflows use it",
+    "A job output with the packages",
+    "A composite action, because some steps of a job repeat",
+    "One large workflow with `always()`"
+   ],
+   "answer": 2,
+   "why": "The steps must run on the machine of each job, because the next steps need the packages there. A reusable workflow brings its own machine, and it goes away at the end."
+  },
+  {
+   "q": "The jobs `lint` and `test` are red and green. `build` has `needs: [lint, test]` and no `if`. A rule on main requires only `build`. Is the merge open?",
+   "from": "d25",
+   "options": [
+    "No, because `lint` is red",
+    "Yes, because `build` is skipped, and GitHub counts this as passed",
+    "No, because `build` did not run",
+    "Yes, because `test` is green"
+   ],
+   "answer": 1,
+   "why": "`build` has the hidden `success()`, so it is skipped after a red job. For the rule, a skipped check is a passed check. Put the names of all checks into the rule."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Condition",
+   "plain": "A question in front of a step or a job. If the answer is no, GitHub skips it."
+  },
+  {
+   "term": "Status function",
+   "plain": "A question about what happened before: success, failure, cancelled or always."
+  },
+  {
+   "term": "Input",
+   "plain": "A value that a person or another workflow gives for one run."
+  },
+  {
+   "term": "Expression",
+   "plain": "A small formula between ${{ and }}. GitHub puts its result into the text."
+  },
+  {
+   "term": "Step output",
+   "plain": "A value that a step writes into the file GITHUB_OUTPUT for others."
+  },
+  {
+   "term": "Job output",
+   "plain": "A value that a job gives to the jobs that need it."
+  },
+  {
+   "term": "Composite action",
+   "plain": "Some steps in one file, used as one step."
+  },
+  {
+   "term": "Reusable workflow",
+   "plain": "A full workflow that a job of another workflow calls."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "gh workflow run deploy.yml",
+   "what": "Start a workflow by hand."
+  },
+  {
+   "cmd": "gh workflow run deploy.yml -f break-deploy=true",
+   "what": "Start it with a value for an input."
+  },
+  {
+   "cmd": "gh run watch",
+   "what": "Follow the steps of a run until it ends."
+  },
+  {
+   "cmd": "gh run view --log",
+   "what": "Read the full log of a run that you choose."
+  },
+  {
+   "cmd": "actionlint",
+   "what": "Look for faults in the workflow files before you push them."
+  },
+  {
+   "cmd": "echo \"name=value\" >> \"$GITHUB_OUTPUT\"",
+   "what": "Write a step output, inside a workflow."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate says: \"Our alarm works. In each run I see that step, and it is grey because nothing failed.\" Explain what the grey step proves, and what you do next.",
+  "answer": "It proves nothing. A step is grey when its condition is false. This happens in a good run, and it also happens when the condition can never be true. GitHub puts `success()` in front of a condition with no status function, so an alarm can stay grey after a failure. I look for `failure()` in the line. Then I break the deploy on a test server and wait for the message on the phone."
+ },
+ "interview": [
+  {
+   "q": "A cleanup step does not run when a test fails. What do you look at?",
+   "a": "First the condition of the step. With no `if`, it has the hidden `success()`, and after a failure this is false. For a cleanup I write `!cancelled()`, or `always()` with a limit of some minutes if it must also run after a stop. Then I make a test fail on purpose and look if the step has a tick."
+  },
+  {
+   "q": "How do you pass a value from one job to another in GitHub Actions?",
+   "a": "The step gets an id and writes `name=value` into the file `GITHUB_OUTPUT`. The job has `outputs`, which takes the value from the step. The other job names the first one in `needs` and reads `needs.job.outputs.name`. The value is text. For a file I use an artifact, and for a password I use a secret."
+  },
+  {
+   "q": "What is the risk of an expression in a `run` line?",
+   "a": "GitHub puts the result into the command before the shell starts. The text can come from outside, for example the title of a pull request. A quote mark in it can end my text and start a new command. That command then runs with the rights of my job. I give the value to the step with `env` and use the variable in quotes."
+  },
+  {
+   "q": "When do you use a composite action, and when a reusable workflow?",
+   "a": "A composite action is for steps that repeat inside jobs, for example the setup of a language. They run on the machine of the job. A reusable workflow is for full jobs that repeat, for example the same deploy for test and production. It has its own machines and it can read secrets. For two copies of three lines, I leave them as they are."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "An alarm in the same job has one weak point: if the machine of the job dies, no later step runs on it. A job of its own has its own machine:\n\n```yaml .github/workflows/deploy.yml:3\n  alarm:\n    needs: [version, build, deploy]\n    if: failure()\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    env:\n      VERSION: ${{ needs.version.outputs.version }}\n    steps:\n      - name: Get the code\n        uses: actions/checkout@v7\n      - name: Ring the alarm\n        run: ./alarm.sh \"The deploy of $VERSION failed\"\n```\n\nFor a job, `failure()` is true when one of the jobs before it failed. So this alarm also rings when `build` is red and `deploy` is skipped. In the practice runner, a red test in `build` gave a skipped `deploy` and a tick at the alarm. The price: it cannot see which step failed, because `steps` belongs to one job.\n\nA step that is permitted to fail has two results. With `continue-on-error: true`, its `outcome` is `failure`, but its `conclusion` is `success`. The status functions look at the job, and the job stays green. So `failure()` is false after such a step, and this is the one case where a condition with only `outcome` works.\n\nGitHub removes a secret from an output. If a value looks like a secret of the repository, the job shows the warning `Skip output 'NAME' since it may contain secret`, and the next job gets an empty text. Pass the secret itself to each job that needs it.\n\nReusable workflows can call each other, but at most ten levels deep. One workflow file can call 50 different ones. The variables under `env` at the top of the calling file do not go into the called file, so give each value as an input."
+ },
+ "sources": [
+  {
+   "title": "GitHub: expressions and status check functions",
+   "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/expressions"
+  },
+  {
+   "title": "GitHub: contexts",
+   "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/contexts"
+  },
+  {
+   "title": "GitHub: workflow commands",
+   "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands"
+  },
+  {
+   "title": "GitHub: reusable workflows and composite actions",
+   "url": "https://docs.github.com/en/actions/concepts/workflows-and-actions/reusing-workflow-configurations"
+  },
+  {
+   "title": "GitHub: script injections",
+   "url": "https://docs.github.com/en/actions/concepts/security/script-injections"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. Sam with a laptop is at the left, and GitHub is in the middle. Around it are the machines of three jobs: build at the right, version at the left below, and deploy at the right below. The phone of Sam is at the bottom.",
+  "legend": [
+   [
+    "a start by Sam",
+    "req"
+   ],
+   [
+    "the start of a job",
+    "msg"
+   ],
+   [
+    "a value or a package",
+    "mine"
+   ],
+   [
+    "a result or an alarm",
+    "write"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -275,
+    -136,
+    550,
+    422
+   ],
+   "phone": [
+    -207,
+    -150,
+    414,
+    426
+   ]
+  },
+  "slots": {
+   "sam": {
+    "wide": [
+     -210,
+     20
+    ],
+    "phone": [
+     -140,
+     27
+    ]
+   },
+   "post": {
+    "wide": [
+     0,
+     -104
+    ],
+    "phone": [
+     0,
+     -110
+    ]
+   },
+   "build": {
+    "wide": [
+     210,
+     20
+    ],
+    "phone": [
+     150,
+     24
+    ]
+   },
+   "version": {
+    "wide": [
+     -178,
+     160
+    ],
+    "phone": [
+     -118,
+     146
+    ]
+   },
+   "deploy": {
+    "wide": [
+     178,
+     160
+    ],
+    "phone": [
+     124,
+     146
+    ]
+   },
+   "low": {
+    "wide": [
+     0,
+     265
+    ],
+    "phone": [
+     0,
+     252
+    ]
+   }
+  },
+  "things": {
+   "post": {
+    "kind": "CommandPost",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "GitHub",
+    "tag": "over",
+    "opts": {
+     "on": "store"
+    }
+   },
+   "pz": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -2
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "pm": {
+    "kind": "LinkPoint",
+    "at": [
+     2,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "pl": {
+    "kind": "LinkPoint",
+    "at": [
+     -1,
+     0
+    ],
+    "phone": [
+     -1,
+     0
+    ]
+   },
+   "pt": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     1
+    ],
+    "phone": [
+     0,
+     1
+    ]
+   },
+   "sam": {
+    "kind": "Person",
+    "at": [
+     -13,
+     -2
+    ],
+    "phone": [
+     -11,
+     0
+    ],
+    "name": "Sam",
+    "opts": {
+     "role": "engineer",
+     "cut": "short",
+     "hair": "#4A3325",
+     "shirt": "#6F8F6B",
+     "wears": "jumper",
+     "skin": "light",
+     "face": "right",
+     "hold": "laptop",
+     "beard": true
+    }
+   },
+   "build": {
+    "kind": "Server",
+    "at": [
+     2,
+     12
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "build",
+    "opts": {
+     "units": 3,
+     "a": 48
+    }
+   },
+   "version": {
+    "kind": "Server",
+    "at": [
+     -1,
+     -12
+    ],
+    "phone": [
+     -1,
+     -10
+    ],
+    "name": "version",
+    "opts": {
+     "units": 3,
+     "a": 48
+    }
+   },
+   "deploy": {
+    "kind": "Server",
+    "at": [
+     12,
+     1
+    ],
+    "phone": [
+     9,
+     1
+    ],
+    "name": "deploy",
+    "opts": {
+     "units": 3,
+     "a": 48
+    }
+   },
+   "shop": {
+    "kind": "Server",
+    "at": [
+     12,
+     -12
+    ],
+    "phone": [
+     9,
+     -10
+    ],
+    "name": "shop",
+    "opts": {
+     "units": 3,
+     "a": 48
+    }
+   },
+   "phone": {
+    "kind": "Telephone",
+    "at": [
+     12,
+     -12
+    ],
+    "phone": [
+     9,
+     -10
+    ],
+    "name": "Phone of Sam"
+   }
+  },
+  "links": {
+   "sam": [
+    "sam",
+    "pz",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "bl": [
+    "pm",
+    "build",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "vl": [
+    "pl",
+    "version",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "dl": [
+    "pt",
+    "deploy",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "ring": [
+    "deploy",
+    "phone",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "next": [
+    "deploy",
+    "shop",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "The deploy fails, and the phone is quiet",
+    "show": [
+     "post",
+     "pz",
+     "pm",
+     "pl",
+     "pt",
+     "sam",
+     "build",
+     "deploy",
+     "phone"
+    ],
+    "set": {},
+    "links": {
+     "vl": "hide",
+     "next": "hide"
+    },
+    "beats": [
+     {
+      "say": "Sam starts the deploy in the evening, and GitHub starts the jobs.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "sam",
+        "req"
+       ],
+       [
+        "bl",
+        "msg",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "gh workflow run",
+        "sand"
+       ]
+      ],
+      "links": {
+       "sam": "solid",
+       "bl": "solid",
+       "dl": "dashed",
+       "ring": "dashed"
+      }
+     },
+     {
+      "say": "Build packs the shop, and then the job deploy starts it on the server.",
+      "mark": [
+       "deploy"
+      ],
+      "move": [
+       [
+        "bl",
+        "write",
+        0,
+        "back"
+       ],
+       [
+        "dl",
+        "msg",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "build",
+        "the package",
+        "mint"
+       ],
+       [
+        "deploy",
+        "the new version",
+        "sand"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "bl": "solid",
+       "dl": "solid",
+       "ring": "dashed"
+      }
+     },
+     {
+      "say": "The new version does not start, so this step is red.",
+      "mark": [
+       "deploy"
+      ],
+      "notes": [
+       [
+        "build",
+        "the package",
+        "mint"
+       ],
+       [
+        "deploy",
+        "Deploy: red",
+        "danger"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "bl": "dashed",
+       "dl": "dashed",
+       "ring": "dashed"
+      }
+     },
+     {
+      "say": "The step for the alarm is on the same machine, but GitHub skips it.",
+      "mark": [
+       "phone"
+      ],
+      "notes": [
+       [
+        "deploy",
+        "Ring the alarm: skipped",
+        "danger"
+       ],
+       [
+        "low",
+        "no sound",
+        "danger"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "bl": "dashed",
+       "dl": "dashed",
+       "ring": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "A grey step can be correct, or it can be an alarm that never rings."
+    ],
+    "part": 0
+   },
+   {
+    "title": "Each step begins with a question",
+    "show": [
+     "post",
+     "pz",
+     "pm",
+     "pl",
+     "pt",
+     "sam",
+     "build",
+     "deploy",
+     "phone"
+    ],
+    "set": {},
+    "links": {
+     "vl": "hide",
+     "next": "hide"
+    },
+    "beats": [
+     {
+      "say": "Before each step on this machine, GitHub asks a question.",
+      "mark": [
+       "deploy"
+      ],
+      "move": [
+       [
+        "dl",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "deploy",
+        "may this step run?",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "bl": "dashed",
+       "dl": "solid",
+       "ring": "dashed"
+      }
+     },
+     {
+      "say": "With no condition, the question is: was all good until now?",
+      "mark": [
+       "deploy"
+      ],
+      "notes": [
+       [
+        "deploy",
+        "success()",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "bl": "dashed",
+       "dl": "dashed",
+       "ring": "dashed"
+      }
+     },
+     {
+      "say": "The alarm has its own condition, but success stands in front of it.",
+      "mark": [
+       "deploy"
+      ],
+      "notes": [
+       [
+        "post",
+        "success() && ...",
+        "violet"
+       ],
+       [
+        "deploy",
+        "outcome == 'failure'",
+        "sand"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "bl": "dashed",
+       "dl": "dashed",
+       "ring": "dashed"
+      }
+     },
+     {
+      "say": "After a red step, this is never true, so nothing goes to the phone.",
+      "mark": [
+       "phone"
+      ],
+      "notes": [
+       [
+        "post",
+        "success() && ...",
+        "danger"
+       ],
+       [
+        "deploy",
+        "outcome == 'failure'",
+        "sand"
+       ],
+       [
+        "low",
+        "no sound",
+        "danger"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "bl": "dashed",
+       "dl": "dashed",
+       "ring": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "GitHub adds success() to a condition with no status function."
+    ],
+    "part": 1
+   },
+   {
+    "title": "With failure(), the alarm rings",
+    "show": [
+     "post",
+     "pz",
+     "pm",
+     "pl",
+     "pt",
+     "sam",
+     "build",
+     "deploy",
+     "phone"
+    ],
+    "set": {},
+    "links": {
+     "vl": "hide",
+     "next": "hide"
+    },
+    "beats": [
+     {
+      "say": "Sam writes failure into the condition, and pushes the file.",
+      "mark": [
+       "sam"
+      ],
+      "move": [
+       [
+        "sam",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "failure() && ...",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "solid",
+       "bl": "dashed",
+       "dl": "dashed",
+       "ring": "dashed"
+      }
+     },
+     {
+      "say": "Then he breaks a deploy on purpose, on a test server.",
+      "mark": [
+       "deploy"
+      ],
+      "move": [
+       [
+        "sam",
+        "req"
+       ],
+       [
+        "dl",
+        "msg",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "deploy",
+        "Deploy: red",
+        "danger"
+       ]
+      ],
+      "links": {
+       "sam": "solid",
+       "bl": "dashed",
+       "dl": "solid",
+       "ring": "dashed"
+      }
+     },
+     {
+      "say": "Now the alarm asks its own question, and the answer is yes.",
+      "mark": [
+       "phone"
+      ],
+      "move": [
+       [
+        "ring",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "deploy",
+        "Deploy: red",
+        "danger"
+       ],
+       [
+        "low",
+        "The deploy failed",
+        "mint"
+       ]
+      ],
+      "set": {
+       "phone": {
+        "state": "ring"
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "bl": "dashed",
+       "dl": "dashed",
+       "ring": "solid"
+      }
+     },
+     {
+      "say": "After a good deploy, the alarm is skipped, and now this is right.",
+      "mark": [
+       "deploy"
+      ],
+      "notes": [
+       [
+        "deploy",
+        "Deploy: green",
+        "mint"
+       ],
+       [
+        "low",
+        "quiet, and correct",
+        "mint"
+       ]
+      ],
+      "set": {
+       "phone": {
+        "state": "down"
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "bl": "dashed",
+       "dl": "dashed",
+       "ring": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Make the deploy fail one time, and wait for the sound."
+    ],
+    "part": 2
+   },
+   {
+    "title": "A step writes its value into a file",
+    "show": [
+     "post",
+     "pz",
+     "pm",
+     "pl",
+     "pt",
+     "sam",
+     "build",
+     "version",
+     "deploy"
+    ],
+    "set": {},
+    "links": {
+     "next": "hide",
+     "ring": "hide"
+    },
+    "beats": [
+     {
+      "say": "A new job makes a name for each deploy: the version.",
+      "mark": [
+       "version"
+      ],
+      "move": [
+       [
+        "vl",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "version",
+        "Make the version",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "bl": "dashed",
+       "vl": "solid",
+       "dl": "dashed"
+      }
+     },
+     {
+      "say": "Its step writes one line into the file GITHUB_OUTPUT.",
+      "voice": "Its step writes one line into the file GitHub output.",
+      "mark": [
+       "version"
+      ],
+      "notes": [
+       [
+        "version",
+        "version=1.4.0-ci.0eaf411",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "bl": "dashed",
+       "vl": "dashed",
+       "dl": "dashed"
+      }
+     },
+     {
+      "say": "The step has the id make, so others can find its output.",
+      "mark": [
+       "version"
+      ],
+      "notes": [
+       [
+        "version",
+        "steps.make.outputs.version",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "bl": "dashed",
+       "vl": "dashed",
+       "dl": "dashed"
+      }
+     },
+     {
+      "say": "A value that is only in the log helps a person, but no other step.",
+      "mark": [
+       "sam"
+      ],
+      "move": [
+       [
+        "vl",
+        "write",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "reads the log",
+        "sand"
+       ],
+       [
+        "version",
+        "steps.make.outputs.version",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "bl": "dashed",
+       "vl": "solid",
+       "dl": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A step output is a line with a name and a value."
+    ],
+    "part": 3
+   },
+   {
+    "title": "GitHub hands the version to the next jobs",
+    "show": [
+     "post",
+     "pz",
+     "pm",
+     "pl",
+     "pt",
+     "sam",
+     "build",
+     "version",
+     "deploy",
+     "phone"
+    ],
+    "set": {},
+    "links": {
+     "next": "hide"
+    },
+    "beats": [
+     {
+      "say": "The job gives the version to GitHub, and its machine goes away.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "vl",
+        "write",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "1.4.0-ci.0eaf411",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "bl": "dashed",
+       "vl": "solid",
+       "dl": "dashed",
+       "ring": "dashed"
+      }
+     },
+     {
+      "say": "Build and deploy name this job in needs, so they get the value.",
+      "mark": [
+       "build",
+       "deploy"
+      ],
+      "move": [
+       [
+        "bl",
+        "mine"
+       ],
+       [
+        "dl",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "1.4.0-ci.0eaf411",
+        "violet"
+       ],
+       [
+        "build",
+        "has it",
+        "mint"
+       ],
+       [
+        "deploy",
+        "has it",
+        "mint"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "bl": "solid",
+       "vl": "dashed",
+       "dl": "solid",
+       "ring": "dashed"
+      }
+     },
+     {
+      "say": "GitHub puts it into the text of a step before the shell starts.",
+      "mark": [
+       "deploy"
+      ],
+      "notes": [
+       [
+        "deploy",
+        "./deploy.sh \"$VERSION\"",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "bl": "dashed",
+       "vl": "dashed",
+       "dl": "dashed",
+       "ring": "dashed"
+      }
+     },
+     {
+      "say": "This time, the alarm on the phone names the version.",
+      "mark": [
+       "phone"
+      ],
+      "move": [
+       [
+        "ring",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "deploy",
+        "Deploy: red",
+        "danger"
+       ],
+       [
+        "low",
+        "1.4.0-ci.0eaf411 did not start",
+        "mint"
+       ]
+      ],
+      "set": {
+       "phone": {
+        "state": "ring"
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "bl": "dashed",
+       "vl": "dashed",
+       "dl": "dashed",
+       "ring": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "Without the name in needs, the value is empty, and no error comes."
+    ],
+    "part": 4
+   },
+   {
+    "title": "One file for the setup, one for the deploy",
+    "show": [
+     "post",
+     "pz",
+     "pm",
+     "pl",
+     "pt",
+     "sam",
+     "build",
+     "version",
+     "deploy",
+     "shop"
+    ],
+    "set": {
+     "deploy": {
+      "name": "test-server"
+     }
+    },
+    "links": {
+     "ring": "hide"
+    },
+    "beats": [
+     {
+      "say": "Build gets Python and the tools, and two other jobs do the same.",
+      "mark": [
+       "build"
+      ],
+      "move": [
+       [
+        "bl",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "build",
+        "three copies",
+        "sand"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "bl": "solid",
+       "vl": "dashed",
+       "dl": "dashed",
+       "next": "dashed"
+      }
+     },
+     {
+      "say": "Now a composite action has these lines, and each job needs one line.",
+      "mark": [
+       "build"
+      ],
+      "notes": [
+       [
+        "build",
+        "one line: uses",
+        "mint"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "bl": "dashed",
+       "vl": "dashed",
+       "dl": "dashed",
+       "next": "dashed"
+      }
+     },
+     {
+      "say": "A reusable workflow has the deploy, and two jobs call it.",
+      "mark": [
+       "deploy",
+       "shop"
+      ],
+      "move": [
+       [
+        "dl",
+        "msg"
+       ],
+       [
+        "next",
+        "msg",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "deploy-to.yml",
+        "violet"
+       ],
+       [
+        "deploy",
+        "server: test",
+        "violet"
+       ],
+       [
+        "low",
+        "server: shop",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "bl": "dashed",
+       "vl": "dashed",
+       "dl": "solid",
+       "next": "solid"
+      }
+     },
+     {
+      "say": "The version fails on the test server, so GitHub skips the shop.",
+      "mark": [
+       "deploy"
+      ],
+      "move": [
+       [
+        "dl",
+        "write",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "deploy-to.yml",
+        "violet"
+       ],
+       [
+        "deploy",
+        "red",
+        "danger"
+       ],
+       [
+        "low",
+        "skipped, still open",
+        "sand"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "bl": "dashed",
+       "vl": "dashed",
+       "dl": "solid",
+       "next": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "Repeat steps: a composite action. Repeat a job: a reusable workflow."
+    ],
+    "part": 5
+   },
+   {
+    "title": "How much of this do you need?",
+    "show": [
+     "post",
+     "pz",
+     "pm",
+     "pl",
+     "pt",
+     "sam",
+     "build",
+     "version",
+     "deploy",
+     "phone"
+    ],
+    "set": {},
+    "links": {
+     "next": "hide"
+    },
+    "beats": [
+     {
+      "say": "You want to know tomorrow that a run failed? Read the email of GitHub.",
+      "mark": [
+       "sam"
+      ],
+      "notes": [
+       [
+        "sam",
+        "an email",
+        "sand"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "bl": "dashed",
+       "vl": "dashed",
+       "dl": "dashed",
+       "ring": "dashed"
+      }
+     },
+     {
+      "say": "Somebody must get up at night? Then use an alarm with failure.",
+      "mark": [
+       "phone"
+      ],
+      "move": [
+       [
+        "ring",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "deploy",
+        "failure()",
+        "violet"
+       ],
+       [
+        "low",
+        "the alarm rings",
+        "mint"
+       ]
+      ],
+      "set": {
+       "phone": {
+        "state": "ring"
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "bl": "dashed",
+       "vl": "dashed",
+       "dl": "dashed",
+       "ring": "solid"
+      }
+     },
+     {
+      "say": "Two jobs need the same value? Then use an output and needs.",
+      "mark": [
+       "version"
+      ],
+      "move": [
+       [
+        "vl",
+        "write",
+        0,
+        "back"
+       ],
+       [
+        "dl",
+        "mine",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "version",
+        "outputs",
+        "violet"
+       ],
+       [
+        "deploy",
+        "needs",
+        "violet"
+       ]
+      ],
+      "set": {
+       "phone": {
+        "state": "down"
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "bl": "dashed",
+       "vl": "solid",
+       "dl": "solid",
+       "ring": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Find each condition with the word failure. Is it there as a function?"
+    ],
+    "part": 6
+   }
+  ]
+ }
+}

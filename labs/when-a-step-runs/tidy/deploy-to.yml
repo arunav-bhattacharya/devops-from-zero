@@ -1,0 +1,39 @@
+name: deploy to one server
+on:
+  workflow_call:
+    inputs:
+      server:
+        type: string
+        required: true
+      version:
+        type: string
+        required: true
+      break-deploy:
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SERVER: ${{ inputs.server }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+      - name: Get the package
+        uses: actions/download-artifact@v8
+        with:
+          name: package
+      - name: Deploy
+        id: deploy
+        timeout-minutes: 5
+        env:
+          DISCOUNT: "10"
+          BREAK: ${{ inputs.break-deploy }}
+        run: ./deploy.sh "$VERSION"
+      - name: Ring the alarm
+        if: failure() && steps.deploy.outcome == 'failure'
+        run: ./alarm.sh "Version $VERSION did not start on $SERVER"

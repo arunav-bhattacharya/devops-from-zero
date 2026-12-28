@@ -1,0 +1,87 @@
+
+## text beside the braces: the condition is always true
+.github/workflows/t.yml:53:13: if: condition "${{ steps.deploy.outcome }} == 'failure'" is always evaluated to true because extra characters are around ${{ }} [if-cond]
+[exit 1]
+
+## the line needs does not name the job version
+.github/workflows/t.yml:52:20: property "version" is not defined in object type {build: {outputs: {}; result: string}} [expression]
+[exit 1]
+
+## a wrong id
+.github/workflows/t.yml:53:13: property "deplo" is not defined in object type {deploy: {conclusion: string; outcome: string; outputs: {string => string}}} [expression]
+[exit 1]
+
+## the title of a pull request in run
+.github/workflows/t.yml:6:24: "github.event.pull_request.title" is potentially untrusted. avoid using it directly in inline scripts. instead, pass it through an environment variable. see https://docs.github.com/en/actions/reference/security/secure-use#good-practices-for-mitigating-script-injection-attacks for more details [expression]
+[exit 1]
+
+## steps in the condition of a job
+.github/workflows/t.yml:4:9: context "steps" is not allowed here. available contexts are "github", "inputs", "needs", "vars". see https://docs.github.com/en/actions/learn-github-actions/contexts#context-availability for more details [expression]
+.github/workflows/t.yml:4:9: property "x" is not defined in object type {} [expression]
+[exit 1]
+
+## a condition that begins with !
+.github/workflows/t.yml:7:13: string should not be empty [syntax-check]
+.github/workflows/t.yml:7:13: unexpected end of input while parsing variable access, function call, null, bool, int, float or string. expecting "IDENT", "(", "INTEGER", "FLOAT", "STRING" [expression]
+[exit 1]
+
+## no id at the step
+.github/workflows/t.yml:16:20: property "make" is not defined in object type {} [expression]
+[exit 1]
+
+## an alarm as a job of its own
+[exit 0]
+
+## the same file, with a red test in build
+
+version
+  ✓ Make the version
+      if success()  ->  yes
+
+build
+  ✓ Get the code
+      if success()  ->  yes
+  ✓ Get Python
+      if success()  ->  yes
+  ✓ Install the tools
+      if success()  ->  yes
+  X Run the tests
+      if success()  ->  yes
+      
+      
+      
+      
+      Process completed with exit code 1.
+  - Pack the shop
+      if success()  ->  no
+  - Keep the package
+      if success()  ->  no
+
+deploy
+  - skipped
+      if success()  ->  no
+
+alarm
+  ✓ Get the code
+      if success()  ->  yes
+  ✓ Ring the alarm
+      if success()  ->  yes
+      ALARM: The deploy of 1.4.0-ci.4982179 failed
+
+## alarm.sh with a receiver on port 20261, then with no address, then with a wrong one
+ALARM: Version 1.4.0-ci.0eaf411 did not start
+the receiver got: Version 1.4.0-ci.0eaf411 did not start
+[exit 0]
+ALARM: test
+[exit 0]
+ALARM: test
+curl: (7) Failed to connect to localhost port 20262 after 2 ms: Couldn't connect to server
+[exit 7]
+
+## find each condition with the word failure and no function
+deploy-old.yml:53:        if: steps.deploy.outcome == 'failure'
+questions.yml:24:        if: steps.work.outcome == 'failure'
+questions.yml:30:        if: failure()
+---
+deploy-old.yml:53:        if: steps.deploy.outcome == 'failure'
+questions.yml:24:        if: steps.work.outcome == 'failure'

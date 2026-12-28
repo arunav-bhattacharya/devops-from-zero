@@ -1,0 +1,22 @@
+name: title
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: Any text
+        type: string
+        default: A new page
+permissions:
+  contents: read
+jobs:
+  print:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: The text goes into the command
+        run: echo "${{ inputs.title }}"
+      - name: The text goes through env
+        if: ${{ !cancelled() }}
+        env:
+          TITLE: ${{ inputs.title }}
+        run: echo "$TITLE"

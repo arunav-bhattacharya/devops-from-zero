@@ -1,0 +1,460 @@
+
+## box 1: See the alarm that does not ring
+$ mkdir ~/alarm && cp -R . ~/alarm && cd ~/alarm/bookshop
+$ mkdir -p .github/workflows
+$ cp ../deploy-old.yml .github/workflows/deploy.yml
+$ cp ../ci.yml ../questions.yml ../title.yml .github/workflows
+$ git init -b main
+Initialized empty Git repository in ~/alarm/bookshop/.git/
+$ git add . && git commit -m "The shop with its deploy"
+[main (root-commit) eff90c8] The shop with its deploy
+ 11 files changed, 246 insertions(+)
+ create mode 100644 .github/workflows/ci.yml
+ create mode 100644 .github/workflows/deploy.yml
+ create mode 100644 .github/workflows/questions.yml
+ create mode 100644 .github/workflows/title.yml
+ create mode 100644 .gitignore
+ create mode 100755 alarm.sh
+ create mode 100644 app.py
+ create mode 100755 deploy.sh
+ create mode 100644 discount.py
+ create mode 100644 requirements-dev.txt
+ create mode 100644 test_app.py
+$ uv run ../practice_runner.py . deploy.yml
+
+build
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Pack the shop
+  ✓ Keep the package
+
+deploy
+  ✓ Get the code
+  ✓ Get the package
+  ✓ Deploy
+  - Ring the alarm
+$ uv run ../practice_runner.py . deploy.yml -f break-deploy=true
+
+build
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Pack the shop
+  ✓ Keep the package
+
+deploy
+  ✓ Get the code
+  ✓ Get the package
+  X Deploy
+      Server: test. The old version stops.
+      The new version starts.
+      KeyError: 'DISCOUNT'
+      The shop does not answer.
+      Process completed with exit code 1.
+  - Ring the alarm
+[exit 1]
+
+## box 2: Ask the four questions
+$ uv run ../practice_runner.py . questions.yml --why
+
+ask
+  ✓ Do the work
+      if success()  ->  yes
+  ✓ No condition
+      if success()  ->  yes
+  - The wrong alarm
+      if success() && (steps.work.outcome == 'failure')  ->  no
+  ✓ success
+      if success()  ->  yes
+  - failure
+      if failure()  ->  no
+  - cancelled
+      if cancelled()  ->  no
+  ✓ always
+      if always()  ->  yes
+  ✓ not cancelled
+      if !cancelled()  ->  yes
+$ uv run ../practice_runner.py . questions.yml -f break-work=true --why
+
+ask
+  X Do the work
+      if success()  ->  yes
+      Process completed with exit code 1.
+  - No condition
+      if success()  ->  no
+  - The wrong alarm
+      if success() && (steps.work.outcome == 'failure')  ->  no
+  - success
+      if success()  ->  no
+  ✓ failure
+      if failure()  ->  yes
+  - cancelled
+      if cancelled()  ->  no
+  ✓ always
+      if always()  ->  yes
+  ✓ not cancelled
+      if !cancelled()  ->  yes
+[exit 1]
+$ uv run ../practice_runner.py . questions.yml --stop-at "Do the work"
+
+ask
+  ! Do the work
+  - No condition
+  - The wrong alarm
+  - success
+  - failure
+  ✓ cancelled
+  ✓ always
+  - not cancelled
+
+## box 3: Repair the alarm, and prove it
+$ uvx --from actionlint-py actionlint
+$ git commit -am "Ring after a failed deploy"
+[main 267aecd] Ring after a failed deploy
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ uv run ../practice_runner.py . deploy.yml -f break-deploy=true --why
+
+build
+  ✓ Get the code
+      if success()  ->  yes
+  ✓ Get Python
+      if success()  ->  yes
+  ✓ Install the tools
+      if success()  ->  yes
+  ✓ Run the tests
+      if success()  ->  yes
+  ✓ Pack the shop
+      if success()  ->  yes
+  ✓ Keep the package
+      if success()  ->  yes
+
+deploy
+  ✓ Get the code
+      if success()  ->  yes
+  ✓ Get the package
+      if success()  ->  yes
+  X Deploy
+      if success()  ->  yes
+      Server: test. The old version stops.
+      The new version starts.
+      KeyError: 'DISCOUNT'
+      The shop does not answer.
+      Process completed with exit code 1.
+  ✓ Ring the alarm
+      if failure() && steps.deploy.outcome == 'failure'  ->  yes
+      ALARM: The deploy failed
+[exit 1]
+$ uv run ../practice_runner.py . deploy.yml
+
+build
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Pack the shop
+  ✓ Keep the package
+
+deploy
+  ✓ Get the code
+  ✓ Get the package
+  ✓ Deploy
+  - Ring the alarm
+
+## box 4: Be the runner for one step
+$ export GITHUB_OUTPUT=$(mktemp)
+$ export GITHUB_SHA=$(git rev-parse HEAD)
+$ echo "version=1.4.0-ci.${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+$ cat "$GITHUB_OUTPUT"
+version=1.4.0-ci.267aecd
+
+## box 5: Send the version to the alarm
+$ cp ../repaired/deploy-2-version.yml .github/workflows/deploy.yml
+$ uvx --from actionlint-py actionlint
+$ git --no-pager diff -U0
+diff --git a/.github/workflows/deploy.yml b/.github/workflows/deploy.yml
+index f196164..56590a3 100644
+--- a/.github/workflows/deploy.yml
++++ b/.github/workflows/deploy.yml
+@@ -11,0 +12,10 @@ jobs:
++  version:
++    runs-on: ubuntu-latest
++    timeout-minutes: 5
++    outputs:
++      version: ${{ steps.make.outputs.version }}
++    steps:
++      - name: Make the version
++        id: make
++        run: echo "version=1.4.0-ci.${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
++
+@@ -12,0 +23 @@ jobs:
++    needs: version
+@@ -14,0 +26,2 @@ jobs:
++    env:
++      VERSION: ${{ needs.version.outputs.version }}
+@@ -27 +40 @@ jobs:
+-        run: tar -czf bookshop.tar.gz app.py discount.py
++        run: tar -czf "bookshop-$VERSION.tar.gz" app.py discount.py
+@@ -32 +45 @@ jobs:
+-          path: bookshop.tar.gz
++          path: bookshop-${{ needs.version.outputs.version }}.tar.gz
+@@ -35 +48 @@ jobs:
+-    needs: build
++    needs: [version, build]
+@@ -37,0 +51,2 @@ jobs:
++    env:
++      VERSION: ${{ needs.version.outputs.version }}
+@@ -51 +66 @@ jobs:
+-        run: ./deploy.sh
++        run: ./deploy.sh "$VERSION"
+@@ -54 +69 @@ jobs:
+-        run: ./alarm.sh "The deploy failed"
++        run: ./alarm.sh "Version $VERSION did not start"
+$ git commit -am "The alarm names the version"
+[main 8576f1a] The alarm names the version
+ 1 file changed, 20 insertions(+), 5 deletions(-)
+$ uv run ../practice_runner.py . deploy.yml -f break-deploy=true
+
+version
+  ✓ Make the version
+
+build
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Pack the shop
+  ✓ Keep the package
+
+deploy
+  ✓ Get the code
+  ✓ Get the package
+  X Deploy
+      Server: test. The old version stops.
+      The new version starts: 1.4.0-ci.8576f1a.
+      KeyError: 'DISCOUNT'
+      The shop does not answer.
+      Process completed with exit code 1.
+  ✓ Ring the alarm
+      ALARM: Version 1.4.0-ci.8576f1a did not start
+[exit 1]
+$ uv run ../practice_runner.py . title.yml --log
+
+print
+  ✓ The text goes into the command
+      A new page
+  ✓ The text goes through env
+      A new page
+$ uv run ../practice_runner.py . title.yml --log -f 'title=New page"; echo "I am a command'
+
+print
+  ✓ The text goes into the command
+      New page
+      I am a command
+  ✓ The text goes through env
+      New page"; echo "I am a command
+
+## box 6: Write the setup and the deploy one time
+$ git switch -c tidy
+Switched to a new branch 'tidy'
+$ mkdir -p .github/actions
+$ cp -R ../tidy/setup-app .github/actions/
+$ cp ../tidy/*.yml .github/workflows/
+$ uvx --from actionlint-py actionlint
+$ git add . && git commit -m "Write it one time"
+[tidy 6641bbe] Write it one time
+ 4 files changed, 70 insertions(+), 40 deletions(-)
+ create mode 100644 .github/actions/setup-app/action.yml
+ create mode 100644 .github/workflows/deploy-to.yml
+$ uv run ../practice_runner.py . ci.yml
+
+lint
+  ✓ Get the code
+  ✓ Set up the shop
+  ✓ Check the style
+
+test
+  ✓ Get the code
+  ✓ Set up the shop
+  ✓ Run the tests
+$ uv run ../practice_runner.py . deploy.yml -f break-deploy=true
+
+version
+  ✓ Make the version
+
+build
+  ✓ Get the code
+  ✓ Set up the shop
+  ✓ Run the tests
+  ✓ Pack the shop
+  ✓ Keep the package
+
+test-server / deploy
+  ✓ Get the code
+  ✓ Get the package
+  X Deploy
+      Server: test. The old version stops.
+      The new version starts: 1.4.0-ci.6641bbe.
+      KeyError: 'DISCOUNT'
+      The shop does not answer.
+      Process completed with exit code 1.
+  ✓ Ring the alarm
+      ALARM: Version 1.4.0-ci.6641bbe did not start on test
+
+shop
+  - skipped
+[exit 1]
+
+## box 7: Look for a quiet alarm in your own files
+$ grep -nE "if:.*failure" \
+  .github/workflows/*.yml \
+  | grep -vE "(failure|always|cancelled) *\("
+.github/workflows/questions.yml:24:        if: steps.work.outcome == 'failure'
+
+## lab, step 1
+$ git switch main
+Switched to branch 'main'
+$ cp ../task/deploy.yml .github/workflows/deploy.yml
+$ git commit -am "The deploy of another team"
+[main 6fb8e2d] The deploy of another team
+ 1 file changed, 7 insertions(+), 4 deletions(-)
+$ uv run ../practice_runner.py . deploy.yml
+
+version
+  ✓ Make the version
+
+build
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Pack the shop
+  ✓ Keep the package
+
+deploy
+  ✓ Get the code
+  ✓ Get the package
+  X Deploy
+      tar: bookshop.tar.gz: m: No such file or directory
+      Process completed with exit code 1.
+  - Keep the log of the shop
+  - Ring the alarm
+[exit 1]
+
+## lab, step 2: actionlint
+$ uvx --from actionlint-py actionlint
+.github/workflows/deploy.yml:25:20: property "version" is not defined in object type {} [expression]
+   |
+25 |       VERSION: ${{ needs.version.outputs.version }}
+   |                    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.github/workflows/deploy.yml:43:30: property "version" is not defined in object type {} [expression]
+   |
+43 |           path: bookshop-${{ needs.version.outputs.version }}.tar.gz
+   |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.github/workflows/deploy.yml:50:20: property "version" is not defined in object type {build: {outputs: {}; result: string}} [expression]
+   |
+50 |       VERSION: ${{ needs.version.outputs.version }}
+   |                    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[exit 1]
+
+## lab, step 2: the two repairs
+$ uvx --from actionlint-py actionlint
+$ git commit -qam 'The way of the version'
+$ uv run ../practice_runner.py . deploy.yml
+
+version
+  ✓ Make the version
+
+build
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Pack the shop
+  ✓ Keep the package
+
+deploy
+  ✓ Get the code
+  ✓ Get the package
+  ✓ Deploy
+  ✓ Keep the log of the shop
+  - Ring the alarm
+
+## lab, step 3
+$ uv run ../practice_runner.py . deploy.yml -f break-deploy=true
+
+version
+  ✓ Make the version
+
+build
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Pack the shop
+  ✓ Keep the package
+
+deploy
+  ✓ Get the code
+  ✓ Get the package
+  X Deploy
+      Server: test. The old version stops.
+      The new version starts: 1.4.0-ci.c9c9ae5.
+      KeyError: 'DISCOUNT'
+      The shop does not answer.
+      Process completed with exit code 1.
+  - Keep the log of the shop
+  - Ring the alarm
+[exit 1]
+
+## lab, step 4: the complete file
+$ cp ../task/solution.yml .github/workflows/deploy.yml
+$ git commit -qam 'Two conditions'
+$ uv run ../practice_runner.py . deploy.yml -f break-deploy=true
+
+version
+  ✓ Make the version
+
+build
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Pack the shop
+  ✓ Keep the package
+
+deploy
+  ✓ Get the code
+  ✓ Get the package
+  X Deploy
+      Server: test. The old version stops.
+      The new version starts: 1.4.0-ci.6c840e2.
+      KeyError: 'DISCOUNT'
+      The shop does not answer.
+      Process completed with exit code 1.
+  ✓ Keep the log of the shop
+  ✓ Ring the alarm
+      ALARM: Version 1.4.0-ci.6c840e2 did not start
+[exit 1]
+$ uv run ../practice_runner.py . deploy.yml
+
+version
+  ✓ Make the version
+
+build
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Pack the shop
+  ✓ Keep the package
+
+deploy
+  ✓ Get the code
+  ✓ Get the package
+  ✓ Deploy
+  ✓ Keep the log of the shop
+  - Ring the alarm
+

@@ -85,8 +85,8 @@ def term(src):
 
 
 def typed(h):
-    """Maple Mono joins some signs that a reader must see as they are typed: ~> of Terraform becomes a wavy arrow, [INFO] in a log becomes a black badge, and the minus signs of rw------- become one line. These stay apart; all other joined signs stay."""
-    return re.sub(r"~&gt;|(?<![\w-])[dl-]?(?:[r-][w-][xsS-]){2}[r-][w-][xtT-](?![\w-])|\[(?:INFO|ERROR|WARN|WARNING|DEBUG|TRACE|FATAL|TODO|FIXME|NOTE|HACK|MARK|EROR)\]", lambda m: f'<span class="apart">{m[0]}</span>', h)
+    """Maple Mono joins some signs that a reader must see as they are typed: ~> of Terraform becomes a wavy arrow, [INFO] in a log becomes a black badge, the minus signs of rw------- and the ======= of a Git conflict become one line. These stay apart; all other joined signs stay."""
+    return re.sub(r"~&gt;|={5,}|(?<![\w-])[dl-]?(?:[r-][w-][xsS-]){2}[r-][w-][xtT-](?![\w-])|\[(?:INFO|ERROR|WARN|WARNING|DEBUG|TRACE|FATAL|TODO|FIXME|NOTE|HACK|MARK|EROR)\]", lambda m: f'<span class="apart">{m[0]}</span>', h)
 
 
 def hl(lang, src):
