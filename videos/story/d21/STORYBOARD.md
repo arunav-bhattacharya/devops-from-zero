@@ -16,7 +16,7 @@
 
 1. A conductor leads until the last note. Compose only starts the parts, and later Docker Engine alone looks after them.
 2. The customer, the demo and the two years of orders are an example. The terminal lines come from real runs on a laptop with the shop of labs/nailbox-compose (redo/brief/runs/d21), with two million orders from a script.
-3. The eight seconds are from one run. In other runs on the same shared laptop, Redis needed from 3 to about 20 seconds for the same data.
+3. The eight seconds are from one run. In other runs on the same shared laptop, Redis needed from 3 to 13 seconds for the same data.
 4. The lists of docker compose ps show the columns NAME, SERVICE and STATUS. The real list also has IMAGE, COMMAND, CREATED and PORTS.
 5. Many real apps try again at the start. Nailbox asks one time, so that the fault is easy to see.
 
@@ -203,7 +203,7 @@ Total: about 14:03.
 **Picture:** One line of time from 0 to 10 seconds, over the full width, with two lanes. Lane redis: at 0 "started", then a blue bar "reads two million orders" that grows until 8, then a green point "ready". Lane web: at 1 a small point "started", a question to redis, the answer "loading", and a red cross "ended". After 8 the lane web stays empty. At "gap" a bracket from 0 to 8: "started" at the left, "ready" at the right. At the last sentence the bar gets very short, and the cross goes away. Small note: measured on one laptop.
 
 1. Ten o'clock. Look at the first ten seconds of this start.
-2. Compose starts the container of Redis. It runs, and more the short form does not ask.
+2. Compose starts the container of Redis. It runs, and the short form asks for nothing more.
 3. Redis works in memory, so first it must read two million orders from the disk.
 4. About one second later, the app starts, asks for the catalogue, and ends.
 5. Redis reads for seven more seconds. Then it is ready, and nobody asks any more.

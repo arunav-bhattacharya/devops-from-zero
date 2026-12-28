@@ -61,6 +61,6 @@
     var nm = function (s2) { return s2.replace('nailbox', '<tspan fill="#2E66C9">nailbox</tspan>'); };
     s += W2.web(0, { on: 6, now: ['6@name'], wait: '@name' }, { name: 'nailbox-web-1' }) + W2.redis(0, { on: 6, now: ['6@name'], wait: '@name' }, { name: 'nailbox-redis-1' }) + W2.vol(0, { on: 6, now: ['6@name'], wait: '@name' }, { note: 'Empty' });
     s += '<g id="q9">' + part('<g class="own"><rect x="-46" y="-19" width="92" height="38" rx="9" fill="#fff" stroke="#2F6FD8" stroke-width="2.200"/></g><text class="mono" x="0" y="7" text-anchor="middle" style="font-size:20px;font-weight:700">redis?</text>', { on: 0, now: [], cls: 'keep' }) + '</g>';
-    return { s: s, dy: 0, go: each(6, function (n, mv) { k.see('q9', 0); if (mv && n === 4) { var u = L(4, '@finds', 0), e = Math.max(u + 1200, L(4, '@redis', 0) - 100), x = W.cx; k.fly('q9', mv, [[0, [x[0], 470], 0], [u, [x[0], 470], 0], [u + 200, [x[0], 440], 1], [u + 500, [x[0], 397], 1], [e, [x[1], 397], 1], [e + 400, [x[1], 470], 1], [e + 1000, [x[1], 470], 1], [e + 1200, [x[1], 470], 0]]); } }) };
+    return { s: s, dy: 0, go: each(6, function (n, mv) { k.see('q9', 0); if (mv && n === 4) { var u = L(4, '@finds', 0), e = Math.max(u + 1200, L(4, '@redis', 0) - 100), x = W.cx; k.fly('q9', mv, [[0, [x[0], 470], 0], [u, [x[0], 470], 0], [u + 200, [x[0], 440], 1], [u + 500, [x[0], 397], 1], [e, [x[1], 397], 1], [e + 1500, [x[1], 397], 1], [e + 1700, [x[1], 397], 0]]); } }) };
   };
 })();

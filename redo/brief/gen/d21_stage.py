@@ -64,7 +64,7 @@ STEPS = [
              ["redis"], [("mount", "mine", 0, "back")], [("redis", "it reads its data", "sand")], vol={"open": 2}),
         beat("The app asks Redis for the catalogue, and it gets no good answer.", None,
              ["app"], [("net", "req"), ("net", "back", 1300, "back")], [("app", "no good answer", "danger")]),
-        beat("So the app ends, and the browser of the customer finds no page.", None,
+        beat("So the app ends, and the browser of Kate finds no page.", None,
              ["app"], [], [("app", "Exited (1)", "danger")], ("app",), off=["net"]),
     ], ("warn", "The trap", "Docker says Started when the program starts, not when it can answer.")),
 

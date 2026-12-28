@@ -63,7 +63,7 @@ Each option of the long commands has a line:
 | `docker network create` | No line, because Compose makes a network |
 | `--name redis` | The name of the service |
 
-The spaces at the start of a line have a meaning in YAML. A line with more spaces belongs to the line above it. Use two spaces for each level, and no tabs.
+The format of this file is YAML. In YAML, the spaces at the start of a line have a meaning. A line with more spaces belongs to the line above it. Use two spaces for each level, and no tabs.
 
 All things of one file are a project. The first line, `name: nailbox`, gives its name. Without this line, Compose takes the name of the folder. The name stands in front of each thing:
 
@@ -83,7 +83,7 @@ S3 = """Five commands are enough for a normal day. Type them in the folder of th
 | `docker compose exec redis redis-cli` | Runs a program in a container that runs |
 | `docker compose down` | Removes the containers and the network |
 
-You can type `up` as often as you want. Compose compares the file with the containers. We changed only the service `redis` in the file. Compose made a new container for Redis, and the app continued to run:
+You can type `up` as often as you want. Compose compares the file with the containers. We changed only the service `redis` in the file. Compose made a new container for Redis, and the app continued to run. This file has the health check of a later part, so the word is `Healthy` and not `Started`:
 
 ```text
 $ docker compose up -d
@@ -111,13 +111,13 @@ depends_on:
 
 `service_started` is one of three conditions:
 
-| Condition | Compose waits until | Use it for |
-|---|---|---|
-| `service_started` | The container runs | A service that is ready at once |
-| `service_healthy` | The health check is good | A database, a queue |
-| `service_completed_successfully` | The container ended with exit code 0 | A job that must be done first |
+| Condition | Compose waits until |
+|---|---|
+| `service_started` | The container runs. Use it for a service that is ready at once |
+| `service_healthy` | The health check is good. Use it for a database or a queue |
+| `service_completed_successfully` | The container ended with exit code 0. Use it for a job that must be done first |
 
-How large is the gap between started and ready? Redis writes it into its log. With an empty database, it was 0.06 seconds. With two million orders, it was from 3 to about 20 seconds on our test Mac, because other programs used the same computer. The start of the film has about eight seconds, and this is a shorter run:
+How large is the gap between started and ready? Redis writes it into its log. With an empty database, it was 0.06 seconds. With two million orders, it was from 3 to 13 seconds on our test Mac, because other programs used the same computer. The start of the film has about eight seconds, and this is a shorter run:
 
 ```text
 $ docker compose logs redis | grep "only file"
@@ -126,7 +126,7 @@ redis-1  | ... * DB loaded from append only file: 5.549 seconds
 
 This is why the fault is silent. The file is the same on each day, and only the data grows. A test with an empty database never shows it."""
 
-S5 = f"""Add a check that reads the answer, and let the app wait for `service_healthy`. These lines are new in `compose.right.yaml`:
+S5 = f"""Add a check that reads the answer, and let the app wait for `service_healthy`. This is the full file `compose.right.yaml`. New are the condition under `depends_on`, the part `healthcheck`, and the two lines with `restart`:
 
 ```yaml compose.right.yaml:12
 {RIGHT}

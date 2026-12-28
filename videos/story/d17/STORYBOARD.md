@@ -45,10 +45,10 @@
 | 20 | All parts in one picture |  | 30 s |
 | 21 | Do you need a container? |  | 34 s |
 | 22 | Dos and don’ts |  | 38 s |
-| 23 | The Saturday again |  | 37 s |
+| 23 | The Saturday again |  | 39 s |
 | 24 | Your turn |  | 29 s |
 
-Total: about 12:43.
+Total: about 12:44.
 
 ### 1. It works on her laptop
 
@@ -150,7 +150,7 @@ Total: about 12:43.
 3. The image does not change, and you can start many containers from it.
 4. It has a name, then a colon, then a tag. This tag says: three fourteen, in a small form.
 5. Images are in a registry: a store on the internet for images.
-6. Docker asks one registry first, and this is Docker Hub.
+6. If the name shows no registry, Docker asks Docker Hub.
 
 ### 10. The error of the server, on her laptop
 
@@ -302,10 +302,10 @@ Total: about 12:43.
 
 ### 23. The Saturday again
 
-**Picture:** Nina, and beside her the server as a rack. On the server Python 3.10 is grey, and nothing uses it. The terminal of the server (bash, folder /srv/nailbox): docker run -d --name nailbox, four lines, then curl localhost:8000 and "Nailbox 0.9 is open. Time: 06:23 UTC" in green. At "folder" the option -v lights up, and a line joins the folder of the server with the container. The container has Python 3.14 in it. At "Python of the server" the plug of the opening is in its own socket. The shop sign: open, 0 minutes closed.
+**Picture:** Nina, and beside her the server as a rack. At "docker" the sign of Docker comes on the server. Python 3.10 is grey there, and nothing uses it. The terminal of the server (bash, folder /srv/nailbox): docker run -d --name nailbox, four lines, then curl localhost:8000 and "Nailbox 0.9 is open. Time: 06:23 UTC" in green. At "folder" the option -v lights up, and a line joins the folder of the server with the container. The container has Python 3.14 in it. At "Python of the server" the plug of the opening is in its own socket. The shop sign: open, 0 minutes closed.
 
 1. Look at that Saturday one more time, now with a container.
-2. The server still has Python three ten, and nobody has to change it.
+2. The server now has Docker. It still has Python three ten, and nobody has to change it.
 3. Nina starts the shop in a container with Python three fourteen.
 4. The option minus v shows the folder of the shop to the container.
 5. Later, the code goes into an image too.

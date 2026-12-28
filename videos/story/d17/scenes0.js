@@ -28,12 +28,12 @@
     var x = b.x, y = b.y, w = b.w, C = T.dark, dim = { c: C.dim }, ok = { c: C.ok, b: 1 }, bad = { c: C.bad, b: 1 };
     return T.g('r1', T.row(x, y - 4, 28, 'Her laptop', 20.5, { c: C.dim })) + T.cmd('c1', x, y + 26, '$ python3 app.py') + T.cmd('c2', x, y + 58, 'Nailbox 0.9', ok) + T.cmd('c3', x, y + 98, '$ python3 -m unittest') + T.cmd('c4', x, y + 130, 'OK', ok)
       + T.g('r2', T.svg(T.box(x, y + 174, w, 2, 1, '#46536C', 0)) + T.row(x, y + 184, 28, 'The server', 20.5, { c: C.dim })) + T.did('s0', x, y + 216, 'Old version: stopped') + T.cmd('s1', x, y + 254, '$ python3 app.py') + T.cmd('s2', x, y + 286, 'ImportError: cannot', bad) + T.cmd('s3', x, y + 316, "import name 'UTC'", bad)
-      + T.card2('s4', x, y + 366, w, 'The shop is closed', '50 minutes', 'bad') + T.g('s5', T.row(x, y + 456, 32, 'Saturday, many customers', 21, { c: '#fff' }));
+      + T.card2('s4', x, y + 366, w, 'The shop is closed', '50 minutes', 'bad') + T.g('s5', T.row(x, y + 456, 32, 'Saturday, many customers', 21, { c: '#fff' })) + T.g('s6', T.row(x, y + 494, 32, 'The same app.py on both', 21, { c: '#9DC1F5' }));
   };
   sc = k.scr({ id: 'a17', open: 1, pair: 'nina-office', clean: 1, tag: 'Nina, developer', title: 'Terminal', dark: 1, sad: [3, '@error'], three: [5, '@laptop'], off: [7, '@container'], ray: [1, '@laptop'], x: 506, wide: 332, panelWidth: 350, shift: { x: -96 }, fade: 580,
     cue: { want: ['The shop opens', [2, '@starts']], got: ['Closed 50 minutes', [3, '@closed']] }, panel: panel, body: body });
   sc.play('r1', {}, []); sc.play('c1', {}, []); sc.play('c2', { in: 1 }, [[1, '@starts']]); sc.play('c3', { in: 1 }, [[1, '@all']]); sc.play('c4', { in: 1 }, [[1, '@green']]);
-  sc.play('r2', { in: 1 }, [[2, '@stops', , , 300]]); sc.play('s0', { in: 1 }, [[2, '@stops']]); sc.play('s1', { in: 1 }, [[2, '@starts']]); sc.play('s2', { in: 1 }, [[3, '@error']]); sc.play('s3', { in: 1 }, [[3, '@error']]); sc.play('s4', { in: 1 }, [[3, '@closed']]); sc.play('s5', { in: 1 }, [[3, '@busy']]);
+  sc.play('r2', { in: 1 }, [[2, '@stops', , , 300]]); sc.play('s0', { in: 1 }, [[2, '@stops']]); sc.play('s1', { in: 1 }, [[2, '@starts']]); sc.play('s2', { in: 1 }, [[3, '@error']]); sc.play('s3', { in: 1 }, [[3, '@error']]); sc.play('s4', { in: 1 }, [[3, '@closed']]); sc.play('s5', { in: 1 }, [[3, '@busy']]); sc.play('s6', { in: 1 }, [[4, '@same']]);
   // the head line
   sc.play('h0', {}, [[6, '@name', { o: 0 }, 180]]); sc.play('h1', { o: 0 }, [[6, '@name', { o: 1 }, 260, -180], [7, '@container', { o: 0 }, 180]]); sc.play('h2', { o: 0 }, [[7, '@own', { o: 1 }, 260]]);
   sc.play('n0', {}, [[7, '@program', { o: 0 }, 160]]); sc.play('n1', { o: 0 }, [[7, '@program', { o: 1 }, 220, -160]]);

@@ -45,9 +45,9 @@ S2 = """A container is a normal process of Linux, and the kernel gives it its ow
 
 | Question | On the laptop | In a container |
 |---|---|---|
-| Which number has my process? | `71361` | `1` |
+| Which number has my process? | `79682` | `1` |
 | Which files do I see? | All files of the Mac | Only the files of the image |
-| What is the name of the computer? | The name of the laptop | `f3abac62966f`, the ID of the container |
+| What is the name of the computer? | The name of the laptop | `a321952f5a97`, the ID of the container |
 | Is there a folder `/app`? | It depends | `No such file or directory` |
 
 The number of a process is its PID. The first process in a container always has the PID 1.
@@ -114,7 +114,7 @@ An image is also made for one kind of processor: `arm64` on a new Mac, `amd64` o
 S4 = """Read `-p` from the left to the right: the port of your computer, a colon, the port in the container.
 
 ```text
-docker run -d --name web -p 8080:80 nginx:1.28
+$ docker run -d --name web -p 8080:80 nginx:1.28
 ```
 
 The right number is not your choice. It is the port at which the program waits, and nginx waits at 80. The left number is your choice, if no other program uses it.
@@ -234,7 +234,9 @@ docker run -d --name nailbox \\
 | `python:3.14-slim` | The Python, the same on each computer |
 | `python app.py` | The program |
 
-This is good for work on a laptop. For a server, it has one weak point: the code is still a loose file that you must copy. An image that also has the code is one thing, with one name. The lesson [A Dockerfile that builds in seconds](#d19) makes it.
+The server needs one installation for this: Docker. After that, each app brings its own files.
+
+The option `-v` is good for work on a laptop. For a server, it has one weak point: the code is still a loose file that you must copy. An image that also has the code is one thing, with one name. The lesson [A Dockerfile that builds in seconds](#d19) makes it.
 
 What does a container not solve? It does not correct your code, and it does not save your data. A program in it can still have old libraries with known faults. It also needs somebody who starts it again when the server fails."""
 
@@ -284,14 +286,14 @@ T6 = step("Stop, look, start, remove", 5,
      "Start it again, and look at its log. `grep GET` shows only the requests, and the old ones are still there.",
      "Try to remove it. Docker refuses, because it runs.",
      "Stop it, remove it, and list all containers again."],
-    "The status is `Exited (0)`. The log shows your two requests, for `/` and for `/tools`. Then `cannot remove container`. After the last line, `web` is not in the list. Other containers of yours can be there.",
+    "The status is `Exited (0)`. The log still shows your requests for `/` and for `/tools`. Your browser can add a line for `/favicon.ico`, the small picture of a page. Then `cannot remove container`. After the last line, `web` is not in the list. Other containers of yours can be there.",
     "docker stop web\ndocker ps -a\ndocker start web\ndocker logs web 2>&1 | grep GET\ndocker rm web\ndocker stop web\ndocker rm web\ndocker ps -a")
 T7 = step("Start the shop, first with the wrong Python", 5,
     ["Run the first two lines of the box in `labs/nailbox-first`. The start prints an ID, but the shop does not answer.",
      "Run the next two lines. The status and the log tell you why.",
      "Remove the container, and start the shop with the newer Python.",
      "Ask for the page, and clean up with the last line."],
-    "First `Exited (1)`, and a log that ends with the `ImportError`. Then `Nailbox 0.9 is open`, with the time in UTC.",
+    "First `Exited (1)`, and a log that ends with the `ImportError`. If the status is still `Up`, wait a second and ask again. Then `Nailbox 0.9 is open`, with the time in UTC.",
     SHOP.format("python:3.10-slim") + "\ncurl localhost:8000\ndocker ps -a\ndocker logs nailbox\ndocker rm nailbox\n" + SHOP.format("python:3.14-slim") + "\ncurl localhost:8000\ndocker rm -f nailbox")
 
 docs = lambda t, u: {"title": t, "url": u, "kind": "docs"}
@@ -408,7 +410,7 @@ L = {
         {"term": "Container", "plain": "A process with its own files and its own view of the computer. It starts from an image."},
         {"term": "Image", "plain": "A packed copy of all files that a program needs. It does not change."},
         {"term": "Tag", "plain": "The part of the image name after the colon, for example 3.14-slim."},
-        {"term": "Registry", "plain": "A store for images. Docker Hub is the one that Docker asks first."},
+        {"term": "Registry", "plain": "A store for images. If the image name shows no registry, Docker asks Docker Hub."},
         {"term": "Docker Engine", "plain": "The program in the background that gets images and starts containers."},
         {"term": "Kernel", "plain": "The core of an operating system. It starts processes and gives them memory."},
         {"term": "Port", "plain": "A number at which a program waits for requests. The option -p joins a port of your computer with one in the container."},

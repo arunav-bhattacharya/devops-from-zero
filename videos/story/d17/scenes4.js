@@ -60,7 +60,7 @@
   // step 13: the Mac, a small Linux in it, and the server that does not need it
   S[13] = function () {
     k.dir = 'nailbox-first';
-    var LX = 122, LY = 100, LW = 560, LH = 336, s = '', T = k.tt(96, 482, 758, 164, 0, 0, 27, 60), CX = 740, CW = 444, RX = 872, RW = 312;
+    var LX = 122, LY = 100, LW = 560, LH = 336, s = '', T = k.tt(96, 482, 758, 164, 0, { on: 4, wait: 0 }, 27, 60), CX = 740, CW = 444, RX = 872, RW = 312;
     var ker = function (x, y, w, c, a, ic) { return '<g class="own"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="44" rx="9" fill="' + k.twoTone(c) + '"/><text x="' + (x + 56) + '" y="' + (y + 30) + '" style="font-size:22px;font-weight:700;fill:#fff">' + a + '</text></g>' + (ic ? k.known(ic, x + 30, y + 22, 30) : ''); };
     s += t.laptop(LX, LY, LW, { on: 0, now: ['1@mac'] }) + part(ker(LX + 16, LY + LH - 60, LW - 32, '#6E7686', 'Kernel of the Mac: Darwin', 'laptop'), KP({ on: 0, now: ['1@different', '4@darwin'] }));
     // the virtual machine
@@ -68,7 +68,7 @@
     [0, 1].forEach(function (i) { s += part(k.crate(LX + 48 + i * 238, LY + 70, 226, 118, 'Container', { sign: 'container', fs: 23 }), KP({ on: 2, now: i ? [] : ['5@container'], wait: L(2, '@background', 0) + i * 200 })); });
     s += part('<g class="own"><rect x="' + (LX + 66) + '" y="' + (LY + 66) + '" width="428" height="130" rx="12" fill="#fff" fill-opacity=".7" stroke="#A9B9D6" stroke-width="1.800" stroke-dasharray="8 7"/></g>' + text(LX + LW / 2, LY + 126, 'A container needs', { a: 'middle', s: 'font-size:26px;font-weight:650' }) + text(LX + LW / 2, LY + 160, 'the kernel of Linux', { a: 'middle', s: 'font-size:26px;font-weight:650' }), KP({ on: 1, off: 2, now: [], wait: '@container' }));
     // the terminal
-    s += T.s + T.idle('4@uname') + T.l(0, '$ uname -s', { on: 4, now: ['4@uname'], wait: '@uname' }) + T.l(1, 'Darwin', { on: 4, now: ['4@darwin'], wait: '@darwin' }) + T.l(2, '$ docker run --rm python:3.14-slim uname -s', { on: 5, now: ['5@command'], wait: '@container' }) + T.l(3, 'Linux', { on: 5, now: ['5@linux'], wait: '@linux' });
+    s += T.s + T.idle('4@uname', 4) + T.l(0, '$ uname -s', { on: 4, now: ['4@uname'], wait: '@uname' }) + T.l(1, 'Darwin', { on: 4, now: ['4@darwin'], wait: '@darwin' }) + T.l(2, '$ docker run --rm python:3.14-slim uname -s', { on: 5, now: ['5@command'], wait: '@container' }) + T.l(3, 'Linux', { on: 5, now: ['5@linux'], wait: '@linux' });
     // the words, then the server
     s += k.duo(CX, 104, CW, 'One question stays', 'Which kernel is there on a Mac?', { on: 1, off: 6, now: ['1@question'], wait: '@question' }, '#8DA3C4') + k.duoI('whale', CX, 218, CW, 'Docker Desktop', 'The Docker app for the Mac', { on: 2, off: 6, now: ['2@docker'], wait: '@docker' }, {}, { on: 2, off: 6, wait: '@app' }) + k.duoI('laptop', CX, 332, CW, 'A virtual machine', 'A computer made of software', { on: 3, off: 6, now: ['3@virtual'], wait: '@virtual' }, {}, { on: 3, off: 6, wait: '@software' });
     s += k.duoI('settings', RX, 482, RW, 'uname -s', 'The kernel name', { on: 4, off: 6, now: ['4@prints'], wait: '@prints' });
