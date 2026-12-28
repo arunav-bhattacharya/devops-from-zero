@@ -1,0 +1,40 @@
+docker run --rm python:3.14-slim python -c "import os; print(os.getpid())"
+python3 -c "import os; print(os.getpid())"
+docker run --rm python:3.14-slim hostname
+docker run -d --name nailbox -p 8000:8000 -v "$PWD":/app -w /app python:3.10-slim python app.py
+curl localhost:8000
+docker ps -a --filter name=nailbox --format 'table {{.Names}}\t{{.Status}}'
+docker logs nailbox
+docker rm nailbox
+docker run -d --name web -p 8080:80 nginx:1.28
+docker stop web
+docker rm web
+docker image inspect python:3.14-slim --format '{{.Architecture}}'
+docker run -d --name web -p 8080:8080 nginx:1.28
+curl localhost:8080
+docker rm -f web
+docker run -d --name web -p 8080:80 nginx:1.28
+curl localhost:8080/tools
+docker logs --tail 2 web
+docker rm -f web
+docker run --init -d --name job python:3.14-slim sleep 300
+docker stop job
+docker ps -a --filter name=job --format 'table {{.Names}}\t{{.Status}}'
+docker port job
+docker rm job
+docker run --rm python:3.14-slim ls /srv
+docker run -d --name web -p 8080:80 nginx:1.28
+docker stop web
+docker port web
+docker exec web ls
+docker rm web
+docker run --name job python:3.14-slim pyton
+docker ps -a --filter name=job --format 'table {{.Names}}\t{{.Status}}'
+docker rm job
+docker run -d --name job python:3.14-slim pyton
+docker ps -a --filter name=job --format 'table {{.Names}}\t{{.Status}}'
+docker inspect job --format '{{.State.ExitCode}}'
+docker rm job
+docker run --name job python:3.14-slim sh -c pyton
+docker ps -a --filter name=job --format 'table {{.Names}}\t{{.Status}}'
+docker rm job

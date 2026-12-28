@@ -1,0 +1,106 @@
+$ docker run --rm python:3.14-slim python -c "import os; print(os.getpid())"
+1
+$ python3 -c "import os; print(os.getpid())"
+76599
+$ docker run --rm python:3.14-slim hostname
+de9937da072f
+$ docker run -d --name nailbox -p 8000:8000 -v "$PWD":/app -w /app python:3.10-slim python app.py
+ea33555c25b732ec9e2c8dca789571bdf896b2275c538ee92c830fd3f481b1d8
+$ curl localhost:8000
+curl: (7) Failed to connect to localhost port 8000 after 0 ms: Couldn't connect to server
+[exit 7]
+$ docker ps -a --filter name=nailbox --format 'table {{.Names}}\t{{.Status}}'
+NAMES             STATUS
+nailbox   Exited (1) Less than a second ago
+$ docker logs nailbox
+Traceback (most recent call last):
+  File "/app/app.py", line 5, in <module>
+    from datetime import UTC, datetime
+ImportError: cannot import name 'UTC' from 'datetime' (/usr/local/lib/python3.10/datetime.py)
+$ docker rm nailbox
+nailbox
+$ docker run -d --name web -p 8080:80 nginx:1.28
+97eac00a69529d076445b48428a8fcb139e905af93f14e0dc9315985127241fe
+$ docker stop web
+web
+$ docker rm web
+web
+$ docker image inspect python:3.14-slim --format '{{.Architecture}}'
+arm64
+$ docker run -d --name web -p 8080:8080 nginx:1.28
+b54beb2d7320e683876ccd64244dd96f783ca231643ba06fafc246140af2021c
+$ curl localhost:8080
+curl: (56) Recv failure: Connection reset by peer
+[exit 56]
+$ docker rm -f web
+web
+$ docker run -d --name web -p 8080:80 nginx:1.28
+debec4c1f86116e8831e544056e75ca818486a8fb09ab362758ce7cf4290bd65
+$ curl localhost:8080/tools
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx/1.28.3</center>
+</body>
+</html>
+$ docker logs --tail 2 web
+2026/12/28 06:30:12 [error] 31#31: *1 open() "/usr/share/nginx/html/tools" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /tools HTTP/1.1", host: "localhost:8080"
+192.168.65.1 - - [28/Dec/2026:06:30:12 +0000] "GET /tools HTTP/1.1" 404 153 "-" "curl/8.7.1" "-"
+$ docker rm -f web
+web
+$ docker run --init -d --name job python:3.14-slim sleep 300
+dbd44343a915fee95ada40041eb78b9ffb2252f55d078f056cc34a0ab068c90b
+$ docker stop job
+job
+$ docker ps -a --filter name=job --format 'table {{.Names}}\t{{.Status}}'
+NAMES         STATUS
+job   Exited (143) Less than a second ago
+$ docker port job
+
+$ docker rm job
+job
+$ docker run --rm python:3.14-slim ls /srv
+
+$ docker run -d --name web -p 8080:80 nginx:1.28
+53cb2934b2e679e53450ca9cd03912ce2b3c0f20954e792034ea405c39a61681
+$ docker stop web
+web
+$ docker port web
+
+$ docker exec web ls
+Error response from daemon: container 53cb2934b2e679e53450ca9cd03912ce2b3c0f20954e792034ea405c39a61681 is not running
+[exit 1]
+$ docker rm web
+web
+$ docker run --name job python:3.14-slim pyton
+docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "pyton": executable file not found in $PATH
+
+Run 'docker run --help' for more information
+[exit 127]
+$ docker ps -a --filter name=job --format 'table {{.Names}}\t{{.Status}}'
+NAMES         STATUS
+job   Created
+$ docker rm job
+job
+$ docker run -d --name job python:3.14-slim pyton
+eac2ac9dcd10d83b93a9ce3b1dd1453a9fc1536f995302a2cd00b0d29e202536
+docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "pyton": executable file not found in $PATH
+
+Run 'docker run --help' for more information
+[exit 127]
+$ docker ps -a --filter name=job --format 'table {{.Names}}\t{{.Status}}'
+NAMES         STATUS
+job   Created
+$ docker inspect job --format '{{.State.ExitCode}}'
+127
+$ docker rm job
+job
+$ docker run --name job python:3.14-slim sh -c pyton
+sh: 1: pyton: not found
+[exit 127]
+$ docker ps -a --filter name=job --format 'table {{.Names}}\t{{.Status}}'
+NAMES         STATUS
+job   Exited (127) Less than a second ago
+$ docker rm job
+job

@@ -1,0 +1,36 @@
+  ~ update in-place
+  ~ resource "docker_container" "shop" {
+      ~ memory                                      = 0 -> 128
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+$ terraform apply      (yes)
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: 
+docker_container.shop: Modifying... [id=7ff475107a5a27261eefb93908fe05c27d9e5cae494f9b87ca5efaeb05a0089e]
+
+Error: Unable to update a container: Error response from daemon: Cannot update container 7ff475107a5a27261eefb93908fe05c27d9e5cae494f9b87ca5efaeb05a0089e: Memory limit should be smaller than already set memoryswap limit, update the memoryswap at the same time
+
+  with docker_container.shop,
+  on main.tf line 17, in resource "docker_container" "shop":
+  17: resource "docker_container" "shop" {
+
+
+$ terraform plan      (after the error)
+  ~ update in-place
+  # docker_container.shop will be updated in-place
+  ~ resource "docker_container" "shop" {
+      ~ memory                                      = 0 -> 128
+        # (50 unchanged attributes hidden)
+        # (2 unchanged blocks hidden)
+Plan: 0 to add, 1 to change, 0 to destroy.
+Note: You didn't use the -out option to save this plan, so Terraform can't
+memory 0 swap 0
+
+$ docker rm -f tea-shop, then terraform apply
+tea-shop
+
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+memory 134217728 swap 268435456
+Destroy complete! Resources: 2 destroyed.

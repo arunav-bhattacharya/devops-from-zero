@@ -84,7 +84,16 @@ def term(src):
     return "".join(out)
 
 
+def typed(h):
+    """Maple Mono joins some signs that a reader must see as they are typed: ~> of Terraform becomes a wavy arrow, and [INFO] in a log becomes a black badge. These stay apart; all other joined signs stay."""
+    return re.sub(r"~&gt;|\[(?:INFO|ERROR|WARN|WARNING|DEBUG|TRACE|FATAL|TODO|FIXME|NOTE|HACK|MARK|EROR)\]", lambda m: f'<span class="apart">{m[0]}</span>', h)
+
+
 def hl(lang, src):
+    return typed(hl_(lang, src))
+
+
+def hl_(lang, src):
     if is_term(lang, src or ""):
         return term(src)
     lang = ALIAS.get((lang or "").lower(), (lang or "text").lower())
@@ -135,7 +144,7 @@ def md(text):
     def pre(lang, code, info=""):
         info = (info or "").strip(); info = "" if info == "solo" else info
         if is_term(lang, code):
-            return f'<div class="codebox"><div class="bar"><span class="nm">Terminal</span><span class="label">{html.escape(TERM["shell"])}</span></div><pre><code>{term(code)}</code></pre></div>'
+            return f'<div class="codebox"><div class="bar"><span class="nm">Terminal</span><span class="label">{html.escape(TERM["shell"])}</span></div><pre><code>{typed(term(code))}</code></pre></div>'
         if info or (lang or "text") not in ("text", "txt", "java", "kotlin"):
             return isle(lang, code, info)
         return f'<pre class="code" data-lang="{html.escape(lang or "text")}"><code>{hl(lang, code)}</code></pre>'

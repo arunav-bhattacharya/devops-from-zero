@@ -91,9 +91,10 @@ What you cannot run now: write the text so that it is true without the number, o
 7. Signs: `signs.txt`, then `cv.py ... signs`. Red with a cross on each problem, green with a tick on each cure, blue on the explained thing. Not on a question or a name.
 8. `slides` and look at every sheet with its sentence. `check`, `empty`, `scan`, `read open`, `panel`; `motion S,FROM,TO` for each movement that you cannot judge from one picture.
 9. **Fill the page.** The picture uses the place from y 90 to 646 when the step is complete. When a sentence has only one or two things, make them larger, or put them in the middle. A viewer on a phone must read each word: no code under 20 units. Not more than three large things at one time; if the `picture` text asks for more, choose, and write it into the notes.
-10. Hints that are normal: `LOOK check` names a part that a clip path hides, and the minus sign of a removed line.
-11. Words of the script stay as they are. If a sentence is wrong or cannot be drawn, write the old and the new sentence into the notes under `## New words needed`, and say it in the report.
-12. `python3 redo/tools/ready.py <id> scenes` until it says READY. Write the part `## Film` in the notes: what each hint of `LOOK` is and why it can stay, and which movements need a look when the voice is there.
+10. The code font joins some signs. This is right for `->`, `!=` or `==`. But `~>` of Terraform and a word in brackets such as `[INFO]` must stand as they are typed: put them into `<tspan style="font-feature-settings:'calt' 0">`. The pages do this alone.
+11. Hints that are normal: `LOOK check` names a part that a clip path hides, and the minus sign of a removed line.
+12. Words of the script stay as they are. If a sentence is wrong or cannot be drawn, write the old and the new sentence into the notes under `## New words needed`, and say it in the report.
+13. `python3 redo/tools/ready.py <id> scenes` until it says READY. Write the part `## Film` in the notes: what each hint of `LOOK` is and why it can stay, and which movements need a look when the voice is there.
 
 ## The order for a writer or a drawer
 

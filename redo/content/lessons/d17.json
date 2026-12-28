@@ -1,0 +1,1701 @@
+{
+ "id": "d17",
+ "format": 2,
+ "title": "Your first container",
+ "minutes": 75,
+ "film": "d17-concept",
+ "terminal": {
+  "dir": "nailbox-first",
+  "branch": ""
+ },
+ "lead": "The new version of the shop Nailbox works on the laptop of Nina. On the server, the same code ends with an error, because the server has an older Python. Nina wants the same Python on the two computers.",
+ "goal": "By the end, you can start a container from an image, open a port, read its log, look into it, stop it and remove it.",
+ "before": [
+  {
+   "id": "d02",
+   "idea": "Docker Desktop is on your computer, and `docker version` shows a client and a server."
+  },
+  {
+   "id": "d10",
+   "idea": "A program on a network has an address and a port."
+  },
+  {
+   "id": "d15",
+   "idea": "A program gives back an exit code at its end, and 0 means good."
+  }
+ ],
+ "warmup": {
+  "q": "Your Mac has Python 3.14. You run `docker run --rm python:3.10-slim python --version`. What does it print?",
+  "options": [
+   "Python 3.14, because the container runs on your Mac",
+   "Python 3.10, because the container has the files of its image",
+   "An error, because Python 3.10 is not on your Mac",
+   "The two versions, one after the other"
+  ],
+  "answer": 1,
+  "why": "The program in the container sees only the files of its image, and this image has Python 3.10. Your Mac keeps its own Python. In our run, the answer was `Python 3.10.22`. The part \"The first docker run\" has the test."
+ },
+ "sections": [
+  {
+   "h": "Same code, other Python",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "4.96",
+   "body": "Before you copy a program to a server, compare the two Pythons. One command on each computer is enough.\n\n| Computer | `python3 --version` | `python3 app.py` |\n|---|---|---|\n| Laptop | `Python 3.14.7` | `Nailbox 0.9 on port 8000` |\n| Server, Ubuntu 22.04 | `Python 3.10.12` | `ImportError` |\n\nThis is the full error on the server. We broke its long last line into two:\n\n```text\nTraceback (most recent call last):\n  File \"/srv/nailbox/app.py\", line 5, in <module>\n    from datetime import UTC, datetime\nImportError: cannot import name 'UTC' from 'datetime'\n    (/usr/lib/python3.10/datetime.py)\n```\n\nRead it from the bottom. The last line has three facts: the name that is missing, the library, and the path of this library. The path says `python3.10`, so the error itself tells you which Python the server used.\n\nThe documentation of Python says about `datetime.UTC`: added in version 3.11. All tests on the laptop were green, because they ran with 3.14.\n\nA program needs more than its code. Compare these four things too:\n\n- The version of the language, such as Python 3.14.\n- The libraries, such as `flask`, and their versions.\n- The programs of the system that your code starts, such as `git`.\n- The settings, such as the variables of the environment.\n\nCan you give the server a new Python? Do not replace the one of Ubuntu. Programs of Ubuntu need it, for example `unattended-upgrades`, which installs security updates. You can install a second Python beside it, but you must do this again on each server.",
+   "try": {
+    "title": "Ask your computer for its Python",
+    "minutes": 3,
+    "steps": [
+     "Open a terminal in the folder `labs/nailbox-first`. Run the first line of the box, and write the version down.",
+     "Run the second line. It is the line that failed on the server.",
+     "Run the last line directly after it. It prints the exit code."
+    ],
+    "expect": "With Python 3.11 or newer: no text, and `0`. With an older one: the `ImportError`, and `1`. Both answers are good for this lesson.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "python3 --version\npython3 -c \"from datetime import UTC\"\necho $?"
+    }
+   },
+   "no_figure": "The film shows the two computers beside each other. The table has the exact versions.",
+   "q": "The tests were green. Why did the server refuse the same code?",
+   "next": "Can the program take its own Python with it?",
+   "refs": [
+    {
+     "title": "Python: datetime.UTC, added in version 3.11",
+     "url": "https://docs.python.org/3/library/datetime.html#datetime.UTC",
+     "kind": "docs"
+    },
+    {
+     "title": "Ubuntu 22.04: the package python3",
+     "url": "https://packages.ubuntu.com/jammy/python3",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "What a container is",
+   "steps": [
+    5,
+    9
+   ],
+   "still": "8.96",
+   "body": "A container is a normal process of Linux, and the kernel gives it its own view of the computer. We compared a process on the laptop with a process in a container:\n\n| Question | On the laptop | In a container |\n|---|---|---|\n| Which number has my process? | `71361` | `1` |\n| Which files do I see? | All files of the Mac | Only the files of the image |\n| What is the name of the computer? | The name of the laptop | `f3abac62966f`, the ID of the container |\n| Is there a folder `/app`? | It depends | `No such file or directory` |\n\nThe number of a process is its PID. The first process in a container always has the PID 1.\n\nTwo functions of the Linux kernel make this possible. Namespaces give the process its own view: files, processes, network, name. Control groups (cgroups) can limit its memory and its processor time.\n\nA virtual machine is different:\n\n| | Container | Virtual machine |\n|---|---|---|\n| Kernel | The one of the computer | One of its own |\n| Start | 0.4 to 0.7 seconds in our runs | It starts a full system first |\n| Walls | Good, but all containers share one kernel | Stronger |\n\nAn image is the package that a container starts from. Its name has three parts:\n\n```text\npython:3.14-slim\n```\n\n- `python` is the name.\n- `3.14` is the version. You get the newest 3.14, in our run 3.14.11.\n- `slim` is a small form, without tools that most programs do not need.\n\nIf you write only `python`, Docker takes the tag `latest`. Then you do not know which version you get tomorrow. The lesson [Images, layers and versions](#d18) shows what a tag can do.",
+   "try": {
+    "title": "See the walls of a container",
+    "minutes": 5,
+    "steps": [
+     "Open Docker Desktop, and wait until its engine runs. On Linux, it runs already.",
+     "Run the first two lines of the box. They print the number of a process, first on your computer, then in a container.",
+     "Run the third line. It lists the top folder that the container sees.",
+     "Run the last line. The container has a name of its own too."
+    ],
+    "expect": "On your computer a large number, in the container `1`. Then the folders of a small Linux: `bin`, `boot`, `dev` and more. The last line prints 12 letters and digits: the ID of the container. The first run with the image also prints how Docker gets it.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "python3 -c \"import os; print(os.getpid())\"\ndocker run --rm python:3.14-slim python -c \"import os; print(os.getpid())\"\ndocker run --rm python:3.14-slim ls /\ndocker run --rm python:3.14-slim hostname"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
+   "q": "Can the program take its own Python with it?",
+   "next": "Which command starts a container, and what does it do?",
+   "refs": [
+    {
+     "title": "Docker: what is a container?",
+     "url": "https://docs.docker.com/learn/content/what-is-a-container/",
+     "kind": "docs"
+    },
+    {
+     "title": "Docker: running containers",
+     "url": "https://docs.docker.com/engine/containers/run/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The first docker run",
+   "steps": [
+    10,
+    13
+   ],
+   "still": "12.96",
+   "body": "`docker run` has one fixed order: first the options, then the image, then the command for the container.\n\n```text\ndocker run [options] image [command]\ndocker run --rm python:3.10-slim python -c \"from datetime import UTC\"\n```\n\nAn option after the image name does not go to Docker. It goes to the program in the container. This is a frequent error of the first day.\n\nWith `3.10-slim`, the last line is the error of the server. Only the path is different, because this Python is in `/usr/local`:\n\n```text\nImportError: cannot import name 'UTC' from 'datetime'\n    (/usr/local/lib/python3.10/datetime.py)\n```\n\nWith `3.14-slim`, there is no text, and the exit code is 0.\n\nThe first run also prints how Docker gets the image. This is a part of the output:\n\n```text\nUnable to find image 'python:3.14-slim' locally\n3.14-slim: Pulling from library/python\n...\nStatus: Downloaded newer image for python:3.14-slim\n```\n\n`Unable to find image` is not an error here. It says only that the image is not on your computer yet.\n\nOn a Mac or on Windows, all this runs in a small Linux machine that Docker Desktop starts. So `uname -s` prints `Darwin` on the Mac and `Linux` in the container. This has three effects:\n\n- If Docker Desktop is closed, each command fails. Open the app first.\n- The containers share the memory of this machine, and you set its size in Docker Desktop.\n- A container cannot open a window of the Mac.\n\nAn image is also made for one kind of processor: `arm64` on a new Mac, `amd64` on many servers. The official images have a form for each one, and Docker takes the correct one.",
+   "figure": {
+    "title": "The second run does not ask the registry",
+    "lead": "Time goes from the top to the bottom. A solid arrow is a request. A dashed arrow is the answer.",
+    "svg": "<svg viewBox=\"0 0 700 364\" role=\"img\" aria-label=\"The docker command sends the request to Docker Engine. The engine does not find the image, asks Docker Hub, and gets it. It makes a container and starts Python. Python ends with exit code 0. The second time, the engine finds the image and starts a new container at once.\"><line class=\"axis\" x1=\"87.5\" y1=\"46\" x2=\"87.5\" y2=\"360\"/><line class=\"axis\" x1=\"262.5\" y1=\"46\" x2=\"262.5\" y2=\"252\"/><line class=\"axis\" x1=\"262.5\" y1=\"282\" x2=\"262.5\" y2=\"360\"/><line class=\"axis\" x1=\"437.5\" y1=\"46\" x2=\"437.5\" y2=\"153\"/><line class=\"axis\" x1=\"437.5\" y1=\"173\" x2=\"437.5\" y2=\"293\"/><line class=\"axis\" x1=\"437.5\" y1=\"313\" x2=\"437.5\" y2=\"360\"/><line class=\"axis\" x1=\"612.5\" y1=\"46\" x2=\"612.5\" y2=\"360\"/><rect class=\"card sky\" x=\"12\" y=\"8\" width=\"151\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"87.5\" y=\"31.5\" text-anchor=\"middle\">docker command</text><rect class=\"card stone\" x=\"187\" y=\"8\" width=\"151\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"262.5\" y=\"31.5\" text-anchor=\"middle\">Docker Engine</text><rect class=\"card lilac\" x=\"362\" y=\"8\" width=\"151\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"437.5\" y=\"31.5\" text-anchor=\"middle\">Docker Hub</text><rect class=\"card mint\" x=\"537\" y=\"8\" width=\"151\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"612.5\" y=\"31.5\" text-anchor=\"middle\">Container</text><text class=\"cap\" x=\"175\" y=\"71\" text-anchor=\"middle\">run python:3.14-slim</text><line class=\"ln\" x1=\"90.5\" y1=\"79\" x2=\"258.5\" y2=\"79\"/><path class=\"ah\" d=\"M258.5 79L250.5 75.4L250.5 82.6Z\"/><text class=\"cap\" x=\"350\" y=\"103\" text-anchor=\"middle\">image, please</text><line class=\"ln\" x1=\"265.5\" y1=\"111\" x2=\"433.5\" y2=\"111\"/><path class=\"ah\" d=\"M433.5 111L425.5 107.4L425.5 114.6Z\"/><text class=\"cap\" x=\"350\" y=\"135\" text-anchor=\"middle\">the image</text><line class=\"ln-r\" x1=\"434.5\" y1=\"143\" x2=\"266.5\" y2=\"143\"/><path class=\"ah\" d=\"M266.5 143L274.5 146.6L274.5 139.4Z\"/><text class=\"cap\" x=\"437.5\" y=\"167\" text-anchor=\"middle\">make it, start Python</text><line class=\"ln\" x1=\"265.5\" y1=\"175\" x2=\"608.5\" y2=\"175\"/><path class=\"ah\" d=\"M608.5 175L600.5 171.4L600.5 178.6Z\"/><text class=\"cap\" x=\"350\" y=\"199\" text-anchor=\"middle\">exit code 0</text><line class=\"ln-r\" x1=\"609.5\" y1=\"207\" x2=\"91.5\" y2=\"207\"/><path class=\"ah\" d=\"M91.5 207L99.5 210.6L99.5 203.4Z\"/><text class=\"cap\" x=\"175\" y=\"231\" text-anchor=\"middle\">the same run</text><line class=\"ln\" x1=\"90.5\" y1=\"239\" x2=\"258.5\" y2=\"239\"/><path class=\"ah\" d=\"M258.5 239L250.5 235.4L250.5 242.6Z\"/><rect class=\"card acc\" x=\"180.188\" y=\"252\" width=\"164.625\" height=\"30\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"262.5\" y=\"271.5\" text-anchor=\"middle\">the image is here</text><text class=\"cap\" x=\"437.5\" y=\"307\" text-anchor=\"middle\">make a new one, start Python</text><line class=\"ln\" x1=\"265.5\" y1=\"315\" x2=\"608.5\" y2=\"315\"/><path class=\"ah\" d=\"M608.5 315L600.5 311.4L600.5 318.6Z\"/><text class=\"cap\" x=\"350\" y=\"339\" text-anchor=\"middle\">exit code 0</text><line class=\"ln-r\" x1=\"609.5\" y1=\"347\" x2=\"91.5\" y2=\"347\"/><path class=\"ah\" d=\"M91.5 347L99.5 350.6L99.5 343.4Z\"/></svg>",
+    "phone": "<svg viewBox=\"0 0 340 364\" role=\"img\" aria-label=\"The docker command sends the request to Docker Engine. The engine does not find the image, asks Docker Hub, and gets it. It makes a container and starts Python. Python ends with exit code 0. The second time, the engine finds the image and starts a new container at once.\"><line class=\"axis\" x1=\"42.5\" y1=\"46\" x2=\"42.5\" y2=\"360\"/><line class=\"axis\" x1=\"127.5\" y1=\"46\" x2=\"127.5\" y2=\"153\"/><line class=\"axis\" x1=\"127.5\" y1=\"173\" x2=\"127.5\" y2=\"185\"/><line class=\"axis\" x1=\"127.5\" y1=\"205\" x2=\"127.5\" y2=\"252\"/><line class=\"axis\" x1=\"127.5\" y1=\"282\" x2=\"127.5\" y2=\"293\"/><line class=\"axis\" x1=\"127.5\" y1=\"313\" x2=\"127.5\" y2=\"325\"/><line class=\"axis\" x1=\"127.5\" y1=\"345\" x2=\"127.5\" y2=\"360\"/><line class=\"axis\" x1=\"212.5\" y1=\"46\" x2=\"212.5\" y2=\"153\"/><line class=\"axis\" x1=\"212.5\" y1=\"173\" x2=\"212.5\" y2=\"185\"/><line class=\"axis\" x1=\"212.5\" y1=\"205\" x2=\"212.5\" y2=\"293\"/><line class=\"axis\" x1=\"212.5\" y1=\"313\" x2=\"212.5\" y2=\"325\"/><line class=\"axis\" x1=\"212.5\" y1=\"345\" x2=\"212.5\" y2=\"360\"/><line class=\"axis\" x1=\"297.5\" y1=\"46\" x2=\"297.5\" y2=\"153\"/><line class=\"axis\" x1=\"297.5\" y1=\"173\" x2=\"297.5\" y2=\"293\"/><line class=\"axis\" x1=\"297.5\" y1=\"313\" x2=\"297.5\" y2=\"360\"/><rect class=\"card sky\" x=\"3.5\" y=\"8\" width=\"78\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"42.5\" y=\"31.5\" text-anchor=\"middle\">command</text><rect class=\"card stone\" x=\"88.5\" y=\"8\" width=\"78\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"127.5\" y=\"31.5\" text-anchor=\"middle\">Engine</text><rect class=\"card lilac\" x=\"173.5\" y=\"8\" width=\"78\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"212.5\" y=\"31.5\" text-anchor=\"middle\">Hub</text><rect class=\"card mint\" x=\"258.5\" y=\"8\" width=\"78\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"297.5\" y=\"31.5\" text-anchor=\"middle\">Python</text><text class=\"cap\" x=\"85\" y=\"71\" text-anchor=\"middle\">run</text><line class=\"ln\" x1=\"45.5\" y1=\"79\" x2=\"123.5\" y2=\"79\"/><path class=\"ah\" d=\"M123.5 79L115.5 75.4L115.5 82.6Z\"/><text class=\"cap\" x=\"170\" y=\"103\" text-anchor=\"middle\">image?</text><line class=\"ln\" x1=\"130.5\" y1=\"111\" x2=\"208.5\" y2=\"111\"/><path class=\"ah\" d=\"M208.5 111L200.5 107.4L200.5 114.6Z\"/><text class=\"cap\" x=\"170\" y=\"135\" text-anchor=\"middle\">image</text><line class=\"ln-r\" x1=\"209.5\" y1=\"143\" x2=\"131.5\" y2=\"143\"/><path class=\"ah\" d=\"M131.5 143L139.5 146.6L139.5 139.4Z\"/><text class=\"cap\" x=\"212.5\" y=\"167\" text-anchor=\"middle\">make it, start Python</text><line class=\"ln\" x1=\"130.5\" y1=\"175\" x2=\"293.5\" y2=\"175\"/><path class=\"ah\" d=\"M293.5 175L285.5 171.4L285.5 178.6Z\"/><text class=\"cap\" x=\"170\" y=\"199\" text-anchor=\"middle\">exit code 0</text><line class=\"ln-r\" x1=\"294.5\" y1=\"207\" x2=\"46.5\" y2=\"207\"/><path class=\"ah\" d=\"M46.5 207L54.5 210.6L54.5 203.4Z\"/><text class=\"cap\" x=\"85\" y=\"231\" text-anchor=\"middle\">run</text><line class=\"ln\" x1=\"45.5\" y1=\"239\" x2=\"123.5\" y2=\"239\"/><path class=\"ah\" d=\"M123.5 239L115.5 235.4L115.5 242.6Z\"/><rect class=\"card acc\" x=\"75.375\" y=\"252\" width=\"104.25\" height=\"30\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"127.5\" y=\"271.5\" text-anchor=\"middle\">it is here</text><text class=\"cap\" x=\"212.5\" y=\"307\" text-anchor=\"middle\">new one, start Python</text><line class=\"ln\" x1=\"130.5\" y1=\"315\" x2=\"293.5\" y2=\"315\"/><path class=\"ah\" d=\"M293.5 315L285.5 311.4L285.5 318.6Z\"/><text class=\"cap\" x=\"170\" y=\"339\" text-anchor=\"middle\">exit code 0</text><line class=\"ln-r\" x1=\"294.5\" y1=\"347\" x2=\"46.5\" y2=\"347\"/><path class=\"ah\" d=\"M46.5 347L54.5 350.6L54.5 343.4Z\"/></svg>",
+    "caption": "On the test Mac, the first run took 3.3 seconds, and the next three runs took 0.4 to 0.7 seconds. Your times can be different."
+   },
+   "try": {
+    "title": "Make the error of the server on your desk",
+    "minutes": 4,
+    "steps": [
+     "Run the first line of the box. It tests the line with the Python of the server.",
+     "Run the second line, with the newer Python.",
+     "Run the third line. You do not have to install this Python.",
+     "Run the last line. It lists the images that are on your computer now."
+    ],
+    "expect": "First the `ImportError`, then no text, then `Python 3.13.18` or a newer 3.13. The list shows three images of about 145 MB each.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker run --rm python:3.10-slim python -c \"from datetime import UTC\"\ndocker run --rm python:3.14-slim python -c \"from datetime import UTC\"\ndocker run --rm python:3.13-slim python --version\ndocker image ls python"
+    }
+   },
+   "q": "Which command starts a container, and what does it do?",
+   "next": "A test ends at once. How do you reach a program that stays?",
+   "refs": [
+    {
+     "title": "Docker: all options of docker run",
+     "url": "https://docs.docker.com/reference/cli/docker/container/run/",
+     "kind": "docs"
+    },
+    {
+     "title": "Docker: images for more than one processor",
+     "url": "https://docs.docker.com/build/building/multi-platform/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Open a port",
+   "steps": [
+    14,
+    15
+   ],
+   "still": "15.96",
+   "body": "Read `-p` from the left to the right: the port of your computer, a colon, the port in the container.\n\n```text\ndocker run -d --name web -p 8080:80 nginx:1.28\n```\n\nThe right number is not your choice. It is the port at which the program waits, and nginx waits at 80. The left number is your choice, if no other program uses it.\n\nWe tried what happens when a number is wrong:\n\n| Command | What you see |\n|---|---|\n| No `-p` | The container runs, and `docker port web` prints nothing |\n| `-p 8080:8080` with nginx | `Recv failure: Connection reset by peer` |\n| `-p 8080:80` for a second container | `Bind for 0.0.0.0:8080 failed: port is already allocated` |\n| `-p 8081:80` for a second container | It works. Each container has its own port 80 |\n\nThe second line surprises most people. Docker opens port 8080 of the laptop, but nobody waits at port 8080 in the container.\n\nAfter the third line, the new container is there with the status `Created`. Remove it with `docker rm` before you use its name again.\n\nWho can reach the port? If you give no address, Docker opens it on all networks of your computer, also on the Wi-Fi of a café. The documentation of Docker calls this insecure by default. For a test on your laptop, add the address `127.0.0.1`:\n\n```text\n$ docker run -d --name web -p 127.0.0.1:8080:80 nginx:1.28\n24db103db6f877f7049ddf5c2f08d7e972eadb4fce61c23cb7ab0780707b63ea\n$ docker port web\n80/tcp -> 127.0.0.1:8080\n```\n\nOn a server, Docker writes its own rules for the network. So the firewall `ufw` of Ubuntu does not stop a port that you open with `-p`.",
+   "try": {
+    "title": "Open a port, then use it two times",
+    "minutes": 5,
+    "steps": [
+     "Run the first two lines of the box. They start nginx and ask for its page.",
+     "Open `http://localhost:8080` in your browser. It is the same page.",
+     "Run the third line. The second container wants the same port, and it gets an error.",
+     "Remove it, and start it with the port 8081.",
+     "Run the last two lines. They ask the second container, and remove it. Let the first one run."
+    ],
+    "expect": "`curl` prints a page with `Welcome to nginx!`. The third line prints `port is already allocated`. With 8081, the answer begins with `HTTP/1.1 200 OK`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker run -d --name web -p 8080:80 nginx:1.28\ncurl localhost:8080\ndocker run -d --name second -p 8080:80 nginx:1.28\ndocker rm second\ndocker run -d --name second -p 8081:80 nginx:1.28\ncurl -I localhost:8081\ndocker rm -f second"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
+   "q": "A test ends at once. How do you reach a program that stays?",
+   "next": "The container is in the background. How do you see what it does?",
+   "refs": [
+    {
+     "title": "Docker: open and connect ports",
+     "url": "https://docs.docker.com/engine/network/port-publishing/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Look into it",
+   "steps": [
+    16,
+    17
+   ],
+   "still": "16.96",
+   "body": "`docker logs` shows what the program printed. `docker exec` starts a second program in the container. Use them in this order: first the log, then a look inside.\n\n```text\n$ docker logs --tail 1 web\n192.168.65.1 - - [28/Dec/2026:06:23:12 +0000] \"GET / HTTP/1.1\" 200 615 ...\n```\n\nThis is one request, without the end of the line: the address of the visitor, the time, the request, the status 200, and 615 bytes. The address is not the one of your laptop. It belongs to the network of Docker Desktop.\n\nThese options help you each day:\n\n| Command | What it does |\n|---|---|\n| `docker logs web` | All lines since the first start |\n| `docker logs --tail 20 web` | The last 20 lines |\n| `docker logs -f web` | New lines when they come. Ctrl+C ends the view, not the container |\n| `docker logs --since 10m web` | The lines of the last 10 minutes |\n\nDocker can show only what the program prints to the terminal. If a program writes its log to a file, `docker logs` stays empty.\n\n`docker exec` needs a container that runs. This command asks for the system in the container:\n\n```text\n$ docker exec web grep PRETTY /etc/os-release\nPRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"\n```\n\nFor more than one question, open a shell in the container with `docker exec -it web sh`. The options `-i` and `-t` connect your keyboard and your terminal. `exit` brings you back, and the container continues.\n\nA small image does not have all tools. `python:3.14-slim` has no `git`, so Docker says: `exec: \"git\": executable file not found in $PATH`. This is normal, and it keeps the image small.",
+   "try": {
+    "title": "Find your request in the log",
+    "minutes": 4,
+    "steps": [
+     "Run the first line of the box. It asks for a page that does not exist.",
+     "Run the second line, and find your request in the log. Look at its status.",
+     "Run the last two lines. They look into the container."
+    ],
+    "expect": "`404 Not Found`. The log has a line with `[error]` and a line with `\"GET /tools HTTP/1.1\" 404`. Then `Debian GNU/Linux 13 (trixie)`, and the two files `50x.html` and `index.html`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "curl localhost:8080/tools\ndocker logs --tail 2 web\ndocker exec web grep PRETTY /etc/os-release\ndocker exec web ls /usr/share/nginx/html"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
+   "q": "The container is in the background. How do you see what it does?",
+   "next": "You do not need it any more. What stays after a stop?",
+   "refs": [
+    {
+     "title": "Docker: docker logs",
+     "url": "https://docs.docker.com/reference/cli/docker/container/logs/",
+     "kind": "docs"
+    },
+    {
+     "title": "Docker: docker exec",
+     "url": "https://docs.docker.com/reference/cli/docker/container/exec/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Stop, start, remove",
+   "steps": [
+    18,
+    19
+   ],
+   "still": "18.96",
+   "body": "`docker stop` ends the program, and `docker rm` deletes the container. Between the two, you can still read the log.\n\n| Command | The container after it | Its log and its files |\n|---|---|---|\n| `docker stop web` | `Exited (0)` | They stay |\n| `docker start web` | It runs again, and it is the same one | They stay |\n| `docker rm web` | It is gone | They are gone |\n| `docker rm -f web` | It is gone, also when it ran before | They are gone |\n\n`docker rm` refuses a container that runs: `container is running: stop the container before removing or force remove`. The option `-f` ends it by force, so the program cannot finish its work.\n\n`docker run` without `-d` ends with the exit code of the program. `docker ps -a` shows the same number for a stopped container. We made each of these numbers:\n\n| Code | Meaning | How we made it |\n|---|---|---|\n| 0 | The program ended well | `docker stop web` |\n| 1 | The program ended with an error of its own | The line with `UTC` and Python 3.10 |\n| 125 | Docker did not start the container | A tag that does not exist, or a port in use |\n| 126 | The command is there, but it is not a program | The folder `/etc` as the command |\n| 127 | The command is not in the image | `pyton` in place of `python` |\n| 137 | The program was ended by force | `docker kill` |\n\nWith 125, 126 and 127 from Docker, the program did not start. Then `docker ps -a` shows the status `Created`, or no container if the image does not exist. The reason is in the error message of `docker run`.\n\nWhy does `docker stop` sometimes need ten seconds? Docker first sends a signal that asks the program to end. If the program ignores it, Docker waits ten seconds and then ends it by force. We tried it with the command `sleep 300`. The status was `Exited (137)`.\n\nA container ends when its first program ends. So `docker run -d python:3.14-slim` ends after one moment with code 0. Its program is Python, and Python has nothing to do there.",
+   "try": {
+    "title": "Stop, look, start, remove",
+    "minutes": 5,
+    "steps": [
+     "Stop the container, and list all containers. Find its exit code.",
+     "Start it again, and look at its log. `grep GET` shows only the requests, and the old ones are still there.",
+     "Try to remove it. Docker refuses, because it runs.",
+     "Stop it, remove it, and list all containers again."
+    ],
+    "expect": "The status is `Exited (0)`. The log shows your two requests, for `/` and for `/tools`. Then `cannot remove container`. After the last line, `web` is not in the list. Other containers of yours can be there.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker stop web\ndocker ps -a\ndocker start web\ndocker logs web 2>&1 | grep GET\ndocker rm web\ndocker stop web\ndocker rm web\ndocker ps -a"
+    }
+   },
+   "no_figure": "Commands and exit codes have the same properties, so tables say it.",
+   "q": "You do not need it any more. What stays after a stop?",
+   "next": "Is a container the right tool for each program?",
+   "refs": [
+    {
+     "title": "Docker: docker stop",
+     "url": "https://docs.docker.com/reference/cli/docker/container/stop/",
+     "kind": "docs"
+    },
+    {
+     "title": "Docker: exit codes of docker run",
+     "url": "https://docs.docker.com/engine/containers/run/#exit-status",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When you need a container",
+   "steps": [
+    20,
+    24
+   ],
+   "still": "20.96",
+   "body": "Use a container when a program must run on a second computer, or when you want to try a program and not install it.\n\n| Your case | Use |\n|---|---|\n| A small script, only on your computer | A virtual environment, for example with `uv` |\n| An app for a server, or for your team | A container |\n| A database or a web server for a test | A container with `--rm` |\n| A program that needs a different kernel | A virtual machine |\n\nYou meet containers in four places of your work:\n\n- On your laptop, for tests and for tools that you do not want to install.\n- In a pipeline that tests your code.\n- On a server.\n- In Kubernetes, which starts and replaces many of them.\n\nThe shop of Nina has no image of its own yet. So we gave its folder to the container:\n\n```bash\ndocker run -d --name nailbox \\\n    -p 8000:8000 \\\n    -v \"$PWD\":/app -w /app \\\n    python:3.14-slim python app.py\n```\n\n| Part | What it does |\n|---|---|\n| `-v \"$PWD\":/app` | The folder of now is the folder `/app` in the container |\n| `-w /app` | The program starts in `/app` |\n| `python:3.14-slim` | The Python, the same on each computer |\n| `python app.py` | The program |\n\nThis is good for work on a laptop. For a server, it has one weak point: the code is still a loose file that you must copy. An image that also has the code is one thing, with one name. The lesson [A Dockerfile that builds in seconds](#d19) makes it.\n\nWhat does a container not solve? It does not correct your code, and it does not save your data. A program in it can still have old libraries with known faults. It also needs somebody who starts it again when the server fails.",
+   "try": {
+    "title": "Start the shop, first with the wrong Python",
+    "minutes": 5,
+    "steps": [
+     "Run the first two lines of the box in `labs/nailbox-first`. The start prints an ID, but the shop does not answer.",
+     "Run the next two lines. The status and the log tell you why.",
+     "Remove the container, and start the shop with the newer Python.",
+     "Ask for the page, and clean up with the last line."
+    ],
+    "expect": "First `Exited (1)`, and a log that ends with the `ImportError`. Then `Nailbox 0.9 is open`, with the time in UTC.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker run -d --name nailbox -p 8000:8000 -v \"$PWD\":/app -w /app python:3.10-slim python app.py\ncurl localhost:8000\ndocker ps -a\ndocker logs nailbox\ndocker rm nailbox\ndocker run -d --name nailbox -p 8000:8000 -v \"$PWD\":/app -w /app python:3.14-slim python app.py\ncurl localhost:8000\ndocker rm -f nailbox"
+    }
+   },
+   "no_figure": "The cases are a table. The film shows the map of all parts.",
+   "q": "Is a container the right tool for each program?",
+   "next": "You used images of other people. What is in an image, and what does its tag promise? The lesson [Images, layers and versions](#d18) opens one.",
+   "refs": [
+    {
+     "title": "Docker: show a folder to a container",
+     "url": "https://docs.docker.com/engine/storage/bind-mounts/",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 2,
+ "analogy": "The film compares a container with a caravan: the kitchen travels with the cook, and the camp site gives only a place, water and power. This picture stops at one place. A caravan is a full vehicle, but a container is only a process with walls, and it cannot work without the kernel of the computer.",
+ "in_your_world": "Developers start a database for a test in a container, and remove it an hour later. A pipeline on GitHub can test one app with three versions of Python, each in its own container. In Kubernetes, each app is a container, and the exit codes of this lesson are the first thing that you read there after a fault.",
+ "mistake": "The usual mistake is to trust the ID that `docker run -d` prints. It says only that the container started. If the program ends one moment later, no error comes to your terminal. Run `docker ps` after each start. If the container is not in the list, run `docker ps -a` for the exit code and `docker logs` for the reason.",
+ "compare": {
+  "title": "Which command answers which question?",
+  "head": [
+   "Your question",
+   "Command",
+   "Works with a stopped container"
+  ],
+  "rows": [
+   [
+    "Does it run?",
+    "`docker ps`",
+    "No, it shows only the ones that run"
+   ],
+   [
+    "How did it end?",
+    "`docker ps -a`",
+    "Yes"
+   ],
+   [
+    "What did it print?",
+    "`docker logs NAME`",
+    "Yes"
+   ],
+   [
+    "What is in it?",
+    "`docker exec NAME COMMAND`",
+    "No"
+   ],
+   [
+    "Which port leads to it?",
+    "`docker port NAME`",
+    "No, it prints nothing"
+   ]
+  ],
+  "note": "After `docker rm`, none of these commands finds the container. So read the log first."
+ },
+ "worked": {
+  "title": "The shop does not answer. Why?",
+  "steps": [
+   {
+    "say": "Nina starts the shop with the wrong image. Docker prints an ID, and all looks good. But `curl` gets no connection.",
+    "code": "$ docker run -d --name nailbox -p 8000:8000 \\\n    -v \"$PWD\":/app -w /app python:3.10-slim python app.py\n9497ba2b9fbf5a3b3d18726919e3e4342b805b9a467ae96cba96e89f6e57093a\n$ curl localhost:8000\ncurl: (7) Failed to connect to localhost port 8000 ...",
+    "lang": "text"
+   },
+   {
+    "say": "First question: does it run? The status says `Exited (1)`. So the port is not the fault. The program ended, and the 1 says that it ended with an error of its own.",
+    "code": "$ docker ps -a --format 'table {{.Names}}\\t{{.Status}}'\nNAMES     STATUS\nnailbox   Exited (1) Less than a second ago",
+    "lang": "text"
+   },
+   {
+    "say": "Second question: what did it print? The log is still there, and its last line has the cause and the path of the old Python.",
+    "code": "$ docker logs nailbox\nTraceback (most recent call last):\n  File \"/app/app.py\", line 5, in <module>\n    from datetime import UTC, datetime\nImportError: cannot import name 'UTC' from 'datetime'\n    (/usr/local/lib/python3.10/datetime.py)",
+    "lang": "text"
+   },
+   {
+    "say": "The image is wrong, not the code. A container cannot change its image, so she removes it and starts a new one with `3.14-slim`.",
+    "code": "$ docker rm nailbox\nnailbox\n$ docker run -d --name nailbox -p 8000:8000 \\\n    -v \"$PWD\":/app -w /app python:3.14-slim python app.py\nf11b2e3f7b445a209eaf2d2854b7a43594b53de9814e85416e276c41a8b7b9f5\n$ curl localhost:8000\nNailbox 0.9 is open. Time: 06:23 UTC",
+    "lang": "text"
+   }
+  ]
+ },
+ "lab": {
+  "title": "Make the shop ready for two Pythons",
+  "minutes": 15,
+  "files": [
+   "labs/nailbox-first/app.py",
+   "labs/nailbox-first/test_app.py"
+  ],
+  "run": "docker run --rm -v \"$PWD\":/app -w /app python:3.10-slim python -m unittest",
+  "steps": [
+   "Copy the folder `labs/nailbox-first`, and work in the copy. Run the command above there. It starts the tests with the Python of the server, and they fail.",
+   "Change `app.py` and `test_app.py`, so that they do not need the name `UTC`. The object `timezone.utc` is the same thing, and Python 3.10 has it.",
+   "Run the tests in `python:3.10-slim` and in `python:3.14-slim`.",
+   "Start the shop with `python:3.10-slim` in the background, with the name `nailbox` and the port 8000. Ask for its page, and read its log.",
+   "Stop it, find its exit code, and remove it."
+  ],
+  "hints": [
+   "The new import is `from datetime import datetime, timezone`.",
+   "Each `UTC` in the code becomes `timezone.utc`: one place in `app.py`, two places in `test_app.py`. The text `UTC` on the page stays.",
+   "The start command is in the box \"Start the shop, first with the wrong Python\"."
+  ],
+  "done_when": "The tests print `OK` in the two images, and the stopped shop has the status `Exited (0)`."
+ },
+ "drill": {
+  "title": "Write the command of the web server",
+  "minutes": 4,
+  "prompt": "Close this page. Write the command that starts nginx 1.28 in the background, with the name `web`. Only your own computer can reach it, at port 8080. Write one short reason beside each option. Then compare.",
+  "answer": {
+   "lang": "bash",
+   "src": "docker run -d --name web \\\n    -p 127.0.0.1:8080:80 nginx:1.28\n# -d            the terminal is free, and the container stays\n# --name        a name is easier than the ID\n# 127.0.0.1     only this computer can reach the port\n# 8080:80       left my computer, right the container\n# nginx:1.28    a version, so I know what I get"
+  }
+ },
+ "recap": [
+  "A program needs more than its code: it needs the correct Python and all its files.",
+  "A container is a process with its own files and its own view. It uses the kernel of the computer.",
+  "`docker run` gets the image if it is missing, makes a container, and starts the program.",
+  "In `-p 8080:80`, left is your computer, and right is the container.",
+  "`docker logs` shows what the program printed, and `docker ps -a` shows its exit code.",
+  "`docker stop` ends the program. `docker rm` deletes the container, its log and its files."
+ ],
+ "quiz": [
+  {
+   "q": "You run `docker run -d --name api -p 8000:8000 api:2.0`. Docker prints an ID, but the browser gets no answer, and `docker ps` does not show `api`. What do you do first?",
+   "options": [
+    "Run the same command again",
+    "Run `docker ps -a` and `docker logs api`",
+    "Change the left port to 8001",
+    "Run `docker exec api sh`"
+   ],
+   "answer": 1,
+   "why": "The container started and ended at once. Its exit code and its log are still there, and they tell you the cause. The same command again fails, because the name is in use. `docker exec` needs a container that runs."
+  },
+  {
+   "q": "An app in a container waits at port 3000. You want to open it in the browser at `localhost:9000`. Which option is correct?",
+   "options": [
+    "`-p 9000:3000`",
+    "`-p 3000:9000`",
+    "`-p 9000`",
+    "`-p 3000:3000`"
+   ],
+   "answer": 0,
+   "why": "The left number is the port of your computer, and the right number is the port in the container. With `3000:9000`, Docker leads to port 9000 in the container, and nobody waits there."
+  },
+  {
+   "q": "A teammate puts a tool into a container with `docker exec`, and it works. The next day, a new container from the same image does not have the tool. Why?",
+   "options": [
+    "Docker deletes tools in the night",
+    "The tool was installed for a different user",
+    "The change was in the old container, and the image did not change",
+    "The image was full"
+   ],
+   "answer": 2,
+   "why": "Each new container starts from the image, and an image does not change. A change by hand belongs to one container only. The tool must go into the image."
+  },
+  {
+   "q": "You run three commands with `docker run --rm`, and after each one `echo $?`. The numbers are 0, 1 and 127. Which command is not in its image?",
+   "options": [
+    "The one with 0",
+    "The one with 1",
+    "None, because each container started",
+    "The one with 127"
+   ],
+   "answer": 3,
+   "why": "The code 127 means that the command was not found, for example `pyton`. The code 1 is an error of the program itself. The code 0 means that it ended well."
+  },
+  {
+   "q": "A pipeline starts a test with `docker run --rm shop:1.0 python -m unittest`. One test fails, and the program ends with 1. What does the pipeline see?",
+   "from": "d15",
+   "options": [
+    "0, because Docker itself worked",
+    "1, because `docker run` gives the exit code of the program",
+    "125, because the container ended",
+    "Nothing, because `--rm` removed the container"
+   ],
+   "answer": 1,
+   "why": "`docker run` ends with the exit code of the program in the container. So the step of the pipeline is red, as it is without a container. In our run, the failed tests of Nailbox gave 1."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Container",
+   "plain": "A process with its own files and its own view of the computer. It starts from an image."
+  },
+  {
+   "term": "Image",
+   "plain": "A packed copy of all files that a program needs. It does not change."
+  },
+  {
+   "term": "Tag",
+   "plain": "The part of the image name after the colon, for example 3.14-slim."
+  },
+  {
+   "term": "Registry",
+   "plain": "A store for images. Docker Hub is the one that Docker asks first."
+  },
+  {
+   "term": "Docker Engine",
+   "plain": "The program in the background that gets images and starts containers."
+  },
+  {
+   "term": "Kernel",
+   "plain": "The core of an operating system. It starts processes and gives them memory."
+  },
+  {
+   "term": "Port",
+   "plain": "A number at which a program waits for requests. The option -p joins a port of your computer with one in the container."
+  },
+  {
+   "term": "Exit code of a container",
+   "plain": "The number that its first program gives back at its end. 0 means good."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "docker run --rm python:3.14-slim python --version",
+   "what": "Run one command in a new container, and remove the container after it."
+  },
+  {
+   "cmd": "docker run -d --name web -p 8080:80 nginx:1.28",
+   "what": "Start a container in the background, with a name and a port."
+  },
+  {
+   "cmd": "docker ps -a",
+   "what": "List all containers, also the stopped ones, with their exit codes."
+  },
+  {
+   "cmd": "docker logs --tail 20 web",
+   "what": "Show the last 20 lines that the program printed."
+  },
+  {
+   "cmd": "docker exec -it web sh",
+   "what": "Open a shell in a container that runs."
+  },
+  {
+   "cmd": "docker port web",
+   "what": "Show which port of your computer leads to the container."
+  },
+  {
+   "cmd": "docker stop web",
+   "what": "Ask the program to end. After ten seconds, end it by force."
+  },
+  {
+   "cmd": "docker start web",
+   "what": "Start the same container again."
+  },
+  {
+   "cmd": "docker rm web",
+   "what": "Remove a stopped container, its log and its files."
+  },
+  {
+   "cmd": "docker image ls",
+   "what": "List the images on your computer."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate says: \"A container is a small virtual machine, so it must be slow.\" Explain why this is not correct, and say where a Mac uses a virtual machine for containers.",
+  "answer": "A container is a process with walls. It uses the kernel of the computer, so no second system has to start, and it is ready in less than one second. A virtual machine has its own kernel. On a Mac there is one such machine, because a container needs a Linux kernel. Docker Desktop starts it one time, and all containers run in it."
+ },
+ "interview": [
+  {
+   "q": "What is the difference between an image and a container?",
+   "a": "An image is a packed copy of files that does not change. A container is one process that started from it, with its own thin layer for the files that it writes. I can start many containers from one image, and when I remove one, the image stays."
+  },
+  {
+   "q": "What does `docker run -d -p 8080:80 nginx:1.28` do?",
+   "a": "The command sends the request to Docker Engine. If the image is not on the computer, the engine gets it from Docker Hub. Then it makes a container, joins port 8080 of the computer with port 80 in the container, and starts nginx in the background. I check it with `docker ps`, because the ID says only that the start worked."
+  },
+  {
+   "q": "A container stops directly after its start. How do you find the cause?",
+   "a": "I run `docker ps -a` and read the exit code. With code 1, the program had an error, so I read `docker logs`. If the status is `Created`, the program did not start, and I read the error message of `docker run`. Code 0 often means that the program had nothing to do. A container ends when its first program ends."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "What is the first program of a container, and why does it matter?\n\nIt has the PID 1, and Linux treats this process in a special way. The kernel does not end PID 1 for the signal of `docker stop`, unless the program itself handles this signal. This is why `sleep 300` ended with 137 in our run. `app.py` has a line for the signal, so the shop ended with 0:\n\n```python app.py:30\nfor stop in (signal.SIGINT, signal.SIGTERM):  # Ctrl+C, and `docker stop`\n    signal.signal(stop, lambda *_: sys.exit(0))\n```\n\nIf you cannot change the program, the option `--init` puts a small helper at PID 1. It gives the signals to your program.\n\nCan you see the process of a container from outside? Yes. `docker top web` lists it. In our run, nginx had the PID 118937 in the Linux machine, and PID 1 in its container. It is one process with two numbers.\n\nHow strong are the walls? The containers share one kernel, so a fault in the kernel can open them. Do not start an image that you do not trust. Companies that run code of strangers often put each container into a small virtual machine of its own.\n\nIs `docker run -it` different? It connects your keyboard with the program. `docker run -it --rm python:3.14-slim` opens Python, and you can type into it. `exit()` ends Python, and the container goes away."
+ },
+ "sources": [
+  {
+   "title": "Docker: running containers",
+   "url": "https://docs.docker.com/engine/containers/run/"
+  },
+  {
+   "title": "Docker: all options of docker run",
+   "url": "https://docs.docker.com/reference/cli/docker/container/run/"
+  },
+  {
+   "title": "Docker: open and connect ports",
+   "url": "https://docs.docker.com/engine/network/port-publishing/"
+  },
+  {
+   "title": "Docker: what is a container?",
+   "url": "https://docs.docker.com/learn/content/what-is-a-container/"
+  },
+  {
+   "title": "Python: datetime.UTC",
+   "url": "https://docs.python.org/3/library/datetime.html#datetime.UTC"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. Nina with her laptop is at the left. The container is at the top, the image is at the right, and the server is at the bottom. In the first step, a customer is at the right. In one step, the registry Docker Hub is at the bottom. A bin for removed containers is in the middle of one step.",
+  "legend": [
+   [
+    "a command or a request",
+    "req"
+   ],
+   [
+    "files",
+    "mine"
+   ],
+   [
+    "an answer",
+    "back"
+   ],
+   [
+    "a start",
+    "msg"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -273,
+    -180,
+    550,
+    420
+   ],
+   "phone": [
+    -205,
+    -160,
+    414,
+    372
+   ]
+  },
+  "slots": {
+   "nina": {
+    "wide": [
+     -196,
+     86
+    ],
+    "phone": [
+     -140,
+     86
+    ]
+   },
+   "box": {
+    "wide": [
+     0,
+     -160
+    ],
+    "phone": [
+     0,
+     -140
+    ]
+   },
+   "image": {
+    "wide": [
+     196,
+     88
+    ],
+    "phone": [
+     140,
+     86
+    ]
+   },
+   "low": {
+    "wide": [
+     0,
+     220
+    ],
+    "phone": [
+     0,
+     192
+    ]
+   }
+  },
+  "things": {
+   "nina": {
+    "kind": "Person",
+    "at": [
+     -7,
+     -7
+    ],
+    "phone": [
+     -5,
+     -5
+    ],
+    "name": "Nina",
+    "opts": {
+     "role": "engineer",
+     "cut": "long",
+     "hair": "#2F2624",
+     "shirt": "#A8604F",
+     "wears": "jumper",
+     "skin": "mid",
+     "face": "right",
+     "hold": "laptop"
+    }
+   },
+   "box": {
+    "kind": "Container",
+    "at": [
+     -7,
+     7
+    ],
+    "phone": [
+     -5,
+     5
+    ],
+    "name": "Container",
+    "tag": "over",
+    "opts": {
+     "mat": "blue"
+    }
+   },
+   "image": {
+    "kind": "BigBox",
+    "at": [
+     7,
+     7
+    ],
+    "phone": [
+     5,
+     5
+    ],
+    "name": "Image",
+    "opts": {
+     "label": 0
+    }
+   },
+   "server": {
+    "kind": "Server",
+    "at": [
+     7,
+     -7
+    ],
+    "phone": [
+     5,
+     -5
+    ],
+    "name": "Server",
+    "opts": {
+     "units": 2,
+     "a": 56
+    }
+   },
+   "hub": {
+    "kind": "Server",
+    "at": [
+     7,
+     -7
+    ],
+    "phone": [
+     5,
+     -5
+    ],
+    "name": "Docker Hub",
+    "opts": {
+     "units": 3,
+     "a": 56,
+     "mat": "purple"
+    }
+   },
+   "guest": {
+    "kind": "Person",
+    "at": [
+     7,
+     7
+    ],
+    "phone": [
+     5,
+     5
+    ],
+    "name": "Customer",
+    "opts": {
+     "role": "engineer",
+     "cut": "long",
+     "hair": "#8A4B2E",
+     "shirt": "#8E78A8",
+     "wears": "jumper",
+     "skin": "light",
+     "face": "left",
+     "hold": "phone"
+    }
+   },
+   "bin": {
+    "kind": "Bin",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "Removed"
+   }
+  },
+  "links": {
+   "copy": [
+    "nina",
+    "server",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "cmd": [
+    "nina",
+    "box",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "start": [
+    "image",
+    "box",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "pull": [
+    "hub",
+    "image",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "ship": [
+    "image",
+    "server",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "visit": [
+    "guest",
+    "server",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "Same code, other Python",
+    "show": [
+     "nina",
+     "server",
+     "guest"
+    ],
+    "set": {},
+    "links": {
+     "cmd": "hide",
+     "start": "hide",
+     "pull": "hide",
+     "ship": "hide"
+    },
+    "beats": [
+     {
+      "say": "The shop works on the laptop of Nina, and all tests are green.",
+      "mark": [
+       "nina"
+      ],
+      "notes": [
+       [
+        "nina",
+        "Python 3.14",
+        "mint"
+       ]
+      ],
+      "links": {
+       "copy": "dashed",
+       "visit": "dashed"
+      }
+     },
+     {
+      "say": "She copies the file of the shop to the server.",
+      "mark": [
+       "server"
+      ],
+      "move": [
+       [
+        "copy",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "nina",
+        "Python 3.14",
+        "mint"
+       ]
+      ],
+      "links": {
+       "copy": "solid",
+       "visit": "dashed"
+      }
+     },
+     {
+      "say": "But the server starts it with its own Python, and this Python is older.",
+      "mark": [
+       "server"
+      ],
+      "notes": [
+       [
+        "low",
+        "Python 3.10",
+        "sand"
+       ]
+      ],
+      "links": {
+       "copy": "dashed",
+       "visit": "dashed"
+      }
+     },
+     {
+      "say": "The old Python does not know the name UTC, so the shop ends with an error.",
+      "voice": "The old Python does not know the name U T C, so the shop ends with an error.",
+      "mark": [
+       "server"
+      ],
+      "move": [
+       [
+        "copy",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "low",
+        "cannot import name 'UTC'",
+        "danger"
+       ],
+       [
+        "image",
+        "the shop is closed",
+        "danger"
+       ]
+      ],
+      "links": {
+       "copy": "solid",
+       "visit": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A program needs more than its code. It also needs the right Python and its files."
+    ],
+    "part": 0
+   },
+   {
+    "title": "What a container is",
+    "show": [
+     "nina",
+     "image",
+     "box",
+     "server"
+    ],
+    "set": {},
+    "links": {
+     "copy": "hide",
+     "cmd": "hide",
+     "pull": "hide",
+     "ship": "hide",
+     "visit": "hide"
+    },
+    "beats": [
+     {
+      "say": "An image is a packed copy of files: a small Linux, Python and libraries.",
+      "mark": [
+       "image"
+      ],
+      "notes": [
+       [
+        "image",
+        "it does not change",
+        "violet"
+       ]
+      ],
+      "links": {
+       "start": "dashed"
+      }
+     },
+     {
+      "say": "Docker makes a container from it, and starts one program in the container.",
+      "mark": [
+       "box"
+      ],
+      "move": [
+       [
+        "start",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "image",
+        "it does not change",
+        "violet"
+       ]
+      ],
+      "links": {
+       "start": "solid"
+      }
+     },
+     {
+      "say": "This program is a normal process, but it sees only the files of its container.",
+      "mark": [
+       "box"
+      ],
+      "notes": [
+       [
+        "box",
+        "own files, own Python",
+        "mint"
+       ]
+      ],
+      "links": {
+       "start": "dashed"
+      }
+     },
+     {
+      "say": "It has no kernel of its own, so it uses the kernel of the server.",
+      "mark": [
+       "server"
+      ],
+      "notes": [
+       [
+        "box",
+        "own files, own Python",
+        "mint"
+       ],
+       [
+        "low",
+        "one kernel for all",
+        "sand"
+       ]
+      ],
+      "links": {
+       "start": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A container is a process with walls, not a second computer."
+    ],
+    "part": 1
+   },
+   {
+    "title": "The first docker run",
+    "show": [
+     "nina",
+     "box",
+     "image",
+     "hub"
+    ],
+    "set": {},
+    "links": {
+     "copy": "hide",
+     "ship": "hide",
+     "visit": "hide"
+    },
+    "beats": [
+     {
+      "say": "Nina asks Docker to run one line with the Python of the image.",
+      "mark": [
+       "nina"
+      ],
+      "move": [
+       [
+        "cmd",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "nina",
+        "docker run --rm",
+        "sand"
+       ]
+      ],
+      "links": {
+       "cmd": "solid",
+       "start": "dashed",
+       "pull": "dashed"
+      }
+     },
+     {
+      "say": "The image is not on her laptop, so Docker gets it from Docker Hub.",
+      "mark": [
+       "hub"
+      ],
+      "move": [
+       [
+        "pull",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "low",
+        "only the first time",
+        "violet"
+       ]
+      ],
+      "links": {
+       "cmd": "dashed",
+       "start": "dashed",
+       "pull": "solid"
+      }
+     },
+     {
+      "say": "Then Docker makes a container, and the line runs in it.",
+      "mark": [
+       "box"
+      ],
+      "move": [
+       [
+        "start",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "box",
+        "Python 3.10 or 3.14",
+        "sand"
+       ]
+      ],
+      "links": {
+       "cmd": "dashed",
+       "start": "solid",
+       "pull": "dashed"
+      }
+     },
+     {
+      "say": "With 3.10 the error of the server comes, and with 3.14 the line works.",
+      "voice": "With three ten the error of the server comes, and with three fourteen the line works.",
+      "mark": [
+       "nina"
+      ],
+      "move": [
+       [
+        "cmd",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "nina",
+        "found on her desk",
+        "mint"
+       ],
+       [
+        "box",
+        "3.10: error, 3.14: good",
+        "mint"
+       ]
+      ],
+      "links": {
+       "cmd": "solid",
+       "start": "dashed",
+       "pull": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Test your code with the Python of the server before you copy it there."
+    ],
+    "part": 2
+   },
+   {
+    "title": "Open a port",
+    "show": [
+     "nina",
+     "box",
+     "image"
+    ],
+    "set": {},
+    "links": {
+     "copy": "hide",
+     "pull": "hide",
+     "ship": "hide",
+     "visit": "hide"
+    },
+    "beats": [
+     {
+      "say": "The web server nginx runs in the container, and it waits at port 80.",
+      "voice": "The web server nginx runs in the container, and it waits at port eighty.",
+      "mark": [
+       "box"
+      ],
+      "move": [
+       [
+        "start",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "image",
+        "nginx:1.28",
+        "violet"
+       ],
+       [
+        "box",
+        "port 80",
+        "sand"
+       ]
+      ],
+      "links": {
+       "cmd": "dashed",
+       "start": "solid"
+      }
+     },
+     {
+      "say": "The container has its own network, so a request from the laptop does not come in.",
+      "mark": [
+       "box"
+      ],
+      "notes": [
+       [
+        "box",
+        "port 80 is closed outside",
+        "danger"
+       ]
+      ],
+      "links": {
+       "cmd": "hide",
+       "start": "dashed"
+      }
+     },
+     {
+      "say": "With the option -p, port 8080 of the laptop leads to port 80 in the container.",
+      "voice": "With the option minus p, port eight thousand and eighty of the laptop leads to port eighty in the container.",
+      "mark": [
+       "box"
+      ],
+      "notes": [
+       [
+        "nina",
+        "port 8080",
+        "mint"
+       ],
+       [
+        "box",
+        "8080 leads to 80",
+        "mint"
+       ]
+      ],
+      "links": {
+       "cmd": "dashed",
+       "start": "dashed"
+      }
+     },
+     {
+      "say": "Now a request goes in, and the page comes back.",
+      "mark": [
+       "nina"
+      ],
+      "move": [
+       [
+        "cmd",
+        "req"
+       ],
+       [
+        "cmd",
+        "back",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "nina",
+        "Welcome to nginx!",
+        "mint"
+       ],
+       [
+        "box",
+        "8080 leads to 80",
+        "mint"
+       ]
+      ],
+      "links": {
+       "cmd": "solid",
+       "start": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "Left is the port of your computer. Right is the port in the container."
+    ],
+    "part": 3
+   },
+   {
+    "title": "Look into it",
+    "show": [
+     "nina",
+     "box",
+     "image"
+    ],
+    "set": {},
+    "links": {
+     "copy": "hide",
+     "pull": "hide",
+     "ship": "hide",
+     "visit": "hide"
+    },
+    "beats": [
+     {
+      "say": "The web server is in the background, so Docker keeps the lines that it prints.",
+      "mark": [
+       "box"
+      ],
+      "notes": [
+       [
+        "box",
+        "the log of web",
+        "sand"
+       ]
+      ],
+      "links": {
+       "cmd": "dashed",
+       "start": "hide"
+      }
+     },
+     {
+      "say": "Nina asks for the log, and she finds her request with the status 200.",
+      "voice": "Nina asks for the log, and she finds her request with the status two hundred.",
+      "mark": [
+       "nina"
+      ],
+      "move": [
+       [
+        "cmd",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "nina",
+        "GET / 200",
+        "mint"
+       ],
+       [
+        "box",
+        "docker logs web",
+        "sand"
+       ]
+      ],
+      "links": {
+       "cmd": "solid",
+       "start": "hide"
+      }
+     },
+     {
+      "say": "With docker exec, she starts a second program in the same container.",
+      "mark": [
+       "box"
+      ],
+      "move": [
+       [
+        "cmd",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "box",
+        "docker exec web",
+        "sand"
+       ]
+      ],
+      "links": {
+       "cmd": "solid",
+       "start": "hide"
+      }
+     },
+     {
+      "say": "It finds Debian, a Linux that came with the image and is not on her Mac.",
+      "mark": [
+       "image"
+      ],
+      "move": [
+       [
+        "start",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "image",
+        "Debian 13",
+        "violet"
+       ],
+       [
+        "nina",
+        "a Mac",
+        "sand"
+       ]
+      ],
+      "links": {
+       "cmd": "dashed",
+       "start": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "Do not repair a container with docker exec. The next one starts from the image again."
+    ],
+    "part": 4
+   },
+   {
+    "title": "Stop, start, remove",
+    "show": [
+     "nina",
+     "box",
+     "image",
+     "bin"
+    ],
+    "set": {},
+    "links": {
+     "copy": "hide",
+     "pull": "hide",
+     "ship": "hide",
+     "visit": "hide"
+    },
+    "beats": [
+     {
+      "say": "Nina stops the container, and its program ends with exit code 0.",
+      "voice": "Nina stops the container, and its program ends with exit code zero.",
+      "mark": [
+       "box"
+      ],
+      "move": [
+       [
+        "cmd",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "box",
+        "Exited (0)",
+        "sand"
+       ]
+      ],
+      "links": {
+       "cmd": "solid",
+       "start": "hide"
+      }
+     },
+     {
+      "say": "The container is not gone, so docker start brings the same one back.",
+      "mark": [
+       "box"
+      ],
+      "move": [
+       [
+        "cmd",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "box",
+        "the same container",
+        "mint"
+       ]
+      ],
+      "links": {
+       "cmd": "solid",
+       "start": "hide"
+      }
+     },
+     {
+      "say": "After docker rm, the container is gone, with its log and its files.",
+      "mark": [
+       "bin"
+      ],
+      "move": [
+       [
+        "cmd",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "box",
+        "removed",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "box"
+      ],
+      "links": {
+       "cmd": "solid",
+       "start": "hide"
+      }
+     },
+     {
+      "say": "The image is still there, and a new container starts clean.",
+      "mark": [
+       "image"
+      ],
+      "move": [
+       [
+        "start",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "image",
+        "still here",
+        "mint"
+       ],
+       [
+        "box",
+        "new and clean",
+        "mint"
+       ]
+      ],
+      "set": {
+       "box": {
+        "mat": "green"
+       }
+      },
+      "links": {
+       "cmd": "dashed",
+       "start": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "Stop ends the program. Remove deletes the container."
+    ],
+    "part": 5
+   },
+   {
+    "title": "When you need a container",
+    "show": [
+     "nina",
+     "box",
+     "image",
+     "server"
+    ],
+    "set": {},
+    "links": {
+     "copy": "hide",
+     "pull": "hide",
+     "visit": "hide"
+    },
+    "beats": [
+     {
+      "say": "For a small script on one computer, a virtual environment is enough.",
+      "mark": [
+       "nina"
+      ],
+      "notes": [
+       [
+        "nina",
+        "a script: no container",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "box",
+       "image",
+       "server"
+      ],
+      "links": {
+       "cmd": "hide",
+       "start": "hide",
+       "ship": "hide"
+      }
+     },
+     {
+      "say": "When a program goes to a second computer, take a container.",
+      "mark": [
+       "box"
+      ],
+      "move": [
+       [
+        "start",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "nina",
+        "code for a server",
+        "sand"
+       ],
+       [
+        "box",
+        "Python 3.14",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "server"
+      ],
+      "links": {
+       "cmd": "hide",
+       "start": "solid",
+       "ship": "hide"
+      }
+     },
+     {
+      "say": "The server gets the same image, and its own Python 3.10 does not matter any more.",
+      "voice": "The server gets the same image, and its own Python three ten does not matter any more.",
+      "mark": [
+       "server"
+      ],
+      "move": [
+       [
+        "ship",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "low",
+        "the same image",
+        "mint"
+       ],
+       [
+        "box",
+        "Python 3.14",
+        "mint"
+       ]
+      ],
+      "links": {
+       "cmd": "hide",
+       "start": "dashed",
+       "ship": "solid"
+      }
+     },
+     {
+      "say": "So the shop finds the same Python on the laptop and on the server.",
+      "mark": [
+       "nina",
+       "server"
+      ],
+      "notes": [
+       [
+        "nina",
+        "Python 3.14",
+        "mint"
+       ],
+       [
+        "low",
+        "Nailbox 0.9 is open",
+        "mint"
+       ],
+       [
+        "box",
+        "Python 3.14",
+        "mint"
+       ]
+      ],
+      "links": {
+       "cmd": "hide",
+       "start": "dashed",
+       "ship": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Use the same image for your test and for the server."
+    ],
+    "part": 6
+   }
+  ]
+ }
+}

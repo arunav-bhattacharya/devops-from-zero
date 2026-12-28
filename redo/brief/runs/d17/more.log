@@ -1,0 +1,210 @@
+
+## the process of a container: its own list, its own number
+$ docker run -d --name web -p 8080:80 nginx:1.28
+5e063df6c55ba99fdb20427ebc688fc8125117533cbd8d78441b5b1ece145eb0
+$ docker exec web cat /proc/1/comm
+nginx
+$ docker top web
+UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD
+root                118937              118890              2                   06:23               ?                   00:00:00            nginx: master process nginx -g daemon off;
+statd               119041              118937              0                   06:23               ?                   00:00:00            nginx: worker process
+statd               119042              118937              0                   06:23               ?                   00:00:00            nginx: worker process
+statd               119043              118937              0                   06:23               ?                   00:00:00            nginx: worker process
+statd               119044              118937              0                   06:23               ?                   00:00:00            nginx: worker process
+statd               119045              118937              0                   06:23               ?                   00:00:00            nginx: worker process
+statd               119046              118937              0                   06:23               ?                   00:00:00            nginx: worker process
+statd               119047              118937              0                   06:23               ?                   00:00:00            nginx: worker process
+statd               119048              118937              0                   06:23               ?                   00:00:00            nginx: worker process
+statd               119049              118937              0                   06:23               ?                   00:00:00            nginx: worker process
+statd               119050              118937              0                   06:23               ?                   00:00:00            nginx: worker process
+statd               119051              118937              0                   06:23               ?                   00:00:00            nginx: worker process
+statd               119052              118937              0                   06:23               ?                   00:00:00            nginx: worker process
+$ docker exec web hostname
+5e063df6c55b
+$ docker exec web uname -r
+6.12.76-linuxkit
+$ docker run --rm python:3.14-slim uname -r
+6.12.76-linuxkit
+
+## a container sees only its own files
+$ docker run --rm python:3.14-slim ls /
+bin
+boot
+dev
+etc
+home
+lib
+media
+mnt
+opt
+proc
+root
+run
+sbin
+srv
+sys
+tmp
+usr
+var
+$ docker run --rm python:3.14-slim ls /app
+ls: cannot access '/app': No such file or directory
+[exit 2]
+$ docker run --rm python:3.14-slim git --version
+docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "git": executable file not found in $PATH
+
+Run 'docker run --help' for more information
+[exit 127]
+$ docker run --rm -v "$PWD":/app -w /app python:3.14-slim ls
+README.md
+app.py
+test_app.py
+$ docker run --rm -v "$PWD":/app -w /app python:3.14-slim python -m unittest
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+$ docker run --rm -v "$PWD":/app -w /app python:3.10-slim python app.py
+Traceback (most recent call last):
+  File "/app/app.py", line 5, in <module>
+    from datetime import UTC, datetime
+ImportError: cannot import name 'UTC' from 'datetime' (/usr/local/lib/python3.10/datetime.py)
+[exit 1]
+
+## two containers at port 80, one port of the laptop
+$ docker run -d --name second -p 8080:80 nginx:1.28
+02dcd20e14fac563e7da9b588cef3df5b8a399567846f195db45a111cb20ae65
+docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint second (cc5a3b32595cfee936aa88ca7256c4f2ad0892eb39308b110b147ae4e7e62363): Bind for 0.0.0.0:8080 failed: port is already allocated
+
+Run 'docker run --help' for more information
+[exit 125]
+$ docker ps -a --filter name=second --format 'table {{.Names}}\t{{.Status}}'
+NAMES            STATUS
+second   Created
+$ docker rm second
+second
+$ docker run -d --name second -p 8081:80 nginx:1.28
+6f80d5470f0828e51efe056cef0a0b877d52b1796b76f3d0fed787010630c75f
+$ curl -sI localhost:8081
+HTTP/1.1 200 OK
+Server: nginx/1.28.3
+Date: Mon, 28 Dec 2026 06:23:31 GMT
+Content-Type: text/html
+Content-Length: 615
+Last-Modified: Tue, 24 Mar 2026 18:33:23 GMT
+Connection: keep-alive
+ETag: "69c2d8f3-267"
+Accept-Ranges: bytes
+$ docker port second
+80/tcp -> 0.0.0.0:8081
+80/tcp -> [::]:8081
+$ docker inspect second --format '{{.State.Pid}} {{.State.ExitCode}}'
+120687 0
+
+## the same name two times
+$ docker run -d --name web nginx:1.28
+docker: Error response from daemon: Conflict. The container name "/web" is already in use by container "5e063df6c55ba99fdb20427ebc688fc8125117533cbd8d78441b5b1ece145eb0". You have to remove (or rename) that container to be able to reuse that name.
+
+Run 'docker run --help' for more information
+[exit 125]
+
+## a port that nobody opened
+$ docker run -d --name closed nginx:1.28
+caf7c207e2203a5cf8203bce96d3d8d43330991ffd1646170a964a4b048a8821
+$ docker port closed
+
+$ docker rm -f second closed
+second
+closed
+
+## private to this computer
+$ docker rm -f web
+web
+$ docker run -d --name web -p 127.0.0.1:8080:80 nginx:1.28
+24db103db6f877f7049ddf5c2f08d7e972eadb4fce61c23cb7ab0780707b63ea
+$ docker port web
+80/tcp -> 127.0.0.1:8080
+$ docker rm -f web
+web
+
+## exit codes
+$ docker run --name job python:3.14-slim python -c "print('done')"
+done
+$ docker ps -a --filter name=job --format 'table {{.Names}}\t{{.Status}}'
+NAMES         STATUS
+job   Exited (0) Less than a second ago
+$ docker rm job
+job
+$ docker run --name job python:3.10-slim python -c "from datetime import UTC"
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ImportError: cannot import name 'UTC' from 'datetime' (/usr/local/lib/python3.10/datetime.py)
+[exit 1]
+$ docker ps -a --filter name=job --format 'table {{.Names}}\t{{.Status}}'
+NAMES         STATUS
+job   Exited (1) Less than a second ago
+$ docker logs job
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ImportError: cannot import name 'UTC' from 'datetime' (/usr/local/lib/python3.10/datetime.py)
+$ docker rm job
+job
+$ docker run --rm python:3.14-slim pyton
+docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "pyton": executable file not found in $PATH
+
+Run 'docker run --help' for more information
+[exit 127]
+$ docker run --rm python:3.14-slim /etc
+docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "/etc": is a directory: permission denied
+
+Run 'docker run --help' for more information
+[exit 126]
+$ docker run --rm python:3.14-slm python
+Unable to find image 'python:3.14-slm' locally
+docker: Error response from daemon: manifest for python:3.14-slm not found: manifest unknown: manifest unknown
+
+Run 'docker run --help' for more information
+[exit 125]
+$ docker run -d --name job python:3.14-slim sleep 300
+751351fac6aced4b63c373fb0d944eda5b90194b3a9804d2de7d2402c440be32
+$ docker stop job
+job
+$ docker ps -a --filter name=job --format 'table {{.Names}}\t{{.Status}}'
+NAMES         STATUS
+job   Exited (137) Less than a second ago
+$ docker rm job
+job
+$ docker run -d --name job python:3.14-slim sleep 300
+920fc559bffadbec1a66a3956d661fe17d07d9ffc6dd69297ef7829154a1fb8a
+$ docker kill job
+job
+$ docker ps -a --filter name=job --format 'table {{.Names}}\t{{.Status}}'
+NAMES         STATUS
+job   Exited (137) Less than a second ago
+$ docker rm job
+job
+
+## a container with no work ends at once
+$ docker run -d --name job python:3.14-slim
+0156dda302e8d00823fc880abd5d7d42c647427afb4a795c6a4f5369e6b69247
+$ docker ps -a --filter name=job --format 'table {{.Names}}\t{{.Status}}'
+NAMES         STATUS
+job   Exited (0) 1 second ago
+$ docker rm job
+job
+$ docker inspect python:3.14-slim --format '{{json .Config.Cmd}}'
+["python3"]
+$ docker inspect nginx:1.28 --format '{{json .Config.Cmd}} {{.Config.StopSignal}} {{json .Config.ExposedPorts}}'
+["nginx","-g","daemon off;"] SIGQUIT {"80/tcp":{}}
+
+## --rm leaves nothing
+$ docker run --rm --name once python:3.14-slim python -c "print('done')"
+done
+$ docker ps -a --filter name=once
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+
+## another program that is not on the laptop
+$ docker run --rm python:3.13-slim python -c "import sys; print(sys.version)"
+3.13.18 (main, Dec 19 2026, 03:11:59) [GCC 14.2.0]
+$ docker version --format '{{.Client.Os}} {{.Server.Os}}/{{.Server.Arch}}'
+darwin linux/arm64

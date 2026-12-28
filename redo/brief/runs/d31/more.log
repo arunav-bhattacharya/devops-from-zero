@@ -1,0 +1,206 @@
+## the answer no
+
+$ terraform apply      (no)
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: 
+Apply cancelled.
+
+## the size of the folder
+ 81M	.terraform
+
+# This file is maintained automatically by "terraform init".
+# Manual edits may be lost in future updates.
+
+provider "registry.terraform.io/kreuzwerker/docker" {
+  version     = "4.7.0"
+  constraints = "~> 4.7"
+  hashes = [
+    "h1:YqOxvTOPQT1BGGH98+Cjp1y8KoKQsN491J8V+SeaXBw=",
+    "zh:218c89bc881f743d3badd045020015d4ea3fde20837638c6fb8e
+    "zh:3f3ee5c3fe666c987e34ea0e5603bd1b799d21d0a604dc9e8df3
+    "zh:58f6556d86ddedfbd277f0420666a2745ba85767fd5b97ced656
+    "zh:5d8a2a3dafccdb91d24c30d6afa88c769de997b0c21f7b85de71
+    "zh:60a0450abe71db342cac8f9330cf8ca094ba4cce4a64ff5f41b2
+    "zh:8169b9fed00c32db386a9cc0def03bfb654376f11bf6028ab1ac
+    "zh:90c3ec18bdfcbaac5a30749ac9b4fed199a64ad0cb75294ade47
+    "zh:94128877ef7c7b04f9692c6d6d08a9cfd95a94ec067138ba225b
+    "zh:a24dbfa5501d2cbe722c95c26a6ff30689e1b7b7dbb4f58d7992
+    "zh:a3f6e72b9b28f09cae8006456d280898c55a13df9392cc5612ee
+    "zh:bc38def867b9438cce32208090acd6a50d18666e9ec4aa5d0107
+    "zh:bd3f7d851e13b7bc77ed4f6ee9ea10b2af715aa87ab954757341
+  ]
+}
+
+## the container is lost: rm -f, then apply (3 runs, with the start of the terraform container)
+run 1: 8.9 s until the page answers
+run 2: 4.1 s until the page answers
+run 3: 9.4 s until the page answers
+
+## the data in the container
+
+$ docker exec tea-shop sh -c "echo order 1042 > /orders.txt"
+
+$ docker exec tea-shop cat /orders.txt
+order 1042
+
+$ docker exec tea-shop cat /orders.txt      (after rm -f and apply)
+cat: /orders.txt: No such file or directory
+[exit 1]
+
+## a change by hand
+
+$ docker update --restart always tea-shop
+tea-shop
+
+$ terraform plan
+  # docker_container.shop will be updated in-place
+      ~ restart                                     = "always" -> "no"
+Plan: 0 to add, 1 to change, 0 to destroy.
+  # docker_container.shop will be updated in-place
+      ~ restart                                     = "always" -> "no"
+Plan: 0 to add, 1 to change, 0 to destroy.
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+
+$ docker inspect (restart)
+no
+
+$ docker stop tea-shop
+tea-shop
+
+$ terraform plan      (the container is stopped)
+  # docker_container.shop must be replaced
+      - memory                                      = 0 -> null
+      + ports { # forces replacement
+          + external = 8090 # forces replacement
+          + internal = 80 # forces replacement
+          + ip       = "0.0.0.0" # forces replacement
+          + protocol = "tcp" # forces replacement
+Plan: 1 to add, 0 to change, 1 to destroy.
+  # docker_container.shop must be replaced
+      - memory                                      = 0 -> null
+      + ports { # forces replacement
+          + external = 8090 # forces replacement
+          + internal = 80 # forces replacement
+          + ip       = "0.0.0.0" # forces replacement
+          + protocol = "tcp" # forces replacement
+Plan: 1 to add, 0 to change, 1 to destroy.
+Apply complete! Resources: 1 added, 0 changed, 1 destroyed.
+
+## the sign of each change
+
+# memory = 128
+  # docker_container.shop will be updated in-place
+      ~ memory                                      = 0 -> 128
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+# restart = "always"
+  # docker_container.shop will be updated in-place
+      ~ restart                                     = "no" -> "always"
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+# external = 8091
+  # docker_container.shop must be replaced
+      - memory                                      = 0 -> null
+          ~ external = 8090 -> 8091 # forces replacement
+Plan: 1 to add, 0 to change, 1 to destroy.
+
+# the text of the page
+  # docker_container.shop must be replaced
+      - memory                                      = 0 -> null
+      - upload { # forces replacement
+          - content        = <<-EOT
+      + upload { # forces replacement
+          + content        = <<-EOT
+Plan: 1 to add, 0 to change, 1 to destroy.
+
+# name = "tea-shop-2"
+  # docker_container.shop must be replaced
+      - memory                                      = 0 -> null
+      ~ name                                        = "tea-shop" -> "tea-shop-2" # forces replacement
+Plan: 1 to add, 0 to change, 1 to destroy.
+
+# no container block
+  # docker_container.shop will be destroyed
+  # (because docker_container.shop is not in configuration)
+      - memory                                      = 0 -> null
+      - name                                        = "tea-shop" -> null
+      - restart                                     = "no" -> null
+          - external = 8090 -> null
+          - content        = <<-EOT
+Plan: 0 to add, 0 to change, 1 to destroy.
+
+## faults that validate finds
+
+$ terraform validate
+
+Error: Reference to undeclared resource
+
+  on main.tf line 19, in resource "docker_container" "shop":
+  19:   image = docker_image.ngnix.image_id
+
+A managed resource "docker_image" "ngnix" has not been declared in the root
+module.
+[exit 1]
+
+$ terraform validate
+
+Error: Unsupported argument
+
+  on main.tf line 23, in resource "docker_container" "shop":
+  23:     extern   = 8090
+
+An argument named "extern" is not expected here. Did you mean "external"?
+[exit 1]
+
+$ terraform validate      (an image that does not exist)
+Success! The configuration is valid.
+
+
+## a saved plan
+
+Saved the plan to: tfplan
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "tfplan"
+
+$ terraform apply tfplan
+docker_container.shop: Destroying... [id=c16f7910b448b6e645f9e42574e8a669337a4f433e9800a834f6b0611f619dca]
+docker_container.shop: Destruction complete after 0s
+docker_container.shop: Creating...
+docker_container.shop: Creation complete after 1s [id=e1af9162b9f24e1f82937973ed4b48c83ec7c9d1b4b80a1f9041f1210ee8314b]
+
+Apply complete! Resources: 1 added, 0 changed, 1 destroyed.
+
+$ terraform apply tfplan2      (the state is newer than the plan)
+
+Error: Saved plan is stale
+
+The given plan file can no longer be applied because the state was changed by
+another operation after the plan was created.
+[exit 1]
+
+## the office: only main.tf and the lock file (3 runs)
+run 1: init 5.7 s, apply 3.1 s
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+The Teashop is open
+run 2: init 7.2 s, apply 5.6 s
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+The Teashop is open
+run 3: init 11.7 s, apply 12.7 s
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+The Teashop is open
+
+## the same setup from a second folder without the state, while the container is there
+
+$ terraform apply      (yes)
+docker_image.nginx: Creation complete after 0s [id=sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726nginx:1.28]
+docker_container.shop: Creating...
+
+Error: Unable to create container: Error response from daemon: Conflict. The container name "/tea-shop" is already in use by container "1ffab20a10bbad63b15c254568ff8169b187526cf2473a150f84662a2c62880d". You have to remove (or rename) that container to be able to reuse that name.
+
+  with docker_container.shop,
+  on main.tf line 17, in resource "docker_container" "shop":
+  17: resource "docker_container" "shop" {
+
+Destroy complete! Resources: 2 destroyed.

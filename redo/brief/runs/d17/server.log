@@ -1,0 +1,44 @@
+## laptop
+$ python3 --version
+Python 3.14.7
+$ python3 -m unittest
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK
+$ python3 app.py
+Nailbox 0.9 on port 20179
+$ curl localhost:8000
+127.0.0.1 - - [27/Dec/2026 23:22:16] "GET / HTTP/1.1" 200 -
+Nailbox 0.9 is open. Time: 06:22 UTC
+## server
+$ grep PRETTY_NAME /etc/os-release
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+[exit 0]
+$ python3 --version
+Python 3.10.12
+[exit 0]
+$ python3 app.py
+Traceback (most recent call last):
+  File "/srv/nailbox/app.py", line 5, in <module>
+    from datetime import UTC, datetime
+ImportError: cannot import name 'UTC' from 'datetime' (/usr/lib/python3.10/datetime.py)
+[exit 1]
+$ python3 -c "from datetime import UTC"
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ImportError: cannot import name 'UTC' from 'datetime' (/usr/lib/python3.10/datetime.py)
+[exit 1]
+$ echo $?
+0
+[exit 0]
+$ python3 -c "from datetime import timezone; print(timezone.utc)"
+UTC
+[exit 0]
+## which packages of Ubuntu need its python3 (server image with common tools)
+$ apt-cache rdepends --no-recommends --no-suggests python3 | grep -E "^ +(ufw|cloud-init|software-properties-common|unattended-upgrades|ubuntu-server|landscape-common)$" | sort -u
+  cloud-init
+  software-properties-common
+  unattended-upgrades
+[exit 0]

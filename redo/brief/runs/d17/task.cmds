@@ -1,0 +1,14 @@
+## the task: the tests in two versions of Python
+docker run --rm -v "$PWD":/app -w /app python:3.10-slim python -m unittest
+docker run --rm -v "$PWD":/app -w /app python:3.14-slim python -m unittest
+## the change: timezone.utc is there since Python 3.2
+sed -i '' -e 's/from datetime import UTC, datetime/from datetime import datetime, timezone/' -e 's/now(UTC)/now(timezone.utc)/' -e 's/tzinfo=UTC/tzinfo=timezone.utc/' app.py test_app.py
+grep -n 'timezone' app.py test_app.py
+docker run --rm -v "$PWD":/app -w /app python:3.10-slim python -m unittest
+docker run --rm -v "$PWD":/app -w /app python:3.14-slim python -m unittest
+docker run -d --name nailbox -p 8000:8000 -v "$PWD":/app -w /app python:3.10-slim python app.py
+curl localhost:8000
+docker logs nailbox
+docker stop nailbox
+docker ps -a --filter name=nailbox
+docker rm nailbox

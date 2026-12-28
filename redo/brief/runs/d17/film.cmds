@@ -1,0 +1,54 @@
+## step 11: the Python of the server, on the laptop
+docker run --rm python:3.10-slim \
+    python -c "from datetime import UTC"
+echo $?
+## step 12: the Python of the laptop
+docker run --rm python:3.14-slim \
+    python -c "from datetime import UTC"
+docker run --rm python:3.14-slim \
+    python --version
+docker run --rm python:3.10-slim \
+    python --version
+## step 13: what is there after the run
+docker image ls python
+docker ps -a --filter name=web
+## step 14: the Linux machine of Docker Desktop
+uname -s
+docker run --rm python:3.14-slim uname -s
+## step 15: the web server
+docker run -d --name web \
+    -p 8080:80 nginx:1.28
+docker ps --filter name=web
+## step 17: a request and its line in the log
+curl localhost:8080
+docker logs web
+docker logs --tail 1 web
+## step 18: look into it
+docker exec web grep PRETTY /etc/os-release
+docker exec web nginx -v
+docker exec web ls /usr/share/nginx/html
+## step 19: stop
+docker stop web
+curl localhost:8080
+docker ps --filter name=web
+docker ps -a --filter name=web
+docker ps -a --filter name=web --format 'table {{.Names}}\t{{.Status}}'
+## step 20: start, remove
+docker start web
+curl -I localhost:8080
+docker logs --tail 3 web
+docker rm web
+docker rm -f web
+docker ps -a --filter name=web
+docker image ls nginx:1.28
+## step 24: the shop in a container
+docker run -d --name nailbox \
+    -p 8000:8000 \
+    -v "$PWD":/app -w /app \
+    python:3.14-slim python app.py
+curl localhost:8000
+docker logs nailbox
+docker exec nailbox python --version
+docker stop nailbox
+docker ps -a --filter name=nailbox --format 'table {{.Names}}\t{{.Status}}'
+docker rm nailbox

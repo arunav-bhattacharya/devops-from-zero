@@ -1,0 +1,66 @@
+
+## the task: the tests in two versions of Python
+$ docker run --rm -v "$PWD":/app -w /app python:3.10-slim python -m unittest
+E
+======================================================================
+ERROR: test_app (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_app
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/unittest/loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/local/lib/python3.10/unittest/loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "/app/test_app.py", line 2, in <module>
+    from datetime import UTC, datetime
+ImportError: cannot import name 'UTC' from 'datetime' (/usr/local/lib/python3.10/datetime.py)
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+[exit 1]
+$ docker run --rm -v "$PWD":/app -w /app python:3.14-slim python -m unittest
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+
+## the change: timezone.utc is there since Python 3.2
+$ sed -i '' -e 's/from datetime import UTC, datetime/from datetime import datetime, timezone/' -e 's/now(UTC)/now(timezone.utc)/' -e 's/tzinfo=UTC/tzinfo=timezone.utc/' app.py test_app.py
+
+$ grep -n 'timezone' app.py test_app.py
+app.py:5:from datetime import datetime, timezone
+app.py:21:        body = page(datetime.now(timezone.utc)).encode()
+test_app.py:2:from datetime import datetime, timezone
+test_app.py:10:        now = datetime(2026, 1, 10, 9, 5, tzinfo=timezone.utc)
+test_app.py:14:        self.assertIn("Nailbox 0.9", app.page(datetime.now(timezone.utc)))
+$ docker run --rm -v "$PWD":/app -w /app python:3.10-slim python -m unittest
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+$ docker run --rm -v "$PWD":/app -w /app python:3.14-slim python -m unittest
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+$ docker run -d --name nailbox -p 8000:8000 -v "$PWD":/app -w /app python:3.10-slim python app.py
+f2d616920be2672311ea9c97bffc522d0fc6afbe81de8a95fb7aa5001e94ec41
+$ curl localhost:8000
+Nailbox 0.9 is open. Time: 06:28 UTC
+$ docker logs nailbox
+Nailbox 0.9 on port 8000
+192.168.65.1 - - [28/Dec/2026 06:28:10] "GET / HTTP/1.1" 200 -
+$ docker stop nailbox
+nailbox
+$ docker ps -a --filter name=nailbox
+CONTAINER ID   IMAGE              COMMAND           CREATED        STATUS                              PORTS     NAMES
+f2d616920be2   python:3.10-slim   "python app.py"   1 second ago   Exited (0) Less than a second ago             nailbox
+$ docker rm nailbox
+nailbox
+

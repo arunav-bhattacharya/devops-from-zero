@@ -1,0 +1,646 @@
+## the script: two times docker run
+
+$ docker run -d --name tea-shop -p 8090:80 nginx:1.28
+127ae5defd24442d8ad677f0f943f9b97f8d1906128db9e516695cc04f2f71c5
+
+$ docker run -d --name tea-shop -p 8090:80 nginx:1.28
+docker: Error response from daemon: Conflict. The container name "/tea-shop" is already in use by container "127ae5defd24442d8ad677f0f943f9b97f8d1906128db9e516695cc04f2f71c5". You have to remove (or rename) that container to be able to reuse that name.
+
+Run 'docker run --help' for more information
+[exit 125]
+
+$ docker rm -f tea-shop
+tea-shop
+
+## init, fmt, validate
+
+$ terraform init
+Initializing the backend...
+
+Initializing provider plugins...
+- Finding kreuzwerker/docker versions matching "~> 4.7"...
+- Installing kreuzwerker/docker v4.7.0...
+- Installed kreuzwerker/docker v4.7.0 (self-signed, key ID 0DCE698927DAF8EC)
+Partner and community providers are signed by their developers.
+If you'd like to know more about provider signing, you can read about it here:
+https://developer.hashicorp.com/terraform/cli/plugins/signing
+
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+
+$ ls -A
+.terraform
+.terraform.lock.hcl
+main.tf
+
+$ terraform fmt      (one space was wrong)
+main.tf
+
+$ terraform validate
+Success! The configuration is valid.
+
+
+## plan, apply
+
+$ terraform plan
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # docker_container.shop will be created
+  + resource "docker_container" "shop" {
+      + attach                                      = false
+      + bridge                                      = (known after apply)
+      + command                                     = (known after apply)
+      + container_logs                              = (known after apply)
+      + container_read_refresh_timeout_milliseconds = 15000
+      + entrypoint                                  = (known after apply)
+      + env                                         = (known after apply)
+      + exit_code                                   = (known after apply)
+      + hostname                                    = (known after apply)
+      + id                                          = (known after apply)
+      + image                                       = (known after apply)
+      + init                                        = (known after apply)
+      + ipc_mode                                    = (known after apply)
+      + log_driver                                  = (known after apply)
+      + logs                                        = false
+      + memory_reservation                          = 0
+      + must_run                                    = true
+      + name                                        = "tea-shop"
+      + network_data                                = (known after apply)
+      + network_mode                                = "bridge"
+      + platform                                    = (known after apply)
+      + read_only                                   = false
+      + remove_volumes                              = true
+      + restart                                     = "no"
+      + rm                                          = false
+      + runtime                                     = (known after apply)
+      + security_opts                               = (known after apply)
+      + shm_size                                    = (known after apply)
+      + start                                       = true
+      + stdin_open                                  = false
+      + stop_signal                                 = (known after apply)
+      + stop_timeout                                = (known after apply)
+      + tty                                         = false
+      + wait                                        = false
+      + wait_timeout                                = 60
+
+      + healthcheck (known after apply)
+
+      + labels (known after apply)
+
+      + ports {
+          + external = 8090
+          + internal = 80
+          + ip       = "0.0.0.0"
+          + protocol = "tcp"
+        }
+
+      + upload {
+          + content        = <<-EOT
+                The Teashop is open
+            EOT
+          + executable     = false
+          + file           = "/usr/share/nginx/html/index.html"
+            # (6 unchanged attributes hidden)
+        }
+    }
+
+  # docker_image.nginx will be created
+  + resource "docker_image" "nginx" {
+      + id           = (known after apply)
+      + image_id     = (known after apply)
+      + keep_locally = true
+      + name         = "nginx:1.28"
+      + repo_digest  = (known after apply)
+    }
+
+Plan: 2 to add, 0 to change, 0 to destroy.
+
+─────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.
+
+$ docker ps
+CONTAINER ID   NAMES     STATUS
+
+$ terraform apply      (yes)
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # docker_container.shop will be created
+  + resource "docker_container" "shop" {
+      + attach                                      = false
+      + bridge                                      = (known after apply)
+      + command                                     = (known after apply)
+      + container_logs                              = (known after apply)
+      + container_read_refresh_timeout_milliseconds = 15000
+      + entrypoint                                  = (known after apply)
+      + env                                         = (known after apply)
+      + exit_code                                   = (known after apply)
+      + hostname                                    = (known after apply)
+      + id                                          = (known after apply)
+      + image                                       = (known after apply)
+      + init                                        = (known after apply)
+      + ipc_mode                                    = (known after apply)
+      + log_driver                                  = (known after apply)
+      + logs                                        = false
+      + memory_reservation                          = 0
+      + must_run                                    = true
+      + name                                        = "tea-shop"
+      + network_data                                = (known after apply)
+      + network_mode                                = "bridge"
+      + platform                                    = (known after apply)
+      + read_only                                   = false
+      + remove_volumes                              = true
+      + restart                                     = "no"
+      + rm                                          = false
+      + runtime                                     = (known after apply)
+      + security_opts                               = (known after apply)
+      + shm_size                                    = (known after apply)
+      + start                                       = true
+      + stdin_open                                  = false
+      + stop_signal                                 = (known after apply)
+      + stop_timeout                                = (known after apply)
+      + tty                                         = false
+      + wait                                        = false
+      + wait_timeout                                = 60
+
+      + healthcheck (known after apply)
+
+      + labels (known after apply)
+
+      + ports {
+          + external = 8090
+          + internal = 80
+          + ip       = "0.0.0.0"
+          + protocol = "tcp"
+        }
+
+      + upload {
+          + content        = <<-EOT
+                The Teashop is open
+            EOT
+          + executable     = false
+          + file           = "/usr/share/nginx/html/index.html"
+            # (6 unchanged attributes hidden)
+        }
+    }
+
+  # docker_image.nginx will be created
+  + resource "docker_image" "nginx" {
+      + id           = (known after apply)
+      + image_id     = (known after apply)
+      + keep_locally = true
+      + name         = "nginx:1.28"
+      + repo_digest  = (known after apply)
+    }
+
+Plan: 2 to add, 0 to change, 0 to destroy.
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: 
+docker_image.nginx: Creating...
+docker_image.nginx: Creation complete after 0s [id=sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726nginx:1.28]
+docker_container.shop: Creating...
+docker_container.shop: Creation complete after 1s [id=2b9a62a620498a2adcbc5c09f8f23e5a3d8cba48bce99cc425d45995c118fed5]
+
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+
+$ curl localhost:8090
+The Teashop is open
+
+## the state
+
+$ ls -A
+.terraform
+.terraform.lock.hcl
+main.tf
+terraform.tfstate
+
+$ terraform state list
+docker_container.shop
+docker_image.nginx
+
+$ docker ps --no-trunc
+CONTAINER ID                                                       NAMES
+2b9a62a620498a2adcbc5c09f8f23e5a3d8cba48bce99cc425d45995c118fed5   tea-shop
+
+$ jq (name and id in terraform.tfstate)
+docker_container.shop 2b9a62a620498a2adcbc5c09f8f23e5a3d8cba48bce99cc425d45995c118fed5
+docker_image.nginx sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726nginx:1.28
+
+## the same command again
+
+$ terraform apply
+docker_image.nginx: Refreshing state... [id=sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726nginx:1.28]
+docker_container.shop: Refreshing state... [id=2b9a62a620498a2adcbc5c09f8f23e5a3d8cba48bce99cc425d45995c118fed5]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+
+## small change: restart
+resource "docker_container" "shop" {
+  name    = "tea-shop"
+  image   = docker_image.nginx.image_id
+  restart = "unless-stopped"
+
+  ports {
+    internal = 80
+    external = 8090
+  }
+
+  upload {
+    file    = "/usr/share/nginx/html/index.html"
+    content = "The Teashop is open\n"
+  }
+}
+
+$ terraform apply      (yes)
+docker_image.nginx: Refreshing state... [id=sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726nginx:1.28]
+docker_container.shop: Refreshing state... [id=2b9a62a620498a2adcbc5c09f8f23e5a3d8cba48bce99cc425d45995c118fed5]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # docker_container.shop will be updated in-place
+  ~ resource "docker_container" "shop" {
+        id                                          = "2b9a62a620498a2adcbc5c09f8f23e5a3d8cba48bce99cc425d45995c118fed5"
+        name                                        = "tea-shop"
+      ~ restart                                     = "no" -> "unless-stopped"
+        # (50 unchanged attributes hidden)
+
+        # (2 unchanged blocks hidden)
+    }
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: 
+docker_container.shop: Modifying... [id=2b9a62a620498a2adcbc5c09f8f23e5a3d8cba48bce99cc425d45995c118fed5]
+docker_container.shop: Modifications complete after 0s [id=2b9a62a620498a2adcbc5c09f8f23e5a3d8cba48bce99cc425d45995c118fed5]
+
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+
+$ docker ps
+CONTAINER ID                                                       NAMES              STATUS         PORTS
+2b9a62a620498a2adcbc5c09f8f23e5a3d8cba48bce99cc425d45995c118fed5   tea-shop   Up 9 seconds   0.0.0.0:8090->80/tcp
+
+## large change: the port
+
+$ terraform apply      (yes)
+docker_image.nginx: Refreshing state... [id=sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726nginx:1.28]
+docker_container.shop: Refreshing state... [id=2b9a62a620498a2adcbc5c09f8f23e5a3d8cba48bce99cc425d45995c118fed5]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+-/+ destroy and then create replacement
+
+Terraform will perform the following actions:
+
+  # docker_container.shop must be replaced
+-/+ resource "docker_container" "shop" {
+      + bridge                                      = (known after apply)
+      ~ command                                     = [
+          - "nginx",
+          - "-g",
+          - "daemon off;",
+        ] -> (known after apply)
+      + container_logs                              = (known after apply)
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      ~ entrypoint                                  = [
+          - "/docker-entrypoint.sh",
+        ] -> (known after apply)
+      ~ env                                         = [] -> (known after apply)
+      + exit_code                                   = (known after apply)
+      - group_add                                   = [] -> null
+      ~ hostname                                    = "2b9a62a62049" -> (known after apply)
+      ~ id                                          = "2b9a62a620498a2adcbc5c09f8f23e5a3d8cba48bce99cc425d45995c118fed5" -> (known after apply)
+      ~ init                                        = false -> (known after apply)
+      ~ ipc_mode                                    = "private" -> (known after apply)
+      ~ log_driver                                  = "json-file" -> (known after apply)
+      - log_opts                                    = {} -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 0 -> null
+      - memory_swap                                 = 0 -> null
+        name                                        = "tea-shop"
+      ~ network_data                                = [
+          - {
+              - gateway                   = "172.17.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.17.0.3"
+              - ip_prefix_length          = 16
+              - mac_address               = "22:06:b2:3f:ac:bf"
+              - network_name              = "bridge"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> (known after apply)
+      ~ platform                                    = "linux" -> (known after apply)
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      ~ runtime                                     = "runc" -> (known after apply)
+      ~ security_opts                               = [] -> (known after apply)
+      ~ shm_size                                    = 64 -> (known after apply)
+      ~ stop_signal                                 = "SIGQUIT" -> (known after apply)
+      ~ stop_timeout                                = 1 -> (known after apply)
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+        # (21 unchanged attributes hidden)
+
+      ~ healthcheck (known after apply)
+
+      ~ labels (known after apply)
+
+      ~ ports {
+          ~ external = 8090 -> 8091 # forces replacement
+            # (3 unchanged attributes hidden)
+        }
+
+        # (1 unchanged block hidden)
+    }
+
+Plan: 1 to add, 0 to change, 1 to destroy.
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: 
+docker_container.shop: Destroying... [id=2b9a62a620498a2adcbc5c09f8f23e5a3d8cba48bce99cc425d45995c118fed5]
+docker_container.shop: Destruction complete after 1s
+docker_container.shop: Creating...
+docker_container.shop: Creation complete after 0s [id=96df932c2aae1349ac5beec6a72ad712b47c14b62ab1a46ec0373f09e00e8b58]
+
+Apply complete! Resources: 1 added, 0 changed, 1 destroyed.
+
+$ docker ps
+CONTAINER ID                                                       NAMES              STATUS                  PORTS
+96df932c2aae1349ac5beec6a72ad712b47c14b62ab1a46ec0373f09e00e8b58   tea-shop   Up Less than a second   0.0.0.0:8091->80/tcp
+
+$ curl localhost:8091
+The Teashop is open
+
+## the server is gone
+
+$ docker rm -f tea-shop
+tea-shop
+
+$ curl localhost:8091
+curl: (7) Failed to connect to localhost port 8091 after 0 ms: Couldn't connect to server
+[exit 7]
+
+$ terraform apply      (yes)
+docker_image.nginx: Refreshing state... [id=sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726nginx:1.28]
+docker_container.shop: Refreshing state... [id=96df932c2aae1349ac5beec6a72ad712b47c14b62ab1a46ec0373f09e00e8b58]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # docker_container.shop will be created
+  + resource "docker_container" "shop" {
+      + attach                                      = false
+      + bridge                                      = (known after apply)
+      + command                                     = (known after apply)
+      + container_logs                              = (known after apply)
+      + container_read_refresh_timeout_milliseconds = 15000
+      + entrypoint                                  = (known after apply)
+      + env                                         = (known after apply)
+      + exit_code                                   = (known after apply)
+      + hostname                                    = (known after apply)
+      + id                                          = (known after apply)
+      + image                                       = "sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726"
+      + init                                        = (known after apply)
+      + ipc_mode                                    = (known after apply)
+      + log_driver                                  = (known after apply)
+      + logs                                        = false
+      + memory_reservation                          = 0
+      + must_run                                    = true
+      + name                                        = "tea-shop"
+      + network_data                                = (known after apply)
+      + network_mode                                = "bridge"
+      + platform                                    = (known after apply)
+      + read_only                                   = false
+      + remove_volumes                              = true
+      + restart                                     = "unless-stopped"
+      + rm                                          = false
+      + runtime                                     = (known after apply)
+      + security_opts                               = (known after apply)
+      + shm_size                                    = (known after apply)
+      + start                                       = true
+      + stdin_open                                  = false
+      + stop_signal                                 = (known after apply)
+      + stop_timeout                                = (known after apply)
+      + tty                                         = false
+      + wait                                        = false
+      + wait_timeout                                = 60
+
+      + healthcheck (known after apply)
+
+      + labels (known after apply)
+
+      + ports {
+          + external = 8091
+          + internal = 80
+          + ip       = "0.0.0.0"
+          + protocol = "tcp"
+        }
+
+      + upload {
+          + content        = <<-EOT
+                The Teashop is open
+            EOT
+          + executable     = false
+          + file           = "/usr/share/nginx/html/index.html"
+            # (6 unchanged attributes hidden)
+        }
+    }
+
+Plan: 1 to add, 0 to change, 0 to destroy.
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: 
+docker_container.shop: Creating...
+docker_container.shop: Creation complete after 1s [id=4762960a38164ab63ef3b5d5b7bb62024c8b9bc33b06a4681d501a2b0904bbae]
+
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+
+$ curl localhost:8091
+The Teashop is open
+
+## destroy, with one more container that was started by hand
+
+$ terraform destroy      (yes)
+docker_image.nginx: Refreshing state... [id=sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726nginx:1.28]
+docker_container.shop: Refreshing state... [id=4762960a38164ab63ef3b5d5b7bb62024c8b9bc33b06a4681d501a2b0904bbae]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  - destroy
+
+Terraform will perform the following actions:
+
+  # docker_container.shop will be destroyed
+  - resource "docker_container" "shop" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "nginx",
+          - "-g",
+          - "daemon off;",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "/docker-entrypoint.sh",
+        ] -> null
+      - env                                         = [] -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "4762960a3816" -> null
+      - id                                          = "4762960a38164ab63ef3b5d5b7bb62024c8b9bc33b06a4681d501a2b0904bbae" -> null
+      - image                                       = "sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {} -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 0 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 0 -> null
+      - must_run                                    = true -> null
+      - name                                        = "tea-shop" -> null
+      - network_data                                = [
+          - {
+              - gateway                   = "172.17.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.17.0.4"
+              - ip_prefix_length          = 16
+              - mac_address               = "02:3f:b4:6c:fd:34"
+              - network_name              = "bridge"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "unless-stopped" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_signal                                 = "SIGQUIT" -> null
+      - stop_timeout                                = 1 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 60 -> null
+        # (6 unchanged attributes hidden)
+
+      - ports {
+          - external = 8091 -> null
+          - internal = 80 -> null
+          - ip       = "0.0.0.0" -> null
+          - protocol = "tcp" -> null
+        }
+
+      - upload {
+          - content        = <<-EOT
+                The Teashop is open
+            EOT -> null
+          - executable     = false -> null
+          - file           = "/usr/share/nginx/html/index.html" -> null
+            # (6 unchanged attributes hidden)
+        }
+    }
+
+  # docker_image.nginx will be destroyed
+  - resource "docker_image" "nginx" {
+      - id           = "sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726nginx:1.28" -> null
+      - image_id     = "sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726" -> null
+      - keep_locally = true -> null
+      - name         = "nginx:1.28" -> null
+      - repo_digest  = "nginx@sha256:146adea4768b83c607d0bdfa4188464e3da6e0a3ad4475db1d1d8f64f27c29cc" -> null
+    }
+
+Plan: 0 to add, 0 to change, 2 to destroy.
+
+Do you really want to destroy all resources?
+  Terraform will destroy all your managed infrastructure, as shown above.
+  There is no undo. Only 'yes' will be accepted to confirm.
+
+  Enter a value: 
+docker_container.shop: Destroying... [id=4762960a38164ab63ef3b5d5b7bb62024c8b9bc33b06a4681d501a2b0904bbae]
+docker_container.shop: Destruction complete after 1s
+docker_image.nginx: Destroying... [id=sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726nginx:1.28]
+docker_image.nginx: Destruction complete after 0s
+
+Destroy complete! Resources: 2 destroyed.
+
+$ docker ps -a
+NAMES             STATUS
+by-hand   Up 9 seconds
+
+$ cat terraform.tfstate
+{
+  "version": 4,
+  "terraform_version": "1.17.3",
+  "serial": 14,
+  "lineage": "c053347a-6d75-6fd6-e7ea-2142dd0bd6f0",
+  "outputs": {},
+  "resources": [],
+  "check_results": null
+}

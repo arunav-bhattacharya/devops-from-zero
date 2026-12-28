@@ -1,0 +1,64 @@
+## the process of a container: its own list, its own number
+docker run -d --name web -p 8080:80 nginx:1.28
+docker exec web cat /proc/1/comm
+docker top web
+docker exec web hostname
+docker exec web uname -r
+docker run --rm python:3.14-slim uname -r
+## a container sees only its own files
+docker run --rm python:3.14-slim ls /
+docker run --rm python:3.14-slim ls /app
+docker run --rm python:3.14-slim git --version
+docker run --rm -v "$PWD":/app -w /app python:3.14-slim ls
+docker run --rm -v "$PWD":/app -w /app python:3.14-slim python -m unittest
+docker run --rm -v "$PWD":/app -w /app python:3.10-slim python app.py
+## two containers at port 80, one port of the laptop
+docker run -d --name second -p 8080:80 nginx:1.28
+docker ps -a --filter name=second --format 'table {{.Names}}\t{{.Status}}'
+docker rm second
+docker run -d --name second -p 8081:80 nginx:1.28
+curl -sI localhost:8081
+docker port second
+docker inspect second --format '{{.State.Pid}} {{.State.ExitCode}}'
+## the same name two times
+docker run -d --name web nginx:1.28
+## a port that nobody opened
+docker run -d --name closed nginx:1.28
+docker port closed
+docker rm -f second closed
+## private to this computer
+docker rm -f web
+docker run -d --name web -p 127.0.0.1:8080:80 nginx:1.28
+docker port web
+docker rm -f web
+## exit codes
+docker run --name job python:3.14-slim python -c "print('done')"
+docker ps -a --filter name=job --format 'table {{.Names}}\t{{.Status}}'
+docker rm job
+docker run --name job python:3.10-slim python -c "from datetime import UTC"
+docker ps -a --filter name=job --format 'table {{.Names}}\t{{.Status}}'
+docker logs job
+docker rm job
+docker run --rm python:3.14-slim pyton
+docker run --rm python:3.14-slim /etc
+docker run --rm python:3.14-slm python
+docker run -d --name job python:3.14-slim sleep 300
+docker stop job
+docker ps -a --filter name=job --format 'table {{.Names}}\t{{.Status}}'
+docker rm job
+docker run -d --name job python:3.14-slim sleep 300
+docker kill job
+docker ps -a --filter name=job --format 'table {{.Names}}\t{{.Status}}'
+docker rm job
+## a container with no work ends at once
+docker run -d --name job python:3.14-slim
+docker ps -a --filter name=job --format 'table {{.Names}}\t{{.Status}}'
+docker rm job
+docker inspect python:3.14-slim --format '{{json .Config.Cmd}}'
+docker inspect nginx:1.28 --format '{{json .Config.Cmd}} {{.Config.StopSignal}} {{json .Config.ExposedPorts}}'
+## --rm leaves nothing
+docker run --rm --name once python:3.14-slim python -c "print('done')"
+docker ps -a --filter name=once
+## another program that is not on the laptop
+docker run --rm python:3.13-slim python -c "import sys; print(sys.version)"
+docker version --format '{{.Client.Os}} {{.Server.Os}}/{{.Server.Arch}}'
