@@ -6,12 +6,29 @@ In the order of the course. This file is made by `redo/tools/concepts.py`; `conc
 |---|---|---|
 | DevOps | d01 | A way of work in which one team builds the software and also runs it. |
 | Production | d01 | The live system that the customers use. |
-| Release | d01 | A set of changes that goes to the customers together. |
+| Build | d01 | The work that makes one program from the text of the code. A computer can start the program. |
+| Release | d01 | A set of changes that goes to the customers together. To release is a decision of people. |
 | Pipeline | d01 | Fixed steps that a machine does in the same order for each change. |
 | Continuous integration (CI) | d01 | Each person adds small changes to the shared code each day, and a machine builds and tests each one. |
 | Continuous delivery (CD) | d01 | Each change that passes is ready for the customers at any time. |
-| Deployment | d01 | The step that puts a new version into production. |
-| Change lead time | d01 | The time from the saved change until it is live. It is one of the five DORA numbers. |
+| Deployment | d01 | The work of the machine that puts a new version into production. |
+| Concept | d01 | built up in step Step |
+| Queue before a step, work against wait | d01 | built up in step 1, 2 |
+| Operations team | d01 | built up in step 2 |
+| Release (the set of changes) | d01 | built up in step 6 |
+| Code as text, program, build | d01 | built up in step 9 |
+| Shared code, continuous integration, pull request | d01 | built up in step 10 |
+| Test | d01 | built up in step 11 |
+| Package of the shop, version number, continuous delivery and deployment | d01 | built up in step 12 |
+| Deployment, rollback | d01 | built up in step 13 |
+| To release (a decision) against to deploy (the work), a switch in the code | d01 | built up in step 14 |
+| Graph page of the shop, observability | d01 | built up in step 15 |
+| Feedback, the loop | d01 | built up in step 16 |
+| Deployment frequency | d01 | built up in step 17 |
+| Lead time, median | d01 | built up in step 18 |
+| Change fail rate, recovery time | d01 | built up in step 19 |
+| Rework rate, DORA (DevOps Research and Assessment) | d01 | built up in step 20 |
+| Platform, script | d01 | built up in step 23 |
 | Terminal | d02 | The window in which you type. It shows text. |
 | Shell | d02 | The program in the terminal. It reads your line, finds the tool and starts it. |
 | PATH | d02 | The list of folders in which the shell looks for a tool, in this order. |
@@ -20,12 +37,37 @@ In the order of the course. This file is made by `redo/tools/concepts.py`; `conc
 | Virtual environment | d02 | A folder with the Python packages of one project. |
 | Repository | d02 | A folder with a history. Git keeps this history. |
 | Remote | d02 | The saved address of a second copy of a repository, for example on GitHub. Its usual name is `origin`. |
+| GitHub | d02 | built up in step 2 |
+| Full path of a file | d02 | built up in step 2 |
+| Shell, Z shell | d02 | built up in step 5 |
+| Copy of the list for each window | d02 | built up in step 8 |
+| eval, brackets that run first | d02 | built up in step 9 |
+| Package manager, Homebrew | d02 | built up in step 11 |
+| Link in the file system | d02 | built up in step 11 |
+| Server | d02 | built up in step 12 |
+| Version check | d02 | built up in step 12 |
+| Database | d02 | built up in step 13 |
+| What an installation leaves | d02 | built up in step 13 |
+| Container, Docker | d02 | built up in step 14 |
+| System of a computer: macOS, Linux | d02 | built up in step 15 |
+| Engine of Docker | d02 | built up in step 15, 16 |
+| Python package | d02 | built up in step 17 |
+| Port, localhost, 127.0.0.1 | d02 | built up in step 20 |
+| Repository, commit | d02 | built up in step 21 |
+| Remote, push, --public, the dot | d02 | built up in step 22 |
 | Argument | d03 | A piece of the line after the command. The program gets it as text. |
 | Option | d03 | An argument that begins with a dash and changes how the program works. |
 | Working directory | d03 | The folder where you stand. Short paths begin here. |
 | Hidden file | d03 | A file whose name begins with a dot. `ls` and the star leave it out. |
 | Wildcard | d03 | A sign such as `*` or `?`. The shell writes the names that fit in its place. |
-| Log | d04 | A text file where a program writes one line for each event. |
+| Log | d03 | built up in step 1 |
+| Backup | d03 | built up in step 1, 19 |
+| Command `rm`, the star | d03 | built up in step 1, 2; built up in 8 and 14 |
+| SSH, Secure Shell | d03 | built up in step 6 |
+| Prompt | d03 | built up in step 6 |
+| Folder tree, path | d03 | built up in step 11 |
+| Working directory, `pwd`, `cd`, `ls` | d03 | built up in step 12 |
+| Full and short path | d03 | built up in step 13 |
 | Log level | d04 | A word in the line that says how serious the event is for the program, for example INFO or WARN. |
 | grep | d04 | A tool that prints each line with your text. |
 | Pattern | d04 | The text or the shape that you search for. |
@@ -33,6 +75,17 @@ In the order of the course. This file is made by `redo/tools/concepts.py`; `conc
 | Context | d04 | The lines before and after a result. |
 | find | d04 | A tool that looks through folders and shows the files that fit, by name, age or size. |
 | Log rotation | d04 | The log gets a new name when it is old or large, and an empty file starts. |
+| Payment service | d04 | built up in step 1 |
+| On call | d04 | built up in step 2 |
+| Health check | d04 | built up in step 5, 17 |
+| Log level: INFO, WARN, ERROR | d04 | built up in step 6, 17 |
+| `find` | d04 | built up in step 7 |
+| `wc`, `cat` | d04 | built up in step 8 |
+| `less` | d04 | built up in step 9 |
+| `grep`, pattern | d04 | built up in step 10 |
+| Regular expression, `[0-9]`, `+` | d04 | built up in step 14 |
+| Key with an end date | d04 | built up in step 16 |
+| `tail -f` | d04 | built up in step 19 |
 | Output | d05 | The result that a program writes. It goes to the screen, if you give it no other place. |
 | Pipe | d05 | The sign `/`. It gives the output of one tool to the next one. |
 | Filter | d05 | A tool that reads lines and writes lines, for example `sort`. |
@@ -50,12 +103,24 @@ In the order of the course. This file is made by `redo/tools/concepts.py`; `conc
 | Service | d06 | A program that the server starts. A file says what runs, and with which user. |
 | systemd | d06 | The first process on most Linux servers. It starts the services and keeps their log. |
 | Environment variable | d07 | A setting with a name and a value. A program gets a copy from the program that starts it. |
-| Script | d07 | A text file with commands. Its first line names the program that reads it. |
 | cron | d07 | A program that starts jobs at fixed times. The timetable of a user is the crontab. |
 | Exit code | d07 | The number that a program gives back at its end. 0 is good, and each other number is an error. |
 | Strict mode | d07 | The line `set -euo pipefail`. A Bash script then stops at an error. |
+| Signature | d07 | A number that the private part of a key calculates from a text. The public part checks that the two fit. |
 | SSH key | d07 | Two files that belong together: the private part signs, and the public part checks. |
-| Restore | d07 | To read a backup and make a database from it again. |
+| Table, row | d07 | built up in step 3 |
+| Column, `SELECT`, `FROM`, `WHERE` | d07 | built up in step - |
+| SQL | d07 | built up in step 24 |
+| Byte, megabyte, gigabyte | d07 | built up in step 4 |
+| Script | d07 | built up in step 5 |
+| Environment variable, `env` | d07 | built up in step 9 |
+| Strict mode (`-e`, `-u`, `pipefail`) | d07 | built up in step 15, 16 |
+| Output, error output, number two | d07 | built up in step 19 |
+| SSH, SSH key | d07 | built up in step 20 |
+| Passphrase | d07 | built up in step 20 |
+| Private and public part | d07 | built up in step 20, 21 |
+| SFTP, SCP | d07 | built up in step 23 |
+| Restore | d07 | built up in step 24 |
 | Working folder | d08 | The files that you open and change. The documentation says "working tree". |
 | Staging area | d08 | The place where you prepare the next commit with `git add`. Its other name is "index". |
 | Commit | d08 | The full state of all its files at one moment, with an id, a parent, a name, a time and a message. |
@@ -69,22 +134,42 @@ In the order of the course. This file is made by `redo/tools/concepts.py`; `conc
 | Fast-forward | d09 | A merge that only moves the name of the branch forward, and makes no commit. |
 | Rebase | d09 | Write your commits again on top of a different commit. They get new numbers. |
 | Lease | d09 | The condition of a push with force: only if the branch at origin is as your last fetch saw it. |
-| Server | d10 | A computer that waits for questions and answers them. The program that does this has the same name. |
+| Network | d10 | A group of computers that are joined by cable or by radio. A router passes a message on to the next network. |
 | IP address | d10 | The number of a machine on a network, for example 203.0.113.80. |
-| DNS | d10 | The address book of the internet. It gives you an address for a name. |
-| Record | d10 | One line at the name server: a name, a time to live, a type and the answer. |
+| DNS | d10 | The address book of the internet. One line in it, a record, gives the address for a name. |
 | Resolver | d10 | A helper in your network. It asks the name servers for you, and keeps the answers. |
 | Cache | d10 | A store of answers, so that nobody must ask again. |
 | Time to live | d10 | The number of seconds that a resolver can keep an answer. Its short name is TTL. |
 | Port | d10 | A number from 0 to 65535 that leads to one program on a machine. |
-| HTTP | d11 | The rules for the messages between a browser and a web server. The messages are text. |
-| Status code | d11 | The number at the start of each answer, such as 200 or 502. |
+| Connection | d10 | An agreement between two programs: one asks if the other one listens, and it says yes. Data goes only after this. |
+| Network, router, internet | d10 | built up in step 6 |
+| IP address, its four parts, the part that a network shares | d10 | built up in step 7 |
+| Record, name server, dig | d10 | built up in step 9 |
+| Resolver, cache | d10 | built up in step 10 |
+| Connection, TCP | d10 | built up in step 15 |
+| nc, an open port | d10 | built up in step 16 |
+| Refused, timeout, firewall | d10 | built up in step 17 |
+| nginx passes a request on (`proxy_pass`) | d10 | built up in step 20 |
+| HTTP | d11 | The rules for the messages between a browser and a web server. The messages are text, and each answer begins with a status code, such as 200 or 502. |
+| Encrypt | d11 | To change a text with a secret number, so that only a person who knows the number can read it. |
 | TLS | d11 | The rules for an encrypted connection that also proves the name of the server. HTTP with TLS is HTTPS. |
 | Certificate | d11 | A small signed file with a name, two dates and a public key. |
-| Private key | d11 | The secret partner of the public key. It stays on the server. |
+| Private key | d11 | The secret partner of the public key. It stays on the server, and only it can make the signature that proves the server. |
 | Certificate authority | d11 | An office that checks who controls a name and then signs the certificate. |
 | Reverse proxy | d11 | A server in front of your apps. It takes each request and gives it to one of them. |
 | Load balancer | d11 | A server that shares the requests between copies of an app. |
+| HTTP, host, status code | d11 | built up in step 5 |
+| To encrypt, a secret number | d11 | built up in step 6 |
+| One secret for two computers | d11 | built up in step 7 |
+| TLS, HTTPS | d11 | built up in step 8 |
+| Certificate, public and private key | d11 | built up in step 9 |
+| The proof with the private key | d11 | built up in step 10 |
+| Pipe, error output, `/dev/null` | d11 | built up in step 12 |
+| Disk and memory | d11 | built up in step 14 |
+| Reload, worker | d11 | built up in step 15 |
+| Renewal, and why the time is short | d11 | built up in step 16 |
+| 502 | d11 | built up in step 19 |
+| Load balancer, upstream, zone | d11 | built up in step 20 |
 | Region | d12 | A part of the world where a provider has data centres, for example Frankfurt. |
 | Zone | d12 | One or more data centres in a region, with their own power and their own cables. The full name in AWS is Availability Zone. |
 | VPC | d12 | Your private network in the cloud, with a block of addresses that you choose. |
@@ -101,6 +186,20 @@ In the order of the course. This file is made by `redo/tools/concepts.py`; `conc
 | Signed link | d13 | An address with an end time and a signature. It opens one file, for each person who has it. |
 | Role | d13 | A name with rights, and with no password and no stored key. Who takes it gets short keys. |
 | Trust policy | d13 | The part of a role that says who may take it. |
+| Access key: ID and secret | d13 | built up in step 2 |
+| Signature with a shared secret (a number from request and secret, calculated two times) | d13 | built up in step 2 |
+| Root user of an account | d13 | built up in step 6 |
+| Second proof, MFA | d13 | built up in step 7 |
+| Budget and its delay | d13 | built up in step 8 |
+| Command line of AWS, aws login, profile | d13 | built up in step 10 |
+| STS | d13 | built up in step 11 |
+| ARN | d13 | built up in step 11 |
+| Short keys | d13 | built up in step 10, 12 |
+| Bucket, S3 | d13 | built up in step 13 |
+| Why the name of a bucket exists one time (it is a part of a web address) | d13 | built up in step 13 |
+| Versions of a file | d13 | built up in step 14, 20 |
+| Policy: allow, action, thing | d13 | built up in step 16 |
+| Role, trust policy | d13 | built up in step 17, 18 |
 | Instance | d14 | A rented server in AWS. You pay for each second that it runs. |
 | AMI | d14 | Amazon Machine Image: a finished disk with a system on it. A new server starts with a copy. |
 | SSM agent | d14 | A small program on the server. It calls AWS from the inside, and keeps the connection open. |
@@ -108,33 +207,75 @@ In the order of the course. This file is made by `redo/tools/concepts.py`; `conc
 | User data | d14 | A script that a new server runs one time, on its first start, as root. |
 | Instance role | d14 | The rights of a server. Programs on it get short keys, and no key is on the disk. |
 | Alarm | d14 | A rule about one number. When the number is too high, for example for ten minutes, it sends a message. |
+| Instance: a rented server | d14 | built up in step 6 |
+| Processor | d14 | built up in step 6, then 18 |
+| Image of a server, AMI | d14 | built up in step 7 |
+| 0.0.0.0/0 | d14 | built up in step 8 |
+| Agent, Session Manager | d14 | built up in step 9 |
+| User data: the script of the first start | d14 | built up in step 11 |
+| Dry run | d14 | built up in step 12 |
+| Port forwarding | d14 | built up in step 17 |
+| Alarm: a rule with a limit and a time | d14 | built up in step 18, 19 |
+| Stop and terminate | d14 | built up in step 21 |
 | Exception | d15 | An error in Python, with a name. It stops the script when no line catches it. |
 | Traceback | d15 | The text that Python writes for an exception: the lines that led to it, and its name. |
 | Standard output | d15 | The way out for the result of a program. A pipe and the sign `>` take this one. |
 | Standard error | d15 | The way out for messages to people. It does not go through a pipe. |
+| try, except, pass | d15 | built up in step 4 |
+| Exit codes 0, 1, 2 with a meaning of their own | d15 | built up in step 9 |
+| Argument, option, argparse | d15 | built up in step 12 |
+| Limit, percent of failed requests | d15 | built up in step 14 |
+| JSON, jq | d15 | built up in step 16 |
 | API | d16 | The door of a service for programs. A program sends a request to an address and gets data. |
+| Status code | d16 | A number in each answer that says how the request went, for example 200, 404 or 502. |
 | Page | d16 | One piece of a long list. Each page needs a request of its own. |
 | Header | d16 | A line with a name and a value on a request or on an answer. It stands beside the data. |
 | Token | d16 | A secret text that says who the program is. It works like a key. |
 | Time limit | d16 | The longest time that a program waits for an answer. In code, its name is `timeout`. |
 | Retry | d16 | A new try after a failure that can go away, with a wait before it. |
 | Mock | d16 | A stand-in for a real service in a test. It gives answers that you wrote before. |
+| Library | d16 | built up in step 2 |
+| API, with its long form | d16 | built up in step 5 |
+| Interface: a place where two sides meet | d16 | built up in step 5 |
+| Page of a list | d16 | built up in step 7 |
+| Header and body | d16 | built up in step 9 |
+| Loop: while | d16 | built up in step 12 |
+| Retry, a wait that grows | d16 | built up in step 16 |
+| 429, a limit for requests | d16 | built up in step 17 |
+| Test, mock (stand-in) | d16 | built up in step 18 |
+| Paginator | d16 | built up in step 21 |
 | Image | d17 | A packed copy of all files that a program needs. It does not change. |
 | Tag | d17 | The part of the image name after the colon, for example 3.14-slim. |
 | Registry | d17 | A store for images. If the image name shows no registry, Docker asks Docker Hub. |
 | Docker Engine | d17 | The program in the background that gets images and starts containers. |
 | Kernel | d17 | The core of an operating system. It starts processes and gives them memory. |
 | Exit code of a container | d17 | The number that its first program gives back at its end. 0 means good. |
+| A process must ask the kernel for each file and each connection | d17 | built up in step 8 |
+| Wall around a process: a rule in the kernel that says what it can see | d17 | built up in step 8 |
+| Image of a container | d17 | built up in step 10 |
+| docker run, --rm | d17 | built up in step 11 |
+| Virtual machine: a program that plays a computer | d17 | built up in step 14 |
+| Port, option -p | d17 | built up in step 16 |
+| Log of a container | d17 | built up in step 17 |
+| docker exec | d17 | built up in step 18 |
+| Stop and remove | d17 | built up in step 19, 20 |
 | Layer | d18 | The files that one step of the build added, changed or deleted. It does not change after the build. |
 | Base image | d18 | The finished image in the line FROM. Your own layers lie on top of it. |
 | latest | d18 | The tag that Docker uses when you give no tag. It does not mean the newest image. |
 | Manifest | d18 | The list of the layers and settings of one image. |
 | Digest | d18 | A number that is calculated from the content. The digest of an image is the SHA-256 of its manifest. |
+| A deleted file stays in a layer below | d18 | built up in step 7 |
+| Tag, latest | d18 | built up in step 9 |
+| docker run does not ask for a newer image | d18 | built up in step 12 |
+| Digest: a number from the content | d18 | built up in step 13 |
 | Dockerfile | d19 | A text file with the steps that make an image. |
 | Build context | d19 | The folder that you give to `docker build`. `COPY` can take files only from it. |
 | Build cache | d19 | The stored results of earlier steps. Docker uses them when nothing is new. |
-| Library | d19 | Finished code of other people that your app uses. |
 | .dockerignore | d19 | A file with the names that stay out of the build context. |
+| pip | d19 | built up in step 8 |
+| FROM, WORKDIR, COPY, RUN, CMD | d19 | built up in step 6 to 9 |
+| Why all later steps run again (a later step can read the files of an earlier one) | d19 | built up in step 13 |
+| What changes often comes last | d19 | built up in step 15 |
 | Writable layer | d20 | The thin layer on top of the image, for the files that one container writes. It goes away with the container. |
 | Volume | d20 | Storage that Docker keeps outside of all containers. It stays when a container goes. |
 | Mount | d20 | The connection between a storage outside and a folder in a container. |
@@ -142,17 +283,40 @@ In the order of the course. This file is made by `redo/tools/concepts.py`; `conc
 | Anonymous volume | d20 | A volume with no name of yours. Docker gives it a random name of 64 characters. |
 | Container network | d20 | A private network that Docker makes. Containers on it can talk to each other. |
 | Name of a container | d20 | The name from `--name`. In a network that you make, it is also the address. |
+| Redis, Postgres | d20 | built up in step 10 |
+| localhost in a container | d20 | built up in step 11 |
+| Name of a container as its address | d20 | built up in step 13 |
+| Backup, and the test of the way back | d20 | built up in step 18, 19 |
+| YAML | d21 | A form of text for settings. A line has a name and a value, and the spaces show what belongs together. |
 | Compose file | d21 | The file `compose.yaml`. It says which containers and volumes an app needs. |
 | Project | d21 | All things that Compose makes from one file. They have the same name in front. |
 | depends_on | d21 | The start order: which service must be there before this one starts. |
-| Health check | d21 | A small command that Docker repeats in a container, to know if the program in it is ready. |
 | Restart policy | d21 | The rule that tells Docker when to start a container again after its program ended. |
+| YAML: name, colon, value; spaces; dash | d21 | built up in step 7 |
+| Compose file, Docker Compose | d21 | built up in step 8 |
+| Service in Compose | d21 | built up in step 9 |
+| Project, name of a service as its address | d21 | built up in step 10 |
+| depends_on, start order | d21 | built up in step 12 |
+| Started and ready | d21 | built up in step 14 |
+| Health check, healthy | d21 | built up in step 15 |
+| PONG, grep as a judge | d21 | built up in step 16 |
+| condition: service_healthy | d21 | built up in step 17, 18 |
+| down and down -v | d21 | built up in step 21 |
 | Whiteout | d22 | A mark in a layer that hides a file of a lower layer. |
 | Secret mount | d22 | A file that Docker lends to one step of the build. No layer keeps it. |
 | Build stage | d22 | A part of a Dockerfile that starts with its own `FROM`. Only the last one becomes the image. |
 | CVE | d22 | The public number of one known fault, for example CVE-2025-27516. |
 | Scan | d22 | A comparison of the parts of an image with a list of known faults. |
 | Platform | d22 | The system and the processor that an image fits, for example linux/amd64. |
+| Package store | d22 | built up in step 2 |
+| Archive, tar | d22 | built up in step 5 |
+| ARG | d22 | built up in step 9 |
+| ENV | d22 | built up in step 9 |
+| Compiler | d22 | built up in step 14 |
+| Scan, known fault | d22 | built up in step 16, 17 |
+| CVE, with its long form | d22 | built up in step 16 |
+| Processor, and its own list of orders | d22 | built up in step 18 |
+| Platform, arm64, amd64 | d22 | built up in step 18, 19 |
 | Pull request | d23 | A page that asks to bring one branch into another one. People and checks look at it before the merge. |
 | Diff | d23 | The list of the lines that a change removes and adds. |
 | Check | d23 | A machine that tests a pull request and answers with a green tick or a red cross. |
@@ -174,6 +338,17 @@ In the order of the course. This file is made by `redo/tools/concepts.py`; `conc
 | Artifact | d25 | A file that a job saves at GitHub before its machine goes away. |
 | Required check | d25 | A check that must pass before the merge, because a rule names it. |
 | Ruleset | d25 | A list of rules on GitHub for a branch, for example main. |
+| Style check, lint, ruff | d25 | built up in step 7 |
+| Import, exit code 1 | d25 | built up in step 7 |
+| needs, skipped | d25 | built up in step 8 |
+| The sign ${{ matrix.python }} | d25 | built up in step 10, sentence 6 |
+| fail-fast | d25 | built up in step 11 |
+| Cache key, hash | d25 | built up in step 13 |
+| Report of the tests, artifact | d25 | built up in step 14 |
+| Condition, !cancelled() | d25 | built up in step 14, sentence 5 |
+| Skipped counts as passed | d25 | built up in step 18 |
+| Squash, base branch | d25 | built up in step 19 |
+| A check only for some files (paths) | d25 | built up in step 21 |
 | Condition | d26 | A question in front of a step or a job. If the answer is no, GitHub skips it. |
 | Status function | d26 | A question about what happened before: success, failure, cancelled or always. |
 | Input | d26 | A value that a person or another workflow gives for one run. |
@@ -206,10 +381,20 @@ In the order of the course. This file is made by `redo/tools/concepts.py`; `conc
 | Heap | d30 | The memory where Java keeps the data of the app. |
 | Garbage collection | d30 | The work of Java that removes data that nobody needs any more. |
 | Memory limit | d30 | The most memory that a container can use. |
-| Exit code 137 | d30 | 128 and 9: the signal 9 stopped the program from outside. |
-| OOMKilled | d30 | Out of memory, killed: Linux stopped the container at its limit. |
+| Signal | d30 | A short message from Linux to a program, only a number: 15 asks it to end, 9 ends it at once. |
+| Exit code 137, OOMKilled | d30 | 128 and 9: signal 9 stopped the program. OOMKilled true says that the memory was the reason. |
 | MaxRAMPercentage | d30 | The option that gives the heap a part of the memory limit. |
 | JRE | d30 | The part of Java that runs programs. The JDK also has the compiler. |
+| Swap | d30 | built up in step 3 |
+| Thread | d30 | built up in step 9 |
+| Signal, 15 and 9 | d30 | built up in step 10 |
+| Exit code 137 = 128 + 9 | d30 | built up in step 11 |
+| OOM killed | d30 | built up in step 11 |
+| A quarter of the limit, MaxHeapSize | d30 | built up in step 12 |
+| Build cache of Gradle | d30 | built up in step 15 |
+| JDK, JRE | d30 | built up in step 17 |
+| Cache mount | d30 | built up in step 18 |
+| OutOfMemoryError | d30 | built up in step 21 |
 | Infrastructure | d31 | All that an app needs around it: servers, networks and storage. |
 | Infrastructure as Code | d31 | The setup is a text file in Git, and a tool makes the real things agree with it. |
 | Provider | d31 | A program that lets Terraform talk to one platform, for example Docker. |
@@ -275,23 +460,55 @@ In the order of the course. This file is made by `redo/tools/concepts.py`; `conc
 | Readiness check | d40 | A question that the kubelet asks each copy again and again: can you take customers? In the file, it has the name `readinessProbe`. |
 | Revision | d40 | The number of a version of the Pod template in the history of a Deployment. |
 | Selector | d41 | The question of a Service: which Pods have this label? |
-| EndpointSlice | d41 | The list of the addresses of all Pods that fit, each one with the mark ready or not ready. |
+| EndpointSlice | d41 | The list of the addresses of all Pods that fit, each one with the mark ready or not ready. An endpoint is the address of one Pod with its port. |
 | ClusterIP | d41 | The fixed address of a Service. It works only in the cluster, and no program listens there. It is also the name of the normal type. |
 | kube-proxy | d41 | A helper on each node. It writes the rules that send a call from the ClusterIP to a Pod. |
 | Cluster DNS | d41 | The DNS server in the cluster, normally CoreDNS. It makes the ClusterIP from the name of a Service. |
 | targetPort | d41 | The port on which the app in the Pod listens. The port of the Service itself is `port`. |
 | NetworkPolicy | d41 | A list of the allowed callers for a group of Pods. |
+| Network, address of a Pod | d41 | built up in step 4 |
+| Service of Kubernetes, against a service of Linux | d41 | built up in step 5, 6, 7 |
+| Endpoint, EndpointSlice | d41 | built up in step 9 |
+| kube-proxy, a rule in Linux | d41 | built up in step 11 |
+| Cluster DNS, CoreDNS | d41 | built up in step 12 |
+| port and targetPort | d41 | built up in step 13 |
+| NodePort, LoadBalancer | d41 | built up in step 21 |
+| resolv.conf, iptables, sessionAffinity, headless Service | d41 | built up in step  |
 | ConfigMap | d42 | An object with a list of names and texts, for settings that are not secret. |
 | envFrom | d42 | A field of a container. It makes one variable from each entry of a list. |
 | Mounted file | d42 | A file in the container that comes from outside, here from a ConfigMap. The kubelet changes it when the list changes. |
 | Rollout restart | d42 | A command that makes new copies of an app, one after the other, with the same version. |
 | Base64 | d42 | A way to write each content with simple signs. It has no key, and each person can turn it back. |
-| Encryption at rest | d42 | Kubernetes locks a Secret before it writes it to the disk of the cluster. |
+| Encryption at rest | d42 | Kubernetes mixes a Secret with a key before it writes it to the disk of the cluster. Without the key, nobody can read it. |
+| kubectl exec, printenv | d42 | built up in step 2 (reminder) |
+| Text and number, quotes in YAML | d42 | built up in step 7 |
+| configured | d42 | built up in step 11 |
+| Why a new value makes no new copies | d42 | built up in step 12 |
+| A new name for each change | d42 | built up in step 17 |
+| CreateContainerConfigError | d42 | built up in step 18 |
+| Encrypt, encryption at rest | d42 | built up in step 21 (reminder) |
+| subPath, immutable, RESTARTS, etcd | d42 | built up in step  |
+| OOMKilled | d43 | The word of Kubernetes for a container that Linux killed for its memory. OOM means out of memory. |
 | Request | d43 | The part of a server that is kept free for one copy. The scheduler and the autoscaler read it. |
 | Liveness check | d43 | A question of the kubelet: are you stuck? After some failures, the container starts again. |
 | Startup check | d43 | A check for a slow start. The other two checks wait for its first yes. |
 | Autoscaler (HPA) | d43 | An object that changes the number of copies, from their measured use and their request. |
 | Disruption budget | d43 | A rule for planned work on servers: so many copies must stay ready. |
+| Memory | d43 | built up in step 5 |
+| Megabyte and mebibyte | d43 | built up in step 5, 6 |
+| Average and the fullest copy | d43 | built up in step 7 |
+| Processor time, 250m | d43 | built up in step 9 |
+| Processor limit | d43 | built up in step 10 |
+| Class of a Pod (BestEffort, ...) | d43 | built up in step  |
+| How often, how long, how many failures | d43 | built up in step 14 |
+| Events, probe | d43 | built up in step 16 |
+| Load test | d43 | built up in step 17 |
+| Metrics server, kubectl top | d43 | built up in step 18 |
+| Peak (highest value) | d43 | built up in step 18 |
+| Percent of the request | d43 | built up in step 20 |
+| Autoscaler, HPA, borders | d43 | built up in step 21 |
+| Drain | d43 | built up in step 24 |
+| Memory leak | d43 | built up in step  |
 | Gateway API | d44 | *planned* |
 | Gateway | d44 | *planned* |
 | HTTPRoute | d44 | *planned* |
@@ -311,31 +528,27 @@ In the order of the course. This file is made by `redo/tools/concepts.py`; `conc
 | last state and exit code | d46 | *planned* |
 | the log before the last start | d46 | *planned* |
 | ImagePullBackOff | d46 | *planned* |
-| CreateContainerConfigError | d46 | *planned* |
 | empty list of a Service | d46 | *planned* |
 | debug container | d46 | *planned* |
 | Forbidden (RBAC) | d46 | *planned* |
 | cordon | d78 | *planned* |
-| drain | d78 | *planned* |
 | eviction | d78 | *planned* |
 | spread rule | d78 | *planned* |
 | API version | d78 | *planned* |
 | version skew | d78 | *planned* |
-| the files (manifests) | d47 | *planned* |
-| GitOps | d47 | *planned* |
-| Argo CD | d47 | *planned* |
-| Application | d47 | *planned* |
-| Synced and Healthy | d47 | *planned* |
-| sync | d47 | *planned* |
-| self-heal | d47 | *planned* |
-| prune | d47 | *planned* |
-| git revert | d47 | *planned* |
+| GitOps | d47 | A way of work: the files in Git say what must run, and a program in the cluster keeps it so. |
+| Push and pull (deploy) | d47 | Push: a machine outside sends the files into the cluster. Pull: a program in the cluster gets them. |
+| Application | d47 | A short file for Argo CD: this folder in Git belongs to this namespace in this cluster. |
+| Sync | d47 | The step in which Argo CD applies the files from Git, so that the cluster is equal to them. |
+| Synced and Healthy | d47 | Two answers. Synced: the cluster is equal to Git. Healthy: the objects do their work. |
+| Self-heal | d47 | An option of Argo CD. It takes back a change that somebody made by hand in the cluster. |
+| Prune | d47 | An option of Argo CD. It deletes an object that is not in Git any more. |
+| Webhook | d47 | A short message that one system sends to another one when something happens, for example after a push. |
 | image tag | d48 | *planned* |
 | ApplicationSet | d48 | *planned* |
 | promotion | d48 | *planned* |
 | pull request for production | d48 | *planned* |
 | smoke test | d48 | *planned* |
-| On call | d49 | One person gets the alarms for some days, also at night, and acts on them. |
 | Symptom | d49 | What the customers feel: an error, a slow page or no answer. The thing behind it is a cause. |
 | SLI | d49 | Service level indicator: the measured share of good requests. |
 | SLO | d49 | Service level objective: the target for an SLI in a time, for example 99.9 percent in 30 days. |
@@ -349,14 +562,36 @@ In the order of the course. This file is made by `redo/tools/concepts.py`; `conc
 | Time series | d50 | One name with one set of labels, and all its values with their times. |
 | Histogram | d50 | A metric that counts times or sizes in boxes with fixed limits. |
 | Cardinality | d50 | The number of time series that a metric has. The values of all labels multiply. |
+| Metric page, metric | d50 | built up in step 2 and 5 |
+| Label of a metric | d50 | built up in step 1 (short), 6 |
+| Prometheus | d50 | built up in step 7 (the need in 2 to 4) |
+| Scrape, target | d50 | built up in step 8 |
+| Job in Prometheus | d50 | built up in step 8: a group of targets |
+| up | d50 | built up in step 11 |
+| Counter, gauge | d50 | built up in step 13 |
+| Question with braces, =~ and count | d50 | built up in step 15, sentence 2 |
+| topk, count by | d50 | built up in step 18, sentence 2 |
+| TSDB | d50 | built up in step 18: long form at once |
+| Sample, sample limit | d50 | built up in step 20 |
+| Write-ahead log | d50 | built up in step 17: the disk gives the rows back (without the name) |
+| Pushgateway, summary, relabel rule | d50 | built up in step only on the page |
 | Query | d51 | A question to Prometheus. It only reads. |
-| PromQL | d51 | The language of these questions. |
+| PromQL | d51 | The Prometheus Query Language, the language of these questions. |
 | Window | d51 | All values of a time, for example `[5m]`: the last five minutes. |
 | rate() | d51 | The growth of a counter for each second, also over a restart. |
 | sum by | d51 | Adds rows, and keeps only the labels that you name. |
 | Error share | d51 | Failed requests divided by all requests. |
 | p95 | d51 | The time that 95 of 100 requests do not exceed. |
 | Recording rule | d51 | A query that Prometheus runs again and again. It keeps the answer under a new name. |
+| Raw counter | d51 | built up in step 1: the number as it is |
+| Query, PromQL | d51 | built up in step 1 (long form), 6 |
+| No rows | d51 | built up in step 7, 15 |
+| Window [1m] | d51 | built up in step 8 |
+| or vector(0) | d51 | built up in step 15 |
+| le | d51 | built up in step 17: less than or equal |
+| histogram_quantile | d51 | built up in step 17 |
+| Recording rule, record, expr | d51 | built up in step 19, 20 |
+| increase(), irate(), RED, extrapolation | d51 | built up in step only on the page |
 | Alert rule | d52 | A query with a limit and a name. Each row of its answer is one alarm. |
 | Pending and firing | d52 | Pending: the limit is broken, but the time of `for` is not over. Firing: the time is over, and the alarm goes out. |
 | Rule test | d52 | A file with invented numbers, and the alarm that must come. The tool is `promtool test rules`. |
@@ -365,12 +600,21 @@ In the order of the course. This file is made by `redo/tools/concepts.py`; `conc
 | Grouping | d52 | Alarms with an equal label go out as one message. |
 | Silence | d52 | A planned pause for an alarm, with an end, a name and a reason. |
 | PrometheusRule | d52 | An object in Kubernetes that contains rules. The Prometheus Operator gives them to Prometheus. |
-| Grafana | d53 | *planned* |
-| data source | d53 | *planned* |
-| panel | d53 | *planned* |
-| unit | d53 | *planned* |
-| threshold | d53 | *planned* |
-| provisioning | d53 | *planned* |
+| Dashboard | d53 | A page with pictures of numbers. A person looks at it to see if all is well. |
+| Grafana | d53 | A program that asks other programs for numbers and draws the answers on a page. |
+| Data source | d53 | One program that Grafana can ask, with its kind and its address. |
+| Panel | d53 | One box on a dashboard: a question, and a picture for its answer. |
+| Threshold | d53 | A limit that changes the colour of a panel. |
+| Rate interval | d53 | The window `$__rate_interval`. Grafana makes it as wide as the gap between two points. |
+| Dashboard variable | d53 | A place with a name in the questions of a page. You choose its value in a list at the top. |
+| Provisioning | d53 | Grafana reads its sources and dashboards from files, so nobody clicks them together. |
+| The three questions | d53 | built up in step 4 |
+| Where the numbers are | d53 | built up in step 8 |
+| Store (a small database) | d53 | built up in step 11, one sentence |
+| Panel, Stat | d53 | built up in step 13 |
+| Unit, percent, millisecond | d53 | built up in step 14 |
+| Points of a graph, step | d53 | built up in step 19 |
+| Path of a page | d53 | built up in step 22, as "page of the site" |
 | log line | d54 | *planned* |
 | Loki | d54 | *planned* |
 | label and stream | d54 | *planned* |
@@ -387,13 +631,28 @@ In the order of the course. This file is made by `redo/tools/concepts.py`; `conc
 | Keyword | d55 | A type for values that stay in one piece, such as an order number. You can group and count them. |
 | Kibana and KQL | d55 | Kibana is the web page for Elasticsearch. KQL is its short search language: a field, a colon, a value. |
 | DaemonSet | d56 | A rule of Kubernetes: one Pod on each node, also on a node that comes later. |
-| Toleration | d56 | A permit in a Pod. With it, the Pod can run on a node that refuses normal Pods. |
+| Taint and toleration | d56 | A taint is a sign at a node: no normal Pods. A toleration is the permit of a Pod for such a node. |
 | Kubernetes filter | d56 | The part of Fluent Bit that adds the Pod, the namespace and the node to a line. |
 | Multiline | d56 | A rule that puts many lines together into one event, for example a Python error. |
 | Watermark | d56 | A mark for the disk of Elasticsearch: 85, 90 and 95 percent. At the last one, the store takes no new line. |
 | Lifecycle | d56 | A rule with an age and an action, for example: delete an index after seven days. |
 | Index template | d56 | Settings and types that each new index with a certain name gets. |
 | Retention | d56 | The number of days that you keep a log. |
+| 429 of a store | d56 | built up in step 3 |
+| Log file on the node | d56 | built up in step 7 |
+| The name of a log file | d56 | built up in step 8 |
+| Filter of Fluent Bit, Kubernetes filter | d56 | built up in step 15 |
+| Event in pieces | d56 | built up in step 16 |
+| Multiline rule | d56 | built up in step 17 |
+| Deletion of a day as one piece | d56 | built up in step 18 |
+| Days x size = full disk | d56 | built up in step 19 |
+| Watermark, flood stage | d56 | built up in step 20 |
+| Lines that wait in memory and on the node | d56 | built up in step 22 |
+| Lost lines | d56 | built up in step 23 |
+| The second mark, where the store opens | d56 | built up in step 24 |
+| Index template, pattern with a star | d56 | built up in step 26 |
+| The rule for old indices | d56 | built up in step 27 |
+| Two lists in two Pods | d56 | built up in step 28 |
 | Trace | d57 | The way of one request through all programs, with the time of each step. |
 | Span | d57 | One step in a trace: a name, a start, a length and a parent. |
 | Trace ID | d57 | The random number that all spans of one request have. |
@@ -408,12 +667,29 @@ In the order of the course. This file is made by `redo/tools/concepts.py`; `conc
 | Service mesh | d58 | Many proxies beside the services, and one control plane that sends them their settings. |
 | istiod | d59 | The main program of Istio. It adds the proxies, signs the certificates and sends the rules. |
 | Service account | d59 | The identity of a program in Kubernetes. For Istio, it is the name of the program. |
-| Workload certificate | d59 | A small file with the name of a program and the signature of istiod. It is good for 24 hours. |
 | Mutual TLS | d59 | TLS in which the two sides show a certificate: the caller and the service. |
 | Permissive and strict | d59 | Permissive takes calls with and without a certificate. Strict takes only calls with a certificate. |
 | Authorization policy | d59 | The list that says which names may call a service, and with which methods and paths. |
+| Token of a Pod | d59 | A small signed text in each Pod with the name of its service account. Kubernetes can check it. |
 | Principal | d59 | The word for the name of a caller in a policy, for example `cluster.local/ns/shop/sa/checkout`. |
 | Canary | d59 | A new version that gets only a small share of the calls. |
+| Open text on the way, packet | d59 | built up in step 4 |
+| Why an address or a label is no name | d59 | built up in step 5 |
+| Istio, istiod | d59 | built up in step 8 |
+| Profile of an installation | d59 | built up in step 9 |
+| Label of the namespace, the question before a Pod is made (admission webhook) | d59 | built up in step 10 (with no name) |
+| Certificate of a program, one day | d59 | built up in step 13 |
+| SPIFFE name, trust domain | d59 | built up in step page only |
+| Permissive mode | d59 | built up in step 15 |
+| Custom resource (a new kind) | d59 | built up in step 16 |
+| Peer, peer authentication, strict mode | d59 | built up in step 17 |
+| Authentication and authorization | d59 | built up in step 18 |
+| Authorization policy, allow list, no for all others | d59 | built up in step 19 |
+| 403, and no status at all | d59 | built up in step 20 |
+| Principal, RBAC in the answer | d59 | built up in step page only |
+| Open connection keeps the old rule | d59 | built up in step 22 |
+| VirtualService, DestinationRule, subset | d59 | built up in step page only |
+| Network plugin | d59 | built up in step 27 (with no name) |
 | Linkerd | d60 | *planned* |
 | Trust anchor | d60 | *planned* |
 | Issuer certificate | d60 | *planned* |
@@ -435,31 +711,74 @@ In the order of the course. This file is made by `redo/tools/concepts.py`; `conc
 | summarize | d62 | The command that makes one row from many records, for example a count. |
 | null | d62 | No value. A field that a record does not have is null. |
 | Release check | d62 | A question with a limit that runs before a release and can stop it. |
-| group | d76 | *planned* |
-| success rate | d76 | *planned* |
-| blue-green | d76 | *planned* |
-| feature flag | d76 | *planned* |
-| migration | d75 | *planned* |
-| column | d75 | *planned* |
-| lock | d75 | *planned* |
-| add, copy, change, remove | d75 | *planned* |
-| write to both | d75 | *planned* |
-| batch | d75 | *planned* |
-| lock_timeout | d75 | *planned* |
+| Live system | d76 | A system that real customers use now. You cannot stop it for a repair. |
+| Success rate | d76 | Of 100 customers who try, how many get to the end. |
+| Canary release | d76 | A few real customers get the new version first, and you compare them with the others. |
+| Cookie | d76 | A small text that a server gives to a browser. The browser brings it back with each request. |
+| Hash | d76 | A calculation that makes a number from a text. The same text always gives the same number. |
+| Blue-green | d76 | Two complete copies of an app and one switch. All customers change at one moment. |
+| Feature flag | d76 | An `if` in the code that reads a setting while the app runs. It switches one part on or off. |
+| A page with a small program in it (JavaScript) | d76 | built up in step 3 |
+| One payment is two requests | d76 | built up in step 3 |
+| A command that an old browser does not know | d76 | built up in step 4 |
+| Success rate, "of 100", percent | d76 | built up in step 6 (percent: 15) |
+| Canary release, new group, old group | d76 | built up in step 9 |
+| Weight, as a wheel with 20 fields | d76 | built up in step 11 |
+| A choice for each request against a choice for each customer | d76 | built up in step 12 |
+| Rule from a number to a group, then its name: hash | d76 | built up in step 14 |
+| split_clients, the star | d76 | built up in step 15 |
+| Variable of nginx (`$visitor`), `map` | d76 | built up in step only on the page |
+| Chance, as a coin and as ten groups of the same page | d76 | built up in step 18 |
+| Group size against chance | d76 | built up in step 19 |
+| Limit, written down before | d76 | built up in step 20 |
+| User-Agent | d76 | built up in step 22 |
+| An average hides a few | d76 | built up in step 22 |
+| Session persistence | d76 | built up in step only on the page |
+| Feature flag, feature | d76 | built up in step 26, 27 |
+| Bring the code and switch it on are two things | d76 | built up in step 27 |
+| Two flags make four ways | d76 | built up in step 29 |
+| Table, row, column | d75 | A table is a list in a database. Each row is one thing, and each column has a name and one kind of value. |
+| Migration | d75 | A planned change of a table, written as a file that runs one time on each database. |
+| Transaction | d75 | A group of commands that a database saves together, or not at all. |
+| Lock | d75 | A mark on a table or a row that makes other commands wait until the transaction ends. |
+| Default | d75 | The value that a database writes when nobody gives one. |
+| Batch | d75 | A small group of rows that a program changes and saves together. |
+| lock_timeout | d75 | The longest time that a command waits for a lock. After it, the command stops with an error. |
+| Primary key: each number comes one time | d75 | built up in step 2 |
+| SQL, `SELECT ... FROM ... WHERE`, psql, the prompt `wheelaway=#` | d75 | built up in step 3: one question in three parts |
+| The error "column does not exist" | d75 | built up in step 3 |
+| One name in the table and in the app | d75 | built up in step 4 |
+| `ALTER TABLE`, rename | d75 | built up in step 6 |
+| Pause | d75 | built up in step 7: stop all copies |
+| The four steps: add, copy, change, remove | d75 | built up in step 10, then 18, 22, 23, 25 |
+| `UPDATE` | d75 | built up in step 11 |
+| Transaction, `BEGIN`, `COMMIT`, `ROLLBACK` | d75 | built up in step 11: two bookings exchange their cars |
+| Weak lock, strong lock, `ACCESS EXCLUSIVE` | d75 | built up in step 13: three pairs |
+| `\timing`, the list of the columns | d75 | built up in step 14 |
+| `NULL`, an empty place | d75 | built up in step 14 |
+| The line for a lock | d75 | built up in step 16: report, `ALTER TABLE`, Frank |
+| `lock_timeout` | d75 | built up in step 17 |
+| Write to both | d75 | built up in step 19 |
+| Two columns can be different | d75 | built up in step 9 (idea), 20 (booking 4) |
+| Row lock | d75 | built up in step 21 |
+| `count(*)`, `IS DISTINCT FROM` | d75 | built up in step 22: "where the two columns are different" |
+| Rule `NOT NULL` | d75 | built up in step 18 (idea), 24 (name and error) |
+| `DROP COLUMN` | d75 | built up in step 15 (test column), 25 |
+| Index, trigger, vacuum, `NOT VALID` | d75 | built up in step none |
+| Expand and contract, Flyway and others | d75 | built up in step none |
 | load | d77 | *planned* |
 | virtual user | d77 | *planned* |
 | arrival rate | d77 | *planned* |
 | 95 percent line (p95) | d77 | *planned* |
 | connection pool | d77 | *planned* |
 | bottleneck | d77 | *planned* |
-| backup | d74 | *planned* |
-| restore: the way back | d74 | *planned* |
-| how much may be lost (RPO) | d74 | *planned* |
-| how long it may take (RTO) | d74 | *planned* |
-| base copy | d74 | *planned* |
-| the journal of the database (WAL) | d74 | *planned* |
-| point in time | d74 | *planned* |
-| restore test | d74 | *planned* |
+| Dump | d74 | A file with commands and rows. A database can do them again, one after the other. |
+| Index of a table | d74 | A sorted list of one column. Each entry points to its row, so a search does not read all rows. |
+| Journal (WAL) | d74 | The file where Postgres writes each change first. The long name is write-ahead log. |
+| Base copy | d74 | A copy of all files of a database server, made while it works. |
+| Archive | d74 | The second place for the full pieces of the journal. |
+| Point in time recovery | d74 | The way back to a chosen moment: a base copy, and the journal up to this moment. |
+| RPO and RTO | d74 | How much work may be lost, and how long the way back may take. |
 | incident | d73 | *planned* |
 | lead | d73 | *planned* |
 | worker: the one who changes the system | d73 | *planned* |
@@ -496,18 +815,43 @@ In the order of the course. This file is made by `redo/tools/concepts.py`; `conc
 | organizational unit (OU) | d83 | *planned* |
 | service control policy (SCP) | d83 | *planned* |
 | log archive | d83 | *planned* |
-| threat | d84 | *planned* |
-| list of threats | d84 | *planned* |
-| SQL injection | d84 | *planned* |
-| code scan | d84 | *planned* |
-| finding | d84 | *planned* |
-| false alarm of a scan | d84 | *planned* |
-| parameter: the value goes on its own way | d84 | *planned* |
-| secret scan | d84 | *planned* |
+| Database table | d84 | A list with named columns. Each row is one thing, for example one tool. |
+| SQL injection | d84 | A text from outside becomes a command in a question to the database. |
+| List of threats | d84 | The bad things that somebody can do to your app, with an answer for each one. |
+| Code scan | d84 | A program reads the code, does not start it, and looks for patterns that are often a hole. |
+| Finding | d84 | A line that fits a pattern of a scan. A person decides if it is a hole or a false alarm. |
+| Parameter | d84 | A value for an empty place in a question. It goes on its own way and is never read as a command. |
+| Secret scan | d84 | A program looks in the files for texts with the shape of a key. |
+| Voucher code | d84 | built up in step 1 ("an order costs fifty euros less") |
+| Row, column, table | d84 | built up in step 3: prices do not belong into the page; a list; its rows; one column; the name |
+| Question to a database, SQL (SELECT, FROM, WHERE) | d84 | built up in step 4: normal words first, then each fixed word; three rows, two fit; the name last |
+| Quote mark, text against command | d84 | built up in step 5: the two marks, what is between them, what happens without them |
+| Glue a question from pieces | d84 | built up in step 6: three pieces, two words, two questions |
+| A quote mark in the word | d84 | built up in step 7: a harmless customer first |
+| UNION | d84 | built up in step 8: two questions, one list of five rows, and its condition |
+| `--` (ignore the rest) | d84 | built up in step 9 |
+| Threat | d84 | built up in step 13: one bad thing, then the name |
+| List of threats, the four questions | d84 | built up in step 13, then 15, 21 and 31 answer them |
+| Door (a place where something comes in) | d84 | built up in step 14 |
+| The three questions at a door | d84 | built up in step 15 |
+| Bandit, its option -r | d84 | built up in step 17 |
+| Finding, its number and its line | d84 | built up in step 17 |
+| Severity | d84 | built up in step 17: how large the damage can be |
+| Follow a value | d84 | built up in step 18 |
+| Fixed list (a dictionary with two entries) | d84 | built up in step 19 |
+| False alarm of a scan | d84 | built up in step 19 |
+| Confidence | d84 | built up in step 20 |
+| Mark nosec, with a reason | d84 | built up in step 24 |
+| Shape of a key, AKIA | d84 | built up in step 25 |
+| Secret scanner, betterleaks, `--redact` | d84 | built up in step 25, 26 |
+| End a key before the line goes | d84 | built up in step 26 |
+| Missing lock | d84 | built up in step 27 |
+| `%27` and other signs in an address | d84 | built up in step  |
+| `sqlite_schema`, `OR 1=1`, ORDER BY | d84 | built up in step  |
+| Semgrep, CodeQL | d84 | built up in step  |
+| SAST, DAST, STRIDE | d84 | built up in step  |
 | Software supply chain | d63 | All parts and tools that your app goes through on its way to the customer. |
-| Hash | d63 | A fingerprint of a file. A different content gives a different hash. |
 | SBOM | d63 | Software bill of materials: a file with the name and the version of each part. |
-| Signature | d63 | A proof, made with a private key, that the owner of the key signed this content. |
 | Admission check | d63 | A check at the entrance of a cluster. It says yes or no before a new object is stored. |
 | History of Git | d64 | All old versions of all files. Each copy of the repository has it. |
 | Rotate | d64 | End the old password and start a new one. |
@@ -516,6 +860,16 @@ In the order of the course. This file is made by `redo/tools/concepts.py`; `conc
 | Admission control | d64 | The last look at an object, before the cluster stores it. |
 | Policy as code | d64 | A rule as a file in Git, which a tool applies to each new object. |
 | Pod Security | d64 | A check of Kubernetes with three ready levels. The level `baseline` stops known ways from a Pod to its server. |
+| Database, sign-in | d64 | built up in step 2: a list for three programs, one question, one order |
+| Search in the history (`-S`, `-p`, minus and plus) | d64 | built up in step 5 |
+| Random password | d64 | built up in step 9: a program tries all words |
+| Session | d64 | built up in step 10: a person who is already inside |
+| Role in Kubernetes | d64 | built up in step 15: a sheet with one line, list Pods |
+| Role binding, RBAC | d64 | built up in step 16: a role with no name on it gives nothing |
+| Audit, Deny, report | d64 | built up in step 24, 25 |
+| CEL | d64 | built up in step not in the film |
+| Scanner for secrets | d64 | built up in step 27 |
+| Push protection | d64 | built up in step not in the film |
 | Coding assistant | d65 | A program with an AI model that reads your files, writes code and can start commands. |
 | Terraform plan | d65 | The list of changes that Terraform will make, before it makes them. |
 | Check of the form | d65 | A check that reads the names and the types in a file, for example `terraform validate`. |
@@ -534,12 +888,27 @@ In the order of the course. This file is made by `redo/tools/concepts.py`; `conc
 | test case | d72 | *planned* |
 | quality in percent | d72 | *planned* |
 | gate | d72 | *planned* |
-| alarm storm | d69 | *planned* |
-| group by time | d69 | *planned* |
-| group by place | d69 | *planned* |
-| group by likeness | d69 | *planned* |
-| hidden alarm: in the wrong group | d69 | *planned* |
-| split alarm: alone, but it belongs to a group | d69 | *planned* |
+| Alarm storm | d69 | Hundreds of alarms in some minutes, usually from one or a few faults. |
+| Rack | d69 | A tall cupboard for servers in a data centre. One network box connects its servers with all others. |
+| Hidden alarm | d69 | An alarm in a group where most alarms have a different cause, so nobody looks at it. |
+| Split alarm | d69 | An alarm with the same cause as a group, but outside of it. |
+| Likeness | d69 | How equal two texts are, from 0 to 1: the words in both, divided by all words. The usual name is Jaccard index. |
+| Inhibition | d69 | A rule of Alertmanager: while one alarm is there, certain other alarms send no message. |
+| AIOps | d69 | Artificial intelligence for IT operations: programs look for a pattern in many signals, and a person decides. |
+| Network box (switch) | d69 | built up in step 2; its name is in the opening as a small box in front of the servers |
+| Missed answer, three misses | d69 | built up in step 3 |
+| The repair as a test for the cause | d69 | built up in step 7, 8 |
+| Alarm as one line: time and text | d69 | built up in step 9 |
+| CSV | d69 | built up in step 9 |
+| True causes in a second file | d69 | built up in step 10 |
+| Near in time, limit in seconds | d69 | built up in step 11 |
+| Place, list of places | d69 | built up in step 15, 16 |
+| Likeness of two texts | d69 | built up in step 19 |
+| Limit for the likeness | d69 | built up in step 20, 21 |
+| Alarm to read first | d69 | built up in step 22 |
+| Test with a night that made no rule | d69 | built up in step 23 |
+| AIOps, operations | d69 | built up in step 25 |
+| Mute (inhibition) | d69 | built up in step 26 |
 | anomaly | d71 | *planned* |
 | fixed limit | d71 | *planned* |
 | hour of the week | d71 | *planned* |
@@ -552,13 +921,23 @@ In the order of the course. This file is made by `redo/tools/concepts.py`; `conc
 | evidence | d70 | *planned* |
 | coverage: read and not read | d70 | *planned* |
 | decision | d70 | *planned* |
-| Platform team | d67 | *planned* |
-| Golden path | d67 | *planned* |
-| Catalog | d67 | *planned* |
-| Team label | d67 | *planned* |
-| Request of a Pod | d67 | *planned* |
-| Showback | d67 | *planned* |
-| Idle cost | d67 | *planned* |
+| Platform team | d67 | A team that builds tools for the other teams, so they can do common jobs alone and at once. |
+| Golden path | d67 | A ready and tested way to do a common job, for example to start a new service. |
+| Service template | d67 | A project with all first files. Each new service starts as a copy of it. |
+| Service catalog | d67 | One page with all services and their owners. |
+| Team label | d67 | A key and a value on a Pod that name its team, for example `team: print`. |
+| Audit mode | d67 | A policy lets each object in and writes a report. The other mode, Deny, refuses. |
+| Showback | d67 | Each team sees the cost of what it uses. The money stays in one budget. |
+| Idle cost | d67 | The price of the part of a server that nobody reserved. |
+| kubectl, option -L, namespace | d67 | built up in step 3 |
+| Rule against ready way | d67 | built up in step 4, 7, 8 |
+| Placeholder (my-team) and its check | d67 | built up in step 10 |
+| Catalog | d67 | built up in step 14 |
+| Price of a processor, cost of a Pod | d67 | built up in step 20 |
+| Showback (page: chargeback, FinOps) | d67 | built up in step 22 |
+| Tag in the cloud, switch for the bill | d67 | built up in step 24 |
+| Off, wait, delete | d67 | built up in step 25 |
+| Unit cost | d67 | built up in step none |
 | Final project | d68 | *planned* |
 | Stage | d68 | *planned* |
 | Acceptance check | d68 | *planned* |

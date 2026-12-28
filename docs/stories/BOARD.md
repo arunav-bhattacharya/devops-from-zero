@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 53, scenes 53, check 46.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 54, scenes 53, check 48.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -57,8 +57,8 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d38 Why Kubernetes | approved | approved | done | film and voice are made |
 | d39 Your first Pod | ready | ready | ready |  |
 | d40 New versions with a Deployment | ready | ready | ready |  |
-| d41 A fixed name with a Service | ready | ready | in work |  |
-| d42 Settings: ConfigMap and Secret | ready | ready | in work |  |
+| d41 A fixed name with a Service | ready | ready | ready |  |
+| d42 Settings: ConfigMap and Secret | ready | ready | ready |  |
 | d43 Health, limits and more copies | in work |  |  |  |
 | d44 One door for all apps |  |  |  |  |
 | d45 Helm and Kustomize |  |  |  |  |
@@ -107,8 +107,8 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d66 AI agents with tools | ready | ready | ready | 1 to run later (notes) |
 | d72 Run an AI app | in work |  |  |  |
 | **AIOps** | | | | |
-| d69 300 alarms, one incident | in work |  |  |  |
-| d71 Unusual or normal? |  |  |  |  |
+| d69 300 alarms, one incident | ready | in work |  |  |
+| d71 Unusual or normal? | in work |  |  |  |
 | d70 An AI assistant for the night alarm |  |  |  |  |
 | **Platform engineering** | | | | |
 | d67 Golden paths and the cost of each team | in work |  |  |  |
