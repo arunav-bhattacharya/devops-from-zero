@@ -1,0 +1,211 @@
+
+# box: Lose three commits
+$ bash make-shop.sh
+Made ~/bookshop: 6 commits. The newest one is 9d8d7c6.
+$ bash make-shop.sh start
+Made ~/bookshop-start: 3 commits, and 2 new files with no commit.
+$ cd ~/bookshop
+$ git log --oneline
+9d8d7c6 (HEAD -> main) Remove a book from the cart
+f66b595 Change the number of a book
+0b50436 Add the cart
+d24e5f5 Free delivery from 20 euros
+3bf726a Add the delivery cost
+a1362a3 Start the Bookshop project
+$ git reset --hard HEAD~3
+HEAD is now at d24e5f5 Free delivery from 20 euros
+$ git log --oneline
+d24e5f5 (HEAD -> main) Free delivery from 20 euros
+3bf726a Add the delivery cost
+a1362a3 Start the Bookshop project
+$ ls
+delivery.py	ideas.txt	README.md
+
+# box: One file in three places
+$ cd ~/bookshop-start
+$ git status --short
+?? cart.py
+?? ideas.txt
+$ git add cart.py
+$ git status --short
+A  cart.py
+?? ideas.txt
+$ echo "# gift cards" >> cart.py
+$ git status --short
+AM cart.py
+?? ideas.txt
+$ git restore cart.py
+$ git commit -m "Add the cart"
+[main c0e0057] Add the cart
+ 1 file changed, 7 insertions(+)
+ create mode 100644 cart.py
+$ git status --short
+?? ideas.txt
+
+# box: Look into a commit
+$ echo "MAX_BOOKS = 10" >> cart.py
+$ git diff
+diff --git a/cart.py b/cart.py
+index 3e3e112..ca18646 100644
+--- a/cart.py
++++ b/cart.py
+@@ -5,3 +5,4 @@ cart = {}
+ 
+ def add(book):
+     cart[book] = cart.get(book, 0) + 1
++MAX_BOOKS = 10
+$ git add cart.py
+$ git diff
+$ git diff --staged
+diff --git a/cart.py b/cart.py
+index 3e3e112..ca18646 100644
+--- a/cart.py
++++ b/cart.py
+@@ -5,3 +5,4 @@ cart = {}
+ 
+ def add(book):
+     cart[book] = cart.get(book, 0) + 1
++MAX_BOOKS = 10
+$ git commit -m "Set a limit for the cart"
+[main 96734ce] Set a limit for the cart
+ 1 file changed, 1 insertion(+)
+$ git log --oneline -2
+96734ce (HEAD -> main) Set a limit for the cart
+c0e0057 Add the cart
+$ git cat-file -p HEAD
+tree 5dc7122eb3d3a321fb9937e85a71a6098bfc041d
+parent c0e0057d904683bfb895a41f21a8b716f3f61cc9
+author Grace <grace@example.com> 1791295200 +0000
+committer Grace <grace@example.com> 1791295200 +0000
+
+Set a limit for the cart
+
+# box: See a branch move
+$ git branch before
+$ echo "MIN_BOOKS = 1" >> cart.py
+$ git add cart.py
+$ git commit -m "Set a minimum for the cart"
+[main ec16a92] Set a minimum for the cart
+ 1 file changed, 1 insertion(+)
+$ git log --oneline -3
+ec16a92 (HEAD -> main) Set a minimum for the cart
+96734ce (before) Set a limit for the cart
+c0e0057 Add the cart
+$ cat .git/refs/heads/main
+ec16a92c519ca62287d56b81a7659f968a1c2ce5
+$ cat .git/HEAD
+ref: refs/heads/main
+
+# box: One change, three distances
+$ git reset --soft before
+$ git status --short
+M  cart.py
+?? ideas.txt
+$ git reset
+Unstaged changes after reset:
+M	cart.py
+$ git status --short
+ M cart.py
+?? ideas.txt
+$ git reset --hard
+HEAD is now at 96734ce Set a limit for the cart
+$ git status --short
+?? ideas.txt
+$ grep MIN_BOOKS cart.py   [exit 1]
+
+# box: Get the three commits back
+$ cd ~/bookshop
+$ git reflog -4
+d24e5f5 (HEAD -> main) HEAD@{0}: reset: moving to HEAD~3
+9d8d7c6 HEAD@{1}: commit: Remove a book from the cart
+f66b595 HEAD@{2}: commit: Change the number of a book
+0b50436 HEAD@{3}: commit: Add the cart
+$ git branch rescue HEAD@{1}
+$ git log --oneline -4 rescue
+9d8d7c6 (rescue) Remove a book from the cart
+f66b595 Change the number of a book
+0b50436 Add the cart
+d24e5f5 (HEAD -> main) Free delivery from 20 euros
+$ git reset --hard rescue
+HEAD is now at 9d8d7c6 Remove a book from the cart
+$ ls
+cart.py		delivery.py	ideas.txt	README.md
+$ git branch -d rescue
+Deleted branch rescue (was 9d8d7c6).
+
+# box: Undo one commit, revert another one
+$ git reset --soft HEAD~1
+$ git status --short
+M  cart.py
+?? ideas.txt
+$ sed -i '' 's/cart.clear()/del cart[book]/' cart.py
+$ git add cart.py
+$ git commit -m "Remove one book from the cart"
+[main 418168d] Remove one book from the cart
+ 1 file changed, 4 insertions(+)
+$ git revert --no-edit d24e5f5
+[main 3d26af5] Revert "Free delivery from 20 euros"
+ Date: Tue Oct 6 17:00:00 2026 +0000
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git log --oneline -3
+3d26af5 (HEAD -> main) Revert "Free delivery from 20 euros"
+418168d Remove one book from the cart
+f66b595 Change the number of a book
+$ tail -1 delivery.py
+FREE_FROM = 30
+
+# box: Test the ignore file
+$ echo "hello" > test.log
+$ git status --short
+?? ideas.txt
+$ git check-ignore -v .env test.log
+.gitignore:1:.env	.env
+.gitignore:2:*.log	test.log
+$ git add .env   [exit 1]
+The following paths are ignored by one of your .gitignore files:
+.env
+hint: Use -f if you really want to add them.
+hint: Disable this message with "git config set advice.addIgnoredFile false"
+$ rm test.log
+
+# the task
+$ cd ~
+$ git init ~/practice
+Initialized empty Git repository in ~/practice/.git/
+$ cd ~/practice
+$ git config user.name Grace
+$ git config user.email grace@example.com
+$ echo "First" >> notes.txt
+$ git add notes.txt
+$ git commit -m "First note"
+[main (root-commit) c6c4b82] First note
+ 1 file changed, 1 insertion(+)
+ create mode 100644 notes.txt
+$ echo "Second" >> notes.txt
+$ git add notes.txt
+$ git commit -m "Second note"
+[main 93f6b94] Second note
+ 1 file changed, 1 insertion(+)
+$ git commit --amend -m "A better message"
+[main 7ff0b03] A better message
+ Date: Tue Oct 6 19:00:00 2026 +0000
+ 1 file changed, 1 insertion(+)
+$ git log --oneline
+7ff0b03 (HEAD -> main) A better message
+c6c4b82 First note
+$ git reset --hard HEAD~1
+HEAD is now at c6c4b82 First note
+$ git log --oneline
+c6c4b82 (HEAD -> main) First note
+$ git reflog
+c6c4b82 (HEAD -> main) HEAD@{0}: reset: moving to HEAD~1
+7ff0b03 HEAD@{1}: commit (amend): A better message
+93f6b94 HEAD@{2}: commit: Second note
+c6c4b82 (HEAD -> main) HEAD@{3}: commit (initial): First note
+$ git branch old HEAD@{2}
+$ git branch new HEAD@{1}
+$ git log --oneline --all
+7ff0b03 (new) A better message
+93f6b94 (old) Second note
+c6c4b82 (HEAD -> main) First note
+

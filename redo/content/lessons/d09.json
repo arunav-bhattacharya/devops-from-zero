@@ -1,0 +1,2140 @@
+{
+ "id": "d09",
+ "format": 2,
+ "title": "Branches and a safe push",
+ "minutes": 85,
+ "film": "d09-concept",
+ "terminal": {
+  "dir": "tom",
+  "branch": "gift-cards"
+ },
+ "lead": "Git refuses the push of Tom, so he pushes with force. Two days of work of his colleague Nina leave the shared branch, and her test leaves with them. All is green, and customers pay two times with one card.",
+ "goal": "By the end, you can join two branches, solve a conflict, and clean a branch of your own. You can also push it again and prove that no commit of another person is lost.",
+ "before": [
+  {
+   "id": "d08",
+   "idea": "A commit is one full state of the project with a number. A branch is a name that points at a commit."
+  },
+  {
+   "id": "d08",
+   "idea": "The reflog lists the places where a name was, so you can find a commit that lost its name."
+  },
+  {
+   "id": "d03",
+   "idea": "You go from folder to folder in the terminal with `cd`, and `..` is the folder above."
+  }
+ ],
+ "warmup": {
+  "q": "Git refuses your push with `(fetch first)`. You type `git push --force`. What does Git do with the commits of your colleague on this branch?",
+  "options": [
+   "It joins them with your commits",
+   "It asks you which ones to keep",
+   "It takes them away from the branch, and reports no error",
+   "It refuses the push again"
+  ],
+  "answer": 2,
+  "why": "In our run, Git answered with one line: `+ df68047...4086691 gift-cards -> gift-cards (forced update)`. The two commits of Nina were not on the shared branch any more. The part \"The green tests\" has this run."
+ },
+ "sections": [
+  {
+   "h": "The green tests",
+   "steps": [
+    1,
+    2
+   ],
+   "still": "2.96",
+   "body": "Read the line of a push that has the name of the branch. It says what happened, and in the brackets it says why.\n\n| The line has | What it means | What you do |\n|---|---|---|\n| `0790545..df68047` | Origin took your commits, and nothing is lost | Continue |\n| `[rejected]` and `(fetch first)` | Origin has a commit that you do not have | `git fetch`, then read |\n| `[rejected]` and `(non-fast-forward)` | You have all commits, but one of them is not in your line | See the part \"Clean your own branch\" |\n| `[rejected]` and `(stale info)` | A lease stopped you: the branch moved after your last fetch | `git fetch`, then read |\n| `+` and `(forced update)` | Origin now has your state. Other commits can be away | Compare the two numbers |\n\nThis is the push of Tom, with all its lines:\n\n```text\n$ git push --force\nTo ../origin.git\n + df68047...4086691 gift-cards -> gift-cards (forced update)\n```\n\nThe number at the left, `df68047`, was the last commit of the branch before the push. It is the test of Nina. So the one line that Tom did not read has the key to the lost work.\n\nWhat did the shop get? We started the payment two times with one card of 20 euros and a book for 50 euros:\n\n| The shared branch | First payment | Second payment |\n|---|---|---|\n| After the push with force | 30 euros to pay | 30 euros to pay |\n| With the rule of Nina | 30 euros to pay | 50 euros to pay |\n\nA green test run says only that the tests that are there are good. After the force it was `Ran 2 tests`, and with the work of Nina it is `Ran 3 tests`. A smaller number of tests is a reason to stop.\n\nYou need to know commits, the staging area, `reset` and the reflog for this lesson. The lesson [How Git keeps your work](#d08) explains them.",
+   "try": {
+    "title": "Lose two commits with one push",
+    "minutes": 5,
+    "steps": [
+     "Open the folder `labs/gift-cards` in the terminal. Run the first two lines of the box: they make the team, and you are Tom.",
+     "Run `git push`, and read the word in the brackets.",
+     "Do the mistake one time: run `git push --force`. This is safe here, because the shared repository is only a folder on your disk.",
+     "Run the last two lines. They run the tests, and list the files of the shared branch."
+    ],
+    "expect": "First `(fetch first)`, then `+ df68047...4086691` and `(forced update)`. The tests are green, but it is `Ran 2 tests`. The list has no `test_one_payment.py`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "bash make-team.sh ~/gift-cards-team monday\ncd ~/gift-cards-team/tom\ngit push\ngit push --force\npython3 -m unittest\ngit ls-tree --name-only origin/gift-cards"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds tables and exceptions.",
+   "terminal": {
+    "dir": "tom",
+    "branch": "gift-cards"
+   },
+   "q": "Why did a push with no error take two days of work away?",
+   "next": "Where are the two commits now, and how do they come back?",
+   "refs": [
+    {
+     "title": "git push: the lines of the answer, and force",
+     "url": "https://git-scm.com/docs/git-push",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Talk with the shared copy",
+   "steps": [
+    3,
+    8
+   ],
+   "still": "8.96",
+   "body": "The name `gift-cards` is in three places. `origin/gift-cards` is one more name on your laptop: a note of the last fetch.\n\n| Name | Where it is | What moves it |\n|---|---|---|\n| `gift-cards` on your laptop | your repository | `git commit`, `git merge`, `git rebase` |\n| `origin/gift-cards` | your repository | `git fetch`, and your own `git push` |\n| `gift-cards` at origin | the shared repository | the push of any person |\n\nThe note can be old, and Git does not say so. Before the fetch on Monday, `git status` was sure that Tom had nothing to get:\n\n```text\n$ git status -sb\n## gift-cards...origin/gift-cards [ahead 1]\n$ git fetch\nFrom ../origin\n   0790545..df68047  gift-cards -> origin/gift-cards\n$ git status -sb\n## gift-cards...origin/gift-cards [ahead 1, behind 2]\n```\n\nTwo dots between two names show the commits that only the second one has:\n\n| Command | What you see |\n|---|---|\n| `git log --oneline HEAD..@{u}` | what origin has, and you do not have |\n| `git log --oneline @{u}..HEAD` | what you have, and origin does not have |\n\n`HEAD` is your place now. `@{u}` is short for the note of your branch, for example `origin/gift-cards`. The option `-u` of the first push makes this connection.\n\n`git pull` is a fetch and a merge (or a rebase) in one command. When the two sides have new commits and you made no choice, it stops:\n\n```text\nfatal: Need to specify how to reconcile divergent branches.\n```\n\nAt the start, use `git fetch`, read the news, and then merge. You see each step.",
+   "try": {
+    "title": "Get the commits back from the laptop of Nina",
+    "minutes": 4,
+    "steps": [
+     "Run the first two lines of the box. You are Nina now, and you look for your two commits.",
+     "Run the next two lines. They make the branch `one-payment` and push it.",
+     "Run the last three lines. You are Tom again: you fetch, and you read the news."
+    ],
+    "expect": "The first list has `df68047` and `ca5e1be`. The push says `[new branch]`. The last command shows the same two commits, and your files did not change.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cd ~/gift-cards-team/nina\ngit log --oneline -3\ngit switch -c one-payment\ngit push -u origin one-payment\ncd ../tom\ngit fetch\ngit log --oneline HEAD..origin/one-payment"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds tables and exceptions.",
+   "terminal": {
+    "dir": "tom",
+    "branch": "gift-cards"
+   },
+   "q": "Where are the two commits now, and how do they come back?",
+   "next": "Tom has the commits of Nina on his laptop. How do the two lines become one?",
+   "refs": [
+    {
+     "title": "Pro Git: remote branches",
+     "url": "https://git-scm.com/book/en/v2/Git-Branching-Remote-Branches",
+     "kind": "read"
+    },
+    {
+     "title": "git fetch",
+     "url": "https://git-scm.com/docs/git-fetch",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Join two branches",
+   "steps": [
+    9,
+    9
+   ],
+   "still": "9.96",
+   "body": "To join two branches, Git compares each side with their last common commit. This commit is the merge base.\n\nWithout the base, Git sees two different lines and cannot know who changed what. With the base, there are four cases for each place in a file:\n\n| Tom, compared with the base | Nina, compared with the base | Git takes |\n|---|---|---|\n| no change | changed | the text of Nina |\n| changed | no change | the text of Tom |\n| the same change | the same change | this change, one time |\n| changed | changed in a different way | nothing: it is a conflict |\n\nThese two commands show the change of each side. The number `0790545` is the merge base:\n\n```text\n$ git diff 0790545 HEAD -- giftcard.py\n-    rest = price - cards[code]\n+    rest = max(price - cards[code], 0)\n$ git diff 0790545 origin/one-payment -- giftcard.py\n-    rest = price - cards[code]\n+    rest = price - cards.pop(code, 0)\n```\n\n(We show only the changed lines.) The two sides have one line in common, so this is the last case of the table.\n\nA merge has two possible results:\n\n- **A merge commit.** The two branches have new commits. The new commit has two parents.\n- **A fast-forward.** Your branch has no commit that the other one does not have. Git only moves your name forward, and it makes no commit.\n\nWith `git merge --ff-only`, Git accepts only the second result. If this is not possible, it stops and changes nothing.",
+   "try": {
+    "title": "Predict the conflict",
+    "minutes": 3,
+    "steps": [
+     "Run the first line of the box. It shows the number of the merge base.",
+     "Run the next two lines. For each side, they list the files that changed after the base.",
+     "Guess before you merge: which file can have a conflict, and which one goes in with no question?"
+    ],
+    "expect": "The base begins with `0790545`. Tom changed `giftcard.py` and `test_giftcard.py`. Nina changed `giftcard.py` and `test_one_payment.py`. Only `giftcard.py` is on both lists.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "git merge-base HEAD origin/one-payment\ngit diff --name-only 0790545 HEAD\ngit diff --name-only 0790545 origin/one-payment"
+    }
+   },
+   "no_figure": "Four cases with one answer each are a table.",
+   "terminal": {
+    "dir": "tom",
+    "branch": "gift-cards"
+   },
+   "q": "How do the two lines become one?",
+   "next": "Tom and Nina changed the same line. Who decides?",
+   "refs": [
+    {
+     "title": "Pro Git: basic branching and merging",
+     "url": "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging",
+     "kind": "read"
+    },
+    {
+     "title": "git merge",
+     "url": "https://git-scm.com/docs/git-merge",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A conflict",
+   "steps": [
+    10,
+    12
+   ],
+   "still": "11.96",
+   "body": "In a conflict, write the text that is correct for both sides, and then remove the marks. No rule says that you must take one side.\n\nThis is the file while the merge waits for Tom:\n\n```python giftcard.py:5\ncards = {\"BOOK-20\": 20}\n\n\ndef pay(code, price):\n<<<<<<< HEAD\n    rest = max(price - cards[code], 0)\n=======\n    rest = price - cards.pop(code, 0)\n>>>>>>> origin/one-payment\n    return rest\n```\n\nAnd this is the file after his decision:\n\n```python giftcard.py:5\ncards = {\"BOOK-20\": 20}\n\n\ndef pay(code, price):\n    rest = max(price - cards.pop(code, 0), 0)\n    return rest\n```\n\n`cards.pop(code, 0)` gives the value of the card and takes the card out of the list. For a card that is not there, it gives 0.\n\nFour commands help you in a conflict:\n\n| Command | What it does |\n|---|---|\n| `git status` | Shows each file with a conflict, under `both modified` |\n| `git diff --check` | Finds marks that you forgot, with the number of the line |\n| `git merge --abort` | Takes you back to the state before the merge |\n| `git config merge.conflictStyle zdiff3` | Also shows the old line of the base in the next conflict |\n\nWith `zdiff3`, one more block stands between the two sides. It shows what each person started from:\n\n```text\n||||||| 0790545\n    rest = price - cards[code]\n```\n\nA merge with no conflict can also be wrong. Two people can change two different places that do not work together. Git says nothing then, so the tests are necessary after each merge.",
+   "try": {
+    "title": "Solve the conflict and push",
+    "minutes": 8,
+    "steps": [
+     "Run the first two lines of the box. Git stops, and `git diff --check` lists the marks.",
+     "Open `giftcard.py` in your editor. Write the one correct line, and remove all marks. The part above has the result.",
+     "Run `git diff --check` and the tests again.",
+     "When you see three good tests, run the last three lines."
+    ],
+    "expect": "Before your change, the check lists three `leftover conflict marker` lines. After it, the check is silent and the tests say `Ran 3 tests` and `OK`. The push has no plus sign and no `forced update`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "git merge origin/one-payment\ngit diff --check\ngit diff --check\npython3 -m unittest\ngit add giftcard.py\ngit commit -m \"Merge the rule of Nina\"\ngit push"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds tables and exceptions.",
+   "terminal": {
+    "dir": "tom",
+    "branch": "gift-cards"
+   },
+   "q": "Tom and Nina changed the same line. Who decides?",
+   "next": "The shared branch is good again. How do you clean your own commits before others read them?",
+   "refs": [
+    {
+     "title": "git merge: how to solve conflicts",
+     "url": "https://git-scm.com/docs/git-merge#_how_to_resolve_conflicts",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Clean your own branch",
+   "steps": [
+    13,
+    16
+   ],
+   "still": "15.96",
+   "body": "Clean only the commits that no other person builds on. A rebase does not move commits: it writes new ones, and the old ones lose their name.\n\nIn the list of `git rebase -i`, the word at the start of a line decides:\n\n| Word | What Git does with the commit |\n|---|---|\n| `pick` | It keeps the commit |\n| `reword` | It keeps the commit, and asks for a new message |\n| `squash` | It puts the commit into the one above, and asks for one message for both |\n| `fixup` | It puts the commit into the one above, and throws its message away |\n| `drop` | It leaves the commit out |\n\nThis is the list of Tom, before and after his change:\n\n```text\npick 1df9170 # Show what is on a card\npick 554770d # wip\npick a08a62e # Fix a typo\n```\n\n```text git-rebase-todo.txt:2\npick 1df9170 # Show what is on a card\nfixup 554770d # wip\nfixup a08a62e # Fix a typo\n```\n\nYou can also change the order of the lines. If the list looks wrong, delete all lines and save: Git then does nothing.\n\nA rebase can have a conflict too. It is different from a merge in three points:\n\n- Git stops at one of your commits, not at the end of all. So more than one stop is possible.\n- After `git add`, you type `git rebase --continue`, not `git commit`.\n- `HEAD` is the side of the others, because Git writes your commits on top of their work. In a merge, `HEAD` is your side.\n\n`git rebase --abort` takes you back to the state before the rebase.",
+   "figure": {
+    "title": "A merge adds a commit, a rebase writes yours again",
+    "lead": "The same three commits on the branch card-message, joined with the new commit of Nina in two ways.",
+    "svg": "<svg viewBox=\"0 0 700 164\" role=\"img\" aria-label=\"One branch with three commits, joined in two ways. With a merge, the three commits stay, and one more commit joins the two lines. With a rebase, three new commits stand after the commit of Nina, and the three old ones are not on the branch any more.\"><text class=\"lbl\" x=\"170\" y=\"18\" text-anchor=\"middle\">Merge</text><rect class=\"card stone\" x=\"10\" y=\"32\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"36\" y=\"51.5\" text-anchor=\"middle\">start</text><rect class=\"card lilac\" x=\"77\" y=\"32\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"103\" y=\"51.5\" text-anchor=\"middle\">Nina</text><rect class=\"card acc\" x=\"278\" y=\"32\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm on-acc\" x=\"304\" y=\"51.5\" text-anchor=\"middle\">join</text><rect class=\"card sky\" x=\"77\" y=\"94\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"103\" y=\"113.5\" text-anchor=\"middle\">1</text><rect class=\"card sky\" x=\"144\" y=\"94\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"170\" y=\"113.5\" text-anchor=\"middle\">2</text><rect class=\"card sky\" x=\"211\" y=\"94\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"237\" y=\"113.5\" text-anchor=\"middle\">3</text><line class=\"ln\" x1=\"64\" y1=\"47\" x2=\"74\" y2=\"47\"/><path class=\"ah\" d=\"M74 47L66.0 43.4L66.0 50.6Z\"/><line class=\"ln\" x1=\"131\" y1=\"47\" x2=\"275\" y2=\"47\"/><path class=\"ah\" d=\"M275 47L267.0 43.4L267.0 50.6Z\"/><line class=\"ln\" x1=\"131\" y1=\"109\" x2=\"141\" y2=\"109\"/><path class=\"ah\" d=\"M141 109L133.0 105.4L133.0 112.6Z\"/><line class=\"ln\" x1=\"198\" y1=\"109\" x2=\"208\" y2=\"109\"/><path class=\"ah\" d=\"M208 109L200.0 105.4L200.0 112.6Z\"/><line class=\"ln\" x1=\"36\" y1=\"65\" x2=\"73\" y2=\"106\"/><path class=\"ah\" d=\"M73 106L70.3 97.6L65.0 102.5Z\"/><line class=\"ln\" x1=\"266\" y1=\"106\" x2=\"304\" y2=\"66\"/><path class=\"ah\" d=\"M304 66L295.9 69.3L301.1 74.3Z\"/><text class=\"cap sm mute\" x=\"170\" y=\"144\" text-anchor=\"middle\">your commits keep their numbers</text><text class=\"lbl\" x=\"530\" y=\"18\" text-anchor=\"middle\">Rebase</text><rect class=\"card stone\" x=\"370\" y=\"32\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"396\" y=\"51.5\" text-anchor=\"middle\">start</text><rect class=\"card lilac\" x=\"437\" y=\"32\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"463\" y=\"51.5\" text-anchor=\"middle\">Nina</text><rect class=\"card sky\" x=\"504\" y=\"32\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"530\" y=\"51.5\" text-anchor=\"middle\">new 1</text><rect class=\"card\" x=\"437\" y=\"94\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"463\" y=\"113.5\" text-anchor=\"middle\">old 1</text><rect class=\"card sky\" x=\"571\" y=\"32\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"597\" y=\"51.5\" text-anchor=\"middle\">new 2</text><rect class=\"card\" x=\"504\" y=\"94\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"530\" y=\"113.5\" text-anchor=\"middle\">old 2</text><rect class=\"card sky\" x=\"638\" y=\"32\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"664\" y=\"51.5\" text-anchor=\"middle\">new 3</text><rect class=\"card\" x=\"571\" y=\"94\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"597\" y=\"113.5\" text-anchor=\"middle\">old 3</text><line class=\"ln\" x1=\"424\" y1=\"47\" x2=\"434\" y2=\"47\"/><path class=\"ah\" d=\"M434 47L426.0 43.4L426.0 50.6Z\"/><line class=\"ln\" x1=\"491\" y1=\"47\" x2=\"501\" y2=\"47\"/><path class=\"ah\" d=\"M501 47L493.0 43.4L493.0 50.6Z\"/><line class=\"ln\" x1=\"558\" y1=\"47\" x2=\"568\" y2=\"47\"/><path class=\"ah\" d=\"M568 47L560.0 43.4L560.0 50.6Z\"/><line class=\"ln\" x1=\"625\" y1=\"47\" x2=\"635\" y2=\"47\"/><path class=\"ah\" d=\"M635 47L627.0 43.4L627.0 50.6Z\"/><line class=\"ln\" x1=\"491\" y1=\"109\" x2=\"501\" y2=\"109\"/><path class=\"ah\" d=\"M501 109L493.0 105.4L493.0 112.6Z\"/><line class=\"ln\" x1=\"558\" y1=\"109\" x2=\"568\" y2=\"109\"/><path class=\"ah\" d=\"M568 109L560.0 105.4L560.0 112.6Z\"/><line class=\"ln\" x1=\"396\" y1=\"65\" x2=\"433\" y2=\"106\"/><path class=\"ah\" d=\"M433 106L430.3 97.6L425.0 102.5Z\"/><text class=\"cap sm mute\" x=\"530\" y=\"144\" text-anchor=\"middle\">the old ones lose their name</text><line class=\"axis\" x1=\"350\" y1=\"8\" x2=\"350\" y2=\"156\"/></svg>",
+    "phone": "<svg viewBox=\"0 0 340 332\" role=\"img\" aria-label=\"One branch with three commits, joined in two ways. With a merge, the three commits stay, and one more commit joins the two lines. With a rebase, three new commits stand after the commit of Nina, and the three old ones are not on the branch any more.\"><text class=\"lbl\" x=\"170\" y=\"18\" text-anchor=\"middle\">Merge</text><rect class=\"card stone\" x=\"10\" y=\"32\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"36\" y=\"51.5\" text-anchor=\"middle\">start</text><rect class=\"card lilac\" x=\"77\" y=\"32\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"103\" y=\"51.5\" text-anchor=\"middle\">Nina</text><rect class=\"card acc\" x=\"278\" y=\"32\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm on-acc\" x=\"304\" y=\"51.5\" text-anchor=\"middle\">join</text><rect class=\"card sky\" x=\"77\" y=\"94\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"103\" y=\"113.5\" text-anchor=\"middle\">1</text><rect class=\"card sky\" x=\"144\" y=\"94\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"170\" y=\"113.5\" text-anchor=\"middle\">2</text><rect class=\"card sky\" x=\"211\" y=\"94\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"237\" y=\"113.5\" text-anchor=\"middle\">3</text><line class=\"ln\" x1=\"64\" y1=\"47\" x2=\"74\" y2=\"47\"/><path class=\"ah\" d=\"M74 47L66.0 43.4L66.0 50.6Z\"/><line class=\"ln\" x1=\"131\" y1=\"47\" x2=\"275\" y2=\"47\"/><path class=\"ah\" d=\"M275 47L267.0 43.4L267.0 50.6Z\"/><line class=\"ln\" x1=\"131\" y1=\"109\" x2=\"141\" y2=\"109\"/><path class=\"ah\" d=\"M141 109L133.0 105.4L133.0 112.6Z\"/><line class=\"ln\" x1=\"198\" y1=\"109\" x2=\"208\" y2=\"109\"/><path class=\"ah\" d=\"M208 109L200.0 105.4L200.0 112.6Z\"/><line class=\"ln\" x1=\"36\" y1=\"65\" x2=\"73\" y2=\"106\"/><path class=\"ah\" d=\"M73 106L70.3 97.6L65.0 102.5Z\"/><line class=\"ln\" x1=\"266\" y1=\"106\" x2=\"304\" y2=\"66\"/><path class=\"ah\" d=\"M304 66L295.9 69.3L301.1 74.3Z\"/><text class=\"cap sm mute\" x=\"170\" y=\"144\" text-anchor=\"middle\">your commits keep their numbers</text><text class=\"lbl\" x=\"170\" y=\"186\" text-anchor=\"middle\">Rebase</text><rect class=\"card stone\" x=\"10\" y=\"200\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"36\" y=\"219.5\" text-anchor=\"middle\">start</text><rect class=\"card lilac\" x=\"77\" y=\"200\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"103\" y=\"219.5\" text-anchor=\"middle\">Nina</text><rect class=\"card sky\" x=\"144\" y=\"200\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"170\" y=\"219.5\" text-anchor=\"middle\">new 1</text><rect class=\"card\" x=\"77\" y=\"262\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"103\" y=\"281.5\" text-anchor=\"middle\">old 1</text><rect class=\"card sky\" x=\"211\" y=\"200\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"237\" y=\"219.5\" text-anchor=\"middle\">new 2</text><rect class=\"card\" x=\"144\" y=\"262\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"170\" y=\"281.5\" text-anchor=\"middle\">old 2</text><rect class=\"card sky\" x=\"278\" y=\"200\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"304\" y=\"219.5\" text-anchor=\"middle\">new 3</text><rect class=\"card\" x=\"211\" y=\"262\" width=\"52\" height=\"30\" rx=\"6\"/><text class=\"cap sm\" x=\"237\" y=\"281.5\" text-anchor=\"middle\">old 3</text><line class=\"ln\" x1=\"64\" y1=\"215\" x2=\"74\" y2=\"215\"/><path class=\"ah\" d=\"M74 215L66.0 211.4L66.0 218.6Z\"/><line class=\"ln\" x1=\"131\" y1=\"215\" x2=\"141\" y2=\"215\"/><path class=\"ah\" d=\"M141 215L133.0 211.4L133.0 218.6Z\"/><line class=\"ln\" x1=\"198\" y1=\"215\" x2=\"208\" y2=\"215\"/><path class=\"ah\" d=\"M208 215L200.0 211.4L200.0 218.6Z\"/><line class=\"ln\" x1=\"265\" y1=\"215\" x2=\"275\" y2=\"215\"/><path class=\"ah\" d=\"M275 215L267.0 211.4L267.0 218.6Z\"/><line class=\"ln\" x1=\"131\" y1=\"277\" x2=\"141\" y2=\"277\"/><path class=\"ah\" d=\"M141 277L133.0 273.4L133.0 280.6Z\"/><line class=\"ln\" x1=\"198\" y1=\"277\" x2=\"208\" y2=\"277\"/><path class=\"ah\" d=\"M208 277L200.0 273.4L200.0 280.6Z\"/><line class=\"ln\" x1=\"36\" y1=\"233\" x2=\"73\" y2=\"274\"/><path class=\"ah\" d=\"M73 274L70.3 265.6L65.0 270.5Z\"/><text class=\"cap sm mute\" x=\"170\" y=\"312\" text-anchor=\"middle\">the old ones lose their name</text><line class=\"axis\" x1=\"10\" y1=\"162\" x2=\"330\" y2=\"162\"/></svg>",
+    "caption": "The numbers 1, 2 and 3 are the commits of Tom, before the clean-up. “Old” and “new” have the same change, but different commit numbers."
+   },
+   "try": {
+    "title": "Make three commits into one",
+    "minutes": 6,
+    "steps": [
+     "Open `labs/gift-cards` again, and run the first two lines of the box. They make a second team, one day later. You are Tom, on the branch `card-message`.",
+     "Run the next three lines. You fetch, read the news, and write your commits again on top.",
+     "Run the line with `rebase -i`. The part with `sed` makes the change in the list for you: `fixup` in the second and the third line.",
+     "Run the last three lines, and read why Git refuses the push."
+    ],
+    "expect": "The log has one commit of Tom, `Show what is on a card`, on top of `5d19bd3`. Its number is different from ours, because the time is a part of a commit. The tests are good. The push says `(non-fast-forward)`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "bash make-team.sh ~/gift-cards-tuesday tuesday\ncd ~/gift-cards-tuesday/tom\ngit fetch\ngit log --oneline HEAD..origin/gift-cards\ngit rebase origin/gift-cards\ngit -c sequence.editor=\"sed -i.bak '2,3s/^pick/fixup/'\" rebase -i origin/gift-cards\ngit log --oneline -3\npython3 -m unittest\ngit push"
+    }
+   },
+   "terminal": {
+    "dir": "tom",
+    "branch": "card-message"
+   },
+   "q": "How do you clean your own commits before others read them?",
+   "next": "Git refuses the clean branch. How do you replace the old commits, and nothing else?",
+   "refs": [
+    {
+     "title": "Pro Git: rebasing",
+     "url": "https://git-scm.com/book/en/v2/Git-Branching-Rebasing",
+     "kind": "read"
+    },
+    {
+     "title": "git rebase",
+     "url": "https://git-scm.com/docs/git-rebase",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Push with a lease",
+   "steps": [
+    17,
+    21
+   ],
+   "still": "18.96",
+   "body": "Type `git push --force-with-lease` when you replace your own commits. Before it, fetch and read, because the lease knows only your last fetch.\n\nThe lease protected the test of Nina:\n\n```text\n$ git push --force-with-lease\nTo ../origin.git\n ! [rejected]        card-message -> card-message (stale info)\nerror: failed to push some refs to '../origin.git'\n```\n\nNow the limit. We did the same again, but with a `git fetch` before it that nobody read. The lease let the push through, and the test was away:\n\n```text\n$ git fetch --quiet\n$ git push --force-with-lease\nTo ../origin.git\n + 09afce4...86cd074 card-message -> card-message (forced update)\n```\n\nThis occurs when a program fetches for you. VS Code, for example, has the setting `git.autofetch`. The documentation of Git gives the same warning.\n\nTwo options make the lease stronger:\n\n| Command | What it also checks |\n|---|---|\n| `git push --force-with-lease --force-if-includes` | Was the last fetched commit one time a part of your branch? |\n| `git push --force-with-lease=card-message:09afce4` | Is the branch at origin at exactly this commit, that you name? |\n\nIn our run, the first one stopped the blind push: `(remote ref updated since checkout)`. But it also stops Tom after the `cherry-pick`, because a copy is a different commit. Then the second one is right: you read `09afce4`, so you name it.\n\nIf the push went through and a commit is away, your note has a memory. `git reflog origin/card-message` lists each place where it was.",
+   "try": {
+    "title": "Let the lease stop you",
+    "minutes": 5,
+    "steps": [
+     "Stay in the folder of the last box. Run the first line: Nina pushes her test to your branch.",
+     "Run the second line. The lease stops your push.",
+     "Run the next two lines, and find the commit that is not yours.",
+     "Run the last three lines. They copy her test, run all tests, and push again."
+    ],
+    "expect": "First `(stale info)`. The log has four commits, and `09afce4 Test the empty card` is the one of Nina. Then `Ran 4 tests` and `OK`, and the last push says `(forced update)`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "git -C ../nina push\ngit push --force-with-lease\ngit fetch\ngit log --oneline HEAD..origin/card-message\ngit cherry-pick 09afce4\npython3 -m unittest\ngit push --force-with-lease"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds tables and exceptions.",
+   "terminal": {
+    "dir": "tom",
+    "branch": "card-message"
+   },
+   "q": "How do you replace the old commits, and nothing else?",
+   "next": "Which of these ways do you need for your own project?",
+   "refs": [
+    {
+     "title": "git push: force-with-lease and its limit",
+     "url": "https://git-scm.com/docs/git-push",
+     "kind": "docs"
+    },
+    {
+     "title": "git cherry-pick",
+     "url": "https://git-scm.com/docs/git-cherry-pick",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When, dos and don’ts",
+   "steps": [
+    22,
+    24
+   ],
+   "still": "23.96",
+   "body": "Protect the shared branch, and use a branch of your own for each piece of work. Then a push with force can damage only your own branch.\n\nAt GitHub, a rule for a branch refuses each push with force, as the documentation says. A shared folder on a disk has a setting for the same job:\n\n```text\n$ git -C ../origin.git config receive.denyNonFastForwards true\n$ git push --force\nremote: error: denying non-fast-forward refs/heads/gift-cards (you should\n ! [remote rejected] gift-cards -> gift-cards (non-fast-forward)\n```\n\n(We cut the end of the first answer and left out two lines.)\n\nWhich way is right for your case?\n\n| Your case | Use |\n|---|---|\n| You work alone, on one computer | One branch and `git push` |\n| The shared branch has news for you | `git fetch`, read, `git merge` |\n| Your own branch is behind, and nobody else uses it | `git rebase`, then a push with a lease |\n| Two people work on this branch | `git merge`, and never a rebase |\n| A wrong commit is on the shared branch | `git revert`, and a normal push |\n\nKeep a branch short: some hours or some days. Two branches that live for a month change more of the same lines, so the conflicts get larger.\n\nIn most teams, a branch does not go into the shared branch with a merge on a laptop. A person reads it first, in a pull request. The lesson [Pull requests and code review](#d23) shows this.",
+   "try": {
+    "title": "Protect a shared branch",
+    "minutes": 4,
+    "steps": [
+     "Open `labs/gift-cards` again, and run the first two lines of the box. They make a third team.",
+     "Run the next line. It sets the protection in the shared repository.",
+     "Run `git push --force`, and compare it with your first box.",
+     "Run the last line. The two commits of Nina are still on the shared branch."
+    ],
+    "expect": "The push ends with `[remote rejected]`. The last command shows `df68047` at the top.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "bash make-team.sh ~/gift-cards-protected monday\ncd ~/gift-cards-protected/tom\ngit -C ../origin.git config receive.denyNonFastForwards true\ngit push --force\ngit -C ../origin.git log --oneline gift-cards"
+    }
+   },
+   "no_figure": "Five cases with one answer each are a table.",
+   "terminal": {
+    "dir": "tom",
+    "branch": "gift-cards"
+   },
+   "q": "Which of these ways do you need for your own project?",
+   "next": "Tom pushes to a server that has a name, for example github.com. How does his laptop find it? The lesson [Names, addresses and ports](#d10) shows it.",
+   "refs": [
+    {
+     "title": "GitHub: protected branches",
+     "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 1,
+ "analogy": "The film compares the shared branch with a travel plan on a kitchen wall. Two people change their own copies at home. A merge is one new plan with both changes, and a push with force is a copy that hangs over the plan on the wall. This picture stops at one place: two people talk about the line that both changed. Git only stops and shows both lines, and a person decides.",
+ "in_your_world": "You meet this at each `git push` in a team. GitHub shows the button \"Update branch\" on a pull request when your branch is behind. Your editor shows two small numbers beside the name of the branch: the commits to get, and the commits to send. If an answer on the web says \"use force\", read the line of the refusal first.",
+ "mistake": "The usual mistake is to solve a conflict with one side: you keep your own line, the marks are away, and Git is satisfied. In our case, the rule of Nina is lost again, this time with a normal push. Read what the other line wants to do, and run the tests. Her test, `test_one_payment.py`, fails when her rule is missing.",
+ "compare": {
+  "title": "Three ways to push after a rebase",
+  "head": [
+   "Question",
+   "`git push`",
+   "`--force`",
+   "`--force-with-lease`"
+  ],
+  "rows": [
+   [
+    "What does it check?",
+    "Your line has the last commit of origin",
+    "Nothing",
+    "Origin is as you saw it last"
+   ],
+   [
+    "Your old commits",
+    "Refused",
+    "Replaced",
+    "Replaced"
+   ],
+   [
+    "A new commit of Nina",
+    "Refused",
+    "Away from the branch",
+    "Refused: `(stale info)`"
+   ],
+   [
+    "A new commit, fetched but not read",
+    "Refused",
+    "Away from the branch",
+    "Away from the branch"
+   ]
+  ],
+  "note": "The last row is the limit of the lease. Read the news directly before the push."
+ },
+ "worked": {
+  "title": "Be origin for one minute",
+  "steps": [
+   {
+    "say": "You are the shared repository. The last commit of your branch `gift-cards` is `df68047`."
+   },
+   {
+    "say": "Tom sends a normal push with `4086691`. You go back from this commit: `4086691`, `0790545`, `cf60dbb`. You do not find `df68047`, so you refuse."
+   },
+   {
+    "say": "Tom sends the same commit with force. You do not look for `df68047`. You move the name.",
+    "code": "+ df68047...4086691 gift-cards -> gift-cards (forced update)",
+    "lang": "text"
+   },
+   {
+    "say": "On Tuesday, your last commit is `4086691`. Tom sends a normal push with `1946066`, a commit with two parents. The first parent is `4086691`, so you take it.",
+    "code": "4086691..1946066  gift-cards -> gift-cards",
+    "lang": "text"
+   },
+   {
+    "say": "On the branch `card-message`, your last commit is `09afce4`. Tom sends a lease, and the lease says: replace only `c361b1e`. The two numbers are different, so the push stops.",
+    "code": "! [rejected]        card-message -> card-message (stale info)",
+    "lang": "text"
+   }
+  ]
+ },
+ "lab": {
+  "title": "Lose a commit with a lease, and find it again",
+  "minutes": 15,
+  "files": [
+   "labs/gift-cards/make-team.sh"
+  ],
+  "run": "bash make-team.sh ~/lease-lab tuesday",
+  "steps": [
+   "Open `labs/gift-cards`, and run the command above. Go to `~/lease-lab/tom`.",
+   "Run `git -C ../nina push`, and then `git fetch --quiet`. This fetch plays an editor that fetches in the background.",
+   "Make your three commits into one, with the `rebase -i` line of the part \"Clean your own branch\". Then run `git push --force-with-lease`.",
+   "Run `git ls-tree --name-only origin/card-message`. Write the name of the missing file, and get its commit back. Do not use the folder of Nina: your own laptop knows the number.",
+   "Run the tests, and push. Decide first: do you need force for this push?"
+  ],
+  "hints": [
+   "`git reflog origin/card-message` lists each place where your note was. The line with `fetch` has the number that you need.",
+   "`git cherry-pick` copies a commit onto your branch. After it, your line has the last commit of origin and one commit more, so a normal `git push` is enough."
+  ],
+  "done_when": "The tests say `Ran 4 tests` and `OK`, a normal push worked, and `git ls-tree --name-only origin/card-message` lists `test_message.py`."
+ },
+ "drill": {
+  "title": "Write the safe way from memory",
+  "minutes": 4,
+  "prompt": "Close this page. Git refused your push to a shared branch with `(fetch first)`. Write the commands from there to a normal push: get the news, read it, join it, test, push. Then compare your lines with the answer.",
+  "answer": {
+   "lang": "bash",
+   "src": "git fetch\ngit log --oneline HEAD..@{u}\ngit merge\n# a conflict? solve it, then git add and git commit\npython3 -m unittest\ngit push"
+  }
+ },
+ "recap": [
+  "A normal push refuses to remove a commit from the shared branch. A push with force asks no question.",
+  "`origin/gift-cards` is a note of your last fetch, and it can be old.",
+  "A merge compares each side with the last common commit. The same line with two changes is a conflict, and a person decides.",
+  "Git compares text, so run the tests after each merge.",
+  "A rebase writes new commits with new numbers. Use it only for commits that nobody else uses.",
+  "A push with a lease stops when the branch moved after your last fetch. Fetch and read directly before it."
+ ],
+ "quiz": [
+  {
+   "q": "Your tests were `Ran 48 tests` on Friday and are `Ran 45 tests` on Monday, all good. What do you look at first?",
+   "options": [
+    "The speed of the computer",
+    "The last pushes to the branch, and what they removed",
+    "The version of Python",
+    "Nothing, because all tests are good"
+   ],
+   "answer": 1,
+   "why": "Tests that are away cannot fail. Look for a `(forced update)` in the last fetch, or for a merge that dropped files."
+  },
+  {
+   "q": "`git status` says that your branch is up to date with `origin/gift-cards`. A colleague pushed ten minutes ago. Why does Git not show it?",
+   "options": [
+    "The colleague used a lease",
+    "Your branch has a conflict",
+    "The push needs one hour to arrive",
+    "Git compares with your last fetch, and that is older"
+   ],
+   "answer": 3,
+   "why": "`git status` does not ask origin. It reads the note `origin/gift-cards` on your laptop. Type `git fetch`, and then look again."
+  },
+  {
+   "q": "In a merge, only Nina changed `test_one_payment.py` after the merge base. What does Git do with this file?",
+   "options": [
+    "It takes the version of Nina, with no question",
+    "It stops with a conflict",
+    "It keeps the version of the base",
+    "It leaves the file out"
+   ],
+   "answer": 0,
+   "why": "Only one side changed it, so the decision is clear. A conflict needs two different changes at the same place."
+  },
+  {
+   "q": "You did a `git reset --hard` on your own branch, and a commit is not in `git log` any more. You did not push it. Where do you look?",
+   "from": "d08",
+   "options": [
+    "In `git log origin/main`",
+    "In the bin of the computer",
+    "In `git reflog`",
+    "In `git status`"
+   ],
+   "answer": 2,
+   "why": "The reflog lists each place where your branch was. The commit is still on the disk, and the reflog has its number."
+  },
+  {
+   "q": "You made a rebase on your own branch. The lease stops the push with `(stale info)`. What is the correct next step?",
+   "options": [
+    "Fetch, and read the new commits",
+    "Push with `--force`, because the branch is yours",
+    "Fetch, and push with the lease directly after it",
+    "Make the rebase again"
+   ],
+   "answer": 0,
+   "why": "Another person pushed to your branch. With `--force`, this commit is away. A fetch that you do not read has the same result, because the lease is then satisfied."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Branch",
+   "plain": "A line of work. In Git, it is a name that points at one commit."
+  },
+  {
+   "term": "Remote",
+   "plain": "A copy of the repository in another place. The usual name of the shared one is origin."
+  },
+  {
+   "term": "Fetch",
+   "plain": "Get the new commits from the remote. Your own branches and files do not change."
+  },
+  {
+   "term": "Merge",
+   "plain": "Join two branches. Git compares each side with their last common commit, the merge base."
+  },
+  {
+   "term": "Conflict",
+   "plain": "Both sides changed the same place in different ways, so Git stops and a person decides."
+  },
+  {
+   "term": "Fast-forward",
+   "plain": "A merge that only moves the name of the branch forward, and makes no commit."
+  },
+  {
+   "term": "Rebase",
+   "plain": "Write your commits again on top of a different commit. They get new numbers."
+  },
+  {
+   "term": "Lease",
+   "plain": "The condition of a push with force: only if the branch at origin is as your last fetch saw it."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "git fetch",
+   "what": "Get the news from origin, and change nothing of yours."
+  },
+  {
+   "cmd": "git log --oneline HEAD..@{u}",
+   "what": "Read the commits that origin has and you do not have."
+  },
+  {
+   "cmd": "git switch -c card-message",
+   "what": "Make a branch and go to it."
+  },
+  {
+   "cmd": "git push -u origin card-message",
+   "what": "Push a new branch the first time, and connect the two names."
+  },
+  {
+   "cmd": "git merge origin/gift-cards",
+   "what": "Join the news with your branch."
+  },
+  {
+   "cmd": "git merge --abort",
+   "what": "Go back to the state before the merge."
+  },
+  {
+   "cmd": "git rebase -i origin/gift-cards",
+   "what": "Write your own commits again, with a list that you can change."
+  },
+  {
+   "cmd": "git push --force-with-lease",
+   "what": "Replace your old commits, only if the branch is as you saw it last."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A colleague says: \"Git did not accept my push, so I used force, and now it works.\" Explain what the refusal said, and what you check now.",
+  "answer": "The refusal said that the branch at origin has a commit that is not in your line. The force moved the branch to your state, so this commit is away from it. I look at the line of the push: the number at the left is the old last commit. If you do not have it, I ask the person who pushed it. This person makes a new branch from the commits, and we merge it."
+ },
+ "interview": [
+  {
+   "q": "What is the difference between a merge and a rebase?",
+   "a": "Both bring two lines of work together. A merge keeps all commits and adds one with two parents. A rebase writes my commits again on top of the other branch, so they get new numbers and the history is one line. I use a rebase only for commits that nobody else uses, because the others still have the old ones."
+  },
+  {
+   "q": "Why does Git refuse a push, and what do you do?",
+   "a": "The last commit of the remote branch is not a part of my history, so the push removes something. I fetch, read the new commits, merge or rebase, run the tests, and push normally."
+  },
+  {
+   "q": "When is a push with force correct?",
+   "a": "When I replaced commits on my own branch, for example after a rebase. I use `--force-with-lease`, and I fetch and read before it, because the lease compares only with my last fetch. On a shared branch I never use it, and a branch protection must refuse it."
+  },
+  {
+   "q": "How does Git know that there is a conflict?",
+   "a": "It finds the merge base, the last common commit, and compares each side with it. A place that only one side changed goes in directly. If both sides changed the same place in different ways, Git writes both texts into the file and waits for a person."
+  }
+ ],
+ "deeper": {
+  "minutes": 5,
+  "body": "What does the shared repository do with commits that have no name? In our run, they were still there after the push with force:\n\n```text\n$ git -C ../origin.git branch --contains df68047\n$ git -C ../origin.git cat-file -t df68047\ncommit\n```\n\nThe first command prints nothing: no branch has the commit. The second one finds the commit all the same. So a person who can open the shared repository can give it a name again:\n\n```text\n$ git -C ../origin.git branch rescued df68047\n$ git fetch\nFrom ../origin\n * [new branch]      rescued    -> origin/rescued\n```\n\nThe number `df68047` stands in the answer to the push with force. This way needs no laptop of Nina, but it has two limits:\n\n- Git removes commits with no name when it cleans the repository. The normal limit is two weeks, as the documentation of `git gc` says.\n- At a service such as GitHub, you cannot open the repository like a folder. We did not test this way there.\n\nSo the first place to look is the laptop of the person who made the commits."
+ },
+ "sources": [
+  {
+   "title": "git push: force-with-lease, and the note on safety",
+   "url": "https://git-scm.com/docs/git-push"
+  },
+  {
+   "title": "git merge: conflicts and their marks",
+   "url": "https://git-scm.com/docs/git-merge"
+  },
+  {
+   "title": "Pro Git: rebasing, and when not to do it",
+   "url": "https://git-scm.com/book/en/v2/Git-Branching-Rebasing"
+  },
+  {
+   "title": "GitHub: protected branches",
+   "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches"
+  },
+  {
+   "title": "git gc: when commits with no name go away",
+   "url": "https://git-scm.com/docs/git-gc"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. Tom with his laptop is at the left, and Nina with her laptop is at the right. Origin, the shared repository, is in the middle. Two lists below it show the commits of the branch gift-cards and of a second branch.",
+  "legend": [
+   [
+    "new commits",
+    "mine"
+   ],
+   [
+    "a question to origin",
+    "req"
+   ],
+   [
+    "the answer",
+    "back"
+   ],
+   [
+    "a push with force",
+    "heavy"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -275,
+    -136,
+    550,
+    348
+   ],
+   "phone": [
+    -207,
+    -170,
+    414,
+    380
+   ]
+  },
+  "slots": {
+   "tom": {
+    "wide": [
+     -210,
+     20
+    ],
+    "phone": [
+     -140,
+     27
+    ]
+   },
+   "post": {
+    "wide": [
+     0,
+     101
+    ],
+    "phone": [
+     0,
+     101
+    ]
+   },
+   "nina": {
+    "wide": [
+     210,
+     20
+    ],
+    "phone": [
+     140,
+     27
+    ]
+   },
+   "gift": {
+    "wide": [
+     -140,
+     194
+    ],
+    "phone": [
+     -126,
+     190
+    ]
+   },
+   "own": {
+    "wide": [
+     140,
+     194
+    ],
+    "phone": [
+     126,
+     190
+    ]
+   }
+  },
+  "things": {
+   "post": {
+    "kind": "CommandPost",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "origin",
+    "opts": {
+     "on": "store"
+    }
+   },
+   "pl": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -2
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "pd": {
+    "kind": "LinkPoint",
+    "at": [
+     2,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "p1": {
+    "kind": "LinkPoint",
+    "at": [
+     1,
+     0
+    ],
+    "phone": [
+     1,
+     0
+    ]
+   },
+   "p2": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -1
+    ],
+    "phone": [
+     0,
+     -1
+    ]
+   },
+   "tom": {
+    "kind": "Person",
+    "at": [
+     -13,
+     -2
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Tom",
+    "opts": {
+     "role": "engineer",
+     "cut": "short",
+     "hair": "#6B4A35",
+     "shirt": "#5E9698",
+     "wears": "jumper",
+     "skin": "light",
+     "face": "right",
+     "hold": "laptop"
+    }
+   },
+   "nina": {
+    "kind": "Person",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "Nina",
+    "opts": {
+     "role": "engineer",
+     "cut": "long",
+     "hair": "#3B2A20",
+     "shirt": "#7C6FB0",
+     "face": "left",
+     "hold": "laptop"
+    }
+   },
+   "gift": {
+    "kind": "Form",
+    "at": [
+     1,
+     -11
+    ],
+    "phone": [
+     1,
+     -10
+    ],
+    "name": "gift-cards",
+    "opts": {
+     "scale": 2.2
+    }
+   },
+   "own": {
+    "kind": "Form",
+    "at": [
+     11,
+     -1
+    ],
+    "phone": [
+     10,
+     -1
+    ],
+    "name": "card-message",
+    "opts": {
+     "scale": 2.2
+    }
+   },
+   "shop": {
+    "kind": "Till",
+    "at": [
+     11,
+     -1
+    ],
+    "phone": [
+     10,
+     -1
+    ],
+    "name": "The shop",
+    "opts": {
+     "scale": 1.4
+    }
+   }
+  },
+  "links": {
+   "tom": [
+    "tom",
+    "pl",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "nina": [
+    "nina",
+    "pd",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "gift": [
+    "p1",
+    "gift",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "own": [
+    "p2",
+    "own",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "live": [
+    "p2",
+    "shop",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "The green tests",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "tom",
+     "nina",
+     "gift",
+     "shop"
+    ],
+    "set": {
+     "gift": {
+      "rows": []
+     }
+    },
+    "links": {
+     "own": "hide"
+    },
+    "beats": [
+     {
+      "say": "Nina pushes two commits to the shared branch: the rule and its test.",
+      "mark": [
+       "nina",
+       "gift"
+      ],
+      "move": [
+       [
+        "nina",
+        "mine"
+       ],
+       [
+        "gift",
+        "mine",
+        1100
+       ]
+      ],
+      "notes": [
+       [
+        "gift",
+        "2 commits of Nina",
+        "mint"
+       ]
+      ],
+      "set": {
+       "gift": {
+        "rows": [
+         {
+          "label": "rule",
+          "mark": "ok"
+         },
+         {
+          "label": "test",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "tom": "dashed",
+       "nina": "solid",
+       "gift": "solid",
+       "live": "dashed"
+      }
+     },
+     {
+      "say": "Git refuses the push of Tom, because he does not have these commits.",
+      "mark": [
+       "tom"
+      ],
+      "move": [
+       [
+        "tom",
+        "req"
+       ],
+       [
+        "tom",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "tom",
+        "fetch first",
+        "danger"
+       ]
+      ],
+      "links": {
+       "tom": "solid",
+       "nina": "dashed",
+       "gift": "dashed",
+       "live": "dashed"
+      }
+     },
+     {
+      "say": "Then he pushes with force, and the branch gets only the state of his laptop.",
+      "mark": [
+       "gift"
+      ],
+      "move": [
+       [
+        "tom",
+        "heavy"
+       ],
+       [
+        "gift",
+        "heavy",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "gift",
+        "rule and test are away",
+        "danger"
+       ],
+       [
+        "tom",
+        "2 tests, all good",
+        "sand"
+       ]
+      ],
+      "set": {
+       "gift": {
+        "rows": [
+         {
+          "label": "Tom"
+         },
+         {
+          "label": "rule",
+          "mark": "bad"
+         },
+         {
+          "label": "test",
+          "mark": "bad"
+         }
+        ]
+       }
+      },
+      "links": {
+       "tom": "solid",
+       "nina": "dashed",
+       "gift": "solid",
+       "live": "dashed"
+      }
+     },
+     {
+      "say": "The shop goes live from this branch, and one card pays two times.",
+      "mark": [
+       "shop"
+      ],
+      "move": [
+       [
+        "live",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "own",
+        "the card pays twice",
+        "danger"
+       ]
+      ],
+      "links": {
+       "tom": "dashed",
+       "nina": "dashed",
+       "gift": "dashed",
+       "live": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "A push with force takes commits away and reports no error."
+    ],
+    "part": 0
+   },
+   {
+    "title": "Talk with the shared copy",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "tom",
+     "nina",
+     "gift",
+     "own"
+    ],
+    "set": {
+     "gift": {
+      "rows": [
+       {
+        "label": "Tom"
+       }
+      ]
+     },
+     "own": {
+      "name": "one-payment",
+      "rows": []
+     }
+    },
+    "links": {
+     "live": "hide"
+    },
+    "beats": [
+     {
+      "say": "The two commits are away from the branch, but the laptop of Nina still has them.",
+      "mark": [
+       "nina"
+      ],
+      "notes": [
+       [
+        "nina",
+        "rule and test",
+        "mint"
+       ]
+      ],
+      "links": {
+       "tom": "dashed",
+       "nina": "dashed",
+       "gift": "dashed",
+       "own": "dashed"
+      }
+     },
+     {
+      "say": "She pushes them to origin with a new name, the branch one-payment.",
+      "voice": "She pushes them to origin with a new name, the branch one payment.",
+      "mark": [
+       "own"
+      ],
+      "move": [
+       [
+        "nina",
+        "mine"
+       ],
+       [
+        "own",
+        "mine",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "own",
+        "a new branch",
+        "mint"
+       ]
+      ],
+      "set": {
+       "own": {
+        "rows": [
+         {
+          "label": "rule",
+          "mark": "ok"
+         },
+         {
+          "label": "test",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "tom": "dashed",
+       "nina": "solid",
+       "gift": "dashed",
+       "own": "solid"
+      }
+     },
+     {
+      "say": "Tom types git fetch, and the two commits come to his laptop.",
+      "mark": [
+       "tom"
+      ],
+      "move": [
+       [
+        "tom",
+        "req"
+       ],
+       [
+        "tom",
+        "back",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "tom",
+        "2 new commits",
+        "mint"
+       ]
+      ],
+      "links": {
+       "tom": "solid",
+       "nina": "dashed",
+       "gift": "dashed",
+       "own": "dashed"
+      }
+     },
+     {
+      "say": "His files do not change, and the branch gift-cards does not move.",
+      "voice": "His files do not change, and the branch gift cards does not move.",
+      "mark": [
+       "gift"
+      ],
+      "notes": [
+       [
+        "gift",
+        "not changed",
+        "sand"
+       ]
+      ],
+      "links": {
+       "tom": "dashed",
+       "nina": "dashed",
+       "gift": "dashed",
+       "own": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A fetch gets the news and changes no work of yours."
+    ],
+    "part": 1
+   },
+   {
+    "title": "Join two branches",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "tom",
+     "nina",
+     "gift",
+     "own"
+    ],
+    "set": {
+     "gift": {
+      "rows": [
+       {
+        "label": "Tom"
+       }
+      ]
+     },
+     "own": {
+      "name": "one-payment",
+      "rows": [
+       {
+        "label": "rule"
+       },
+       {
+        "label": "test"
+       }
+      ]
+     }
+    },
+    "links": {
+     "live": "hide"
+    },
+    "beats": [
+     {
+      "say": "After the fetch, Tom has the two lines of work on his laptop.",
+      "mark": [
+       "tom"
+      ],
+      "notes": [
+       [
+        "gift",
+        "the line of Tom",
+        "sand"
+       ],
+       [
+        "own",
+        "the line of Nina",
+        "violet"
+       ]
+      ],
+      "links": {
+       "tom": "dashed",
+       "nina": "dashed",
+       "gift": "dashed",
+       "own": "dashed"
+      }
+     },
+     {
+      "say": "Git looks for the last commit that both lines have: add the gift cards.",
+      "mark": [
+       "tom"
+      ],
+      "notes": [
+       [
+        "tom",
+        "the base: 0790545",
+        "violet"
+       ]
+      ],
+      "links": {
+       "tom": "dashed",
+       "nina": "dashed",
+       "gift": "dashed",
+       "own": "dashed"
+      }
+     },
+     {
+      "say": "It compares each line with this base, and the test of Nina goes in directly.",
+      "mark": [
+       "own"
+      ],
+      "notes": [
+       [
+        "own",
+        "test: only one side",
+        "mint"
+       ]
+      ],
+      "links": {
+       "tom": "dashed",
+       "nina": "dashed",
+       "gift": "dashed",
+       "own": "dashed"
+      }
+     },
+     {
+      "say": "But both sides changed one line in giftcard.py, so Git cannot decide.",
+      "voice": "But both sides changed one line in the file gift card, so Git cannot decide.",
+      "mark": [
+       "tom"
+      ],
+      "notes": [
+       [
+        "tom",
+        "one line, two texts",
+        "danger"
+       ]
+      ],
+      "links": {
+       "tom": "dashed",
+       "nina": "dashed",
+       "gift": "dashed",
+       "own": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The base shows who changed what."
+    ],
+    "part": 2
+   },
+   {
+    "title": "A conflict",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "tom",
+     "nina",
+     "gift",
+     "own"
+    ],
+    "set": {
+     "gift": {
+      "rows": [
+       {
+        "label": "Tom"
+       }
+      ]
+     },
+     "own": {
+      "name": "one-payment",
+      "rows": [
+       {
+        "label": "rule"
+       },
+       {
+        "label": "test"
+       }
+      ]
+     }
+    },
+    "links": {
+     "live": "hide"
+    },
+    "beats": [
+     {
+      "say": "The merge stops on the laptop of Tom, and origin sees nothing of it.",
+      "mark": [
+       "tom"
+      ],
+      "notes": [
+       [
+        "tom",
+        "conflict",
+        "danger"
+       ],
+       [
+        "post",
+        "nothing new here",
+        "sand"
+       ]
+      ],
+      "links": {
+       "tom": "dashed",
+       "nina": "dashed",
+       "gift": "dashed",
+       "own": "dashed"
+      }
+     },
+     {
+      "say": "Tom writes one line that is right for both, and removes the marks.",
+      "mark": [
+       "tom"
+      ],
+      "notes": [
+       [
+        "tom",
+        "solved by a person",
+        "violet"
+       ]
+      ],
+      "links": {
+       "tom": "dashed",
+       "nina": "dashed",
+       "gift": "dashed",
+       "own": "dashed"
+      }
+     },
+     {
+      "say": "He runs the tests before the commit, and now all three are good.",
+      "mark": [
+       "tom"
+      ],
+      "notes": [
+       [
+        "tom",
+        "3 tests, all good",
+        "mint"
+       ]
+      ],
+      "links": {
+       "tom": "dashed",
+       "nina": "dashed",
+       "gift": "dashed",
+       "own": "dashed"
+      }
+     },
+     {
+      "say": "Then a normal push is enough, because origin loses no commit.",
+      "mark": [
+       "gift"
+      ],
+      "move": [
+       [
+        "tom",
+        "mine"
+       ],
+       [
+        "gift",
+        "mine",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "nothing gets lost",
+        "mint"
+       ],
+       [
+        "gift",
+        "all work is here",
+        "mint"
+       ]
+      ],
+      "set": {
+       "gift": {
+        "rows": [
+         {
+          "label": "Tom",
+          "mark": "ok"
+         },
+         {
+          "label": "rule",
+          "mark": "ok"
+         },
+         {
+          "label": "test",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "tom": "solid",
+       "nina": "dashed",
+       "gift": "solid",
+       "own": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Run the tests after each merge, because Git compares only text."
+    ],
+    "part": 3
+   },
+   {
+    "title": "Clean your own branch",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "tom",
+     "nina",
+     "gift",
+     "own"
+    ],
+    "set": {
+     "gift": {
+      "rows": [
+       {
+        "label": "Tom"
+       },
+       {
+        "label": "rule"
+       },
+       {
+        "label": "test"
+       }
+      ]
+     },
+     "own": {
+      "rows": []
+     }
+    },
+    "links": {
+     "live": "hide"
+    },
+    "beats": [
+     {
+      "say": "Tom pushes three small commits to a branch of his own, card-message.",
+      "voice": "Tom pushes three small commits to a branch of his own, card message.",
+      "mark": [
+       "own"
+      ],
+      "move": [
+       [
+        "tom",
+        "mine"
+       ],
+       [
+        "own",
+        "mine",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "own",
+        "3 commits of Tom",
+        "sand"
+       ]
+      ],
+      "set": {
+       "own": {
+        "rows": [
+         {
+          "label": "text"
+         },
+         {
+          "label": "wip"
+         },
+         {
+          "label": "typo"
+         }
+        ]
+       }
+      },
+      "links": {
+       "tom": "solid",
+       "nina": "dashed",
+       "gift": "dashed",
+       "own": "solid"
+      }
+     },
+     {
+      "say": "In the same hour, Nina pushes a new card to gift-cards.",
+      "voice": "In the same hour, Nina pushes a new card to gift cards.",
+      "mark": [
+       "gift"
+      ],
+      "move": [
+       [
+        "nina",
+        "mine"
+       ],
+       [
+        "gift",
+        "mine",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "gift",
+        "a card of 50 euros",
+        "mint"
+       ]
+      ],
+      "set": {
+       "gift": {
+        "rows": [
+         {
+          "label": "Tom"
+         },
+         {
+          "label": "rule"
+         },
+         {
+          "label": "test"
+         },
+         {
+          "label": "card",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "tom": "dashed",
+       "nina": "solid",
+       "gift": "solid",
+       "own": "dashed"
+      }
+     },
+     {
+      "say": "Tom fetches, and writes his three commits again as one, on top of hers.",
+      "mark": [
+       "tom"
+      ],
+      "move": [
+       [
+        "tom",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "tom",
+        "1 new commit",
+        "mint"
+       ]
+      ],
+      "links": {
+       "tom": "solid",
+       "nina": "dashed",
+       "gift": "dashed",
+       "own": "dashed"
+      }
+     },
+     {
+      "say": "Git refuses his push, because origin still has the three old commits.",
+      "mark": [
+       "tom",
+       "own"
+      ],
+      "move": [
+       [
+        "tom",
+        "req"
+       ],
+       [
+        "tom",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "tom",
+        "refused",
+        "danger"
+       ],
+       [
+        "own",
+        "3 old commits",
+        "sand"
+       ]
+      ],
+      "links": {
+       "tom": "solid",
+       "nina": "dashed",
+       "gift": "dashed",
+       "own": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A rebase writes new commits. It does not change the old ones."
+    ],
+    "part": 4
+   },
+   {
+    "title": "Push with a lease",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "tom",
+     "nina",
+     "gift",
+     "own"
+    ],
+    "set": {
+     "gift": {
+      "rows": [
+       {
+        "label": "Tom"
+       },
+       {
+        "label": "rule"
+       },
+       {
+        "label": "test"
+       },
+       {
+        "label": "card"
+       }
+      ]
+     },
+     "own": {
+      "rows": [
+       {
+        "label": "text"
+       },
+       {
+        "label": "wip"
+       },
+       {
+        "label": "typo"
+       }
+      ]
+     }
+    },
+    "links": {
+     "live": "hide"
+    },
+    "beats": [
+     {
+      "say": "Nina pushes a test to the branch of Tom, and he does not know it.",
+      "mark": [
+       "own"
+      ],
+      "move": [
+       [
+        "nina",
+        "mine"
+       ],
+       [
+        "own",
+        "mine",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "own",
+        "a new test",
+        "mint"
+       ]
+      ],
+      "set": {
+       "own": {
+        "rows": [
+         {
+          "label": "text"
+         },
+         {
+          "label": "wip"
+         },
+         {
+          "label": "typo"
+         },
+         {
+          "label": "test",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "tom": "dashed",
+       "nina": "solid",
+       "gift": "dashed",
+       "own": "solid"
+      }
+     },
+     {
+      "say": "His push with a lease stops, because the branch is not as he saw it.",
+      "mark": [
+       "tom"
+      ],
+      "move": [
+       [
+        "tom",
+        "req"
+       ],
+       [
+        "tom",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "tom",
+        "stale info",
+        "danger"
+       ],
+       [
+        "own",
+        "no commit is away",
+        "mint"
+       ]
+      ],
+      "links": {
+       "tom": "solid",
+       "nina": "dashed",
+       "gift": "dashed",
+       "own": "dashed"
+      }
+     },
+     {
+      "say": "So Tom fetches, reads the new commit, and copies the test onto his branch.",
+      "mark": [
+       "tom"
+      ],
+      "move": [
+       [
+        "tom",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "tom",
+        "4 tests, all good",
+        "mint"
+       ]
+      ],
+      "links": {
+       "tom": "solid",
+       "nina": "dashed",
+       "gift": "dashed",
+       "own": "dashed"
+      }
+     },
+     {
+      "say": "The next push with a lease replaces his old commits, and the test stays.",
+      "mark": [
+       "own"
+      ],
+      "move": [
+       [
+        "tom",
+        "mine"
+       ],
+       [
+        "own",
+        "mine",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "own",
+        "clean, with the test",
+        "mint"
+       ]
+      ],
+      "set": {
+       "own": {
+        "rows": [
+         {
+          "label": "text",
+          "mark": "ok"
+         },
+         {
+          "label": "test",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "tom": "solid",
+       "nina": "dashed",
+       "gift": "dashed",
+       "own": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The limit",
+     "The lease knows your last fetch. It does not know if you read it."
+    ],
+    "part": 5
+   },
+   {
+    "title": "When, dos and don’ts",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "tom",
+     "nina",
+     "gift",
+     "own"
+    ],
+    "set": {
+     "gift": {
+      "rows": [
+       {
+        "label": "Tom"
+       },
+       {
+        "label": "rule"
+       },
+       {
+        "label": "test"
+       },
+       {
+        "label": "card"
+       }
+      ]
+     },
+     "own": {
+      "rows": [
+       {
+        "label": "text"
+       },
+       {
+        "label": "test"
+       }
+      ]
+     }
+    },
+    "links": {
+     "live": "hide"
+    },
+    "beats": [
+     {
+      "say": "On his own branch, Tom can replace old commits with a lease.",
+      "mark": [
+       "own"
+      ],
+      "move": [
+       [
+        "tom",
+        "req"
+       ],
+       [
+        "own",
+        "req",
+        1100
+       ]
+      ],
+      "notes": [
+       [
+        "own",
+        "a lease is right",
+        "mint"
+       ]
+      ],
+      "links": {
+       "tom": "solid",
+       "nina": "dashed",
+       "gift": "dashed",
+       "own": "solid"
+      }
+     },
+     {
+      "say": "The shared branch has a protection, so it refuses each push with force.",
+      "mark": [
+       "gift"
+      ],
+      "move": [
+       [
+        "tom",
+        "heavy"
+       ],
+       [
+        "tom",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "gift",
+        "protected",
+        "mint"
+       ],
+       [
+        "post",
+        "no force here",
+        "danger"
+       ]
+      ],
+      "links": {
+       "tom": "solid",
+       "nina": "dashed",
+       "gift": "dashed",
+       "own": "dashed"
+      }
+     },
+     {
+      "say": "Tom merges his work into gift-cards, and a normal push is enough.",
+      "voice": "Tom merges his work into gift cards, and a normal push is enough.",
+      "mark": [
+       "gift"
+      ],
+      "move": [
+       [
+        "tom",
+        "mine"
+       ],
+       [
+        "gift",
+        "mine",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "gift",
+        "all work is here",
+        "mint"
+       ],
+       [
+        "post",
+        "nothing gets lost",
+        "mint"
+       ]
+      ],
+      "set": {
+       "gift": {
+        "rows": [
+         {
+          "label": "rule",
+          "mark": "ok"
+         },
+         {
+          "label": "test",
+          "mark": "ok"
+         },
+         {
+          "label": "card",
+          "mark": "ok"
+         },
+         {
+          "label": "text",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "tom": "solid",
+       "nina": "dashed",
+       "gift": "solid",
+       "own": "dashed"
+      }
+     },
+     {
+      "say": "The shop goes live again, and one card pays one time.",
+      "mark": [
+       "shop"
+      ],
+      "move": [
+       [
+        "live",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "own",
+        "a card works once",
+        "mint"
+       ]
+      ],
+      "add": [
+       "shop"
+      ],
+      "remove": [
+       "own"
+      ],
+      "links": {
+       "tom": "dashed",
+       "nina": "dashed",
+       "gift": "dashed",
+       "own": "hide",
+       "live": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Fetch and read before each push."
+    ],
+    "part": 6
+   }
+  ]
+ }
+}

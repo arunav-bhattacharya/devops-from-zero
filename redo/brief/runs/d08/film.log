@@ -1,0 +1,105 @@
+
+# step 2: the trouble
+$ cd ~/bookshop
+$ git log --oneline -4
+9d8d7c6 (HEAD -> main) Remove a book from the cart
+f66b595 Change the number of a book
+0b50436 Add the cart
+d24e5f5 Free delivery from 20 euros
+$ git reset --hard HEAD~3
+HEAD is now at d24e5f5 Free delivery from 20 euros
+$ git log --oneline -4
+d24e5f5 (HEAD -> main) Free delivery from 20 euros
+3bf726a Add the delivery cost
+a1362a3 Start the Bookshop project
+$ ls
+delivery.py	ideas.txt	README.md
+
+# step 13: the reflog
+$ git reflog -4
+d24e5f5 (HEAD -> main) HEAD@{0}: reset: moving to HEAD~3
+9d8d7c6 HEAD@{1}: commit: Remove a book from the cart
+f66b595 HEAD@{2}: commit: Change the number of a book
+0b50436 HEAD@{3}: commit: Add the cart
+$ git reflog
+d24e5f5 (HEAD -> main) HEAD@{0}: reset: moving to HEAD~3
+9d8d7c6 HEAD@{1}: commit: Remove a book from the cart
+f66b595 HEAD@{2}: commit: Change the number of a book
+0b50436 HEAD@{3}: commit: Add the cart
+d24e5f5 (HEAD -> main) HEAD@{4}: commit: Free delivery from 20 euros
+3bf726a HEAD@{5}: commit: Add the delivery cost
+a1362a3 HEAD@{6}: commit (initial): Start the Bookshop project
+
+# step 14: a name for the lost commit
+$ git branch rescue HEAD@{1}
+$ git log --oneline -4 rescue
+9d8d7c6 (rescue) Remove a book from the cart
+f66b595 Change the number of a book
+0b50436 Add the cart
+d24e5f5 (HEAD -> main) Free delivery from 20 euros
+
+# step 15: back
+$ git reset --hard rescue
+HEAD is now at 9d8d7c6 Remove a book from the cart
+$ ls
+cart.py		delivery.py	ideas.txt	README.md
+$ git log --oneline -4
+9d8d7c6 (HEAD -> main, rescue) Remove a book from the cart
+f66b595 Change the number of a book
+0b50436 Add the cart
+d24e5f5 Free delivery from 20 euros
+
+# step 16: really gone
+$ echo "# gift cards" >> cart.py
+$ git reset --hard
+HEAD is now at 9d8d7c6 Remove a book from the cart
+$ tail -2 cart.py
+def remove(book):
+    cart.clear()
+$ grep gift cart.py   [exit 1]
+$ git reflog -1
+9d8d7c6 (HEAD -> main, rescue) HEAD@{0}: reset: moving to HEAD
+$ ls
+cart.py		delivery.py	ideas.txt	README.md
+
+# step 18: undo the last commit, and keep the work
+$ git reset --soft HEAD~1
+$ git status --short
+M  cart.py
+?? ideas.txt
+$ sed -i '' 's/cart.clear()/del cart[book]/' cart.py
+$ git add cart.py
+$ git commit -m "Remove one book from the cart"
+[main 1a63c4c] Remove one book from the cart
+ 1 file changed, 4 insertions(+)
+$ git log --oneline -4
+1a63c4c (HEAD -> main) Remove one book from the cart
+f66b595 Change the number of a book
+0b50436 Add the cart
+d24e5f5 Free delivery from 20 euros
+
+# step 19: revert
+$ git log --oneline -1 -- delivery.py
+d24e5f5 Free delivery from 20 euros
+$ git revert --no-edit HEAD~3
+[main 46dcafa] Revert "Free delivery from 20 euros"
+ Date: Tue Oct 6 14:00:00 2026 +0000
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ cat delivery.py
+"""The delivery cost of Bookshop, in euros."""
+
+COST = 4
+FREE_FROM = 30
+$ git log --oneline -3
+46dcafa (HEAD -> main) Revert "Free delivery from 20 euros"
+1a63c4c Remove one book from the cart
+f66b595 Change the number of a book
+
+# step 20: gitignore
+$ cat .gitignore
+.env
+*.log
+$ git status --short
+?? ideas.txt
+$ git check-ignore -v .env
+.gitignore:1:.env	.env

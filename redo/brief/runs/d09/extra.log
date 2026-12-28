@@ -1,0 +1,253 @@
+
+## the lease on Monday, in place of force
+$ git push --force-with-lease
+To ../origin.git
+ ! [rejected]        gift-cards -> gift-cards (stale info)
+error: failed to push some refs to '../origin.git'
+[exit code 1]
+
+## a merge that stops: back to the state before it
+$ git fetch
+From ../origin
+   0790545..df68047  gift-cards -> origin/gift-cards
+$ git merge origin/gift-cards
+Auto-merging giftcard.py
+CONFLICT (content): Merge conflict in giftcard.py
+Automatic merge failed; fix conflicts and then commit the result.
+[exit code 1]
+$ git status
+On branch gift-cards
+Your branch and 'origin/gift-cards' have diverged,
+and have 1 and 2 different commits each, respectively.
+  (use "git pull" if you want to integrate the remote branch with yours)
+
+You have unmerged paths.
+  (fix conflicts and run "git commit")
+  (use "git merge --abort" to abort the merge)
+
+Changes to be committed:
+	new file:   test_one_payment.py
+
+Unmerged paths:
+  (use "git add <file>..." to mark resolution)
+	both modified:   giftcard.py
+
+$ git merge --abort
+$ git status -sb
+## gift-cards...origin/gift-cards [ahead 1, behind 2]
+
+## the third text in a conflict: zdiff3
+$ git -c merge.conflictStyle=zdiff3 merge origin/gift-cards
+Auto-merging giftcard.py
+CONFLICT (content): Merge conflict in giftcard.py
+Automatic merge failed; fix conflicts and then commit the result.
+[exit code 1]
+$ cat giftcard.py
+cards = {"BOOK-20": 20}
+
+
+def pay(code, price):
+<<<<<<< HEAD
+    rest = max(price - cards[code], 0)
+||||||| 0790545
+    rest = price - cards[code]
+=======
+    rest = price - cards.pop(code, 0)
+>>>>>>> origin/gift-cards
+    return rest
+$ git diff --check
+giftcard.py:5: leftover conflict marker
+giftcard.py:7: leftover conflict marker
+giftcard.py:9: leftover conflict marker
+giftcard.py:11: leftover conflict marker
+[exit code 2]
+
+## git pull with two lines of work, and no setting
+$ git pull
+hint: You have divergent branches and need to specify how to reconcile them.
+hint: You can do so by running one of the following commands sometime before
+hint: your next pull:
+hint:
+hint:   git config pull.rebase false  # merge
+hint:   git config pull.rebase true   # rebase
+hint:   git config pull.ff only       # fast-forward only
+hint:
+hint: You can replace "git config" with "git config --global" to set a default
+hint: preference for all repositories. You can also pass --rebase, --no-rebase,
+hint: or --ff-only on the command line to override the configured default per
+hint: invocation.
+fatal: Need to specify how to reconcile divergent branches.
+[exit code 128]
+
+## the pushed commits after a force: does the shared copy still have them?
+$ git -C ../origin.git branch --contains df68047
+$ git -C ../origin.git cat-file -t df68047
+commit
+$ git -C ../nina log --oneline -2 gift-cards
+df68047 Test: a card pays one time
+ca5e1be One card, one payment
+$ git -C ../nina push
+To ../origin.git
+ ! [rejected]        gift-cards -> gift-cards (fetch first)
+error: failed to push some refs to '../origin.git'
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+[exit code 1]
+$ git fetch
+From ../origin
+ + df68047...4086691 gift-cards -> origin/gift-cards  (forced update)
+$ git status -sb
+## gift-cards...origin/gift-cards [ahead 2, behind 1]
+
+## a blind lease, the reflog of the note, and force-if-includes
+$ git fetch --quiet
+$ git rebase --quiet -i origin/gift-cards
+$ git push --force-with-lease --force-if-includes
+To ../origin.git
+ ! [rejected]        card-message -> card-message (remote ref updated since checkout)
+error: failed to push some refs to '../origin.git'
+hint: Updates were rejected because the tip of the remote-tracking branch has
+hint: been updated since the last checkout. If you want to integrate the
+hint: remote changes, use 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+[exit code 1]
+$ git push --force-with-lease
+To ../origin.git
+ + 09afce4...86cd074 card-message -> card-message (forced update)
+$ git reflog origin/card-message
+86cd074 refs/remotes/origin/card-message@{0}: update by push
+09afce4 refs/remotes/origin/card-message@{1}: fetch --quiet: fast-forward
+c361b1e refs/remotes/origin/card-message@{2}: update by push
+$ git log --oneline -1 origin/card-message@{1}
+09afce4 Test the empty card
+
+## force-if-includes after the cherry-pick
+$ git push --force-with-lease --force-if-includes
+To ../origin.git
+ ! [rejected]        card-message -> card-message (remote ref updated since checkout)
+error: failed to push some refs to '../origin.git'
+hint: Updates were rejected because the tip of the remote-tracking branch has
+hint: been updated since the last checkout. If you want to integrate the
+hint: remote changes, use 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+[exit code 1]
+$ git push --force-with-lease=card-message:09afce4
+To ../origin.git
+ + 09afce4...7678c4d card-message -> card-message (forced update)
+
+## a rebase with a conflict
+$ git rebase origin/gift-cards
+Auto-merging giftcard.py
+CONFLICT (content): Merge conflict in giftcard.py
+error: could not apply 4086691... The price is never below zero
+hint: Resolve all conflicts manually, mark them as resolved with
+hint: "git add/rm <conflicted_files>", then run "git rebase --continue".
+hint: You can instead skip this commit: run "git rebase --skip".
+hint: To abort and get back to the state before "git rebase", run "git rebase --abort".
+hint: Disable this message with "git config set advice.mergeConflict false"
+Could not apply 4086691... # The price is never below zero
+[exit code 1]
+$ git status --short --branch
+## HEAD (no branch)
+UU giftcard.py
+M  test_giftcard.py
+$ git rebase --abort
+
+## the commits after the force, without the laptop of Nina: the id in the line of the push
+$ git push --force
+To ../origin.git
+ + df68047...4086691 gift-cards -> gift-cards (forced update)
+$ git fetch origin df68047a
+fatal: couldn't find remote ref df68047a
+[exit code 128]
+$ git -C ../origin.git branch rescued df68047
+$ git fetch
+From ../origin
+ * [new branch]      rescued    -> origin/rescued
+$ git log --oneline HEAD..origin/rescued
+df68047 Test: a card pays one time
+ca5e1be One card, one payment
+
+## one branch, one laptop: the normal push
+$ git status -sb
+## gift-cards...origin/gift-cards [ahead 1]
+$ git log --oneline HEAD..@{u}
+$ git fetch
+From ../origin
+   0790545..df68047  gift-cards -> origin/gift-cards
+$ git status -sb
+## gift-cards...origin/gift-cards [ahead 1, behind 2]
+$ git log --oneline HEAD..@{u}
+df68047 Test: a card pays one time
+ca5e1be One card, one payment
+$ git log --oneline @{u}..HEAD
+4086691 The price is never below zero
+
+## revert: a mistake on the shared branch, with no force
+$ git switch --quiet --detach origin/gift-cards
+$ git revert --no-edit df68047
+[detached HEAD 5407625] Revert "Test: a card pays one time"
+ Date: Tue Oct 13 16:00:00 2026 +0200
+ 1 file changed, 9 deletions(-)
+ delete mode 100644 test_one_payment.py
+$ git log --oneline -3
+5407625 Revert "Test: a card pays one time"
+df68047 Test: a card pays one time
+ca5e1be One card, one payment
+
+## the wrong solution: only the line of Tom, and the test of Nina
+$ git diff --check
+$ python3 -m unittest 2>&1 | grep -v '^  File'
+..F
+======================================================================
+FAIL: test_card_pays_one_time (test_one_payment.OnePayment.test_card_pays_one_time)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+    self.assertEqual(giftcard.pay("BOOK-20", 50), 50)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 30 != 50
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+FAILED (failures=1)
+
+## a rebase: which side is HEAD, and an empty list
+$ cat giftcard.py
+cards = {"BOOK-20": 20}
+
+
+def pay(code, price):
+<<<<<<< HEAD
+    rest = price - cards.pop(code, 0)
+=======
+    rest = max(price - cards[code], 0)
+>>>>>>> 4086691 (The price is never below zero)
+    return rest
+$ git rebase -i origin/gift-cards
+error: nothing to do
+[exit code 1]
+$ git log --oneline -1
+4086691 The price is never below zero
+
+## ff-only
+$ git merge --ff-only origin/gift-cards
+hint: Diverging branches can't be fast-forwarded, you need to either:
+hint:
+hint: 	git merge --no-ff
+hint:
+hint: or:
+hint:
+hint: 	git rebase
+hint:
+hint: Disable this message with "git config set advice.diverging false"
+fatal: Not possible to fast-forward, aborting.
+[exit code 128]
+
+## the drill: git merge with no name takes the note of the branch
+$ git merge 2>&1 | head -2
+Auto-merging giftcard.py
+CONFLICT (content): Merge conflict in giftcard.py

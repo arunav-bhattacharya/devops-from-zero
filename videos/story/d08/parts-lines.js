@@ -1,0 +1,26 @@
+// the commands of this film with their colours, made from commands.txt by redo/tools/zshlines.py
+Object.assign(KIT.LINES, {
+ "$ git log --oneline -4": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">log</tspan> <tspan fill=\"#3CCFE0\">--oneline</tspan> <tspan fill=\"#3CCFE0\">-4</tspan>",
+ "$ git reset --hard HEAD~3": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">reset</tspan> <tspan fill=\"#3CCFE0\">--hard</tspan> HEAD~3",
+ "$ ls": "<tspan fill=\"#3FD36B\">ls</tspan>",
+ "$ git init test": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">init</tspan> test",
+ "$ ls -a test": "<tspan fill=\"#3FD36B\">ls</tspan> <tspan fill=\"#3CCFE0\">-a</tspan> test",
+ "$ git status --short": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">status</tspan> <tspan fill=\"#3CCFE0\">--short</tspan>",
+ "$ git add cart.py": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">add</tspan> <tspan fill=\"#D392F0\">cart.py</tspan>",
+ "$ git commit -m \"Add the cart\"": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">commit</tspan> <tspan fill=\"#3CCFE0\">-m</tspan> <tspan fill=\"#E9CF5E\">\"Add the cart\"</tspan>",
+ "$ git commit -m \"Change the number of a book\"": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">commit</tspan> <tspan fill=\"#3CCFE0\">-m</tspan> <tspan fill=\"#E9CF5E\">\"Change the number of a book\"</tspan>",
+ "$ git branch -v": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">branch</tspan> <tspan fill=\"#3CCFE0\">-v</tspan>",
+ "$ git log --oneline -1": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">log</tspan> <tspan fill=\"#3CCFE0\">--oneline</tspan> <tspan fill=\"#3CCFE0\">-1</tspan>",
+ "$ git reflog -4": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">reflog</tspan> <tspan fill=\"#3CCFE0\">-4</tspan>",
+ "$ git branch rescue HEAD@{1}": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">branch</tspan> rescue HEAD@{1}",
+ "$ git log --oneline -4 rescue": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">log</tspan> <tspan fill=\"#3CCFE0\">--oneline</tspan> <tspan fill=\"#3CCFE0\">-4</tspan> rescue",
+ "$ git reset --hard rescue": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">reset</tspan> <tspan fill=\"#3CCFE0\">--hard</tspan> rescue",
+ "$ echo \"# gift cards\" &gt;&gt; cart.py": "<tspan fill=\"#3FD36B\">echo</tspan> <tspan fill=\"#E9CF5E\">\"# gift cards\"</tspan> &gt;&gt; <tspan fill=\"#D392F0\">cart.py</tspan>",
+ "$ git reset --hard": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">reset</tspan> <tspan fill=\"#3CCFE0\">--hard</tspan>",
+ "$ grep gift cart.py": "<tspan fill=\"#3FD36B\">grep</tspan> gift <tspan fill=\"#D392F0\">cart.py</tspan>",
+ "$ git reflog -1": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">reflog</tspan> <tspan fill=\"#3CCFE0\">-1</tspan>",
+ "$ git reset --soft HEAD~1": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">reset</tspan> <tspan fill=\"#3CCFE0\">--soft</tspan> HEAD~1",
+ "$ git commit -m \"Remove one book from the cart\"": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">commit</tspan> <tspan fill=\"#3CCFE0\">-m</tspan> <tspan fill=\"#E9CF5E\">\"Remove one book from the cart\"</tspan>",
+ "$ git revert --no-edit d24e5f5": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">revert</tspan> <tspan fill=\"#3CCFE0\">--no-edit</tspan> d24e5f5",
+ "$ cat .gitignore": "<tspan fill=\"#3FD36B\">cat</tspan> .gitignore"
+});

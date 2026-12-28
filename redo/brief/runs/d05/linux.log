@@ -1,0 +1,291 @@
+access.log, access.log.1 and events.jsonl are ready
+$ wc -l access.log
+12400 access.log
+
+$ head -n 1 access.log
+192.0.2.214 - - [30/Oct/2026:00:00:50 +0000] "GET /cart HTTP/1.1" 200 2026 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/140.0"
+
+$ head -n 3 access.log | wc -l
+3
+
+$ awk '{print $1, $9}' access.log \
+    | head -n 3
+192.0.2.214 200
+192.0.2.39 200
+198.51.100.234 200
+
+$ awk '$9 >= 400 {print $1}' access.log \
+    | wc -l
+1900
+
+$ awk '$9 >= 400 {print $1}' access.log \
+    | uniq -c | head -n 5
+      1 192.0.2.22
+    206 203.0.113.66
+      1 198.51.100.106
+      1 192.0.2.176
+    206 203.0.113.66
+
+$ awk '$9 >= 400 {print $1}' access.log \
+    | sort | uniq -c | head -n 3
+      3 192.0.2.102
+      3 192.0.2.107
+      6 192.0.2.112
+
+$ awk '$9 >= 400 {print $1}' access.log \
+    | sort | uniq -c | sort -rn | head
+    412 203.0.113.66
+    238 198.51.100.20
+     96 192.0.2.38
+     83 192.0.2.113
+     71 192.0.2.188
+     64 198.51.100.8
+     57 198.51.100.83
+     55 192.0.2.7
+     49 198.51.100.158
+     42 198.51.100.233
+
+$ awk '$9 >= 400 {print $1}' access.log \
+    | sort | uniq -c | sort -rn | head \
+    > top10.txt
+
+$ cat top10.txt
+    412 203.0.113.66
+    238 198.51.100.20
+     96 192.0.2.38
+     83 192.0.2.113
+     71 192.0.2.188
+     64 198.51.100.8
+     57 198.51.100.83
+     55 192.0.2.7
+     49 198.51.100.158
+     42 198.51.100.233
+
+$ cat access.log access.log.1 | wc -l
+cat: access.log.1: Permission denied
+12400
+
+$ cat access.log access.log.1 \
+    2> problems.txt | wc -l
+12400
+
+$ cat problems.txt
+cat: access.log.1: Permission denied
+
+$ head -n 1 events.jsonl
+{"time": "05:00:50", "event": "login", "address": "203.0.113.217", "customer": 4295}
+
+$ head -n 1 events.jsonl | jq .customer
+bash: line 1: jq: command not found
+[exit code 127]
+
+$ jq 'select(.address == "198.51.100.20")
+    | .customer' events.jsonl \
+    | sort | uniq | wc -l
+bash: line 2: jq: command not found
+0
+
+$ jq 'select(.address == "203.0.113.66")
+    | .customer' events.jsonl \
+    | sort | uniq | wc -l
+bash: line 2: jq: command not found
+0
+
+$ bash top-errors.sh
+    412 203.0.113.66
+    238 198.51.100.20
+     96 192.0.2.38
+     83 192.0.2.113
+     71 192.0.2.188
+     64 198.51.100.8
+     57 198.51.100.83
+     55 192.0.2.7
+     49 198.51.100.158
+     42 198.51.100.233
+
+$ sudo nginx -s reload
+bash: line 1: sudo: command not found
+[exit code 127]
+
+$ cksum access.log events.jsonl
+2500998046 1734292 access.log
+2667608003 124981 events.jsonl
+
+$ awk '$9 >= 400 {print $1}' access.log | uniq -c | wc -l
+1384
+
+$ awk '$9 >= 400 {print $1}' access.log | sort | uniq -c | wc -l
+159
+
+$ awk '$9 >= 400 {print $1}' access.log | uniq -c | sort -rn | head -n 5
+    206 203.0.113.66
+    206 203.0.113.66
+      5 198.51.100.20
+      5 198.51.100.20
+      4 198.51.100.20
+
+$ awk '$9 >= 400 {print $1}' access.log | sort | uniq -c | sort -r | head -n 3
+    412 203.0.113.66
+    238 198.51.100.20
+     96 192.0.2.38
+
+$ awk '$1 == "203.0.113.66" {print $9, $7}' access.log | sort | uniq -c | sort -rn
+    412 401 /login
+
+$ awk '$1 == "198.51.100.20" {print $9, $7}' access.log | sort | uniq -c | sort -rn
+    200 303 /login
+    141 401 /login
+     35 404 /books/old-list
+     33 404 /favicon.ico
+     31 201 /orders
+     29 404 /img/cover-1187.jpg
+
+$ awk '$1 == "203.0.113.66"' access.log | head -n 1
+203.0.113.66 - - [30/Oct/2026:02:12:00 +0000] "POST /login HTTP/1.1" 401 153 "-" "curl/8.5.0"
+
+$ awk '{print $9}' access.log | sort | uniq -c | sort -rn
+   9019 200
+   1290 401
+   1100 303
+    610 404
+    381 201
+
+$ printf '1\n10\n9\n' | sort
+1
+10
+9
+
+$ printf '1\n10\n9\n' | sort -n
+1
+9
+10
+
+$ printf 'pear\napple\n' > names.txt; sort names.txt > names.txt; wc -c names.txt
+0 names.txt
+
+$ printf 'pear\napple\n' > names.txt; sort names.txt > sorted.txt; cat sorted.txt
+apple
+pear
+
+$ printf 'pear\napple\n' > names.txt; sort -o names.txt names.txt; cat names.txt
+apple
+pear
+
+$ echo '192.0.2.9 - - [30/Oct/2026:09:00:00 +0000] "-" 400 0 "-" "-"' | awk '$9 >= 400 {print $1}' | wc -l
+0
+
+$ awk "$9 >= 400 {print $1}" access.log | head -n 2
+awk: line 1: syntax error at or near >=
+
+$ awk '$9 >= 400 {print $1}' access.log access.log.1 | wc -l
+awk: cannot open "access.log.1" (Permission denied)
+1900
+
+$ awk '$9 >= 400 {print $1}' access.log.1 access.log | wc -l
+awk: cannot open "access.log.1" (Permission denied)
+0
+
+$ cat access.log access.log.1 > all.txt 2>&1; tail -n 1 all.txt
+cat: access.log.1: Permission denied
+
+$ cat access.log access.log.1 2>&1 | wc -l
+12401
+
+$ cat lost.log | wc -l; echo $?
+cat: lost.log: No such file or directory
+0
+0
+
+$ grep -c 401 access.log
+1311
+
+$ awk '$9 == 401' access.log | wc -l
+1290
+
+$ time (awk '$9 >= 400 {print $1}' access.log | sort | uniq -c | sort -rn | head > /dev/null)
+
+real	0m0.005s
+user	0m0.004s
+sys	0m0.003s
+
+$ grep -c '" 401 ' access.log
+1290
+
+$ grep -c '" 404 ' access.log
+610
+
+$ awk '{print $1}' access.log | head -n 2
+192.0.2.214
+192.0.2.39
+
+$ awk '$9 >= 400' access.log | head -n 1
+192.0.2.22 - - [30/Oct/2026:01:26:03 +0000] "GET /favicon.ico HTTP/1.1" 404 153 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/140.0"
+
+$ awk '$9 == 404 {print $7}' access.log | sort | uniq -c | sort -rn | head
+    221 /books/old-list
+    195 /img/cover-1187.jpg
+    194 /favicon.ico
+
+$ awk '$9 >= 400 {print substr($4, 14, 2)}' access.log | sort | uniq -c | sort -rn | head -n 5
+    207 03
+    207 02
+    115 10
+    114 08
+    107 12
+
+$ awk '$1 == "203.0.113.66" {print substr($4, 14, 2)}' access.log | sort | uniq -c
+    206 02
+    206 03
+
+$ awk '$9 >= 400 {n[$1]++} END {for (a in n) print n[a], a}' access.log | sort -rn | head -n 3
+412 203.0.113.66
+238 198.51.100.20
+96 192.0.2.38
+
+$ cut -d ' ' -f 1 access.log | head -n 1
+192.0.2.214
+
+$ tail -n 1 access.log | awk '{print $1, $9}'
+198.51.100.73 200
+
+$ head -n 1 access.log | tr -d '"' | cut -d ' ' -f 6
+GET
+
+$ echo 'address 192.0.2.9' | sed 's/192.0.2.9/hidden/'
+address hidden
+
+$ head -n 3 access.log | tee first.txt | wc -l; wc -l first.txt
+3
+3 first.txt
+
+$ printf ' 96 a\n412 b\n  5 c\n' | sort -rn
+412 b
+ 96 a
+  5 c
+
+$ printf '96 a\n412 b\n5 c\n' | sort -r
+96 a
+5 c
+412 b
+
+$ echo one > notes.txt; echo two >> notes.txt; cat notes.txt
+one
+two
+
+$ cat lost.log 2> /dev/null | wc -l
+0
+
+$ cat lost.log access.log 2>&1 | head -n 1
+cat: lost.log: No such file or directory
+
+$ chmod u+r access.log.1; cat access.log access.log.1 2> problems.txt | wc -l; wc -c problems.txt
+12900
+0 problems.txt
+
+$ cat access.log access.log.1 | awk '$9 >= 400 {print $1}' | sort | uniq -c | sort -rn | head -n 2
+    412 203.0.113.66
+    238 198.51.100.20
+
+$ awk '$1 == "203.0.113.66"' access.log.1 | wc -l
+0
+

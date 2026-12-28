@@ -1,0 +1,28 @@
+// the commands of this film with their colours, made from commands.txt by redo/tools/zshlines.py
+Object.assign(KIT.LINES, {
+ "$ git push": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">push</tspan>",
+ "$ git push --force": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">push</tspan> <tspan fill=\"#3CCFE0\">--force</tspan>",
+ "$ python3 -m unittest": "<tspan fill=\"#3FD36B\">python3</tspan> <tspan fill=\"#3CCFE0\">-m</tspan> unittest",
+ "$ git branch -v": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">branch</tspan> <tspan fill=\"#3CCFE0\">-v</tspan>",
+ "$ git log --oneline -3": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">log</tspan> <tspan fill=\"#3CCFE0\">--oneline</tspan> <tspan fill=\"#3CCFE0\">-3</tspan>",
+ "$ git switch -c one-payment": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">switch</tspan> <tspan fill=\"#3CCFE0\">-c</tspan> one-payment",
+ "$ git push -u origin one-payment": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">push</tspan> <tspan fill=\"#3CCFE0\">-u</tspan> origin one-payment",
+ "$ git fetch": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">fetch</tspan>",
+ "$ git log --oneline \\": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">log</tspan> <tspan fill=\"#3CCFE0\">--oneline</tspan> \\",
+ "    HEAD..origin/one-payment": "    HEAD..origin/one-payment",
+ "$ git merge origin/one-payment": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">merge</tspan> origin/one-payment",
+ "$ git add giftcard.py": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">add</tspan> <tspan fill=\"#D392F0\">giftcard.py</tspan>",
+ "$ git commit -m \"Merge the rule of Nina\"": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">commit</tspan> <tspan fill=\"#3CCFE0\">-m</tspan> <tspan fill=\"#E9CF5E\">\"Merge the rule of Nina\"</tspan>",
+ "$ git switch -c card-message": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">switch</tspan> <tspan fill=\"#3CCFE0\">-c</tspan> card-message",
+ "$ git push -u origin card-message": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">push</tspan> <tspan fill=\"#3CCFE0\">-u</tspan> origin card-message",
+ "    HEAD..origin/gift-cards": "    HEAD..origin/gift-cards",
+ "$ git rebase origin/gift-cards": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">rebase</tspan> origin/gift-cards",
+ "$ git log --oneline --graph -5": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">log</tspan> <tspan fill=\"#3CCFE0\">--oneline</tspan> <tspan fill=\"#3CCFE0\">--graph</tspan> <tspan fill=\"#3CCFE0\">-5</tspan>",
+ "$ git rebase -i origin/gift-cards": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">rebase</tspan> <tspan fill=\"#3CCFE0\">-i</tspan> origin/gift-cards",
+ "$ git push --force-with-lease": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">push</tspan> <tspan fill=\"#3CCFE0\">--force-with-lease</tspan>",
+ "    HEAD..origin/card-message": "    HEAD..origin/card-message",
+ "$ git cherry-pick 09afce4": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">cherry-pick</tspan> 09afce4",
+ "$ git switch gift-cards": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">switch</tspan> gift-cards",
+ "$ git merge card-message": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">merge</tspan> card-message",
+ "$ git log --oneline HEAD..@{u}": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">log</tspan> <tspan fill=\"#3CCFE0\">--oneline</tspan> HEAD..@{u}"
+});

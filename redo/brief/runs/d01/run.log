@@ -1,0 +1,115 @@
+Python 3.15.3
+$ python3 way.py fix.csv
+write          waits 0 h, then 1 h of work
+review         waits 0 h, then 0.5 h of work
+test by hand   waits 0 h, then 0.5 h of work
+deploy         waits 455 h, then 1 h of work
+full way: 458 h, work: 3 h, that is 0.7 percent
+longest wait: 455 h, before the step: deploy
+
+$ python3 way.py photo.csv
+write          waits 0 h, then 2 h of work
+review         waits 24 h, then 1 h of work
+test by hand   waits 24 h, then 1 h of work
+deploy         waits 213 h, then 1 h of work
+full way: 266 h, work: 5 h, that is 1.9 percent
+longest wait: 213 h, before the step: deploy
+
+$ python3 dora.py deployments.csv
+deployments           10 in 5 working days
+deployment frequency  2 each day
+change lead time      4.5 hours (median)
+recovery time         60 minutes (average)
+change fail rate      20 percent
+rework rate           10 percent
+
+$ python3 dora.py small.csv
+deployments           5 in 5 working days
+deployment frequency  1 each day
+change lead time      3 hours (median)
+recovery time         40 minutes (average)
+change fail rate      20 percent
+rework rate           20 percent
+
+$ python3 test_price.py
+.F
+======================================================================
+FAIL: test_book_with_gift_wrap (__main__.PriceTest.test_book_with_gift_wrap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_price.py", line 10, in test_book_with_gift_wrap
+    self.assertEqual(price(20, wrap=True), 25)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 20 != 25
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+FAILED (failures=1)
+
+$ cat price.py
+GIFT_WRAP = 5
+
+
+def price(book, wrap):
+    return book + (GIFT_WRAP if wrap else 0)
+
+$ python3 test_price.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+
+the old line, book + GIFT_WRAP:
+$ python3 test_price.py
+F.
+======================================================================
+FAIL: test_book_alone (__main__.PriceTest.test_book_alone)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_price.py", line 7, in test_book_alone
+    self.assertEqual(price(20, wrap=False), 20)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 25 != 20
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+FAILED (failures=1)
+
+$ python3 rules.py
+== price fix: starts Mon 05 Oct 09:00
+write         waits      0 h, work 1 h, ends Mon 05 Oct 10:00
+review        waits      0 h, work 0.5 h, ends Mon 05 Oct 10:30
+test by hand  waits      0 h, work 0.5 h, ends Mon 05 Oct 11:00
+deploy        waits    455 h, work 1 h, ends Sat 24 Oct 11:00
+total 458 h = 19 d 2 h, work 3 h, wait 455 h, work share 0.66%
+== photo page: starts Tue 13 Oct 09:00
+write         waits      0 h, work 2 h, ends Tue 13 Oct 11:00
+review        waits     24 h, work 1 h, ends Wed 14 Oct 12:00
+test by hand  waits     24 h, work 1 h, ends Thu 15 Oct 13:00
+deploy        waits    213 h, work 1 h, ends Sat 24 Oct 11:00
+total 266 h = 11 d 2 h, work 5 h, wait 261 h, work share 1.88%
+fix ready -> live: 19 d 0 h | too much paid: 4500 euros
+== the same work, another release rule (deploy at 10:00, one hour)
+price fix: fourth Saturday: 458 h = 19 d 2 h
+price fix: fourth Saturday, test two times as fast: 458 h = 19 d 2 h
+price fix: each Saturday: 122 h = 5 d 2 h
+price fix: each Saturday, test two times as fast: 122 h = 5 d 2 h
+price fix: each day: 26 h = 1 d 2 h
+price fix: each day, test two times as fast: 26 h = 1 d 2 h
+price fix: at once, after the test: 3 h
+photo page: fourth Saturday: 266 h = 11 d 2 h
+photo page: fourth Saturday, test two times as fast: 266 h = 11 d 2 h
+photo page: each Saturday: 98 h = 4 d 2 h
+photo page: each Saturday, test two times as fast: 98 h = 4 d 2 h
+photo page: each day: 74 h = 3 d 2 h
+photo page: each day, test two times as fast: 74 h = 3 d 2 h
+photo page: at once, after the test: 53 h
+photo page: review and test on the first day (ready Tue 13:00), fourth Saturday: 266.0 h
+== find one bad change in a pile: tests that you need at most, if you halve the pile
+1 changes: 0 tests
+2 changes: 1 tests
+8 changes: 3 tests
+40 changes: 6 tests

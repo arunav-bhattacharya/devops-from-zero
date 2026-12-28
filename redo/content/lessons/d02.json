@@ -1,0 +1,2184 @@
+{
+ "id": "d02",
+ "format": 2,
+ "title": "Set up your laptop",
+ "minutes": 90,
+ "film": "d02-concept",
+ "terminal": {
+  "dir": "hello-devops",
+  "branch": ""
+ },
+ "lead": "The setup script of Mia says done, but the terminal does not find two of the new tools. She installs all of it again, and nothing changes. The tools are there, and the open window has an old list.",
+ "goal": "By the end, you can install the tools of this course and prove that each one works. You can find a tool that the shell does not find. You can also put a tested project on GitHub.",
+ "before": [
+  {
+   "id": "d01",
+   "idea": "A team makes software in small steps, and tools do the fixed work between the code and the customer. This lesson installs the first of these tools."
+  }
+ ],
+ "warmup": {
+  "q": "A setup script installs the tool gh and says done. You type `gh --version` in the same window, and the shell says `command not found`. What is the usual cause?",
+  "options": [
+   "The download of the tool was not complete",
+   "The window has a list of folders from before the setup",
+   "The tool needs a restart of the full laptop",
+   "The script installed the tool for a different user"
+  ],
+  "answer": 1,
+  "why": "On the test Mac, a script found gh and wrote `done`, and the window that started it said `command not found`. Each shell gets its list of folders when it starts. The part \"How the shell finds a tool\" has the repair."
+ },
+ "sections": [
+  {
+   "h": "Done, but not found",
+   "steps": [
+    1,
+    2
+   ],
+   "still": "2.96",
+   "body": "Do not install a lost tool again. First ask three questions: is the file there, does it start, and does the shell find it?\n\nOn an Apple Silicon Mac, Homebrew puts its tools into `/opt/homebrew/bin`. So look there:\n\n```text\n$ gh --version\nzsh: command not found: gh\n$ ls /opt/homebrew/bin/gh\n/opt/homebrew/bin/gh\n$ /opt/homebrew/bin/gh --version\ngh version 2.105.0 (2026-11-17)\nhttps://github.com/cli/cli/releases/tag/v2.105.0\n```\n\nThe file is there, and it starts with its full path. So only the list of folders is wrong.\n\nThe message of the shell tells you where to look:\n\n| The message | What it means | What you do |\n|---|---|---|\n| `command not found` | No folder of the list has this name | Look for the file, then repair the list |\n| `no such file or directory` | You wrote a path, and there is no file | Install the tool, or correct the path |\n| `permission denied` | The file is there, but it is not a program for you | Look at its rights |\n| A version, but a strange one | A different tool with the same name answers | Run `which -a` with the name |\n\nA script can hide this fault. It runs in a shell of its own, finds its tools there, and writes `done`. This says nothing about your window. So the last line of a good setup script says: open a new window, and run the check.",
+   "try": {
+    "title": "Make the fault on your own laptop",
+    "minutes": 5,
+    "steps": [
+     "Run the first three lines of the box. They get the files of the course into the folder `code` of your home folder.",
+     "If your Mac asks for the Command Line Tools, agree. When they are there, run line 2 again.",
+     "Run `bash setup.sh`. This small script does what the setup script of Mia did, but it installs nothing.",
+     "Run the last three lines: ask for the tool, look for its file, and start it with its path."
+    ],
+    "expect": "The script writes `hello-tool version 1.0` and `done`. Then your window says `command not found: hello-tool`. The file is there, and with its path it answers.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "mkdir -p ~/code && cd ~/code\ngit clone https://github.com/arunav-bhattacharya/devops-from-zero.git\ncd devops-from-zero/labs/laptop\nbash setup.sh\nhello-tool\nls drawer\ndrawer/hello-tool"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
+   "terminal": {
+    "dir": "laptop",
+    "branch": ""
+   },
+   "q": "The script said done. Why does the terminal not find the tool?",
+   "next": "Where does the shell look for a tool?",
+   "refs": [
+    {
+     "title": "Homebrew: installation",
+     "url": "https://docs.brew.sh/Installation",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "How the shell finds a tool",
+   "steps": [
+    3,
+    10
+   ],
+   "still": "7.96",
+   "body": "Print your list with one folder on each line. The shell reads it from the top to the bottom.\n\n```bash\n$ echo $PATH | tr ':' '\\n'\n```\n\nThe list of a new Mac has more than five folders. Apple adds some of its own, with long names such as `/System/Cryptexes/App/usr/bin`. You can ignore them.\n\nThree places write this list when a new window opens:\n\n| Order | The place | What it does |\n|---|---|---|\n| 1 | `/etc/paths` and the files in `/etc/paths.d` | The normal list of the Mac. Each file adds folders at the end |\n| 2 | `~/.zprofile` | Your own lines. The line of Homebrew puts its folder at the start |\n| 3 | `source .venv/bin/activate` | Only for this window: the folder of one project goes to the start |\n\nThe installer of Homebrew uses the first two. On Apple Silicon, it writes the file `/etc/paths.d/homebrew` when it has administrator rights. So a new window finds `brew`, also when you forget the rest. The window that was open does not.\n\nThen the installer prints \"Next steps\": two lines for `~/.zprofile`, and one line for the open window. Run them too. Without them, Homebrew stands at the end of the list, and the tools of Apple win:\n\n```text\n$ which -a git\n/usr/bin/git\n/opt/homebrew/bin/git\n```\n\nAfter the \"Next steps\", the order is the other way, and `git --version` says 2.56.0 and not 2.54.0. The folder of Homebrew can then stand on the list two times, at the start and at the end. This is no fault, because the first place wins.\n\nThe line for the open window has two parts. `brew shellenv zsh` only prints text, and `eval` runs this text in your shell:\n\n```text\n$ eval \"$(/opt/homebrew/bin/brew shellenv zsh)\"\n```",
+   "try": {
+    "title": "Put a folder on the list",
+    "minutes": 4,
+    "steps": [
+     "Stay in the folder `labs/laptop`. Run the first line of the box, and count your folders.",
+     "Run the next three lines. They put the folder `drawer` at the start of the list, and ask for the tool again.",
+     "Open a second terminal window, and type `hello-tool` there. Then close it.",
+     "Run the last line in the first window. It shows each `git` on your list."
+    ],
+    "expect": "In the first window, the tool answers `hello-tool version 1.0`. The second window says `command not found`, because it has its own list. Your change is gone when you close the first window.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "echo $PATH | tr ':' '\\n'\nPATH=\"$PWD/drawer:$PATH\"\nhello-tool\nwhich hello-tool\nwhich -a git"
+    }
+   },
+   "figure": {
+    "title": "The place on the list decides which git starts",
+    "lead": "The shell goes down the list and stops at the first `git`. The two lists have the same folders.",
+    "svg": "<svg viewBox=\"0 0 700 212\" role=\"img\" aria-label=\"Two lists of folders. In the first one, Homebrew stands at the end: the search for git stops at /usr/bin, the git of Apple, version 2.54.0. In the second one, Homebrew stands at the start: the search stops there, version 2.56.0.\"><text class=\"lbl\" x=\"170\" y=\"18\" text-anchor=\"middle\">Homebrew at the end</text><rect class=\"card stone\" x=\"54\" y=\"32\" width=\"270\" height=\"46\" rx=\"6\"/><text class=\"code sm\" x=\"189\" y=\"53\" text-anchor=\"middle\">/usr/local/bin</text><text class=\"cap sm\" x=\"189\" y=\"69\" text-anchor=\"middle\">no git</text><rect class=\"card sky\" x=\"54\" y=\"90\" width=\"270\" height=\"46\" rx=\"6\"/><text class=\"code sm\" x=\"189\" y=\"111\" text-anchor=\"middle\">/usr/bin</text><text class=\"cap sm\" x=\"189\" y=\"127\" text-anchor=\"middle\">git 2.54.0, from Apple</text><rect class=\"card stone\" x=\"54\" y=\"148\" width=\"270\" height=\"46\" rx=\"6\"/><text class=\"code sm\" x=\"189\" y=\"169\" text-anchor=\"middle\">/opt/homebrew/bin</text><text class=\"cap sm\" x=\"189\" y=\"185\" text-anchor=\"middle\">git 2.56.0, not reached</text><line class=\"ln\" x1=\"30\" y1=\"36\" x2=\"30\" y2=\"113\"/><line class=\"ln\" x1=\"30\" y1=\"113\" x2=\"50\" y2=\"113\"/><path class=\"ah\" d=\"M50 113L42.0 109.4L42.0 116.6Z\"/><text class=\"lbl\" x=\"530\" y=\"18\" text-anchor=\"middle\">Homebrew at the start</text><rect class=\"card acc\" x=\"414\" y=\"32\" width=\"270\" height=\"46\" rx=\"6\"/><text class=\"code sm on-acc\" x=\"549\" y=\"53\" text-anchor=\"middle\">/opt/homebrew/bin</text><text class=\"cap sm on-acc\" x=\"549\" y=\"69\" text-anchor=\"middle\">git 2.56.0, from Homebrew</text><rect class=\"card stone\" x=\"414\" y=\"90\" width=\"270\" height=\"46\" rx=\"6\"/><text class=\"code sm\" x=\"549\" y=\"111\" text-anchor=\"middle\">/usr/local/bin</text><text class=\"cap sm\" x=\"549\" y=\"127\" text-anchor=\"middle\">not reached</text><rect class=\"card stone\" x=\"414\" y=\"148\" width=\"270\" height=\"46\" rx=\"6\"/><text class=\"code sm\" x=\"549\" y=\"169\" text-anchor=\"middle\">/usr/bin</text><text class=\"cap sm\" x=\"549\" y=\"185\" text-anchor=\"middle\">git 2.54.0, not reached</text><line class=\"ln\" x1=\"390\" y1=\"36\" x2=\"390\" y2=\"55\"/><line class=\"ln\" x1=\"390\" y1=\"55\" x2=\"410\" y2=\"55\"/><path class=\"ah\" d=\"M410 55L402.0 51.4L402.0 58.6Z\"/><line class=\"axis\" x1=\"350\" y1=\"8\" x2=\"350\" y2=\"204\"/></svg>",
+    "phone": "<svg viewBox=\"0 0 340 428\" role=\"img\" aria-label=\"Two lists of folders. In the first one, Homebrew stands at the end: the search for git stops at /usr/bin, the git of Apple, version 2.54.0. In the second one, Homebrew stands at the start: the search stops there, version 2.56.0.\"><text class=\"lbl\" x=\"170\" y=\"18\" text-anchor=\"middle\">Homebrew at the end</text><rect class=\"card stone\" x=\"54\" y=\"32\" width=\"270\" height=\"46\" rx=\"6\"/><text class=\"code sm\" x=\"189\" y=\"53\" text-anchor=\"middle\">/usr/local/bin</text><text class=\"cap sm\" x=\"189\" y=\"69\" text-anchor=\"middle\">no git</text><rect class=\"card sky\" x=\"54\" y=\"90\" width=\"270\" height=\"46\" rx=\"6\"/><text class=\"code sm\" x=\"189\" y=\"111\" text-anchor=\"middle\">/usr/bin</text><text class=\"cap sm\" x=\"189\" y=\"127\" text-anchor=\"middle\">git 2.54.0, from Apple</text><rect class=\"card stone\" x=\"54\" y=\"148\" width=\"270\" height=\"46\" rx=\"6\"/><text class=\"code sm\" x=\"189\" y=\"169\" text-anchor=\"middle\">/opt/homebrew/bin</text><text class=\"cap sm\" x=\"189\" y=\"185\" text-anchor=\"middle\">git 2.56.0, not reached</text><line class=\"ln\" x1=\"30\" y1=\"36\" x2=\"30\" y2=\"113\"/><line class=\"ln\" x1=\"30\" y1=\"113\" x2=\"50\" y2=\"113\"/><path class=\"ah\" d=\"M50 113L42.0 109.4L42.0 116.6Z\"/><text class=\"lbl\" x=\"170\" y=\"234\" text-anchor=\"middle\">Homebrew at the start</text><rect class=\"card acc\" x=\"54\" y=\"248\" width=\"270\" height=\"46\" rx=\"6\"/><text class=\"code sm on-acc\" x=\"189\" y=\"269\" text-anchor=\"middle\">/opt/homebrew/bin</text><text class=\"cap sm on-acc\" x=\"189\" y=\"285\" text-anchor=\"middle\">git 2.56.0, from Homebrew</text><rect class=\"card stone\" x=\"54\" y=\"306\" width=\"270\" height=\"46\" rx=\"6\"/><text class=\"code sm\" x=\"189\" y=\"327\" text-anchor=\"middle\">/usr/local/bin</text><text class=\"cap sm\" x=\"189\" y=\"343\" text-anchor=\"middle\">not reached</text><rect class=\"card stone\" x=\"54\" y=\"364\" width=\"270\" height=\"46\" rx=\"6\"/><text class=\"code sm\" x=\"189\" y=\"385\" text-anchor=\"middle\">/usr/bin</text><text class=\"cap sm\" x=\"189\" y=\"401\" text-anchor=\"middle\">git 2.54.0, not reached</text><line class=\"ln\" x1=\"30\" y1=\"252\" x2=\"30\" y2=\"271\"/><line class=\"ln\" x1=\"30\" y1=\"271\" x2=\"50\" y2=\"271\"/><path class=\"ah\" d=\"M50 271L42.0 267.4L42.0 274.6Z\"/><line class=\"axis\" x1=\"10\" y1=\"210\" x2=\"330\" y2=\"210\"/></svg>",
+    "caption": "From two new windows on the test Mac. The figure leaves out the other folders of Apple, which have no `git`."
+   },
+   "terminal": {
+    "dir": "laptop",
+    "branch": ""
+   },
+   "q": "Where does the shell look for a tool?",
+   "next": "How do all the tools get onto the laptop, and how do you know that each one works?",
+   "refs": [
+    {
+     "title": "zsh: the files that it reads at its start",
+     "url": "https://zsh.sourceforge.io/Intro/intro_3.html",
+     "kind": "docs"
+    },
+    {
+     "title": "The install script of Homebrew",
+     "url": "https://github.com/Homebrew/install/blob/HEAD/install.sh",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Install and check",
+   "steps": [
+    11,
+    12
+   ],
+   "still": "12.96",
+   "body": "On a new Mac, do these steps in this order. We estimate 45 minutes, because Docker Desktop is a large download.\n\n1. Install Homebrew with the command from [brew.sh](https://brew.sh/). It asks for the password of your Mac, and it can install the Command Line Tools of Apple.\n\n```bash\n/bin/bash -c \"$(curl -fsSL \\\n  https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\"\n```\n\n2. Run the lines that it prints under \"Next steps\". On Apple Silicon with the Z shell, they are:\n\n```bash\necho >> ~/.zprofile\necho 'eval \"$(/opt/homebrew/bin/brew shellenv zsh)\"' >> ~/.zprofile\neval \"$(/opt/homebrew/bin/brew shellenv zsh)\"\n```\n\n3. Install six tools and two apps. The helpers `jq` and `uv` are for later lessons:\n\n```bash\nbrew install git gh kind python@3.14 jq uv\nbrew install --cask docker-desktop visual-studio-code\n```\n\n4. Open Docker Desktop one time, and accept its terms.\n5. Open a new terminal window. Run the check of the box below there.\n\nThe name `python@3.14` has a version, because the project uses Python 3.14. This package gives you the command `python3.14`. The command `python3` can be a different Python: on the test Mac, `/usr/bin/python3` from Apple says 3.9.6.\n\nThese tools come later. Install each one when its lesson needs it:\n\n| Tool | Command | First lesson |\n|---|---|---|\n| Multipass | `brew install --cask multipass` | [Users, permissions and services](#d06) |\n| AWS CLI | `brew install awscli` | [An AWS account with no stored key](#d13) |\n| JDK 21 | `brew install openjdk@21` | [What Gradle does](#d28) |\n| Terraform | `brew install hashicorp/tap/terraform` | [Your first Terraform](#d31) |\n| kubectl | `brew install kubectl` | [Why Kubernetes](#d38) |\n| Helm | `brew install helm` | [Helm and Kustomize](#d45) |\n\nDo you have Linux or Windows? Only the start is different:\n\n| Step | Linux (Ubuntu) | Windows with WSL |\n|---|---|---|\n| Start | Install the base packages, see below | Install WSL first, then the same packages in Ubuntu |\n| Homebrew | The same installer. Its line goes into `~/.bashrc` | The same, in Ubuntu |\n| Docker | Docker Engine, from its [page for Ubuntu](https://docs.docker.com/engine/install/ubuntu/) | Docker Desktop for Windows, with \"WSL Integration\" on |\n| Projects | In your home folder | In the home folder of Ubuntu, not on drive C |\n\nOn Windows, run `wsl --install` in PowerShell as administrator, and start the computer again. Then open Ubuntu, and do all other steps there. The switch for Docker is in Settings, Resources, WSL Integration.\n\nThe base packages, for Ubuntu on Linux and on Windows:\n\n```bash\nsudo apt-get install build-essential procps curl file git\n```\n\nOn Linux, the folder of Homebrew is `/home/linuxbrew/.linuxbrew/bin`. Each `brew install` line of this page is the same, but the two apps with `--cask` are for the Mac.\n\nWe did not test these steps for Linux and Windows. They come from the documentation of Homebrew, Docker and Microsoft.",
+   "try": {
+    "title": "Ask all tools at one time",
+    "minutes": 3,
+    "steps": [
+     "Open a new terminal window, and go to the folder with the first line of the box.",
+     "Run `cat check.sh`, and read which commands it runs. It changes nothing on your laptop.",
+     "Run the check.",
+     "For each line with `MISSING`, use the three questions of the first part."
+    ],
+    "expect": "One line for each tool, with `ok` and its version, and the exit code 0. A line with `MISSING` shows the command that failed, and the exit code is 1. Your versions can be newer.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cd ~/code/devops-from-zero/labs/laptop\ncat check.sh\nbash check.sh; echo $?"
+    }
+   },
+   "no_figure": "The tools have the same properties, so a table says it.",
+   "terminal": {
+    "dir": "laptop",
+    "branch": ""
+   },
+   "q": "How do all the tools get onto the laptop, and how do you know that each one works?",
+   "next": "Why is the version not enough for Docker?",
+   "refs": [
+    {
+     "title": "Homebrew on Linux",
+     "url": "https://docs.brew.sh/Homebrew-on-Linux",
+     "kind": "docs"
+    },
+    {
+     "title": "Install WSL",
+     "url": "https://learn.microsoft.com/en-us/windows/wsl/install",
+     "kind": "docs"
+    },
+    {
+     "title": "Docker Desktop and WSL 2",
+     "url": "https://docs.docker.com/desktop/features/wsl/",
+     "kind": "docs"
+    },
+    {
+     "title": "Install Terraform",
+     "url": "https://developer.hashicorp.com/terraform/install",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Docker works too",
+   "steps": [
+    13,
+    14
+   ],
+   "still": "14.96",
+   "body": "`docker --version` asks only the command. `docker version` with no dashes also asks the engine, and `docker run` gives the engine some work.\n\nWith the engine off, the three behave in different ways:\n\n| Command | Engine off | Engine on |\n|---|---|---|\n| `docker --version` | `Docker version 29.5.3, build d1c06ef` | The same line |\n| `docker version` | The part \"Client\", then an error | The parts \"Client\" and \"Server\" |\n| `docker run ...` | An error, exit code 1 | The container runs |\n\nThe error is long, but its first words are enough: `failed to connect to the docker API at unix://...`. On a Mac, the cure is to open Docker Desktop and to wait until it says that the engine runs.\n\nThis is the check of the film, with its real output:\n\n```text\n$ docker run --rm redis:8.10.3 redis-server --version\nStarting Redis Server\nRedis server v=8.10.3 sha=00000000:1 malloc=jemalloc-5.3.0 bits=64 build=...\n```\n\n- `--rm` removes the container when it ends.\n- `redis:8.10.3` is the image. An image is the packed file from which a container starts. The first time, Docker gets it from the internet.\n- `redis-server --version` is the program in the container, with its option.\n\nDocker also has a small image for this check: `docker run --rm hello-world`.\n\nTwo commands show that a container on a Mac runs on Linux:\n\n```text\n$ uname -s\nDarwin\n$ docker run --rm redis:8.10.3 uname -s\nLinux\n```\n\nDarwin is the core of macOS. Your container does not see it, because Docker Desktop runs a small Linux computer for it.\n\nAt work, ask before you install Docker Desktop. A company with more than 250 employees, or with more than 10 million dollars a year, must pay for it. For your own study, it is free.",
+   "try": {
+    "title": "Give Docker one real job",
+    "minutes": 4,
+    "steps": [
+     "Run the first line of the box. It asks the engine for its version.",
+     "Run the second line. The first time, Docker gets the image, so it needs some seconds.",
+     "Run the last three lines. Compare the two names, and look for a container that stayed."
+    ],
+    "expect": "The engine gives a version, for example `29.5.3`. Redis gives `v=8.10.3`. Your Mac says `Darwin`, and the container says `Linux`. The last line shows no container with Redis, because of `--rm`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker version --format '{{.Server.Version}}'\ndocker run --rm redis:8.10.3 redis-server --version\nuname -s\ndocker run --rm redis:8.10.3 uname -s\ndocker ps -a --filter ancestor=redis:8.10.3"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
+   "terminal": {
+    "dir": "laptop",
+    "branch": ""
+   },
+   "q": "Why is the version not enough for Docker?",
+   "next": "All tools work. What do you make with them first?",
+   "refs": [
+    {
+     "title": "Install Docker Desktop on a Mac",
+     "url": "https://docs.docker.com/desktop/setup/install/mac-install/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Your first project",
+   "steps": [
+    15,
+    18
+   ],
+   "still": "18.96",
+   "body": "Five files are a complete project. The course uses this small app again and again, so read it one time. We broke two long lines for this page.\n\n```python app.py:34\n\"\"\"hello-devops: the tiny web app you ship all through the course.\"\"\"\n\nimport os\nimport socket\n\nimport redis\nfrom flask import Flask, jsonify\nfrom prometheus_client import (\n    CONTENT_TYPE_LATEST, Counter, generate_latest)\n\n# Settings come from environment variables,\n# so the same image runs anywhere.\nAPP_VERSION = os.getenv(\"APP_VERSION\", \"dev\")\nGREETING = os.getenv(\"GREETING\", \"Hello, DevOps!\")\nREDIS_HOST = os.getenv(\"REDIS_HOST\", \"\")  # empty: count visits in memory\n\napp = Flask(__name__)\nREQUESTS = Counter(\"hello_requests_total\", \"Requests served\", [\"path\"])\n_visits = 0\n\n\ndef redis_client():\n    return redis.Redis(host=REDIS_HOST, port=6379, socket_timeout=1)\n\n\ndef count_visit():\n    global _visits\n    if REDIS_HOST:\n        return redis_client().incr(\"visits\")\n    _visits += 1\n    return _visits\n\n\n@app.get(\"/\")\ndef index():\n    REQUESTS.labels(path=\"/\").inc()\n    return jsonify(\n        message=GREETING,\n        version=APP_VERSION,\n        host=socket.gethostname(),  # which container or pod answered\n        visits=count_visit(),\n    )\n\n\n@app.get(\"/healthz\")\ndef healthz():\n    # Liveness: the process is up and can answer.\n    return jsonify(status=\"ok\")\n\n\n@app.get(\"/readyz\")\ndef readyz():\n    # Readiness: the app can do real work (Redis answers, if we use it).\n    if REDIS_HOST:\n        try:\n            redis_client().ping()\n        except redis.RedisError:\n            return jsonify(status=\"redis unavailable\"), 503\n    return jsonify(status=\"ready\")\n\n\n@app.get(\"/metrics\")\ndef metrics():\n    return generate_latest(), 200, {\"Content-Type\": CONTENT_TYPE_LATEST}\n\n\nif __name__ == \"__main__\":\n    app.run(host=\"0.0.0.0\", port=int(os.getenv(\"PORT\", \"8000\")))\n```\n\nThe line `@app.get(\"/\")` says: when somebody opens the address `/`, run the function below it. The three other addresses are for machines: `/healthz` and `/readyz` say that the app is well, and `/metrics` has numbers for a monitoring system.\n\nThe app counts its visits in memory, so the count starts again after each start. Later, Redis keeps it.\n\nThese are the tests:\n\n```python test_app.py:7\nfrom app import app\n\n\ndef test_index_says_hello():\n    client = app.test_client()\n    body = client.get(\"/\").get_json()\n    assert body[\"message\"] == \"Hello, DevOps!\"\n    assert body[\"visits\"] >= 1\n\n\ndef test_health_and_ready():\n    client = app.test_client()\n    assert client.get(\"/healthz\").status_code == 200\n    assert client.get(\"/readyz\").status_code == 200\n\n\ndef test_metrics_are_exposed():\n    client = app.test_client()\n    client.get(\"/\")\n    assert b\"hello_requests_total\" in client.get(\"/metrics\").data\n```\n\nTwo files name the packages. `==3.1.*` means: each version that begins with 3.1.\n\n```text requirements.txt\nflask==3.1.*\ngunicorn==26.*\nredis==8.*\nprometheus-client==0.26.*\n```\n\n```text requirements-dev.txt\n-r requirements.txt\npytest==9.*\nruff==0.17.*\n```\n\nThe first line of the second file reads the first file. So the tests and the tool `ruff` are only on your laptop, and not on the server.\n\nA virtual environment is a folder on the PATH, and nothing more. This is the proof:\n\n```text\n$ pytest -q\nzsh: command not found: pytest\n$ source .venv/bin/activate\n$ pytest -q\n...                                                                [100%]\n3 passed in 0.08s\n$ deactivate\n$ pytest -q\nzsh: command not found: pytest\n```\n\nIf you move or rename the project, make the folder `.venv` again. The programs in it have the old path in their first line.",
+   "try": {
+    "title": "Start the project",
+    "minutes": 8,
+    "steps": [
+     "Run the first four lines of the box. They make the folder of the project and copy the five files.",
+     "Run the next three lines. They make the virtual environment, switch it on, and fill it.",
+     "Run `pytest -q`, and read the last line.",
+     "Run the last line. Open `http://localhost:8000` in your browser, and load the page two times.",
+     "Stop the app with Ctrl+C."
+    ],
+    "expect": "`3 passed`. The browser shows one line of JSON with `Hello, DevOps!`, the name of your computer, and `visits`. This number is 1, then 2.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "mkdir -p ~/code/hello-devops && cd ~/code/hello-devops\nLAB=../devops-from-zero/labs/hello-devops\ncp $LAB/app.py $LAB/test_app.py $LAB/.gitignore .\ncp $LAB/requirements.txt $LAB/requirements-dev.txt .\npython3.14 -m venv .venv\nsource .venv/bin/activate\npip install -r requirements-dev.txt\npytest -q\npython app.py"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
+   "terminal": {
+    "dir": "hello-devops",
+    "branch": ""
+   },
+   "q": "All tools work. What do you make with them first?",
+   "next": "The project is only on one laptop. How does it get to GitHub?",
+   "refs": [
+    {
+     "title": "Python: virtual environments",
+     "url": "https://docs.python.org/3/library/venv.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "On GitHub",
+   "steps": [
+    19,
+    20
+   ],
+   "still": "20.96",
+   "body": "Git keeps the history on your disk, and it needs no account. A remote is only a name for the address of a second copy.\n\nTell Git one time who you are. It writes this name and this email into each commit, and on a public repository all people can read them:\n\n```bash\ngit config --global user.name \"Your Name\"\ngit config --global user.email \"you@example.com\"\n```\n\nThen sign in one time. `gh auth login` asks some short questions and opens the browser. It keeps its key in the safe store of your system, so you do not write a password into a file.\n\nThe line of the film has four parts:\n\n| Part | What it does |\n|---|---|\n| `gh repo create hello-devops` | Makes a new, empty repository in your account |\n| `--public` | All people can read it. With `--private`, only you can |\n| `--source=.` | Takes the repository in this folder, and saves the new address as the remote `origin` |\n| `--push` | Sends your commits |\n\nThe command needs a commit. If you did not make one, it has nothing to push, and it stops.\n\nYou see three lines with a tick: the repository, the remote, and the push. We took them from the source code of `gh`, not from a run.\n\nWithout a sign-in, `gh` stops with the exit code 4, and its first line says what to do:\n\n```text\n$ gh repo create hello-devops --public --source=. --push\nTo get started with GitHub CLI, please run:  gh auth login\n```\n\nBefore each push to a public repository, read the list of `git status`. A password that was public for one minute is not a secret any more. The lesson [How Git keeps your work](#d08) explains the commits, and [Branches and a safe push](#d09) explains the push.",
+   "try": {
+    "title": "Push to a remote on your own disk",
+    "minutes": 5,
+    "steps": [
+     "In `~/code/hello-devops`, run the first three lines of the box. They make the repository and the first commit.",
+     "Run the next two lines. They make an empty repository in the folder `shelf.git`, and save it as a remote with the name `shelf`.",
+     "Run the push. It sends your commit to this folder, as it does with GitHub.",
+     "Run the last two lines. They show the remote and its commit."
+    ],
+    "expect": "The commit says `5 files changed`, and the folder `.venv` is not in it. The push ends with `[new branch]      main -> main`. The last line shows one long number and `refs/heads/main`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "git init -b main\ngit add .\ngit commit -m \"First version\"\ngit init --bare -b main ../shelf.git\ngit remote add shelf ../shelf.git\ngit push shelf main\ngit remote -v\ngit ls-remote shelf main"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
+   "terminal": {
+    "dir": "hello-devops",
+    "branch": "main"
+   },
+   "q": "The project is only on one laptop. How does it get to GitHub?",
+   "next": "Does each person need a setup like this?",
+   "refs": [
+    {
+     "title": "gh repo create",
+     "url": "https://cli.github.com/manual/gh_repo_create",
+     "kind": "docs"
+    },
+    {
+     "title": "gh auth login",
+     "url": "https://cli.github.com/manual/gh_auth_login",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Dos and don’ts",
+   "steps": [
+    21,
+    23
+   ],
+   "still": "22.96",
+   "body": "Choose the smallest setup that does the job. For one exercise, a machine in the browser is enough.\n\n| Your case | Use | The limit |\n|---|---|---|\n| One exercise, on a computer that is not yours | GitHub Codespaces | It needs the internet, and the free time in each month ends |\n| The same tools each day | Your own laptop, with Homebrew | You must update it |\n| One team, the same tools for all | A `Brewfile` in the repository | Only for Homebrew |\n| One team, the same versions for all | A dev container | Each person needs Docker |\n\nA `Brewfile` is a list of tools. Each person runs `brew bundle install` in the folder, and Homebrew installs what is missing:\n\n```ruby Brewfile\nbrew \"git\"\nbrew \"gh\"\nbrew \"kind\"\nbrew \"python@3.14\"\ncask \"docker-desktop\"\n```\n\n`brew bundle check` compares the list with the laptop, and it installs nothing. But it only knows what Homebrew installed. It does not know if your shell finds the tool, so you need the version check too.\n\nUpdate your tools on a quiet day, and not one hour before a release:\n\n```bash\nbrew update\nbrew upgrade\n```\n\nAfter an update, run the check again. A new version can change a command that your scripts use.",
+   "try": {
+    "title": "Write your own list of checks",
+    "minutes": 4,
+    "steps": [
+     "Write down the five tools that you use most. Write the version command beside each name.",
+     "Type each command. Write the answer beside it.",
+     "For the tools of this course, run the box. It also asks for the tools of later lessons."
+    ],
+    "expect": "Some lines of the box say `MISSING`. This is correct now: you install these tools when their lesson needs them. The exit code is 1 as long as one tool is missing.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cd ~/code/devops-from-zero/labs/laptop\nbash check.sh all; echo $?"
+    }
+   },
+   "no_figure": "Four cases with one answer each are a table.",
+   "terminal": {
+    "dir": "laptop",
+    "branch": ""
+   },
+   "q": "Does each person need a setup like this?",
+   "next": "Your shell now finds each tool. What does it do with the rest of the line, for example with a star? The lesson [The shell and the file system](#d03) shows it.",
+   "refs": [
+    {
+     "title": "GitHub Codespaces",
+     "url": "https://docs.github.com/en/codespaces/overview",
+     "kind": "docs"
+    },
+    {
+     "title": "Homebrew: Brewfile",
+     "url": "https://docs.brew.sh/Brew-Bundle-and-Brewfile",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 1,
+ "analogy": "The film compares the laptop with a new flat. A tool is a key, the disk is the flat with its drawers, and the PATH is your key ring: you look only there. The version command is the test of a key in its door. This picture stops at one place. A key opens one door, but two tools can have the same name, and then the shell takes the first one on its list.",
+ "in_your_world": "You meet the PATH in the log of a pipeline. `command not found` with exit code 127 means that the runner did not find a tool on its list. You also meet it in a Dockerfile, in a line such as `ENV PATH=\"/venv/bin:$PATH\"`. And you meet it when a colleague says \"it works on my laptop\": first compare the versions, then compare `which` for this tool.",
+ "mistake": "The usual mistake is `sudo pip install`, or a second installation, when a command is not found. A second installation puts the same file in the same place, and the list does not change. With `sudo`, a package can also change a Python that other tools need. First run `which` with the name of the tool. Then switch on the virtual environment, or repair the PATH.",
+ "compare": {
+  "title": "The open window does not find gh. What helps?",
+  "head": [
+   "What you do",
+   "The open window",
+   "The next window"
+  ],
+  "rows": [
+   [
+    "Install all of it again",
+    "Not found",
+    "No change"
+   ],
+   [
+    "Open a new window",
+    "Not found",
+    "Found"
+   ],
+   [
+    "Run the `eval` line one time",
+    "Found",
+    "No change"
+   ],
+   [
+    "Put the `eval` line into `~/.zprofile`",
+    "Not found",
+    "Found, and first on the list"
+   ]
+  ],
+  "note": "The \"Next steps\" of Homebrew do the last two together. This is the best repair."
+ },
+ "worked": {
+  "title": "Be the shell for one minute",
+  "steps": [
+   {
+    "say": "Your list has three folders, in this order. The first one is the virtual environment of the project.",
+    "code": "~/code/hello-devops/.venv/bin\n/opt/homebrew/bin\n/usr/bin",
+    "lang": "text"
+   },
+   {
+    "say": "You get the line `pytest -q`. The first word is `pytest`. You look into folder 1, and it is there. You start it, and you give it `-q`."
+   },
+   {
+    "say": "You get the line `git status`. Folder 1 has no `git`. Folder 2 has one, so you start it. You do not look into folder 3, where Apple has a `git` too."
+   },
+   {
+    "say": "You get the line `kubectl get pods`. No folder has this name. You write one line, and the exit code is 127.",
+    "code": "zsh: command not found: kubectl",
+    "lang": "text"
+   },
+   {
+    "say": "Now a person runs `deactivate`. Folder 1 goes away from your list. The next line is `pytest -q`, and you do not find it any more."
+   }
+  ]
+ },
+ "lab": {
+  "title": "Put hello-devops on GitHub",
+  "minutes": 15,
+  "files": [
+   "labs/hello-devops/app.py",
+   "labs/hello-devops/test_app.py"
+  ],
+  "run": "gh auth status",
+  "steps": [
+   "Make an account on GitHub if you have none. Run `gh auth login`, and choose GitHub.com, HTTPS, and the browser.",
+   "Go to `~/code/hello-devops`. Run `git status`, and make sure that `.venv` is not on the list.",
+   "Run `gh repo create hello-devops --public --source=. --push`. Then run `gh repo view --web`, and count the files.",
+   "Change the text `Hello, DevOps!` in `app.py` to your own greeting. Run `pytest -q`: one test fails. Correct the test.",
+   "Run `git add .`, then `git commit -m \"My own greeting\"`, then `git push`. Load the page on GitHub again."
+  ],
+  "hints": [
+   "If `gh` says that you are not signed in, run `gh auth status`. It names the account and the place of the key.",
+   "The greeting stands in two files: in `app.py`, and in the first test of `test_app.py`.",
+   "If you want no public repository, use `--private`. All other steps are the same."
+  ],
+  "done_when": "GitHub shows five files and two commits, and `pytest -q` says `3 passed`."
+ },
+ "drill": {
+  "title": "Find a lost tool from memory",
+  "minutes": 4,
+  "prompt": "Close this page. The shell says `command not found: kind`, and you installed it with Homebrew on an Apple Silicon Mac. Write four commands: show the list, look for the file, repair the open window, and check the tool. Then compare.",
+  "answer": {
+   "lang": "bash",
+   "src": "echo $PATH | tr ':' '\\n'\nls /opt/homebrew/bin/kind\neval \"$(/opt/homebrew/bin/brew shellenv zsh)\"\nkind --version"
+  }
+ },
+ "recap": [
+  "`command not found` comes from the shell. It does not say that the tool is not on the disk.",
+  "The PATH is a list of folders. The shell goes through it in order and takes the first tool with the name.",
+  "Homebrew installs the tools, and one version check for each tool proves that it works.",
+  "`docker --version` does not ask the engine, so let Docker start one container.",
+  "A virtual environment is a folder of one project at the start of the PATH.",
+  "A remote is the address of a second copy, and `gh repo create` makes the copy on GitHub."
+ ],
+ "quiz": [
+  {
+   "q": "Your new window finds `brew`, but `git --version` shows the old version from Apple. You installed a newer one with Homebrew. What is the cause?",
+   "options": [
+    "Homebrew did not finish the installation",
+    "The folder of Homebrew stands after `/usr/bin` on the list",
+    "Git needs a restart after each update",
+    "The new version has a different name"
+   ],
+   "answer": 1,
+   "why": "The file `/etc/paths.d/homebrew` adds the folder at the end. The line in `~/.zprofile` puts it at the start. Run `which -a git` to see the order."
+  },
+  {
+   "q": "`docker --version` shows 29.5.3, but `docker run` says `failed to connect to the docker API`. What do you do first?",
+   "options": [
+    "Install Docker Desktop again",
+    "Put the folder of Docker on the PATH",
+    "Update the command to a newer version",
+    "Start Docker Desktop, because the engine is off"
+   ],
+   "answer": 3,
+   "why": "The command is there, and the shell finds it. Only the engine does not answer. The version check with the two dashes never asks the engine."
+  },
+  {
+   "q": "`pytest` worked yesterday. Today you open a new window in the same project, and the shell does not find it. What is different?",
+   "options": [
+    "The virtual environment is not switched on in this window",
+    "The folder `.venv` was deleted in the night",
+    "The packages are too old for today",
+    "The tests are not in the repository"
+   ],
+   "answer": 0,
+   "why": "`source .venv/bin/activate` changes the PATH of one window only. Run it again in each new window, or start `.venv/bin/pytest` with its path."
+  },
+  {
+   "q": "You run `git status` before the first commit, and `.venv/` is on the list. What do you do?",
+   "options": [
+    "Commit it, because the app needs these packages",
+    "Delete the folder before each commit",
+    "Look at `.gitignore`: its name or its line is wrong",
+    "Push it to a private repository"
+   ],
+   "answer": 2,
+   "why": "Each person can make this folder again from the requirements files, so it does not belong in the history. The line `.venv/` in the file `.gitignore` keeps it out."
+  },
+  {
+   "q": "Your fix is ready on your laptop at noon. The customer sees it only after it runs on the servers of the shop. How is this place called?",
+   "from": "d01",
+   "options": [
+    "The repository",
+    "Production",
+    "The remote",
+    "The pipeline"
+   ],
+   "answer": 1,
+   "why": "Production is the live system that the customers use. A push to GitHub makes a second copy of the code, and it does not change production."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Terminal",
+   "plain": "The window that takes your keys and shows text."
+  },
+  {
+   "term": "Shell",
+   "plain": "The program in the terminal. It reads your line, finds the tool and starts it."
+  },
+  {
+   "term": "PATH",
+   "plain": "The list of folders in which the shell looks for a tool, in this order."
+  },
+  {
+   "term": "Package manager",
+   "plain": "A tool that installs, updates and removes other tools. On a Mac, Homebrew is the usual one."
+  },
+  {
+   "term": "Container",
+   "plain": "A program, packed with all that it needs, that runs apart from the other programs."
+  },
+  {
+   "term": "Virtual environment",
+   "plain": "A folder with the Python packages of one project."
+  },
+  {
+   "term": "Repository",
+   "plain": "A folder with a history. Git keeps this history."
+  },
+  {
+   "term": "Remote",
+   "plain": "The saved address of a second copy of a repository, for example on GitHub. Its usual name is `origin`."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "echo $PATH | tr ':' '\\n'",
+   "what": "Show the list of folders, one on each line."
+  },
+  {
+   "cmd": "which -a git",
+   "what": "Show each `git` on the list. The first one starts."
+  },
+  {
+   "cmd": "eval \"$(/opt/homebrew/bin/brew shellenv zsh)\"",
+   "what": "Put the folder of Homebrew at the start of the list, in this window."
+  },
+  {
+   "cmd": "brew install git gh kind python@3.14",
+   "what": "Install four tools with Homebrew."
+  },
+  {
+   "cmd": "docker run --rm redis:8.10.3 redis-server --version",
+   "what": "Start one container, and let the program in it give its version."
+  },
+  {
+   "cmd": "python3.14 -m venv .venv",
+   "what": "Make the virtual environment of a project."
+  },
+  {
+   "cmd": "source .venv/bin/activate",
+   "what": "Switch it on in this window. `deactivate` switches it off."
+  },
+  {
+   "cmd": "gh repo create hello-devops --public --source=. --push",
+   "what": "Make the repository on GitHub, save it as the remote, and push."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A colleague says: \"I installed kind two times, and my Mac still says command not found. The installer is broken.\" Explain what you think, and what you ask the colleague to type.",
+  "answer": "The message comes from the shell, and it only says that no folder of the PATH has a file with this name. The tool can be on the disk. I ask for `ls /opt/homebrew/bin/kind` first. If the file is there, a new window or the line with `brew shellenv` repairs it. Then `kind --version` must answer."
+ },
+ "interview": [
+  {
+   "q": "What happens when you type a command and press Enter?",
+   "a": "The shell reads the line, and the first word is the name of the command. Some commands are a part of the shell itself. For all others, the shell goes through the folders of the PATH in order. It starts the first program with this name and gives it the other words. If no folder has it, the exit code is 127."
+  },
+  {
+   "q": "How do you make sure that a team uses the same tool versions?",
+   "a": "I put the versions into files in the repository. Python has a requirements file, and Gradle has its wrapper. A dev container or a Brewfile has the tools of the command line. The pipeline uses the same files. A small check script asks each tool for its version, so a difference is found on the first day."
+  },
+  {
+   "q": "Why does Docker on a Mac need a virtual machine?",
+   "a": "Containers use functions of the Linux kernel, and macOS has a different kernel. So Docker Desktop runs a small Linux computer in the background, and the engine starts the containers there. The command on the Mac only sends requests to this engine."
+  },
+  {
+   "q": "Why do you use a virtual environment for each Python project?",
+   "a": "Two projects can need different versions of one package. With one folder for each project, they do not disturb each other. I do not commit this folder. The requirements files are in the repository, and each person or pipeline makes the folder again from them."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "What does Homebrew do on the disk? It keeps the files of each tool in a folder with the version, and it puts only a link into `/opt/homebrew/bin`:\n\n```text\n$ ls -l /opt/homebrew/bin/gh\n/opt/homebrew/bin/gh -> ../Cellar/gh/2.105.0/bin/gh\n```\n\n(We cut the first columns of this line.) The folder of the links is on your PATH, and the folder `Cellar` is not. So an update only changes the link.\n\nSome tools get no link. Homebrew calls them keg-only, and `openjdk@21` is one of them. Then the installation prints one more command. Read the last lines of an installation, because such a line stands there.\n\nYou can also use a virtual environment with no `activate`. On the test Mac, this worked with the environment switched off:\n\n```text\n$ .venv/bin/pytest -q\n...                                                                [100%]\n3 passed in 0.08s\n```\n\nA path in the command goes past the list. Scripts and timed jobs use this form, because nobody runs `activate` for them.\n\nOne small surprise of the test: `python3.14 -m venv` writes its own `.gitignore` into the folder `.venv`. So Git ignores the folder also when your own file has no line for it. Older versions of Python, before 3.13, do not do this. Keep the line in your file."
+ },
+ "sources": [
+  {
+   "title": "Homebrew: installation",
+   "url": "https://docs.brew.sh/Installation"
+  },
+  {
+   "title": "The install script of Homebrew",
+   "url": "https://github.com/Homebrew/install/blob/HEAD/install.sh"
+  },
+  {
+   "title": "Docker Desktop on a Mac",
+   "url": "https://docs.docker.com/desktop/setup/install/mac-install/"
+  },
+  {
+   "title": "gh repo create",
+   "url": "https://cli.github.com/manual/gh_repo_create"
+  },
+  {
+   "title": "Install WSL",
+   "url": "https://learn.microsoft.com/en-us/windows/wsl/install"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. Mia is at the left, and the shell of her laptop is in the middle. The list of folders, the PATH, is at the right. The folder of Apple and the folder of Homebrew are below.",
+  "legend": [
+   [
+    "a command",
+    "req"
+   ],
+   [
+    "a look or an answer",
+    "back"
+   ],
+   [
+    "files",
+    "mine"
+   ],
+   [
+    "a message",
+    "msg"
+   ],
+   [
+    "a commit",
+    "write"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -275,
+    -136,
+    550,
+    348
+   ],
+   "phone": [
+    -207,
+    -170,
+    414,
+    380
+   ]
+  },
+  "slots": {
+   "mia": {
+    "wide": [
+     -210,
+     20
+    ],
+    "phone": [
+     -140,
+     27
+    ]
+   },
+   "post": {
+    "wide": [
+     0,
+     101
+    ],
+    "phone": [
+     0,
+     101
+    ]
+   },
+   "right": {
+    "wide": [
+     210,
+     20
+    ],
+    "phone": [
+     140,
+     27
+    ]
+   },
+   "left2": {
+    "wide": [
+     -140,
+     194
+    ],
+    "phone": [
+     -126,
+     190
+    ]
+   },
+   "right2": {
+    "wide": [
+     140,
+     194
+    ],
+    "phone": [
+     126,
+     190
+    ]
+   }
+  },
+  "things": {
+   "post": {
+    "kind": "CommandPost",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "Shell",
+    "opts": {
+     "on": "laptop"
+    }
+   },
+   "pl": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -2
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "pd": {
+    "kind": "LinkPoint",
+    "at": [
+     2,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "p1": {
+    "kind": "LinkPoint",
+    "at": [
+     1,
+     0
+    ],
+    "phone": [
+     1,
+     0
+    ]
+   },
+   "p2": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -1
+    ],
+    "phone": [
+     0,
+     -1
+    ]
+   },
+   "mia": {
+    "kind": "Person",
+    "at": [
+     -13,
+     -2
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Mia",
+    "opts": {
+     "role": "engineer",
+     "cut": "long",
+     "hair": "#5A3A26",
+     "shirt": "#C98B5E",
+     "face": "right",
+     "hold": "none"
+    }
+   },
+   "list": {
+    "kind": "Form",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "PATH",
+    "opts": {
+     "scale": 1.35,
+     "rows": [
+      {
+       "label": "apple"
+      }
+     ]
+    }
+   },
+   "net": {
+    "kind": "Server",
+    "at": [
+     2,
+     12
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "Internet",
+    "opts": {
+     "units": 3,
+     "a": 56,
+     "mat": "purple"
+    }
+   },
+   "hub": {
+    "kind": "Server",
+    "at": [
+     2,
+     12
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "GitHub",
+    "opts": {
+     "units": 3,
+     "a": 56,
+     "mat": "purple"
+    }
+   },
+   "apple": {
+    "kind": "Cabinet",
+    "at": [
+     1,
+     -11
+    ],
+    "phone": [
+     1,
+     -10
+    ],
+    "name": "Folder of Apple"
+   },
+   "brew": {
+    "kind": "Cabinet",
+    "at": [
+     11,
+     -1
+    ],
+    "phone": [
+     10,
+     -1
+    ],
+    "name": "Folder of Homebrew",
+    "opts": {
+     "mat": "green"
+    }
+   },
+   "proj": {
+    "kind": "Cabinet",
+    "at": [
+     1,
+     -11
+    ],
+    "phone": [
+     1,
+     -10
+    ],
+    "name": "hello-devops"
+   },
+   "venv": {
+    "kind": "Cabinet",
+    "at": [
+     11,
+     -1
+    ],
+    "phone": [
+     10,
+     -1
+    ],
+    "name": "Folder .venv",
+    "opts": {
+     "mat": "green"
+    }
+   },
+   "engine": {
+    "kind": "ClusterNode",
+    "at": [
+     11,
+     -1
+    ],
+    "phone": [
+     10,
+     -1
+    ],
+    "name": "Docker engine"
+   }
+  },
+  "links": {
+   "mia": [
+    "mia",
+    "pl",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "list": [
+    "pd",
+    "list",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "net": [
+    "net",
+    "pd",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "hub": [
+    "pd",
+    "hub",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "apple": [
+    "p1",
+    "apple",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "brew": [
+    "p2",
+    "brew",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "proj": [
+    "p1",
+    "proj",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "venv": [
+    "p2",
+    "venv",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "engine": [
+    "p2",
+    "engine",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "Done, but not found",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "mia",
+     "list",
+     "apple",
+     "brew"
+    ],
+    "set": {
+     "list": {
+      "rows": [
+       {
+        "label": "apple"
+       }
+      ]
+     }
+    },
+    "links": {
+     "net": "hide",
+     "hub": "hide",
+     "proj": "hide",
+     "venv": "hide",
+     "engine": "hide"
+    },
+    "beats": [
+     {
+      "say": "The setup script puts the tool gh into the folder of Homebrew.",
+      "voice": "The setup script puts the tool G H into the folder of Homebrew.",
+      "mark": [
+       "brew"
+      ],
+      "notes": [
+       [
+        "right2",
+        "gh is here",
+        "mint"
+       ]
+      ],
+      "set": {
+       "brew": {
+        "open": 1
+       }
+      },
+      "links": {
+       "mia": "dashed",
+       "list": "dashed",
+       "apple": "dashed",
+       "brew": "hide"
+      }
+     },
+     {
+      "say": "Mia types gh, and the shell looks at its list of folders.",
+      "voice": "Mia types G H, and the shell looks at its list of folders.",
+      "mark": [
+       "list"
+      ],
+      "move": [
+       [
+        "mia",
+        "req"
+       ],
+       [
+        "list",
+        "back",
+        1100,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "right",
+        "only old folders",
+        "sand"
+       ]
+      ],
+      "links": {
+       "mia": "solid",
+       "list": "solid",
+       "apple": "dashed",
+       "brew": "hide"
+      }
+     },
+     {
+      "say": "The folder of Homebrew is not on this list, so the shell never looks there.",
+      "mark": [
+       "apple"
+      ],
+      "move": [
+       [
+        "apple",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "left2",
+        "no gh here",
+        "danger"
+       ]
+      ],
+      "set": {
+       "apple": {
+        "open": 1
+       }
+      },
+      "links": {
+       "mia": "dashed",
+       "list": "dashed",
+       "apple": "solid",
+       "brew": "hide"
+      }
+     },
+     {
+      "say": "Then it answers with an error, and the tool is still on the disk.",
+      "mark": [
+       "mia"
+      ],
+      "move": [
+       [
+        "mia",
+        "msg",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "mia",
+        "not found",
+        "danger"
+       ]
+      ],
+      "set": {
+       "apple": {
+        "open": 0
+       }
+      },
+      "links": {
+       "mia": "solid",
+       "list": "dashed",
+       "apple": "dashed",
+       "brew": "hide"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "The word done means that the files are on the disk. It does not mean that your shell finds them."
+    ],
+    "part": 0
+   },
+   {
+    "title": "How the shell finds a tool",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "mia",
+     "list",
+     "apple",
+     "brew"
+    ],
+    "set": {
+     "list": {
+      "rows": [
+       {
+        "label": "apple"
+       }
+      ]
+     }
+    },
+    "links": {
+     "net": "hide",
+     "hub": "hide",
+     "proj": "hide",
+     "venv": "hide",
+     "engine": "hide"
+    },
+    "beats": [
+     {
+      "say": "Each new window gets its own copy of the list when it starts.",
+      "mark": [
+       "list"
+      ],
+      "move": [
+       [
+        "list",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "a new window",
+        "sand"
+       ]
+      ],
+      "links": {
+       "mia": "dashed",
+       "list": "solid",
+       "apple": "dashed",
+       "brew": "hide"
+      }
+     },
+     {
+      "say": "One line of Homebrew puts its folder at the start of the list.",
+      "mark": [
+       "list"
+      ],
+      "move": [
+       [
+        "mia",
+        "req"
+       ],
+       [
+        "list",
+        "req",
+        1100
+       ]
+      ],
+      "notes": [
+       [
+        "right",
+        "a new first folder",
+        "mint"
+       ]
+      ],
+      "set": {
+       "list": {
+        "rows": [
+         {
+          "label": "brew",
+          "mark": "ok"
+         },
+         {
+          "label": "apple"
+         }
+        ]
+       }
+      },
+      "links": {
+       "mia": "solid",
+       "list": "solid",
+       "apple": "dashed",
+       "brew": "dashed"
+      }
+     },
+     {
+      "say": "Now the shell looks there first, and gh answers with its version.",
+      "voice": "Now the shell looks there first, and G H answers with its version.",
+      "mark": [
+       "brew"
+      ],
+      "move": [
+       [
+        "brew",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "mia",
+        "msg",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "right2",
+        "gh is here",
+        "mint"
+       ],
+       [
+        "mia",
+        "gh 2.105.0",
+        "mint"
+       ]
+      ],
+      "set": {
+       "brew": {
+        "open": 1
+       }
+      },
+      "links": {
+       "mia": "solid",
+       "list": "dashed",
+       "apple": "dashed",
+       "brew": "solid"
+      }
+     },
+     {
+      "say": "The name git is in the two folders, and the first one wins.",
+      "mark": [
+       "brew",
+       "apple"
+      ],
+      "move": [
+       [
+        "brew",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "right2",
+        "git 2.56.0 starts",
+        "mint"
+       ],
+       [
+        "left2",
+        "git 2.54.0 waits",
+        "sand"
+       ]
+      ],
+      "links": {
+       "mia": "dashed",
+       "list": "dashed",
+       "apple": "dashed",
+       "brew": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The shell goes through the list in order, and it takes the first tool with the name."
+    ],
+    "part": 1
+   },
+   {
+    "title": "Install and check",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "mia",
+     "net",
+     "apple",
+     "brew"
+    ],
+    "set": {},
+    "links": {
+     "list": "hide",
+     "hub": "hide",
+     "proj": "hide",
+     "venv": "hide",
+     "engine": "hide"
+    },
+    "beats": [
+     {
+      "say": "Mia types one line, brew install, with the names of four tools.",
+      "mark": [
+       "mia"
+      ],
+      "move": [
+       [
+        "mia",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "brew install",
+        "violet"
+       ]
+      ],
+      "links": {
+       "mia": "solid",
+       "net": "dashed",
+       "apple": "hide",
+       "brew": "dashed"
+      }
+     },
+     {
+      "say": "Homebrew gets the tools from the internet and puts them into its folder.",
+      "mark": [
+       "brew"
+      ],
+      "move": [
+       [
+        "net",
+        "mine"
+       ],
+       [
+        "brew",
+        "mine",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "right2",
+        "4 new tools",
+        "mint"
+       ]
+      ],
+      "set": {
+       "brew": {
+        "open": 1
+       }
+      },
+      "links": {
+       "mia": "dashed",
+       "net": "solid",
+       "apple": "hide",
+       "brew": "solid"
+      }
+     },
+     {
+      "say": "Then she asks each tool for its version, one after the other.",
+      "mark": [
+       "mia"
+      ],
+      "move": [
+       [
+        "mia",
+        "req"
+       ],
+       [
+        "brew",
+        "back",
+        1000,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "--version",
+        "violet"
+       ]
+      ],
+      "links": {
+       "mia": "solid",
+       "net": "dashed",
+       "apple": "hide",
+       "brew": "solid"
+      }
+     },
+     {
+      "say": "Each answer proves that the shell finds the tool and can start it.",
+      "mark": [
+       "mia"
+      ],
+      "move": [
+       [
+        "mia",
+        "msg",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "mia",
+        "4 answers",
+        "mint"
+       ]
+      ],
+      "links": {
+       "mia": "solid",
+       "net": "dashed",
+       "apple": "hide",
+       "brew": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Check each tool directly after you install it."
+    ],
+    "part": 2
+   },
+   {
+    "title": "Docker works too",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "mia",
+     "net",
+     "apple",
+     "engine"
+    ],
+    "set": {
+     "engine": {
+      "pods": [],
+      "kubelet": false,
+      "off": true
+     },
+     "apple": {
+      "name": "Folder of docker"
+     }
+    },
+    "links": {
+     "list": "hide",
+     "hub": "hide",
+     "brew": "hide",
+     "proj": "hide",
+     "venv": "hide"
+    },
+    "beats": [
+     {
+      "say": "The shell finds the command docker in its folder, and docker answers with its version.",
+      "mark": [
+       "mia"
+      ],
+      "move": [
+       [
+        "mia",
+        "req"
+       ],
+       [
+        "apple",
+        "back",
+        1000,
+        "back"
+       ],
+       [
+        "mia",
+        "msg",
+        2000,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "mia",
+        "Docker 29.5.3",
+        "mint"
+       ],
+       [
+        "left2",
+        "docker is here",
+        "mint"
+       ]
+      ],
+      "set": {
+       "apple": {
+        "open": 1
+       }
+      },
+      "links": {
+       "mia": "solid",
+       "net": "hide",
+       "apple": "solid",
+       "engine": "dashed"
+      }
+     },
+     {
+      "say": "But the engine is off, so no container can start.",
+      "mark": [
+       "engine"
+      ],
+      "move": [
+       [
+        "engine",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "right2",
+        "the engine is off",
+        "danger"
+       ],
+       [
+        "mia",
+        "failed to connect",
+        "danger"
+       ]
+      ],
+      "links": {
+       "mia": "dashed",
+       "net": "hide",
+       "apple": "dashed",
+       "engine": "solid"
+      }
+     },
+     {
+      "say": "Mia opens Docker Desktop, and the engine starts on a small Linux computer.",
+      "mark": [
+       "engine"
+      ],
+      "move": [
+       [
+        "engine",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "right2",
+        "it runs on Linux",
+        "mint"
+       ]
+      ],
+      "set": {
+       "engine": {
+        "pods": [],
+        "kubelet": false,
+        "off": false
+       }
+      },
+      "links": {
+       "mia": "dashed",
+       "net": "hide",
+       "apple": "dashed",
+       "engine": "solid"
+      }
+     },
+     {
+      "say": "Docker gets Redis from the internet, starts it, and the version comes back to her.",
+      "mark": [
+       "engine"
+      ],
+      "move": [
+       [
+        "net",
+        "mine"
+       ],
+       [
+        "engine",
+        "mine",
+        900
+       ],
+       [
+        "engine",
+        "back",
+        1900,
+        "back"
+       ],
+       [
+        "mia",
+        "msg",
+        2700,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "right2",
+        "a container with Redis",
+        "mint"
+       ],
+       [
+        "mia",
+        "Redis 8.10.3",
+        "mint"
+       ]
+      ],
+      "set": {
+       "engine": {
+        "pods": [
+         "new"
+        ],
+        "kubelet": false,
+        "off": false
+       }
+      },
+      "links": {
+       "mia": "solid",
+       "net": "solid",
+       "apple": "dashed",
+       "engine": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "When a version says too little, give the tool one small, real job."
+    ],
+    "part": 3
+   },
+   {
+    "title": "Your first project",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "mia",
+     "list",
+     "proj",
+     "venv"
+    ],
+    "set": {
+     "list": {
+      "rows": [
+       {
+        "label": "brew",
+        "mark": "ok"
+       },
+       {
+        "label": "apple"
+       }
+      ]
+     }
+    },
+    "links": {
+     "net": "hide",
+     "hub": "hide",
+     "apple": "hide",
+     "brew": "hide",
+     "engine": "hide"
+    },
+    "beats": [
+     {
+      "say": "Mia puts five files into the folder of her project.",
+      "mark": [
+       "proj"
+      ],
+      "move": [
+       [
+        "proj",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "left2",
+        "5 files",
+        "sand"
+       ]
+      ],
+      "set": {
+       "proj": {
+        "open": 1
+       }
+      },
+      "links": {
+       "mia": "dashed",
+       "list": "dashed",
+       "proj": "solid",
+       "venv": "hide"
+      }
+     },
+     {
+      "say": "Then she makes a virtual environment, a folder for the packages of this project.",
+      "mark": [
+       "venv"
+      ],
+      "move": [
+       [
+        "mia",
+        "req"
+       ],
+       [
+        "venv",
+        "mine",
+        1000
+       ]
+      ],
+      "notes": [
+       [
+        "right2",
+        "Flask and pytest",
+        "mint"
+       ]
+      ],
+      "set": {
+       "venv": {
+        "open": 1
+       }
+      },
+      "links": {
+       "mia": "solid",
+       "list": "dashed",
+       "proj": "dashed",
+       "venv": "solid"
+      }
+     },
+     {
+      "say": "When she switches it on, this folder goes to the start of the list.",
+      "mark": [
+       "list"
+      ],
+      "move": [
+       [
+        "list",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "right",
+        ".venv is first",
+        "mint"
+       ]
+      ],
+      "set": {
+       "list": {
+        "rows": [
+         {
+          "label": ".venv",
+          "mark": "ok"
+         },
+         {
+          "label": "brew"
+         },
+         {
+          "label": "apple"
+         }
+        ]
+       }
+      },
+      "links": {
+       "mia": "dashed",
+       "list": "solid",
+       "proj": "dashed",
+       "venv": "dashed"
+      }
+     },
+     {
+      "say": "So the shell finds pytest, and the three tests pass.",
+      "voice": "So the shell finds pie test, and the three tests pass.",
+      "mark": [
+       "mia"
+      ],
+      "move": [
+       [
+        "venv",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "mia",
+        "msg",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "mia",
+        "3 passed",
+        "mint"
+       ]
+      ],
+      "links": {
+       "mia": "solid",
+       "list": "dashed",
+       "proj": "dashed",
+       "venv": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A virtual environment is one more folder on the same list."
+    ],
+    "part": 4
+   },
+   {
+    "title": "On GitHub",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "mia",
+     "hub",
+     "proj",
+     "brew"
+    ],
+    "set": {
+     "proj": {
+      "open": 1
+     }
+    },
+    "links": {
+     "list": "hide",
+     "net": "hide",
+     "apple": "hide",
+     "venv": "hide",
+     "engine": "hide"
+    },
+    "beats": [
+     {
+      "say": "Git saves the five files as one commit, on the laptop of Mia.",
+      "mark": [
+       "proj"
+      ],
+      "move": [
+       [
+        "mia",
+        "req"
+       ],
+       [
+        "proj",
+        "write",
+        1000
+       ]
+      ],
+      "notes": [
+       [
+        "left2",
+        "the first commit",
+        "mint"
+       ]
+      ],
+      "links": {
+       "mia": "solid",
+       "hub": "dashed",
+       "proj": "solid",
+       "brew": "hide"
+      }
+     },
+     {
+      "say": "Then she types gh, the tool that the shell did not find in the morning.",
+      "voice": "Then she types G H, the tool that the shell did not find in the morning.",
+      "mark": [
+       "brew"
+      ],
+      "move": [
+       [
+        "mia",
+        "req"
+       ],
+       [
+        "brew",
+        "back",
+        1000,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "right2",
+        "gh is here",
+        "mint"
+       ]
+      ],
+      "set": {
+       "brew": {
+        "open": 1
+       }
+      },
+      "links": {
+       "mia": "solid",
+       "hub": "dashed",
+       "proj": "dashed",
+       "brew": "solid"
+      }
+     },
+     {
+      "say": "It makes an empty repository on GitHub, and saves its address as the remote.",
+      "mark": [
+       "hub"
+      ],
+      "move": [
+       [
+        "hub",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "right",
+        "new, and empty",
+        "sand"
+       ],
+       [
+        "post",
+        "the remote is origin",
+        "violet"
+       ]
+      ],
+      "links": {
+       "mia": "dashed",
+       "hub": "solid",
+       "proj": "dashed",
+       "brew": "dashed"
+      }
+     },
+     {
+      "say": "The push sends the commit there, and now two places have the history.",
+      "mark": [
+       "hub",
+       "proj"
+      ],
+      "move": [
+       [
+        "proj",
+        "write",
+        0,
+        "back"
+       ],
+       [
+        "hub",
+        "write",
+        1100
+       ]
+      ],
+      "notes": [
+       [
+        "right",
+        "the first commit",
+        "mint"
+       ]
+      ],
+      "links": {
+       "mia": "dashed",
+       "hub": "solid",
+       "proj": "solid",
+       "brew": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A remote is the saved address of a second copy."
+    ],
+    "part": 5
+   },
+   {
+    "title": "Dos and don’ts",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "mia",
+     "list",
+     "apple",
+     "brew"
+    ],
+    "set": {
+     "list": {
+      "rows": [
+       {
+        "label": "brew",
+        "mark": "ok"
+       },
+       {
+        "label": "apple"
+       }
+      ]
+     }
+    },
+    "links": {
+     "net": "hide",
+     "hub": "hide",
+     "proj": "hide",
+     "venv": "hide",
+     "engine": "hide"
+    },
+    "beats": [
+     {
+      "say": "After the next setup, Mia opens a new window, and it has the new list.",
+      "mark": [
+       "list"
+      ],
+      "move": [
+       [
+        "list",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "a new window",
+        "mint"
+       ]
+      ],
+      "links": {
+       "mia": "dashed",
+       "list": "solid",
+       "apple": "dashed",
+       "brew": "dashed"
+      }
+     },
+     {
+      "say": "She asks each tool for its version, and she reads the number.",
+      "mark": [
+       "brew"
+      ],
+      "move": [
+       [
+        "mia",
+        "req"
+       ],
+       [
+        "brew",
+        "back",
+        1000,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "right2",
+        "each tool answers",
+        "mint"
+       ]
+      ],
+      "set": {
+       "brew": {
+        "open": 1
+       }
+      },
+      "links": {
+       "mia": "solid",
+       "list": "dashed",
+       "apple": "dashed",
+       "brew": "solid"
+      }
+     },
+     {
+      "say": "If a tool is not found, she looks for its file before she installs again.",
+      "mark": [
+       "mia"
+      ],
+      "move": [
+       [
+        "mia",
+        "msg",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "mia",
+        "is the file there?",
+        "sand"
+       ]
+      ],
+      "links": {
+       "mia": "solid",
+       "list": "dashed",
+       "apple": "dashed",
+       "brew": "dashed"
+      }
+     },
+     {
+      "say": "Then she repairs the list, because the list is the usual cause.",
+      "mark": [
+       "list"
+      ],
+      "move": [
+       [
+        "mia",
+        "req"
+       ],
+       [
+        "list",
+        "req",
+        1000
+       ]
+      ],
+      "notes": [
+       [
+        "right",
+        "repair this first",
+        "mint"
+       ]
+      ],
+      "links": {
+       "mia": "solid",
+       "list": "solid",
+       "apple": "dashed",
+       "brew": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Type the version command of each tool that you use. Write down each one with no answer."
+    ],
+    "part": 6
+   }
+  ]
+ }
+}

@@ -1,0 +1,71 @@
+# facts for the page
+cd ~/bookshop
+git show --stat --oneline HEAD
+git cat-file -p HEAD
+git -C ~/bookshop cat-file -p 9d8d7c6
+git cat-file -p HEAD^{tree}
+git ls-tree HEAD README.md
+git ls-tree HEAD~5 README.md
+cat .git/refs/heads/main
+git show HEAD~2:cart.py
+git diff HEAD~1 HEAD
+# the three forms of reset, always from the same commit; first soft
+git reset --soft HEAD~1
+git status --short
+wc -l cart.py
+git reset --hard 9d8d7c6
+# without an option (mixed)
+git reset HEAD~1
+git status --short
+wc -l cart.py
+git reset --hard 9d8d7c6
+# hard
+git reset --hard HEAD~1
+git status --short
+wc -l cart.py
+git reset --hard 9d8d7c6
+# staged, never committed, then a hard reset
+echo "# gift cards" >> cart.py
+git add cart.py
+git reset --hard
+git fsck --lost-found
+for i in $(git fsck --lost-found 2>/dev/null | awk '/blob/ {print $3}'); do git show $i | tail -1; done
+# an untracked file in the way of a hard reset
+git reset --hard HEAD~3
+echo "my own notes" > cart.py
+git status --short
+git reset --hard 9d8d7c6
+head -1 cart.py
+# restore
+echo "# gift cards" >> cart.py
+git add cart.py
+git restore --staged cart.py
+git status --short
+git restore cart.py
+git status --short
+git restore ideas.txt
+# amend
+git commit --amend -m "Remove a book"
+git reflog -2
+git reset --hard 9d8d7c6
+# a clone has no old lines
+cd ~
+git clone --quiet bookshop second
+cd ~/second
+git reflog
+git cat-file -t 1a63c4c
+git branch -d rescue
+# an ignored file that Git knows already
+cd ~/bookshop
+git add -f .env
+git commit -m "Add settings"
+echo "DB_PASSWORD=second" > .env
+git status --short
+git rm --cached .env
+git commit -m "Stop tracking .env"
+git status --short
+git show HEAD~1:.env
+ls -a
+# the default times
+git config --get gc.reflogExpireUnreachable
+git --version

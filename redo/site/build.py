@@ -57,7 +57,19 @@ def words(t):      # a long command goes on in the next line at a space, never i
     return re.sub(r"[^\s]+", one, t)
 
 
+def after_cd(t, at):
+    """The folder of the prompt after a command: at is the way from the folder of the box, for example ["work", "nina"]. A real terminal shows the last part."""
+    m = re.match(r"cd(?:\s+(\"[^\"]+\"|'[^']+'|[^\s;&|]+))?\s*(?:$|&&|;)", t.strip())
+    if not m: return at
+    for x in (["~"] if not m[1] else m[1].strip("\"'").rstrip("/").split("/") or ["/"]):
+        if x in ("", "~"): at = [x or "/"]
+        elif x == "..": at = at[:-1] if len(at) > 1 else [""]      # over the folder of the box: its name comes with the next part, or it stays unknown
+        elif x not in (".", "-"): at = [y for y in at if y not in ("", "/")] + [x] if not x.startswith("$") else at
+    return at
+
+
 def term(src):
+    way = [TERM["dir"]]
     marked, out, lines, i, bad = re.search(r"^\$ ", src, re.M) is not None, [], src.rstrip("\n").split("\n"), 0, False
     while i < len(lines):
         t = lines[i]; i += 1
@@ -68,7 +80,7 @@ def term(src):
         while i < len(lines) and (t.rstrip().endswith("\\") or stop and lines[i - 1].strip() != stop.group(1) or (t.count("'") - t.count("\\'")) % 2):      # one command on more lines
             t += "\n" + lines[i]; i += 1
         git = f'<i class="git"><i data-t="{html.escape(TERM["branch"])}"></i></i>' if TERM.get("branch") else ""
-        out.append(f'<span class="tl cmd{" bad" if bad else ""}"><i class="ps1"><i class="dir" data-t="{html.escape(TERM["dir"])}"></i>{git}</i>{words(t)}</span>'); bad = False
+        out.append(f'<span class="tl cmd{" bad" if bad else ""}"><i class="ps1"><i class="dir" data-t="{html.escape(way[-1] or "~")}"></i>{git}</i>{words(t)}</span>'); bad = False; way = after_cd(t, way)
     return "".join(out)
 
 
@@ -85,7 +97,7 @@ def hl(lang, src):
 
 
 LANG_NAME = {"java": "Java", "kotlin": "Kotlin"}
-FENCE = r"```([\w+-]*)([ \t]+[\w./:-]+)?[ \t]*\n(.*?)```"      # ```yaml web.yaml:6 gives the file of the tab and the line of the caret. "solo" is for a Java or Kotlin sample with no twin
+FENCE = r"```([\w+-]*)([ \t]+[\w./:,-]+)?[ \t]*\n(.*?)```"      # ```yaml web.yaml:6 gives the file of the tab and the line of the caret. "solo" is for a Java or Kotlin sample with no twin
 
 # A code block looks like the editor of IntelliJ IDEA in the theme Islands: a frame, one island, the tab of the file, the numbers of the lines. site/form.css has the colours, app.js
 # (isle) makes the same markup for the code of the boxes. The numbers stand in an element of their own, so a selection or the copy button takes only the code.
@@ -95,8 +107,8 @@ COPY = '''<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="cu
 
 
 def isle(lang, src, info=""):
-    lang = ALIAS.get((lang or "").lower(), (lang or "text").lower()); name, _, at = info.partition(":"); at = int(at) if at.isdigit() else 0
-    n = len((src or "").rstrip("\n").split("\n")); nums = "\n".join(f"<b>{i}</b>" if i == at else str(i) for i in range(1, n + 1))
+    lang = ALIAS.get((lang or "").lower(), (lang or "text").lower()); name, _, at = info.partition(":"); more = {int(x) for x in at.split(",") if x.isdigit()}; at = min(more, default=0)      # web.yaml:6 or web.yaml:5,9
+    n = len((src or "").rstrip("\n").split("\n")); nums = "\n".join(f"<b>{i}</b>" if i in more else str(i) for i in range(1, n + 1))
     row = f' style="--at:{at - 1}"' if at else ""      # the line of the caret
     return (f'<div class="codebox isle" data-lang="{html.escape(lang)}"><div class="bar"><span class="nm">{html.escape(name or TAB.get(lang, lang))}</span>'
             f'<button class="copy" data-act="copy-code" aria-label="Copy code" title="Copy">{COPY}</button></div>'

@@ -1,0 +1,2308 @@
+{
+ "id": "d08",
+ "format": 2,
+ "title": "How Git keeps your work",
+ "minutes": 85,
+ "film": "d08-concept",
+ "terminal": {
+  "dir": "bookshop",
+  "branch": "main"
+ },
+ "lead": "Grace wants to undo one commit, and pastes a line from a web page. Three commits leave the history, and the new cart is gone from her files. But Git still has all three on her disk.",
+ "goal": "By the end, you can save your work in small commits and say what a reset does to each of the three places. You can also get a lost commit back, and choose the correct undo.",
+ "before": [
+  {
+   "id": "d02",
+   "idea": "Git is on your laptop, and it knows your name and your email address."
+  },
+  {
+   "id": "d03",
+   "idea": "A name that begins with a point is hidden, and `ls -a` shows it."
+  },
+  {
+   "id": "d07",
+   "idea": "A script or a pasted command can do damage, so you read it before you run it."
+  }
+ ],
+ "warmup": {
+  "q": "You run `git reset --hard HEAD~1`, and your last commit is not in `git log` any more. Where is this commit now?",
+  "options": [
+   "Git deleted it from the disk",
+   "On GitHub, because Git makes a copy first",
+   "Still in the repository, but no branch leads to it",
+   "In the staging area, ready for a new commit"
+  ],
+  "answer": 2,
+  "why": "A reset moves the name of the branch. It does not delete the commit. On the test Mac, `git reflog` still showed the id after the reset, and one command brought the commit back. The part \"Lost and found\" has the commands."
+ },
+ "sections": [
+  {
+   "h": "One line, three commits",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "2.96",
+   "body": "Read a reset before you run it: the option says what changes, and the number says how far. In `git reset --hard HEAD~3`, the option is `--hard` and the number is 3.\n\nThe practice repository has the same six commits as the film, with the same ids:\n\n| Id | Message | Time |\n|---|---|---|\n| `9d8d7c6` | Remove a book from the cart | Tuesday, 12:00 |\n| `f66b595` | Change the number of a book | Tuesday, 11:00 |\n| `0b50436` | Add the cart | Tuesday, 10:00 |\n| `d24e5f5` | Free delivery from 20 euros | Monday, 15:00 |\n| `3bf726a` | Add the delivery cost | Monday, 11:30 |\n| `a1362a3` | Start the Bookshop project | Monday, 10:00 |\n\nThe newest commit has the fault that Grace wants to undo. The function has the name `remove`, but it empties the full cart:\n\n```python cart.py:15\n\"\"\"The shopping cart of Bookshop.\"\"\"\n\ncart = {}\n\n\ndef add(book):\n    cart[book] = cart.get(book, 0) + 1\n\n\ndef change(book, number):\n    cart[book] = number\n\n\ndef remove(book):\n    cart.clear()\n```\n\nTo undo one commit, the number must be 1. The answer of Git has the same form for each number:\n\n```text\n$ git reset --hard HEAD~3\nHEAD is now at d24e5f5 Free delivery from 20 euros\n```\n\nSo compare the message in this line with the message that you expect. Grace expected \"Change the number of a book\".",
+   "try": {
+    "title": "Lose three commits",
+    "minutes": 4,
+    "steps": [
+     "Open the folder `labs/git-photos` in the terminal. Run the first two lines of the box: they make two practice repositories in your home folder.",
+     "Go into `~/bookshop`, and read the six commits.",
+     "Run the reset of Grace, and compare the log and the files."
+    ],
+    "expect": "First six commits, then `HEAD is now at d24e5f5 Free delivery from 20 euros`, then three commits. `cart.py` is not in the list of files. Leave this repository as it is: you repair it in the part \"Lost and found\".",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "bash make-shop.sh\nbash make-shop.sh start\ncd ~/bookshop\ngit log --oneline\ngit reset --hard HEAD~3\ngit log --oneline\nls"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, exceptions and exact outputs.",
+   "terminal": {
+    "dir": "bookshop",
+    "branch": "main"
+   },
+   "q": "What did Grace ask Git to do, and how can you see it before you press enter?",
+   "next": "The cart left the files and the history. In which places was it before?",
+   "refs": [
+    {
+     "title": "Git: git reset",
+     "url": "https://git-scm.com/docs/git-reset",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Three places",
+   "steps": [
+    5,
+    6
+   ],
+   "still": "6.96",
+   "body": "A file can be in three places at the same time, and it can be different in each one. Almost each command of Git copies between two of them.\n\n| Place | What it is | Where it is on the disk | What puts a file there |\n|---|---|---|---|\n| Working folder | The files that you open and change | The folder `bookshop` | Your editor |\n| Staging area | The next commit, prepared | The file `.git/index` | `git add` |\n| Repository | All commits | The folder `.git` | `git commit` |\n\nGit also has other names for them. The documentation says \"working tree\" for the working folder, and \"index\" for the staging area.\n\n`git status` compares the three places. Its short form has two letters in front of each file:\n\n| First letter | Second letter | Meaning |\n|---|---|---|\n| `?` | `?` | Git does not know this file |\n| `A` | empty | A new file, staged |\n| `M` | empty | A change, staged |\n| empty | `M` | A change, not staged |\n| `A` | `M` | A new file is staged, and then you changed it again |\n\n`git add` copies the file as it is at this moment. If you change the file after that, the staging area keeps the older state, and you must add it again.\n\nUse `git add .` with care. The point means \"all in this folder\", so `ideas.txt` goes into the commit too.",
+   "figure": {
+    "title": "Each letter of git status has a place of its own",
+    "lead": "The line AM cart.py: the cart is staged as a new file, and the working folder has one more change.",
+    "svg": "<svg viewBox=\"0 0 700 176\" role=\"img\" aria-label=\"One line of git status in its short form: A, M, a space, cart.py. The first letter compares the staging area with the last commit. The second letter compares the working folder with the staging area. Then comes the name of the file.\"><rect class=\"card lilac\" x=\"236\" y=\"18\" width=\"48\" height=\"46\" rx=\"6\"/><text class=\"code\" x=\"260\" y=\"45.5\" text-anchor=\"middle\">A</text><rect class=\"card acc\" x=\"288\" y=\"18\" width=\"48\" height=\"46\" rx=\"6\"/><text class=\"code on-acc\" x=\"312\" y=\"45.5\" text-anchor=\"middle\">M</text><rect class=\"card stone\" x=\"356\" y=\"18\" width=\"108\" height=\"46\" rx=\"6\"/><text class=\"code\" x=\"410\" y=\"45.5\" text-anchor=\"middle\">cart.py</text><line class=\"ln-b\" x1=\"260\" y1=\"70\" x2=\"160\" y2=\"108\"/><line class=\"ln-b\" x1=\"312\" y1=\"70\" x2=\"368\" y2=\"108\"/><line class=\"ln-b\" x1=\"410\" y1=\"70\" x2=\"590\" y2=\"108\"/><text class=\"lbl\" x=\"150\" y=\"128\" text-anchor=\"middle\">Staging area</text><text class=\"cap sm mute\" x=\"150\" y=\"150\" text-anchor=\"middle\">against the last commit</text><text class=\"lbl\" x=\"372\" y=\"128\" text-anchor=\"middle\">Working folder</text><text class=\"cap sm mute\" x=\"372\" y=\"150\" text-anchor=\"middle\">against the staging area</text><text class=\"lbl\" x=\"590\" y=\"128\" text-anchor=\"middle\">The file</text><text class=\"cap sm mute\" x=\"590\" y=\"150\" text-anchor=\"middle\">its path</text></svg>",
+    "phone": "<svg viewBox=\"0 0 340 236\" role=\"img\" aria-label=\"One line of git status in its short form: A, M, a space, cart.py. The first letter compares the staging area with the last commit. The second letter compares the working folder with the staging area. Then comes the name of the file.\"><rect class=\"card lilac\" x=\"30\" y=\"10\" width=\"48\" height=\"46\" rx=\"6\"/><text class=\"code\" x=\"54\" y=\"37.5\" text-anchor=\"middle\">A</text><line class=\"ln-b\" x1=\"84\" y1=\"33\" x2=\"138\" y2=\"33\"/><text class=\"lbl\" x=\"148\" y=\"28\">Staging area</text><text class=\"cap sm mute\" x=\"148\" y=\"48\">against the last commit</text><rect class=\"card acc\" x=\"30\" y=\"86\" width=\"48\" height=\"46\" rx=\"6\"/><text class=\"code on-acc\" x=\"54\" y=\"113.5\" text-anchor=\"middle\">M</text><line class=\"ln-b\" x1=\"84\" y1=\"109\" x2=\"138\" y2=\"109\"/><text class=\"lbl\" x=\"148\" y=\"104\">Working folder</text><text class=\"cap sm mute\" x=\"148\" y=\"124\">against the staging area</text><rect class=\"card stone\" x=\"30\" y=\"162\" width=\"92\" height=\"46\" rx=\"6\"/><text class=\"code\" x=\"76\" y=\"189.5\" text-anchor=\"middle\">cart.py</text><line class=\"ln-b\" x1=\"128\" y1=\"185\" x2=\"138\" y2=\"185\"/><text class=\"lbl\" x=\"148\" y=\"180\">The file</text><text class=\"cap sm mute\" x=\"148\" y=\"200\">its path</text></svg>",
+    "caption": "The box of this part makes this line. The meaning of the letters is in the documentation of git status."
+   },
+   "try": {
+    "title": "One file in three places",
+    "minutes": 5,
+    "steps": [
+     "Go into the second repository. Here it is ten o'clock, and the cart is not committed.",
+     "Stage the cart, and look at the status before and after it.",
+     "Add one line to the file, and look at the two letters.",
+     "Take this line away with `git restore`, and commit the cart."
+    ],
+    "expect": "In front of `cart.py` stand two question marks, then an `A` in the first place, then `AM`. After the commit, only `?? ideas.txt` is left.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cd ~/bookshop-start\ngit status --short\ngit add cart.py\ngit status --short\necho \"# gift cards\" >> cart.py\ngit status --short\ngit restore cart.py\ngit commit -m \"Add the cart\"\ngit status --short"
+    }
+   },
+   "terminal": {
+    "dir": "bookshop-start",
+    "branch": "main"
+   },
+   "q": "In which places can a file be?",
+   "next": "What does Git keep when you commit?",
+   "refs": [
+    {
+     "title": "Git: git status, the short format",
+     "url": "https://git-scm.com/docs/git-status",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "What a commit is",
+   "steps": [
+    7,
+    8
+   ],
+   "still": "7.96",
+   "body": "A commit has five things: the state of all its files, its parent, a name, a time and a message. `git cat-file -p` shows them, and `-C` gives the folder of the repository:\n\n```text\n$ git -C ~/bookshop cat-file -p 9d8d7c6\ntree 15f083b3e6dc01242747963f5a1962181cced9a4\nparent f66b595b0bf51af45e33e9e4b48234b9043f2493\nauthor Grace <grace@example.com> 1791288000 +0000\ncommitter Grace <grace@example.com> 1791288000 +0000\n\nRemove a book from the cart\n```\n\n- `tree` is the list of all files, each with the id of its content.\n- `parent` is the commit before this one. The first commit of a repository has no parent.\n- The long number is the time, in seconds from the start of 1970.\n\nGit calculates the id of a commit from this text. If one letter or one second is different, the id is different too. This is why your own commits get other ids than the commits on this page, and why nobody can change an old commit in secret.\n\nThe full id has 40 characters. The first 7 are usually enough.\n\nGit stores each content one time. In the practice repository, `README.md` has the id `2430178` in the first commit and in the sixth one, so the two commits share it.\n\nWrite the message in this form:\n\n1. One line with 50 characters or fewer that says what the commit does: \"Remove one book from the cart\".\n2. If the reason is not clear from the change, one empty line, and then the reason.",
+   "try": {
+    "title": "Look into a commit",
+    "minutes": 5,
+    "steps": [
+     "Add one line to the cart. `git diff` shows what is not staged.",
+     "Stage it. Now `git diff` shows nothing, and `git diff --staged` shows the line.",
+     "Commit it, and print the commit.",
+     "Compare the line `parent` with the second line of the log."
+    ],
+    "expect": "The commit has a `tree`, one `parent`, two lines with a name and a time, and your message. The id of the parent begins with the id of \"Add the cart\". Your ids are different from the ids of the film, because your time is different.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "echo \"MAX_BOOKS = 10\" >> cart.py\ngit diff\ngit add cart.py\ngit diff\ngit diff --staged\ngit commit -m \"Set a limit for the cart\"\ngit log --oneline -2\ngit cat-file -p HEAD"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, exceptions and exact outputs.",
+   "terminal": {
+    "dir": "bookshop-start",
+    "branch": "main"
+   },
+   "q": "What does Git keep when you commit?",
+   "next": "How does Git know which commit is the newest one, and where you are?",
+   "refs": [
+    {
+     "title": "Pro Git: Git objects",
+     "url": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects",
+     "kind": "read"
+    },
+    {
+     "title": "Git: git commit, the message",
+     "url": "https://git-scm.com/docs/git-commit",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Branch and HEAD",
+   "steps": [
+    9,
+    10
+   ],
+   "still": "10.96",
+   "body": "A branch is one id in a small file, and HEAD is the name of a branch in another small file. You can read the two. This is `~/bookshop` before the reset of Grace:\n\n```text\n$ cat ~/bookshop/.git/refs/heads/main\n9d8d7c6da1739008d7b1353a58db0fec086ccf8d\n$ cat ~/bookshop/.git/HEAD\nref: refs/heads/main\n```\n\nSo a new branch copies no files. Read these files, but do not change them by hand. For large repositories, Git can also store the names in another form, so use `git rev-parse main` in a script.\n\nYou can name a commit in different ways. In the practice repository, before the reset, these names lead to these commits:\n\n| You write | Meaning | Commit |\n|---|---|---|\n| `main` | The newest commit of the branch | `9d8d7c6` |\n| `HEAD` | Where you are now | `9d8d7c6` |\n| `HEAD~1` | One commit before HEAD | `f66b595` |\n| `HEAD~3` | Three commits before HEAD | `d24e5f5` |\n| `d24e5f5` | The commit with this id | `d24e5f5` |\n\nThe tilde `~` counts back along the parents. It always counts from the place where HEAD is now. After a reset, `HEAD~1` is a different commit, but the id `d24e5f5` stays the same commit. So in a chat or a ticket, write the id.",
+   "try": {
+    "title": "See a branch move",
+    "minutes": 4,
+    "steps": [
+     "Make a branch with the name `before`. It points at the commit where you are now.",
+     "Make one more commit.",
+     "Read the log. Find the names in the round brackets.",
+     "Read the two small files of Git."
+    ],
+    "expect": "`(HEAD -> main)` stands at the new commit, and `(before)` stayed one commit behind. The first file has the id of your newest commit, and the second one has `ref: refs/heads/main`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "git branch before\necho \"MIN_BOOKS = 1\" >> cart.py\ngit add cart.py\ngit commit -m \"Set a minimum for the cart\"\ngit log --oneline -3\ncat .git/refs/heads/main\ncat .git/HEAD"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, exceptions and exact outputs.",
+   "terminal": {
+    "dir": "bookshop-start",
+    "branch": "main"
+   },
+   "q": "How does Git know which commit is the newest one, and where you are?",
+   "next": "What changes when a reset moves this name?",
+   "refs": [
+    {
+     "title": "Git: the data model of Git",
+     "url": "https://git-scm.com/docs/gitdatamodel",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "What a reset does",
+   "steps": [
+    11,
+    12
+   ],
+   "still": "12.96",
+   "body": "`git reset` always moves the branch. The option decides if the staging area and the working folder change too.\n\nWe ran the three forms on the test Mac. Each one went from `9d8d7c6` one commit back, to `f66b595`:\n\n| Option | Branch | Staging area | Working folder | The work |\n|---|---|---|---|---|\n| `--soft` | moves | stays | stays | Staged |\n| none | moves | changes | stays | Not staged |\n| `--hard` | moves | changes | changes | Not in your files |\n\nNo option is the same as `--mixed`. After the first two forms, `cart.py` still had its 15 lines. After the hard one, it had 11.\n\nNo form deletes a commit from the repository. The three commits stay there, but no branch leads to them.\n\nWhat happens with a file that Git does not know, such as `ideas.txt`? It usually stays. But the test found one exception. We wrote our own new `cart.py`, never added it, and made a hard reset to a commit that also has a `cart.py`. Git wrote over our file, with no warning. The documentation says the same: `--hard` \"may overwrite untracked files\".\n\nIf you use `git reset --hard` with no commit, the branch does not move. Then it only throws away each change that is not committed.",
+   "try": {
+    "title": "One change, three distances",
+    "minutes": 5,
+    "steps": [
+     "Move only the name back, to the branch `before`. Your last change is still staged.",
+     "Run `git reset` with no option and no commit. The change leaves the staging area.",
+     "Run the hard reset. The change leaves the working folder too.",
+     "Look at the letters after each command."
+    ],
+    "expect": "The `M` for `cart.py` is in the first place, then in the second place, then the line is gone. The last command prints nothing, because `MIN_BOOKS` is not in the file any more.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "git reset --soft before\ngit status --short\ngit reset\ngit status --short\ngit reset --hard\ngit status --short\ngrep MIN_BOOKS cart.py"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, exceptions and exact outputs.",
+   "terminal": {
+    "dir": "bookshop-start",
+    "branch": "main"
+   },
+   "q": "What does a reset do to each of the three places?",
+   "next": "How do you find a commit that no branch leads to?",
+   "refs": [
+    {
+     "title": "Pro Git: Reset demystified",
+     "url": "https://git-scm.com/book/en/v2/Git-Tools-Reset-Demystified",
+     "kind": "read"
+    }
+   ]
+  },
+  {
+   "h": "Lost and found",
+   "steps": [
+    13,
+    16
+   ],
+   "still": "15.96",
+   "body": "Use the reflog in three steps: read it, give the commit a name, then go back.\n\n```text\n$ git reflog -4\nd24e5f5 (HEAD -> main) HEAD@{0}: reset: moving to HEAD~3\n9d8d7c6 HEAD@{1}: commit: Remove a book from the cart\nf66b595 HEAD@{2}: commit: Change the number of a book\n0b50436 HEAD@{3}: commit: Add the cart\n```\n\nEach line has the id, the place in the list, and the command that moved HEAD. `HEAD@{1}` and `HEAD~1` look alike, but they are different. `HEAD@{1}` is where HEAD was before its last move. `HEAD~1` is the parent of the commit where HEAD is now.\n\nThe numbers change with each move, so an id is safer: `git branch rescue 9d8d7c6` gives the same result. In some shells, the braces have a special meaning. Then put the place in quotes: `'HEAD@{1}'`.\n\nThe reflog has limits:\n\n| Case | Can you get it back? |\n|---|---|\n| A commit that no branch leads to | Yes, for 30 days by default |\n| A commit on another laptop | Not from this reflog. A fresh clone had only one line, for the clone |\n| Staged, but never committed | Sometimes, with `git fsck --lost-found` |\n| Never staged and never committed | No, not with Git |\n\nFor the third case, Git lists contents that nothing leads to. Each one is a \"dangling blob\" with an id, and `git show` prints it. On the test Mac, this found our staged line. But the list has no file names, and by default Git can delete such contents after two weeks.\n\nYour editor can help with the last case, because many editors have a history of their own.",
+   "try": {
+    "title": "Get the three commits back",
+    "minutes": 4,
+    "steps": [
+     "Go back to the first repository, where the cart is lost. Read the reflog.",
+     "Give the lost commit a name, and look at this branch.",
+     "Move `main` to it, and list the files.",
+     "Remove the name `rescue`. You do not need it now, because `main` leads to the commit."
+    ],
+    "expect": "`HEAD@{1}` has the id `9d8d7c6`. After the reset, `cart.py` is in the list again. The last line says `Deleted branch rescue (was 9d8d7c6).`",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cd ~/bookshop\ngit reflog -4\ngit branch rescue HEAD@{1}\ngit log --oneline -4 rescue\ngit reset --hard rescue\nls\ngit branch -d rescue"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, exceptions and exact outputs.",
+   "terminal": {
+    "dir": "bookshop",
+    "branch": "main"
+   },
+   "q": "How do you find a commit that no branch leads to?",
+   "next": "How do you undo something and lose nothing?",
+   "refs": [
+    {
+     "title": "Git: git reflog",
+     "url": "https://git-scm.com/docs/git-reflog",
+     "kind": "docs"
+    },
+    {
+     "title": "Git: gc.reflogExpireUnreachable, 30 days",
+     "url": "https://git-scm.com/docs/git-config",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Choose the undo",
+   "steps": [
+    17,
+    19
+   ],
+   "still": "17.96",
+   "body": "Ask two questions: is it committed, and is it pushed? Then take the command from this table.\n\n| Your case | Command | What happens |\n|---|---|---|\n| Not staged, and you do not want it | `git restore cart.py` | The file gets the state of the staging area. The edit is gone |\n| Staged by mistake | `git restore --staged cart.py` | It leaves the staging area. Your file stays |\n| Committed, with a wrong message | `git commit --amend -m \"...\"` | A new commit takes the place of the last one |\n| Committed, not pushed | `git reset --soft HEAD~1` | The branch moves back. Your work stays staged |\n| Already pushed | `git revert d24e5f5` | A new commit does the opposite |\n\nThis is the output of the revert on the test Mac:\n\n```text\n$ git revert --no-edit d24e5f5\n[main 46dcafa] Revert \"Free delivery from 20 euros\"\n Date: Tue Oct 6 14:00:00 2026 +0000\n 1 file changed, 1 insertion(+), 1 deletion(-)\n```\n\nA revert takes back only the change of one commit. The cart came after `d24e5f5`, and it stays. If a later commit changed the same lines, Git stops and asks you to decide. The lesson [Branches and a safe push](#d09) shows how you do this.\n\n`--amend` also makes a new commit with a new id. So the rule for a reset is also the rule for `--amend`: do it only before you push.",
+   "try": {
+    "title": "Undo one commit, revert another one",
+    "minutes": 6,
+    "steps": [
+     "Move the name one commit back, and look at the status.",
+     "Open `cart.py` in your editor. In the last line, write `del cart[book]` in place of `cart.clear()`, and save the file.",
+     "Run the lines from `git add` to `git commit`.",
+     "Take the free delivery from 20 euros back, and look at the last line of the file."
+    ],
+    "expect": "After the soft reset, the cart has the letter `M` in the first place. After the revert, the log has one commit more, and the last line of `delivery.py` is `FREE_FROM = 30`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "git reset --soft HEAD~1\ngit status --short\n# now change the last line of cart.py in your editor\ngit add cart.py\ngit commit -m \"Remove one book from the cart\"\ngit revert --no-edit d24e5f5\ngit log --oneline -3\ntail -1 delivery.py"
+    }
+   },
+   "no_figure": "Five cases with one command each are a table.",
+   "terminal": {
+    "dir": "bookshop",
+    "branch": "main"
+   },
+   "q": "Which command is the correct undo?",
+   "next": "What must never get into a commit, and when is Git too much?",
+   "refs": [
+    {
+     "title": "Git: git revert",
+     "url": "https://git-scm.com/docs/git-revert",
+     "kind": "docs"
+    },
+    {
+     "title": "Git: git restore",
+     "url": "https://git-scm.com/docs/git-restore",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When, dos and don’ts",
+   "steps": [
+    20,
+    23
+   ],
+   "still": "22.96",
+   "body": "Write `.gitignore` before the first commit. Each line is a pattern, and Git leaves out each new file that agrees with it.\n\n```text .gitignore:1\n.env\n*.log\n```\n\n`.env` is one name, and `*.log` is each name that ends in `.log`. A name with a slash at its end, such as `build/`, is a folder.\n\nThe file has no effect on a file that Git knows already. We committed `.env` on the test Mac and then changed it. `git status` showed the change, although `.env` is in the list. The repair has three steps:\n\n1. Run `git rm --cached .env`. It takes the file out of the staging area, and your own copy stays.\n2. Commit this change.\n3. If you pushed the file, change the password. The old commit still has it: `git show HEAD~1:.env` printed the password.\n\nWhen do you need Git, and when is less enough?\n\n| Your case | Use |\n|---|---|\n| One text that only you read | The versions of your editor or cloud folder |\n| A project, alone | Git, and a push to a second place |\n| A project with a team | Git, a branch for each change, and a review |\n| Large videos or a database | A backup system. Git keeps each version, so the repository grows fast |",
+   "try": {
+    "title": "Test the ignore file",
+    "minutes": 3,
+    "steps": [
+     "Make a log file, and look at the status. Git shows only the ideas.",
+     "Ask Git which line of the file is the reason.",
+     "Try to add the password file. Git refuses it."
+    ],
+    "expect": "`git check-ignore` prints `.gitignore:1:.env` and `.gitignore:2:*.log`, each with the name of the file. `git add .env` prints `The following paths are ignored by one of your .gitignore files:`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "echo \"hello\" > test.log\ngit status --short\ngit check-ignore -v .env test.log\ngit add .env\nrm test.log"
+    }
+   },
+   "no_figure": "Four cases with one answer each are a table.",
+   "terminal": {
+    "dir": "bookshop",
+    "branch": "main"
+   },
+   "q": "What must never get into a commit, and when is Git too much?",
+   "next": "Until now, Grace worked alone on her laptop. What changes when two people work on the same files? The lesson [Branches and a safe push](#d09) shows it.",
+   "refs": [
+    {
+     "title": "Git: gitignore",
+     "url": "https://git-scm.com/docs/gitignore",
+     "kind": "docs"
+    },
+    {
+     "title": "GitHub: remove a password from a repository",
+     "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 0,
+ "analogy": "The film compares Git with the photo album of a building site. A commit is one photo of the full house. The branch is the bookmark at the newest photo, and the reflog is the list of its places. This picture stops at one place: from a photo you cannot build the house again. From a commit, Git brings back each file exactly.",
+ "in_your_world": "You meet the three places each day, also when you do not use the terminal. The view \"Source Control\" of VS Code has a list \"Changes\" and a list \"Staged Changes\". On GitHub, each pull request is a list of commits, and the button \"Revert\" makes a new commit that takes one back. In a chat about a fault, people name a commit by the first 7 characters of its id.",
+ "mistake": "The usual mistake comes after the loss: you write the work again in a hurry, or you delete the folder and clone it again. The new clone has no old reflog, so then the lost commit is gone for you. Stop, change nothing, and run `git reflog` first. If you see your message in the list, give this commit a name with `git branch`.",
+ "compare": {
+  "title": "Three commands that undo something",
+  "head": [
+   "Question",
+   "`git restore`",
+   "`git reset`",
+   "`git revert`"
+  ],
+  "rows": [
+   [
+    "What does it take back?",
+    "An edit in a file",
+    "The last commits",
+    "One commit, also an old one"
+   ],
+   [
+    "What does it change?",
+    "Files",
+    "The name of the branch, and with options more",
+    "It adds a new commit"
+   ],
+   [
+    "Is the history the same after it?",
+    "Yes",
+    "No, it is shorter",
+    "Yes, plus one commit"
+   ],
+   [
+    "Can the team have the commit already?",
+    "This is only about your files",
+    "No",
+    "Yes"
+   ],
+   [
+    "Can you undo the undo?",
+    "No",
+    "Yes, with the reflog",
+    "Yes, revert the revert"
+   ]
+  ],
+  "note": "`git reset --hard` also takes your edits away. For them, the answer of `git restore` counts: you cannot undo it."
+ },
+ "worked": {
+  "title": "Be Git for one minute",
+  "steps": [
+   {
+    "say": "Your branch `main` has the id `9d8d7c6`. `cart.py` has 15 lines in all three places."
+   },
+   {
+    "say": "Grace types `git reset --hard HEAD~3`. You start at `9d8d7c6` and follow the parents: `f66b595`, `0b50436`, `d24e5f5`. The third one is the target."
+   },
+   {
+    "say": "You write `d24e5f5` into the file of the branch `main`. HEAD says \"main\", so you do not change HEAD."
+   },
+   {
+    "say": "You write one line into the reflog.",
+    "code": "d24e5f5 HEAD@{0}: reset: moving to HEAD~3",
+    "lang": "text"
+   },
+   {
+    "say": "The option is `--hard`. So you make the staging area the same as `d24e5f5`, and then the working folder. `cart.py` is not in this commit, so you remove it from the two places."
+   },
+   {
+    "say": "You do not know `ideas.txt`, so you do not touch it. You delete no commit. You print one line, and you are ready.",
+    "code": "HEAD is now at d24e5f5 Free delivery from 20 euros",
+    "lang": "text"
+   }
+  ]
+ },
+ "lab": {
+  "title": "Lose two commits, and get the two back",
+  "minutes": 15,
+  "files": [
+   "labs/git-photos/make-shop.sh"
+  ],
+  "run": "git init ~/practice",
+  "steps": [
+   "Run the command above, and go into `~/practice`. Write one line into `notes.txt`, and commit it with the message \"First note\". Do it again with a second line and the message \"Second note\".",
+   "Replace the last message: `git commit --amend -m \"A better message\"`. Read `git log --oneline`. How many commits do you see?",
+   "Run `git reset --hard HEAD~1`. Now the log has one commit.",
+   "Use the reflog. Give the commit \"Second note\" the name `old`, and the commit \"A better message\" the name `new`.",
+   "Run `git log --oneline --all`."
+  ],
+  "hints": [
+   "The commit with the first message did not change. `--amend` made a second commit beside it, and moved the branch to this one.",
+   "Read the ids in `git reflog`, and use them: `git branch old <id>`. You need no reset for this."
+  ],
+  "done_when": "`git log --oneline --all` shows three commits: \"First note\", \"Second note\" and \"A better message\"."
+ },
+ "drill": {
+  "title": "Write the three distances from memory",
+  "minutes": 4,
+  "prompt": "Close this page. Write the three places of Git, one line for each. Then write for `--soft`, for no option and for `--hard` what a reset does to the branch, the staging area and the working folder. Then compare your lines with the answer.",
+  "answer": {
+   "lang": "md",
+   "src": "Working folder: the files that I open and change.\nStaging area: the next commit, prepared with git add.\nRepository: all commits, in the folder .git.\n\n--soft      The branch moves. Staging area and files stay.\nno option   The branch moves, the staging area changes. The files stay.\n--hard      The branch moves, the staging area and the files change.\n\nNo form deletes a commit."
+  }
+ },
+ "recap": [
+  "Git has three places: the working folder, the staging area and the repository.",
+  "A commit is the full state of all its files, with a parent, a name, a time and a message.",
+  "A branch is a name that points at one commit, and HEAD says on which branch you are.",
+  "A reset moves this name. With `--hard`, it also changes the staging area and your files.",
+  "The reflog lists each place where HEAD was, so a lost commit comes back. An edit that you never staged does not.",
+  "Not committed: restore. Committed, not pushed: reset. Already pushed: revert."
+ ],
+ "quiz": [
+  {
+   "q": "You ran `git add price.py`, and then you changed `price.py` again. You commit now. What is in the commit?",
+   "options": [
+    "The newest state of the file",
+    "The state at the time of `git add`",
+    "The two states, one after the other",
+    "Nothing, because Git sees a conflict"
+   ],
+   "answer": 1,
+   "why": "A commit takes the staging area, and `git add` copied the older state into it. `git status --short` shows this with a letter in the second place. Add the file again before you commit."
+  },
+  {
+   "q": "A teammate runs `git reset HEAD~1` with no option. What does `git status --short` show for the file of the last commit, `cart.py`?",
+   "options": [
+    "An `M` in the first place, because the change is staged",
+    "Two question marks, because Git forgot the file",
+    "No line, because the change is gone",
+    "An `M` in the second place, because the change is not staged"
+   ],
+   "answer": 3,
+   "why": "With no option, the branch moves and the staging area changes too. The file stays as it is. So the change is there, but not staged, and the letter is in the second place."
+  },
+  {
+   "q": "Yesterday you pushed a commit with a wrong limit. Three teammates have it already. What do you do?",
+   "options": [
+    "`git revert` with the id of the commit",
+    "`git reset --hard HEAD~1`, and then push",
+    "`git commit --amend` with the correct limit",
+    "Delete the repository on GitHub, and push again"
+   ],
+   "answer": 0,
+   "why": "A revert adds a new commit, so the history of the team stays the same. A reset and `--amend` replace a commit that the others have, and then the copies do not agree."
+  },
+  {
+   "q": "Before a hard reset, you had one edit that you staged and one edit that you never staged. No commit has them. What can you get back with Git?",
+   "options": [
+    "The two edits, with the reflog",
+    "Nothing at all",
+    "Perhaps the staged one, with `git fsck --lost-found`",
+    "Only the edit that was not staged"
+   ],
+   "answer": 2,
+   "why": "`git add` stores the content in the repository, so the staged edit can still be there as a \"dangling blob\". The other edit was only in the working folder. The reflog has no line for the two, because HEAD did not move for them."
+  },
+  {
+   "q": "A script has no `set -e`. Its first line is `cd ~/old-shop`, and its second line is `git reset --hard`. The folder does not exist. What occurs?",
+   "from": "d07",
+   "options": [
+    "The script stops at the first line",
+    "The reset runs in the folder where you are now",
+    "Git asks for the correct folder",
+    "The reset makes the folder new"
+   ],
+   "answer": 1,
+   "why": "Without `set -e`, the script goes on after the failure. Then `git reset --hard` throws away the changes of another project. We ran such a script on the test Mac: the second line ran in the old folder."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Working folder",
+   "plain": "The files that you open and change. The documentation says \"working tree\"."
+  },
+  {
+   "term": "Staging area",
+   "plain": "The place where you prepare the next commit with `git add`. Its other name is \"index\"."
+  },
+  {
+   "term": "Repository",
+   "plain": "The memory of a project: the hidden folder `.git` with all commits."
+  },
+  {
+   "term": "Commit",
+   "plain": "The full state of all its files at one moment, with an id, a parent, a name, a time and a message."
+  },
+  {
+   "term": "Branch",
+   "plain": "A name that points at one commit. It moves with each new commit."
+  },
+  {
+   "term": "HEAD",
+   "plain": "The sign for where you are now. Usually it points at a branch."
+  },
+  {
+   "term": "Reflog",
+   "plain": "The list of all places where HEAD was, only on this laptop."
+  },
+  {
+   "term": "Reset and revert",
+   "plain": "A reset moves the branch to another commit. A revert makes a new commit that does the opposite of an old one."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "git status --short",
+   "what": "Show the files that are different in the three places."
+  },
+  {
+   "cmd": "git add cart.py",
+   "what": "Copy a file into the staging area."
+  },
+  {
+   "cmd": "git diff --staged",
+   "what": "Show what the next commit has in it."
+  },
+  {
+   "cmd": "git commit -m \"Add the cart\"",
+   "what": "Save the staging area as a commit."
+  },
+  {
+   "cmd": "git log --oneline -4",
+   "what": "Show the four newest commits of this branch."
+  },
+  {
+   "cmd": "git reflog -4",
+   "what": "Show the last four moves of HEAD."
+  },
+  {
+   "cmd": "git branch rescue 9d8d7c6",
+   "what": "Give a commit a name. No file changes."
+  },
+  {
+   "cmd": "git reset --soft HEAD~1",
+   "what": "Undo the last commit, and keep its work staged."
+  },
+  {
+   "cmd": "git restore cart.py",
+   "what": "Throw away an edit that is not staged."
+  },
+  {
+   "cmd": "git revert --no-edit d24e5f5",
+   "what": "Take one commit back with a new commit."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate writes: \"I made a hard reset, and my work from this morning is gone. I will write it again.\" What do you ask, and what do you say?",
+  "answer": "I ask first: did you commit it? If yes, the commits are still in the repository, because a reset only moves the name of the branch. Run `git reflog`, find your message, and give this commit a name with `git branch rescue` and the id. Then go back to it. If the work was only staged, `git fsck --lost-found` can sometimes find it. If it was never staged and never committed, Git does not have it."
+ },
+ "interview": [
+  {
+   "q": "What is the difference between `git reset` and `git revert`?",
+   "a": "A reset moves the branch to an older commit, so the later commits leave the history of this branch. I use it for commits that only I have. A revert adds a new commit that does the opposite of an old one. The history stays, so it is correct for commits that the team has."
+  },
+  {
+   "q": "What do `--soft`, `--mixed` and `--hard` do?",
+   "a": "All three move the branch. Soft changes nothing else, so the work stays staged. Mixed is the default: it also resets the staging area, so the work is only in my files. Hard also resets the files, so each edit that is not committed is gone."
+  },
+  {
+   "q": "You lost a commit after a hard reset. How do you get it back?",
+   "a": "I run `git reflog` and find the commit by its message. I give it a name with `git branch rescue` and the id, look at it with `git log`, and then reset my branch to it. This works on the same laptop, and by default for 30 days."
+  },
+  {
+   "q": "Somebody pushed a password. Is it enough to delete the file and commit?",
+   "a": "No. The old commit still has the file, and each person with a copy can read it. First I change the password, because it is not secret any more. Then I stop to track the file, and write its name into `.gitignore`. To remove it from the history is a second job for the full team."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "Where does Git keep the content of a file, and why does the same file cost nothing in the next commit?\n\nGit has three kinds of objects in the folder `.git/objects`:\n\n- A blob is the content of one file, with no name.\n- A tree is one folder: a list of names, each with the id of a blob or of another tree.\n- A commit has the id of one tree, and the id of its parent.\n\nThis is the tree of the newest commit of Bookshop:\n\n```text\n$ git cat-file -p 9d8d7c6^{tree}\n100644 blob 2334d82b84372b57467874acac340b18c6acbbf9\t.gitignore\n100644 blob 2430178262322b806bc72ffe4dc2850cf9c85434\tREADME.md\n100644 blob bfc67824e3d5eff9e7a46476c1b501705654fba7\tcart.py\n100644 blob bad1ec38f80f235fd6c12b3f397345bf30b62314\tdelivery.py\n```\n\nThe id of a blob comes from its content. The same content gives the same id, so Git stores it one time. If you change one letter in `README.md`, Git makes a new blob, and the other three files keep theirs.\n\nThis also explains two facts of this lesson:\n\n- `git add` stores a blob at once, before the commit. So a staged edit can sometimes come back, but only its content, with no name.\n- `ideas.txt` is not in the tree. \"The full state\" means all files that you added, not all files in the folder.\n\nOne more fact about the first branch. With no setting, Git 2.56 on the test Mac gave the first branch the name `master`, and it printed a hint about this. The command `git config --global init.defaultBranch main` changes the name for each new repository."
+ },
+ "sources": [
+  {
+   "title": "Git: git reset",
+   "url": "https://git-scm.com/docs/git-reset"
+  },
+  {
+   "title": "Git: git reflog",
+   "url": "https://git-scm.com/docs/git-reflog"
+  },
+  {
+   "title": "Git: gc.reflogExpireUnreachable and gc.pruneExpire",
+   "url": "https://git-scm.com/docs/git-config"
+  },
+  {
+   "title": "Git: gitignore",
+   "url": "https://git-scm.com/docs/gitignore"
+  },
+  {
+   "title": "Pro Git: Reset demystified",
+   "url": "https://git-scm.com/book/en/v2/Git-Tools-Reset-Demystified"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. The working folder, the staging area and the repository stand in the upper row. Grace, the reflog and the branch main stand in the lower row.",
+  "legend": [
+   [
+    "a command of Grace",
+    "req"
+   ],
+   [
+    "git add and git commit",
+    "write"
+   ],
+   [
+    "Git brings back or moves a name",
+    "back"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -290,
+    -190,
+    580,
+    405
+   ],
+   "phone": [
+    -207,
+    -154,
+    414,
+    334
+   ]
+  },
+  "slots": {
+   "work": {
+    "wide": [
+     -210,
+     129
+    ],
+    "phone": [
+     -140,
+     108
+    ]
+   },
+   "tray": {
+    "wide": [
+     -70,
+     12
+    ],
+    "phone": [
+     -72,
+     -96
+    ]
+   },
+   "repo": {
+    "wide": [
+     70,
+     -19
+    ],
+    "phone": [
+     28,
+     -134
+    ]
+   },
+   "grace": {
+    "wide": [
+     -70,
+     194
+    ],
+    "phone": [
+     -28,
+     160
+    ]
+   },
+   "log": {
+    "wide": [
+     70,
+     154
+    ],
+    "phone": [
+     60,
+     148
+    ]
+   },
+   "main": {
+    "wide": [
+     210,
+     65
+    ],
+    "phone": [
+     146,
+     88
+    ]
+   }
+  },
+  "things": {
+   "work": {
+    "kind": "Form",
+    "at": [
+     -5,
+     -10
+    ],
+    "phone": [
+     -4,
+     -6
+    ],
+    "name": "Working folder",
+    "opts": {
+     "scale": 1.35
+    }
+   },
+   "tray": {
+    "kind": "LetterTray",
+    "at": [
+     -5,
+     0
+    ],
+    "phone": [
+     -4,
+     0
+    ],
+    "name": "Staging area",
+    "tag": "over"
+   },
+   "repo": {
+    "kind": "Cabinet",
+    "at": [
+     -5,
+     10
+    ],
+    "phone": [
+     -4,
+     6
+    ],
+    "name": "Repository",
+    "tag": "over"
+   },
+   "grace": {
+    "kind": "Person",
+    "at": [
+     5,
+     -10
+    ],
+    "phone": [
+     4,
+     -6
+    ],
+    "name": "Grace",
+    "opts": {
+     "role": "engineer",
+     "cut": "long",
+     "hair": "#241D1B",
+     "shirt": "#B0757C",
+     "wears": "jumper",
+     "skin": "deep",
+     "face": "right",
+     "hold": "none"
+    }
+   },
+   "log": {
+    "kind": "NameList",
+    "at": [
+     5,
+     0
+    ],
+    "phone": [
+     4,
+     0
+    ],
+    "name": "Reflog"
+   },
+   "main": {
+    "kind": "PhotoAlbum",
+    "at": [
+     5,
+     10
+    ],
+    "phone": [
+     4,
+     6
+    ],
+    "name": "Branch main"
+   }
+  },
+  "links": {
+   "edit": [
+    "grace",
+    "work",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "add": [
+    "work",
+    "tray",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "commit": [
+    "tray",
+    "repo",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "name": [
+    "main",
+    "repo",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "note": [
+    "main",
+    "log",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "read": [
+    "grace",
+    "log",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "One line, three commits",
+    "show": [
+     "work",
+     "tray",
+     "repo",
+     "grace",
+     "log",
+     "main"
+    ],
+    "set": {
+     "work": {
+      "rows": [
+       {
+        "label": "cart.py",
+        "mark": "ok"
+       },
+       {
+        "label": "ideas"
+       }
+      ]
+     },
+     "tray": {
+      "letters": 1
+     },
+     "repo": {
+      "open": 1
+     },
+     "log": {
+      "lines": 5
+     },
+     "main": {
+      "pages": [
+       "10",
+       "11",
+       "12"
+      ]
+     }
+    },
+    "beats": [
+     {
+      "say": "The branch main has the three commits of the morning: ten, eleven and twelve.",
+      "mark": [
+       "main"
+      ],
+      "notes": [
+       [
+        "main",
+        "3 commits",
+        "sand"
+       ]
+      ],
+      "links": {
+       "edit": "dashed",
+       "add": "dashed",
+       "commit": "dashed",
+       "name": "dashed",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     },
+     {
+      "say": "Grace pastes a hard reset that goes three commits back.",
+      "mark": [
+       "grace"
+      ],
+      "move": [
+       [
+        "edit",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "grace",
+        "HEAD~3",
+        "danger"
+       ]
+      ],
+      "links": {
+       "edit": "solid",
+       "add": "dashed",
+       "commit": "dashed",
+       "name": "dashed",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     },
+     {
+      "say": "The cart leaves the working folder, the staging area and the branch.",
+      "mark": [
+       "work",
+       "main"
+      ],
+      "notes": [
+       [
+        "work",
+        "no cart",
+        "danger"
+       ],
+       [
+        "tray",
+        "no cart",
+        "danger"
+       ],
+       [
+        "main",
+        "3 back",
+        "danger"
+       ]
+      ],
+      "set": {
+       "work": {
+        "rows": [
+         {
+          "label": "cart.py",
+          "mark": "bad"
+         },
+         {
+          "label": "ideas"
+         }
+        ]
+       },
+       "tray": {
+        "letters": 0
+       },
+       "main": {
+        "pages": [
+         "",
+         "",
+         ""
+        ]
+       },
+       "log": {
+        "lines": 6
+       }
+      },
+      "links": {
+       "edit": "dashed",
+       "add": "dashed",
+       "commit": "dashed",
+       "name": "dashed",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     },
+     {
+      "say": "But the repository keeps the three commits, and the reflog keeps their ids.",
+      "mark": [
+       "repo",
+       "log"
+      ],
+      "move": [
+       [
+        "note",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "repo",
+        "all there",
+        "mint"
+       ],
+       [
+        "log",
+        "3 ids",
+        "mint"
+       ]
+      ],
+      "set": {
+       "log": {
+        "lines": 6,
+        "hot": 2
+       }
+      },
+      "links": {
+       "edit": "dashed",
+       "add": "dashed",
+       "commit": "dashed",
+       "name": "dashed",
+       "note": "solid",
+       "read": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "Git does not say how many commits leave the history."
+    ],
+    "part": 0
+   },
+   {
+    "title": "Three places",
+    "show": [
+     "work",
+     "tray",
+     "repo",
+     "grace",
+     "log",
+     "main"
+    ],
+    "set": {
+     "work": {
+      "rows": [
+       {
+        "label": "cart.py"
+       },
+       {
+        "label": "ideas"
+       }
+      ]
+     },
+     "tray": {
+      "letters": 0
+     },
+     "repo": {
+      "open": 0
+     },
+     "log": {
+      "lines": 2
+     },
+     "main": {
+      "pages": [
+       "",
+       "",
+       ""
+      ]
+     }
+    },
+    "beats": [
+     {
+      "say": "Grace writes the cart in the working folder, where she opens and changes files.",
+      "mark": [
+       "work"
+      ],
+      "move": [
+       [
+        "edit",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "work",
+        "new: cart",
+        "sand"
+       ]
+      ],
+      "links": {
+       "edit": "solid",
+       "add": "dashed",
+       "commit": "dashed",
+       "name": "dashed",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     },
+     {
+      "say": "With git add, the cart goes into the staging area, and the ideas stay out.",
+      "mark": [
+       "tray"
+      ],
+      "move": [
+       [
+        "add",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "tray",
+        "git add",
+        "violet"
+       ]
+      ],
+      "set": {
+       "tray": {
+        "letters": 1
+       }
+      },
+      "links": {
+       "edit": "dashed",
+       "add": "solid",
+       "commit": "dashed",
+       "name": "dashed",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     },
+     {
+      "say": "With git commit, the repository gets the full state of the project.",
+      "mark": [
+       "repo"
+      ],
+      "move": [
+       [
+        "commit",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "repo",
+        "git commit",
+        "violet"
+       ]
+      ],
+      "set": {
+       "repo": {
+        "open": 1
+       },
+       "work": {
+        "rows": [
+         {
+          "label": "cart.py",
+          "mark": "ok"
+         },
+         {
+          "label": "ideas"
+         }
+        ]
+       }
+      },
+      "links": {
+       "edit": "dashed",
+       "add": "dashed",
+       "commit": "solid",
+       "name": "dashed",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The staging area is the next commit. You decide what is in it."
+    ],
+    "part": 1
+   },
+   {
+    "title": "What a commit is",
+    "show": [
+     "work",
+     "tray",
+     "repo",
+     "grace",
+     "log",
+     "main"
+    ],
+    "set": {
+     "work": {
+      "rows": [
+       {
+        "label": "cart.py",
+        "mark": "ok"
+       },
+       {
+        "label": "ideas"
+       }
+      ]
+     },
+     "tray": {
+      "letters": 1
+     },
+     "repo": {
+      "open": 1
+     },
+     "log": {
+      "lines": 3
+     },
+     "main": {
+      "pages": [
+       "",
+       "",
+       ""
+      ]
+     }
+    },
+    "beats": [
+     {
+      "say": "The first commit is in the repository, and the branch main leads to it.",
+      "mark": [
+       "main"
+      ],
+      "move": [
+       [
+        "name",
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "main",
+        "at 10:00",
+        "sand"
+       ]
+      ],
+      "set": {
+       "main": {
+        "pages": [
+         "10",
+         "",
+         ""
+        ]
+       }
+      },
+      "links": {
+       "edit": "dashed",
+       "add": "dashed",
+       "commit": "dashed",
+       "name": "solid",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     },
+     {
+      "say": "At eleven, Grace stages the cart again, and makes the second commit.",
+      "mark": [
+       "repo"
+      ],
+      "move": [
+       [
+        "add",
+        "write"
+       ],
+       [
+        "commit",
+        "write",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "main",
+        "at 11:00",
+        "sand"
+       ]
+      ],
+      "set": {
+       "main": {
+        "pages": [
+         "10",
+         "11",
+         ""
+        ]
+       },
+       "log": {
+        "lines": 4
+       }
+      },
+      "links": {
+       "edit": "dashed",
+       "add": "solid",
+       "commit": "solid",
+       "name": "dashed",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     },
+     {
+      "say": "At twelve comes the third one, and each commit has one reason.",
+      "mark": [
+       "main"
+      ],
+      "move": [
+       [
+        "add",
+        "write"
+       ],
+       [
+        "commit",
+        "write",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "main",
+        "at 12:00",
+        "sand"
+       ]
+      ],
+      "set": {
+       "main": {
+        "pages": [
+         "10",
+         "11",
+         "12"
+        ]
+       },
+       "log": {
+        "lines": 5
+       }
+      },
+      "links": {
+       "edit": "dashed",
+       "add": "solid",
+       "commit": "solid",
+       "name": "dashed",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     },
+     {
+      "say": "The repository stores a file that did not change only one time.",
+      "mark": [
+       "repo"
+      ],
+      "notes": [
+       [
+        "repo",
+        "no copies",
+        "mint"
+       ]
+      ],
+      "links": {
+       "edit": "dashed",
+       "add": "dashed",
+       "commit": "dashed",
+       "name": "dashed",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A commit is the full state of all its files, with a name, a time and a reason."
+    ],
+    "part": 2
+   },
+   {
+    "title": "Branch and HEAD",
+    "show": [
+     "work",
+     "tray",
+     "repo",
+     "grace",
+     "log",
+     "main"
+    ],
+    "set": {
+     "work": {
+      "rows": [
+       {
+        "label": "cart.py",
+        "mark": "ok"
+       },
+       {
+        "label": "ideas"
+       }
+      ]
+     },
+     "tray": {
+      "letters": 1
+     },
+     "repo": {
+      "open": 1
+     },
+     "log": {
+      "lines": 5
+     },
+     "main": {
+      "pages": [
+       "10",
+       "11",
+       "12"
+      ]
+     }
+    },
+    "beats": [
+     {
+      "say": "The repository has all commits, and each one has an id.",
+      "mark": [
+       "repo"
+      ],
+      "notes": [
+       [
+        "repo",
+        "ids",
+        "sand"
+       ]
+      ],
+      "links": {
+       "edit": "dashed",
+       "add": "dashed",
+       "commit": "dashed",
+       "name": "dashed",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     },
+     {
+      "say": "The branch main is a name for one of them: the newest one.",
+      "mark": [
+       "main"
+      ],
+      "move": [
+       [
+        "name",
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "main",
+        "9d8d7c6",
+        "violet"
+       ]
+      ],
+      "links": {
+       "edit": "dashed",
+       "add": "dashed",
+       "commit": "dashed",
+       "name": "solid",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     },
+     {
+      "say": "HEAD points at main, so the next commit moves main.",
+      "mark": [
+       "main"
+      ],
+      "notes": [
+       [
+        "main",
+        "HEAD is here",
+        "violet"
+       ]
+      ],
+      "links": {
+       "edit": "dashed",
+       "add": "dashed",
+       "commit": "dashed",
+       "name": "dashed",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     },
+     {
+      "say": "The reflog writes down each place where HEAD was.",
+      "mark": [
+       "log"
+      ],
+      "move": [
+       [
+        "note",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "log",
+        "each move",
+        "sand"
+       ]
+      ],
+      "links": {
+       "edit": "dashed",
+       "add": "dashed",
+       "commit": "dashed",
+       "name": "dashed",
+       "note": "solid",
+       "read": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A branch is a name that points at one commit."
+    ],
+    "part": 3
+   },
+   {
+    "title": "What a reset does",
+    "show": [
+     "work",
+     "tray",
+     "repo",
+     "grace",
+     "log",
+     "main"
+    ],
+    "set": {
+     "work": {
+      "rows": [
+       {
+        "label": "cart.py",
+        "mark": "ok"
+       },
+       {
+        "label": "ideas"
+       }
+      ]
+     },
+     "tray": {
+      "letters": 1
+     },
+     "repo": {
+      "open": 1
+     },
+     "log": {
+      "lines": 5
+     },
+     "main": {
+      "pages": [
+       "10",
+       "11",
+       "12"
+      ]
+     }
+    },
+    "beats": [
+     {
+      "say": "With the option soft, only the name moves one commit back.",
+      "mark": [
+       "main"
+      ],
+      "move": [
+       [
+        "name",
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "main",
+        "moves",
+        "danger"
+       ],
+       [
+        "tray",
+        "stays",
+        "mint"
+       ],
+       [
+        "work",
+        "stays",
+        "mint"
+       ]
+      ],
+      "set": {
+       "main": {
+        "pages": [
+         "10",
+         "11",
+         ""
+        ]
+       },
+       "log": {
+        "lines": 6
+       }
+      },
+      "links": {
+       "edit": "dashed",
+       "add": "dashed",
+       "commit": "dashed",
+       "name": "solid",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     },
+     {
+      "say": "With no option, the staging area changes too, and the files stay.",
+      "mark": [
+       "tray"
+      ],
+      "move": [
+       [
+        "commit",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "tray",
+        "changes",
+        "danger"
+       ]
+      ],
+      "links": {
+       "edit": "dashed",
+       "add": "dashed",
+       "commit": "solid",
+       "name": "dashed",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     },
+     {
+      "say": "With the option hard, the files in the working folder change too.",
+      "mark": [
+       "work"
+      ],
+      "move": [
+       [
+        "commit",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "add",
+        "back",
+        1100,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "work",
+        "changes",
+        "danger"
+       ]
+      ],
+      "links": {
+       "edit": "dashed",
+       "add": "solid",
+       "commit": "solid",
+       "name": "dashed",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     },
+     {
+      "say": "In all three cases, the repository keeps the commit of twelve.",
+      "mark": [
+       "repo"
+      ],
+      "notes": [
+       [
+        "repo",
+        "keeps it",
+        "mint"
+       ]
+      ],
+      "links": {
+       "edit": "dashed",
+       "add": "dashed",
+       "commit": "dashed",
+       "name": "dashed",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "Of the three forms, only the hard one changes your files."
+    ],
+    "part": 4
+   },
+   {
+    "title": "Lost and found",
+    "show": [
+     "work",
+     "tray",
+     "repo",
+     "grace",
+     "log",
+     "main"
+    ],
+    "set": {
+     "work": {
+      "rows": [
+       {
+        "label": "cart.py",
+        "mark": "bad"
+       },
+       {
+        "label": "ideas"
+       }
+      ]
+     },
+     "tray": {
+      "letters": 0
+     },
+     "repo": {
+      "open": 1
+     },
+     "log": {
+      "lines": 6,
+      "hot": 2
+     },
+     "main": {
+      "pages": [
+       "",
+       "",
+       ""
+      ]
+     }
+    },
+    "beats": [
+     {
+      "say": "The branch is three commits back, but the reflog still has the lost id.",
+      "mark": [
+       "log"
+      ],
+      "notes": [
+       [
+        "main",
+        "3 back",
+        "danger"
+       ],
+       [
+        "log",
+        "HEAD@{1}",
+        "violet"
+       ]
+      ],
+      "links": {
+       "edit": "dashed",
+       "add": "dashed",
+       "commit": "dashed",
+       "name": "dashed",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     },
+     {
+      "say": "Grace reads this line, and gives the commit the name rescue.",
+      "mark": [
+       "grace"
+      ],
+      "move": [
+       [
+        "read",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "repo",
+        "rescue",
+        "mint"
+       ]
+      ],
+      "links": {
+       "edit": "dashed",
+       "add": "dashed",
+       "commit": "dashed",
+       "name": "dashed",
+       "note": "dashed",
+       "read": "solid"
+      }
+     },
+     {
+      "say": "A hard reset to rescue brings the three commits and the files back.",
+      "mark": [
+       "main",
+       "work"
+      ],
+      "move": [
+       [
+        "name",
+        "back"
+       ],
+       [
+        "commit",
+        "back",
+        700,
+        "back"
+       ],
+       [
+        "add",
+        "back",
+        1600,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "main",
+        "3 commits",
+        "mint"
+       ],
+       [
+        "tray",
+        "cart again",
+        "mint"
+       ],
+       [
+        "work",
+        "cart again",
+        "mint"
+       ]
+      ],
+      "set": {
+       "main": {
+        "pages": [
+         "10",
+         "11",
+         "12"
+        ]
+       },
+       "tray": {
+        "letters": 1
+       },
+       "work": {
+        "rows": [
+         {
+          "label": "cart.py",
+          "mark": "ok"
+         },
+         {
+          "label": "ideas"
+         }
+        ]
+       },
+       "log": {
+        "lines": 7
+       }
+      },
+      "links": {
+       "edit": "dashed",
+       "add": "solid",
+       "commit": "solid",
+       "name": "solid",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     },
+     {
+      "say": "A line that she never staged and never committed does not come back.",
+      "mark": [
+       "work"
+      ],
+      "notes": [
+       [
+        "work",
+        "test line gone",
+        "danger"
+       ],
+       [
+        "log",
+        "no line for it",
+        "danger"
+       ]
+      ],
+      "links": {
+       "edit": "dashed",
+       "add": "dashed",
+       "commit": "dashed",
+       "name": "dashed",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Give the lost commit a name first. This changes no file."
+    ],
+    "part": 5
+   },
+   {
+    "title": "Choose the undo",
+    "show": [
+     "work",
+     "tray",
+     "repo",
+     "grace",
+     "log",
+     "main"
+    ],
+    "set": {
+     "work": {
+      "rows": [
+       {
+        "label": "cart.py",
+        "mark": "ok"
+       },
+       {
+        "label": "ideas"
+       }
+      ]
+     },
+     "tray": {
+      "letters": 1
+     },
+     "repo": {
+      "open": 1
+     },
+     "log": {
+      "lines": 5
+     },
+     "main": {
+      "pages": [
+       "10",
+       "11",
+       "12"
+      ]
+     }
+    },
+    "beats": [
+     {
+      "say": "If a change has no commit, git restore takes it out of the working folder.",
+      "mark": [
+       "work"
+      ],
+      "move": [
+       [
+        "add",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "work",
+        "git restore",
+        "sand"
+       ]
+      ],
+      "links": {
+       "edit": "dashed",
+       "add": "solid",
+       "commit": "dashed",
+       "name": "dashed",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     },
+     {
+      "say": "If only Grace has the commit, a soft reset moves the name, and her work stays.",
+      "mark": [
+       "main"
+      ],
+      "move": [
+       [
+        "name",
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "main",
+        "reset --soft",
+        "sand"
+       ],
+       [
+        "tray",
+        "still staged",
+        "mint"
+       ]
+      ],
+      "set": {
+       "main": {
+        "pages": [
+         "10",
+         "11",
+         ""
+        ]
+       }
+      },
+      "links": {
+       "edit": "dashed",
+       "add": "dashed",
+       "commit": "dashed",
+       "name": "solid",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     },
+     {
+      "say": "She repairs the cart, and makes a new commit with a new id.",
+      "mark": [
+       "repo"
+      ],
+      "move": [
+       [
+        "edit",
+        "req"
+       ],
+       [
+        "add",
+        "write",
+        900
+       ],
+       [
+        "commit",
+        "write",
+        1800
+       ]
+      ],
+      "notes": [
+       [
+        "main",
+        "1a63c4c",
+        "mint"
+       ]
+      ],
+      "set": {
+       "main": {
+        "pages": [
+         "10",
+         "11",
+         "13"
+        ]
+       }
+      },
+      "links": {
+       "edit": "solid",
+       "add": "solid",
+       "commit": "solid",
+       "name": "dashed",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     },
+     {
+      "say": "If the team has the commit, git revert adds a new one that takes it back.",
+      "mark": [
+       "repo"
+      ],
+      "move": [
+       [
+        "commit",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "repo",
+        "git revert",
+        "sand"
+       ],
+       [
+        "main",
+        "one more",
+        "mint"
+       ]
+      ],
+      "links": {
+       "edit": "dashed",
+       "add": "dashed",
+       "commit": "solid",
+       "name": "dashed",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Ask two questions: is it committed, and is it pushed?"
+    ],
+    "part": 6
+   },
+   {
+    "title": "When, dos and don’ts",
+    "show": [
+     "work",
+     "tray",
+     "repo",
+     "grace",
+     "log",
+     "main"
+    ],
+    "set": {
+     "work": {
+      "rows": [
+       {
+        "label": "cart.py",
+        "mark": "ok"
+       },
+       {
+        "label": "ideas"
+       }
+      ]
+     },
+     "tray": {
+      "letters": 1
+     },
+     "repo": {
+      "open": 1
+     },
+     "log": {
+      "lines": 5
+     },
+     "main": {
+      "pages": [
+       "10",
+       "11",
+       "12"
+      ]
+     }
+    },
+    "beats": [
+     {
+      "say": "Before a hard reset, git status shows the work that is not committed.",
+      "mark": [
+       "work"
+      ],
+      "move": [
+       [
+        "edit",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "work",
+        "look first",
+        "sand"
+       ]
+      ],
+      "links": {
+       "edit": "solid",
+       "add": "dashed",
+       "commit": "dashed",
+       "name": "dashed",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     },
+     {
+      "say": "The file .gitignore keeps the password out of the staging area.",
+      "voice": "The file git ignore keeps the password out of the staging area.",
+      "mark": [
+       "tray"
+      ],
+      "notes": [
+       [
+        "tray",
+        "no .env",
+        "mint"
+       ]
+      ],
+      "links": {
+       "edit": "dashed",
+       "add": "dashed",
+       "commit": "dashed",
+       "name": "dashed",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     },
+     {
+      "say": "After a mistake, the reflog is the first place to look.",
+      "mark": [
+       "log"
+      ],
+      "move": [
+       [
+        "read",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "log",
+        "look here",
+        "mint"
+       ]
+      ],
+      "links": {
+       "edit": "dashed",
+       "add": "dashed",
+       "commit": "dashed",
+       "name": "dashed",
+       "note": "dashed",
+       "read": "solid"
+      }
+     },
+     {
+      "say": "All this is on one laptop, so push the commits to a second place.",
+      "mark": [
+       "repo"
+      ],
+      "notes": [
+       [
+        "repo",
+        "no backup",
+        "danger"
+       ]
+      ],
+      "links": {
+       "edit": "dashed",
+       "add": "dashed",
+       "commit": "dashed",
+       "name": "dashed",
+       "note": "dashed",
+       "read": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Commit small steps. What you committed comes back."
+    ],
+    "part": 7
+   }
+  ]
+ }
+}

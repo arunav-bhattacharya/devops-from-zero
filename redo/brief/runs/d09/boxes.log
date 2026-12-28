@@ -1,0 +1,257 @@
+
+## box: Lose two commits with one push
+$ bash make-team.sh ~/gift-cards-team monday
+The team is ready (monday): ~/gift-cards-team
+Next:  cd "~/gift-cards-team/tom"
+$ cd ~/gift-cards-team/tom
+$ git push
+To ../origin.git
+ ! [rejected]        gift-cards -> gift-cards (fetch first)
+error: failed to push some refs to '../origin.git'
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+[exit code 1]
+$ git push --force
+To ../origin.git
+ + df68047...4086691 gift-cards -> gift-cards (forced update)
+$ python3 -m unittest
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+$ git ls-tree --name-only origin/gift-cards
+.gitignore
+README.md
+giftcard.py
+test_giftcard.py
+
+## box: Get the commits back from the laptop of Nina
+$ cd ~/gift-cards-team/nina
+$ git log --oneline -3
+df68047 Test: a card pays one time
+ca5e1be One card, one payment
+0790545 Add the gift cards
+$ git switch -c one-payment
+Switched to a new branch 'one-payment'
+$ git push -u origin one-payment
+branch 'one-payment' set up to track 'origin/one-payment'.
+To ../origin.git
+ * [new branch]      one-payment -> one-payment
+$ cd ../tom
+$ git fetch
+From ../origin
+ * [new branch]      one-payment -> origin/one-payment
+$ git log --oneline HEAD..origin/one-payment
+df68047 Test: a card pays one time
+ca5e1be One card, one payment
+
+## box: Predict the conflict
+$ git merge-base HEAD origin/one-payment
+079054548cc73af8958ada2f315c03d9a7fe0034
+$ git diff --name-only 0790545 HEAD
+giftcard.py
+test_giftcard.py
+$ git diff --name-only 0790545 origin/one-payment
+giftcard.py
+test_one_payment.py
+
+## box: Solve the conflict and push
+$ git merge origin/one-payment
+Auto-merging giftcard.py
+CONFLICT (content): Merge conflict in giftcard.py
+Automatic merge failed; fix conflicts and then commit the result.
+[exit code 1]
+$ git diff --check
+giftcard.py:5: leftover conflict marker
+giftcard.py:7: leftover conflict marker
+giftcard.py:9: leftover conflict marker
+[exit code 2]
+# change giftcard.py in the editor
+$ git diff --check
+$ python3 -m unittest
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+$ git add giftcard.py
+$ git commit -m "Merge the rule of Nina"
+[gift-cards 0aaecf2] Merge the rule of Nina
+$ git push
+To ../origin.git
+   4086691..0aaecf2  gift-cards -> gift-cards
+
+## box: Make three commits into one
+$ bash make-team.sh ~/gift-cards-tuesday tuesday
+The team is ready (tuesday): ~/gift-cards-tuesday
+Next:  cd "~/gift-cards-tuesday/tom"
+$ cd ~/gift-cards-tuesday/tom
+$ git fetch
+From ../origin
+   1946066..5d19bd3  gift-cards -> origin/gift-cards
+$ git log --oneline HEAD..origin/gift-cards
+5d19bd3 Add a card of 50 euros
+$ git rebase origin/gift-cards
+Successfully rebased and updated refs/heads/card-message.
+$ git -c sequence.editor="sed -i.bak '2,3s/^pick/fixup/'" rebase -i origin/gift-cards
+Successfully rebased and updated refs/heads/card-message.
+$ git log --oneline -3
+90e6f03 Show what is on a card
+5d19bd3 Add a card of 50 euros
+1946066 Merge the rule of Nina
+$ python3 -m unittest
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+$ git push
+To ../origin.git
+ ! [rejected]        card-message -> card-message (non-fast-forward)
+error: failed to push some refs to '../origin.git'
+hint: Updates were rejected because the tip of your current branch is behind
+hint: its remote counterpart. If you want to integrate the remote changes,
+hint: use 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+[exit code 1]
+
+## box: Let the lease stop you
+$ git -C ../nina push
+To ../origin.git
+   c361b1e..09afce4  card-message -> card-message
+$ git push --force-with-lease
+To ../origin.git
+ ! [rejected]        card-message -> card-message (stale info)
+error: failed to push some refs to '../origin.git'
+[exit code 1]
+$ git fetch
+From ../origin
+   c361b1e..09afce4  card-message -> origin/card-message
+$ git log --oneline HEAD..origin/card-message
+09afce4 Test the empty card
+c361b1e Fix a typo
+b8c0ba0 wip
+395ffff Show what is on a card
+$ git cherry-pick 09afce4
+[card-message dd0715d] Test the empty card
+ Author: Nina <nina@example.com>
+ Date: Tue Oct 13 14:20:00 2026 +0200
+ 1 file changed, 8 insertions(+)
+ create mode 100644 test_message.py
+$ python3 -m unittest
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+$ git push --force-with-lease
+To ../origin.git
+ + 09afce4...dd0715d card-message -> card-message (forced update)
+
+## box: Protect a shared branch
+$ bash make-team.sh ~/gift-cards-protected monday
+The team is ready (monday): ~/gift-cards-protected
+Next:  cd "~/gift-cards-protected/tom"
+$ cd ~/gift-cards-protected/tom
+$ git -C ../origin.git config receive.denyNonFastForwards true
+$ git push --force
+remote: error: denying non-fast-forward refs/heads/gift-cards (you should pull first)        
+To ../origin.git
+ ! [remote rejected] gift-cards -> gift-cards (non-fast-forward)
+error: failed to push some refs to '../origin.git'
+[exit code 1]
+$ git -C ../origin.git log --oneline gift-cards
+df68047 Test: a card pays one time
+ca5e1be One card, one payment
+0790545 Add the gift cards
+cf60dbb Start the checkout
+
+## the task
+$ bash make-team.sh ~/lease-lab tuesday
+The team is ready (tuesday): ~/lease-lab
+Next:  cd "~/lease-lab/tom"
+$ cd ~/lease-lab/tom
+$ git -C ../nina push
+To ../origin.git
+   c361b1e..09afce4  card-message -> card-message
+$ git fetch --quiet
+$ git -c sequence.editor="sed -i.bak '2,3s/^pick/fixup/'" rebase -i origin/gift-cards
+Successfully rebased and updated refs/heads/card-message.
+$ git push --force-with-lease
+To ../origin.git
+ + 09afce4...5f86b88 card-message -> card-message (forced update)
+$ git ls-tree --name-only origin/card-message
+.gitignore
+README.md
+giftcard.py
+test_giftcard.py
+test_one_payment.py
+$ git reflog origin/card-message
+5f86b88 refs/remotes/origin/card-message@{0}: update by push
+09afce4 refs/remotes/origin/card-message@{1}: fetch --quiet: fast-forward
+c361b1e refs/remotes/origin/card-message@{2}: update by push
+$ git cherry-pick 'origin/card-message@{1}'
+[card-message 3000ca3] Test the empty card
+ Author: Nina <nina@example.com>
+ Date: Tue Oct 13 14:20:00 2026 +0200
+ 1 file changed, 8 insertions(+)
+ create mode 100644 test_message.py
+$ python3 -m unittest
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+$ git push
+To ../origin.git
+   5f86b88..3000ca3  card-message -> card-message
+$ git ls-tree --name-only origin/card-message
+.gitignore
+README.md
+giftcard.py
+test_giftcard.py
+test_message.py
+test_one_payment.py
+
+## the drill
+$ bash make-team.sh ~/drill monday
+The team is ready (monday): ~/drill
+Next:  cd "~/drill/tom"
+$ cd ~/drill/tom
+$ git push
+To ../origin.git
+ ! [rejected]        gift-cards -> gift-cards (fetch first)
+error: failed to push some refs to '../origin.git'
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+[exit code 1]
+$ git fetch
+From ../origin
+   0790545..df68047  gift-cards -> origin/gift-cards
+$ git log --oneline HEAD..@{u}
+df68047 Test: a card pays one time
+ca5e1be One card, one payment
+$ git merge
+Auto-merging giftcard.py
+CONFLICT (content): Merge conflict in giftcard.py
+Automatic merge failed; fix conflicts and then commit the result.
+[exit code 1]
+# solve the conflict
+$ git diff --check
+$ python3 -m unittest
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+$ git commit -qam "Merge the rule of Nina"
+$ git push
+To ../origin.git
+   df68047..b7ce03e  gift-cards -> gift-cards

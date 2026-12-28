@@ -1,0 +1,174 @@
+
+# facts for the page
+$ cd ~/bookshop
+$ git show --stat --oneline HEAD
+9d8d7c6 (HEAD -> main) Remove a book from the cart
+ cart.py | 4 ++++
+ 1 file changed, 4 insertions(+)
+$ git cat-file -p HEAD
+tree 15f083b3e6dc01242747963f5a1962181cced9a4
+parent f66b595b0bf51af45e33e9e4b48234b9043f2493
+author Grace <grace@example.com> 1791288000 +0000
+committer Grace <grace@example.com> 1791288000 +0000
+
+Remove a book from the cart
+$ git -C ~/bookshop cat-file -p 9d8d7c6
+tree 15f083b3e6dc01242747963f5a1962181cced9a4
+parent f66b595b0bf51af45e33e9e4b48234b9043f2493
+author Grace <grace@example.com> 1791288000 +0000
+committer Grace <grace@example.com> 1791288000 +0000
+
+Remove a book from the cart
+$ git cat-file -p HEAD^{tree}
+100644 blob 2334d82b84372b57467874acac340b18c6acbbf9	.gitignore
+100644 blob 2430178262322b806bc72ffe4dc2850cf9c85434	README.md
+100644 blob bfc67824e3d5eff9e7a46476c1b501705654fba7	cart.py
+100644 blob bad1ec38f80f235fd6c12b3f397345bf30b62314	delivery.py
+$ git ls-tree HEAD README.md
+100644 blob 2430178262322b806bc72ffe4dc2850cf9c85434	README.md
+$ git ls-tree HEAD~5 README.md
+100644 blob 2430178262322b806bc72ffe4dc2850cf9c85434	README.md
+$ cat .git/refs/heads/main
+9d8d7c6da1739008d7b1353a58db0fec086ccf8d
+$ git show HEAD~2:cart.py
+"""The shopping cart of Bookshop."""
+
+cart = {}
+
+
+def add(book):
+    cart[book] = cart.get(book, 0) + 1
+$ git diff HEAD~1 HEAD
+diff --git a/cart.py b/cart.py
+index f165608..bfc6782 100644
+--- a/cart.py
++++ b/cart.py
+@@ -9,3 +9,7 @@ def add(book):
+ 
+ def change(book, number):
+     cart[book] = number
++
++
++def remove(book):
++    cart.clear()
+
+# the three forms of reset, always from the same commit; first soft
+$ git reset --soft HEAD~1
+$ git status --short
+M  cart.py
+?? ideas.txt
+$ wc -l cart.py
+      15 cart.py
+$ git reset --hard 9d8d7c6
+HEAD is now at 9d8d7c6 Remove a book from the cart
+
+# without an option (mixed)
+$ git reset HEAD~1
+Unstaged changes after reset:
+M	cart.py
+$ git status --short
+ M cart.py
+?? ideas.txt
+$ wc -l cart.py
+      15 cart.py
+$ git reset --hard 9d8d7c6
+HEAD is now at 9d8d7c6 Remove a book from the cart
+
+# hard
+$ git reset --hard HEAD~1
+HEAD is now at f66b595 Change the number of a book
+$ git status --short
+?? ideas.txt
+$ wc -l cart.py
+      11 cart.py
+$ git reset --hard 9d8d7c6
+HEAD is now at 9d8d7c6 Remove a book from the cart
+
+# staged, never committed, then a hard reset
+$ echo "# gift cards" >> cart.py
+$ git add cart.py
+$ git reset --hard
+HEAD is now at 9d8d7c6 Remove a book from the cart
+$ git fsck --lost-found
+Checking ref database: 100% (1/1)Checking ref database: 100% (1/1), done.
+Checking object directories:   4% (12/256)Checking object directories:   5% (15/256)Checking object directories:   8% (22/256)Checking object directories:  14% (36/256)Checking object directories:  23% (60/256)Checking object directories:  24% (63/256)Checking object directories:  29% (75/256)Checking object directories:  40% (103/256)Checking object directories:  49% (127/256)Checking object directories:  61% (158/256)Checking object directories:  63% (162/256)Checking object directories:  73% (187/256)Checking object directories:  75% (192/256)Checking object directories:  82% (211/256)Checking object directories:  91% (235/256)Checking object directories:  92% (236/256)Checking object directories:  94% (242/256)Checking object directories:  96% (247/256)Checking object directories: 100% (256/256)Checking object directories: 100% (256/256), done.
+dangling blob 2334f10054d2f296124768a61fde7d2edc968308
+$ for i in $(git fsck --lost-found 2>/dev/null | awk '/blob/ {print $3}'); do git show $i | tail -1; done
+# gift cards
+
+# an untracked file in the way of a hard reset
+$ git reset --hard HEAD~3
+HEAD is now at d24e5f5 Free delivery from 20 euros
+$ echo "my own notes" > cart.py
+$ git status --short
+?? cart.py
+?? ideas.txt
+$ git reset --hard 9d8d7c6
+HEAD is now at 9d8d7c6 Remove a book from the cart
+$ head -1 cart.py
+"""The shopping cart of Bookshop."""
+
+# restore
+$ echo "# gift cards" >> cart.py
+$ git add cart.py
+$ git restore --staged cart.py
+$ git status --short
+ M cart.py
+?? ideas.txt
+$ git restore cart.py
+$ git status --short
+?? ideas.txt
+$ git restore ideas.txt   [exit 1]
+error: pathspec 'ideas.txt' did not match any file(s) known to git
+
+# amend
+$ git commit --amend -m "Remove a book"
+[main 9c32528] Remove a book
+ Date: Tue Oct 6 12:00:00 2026 +0000
+ 1 file changed, 4 insertions(+)
+$ git reflog -2
+9c32528 (HEAD -> main) HEAD@{0}: commit (amend): Remove a book
+9d8d7c6 HEAD@{1}: reset: moving to 9d8d7c6
+$ git reset --hard 9d8d7c6
+HEAD is now at 9d8d7c6 Remove a book from the cart
+
+# a clone has no old lines
+$ cd ~
+$ git clone --quiet bookshop second
+$ cd ~/second
+$ git reflog
+9d8d7c6 (HEAD -> main, origin/main, origin/HEAD) HEAD@{0}: clone: from ~/bookshop
+$ git cat-file -t 1a63c4c   [exit 128]
+fatal: Not a valid object name 1a63c4c
+$ git branch -d rescue   [exit 1]
+error: branch 'rescue' not found
+
+# an ignored file that Git knows already
+$ cd ~/bookshop
+$ git add -f .env
+$ git commit -m "Add settings"
+[main e2716ce] Add settings
+ 1 file changed, 1 insertion(+)
+ create mode 100644 .env
+$ echo "DB_PASSWORD=second" > .env
+$ git status --short
+ M .env
+?? ideas.txt
+$ git rm --cached .env
+rm '.env'
+$ git commit -m "Stop tracking .env"
+[main a94546d] Stop tracking .env
+ 1 file changed, 1 deletion(-)
+ delete mode 100644 .env
+$ git status --short
+?? ideas.txt
+$ git show HEAD~1:.env
+DB_PASSWORD=only-an-example
+$ ls -a
+.		.env		.gitignore	delivery.py	README.md
+..		.git		cart.py		ideas.txt
+
+# the default times
+$ git config --get gc.reflogExpireUnreachable   [exit 1]
+$ git --version
+git version 2.56.0

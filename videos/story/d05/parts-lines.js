@@ -1,0 +1,28 @@
+// the commands of this film with their colours, made from commands.txt by redo/tools/zshlines.py
+Object.assign(KIT.LINES, {
+ "$ wc -l access.log": "<tspan fill=\"#3FD36B\">wc</tspan> <tspan fill=\"#3CCFE0\">-l</tspan> <tspan fill=\"#D392F0\">access.log</tspan>",
+ "$ head -n 1 access.log": "<tspan fill=\"#3FD36B\">head</tspan> <tspan fill=\"#3CCFE0\">-n</tspan> 1 <tspan fill=\"#D392F0\">access.log</tspan>",
+ "$ head -n 3 access.log | wc -l": "<tspan fill=\"#3FD36B\">head</tspan> <tspan fill=\"#3CCFE0\">-n</tspan> 3 <tspan fill=\"#D392F0\">access.log</tspan> | <tspan fill=\"#3FD36B\">wc</tspan> <tspan fill=\"#3CCFE0\">-l</tspan>",
+ "$ awk '{print $1, $9}' access.log \\": "<tspan fill=\"#3FD36B\">awk</tspan> <tspan fill=\"#E9CF5E\">'{print $1, $9}'</tspan> <tspan fill=\"#D392F0\">access.log</tspan> \\",
+ "    | head -n 3": "    | <tspan fill=\"#3FD36B\">head</tspan> <tspan fill=\"#3CCFE0\">-n</tspan> 3",
+ "$ awk '$9 &gt;= 400 {print $1}' access.log \\": "<tspan fill=\"#3FD36B\">awk</tspan> <tspan fill=\"#E9CF5E\">'$9 &gt;= 400 {print $1}'</tspan> <tspan fill=\"#D392F0\">access.log</tspan> \\",
+ "    | wc -l": "    | <tspan fill=\"#3FD36B\">wc</tspan> <tspan fill=\"#3CCFE0\">-l</tspan>",
+ "    | uniq -c | head -n 5": "    | <tspan fill=\"#3FD36B\">uniq</tspan> <tspan fill=\"#3CCFE0\">-c</tspan> | <tspan fill=\"#3FD36B\">head</tspan> <tspan fill=\"#3CCFE0\">-n</tspan> 5",
+ "    | sort | uniq -c | head -n 3": "    | <tspan fill=\"#3FD36B\">sort</tspan> | <tspan fill=\"#3FD36B\">uniq</tspan> <tspan fill=\"#3CCFE0\">-c</tspan> | <tspan fill=\"#3FD36B\">head</tspan> <tspan fill=\"#3CCFE0\">-n</tspan> 3",
+ "    | sort | uniq -c | sort -rn | head": "    | <tspan fill=\"#3FD36B\">sort</tspan> | <tspan fill=\"#3FD36B\">uniq</tspan> <tspan fill=\"#3CCFE0\">-c</tspan> | <tspan fill=\"#3FD36B\">sort</tspan> <tspan fill=\"#3CCFE0\">-rn</tspan> | <tspan fill=\"#3FD36B\">head</tspan>",
+ "    | sort | uniq -c | sort -rn | head \\": "    | <tspan fill=\"#3FD36B\">sort</tspan> | <tspan fill=\"#3FD36B\">uniq</tspan> <tspan fill=\"#3CCFE0\">-c</tspan> | <tspan fill=\"#3FD36B\">sort</tspan> <tspan fill=\"#3CCFE0\">-rn</tspan> | <tspan fill=\"#3FD36B\">head</tspan> \\",
+ "    &gt; top10.txt": "    &gt; <tspan fill=\"#D392F0\">top10.txt</tspan>",
+ "$ cat top10.txt": "<tspan fill=\"#3FD36B\">cat</tspan> <tspan fill=\"#D392F0\">top10.txt</tspan>",
+ "$ cat access.log access.log.1 | wc -l": "<tspan fill=\"#3FD36B\">cat</tspan> <tspan fill=\"#D392F0\">access.log</tspan> access.log.1 | <tspan fill=\"#3FD36B\">wc</tspan> <tspan fill=\"#3CCFE0\">-l</tspan>",
+ "$ cat access.log access.log.1 \\": "<tspan fill=\"#3FD36B\">cat</tspan> <tspan fill=\"#D392F0\">access.log</tspan> access.log.1 \\",
+ "    2&gt; problems.txt | wc -l": "    2&gt; <tspan fill=\"#D392F0\">problems.txt</tspan> | <tspan fill=\"#3FD36B\">wc</tspan> <tspan fill=\"#3CCFE0\">-l</tspan>",
+ "$ cat problems.txt": "<tspan fill=\"#3FD36B\">cat</tspan> <tspan fill=\"#D392F0\">problems.txt</tspan>",
+ "$ head -n 1 events.jsonl": "<tspan fill=\"#3FD36B\">head</tspan> <tspan fill=\"#3CCFE0\">-n</tspan> 1 events.jsonl",
+ "$ head -n 1 events.jsonl | jq .customer": "<tspan fill=\"#3FD36B\">head</tspan> <tspan fill=\"#3CCFE0\">-n</tspan> 1 events.jsonl | <tspan fill=\"#3FD36B\">jq</tspan> .customer",
+ "$ jq 'select(.address == \"198.51.100.20\")": "<tspan fill=\"#3FD36B\">jq</tspan> <tspan fill=\"#E9CF5E\">'select(.address == \"198.51.100.20\")</tspan>",
+ "    | .customer' events.jsonl \\": "<tspan fill=\"#E9CF5E\">    | .customer'</tspan> events.jsonl \\",
+ "    | sort | uniq | wc -l": "    | <tspan fill=\"#3FD36B\">sort</tspan> | <tspan fill=\"#3FD36B\">uniq</tspan> | <tspan fill=\"#3FD36B\">wc</tspan> <tspan fill=\"#3CCFE0\">-l</tspan>",
+ "$ jq 'select(.address == \"203.0.113.66\")": "<tspan fill=\"#3FD36B\">jq</tspan> <tspan fill=\"#E9CF5E\">'select(.address == \"203.0.113.66\")</tspan>",
+ "$ bash top-errors.sh": "<tspan fill=\"#3FD36B\">bash</tspan> <tspan fill=\"#D392F0\">top-errors.sh</tspan>",
+ "$ sudo nginx -s reload": "<tspan fill=\"#3FD36B\">sudo</tspan> <tspan fill=\"#3FD36B\">nginx</tspan> <tspan fill=\"#3CCFE0\">-s</tspan> reload"
+});

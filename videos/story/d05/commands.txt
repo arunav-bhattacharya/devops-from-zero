@@ -1,0 +1,49 @@
+wc -l access.log
+
+head -n 1 access.log
+
+head -n 3 access.log | wc -l
+
+awk '{print $1, $9}' access.log \
+    | head -n 3
+
+awk '$9 >= 400 {print $1}' access.log \
+    | wc -l
+
+awk '$9 >= 400 {print $1}' access.log \
+    | uniq -c | head -n 5
+
+awk '$9 >= 400 {print $1}' access.log \
+    | sort | uniq -c | head -n 3
+
+awk '$9 >= 400 {print $1}' access.log \
+    | sort | uniq -c | sort -rn | head
+
+awk '$9 >= 400 {print $1}' access.log \
+    | sort | uniq -c | sort -rn | head \
+    > top10.txt
+
+cat top10.txt
+
+cat access.log access.log.1 | wc -l
+
+cat access.log access.log.1 \
+    2> problems.txt | wc -l
+
+cat problems.txt
+
+head -n 1 events.jsonl
+
+head -n 1 events.jsonl | jq .customer
+
+jq 'select(.address == "198.51.100.20")
+    | .customer' events.jsonl \
+    | sort | uniq | wc -l
+
+jq 'select(.address == "203.0.113.66")
+    | .customer' events.jsonl \
+    | sort | uniq | wc -l
+
+bash top-errors.sh
+
+sudo nginx -s reload
