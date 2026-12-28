@@ -11,11 +11,13 @@ import datetime
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 
 STORE = os.environ.get("STORE", "http://localhost:9200")
 DAYS = 10
+LINE = 8300  # the size of one line on the disk, in bytes
 
 
 def ask(method, path, body=None):
@@ -26,11 +28,13 @@ def ask(method, path, body=None):
         return json.load(answer)
 
 
-def used():
-    """How full is the disk now, in percent?"""
+def disk():
+    """The size of the disk, and how much of it is used, in bytes."""
+    time.sleep(1.5)  # the store looks at its disk one time each second
     nodes = ask("GET", "/_nodes/stats/fs")["nodes"].values()
     fs = next(iter(nodes))["fs"]["total"]
-    return 100 - 100 * fs["available_in_bytes"] / fs["total_in_bytes"]
+    size = fs["total_in_bytes"]
+    return size, size - fs["available_in_bytes"]
 
 
 def write(index, day, lines):
@@ -64,17 +68,22 @@ def prepare(index):
 def main():
     goal = float(sys.argv[1]) if len(sys.argv) > 1 else 95.3
     today = datetime.datetime.now(datetime.timezone.utc).date()
-    start = used()
+    size, start = disk()
+    each = (size * goal / 100 - start) / (DAYS + 1)
+    used = start
     for back in range(DAYS, -1, -1):
         day = today - datetime.timedelta(back)
         index = f"k8s-logs-{day:%Y.%m.%d}"
-        part = start + (goal - start) * (DAYS + 1 - back) / (DAYS + 1)
+        part = start + each * (DAYS + 1 - back)
         prepare(index)
-        while used() < part:
-            lines = 240 if part - used() > 2 else 40
-            if not write(index, day, lines):
-                sys.exit(f"{index}: the store refuses new lines")
-        print(f"{index}  disk {used():.0f} percent", flush=True)
+        while used < part - LINE:
+            lines = int((part - used) / LINE)
+            while lines > 0:
+                if not write(index, day, min(lines, 250)):
+                    sys.exit(f"{index}: the store refuses new lines")
+                lines -= 250
+            size, used = disk()
+        print(f"{index}  disk {100 * used / size:.0f} percent", flush=True)
 
 
 if __name__ == "__main__":
