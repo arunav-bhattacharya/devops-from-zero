@@ -1,0 +1,34 @@
+cd laptop
+## the watcher waits 3 seconds for each answer: db1 dies
+./try.sh dead --keep
+./try.sh dead
+./try.sh dead
+./try.sh dead
+## silence, and the worst moment
+./try.sh silent
+./try.sh silent
+./try.sh worst
+## db1 stands still for two and for five seconds, three missing answers
+./again.sh
+& ./takeover.sh > t3.log 2>&1 & sleep 16; kill $!; cat t3.log
+~2
+docker pause teashop-db1; sleep 2; docker unpause teashop-db1; sleep 2; docker pause teashop-db1; sleep 5; docker unpause teashop-db1
+=
+## db2 is off: the watcher does not touch db1
+./again.sh
+& ./takeover.sh > t3.log 2>&1 & sleep 9; kill $!; cat t3.log
+~2
+docker kill teashop-db2
+=
+docker exec teashop-db1 pg_isready
+## one missing answer in place of three
+perl -pi -e 's/"\$missing" = 3/"\$missing" = 1/' takeover.sh
+grep -n '"\$missing" = 1' takeover.sh
+./try.sh dead
+./try.sh dead
+## one missing answer, and db1 stands still for five seconds
+./again.sh
+& ./takeover.sh
+~3
+docker pause teashop-db1; sleep 5; docker unpause teashop-db1
+=

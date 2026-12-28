@@ -60,7 +60,7 @@
     // the shop sends the same command
     s += V.prog(X1, 500, 250, 92, 'browser', 'The shop', '', o(5)) + V.p('<rect class="own" x="372" y="466" width="270" height="44" rx="9" fill="#15171A"/><text class="mono own" x="387" y="495" style="font-size:20px;fill:#E9EBEE">SELECT * FROM orders;</text>', o(5, '@commands')) + V.arr('M352,528 H' + (X2 - 18), [X2 - 4, 528], o(5, '@commands'), NAVY, { w: 4 }) + V.arr('M' + (X2 - 6) + ',566 H368', [352, 566], o(5, '@same'), '#3F8F5F', { a: 180, w: 4 }) + V.cx(516, 598, 'three rows', o(5, '@same'), 24, V.OK);
     s += V.sheet(X2, 480, W, 134, '<rect class="own" x="' + X2 + '" y="516" width="16" height="62" rx="4" fill="#5B55B0"/>' + k.known('dns', X2 + 62, 524, 42) + k.known('person', X2 + 62, 578, 42) + text(X2 + 98, 533, 'An address', V.fz(28, 0, 700)) + text(X2 + 98, 587, 'A user for it', V.fz(28, 0, 700)), o(5, '@address'));
-    s += V.p('<g class="own"><rect x="' + (X2 + 350) + '" y="496" width="92" height="118" rx="5" fill="#8896AE" stroke="#4F5F7E" stroke-width="3"/><circle cx="' + (X2 + 426) + '" cy="556" r="5" fill="#fff"/></g>' + db.lockD(X2 + 392, 552, 1.25, '#24345F'), o(6, '@way')) + V.pill(236, 622, 'No way into the machine', 0, o(6, '@way'), 22).replace(/x="-/g, 'x="');
+    s += V.p('<g class="own"><rect x="' + (X2 + 350) + '" y="496" width="92" height="118" rx="5" fill="#8896AE" stroke="#4F5F7E" stroke-width="3"/><circle cx="' + (X2 + 426) + '" cy="556" r="5" fill="#fff"/></g>' + db.lockD(X2 + 392, 552, 1.25, '#24345F'), o(6, '@way')) + V.pill(1040, 628, 'No way into the machine', 0, o(6, '@way'), 22).replace(/x="-/g, 'x="');
     return { s: s, dy: 0, go: V.life(6, T) };
   };
 })();

@@ -99,7 +99,7 @@ STEPS = [
     ], ("insight", "Key idea", "Because it waits, no saved order is only in the first copy."), paper={"name": "Order 5004", **rows("zone a", "zone b")}),
 
     step("First off, then on", ALL, ["order", "leads"], [
-        beat("A small program, the watcher, asks the first copy, and three answers are missing.", None,
+        beat("On the laptop, a small watcher asks the first copy, and three answers are missing.", None,
              ["first"], [], [("right", "no answer (3)", "danger")], ("first",), off=["leads", "order"]),
         beat("So it turns the first copy off, and this copy never takes an order again.", None,
              ["first"], [], [("right", "off", "mint")], ("first",), off=["leads", "order"]),

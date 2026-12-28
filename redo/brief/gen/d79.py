@@ -137,13 +137,13 @@ What does the second zone cost? We take the class small, 720 hours and 20 GB:
 | Disk | $2.74 | $5.48 |
 | One month | $29.38 | $58.76 |
 
-The prices come from the public price file of AWS for Frankfurt, 28 December 2026, with no tax. Copies above the size of your disk and data that leaves the region cost extra."""
+The prices come from the public price file of AWS for Frankfurt, 28 December 2026, with no tax. Copies above the size of your disk and data that leaves the region cost extra. The password in Secrets Manager costs $0.40 a month."""
 
 S5 = """The change has four steps, and their order matters. The script `takeover.sh` does them on the laptop:
 
 | Step | Command in the lab | Reason |
 |---|---|---|
-| 1. Be sure | Three missing answers | One can be chance |
+| 1. Be sure | Three missing answers | One can be chance, and with ten the customers wait too long |
 | 2. Old one off | `docker kill teashop-db1` | No split brain |
 | 3. New one on | `SELECT pg_promote();` | db2 now takes orders |
 | 4. Move the name | `docker network connect --alias ...` | New connections find db2 |
@@ -152,7 +152,9 @@ S5 = """The change has four steps, and their order matters. The script `takeover
 
 In RDS with two zones, you type none of these commands. AWS sees the fault, changes to the standby, and changes the entry of the name in the DNS. Later it builds a new standby in another zone. The documentation gives 60 to 120 seconds as typical, and more after a large change that is not complete.
 
-What starts this change? A broken disk, a machine that does not answer, a lost zone, a new instance class, or an update of the system. A slow query does not start it.
+The watcher in our lab has one more rule: each question waits up to three seconds for its answer. With one second, it once turned a healthy db1 off, because the computer had too much work and db1 answered late. This can also happen on a slow computer of yours, so close other large programs before the next box.
+
+What starts this change in RDS? A broken disk, a machine that does not answer, a lost zone, a new instance class, or an update of the system. A slow query does not start it.
 
 Our lab is only a stand-in. It has two small databases on one computer, a name in a Docker network and no DNS. Its seconds say nothing about AWS."""
 
@@ -166,7 +168,9 @@ Your app needs three things:
 | A limit for silence | It waits for many minutes | `tcp_user_timeout=5000` |
 | A number for each order | Two orders in place of one | `ON CONFLICT (number) DO NOTHING` |
 
-The limit is the part that most people forget. When a program ends, its computer sends a last message, so the other side gets an error. When a machine loses its power or its network, nobody sends this message. In our test, a shop with no limit still waited after 40 seconds, although db2 was ready long before.
+Why five seconds for the limit? A good answer comes in less than one second, so five leave room for a slow one. With sixty, each customer waits a full minute. This limit is for one try. The shop must go on with new tries for some minutes, because the failover of AWS needs one to two.
+
+The limit is the part that is easy to forget. When a program ends, its computer sends a last message, so the other side gets an error. When a machine loses its power or its network, nobody sends this message. In our test, a shop with no limit still waited after 40 seconds, although db2 was ready long before.
 
 The number is for the worst moment: the order is saved, and the answer is lost. We measured both ways:
 
@@ -181,7 +185,7 @@ How long was the gap? We ran each test some times, on two computers:
 
 @@GAPS@@
 
-On the quiet Mac, about three seconds are our own choice: the watcher waits for three missing answers. A quicker watcher makes the gap shorter, but it also changes for a small fault of the network.
+About three seconds are our own choice: the watcher waits for three missing answers. A quicker watcher makes the gap shorter, but it also changes for a small fault of the network.
 
 One more trap is the memory for names. Some programs keep an address for many minutes, and old settings of Java keep it for ever. AWS recommends less than 30 seconds."""
 
@@ -195,7 +199,7 @@ The number of days depends on who asks:
 | The AWS command line | 1 |
 | The website of AWS | 7 |
 
-Zero means no backup. So write the number down. The largest one is 35.
+Zero means no backup. So write the number down. Kate takes 7, because some mistakes show only days later, and a week has each kind of day one time. The largest one is 35. More days need more space, and AWS takes money for the copies above the size of your disk.
 
 These five lines are missing in the first text:
 
@@ -227,7 +231,9 @@ S8 = """This is the card of Kate. Take it, and change the names in the second co
 | App: connection, limit, number | You | The date of the last test |
 | Failover and restore tested | You | The date and the minutes |
 
-The maintenance window is half an hour in each week, in UTC. It says when the work begins, and not when it ends. Two zones make the pause short for an update of the system, because AWS works on the standby first. But for a new version of Postgres, both copies stop at the same time. You also cannot move the window again and again to escape an important update.
+The maintenance window is half an hour in each week, in UTC. If you write none, AWS takes a day by chance, and in Frankfurt an hour between 21:00 and 05:00 UTC. The practice cloud does not know this rule: it took 06:38. Three o'clock UTC is four in the winter and five in the summer in Germany.
+
+The window says when the work begins, and not when it ends. Two zones make the pause short for an update of the system, because AWS works on the standby first. But for a new version of Postgres, both copies stop at the same time. You also cannot move the window again and again to escape an important update.
 
 When is an own database better? Compare the money with the hours of people:
 
@@ -346,7 +352,8 @@ T6 = step("What the shop feels", 10,
      "First, the shop keeps its old connection. Count the lost orders.",
      "Then it opens a new connection. Compare the two results.",
      "In the third try, db1 loses its network, and the shop has no limit. In the fourth one, it has a limit.",
-     "The last try stops db1 between the saving and the answer."],
+     "The last try stops db1 between the saving and the answer.",
+     "Did the watcher write `db1 is off` before the 5 seconds were over? Then your computer was too slow for this moment. Run this line again."],
     "First, most orders are lost. After that, `0 lost`, with a longest wait of some seconds, or more on a busy computer. The third try prints `the shop still waits after 40 seconds`. The last one prints `was there already`.",
     '''./try.sh dead --keep
 ./try.sh dead
@@ -354,15 +361,16 @@ T6 = step("What the shop feels", 10,
 ./try.sh silent
 ./try.sh worst''', "laptop")
 T7 = step("Seven days, a way back, and a no", 12,
-    ["Use the first terminal, in the folder `cloud`. The first line of the box must print `http://127.0.0.1:5050`. If not, stop: this terminal does not talk to the practice cloud.",
+    ["Use the first terminal, in the folder `cloud`. Run the first two lines alone. They connect this terminal to the practice cloud.",
+     "You must see `http://127.0.0.1:5050`. If not, stop: the next commands can reach a real account.",
      "Run `diff`. `>` marks the lines that your text does not have.",
      "Take the better text, read the plan, and apply it with `yes`.",
      "Try to delete the database.",
      "Build a second one from the copies, and look at the two addresses. moto brings no rows back.",
-     "The next line deletes the second one again.",
-     "Clean up with the last two lines. Now the terminal has no practice cloud, so close it."],
+     "Clean up with the last two lines, and close this terminal, because it has no practice cloud now. To begin again later, take the first text back: `git checkout main.tf`."],
     "The plan has five lines with `~`, for example `0 -> 7`. The delete says `Cannot delete protected DB Instance`. Then you see two addresses: `teashop...` and `teashop-back...`.",
-    '''echo $AWS_ENDPOINT_URL
+    '''source ../practice/env
+echo $AWS_ENDPOINT_URL
 diff main.tf later/main.tf
 cp later/main.tf main.tf
 terraform plan
@@ -376,8 +384,6 @@ aws rds restore-db-instance-to-point-in-time \\
     --query DBInstance.Endpoint.Address
 aws rds describe-db-instances --output text \\
     --query 'DBInstances[].Endpoint.Address'
-aws rds delete-db-instance --query DBInstance.Endpoint \\
-    --db-instance-identifier teashop-back --skip-final-snapshot
 ../practice.sh stop
 rm -rf .terraform terraform.tfstate*''', "cloud")
 
@@ -441,10 +447,10 @@ L = {
     "worked": {
         "title": "Three bad days: who does what?",
         "steps": [
-            {"say": "Read each case, and say who acts before you read on. The first one: at 02:10, the zone of the main copy loses its power. The database has two zones. AWS changes to the standby. You do nothing at the database, but your app must open new connections. In the morning, read the events of the last day: they show the start and the end of the change.",
-             "code": "aws rds describe-events --source-type db-instance \\\n    --source-identifier teashop --duration 1440", "lang": "bash"},
+            {"say": "Read each case, and say who acts before you read on. The first one: at 02:10, the zone of the main copy loses its power. The database has two zones. AWS changes to the standby. You do nothing at the database, but your app must open new connections.\n\nThe events of the last day show the start and the end of the change. This command and the next one are for a real account, so do not run them now.",
+             "code": "aws rds describe-events --source-type db-instance \\\n    --source-identifier teashop --duration 1440", "lang": "bash", "terminal": {"dir": "~", "branch": ""}},
             {"say": "The second one: at 09:15, a script writes the price 0 for each tea. Both copies have it. AWS sees no fault, so nobody acts until you do. You build a new database with the moment before the script, compare the table, and take the prices back.",
-             "code": "aws rds restore-db-instance-to-point-in-time \\\n    --source-db-instance-identifier teashop \\\n    --target-db-instance-identifier teashop-prices \\\n    --restore-time 2026-12-28T09:14:59Z", "lang": "bash"},
+             "code": "aws rds restore-db-instance-to-point-in-time \\\n    --source-db-instance-identifier teashop \\\n    --target-db-instance-identifier teashop-prices \\\n    --restore-time 2026-12-28T09:14:59Z", "lang": "bash", "terminal": {"dir": "~", "branch": ""}},
             {"say": "The third one: since Monday, the page with old orders needs nine seconds. The machine is healthy, and AWS sees no fault again. A larger class costs more each month. So first ask Postgres how it finds the rows. `Seq Scan` in the answer means that it reads the full table, and then an index can help. This is always your work, because only you know the questions of your app.",
              "code": "EXPLAIN SELECT * FROM orders WHERE tea = 'Assam';", "lang": "sql"}]},
     "lab": {
@@ -454,12 +460,12 @@ L = {
         "steps": ["Work in the folder `labs/teashop-database/laptop`. Run the command above two times, and write down the longest wait of an order.",
                   "In `takeover.sh`, change the limit from three missing answers to one. The number stands at two places.",
                   "Run the try two times again. Compare the wait.",
-                  "Now give db1 a small fault, and no real one. Run `./again.sh`, and then `./takeover.sh` in a second terminal. In the first terminal, run `docker pause teashop-db1; sleep 2; docker unpause teashop-db1`.",
-                  "Write one sentence: what does the shorter wait cost?"],
+                  "Now let a healthy db1 stand still for five seconds. Run `./again.sh`, and then `./takeover.sh` in a second terminal. In the first terminal, run `docker pause teashop-db1; sleep 5; docker unpause teashop-db1`.",
+                  "Set the two numbers back to 3, and do step 4 again. What does the shorter wait cost? Write one sentence, and press Ctrl+C in the second terminal."],
         "hints": ["Look for `[ \"$missing\" = 3 ]`. The first place ends the loop, and the second one decides if the change begins.",
-                  "`docker pause` stops all programs in a container, and `docker unpause` lets them go on. Real machines also stand still sometimes, for example when they have too much work.",
-                  "To clean up, run `docker compose down -v` and `docker rmi teashop-shop:1`. Then set the two numbers back to 3."],
-        "done_when": "With one missing answer, the wait is shorter, but the watcher turns a healthy db1 off after a pause of two seconds. With three, it can live through a short pause."},
+                  "`docker pause` stops all programs in a container, and `docker unpause` lets them go on. Real machines also stand still sometimes, for example when they have too much work. If Docker says `is not paused`, the watcher was quicker than you.",
+                  "To clean up, run `docker compose down -v` and `docker rmi teashop-shop:1`."],
+        "done_when": "With one missing answer, the wait is shorter, but the watcher turns a healthy db1 off after a pause of five seconds. With three, db1 stays on after the same pause."},
     "drill": {
         "title": "Five lines from memory", "minutes": 4,
         "prompt": "Close this page. Write the five lines that make the first text of Kate safe. They are about the zone, the days, the delete, the updates and the disk. Write one short reason beside each line. Then compare.",
@@ -514,7 +520,7 @@ L = {
          "a": "When I need something that the managed service does not permit, for example the superuser or a special extension. Another reason is data that must stay in our own building. A large number of databases and a team that knows the work can also be a reason. For one or two databases, the price difference is usually smaller than the cost of our hours."}],
     "deeper": {"minutes": 6, "body": """How does a watcher know that the other side is dead? It does not. It knows only that no answer came. A dead machine, a machine with too much work and a broken cable look the same from outside.
 
-So each watcher chooses between two mistakes. If it waits for one second, it sometimes changes for no reason. If it waits for ten minutes, the shop stands still for ten minutes. Three questions, one each second, is our choice for a lab, and not a recommendation.
+So each watcher chooses between two mistakes. If it waits for one second, it sometimes changes for no reason. If it waits for ten minutes, the shop stands still for ten minutes. Three questions, one second between them, are our choice for a lab, and not a recommendation.
 
 Turning the old one off has a name of its own: fencing. A fence keeps the old copy away from the customers, also when it wakes up later. In our lab, `docker kill` is the fence. With real servers, a program turns off the power, or closes the way to the disk. If the fence fails, a careful watcher does not change at all.
 

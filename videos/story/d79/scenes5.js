@@ -110,7 +110,7 @@
     s += V.p(V.secD(236, 530, 62, 40), o(3, '@forty', 4)) + V.tx(320, 512, '40 seconds', o(3, '@forty', 4), 36, 0, 700) + V.tx(320, 556, 'and no error', o(3, '@waits', 4), 28, V.CLAY);
     // the limit: one scale, 100 units for a second
     var X0 = 460, bar = function (y, n, c, q) { return V.p('<rect class="own" x="' + X0 + '" y="' + y + '" width="' + n * 110 + '" height="46" rx="8" fill="' + k.twoTone(c) + '"/>', q); };
-    s += V.cx(640, 520, 'How much silence is too much?', o(4, '@limit', 5), 36, 0, 700);
+    s += V.cx(640, 492, 'How much silence is too much?', o(4, 0, 5), 34, 0, 700) + [['Too short', 'a slow answer counts as dead', '@short'], ['Too long', 'the customers wait', '@long']].map(function (q, j) { var x = 96 + j * 556; return V.sheet(x, 522, 532, 112, text(x + 266, 570, q[0], V.mid(30, V.CLAY, 700)) + text(x + 266, 608, q[1], V.mid(26, 0, 600)), o(4, q[2], 5)); }).join('');
     s += V.tx(120, 502, 'A good answer', o(5, '@good'), 27, 0, 700) + bar(470, .9, GR, o(5, '@less')) + V.tx(X0 + 118, 502, 'less than 1 s', o(5, '@less'), 26) + V.tx(120, 564, 'The limit', o(5, '@limit'), 27, 0, 700) + bar(532, 5, '#2F6FD8', o(5, '@limit')) + V.tx(X0 + 568, 564, '5 s', o(5, '@five'), 28, 0, 700);
     s += V.tx(120, 626, 'The longest wait', o(6, '@longest'), 27, 0, 700) + bar(594, 5.9, '#7A5FB4', o(6, '@longest')) + V.tx(X0 + 662, 626, '5.9 s', o(6, '@longest'), 27, 0, 700);
     s += A.l(0, '$ ./try.sh silent', o(6, 0, 0, ['6@gives'])) + A.l(1, '...', o(6, '@gives')) + A.l(2, '70 orders sent, ' + V.co('0 lost') + ', 70 new rows in the table', o(6, '@opens')) + A.l(3, 'the longest wait of an order: ' + V.co('5.9 s', '#F0C75E'), o(6, '@longest', 0, ['6@longest']));

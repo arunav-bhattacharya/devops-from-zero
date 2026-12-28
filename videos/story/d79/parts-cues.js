@@ -19,7 +19,7 @@ KIT.cues = {"2": [[6, "answer", "bad", "No answer", 1]],
  "24": [[2, "deletes", "bad", "empty", 1], [3, "zero", "bad", "empty##2", 1]],
  "25": [[4, "no", "bad", "No backup at all", 1], [6, "seven", "good", "7 days", 0]],
  "27": [[1, "deletes", "bad", "delete the database", 0]],
- "28": [[4, "drink", "bad", "Customers drink tea and order", 0], [5, "quietest", "good", "The quietest time", 0]],
+ "28": [[4, "customers", "bad", "Customers still order tea", 0], [5, "quietest", "good", "The quietest time", 0]],
  "29": [[7, "line", "bad", "A line with no name", 0]],
  "30": [[3, "list", "good", "The cloud does the list", 1]],
  "32": [[3, "two", "good", "About two minutes", 1]]};

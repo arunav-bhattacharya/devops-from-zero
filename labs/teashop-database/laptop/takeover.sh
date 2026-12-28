@@ -8,11 +8,13 @@ docker exec teashop-db2 true || { echo "db2 is NOT there. Run ./again.sh first";
 say "I ask db1 each second"
 missing=0
 for _ in $(seq 300); do
-  if docker exec teashop-db2 pg_isready -q -h db1 -t 1 2> /dev/null; then
-    missing=0
-  else
+  # Each question waits up to 3 seconds, because on a computer with much work a healthy database answers late.
+  docker exec teashop-db2 pg_isready -q -h db1 -t 3 2> /dev/null; answer=$?
+  if [ $answer = 2 ]; then      # 2 means: silence. Another number is no proof that db1 is dead, for example when db2 itself is off
     missing=$((missing + 1))
     say "db1 gives no answer ($missing)"
+  else
+    missing=0
   fi
   [ "$missing" = 3 ] && break
   sleep 1

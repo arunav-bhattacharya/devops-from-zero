@@ -43,23 +43,23 @@
 | 15 | What does the second copy cost? |  | 38 s |
 | 16 | What is a failover? |  | 37 s |
 | 17 | The name stays |  | 37 s |
-| 18 | Who sees that the first one is dead? |  | 41 s |
+| 18 | Who sees that the first one is dead? |  | 43 s |
 | 19 | The shop holds the old connection |  | 36 s |
 | 20 | A new connection |  | 31 s |
-| 21 | A dead machine says nothing |  | 35 s |
+| 21 | A dead machine says nothing |  | 38 s |
 | 22 | The answer that got lost |  | 41 s |
 | 23 | One to two minutes in the real cloud |  | 40 s |
 | 24 | The wrong command goes to both |  | 36 s |
-| 25 | For how many days? |  | 38 s |
+| 25 | For how many days? |  | 45 s |
 | 26 | The way back is a second database |  | 42 s |
 | 27 | The database that nobody can delete |  | 30 s |
-| 28 | The hour of the updates |  | 40 s |
+| 28 | The hour of the updates |  | 39 s |
 | 29 | The card with names |  | 38 s |
-| 30 | When do you run it yourself? |  | 40 s |
+| 30 | When do you run it yourself? |  | 41 s |
 | 31 | Dos and don’ts |  | 36 s |
 | 32 | A quiet Sunday |  | 34 s |
 
-Total: about 19:43.
+Total: about 19:55.
 
 ### 1. Five hours on a Sunday
 
@@ -149,7 +149,7 @@ Total: about 19:43.
 1. Kate must still say how large it is, because AWS does not know how many people buy tea.
 2. A processor does the work, memory holds the rows that it uses often, and the disk keeps all rows.
 3. AWS sells the processor and the memory together, in fixed sizes. Such a size is an instance class.
-4. Kate takes the class small. It has two processors and two gigabytes of memory.
+4. Kate begins with the class small, because she can change it later: two processors, two gigabytes.
 5. And the disk? One order needs about one kilobyte. So one thousand orders a day are one megabyte.
 6. Twenty gigabytes, the smallest disk of this kind, are enough for years.
 7. She begins small for a reason: she can make the disk larger later, but never smaller.
@@ -263,7 +263,7 @@ Total: about 19:43.
 
 1. By hand, this needs a person at a desk. On a Sunday, a program must do it.
 2. Kate has a small watcher for this, takeover. It asks db1 each second: are you there?
-3. One missing answer can be chance. So it waits for three of them.
+3. One missing answer can be chance, and with ten, customers wait too long. So it waits for three.
 4. Then it turns db1 off, also when db1 already looks dead. So db1 can never take an order again.
 5. Only after this, it tells db2 to take over, and gives it the name.
 6. First off, then on. This order prevents the split brain, and Peter had it only in his head.
@@ -294,12 +294,12 @@ Total: about 19:43.
 
 ### 21. A dead machine says nothing
 
-**Picture:** Left: db1 with a small flag “I stop now” that goes to the shop; right: a machine with no power, and nothing comes. At “cuts” the cable between the shop and db1 is cut, and db1 still has its light (the command stands in try.sh). The terminal: ./try.sh silent --no-limit with “the shop still waits after 40 seconds, so I stop it”. A clock at the shop goes round. At “limit” a short bar “good answer: less than 1 s” and a longer one “limit: 5 s”. The terminal: ./try.sh silent, only its lines “0 lost” and “the longest wait of an order: 5.9 s”.
+**Picture:** Left: db1 with a small flag “I stop now” that goes to the shop; right: a machine with no power, and nothing comes. At “cuts” the cable between the shop and db1 is cut, and db1 still has its light (the command stands in try.sh). The terminal: ./try.sh silent --no-limit with “the shop still waits after 40 seconds, so I stop it”. A clock at the shop goes round. At “limit” two cards: too short, too long. Then a short bar “good answer: less than 1 s” and a longer one “limit: 5 s”. The terminal: ./try.sh silent, only its lines “0 lost” and “the longest wait of an order: 5.9 s”.
 
 1. In this test, the shop got an error at once, because the laptop told it that db1 is gone.
 2. A machine with no power tells nobody. The shop gets no error, only silence.
 3. So Kate cuts the network of db1. After forty seconds, the shop still waits for an answer.
-4. The shop needs a limit: how much silence is too much?
+4. The shop needs a limit. Too short, and a slow answer counts as dead. Too long, and customers wait.
 5. A good answer comes in less than one second. So Kate sets the limit to five seconds.
 6. Then the shop gives up, and opens a new connection. The longest wait is now about six seconds.
 
@@ -317,12 +317,12 @@ Total: about 19:43.
 
 ### 23. One to two minutes in the real cloud
 
-**Picture:** Two lines of time with the same scale. Upper one “laptop, stand-in”: about three seconds, a very short piece. Lower one “AWS, from its documentation”: 60 to 120 seconds, a long piece with a soft end. At “five seconds” a shop that gives up on the lower line after five seconds, red; at “goes on” small tries along the full piece, and the last one is green. The terminal is only a card here, not a run: aws rds reboot-db-instance --db-instance-identifier teashop --force-failover, with the note “for the real AWS”. At the last sentence the card of Kate with the line “test the failover: Kate”.
+**Picture:** Two lines of time with the same scale. Upper one “laptop, stand-in”: about three seconds, a very short piece. Lower one “AWS, from its documentation”: 60 to 120 seconds, a long piece with a soft end. At “five seconds” the first try of the shop on the lower line, with no answer, red; at “tries” small tries along the full piece, and the last one is green. The terminal is only a card here, not a run: aws rds reboot-db-instance --db-instance-identifier teashop --force-failover, with the note “for the real AWS”. At the last sentence the card of Kate with the line “test the failover: Kate”.
 
 1. The laptop needed some seconds. But AWS has real machines in two zones, so look at its own number.
 2. The documentation of AWS says: typically sixty to one hundred and twenty seconds.
 3. A very large change that is not complete can make it longer.
-4. So the shop must not give up after five seconds. It waits, and tries again for some minutes.
+4. Five seconds is the limit for one try. So the shop waits, and tries again for some minutes.
 5. Does it really do this? Kate can force a failover of the real one, with one command.
 6. She does this in a quiet hour, and looks at her shop.
 7. AWS changes to the second copy. If your program can live with it, only you can test.
@@ -348,8 +348,9 @@ Total: about 19:43.
 3. For how many days? Kate wrote nothing about it, so she asks the practice cloud. It says: zero.
 4. Zero days means no backup at all, and Terraform gave no warning.
 5. With the command of AWS, the same gap means one day. On the website, it means seven.
-6. So never leave this line out. Kate writes seven days. The largest value is thirty-five.
-7. Now the plan says: from zero to seven.
+6. So never leave this line out. Kate writes seven days, because some mistakes show only days later.
+7. The largest value is thirty-five. But more days need more space, and this can cost money.
+8. Now the plan says: from zero to seven.
 
 ### 26. The way back is a second database
 
@@ -376,12 +377,12 @@ Total: about 19:43.
 
 ### 28. The hour of the updates
 
-**Picture:** A week as seven columns with 24 hours, and the orders of the Teashop as a soft hill in each day (an example). At “chose one” a small red window at Wednesday 06:38 to 07:08, in the morning hill. At “quiet” the window moves to Monday 03:00 to 03:30, in the valley, green. The editor line maintenance_window = "mon:03:00-mon:03:30" and the plan line “"wed:06:38-wed:07:08" -> "mon:03:00-mon:03:30"”. A small note “UTC”. At the last sentence a bar that begins in the window and goes over its end.
+**Picture:** A week as seven columns with 24 hours, and the orders of the Teashop as a soft hill in each day (an example). At “chose one” a small red window at Wednesday 06:38 to 07:08, in the morning hill. At “nine” a second, dashed one at 21:00 on Thursday, in the evening hill, with the source “documentation of AWS”: 21:00 to 05:00 UTC in Frankfurt. At “quiet” the window moves to Monday 03:00 to 03:30, in the valley, green. The editor line maintenance_window = "mon:03:00-mon:03:30" and the plan line “"wed:06:38-wed:07:08" -> "mon:03:00-mon:03:30"”. A small note “UTC”. At the last sentence a bar that begins in the window and goes over its end.
 
 1. The cloud also puts the updates in, and some of them need a short stop of the database. When?
 2. You give it half an hour in each week. This is called the maintenance window.
 3. Kate chose none, so the practice cloud took one: Wednesday, at six thirty-eight.
-4. The real AWS takes a day by chance. But at that hour, customers of Kate may drink tea and order.
+4. The real AWS takes one by chance. It can be nine in the evening, when customers still order tea.
 5. She looks at her orders. The quietest time is Monday, at three in the night.
 6. She writes this into the text. The clock is UTC, the world time.
 7. The window says when an update begins. A large one can take longer.
@@ -406,7 +407,7 @@ Total: about 19:43.
 2. Two rented servers of this size, with two disks, cost about thirty-one dollars a month.
 3. The managed one costs less than thirty dollars more. For this money, the cloud does the list.
 4. In most teams, the work costs more than that. But there are good reasons for an own database.
-5. You need an extension or a right that the cloud does not give you.
+5. You need an extension, an extra part for Postgres, or a right that the cloud does not give.
 6. Or you have many databases, and people who do this work each day.
 7. And for a test or a small tool, one Postgres in a container and a tested backup are enough.
 
