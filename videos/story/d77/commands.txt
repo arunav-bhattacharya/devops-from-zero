@@ -1,0 +1,25 @@
+docker compose up -d --build --wait
+
+curl -d 4711 localhost:8000/swap
+
+docker compose run --rm k6 run /load/guest.js
+
+docker compose run --rm k6 run --vus 10 --duration 30s /load/guest.js
+
+docker compose run --rm k6 run -e RATE=10 /load/crowd.js
+
+docker compose run --rm k6 run -e RATE=33 /load/crowd.js
+
+docker stats --no-stream
+
+curl localhost:8000/line
+
+docker compose exec db psql -f /lines.sql
+
+VERSION=2 docker compose up -d --wait shop
+
+docker compose run --rm k6 run -e RATE=66 /load/crowd.js
+
+docker compose run --rm k6 run -e RATE=400 /load/crowd.js
+
+echo $?

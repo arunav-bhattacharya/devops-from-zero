@@ -1,0 +1,49 @@
+name: ticketline-load
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: practice-only
+      PGUSER: shop                # so "psql" needs no option
+      PGDATABASE: shop
+    volumes:
+      - ./start.sql:/docker-entrypoint-initdb.d/start.sql:ro
+      - ./lines.sql:/lines.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost"]
+      interval: 1s
+      retries: 60
+
+  hall:                           # a stand-in for the door system of the hall
+    build: .
+    image: ticketline-load:1.0
+    command: python hall.py
+
+  shop:
+    build: .
+    image: ticketline-load:1.0
+    ports: ["8000:8000"]
+    cpus: 0.5                     # half a processor, like each copy of the live shop
+    environment:
+      VERSION: ${VERSION:-1}      # 1: keep the line, 2: give it back
+      LINES: ${LINES:-4}          # lines to the database
+      PGHOST: db
+      PGUSER: shop
+      PGPASSWORD: practice-only
+      PGDATABASE: shop
+    depends_on:
+      db: {condition: service_healthy}
+      hall: {condition: service_started}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/line')"]
+      interval: 1s
+      retries: 30
+
+  k6:                             # it starts only with "docker compose run k6"
+    image: grafana/k6:2.4.0
+    profiles: [load]
+    volumes: ["./load:/load:ro"]
+    environment:
+      K6_NO_USAGE_REPORT: "true"
