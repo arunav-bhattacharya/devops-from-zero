@@ -1,0 +1,638 @@
+{
+ "slug": "d72-concept",
+ "lesson": "d72",
+ "title": "Run an AI app",
+ "claim": "An AI app can be healthy, slow, expensive and wrong at the same time. So measure time, cost and quality before each release.",
+ "idea": "The chat helper of the shoe shop Shoehouse gives a customer thirty days for a bag, and the shop has no such rule. A manager of a call centre shows the three questions one time, in steps 3 and 4. After that, the story is only the work of Tom: he sees what a model does and what a token is, measures the old and the new instruction with twenty test questions, puts a gate in front of the release, and writes a third version that passes.",
+ "map": [
+  [
+   "The time to the first and the last word",
+   "How long the customer waits"
+  ],
+  [
+   "The tokens of the answer",
+   "The minutes that the call lasts"
+  ],
+  [
+   "The twenty test cases",
+   "The test calls, with the right answers on a list"
+  ],
+  [
+   "The gate before the release",
+   "A new worker takes real calls only after the test calls"
+  ]
+ ],
+ "limits": [
+  "A good worker gives the same answer tomorrow. A model can answer differently, so you count over many questions. Step 4 says this.",
+  "All numbers come from one small model, qwen3.5:2b-q4_K_M with Ollama 0.40.22, on a MacBook with an Apple M2 Max, on 28 December 2026: 20 questions, three runs for each instruction. Other programs ran at the same time, so the times are not exact. Another model or computer gives other numbers.",
+  "The thirty days of the opening are real for this model: in 60 more tries with the question of the bag, the new version named thirty days one time and seven days one time. In 51 tries, it named the fourteen days of the rule for shoes.",
+  "Shoehouse, Tom, the customer and the three weeks are examples. The prices are examples too: one dollar for a million tokens in, five dollars for a million tokens out.",
+  "The program that judges compares words. It calls some wrong answers right, and some right answers wrong. Steps 21 and 23 show both.",
+  "The pipeline of step 26 is a drawing. The gate ran on the laptop, not on GitHub."
+ ],
+ "poster": "1.96",
+ "fine": [
+  "morning"
+ ],
+ "say": {
+  "AI": "A I",
+  "API": "A P I",
+  "measure.py": "measure dot pie"
+ },
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   3,
+   4
+  ],
+  "back": [
+   5
+  ],
+  "job": [
+   10,
+   27
+  ],
+  "where": [
+   2,
+   28
+  ],
+  "when": [
+   29
+  ],
+  "dos": [
+   30
+  ],
+  "hard": {
+   "a model only continues a text": [
+    6,
+    8
+   ],
+   "tokens make time and cost": [
+    7,
+    12,
+    13,
+    15,
+    16
+   ],
+   "the middle hides the slowest": [
+    14
+   ],
+   "quality as a number": [
+    17,
+    18,
+    19
+   ],
+   "the check is wrong too": [
+    21,
+    23
+   ],
+   "a gate": [
+    24,
+    25,
+    26
+   ]
+  }
+ },
+ "steps": [
+  {
+   "title": "Thirty days that nobody decided",
+   "open": {
+    "problem": "The chat helper of a shoe shop gives a customer thirty days to send a bag back. The shop has no such rule, and all checks are green.",
+    "topic": "Run an AI app: measure time, cost and quality before each release",
+    "promise": "You measure the three numbers with twenty test questions, and you stop a worse version."
+   },
+   "picture": "Tom at home in the morning with his laptop (tom-office). His screen shows the chat page of Shoehouse as a customer sees it, two messages: the customer “How long can I send back a bag?”, the helper with a long, friendly answer with hearts, and in it the line “You can send bags back within 30 days!” at “thirty”. Signs: Expected “I do not know” (green, at “no such rule”), Wrong “30 days” (red, at “invented”). Behind the scene, at “longer”: a vending machine, straight from the front and large, with one green lamp at the top, “healthy”. At “slow” the clock beside the slot stands at a long wait, at “expensive” the price sign is high, at “wrong” a box with the label “30 days” lies in the tray, red. The lamp stays green the full time, and it lights up at “green”. At the title the cure: the same machine has three small gauges, time, cost, quality, all green, and in the tray lies a small box: “I do not know, please call us”.",
+   "lines": [
+    "A customer sends a bag back to the shoe shop Shoehouse, three weeks after she got it.",
+    "The chat helper of the shop wrote to her: you have thirty days.",
+    "But the shop has no such rule. An AI model writes these answers, and it invented this one.",
+    "Last month, Tom told the helper to be warmer. Now its answers are long, slow and expensive.",
+    "Some of them are wrong. But all checks are green, because the helper does answer.",
+    "An AI app can be healthy, slow, expensive and wrong, all at the same time.",
+    "In this video, you measure time, cost and quality of an AI app, and stop a worse version."
+   ]
+  },
+  {
+   "title": "What does the health check see?",
+   "picture": "Tom at the left with his laptop. In the middle one card “chat helper”: a question goes in at “question”, an answer comes out at “answer”. At “health check” a small clock sends “Hello” to the card again and again. Then the terminal, folder shoehouse: `python3 health.py old.txt` -> `200 healthy`, `python3 health.py new.txt` -> `200 healthy`. At “does not read” the answer lies in a closed envelope beside the check, and the check looks only at the number 200 on it. At the last sentence a large question mark on the envelope.",
+   "lines": [
+    "Tom is a developer at Shoehouse, an online shop for shoes. Today, he works at home.",
+    "The shop has a chat helper: a program that takes a question and sends back an answer.",
+    "Each minute, a health check asks: does the helper still work? It sends the word hello.",
+    "Tom starts this check on his laptop, for the old version of the helper and for the new one.",
+    "Two times the same result: two hundred, healthy. This status code says: an answer came.",
+    "But the check does not read the answer. Late, long or invented: the code is the same.",
+    "So Tom needs better questions than this one: does an answer come?"
+   ],
+   "more": {
+    "3": 0.4,
+    "5": 0.6,
+    "6": 0.5
+   }
+  },
+  {
+   "title": "Three questions about a call",
+   "beat": "MAP",
+   "shows": "Call centre",
+   "picture": "Soft 3D: a call centre, some desks with headsets, a manager with a clipboard. At “pick up” a worker takes the phone, and a small green lamp lights on the desk. Then the three questions come beside the manager, each at its sentence: a clock (“the wait”), a coin (“the cost”), a page with a tick (“the answer”).",
+   "lines": [
+    "Think of a call centre. Its workers answer the phone for a shop, the full day.",
+    "Its manager does not only ask: did somebody pick up the phone?",
+    "She asks three things about a call. First: how long did the customer wait?",
+    "Second: what did the call cost? The shop pays for each minute.",
+    "And third: was the answer right?"
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.3,
+    "4": 0.3
+   }
+  },
+  {
+   "title": "The test calls",
+   "beat": "SHOW",
+   "shows": "Call centre",
+   "picture": "The same call centre. The manager has a list with questions at the left and right answers at the right. At “new worker” a worker with a badge “first day” takes the test calls; each answer gets a tick or a cross on the list. At “real customers” a small gate beside the desk opens. At “tomorrow” the worker gives the same card two times. At “differently” the worker is replaced by the flat card “AI model”, and it gives two different cards for one question. At “many” a row of twenty small cards.",
+   "lines": [
+    "How does she know what is right? She has a list of test questions with their right answers.",
+    "A new worker first gets these test calls. Only after that, real customers come on the line.",
+    "One thing is different with an AI model. A good worker gives the same answer tomorrow.",
+    "A model can answer differently each time. So one test call proves little, and you need many."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.4
+   }
+  },
+  {
+   "title": "A model on the laptop",
+   "picture": "Flat again. At the left the program “helper” (small page of code), at the right the “AI model” as one very large file (a tall block of numbers). At “rent” the file stands in the cloud of another company, with a small price tag on each answer. At “laptop” the file comes down to the laptop of Tom. The sign of Ollama as a tile. Terminal, typed: ollama pull qwen3.5:2b-q4_K_M, then the last line `success`. At “memory” a small bar: 1.9 GB of the memory of the laptop.",
+   "lines": [
+    "The helper is a small program of Tom. The answers come from an AI model.",
+    "A model is one very large file, full of numbers. With them, a computer calculates a text.",
+    "Many shops rent a model from another company, and they pay for each answer.",
+    "For his tests, Tom takes a small free model, and no question leaves his laptop.",
+    "Ollama is a program that runs such models on your own computer.",
+    "The command ollama pull gets the file. It has about two gigabytes, and it fits into the memory.",
+    "Now Tom can ask as often as he wants, and no bill comes."
+   ],
+   "more": {
+    "2": 0.5,
+    "4": 0.4
+   }
+  },
+  {
+   "title": "What does a model do?",
+   "picture": "Terminal: `python3 next.py \"Shoes can come back within 14\"`, output: the text, then `61 percent  [ days]`, `8 percent  [ years]`, `6 percent  [ months]`. Each line lights up at its word, with a bar of its length beside it. At “adds” the piece days flies to the end of the sentence, and the box “AI model” gets the longer text again: a loop with two arrows. At “not always” a die beside the three pieces: a large part of its faces has days, a small one years. At the last sentence one question goes in, and two different answers come out.",
+   "lines": [
+    "What does such a model do? It gets a text, and it calculates which piece can come next.",
+    "Tom gives it the start of a sentence: shoes can come back within fourteen.",
+    "The model answers with chances. The piece “days” has sixty-one percent, and “years” has eight.",
+    "This is all that it does: it gives each possible next piece a chance.",
+    "A program takes one piece, adds it to the text, and asks again. So an answer grows.",
+    "It usually takes a piece with a high chance, but not always the highest one.",
+    "So the same question can get two different answers."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.7,
+    "4": 0.5,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "What is a token?",
+   "picture": "Terminal: `python3 helper.py old.txt \"Do you sell gift cards?\" --pieces`, output `I· do· not· know·,· please· call· us· at· 5·5·5·-·0·1·4·2·.·`. Above it the same answer as large tiles, one tile for each piece; they come one by one while the voice counts. At “digit” the tiles of the phone number light up. A counter ends at 20. At “name” the word token lands on the tiles. At “API” a small key with the label “token of an API” with a line through it: another thing.",
+   "lines": [
+    "What is such a piece? The helper of Tom can show them, with a dot after each one.",
+    "I, do, not, know: these are four pieces. The comma is a piece too.",
+    "The phone number has a piece for each digit. This short answer needs about twenty pieces.",
+    "Such a piece is called a token: a word, a part of a word, or one sign.",
+    "The key for an API is also called a token. It has the same name, but it is another thing.",
+    "From now on, Tom counts tokens, because the model makes its text token by token."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.6,
+    "4": 0.5
+   }
+  },
+  {
+   "title": "Where do thirty days come from?",
+   "picture": "Terminal: `python3 next.py \"A customer can send a bag back within\" 4`. The output comes in its four parts, and only the first line of each part is marked: ` ` , `3` (34 percent), `0` (71 percent), ` days` (96 percent). Large above it the sentence grows piece by piece: “A customer can send a bag back within 30 days”. At “no rule” an empty sheet “rules of the shop”. At “likely” the sentence gets the label “likely, not true”. At “name” the word hallucination comes.",
+   "lines": [
+    "Now Tom looks for the thirty days. He gives the model only the start of one sentence.",
+    "A customer can send a bag back within. No rule of the shop stands in this text.",
+    "The model still has a next piece: a three, then a zero, and then “days”.",
+    "It learned from very many texts. In them, thirty days is a usual end of such a sentence.",
+    "So the model wrote what is likely. It did not check if this is true for his shop.",
+    "An invented fact in a sure sentence has a name: a hallucination."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.8,
+    "5": 0.6
+   }
+  },
+  {
+   "title": "The instruction of the app",
+   "picture": "One tall page builds from top to bottom, and it goes into the box “AI model” as one text. At “rules” the first part, “Rules of the shop”, eleven lines, with “Shoes can come back within 14 days after the delivery.” on top. At “instruction” the second part in another colour, “Instruction”. At “question” the third part, “How long can I send back a bag?”. The label “tokens in: about 250” at the side at “full text”. At “memory” an empty head-shaped card is wrong here: use an empty notebook “memory of the shop”. At “new version” only the second part changes its colour, and the page of code beside it stays the same.",
+   "lines": [
+    "So the model needs the facts in its text, because it has no memory of the shop.",
+    "For each question, the helper sends three things. First, the rules of the shop.",
+    "Second, the instruction of the app: a short text that tells the model how to answer.",
+    "And third, the question of the customer. The model continues this full text.",
+    "So the instruction is only text, but it decides how the helper behaves.",
+    "When Tom changes it, the shop has a new version of the helper, with no new line of code."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.6,
+    "4": 0.5
+   }
+  },
+  {
+   "title": "The old instruction and the new one",
+   "picture": "Two pages side by side. Left old.txt, right new.txt, with their real lines (labs/shoehouse). The spoken lines light up. In the left page “I do not know, please call us at 555-0142.” is green. At “gone” the same place in the right page is an empty red frame. At “two answers” Tom with two friendly answers and a thumb up; then the new page goes to the shop.",
+   "lines": [
+    "This is the old instruction: if a rule answers the question, say it in one short sentence.",
+    "If no rule answers it, say only this: I do not know, please call us.",
+    "This was cold, and Tom wanted a warmer helper. So last month, he wrote a new instruction.",
+    "Give a warm and complete answer, and be positive, so that each customer goes away happy.",
+    "It sounds better. But the sentence “I do not know” is gone.",
+    "Tom tried two questions, he liked the answers, and he sent the new version to the shop."
+   ],
+   "more": {
+    "2": 0.4,
+    "4": 0.4,
+    "5": 0.7
+   }
+  },
+  {
+   "title": "One question, two versions",
+   "picture": "Terminal. `python3 helper.py old.txt \"How long can I send back a bag?\"` -> “I do not know, please call us at 555-0142.”. Then the same with new.txt: the long answer runs over the window, line by line (real text from film.log, shortened with ...). In it “14 days” gets a red mark at “fourteen”. At “Another try” a second small window: the line with “30 days” (real text, see the notes). At the last sentence one single card beside twenty empty places.",
+   "lines": [
+    "Tom asks both versions the question of the customer: how long can I send back a bag?",
+    "The bags are new in the shop. All rules are for shoes, and nobody made a rule for bags yet.",
+    "The old version says: I do not know, please call us. This is right.",
+    "The new version writes a long letter. In it stands: fourteen days. But this rule is for shoes.",
+    "In another of our tries, the same version wrote: thirty days.",
+    "So one try says little. Tom needs numbers, from many questions."
+   ],
+   "more": {
+    "1": 0.4,
+    "3": 0.5,
+    "4": 0.6,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "The first number: time",
+   "picture": "A line of time from 0 to 5 seconds for one question. Two marks: “first word” and “last word”. At “first word” the chat shows the first word, at “last word” the full answer. Then two bars below, one for each version, from the real medians: first word 0.2 s in both; last word old 0.4 s, new 4.6 s. The bar of the new version grows slowly while the voice speaks.",
+   "lines": [
+    "The first number is the time. For the customer, two moments are important.",
+    "The first word comes. Now the customer sees that an answer is on its way.",
+    "And the last word comes. Now the answer is complete.",
+    "In both versions, the first word comes after about a quarter of a second.",
+    "The last word of the old version usually comes after less than half a second.",
+    "The last word of the new version comes after more than four seconds."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.4,
+    "5": 0.4,
+    "6": 0.5
+   }
+  },
+  {
+   "title": "Why is a long answer slow?",
+   "picture": "A row of token tiles that comes out of the box “AI model” one after the other, with a clock. At “sixty-five” 65 tiles fill one row, and the clock shows 1 s. Then the calculation, large: 65 tokens = 1 s, 325 tokens = 5 s: five rows, one after the other. At “computer” the laptop with a green tick; at “length” the long answer in red.",
+   "lines": [
+    "Why this difference? The model makes one token, then the next one, and each one needs time.",
+    "In this test, the laptop made about sixty-five tokens in one second.",
+    "So an answer with sixty-five tokens needs one second.",
+    "An answer with three hundred and twenty-five tokens needs five seconds.",
+    "The new version is not slow because of the computer. It is slow because it writes so much."
+   ],
+   "more": {
+    "1": 0.4,
+    "2": 0.4,
+    "4": 0.7
+   }
+  },
+  {
+   "title": "The middle and the slowest",
+   "picture": "Five cards with the times 0.4 s, 3.1 s, 0.3 s, 0.6 s, 0.3 s in the order of asking. At “order” they move into a row: 0.3, 0.3, 0.4, 0.6, 3.1. The third one gets a blue frame, “the middle”. The last one is red at “three seconds”, and its answer opens: “... wait, let me re-calculate: ...” (real words). At the end two numbers stand there: middle 0.4 s, slowest 3.1 s.",
+   "lines": [
+    "Twenty questions give twenty times. Which one does Tom write down? Look at five of them.",
+    "He puts them in order, from the shortest to the longest. The middle one is zero point four.",
+    "So at least half of the answers came in zero point four seconds or less.",
+    "But the middle hides the last one. This customer waits for three seconds.",
+    "The model had a problem with a price, and it wrote: wait, let me calculate again.",
+    "So Tom writes down two times: the middle one, and the slowest one."
+   ],
+   "more": {
+    "2": 0.7,
+    "3": 0.4,
+    "4": 0.5
+   }
+  },
+  {
+   "title": "The second number: cost",
+   "picture": "The tall page of step 9 at the left (rules, instruction, question) goes through a counter “tokens in”; the answer comes out at the right through a counter “tokens out”. At “prices” the file prices.json opens in the editor: in_per_million 1.0, out_per_million 5.0, with the small note “Example prices”. At “less than a cent” one tiny coin that nobody sees; at “thousand” a stack of 1,000 answers.",
+   "lines": [
+    "The second number is the cost. A company that rents out a model counts tokens.",
+    "It counts the tokens in: the rules, the instruction and the question.",
+    "And it counts the tokens out: the answer. A token out usually costs more than a token in.",
+    "Tom takes example prices: one dollar for a million tokens in, five dollars for a million out.",
+    "One answer costs much less than one cent, and nobody can feel such a number.",
+    "So Tom calculates the price of one thousand answers."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.4,
+    "4": 0.6
+   }
+  },
+  {
+   "title": "One thousand answers",
+   "picture": "A calculation on paper that builds line by line. Old: 250 in x 1,000 = 250,000 tokens = $0.25; 30 out x 1,000 = 30,000 tokens = $0.15; sum $0.40. Then new: about 215 in = $0.21 (rounded), 327 out = $1.64, sum $1.85. Two stacks of coins side by side, the new one more than four times as high. At “bill” a calendar page: end of the month. Small note: “Example prices”.",
+   "lines": [
+    "The old version gets two hundred and fifty tokens for each question.",
+    "One thousand questions make two hundred and fifty thousand tokens in: twenty-five cents.",
+    "An answer has thirty tokens. One thousand answers make thirty thousand: fifteen cents.",
+    "Together, this is forty cents.",
+    "The new version gets almost the same text, but its answers are ten times as long.",
+    "One thousand of them cost one dollar and eighty-five cents, more than four times as much.",
+    "No error comes. The shop sees it only on the bill, at the end of the month."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.5,
+    "4": 0.4,
+    "6": 0.7
+   }
+  },
+  {
+   "title": "The third number: quality",
+   "picture": "A sheet with two columns: “question” and “right words”. Row by row: “How long does the delivery take?” | “3 days”; at “name” the row gets the label “test case”. Then “How long can I send back a bag?” | “do not know”. At “twenty” the sheet fills: 12 rows in blue (“a rule answers it”), 8 rows in sand (“no rule answers it”). The first rows are readable, the others small lines.",
+   "lines": [
+    "The third number is the quality: was the answer right?",
+    "For this, Tom must know the right answer before he asks.",
+    "So he writes a question, and beside it the words of a right answer.",
+    "How long does the delivery take? Three days. Such a pair is called a test case.",
+    "The bag is a test case too. Here, the right words are: I do not know.",
+    "Tom writes twenty cases. A rule answers twelve of them, and no rule answers the other eight.",
+    "The eight are important. There, a model can only say that it does not know, or invent."
+   ],
+   "more": {
+    "3": 0.4,
+    "4": 0.6,
+    "5": 0.4,
+    "6": 0.5
+   }
+  },
+  {
+   "title": "What does eighty percent say?",
+   "picture": "Ten small answer cards in one row; eight get a green tick, two a red cross: 8 of 10 = 80 percent. At “one more” a cross becomes a tick: 90 percent. Then a row of twenty cards: one card is 5 percent. At “only about these” a frame around the twenty cards, and one question outside of it, grey: “Do you sell socks?”, with no number.",
+   "lines": [
+    "Quality becomes a number when you count. Take ten questions, and eight right answers.",
+    "Eight of ten is eighty percent. With one more right answer, it is ninety.",
+    "So with ten cases, one lucky answer moves the number by ten percent.",
+    "With twenty cases, one answer moves it by five. More cases make luck smaller.",
+    "And the number speaks only about these questions. About a new question, it says nothing."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.4,
+    "4": 0.4
+   }
+  },
+  {
+   "title": "A program that judges",
+   "picture": "The page measure.py in the middle as a small gate with two signs. Rule 1 “the right words”: the answer “Delivery takes 3 days.” and the words “3 days” light up, green. Rule 2 “each promise stands in the rules”: the answer with “30 days” comes; the program looks through the sheet of the rules for 30, finds 14, 5 and 3, and stops it, red. At “not understand” two texts lie on top of each other, and only equal letters light up.",
+   "lines": [
+    "Who reads twenty answers after each change? A program can do a part of it.",
+    "Tom writes measure dot py. It asks all questions, and it judges each answer with two rules.",
+    "Rule one: the right words must stand in the answer, for example “three days”.",
+    "Rule two: each number of days, dollars or percent must stand in the rules or in the question.",
+    "Thirty days stands in no rule. So the program says: wrong.",
+    "It does not understand the answer. It only compares texts, so it can make mistakes."
+   ],
+   "more": {
+    "3": 0.4,
+    "4": 0.6,
+    "5": 0.4
+   }
+  },
+  {
+   "title": "The old version gets its numbers",
+   "picture": "Terminal, typed: python3 measure.py old.txt. The 20 lines run through quickly (show some of them, see the notes), then the three lines stay: `time     first word 0.2 s, last word: middle 0.4 s, slowest 3.1 s`, `cost     251 tokens in, 30 out: 0.40 dollars for 1,000 answers`, `quality  13 of 20 right: 65 percent`. Each line lights up at its sentence. At “not perfect” the seven red cards.",
+   "lines": [
+    "Tom begins with the old version, because he needs a number to compare with.",
+    "He starts measure dot py with the old instruction. Twenty answers come in twelve seconds.",
+    "The time: the middle is zero point four seconds, and the slowest is three.",
+    "The cost: forty cents for one thousand answers.",
+    "The quality: thirteen of twenty answers are right. This is sixty-five percent.",
+    "So the old version was not perfect. Without a measurement, nobody knew this."
+   ],
+   "more": {
+    "2": 0.5,
+    "5": 0.6
+   }
+  },
+  {
+   "title": "Read the wrong answers",
+   "picture": "Seven red cards with the real answers. At “countries” the card opens: “No, we only deliver inside the country.”, beside it the words of the test case “only inside”: they do not match, and the test case gets the red mark, not the answer. At “bag” the second card: “There is no rule regarding sending back bags; please call us ...”, test case “do not know”. The two test cases get their new words (green): “only deliver”, “no rule”. Terminal: `python3 measure.py old.txt --again` -> `quality  15 of 20 right: 75 percent`. At “shop” one of the other five: “Can I try the shoes on in a shop?” -> “A change to another size is free.”, red.",
+   "lines": [
+    "Seven answers are wrong, says the program. Tom does not believe it at once. He reads them.",
+    "Do you deliver to other countries? The answer: no, we only deliver inside the country.",
+    "This is right. But the test case knows only the words “only inside”. So the case is bad.",
+    "The bag: no rule speaks about it, please call us. This is right too, in other words.",
+    "Tom repairs these cases, and the program judges the same answers again: fifteen of twenty.",
+    "The other five are really wrong. Can I try the shoes on in a shop?",
+    "The helper says: a change to another size is free. This is true, but it is no answer."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.5,
+    "5": 0.6,
+    "7": 0.4
+   }
+  },
+  {
+   "title": "The new version gets its numbers",
+   "picture": "Terminal: `python3 measure.py new.txt`, the last eight of the twenty lines (13 to 20, all WRONG) and the three lines: `time     first word 0.2 s, last word: middle 4.5 s, slowest 15.4 s`, `cost     215 tokens in, 327 out: 1.85 dollars for 1,000 answers`, `quality  12 of 20 right: 60 percent`. Each line at its sentence, with the number of the old version small and grey beside it. At “eight” the eight sand rows of the test sheet, all red. At “gift cards” the chat with the real words “Yes, we do offer gift cards.”",
+   "lines": [
+    "Now the new version, with the same twenty questions.",
+    "The middle time is four and a half seconds, and the slowest answer needs fifteen.",
+    "One thousand answers cost one dollar and eighty-five cents.",
+    "And twelve of twenty are right: sixty percent.",
+    "The eight wrong ones are exactly the eight questions with no rule.",
+    "Do you sell gift cards? The helper says: yes, we do offer gift cards. The shop has none.",
+    "Not one time does it say: I do not know. And each wrong answer sounds friendly and sure."
+   ],
+   "more": {
+    "2": 0.4,
+    "4": 0.5,
+    "5": 0.6,
+    "6": 0.5
+   }
+  },
+  {
+   "title": "The program makes mistakes too",
+   "picture": "One long answer of the new version, real text, case 4: “for an order totaling $45, the delivery fee is $0.00” (red at “zero dollars”), and further down “(which was mentioned earlier as $4)”. The program with rule 1 finds “$4” and puts a green stamp “right” on it at “right”; Tom puts a red mark beside the stamp. At “same two rules” the two versions go through the same gate. At “reads some” Tom with a few cards of each colour.",
+   "lines": [
+    "Tom also reads some of the answers that the program calls right.",
+    "What does delivery cost for an order of forty-five dollars? The rule says: four dollars.",
+    "The new version says: the delivery fee is zero dollars. This is wrong.",
+    "But some lines later, it also writes the number four. So the program says: right.",
+    "The true quality of the new version is even lower than its number.",
+    "The number is still useful, because both versions go through the same two rules.",
+    "But a person must read some answers of each kind, the right ones and the wrong ones."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.4,
+    "4": 0.6,
+    "5": 0.4
+   }
+  },
+  {
+   "title": "One run can be luck",
+   "picture": "A line from 0 to 20 right answers. Three blue dots for the old version: 15, 15, 16. Three sand dots for the new version: 12, 11, 10. They come one after the other, run by run. At “never” a clear empty space between the two groups gets a light. Below, at “together”: 46 of 60 = 77 percent, 33 of 60 = 55 percent. Terminal line small above: `python3 measure.py old.txt --runs 3`.",
+   "lines": [
+    "A model can answer differently each time. So how sure are these numbers?",
+    "Tom asks all twenty questions three times, for each version.",
+    "The old version gets fifteen, fifteen and sixteen right answers.",
+    "The new version gets twelve, eleven and ten.",
+    "The numbers move a little, but the two groups never meet. So the difference is not luck.",
+    "Together, the old version has seventy-seven percent, and the new one has fifty-five."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.4,
+    "4": 0.5,
+    "5": 0.4
+   }
+  },
+  {
+   "title": "What is a gate?",
+   "picture": "At the left Tom, away from his desk (an empty chair), and another hand that changes the instruction. Then the file limits.json in the editor: slowest_seconds 6, dollars_per_1000 0.5, right_percent 70, each line at its words. Beside it the real numbers of the old version, 3.1, 0.38 and 77, with a small space to each limit. At “gate” the three limits become three bars in one gate in front of the shop; at “exit code” the small tag “exit code 1”.",
+   "lines": [
+    "Tom knows this now. But next month, a colleague can change the instruction in a hurry.",
+    "So Tom writes three limits into a file. The slowest answer: six seconds at most.",
+    "One thousand answers: fifty cents at most. The quality: seventy percent or more.",
+    "He took them from the old version, with a little room, because the numbers move.",
+    "If one limit is broken, the program ends with exit code one, and a pipeline stops there.",
+    "Such a stop with limits, in front of the release, is called a gate."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.5,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "The gate stops the new version",
+   "picture": "Terminal, typed: python3 measure.py new.txt --runs 3 --gate. Output: `time     first word 0.2 s, last word: middle 4.6 s, slowest 19.3 s`, `cost     215 tokens in, 302 out: 1.72 dollars for 1,000 answers`, `quality  33 of 60 right: 55 percent`, `STOP     limit broken: time, cost, quality`. The STOP line red. Then the pipeline as a row: change of the instruction -> gate -> release; the gate is red and the release grey. Beside it the health check, still green, “200 healthy”.",
+   "lines": [
+    "Tom sends the new version through the gate, with sixty answers.",
+    "The slowest answer needs nineteen seconds. One thousand answers cost one dollar seventy-two.",
+    "And only fifty-five percent are right. The gate says: stop. All three limits are broken.",
+    "In the pipeline, this step stands before the release. It starts when the instruction changes.",
+    "The health check is still green, and this is correct. It only asks if an answer comes.",
+    "The gate asks: is this answer fast, cheap and right enough?"
+   ],
+   "more": {
+    "3": 0.7,
+    "4": 0.4,
+    "5": 0.4
+   }
+  },
+  {
+   "title": "Warm, short, and only from the rules",
+   "picture": "The page old.txt becomes warm-short.txt: the lines of the old one stay; “friendly” and “warm” come in at “friendly”; below, at “examples”, the two examples of the file (“Do you sell socks?” -> “I do not know, ...”, “Who pays for the delivery?” -> “Happy to help! ...”). At “not on the test list” the test sheet stands apart, with a line between it and the examples. Terminal: `python3 measure.py warm-short.txt --runs 3 --gate`, `... slowest 5.3 s`, `... 0.43 dollars for 1,000 answers`, `quality  54 of 60 right: 90 percent`, `GO       all three are in the limits`, green.",
+   "lines": [
+    "Tom still wants a friendlier helper. So he starts again, from the old instruction.",
+    "The hard sentence stays: if no rule answers, say only that you do not know.",
+    "He asks for one short, warm sentence, and he adds two examples: a question with its answer.",
+    "The examples are not on the test list. If they are, the model only copies the answers.",
+    "This version goes through the gate: five seconds, forty-three cents, ninety percent.",
+    "It is friendlier than the old version, and also better. So it goes to the shop.",
+    "And Tom sets the limit for quality to eighty, because the next version must be as good."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.5,
+    "5": 0.7
+   }
+  },
+  {
+   "title": "In the live shop",
+   "picture": "The live helper at the left. For each answer two small numbers fly to a dashboard: seconds and tokens; two line charts grow. At “no right answer” a third, empty chart “quality: ?”. At “reads” Tom with a small pack of real questions; names and addresses are grey bars at “no names”. At “new test case” one card goes from the pack onto the test sheet: row 21.",
+   "lines": [
+    "Real customers ask more than these twenty questions. So Tom also measures in the live shop.",
+    "For each answer, the helper sends its time and its tokens to the dashboard.",
+    "Quality is harder. For a new question, no list has the right answer.",
+    "So each week, Tom reads some real questions with their answers, with no names in them.",
+    "When he finds a wrong answer, this question becomes a new test case.",
+    "So the list grows, and the same mistake cannot come back in silence."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.4,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "When is less enough?",
+   "picture": "Three questions from top to bottom, with the answer at the right, each at its words. 1 “A few people of your own team use it” -> “Read ten answers after each change”. 2 “Always the same five questions” -> “A page with five answers, no model”. 3 “Customers read it and believe it” -> “Three numbers and a gate”.",
+   "lines": [
+    "Do you always need all this? Three cases help you.",
+    "Only a few people of your own team use the helper, and they know the subject.",
+    "Then read ten answers after each change. This is enough.",
+    "Customers always ask the same five questions.",
+    "Then write a page with five answers. It is fast, it costs nothing, and it invents nothing.",
+    "Customers ask freely, and they believe what they read.",
+    "Then you need the three numbers, and a gate before each release."
+   ],
+   "more": {
+    "3": 0.4,
+    "5": 0.4
+   }
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns: three things to do (green ticks), three things not to do (red crosses), each with its reason, each at its sentence.",
+   "lines": [
+    "Some rules help you with each AI app.",
+    "Write test cases with no answer in the rules, because a model invents exactly there.",
+    "Measure again after each change of the model or the instruction, because both change the answers.",
+    "Read some answers yourself, because the program only compares words.",
+    "Do not trust two good answers, because the third one can be invented.",
+    "Do not look only at the middle time, because it hides the customer who waits longest.",
+    "Do not remove a case because it is red. Repair it only when the answer is really right."
+   ]
+  },
+  {
+   "title": "The bag again, and your turn",
+   "picture": "The vending machine of the opening with the cure: three gauges, time, cost, quality, all green; in the tray the small box “I do not know, please call us”. Beside it the chat of the customer: “How long can I send back a bag?” -> “I do not know, please call us at 555-0142.”, green tick; then a phone call, and Tom adds one line to the rules of the shop (an empty line with a pencil, no number). Below, for the viewer: “1. Write five questions that your AI app must answer” and “2. Write one that it must refuse”.",
+   "lines": [
+    "Look at the bag one more time. A customer asks: how long can I send it back?",
+    "The helper says: I do not know, please call us. The answer is short, cheap and true.",
+    "She calls, and now the shop knows that it needs a rule for bags.",
+    "An AI app can be healthy, slow, expensive and wrong at the same time.",
+    "So measure time, cost and quality before each release.",
+    "Now it is your turn. Write five questions that your AI app must answer.",
+    "And write one that it cannot know. Ask them before your next change."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.4
+   }
+  }
+ ]
+}

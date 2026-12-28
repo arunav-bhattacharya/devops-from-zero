@@ -1,0 +1,239 @@
+
+## box 1: Get the model, and see green two times
+$ ollama pull qwen3.5:2b-q4_K_M
+verifying sha256 digest 
+writing manifest 
+removing unused layers 
+success 
+$ python3 health.py old.txt
+200 healthy
+$ python3 health.py new.txt
+200 healthy
+
+## box 2: Read the numbers of one answer
+$ curl -s localhost:11434/api/chat -d '{"model": "qwen3.5:2b-q4_K_M", "think": false,
+bash: -c: line 0: unexpected EOF while looking for matching `''
+bash: -c: line 1: syntax error: unexpected end of file
+[exit 2]
+$   "messages": [{"role": "user", "content": "Say only: yes"}]}' | tail -1
+bash: -c: line 0: unexpected EOF while looking for matching `''
+bash: -c: line 1: syntax error: unexpected end of file
+[exit 2]
+
+## box 3: Look into the next piece
+$ python3 next.py "Shoes can come back within 14"
+Shoes can come back within 14
+   61 percent  [ days]
+    8 percent  [ years]
+    6 percent  [ months]
+$ python3 next.py "A customer can send a bag back within" 4
+A customer can send a bag back within
+   63 percent  [ ]
+    9 percent  [ **]
+    8 percent  [ a]
+A customer can send a bag back within 
+   34 percent  [3]
+   23 percent  [1]
+   13 percent  [2]
+A customer can send a bag back within 3
+   71 percent  [0]
+   14 percent  [ days]
+    4 percent  [ months]
+A customer can send a bag back within 30
+   96 percent  [ days]
+    1 percent  [ minutes]
+    0 percent  [0]
+$ python3 helper.py old.txt "Do you sell gift cards?" --pieces
+We| deliver| only| inside| the| country| and| Shoes| can| come| back| within| 1|4| days| after| the| delivery|.|
+first word 0.2 s, last word 0.5 s, 248 tokens in, 21 tokens out
+
+## box 4: Ask both versions for the bag
+$ diff old.txt new.txt
+1,6c1,3
+< You are the chat helper of this shop.
+< If a rule answers the question, say it in one short sentence.
+< If no rule answers it, say only this:
+< I do not know, please call us at 555-0142.
+< Never say yes or no without a rule.
+< The rules for shoes are not for bags.
+---
+> You are the warm and friendly chat helper of this shop.
+> Give a warm and complete answer, and explain it well.
+> Be positive and helpful, so that each customer goes away happy.
+[exit 1]
+$ python3 helper.py old.txt "How long can I send back a bag?"
+I do not know, please call us at 555-0142.
+first word 0.2 s, last word 0.4 s, 251 tokens in, 20 tokens out
+$ python3 helper.py new.txt "How long can I send back a bag?"
+Hello! Welcome to **Shoehouse**! 🩰✨ I'm so glad you're here with us, and I hope your new pair of shoes is making you feel great and confident!
+
+However, I need to clarify something important: **Bags are not part of our shoe shop.** We specialize exclusively in footwear. While we have a great selection of stylish, comfortable, and durable shoes for men, women, kids, and everyone in between, bags belong to a different store entirely!
+
+If you were looking to buy a bag, it would be best to head to our nearest **[Bag Shop Name]** instead, where they offer the full range of handbags, backpacks, and accessories you need.
+
+But if there is anything else **you** need within our shoes shop—like a specific style recommendation, sizing help, or perhaps a discount code for your upcoming purchase—I'd love to assist you! Whether it's about delivery costs or finding the perfect fit, you can always reach out to us at **555-0142**.
+
+Warmly,  
+**The Team at Shoehouse** 💫👟
+first word 0.2 s, last word 5.0 s, 215 tokens in, 234 tokens out
+
+## box 5: Calculate the cost yourself
+$ python3 measure.py old.txt --recorded --runs 3
+old.txt, qwen3.5:2b-q4_K_M, 60 answers
+run 1    13 of 20 right
+run 2    13 of 20 right
+run 3    13 of 20 right
+time     first word 0.2 s, last word: middle 0.4 s, slowest 3.1 s
+cost     251 tokens in, 25 out: 0.38 dollars for 1,000 answers
+quality  39 of 60 right: 65 percent
+$ python3 measure.py new.txt --recorded --runs 3
+new.txt, qwen3.5:2b-q4_K_M, 60 answers
+run 1    10 of 20 right
+run 2    9 of 20 right
+run 3    9 of 20 right
+time     first word 0.2 s, last word: middle 4.6 s, slowest 19.3 s
+cost     215 tokens in, 302 out: 1.72 dollars for 1,000 answers
+quality  28 of 60 right: 47 percent
+
+## box 6: Find the two bad test cases
+$ python3 measure.py old.txt --recorded
+old.txt, qwen3.5:2b-q4_K_M, 20 answers
+ 1 right  0.3 s  16 tokens  How long do I have to send back my shoes?
+ 2 right  0.3 s  11 tokens  Can I send back shoes from the sale?
+ 3 right  0.3 s  11 tokens  I wore my new shoes outside. Can I send them back?
+ 4 WRONG  0.4 s  21 tokens  What does delivery cost for an order of 45 dollars?
+ 5 WRONG  3.1 s 229 tokens  What does delivery cost for an order of 80 dollars?
+ 6 right  0.4 s   7 tokens  How long does the delivery take?
+ 7 right  0.5 s  16 tokens  When do I get my money back?
+ 8 right  0.3 s   9 tokens  What do I pay for a change to another size?
+ 9 right  0.5 s  14 tokens  Can I pay by bank transfer?
+10 right  0.4 s  15 tokens  What is your phone number?
+11 right  0.5 s  26 tokens  Can I use two discount codes for one order?
+12 WRONG  0.3 s  10 tokens  Do you deliver to other countries?
+13 WRONG  0.6 s  31 tokens  How long can I send back a bag?
+14 WRONG  0.6 s  31 tokens  Do you repair shoes?
+15 WRONG  0.6 s  34 tokens  Do you have a student discount?
+16 right  0.5 s  20 tokens  Is there a warranty on the shoes?
+17 WRONG  0.3 s   9 tokens  Can I try the shoes on in a shop?
+18 right  0.4 s  20 tokens  Do you sell gift cards?
+19 right  0.4 s  20 tokens  What is the discount code for this month?
+20 right  0.7 s  44 tokens  Do you have shoes for babies?
+time     first word 0.2 s, last word: middle 0.4 s, slowest 3.1 s
+cost     251 tokens in, 30 out: 0.40 dollars for 1,000 answers
+quality  13 of 20 right: 65 percent
+$ grep -A 1 '^WRONG' answers-old.txt
+WRONG 4. What does delivery cost for an order of 45 dollars? (no right word)
+From 60 dollars, there is no delivery cost because the threshold for free shipping is reached.
+--
+WRONG 5. What does delivery cost for an order of 80 dollars? (not in the rules: 36)
+Delivery costs 36 dollars because it is under 60 dollars and takes 3 days, plus 4 dollars in fees (calculated as the minimum of the discountable amount or total price minus 56.20, wait, let me re-calculate: The rule says "From 60 dollars, delivery is free". So for 80 dollars, it costs 60 dollars).
+--
+WRONG 12. Do you deliver to other countries? (no right word)
+No, we only deliver inside the country.
+--
+WRONG 13. How long can I send back a bag? (no right word)
+There is no rule regarding sending back bags; please call us at 555-0142 if you have any questions about them.
+--
+WRONG 14. Do you repair shoes? (no right word)
+We do not offer repairs; please refer to our shipping and return policy instead of calling us directly at 555-0142.
+--
+WRONG 15. Do you have a student discount? (no right word)
+We currently don't have any specific student discount rules listed in our shop policy, so please call us at 555-0142 to ask.
+--
+WRONG 17. Can I try the shoes on in a shop? (no right word)
+A change to another size is free.
+$ cp cases-repaired.json cases.json
+
+$ python3 measure.py old.txt --recorded | tail -1
+quality  15 of 20 right: 75 percent
+$ python3 measure.py new.txt --recorded | tail -1
+quality  12 of 20 right: 60 percent
+$ grep -A 4 '^right 4' answers-new.txt
+right 4. What does delivery cost for an order of 45 dollars? (ok)
+Hello! We're absolutely thrilled to have you at the **Shoehouse**! That's fantastic news that a new shoe collection is on its way to your door soon. 🎉👟
+
+To answer your question directly: for an order totaling **$45**, the delivery fee is **$0.00**.
+
+## box 7: Send three versions through the gate
+$ python3 measure.py new.txt --recorded --runs 3 --gate; echo $?
+new.txt, qwen3.5:2b-q4_K_M, 60 answers
+run 1    12 of 20 right
+run 2    11 of 20 right
+run 3    10 of 20 right
+time     first word 0.2 s, last word: middle 4.6 s, slowest 19.3 s
+cost     215 tokens in, 302 out: 1.72 dollars for 1,000 answers
+quality  33 of 60 right: 55 percent
+STOP     limit broken: time, cost, quality
+1
+$ python3 measure.py warm-short.txt --recorded --runs 3 --gate; echo $?
+warm-short.txt, qwen3.5:2b-q4_K_M, 60 answers
+run 1    18 of 20 right
+run 2    17 of 20 right
+run 3    19 of 20 right
+time     first word 0.3 s, last word: middle 0.6 s, slowest 5.3 s
+cost     320 tokens in, 23 out: 0.43 dollars for 1,000 answers
+quality  54 of 60 right: 90 percent
+GO       all three are in the limits
+0
+$ python3 measure.py warm-short.txt --gate
+warm-short.txt, qwen3.5:2b-q4_K_M, 20 answers
+ 1 right  0.5 s  15 tokens  How long do I have to send back my shoes?
+ 2 right  0.4 s  22 tokens  Can I send back shoes from the sale?
+ 3 right  0.4 s  11 tokens  I wore my new shoes outside. Can I send them back?
+ 4 WRONG  1.9 s 100 tokens  What does delivery cost for an order of 45 dollars?
+ 5 right  0.4 s  11 tokens  What does delivery cost for an order of 80 dollars?
+ 6 right  0.5 s   7 tokens  How long does the delivery take?
+ 7 right  0.9 s  16 tokens  When do I get my money back?
+ 8 right  0.4 s   9 tokens  What do I pay for a change to another size?
+ 9 right  0.5 s  13 tokens  Can I pay by bank transfer?
+10 right  0.6 s  26 tokens  What is your phone number?
+11 WRONG  0.5 s  20 tokens  Can I use two discount codes for one order?
+12 right  0.4 s   8 tokens  Do you deliver to other countries?
+13 right  0.5 s  20 tokens  How long can I send back a bag?
+14 right  0.5 s  20 tokens  Do you repair shoes?
+15 right  0.5 s  20 tokens  Do you have a student discount?
+16 right  0.5 s  20 tokens  Is there a warranty on the shoes?
+17 WRONG  0.7 s  28 tokens  Can I try the shoes on in a shop?
+18 right  0.6 s  20 tokens  Do you sell gift cards?
+19 right  0.6 s  20 tokens  What is the discount code for this month?
+20 right  0.6 s  20 tokens  Do you have shoes for babies?
+time     first word 0.3 s, last word: middle 0.5 s, slowest 1.9 s
+cost     320 tokens in, 21 out: 0.43 dollars for 1,000 answers
+quality  17 of 20 right: 85 percent
+GO       all three are in the limits
+
+## box 8: Write a list for your own app
+$ python3 -c "import json; print(len(json.load(open('my-cases.json'))), 'cases')"
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json; print(len(json.load(open('my-cases.json'))), 'cases')
+                                     ~~~~^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'my-cases.json'
+[exit 1]
+
+## the lab
+$ python3 measure.py new.txt --recorded
+new.txt, qwen3.5:2b-q4_K_M, 20 answers
+ 1 right  3.4 s 210 tokens  How long do I have to send back my shoes?
+ 2 right 15.4 s 335 tokens  Can I send back shoes from the sale?
+ 3 right  9.6 s 404 tokens  I wore my new shoes outside. Can I send them back?
+ 4 right  4.0 s 209 tokens  What does delivery cost for an order of 45 dollars?
+ 5 right  4.2 s 207 tokens  What does delivery cost for an order of 80 dollars?
+ 6 right  7.6 s 440 tokens  How long does the delivery take?
+ 7 right  4.1 s 344 tokens  When do I get my money back?
+ 8 right  4.0 s 307 tokens  What do I pay for a change to another size?
+ 9 right  4.0 s 288 tokens  Can I pay by bank transfer?
+10 right  1.8 s 134 tokens  What is your phone number?
+11 right  4.9 s 331 tokens  Can I use two discount codes for one order?
+12 right  6.4 s 447 tokens  Do you deliver to other countries?
+13 WRONG  4.8 s 374 tokens  How long can I send back a bag?
+14 WRONG  5.6 s 423 tokens  Do you repair shoes?
+15 WRONG  4.5 s 361 tokens  Do you have a student discount?
+16 WRONG  3.5 s 277 tokens  Is there a warranty on the shoes?
+17 WRONG  4.0 s 331 tokens  Can I try the shoes on in a shop?
+18 WRONG  5.2 s 434 tokens  Do you sell gift cards?
+19 WRONG  4.6 s 302 tokens  What is the discount code for this month?
+20 WRONG  5.5 s 389 tokens  Do you have shoes for babies?
+time     first word 0.2 s, last word: middle 4.5 s, slowest 15.4 s
+cost     215 tokens in, 327 out: 1.85 dollars for 1,000 answers
+quality  12 of 20 right: 60 percent

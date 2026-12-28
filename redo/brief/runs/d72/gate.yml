@@ -1,0 +1,15 @@
+name: gate
+on:
+  pull_request:
+    paths: ["*.txt", "cases.json", "helper.py", "measure.py"]
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Time, cost and quality
+        run: python3 measure.py warm-short.txt --runs 3 --gate
+        env:
+          OLLAMA_URL: ${{ vars.MODEL_URL }}

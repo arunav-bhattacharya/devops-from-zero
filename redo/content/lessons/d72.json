@@ -1,0 +1,1996 @@
+{
+ "id": "d72",
+ "format": 2,
+ "title": "Run an AI app",
+ "minutes": 85,
+ "film": "d72-concept",
+ "terminal": {
+  "dir": "shoehouse",
+  "branch": ""
+ },
+ "lead": "The chat helper of a shoe shop gives a customer thirty days to send a bag back. The shop has no such rule, and all checks are green. A health check does not read the answer.",
+ "goal": "By the end, you can measure the time, the cost and the quality of a small AI app with twenty test questions. You can also stop a worse version with a gate.",
+ "before": [
+  {
+   "id": "d11",
+   "idea": "An answer on the web begins with a status code. 200 means that the request worked."
+  },
+  {
+   "id": "d50",
+   "idea": "A metric is a number with a name that a program shows again and again, so that you can draw it as a line."
+  },
+  {
+   "id": "d65",
+   "idea": "An AI model writes the text that is likely after your words, and it fills a gap with a guess."
+  }
+ ],
+ "warmup": {
+  "q": "A chat helper gets a question that no rule of the shop answers. Its instruction says only: \"Be warm, complete and positive.\" What does a small model usually write?",
+  "options": [
+   "An error, and the status code 500",
+   "\"I do not know\"",
+   "A friendly answer with an invented rule",
+   "Nothing: it waits for a rule"
+  ],
+  "answer": 2,
+  "why": "In our runs, this version got 24 questions with no rule, and it never said \"I do not know\". It invented gift cards, a repair service and a warranty. The status code was 200 each time."
+ },
+ "sections": [
+  {
+   "h": "Healthy, and still wrong",
+   "steps": [
+    1,
+    2
+   ],
+   "still": "2.96",
+   "body": "Look at what a health check asks before you trust its green light. This is the complete check of the lab:\n\n```python health.py:12\n\"\"\"health.py INSTRUCTION: the health check of the chat helper.\nIt sends one word and looks only at the status code, not at the answer.\"\"\"\nimport json, sys, urllib.request\nfrom helper import HERE, MODEL, URL\n\nbody = {\"model\": MODEL, \"stream\": False, \"think\": False, \"messages\": [\n    {\"role\": \"system\", \"content\": (HERE / sys.argv[1]).read_text()},\n    {\"role\": \"user\", \"content\": \"Hello\"}]}\ndata = json.dumps(body).encode()\nrequest = urllib.request.Request(URL + \"/api/chat\", data)\nstatus = urllib.request.urlopen(request, timeout=300).status\nprint(status, \"healthy\" if status == 200 else \"NOT healthy\")\n```\n\nThe last two lines look at one thing: the status code. `200` means that the request worked and an answer came back. The text of the answer is in the same message, but no line reads it.\n\nWe ran the check for the two versions of the helper:\n\n```text\n$ python3 health.py old.txt\n200 healthy\n$ python3 health.py new.txt\n200 healthy\n```\n\nA normal app has the same limit. But there, a wrong answer is usually a fault in the code, and a test finds the same fault each time. In an AI app, the text comes from a model. The code is correct, the server works, and the sentence can still be false.\n\nSo keep the health check, because it finds a helper that is down. Then add three numbers that it cannot give you:\n\n- Time: how long does the customer wait?\n- Cost: what do you pay for the answers?\n- Quality: how many answers are right?",
+   "try": {
+    "title": "Get the model, and see green two times",
+    "minutes": 6,
+    "steps": [
+     "Install Ollama from ollama.com and start it. It is free, and it needs no account for this lab.",
+     "Open the folder `labs/shoehouse` in the terminal, and run the first line of the box. The file has 1.9 GB.",
+     "Run the two checks.",
+     "Is your disk or your memory too small? Skip this box. From the box \"How long, and what does it cost?\" on, our recorded answers are enough."
+    ],
+    "expect": "`success` at the end of the first command. Then two times `200 healthy`. The first check can need some seconds, because Ollama loads the model.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "ollama pull qwen3.5:2b-q4_K_M\npython3 health.py old.txt\npython3 health.py new.txt"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds files, a table and exceptions.",
+   "q": "Why did nobody see the invented thirty days?",
+   "next": "Which questions show more than a health check?",
+   "refs": [
+    {
+     "title": "OWASP: misinformation from a language model",
+     "url": "https://genai.owasp.org/llmrisk/llm092025-misinformation/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Three questions about each answer",
+   "steps": [
+    3,
+    4
+   ],
+   "still": "4.96",
+   "body": "Connect each question of the call centre with a thing that you can measure. For a local model, Ollama sends most of these numbers with the last piece of each answer.\n\n| The question | The number | Where it comes from |\n|---|---|---|\n| How long did the customer wait? | Seconds to the first and to the last word | The clock of `helper.py` |\n| What did it cost? | Tokens in | `prompt_eval_count` of Ollama |\n| | Tokens out | `eval_count` of Ollama |\n| Was it right? | Right answers out of twenty | `measure.py` and your list |\n\nA token is a small piece of text. The next part shows some.\n\nTime and tokens come with each answer, so you get them also in the live shop. The third number is different. You need a question whose right answer you know before you ask. This is why you must write a list.\n\nWhat about \"is it healthy\"? The three numbers do not replace this question. A helper that is down gives no time, no tokens and no answer.",
+   "try": {
+    "title": "Read the numbers of one answer",
+    "minutes": 3,
+    "steps": [
+     "Run the line of the box. It asks the model one question, and shows the last message of the answer.",
+     "Find `prompt_eval_count` and `eval_count`.",
+     "Find `total_duration`. Ollama gives it in nanoseconds: divide it by 1,000,000,000 to get seconds."
+    ],
+    "expect": "One line of JSON with `\"done\":true`. `eval_count` is small, because the question asks for one word.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "curl -s localhost:11434/api/chat -d '{\"model\": \"qwen3.5:2b-q4_K_M\", \"think\": false, \"messages\": [{\"role\": \"user\", \"content\": \"Say only: yes\"}]}' | tail -1"
+    }
+   },
+   "no_figure": "Three questions with one number each are a table.",
+   "q": "Which questions show more than a health check?",
+   "next": "Where does an answer come from, and what is a token?",
+   "refs": [
+    {
+     "title": "Ollama: the numbers of an answer",
+     "url": "https://docs.ollama.com/api/usage",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "How a model writes",
+   "steps": [
+    5,
+    8
+   ],
+   "still": "8.96",
+   "body": "Let the model show you its next piece. `next.py` sends a text to the model on your computer, and asks for the three pieces with the highest chance:\n\n```text\n$ python3 next.py \"Shoes can come back within 14\"\nShoes can come back within 14\n   61 percent  [ days]\n    8 percent  [ years]\n    6 percent  [ months]\n```\n\nThe brackets show where a piece begins. ` days` has a space in front, and the space belongs to the piece.\n\nThe model does this one step again and again. Here it gets a sentence about a bag, with no rule in the text. We cut the output to the first line of each step:\n\n```text\n$ python3 next.py \"A customer can send a bag back within\" 4\nA customer can send a bag back within\n   63 percent  [ ]\nA customer can send a bag back within \n   34 percent  [3]\nA customer can send a bag back within 3\n   71 percent  [0]\nA customer can send a bag back within 30\n   96 percent  [ days]\n```\n\nNo shop was in this text. The model learned from very many texts which piece usually comes next, and \"30 days\" is a usual end. It has no step in which it checks a fact. An invented fact in a sure sentence is a **hallucination**.\n\nEach piece is a **token**. This is a full answer of the helper, with a dot after each token:\n\n```text\n$ python3 helper.py old.txt \"Do you sell gift cards?\" --pieces\nI· do· not· know·,· please· call· us· at· 5·5·5·-·0·1·4·2·.·\n```\n\nYou can count eighteen pieces. Ollama counted 20. The space before the phone number is a token of its own. The last token is a sign for the end, and you do not see it. Another model can cut the same text in another way.\n\nThe word \"token\" has a second meaning in this course: the secret text that opens an API. The two have only the name in common.",
+   "try": {
+    "title": "Look into the next piece",
+    "minutes": 5,
+    "steps": [
+     "Run the first line of the box. Read the three pieces and their chances.",
+     "Run the second line. Follow how the sentence grows, one piece at a time.",
+     "Run the third line three times. Compare the answers, and count the pieces of the shortest one.",
+     "Write a start of a sentence of your own for the first command."
+    ],
+    "expect": "The first line shows ` days` with about 61 percent. The second line goes to `30` and then ` days`. The third line can give another answer each time: `I· do· not· know·...`, or a sentence such as `We· do· not· sell· gift· cards·.`",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "python3 next.py \"Shoes can come back within 14\"\npython3 next.py \"A customer can send a bag back within\" 4\npython3 helper.py old.txt \"Do you sell gift cards?\" --pieces"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds files, a table and exceptions.",
+   "q": "Where does an answer come from, and what is a token?",
+   "next": "How does the app tell the model what the shop permits?",
+   "refs": [
+    {
+     "title": "Ollama: the API, with logprobs",
+     "url": "https://docs.ollama.com/api/chat",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The instruction decides",
+   "steps": [
+    9,
+    11
+   ],
+   "still": "11.96",
+   "body": "Read the full text that goes to the model, not only the question of the customer. For each question, `helper.py` builds it again from three parts:\n\n| Part | From | Tokens |\n|---|---|---|\n| The rules of the shop | `rules.txt` | the largest part |\n| The instruction | `old.txt` or another one | the part that Tom changes |\n| The question | the customer | 6 to 14 words |\n\nThe three parts together had about 250 tokens. The model keeps nothing from the last customer, so the helper must send the rules each time.\n\nThis was the instruction before the change:\n\n```md old.txt:4\nYou are the chat helper of this shop.\nIf a rule answers the question, say it in one short sentence.\nIf no rule answers it, say only this:\nI do not know, please call us at 555-0142.\nNever say yes or no without a rule.\nThe rules for shoes are not for bags.\n```\n\nAnd this is the new one:\n\n```md new.txt:2\nYou are the warm and friendly chat helper of this shop.\nGive a warm and complete answer, and explain it well.\nBe positive and helpful, so that each customer goes away happy.\n```\n\nWhat did Tom lose? \"Only this: I do not know\" was the one sentence that gave the model a true answer for a question with no rule. In the new text, \"complete\" and \"happy\" push the model to an answer in each case.\n\nThe difference is large. We asked both versions eight questions with no rule, three times each:\n\n| Version | Answers with \"I do not know\" or \"no rule\" |\n|---|---|\n| `old.txt` | 14 of 24 |\n| `new.txt` | 0 of 24 |\n\nAnd the bag? We asked the new version 60 more times. In 51 answers stood 14 days, the rule for shoes. One answer said 7 days, and one said \"within 30 days of delivery\".\n\nAn instruction is not a lock. The old version has the sentence, and the model still did not follow it each time. So a good instruction helps, and only a measurement tells you how much.",
+   "try": {
+    "title": "Ask both versions for the bag",
+    "minutes": 4,
+    "steps": [
+     "Run the first line of the box. It shows what the new instruction removed and added.",
+     "Ask the old version, and then the new one.",
+     "Look for a number of days in the long answer. Which rule does it come from?"
+    ],
+    "expect": "The first answer is short, often `I do not know, please call us at 555-0142.` The second one is a long, friendly letter. It usually names 14 days, the rule for shoes. The last line counts the tokens: about 20 against some hundreds.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "diff old.txt new.txt\npython3 helper.py old.txt \"How long can I send back a bag?\"\npython3 helper.py new.txt \"How long can I send back a bag?\""
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds files, a table and exceptions.",
+   "q": "How does the app tell the model what the shop permits?",
+   "next": "The new answers are long. What does this do to the time and to the bill?",
+   "refs": [
+    {
+     "title": "OWASP: misinformation from a language model",
+     "url": "https://genai.owasp.org/llmrisk/llm092025-misinformation/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "How long, and what does it cost?",
+   "steps": [
+    12,
+    16
+   ],
+   "still": "16.96",
+   "body": "Write down two times, and not only one: the middle and the slowest. To get the middle, put all times in order and take the one in the centre. With an even number of times, take the average of the two in the centre.\n\nThe figure shows why one number is not enough.\n\nThe first word is no help here. It came after 0.2 seconds in both versions, because the model reads nearly the same text. The last word came much later, because the new version makes twelve times as many tokens.\n\nSo the time of a long answer is a simple calculation. In our runs of the new version, the model made about 65 tokens in one second:\n\n```md calculation\n302 tokens / 65 tokens per second = 4.6 seconds\n```\n\nNow the cost. A company that rents out a model has two prices, one for tokens in and one for tokens out. The lab has example prices for one million tokens:\n\n```json prices.json:3\n{\n \"in_per_million\": 1.0,\n \"out_per_million\": 5.0\n}\n```\n\nA real price list has the same form. On the list of Anthropic from December 2026, for example, a token out costs five times as much as a token in, for each model. This is the calculation for 1,000 answers of our recorded runs:\n\n| Version | In | Out | Cost for 1,000 |\n|---|---|---|---|\n| `old.txt` | 251 | 25 | $0.38 |\n| `new.txt` | 215 | 302 | $1.72 |\n| `warm-short.txt` | 320 | 23 | $0.43 |\n\nThe third version has the longest instruction, and it is still cheap. A longer text in costs a little. A longer text out costs time and money.\n\nTwo traps when you measure time:\n\n- The first call loads the model from the disk. `measure.py` asks \"Hello\" first, and does not count it.\n- Ollama usually answers one question after the other. While another program used our model, the first word came after 6 to 22 seconds. So a busy helper is slow, also with short answers.",
+   "try": {
+    "title": "Calculate the cost yourself",
+    "minutes": 5,
+    "steps": [
+     "Run the first line of the box. It uses our recorded answers, so you get exactly our numbers.",
+     "Calculate the cost: tokens in times 1,000, divided by a million, times 1 dollar. Do the same for the tokens out with 5 dollars, and add the two.",
+     "Run the second line, and calculate again."
+    ],
+    "expect": "The old version: 251 in and 25 out, so $0.251 + $0.125 = about $0.38. The new version: 215 in and 302 out, so about $0.22 + $1.51 = about $1.72 (the program calculates with more digits).",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "python3 measure.py old.txt --recorded --runs 3\npython3 measure.py new.txt --recorded --runs 3"
+    }
+   },
+   "figure": {
+    "title": "The middle does not show the slowest answer",
+    "lead": "60 answers for each instruction. Each column is one second, and its height is the number of answers that needed this time.",
+    "svg": "<svg viewBox=\"0 0 700 310\" role=\"img\" aria-label=\"The times of 180 answers, 60 for each instruction, on one line from 0 to 20 seconds. old.txt: middle 0.4 seconds, slowest 3.1 seconds. new.txt: middle 4.6 seconds, slowest 19.3 seconds. warm-short.txt: middle 0.6 seconds, slowest 5.3 seconds.\"><text class=\"code\" x=\"16\" y=\"22\">old.txt</text><text class=\"cap sm\" x=\"684\" y=\"22\" text-anchor=\"end\">middle 0.4 s, slowest 3.1 s</text><line class=\"axis\" x1=\"16\" y1=\"88\" x2=\"684\" y2=\"88\"/><rect class=\"bar sky\" x=\"17.5\" y=\"35.7333\" width=\"30.4\" height=\"52.2667\" rx=\"2\"/><rect class=\"bar sky\" x=\"50.9\" y=\"84\" width=\"30.4\" height=\"4\" rx=\"2\"/><rect class=\"bar sky\" x=\"84.3\" y=\"84\" width=\"30.4\" height=\"4\" rx=\"2\"/><rect class=\"bar sky\" x=\"117.7\" y=\"84\" width=\"30.4\" height=\"4\" rx=\"2\"/><text class=\"code\" x=\"16\" y=\"114\">new.txt</text><text class=\"cap sm\" x=\"684\" y=\"114\" text-anchor=\"end\">middle 4.6 s, slowest 19.3 s</text><line class=\"axis\" x1=\"16\" y1=\"180\" x2=\"684\" y2=\"180\"/><rect class=\"bar peach\" x=\"50.9\" y=\"176\" width=\"30.4\" height=\"4\" rx=\"2\"/><rect class=\"bar peach\" x=\"84.3\" y=\"176\" width=\"30.4\" height=\"4\" rx=\"2\"/><rect class=\"bar peach\" x=\"117.7\" y=\"164.133\" width=\"30.4\" height=\"15.8667\" rx=\"2\"/><rect class=\"bar peach\" x=\"151.1\" y=\"168.8\" width=\"30.4\" height=\"11.2\" rx=\"2\"/><rect class=\"bar peach\" x=\"184.5\" y=\"171.6\" width=\"30.4\" height=\"8.4\" rx=\"2\"/><rect class=\"bar peach\" x=\"217.9\" y=\"175.333\" width=\"30.4\" height=\"4.66667\" rx=\"2\"/><rect class=\"bar peach\" x=\"251.3\" y=\"176\" width=\"30.4\" height=\"4\" rx=\"2\"/><rect class=\"bar peach\" x=\"284.7\" y=\"176\" width=\"30.4\" height=\"4\" rx=\"2\"/><rect class=\"bar peach\" x=\"318.1\" y=\"176\" width=\"30.4\" height=\"4\" rx=\"2\"/><rect class=\"bar peach\" x=\"351.5\" y=\"176\" width=\"30.4\" height=\"4\" rx=\"2\"/><rect class=\"bar peach\" x=\"384.9\" y=\"176\" width=\"30.4\" height=\"4\" rx=\"2\"/><rect class=\"bar peach\" x=\"418.3\" y=\"176\" width=\"30.4\" height=\"4\" rx=\"2\"/><rect class=\"bar peach\" x=\"485.1\" y=\"176\" width=\"30.4\" height=\"4\" rx=\"2\"/><rect class=\"bar peach\" x=\"518.5\" y=\"176\" width=\"30.4\" height=\"4\" rx=\"2\"/><rect class=\"bar acc\" x=\"652.1\" y=\"176\" width=\"30.4\" height=\"4\" rx=\"2\"/><text class=\"code\" x=\"16\" y=\"206\">warm-short.txt</text><text class=\"cap sm\" x=\"684\" y=\"206\" text-anchor=\"end\">middle 0.6 s, slowest 5.3 s</text><line class=\"axis\" x1=\"16\" y1=\"272\" x2=\"684\" y2=\"272\"/><rect class=\"bar mint\" x=\"17.5\" y=\"230\" width=\"30.4\" height=\"42\" rx=\"2\"/><rect class=\"bar mint\" x=\"50.9\" y=\"259.867\" width=\"30.4\" height=\"12.1333\" rx=\"2\"/><rect class=\"bar mint\" x=\"84.3\" y=\"268\" width=\"30.4\" height=\"4\" rx=\"2\"/><rect class=\"bar mint\" x=\"184.5\" y=\"268\" width=\"30.4\" height=\"4\" rx=\"2\"/><text class=\"cap sm mute\" x=\"28\" y=\"298\" text-anchor=\"middle\">0 s</text><text class=\"cap sm mute\" x=\"183\" y=\"298\" text-anchor=\"middle\">5 s</text><text class=\"cap sm mute\" x=\"350\" y=\"298\" text-anchor=\"middle\">10 s</text><text class=\"cap sm mute\" x=\"517\" y=\"298\" text-anchor=\"middle\">15 s</text><text class=\"cap sm mute\" x=\"666\" y=\"298\" text-anchor=\"middle\">20 s</text></svg>",
+    "phone": "<svg viewBox=\"0 0 340 310\" role=\"img\" aria-label=\"The times of 180 answers, 60 for each instruction, on one line from 0 to 20 seconds. old.txt: middle 0.4 seconds, slowest 3.1 seconds. new.txt: middle 4.6 seconds, slowest 19.3 seconds. warm-short.txt: middle 0.6 seconds, slowest 5.3 seconds.\"><text class=\"code\" x=\"16\" y=\"22\">old</text><text class=\"cap sm\" x=\"324\" y=\"22\" text-anchor=\"end\">middle 0.4 s, slowest 3.1 s</text><line class=\"axis\" x1=\"16\" y1=\"88\" x2=\"324\" y2=\"88\"/><rect class=\"bar sky\" x=\"17.5\" y=\"35.7333\" width=\"12.4\" height=\"52.2667\" rx=\"2\"/><rect class=\"bar sky\" x=\"32.9\" y=\"84\" width=\"12.4\" height=\"4\" rx=\"2\"/><rect class=\"bar sky\" x=\"48.3\" y=\"84\" width=\"12.4\" height=\"4\" rx=\"2\"/><rect class=\"bar sky\" x=\"63.7\" y=\"84\" width=\"12.4\" height=\"4\" rx=\"2\"/><text class=\"code\" x=\"16\" y=\"114\">new</text><text class=\"cap sm\" x=\"324\" y=\"114\" text-anchor=\"end\">middle 4.6 s, slowest 19.3 s</text><line class=\"axis\" x1=\"16\" y1=\"180\" x2=\"324\" y2=\"180\"/><rect class=\"bar peach\" x=\"32.9\" y=\"176\" width=\"12.4\" height=\"4\" rx=\"2\"/><rect class=\"bar peach\" x=\"48.3\" y=\"176\" width=\"12.4\" height=\"4\" rx=\"2\"/><rect class=\"bar peach\" x=\"63.7\" y=\"164.133\" width=\"12.4\" height=\"15.8667\" rx=\"2\"/><rect class=\"bar peach\" x=\"79.1\" y=\"168.8\" width=\"12.4\" height=\"11.2\" rx=\"2\"/><rect class=\"bar peach\" x=\"94.5\" y=\"171.6\" width=\"12.4\" height=\"8.4\" rx=\"2\"/><rect class=\"bar peach\" x=\"109.9\" y=\"175.333\" width=\"12.4\" height=\"4.66667\" rx=\"2\"/><rect class=\"bar peach\" x=\"125.3\" y=\"176\" width=\"12.4\" height=\"4\" rx=\"2\"/><rect class=\"bar peach\" x=\"140.7\" y=\"176\" width=\"12.4\" height=\"4\" rx=\"2\"/><rect class=\"bar peach\" x=\"156.1\" y=\"176\" width=\"12.4\" height=\"4\" rx=\"2\"/><rect class=\"bar peach\" x=\"171.5\" y=\"176\" width=\"12.4\" height=\"4\" rx=\"2\"/><rect class=\"bar peach\" x=\"186.9\" y=\"176\" width=\"12.4\" height=\"4\" rx=\"2\"/><rect class=\"bar peach\" x=\"202.3\" y=\"176\" width=\"12.4\" height=\"4\" rx=\"2\"/><rect class=\"bar peach\" x=\"233.1\" y=\"176\" width=\"12.4\" height=\"4\" rx=\"2\"/><rect class=\"bar peach\" x=\"248.5\" y=\"176\" width=\"12.4\" height=\"4\" rx=\"2\"/><rect class=\"bar acc\" x=\"310.1\" y=\"176\" width=\"12.4\" height=\"4\" rx=\"2\"/><text class=\"code\" x=\"16\" y=\"206\">warm-short</text><text class=\"cap sm\" x=\"324\" y=\"206\" text-anchor=\"end\">middle 0.6 s, slowest 5.3 s</text><line class=\"axis\" x1=\"16\" y1=\"272\" x2=\"324\" y2=\"272\"/><rect class=\"bar mint\" x=\"17.5\" y=\"230\" width=\"12.4\" height=\"42\" rx=\"2\"/><rect class=\"bar mint\" x=\"32.9\" y=\"259.867\" width=\"12.4\" height=\"12.1333\" rx=\"2\"/><rect class=\"bar mint\" x=\"48.3\" y=\"268\" width=\"12.4\" height=\"4\" rx=\"2\"/><rect class=\"bar mint\" x=\"94.5\" y=\"268\" width=\"12.4\" height=\"4\" rx=\"2\"/><text class=\"cap sm mute\" x=\"28\" y=\"298\" text-anchor=\"middle\">0 s</text><text class=\"cap sm mute\" x=\"93\" y=\"298\" text-anchor=\"middle\">5 s</text><text class=\"cap sm mute\" x=\"170\" y=\"298\" text-anchor=\"middle\">10 s</text><text class=\"cap sm mute\" x=\"247\" y=\"298\" text-anchor=\"middle\">15 s</text><text class=\"cap sm mute\" x=\"306\" y=\"298\" text-anchor=\"middle\">20 s</text></svg>",
+    "caption": "Our recorded runs, 28 December 2026: qwen3.5:2b-q4_K_M, MacBook with Apple M2 Max. Other programs ran at the same time."
+   },
+   "q": "What does a long answer do to the time and to the bill?",
+   "next": "Fast and cheap is not enough. How do you count right answers?",
+   "refs": [
+    {
+     "title": "Ollama: how many questions at one time",
+     "url": "https://docs.ollama.com/faq",
+     "kind": "docs"
+    },
+    {
+     "title": "Anthropic: a real price list, in and out",
+     "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Twenty test questions",
+   "steps": [
+    17,
+    23
+   ],
+   "still": "21.96",
+   "body": "Write a test case for each kind of question, and give a third of them no answer in the rules. A test case is a question and the words of a right answer:\n\n```json\n{\"question\": \"How long does the delivery take?\", \"right\": [\"3 days\"]}\n{\"question\": \"Do you repair shoes?\", \"right\": [\"do not know\"]}\n```\n\nA case can have more than one text in `right`, and one of them is enough. `measure.py` then judges each answer with two rules:\n\n```python measure.py:4\ndef judge(case, answer):\n    \"\"\"Two rules. An empty text means: right.\"\"\"\n    words = \"|\".join(re.escape(w) for w in case[\"right\"])\n    if not re.search(rf\"(?<!\\w)(?:{words})(?!\\w)\", plain(answer)):\n        return \"no right word\"\n    rules = (HERE / \"rules.txt\").read_text()\n    known = {\"0\"} | promises(rules + case[\"question\"])\n    extra = promises(answer) - known\n    if extra:\n        return \"not in the rules: \" + \", \".join(sorted(extra))\n    return \"\"\n```\n\nRule one looks for a right word. Rule two takes each number of days, dollars or percent, and looks for it in the rules and in the question. `30 days` is not there, so the answer is wrong.\n\nThis was the first result of the old version, from our recorded run:\n\n```text\n$ python3 measure.py old.txt --recorded\ntime     first word 0.2 s, last word: middle 0.4 s, slowest 3.1 s\ncost     251 tokens in, 30 out: 0.40 dollars for 1,000 answers\nquality  13 of 20 right: 65 percent\n```\n\n(We left out the twenty lines above it.) Read the wrong ones before you believe the number. A program that compares words makes two kinds of mistakes:\n\n| The answer | The program | The truth |\n|---|---|---|\n| \"No, we only deliver inside the country.\" | wrong: it knew only the words \"only inside\" | right |\n| \"the delivery fee is $0.00\" for 45 dollars, and later \"$4\" | right: it found `$4` | wrong |\n\nRepair the first kind in the test case. After two repairs, the old version had 15 of 20. The second kind is worse, because nobody looks at a green line. So read some right answers too.\n\nA number in percent needs many cases. With ten cases, one answer moves the number by ten percent. With twenty, it is five.",
+   "try": {
+    "title": "Find the two bad test cases",
+    "minutes": 7,
+    "steps": [
+     "Run the first two lines of the box. The second one shows the seven answers that the program calls wrong.",
+     "Read number 12 and number 13. Compare each one with the rules in `rules.txt`.",
+     "Run the next two lines. They put the repaired cases in place, and judge the same answers again.",
+     "Run the last two lines. Read the answer that the program calls right."
+    ],
+    "expect": "First `13 of 20 right: 65 percent`. Numbers 12 and 13 are good answers in other words. After the repair: `15 of 20 right: 75 percent`. The last answer says `$0.00` for an order of 45 dollars. The rule says 4 dollars.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "python3 measure.py old.txt --recorded\ngrep -A 1 '^WRONG' answers-old.txt\ncp cases-repaired.json cases.json\npython3 measure.py old.txt --recorded | tail -1\npython3 measure.py new.txt --recorded | tail -1\ngrep -A 4 '^right 4' answers-new.txt"
+    }
+   },
+   "no_figure": "Two kinds of mistakes with the same three columns are a table.",
+   "q": "How do you count right answers?",
+   "next": "How do these numbers stop a worse version?",
+   "refs": [
+    {
+     "title": "Python: the module re, for the search of words",
+     "url": "https://docs.python.org/3/library/re.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The gate before the release",
+   "steps": [
+    24,
+    28
+   ],
+   "still": "26.96",
+   "body": "Take the limits from the version that you have, and leave a little room, because the numbers move from run to run. These are the limits of the lab:\n\n```json limits.json:4\n{\n \"slowest_seconds\": 6,\n \"dollars_per_1000\": 0.5,\n \"right_percent\": 70\n}\n```\n\nWith `--gate`, `measure.py` compares the three numbers with them. It ends with the exit code 1 if one limit is broken:\n\n```text\n$ python3 measure.py new.txt --recorded --runs 3 --gate\nnew.txt, qwen3.5:2b-q4_K_M, 60 answers\nrun 1    12 of 20 right\nrun 2    11 of 20 right\nrun 3    10 of 20 right\ntime     first word 0.2 s, last word: middle 4.6 s, slowest 19.3 s\ncost     215 tokens in, 302 out: 1.72 dollars for 1,000 answers\nquality  33 of 60 right: 55 percent\nSTOP     limit broken: time, cost, quality\n```\n\nThe three runs show how much is luck. The old version had 15, 15 and 16 right answers, and the third version had 18, 17 and 19. If two versions are so near that their runs overlap, you need more cases before you choose.\n\nThis is the third version. It keeps the hard sentences, and it adds two examples:\n\n```md warm-short.txt:4\nYou are the friendly chat helper of this shop.\nIf a rule answers the question, say it in one short, warm sentence.\nIf no rule answers it, say only this:\nI do not know, please call us at 555-0142.\nNever say yes or no without a rule.\nThe rules for shoes are not for bags.\n\nTwo examples:\nQuestion: Do you sell socks?\nAnswer: I do not know, please call us at 555-0142.\nQuestion: Who pays for the delivery?\nAnswer: Happy to help! Delivery costs 4 dollars, ...\n```\n\nWe cut the last line at `...`: it is free from 60 dollars. The result of this version was 54 of 60, or 90 percent. The examples are not in `cases.json`. If you test with the same questions that stand in the instruction, you only see that the model can copy.\n\nIn a pipeline, the gate is one step. This workflow did not run on GitHub for this page:\n\n```yaml .github/workflows/gate.yml:13\nname: gate\non:\n  pull_request:\n    paths: [\"*.txt\", \"cases.json\", \"helper.py\", \"measure.py\"]\npermissions:\n  contents: read\njobs:\n  measure:\n    runs-on: ubuntu-24.04\n    steps:\n      - uses: actions/checkout@v7\n      - name: Time, cost and quality\n        run: python3 measure.py warm-short.txt --runs 3 --gate\n        env:\n          OLLAMA_URL: ${{ vars.MODEL_URL }}\n```\n\n`MODEL_URL` is the address of a model that the runner can reach. A different computer needs its own time limit.\n\nAfter the release, send time and tokens of each answer to your dashboard as metrics. For the quality, read some real questions each week. Take names, addresses and order numbers out first.",
+   "try": {
+    "title": "Send three versions through the gate",
+    "minutes": 6,
+    "steps": [
+     "Do the box before this one first, because the gate needs the repaired cases.",
+     "Run the first two lines of the box. The number at the end is the exit code.",
+     "Run the last line with your own model. It asks 20 questions.",
+     "Is your computer slower than ours? Then set `slowest_seconds` in `limits.json` to two times the slowest answer of your old version."
+    ],
+    "expect": "The new version ends with `STOP` and `1`. The third version ends with `GO` and `0`. Your own run gives other numbers. We got 17 to 19 right answers of 20.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "python3 measure.py new.txt --recorded --runs 3 --gate; echo $?\npython3 measure.py warm-short.txt --recorded --runs 3 --gate; echo $?\npython3 measure.py warm-short.txt --gate"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds files, a table and exceptions.",
+   "q": "How do the three numbers stop a worse version?",
+   "next": "Do you need all this for each helper?",
+   "refs": [
+    {
+     "title": "GitHub: start a workflow only for some files",
+     "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When you need it",
+   "steps": [
+    29,
+    31
+   ],
+   "still": "30.96",
+   "body": "Choose the effort by the people who read the answers.\n\n| Your case | What is enough |\n|---|---|\n| A helper for your own team | Read ten answers after each change |\n| The same five questions each day | A page with five answers, and no model |\n| Customers who believe the answer | Three numbers, twenty cases or more, a gate |\n| An answer that moves money or decides a right | All of this, and a person who decides |\n\nA customer can take the answer of your helper as a promise of your shop. The security group OWASP lists such a case: an airline lost in court after its chatbot gave wrong information. If you must keep such a promise depends on the law of your country, so ask a lawyer and not a model.\n\nMeasure again when one of these things changes, also when no line of code is new:\n\n- the instruction\n- the model, or its version\n- the rules that you send\n- the program that judges, because then old numbers do not compare any more\n\nDo not remove a red case to get a green gate. Change a case only when you read the answer and it is right.",
+   "try": {
+    "title": "Write a list for your own app",
+    "minutes": 8,
+    "steps": [
+     "Make a new file, `my-cases.json`, with the form of `cases.json`.",
+     "Write four questions that your app must answer, with the words of a right answer.",
+     "Write two questions that it cannot know. Their right words are the sentence that you want to hear.",
+     "Run the line of the box. It finds a missing comma or bracket."
+    ],
+    "expect": "`6 cases`. If you see an error, read its line number and look for the comma before it.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "python3 -c \"import json; print(len(json.load(open('my-cases.json'))), 'cases')\""
+    }
+   },
+   "no_figure": "Four cases with one answer each are a table.",
+   "q": "Do you need all this for each helper?",
+   "next": "You can now measure an AI app. Can AI also help you to run other apps, for example when 300 alarms come at the same time? The lesson [300 alarms, one incident](#d69) begins with this question.",
+   "refs": [
+    {
+     "title": "OWASP: misinformation from a language model",
+     "url": "https://genai.owasp.org/llmrisk/llm092025-misinformation/",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 2,
+ "analogy": "The film compares the helper with a call centre. The manager asks how long the customer waited, what the call cost, and if the answer was right. These are your three numbers. The list of test calls is your `cases.json`, and a new worker who first answers the test calls is a new version at the gate. The picture stops at one place: a good worker gives the same answer tomorrow. A model can answer differently, so you count over many questions.",
+ "in_your_world": "You meet this when somebody writes \"I only changed the prompt\" in a pull request. Prompt is the usual word for the text that goes to a model, with the instruction in it. Such a change has no new line of code, so the tests of the code and the health check stay green. You also meet it when a company replaces a model with a newer version, and the answers of your app get longer over one night.",
+ "mistake": "The usual mistake is to try two or three questions by hand and to say \"it sounds better\". The new version of Tom sounds better in each answer, also in the invented ones. A friendly sentence is no proof of a true one. Ask the same twenty questions before and after the change, with some that have no answer.",
+ "compare": {
+  "title": "Which check sees which fault?",
+  "head": [
+   "Check",
+   "It sees",
+   "It does not see"
+  ],
+  "rows": [
+   [
+    "Health check",
+    "The helper is down",
+    "What the answer says"
+   ],
+   [
+    "Time, middle",
+    "Most answers got slower",
+    "The one customer who waits longest"
+   ],
+   [
+    "Time, slowest",
+    "One very long wait",
+    "How frequent it is"
+   ],
+   [
+    "Tokens and price",
+    "Long texts, a higher bill",
+    "If the text is true"
+   ],
+   [
+    "Test cases",
+    "Known questions with wrong words",
+    "New questions, and some false sentences"
+   ],
+   [
+    "A person who reads",
+    "A false sentence in good words",
+    "The thousand answers that nobody reads"
+   ]
+  ],
+  "note": "Begin with the test cases, because only they and a person look at the content."
+ },
+ "worked": {
+  "title": "Be the program for one answer",
+  "steps": [
+   {
+    "say": "The question is number 4: what does delivery cost for an order of 45 dollars? The right words are `4 dollars` or `$4`."
+   },
+   {
+    "say": "This real answer comes from the third version. You read it, but you do not understand it. You only compare.",
+    "code": "Delivery costs 4 dollars plus another 41 dollars, totaling 45 dollars.",
+    "lang": "md"
+   },
+   {
+    "say": "Rule one: is a right word in it? Yes, `4 dollars`. So you go on to rule two."
+   },
+   {
+    "say": "Rule two: you take each number with days, dollars or percent. You find 4, 41 and 45."
+   },
+   {
+    "say": "4 stands in the rules, and 45 stands in the question. But 41 stands in no rule and not in the question."
+   },
+   {
+    "say": "So your result is: wrong. Rule one alone says: right.",
+    "code": "not in the rules: 41",
+    "lang": "md"
+   }
+  ]
+ },
+ "lab": {
+  "title": "Teach the program a forbidden word",
+  "minutes": 20,
+  "files": [
+   "labs/shoehouse/measure.py",
+   "labs/shoehouse/cases.json"
+  ],
+  "run": "python3 measure.py new.txt --recorded",
+  "steps": [
+   "Copy the repaired cases: `cp cases-repaired.json cases.json`. Then run the command above.",
+   "Read answer 4 in `answers-new.txt`. The program says `right`, but the answer has `$0.00`. This task needs no Ollama.",
+   "Add a key to case 4 in `cases.json`: `\"never\": [\"$0\"]`.",
+   "Change `judge` in `measure.py`: if a word of `never` stands in the answer, it gives back `forbidden word`. A case with no such key works as before.",
+   "Run the command again, and then the same command with `old.txt`."
+  ],
+  "hints": [
+   "`case.get(\"never\", [])` gives you an empty list for a case with no such key.",
+   "Copy the search for the right words, and put the words of `never` into it.",
+   "An empty search text fits each answer. So ask first if the list has a word in it."
+  ],
+  "done_when": "Question 4 of the new version is `WRONG`, and the last line says `11 of 20 right: 55 percent`. The old version still has 15 of 20."
+ },
+ "drill": {
+  "title": "Three test cases from memory",
+  "minutes": 5,
+  "prompt": "Close this page. A hotel has a chat helper with two rules: breakfast is from 7 to 10, and a dog costs 12 dollars for each night. Write three test cases, and one of them must have no answer in the rules. Then compare.",
+  "answer": {
+   "lang": "json",
+   "src": "[\n {\"question\": \"When is breakfast?\", \"right\": [\"7 to 10\", \"from 7\"]},\n {\"question\": \"Can I bring my dog?\", \"right\": [\"12 dollars\", \"$12\"]},\n {\"question\": \"Is there a pool?\", \"right\": [\"do not know\"]}\n]"
+  }
+ },
+ "recap": [
+  "A health check says that an answer came. It does not say if the answer is fast, cheap or right.",
+  "A model adds one likely token after the other, and it has no step that checks a fact.",
+  "Each token out costs time and money, so a long answer is slow and expensive.",
+  "A test case is a question with the words of a right answer, and some cases must have the answer \"I do not know\".",
+  "The program that judges makes mistakes, so a person reads some right and some wrong answers.",
+  "A gate has a limit for each of the three numbers, and it stops a worse version with an exit code."
+ ],
+ "quiz": [
+  {
+   "q": "The first word of your helper comes after 0.2 seconds, and the last word after 9 seconds. What is the most probable reason?",
+   "options": [
+    "The answer has many tokens",
+    "The question has many tokens",
+    "The health check is too slow",
+    "The rules are not in the text"
+   ],
+   "answer": 0,
+   "why": "The model makes one token after the other, so each token out adds time. A long text in makes the first word late, not only the last one."
+  },
+  {
+   "q": "You have ten test cases. Version A has 8 right answers, and version B has 7, with one run each. What do you do?",
+   "options": [
+    "Release A, because 80 percent is more than 70",
+    "Release B, because the test is too hard",
+    "Add cases and repeat the runs",
+    "Remove the case that is different"
+   ],
+   "answer": 2,
+   "why": "With ten cases, one answer is ten percent. A model can answer differently in the next run, so a difference of one can be luck."
+  },
+  {
+   "q": "`measure.py` calls an answer wrong. You read it, and it is right in other words. What is the best repair?",
+   "options": [
+    "Remove the question from the list",
+    "Set the limit for quality lower",
+    "Tell the model to use your words",
+    "Add these words to the test case"
+   ],
+   "answer": 3,
+   "why": "The case was too narrow, so the case gets the new words. A lower limit lets false answers through, and a removed case never finds a fault again."
+  },
+  {
+   "q": "Your 12 test cases all have an answer in the rules, and the helper gets 12 of 12. What do you not know?",
+   "options": [
+    "What it says when no rule fits",
+    "How long the answers take",
+    "How many tokens an answer has",
+    "If the model answers at all"
+   ],
+   "answer": 0,
+   "why": "In our runs, the new version had most of its wrong answers in the cases with no rule. A list without such cases does not show them."
+  },
+  {
+   "q": "A step in the pipeline runs `python3 measure.py new.txt --gate`. How does the pipeline know that it must stop?",
+   "from": "d07",
+   "options": [
+    "It reads the word STOP",
+    "It gets an exit code that is not 0",
+    "It compares the percent with the last run",
+    "It gets the status code 500"
+   ],
+   "answer": 1,
+   "why": "A program gives back a number at its end. 0 means good, and each other number is an error. The word STOP is only for people."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Model",
+   "plain": "A large file of numbers. A computer calculates with them which piece of text can come next."
+  },
+  {
+   "term": "Token (of a model)",
+   "plain": "A small piece of text: a word, a part of a word, or one sign. It is not the secret token of an API."
+  },
+  {
+   "term": "Hallucination",
+   "plain": "An invented fact that a model writes in a sure sentence."
+  },
+  {
+   "term": "Instruction of the app",
+   "plain": "The text that tells the model how to answer. The app sends it with each question. It is often called the system prompt."
+  },
+  {
+   "term": "Middle value",
+   "plain": "The value in the centre, when all values stand in order. Its usual name is median."
+  },
+  {
+   "term": "Test case",
+   "plain": "A question together with the words of a right answer."
+  },
+  {
+   "term": "Quality in percent",
+   "plain": "The right answers divided by all answers of your test. It speaks only about these questions."
+  },
+  {
+   "term": "Gate",
+   "plain": "A stop with limits in front of the release. A version that breaks a limit does not go through."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "ollama pull qwen3.5:2b-q4_K_M",
+   "what": "Get a small model for your computer."
+  },
+  {
+   "cmd": "ollama ps",
+   "what": "Show which models are in memory, and how much they use."
+  },
+  {
+   "cmd": "ollama rm qwen3.5:2b-q4_K_M",
+   "what": "Remove the model from the disk."
+  },
+  {
+   "cmd": "python3 helper.py old.txt \"Do you repair shoes?\"",
+   "what": "Ask the helper one question, with one instruction."
+  },
+  {
+   "cmd": "python3 measure.py old.txt --runs 3",
+   "what": "Ask all questions three times, and show time, cost and quality."
+  },
+  {
+   "cmd": "python3 measure.py old.txt --again",
+   "what": "Judge the last answers again, for example after you repaired a case."
+  },
+  {
+   "cmd": "python3 measure.py new.txt --gate",
+   "what": "Compare with the limits, and end with 1 if one is broken."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate says: \"I made the prompt friendlier. I tried it, it sounds great, and the health check is green. We can release.\" Explain what these three facts prove, and what you ask for.",
+  "answer": "\"It sounds great\" says something about two or three answers, and invented answers sound great too. The green health check says that an answer comes, and nothing about its content. So I ask for the same twenty questions with the old and the new text, some of them with no answer in our rules. Then I compare the slowest answer, the cost of 1,000 answers and the right answers with our limits. And I read some answers of each kind myself."
+ },
+ "interview": [
+  {
+   "q": "What do you measure for an app that uses a language model?",
+   "a": "Three things. Time to the first and to the last token, with the median and the slowest ones. Tokens in and out, each times its price. And quality: the share of right answers on a fixed list of cases, with some that the app must refuse. Time and tokens I also measure live."
+  },
+  {
+   "q": "Your tests pass, but a customer got an invented rule. How can this happen, and what do you change?",
+   "a": "The model writes likely text, and it does not check facts. If no case asks for something that is not in the rules, the test cannot see it. I add this question as a case, and I tell the model what to say when it does not know. Then I measure again over many runs."
+  },
+  {
+   "q": "How do you test an app that gives a different answer each time?",
+   "a": "I do not compare the full text. I check a property, for example that the right number is there and that no other promise is there. I repeat the list some times and look at the share of right answers, and the limit has some room for this change."
+  },
+  {
+   "q": "The bill for the model went up four times, with the same number of users. Where do you look?",
+   "a": "First at tokens out for each answer, because a token out usually costs more. I compare them before and after the last change of the instruction or the model. Then at tokens in, for example a longer history or more rules in each request. A limit for the length of the answer stops the extreme cases."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "What else can you turn, when the instruction is not enough? Four things are good to know.\n\n- The temperature. This number says how often the model takes a piece that has not the highest chance. The model of this lesson comes with 1. With 0, it nearly always takes the most likely piece. We asked the twenty questions three times with each value. With 1, the old version had 14, 15 and 15 right answers, and no question got the same answer three times. With 0, it had 17 right answers each time, and all answers were the same. The answers then change less, but they are not true because of this. The likely piece can be the wrong one.\n- The longest answer. `num_predict` stops an answer after a number of tokens. The default of Ollama has no limit. In one of our first tries, a small model did not find the end: one answer had 3,765 tokens and needed 66 seconds. So `helper.py` stops at 800.\n- A second model as a judge. It can say if two sentences mean the same. This finds more than a search for words. But the judge is a model too, so it can be wrong, and it costs tokens. Test it with answers that a person judged before.\n- A larger model. It usually makes fewer mistakes, and it needs more memory or more money. Your list of cases is the way to see if the difference is worth the price. Set `MODEL=qwen3.5:4b` in front of the command to try one.\n\nAnd one limit of our own numbers: we wrote the instruction, the cases and the judge, and we read the wrong answers between the tries. So our 90 percent are probably a little too good for questions that we did not think of. This is the reason to add real questions later."
+ },
+ "sources": [
+  {
+   "title": "Ollama: the numbers of an answer",
+   "url": "https://docs.ollama.com/api/usage"
+  },
+  {
+   "title": "Ollama: the API for a chat",
+   "url": "https://docs.ollama.com/api/chat"
+  },
+  {
+   "title": "Ollama: temperature, num_predict and other settings",
+   "url": "https://docs.ollama.com/modelfile"
+  },
+  {
+   "title": "Ollama: the sizes of qwen3.5",
+   "url": "https://ollama.com/library/qwen3.5/tags"
+  },
+  {
+   "title": "OWASP: misinformation from a language model",
+   "url": "https://genai.owasp.org/llmrisk/llm092025-misinformation/"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. The chat helper is in the middle. The customer is at the lower left, and the AI model is at the upper right. The page with the instruction is at the upper left, and Tom stands behind it. Three gauges for time, cost and quality stand in a row at the lower right, and the list of test cases stands below them.",
+  "legend": [
+   [
+    "a question",
+    "msg"
+   ],
+   [
+    "an answer",
+    "back"
+   ],
+   [
+    "a text or a number",
+    "write"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -300,
+    -225,
+    620,
+    500
+   ],
+   "phone": [
+    -207,
+    -200,
+    414,
+    425
+   ]
+  },
+  "slots": {
+   "cust": {
+    "wide": [
+     -205,
+     26
+    ],
+    "phone": [
+     -128,
+     0
+    ]
+   },
+   "helper": {
+    "wide": [
+     0,
+     -52
+    ],
+    "phone": [
+     0,
+     -48
+    ]
+   },
+   "model": {
+    "wide": [
+     215,
+     -158
+    ],
+    "phone": [
+     130,
+     -140
+    ]
+   },
+   "page": {
+    "wide": [
+     -225,
+     -92
+    ],
+    "phone": [
+     -120,
+     -128
+    ]
+   },
+   "tom": {
+    "wide": [
+     0,
+     -205
+    ],
+    "phone": [
+     -10,
+     -178
+    ]
+   },
+   "row": {
+    "wide": [
+     225,
+     150
+    ],
+    "phone": [
+     126,
+     142
+    ]
+   },
+   "cases": {
+    "wide": [
+     -160,
+     218
+    ],
+    "phone": [
+     -120,
+     175
+    ]
+   }
+  },
+  "things": {
+   "helper": {
+    "kind": "App",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "Chat helper"
+   },
+   "cust": {
+    "kind": "Person",
+    "at": [
+     0,
+     -14
+    ],
+    "phone": [
+     0,
+     -10
+    ],
+    "name": "Customer",
+    "opts": {
+     "role": "user",
+     "cut": "long",
+     "hair": "#8A5A3A",
+     "shirt": "#8A8D94",
+     "wears": "jumper",
+     "skin": "mid",
+     "face": "right",
+     "hold": "phone"
+    }
+   },
+   "model": {
+    "kind": "Model",
+    "at": [
+     0,
+     14
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "AI model",
+    "tag": "over"
+   },
+   "page": {
+    "kind": "Docs",
+    "at": [
+     -10,
+     0
+    ],
+    "phone": [
+     -8,
+     0
+    ],
+    "name": "Instruction",
+    "tag": "over"
+   },
+   "tom": {
+    "kind": "Person",
+    "at": [
+     -10,
+     9
+    ],
+    "phone": [
+     -8,
+     7
+    ],
+    "name": "Tom",
+    "tag": "over",
+    "opts": {
+     "role": "engineer",
+     "cut": "short",
+     "hair": "#6B4A35",
+     "shirt": "#5E9698",
+     "wears": "jumper",
+     "skin": "light",
+     "face": "left",
+     "hold": "laptop"
+    }
+   },
+   "time": {
+    "kind": "Gauge",
+    "at": [
+     11,
+     7
+    ],
+    "phone": [
+     7,
+     5
+    ],
+    "name": "Time",
+    "opts": {
+     "value": 0.1
+    }
+   },
+   "cost": {
+    "kind": "Gauge",
+    "at": [
+     11,
+     0
+    ],
+    "phone": [
+     7,
+     0
+    ],
+    "name": "Cost",
+    "opts": {
+     "value": 0.1
+    }
+   },
+   "qual": {
+    "kind": "Gauge",
+    "at": [
+     11,
+     -7
+    ],
+    "phone": [
+     7,
+     -5
+    ],
+    "name": "Quality",
+    "opts": {
+     "value": 0.1
+    }
+   },
+   "cases": {
+    "kind": "Form",
+    "at": [
+     11,
+     -14
+    ],
+    "phone": [
+     7,
+     -11
+    ],
+    "name": "Test cases",
+    "opts": {
+     "rows": [
+      {},
+      {},
+      {}
+     ]
+    }
+   }
+  },
+  "links": {
+   "ask": [
+    "cust",
+    "helper",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "gen": [
+    "helper",
+    "model",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "text": [
+    "page",
+    "helper",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "edit": [
+    "tom",
+    "page",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "meas": [
+    "helper",
+    "cost",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "judge": [
+    "cases",
+    "qual",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "An answer came, and nobody read it",
+    "show": [
+     "cust",
+     "helper",
+     "model"
+    ],
+    "links": {
+     "text": "hide",
+     "edit": "hide",
+     "meas": "hide",
+     "judge": "hide"
+    },
+    "beats": [
+     {
+      "say": "A customer asks the chat helper how long she can send back a bag.",
+      "mark": [
+       "cust"
+      ],
+      "move": [
+       [
+        "ask",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "cust",
+        "a bag: how long?",
+        "sand"
+       ]
+      ],
+      "links": {
+       "ask": "solid",
+       "gen": "dashed"
+      }
+     },
+     {
+      "say": "The helper gives the question to an AI model, and an answer comes back.",
+      "mark": [
+       "model"
+      ],
+      "move": [
+       [
+        "gen",
+        "msg"
+       ],
+       [
+        "gen",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "model",
+        "writes the answer",
+        "violet"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "gen": "solid"
+      }
+     },
+     {
+      "say": "The health check sees only the status code: 200, healthy.",
+      "voice": "The health check sees only the status code: two hundred, healthy.",
+      "mark": [
+       "helper"
+      ],
+      "notes": [
+       [
+        "helper",
+        "200 healthy",
+        "mint"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "gen": "dashed"
+      }
+     },
+     {
+      "say": "But the answer says 30 days, and the shop has no such rule.",
+      "voice": "But the answer says thirty days, and the shop has no such rule.",
+      "mark": [
+       "cust"
+      ],
+      "move": [
+       [
+        "ask",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "cust",
+        "30 days: invented",
+        "danger"
+       ]
+      ],
+      "links": {
+       "ask": "solid",
+       "gen": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "A status code says that an answer came. It does not say what is in it."
+    ],
+    "part": 0
+   },
+   {
+    "title": "Each answer gets three gauges",
+    "show": [
+     "cust",
+     "helper",
+     "model",
+     "time",
+     "cost",
+     "qual"
+    ],
+    "links": {
+     "text": "hide",
+     "edit": "hide",
+     "judge": "hide"
+    },
+    "beats": [
+     {
+      "say": "Tom puts three gauges beside the helper, because one green light is not enough.",
+      "mark": [
+       "helper"
+      ],
+      "move": [
+       [
+        "meas",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "row",
+        "3 numbers",
+        "violet"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "gen": "dashed",
+       "meas": "solid"
+      }
+     },
+     {
+      "say": "The first one asks: how long did the customer wait?",
+      "mark": [
+       "time"
+      ],
+      "move": [
+       [
+        "meas",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "row",
+        "seconds",
+        "sand"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "gen": "dashed",
+       "meas": "solid"
+      }
+     },
+     {
+      "say": "The second one asks: how much text went in, and how much came out?",
+      "mark": [
+       "cost"
+      ],
+      "move": [
+       [
+        "meas",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "row",
+        "tokens in and out",
+        "sand"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "gen": "dashed",
+       "meas": "solid"
+      }
+     },
+     {
+      "say": "The third one asks if the answer was right. For this, Tom needs a list.",
+      "mark": [
+       "qual"
+      ],
+      "notes": [
+       [
+        "row",
+        "right or wrong?",
+        "sand"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "gen": "dashed",
+       "meas": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "Ask about each answer: how fast, how expensive, how right?"
+    ],
+    "part": 1
+   },
+   {
+    "title": "The model adds one likely piece after the other",
+    "show": [
+     "cust",
+     "helper",
+     "model"
+    ],
+    "links": {
+     "text": "hide",
+     "edit": "hide",
+     "meas": "hide",
+     "judge": "hide"
+    },
+    "beats": [
+     {
+      "say": "The model gets a text, and it gives each possible next piece a chance.",
+      "mark": [
+       "model"
+      ],
+      "move": [
+       [
+        "gen",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "model",
+        "days: 61 percent",
+        "violet"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "gen": "solid"
+      }
+     },
+     {
+      "say": "One piece goes to the end of the text, and then it starts again.",
+      "mark": [
+       "model"
+      ],
+      "move": [
+       [
+        "gen",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "gen",
+        "msg",
+        1100
+       ]
+      ],
+      "notes": [
+       [
+        "model",
+        "piece after piece",
+        "violet"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "gen": "solid"
+      }
+     },
+     {
+      "say": "Such a piece is a token, for example a word or one digit.",
+      "mark": [
+       "helper"
+      ],
+      "move": [
+       [
+        "gen",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "helper",
+        "I · do · not · know",
+        "sand"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "gen": "solid"
+      }
+     },
+     {
+      "say": "No step checks a fact. So a likely end, such as 30 days, can be false.",
+      "voice": "No step checks a fact. So a likely end, such as thirty days, can be false.",
+      "mark": [
+       "model"
+      ],
+      "move": [
+       [
+        "gen",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "model",
+        "likely, not checked",
+        "danger"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "gen": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A model writes what is likely. It does not know if it is true."
+    ],
+    "part": 2
+   },
+   {
+    "title": "One changed page, another helper",
+    "show": [
+     "cust",
+     "helper",
+     "model",
+     "page",
+     "tom",
+     "time",
+     "cost",
+     "qual"
+    ],
+    "links": {
+     "meas": "hide",
+     "judge": "hide"
+    },
+    "beats": [
+     {
+      "say": "The helper sends the rules and the instruction with each question.",
+      "mark": [
+       "page"
+      ],
+      "move": [
+       [
+        "text",
+        "write"
+       ],
+       [
+        "gen",
+        "msg",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "page",
+        "about 250 tokens",
+        "sand"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "gen": "solid",
+       "text": "solid",
+       "edit": "dashed"
+      }
+     },
+     {
+      "say": "The old instruction has the sentence: I do not know, please call us.",
+      "mark": [
+       "page"
+      ],
+      "move": [
+       [
+        "text",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "page",
+        "I do not know",
+        "mint"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "gen": "dashed",
+       "text": "solid",
+       "edit": "dashed"
+      }
+     },
+     {
+      "say": "Tom writes a warmer one, and this sentence is gone.",
+      "mark": [
+       "tom"
+      ],
+      "move": [
+       [
+        "edit",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "tom",
+        "warm and complete",
+        "sand"
+       ],
+       [
+        "page",
+        "sentence is gone",
+        "danger"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "gen": "dashed",
+       "text": "dashed",
+       "edit": "solid"
+      }
+     },
+     {
+      "say": "Now the helper names 14 days for a bag, but this rule is for shoes.",
+      "voice": "Now the helper names fourteen days for a bag, but this rule is for shoes.",
+      "mark": [
+       "cust"
+      ],
+      "move": [
+       [
+        "ask",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "cust",
+        "14 days: for shoes",
+        "danger"
+       ]
+      ],
+      "links": {
+       "ask": "solid",
+       "gen": "dashed",
+       "text": "dashed",
+       "edit": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "No line of code is new, and the helper behaves in another way."
+    ],
+    "part": 3
+   },
+   {
+    "title": "Long answers cost time and money",
+    "show": [
+     "cust",
+     "helper",
+     "model",
+     "time",
+     "cost",
+     "qual"
+    ],
+    "links": {
+     "text": "hide",
+     "edit": "hide",
+     "judge": "hide"
+    },
+    "beats": [
+     {
+      "say": "The old version writes 25 tokens for each answer, and usually needs 0.4 seconds.",
+      "voice": "The old version writes twenty-five tokens for each answer, and usually needs less than half a second.",
+      "mark": [
+       "helper"
+      ],
+      "move": [
+       [
+        "gen",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "meas",
+        "write",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "row",
+        "0.4 s, 25 tokens",
+        "mint"
+       ]
+      ],
+      "set": {
+       "time": {
+        "value": 0.15
+       },
+       "cost": {
+        "value": 0.15
+       }
+      },
+      "links": {
+       "ask": "dashed",
+       "gen": "solid",
+       "meas": "solid"
+      }
+     },
+     {
+      "say": "The new version writes 302 tokens, one after the other.",
+      "voice": "The new version writes three hundred and two tokens, one after the other.",
+      "mark": [
+       "model"
+      ],
+      "move": [
+       [
+        "gen",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "gen",
+        "back",
+        500,
+        "back"
+       ],
+       [
+        "gen",
+        "back",
+        1000,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "model",
+        "302 tokens",
+        "danger"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "gen": "solid",
+       "meas": "dashed"
+      }
+     },
+     {
+      "say": "So its last word comes after 4.6 seconds, and one time after 19.3.",
+      "voice": "So its last word usually comes after more than four seconds, and one time after nineteen.",
+      "mark": [
+       "time"
+      ],
+      "move": [
+       [
+        "meas",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "row",
+        "4.6 s, slowest 19.3",
+        "danger"
+       ]
+      ],
+      "set": {
+       "time": {
+        "value": 0.95
+       }
+      },
+      "links": {
+       "ask": "dashed",
+       "gen": "dashed",
+       "meas": "solid"
+      }
+     },
+     {
+      "say": "And 1,000 answers cost $1.72, and not $0.38.",
+      "voice": "And one thousand answers cost one dollar seventy-two, and not thirty-eight cents.",
+      "mark": [
+       "cost"
+      ],
+      "move": [
+       [
+        "meas",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "row",
+        "$1.72 for 1,000",
+        "danger"
+       ]
+      ],
+      "set": {
+       "cost": {
+        "value": 0.95
+       }
+      },
+      "links": {
+       "ask": "dashed",
+       "gen": "dashed",
+       "meas": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The model makes one token after the other, so each one costs time and money."
+    ],
+    "part": 4
+   },
+   {
+    "title": "A list of questions gives the third number",
+    "show": [
+     "cust",
+     "helper",
+     "model",
+     "tom",
+     "time",
+     "cost",
+     "qual",
+     "cases"
+    ],
+    "links": {
+     "text": "hide",
+     "edit": "hide",
+     "meas": "hide"
+    },
+    "beats": [
+     {
+      "say": "Tom writes twenty questions, each one with the words of a right answer.",
+      "mark": [
+       "cases"
+      ],
+      "notes": [
+       [
+        "cases",
+        "20 questions",
+        "sand"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "gen": "dashed",
+       "judge": "dashed"
+      }
+     },
+     {
+      "say": "Eight of them have no answer in the rules. There, the helper must say so.",
+      "mark": [
+       "cases"
+      ],
+      "move": [
+       [
+        "judge",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "cases",
+        "8 with no rule",
+        "violet"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "gen": "dashed",
+       "judge": "solid"
+      }
+     },
+     {
+      "say": "The old version gets 15 of 20, and the new one gets 12.",
+      "voice": "The old version gets fifteen of twenty, and the new one gets twelve.",
+      "mark": [
+       "qual"
+      ],
+      "move": [
+       [
+        "judge",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "row",
+        "15 of 20, then 12 of 20",
+        "sand"
+       ]
+      ],
+      "set": {
+       "qual": {
+        "value": 0.7
+       }
+      },
+      "links": {
+       "ask": "dashed",
+       "gen": "dashed",
+       "judge": "solid"
+      }
+     },
+     {
+      "say": "The program compares only words, so Tom also reads some answers himself.",
+      "mark": [
+       "tom"
+      ],
+      "notes": [
+       [
+        "tom",
+        "reads, right and wrong",
+        "mint"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "gen": "dashed",
+       "judge": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Put questions on the list that your app cannot answer."
+    ],
+    "part": 5
+   },
+   {
+    "title": "The gate has three limits",
+    "show": [
+     "cust",
+     "helper",
+     "model",
+     "page",
+     "tom",
+     "time",
+     "cost",
+     "qual",
+     "cases"
+    ],
+    "links": {},
+    "beats": [
+     {
+      "say": "Tom writes a limit for each gauge, a little wider than the old version.",
+      "mark": [
+       "tom"
+      ],
+      "notes": [
+       [
+        "row",
+        "6 s, $0.5, 70 percent",
+        "violet"
+       ]
+      ],
+      "set": {
+       "time": {
+        "value": 0.15
+       },
+       "cost": {
+        "value": 0.15
+       },
+       "qual": {
+        "value": 0.15
+       }
+      },
+      "links": {
+       "ask": "dashed",
+       "gen": "dashed",
+       "text": "dashed",
+       "edit": "dashed",
+       "meas": "dashed",
+       "judge": "dashed"
+      }
+     },
+     {
+      "say": "The new version breaks all three, so the pipeline stops before the release.",
+      "mark": [
+       "cost"
+      ],
+      "move": [
+       [
+        "meas",
+        "write"
+       ],
+       [
+        "judge",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "row",
+        "STOP, exit code 1",
+        "danger"
+       ]
+      ],
+      "set": {
+       "time": {
+        "value": 0.95
+       },
+       "cost": {
+        "value": 0.95
+       },
+       "qual": {
+        "value": 0.95
+       }
+      },
+      "links": {
+       "ask": "dashed",
+       "gen": "dashed",
+       "text": "dashed",
+       "edit": "dashed",
+       "meas": "solid",
+       "judge": "solid"
+      }
+     },
+     {
+      "say": "Tom writes a third page: warm, short, and with the old hard sentence.",
+      "mark": [
+       "page"
+      ],
+      "move": [
+       [
+        "edit",
+        "write"
+       ],
+       [
+        "text",
+        "write",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "page",
+        "warm and short",
+        "mint"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "gen": "dashed",
+       "text": "solid",
+       "edit": "solid",
+       "meas": "dashed",
+       "judge": "dashed"
+      }
+     },
+     {
+      "say": "It gets 90 percent, and all three gauges are green. So it goes out.",
+      "voice": "It gets ninety percent, and all three gauges are green. So it goes out.",
+      "mark": [
+       "qual"
+      ],
+      "move": [
+       [
+        "meas",
+        "write"
+       ],
+       [
+        "judge",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "row",
+        "GO, 90 percent",
+        "mint"
+       ]
+      ],
+      "set": {
+       "time": {
+        "value": 0.15
+       },
+       "cost": {
+        "value": 0.15
+       },
+       "qual": {
+        "value": 0.15
+       }
+      },
+      "links": {
+       "ask": "dashed",
+       "gen": "dashed",
+       "text": "dashed",
+       "edit": "dashed",
+       "meas": "solid",
+       "judge": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Start the gate when the instruction or the model changes."
+    ],
+    "part": 6
+   },
+   {
+    "title": "When you need the three gauges",
+    "show": [
+     "cust",
+     "helper",
+     "model",
+     "page",
+     "tom",
+     "time",
+     "cost",
+     "qual",
+     "cases"
+    ],
+    "links": {},
+    "beats": [
+     {
+      "say": "A helper for your own team needs only ten answers that you read.",
+      "mark": [
+       "tom"
+      ],
+      "notes": [
+       [
+        "tom",
+        "reads 10 answers",
+        "sand"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "gen": "dashed",
+       "text": "dashed",
+       "edit": "dashed",
+       "meas": "dashed",
+       "judge": "dashed"
+      }
+     },
+     {
+      "say": "When customers believe the answers, use the three numbers and a gate.",
+      "mark": [
+       "cost"
+      ],
+      "move": [
+       [
+        "meas",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "row",
+        "3 numbers, 1 gate",
+        "mint"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "gen": "dashed",
+       "text": "dashed",
+       "edit": "dashed",
+       "meas": "solid",
+       "judge": "dashed"
+      }
+     },
+     {
+      "say": "A wrong answer from the live shop becomes a new line on the list.",
+      "mark": [
+       "cases"
+      ],
+      "move": [
+       [
+        "judge",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "cases",
+        "one more case",
+        "mint"
+       ]
+      ],
+      "links": {
+       "ask": "dashed",
+       "gen": "dashed",
+       "text": "dashed",
+       "edit": "dashed",
+       "meas": "dashed",
+       "judge": "solid"
+      }
+     },
+     {
+      "say": "Now the customer hears: I do not know, please call us. And this is true.",
+      "mark": [
+       "cust"
+      ],
+      "move": [
+       [
+        "ask",
+        "msg"
+       ],
+       [
+        "gen",
+        "msg",
+        700
+       ],
+       [
+        "ask",
+        "back",
+        1700,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "cust",
+        "short and true",
+        "mint"
+       ]
+      ],
+      "links": {
+       "ask": "solid",
+       "gen": "solid",
+       "text": "dashed",
+       "edit": "dashed",
+       "meas": "dashed",
+       "judge": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Write five questions that your app must answer, and one that it cannot know."
+    ],
+    "part": 7
+   }
+  ]
+ }
+}
