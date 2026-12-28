@@ -56,7 +56,7 @@
     s += V.q(0, X, 274, 'UNION', 'shop', { on: 4, now: ['4@union', '6@union'], wait: '@union' }, { z: 32, h: 66 }) + V.ltx(X + 160, 316, 'joins the two answers', { on: 4, wait: '@joins' }, 26);
     // the condition: the same number of columns
     var ring = function (y, a, n, w) { return k.ring(X + 12 + a * ch - 3, y + 9, n * ch + 6, 38, 7, { on: 5, off: 6, wait: w }); }; s += ring(Y1, 7, 11, '@columns') + ring(Y2, 7, 11, '@columns+300');
-    s += V.pill(X + 12 + 12.5 * ch, Y1 + 84, '2 columns', 0, { on: 5, off: 6, now: [], wait: '@two#2' }) + V.pill(X + 12 + 12.5 * ch, Y2 + 84, '2 columns', 0, { on: 5, off: 6, now: [], wait: '@two#3' });
+    s += V.pill(X + 12 + 12.5 * ch, Y1 + 84, '2 columns', 0, { on: 5, off: 6, now: [], wait: '@two' }) + V.pill(X + 12 + 12.5 * ch, Y2 + 84, '2 columns', 0, { on: 5, off: 6, now: [], wait: '@two+200' });
     s += k.duoI('database', X, 530, 700, 'A normal word of SQL', 'For example: the orders of this year and of last year', { on: 6, now: ['6@normal'], wait: '@normal' }, {}, { on: 6, wait: '@example' });
     return { s: s, dy: 0, go: V.each(6, function (n, mv) { R.forEach(function (_, j) { var a = [0, from(j)], b = [0, slot(j)]; if (n === 4 && mv) { var u = L(4, '@joins', 0); V.go('w8' + j, mv, [[0, a], [u, a], [u + 900, b]]); } else V.go('w8' + j, false, [[0, n < 4 ? a : b]]); }); }) };
   };

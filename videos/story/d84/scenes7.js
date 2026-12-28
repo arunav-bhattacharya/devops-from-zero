@@ -49,7 +49,7 @@
 
   S[30] = function () {
     return { s: k.dos([['Send values as parameters', 'They can never become a command', 2, '@send', '@never'], ['Follow each value back', 'The tool knows only the form', 3, '@follow', '@tool'], ['End a leaked key first', 'A deleted line leaves the copies', 4, '@end', '@deleted']],
-      [['Do not clean the word by hand', 'You will forget one way around', 5, '@not', '@forget'], ['No switch off with no reason', 'The next person must know why', 6, '@not', '@next'], ['Not on the app of others', 'There, it is a crime', 7, '@only', '@crime']]), dy: 0 };
+      [['Do not clean the word by hand', 'You will forget one case', 5, '@not', '@forget'], ['No switch off with no reason', 'The next person must know why', 6, '@not', '@next'], ['Not on the app of others', 'There, it is a crime', 7, '@only', '@crime']]), dy: 0 };
   };
 
   S[31] = function () {

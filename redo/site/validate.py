@@ -630,6 +630,14 @@ def check_stage(L, r):
     S, w = L["stage"], "stage"
     if not isinstance(S, dict):
         return r.err("stage: must be an object")
+    # a "mat" that bundle.js does not know is a flat shape in a CSS colour, and nothing else tells it
+    mats = set(re.findall(r"^    (\w+): \['#", (ROOT / "site/stage/bundle.js").read_text().split("var MATS = {", 1)[1].split("};", 1)[0], re.M))
+    todo = [S]
+    while todo:
+        o = todo.pop()
+        if isinstance(o, dict) and isinstance(o.get("mat"), str) and o["mat"] not in mats and not o["mat"].startswith("#"):
+            r.err(f"stage: mat {o['mat']!r} is no material (use {', '.join(sorted(mats))})")
+        todo += list(o.values()) if isinstance(o, dict) else o if isinstance(o, list) else []
     # A lesson with a film (its parts name their "steps"): the diagram is the map of the page. Each step has the name of its part, and its rule
     # in "callout". The three fact chips are a choice (all steps, or none), and the drawing can have its own size
     form = any("steps" in s for s in L.get("sections", []))

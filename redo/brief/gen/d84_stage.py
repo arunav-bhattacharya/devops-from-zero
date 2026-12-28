@@ -20,7 +20,7 @@ STRANGER = {"role": "engineer", "cut": "short", "hair": "#3A3532", "shirt": "#6B
 THINGS = {
     "shop": {"kind": "Container", "at": [0, 0], "phone": [0, 0], "name": "Nailbox", "opts": {"mat": "blue"}},
     "out": {"kind": "Person", "at": [0, -14], "phone": [0, -9], "name": "A stranger", "opts": STRANGER},
-    "db": {"kind": "Cylinder", "at": [0, 13], "phone": [0, 9], "name": "The database", "tag": "over", "opts": {"rx": 30, "h": 30, "icon": "database"}},
+    "db": {"kind": "Cylinder", "at": [0, 13], "phone": [0, 9], "name": "The database", "tag": "over", "opts": {"rx": 30, "h": 30, "mat": "slab", "icon": "database"}},
     "code": {"kind": "Docs", "at": [-10, 0], "phone": [-9, 0], "name": "The code", "tag": "over"},
     "scan": {"kind": "Lens", "at": [-10, 10], "phone": [-9, 8], "name": "The scans", "tag": "over"},
     "nina": {"kind": "Person", "at": [11, 0], "phone": [9, 0], "name": "Nina", "opts": person("Nina", hold="laptop")},
@@ -69,14 +69,14 @@ STEPS = [
     ], ("insight", "Key idea", "SQL injection: a text from outside is read as a command."), RUN[:3], ["type", "ask"]),
 
     step("Look at each door from outside", [
-        beat("Nina asks three questions at each door of the shop.", ["nina"], [("work", "msg")], [("nina", "who? sends? gets?", "violet")]),
-        beat("At the search, each stranger can send each text.", ["out"], [TYPE], [("out", "each text", "sand")]),
+        beat("Nina asks three questions at each door of the shop.", ["nina"], [("work", "msg")], [("nina", "who? sends? gets?", "sand")]),
+        beat("At the search, each stranger can send each text.", ["out"], [TYPE], [("out", "each text", "violet")]),
         beat("Behind this door stands the full database, so this line comes first.", ["db"], [ASK], [("db", "tools, vouchers, orders", "sand")]),
         beat("The office page asks nobody for a password, so this is a second hole.", ["shop"], [("type", "msg"), SEE], [("shop", "/office: no lock", "danger")]),
     ], ("tip", "Do this", "Start at the door that each stranger can use."), RUN, ["type", "ask", "work"]),
 
     step("A program reads the code", [
-        beat("The code scan reads all files, and it does not start the shop.", ["scan", "code"], [("read", "write")], [("scan", "bandit", "violet")]),
+        beat("The code scan reads all files, and it does not start the shop.", ["scan", "code"], [("read", "write")], [("scan", "bandit", "sand")]),
         beat("It looks for patterns, such as a question with a glued piece.", ["code"], [], [("code", "text + word", "sand")]),
         beat("It finds two places in one file and ends with exit code one.", ["scan"], [("read", "write")], [("scan", "2 findings", "danger")]),
     ], ("insight", "Key idea", "A finding is a line that fits a pattern. It is a question to you."), ALL[:5], ["run", "read"]),
@@ -89,21 +89,21 @@ STEPS = [
     ], ("warn", "The trap", "Low confidence does not mean that the line is safe."), ALL[:5], ["type", "run", "read"]),
 
     step("The word goes on its own way", [
-        beat("Now the shop sends the question first, with an empty place in it.", ["shop"], [("ask", "msg")], [("shop", "kind = ?", "violet")]),
+        beat("Now the shop sends the question first, with an empty place in it.", ["shop"], [("ask", "msg")], [("shop", "kind = ?", "plain")]),
         beat("Then the word follows alone, and the database only compares it.", ["db"], [TYPE, ("ask", "msg", 1100)], [("db", "only a value", "mint")]),
         beat("The strange word finds nothing, because no tool has this kind.", ["out"], [("ask", "back", 0, "back"), ("type", "back", 900, "back")], [("out", "no tools", "mint")]),
         beat("Nina keeps the strange word as a test, and three tests are green.", ["nina"], [("work", "msg")], [("nina", "3 tests, OK", "mint")]),
     ], ("insight", "Key idea", "A parameter is a value for an empty place in the question."), RUN, ["type", "ask", "work"]),
 
     step("A key in a file is an open key", [
-        beat("A second scan looks for texts with the shape of a key.", ["scan"], [("read", "write")], [("scan", "betterleaks", "violet")]),
+        beat("A second scan looks for texts with the shape of a key.", ["scan"], [("read", "write")], [("scan", "betterleaks", "sand")]),
         beat("It finds a key in the settings, and each copy of the code has it.", ["code"], [], [("code", "AKIA...", "danger"), ("out", "a copy of the key?", "danger")]),
         beat("Nina ends the key at its own service first, and it opens nothing.", ["nina"], [], [("nina", "1. end the key", "mint"), ("out", "opens nothing", "mint")]),
         beat("Then she takes it out of the file, and the next scan is clean.", ["nina", "code"], [("read", "write")], [("nina", "2. clean the file", "mint"), ("code", "no key", "mint")]),
     ], ("tip", "Do this", "End the key first. A deleted line does not change the copies."), ALL, ["run", "read", "work"]),
 
     step("Three questions for each change", [
-        beat("Both scans run in the pipeline, for each pull request.", ["scan", "code"], [("read", "write")], [("scan", "two checks", "violet")]),
+        beat("Both scans run in the pipeline, for each pull request.", ["scan", "code"], [("read", "write")], [("scan", "two checks", "sand")]),
         beat("They do not see the missing lock on the office page.", ["shop"], [], [("shop", "/office: no lock", "danger")]),
         beat("The list found it, and now the page asks for a token.", ["nina", "shop"], [("work", "msg")], [("nina", "the list", "mint"), ("shop", "401 for strangers", "mint")]),
         beat("The stranger tries the long word again and gets no tools.", ["out"], [TYPE, SEE], [("out", "no tools", "mint")]),

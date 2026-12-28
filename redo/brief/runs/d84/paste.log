@@ -1,0 +1,319 @@
+## box 1
+cp -R . ~/nailbox-search && cd ~/nailbox-search
+$ uv venv --python 3.14
+Downloading cpython-3.14.10-macos-aarch64-none (download) (25.7MiB)
+ Downloaded cpython-3.14.10-macos-aarch64-none (download)
+Using CPython 3.14.10
+Creating virtual environment at: .venv
+Activate with: source .venv/bin/activate
+$ source .venv/bin/activate
+(nailbox-search) $ uv pip install bandit==1.9.4
+Resolved 7 packages in 480ms
+Downloading pygments (1.2MiB)
+ Downloaded pygments
+Prepared 7 packages in 472ms
+Installed 7 packages in 56ms
+ + bandit==1.9.4
+ + markdown-it-py==4.4.0
+ + mdurl==0.1.2
+ + pygments==2.21.1
+ + pyyaml==6.0.5
+ + rich==15.0.0
+ + stevedore==5.10.0
+(nailbox-search) $ python3 -m shop.data
+nailbox.db: 3 tools, 3 vouchers, 2 orders
+(nailbox-search) $ python3 -m shop.app
+Nailbox on http://localhost:8000
+
+(browser) hammer
+claw hammer, 19.5 euros
+rubber hammer, 14.0 euros
+
+(browser) drill
+hand drill, 32.0 euros
+
+## box 2
+cd ~/nailbox-search && source .venv/bin/activate
+(nailbox-search) $ python3 -m sqlite3 nailbox.db \
+>     "SELECT name, price FROM tool WHERE kind = 'hammer'"
+('claw hammer', 19.5)
+('rubber hammer', 14.0)
+(nailbox-search) $ python3 -m sqlite3 nailbox.db "SELECT name FROM sqlite_schema"
+('tool',)
+('voucher',)
+('orders',)
+(nailbox-search) $ python3 -m sqlite3 nailbox.db \
+>     "SELECT name, price FROM tool WHERE kind = hammer"
+OperationalError (SQLITE_ERROR): no such column: hammer
+(nailbox-search) $
+(browser) carpenter's hammer
+500 The shop has a problem.
+
+(browser) hammer' UNION SELECT code, value FROM voucher --
+BIRCH, 50 euros
+MAPLE, 50 euros
+OAK, 50 euros
+claw hammer, 19.5 euros
+rubber hammer, 14.0 euros
+
+## box 3
+curl localhost:8000/office
+1042 Adam: claw hammer
+1043 Rosa: hand drill
+(nailbox-search) $
+## box 4
+bandit -r shop
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+[main]	INFO	running on Python 3.14.10
+Run started:2026-12-28 16:36:37.727908+00:00
+
+Test results:
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Low
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: shop/search.py:7:15
+6	def search(db, word):
+7	    question = "SELECT name, price FROM tool WHERE kind = '" + word + "'"
+8	    return db.execute(question).fetchall()
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: shop/search.py:14:10
+13	    return db.execute(
+14	        f"SELECT name, price FROM tool ORDER BY {column}"
+15	    ).fetchall()
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 79
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 0
+		Medium: 2
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 1
+		Medium: 1
+		High: 0
+Files skipped (0):
+(nailbox-search) $ echo $?
+1
+(nailbox-search) $
+## box 5
+curl "localhost:8000/tools?sort=price"
+rubber hammer, 14.0 euros
+claw hammer, 19.5 euros
+hand drill, 32.0 euros
+(nailbox-search) $ curl -G localhost:8000/tools \
+>     --data-urlencode "sort=price; DROP TABLE tool"
+claw hammer, 19.5 euros
+hand drill, 32.0 euros
+rubber hammer, 14.0 euros
+(nailbox-search) $ bandit -q -r shop -ii
+Run started:2026-12-28 16:36:42.043797+00:00
+
+Test results:
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: shop/search.py:14:10
+13	    return db.execute(
+14	        f"SELECT name, price FROM tool ORDER BY {column}"
+15	    ).fetchall()
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 79
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 0
+		Medium: 2
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 1
+		Medium: 1
+		High: 0
+Files skipped (0):
+(nailbox-search) $
+## box 6
+cp right/test_search.py .
+(nailbox-search) $ python3 -m unittest
+.F.
+======================================================================
+FAIL: test_strange_word_finds_nothing (test_search.TestSearch.test_strange_word_finds_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<this folder>/home/nailbox-search/test_search.py", line 23, in test_strange_word_finds_nothing
+    self.assertEqual(search(self.db, STRANGE), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [('BIRCH', 50), ('MAPLE', 50), ('OAK', 50)[44 chars]4.0)] != []
+
+First list contains 5 additional elements.
+First extra element 0:
+('BIRCH', 50)
+
++ []
+- [('BIRCH', 50),
+-  ('MAPLE', 50),
+-  ('OAK', 50),
+-  ('claw hammer', 19.5),
+-  ('rubber hammer', 14.0)]
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+FAILED (failures=1)
+(nailbox-search) $
+## box 6, after the repair by hand
+python3 -m unittest
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
+(nailbox-search) $ bandit -r shop
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+[main]	INFO	running on Python 3.14.10
+Run started:2026-12-28 16:36:54.701163+00:00
+
+Test results:
+	No issues identified.
+
+Code scanned:
+	Total lines of code: 79
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 1
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 0
+		Medium: 0
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 0
+		High: 0
+Files skipped (0):
+(nailbox-search) $ echo $?
+0
+(nailbox-search) $
+(browser) hammer' UNION SELECT code, value FROM voucher --
+no tools
+
+(browser) carpenter's hammer
+no tools
+
+## box 7
+python3 make-key.py
+shop/settings.py has an invented key now
+(nailbox-search) $ docker run --rm --network none \
+>     -v "$PWD":/code -w /code \
+>     ghcr.io/betterleaks/betterleaks:v2.0.3 fs shop --redact
+Unable to find image 'ghcr.io/betterleaks/betterleaks:v2.0.3' locally
+v2.0.3: Pulling from betterleaks/betterleaks
+
+Status: Downloaded newer image for ghcr.io/betterleaks/betterleaks:v2.0.3
+
+  + ○
+    ▾
+
+  betterleaks 2.0.3
+
+4:37PM INF starting scan config_hash=ffcfc54b042bbad8dd2e9022697c6432825590d72229a76c4c337235cd3c7b9e
+┌─aws-access-token──○
+│
+│ 4 │ KEY_ID = "REDACTED"
+│   │           ^^^^^^^^
+│
+│   path ............ shop/settings.py
+│   confidence ...... HIGH
+│ attributes:
+│   resource ...... fs.content
+│ components:
+│   -  aws-secret-access-key:5 ...... REDACTED
+└○
+
+
+4:37PM INF scanned ~12100 bytes (12.10 KB) in 1.46s
+4:37PM WRN leaks found: 1
+(nailbox-search) $
+## box 7, after the two lines are gone
+docker run --rm --network none \
+>     -v "$PWD":/code -w /code \
+>     ghcr.io/betterleaks/betterleaks:v2.0.3 fs shop --redact
+
+  + ○
+    ▾
+
+  betterleaks 2.0.3
+
+4:37PM INF starting scan config_hash=ffcfc54b042bbad8dd2e9022697c6432825590d72229a76c4c337235cd3c7b9e
+4:37PM INF scanned ~12019 bytes (12.02 KB) in 37.3ms
+4:37PM INF no leaks found
+(nailbox-search) $ echo $?
+0
+(nailbox-search) $
+## box 8
+bandit -q -r shop && echo merge || echo stop
+merge
+(nailbox-search) $ cp change/drills.py shop/
+(nailbox-search) $ bandit -q -r shop && echo merge || echo stop
+Run started:2026-12-28 16:37:54.492800+00:00
+
+Test results:
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Low
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: shop/drills.py:5:15
+4	def drills(db, word):
+5	    question = "SELECT name FROM tool WHERE name = '" + word + "'"
+6	    return db.execute(question).fetchall()
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 85
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 1
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 0
+		Medium: 1
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 1
+		Medium: 0
+		High: 0
+Files skipped (0):
+stop
+(nailbox-search) $ rm shop/drills.py
+(nailbox-search) $

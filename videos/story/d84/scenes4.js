@@ -38,7 +38,7 @@
     ROW.forEach(function (r, i) { var y = Y + HH + i * RH, m = y + RH / 2, now = { 0: ['4@line'], 1: ['6@office'], 3: ['5@line'] }[i] || [];
       s += part('<rect class="hl" x="' + (X + 6) + '" y="' + (y + 6) + '" width="1076" height="' + (RH - 12) + '" rx="12"/>' + V.doorD(X + 42, m + 36, 1.02) + text(X + 82, m + 9, r[0], V.fz(24)), KP({ on: r[2], now: now, wait: L(1, r[3], 0) + i * 150 }));
       r[4].forEach(function (c, j) { s += c[3] ? part('<rect class="own" x="' + (XS[j + 1] + 12) + '" y="' + (m - 23) + '" width="' + (k.tw2(c[0], 24, 650) + 24) + '" height="46" rx="10" fill="' + C[c[3]][0] + '"/>' + text(XS[j + 1] + 24, m + 8.500, c[0], V.fz(24, C[c[3]][2])), KP({ on: c[1], now: [], wait: c[2] })) : V.ltx(XS[j + 1] + 22, m + 8.5, c[0], { on: c[1], wait: c[2] }, k.tw2(c[0], 24, 500) + 30 > WS[j + 1] ? 22 : 24, 0, 500); }); });
-    var oy = Y + HH + RH; s += V.ask(X + 62, oy + 32, { on: 6, wait: '@stops' }, 15) + V.pill(XS[2] + 208, oy + RH / 2, 'Test this', 'bad', { on: 7, now: ['7@test'], wait: '@test' }, 24);
+    var oy = Y + HH + RH; s += V.ask(X + 62, oy + 32, { on: 6, wait: '@stops' }, 15) + V.pill(XS[2] + 208, oy + RH / 2, 'Test this', 0, { on: 7, now: ['7@test'], wait: '@test' }, 24);
     return { s: s, dy: 0 };
   };
 

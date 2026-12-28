@@ -41,7 +41,7 @@ In the log of a real web server, the same word looks different. An address canno
 | a space | `+` or `%20` |
 | `,` (a comma) | `%2C` |
 
-So you can look for such words in your own log. This command prints each line with a quote mark, or with the word UNION between two spaces:
+So you can look for such words in your own log. This command prints each line with a quote mark, or with the word UNION between two spaces. In the pattern, `|` means "or", and `\\+` is a normal plus sign:
 
 ```bash
 $ grep -iE "%27|(\\+|%20)union(\\+|%20)" access.log
@@ -77,6 +77,8 @@ The word goes between the two quote marks. See what the database reads for four 
 | `carpenter's hammer` | `kind = 'carpenter's hammer'` | An error: `near "s": syntax error` |
 | `' OR 1=1 --` | `kind = '' OR 1=1 --'` | All 3 tools |
 | the word of the stranger | `kind = 'hammer' UNION SELECT ...` | 2 hammers and 3 vouchers |
+
+In the last row, the page shows the vouchers first. SQLite leaves out double rows in a UNION, and for this it sorts the list.
 
 The third word needs no name of a table. It says: the kind is empty, or one is equal to one. The second half is true for each row, so each row comes back.
 
@@ -114,7 +116,7 @@ Write what you do about each line. Four answers are possible:
 - Give it to somebody. A service for payments keeps the card numbers, so you never have them.
 - Live with it, and write down who decided this, and why."""
 
-S3 = """The command `bandit -r shop` reads each Python file in the folder `shop`. These are the two findings. We left out the line `CWE`, the public number for this kind of fault, and a line with a link:
+S3 = """The command `bandit -r shop` reads each Python file in the folder `shop`. These are the two findings. We left out the start and the end of the output, a line with a link, and the line `CWE`. CWE is the public number for this kind of fault:
 
 ```text
 $ bandit -r shop
@@ -170,7 +172,7 @@ The second finding of the shop is a false alarm, because the word of the custome
 
 Why does the shop not send the column as a parameter? Because it does not work. A parameter is always a value. We tried `ORDER BY ?` with the value `price`: no error came, and the tools were not sorted. The database sorted by the fixed text "price", which is the same for each row. So a name of a column or a table needs a fixed list.
 
-Do not trust the word `Confidence` alone. The option `-ii` shows only the findings with medium or high confidence:
+Do not trust the word `Confidence` alone. The option `-ii` shows only the findings with medium or high confidence, and `-q` (quiet) leaves out the messages about the start:
 
 ```text
 $ bandit -q -r shop -ii
@@ -193,7 +195,7 @@ S5 = """The repair is the same in each language: the question has a mark for the
 |---|---|---|
 | `sqlite3` in Python | `?` | `WHERE kind = ?` |
 | `psycopg` in Python, for Postgres | `%s` | `WHERE kind = %s` |
-| JDBC in Java | `?` | `WHERE kind = ?` |
+| JDBC, the usual way from Java to a database | `?` | `WHERE kind = ?` |
 
 The empty place stands without quote marks. The sign `%s` of psycopg looks like the glue of Python, but the value goes into `execute` after a comma, and never after a `%`.
 
@@ -307,19 +309,19 @@ T4 = step("Follow two values", 6,
     "Both words come from the address, so a stranger can write both. The first command sorts by the price: 14, 19.5, 32. The strange word changes nothing: the tools come sorted by name. The last command shows only line 14, the false alarm. The hole in line 7 is not there.",
     "curl \"localhost:8000/tools?sort=price\"\ncurl -G localhost:8000/tools \\\n    --data-urlencode \"sort=price; DROP TABLE tool\"\nbandit -q -r shop -ii")
 T5 = step("Close the hole", 10,
-    ["Run the first two commands. They bring the test with the strange word. It must be red.",
+    ["Run the two commands of the box. They bring the test with the strange word. It must be red.",
      "In `shop/search.py`, change the lines 7 and 8 as shown above. Write the reason above line 12, and `# nosec B608` at the end of the line with the text `ORDER BY`.",
-     "Run the last three commands.",
+     "Run `python3 -m unittest` again. Then run `bandit -r shop`, and directly after it `echo $?`.",
      "In the first terminal, stop the shop with Ctrl+C, and start it again with `python3 -m shop.app`. Search for the strange word one more time."],
     "Before the repair: `FAILED (failures=1)`. After it: `Ran 3 tests` and `OK`, then `No issues identified.`, then `0`. The page says `no tools`. If the codes still come, the shop still runs with the old code.",
-    "cp right/test_search.py .\npython3 -m unittest\npython3 -m unittest\nbandit -r shop\necho $?")
+    "cp right/test_search.py .\npython3 -m unittest")
 T6 = step("Find a key under the doormat", 6,
     ["Run the first command. It invents a key and writes it into `shop/settings.py`. The key opens nothing.",
      "Run the second command. It starts the scanner in a container with no network. With Homebrew, you can also install it, and then `betterleaks fs shop --redact` is enough.",
      "In real life, you now end the key at AWS. Here, delete the two lines with `KEY` in `shop/settings.py`.",
-     "Run the last two commands."],
+     "Run the scan again: press the arrow up until the command comes back, and then Enter. Directly after it, run `echo $?`."],
     "The first scan shows `aws-access-token` in `shop/settings.py`, line 4. The word `REDACTED` stands in the place of the key, and one line says `leaks found: 1`. After you delete the lines, it says `no leaks found`, and `echo $?` prints `0`.",
-    "python3 make-key.py\ndocker run --rm --network none \\\n    -v \"$PWD\":/code -w /code \\\n    ghcr.io/betterleaks/betterleaks:v2.0.3 fs shop --redact\ndocker run --rm --network none \\\n    -v \"$PWD\":/code -w /code \\\n    ghcr.io/betterleaks/betterleaks:v2.0.3 fs shop --redact\necho $?")
+    "python3 make-key.py\ndocker run --rm --network none \\\n    -v \"$PWD\":/code -w /code \\\n    ghcr.io/betterleaks/betterleaks:v2.0.3 fs shop --redact")
 T7 = step("Be the pipeline", 5,
     ["Run the first command. It is the check of the pipeline: the scan, and then one word for the result.",
      "Look at the signs in it. `&&` means: only if it was good. `||` means: only if it was not.",

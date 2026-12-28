@@ -28,7 +28,7 @@
 | 2 | Nina plays it again on her laptop |  | 38 s |
 | 3 | Where do the hammers come from? |  | 38 s |
 | 4 | How do you ask a database? |  | 34 s |
-| 5 | What do the small marks say? |  | 35 s |
+| 5 | What do the small marks say? |  | 34 s |
 | 6 | The shop glues its question together |  | 36 s |
 | 7 | One mark too many |  | 36 s |
 | 8 | Two questions, one answer |  | 32 s |
@@ -53,10 +53,10 @@
 | 27 | What do the tools not see? |  | 40 s |
 | 28 | The scans join the pipeline |  | 37 s |
 | 29 | When is less enough? |  | 33 s |
-| 30 | Dos and don’ts |  | 39 s |
+| 30 | Dos and don’ts |  | 38 s |
 | 31 | The long word again, and your turn |  | 40 s |
 
-Total: about 19:26.
+Total: about 19:25.
 
 ### 1. One very long search word
 
@@ -112,7 +112,7 @@ Total: about 19:26.
 **Picture:** The end of the question, very large: kind = 'hammer'. At “mark” the two marks light up in blue, first the left one, then the right one. The text between them gets a pale blue field: “a text”. All that is outside gets a grey field: “a command”. At “Without” the marks go away, hammer turns grey, and below it: “no such column: hammer” (red).
 
 1. Look at the word hammer in the question. A small mark stands before it, and one after it.
-2. In most programs, such a mark is a quote mark.
+2. Such a mark is called a quote mark.
 3. The first mark says: here a text begins. The second one says: here the text ends.
 4. Between the marks, the database only compares the text with its rows.
 5. Outside of the marks, it reads commands, and it does what they say.
@@ -150,7 +150,7 @@ Total: about 19:26.
 2. Sometimes a person wants the answers of two questions in one list.
 3. The first question gives two hammers. The second one gives three vouchers.
 4. The word union between them joins the two answers: one list with five rows.
-5. One condition: the two questions ask for the same number of columns. Here, it is two and two.
+5. In one list, all rows have the same number of columns. So each question asks for two.
 6. Union is a normal and useful word, for example for the orders of this year and of last year.
 
 ### 9. The strange word, piece by piece
@@ -407,7 +407,7 @@ Total: about 19:26.
 2. Send each value as a parameter, because then it can never become a command.
 3. Follow the value of each finding, because the tool knows only the form of the code.
 4. End a leaked key first, because a deleted line does not change the copies.
-5. Do not take quote marks out of the word yourself, because you will forget one way around.
+5. Do not take quote marks out of the word yourself, because you will forget one case.
 6. Do not switch off a finding with no reason, because the next person must know why it is safe.
 7. And try strange words only on your own app, because on another one it is a crime.
 
@@ -416,7 +416,7 @@ Total: about 19:26.
 **Picture:** nina-office again with the log: “200 /?q=hammer” and below it the long word of the stranger. The page beside it: “no tools”, green. The umbrella of the opening in the rain with its green patch. Then a short list with one line: “one field -> which code? -> which command?” and an empty line for the viewer. At the end four small doors with empty names.
 
 1. The next day, a long search word comes again. It is the same text, from another stranger.
-2. The shop looks for a tool with this strange name, and answers: no tools.
+2. The shop looks for a tool of this strange kind, and answers: no tools.
 3. No voucher code leaves the shop. The word is only a word.
 4. The fourth question of the list was: was it enough? For this hole, a green test says yes.
 5. Now it is your turn. Take one field of your app where a stranger can type.
