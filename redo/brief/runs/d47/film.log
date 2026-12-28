@@ -1,0 +1,458 @@
+sha256:0be62f375c05037abb054869aa8b249f84baa07d7ef1a195b947bc65f2cffa4f
+sha256:295c248f808033460ff269fd187652c3d934febe341f2accbffaeec955e07557
+sha256:50270ca455bb2f8b3807631a9420a2aee3008c5e37bfe00ae774d2373bb04680
+Creating cluster "clinic" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+WARNING: Overriding docker network due to KIND_EXPERIMENTAL_DOCKER_NETWORK
+WARNING: Here be dragons! This is not supported currently.
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 1m30s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 1m30s for control-plane = Ready ⏳
+ • Ready after 17s 💚
+Set kubectl context to "kind-clinic"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-clinic
+
+Have a nice day! 👋
+Image: "clinic:1.2" with ID "sha256:0be62f375c05037abb054869aa8b249f84baa07d7ef1a195b947bc65f2cffa4f" not yet present on node "clinic-control-plane", loading...
+Image: "clinic:1.3" with ID "sha256:295c248f808033460ff269fd187652c3d934febe341f2accbffaeec955e07557" not yet present on node "clinic-control-plane", loading...
+Mon Dec 28 08:18:34 MST 2026
+$ kubectl apply -f labs/clinic-booking/calendar.yaml
+namespace/clinic created
+service/calendar-new created
+deployment.apps/calendar created
+[exit 0]
+deployment "calendar" successfully rolled out
+namespace/argocd created
+networkpolicy.networking.k8s.io/argocd-redis-network-policy serverside-applied
+networkpolicy.networking.k8s.io/argocd-repo-server-network-policy serverside-applied
+networkpolicy.networking.k8s.io/argocd-server-network-policy serverside-applied
+applied after 1.9 s
+deployment.apps/argocd-applicationset-controller condition met
+deployment.apps/argocd-dex-server condition met
+deployment.apps/argocd-notifications-controller condition met
+deployment.apps/argocd-redis condition met
+deployment.apps/argocd-repo-server condition met
+deployment.apps/argocd-server condition met
+partitioned roll out complete: 1 new pods have been updated...
+Argo CD is ready after 47.0 s
+$ kubectl -n argocd get pods
+NAME                                                READY   STATUS    RESTARTS   AGE
+argocd-application-controller-0                     1/1     Running   0          46s
+argocd-applicationset-controller-66bb86dc56-lcwzn   1/1     Running   0          46s
+argocd-dex-server-6b9fc4dcb5-5q2mv                  1/1     Running   0          46s
+argocd-notifications-controller-b9879b4f4-rsrj5     1/1     Running   0          46s
+argocd-redis-858d85dc4f-nrf2r                       1/1     Running   0          46s
+argocd-repo-server-bbbd46774-frj85                  1/1     Running   0          46s
+argocd-server-5d696b767d-dm45m                      1/1     Running   0          46s
+[exit 0]
+e2fd2c176942
+$ git init
+Initialized empty Git repository in ~/booking/.git/
+[exit 0]
+$ git add .
+[exit 0]
+$ git commit -m Booking page 1.3
+[main (root-commit) 8b13376] Booking page 1.3
+ 5 files changed, 61 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 application.yaml
+ create mode 100644 k8s/configmap.yaml
+ create mode 100644 k8s/deployment.yaml
+ create mode 100644 k8s/service.yaml
+[exit 0]
+$ git remote add origin http://localhost:8047/booking.git
+[exit 0]
+$ git push -u origin main
+To http://localhost:8047/booking.git
+ * [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.
+[exit 0]
+## the first sync
+$ kubectl apply -n argocd -f application.yaml
+application.argoproj.io/clinic created
+[exit 0]
+$ kubectl -n argocd get application clinic
+NAME     SYNC STATUS   HEALTH STATUS
+clinic                 
+[exit 0]
+application.argoproj.io/clinic condition met
+Healthy after 29.0 s
+$ kubectl -n argocd get application clinic
+NAME     SYNC STATUS   HEALTH STATUS
+clinic   OutOfSync     Healthy
+[exit 0]
+deployment "clinic" successfully rolled out
+$ kubectl -n clinic exec deployment/clinic -- python book.py
+Page error: no calendar
+[exit 0]
+$ kubectl -n clinic get all
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/calendar-84f6df47f6-27t26   1/1     Running   0          3m5s
+pod/clinic-78d8c7bc49-j926p     1/1     Running   0          68s
+pod/clinic-78d8c7bc49-pf7h9     1/1     Running   0          19s
+
+NAME                   TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
+service/calendar-new   ClusterIP   10.96.31.253   <none>        80/TCP    3m6s
+service/clinic         ClusterIP   10.96.67.92    <none>        80/TCP    92s
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/calendar   1/1     1            1           3m5s
+deployment.apps/clinic     2/2     2            2           91s
+
+NAME                                  DESIRED   CURRENT   READY   AGE
+replicaset.apps/calendar-84f6df47f6   1         1         1       3m5s
+replicaset.apps/clinic-78d8c7bc49     2         2         2       69s
+[exit 0]
+$ kubectl -n clinic get configmap clinic-config -o yaml
+apiVersion: v1
+data:
+  CALENDAR_URL: http://calendar-old
+kind: ConfigMap
+metadata:
+  annotations:
+    argocd.argoproj.io/tracking-id: clinic:/ConfigMap:clinic/clinic-config
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"v1","data":{"CALENDAR_URL":"http://calendar-old"},"kind":"ConfigMap","metadata":{"annotations":{"argocd.argoproj.io/tracking-id":"clinic:/ConfigMap:clinic/clinic-config"},"name":"clinic-config","namespace":"clinic"}}
+  creationTimestamp: "2026-12-28T15:20:07Z"
+  name: clinic-config
+  namespace: clinic
+  resourceVersion: "995"
+  uid: a1d6cd84-cd6a-4517-a3b0-d6bbc13984ee
+[exit 0]
+## argocd, the command, with --core
+Context "kind-dfz-d47-clinic" modified.
+$ argocd login --core
+Context 'kubernetes' updated
+[exit 0]
+$ argocd app get clinic
+Name:               argocd/clinic
+Project:            default
+Server:             https://kubernetes.default.svc
+Namespace:          clinic
+URL:                http://localhost:52319/applications/clinic
+Source:
+- Repo:             http://clinic-git:8000/booking.git
+  Target:           main
+  Path:             k8s
+SyncWindow:         Sync Allowed
+Sync Policy:        Automated
+Sync Status:        Synced to main (8b13376)
+Health Status:      Healthy
+
+GROUP  KIND        NAMESPACE  NAME           STATUS  HEALTH   HOOK  MESSAGE
+       ConfigMap   clinic     clinic-config  Synced                 configmap/clinic-config created
+       Service     clinic     clinic         Synced  Healthy        service/clinic created
+apps   Deployment  clinic     clinic         Synced  Healthy        deployment.apps/clinic created
+[exit 0]
+argocd
+
+~/.config/argocd:
+config
+## by hand, self-heal off
+$ kubectl -n clinic patch configmap clinic-config --type merge -p {"data":{"CALENDAR_URL":"http://calendar-new"}}
+configmap/clinic-config patched
+[exit 0]
+OutOfSync after 2.0 s
+$ kubectl -n argocd get application clinic
+NAME     SYNC STATUS   HEALTH STATUS
+clinic   OutOfSync     Healthy
+[exit 0]
+$ argocd app diff clinic
+
+===== /ConfigMap clinic/clinic-config ======
+3c3
+<   CALENDAR_URL: http://calendar-new
+---
+>   CALENDAR_URL: http://calendar-old
+[exit 1]
+$ kubectl -n clinic rollout restart deployment/clinic
+deployment.apps/clinic restarted
+[exit 0]
+deployment "clinic" successfully rolled out
+$ kubectl -n clinic exec deployment/clinic -- python book.py
+Visit booked: 13 January, 09:30
+[exit 0]
+$ kubectl -n argocd get application clinic
+NAME     SYNC STATUS   HEALTH STATUS
+clinic   OutOfSync     Healthy
+[exit 0]
+after 200 s:
+$ kubectl -n argocd get application clinic
+NAME     SYNC STATUS   HEALTH STATUS
+clinic   OutOfSync     Healthy
+[exit 0]
+$ kubectl -n clinic get configmap clinic-config -o jsonpath={.data}
+{"CALENDAR_URL":"http://calendar-new"}[exit 0]
+
+## self-heal on
+$ kubectl apply -n argocd -f steps/heal/application.yaml
+application.argoproj.io/clinic configured
+[exit 0]
+old value after 1.1 s
+$ kubectl -n argocd get application clinic
+NAME     SYNC STATUS   HEALTH STATUS
+clinic   Synced        Healthy
+[exit 0]
+$ kubectl -n clinic exec deployment/clinic -- python book.py
+Visit booked: 13 January, 09:30
+[exit 0]
+## a patch with self-heal on, six times, one after the other
+patch 1: old value after 0.8 s
+patch 2: old value after 4.7 s
+patch 3: old value after 16.0 s
+patch 4: old value after 54.0 s
+patch 5: old value after 159.7 s
+patch 6: old value after 302.0 s
+patch after a rest of 100 s: old value after 215.8 s
+patch after a rest of 100 s: old value after 199.5 s
+patch after a rest of 100 s: old value after 200.7 s
+$ kubectl -n clinic rollout restart deployment/clinic
+deployment.apps/clinic restarted
+[exit 0]
+deployment "clinic" successfully rolled out
+$ kubectl -n argocd get application clinic
+NAME     SYNC STATUS   HEALTH STATUS
+clinic   Synced        Healthy
+[exit 0]
+$ kubectl -n clinic exec deployment/clinic -- python book.py
+Page error: no calendar
+[exit 0]
+## the repair in Git
+$ git diff
+diff --git a/k8s/configmap.yaml b/k8s/configmap.yaml
+index 7492859..d442766 100644
+--- a/k8s/configmap.yaml
++++ b/k8s/configmap.yaml
+@@ -1,6 +1,6 @@
+ apiVersion: v1
+ kind: ConfigMap
+ metadata:
+-  name: clinic-config
++  name: clinic-config-2
+ data:
+-  CALENDAR_URL: http://calendar-old
++  CALENDAR_URL: http://calendar-new
+diff --git a/k8s/deployment.yaml b/k8s/deployment.yaml
+index 3c78d68..f0b2d52 100644
+--- a/k8s/deployment.yaml
++++ b/k8s/deployment.yaml
+@@ -18,7 +18,7 @@ spec:
+           image: clinic:1.3
+           envFrom:
+             - configMapRef:
+-                name: clinic-config
++                name: clinic-config-2
+           readinessProbe:
+             httpGet:
+               path: /health
+[exit 0]
+$ git commit -am Calendar has a new address
+[main e5886ea] Calendar has a new address
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+[exit 0]
+$ git push
+To http://localhost:8047/booking.git
+   8b13376..e5886ea  main -> main
+[exit 0]
+$ argocd app get clinic --refresh
+Name:               argocd/clinic
+Project:            default
+Server:             https://kubernetes.default.svc
+Namespace:          clinic
+URL:                http://localhost:58786/applications/clinic
+Source:
+- Repo:             http://clinic-git:8000/booking.git
+  Target:           main
+  Path:             k8s
+SyncWindow:         Sync Allowed
+Sync Policy:        Automated
+Sync Status:        OutOfSync from main (e5886ea)
+Health Status:      Healthy
+
+GROUP  KIND        NAMESPACE  NAME             STATUS     HEALTH   HOOK  MESSAGE
+       ConfigMap   clinic     clinic-config    OutOfSync                 
+       ConfigMap   clinic     clinic-config-2  OutOfSync  Missing        
+       Service     clinic     clinic           Synced     Healthy        
+apps   Deployment  clinic     clinic           OutOfSync  Healthy        
+[exit 0]
+application.argoproj.io/clinic condition met
+new commit applied after 10.0 s
+deployment "clinic" successfully rolled out
+application.argoproj.io/clinic condition met
+ready after 47.9 s
+$ kubectl -n argocd get application clinic
+NAME     SYNC STATUS   HEALTH STATUS
+clinic   OutOfSync     Healthy
+[exit 0]
+$ argocd app get clinic
+Name:               argocd/clinic
+Project:            default
+Server:             https://kubernetes.default.svc
+Namespace:          clinic
+URL:                http://localhost:58428/applications/clinic
+Source:
+- Repo:             http://clinic-git:8000/booking.git
+  Target:           main
+  Path:             k8s
+SyncWindow:         Sync Allowed
+Sync Policy:        Automated
+Sync Status:        OutOfSync from main (e5886ea)
+Health Status:      Healthy
+
+GROUP  KIND        NAMESPACE  NAME             STATUS     HEALTH   HOOK  MESSAGE
+       ConfigMap   clinic     clinic-config    OutOfSync                 ignored (requires pruning)
+       ConfigMap   clinic     clinic-config-2  Synced                    configmap/clinic-config-2 created
+       Service     clinic     clinic           Synced     Healthy        service/clinic unchanged
+apps   Deployment  clinic     clinic           Synced     Healthy        deployment.apps/clinic configured
+[exit 0]
+$ kubectl -n clinic exec deployment/clinic -- python book.py
+Visit booked: 13 January, 09:30
+[exit 0]
+$ kubectl -n clinic get configmap
+NAME               DATA   AGE
+clinic-config      1      32m
+clinic-config-2    1      59s
+kube-root-ca.crt   1      33m
+[exit 0]
+## prune
+$ kubectl apply -n argocd -f steps/prune/application.yaml
+application.argoproj.io/clinic configured
+[exit 0]
+gone after 65.2 s
+$ kubectl -n argocd get application clinic
+NAME     SYNC STATUS   HEALTH STATUS
+clinic   Synced        Healthy
+[exit 0]
+$ kubectl -n clinic get configmap
+NAME               DATA   AGE
+clinic-config-2    1      2m9s
+kube-root-ca.crt   1      34m
+[exit 0]
+$ kubectl -n clinic exec deployment/clinic -- python book.py
+Visit booked: 13 January, 09:30
+[exit 0]
+## a wrong image name
+$ git diff
+diff --git a/k8s/deployment.yaml b/k8s/deployment.yaml
+index f0b2d52..f0cba65 100644
+--- a/k8s/deployment.yaml
++++ b/k8s/deployment.yaml
+@@ -15,7 +15,7 @@ spec:
+     spec:
+       containers:
+         - name: clinic
+-          image: clinic:1.3
++          image: clinc:1.4
+           envFrom:
+             - configMapRef:
+                 name: clinic-config-2
+[exit 0]
+$ git commit -am Booking page 1.4
+[main 2f9678b] Booking page 1.4
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[exit 0]
+$ git push
+To http://localhost:8047/booking.git
+   e5886ea..2f9678b  main -> main
+[exit 0]
+application.argoproj.io/clinic condition met
+$ kubectl -n argocd get application clinic
+NAME     SYNC STATUS   HEALTH STATUS
+clinic   Synced        Progressing
+[exit 0]
+$ kubectl -n clinic get pods
+NAME                        READY   STATUS         RESTARTS   AGE
+calendar-84f6df47f6-27t26   1/1     Running        0          35m
+clinic-5687fc9cb9-6sr56     1/1     Running        0          2m24s
+clinic-5687fc9cb9-8fmmn     1/1     Running        0          2m9s
+clinic-6dd9749b47-nvp8w     0/1     ErrImagePull   0          10s
+[exit 0]
+$ kubectl -n clinic exec deployment/clinic -- python book.py
+Visit booked: 13 January, 09:30
+[exit 0]
+application.argoproj.io/clinic condition met
+Degraded after 59.7 s
+$ kubectl -n argocd get application clinic
+NAME     SYNC STATUS   HEALTH STATUS
+clinic   Synced        Degraded
+[exit 0]
+$ argocd app get clinic
+Name:               argocd/clinic
+Project:            default
+Server:             https://kubernetes.default.svc
+Namespace:          clinic
+URL:                http://localhost:60740/applications/clinic
+Source:
+- Repo:             http://clinic-git:8000/booking.git
+  Target:           main
+  Path:             k8s
+SyncWindow:         Sync Allowed
+Sync Policy:        Automated (Prune)
+Sync Status:        Synced to main (2f9678b)
+Health Status:      Degraded
+
+GROUP  KIND        NAMESPACE  NAME             STATUS  HEALTH    HOOK  MESSAGE
+       ConfigMap   clinic     clinic-config-2  Synced                  configmap/clinic-config-2 unchanged
+       Service     clinic     clinic           Synced  Healthy         service/clinic unchanged
+apps   Deployment  clinic     clinic           Synced  Degraded        deployment.apps/clinic configured
+[exit 0]
+$ kubectl -n clinic exec deployment/clinic -- python book.py
+Visit booked: 13 January, 09:30
+[exit 0]
+## back
+$ git revert --no-edit HEAD
+[main 5fdc148] Revert "Booking page 1.4"
+ Date: Mon Dec 28 08:54:35 2026 -0700
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[exit 0]
+$ git push
+To http://localhost:8047/booking.git
+   2f9678b..5fdc148  main -> main
+[exit 0]
+application.argoproj.io/clinic condition met
+Healthy after 1.2 s
+$ kubectl -n argocd get application clinic
+NAME     SYNC STATUS   HEALTH STATUS
+clinic   Synced        Healthy
+[exit 0]
+deployment "clinic" successfully rolled out
+$ kubectl -n clinic get pods
+NAME                        READY   STATUS    RESTARTS   AGE
+calendar-84f6df47f6-27t26   1/1     Running   0          36m
+clinic-5687fc9cb9-6sr56     1/1     Running   0          3m22s
+clinic-5687fc9cb9-8fmmn     1/1     Running   0          3m7s
+[exit 0]
+$ kubectl -n clinic exec deployment/clinic -- python book.py
+Visit booked: 13 January, 09:30
+[exit 0]
+$ git log --oneline
+5fdc148 Revert "Booking page 1.4"
+2f9678b Booking page 1.4
+e5886ea Calendar has a new address
+8b13376 Booking page 1.3
+[exit 0]
+$ argocd app history clinic
+SOURCE  http://clinic-git:8000/booking.git
+ID      DATE                           REVISION
+0       2026-12-28 08:20:09 -0700 MST  main (8b13376)
+1       2026-12-28 08:51:19 -0700 MST  main (e5886ea)
+2       2026-12-28 08:53:33 -0700 MST  main (2f9678b)
+3       2026-12-28 08:54:36 -0700 MST  main (5fdc148)
+[exit 0]
+## the note on each object
+{"argocd.argoproj.io/tracking-id":"clinic:apps/Deployment:clinic/clinic","deployment.kubernetes.io/revision":"6","kubectl.kubernetes.io/last-applied-configuration":"{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/tracking-id\":\"clinic:apps/Deployment:clinic/clinic\"},\"name\":\"clinic\",\"namespace\":\"clinic\"},\"spec\":{\"progressDeadlineSeconds\":60,\"replicas\":2,\"selector\":{\"matchLabels\":{\"app\":\"clinic\"}},\"template\":{\"metadata\":{\"labels\":{\"app\":\"clinic\"}},\"spec\":{\"containers\":[{\"envFrom\":[{\"configMapRef\":{\"name\":\"clinic-config-2\"}}],\"image\":\"clinic:1.3\",\"name\":\"clinic\",\"readinessProbe\":{\"httpGet\":{\"path\":\"/health\",\"port\":8000}}}]}}}}\n"}
+clinic-control-plane 1.731GiB / 19.49GiB 14.17%
+end
+Mon Dec 28 08:54:43 MST 2026

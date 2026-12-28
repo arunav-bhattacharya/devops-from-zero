@@ -1,0 +1,36 @@
+# The calendar with its new address. Another team looks after it, so it is not in the repository of the page.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: clinic
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: calendar-new
+  namespace: clinic
+spec:
+  selector:
+    app: calendar
+  ports:
+    - port: 80
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: calendar
+  namespace: clinic
+spec:
+  selector:
+    matchLabels:
+      app: calendar
+  template:
+    metadata:
+      labels:
+        app: calendar
+    spec:
+      containers:
+        - name: calendar
+          image: clinic:1.3
+          command: ["python", "times.py"]

@@ -1,0 +1,49 @@
+kubectl logs deployment/clinic
+
+kubectl apply -f k8s/
+
+kubectl patch configmap clinic-config \
+    --type merge \
+    -p '{"data":{"CALENDAR_URL":"http://calendar-new"}}'
+
+kubectl rollout restart deployment/clinic
+
+kubectl exec deployment/clinic -- python book.py
+
+kubectl diff -f k8s/
+
+kind create cluster --name clinic
+
+kubectl create namespace argocd
+
+kubectl apply -n argocd --server-side \
+    -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml
+
+kubectl -n argocd get pods
+
+git push -u origin main
+
+kubectl apply -n argocd -f application.yaml
+
+kubectl -n argocd get application clinic
+
+kubectl -n clinic exec deployment/clinic \
+    -- python book.py
+
+kubectl -n clinic patch configmap clinic-config \
+    --type merge \
+    -p '{"data":{"CALENDAR_URL":"http://calendar-new"}}'
+
+argocd app diff clinic
+
+git commit -am "Calendar has a new address"
+
+git push
+
+argocd app get clinic --refresh
+
+kubectl -n clinic get configmap
+
+kubectl -n clinic get pods
+
+git revert --no-edit HEAD

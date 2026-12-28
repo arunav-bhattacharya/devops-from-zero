@@ -1,0 +1,197 @@
+sha256:46b5aca65d9dc059b46348011d525652d98627154cf09e137115a92f741be62a
+sha256:7329ee0827df5be38c85506d007991db774567808ca07f3e0e8bbb7466ecf4fc
+sha256:432155fffbaf86fc43d3ae4bd4a4d31a047051233fad1afcf548182ce305aa2a
+Creating cluster "clinic" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+WARNING: Overriding docker network due to KIND_EXPERIMENTAL_DOCKER_NETWORK
+WARNING: Here be dragons! This is not supported currently.
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 1m30s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 1m30s for control-plane = Ready ⏳
+ • Ready after 15s 💚
+Set kubectl context to "kind-clinic"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-clinic
+
+Have a nice day! 👋
+Image: "clinic:1.2" with ID "sha256:46b5aca65d9dc059b46348011d525652d98627154cf09e137115a92f741be62a" not yet present on node "clinic-control-plane", loading...
+Image: "clinic:1.3" with ID "sha256:7329ee0827df5be38c85506d007991db774567808ca07f3e0e8bbb7466ecf4fc" not yet present on node "clinic-control-plane", loading...
+Mon Dec 28 07:59:00 MST 2026
+Context "kind-dfz-d47-clinic" modified.
+## before Friday: the old address works
+namespace/clinic created
+service/calendar-new created
+deployment.apps/calendar created
+deployment "calendar" successfully rolled out
+service/calendar-old exposed
+$ kubectl apply -f k8s/
+configmap/clinic-config created
+deployment.apps/clinic created
+service/clinic created
+[exit 0]
+deployment "clinic" successfully rolled out
+$ kubectl -n clinic exec deployment/clinic -- python book.py
+no answer: <urlopen error [Errno 111] Connection refused>
+[exit 0]
+## Friday: the calendar moves
+service "calendar-old" deleted from clinic namespace
+$ kubectl -n clinic exec deployment/clinic -- python book.py
+Page error: no calendar
+[exit 0]
+$ kubectl logs deployment/clinic --tail=2
+Found 2 pods, using pod/clinic-6b4c5568-kt8vb
+booking page 1.2, calendar: http://calendar-old
+[exit 0]
+## the repair by hand
+$ kubectl patch configmap clinic-config --type merge -p {"data":{"CALENDAR_URL":"http://calendar-new"}}
+configmap/clinic-config patched
+[exit 0]
+$ kubectl rollout restart deployment/clinic
+deployment.apps/clinic restarted
+[exit 0]
+deployment "clinic" successfully rolled out
+$ kubectl -n clinic exec deployment/clinic -- python book.py
+Visit booked: 13 January, 09:30
+[exit 0]
+## the drift
+$ git status --short
+[exit 0]
+$ git diff
+[exit 0]
+$ kubectl diff -f k8s/
+diff -u -N ~/dfz-mirror/tmp/dfz-m2-d47-k5YW/LIVE-2942852881/v1.ConfigMap.clinic.clinic-config ~/dfz-mirror/tmp/dfz-m2-d47-k5YW/MERGED-338189674/v1.ConfigMap.clinic.clinic-config
+--- ~/dfz-mirror/tmp/dfz-m2-d47-k5YW/LIVE-2942852881/v1.ConfigMap.clinic.clinic-config	2026-12-28 07:59:21
++++ ~/dfz-mirror/tmp/dfz-m2-d47-k5YW/MERGED-338189674/v1.ConfigMap.clinic.clinic-config	2026-12-28 07:59:21
+@@ -1,6 +1,6 @@
+ apiVersion: v1
+ data:
+-  CALENDAR_URL: http://calendar-new
++  CALENDAR_URL: http://calendar-old
+ kind: ConfigMap
+ metadata:
+   annotations:
+[exit 1]
+## apply the same files with no change: the ConfigMap goes back, the copies stay
+$ kubectl apply -f k8s/
+configmap/clinic-config configured
+deployment.apps/clinic unchanged
+service/clinic unchanged
+[exit 0]
+$ kubectl -n clinic exec deployment/clinic -- python book.py
+Visit booked: 13 January, 09:30
+[exit 0]
+$ kubectl get configmap clinic-config -o jsonpath={.data}
+{"CALENDAR_URL":"http://calendar-old"}[exit 0]
+
+configmap/clinic-config patched
+deployment.apps/clinic restarted
+deployment "clinic" successfully rolled out
+$ kubectl -n clinic exec deployment/clinic -- python book.py
+Visit booked: 13 January, 09:30
+[exit 0]
+## Monday: version 1.3 from the files
+$ kubectl diff -f k8s/
+diff -u -N ~/dfz-mirror/tmp/dfz-m2-d47-k5YW/LIVE-884834000/apps.v1.Deployment.clinic.clinic ~/dfz-mirror/tmp/dfz-m2-d47-k5YW/MERGED-675052199/apps.v1.Deployment.clinic.clinic
+--- ~/dfz-mirror/tmp/dfz-m2-d47-k5YW/LIVE-884834000/apps.v1.Deployment.clinic.clinic	2026-12-28 07:59:28
++++ ~/dfz-mirror/tmp/dfz-m2-d47-k5YW/MERGED-675052199/apps.v1.Deployment.clinic.clinic	2026-12-28 07:59:28
+@@ -6,7 +6,7 @@
+     kubectl.kubernetes.io/last-applied-configuration: |
+       {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"name":"clinic","namespace":"clinic"},"spec":{"progressDeadlineSeconds":60,"replicas":2,"selector":{"matchLabels":{"app":"clinic"}},"template":{"metadata":{"labels":{"app":"clinic"}},"spec":{"containers":[{"envFrom":[{"configMapRef":{"name":"clinic-config"}}],"image":"clinic:1.2","name":"clinic","readinessProbe":{"httpGet":{"path":"/health","port":8000}}}]}}}}
+   creationTimestamp: "2026-12-28T14:59:00Z"
+-  generation: 3
++  generation: 4
+   name: clinic
+   namespace: clinic
+   resourceVersion: "832"
+@@ -34,7 +34,7 @@
+       - envFrom:
+         - configMapRef:
+             name: clinic-config
+-        image: clinic:1.2
++        image: clinic:1.3
+         imagePullPolicy: IfNotPresent
+         name: clinic
+         readinessProbe:
+diff -u -N ~/dfz-mirror/tmp/dfz-m2-d47-k5YW/LIVE-884834000/v1.ConfigMap.clinic.clinic-config ~/dfz-mirror/tmp/dfz-m2-d47-k5YW/MERGED-675052199/v1.ConfigMap.clinic.clinic-config
+--- ~/dfz-mirror/tmp/dfz-m2-d47-k5YW/LIVE-884834000/v1.ConfigMap.clinic.clinic-config	2026-12-28 07:59:28
++++ ~/dfz-mirror/tmp/dfz-m2-d47-k5YW/MERGED-675052199/v1.ConfigMap.clinic.clinic-config	2026-12-28 07:59:28
+@@ -1,6 +1,6 @@
+ apiVersion: v1
+ data:
+-  CALENDAR_URL: http://calendar-new
++  CALENDAR_URL: http://calendar-old
+ kind: ConfigMap
+ metadata:
+   annotations:
+[exit 1]
+$ kubectl apply -f k8s/
+configmap/clinic-config configured
+deployment.apps/clinic configured
+service/clinic unchanged
+[exit 0]
+deployment "clinic" successfully rolled out
+$ kubectl -n clinic exec deployment/clinic -- python book.py
+Page error: no calendar
+[exit 0]
+$ kubectl -n clinic exec deployment/clinic -- python book.py
+Page error: no calendar
+[exit 0]
+$ kubectl logs deployment/clinic --tail=3
+Found 2 pods, using pod/clinic-95b9c9564-2fhv5
+booking page 1.3, calendar: http://calendar-old
+no calendar at http://calendar-old: <urlopen error [Errno -2] Name or service not known>
+[exit 0]
+$ git log --oneline -- k8s/configmap.yaml
+43be8a0 Booking page 1.2
+[exit 0]
+$ kubectl get configmap clinic-config -o yaml
+apiVersion: v1
+data:
+  CALENDAR_URL: http://calendar-old
+kind: ConfigMap
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"v1","data":{"CALENDAR_URL":"http://calendar-old"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"clinic-config","namespace":"clinic"}}
+  creationTimestamp: "2026-12-28T14:59:00Z"
+  name: clinic-config
+  namespace: clinic
+  resourceVersion: "836"
+  uid: 52fbd931-c4de-498f-aec9-b93374b3f9a0
+[exit 0]
+## the patients wait: the repair by hand again
+$ kubectl patch configmap clinic-config --type merge -p {"data":{"CALENDAR_URL":"http://calendar-new"}}
+configmap/clinic-config patched
+[exit 0]
+$ kubectl rollout restart deployment/clinic
+deployment.apps/clinic restarted
+[exit 0]
+deployment "clinic" successfully rolled out
+$ kubectl -n clinic exec deployment/clinic -- python book.py
+Visit booked: 13 January, 09:30
+[exit 0]
+## a value that is only in the cluster stays after apply
+$ kubectl patch configmap clinic-config --type merge -p {"data":{"EXTRA":"1"}}
+configmap/clinic-config patched
+[exit 0]
+$ kubectl apply -f k8s/
+configmap/clinic-config configured
+deployment.apps/clinic unchanged
+service/clinic unchanged
+[exit 0]
+$ kubectl get configmap clinic-config -o jsonpath={.data}
+{"CALENDAR_URL":"http://calendar-old","EXTRA":"1"}[exit 0]
+
+end
+Mon Dec 28 07:59:45 MST 2026
