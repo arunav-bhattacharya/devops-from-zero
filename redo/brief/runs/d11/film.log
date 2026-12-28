@@ -8,7 +8,7 @@ establish a secure connection to it. To learn more about this situation and
 how to fix it, please visit the webpage mentioned above.
 [exit 60]
 
-== step 7: the certificate
+== step 9: the certificate
 laptop $ openssl s_client -connect pay.citypower.example:443 </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates -ext subjectAltName
 subject=CN=pay.citypower.example
 issuer=CN=Example Authority
@@ -18,17 +18,17 @@ X509v3 Subject Alternative Name:
     DNS:pay.citypower.example
 [exit 0]
 
-== step 9: the date at the door
+== step 12: the date at the door
 laptop $ openssl s_client -connect pay.citypower.example:443 </dev/null 2>/dev/null | openssl x509 -noout -enddate
 notAfter=Nov 30 23:59:59 2026 GMT
 [exit 0]
 
-== step 10: the date on the disk
+== step 13: the date on the disk
 server $ openssl x509 -in certs/pay.crt -noout -enddate
 notAfter=Jan 29 23:59:59 2027 GMT
 [exit 0]
 
-== step 12: reload
+== step 15: reload
 server $ nginx -s reload
 2026/12/28 06:06:00 [notice] 53#53: signal process started
 [exit 0]
@@ -51,7 +51,7 @@ laptop $ curl https://pay.citypower.example/bill
 Bill for November: 64.20 (copy 1)
 [exit 0]
 
-== step 13: renew.sh
+== step 16: renew.sh
 #!/bin/sh
 # renew.sh: a timer starts this script before the certificate ends.
 set -e
@@ -59,7 +59,7 @@ set -e
 nginx -s reload
 new file: certs/pay.crt
 2026/12/28 06:06:02 [notice] 84#84: signal process started
-== step 14: the check
+== step 17: the check
 laptop $ ./check-door.sh pay.citypower.example:443; echo $?
 notAfter=Jan 29 23:59:59 2027 GMT
 Certificate will not expire
@@ -86,7 +86,7 @@ Certificate will expire
 
 new file: certs/pay.crt
 2026/12/28 06:06:09 [notice] 172#172: signal process started
-== step 16: one copy, and it stops
+== step 19: one copy, and it stops
 laptop $ curl -I https://pay.citypower.example
 HTTP/1.1 502 Bad Gateway
 Server: nginx/1.28.3
@@ -97,7 +97,7 @@ Connection: keep-alive
 
 [exit 0]
 
-== step 17: two copies
+== step 20: two copies
 copy 2 listens on port 8002
 server $ nginx -t
 nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
@@ -124,7 +124,7 @@ laptop $ curl https://pay.citypower.example/bill
 Bill for November: 64.20 (copy 2)
 [exit 0]
 
-== step 19: copy one stops
+== step 22: copy one stops
 laptop $ curl https://pay.citypower.example/bill
 Bill for November: 64.20 (copy 2)
 [exit 0]

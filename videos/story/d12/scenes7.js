@@ -5,7 +5,7 @@
   var zone = function (x, y, w, h, name, things) { return k.cloudFrame([x, y, w, h], 13, '#EEF3FB', '#8DA3C4', 1.8, '8 6') + k.known('power', x + 24, y + 22, 24) + text(x + 42, y + 29, name, { s: 'font-size:20px;font-weight:600' }) + things.map(function (q, i) { return k.known(q, x + w / 2 + (i - (things.length - 1) / 2) * 62, y + 78, 50, q === 'sb' ? {} : 0); }).join(''); };
 
   // step 22: three questions, one under the other, and the answer of each one
-  S[22] = function () {
+  S[26] = function () {
     var s = '', Y = [104, 288, 472], H = 160, Q = [['Can it be closed', 'for some hours?', 2, '@closed'], ['Needed at', 'each hour?', 4, '@each'], ['Must it work when', 'a region fails?', 6, '@region']], A = [[3, '@one'], [5, '@two'], [7, '@second']];
     Q.forEach(function (q, i) { var y = Y[i], o = { on: q[2], wait: 0 };
       s += part('<rect class="sheet" x="96" y="' + y + '" width="410" height="' + H + '" rx="16"/>', KP(o)) + k.num(136, y + H / 2, i + 1, Object.assign({}, o, { now: [] })) + part('<rect class="hl" x="166" y="' + (y + 30) + '" width="328" height="100" rx="13"/>' + text(182, y + 73, q[0], { s: 'font-size:27px;font-weight:650' }) + text(182, y + 109, q[1], { s: 'font-size:27px;font-weight:650' }), KP({ on: q[2], now: [q[2] + q[3]], wait: q[3] }));
@@ -18,7 +18,7 @@
     return { s: s, dy: 0 };
   };
 
-  S[23] = function () {
+  S[27] = function () {
     var s = k.dos([
       ['Write the zone beside each copy', 'Two copies in one zone fail together', 2, '@write', '@two'],
       ['Make one zone strong enough', 'One day it is alone', 3, '@make', '@one#2'],
@@ -30,7 +30,7 @@
   };
 
   // step 24: zone a is dark, zone b has light, Clara works; then the claim; then a paper with the places of an app
-  S[24] = function () {
+  S[28] = function () {
     var s = '', H = k.h12, A = H.A, Z = H.Z4, off = { on: 0, off: 3 }, PX = 640, PW = 544, y = function (i) { return 262 + i * 88; };
     s += H.house(A, { on: 0, off: '1@dark', now: [] }) + H.house(Z, { on: 0, off: 3, now: [] }) + H.street({ a: off, b: off }, Z) + H.lit(A, 0, { on: 0, off: '1@dark' }) + H.lit(Z, 0, off) + H.night(A, { on: 1, off: 3, wait: '@dark' });
     s += t.tag('Zone a', 270, 172, { on: 0, off: 3, now: [] }) + t.tag('Zone b', 1010, 172, { on: 0, off: 3, now: [] }) + t.who('cu13', 640, 226, 1.5, { on: 1, off: 3, now: ['1@clara'], wait: 0 }, {}, 'Clara');

@@ -1,12 +1,12 @@
-"""The lesson diagram of d12, "A small network in the cloud": the map of the page in seven steps, one for each part.
+"""The lesson diagram of d12, "A small network in the cloud": the map of the page in eight steps, one for each part.
 
     python3 redo/brief/gen/d12_stage.py      writes redo/content/stage/d12.stage.json (only the object `stage`)
 
 The map, the same places in each step. Zone a is always at the left, zone b is always at the right.
   top            the load balancer, which is in the two zones
-  left, right    the copies of the app (in parts 1 and 2: the buildings of a zone; in part 3: the private subnets)
+  left, right    the copies of the app (in parts 1 to 3: the buildings of a zone; in part 4: the private subnets)
   below them     the database at the left, its standby at the right
-  bottom         Kate with her plan (in part 5: the bucket with the reports)
+  bottom         Kate with her plan (in part 6: the bucket with the reports)
 
 The houses of the film are not in the diagram. A place is [u, v]: x = 14(u + v), y = 7(u - v). Each link stays on one axis.
 """
@@ -74,6 +74,13 @@ STEPS = [
         beat("She asks for one server in each zone, and she pays while they run.", None, ["kate"], [("ask_a", "req"), ("ask_b", "req", 900)], [("a", "one server", "mint"), ("b", "one server", "mint")]),
         beat("The provider looks after the buildings, and Kate looks after all that runs there.", None, ["za", "zb"], [], [("low", "her part: apps, data, rights", "sand")]),
     ], ("insight", "Key idea", "One fire or one loss of power does not hit two zones.")),
+
+    step("The slash counts the addresses", ["za", "zb", "kate"], ["ask_a", "ask_b"], [
+        beat("Kate needs addresses for her servers in the two zones.", None, ["kate"], [], [("low", "which ones, how many?", "sand")]),
+        beat("With slash 24, three numbers are fixed, so 256 addresses are free.", "With slash twenty-four, three numbers are fixed, so two hundred and fifty-six addresses are free.", ["za"], [("ask_a", "req")], [("a", "10.0.1.0/24", "mint")]),
+        beat("A different third number makes the next block, with 256 other addresses.", "A different third number makes the next block, with two hundred and fifty-six other addresses.", ["zb"], [("ask_b", "req")], [("b", "10.0.2.0/24", "mint")]),
+        beat("Slash 16 fixes only two numbers, so 256 such blocks fit in her network.", "Slash sixteen fixes only two numbers, so two hundred and fifty-six such blocks fit in her network.", ["kate"], [], [("low", "10.0.0.0/16", "mint")]),
+    ], ("insight", "Key idea", "A smaller number after the slash makes a larger block.")),
 
     step("Each subnet belongs to one zone", ["pua", "pub", "pra", "prb", "kate"], ["plan_a", "plan_b"], [
         beat("Kate cuts the large block of the network into small blocks, the subnets.", None, ["kate"], [], [("low", "10.0.0.0/16", "sand")]),

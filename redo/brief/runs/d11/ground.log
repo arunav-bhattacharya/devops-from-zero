@@ -1,0 +1,58 @@
+$ echo BILL | tr 'A-Z' 'D-ZA-C'
+ELOO
+
+$ echo ELOO | tr 'D-ZA-C' 'A-Z'
+BILL
+
+ELOO moved back by 1, 2 and 3:
+1 DKNN
+2 CJMM
+3 BILL
+
+$ python3 -c 'print(2**128, len(str(2**128)), len(str(2**256)))'
+340282366920938463463374607431768211456 39 78
+
+$ python3 -c 'print(10**2, 10**3, (10**3)**2, (10**2)**3)'
+100 1000 1000000 1000000
+
+$ python3 -c 'print(10**2 % 97, 10**3 % 97, 30**2 % 97, 3**3 % 97)'
+3 30 27 27
+
+$ echo 58214 > number.txt
+
+$ openssl dgst -sha256 -sign pay.key -out sign.bin number.txt
+
+$ xxd -p -l 12 sign.bin; wc -c < sign.bin
+af4e2e8b5f844691e7f6e71a
+     256
+
+$ openssl dgst -sha256 -sign thief.key number.txt | xxd -p -l 12
+5c4b7258bc7365e0b5f72565
+
+$ openssl x509 -in pay.crt -noout -pubkey > public.key
+
+$ openssl dgst -sha256 -verify public.key -signature sign.bin number.txt
+Verified OK
+
+$ openssl dgst -sha256 -sign thief.key -out thief.bin number.txt; openssl dgst -sha256 -verify public.key -signature thief.bin number.txt
+openssl: error:0308010C:digital envelope routines:inner_evp_generic_fetch:unsupported:crypto/evp/evp_fetch.c:476:Global default library context, Algorithm (dgst : 0), Properties (<null>)
+openssl: error:0200008A:rsa routines:RSA_padding_check_PKCS1_type_1:invalid padding:crypto/rsa/rsa_pk1.c:78:
+openssl: error:02000072:rsa routines:rsa_ossl_public_decrypt:padding check failed:crypto/rsa/rsa_ossl.c:793:
+openssl: error:1C880004:Provider routines:rsa_verify_directly:RSA lib:providers/implementations/signature/rsa_sig.c:1072:
+Verification failure
+
+$ echo 90377 > number.txt; openssl dgst -sha256 -verify public.key -signature sign.bin number.txt
+openssl: error:0308010C:digital envelope routines:inner_evp_generic_fetch:unsupported:crypto/evp/evp_fetch.c:476:Global default library context, Algorithm (dgst : 0), Properties (<null>)
+openssl: error:02000068:rsa routines:ossl_rsa_verify:bad signature:crypto/rsa/rsa_sign.c:441:
+openssl: error:1C880004:Provider routines:rsa_verify_directly:RSA lib:providers/implementations/signature/rsa_sig.c:1072:
+Verification failure
+
+$ openssl s_client -connect letsencrypt.org:443 -servername letsencrypt.org </dev/null 2>/dev/null | grep -E 'Cipher is|Temp Key|group'
+Negotiated TLS1.3 group: X25519MLKEM768
+New, TLSv1.3, Cipher is TLS_AES_128_GCM_SHA256
+
+$ /usr/bin/openssl version; echo 58214 > number.txt; /usr/bin/openssl dgst -sha256 -verify public.key -signature sign.bin number.txt; /usr/bin/openssl dgst -sha256 -verify public.key -signature thief.bin number.txt
+LibreSSL 3.3.6
+Verified OK
+Verification Failure
+

@@ -48,7 +48,20 @@ We left out two headers here. Many teams add such a header to their servers. It 
 
 The addresses that begin with `203.0.113` are reserved for examples in documents. They work only between the containers, and no server on the internet has them."""
 
-S1 = """The owner of a name writes the records into a zone file on a name server. This is the complete file of the shop:
+S1 = """A network is a group of computers that are joined by cable or by radio. Each one has an address in this network.
+
+A router belongs to two networks or more, and it has an address in each of them. Your own computer knows one way to the outside: the address of its router. On a Mac, this command shows it. The last number is different in each home:
+
+```text
+$ route -n get default | grep gateway
+    gateway: 192.168.1.1
+```
+
+`gateway` is a different word for this router. It is the box that your internet company gave you. It passes your messages on to the next router, and this one does the same.
+
+An address has four parts. In the lab, all addresses begin with `203.0.113`, because all computers of the lab are in one network. The lesson [A small network in the cloud](#d12) shows how you choose the addresses of a network.
+
+People do not type addresses. The owner of a name writes the records into a zone file on a name server. This is the complete file of the shop:
 
 ```text bookshop.zone:5
 """ + code("steps/1-start.zone") + """
@@ -98,7 +111,17 @@ Who can empty a cache?
 
 A resolver also keeps the answer "this name does not exist". If you ask for a new name too early, you wait too. In our test, the name `new.bookshop.example` was at the name server, and the resolver still said `NXDOMAIN`. The zone file permits 60 seconds for this answer, and after 62 seconds the address came."""
 
-S3 = """Test the port before you search in the app. `nc -zv` opens a connection and closes it again. It sends no data.
+S3 = """A connection is an agreement between two programs: one asks "do you listen?", and the other one says yes. The rules for it are called TCP. Three short messages go over the line before the first data:
+
+| Message | From | In words | The name in TCP |
+|---|---|---|---|
+| 1 | you | Do you listen? | SYN |
+| 2 | the server | Yes, I listen | SYN-ACK |
+| 3 | you | Good, I heard you | ACK |
+
+You can send your data directly after message 3. So a new connection costs you the time for one way there and one way back. On the test Mac, this took about 0.03 seconds for `www.wikipedia.org`. This is why many programs keep a connection open, and use it for more than one request.
+
+`nc -zv` opens a connection and closes it again. It sends no data. Do this test before you search in the app:
 
 ```text
 $ docker compose exec phone nc -zv 203.0.113.80 443
@@ -291,29 +314,30 @@ SECTIONS = [
      "q": "Why does a customer see a different shop than you?",
      "next": "Who tells the phone the address of the shop?",
      "refs": [{"title": "RFC 5737: addresses for documents", "url": RFC + "rfc5737.html", "kind": "docs"}]},
-    {"h": "A name becomes an address", "steps": [5, 9], "still": "9.96", "body": S1, "figure": WAY, "try": T1,
+    {"h": "A name becomes an address", "steps": [5, 10], "still": "10.96", "body": S1, "figure": WAY, "try": T1,
      "q": "Who tells the phone the address of the shop?",
      "next": "How long can a resolver give an old answer?",
      "refs": [{"title": "Cloudflare: what is DNS?", "url": "https://www.cloudflare.com/learning/dns/what-is-dns/", "kind": "read"},
               {"title": "RFC 1034: names, resolvers and caches", "url": RFC + "rfc1034.html", "kind": "docs"}]},
-    {"h": "How long the old address lives", "steps": [10, 12], "still": "11.96", "body": S2, "try": T2, "no_figure": "The film shows the line of time. Five times with their numbers are a table.",
+    {"h": "How long the old address lives", "steps": [11, 13], "still": "12.96", "body": S2, "try": T2, "no_figure": "The film shows the line of time. Five times with their numbers are a table.",
      "q": "How long can a resolver give an old answer?",
      "next": "The address leads to a machine. Which program on it answers?",
      "refs": [{"title": "dig: all options", "url": DIG, "kind": "docs"},
               {"title": "Unbound: the settings of the cache", "url": UNB, "kind": "docs"}]},
-    {"h": "The port", "steps": [13, 15], "still": "15.96", "body": S3, "try": T3, "no_figure": FILM,
+    {"h": "The port and the connection", "steps": [14, 17], "still": "17.96", "body": S3, "try": T3, "no_figure": FILM,
      "q": "The address leads to a machine. Which program on it answers?",
      "next": "A connection fails. Which part is it?",
-     "refs": [{"title": "nc: the manual", "url": "https://man.openbsd.org/nc.1", "kind": "docs"}]},
-    {"h": "Find the step that fails", "steps": [16, 17], "still": "16.96", "body": S4, "try": T4, "no_figure": "Four errors with the same three properties are a table.",
+     "refs": [{"title": "nc: the manual", "url": "https://man.openbsd.org/nc.1", "kind": "docs"},
+              {"title": "RFC 9293: TCP, how a connection opens", "url": RFC + "rfc9293.html", "kind": "docs"}]},
+    {"h": "Find the step that fails", "steps": [18, 19], "still": "18.96", "body": S4, "try": T4, "no_figure": "Four errors with the same three properties are a table.",
      "q": "A connection fails. Which part is it?",
      "next": "How do you move a shop, and lose no order?",
      "refs": [{"title": "curl: the exit codes", "url": "https://curl.se/docs/manpage.html#EXIT", "kind": "docs"}]},
-    {"h": "A move with no lost order", "steps": [18, 20], "still": "20.96", "body": S5, "try": T5, "no_figure": "The film shows the plan on a line of time. The page has it as a table that you can use at work.",
+    {"h": "A move with no lost order", "steps": [20, 22], "still": "22.96", "body": S5, "try": T5, "no_figure": "The film shows the plan on a line of time. The page has it as a table that you can use at work.",
      "q": "How do you move a shop, and lose no order?",
      "next": "Do you need this plan for each change?",
      "refs": [{"title": "nginx: the proxy module", "url": NGX, "kind": "docs"}]},
-    {"h": "When, dos and don\u2019ts", "steps": [21, 23], "still": "21.96", "body": S6, "try": T6, "no_figure": "Four cases with one answer each are a table.",
+    {"h": "When, dos and don\u2019ts", "steps": [23, 25], "still": "23.96", "body": S6, "try": T6, "no_figure": "Four cases with one answer each are a table.",
      "q": "Do you need this plan for each change?",
      "next": "The phone found the correct server. How does it know that this server is no thief? The lesson [HTTPS and the server in front](#d11) shows it.",
      "refs": [{"title": "Cloudflare: DNS records", "url": "https://www.cloudflare.com/learning/dns/dns-records/", "kind": "read"}]},
@@ -394,14 +418,14 @@ L = {
          "options": ["The pipe is broken", "The resolver found no address for this name", "The server has zero open ports", "The time to live is zero"],
          "answer": 1, "why": "`wc -l` counts the lines that come through the pipe. The two options of `dig` print only the lines of the answer. Zero lines mean that there is no answer for this name."}],
     "terms": [
-        {"term": "Server", "plain": "A computer that waits for questions and answers them. The program that does this has the same name."},
+        {"term": "Network", "plain": "A group of computers that are joined by cable or by radio. A router passes a message on to the next network."},
         {"term": "IP address", "plain": "The number of a machine on a network, for example 203.0.113.80."},
-        {"term": "DNS", "plain": "The address book of the internet. It gives you an address for a name."},
-        {"term": "Record", "plain": "One line at the name server: a name, a time to live, a type and the answer."},
+        {"term": "DNS", "plain": "The address book of the internet. One line in it, a record, gives the address for a name."},
         {"term": "Resolver", "plain": "A helper in your network. It asks the name servers for you, and keeps the answers."},
         {"term": "Cache", "plain": "A store of answers, so that nobody must ask again."},
         {"term": "Time to live", "plain": "The number of seconds that a resolver can keep an answer. Its short name is TTL."},
-        {"term": "Port", "plain": "A number from 0 to 65535 that leads to one program on a machine."}],
+        {"term": "Port", "plain": "A number from 0 to 65535 that leads to one program on a machine."},
+        {"term": "Connection", "plain": "An agreement between two programs: one asks if the other one listens, and it says yes. Data goes only after this."}],
     "commands": [
         {"cmd": "dig +noall +answer www.bookshop.example", "what": "Show the address that your resolver gives, and the seconds that are left."},
         {"cmd": "dig @203.0.113.10 +noall +answer www.bookshop.example", "what": "Ask one name server directly, with no cache."},

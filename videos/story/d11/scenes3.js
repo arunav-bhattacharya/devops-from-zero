@@ -1,22 +1,23 @@
-/* Steps 9 to 14: the date at the door, the date on the disk, the memory of nginx, the reload, the renewal, the new check. */
+/* Steps 12 to 17: the date at the door, the date on the disk, the memory of nginx, the reload, the renewal, the new check. */
 (function () {
   var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, C = k.COL, G = k.each, D = k.tokd, E = CP.E, T20 = CP.T20, P = CP.PATH, W = CP.W, CA = W.CARD, DK = [903, 266], OKC = '#1F5B3E', BADC = '#A03E28';
   var S1 = '$ openssl s_client -connect pay.citypower.example:443 \\', S2 = '    &lt;/dev/null 2&gt;/dev/null | openssl x509 -noout -enddate', NOV = 'notAfter=<tspan>Nov 30</tspan> 23:59:59 2026 GMT', JAN = 'notAfter=<tspan>Jan 29</tspan> 23:59:59 2027 GMT';
   var emma = function (now) { return t.who('Emma', 150, 182, 1.0, { on: 0, now: now }) + part(k.known('laptop', 250, 188, 76), KP({ on: 0, now: [] })); };
 
-  // step 9: ask the open door
-  S[9] = function () {
+  // step 12: ask the open door
+  S[12] = function () {
     var T = CP.tt(96, 428, 858, 212, 'laptop', { on: 0, now: ['3@tool'] }), q = function (i, a, sign, o) { return CP.chip(800, [104, 176, 248][i], 384, sign, a, o); }, LAND = [96 - CA[0], 292 - CA[1]];
-    var s = emma(['1@emma', '2@she']) + CP.server({ on: 0, now: ['2@server'] }, 324) + CP.nginx({ on: 0, now: [] }, { role: 'web server' }) + CP.card('', CA[0], CA[1], '30 November', 'old', { on: 0, off: '5@yesterday', now: ['2@certificate'] }) + CP.card('', CA[0], CA[1], '30 November', 'bad', { on: 5, now: ['5@yesterday'], wait: '@yesterday' }) + CP.door({ on: 0, now: ['2@door'] }, 'Open door');
-    s += q(0, 'Name: right', 'ok', { on: 1, now: ['1@name'], wait: '@name' }) + q(1, 'Signature: good', 'ok', { on: 1, now: ['1@signature'], wait: '@signature' }) + q(2, 'Date: ?', 'schedule', { on: 1, off: '5@yesterday', now: ['1@date'], wait: '@date' }) + q(2, 'Date: over since yesterday', 'no', { on: 5, now: ['5@yesterday'], wait: '@yesterday' });
+    var s = emma(['1@emma', '2@she']) + CP.server({ on: 0, now: ['2@server'] }, 324) + CP.nginx({ on: 0, now: [] }, { role: 'web server' }) + CP.card('', CA[0], CA[1], '30 November', 'old', { on: 0, off: '6@yesterday', now: ['2@certificate'] }) + CP.card('', CA[0], CA[1], '30 November', 'bad', { on: 6, now: ['6@yesterday'], wait: '@yesterday' }) + CP.door({ on: 0, now: ['2@door'] }, 'Open door');
+    s += q(0, 'Name: right', 'ok', { on: 1, now: ['1@name'], wait: '@name' }) + q(1, 'Signature: good', 'ok', { on: 1, now: ['1@signature'], wait: '@signature' }) + q(2, 'Date: ?', 'schedule', { on: 1, off: '6@yesterday', now: ['1@date'], wait: '@date' }) + q(2, 'Date: over since yesterday', 'no', { on: 6, now: ['6@yesterday'], wait: '@yesterday' });
     s += part('<g id="c9">' + CP.hl([CA[0], CA[1], 230, 92], 11) + CP.mini(CA[0], CA[1], 230, '30 November', 'old') + '</g>', KP({ on: 3, now: ['3@certificate'], wait: '@gets' }));
-    s += T.s + T.idle(0, { on: 0, off: 3 }) + T.l(0, S1, { on: 3, now: ['3@openssl'], wait: '@openssl' }) + T.l(1, S2, { on: 3, now: ['4@prints'], wait: '@openssl+200' }) + T.l(2, NOV, { on: 4, now: ['4@after'], wait: '@not' });
-    s += CP.chip(976, 452, 208, 'ok', 'Browser: right', { on: 5, now: ['5@browser'], wait: '@browser' }) + CP.chip(976, 528, 208, 'ok', 'Edith: right', { on: 5, now: ['5@edith'], wait: '@edith' });
-    return { s: s, dy: 0, go: G(5, function (n, mv) { if (!mv || n !== 3) k.fly('c9', false, [[0, LAND, n >= 3 || !n ? 1 : 0]]); else { var u = L(3, '@gets', 0); k.fly('c9', mv, [[0, [0, 0], 0], [u, [0, 0], 0], [u + 120, [0, 0], 1, E], [u + 1100, LAND, 1]]); } }) };
+    s += T.s + T.idle(0, { on: 0, off: 3 }) + T.l(0, S1, { on: 3, now: ['3@openssl'], wait: '@openssl' }) + T.l(1, S2, { on: 3, now: ['4@line', '5@prints'], wait: '@openssl+200' }) + T.l(2, NOV, { on: 5, now: ['5@after'], wait: '@not' });
+    s += CP.chip(976, 452, 208, 'certificate', 'Only this one', { on: 4, off: 6, now: ['4@certificate'], wait: '@certificate' });
+    s += CP.chip(976, 452, 208, 'ok', 'Browser: right', { on: 6, now: ['6@browser'], wait: '@browser' }) + CP.chip(976, 528, 208, 'ok', 'Edith: right', { on: 6, now: ['6@edith'], wait: '@edith' });
+    return { s: s, dy: 0, go: G(6, function (n, mv) { if (!mv || n !== 3) k.fly('c9', false, [[0, LAND, n >= 3 || !n ? 1 : 0]]); else { var u = L(3, '@gets', 0); k.fly('c9', mv, [[0, [0, 0], 0], [u, [0, 0], 0], [u + 120, [0, 0], 1, E], [u + 1100, LAND, 1]]); } }) };
   };
 
-  // step 10: the file on the disk is good
-  S[10] = function () {
+  // step 13: the file on the disk is good
+  S[13] = function () {
     var T = CP.tt(96, 428, 770, 212, 'server', { on: 0, now: ['1@server'] });
     var s = emma(['1@emma']) + CP.server({ on: 0, now: ['1@server'] }) + CP.nginx({ on: 0, now: [] }, { role: 'web server' }) + CP.card('', CA[0], CA[1], '30 November', 'bad', { on: 0, now: ['6@door'] }) + CP.door({ on: 0, now: ['6@door'] }, 'The door') + CP.disk({ on: 0, now: ['1@disk'] }) + CP.card('', DK[0], DK[1], '?', 'grey', { on: 0, off: '2@twenty', now: ['1@file'] }) + CP.card('', DK[0], DK[1], '29 January', 'ok', { on: 2, now: ['2@january', '3@good', '6@drawer'], wait: '@twenty' });
     s += T.s + T.typ('c10', 0, '$ openssl x509 -in certs/pay.crt -noout -enddate', { on: 1, now: ['1@reads'], wait: 0 }, L(1, '@goes', 0), 42) + T.l(1, JAN, { on: 2, now: ['2@end'], wait: '@prints' });
@@ -28,31 +29,31 @@
     return k.typed({ s: s, dy: 0 }, 6);
   };
 
-  // step 11: the copy in the memory
-  S[11] = function () {
-    var s = CP.ph({ on: 0, now: [] }) + CP.page('bill', { on: 0, off: '6@until', now: [] }) + CP.page('red', { on: 6, now: ['6@last'], wait: '@until' }) + CP.server({ on: 0, now: ['1@server'] }) + CP.wire('in', { on: 0 }) + CP.nginx({ on: 0, now: ['2@nginx'] }, { role: 'its memory' }) + CP.door({ on: 0, now: ['7@door'] }) + CP.disk({ on: 0, now: ['2@disk', '7@disk'] });
-    s += CP.card('', CA[0], CA[1], '30 November', 'bad', { on: 1, off: 2, now: ['1@dates'], wait: 0 }) + CP.card('', DK[0], DK[1], '29 January', 'ok', { on: 1, off: 2, now: ['1@dates'], wait: 0 });
-    s += part('<rect class="own" x="' + CA[0] + '" y="' + CA[1] + '" width="230" height="92" rx="11" fill="#fff" fill-opacity=".6" stroke="#8EA3C6" stroke-width="1.800" stroke-dasharray="8 7"/>', KP({ on: 2, off: 3, now: [], wait: 0 }));
-    s += CP.card('', DK[0], DK[1], '30 November', 'old', { on: 2, off: '5@file', now: [], wait: 0 }) + CP.card('', DK[0], DK[1], '29 January', 'ok', { on: 5, now: ['5@new', '7@new'], wait: '@file' });
-    s += part('<g id="c11">' + CP.hl([DK[0], DK[1], 230, 92], 11) + CP.mini(DK[0], DK[1], 230, '30 November', 'old') + '</g>', KP({ on: 2, off: '6@until', now: ['2@memory', '3@copy', '5@nginx'], wait: '@reads' })) + CP.card('', CA[0], CA[1], '30 November', 'bad', { on: 6, now: ['6@minute'], wait: '@until' });
+  // step 14: the copy in the memory
+  S[14] = function () {
+    var s = CP.ph({ on: 0, now: [] }) + CP.page('bill', { on: 0, off: '8@until', now: [] }) + CP.page('red', { on: 8, now: ['8@last'], wait: '@until' }) + CP.server({ on: 0, now: ['1@server'] }) + CP.wire('in', { on: 0 }) + CP.nginx({ on: 0, now: ['3@memory', '4@nginx'] }, { role: 'its memory' }) + CP.door({ on: 0, now: ['9@door'] }) + CP.disk({ on: 0, now: ['2@disk', '4@disk', '9@disk'] });
+    s += CP.card('', CA[0], CA[1], '30 November', 'bad', { on: 1, off: 4, now: ['1@dates'], wait: 0 }) + CP.card('', DK[0], DK[1], '29 January', 'ok', { on: 1, off: 4, now: ['1@dates'], wait: 0 });
+    s += part('<rect class="own" x="' + CA[0] + '" y="' + CA[1] + '" width="230" height="92" rx="11" fill="#fff" fill-opacity=".6" stroke="#8EA3C6" stroke-width="1.800" stroke-dasharray="8 7"/>', KP({ on: 4, off: 5, now: [], wait: 0 }));
+    s += CP.card('', DK[0], DK[1], '30 November', 'old', { on: 4, off: '7@file', now: [], wait: 0 }) + CP.card('', DK[0], DK[1], '29 January', 'ok', { on: 7, now: ['7@new', '9@new'], wait: '@file' });
+    s += part('<g id="c11">' + CP.hl([DK[0], DK[1], 230, 92], 11) + CP.mini(DK[0], DK[1], 230, '30 November', 'old') + '</g>', KP({ on: 4, off: '8@until', now: ['4@memory', '5@copy', '7@nginx'], wait: '@reads' })) + CP.card('', CA[0], CA[1], '30 November', 'bad', { on: 8, now: ['8@minute'], wait: '@until' });
     s += part('<g id="o11"><g transform="scale(.42) translate(-115 -46)">' + CP.mini(0, 0, 230, '30 November', 'old').replace(/<text.*<\/text>/g, '') + '</g></g>', KP({ on: 0, now: [] }));
     // the line of time
     var TX = 236, TW = 800, Y = 512, ev = function (x, a, b, o) { return t.txt(TX + TW * x, Y + 78, a, o, { a: 'middle', s: 'font-size:22px;font-weight:650' }) + t.txt(TX + TW * x, Y + 108, b, o, { a: 'middle', c: 'k', s: 'font-size:22px' }); };
-    s += part('<rect class="sheet" x="96" y="428" width="1088" height="212" rx="14"/>', KP({ on: 1, now: [], wait: 0 })) + CP.time(TX, Y, TW, [[0, '2 September', { on: 4, now: ['4@september'], wait: '@september' }], [.64, '31 October', { on: 5, now: ['5@october'], wait: '@october' }, '#3F8F5F'], [1, '30 November', { on: 6, now: ['6@last'], wait: '@until' }, '#B4553F']], { on: 4, wait: 0 });
-    s += t.txt(640, 547, 'How can one server have two dates?', { on: 1, off: 2, wait: '@possible' }, { a: 'middle', s: 'font-size:36px;font-weight:700' }) + t.txt(640, 547, 'nginx reads the file at its start', { on: 2, off: 3, wait: '@reads' }, { a: 'middle', s: 'font-size:36px;font-weight:700' }) + t.txt(640, 547, 'It shows the copy from its memory', { on: 3, off: 4, wait: '@shows' }, { a: 'middle', s: 'font-size:36px;font-weight:700' }) + t.txt(640, 464, 'nginx started with the old card', { on: 4, off: 5, wait: '@started' }, { a: 'middle', s: 'font-size:26px;font-weight:700' }) + t.txt(640, 462, 'nginx does not read the new file', { on: 5, off: 7, wait: '@did' }, { a: 'middle', s: 'font-size:26px;font-weight:700' }) + t.txt(640, 462, 'A new file changes nothing at the door', { on: 7, wait: '@changes' }, { a: 'middle', s: 'font-size:26px;font-weight:700' });
-    s += ev(0, 'nginx starts', 'reads the old card', { on: 4, wait: '@started' }) + ev(.64, 'new file', 'nobody reads it', { on: 5, wait: '@but' }) + ev(1, 'the old copy ends', 'red page', { on: 6, wait: '@last' });
-    s += part('<g id="m11"><g class="own"><path d="M' + (TX - 13) + ',' + (Y - 34) + ' h26 l-13,18 z" fill="#1F2A44"/></g></g>', KP({ on: 4, now: [], wait: '@started' }));
-    var CO = 'M400,262 H326', V = [CA[0] - DK[0], 0], g = k.each(7, function (n, mv) {
-      var m = [0, 0, 0, 0, 0, .64, 1, 1][n] || 0, u; k.fly('c11', false, [[0, V, 1]]); k.fly('m11', false, [[0, [TW * m, 0], 1]]);
-      CP.go('o11', mv && (n === 3 || n === 6), n === 3 ? [[L(3, '@shows', 0), CO, 800], [L(3, '@connection', 0) - 100, CO, 800]] : n === 6 ? [[L(6, '@worked', 0) - 200, CO, 600], [L(6, '@day', 0) + 200, CO, 600]] : 0); if (!mv) return;
-      if (n === 2) { u = L(2, '@reads', 0); k.fly('c11', mv, [[0, [0, 0], 0], [u, [0, 0], 0], [u + 100, [0, 0], 1, E], [u + 1200, V, 1]]); }
-      if (n === 5) { u = L(5, '@october', 0) - 300; k.fly('m11', mv, [[0, [0, 0], 1, E], [Math.max(u + 300, 700), [TW * .64, 0], 1]]); }
-      if (n === 6) { u = L(6, '@day', 0) - 300; k.fly('m11', mv, [[0, [TW * .64, 0], 1], [u, [TW * .64, 0], 1, E], [Math.max(u + 900, L(6, '@until', 0) + 200), [TW, 0], 1]]); } });
+    s += part('<rect class="sheet" x="96" y="428" width="1088" height="212" rx="14"/>', KP({ on: 1, now: [], wait: 0 })) + CP.time(TX, Y, TW, [[0, '2 September', { on: 6, now: ['6@september'], wait: '@september' }], [.64, '31 October', { on: 7, now: ['7@october'], wait: '@october' }, '#3F8F5F'], [1, '30 November', { on: 8, now: ['8@last'], wait: '@until' }, '#B4553F']], { on: 6, wait: 0 });
+    s += t.txt(640, 547, 'The disk keeps files, also with no power', { on: 2, off: 3, wait: '@disk' }, { a: 'middle', s: 'font-size:36px;font-weight:700' }) + t.txt(640, 547, 'The memory is fast, and a stop empties it', { on: 3, off: 4, wait: '@memory' }, { a: 'middle', s: 'font-size:36px;font-weight:700' }) + t.txt(640, 547, 'How can one server have two dates?', { on: 1, off: 2, wait: '@possible' }, { a: 'middle', s: 'font-size:36px;font-weight:700' }) + t.txt(640, 547, 'nginx reads the file at its start', { on: 4, off: 5, wait: '@reads' }, { a: 'middle', s: 'font-size:36px;font-weight:700' }) + t.txt(640, 547, 'It shows the copy from its memory', { on: 5, off: 6, wait: '@shows' }, { a: 'middle', s: 'font-size:36px;font-weight:700' }) + t.txt(640, 464, 'nginx started with the old card', { on: 6, off: 7, wait: '@started' }, { a: 'middle', s: 'font-size:26px;font-weight:700' }) + t.txt(640, 462, 'nginx does not read the new file', { on: 7, off: 9, wait: '@did' }, { a: 'middle', s: 'font-size:26px;font-weight:700' }) + t.txt(640, 462, 'A new file changes nothing at the door', { on: 9, wait: '@changes' }, { a: 'middle', s: 'font-size:26px;font-weight:700' });
+    s += ev(0, 'nginx starts', 'reads the old card', { on: 6, wait: '@started' }) + ev(.64, 'new file', 'nobody reads it', { on: 7, wait: '@but' }) + ev(1, 'the old copy ends', 'red page', { on: 8, wait: '@last' });
+    s += part('<g id="m11"><g class="own"><path d="M' + (TX - 13) + ',' + (Y - 34) + ' h26 l-13,18 z" fill="#1F2A44"/></g></g>', KP({ on: 6, now: [], wait: '@started' }));
+    var CO = 'M400,262 H326', V = [CA[0] - DK[0], 0], g = k.each(9, function (n, mv) {
+      var m = [0, 0, 0, 0, 0, 0, 0, .64, 1, 1][n] || 0, u; k.fly('c11', false, [[0, V, 1]]); k.fly('m11', false, [[0, [TW * m, 0], 1]]);
+      CP.go('o11', mv && (n === 5 || n === 8), n === 5 ? [[L(5, '@shows', 0), CO, 800], [L(5, '@connection', 0) - 100, CO, 800]] : n === 8 ? [[L(8, '@worked', 0) - 200, CO, 600], [L(8, '@day', 0) + 200, CO, 600]] : 0); if (!mv) return;
+      if (n === 4) { u = L(4, '@reads', 0); k.fly('c11', mv, [[0, [0, 0], 0], [u, [0, 0], 0], [u + 100, [0, 0], 1, E], [u + 1200, V, 1]]); }
+      if (n === 7) { u = L(7, '@october', 0) - 300; k.fly('m11', mv, [[0, [0, 0], 1, E], [Math.max(u + 300, 700), [TW * .64, 0], 1]]); }
+      if (n === 8) { u = L(8, '@day', 0) - 300; k.fly('m11', mv, [[0, [TW * .64, 0], 1], [u, [TW * .64, 0], 1, E], [Math.max(u + 900, L(8, '@until', 0) + 200), [TW, 0], 1]]); } });
     return { s: s, dy: 0, go: g };
   };
 
-  // step 12: the reload. nginx from near: old workers above, new workers below
-  S[12] = function () {
+  // step 15: the reload. nginx from near: old workers above, new workers below
+  S[15] = function () {
     var NB = [486, 160, 670, 212], wx = [580, 866], wy = [168, 272], WW = 274, WH = 92;
     var s = CP.ph({ on: 0, now: [] }) + CP.page('red', { on: 0, off: '6@date', now: [] }) + CP.page('bill', { on: 6, now: [], wait: '@date' }) + CP.server({ on: 0, now: [] }) + CP.wire('in', { on: 0 }) + part(CP.hl(NB, 14) + '<g class="own"><rect x="486" y="156" width="670" height="222" rx="14" fill="#EEF7F1" stroke="#1C8A47" stroke-width="2"/></g>' + k.known('nginx', 532, 212, 56) + text(532, 268, 'nginx', { a: 'middle', s: 'font-size:22px;font-weight:700' }), KP({ on: 0, now: ['1@nginx', '2@nginx'] })) + CP.door({ on: 0, now: [] });
     var wk = function (i, j, state, o) { var x = wx[i], y = wy[j], c = CP.ST[state]; return part(CP.hl([x, y, WW, WH], 11) + '<g class="own"><rect x="' + x + '" y="' + y + '" width="' + WW + '" height="' + WH + '" rx="11" fill="#fff" stroke="' + c[1] + '" stroke-width="2"/><rect x="' + x + '" y="' + (y + 12) + '" width="6" height="' + (WH - 24) + '" rx="3" fill="' + c[1] + '"/></g>' + CP.photo(x + 18, y + 17, 50, 58, c[1]) + text(x + 82, y + 41, (j ? 'New' : 'Old') + ' worker', { s: 'font-size:22px;font-weight:650' }) + text(x + 82, y + 72, state === 'bad' ? '30 November' : '29 January', { s: 'font-size:22px;font-weight:700;fill:' + c[2] }), KP(o)); };
@@ -69,8 +70,8 @@
       if (n === 1) { var u = L(1, '@breaks', 0) + 100; k.fly('q12', mv, [[0, [0, 0], 1], [u, [0, 0], 1], [u + 90, [5, 0], 1], [u + 180, [-5, 0], 1], [u + 270, [0, 0], 1], [u + 480, [0, 26], 0]]); } if (n === 2) k.fly('q12', mv, [[0, [0, 0], 0], [L(2, '@softer', 0), [0, 0], 0], [L(2, '@softer', 0) + 250, [0, 0], 1]]); if (n === 4) k.fly('q12', mv, [[0, [0, 0], 1], [L(4, '@finish', 0), [0, 0], 1], [L(4, '@finish', 0) + 150, [0, 0], 0]]); }) }, 7);
   };
 
-  // step 13: the script of the renewal gets one more line
-  S[13] = function () {
+  // step 16: the script of the renewal gets one more line
+  S[16] = function () {
     var ST = [['office', 'Authority'], ['disk', 'Disk'], ['nginx', 'nginx'], ['door', 'Door']], X = function (i) { return 176 + i * 306; }, s = '', EX = 96, EW = 470, y = function (i) { return 392 + i * 36; };
     ST.forEach(function (q, i) { s += part('<rect class="hl" x="' + (X(i) - 66) + '" y="98" width="132" height="140" rx="18"/>' + (q[0] === 'door' ? '<g class="own"><rect x="' + (X(i) - 41) + '" y="107" width="82" height="82" rx="22" fill="' + k.twoTone('#2C4273') + '"/><text x="' + X(i) + '" y="158" text-anchor="middle" style="font-size:30px;font-weight:700;fill:#fff">443</text></g>' : k.known(q[0], X(i), 148, 82)) + text(X(i), 222, q[1], { a: 'middle', s: 'font-size:23px;font-weight:650' }), KP({ on: 0, now: [[], ['4@disk'], [], ['1@page', '4@door']][i] })); });
     s += part('<g class="own"><path d="M' + (X(0) + 60) + ',148 H' + (X(1) - 76) + '" stroke="#2C4273" stroke-width="3" stroke-linecap="round"/><path d="M' + (X(1) - 62) + ',148 l-14,-7 v14 z" fill="#2C4273"/><path d="M' + (X(2) + 60) + ',148 H' + (X(3) - 76) + '" stroke="#2C4273" stroke-width="3" stroke-linecap="round"/><path d="M' + (X(3) - 62) + ',148 l-14,-7 v14 z" fill="#2C4273"/></g>', KP({ on: 0, now: [] }));
@@ -80,15 +81,16 @@
     s += t.ide(EX, 306, EW, 236, 'renew.sh', { on: 1, now: ['2@script'], wait: '@renewal' });
     [['#!/bin/sh'], ['set -e'], ['./certs.sh new']].forEach(function (q, i) { s += t.src(EX + 12, y(i), EW - 24, i + 1, q[0], { on: 1, now: i === 2 ? ['2@gets'] : [], wait: '@renewal' }); });
     s += t.src(EX + 12, y(3), EW - 24, 4, 'nginx -s reload', { on: 3, now: ['3@reload'], wait: '@adds' }, 'new') + t.tag('Here it stops', EX + 340, y(3) + 6, { on: 2, off: 3, now: ['2@stops'], wait: '@stops' });
-    s += part('<rect class="sheet" x="596" y="306" width="588" height="236" rx="12"/>' + text(622, 350, 'At the next renewal', B) + text(622, 398, 'On the disk', { c: 'k' }) + text(906, 398, 'At the door', { c: 'k' }), KP({ on: 1, off: 5, now: [], wait: '@next' })) + CP.card('', 622, 418, 'new date', 'ok', { on: 1, off: 5, now: ['2@new'], wait: '@renewal' }, 248) + CP.card('', 906, 418, 'old date', 'bad', { on: 1, off: '4@door', now: ['1@same'], wait: '@same' }, 248) + CP.card('', 906, 418, 'new date', 'ok', { on: 4, off: 5, now: ['4@door'], wait: '@door' }, 248);
-    s += CP.chip(EX, 566, EW, 'ok', 'No person must think of it', { on: 4, now: ['4@person'], wait: '@no' });
+    s += part('<rect class="sheet" x="596" y="306" width="588" height="236" rx="12"/>' + text(622, 350, 'At the next renewal', B) + text(622, 398, 'On the disk', { c: 'k' }) + text(906, 398, 'At the door', { c: 'k' }), KP({ on: 1, off: 5, now: [], wait: '@next' })) + CP.card('', 622, 418, 'new date', 'ok', { on: 1, off: 5, now: ['2@new'], wait: '@renewal' }, 248) + CP.card('', 906, 418, 'old date', 'bad', { on: 1, off: '4@door', now: ['1@same'], wait: '@same' }, 248) + CP.card('', 906, 418, 'new date', 'ok', { on: 4, off: 5, now: ['4@door'], wait: '@door' }, 249);
+    s += CP.chip(EX, 566, EW, 'ok', 'No person must think of it', { on: 4, off: 7, now: ['4@person'], wait: '@no' });
+    s += CP.chip(EX, 566, EW, 'key', 'A stolen key ends with this date', { on: 7, now: ['7@stolen'], wait: '@stolen' });
     s += part(CP.hl([596, 306, 588, 144], 12) + '<rect class="sheet" x="596" y="306" width="588" height="144" rx="12"/>' + k.known('settings', 640, 346, 50) + text(680, 355, 'certbot, a finished tool', B), KP({ on: 5, now: ['5@certbot'], wait: '@finished' })) + part('<g class="own"><rect x="606" y="390" width="568" height="42" rx="8" fill="#15171A"/></g><text class="mono" x="616" y="418" style="font-size:20px;fill:#E9EBEE">certbot renew --deploy-hook "nginx -s reload"</text>', KP({ on: 5, now: [], wait: '@command' }));
-    s += part(CP.hl([596, 468, 588, 170], 12) + '<rect class="sheet" x="596" y="468" width="588" height="170" rx="12"/>' + text(622, 506, 'Let’s Encrypt: 90 days at most', B), KP({ on: 6, now: ['6@days'], wait: '@authority' })) + part('<g class="own"><rect x="630" y="558" width="520" height="7" rx="3.500" fill="#C6D3E8"/></g>' + text(1150, 616, 'time', { a: 'end', c: 'k', s: T20 }), KP({ on: 6, now: [], wait: '@ninety' })) + [0, 1, 2, 3, 4, 5].map(function (i) { return part('<g transform="translate(' + (626 + i * 92) + ' 535) scale(.44)">' + CP.photo(0, 0, 110, 118, '#3F8F5F') + '</g>', KP({ on: i ? 7 : 6, now: [], wait: i ? L(7, '@comes', 0) - 200 + i * 220 : '@gives' })); }).join('') + t.txt(630, 616, 'Again and again', { on: 7, wait: '@many' }, { s: 'font-size:22px;font-weight:650' });
-    return { s: s, dy: 0, go: G(7, function (n, mv) { if (!mv || n !== 4) { k.fly('c13', false, [[0, [X(n >= 4 ? 3 : 1), 262], n >= 1 ? 1 : 1]]); return; } var u = L(4, '@goes', 0); k.fly('c13', mv, [[0, [X(1), 262], 1], [u, [X(1), 262], 1, E], [u + 700, [X(2), 262], 1], [u + 800, [X(2), 262], 1, E], [u + 1500, [X(3), 262], 1]]); }) };
+    s += part(CP.hl([596, 468, 588, 170], 12) + '<rect class="sheet" x="596" y="468" width="588" height="170" rx="12"/>' + text(622, 506, 'Let’s Encrypt: 90 days at most', B), KP({ on: 6, now: ['6@days'], wait: '@authority' })) + part('<g class="own"><rect x="630" y="558" width="520" height="7" rx="3.500" fill="#C6D3E8"/></g>' + text(1150, 616, 'time', { a: 'end', c: 'k', s: T20 }), KP({ on: 6, now: [], wait: '@ninety' })) + [0, 1, 2, 3, 4, 5].map(function (i) { return part('<g transform="translate(' + (626 + i * 92) + ' 535) scale(.44)">' + CP.photo(0, 0, 110, 118, '#3F8F5F') + '</g>', KP({ on: i ? 8 : 6, now: [], wait: i ? L(8, '@comes', 0) - 200 + i * 220 : '@gives' })); }).join('') + t.txt(630, 616, 'Again and again', { on: 8, wait: '@many' }, { s: 'font-size:22px;font-weight:650' });
+    return { s: s, dy: 0, go: G(8, function (n, mv) { if (!mv || n !== 4) { k.fly('c13', false, [[0, [X(n >= 4 ? 3 : 1), 262], n >= 1 ? 1 : 1]]); return; } var u = L(4, '@goes', 0); k.fly('c13', mv, [[0, [X(1), 262], 1], [u, [X(1), 262], 1, E], [u + 700, [X(2), 262], 1], [u + 800, [X(2), 262], 1, E], [u + 1500, [X(3), 262], 1]]); }) };
   };
 
-  // step 14: the check goes to the door
-  S[14] = function () {
+  // step 17: the check goes to the door
+  S[17] = function () {
     var T = CP.tt(96, 428, 692, 212, 'laptop', { on: 2, now: ['2@check'], wait: '@new' }, 31);
     var s = CP.ph({ on: 0, now: ['2@phone'] }) + CP.page('bill', { on: 0, now: [] }) + CP.server({ on: 0, now: [] }) + CP.wire('in', { on: 0 }) + CP.nginx({ on: 0, now: [] }, { role: 'web server' }) + CP.card('', CA[0], CA[1], '29 January', 'ok', { on: 0, off: 5, now: ['4@good'] }) + CP.card('', CA[0], CA[1], '11 December', 'bad', { on: 5, off: 6, now: ['5@certificate'], wait: '@certificate' }) + CP.card('', CA[0], CA[1], '29 January', 'ok', { on: 6, now: [], wait: 0 }) + CP.door({ on: 0, now: ['2@door'] }) + CP.disk({ on: 0, now: ['1@disk'] }) + CP.card('', DK[0], DK[1], '29 January', 'ok', { on: 0, now: ['1@file'] });
     s += k.duoI('test', 806, 428, 378, 'The old check', 'Reads only the file', { on: 0, off: '2@new', now: ['1@check'] }) + t.ar('M1018,424 V392', [1018, 376], { on: 0, off: '2@new', now: ['1@reads'] }, BADC, { a: -90, w: 3 });

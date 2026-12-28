@@ -71,10 +71,10 @@
    "h": "A name becomes an address",
    "steps": [
     5,
-    9
+    10
    ],
-   "still": "9.96",
-   "body": "The owner of a name writes the records into a zone file on a name server. This is the complete file of the shop:\n\n```text bookshop.zone:5\n$ORIGIN bookshop.example.\n@    3600   IN  SOA  ns1 admin 1 3600 600 604800 60\n@    3600   IN  NS   ns1\nns1  3600   IN  A    203.0.113.10\nwww  86400  IN  A    203.0.113.20\n```\n\nThe marked line is the record of the film: name, time to live, type, address. `IN` means internet, and it is always there. The line with `SOA` has facts about the zone, and `NS` names the name server.\n\nYou meet these types of records:\n\n| Type | The answer is | Example |\n|---|---|---|\n| A | an address with four parts (IPv4) | `203.0.113.20` |\n| AAAA | a long address (IPv6) | `2001:db8::20` |\n| CNAME | a different name: look there | `dyna.wikimedia.org` |\n| TXT | a text, for example a proof that you own the name | `\"site=4711\"` |\n\nHow does a resolver find the correct name server, out of millions? It reads the name from the right to the left. First it asks a root server for `org`, then a server of `org` for `wikipedia.org`, and then the name server of Wikipedia. The figure shows this way.\n\nThe cache is the reason that this works for the full internet. On the test Mac, the phone asked five times. The name server counted one question.\n\nTwo places come before DNS, and they can confuse you:\n\n- The file `/etc/hosts` on your own computer has names and addresses too, and it wins. We wrote the new address into this file on `phone`. `curl` went to the new server, and `dig` still showed the old address, because `dig` does not read the file.\n- Your browser can have a small cache of its own. So test with a tool that you know, such as `curl`.",
+   "still": "10.96",
+   "body": "A network is a group of computers that are joined by cable or by radio. Each one has an address in this network.\n\nA router belongs to two networks or more, and it has an address in each of them. Your own computer knows one way to the outside: the address of its router. On a Mac, this command shows it. The last number is different in each home:\n\n```text\n$ route -n get default | grep gateway\n    gateway: 192.168.1.1\n```\n\n`gateway` is a different word for this router. It is the box that your internet company gave you. It passes your messages on to the next router, and this one does the same.\n\nAn address has four parts. In the lab, all addresses begin with `203.0.113`, because all computers of the lab are in one network. The lesson [A small network in the cloud](#d12) shows how you choose the addresses of a network.\n\nPeople do not type addresses. The owner of a name writes the records into a zone file on a name server. This is the complete file of the shop:\n\n```text bookshop.zone:5\n$ORIGIN bookshop.example.\n@    3600   IN  SOA  ns1 admin 1 3600 600 604800 60\n@    3600   IN  NS   ns1\nns1  3600   IN  A    203.0.113.10\nwww  86400  IN  A    203.0.113.20\n```\n\nThe marked line is the record of the film: name, time to live, type, address. `IN` means internet, and it is always there. The line with `SOA` has facts about the zone, and `NS` names the name server.\n\nYou meet these types of records:\n\n| Type | The answer is | Example |\n|---|---|---|\n| A | an address with four parts (IPv4) | `203.0.113.20` |\n| AAAA | a long address (IPv6) | `2001:db8::20` |\n| CNAME | a different name: look there | `dyna.wikimedia.org` |\n| TXT | a text, for example a proof that you own the name | `\"site=4711\"` |\n\nHow does a resolver find the correct name server, out of millions? It reads the name from the right to the left. First it asks a root server for `org`, then a server of `org` for `wikipedia.org`, and then the name server of Wikipedia. The figure shows this way.\n\nThe cache is the reason that this works for the full internet. On the test Mac, the phone asked five times. The name server counted one question.\n\nTwo places come before DNS, and they can confuse you:\n\n- The file `/etc/hosts` on your own computer has names and addresses too, and it wins. We wrote the new address into this file on `phone`. `curl` went to the new server, and `dig` still showed the old address, because `dig` does not read the file.\n- Your browser can have a small cache of its own. So test with a tool that you know, such as `curl`.",
    "figure": {
     "title": "The first question needs three servers, and the next one needs none",
     "lead": "The way of a question for www.wikipedia.org, first with an empty cache and then with a full one.",
@@ -116,10 +116,10 @@
   {
    "h": "How long the old address lives",
    "steps": [
-    10,
-    12
+    11,
+    13
    ],
-   "still": "11.96",
+   "still": "12.96",
    "body": "Calculate one number after each move: the time of the move, plus one full time to live. Until then, an old answer can live.\n\nThe resolver starts to count when it gets the answer, and not when you change the record. In the film it asked at 18:00, one hour before the move:\n\n| Time | Seconds left | The address that the phone gets |\n|---|---|---|\n| 18:00, the resolver asks | 86400 | 203.0.113.20 |\n| 19:00, the move | 82800 | 203.0.113.20 |\n| 08:10, Laura orders | 35400 | 203.0.113.20 |\n| 10:00, Sam asks | 28800 | 203.0.113.20 |\n| 18:00, five seconds later | 86400 | 203.0.113.80 |\n\nAll these numbers come from a real resolver, except the one for 19:00, which we calculated. We set the clock of the containers forward, so the test did not need a day.\n\nA smaller number does not help after the move. We tried it: we wrote 60 into the record at the name server. The resolver of the mobile network continued to count from 26,993. It reads the new number only with the next answer.\n\nWho can empty a cache?\n\n- The owner of the resolver. Sam did it in the office with `unbound-control flush www.bookshop.example`.\n- You, on your own computer. A restart of the browser or of the computer is the simple way.\n- Not you, in the network of a customer.\n\nA resolver also keeps the answer \"this name does not exist\". If you ask for a new name too early, you wait too. In our test, the name `new.bookshop.example` was at the name server, and the resolver still said `NXDOMAIN`. The zone file permits 60 seconds for this answer, and after 62 seconds the address came.",
    "try": {
     "title": "Move the shop, and lose an order",
@@ -154,13 +154,13 @@
    ]
   },
   {
-   "h": "The port",
+   "h": "The port and the connection",
    "steps": [
-    13,
-    15
+    14,
+    17
    ],
-   "still": "15.96",
-   "body": "Test the port before you search in the app. `nc -zv` opens a connection and closes it again. It sends no data.\n\n```text\n$ docker compose exec phone nc -zv 203.0.113.80 443\nConnection to 203.0.113.80 443 port [tcp/https] succeeded!\n$ docker compose exec phone nc -zv 203.0.113.80 8080\nnc: connect to 203.0.113.80 port 8080 (tcp) failed: Connection refused\n$ docker compose exec phone nc -zv -w 3 203.0.113.80 5432\nnc: connect to 203.0.113.80 port 5432 (tcp) timed out: ...\n```\n\n- `-z` means: only test the connection.\n- `-v` means: say what happened.\n- `-w 3` means: wait three seconds at most. Without it, you can wait for more than one minute.\n\nA port is a number from 0 to 65535. These are the ones that you see most:\n\n| Port | Program |\n|---|---|\n| 22 | the login with SSH |\n| 53 | DNS |\n| 80 and 443 | web pages with HTTP and HTTPS |\n| 5432 | PostgreSQL, a database |\n| 6379 | Redis, a store in memory |\n\nA program can run and still refuse you. The shop itself listens on port 8000. From the phone, this port is refused. On the server, it is open. The command `ss -tln` on the server shows the reason. We left out some columns, and one line of Docker:\n\n```text\n$ docker compose exec new ss -tln\nState    Local Address:Port\nLISTEN         0.0.0.0:443\nLISTEN       127.0.0.1:8000\nLISTEN         0.0.0.0:5432\n```\n\n`127.0.0.1` always means \"this same machine\". So port 8000 takes connections only from programs on the server. `0.0.0.0` means \"each address of this machine\", so other computers can connect. Port 5432 listens for all, but the firewall throws the messages away.\n\nThis is a frequent fault with containers: an app listens on `127.0.0.1` in its container, and nobody outside gets an answer.",
+   "still": "17.96",
+   "body": "A connection is an agreement between two programs: one asks \"do you listen?\", and the other one says yes. The rules for it are called TCP. Three short messages go over the line before the first data:\n\n| Message | From | In words | The name in TCP |\n|---|---|---|---|\n| 1 | you | Do you listen? | SYN |\n| 2 | the server | Yes, I listen | SYN-ACK |\n| 3 | you | Good, I heard you | ACK |\n\nYou can send your data directly after message 3. So a new connection costs you the time for one way there and one way back. On the test Mac, this took about 0.03 seconds for `www.wikipedia.org`. This is why many programs keep a connection open, and use it for more than one request.\n\n`nc -zv` opens a connection and closes it again. It sends no data. Do this test before you search in the app:\n\n```text\n$ docker compose exec phone nc -zv 203.0.113.80 443\nConnection to 203.0.113.80 443 port [tcp/https] succeeded!\n$ docker compose exec phone nc -zv 203.0.113.80 8080\nnc: connect to 203.0.113.80 port 8080 (tcp) failed: Connection refused\n$ docker compose exec phone nc -zv -w 3 203.0.113.80 5432\nnc: connect to 203.0.113.80 port 5432 (tcp) timed out: ...\n```\n\n- `-z` means: only test the connection.\n- `-v` means: say what happened.\n- `-w 3` means: wait three seconds at most. Without it, you can wait for more than one minute.\n\nA port is a number from 0 to 65535. These are the ones that you see most:\n\n| Port | Program |\n|---|---|\n| 22 | the login with SSH |\n| 53 | DNS |\n| 80 and 443 | web pages with HTTP and HTTPS |\n| 5432 | PostgreSQL, a database |\n| 6379 | Redis, a store in memory |\n\nA program can run and still refuse you. The shop itself listens on port 8000. From the phone, this port is refused. On the server, it is open. The command `ss -tln` on the server shows the reason. We left out some columns, and one line of Docker:\n\n```text\n$ docker compose exec new ss -tln\nState    Local Address:Port\nLISTEN         0.0.0.0:443\nLISTEN       127.0.0.1:8000\nLISTEN         0.0.0.0:5432\n```\n\n`127.0.0.1` always means \"this same machine\". So port 8000 takes connections only from programs on the server. `0.0.0.0` means \"each address of this machine\", so other computers can connect. Port 5432 listens for all, but the firewall throws the messages away.\n\nThis is a frequent fault with containers: an app listens on `127.0.0.1` in its container, and nobody outside gets an answer.",
    "try": {
     "title": "Test four ports",
     "minutes": 4,
@@ -184,16 +184,21 @@
      "title": "nc: the manual",
      "url": "https://man.openbsd.org/nc.1",
      "kind": "docs"
+    },
+    {
+     "title": "RFC 9293: TCP, how a connection opens",
+     "url": "https://www.rfc-editor.org/rfc/rfc9293.html",
+     "kind": "docs"
     }
    ]
   },
   {
    "h": "Find the step that fails",
    "steps": [
-    16,
-    17
+    18,
+    19
    ],
-   "still": "16.96",
+   "still": "18.96",
    "body": "Read the error before you change something. Each text names one part of the way:\n\n| Error of curl | The part | Look at |\n|---|---|---|\n| `Could not resolve host` (6) | look up | the letters of the name, the record, the resolver |\n| `Couldn't connect to server` (7) | connect: refused | does the program run, on which port, for which address? |\n| `Timeout was reached` (28) | connect: no answer | the address, the firewall, the network |\n| A page, but the wrong one | none of them | the address in the cache, and the server that answered |\n\nThe number is the exit code of curl. A script can read it. The refusal came after some milliseconds, and the timeout only after the three seconds that we permitted. So the time to the error is a clue too.\n\nIf a firewall answers with a refusal, you see `refused` and not a timeout. And if a server is off, a timeout can come. So the text shows you where to look first, and it is not a proof.\n\nDo these four tests in this order, and stop at the first one that fails:\n\n1. `dig +noall +answer NAME`: which address do I get, and how old is it?\n2. `dig @NAMESERVER +noall +answer NAME`: which address is in the record?\n3. `nc -zv ADDRESS PORT`: does a program listen there?\n4. `curl -I https://NAME`: does the page come, and from which server?\n\nIf the first two tests give different addresses, you found an old answer in a cache. No error message says this. Each part works, and this is why Laura saw a normal shop.\n\n`ping` is not in the list. Many firewalls stop it, so a server can be well and not answer to `ping`.",
    "try": {
     "title": "Make each error one time",
@@ -225,10 +230,10 @@
   {
    "h": "A move with no lost order",
    "steps": [
-    18,
-    20
+    20,
+    22
    ],
-   "still": "20.96",
+   "still": "22.96",
    "body": "Let the old server send all requests on, before you change the record. These are the complete settings for nginx on the old server:\n\n```nginx send-on.conf:8\nserver {\n    listen 443 ssl;\n    server_name www.bookshop.example;\n    ssl_certificate     /etc/ssl/shop.crt;\n    ssl_certificate_key /etc/ssl/private/shop.key;\n\n    location / {\n        proxy_pass https://203.0.113.80:443;\n        proxy_set_header Host $host;\n        proxy_ssl_server_name on;\n        proxy_ssl_name $host;\n        proxy_ssl_verify on;\n        proxy_ssl_trusted_certificate /etc/ssl/shop.crt;\n    }\n}\n```\n\n- `proxy_pass` has the address of the new server, and not its name. With the name, the old server can get its own address and ask itself.\n- `Host` gives the new server the name that the customer used.\n- The four lines with `proxy_ssl` check that the new server is the correct one. The lesson [HTTPS and the server in front](#d11) explains a certificate.\n\nThis is the full plan for a move. In the example, the old time to live is one day:\n\n| When | What you do | Why |\n|---|---|---|\n| One day before, or earlier | Set the time to live to 60 | The resolvers learn the short time only with their next answer |\n| Before the move | Test the new server with `curl --resolve` | You see the page before a customer does |\n| The move, 1 | Stop new orders for some minutes, and copy the data | Then only one list of orders grows |\n| The move, 2 | The old server sends all on | Old addresses lose no order |\n| The move, 3 | Change the record | New customers go to the new server |\n| After the move | Read the log of the old server. If it stays empty for some days, stop the server | Some programs keep an address for longer |\n| At the end | Set the time to live back to a higher number | The name server gets fewer questions |\n\nHow fast is the short time? We changed the record directly after the resolver asked, so this is the slowest case. The new address came after 61, 61 and 62 seconds in three runs.\n\n`curl --resolve` gives curl an address for one name and one port. Then curl does not ask DNS:\n\n```text\n$ docker compose exec phone curl -sI \\\n    --resolve www.bookshop.example:443:203.0.113.80 \\\n    https://www.bookshop.example | grep X-Served\nX-Served-By: new\n```",
    "try": {
     "title": "Let the old server send all on",
@@ -260,10 +265,10 @@
   {
    "h": "When, dos and don’ts",
    "steps": [
-    21,
-    23
+    23,
+    25
    ],
-   "still": "21.96",
+   "still": "23.96",
    "body": "Use the smallest plan that loses no data.\n\n| Your change | The plan |\n|---|---|\n| A new version of the program, the same address | Do not touch DNS |\n| A new server behind a load balancer | Change the list of the load balancer. The name stays |\n| A page that only shows text, on a new address | Change the record, and let the two servers run for one time to live |\n| An app that writes data, on a new address | The full plan of the part before |\n\nWhich time to live is good? These are values that we use as a start, not rules:\n\n| Case | Seconds | Reason |\n|---|---|---|\n| A name that seldom changes | 3600 to 86400 | few questions, and a copy in the cache helps when the name server is off |\n| The days before a move | 60 | a change comes to the customers in about one minute |\n\nAsk for the number of your own app now, not on the day of the move. This is a real answer for Wikipedia. The first command finds the name servers, and the second one asks one of them:\n\n```text\n$ dig +short NS wikipedia.org\nns0.wikimedia.org.\nns1.wikimedia.org.\nns2.wikimedia.org.\n$ dig @ns0.wikimedia.org +noall +answer www.wikipedia.org\nwww.wikipedia.org.   86400   IN   CNAME   dyna.wikimedia.org.\n```\n\nThe answer from the name server always has the full number. Your resolver shows the seconds that are left. On the test Mac, it showed 12891 for this name, and four seconds later 12887.\n\nNot each resolver shows the true rest. For `example.com`, the network of the test Mac gave 30 two times, again with four seconds between the questions. So take the full number from the name server.",
    "try": {
     "title": "Find the time to live of a real name",
@@ -452,8 +457,8 @@
  ],
  "terms": [
   {
-   "term": "Server",
-   "plain": "A computer that waits for questions and answers them. The program that does this has the same name."
+   "term": "Network",
+   "plain": "A group of computers that are joined by cable or by radio. A router passes a message on to the next network."
   },
   {
    "term": "IP address",
@@ -461,11 +466,7 @@
   },
   {
    "term": "DNS",
-   "plain": "The address book of the internet. It gives you an address for a name."
-  },
-  {
-   "term": "Record",
-   "plain": "One line at the name server: a name, a time to live, a type and the answer."
+   "plain": "The address book of the internet. One line in it, a record, gives the address for a name."
   },
   {
    "term": "Resolver",
@@ -482,6 +483,10 @@
   {
    "term": "Port",
    "plain": "A number from 0 to 65535 that leads to one program on a machine."
+  },
+  {
+   "term": "Connection",
+   "plain": "An agreement between two programs: one asks if the other one listens, and it says yes. Data goes only after this."
   }
  ],
  "commands": [
@@ -851,9 +856,9 @@
      }
     },
     "links": {
-     "up": "hide",
      "on": "hide",
-     "ask": "hide"
+     "ask": "hide",
+     "up": "hide"
     },
     "beats": [
      {
@@ -993,8 +998,8 @@
      }
     },
     "links": {
-     "on": "hide",
-     "sam": "hide"
+     "sam": "hide",
+     "on": "hide"
     },
     "beats": [
      {
@@ -1164,8 +1169,8 @@
     },
     "links": {
      "old": "hide",
-     "on": "hide",
-     "sam": "hide"
+     "sam": "hide",
+     "on": "hide"
     },
     "beats": [
      {
@@ -1312,7 +1317,7 @@
     "part": 2
    },
    {
-    "title": "The port",
+    "title": "The port and the connection",
     "show": [
      "names",
      "res",
@@ -1346,14 +1351,14 @@
      }
     },
     "links": {
-     "sam": "hide",
      "old": "hide",
+     "sam": "hide",
      "ask": "hide",
      "up": "hide"
     },
     "beats": [
      {
-      "say": "Sam wants the old server to reach the shop on the new one.",
+      "say": "The old server asks for a connection to the shop: do you listen?",
       "mark": [
        "old"
       ],
@@ -1366,7 +1371,7 @@
       "notes": [
        [
         "old",
-        "from here",
+        "do you listen?",
         "sand"
        ]
       ],
@@ -1375,8 +1380,8 @@
       }
      },
      {
-      "say": "Port 443 is open, because the shop listens there.",
-      "voice": "Port four hundred and forty-three is open, because the shop listens there.",
+      "say": "Port 443 says yes, because the shop listens there.",
+      "voice": "Port four hundred and forty-three says yes, because the shop listens there.",
       "mark": [
        "new"
       ],
@@ -1498,8 +1503,8 @@
      }
     },
     "links": {
-     "on": "hide",
-     "sam": "hide"
+     "sam": "hide",
+     "on": "hide"
     },
     "beats": [
      {
@@ -1815,8 +1820,8 @@
     },
     "links": {
      "old": "hide",
-     "on": "hide",
-     "sam": "hide"
+     "sam": "hide",
+     "on": "hide"
     },
     "beats": [
      {

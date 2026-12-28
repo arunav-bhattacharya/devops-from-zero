@@ -7,7 +7,7 @@
   var OUT = ['network    10.0.0.0/16  65536 addresses', 'public-a   10.0.1.0/24   zone a  251 free  no way out', 'public-b   10.0.2.0/24   zone b  251 free  no way out', 'private-a  10.0.11.0/24  zone a  251 free  no way out', 'private-b  10.0.12.0/24  zone b  251 free  no way out'], X = 84, W = 760, RX = 864, RW = 332;
 
   // step 10: four lines in a file, and a script that reads it
-  S[10] = function () {
+  S[12] = function () {
     k.dir = 'practice-desk-network';
     var s = '', y = function (i) { return 166 + i * 32; }, z = function (i) { return 432 + i * 31; }, late = function (n, w) { return L(n, w, 0); };
     s += t.ide(X, 94, W, 256, 'plan.json', { on: 1, now: ['1@file'], wait: '@writes' }) + t.src(X + 12, y(0), W - 24, 2, '  ' + D.f('"network"') + ': ' + D.s('"10.0.0.0/16"') + ',', { on: 1, now: [], wait: '@file' }) + t.src(X + 12, y(1), W - 24, 3, '  ' + D.f('"subnets"') + ': {', { on: 1, now: [], wait: '@file' });
@@ -27,7 +27,7 @@
   };
 
   // step 11: the copied line, one address in two places, the script that finds it, and the repair
-  S[11] = function () {
+  S[13] = function () {
     k.dir = 'practice-desk-network';
     var s = '', y = function (i) { return 166 + i * 32; }, z = function (i) { return 416 + i * 31; }, F = [[84, 322, 420, 250, 'private-a', 'Zone a'], [776, 322, 420, 250, 'private-b', 'Zone b']];
     s += t.ide(X, 94, W, 192, 'plan.json', { on: 0, now: [] });
@@ -50,7 +50,7 @@
   };
 
   // step 17: each call goes to the question of IAM; the policy has the answer
-  S[17] = function () {
+  S[21] = function () {
     k.dir = 'practice-desk-network';
     var s = '', y = function (i) { return 524 + i * 30; }, PY = 190, BX = 910, ask = function (id, name, bad) { return part('<g id="' + id + '"><g class="own"><rect x="-64" y="-20" width="128" height="40" rx="20" fill="' + (bad ? '#FBE4DC' : '#fff') + '" stroke="' + (bad ? BAD : '#326CE5') + '" stroke-width="2.200"/></g>' + text(0, 7, name, { a: 'middle', s: 'font-size:21px;font-weight:650' }) + '</g>', KP({ on: 0 })); };
     // sentence 1: two questions that a lock of the network does not answer
@@ -58,7 +58,7 @@
     // the program, the question, the bucket
     s += part('<rect class="hl" x="89" y="103" width="264" height="176" rx="22"/><rect class="sheet" x="96" y="110" width="250" height="162" rx="16"/>' + k.known('cronjob', 221, 166, 72) + text(221, 236, 'Report program', { a: 'middle', s: 'font-weight:650' }), KP({ on: 2, now: ['2@program', '4@report', '5@program'], wait: '@each' })) + t.txt(221, 260, 'Each night', { on: 4, wait: '@night' }, { a: 'middle', c: 'k', s: 'font-size:20px' });
     s += part('<rect class="hl" x="505" y="103" width="270" height="176" rx="22"/><rect class="own" x="512" y="110" width="256" height="162" rx="16" fill="#EEF3FB" stroke="#326CE5" stroke-width="2.400"/>' + k.known('guardrail', 560, 152, 52) + text(598, 162, 'IAM', { s: 'font-size:30px;font-weight:700' }) + text(640, 222, 'May this program', { a: 'middle' }) + text(640, 252, 'do this?', { a: 'middle' }), KP({ on: 2, now: ['2@iam'], wait: '@iam' }));
-    s += part('<g class="own"><path d="M' + (BX + 40) + ',132 L' + (BX + 62) + ',250 Q' + (BX + 130) + ',272 ' + (BX + 198) + ',250 L' + (BX + 220) + ',132 Z" fill="#DCE8FC" stroke="#5B7FC0" stroke-width="2.600" stroke-linejoin="round"/><ellipse cx="' + (BX + 130) + '" cy="132" rx="90" ry="20" fill="#F4F8FE" stroke="#5B7FC0" stroke-width="2.600"/></g>' + [0, 1, 2].map(function (i) { return k.known('document', BX + 90 + i * 40, 196 + (i === 1 ? 14 : 0), 36); }).join(''), KP({ on: 2, now: ['4@bucket'], wait: '@thing' }));
+    s += part('<g class="own"><path d="M' + (BX + 40) + ',132 L' + (BX + 62) + ',250 Q' + (BX + 130) + ',272 ' + (BX + 198) + ',250 L' + (BX + 220) + ',132 Z" fill="#DCE8FC" stroke="#5B7FC0" stroke-width="2.600" stroke-linejoin="round"/><ellipse cx="' + (BX + 130) + '" cy="132" rx="90" ry="20" fill="#F4F8FE" stroke="#5B7FC0" stroke-width="2.600"/></g>' + [0, 1, 2].map(function (i) { return k.known('document', BX + 90 + i * 40, 196 + (i === 1 ? 14 : 0), 36); }).join(''), KP({ on: 2, now: ['4@bucket'], wait: '@do' }));
     s += part('<text class="mono" x="' + (BX + 130) + '" y="298" text-anchor="middle" style="font-size:20px">practice-desk-reports</text>', KP({ on: 4, now: [], wait: '@bucket' }));
     s += t.ar('M354,' + PY + ' H492', [504, PY], { on: 2, now: [], wait: '@call' }) + t.ar('M776,' + PY + ' H' + (BX + 34), [BX + 46, PY], { on: 6, now: [], wait: '@lets' }, OK);
     s += ask('i17a', 'List') + ask('i17b', 'Read') + ask('i17c', 'Delete', 1);
@@ -72,14 +72,14 @@
     s += part(k.known('key', 838, 146, 58, { c: '#B0832A' }), KP({ on: 8, now: [], wait: '@key' })) + t.tag('A small key', 838, 236, { on: 8, now: [], wait: '@key' });
     var hide = function (q) { k.see(q, 0); };
     return k.typed({ s: s, dy: 0, go: each(8, function (n, mv) { ['i17a', 'i17b', 'i17c'].forEach(hide); if (!mv) { if (n === 7 || n === 8) k.fly('i17c', false, [[0, [430, PY - 46], 1]]); return; } var u;
-      if (n === 2) { u = L(2, '@call', 0); k.fly('i17b', mv, [[0, [410, PY - 46], 0], [u, [410, PY - 46], 0], [u + 200, [410, PY - 46], 1], [L(2, '@with', 0) + 600, [440, PY - 46], 1]]); }
+      if (n === 2) { u = L(2, '@call', 0); k.fly('i17b', mv, [[0, [410, PY - 46], 0], [u, [410, PY - 46], 0], [u + 200, [410, PY - 46], 1], [L(2, '@asks', 0) + 600, [440, PY - 46], 1]]); }
       if (n === 6) [['i17a', '@lets'], ['i17b', '@read']].forEach(function (q) { u = L(6, q[1], 0) - 200; k.fly(q[0], mv, [[0, [410, PY - 46], 0], [u, [410, PY - 46], 0], [u + 150, [410, PY - 46], 1], [u + 1100, [840, PY - 46], 1], [u + 1500, [840, PY - 46], 1], [u + 1700, [840, PY - 46], 0]]); });
       if (n === 7) { u = L(7, '@delete', 0) - 500; k.fly('i17c', mv, [[0, [380, PY - 46], 0], [u, [380, PY - 46], 0], [u + 150, [380, PY - 46], 1], [u + 700, [430, PY - 46], 1]]); }
       if (n === 8) k.fly('i17c', false, [[0, [430, PY - 46], 1]]); }) }, 8);
   };
 
   // step 19: the cost of one month, the line of the budget, and what really stops the cost
-  S[19] = function () {
+  S[23] = function () {
     var s = '', X0 = 270, BW = 900, P = function (v) { return X0 + BW * v / 300; }, bar = function (id, y, h, o, now) { return part('<defs><clipPath id="' + id + 'c"><rect id="' + id + '" class="own" x="' + X0 + '" y="' + (y - 4) + '" width="' + BW + '" height="' + (h + 8) + '"/></clipPath></defs><rect class="hl" x="' + (X0 - 6) + '" y="' + (y - 6) + '" width="' + (BW + 12) + '" height="' + (h + 12) + '" rx="16"/><g class="own"><rect x="' + X0 + '" y="' + y + '" width="' + BW + '" height="' + h + '" rx="11" fill="#E6ECF5"/><g clip-path="url(#' + id + 'c)"><rect x="' + X0 + '" y="' + y + '" width="' + BW + '" height="' + h + '" rx="11" fill="#5C8FE6"/><rect x="' + P(200) + '" y="' + y + '" width="' + (BW / 3) + '" height="' + h + '" fill="' + BAD + '"/></g></g>', KP(Object.assign({ now: now || [] }, o))); };
     s += t.txt(250, 180, 'The cost', { on: 1, wait: 0 }, { a: 'end', s: 'font-size:24px;font-weight:650' }) + bar('b19r', 146, 50, { on: 1, wait: 0 }, ['4@cost']) + t.txt(250, 237, 'What AWS shows', { on: 3, wait: '@hours' }, { a: 'end', s: 'font-size:22px' }) + bar('b19s', 212, 34, { on: 3, wait: '@hours' }, ['3@counts']);
     s += part([0, 100, 200, 300].map(function (v) { return text(P(v), 280, '$' + v, { a: 'middle', s: 'font-size:22px;font-weight:600' }); }).join(''), KP({ on: 1, wait: '@amount' }));

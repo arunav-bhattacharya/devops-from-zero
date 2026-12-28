@@ -62,7 +62,7 @@
    },
    "no_figure": "Three causes with one line each are a table.",
    "q": "What does the red page say, and what does it not say?",
-   "next": "What does a browser check before it shows a page?",
+   "next": "How does a bank number stay secret on its way?",
    "refs": [
     {
      "title": "curl: SSL certificate verification",
@@ -72,32 +72,33 @@
    ]
   },
   {
-   "h": "What HTTPS proves",
+   "h": "A text that nobody else can read",
    "steps": [
     5,
     8
    ],
-   "still": "8.96",
-   "body": "A request has a first line, some headers and an empty line. Look at it with `curl -v`. A line with `>` goes out, and a line with `<` comes back:\n\n```text\n> GET /bill HTTP/1.1\n> Host: pay.citypower.example\n> User-Agent: curl/8.7.1\n> Accept: */*\n>\n< HTTP/1.1 200 OK\n< Server: nginx/1.28.3\n< Content-Type: text/plain\n< Content-Length: 34\n<\nBill for November: 64.20 (copy 1)\n```\n\n`GET` is the method: read something. `POST` sends something, for example a payment. The first digit of the status code gives the group:\n\n| Status | Group | A frequent one |\n|---|---|---|\n| 200 to 299 | It worked | `200 OK` |\n| 300 to 399 | Go to a different address | `301 Moved Permanently` |\n| 400 to 499 | The question is wrong | `404 Not Found` |\n| 500 to 599 | The server has a problem | `502 Bad Gateway` |\n\nHTTP uses port 80, and HTTPS uses port 443. The practice server answers on port 80 with `301` and the address with `https`, so no bill goes out as plain text.\n\nBefore the first request, the client and the server do a handshake. In TLS 1.3, it has three steps:\n\n1. The client sends the name of the server that it wants, and one half of a secret.\n2. The server sends the other half, its certificate, and a signature that only its private key can make.\n3. The client checks the certificate and the signature. Then all data is encrypted with a secret that only the two know.\n\nThe name in step 1 is not encrypted. So a computer on the way can see which server you visit, but not which page. The browser gets the certificate only from the server. It does not ask the authority again. It uses its own list, and this list comes with the browser or with the system.",
+   "still": "7.96",
+   "body": "A request has a first line, some headers and an empty line. Look at it with `curl -v`. A line with `>` goes out, and a line with `<` comes back:\n\n```text\n> GET /bill HTTP/1.1\n> Host: pay.citypower.example\n> User-Agent: curl/8.7.1\n> Accept: */*\n>\n< HTTP/1.1 200 OK\n< Server: nginx/1.28.3\n< Content-Type: text/plain\n< Content-Length: 34\n<\nBill for November: 64.20 (copy 1)\n```\n\n`GET` is the method: read something. `POST` sends something, for example a payment. The first digit of the status code gives the group:\n\n| Status | Group | A frequent one |\n|---|---|---|\n| 200 to 299 | It worked | `200 OK` |\n| 300 to 399 | Go to a different address | `301 Moved Permanently` |\n| 400 to 499 | The question is wrong | `404 Not Found` |\n| 500 to 599 | The server has a problem | `502 Bad Gateway` |\n\nHTTP uses port 80, and HTTPS uses port 443. The practice server answers on port 80 with `301` and the address with `https`, so no bill goes out as plain text.\n\nTo encrypt is to change a text with a secret number. The tool `tr` can do the small example of the film. It writes one letter in place of another one, three places on:\n\n```text\n$ echo BILL | tr 'A-Z' 'D-ZA-C'\nELOO\n$ echo ELOO | tr 'D-ZA-C' 'A-Z'\nBILL\n```\n\nThe alphabet has 26 letters, so there are only 25 useful secret numbers. A real connection uses a method such as AES. Its secret number has 128 binary digits or more. So there are 2 to the power of 128 possible numbers, and this count has 39 digits. For `letsencrypt.org`, the test Mac used a method with this length: `TLS_AES_128_GCM_SHA256`.\n\nHow do two computers get the same secret number, when a stranger reads each message? Both calculate it. This is the example of the film:\n\n| | The phone | The server |\n|---|---|---|\n| Its own secret | 2 | 3 |\n| It sends | 10 × 10 = 100 | 10 × 10 × 10 = 1,000 |\n| It calculates | 1,000 × 1,000 | 100 × 100 × 100 |\n| The result | 1,000,000 | 1,000,000 |\n\nA stranger counts the zeros and knows the secrets. So a real calculation hides them. It divides each result by a fixed number and keeps only the rest. Take 97 as this number:\n\n- The phone sends the rest of 100 : 97. This is 3.\n- The server sends the rest of 1,000 : 97. This is 30.\n- The phone calculates 30 × 30 = 900, and the rest is 27.\n- The server calculates 3 × 3 × 3 = 27. The rest is 27 too.\n\nNo zeros are left in 3 and 30. But with 97, there are fewer than 97 secrets to try. With numbers of hundreds of digits, no computer can try them all. The name of this method is Diffie-Hellman. Most connections now use a newer form of it, which calculates with points on a curve.",
    "try": {
-    "title": "Read a request on its way",
-    "minutes": 5,
+    "title": "Hide a word, then read a request on its way",
+    "minutes": 6,
     "steps": [
-     "Run the first line of the box, and wait for `port 20112 is open`. Then run the second line. The sign `&` lets the script run in the background. curl sends a request with HTTP, and `-m 2` stops it after 2 seconds.",
+     "Run the first two lines of the box. They hide a word, and bring it back.",
+     "Run the first line with `listen.py`, and wait for `port 20112 is open`. Then run the line below it. The sign `&` lets the script run in the background. curl sends a request with HTTP, and `-m 2` stops it after 2 seconds.",
      "Read the line that begins with `b'`. This is all that the script got.",
      "Run the last two commands in the same way. This request uses HTTPS.",
      "Look for the words `bill` and `pay.citypower.example` in the second output."
     ],
-    "expect": "The first output has the full request: `b'GET /bill HTTP/1.1\\r\\nHost: 127.0.0.1:20112`, and more. The second output has bytes such as `\\x16\\x03\\x01`. You find the name of the server in it, but not the word `bill`. Then curl prints an error. This is correct, because the script never answers.",
+    "expect": "First `ELOO`, then `BILL`. The first output of the script has the full request: `b'GET /bill HTTP/1.1\\r\\nHost: 127.0.0.1:20112`, and more. Its second output has bytes such as `\\x16\\x03\\x01`. You find the name of the server in it, but not the word `bill`. Then curl prints an error. This is correct, because the script never answers.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "python3 listen.py &\ncurl -m 2 http://127.0.0.1:20112/bill\npython3 listen.py &\ncurl -m 2 https://pay.citypower.example/bill \\\n    --connect-to pay.citypower.example:443:127.0.0.1:20112"
+     "src": "echo BILL | tr 'A-Z' 'D-ZA-C'\necho ELOO | tr 'D-ZA-C' 'A-Z'\npython3 listen.py &\ncurl -m 2 http://127.0.0.1:20112/bill\npython3 listen.py &\ncurl -m 2 https://pay.citypower.example/bill \\\n    --connect-to pay.citypower.example:443:127.0.0.1:20112"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the commands, a table and exceptions.",
-   "q": "What does a browser check before it shows a page?",
-   "next": "Which date does the server show?",
+   "q": "How does a bank number stay secret on its way?",
+   "next": "How do you know who is at the other end?",
    "refs": [
     {
      "title": "MDN: HTTP messages",
@@ -105,13 +106,54 @@
      "kind": "docs"
     },
     {
+     "title": "MDN: HTTP status codes",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+     "kind": "docs"
+    },
+    {
+     "title": "Wikipedia: Diffie-Hellman, with small numbers",
+     "url": "https://en.wikipedia.org/wiki/Diffie%E2%80%93Hellman_key_exchange",
+     "kind": "read"
+    }
+   ]
+  },
+  {
+   "h": "What HTTPS proves",
+   "steps": [
+    9,
+    11
+   ],
+   "still": "10.96",
+   "body": "The secret number protects the messages. But with whom did you calculate it? A stranger who stands in the middle can calculate too. So the server must prove its name.\n\nIn TLS 1.3, the start of a connection has three steps. It is called the handshake:\n\n1. The client sends the name of the server that it wants, a new number that nobody knew before, and its result for the common secret.\n2. The server sends its own result, its certificate, and a signature of all these messages. Only its private key can make this signature.\n3. The client checks the certificate, and it checks the signature with the public key from the certificate. Then all data is encrypted.\n\nThe three things have three jobs:\n\n| Thing | Who has it | Its job |\n|---|---|---|\n| The certificate, with the public key | everybody | It says: this public key belongs to this name |\n| The private key | only the server | It signs, and so it proves that the server is the owner of the certificate |\n| The common secret number | the two sides of one connection | It encrypts the messages. The next connection has a new one |\n\nA thief can copy the first thing, because each visitor gets it. Without the second thing, the copy is of no use.\n\nThe name in step 1 is not encrypted. So a computer on the way can see which server you visit, but not which page. The browser gets the certificate only from the server. It does not ask the authority again. It uses its own list, and this list comes with the browser or with the system.",
+   "try": {
+    "title": "Sign a number, as the server does",
+    "minutes": 4,
+    "steps": [
+     "Run the first line of the box. You are the browser, and this is your new number.",
+     "Run the second line. Now you are the server: it signs the number with the private key.",
+     "Run the next two lines. The browser takes the public key out of the certificate, and checks the signature.",
+     "Run the next two lines. The number is a new one, and the signature is the old one.",
+     "Run the last line. It removes the three files."
+    ],
+    "expect": "First `Verified OK`. For the second number, `Verification failure`: an old signature does not help a thief. A new version of `openssl` prints some lines with `error` above it.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "echo 58214 > number.txt\nopenssl dgst -sha256 -sign certs/pay.key -out sign.bin number.txt\nopenssl x509 -in certs/pay.crt -noout -pubkey > public.key\nopenssl dgst -sha256 -verify public.key -signature sign.bin number.txt\necho 90377 > number.txt\nopenssl dgst -sha256 -verify public.key -signature sign.bin number.txt\nrm number.txt sign.bin public.key"
+    }
+   },
+   "no_figure": "Three things with one job each are a table.",
+   "q": "What does a browser check before it shows a page?",
+   "next": "Which date does the server show?",
+   "refs": [
+    {
      "title": "MDN: Transport Layer Security",
      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Transport_Layer_Security",
      "kind": "docs"
     },
     {
-     "title": "MDN: HTTP status codes",
-     "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+     "title": "RFC 8446: TLS 1.3, the proof of the server (4.4.3)",
+     "url": "https://www.rfc-editor.org/rfc/rfc8446.html",
      "kind": "docs"
     }
    ]
@@ -119,11 +161,11 @@
   {
    "h": "The date at the door",
    "steps": [
-    9,
-    10
+    12,
+    13
    ],
-   "still": "10.96",
-   "body": "Ask two times for the date: one time at the door, and one time at the file. If the two dates are different, the server did not load the file.\n\nThe door:\n\n```text\n$ openssl s_client -connect 127.0.0.1:20110 \\\n    -servername pay.citypower.example </dev/null 2>/dev/null \\\n    | openssl x509 -noout -enddate\nnotAfter=Nov 30 23:59:59 2026 GMT\n```\n\nThe file:\n\n```text\n$ openssl x509 -in certs/pay.crt -noout -enddate\nnotAfter=Jan 29 23:59:59 2027 GMT\n```\n\nThese are the dates of the film. Your lab counts from today, so your dates are different: yesterday at the door, and 60 days from now in the file.\n\nWhat do the parts of the first command do?\n\n- `s_client` opens a connection with TLS and prints what the server sends.\n- `-servername` says which name you want. One server can have many names, each with its own certificate. The `openssl` of macOS does not send the name without this option.\n- `</dev/null` gives it an empty input, so it ends directly and does not wait for you.\n- `2>/dev/null` throws the messages away.\n- `x509 -noout -enddate` reads the certificate and prints only its end date.\n\nThe time is in GMT. For a person in Berlin in winter, this certificate ends one hour after midnight.\n\n`openssl x509` can print more. This is the certificate at the door:\n\n```text\n$ openssl s_client -connect 127.0.0.1:20110 \\\n    -servername pay.citypower.example </dev/null 2>/dev/null \\\n    | openssl x509 -noout -subject -issuer -dates \\\n    -ext subjectAltName\nsubject=CN=pay.citypower.example\nissuer=CN=Example Authority\nnotBefore=Sep  2 00:00:00 2026 GMT\nnotAfter=Nov 30 23:59:59 2026 GMT\nX509v3 Subject Alternative Name:\n    DNS:pay.citypower.example\n```\n\nThe `openssl` that comes with macOS does not know `-ext`. There, use `-text`, and look for the same two lines.\n\nA browser reads the name in the last line, and not the name in `subject`. A certificate can have many names there. If `www.example.com` is not in the list, the red page comes for `www.example.com` only.",
+   "still": "13.96",
+   "body": "Ask two times for the date: one time at the door, and one time at the file. If the two dates are different, the server did not load the file.\n\nThe door:\n\n```text\n$ openssl s_client -connect 127.0.0.1:20110 \\\n    -servername pay.citypower.example </dev/null 2>/dev/null \\\n    | openssl x509 -noout -enddate\nnotAfter=Nov 30 23:59:59 2026 GMT\n```\n\nThe file:\n\n```text\n$ openssl x509 -in certs/pay.crt -noout -enddate\nnotAfter=Jan 29 23:59:59 2027 GMT\n```\n\nThese are the dates of the film. Your lab counts from today, so your dates are different: yesterday at the door, and 60 days from now in the file.\n\nWhat do the parts of the first command do?\n\n- `s_client` opens a connection with TLS and prints what the server sends.\n- `-servername` says which name you want. One server can have many names, each with its own certificate. The `openssl` of macOS does not send the name without this option.\n- `</dev/null` gives the tool an empty input, so it ends directly and does not wait for you.\n- `2>/dev/null` throws the messages away. `/dev/null` is a special file: it is always empty, and it keeps nothing that you write into it.\n- `x509 -noout -enddate` reads the certificate and prints only its end date.\n\nThe time is in GMT. For a person in Berlin in winter, this certificate ends one hour after midnight.\n\n`openssl x509` can print more. This is the certificate at the door:\n\n```text\n$ openssl s_client -connect 127.0.0.1:20110 \\\n    -servername pay.citypower.example </dev/null 2>/dev/null \\\n    | openssl x509 -noout -subject -issuer -dates \\\n    -ext subjectAltName\nsubject=CN=pay.citypower.example\nissuer=CN=Example Authority\nnotBefore=Sep  2 00:00:00 2026 GMT\nnotAfter=Nov 30 23:59:59 2026 GMT\nX509v3 Subject Alternative Name:\n    DNS:pay.citypower.example\n```\n\nThe `openssl` that comes with macOS does not know `-ext`. There, use `-text`, and look for the same two lines.\n\nA browser reads the name in the last line, and not the name in `subject`. A certificate can have many names there. If `www.example.com` is not in the list, the red page comes for `www.example.com` only.",
    "try": {
     "title": "Find the two dates",
     "minutes": 3,
@@ -153,10 +195,10 @@
   {
    "h": "Load the new certificate",
    "steps": [
-    11,
-    14
+    14,
+    17
    ],
-   "still": "12.96",
+   "still": "15.96",
    "body": "After each new certificate, do a reload. Then ask at the door.\n\nThis is the complete renewal of the film, with the new line:\n\n```bash renew.sh:5\n#!/bin/sh\n# renew.sh: a timer starts this script before the certificate ends.\nset -e\n./certs.sh new\nnginx -s reload\n```\n\nThe command only gives the order and ends at once. In one of our runs, a check directly after it still got the old date. So wait one second before you ask the door.\n\nThe reload also protects you from a bad file. We put a key on the disk that did not fit the certificate, and did a reload:\n\n```text\n$ nginx -s reload\nnginx: [emerg] SSL_CTX_use_PrivateKey(\"/srv/city-power/certs/pay.key\")\nfailed (SSL: error:05800074:x509 certificate routines::key values mismatch)\n```\n\nThe exit code was 1, and nginx continued with the old settings: the next request got 200. The task below shows what a restart does with the same bad file.\n\nThis is the check at the door:\n\n```bash check-door.sh:4\n#!/bin/sh\n# check-door.sh HOST:PORT: is the certificate good for 14 more days?\n# It asks the server, not the file. Exit code 0: yes. 1: no, or no answer.\nopenssl s_client -connect \"$1\" -servername pay.citypower.example \\\n  </dev/null 2>/dev/null | openssl x509 -noout -enddate -checkend 1209600\n```\n\n`-checkend` counts in seconds, and 14 days have 1,209,600 seconds. If the server does not answer, no certificate comes, and the exit code is also 1. Start this check from a different computer, because a check on the same server stops together with it.\n\nOn a real server, a tool gets the certificate. A frequent one is certbot, and Let’s Encrypt is a free authority. These facts are from their documentation:\n\n- `certbot renew --deploy-hook \"nginx -s reload\"` runs the reload after each renewal that worked, and only then.\n- The authority must see that you control the name. With HTTP-01, it reads a file from your server on port 80. With DNS-01, it reads a TXT record of your name.\n- HTTP-01 cannot give a certificate for all names of a domain, such as `*.example.com`. DNS-01 can.\n- A certificate has 90 days at most now. The plan is 45 days by February 2028.",
    "figure": {
     "title": "A broken renewal has two weeks of warning",
@@ -209,10 +251,10 @@
   {
    "h": "One server in front",
    "steps": [
-    15,
-    16
+    18,
+    19
    ],
-   "still": "15.96",
+   "still": "18.96",
    "body": "Give the outside world one door, and keep each app behind it. These are the complete settings of nginx for one copy of the app:\n\n```nginx conf/pay.conf:9\nserver {\n    listen 443 ssl;\n    server_name pay.citypower.example;\n\n    ssl_certificate     /srv/city-power/certs/pay.crt;\n    ssl_certificate_key /srv/city-power/certs/pay.key;\n\n    location / {\n        proxy_pass http://127.0.0.1:8001;\n        proxy_set_header Host $host;\n        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n    }\n}\n\nserver {\n    listen 80;\n    server_name pay.citypower.example;\n    return 301 https://$host$request_uri;\n}\n```\n\n- `listen 443 ssl` opens the door for HTTPS, and `ssl_certificate` says which file nginx reads at its start.\n- `proxy_pass` gives each request to the app as plain HTTP.\n- `Host` tells the app which name the customer used.\n- `X-Forwarded-For` tells the app the address of the customer. Without this line, the app sees only the address of nginx.\n\nThe app listens on `127.0.0.1`. Only programs on the same server get to this address, so plain HTTP is safe on this short way. If the app is on a different server, the way between the two needs its own protection.\n\nWhat does a status from the server in front tell you?\n\n| Status | What occurred | Look first at |\n|---|---|---|\n| 502 | nginx got no good answer from the app | the app: does it run, and on which port? |\n| 504 | nginx waited, and the app did not answer in time | the app: which request is slow? |\n| 500 | The app answered, with a failure | the log of the app |\n\nThe log of nginx has the exact reason for a 502. This is the line from the test, shortened:\n\n```text\n[error] connect() failed (111: Connection refused) while connecting\nto upstream, request: \"GET / HTTP/1.1\", upstream: \"http://127.0.0.1:8001/\"\n```\n\n\"Upstream\" is the word of nginx for the app behind it. `Connection refused` means that no program listens on port 8001. The lesson [Names, addresses and ports](#d10) has more about this error.",
    "try": {
     "title": "Get a 502, and find its reason",
@@ -244,10 +286,10 @@
   {
    "h": "Two copies",
    "steps": [
-    17,
-    19
+    20,
+    22
    ],
-   "still": "18.96",
+   "still": "21.96",
    "body": "Write the copies into an `upstream` block, and use the name of the block in `proxy_pass`. The other lines of the file do not change:\n\n```nginx steps/two-copies.conf:2\nupstream payment {\n    zone payment 64k;\n    server 127.0.0.1:8001;\n    server 127.0.0.1:8002;\n}\n```\n\n`zone` is easy to forget. On the test Mac, nginx had 12 workers, and we sent six requests, five times:\n\n| Settings | The copy that answered |\n|---|---|\n| No `zone` | `1 1 1 1 1 1`, two times, then `2 1 2 1 2 1`, three times |\n| With `zone` | `1 2 1 2 1 2`, five times |\n\nWithout `zone`, each worker has its own count, and each worker begins with copy 1. Your order can be different.\n\nWhat happens to a request when its copy stops? We stopped copy 1 in the middle of a request of five seconds, three times for each method:\n\n| Request | Result | Why |\n|---|---|---|\n| No request was open | 200 from copy 2, in 5 to 19 milliseconds | No connection to copy 1, so nginx took copy 2 |\n| `GET` in the middle | 200 from copy 2, after 6 seconds | nginx sent the request again |\n| `POST` in the middle | 502, after 1 second | nginx did not send it again |\n\nA `GET` only reads, so a second try is safe. A `POST` can take money. nginx does not know if copy 1 already did the work, so it does not try again. The customer sees an error, and a person must look if the payment is there.\n\nnginx leaves a copy out for 10 seconds after one failure. Then it tries this copy again with a real request. It does not ask a copy \"are you well?\" between requests. The open version of nginx cannot do this.\n\nTwo copies must know the same things. If copy 1 keeps the login of Edith in its memory, copy 2 does not know her. Keep such data in a database that the two copies use.",
    "try": {
     "title": "Stop a copy, and lose no request",
@@ -279,10 +321,10 @@
   {
    "h": "When, dos and don’ts",
    "steps": [
-    20,
-    22
+    23,
+    25
    ],
-   "still": "21.96",
+   "still": "24.96",
    "body": "Use the smallest thing that keeps a program, and not a person, responsible for the date.\n\n| Your case | Use |\n|---|---|\n| A static page, or an app on a hosting service | The certificate of the service |\n| One app on a server of your own | nginx in front, a timer for the renewal, a check at the door |\n| Each stop of the app costs money | The same, with two copies |\n| The server itself must not be a risk | Two servers, and a load balancer of the cloud |\n| Many apps in a cluster | An entry for the full cluster: [One door for all apps](#d44) |\n\nBefore you say that HTTPS works, do these four checks:\n\n1. Ask the door for the end date, from a computer that is not the server.\n2. Ask for each name that your customers use, also the name with `www`.\n3. Ask with `http://`, and look for `301` and an address with `https`.\n4. Start the renewal one time by hand, and then ask the door again.\n\nThe fourth check is the important one. City Power had a renewal that worked and a check that was green. Nobody ever tried the full way from the timer to the door.\n\nA valid certificate does not say that a site is honest. It says that you speak with the owner of this name. A thief can own `pay-citypower.example` and get a good certificate for it. So read the name in the address line, and do not look only for the lock.\n\nThe private key is a secret, as a password is. The lesson [Secrets, access and policies](#d64) shows where a team keeps such files.",
    "try": {
     "title": "Read the date of a real site",
@@ -379,7 +421,7 @@
   ],
   "run": "cp certs/pay.key good.key && openssl genrsa -out certs/pay.key 2048",
   "steps": [
-   "Start with a server that works: the boxes of the parts 1 to 6 are done. Run the command above. It saves the good key, and puts a wrong one in its place.",
+   "Start with a server that works: the boxes of the parts 1 to 7 are done. Run the command above. It saves the good key, and puts a wrong one in its place.",
    "Run `docker compose exec web nginx -s reload; echo $?`. Write the error and the exit code. Then ask with `curl -K laptop.curl https://pay.citypower.example/bill`.",
    "Now run `docker restart city-power-web-1`, wait 3 seconds, and ask again. Write what a customer gets.",
    "Put the good key back with `mv good.key certs/pay.key`. Run `docker compose --profile two up -d --force-recreate`, and ask again.",
@@ -470,11 +512,11 @@
  "terms": [
   {
    "term": "HTTP",
-   "plain": "The rules for the messages between a browser and a web server. The messages are text."
+   "plain": "The rules for the messages between a browser and a web server. The messages are text, and each answer begins with a status code, such as 200 or 502."
   },
   {
-   "term": "Status code",
-   "plain": "The number at the start of each answer, such as 200 or 502."
+   "term": "Encrypt",
+   "plain": "To change a text with a secret number, so that only a person who knows the number can read it."
   },
   {
    "term": "TLS",
@@ -486,7 +528,7 @@
   },
   {
    "term": "Private key",
-   "plain": "The secret partner of the public key. It stays on the server."
+   "plain": "The secret partner of the public key. It stays on the server, and only it can make the signature that proves the server."
   },
   {
    "term": "Certificate authority",
@@ -1043,6 +1085,166 @@
     "part": 0
    },
    {
+    "title": "A text that nobody else can read",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "edith",
+     "one",
+     "disk"
+    ],
+    "set": {
+     "post": {
+      "rows": [
+       {
+        "label": "name",
+        "mark": "ok"
+       },
+       {
+        "label": "30 Nov",
+        "mark": "bad"
+       }
+      ]
+     },
+     "disk": {
+      "rows": [
+       {
+        "label": "name",
+        "mark": "ok"
+       },
+       {
+        "label": "29 Jan",
+        "mark": "ok"
+       }
+      ]
+     }
+    },
+    "links": {
+     "two": "hide",
+     "emma": "hide",
+     "auth": "hide"
+    },
+    "beats": [
+     {
+      "say": "The phone and nginx each pick a secret, and send only a result of it.",
+      "voice": "The phone and engine X each pick a secret, and send only a result of it.",
+      "mark": [
+       "edith"
+      ],
+      "move": [
+       [
+        "edith",
+        "msg"
+       ],
+       [
+        "edith",
+        "msg",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "edith",
+        "own secret",
+        "violet"
+       ],
+       [
+        "post",
+        "own secret",
+        "violet"
+       ]
+      ],
+      "links": {
+       "edith": "solid",
+       "one": "dashed",
+       "disk": "dashed"
+      }
+     },
+     {
+      "say": "From the two results, both calculate the same secret number.",
+      "mark": [
+       "post"
+      ],
+      "notes": [
+       [
+        "edith",
+        "the same number",
+        "mint"
+       ],
+       [
+        "post",
+        "the same number",
+        "mint"
+       ]
+      ],
+      "links": {
+       "edith": "dashed",
+       "one": "dashed",
+       "disk": "dashed"
+      }
+     },
+     {
+      "say": "With this number, they encrypt each message, also the bank number of a customer.",
+      "mark": [
+       "edith"
+      ],
+      "move": [
+       [
+        "edith",
+        "req"
+       ],
+       [
+        "edith",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "edith",
+        "encrypted",
+        "mint"
+       ]
+      ],
+      "links": {
+       "edith": "solid",
+       "one": "dashed",
+       "disk": "dashed"
+      }
+     },
+     {
+      "say": "But the phone does not know yet who is at the other end.",
+      "mark": [
+       "post"
+      ],
+      "notes": [
+       [
+        "post",
+        "who is this?",
+        "sand"
+       ]
+      ],
+      "links": {
+       "edith": "dashed",
+       "one": "dashed",
+       "disk": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A stranger on the way sees the two results, but not the secret number."
+    ],
+    "part": 1
+   },
+   {
     "title": "What HTTPS proves",
     "show": [
      "post",
@@ -1183,7 +1385,7 @@
      "Key idea",
      "A certificate proves the name. It does not prove that the owner is honest."
     ],
-    "part": 1
+    "part": 2
    },
    {
     "title": "The date at the door",
@@ -1332,7 +1534,7 @@
      "Do this",
      "Ask the server for the date. The file can be newer than the door."
     ],
-    "part": 2
+    "part": 3
    },
    {
     "title": "Load the new certificate",
@@ -1520,7 +1722,7 @@
      "Key idea",
      "A renewal is ready only when the server loaded the new file."
     ],
-    "part": 3
+    "part": 4
    },
    {
     "title": "One server in front",
@@ -1704,7 +1906,7 @@
      "The trap",
      "The server in front can be well, and the app behind it can be gone."
     ],
-    "part": 4
+    "part": 5
    },
    {
     "title": "Two copies",
@@ -1889,7 +2091,7 @@
      "Key idea",
      "Two copies cover a stop between two requests, not in the middle of a payment."
     ],
-    "part": 5
+    "part": 6
    },
    {
     "title": "When, dos and don’ts",
@@ -2087,7 +2289,7 @@
      "Do this",
      "Read the end date at the door of your own site today."
     ],
-    "part": 6
+    "part": 7
    }
   ]
  }

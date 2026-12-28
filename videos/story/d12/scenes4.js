@@ -1,4 +1,4 @@
-/* Steps 13 to 16: the way out, a place for each part, the standby, the locks. The lines of the terminals are real (redo/brief/runs/d12/film.log) */
+/* Steps 16 to 20: the way out, a place for each part, the standby, the locks. The lines of the terminals are real (redo/brief/runs/d12/film.log) */
 (function () {
   var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, C = k.CLOUD, V = k.cloudView, OK = '#3F8F5F', BAD = '#B4553F', D = k.tokd, T20 = 'font-size:20px;font-weight:600', E = 'cubic-bezier(.45,0,.2,1)';
   var each = function (n, f) { var go = {}, i; for (i = 0; i <= n; i++) (function (j) { go[j] = function (mv) { f(j, mv); }; })(i); return go; };
@@ -7,30 +7,54 @@
   var camGo = function (id, first, list) { return function (n, mv) { var v = first, m = null; list.forEach(function (q) { if (q[0] < n) v = q[2]; if (q[0] === n) m = q; }); if (m && mv) { var u = Math.max(20, L(n, m[1], 0)); k.cam(id, mv, [[0, v], [u, v], [u + 1000, m[2]]]); } else k.cam(id, false, [[0, m ? m[2] : v]]); }; };
   k.camGo = camGo;
 
-  // step 13: a request goes out through the NAT gateway, and only its answer comes back
-  S[13] = function () {
-    k.dir = 'practice-desk-network';
-    var s = '', m = '', W = 1112, y = function (i) { return 424 + i * 32; };
-    m += k.cloudFree('puba', { on: 0, off: '3@nat' }) + k.cloudFree('pubb', { on: 0, off: '3@nat' }) + k.cloudFree('priva', { on: 0, off: '2@app' }) + k.cloudFree('privb', { on: 0, off: '2@app' });
+  // step 20: the gateway changes the address of the sender, and keeps a note
+  S[16] = function () {
+    var s = '', m = '', PUB = '198.51.100.7', PRI = '10.0.11.5', big = function (o) { return Object.assign({ on: 3, wait: 0 }, o); };
+    var mono = function (x, y, q, z, a, c) { return '<text class="mono" x="' + x + '" y="' + y + '" text-anchor="' + (a || 'start') + '" style="font-size:' + (z || 20) + 'px' + (c ? ';fill:' + c : '') + '">' + q + '</text>'; };
+    m += k.cloudFree('puba', { on: 0 }) + k.cloudFree('pubb', { on: 0 }) + k.cloudFree('priva', { on: 0, off: '2@app' }) + k.cloudFree('privb', { on: 0, off: '2@app' });
     m += t.ar('M640,224 V417 H470 V424', [470, 430], { on: 1, off: 2, now: [], wait: '@connection' }, BAD, { a: 90 }) + t.no(470, 446, { on: 1, off: 2, wait: '@outside' }) + t.tag('No connection from outside', 640, 510, { on: 1, off: 2, now: [], wait: '@outside' });
-    m += t.ar('M156,462 V430', [156, 418], { on: 2, off: '4@sends', now: [], wait: '@out' }, k.NAVY, { a: -90 }) + t.ar('M1124,462 V430', [1124, 418], { on: 2, off: '4@sends', now: [], wait: '@out' }, k.NAVY, { a: -90 }) + t.tag('How does it get an update?', 640, 580, { on: 2, off: '3@gateway', now: [], wait: '@update' });
-    ['nata', 'outa', 'natb', 'outb'].forEach(function (n, i) { var b = i > 1; m += k.cloudWay(n, { on: 4, off: b ? '5@share' : '5@loss', now: [], wait: '@requests' }, OK) + (b ? '' : '') + k.cloudWay(n, { on: 6, now: [], wait: 0 }, OK); });
-    m += k.cloudWay('out0', { on: 4, off: '6@writes', now: [], wait: '@out' }, OK);
-    m += k.cloudWay('natshare', { on: 5, off: '5@loss', now: [], wait: '@share' }, OK) + k.cloudWay('natshare', { on: 5, off: 6, now: [], wait: '@loss' }, BAD) + t.no(800, 417, { on: 5, off: 6, wait: '@closes' });
-    m += k.dot('n13a', OK) + k.dot('n13b', OK) + k.dot('n13c', '#2F74DA') + k.dot('n13d', '#2F74DA');
-    s += k.cloudMap('v13', { internet: 1, region: 1, zones: 1, vpc: 1, igw: 1, puba: 1, pubb: 1, priva: { on: 0, now: ['1@private'] }, privb: { on: 0, now: ['1@private'] }, server: { on: 2, now: ['2@app', '4@private'], wait: '@app' }, nata: { on: 3, now: ['3@nat', '5@one'], wait: '@nat' }, natb: [{ on: 3, off: '5@share', now: ['3@nat'], wait: '@nat+200' }, { on: 6, wait: 0 }], darka: { on: 5, off: 6, wait: '@loss' } }, { more: m });
-    s += t.tag('Private-b has no way out', 910, 590, { on: 5, off: 6, now: [], wait: '@both' });
-    // the script
-    s += t.term(84, 352, W, 286, 'Terminal', { on: 6, now: [], wait: '@writes' }) + t.cmd(96, y(0), W - 24, '$ python3 subnet_plan.py', { on: 6, now: ['6@runs'], wait: '@runs' });
-    [['network    10.0.0.0/16  65536 addresses'], ['public-a   10.0.1.0/24   zone a  251 free  ', 'public', '@public'], ['public-b   10.0.2.0/24   zone b  251 free  ', 'public', '@public#2'], ['private-a  10.0.11.0/24  zone a  251 free  ', 'private', '@private'], ['private-b  10.0.12.0/24  zone b  251 free  ', 'private', '@private#2'], [GR('plan OK')]].forEach(function (q, i) { s += t.cmd(96, y(i + 1), 700, q[0] + (q[1] ? '<tspan fill="#7CC4F2">' + q[1] + '</tspan>' : ''), { on: 7, now: q[2] ? ['7' + q[2]] : [], wait: 0 }); });
-    s += part('<rect class="sheet" x="860" y="452" width="312" height="150" rx="14"/>' + text(884, 490, 'Plan of the ways out', B) + k.known('gateway', 900, 526, 30, {}) + text(926, 533, 'public: the gateway', { s: T20 }) + k.known('nat', 900, 570, 30, {}) + text(926, 577, 'private: its NAT', { s: T20 }), KP({ on: 6, wait: '@four' }));
-    var cam = camGo('v13', null, [[6, '@writes', V.top]]), IN = 'M156,468 V417 H578 V350', OUT = 'M578,350 V241 H634 V116';
-    return { s: s, dy: 0, go: each(7, function (n, mv) { cam(n, mv); ['a', 'b', 'c', 'd'].forEach(function (q) { k.see('n13' + q, 0); });
-      if (n === 4 && mv) { var u = L(4, '@requests', 0), w = L(4, '@answers', 0); k.along('n13a', IN, mv, u, 700); k.along('n13b', OUT, mv, u + 800, 700); k.along('n13c', 'M634,116 V241 H578 V350', mv, w, 700); k.along('n13d', 'M578,350 V417 H156 V468', mv, w + 800, 700); } }) };
+    m += t.ar('M156,462 V430', [156, 418], { on: 2, now: [], wait: '@out' }, k.NAVY, { a: -90 }) + t.ar('M1124,462 V430', [1124, 418], { on: 2, now: [], wait: '@out' }, k.NAVY, { a: -90 }) + t.tag('How does it get an update?', 640, 580, { on: 2, now: [], wait: '@update' });
+    s += k.cloudMap('v16n', { internet: 1, region: 1, zones: 1, vpc: 1, igw: 1, puba: 1, pubb: 1, priva: { on: 0, now: ['1@private'] }, privb: { on: 0, now: ['1@private'] }, server: { on: 2, now: ['2@app'], wait: '@app' } }, { more: m });
+    // from near: the app, the gateway, the internet
+    s += part(k.cloudFrame([84, 100, 776, 546], 20, '#EEF3FB', '#326CE5', 2.6) + text(110, 132, 'Network of Kate', { s: 'font-size:22px;font-weight:700' }), KP(big())) + part(k.cloudFrame([104, 148, 344, 300], 14, '#ECEAF8', '#948EC6', 2) + text(124, 180, 'private-a', { s: 'font-size:22px;font-weight:650' }), KP(big())) + part(k.cloudFrame([492, 148, 348, 300], 14, '#E2F2F6', '#6FA9B8', 2) + text(512, 180, 'public-a', { s: 'font-size:22px;font-weight:650' }), KP(big({ now: ['4@public'] }))) + part(k.cloudFrame([896, 100, 300, 546], 20, '#F7F9FD', '#A9B9D6', 2) + k.known('cloud', 932, 132, 38) + text(960, 140, 'Internet', { s: 'font-size:22px;font-weight:700' }), KP(big({ now: ['3@internet'] })));
+    s += part('<rect class="hl" x="118" y="194" width="316" height="122" rx="22"/><g transform="translate(124 200)">' + k.rack(304, 110, '', 'App') + '</g><rect class="own" x="146" y="252" width="260" height="44" rx="10" fill="#fff" stroke="#7657B8" stroke-width="2"/>' + mono(276, 283, PRI, 27, 'middle'), KP(big({ now: ['3@address', '6@app'] })));
+    s += part('<rect class="hl" x="910" y="164" width="272" height="96" rx="20"/><g transform="translate(916 170)">' + k.rack(260, 84, '', 'Updates') + '</g>', KP(big({ now: ['3@answer'] })));
+    s += part('<rect class="hl" x="546" y="188" width="240" height="138" rx="24"/>' + k.known('nat', 666, 234, 78) + text(666, 312, 'NAT gateway', { a: 'middle', s: 'font-size:25px;font-weight:700' }), KP({ on: 4, now: ['4@gateway', '5@it', '6@gateway'], wait: '@gateway' })) + part('<rect class="hl" x="530" y="324" width="272" height="56" rx="14"/><rect class="own" x="536" y="330" width="260" height="44" rx="10" fill="#E3F1E8" stroke="' + OK + '" stroke-width="2.400"/>' + mono(666, 361, PUB, 27, 'middle'), KP({ on: 4, now: ['4@address', '5@address'], wait: '@public#2' }));
+    var pk = function (id, a, q, c) { return '<g id="' + id + '">' + part('<g class="own"><rect x="-134" y="-25" width="268" height="50" rx="10" fill="#fff" stroke="' + c + '" stroke-width="2.800" filter="url(#lift)"/></g>' + text(-118, 8, a, { c: 'k', s: 'font-size:21px;font-weight:600' }) + mono(118, 8, q, 21, 'end', c), KP({ on: 3 })) + '</g>'; };
+    s += part(k.xmark(1046, 384) + text(1046, 432, 'No way to it', { a: 'middle', s: 'font-size:26px;font-weight:650;fill:' + BAD }), KP({ on: 3, off: 4, now: [], wait: '@find' }));
+    // the note of the gateway
+    s += part('<rect class="hl" x="98" y="466" width="748" height="78" rx="18"/><rect x="104" y="472" width="736" height="66" rx="13" fill="#FFF8DF" stroke="#D8B24A" stroke-width="1.800"/>' + k.known('document', 144, 505, 42, { c: '#B0832A' }) + text(178, 514, 'Note:', { s: 'font-size:24px;font-weight:700' }) + mono(250, 514, PRI, 24) + text(392, 514, 'asked the update server', { s: 'font-size:23px;font-weight:600' }), KP({ on: 5, now: ['5@notes', '6@note'], wait: '@notes' })) + part(k.tick(808, 505), KP({ on: 6, off: 7, now: [], wait: '@note' }));
+    s += part('<rect class="hl" x="910" y="516" width="272" height="96" rx="20"/><g transform="translate(916 522)">' + k.rack(260, 84, 'x', 'Stranger') + '</g>', KP({ on: 7, now: ['7@stranger'], wait: 0 })) + part(k.xmark(560, 590) + text(586, 599, 'No note: thrown away', { s: 'font-size:24px;font-weight:650;fill:' + BAD }), KP({ on: 7, off: 8, now: [], wait: '@no' }));
+    s += part('<rect class="hl" x="98" y="556" width="748" height="76" rx="18"/><rect class="sheet" x="104" y="562" width="736" height="64" rx="13"/>' + text(132, 604, 'NAT', { s: 'font-size:30px;font-weight:700;fill:#2E5FB4' }) + text(214, 602, 'network address translation', { s: 'font-size:26px;font-weight:600' }), KP({ on: 8, now: ['8@nat'], wait: '@network' }));
+    s += pk('p16a', 'to:', PRI, BAD) + pk('p16b', 'from:', PRI, '#7657B8') + pk('p16c', 'from:', PUB, OK) + pk('p16d', 'to:', PUB, OK) + pk('p16e', 'to:', PRI, '#7657B8') + pk('p16f', 'to:', PUB, '#7A879E');
+    var Y = 412, A = [276, Y], M = [666, Y], Z = [1046, 306], go = function (id, mv, at, p, q, stay) { k.fly(id, mv, [[0, p, 0], [at, p, 0], [at + 150, p, 1], [at + 1050, q, 1], [at + 1250, q, stay ? 1 : 0]]); };
+    return { s: s, dy: 0, go: each(8, function (n, mv) { k.cam('v16n', false, [[0, null]]); k.see('v16nall', n < 3); 'abcdef'.split('').forEach(function (c) { k.see('p16' + c, 0); });
+      if (n === 3) { if (mv) go('p16a', mv, L(3, '@answer', 0), Z, [1046, 336], 1); else k.fly('p16a', false, [[0, [1046, 336], 1]]); }
+      if (n === 5) { if (mv) { go('p16b', mv, L(5, '@takes', 0), A, M); go('p16c', mv, Math.max(L(5, '@sender', 0), L(5, '@takes', 0) + 1300), M, Z, 1); } else k.fly('p16c', false, [[0, Z, 1]]); }
+      if (n === 6) { if (mv) { go('p16d', mv, L(6, '@answer', 0), Z, M); go('p16e', mv, Math.max(L(6, '@gives', 0), L(6, '@answer', 0) + 1300), M, A, 1); } else k.fly('p16e', false, [[0, A, 1]]); }
+      if (n === 7) { if (mv) go('p16f', mv, L(7, '@message', 0), [1046, 480], M, 0); } }) };
   };
 
-  // step 14: the load balancer, the old places, and one word that changes
-  S[14] = function () {
+  // step 17: one gateway for the two zones, then one for each
+  S[17] = function () {
+    k.dir = 'practice-desk-network';
+    var s = '', m = '', W = 1112, y = function (i) { return 424 + i * 32; };
+    m += k.cloudFree('pubb', { on: 0, off: 2 });
+    ['nata', 'outa'].forEach(function (n) { m += k.cloudWay(n, { on: 0, off: '1@loss', now: [] }, OK) + k.cloudWay(n, { on: 2, now: [], wait: '@two' }, OK); }); ['natb', 'outb'].forEach(function (n) { m += k.cloudWay(n, { on: 2, now: [], wait: '@two' }, OK); });
+    m += k.cloudWay('out0', { on: 0, off: '3@writes', now: [] }, OK) + k.cloudWay('natshare', { on: 1, off: '1@loss', now: [], wait: '@share' }, OK) + k.cloudWay('natshare', { on: 1, off: 2, now: [], wait: '@loss' }, BAD) + t.no(800, 417, { on: 1, off: 2, wait: '@closes' });
+    s += k.cloudMap('v17', { internet: 1, region: 1, zones: 1, vpc: 1, igw: 1, pub: { on: 0, now: ['2@public'] }, priv: 1, server: 1, nata: { on: 0, now: ['1@one', '2@two'] }, natb: { on: 2, now: ['2@two'], wait: '@two' }, darka: { on: 1, off: 2, wait: '@loss' } }, { more: m });
+    s += t.tag('Private-b has no way out', 910, 590, { on: 1, off: 2, now: [], wait: '@both' });
+    // the script
+    s += t.term(84, 352, W, 286, 'Terminal', { on: 3, now: [], wait: '@writes' }) + t.cmd(96, y(0), W - 24, '$ python3 subnet_plan.py', { on: 3, now: ['3@runs'], wait: '@runs' });
+    [['network    10.0.0.0/16  65536 addresses'], ['public-a   10.0.1.0/24   zone a  251 free  ', 'public', '@public'], ['public-b   10.0.2.0/24   zone b  251 free  ', 'public', '@public#2'], ['private-a  10.0.11.0/24  zone a  251 free  ', 'private', '@private', 1], ['private-b  10.0.12.0/24  zone b  251 free  ', 'private', '@private#2', 1], [GR('plan OK')]].forEach(function (q, i) { s += t.cmd(96, y(i + 1), 700, q[0] + (q[1] ? '<tspan fill="#7CC4F2">' + q[1] + '</tspan>' : ''), { on: 4, now: q[2] ? ['4' + q[2]].concat(q[3] ? ['5@private'] : []) : [], wait: 0 }); });
+    s += part('<rect class="sheet" x="860" y="452" width="312" height="150" rx="14"/>' + text(884, 490, 'Plan of the ways out', B) + k.known('gateway', 900, 526, 30, {}) + text(926, 533, 'public: the gateway', { s: T20 }) + k.known('nat', 900, 570, 30, {}) + text(926, 577, 'private: its NAT', { s: T20 }), KP({ on: 3, off: 5, wait: '@four' }));
+    s += k.duo(860, 452, 312, 'Private', 'Out: yes. In: no', { on: 5, now: ['5@way'], wait: '@private' }, OK);
+    var cam = camGo('v17', null, [[3, '@writes', V.top]]);
+    return { s: s, dy: 0, go: each(5, function (n, mv) { cam(n, mv); }) };
+  };
+
+  // step 18: the load balancer, the old places, and one word that changes
+  S[18] = function () {
     k.dir = 'practice-desk-network';
     var s = '', m = '', y = function (i) { return 386 + i * 31; }, W = 760;
     m += k.cloudFree('priva', { on: 0, off: '4@copies' }) + k.cloudFree('privb', { on: 0, off: '4@copies' });
@@ -51,8 +75,8 @@
     return { s: s, dy: 0, go: each(8, function (n, mv) { cam(n, mv); if (n === 7 && mv) { var u = L(7, '@copy', 0); k.fly('v14app2', mv, [[0, [0, 0], 1], [u, [0, 0], 1, E], [u + 380, [50, 100], 1, E], [u + 1050, [560, 100], 1, E], [u + 1450, [646, 0], 1]]); } else k.fly('v14app2', false, [[0, [n > 6 ? 646 : 0, 0], 1]]); }) };
   };
 
-  // step 15: each change goes to the two databases; the standby takes over
-  S[15] = function () {
+  // step 19: each change goes to the two databases; the standby takes over
+  S[19] = function () {
     k.dir = 'practice-desk-network';
     var s = '', m = '', y = function (i) { return 386 + i * 31; }, W = 760;
     m += k.cloudWay('dba', { on: 4, off: '5@fails', now: [], wait: '@talks' }) + k.cloudWay('dbb', { on: 4, off: '5@fails', now: [], wait: '@talks' }) + k.cloudWay('copy', { on: 3, off: '5@fails', now: [], wait: '@change' }, OK) + k.cloudWay('sba', { on: 5, off: '7@runs', now: [], wait: '@new' }, OK) + k.cloudWay('sbb', { on: 5, off: '7@runs', now: [], wait: '@new' }, OK);
@@ -70,8 +94,8 @@
     return { s: s, dy: 0, go: each(7, function (n, mv) { cam(n, mv); k.see('c15a', 0); k.see('c15b', 0); if (n === 3 && mv) { var u = L(3, '@change', 0); k.along('c15a', 'M224,507 H560', mv, u, 800); k.along('c15b', 'M560,500 H720', mv, u + 900, 700); } }) };
   };
 
-  // step 16: all lines, then the three locks, and only three ways stay
-  S[16] = function () {
+  // step 20: all lines, then the three locks, and only three ways stay
+  S[20] = function () {
     var s = '', m = '', u = '', P = [C.lba, C.lbb, [224, 507], [1056, 507], C.db, C.sb], i, j, o = { on: 1, off: '4@takes', wait: '@each' }, O2 = function (n, w, d) { return { on: n, now: [], wait: L(n, w, 0) + (d || 0) }; };
     for (i = 0; i < 6; i++) for (j = i + 1; j < 6; j++) u += '<path d="M' + P[i] + ' L' + P[j] + '"/>';
     u = part('<g class="own" fill="none" stroke="#7A8AA8" stroke-width="2.200" stroke-dasharray="3 6" stroke-linecap="round">' + u + '</g>' + '<g class="own" fill="#E2F2F6"><rect x="214" y="334" width="136" height="32" rx="8"/><rect x="930" y="334" width="136" height="32" rx="8"/></g>', KP(o));

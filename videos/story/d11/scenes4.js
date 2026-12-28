@@ -7,7 +7,7 @@
   var file = function (x, y, w, h, name, lines, o) { return t.ide(x, y, w, h, name, o) + lines.map(function (q, i) { return t.src(x + 12, y + 78 + i * 31, w - 24, i + 1, q[0], Object.assign({}, { on: o.on, off: o.off, wait: o.wait }, q[2], { now: q[1] || [] })); }).join(''); };
 
   // step 15: nginx opens the envelope and gives the request to the app
-  S[15] = function () {
+  S[18] = function () {
     var s = CP.ph({ on: 0, now: ['4@edith'] }) + CP.page('bill', { on: 0, now: [] }) + world({ nginx: ['1@nginx', '3@nginx', '5@server'], card: ['1@certificate'] });
     s += part('<rect class="own" x="880" y="160" width="276" height="100" rx="14" fill="#fff" fill-opacity=".7" stroke="#8EA3C6" stroke-width="1.800" stroke-dasharray="8 7"/><text x="1018" y="226" text-anchor="middle" style="font-size:44px;font-weight:700;fill:#5F7FB4">?</text>', KP({ on: 1, off: '2@app', now: [], wait: '@who' })) + CP.copy(1, { on: 2, now: ['2@app', '4@app', '7@app'], wait: '@app' }, { name: 'app.py' }) + CP.wire('c1', { on: 2, wait: '@listens' });
     s += file(96, 428, 560, 184, 'pay.conf', [[D.k('location') + ' / {', []], ['    ' + D.k('proxy_pass') + ' http://127.0.0.1:' + D.n('8001') + ';', ['6@proxy', '6@address']], ['}', []]], { on: 6, now: ['6@settings'], wait: '@line' });
@@ -22,7 +22,7 @@
   };
 
   // step 16: the app stops, and nobody is behind the door
-  S[16] = function () {
+  S[19] = function () {
     var s = CP.ph({ on: 0, now: ['5@edith'] }) + CP.page('bill', { on: 0, off: '3@five', now: [] }) + CP.page('502', { on: 3, now: ['5@pay'], wait: '@five' }) + world({ nginx: ['2@nginx', '4@server'], card: ['2@certificate'], role: 'reverse proxy' });
     s += CP.copy(1, { on: 0, off: '1@stops', now: ['1@app'] }) + CP.copy(1, { on: 1, now: ['2@nobody', '4@app', '6@copy'], wait: '@stops' }, { state: 'off' }) + CP.wire('c1', { on: 0, off: '2@nobody' }) + CP.wire('c1', { on: 2, wait: '@nobody' }, '#B4553F') + t.no(818, 238, { on: 2, wait: '@nobody' });
     s += t.who('Emma', 150, 512, 1.0, { on: 0, off: 3, now: ['1@emma'] }) + k.duo(236, 452, 420, 'A new version of the app', 'So Emma stops the app', { on: 1, off: 3, now: ['1@version'], wait: '@brings' }, '#8DA3C4', {}, { on: 1, off: 3, wait: '@stops' });
@@ -33,7 +33,7 @@
   };
 
   // step 17: the second copy, the list, the test, the reload, four requests
-  S[17] = function () {
+  S[20] = function () {
     var s = CP.ph({ on: 0, now: [] }) + CP.page('502', { on: 0, off: '1@again', now: [] }) + CP.page('bill', { on: 1, now: [], wait: '@again' }) + CP.server({ on: 0, now: [] }) + CP.wire('in', { on: 0 }) + CP.nginx({ on: 0, off: '6@called', now: ['4@nginx'] }, { role: 'reverse proxy' }) + CP.nginx({ on: 6, now: ['7@nginx'], wait: '@called' }, { role: 'load balancer' }) + CP.card('', CA[0], CA[1], '29 January', 'ok', { on: 0, now: [] }) + CP.door({ on: 0, now: [] });
     s += CP.copy(1, { on: 0, off: '1@starts', now: [] }, { state: 'off' }) + CP.copy(1, { on: 1, now: ['5@one', '5@one#2'], wait: '@starts' }) + CP.wire('c1', { on: 1, wait: '@starts' }) + CP.copy(2, { on: 1, now: ['1@second', '5@two', '5@two#2'], wait: '@second' }) + CP.wire('c2', { on: 4, wait: '@reload' });
     var T = CP.tt(96, 428, 640, 190, 'server', { on: 0, off: 2, now: [] }); s += T.s + T.idle(0, { on: 0, off: '1@second' }) + T.l(0, '$ python3 app.py 2', { on: 1, off: 2, now: ['1@second'], wait: '@second' }) + T.l(1, 'copy 2 listens on port 8002', { on: 1, off: 2, now: ['1@port'], wait: '@port' }) + CP.chip(760, 428, 424, 'citypower', 'Two copies, one server', { on: 1, off: 2, now: [], wait: '@eight' });
@@ -47,7 +47,7 @@
   };
 
   // step 18: one map, three fields
-  S[18] = function () {
+  S[21] = function () {
     var DY = 62, s = '', fld = function (x, w, n, name, c, o) { return part('<rect class="hl" x="' + (x - 6) + '" y="98" width="' + (w + 12) + '" height="548" rx="26"/><g class="own"><rect x="' + x + '" y="104" width="' + w + '" height="536" rx="20" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1.800"/></g>', KP(o)) + k.num(x + 34, 134, n, { on: 0 }) + part(text(x + 60, 143, name, { s: 'font-size:28px;font-weight:700' }), KP({ on: 0, now: [] })); };
     s += fld(84, 304, 1, 'Ask', ['#F2F5FB', '#B4C3DD'], { on: 0, now: ['1@ask', '2@asks'] }) + fld(400, 420, 2, 'Receive', ['#EFF7F2', '#A9CFB8'], { on: 0, now: ['1@receive', '3@receives'] }) + fld(832, 364, 3, 'Answer', ['#F1F4FC', '#A9BDE2'], { on: 0, now: ['1@answer', '5@answers'] });
     s += '<g transform="translate(0 ' + DY + ')">' + CP.ph({ on: 0, now: ['2@edith'] }) + CP.page('bill', { on: 0, now: [] }) + CP.server({ on: 0, now: ['7@server'] }) + CP.wire('in', { on: 0 }) + CP.nginx({ on: 0, now: ['3@nginx', '6@nginx'] }, { role: 'server in front' }) + CP.card('', CA[0], CA[1], '29 January', 'ok', { on: 0, now: ['3@certificate', '7@name'] }) + CP.door({ on: 0, now: [] }) + CP.copy(1, { on: 0, now: ['4@copy', '5@copy', '7@work'] }) + CP.copy(2, { on: 0, now: ['7@work'] }) + CP.wire('c1', { on: 0 }) + CP.wire('c2', { on: 0 }) + CP.thing('e18', CP.env(.85)) + CP.thing('q18', CP.sheet(.85)) + CP.thing('a18', CP.sheet(.85, GREEN)) + CP.thing('r18', CP.env(.85)) + '</g>';
@@ -57,7 +57,7 @@
   };
 
   // step 19: one copy stops between two requests, and one in the middle of a payment
-  S[19] = function () {
+  S[22] = function () {
     var s = CP.ph({ on: 0, now: ['4@edith'] }) + CP.page('bill', { on: 0, off: '4@edith', now: [] }) + CP.page('paid', { on: 4, off: '6@dies', now: ['4@nothing'], wait: '@edith' }) + CP.page('502', { on: 6, now: ['7@payment'], wait: '@payment+500' }) + world({ nginx: ['3@nginx', '7@nginx'], role: 'load balancer' });
     s += CP.copy(1, { on: 0, off: '1@stops', now: ['1@copy'] }) + CP.copy(1, { on: 1, off: '5@starts', now: ['3@copy'], wait: '@stops' }, { state: 'off' }) + CP.copy(1, { on: 5, off: '6@dies', now: ['5@copy'], wait: '@starts' }) + CP.copy(1, { on: 6, now: ['6@dies'], wait: '@dies' }, { state: 'off' }) + CP.copy(2, { on: 0, now: ['2@two', '3@two'] });
     s += CP.wire('c1', { on: 0, off: '3@no' }) + CP.wire('c1', { on: 3, off: '5@starts', wait: '@no' }, '#B4553F') + CP.wire('c1', { on: 5, off: '6@dies', wait: '@starts' }) + CP.wire('c1', { on: 6, wait: '@dies' }, '#B4553F') + CP.wire('c2', { on: 0 }) + t.no(818, 238, { on: 3, off: '5@starts', wait: '@no' }) + t.no(818, 292, { on: 7, wait: '@not' });

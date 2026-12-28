@@ -3,7 +3,7 @@
   var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, C = k.COL, G = k.each, P = CP.PATH, W = CP.W, CA = W.CARD, OKC = '#1F5B3E', GREEN = '#3F8F5F';
 
   // step 20: three questions
-  S[20] = function () {
+  S[23] = function () {
     var s = '', Y = [112, 282, 452], LX = 146, LW = 470, RX = 700, RW = 484;
     var q = function (i, sign, a, b, o, o2) { return k.num(112, Y[i] + 47, i + 1, { on: 1, wait: L(1, '@three', 0) + i * 250 }) + k.duoI(sign, LX, Y[i], LW, a, b, Object.assign({ wait: L(1, '@three', 0) + i * 250 }, o), {}, o2); };
     s += q(0, 'cloud', 'A service shows your page?', 'It gives you a certificate', { on: 1, now: ['2@service'] }, { on: 2, wait: '@certificate' }) + q(1, 'node', 'A server with your own apps?', 'You look after it', { on: 1, now: ['4@server'] }, { on: 1, wait: L(1, '@three', 0) + 300 }) + q(2, 'citypower', 'Is a stop of minutes fine?', 'Think of your customers', { on: 1, now: ['6@fine'] }, { on: 1, wait: L(1, '@three', 0) + 550 });
@@ -16,7 +16,7 @@
     return { s: s, dy: 0 };
   };
 
-  S[21] = function () {
+  S[24] = function () {
     var s = k.dos([
       ['Check the date at the open door', 'Customers do not get the file', 2, '@check', '@customers'],
       ['Reload after each renewal', 'nginx reads the file only then', 3, '@reload', '@reads'],
@@ -30,7 +30,7 @@
   };
 
   // step 22: the same morning, without the red page
-  S[22] = function () {
+  S[25] = function () {
     var s = CP.ph({ on: 0, now: ['1@edith', '3@phone'] }) + CP.page('bill', { on: 0, off: '3@pays', now: [] }) + CP.page('paid', { on: 3, now: ['3@pays'], wait: '@pays' }) + CP.server({ on: 0, now: [] }) + CP.wire('in', { on: 0 }) + CP.nginx({ on: 0, now: ['2@nginx', '5@nginx'] }, { role: 'server in front' }) + CP.card('', CA[0], CA[1], '30 November', 'old', { on: 0, off: '2@reads', now: [] }) + CP.card('', CA[0], CA[1], '29 January', 'ok', { on: 2, now: ['2@reads', '5@certificate'], wait: '@reads' }) + CP.door({ on: 0, now: ['6@door'] });
     s += CP.copy(1, { on: 0, off: '4@puts', now: [] }) + CP.copy(1, { on: 4, off: 5, now: ['4@one'], wait: '@puts' }, { state: 'off' }) + CP.copy(1, { on: 5, now: [], wait: 0 }) + CP.copy(2, { on: 0, now: ['4@two'] }) + CP.wire('c1', { on: 0, off: '4@puts' }) + CP.wire('c1', { on: 5, wait: 0 }) + CP.wire('c2', { on: 0 });
     s += t.who('cu5', 160, 512, 1.15, { on: 0, off: 5, now: ['1@edith', '3@edith'] }, {}, 'Edith') + k.duoI('restart', 262, 428, 440, 'The new line', 'Reload after each renewal', { on: 1, off: 5, now: ['1@line', '2@certificate'], wait: '@line' }) + k.duoI('test', 262, 540, 440, 'The new check', 'Asks the open door', { on: 1, off: 5, now: ['1@check'], wait: '@check' });

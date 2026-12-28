@@ -80,7 +80,7 @@
    "body": "Choose the region first, and then use two of its zones. A name of AWS has the two in one word: `eu-central-1` is the region Frankfurt, and `eu-central-1a` is one zone in it.\n\n| | Region | Zone |\n|---|---|---|\n| What it is | A part of the world | One or more data centres in a region |\n| Distance | Often in a different country | At most about 100 km from the other zones |\n| What it protects you from | The loss of a full region | The loss of power, a fire, a flood |\n| Copies of data | You must set them up | Fast enough for a copy of each change |\n\nThree questions choose the region: Where are your users? In which country must the data stay? What does it cost there? The prices are different from region to region.\n\nThe provider and you share the work. For a rented server, the line is here:\n\n- **The provider:** the building, the power, the machine, and the program that divides the machine.\n- **You:** the operating system and its updates, your app, your data, who has rights, and the rules of the network.\n\nWhen you rent a database as a service, the line moves. The provider also looks after the operating system and the program of the database.\n\nThe website of AWS, the console, shows the servers of one region at a time. So a new server in the wrong region seems lost. The name of the region is in the bar at the top. Look there first.\n\nOne detail is for teams with old accounts. In some regions, zone a in your account can be a different place than zone a in the account of a colleague. AWS also gives each zone an ID that is the same for all, for example `use1-az1`. Compare the IDs, not the letters.",
    "no_figure": "Region and zone have the same properties, so a table compares them.",
    "q": "What is a zone, and who chooses it?",
-   "next": "How do you give each zone its addresses?",
+   "next": "How many addresses does a network need, and how do you count them?",
    "refs": [
     {
      "title": "AWS: how far zones are from each other",
@@ -100,13 +100,59 @@
    ]
   },
   {
-   "h": "The network in two zones",
+   "h": "Count the addresses",
    "steps": [
     8,
-    11
+    10
    ],
-   "still": "9.96",
-   "body": "Write the blocks into a file and check them, before you build. You can add a subnet later, but you cannot change the size of a block.\n\n```json plan.json\n{\n  \"network\": \"10.0.0.0/16\",\n  \"subnets\": {\n    \"public-a\": {\"block\": \"10.0.1.0/24\", \"zone\": \"a\"},\n    \"public-b\": {\"block\": \"10.0.2.0/24\", \"zone\": \"b\"},\n    \"private-a\": {\"block\": \"10.0.11.0/24\", \"zone\": \"a\"},\n    \"private-b\": {\"block\": \"10.0.12.0/24\", \"zone\": \"b\"}\n  }\n}\n```\n\nThe number after the slash says how many bits of the address are fixed. A smaller number is a larger block:\n\n| Block | Addresses | Free in a subnet of AWS |\n|---|---|---|\n| `10.0.0.0/16`, the network | 65,536 | (not a subnet here) |\n| `10.0.1.0/24` | 256 | 251 |\n| `10.0.1.0/26` | 64 | 59 |\n| `10.0.1.0/28`, the smallest subnet | 16 | 11 |\n\nAWS keeps five addresses of each subnet. In `10.0.1.0/24`, these are:\n\n- `10.0.1.0`: the name of the network itself.\n- `10.0.1.1`: the router, which reads the routes.\n- `10.0.1.2`: for the DNS server.\n- `10.0.1.3`: for later use.\n- `10.0.1.255`: the last address.\n\nSo why does Kate take `/24`? The third number is then the number of the subnet, and people can read it. Public subnets have 1 and 2, private subnets have 11 and 12. The network has room for 256 such blocks, and she uses four.\n\nTwo rules save you work later. Leave space between the groups, because a third zone can come. And do not use a block that a different network of your company has. Two networks with the same addresses cannot be joined.\n\nThe script compares each pair of blocks. The comparison is one line of Python: `a.overlaps(b)`.",
+   "still": "10.96",
+   "body": "Count a block in three steps: look at the number after the slash, find the numbers that are fixed, and multiply what is free.\n\nAn address has four numbers from 0 to 255. A computer writes each one with eight digits of 0 and 1, so all four are 32 digits. The number after the slash says how many of these digits are fixed, from the left:\n\n| Slash | Fixed | Free | Addresses |\n|---|---|---|---|\n| `/32` | all four numbers | nothing | 1 |\n| `/24` | the first three | the last one | 256 |\n| `/16` | the first two | the last two | 256 × 256 = 65,536 |\n| `/0` | nothing | all four | all, about 4.3 billion |\n\nThe free numbers of the first address in a block are 0, and the free numbers of the last address are 255. So `10.0.1.0/24` goes from `10.0.1.0` to `10.0.1.255`.\n\nIs an address in a block? Compare only the fixed numbers. `10.0.11.20` is in `10.0.0.0/16`, because 10 and 0 are the same. It is not in `10.0.1.0/24`, because 11 is not 1. Python can check your answer:\n\n```text\n$ python3 -c \"import ipaddress as i; \\\n    print(i.ip_address('10.0.11.20') in i.ip_network('10.0.1.0/24'))\"\nFalse\n```\n\nThere are sizes between them too. With one more fixed digit, the block has half the addresses. So `/25` has 128, `/26` has 64, `/27` has 32 and `/28` has 16.\n\nYou choose the block for a private network from three groups. No router of the internet knows these addresses, so each company can use them:\n\n| Group | You often see it in |\n|---|---|\n| all that begin with `10.` | clouds and companies |\n| `172.16.` to `172.31.` | Docker on your computer |\n| all that begin with `192.168.` | the router at home |",
+   "try": {
+    "title": "Make a small plan by hand, then check it",
+    "minutes": 5,
+    "steps": [
+     "Take paper. Your network has the block `10.5.0.0/16`. Write four subnets with 256 addresses each: two public, two private.",
+     "Write the first and the last address of your first subnet.",
+     "Run the first command of the box, with your first block in it. It prints the first address, the last one, and the count.",
+     "Run the second command. It asks if this block is a part of the network.",
+     "Run the last command with two of your blocks. It asks if they have an address in common."
+    ],
+    "expect": "One good plan is `10.5.1.0/24`, `10.5.2.0/24`, `10.5.11.0/24` and `10.5.12.0/24`. The commands print `10.5.1.0 10.5.1.255 256`, then `True`, then `False`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "python3 -c \"import ipaddress as i; n = i.ip_network('10.5.1.0/24'); print(n[0], n[-1], n.num_addresses)\"\npython3 -c \"import ipaddress as i; print(i.ip_network('10.5.1.0/24').subnet_of(i.ip_network('10.5.0.0/16')))\"\npython3 -c \"import ipaddress as i; print(i.ip_network('10.5.1.0/24').overlaps(i.ip_network('10.5.2.0/24')))\""
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the file, a table and exceptions.",
+   "q": "How many addresses does a network need, and how do you count them?",
+   "next": "How do you give each zone its addresses?",
+   "refs": [
+    {
+     "title": "RFC 4632: the slash (CIDR)",
+     "url": "https://www.rfc-editor.org/rfc/rfc4632.html",
+     "kind": "docs"
+    },
+    {
+     "title": "RFC 1918: the private addresses",
+     "url": "https://www.rfc-editor.org/rfc/rfc1918.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Python: the module ipaddress",
+     "url": "https://docs.python.org/3/library/ipaddress.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The network in two zones",
+   "steps": [
+    11,
+    13
+   ],
+   "still": "11.96",
+   "body": "Write the blocks into a file and check them, before you build. You can add a subnet later, but you cannot change the size of a block.\n\n```json plan.json\n{\n  \"network\": \"10.0.0.0/16\",\n  \"subnets\": {\n    \"public-a\": {\"block\": \"10.0.1.0/24\", \"zone\": \"a\"},\n    \"public-b\": {\"block\": \"10.0.2.0/24\", \"zone\": \"b\"},\n    \"private-a\": {\"block\": \"10.0.11.0/24\", \"zone\": \"a\"},\n    \"private-b\": {\"block\": \"10.0.12.0/24\", \"zone\": \"b\"}\n  }\n}\n```\n\nAWS takes a part of each subnet for itself. So a small block loses a larger share:\n\n| Block | Addresses | Free in a subnet of AWS |\n|---|---|---|\n| `10.0.0.0/16`, the network | 65,536 | (not a subnet here) |\n| `10.0.1.0/24` | 256 | 251 |\n| `10.0.1.0/26` | 64 | 59 |\n| `10.0.1.0/28`, the smallest subnet | 16 | 11 |\n\nAWS keeps five addresses of each subnet. In `10.0.1.0/24`, these are:\n\n- `10.0.1.0`: the name of the network itself.\n- `10.0.1.1`: the router, which reads the routes.\n- `10.0.1.2`: for the DNS server.\n- `10.0.1.3`: for later use.\n- `10.0.1.255`: the last address.\n\nSo why does Kate take `/24`? The third number is then the number of the subnet, and people can read it. Public subnets have 1 and 2, private subnets have 11 and 12. The network has room for 256 such blocks, and she uses four.\n\nTwo rules save you work later. Leave space between the groups, because a third zone can come. And do not use a block that a different network of your company has. Two networks with the same addresses cannot be joined.\n\nThe script compares each pair of blocks. The comparison is one line of Python: `a.overlaps(b)`.",
    "try": {
     "title": "Check four subnets, and break the plan",
     "minutes": 5,
@@ -141,11 +187,11 @@
   {
    "h": "A way and a place for each part",
    "steps": [
-    12,
-    15
+    14,
+    19
    ],
-   "still": "14.96",
-   "body": "Give each subnet a way out in the plan. The way out makes it public or private, not its name.\n\n```json plan.json:5\n{\n  \"network\": \"10.0.0.0/16\",\n  \"subnets\": {\n    \"public-a\": {\"block\": \"10.0.1.0/24\", \"zone\": \"a\",\n      \"way_out\": \"internet gateway\"},\n    \"public-b\": {\"block\": \"10.0.2.0/24\", \"zone\": \"b\",\n      \"way_out\": \"internet gateway\"},\n    \"private-a\": {\"block\": \"10.0.11.0/24\", \"zone\": \"a\",\n      \"way_out\": \"nat in public-a\"},\n    \"private-b\": {\"block\": \"10.0.12.0/24\", \"zone\": \"b\",\n      \"way_out\": \"nat in public-b\"}\n  }\n}\n```\n\nIn AWS, each `way_out` is a line in a route table. These are the three tables of Practice Desk:\n\n| Table for | Addresses | Go to |\n|---|---|---|\n| All tables | `10.0.0.0/16` | This network (`local`) |\n| `public-a`, `public-b` | `0.0.0.0/0` | The internet gateway |\n| `private-a` | `0.0.0.0/0` | The NAT gateway in `public-a` |\n| `private-b` | `0.0.0.0/0` | The NAT gateway in `public-b` |\n\n`0.0.0.0/0` means all addresses. So two lines fit a request to `10.0.12.7`: the first one and the last one. AWS takes the more exact line, and the request stays in the network.\n\nThen each part gets its place. Kate writes the parts under `runs`, and the script counts the zones. With the old places, its last four lines are:\n\n```text\n$ python3 subnet_plan.py | tail -4\napp: private-a, private-a\ndatabase: private-a\nONE ZONE: app\nONE ZONE: database\n```\n\nSome rules of AWS help you here, and one does not:\n\n- The usual load balancer for web pages needs subnets in at least two zones.\n- A database with a standby gets its standby in a different zone.\n- Two servers for your app can stand in one subnet. No rule stops you.\n\nAWS also has a newer form, the regional NAT gateway. It follows your servers into each zone, and it needs no public subnet. You then have one gateway in the plan, but you still pay for each zone.",
+   "still": "16.96",
+   "body": "An address that begins with `10.` works only in its own network. A part that talks to the internet also needs a public address, which exists only one time in the world. In this plan, only the load balancer and the NAT gateways get one.\n\nGive each subnet a way out in the plan. The way out makes it public or private, not its name.\n\n```json plan.json:5\n{\n  \"network\": \"10.0.0.0/16\",\n  \"subnets\": {\n    \"public-a\": {\"block\": \"10.0.1.0/24\", \"zone\": \"a\",\n      \"way_out\": \"internet gateway\"},\n    \"public-b\": {\"block\": \"10.0.2.0/24\", \"zone\": \"b\",\n      \"way_out\": \"internet gateway\"},\n    \"private-a\": {\"block\": \"10.0.11.0/24\", \"zone\": \"a\",\n      \"way_out\": \"nat in public-a\"},\n    \"private-b\": {\"block\": \"10.0.12.0/24\", \"zone\": \"b\",\n      \"way_out\": \"nat in public-b\"}\n  }\n}\n```\n\nIn AWS, each `way_out` is a line in a route table. These are the three tables of Practice Desk:\n\n| Table for | Addresses | Go to |\n|---|---|---|\n| All tables | `10.0.0.0/16` | This network (`local`) |\n| `public-a`, `public-b` | `0.0.0.0/0` | The internet gateway |\n| `private-a` | `0.0.0.0/0` | The NAT gateway in `public-a` |\n| `private-b` | `0.0.0.0/0` | The NAT gateway in `public-b` |\n\nThe block `0.0.0.0/0` fixes nothing, so it means all addresses. So two lines fit a request to `10.0.12.7`: the first one and the last one. AWS takes the more exact line, and the request stays in the network.\n\nThe NAT gateway changes the address of the sender, and it keeps a note for each open connection. This is an example of one request and its answer:\n\n| The message | From | To |\n|---|---|---|\n| The app asks | `10.0.11.5` | the update server |\n| The gateway sends it on | `198.51.100.7` | the update server |\n| The answer comes | the update server | `198.51.100.7` |\n| The gateway gives it to the app | the update server | `10.0.11.5` |\n\nFor the last line, the gateway needs its note. A stranger has no note, so a message of a stranger ends at the gateway.\n\nThen each part gets its place. Kate writes the parts under `runs`, and the script counts the zones. With the old places, its last four lines are:\n\n```text\n$ python3 subnet_plan.py | tail -4\napp: private-a, private-a\ndatabase: private-a\nONE ZONE: app\nONE ZONE: database\n```\n\nSome rules of AWS help you here, and one does not:\n\n- The usual load balancer for web pages needs subnets in at least two zones.\n- A database with a standby gets its standby in a different zone.\n- Two servers for your app can stand in one subnet. No rule stops you.\n\nAWS also has a newer form, the regional NAT gateway. It follows your servers into each zone, and it needs no public subnet. You then have one gateway in the plan, but you still pay for each zone.",
    "try": {
     "title": "Share one way out",
     "minutes": 4,
@@ -190,10 +236,10 @@
   {
    "h": "Locks and rights",
    "steps": [
-    16,
-    17
+    20,
+    21
    ],
-   "still": "17.96",
+   "still": "21.96",
    "body": "Write each lock with the name of the part in front, not with an address. Then a new copy needs no new rule.\n\n| Security group | Port | Who may come in |\n|---|---|---|\n| `load-balancer` | 443 | All addresses (`0.0.0.0/0`) |\n| `app` | 8000 | The group `load-balancer` |\n| `database` | 5432 | The group `app` |\n\nA new group lets nobody in, and it lets its own server send to all. The answer to a permitted request goes back without a rule.\n\nAWS has a second kind of lock, the network ACL, for a full subnet. It does not remember requests, so the answers need a rule of their own. Start with security groups. Leave the network ACL as AWS made it, until you have a reason.\n\nA policy is for calls to AWS, not for messages in the network. This is the complete policy of the report program:\n\n```json read-one-bucket.json:11\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:ListBucket\",\n      \"Resource\": \"arn:aws:s3:::practice-desk-reports\"\n    },\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::practice-desk-reports/*\"\n    }\n  ]\n}\n```\n\nRead each block as one sentence: Allow this action on this thing. The long name after `Resource` is an ARN, the full name of a thing in AWS.\n\nThe two names are different, and a frequent fault is here. `s3:ListBucket` works on the bucket. `s3:GetObject` works on the files in it, so its name ends with `/*`. With the wrong name, the policy allows nothing, and the program gets the answer `AccessDenied`.\n\nAWS decides in this order:\n\n1. A `Deny` that fits the call wins always.\n2. An `Allow` that fits the call opens the door.\n3. When nothing fits, the answer is no.",
    "try": {
     "title": "Read a policy with one line",
@@ -234,10 +280,10 @@
   {
    "h": "The cost with no use",
    "steps": [
-    18,
-    19
+    22,
+    23
    ],
-   "still": "18.96",
+   "still": "22.96",
    "body": "Before you build, count what each part costs with no request. The servers are not the only parts that count hours.\n\nThis is the script of Kate:\n\n```python idle_cost.py:9\n#!/usr/bin/env python3\n\"\"\"What does the network cost in 30 days when nobody uses it?\n\nExample prices for US East, from the price pages of AWS, December 2026.\nRead the page for your region: aws.amazon.com/vpc/pricing\n\"\"\"\nHOURS = 30 * 24\nIDLE = [  # what, how many, dollars for one hour\n    (\"load balancer\", 1, 0.0225),\n    (\"NAT gateway\", 2, 0.045),\n    (\"public address\", 4, 0.005),\n]\ntotal = 0\nfor what, number, price in IDLE:\n    cost = number * price * HOURS\n    total += cost\n    print(f\"{number} x {what:15} {cost:7.2f} dollars\")\nprint(f\"{'together':19} {total:7.2f} dollars\")\n```\n\nThe four public addresses are one for the load balancer in each zone, and one for each NAT gateway. One NAT gateway alone costs 32.40 dollars in these 30 days.\n\nThese parts cost money after you stop your servers too:\n\n| Part | What you pay for | How it stops |\n|---|---|---|\n| Load balancer | Each hour, and the traffic | Delete it |\n| NAT gateway | Each hour, and each gigabyte | Delete it |\n| Public address | Each hour, used or not | Give it back |\n| Disk of a stopped server | Each gigabyte | Delete the disk |\n\nA stopped database of AWS costs no hours, but its storage costs money. After seven days, AWS starts it again.\n\nA budget sends an email when the cost comes near an amount. AWS updates the numbers up to three times a day, so the email is some hours late. A budget can also have an action: it takes rights away, or it stops servers and databases that you name. The documentation names no action that deletes a load balancer or a NAT gateway. So a delete by you stays necessary.",
    "try": {
     "title": "Count the network of a test",
@@ -289,10 +335,10 @@
   {
    "h": "Zone a fails again",
    "steps": [
-    20,
-    24
+    24,
+    28
    ],
-   "still": "21.96",
+   "still": "25.96",
    "body": "Turn off each zone in the plan, one after the other, and read what is left. This test costs nothing, and you can do it before you build.\n\n```text\n$ python3 subnet_plan.py steps/4-one-zone.json --lost a\nload balancer: public-b\napp: NOTHING LEFT\ndatabase: NOTHING LEFT\n$ python3 subnet_plan.py steps/5-two-zones.json --lost a\nload balancer: public-b\napp: private-b\ndatabase: private-b\n```\n\nThis is a test of the plan, not of the real network. In the real network, the change to zone b needs time, and the figure shows its order.\n\nOne more number decides if zone b can do the work: its strength. If each copy is busy to 70 percent before the loss, the copy that stays needs 140 percent. So plan each zone for all users.\n\nDo you need all this? It depends on how long the app can be closed:\n\n| Your case | Enough |\n|---|---|\n| Some hours are no problem | One server in one zone, and a backup in a different place that you tested |\n| People need it at each hour | Two zones, for the app and for its data |\n| It must work when a region fails | Two regions, and a team that tests the change |\n| One small app, and no wish to plan a network | A container service of a cloud |\n\nA backup and a standby are two different things. The standby gets each change at once, also a wrong delete. So a database with a standby needs a backup too.",
    "try": {
     "title": "Turn off each zone",
@@ -429,7 +475,7 @@
  },
  "recap": [
   "Two copies protect you from the loss of a zone only when they are in two zones.",
-  "A region is a part of the world. A zone is one or more data centres in it, with their own power.",
+  "The number after the slash says how much of an address is fixed: `/24` leaves 256 addresses free, and `/16` leaves 65,536.",
   "A subnet is a small block of addresses in exactly one zone, and AWS keeps five of its addresses.",
   "A route to the internet gateway makes a subnet public. A private subnet goes out through a NAT gateway.",
   "A security group says who may send a request, and a policy says who may call AWS.",
@@ -495,12 +541,12 @@
  ],
  "terms": [
   {
-   "term": "Region",
-   "plain": "A part of the world where a provider has data centres, for example Frankfurt."
+   "term": "Zone",
+   "plain": "One or more data centres in a region, such as Frankfurt, with their own power and their own cables. The full name in AWS is Availability Zone."
   },
   {
-   "term": "Zone",
-   "plain": "One or more data centres in a region, with their own power and their own cables. The full name in AWS is Availability Zone."
+   "term": "Private and public address",
+   "plain": "A private address, such as 10.0.1.5, works only in its own network. A public address exists one time in the world, so the internet can find it."
   },
   {
    "term": "VPC",
@@ -508,7 +554,7 @@
   },
   {
    "term": "Subnet",
-   "plain": "A small block of the addresses of a network. In AWS, it stands in one zone."
+   "plain": "A small block of the addresses of a network, for example 10.0.1.0/24 with 256 addresses. In AWS, it stands in one zone."
   },
   {
    "term": "Route",
@@ -516,7 +562,7 @@
   },
   {
    "term": "NAT gateway",
-   "plain": "A way out for private servers. Nobody outside can start a connection through it."
+   "plain": "A way out for private servers. It writes its own public address on each request, and gives the answer back to the server that asked. Nobody outside can start a connection through it."
   },
   {
    "term": "Security group",
@@ -1255,6 +1301,115 @@
     "part": 1
    },
    {
+    "title": "The slash counts the addresses",
+    "show": [
+     "za",
+     "zb",
+     "kate"
+    ],
+    "links": {
+     "in_a": "hide",
+     "in_b": "hide",
+     "db_a": "hide",
+     "db_b": "hide",
+     "copy1": "hide",
+     "copy2": "hide",
+     "plan_a": "hide",
+     "plan_b": "hide"
+    },
+    "beats": [
+     {
+      "say": "Kate needs addresses for her servers in the two zones.",
+      "mark": [
+       "kate"
+      ],
+      "notes": [
+       [
+        "low",
+        "which ones, how many?",
+        "sand"
+       ]
+      ],
+      "links": {
+       "ask_a": "dashed",
+       "ask_b": "dashed"
+      }
+     },
+     {
+      "say": "With slash 24, three numbers are fixed, so 256 addresses are free.",
+      "voice": "With slash twenty-four, three numbers are fixed, so two hundred and fifty-six addresses are free.",
+      "mark": [
+       "za"
+      ],
+      "move": [
+       [
+        "ask_a",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "a",
+        "10.0.1.0/24",
+        "mint"
+       ]
+      ],
+      "links": {
+       "ask_a": "solid",
+       "ask_b": "dashed"
+      }
+     },
+     {
+      "say": "A different third number makes the next block, with 256 other addresses.",
+      "voice": "A different third number makes the next block, with two hundred and fifty-six other addresses.",
+      "mark": [
+       "zb"
+      ],
+      "move": [
+       [
+        "ask_b",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "b",
+        "10.0.2.0/24",
+        "mint"
+       ]
+      ],
+      "links": {
+       "ask_a": "dashed",
+       "ask_b": "solid"
+      }
+     },
+     {
+      "say": "Slash 16 fixes only two numbers, so 256 such blocks fit in her network.",
+      "voice": "Slash sixteen fixes only two numbers, so two hundred and fifty-six such blocks fit in her network.",
+      "mark": [
+       "kate"
+      ],
+      "notes": [
+       [
+        "low",
+        "10.0.0.0/16",
+        "mint"
+       ]
+      ],
+      "links": {
+       "ask_a": "dashed",
+       "ask_b": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A smaller number after the slash makes a larger block."
+    ],
+    "part": 2
+   },
+   {
     "title": "Each subnet belongs to one zone",
     "show": [
      "pua",
@@ -1366,7 +1521,7 @@
      "Do this",
      "Check the blocks on paper. You cannot change the size of a block later."
     ],
-    "part": 2
+    "part": 3
    },
    {
     "title": "Each part has a place in two zones",
@@ -1512,7 +1667,7 @@
      "Key idea",
      "A route makes a subnet public. Its name does not."
     ],
-    "part": 3
+    "part": 4
    },
    {
     "title": "Locks for messages, policies for rights",
@@ -1636,7 +1791,7 @@
      "Do this",
      "Begin with nothing open, and add only what each part needs."
     ],
-    "part": 4
+    "part": 5
    },
    {
     "title": "The network costs money when nobody uses it",
@@ -1768,7 +1923,7 @@
      "The limit",
      "Example prices for US East. Servers, disks and the database are not in them."
     ],
-    "part": 5
+    "part": 6
    },
    {
     "title": "Zone a is lost, and the app is open",
@@ -1925,7 +2080,7 @@
      "Key idea",
      "If some hours closed are no problem, one zone and a good backup are enough."
     ],
-    "part": 6
+    "part": 7
    }
   ]
  }

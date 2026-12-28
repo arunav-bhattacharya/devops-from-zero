@@ -1,5 +1,5 @@
 
-## step 10: four subnets
+## step 12: four subnets
 $ cp steps/1-subnets.json plan.json
 
 $ python3 subnet_plan.py
@@ -10,7 +10,7 @@ private-a  10.0.11.0/24  zone a  251 free  no way out
 private-b  10.0.12.0/24  zone b  251 free  no way out
 plan OK
 
-## step 11: the block of private-a two times, and the repair
+## step 13: the block of private-a two times, and the repair
 $ cp steps/2-overlap.json plan.json
 
 $ python3 subnet_plan.py
@@ -31,7 +31,7 @@ private-a  10.0.11.0/24  zone a  251 free  no way out
 private-b  10.0.12.0/24  zone b  251 free  no way out
 plan OK
 
-## step 13: the ways out
+## step 17: the ways out
 $ cp steps/3-routes.json plan.json
 
 $ python3 subnet_plan.py
@@ -42,7 +42,7 @@ private-a  10.0.11.0/24  zone a  251 free  private
 private-b  10.0.12.0/24  zone b  251 free  private
 plan OK
 
-## step 14: the old places, then the second copy of the app in private-b
+## step 18: the old places, then the second copy of the app in private-b
 $ cp steps/4-one-zone.json plan.json
 
 $ python3 subnet_plan.py | tail -4
@@ -58,7 +58,7 @@ app: private-a, private-b
 database: private-a
 ONE ZONE: database
 
-## step 15: the standby
+## step 19: the standby
 $ cp steps/5-two-zones.json plan.json
 
 $ python3 subnet_plan.py | tail -4
@@ -67,7 +67,7 @@ app: private-a, private-b
 database: private-a, private-b
 plan OK
 
-## step 17: the policy
+## step 21: the policy
 $ cat read-one-bucket.json
 {
   "Version": "2012-10-17",
@@ -89,14 +89,14 @@ $ jq -r '.Statement[] | "\(.Effect) \(.Action) on \(.Resource)"' \
 Allow s3:ListBucket on arn:aws:s3:::practice-desk-reports
 Allow s3:GetObject on arn:aws:s3:::practice-desk-reports/*
 
-## step 18: the cost with no use
+## step 22: the cost with no use
 $ python3 idle_cost.py
 1 x load balancer     16.20 dollars
 2 x NAT gateway       64.80 dollars
 4 x public address    14.40 dollars
 together              95.40 dollars
 
-## step 21: zone a is lost, with the old plan and with the new one
+## step 25: zone a is lost, with the old plan and with the new one
 $ python3 subnet_plan.py steps/4-one-zone.json --lost a
 load balancer: public-b
 app: NOTHING LEFT

@@ -4,7 +4,7 @@
   var room = function (x, y, w, sign, a, b, o, f) { f = f || {}; return part(NA.hl([x, y, w, 76], 12) + '<g class="own"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="76" rx="12" fill="' + (f.empty ? '#F6F8FC' : '#EEF3FC') + '" stroke="' + (f.empty ? '#A9B2C2' : '#5F7FB4') + '" stroke-width="1.800"' + (f.empty ? ' stroke-dasharray="8 7"' : '') + '/></g>' + (sign === 'postgres' ? '<g class="own"><rect x="' + (x + 48) + '" y="' + (y + 13) + '" width="50" height="50" rx="13" fill="#fff" stroke="#C6D3E8" stroke-width="1.400"/></g>' + k.logo('postgres', x + 73, y + 38, 36) : sign ? k.known(sign, x + 73, y + 38, 50) : '') + text(x + (sign ? 114 : 56), y + (b ? 34 : 46), a, { s: 'font-size:24px;font-weight:700' + (f.empty ? ';fill:#5A6884' : '') }) + (b ? text(x + (sign ? 114 : 56), y + 62, b, { c: 'k', s: 'font-size:21px' }) : ''), KP(o)); };
 
   // step 13: three programs behind three doors
-  S[13] = function () {
+  S[14] = function () {
     var N = [520, 104, 664, 352], A = [96, 104, 264, 142], X = 520, y = [172, 262, 352], s = '';
     s += NA.rack({ on: 0, off: 6, now: ['1@old'] }, A, 'Old server', O1) + NA.rack({ on: 0, now: ['1@new', '2@server', '3@machine', '7@machine'] }, N, 'New server', '', { plain: 1 });
     s += [['@shop', 0], ['@database', 1], ['@login', 2]].map(function (q) { return room(X + 40, y[q[1]], 588, 0, '?', '', { on: 0, off: '2' + q[0], now: [] }, { empty: 1 }); }).join('');
@@ -22,11 +22,32 @@
   k.known.add('lock10', 'HTTPS', '#3F8F5F', '<g transform="scale(.64) translate(-12 -12)" fill="none" stroke="#fff" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9.500" rx="2" fill="#fff"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g>');
   k.known.add('guard10', 'Firewall', '#8A6A4A', '<g transform="scale(.66) translate(-12 -12)" fill="none" stroke="#fff" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.500 8-8 9.500C7.500 20 4 17 4 12V6z"/><path d="M8.500 12l2.500 2.500 4.500-5"/></g>');
 
-  // step 14: one test of one door
-  S[14] = function () {
+  // step 15: a question and a yes, then the orders: two lines down, and one arrow for each message
+  S[15] = function () {
+    var A = [96, 104, 400, 118], N = [784, 104, 400, 118], XA = 296, XN = 984, s = '', Y = [278, 338, 398, 458, 518];
+    s += NA.rack({ on: 0, now: ['1@old', '2@order', '3@question'] }, A, 'Old server', O1) + NA.rack({ on: 0, now: ['2@listens', '4@new'] }, N, 'New server', N8) + part('<g class="own"><path d="M' + XA + ',226 V562 M' + XN + ',226 V562" stroke="#A9B7D0" stroke-width="3" stroke-dasharray="7 8"/></g>', KP({ on: 0, now: [] }));
+    s += part('<g class="own"><rect x="' + (XA + 14) + '" y="248" width="' + (XN - XA - 28) + '" height="' + 306 + '" rx="18" fill="#EFF7F2" stroke="#3F8F5F" stroke-width="2.400"/></g>', KP({ on: 5, now: [], wait: '@connection' }));
+    s += NA.door(XN, 252, '443', { on: 1, now: ['1@port', '4@listen'], wait: '@port' });
+    // one message: from the left (1) or from the right (-1), its words on the line, how far it comes
+    var msg = function (y, dir, words, c, o, stop) { var a = dir > 0 ? XA + 24 : XN - 24, b = stop || (dir > 0 ? XN - 24 : XA + 24), w = k.tw2(words, 23, 650) + 34, m = stop ? (a + b) / 2 - 10 : (XA + XN) / 2;
+      return part('<rect class="hl" x="' + (m - w / 2 - 6) + '" y="' + (y - 26) + '" width="' + (w + 12) + '" height="52" rx="26"/><g class="own"><path d="M' + a + ',' + y + ' H' + (b - dir * 16) + '" stroke="' + c + '" stroke-width="4"/><path d="M' + (b - dir * 18) + ',' + (y - 9) + ' L' + b + ',' + y + ' L' + (b - dir * 18) + ',' + (y + 9) + ' Z" fill="' + c + '"/><rect x="' + (m - w / 2) + '" y="' + (y - 20) + '" width="' + w + '" height="40" rx="20" fill="#fff" stroke="' + c + '" stroke-width="2"/></g>' + text(m, y + 8, words, { a: 'middle', s: 'font-size:23px;font-weight:650' }), KP(o)); };
+    s += part('<g transform="translate(' + (XA + 60) + ' 300)">' + NA.slip(1.2) + '</g>' + text(XA + 100, 308, 'An order', { s: 'font-size:23px;font-weight:650' }), KP({ on: 1, off: 2, now: ['1@order'], wait: '@order' }));
+    s += msg(Y[0], 1, 'Order', RED, { on: 2, off: 3, now: ['2@order'], wait: 0 }, 760) + part(k.xmark(782, Y[0]) + text(812, Y[0] + 8, 'Lost', { s: 'font-size:23px;font-weight:650;fill:' + BADC }), KP({ on: 2, off: 3, now: [], wait: '@lost' })) + NA.chip(XA + 60, 326, 560, 'node', 'A shop must lose no order', { on: 2, off: 3, now: ['2@shop'], wait: '@shop' });
+    s += msg(Y[0], 1, 'Do you listen?', NAVY, { on: 3, now: ['3@listen', '8@question'], wait: '@question' }) + msg(Y[1], -1, 'Yes, I listen', GREEN, { on: 4, now: ['4@yes', '8@yes'], wait: '@yes' });
+    s += msg(Y[2], 1, 'Order', NAVY, { on: 4, off: '6@number', now: ['4@order'], wait: '@order' }) + msg(Y[2], 1, 'Message 1: an order', NAVY, { on: 6, now: ['6@number', '8@order'], wait: '@number' });
+    s += msg(Y[3], 1, 'Message 2: an order', RED, { on: 6, now: ['6@lost'], wait: '@one' }, 830) + part(k.xmark(852, Y[3]) + text(880, Y[3] + 8, 'Lost', { s: 'font-size:23px;font-weight:650;fill:' + BADC }), KP({ on: 6, now: [], wait: '@lost' })) + msg(Y[4], 1, 'Message 2, again', GREEN, { on: 6, now: ['6@again'], wait: '@again' });
+    s += t.txt(640, 600, 'The connection', { on: 5, off: 7, wait: '@connection' }, { a: 'middle', s: 'font-size:30px;font-weight:700;fill:' + OKC });
+    s += k.duoI('network', 300, 572, 680, 'TCP: the rules for a connection', 'transmission control protocol', { on: 7, off: 8, now: ['7@tcp'], wait: '@tcp' }, {}, { on: 7, off: 8, wait: '@transmission' });
+    s += part('<g class="own"><path d="M' + (XA - 14) + ',258 h-16 v100 h16" fill="none" stroke="#5F6F8C" stroke-width="3.400" stroke-linejoin="round"/></g>' + k.known('clock10', XA - 84, 296, 46) + text(XA - 44, 348, 'This takes time', { a: 'end', s: 'font-size:23px;font-weight:650' }), KP({ on: 8, now: ['8@price', '8@time'], wait: '@price' }));
+    s += NA.chip(300, 576, 680, 'schedule', 'One way there and one way back, before the first order', { on: 8, now: ['8@first'], wait: '@need' });
+    return { s: s, dy: 0 };
+  };
+
+  // step 16: one test of one door
+  S[16] = function () {
     var A = [96, 110, 330, 180], N = [660, 110, 524, 180], X = 660, Y = 220, s = '', T;
     s += NA.rack({ on: 0, now: ['1@old', '3@old'] }, A, 'Old server', O1) + NA.rack({ on: 0, now: ['1@new', '4@machine'] }, N, 'New server', '', { plain: 1 }) + room(X + 40, 180, 452, 'bookshop', 'The shop', '', { on: 0, now: ['1@shop', '4@program'] }) + NA.door(X, Y - 2, '443', { on: 0, now: ['3@port', '4@port'] });
-    s += part('<g class="own"><path d="M434,218 H616" stroke="#8794AE" stroke-width="3" stroke-dasharray="7 8"/></g>', KP({ on: 1, off: '4@succeeded', now: [], wait: '@get' })) + part('<g class="own"><path d="M434,218 H620" stroke="#3F8F5F" stroke-width="5" stroke-linecap="round"/></g>', KP({ on: 4, now: [], wait: '@succeeded' })) + t.txt(526, 196, 'open?', { on: 1, off: '4@succeeded', wait: '@get' }, { a: 'middle', s: 'font-weight:650' }) + t.txt(526, 196, 'open', { on: 4, wait: '@succeeded' }, { a: 'middle', s: 'font-weight:700;fill:' + OKC });
+    s += part('<g class="own"><path d="M434,218 H616" stroke="#8794AE" stroke-width="3" stroke-dasharray="7 8"/></g>', KP({ on: 1, off: '4@succeeded', now: [], wait: '@open' })) + part('<g class="own"><path d="M434,218 H620" stroke="#3F8F5F" stroke-width="5" stroke-linecap="round"/></g>', KP({ on: 4, now: [], wait: '@succeeded' })) + t.txt(526, 196, 'open?', { on: 1, off: '4@succeeded', wait: '@open' }, { a: 'middle', s: 'font-weight:650' }) + t.txt(526, 196, 'open', { on: 4, wait: '@succeeded' }, { a: 'middle', s: 'font-weight:700;fill:' + OKC });
     s += k.duoI('shell', 96, 318, 532, 'nc: a tool for connections', 'Opens one, and says what happened', { on: 2, now: ['2@nc'], wait: '@nc' }, {}, { on: 2, wait: '@says' }) + NA.chip(660, 337, 524, 'ok', 'It sends no data', { on: 2, off: 4, now: ['2@data'], wait: '@sends' });
     s += NA.chip(660, 318, 250, 'ok', 'Machine: there', { on: 4, now: ['4@machine'], wait: '@machine' }) + NA.chip(934, 318, 250, 'ok', 'Program: there', { on: 4, now: ['4@program'], wait: '@program' }) + NA.chip(660, 386, 524, 'browser', 'Page: not tested yet', { on: 5, now: ['5@page', '5@shop'], wait: '@say' });
     T = NA.tt(96, 462, 1088, 160, 'old server', { on: 0, now: ['3@types'] }); s += T.s + T.idle(0, { on: 0, off: 3 }) + T.typ('c14', 0, '$ nc -zv 203.0.113.80 443', { on: 3, now: [], wait: 0 }, L(3, '@types', 0), 48) + T.l(1, 'Connection to 203.0.113.80 443 port [tcp/https] ' + NA.gd('succeeded!'), { on: 4, now: ['4@succeeded', '5@works'], wait: '@succeeded' });
@@ -35,7 +56,7 @@
   };
 
   // step 15: two other doors: a fast no, and silence
-  S[15] = function () {
+  S[17] = function () {
     var A = [96, 104, 330, 150], N = [660, 104, 524, 302], X = 660, y = [154, 238, 322], s = '', T;
     s += NA.rack({ on: 0, now: [] }, A, 'Old server', O1) + NA.rack({ on: 0, now: ['1@new', '3@machine'] }, N, 'New server', '', { plain: 1 });
     s += room(X + 40, y[0], 452, 'bookshop', 'The shop', '', { on: 0, now: [] }) + room(X + 40, y[1], 452, 0, '?', '', { on: 1, off: '3@no', now: [], wait: '@two' }, { empty: 1 }) + room(X + 40, y[1], 452, 0, 'No program here', '', { on: 3, now: ['3@program'], wait: '@no' }, { empty: 1 }) + room(X + 40, y[2], 452, 'postgres', 'The database', '', { on: 1, now: ['4@database', '6@database'], wait: '@two' });
@@ -57,7 +78,7 @@
   var COLS = [['#F2F5FB', '#B4C3DD'], ['#EFF7F2', '#A9CFB8'], ['#F7F4FB', '#C3B5DB']], FX = [[84, 424], [522, 260], [796, 400]], FN = ['Look up', 'Connect', 'Answer'];
 
   // step 16: the full way
-  S[16] = function () {
+  S[18] = function () {
     var s = '', PH = [100, 336, 166, 284], R = [100, 164, 392, 132], N = [286, 446, 206, 174], A = [824, 330, 344, 126], W = [824, 498, 344, 126];
     s += FX.map(function (f, i) { return part('<rect class="hl" x="' + (f[0] - 6) + '" y="98" width="' + (f[1] + 12) + '" height="548" rx="26"/><g class="own"><rect x="' + f[0] + '" y="104" width="' + f[1] + '" height="536" rx="20" fill="' + COLS[i][0] + '" stroke="' + COLS[i][1] + '" stroke-width="1.800"/></g>', KP({ on: 1, now: [['1@look', '2@look'], ['1@connect', '3@connect'], ['1@answer', '4@answer']][i], wait: ['@look', '@connect', '@answer'][i] })) + k.num(f[0] + 32, 134, i + 1, { on: 1, wait: ['@look', '@connect', '@answer'][i] }) + t.txt(f[0] + 58, 143, FN[i], { on: 1, wait: ['@look', '@connect', '@answer'][i] }, { s: 'font-size:28px;font-weight:700' }) + part(k.tick(f[0] + f[1] - 34, 134), KP({ on: 5, now: [], wait: L(5, '@each', 0) + i * 300 })); }).join('');
     s += NA.ph({ on: 0, now: ['2@phone', '3@phone'] }, PH) + NA.page('book', { on: 0, off: '4@takes', now: [] }, PH) + NA.page('paid', { on: 4, now: ['4@order'], wait: '@takes' }, PH);
@@ -72,16 +93,17 @@
   };
 
   // step 17: each error names its part
-  S[17] = function () {
+  S[19] = function () {
     var s = '', Y = [196, 340, 460], LW = 708, RX = 828, RW = 356, X3 = [96, 464, 832];
-    s += FN.map(function (q, i) { return part('<rect class="hl" x="' + (X3[i] - 6) + '" y="98" width="364" height="72" rx="20"/><g class="own"><rect x="' + X3[i] + '" y="104" width="352" height="60" rx="15" fill="' + COLS[i][0] + '" stroke="' + COLS[i][1] + '" stroke-width="1.800"/></g>' + text(X3[i] + 64, 143, q, { s: 'font-size:26px;font-weight:700' }), KP({ on: 0, now: [['3@one', '2@name'], ['4@two', '5@two'], ['7@place']][i] })) + k.num(X3[i] + 34, 134, i + 1, { on: 0 }); }).join('');
-    var T = NA.tt(96, Y[0], LW, 128, 'laptop', { on: 1, now: ['1@error'], wait: '@text' }, 32); s += T.s + T.idle(0, { on: 1, off: 2, wait: '@text' });
-    s += part(k.cmd(108, T.y(0), LW - 24, '$ curl -I https://ww.bookshop.example'), Object.assign({ cls: 'code dark' }, { on: 2, now: ['2@leaves', '3@letter'], wait: 0 })) + part('<g class="own"><rect x="' + (120 + 12 * 24 - 3) + '" y="' + (T.y(0) - 15) + '" width="30" height="30" rx="6" fill="none" stroke="#F09A88" stroke-width="3"/></g>', KP({ on: 2, now: [], wait: '@one' })) + T.l(1, 'curl: (6) ' + NA.bd('Could not resolve host') + ': ww.bookshop.example', { on: 2, now: ['2@finds'], wait: '@finds' }, 1);
+    s += FN.map(function (q, i) { return part('<rect class="hl" x="' + (X3[i] - 6) + '" y="98" width="364" height="72" rx="20"/><g class="own"><rect x="' + X3[i] + '" y="104" width="352" height="60" rx="15" fill="' + COLS[i][0] + '" stroke="' + COLS[i][1] + '" stroke-width="1.800"/></g>' + text(X3[i] + 64, 143, q, { s: 'font-size:26px;font-weight:700' }), KP({ on: 0, now: [['4@one', '3@name'], ['5@two', '6@two'], ['8@place']][i] })) + k.num(X3[i] + 34, 134, i + 1, { on: 0 }); }).join('');
+    var T = NA.tt(96, Y[0], LW, 128, 'laptop', { on: 1, now: ['1@error'], wait: '@text' }, 32); s += T.s + T.idle(0, { on: 1, off: 3, wait: '@text' });
+    s += part(k.cmd(108, T.y(0), LW - 24, '$ curl -I https://ww.bookshop.example'), Object.assign({ cls: 'code dark' }, { on: 3, now: ['3@leaves', '4@letter'], wait: 0 })) + part('<g class="own"><rect x="' + (120 + 12 * 24 - 3) + '" y="' + (T.y(0) - 15) + '" width="30" height="30" rx="6" fill="none" stroke="#F09A88" stroke-width="3"/></g>', KP({ on: 3, now: [], wait: '@one' })) + T.l(1, 'curl: (6) ' + NA.bd('Could not resolve host') + ': ww.bookshop.example', { on: 3, now: ['3@finds'], wait: '@finds' }, 1);
+    s += k.duoI('browser', RX, Y[0] + 17, RW, 'curl', 'Gets a page, as text', { on: 2, off: '4@one', now: ['2@tool'], wait: '@curl' });
     var err = function (y, a, b, o, w) { return part('<rect class="hl" x="90" y="' + (y - 6) + '" width="' + (LW + 12) + '" height="106" rx="16"/><g class="own"><rect x="96" y="' + y + '" width="' + LW + '" height="94" rx="12" fill="#15171A"/></g><text class="mono" xml:space="preserve" x="120" y="' + (y + 39) + '" style="fill:#E9EBEE;font-size:20px">' + a + '</text><text class="mono" xml:space="preserve" x="120" y="' + (y + 71) + '" style="fill:#F4A79A;font-size:20px">' + b + '</text>', Object.assign({ cls: 'code dark' }, o)); };
-    s += err(Y[1], 'nc: connect to 203.0.113.80 port 8080 (tcp) failed:', 'Connection refused', { on: 4, now: ['4@refused'], wait: 0 }) + err(Y[2], 'nc: connect to 203.0.113.80 port 5432 (tcp)', 'timed out', { on: 5, now: ['5@timeout'], wait: 0 });
-    s += k.duoI('dns', RX, Y[0] + 17, RW, '1 Look up', 'Read each letter', { on: 3, now: ['3@one', '3@letter'], wait: '@one' }, {}, { on: 3, wait: '@read' }) + k.duoI('ingress', RX, Y[1], RW, '2 Connect', 'The program, its port', { on: 4, now: ['4@program'], wait: '@two' }, {}, { on: 4, wait: '@program' }) + k.duoI('guard10', RX, Y[2], RW, '2 Connect', 'Address and firewall', { on: 5, now: ['5@firewall'], wait: '@two' }, {}, { on: 5, wait: '@address' });
-    s += [['the name', 'dig', '@name'], ['the port', 'nc', '@port'], ['the page', 'curl', '@page']].map(function (q, i) { var x = X3[i]; return SH(x, 578, 352, 60, text(x + 60, 616, 'Test ' + q[0], { s: 'font-size:23px;font-weight:650' }) + NA.mono(x + 332, 615, q[1], 21, '#2E5FB4', 'end', 700), { on: 6, now: ['6' + q[2], '7@each'], wait: q[2] }) + k.num(x + 32, 608, i + 1, { on: 6, wait: q[2] }); }).join('') + [0, 1].map(function (i) { return part('<g class="own"><path d="M' + (X3[i] + 354) + ',608 h10 m-5,-5 l5,5 l-5,5" fill="none" stroke="#46536C" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></g>', KP({ on: 6, now: [], wait: ['@port', '@page'][i] })); }).join('');
-    s += [0, 1].map(function (i) { return part(k.tick(X3[i] + 322, 134), KP({ on: 7, now: [], wait: L(7, '@works', 0) + i * 500 })); }).join('');
+    s += err(Y[1], 'nc: connect to 203.0.113.80 port 8080 (tcp) failed:', 'Connection refused', { on: 5, now: ['5@refused'], wait: 0 }) + err(Y[2], 'nc: connect to 203.0.113.80 port 5432 (tcp)', 'timed out', { on: 6, now: ['6@timeout'], wait: 0 });
+    s += k.duoI('dns', RX, Y[0] + 17, RW, '1 Look up', 'Read each letter', { on: 4, now: ['4@one', '4@letter'], wait: '@one' }, {}, { on: 4, wait: '@read' }) + k.duoI('ingress', RX, Y[1], RW, '2 Connect', 'The program, its port', { on: 5, now: ['5@program'], wait: '@two' }, {}, { on: 5, wait: '@program' }) + k.duoI('guard10', RX, Y[2], RW, '2 Connect', 'Address and firewall', { on: 6, now: ['6@firewall'], wait: '@two' }, {}, { on: 6, wait: '@address' });
+    s += [['the name', 'dig', '@name'], ['the port', 'nc', '@port'], ['the page', 'curl', '@page']].map(function (q, i) { var x = X3[i]; return SH(x, 578, 352, 60, text(x + 60, 616, 'Test ' + q[0], { s: 'font-size:23px;font-weight:650' }) + NA.mono(x + 332, 615, q[1], 21, '#2E5FB4', 'end', 700), { on: 7, now: ['7' + q[2], '8@each'], wait: q[2] }) + k.num(x + 32, 608, i + 1, { on: 7, wait: q[2] }); }).join('') + [0, 1].map(function (i) { return part('<g class="own"><path d="M' + (X3[i] + 354) + ',608 h10 m-5,-5 l5,5 l-5,5" fill="none" stroke="#46536C" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></g>', KP({ on: 7, now: [], wait: ['@port', '@page'][i] })); }).join('');
+    s += [0, 1].map(function (i) { return part(k.tick(X3[i] + 322, 134), KP({ on: 8, now: [], wait: L(8, '@works', 0) + i * 500 })); }).join('');
     return { s: s, dy: 0 };
   };
 })();

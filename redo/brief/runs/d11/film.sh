@@ -15,25 +15,25 @@ sleep 1
 L() { echo "laptop \$ $1"; docker exec -t dfz-d11-laptop bash -c "$1" | sed $'s/\r//; s/\x1b\\[[0-9;]*m//g'; echo "[exit ${PIPESTATUS[0]}]"; echo; }
 S() { echo "server \$ $1"; docker compose exec -T web bash -c "$1" 2>&1; echo "[exit $?]"; echo; }
 echo "== step 2: the same page"; L 'curl -I https://pay.citypower.example'
-echo "== step 7: the certificate"; L 'openssl s_client -connect pay.citypower.example:443 </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates -ext subjectAltName'
-echo "== step 9: the date at the door"; L 'openssl s_client -connect pay.citypower.example:443 </dev/null 2>/dev/null | openssl x509 -noout -enddate'
-echo "== step 10: the date on the disk"; S 'openssl x509 -in certs/pay.crt -noout -enddate'
-echo "== step 12: reload"; S 'nginx -s reload'; sleep 1
+echo "== step 9: the certificate"; L 'openssl s_client -connect pay.citypower.example:443 </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates -ext subjectAltName'
+echo "== step 12: the date at the door"; L 'openssl s_client -connect pay.citypower.example:443 </dev/null 2>/dev/null | openssl x509 -noout -enddate'
+echo "== step 13: the date on the disk"; S 'openssl x509 -in certs/pay.crt -noout -enddate'
+echo "== step 15: reload"; S 'nginx -s reload'; sleep 1
 L 'openssl s_client -connect pay.citypower.example:443 </dev/null 2>/dev/null | openssl x509 -noout -enddate'
 L 'curl -I https://pay.citypower.example'; L 'curl https://pay.citypower.example/bill'
-echo "== step 13: renew.sh"; echo 'nginx -s reload' >> renew.sh; cat renew.sh; docker compose exec -T -e NEW_START=20261031 -e NEW_END=20270129 web ./renew.sh; sleep 1
-echo "== step 14: the check"; L './check-door.sh pay.citypower.example:443; echo $?'
+echo "== step 16: renew.sh"; echo 'nginx -s reload' >> renew.sh; cat renew.sh; docker compose exec -T -e NEW_START=20261031 -e NEW_END=20270129 web ./renew.sh; sleep 1
+echo "== step 17: the check"; L './check-door.sh pay.citypower.example:443; echo $?'
 docker compose exec -e OLD_END=20261213 -T web ./certs.sh old; docker compose exec -T web nginx -s reload; sleep 1
 echo "(a certificate that ended on 13 December)"; L './check-door.sh pay.citypower.example:443; echo $?'
 docker compose exec -e OLD_END=20270107 -T web ./certs.sh old; docker compose exec -T web nginx -s reload; sleep 1
 echo "(a certificate that ends on 7 January, in 10 days)"; L './check-door.sh pay.citypower.example:443; echo $?'
 docker compose exec -e NEW_START=20261031 -e NEW_END=20270129 -T web ./certs.sh new; docker compose exec -T web nginx -s reload; sleep 1
-echo "== step 16: one copy, and it stops"; docker compose stop app-one; L 'curl -I https://pay.citypower.example'
+echo "== step 19: one copy, and it stops"; docker compose stop app-one; L 'curl -I https://pay.citypower.example'
 docker compose start app-one
-echo "== step 17: two copies"; docker compose up -d app-two; sleep 1; docker compose logs --no-log-prefix app-two
+echo "== step 20: two copies"; docker compose up -d app-two; sleep 1; docker compose logs --no-log-prefix app-two
 cp steps/two-copies.conf conf/pay.conf; S 'nginx -t'; S 'nginx -s reload'; sleep 1
 for i in 1 2 3 4; do L 'curl https://pay.citypower.example/bill'; done
-echo "== step 19: copy one stops"; docker compose stop app-one
+echo "== step 22: copy one stops"; docker compose stop app-one
 for i in 1 2 3; do L 'curl https://pay.citypower.example/bill'; done
 L 'curl -s -o /dev/null -w "%{http_code} %{time_total}\n" https://pay.citypower.example/bill'
 docker compose start app-one; sleep 11

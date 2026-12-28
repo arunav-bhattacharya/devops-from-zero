@@ -1,4 +1,4 @@
-"""The lesson diagram of d11, "HTTPS and the server in front": the map of the page in seven steps, one for each part.
+"""The lesson diagram of d11, "HTTPS and the server in front": the map of the page in eight steps, one for each part.
 
     python3 redo/brief/gen/d11_stage.py      writes redo/content/stage/d11.stage.json (only the object `stage`)
 
@@ -82,6 +82,18 @@ STEPS = [
              ["emma"], [("emma", "req", 0, "back"), ("emma", "mine", 1300)], [("emma", "the date is over", "danger")]),
     ], ("warn", "The trap", "A good file on the disk is not a good certificate at the door."),
         hide=["two"], post=OLD, disk=NEW),
+
+    step("A text that nobody else can read", [
+        beat("The phone and nginx each pick a secret, and send only a result of it.", "The phone and engine X each pick a secret, and send only a result of it.",
+             ["edith"], [("edith", "msg"), ("edith", "msg", 1300, "back")], [("edith", "own secret", "violet"), ("post", "own secret", "violet")]),
+        beat("From the two results, both calculate the same secret number.", None,
+             ["post"], [], [("edith", "the same number", "mint"), ("post", "the same number", "mint")]),
+        beat("With this number, they encrypt each message, also the bank number of a customer.", None,
+             ["edith"], [("edith", "req"), ("edith", "back", 1300, "back")], [("edith", "encrypted", "mint")]),
+        beat("But the phone does not know yet who is at the other end.", None,
+             ["post"], [], [("post", "who is this?", "sand")]),
+    ], ("insight", "Key idea", "A stranger on the way sees the two results, but not the secret number."),
+        hide=["two", "emma", "auth"], post=OLD, disk=NEW),
 
     step("What HTTPS proves", [
         beat("An authority checks who controls the name, and signs the certificate.", None,

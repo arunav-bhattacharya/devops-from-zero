@@ -95,9 +95,9 @@ STEPS = [
              ["res"], [("up", "req"), ("up", "mine", 1300, "back")], [("res", "the new address", "mint")], res=NEWREC),
     ], ("insight", "Key idea", "An old answer can live for one full time to live after the change."), off=["on", "sam", "old"], names=OLDREC, res=STALE("82800")),
 
-    step("The port", [
-        beat("Sam wants the old server to reach the shop on the new one.", None, ["old"], [("on", "req")], [("old", "from here", "sand")]),
-        beat("Port 443 is open, because the shop listens there.", "Port four hundred and forty-three is open, because the shop listens there.", ["new"], [("on", "req"), ("on", "back", 1300, "back")], [("new", "443: open", "mint")]),
+    step("The port and the connection", [
+        beat("The old server asks for a connection to the shop: do you listen?", None, ["old"], [("on", "req")], [("old", "do you listen?", "sand")]),
+        beat("Port 443 says yes, because the shop listens there.", "Port four hundred and forty-three says yes, because the shop listens there.", ["new"], [("on", "req"), ("on", "back", 1300, "back")], [("new", "443: open", "mint")]),
         beat("Port 8080 has no program, so a refusal comes back at once.", "Port eighty eighty has no program, so a refusal comes back at once.", ["new"], [("on", "req"), ("on", "back", 700, "back")], [("new", "8080: refused", "danger")]),
         beat("Port 5432 is behind a firewall, so no answer comes at all.", "Port fifty-four thirty-two is behind a firewall, so no answer comes at all.", ["new"], [("on", "req")], [("new", "5432: no answer", "danger")]),
     ], ("insight", "Key idea", "Refused is a fast no. A timeout is silence."), off=["ask", "up", "old", "sam"], names=NEWREC, res=STALE("28800")),

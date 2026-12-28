@@ -3,7 +3,7 @@
   var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, C = k.COL, E = NA.E, G = NA.each, T20 = NA.T20, SH = NA.sheet, M = NA.M, O1 = NA.O1, N8 = NA.N8, OKC = NA.OK, BADC = NA.BAD, GREEN = NA.GREEN;
 
   // step 9: three phones, one resolver, one question
-  S[9] = function () {
+  S[10] = function () {
     var R = [372, 104, 350, 212], N = [834, 104, 350, 146], F = [372, 452, 350, 180], Y = [138, 210, 282], s = '';
     s += ['Laura', 'A customer', 'A customer'].map(function (q, i) { return NA.chip(96, Y[i] - 28, 196, 'phone', q, { on: i ? 4 : 0, now: i ? ['4@phone'] : ['1@phone'], wait: i ? L(4, '@next', 0) + (i - 1) * 700 : 0 }); }).join('');
     s += NA.res({ on: 1, now: ['1@resolver', '2@mobile', '3@resolver', '6@resolver'], wait: '@helper' }, R, 0) + t.txt(R[0] + R[2] - 16, R[1] + 33, 'mobile network', { on: 2, wait: '@mobile' }, { a: 'end', c: 'k', s: T20 }) + NA.none({ on: 1, off: '3@keeps', wait: '@helper' }, R, 'no answer yet');
@@ -28,7 +28,7 @@
   var servers = function (a, b) { return NA.rack({ on: 0, now: a || [] }, M.OLD, 'Old server', O1) + NA.rack({ on: 0, now: b || [] }, M.NEW, 'New server', N8); };
 
   // step 10: the same question at two resolvers
-  S[10] = function () {
+  S[11] = function () {
     var s = '', T, V, U = '$ dig +noall +answer www.bookshop.example', X = 284;
     s += t.who('Sam', 176, 176, 1.05, { on: 0, now: ['3@sam', '5@he'] }) + part('<rect class="hl" x="126" y="262" width="100" height="100" rx="26"/>' + k.known('laptop', 176, 312, 76), KP({ on: 0, now: ['5@laptop'] }));
     s += NA.ns({ on: 0, now: ['1@record'] }) + NA.rec({ on: 0, now: ['1@seconds', '2@number'] }, 0, N8, '86,400 s') + servers();
@@ -47,7 +47,7 @@
   };
 
   // step 11: one line of time, from six in the evening to six in the evening
-  S[11] = function () {
+  S[12] = function () {
     var X0 = 130, W = 1010, H = W / 24, x = function (h) { return X0 + H * h; }, Y = 322, HH = 54, s = '', A = x(1), D = x(14.17), T10 = x(16), Z = x(24);
     var card = function (cx, y, w, time, a, b, o, o2, c) { return SH(cx, y, w, 116, text(cx + 20, y + 36, time, { s: 'font-size:28px;font-weight:700;fill:#2E5FB4' }) + text(cx + 20, y + 68, a, { s: 'font-size:22px;font-weight:650' }), o) + NA.mtxt(cx + 20, y + 99, b, o2 || o, 20, c, 0, 600); };
     var stem = function (px, y1, y2, o) { return part('<g class="own"><path d="M' + px + ',' + y1 + ' V' + y2 + '" stroke="#2E5FB4" stroke-width="3" stroke-linecap="round"/><circle cx="' + px + '" cy="' + (Math.abs(y2 - Y) < 60 || Math.abs(y2 - Y - HH) < 5 ? y2 : y1) + '" r="7" fill="#2E5FB4" stroke="#fff" stroke-width="2"/></g>', KP(Object.assign({ now: [] }, o))); };
@@ -67,7 +67,7 @@
   };
 
   // step 12: two lost orders, and one number two times
-  S[12] = function () {
+  S[13] = function () {
     var s = '', T, F = '$ tail -n 3 /data/orders.txt';
     s += NA.ph({ on: 0, now: ['2@order'] }) + NA.page('book', { on: 0, off: '4@laura', now: [] }) + NA.page('paid', { on: 4, now: [], wait: '@laura' });
     s += NA.res({ on: 0, now: [] }) + NA.mem('p12', { on: 0, now: ['1@address'] }, 0, O1, '8 h left', .333, 'bad') + NA.ns({ on: 0, now: [] }) + NA.rec({ on: 0, now: [] }, 0, N8, '1 day', 'ok') + NA.rack({ on: 0, now: ['1@answered', '2@shop', '6@healthy'] }, M.OLD, 'Old server', O1) + NA.rack({ on: 0, now: [] }, M.NEW, 'New server', N8) + NA.wire({ on: 0 }, M, 'ask') + NA.wire({ on: 0 }, M, 'old', NA.RED);

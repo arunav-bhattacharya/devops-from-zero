@@ -66,11 +66,52 @@ Bill for November: 64.20 (copy 1)
 
 HTTP uses port 80, and HTTPS uses port 443. The practice server answers on port 80 with `301` and the address with `https`, so no bill goes out as plain text.
 
-Before the first request, the client and the server do a handshake. In TLS 1.3, it has three steps:
+To encrypt is to change a text with a secret number. The tool `tr` can do the small example of the film. It writes one letter in place of another one, three places on:
 
-1. The client sends the name of the server that it wants, and one half of a secret.
-2. The server sends the other half, its certificate, and a signature that only its private key can make.
-3. The client checks the certificate and the signature. Then all data is encrypted with a secret that only the two know.
+```text
+$ echo BILL | tr 'A-Z' 'D-ZA-C'
+ELOO
+$ echo ELOO | tr 'D-ZA-C' 'A-Z'
+BILL
+```
+
+The alphabet has 26 letters, so there are only 25 useful secret numbers. A real connection uses a method such as AES. Its secret number has 128 binary digits or more. So there are 2 to the power of 128 possible numbers, and this count has 39 digits. For `letsencrypt.org`, the test Mac used a method with this length: `TLS_AES_128_GCM_SHA256`.
+
+How do two computers get the same secret number, when a stranger reads each message? Both calculate it. This is the example of the film:
+
+| | The phone | The server |
+|---|---|---|
+| Its own secret | 2 | 3 |
+| It sends | 10 × 10 = 100 | 10 × 10 × 10 = 1,000 |
+| It calculates | 1,000 × 1,000 | 100 × 100 × 100 |
+| The result | 1,000,000 | 1,000,000 |
+
+A stranger counts the zeros and knows the secrets. So a real calculation hides them. It divides each result by a fixed number and keeps only the rest. Take 97 as this number:
+
+- The phone sends the rest of 100 : 97. This is 3.
+- The server sends the rest of 1,000 : 97. This is 30.
+- The phone calculates 30 × 30 = 900, and the rest is 27.
+- The server calculates 3 × 3 × 3 = 27. The rest is 27 too.
+
+No zeros are left in 3 and 30. But with 97, there are fewer than 97 secrets to try. With numbers of hundreds of digits, no computer can try them all. The name of this method is Diffie-Hellman. Most connections now use a newer form of it, which calculates with points on a curve."""
+
+S1B = """The secret number protects the messages. But with whom did you calculate it? A stranger who stands in the middle can calculate too. So the server must prove its name.
+
+In TLS 1.3, the start of a connection has three steps. It is called the handshake:
+
+1. The client sends the name of the server that it wants, a new number that nobody knew before, and its result for the common secret.
+2. The server sends its own result, its certificate, and a signature of all these messages. Only its private key can make this signature.
+3. The client checks the certificate, and it checks the signature with the public key from the certificate. Then all data is encrypted.
+
+The three things have three jobs:
+
+| Thing | Who has it | Its job |
+|---|---|---|
+| The certificate, with the public key | everybody | It says: this public key belongs to this name |
+| The private key | only the server | It signs, and so it proves that the server is the owner of the certificate |
+| The common secret number | the two sides of one connection | It encrypts the messages. The next connection has a new one |
+
+A thief can copy the first thing, because each visitor gets it. Without the second thing, the copy is of no use.
 
 The name in step 1 is not encrypted. So a computer on the way can see which server you visit, but not which page. The browser gets the certificate only from the server. It does not ask the authority again. It uses its own list, and this list comes with the browser or with the system."""
 
@@ -98,8 +139,8 @@ What do the parts of the first command do?
 
 - `s_client` opens a connection with TLS and prints what the server sends.
 - `-servername` says which name you want. One server can have many names, each with its own certificate. The `openssl` of macOS does not send the name without this option.
-- `</dev/null` gives it an empty input, so it ends directly and does not wait for you.
-- `2>/dev/null` throws the messages away.
+- `</dev/null` gives the tool an empty input, so it ends directly and does not wait for you.
+- `2>/dev/null` throws the messages away. `/dev/null` is a special file: it is always empty, and it keeps nothing that you write into it.
 - `x509 -noout -enddate` reads the certificate and prints only its end date.
 
 The time is in GMT. For a person in Berlin in winter, this certificate ends one hour after midnight.
@@ -259,13 +300,22 @@ T0 = step("Make the server of City Power, with its fault", 6,
      "Run the last line. It asks for the page, as a customer does."],
     "`curl: (60) SSL certificate problem: certificate has expired`, with some lines of help under it. The new file is there, and the customer still gets the old one.",
     "docker compose run --rm web ./certs.sh old\ndocker compose up -d\ndocker compose exec web ./certs.sh new\ncurl -K laptop.curl -I https://pay.citypower.example")
-T1 = step("Read a request on its way", 5,
-    ["Run the first line of the box, and wait for `port 20112 is open`. Then run the second line. The sign `&` lets the script run in the background. curl sends a request with HTTP, and `-m 2` stops it after 2 seconds.",
+T1 = step("Hide a word, then read a request on its way", 6,
+    ["Run the first two lines of the box. They hide a word, and bring it back.",
+     "Run the first line with `listen.py`, and wait for `port 20112 is open`. Then run the line below it. The sign `&` lets the script run in the background. curl sends a request with HTTP, and `-m 2` stops it after 2 seconds.",
      "Read the line that begins with `b'`. This is all that the script got.",
      "Run the last two commands in the same way. This request uses HTTPS.",
      "Look for the words `bill` and `pay.citypower.example` in the second output."],
-    "The first output has the full request: `b'GET /bill HTTP/1.1\\r\\nHost: 127.0.0.1:20112`, and more. The second output has bytes such as `\\x16\\x03\\x01`. You find the name of the server in it, but not the word `bill`. Then curl prints an error. This is correct, because the script never answers.",
-    "python3 listen.py &\ncurl -m 2 http://127.0.0.1:20112/bill\npython3 listen.py &\ncurl -m 2 https://pay.citypower.example/bill \\\n    --connect-to pay.citypower.example:443:127.0.0.1:20112")
+    "First `ELOO`, then `BILL`. The first output of the script has the full request: `b'GET /bill HTTP/1.1\\r\\nHost: 127.0.0.1:20112`, and more. Its second output has bytes such as `\\x16\\x03\\x01`. You find the name of the server in it, but not the word `bill`. Then curl prints an error. This is correct, because the script never answers.",
+    "echo BILL | tr 'A-Z' 'D-ZA-C'\necho ELOO | tr 'D-ZA-C' 'A-Z'\npython3 listen.py &\ncurl -m 2 http://127.0.0.1:20112/bill\npython3 listen.py &\ncurl -m 2 https://pay.citypower.example/bill \\\n    --connect-to pay.citypower.example:443:127.0.0.1:20112")
+T1B = step("Sign a number, as the server does", 4,
+    ["Run the first line of the box. You are the browser, and this is your new number.",
+     "Run the second line. Now you are the server: it signs the number with the private key.",
+     "Run the next two lines. The browser takes the public key out of the certificate, and checks the signature.",
+     "Run the next two lines. The number is a new one, and the signature is the old one.",
+     "Run the last line. It removes the three files."],
+    "First `Verified OK`. For the second number, `Verification failure`: an old signature does not help a thief. A new version of `openssl` prints some lines with `error` above it.",
+    "echo 58214 > number.txt\nopenssl dgst -sha256 -sign certs/pay.key -out sign.bin number.txt\nopenssl x509 -in certs/pay.crt -noout -pubkey > public.key\nopenssl dgst -sha256 -verify public.key -signature sign.bin number.txt\necho 90377 > number.txt\nopenssl dgst -sha256 -verify public.key -signature sign.bin number.txt\nrm number.txt sign.bin public.key")
 T2 = step("Find the two dates", 3,
     ["Run the first command of the box. It asks the server.",
      "Run the second command. It reads the file.",
@@ -304,34 +354,39 @@ FILM = "The film and the lesson diagram show this picture already. The part adds
 SECTIONS = [
     {"h": "Not private", "steps": [1, 4], "still": "2.96", "body": S0, "try": T0, "no_figure": "Three causes with one line each are a table.",
      "q": "What does the red page say, and what does it not say?",
-     "next": "What does a browser check before it shows a page?",
+     "next": "How does a bank number stay secret on its way?",
      "refs": [{"title": "curl: SSL certificate verification", "url": "https://curl.se/docs/sslcerts.html", "kind": "docs"}]},
-    {"h": "What HTTPS proves", "steps": [5, 8], "still": "8.96", "body": S1, "try": T1, "no_figure": FILM,
+    {"h": "A text that nobody else can read", "steps": [5, 8], "still": "7.96", "body": S1, "try": T1, "no_figure": FILM,
+     "q": "How does a bank number stay secret on its way?",
+     "next": "How do you know who is at the other end?",
+     "refs": [{"title": "MDN: HTTP messages", "url": MDN + "HTTP/Guides/Messages", "kind": "docs"},
+              {"title": "MDN: HTTP status codes", "url": MDN + "HTTP/Reference/Status", "kind": "docs"},
+              {"title": "Wikipedia: Diffie-Hellman, with small numbers", "url": "https://en.wikipedia.org/wiki/Diffie%E2%80%93Hellman_key_exchange", "kind": "read"}]},
+    {"h": "What HTTPS proves", "steps": [9, 11], "still": "10.96", "body": S1B, "try": T1B, "no_figure": "Three things with one job each are a table.",
      "q": "What does a browser check before it shows a page?",
      "next": "Which date does the server show?",
-     "refs": [{"title": "MDN: HTTP messages", "url": MDN + "HTTP/Guides/Messages", "kind": "docs"},
-              {"title": "MDN: Transport Layer Security", "url": MDN + "Security/Transport_Layer_Security", "kind": "docs"},
-              {"title": "MDN: HTTP status codes", "url": MDN + "HTTP/Reference/Status", "kind": "docs"}]},
-    {"h": "The date at the door", "steps": [9, 10], "still": "10.96", "body": S2, "try": T2, "no_figure": FILM,
+     "refs": [{"title": "MDN: Transport Layer Security", "url": MDN + "Security/Transport_Layer_Security", "kind": "docs"},
+              {"title": "RFC 8446: TLS 1.3, the proof of the server (4.4.3)", "url": "https://www.rfc-editor.org/rfc/rfc8446.html", "kind": "docs"}]},
+    {"h": "The date at the door", "steps": [12, 13], "still": "13.96", "body": S2, "try": T2, "no_figure": FILM,
      "q": "Which date does the server show?",
      "next": "How does the new file get to the door?",
      "refs": [{"title": "OpenSSL: openssl x509", "url": "https://docs.openssl.org/3.5/man1/openssl-x509/", "kind": "docs"}]},
-    {"h": "Load the new certificate", "steps": [11, 14], "still": "12.96", "body": S3, "figure": LIFE, "try": T3,
+    {"h": "Load the new certificate", "steps": [14, 17], "still": "15.96", "body": S3, "figure": LIFE, "try": T3,
      "q": "How does the new file get to the door?",
      "next": "Who writes the page behind this door?",
      "refs": [{"title": "nginx: change the settings with a signal", "url": NGX + "control.html", "kind": "docs"},
               {"title": "Certbot: renew, and the deploy hook", "url": CERTBOT, "kind": "docs"},
               {"title": "Let\u2019s Encrypt: challenge types", "url": LE + "challenge-types/", "kind": "docs"},
               {"title": "Let\u2019s Encrypt: the life of a certificate", "url": LE + "cert-lifetimes/", "kind": "docs"}]},
-    {"h": "One server in front", "steps": [15, 16], "still": "15.96", "body": S4, "try": T4, "no_figure": FILM,
+    {"h": "One server in front", "steps": [18, 19], "still": "18.96", "body": S4, "try": T4, "no_figure": FILM,
      "q": "Who writes the page behind this door?",
      "next": "How do you stop one copy, and lose no customer?",
      "refs": [{"title": "nginx: the proxy module", "url": NGX + "http/ngx_http_proxy_module.html", "kind": "docs"}]},
-    {"h": "Two copies", "steps": [17, 19], "still": "18.96", "body": S5, "try": T5, "no_figure": "The film shows the way of the requests. The results of the test are a table.",
+    {"h": "Two copies", "steps": [20, 22], "still": "21.96", "body": S5, "try": T5, "no_figure": "The film shows the way of the requests. The results of the test are a table.",
      "q": "How do you stop one copy, and lose no customer?",
      "next": "Do you need all this for your own page?",
      "refs": [{"title": "nginx: the upstream module", "url": NGX + "http/ngx_http_upstream_module.html", "kind": "docs"}]},
-    {"h": "When, dos and don\u2019ts", "steps": [20, 22], "still": "21.96", "body": S6, "try": T6, "no_figure": "Five cases with one answer each are a table.",
+    {"h": "When, dos and don\u2019ts", "steps": [23, 25], "still": "24.96", "body": S6, "try": T6, "no_figure": "Five cases with one answer each are a table.",
      "q": "Do you need all this for your own page?",
      "next": "City Power has one server with one door. How do you build a network with public and private places for many servers? The lesson [A small network in the cloud](#d12) shows it.",
      "refs": [{"title": "Let\u2019s Encrypt: questions and answers", "url": LE + "faq/", "kind": "docs"}]},
@@ -376,7 +431,7 @@ L = {
         "title": "A key that does not fit", "minutes": 15,
         "files": ["labs/city-power/conf/pay.conf", "labs/city-power/check-door.sh"],
         "run": "cp certs/pay.key good.key && openssl genrsa -out certs/pay.key 2048",
-        "steps": ["Start with a server that works: the boxes of the parts 1 to 6 are done. Run the command above. It saves the good key, and puts a wrong one in its place.",
+        "steps": ["Start with a server that works: the boxes of the parts 1 to 7 are done. Run the command above. It saves the good key, and puts a wrong one in its place.",
                   "Run `docker compose exec web nginx -s reload; echo $?`. Write the error and the exit code. Then ask with `curl -K laptop.curl https://pay.citypower.example/bill`.",
                   "Now run `docker restart city-power-web-1`, wait 3 seconds, and ask again. Write what a customer gets.",
                   "Put the good key back with `mv good.key certs/pay.key`. Run `docker compose --profile two up -d --force-recreate`, and ask again.",
@@ -412,11 +467,11 @@ L = {
          "options": ["Nothing, because no program listens on this port", "It ended, so the server closed the port", "It has the wrong name", "Its authority is not in the list"],
          "answer": 0, "why": "The certificate comes only after the connection. Here no connection came. First find out why no program listens on port 443."}],
     "terms": [
-        {"term": "HTTP", "plain": "The rules for the messages between a browser and a web server. The messages are text."},
-        {"term": "Status code", "plain": "The number at the start of each answer, such as 200 or 502."},
+        {"term": "HTTP", "plain": "The rules for the messages between a browser and a web server. The messages are text, and each answer begins with a status code, such as 200 or 502."},
+        {"term": "Encrypt", "plain": "To change a text with a secret number, so that only a person who knows the number can read it."},
         {"term": "TLS", "plain": "The rules for an encrypted connection that also proves the name of the server. HTTP with TLS is HTTPS."},
         {"term": "Certificate", "plain": "A small signed file with a name, two dates and a public key."},
-        {"term": "Private key", "plain": "The secret partner of the public key. It stays on the server."},
+        {"term": "Private key", "plain": "The secret partner of the public key. It stays on the server, and only it can make the signature that proves the server."},
         {"term": "Certificate authority", "plain": "An office that checks who controls a name and then signs the certificate."},
         {"term": "Reverse proxy", "plain": "A server in front of your apps. It takes each request and gives it to one of them."},
         {"term": "Load balancer", "plain": "A server that shares the requests between copies of an app."}],

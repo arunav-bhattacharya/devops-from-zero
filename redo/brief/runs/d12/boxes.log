@@ -20,7 +20,15 @@ app: NOTHING LEFT
 database: NOTHING LEFT
 [exit 1]
 
-## box 3: Check four subnets, and break the plan
+## box 3: Make a small plan by hand, then check it
+$ python3 -c "import ipaddress as i; n = i.ip_network('10.5.1.0/24'); print(n[0], n[-1], n.num_addresses)"
+10.5.1.0 10.5.1.255 256
+$ python3 -c "import ipaddress as i; print(i.ip_network('10.5.1.0/24').subnet_of(i.ip_network('10.5.0.0/16')))"
+True
+$ python3 -c "import ipaddress as i; print(i.ip_network('10.5.1.0/24').overlaps(i.ip_network('10.5.2.0/24')))"
+False
+
+## box 4: Check four subnets, and break the plan
 $ cp steps/1-subnets.json plan.json
 
 $ python3 subnet_plan.py
@@ -48,7 +56,7 @@ private-a  10.0.11.0/24  zone a  251 free  no way out
 private-b  10.0.12.0/24  zone b  251 free  no way out
 plan OK
 
-## box 4: Share one way out
+## box 5: Share one way out
 $ python3 subnet_plan.py steps/3-routes.json
 network    10.0.0.0/16  65536 addresses
 public-a   10.0.1.0/24   zone a  251 free  public
@@ -79,7 +87,7 @@ app: private-a, private-b
 database: private-a, private-b
 plan OK
 
-## box 5: Read a policy with one line
+## box 6: Read a policy with one line
 $ jq -r '.Statement[] | "\(.Effect) \(.Action) on \(.Resource)"' read-one-bucket.json
 Allow s3:ListBucket on arn:aws:s3:::practice-desk-reports
 Allow s3:GetObject on arn:aws:s3:::practice-desk-reports/*
@@ -88,7 +96,7 @@ $ sed 's/s3:GetObject/s3:*/' read-one-bucket.json > too-wide.json
 $ jq -r '.Statement[] | select(.Action | contains("*")) | "\(.Action) on \(.Resource)"' too-wide.json
 s3:* on arn:aws:s3:::practice-desk-reports/*
 
-## box 6: Count the network of a test
+## box 7: Count the network of a test
 $ python3 idle_cost.py
 1 x load balancer     16.20 dollars
 2 x NAT gateway       64.80 dollars
@@ -102,7 +110,7 @@ $ python3 test_cost.py
 3 x public address    10.80 dollars
 together              59.40 dollars
 
-## box 7: Turn off each zone
+## box 8: Turn off each zone
 $ python3 subnet_plan.py steps/5-two-zones.json --lost a; echo $?
 load balancer: public-b
 app: private-b

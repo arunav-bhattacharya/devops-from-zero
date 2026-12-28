@@ -3,7 +3,7 @@
   var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, C = k.COL, E = NA.E, G = NA.each, T20 = NA.T20, SH = NA.sheet, M = NA.M, O1 = NA.O1, N8 = NA.N8, OKC = NA.OK, BADC = NA.BAD, GREEN = NA.GREEN, RED = NA.RED, D = k.tokd;
 
   // step 18
-  S[18] = function () {
+  S[20] = function () {
     var s = '', T, V;
     s += NA.ph({ on: 0, now: ['7@order'] }) + NA.page('book', { on: 0, off: '7@order', now: [] }) + NA.page('paid', { on: 7, now: [], wait: '@order' }) + NA.res({ on: 0, now: ['1@cache', '5@network'] }) + NA.mem('p18', { on: 0, now: ['1@cache', '5@old'] }, 0, O1, '7 h 30 min left', .3125, 'bad') + NA.ns({ on: 0, now: [] }) + NA.rec({ on: 0, now: [] }, 0, N8, '1 day', 'ok');
     s += NA.rack({ on: 0, now: ['1@server', '2@shop'] }, M.OLD, 'Old server', O1) + NA.rack({ on: 0, now: ['3@new', '6@new'] }, M.NEW, 'New server', N8) + NA.wire({ on: 0 }, M, 'ask') + NA.wire({ on: 0 }, M, 'old') + NA.wire({ on: 4, wait: '@reads' }, M, 'on', GREEN, { w: 4 });
@@ -20,7 +20,7 @@
   };
 
   // step 19
-  S[19] = function () {
+  S[21] = function () {
     var LA = [96, 104, 520, 146], LB = [664, 104, 520, 236], s = '', T, PH = [972, 360, 212, 280];
     s += NA.list(LA[0], LA[1], LA[2], LA[3], 'Old server: orders after the move', [['3119', '21:32', 'Omar', '24.00', { on: 0, now: ['1@two', '3@omar'] }], ['3120', '08:10', 'Laura', '18.00', { on: 0, now: ['1@two', '3@laura'] }]], { on: 0, now: ['1@list'] });
     s += NA.list(LB[0], LB[1], LB[2], LB[3], 'New server: last orders', [['3120', '08:03', 'Paul', '12.00', { on: 0 }], ['3121', '21:32', 'Omar', '24.00', { on: 3, wait: '@omar', now: ['3@omar'] }], ['3122', '08:10', 'Laura', '18.00', { on: 3, wait: '@laura', now: ['3@laura', '4@number'] }], ['3123', '17:41', 'Rita', '15.50', { on: 6, wait: '@order', now: ['6@order'] }]], { on: 0, now: ['6@list'] });
@@ -41,7 +41,7 @@
   };
 
   // step 20
-  S[20] = function () {
+  S[22] = function () {
     var s = '', X = { a: 130, b: 730, c: 890, d: 1090 }, Y = 184, H = 36, NS = [96, 252, 344, 130], RS = [468, 252, 344, 130], T;
     var mark = function (x, a, b, o, anchor) { return part('<g class="own"><path d="M' + x + ',' + (Y - 8) + ' V' + (Y + H) + '" stroke="#2E5FB4" stroke-width="3"/><circle cx="' + x + '" cy="' + (Y - 8) + '" r="7" fill="#2E5FB4" stroke="#fff" stroke-width="2"/></g>' + text(x - 8, 126, a, { s: 'font-size:23px;font-weight:700;fill:#2E5FB4' }) + text(x - 8, 156, b, { s: 'font-size:22px;font-weight:650' }), KP(o)); };
     s += part('<g class="own"><rect x="96" y="' + Y + '" width="1088" height="' + H + '" rx="9" fill="#EDF1F8" stroke="#C6D3E8" stroke-width="1.600"/></g>', KP({ on: 0, now: [] }));

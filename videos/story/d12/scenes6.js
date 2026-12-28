@@ -7,7 +7,7 @@
   var coin = function (x, y, o) { return part('<g class="own"><circle cx="' + x + '" cy="' + y + '" r="16" fill="' + k.twoTone('#B0832A') + '" stroke="#fff" stroke-width="2.400"/><text x="' + x + '" y="' + (y + 7.4) + '" text-anchor="middle" style="font-size:21px;font-weight:700;fill:#fff">$</text></g>', KP(o)); };
 
   // step 18: no request comes, and the coins still come
-  S[18] = function () {
+  S[22] = function () {
     k.dir = 'practice-desk-network';
     var s = '', m = '', y = function (i) { return 428 + i * 31; }, R = function (n, w, d, f) { return { on: n, now: [], wait: L(n, w, 0) + (d || 0) }; };
     m += part('<path class="own" d="M640,141 V166" stroke="#8794AE" stroke-width="3" stroke-dasharray="5 6"/>', KP({ on: 1, wait: '@request' })) + t.txt(560, 124, 'No request', { on: 1, wait: '@request' }, { a: 'end', s: 'font-size:22px;font-weight:650' });
@@ -29,7 +29,7 @@
   };
 
   // step 20: three parts, each with its light. A pale sheet lies over the parts that the voice does not name
-  S[20] = function () {
+  S[24] = function () {
     var s = '', m = '', PALE = '#F7F9FD', veil = function (r, on, off, w) { return part('<rect class="own" x="' + r[0] + '" y="' + r[1] + '" width="' + r[2] + '" height="' + r[3] + '" rx="12" fill="' + PALE + '" fill-opacity=".74"/>', KP({ on: on, off: off, wait: w || 0 })); };
     // the three parts as steps of a legend, and control beside the network
     [['1', 'Come in', 100, '@come', ['1@come', '2@come']], ['2', 'Work', 268, '@work', ['1@work', '4@work']], ['3', 'Control', 402, '@control', ['1@control', '7@control']]].forEach(function (q) { var w = k.tw2(q[1], 24, 650) + 58; s += part('<rect class="hl" x="' + (q[2] - 10) + '" y="92" width="' + (w + 12) + '" height="48" rx="24"/>' + text(q[2] + 40, 124, q[1], B), KP({ on: 1, now: q[4], wait: q[3] })) + k.num(q[2] + 16, 116, q[0], { on: 1, wait: q[3] }); });
@@ -48,7 +48,7 @@
   };
 
   // step 21: the old plan and the new plan on paper, then the real cloud, then Clara
-  S[21] = function () {
+  S[25] = function () {
     k.dir = 'practice-desk-network';
     var s = '', m = '', y = function (i) { return 526 + i * 31; }, W = 1112, OLD = '3@new';
     m += k.cloudWay('in0', { on: 4, now: [], wait: 0 }) + k.cloudWay('inb', { on: 4, now: [], wait: '@balancer' }, OK) + k.cloudWay('appb', { on: 5, now: [], wait: '@tests' }, OK) + k.cloudWay('sbb', { on: 6, now: [], wait: '@becomes' }, OK);
