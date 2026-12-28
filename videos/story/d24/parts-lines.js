@@ -4,7 +4,7 @@ Object.assign(KIT.LINES, {
  "$ git status --short": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">status</tspan> <tspan fill=\"#3CCFE0\">--short</tspan>",
  "$ git commit -am \"Show the discount\"": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">commit</tspan> <tspan fill=\"#3CCFE0\">-am</tspan> <tspan fill=\"#E9CF5E\">\"Show the discount\"</tspan>",
  "$ git push": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">push</tspan>",
- "$ git clone ~/shop.git ../clean": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">clone</tspan> <tspan fill=\"#D392F0\">~/shop.git</tspan> <tspan fill=\"#D392F0\">../clean</tspan>",
+ "$ git clone https://github.com/.../shop ../clean": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">clone</tspan> https://github.com/.../shop <tspan fill=\"#D392F0\">../clean</tspan>",
  "$ cd ../clean": "<tspan fill=\"#3FD36B\">cd</tspan> <tspan fill=\"#D392F0\">../clean</tspan>",
  "$ python app.py": "<tspan fill=\"#3FD36B\">python</tspan> <tspan fill=\"#D392F0\">app.py</tspan>",
  "$ mkdir -p .github/workflows": "<tspan fill=\"#3FD36B\">mkdir</tspan> <tspan fill=\"#3CCFE0\">-p</tspan> .github/workflows",

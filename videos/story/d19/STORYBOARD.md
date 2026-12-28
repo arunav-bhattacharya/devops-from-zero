@@ -52,8 +52,8 @@ Total: about 10:50.
 **Picture:** Ines at her desk in her small flat, with a large laptop: the terminal with docker build and its clock. The sign "Expected: Some seconds" (green, tick) at "starts" in sentence 1, the sign "Wrong: Eleven minutes" (red, cross) at "Eleven" in sentence 2. The terminal shows the clock of the build: 11:00, and at sentence 3 again 11:00. At "file" in sentence 5 the panel comes: a tower of blocks, from the bottom: base, app files, libraries, start command. The low block "app files" turns red, and at "installs" all blocks above it turn red. At the title, the libraries are below and the app files are on top: one small block is new, and all others are green.
 
 1. Ines corrects one word on the start page of her online shop, and starts the build.
-2. Eleven minutes later the new page is ready, and one letter is wrong.
-3. She corrects the letter, and waits eleven minutes again.
+2. Eleven minutes later the new page is ready, and one word is wrong.
+3. She corrects the word, and waits eleven minutes again.
 4. She does this twenty times each day, so she waits for more than three hours.
 5. The word is in one small file, but Docker installs all libraries again each time.
 6. The result is always correct, so no tool tells her that two lines stand in the wrong order.
