@@ -11,7 +11,7 @@ Object.assign(KIT.LINES, {
  "    -p 127.0.0.1:5001:5000 registry:3.1.5": "    <tspan fill=\"#3CCFE0\">-p</tspan> 127.0.0.1:5001:5000 registry:3.1.5",
  "$ docker tag nailbox:latest \\": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">tag</tspan> nailbox:latest \\",
  "    localhost:5001/nailbox:latest": "    localhost:5001/nailbox:latest",
- "$ docker push localhost:5001/nailbox:latest": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">push</tspan> localhost:5001/nailbox:latest",
+ "$ docker push \\": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">push</tspan> \\",
  "$ docker run -d --name nailbox -p 8000:8000 \\": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">run</tspan> <tspan fill=\"#3CCFE0\">-d</tspan> <tspan fill=\"#3CCFE0\">--name</tspan> nailbox <tspan fill=\"#3CCFE0\">-p</tspan> 8000:8000 \\",
  "    registry.nailbox.example/nailbox:latest": "    registry.nailbox.example/nailbox:latest",
  "$ docker images --digests": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">images</tspan> <tspan fill=\"#3CCFE0\">--digests</tspan>",
