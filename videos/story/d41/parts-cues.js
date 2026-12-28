@@ -1,0 +1,18 @@
+// signs on the things that the voice explains, made from signs.txt by cv.py DIR signs
+KIT.cues = {"2": [[2, "no", "bad", "No price", 0]],
+ "3": [[2, "timed", "bad", "timed out", 0], [7, "exist", "bad", "Nobody", 0]],
+ "4": [[5, "old", "bad", "Example: the wrong app", 0], [6, "never", "bad", "Not in your settings", 0]],
+ "5": [[2, "home", "bad", "No taxi", 0], [3, "entry", "good", "The company##2", 0], [5, "never", "good", "The number stays", 0]],
+ "7": [[6, "never", "bad", "No Service prices", 0]],
+ "8": [[1, "not", "bad", "Not this: a list of names", 0]],
+ "9": [[6, "read", "good", "Read this list first", 0]],
+ "10": [[3, "no", "look", "Nobody has it, nobody listens there", 0]],
+ "11": [[5, "directly", "look", "Rules", 0]],
+ "12": [[4, "works", "good", "The short name works", 0]],
+ "13": [[6, "wrong", "bad", "targetPort: 8080", 0], [6, "refused", "bad", "Connection refused: nobody listens at 8080", 0]],
+ "16": [[1, "old", "bad", "http://10.244.1.3:8000", 0], [2, "name", "good", "In: http://prices", 0], [5, "back", "good", "Cookbook: 22 euros", 0]],
+ "17": [[6, "same", "good", "The same name", 0]],
+ "18": [[1, "wrong", "look", "app: prices##2", 0], [4, "no", "bad", "Cookbook: no price", 0], [5, "empty", "bad", "Empty", 0], [7, "corrects", "good", "Both Pods have this label", 0]],
+ "19": [[4, "no", "bad", "With no rule", 0], [5, "is#2", "bad", "A stranger gets in", 0]],
+ "20": [[5, "timed", "good", "No answer", 0], [6, "price", "good", "It gets its price", 0], [7, "must", "bad", "Not read", 0], [7, "test", "good", "Test the closed door", 0]],
+ "23": [[2, "twenty", "good", "22 euros", 0], [4, "stays", "good", "The name stays", 0]]};

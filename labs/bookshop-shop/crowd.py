@@ -2,11 +2,13 @@
 
 python crowd.py 150        150 customers for 60 seconds
 python crowd.py 150 120    150 customers for 120 seconds
+python crowd.py 45 60 gifts    another shop: its Service has the name gifts
 """
 import collections, http.client, sys, threading, time
 
 people = int(sys.argv[1]) if len(sys.argv) > 1 else 45
 seconds = int(sys.argv[2]) if len(sys.argv) > 2 else 60
+shop = sys.argv[3] if len(sys.argv) > 3 else "bookshop"
 count, times, lock, begin = collections.Counter(), [], threading.Lock(), time.time()
 
 
@@ -15,13 +17,11 @@ def customer(number):
     while time.time() < begin + seconds:
         start = time.time()
         try:
-            line = http.client.HTTPConnection("bookshop", timeout=10)
+            line = http.client.HTTPConnection(shop, timeout=10)
             line.request("GET", "/signed-book")
             answer = line.getresponse()
             good = answer.status == 200 and b"Signed" in answer.read()
-        except OSError:
-            good = False
-        except http.client.HTTPException:
+        except (OSError, http.client.HTTPException):
             good = False
         with lock:
             count["books" if good else "white pages"] += 1

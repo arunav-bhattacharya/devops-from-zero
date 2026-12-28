@@ -1,0 +1,71 @@
+# Settings for the Helm chart fluent/fluent-bit: one collector on each node.
+kind: DaemonSet
+
+image: {repository: fluent/fluent-bit, tag: 5.1.5}
+
+tolerations:                       # also run on the control plane
+  - key: node-role.kubernetes.io/control-plane
+    operator: Exists
+    effect: NoSchedule
+
+args:                              # read our file, not the one of the chart
+  - --workdir=/fluent-bit/etc
+  - --config=/fluent-bit/etc/conf/fluent-bit.yaml
+
+config:
+  extraFiles:
+    fluent-bit.yaml: |
+      service:
+        flush: 1
+        scheduler.cap: 30          # wait 30 seconds at most, then try again
+        http_server: on            # the chart asks this port: are you well?
+        http_port: 2020
+        health_check: on
+
+      multiline_parsers:
+        - name: python_error       # a line that begins with { or Traceback
+          type: regex              # starts a new event
+          flush_timeout: 1000
+          rules:
+            - state: start_state
+              regex: '/^(\{|Traceback)/'
+              next_state: more
+            - state: more
+              regex: '/^(?!\{|Traceback)/'
+              next_state: more
+
+      pipeline:
+        inputs:
+          - name: tail             # read the log files of this node
+            path: /var/log/containers/*.log
+            exclude_path: /var/log/containers/*_logging_*.log   # not itself
+            tag: kube.*
+            multiline.parser: cri
+            read_from_head: on
+            inotify_watcher: false # kind: the nodes share one limit
+            db: /var/log/fluent-bit.db      # remember the last line
+            mem_buf_limit: 5MB
+
+        filters:
+          - name: multiline        # one error is one event
+            match: 'kube.*tickets*'
+            multiline.key_content: log
+            multiline.parser: python_error
+          - name: kubernetes       # who wrote this line?
+            match: 'kube.*'
+            merge_log: on          # make fields from JSON
+            keep_log: off
+            labels: off
+            annotations: off
+
+        outputs:
+          - name: es
+            match: 'kube.*'
+            host: elasticsearch
+            port: 9200
+            logstash_format: on    # one index for each day
+            logstash_prefix: k8s-logs
+            suppress_type_name: on
+            generate_id: on        # a second try makes no second line
+            retry_limit: no_limits # try again until the store says yes
+            trace_error: on

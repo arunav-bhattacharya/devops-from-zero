@@ -1,0 +1,904 @@
+[
+ {
+  "id": "d69",
+  "title": "300 alarms, one incident",
+  "claim": "Many alarms at the same time often have one cause. Group them, and count how often your groups are wrong.",
+  "picture": "max-office",
+  "person": "Max, engineer on call for Bookshop, at his desk at night",
+  "picture_note": "Fits as it is: it is night, and he works with a laptop. The large monitor beside him stays blank.",
+  "app": "Bookshop",
+  "problem": "Three hundred alarms come in four minutes, and Max is alone on call. He reads the first twenty, and each one names a different server. So he looks for a fault in the servers, one after the other, for forty minutes. But all these servers are healthy. One small network box in front of them is dead, and its alarm is number one hundred and eighty-seven.",
+  "why_silent": "The box did send its alarm, but late: the check waits for three missed answers. The alarms of the servers came first, and no tool said that they belong together.",
+  "form": "panel",
+  "panel": "A long row of dominoes that all lie down, in exact steps. Each one is an alarm with the name of a server. Far at the back stands the first piece, with the name network box rack-7. Red: this first piece, small and far away.",
+  "cure": "The same row, but now one frame holds all the pieces together, with the words: one incident. The first piece stands large at the front, in green, with its name.",
+  "expected": "One incident",
+  "wrong": "300 alarms",
+  "promise": "In this video, you group three hundred alarms with a small Python script, and you count its mistakes.",
+  "comparison": {
+   "picture": "A water pipe breaks in a house with many flats. Each flat calls the caretaker: no water. The caretaker does not visit each flat. He asks: which pipe goes to all of you?",
+   "pairs": [
+    [
+     "An alarm",
+     "A call from one flat"
+    ],
+    [
+     "The place: rack-7",
+     "The pipe that goes to all these flats"
+    ],
+    [
+     "The alarm of the network box",
+     "The call from the cellar, which comes late"
+    ],
+    [
+     "An alarm with a different cause",
+     "One flat calls in the same minute, but its lamp is broken"
+    ],
+    [
+     "A wrong group",
+     "The caretaker writes the lamp under the broken pipe and forgets it"
+    ]
+   ],
+   "breaks": "The caretaker knows the pipes of his house. The script knows only the list of places that you give it, and an old list gives wrong groups."
+  },
+  "developer": "Max",
+  "words": [
+   "alarm storm",
+   "incident",
+   "group by time",
+   "group by place",
+   "group by likeness",
+   "hidden alarm: in the wrong group",
+   "split alarm: alone, but it belongs to a group"
+  ],
+  "map": null,
+  "steps": [
+   "The opening: three hundred alarms, and the cause is number one hundred and eighty-seven.",
+   "The next morning, Max saves the alarms of the night in a file: time, text. He counts them with wc.",
+   "The comparison: a broken pipe, and each flat calls.",
+   "What is an incident? One fault with one cause, and all the alarms that it makes.",
+   "Max reads the file by hand one time, and writes the true cause behind each line. Only with this can he count mistakes later.",
+   "He finds three causes in the same four minutes: the box, an old certificate, and a bank that does not answer.",
+   "Group by time: an alarm joins a group if the last one came less than sixty seconds ago.",
+   "python3 group.py --by time makes one group. It looks perfect, and seven alarms of two other faults are lost in it.",
+   "What is a hidden alarm? It stands in the group of a different fault, so nobody looks at it. This mistake is dangerous.",
+   "Group by place: the text names web-17, and a small list says that web-17 stands in rack-7.",
+   "Now most alarms of the box are in one group, and the certificates have their own. But some alarms name no machine, so they stay alone.",
+   "What is a split alarm? It belongs to a group and stands alone. This mistake costs time, but it hides nothing.",
+   "Group by likeness: how many words do two texts share? Max counts the common words and divides by all the words.",
+   "With a limit of one half, the single alarms join. But the alarm of the bank joins too, because its words are almost the same.",
+   "With a stricter limit, the bank is alone again, and the script makes five groups. Nothing is hidden.",
+   "Which alarm is the first to read? The one that names the place itself, and not a machine in it: network box rack-7.",
+   "Max tests the script with a second night that it did not see before, and counts both mistakes again.",
+   "When is a simpler thing enough? If each alarm has a good label for its place, Alertmanager can group by it.",
+   "Dos and don'ts: keep the list of places new, and count the hidden alarms first. Never delete an alarm because it is in a group.",
+   "The night again: five lines, and the first one names the box. Your turn: group your last busy hour by place."
+  ],
+  "thread": "The file alarms.csv with three hundred lines of one night. Each rule of the script reads it again, and the hidden and split alarms are counted each time.",
+  "typed": [
+   "wc -l alarms.csv",
+   "python3 group.py --by time",
+   "python3 group.py --by time,place",
+   "python3 group.py --by time,place,words --like 0.6"
+  ],
+  "chapters": [
+   "Alarm number 187",
+   "One pipe, many calls",
+   "The true cause by hand",
+   "Group by time",
+   "Group by place",
+   "Group by likeness",
+   "Count the mistakes",
+   "When you need it"
+  ],
+  "measure": "New lab labs/alarm-storm: make_alarms.py (example data with a fixed seed), group.py (about 40 lines, standard library), places.csv. A trial ran on this Mac on 28 December 2026: 300 alarms, the box is number 187 (it comes 152 seconds after the first moment of the fault). Time alone: 1 group, 7 hidden alarms. Time and place: 24 groups, 0 hidden, 21 alarms with no place. With likeness 0.5: 3 groups, 1 hidden alarm (the bank). With likeness 0.6: 5 groups, 0 hidden, but the 20 page checks are a group of their own. Write the final lab, run it with three seeds and with a second night, and take these numbers. Python is enough.",
+  "simpler": "With a few alarms in a night, read them all. With good labels, the groups of Alertmanager and one rule that mutes the alarms behind a dead box are enough.",
+  "today": "Take the busiest ten minutes of your alarms. Write the place behind each one, and count how many places are left.",
+  "changed": "The panel, the comparison and the job stay. The plan says that one incident stays at the end. That is not honest: real nights have small second faults, and one group hides them. So the example has three causes, and the lesson counts hidden and split alarms. The opening now says what the late alarm costs: forty minutes with healthy servers.",
+  "risk": "The alarms are example data that we make, so the good result is partly built in. The film must say this and use a second night. The Google SRE book warns about rules that need a list of dependencies, because the list gets old. Neighbours: d61 also has many alarms with one cause (34 alarms, a phone call), so the picture must stay different.",
+  "goal": "You can group a storm of alarms with a short script, and say how many alarms it puts in the wrong group.",
+  "after": [
+   "d49",
+   "d52",
+   "d15"
+  ],
+  "lab": "Only Python on the laptop, with no package and no image. Less than 100 MB of memory. About 25 minutes.",
+  "sources": [
+   "https://prometheus.io/docs/alerting/latest/alertmanager/",
+   "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "https://docs.python.org/3/library/statistics.html"
+  ]
+ },
+ {
+  "id": "d70",
+  "title": "An AI assistant for the night alarm",
+  "claim": "Let the assistant read and show its lines. Let a program say what it did not read, and let a person decide.",
+  "picture": "sam-office",
+  "person": "Sam, engineer on call for Bookshop, alone in the office in the evening",
+  "picture_note": "Fits as it is: it is late evening, and he works with a laptop. The two monitors stay blank.",
+  "app": "Bookshop",
+  "problem": "Bookshop saves no orders, and the AI assistant of Sam sounds sure: the database has too few connections. So Sam permits more connections and starts the database again. The shop works for some minutes, and then it stops again. A report script takes one connection after the other and gives none back. The assistant did not open the log of this script, and it did not say so.",
+  "why_silent": "The answer was true as far as it went: the database had no free connection. It named the place where it hurts, not the program that did it. Nothing in the answer showed the missing log.",
+  "form": "panel",
+  "panel": "A dark store room, straight from the front, with three shelves: shop.log, database.log, report.log. The light of a torch shows the first two. The third shelf is in the dark, and there a tap is open and water runs out. Red: the open tap.",
+  "cure": "The same room. The third shelf has a green label: not read yet. The light goes to it, and the tap is closed.",
+  "expected": "The real cause",
+  "wrong": "Only half the cause",
+  "promise": "In this video, you build an assistant that only reads, shows its lines, and leaves the decision to you.",
+  "comparison": {
+   "picture": "In a rally car, one person reads the map and says each turn with its reason. The other one looks at the road and holds the wheel.",
+   "pairs": [
+    [
+     "The assistant",
+     "The person with the map"
+    ],
+    [
+     "The logs and numbers",
+     "The map"
+    ],
+    [
+     "A line of the log as evidence",
+     "The point on the map under the finger"
+    ],
+    [
+     "The list of logs not read",
+     "The page of the map that is missing"
+    ],
+    [
+     "Sam, who decides",
+     "The person at the wheel"
+    ]
+   ],
+   "breaks": "A person with a map says: this page is missing. A model often does not say it, so the program around it must do this."
+  },
+  "developer": "Sam",
+  "words": [
+   "model",
+   "assistant",
+   "tool",
+   "read-only role",
+   "evidence",
+   "coverage: read and not read",
+   "decision"
+  ],
+  "map": null,
+  "steps": [
+   "The opening: a sure answer, and the shop stops again.",
+   "Sam reads the answer one more time. It says what is full, but not who fills it.",
+   "The comparison: the map and the wheel.",
+   "Sam builds a small copy of the evening: Postgres with few connections, the shop, and the report script.",
+   "What is a tool? A function that the model can ask for. The program of Sam runs it, and sends the text back.",
+   "Sam gives the model three tools: list the logs, read one log, count the connections. None of them can change a thing.",
+   "The count needs a sign-in. Sam makes a role that can only read the statistics of the database.",
+   "Even in the full database this role gets in, because Sam keeps two places free for it.",
+   "First run: the model reads two logs of three, and answers. It names no missing log.",
+   "Sam wrote in the order: say what you did not read. The model leaves it out.",
+   "So the program does it. It knows each tool call, and it prints: read two, not read one: report.log.",
+   "What is evidence? Each sentence needs a log line, with the file and the number.",
+   "The program opens the file and compares the line. If the words are not there, it marks the sentence in red.",
+   "A line that exists proves the words of the line. It does not prove the cause.",
+   "Sam says: read the third log too, and count the connections of each program. Now the report script stands at the top.",
+   "Sam decides: he stops the report script. The connections are free again, and the next order is saved.",
+   "He writes the decision into a file: the time, the evidence, his name. The assistant writes only the draft.",
+   "How good is it? Sam gives it twenty old cases with a known cause, and counts the right answers.",
+   "When is a simpler thing enough? If one command shows the cause each time, put this command into the alarm.",
+   "Dos and don'ts, then the evening again: the answer comes with a list of what is still dark. Your turn."
+  ],
+  "thread": "The evening with three logs. The model reads two of them, the program shows the third, and the count of the connections names the report script.",
+  "typed": [
+   "python3 ask.py \"Why does the shop save no orders?\"",
+   "psql -c \"SELECT application_name, count(*) FROM pg_stat_activity GROUP BY 1\"",
+   "docker compose stop report"
+  ],
+  "chapters": [
+   "A sure answer",
+   "The map and the wheel",
+   "Tools that only read",
+   "What it did not read",
+   "A line for each sentence",
+   "Sam decides",
+   "Twenty old cases",
+   "When you need it"
+  ],
+  "measure": "New lab labs/night-helper: compose.yaml with postgres:18 (max_connections=20, reserved_connections=2), shop.py, report.py (one new connection each few seconds, with application_name=report), ask.py (Ollama, POST /api/chat with tools), cases/ with twenty small sets of logs. A trial ran on this Mac on 28 December 2026 with qwen3.5:4b and three log files that we wrote by hand. In 2 runs, the list showed three logs, and the model opened only two of them both times. In 2 more runs, it got only two logs. In all 4 runs, the part \"not read\" that we asked for was missing. The quoted lines were correct. The temperature was 0, so these runs are nearly one run. Do it again with real logs from the lab, with ten seeds, and with the small model of the reader. Also check that the shop really works again for some minutes after the restart with more connections. If the model opens all logs, show this run too, and keep the list from the program.",
+  "simpler": "For a fault that you know, a fixed command in the text of the alarm is faster and never invents a thing.",
+  "today": "Take the last answer of an AI tool about a fault. Write next to each sentence the line that proves it, and one log that it did not see.",
+  "changed": "The cause is now exact. \"The database is full\" means here: no free connection. A larger limit helps for a short time only, because the report script takes the new places too. The words \"not read\" come from the program and not from the model, because the model left them out in each of four trial runs. The navigator and the captain are now two people in a rally car, because this is easier to draw.",
+  "risk": "The behaviour of the model is not stable, and a different model can open all logs. The voice says what our run did, and how many runs there were. An engineer who knows Postgres looks at pg_stat_activity at once, so Sam must be new to this database. The text about rights stays short, because d66 has it.",
+  "goal": "You can build a small assistant that reads logs and numbers with read-only rights, checks its own quotes, and shows what it did not read.",
+  "after": [
+   "d66",
+   "d54",
+   "d69",
+   "d72"
+  ],
+  "lab": "Docker with postgres:18 (about 500 MB) and python:3.13-slim (about 120 MB). Ollama with qwen3.5:2b-q4_K_M (1.9 GB). About 4 GB of memory in all, and 45 minutes. A folder with recorded answers stands in for the model on a small laptop.",
+  "sources": [
+   "https://docs.ollama.com/capabilities/tool-calling",
+   "https://genai.owasp.org/llmrisk/llm092025-misinformation/",
+   "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+   "https://www.postgresql.org/docs/18/predefined-roles.html",
+   "https://www.postgresql.org/docs/18/runtime-config-connection.html",
+   "https://www.postgresql.org/docs/18/monitoring-stats.html"
+  ]
+ },
+ {
+  "id": "d71",
+  "title": "Unusual or normal?",
+  "claim": "Normal is different for each hour of the week. So compare an hour with the same hour of the last weeks.",
+  "picture": "cu6-shop",
+  "person": "Adam, the owner of a hardware shop, behind his counter",
+  "picture_note": "Fits as it is: he reads his phone. The drawers with small parts are what he sells online too.",
+  "app": "Nailbox, the online shop of Adam",
+  "problem": "On a normal Monday, Adam has a hundred online orders at noon. Today he has fourteen. Since seven in the morning, the pay button does nothing on most phones. The alarm rings only when no order comes for one hour. But people with a laptop still sent two or three in each hour, so the alarm said nothing.",
+  "why_silent": "The server got no error, because the button on the phone sent nothing. The alarm had one limit for all hours. In the quiet night, three orders are a good number.",
+  "form": "panel",
+  "panel": "A water gauge in a harbour, straight from the front, with exact marks. A pale blue curve shows the usual water: high at noon, low at night. One fixed line is painted at the bottom. The water of today stands far below the curve, but over the painted line. Red: the empty space between the curve and the water.",
+  "cure": "The painted line is gone. A green band goes up and down with the usual water. The water of today is under the band, and a green bell hangs there.",
+  "expected": "100 orders at noon",
+  "wrong": "14, and no alarm",
+  "promise": "In this video, you calculate what is normal for each hour, and you see where this method fails.",
+  "comparison": {
+   "picture": "A baker knows how many rolls a normal Saturday needs, and how many a normal Tuesday. Forty rolls at ten are good on Tuesday and strange on Saturday.",
+   "pairs": [
+    [
+     "The hour of the week",
+     "Saturday at ten"
+    ],
+    [
+     "The middle of the last eight weeks",
+     "What the baker sold on the last eight Saturdays"
+    ],
+    [
+     "The usual spread",
+     "A few rolls more or less mean nothing"
+    ],
+    [
+     "The unusual value",
+     "Forty rolls on a Saturday at ten"
+    ],
+    [
+     "A public holiday",
+     "The street is empty, and the baker knows why"
+    ]
+   ],
+   "breaks": "The baker reads the calendar and the newspaper. The script knows only the old numbers, so a holiday looks like a fault."
+  },
+  "developer": "Nina, who builds Nailbox",
+  "words": [
+   "anomaly",
+   "fixed limit",
+   "hour of the week",
+   "median: the middle value",
+   "spread",
+   "band",
+   "false alarm"
+  ],
+  "map": null,
+  "steps": [
+   "The opening: fourteen orders in place of a hundred, and no alarm.",
+   "Nina loads the orders of the last weeks into a file, one line for each hour: orders.csv.",
+   "She draws them. Each day is a hill, and each night is a valley. The Monday of the fault is a hill with no top.",
+   "The comparison: the baker and the Saturday.",
+   "What is an anomaly? A value that does not fit to the usual values of the same moment.",
+   "Nina tries the fixed limit first. Zero orders in an hour: the script finds no hour of the fault.",
+   "She sets the limit higher, to five orders. Now it finds the fault, and it also rings in almost each night.",
+   "So one limit cannot be right. Each hour of the week needs its own: seven days, twenty-four hours, one hundred and sixty-eight values.",
+   "What is the median? Sort the eight Mondays at ten, and take the middle. One strange Monday does not move it much.",
+   "What is the spread? How far do the eight values usually stand from the middle? Again, she takes the middle of these distances.",
+   "What is the band? The middle, minus three times the spread. Small numbers jump, so the script has a smallest spread too.",
+   "python3 normal.py marks each hour below its band. The fault stands out in the first or second hour.",
+   "One low hour can be chance. So the alarm waits for two low hours in a row, and rings about two hours after the start.",
+   "Nina counts on four other weeks: how many real faults did it find, and how many false alarms came?",
+   "Where is it wrong? On a public holiday, the script rings, and the shop is healthy. She gives it a list of holidays.",
+   "Where is it blind? In the night, the usual number is so small that even zero is inside the band.",
+   "The old fault is now in the data too. Nina takes this Monday out, or the script learns that it is normal.",
+   "When is a simpler thing enough? A test order every five minutes finds a dead button too, and much faster.",
+   "Dos and don'ts: compare the same hours, wait for a second value, and show the usual line beside the number of now.",
+   "The Monday again: the alarm rings at nine. Your turn: compare one number of today with the same hour of last week."
+  ],
+  "thread": "The file orders.csv with twelve weeks of Nailbox. Eight weeks teach what is normal, and four weeks test it. The Monday of the fault is in the last one.",
+  "typed": [
+   "python3 normal.py --limit 5",
+   "python3 normal.py --by hour-of-week",
+   "python3 normal.py --by hour-of-week --twice"
+  ],
+  "chapters": [
+   "Fourteen orders",
+   "The baker knows Saturday",
+   "One limit is wrong",
+   "The middle and the spread",
+   "The band",
+   "Count the false alarms",
+   "Where it is wrong",
+   "When you need it"
+  ],
+  "measure": "New lab labs/normal-hours: make_orders.py (twelve weeks, fixed seed), normal.py (about 40 lines, only statistics.median). A trial ran on this Mac on 28 December 2026 with three seeds. The limit zero found 0 of the 5 bad hours. A limit of five found 3 to 5 of them, and gave 136 to 141 false alarms in four weeks. The band found 4 or 5 of 5, with 0 to 2 false alarms and 4 to 7 more on the holiday. With two hours in a row it rang at eight or nine, with 0 false alarms and 1 to 4 on the holiday. The band at noon was about 4 to 9 orders for a normal number of about 20. Write the final lab and run it again. The film uses one seed that has fourteen orders on this Monday morning. Python is enough.",
+  "simpler": "One test order every few minutes, from outside, finds a dead shop faster. For a number that is the same all day, a fixed limit is good.",
+  "today": "Take one important number of your app. Write down its value of now, and of the same hour in the last four weeks.",
+  "changed": "The plan had four orders in five hours, and an alarm at zero. That cannot be: four orders in five hours leave at least one hour with zero, so the alarm rings. Now two or three orders come in each hour, fourteen until noon. The cause is new and exact: the pay button is dead on phones, so the server sees no error. Panel and comparison stay.",
+  "risk": "The orders are example data, so the shape is cleaner than in real life. A test in the browser before the release can also find a dead button; the film says it in \"simpler\". Adam also stands in d20, where his orders were gone too, so the sentences must sound different.",
+  "goal": "You can calculate what is normal for each hour of the week, mark unusual values, and count the false alarms before you use it.",
+  "after": [
+   "d51",
+   "d49",
+   "d15"
+  ],
+  "lab": "Only Python on the laptop, with no package and no image. Less than 100 MB of memory. About 25 minutes.",
+  "sources": [
+   "https://docs.python.org/3/library/statistics.html",
+   "https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h.htm",
+   "https://sre.google/sre-book/monitoring-distributed-systems/"
+  ]
+ },
+ {
+  "id": "d72",
+  "title": "Run an AI app: time, cost, quality",
+  "claim": "An AI app can be green, slow, expensive and wrong at the same time. So measure time, cost and quality before each release.",
+  "picture": "tom-office",
+  "person": "Tom, developer of the shoe shop Shoehouse, at home in the morning",
+  "picture_note": "He works at home, not in an office, and it is morning. He has a laptop.",
+  "app": "Shoehouse, an online shop for shoes",
+  "problem": "A customer sends a bag back to the shoe shop Shoehouse after three weeks. She has it in writing: the chat helper of the shop gave her thirty days. But the shop has no such rule. Last week, Tom told the helper to be warmer, and now its answers are long, slow, expensive, and sometimes invented. All checks are green, because the helper does answer.",
+  "why_silent": "The health check asks only one thing: does an answer come? A long wrong answer comes with the same green code as a short right one.",
+  "form": "panel",
+  "panel": "A vending machine, straight from the front, with a green lamp at the top: ready. The clock beside the slot stands at a long wait. The price sign is high. In the tray lies a box with the wrong label: 30 days. Red: the wrong box.",
+  "cure": "The same machine has three small gauges in place of the one lamp: time, cost, quality. All three are green, and the tray has a small box: I do not know, please call us.",
+  "expected": "I do not know",
+  "wrong": "30 days",
+  "promise": "In this video, you measure time, cost and quality of an AI app, and stop a worse version.",
+  "comparison": {
+   "picture": "The manager of a call centre asks three questions about each call. How long did the customer wait? What did the call cost? Was the answer right?",
+   "pairs": [
+    [
+     "The time to the first word",
+     "The customer waits until somebody picks up"
+    ],
+    [
+     "The tokens of the answer",
+     "The minutes that the call lasts"
+    ],
+    [
+     "The twenty test questions",
+     "The test calls, with the right answers on a list"
+    ],
+    [
+     "The gate before the release",
+     "A new worker takes calls only after the test calls"
+    ]
+   ],
+   "breaks": "A good worker gives the same answer tomorrow. A model can answer differently, so you count over many questions and not over one."
+  },
+  "developer": "Tom",
+  "words": [
+   "model",
+   "instruction of the app",
+   "token",
+   "time to the first word",
+   "cost of one answer",
+   "test case",
+   "quality in percent",
+   "gate"
+  ],
+  "map": null,
+  "steps": [
+   "The opening: thirty days that nobody decided, and all checks are green.",
+   "Tom looks at the health check. It asks the helper for one answer and reads only the code two hundred.",
+   "The comparison: three questions in a call centre.",
+   "Tom starts a small model on his laptop with Ollama, so the test costs no money.",
+   "The helper has two versions. The old instruction says: one sentence, only from the rules. The new one says: be warm and complete.",
+   "What is a token? A small piece of text. The model reads tokens and writes tokens, and a paid model costs money for each one.",
+   "First number, the time. How long until the first word, and how long until the last one?",
+   "Tom asks both versions the same question. The first word comes fast in both, but the last word of the new version comes much later.",
+   "The middle of many times hides the slow ones. So he also looks at the slowest answer of twenty.",
+   "Second number, the cost: tokens in and tokens out, each times its price. Tom takes example prices and writes them in a file.",
+   "The question is the same size, and the answer of the new version has many times more tokens.",
+   "Third number, the quality. Tom writes twenty questions, and the answer that the shop really gives.",
+   "Eight of them have no answer in the rules. The right answer is: I do not know, please call us.",
+   "python3 measure.py asks all twenty, and looks for the right words and for promises that are not in the rules.",
+   "The old version is not perfect: it also gets some questions wrong. The new version gets more wrong, and it says so with a smile.",
+   "A program cannot judge each sentence. Tom reads the wrong ones himself, and repairs two bad test cases.",
+   "What is a gate? Limits for the three numbers. If one is broken, measure.py ends with an error, and the pipeline stops.",
+   "Tom writes a third version: warm, but short, and only from the rules. The gate is green, so it goes out.",
+   "In the live app, the same numbers go to the dashboard. A few real questions a week go into the test file.",
+   "When less is enough, dos and don'ts, and the bag again: I do not know, please call us. Your turn: write five questions with their answers."
+  ],
+  "thread": "The question of the bag: how long can I send it back? It is wrong in the opening, it is one of the twenty test cases, and at the end it stops the bad version.",
+  "typed": [
+   "ollama pull qwen3.5:2b-q4_K_M",
+   "python3 measure.py old.txt",
+   "python3 measure.py new.txt --gate"
+  ],
+  "chapters": [
+   "Thirty days",
+   "Three questions",
+   "How long?",
+   "What does it cost?",
+   "Is it right?",
+   "Twenty test questions",
+   "The gate",
+   "When you need it"
+  ],
+  "measure": "New lab labs/shoe-helper: rules.txt, old.txt, new.txt, warm-short.txt, cases.json with 20 questions, prices.json with example prices, measure.py (Ollama, POST /api/chat, stream). Ollama gives prompt_eval_count, eval_count and total_duration in nanoseconds; the time to the first word is measured in the script. A trial ran on this Mac on 28 December 2026 with qwen3.5:4b and 7 questions, one run. Old instruction: 0.6 to 1.6 seconds and 6 to 23 tokens. New instruction: 5.7 to 15.2 seconds and 182 to 339 tokens. The old version also got the question of the bag wrong (it said 14 days, the rule for shoes). The new one promised a return for sale shoes that somebody wore. That the new version gets more answers wrong than the old one is not measured yet. Run all 20 with the small model of the reader, three times, and take these numbers. If the old version also fails the bag, make its instruction or the rules clearer first, and say so. The words \"thirty days\" are a story number until a run says them.",
+  "simpler": "For a helper that only your team uses, read ten answers by hand after each change. For five fixed questions, a page with answers needs no model.",
+  "today": "Write five questions that your AI app must answer, and one that it must refuse. Ask them before the next change.",
+  "changed": "Not the model changes, but the instruction. A test showed the full effect with one small model: longer, slower, more tokens, invented promises. So the reader needs only one download, and the cause is something that each team does. The cost in the opening is a customer with a promise in writing. The panel and the comparison stay.",
+  "risk": "The numbers belong to this model and this laptop, and the text must say it. The first word is not later in the new version, only the full answer. So the film must not say that the customer waits longer for the first word. The check for right words is simple and makes mistakes. In some countries the shop must keep such a promise and in others not, so the opening does not say who pays.",
+  "goal": "You can measure the time, cost and quality of a small AI app with twenty test questions, and stop a worse version.",
+  "after": [
+   "d50",
+   "d25",
+   "d65"
+  ],
+  "lab": "Ollama and one small model, qwen3.5:2b-q4_K_M (1.9 GB on disk, about 3 GB of memory). No Docker image. About 40 minutes. A stand-in with recorded answers is in the folder for a laptop with little memory.",
+  "sources": [
+   "https://docs.ollama.com/api/chat",
+   "https://docs.ollama.com/api/usage",
+   "https://ollama.com/library/qwen3.5/tags",
+   "https://genai.owasp.org/llmrisk/llm092025-misinformation/"
+  ]
+ },
+ {
+  "id": "d84",
+  "title": "Find the hole before the release",
+  "claim": "Ask first how a stranger can come in. Then let a tool search, and decide yourself which finding counts.",
+  "picture": "nina-office",
+  "person": "Nina, developer of the hardware shop Nailbox, at her desk in the office",
+  "picture_note": "Fits as it is: she works with a laptop, and the screen is a terminal with the log of the shop.",
+  "app": "Nailbox, an online shop for tools",
+  "problem": "Nina reads the search words of her shop: hammer, drill, and then one very long line. A stranger typed it into the search field, and the shop put it into its own question to the database. So the answer had more than hammers in it: the names and addresses of all customers. This hole was open for a year, and each test was green.",
+  "why_silent": "The tests searched for normal words, and for these the search is right. The strange text gave a normal page with the code two hundred, so no alarm came.",
+  "form": "panel",
+  "panel": "An open umbrella, straight from the front, with eight equal fields. One field has a small hole. The room is dry, and a sheet on the handle says: all tests green. Then the rain comes, and one line of drops falls through. Red: the hole.",
+  "cure": "The same umbrella in the rain. The hole has a green patch, and the ground below it is dry.",
+  "expected": "Hammers and drills",
+  "wrong": "All customers",
+  "promise": "In this video, you write a short list of threats, scan your code, and close the one hole that counts.",
+  "comparison": {
+   "picture": "Before a house is sold, a builder walks through it. At each door and each window the builder asks: how can a thief come in here?",
+   "pairs": [
+    [
+     "The list of threats",
+     "The walk with a question at each window"
+    ],
+    [
+     "The scan of the code",
+     "A device that knocks on each wall and beeps"
+    ],
+    [
+     "The scan for keys",
+     "A look under the doormat"
+    ],
+    [
+     "The finding that is no hole",
+     "It beeps at a wall that has a steel plate behind it"
+    ],
+    [
+     "The repair",
+     "A lock on the one window that opens from outside"
+    ]
+   ],
+   "breaks": "A house has some windows. Code gets new ones with each change, so the walk is never complete and the scan runs each time."
+  },
+  "developer": "Nina",
+  "words": [
+   "threat",
+   "list of threats",
+   "SQL injection",
+   "code scan",
+   "finding",
+   "false alarm of a scan",
+   "parameter: the value goes on its own way",
+   "secret scan"
+  ],
+  "map": null,
+  "steps": [
+   "The opening: a long search word, and all addresses.",
+   "Nina does it again on her laptop, with invented customers. She types the text of the stranger, and the addresses come.",
+   "What happened? The shop builds its question from pieces of text. A quote mark in the search word ends the piece too early.",
+   "The rest of the word is not a word any more. It is a second question to the database. This is called SQL injection.",
+   "The comparison: a walk through the house before the sale.",
+   "What is a list of threats? Four questions: what do we build, what can go wrong, what do we do, was it enough?",
+   "Nina draws the shop with four doors: the search, the sign-in, the picture upload, the page of the office.",
+   "For each door she writes one line: who stands outside, what can he send, and what can he get.",
+   "The search field stands at the top: each stranger can use it, and it talks to the database with all customers.",
+   "What is a code scan? A tool reads the code, and does not start it. It knows patterns that are often a hole.",
+   "bandit -r shop gives two findings, both about a question to the database. Which one is a hole?",
+   "The first one takes the search word of a stranger. The second one takes a column name from a fixed list of two. Only the first is a hole.",
+   "The tool is not sure: for the real hole it writes confidence low. So Nina does not sort by this word only.",
+   "The repair: the question has an empty place, and the value goes on its own way. The database never reads it as a command.",
+   "Nina types the strange text again: zero articles. She keeps this text as a new test.",
+   "At the second finding she writes why it is safe, so the next scan does not ask again.",
+   "What is a secret scan? betterleaks looks for texts with the form of a key. It finds one in a settings file.",
+   "A key in the code counts as open. Nina ends this key first, and then takes the line out.",
+   "Both scans go into the pipeline, and they stop the merge. What do they not find? A door that lets the wrong person in, because its code looks normal.",
+   "When less is enough, dos and don'ts, and the search again: only hammers. Your turn: write four doors of your app."
+  ],
+  "thread": "The search word of the stranger. It opens the database, it stands at the top of the list, the scan finds its line, and at the end it is a test.",
+  "typed": [
+   "bandit -r shop",
+   "python3 -m unittest",
+   "betterleaks fs shop --redact"
+  ],
+  "chapters": [
+   "A strange search word",
+   "How the text becomes a command",
+   "Four questions",
+   "The scan of the code",
+   "Which finding counts?",
+   "The repair",
+   "Look for keys",
+   "When you need it"
+  ],
+  "measure": "New lab labs/nailbox-search: shop/search.py with SQLite from the standard library and invented customers, a list of threats in threats.md, a settings file with an invented key, a test file. A trial ran on this Mac on 28 December 2026. The search word ' UNION SELECT name, address FROM customer -- gave all customers with the old line, and nothing with the parameter. Bandit 1.9.4 found B608 two times. The real hole had severity medium and confidence low, and the safe ORDER BY had confidence medium. Exit code 1 with findings, 0 after the repair with # nosec B608. Betterleaks 2.0.3 ran with no network and found an invented AWS key and an invented GitHub token, exit code 1. Measure it again in the lab. The key in the lab must be put together by a script, because GitHub can stop a push with a key.",
+  "simpler": "For a script that only you use, one scan before the first push is enough. A web page with no input field and no database needs no list of threats.",
+  "today": "Take one field where a stranger can type. Follow the text through the code to the database or to the command that uses it.",
+  "changed": "The shop is Nailbox, the shop of Nina. In Greenleaf (d63) the text says that no own line was bad, so this hole must not be there. The tool for keys is Betterleaks and not Gitleaks: the page of Gitleaks says that it gets only security repairs now, and its author works on Betterleaks. The scan of the code is Bandit, because the lab is Python and Bandit needs no account and no rules from the internet.",
+  "risk": "A careful reviewer can see this hole. The film says that the change was small and that the tests were green. Bandit reads patterns and does not follow the text through the program, and it reads only Python. For other languages the page names Semgrep or CodeQL in one sentence. The attack text is a school example, and the film uses it only on the own laptop.",
+  "goal": "You can write a short list of threats, scan code for holes and keys, tell a real hole from a false alarm, and repair it.",
+  "after": [
+   "d24",
+   "d25",
+   "d23"
+  ],
+  "lab": "Python with the package bandit from PyPI, and the image ghcr.io/betterleaks/betterleaks:v2 (52 MB). Less than 300 MB of memory. About 30 minutes. No account.",
+  "sources": [
+   "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html",
+   "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+   "https://bandit.readthedocs.io/en/latest/plugins/b608_hardcoded_sql_expressions.html",
+   "https://github.com/PyCQA/bandit",
+   "https://github.com/betterleaks/betterleaks",
+   "https://github.com/gitleaks/gitleaks"
+  ]
+ },
+ {
+  "id": "d73",
+  "title": "The first 30 minutes of an incident",
+  "claim": "Give out the roles first, stop the damage second, and look for the cause third.",
+  "picture": "zoe-meeting",
+  "person": "Zoe, engineer at Bookshop, in the meeting room with her laptop",
+  "picture_note": "The chairs beside her are empty, so the twelve people are in a call on her laptop.",
+  "app": "Bookshop",
+  "problem": "A new version of Bookshop breaks the payments, and twelve people in one call start to repair. After ten minutes, Nina puts the old version back, and the payments work. One minute later, Tom ships his own repair, and it is built on the broken version. So the payments fail again, and Nina thinks that the old version did not help. The team looks in the wrong place for two hours.",
+  "why_silent": "Nobody said what they did. The graph shows the middle of five minutes, so one good minute did not stand out.",
+  "form": "panel",
+  "panel": "One steering wheel, straight from the front, with six hands on it from all sides. Two hands pull to the left and two to the right, with the words old version and own repair. The road on the small screen above it goes straight, and the car stands across it. Red: the two hands that pull against each other.",
+  "cure": "The same wheel with the two hands of one person. Beside it are three small signs in green: talks, writes, asks before each change.",
+  "expected": "Over in 10 minutes",
+  "wrong": "Two hours",
+  "promise": "In this video, you give out four roles, stop the damage first, and write a review with no blame.",
+  "comparison": {
+   "picture": "A fire brigade arrives at a house. One person leads and holds no hose. One team works. One talks to the neighbours, and one writes the times.",
+   "pairs": [
+    [
+     "The lead of the incident",
+     "The person who leads and holds no hose"
+    ],
+    [
+     "The one who changes the system",
+     "The team with the hose"
+    ],
+    [
+     "The one who talks to the customers",
+     "The person who talks to the neighbours"
+    ],
+    [
+     "The one who writes",
+     "The board with the times"
+    ],
+    [
+     "Stop the damage first",
+     "First the water, then the question who left the candle"
+    ]
+   ],
+   "breaks": "The brigade trains its roles each week, and all wear a sign. In your team, somebody must say the roles aloud each time."
+  },
+  "developer": "Zoe",
+  "words": [
+   "incident",
+   "lead",
+   "worker: the one who changes the system",
+   "speaker",
+   "writer",
+   "stop the damage",
+   "timeline",
+   "review with no blame"
+  ],
+  "map": {
+   "fields": [
+    "Lead",
+    "Stop",
+    "Learn"
+   ],
+   "parts": {
+    "Lead": [
+     "lead",
+     "worker",
+     "speaker",
+     "writer"
+    ],
+    "Stop": [
+     "old version back",
+     "switch off",
+     "one change at a time"
+    ],
+    "Learn": [
+     "timeline",
+     "causes",
+     "tasks with a name"
+    ]
+   }
+  },
+  "steps": [
+   "The opening: a repair that undoes the repair.",
+   "Zoe reads the chat of the call: more than two hundred messages, and no decision in them.",
+   "She plays the same hour again, on one page: incident.md. It begins with the time, and with what the customers feel.",
+   "The comparison: the fire brigade.",
+   "When is it an incident? Customers feel it, or a second team must help, or it is still open after an hour. Say it early.",
+   "What is the lead? The person who knows the full picture and decides. The lead repairs nothing. Zoe says: I lead.",
+   "What is the worker? The only person who changes the system. Zoe asks Nina, and Nina says yes.",
+   "All others can look and can give ideas. A change goes through the lead, and then through Nina.",
+   "What is the speaker? One person tells the customers and the boss what is known, and when the next news comes.",
+   "What is the writer? One person writes each time, each fact and each decision on the page.",
+   "Four roles, and a small team can have two people for them. But the lead never repairs at the same time.",
+   "Stop the damage first. Zoe asks: what changed last? The version of two o'clock.",
+   "Nina says: I put the old version back now. Then she does it, and then she says what she sees.",
+   "Tom has a repair. Zoe says: not now. So nothing overwrites the old version, and the payments work.",
+   "They wait ten minutes and look again. Then Zoe says the end aloud, and the speaker tells the customers.",
+   "Now the cause, in daylight. The review begins with the timeline: seen, stopped, repaired.",
+   "What does no blame mean? Not: Tom was careless. But: the pipeline let two people ship at the same time, and nobody saw it.",
+   "Each cause gets a task with a name, a date and a way to check it. One task: during an incident, only one person can ship.",
+   "When less is enough: one person, a small fault, ten minutes. Even then, write the times. Dos and don'ts, each with its reason.",
+   "The three words on one map: lead, stop, learn. Your turn: put an empty incident page into your repository."
+  ],
+  "thread": "One hour of Bookshop, told two times on the page incident.md. The first time with twelve hands, the second time with four roles.",
+  "typed": [],
+  "chapters": [
+   "Twelve hands on one wheel",
+   "The fire brigade",
+   "Four roles",
+   "Stop the damage first",
+   "The page with the times",
+   "A review with no blame",
+   "When you need it"
+  ],
+  "measure": "No software trick: the work shows on a page. New lab labs/first-thirty: chat.txt (about 40 invented messages of the call), incident.md (an empty page), review.md, and a solution for each. The reader sorts the messages into the page, finds the minute in which two changes cross, and calculates three times: until seen, until stopped, until repaired. A second page, drill.md, lets two or three colleagues play the roles for thirty minutes. Give the lab to a fresh reader and measure how long it takes. Check on the cluster of Bookshop that the opening is true: kubectl rollout undo, then kubectl apply with a new image on the base of the broken version. The times in the story are examples.",
+  "simpler": "If one person sees and stops the fault in ten minutes, no roles are necessary. The page with the times is still good.",
+  "today": "Put a page incident.md with four empty roles into your repository, and say to your team where it is.",
+  "changed": "The two people who undo each other are now one exact chain: Nina goes back to the old version, and one minute later Tom ships a repair on the base of the broken one. The large fault is that Nina then trusts the wrong result. The comparison, the panel and the job stay.",
+  "risk": "This is the lesson with the least to see: pages, words and times, and no terminal. The film needs one page that fills itself line by line, and a clock. The roles have other names in each company. The text uses simple words and names those of Google and PagerDuty in a table.",
+  "goal": "You can lead the first thirty minutes of an incident with four roles, stop the damage first, and write a review with no blame.",
+  "after": [
+   "d46",
+   "d49",
+   "d40"
+  ],
+  "lab": "No image and no memory: text files and an editor. About 30 minutes alone, or 45 minutes as a game with two or three colleagues.",
+  "sources": [
+   "https://sre.google/sre-book/managing-incidents/",
+   "https://sre.google/workbook/incident-response/",
+   "https://sre.google/sre-book/postmortem-culture/",
+   "https://sre.google/workbook/postmortem-culture/",
+   "https://docs.pagerduty.com/ops-guides/incident-response-guide/different-roles"
+  ]
+ },
+ {
+  "id": "d74",
+  "title": "Backup, and the way back",
+  "claim": "A backup is only good when you came back from it. Know how much you lose and how long it takes.",
+  "picture": "cu13-practice",
+  "person": "Clara, a doctor, in her practice room",
+  "picture_note": "Fits as it is: she works at her desk with a laptop. The screen is the page of a patient.",
+  "app": "Practice Desk, the app for medical practices",
+  "problem": "Clara opens the page of a patient, and the list of medicines is empty. A wrong command in Practice Desk deleted these lists for all practices, at three in the afternoon. The team is calm, because the backup was green each night for two years. But nobody ever brought it back. The way back needs eleven hours, and all that the doctors wrote today is lost.",
+  "why_silent": "The green sign said only that a file was written. No person and no script ever tried to make a working database from it, so nobody knew the hours.",
+  "form": "panel",
+  "panel": "A parachute in its closed bag, straight from the front, with exact seams and one handle. A label hangs on it: packed two years ago, opened never. A row of small green ticks stands beside it, one for each night. Red: the word never.",
+  "cure": "The same parachute is open, round and even. The label says in green: opened this week, 6 minutes.",
+  "expected": "Back in minutes",
+  "wrong": "Eleven hours",
+  "promise": "In this video, you bring a database back to a minute of your choice, and test this each week.",
+  "comparison": {
+   "picture": "A spare wheel lies in the car for years. One night you need it. Is there air in it, is the tool there, and did you ever change a wheel?",
+   "pairs": [
+    [
+     "The backup file",
+     "The spare wheel"
+    ],
+    [
+     "The check that the file is good",
+     "Is there air in it?"
+    ],
+    [
+     "The key, the command and the free disk for the way back",
+     "The tool in the car"
+    ],
+    [
+     "The weekly test",
+     "You change the wheel one time in daylight"
+    ],
+    [
+     "How long the way back may take",
+     "The time until you must be at work"
+    ]
+   ],
+   "breaks": "A spare wheel gets you home as before. A backup brings you back to an older moment, so you must also ask what is missing since then."
+  },
+  "developer": "Emma, engineer of Practice Desk",
+  "words": [
+   "backup",
+   "restore: the way back",
+   "how much may be lost (RPO)",
+   "how long it may take (RTO)",
+   "base copy",
+   "the journal of the database (WAL)",
+   "point in time",
+   "restore test"
+  ],
+  "map": null,
+  "steps": [
+   "The opening: an empty list of medicines, and two years of green ticks.",
+   "Emma looks at the job of the night. It writes one file at one o'clock, and says done. That is all that green means.",
+   "The comparison: the spare wheel in the car.",
+   "First question: how much may be lost? With one backup in a night, up to a full day. For medicines, Emma writes: five minutes.",
+   "Second question: how long may it take? Emma writes: one hour. In the books these two have the names RPO and RTO.",
+   "She measures the old way. A dump holds rows and commands, so the database must write each row again and build each index again.",
+   "What is the journal? Postgres writes each change into it first. Its name is WAL.",
+   "What is a base copy? A copy of all files of the database, while the database goes on. The command is pg_basebackup.",
+   "The base copy plus the journal gives each moment after the copy. This is the way back to a point in time.",
+   "Emma turns on the archive: Postgres copies each full piece of the journal to a second place, and at the latest after one minute.",
+   "She makes the base copy, and writes some new medicines after it. They are only in the journal.",
+   "Now the accident: DELETE with no WHERE. The table is empty. Emma writes down the time.",
+   "She does not touch the live database. She starts a second one from the base copy, beside it.",
+   "She gives it the archive and one time: one minute before the accident. Postgres plays the journal and stops there.",
+   "She counts the rows: all are there, also the ones from after the base copy. She reads the clock too.",
+   "Then she copies only this one table back into the live database. So the other work of the afternoon stays.",
+   "restore-test.sh does the same each week: bring back, count the rows, look at the newest one, write the minutes, and call for help if it fails.",
+   "A second copy that follows live is not a backup: it copies the DELETE too, in the same second.",
+   "When less is enough, dos and don'ts: a second place, a look at failed_count, and a test that a person sees.",
+   "The practice again: the list is back, and Emma knew the minutes before. Your turn: bring one backup back today."
+  ],
+  "thread": "The table medicine of Practice Desk: rows in the base copy, new rows only in the journal, all deleted at one moment, and all back.",
+  "typed": [
+   "pg_basebackup -D /base/data -c fast",
+   "touch /base/data/recovery.signal",
+   "SELECT count(*) FROM medicine;",
+   "./restore-test.sh"
+  ],
+  "chapters": [
+   "Two years of green",
+   "The spare wheel",
+   "How much and how long",
+   "The journal and the copy",
+   "The accident",
+   "Back to one minute before",
+   "The test each week",
+   "When you need it"
+  ],
+  "measure": "New lab labs/practice-desk-backup with postgres:18 and named volumes. A trial ran on this Mac on 28 December 2026: archive_mode=on, 1000 rows, pg_basebackup, 50 more rows, a time, DELETE, pg_switch_wal(), after that a second container with recovery.signal, restore_command, recovery_target_time and recovery_target_action=promote. The second database had 1050 rows, and its log says \"recovery stopping before commit of transaction\". Measure in the lab: the time of the old way (pg_dump and restore, with indexes, for a few million rows) and of the new way for the same data. Also measure a target time that is later than the archive: the documentation says that the server ends with a fatal error. In the image of version 18, look at the path of the data. The eleven hours and the two years are story numbers.",
+  "simpler": "For a small database where one lost day is no harm, a dump each night is enough. Bring it back one time a month and count the rows.",
+  "today": "Take the newest backup of one database, bring it back beside the live one, and write down the minutes.",
+  "changed": "The cause is now said: a wrong command deleted the lists. Without it, nobody knows why the doctor needs the backup. The panel, the comparison and the job stay. New is that only the one table goes back into the live database, because Postgres brings back all or nothing with this method.",
+  "risk": "The way back with the journal is not always fast: it needs the time to copy all files and to play the journal. So the film promises a known time, not a short one. The label of the panel shows 6 minutes, and this number must come from the run. A table with links to other tables is harder to copy back; the page says it.",
+  "goal": "You can set limits for lost data and lost time, restore Postgres to a chosen minute, and test this each week.",
+  "after": [
+   "d07",
+   "d20",
+   "d21"
+  ],
+  "lab": "Docker with postgres:18 (about 500 MB), two containers at the same time. About 1 GB of memory and 1 GB of disk. 40 minutes.",
+  "sources": [
+   "https://www.postgresql.org/docs/18/continuous-archiving.html",
+   "https://www.postgresql.org/docs/18/app-pgbasebackup.html",
+   "https://www.postgresql.org/docs/18/runtime-config-wal.html",
+   "https://www.postgresql.org/docs/18/monitoring-stats.html",
+   "https://sre.google/sre-book/data-integrity/"
+  ]
+ },
+ {
+  "id": "d75",
+  "title": "Change a database with no pause",
+  "claim": "For some minutes, the old and the new version of your app run together. So the table must fit both: add, copy, change, remove.",
+  "picture": "cu10-airport",
+  "person": "Frank, a traveller who just landed, in the hall of the airport with his phone",
+  "picture_note": "He has his suitcase and his phone. The story says that he arrived, because a boarding pass is the story of a different film.",
+  "app": "Wheelaway, an app for rental cars",
+  "problem": "Frank landed, and the last bus to the rental cars leaves in three minutes. The driver wants to see the code of the booking, and the app shows only: error. In this minute, Wheelaway gets a new version, and one column in its database has a new name. But most copies of the app are still the old ones, and they ask for the old name. So the bus leaves without Frank.",
+  "why_silent": "Each version was tested with its own table, and each test was green. The two versions meet only in the minutes of the release, and no test had this mix.",
+  "form": "panel",
+  "panel": "A railway platform, straight from the front, with one large sign. The sign changes from code to key_code. The train of the old version still comes in, and its door has the word code on it. The door and the sign do not agree, and it stays closed. Red: the closed door.",
+  "cure": "The same platform has two signs side by side, code and key_code. The old and the new train stand there, and both doors are open, in green.",
+  "expected": "Code of the car",
+  "wrong": "Error at the bus",
+  "promise": "In this video, you rename a column in small steps, and the app works at each moment.",
+  "comparison": {
+   "picture": "A street gets a new name. For one year, both signs hang there, so a letter with the old name still arrives. Then the old sign goes.",
+   "pairs": [
+    [
+     "The new column",
+     "The new sign beside the old one"
+    ],
+    [
+     "The copy of the old values",
+     "The post office writes the new name into its lists"
+    ],
+    [
+     "The old version of the app",
+     "A person who still writes the old name"
+    ],
+    [
+     "Remove the old column",
+     "The old sign goes when no letter has the old name any more"
+    ]
+   ],
+   "breaks": "The signs only show a name. Two columns hold two values, and they can become different if the app does not write both."
+  },
+  "developer": "Grace, developer of Wheelaway",
+  "words": [
+   "migration",
+   "column",
+   "lock",
+   "add, copy, change, remove",
+   "write to both",
+   "batch",
+   "lock_timeout"
+  ],
+  "map": null,
+  "steps": [
+   "The opening: the code of the booking is there, and the app asks for the wrong name.",
+   "Grace makes it again: one Postgres, one table booking with the column code, and the app in two versions.",
+   "look.py asks both versions five times in a second, and prints one line for each. All is green.",
+   "She renames the column in one command. The new version works, and the old one prints: column \"code\" does not exist.",
+   "Why are there two versions? A release changes one copy after the other, so for some minutes both run.",
+   "The comparison: a street with two signs.",
+   "What is a lock? A command on a table can make other commands wait. A normal question to the table takes the smallest lock.",
+   "ALTER TABLE takes the strongest one for most changes, also for a new column. Then even a SELECT waits.",
+   "This is no problem if it needs some milliseconds. A new column with no default, or with a fixed one, is so fast.",
+   "But with a default that is new for each row, Postgres writes the full table again. Two million rows: eleven seconds, and all wait.",
+   "A second trap: a long report reads the table, so ALTER TABLE waits. And each new question waits behind it.",
+   "So Grace sets lock_timeout to two seconds. The command gives up, the customers go on, and she tries again later.",
+   "Step one, add: the new column key_code stands beside the old one. Both versions work.",
+   "Step two, write to both: version two writes code and key_code, and still reads the old one.",
+   "When the last old copy is gone, she copies the old values, in batches of ten thousand rows. She counts what is missing: zero.",
+   "Step three, change: version three reads the new column and still writes both. So the way back to version two is open.",
+   "Then version four uses only the new column. For this, the old one must accept an empty value first.",
+   "Step four, remove: DROP COLUMN, days later. It is fast, because Postgres only hides the column. There is no quick way back now.",
+   "When is a simpler thing enough? A pause at night, or no new name at all. Dos and don'ts, each with its reason.",
+   "The airport again: both versions show the code. Your turn: look for a rename in your next release."
+  ],
+  "thread": "The booking of Frank in the table booking. look.py asks for its code with the old and the new version in each step, and each line stays green.",
+  "typed": [
+   "ALTER TABLE booking RENAME COLUMN code TO key_code;",
+   "SET lock_timeout = '2s';",
+   "ALTER TABLE booking ADD COLUMN key_code text;",
+   "ALTER TABLE booking DROP COLUMN code;"
+  ],
+  "chapters": [
+   "The bus leaves",
+   "Two versions at one time",
+   "A street with two signs",
+   "Which change makes others wait",
+   "Add and write to both",
+   "Copy in batches",
+   "Change and remove",
+   "When you need it"
+  ],
+  "measure": "New lab labs/wheelaway with postgres:18 and python:3.13-slim (psycopg from PyPI): app.py with the versions 1 to 4, look.py, one SQL file for each step. A trial ran on this Mac on 28 December 2026 with Postgres 18 and 2 million rows, locks read from pg_locks. ACCESS EXCLUSIVE: RENAME (19 ms), ADD COLUMN (4 ms), ADD COLUMN with a fixed default (43 ms), ADD COLUMN with gen_random_uuid() (10.8 seconds, it writes the table again), DROP COLUMN (5 ms), SET NOT NULL (359 ms, it reads all rows). ADD CONSTRAINT ... NOT NULL ... NOT VALID needs the same lock, but only 1 ms. VALIDATE CONSTRAINT takes SHARE UPDATE EXCLUSIVE, so reads and writes go on. CREATE INDEX takes SHARE: it stops writes and permits reads. Behind a waiting ALTER TABLE, a SELECT for one row needed 3.8 seconds. With lock_timeout 2s: \"canceling statement due to lock timeout\". Measure all again in the lab, and the batches too.",
+  "simpler": "If nobody uses the app at night, stop it for two minutes and change the table. The simplest way: keep the old name in the table, and use the new name only in the code.",
+  "today": "Open the next change of your database. Ask one question: does the version of now still work after it?",
+  "changed": "The plan had a ticket at the gate. Frank already has a boarding pass that does not load in d30, in the same hall. Now he landed, and he needs the code of his rental car. The short fault still costs him something, because the last bus does not wait. The panel, the comparison and the job stay. The film has four versions of the app, because the way back must stay open at each step.",
+  "risk": "Four versions and four steps are much for one film, so a small table with two columns must stay on the screen the full time. In a real release, some copies are already new, so Frank can have luck when he tries again. The story says \"most copies\", and he has three minutes. A trigger can write both columns too; the page says it.",
+  "goal": "You can rename a column of Postgres in small steps, and the old and the new version of the app both work.",
+  "after": [
+   "d40",
+   "d21",
+   "d15"
+  ],
+  "lab": "Docker with postgres:18 (about 500 MB) and python:3.13-slim (about 120 MB). About 1 GB of memory, 1 GB of disk and 45 minutes.",
+  "sources": [
+   "https://www.postgresql.org/docs/18/sql-altertable.html",
+   "https://www.postgresql.org/docs/18/explicit-locking.html",
+   "https://www.postgresql.org/docs/18/runtime-config-client.html"
+  ]
+ }
+]

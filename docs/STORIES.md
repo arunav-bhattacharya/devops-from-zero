@@ -863,6 +863,19 @@ Alice pays for a bicycle lamp on her old phone, and the button does nothing. She
 - **Promise:** In this video, you send a few customers to a new version, compare two groups, and go back in seconds.
 - **Weak point:** 98 and 90 are example numbers until the lab runs. The customers of the lab are a script that only plays an old phone, so the page and the film must say this. The group of one hundred is small: explain chance with a picture, not with a formula.
 
+### Change a database with no pause (d75)
+
+Frank landed, and the last bus to the rental cars leaves in three minutes. The driver wants to see the code of the booking, and the app shows only: error. In this minute, Wheelaway gets a new version, and one column in its database has a new name. But most copies of the app are still the old ones, and they ask for the old name. So the bus leaves without Frank.
+
+- **Claim:** For some minutes, the old and the new version of your app run together. So the table must fit both: add, copy, change, remove.
+- **Picture:** cu10-airport. He has his suitcase and his phone. The story says that he arrived, because a boarding pass is the story of a different film.
+- **Signs:** "Code of the car" and "Error at the bus"
+- **Behind the scene:** A railway platform, straight from the front, with one large sign. The sign changes from code to key_code. The train of the old version still comes in, and its door has the word code on it. The door and the sign do not agree, and it stays closed. Red: the closed door. Cure: The same platform has two signs side by side, code and key_code. The old and the new train stand there, and both doors are open, in green.
+- **Comparison:** A street gets a new name. For one year, both signs hang there, so a letter with the old name still arrives. Then the old sign goes.
+- **Example through the film:** The booking of Frank in the table booking. look.py asks for its code with the old and the new version in each step, and each line stays green.
+- **Promise:** In this video, you rename a column in small steps, and the app works at each moment.
+- **Weak point:** Four versions and four steps are much for one film, so a small table with two columns must stay on the screen the full time. In a real release, some copies are already new, so Frank can have luck when he tries again. The story says "most copies", and he has three minutes. A trigger can write both columns too; the page says it.
+
 ### Load tests before the big day (d77)
 
 At ten, the ticket sale of a famous band begins, and Felix has his phone ready. One minute later, the page is dead for him and for 20,000 other people. At half past ten, the band says sorry and stops the sale. The team did test this page. In the test, one person bought one ticket, and it took less than a second.
@@ -875,6 +888,32 @@ At ten, the ticket sale of a famous band begins, and Felix has his phone ready. 
 - **Example through the film:** One buyer of Ticketline: written one time in k6, sent 33 times in each second, stopped at the four lines to the database, and sent again after the repair.
 - **Promise:** In this video, you make a crowd with k6, find the point where the shop breaks, and repair the first full part.
 - **Weak point:** 20 buyers in each second is a calculation (four divided by 0.2), not a run. k6, shop and database share one laptop, so k6 itself can become the first full part: look at its processor and its dropped iterations. The sale of signed books at ten in another film is a similar scene.
+
+### Backup, and the way back (d74)
+
+Clara opens the page of a patient, and the list of medicines is empty. A wrong command in Practice Desk deleted these lists for all practices, at three in the afternoon. The team is calm, because the backup was green each night for two years. But nobody ever brought it back. The way back needs eleven hours, and all that the doctors wrote today is lost.
+
+- **Claim:** A backup is only good when you came back from it. Know how much you lose and how long it takes.
+- **Picture:** cu13-practice. Fits as it is: she works at her desk with a laptop. The screen is the page of a patient.
+- **Signs:** "Back in minutes" and "Eleven hours"
+- **Behind the scene:** A parachute in its closed bag, straight from the front, with exact seams and one handle. A label hangs on it: packed two years ago, opened never. A row of small green ticks stands beside it, one for each night. Red: the word never. Cure: The same parachute is open, round and even. The label says in green: opened this week, 6 minutes.
+- **Comparison:** A spare wheel lies in the car for years. One night you need it. Is there air in it, is the tool there, and did you ever change a wheel?
+- **Example through the film:** The table medicine of Practice Desk: rows in the base copy, new rows only in the journal, all deleted at one moment, and all back.
+- **Promise:** In this video, you bring a database back to a minute of your choice, and test this each week.
+- **Weak point:** The way back with the journal is not always fast: it needs the time to copy all files and to play the journal. So the film promises a known time, not a short one. The label of the panel shows 6 minutes, and this number must come from the run. A table with links to other tables is harder to copy back; the page says it.
+
+### The first 30 minutes of an incident (d73)
+
+A new version of Bookshop breaks the payments, and twelve people in one call start to repair. After ten minutes, Nina puts the old version back, and the payments work. One minute later, Tom ships his own repair, and it is built on the broken version. So the payments fail again, and Nina thinks that the old version did not help. The team looks in the wrong place for two hours.
+
+- **Claim:** Give out the roles first, stop the damage second, and look for the cause third.
+- **Picture:** zoe-meeting. The chairs beside her are empty, so the twelve people are in a call on her laptop.
+- **Signs:** "Over in 10 minutes" and "Two hours"
+- **Behind the scene:** One steering wheel, straight from the front, with six hands on it from all sides. Two hands pull to the left and two to the right, with the words old version and own repair. The road on the small screen above it goes straight, and the car stands across it. Red: the two hands that pull against each other. Cure: The same wheel with the two hands of one person. Beside it are three small signs in green: talks, writes, asks before each change.
+- **Comparison:** A fire brigade arrives at a house. One person leads and holds no hose. One team works. One talks to the neighbours, and one writes the times.
+- **Example through the film:** One hour of Bookshop, told two times on the page incident.md. The first time with twelve hands, the second time with four roles.
+- **Promise:** In this video, you give out four roles, stop the damage first, and write a review with no blame.
+- **Weak point:** This is the lesson with the least to see: pages, words and times, and no terminal. The film needs one page that fills itself line by line, and a clock. The roles have other names in each company. The text uses simple words and names those of Google and PagerDuty in a table.
 
 ## The cloud in daily work
 
@@ -945,6 +984,19 @@ Leo starts a test script that he used one hundred times. It makes a table with t
 
 ## DevSecOps
 
+### Find the hole before the release (d84)
+
+Nina reads the search words of her shop: hammer, drill, and then one very long line. A stranger typed it into the search field, and the shop put it into its own question to the database. So the answer had more than hammers in it: the names and addresses of all customers. This hole was open for a year, and each test was green.
+
+- **Claim:** Ask first how a stranger can come in. Then let a tool search, and decide yourself which finding counts.
+- **Picture:** nina-office. Fits as it is: she works with a laptop, and the screen is a terminal with the log of the shop.
+- **Signs:** "Hammers and drills" and "All customers"
+- **Behind the scene:** An open umbrella, straight from the front, with eight equal fields. One field has a small hole. The room is dry, and a sheet on the handle says: all tests green. Then the rain comes, and one line of drops falls through. Red: the hole. Cure: The same umbrella in the rain. The hole has a green patch, and the ground below it is dry.
+- **Comparison:** Before a house is sold, a builder walks through it. At each door and each window the builder asks: how can a thief come in here?
+- **Example through the film:** The search word of the stranger. It opens the database, it stands at the top of the list, the scan finds its line, and at the end it is a test.
+- **Promise:** In this video, you write a short list of threats, scan your code, and close the one hole that counts.
+- **Weak point:** A careful reviewer can see this hole. The film says that the change was small and that the tests were green. Bandit reads patterns and does not follow the text through the program, and it reads only Python. For other languages the page names Semgrep or CodeQL in one sentence. The attack text is a school example, and the film uses it only on the own laptop.
+
 ### The software supply chain (d63)
 
 At the kitchen counter, Simon opens a letter from the plant shop Greenleaf. It says: a stranger copied your name, your address and your orders. The team of the shop wrote each line of its app with care, and no line of it was bad. But the app uses small parts from other people, and one of them got a poisoned new version. The next build took this version by itself, and the shop shipped it to its own server.
@@ -999,7 +1051,59 @@ Monday morning, Jack finds the secret key of his cloud in a public comment. No p
 - **Promise:** In this video, you see how an agent uses tools, and which three rights are dangerous together.
 - **Weak point:** A good model often refuses such a simple order, so the voice says: it can follow it. The first job still needs the key of the model. It must stay in the host, out of the environment of the tools. An issue from a stranger can start a workflow with secrets. A pull request from a fork normally does not get them. Some ready-made actions start only for people with write rights. So the workflow of Jack must permit strangers, and the recording must confirm this.
 
+### Run an AI app: time, cost, quality (d72)
+
+A customer sends a bag back to the shoe shop Shoehouse after three weeks. She has it in writing: the chat helper of the shop gave her thirty days. But the shop has no such rule. Last week, Tom told the helper to be warmer, and now its answers are long, slow, expensive, and sometimes invented. All checks are green, because the helper does answer.
+
+- **Claim:** An AI app can be green, slow, expensive and wrong at the same time. So measure time, cost and quality before each release.
+- **Picture:** tom-office. He works at home, not in an office, and it is morning. He has a laptop.
+- **Signs:** "I do not know" and "30 days"
+- **Behind the scene:** A vending machine, straight from the front, with a green lamp at the top: ready. The clock beside the slot stands at a long wait. The price sign is high. In the tray lies a box with the wrong label: 30 days. Red: the wrong box. Cure: The same machine has three small gauges in place of the one lamp: time, cost, quality. All three are green, and the tray has a small box: I do not know, please call us.
+- **Comparison:** The manager of a call centre asks three questions about each call. How long did the customer wait? What did the call cost? Was the answer right?
+- **Example through the film:** The question of the bag: how long can I send it back? It is wrong in the opening, it is one of the twenty test cases, and at the end it stops the bad version.
+- **Promise:** In this video, you measure time, cost and quality of an AI app, and stop a worse version.
+- **Weak point:** The numbers belong to this model and this laptop, and the text must say it. The first word is not later in the new version, only the full answer. So the film must not say that the customer waits longer for the first word. The check for right words is simple and makes mistakes. In some countries the shop must keep such a promise and in others not, so the opening does not say who pays.
+
 ## AIOps
+
+### 300 alarms, one incident (d69)
+
+Three hundred alarms come in four minutes, and Max is alone on call. He reads the first twenty, and each one names a different server. So he looks for a fault in the servers, one after the other, for forty minutes. But all these servers are healthy. One small network box in front of them is dead, and its alarm is number one hundred and eighty-seven.
+
+- **Claim:** Many alarms at the same time often have one cause. Group them, and count how often your groups are wrong.
+- **Picture:** max-office. Fits as it is: it is night, and he works with a laptop. The large monitor beside him stays blank.
+- **Signs:** "One incident" and "300 alarms"
+- **Behind the scene:** A long row of dominoes that all lie down, in exact steps. Each one is an alarm with the name of a server. Far at the back stands the first piece, with the name network box rack-7. Red: this first piece, small and far away. Cure: The same row, but now one frame holds all the pieces together, with the words: one incident. The first piece stands large at the front, in green, with its name.
+- **Comparison:** A water pipe breaks in a house with many flats. Each flat calls the caretaker: no water. The caretaker does not visit each flat. He asks: which pipe goes to all of you?
+- **Example through the film:** The file alarms.csv with three hundred lines of one night. Each rule of the script reads it again, and the hidden and split alarms are counted each time.
+- **Promise:** In this video, you group three hundred alarms with a small Python script, and you count its mistakes.
+- **Weak point:** The alarms are example data that we make, so the good result is partly built in. The film must say this and use a second night. The Google SRE book warns about rules that need a list of dependencies, because the list gets old. Neighbours: d61 also has many alarms with one cause (34 alarms, a phone call), so the picture must stay different.
+
+### Unusual or normal? (d71)
+
+On a normal Monday, Adam has a hundred online orders at noon. Today he has fourteen. Since seven in the morning, the pay button does nothing on most phones. The alarm rings only when no order comes for one hour. But people with a laptop still sent two or three in each hour, so the alarm said nothing.
+
+- **Claim:** Normal is different for each hour of the week. So compare an hour with the same hour of the last weeks.
+- **Picture:** cu6-shop. Fits as it is: he reads his phone. The drawers with small parts are what he sells online too.
+- **Signs:** "100 orders at noon" and "14, and no alarm"
+- **Behind the scene:** A water gauge in a harbour, straight from the front, with exact marks. A pale blue curve shows the usual water: high at noon, low at night. One fixed line is painted at the bottom. The water of today stands far below the curve, but over the painted line. Red: the empty space between the curve and the water. Cure: The painted line is gone. A green band goes up and down with the usual water. The water of today is under the band, and a green bell hangs there.
+- **Comparison:** A baker knows how many rolls a normal Saturday needs, and how many a normal Tuesday. Forty rolls at ten are good on Tuesday and strange on Saturday.
+- **Example through the film:** The file orders.csv with twelve weeks of Nailbox. Eight weeks teach what is normal, and four weeks test it. The Monday of the fault is in the last one.
+- **Promise:** In this video, you calculate what is normal for each hour, and you see where this method fails.
+- **Weak point:** The orders are example data, so the shape is cleaner than in real life. A test in the browser before the release can also find a dead button; the film says it in "simpler". Adam also stands in d20, where his orders were gone too, so the sentences must sound different.
+
+### An AI assistant for the night alarm (d70)
+
+Bookshop saves no orders, and the AI assistant of Sam sounds sure: the database has too few connections. So Sam permits more connections and starts the database again. The shop works for some minutes, and then it stops again. A report script takes one connection after the other and gives none back. The assistant did not open the log of this script, and it did not say so.
+
+- **Claim:** Let the assistant read and show its lines. Let a program say what it did not read, and let a person decide.
+- **Picture:** sam-office. Fits as it is: it is late evening, and he works with a laptop. The two monitors stay blank.
+- **Signs:** "The real cause" and "Only half the cause"
+- **Behind the scene:** A dark store room, straight from the front, with three shelves: shop.log, database.log, report.log. The light of a torch shows the first two. The third shelf is in the dark, and there a tap is open and water runs out. Red: the open tap. Cure: The same room. The third shelf has a green label: not read yet. The light goes to it, and the tap is closed.
+- **Comparison:** In a rally car, one person reads the map and says each turn with its reason. The other one looks at the road and holds the wheel.
+- **Example through the film:** The evening with three logs. The model reads two of them, the program shows the third, and the count of the connections names the report script.
+- **Promise:** In this video, you build an assistant that only reads, shows its lines, and leaves the decision to you.
+- **Weak point:** The behaviour of the model is not stable, and a different model can open all logs. The voice says what our run did, and how many runs there were. An engineer who knows Postgres looks at pg_stat_activity at once, so Sam must be new to this database. The text about rights stays short, because d66 has it.
 
 ## Platform engineering
 

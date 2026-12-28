@@ -1,0 +1,50 @@
+# Elasticsearch for practice, with a very small disk of 320 MB.
+# NEVER USE THIS AT WORK: it has no password, and the disk is a piece of
+# memory. When the Pod goes away, all logs go away.
+apiVersion: v1
+kind: Namespace
+metadata: {name: logging}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: elasticsearch, namespace: logging}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: elasticsearch}}
+  template:
+    metadata: {labels: {app: elasticsearch}}
+    spec:
+      containers:
+        - name: elasticsearch
+          image: elasticsearch:9.5.5
+          env:
+            - {name: discovery.type, value: single-node}
+            - {name: node.name, value: store}
+            - {name: xpack.security.enabled, value: "false"}
+            - {name: xpack.ml.enabled, value: "false"}
+            - {name: ingest.geoip.downloader.enabled, value: "false"}
+            - {name: ES_JAVA_OPTS, value: -Xms512m -Xmx512m}
+            # Look at the disk and at the age more often. For practice only.
+            - {name: cluster.info.update.interval, value: 10s}
+            - {name: indices.lifecycle.poll_interval, value: 10s}
+          ports: [{containerPort: 9200}]
+          readinessProbe:
+            httpGet: {path: /, port: 9200}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 200m, memory: 1Gi}
+            limits: {memory: 1700Mi}
+          volumeMounts:
+            - {name: data, mountPath: /usr/share/elasticsearch/data}
+      volumes:
+        - name: data
+          emptyDir: {medium: Memory, sizeLimit: 320Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: elasticsearch, namespace: logging}
+spec:
+  type: NodePort
+  selector: {app: elasticsearch}
+  ports: [{port: 9200, nodePort: 30920}]

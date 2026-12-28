@@ -1,0 +1,79 @@
+/* Steps 15 to 18: Sam writes the Service, the shop calls the name, the night again on purpose, one wrong letter. All lines of the terminals: redo/brief/runs/d41/film.log, without the lines of the other Services and without some columns. */
+(function () {
+  var k = KIT, S = k.S, t = k.work, part = k.part, L = k.when, KP = t.KP, tx = k.tx, mo = k.mo, C = k.C, NAVY = k.NAVY, OKC = '#3F8F5F', BADC = '#B4553F', CIP = '10.96.192.174', TEAL = '#2E8B8B';
+  var lines = function (X, W) { return function (y, q, o, bad) { return t.cmd(X + 12, y, W - 24, q, Object.assign({ now: [] }, o), bad); }; };
+
+  S[15] = function () {
+    k.dir = 'bookshop-shop';
+    var s = '', go = {}, F = k.SVC(), W = 1088, ln = lines(96, W), at = [[1, '@file'], [2, '@kind'], [2, '@name'], [2, '@name'], [3, '@selector'], [3, '@selector'], [3, '@label'], [3, '@ports'], [3, '@ports'], [3, '@ports']], nw = [0, '2@kind', 0, '2@name', 0, 0, '3@label', 0, '3@ports', '3@ports'];
+    s += t.ide(96, 104, 480, 440, 'prices-service.yaml', { on: 1, off: 4, now: ['1@file'], wait: 0 }) + F.map(function (q, i) { return t.src(108, 176 + i * 36, 456, i + 1, q, { on: at[i][0], off: 4, now: nw[i] ? [nw[i]] : [], wait: at[i][1] }); }).join('');
+    // what the file makes: a sign with a name, a question and two ports
+    s += part(k.svHole(640, 176, 544, 296) + tx(912, 334, 'The Service', 26, 'middle', 600, '#5B6B85'), KP({ on: 1, off: '2@kind', now: [], wait: '@service' })) + part('<rect class="hl" x="633" y="169" width="558" height="98" rx="22"/><g class="own"><rect x="640" y="176" width="544" height="84" rx="16" fill="#E3F1F0" stroke="' + TEAL + '" stroke-width="3"/></g>' + k.known('service', 688, 218, 56) + tx(728, 208, 'Service', 21, 'start', 600, '#3F6466'), KP({ on: 2, off: 4, now: ['2@kind'], wait: '@kind' })) + part(mo(728, 244, 'prices', 38, 'start', 750), KP({ on: 2, off: 4, now: [], wait: '@name' }));
+    s += k.duoI('find', 640, 280, 544, 'app: prices', 'It asks for this label', { on: 3, off: 4, now: ['3@selector'], wait: '@selector' }) + k.duoI('network', 640, 392, 544, '80 and 8000', 'The Service, and the app in the Pod', { on: 3, off: 4, now: ['3@ports'], wait: '@ports' });
+    // the terminal
+    s += t.term(96, 104, W, 216, 'Terminal of Sam', { on: 4, now: ['4@sends'], wait: 0 }) + t.typ('t15a', 108, 176, W - 24, '$ kubectl apply -f prices-service.yaml', { on: 4, off: 6, now: ['4@kubectl'], wait: 0 }, 250, 45) + ln(209, 'service/prices created', { on: 5, off: 6, wait: 0 });
+    s += ln(242, '$ kubectl get service prices', { on: 5, off: 6, now: ['5@kubectl'], wait: '@kubectl' }) + ln(272, 'NAME     TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE', { on: 5, off: 6, wait: '@service' }) + ln(301, 'prices   ClusterIP   ' + k.GRN(CIP) + '   &lt;none&gt;        80/TCP    1s', { on: 5, off: 6, now: ['5@fixed'], wait: '@service' });
+    s += t.typ('t15b', 108, 176, W - 24, '$ kubectl get endpointslices', { on: 6, now: ['6@kubectl'], wait: 0 }, 250, 45) + ln(214, 'NAME           ADDRESSTYPE   PORTS   ENDPOINTS               AGE', { on: 6, wait: '@list' }) + ln(248, 'prices-55xcf   IPv4          8000    ' + k.GRN('10.244.3.6,10.244.3.2') + '   1s', { on: 6, now: ['6@two'], wait: '@list' });
+    // the picture below: the sign, its list, the Pods
+    var Y = 352; s += k.svSign(96, Y + 40, 340, 'prices', { on: 4, now: ['4@sends'], wait: '@apply' }, { last: 'ip', ip: [CIP, { on: 5, now: ['5@address'], wait: '@fixed' }], sel: ['app: prices', { on: 4, wait: '@apply' }] });
+    s += k.slice('e15', 470, Y + 64, 330, [{ ip: '10.244.3.6' }, { ip: '10.244.3.2' }], { on: 6, now: ['6@list'], wait: '@list' }, { slots: 2 }) + part(k.svPod('w15a', 938, Y, 'prices', { w: 246, ch: 44, ip: '10.244.3.6' }) + k.svPod('w15b', 938, Y + 152, 'prices', { w: 246, ch: 44, ip: '10.244.3.2' }), KP({ on: 4, now: ['6@pods'], wait: '@apply' }));
+    s += t.ar('M806,' + (Y + 138) + ' C870,' + (Y + 138) + ' 860,' + (Y + 108) + ' 914,' + (Y + 108), [926, Y + 108], { on: 6, now: [], wait: '@those' }, OKC, { w: 3.4 }) + t.ar('M806,' + (Y + 184) + ' C870,' + (Y + 184) + ' 860,' + (Y + 260) + ' 914,' + (Y + 260), [926, Y + 260], { on: 6, now: [], wait: '@those+200' }, OKC, { w: 3.4 });
+    [0, 1, 2, 3, 4, 5, 6].forEach(function (n) { go[n] = function (mv) { k.svPodTo('w15a', false, 'R'); k.svPodTo('w15b', false, 'R'); k.sliceTo('e15', false, 'RR'); }; });
+    return k.typed({ s: s, dy: 0, go: go }, 6);
+  };
+
+  S[16] = function () {
+    k.dir = 'bookshop-shop';
+    var s = '', go = {}, A = k.ENV('http://10.244.1.3:8000'), Bn = k.ENV('http://prices'), ln = lines(96, 700), IW = 640, Y = 398, sr = function (i, q, o, kind) { return t.src(108, 176 + i * 38, IW - 24, 23 + i, q, o, kind); };
+    s += t.ide(96, 104, IW, 226, 'bookshop.yaml', { on: 0, now: ['1@file'] }) + sr(0, A[0], { on: 0, now: [] }) + sr(1, A[1], { on: 0, now: [] }) + sr(2, A[2], { on: 0, now: ['2@setting'] }) + sr(3, A[3], { on: 0, off: '2@takes', now: ['1@address'] }) + sr(3, Bn[3], { on: 2, now: ['2@name'], wait: '@writes' });
+    s += k.duo(760, 104, 424, 'Out: http://10.244.1.3:8000', 'The address of one Pod', { on: 1, now: ['1@old'], wait: '@old' }, C.RED) + k.duo(760, 218, 424, 'In: http://prices', 'The name of the Service', { on: 2, now: ['2@name'], wait: '@writes' }, C.OK);
+    s += t.term(96, 352, 700, 244, 'Terminal of Sam', { on: 3, now: ['3@sends'], wait: 0 }) + ln(424, '$ kubectl apply -f bookshop.yaml', { on: 3, now: ['3@sends'], wait: 200 }) + ln(457, 'deployment.apps/bookshop configured', { on: 3, wait: '@too' }) + ln(498, '$ kubectl exec deployment/bookshop \\', { on: 4, now: ['4@opens'], wait: 0 }) + ln(531, '    -- python book.py', { on: 4, now: ['4@opens'], wait: 150 }) + ln(568, k.GRN('Cookbook: 22 euros'), { on: 5, now: ['5@twenty'], wait: '@twenty' });
+    // the three copies of the shop change one after the other
+    s += part('<rect class="hl" x="813" y="345" width="378" height="258" rx="22"/><rect class="sheet" x="820" y="352" width="364" height="244" rx="15"/>' + tx(842, 388, 'Three copies of the shop', 23, 'start', 650), KP({ on: 3, off: 5, now: ['3@copies'], wait: '@template' }));
+    [0, 1, 2].forEach(function (i) { var y = 406 + i * 62, row = function (id, a, c, bg) { return '<g id="' + id + '" class="own"><rect x="838" y="' + y + '" width="328" height="52" rx="11" fill="' + bg + '" stroke="' + c + '" stroke-width="1.800"/>' + k.known('pod', 866, y + 26, 32) + mo(894, y + 34, a, 21, 'start', 700) + '</g>'; }; s += part(row('r16o' + i, 'to 10.244.1.3', '#C98F80', '#F7E7E2') + row('r16n' + i, 'to prices', OKC, '#E3F1EA'), KP({ on: 3, off: 5, now: [], wait: '@template' })); });
+    // the price is back
+    s += part('<rect class="hl" x="813" y="345" width="378" height="258" rx="22"/><rect class="sheet" x="820" y="352" width="364" height="244" rx="15"/>' + k.cover(846, 382, 126, 164) + tx(996, 420, 'Cookbook', 24, 'start', 650) + tx(996, 484, '22', 60, 'start', 750, '#2F7D55') + tx(996, 524, 'euros', 30, 'start', 700, '#2F7D55'), KP({ on: 5, now: ['5@back'], wait: '@twenty' }));
+    [0, 1, 2, 3, 4, 5].forEach(function (n) { go[n] = function (mv) { [0, 1, 2].forEach(function (i) { if (mv && n === 3) { var u = L(3, '@all', 0) + i * 450; k.fly('r16o' + i, mv, [[0, [0, 0], 1], [u, [0, 0], 1], [u + 160, [0, 0], 0]]); k.fly('r16n' + i, mv, [[0, [0, 0], 0], [u + 160, [0, 0], 0], [u + 360, [0, 0], 1]]); } else { k.see('r16o' + i, n < 3); k.see('r16n' + i, n > 2); } }); }; });
+    return { s: s, dy: 22, go: go };
+  };
+
+  S[17] = function () {
+    k.dir = 'bookshop-shop';
+    var s = '', go = {}, W = 752, ln = lines(96, W), Y = 404;
+    s += t.who('Sam', 236, 300, 2, { on: 0, off: 2, now: ['1@sam'] }) + k.duo(420, 150, 764, 'Last week', 'The page showed 22 euros too', { on: 1, off: 2, now: ['1@week'], wait: '@last' }, C.GR, 0, { on: 1, off: 2, wait: '@price' }) + k.duo(420, 264, 764, 'So the test is: new Pods', 'Does the price stay when both addresses change?', { on: 1, off: 2, now: ['1@night'], wait: '@night' }, NAVY, 0, { on: 1, off: 2, wait: '@purpose' });
+    s += t.term(96, 104, W, 276, 'Terminal of Sam', { on: 2, now: [], wait: 0 }) + t.typ('t17', 108, 174, W - 24, '$ kubectl delete pod -l app=prices', { on: 2, now: ['2@kubectl'], wait: 0 }, 250, 45) + ln(206, 'pod "prices-7b58554d9f-4wgmk" deleted from default namespace', { on: 3, wait: 0 }) + ln(237, 'pod "prices-7b58554d9f-55t25" deleted from default namespace', { on: 3, wait: 0 });
+    s += ln(278, '$ kubectl exec deployment/bookshop \\', { on: 5, now: ['5@opens'], wait: 0 }) + ln(309, '    -- python book.py', { on: 5, now: ['5@opens'], wait: 120 }) + ln(346, k.GRN('Cookbook: 22 euros'), { on: 5, now: ['5@twenty'], wait: '@twenty' });
+    s += k.slice('e17', 872, 104, 312, [{ ip: '10.244.3.6', slot: 0 }, { ip: '10.244.3.2', slot: 1 }, { ip: '10.244.3.9', slot: 0 }, { ip: '10.244.1.7', slot: 1 }], { on: 2, now: ['3@list', '4@list'], wait: 0 }, { slots: 2 });
+    s += part('<rect class="sheet" x="872" y="280" width="312" height="100" rx="14"/><circle cx="922" cy="330" r="24" fill="#fff" stroke="' + NAVY + '" stroke-width="3.600"/><path d="M922,315 V330 l10,7" fill="none" stroke="' + NAVY + '" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/>' + tx(962, 340, 'About', 24) + tx(1164, 344, 's', 32, 'end', 700), KP({ on: 3, now: ['4@seconds'], wait: 0 })) + k.roll('r17', 1138, 345, [0, 1, 2], 46, { on: 3, wait: 0 });
+    // the Service and its Pods
+    var P = function (id, x, ip) { return k.svPod(id, x, Y + 34, 'prices', { w: 250, ch: 74, ip: ip }); };
+    s += k.svSign(96, Y + 45, 380, 'prices', { on: 0, now: ['6@name'] }, { z: 38, ip: [CIP, { on: 0 }] }) + part([660, 934].map(function (x) { return k.svHole(x, Y + 34, 250, k.svPodH({ ch: 74, ip: 1 })); }).join(''), KP({ on: 2, now: [], wait: 0 })) + part(P('w17a', 660, '10.244.3.6') + P('w17b', 934, '10.244.3.2') + P('w17c', 660, '10.244.3.9') + P('w17d', 934, '10.244.1.7'), KP({ on: 0, now: ['2@pods', '4@pods', '6@pods'] }));
+    s += t.ar('M482,' + (Y + 110) + ' H636', [648, Y + 110], { on: 4, now: [], wait: '@addresses' }, OKC, { w: 3.6 });
+    s += part(tx(286, Y + 214, 'The same name', 25, 'middle', 650, '#2F7D55'), KP({ on: 6, now: [], wait: '@name' })) + part(tx(922, Y + 234, 'New Pods, new addresses', 25, 'middle', 650), KP({ on: 6, now: [], wait: '@new' }));
+    [0, 1, 2, 3, 4, 5, 6].forEach(function (n) { go[n] = function (mv) { var u, old = n < 2 ? 'R' : n < 3 ? 'N' : '.', nw = n < 4 ? '.' : 'R';
+      if (mv && n === 2) { u = L(2, '@kubectl', 0) + 700; k.svPodTo('w17a', mv, 'R', [[u, 'N']]); k.svPodTo('w17b', mv, 'R', [[u + 200, 'N']]); } else if (mv && n === 3) { u = L(3, '@marks', 0) + 900; k.svPodTo('w17a', mv, 'N', [[u, '.']]); k.svPodTo('w17b', mv, 'N', [[u + 250, '.']]); } else { k.svPodTo('w17a', false, old); k.svPodTo('w17b', false, old); }
+      if (mv && n === 4) { u = L(4, '@two', 0); k.svPodTo('w17c', mv, '.', [[u - 200, 'N'], [L(4, '@ready', 0) - 200, 'R']]); k.svPodTo('w17d', mv, '.', [[u + 150, 'N'], [L(4, '@ready', 0) + 100, 'R']]); } else { k.svPodTo('w17c', false, nw); k.svPodTo('w17d', false, nw); }
+      if (mv && n === 3) k.sliceTo('e17', mv, 'RR..', [[L(3, '@marks', 0), 'NN..']]); else if (mv && n === 4) { u = L(4, '@list', 0); k.sliceTo('e17', mv, 'NN..', [[u - 500, '....'], [u, '..RR']]); } else k.sliceTo('e17', false, n < 3 ? 'RR..' : n < 4 ? 'NN..' : '..RR');
+      if (mv && n === 4) k.rollTo('r17', 3, mv, 0, [[L(4, '@about', 0), 1], [L(4, '@two', 0) + 200, 2]]); else k.rollTo('r17', 3, false, n < 4 ? 0 : 2); }; });
+    return k.typed({ s: s, dy: 0, go: go }, 6);
+  };
+
+  S[18] = function () {
+    k.dir = 'bookshop-shop';
+    var s = '', go = {}, TX = 512, TW = 672, ln = lines(TX, TW), y = function (i) { return 172 + i * 31; }, Y = 446, sr = function (i, q, o) { return t.src(108, 176 + i * 38, 368, 6 + i, q, o); };
+    s += t.ide(96, 104, 392, 146, 'prices-service.yaml', { on: 0, now: [] }) + sr(0, k.SVC()[5], { on: 0, now: [] }) + sr(1, k.SVC()[6], { on: 0, off: '1@price', now: ['1@selector'] }) + sr(1, k.SVC({ app: 'price' })[6], { on: 1, off: '7@corrects', now: ['1@price', '5@label'], wait: '@price' }) + sr(1, k.SVC()[6], { on: 7, now: ['7@letter'], wait: '@corrects' });
+    s += t.term(TX, 104, TW, 320, 'Terminal of Sam', { on: 2, now: [], wait: 0 }) + part('<rect class="hl" x="505" y="97" width="686" height="334" rx="24"/><rect class="sheet" x="512" y="104" width="672" height="320" rx="16"/>' + tx(544, 164, 'The label of the Pods', 24) + mo(544, 236, 'app: prices', 62, 'start', 750), KP({ on: 0, off: 2, now: ['1@letter'] })) + part(tx(544, 318, 'The question of the Service', 24) + mo(544, 390, 'app: price', 62, 'start', 750) + '<rect class="own" x="920" y="344" width="36" height="56" rx="7" fill="none" stroke="#B4553F" stroke-width="3" stroke-dasharray="7 6"/>', KP({ on: 1, off: 2, now: [], wait: '@price' }));
+    s += ln(y(0), '$ kubectl apply -f prices-service.yaml', { on: 2, now: ['2@accepts'], wait: 0 }) + ln(y(1), 'service/prices configured', { on: 2, off: 7, now: ['2@accepts'], wait: '@accepts' }) + ln(y(1), 'service/prices configured', { on: 7, wait: '@corrects' }) + ln(y(2) + 4, '$ kubectl exec deployment/bookshop \\', { on: 4, off: 7, now: ['4@shop'], wait: 0 }) + ln(y(3) + 4, '    -- python book.py', { on: 4, off: 7, now: ['4@shop'], wait: 100 }) + ln(y(4) + 4, k.RED('Cookbook: no price'), { on: 4, off: 7, now: ['4@no'], wait: '@no' }, 1);
+    s += ln(y(5) + 8, '$ kubectl get endpointslices', { on: 5, off: 7, now: ['5@list'], wait: 0 }) + ln(y(6) + 8, 'NAME           PORTS     ENDPOINTS', { on: 5, off: 7, wait: '@list' }) + ln(y(7) + 8, 'prices-55xcf   ' + k.RED('&lt;unset&gt;   &lt;unset&gt;'), { on: 5, off: 7, now: ['5@empty'], wait: '@list' }, 1);
+    s += ln(y(2) + 4, '$ kubectl get endpointslices', { on: 7, now: [], wait: '@addresses' }) + ln(y(3) + 4, 'NAME           PORTS   ENDPOINTS', { on: 7, wait: '@addresses' }) + ln(y(4) + 4, 'prices-55xcf   8000    ' + k.GRN('10.244.1.7,10.244.3.9'), { on: 7, now: ['7@addresses'], wait: '@addresses' });
+    // the sign looks good
+    s += k.svSign(96, 268, 392, 'prices', { on: 0, now: ['3@service'] }, { ip: [CIP, { on: 0, now: ['3@address'] }] }) + k.duo(96, 268 + 144 + 34, 392, 'It asks for: app: price', 'No Pod has this label', { on: 5, off: '7@corrects', now: ['5@label'], wait: '@no' }, C.RED) + k.duo(96, 446, 392, 'It asks for: app: prices', 'Both Pods have this label', { on: 7, now: [], wait: '@corrects' }, C.OK);
+    s += t.ok(456, 296, { on: 3, off: 4, now: [], wait: '@looks' });
+    s += k.slice('e18', TX, Y, 300, [{ ip: '10.244.1.7' }, { ip: '10.244.3.9' }], { on: 5, now: ['5@list', '6@list'], wait: '@list' }, { slots: 2 }) + part(tx(TX + 150, Y + 106, 'Empty', 28, 'middle', 700, '#8E3A26'), KP({ on: 5, off: '7@two', now: [], wait: '@empty' }));
+    s += part(k.svPod('w18a', 936, Y, 'prices', { w: 248, ch: 0, label: 'app: prices' }) + k.svPod('w18b', 936, Y + 104, 'prices', { w: 248, ch: 0, label: 'app: prices' }), KP({ on: 0, now: ['5@pod'] }));
+    s += k.one(96, 554, 392, 'endpoints', 'First: the list', { on: 6, now: ['6@list'], wait: '@list' }, { h: 40, z: 22 }) + k.one(96, 606, 392, 'network', 'Then: the network', { on: 6, now: ['6@network'], wait: '@network' }, { h: 40, z: 22 });
+    s += t.ar('M818,' + (Y + 74) + ' C870,' + (Y + 74) + ' 870,' + (Y + 42) + ' 912,' + (Y + 42), [924, Y + 42], { on: 7, now: [], wait: '@two' }, OKC, { w: 3.4 }) + t.ar('M818,' + (Y + 120) + ' C870,' + (Y + 120) + ' 870,' + (Y + 146) + ' 912,' + (Y + 146), [924, Y + 146], { on: 7, now: [], wait: '@two' }, OKC, { w: 3.4 });
+    [0, 1, 2, 3, 4, 5, 6, 7].forEach(function (n) { go[n] = function (mv) { k.svPodTo('w18a', false, 'R'); k.svPodTo('w18b', false, 'R'); if (mv && n === 7) k.sliceTo('e18', mv, '..', [[L(7, '@two', 0) + 100, 'R.'], [L(7, '@two', 0) + 400, 'RR']]); else k.sliceTo('e18', false, n < 7 ? '..' : 'RR'); }; });
+    return { s: s, dy: 0, go: go };
+  };
+})();
