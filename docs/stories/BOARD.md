@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 67: words 51, scenes 33, check 10.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 51, scenes 33, check 14.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -17,16 +17,16 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d07 Scripts that you can trust | ready | ready | in work |  |
 | **Version control with Git** | | | | |
 | d08 How Git keeps your work | ready | ready | ready |  |
-| d09 Branches and a safe push | ready | ready | in work |  |
+| d09 Branches and a safe push | ready | ready | ready |  |
 | **Networking and the cloud** | | | | |
-| d10 Names, addresses and ports | ready | ready |  |  |
-| d11 HTTPS and the server in front | ready | ready | in work | 1 to run later (notes) |
+| d10 Names, addresses and ports | ready | ready | in work |  |
+| d11 HTTPS and the server in front | ready | ready | ready | 1 to run later (notes) |
 | d12 A small network in the cloud | ready | ready |  |  |
 | d13 An AWS account with no stored key | ready | ready |  | 6 to run later (notes) |
 | d14 A server with no open door | ready | in work |  | 5 to run later (notes) |
 | **Python scripts for automation** | | | | |
 | d15 A script that tells the truth | ready | ready | ready | 1 to run later (notes) |
-| d16 Read an API to its last page | ready | ready |  | 1 to run later (notes) |
+| d16 Read an API to its last page | ready | ready | in work | 1 to run later (notes) |
 | **Docker** | | | | |
 | d17 Your first container | ready | ready | ready |  |
 | d18 Images, layers and versions | ready | ready | in work |  |
@@ -47,12 +47,12 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | **Terraform** | | | | |
 | d31 Your first Terraform | ready | ready | ready | 2 to run later (notes) |
 | d32 Terraform: names, not numbers | ready | ready | ready |  |
-| d33 The state: the memory of Terraform | ready | ready |  |  |
-| d34 One module for test and production | ready | ready |  |  |
+| d33 The state: the memory of Terraform | ready | ready | in work |  |
+| d34 One module for test and production | ready | ready | in work |  |
 | d35 Terraform on a real cloud | ready | in work |  | 5 to run later (notes) |
 | **Ansible** | | | | |
-| d36 Ansible: one instruction for all servers | ready | ready | in work |  |
-| d37 Ansible roles: which value wins? | ready | ready | in work | 1 to run later (notes) |
+| d36 Ansible: one instruction for all servers | ready | ready | ready |  |
+| d37 Ansible roles: which value wins? | ready | ready | ready | 1 to run later (notes) |
 | **Kubernetes** | | | | |
 | d38 Why Kubernetes | approved | approved | done | film and voice are made |
 | d39 Your first Pod | ready | ready |  |  |
@@ -63,6 +63,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d44 One door for all apps |  |  |  |  |
 | d45 Helm and Kustomize |  |  |  |  |
 | d46 Find the fault in Kubernetes |  |  |  |  |
+| d78 Update a cluster that is in use |  |  |  |  |
 | **GitOps with Argo CD** | | | | |
 | d47 GitOps with Argo CD |  |  |  |  |
 | d48 From test to production with GitOps |  |  |  |  |
@@ -85,12 +86,30 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | **Dynatrace** | | | | |
 | d61 Dynatrace: one problem, one cause | ready | in work |  | 4 to run later (notes) |
 | d62 DQL: ask the right question | ready |  |  | 6 to run later (notes) |
+| **Run a live system** | | | | |
+| d76 Release to a few customers first |  |  |  |  |
+| d75 Change a database with no pause |  |  |  |  |
+| d77 Load tests before the big day |  |  |  |  |
+| d74 Backup, and the way back |  |  |  |  |
+| d73 The first 30 minutes of an incident |  |  |  |  |
+| **The cloud in daily work** | | | | |
+| d81 Rights in the cloud |  |  |  |  |
+| d79 A database that the cloud runs |  |  |  |  |
+| d80 Functions and queues |  |  |  |  |
+| d82 Machines that come and go |  |  |  |  |
+| d83 Many accounts, one set of rules |  |  |  |  |
 | **DevSecOps** | | | | |
+| d84 Find the hole before the release |  |  |  |  |
 | d63 The software supply chain | in work |  |  |  |
 | d64 Secrets, access and policies |  |  |  |  |
 | **AI in DevOps** | | | | |
 | d65 Check what an AI assistant writes | ready | ready |  | 1 to run later (notes) |
 | d66 AI agents with tools | ready | in work |  | 1 to run later (notes) |
+| d72 Run an AI app |  |  |  |  |
+| **AIOps** | | | | |
+| d69 300 alarms, one incident |  |  |  |  |
+| d71 Unusual or normal? |  |  |  |  |
+| d70 An AI assistant for the night alarm |  |  |  |  |
 | **Platform engineering** | | | | |
 | d67 Golden paths and the cost of each team |  |  |  |  |
 | d68 Your own final project |  |  |  |  |

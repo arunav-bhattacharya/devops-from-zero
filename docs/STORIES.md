@@ -2,7 +2,7 @@
 
 One film for each lesson. The film of "Why Kubernetes" is made and approved. Each opening has a finished picture, so no new picture and no Higgsfield credits are necessary.
 
-The complete plans: `docs/stories/g1.json` to `g6.json`. The first plan: `docs/stories/plan.tsv`. The six files are newer and win.
+The complete plans: `docs/stories/g1.json` to `g8.json`. The first plan: `docs/stories/plan.tsv`. These files are newer and win.
 
 ## Start here
 
@@ -835,6 +835,10 @@ In her break, Paula reads the weekly report of the ticket shop: three errors in 
 - **Promise:** In this video, you see how data come in, how a query grows, and how it stops a release.
 - **Weak point:** The film needs an account, and the operator on this Mac is a test that can fail. Without the trial, steps 6, 7, 16 and 17 show files and drawings, with no real output.
 
+## Run a live system
+
+## The cloud in daily work
+
 ## DevSecOps
 
 ### The software supply chain (d63)
@@ -890,6 +894,8 @@ Monday morning, Jack finds the secret key of his cloud in a public comment. No p
 - **Example through the film:** The text of the stranger comes two times, first in the issue and then as a note in the cluster. The first time the agent holds a key, the second time it holds only a read right.
 - **Promise:** In this video, you see how an agent uses tools, and which three rights are dangerous together.
 - **Weak point:** A good model often refuses such a simple order, so the voice says: it can follow it. The first job still needs the key of the model. It must stay in the host, out of the environment of the tools. An issue from a stranger can start a workflow with secrets. A pull request from a fork normally does not get them. Some ready-made actions start only for people with write rights. So the workflow of Jack must permit strangers, and the recording must confirm this.
+
+## AIOps
 
 ## Platform engineering
 

@@ -23,7 +23,7 @@ for t in C["tracks"]:
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 67: words {n[0]}, scenes {n[1]}, check {n[2]}.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of {sum(len(t["lessons"]) for t in C["tracks"]) - 1}: words {n[0]}, scenes {n[1]}, check {n[2]}.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|

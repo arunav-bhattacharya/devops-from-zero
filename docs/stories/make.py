@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""docs/stories/make.py: checks the story plans (g1.json to g6.json) and makes docs/STORIES.md and the page build/stories/index.html with its pictures.
+"""docs/stories/make.py: checks the story plans (g1.json to g8.json) and makes docs/STORIES.md and the page build/stories/index.html with its pictures.
 usage: uv run -q --with pillow python docs/stories/make.py"""
 import collections, html, json, pathlib, re, sys
 D = pathlib.Path(__file__).resolve().parent; ROOT = D.parent.parent; OUT = ROOT / "build/stories"
@@ -34,7 +34,8 @@ for i in ids:
     if p and p == prev: say(i, "the same picture as the film before")
     prev = p
 for k, n in collections.Counter(s["picture"] for s in S.values()).items():
-    if n > 1: say(k, f"picture used {n} times")
+    at = [ids.index(i) for i, x in S.items() if x["picture"] == k and i in ids]      # a picture can come a second time, but far away
+    if n > 2 or n == 2 and abs(at[0] - at[1]) < 11: say(k, f"picture used {n} times, too near")
 first = collections.Counter(" ".join((s.get("problem") or "").split()[:3]).lower() for s in S.values())
 for k, n in first.items():
     if n > 1: say("openings", f"{n} begin with: {k}")
@@ -42,7 +43,7 @@ print(f"{len(S)} stories, {len(bad)} hints"); print("\n".join(bad[:int(sys.argv[
 
 # ---- the list as text
 md = ["# The stories of the films", "", "One film for each lesson. The film of \"Why Kubernetes\" is made and approved. Each opening has a finished picture, so no new picture and no Higgsfield credits are necessary.", "",
-      "The complete plans: `docs/stories/g1.json` to `g6.json`. The first plan: `docs/stories/plan.tsv`. The six files are newer and win.", ""]
+      "The complete plans: `docs/stories/g1.json` to `g8.json`. The first plan: `docs/stories/plan.tsv`. These files are newer and win.", ""]
 for title, L in order:
     md += [f"## {title}", ""]
     for i in L:

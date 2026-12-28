@@ -14,7 +14,7 @@ for l in (T / "docs/stories/BOARD.md").read_text().split("\n"):
     if i != "d38":
         for k, s in zip(cnt, st): cnt[k] += s == "ready"
     run += [(title, k) for k, s in zip(("script and page", "film scenes", "fresh check"), st) if s == "in work"]
-W, S, C = cnt.values(); n = 67
+W, S, C = cnt.values(); n = sum(len(L) for _, L in G) - 1      # the approved sample is not in the numbers
 MARK = {"ready": '<svg viewBox="0 0 20 20" width="20" height="20" role="img" aria-label="ready"><circle cx="10" cy="10" r="9" fill="var(--good)"/><path d="M5.600 10.300l3 3 5.800-6.200" fill="none" stroke="var(--paper)" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>',
         "in work": '<svg viewBox="0 0 20 20" width="20" height="20" role="img" aria-label="in work"><circle cx="10" cy="10" r="8" fill="none" stroke="var(--work)" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="var(--work)"/></svg>',
         "": '<svg viewBox="0 0 20 20" width="20" height="20" role="img" aria-label="not started"><circle cx="10" cy="10" r="2.500" fill="var(--hair2)"/></svg>'}
@@ -29,7 +29,7 @@ page = f"""<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DevOps from Zero: tracker</title>
-<meta name="claude:search" content="A progress tracker for the rework of a DevOps course. It shows how many of 67 lessons have their words, their film scenes and their fresh check, what is in work, what waits for a decision, and a diary. A status board with ticks for each lesson, dark ink on warm paper.">
+<meta name="claude:search" content="A progress tracker for the rework of a DevOps course. It shows how many of {n} lessons have their words, their film scenes and their fresh check, what is in work, what waits for a decision, and a diary. A status board with ticks for each lesson, dark ink on warm paper.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Mali:wght@700&display=swap">
 <style>
 :root{{color-scheme:light dark;--paper:light-dark(#FDFCF9,#0F1420);--ink:light-dark(#17233F,#EFEBE2);--ink2:light-dark(#2B3654,#D5D3CE);--muted:light-dark(#5B6478,#9AA3B6);--sheet:light-dark(#F6F3EE,#182033);--hair2:light-dark(#A9AFBB,#5A6478);--good:light-dark(#187045,#5CC98B);--work:light-dark(#2F6FD8,#78A8FF);--track:light-dark(#E6E3DB,#2A344A);--accent:light-dark(#FFE08A,#4A3A0C)}}
