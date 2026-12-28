@@ -1,0 +1,31 @@
+name: city-power
+
+services:
+  web:
+    image: nginx:1.28
+    working_dir: /srv/city-power
+    volumes:
+      - .:/srv/city-power
+      - ./conf:/etc/nginx/conf.d:ro
+    ports:
+      - "127.0.0.1:20110:443"
+      - "127.0.0.1:20111:80"
+
+  app-one:
+    image: python:3.13-slim
+    command: python3 app.py 1
+    working_dir: /srv/city-power
+    volumes:
+      - .:/srv/city-power:ro
+    network_mode: "service:web"
+    init: true
+
+  app-two:
+    image: python:3.13-slim
+    command: python3 app.py 2
+    working_dir: /srv/city-power
+    volumes:
+      - .:/srv/city-power:ro
+    network_mode: "service:web"
+    init: true
+    profiles: ["two"]

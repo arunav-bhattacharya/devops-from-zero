@@ -1,0 +1,21 @@
+curl -I https://pay.citypower.example
+
+openssl s_client -connect pay.citypower.example:443 \
+    </dev/null 2>/dev/null | openssl x509 -noout -enddate
+
+openssl x509 -in certs/pay.crt -noout -enddate
+
+nginx -s reload
+
+./check-door.sh pay.citypower.example:443
+
+echo $?
+
+python3 app.py 2
+
+nginx -t
+
+curl https://pay.citypower.example/bill
+
+openssl s_client -connect your-site.example:443 \
+    </dev/null 2>/dev/null | openssl x509 -noout -enddate

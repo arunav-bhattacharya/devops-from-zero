@@ -1,0 +1,159 @@
+== step 2: the same page
+laptop $ curl -I https://pay.citypower.example
+curl: (60) SSL certificate problem: certificate has expired
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the webpage mentioned above.
+[exit 60]
+
+== step 7: the certificate
+laptop $ openssl s_client -connect pay.citypower.example:443 </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates -ext subjectAltName
+subject=CN=pay.citypower.example
+issuer=CN=Example Authority
+notBefore=Sep  2 00:00:00 2026 GMT
+notAfter=Nov 30 23:59:59 2026 GMT
+X509v3 Subject Alternative Name: 
+    DNS:pay.citypower.example
+[exit 0]
+
+== step 9: the date at the door
+laptop $ openssl s_client -connect pay.citypower.example:443 </dev/null 2>/dev/null | openssl x509 -noout -enddate
+notAfter=Nov 30 23:59:59 2026 GMT
+[exit 0]
+
+== step 10: the date on the disk
+server $ openssl x509 -in certs/pay.crt -noout -enddate
+notAfter=Jan 29 23:59:59 2027 GMT
+[exit 0]
+
+== step 12: reload
+server $ nginx -s reload
+2026/12/28 06:06:00 [notice] 53#53: signal process started
+[exit 0]
+
+laptop $ openssl s_client -connect pay.citypower.example:443 </dev/null 2>/dev/null | openssl x509 -noout -enddate
+notAfter=Jan 29 23:59:59 2027 GMT
+[exit 0]
+
+laptop $ curl -I https://pay.citypower.example
+HTTP/1.1 200 OK
+Server: nginx/1.28.3
+Date: Mon, 28 Dec 2026 06:06:02 GMT
+Content-Type: text/plain
+Content-Length: 34
+Connection: keep-alive
+
+[exit 0]
+
+laptop $ curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 1)
+[exit 0]
+
+== step 13: renew.sh
+#!/bin/sh
+# renew.sh: a timer starts this script before the certificate ends.
+set -e
+./certs.sh new
+nginx -s reload
+new file: certs/pay.crt
+2026/12/28 06:06:02 [notice] 84#84: signal process started
+== step 14: the check
+laptop $ ./check-door.sh pay.citypower.example:443; echo $?
+notAfter=Jan 29 23:59:59 2027 GMT
+Certificate will not expire
+0
+[exit 0]
+
+new file: certs/pay.crt
+2026/12/28 06:06:05 [notice] 110#110: signal process started
+(a certificate that ended on 13 December)
+laptop $ ./check-door.sh pay.citypower.example:443; echo $?
+notAfter=Dec 13 23:59:59 2026 GMT
+Certificate will expire
+1
+[exit 0]
+
+new file: certs/pay.crt
+2026/12/28 06:06:07 [notice] 142#142: signal process started
+(a certificate that ends on 7 January, in 10 days)
+laptop $ ./check-door.sh pay.citypower.example:443; echo $?
+notAfter=Jan  7 23:59:59 2027 GMT
+Certificate will expire
+1
+[exit 0]
+
+new file: certs/pay.crt
+2026/12/28 06:06:09 [notice] 172#172: signal process started
+== step 16: one copy, and it stops
+laptop $ curl -I https://pay.citypower.example
+HTTP/1.1 502 Bad Gateway
+Server: nginx/1.28.3
+Date: Mon, 28 Dec 2026 06:06:11 GMT
+Content-Type: text/html
+Content-Length: 157
+Connection: keep-alive
+
+[exit 0]
+
+== step 17: two copies
+copy 2 listens on port 8002
+server $ nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+[exit 0]
+
+server $ nginx -s reload
+2026/12/28 06:06:14 [notice] 196#196: signal process started
+[exit 0]
+
+laptop $ curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 1)
+[exit 0]
+
+laptop $ curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+[exit 0]
+
+laptop $ curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 1)
+[exit 0]
+
+laptop $ curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+[exit 0]
+
+== step 19: copy one stops
+laptop $ curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+[exit 0]
+
+laptop $ curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+[exit 0]
+
+laptop $ curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+[exit 0]
+
+laptop $ curl -s -o /dev/null -w "%{http_code} %{time_total}\n" https://pay.citypower.example/bill
+200 0.012372
+[exit 0]
+
+laptop $ curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+[exit 0]
+
+laptop $ curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+[exit 0]
+
+laptop $ curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 1)
+[exit 0]
+
+laptop $ curl https://pay.citypower.example/bill
+Bill for November: 64.20 (copy 2)
+[exit 0]
+

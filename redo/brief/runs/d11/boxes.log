@@ -1,0 +1,179 @@
+== Make the server of City Power, with its fault
+$ docker compose run --rm web ./certs.sh old
+$ docker compose up -d
+$ docker compose exec web ./certs.sh new
+$ curl -K laptop.curl -I https://pay.citypower.example
+new file: certs/pay.crt
+new file: certs/pay.crt
+
+curl: (60) SSL certificate problem: certificate has expired
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the web page mentioned above.
+[exit 60]
+
+== Read a request on its way
+$ python3 listen.py &
+$ curl -m 2 http://127.0.0.1:20112/bill
+$ python3 listen.py &
+$ curl -m 2 https://pay.citypower.example/bill \
+$     --connect-to pay.citypower.example:443:127.0.0.1:20112
+port 20112 is open for one minute
+
+b'GET /bill HTTP/1.1\r\nHost: 127.0.0.1:20112\r\nUser-Agent: curl/8.7.1\r\nAccept: */*\r\n\r\n'
+
+curl: (52) Empty reply from server
+port 20112 is open for one minute
+
+b"\x16\x03\x01\x01F\x01\x00\x01B\x03\x03&\\.\x9c\\\x1d\xd8\x1e\x87\xdb\x05idD[;\xb9H\xf7\x1c\x10#\xc8\x1b\xb3\xcct\xb2\x1e\xfb\xd68 \xf26$\x0e\xe9W\xdc\x7f(\xe3\xdbA\xac\xb3\x86?\x93\xba\x18\x15\x9e\x97,i\xb1\xd9\x16\x16\x1c\x0fi\xd5\x00b\x13\x03\x13\x02\x13\x01\xcc\xa9\xcc\xa8\xcc\xaa\xc00\xc0,\xc0(\xc0$\xc0\x14\xc0\n\x00\x9f\x00k\x009\xff\x85\x00\xc4\x00\x88\x00\x81\x00\x9d\x00=\x005\x00\xc0\x00\x84\xc0/\xc0+\xc0'\xc0#\xc0\x13\xc0\t\x00\x9e\x00g\x003\x00\xbe\x00E\x00\x9c\x00<\x00/\x00\xba\x00A\xc0\x11\xc0\x07\x00\x05\x00\x04\xc0\x12\xc0\x08\x00\x16\x00\n\x00\xff\x01\x00\x00\x97\x00+\x00\t\x08\x03\x04\x03\x03\x03\x02\x03\x01\x003\x00&\x00$\x00\x1d\x00 \x04RJ\xf24\xc8\xc0\xea\xa6\x8f\xaaq\x13U!\x93A\x7f\xb1\x12\xf5\xffw(Aa\x8b\xc2\xf9\x9cIH\x00\x00\x00\x1a\x00\x18\x00\x00\x15pay.citypower.example\x00\x0b\x00\x02\x01\x00\x00\n\x00\n\x00\x08\x00\x1d\x00\x17\x00\x18\x00\x19\x00\r\x00\x18\x00\x16\x08\x06\x06\x01\x06\x03\x08\x05\x05"
+
+curl: (35) Recv failure: Connection reset by peer
+[exit 35]
+
+== Find the two dates
+$ openssl s_client -connect 127.0.0.1:20110 \
+$     -servername pay.citypower.example </dev/null 2>/dev/null \
+$     | openssl x509 -noout -enddate
+$ openssl x509 -in certs/pay.crt -noout -enddate
+notAfter=Dec 27 23:59:59 2026 GMT
+notAfter=Feb 26 23:59:59 2027 GMT
+[exit 0]
+
+== Load the certificate, and repair the renewal
+$ ./check-door.sh 127.0.0.1:20110; echo $?
+$ echo 'nginx -s reload' >> renew.sh
+$ docker compose exec web ./renew.sh; sleep 1
+$ ./check-door.sh 127.0.0.1:20110; echo $?
+$ curl -K laptop.curl -I https://pay.citypower.example
+notAfter=Dec 27 23:59:59 2026 GMT
+Certificate will expire
+1
+new file: certs/pay.crt
+2026/12/28 06:12:34 [notice] 63#63: signal process started
+notAfter=Feb 26 23:59:59 2027 GMT
+Certificate will not expire
+0
+
+HTTP/1.1 200 OK
+Server: nginx/1.28.3
+Date: Mon, 28 Dec 2026 06:12:35 GMT
+Content-Type: text/plain
+Content-Length: 34
+Connection: keep-alive
+
+[exit 0]
+
+== Get a 502, and find its reason
+$ docker compose stop app-one
+$ curl -K laptop.curl -I https://pay.citypower.example
+$ docker compose logs web --tail 2
+$ docker compose start app-one; sleep 1
+$ curl -K laptop.curl https://pay.citypower.example/bill
+
+HTTP/1.1 502 Bad Gateway
+Server: nginx/1.28.3
+Date: Mon, 28 Dec 2026 06:12:36 GMT
+Content-Type: text/html
+Content-Length: 157
+Connection: keep-alive
+
+web-1  | 2026/12/28 06:12:36 [error] 66#66: *7 connect() failed (111: Connection refused) while connecting to upstream, client: 172.26.0.1, server: pay.citypower.example, request: "HEAD / HTTP/1.1", upstream: "http://127.0.0.1:8001/", host: "pay.citypower.example"
+web-1  | 172.26.0.1 - - [28/Dec/2026:06:12:36 +0000] "HEAD / HTTP/1.1" 502 0 "-" "curl/8.7.1" "-"
+
+Bill for November: 64.20 (copy 1)
+[exit 0]
+
+== Stop a copy, and lose no request
+$ docker compose up -d app-two
+$ cp steps/two-copies.conf conf/pay.conf
+$ docker compose exec web nginx -t
+$ docker compose exec web nginx -s reload; sleep 1
+$ for i in 1 2 3 4; do \
+$     curl -K laptop.curl https://pay.citypower.example/bill; done
+$ docker compose stop app-one
+$ for i in 1 2 3 4; do \
+$     curl -K laptop.curl https://pay.citypower.example/bill; done
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/28 06:12:45 [notice] 82#82: signal process started
+
+Bill for November: 64.20 (copy 1)
+
+Bill for November: 64.20 (copy 2)
+
+Bill for November: 64.20 (copy 1)
+
+Bill for November: 64.20 (copy 2)
+
+Bill for November: 64.20 (copy 2)
+
+Bill for November: 64.20 (copy 2)
+
+Bill for November: 64.20 (copy 2)
+
+Bill for November: 64.20 (copy 2)
+[exit 0]
+
+== Read the date of a real site
+$ openssl s_client -connect letsencrypt.org:443 \
+$     -servername letsencrypt.org </dev/null 2>/dev/null \
+$     | openssl x509 -noout -issuer -enddate
+issuer=C=US, O=Let's Encrypt, CN=YE1
+notAfter=Mar  7 18:53:15 2027 GMT
+[exit 0]
+
+== task 1
+$ cp certs/pay.key good.key && openssl genrsa -out certs/pay.key 2048
+[exit 0]
+
+== task 2
+$ docker compose exec web nginx -s reload; echo $?
+$ sleep 1
+$ curl -sS -m 5 -K laptop.curl https://pay.citypower.example/bill; echo "curl exit $?"
+2026/12/28 06:12:51 [emerg] 100#100: SSL_CTX_use_PrivateKey("/srv/city-power/certs/pay.key") failed (SSL: error:05800074:x509 certificate routines::key values mismatch)
+nginx: [emerg] SSL_CTX_use_PrivateKey("/srv/city-power/certs/pay.key") failed (SSL: error:05800074:x509 certificate routines::key values mismatch)
+1
+Bill for November: 64.20 (copy 2)
+curl exit 0
+[exit 0]
+
+== task 3
+$ docker restart dfz-d11-web-1
+$ sleep 3
+$ curl -sS -m 5 -K laptop.curl https://pay.citypower.example/bill; echo "curl exit $?"
+$ docker compose logs web --tail 3
+$ docker compose ps -a --format '{{.Service}} {{.State}}'
+dfz-d11-web-1
+curl: (7) Failed to connect to 127.0.0.1 port 20110 after 3 ms: Couldn't connect to server
+curl exit 7
+web-1  | /docker-entrypoint.sh: Configuration complete; ready for start up
+web-1  | 2026/12/28 06:12:54 [emerg] 1#1: SSL_CTX_use_PrivateKey("/srv/city-power/certs/pay.key") failed (SSL: error:05800074:x509 certificate routines::key values mismatch)
+web-1  | nginx: [emerg] SSL_CTX_use_PrivateKey("/srv/city-power/certs/pay.key") failed (SSL: error:05800074:x509 certificate routines::key values mismatch)
+app-one exited
+app-two running
+web exited
+[exit 0]
+
+== task 4
+$ mv good.key certs/pay.key
+$ docker compose --profile two up -d --force-recreate
+$ sleep 2
+$ curl -sS -m 5 -K laptop.curl https://pay.citypower.example/bill; echo "curl exit $?"
+Bill for November: 64.20 (copy 1)
+curl exit 0
+[exit 0]
+
+== the drill, on the server
+$ docker compose exec web sh -c 'nginx -t && nginx -s reload'
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/28 06:13:05 [notice] 39#39: signal process started
+[exit 0]
+
+== the end
+$ docker compose --profile two down
+$ git -C . status --short 2>/dev/null | head -3
+[exit 0]
+

@@ -1,0 +1,144 @@
+new file: certs/pay.crt
+== the request and the reply
+$ curl -sv -K laptop.curl https://pay.citypower.example/bill 2>&1 | grep -E '^[<>]|Bill|SSL|TLS|subject|issuer|expire'
+* (304) (OUT), TLS handshake, Client hello (1):
+* (304) (IN), TLS handshake, Server hello (2):
+* (304) (IN), TLS handshake, Unknown (8):
+* (304) (IN), TLS handshake, Certificate (11):
+* (304) (IN), TLS handshake, CERT verify (15):
+* (304) (IN), TLS handshake, Finished (20):
+* (304) (OUT), TLS handshake, Finished (20):
+* SSL connection using TLSv1.3 / AEAD-CHACHA20-POLY1305-SHA256 / [blank] / UNDEF
+*  subject: CN=pay.citypower.example
+*  expire date: Feb 26 23:59:59 2027 GMT
+*  subjectAltName: host "pay.citypower.example" matched cert's "pay.citypower.example"
+*  issuer: CN=Example Authority
+*  SSL certificate verify ok.
+> GET /bill HTTP/1.1
+> Host: pay.citypower.example
+> User-Agent: curl/8.7.1
+> Accept: */*
+> 
+< HTTP/1.1 200 OK
+< Server: nginx/1.28.3
+< Date: Mon, 28 Dec 2026 05:53:07 GMT
+< Content-Type: text/plain
+< Content-Length: 34
+< Connection: keep-alive
+< 
+Bill for November: 64.20 (copy 1)
+[exit 0]
+
+== three refusals
+$ curl -sS --connect-to pay.citypower.example:443:127.0.0.1:20110 https://pay.citypower.example
+curl: (60) SSL certificate problem: unable to get local issuer certificate
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the web page mentioned above.
+[exit 60]
+
+$ curl -sS -K laptop.curl --connect-to shop.citypower.example:443:127.0.0.1:20110 https://shop.citypower.example
+curl: (60) SSL: no alternative certificate subject name matches target host name 'shop.citypower.example'
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the web page mentioned above.
+[exit 60]
+
+new file: certs/pay.crt
+2026/12/28 05:53:07 [notice] 47#47: signal process started
+$ curl -sS -K laptop.curl https://pay.citypower.example
+curl: (60) SSL certificate problem: certificate has expired
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the web page mentioned above.
+[exit 60]
+
+== the redirect
+$ curl -sSI -K laptop.curl http://pay.citypower.example/bill | grep -E 'HTTP|Location'
+HTTP/1.1 301 Moved Permanently
+Location: https://pay.citypower.example/bill
+[exit 0]
+
+== bytes on the way
+$ (python3 listen.py &) ; sleep 1; curl -s -m 2 http://127.0.0.1:20112/bill; sleep 1
+b'GET /bill HTTP/1.1\r\nHost: 127.0.0.1:20112\r\nUser-Agent: curl/8.7.1\r\nAccept: */*\r\n\r\n'
+[exit 0]
+
+$ (python3 listen.py &) ; sleep 1; curl -s -m 2 --connect-to pay.citypower.example:443:127.0.0.1:20112 https://pay.citypower.example/bill; sleep 1
+b"\x16\x03\x01\x01F\x01\x00\x01B\x03\x03\xdbU]\x1c\xeb\xb0\x009\xa8\x9b\x9a N!\xacb,{w\x17\x07P\x0cA\xf5\x1f\xfd\xd0'[k\x04 \x1b\x88@+\x0c)\xba\xb6EG\xf2\x7f\x94}:G]F\x8d)P&.\xcc<\x04Z\x99\xfb\xdb;\xc9\x00b\x13\x03\x13\x02\x13\x01\xcc\xa9\xcc\xa8\xcc\xaa\xc00\xc0,\xc0(\xc0$\xc0\x14\xc0\n\x00\x9f\x00k\x009\xff\x85\x00\xc4\x00\x88\x00\x81\x00\x9d\x00=\x005\x00\xc0\x00\x84\xc0/\xc0+\xc0'\xc0#\xc0\x13\xc0\t\x00\x9e\x00g\x003\x00\xbe\x00E\x00\x9c\x00<\x00/\x00\xba\x00A\xc0\x11\xc0\x07\x00\x05\x00\x04\xc0\x12\xc0\x08\x00\x16\x00\n\x00\xff\x01\x00\x00\x97\x00+\x00\t\x08\x03\x04\x03\x03\x03\x02\x03\x01\x003\x00&\x00$\x00\x1d\x00 R\x03\x16\xacI\xe7\xf1\xfbj\x9diD\xf7n\x0e\x8f\x1fq\x12\xa2\xe4\xa0\x9c\x05\xfc-L\x0c\xd4]\xd5\x06\x00\x00\x00\x1a\x00\x18\x00\x00\x15pay.citypower.example\x00\x0b\x00\x02\x01\x00\x00\n\x00\n\x00\x08\x00\x1d\x00\x17\x00\x18\x00\x19\x00\r\x00\x18\x00\x16\x08\x06\x06\x01\x06\x03\x08\x05\x05"
+[exit 0]
+
+new file: certs/pay.crt
+2026/12/28 05:53:12 [notice] 80#80: signal process started
+== a request during a reload (3 runs)
+2026/12/28 05:53:14 [notice] 98#98: signal process started
+Bill for November: 64.20 (copy 1)
+200 5.020385
+2026/12/28 05:53:19 [notice] 115#115: signal process started
+Bill for November: 64.20 (copy 1)
+200 5.017362
+2026/12/28 05:53:24 [notice] 133#133: signal process started
+Bill for November: 64.20 (copy 1)
+200 5.015973
+== the key does not fit
+$ docker compose exec -T web nginx -t
+2026/12/28 05:53:28 [emerg] 151#151: SSL_CTX_use_PrivateKey("/srv/city-power/certs/pay.key") failed (SSL: error:05800074:x509 certificate routines::key values mismatch)
+nginx: [emerg] SSL_CTX_use_PrivateKey("/srv/city-power/certs/pay.key") failed (SSL: error:05800074:x509 certificate routines::key values mismatch)
+nginx: configuration file /etc/nginx/nginx.conf test failed
+[exit 1]
+
+$ docker compose exec -T web nginx -s reload
+2026/12/28 05:53:29 [emerg] 157#157: SSL_CTX_use_PrivateKey("/srv/city-power/certs/pay.key") failed (SSL: error:05800074:x509 certificate routines::key values mismatch)
+nginx: [emerg] SSL_CTX_use_PrivateKey("/srv/city-power/certs/pay.key") failed (SSL: error:05800074:x509 certificate routines::key values mismatch)
+[exit 1]
+
+$ curl -s -K laptop.curl -o /dev/null -w '%{http_code}\n' https://pay.citypower.example
+200
+[exit 0]
+
+== a restart instead of a reload, during a request
+2026/12/28 05:53:30 [notice] 163#163: signal process started
+curl: (52) Empty reply from server
+000 1.139903
+== two copies without zone, 5 times 6 requests
+2026/12/28 05:53:32 [notice] 32#32: signal process started
+1 1 1 1 1 1 
+1 1 1 1 1 1 
+2 1 2 1 2 1 
+2 1 2 1 2 1 
+2 1 2 1 2 1 
+workers: 13 processes, 12 processors
+== with zone
+2026/12/28 05:53:35 [notice] 64#64: signal process started
+1 2 1 2 1 2 
+1 2 1 2 1 2 
+1 2 1 2 1 2 
+1 2 1 2 1 2 
+1 2 1 2 1 2 
+== copy dies during a request (3 runs each)
+Bill for November: 64.20 (copy 2)
+GET 200 6.132036
+Bill for November: 64.20 (copy 2)
+GET 200 6.126443
+Bill for November: 64.20 (copy 2)
+GET 200 6.130282
+POST 502 1.155106
+POST 502 1.113019
+POST 502 1.117766
+2026/12/28 05:54:03 [error] 159#159: *132 upstream prematurely closed connection while reading response header from upstream, client: 172.24.0.1, server: pay.citypower.example, request: "POST /slow HTTP/1.1", upstream: "http://127.0.0.1:8001/slow", host: "pay.citypower.example"
+2026/12/28 05:54:03 [warn] 159#159: *132 upstream server temporarily disabled while reading response header from upstream, client: 172.24.0.1, server: pay.citypower.example, request: "POST /slow HTTP/1.1", upstream: "http://127.0.0.1:8001/slow", host: "pay.citypower.example"
+172.24.0.1 - - [28/Dec/2026:05:54:03 +0000] "POST /slow HTTP/1.1" 502 157 "-" "curl/8.7.1" "-"
+2026/12/28 05:54:05 [error] 177#177: *134 upstream prematurely closed connection while reading response header from upstream, client: 172.24.0.1, server: pay.citypower.example, request: "POST /slow HTTP/1.1", upstream: "http://127.0.0.1:8001/slow", host: "pay.citypower.example"
+2026/12/28 05:54:05 [warn] 177#177: *134 upstream server temporarily disabled while reading response header from upstream, client: 172.24.0.1, server: pay.citypower.example, request: "POST /slow HTTP/1.1", upstream: "http://127.0.0.1:8001/slow", host: "pay.citypower.example"
+172.24.0.1 - - [28/Dec/2026:05:54:05 +0000] "POST /slow HTTP/1.1" 502 157 "-" "curl/8.7.1" "-"
+== both copies are down
+$ curl -s -K laptop.curl -o /dev/null -w '%{http_code}\n' https://pay.citypower.example
+502
+[exit 0]
+
