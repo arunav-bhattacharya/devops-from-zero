@@ -45,13 +45,13 @@ step("Why must a machine stop?",
      more={5: 0.4})
 
 step("A copy does not move",
-     "Two machines side by side, worker and worker2, a copy “order app” on worker. At “carry” a dashed way from one to the other gets a grey line through it. At “stops” the copy on worker goes dark and is gone. Above both a sheet of the Deployment: “wanted: 2”, and a counter “there: 1”, at “counts only one”. At “new Pod” a new container comes on worker2, with another name, still pale. At “ten seconds” a ring around it fills from 0 to 10 s, and then it is green. At “six minutes” a second bar comes below: “test: 10 s” short, “at noon: 6 min” long.",
+     "Two machines side by side, worker and worker2, a copy “order app” on worker. At “carry” a dashed way from one to the other gets a grey line through it. At “stops” the copy on worker goes dark and is gone. Above both a sheet of the Deployment: “wanted: 2”, and a counter “there: 1”, at “counts only one”. At “new Pod” a new container comes on worker2, with another name, still pale. At “ten seconds” a ring around it fills from 0 to 10 s, and then it is green. At “six minutes” a second bar comes below: “In the test: 10 seconds” short, “At noon: 6 minutes” long.",
      "How do you empty a machine? You cannot carry a program that runs to another computer.",
      "Its memory and its open requests live only here. So Kubernetes does it in a different way.",
      "The old Pod stops. The plan of the app, its Deployment, wants two copies and counts only one.",
      "So it orders a new Pod, and this one starts on a different machine.",
      "The new one needs time, because the order app must first read the menus of all cafés.",
-     "In our test, this takes ten seconds. At noon, it was six minutes: the app had to be loaded first.",
+     "Our test needs ten seconds. At noon, it was six minutes: the machine had to download the app.",
      more={3: 0.5, 6: 0.4})
 
 step("The painters come to the hotel",
@@ -138,7 +138,7 @@ step("Noon again, with a counter",
      "Two terminals side by side. Left: python3 guests.py 60, and its line of points grows, one sign for each second. Right: typed: kubectl drain tabletop-worker --ignore-daemonsets, with its two lines “evicting pod default/orders-...”. Below, the big picture, small: at “same moment” both copies on worker go dark together, red; two new ones on worker2 are pale. In the left terminal the points become X, red, until the new copies are ready. At the last sentence the last line of the counter (notes: “noon”) with a red mark on the lost orders.",
      "Now Nina plays noon again. First, she needs guests, and somebody who counts.",
      "Her small program sends five orders each second for one minute. This makes three hundred orders.",
-     "It prints one sign for each second: a point is good, and an X means that an order was lost.",
+     "It prints one sign for each second: a point is good, an X means that at least one was lost.",
      "In a second window, she drains worker. Two evictions go out together, and both get a yes.",
      "Now the X comes, again and again, until the first new copy is ready.",
      "In @NOONSEC@ seconds, @NOONLOST@ of the three hundred orders are lost.",
@@ -154,12 +154,12 @@ step("What is a spread rule?",
      "Max skew one says: the difference between two machines is one copy at most.",
      "Two copies here and none there: the difference is two. This is too much. One and one: it is zero.",
      "Schedule anyway: if it does not work, start the copy at any place. This is better than no copy.",
-     "The last lines say what to count: the copies of the order app, all of the same version.",
+     "The last lines say what to count: the new copies of the order app. The old ones will leave soon.",
      more={6: 0.7, 7: 0.4})
 
 step("The rule works only at the start",
      "The big picture. Terminal: kubectl apply -f orders-spread.yaml, then kubectl get pods -o wide (notes: “spread”): one on worker, one on worker2, green. At “empties worker” the rope, the copy goes, a new one comes on worker2, the rope goes away: two copies on worker2, sand. At “says nothing” the sheet of the rule stays pale. At “kubectl rollout restart” the terminal shows this command, and the copies are replaced one after the other: one on each machine again, green.",
-     "She sends the file. The form of the copies is new, so the Deployment starts two new ones.",
+     "She sends the file. The plan of the copies changed, so the Deployment starts two new ones.",
      "One starts on worker, and one on worker two. The rule works.",
      "Then she empties worker one more time, and opens it again. Now both stand on worker two.",
      "The rule says nothing about it. The scheduler reads it only when a copy starts.",
@@ -185,7 +185,7 @@ step("How many may leave now?",
      "Now one copy leaves. One is ready, and one must stay. So nobody may leave.",
      "After ten seconds, the new copy is ready. There are two again, and one may leave.",
      "Ready comes from the readiness check: the kubelet asks each copy if it can take orders.",
-     "Without this check, a copy counts as ready when it only starts, and the calculation is wrong.",
+     "Without this check, a copy counts as ready as soon as it starts, and the calculation is wrong.",
      more={2: 0.4, 4: 0.6, 5: 0.4})
 
 step("The cluster says no",
@@ -196,7 +196,7 @@ step("The cluster says no",
      "The line begins with the word error, but nothing broke. It says: will retry after five seconds.",
      "So drain waits, and asks again and again.",
      "Then the new copy on worker is ready. Now the answer is yes, and the second copy leaves too.",
-     "After @RULESEC@ seconds, the machine is empty.",
+     "After @RULESEC@ seconds, the machine is empty. Most of this time, drain waited for the new copy.",
      more={3: 0.6, 5: 0.5})
 
 step("Not one lost order",
@@ -205,7 +205,7 @@ step("Not one lost order",
      "Three hundred orders, and zero are lost.",
      "One more thing helps here. The copy gets the order to stop, but it does not end at once.",
      "The news that it leaves must first go to each machine. Until then, orders still come to it.",
-     "So the order app answers for five more seconds, and then it ends. It did so at noon too.",
+     "So the app answers for five more seconds, then it ends. So at noon, not all ten seconds were bad.",
      "Nina tried it three times without this time. In one test, @LEAVE0@ orders were lost.",
      more={2: 0.4, 5: 0.4})
 
@@ -214,7 +214,7 @@ step("Drain waits with no end",
      "Now a trap. A colleague says: two are better than one, so write that two must stay.",
      "Calculate it. Two are ready, and two must stay. So nobody may leave, now and also in one hour.",
      "Each eviction gets a no. Drain asks every five seconds, and by itself, it never gives up.",
-     "So Nina always adds a time limit: timeout sixty seconds.",
+     "So Nina always adds a time limit, timeout sixty: the good drain needed only @RULESEC@ seconds.",
      "After one minute, drain stops with an error. Now she knows it, and she can look for the reason.",
      "The guests saw nothing, because both copies are still there. But the machine is still closed.",
      "She opens it again with uncordon.",
@@ -231,12 +231,12 @@ step("One copy more than the rule",
      more={2: 0.4, 4: 0.4})
 
 step("A machine that dies does not ask",
-     "The big picture, one copy on worker2 and one on worker3. At “loses its power” worker3 goes dark at once, with its copy, red; the sheet of the rule stays there with no letter. At “half” orders come: some go to worker2 and get an answer, some go to the dark machine and are lost. A line of time grows below: 0 “power off”, then the time of the last lost order (notes: “dead machine”), then “new copy”. At “list” the line to worker3 goes away, and all orders go to worker2, green.",
+     "Two machines of a separate test, “machine 1” and “machine 2”, with one copy on each. At “loses its power” machine 2 goes dark at once, with its copy, red; the sheet of the rule stays there with no letter. At “half” orders come: some go to machine 1 and get an answer, some go to the dark machine and are lost. A line of time grows below: 0 “power off”, then the time of the last lost order (notes: “dead machine”), then “new copy”. At “list” the line to machine 2 goes away, and all orders go to machine 1, green.",
      "The rule has a limit. It answers requests, and a machine that loses its power sends no request.",
-     "Nina tries it with one copy on each machine. She switches one off, and its copy is gone at once.",
+     "In a test of its own, each machine has one copy. Nina switches one off, and its copy is gone.",
      "The other copy stands on its own machine, and it works.",
      "But for @DEADSEC@ seconds, about half of the orders are lost.",
-     "In this time, the cluster only sees that the machine is silent, and still sends orders to it.",
+     "The cluster only sees a silent machine. A short silence can end, so it still sends it orders.",
      "Then it takes the lost copy off its list, and all orders go to the copy that lives.",
      "A new copy comes about five minutes later, because until then, the machine can come back.",
      "So the budget helps with planned work. For a machine that dies, the spread helps.",
@@ -261,7 +261,7 @@ step("What is version skew?",
      "Thirty-three is too old, and thirty-eight is newer, so both are not allowed.",
      "The control plane itself goes up one minor version at a time.",
      "Why no jump? Each version can take old things away, and Kubernetes supports only the single step.",
-     "So the machines do not hurry. Nina can take them one after the other, over some days.",
+     "Three versions are about one year. So the machines do not hurry, and Nina can take some days.",
      more={3: 0.4, 6: 0.5})
 
 step("What is an API version?",
@@ -297,7 +297,7 @@ step("Find it before the update",
 
 step("The new machine takes over",
      "Two terminals: the counter at the left. At the right kubectl uncordon tabletop-worker3, then kubectl drain tabletop-worker --ignore-daemonsets --timeout=120s, then kubectl delete node tabletop-worker (notes: “full job”). The big picture: the rope goes away from worker3; the rope comes in front of worker; its copy goes dark, a new one starts on worker3 and turns green; the second copy on worker2 stays green all the time. At “list” the machine worker leaves the picture.",
-     "Now the full job. Nina does not repair the old machine. She replaces it with the new one.",
+     "Now the full job. Nina does not update the old machine itself. She replaces it with the new one.",
      "Many clouds do it in the same way, because a new machine has nothing left from before.",
      "The guests order again, five times each second. She opens worker three with uncordon.",
      "Then she drains worker, with a time limit. Its copy leaves, and a new one starts on worker three.",
@@ -355,7 +355,7 @@ STORY = {
         "A guest takes the bags and stays the same guest. A Pod does not move: it ends, and a new one starts on a different machine. Step 6 says this.",
         "Tabletop, the three hundred cafés and the six minutes are examples. In the test, the order app needs ten seconds to start, and this is a pause in its code.",
         "kind cannot update a machine in place. So the film replaces an old machine with a new one, and step 28 says it. The new control plane is there from the start.",
-        "The live cluster and the test cluster have the same names for their machines, so that the pictures stay the same. The lines of step 2 come from the test of step 13.",
+        "The live cluster and the test cluster have the same names for their machines, so that the pictures stay the same. The lines of step 2 come from the test of step 13. Step 22 is a test of its own: it ran after the job of step 28, with two machines.",
         "Each terminal line comes from a real run (redo/brief/runs/d78). The numbers of lost orders and the seconds change a little from run to run. The film shows one run.",
         "The old form policy/v1beta1 went away with Kubernetes 1.25, long before the versions of this film. So the cluster of the story refuses the file before and after its update. The way to find such a file is the same for each version.",
         "The step from an old to a new machine is the work of one evening here. A real cluster has many machines and many apps, and each app needs its own rule."],
@@ -412,6 +412,12 @@ kubectl drain tabletop-worker \
 kubectl delete node tabletop-worker
 
 kubectl get pods -A -o wide
+
+kubectl drain tabletop-worker2 --ignore-daemonsets
+
+kubectl drain tabletop-worker --ignore-daemonsets --timeout=60s
+
+kubectl drain tabletop-worker --ignore-daemonsets
 """
 if __name__ == "__main__":
     from d78_values import VOICE

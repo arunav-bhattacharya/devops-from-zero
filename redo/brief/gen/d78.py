@@ -2,7 +2,7 @@
 
 Each number comes from a run on a Mac with 12 cores (Docker Desktop, kind with Kubernetes 1.37.0 and 1.36.4).
 The scripts and the logs: brief/runs/d78/. The film: videos/story/d78. The text obeys ASD-STE100. The page has the work at the desk."""
-import json, pathlib, sys
+import json, pathlib, sys, textwrap
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "brief/gen"))
 from d78_fig import F4
@@ -92,20 +92,24 @@ S3 = """Count the lost orders first. Then you know if your cure works.
 @@NOON@@
 ```
 
-In this run, @@NOONLOST@@ of 300 orders were lost, all in @@NOONSEC@@ seconds. We ran this test four times, and the number went from @@NOONMIN@@ to @@NOONMAX@@.
+In this run, @@NOONLOST@@ of 300 orders were lost, all in @@NOONSEC@@ seconds. The first and the last bad second also have some good orders, so it is less than 6 times 5. We ran this test four times, and the number went from @@NOONMIN@@ to @@NOONMAX@@.
+
+Why six seconds, when a copy needs ten to start? The old copies still answered for five seconds after the order to stop. The next part says why.
 
 Both evictions went out at once, because `drain` does not wait between two Pods. It does not know that they belong to one app.
 
 The first cure is a rule for the scheduler:
 
 ```yaml orders-spread.yaml:@@SPREADLINES@@
-""" + LINES("orders-spread.yaml", AT("orders-spread.yaml", "topologySpread"), AT("orders-spread.yaml", "matchLabelKeys")) + """
+""" + textwrap.dedent(LINES("orders-spread.yaml", AT("orders-spread.yaml", "topologySpread"), AT("orders-spread.yaml", "matchLabelKeys"))) + """
 ```
+
+In the file, these lines stand under `spec` of the Pod, six spaces more to the right.
 
 | Line | Meaning |
 |---|---|
 | `topologyKey` | Spread over the machines. Each machine has a label with its host name. With `topology.kubernetes.io/zone`, you spread over the zones of a cloud |
-| `maxSkew: 1` | The largest difference between two machines |
+| `maxSkew: 1` | The largest difference between two machines. 1 is the smallest value: three copies on two machines can never be equal |
 | `whenUnsatisfiable` | `ScheduleAnyway`: start the copy also at a bad place. `DoNotSchedule`: let it wait |
 | `matchLabelKeys` | Count only copies of the same version. The label `pod-template-hash` is different for each version |
 
@@ -166,6 +170,8 @@ S5 = """Look at one number before each update: `ALLOWED DISRUPTIONS`. Zero means
 
 Without `--timeout`, the command goes on with no end. In the help text of kubectl, zero means no limit, and zero is the normal value.
 
+How long must the limit be? Measure a good `drain`, and take some times more. Ours needed 22 seconds, so 60 are enough here. A new machine must often load the image first, so the last part takes 120. For a machine with many apps, begin with ten minutes, and correct it after the first update. A limit that is too short stops a good `drain` too.
+
 After the error, the machine is still closed. No order was lost, but there is less room. Open it again, or correct the rule and start `drain` one more time.
 
 | Copies | The rule | May leave | `drain` |
@@ -174,7 +180,8 @@ After the error, the machine is still closed. No order was lost, but there is le
 | 3 | `minAvailable: 2` | 1 | Works |
 | 2 | `minAvailable: 2` | 0 | Waits with no end |
 | 1 | `minAvailable: 1` | 0 | Waits with no end |
-| any number | `maxUnavailable: 1` | 1 | Works |
+| 2 or more | `maxUnavailable: 1` | 1 | Works |
+| 1 | `maxUnavailable: 1` | 1 | Works, with a break |
 
 `maxUnavailable: 1` says the same from the other side: one copy may be away. It also fits when somebody changes the number of copies later, so the documentation recommends it. We used `minAvailable`, because you can check it with one minus.
 
@@ -190,7 +197,7 @@ The rule answers only evictions. So it does not help each time:
 
 We switched one of two machines off, with one copy on each. The other copy worked all the time. But in the first @@DEADSEC@@ seconds, @@DEADLOST@@ of the orders were lost, because the cluster still sent them to the dead machine. The new copy was ready after @@DEADNEW@@ seconds, so after about six minutes.
 
-Kubernetes waits like this on purpose: about 50 seconds until it calls a silent machine lost, and then five minutes until it orders new copies. A short break in the network must not start hundreds of Pods again."""
+Kubernetes waits like this on purpose: 50 seconds after the last sign of a machine, it calls the machine lost. The last sign came some seconds before we switched it off, so we counted only @@DEADSEC@@. Then it waits five minutes until it orders new copies. A short break in the network must not start hundreds of Pods again."""
 
 S6 = """Compare two versions before you update anything: the one of the control plane, and the one of each machine.
 
@@ -206,7 +213,7 @@ A version such as `v1.36.4` has three parts:
 | `36` | Minor, about three each year | New things come, old ones can go |
 | `4` | Patch | Only repairs |
 
-The rules are short, and all have the same reason: the new side knows the questions of the old side, but not the other way.
+The rules are short, and the main reason is this: a new server knows the questions of the older versions, but not the other way. `kubectl` is an exception: one version newer is supported too.
 
 | Part of the cluster | Compared with the API server at 1.37 |
 |---|---|
@@ -221,7 +228,7 @@ So this is the order of an update:
 3. Update the machines, one after the other. They can also wait.
 4. Go to the next minor version.
 
-A machine can go from 1.35 directly to 1.37, when the control plane is there already.
+A machine can go from 1.35 directly to 1.37, when the control plane is there already. Three minor versions are about one year. So a machine needs this kind of stop only about one time each year. Repairs, the last number, come more often.
 
 In a cloud, step 2 is a button or one line of [Terraform](#d35). While a control plane with only one server gets its update, `kubectl` gets no answer. The apps go on, because the machines run them."""
 
@@ -232,7 +239,7 @@ The first line of a file has two parts. In `policy/v1`, `policy` is the group, a
 | Version of the form | What it means | How long it works |
 |---|---|---|
 | `v1alpha1` | A first try, normally switched off | Can go at any time |
-| `v1beta1` | A test for many people | At least nine months or three minor versions after the notice of its end |
+| `v1beta1` | A test for many people | After the notice of its end: nine months or three minor versions, the longer one |
 | `v1` | Finished | Kubernetes has no plan to remove one |
 
 The old project of Tabletop has a rule with an old form:
@@ -319,9 +326,9 @@ T2 = step("The last update", 5,
     ["Run the first two lines of the box. They close `worker2` and show the list of the machines.",
      "Run the next line. It stops with an error, and names two helpers.",
      "Run the next line. It empties the machine.",
-     "Run the last two lines. They open the machine again and show the Pods."],
+     "Run the last three lines. They open the machine again, wait for the new copy, and show the Pods."],
     "At the end, both copies are on `tabletop-worker`. `worker2` is open and has no copy.",
-    f"kubectl cordon tabletop-worker2\nkubectl get nodes\nkubectl drain tabletop-worker2\nkubectl drain tabletop-worker2 {D}\nkubectl uncordon tabletop-worker2\nkubectl get pods -o wide")
+    f"kubectl cordon tabletop-worker2\nkubectl get nodes\nkubectl drain tabletop-worker2\nkubectl drain tabletop-worker2 {D}\nkubectl uncordon tabletop-worker2\nkubectl rollout status deployment/orders\nkubectl get pods -o wide")
 T3 = step("Noon, and the first cure", 6,
     ["Run the first line of the box. The guests order for one minute, in the background.",
      "Run the next two lines. They wait five seconds and empty the machine with both copies.",
@@ -338,7 +345,7 @@ T4 = step("Noon with the budget", 6,
     f"kubectl apply -f rule-one.yaml\nkubectl get pdb\nkubectl drain tabletop-worker {D}\nkubectl uncordon tabletop-worker\nsleep 15\npython3 guests.py 60 &\nsleep 5\nkubectl drain tabletop-worker2 {D}\nwait\nkubectl uncordon tabletop-worker2")
 T5 = step("Build the trap, and leave it", 5,
     ["Run the first two lines of the box. The rule now says that two must stay.",
-     "Run the next line. It ends with an error after 20 seconds.",
+     "Run the next line. It ends with an error after 20 seconds. This limit is so short only because we know that the rule can never be true.",
      "Run the next two lines. They open the machine and bring the good rule back.",
      "Run the last three lines. The copies start again, one after the other, and spread."],
     "First `ALLOWED DISRUPTIONS` 0, and `global timeout reached: 20s`. At the end, each machine has one copy that is `Running`.",
@@ -427,7 +434,7 @@ L = {
         "run": "kubectl apply -f task-menus.yaml",
         "steps": ["Use the cluster of the boxes. Start the app `menus` with the command above. One of its two objects is refused.",
                   "Find the reason, correct one line, and send the file again.",
-                  "Now `worker2` must be empty: `kubectl drain tabletop-worker2 --ignore-daemonsets --timeout=30s`. It does not work. Find the app that says no, and the reason.",
+                  "Now `worker2` must be empty: `kubectl drain tabletop-worker2 --ignore-daemonsets --timeout=60s`. It does not work. Find the app that says no, and the reason.",
                   "Correct the rule, send it, and run `drain` again.",
                   "Look where all copies are now, and say which command you need after `worker2` is open again."],
         "hints": ["Compare the line `apiVersion` of the rule with `rule-one.yaml`.",
@@ -437,7 +444,7 @@ L = {
     "drill": {
         "title": "Write a budget with no help", "minutes": 5,
         "prompt": "Close this page. The payment app has four copies with the label `app: payments`. Three must always be ready. \n\nWrite the file. Then say how many copies may leave when all four are ready, and how many when one of them is not ready. Compare your text with the answer.",
-        "answer": {"lang": "yaml", "src": "# All four ready: 4 - 3 = 1 may leave.\n# One not ready:  3 - 3 = 0, so drain waits.\napiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  name: payments\nspec:\n  minAvailable: 3\n  selector:\n    matchLabels:\n      app: payments"}},
+        "answer": {"lang": "yaml", "src": "# All ready: 4 - 3 = 1 may leave\n# One is not: 3 - 3 = 0, drain waits\napiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  name: payments\nspec:\n  minAvailable: 3\n  selector:\n    matchLabels:\n      app: payments"}},
     "recap": ["Cordon stops new copies. Drain also asks the old ones to leave, and new Pods start on other machines.",
               "Two copies on one machine go together. Only the column `NODE` shows this.",
               "A spread rule works when a Pod starts. A budget works when somebody asks a Pod to leave.",

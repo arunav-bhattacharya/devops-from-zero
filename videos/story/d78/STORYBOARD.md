@@ -17,7 +17,7 @@
 1. A guest takes the bags and stays the same guest. A Pod does not move: it ends, and a new one starts on a different machine. Step 6 says this.
 2. Tabletop, the three hundred cafés and the six minutes are examples. In the test, the order app needs ten seconds to start, and this is a pause in its code.
 3. kind cannot update a machine in place. So the film replaces an old machine with a new one, and step 28 says it. The new control plane is there from the start.
-4. The live cluster and the test cluster have the same names for their machines, so that the pictures stay the same. The lines of step 2 come from the test of step 13.
+4. The live cluster and the test cluster have the same names for their machines, so that the pictures stay the same. The lines of step 2 come from the test of step 13. Step 22 is a test of its own: it ran after the job of step 28, with two machines.
 5. Each terminal line comes from a real run (redo/brief/runs/d78). The numbers of lost orders and the seconds change a little from run to run. The film shows one run.
 6. The old form policy/v1beta1 went away with Kubernetes 1.25, long before the versions of this film. So the cluster of the story refuses the file before and after its update. The way to find such a file is the same for each version.
 7. The step from an old to a new machine is the work of one evening here. A real cluster has many machines and many apps, and each app needs its own rule.
@@ -29,7 +29,7 @@
 | 1 | Six minutes with no order |  | 38 s |
 | 2 | Both copies on one machine |  | 35 s |
 | 3 | Why must a machine stop? |  | 33 s |
-| 4 | A copy does not move |  | 37 s |
+| 4 | A copy does not move |  | 36 s |
 | 5 | The painters come to the hotel | A hotel | 32 s |
 | 6 | The hotel and the cluster | A hotel | 31 s |
 | 7 | A small cluster for tests |  | 40 s |
@@ -42,14 +42,14 @@
 | 14 | What is a spread rule? |  | 48 s |
 | 15 | The rule works only at the start |  | 35 s |
 | 16 | One must always be ready |  | 36 s |
-| 17 | How many may leave now? |  | 38 s |
-| 18 | The cluster says no |  | 37 s |
+| 17 | How many may leave now? |  | 39 s |
+| 18 | The cluster says no |  | 40 s |
 | 19 | Not one lost order |  | 34 s |
-| 20 | Drain waits with no end |  | 38 s |
+| 20 | Drain waits with no end |  | 40 s |
 | 21 | One copy more than the rule |  | 36 s |
 | 22 | A machine that dies does not ask |  | 46 s |
 | 23 | Why the control plane goes first |  | 37 s |
-| 24 | What is version skew? |  | 38 s |
+| 24 | What is version skew? |  | 39 s |
 | 25 | What is an API version? |  | 43 s |
 | 26 | An old file gets a no |  | 34 s |
 | 27 | Find it before the update |  | 35 s |
@@ -59,7 +59,7 @@
 | 31 | Dos and don’ts |  | 40 s |
 | 32 | Lunch in the break, and your turn |  | 35 s |
 
-Total: about 19:33.
+Total: about 19:38.
 
 ### 1. Six minutes with no order
 
@@ -97,14 +97,14 @@ Total: about 19:33.
 
 ### 4. A copy does not move
 
-**Picture:** Two machines side by side, worker and worker2, a copy “order app” on worker. At “carry” a dashed way from one to the other gets a grey line through it. At “stops” the copy on worker goes dark and is gone. Above both a sheet of the Deployment: “wanted: 2”, and a counter “there: 1”, at “counts only one”. At “new Pod” a new container comes on worker2, with another name, still pale. At “ten seconds” a ring around it fills from 0 to 10 s, and then it is green. At “six minutes” a second bar comes below: “test: 10 s” short, “at noon: 6 min” long.
+**Picture:** Two machines side by side, worker and worker2, a copy “order app” on worker. At “carry” a dashed way from one to the other gets a grey line through it. At “stops” the copy on worker goes dark and is gone. Above both a sheet of the Deployment: “wanted: 2”, and a counter “there: 1”, at “counts only one”. At “new Pod” a new container comes on worker2, with another name, still pale. At “ten seconds” a ring around it fills from 0 to 10 s, and then it is green. At “six minutes” a second bar comes below: “In the test: 10 seconds” short, “At noon: 6 minutes” long.
 
 1. How do you empty a machine? You cannot carry a program that runs to another computer.
 2. Its memory and its open requests live only here. So Kubernetes does it in a different way.
 3. The old Pod stops. The plan of the app, its Deployment, wants two copies and counts only one.
 4. So it orders a new Pod, and this one starts on a different machine.
 5. The new one needs time, because the order app must first read the menus of all cafés.
-6. In our test, this takes ten seconds. At noon, it was six minutes: the app had to be loaded first.
+6. Our test needs ten seconds. At noon, it was six minutes: the machine had to download the app.
 
 ### 5. The painters come to the hotel
 
@@ -200,7 +200,7 @@ Total: about 19:33.
 
 1. Now Nina plays noon again. First, she needs guests, and somebody who counts.
 2. Her small program sends five orders each second for one minute. This makes three hundred orders.
-3. It prints one sign for each second: a point is good, and an X means that an order was lost.
+3. It prints one sign for each second: a point is good, an X means that at least one was lost.
 4. In a second window, she drains worker. Two evictions go out together, and both get a yes.
 5. Now the X comes, again and again, until the first new copy is ready.
 6. In six seconds, twenty-six of the three hundred orders are lost.
@@ -217,13 +217,13 @@ Total: about 19:33.
 5. Max skew one says: the difference between two machines is one copy at most.
 6. Two copies here and none there: the difference is two. This is too much. One and one: it is zero.
 7. Schedule anyway: if it does not work, start the copy at any place. This is better than no copy.
-8. The last lines say what to count: the copies of the order app, all of the same version.
+8. The last lines say what to count: the new copies of the order app. The old ones will leave soon.
 
 ### 15. The rule works only at the start
 
 **Picture:** The big picture. Terminal: kubectl apply -f orders-spread.yaml, then kubectl get pods -o wide (notes: “spread”): one on worker, one on worker2, green. At “empties worker” the rope, the copy goes, a new one comes on worker2, the rope goes away: two copies on worker2, sand. At “says nothing” the sheet of the rule stays pale. At “kubectl rollout restart” the terminal shows this command, and the copies are replaced one after the other: one on each machine again, green.
 
-1. She sends the file. The form of the copies is new, so the Deployment starts two new ones.
+1. She sends the file. The plan of the copies changed, so the Deployment starts two new ones.
 2. One starts on worker, and one on worker two. The rule works.
 3. Then she empties worker one more time, and opens it again. Now both stand on worker two.
 4. The rule says nothing about it. The scheduler reads it only when a copy starts.
@@ -251,7 +251,7 @@ Total: about 19:33.
 4. Now one copy leaves. One is ready, and one must stay. So nobody may leave.
 5. After ten seconds, the new copy is ready. There are two again, and one may leave.
 6. Ready comes from the readiness check: the kubelet asks each copy if it can take orders.
-7. Without this check, a copy counts as ready when it only starts, and the calculation is wrong.
+7. Without this check, a copy counts as ready as soon as it starts, and the calculation is wrong.
 
 ### 18. The cluster says no
 
@@ -263,7 +263,7 @@ Total: about 19:33.
 4. The line begins with the word error, but nothing broke. It says: will retry after five seconds.
 5. So drain waits, and asks again and again.
 6. Then the new copy on worker is ready. Now the answer is yes, and the second copy leaves too.
-7. After twenty-two seconds, the machine is empty.
+7. After twenty-two seconds, the machine is empty. Most of this time, drain waited for the new copy.
 
 ### 19. Not one lost order
 
@@ -273,7 +273,7 @@ Total: about 19:33.
 2. Three hundred orders, and zero are lost.
 3. One more thing helps here. The copy gets the order to stop, but it does not end at once.
 4. The news that it leaves must first go to each machine. Until then, orders still come to it.
-5. So the order app answers for five more seconds, and then it ends. It did so at noon too.
+5. So the app answers for five more seconds, then it ends. So at noon, not all ten seconds were bad.
 6. Nina tried it three times without this time. In one test, two orders were lost.
 
 ### 20. Drain waits with no end
@@ -283,7 +283,7 @@ Total: about 19:33.
 1. Now a trap. A colleague says: two are better than one, so write that two must stay.
 2. Calculate it. Two are ready, and two must stay. So nobody may leave, now and also in one hour.
 3. Each eviction gets a no. Drain asks every five seconds, and by itself, it never gives up.
-4. So Nina always adds a time limit: timeout sixty seconds.
+4. So Nina always adds a time limit, timeout sixty: the good drain needed only twenty-two seconds.
 5. After one minute, drain stops with an error. Now she knows it, and she can look for the reason.
 6. The guests saw nothing, because both copies are still there. But the machine is still closed.
 7. She opens it again with uncordon.
@@ -301,13 +301,13 @@ Total: about 19:33.
 
 ### 22. A machine that dies does not ask
 
-**Picture:** The big picture, one copy on worker2 and one on worker3. At “loses its power” worker3 goes dark at once, with its copy, red; the sheet of the rule stays there with no letter. At “half” orders come: some go to worker2 and get an answer, some go to the dark machine and are lost. A line of time grows below: 0 “power off”, then the time of the last lost order (notes: “dead machine”), then “new copy”. At “list” the line to worker3 goes away, and all orders go to worker2, green.
+**Picture:** Two machines of a separate test, “machine 1” and “machine 2”, with one copy on each. At “loses its power” machine 2 goes dark at once, with its copy, red; the sheet of the rule stays there with no letter. At “half” orders come: some go to machine 1 and get an answer, some go to the dark machine and are lost. A line of time grows below: 0 “power off”, then the time of the last lost order (notes: “dead machine”), then “new copy”. At “list” the line to machine 2 goes away, and all orders go to machine 1, green.
 
 1. The rule has a limit. It answers requests, and a machine that loses its power sends no request.
-2. Nina tries it with one copy on each machine. She switches one off, and its copy is gone at once.
+2. In a test of its own, each machine has one copy. Nina switches one off, and its copy is gone.
 3. The other copy stands on its own machine, and it works.
 4. But for forty-one seconds, about half of the orders are lost.
-5. In this time, the cluster only sees that the machine is silent, and still sends orders to it.
+5. The cluster only sees a silent machine. A short silence can end, so it still sends it orders.
 6. Then it takes the lost copy off its list, and all orders go to the copy that lives.
 7. A new copy comes about five minutes later, because until then, the machine can come back.
 8. So the budget helps with planned work. For a machine that dies, the spread helps.
@@ -334,7 +334,7 @@ Total: about 19:33.
 4. Thirty-three is too old, and thirty-eight is newer, so both are not allowed.
 5. The control plane itself goes up one minor version at a time.
 6. Why no jump? Each version can take old things away, and Kubernetes supports only the single step.
-7. So the machines do not hurry. Nina can take them one after the other, over some days.
+7. Three versions are about one year. So the machines do not hurry, and Nina can take some days.
 
 ### 25. What is an API version?
 
@@ -374,7 +374,7 @@ Total: about 19:33.
 
 **Picture:** Two terminals: the counter at the left. At the right kubectl uncordon tabletop-worker3, then kubectl drain tabletop-worker --ignore-daemonsets --timeout=120s, then kubectl delete node tabletop-worker (notes: “full job”). The big picture: the rope goes away from worker3; the rope comes in front of worker; its copy goes dark, a new one starts on worker3 and turns green; the second copy on worker2 stays green all the time. At “list” the machine worker leaves the picture.
 
-1. Now the full job. Nina does not repair the old machine. She replaces it with the new one.
+1. Now the full job. Nina does not update the old machine itself. She replaces it with the new one.
 2. Many clouds do it in the same way, because a new machine has nothing left from before.
 3. The guests order again, five times each second. She opens worker three with uncordon.
 4. Then she drains worker, with a time limit. Its copy leaves, and a new one starts on worker three.

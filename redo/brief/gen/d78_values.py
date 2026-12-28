@@ -121,7 +121,7 @@ def worked():
         {"say": "Now look at all budgets. The one of the order app is fine. In the line `bills`, nobody may leave.",
          "code": pdb(out(w, "kubectl get pdb")), "lang": "text"},
         {"say": "Why zero? Two numbers decide: how many copies are ready, and how many must stay. The app has one copy, and it is ready. The rule says that one must stay. 1 minus 1 is 0, so this can never work.",
-         "code": "\n".join(out(w, "kubectl get deployment bills")), "lang": "text"},
+         "code": "\n".join([out(w, "kubectl get deployment bills")[0], "NAME    READY   ..."] + [f"{c[0]:<8}{c[1]:<8}..." for c in (l.split() for l in out(w, "kubectl get deployment bills")[2:])]), "lang": "text"},
         {"say": "The app must work all day, so the rule is right, and one copy is not enough. Add a second copy, and wait until it is ready. Now one may leave.",
          "code": "\n".join(out(w, "kubectl scale")) + "\n" + pdb(out(w, "kubectl get pdb bills")), "lang": "text"},
         {"say": "Empty the machine again. One copy leaves, and the other one stays ready. Nobody had to go around the rule.",

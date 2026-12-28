@@ -38,7 +38,7 @@ LINKS = {"nina": ["nina", "pl", "both"], "rule": ["pd", "rule", "both"], "n1": [
 SLOTS = {
     "nina": {"wide": [-210, 20], "phone": [-140, 27]},
     "post": {"wide": [0, 101], "phone": [0, 101]},
-    "rule": {"wide": [210, 32], "phone": [140, 39]},
+    "rule": {"wide": [210, 32], "phone": [140, 32]},
     "gauge": {"wide": [-48, -87], "phone": [98, -124]},
     "n1": {"wide": [-140, 180], "phone": [-126, 175]},
     "n2": {"wide": [140, 180], "phone": [126, 175]},

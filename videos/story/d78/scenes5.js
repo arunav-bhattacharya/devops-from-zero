@@ -47,7 +47,7 @@
 
   S[22] = function () {
     var s = '', OX = 640, OY = 452, G, i, X0 = 150, SC = 2.74, TY = 592;
-    s += part(F.fl('f22', { x: 96, w: 1088, y: 96, h: 304, names: ['worker2', 'worker3'], ver: ['1.36', '1.37'], verC: ['#4B5F86', '#2F7D77'], gap: 14, cw: 190, copies: [[0, 0, 'copy 1'], [1, 0, 'copy 2'], [0, 1, 'copy 3']] }), { on: 0, cls: 'keep' }); G = N.G.f22;
+    s += part(F.fl('f22', { x: 96, w: 1088, y: 96, h: 304, names: ['machine 1', 'machine 2'], ver: ['1.36', '1.36'], verC: ['#4B5F86', '#4B5F86'], gap: 14, cw: 190, copies: [[0, 0, 'copy 1'], [1, 0, 'copy 2'], [0, 1, 'copy 3']] }), { on: 0, cls: 'keep' }); G = N.G.f22;
     var c = function (m) { var p = G.place(m, 0); return [p[0] + p[2] / 2, p[1] + p[3]]; }, a = c(0), b = c(1), PA = [[OX - 40, OY], [a[0], OY], [a[0], a[1] + 10]], PB = [[OX + 40, OY], [b[0], OY], [b[0], b[1] + 10]], ln = function (P) { return 'M' + P[0] + ' L' + P[1] + ' V406'; }, wo = { on: 2, off: 8, now: [], wait: '@each' };
     s += k.duoI('document', 96, 440, 532, 'The rule: one must stay ready', 'It only answers requests', { on: 1, off: 2, now: ['1@rule'], wait: '@rule' }, {}, { on: 1, off: 2, wait: '@answers' }) + k.duo(652, 440, 532, 'No power', 'No request, no answer', { on: 1, off: 2, now: ['1@power'], wait: '@loses' }, C.RED, 0, { on: 1, off: 2, wait: '@no' });
     s += part('<path class="own" d="' + ln(PA) + '" fill="none" stroke="#2E8B8B" stroke-width="5" stroke-linejoin="round"/>', KP(wo)) + part('<g id="w22"><path class="own" d="' + ln(PB) + '" fill="none" stroke="#2E8B8B" stroke-width="5" stroke-linejoin="round"/></g>', Object.assign({}, wo, { cls: 'keep' })) + part(k.known('person', OX, OY, 70) + tx(OX, OY + 62, 'Orders', 24, 'middle', 650), KP(wo));
@@ -89,6 +89,7 @@
     // the way of the control plane itself: one step, no jump
     s += part('<g class="own"><rect x="96" y="' + (A.Y(35) - 36) + '" width="344" height="72" rx="15" fill="#E6E5F5" stroke="#4B4F9E" stroke-width="2.200"/></g>' + tx(120, A.Y(35) - 4, 'Control plane itself:', 23, 'start', 650) + tx(120, A.Y(35) + 24, '1.36 → 1.37, one step', 24, 'start', 700, '#4B4F9E'), KP({ on: 5, now: [], wait: '@itself' })) + t.ar('M470,' + (A.Y(36) - 6) + ' V' + (A.Y(37) + 26), [470, A.Y(37) + 14], { on: 5, now: [], wait: '@goes' }, '#4B4F9E', { a: -90, w: 6 });
     s += part('<g class="own"><rect x="96" y="' + (A.Y(34) - 36) + '" width="344" height="72" rx="15" fill="#F8E3DC" stroke="#B4553F" stroke-width="2.200"/></g>' + tx(120, A.Y(34) - 4, 'No jump:', 23, 'start', 650) + tx(120, A.Y(34) + 24, '1.35 → 1.37', 24, 'start', 700, C.BAD) + k.xmark(404, A.Y(34)), KP({ on: 6, now: [], wait: '@jump' })) + F.tx(120, A.Y(33) + 9, 'Supported: the single step', 23, { on: 6, wait: '@supports' }, 'start', 650);
+    s += part('<path class="own" d="M1008,' + (A.Y(36) - 20) + ' h14 V' + (A.Y(34) + 20) + ' h-14" fill="none" stroke="#3F8F5F" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>' + tx(1034, A.Y(35) + 9, 'about 1 year', 22, 'start', 700, C.OK), KP({ on: 7, now: [], wait: '@year' }));
     s += k.tick(420, A.Y(36) - 24) && part(k.tick(416, A.Y(36)), KP({ on: 7, now: [], wait: '@machines' }));
     return { s: s, dy: 0 };
   };
