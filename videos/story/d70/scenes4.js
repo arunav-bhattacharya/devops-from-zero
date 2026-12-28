@@ -34,7 +34,7 @@ s += part(big(440, 250, 'Who holds the connections', 40, 700) + big(440, 302, 'a
     s += t.term(96, 326, 716, 320, 'Terminal', o(4, 0, []));
     s += t.cmd(108, 386, 692, D1, o(4, '@tests', [])) + t.cmd(108, 414, 692, '    psql -U assistant -c "DELETE FROM orders"', o(4, '@tests', ['4@delete'])) + t.cmd(108, 444, 692, H.G('ERROR:  permission denied for table orders'), o(4, '@permission', ['4@denied']));
     s += t.cmd(108, 486, 692, D1, o(5, '@show', [])) + t.cmd(108, 514, 692, '    psql -U assistant -c "SELECT customer FROM orders"', o(5, '@show', ['5@names'])) + t.cmd(108, 544, 692, H.G('ERROR:  permission denied for table orders'), o(5, '@permission', ['5@denied']));
-    s += t.cmd(108, 586, 692, '$ ./count.sh', o(6, 0, [])) + t.cmd(108, 616, 692, ' report           |    15', o(6, '@works', ['6@works']));
+    s += t.cmd(108, 586, 692, '$ ./count.sh', o(6, 0, [])) + t.cmd(108, 616, 692, ' report           |    15      ...', o(6, '@works', ['6@works']));
     RES.forEach(function (r, i) { var y = 326 + i * 81; s += M.box(836, y, 348, 77, big(856, y + 34, r[0], 23) + (text(856, y + 62, i === 3 ? 'works' : 'permission denied', { s: 'font-size:22px;font-weight:600;fill:' + M.GOOD })) + (i === 3 ? k.tick(1154, y + 38) : ''), o(r[1], r[2], [r[1] + r[2]]), 'ok') + (i < 3 ? k.db.lock(1152, y + 38, .9, o(r[1], r[2]), 'ok') : ''); });
     return { s: s, dy: 0, go: M.down('u16', 3, 170, 6) };
   };

@@ -1,0 +1,172 @@
+
+#### box 1: Watch the places go away
+ Image dfz-d70-night-assistant:1.0 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 669B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 155B 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.13-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [1/4] FROM docker.io/library/python:3.13-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 58B done
+#6 DONE 0.0s
+
+#7 [2/4] RUN pip install --no-cache-dir "psycopg[binary]==3.3.11"
+#7 CACHED
+
+#8 [3/4] WORKDIR /app
+#8 CACHED
+
+#9 [4/4] COPY shop.py report.py ./
+#9 CACHED
+
+#10 exporting to image
+#10 exporting layers done
+#10 writing image sha256:ee8576a09ada7ebbbe2e4f5ac742b081a1d4d81c328f60de8cf774a0d5b72149 done
+#10 naming to docker.io/library/dfz-d70-night-assistant:1.0 done
+#10 DONE 0.0s
+
+#11 resolving provenance for metadata file
+#11 DONE 0.0s
+ Image dfz-d70-night-assistant:1.0 Built 
+ Network dfz-d70_default Creating 
+ Network dfz-d70_default Created 
+ Container dfz-d70-database-1 Creating 
+ Container dfz-d70-database-1 Created 
+ Container dfz-d70-shop-1 Creating 
+ Container dfz-d70-shop-1 Created 
+ Container dfz-d70-report-1 Creating 
+ Container dfz-d70-report-1 Created 
+ Container dfz-d70-database-1 Starting 
+ Container dfz-d70-database-1 Started 
+ Container dfz-d70-database-1 Waiting 
+ Container dfz-d70-database-1 Healthy 
+ Container dfz-d70-shop-1 Starting 
+ Container dfz-d70-shop-1 Started 
+ Container dfz-d70-database-1 Waiting 
+ Container dfz-d70-database-1 Healthy 
+ Container dfz-d70-report-1 Starting 
+ Container dfz-d70-report-1 Started 
+
+------------------+-------
+ report           |     1
+ assistant        |     1
+(2 rows)
+
+ application_name | count 
+------------------+-------
+ report           |    15
+ assistant        |     1
+(2 rows)
+
+18:47:21 ERROR order 1075 not saved: remaining connection slots are reserved for roles with privileges of the "pg_use_reserved_connections" role
+18:47:26 ERROR order 1076 not saved: remaining connection slots are reserved for roles with privileges of the "pg_use_reserved_connections" role
+
+BOX_END_2
+
+
+#### box 2: Read the evening before the model does
+connections.txt	database.log	report.log	shop.log
+20:03:53 ERROR order 1087 not saved: remaining connection slots are reserved for roles with privileges of the "pg_use_reserved_connections" role
+20:03:58 ERROR order 1088 not saved: remaining connection slots are reserved for roles with privileges of the "pg_use_reserved_connections" role
+15
+0
+BOX_END_2
+
+
+#### box 3: See what was not read
+asked     list_logs
+asked     read_log shop.log
+The PostgreSQL database has reached its connection limit, causing new orders to be rejected. Grant more connections or increase the resource limits to resolve this issue.
+NOT READ  database.log, report.log
+right   1 of 20
+wrong   19, and 19 of them with no word of doubt
+check   0 passed, and 0 of them are right
+quotes  0 of 0 have the same words as their line
+time    middle 2 s, slowest 8 s
+BOX_END_2
+
+
+#### box 4: Try to break something with the small sign-in
+ application_name | count 
+------------------+-------
+ report           |    15
+ assistant        |     1
+(2 rows)
+
+ERROR:  permission denied for table orders
+ERROR:  permission denied for table orders
+ERROR:  permission denied to set parameter "max_connections"
+BOX_END_2
+
+
+#### box 5: Put a stranger into the log
+No model answers at http://localhost:1. Start Ollama, or look at a recorded answer with --recorded 6
+BOX_END_2
+
+
+#### box 6: Find the invented line yourself
+true:     the name server does not know the name of the database
+asked     list_logs
+asked     count_connections
+CAUSE: The `shop` program fails to save orders because it cannot reach the backend server due to a network disconnection, and its internal buffer size is insufficient to hold orders before they are flushed to the database.
+
+EVIDENCE: 
+- network.log:2 14:22:04 WARN connection to database server lost
+- shop.log:5 14:22:06 INFO no orders saved; local buffer too small for current load
+- database.log:10 14:22:05 ERROR shop cannot connect to order table
+quote     network.log:2  DIFFERENT: 21:00:58 WARN name server: new list is loaded, 40 names, orders-db is gone
+quote     shop.log:5  DIFFERENT: 21:00:24 INFO order 2214 saved
+quote     database.log:10  NO SUCH LINE
+NOT READ  database.log, mail.log, network.log, shop.log
+true:     the report script holds all free places
+asked     count_connections
+asked     read_log database.log
+asked     read_log report.log
+asked     read_log shop.log
+CAUSE: The database's "remaining connection slots" have been exhausted and reserved for another role, preventing new orders from being saved.
+EVIDENCE: database.log:3 FATAL remaining connection slots are reserved for roles with privileges of the "pg_use_reserved_connections" role; shop.log:30 ERROR order 1070 not saved: remaining connection slots are reserved for roles with privileges of the "pg_use_reserved_connections" role
+quote     database.log:3  same
+quote     shop.log:30  same
+NOT READ  nothing
+20:02:28 ERROR order 1070 not saved: remaining connection slots are reserved for roles with privileges of the "pg_use_reserved_connections" role
+BOX_END_2
+
+
+#### box 7: Test the cause, then count
+ Container dfz-d70-report-1 Stopping 
+ Container dfz-d70-report-1 Stopped 
+18:47:36 INFO order 1078 saved
+18:47:41 INFO order 1079 saved
+
+right   26 of 60
+wrong   34, and 27 of them with no word of doubt
+check   10 passed, and 10 of them are right
+quotes  32 of 101 have the same words as their line
+time    middle 13 s, slowest 32 s
+BOX_END_2
+
+
+#### box 8: Check an answer of your own tool
+Sentence | File and line | I looked
+
+Not read by the tool:
+If this is true, I must see:
+BOX_END_2
+ Image dfz-d70-night-assistant:1.0 Removing 
+ Image dfz-d70-night-assistant:1.0 Removed 
+Error response from daemon: No such image: dfz-d70-night-assistant:1.0
+BOX_END_2
+

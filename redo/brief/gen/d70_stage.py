@@ -24,7 +24,7 @@ THINGS = {
     "logs": {"kind": "Form", "at": [-11, 0], "phone": [-10, 0], "name": "Three logs", "tag": "over", "opts": {"scale": 1.3, "rows": [{}, {}, {}]}},
     "db": {"kind": "Cylinder", "at": [10, 0], "phone": [7, 0], "name": "Database"},
     "shop": {"kind": "Server", "at": [10, -10], "phone": [7, -8], "name": "Shop", "opts": {"units": 1, "a": 30, "mat": "blue"}},
-    "report": {"kind": "Server", "at": [10, 7], "phone": [7, 5], "name": "Report", "opts": {"units": 1, "a": 30, "mat": "purple"}},
+    "report": {"kind": "Server", "at": [10, 7], "phone": [7, 6], "name": "Report", "opts": {"units": 1, "a": 30, "mat": "purple"}},
 }
 LINKS = {"ask": ["sam", "prog", "both"], "gen": ["prog", "model", "both"], "read": ["logs", "prog"], "count": ["db", "prog"], "save": ["shop", "db"], "take": ["report", "db"]}
 SLOTS = {
@@ -34,7 +34,7 @@ SLOTS = {
     "logs": {"wide": [-170, -160], "phone": [-118, -152]},
     "db": {"wide": [215, 158], "phone": [92, 124]},
     "shop": {"wide": [-120, 170], "phone": [-112, 134]},
-    "report": {"wide": [270, 80], "phone": [146, -32]},
+    "report": {"wide": [270, 80], "phone": [155, -30]},
 }
 
 
@@ -62,13 +62,13 @@ STEPS = [
         beat("The shop opens a connection, saves an order, and gives the place back.", None, ["shop"], [SAVE], [("shop", "1 place, given back", "mint")]),
         beat("The report script opens one each ten seconds, and it closes none.", None, ["report"], [("take", "msg"), ("take", "msg", 700)], [("report", "15 places, kept", "danger")]),
         beat("Now each free place is taken, and the shop hears no.", None, ["db"], [STOP], [("db", "15 of 15 taken", "danger"), ("shop", "order not saved", "danger")]),
-        beat("With a higher limit, the same comes again after six minutes.", None, ["db"], [TAKE, STOP], [("db", "35 of 35 taken", "danger")]),
+        beat("With a higher limit, the same comes again after six minutes.", None, ["db"], [TAKE, STOP], [("db", "35 of 35 taken", "danger"), ("report", "35 places, kept", "danger")]),
     ], ("warn", "The trap", "The program with the error and the program with the fault can be two programs."), SHOP, ["save", "take"]),
 
     step("A saved evening for each test", [
         beat("Sam copies the logs of that evening to his laptop.", None, ["logs"], [], [("logs", "3 logs, saved", "sand")]),
         beat("One log is from the shop, one from the database, one from the script.", None, ["logs"], [], [("logs", "shop, database, report", "sand")]),
-        beat("The assistant is the reader of this map, and Sam decides.", None, ["sam"], [ASK], [("sam", "knows the cause", "mint")]),
+        beat("Each test gets the same three logs, and Sam knows the right answer.", None, ["sam"], [ASK], [("sam", "knows the cause", "mint")]),
     ], ("tip", "Do this", "Save the logs of a bad evening, and use them as a test."), CORE, ["ask", "gen", "read"]),
 
     step("The program writes down what it opened", [
@@ -102,7 +102,7 @@ STEPS = [
     step("Sam tests the cause", [
         beat("The answer says: the report script holds fifteen connections.", None, ["sam"], [("ask", "back", 0, "back")], [("sam", "true or not?", "sand")], logs=THREE),
         beat("If this is true, the next order is saved when the script stops.", None, ["report"], [], [("report", "stop", "sand")]),
-        beat("Sam stops it, all its places are free, and order 1222 is saved.", "Sam stops it, all its places are free, and order twelve twenty-two is saved.", ["shop"], [SAVE], [("shop", "order 1222 saved", "mint"), ("report", "stopped", "sand"), ("db", "places are free", "mint")]),
+        beat("Sam stops it, all its places are free, and order 1222 is saved.", "Sam stops it, all its places are free, and order twelve twenty-two is saved.", ["shop"], [SAVE], [("shop", "order 1222 saved", "mint"), ("sam", "yes, it is true", "mint"), ("report", "stopped", "sand"), ("db", "places are free", "mint")]),
         beat("On twenty old evenings, only 26 of 60 answers were right.", "On twenty old evenings, only twenty-six of sixty answers were right.", ["model"], [], [("model", "26 of 60 right", "danger")]),
     ], ("insight", "Key idea", "A test in the shop proves the cause. The sure voice does not."), ALL, ["ask", "gen", "read", "count", "save"]),
 
@@ -120,7 +120,7 @@ STAGE = {
     "alt": "The map of the lesson, on an isometric floor. The program assistant.py is in the middle. Sam is at the lower left, and the AI model is at the upper right. "
            "A sheet with three logs is at the upper left. The database is at the lower right, between the shop and the report script.",
     "legend": [["a question", "msg"], ["a wish or an answer", "back"], ["a text or a number", "write"]],
-    "view": {"wide": [-287, -225, 620, 490], "phone": [-207, -200, 414, 425]},
+    "view": {"wide": [-287, -225, 620, 490], "phone": [-207, -205, 440, 440]},
     "slots": SLOTS, "things": THINGS,
     "links": {k: [a[0], a[1], {"heads": a[2] if len(a) > 2 else "end", "variant": "dashed"}] for k, a in LINKS.items()},
     "steps": STEPS,

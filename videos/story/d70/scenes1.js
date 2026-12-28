@@ -86,7 +86,7 @@
   S[6] = function () {
     var s = '', X = 96, WW = 640, RX = 770, RW = 414, G = '5@next';
     s += '<g id="a6">' + M.box(X, 96, WW, 214, k.known('llm', X + 42, 138, 46) + big(X + 76, 146, 'The answer', 25) + text(X + 26, 206, 'The database has reached its connection limit.', { s: 'font-size:26px;font-weight:600' }) + text(X + 26, 262, 'Grant more connections ...', { s: 'font-size:26px;font-weight:600' }), o(0, 0, ['1@answer']));
-    s += H.mark(X + 18, 172, k.tw2('The database has reached its connection limit.', 26, 600) + 16, 48, 'ok', o(1, '@reached')) + t.ok(X + WW - 34, 138, o(1, '@true')) + '</g>';
+    s += H.mark(X + 18, 172, k.tw2('The database has reached its connection limit.', 26, 600) + 16, 48, 'ok', o(1, '@reached')) + t.ok(X + WW - 28, 196, o(1, '@true')) + '</g>';
     s += M.ghost(X, 330, WW, 80, 'Who holds all the connections?', o(2, '@who', [], '3@command'), 1);
     s += t.txt(RX, 128, 'Only one half', o(2, '@half'), { s: 'font-size:32px;font-weight:700;fill:' + M.BAD }) + t.txt(RX, 168, 'What is full: yes', o(2, '@half'), { s: 'font-size:24px' }) + t.txt(RX, 202, 'Who fills it: no', o(2, '@half'), { s: 'font-size:24px' });
     s += part('<g class="obj">' + k.ink.portrait(RX + 42, 288, .84, 'Nina', 1, {}) + '</g>', KP(o(3, 0, ['3@colleague'], G))) + M.say(RX + 92, 236, RW - 92, ['Count the connections', 'of each program'], o(3, '@helped', ['3@colleague'], G), { head: 'A colleague' });

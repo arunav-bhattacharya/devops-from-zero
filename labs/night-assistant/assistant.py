@@ -4,7 +4,7 @@ A model on this computer asks for tools. This program runs them. Each tool only 
   --all           send the model back, two times at most, when it did not read all
   --live          use the running containers, not the saved evening
   --recorded N    no model: show our recorded answer number N (1 to 20)"""
-import json, os, pathlib, re, subprocess, sys, urllib.request
+import json, os, pathlib, re, subprocess, sys, urllib.error, urllib.request
 
 HERE = pathlib.Path(__file__).parent
 URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
@@ -54,7 +54,12 @@ def ask_model(messages, tools):
     body = {"model": MODEL, "stream": False, "think": False, "messages": messages,
             "tools": [FORMS[t] for t in tools], "options": {"num_predict": 700, "num_ctx": 16384}}
     request = urllib.request.Request(URL + "/api/chat", json.dumps(body).encode())
-    return json.load(urllib.request.urlopen(request, timeout=600))["message"]
+    try:
+        return json.load(urllib.request.urlopen(request, timeout=600))["message"]
+    except urllib.error.HTTPError as e:                    # Ollama runs, but it refuses, for example: no such model
+        sys.exit(f"Ollama says: {e.read().decode()}. Is the model there? Get it with: ollama pull {MODEL}")
+    except urllib.error.URLError:
+        sys.exit(f"No model answers at {URL}. Start Ollama, or look at a recorded answer with --recorded 6")
 
 
 def help_me(order, question, evening, read_all=False):

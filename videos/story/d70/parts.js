@@ -123,7 +123,7 @@
 
   // twenty evenings as columns, three answers in each: 60 cells, for steps 26 and 28. i = the number of the answer from 0
   H.G60 = [47, 40, 7.7]; H.sixty = function (y, list, kind, op, f) { return H.cards(96, y, 20, H.G60[0], H.G60[1], H.G60[2], list, kind, op, f); };
-  H.OK4 = [1, 2, 4, 5, 6, 7, 10, 14, 15, 16, 21, 23, 26, 27, 29, 30, 31, 34, 36, 44, 48, 49, 50, 51, 53, 54].map(function (q) { return q - 1; });      // the word test of qwen3.5:4b; the answers 2 and 49 are wrong when a person reads them
+  H.OK4 = [1, 2, 4, 5, 6, 7, 10, 14, 15, 16, 21, 23, 26, 27, 29, 30, 31, 34, 36, 44, 48, 49, 50, 51, 53, 54].map(function (q) { return q - 1; });      // the word test of qwen3.5:4b; 2 and 49 are wrong, and 5 and 23 only half right, when a person reads them
   H.OK9 = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 19, 22, 24, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56].map(function (q) { return q - 1; });
   H.not = function (list) { return H.seq(0, 59).filter(function (q) { return list.indexOf(q) < 0; }); };
 })();

@@ -83,7 +83,7 @@
     s += M.box(RX, 354, RW, 56, k.known('report-py', RX + 32, 382, 36) + big(RX + 62, 390, 'report: 15', 25, 700), o(3, '@counts', ['3@counts', '4@report']), 'sand') + M.box(RX, 420, RW, 56, k.tick(RX + 32, 448) + big(RX + 62, 456, 'The lines are real', 25, 700, M.GOOD), o(5, '@same', ['5@quotes']), 'ok') + '</g>';
     var row = function (yy, name, op) { return t.txt(X, yy + 26, name, op, { s: 'font-size:24px;font-weight:700' }); }, GX = 326;
     s += t.txt(X, 516, 'About 30 seconds', o(6, '@thirty', [], 7), { s: 'font-size:25px;font-weight:700' }) + row(508, 'First order', o(7, 0)) + H.cards(GX, 508, 20, C[0], C[1], C[2], all, '', o(6, '@twenty')) + H.cards(GX, 584, 20, C[0], C[1], C[2], all, '', o(6, '@twenty')) + H.cards(GX, 508, 20, C[0], C[1], C[2], all, 'bad', o(7, '@no')) + t.txt(1184, 534, '0 of 20', o(7, '@no'), { a: 'end', s: 'font-size:27px;font-weight:700;fill:' + M.BAD });
-    s += row(584, 'All parts', o(7, '@now')) + H.cards(GX, 584, 20, C[0], C[1], C[2], ok, 'ok', o(7, '@eleven')) + H.cards(GX, 584, 20, C[0], C[1], C[2], all.filter(function (q) { return ok.indexOf(q) < 0; }), 'bad', o(7, '@others')) + t.txt(1184, 610, '11 of 20', o(7, '@eleven'), { a: 'end', s: 'font-size:27px;font-weight:700;fill:' + M.GOOD });
+    s += row(584, 'All parts', o(7, '@now')) + H.cards(GX, 584, 20, C[0], C[1], C[2], ok, 'ok', o(7, '@eleven')) + H.cards(GX, 584, 20, C[0], C[1], C[2], all.filter(function (q) { return ok.indexOf(q) < 0; }), 'bad', o(7, '@eleven+500')) + t.txt(1184, 610, '11 of 20', o(7, '@eleven'), { a: 'end', s: 'font-size:27px;font-weight:700;fill:' + M.GOOD });
     return k.typed({ s: s, dy: 0, go: M.down('p24', 6, 70, 7) }, 7);
   };
 })();

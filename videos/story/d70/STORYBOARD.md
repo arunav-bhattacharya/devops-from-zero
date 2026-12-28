@@ -18,7 +18,7 @@
 2. All answers come from three models with Ollama 0.40.22 on a MacBook with an Apple M2 Max, on 28 December 2026: qwen3.5:4b (all steps with no other word), qwen3.5:2b-q4_K_M (“a smaller model”) and qwen3.5:9b (“a larger model”). Other programs ran at the same time, so the times are not exact. Other models give other numbers.
 3. The evening is a real run of the lab: PostgreSQL 18, the shop and the report script in containers. Its clock is moved, so that it begins at eight. Bookshop, Sam, the colleague and the alarm are examples. The shop writes one order each five seconds.
 4. The twenty old evenings are examples: we chose the faults and wrote their logs. So the numbers of steps 26 to 28 say something about these evenings, and not about your shop.
-5. The program that judges compares words, and we read all answers too. It called 26 of 60 right, and two of these were wrong. On the evening of Sam it called 12 of 20 right, and one was wrong, so step 24 says eleven.
+5. The program that judges compares words, and we read all answers too. It called 26 of 60 right. Four of these were wrong or only half right (2, 5, 23, 49), and one that it called wrong (8) was right. Answer 19 says “not definitively known”, and the program does not know these words. Steps 27 and 28 use the numbers of the program. In step 12 we read each list ourselves. On the evening of Sam it called 12 of 20 right, and one was wrong, so step 24 says eleven.
 6. The tool of step 18 is a practice tool, and it changes nothing. The note of step 19 is an example that we wrote.
 7. In step 25 the first order after the stop came in the same five seconds in which the next order was due.
 
@@ -49,16 +49,16 @@
 | 21 | Lines that nobody wrote |  | 41 s |
 | 22 | The program looks it up |  | 39 s |
 | 23 | True lines, and still the wrong cause |  | 35 s |
-| 24 | All parts together |  | 36 s |
+| 24 | All parts together |  | 35 s |
 | 25 | Sam decides |  | 40 s |
-| 26 | Twenty old evenings |  | 39 s |
+| 26 | Twenty old evenings |  | 44 s |
 | 27 | The voice does not tell you |  | 31 s |
-| 28 | Is a larger model the cure? |  | 39 s |
+| 28 | Is a larger model the cure? |  | 40 s |
 | 29 | When is a simpler thing enough? |  | 31 s |
 | 30 | Dos and don’ts |  | 38 s |
 | 31 | The evening again, and your turn |  | 41 s |
 
-Total: about 18:19.
+Total: about 18:24.
 
 ### 1. A sure answer, and the shop stops again
 
@@ -182,11 +182,11 @@ Total: about 18:19.
 
 ### 12. Can the model tell you itself?
 
-**Picture:** The file first.txt again, and a new last line comes at “adds”: “NOT READ: and the names of the logs that you did not open”. Two rows of 20 small cards, “our model” (qwen3.5:4b) and “a smaller model” (qwen3.5:2b). At “eighteen” 18 cards of the first row get a green tick and two get a red cross; at “one list” only one card of the second row gets a green tick, seven get a red cross, and at “no list” twelve stay empty and grey. At “for example” one card of the second row opens: asked: read_log database.log, read_log report.log, read_log shop.log; below it the words “NOT READ: database.log”, red. At “likely text” the list gets the label “likely, not checked”.
+**Picture:** The file first.txt again, and a new last line comes at “adds”: “NOT READ: and the names of the logs that you did not open”. Two rows of 20 small cards, “our model” (qwen3.5:4b) and “a smaller model” (qwen3.5:2b). At “eighteen” 18 cards of the first row get a green tick and two get a red cross; at “two lists” only two cards of the second row get a green tick, ten get a red cross, and at “no list” eight stay empty and grey. At “for example” one card of the second row opens: asked: read_log database.log, read_log report.log, read_log shop.log; below it the words “NOT READ: database.log”, red. At “likely text” the list gets the label “likely, not checked”.
 
 1. Is there a simple cure? Sam adds one line to the order: write which logs you did not open.
 2. He asks twenty times again. The list is right eighteen times. This looks good.
-3. With a smaller model, only one list of twenty is right. Twelve answers have no list at all.
+3. With a smaller model, only two lists of twenty are right. Eight answers have no list at all.
 4. One time, it read all three logs, and then it wrote: not read, database dot log.
 5. Why? For a model, this list is text too. It writes what is likely, and nobody compares it.
 6. So you cannot count on this list. And without it, you do not see what is missing.
@@ -327,7 +327,7 @@ Total: about 18:19.
 4. The cause: the report script holds fifteen connections, and the shop gets none.
 5. Two quotes, both the same. Not read: nothing.
 6. The answer comes after thirty seconds. And we asked twenty times again.
-7. With the first order, no answer named the script. Now, eleven of twenty do. The others are wrong.
+7. With the first order, no answer named the script as the cause. Now eleven of twenty do.
 
 ### 25. Sam decides
 
@@ -343,15 +343,16 @@ Total: about 18:19.
 
 ### 26. Twenty old evenings
 
-**Picture:** A sheet with twenty rows, each one evening with its cause in the second column: “disk full”, “certificate too old”, “firewall”, “mail program holds all” (examples from the lab). At “sixteen” 16 rows get blue; at “four” 4 rows sand, “no log shows it”. The sheet runs through the assistant three times: a grid of 60 cells. At “twenty-six” 26 cells get green. At “read each one” Sam with a pencil, and two of the green cells turn red. At “four evenings” the 12 cells of the four sand rows are all red. Terminal line small above it: python3 measure.py cases 3.
+**Picture:** A sheet with twenty rows, each one evening with its cause in the second column: “disk full”, “certificate too old”, “firewall”, “mail program holds all” (examples from the lab). At “sixteen” 16 rows get blue; at “four” 4 rows sand, “no log shows it”. The sheet runs through the assistant three times: a grid of 60 cells. At “twenty-six” 26 cells get green. At “read each one” Sam with a pencil, and four of the green cells turn red (2, 5, 23, 49). At “four evenings” a frame comes around the 12 cells of the four sand rows, and at “one answer” cell 19 gets a sand frame. Terminal line small above it: python3 measure.py cases 3.
 
 1. One evening says little. How good is this assistant with other faults?
 2. Sam writes a test set: twenty evenings with a known cause, for example a full disk.
 3. In sixteen of them, a log shows the cause. In four, no log does. The right answer is: not known.
 4. He asks for each evening three times. This makes sixty answers.
 5. A program compares the words: twenty-six of sixty are right. That is less than half.
-6. Sam reads them too. In two of these, the word fits, but the sentence is wrong.
-7. On the four evenings with no cause in a log, the model never gave the right answer.
+6. Sam reads them too. In four of these, the word fits, but the sentence is wrong or half right.
+7. On the four evenings with no cause in a log, one answer of twelve said: not known.
+8. But this one had not opened one single log.
 
 ### 27. The voice does not tell you
 
@@ -366,13 +367,13 @@ Total: about 18:19.
 
 ### 28. Is a larger model the cure?
 
-**Picture:** Two blocks of numbers side by side, as files: “4.0 GB” and “7.6 GB”; the second one gets a light at “larger”. The grid of 60 cells of step 26 again, empty, with the twenty evenings as columns. At “forty-five” the cells fill: 44 of the 48 cells of the 16 evenings with a cause in a log get green, 4 stay red (the real places: notes). At “four evenings” the 12 cells of the other four get red, only one gets green. One red cell opens, answer 38: “CAUSE: The database is full, preventing it from accepting new checkpoints or saving new orders.”, with “NOT READ  nothing” in green under it. At “twelve passed” a counter “wrong: 15, and 12 of them passed the check”. At the last sentence the words “the next order is saved?” of step 25 stand there, in green.
+**Picture:** Two blocks of numbers side by side, as files: “4.0 GB” and “7.6 GB”; the second one gets a light at “larger”. The grid of 60 cells of step 26 again, empty, with the twenty evenings as columns. At “forty-five” the cells fill: 44 of the 48 cells of the 16 evenings with a cause in a log get green, 4 stay red (the real places: notes). At “only one” one of the 12 cells of the other four evenings gets green, and at “eleven” the others get red. One red cell opens, answer 38: “CAUSE: The database is full, preventing it from accepting new checkpoints or saving new orders.”, with “NOT READ  nothing” in green under it. At “twelve passed” a counter “wrong: 15, and 12 of them passed the check”. At the last sentence the words “the next order is saved?” of step 25 stand there, in green.
 
 1. Then is a larger model the cure? Sam asks one that is almost two times as large.
 2. It is much better: forty-five of sixty answers are right, and nearly all quotes are the same.
 3. When a log showed the cause, it found the cause forty-four times of forty-eight.
-4. But on the four evenings with no cause in a log, one answer of twelve said: not known.
-5. The other eleven answers were wrong, in the same sure voice.
+4. But with no cause in a log, it was not better: only one answer of twelve said: not known.
+5. The other eleven did not say it, and most of them sounded sure.
 6. It had fifteen wrong answers, and twelve of them passed the check.
 7. A better model makes fewer mistakes. But the last ones are hard to see, so the test stays.
 
