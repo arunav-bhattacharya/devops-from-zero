@@ -1,0 +1,35 @@
+# broken.yml: payments.yml with one small fault, for the task of the lesson.
+- name: Payment servers
+  hosts: web
+  become: true
+  tasks:
+    - name: The package is installed
+      ansible.builtin.apt:
+        name: python3-urllib3
+        state: present
+
+    - name: The setting is correct
+      ansible.builtin.copy:
+        src: payments.conf
+        dest: /etc/parcelpost/payments.conf
+        mode: "0644"
+      notify: Restart payments
+
+    - name: The certificate of the bank is there
+      ansible.builtin.copy:
+        src: bank-ca.crt
+        dest: /etc/parcelpost/bank-ca.crt
+        mode: "0644"
+      notify: Restart payments
+
+    - name: The service runs
+      ansible.builtin.service:
+        name: payment
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Restart payments
+      ansible.builtin.service:
+        name: payments
+        state: restarted

@@ -1,0 +1,19 @@
+## step 18 with payments.yml itself: the certificate task goes out, the playbook runs, the task comes back
+ansible-playbook payments.yml | tail -4
+cp payments.yml all.yml
+python3 -c "s=open('all.yml').read(); a=s.index('    - name: The certificate'); b=s.index('    - name: The service'); open('payments.yml','w').write(s[:a]+s[b:])"
+ansible-playbook payments.yml | tail -4
+ansible web -a 'ls /etc/parcelpost'
+cp all.yml payments.yml
+## the new task
+printf '%s\n' '    - name: The old certificate is gone' '      ansible.builtin.file:' '        path: /etc/parcelpost/old-bank-ca.crt' '        state: absent' '' > task.txt
+python3 -c "s=open('all.yml').read(); b=s.index('    - name: The service'); open('payments.yml','w').write(s[:b]+open('task.txt').read()+s[b:])"
+diff all.yml payments.yml
+ansible-playbook payments.yml
+ansible web -a 'ls /etc/parcelpost'
+ansible-playbook payments.yml | tail -4
+ansible all -a 'ls -l /etc/parcelpost/bank-ca.crt'
+## does a restart of the service run on web1 and web2? (the start time of the service)
+ansible web -a 'systemctl show payments -p ActiveEnterTimestamp'
+## nothing of Ansible stays
+ansible web1 -a 'ls -A /home/ubuntu/.ansible/tmp'

@@ -1,0 +1,51 @@
+## box 1: Find the server with the fault
+./pay.sh 9
+ssh -F ssh_config web1 ls /etc/parcelpost
+ssh -F ssh_config web3 ls /etc/parcelpost
+## box 2: Say hello to three servers
+uv tool install ansible-core
+ansible-inventory --graph
+ansible all -m ansible.builtin.ping
+ansible all -i inventory.ini -i web4, -m ansible.builtin.ping
+## box 3: Ask three questions
+ansible web -a 'ls /etc/parcelpost/bank-ca.crt'
+ansible web -a 'sha256sum /etc/parcelpost/payments.conf'
+ansible web3 -b -a 'journalctl -u payments -n 1 -o cat'
+## box 4: Do a step and a state two times
+ansible web1 -m ansible.builtin.shell -a 'echo "color=blue" >> /tmp/step.txt'
+ansible web1 -m ansible.builtin.shell -a 'echo "color=blue" >> /tmp/step.txt'
+ansible web1 -a 'cat /tmp/step.txt'
+ansible web1 -m ansible.builtin.lineinfile -a 'path=/tmp/state.txt line=color=blue create=true'
+ansible web1 -m ansible.builtin.lineinfile -a 'path=/tmp/state.txt line=color=blue create=true'
+ansible web1 -a 'cat /tmp/state.txt'
+## box 5: Read the plan
+ansible-playbook payments.yml --syntax-check
+ansible-playbook payments.yml --check --diff
+ansible web3 -a 'ls /etc/parcelpost'
+## box 6: Repair, repeat, and find a change by hand
+ansible-playbook payments.yml
+ansible-playbook payments.yml
+./pay.sh 9
+ssh -F ssh_config web2 sudo sed -i s/5/50/ /etc/parcelpost/payments.conf
+ansible-playbook payments.yml --diff
+## box 7: Remove the old certificate
+ansible web -a 'ls /etc/parcelpost'
+python3 ../task.py
+ansible-playbook payments.yml
+ansible web -a 'ls /etc/parcelpost'
+## the lab
+ansible web3 -b -m ansible.builtin.file -a 'path=/etc/parcelpost/bank-ca.crt state=absent'
+ansible web3 -b -m ansible.builtin.service -a 'name=payments state=restarted'
+./pay.sh 3
+ansible-playbook broken.yml
+sed -i.bak 's/name: payment$/name: payments/' broken.yml
+ansible-playbook broken.yml
+./pay.sh 3
+ansible web3 -b -m ansible.builtin.service -a 'name=payments state=restarted'
+./pay.sh 3
+## the drill
+python3 ../drill.py
+ansible-playbook drill.yml
+## serial: 1, and a task that fails: the other servers keep their state
+sed 's/^  hosts: web$/  hosts: web\n  serial: 1/; s/name: payments$/name: payment/' payments.yml > serial.yml
+ansible-playbook serial.yml

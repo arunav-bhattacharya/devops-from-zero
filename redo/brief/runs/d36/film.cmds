@@ -1,0 +1,38 @@
+## step 1 and 2: nine payments, and the start page of each server
+./pay.sh 9
+for s in web1 web2 web3; do ssh -F ssh_config $s 'python3 -c "import urllib.request as u; print(u.urlopen(\"http://localhost:8000\").read().decode().strip())"'; done
+## the four lines by hand: which files are on each server, as root sees them
+for s in web1 web2 web3; do echo "$s:" $(ssh -F ssh_config $s ls /etc/parcelpost); done
+## inventory
+cat inventory.ini
+ansible-inventory --graph
+## first contact
+ansible all -m ansible.builtin.ping
+## the ad-hoc question
+ansible web -a 'ls /etc/parcelpost/bank-ca.crt'
+## the log of web3
+ssh -F ssh_config web3 sudo journalctl -u payments -n 1 -o cat
+## check mode, then the real run, then again
+ansible-playbook payments.yml --check --diff
+ansible web3 -a 'ls /etc/parcelpost'
+ansible-playbook payments.yml
+ansible-playbook payments.yml
+./pay.sh 9
+## by hand on web2
+ssh -F ssh_config web2 cat /etc/parcelpost/payments.conf
+ssh -F ssh_config web2 sudo sed -i s/5/50/ /etc/parcelpost/payments.conf
+ssh -F ssh_config web2 cat /etc/parcelpost/payments.conf
+ansible-playbook payments.yml --diff
+ssh -F ssh_config web2 cat /etc/parcelpost/payments.conf
+ansible-playbook payments.yml
+## a task that is not there any more
+python3 -c "s=open('payments.yml').read(); a=s.index('    - name: The certificate'); b=s.index('    - name: The service'); open('short.yml','w').write(s[:a]+s[b:])"
+diff payments.yml short.yml
+ansible-playbook short.yml
+ansible web -a 'ls /etc/parcelpost/bank-ca.crt'
+## the old certificate goes: state absent
+ansible web -a 'ls /etc/parcelpost'
+ansible web -b -m ansible.builtin.file -a 'path=/etc/parcelpost/old-bank-ca.crt state=absent'
+ansible web -b -m ansible.builtin.file -a 'path=/etc/parcelpost/old-bank-ca.crt state=absent'
+ansible web -a 'ls /etc/parcelpost'
+./pay.sh 9

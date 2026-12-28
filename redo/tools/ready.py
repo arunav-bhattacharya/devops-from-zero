@@ -56,6 +56,19 @@ def words():
     for c in codes({k: v for k, v in L.items() if k != "stage"}):
         for l in c.split("\n"):
             if len(l) > 80 and "uses:" not in l: say("page", f"a code line with {len(l)} characters (75 fit): {l[:90]}")
+    def terms(o):
+        if isinstance(o, dict):
+            if isinstance(o.get("src"), str) and o.get("lang") == "text": yield o["src"]
+            for v in o.values(): yield from terms(v)
+        elif isinstance(o, list):
+            for v in o: yield from terms(v)
+        elif isinstance(o, str): yield from re.findall(r"```text[^\n]*\n(.*?)```", o, re.S)
+    for c in terms({k: v for k, v in L.items() if k != "stage"}):
+        if not re.search(r"^\$ ", c, re.M): continue
+        go = False
+        for l in c.split("\n"):
+            cmd = l.startswith("$ ") or go; go = cmd and l.rstrip().endswith("\\")
+            if not cmd and len(l) > 84: print(f"LOOK page: a line of output with {len(l)} characters is cut on the page (80 fit): {l[:100]}")
     an = ((S.get("view") or {}).get("analogy") or [0])[0]; want = next((k for k, x in enumerate(L["sections"], 1) if (x.get("steps") or [0, 0])[0] <= an <= (x.get("steps") or [0, 0])[1]), None)
     if want and L.get("analogy_part") != want: say("page", f"analogy_part must be {want}: the part (counted from 1) with the comparison of the film, step {an}")
     st = L.get("stage")

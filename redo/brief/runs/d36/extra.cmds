@@ -1,0 +1,42 @@
+## a server that is not there
+ansible all -i inventory.ini -i web4, -m ansible.builtin.ping
+## the user and the rights
+ansible web1 -a whoami
+ansible web1 -b -a whoami
+ansible web1 -m ansible.builtin.copy -a 'content=x dest=/etc/parcelpost/x.txt'
+## is a file the same on all three
+ansible web -a 'sha256sum /etc/parcelpost/payments.conf'
+ansible web -m ansible.builtin.stat -a 'path=/etc/parcelpost/bank-ca.crt get_checksum=false get_mime=false'
+## a step two times, a state two times
+ansible web1 -m ansible.builtin.shell -a 'echo "color=blue" >> /tmp/step.txt'
+ansible web1 -m ansible.builtin.shell -a 'echo "color=blue" >> /tmp/step.txt'
+ansible web1 -a 'cat /tmp/step.txt'
+ansible web1 -m ansible.builtin.lineinfile -a 'path=/tmp/state.txt line=color=blue create=true'
+ansible web1 -m ansible.builtin.lineinfile -a 'path=/tmp/state.txt line=color=blue create=true'
+ansible web1 -a 'cat /tmp/state.txt'
+## check mode: what is the exit code when something must change?
+ansible-playbook payments.yml --check | tail -4; echo "exit ${PIPESTATUS[0]}"
+ansible-playbook payments.yml --syntax-check
+ansible-playbook payments.yml --list-hosts
+ansible-playbook payments.yml --list-tasks
+ansible-playbook payments.yml --limit web1 | tail -3
+## the lost handler: broken.yml on web3 without the certificate
+ansible-playbook broken.yml
+./pay.sh 3
+ssh -F ssh_config web3 ls /etc/parcelpost
+sed -i.bak 's/name: payment$/name: payments/' broken.yml
+diff payments.yml broken.yml
+ansible-playbook broken.yml
+./pay.sh 3
+ansible web3 -b -m ansible.builtin.service -a 'name=payments state=restarted' | head -3
+./pay.sh 3
+## the same with --force-handlers
+ansible web3 -b -m ansible.builtin.file -a 'path=/etc/parcelpost/bank-ca.crt state=absent'
+ansible web3 -b -m ansible.builtin.service -a 'name=payments state=restarted' | head -3
+./pay.sh 3
+mv broken.yml.bak broken.yml
+ansible-playbook broken.yml --force-handlers
+./pay.sh 3
+## no Python?
+ansible web1 -m ansible.builtin.raw -a 'python3 --version'
+ansible --version | head -1

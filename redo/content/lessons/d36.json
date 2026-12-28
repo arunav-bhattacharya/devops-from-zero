@@ -1,0 +1,2205 @@
+{
+ "id": "d36",
+ "format": 2,
+ "title": "Ansible: one instruction for all servers",
+ "minutes": 80,
+ "film": "d36-concept",
+ "terminal": {
+  "dir": "parcelpost",
+  "branch": ""
+ },
+ "lead": "Each third payment of Parcelpost fails, and all three servers look healthy. Grace copied a certificate by hand and forgot one server. Now she writes how each server must be, and Ansible checks all of them.",
+ "goal": "By the end, you can list your servers, ask all of them one question, and write a playbook that repairs only what is different. You can also prove it with a second run.",
+ "before": [
+  {
+   "id": "d07",
+   "idea": "SSH opens a safe login on another computer, with a key and no password."
+  },
+  {
+   "id": "d06",
+   "idea": "A service is a program that systemd starts, and only root can change its files."
+  },
+  {
+   "id": "d31",
+   "idea": "Terraform makes servers from a file, and you see a plan before each change."
+  }
+ ],
+ "warmup": {
+  "q": "A script adds one line to a settings file: `echo \"color=blue\" >> settings`. It stops in the middle of its work, so you start it again from the top. What is in the file?",
+  "options": [
+   "The line, one time, because the shell looks first",
+   "Nothing, because the second run removes the line",
+   "The line, two times",
+   "An error, because the file exists already"
+  ],
+  "answer": 2,
+  "why": "The sign `>>` adds a line each time and does not look into the file. On the practice server, two runs gave two lines. The part \"States, not steps\" shows a module that looks first."
+ },
+ "sections": [
+  {
+   "h": "Three servers, one forgotten step",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "2.96",
+   "body": "A group of servers must be equal, and nobody sees when one of them is not. Test each server, not only the address that the customers use.\n\nThe practice place has three servers, a load balancer and a bank. All of them are containers on your computer. The script `pay.sh` buys labels one after the other:\n\n```text\n$ ./pay.sh 9\n1  Label paid      (web1)\n2  Label paid      (web2)\n3  Payment failed  (web3)\n4  Label paid      (web1)\n5  Label paid      (web2)\n6  Payment failed  (web3)\n7  Label paid      (web1)\n8  Label paid      (web2)\n9  Payment failed  (web3)\n```\n\nThe load balancer gives the payments to the servers in turn, so the fault comes at each third payment. With many customers at the same time, the order is not so clean. Then about one third of the payments fail.\n\nThe reason stands in the log of `web3`, and only there:\n\n```text\n$ ssh -F ssh_config web3 sudo journalctl -u payments -n 1 -o cat\npayment failed: [SSL: CERTIFICATE_VERIFY_FAILED]\n  certificate verify failed:\n  unable to get local issuer certificate (_ssl.c:1001)\n```\n\nThe log has this as one long line.\n\nThe service does not trust the bank, because it does not have the file `bank-ca.crt`. This file is the certificate of the authority that signed the certificate of the bank. It is not a secret.\n\nThese are the twelve small jobs of Monday:\n\n| Job | web1 | web2 | web3 |\n|---|---|---|---|\n| Install the package `python3-urllib3` | done | done | done |\n| Write `payments.conf` | done | done | done |\n| Copy `bank-ca.crt` | done | done | forgotten |\n| Start the service again | done | done | done |\n\nThe start page needs no bank, so it is good on all three servers. A better check buys a test label on each server.",
+   "try": {
+    "title": "Find the server with the fault",
+    "minutes": 6,
+    "steps": [
+     "Start Docker. Open the folder `labs/parcelpost` in the terminal, and run the first line of the box. It makes the servers, and at the first time it needs one or two minutes.",
+     "Run the second line, and look at the names in brackets.",
+     "Run the last two lines. Compare the files of `web1` and `web3`."
+    ],
+    "expect": "Each third payment fails, and it is always `web3`. In its folder, the file `bank-ca.crt` is missing.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "./setup.sh\n./pay.sh 9\nssh -F ssh_config web1 ls /etc/parcelpost\nssh -F ssh_config web3 ls /etc/parcelpost"
+    }
+   },
+   "no_figure": "Three servers with the same four jobs are a table.",
+   "q": "Why does each third payment fail when all servers look healthy?",
+   "next": "How does one computer reach all three servers?",
+   "refs": [
+    {
+     "title": "nginx: how the load balancer gives requests in turn",
+     "url": "https://nginx.org/en/docs/http/load_balancing.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Your list of servers",
+   "steps": [
+    5,
+    7
+   ],
+   "still": "6.96",
+   "body": "Install Ansible on one computer, the control node, and write your servers into an inventory.\n\n```bash\n$ uv tool install ansible-core\n```\n\n`ansible-core` is the small package: the commands and the normal modules. The package `ansible` has the same commands and many more modules. The control node can be macOS or Linux. On Windows, Ansible needs WSL.\n\nThe inventory has one group:\n\n```ini inventory.ini:1\n[web]\nweb1\nweb2\nweb3\n```\n\nThe names are the names that SSH knows. In the practice place, the file `ssh_config` says that `web1` is port 2201 on your own computer. For real servers, you can also write the address into the inventory: `web1 ansible_host=192.0.2.11`.\n\nThe third file has the settings for this folder. Ansible reads `ansible.cfg` when you start it from here:\n\n```ini ansible.cfg:2\n[defaults]\ninventory = inventory.ini\ninterpreter_python = /usr/bin/python3\n\n[ssh_connection]\nssh_args = -F ssh_config -o ControlMaster=auto -o ControlPersist=60s\n```\n\nThe module `ping` is not the ping of the network. It does a login with SSH and starts Python on the server. So `pong` proves the two things that Ansible needs.\n\n| Answer | Meaning | Look at |\n|---|---|---|\n| `SUCCESS`, `pong` | SSH and Python work | |\n| `UNREACHABLE!` | The login does not work | The address, the port, the key, the user |\n| `FAILED!` | The login works, but the task does not | The text after `msg` |\n\nAnsible can write a warning about the key type DSA when it starts. It comes from one of its packages. You do not use this key type, so ignore it.",
+   "try": {
+    "title": "Say hello to three servers",
+    "minutes": 5,
+    "steps": [
+     "Run the first line of the box. It installs Ansible on your computer.",
+     "Run the second line. It shows your inventory as a tree.",
+     "Run the third line, and count the answers.",
+     "Run the last line. It adds a server `web4` that does not exist."
+    ],
+    "expect": "Three times `pong`. The last command has the answer `web4 | UNREACHABLE!`, and the other three servers still say `pong`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "uv tool install ansible-core\nansible-inventory --graph\nansible all -m ansible.builtin.ping\nansible all -i inventory.ini -i web4, -m ansible.builtin.ping"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the files, a table and exceptions.",
+   "q": "How does one computer reach all three servers?",
+   "next": "How do you ask all of them one question?",
+   "refs": [
+    {
+     "title": "Ansible: how to build your inventory",
+     "url": "https://docs.ansible.com/ansible/latest/inventory_guide/intro_inventory.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Ansible: installation and what a server needs",
+     "url": "https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "One question to all",
+   "steps": [
+    8,
+    8
+   ],
+   "still": "8.96",
+   "body": "Use an ad-hoc command for a question. It has the group, a module and the values of the module:\n\n```bash\n$ ansible web -m ansible.builtin.command -a 'ls /etc/parcelpost/bank-ca.crt'\n```\n\n`command` is the normal module, so you can leave `-m` out. This is the answer of the three servers. At the start, Ansible also writes some lines with the word ERROR. We left them out here, and we broke one long line:\n\n```text\n$ ansible web -a 'ls /etc/parcelpost/bank-ca.crt'\nweb3 | FAILED | rc=2 >>\nls: cannot access '/etc/parcelpost/bank-ca.crt':\n  No such file or directory\nweb1 | CHANGED | rc=0 >>\n/etc/parcelpost/bank-ca.crt\nweb2 | CHANGED | rc=0 >>\n/etc/parcelpost/bank-ca.crt\n```\n\nTwo details surprise people:\n\n- `rc` is the exit code of the command. `ls` gives 2 for a file that is not there.\n- `CHANGED` is not true here. `ls` changes nothing, but Ansible cannot know what a Linux command does. So the module `command` always says `CHANGED`.\n\nThese are the options that you need most:\n\n| Option | Meaning | Example |\n|---|---|---|\n| `-m` | The module | `-m ansible.builtin.ping` |\n| `-a` | The values of the module, or the Linux command | `-a 'ls /etc/parcelpost'` |\n| `-b` | Become: do it as `root` | `-b -a 'journalctl -u payments -n 1'` |\n| `-i` | A different inventory | `-i test.ini` |\n\nA file can be there and be wrong. So compare the content too: `sha256sum` gives a short number for the content of a file. Equal files have equal numbers.",
+   "try": {
+    "title": "Ask three questions",
+    "minutes": 5,
+    "steps": [
+     "Run the first line of the box. It asks for the certificate.",
+     "Run the second line. It compares the content of the setting on all servers.",
+     "Run the last line. It reads the log of `web3` as `root`."
+    ],
+    "expect": "`web3` has no certificate. The three numbers of the setting are equal, so this file is the same on all servers. The log says `certificate verify failed`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "ansible web -a 'ls /etc/parcelpost/bank-ca.crt'\nansible web -a 'sha256sum /etc/parcelpost/payments.conf'\nansible web3 -b -a 'journalctl -u payments -n 1 -o cat'"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the files, a table and exceptions.",
+   "q": "How do you ask all of them one question?",
+   "next": "Why not send the repair to all servers in the same way?",
+   "refs": [
+    {
+     "title": "Ansible: ad hoc commands",
+     "url": "https://docs.ansible.com/ansible/latest/command_guide/intro_adhoc.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "States, not steps",
+   "steps": [
+    9,
+    10
+   ],
+   "still": "10.96",
+   "body": "Choose a module that knows a state. Then the second run does no harm.\n\nWe did the same small job two times on `web1`, first as a step and then as a state:\n\n| Module | Run 1 | Run 2 | Lines |\n|---|---|---|---|\n| `shell`, a step | changed | changed | 2 |\n| `lineinfile`, a state | changed | not changed | 1 |\n\nThe word for the second row is `idempotent`: two runs have the same result as one run.\n\nMost modules of Ansible work like this. Each one has its own way to say the state. The full names begin with `ansible.builtin.`, for example `ansible.builtin.copy`:\n\n| Module | It looks after | The state |\n|---|---|---|\n| `copy` | A file with a content | `src` or `content`, `dest`, `mode` |\n| `file` | A file, a folder, or the rights | `state: directory`, `state: absent` |\n| `apt` | A package on Ubuntu and Debian | `state: present`, `state: absent` |\n| `service` | A service | `state: started`, `enabled: true` |\n\nTwo values of `service` look like states, but they are steps: `restarted` and `reloaded` do their work in each run. So they belong into a handler.\n\nThe modules `command` and `shell` also do their work in each run. Use them only when no other module does the job.\n\n`ansible-doc ansible.builtin.copy` shows the help page of a module in the terminal, with examples at the end.",
+   "try": {
+    "title": "Do a step and a state two times",
+    "minutes": 5,
+    "steps": [
+     "Run the first line of the box two times. It adds a line with the shell.",
+     "Run the second line, and count the lines of the file.",
+     "Run the third line two times. It uses a module that knows a state. Read the word `changed` each time.",
+     "Run the last line, and count again."
+    ],
+    "expect": "The file `step.txt` has two lines. The file `state.txt` has one line, and the second run says `\"changed\": false`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "ansible web1 -m ansible.builtin.shell -a 'echo \"color=blue\" >> /tmp/step.txt'\nansible web1 -a 'cat /tmp/step.txt'\nansible web1 -m ansible.builtin.lineinfile -a 'path=/tmp/state.txt line=color=blue create=true'\nansible web1 -a 'cat /tmp/state.txt'"
+    }
+   },
+   "no_figure": "Four modules with the same properties are a table, and the film shows the step and the state.",
+   "q": "Why not send the repair to all servers in the same way?",
+   "next": "Where do you write the states, so that a team can use them?",
+   "refs": [
+    {
+     "title": "Ansible: the module copy",
+     "url": "https://docs.ansible.com/ansible/latest/collections/ansible/builtin/copy_module.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The first playbook",
+   "steps": [
+    11,
+    14
+   ],
+   "still": "12.96",
+   "body": "Write one task for each state, and give it a name that says the state. This is the complete playbook of Grace:\n\n```yaml payments.yml:18\n- name: Payment servers\n  hosts: web\n  become: true\n  tasks:\n    - name: The package is installed\n      ansible.builtin.apt:\n        name: python3-urllib3\n        state: present\n\n    - name: The setting is correct\n      ansible.builtin.copy:\n        src: payments.conf\n        dest: /etc/parcelpost/payments.conf\n        mode: \"0644\"\n      notify: Restart payments\n\n    - name: The certificate of the bank is there\n      ansible.builtin.copy:\n        src: bank-ca.crt\n        dest: /etc/parcelpost/bank-ca.crt\n        mode: \"0644\"\n      notify: Restart payments\n\n    - name: The service runs\n      ansible.builtin.service:\n        name: payments\n        state: started\n        enabled: true\n\n  handlers:\n    - name: Restart payments\n      ansible.builtin.service:\n        name: payments\n        state: restarted\n```\n\nRead it from the top:\n\n- `hosts: web` is the group of the inventory.\n- `become: true` does each task as `root`. Without it, the copy fails with `Destination /etc/parcelpost not writable`.\n- `src: bank-ca.crt` has no folder. Ansible looks in the folder `files` beside the playbook.\n- `mode: \"0644\"` stands in quotes, so that YAML does not change the number.\n- `enabled: true` starts the service also when the server starts.\n\nTwo tasks have the same line `notify`. If both of them change something, the handler still runs only one time, after the last task.\n\nThis has a trap. **When a later task fails, the handler does not run on this server.**\n\nIn the next run, the file is already there, so the task says `ok` and calls nobody. The recap looks perfect, but the service does not know the new file.\n\nFor this case, start the run that repairs the fault, and then restart the service by hand with one ad-hoc command. The option `--force-handlers` prevents the trap: then the handlers run also after a failure.",
+   "figure": {
+    "title": "A task that fails can take the restart away",
+    "lead": "Two runs one after the other on web3. The second one repairs the fault in the playbook, but not the service.",
+    "svg": "<svg viewBox=\"0 0 700 252\" role=\"img\" aria-label=\"Two runs on web3. Run 1: the certificate is changed, then the next task fails, so the handler does not run. Run 2: the certificate is ok, the next task is ok, and nothing calls the handler. The service still has no new certificate.\"><text class=\"lbl\" x=\"191\" y=\"20\" text-anchor=\"middle\">Certificate task</text><text class=\"lbl\" x=\"377\" y=\"20\" text-anchor=\"middle\">Service task</text><text class=\"lbl\" x=\"577\" y=\"20\" text-anchor=\"middle\">Handler</text><text class=\"lbl\" x=\"50\" y=\"65\" text-anchor=\"middle\">Run 1</text><rect class=\"card butter\" x=\"118\" y=\"36\" width=\"146\" height=\"48\" rx=\"6\"/><text class=\"lbl\" x=\"191\" y=\"64.5\" text-anchor=\"middle\">changed</text><line class=\"ln\" x1=\"269\" y1=\"60\" x2=\"299\" y2=\"60\"/><path class=\"ah\" d=\"M299 60L291.0 56.4L291.0 63.6Z\"/><rect class=\"card peach\" x=\"304\" y=\"36\" width=\"146\" height=\"48\" rx=\"6\"/><text class=\"lbl\" x=\"377\" y=\"64.5\" text-anchor=\"middle\">failed</text><line class=\"ln-r\" x1=\"455\" y1=\"60\" x2=\"485\" y2=\"60\"/><path class=\"ah\" d=\"M485 60L477.0 56.4L477.0 63.6Z\"/><rect class=\"card stone\" x=\"490\" y=\"36\" width=\"174\" height=\"48\" rx=\"6\"/><text class=\"lbl\" x=\"577\" y=\"58\" text-anchor=\"middle\">no restart</text><text class=\"cap sm\" x=\"577\" y=\"74\" text-anchor=\"middle\">the run stops here</text><text class=\"lbl\" x=\"50\" y=\"139\" text-anchor=\"middle\">Run 2</text><rect class=\"card mint\" x=\"118\" y=\"110\" width=\"146\" height=\"48\" rx=\"6\"/><text class=\"lbl\" x=\"191\" y=\"138.5\" text-anchor=\"middle\">ok</text><line class=\"ln\" x1=\"269\" y1=\"134\" x2=\"299\" y2=\"134\"/><path class=\"ah\" d=\"M299 134L291.0 130.4L291.0 137.6Z\"/><rect class=\"card mint\" x=\"304\" y=\"110\" width=\"146\" height=\"48\" rx=\"6\"/><text class=\"lbl\" x=\"377\" y=\"138.5\" text-anchor=\"middle\">ok</text><line class=\"ln-r\" x1=\"455\" y1=\"134\" x2=\"485\" y2=\"134\"/><path class=\"ah\" d=\"M485 134L477.0 130.4L477.0 137.6Z\"/><rect class=\"card stone\" x=\"490\" y=\"110\" width=\"174\" height=\"48\" rx=\"6\"/><text class=\"lbl\" x=\"577\" y=\"132\" text-anchor=\"middle\">no restart</text><text class=\"cap sm\" x=\"577\" y=\"148\" text-anchor=\"middle\">nobody calls it</text><rect class=\"card acc\" x=\"118\" y=\"192\" width=\"546\" height=\"48\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"391\" y=\"220.5\" text-anchor=\"middle\">web3 has the file, and the service does not know it</text></svg>",
+    "phone": "<svg viewBox=\"0 0 340 372\" role=\"img\" aria-label=\"Two runs on web3. Run 1: the certificate is changed, then the next task fails, so the handler does not run. Run 2: the certificate is ok, the next task is ok, and nothing calls the handler. The service still has no new certificate.\"><text class=\"lbl\" x=\"85\" y=\"20\" text-anchor=\"middle\">Run 1</text><rect class=\"card butter\" x=\"6\" y=\"34\" width=\"158\" height=\"54\" rx=\"6\"/><text class=\"lbl\" x=\"85\" y=\"59\" text-anchor=\"middle\">changed</text><text class=\"cap sm\" x=\"85\" y=\"75\" text-anchor=\"middle\">certificate task</text><line class=\"ln\" x1=\"85\" y1=\"93\" x2=\"85\" y2=\"117\"/><path class=\"ah\" d=\"M85 117L88.6 109.0L81.4 109.0Z\"/><rect class=\"card peach\" x=\"6\" y=\"122\" width=\"158\" height=\"54\" rx=\"6\"/><text class=\"lbl\" x=\"85\" y=\"147\" text-anchor=\"middle\">failed</text><text class=\"cap sm\" x=\"85\" y=\"163\" text-anchor=\"middle\">service task</text><line class=\"ln-r\" x1=\"85\" y1=\"181\" x2=\"85\" y2=\"205\"/><path class=\"ah\" d=\"M85 205L88.6 197.0L81.4 197.0Z\"/><rect class=\"card stone\" x=\"6\" y=\"210\" width=\"158\" height=\"54\" rx=\"6\"/><text class=\"lbl\" x=\"85\" y=\"235\" text-anchor=\"middle\">no restart</text><text class=\"cap sm\" x=\"85\" y=\"251\" text-anchor=\"middle\">the run stops here</text><text class=\"lbl\" x=\"255\" y=\"20\" text-anchor=\"middle\">Run 2</text><rect class=\"card mint\" x=\"176\" y=\"34\" width=\"158\" height=\"54\" rx=\"6\"/><text class=\"lbl\" x=\"255\" y=\"59\" text-anchor=\"middle\">ok</text><text class=\"cap sm\" x=\"255\" y=\"75\" text-anchor=\"middle\">certificate task</text><line class=\"ln\" x1=\"255\" y1=\"93\" x2=\"255\" y2=\"117\"/><path class=\"ah\" d=\"M255 117L258.6 109.0L251.4 109.0Z\"/><rect class=\"card mint\" x=\"176\" y=\"122\" width=\"158\" height=\"54\" rx=\"6\"/><text class=\"lbl\" x=\"255\" y=\"147\" text-anchor=\"middle\">ok</text><text class=\"cap sm\" x=\"255\" y=\"163\" text-anchor=\"middle\">service task</text><line class=\"ln-r\" x1=\"255\" y1=\"181\" x2=\"255\" y2=\"205\"/><path class=\"ah\" d=\"M255 205L258.6 197.0L251.4 197.0Z\"/><rect class=\"card stone\" x=\"176\" y=\"210\" width=\"158\" height=\"54\" rx=\"6\"/><text class=\"lbl\" x=\"255\" y=\"235\" text-anchor=\"middle\">no restart</text><text class=\"cap sm\" x=\"255\" y=\"251\" text-anchor=\"middle\">nobody calls it</text><rect class=\"card acc\" x=\"6\" y=\"292\" width=\"328\" height=\"64\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"170\" y=\"319\" text-anchor=\"middle\">web3 has the file,</text><text class=\"lbl on-acc\" x=\"170\" y=\"341\" text-anchor=\"middle\">the service does not know it</text></svg>",
+    "caption": "Two runs of `broken.yml` on the practice servers, the second one with the correct name."
+   },
+   "try": {
+    "title": "Read the plan",
+    "minutes": 4,
+    "steps": [
+     "Open `payments.yml` in your editor, and find the four tasks and the handler.",
+     "Run the first line of the box. It only reads the file and looks for errors.",
+     "Run the second line. Look for the word `changed`.",
+     "Run the last line. It proves that the plan changed nothing."
+    ],
+    "expect": "The plan has `changed: [web3]` two times: at the certificate and at the handler. The last command still shows no `bank-ca.crt`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "ansible-playbook payments.yml --syntax-check\nansible-playbook payments.yml --check --diff\nansible web3 -a 'ls /etc/parcelpost'"
+    }
+   },
+   "q": "Where do you write the states, so that a team can use them?",
+   "next": "What occurs in the real run, and in the run after it?",
+   "refs": [
+    {
+     "title": "Ansible: handlers",
+     "url": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_handlers.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Ansible: handlers and failure",
+     "url": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_error_handling.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Run it again",
+   "steps": [
+    15,
+    19
+   ],
+   "still": "16.96",
+   "body": "Look at the plan first, then start the run, then start it again. The third step is the proof that your playbook has only states.\n\nThe two options are different, and they work well together:\n\n| Command | Changes the servers | Shows |\n|---|---|---|\n| `--check` | no | which tasks want to change something |\n| `--diff` | yes | the lines that are different |\n| `--check --diff` | no | the two together |\n\nThis is the recap of the first run and of the second run. We made the lines shorter:\n\n```text\n$ ansible-playbook payments.yml\nweb1  : ok=5  changed=0  unreachable=0  failed=0\nweb2  : ok=5  changed=0  unreachable=0  failed=0\nweb3  : ok=6  changed=2  unreachable=0  failed=0\n$ ansible-playbook payments.yml\nweb1  : ok=5  changed=0  unreachable=0  failed=0\nweb2  : ok=5  changed=0  unreachable=0  failed=0\nweb3  : ok=5  changed=0  unreachable=0  failed=0\n```\n\nWhy does it say 5, when the playbook has four tasks? Ansible has one task more at the start, `Gathering Facts`. And `web3` has 6 in the first run, because the handler counts too. `changed=2` is the certificate and the restart.\n\nThe plan is not perfect. A task with `command` or `shell` does nothing in check mode, so the plan does not know its result.\n\nThe exit code can surprise you in a pipeline. On the practice servers, `--check` ended with 0, also when `web3` had two changes to make. So a night job must read the recap, or it stays green while the servers are different.\n\n| Exit code | Meaning in our runs |\n|---|---|\n| 0 | No task failed. It does not say if something changed |\n| 2 | A task failed on one server or more |\n| 4 | Ansible did not reach a server |\n\nTo see drift, change one line by hand and run the playbook with `--diff`. Ansible finds it only if a task names this file. A new file that no task names stays invisible.",
+   "try": {
+    "title": "Repair, repeat, and find a change by hand",
+    "minutes": 7,
+    "steps": [
+     "Run the first two lines of the box. They are the same command. Compare the two recaps.",
+     "Run the third line. Nine labels must come.",
+     "Run the fourth line. It changes the time limit on `web2` by hand, from 5 to 50.",
+     "Run the last line. Find the line with 50 and the line with 5."
+    ],
+    "expect": "The first recap has `changed=2` for `web3`, and the second one has `changed=0` for all. After the change by hand, the run says `changed: [web2]`, and the time limit is 5 again.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "ansible-playbook payments.yml\nansible-playbook payments.yml\n./pay.sh 9\nssh -F ssh_config web2 sudo sed -i s/5/50/ /etc/parcelpost/payments.conf\nansible-playbook payments.yml --diff"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the files, a table and exceptions.",
+   "q": "What occurs in the real run, and in the run after it?",
+   "next": "Do you need Ansible for each server?",
+   "refs": [
+    {
+     "title": "Ansible: check mode and diff mode",
+     "url": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_checkmode.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When, dos and don’ts",
+   "steps": [
+    20,
+    22
+   ],
+   "still": "21.96",
+   "body": "Use Ansible for servers that stay for months or years. If you replace a server at each change, build a new one.\n\n| Your case | Use |\n|---|---|\n| Some servers that must stay equal | A playbook |\n| No server yet | Terraform makes it. Ansible can set up what is in it |\n| The app runs in a container | The image has the files. Ansible looks after the computer below it |\n| One server, new in minutes | A start script |\n| One question today | An ad-hoc command |\n\nThe lesson [Your first Terraform](#d31) shows how a server comes from a file. Terraform keeps a state file, so it can remove what you delete from the code. Ansible has no such file. This is why a deleted task removes nothing.\n\nTo remove a thing, write the state `absent`, and keep the task until each server had one run:\n\n```yaml payments.yml:4\n- name: The old certificate is gone\n  ansible.builtin.file:\n    path: /etc/parcelpost/old-bank-ca.crt\n    state: absent\n```\n\nBefore a playbook goes to real servers:\n\n1. Run `ansible-playbook payments.yml --syntax-check`.\n2. Run it with `--check --diff`, and read each line that changes.\n3. Run it on one server with `--limit web1`, and test this server.\n4. Run it on all servers, and run it again. The second recap must show `changed=0`.",
+   "try": {
+    "title": "Remove the old certificate",
+    "minutes": 5,
+    "steps": [
+     "Run the first line of the box. The old certificate is on all three servers.",
+     "Open `payments.yml`. Put the task `The old certificate is gone` from the text above between the certificate task and the service task. Give it the same indent as the other tasks.",
+     "Run the last two lines of the box."
+    ],
+    "expect": "The run shows `changed` for the new task on all three servers. After it, the folder has only `bank-ca.crt` and `payments.conf`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "ansible web -a 'ls /etc/parcelpost'\nansible-playbook payments.yml\nansible web -a 'ls /etc/parcelpost'"
+    }
+   },
+   "no_figure": "Five cases with one answer each are a table.",
+   "q": "Do you need Ansible for each server?",
+   "next": "Each task has one value for all servers. What changes when a test server needs a different time limit? The lesson [Ansible roles: which value wins?](#d37) shows it.",
+   "refs": [
+    {
+     "title": "Ansible: introduction to playbooks",
+     "url": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_intro.html",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 1,
+ "analogy": "The film compares Ansible with a trainer of three teams. The trainer gives one instruction: all shoes are tied. A helper looks at each player and ties only the open shoes. This picture stops at one place: a trainer sees the teams all day. Ansible looks only when you start it, so it does not see a change between two runs.",
+ "in_your_world": "You find Ansible in a repository by its files. Look for a file `inventory` or `hosts`, and for `.yml` files with `hosts:` and `tasks:`. In a pipeline, look for `ansible-playbook` and read the recap at the end of the log. In a code review, look for `shell:` and `command:`. Ask if a module can do the same job.",
+ "mistake": "The usual mistake is a playbook full of `shell:` lines, copied from an old script. It runs, but it says `changed` each time, and a second run can do harm. Then nobody can see a real change in the recap. Use a module for each file, package and service. If you need one command, tell Ansible when it is done, for example with `creates: /path/of/the/result`.",
+ "compare": {
+  "title": "Three ways to change three servers",
+  "head": [
+   "Question",
+   "By hand",
+   "A shell script",
+   "A playbook"
+  ],
+  "rows": [
+   [
+    "Where is the list of the steps?",
+    "In one head",
+    "In a file",
+    "In a file"
+   ],
+   [
+    "What does a second run do?",
+    "All steps again",
+    "All steps again, if you write no checks",
+    "Only what is different"
+   ],
+   [
+    "Who sees a forgotten server?",
+    "The customer",
+    "Nobody, if the script does not say it",
+    "The recap, with one line for each server"
+   ],
+   [
+    "What do you see before the change?",
+    "Nothing",
+    "Nothing",
+    "The plan, with `--check --diff`"
+   ]
+  ],
+  "note": "For one server and one change, your hands are good enough. Write down what you did."
+ },
+ "worked": {
+  "title": "Be Ansible for one minute",
+  "steps": [
+   {
+    "say": "You read the inventory. The group `web` has three names, so you open three SSH connections."
+   },
+   {
+    "say": "Task 1 on `web3`: the package must be there. It is there. You report `ok`."
+   },
+   {
+    "say": "Task 2 on `web3`: the setting must have this content. You compare the two files, and they are equal. You report `ok`."
+   },
+   {
+    "say": "Task 3 on `web3`: the certificate must be there. The place is empty, so you copy the file. You report `changed`, and you write down the name of the handler.",
+    "code": "changed: [web3]",
+    "lang": "text"
+   },
+   {
+    "say": "Task 4 on `web3`: the service must run. It runs, so you report `ok`. You do not restart it now."
+   },
+   {
+    "say": "The tasks are at their end. On your note stands one handler for `web3`, so you restart the service there. `web1` and `web2` have no note.",
+    "code": "RUNNING HANDLER [Restart payments]\nchanged: [web3]",
+    "lang": "text"
+   }
+  ]
+ },
+ "lab": {
+  "title": "A perfect recap, and the payment still fails",
+  "minutes": 15,
+  "files": [
+   "labs/parcelpost/broken.yml",
+   "labs/parcelpost/payments.yml"
+  ],
+  "run": "ansible web3 -b -m ansible.builtin.file -a 'path=/etc/parcelpost/bank-ca.crt state=absent'\nansible web3 -b -m ansible.builtin.service -a 'name=payments state=restarted'\n./pay.sh 3",
+  "steps": [
+   "Run the three commands above. They take the certificate away from `web3` again, and one payment must fail.",
+   "Run `ansible-playbook broken.yml`. It stops with an error. Write down which task failed, and which task changed something on `web3`.",
+   "Repair the wrong name in `broken.yml`, and run the playbook again. All servers must show `failed=0` and `changed=0`.",
+   "Run `./pay.sh 3`. The payment on `web3` still fails. Say why, before you read the hints.",
+   "Repair `web3` with one ad-hoc command, and run `./pay.sh 3` again."
+  ],
+  "hints": [
+   "The name of the service is `payments`, with an `s`. The certificate is on `web3` after the first run. But when does the service read it?",
+   "The first run stopped before the handler. In the second run, the certificate is `ok`, so nobody calls the handler. Restart the service with the second command of the box."
+  ],
+  "done_when": "`./pay.sh 3` gives three labels, and you can say in one sentence why the second run did not restart the service. At the end, `./setup.sh down` removes all servers and keys."
+ },
+ "drill": {
+  "title": "Write a task and its handler from memory",
+  "minutes": 5,
+  "prompt": "Close this page. Write a playbook for the group `web`. It has one task: the file `payments.conf` is in the folder `/etc/parcelpost`. After a change, and only then, the service `payments` restarts. Then compare your lines with the answer.",
+  "answer": {
+   "lang": "yaml",
+   "src": "- name: Payment servers\n  hosts: web\n  become: true\n  tasks:\n    - name: The setting is correct\n      ansible.builtin.copy:\n        src: payments.conf\n        dest: /etc/parcelpost/payments.conf\n        mode: \"0644\"\n      notify: Restart payments\n  handlers:\n    - name: Restart payments\n      ansible.builtin.service:\n        name: payments\n        state: restarted"
+  }
+ },
+ "recap": [
+  "A forgotten step on one of three servers gives a fault that comes and goes, and the start page does not show it.",
+  "Ansible runs on one computer, the control node, and the servers need only SSH and Python.",
+  "An ad-hoc command asks many servers one question, and it repairs nothing.",
+  "A module looks first: `ok` was right already, and `changed` was repaired now.",
+  "A handler runs at the end, only after a change, and a failure before the end can take it away.",
+  "The second run must show `changed=0`, and a task that you delete removes nothing."
+ ],
+ "quiz": [
+  {
+   "q": "You run the same playbook two times one after the other. The second recap shows `changed=1` on each server. What is the most probable reason?",
+   "options": [
+    "The servers did not save the first change",
+    "One task is a step, for example a `shell` line",
+    "The handler always counts as a change",
+    "The inventory has each server two times"
+   ],
+   "answer": 1,
+   "why": "A state is already true in the second run, so it reports `ok`. A task with `shell` or `command` does its work each time and always reports `changed`."
+  },
+  {
+   "q": "Grace deletes the task for `old-bank-ca.crt` from her playbook and runs it on all servers. Where is the file now?",
+   "options": [
+    "Still on each server",
+    "Deleted, because no task names it",
+    "Moved into a backup folder",
+    "Deleted only on the servers with a change"
+   ],
+   "answer": 0,
+   "why": "Ansible looks only at the things that the playbook names, and it keeps no list of old tasks. To remove the file, write a task with `state: absent`."
+  },
+  {
+   "q": "`ansible all -m ansible.builtin.ping` gives `UNREACHABLE!` for one server. What do you look at first?",
+   "options": [
+    "The version of the module `ping`",
+    "The rights of `root` on the server",
+    "The login with SSH: address, port, user and key",
+    "The names of the tasks in the playbook"
+   ],
+   "answer": 2,
+   "why": "`UNREACHABLE!` means that Ansible did not come into the server. If the login works and the task does not, the word is `FAILED!`."
+  },
+  {
+   "q": "A task changes a settings file and calls a handler. The next task fails on the same server. You repair the playbook and run it again. What must you check?",
+   "options": [
+    "If the settings file is there two times",
+    "If the server is still in the inventory",
+    "If Ansible removed the settings file",
+    "If the service got its restart"
+   ],
+   "answer": 3,
+   "why": "The failure stopped the first run before the handler. In the second run, the file is `ok`, so nothing calls the handler. The service can still have its old setting."
+  },
+  {
+   "q": "A pipeline runs `ansible-playbook payments.yml --check` each night. One server is different. Which color has the step?",
+   "from": "d15",
+   "options": [
+    "Red, because `changed` is an error",
+    "Green, because the exit code is 0",
+    "Red, because check mode ends with 2",
+    "Yellow, because it is only a plan"
+   ],
+   "answer": 1,
+   "why": "A pipeline reads only the exit code. In our run, check mode ended with 0, also with two changes to make. So the job must read the recap and end with its own code."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Control node",
+   "plain": "The computer that runs Ansible, for example your laptop."
+  },
+  {
+   "term": "Inventory",
+   "plain": "The file with the names of your servers and their groups."
+  },
+  {
+   "term": "Ad-hoc command",
+   "plain": "One command to many servers that you do not save in a file."
+  },
+  {
+   "term": "Module",
+   "plain": "A small program of Ansible for one job. It looks first, and then it reports `ok` or `changed`."
+  },
+  {
+   "term": "Idempotent",
+   "plain": "Two runs have the same result as one run. The second run changes nothing."
+  },
+  {
+   "term": "Playbook",
+   "plain": "A YAML file with tasks for a group of servers. Each task is one state."
+  },
+  {
+   "term": "Handler",
+   "plain": "A task that runs at the end, and only when another task changed something."
+  },
+  {
+   "term": "Check mode",
+   "plain": "A run that shows what Ansible wants to change, and changes nothing."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "ansible-inventory --graph",
+   "what": "Show the servers and their groups as a tree."
+  },
+  {
+   "cmd": "ansible all -m ansible.builtin.ping",
+   "what": "Test SSH and Python on each server."
+  },
+  {
+   "cmd": "ansible web -a 'ls /etc/parcelpost'",
+   "what": "Run one Linux command on each server of a group."
+  },
+  {
+   "cmd": "ansible-playbook payments.yml --syntax-check",
+   "what": "Read the playbook and look for errors, with no server."
+  },
+  {
+   "cmd": "ansible-playbook payments.yml --check --diff",
+   "what": "Show the plan and the lines that are different. Change nothing."
+  },
+  {
+   "cmd": "ansible-playbook payments.yml",
+   "what": "Bring each server into the states of the playbook."
+  },
+  {
+   "cmd": "ansible-playbook payments.yml --limit web1",
+   "what": "Run the playbook on one server only."
+  },
+  {
+   "cmd": "ansible-doc ansible.builtin.copy",
+   "what": "Show the help page of a module."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate says: \"I ran the playbook three times today. Did I break something?\" Explain what a second and a third run do, and how your teammate can see it.",
+  "answer": "Each task says how the server must be, for example \"the certificate is there\". Ansible looks first and changes only what is different. So the second and the third run find nothing to repair, and the recap shows changed=0 for each server. If a number is not zero, I look at this task. Either somebody changed the server by hand between the runs, or the task is a shell line that does its work each time."
+ },
+ "interview": [
+  {
+   "q": "What does idempotent mean, and why is it important in Ansible?",
+   "a": "Two runs have the same result as one run. A module looks at the server first and changes only what is different. So I can start a playbook again after a failure, and I can use it to find drift. The proof is a second run with changed=0."
+  },
+  {
+   "q": "What does a server need before Ansible can use it?",
+   "a": "For Linux, a login with SSH and Python. Ansible is only on the control node. It sends each module over SSH, runs it there, and reads the answer. Many tasks also need the right to become root."
+  },
+  {
+   "q": "What is a handler, and what can go wrong with it?",
+   "a": "A handler is a task that runs at the end, and only when another task reports a change. The usual example is a restart after a new settings file. If a later task fails, the handler does not run on this server, and the next run does not call it. So I check the service, or I use force handlers."
+  },
+  {
+   "q": "Terraform or Ansible: which one do you use?",
+   "a": "Terraform makes the things from outside: servers, networks, databases. It has a state file and can remove them again. Ansible sets up what is in a server: packages, files, services. Many teams use both. When the app is in a container image, Ansible has less to do."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "What if a wrong playbook goes to all servers? By default, Ansible does each task on all servers of the group before it starts the next task. So one mistake comes to all of them at almost the same time.\n\nOne line in the head of the playbook changes this:\n\n```yaml payments.yml:3\n- name: Payment servers\n  hosts: web\n  serial: 1\n  become: true\n```\n\nWith `serial: 1`, Ansible does the full playbook on `web1`, then on `web2`, and then on `web3`. If all servers of one group fail, it stops, and the others keep their old state. The documentation calls this a rolling update.\n\nAnsible also has a limit for its connections. By default it speaks to five servers at the same time. With fifty servers, a run takes longer, and the option `--forks 20` makes it faster.\n\nWhat about secrets? The certificate of the bank is public, so it can stand beside the playbook. A password or a private key cannot. Ansible Vault encrypts such a file, and the lesson [Ansible roles: which value wins?](#d37) uses it."
+ },
+ "sources": [
+  {
+   "title": "Ansible: introduction to playbooks",
+   "url": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_intro.html"
+  },
+  {
+   "title": "Ansible: ad hoc commands",
+   "url": "https://docs.ansible.com/ansible/latest/command_guide/intro_adhoc.html"
+  },
+  {
+   "title": "Ansible: handlers",
+   "url": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_handlers.html"
+  },
+  {
+   "title": "Ansible: check mode and diff mode",
+   "url": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_checkmode.html"
+  },
+  {
+   "title": "Ansible: playbook strategies, serial and forks",
+   "url": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_strategies.html"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. Grace is at the left, and her laptop with Ansible is in the middle. The file that Ansible reads and the server web3 are at the right. The servers web1 and web2 are below.",
+  "legend": [
+   [
+    "a question",
+    "req"
+   ],
+   [
+    "an answer",
+    "back"
+   ],
+   [
+    "a file that Ansible reads",
+    "mine"
+   ],
+   [
+    "a change",
+    "write"
+   ],
+   [
+    "an error",
+    "kill"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -266,
+    -136,
+    550,
+    348
+   ],
+   "phone": [
+    -207,
+    -170,
+    414,
+    380
+   ]
+  },
+  "slots": {
+   "grace": {
+    "wide": [
+     -210,
+     20
+    ],
+    "phone": [
+     -154,
+     22
+    ]
+   },
+   "post": {
+    "wide": [
+     0,
+     101
+    ],
+    "phone": [
+     0,
+     101
+    ]
+   },
+   "web1": {
+    "wide": [
+     -140,
+     182
+    ],
+    "phone": [
+     -126,
+     178
+    ]
+   },
+   "web2": {
+    "wide": [
+     140,
+     182
+    ],
+    "phone": [
+     126,
+     178
+    ]
+   },
+   "web3": {
+    "wide": [
+     210,
+     20
+    ],
+    "phone": [
+     150,
+     14
+    ]
+   }
+  },
+  "things": {
+   "post": {
+    "kind": "CommandPost",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "Ansible",
+    "opts": {
+     "on": "laptop"
+    }
+   },
+   "pl": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -2
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "pc": {
+    "kind": "LinkPoint",
+    "at": [
+     -2,
+     0
+    ],
+    "phone": [
+     -3,
+     0
+    ]
+   },
+   "pd": {
+    "kind": "LinkPoint",
+    "at": [
+     2,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "p1": {
+    "kind": "LinkPoint",
+    "at": [
+     1,
+     0
+    ],
+    "phone": [
+     1,
+     0
+    ]
+   },
+   "p2": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -1
+    ],
+    "phone": [
+     0,
+     -1
+    ]
+   },
+   "grace": {
+    "kind": "Person",
+    "at": [
+     -13,
+     -2
+    ],
+    "phone": [
+     -11,
+     0
+    ],
+    "name": "Grace",
+    "opts": {
+     "role": "engineer",
+     "cut": "long",
+     "hair": "#241D1B",
+     "shirt": "#B0757C",
+     "wears": "jumper",
+     "skin": "dark",
+     "face": "right",
+     "hold": "none"
+    }
+   },
+   "file": {
+    "kind": "Form",
+    "at": [
+     -2,
+     10
+    ],
+    "phone": [
+     -3,
+     7
+    ],
+    "name": "inventory.ini",
+    "tag": "over",
+    "opts": {
+     "scale": 1.2,
+     "rows": [
+      {},
+      {},
+      {}
+     ]
+    }
+   },
+   "web1": {
+    "kind": "Server",
+    "at": [
+     1,
+     -11
+    ],
+    "phone": [
+     1,
+     -10
+    ],
+    "name": "web1",
+    "opts": {
+     "units": 2,
+     "a": 44,
+     "mat": "blue",
+     "leds": [
+      "#7DBB6E"
+     ]
+    }
+   },
+   "web2": {
+    "kind": "Server",
+    "at": [
+     11,
+     -1
+    ],
+    "phone": [
+     10,
+     -1
+    ],
+    "name": "web2",
+    "opts": {
+     "units": 2,
+     "a": 44,
+     "mat": "blue",
+     "leds": [
+      "#7DBB6E"
+     ]
+    }
+   },
+   "web3": {
+    "kind": "Server",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     11
+    ],
+    "name": "web3",
+    "opts": {
+     "units": 2,
+     "a": 44,
+     "mat": "blue",
+     "leds": [
+      "#7DBB6E"
+     ]
+    }
+   }
+  },
+  "links": {
+   "grace": [
+    "grace",
+    "pl",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "file": [
+    "file",
+    "pc",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "web1": [
+    "p1",
+    "web1",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "web2": [
+    "p2",
+    "web2",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "web3": [
+    "pd",
+    "web3",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "Three servers, one forgotten step",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "grace",
+     "web1",
+     "web2",
+     "web3"
+    ],
+    "set": {
+     "post": {
+      "name": "Laptop"
+     }
+    },
+    "links": {
+     "file": "hide"
+    },
+    "beats": [
+     {
+      "say": "Three servers take the payments of Parcelpost in turn.",
+      "notes": [
+       [
+        "web1",
+        "payment 1",
+        "sand"
+       ],
+       [
+        "web2",
+        "payment 2",
+        "sand"
+       ],
+       [
+        "web3",
+        "payment 3",
+        "sand"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     },
+     {
+      "say": "Grace logs in to each server and copies the certificate by hand.",
+      "mark": [
+       "grace"
+      ],
+      "move": [
+       [
+        "grace",
+        "req"
+       ],
+       [
+        "web1",
+        "write",
+        900
+       ],
+       [
+        "web2",
+        "write",
+        1700
+       ]
+      ],
+      "notes": [
+       [
+        "web1",
+        "certificate",
+        "mint"
+       ],
+       [
+        "web2",
+        "certificate",
+        "mint"
+       ]
+      ],
+      "links": {
+       "grace": "solid",
+       "web1": "solid",
+       "web2": "solid",
+       "web3": "dashed"
+      }
+     },
+     {
+      "say": "On the server web3 she forgets it, and no message tells her.",
+      "voice": "On the server web three she forgets it, and no message tells her.",
+      "mark": [
+       "web3"
+      ],
+      "notes": [
+       [
+        "web3",
+        "no certificate",
+        "danger"
+       ]
+      ],
+      "set": {
+       "web3": {
+        "leds": [
+         "#D56157"
+        ]
+       }
+      },
+      "links": {
+       "grace": "dashed",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     },
+     {
+      "say": "So each third payment fails, and the start pages are good.",
+      "mark": [
+       "web3"
+      ],
+      "notes": [
+       [
+        "web3",
+        "payment failed",
+        "danger"
+       ],
+       [
+        "web1",
+        "label paid",
+        "mint"
+       ],
+       [
+        "web2",
+        "label paid",
+        "mint"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "A start page can be good on a server that cannot do its work."
+    ],
+    "part": 0
+   },
+   {
+    "title": "Your list of servers",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "grace",
+     "file",
+     "web1",
+     "web2",
+     "web3"
+    ],
+    "set": {
+     "web3": {
+      "leds": [
+       "#D56157"
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Ansible is only on the laptop of Grace, and this is the control node.",
+      "mark": [
+       "post"
+      ],
+      "notes": [
+       [
+        "post",
+        "control node",
+        "violet"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "file": "dashed",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     },
+     {
+      "say": "The file inventory.ini has three names in one group, web.",
+      "voice": "The inventory file has three names in one group, web.",
+      "mark": [
+       "file"
+      ],
+      "move": [
+       [
+        "file",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "web: 3 servers",
+        "violet"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "file": "solid",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     },
+     {
+      "say": "With the module ping, Ansible does a login on each server and starts Python.",
+      "move": [
+       [
+        "grace",
+        "req"
+       ],
+       [
+        "web1",
+        "req",
+        900
+       ],
+       [
+        "web2",
+        "req",
+        900
+       ],
+       [
+        "web3",
+        "req",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "ping",
+        "violet"
+       ]
+      ],
+      "links": {
+       "grace": "solid",
+       "file": "dashed",
+       "web1": "solid",
+       "web2": "solid",
+       "web3": "solid"
+      }
+     },
+     {
+      "say": "Each server answers pong, so SSH and Python work.",
+      "move": [
+       [
+        "web1",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "web2",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "web3",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "web1",
+        "pong",
+        "mint"
+       ],
+       [
+        "web2",
+        "pong",
+        "mint"
+       ],
+       [
+        "web3",
+        "pong",
+        "mint"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "file": "dashed",
+       "web1": "solid",
+       "web2": "solid",
+       "web3": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "You install nothing of Ansible on the servers."
+    ],
+    "part": 1
+   },
+   {
+    "title": "One question to all",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "grace",
+     "file",
+     "web1",
+     "web2",
+     "web3"
+    ],
+    "set": {
+     "web3": {
+      "leds": [
+       "#D56157"
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Grace asks the group web one question: is the certificate there?",
+      "mark": [
+       "grace"
+      ],
+      "move": [
+       [
+        "grace",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "ls bank-ca.crt",
+        "violet"
+       ]
+      ],
+      "links": {
+       "grace": "solid",
+       "file": "dashed",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     },
+     {
+      "say": "Ansible starts the same command on all three servers.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "web1",
+        "req",
+        0
+       ],
+       [
+        "web2",
+        "req",
+        0
+       ],
+       [
+        "web3",
+        "req",
+        0
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "ls bank-ca.crt",
+        "violet"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "file": "dashed",
+       "web1": "solid",
+       "web2": "solid",
+       "web3": "solid"
+      }
+     },
+     {
+      "say": "The servers web1 and web2 have the file.",
+      "voice": "The servers web one and web two have the file.",
+      "mark": [
+       "web1",
+       "web2"
+      ],
+      "move": [
+       [
+        "web1",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "web2",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "web1",
+        "it is there",
+        "mint"
+       ],
+       [
+        "web2",
+        "it is there",
+        "mint"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "file": "dashed",
+       "web1": "solid",
+       "web2": "solid",
+       "web3": "dashed"
+      }
+     },
+     {
+      "say": "The server web3 answers: no such file.",
+      "voice": "The server web three answers: no such file.",
+      "mark": [
+       "web3"
+      ],
+      "move": [
+       [
+        "web3",
+        "kill",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "web3",
+        "no such file",
+        "danger"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "file": "dashed",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "An ad-hoc command asks one question. You do not save it."
+    ],
+    "part": 2
+   },
+   {
+    "title": "States, not steps",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "grace",
+     "file",
+     "web1",
+     "web2",
+     "web3"
+    ],
+    "set": {
+     "web3": {
+      "leds": [
+       "#D56157"
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Now Ansible sends the module copy to each server.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "web1",
+        "req",
+        0
+       ],
+       [
+        "web2",
+        "req",
+        0
+       ],
+       [
+        "web3",
+        "req",
+        0
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "module copy",
+        "violet"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "file": "dashed",
+       "web1": "solid",
+       "web2": "solid",
+       "web3": "solid"
+      }
+     },
+     {
+      "say": "The module compares the file on the server with the file of Grace.",
+      "notes": [
+       [
+        "web1",
+        "the same?",
+        "sand"
+       ],
+       [
+        "web2",
+        "the same?",
+        "sand"
+       ],
+       [
+        "web3",
+        "the same?",
+        "sand"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "file": "dashed",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     },
+     {
+      "say": "The same file is there already: it changes nothing and says ok.",
+      "mark": [
+       "web1",
+       "web2"
+      ],
+      "move": [
+       [
+        "web1",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "web2",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "web1",
+        "ok",
+        "mint"
+       ],
+       [
+        "web2",
+        "ok",
+        "mint"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "file": "dashed",
+       "web1": "solid",
+       "web2": "solid",
+       "web3": "dashed"
+      }
+     },
+     {
+      "say": "The file is not there: it copies the file and says changed.",
+      "mark": [
+       "web3"
+      ],
+      "move": [
+       [
+        "web3",
+        "write"
+       ],
+       [
+        "web3",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "web3",
+        "changed",
+        "violet"
+       ]
+      ],
+      "set": {
+       "web3": {
+        "leds": [
+         "#7DBB6E"
+        ]
+       }
+      },
+      "links": {
+       "grace": "dashed",
+       "file": "dashed",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Say how the server must be. The module finds out what is missing."
+    ],
+    "part": 3
+   },
+   {
+    "title": "The first playbook",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "grace",
+     "file",
+     "web1",
+     "web2",
+     "web3"
+    ],
+    "set": {
+     "web3": {
+      "leds": [
+       "#D56157"
+      ]
+     },
+     "file": {
+      "name": "payments.yml",
+      "rows": [
+       {},
+       {},
+       {},
+       {}
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "The file payments.yml has four tasks for the group web.",
+      "voice": "The playbook of Grace has four tasks for the group web.",
+      "mark": [
+       "file"
+      ],
+      "move": [
+       [
+        "file",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "4 tasks, 1 handler",
+        "violet"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "file": "solid",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     },
+     {
+      "say": "In check mode, Ansible looks at each server and changes nothing.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "grace",
+        "req"
+       ],
+       [
+        "web1",
+        "req",
+        900
+       ],
+       [
+        "web2",
+        "req",
+        900
+       ],
+       [
+        "web3",
+        "req",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "check mode",
+        "violet"
+       ]
+      ],
+      "links": {
+       "grace": "solid",
+       "file": "dashed",
+       "web1": "solid",
+       "web2": "solid",
+       "web3": "solid"
+      }
+     },
+     {
+      "say": "Grace sees the plan: one certificate and one restart, only on web3.",
+      "voice": "Grace sees the plan: one certificate and one restart, only on web three.",
+      "mark": [
+       "grace"
+      ],
+      "move": [
+       [
+        "web1",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "web2",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "web3",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "grace",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "web1",
+        "ok",
+        "mint"
+       ],
+       [
+        "web2",
+        "ok",
+        "mint"
+       ],
+       [
+        "web3",
+        "2 changes",
+        "violet"
+       ]
+      ],
+      "links": {
+       "grace": "solid",
+       "file": "dashed",
+       "web1": "solid",
+       "web2": "solid",
+       "web3": "solid"
+      }
+     },
+     {
+      "say": "The file is still missing, because this was only a plan.",
+      "mark": [
+       "web3"
+      ],
+      "notes": [
+       [
+        "web3",
+        "no certificate",
+        "danger"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "file": "dashed",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Read the plan before one server changes."
+    ],
+    "part": 4
+   },
+   {
+    "title": "Run it again",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "grace",
+     "file",
+     "web1",
+     "web2",
+     "web3"
+    ],
+    "set": {
+     "web3": {
+      "leds": [
+       "#D56157"
+      ]
+     },
+     "file": {
+      "name": "payments.yml",
+      "rows": [
+       {},
+       {},
+       {},
+       {}
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "In the real run, web3 gets the certificate, and the handler restarts its service.",
+      "voice": "In the real run, web three gets the certificate, and the handler restarts its service.",
+      "mark": [
+       "web3"
+      ],
+      "move": [
+       [
+        "web1",
+        "req",
+        0
+       ],
+       [
+        "web2",
+        "req",
+        0
+       ],
+       [
+        "web3",
+        "req",
+        0
+       ],
+       [
+        "web3",
+        "write",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "web3",
+        "changed=2",
+        "violet"
+       ],
+       [
+        "web1",
+        "changed=0",
+        "mint"
+       ],
+       [
+        "web2",
+        "changed=0",
+        "mint"
+       ]
+      ],
+      "set": {
+       "web3": {
+        "leds": [
+         "#7DBB6E"
+        ]
+       }
+      },
+      "links": {
+       "grace": "dashed",
+       "file": "dashed",
+       "web1": "solid",
+       "web2": "solid",
+       "web3": "solid"
+      }
+     },
+     {
+      "say": "The second run looks at everything and changes nothing.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "web1",
+        "req",
+        0
+       ],
+       [
+        "web2",
+        "req",
+        0
+       ],
+       [
+        "web3",
+        "req",
+        0
+       ],
+       [
+        "web1",
+        "back",
+        1300,
+        "back"
+       ],
+       [
+        "web2",
+        "back",
+        1300,
+        "back"
+       ],
+       [
+        "web3",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "second run",
+        "violet"
+       ],
+       [
+        "web1",
+        "changed=0",
+        "mint"
+       ],
+       [
+        "web2",
+        "changed=0",
+        "mint"
+       ],
+       [
+        "web3",
+        "changed=0",
+        "mint"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "file": "dashed",
+       "web1": "solid",
+       "web2": "solid",
+       "web3": "solid"
+      }
+     },
+     {
+      "say": "Then a colleague changes the time limit on web2 by hand.",
+      "voice": "Then a colleague changes the time limit on web two by hand.",
+      "mark": [
+       "web2"
+      ],
+      "notes": [
+       [
+        "web2",
+        "50, not 5 seconds",
+        "danger"
+       ],
+       [
+        "post",
+        "between two runs",
+        "sand"
+       ]
+      ],
+      "set": {
+       "web2": {
+        "leds": [
+         "#D56157"
+        ]
+       }
+      },
+      "links": {
+       "grace": "dashed",
+       "file": "dashed",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     },
+     {
+      "say": "The next run finds this line and writes the 5 back.",
+      "voice": "The next run finds this line and writes the five back.",
+      "mark": [
+       "web2"
+      ],
+      "move": [
+       [
+        "web1",
+        "req",
+        0
+       ],
+       [
+        "web2",
+        "req",
+        0
+       ],
+       [
+        "web3",
+        "req",
+        0
+       ],
+       [
+        "web2",
+        "write",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "the next run",
+        "violet"
+       ],
+       [
+        "web2",
+        "changed=2",
+        "violet"
+       ],
+       [
+        "web1",
+        "changed=0",
+        "mint"
+       ],
+       [
+        "web3",
+        "changed=0",
+        "mint"
+       ]
+      ],
+      "set": {
+       "web2": {
+        "leds": [
+         "#7DBB6E"
+        ]
+       }
+      },
+      "links": {
+       "grace": "dashed",
+       "file": "dashed",
+       "web1": "solid",
+       "web2": "solid",
+       "web3": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The second run must show changed=0. This is the proof."
+    ],
+    "part": 5
+   },
+   {
+    "title": "When, dos and don’ts",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "grace",
+     "file",
+     "web1",
+     "web2",
+     "web3"
+    ],
+    "set": {
+     "file": {
+      "name": "payments.yml",
+      "rows": [
+       {},
+       {},
+       {},
+       {}
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Use Ansible for servers that stay for years and must be equal.",
+      "move": [
+       [
+        "web1",
+        "req",
+        0
+       ],
+       [
+        "web2",
+        "req",
+        0
+       ],
+       [
+        "web3",
+        "req",
+        0
+       ],
+       [
+        "web1",
+        "back",
+        1300,
+        "back"
+       ],
+       [
+        "web2",
+        "back",
+        1300,
+        "back"
+       ],
+       [
+        "web3",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "one state for all",
+        "violet"
+       ]
+      ],
+      "links": {
+       "grace": "dashed",
+       "file": "dashed",
+       "web1": "solid",
+       "web2": "solid",
+       "web3": "solid"
+      }
+     },
+     {
+      "say": "When you delete a task, its file stays on all servers.",
+      "mark": [
+       "file"
+      ],
+      "move": [
+       [
+        "file",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "a task is deleted",
+        "sand"
+       ],
+       [
+        "web1",
+        "the file stays",
+        "danger"
+       ],
+       [
+        "web2",
+        "the file stays",
+        "danger"
+       ],
+       [
+        "web3",
+        "the file stays",
+        "danger"
+       ]
+      ],
+      "set": {
+       "file": {
+        "name": "payments.yml",
+        "rows": [
+         {},
+         {},
+         {}
+        ]
+       }
+      },
+      "links": {
+       "grace": "dashed",
+       "file": "solid",
+       "web1": "dashed",
+       "web2": "dashed",
+       "web3": "dashed"
+      }
+     },
+     {
+      "say": "To remove a file, write a task with the state absent.",
+      "mark": [
+       "file"
+      ],
+      "move": [
+       [
+        "file",
+        "mine"
+       ],
+       [
+        "web1",
+        "write",
+        1100
+       ],
+       [
+        "web2",
+        "write",
+        1100
+       ],
+       [
+        "web3",
+        "write",
+        1100
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "state: absent",
+        "violet"
+       ],
+       [
+        "web1",
+        "removed",
+        "mint"
+       ],
+       [
+        "web2",
+        "removed",
+        "mint"
+       ],
+       [
+        "web3",
+        "removed",
+        "mint"
+       ]
+      ],
+      "set": {
+       "file": {
+        "name": "payments.yml",
+        "rows": [
+         {},
+         {},
+         {},
+         {}
+        ]
+       }
+      },
+      "links": {
+       "grace": "dashed",
+       "file": "solid",
+       "web1": "solid",
+       "web2": "solid",
+       "web3": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Ask two of your servers if the same file is on both."
+    ],
+    "part": 6
+   }
+  ]
+ }
+}

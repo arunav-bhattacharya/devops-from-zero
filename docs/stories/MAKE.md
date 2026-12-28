@@ -55,7 +55,7 @@ What you cannot run now: write the text so that it is true without the number, o
 - A part has a figure only if it shows something that the film and the diagram do not show (`redo/brief/gen/fig2.py`). If not, `no_figure` gives the reason. Four or more things with the same properties are a table.
 - `"terminal": {"dir": "log-report", "branch": ""}` on the lesson or on one part gives the folder of the prompt. Without it, each prompt says `hello-devops`. On a server or in a container, add `"shell": "bash"` (in a film: `k.shell = 'bash'`).
 - A script file begins with `#!`, or the page draws it as a terminal. A table has four columns at most, because of the phone. The validator wants at least one figure, 4 to 8 `terms`, 2 to 5 `sources` and one file in `lab.files`.
-- A line in an editor (a file) has 75 characters at most, or the page cuts it. A terminal wraps its lines.
+- A line in an editor (a file) has 75 characters at most, or the page cuts it. A terminal wraps its commands, but not its output: shorten a line of output that is longer than 80 characters, with `...` at the place, and never change its meaning.
 - The README of a new lab is in the same simple English. A new lab is small, and it runs with the commands of the page.
 - Links to other lessons: `[title](#d17)`. No week, no day, no lesson number in the text.
 - No text says that something was measured if you did not measure it.
