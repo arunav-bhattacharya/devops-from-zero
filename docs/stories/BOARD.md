@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 74, scenes 72, check 65.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 75, scenes 72, check 69.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -59,7 +59,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d40 New versions with a Deployment | ready | ready | ready |  |
 | d41 A fixed name with a Service | ready | ready | ready |  |
 | d42 Settings: ConfigMap and Secret | ready | ready | ready |  |
-| d43 Health, limits and more copies | ready | ready | in work |  |
+| d43 Health, limits and more copies | ready | ready | ready |  |
 | d44 One door for all apps | in work |  |  |  |
 | d45 Helm and Kustomize | ready | in work |  |  |
 | d46 Find the fault in Kubernetes | in work |  |  |  |
@@ -73,15 +73,15 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d51 Questions to Prometheus with PromQL | ready | ready | ready |  |
 | d52 Alarms with Prometheus and Alertmanager | ready | ready | ready |  |
 | **Dashboards with Grafana** | | | | |
-| d53 A dashboard that you read in one minute | ready | ready | in work |  |
-| d54 Logs beside the graphs with Loki | in work |  |  |  |
+| d53 A dashboard that you read in one minute | ready | ready | ready |  |
+| d54 Logs beside the graphs with Loki | ready | in work |  |  |
 | **Logs and traces** | | | | |
 | d55 All logs in one place | ready | ready | ready |  |
 | d56 Collect the logs of a whole cluster | ready | ready | in work |  |
 | d57 Follow one request with OpenTelemetry | ready | ready | ready |  |
 | **Service mesh** | | | | |
 | d58 Why a service mesh | ready | ready | ready |  |
-| d59 Istio: who may call whom | ready | ready | in work |  |
+| d59 Istio: who may call whom | ready | ready | ready |  |
 | d60 Do you need a service mesh? | in work |  |  |  |
 | **Dynatrace** | | | | |
 | d61 Dynatrace: one problem, one cause | ready | ready | ready | 4 to run later (notes) |
@@ -94,7 +94,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d73 The first 30 minutes of an incident | in work |  |  |  |
 | **The cloud in daily work** | | | | |
 | d81 Rights in the cloud | ready | ready | ready |  |
-| d79 A database that the cloud runs | ready | ready |  |  |
+| d79 A database that the cloud runs | ready | ready | in work |  |
 | d80 Functions and queues | ready | ready | ready |  |
 | d82 Machines that come and go |  |  |  |  |
 | d83 Many accounts, one set of rules | ready | ready | ready |  |
@@ -109,7 +109,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | **AIOps** | | | | |
 | d69 300 alarms, one incident | ready | ready | ready |  |
 | d71 Unusual or normal? | ready | ready | ready |  |
-| d70 An AI assistant for the night alarm | ready | ready | in work |  |
+| d70 An AI assistant for the night alarm | ready | ready | ready |  |
 | **Platform engineering** | | | | |
 | d67 Golden paths and the cost of each team | ready | ready | ready | 3 to run later (notes) |
 | d68 Your own final project |  |  |  |  |

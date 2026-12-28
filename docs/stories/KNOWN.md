@@ -1,6 +1,6 @@
 # What the viewer knows: the concepts in the order of the scripts
 
-Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1315 rows.
+Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1335 rows.
 
 **How to use it:** find your lesson in `redo/content/course.json`. All rows of the lessons before it are known. Give such a concept one sentence of reminder at its first use. A concept that is not here before your lesson needs a step of its own.
 
@@ -735,18 +735,18 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Why a machine must stop for an update | d78, 3 | d43 only says that it needs one |
 | A Pod does not move | d78, 4 | built up from the ground |
 | Start time of a copy is the length of the break | d78, 4 | built up from the ground |
-| Cordon, uncordon | d78, 9 | built up from the ground |
+| Cordon, uncordon | d78, 9 | Close a machine for new Pods. The Pods that run there stay. |
 | DaemonSet | d78, 10 | here (d56 comes later |
-| Eviction | d78, 11 | built up from the ground |
+| Eviction | d78, 11 | The request that one Pod leaves its machine. The cluster can say no. |
 | A machine is chosen only one time | d78, 12 | built up from the ground |
-| Spread rule: topologyKey, maxSkew, ScheduleAnyway | d78, 14 | built up from the ground |
+| Spread rule: topologyKey, maxSkew, ScheduleAnyway | d78, 14 | Lines in a Deployment that put the copies on different machines. The scheduler reads them when a Pod starts. |
 | Allowed disruptions (one minus) | d78, 17 | built up from the ground |
 | A no that means "ask again" | d78, 18 | built up from the ground |
 | A copy finishes its work before it ends | d78, 19 | built up from the ground |
-| Time limit of drain | d78, 20 | built up from the ground |
+| Time limit of drain | d78, 20 | Close a machine and ask each of its Pods to leave. |
 | `--disable-eviction` | d78, 21 | built up from the ground |
 | Control plane first | d78, 23 | built up from the ground |
-| Version skew | d78, 24 | built up from the ground |
+| Version skew | d78, 24 | The distance between the versions of two parts of a cluster. |
 | API version, beta | d78, 25 | d39 (first line of a file); its meaning is new |
 | Dry run on the server | d78, 27 | built up from the ground |
 | Replace a machine, `delete node` | d78, 28 | built up from the ground |
@@ -775,6 +775,26 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Concept | d47, page only | Known from, or new |
 | Custom resource definition | d47, page only | only on the page |
 | Tracking note, finalizer, app of apps | d47, page only | only in "Go deeper" |
+| Big and small letters: a changed line with no error | d48, 4 | built up from the ground |
+| Image ID in the state of a Pod | d48, 5 | In the state of a Pod: the content that the server really got. |
+| `prod` as the short word | d48, 5 | built up from the ground |
+| The same name for two contents, in two folders | d48, 9 | built up from the ground |
+| A number from a content: add the digits | d48, 10 | built up from the ground |
+| Two contents with the same number (27) | d48, 10 | built up from the ground |
+| A server keeps its images and does not ask again | d48, 13 | d18 for `docker run`; for Kubernetes new |
+| `newTag`, `digest`, the at sign | d48, 14 | A number that is calculated from the content: sha256 and 64 signs. It cannot move. |
+| Build one time | d48, 16 | its reason is measured |
+| ApplicationSet | d48, 17 | A template and a list for Argo CD. It makes one Application for each entry of the list. |
+| Smoke test | d48, 21 | One short, real use of the app, directly after a new version starts. |
+| Promotion | d48, 22 | A tested image goes one place further, for example from test to production. Nobody builds again. |
+| What a reader of this pull request must see | d48, 23 | built up from the ground |
+| The same image with other settings | d48, 25 | In the state of a Pod: the content that the server really got. |
+| Comparison of the finished plans, names of settings | d48, 27 | built up from the ground |
+| A change in the base reaches both places | d48, 28 | built up from the ground |
+| Concept | d48, page only | Known from, or new |
+| `imagePullPolicy` | d48, page only | only on the page |
+| Generator, `goTemplate` | d48, page only | only on the page |
+| Job, hook PostSync | d48, page only | only in "Go deeper" |
 
 ### Monitoring with Prometheus
 
