@@ -13,6 +13,7 @@ The web shop of a plant nursery. Its first password is still in the history of G
 | `shop/`, `Dockerfile`, `shop.yaml` | The shop and its place in the cluster |
 | `helper.yaml` | The role of the helper: start Pods, and read their logs |
 | `look.yaml`, `look-file.yaml` | Two Pods that print the password of the shop |
+| `look-deployment.yaml` | The same Pod from a Deployment. The policy does not stop it |
 | `look-node.yaml` | A Pod that reads the disk of the server. Use it only in this practice cluster |
 | `policy/no-secret-in-own-pod.yaml` | The policy for Kyverno. It begins with `Audit` |
 | `policy/built-in.yaml` | The same rule with no extra tool |

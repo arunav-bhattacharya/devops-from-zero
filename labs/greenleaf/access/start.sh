@@ -17,5 +17,5 @@ kubectl create namespace shop
 kubectl create secret generic shop-db -n shop --save-config \
     --from-env-file="$HOME/keys/shop-db-old.env"
 kubectl apply -f shop.yaml
-kubectl rollout status deployment/shop -n shop --timeout=90s
-for i in $(seq 30); do curl -sf -o /dev/null localhost:8000/price/olive-tree && break; sleep 1; done
+kubectl rollout status deployment/shop -n shop --timeout=300s
+for i in $(seq 30); do curl -sf -o /dev/null localhost:8000/price/olive-tree 2> /dev/null && break; sleep 1; done

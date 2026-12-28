@@ -1,0 +1,28 @@
+## the worked example: a second program with its own copy
+./make-history.sh
+./start.sh
+kubectl create namespace labels
+kubectl create secret generic shop-db -n labels --save-config --from-env-file="$HOME/keys/shop-db-old.env"
+kubectl apply -f labels.yaml
+kubectl rollout status deployment/labels -n labels
+## sleep 15
+kubectl logs deployment/labels -n labels --tail=1
+echo "DB_PASSWORD=$(openssl rand -hex 12)" > ~/keys/shop-db.env
+./set-password.sh ~/keys/shop-db.env
+kubectl create secret generic shop-db -n shop --from-env-file="$HOME/keys/shop-db.env" --dry-run=client -o yaml | kubectl apply -f -
+kubectl rollout restart deployment/shop -n shop
+kubectl rollout status deployment/shop -n shop
+## sleep 25
+curl localhost:8000/price/lavender
+docker logs db 2>&1 | grep -B1 FATAL | tail -2
+docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' dfz-d64-greenleaf-control-plane
+kubectl get nodes -o wide
+kubectl get secrets -A | grep shop-db
+kubectl logs deployment/labels -n labels --tail=2
+kubectl create secret generic shop-db -n labels --from-env-file="$HOME/keys/shop-db.env" --dry-run=client -o yaml | kubectl apply -f -
+kubectl rollout restart deployment/labels -n labels
+kubectl rollout status deployment/labels -n labels
+## sleep 40
+kubectl logs deployment/labels -n labels --tail=1
+docker logs db 2>&1 | tail -2
+date -u

@@ -1,0 +1,13 @@
+kubectl create serviceaccount backup -n shop
+kubectl create role read-shop-db -n shop --verb=get --resource=secrets --resource-name=shop-db
+kubectl create rolebinding backup-reads-shop-db -n shop --role=read-shop-db --serviceaccount=shop:backup
+kubectl auth can-i get secret/shop-db -n shop --as=system:serviceaccount:shop:backup
+kubectl auth can-i list secrets -n shop --as=system:serviceaccount:shop:backup
+kubectl auth can-i create pods -n shop --as=system:serviceaccount:shop:backup
+kubectl create secret generic other -n shop --from-literal=X=practice
+kubectl auth can-i get secret/other -n shop --as=system:serviceaccount:shop:backup
+kubectl get secret other -n shop --as=system:serviceaccount:shop:backup
+kubectl apply -f policy/no-latest.yaml
+## sleep 20
+kubectl run news -n shop --image=python:latest
+kubectl run news -n shop --image=python

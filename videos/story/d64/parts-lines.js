@@ -1,0 +1,25 @@
+// the commands of this film with their colours, made from commands.txt by redo/tools/zshlines.py
+Object.assign(KIT.LINES, {
+ "$ git grep -n DB_PASSWORD settings.py": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">grep</tspan> <tspan fill=\"#3CCFE0\">-n</tspan> DB_PASSWORD <tspan fill=\"#D392F0\">settings.py</tspan>",
+ "$ git log -p --oneline -S'DB_PASSWORD' settings.py": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">log</tspan> <tspan fill=\"#3CCFE0\">-p</tspan> <tspan fill=\"#3CCFE0\">--oneline</tspan> <tspan fill=\"#3CCFE0\">-S</tspan><tspan fill=\"#E9CF5E\">'DB_PASSWORD'</tspan> <tspan fill=\"#D392F0\">settings.py</tspan>",
+ "$ echo \"DB_PASSWORD=$(openssl rand -hex 12)\" &gt; ~/keys/shop-db.env": "<tspan fill=\"#3FD36B\">echo</tspan> <tspan fill=\"#E9CF5E\">\"DB_PASSWORD=</tspan><tspan fill=\"#D392F0\">$(</tspan><tspan fill=\"#3FD36B\">openssl</tspan> rand <tspan fill=\"#3CCFE0\">-hex</tspan> 12<tspan fill=\"#D392F0\">)</tspan><tspan fill=\"#E9CF5E\">\"</tspan> &gt; <tspan fill=\"#D392F0\">~/keys/shop-db.env</tspan>",
+ "$ ./set-password.sh ~/keys/shop-db.env": "<tspan fill=\"#3FD36B\">./set-password.sh</tspan> <tspan fill=\"#D392F0\">~/keys/shop-db.env</tspan>",
+ "$ ./sign-in.sh ~/keys/shop-db-old.env": "<tspan fill=\"#3FD36B\">./sign-in.sh</tspan> <tspan fill=\"#D392F0\">~/keys/shop-db-old.env</tspan>",
+ "$ ./sign-in.sh ~/keys/shop-db.env": "<tspan fill=\"#3FD36B\">./sign-in.sh</tspan> <tspan fill=\"#D392F0\">~/keys/shop-db.env</tspan>",
+ "$ ./admin.sh &lt; prices.sql": "<tspan fill=\"#3FD36B\">./admin.sh</tspan> &lt; <tspan fill=\"#D392F0\">prices.sql</tspan>",
+ "$ curl localhost:8000/price/olive-tree": "<tspan fill=\"#3FD36B\">curl</tspan> localhost:8000/price/olive-tree",
+ "$ kubectl create secret generic shop-db -n shop \\": "<tspan fill=\"#3FD36B\">kubectl</tspan> create secret generic shop-db <tspan fill=\"#3CCFE0\">-n</tspan> shop \\",
+ "    --from-env-file=\"$HOME/keys/shop-db.env\" \\": "    <tspan fill=\"#3CCFE0\">--from-env-file=</tspan><tspan fill=\"#E9CF5E\">\"</tspan><tspan fill=\"#3CCFE0\">$HOME</tspan><tspan fill=\"#E9CF5E\">/keys/shop-db.env\"</tspan> \\",
+ "    --dry-run=client -o yaml | kubectl apply -f -": "    <tspan fill=\"#3CCFE0\">--dry-run=client</tspan> <tspan fill=\"#3CCFE0\">-o</tspan> yaml | <tspan fill=\"#3FD36B\">kubectl</tspan> apply <tspan fill=\"#3CCFE0\">-f</tspan> <tspan fill=\"#3CCFE0\">-</tspan>",
+ "$ kubectl rollout restart deployment/shop -n shop": "<tspan fill=\"#3FD36B\">kubectl</tspan> rollout restart deployment/shop <tspan fill=\"#3CCFE0\">-n</tspan> shop",
+ "$ kubectl auth can-i get secrets -n shop": "<tspan fill=\"#3FD36B\">kubectl</tspan> auth can-i get secrets <tspan fill=\"#3CCFE0\">-n</tspan> shop",
+ "$ kubectl apply -f helper.yaml": "<tspan fill=\"#3FD36B\">kubectl</tspan> apply <tspan fill=\"#3CCFE0\">-f</tspan> <tspan fill=\"#D392F0\">helper.yaml</tspan>",
+ "$ kubectl auth can-i create pods -n shop --as=helper": "<tspan fill=\"#3FD36B\">kubectl</tspan> auth can-i create pods <tspan fill=\"#3CCFE0\">-n</tspan> shop <tspan fill=\"#3CCFE0\">--as=helper</tspan>",
+ "$ kubectl auth can-i get secrets -n shop --as=helper": "<tspan fill=\"#3FD36B\">kubectl</tspan> auth can-i get secrets <tspan fill=\"#3CCFE0\">-n</tspan> shop <tspan fill=\"#3CCFE0\">--as=helper</tspan>",
+ "$ kubectl get secret shop-db -n shop --as=helper": "<tspan fill=\"#3FD36B\">kubectl</tspan> get secret shop-db <tspan fill=\"#3CCFE0\">-n</tspan> shop <tspan fill=\"#3CCFE0\">--as=helper</tspan>",
+ "$ kubectl create -f look.yaml --as=helper": "<tspan fill=\"#3FD36B\">kubectl</tspan> create <tspan fill=\"#3CCFE0\">-f</tspan> <tspan fill=\"#D392F0\">look.yaml</tspan> <tspan fill=\"#3CCFE0\">--as=helper</tspan>",
+ "$ kubectl logs look -n shop --as=helper": "<tspan fill=\"#3FD36B\">kubectl</tspan> logs look <tspan fill=\"#3CCFE0\">-n</tspan> shop <tspan fill=\"#3CCFE0\">--as=helper</tspan>",
+ "$ kubectl apply -f policy/no-secret-in-own-pod.yaml": "<tspan fill=\"#3FD36B\">kubectl</tspan> apply <tspan fill=\"#3CCFE0\">-f</tspan> <tspan fill=\"#D392F0\">policy/no-secret-in-own-pod.yaml</tspan>",
+ "$ kubectl get policyreports -n shop": "<tspan fill=\"#3FD36B\">kubectl</tspan> get policyreports <tspan fill=\"#3CCFE0\">-n</tspan> shop",
+ "$ git log -p -S'DB_PASSWORD'": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">log</tspan> <tspan fill=\"#3CCFE0\">-p</tspan> <tspan fill=\"#3CCFE0\">-S</tspan><tspan fill=\"#E9CF5E\">'DB_PASSWORD'</tspan>"
+});

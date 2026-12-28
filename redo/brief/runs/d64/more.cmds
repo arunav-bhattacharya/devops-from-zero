@@ -1,0 +1,103 @@
+## A. what the policy does not stop
+kubectl create -f look-node.yaml --as=helper
+## sleep 6
+kubectl logs look-node -n shop --as=helper
+kubectl delete pod look-node -n shop --as=helper
+kubectl label namespace shop pod-security.kubernetes.io/enforce=baseline
+kubectl create -f look-node.yaml --as=helper
+kubectl rollout restart deployment/shop -n shop
+kubectl rollout status deployment/shop -n shop
+kubectl exec deployment/shop -n shop --as=helper -- printenv DB_PASSWORD
+kubectl exec deployment/shop -n shop -- printenv DB_PASSWORD
+## B. who can read the Secret
+for w in helper system:serviceaccount:shop:shop system:serviceaccount:shop:default system:serviceaccount:kyverno:kyverno-admission-controller system:serviceaccount:kube-system:replicaset-controller system:serviceaccount:kube-system:generic-garbage-collector; do echo "$w: $(kubectl auth can-i get secrets -n shop --as=$w 2>&1)"; done
+kubectl auth can-i --list -n shop --as=helper
+kubectl create role lister -n shop --verb=list --resource=secrets
+kubectl create rolebinding lister -n shop --role=lister --user=support
+kubectl auth can-i get secrets -n shop --as=support
+kubectl get secret shop-db -n shop --as=support
+kubectl get secrets -n shop --as=support -o jsonpath='{.items[0].data.DB_PASSWORD}' | base64 --decode
+kubectl create role star -n shop --verb='*' --resource='*'
+kubectl create rolebinding star -n shop --role=star --user=star
+kubectl auth can-i get secrets -n shop --as=star
+kubectl auth can-i create rolebindings -n shop --as=star
+kubectl auth can-i get secrets -n kyverno --as=star
+## C. a room of its own
+kubectl create namespace practice
+sed 's/namespace: shop/namespace: practice/' helper.yaml | kubectl apply -f -
+sed 's/namespace: shop/namespace: practice/' look.yaml > look-practice.yaml
+kubectl create -f look-practice.yaml --as=helper
+## sleep 4
+kubectl get pod look -n practice --as=helper
+kubectl get events -n practice | grep -i secret | tail -1
+## D. the token of a service account
+kubectl run plain -n practice --image=greenleaf:1.5.0 --restart=Never -- ls /var/run/secrets/kubernetes.io/serviceaccount
+## sleep 4
+kubectl logs plain -n practice
+kubectl exec deployment/shop -n shop -- ls /var/run/secrets/kubernetes.io/serviceaccount
+## E. the second policy
+kubectl apply -f policy/no-latest.yaml
+## sleep 15
+kubectl run a -n shop --image=python:latest
+kubectl run b -n shop --image=python
+kubectl run c -n shop --image=greenleaf:1.5.0 -- sleep 5
+kubectl create deployment d -n shop --image=python:latest
+## sleep 5
+kubectl get deployment d -n shop
+kubectl get events -n shop --field-selector reason=FailedCreate | tail -1
+kubectl get validatingpolicies
+## F. fewer rights in the database
+echo "revoke update on prices from shop" | ./admin.sh
+./sign-in.sh ~/keys/shop-db.env "update prices set euros = 1"
+curl localhost:8000/price/olive-tree
+## G. an open session goes on after a new password
+cp ~/keys/shop-db.env ~/keys/x.env
+docker run -d --name dfz-d64-db-client --network kind --env-file ~/keys/x.env postgres:18 sh -c 'export PGPASSWORD=$DB_PASSWORD; (sleep 1; echo "select 1;"; sleep 12; echo "select 2;"; sleep 1) | psql -h db.greenleaf.example -d shop -U shop -t -A; echo "end: $?"'
+## sleep 4
+echo "alter role shop password 'practice-only'" | ./admin.sh
+docker run --rm --network kind --env-file ~/keys/x.env postgres:18 sh -c 'PGPASSWORD=$DB_PASSWORD psql -h db.greenleaf.example -d shop -U shop -c "select 3"' 2>&1 | tail -1
+## sleep 13
+docker logs dfz-d64-db-client
+./set-password.sh ~/keys/shop-db.env
+docker rm -f dfz-d64-db-client
+## H. an open session ends with the script
+docker run -d --name dfz-d64-db-client --network kind --env-file ~/keys/x.env postgres:18 sh -c 'export PGPASSWORD=$DB_PASSWORD; (sleep 1; echo "select 1;"; sleep 8; echo "select 2;"; sleep 1) | psql -h db.greenleaf.example -d shop -U shop -t -A; echo "end: $?"'
+## sleep 4
+./set-password.sh ~/keys/shop-db.env
+## sleep 8
+docker logs dfz-d64-db-client
+docker rm -f dfz-d64-db-client
+## I. scanners
+docker run --rm --network none -v "$PWD/shop-code":/repo ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --no-banner -v
+cp -r shop-code scan-me; cd scan-me; printf 'API_TOKEN = "%s"\n' "$(openssl rand -hex 20)" > token.py; git add -A; git -c user.name=x -c user.email=x@example.com commit -qm "Add a token"; git rm -q token.py; git -c user.name=x -c user.email=x@example.com commit -qm "Remove the token"; cd ..
+docker run --rm --network none -v "$PWD/scan-me":/repo ghcr.io/gitleaks/gitleaks:v8.30.1 dir /repo --no-banner
+docker run --rm --network none -v "$PWD/scan-me":/repo ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --no-banner -v --redact
+## J. a history that is written again
+printf 'regex:olive-pot-[0-9]+==>REMOVED\n' > words.txt
+git clone -q --no-local shop-code rewritten
+cd rewritten
+uvx git-filter-repo --replace-text ../words.txt 2>&1 | tail -3
+git log -p --oneline -S'DB_PASSWORD' settings.py | grep -E 'olive|REMOVED'
+cd ..
+git -C shop-copy log -p --oneline -S'DB_PASSWORD' settings.py | grep olive
+rm -rf rewritten scan-me
+## L. a change with no pause: two users
+echo "create role shop_b login password 'practice-b' in role shop" | ./admin.sh
+docker run --rm --network kind -e PGPASSWORD=practice-b postgres:18 psql -h db.greenleaf.example -d shop -U shop_b -c "select count(*) from prices"
+curl localhost:8000/price/olive-tree
+## K. Kyverno with no copies
+kubectl scale deployment kyverno-admission-controller -n kyverno --replicas=0
+## sleep 15
+kubectl create -f look.yaml --as=helper
+## the clean-up
+docker images --format '{{.Repository}}:{{.Tag}} {{.Size}}' | grep -E "postgres|greenleaf|kindest"
+## M. the same rule with no extra tool (Kyverno has no copies now)
+kubectl delete pod look -n shop
+kubectl delete validatingpolicies --all
+kubectl apply -f policy/built-in.yaml
+## sleep 10
+kubectl create -f look.yaml --as=helper
+kubectl create -f look-file.yaml --as=helper
+kubectl run hello2 -n shop --image=greenleaf:1.5.0 --restart=Never --as=helper -- echo hello
+kubectl rollout restart deployment/shop -n shop
+kubectl rollout status deployment/shop -n shop

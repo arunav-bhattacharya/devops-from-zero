@@ -1,0 +1,41 @@
+git grep -n DB_PASSWORD settings.py
+
+git log -p --oneline -S'DB_PASSWORD' settings.py
+
+echo "DB_PASSWORD=$(openssl rand -hex 12)" > ~/keys/shop-db.env
+
+./set-password.sh ~/keys/shop-db.env
+
+./sign-in.sh ~/keys/shop-db-old.env
+
+./sign-in.sh ~/keys/shop-db.env
+
+./admin.sh < prices.sql
+
+curl localhost:8000/price/olive-tree
+
+kubectl create secret generic shop-db -n shop \
+    --from-env-file="$HOME/keys/shop-db.env" \
+    --dry-run=client -o yaml | kubectl apply -f -
+
+kubectl rollout restart deployment/shop -n shop
+
+kubectl auth can-i get secrets -n shop
+
+kubectl apply -f helper.yaml
+
+kubectl auth can-i create pods -n shop --as=helper
+
+kubectl auth can-i get secrets -n shop --as=helper
+
+kubectl get secret shop-db -n shop --as=helper
+
+kubectl create -f look.yaml --as=helper
+
+kubectl logs look -n shop --as=helper
+
+kubectl apply -f policy/no-secret-in-own-pod.yaml
+
+kubectl get policyreports -n shop
+
+git log -p -S'DB_PASSWORD'

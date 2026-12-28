@@ -1,0 +1,97 @@
+2026-12-28 09:42 | a Mac with 18 cores, Docker with 10 processors and 20 GB
+
+## a short run: the policy with Deny, and a Deployment of the administrator
+$ ./make-history.sh
+5c11990 2026-04-09 Say what the shop does
+7555b8b 2025-12-15 Remove the password from the code
+557e96a 2025-10-20 Add a README
+4cd005e 2025-10-06 First version of the shop
+
+$ ./start.sh
+namespace/shop created
+secret/shop-db created
+serviceaccount/shop created
+deployment.apps/shop created
+service/shop created
+Waiting for deployment "shop" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "shop" rollout to finish: 1 of 2 updated replicas are available...
+deployment "shop" successfully rolled out
+[45.4 s]
+$ helm install kyverno kyverno --repo https://kyverno.github.io/kyverno --version 3.10.0 -n kyverno --create-namespace -f kyverno.yaml --wait | head -4
+NAME: kyverno
+LAST DEPLOYED: Mon Dec 28 09:43:36 2026
+NAMESPACE: kyverno
+STATUS: deployed
+[103.4 s]
+$ sed -i.bak 's/\[Audit\]/[Deny]/' policy/no-secret-in-own-pod.yaml
+
+$ kubectl apply -f policy/no-secret-in-own-pod.yaml
+validatingpolicy.policies.kyverno.io/no-secret-in-own-pod created
+
+$ kubectl create -f look.yaml
+Error from server: error when creating "look.yaml": admission webhook "vpol.validate.kyverno.svc-fail-finegrained-no-secret-in-own-pod" denied the request: Policy no-secret-in-own-pod failed: A Pod that you start yourself cannot use a Secret.
+[exit 1] 
+$ kubectl apply -f helper.yaml
+role.rbac.authorization.k8s.io/pod-starter created
+rolebinding.rbac.authorization.k8s.io/helper-starts-pods created
+
+$ kubectl create -f look-deployment.yaml --as=helper
+Error from server (Forbidden): error when creating "look-deployment.yaml": deployments.apps is forbidden: User "helper" cannot create resource "deployments" in API group "apps" in the namespace "shop"
+[exit 1] 
+$ kubectl create -f look-deployment.yaml
+deployment.apps/look-deployment created
+
+$ kubectl rollout status deployment/look-deployment -n shop --timeout=90s
+Waiting for deployment spec update to be observed...
+Waiting for deployment "look-deployment" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "look-deployment" rollout to finish: 0 of 1 updated replicas are available...
+deployment "look-deployment" successfully rolled out
+
+$ kubectl logs deployment/look-deployment -n shop
+olive-pot-5254
+
+$ kubectl delete validatingpolicies --all
+validatingpolicy.policies.kyverno.io "no-secret-in-own-pod" deleted
+
+$ kubectl apply -f policy/built-in.yaml
+validatingadmissionpolicy.admissionregistration.k8s.io/no-secret-in-own-pod created
+validatingadmissionpolicybinding.admissionregistration.k8s.io/no-secret-in-own-pod-shop created
+
+$ kubectl create -f look.yaml
+The pods "look" is invalid: : ValidatingAdmissionPolicy 'no-secret-in-own-pod' with binding 'no-secret-in-own-pod-shop' denied request: A Pod that you start yourself cannot use a Secret.
+[exit 1] 
+$ kubectl create -f look-file.yaml
+The pods "look-file" is invalid: : ValidatingAdmissionPolicy 'no-secret-in-own-pod' with binding 'no-secret-in-own-pod-shop' denied request: A Pod that you start yourself cannot use a Secret.
+[exit 1] 
+$ kubectl rollout restart deployment/shop -n shop
+deployment.apps/shop restarted
+
+$ kubectl rollout status deployment/shop -n shop
+Waiting for deployment "shop" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "shop" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "shop" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "shop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "shop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "shop" rollout to finish: 1 old replicas are pending termination...
+deployment "shop" successfully rolled out
+[20.6 s]
+$ kubectl create -f look-node.yaml
+pod/look-node created
+
+$ kubectl wait --for=jsonpath='{.status.phase}'=Succeeded pod/look-node -n shop --timeout=90s
+pod/look-node condition met
+[6.4 s]
+$ kubectl logs look-node -n shop
+109
+
+$ kubectl delete pod look-node -n shop
+pod "look-node" deleted from shop namespace
+
+$ kubectl label namespace shop pod-security.kubernetes.io/enforce=baseline
+namespace/shop labeled
+
+$ kubectl create -f look-node.yaml
+Error from server (Forbidden): error when creating "look-node.yaml": pods "look-node" is forbidden: violates PodSecurity "baseline:latest": hostPath volumes (volume "node")
+[exit 1] 
+
+end

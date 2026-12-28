@@ -1,0 +1,27 @@
+## a short run: the policy with Deny, and a Deployment of the administrator
+./make-history.sh
+./start.sh
+helm install kyverno kyverno --repo https://kyverno.github.io/kyverno --version 3.10.0 -n kyverno --create-namespace -f kyverno.yaml --wait | head -4
+## sleep 20
+sed -i.bak 's/\[Audit\]/[Deny]/' policy/no-secret-in-own-pod.yaml
+kubectl apply -f policy/no-secret-in-own-pod.yaml
+## sleep 20
+kubectl create -f look.yaml
+kubectl apply -f helper.yaml
+kubectl create -f look-deployment.yaml --as=helper
+kubectl create -f look-deployment.yaml
+kubectl rollout status deployment/look-deployment -n shop --timeout=90s
+kubectl logs deployment/look-deployment -n shop
+kubectl delete validatingpolicies --all
+kubectl apply -f policy/built-in.yaml
+## sleep 15
+kubectl create -f look.yaml
+kubectl create -f look-file.yaml
+kubectl rollout restart deployment/shop -n shop
+kubectl rollout status deployment/shop -n shop
+kubectl create -f look-node.yaml
+kubectl wait --for=jsonpath='{.status.phase}'=Succeeded pod/look-node -n shop --timeout=90s
+kubectl logs look-node -n shop
+kubectl delete pod look-node -n shop
+kubectl label namespace shop pod-security.kubernetes.io/enforce=baseline
+kubectl create -f look-node.yaml
