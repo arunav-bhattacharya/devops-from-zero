@@ -1,0 +1,37 @@
+## step 11
+aws sts get-caller-identity
+## step 12 (here the type is a practice key; with a real sign-in it is "login", see login-test.log)
+aws configure list
+## step 13
+aws s3 mb s3://$BUCKET
+## step 14
+aws s3api put-bucket-versioning --bucket $BUCKET \
+  --versioning-configuration Status=Enabled
+aws s3 cp reports/2026-11-06.csv s3://$BUCKET/reports/ --no-progress
+aws s3 cp reports/2026-11-06.csv s3://$BUCKET/reports/ --no-progress
+aws s3 ls s3://$BUCKET/reports/
+aws s3api list-object-versions --bucket $BUCKET --output text --query 'Versions[].[Key, IsLatest]'
+## step 15 (the signed link itself: link.log)
+curl -s -o /dev/null -w '%{http_code}\n' "$AWS_ENDPOINT_URL/$BUCKET/reports/2026-11-06.csv"
+## step 17
+aws iam create-role --role-name report-reader \
+  --assume-role-policy-document file://reader-trust.json \
+  --query Role.Arn --output text
+aws iam put-role-policy --role-name report-reader \
+  --policy-name read-reports \
+  --policy-document file://reader-policy.json
+## step 18
+aws configure set role_arn arn:aws:iam::123456789012:role/report-reader --profile report-reader
+aws configure set source_profile learn --profile report-reader
+aws configure set region eu-central-1 --profile report-reader
+aws sts get-caller-identity --profile report-reader --query Arn --output text
+aws s3 ls s3://$BUCKET/reports/ --profile report-reader
+aws s3 rm s3://$BUCKET/reports/2026-11-06.csv \
+  --profile report-reader
+## step 19
+./report.sh 2026-11-06
+## step 20
+aws s3 rb s3://$BUCKET --force
+./empty-bucket.sh
+## step 23
+grep -rnE 'AKIA[A-Z0-9]{16}' . --exclude-dir=practice

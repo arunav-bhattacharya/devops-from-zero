@@ -1,0 +1,33 @@
++ aws s3 mb s3://practice-desk-reports-123456789012
+make_bucket: practice-desk-reports-123456789012
++ aws iam create-role --role-name report-writer --assume-role-policy-document file://reader-trust.json --query Role.Arn --output text
+arn:aws:iam::123456789012:role/report-writer
++ aws iam put-role-policy --role-name report-writer --policy-name write-reports --policy-document file://writer-policy.json
++ aws configure set role_arn arn:aws:iam::123456789012:role/report-writer --profile report-writer
++ aws configure set source_profile learn --profile report-writer
++ aws configure set region eu-central-1 --profile report-writer
++ aws s3 cp reports/2026-11-06.csv s3://practice-desk-reports-123456789012/reports/ --no-progress --profile report-writer
+upload: reports/2026-11-06.csv to s3://practice-desk-reports-123456789012/reports/2026-11-06.csv
++ aws s3 cp reports/2026-11-06.csv s3://practice-desk-reports-123456789012/other/ --no-progress --profile report-writer
+upload failed: reports/2026-11-06.csv to s3://practice-desk-reports-123456789012/other/2026-11-06.csv An error occurred (AccessDenied) when calling the PutObject operation: Access Denied
++ aws s3 cp s3://practice-desk-reports-123456789012/reports/2026-11-06.csv - --profile report-writer
+download failed: s3://practice-desk-reports-123456789012/reports/2026-11-06.csv to - An error occurred (403) when calling the HeadObject operation: Forbidden
++ aws s3 ls s3://practice-desk-reports-123456789012/reports/ --profile report-writer
+
+aws: [ERROR]: An error occurred (AccessDenied) when calling the ListObjectsV2 operation: Access Denied
++ aws iam create-user --user-name old-tool --query User.Arn
+"arn:aws:iam::123456789012:user/old-tool"
+++ aws iam create-access-key --user-name old-tool --query AccessKey.AccessKeyId --output text
++ id=AKIA...
++ aws iam list-access-keys --user-name old-tool --query 'AccessKeyMetadata[].Status'
+[
+    "Active"
+]
++ aws iam get-access-key-last-used --access-key-id AKIA... --query UserName
+"old-tool"
++ aws iam update-access-key --user-name old-tool --access-key-id AKIA... --status Inactive
++ aws iam list-access-keys --user-name old-tool --query 'AccessKeyMetadata[].Status' --output text
+Inactive
++ aws iam delete-access-key --user-name old-tool --access-key-id AKIA...
++ aws iam list-access-keys --user-name old-tool --query 'AccessKeyMetadata[].Status'
+[]

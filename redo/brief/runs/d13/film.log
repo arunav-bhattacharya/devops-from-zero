@@ -1,0 +1,83 @@
+
+## step 11
+$ aws sts get-caller-identity
+{
+    "UserId": "wuz7ici7ccdrymrjcl24",
+    "Account": "123456789012",
+    "Arn": "arn:aws:iam::123456789012:user/kate"
+}
+
+## step 12 (here the type is a practice key; with a real sign-in it is "login", see login-test.log)
+$ aws configure list
+NAME       : VALUE                    : TYPE             : LOCATION
+profile    : learn                    : env              : ['AWS_PROFILE', 'AWS_DEFAULT_PROFILE']
+access_key : ****************ATLK     : shared-credentials-file : 
+secret_key : ****************I7jp     : shared-credentials-file : 
+region     : eu-central-1             : config-file      : <this folder>/practice/config
+
+## step 13
+$ aws s3 mb s3://$BUCKET
+make_bucket: practice-desk-reports-123456789012
+
+## step 14
+$ aws s3api put-bucket-versioning --bucket $BUCKET \
+  --versioning-configuration Status=Enabled
+
+$ aws s3 cp reports/2026-11-06.csv s3://$BUCKET/reports/ --no-progress
+upload: reports/2026-11-06.csv to s3://practice-desk-reports-123456789012/reports/2026-11-06.csv
+$ aws s3 cp reports/2026-11-06.csv s3://$BUCKET/reports/ --no-progress
+upload: reports/2026-11-06.csv to s3://practice-desk-reports-123456789012/reports/2026-11-06.csv
+$ aws s3 ls s3://$BUCKET/reports/
+2026-12-28 00:32:03         44 2026-11-06.csv
+$ aws s3api list-object-versions --bucket $BUCKET --output text --query 'Versions[].[Key, IsLatest]'
+reports/2026-11-06.csv	True
+reports/2026-11-06.csv	False
+
+## step 15 (the signed link itself: link.log)
+$ curl -s -o /dev/null -w '%{http_code}\n' "$AWS_ENDPOINT_URL/$BUCKET/reports/2026-11-06.csv"
+403
+
+## step 17
+$ aws iam create-role --role-name report-reader \
+  --assume-role-policy-document file://reader-trust.json \
+  --query Role.Arn --output text
+arn:aws:iam::123456789012:role/report-reader
+$ aws iam put-role-policy --role-name report-reader \
+  --policy-name read-reports \
+  --policy-document file://reader-policy.json
+
+
+## step 18
+$ aws configure set role_arn arn:aws:iam::123456789012:role/report-reader --profile report-reader
+
+$ aws configure set source_profile learn --profile report-reader
+
+$ aws configure set region eu-central-1 --profile report-reader
+
+$ aws sts get-caller-identity --profile report-reader --query Arn --output text
+arn:aws:sts::123456789012:assumed-role/report-reader/botocore-session-1798443159
+$ aws s3 ls s3://$BUCKET/reports/ --profile report-reader
+2026-12-28 00:32:03         44 2026-11-06.csv
+$ aws s3 rm s3://$BUCKET/reports/2026-11-06.csv \
+  --profile report-reader
+delete failed: s3://practice-desk-reports-123456789012/reports/2026-11-06.csv An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+[exit 1]
+
+## step 19
+$ ./report.sh 2026-11-06
+2026-11-06: 1520 appointments, 12 missed
+
+## step 20
+$ aws s3 rb s3://$BUCKET --force
+delete: s3://practice-desk-reports-123456789012/reports/2026-11-06.csv
+remove_bucket failed: s3://practice-desk-reports-123456789012 An error occurred (BucketNotEmpty) when calling the DeleteBucket operation: The bucket you tried to delete is not empty
+[exit 1]
+$ ./empty-bucket.sh
+deleted one version of reports/2026-11-06.csv
+deleted one version of reports/2026-11-06.csv
+deleted one version of reports/2026-11-06.csv
+remove_bucket: practice-desk-reports-123456789012
+
+## step 23
+$ grep -rnE 'AKIA[A-Z0-9]{16}' . --exclude-dir=practice
+./report-with-key.sh:4:export AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE

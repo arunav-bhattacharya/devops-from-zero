@@ -1,0 +1,190 @@
+
+## box 1: Find the servers of a stranger
+$ ./practice.sh
+practice AWS: ready. Now type: source practice/env
+$ source practice/env
+
+$ aws ec2 run-instances --region sa-east-1 \
+  --image-id ami-12345678 --count 2 \
+  --instance-type c7i.48xlarge > /dev/null
+
+$ aws ec2 describe-instances --output text
+
+$ ./servers-everywhere.sh
+sa-east-1	i-33479e93743df6b90	c7i.48xlarge
+sa-east-1	i-5cd5653933a0af2b6	c7i.48xlarge
+
+## box 3: See an old key win
+$ aws sts get-caller-identity
+{
+    "UserId": "g2g7y3sg5n52r5yrl28y",
+    "Account": "123456789012",
+    "Arn": "arn:aws:iam::123456789012:user/kate"
+}
+$ aws configure list
+NAME       : VALUE                    : TYPE             : LOCATION
+profile    : learn                    : env              : ['AWS_PROFILE', 'AWS_DEFAULT_PROFILE']
+access_key : ****************LE6R     : shared-credentials-file : 
+secret_key : ****************nimj     : shared-credentials-file : 
+region     : eu-central-1             : config-file      : <this folder>/practice/config
+$ export AWS_ACCESS_KEY_ID=old AWS_SECRET_ACCESS_KEY=x
+
+$ aws configure list
+NAME       : VALUE                    : TYPE             : LOCATION
+profile    : learn                    : env              : ['AWS_PROFILE', 'AWS_DEFAULT_PROFILE']
+access_key : ****************LE6R     : shared-credentials-file : 
+secret_key : ****************nimj     : shared-credentials-file : 
+region     : eu-central-1             : config-file      : <this folder>/practice/config
+$ aws s3 ls
+
+$ aws configure list --profile learn
+NAME       : VALUE                    : TYPE             : LOCATION
+profile    : learn                    : manual           : --profile
+access_key : ****************LE6R     : shared-credentials-file : 
+secret_key : ****************nimj     : shared-credentials-file : 
+region     : eu-central-1             : config-file      : <this folder>/practice/config
+$ unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+
+
+## box 4: Store a report, and share it
+$ export BUCKET=practice-desk-reports-123456789012
+
+$ aws s3 mb s3://$BUCKET
+make_bucket: practice-desk-reports-123456789012
+$ aws s3api put-bucket-versioning \
+  --bucket $BUCKET \
+  --versioning-configuration Status=Enabled
+
+$ aws s3 cp reports/2026-11-06.csv \
+  s3://$BUCKET/reports/
+Completed 44 Bytes/44 Bytes (4.2 KiB/s) with 1 file(s) remaining
+upload: reports/2026-11-06.csv to s3://practice-desk-reports-123456789012/reports/2026-11-06.csv
+$ aws s3 cp reports/2026-11-06.csv \
+  s3://$BUCKET/reports/
+Completed 44 Bytes/44 Bytes (4.2 KiB/s) with 1 file(s) remaining
+upload: reports/2026-11-06.csv to s3://practice-desk-reports-123456789012/reports/2026-11-06.csv
+$ aws s3api list-object-versions \
+  --bucket $BUCKET --output text \
+  --query 'Versions[].[Key, IsLatest]'
+reports/2026-11-06.csv	True
+reports/2026-11-06.csv	False
+$ aws s3 presign --expires-in 300 \
+  s3://$BUCKET/reports/2026-11-06.csv
+http://localhost:5050/practice-desk-reports-123456789012/reports/2026-11-06.csv?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIA...%2F20261228%2Feu-central-1%2Fs3%2Faws4_request&X-Amz-Date=20261228T074810Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=c8513b77da9dcfe0ce95c1df272791e242f6f6ccded3136432f5b57a3def7030
+$ curl -s -o /dev/null -w '%{http_code}\n' \
+  "$AWS_ENDPOINT_URL/$BUCKET/reports/2026-11-06.csv"
+403
+
+## box 5: Take a role, and test its limits
+$ aws iam create-role \
+  --role-name report-reader \
+  --assume-role-policy-document file://reader-trust.json \
+  --query Role.Arn --output text
+arn:aws:iam::123456789012:role/report-reader
+$ aws iam put-role-policy \
+  --role-name report-reader \
+  --policy-name read-reports \
+  --policy-document file://reader-policy.json
+
+$ aws configure set role_arn \
+  arn:aws:iam::123456789012:role/report-reader \
+  --profile report-reader
+
+$ aws configure set source_profile learn \
+  --profile report-reader
+
+$ aws configure set region eu-central-1 \
+  --profile report-reader
+
+$ aws sts get-caller-identity \
+  --profile report-reader
+{
+    "UserId": "AROARZPUZDIKONCFTNZTK:botocore-session-1798444098",
+    "Account": "123456789012",
+    "Arn": "arn:aws:sts::123456789012:assumed-role/report-reader/botocore-session-1798444098"
+}
+$ aws s3 ls s3://$BUCKET/reports/ \
+  --profile report-reader
+2026-12-28 00:48:09         44 2026-11-06.csv
+$ aws s3 rm \
+  s3://$BUCKET/reports/2026-11-06.csv \
+  --profile report-reader
+delete failed: s3://practice-desk-reports-123456789012/reports/2026-11-06.csv An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+[exit 1]
+
+## box 6: Run the script with no key, and clean up
+$ ./report.sh 2026-11-06
+2026-11-06: 1520 appointments, 12 missed
+$ ./report-with-key.sh 2026-11-06
+download failed: s3://practice-desk-reports-123456789012/reports/2026-11-06.csv to - An error occurred (403) when calling the HeadObject operation: Forbidden
+$ aws s3 rb s3://$BUCKET --force
+delete: s3://practice-desk-reports-123456789012/reports/2026-11-06.csv
+remove_bucket failed: s3://practice-desk-reports-123456789012 An error occurred (BucketNotEmpty) when calling the DeleteBucket operation: The bucket you tried to delete is not empty
+[exit 1]
+$ ./empty-bucket.sh
+deleted one version of reports/2026-11-06.csv
+deleted one version of reports/2026-11-06.csv
+deleted one version of reports/2026-11-06.csv
+remove_bucket: practice-desk-reports-123456789012
+$ aws iam delete-role-policy \
+  --role-name report-reader \
+  --policy-name read-reports
+
+$ aws iam delete-role --role-name report-reader
+
+
+## box 7: Find a key that is not in the files any more
+$ git init -q practice/old
+
+$ cp report-with-key.sh practice/old/report.sh
+
+$ git -C practice/old add report.sh
+
+$ git -C practice/old commit -q -m "Add the report"
+
+$ cp report.sh practice/old/report.sh
+
+$ git -C practice/old commit -q -a -m "Remove the key"
+
+$ grep -rnE 'AKIA[A-Z0-9]{16}' practice/old/report.sh
+
+[exit 1]
+$ git -C practice/old log --format=%s -G'AKIA[A-Z0-9]{16}'
+Remove the key
+Add the report
+
+## the lab
+$ ./practice.sh stop; ./practice.sh; source practice/env
+practice AWS: stopped
+practice AWS: ready. Now type: source practice/env
+
+## box 3 again, in one shell, because its export must stay for the next commands
+aws sts get-caller-identity
+{
+    "UserId": "g7vb1m2khyfbuat2hhwd",
+    "Account": "123456789012",
+    "Arn": "arn:aws:iam::123456789012:user/kate"
+}
+aws configure list
+NAME       : VALUE                    : TYPE             : LOCATION
+profile    : learn                    : env              : ['AWS_PROFILE', 'AWS_DEFAULT_PROFILE']
+access_key : ****************A2HG     : shared-credentials-file : 
+secret_key : ****************fYd8     : shared-credentials-file : 
+region     : eu-central-1             : config-file      : <this folder>/practice/config
+export AWS_ACCESS_KEY_ID=old AWS_SECRET_ACCESS_KEY=x
+aws configure list
+NAME       : VALUE                    : TYPE             : LOCATION
+profile    : learn                    : env              : ['AWS_PROFILE', 'AWS_DEFAULT_PROFILE']
+access_key : ****************old      : env              : 
+secret_key : ****************x        : env              : 
+region     : eu-central-1             : config-file      : <this folder>/practice/config
+aws s3 ls
+
+aws: [ERROR]: An error occurred (InvalidAccessKeyId) when calling the ListBuckets operation: The AWS Access Key Id you provided does not exist in our records.
+aws configure list --profile learn
+NAME       : VALUE                    : TYPE             : LOCATION
+profile    : learn                    : manual           : --profile
+access_key : ****************A2HG     : shared-credentials-file : 
+secret_key : ****************fYd8     : shared-credentials-file : 
+region     : eu-central-1             : config-file      : <this folder>/practice/config
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY

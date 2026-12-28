@@ -1,0 +1,45 @@
+aws login --profile learn
+
+export AWS_PROFILE=learn
+
+aws sts get-caller-identity
+
+aws configure list
+
+aws logout
+
+export BUCKET=practice-desk-reports-123456789012
+
+aws s3 mb s3://$BUCKET
+
+aws s3api put-bucket-versioning --bucket $BUCKET \
+  --versioning-configuration Status=Enabled
+
+aws s3 cp reports/2026-11-06.csv s3://$BUCKET/reports/
+
+aws s3 ls s3://$BUCKET/reports/
+
+aws s3 presign "s3://$BUCKET/reports/2026-11-06.csv" \
+  --expires-in 300
+
+aws iam create-role --role-name report-reader \
+  --assume-role-policy-document file://reader-trust.json \
+  --query Role.Arn --output text
+
+aws iam put-role-policy --role-name report-reader \
+  --policy-name read-reports \
+  --policy-document file://reader-policy.json
+
+aws s3 ls s3://$BUCKET/reports/ \
+  --profile report-reader
+
+aws s3 rm s3://$BUCKET/reports/2026-11-06.csv \
+  --profile report-reader
+
+./report.sh 2026-11-06
+
+aws s3 rb s3://$BUCKET --force
+
+./empty-bucket.sh
+
+grep -rnE 'AKIA[A-Z0-9]{16}' .

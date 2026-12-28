@@ -1,0 +1,71 @@
+make_bucket: practice-desk-reports-123456789012
+upload: reports/2026-11-06.csv to s3://practice-desk-reports-123456789012/reports/2026-11-06.csv
+arn:aws:iam::123456789012:role/report-reader
+## aws login refuses a profile that has a key, before any call
+
+aws: [ERROR]: An error occurred (Configuration): Profile 'learn' is already configured with Access Key credentials.
+
+You may run 'aws login --profile new-profile-name' to create a new profile with the specified name. Otherwise you must first manually remove the existing credentials from 'learn'.
+## the session file by hand, and a profile with login_session
+NAME       : VALUE                    : TYPE             : LOCATION
+profile    : learn                    : env              : ['AWS_PROFILE', 'AWS_DEFAULT_PROFILE']
+access_key : ****************PTAF     : login            : 
+secret_key : ****************uBqI     : login            : 
+region     : eu-central-1             : config-file      : <this folder>/practice/config
+{
+    "UserId": "AROARZPUZDIKF2HKOPKHU:kate",
+    "Account": "123456789012",
+    "Arn": "arn:aws:sts::123456789012:assumed-role/day-session/kate"
+}
+## a role profile with no region of its own
+
+aws: [ERROR]: An error occurred (NoRegion): You must specify a region. You can also configure your region by running "aws configure".
+## with a region
+[profile learn]
+login_session = arn:aws:iam::123456789012:user/kate
+region = eu-central-1
+[profile report-reader]
+role_arn = arn:aws:iam::123456789012:role/report-reader
+source_profile = learn
+region = eu-central-1
+{
+    "UserId": "AROARZPUZDIKIY5Q4CET4:botocore-session-1798442792",
+    "Account": "123456789012",
+    "Arn": "arn:aws:sts::123456789012:assumed-role/report-reader/botocore-session-1798442792"
+}
+NAME       : VALUE                    : TYPE             : LOCATION
+profile    : report-reader            : manual           : --profile
+access_key : ****************ABSJ     : assume-role      : 
+secret_key : ****************o0S9     : assume-role      : 
+region     : eu-central-1             : config-file      : <this folder>/practice/config
+2026-11-06: 1520 appointments, 12 missed
+## who wins: an old key in the credentials file, then in the environment
+NAME       : VALUE                    : TYPE             : LOCATION
+profile    : learn                    : env              : ['AWS_PROFILE', 'AWS_DEFAULT_PROFILE']
+access_key : ****************MPLE     : shared-credentials-file : 
+secret_key : ****************x        : shared-credentials-file : 
+region     : eu-central-1             : config-file      : <this folder>/practice/config
+
+aws: [ERROR]: An error occurred (InvalidAccessKeyId) when calling the ListBuckets operation: The AWS Access Key Id you provided does not exist in our records.
+NAME       : VALUE                    : TYPE             : LOCATION
+profile    : learn                    : env              : ['AWS_PROFILE', 'AWS_DEFAULT_PROFILE']
+access_key : ****************MPLE     : env              : 
+secret_key : ****************x        : env              : 
+region     : eu-central-1             : config-file      : <this folder>/practice/config
+
+aws: [ERROR]: An error occurred (InvalidAccessKeyId) when calling the ListBuckets operation: The AWS Access Key Id you provided does not exist in our records.
+## with --profile
+NAME       : VALUE                    : TYPE             : LOCATION
+profile    : learn                    : manual           : --profile
+access_key : ****************PTAF     : login            : 
+secret_key : ****************uBqI     : login            : 
+region     : eu-central-1             : config-file      : <this folder>/practice/config
+2026-12-28 00:26:16 practice-desk-reports-123456789012
+## the key in line 4 of report-with-key.sh, which nobody has any more
+download failed: s3://practice-desk-reports-123456789012/reports/2026-11-06.csv to - An error occurred (403) when calling the HeadObject operation: Forbidden
+## logout
+Removed cached login credentials for profile 'learn'. Note, any local developer tools that have already loaded the access token may continue to use it until its expiration. Access tokens expire in 15 minutes.
+
+aws: [ERROR]: Error loading login session token: Unable to load a existing login session for session arn:aws:iam::123456789012:user/kate, Please reauthenticate with 'aws login'.
+NAME       : VALUE                    : TYPE             : LOCATION
+profile    : learn                    : env              : ['AWS_PROFILE', 'AWS_DEFAULT_PROFILE']
