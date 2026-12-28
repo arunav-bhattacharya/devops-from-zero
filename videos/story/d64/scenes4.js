@@ -60,12 +60,12 @@
     return { s: s, dy: 0 };
   };
 
-  var HY = function (i) { return [[7, 'rules:'], [8, '  - ' + Z.y('apiGroups', '[' + Z.a('""') + ']')], [9, '    ' + Z.y('resources', Z.a('[pods, pods/log]'))], [10, '    ' + Z.y('verbs', Z.a('[get, list, watch, create, delete]'))]][i]; };
+  var HY = function (i) { return [[6, 'rules:'], [7, '  - ' + Z.y('apiGroups', '[' + Z.a('""') + ']')], [8, '    ' + Z.y('resources', Z.a('[pods, pods/log]'))], [9, '    ' + Z.y('verbs', Z.a('[get, list, watch, create, delete]'))]][i]; };
 
   S[18] = function () {
     k.dir = 'access'; var s = '', I = Z.ide(96, 112, 646, 218, 'helper.yaml', O(2, 0)), T = Z.term(96, 352, 1088, 290, 'Terminal of Daniel', O(2, 0)), i;
     s += Z.face('helper', 300, 520, 4, O(1, 0, { off: 2 })) + k.duoI('pod', 480, 300, 420, 'The job of the helper', 'Start Pods for some tests', O(1, '@start', { h: 1, off: 2 }), {}, O(1, '@tests', { off: 2 }));
-    s += I.s + I.l(0, 7, Z.y('rules'), O(2, '@role')); for (i = 1; i < 4; i++) s += I.l(i, HY(i)[0], HY(i)[1], O(2, i === 1 ? '@role' : i === 2 ? '@pods' : '@make', { n: i === 2 ? ['2@logs', '2@names'] : i === 3 ? ['2@make'] : [] }));
+    s += I.s + I.l(0, 6, Z.y('rules'), O(2, '@role')); for (i = 1; i < 4; i++) s += I.l(i, HY(i)[0], HY(i)[1], O(2, i === 1 ? '@role' : i === 2 ? '@pods' : '@make', { n: i === 2 ? ['2@logs', '2@names'] : i === 3 ? ['2@make'] : [] }));
     s += Z.word(610, 144, 'No Secrets', 'ok', O(2, '@secrets'), 22);
     s += Z.room(760, 112, 424, 218, 'namespace', 'Namespace shop', O(2, 0), { c: '#fff', s: '#687488', d: '10 8' }) + Z.box(908, 196, 244, 112, O(2, 0, { n: ['5@secrets'] })) + Z.p(Z.pillArt(1030, 276, NEW6, 'new', 20), O(2, 0));
     s += Z.p(k.draw('Figure', 818, 294, 1.35, Object.assign({ pose: 'stand' }, Z.HELP)), O(2, 0)) + Z.t(818, 318, 'helper', O(2, 0), 20, 'middle', 650);

@@ -9,4 +9,4 @@ printf '"""The settings of the shop."""\n\nDB_HOST = "db.greenleaf.example"\nDB_
 echo "# The web shop of Greenleaf" > README.md; save 2025-10-20 "Add a README"
 cp "$here/shop/settings.py" .; save 2025-12-15 "Remove the password from the code"
 echo "It shows the price of a plant." >> README.md; save 2026-04-09 "Say what the shop does"
-git log --format='%h %as %s'
+git --no-pager log --format='%h %as %s'

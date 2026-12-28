@@ -3,7 +3,7 @@
 
 The computer is shared. So while a command runs, each container, image, network and cluster has the prefix "dfz-d64-", the port is 20640, and the home folder is a temporary one.
 Start it on the second Mac: redo/tools/m2.sh d64 run python3 redo/brief/runs/d64/run.py --log film1.log film.cmds"""
-import json, os, pathlib, re, shutil, subprocess, sys, tempfile, time
+import fcntl, json, os, pathlib, pty, re, select, shutil, struct, subprocess, sys, tempfile, termios, threading, time
 HERE = pathlib.Path(__file__).resolve().parent; TOP = HERE.parents[3]; W = pathlib.Path(tempfile.mkdtemp(prefix="d64-")).resolve(); D = W / "access"; H = W / "home"; H.mkdir()
 A = sys.argv[1:]; LOG = open(HERE / A[A.index("--log") + 1], "w") if "--log" in A else None
 if LOG: i = A.index("--log"); del A[i:i + 2]
@@ -34,11 +34,29 @@ def run(c):
         o += l
     if c.startswith("./start.sh") and code != "0": out(back(o)); sys.exit("the start stopped")
     s = time.time() - t; out(back(o).rstrip("\n") + ("\n" if o.strip() else "") + (f"[exit {code}] " if code != "0" else "") + (f"[{s:.1f} s]" if s > 4 else ""))
+def paste(text, limit=1200):
+    """Types the full text at once into a new terminal of 24 lines, as a reader who pastes a box."""
+    a, b = pty.openpty(); fcntl.ioctl(b, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 100, 0, 0))
+    e = {k: v for k, v in ENV.items() if k != "GIT_PAGER"} | {"TERM": "xterm", "PS1": "$ ", "BASH_SILENCE_DEPRECATION_WARNING": "1"}
+    q = subprocess.Popen(["bash", "--norc", "--noprofile", "-i"], cwd=D, env=e, stdin=b, stdout=b, stderr=b, start_new_session=True, preexec_fn=lambda: fcntl.ioctl(0, termios.TIOCSCTTY, 0)); os.close(b); time.sleep(1)
+    data = (there(text) + '\necho "@""@ end"\n').encode(); threading.Thread(target=lambda: os.write(a, data) if len(data) < 900 else [os.write(a, data[i:i + 200]) for i in range(0, len(data), 200)], daemon=True).start()
+    o = b""; t = time.time()
+    while b"@@ end" not in o and time.time() - t < limit:
+        if select.select([a], [], [], 2)[0]:
+            try: o += os.read(a, 65536)
+            except OSError: break
+    out(re.sub(r"\x1b[\[(>=?][0-9;?]*[A-Za-z]?", "", back(o.decode(errors="replace")).replace("\r", "")), f"\n[{time.time() - t:.0f} s]", "" if b"@@ end" in o else "THE BOX DID NOT END"); q.kill(); os.close(a)
+def boxes():
+    L = json.loads((TOP / "redo/content/lessons/d64.json").read_text())
+    for i, s in enumerate(L["sections"], 1):
+        if i == len(L["sections"]): out("\n## the task, before the clean-up"); lines((HERE / "task.cmds").read_text())
+        if s.get("try"): out(f"\n## box {i}, pasted at once: {s['try']['title']}"); paste(s["try"]["code"]["src"])
 def lines(text):
     cmd = ""
     for l in text.splitlines():
         if not cmd and (not l.strip() or l.startswith("#")):
             if l.startswith("## sleep"): time.sleep(int(l.split()[2]))
+            elif l == "## paste the boxes": boxes()
             elif l.startswith("## then "): out("\n@ " + l.split()[2]); lines((HERE / l.split()[2]).read_text())
             elif l.strip(): out("\n" + l)
             continue

@@ -50,14 +50,15 @@
     "steps": [
      "Open a terminal in the folder `labs/greenleaf/access`.",
      "Run the first line. It makes a small repository, `shop-code`, with four commits.",
-     "Search the files of today. Then search the history. If a long text fills the window, the key `q` closes it.",
+     "Search the files of today. Then search the history.",
+     "Look at the option `--no-pager`: it prints a long text directly. Without it, Git can open a window for the text, and the key `q` closes this window.",
      "Make a copy of the repository, and search the copy."
     ],
     "expect": "The files of today have no password. The history has a line such as `-DB_PASSWORD = \"olive-pot-7703\"`, and the copy has the same one. Your number is a different one, because the script invents it.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "./make-history.sh\ngit -C shop-code grep -n DB_PASSWORD settings.py\ngit -C shop-code log -p --oneline -S'DB_PASSWORD' settings.py\ngit clone -q shop-code shop-copy\ngit -C shop-copy log -p --oneline -S'DB_PASSWORD' settings.py | grep olive"
+     "src": "./make-history.sh\ngit --no-pager -C shop-code grep -n DB_PASSWORD settings.py\ngit --no-pager -C shop-code log -p --oneline -S'DB_PASSWORD' settings.py\ngit clone -q shop-code shop-copy\ngit -C shop-copy log -p --oneline -S'DB_PASSWORD' settings.py | grep olive"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
@@ -165,7 +166,7 @@
     18
    ],
    "still": "18.96",
-   "body": "The cluster permits nothing to a new person. So you write down what is permitted. A role is this list: `resources` are the kinds of things, and `verbs` are the actions on them. A role binding says who gets the list. The two together are RBAC, role-based access control. The role of the helper:\n\n```yaml helper.yaml:8,9\napiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata:\n  name: pod-starter\n  namespace: shop\nrules:\n  - apiGroups: [\"\"]\n    resources: [pods, pods/log]\n    verbs: [get, list, watch, create, delete]\n```\n\nThen ask the cluster. `kubectl auth can-i` gives the answer of the real rules, and `--as` asks for a different name:\n\n```text\n$ kubectl auth can-i create pods -n shop --as=helper\nyes\n$ kubectl auth can-i get secrets -n shop --as=helper\nno\n$ kubectl get secret shop-db -n shop --as=helper\nError from server (Forbidden): secrets \"shop-db\" is forbidden: User \"helper\"\ncannot get resource \"secrets\" in API group \"\" in the namespace \"shop\"\n```\n\nTo act with a different name is also a right, with the name `impersonate`. An administrator has it, and the helper does not.\n\nThese rights give more than their name says. We tested the first three lines. The second sentence of the star comes from the documentation:\n\n| Right | What it also gives |\n|---|---|\n| `list` on Secrets | All values. `get secret shop-db` was forbidden, but `get secrets -o yaml` printed the password |\n| `*` on `*`, the star for \"all\" | Also Secrets. Also each kind of thing that comes later |\n| `create` on Pods | Each Secret of the namespace (the next part) |\n| `create` on `pods/exec` | A command in each Pod, so also `printenv` |\n\nA program can send orders to the cluster too, so it needs a name for its role. This name is a service account. The full name is `system:serviceaccount:NAMESPACE:NAME`. Kubernetes puts a token for it into each Pod, as a file. A token is a long text that proves the name. The shop does not need it, so its service account has `automountServiceAccountToken: false`, and the folder with the token is not there.\n\nThe words are the same as in a cloud: a role there also is a list of rights that somebody takes. The lesson [Sign in with no stored key](#d13) shows it for AWS.",
+   "body": "The cluster permits nothing to a new person. So you write down what is permitted. A role is this list: `resources` are the kinds of things, and `verbs` are the actions on them. A role binding says who gets the list. The two together are RBAC, role-based access control. The role of the helper:\n\n```yaml helper.yaml:8,9\napiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata:\n  name: pod-starter\n  namespace: shop\nrules:\n  - apiGroups: [\"\"]\n    resources: [pods, pods/log]\n    verbs: [get, list, watch, create, delete]\n```\n\nThen ask the cluster. `kubectl auth can-i` gives the answer of the real rules, and `--as` asks for a different name:\n\n```text\n$ kubectl auth can-i create pods -n shop --as=helper\nyes\n$ kubectl auth can-i get secrets -n shop --as=helper\nno\n$ kubectl get secret shop-db -n shop --as=helper\nError from server (Forbidden): secrets \"shop-db\" is forbidden: User \"helper\"\ncannot get resource \"secrets\" in API group \"\" in the namespace \"shop\"\n```\n\nTo act with a different name is also a right, with the name `impersonate`. An administrator has it, and the helper does not.\n\nThese rights give more than their name says. We tested the first three lines. The second sentence of the star comes from the documentation:\n\n| Right | What it also gives |\n|---|---|\n| `list` on Secrets | All values. `get secret shop-db` was forbidden, but `get secrets -o yaml` printed the password |\n| `*` on `*`, the star for \"all\" | Also Secrets. Also each kind of thing that comes later |\n| `create` on Pods | Each Secret of the namespace, and the rights of each service account there (the next part) |\n| `create` on `pods/exec` | A command in each Pod, so also `printenv` |\n\nA program can send orders to the cluster too, so it needs a name for its role. This name is a service account. The full name is `system:serviceaccount:NAMESPACE:NAME`. Kubernetes puts a token for it into each Pod, as a file. A token is a long text that proves the name. The shop does not need it, so its service account has `automountServiceAccountToken: false`, and the folder with the token is not there.\n\nThe words are the same as in a cloud: a role there also is a list of rights that somebody takes. The lesson [Sign in with no stored key](#d13) shows it for AWS.",
    "try": {
     "title": "Give the helper a small role",
     "minutes": 5,
@@ -205,7 +206,7 @@
     20
    ],
    "still": "19.96",
-   "body": "This Pod reads the Secret for a person who cannot read it:\n\n```yaml look.yaml:11,13,14\napiVersion: v1\nkind: Pod\nmetadata:\n  name: look\n  namespace: shop\nspec:\n  restartPolicy: Never\n  containers:\n    - name: look\n      image: greenleaf:1.5.0\n      command: [printenv, DB_PASSWORD]\n      envFrom:\n        - secretRef:\n            name: shop-db\n```\n\n```text\n$ kubectl create -f look.yaml --as=helper\npod/look created\n$ kubectl logs look -n shop --as=helper\nae38d2...\n```\n\nThe command `printenv` prints one environment variable, and all that a Pod prints goes into its log. The cluster checks only the right of the helper to create a Pod. Then the kubelet, the program that starts the Pods on each server, brings the Secret into the Pod with its own rights. Nobody asks again if the helper can read it. The documentation of Kubernetes says it clearly: a person who can create a Pod that uses a Secret can also see its value.\n\nEach hole has its own cure, and each cure has a limit:\n\n| Hole | Cure | What stays open |\n|---|---|---|\n| The old password in Git | Rotate it | A person who used it before knows what he saw |\n| `get` or `list` on Secrets | A small role | Administrators |\n| A Pod that uses the Secret | A second namespace with no Secret, or the policy of the next part | People who can make a Deployment |\n| A Pod that reads the disk of the server | Pod Security (the next part) | Administrators of the server |\n| The password in a log | Rotate it after you close the way | Nothing for this password |\n\nThe second namespace is the strongest cure. We made the namespace `practice` and gave the helper the same role there. The Pod `look` did not start: `secret \"shop-db\" not found`.",
+   "body": "This Pod reads the Secret for a person who cannot read it:\n\n```yaml look.yaml:11,13,14\napiVersion: v1\nkind: Pod\nmetadata:\n  name: look\n  namespace: shop\nspec:\n  restartPolicy: Never\n  containers:\n    - name: look\n      image: greenleaf:1.5.0\n      command: [printenv, DB_PASSWORD]\n      envFrom:\n        - secretRef:\n            name: shop-db\n```\n\n```text\n$ kubectl create -f look.yaml --as=helper\npod/look created\n$ kubectl logs look -n shop --as=helper\nae38d2...\n```\n\nThe command `printenv` prints one environment variable, and all that a Pod prints goes into its log. The cluster checks only the right of the helper to create a Pod. Then the kubelet, the program that starts the Pods on each server, brings the Secret into the Pod with its own rights. Nobody asks again if the helper can read it. The documentation of Kubernetes says it clearly: a person who can create a Pod that uses a Secret can also see its value.\n\nEach hole has its own cure, and each cure has a limit:\n\n| Hole | Cure | What stays open |\n|---|---|---|\n| The old password in Git | Rotate it | What a stranger read before, stays known |\n| `get` or `list` on Secrets | A small role | Administrators |\n| A Pod that uses the Secret | A second namespace with no Secret, or the policy of the next part | People who can make a Deployment |\n| A Pod that reads the disk of the server | Pod Security (the next part) | Administrators of the server |\n| A Pod with the service account of a different program | A second namespace | The rights of the accounts in the same namespace |\n| The password in a log | Rotate it after you close the way | Nothing for this password |\n\nThe second namespace is the best cure for the third line. We made the namespace `practice` and gave the helper the same role there. The Pod `look` did not start: `secret \"shop-db\" not found`. It does not help against a Pod that reads the disk. So it needs the rule of the next part too.",
    "try": {
     "title": "Go around the role",
     "minutes": 6,
@@ -222,7 +223,7 @@
      "src": "kubectl create -f look.yaml --as=helper\nsleep 10\nkubectl logs look -n shop --as=helper\nkubectl delete pod look -n shop --as=helper\nkubectl create namespace practice\nsed 's/namespace: shop/namespace: practice/' helper.yaml \\\n    | kubectl apply -f -\nsed 's/namespace: shop/namespace: practice/' look.yaml \\\n    | kubectl create --as=helper -f -\nsleep 10\nkubectl get pod look -n practice --as=helper"
     }
    },
-   "no_figure": "Five holes with the same properties are a table.",
+   "no_figure": "Six holes with the same properties are a table.",
    "refs": [
     {
      "title": "Kubernetes: good practices for Secrets",
@@ -237,25 +238,27 @@
    "h": "The last look at an object",
    "steps": [
     21,
-    25
+    26
    ],
    "still": "25.96",
-   "body": "RBAC sees only the kind of a thing and the action: create, Pod. It does not see what is in the Pod. So the cluster has a second check after RBAC, admission control. It gets the full object before the cluster stores it, and it can refuse it. What is good and what is bad, you write into a policy. The important lines of this one:\n\n```yaml policy/no-secret-in-own-pod.yaml:2,6\nspec:\n  validationActions: [Audit]\n  ...\n  matchConditions:\n    - name: not-from-a-deployment\n      expression: >-\n        !request.userInfo.username.startsWith(\n        'system:serviceaccount:kube-system:')\n  ...\n  validations:\n    - message: \"A Pod that you start yourself cannot use a Secret.\"\n      expression: >-\n        ...\n```\n\nThe lines after `expression` are questions with the answer yes or no, in a small language with the name CEL. `request.userInfo.username` is the name of the sender. A Pod from a Deployment comes from a program of Kubernetes, and its name begins with `system:serviceaccount:kube-system:`. So the policy looks only at Pods that somebody sends directly.\n\nWith `Audit`, the Pod starts, and a report comes. With `Deny`, the cluster refuses it:\n\n```text\n$ kubectl get policyreports -n shop\nNAME                        KIND   NAME   PASS   FAIL   ...\ne1020b38-b287-4390-...      Pod    look   0      1      ...\n$ kubectl create -f look.yaml --as=helper\nError from server: ... denied the request: Policy no-secret-in-own-pod\nfailed: A Pod that you start yourself cannot use a Secret.\n```\n\nTest a policy with good and bad objects. These are our results with `Deny`:\n\n| Object | Result |\n|---|---|\n| `look.yaml`, the Secret as a variable | Refused |\n| `look-file.yaml`, the Secret as a file | Refused |\n| A Pod with no Secret | Starts |\n| The shop, after `rollout restart` | Starts |\n| `look-deployment.yaml`, a Deployment that prints the Secret, from the administrator | Starts, and prints the password |\n| `look-node.yaml`, a Pod that reads the disk of the server | Starts, and finds the Secret in the store of the cluster |\n\nThe last line is dangerous, because on the disk of this server all Secrets of the cluster lie. It needs a second rule, and Kubernetes has it ready: Pod Security. Its level `baseline` refuses Pods that reach out to their server. One label switches it on:\n\n```bash\nkubectl label namespace shop \\\n    pod-security.kubernetes.io/enforce=baseline\n```\n\nAfter that, the cluster refused `look-node.yaml` too, and the shop still started.\n\nA policy looks only at orders that make or change something. It cannot see `kubectl get secret`. For readers, only RBAC helps.",
+   "body": "RBAC sees only the kind of a thing and the action: create, Pod. It does not see what is in the Pod. So the cluster has a second check after RBAC, admission control. It gets the full object before the cluster stores it, and it can refuse it. What is good and what is bad, you write into a policy. The important lines of this one:\n\n```yaml policy/no-secret-in-own-pod.yaml:2,6\nspec:\n  validationActions: [Audit]\n  ...\n  matchConditions:\n    - name: not-from-a-deployment\n      expression: >-\n        !request.userInfo.username.startsWith(\n        'system:serviceaccount:kube-system:')\n  ...\n  validations:\n    - message: \"A Pod that you start yourself cannot use a Secret.\"\n      expression: >-\n        ...\n```\n\nThe lines after `expression` are questions with the answer yes or no, in a small language with the name CEL. `request.userInfo.username` is the name of the sender. A Pod from a Deployment comes from a program of Kubernetes, and its name begins with `system:serviceaccount:kube-system:`. So the policy looks only at Pods that somebody sends directly.\n\nWith `Audit`, the Pod starts, and a report comes. With `Deny`, the cluster refuses it:\n\n```text\n$ kubectl get policyreports -n shop\nNAME      KIND  NAME  PASS  FAIL\ne102...   Pod   look  0     1\n$ kubectl create -f look.yaml --as=helper\nError from server: ... denied the request: Policy no-secret-in-own-pod\nfailed: A Pod that you start yourself cannot use a Secret.\n```\n\nTest a policy with good and bad objects. These are our results with `Deny`:\n\n| Object | Result |\n|---|---|\n| `look.yaml`, the Secret as a variable | Refused |\n| `look-file.yaml`, the Secret as a file | Refused |\n| A Pod with no Secret | Starts |\n| The shop, after `rollout restart` | Starts |\n| `look-deployment.yaml`, a Deployment that prints the Secret, from the administrator | Starts, and prints the password |\n| `look-node.yaml`, a Pod with no Secret that reads the disk of the server | Starts, and finds the password |\n| A Pod with the service account `backup`, which has the right to read `shop-db` | Starts, and prints the password |\n\nThe last three lines are the ways that stay open. For the Deployment, RBAC helps: the helper has no right to make one. For a service account, a second namespace helps, because a Pod can use only the accounts of its own namespace.\n\nThe disk of the server needs a second rule. The cluster keeps all its Secrets in one store, etcd, and here this store lies on the disk of the only server. A Pod can ask for a folder of this disk, with `hostPath`:\n\n```yaml look-node.yaml:3\nvolumes:\n  - name: disk\n    hostPath: {path: /var/lib/etcd}\n```\n\n```text\n$ kubectl create -f look-node.yaml --as=helper\npod/look-node created\n$ kubectl logs look-node -n shop --as=helper\nDB_PASSWORD: ae38d2\nDB_PASSWORD: olive-\n```\n\nThe Pod prints only six signs of each value. The first line is the new password. The second one is the old password, because this file keeps old values too, until Kubernetes cleans it.\n\nThe policy saw no Secret in this Pod, so it said yes. To the disk, the word \"namespace\" means nothing: the store has the Secrets of all namespaces. In a large cluster, etcd is on servers of its own. But each server keeps the settings of its own containers in a folder, with their passwords. A Pod with `hostPath` found the password there too.\n\nKubernetes has a ready rule against such Pods: Pod Security. Its level `baseline` refuses Pods that reach out to their server. One label on the namespace switches it on:\n\n```bash\nkubectl label namespace shop \\\n    pod-security.kubernetes.io/enforce=baseline\n```\n\nAfter that, the cluster refused `look-node.yaml`, and the shop still started. Each namespace in which people can start Pods needs its own label, also `practice`.\n\nA policy looks only at orders that make or change something. It cannot see `kubectl get secret`. For readers, only RBAC helps.",
    "try": {
     "title": "Report first, then refuse",
-    "minutes": 12,
+    "minutes": 15,
     "steps": [
      "Install helm. Then install Kyverno. Each line `sleep` waits some seconds for the cluster.",
+     "Does an answer say `timeout` or `failed calling webhook`? Then the cluster has too much work at this moment. Wait one minute, and repeat the commands from this one on.",
      "Send the policy with `Audit`. Start the Pod, and read the report.",
      "Change `Audit` to `Deny`, and send the policy again.",
      "Try the bad Pod again, and then a good one.",
-     "The way is closed now. So rotate the password one last time."
+     "Now read the disk of the server, as the helper. This Pod uses no Secret, so the policy lets it in. Switch on Pod Security for both namespaces, and try it again.",
+     "Both ways are closed. So rotate the password one last time. The script `rotate.sh` has the commands of the parts 2 and 3 in one file."
     ],
-    "expect": "The report has the line `look` with `1` in the column `FAIL`. After the change, the answer is `denied the request`, and `pod/hello created` for the good Pod. The shop shows its price at the end.",
+    "expect": "The report has the line `look` with `1` in the column `FAIL`. After the change, the answer is `denied the request`, and `pod/hello created` for the good Pod. The log of `look-node` has the first six signs of the passwords, `DB_PASSWORD: ...`. After the label, the answer is `violates PodSecurity`. The shop shows its price at the end.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "helm install kyverno kyverno --version 3.10.0 -f kyverno.yaml \\\n    --repo https://kyverno.github.io/kyverno \\\n    -n kyverno --create-namespace --wait\nsleep 20\nkubectl apply -f policy/no-secret-in-own-pod.yaml\nsleep 20\nkubectl create -f look.yaml --as=helper\nsleep 30\nkubectl get policyreports -n shop\nkubectl delete pod look -n shop --as=helper\n\nsed -i.bak 's/\\[Audit\\]/[Deny]/' policy/no-secret-in-own-pod.yaml\nkubectl apply -f policy/no-secret-in-own-pod.yaml\nsleep 20\nkubectl create -f look.yaml --as=helper\nkubectl run hello -n shop --image=greenleaf:1.5.0 \\\n    --restart=Never --as=helper -- echo hello\n\necho \"DB_PASSWORD=$(openssl rand -hex 12)\" > ~/keys/shop-db.env\n./set-password.sh ~/keys/shop-db.env\nkubectl create secret generic shop-db -n shop \\\n    --from-env-file=\"$HOME/keys/shop-db.env\" \\\n    --dry-run=client -o yaml | kubectl apply -f -\nkubectl rollout restart deployment/shop -n shop\nkubectl rollout status deployment/shop -n shop\nsleep 5\ncurl localhost:8000/price/olive-tree"
+     "src": "helm install kyverno kyverno --version 3.10.0 -f kyverno.yaml \\\n    --repo https://kyverno.github.io/kyverno \\\n    -n kyverno --create-namespace --wait\nsleep 20\nkubectl apply -f policy/no-secret-in-own-pod.yaml\nsleep 20\nkubectl create -f look.yaml --as=helper\nsleep 30\nkubectl get policyreports -n shop\nkubectl delete pod look -n shop --as=helper\n\nsed -i.bak 's/\\[Audit\\]/[Deny]/' policy/no-secret-in-own-pod.yaml\nkubectl apply -f policy/no-secret-in-own-pod.yaml\nsleep 20\nkubectl create -f look.yaml --as=helper\nkubectl run hello -n shop --image=greenleaf:1.5.0 \\\n    --restart=Never --as=helper -- echo hello\n\nkubectl create -f look-node.yaml --as=helper\nsleep 10\nkubectl logs look-node -n shop --as=helper\nkubectl delete pod look-node -n shop --as=helper\nkubectl label namespace shop practice \\\n    pod-security.kubernetes.io/enforce=baseline\nkubectl create -f look-node.yaml --as=helper\n\n./rotate.sh\nsleep 5\ncurl localhost:8000/price/olive-tree"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
@@ -282,10 +285,10 @@
   {
    "h": "Dos and don’ts",
    "steps": [
-    26,
-    29
+    27,
+    30
    ],
-   "still": "26.96",
+   "still": "27.96",
    "body": "Take the first line that fits, and add the lines above it:\n\n| Your case | Do this |\n|---|---|\n| One person, one server | A password manager, and a file outside of Git |\n| A small team | A scan before each push, and one database user for each program |\n| Many people in one cluster | Small roles, one namespace for each team, Pod Security, and a policy |\n| Many passwords | A secret store |\n\nGitHub can also look for keys at the moment when you push, and stop the push. This is push protection. For public repositories it is there for free. As we saw, a password from normal words has no known form.\n\nLook at these lists two times in a year, and each time when a person leaves:\n\n- Who can start Pods or Deployments in the namespace?\n- Who can read or list Secrets?\n- Which password did this person know? Rotate it on the last day.\n\nWrite down where each password is used. The worked example below shows why.",
    "try": {
     "title": "Clean up",
@@ -347,6 +350,11 @@
     "Reading, and all that the rule does not name"
    ],
    [
+    "Pod Security",
+    "Does this Pod reach out to its server?",
+    "A Pod that uses a Secret"
+   ],
+   [
     "Scan for secrets",
     "Is there a known form of a key?",
     "A password from normal words"
@@ -359,12 +367,12 @@
   "steps": [
    {
     "say": "Daniel rotated the password, and the shop runs well. But the log of the database has a new fault again and again.",
-    "code": "$ docker logs db 2>&1 | grep -B1 FATAL | tail -2\n16:07:05 UTC [163] LOG:  connection received: host=172.19.0.2 port=44786\n16:07:05 UTC [163] FATAL:  password authentication failed for user \"shop\"",
+    "code": "$ docker logs db 2>&1 | grep -B1 FATAL | tail -2\n16:07:05 UTC [163] LOG:  connection received:\n  host=172.19.0.2 port=44786\n16:07:05 UTC [163] FATAL:  password\n  authentication failed for user \"shop\"",
     "lang": "text"
    },
    {
     "say": "Somebody still uses the old password. A stranger, or a forgotten program? The address belongs to the server of the cluster, so it is a program of Greenleaf.",
-    "code": "$ kubectl get nodes -o wide\nNAME                      STATUS   ...   INTERNAL-IP   ...\ngreenleaf-control-plane   Ready    ...   172.19.0.2    ...",
+    "code": "$ kubectl get nodes -o wide\nNAME            ...  INTERNAL-IP  ...\ngreenleaf-...   ...  172.19.0.2   ...",
     "lang": "text"
    },
    {
@@ -393,8 +401,8 @@
    "Keep the cluster of the boxes. A backup program must read the Secret `shop-db`, and nothing else. Make a service account `backup` for it.",
    "Make a role `read-shop-db` with the verb `get`, only for the Secret with this name. Bind it to `backup`.",
    "Ask the cluster: can `backup` get `secret/shop-db`? Can it list Secrets? Can it create Pods?",
-   "Send the second policy, `policy/no-latest.yaml`, and count to 20.",
-   "Try to start `python:latest` and `python`, and read both answers."
+   "Send the second policy, `policy/no-latest.yaml`, and count to 20. Then try to start `python:latest` and `python`, and read both answers.",
+   "Think: who can start a Pod with the account `backup`? The helper can, and this Pod can read the Secret. So in real work, the backup gets a namespace of its own."
   ],
   "hints": [
    "`kubectl create role` has the option `--resource-name`.",
@@ -418,7 +426,7 @@
   "A running program keeps the old value of a Secret until it starts again.",
   "Who can start a Pod in a namespace can read the Secrets of this namespace.",
   "RBAC asks who can do an action. Admission control reads what is in the object.",
-  "Start a policy with `Audit`, read the report, and then change it to `Deny`."
+  "Start a policy with `Audit`, read the report, and then change it to `Deny`. Pod Security stops Pods that read the disk of the server."
  ],
  "quiz": [
   {
@@ -548,7 +556,7 @@
  ],
  "explain_back": {
   "prompt": "A colleague says: \"I deleted the password from Git, and only two people can read the Secret. So we are safe.\" Explain what is wrong with both sentences, and what you do.",
-  "answer": "The history of Git still has the password, and so does each copy on a laptop. It works until we change it at the database, so we rotate it now and test that the old one fails. The two people are only those with the right to read Secrets. Each person who can start a Pod in the namespace can print the Secret too. So we ask the cluster who can create Pods, give these people a namespace with no Secret, and add a policy for those who must stay."
+  "answer": "The history of Git still has the password, and so does each copy on a laptop. It works until we change it at the database, so we rotate it now and test that the old one fails. The two people are only those with the right to read Secrets. Each person who can start a Pod in the namespace can print the Secret too. So we ask the cluster who can create Pods, give these people a namespace with no Secret, and add a policy and Pod Security for those who must stay."
  },
  "interview": [
   {
@@ -827,13 +835,14 @@
     "name": "Helper",
     "opts": {
      "role": "user",
-     "cut": "bob",
-     "hair": "#8A4B2E",
-     "shirt": "#7F9158",
-     "wears": "jumper",
+     "cut": "short",
+     "hair": "#2B2523",
+     "shirt": "#5A7A99",
+     "wears": "shirt",
      "skin": "mid",
      "face": "right",
-     "hold": "laptop"
+     "hold": "laptop",
+     "beard": true
     }
    },
    "db": {
@@ -1697,44 +1706,24 @@
     },
     "beats": [
      {
-      "say": "Daniel sends a policy, first with the word Audit.",
-      "mark": [
-       "daniel"
-      ],
-      "move": [
-       [
-        "cmd",
-        "mine"
-       ]
-      ],
-      "notes": [
-       [
-        "daniel",
-        "Audit",
-        "violet"
-       ]
-      ],
-      "links": {
-       "cmd": "solid",
-       "help": "dashed",
-       "box": "dashed",
-       "run": "dashed"
-      }
-     },
-     {
-      "say": "The Pod of the helper still starts, and the report has one fail.",
+      "say": "Daniel sends a policy with Audit: the bad Pod starts, and a report has one fail.",
       "mark": [
        "post"
       ],
       "move": [
        [
+        "cmd",
+        "mine"
+       ],
+       [
         "help",
-        "req"
+        "req",
+        600
        ],
        [
         "run",
         "req",
-        800
+        1200
        ]
       ],
       "notes": [
@@ -1760,7 +1749,7 @@
        }
       },
       "links": {
-       "cmd": "dashed",
+       "cmd": "solid",
        "help": "solid",
        "box": "dashed",
        "run": "solid"
@@ -1845,6 +1834,41 @@
        "help": "dashed",
        "box": "solid",
        "run": "solid"
+      }
+     },
+     {
+      "say": "A Pod can also read the disk of its server, so a second rule refuses this.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "help",
+        "poison"
+       ]
+      ],
+      "notes": [
+       [
+        "mid",
+        "forbidden: Pod Security",
+        "mint"
+       ],
+       [
+        "daniel",
+        "Pod Security",
+        "violet"
+       ],
+       [
+        "node",
+        "the shop runs",
+        "mint"
+       ]
+      ],
+      "links": {
+       "cmd": "dashed",
+       "help": "solid",
+       "box": "dashed",
+       "run": "dashed"
       }
      }
     ],

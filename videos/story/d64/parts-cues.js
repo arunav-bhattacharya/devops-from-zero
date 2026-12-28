@@ -17,6 +17,7 @@ KIT.cues = {"3": [[1, "line", "look", "One line", 0]],
  "22": [[3, "policy", "look", "A policy", 0]],
  "24": [[5, "no", "good", "No line for the shop", 0]],
  "25": [[3, "refuses", "good", "A Pod that you start yourself cannot use a Secret.", 0]],
- "26": [[6, "around", "look", "goes around this policy", 0], [7, "administrator", "look", "can still read all of it", 0]],
- "27": [[4, "through", "bad", "olive-pot-7703", 0]],
- "29": [[1, "right", "good", "All prices are right", 0], [2, "nothing", "good", "ended", 0]]};
+ "26": [[4, "passwords", "bad", "DB_PASSWORD: ae38d2", 0], [7, "refuses", "good", "Error from server (Forbidden): ... violates PodSecurity ...", 0]],
+ "27": [[6, "around", "look", "goes around this policy", 0], [7, "administrator", "look", "can still read all of it", 0]],
+ "28": [[4, "through", "bad", "olive-pot-7703", 0]],
+ "30": [[1, "right", "good", "All prices are right", 0], [2, "nothing", "good", "ended", 0]]};

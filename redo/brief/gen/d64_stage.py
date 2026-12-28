@@ -39,7 +39,7 @@ THINGS = {
     "post": {"kind": "CommandPost", "at": [0, 0], "phone": [0, 0], "name": "Entrance", "opts": {"on": "api"}},
     "daniel": {"kind": "Person", "at": [-W, 0], "phone": [-P, 0], "name": "Daniel", "opts": person("Daniel", hold="laptop")},
     "man": {"kind": "Person", "at": [0, -W], "phone": [0, -P], "name": "Stranger", "opts": OTHER},
-    "helper": {"kind": "Person", "at": [0, -W], "phone": [0, -P], "name": "Helper", "opts": {**OTHER, "hair": "#8A4B2E", "shirt": "#7F9158", "cut": "bob"}},
+    "helper": {"kind": "Person", "at": [0, -W], "phone": [0, -P], "name": "Helper", "opts": {**OTHER, "hair": "#2B2523", "shirt": "#5A7A99", "wears": "shirt", "beard": True}},
     "db": {"kind": "Cylinder", "at": [W, 0], "phone": [P, 0], "name": "Database"},
     "node": {"kind": "ClusterNode", "at": [11, 0], "phone": [9, 0], "name": "Server"},
     "safe": {"kind": "Vault", "at": [0, 11], "phone": [0, 9], "name": "Secret", "tag": "over"},
@@ -126,14 +126,14 @@ STEPS = [
     ], ("warn", "The rule", "Who can start Pods in a namespace can read its Secrets."), node=pods("nn")),
 
     step("The policy reads the full order", ["post", "daniel", "helper", "safe", "node"], ["cmd", "help", "box", "run"], [
-        beat("Daniel sends a policy, first with the word Audit.", None,
-             ["daniel"], [("cmd", "mine")], [("daniel", "Audit", "violet")]),
-        beat("The Pod of the helper still starts, and the report has one fail.", None,
-             ["post"], [("help", "req"), ("run", "req", 800)], [("mid", "report: 1 fail", "sand"), ("daniel", "Audit", "violet")], node=pods("nnw")),
+        beat("Daniel sends a policy with Audit: the bad Pod starts, and a report has one fail.", None,
+             ["post"], [("cmd", "mine"), ("help", "req", 600), ("run", "req", 1200)], [("mid", "report: 1 fail", "sand"), ("daniel", "Audit", "violet")], node=pods("nnw")),
         beat("With Deny, the cluster refuses the same Pod.", None,
              ["post"], [("cmd", "mine"), ("help", "poison", 800)], [("mid", "denied the request", "mint"), ("daniel", "Deny", "violet")], node=pods("nn")),
         beat("The Pods of the shop come from a Deployment, so they still start.", None,
              ["node"], [("box", "mine", 0, "back"), ("run", "mine", 800)], [("node", "the shop runs", "mint"), ("daniel", "Deny", "violet")]),
+        beat("A Pod can also read the disk of its server, so a second rule refuses this.", None,
+             ["post"], [("help", "poison")], [("mid", "forbidden: Pod Security", "mint"), ("daniel", "Pod Security", "violet"), ("node", "the shop runs", "mint")]),
     ], ("insight", "Key idea", "The role asks what kind of thing it is. The policy reads what is in it."), node=pods("nn")),
 
     step("Three questions before the Secret", ["post", "daniel", "helper", "safe", "node"], ["cmd", "help", "box", "run"], [

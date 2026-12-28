@@ -1,0 +1,59 @@
+## each way around the policy with Deny, as the helper
+./make-history.sh
+./start.sh
+echo "DB_PASSWORD=$(openssl rand -hex 12)" > ~/keys/shop-db.env
+./set-password.sh ~/keys/shop-db.env
+kubectl create secret generic shop-db -n shop --from-env-file="$HOME/keys/shop-db.env" --dry-run=client -o yaml | kubectl apply -f -
+kubectl rollout restart deployment/shop -n shop
+kubectl rollout status deployment/shop -n shop
+kubectl apply -f helper.yaml
+helm install kyverno kyverno --repo https://kyverno.github.io/kyverno --version 3.10.0 -n kyverno --create-namespace -f kyverno.yaml --wait | head -4
+## sleep 20
+sed -i.bak 's/\[Audit\]/[Deny]/' policy/no-secret-in-own-pod.yaml
+kubectl apply -f policy/no-secret-in-own-pod.yaml
+## sleep 20
+kubectl create -f look.yaml --as=helper
+kubectl create -f look-file.yaml --as=helper
+## one variable, a projected volume, an init container
+kubectl run v1 -n shop --image=greenleaf:1.5.0 --restart=Never --as=helper --overrides='{"spec":{"containers":[{"name":"v1","image":"greenleaf:1.5.0","command":["env"],"env":[{"name":"X","valueFrom":{"secretKeyRef":{"name":"shop-db","key":"DB_PASSWORD"}}}]}]}}'
+kubectl run v2 -n shop --image=greenleaf:1.5.0 --restart=Never --as=helper --overrides='{"spec":{"containers":[{"name":"v2","image":"greenleaf:1.5.0","command":["env"]}],"volumes":[{"name":"s","projected":{"sources":[{"secret":{"name":"shop-db"}}]}}]}}'
+kubectl run v3 -n shop --image=greenleaf:1.5.0 --restart=Never --as=helper --overrides='{"spec":{"initContainers":[{"name":"i","image":"greenleaf:1.5.0","command":["env"],"envFrom":[{"secretRef":{"name":"shop-db"}}]}],"containers":[{"name":"v3","image":"greenleaf:1.5.0","command":["env"]}]}}'
+## a command in a Pod of the shop
+kubectl exec -n shop --as=helper $(kubectl get pod -n shop -l app=shop -o name | head -1) -- printenv DB_PASSWORD
+## the disk of the server: the store of the cluster
+kubectl create -f look-node.yaml --as=helper
+kubectl wait --for=jsonpath='{.status.phase}'=Succeeded pod/look-node -n shop --timeout=90s
+kubectl logs look-node -n shop --as=helper
+kubectl delete pod look-node -n shop --as=helper
+## the disk of the server: the environment of the containers that run there (this way is also on a server with no store)
+kubectl run env -n shop --image=greenleaf:1.5.0 --restart=Never --as=helper --overrides='{"spec":{"volumes":[{"name":"d","hostPath":{"path":"/run/containerd"}}],"containers":[{"name":"env","image":"greenleaf:1.5.0","securityContext":{"runAsUser":0},"volumeMounts":[{"name":"d","mountPath":"/d","readOnly":true}],"command":["sh","-c","grep -rhoE \"DB_PASSWORD=[0-9a-z-]{6}\" /d --include=config.json | sort | uniq -c"]}]}}'
+kubectl wait --for=jsonpath='{.status.phase}'=Succeeded pod/env -n shop --timeout=90s
+kubectl logs env -n shop --as=helper
+kubectl delete pod env -n shop --as=helper
+## the name of a different program: the service account of the task
+kubectl create serviceaccount backup -n shop
+kubectl create role read-shop-db -n shop --verb=get --resource=secrets --resource-name=shop-db
+kubectl create rolebinding backup-reads-shop-db -n shop --role=read-shop-db --serviceaccount=shop:backup
+kubectl run as-backup -n shop --image=greenleaf:1.5.0 --restart=Never --as=helper --overrides='{"spec":{"serviceAccountName":"backup"}}' --command -- python -c 'import ssl,json,base64,urllib.request as u; p="/var/run/secrets/kubernetes.io/serviceaccount/"; r=u.Request("https://kubernetes.default.svc/api/v1/namespaces/shop/secrets/shop-db",headers={"Authorization":"Bearer "+open(p+"token").read()}); d=json.load(u.urlopen(r,context=ssl.create_default_context(cafile=p+"ca.crt"))); print("DB_PASSWORD:",base64.b64decode(d["data"]["DB_PASSWORD"]).decode()[:6])'
+kubectl wait --for=jsonpath='{.status.phase}'=Succeeded pod/as-backup -n shop --timeout=90s
+kubectl logs as-backup -n shop --as=helper
+kubectl delete pod as-backup -n shop --as=helper
+## the ready rule of Kubernetes
+kubectl label namespace shop pod-security.kubernetes.io/enforce=baseline
+kubectl create -f look-node.yaml --as=helper
+kubectl run env -n shop --image=greenleaf:1.5.0 --restart=Never --as=helper --overrides='{"spec":{"volumes":[{"name":"d","hostPath":{"path":"/run/containerd"}}],"containers":[{"name":"env","image":"greenleaf:1.5.0","command":["env"]}]}}'
+kubectl run hello -n shop --image=greenleaf:1.5.0 --restart=Never --as=helper -- echo hello
+kubectl rollout restart deployment/shop -n shop
+kubectl rollout status deployment/shop -n shop
+## sleep 4
+curl localhost:8000/price/olive-tree
+## the helper can create and delete Pods, but cannot make a Deployment or change the label
+kubectl create -f look-deployment.yaml --as=helper
+kubectl label namespace shop pod-security.kubernetes.io/enforce- --as=helper
+## the old Pod still stands there when the same name comes again
+kubectl delete validatingpolicies --all
+kubectl create -f look.yaml --as=helper
+kubectl create -f look.yaml --as=helper
+mv policy/no-secret-in-own-pod.yaml.bak policy/no-secret-in-own-pod.yaml
+## then clean.cmds
+## paste the boxes

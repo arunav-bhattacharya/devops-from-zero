@@ -10,4 +10,5 @@
 | `task.cmds` | The task |
 | `film1.log` | All these lists. The film and the page show this run |
 | `hole.cmds`, `hole.log` | A short run: a Deployment that goes around the policy, and the built-in rule |
-| `boxes.log` | Each box of the page from the record itself, then the task and the clean-up |
+| `hole2.cmds`, `hole2.log` | The fresh check: each way around the policy that a helper can try, and Pod Security. At its end, a first try of the boxes, pasted at once. It found two faults: Git opened a window that took a key from the paste, and a box of more than 1,024 signs lost some of them |
+| `boxes.cmds`, `boxes.log` | Each box of the page, pasted at once into a new terminal, and the task before the clean-up |

@@ -1,0 +1,615 @@
+2026-12-28 10:39 | a Mac with 18 cores, Docker with 10 processors and 20 GB
+
+## each way around the policy with Deny, as the helper
+$ ./make-history.sh
+eed3dbb 2026-04-09 Say what the shop does
+330ea67 2025-12-15 Remove the password from the code
+8ee87d9 2025-10-20 Add a README
+a560cea 2025-10-06 First version of the shop
+
+$ ./start.sh
+namespace/shop created
+secret/shop-db created
+serviceaccount/shop created
+deployment.apps/shop created
+service/shop created
+Waiting for deployment "shop" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "shop" rollout to finish: 1 of 2 updated replicas are available...
+deployment "shop" successfully rolled out
+[331.7 s]
+$ echo "DB_PASSWORD=$(openssl rand -hex 12)" > ~/keys/shop-db.env
+
+$ ./set-password.sh ~/keys/shop-db.env
+0 open sessions ended
+The user shop has a new password.
+
+$ kubectl create secret generic shop-db -n shop --from-env-file="$HOME/keys/shop-db.env" --dry-run=client -o yaml | kubectl apply -f -
+secret/shop-db configured
+
+$ kubectl rollout restart deployment/shop -n shop
+deployment.apps/shop restarted
+
+$ kubectl rollout status deployment/shop -n shop
+Waiting for deployment "shop" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "shop" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "shop" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "shop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "shop" rollout to finish: 1 old replicas are pending termination...
+deployment "shop" successfully rolled out
+
+$ kubectl apply -f helper.yaml
+role.rbac.authorization.k8s.io/pod-starter created
+rolebinding.rbac.authorization.k8s.io/helper-starts-pods created
+
+$ helm install kyverno kyverno --repo https://kyverno.github.io/kyverno --version 3.10.0 -n kyverno --create-namespace -f kyverno.yaml --wait | head -4
+NAME: kyverno
+LAST DEPLOYED: Mon Dec 28 10:44:58 2026
+NAMESPACE: kyverno
+STATUS: deployed
+[51.8 s]
+$ sed -i.bak 's/\[Audit\]/[Deny]/' policy/no-secret-in-own-pod.yaml
+
+$ kubectl apply -f policy/no-secret-in-own-pod.yaml
+validatingpolicy.policies.kyverno.io/no-secret-in-own-pod created
+
+$ kubectl create -f look.yaml --as=helper
+Error from server: error when creating "look.yaml": admission webhook "vpol.validate.kyverno.svc-fail-finegrained-no-secret-in-own-pod" denied the request: Policy no-secret-in-own-pod failed: A Pod that you start yourself cannot use a Secret.
+[exit 1] 
+$ kubectl create -f look-file.yaml --as=helper
+Error from server: error when creating "look-file.yaml": admission webhook "vpol.validate.kyverno.svc-fail-finegrained-no-secret-in-own-pod" denied the request: Policy no-secret-in-own-pod failed: A Pod that you start yourself cannot use a Secret.
+[exit 1] 
+
+## one variable, a projected volume, an init container
+$ kubectl run v1 -n shop --image=greenleaf:1.5.0 --restart=Never --as=helper --overrides='{"spec":{"containers":[{"name":"v1","image":"greenleaf:1.5.0","command":["env"],"env":[{"name":"X","valueFrom":{"secretKeyRef":{"name":"shop-db","key":"DB_PASSWORD"}}}]}]}}'
+Error from server: admission webhook "vpol.validate.kyverno.svc-fail-finegrained-no-secret-in-own-pod" denied the request: Policy no-secret-in-own-pod failed: A Pod that you start yourself cannot use a Secret.
+[exit 1] 
+$ kubectl run v2 -n shop --image=greenleaf:1.5.0 --restart=Never --as=helper --overrides='{"spec":{"containers":[{"name":"v2","image":"greenleaf:1.5.0","command":["env"]}],"volumes":[{"name":"s","projected":{"sources":[{"secret":{"name":"shop-db"}}]}}]}}'
+Error from server: admission webhook "vpol.validate.kyverno.svc-fail-finegrained-no-secret-in-own-pod" denied the request: Policy no-secret-in-own-pod failed: A Pod that you start yourself cannot use a Secret.
+[exit 1] 
+$ kubectl run v3 -n shop --image=greenleaf:1.5.0 --restart=Never --as=helper --overrides='{"spec":{"initContainers":[{"name":"i","image":"greenleaf:1.5.0","command":["env"],"envFrom":[{"secretRef":{"name":"shop-db"}}]}],"containers":[{"name":"v3","image":"greenleaf:1.5.0","command":["env"]}]}}'
+Error from server: admission webhook "vpol.validate.kyverno.svc-fail-finegrained-no-secret-in-own-pod" denied the request: Policy no-secret-in-own-pod failed: A Pod that you start yourself cannot use a Secret.
+[exit 1] 
+
+## a command in a Pod of the shop
+$ kubectl exec -n shop --as=helper $(kubectl get pod -n shop -l app=shop -o name | head -1) -- printenv DB_PASSWORD
+error: unable to upgrade connection: pods "shop-746d744855-mrl6d" is forbidden: User "helper" cannot create resource "pods/exec" in API group "" in the namespace "shop"
+[exit 1] 
+
+## the disk of the server: the store of the cluster
+$ kubectl create -f look-node.yaml --as=helper
+pod/look-node created
+
+$ kubectl wait --for=jsonpath='{.status.phase}'=Succeeded pod/look-node -n shop --timeout=90s
+pod/look-node condition met
+
+$ kubectl logs look-node -n shop --as=helper
+DB_PASSWORD: 2e413e
+DB_PASSWORD: olive-
+
+$ kubectl delete pod look-node -n shop --as=helper
+pod "look-node" deleted from shop namespace
+
+
+## the disk of the server: the environment of the containers that run there (this way is also on a server with no store)
+$ kubectl run env -n shop --image=greenleaf:1.5.0 --restart=Never --as=helper --overrides='{"spec":{"volumes":[{"name":"d","hostPath":{"path":"/run/containerd"}}],"containers":[{"name":"env","image":"greenleaf:1.5.0","securityContext":{"runAsUser":0},"volumeMounts":[{"name":"d","mountPath":"/d","readOnly":true}],"command":["sh","-c","grep -rhoE \"DB_PASSWORD=[0-9a-z-]{6}\" /d --include=config.json | sort | uniq -c"]}]}}'
+pod/env created
+
+$ kubectl wait --for=jsonpath='{.status.phase}'=Succeeded pod/env -n shop --timeout=90s
+pod/env condition met
+
+$ kubectl logs env -n shop --as=helper
+      2 DB_PASSWORD=2e413e
+
+$ kubectl delete pod env -n shop --as=helper
+pod "env" deleted from shop namespace
+
+
+## the name of a different program: the service account of the task
+$ kubectl create serviceaccount backup -n shop
+serviceaccount/backup created
+
+$ kubectl create role read-shop-db -n shop --verb=get --resource=secrets --resource-name=shop-db
+role.rbac.authorization.k8s.io/read-shop-db created
+
+$ kubectl create rolebinding backup-reads-shop-db -n shop --role=read-shop-db --serviceaccount=shop:backup
+rolebinding.rbac.authorization.k8s.io/backup-reads-shop-db created
+
+$ kubectl run as-backup -n shop --image=greenleaf:1.5.0 --restart=Never --as=helper --overrides='{"spec":{"serviceAccountName":"backup"}}' --command -- python -c 'import ssl,json,base64,urllib.request as u; p="/var/run/secrets/kubernetes.io/serviceaccount/"; r=u.Request("https://kubernetes.default.svc/api/v1/namespaces/shop/secrets/shop-db",headers={"Authorization":"Bearer "+open(p+"token").read()}); d=json.load(u.urlopen(r,context=ssl.create_default_context(cafile=p+"ca.crt"))); print("DB_PASSWORD:",base64.b64decode(d["data"]["DB_PASSWORD"]).decode()[:6])'
+pod/as-backup created
+
+$ kubectl wait --for=jsonpath='{.status.phase}'=Succeeded pod/as-backup -n shop --timeout=90s
+pod/as-backup condition met
+
+$ kubectl logs as-backup -n shop --as=helper
+DB_PASSWORD: 2e413e
+
+$ kubectl delete pod as-backup -n shop --as=helper
+pod "as-backup" deleted from shop namespace
+
+
+## the ready rule of Kubernetes
+$ kubectl label namespace shop pod-security.kubernetes.io/enforce=baseline
+namespace/shop labeled
+
+$ kubectl create -f look-node.yaml --as=helper
+Error from server (Forbidden): error when creating "look-node.yaml": pods "look-node" is forbidden: violates PodSecurity "baseline:latest": hostPath volumes (volume "disk")
+[exit 1] 
+$ kubectl run env -n shop --image=greenleaf:1.5.0 --restart=Never --as=helper --overrides='{"spec":{"volumes":[{"name":"d","hostPath":{"path":"/run/containerd"}}],"containers":[{"name":"env","image":"greenleaf:1.5.0","command":["env"]}]}}'
+Error from server (Forbidden): pods "env" is forbidden: violates PodSecurity "baseline:latest": hostPath volumes (volume "d")
+[exit 1] 
+$ kubectl run hello -n shop --image=greenleaf:1.5.0 --restart=Never --as=helper -- echo hello
+pod/hello created
+
+$ kubectl rollout restart deployment/shop -n shop
+deployment.apps/shop restarted
+
+$ kubectl rollout status deployment/shop -n shop
+Waiting for deployment "shop" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "shop" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "shop" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "shop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "shop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "shop" rollout to finish: 1 old replicas are pending termination...
+deployment "shop" successfully rolled out
+[12.6 s]
+$ curl localhost:8000/price/olive-tree
+olive tree: 89 euros
+
+
+## the helper can create and delete Pods, but cannot make a Deployment or change the label
+$ kubectl create -f look-deployment.yaml --as=helper
+Error from server (Forbidden): error when creating "look-deployment.yaml": deployments.apps is forbidden: User "helper" cannot create resource "deployments" in API group "apps" in the namespace "shop"
+[exit 1] [11.6 s]
+$ kubectl label namespace shop pod-security.kubernetes.io/enforce- --as=helper
+Error from server (Forbidden): namespaces "shop" is forbidden: User "helper" cannot get resource "namespaces" in API group "" in the namespace "shop"
+[exit 1] 
+
+## the old Pod still stands there when the same name comes again
+$ kubectl delete validatingpolicies --all
+validatingpolicy.policies.kyverno.io "no-secret-in-own-pod" deleted
+
+$ kubectl create -f look.yaml --as=helper
+Error from server (InternalError): error when creating "look.yaml": Internal error occurred: failed calling webhook "vpol.validate.kyverno.svc-fail-finegrained-no-secret-in-own-pod": failed to call webhook: Post "https://kyverno-svc.kyverno.svc:443/vpol/no-secret-in-own-pod?timeout=10s": dial tcp 10.96.126.176:443: connect: connection refused
+[exit 1] 
+$ kubectl create -f look.yaml --as=helper
+Error from server (InternalError): error when creating "look.yaml": Internal error occurred: failed calling webhook "vpol.validate.kyverno.svc-fail-finegrained-no-secret-in-own-pod": failed to call webhook: Post "https://kyverno-svc.kyverno.svc:443/vpol/no-secret-in-own-pod?timeout=10s": dial tcp 10.96.126.176:443: connect: connection refused
+[exit 1] 
+$ mv policy/no-secret-in-own-pod.yaml.bak policy/no-secret-in-own-pod.yaml
+
+
+@ clean.cmds
+$ kind delete cluster --name greenleaf
+Deleting cluster "greenleaf" ...
+Deleted nodes: ["greenleaf-control-plane"]
+[18.2 s]
+$ docker rm -f -v db
+db
+
+$ rm -rf shop-code shop-copy
+
+$ rm -r ~/keys
+
+
+## box 1, pasted at once: Find the deleted password
+$ ./make-history.sh
+cbd 2026-04-09 Say what the shop does
+8e4dfc1 2025-12-15 Remove the password from the code
+0dd3bf9 2025-10-20 Add a README
+d029a20 2025-10-06 First version of the shop
+$ it -C shop-code grep -n DB_PASSWORD settings.py
+bash: it: command not found
+$ git --no-pager -C shop-code log -p --oneline -S'DB_PASSWORD' settings.py
+8e4dfc1 Remove the password from the code
+diff --git a/settings.py b/settings.py
+index 50d0f99..948e06e 100644
+--- a/settings.py
++++ b/settings.py
+@@ -1,4 +1,5 @@
+ """The settings of the shop."""
++import os
+ 
+ DB_HOST = "db.greenleaf.example"
+-DB_PASSWORD = "olive-pot-6892"
++DB_PASSWORD = os.environ["DB_PASSWORD"]
+d029a20 First version of the shop
+diff --git a/settings.py b/settings.py
+new file mode 100644
+index 0000000..50d0f99
+--- /dev/null
++++ b/settings.py
+@@ -0,0 +1,4 @@
++"""The settings of the shop."""
++
++DB_HOST = "db.greenleaf.example"
++DB_PASSWORD = "olive-pot-6892"
+$ git clone -q shop-code shop-copy
+$ git -C shop-copy log -p --oneline -S'DB_PASSWORD' settings.py | grep olive
+-DB_PASSWORD = "olive-pot-6892"
++DB_PASSWORD = "olive-pot-6892"
+$ echo "@""@ end"
+@@ end
+ 
+[1 s] 
+
+## box 2, pasted at once: End the old password
+$ ./start.sh
+namespace/shop created
+secret/shop-db created
+serviceaccount/shop created
+deployment.apps/shop created
+service/shop created
+Waiting for deployment "shop" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "shop" rollout to finish: 1 of 2 updated replicas are available...
+deployment "shop" successfully rolled out
+$ curl localhost:8000/price/olive-tree
+olive tree: 89 euros
+$ ./sign-in.sh ~/keys/shop-db-old.env "update prices set euros = 1"
+UPDATE 4
+$ curl localhost:8000/price/olive-tree
+olive tree: 1 euro
+$ echo "DB_PASSWORD=$(openssl rand -hex 12)" > ~/keys/shop-db.env
+$ ./set-password.sh ~/keys/shop-db.env
+0 open sessions ended
+The user shop has a new password.
+$ ./sign-in.sh ~/keys/shop-db-old.env
+psql: error: connection to server at "db.greenleaf.example" (fc00:da0b:8cc8:32e2::3), port 5432 failed: FATAL:  password authentication failed for user "shop"
+$ ./sign-in.sh ~/keys/shop-db.env
+   plant    | euros 
+------------+-------
+ olive tree |     1
+ lemon tree |     1
+ lavender   |     1
+ rosemary   |     1
+(4 rows)
+
+$ ./admin.sh < prices.sql
+$ ./sign-in.sh ~/keys/shop-db.env
+   plant    | euros 
+------------+-------
+ olive tree |    89
+ lemon tree |    64
+ lavender   |     6
+ rosemary   |     4
+(4 rows)
+
+$ echo "@""@ end"
+@@ end
+ 
+[207 s] 
+
+## box 3, pasted at once: Give the shop the new password
+$ curl localhost:8000/price/olive-tree
+No price now. Please come back later.
+$ kubectl logs deployment/shop -n shop | grep FATAL | tail -1
+Found 2 pods, using pod/shop-bb9686cd9-dj6dl
+- host: 'db.greenleaf.example', port: None, hostaddr: '172.20.0.3': connection failed: connection to server at "172.20.0.3", port 5432 failed: FATAL:  password authentication failed for user "shop"
+$ kubectl create secret generic shop-db -n shop \
+>     --from-env-file="$HOME/keys/shop-db.env" \
+>     --dry-run=client -o yaml | kubectl apply -f -
+secret/shop-db configured
+$ kubectl rollout restart deployment/shop -n shop
+deployment.apps/shop restarted
+$ kubectl rollout status deployment/shop -n shop
+Waiting for deployment "shop" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "shop" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "shop" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "shop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "shop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "shop" rollout to finish: 1 old replicas are pending termination...
+deployment "shop" successfully rolled out
+$ sleep 5
+$ curl localhost:8000/price/olive-tree
+olive tree: 89 euros
+$ echo "@""@ end"
+@@ end
+ 
+[8 s] 
+
+## box 4, pasted at once: Give the helper a small role
+$ kubectl auth can-i create pods -n shop --as=helper
+no
+$ kubectl apply -f helper.yaml
+role.rbac.authorization.k8s.io/pod-starter created
+rolebinding.rbac.authorization.k8s.io/helper-starts-pods created
+$ kubectl auth can-i create pods -n shop --as=helper
+yes
+$ kubectl auth can-i get secrets -n shop --as=helper
+no
+$ kubectl get secret shop-db -n shop --as=helper
+Error from server (Forbidden): secrets "shop-db" is forbidden: User "helper" cannot get resource "secrets" in API group "" in the namespace "shop"
+$ kubectl auth can-i get secrets -n shop \
+>     --as=system:serviceaccount:shop:shop
+no
+$ echo "@""@ end"
+@@ end
+ 
+[1 s] 
+
+## box 5, pasted at once: Go around the role
+$ kubectl create -f look.yaml --as=helper
+pod/look created
+$ sleep 10
+$ kubectl logs look -n shop --as=helper
+99f63a...
+$ kubectl delete pod look -n shop --as=helper
+pod "look" deleted from shop namespace
+$ kubectl create namespace practice
+namespace/practice created
+$ sed 's/namespace: shop/namespace: practice/' helper.yaml \
+>     | kubectl apply -f -
+role.rbac.authorization.k8s.io/pod-starter created
+rolebinding.rbac.authorization.k8s.io/helper-starts-pods created
+$ sed 's/namespace: shop/namespace: practice/' look.yaml \
+>     | kubectl create --as=helper -f -
+pod/look created
+$ sleep 10
+$ kubectl get pod look -n practice --as=helper
+NAME   READY   STATUS                       RESTARTS   AGE
+look   0/1     CreateContainerConfigError   0          10s
+$ echo "@""@ end"
+@@ end
+ 
+[21 s] 
+
+## box 6, pasted at once: Report first, then refuse
+$ helm install kyverno kyverno --version 3.10.0 -f kyverno.yaml \
+>     --repo https://kyverno.github.io/kyverno \
+>     -n kyverno --create-namespace --wait
+I1228 10:54:13.019772   66923 reflector.go:664] "Warning: watch ended with error" reflector="k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" type="/v1, Kind=Service" err="an error on the server (\"unable to decode an event from the watch stream: http2: client connection lost\") has prevented the request from succeeding"
+I1228 10:54:13.019829   66923 reflector.go:664] "Warning: watch ended with error" reflector="k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" type="rbac.authorization.k8s.io/v1, Kind=RoleBinding" err="an error on the server (\"unable to decode an event from the watch stream: http2: client connection lost\") has prevented the request from succeeding"
+I1228 10:54:13.019796   66923 reflector.go:664] "Warning: watch ended with error" reflector="k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" type="/v1, Kind=ConfigMap" err="an error on the server (\"unable to decode an event from the watch stream: http2: client connection lost\") has prevented the request from succeeding"
+I1228 10:54:13.020278   66923 reflector.go:664] "Warning: watch ended with error" reflector="k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" type="/v1, Kind=ServiceAccount" err="an error on the server (\"unable to decode an event from the watch stream: http2: client connection lost\") has prevented the request from succeeding"
+I1228 10:54:13.020628   66923 reflector.go:664] "Warning: watch ended with error" reflector="k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" type="rbac.authorization.k8s.io/v1, Kind=ClusterRoleBinding" err="an error on the server (\"unable to decode an event from the watch stream: http2: client connection lost\") has prevented the request from succeeding"
+I1228 10:54:13.020789   66923 reflector.go:664] "Warning: watch ended with error" reflector="k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" type="apps/v1, Kind=Deployment" err="an error on the server (\"unable to decode an event from the watch stream: http2: client connection lost\") has prevented the request from succeeding"
+I1228 10:54:13.021741   66923 reflector.go:664] "Warning: watch ended with error" reflector="k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" type="apiextensions.k8s.io/v1, Kind=CustomResourceDefinition" err="an error on the server (\"unable to decode an event from the watch stream: http2: client connection lost\") has prevented the request from succeeding"
+I1228 10:54:13.024955   66923 reflector.go:664] "Warning: watch ended with error" reflector="k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" type="rbac.authorization.k8s.io/v1, Kind=ClusterRole" err="an error on the server (\"unable to decode an event from the watch stream: http2: client connection lost\") has prevented the request from succeeding"
+I1228 10:54:13.025189   66923 reflector.go:664] "Warning: watch ended with error" reflector="k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" type="rbac.authorization.k8s.io/v1, Kind=Role" err="an error on the server (\"unable to decode an event from the watch stream: http2: client connection lost\") has prevented the request from succeeding"
+NAME: kyverno
+LAST DEPLOYED: Mon Dec 28 10:51:39 2026
+NAMESPACE: kyverno
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+NOTES:
+Chart version: 3.10.0
+Kyverno version: v1.20.0
+
+Thank you for installing kyverno! Your release is named kyverno.
+
+The following components have been installed in your cluster:
+- CRDs
+- Admission controller
+- Reports controller
+
+
+⚠️  WARNING: Setting the admission controller replica count below 2 means Kyverno is not running in high availability mode.
+
+
+⚠️  WARNING: PolicyExceptions are disabled by default. To enable them, set '--enablePolicyException' to true.
+⚠️  WARNING: The legacy kyverno.io policy types are deprecated and will be removed in a future release. Migrate to their policies.kyverno.io replacements:
+    - ClusterPolicy / Policy → ValidatingPolicy, MutatingPolicy, GeneratingPolicy, ImageValidatingPolicy (and their namespaced variants)
+    - ClusterCleanupPolicy / CleanupPolicy → DeletingPolicy / NamespacedDeletingPolicy
+    - PolicyException (kyverno.io) → PolicyException (policies.kyverno.io)
+    See https://kyverno.io/docs/guides/migration-to-cel/ for the migration guide.
+
+💡 Note: There is a trade-off when deciding which approach to take regarding Namespace exclusions. Please see the documentation at https://kyverno.io/docs/installation/#security-vs-operability to understand the risks.
+$ sleep 20
+kubectl apply -f policy/no-secret-in-own-pod.yaml
+sleep 20
+kubectl create -f look.yaml --as=helper
+sleep 30
+kubectl get policyreports -n shop
+kubectl delete pod look -n shop --as=helper
+
+sed -i.bak 's/\[Audit\]/[Deny]/' policy/no-secret-in-own-pod.yaml
+kubectl apply -f policy/no-secret-in-own-pod.yaml
+sleep 20
+kubectl create -f look.yaml --as=helper
+kubectl run hello -n shop --image=greenleaf:1.5.0 \
+    --restart=Never --as=helper -- echo hello
+
+kubectl create -f look-node.yaml --as=helper
+sleep 10
+kubectl logs look-node -n shop --as=helper
+kubectl delete pod look-node -n shop --as=helper
+kubectl label namespace shop practice \
+    pod-security.kubernetes.io/enforce=baseline
+kubectl create -f look-node.yaml --as=helper
+
+echo "DB_PASSWORD=$(openssl rand -hex 12)" > ~/keys/shop-db.env
+./set-password.sh ~/keys/shop-db.env
+kubectl create secret generic shop-db -n shop \
+    --from-env-file="$HOME/keys/shop-db.env" \
+    --dry-run=client -o yaml | kubectl apply -f -
+$ kubectl apply -f policy/no-secret-in-own-pod.yaml
+sleep 20
+kubectl create -f look.yaml --as=helper
+sleep 30
+kubectl get policyreports -n shop
+kubectl delete pod look -n shop --as=helper
+
+sed -i.bak 's/\[Audit\]/[Deny]/' policy/no-secret-in-own-pod.yaml
+kubectl apply -f policy/no-secret-in-own-pod.yaml
+sleep 20
+kubectl create -f look.yaml --as=helper
+kubectl run hello -n shop --image=greenleaf:1.5.0 \
+    --restart=Never --as=helper -- echo hello
+
+kubectl create -f look-node.yaml --as=helper
+sleep 10
+kubectl logs look-node -n shop --as=helper
+kubectl delete pod look-node -n shop --as=helper
+kubectl label namespace shop practice \
+    pod-security.kubernetes.io/enforce=baseline
+kubectl create -f look-node.yaml --as=helper
+
+echo "DB_PASSWORD=$(openssl rand -hex 12)" > ~/keys/shop-db.env
+./set-password.sh ~/keys/shop-db.env
+kubectl create secret generic shop-db -n shop \
+    --from-env-file="$HOME/keys/shop-db.env" \
+    --dry-run=client -o yaml | kubectl apply -f -
+kubectl rollout restart deployment/shopkubectl rolloutl rolloutvalidatingpolicy.policies.kyverno.io/no-secret-in-own-pod created
+$ sleep 20
+kubectl create -f look.yaml --as=helper
+sleep 30
+kubectl get policyreports -n shop
+kubectl delete pod look -n shop --as=helper
+
+sed -i.bak 's/\[Audit\]/[Deny]/' policy/no-secret-in-own-pod.yaml
+kubectl apply -f policy/no-secret-in-own-pod.yaml
+sleep 20
+kubectl create -f look.yaml --as=helper
+kubectl run hello -n shop --image=greenleaf:1.5.0 \
+    --restart=Never --as=helper -- echo hello
+
+kubectl create -f look-node.yaml --as=helper
+sleep 10
+kubectl logs look-node -n shop --as=helper
+kubectl delete pod look-node -n shop --as=helper
+kubectl label namespace shop practice \
+    pod-security.kubernetes.io/enforce=baseline
+kubectl create -f look-node.yaml --as=helper
+
+echo "DB_PASSWORD=$(openssl rand -hex 12)" > ~/keys/shop-db.env
+./set-password.sh ~/keys/shop-db.env
+kubectl create secret generic shop-db -n shop \
+    --from-env-file="$HOME/keys/shop-db.env" \
+    --dry-run=client -o yaml | kubectl apply -f -
+kubectl rollout restart deployment/shopkubectl rolloutl rollout status de$ kubectl create -f look.yaml --as=helper
+pod/look created
+$ sleep 30
+kubectl get policyreports -n shop
+kubectl delete pod look -n shop --as=helper
+
+sed -i.bak 's/\[Audit\]/[Deny]/' policy/no-secret-in-own-pod.yaml
+kubectl apply -f policy/no-secret-in-own-pod.yaml
+sleep 20
+kubectl create -f look.yaml --as=helper
+kubectl run hello -n shop --image=greenleaf:1.5.0 \
+    --restart=Never --as=helper -- echo hello
+
+kubectl create -f look-node.yaml --as=helper
+sleep 10
+kubectl logs look-node -n shop --as=helper
+kubectl delete pod look-node -n shop --as=helper
+kubectl label namespace shop practice \
+    pod-security.kubernetes.io/enforce=baseline
+kubectl create -f look-node.yaml --as=helper
+
+echo "DB_PASSWORD=$(openssl rand -hex 12)" > ~/keys/shop-db.env
+./set-password.sh ~/keys/shop-db.env
+kubectl create secret generic shop-db -n shop \
+    --from-env-file="$HOME/keys/shop-db.env" \
+    --dry-run=client -o yaml | kubectl apply -f -
+kubectl rollout restart deployment/shopkubectl rolloutl rollout status deployment/shop -n shop
+sleep 5
+curl lo$ kubectl get policyreports -n shop
+NAME                                   KIND   NAME   PASS   FAIL   WARN   ERROR   SKIP   AGE
+9f357435-21d8-4000-a2d8-59f2f0119dee   Pod    look   0      1      0      0       0      11s
+$ kubectl delete pod look -n shop --as=helper
+pod "look" deleted from shop namespace
+$ 
+$ sed -i.bak 's/\[Audit\]/[Deny]/' policy/no-secret-in-own-pod.yaml
+$ kubectl apply -f policy/no-secret-in-own-pod.yaml
+validatingpolicy.policies.kyverno.io/no-secret-in-own-pod configured
+$ sleep 20
+$ kubectl create -f look.yaml --as=helper
+Error from server: error when creating "look.yaml": admission webhook "vpol.validate.kyverno.svc-fail-finegrained-no-secret-in-own-pod" denied the request: Policy no-secret-in-own-pod failed: A Pod that you start yourself cannot use a Secret.
+$ kubectl run hello -n shop --image=greenleaf:1.5.0 \
+>     --restart=Never --as=helper -- echo hello
+pod/hello created
+$ 
+$ kubectl create -f look-node.yaml --as=helper
+pod/look-node created
+$ sleep 10
+$ kubectl logs look-node -n shop --as=helper
+DB_PASSWORD: 99f63a
+DB_PASSWORD: olive-
+$ kubectl delete pod look-node -n shop --as=helper
+pod "look-node" deleted from shop namespace
+$ kubectl label namespace shop practice \
+>     pod-security.kubernetes.io/enforce=baseline
+namespace/shop labeled
+namespace/practice labeled
+$ kubectl create -f look-node.yaml --as=helper
+Error from server (Forbidden): error when creating "look-node.yaml": pods "look-node" is forbidden: violates PodSecurity "baseline:latest": hostPath volumes (volume "disk")
+$ 
+$ echo "DB_PASSWORD=$(openssl rand -hex 12)" > ~/keys/shop-db.env
+$ ./set-password.sh ~/keys/shop-db.env
+0 open sessions ended
+The user shop has a new password.
+$ kubectl create secret generic shop-db -n shop \
+>     --from-env-file="$HOME/keys/shop-db.env" \
+>     --dry-run=client -o yaml | kubectl apply -f -
+secret/shop-db configured
+$ kubectl rollout restart deployment/shopkubectl rolloutl rollout status deployment/shop -n shop
+error: there is no need to specify a resource type as a separate argument when passing arguments in resource/name form (e.g. 'kubectl get resource/<resource_name>' instead of 'kubectl get resource resource/<resource_name>'
+$ sleep 5
+$ curl localhost:8000/price/olive-tree
+No price now. Please come back later.
+$ echo "@""@ end"
+@@ end
+ 
+[333 s] 
+
+## the task, before the clean-up
+$ kubectl create serviceaccount backup -n shop
+serviceaccount/backup created
+
+$ kubectl create role read-shop-db -n shop --verb=get --resource=secrets --resource-name=shop-db
+role.rbac.authorization.k8s.io/read-shop-db created
+
+$ kubectl create rolebinding backup-reads-shop-db -n shop --role=read-shop-db --serviceaccount=shop:backup
+rolebinding.rbac.authorization.k8s.io/backup-reads-shop-db created
+
+$ kubectl auth can-i get secret/shop-db -n shop --as=system:serviceaccount:shop:backup
+yes
+
+$ kubectl auth can-i list secrets -n shop --as=system:serviceaccount:shop:backup
+no
+[exit 1] 
+$ kubectl auth can-i create pods -n shop --as=system:serviceaccount:shop:backup
+no
+[exit 1] 
+$ kubectl create secret generic other -n shop --from-literal=X=practice
+secret/other created
+
+$ kubectl auth can-i get secret/other -n shop --as=system:serviceaccount:shop:backup
+no
+[exit 1] 
+$ kubectl get secret other -n shop --as=system:serviceaccount:shop:backup
+Error from server (Forbidden): secrets "other" is forbidden: User "system:serviceaccount:shop:backup" cannot get resource "secrets" in API group "" in the namespace "shop"
+[exit 1] 
+$ kubectl apply -f policy/no-latest.yaml
+validatingpolicy.policies.kyverno.io/no-latest created
+
+$ kubectl run news -n shop --image=python:latest
+Error from server: admission webhook "vpol.validate.kyverno.svc-fail" denied the request: Policy no-latest failed: Give the image an exact version, not latest.
+[exit 1] 
+$ kubectl run news -n shop --image=python
+Error from server: admission webhook "vpol.validate.kyverno.svc-fail" denied the request: Policy no-latest failed: Give the image an exact version, not latest.
+[exit 1] 
+
+## box 7, pasted at once: Clean up
+$ kind delete cluster --name greenleaf
+Deleting cluster "greenleaf" ...
+Deleted nodes: ["greenleaf-control-plane"]
+$ docker rm -f -v db
+db
+$ docker image rm greenleaf:1.5.0
+Untagged: greenleaf:1.5.0
+Deleted: sha256:ec836f2e4f04d9c2b5baef36f058a7ddc34b5263b923e545162fb2de2397c2bf
+$ rm ~/keys/shop-db.env ~/keys/shop-db-old.env
+$ rm -rf shop-code shop-copy
+$ mv policy/no-secret-in-own-pod.yaml.bak policy/no-secret-in-own-pod.yaml
+$ kind get clusters
+dfz-d43c-bookshop
+dfz-d44-bookshop
+dfz-d56-train-tickets
+dfz-d60-e-rowboat
+$ echo "@""@ end"
+@@ end
+$  
+[55 s] 
+
+end

@@ -10,6 +10,7 @@ from d64_fig import F2
 LAB = ROOT.parent / "labs/greenleaf/access"
 code = lambda name: (LAB / name).read_text().rstrip()
 LOG = (ROOT / "brief/runs/d64/film1.log").read_text()
+HOLE = (ROOT / "brief/runs/d64/hole2.log").read_text()
 OLD = re.search(r"olive-pot-\d{4}", LOG)[0]
 FILM = "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions."
 
@@ -131,7 +132,7 @@ These rights give more than their name says. We tested the first three lines. Th
 |---|---|
 | `list` on Secrets | All values. `get secret shop-db` was forbidden, but `get secrets -o yaml` printed the password |
 | `*` on `*`, the star for "all" | Also Secrets. Also each kind of thing that comes later |
-| `create` on Pods | Each Secret of the namespace (the next part) |
+| `create` on Pods | Each Secret of the namespace, and the rights of each service account there (the next part) |
 | `create` on `pods/exec` | A command in each Pod, so also `printenv` |
 
 A program can send orders to the cluster too, so it needs a name for its role. This name is a service account. The full name is `system:serviceaccount:NAMESPACE:NAME`. Kubernetes puts a token for it into each Pod, as a file. A token is a long text that proves the name. The shop does not need it, so its service account has `automountServiceAccountToken: false`, and the folder with the token is not there.
@@ -157,13 +158,14 @@ Each hole has its own cure, and each cure has a limit:
 
 | Hole | Cure | What stays open |
 |---|---|---|
-| The old password in Git | Rotate it | A person who used it before knows what he saw |
+| The old password in Git | Rotate it | What a stranger read before, stays known |
 | `get` or `list` on Secrets | A small role | Administrators |
 | A Pod that uses the Secret | A second namespace with no Secret, or the policy of the next part | People who can make a Deployment |
 | A Pod that reads the disk of the server | Pod Security (the next part) | Administrators of the server |
+| A Pod with the service account of a different program | A second namespace | The rights of the accounts in the same namespace |
 | The password in a log | Rotate it after you close the way | Nothing for this password |
 
-The second namespace is the strongest cure. We made the namespace `practice` and gave the helper the same role there. The Pod `look` did not start: `secret "shop-db" not found`."""
+The second namespace is the best cure for the third line. We made the namespace `practice` and gave the helper the same role there. The Pod `look` did not start: `secret "shop-db" not found`. It does not help against a Pod that reads the disk. So it needs the rule of the next part too."""
 
 S6 = """RBAC sees only the kind of a thing and the action: create, Pod. It does not see what is in the Pod. So the cluster has a second check after RBAC, admission control. It gets the full object before the cluster stores it, and it can refuse it. What is good and what is bad, you write into a policy. The important lines of this one:
 
@@ -190,16 +192,38 @@ Test a policy with good and bad objects. These are our results with `Deny`:
 | A Pod with no Secret | Starts |
 | The shop, after `rollout restart` | Starts |
 | `look-deployment.yaml`, a Deployment that prints the Secret, from the administrator | Starts, and prints the password |
-| `look-node.yaml`, a Pod that reads the disk of the server | Starts, and finds the Secret in the store of the cluster |
+| `look-node.yaml`, a Pod with no Secret that reads the disk of the server | Starts, and finds the password |
+| A Pod with the service account `backup`, which has the right to read `shop-db` | Starts, and prints the password |
 
-The last line is dangerous, because on the disk of this server all Secrets of the cluster lie. It needs a second rule, and Kubernetes has it ready: Pod Security. Its level `baseline` refuses Pods that reach out to their server. One label switches it on:
+The last three lines are the ways that stay open. For the Deployment, RBAC helps: the helper has no right to make one. For a service account, a second namespace helps, because a Pod can use only the accounts of its own namespace.
+
+The disk of the server needs a second rule. The cluster keeps all its Secrets in one store, etcd, and here this store lies on the disk of the only server. A Pod can ask for a folder of this disk, with `hostPath`:
+
+```yaml look-node.yaml:3
+volumes:
+  - name: disk
+    hostPath: {path: /var/lib/etcd}
+```
+
+```text
+$ kubectl create -f look-node.yaml --as=helper
+pod/look-node created
+$ kubectl logs look-node -n shop --as=helper
+NODELOG
+```
+
+The Pod prints only six signs of each value. The first line is the new password. The second one is the old password, because this file keeps old values too, until Kubernetes cleans it.
+
+The policy saw no Secret in this Pod, so it said yes. To the disk, the word "namespace" means nothing: the store has the Secrets of all namespaces. In a large cluster, etcd is on servers of its own. But each server keeps the settings of its own containers in a folder, with their passwords. A Pod with `hostPath` found the password there too.
+
+Kubernetes has a ready rule against such Pods: Pod Security. Its level `baseline` refuses Pods that reach out to their server. One label on the namespace switches it on:
 
 ```bash
 kubectl label namespace shop \\
     pod-security.kubernetes.io/enforce=baseline
 ```
 
-After that, the cluster refused `look-node.yaml` too, and the shop still started.
+After that, the cluster refused `look-node.yaml`, and the shop still started. Each namespace in which people can start Pods needs its own label, also `practice`.
 
 A policy looks only at orders that make or change something. It cannot see `kubectl get secret`. For readers, only RBAC helps."""
 
@@ -207,9 +231,9 @@ lines = code("policy/no-secret-in-own-pod.yaml").split("\n")
 cut = lambda a, b: "\n".join(lines[next(i for i, l in enumerate(lines) if a in l):next(i for i, l in enumerate(lines) if b in l)])
 POLICY = cut("spec:", "matchConstraints") + "\n  ...\n" + cut("matchConditions", "variables:") + "\n  ...\n" + cut("validations:", "variables.all.all") + "\n        ..."
 NEWPW = re.search(r"logs look -n shop --as=helper\n([0-9a-f]{6}\.\.\.)", LOG)[1]
-REPORT = "$ kubectl get policyreports -n shop\nNAME                        KIND   NAME   PASS   FAIL   ...\n" + re.search(r"^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4})\S+\s+Pod\s+look\s+0\s+1\s", LOG, re.M)[1] + "-...      Pod    look   0      1      ..."
+REPORT = "$ kubectl get policyreports -n shop\nNAME      KIND  NAME  PASS  FAIL\n" + re.search(r"^([0-9a-f]{4})\S+\s+Pod\s+look\s+0\s+1\s", LOG, re.M)[1] + "...   Pod   look  0     1"
 DENY = "Error from server: ... denied the request: Policy no-secret-in-own-pod\nfailed: A Pod that you start yourself cannot use a Secret."
-S5 = S5.replace("PASSWORD_LINE", NEWPW); S6 = S6.replace("POLICY", POLICY).replace("REPORT", REPORT).replace("DENY", DENY)
+S5 = S5.replace("PASSWORD_LINE", NEWPW); NODELOG = re.search(r"logs look-node -n shop --as=helper\n((?:DB_PASSWORD: .*\n)+)", HOLE)[1].rstrip(); NODELOG = re.sub(r"(?<=: )[0-9a-f]{6}", NEWPW[:6], NODELOG); S6 = S6.replace("NODELOG", NODELOG).replace("POLICY", POLICY).replace("REPORT", REPORT).replace("DENY", DENY)
 
 S7 = """Take the first line that fits, and add the lines above it:
 
@@ -240,10 +264,11 @@ PUT = 'kubectl create secret generic shop-db -n shop \\\n    --from-env-file="$H
 T1 = step("Find the deleted password", 5,
     ["Open a terminal in the folder `labs/greenleaf/access`.",
      "Run the first line. It makes a small repository, `shop-code`, with four commits.",
-     "Search the files of today. Then search the history. If a long text fills the window, the key `q` closes it.",
+     "Search the files of today. Then search the history.",
+     "Look at the option `--no-pager`: it prints a long text directly. Without it, Git can open a window for the text, and the key `q` closes this window.",
      "Make a copy of the repository, and search the copy."],
     "The files of today have no password. The history has a line such as `-DB_PASSWORD = \"" + OLD + "\"`, and the copy has the same one. Your number is a different one, because the script invents it.",
-    "./make-history.sh\ngit -C shop-code grep -n DB_PASSWORD settings.py\ngit -C shop-code log -p --oneline -S'DB_PASSWORD' settings.py\ngit clone -q shop-code shop-copy\ngit -C shop-copy log -p --oneline -S'DB_PASSWORD' settings.py | grep olive")
+    "./make-history.sh\ngit --no-pager -C shop-code grep -n DB_PASSWORD settings.py\ngit --no-pager -C shop-code log -p --oneline -S'DB_PASSWORD' settings.py\ngit clone -q shop-code shop-copy\ngit -C shop-copy log -p --oneline -S'DB_PASSWORD' settings.py | grep olive")
 T2 = step("End the old password", 10,
     ["Install kind and kubectl. Docker must run.",
      "Run `./start.sh`. It makes a cluster, a database, and the shop with the old password. The first time takes some minutes.",
@@ -273,15 +298,17 @@ T5 = step("Go around the role", 6,
      "Start the same Pod there, wait again, and look at it."],
     "The log of the first Pod has the new password. The second Pod shows `CreateContainerConfigError`, because the namespace `practice` has no Secret.",
     "kubectl create -f look.yaml --as=helper\nsleep 10\nkubectl logs look -n shop --as=helper\nkubectl delete pod look -n shop --as=helper\nkubectl create namespace practice\nsed 's/namespace: shop/namespace: practice/' helper.yaml \\\n    | kubectl apply -f -\nsed 's/namespace: shop/namespace: practice/' look.yaml \\\n    | kubectl create --as=helper -f -\nsleep 10\nkubectl get pod look -n practice --as=helper")
-T6 = step("Report first, then refuse", 12,
+T6 = step("Report first, then refuse", 15,
     ["Install helm. Then install Kyverno. Each line `sleep` waits some seconds for the cluster.",
+     "Does an answer say `timeout` or `failed calling webhook`? Then the cluster has too much work at this moment. Wait one minute, and repeat the commands from this one on.",
      "Send the policy with `Audit`. Start the Pod, and read the report.",
      "Change `Audit` to `Deny`, and send the policy again.",
      "Try the bad Pod again, and then a good one.",
-     "The way is closed now. So rotate the password one last time."],
-    "The report has the line `look` with `1` in the column `FAIL`. After the change, the answer is `denied the request`, and `pod/hello created` for the good Pod. The shop shows its price at the end.",
+     "Now read the disk of the server, as the helper. This Pod uses no Secret, so the policy lets it in. Switch on Pod Security for both namespaces, and try it again.",
+     "Both ways are closed. So rotate the password one last time. The script `rotate.sh` has the commands of the parts 2 and 3 in one file."],
+    "The report has the line `look` with `1` in the column `FAIL`. After the change, the answer is `denied the request`, and `pod/hello created` for the good Pod. The log of `look-node` has the first six signs of the passwords, `DB_PASSWORD: ...`. After the label, the answer is `violates PodSecurity`. The shop shows its price at the end.",
     "helm install kyverno kyverno --version 3.10.0 -f kyverno.yaml \\\n    --repo https://kyverno.github.io/kyverno \\\n    -n kyverno --create-namespace --wait\nsleep 20\nkubectl apply -f policy/no-secret-in-own-pod.yaml\nsleep 20\nkubectl create -f look.yaml --as=helper\nsleep 30\nkubectl get policyreports -n shop\nkubectl delete pod look -n shop --as=helper\n\n"
-    "sed -i.bak 's/\\[Audit\\]/[Deny]/' policy/no-secret-in-own-pod.yaml\nkubectl apply -f policy/no-secret-in-own-pod.yaml\nsleep 20\nkubectl create -f look.yaml --as=helper\nkubectl run hello -n shop --image=greenleaf:1.5.0 \\\n    --restart=Never --as=helper -- echo hello\n\n" + NEW + "\n" + PUT + "\nsleep 5\ncurl localhost:8000/price/olive-tree")
+    "sed -i.bak 's/\\[Audit\\]/[Deny]/' policy/no-secret-in-own-pod.yaml\nkubectl apply -f policy/no-secret-in-own-pod.yaml\nsleep 20\nkubectl create -f look.yaml --as=helper\nkubectl run hello -n shop --image=greenleaf:1.5.0 \\\n    --restart=Never --as=helper -- echo hello\n\nkubectl create -f look-node.yaml --as=helper\nsleep 10\nkubectl logs look-node -n shop --as=helper\nkubectl delete pod look-node -n shop --as=helper\nkubectl label namespace shop practice \\\n    pod-security.kubernetes.io/enforce=baseline\nkubectl create -f look-node.yaml --as=helper\n\n./rotate.sh\nsleep 5\ncurl localhost:8000/price/olive-tree")
 T7 = step("Clean up", 3,
     ["Do the task below now, if you want to do it. It needs the cluster.",
      "Remove the cluster, the database and the image.",
@@ -302,9 +329,9 @@ SECTIONS = [
     {"h": "Change the password first", "steps": [7, 11], "still": "9.96", "body": S2, "try": T2, "figure": F2, "refs": [docs("PostgreSQL: psql and its command for a password", "https://www.postgresql.org/docs/18/app-psql.html")]},
     {"h": "Where a password lives", "steps": [12, 14], "still": "13.96", "body": S3, "try": T3, "no_figure": FILM, "refs": [docs("External Secrets Operator", "https://external-secrets.io/latest/"), D_SEC]},
     {"h": "Who can do what", "steps": [15, 18], "still": "18.96", "body": S4, "try": T4, "no_figure": FILM, "refs": [D_RBAC, docs("Kubernetes: service accounts for Pods", "https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/")]},
-    {"h": "The way around the rule", "steps": [19, 20], "still": "19.96", "body": S5, "try": T5, "no_figure": "Five holes with the same properties are a table.", "refs": [D_SEC]},
-    {"h": "The last look at an object", "steps": [21, 25], "still": "25.96", "body": S6, "try": T6, "no_figure": FILM, "refs": [D_KYV, docs("Kubernetes: admission control", "https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/"), D_PSS]},
-    {"h": "Dos and don’ts", "steps": [26, 29], "still": "26.96", "body": S7, "try": T7, "no_figure": "Four cases with the same properties are a table.", "refs": [docs("GitHub: push protection", "https://docs.github.com/en/code-security/concepts/secret-security/push-protection")]},
+    {"h": "The way around the rule", "steps": [19, 20], "still": "19.96", "body": S5, "try": T5, "no_figure": "Six holes with the same properties are a table.", "refs": [D_SEC]},
+    {"h": "The last look at an object", "steps": [21, 26], "still": "25.96", "body": S6, "try": T6, "no_figure": FILM, "refs": [D_KYV, docs("Kubernetes: admission control", "https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/"), D_PSS]},
+    {"h": "Dos and don’ts", "steps": [27, 30], "still": "27.96", "body": S7, "try": T7, "no_figure": "Four cases with the same properties are a table.", "refs": [docs("GitHub: push protection", "https://docs.github.com/en/code-security/concepts/secret-security/push-protection")]},
 ]
 for i, s in enumerate(SECTIONS):
     s["q"] = Q[i]; s["next"] = Q[i + 1] if i < 6 else "Who looks at the work when an AI assistant writes the code and the policy? The lesson [Check what an AI assistant writes](#d65) shows it."
@@ -312,13 +339,13 @@ for i, s in enumerate(SECTIONS):
 REG = "db.greenleaf.example"
 w = re.findall(r"^\S+ (\d\d:\d\d:\d\d)\S* UTC \[(\d+)\] (LOG|FATAL): +(.*)$", LOG.split("## the worked example")[1].split("grep -B1 FATAL | tail -2\n")[1].split("$ ")[0], re.M)
 assert len(w) == 2 and w[0][1] == w[1][1], w      # both lines belong to one sign-in
-WLOG = "\n".join(f"{t} UTC [{p}] {k}:  {x}" for t, p, k, x in w); WIP = re.search(r"host=([\d.]+)", WLOG)[1]
+WLOG = "\n".join(f"{t} UTC [{p}] {k}:  {x}" for t, p, k, x in w).replace("received: ", "received:\n  ").replace("password authentication", "password\n  authentication"); WIP = re.search(r"host=([\d.]+)", WLOG)[1]
 WSEC = "\n".join(f"{a:<14}{b:<25}Opaque       1      {c}" for a, b, c in re.findall(r"^(labels|shop) +(shop-db) +Opaque +1 +(\d+s)$", LOG, re.M)); assert WSEC.count("shop-db") == 2, WSEC
 WORKED = [
     {"say": "Daniel rotated the password, and the shop runs well. But the log of the database has a new fault again and again.",
      "code": "$ docker logs db 2>&1 | grep -B1 FATAL | tail -2\n" + WLOG, "lang": "text"},
     {"say": "Somebody still uses the old password. A stranger, or a forgotten program? The address belongs to the server of the cluster, so it is a program of Greenleaf.",
-     "code": "$ kubectl get nodes -o wide\nNAME                      STATUS   ...   INTERNAL-IP   ...\ngreenleaf-control-plane   Ready    ...   " + WIP + "    ...", "lang": "text"},
+     "code": "$ kubectl get nodes -o wide\nNAME            ...  INTERNAL-IP  ...\ngreenleaf-...   ...  " + WIP + "   ...", "lang": "text"},
     {"say": "A Secret belongs to one namespace. So a second program needs its own copy. Daniel looks for a Secret with this name in all namespaces.",
      "code": "$ kubectl get secrets -A | grep shop-db\n" + WSEC, "lang": "text"},
     {"say": "The app for the plant labels has a copy with the old password. He puts the new one there, and starts the app again. After that, the log has no new fault. Then he writes both places into the list, because the next rotation must find them.",
@@ -379,6 +406,7 @@ L = {
                  ["Role and binding (RBAC)", "Can this person do this action?", "A Pod with a bad content"],
                  ["Separate namespace", "Is there a Secret near this person?", "A person with rights in both"],
                  ["Policy (admission control)", "Is this object good?", "Reading, and all that the rule does not name"],
+                 ["Pod Security", "Does this Pod reach out to its server?", "A Pod that uses a Secret"],
                  ["Scan for secrets", "Is there a known form of a key?", "A password from normal words"]],
         "note": "No step replaces another one. The helper of the lab passed the role, and only the namespace or the policy stopped the Pod."},
     "worked": {
@@ -391,8 +419,8 @@ L = {
         "steps": ["Keep the cluster of the boxes. A backup program must read the Secret `shop-db`, and nothing else. Make a service account `backup` for it.",
                   "Make a role `read-shop-db` with the verb `get`, only for the Secret with this name. Bind it to `backup`.",
                   "Ask the cluster: can `backup` get `secret/shop-db`? Can it list Secrets? Can it create Pods?",
-                  "Send the second policy, `policy/no-latest.yaml`, and count to 20.",
-                  "Try to start `python:latest` and `python`, and read both answers."],
+                  "Send the second policy, `policy/no-latest.yaml`, and count to 20. Then try to start `python:latest` and `python`, and read both answers.",
+                  "Think: who can start a Pod with the account `backup`? The helper can, and this Pod can read the Secret. So in real work, the backup gets a namespace of its own."],
         "hints": ["`kubectl create role` has the option `--resource-name`.",
                   "`kubectl create rolebinding` takes `--serviceaccount=shop:backup`.",
                   "Ask for one object with a slash: `kubectl auth can-i get secret/shop-db -n shop --as=system:serviceaccount:shop:backup`."],
@@ -406,7 +434,7 @@ L = {
               "A running program keeps the old value of a Secret until it starts again.",
               "Who can start a Pod in a namespace can read the Secrets of this namespace.",
               "RBAC asks who can do an action. Admission control reads what is in the object.",
-              "Start a policy with `Audit`, read the report, and then change it to `Deny`."],
+              "Start a policy with `Audit`, read the report, and then change it to `Deny`. Pod Security stops Pods that read the disk of the server."],
     "quiz": [
         {"q": "You changed the password of the database. A stranger was signed in at this moment. What occurs with this session?",
          "options": ["It ends at once, because the password is wrong now", "It goes on until somebody ends it", "It asks for the new password", "It ends after five minutes"],
@@ -443,7 +471,7 @@ L = {
         {"cmd": "kubectl label namespace shop pod-security.kubernetes.io/enforce=baseline", "what": "Switch on the ready rules of Kubernetes for a namespace."}],
     "explain_back": {
         "prompt": "A colleague says: \"I deleted the password from Git, and only two people can read the Secret. So we are safe.\" Explain what is wrong with both sentences, and what you do.",
-        "answer": "The history of Git still has the password, and so does each copy on a laptop. It works until we change it at the database, so we rotate it now and test that the old one fails. The two people are only those with the right to read Secrets. Each person who can start a Pod in the namespace can print the Secret too. So we ask the cluster who can create Pods, give these people a namespace with no Secret, and add a policy for those who must stay."},
+        "answer": "The history of Git still has the password, and so does each copy on a laptop. It works until we change it at the database, so we rotate it now and test that the old one fails. The two people are only those with the right to read Secrets. Each person who can start a Pod in the namespace can print the Secret too. So we ask the cluster who can create Pods, give these people a namespace with no Secret, and add a policy and Pod Security for those who must stay."},
     "interview": [
         {"q": "Somebody pushed a password to Git. What do you do?",
          "a": "I rotate it at once at the place where it opens something, end the open sessions, and prove that the old one fails. Then I give the new value to each program that needs it. I look into the logs for its use. A clean history is optional after that, because the copies keep the old one. At last, I add a scan before each push."},

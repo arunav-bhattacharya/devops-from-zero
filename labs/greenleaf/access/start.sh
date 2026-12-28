@@ -7,7 +7,8 @@ echo "DB_PASSWORD=$OLD" > ~/keys/shop-db-old.env
 kind create cluster --name greenleaf --config cluster.yaml --wait 90s -q
 docker run -d --name db --network kind --network-alias db.greenleaf.example \
     -e POSTGRES_DB=shop -e POSTGRES_PASSWORD="$(openssl rand -hex 12)" postgres:18 -c log_connections=receipt,authorization > /dev/null
-until docker exec db pg_isready -q -h db.greenleaf.example; do sleep 1; done
+ready=; for i in $(seq 90); do docker exec db pg_isready -q -h db.greenleaf.example && { ready=yes; break; }; sleep 1; done
+[ -n "$ready" ] || { echo "The database does not answer. Look at: docker logs db"; exit 1; }
 echo "create role shop login" | ./admin.sh
 ./set-password.sh ~/keys/shop-db-old.env > /dev/null
 ./admin.sh < prices.sql

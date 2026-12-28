@@ -43,6 +43,17 @@ kubectl get secret shop-db -n shop --as=helper
 
 kubectl create -f look.yaml --as=helper
 
+kubectl delete pod look -n shop --as=helper
+
+kubectl create -f look-node.yaml --as=helper
+
+kubectl logs look-node -n shop --as=helper
+
+kubectl label namespace shop \
+    pod-security.kubernetes.io/enforce=baseline
+
+kubectl delete pod look-node -n shop --as=helper
+
 kubectl logs look -n shop --as=helper
 
 kubectl apply -f policy/no-secret-in-own-pod.yaml
@@ -89,7 +100,7 @@ STEPS = [
   "But a deleted password is not an ended password.",
   more={"3": 0.5, "7": 0.7}),
  step("Git does not forget",
-  "The terminal, folder shop-code, branch main. In sentence 1: git grep -n DB_PASSWORD settings.py with 5:DB_PASSWORD = os.environ[\"DB_PASSWORD\"]. In sentence 2 the part os.environ is marked, green, and an arrow comes to it from outside of the file. In sentence 3 a page of code with one line; the line goes, and a second page without it comes beside the first one. In sentence 4 both pages stay, one behind the other, and become commits in a row. In sentence 5 the row gets four commits with their dates, and the name history. In sentence 6 a question mark moves from the last commit to the first one.",
+  "The terminal, folder shop-code, branch main. In sentence 1: git grep -n DB_PASSWORD settings.py with settings.py:5:DB_PASSWORD = os.environ[\"DB_PASSWORD\"]. In sentence 2 the part os.environ is marked, green, and an arrow comes to it from outside of the file. In sentence 3 a page of code with one line; the line goes, and a second page without it comes beside the first one. In sentence 4 both pages stay, one behind the other, and become commits in a row. In sentence 5 the row gets four commits with their dates, and the name history. In sentence 6 a question mark moves from the last commit to the first one.",
   "First, he searches the code of today for the line with the password. The line is there.",
   "But it has no password in it. The program gets the value from outside, when it starts.",
   "Now think of a small change. You delete one line, and you save the change in Git.",
@@ -195,26 +206,26 @@ STEPS = [
   "Who can open this box? Many people and programs send orders to the cluster.",
   "If each of them can do all things, one wrong person is enough.",
   "So Kubernetes begins with nothing. Then you write down one line: list Pods.",
-  "A person with this line can see the names of the running copies, and no more.",
+  "A Pod is one running copy of a program. This line shows the names of the Pods, and no more.",
   "Such a list of permitted actions is a role.",
   "It can count for one namespace only. A namespace is a room in the cluster, with its own things.",
   "All that no role permits is forbidden.",
   more={"3": 0.5, "5": 0.7}),
  step("A role needs a name on it",
   "In sentence 1 the sheet role lies alone on a table; nobody has it. In sentence 2 a second sheet comes: who = helper, which role = pod-starter. In sentence 3 it gets the name role binding, and a string goes from the helper to the role. In sentence 4 a second person gets a string to the same role. In sentence 5 the first string is cut, and the role stays. In sentence 6 the four letters R B A C with their words: role-based access control. In sentence 7 the terminal: kubectl auth can-i get secrets -n shop with the answer yes; Daniel has a sign \"administrator\".",
-  "A role alone gives nothing to nobody. It says what, but it does not say who.",
+  "A role alone gives no right to a person. It says what, but it does not say who.",
   "So you need a second line: the helper gets this role.",
   "This is a role binding. It ties a role to a person or to a program.",
   "Two sheets are better than one, because ten people can get the same role.",
   "And when one of them leaves, you cut only this one binding.",
   "Roles and bindings together are role-based access control, in short RBAC.",
-  "Can Daniel read Secrets here? He asks the cluster: yes. He is the administrator.",
+  "Can Daniel read Secrets here? He asks the cluster: yes. He is the administrator, with all rights.",
   more={"3": 0.7, "6": 0.7}),
  step("A program has a name too",
   "In sentence 1 a row of small programs in the cluster, each with a line to the entrance of the cluster. In sentence 2 a name card for a program: service account shop. In sentence 3 the Pod of the shop with this card. In sentence 4 a question mark on the line from the shop to the entrance, then the line goes away. In sentence 5 the card has no role on it, green tick, and the place for a key card in the Pod is empty. In sentence 6 a stranger stands in the Pod and reaches for the entrance, but his hand is empty.",
   "Not only people send orders to the cluster. A pipeline does it too, to start a new version.",
   "So a program also needs a name there, for its role. This name is a service account.",
-  "Each Pod runs with one. A Pod is one running copy of a program, here of the shop.",
+  "Each Pod runs with one. This is a Pod of the shop, one running copy.",
   "Does the shop send orders to the cluster? No. It only sells plants.",
   "So its account gets no role, and its Pod gets no token. A token proves the name to the cluster.",
   "If a stranger breaks into the shop, he cannot give orders with its name.",
@@ -269,29 +280,40 @@ STEPS = [
  step("Where, who, and what",
   "The editor with no-secret-in-own-pod.yaml. In sentence 1 the lines resources: [pods] and the namespace shop, marked. In sentence 2 the web shop: a sheet Deployment, a program of Kubernetes that makes two Pods from it; both Pods need the box. In sentence 3 the line with not-from-a-deployment, marked. In sentence 4 the message \"A Pod that you start yourself cannot use a Secret.\", marked. In sentence 5 the terminal, typed: kubectl apply -f policy/no-secret-in-own-pod.yaml with validatingpolicy.policies.kyverno.io/no-secret-in-own-pod created.",
   "The file of Daniel has three parts. Where: each new Pod in the namespace shop.",
-  "Who is harder. The shop needs its Secret, but Kubernetes starts its Pods for the Deployment.",
-  "So part two says: ask only when a person sends the Pod.",
+  "Part two: who? The shop needs its Secret, but Kubernetes starts its Pods for the Deployment.",
+  "So this part says: ask only when a person sends the Pod.",
   "Part three says what: such a Pod cannot use a Secret.",
   "Then he sends the file to the cluster.",
   more={"2": 0.7, "4": 0.5}),
  step("First, a report",
-  "In sentence 1 a rule that is too strict: it stops also a good green Pod (note: what if). In sentence 2 the editor: validationActions: [Audit], marked. In sentence 3 the third gate stands open, and writes on a sheet with the name report. In sentence 4 the terminal: kubectl create -f look.yaml --as=helper with pod/look created, then kubectl get policyreports -n shop with one line: KIND Pod, NAME look, PASS 0, FAIL 1. In sentence 5: the two Pods of the shop come new; in the report no line for them. In sentence 6 the sheet with one red line and no green Pod on it, tick.",
+  "In sentence 1 a rule that is too strict: it stops also a good green Pod (note: what if). In sentence 2 the editor: validationActions: [Audit], marked. In sentence 3 the third gate stands open, and writes on a sheet with the name report. In sentence 4 the terminal: kubectl delete pod look (its name must be free), then kubectl create -f look.yaml --as=helper with pod/look created, then kubectl get policyreports -n shop with one line: KIND Pod, NAME look, PASS 0, FAIL 1. In sentence 5: the two Pods of the shop come new; in the report no line for them. In sentence 6 the sheet with one red line and no green Pod on it, tick.",
   "A new rule can also stop good work. So how does Daniel test it?",
   "His policy begins with the word Audit.",
   "Audit lets each Pod in, but it writes a report.",
-  "The helper starts the Pod again. It runs, and the report says: one fail.",
+  "The helper deletes the old Pod and starts it again. It runs, and the report says: one fail.",
   "Then Daniel starts the shop again. For the shop, the report has no fail.",
   "So the rule finds the bad Pod, and it does not hurt the good ones.",
   more={"3": 0.5, "4": 0.7}),
  step("Then the rule refuses",
-  "In sentence 1 the editor: Audit becomes Deny, and the third gate closes. In sentence 2 the terminal: kubectl create -f look.yaml --as=helper. In sentence 3 the answer in short lines: admission webhook ... denied the request: Policy no-secret-in-own-pod failed: A Pod that you start yourself cannot use a Secret. In sentence 4 a Pod with the name hello, with no box on it, goes through the gate, green. In sentence 5 the two Pods of the shop start new, green. In sentence 6 the same three signs as in the steps 9 to 13, small, in a row: new password, Secret, new start; the password in the old log gets a line through it, with the word ended.",
+  "In sentence 1 the editor: Audit becomes Deny, and the third gate closes. In sentence 2 the terminal: kubectl delete pod look, then kubectl create -f look.yaml --as=helper. In sentence 3 the answer in short lines: admission webhook ... denied the request: Policy no-secret-in-own-pod failed: A Pod that you start yourself cannot use a Secret. In sentence 4 a Pod with the name hello, with no box on it, goes through the gate, green. In sentence 5 the two Pods of the shop start new, green. In sentence 6 the closed way gets a green tick, and beside it stands a question: one more way?",
   "Now he changes one word in the file. Audit becomes Deny, and he sends it again.",
-  "The helper starts the Pod one more time.",
+  "The helper deletes the Pod, and starts it one more time.",
   "The cluster refuses it, and says why: a Pod that you start yourself cannot use a Secret.",
   "A Pod with no Secret still starts, so the helper can do the tests.",
   "The shop starts too, with its password.",
-  "The way is closed. So Daniel rotates the password one last time, because it stood in a log.",
+  "This way is closed. But is it the only way? Daniel looks for one more.",
   more={"3": 0.7, "6": 0.5}),
+ step("One more way: the disk",
+  "In sentence 1 a server of the cluster with its disk, and a Pod on it; an arrow goes from the Pod to the disk. In sentence 2 a file on the disk opens: all Secrets of the cluster in rows, also shop-db. In sentence 3 the editor with look-node.yaml, the lines hostPath and path: /var/lib/etcd; no secretRef in it; the third gate lets it in. In sentence 4 the terminal: kubectl logs look-node -n shop --as=helper with two lines, DB_PASSWORD: ae38d2, red, and DB_PASSWORD: olive- (the file still has the old value too; the Pod prints only six signs). In sentence 5 the name Pod Security. In sentence 6 the terminal: kubectl label namespace shop pod-security.kubernetes.io/enforce=baseline with namespace/shop labeled. In sentence 7 the terminal: the old Pod look-node is deleted and comes again, with the answer forbidden: violates PodSecurity, green tick, and the two Pods of the shop, green. In sentence 8 three small signs in a row: new password, new value in the box, new start of the shop; the password in the old log gets a line through it, with the word ended.",
+  "A Pod runs on a server. It can also ask for a folder on the disk of this server.",
+  "But the cluster keeps all its Secrets in a file, and this file is on the disk of a server.",
+  "So Daniel tries it as the helper. This Pod names no Secret, and the policy lets it in.",
+  "The Pod reads the file, and both passwords of the shop stand there: the new one and the old one.",
+  "The shop does not need this disk, so Daniel can forbid it. The ready rule for it is Pod Security.",
+  "One label, a small note on the namespace, switches it on. Each namespace needs its own.",
+  "Now the cluster refuses this Pod too, and the shop still starts.",
+  "Both ways are closed. So he rotates the password one last time, because it stood in a log.",
+  more={"2": 0.5, "4": 0.7, "7": 0.5}),
  step("Three questions in one picture",
   "One big map with three fields from the left to the right. In sentence 2 the field Who are you? with Person and Service account. In sentence 3 the field Can you do it? with Role and Role binding. In sentence 4 the field Is it good? with Admission control, Kyverno policy, and behind it Secret and Pod. In sentence 5 a light goes from the left to the right through all of it. In sentence 6 a sheet with the name Deployment goes past the policy, sand. In sentence 7 a sign \"administrator\" goes through all three fields, sand. In sentence 8 the two short lists of names.",
   "Look at the complete way of an order. It has three questions.",
@@ -334,7 +356,7 @@ STEPS = [
 S = {
  "slug": "d64-concept", "lesson": "d64", "title": "Secrets, access and policies",
  "claim": "A deleted password still works. Change it, give each person few rights, and let the cluster refuse what breaks your rules.",
- "idea": "A plant shop deleted its password from the code one year ago, and a stranger still signs in with it. A lost house key shows the idea one time, in steps 7 and 8: to take the key off a list does not help, only a new lock does. After that, the story is only the work of Daniel: he finds the password in the history, ends it, gives the new one to the shop, looks who can read it, sees a helper go around the role with a Pod, and closes this way with a policy.",
+ "idea": "A plant shop deleted its password from the code one year ago, and a stranger still signs in with it. A lost house key shows the idea one time, in steps 7 and 8: to take the key off a list does not help, only a new lock does. After that, the story is only the work of Daniel: he finds the password in the history, ends it, gives the new one to the shop, looks who can read it, sees a helper go around the role with a Pod, and closes this way with a policy, and the way over the disk with a ready rule.",
  "map": [["The old password", "The lost key"], ["Delete it from the code", "Take the key off the list"], ["Rotate", "Put in a new lock"], ["RBAC", "Each person gets few keys"], ["Admission control and a policy", "A look into each bag at the front door"]],
  "limits": [
   "A lost key is one key. A leaked password has as many copies as people want. Step 8 says it.",
@@ -343,12 +365,12 @@ S = {
   "In the lab, Daniel plays the helper with the option --as=helper. A real helper signs in with an own name, and the cluster gives the same answers.",
   "The scripts sign-in.sh, set-password.sh and admin.sh belong to the lab. They call psql, the normal program for this database.",
   "The secret store in step 14 comes from the documentation. The lab does not start one.",
-  "The policy stops one way: a Pod that a person starts and that uses a Secret. Step 26 names what stays open, and the page tests each case."],
+  "The policy stops one way: a Pod that a person starts and that uses a Secret. Pod Security stops a second one: a Pod that reads the disk of its server. In the lab, one server has the store of the cluster and all Pods. In a large cluster, the store is on servers of its own, but each server has the passwords of its own Pods. Step 27 names what stays open, and the page tests each case."],
  "poster": "1.96",
  "fine": ["nothing", "binding", "running"],
  "say": {"RBAC": "R back", "Kyverno": "kai-verno", "kubectl": "cube control", "openssl": "open S S L", "OpenBao": "open bow", "Oskar": "Oscar"},
- "view": {"open": [1], "analogy": [7, 8], "back": [8], "job": [2, 25], "where": [4, 12, 27], "when": [27], "dos": [28],
-  "hard": {"deleted is not ended": [3, 4, 5, 6], "an open session goes on": [10], "a running program keeps the old value": [12, 13], "a role is a list, and a binding gives it": [15, 16, 18], "who starts a Pod reads the Secret": [19, 20], "the third gate reads the object": [21, 22, 23], "report first, then refuse": [24, 25]}},
+ "view": {"open": [1], "analogy": [7, 8], "back": [8], "job": [2, 26], "where": [4, 12, 28], "when": [28], "dos": [29],
+  "hard": {"deleted is not ended": [3, 4, 5, 6], "an open session goes on": [10], "a running program keeps the old value": [12, 13], "a role is a list, and a binding gives it": [15, 16, 18], "who starts a Pod reads the Secret": [19, 20], "the third gate reads the object": [21, 22, 23], "report first, then refuse": [24, 25], "a second way over the disk": [26]}},
  "steps": STEPS}
 (F / "story.json").write_text(json.dumps(S, indent=1, ensure_ascii=False) + "\n"); (F / "commands.txt").write_text(CMDS)
 print(OLD, "|", len(STEPS), "steps")
