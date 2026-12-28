@@ -59,7 +59,10 @@ def words(t):      # a long command goes on in the next line at a space, never i
 
 def after_cd(t, at):
     """The folder of the prompt after a command: at is the way from the folder of the box, for example ["work", "nina"]. A real terminal shows the last part."""
-    m = re.match(r"cd(?:\s+(\"[^\"]+\"|'[^']+'|[^\s;&|]+))?\s*(?:$|&&|;)", t.strip())
+    if "(" not in t and len(P := re.split(r"\s*(?:&&|;|\n)\s*", t.strip())) > 1:      # mkdir shop && cd shop
+        for q in P: at = after_cd(q, at)
+        return at
+    m = re.match(r"cd(?:\s+(\"[^\"]+\"|'[^']+'|[^\s;&|]+))?\s*$", t.strip())
     if not m: return at
     for x in (["~"] if not m[1] else m[1].strip("\"'").rstrip("/").split("/") or ["/"]):
         if x in ("", "~"): at = [x or "/"]
