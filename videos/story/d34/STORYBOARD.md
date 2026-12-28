@@ -51,7 +51,7 @@
 | 23 | Dos and don’ts |  | 40 s |
 | 24 | Thank you, Frank Weber, and your turn |  | 32 s |
 
-Total: about 12:49.
+Total: about 12:50.
 
 ### 1. Test Testman, thank you for your order
 
@@ -70,7 +70,7 @@ Total: about 12:49.
 
 **Picture:** Peter, engineer of the Teashop, at his desk with his laptop. At “small program” at the right the mail program as a container mailer-prod with an envelope sign; from the left the shop gives it two small papers: “order 1250” and “frank@example.com”. At “database” a line goes from the container to a database. The terminal in the folder mailer: curl localhost:8202/mail/1250/frank@example.com, output “To: frank@example.com”, “Thank you, Test Testman, for your order 1250:”, “one test product”. Green mark on the address, red mark on Test Testman. At “practice orders” the database opens: it is db-test, its rows are 1249, 1250, 1251, each with Test Testman; beside it, grey, db-prod with 1250 Frank Weber, Earl Grey tea, 40 euros. At “same network” a line around both databases and the mail program.
 
-1. This is Peter, an engineer of the Teashop. He looks after the program that writes the emails.
+1. This is Peter, an engineer of the Teashop. This morning, he started a new program for the emails.
 2. The shop gives it two things: the number of the order, and the address of the customer.
 3. The program looks up the number in a database, and writes the email.
 4. With curl, Peter asks for the email of order twelve fifty. Right address, wrong name.
@@ -215,7 +215,7 @@ Total: about 12:49.
 
 **Picture:** The terminal, folder prod: terraform init with “- mailer in ../../modules/mailer”. Then terraform plan: “# module.mailer.docker_container.mail must be replaced”, “~ env = [ # forces replacement”, “- "DB_HOST=db-test",”, “+ "DB_HOST=db-prod",”, “Plan: 1 to add, 0 to change, 1 to destroy.” Red mark on db-test, green mark on db-prod. The terminal gets clear: terraform apply, “Enter a value: yes”, “Apply complete! Resources: 1 added, 0 changed, 1 destroyed.” At the right the container mailer-prod fd76af41730b goes, and the new one 60ec4404dc25 comes; its line goes to db-prod, green, and no line goes to db-test any more. Then curl localhost:8202/mail/1250/frank@example.com: “To: frank@example.com”, “Thank you, Frank Weber, for your order 1250:”, “Earl Grey tea, 40 euros”, green tick.
 
-1. In production, Peter does the same work: the short file, the moved blocks, and terraform init.
+1. In production, the short file is there. Peter adds the moved blocks, and types terraform init.
 2. Then he types terraform plan, and reads it: one to add, and one to destroy.
 3. This time, the plan is right. It shows the old mistake: D B test goes, and D B prod comes.
 4. Docker cannot change this setting in a container that runs, so Terraform replaces it.

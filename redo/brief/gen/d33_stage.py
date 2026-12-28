@@ -103,7 +103,7 @@ STEPS = [
         beat("In her own folder, she types destroy, and only brave-fox is in this state.", "In her own folder, she types destroy, and only brave fox is in this state.",
              ["state"], [("zoe", "req"), ("state", "back", 1200, "back")], [("state", "brave-fox", "violet"), ("post", "4 to destroy", "sand")]),
         beat("The purple database goes, and the blue one stays with all seven orders.", None,
-             ["docker"], [("docker", "kill")], [("docker", "7 orders", "mint")], docker=pods(C), state={"rows": 0}),
+             ["docker"], [("docker", "kill")], [("docker", "7 orders", "mint"), ("state", "empty", "sand")], docker=pods(C), state={"rows": 0}),
     ], ("tip", "Do this", "Read the names in the plan before you say yes to destroy."), docker=pods(C, F), state={"rows": 4}),
 
     step("A new name, and a thing made by hand", [

@@ -1,0 +1,327 @@
+
+## box 1: Build the two copies, and find the wrong line
+$ cp -r labs/teashop/mailer ~/mailer
+
+$ cd ~/mailer
+
+$ ./databases.sh start
+db-test and db-prod are ready
+$ docker ps
+CONTAINER ID   IMAGE         COMMAND                  CREATED         STATUS        PORTS      NAMES
+abb382e5b3a1   postgres:18   "docker-entrypoint.s…"   2 seconds ago   Up 1 second   5432/tcp   db-prod
+e3dc8fb66e7b   postgres:18   "docker-entrypoint.s…"   2 seconds ago   Up 1 second   5432/tcp   db-test
+$ cd ~/mailer/envs/test && terraform init && terraform apply
+Terraform has been successfully initialized!
+  # docker_container.mail will be created
+          + "DB_HOST=db-test",
+          + "SHOP_ENV=test",
+      + restart                                     = "unless-stopped"
+          + external = 8201
+                # The program reads the order in the database DB_HOST.
+                my ($shop, $db) = @ENV{"SHOP_ENV", "DB_HOST"};
+  # docker_image.mail will be created
+Plan: 2 to add, 0 to change, 0 to destroy.
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+$ cd ~/mailer/envs/prod && terraform init && terraform apply
+Terraform has been successfully initialized!
+  # docker_container.mail will be created
+          + "DB_HOST=db-test",
+          + "SHOP_ENV=prod",
+      + restart                                     = "unless-stopped"
+          + external = 8202
+                # The program reads the order in the database DB_HOST.
+                my ($shop, $db) = @ENV{"SHOP_ENV", "DB_HOST"};
+  # docker_image.mail will be created
+Plan: 2 to add, 0 to change, 0 to destroy.
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+$ curl localhost:8202/mail/1250/frank@example.com
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+100    85    0    85    0     0   5219      0 --:--:-- --:--:-- --:--:--  5312
+To: frank@example.com
+Thank you, Test Testman, for your order 1250:
+one test product
+$ cd ~/mailer
+
+$ diff envs/test/main.tf envs/prod/main.tf
+18c18
+<   name    = "mailer-test"
+---
+>   name    = "mailer-prod"
+24c24
+<     "SHOP_ENV=test",
+---
+>     "SHOP_ENV=prod",
+30c30
+<     external = 8201
+---
+>     external = 8202
+[exit 1]
+$ grep DB_HOST envs/*/main.tf
+envs/prod/main.tf:    "DB_HOST=db-test",
+envs/test/main.tf:    "DB_HOST=db-test",
+
+## box 2: Put the module into its place
+$ cp -r done/modules .
+
+$ ls modules/mailer
+mailer.pl
+main.tf
+outputs.tf
+tests
+variables.tf
+$ diff envs/prod/main.tf modules/mailer/main.tf
+5c5
+<       version = "~> 4.7"
+---
+>       version = ">= 4.7"
+10,11d9
+< provider "docker" {}
+< 
+18c16
+<   name    = "mailer-prod"
+---
+>   name    = "mailer-${var.env}"
+24,25c22,23
+<     "SHOP_ENV=prod",
+<     "DB_HOST=db-test",
+---
+>     "SHOP_ENV=${var.env}",
+>     "DB_HOST=db-${var.env}",
+30c28
+<     external = 8202
+---
+>     external = var.port
+39c37
+<     content = file("../../mailer.pl")
+---
+>     content = file("${path.module}/mailer.pl")
+[exit 1]
+
+## box 3: Give the module some values
+$ cd ~/mailer/modules/mailer
+
+$ terraform init
+Terraform has been successfully initialized!
+$ terraform plan -var='env=prod' -var='port=8202' | grep -E 'prod|8202'
+          + "DB_HOST=db-prod",
+          + "SHOP_ENV=prod",
+      + name                                        = "mailer-prod"
+          + external = 8202
+                  $to = 'test-inbox@example.com' if $shop ne "prod";    # a test must not write to customers
+  + address   = "http://localhost:8202"
+  + container = "mailer-prod"
+$ terraform plan -var='env=prodd' -var='port=8202'
+  # docker_image.mail will be created
+Plan: 1 to add, 0 to change, 0 to destroy.
+[exit 1]
+
+## box 4: Make the file of test short
+$ cd ~/mailer
+
+$ cp done/envs/test/main.tf envs/test/main.tf
+
+$ cd ~/mailer/envs/test
+
+$ terraform plan
+
+[exit 1]
+$ terraform init
+- mailer in ../../modules/mailer
+Terraform has been successfully initialized!
+$ terraform plan
+  # docker_container.mail will be destroyed
+  # (because docker_container.mail is not in configuration)
+          - "DB_HOST=db-test",
+          - "SHOP_ENV=test",
+      - restart                                     = "unless-stopped" -> null
+          - external = 8201 -> null
+                # The program reads the order in the database DB_HOST.
+                my ($shop, $db) = @ENV{"SHOP_ENV", "DB_HOST"};
+  # docker_image.mail will be destroyed
+  # (because docker_image.mail is not in configuration)
+  # module.mailer.docker_container.mail will be created
+          + "DB_HOST=db-test",
+          + "SHOP_ENV=test",
+      + restart                                     = "unless-stopped"
+          + external = 8201
+                # The program reads the order in the database DB_HOST.
+                my ($shop, $db) = @ENV{"SHOP_ENV", "DB_HOST"};
+  # module.mailer.docker_image.mail will be created
+Plan: 2 to add, 0 to change, 2 to destroy.
+
+## box 5: Bring both environments over
+$ cp ~/mailer/done/envs/test/moved.tf .
+
+$ terraform plan
+  # docker_container.mail has moved to module.mailer.docker_container.mail
+        name                                        = "mailer-test"
+  # docker_image.mail has moved to module.mailer.docker_image.mail
+Plan: 0 to add, 0 to change, 0 to destroy.
+$ terraform apply
+  # docker_container.mail has moved to module.mailer.docker_container.mail
+        name                                        = "mailer-test"
+  # docker_image.mail has moved to module.mailer.docker_image.mail
+Plan: 0 to add, 0 to change, 0 to destroy.
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+address = "http://localhost:8201"
+$ cd ~/mailer/envs/prod
+
+$ cp ~/mailer/done/envs/prod/*.tf .
+
+$ terraform init
+- mailer in ../../modules/mailer
+Terraform has been successfully initialized!
+$ terraform plan
+  # module.mailer.docker_container.mail must be replaced
+  # (moved from docker_container.mail)
+          - "DB_HOST=db-test",
+          + "DB_HOST=db-prod",
+        name                                        = "mailer-prod"
+  # docker_image.mail has moved to module.mailer.docker_image.mail
+Plan: 1 to add, 0 to change, 1 to destroy.
+$ terraform apply
+  # module.mailer.docker_container.mail must be replaced
+  # (moved from docker_container.mail)
+          - "DB_HOST=db-test",
+          + "DB_HOST=db-prod",
+        name                                        = "mailer-prod"
+  # docker_image.mail has moved to module.mailer.docker_image.mail
+Plan: 1 to add, 0 to change, 1 to destroy.
+Apply complete! Resources: 1 added, 0 changed, 1 destroyed.
+address = "http://localhost:8202"
+$ curl localhost:8202/mail/1250/frank@example.com
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+100    91    0    91    0     0   3487      0 --:--:-- --:--:-- --:--:--  3500
+To: frank@example.com
+Thank you, Frank Weber, for your order 1250:
+Earl Grey tea, 40 euros
+
+## box 6: Let the test find the old mistake
+$ cd ~/mailer/modules/mailer
+
+$ terraform test
+  run "prod_reads_the_prod_database"... pass
+  run "a_wrong_word_stops"... pass
+Success! 2 passed, 0 failed.
+   (edit in main.tf: DB_HOST=db-${var.env} -> DB_HOST=db-test)
+$ terraform test
+  run "prod_reads_the_prod_database"... fail
+│   11:       "SHOP_ENV=prod",
+│   12:       "DB_HOST=db-prod",
+│     │ -   "DB_HOST=db-test",
+│     │ +   "DB_HOST=db-prod",
+│     │     "SHOP_ENV=prod"
+  run "a_wrong_word_stops"... pass
+Failure! 1 passed, 1 failed.
+[exit 1]
+   (edit in main.tf: "DB_HOST=db-test" -> "DB_HOST=db-${var.env}")
+$ terraform test
+  run "prod_reads_the_prod_database"... pass
+  run "a_wrong_word_stops"... pass
+Success! 2 passed, 0 failed.
+
+## box 7: Change one line for both
+   (edit in main.tf: unless-stopped -> always)
+$ cd ~/mailer/envs/test
+
+$ terraform plan
+  # module.mailer.docker_container.mail will be updated in-place
+        name                                        = "mailer-test"
+      ~ restart                                     = "unless-stopped" -> "always"
+Plan: 0 to add, 1 to change, 0 to destroy.
+$ cd ~/mailer/envs/prod
+
+$ terraform plan
+  # module.mailer.docker_container.mail will be updated in-place
+        name                                        = "mailer-prod"
+      ~ restart                                     = "unless-stopped" -> "always"
+Plan: 0 to add, 1 to change, 0 to destroy.
+$ cd ~/mailer/envs/test && terraform apply
+  # module.mailer.docker_container.mail will be updated in-place
+        name                                        = "mailer-test"
+      ~ restart                                     = "unless-stopped" -> "always"
+Plan: 0 to add, 1 to change, 0 to destroy.
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+address = "http://localhost:8201"
+$ cd ~/mailer/envs/prod && terraform apply
+  # module.mailer.docker_container.mail will be updated in-place
+        name                                        = "mailer-prod"
+      ~ restart                                     = "unless-stopped" -> "always"
+Plan: 0 to add, 1 to change, 0 to destroy.
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+address = "http://localhost:8202"
+
+## box 8: Clean up
+$ cd ~/mailer/envs/prod && terraform destroy
+  # module.mailer.docker_container.mail will be destroyed
+          - "DB_HOST=db-prod",
+          - "SHOP_ENV=prod",
+      - restart                                     = "always" -> null
+          - external = 8202 -> null
+                # The program reads the order in the database DB_HOST.
+                my ($shop, $db) = @ENV{"SHOP_ENV", "DB_HOST"};
+  # module.mailer.docker_image.mail will be destroyed
+Plan: 0 to add, 0 to change, 2 to destroy.
+Destroy complete! Resources: 2 destroyed.
+$ cd ~/mailer/envs/test && terraform destroy
+  # module.mailer.docker_container.mail will be destroyed
+          - "DB_HOST=db-test",
+          - "SHOP_ENV=test",
+      - restart                                     = "always" -> null
+          - external = 8201 -> null
+                # The program reads the order in the database DB_HOST.
+                my ($shop, $db) = @ENV{"SHOP_ENV", "DB_HOST"};
+  # module.mailer.docker_image.mail will be destroyed
+Plan: 0 to add, 0 to change, 2 to destroy.
+Destroy complete! Resources: 2 destroyed.
+$ cd ~/mailer
+
+$ ./databases.sh stop
+db-test
+db-prod
+tea-mail
+
+## the lab
+$ cd ~/mailer/modules/mailer
+
+$ terraform test
+  run "prod_reads_the_prod_database"... pass
+  run "a_wrong_word_stops"... pass
+  run "staging_reads_the_staging_database"... fail
+Failure! 2 passed, 1 failed.
+[exit 1]
+   (edit in variables.tf: ["test", "prod"] -> ["test", "staging", "prod"])
+   (edit in variables.tf: must be test or prod. -> must be test, staging or prod.)
+$ terraform test
+  run "prod_reads_the_prod_database"... pass
+  run "a_wrong_word_stops"... pass
+  run "staging_reads_the_staging_database"... pass
+Success! 3 passed, 0 failed.
+$ cd ~/mailer/envs/staging
+
+$ terraform init
+- mailer in ../../modules/mailer
+Terraform has been successfully initialized!
+$ terraform plan
+  # module.mailer.docker_container.mail will be created
+          + "DB_HOST=db-staging",
+          + "SHOP_ENV=staging",
+      + restart                                     = "always"
+          + external = 8203
+                # The program reads the order in the database DB_HOST.
+                my ($shop, $db) = @ENV{"SHOP_ENV", "DB_HOST"};
+  # module.mailer.docker_image.mail will be created
+Plan: 2 to add, 0 to change, 0 to destroy.
+
+## the drill
+$ cd ~/mailer/modules/mailer
+
+$ terraform test
+  run "test_has_its_name"... pass
+Success! 1 passed, 0 failed.

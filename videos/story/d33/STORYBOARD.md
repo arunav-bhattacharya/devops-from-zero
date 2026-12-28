@@ -158,7 +158,7 @@ Total: about 12:57.
 
 ### 11. The state knows the password
 
-**Picture:** The editor with main.tf: the line env = ["POSTGRES_PASSWORD=${var.db_password}"]. At “hides” the terminal line of the plan: + env = (sensitive value), green. Then the terminal: grep PASSWORD terraform.tfstate, output "POSTGRES_PASSWORD=practice-only", red mark on practice-only. At “Git” the file terraform.tfstate moves to Git and stops at .gitignore with the line *.tfstate, green tick. At the last sentence a stand with a question mark between two laptops.
+**Picture:** The editor with main.tf: the line env = ["POSTGRES_PASSWORD=${var.db_password}"]. At “hides” the terminal of Zoe, this morning, with terraform apply and the line of its plan: + env = (sensitive value), green. Then the terminal of Tom: grep PASSWORD terraform.tfstate, output "POSTGRES_PASSWORD=practice-only", red mark on practice-only. At “Git” the file terraform.tfstate moves to Git and stops at .gitignore with the line *.tfstate, green tick. At the last sentence a stand with a question mark between two laptops.
 
 1. Why does the team not put the state into Git? Then each person has it.
 2. The database has a password. In a plan, Terraform hides it: sensitive value.
@@ -275,7 +275,7 @@ Total: about 12:57.
 3. Zero to add, one to change, zero to destroy. This is the change that she wants.
 4. She types yes. The database is still calm owl, with the same id.
 5. She lists the orders one more time, and all seven are there.
-6. It is the same file and the same command as in the morning. Only the state is different.
+6. It is the same change and the same command as in the morning. Only the state is different.
 
 ### 22. Do you need a shared state?
 
@@ -292,7 +292,7 @@ Total: about 12:57.
 **Picture:** Two columns: three things to do (green ticks), three things not to do (red crosses), each with its reason. Do: “Read the number of add too”, “Protect the state like a password”, “Say 0 to destroy before an import”. Do not: “Edit the state by hand”, “Commit the state to Git”, “Break the lock of a run that works”.
 
 1. Some rules help you with each state.
-2. Read the number before the word add too, because too many new things mean that the state is empty.
+2. Read the number before the word add too, because too many new things are a sign of an empty state.
 3. Protect the state like a password, because it has passwords in plain text.
 4. Apply an import only with zero to destroy, because a wrong block can replace the real thing.
 5. Do not edit the state by hand, because one wrong id joins your file with another thing.

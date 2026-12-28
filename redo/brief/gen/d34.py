@@ -236,7 +236,9 @@ We also ran the file without the first line:
 | Docker is there | 2 passed | 2 passed, but Docker had a real `mailer-prod` until the end of the test |
 | Docker is not there | 2 passed | `Cannot connect to the Docker daemon` |
 
-The upper right case is dangerous. A test must not build a thing with the name of production in the Docker of production. So use the stand-in, or a separate place for tests.
+In the upper right case, no other `mailer-prod` was there. We ran the test again beside the `mailer-prod` that customers use. Docker refused the name, and the test failed: `0 passed, 1 failed, 1 skipped`.
+
+Both cases are bad. A test must not build a thing with the name of production in the Docker of production. So use the stand-in, or a separate place for tests.
 
 The stand-in has a limit. It gives each unknown text eight random signs. In our run, the id of the container was `n507zv1e`. It does not check if an image exists, or if a port is free."""
 

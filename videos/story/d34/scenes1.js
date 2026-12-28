@@ -4,7 +4,7 @@
 
   S[2] = function () {
     k.dir = 'mailer'; var s = '', MX = 452, DX = 876, DW = 296;
-    s += H.box(96, 92, 1088, 554, H.face(300, 440, 2.7, 'Peter') + H.big(470, 230, 'Peter', 54, 700) + text(470, 278, 'An engineer of the Teashop', { s: 'font-size:30px' }), { on: 0, now: ['1@peter'], off: 2 }) + H.mail(470, 370, 620, 190, 'prod', o(1, '@program', ['1@program'], 2), { z: 40 }) + t.txt(470, 604, 'It writes the emails to the customers', o(1, '@writes', [], 2), { s: 'font-size:28px' });
+    s += H.box(96, 92, 1088, 554, H.face(300, 440, 2.7, 'Peter') + H.big(470, 230, 'Peter', 54, 700) + text(470, 278, 'An engineer of the Teashop', { s: 'font-size:30px' }), { on: 0, now: ['1@peter'], off: 2 }) + H.mail(470, 370, 620, 190, 'prod', o(1, '@program', ['1@program'], 2), { z: 40 }) + t.txt(470, 604, 'New this morning: it writes the emails', o(1, '@emails', [], 2), { s: 'font-size:28px' });
     // one network around the mail program and the two databases
     s += part('<path class="own" d="M452,94 H1180 a16,16 0 0 1 16,16 V632 a16,16 0 0 1 -16,16 H872 a16,16 0 0 1 -16,-16 V318 a16,16 0 0 0 -16,-16 H452 a16,16 0 0 1 -16,-16 V110 a16,16 0 0 1 16,-16 Z" fill="#EFF5FF" stroke="#5B8BE0" stroke-width="3"/>' + k.known('network', 474, 278, 32) + H.big(500, 286, 'One network', 24, 700, H.INK), KP(o(6, '@same')));
     s += H.box(96, 104, 232, 132, k.known('teashop', 146, 170, 62) + H.big(190, 179, 'The shop', 26, 700), o(2, 0, ['2@shop'])) + H.mail(MX, 114, 290, 132, 'prod', o(2, 0, ['3@program', '6@program']), { z: 26 });
