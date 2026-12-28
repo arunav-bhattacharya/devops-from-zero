@@ -1,0 +1,48 @@
+## step 2: the log goes with its container
+docker build -q -t tickets:1.4 .
+docker run -d --name tickets-old \
+    -p 8000:8000 tickets:1.4
+curl -d amount=48 localhost:8000/orders/4709
+docker logs tickets-old
+docker stop tickets-old
+docker logs tickets-old
+docker rm tickets-old
+docker logs tickets-old
+## start all parts
+docker compose up -d --build
+docker compose ps --format 'table {{.Service}}\t{{.Status}}'
+sleep 3
+## one ticket
+curl -d amount=48 localhost:8000/orders/4710
+sleep 25
+curl 'localhost:9200/_cat/indices/tickets-logs-*?h=index,docs.count'
+curl 'localhost:9200/tickets-logs-*/_search?q=order:4710' \
+    | jq '.hits.hits[0]._source'
+curl 'localhost:9200/tickets-logs-*/_search?q=order:4710&size=5&sort=@timestamp' | jq -c '.hits.hits[]._source'
+## the word
+curl 'localhost:9200/tickets-logs-*/_count?q=message:payments' | jq .count
+curl 'localhost:9200/tickets-logs-*/_count?q=message:payment' | jq .count
+curl -H 'Content-Type: application/json' localhost:9200/_analyze \
+    -d '{"text": "Payment for order 4710 is done"}' \
+    | jq -r '.tokens[].token'
+## text and keyword
+curl 'localhost:9200/tickets-logs-*/_mapping' | jq -c '.[].mappings.properties'
+curl 'localhost:9200/tickets-logs-*/_count?q=event:payment' | jq .count
+curl 'localhost:9200/tickets-logs-*/_count?q=event.keyword:payment' | jq .count
+curl 'localhost:9200/tickets-logs-*/_count?q=event.keyword:"payment+taken"' | jq .count
+## the case
+curl -d amount=48 localhost:8000/orders/4711
+curl -d amount=31.50 localhost:8000/orders/4712
+curl -d amount=96 localhost:8000/orders/4713
+date +%T; VERSION=1.5 docker compose up -d --build app; date +%T
+sleep 25
+curl -d amount=22 localhost:8000/orders/4714
+sleep 24
+docker compose logs app
+docker compose exec app cat /data/payments.txt
+curl 'localhost:9200/tickets-logs-*/_search?q=order:4711&size=9&sort=@timestamp' | jq -c '.hits.hits[]._source'
+## one query for all orders
+curl -H 'Content-Type: application/json' 'localhost:9200/_query?format=txt' -d '{"query": "FROM tickets-logs-* | WHERE event == \"payment taken\" | STATS payments = COUNT(*) BY order | WHERE payments > 1 | SORT order"}'
+curl -H 'Content-Type: application/json' 'localhost:9200/_query?format=txt' -d '{"query": "FROM tickets-logs-* | WHERE event == \"payment taken\" | STATS payments = COUNT(*), euros = SUM(amount) BY order, version | SORT order, version"}'
+docker stats --no-stream --format 'table {{.Name}}\t{{.MemUsage}}' $(docker compose ps -q)
+docker compose logs --tail 20 fluent-bit

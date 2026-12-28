@@ -1,0 +1,52 @@
+docker build -q -t tickets:1.4 .
+
+docker run -d --name tickets-old \
+    -p 8000:8000 tickets:1.4
+
+curl -d amount=48 localhost:8000/orders/4709
+
+docker logs tickets-old
+
+docker stop tickets-old
+
+docker rm tickets-old
+
+kubectl logs deploy/tickets --previous
+
+kubectl logs tickets-b5cd6fc5b-n56l9
+
+docker compose up -d --build
+
+docker compose ps
+
+curl -d amount=48 localhost:8000/orders/4710
+
+curl 'localhost:9200/tickets-logs-*/_search?q=order:4710' \
+    | jq '.hits.hits[0]._source'
+
+curl 'localhost:9200/tickets-logs-*/_count?q=message:payments' \
+    | jq .count
+
+curl -H 'Content-Type: application/json' \
+    localhost:9200/_analyze \
+    -d '{"text": "Payment for order 4710 is done"}' \
+    | jq -r '.tokens[].token'
+
+curl 'localhost:9200/tickets-logs-*/_count?q=message:payment' \
+    | jq .count
+
+curl 'localhost:9200/tickets-logs-*/_count?q=event:payment' \
+    | jq .count
+
+curl 'localhost:9200/tickets-logs-*/_count?q=event.keyword:payment' \
+    | jq .count
+
+curl -d amount=48 localhost:8000/orders/4711
+
+curl -d amount=31.50 localhost:8000/orders/4712
+
+curl -d amount=96 localhost:8000/orders/4713
+
+VERSION=1.5 docker compose up -d --build app
+
+docker compose logs app

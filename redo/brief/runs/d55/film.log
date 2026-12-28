@@ -1,0 +1,233 @@
+
+## step 2: the log goes with its container
+$ docker build -q -t tickets:1.4 .
+sha256:d97a7d03f087156263e87854c07aa848bec1c36ab89bf8288982fbb665fcb2ae
+$ docker run -d --name tickets-old \
+    -p 8000:8000 tickets:1.4
+de334af2a930bac5ebf68585006a0178c4c3d5ec2d08e4ce7b76049f8802940a
+$ curl -d amount=48 localhost:8000/orders/4709
+order 4709: accepted
+$ docker logs tickets-old
+{"level": "INFO", "event": "app started", "message": "Train Tickets 1.4 is ready", "version": "1.4"}
+{"level": "INFO", "event": "order received", "message": "Order 4709 is new", "order": "4709", "version": "1.4"}
+{"level": "INFO", "event": "payment taken", "message": "Payment for order 4709 is done", "order": "4709", "amount": 48.0, "version": "1.4"}
+$ docker stop tickets-old
+tickets-old
+$ docker logs tickets-old
+{"level": "INFO", "event": "app started", "message": "Train Tickets 1.4 is ready", "version": "1.4"}
+{"level": "INFO", "event": "order received", "message": "Order 4709 is new", "order": "4709", "version": "1.4"}
+{"level": "INFO", "event": "payment taken", "message": "Payment for order 4709 is done", "order": "4709", "amount": 48.0, "version": "1.4"}
+$ docker rm tickets-old
+tickets-old
+$ docker logs tickets-old
+Error response from daemon: No such container: tickets-old
+[exit 1]
+
+## start all parts
+$ docker compose up -d --build
+ Image tickets:1.4 Building 
+
+
+
+
+
+
+
+
+
+ Image tickets:1.4 Built 
+ Network train-tickets_default Creating 
+ Network train-tickets_default Created 
+ Volume train-tickets_store Creating 
+ Volume train-tickets_store Created 
+ Volume train-tickets_orders Creating 
+ Volume train-tickets_orders Created 
+ Container train-tickets-elasticsearch-1 Creating 
+ Container train-tickets-elasticsearch-1 Created 
+ Container train-tickets-kibana-1 Creating 
+ Container train-tickets-fluent-bit-1 Creating 
+ Container train-tickets-kibana-1 Created 
+ Container train-tickets-fluent-bit-1 Created 
+ Container train-tickets-app-1 Creating 
+ Container train-tickets-app-1 Created 
+ Container train-tickets-elasticsearch-1 Starting 
+ Container train-tickets-elasticsearch-1 Started 
+ Container train-tickets-elasticsearch-1 Waiting 
+ Container train-tickets-elasticsearch-1 Waiting 
+ Container train-tickets-elasticsearch-1 Healthy 
+ Container train-tickets-kibana-1 Starting 
+ Container train-tickets-elasticsearch-1 Healthy 
+ Container train-tickets-fluent-bit-1 Starting 
+ Container train-tickets-kibana-1 Started 
+ Container train-tickets-fluent-bit-1 Started 
+ Container train-tickets-app-1 Starting 
+ Container train-tickets-app-1 Started 
+$ docker compose ps --format 'table {{.Service}}\t{{.Status}}'
+SERVICE         STATUS
+app             Up 1 second
+elasticsearch   Up 39 seconds (healthy)
+fluent-bit      Up 2 seconds
+kibana          Up 2 seconds
+$ sleep 3
+
+
+## one ticket
+$ curl -d amount=48 localhost:8000/orders/4710
+order 4710: accepted
+$ sleep 25
+
+$ curl 'localhost:9200/_cat/indices/tickets-logs-*?h=index,docs.count'
+tickets-logs-2026.12.28 4
+$ curl 'localhost:9200/tickets-logs-*/_search?q=order:4710' \
+    | jq '.hits.hits[0]._source'
+{
+  "@timestamp": "2026-12-28T07:36:00.107Z",
+  "level": "INFO",
+  "event": "order received",
+  "message": "Order 4710 is new",
+  "order": "4710",
+  "version": "1.4",
+  "container_id": "65d0aeda83584763e9f7ddb6d934e2d55d550c97ffc93d0270eae33c1d86f696",
+  "container_name": "/train-tickets-app-1",
+  "source": "stdout"
+}
+$ curl 'localhost:9200/tickets-logs-*/_search?q=order:4710&size=5&sort=@timestamp' | jq -c '.hits.hits[]._source'
+{"@timestamp":"2026-12-28T07:36:00.107Z","level":"INFO","event":"order received","message":"Order 4710 is new","order":"4710","version":"1.4","container_id":"65d0aeda83584763e9f7ddb6d934e2d55d550c97ffc93d0270eae33c1d86f696","container_name":"/train-tickets-app-1","source":"stdout"}
+{"@timestamp":"2026-12-28T07:36:00.109Z","level":"INFO","event":"payment taken","message":"Payment for order 4710 is done","order":"4710","amount":48.0,"version":"1.4","container_id":"65d0aeda83584763e9f7ddb6d934e2d55d550c97ffc93d0270eae33c1d86f696","container_name":"/train-tickets-app-1","source":"stdout"}
+{"@timestamp":"2026-12-28T07:36:20.128Z","level":"INFO","event":"order saved","message":"Order 4710 has its ticket","order":"4710","version":"1.4","container_id":"65d0aeda83584763e9f7ddb6d934e2d55d550c97ffc93d0270eae33c1d86f696","container_name":"/train-tickets-app-1","source":"stdout"}
+
+## the word
+$ curl 'localhost:9200/tickets-logs-*/_count?q=message:payments' | jq .count
+0
+$ curl 'localhost:9200/tickets-logs-*/_count?q=message:payment' | jq .count
+1
+$ curl -H 'Content-Type: application/json' localhost:9200/_analyze \
+    -d '{"text": "Payment for order 4710 is done"}' \
+    | jq -r '.tokens[].token'
+payment
+for
+order
+4710
+is
+done
+
+## text and keyword
+$ curl 'localhost:9200/tickets-logs-*/_mapping' | jq -c '.[].mappings.properties'
+{"@timestamp":{"type":"date"},"amount":{"type":"float"},"container_id":{"type":"text","fields":{"keyword":{"type":"keyword","ignore_above":256}}},"container_name":{"type":"text","fields":{"keyword":{"type":"keyword","ignore_above":256}}},"event":{"type":"text","fields":{"keyword":{"type":"keyword","ignore_above":256}}},"level":{"type":"text","fields":{"keyword":{"type":"keyword","ignore_above":256}}},"message":{"type":"text","fields":{"keyword":{"type":"keyword","ignore_above":256}}},"order":{"type":"text","fields":{"keyword":{"type":"keyword","ignore_above":256}}},"source":{"type":"text","fields":{"keyword":{"type":"keyword","ignore_above":256}}},"version":{"type":"text","fields":{"keyword":{"type":"keyword","ignore_above":256}}}}
+$ curl 'localhost:9200/tickets-logs-*/_count?q=event:payment' | jq .count
+1
+$ curl 'localhost:9200/tickets-logs-*/_count?q=event.keyword:payment' | jq .count
+0
+$ curl 'localhost:9200/tickets-logs-*/_count?q=event.keyword:"payment+taken"' | jq .count
+1
+
+## the case
+$ curl -d amount=48 localhost:8000/orders/4711
+order 4711: accepted
+$ curl -d amount=31.50 localhost:8000/orders/4712
+order 4712: accepted
+$ curl -d amount=96 localhost:8000/orders/4713
+order 4713: accepted
+$ date +%T; VERSION=1.5 docker compose up -d --build app; date +%T
+00:36:26
+ Image tickets:1.5 Building 
+
+
+
+
+
+
+
+
+
+ Image tickets:1.5 Built 
+ Container train-tickets-elasticsearch-1 Running 
+ Container train-tickets-fluent-bit-1 Running 
+ Container train-tickets-app-1 Recreate 
+ Container train-tickets-app-1 Recreated 
+ Container train-tickets-elasticsearch-1 Waiting 
+ Container train-tickets-elasticsearch-1 Healthy 
+ Container train-tickets-app-1 Starting 
+ Container train-tickets-app-1 Started 
+00:36:29
+$ sleep 25
+
+$ curl -d amount=22 localhost:8000/orders/4714
+order 4714: accepted
+$ sleep 24
+
+$ docker compose logs app
+app-1  | {"level": "INFO", "event": "app started", "message": "Train Tickets 1.5 is ready", "version": "1.5"}
+app-1  | {"level": "INFO", "event": "order open", "message": "Order 4711 is not complete, start again", "order": "4711", "version": "1.5"}
+app-1  | {"level": "INFO", "event": "payment taken", "message": "Payment for order 4711 is done", "order": "4711", "amount": 48.0, "version": "1.5"}
+app-1  | {"level": "INFO", "event": "order open", "message": "Order 4712 is not complete, start again", "order": "4712", "version": "1.5"}
+app-1  | {"level": "INFO", "event": "payment taken", "message": "Payment for order 4712 is done", "order": "4712", "amount": 31.5, "version": "1.5"}
+app-1  | {"level": "INFO", "event": "order open", "message": "Order 4713 is not complete, start again", "order": "4713", "version": "1.5"}
+app-1  | {"level": "INFO", "event": "payment taken", "message": "Payment for order 4713 is done", "order": "4713", "amount": 96.0, "version": "1.5"}
+app-1  | {"level": "INFO", "event": "order saved", "message": "Order 4711 has its ticket", "order": "4711", "version": "1.5"}
+app-1  | {"level": "INFO", "event": "order saved", "message": "Order 4712 has its ticket", "order": "4712", "version": "1.5"}
+app-1  | {"level": "INFO", "event": "order saved", "message": "Order 4713 has its ticket", "order": "4713", "version": "1.5"}
+app-1  | {"level": "INFO", "event": "order received", "message": "Order 4714 is new", "order": "4714", "version": "1.5"}
+app-1  | {"level": "INFO", "event": "payment taken", "message": "Payment for order 4714 is done", "order": "4714", "amount": 22.0, "version": "1.5"}
+app-1  | {"level": "INFO", "event": "order saved", "message": "Order 4714 has its ticket", "order": "4714", "version": "1.5"}
+$ docker compose exec app cat /data/payments.txt
+order 4710: 48.00 euros
+order 4711: 48.00 euros
+order 4712: 31.50 euros
+order 4713: 96.00 euros
+order 4711: 48.00 euros
+order 4712: 31.50 euros
+order 4713: 96.00 euros
+order 4714: 22.00 euros
+$ curl 'localhost:9200/tickets-logs-*/_search?q=order:4711&size=9&sort=@timestamp' | jq -c '.hits.hits[]._source'
+{"@timestamp":"2026-12-28T07:36:26.375Z","level":"INFO","event":"order received","message":"Order 4711 is new","order":"4711","version":"1.4","container_id":"65d0aeda83584763e9f7ddb6d934e2d55d550c97ffc93d0270eae33c1d86f696","container_name":"/train-tickets-app-1","source":"stdout"}
+{"@timestamp":"2026-12-28T07:36:26.376Z","level":"INFO","event":"payment taken","message":"Payment for order 4711 is done","order":"4711","amount":48.0,"version":"1.4","container_name":"/train-tickets-app-1","source":"stdout","container_id":"65d0aeda83584763e9f7ddb6d934e2d55d550c97ffc93d0270eae33c1d86f696"}
+{"@timestamp":"2026-12-28T07:36:30.541Z","level":"INFO","event":"order open","message":"Order 4711 is not complete, start again","order":"4711","version":"1.5","container_id":"05c349c3a7384b1a4217fdb51836abcbd202d3d86b085c2f150f0d4dad22defe","container_name":"/train-tickets-app-1","source":"stdout"}
+{"@timestamp":"2026-12-28T07:36:30.543Z","level":"INFO","event":"payment taken","message":"Payment for order 4711 is done","order":"4711","amount":48.0,"version":"1.5","container_id":"05c349c3a7384b1a4217fdb51836abcbd202d3d86b085c2f150f0d4dad22defe","container_name":"/train-tickets-app-1","source":"stdout"}
+{"@timestamp":"2026-12-28T07:36:50.549Z","level":"INFO","event":"order saved","message":"Order 4711 has its ticket","order":"4711","version":"1.5","container_id":"05c349c3a7384b1a4217fdb51836abcbd202d3d86b085c2f150f0d4dad22defe","container_name":"/train-tickets-app-1","source":"stdout"}
+
+## one query for all orders
+$ curl -H 'Content-Type: application/json' 'localhost:9200/_query?format=txt' -d '{"query": "FROM tickets-logs-* | WHERE event == \"payment taken\" | STATS payments = COUNT(*) BY order | WHERE payments > 1 | SORT order"}'
+   payments    |     order     
+---------------+---------------
+2              |4711           
+2              |4712           
+2              |4713           
+$ curl -H 'Content-Type: application/json' 'localhost:9200/_query?format=txt' -d '{"query": "FROM tickets-logs-* | WHERE event == \"payment taken\" | STATS payments = COUNT(*), euros = SUM(amount) BY order, version | SORT order, version"}'
+   payments    |     euros     |     order     |    version    
+---------------+---------------+---------------+---------------
+1              |48.0           |4710           |1.4            
+1              |48.0           |4711           |1.4            
+1              |48.0           |4711           |1.5            
+1              |31.5           |4712           |1.4            
+1              |31.5           |4712           |1.5            
+1              |96.0           |4713           |1.4            
+1              |96.0           |4713           |1.5            
+1              |22.0           |4714           |1.5            
+$ docker stats --no-stream --format 'table {{.Name}}\t{{.MemUsage}}' $(docker compose ps -q)
+NAME                                    MEM USAGE / LIMIT
+train-tickets-app-1             14.66MiB / 7.75GiB
+train-tickets-elasticsearch-1   996.6MiB / 1.172GiB
+train-tickets-fluent-bit-1      6.613MiB / 7.75GiB
+train-tickets-kibana-1          1011MiB / 1.172GiB
+$ docker compose logs --tail 20 fluent-bit
+fluent-bit-1  | ______ _                  _    ______ _ _           _____  __  
+fluent-bit-1  | |  ___| |                | |   | ___ (_) |         |  ___|/  | 
+fluent-bit-1  | | |_  | |_   _  ___ _ __ | |_  | |_/ /_| |_  __   _|___ \ `| | 
+fluent-bit-1  | |  _| | | | | |/ _ \ '_ \| __| | ___ \ | __| \ \ / /   \ \ | | 
+fluent-bit-1  | | |   | | |_| |  __/ | | | |_  | |_/ / | |_   \ V //\__/ /_| |_
+fluent-bit-1  | \_|   |_|\__,_|\___|_| |_|\__| \____/|_|\__|   \_/ \____(_)___/
+fluent-bit-1  | 
+fluent-bit-1  | 
+fluent-bit-1  | [2026/12/28 07:35:54.936] [ info] [fluent bit] version=5.1.5, commit=0039c4f0d1, pid=1
+fluent-bit-1  | [2026/12/28 07:35:54.937] [ info] [storage] ver=1.5.4, type=memory, sync=normal, checksum=off, max_chunks_up=128
+fluent-bit-1  | [2026/12/28 07:35:54.937] [ info] [simd    ] NEON
+fluent-bit-1  | [2026/12/28 07:35:54.937] [ info] [cmetrics] version=2.2.5
+fluent-bit-1  | [2026/12/28 07:35:54.937] [ info] [ctraces ] version=0.7.3
+fluent-bit-1  | [2026/12/28 07:35:54.937] [ info] [input:forward:forward.0] initializing
+fluent-bit-1  | [2026/12/28 07:35:54.937] [ info] [input:forward:forward.0] storage_strategy='memory' (memory only)
+fluent-bit-1  | [2026/12/28 07:35:54.937] [ info] [input:forward:forward.0] listening on 0.0.0.0:24224 with 1 worker
+fluent-bit-1  | [2026/12/28 07:35:54.938] [ info] [output:es:es.0] worker #0 started
+fluent-bit-1  | [2026/12/28 07:35:54.938] [ info] [sp] stream processor started
+fluent-bit-1  | [2026/12/28 07:35:54.939] [ info] [output:es:es.0] worker #1 started
+fluent-bit-1  | [2026/12/28 07:35:54.939] [ info] [engine] Shutdown Grace Period=5, Shutdown Input Grace Period=2

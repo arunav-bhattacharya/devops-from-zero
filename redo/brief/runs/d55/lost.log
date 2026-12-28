@@ -1,0 +1,149 @@
+
+## A: the store stops, one order comes, the store starts again
+$ docker compose stop elasticsearch
+ Container train-tickets-elasticsearch-1 Stopping 
+ Container train-tickets-elasticsearch-1 Stopped 
+$ curl -d amount=10 localhost:8000/orders/4801
+order 4801: accepted
+$ sleep 8
+
+$ docker compose start elasticsearch
+ Container train-tickets-elasticsearch-1 Starting 
+ Container train-tickets-elasticsearch-1 Started 
+$ sleep 60
+
+$ curl 'localhost:9200/tickets-logs-*/_count?q=order:4801' | jq .count
+curl: (52) Empty reply from server
+
+## B: the collector stops, one order comes, the collector starts again
+$ docker compose stop fluent-bit
+ Container train-tickets-fluent-bit-1 Stopping 
+ Container train-tickets-fluent-bit-1 Stopped 
+$ curl -d amount=10 localhost:8000/orders/4802
+order 4802: accepted
+$ sleep 8
+
+$ docker compose start fluent-bit
+ Container train-tickets-elasticsearch-1 Waiting 
+ Container train-tickets-elasticsearch-1 Healthy 
+ Container train-tickets-fluent-bit-1 Starting 
+ Container train-tickets-fluent-bit-1 Started 
+$ sleep 45
+
+$ curl 'localhost:9200/tickets-logs-*/_count?q=order:4802' | jq .count
+2
+
+## C: the collector stops, one order comes, and the container of the app goes away
+$ docker compose stop fluent-bit
+ Container train-tickets-fluent-bit-1 Stopping 
+ Container train-tickets-fluent-bit-1 Stopped 
+$ curl -d amount=10 localhost:8000/orders/4803
+order 4803: accepted
+$ sleep 24
+
+$ docker compose rm -sf app
+ Container train-tickets-app-1 Stopping 
+ Container train-tickets-app-1 Stopped 
+Going to remove train-tickets-app-1
+ Container train-tickets-app-1 Removing 
+ Container train-tickets-app-1 Removed 
+$ docker compose start fluent-bit
+ Container train-tickets-elasticsearch-1 Waiting 
+ Container train-tickets-elasticsearch-1 Healthy 
+ Container train-tickets-fluent-bit-1 Starting 
+ Container train-tickets-fluent-bit-1 Started 
+$ sleep 5
+
+$ docker compose up -d app
+ Container train-tickets-elasticsearch-1 Running 
+ Container train-tickets-fluent-bit-1 Running 
+ Container train-tickets-app-1 Creating 
+ Container train-tickets-app-1 Created 
+ Container train-tickets-elasticsearch-1 Waiting 
+ Container train-tickets-elasticsearch-1 Healthy 
+ Container train-tickets-app-1 Starting 
+ Container train-tickets-app-1 Started 
+$ sleep 30
+
+$ curl 'localhost:9200/tickets-logs-*/_count?q=order:4803' | jq .count
+0
+$ curl 'localhost:9200/tickets-logs-*/_search?q=order:4803' | jq -c '.hits.hits[]._source'
+
+
+## D: the store stops, one order comes, and the collector starts new before the store is back
+$ docker compose stop elasticsearch
+ Container train-tickets-elasticsearch-1 Stopping 
+ Container train-tickets-elasticsearch-1 Stopped 
+$ curl -d amount=10 localhost:8000/orders/4804
+order 4804: accepted
+$ sleep 24
+
+$ docker compose restart fluent-bit
+ Container train-tickets-fluent-bit-1 Restarting 
+ Container train-tickets-fluent-bit-1 Started 
+$ docker compose start elasticsearch
+ Container train-tickets-elasticsearch-1 Starting 
+ Container train-tickets-elasticsearch-1 Started 
+$ sleep 60
+
+$ curl 'localhost:9200/tickets-logs-*/_count?q=order:4804' | jq .count
+0
+
+## E: the payment key
+$ PAYMENT_KEY=yes docker compose up -d app
+ Container train-tickets-elasticsearch-1 Running 
+ Container train-tickets-fluent-bit-1 Running 
+ Container train-tickets-app-1 Recreate 
+ Container train-tickets-app-1 Recreated 
+ Container train-tickets-elasticsearch-1 Waiting 
+ Container train-tickets-elasticsearch-1 Healthy 
+ Container train-tickets-app-1 Starting 
+ Container train-tickets-app-1 Started 
+$ sleep 3
+
+$ curl -d amount=48 localhost:8000/orders/4811
+order 4811: accepted
+$ sleep 2
+
+$ VERSION=1.6 PAYMENT_KEY=yes docker compose up -d --build app
+ Image tickets:1.6 Building 
+
+
+
+
+
+
+
+
+
+ Image tickets:1.6 Built 
+ Container train-tickets-elasticsearch-1 Running 
+ Container train-tickets-fluent-bit-1 Running 
+ Container train-tickets-app-1 Recreate 
+ Container train-tickets-app-1 Recreated 
+ Container train-tickets-elasticsearch-1 Waiting 
+ Container train-tickets-elasticsearch-1 Healthy 
+ Container train-tickets-app-1 Starting 
+ Container train-tickets-app-1 Started 
+$ sleep 25
+
+$ curl 'localhost:9200/tickets-logs-*/_search?q=order:4811&size=9&sort=@timestamp' | jq -c '.hits.hits[]._source'
+{"@timestamp":"2026-12-28T07:46:40.018Z","level":"INFO","event":"order received","message":"Order 4811 is new","order":"4811","version":"1.4","container_id":"cf4edef996bc1dcc99953c1ba485ee7f74c896d1e3a90add4e669a29c937df76","container_name":"/train-tickets-app-1","source":"stdout"}
+{"@timestamp":"2026-12-28T07:46:40.019Z","level":"INFO","event":"payment taken","message":"Payment for order 4811 is done","order":"4811","amount":48.0,"version":"1.4","container_id":"cf4edef996bc1dcc99953c1ba485ee7f74c896d1e3a90add4e669a29c937df76","container_name":"/train-tickets-app-1","source":"stdout"}
+{"@timestamp":"2026-12-28T07:46:48.099Z","level":"INFO","event":"order open","message":"Order 4811 is not complete, start again","order":"4811","version":"1.6","container_id":"6dced087dba4fff945920b74a168df5b28f8e6a7a9fa392a70522e85071b00df","container_name":"/train-tickets-app-1","source":"stdout"}
+{"@timestamp":"2026-12-28T07:46:48.099Z","level":"INFO","event":"payment known","message":"Order 4811 has its payment already","order":"4811","amount":48.0,"version":"1.6","container_id":"6dced087dba4fff945920b74a168df5b28f8e6a7a9fa392a70522e85071b00df","container_name":"/train-tickets-app-1","source":"stdout"}
+{"@timestamp":"2026-12-28T07:47:08.099Z","level":"INFO","event":"order saved","message":"Order 4811 has its ticket","order":"4811","version":"1.6","container_name":"/train-tickets-app-1","source":"stdout","container_id":"6dced087dba4fff945920b74a168df5b28f8e6a7a9fa392a70522e85071b00df"}
+$ docker compose exec app cat /data/payments.txt
+order 4710: 48.00 euros
+order 4711: 48.00 euros
+order 4712: 31.50 euros
+order 4713: 96.00 euros
+order 4711: 48.00 euros
+order 4712: 31.50 euros
+order 4713: 96.00 euros
+order 4714: 22.00 euros
+order 4801: 10.00 euros
+order 4802: 10.00 euros
+order 4803: 10.00 euros
+order 4804: 10.00 euros
+order 4811: 48.00 euros key=4811

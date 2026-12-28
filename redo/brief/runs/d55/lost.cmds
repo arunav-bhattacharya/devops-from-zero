@@ -1,0 +1,42 @@
+## A: the store stops, one order comes, the store starts again
+docker compose stop elasticsearch
+curl -d amount=10 localhost:8000/orders/4801
+sleep 8
+docker compose start elasticsearch
+sleep 60
+curl 'localhost:9200/tickets-logs-*/_count?q=order:4801' | jq .count
+## B: the collector stops, one order comes, the collector starts again
+docker compose stop fluent-bit
+curl -d amount=10 localhost:8000/orders/4802
+sleep 8
+docker compose start fluent-bit
+sleep 45
+curl 'localhost:9200/tickets-logs-*/_count?q=order:4802' | jq .count
+## C: the collector stops, one order comes, and the container of the app goes away
+docker compose stop fluent-bit
+curl -d amount=10 localhost:8000/orders/4803
+sleep 24
+docker compose rm -sf app
+docker compose start fluent-bit
+sleep 5
+docker compose up -d app
+sleep 30
+curl 'localhost:9200/tickets-logs-*/_count?q=order:4803' | jq .count
+curl 'localhost:9200/tickets-logs-*/_search?q=order:4803' | jq -c '.hits.hits[]._source'
+## D: the store stops, one order comes, and the collector starts new before the store is back
+docker compose stop elasticsearch
+curl -d amount=10 localhost:8000/orders/4804
+sleep 24
+docker compose restart fluent-bit
+docker compose start elasticsearch
+sleep 60
+curl 'localhost:9200/tickets-logs-*/_count?q=order:4804' | jq .count
+## E: the payment key
+PAYMENT_KEY=yes docker compose up -d app
+sleep 3
+curl -d amount=48 localhost:8000/orders/4811
+sleep 2
+VERSION=1.6 PAYMENT_KEY=yes docker compose up -d --build app
+sleep 25
+curl 'localhost:9200/tickets-logs-*/_search?q=order:4811&size=9&sort=@timestamp' | jq -c '.hits.hits[]._source'
+docker compose exec app cat /data/payments.txt

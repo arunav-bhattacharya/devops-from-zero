@@ -1,0 +1,63 @@
+# Train Tickets with one store for all logs.
+# FOR PRACTICE ONLY: the store has no password. Each program that can
+# reach port 9200 can read and delete each log. The ports are open only
+# for your own computer (127.0.0.1).
+name: train-tickets
+
+services:
+  app:
+    image: tickets:${VERSION:-1.4}
+    build: .
+    environment:
+      VERSION: ${VERSION:-1.4}
+      PAYMENT_KEY: ${PAYMENT_KEY:-no}
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: ["orders:/data"]
+    logging:
+      driver: fluentd                       # Docker sends each line on
+      options:
+        fluentd-address: 127.0.0.1:24224    # to Fluent Bit
+        fluentd-async: "true"               # the app can start first
+        fluentd-request-ack: "true"         # Docker waits for a "yes"
+        fluentd-sub-second-precision: "true"
+        tag: tickets.app
+    depends_on: [fluent-bit]
+
+  fluent-bit:
+    image: fluent/fluent-bit:5.1.5
+    command: ["-c", "/fluent-bit/etc/fluent-bit.yaml"]
+    volumes: ["./fluent-bit.yaml:/fluent-bit/etc/fluent-bit.yaml:ro"]
+    ports: ["127.0.0.1:24224:24224"]
+    depends_on:
+      elasticsearch: {condition: service_healthy}
+
+  elasticsearch:
+    image: elasticsearch:9.5.5
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"       # no password: practice only
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+      # A full laptop must not stop the practice. Never do this at work.
+      cluster.routing.allocation.disk.threshold_enabled: "false"
+    ports: ["127.0.0.1:9200:9200"]
+    volumes: ["store:/usr/share/elasticsearch/data"]
+    mem_limit: 1200m
+    healthcheck:
+      test: curl -sf localhost:9200/_cluster/health
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  kibana:
+    image: kibana:9.5.5                     # the same version as the store
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+      TELEMETRY_OPTIN: "false"
+    ports: ["127.0.0.1:5601:5601"]
+    mem_limit: 1200m
+    depends_on:
+      elasticsearch: {condition: service_healthy}
+
+volumes:
+  orders:
+  store:

@@ -1,0 +1,1682 @@
+{
+ "id": "d55",
+ "format": 2,
+ "title": "All logs in one place",
+ "minutes": 85,
+ "film": "d55-concept",
+ "terminal": {
+  "dir": "train-tickets",
+  "branch": ""
+ },
+ "lead": "Carl bought one train ticket and paid for it two times. The container that took the first payment is deleted, and its log is deleted with it. So nobody knows the reason, and it can happen again.",
+ "goal": "By the end, you can send the log of a container to one store. You can also find one order in Kibana, and count the orders with two payments.",
+ "before": [
+  {
+   "id": "d04",
+   "idea": "A log has one line for each event, and `grep` finds the lines with a word."
+  },
+  {
+   "id": "d15",
+   "idea": "JSON is a form of text for data, where each value has a name. `jq` reads it."
+  },
+  {
+   "id": "d21",
+   "idea": "One file, `compose.yaml`, starts some containers together, and each one finds the others by name."
+  }
+ ],
+ "warmup": {
+  "q": "A new version of the shop started one minute ago. Now you need a line that the old container wrote. You run `docker compose logs app`. What do you see?",
+  "options": [
+   "The lines of the old and of the new container",
+   "Only the lines of the old container",
+   "Only the lines of the new container",
+   "An error, because the old container is away"
+  ],
+  "answer": 2,
+  "why": "`docker compose up` deletes the old container and makes a new one, and the log belongs to the container. There is no error. This is the trap: the log looks complete. The part \"When a log goes away\" shows it."
+ },
+ "sections": [
+  {
+   "h": "When a log goes away",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "3.96",
+   "body": "A container writes its lines to standard output, and Docker takes them. The logging driver decides where they go. The normal driver writes a file that belongs to the container, so `docker rm` deletes it.\n\n| You do this | `docker logs` after it |\n|---|---|\n| `docker stop`, or the program crashes | The lines are there |\n| `docker restart` | The lines are there, and new ones follow |\n| `docker rm` | `No such container` |\n| `docker compose up` with a new image | Only the lines of the new container |\n| `docker compose down` | No container, no lines |\n\nKubernetes has the same limit at a different place. We ran the shop in a small cluster. When the program in a Pod stopped, `--previous` showed the log of the container before:\n\n```text\n$ kubectl logs deploy/tickets --previous\n{\"level\": \"INFO\", \"event\": \"app started\", ...}\n```\n\nThen we gave the Deployment a new image. It made a new Pod, and the old Pod was gone:\n\n```text\n$ kubectl logs tickets-b5cd6fc5b-n56l9\nerror: error from server (NotFound): pods \"tickets-b5cd6fc5b-n56l9\"\nnot found in namespace \"default\"\n```\n\nOne more trap: the normal driver of Docker, `json-file`, has no limit for the size. A container that runs for a year can fill the disk. The driver `local` deletes its oldest lines, and the documentation of Docker recommends it.",
+   "try": {
+    "title": "Lose a log",
+    "minutes": 4,
+    "steps": [
+     "Open the folder `labs/train-tickets`. Run the first three commands of the box: build, start, buy a ticket.",
+     "Read the log. Then stop the container, and read the log again.",
+     "Delete the container, and ask one more time."
+    ],
+    "expect": "The first two times, you see three lines: `app started`, `order received` and `payment taken`. The last answer is `No such container: tickets-old`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker build -q -t tickets:1.4 .\ndocker run -d --name tickets-old \\\n    -p 8000:8000 tickets:1.4\ncurl -d amount=48 localhost:8000/orders/4709\ndocker logs tickets-old\ndocker stop tickets-old\ndocker logs tickets-old\ndocker rm tickets-old\ndocker logs tickets-old"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the files, a table and exceptions.",
+   "q": "How long does the log of a container live?",
+   "next": "Which form must a line have, so that a program can find it later?",
+   "refs": [
+    {
+     "title": "Docker: logging drivers and their settings",
+     "url": "https://docs.docker.com/engine/logging/configure/",
+     "kind": "docs"
+    },
+    {
+     "title": "Kubernetes: logging architecture",
+     "url": "https://kubernetes.io/docs/concepts/cluster-administration/logging/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A line that a program can read",
+   "steps": [
+    5,
+    8
+   ],
+   "still": "7.96",
+   "body": "Write one event as one JSON object on one line. The shop does it with this function:\n\n```python app.py:3\ndef log(event, message, **fields):\n    line = {\"level\": \"INFO\", \"event\": event, \"message\": message, **fields}\n    print(json.dumps({**line, \"version\": VERSION}), flush=True)\n```\n\n`json.dumps` makes the text. `flush=True` is important: without it, Python can keep the lines in memory when no terminal is there. When the container stops, these lines are lost before Docker gets them. The lesson [A script that tells the truth](#d15) explains JSON and standard output.\n\nUse the same names in all your programs:\n\n| Field | Example | Its use |\n|---|---|---|\n| `level` | `INFO`, `ERROR` | Find the failures first |\n| `event` | `payment taken` | Count one kind of event |\n| `order` | `\"4711\"` | Find the full story of one order |\n| `version` | `1.4` | Compare before and after a new version |\n| `message` | a sentence | For the person who reads it |\n\nWrite the order number in quotes, as text. It is a name, and nobody adds two order numbers.\n\nThese values never go into a line. The list comes from the OWASP Logging Cheat Sheet:\n\n- passwords, keys, access tokens and the ID of a session\n- card numbers and bank accounts\n- names, addresses and other data of a person\n- the address of a database with its password in it\n\nThe lesson [Search in log files](#d04) shows how you read a log that is not JSON.",
+   "try": {
+    "title": "Ask one line for its fields",
+    "minutes": 3,
+    "steps": [
+     "Run the first two commands of the box. They start the shop again and buy a ticket.",
+     "Run the command with `jq`. It takes three fields out of each line: the event, the order and the version.",
+     "Run the command with `grep`. It finds the same line, but it gives you the full text.",
+     "Run the last command. It removes the container."
+    ],
+    "expect": "`jq` prints short lines such as `payment taken - 4709 - 1.4`. `grep` prints the full line, and you must look for the values yourself.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker run -d --name tickets-old \\\n    -p 8000:8000 tickets:1.4\nsleep 2; curl -d amount=48 localhost:8000/orders/4709\ndocker logs tickets-old | jq -r '[.event, .order, .version] | join(\" - \")'\ndocker logs tickets-old | grep 'payment taken'\ndocker rm -f tickets-old"
+    }
+   },
+   "no_figure": "The fields have the same properties, so a table says it.",
+   "q": "Which form must a line have, so that a program can find it later?",
+   "next": "How does the line come from the container into the store?",
+   "refs": [
+    {
+     "title": "OWASP: Logging Cheat Sheet, data to exclude",
+     "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Collect and store",
+   "steps": [
+    9,
+    13
+   ],
+   "still": "13.96",
+   "body": "The way has two files. The first one, `compose.yaml`, tells Docker where the lines of the shop go:\n\n```yaml compose.yaml:12\n  app:\n    image: tickets:${VERSION:-1.4}\n    build: .\n    environment:\n      VERSION: ${VERSION:-1.4}\n      PAYMENT_KEY: ${PAYMENT_KEY:-no}\n    ports: [\"127.0.0.1:8000:8000\"]\n    volumes: [\"orders:/data\"]\n    logging:\n      driver: fluentd                       # Docker sends each line on\n      options:\n        fluentd-address: 127.0.0.1:24224    # to Fluent Bit\n        fluentd-async: \"true\"               # the app can start first\n        fluentd-request-ack: \"true\"         # Docker waits for a \"yes\"\n        fluentd-sub-second-precision: \"true\"\n        tag: tickets.app\n    depends_on: [fluent-bit]\n```\n\n- The driver `fluentd` speaks a protocol that Fluent Bit knows. Docker opens the connection, not the container. So the address is a port of your computer, and not the name `fluent-bit`.\n- `fluentd-async: \"true\"` lets the shop start when Fluent Bit is not there. Without it, the documentation says, the container stops at once.\n- `fluentd-request-ack: \"true\"` lets Docker wait for an answer from Fluent Bit. Without an answer, it sends the line again.\n- `docker logs` also works with this driver, because Docker keeps a small copy for it.\n\nThe second file has the way through Fluent Bit:\n\n```yaml fluent-bit.yaml:18\nservice:\n  flush: 1                     # send the lines on each second\n\nparsers:\n  - name: json_line\n    format: json\n\npipeline:\n  inputs:\n    - name: forward            # Docker gives the lines to this port\n      listen: 0.0.0.0\n      port: 24224\n\n  filters:\n    - name: parser             # makes fields from the JSON in \"log\"\n      match: 'tickets.*'\n      key_name: log\n      parser: json_line\n      reserve_data: on         # keep the number of the container too\n\n  outputs:\n    - name: es\n      match: 'tickets.*'\n      host: elasticsearch\n      port: 9200\n      logstash_format: on      # one index for each day\n      logstash_prefix: tickets-logs\n      suppress_type_name: on   # Elasticsearch 8 and newer need this\n      trace_error: on          # say why the store refuses a line\n      retry_limit: 10\n```\n\nDocker sends each line in a field with the name `log`. The filter `parser` reads the JSON in it and makes fields. With `reserve_data: on`, the fields of Docker stay too: `container_id`, `container_name` and `source`.\n\nIn our test, the memory was this:\n\n| Container | Memory |\n|---|---|\n| Elasticsearch | about 1,000 MB, with a heap of 512 MB |\n| Kibana | about 1,000 MB |\n| The shop | 15 MB |\n| Fluent Bit | 7 MB |\n\nThis store has no password, and it is only for practice. The ports are open only for your own computer, because each one begins with `127.0.0.1`.",
+   "try": {
+    "title": "Start the store and send one line",
+    "minutes": 10,
+    "steps": [
+     "Look at the free memory of Docker. The four containers need about 2 GB, and the images need about 3 GB of disk.",
+     "Run the first command. The first time, it downloads the images. Then it waits until Elasticsearch is healthy.",
+     "Run the next two commands: the list of the containers, and one ticket.",
+     "Wait 25 seconds, because the shop needs 20 seconds to make a ticket. Then run the last two commands. They show the index of today, and the first document."
+    ],
+    "expect": "Four containers are up. The index has the name `tickets-logs-` and the date of today in world time. The document has the event `order received` and a long `container_id`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker compose up -d --build\ndocker compose ps --format 'table {{.Service}}\\t{{.Status}}'\ncurl -d amount=48 localhost:8000/orders/4710\nsleep 25\ncurl 'localhost:9200/_cat/indices/tickets-logs-*?h=index,docs.count'\ncurl 'localhost:9200/tickets-logs-*/_search?q=order:4710' \\\n    | jq '.hits.hits[0]._source'"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the files, a table and exceptions.",
+   "q": "How does the line come from the container into the store?",
+   "next": "The line is in the store. Why does a search not find it?",
+   "refs": [
+    {
+     "title": "Docker: the fluentd logging driver",
+     "url": "https://docs.docker.com/engine/logging/drivers/fluentd/",
+     "kind": "docs"
+    },
+    {
+     "title": "Fluent Bit: the output for Elasticsearch",
+     "url": "https://docs.fluentbit.io/manual/pipeline/outputs/elasticsearch",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Why a search finds nothing",
+   "steps": [
+    14,
+    15
+   ],
+   "still": "14.96",
+   "body": "When a search finds nothing, look at the tokens first. The page `_analyze` shows how Elasticsearch cuts a text:\n\n```text\n$ curl -H 'Content-Type: application/json' localhost:9200/_analyze \\\n    -d '{\"text\": \"Payment for order 4710 is done\"}' \\\n    | jq -r '.tokens[].token'\npayment\nfor\norder\n4710\nis\ndone\n```\n\nA text field compares tokens, and a keyword field compares the full value. We searched with one paid order in the store:\n\n| The search | Lines | Why |\n|---|---|---|\n| `message:payments` | 0 | No token has the s |\n| `message:payment` | 1 | This token is there |\n| `event:payment` | 1 | `event` is text, with the tokens `payment` and `taken` |\n| `event.keyword:payment` | 0 | The keyword is `payment taken` |\n| `event.keyword:\"payment taken\"` | 1 | The full value |\n\nWho decides the type of a field? The first line that has it. From the JSON, Elasticsearch made `amount` a number, and each text got two forms: the text, and a keyword with `.keyword` at the end. This list of fields and types is the mapping.\n\nThe type of a field does not change later in the same index. If the first line has `\"amount\": \"48\"` in quotes, the amounts of this day are text, and you cannot add them. So write each value in the same form from the first line on. You can also give the types yourself. The lesson [Collect the logs of a whole cluster](#d56) does this.",
+   "try": {
+    "title": "Guess the number, then search",
+    "minutes": 4,
+    "steps": [
+     "Before each command, guess its number: 0 or 1.",
+     "Run the four searches of the box.",
+     "Run the last command. It shows the tokens of `payment taken`."
+    ],
+    "expect": "0, 1, 1 and 0. The tokens are `payment` and `taken`, so the event as text has the word, and the keyword does not.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "curl 'localhost:9200/tickets-logs-*/_count?q=message:payments' | jq .count\ncurl 'localhost:9200/tickets-logs-*/_count?q=message:payment' | jq .count\ncurl 'localhost:9200/tickets-logs-*/_count?q=event:payment' | jq .count\ncurl 'localhost:9200/tickets-logs-*/_count?q=event.keyword:payment' | jq .count\ncurl -H 'Content-Type: application/json' localhost:9200/_analyze \\\n    -d '{\"text\": \"payment taken\"}' | jq -r '.tokens[].token'"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the files, a table and exceptions.",
+   "q": "The line is in the store. Why does a search not find it?",
+   "next": "Which lines tell the reason for the double payment?",
+   "refs": [
+    {
+     "title": "Elastic: how the types of new fields are chosen",
+     "url": "https://www.elastic.co/docs/manage-data/data-store/mapping/dynamic-field-mapping",
+     "kind": "docs"
+    },
+    {
+     "title": "Elastic: the keyword type",
+     "url": "https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Find the double payment",
+   "steps": [
+    16,
+    19
+   ],
+   "still": "18.96",
+   "body": "Ask Kibana with KQL. A question has a field, a colon and a value:\n\n| KQL | It finds |\n|---|---|\n| `order: \"4711\"` | All lines of one order |\n| `order: \"4711\" and event: \"payment taken\"` | Only its payments |\n| `amount >= 40` | Payments of 40 euros or more |\n| `not event: \"order saved\"` | All other lines |\n| `version: \"1.4\" or version: \"1.5\"` | The lines of two versions |\n\nThe first question gives the story of the order. These are the five lines of our run, the oldest first:\n\n| Time | Version | Event |\n|---|---|---|\n| 07:36:26.375 | 1.4 | order received |\n| 07:36:26.376 | 1.4 | payment taken |\n| 07:36:30.541 | 1.5 | order open |\n| 07:36:30.543 | 1.5 | payment taken |\n| 07:36:50.549 | 1.5 | order saved |\n\nVersion 1.4 has no line `order saved`. A line that is missing is also an answer, but only when you know which lines a good order has. So write one line for the start and one line for the end of each work.\n\nThe time in the store is world time, UTC. Kibana shows it in the time of your computer, so your hours are different from the hours in the terminal.\n\nLook at these things before you believe an empty page:\n\n- The last seconds. A new line needs some seconds before a search finds it.\n- The time at the top right. It begins with \"Last 15 minutes\".\n- The data view at the left. It must be `tickets-logs-*`.",
+   "try": {
+    "title": "Play the double payment",
+    "minutes": 8,
+    "steps": [
+     "Run the first four commands of the box together, in less than 20 seconds. They buy three tickets and start version 1.5.",
+     "Wait for the `sleep`. Then read the log of Docker: it begins with version 1.5.",
+     "Open `http://localhost:5601/app/discover`. Click the name of the data view at the left, then \"Create a data view\". Write `tickets-logs-*` as the index pattern, and save it.",
+     "Write `order: \"4711\" and event: \"payment taken\"` into the search field, and press Enter.",
+     "At the left, add the fields `event`, `order` and `version` to the table with the plus sign. Then ask only for `order: \"4711\"`."
+    ],
+    "expect": "The first question gives two lines, one from version 1.4 and one from version 1.5. The second question gives five lines, and version 1.4 has no `order saved`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "curl -d amount=48 localhost:8000/orders/4711\ncurl -d amount=31.50 localhost:8000/orders/4712\ncurl -d amount=96 localhost:8000/orders/4713\nVERSION=1.5 docker compose up -d --build app\nsleep 25\ndocker compose logs app"
+    }
+   },
+   "no_figure": "Five lines with a time, a version and an event are a table.",
+   "q": "Which lines tell the reason for the double payment?",
+   "next": "Carl wrote to the shop. Which customers did not see it?",
+   "refs": [
+    {
+     "title": "Elastic: KQL",
+     "url": "https://www.elastic.co/docs/explore-analyze/query-filter/languages/kql",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Who else paid two times?",
+   "steps": [
+    20,
+    21
+   ],
+   "still": "20.96",
+   "body": "KQL finds lines. When you want to count or group them, use ES|QL. In Discover, the button \"Query in ES|QL\" opens it:\n\n```text\nFROM tickets-logs-*\n| WHERE event == \"payment taken\"\n| STATS payments = COUNT(*) BY order\n| WHERE payments > 1\n| SORT order\n```\n\nThe time at the top also counts here: with \"Last 15 minutes\", Kibana counts only these minutes. Set it to \"Today\" for the full day.\n\nEach line takes the rows of the line before it, as a pipe in the shell does. The sign `==` compares the full value, so it uses the keyword.\n\nThe same question also works with curl. The file `double-payments.json` has it in one line:\n\n```text\n$ curl -H 'Content-Type: application/json' \\\n    'localhost:9200/_query?format=txt' -d @double-payments.json\n   payments    |     order\n---------------+---------------\n2              |4711\n2              |4712\n2              |4713\n```\n\nNow you know which orders to look at. But be careful with the money. Two lines in a log are a strong sign, and the list of the payment service is the proof. In the lab, this list is a file:\n\n```text\n$ docker compose exec app cat /data/payments.txt\norder 4710: 48.00 euros\norder 4711: 48.00 euros\norder 4712: 31.50 euros\norder 4713: 96.00 euros\norder 4711: 48.00 euros\norder 4712: 31.50 euros\norder 4713: 96.00 euros\n```",
+   "try": {
+    "title": "Find all orders with two payments",
+    "minutes": 4,
+    "steps": [
+     "Run the first command of the box. It asks for each order with more than one payment.",
+     "Run the second command. It shows the list of the payment service.",
+     "In Discover, click \"Query in ES|QL\". Write the five lines of this part, and click \"Search\"."
+    ],
+    "expect": "The three orders 4711, 4712 and 4713 have two payments, and the list of the payment service has each of them two times.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "curl -H 'Content-Type: application/json' \\\n    'localhost:9200/_query?format=txt' -d @double-payments.json\ndocker compose exec app cat /data/payments.txt"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the files, a table and exceptions.",
+   "q": "Which customers paid two times and did not see it?",
+   "next": "Do you always need such a store, and can you trust it?",
+   "refs": [
+    {
+     "title": "Elastic: ES|QL in Kibana",
+     "url": "https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When you need it",
+   "steps": [
+    22,
+    24
+   ],
+   "still": "23.96",
+   "body": "Take the smallest thing that keeps your lines when a container goes:\n\n| Your case | Use |\n|---|---|\n| One server, few new versions | The driver `journald`: the journal of the server keeps the lines |\n| Many containers, and you know the service and the time | Loki, as in [Logs beside the graphs with Loki](#d54) |\n| Many containers, and you search for words and numbers in all lines | Elasticsearch, or its relative OpenSearch |\n| No team that can run a store | The log service of your cloud |\n\nA store does not catch each line. Until a line is on the disk of Elasticsearch, it is only in the memory of a program. We stopped one part at a time and bought one ticket. Each order writes three lines:\n\n| What stopped | Lines in the store |\n|---|---|\n| Elasticsearch, and it came back | 3, but some came a minute later |\n| Fluent Bit, and it came back after 8 seconds | 3 |\n| The same, without `fluentd-request-ack` | 2: the first line was lost |\n| Fluent Bit, and then we removed the shop | 0 |\n| Elasticsearch, and then Fluent Bit started again | 0 |\n\nSo the way of the logs also needs a check. Ask the store each day for a line that must be there. And keep the money in a database: a log helps you to find a fault, but it is not your list of payments.",
+   "figure": {
+    "title": "A line is safe only on the disk of the store",
+    "lead": "One line on its way from the shop to the disk of the store, and what makes it go away at each place.",
+    "svg": "<svg viewBox=\"0 0 700 214\" role=\"img\" aria-label=\"One line goes through four places. The shop: a line that it did not write is lost. Docker: it holds lines in memory, and they are lost when the container goes away. Fluent Bit: it holds lines in memory, and they are lost when it starts again. Elasticsearch: the line is on the disk and stays.\"><text class=\"cap sm mute\" x=\"8\" y=\"14\">The way of the line</text><rect class=\"card sky\" x=\"6\" y=\"24\" width=\"154\" height=\"58\" rx=\"6\"/><text class=\"lbl\" x=\"83\" y=\"51\" text-anchor=\"middle\">Shop</text><text class=\"cap sm\" x=\"83\" y=\"67\" text-anchor=\"middle\">writes the line</text><line class=\"ln\" x1=\"164\" y1=\"53\" x2=\"180\" y2=\"53\"/><path class=\"ah\" d=\"M180 53L172.0 49.4L172.0 56.6Z\"/><line class=\"ln-b\" x1=\"83\" y1=\"88\" x2=\"83\" y2=\"128\"/><path class=\"ah\" d=\"M83 128L86.6 120.0L79.4 120.0Z\"/><rect class=\"card peach\" x=\"6\" y=\"134\" width=\"154\" height=\"56\" rx=\"6\"/><text class=\"cap sm\" x=\"83\" y=\"157\" text-anchor=\"middle\">the program</text><text class=\"cap sm\" x=\"83\" y=\"176\" text-anchor=\"middle\">stops first</text><rect class=\"card stone\" x=\"184\" y=\"24\" width=\"154\" height=\"58\" rx=\"6\"/><text class=\"lbl\" x=\"261\" y=\"51\" text-anchor=\"middle\">Docker</text><text class=\"cap sm\" x=\"261\" y=\"67\" text-anchor=\"middle\">has it in memory</text><line class=\"ln\" x1=\"342\" y1=\"53\" x2=\"358\" y2=\"53\"/><path class=\"ah\" d=\"M358 53L350.0 49.4L350.0 56.6Z\"/><line class=\"ln-b\" x1=\"261\" y1=\"88\" x2=\"261\" y2=\"128\"/><path class=\"ah\" d=\"M261 128L264.6 120.0L257.4 120.0Z\"/><rect class=\"card peach\" x=\"184\" y=\"134\" width=\"154\" height=\"56\" rx=\"6\"/><text class=\"cap sm\" x=\"261\" y=\"157\" text-anchor=\"middle\">the container</text><text class=\"cap sm\" x=\"261\" y=\"176\" text-anchor=\"middle\">goes away</text><rect class=\"card mint\" x=\"362\" y=\"24\" width=\"154\" height=\"58\" rx=\"6\"/><text class=\"lbl\" x=\"439\" y=\"51\" text-anchor=\"middle\">Fluent Bit</text><text class=\"cap sm\" x=\"439\" y=\"67\" text-anchor=\"middle\">has it in memory</text><line class=\"ln\" x1=\"520\" y1=\"53\" x2=\"536\" y2=\"53\"/><path class=\"ah\" d=\"M536 53L528.0 49.4L528.0 56.6Z\"/><line class=\"ln-b\" x1=\"439\" y1=\"88\" x2=\"439\" y2=\"128\"/><path class=\"ah\" d=\"M439 128L442.6 120.0L435.4 120.0Z\"/><rect class=\"card peach\" x=\"362\" y=\"134\" width=\"154\" height=\"56\" rx=\"6\"/><text class=\"cap sm\" x=\"439\" y=\"157\" text-anchor=\"middle\">Fluent Bit</text><text class=\"cap sm\" x=\"439\" y=\"176\" text-anchor=\"middle\">starts again</text><rect class=\"card acc\" x=\"540\" y=\"24\" width=\"154\" height=\"58\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"617\" y=\"51\" text-anchor=\"middle\">Elasticsearch</text><text class=\"cap sm on-acc\" x=\"617\" y=\"67\" text-anchor=\"middle\">has it on its disk</text><line class=\"ln-b\" x1=\"617\" y1=\"88\" x2=\"617\" y2=\"128\"/><path class=\"ah\" d=\"M617 128L620.6 120.0L613.4 120.0Z\"/><rect class=\"card peach\" x=\"540\" y=\"134\" width=\"154\" height=\"56\" rx=\"6\"/><text class=\"cap sm\" x=\"617\" y=\"157\" text-anchor=\"middle\">somebody</text><text class=\"cap sm\" x=\"617\" y=\"176\" text-anchor=\"middle\">deletes the index</text><text class=\"cap sm mute\" x=\"8\" y=\"110\">Lost when</text></svg>",
+    "phone": "<svg viewBox=\"0 0 340 356\" role=\"img\" aria-label=\"One line goes through four places. The shop: a line that it did not write is lost. Docker: it holds lines in memory, and they are lost when the container goes away. Fluent Bit: it holds lines in memory, and they are lost when it starts again. Elasticsearch: the line is on the disk and stays.\"><text class=\"cap sm mute\" x=\"8\" y=\"12\">The way of the line</text><text class=\"cap sm mute\" x=\"212\" y=\"12\">Lost when</text><rect class=\"card sky\" x=\"6\" y=\"20\" width=\"158\" height=\"58\" rx=\"6\"/><text class=\"lbl\" x=\"85\" y=\"47\" text-anchor=\"middle\">Shop</text><text class=\"cap sm\" x=\"85\" y=\"63\" text-anchor=\"middle\">writes the line</text><line class=\"ln-b\" x1=\"169\" y1=\"49\" x2=\"194\" y2=\"49\"/><path class=\"ah\" d=\"M194 49L186.0 45.4L186.0 52.6Z\"/><rect class=\"card peach\" x=\"200\" y=\"20\" width=\"134\" height=\"58\" rx=\"6\"/><text class=\"cap sm\" x=\"267\" y=\"45\" text-anchor=\"middle\">the program</text><text class=\"cap sm\" x=\"267\" y=\"64\" text-anchor=\"middle\">stops first</text><line class=\"ln\" x1=\"85\" y1=\"83\" x2=\"85\" y2=\"99\"/><path class=\"ah\" d=\"M85 99L88.6 91.0L81.4 91.0Z\"/><rect class=\"card stone\" x=\"6\" y=\"104\" width=\"158\" height=\"58\" rx=\"6\"/><text class=\"lbl\" x=\"85\" y=\"131\" text-anchor=\"middle\">Docker</text><text class=\"cap sm\" x=\"85\" y=\"147\" text-anchor=\"middle\">has it in memory</text><line class=\"ln-b\" x1=\"169\" y1=\"133\" x2=\"194\" y2=\"133\"/><path class=\"ah\" d=\"M194 133L186.0 129.4L186.0 136.6Z\"/><rect class=\"card peach\" x=\"200\" y=\"104\" width=\"134\" height=\"58\" rx=\"6\"/><text class=\"cap sm\" x=\"267\" y=\"129\" text-anchor=\"middle\">the container</text><text class=\"cap sm\" x=\"267\" y=\"148\" text-anchor=\"middle\">goes away</text><line class=\"ln\" x1=\"85\" y1=\"167\" x2=\"85\" y2=\"183\"/><path class=\"ah\" d=\"M85 183L88.6 175.0L81.4 175.0Z\"/><rect class=\"card mint\" x=\"6\" y=\"188\" width=\"158\" height=\"58\" rx=\"6\"/><text class=\"lbl\" x=\"85\" y=\"215\" text-anchor=\"middle\">Fluent Bit</text><text class=\"cap sm\" x=\"85\" y=\"231\" text-anchor=\"middle\">has it in memory</text><line class=\"ln-b\" x1=\"169\" y1=\"217\" x2=\"194\" y2=\"217\"/><path class=\"ah\" d=\"M194 217L186.0 213.4L186.0 220.6Z\"/><rect class=\"card peach\" x=\"200\" y=\"188\" width=\"134\" height=\"58\" rx=\"6\"/><text class=\"cap sm\" x=\"267\" y=\"213\" text-anchor=\"middle\">Fluent Bit</text><text class=\"cap sm\" x=\"267\" y=\"232\" text-anchor=\"middle\">starts again</text><line class=\"ln\" x1=\"85\" y1=\"251\" x2=\"85\" y2=\"267\"/><path class=\"ah\" d=\"M85 267L88.6 259.0L81.4 259.0Z\"/><rect class=\"card acc\" x=\"6\" y=\"272\" width=\"158\" height=\"58\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"85\" y=\"299\" text-anchor=\"middle\">Elasticsearch</text><text class=\"cap sm on-acc\" x=\"85\" y=\"315\" text-anchor=\"middle\">has it on its disk</text><line class=\"ln-b\" x1=\"169\" y1=\"301\" x2=\"194\" y2=\"301\"/><path class=\"ah\" d=\"M194 301L186.0 297.4L186.0 304.6Z\"/><rect class=\"card peach\" x=\"200\" y=\"272\" width=\"134\" height=\"58\" rx=\"6\"/><text class=\"cap sm\" x=\"267\" y=\"297\" text-anchor=\"middle\">somebody</text><text class=\"cap sm\" x=\"267\" y=\"316\" text-anchor=\"middle\">deletes the index</text></svg>",
+    "caption": "We tried the cases of Docker and of Fluent Bit in the lab, and the lines were lost. Fluent Bit can also write its lines to a disk."
+   },
+   "try": {
+    "title": "Lose a line again, with the store",
+    "minutes": 4,
+    "steps": [
+     "Run the first two commands of the box. They stop Fluent Bit and buy a ticket.",
+     "Wait until the order is complete. Then remove the container of the shop, and start all parts again.",
+     "Wait some seconds, and count the lines of this order.",
+     "Run the last command when you do not need the lab any more. The option `-v` deletes the stored logs too."
+    ],
+    "expect": "The count is 0. The three lines were in the memory of Docker, and they went away with the container.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker compose stop fluent-bit\ncurl -d amount=48 localhost:8000/orders/4720\nsleep 24\ndocker compose rm -sf app\ndocker compose up -d\nsleep 20\ncurl 'localhost:9200/tickets-logs-*/_count?q=order:4720' | jq .count\ndocker compose down -v"
+    }
+   },
+   "q": "Do you always need such a store, and can you trust it?",
+   "next": "This lab has one computer. A cluster has many, and the disk of the store gets full. The lesson [Collect the logs of a whole cluster](#d56) goes on there.",
+   "refs": [
+    {
+     "title": "Docker: the journald logging driver",
+     "url": "https://docs.docker.com/engine/logging/drivers/journald/",
+     "kind": "docs"
+    },
+    {
+     "title": "Fluent Bit: lines in memory and on the disk",
+     "url": "https://docs.fluentbit.io/manual/administration/buffering-and-storage",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 2,
+ "analogy": "The film compares the container with a ship. Its radio operator, Fluent Bit, sends each new line of the log book to an archive in the harbour. This picture stops at one place: a ship sinks by accident, and you delete a container on purpose, with each new version. So you lose logs on normal days, not only on bad ones.",
+ "in_your_world": "Search for the word \"logging\" in the `compose.yaml` of your team. If it is not there, the lines stay in the container. On Kubernetes, look for a DaemonSet with a name such as fluent-bit, alloy or filebeat. In a code review, look at each new log line: does it have the order number, and does it have data of a person?",
+ "mistake": "The usual mistake is to test the way of the logs only on the day of the setup. Then a password changes or a disk gets full, and the store gets no line for weeks. No program stops, so nobody sees it. Make an alarm for \"no new line in the last ten minutes\".",
+ "compare": {
+  "title": "Three places for a log line",
+  "head": [
+   "Question",
+   "In the container",
+   "Journal of the server",
+   "Elasticsearch"
+  ],
+  "rows": [
+   [
+    "After a new version?",
+    "The lines are gone",
+    "The lines are there",
+    "The lines are there"
+   ],
+   [
+    "When the server is gone?",
+    "Gone",
+    "Gone",
+    "There"
+   ],
+   [
+    "Search in all containers?",
+    "One after the other",
+    "All of one server",
+    "All"
+   ],
+   [
+    "What does it cost?",
+    "Nothing",
+    "Some disk space",
+    "About 2 GB of memory in our lab, and work"
+   ]
+  ],
+  "note": "The journal is a good first step. Take a store when you have more servers, or when people who have no access to the server need the logs."
+ },
+ "worked": {
+  "title": "Be the store for one minute",
+  "steps": [
+   {
+    "say": "A line comes in. It is the payment of order 4711. You give it the number 2, because the line \"order received\" has the number 1.",
+    "code": "{\"event\": \"payment taken\", \"order\": \"4711\", \"amount\": 48.0}",
+    "lang": "json"
+   },
+   {
+    "say": "You cut the event into tokens, `payment` and `taken`. In your list, you write the number 2 behind each of them."
+   },
+   {
+    "say": "You also store the event in one piece, as a keyword: `payment taken`. Behind it, you write the number 2 as well."
+   },
+   {
+    "say": "The next lines come: 3 is \"order open\", 4 is \"payment taken\", 5 is \"order saved\". Your list grows.",
+    "code": "payment        -> 2, 4\ntaken          -> 2, 4\norder          -> 1, 3, 5\npayment taken  -> 2, 4   (keyword)",
+    "lang": "text"
+   },
+   {
+    "say": "Max asks for `event: \"payment taken\"`. You do not read five lines. You look at your list and give him the lines 2 and 4."
+   },
+   {
+    "say": "Max asks for `payments`. Your list has no such token, so you say zero. You do not say \"did you mean payment?\"."
+   }
+  ]
+ },
+ "lab": {
+  "title": "Stop the second payment, and prove it with the log",
+  "minutes": 20,
+  "files": [
+   "labs/train-tickets/app.py",
+   "labs/train-tickets/compose.yaml",
+   "labs/train-tickets/double-payments.json"
+  ],
+  "run": "PAYMENT_KEY=yes docker compose up -d --build",
+  "steps": [
+   "Open `labs/train-tickets`, and run the command above. The shop now sends the order number as a key with each payment.",
+   "Read the function `pay` in `app.py`. Write in one sentence what the payment service does with a key that it knows.",
+   "Wait five seconds until the shop is ready. Then buy the order 4811, and start version 1.6 in less than 20 seconds. Write `PAYMENT_KEY=yes` in front of this command too.",
+   "Wait 25 seconds. Find all lines of the order 4811 in Kibana, and write their events in the order of time.",
+   "Ask for the orders with two payments again. The order 4811 must not be in the answer."
+  ],
+  "hints": [
+   "The command for the new version is `VERSION=1.6 PAYMENT_KEY=yes docker compose up -d --build app`. Without the key in front, the new container starts with `PAYMENT_KEY=no`.",
+   "In Kibana, click the column with the time to change the order. You look for an event with the word `known`."
+  ],
+  "done_when": "The order 4811 has five lines: `order received`, `payment taken`, `order open`, `payment known` and `order saved`. Its number is not in the list of the double payments."
+ },
+ "drill": {
+  "title": "Write the question from memory",
+  "minutes": 5,
+  "prompt": "Close this page. Write two questions for Kibana. The first one is in KQL: all payments of order 4712. The second one is in ES|QL: each order with more than one payment. Then compare your lines with the answer.",
+  "answer": {
+   "lang": "text",
+   "src": "order: \"4712\" and event: \"payment taken\"\n\nFROM tickets-logs-*\n| WHERE event == \"payment taken\"\n| STATS payments = COUNT(*) BY order\n| WHERE payments > 1"
+  }
+ },
+ "recap": [
+  "The log of a container goes away when the container is deleted, and each new version deletes one.",
+  "A good line is one event as JSON, with the order number, and with no password and no data of a person.",
+  "Docker gives each line to Fluent Bit, and Fluent Bit sends it to Elasticsearch each second.",
+  "A search compares full tokens, so `payments` does not find `payment`. A keyword needs the full value.",
+  "KQL finds the lines of one order, and ES|QL counts over all orders.",
+  "The log finds the fault, and a key for each payment repairs it."
+ ],
+ "quiz": [
+  {
+   "q": "A container crashed in the night. It still stands in `docker ps -a` as `Exited (1)`. Where is its log?",
+   "options": [
+    "It is deleted, because the program ended",
+    "It is there, and `docker logs` shows it",
+    "It is in the log of the next container",
+    "It is only on the screen of the server"
+   ],
+   "answer": 1,
+   "why": "A stopped container keeps its log. `docker rm`, or a new version with Compose, deletes both."
+  },
+  {
+   "q": "The line has the event `payment taken`. A teammate searches for `event.keyword: \"payment\"` and gets nothing. Why?",
+   "options": [
+    "The line is not in the store yet",
+    "Elasticsearch does not index short words",
+    "The search needs capital letters",
+    "A keyword needs the full value"
+   ],
+   "answer": 3,
+   "why": "The keyword is stored in one piece, `payment taken`. Search for this full value, or use the field `event`, which is text and has the token `payment`."
+  },
+  {
+   "q": "You look for a fault of yesterday evening. Kibana shows no line at all, and the shop works. What do you check first?",
+   "options": [
+    "The time at the top right of the page",
+    "The version of Elasticsearch",
+    "The code of the shop",
+    "The memory of Docker"
+   ],
+   "answer": 0,
+   "why": "Discover begins with the last 15 minutes. The lines of yesterday are in the store, but outside of this time. Then check the data view."
+  },
+  {
+   "q": "The first line of the day has `\"amount\": \"48\"` with quotes. All later lines have a number. What follows for this day?",
+   "options": [
+    "Elasticsearch changes the type to a number later",
+    "All later lines are deleted",
+    "The amounts are text, and you cannot add them",
+    "Fluent Bit takes the quotes away"
+   ],
+   "answer": 2,
+   "why": "The first line decides the type of a field, and the type stays for this index. The index of the next day begins again, with its own first line."
+  },
+  {
+   "q": "A script reads a JSON report with `jq`, and a teammate adds a normal `print` with a warning. What occurs?",
+   "from": "d15",
+   "options": [
+    "`jq` stops, because the text is not JSON",
+    "`jq` skips the warning",
+    "The warning goes to standard error",
+    "Nothing changes for `jq`"
+   ],
+   "answer": 0,
+   "why": "`print` writes to standard output, so the warning stands in the middle of the JSON. The same is true for a log: one line that is not JSON gets no fields from the filter of Fluent Bit."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Container log",
+   "plain": "The lines that the program in a container writes. Docker keeps them until the container is deleted."
+  },
+  {
+   "term": "Structured log",
+   "plain": "A log where each line has names and values, usually as JSON."
+  },
+  {
+   "term": "Fluent Bit",
+   "plain": "A small collector. It takes log lines, makes fields and sends them to a store."
+  },
+  {
+   "term": "Elasticsearch",
+   "plain": "A store that makes a list of all words, so it finds lines quickly."
+  },
+  {
+   "term": "Document and index",
+   "plain": "A document is one line with its fields. An index is a named group of documents, here one for each day."
+  },
+  {
+   "term": "Token",
+   "plain": "A word as Elasticsearch stored it, in small letters. A search compares full tokens."
+  },
+  {
+   "term": "Keyword",
+   "plain": "A type for values that stay in one piece, such as an order number. You can group and count them."
+  },
+  {
+   "term": "Kibana and KQL",
+   "plain": "Kibana is the web page for Elasticsearch. KQL is its short search language: a field, a colon, a value."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "docker logs tickets-old",
+   "what": "Show the log of one container, also when it is stopped."
+  },
+  {
+   "cmd": "docker compose logs app",
+   "what": "Show the log of one service. It has only the container of now."
+  },
+  {
+   "cmd": "kubectl logs deploy/tickets --previous",
+   "what": "Show the log of the container before the last crash."
+  },
+  {
+   "cmd": "docker compose up -d --build",
+   "what": "Build the shop and start all parts."
+  },
+  {
+   "cmd": "curl 'localhost:9200/_cat/indices/tickets-logs-*?h=index,docs.count'",
+   "what": "Show the index of each day, and how many documents it has."
+  },
+  {
+   "cmd": "curl 'localhost:9200/tickets-logs-*/_search?q=order:4711'",
+   "what": "Search all days for one order."
+  },
+  {
+   "cmd": "docker compose logs fluent-bit",
+   "what": "See why the store refuses a line, when no line comes in."
+  },
+  {
+   "cmd": "docker compose down -v",
+   "what": "Stop all parts, and delete the stored logs."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate says: \"We do not need a store. When something goes wrong, I use docker logs.\" Explain when this works, and when it does not.",
+  "answer": "It works while the container exists, also when it is stopped. It does not work after a new version, because Compose deletes the old container, and its log goes with it. Most faults are reported later than that. So each line must leave the container at once. For one server with few versions, the journal of the server is enough. For many containers, I send the lines to one store and search there for the order number."
+ },
+ "interview": [
+  {
+   "q": "Why do you collect logs in one central place?",
+   "a": "A container is short-lived, and its log is deleted with it. Also, one request goes through some services on some servers. A central store keeps the lines, and one search with the order number or the trace number finds them all."
+  },
+  {
+   "q": "What is structured logging, and why do you want it?",
+   "a": "Each line is one event with named fields, usually JSON. A program does not have to guess where a value begins. So I can filter by `order`, compare `amount` as a number, and count by `version`. I also agree on the names, so that all services write `order` and not three different words."
+  },
+  {
+   "q": "What is the difference between text and keyword in Elasticsearch?",
+   "a": "Text is cut into tokens, so I can search for one word of a sentence. A keyword is stored in one piece, so I use it for exact filters, for groups and for counts. IDs, versions and states are keywords. By default, a text value gets both forms."
+  },
+  {
+   "q": "A payment was taken two times after a deployment. How do you find the reason, and how do you repair it?",
+   "a": "I search the central log for the order and compare the lines of the two versions. If the old one has the payment and no line for the saved order, it stopped between the two steps. I count all orders with two payments, because one customer is rarely alone. The repair is an idempotency key. The shop sends the same key for the same order, so the payment service takes the money only one time."
+  }
+ ],
+ "deeper": {
+  "minutes": 8,
+  "body": "How does a payment service know the second request? The shop sends a key with it. The name of this idea is **idempotency**: the same request two times has the same result as one time.\n\nIn the lab, `PAYMENT_KEY=yes` switches the key on. The key is the order number. We played the same evening with it, and the log of order 4811 had these events:\n\n```text\n1.4  order received\n1.4  payment taken\n1.6  order open\n1.6  payment known\n1.6  order saved\n```\n\nThe list of the payment service has the order only one time. Three rules make such a key safe:\n\n- Make the key from the order, not from the time or from a new random number. After a restart, the shop must find the same key again.\n- Read how long the service keeps a key. Stripe removes a key when it is at least 24 hours old. After this, the same key is a new payment.\n- Also stop in a clean way. When Docker says stop, a good program takes no new order and ends the open ones. Docker waits 10 seconds, and then it kills the program.\n\nWhat does the store cost in a real system? Each line is on the disk two times: as text, and in the list of words. Take 200 bytes as the size of a line. A shop with 500 lines each second then writes about 8.6 GB in a day, before the list of words. These are example numbers. So choose what you keep: a line for each payment for some weeks, and lines for the search of a fault for some days."
+ },
+ "sources": [
+  {
+   "title": "Docker: logging drivers and their settings",
+   "url": "https://docs.docker.com/engine/logging/configure/"
+  },
+  {
+   "title": "Docker: the fluentd logging driver",
+   "url": "https://docs.docker.com/engine/logging/drivers/fluentd/"
+  },
+  {
+   "title": "Elastic: how the types of new fields are chosen",
+   "url": "https://www.elastic.co/docs/manage-data/data-store/mapping/dynamic-field-mapping"
+  },
+  {
+   "title": "OWASP: Logging Cheat Sheet",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+  },
+  {
+   "title": "Stripe: idempotent requests",
+   "url": "https://docs.stripe.com/api/idempotent_requests"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. The containers of the two shop versions are at the left and below. Fluent Bit takes their lines to Elasticsearch in the middle. Kibana is at the upper right, and Max asks it from the right.",
+  "legend": [
+   [
+    "a log line",
+    "write"
+   ],
+   [
+    "a question",
+    "msg"
+   ],
+   [
+    "an answer",
+    "back"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -310,
+    -160,
+    620,
+    412
+   ],
+   "phone": [
+    -207,
+    -160,
+    414,
+    380
+   ]
+  },
+  "slots": {
+   "old": {
+    "wide": [
+     -215,
+     104
+    ],
+    "phone": [
+     -122,
+     128
+    ]
+   },
+   "new": {
+    "wide": [
+     56,
+     226
+    ],
+    "phone": [
+     28,
+     184
+    ]
+   },
+   "store": {
+    "wide": [
+     0,
+     -106
+    ],
+    "phone": [
+     -20,
+     -108
+    ]
+   },
+   "max": {
+    "wide": [
+     215,
+     92
+    ],
+    "phone": [
+     130,
+     92
+    ]
+   }
+  },
+  "things": {
+   "old": {
+    "kind": "Container",
+    "at": [
+     -10,
+     -8
+    ],
+    "phone": [
+     -5,
+     -6
+    ],
+    "name": "Shop 1.4",
+    "tag": "over",
+    "opts": {
+     "mat": "orange"
+    }
+   },
+   "new": {
+    "kind": "Container",
+    "at": [
+     12,
+     -8
+    ],
+    "phone": [
+     8,
+     -6
+    ],
+    "name": "Shop 1.5",
+    "opts": {
+     "mat": "blue"
+    }
+   },
+   "bit": {
+    "kind": "Funnel",
+    "at": [
+     0,
+     -8
+    ],
+    "phone": [
+     0,
+     -6
+    ],
+    "name": "Fluent Bit"
+   },
+   "store": {
+    "kind": "Cylinder",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "Elasticsearch",
+    "tag": "over",
+    "opts": {
+     "rx": 34,
+     "h": 36,
+     "icon": "database"
+    }
+   },
+   "kib": {
+    "kind": "Lens",
+    "at": [
+     0,
+     8
+    ],
+    "phone": [
+     0,
+     6
+    ],
+    "name": "Kibana",
+    "tag": "over"
+   },
+   "max": {
+    "kind": "Person",
+    "at": [
+     10,
+     8
+    ],
+    "phone": [
+     6,
+     6
+    ],
+    "name": "Max",
+    "opts": {
+     "role": "engineer",
+     "cut": "short",
+     "hair": "#241D1B",
+     "shirt": "#6484B4",
+     "wears": "jumper",
+     "skin": "deep",
+     "face": "left",
+     "hold": "laptop",
+     "beard": true
+    }
+   }
+  },
+  "links": {
+   "old": [
+    "old",
+    "bit",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "new": [
+    "new",
+    "bit",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "bit": [
+    "bit",
+    "store",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "kib": [
+    "store",
+    "kib",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "max": [
+    "max",
+    "kib",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "When a log goes away",
+    "show": [
+     "old",
+     "max"
+    ],
+    "set": {},
+    "links": {
+     "old": "hide",
+     "new": "hide",
+     "bit": "hide",
+     "kib": "hide",
+     "max": "hide"
+    },
+    "beats": [
+     {
+      "say": "The shop writes a line for each event, and Docker keeps these lines.",
+      "mark": [
+       "old"
+      ],
+      "notes": [
+       [
+        "old",
+        "its log: 3 lines",
+        "violet"
+       ]
+      ]
+     },
+     {
+      "say": "Max stops the container, and docker logs still shows the three lines.",
+      "mark": [
+       "old"
+      ],
+      "notes": [
+       [
+        "old",
+        "stopped, log is there",
+        "sand"
+       ]
+      ]
+     },
+     {
+      "say": "Then version 1.5 comes, and Docker deletes the old container.",
+      "voice": "Then version one point five comes, and Docker deletes the old container.",
+      "mark": [
+       "new"
+      ],
+      "notes": [
+       [
+        "new",
+        "an empty log",
+        "sand"
+       ],
+       [
+        "old",
+        "deleted with its log",
+        "danger"
+       ]
+      ],
+      "add": [
+       "new"
+      ],
+      "dim": [
+       "old"
+      ]
+     },
+     {
+      "say": "Max asks for the old log, and the answer is: no such container.",
+      "mark": [
+       "max"
+      ],
+      "notes": [
+       [
+        "max",
+        "No such container",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "old"
+      ]
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "Each new version deletes the logs of the version before it."
+    ],
+    "part": 0
+   },
+   {
+    "title": "A line that a program can read",
+    "show": [
+     "old",
+     "max"
+    ],
+    "set": {},
+    "links": {
+     "old": "hide",
+     "new": "hide",
+     "bit": "hide",
+     "kib": "hide",
+     "max": "hide"
+    },
+    "beats": [
+     {
+      "say": "The shop writes each event as one line of JSON.",
+      "mark": [
+       "old"
+      ],
+      "notes": [
+       [
+        "old",
+        "one event, one line",
+        "violet"
+       ]
+      ]
+     },
+     {
+      "say": "Each value has a name: event, order, amount and version.",
+      "mark": [
+       "old"
+      ],
+      "notes": [
+       [
+        "old",
+        "order: 4711",
+        "violet"
+       ]
+      ]
+     },
+     {
+      "say": "A password or a card number never goes into a line.",
+      "mark": [
+       "old"
+      ],
+      "notes": [
+       [
+        "old",
+        "no password, no card",
+        "mint"
+       ]
+      ]
+     },
+     {
+      "say": "Now a program can search and count these lines, not only a person.",
+      "mark": [
+       "max"
+      ],
+      "notes": [
+       [
+        "max",
+        "asks for a name",
+        "sand"
+       ]
+      ]
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A name in front of each value makes a line ready for a search."
+    ],
+    "part": 1
+   },
+   {
+    "title": "Collect and store",
+    "show": [
+     "old",
+     "bit",
+     "store",
+     "max"
+    ],
+    "set": {},
+    "links": {
+     "new": "hide",
+     "kib": "hide",
+     "max": "hide"
+    },
+    "beats": [
+     {
+      "say": "Docker gives each new line to Fluent Bit.",
+      "mark": [
+       "bit"
+      ],
+      "move": [
+       [
+        "old",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "old",
+        "a new line",
+        "violet"
+       ]
+      ],
+      "links": {
+       "old": "solid",
+       "bit": "dashed"
+      }
+     },
+     {
+      "say": "Fluent Bit makes fields from the JSON and sends them on.",
+      "mark": [
+       "store"
+      ],
+      "move": [
+       [
+        "bit",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "store",
+        "one line, one document",
+        "violet"
+       ]
+      ],
+      "links": {
+       "old": "dashed",
+       "bit": "solid"
+      }
+     },
+     {
+      "say": "Elasticsearch keeps the document in the index of this day.",
+      "mark": [
+       "store"
+      ],
+      "notes": [
+       [
+        "store",
+        "the index of today",
+        "sand"
+       ]
+      ],
+      "links": {
+       "old": "dashed",
+       "bit": "dashed"
+      }
+     },
+     {
+      "say": "Max buys a ticket, and some seconds later he finds its line in the store.",
+      "mark": [
+       "store"
+      ],
+      "move": [
+       [
+        "old",
+        "write"
+       ],
+       [
+        "bit",
+        "write",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "old",
+        "order 4710",
+        "violet"
+       ],
+       [
+        "store",
+        "order 4710 is here",
+        "mint"
+       ]
+      ],
+      "links": {
+       "old": "solid",
+       "bit": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The line leaves the container at once, not when somebody asks for it."
+    ],
+    "part": 2
+   },
+   {
+    "title": "Why a search finds nothing",
+    "show": [
+     "old",
+     "bit",
+     "store",
+     "kib",
+     "max"
+    ],
+    "set": {},
+    "links": {
+     "new": "hide"
+    },
+    "beats": [
+     {
+      "say": "Elasticsearch cuts the text of a line into tokens.",
+      "mark": [
+       "store"
+      ],
+      "move": [
+       [
+        "old",
+        "write"
+       ],
+       [
+        "bit",
+        "write",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "store",
+        "payment, for, order, ...",
+        "violet"
+       ]
+      ],
+      "links": {
+       "old": "solid",
+       "bit": "solid",
+       "kib": "dashed",
+       "max": "dashed"
+      }
+     },
+     {
+      "say": "Max searches for payments, and the store has no such token.",
+      "mark": [
+       "max"
+      ],
+      "move": [
+       [
+        "max",
+        "msg"
+       ],
+       [
+        "kib",
+        "msg",
+        900,
+        "back"
+       ],
+       [
+        "kib",
+        "back",
+        1900
+       ],
+       [
+        "max",
+        "back",
+        2800,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "max",
+        "payments: 0",
+        "danger"
+       ]
+      ],
+      "links": {
+       "old": "dashed",
+       "bit": "dashed",
+       "kib": "solid",
+       "max": "solid"
+      }
+     },
+     {
+      "say": "Then he searches for payment, and finds the line.",
+      "mark": [
+       "max"
+      ],
+      "move": [
+       [
+        "max",
+        "msg"
+       ],
+       [
+        "kib",
+        "msg",
+        900,
+        "back"
+       ],
+       [
+        "kib",
+        "back",
+        1900
+       ],
+       [
+        "max",
+        "back",
+        2800,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "max",
+        "payment: 1",
+        "mint"
+       ]
+      ],
+      "links": {
+       "old": "dashed",
+       "bit": "dashed",
+       "kib": "solid",
+       "max": "solid"
+      }
+     },
+     {
+      "say": "A keyword stays in one piece, so it needs the full value.",
+      "mark": [
+       "store"
+      ],
+      "notes": [
+       [
+        "store",
+        "keyword: payment taken",
+        "violet"
+       ]
+      ],
+      "links": {
+       "old": "dashed",
+       "bit": "dashed",
+       "kib": "dashed",
+       "max": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "Zero lines can mean that the word in the store is a different one."
+    ],
+    "part": 3
+   },
+   {
+    "title": "Find the double payment",
+    "show": [
+     "old",
+     "new",
+     "bit",
+     "store",
+     "kib",
+     "max"
+    ],
+    "set": {},
+    "links": {},
+    "beats": [
+     {
+      "say": "Version 1.4 takes the payment for order 4711, and the line goes to the store.",
+      "voice": "Version one point four takes the payment for order forty-seven eleven, and the line goes to the store.",
+      "mark": [
+       "old"
+      ],
+      "move": [
+       [
+        "old",
+        "write"
+       ],
+       [
+        "bit",
+        "write",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "old",
+        "4711: payment taken",
+        "sand"
+       ]
+      ],
+      "links": {
+       "old": "solid",
+       "new": "dashed",
+       "bit": "solid",
+       "kib": "dashed",
+       "max": "dashed"
+      }
+     },
+     {
+      "say": "Before it saves the order, Docker deletes this container.",
+      "mark": [
+       "old"
+      ],
+      "notes": [
+       [
+        "old",
+        "deleted, not saved",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "old"
+      ],
+      "links": {
+       "old": "dashed",
+       "new": "dashed",
+       "bit": "dashed",
+       "kib": "dashed",
+       "max": "dashed"
+      }
+     },
+     {
+      "say": "Version 1.5 finds the open order and takes the payment again.",
+      "voice": "Version one point five finds the open order and takes the payment again.",
+      "mark": [
+       "new"
+      ],
+      "move": [
+       [
+        "new",
+        "write"
+       ],
+       [
+        "bit",
+        "write",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "new",
+        "payment taken, again",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "old"
+      ],
+      "links": {
+       "old": "dashed",
+       "new": "solid",
+       "bit": "solid",
+       "kib": "dashed",
+       "max": "dashed"
+      }
+     },
+     {
+      "say": "Max searches for order 4711, and sees the lines of both containers.",
+      "voice": "Max searches for order forty-seven eleven, and sees the lines of both containers.",
+      "mark": [
+       "max"
+      ],
+      "move": [
+       [
+        "max",
+        "msg"
+       ],
+       [
+        "kib",
+        "msg",
+        900,
+        "back"
+       ],
+       [
+        "kib",
+        "back",
+        1900
+       ],
+       [
+        "max",
+        "back",
+        2800,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "max",
+        "2 payments",
+        "mint"
+       ],
+       [
+        "store",
+        "lines of 1.4 and 1.5",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "old"
+      ],
+      "links": {
+       "old": "dashed",
+       "new": "dashed",
+       "bit": "dashed",
+       "kib": "solid",
+       "max": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The missing line, order saved, gives the reason."
+    ],
+    "part": 4
+   },
+   {
+    "title": "Who else paid two times?",
+    "show": [
+     "old",
+     "new",
+     "bit",
+     "store",
+     "kib",
+     "max"
+    ],
+    "set": {},
+    "links": {
+     "old": "hide"
+    },
+    "beats": [
+     {
+      "say": "Max does not know the other order numbers, so he asks for a count.",
+      "mark": [
+       "max"
+      ],
+      "move": [
+       [
+        "max",
+        "msg"
+       ],
+       [
+        "kib",
+        "msg",
+        900,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "max",
+        "count for each order",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "old"
+      ],
+      "links": {
+       "new": "dashed",
+       "bit": "dashed",
+       "kib": "solid",
+       "max": "solid"
+      }
+     },
+     {
+      "say": "Elasticsearch takes all payments and counts them for each order.",
+      "mark": [
+       "store"
+      ],
+      "notes": [
+       [
+        "store",
+        "count by order",
+        "violet"
+       ]
+      ],
+      "dim": [
+       "old"
+      ],
+      "links": {
+       "new": "dashed",
+       "bit": "dashed",
+       "kib": "dashed",
+       "max": "dashed"
+      }
+     },
+     {
+      "say": "Three orders have two payments: 4711, 4712 and 4713.",
+      "voice": "Three orders have two payments: forty-seven eleven, twelve and thirteen.",
+      "mark": [
+       "max"
+      ],
+      "move": [
+       [
+        "kib",
+        "back"
+       ],
+       [
+        "max",
+        "back",
+        900,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "max",
+        "3 orders",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "old"
+      ],
+      "links": {
+       "new": "dashed",
+       "bit": "dashed",
+       "kib": "solid",
+       "max": "solid"
+      }
+     },
+     {
+      "say": "So two more customers get their money back, and they did not have to ask.",
+      "mark": [
+       "max"
+      ],
+      "notes": [
+       [
+        "max",
+        "money back for all 3",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "old"
+      ],
+      "links": {
+       "new": "dashed",
+       "bit": "dashed",
+       "kib": "dashed",
+       "max": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "After one fault, ask how many others it met."
+    ],
+    "part": 5
+   },
+   {
+    "title": "When you need it",
+    "show": [
+     "old",
+     "new",
+     "bit",
+     "store",
+     "kib",
+     "max"
+    ],
+    "set": {},
+    "links": {},
+    "beats": [
+     {
+      "say": "With one server and few new versions, the journal of the server is enough.",
+      "mark": [
+       "new"
+      ],
+      "notes": [
+       [
+        "new",
+        "one server: journal",
+        "sand"
+       ]
+      ],
+      "links": {
+       "old": "dashed",
+       "new": "dashed",
+       "bit": "dashed",
+       "kib": "dashed",
+       "max": "dashed"
+      }
+     },
+     {
+      "say": "With many containers, all lines go to one store.",
+      "mark": [
+       "store"
+      ],
+      "move": [
+       [
+        "old",
+        "write"
+       ],
+       [
+        "new",
+        "write"
+       ],
+       [
+        "bit",
+        "write",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "store",
+        "one place for all",
+        "mint"
+       ]
+      ],
+      "links": {
+       "old": "solid",
+       "new": "solid",
+       "bit": "solid",
+       "kib": "dashed",
+       "max": "dashed"
+      }
+     },
+     {
+      "say": "But when Fluent Bit stops and the container goes, its last lines are lost.",
+      "mark": [
+       "bit"
+      ],
+      "notes": [
+       [
+        "old",
+        "last lines are lost",
+        "danger"
+       ]
+      ],
+      "links": {
+       "old": "dashed",
+       "new": "dashed",
+       "bit": "dashed",
+       "kib": "dashed",
+       "max": "dashed"
+      }
+     },
+     {
+      "say": "Max asks for one old line each week, so he knows that the way works.",
+      "mark": [
+       "max"
+      ],
+      "move": [
+       [
+        "max",
+        "msg"
+       ],
+       [
+        "kib",
+        "msg",
+        900,
+        "back"
+       ],
+       [
+        "kib",
+        "back",
+        1900
+       ],
+       [
+        "max",
+        "back",
+        2800,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "max",
+        "the old line is there",
+        "mint"
+       ]
+      ],
+      "links": {
+       "old": "dashed",
+       "new": "dashed",
+       "bit": "dashed",
+       "kib": "solid",
+       "max": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Ask for one line from before your last new version."
+    ],
+    "part": 6
+   }
+  ]
+ }
+}

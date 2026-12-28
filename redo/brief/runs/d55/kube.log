@@ -1,0 +1,24 @@
+deployment.apps/tickets created
+Waiting for deployment "tickets" rollout to finish: 0 of 1 updated replicas are available...
+deployment "tickets" successfully rolled out
+$ kubectl get pods
+NAME                      READY   STATUS    RESTARTS   AGE
+tickets-b5cd6fc5b-n56l9   1/1     Running   0          2s
+$ kubectl logs tickets-b5cd6fc5b-n56l9
+{"level": "INFO", "event": "app started", "message": "Train Tickets 1.4 is ready", "version": "1.4"}
+$ kubectl exec tickets-b5cd6fc5b-n56l9 -- sh -c kill 1
+$ kubectl get pods
+NAME                      READY   STATUS    RESTARTS     AGE
+tickets-b5cd6fc5b-n56l9   1/1     Running   1 (8s ago)   11s
+$ kubectl logs deploy/tickets --previous
+{"level": "INFO", "event": "app started", "message": "Train Tickets 1.4 is ready", "version": "1.4"}
+$ kubectl set image deployment/tickets tickets=tickets:1.5
+deployment.apps/tickets image updated
+Waiting for deployment "tickets" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "tickets" rollout to finish: 1 old replicas are pending termination...
+deployment "tickets" successfully rolled out
+$ kubectl get pods
+NAME                       READY   STATUS    RESTARTS   AGE
+tickets-84c5c645b7-mr7pz   1/1     Running   0          14s
+$ kubectl logs tickets-b5cd6fc5b-n56l9
+error: error from server (NotFound): pods "tickets-b5cd6fc5b-n56l9" not found in namespace "default"
