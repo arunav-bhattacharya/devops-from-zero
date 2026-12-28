@@ -1,0 +1,23 @@
+docker compose up -d --wait
+
+curl -X POST localhost:8000/pay
+
+for i in $(seq 200); do curl -s -o /dev/null \
+  -w '%{http_code}\n' -X POST localhost:8000/pay; done > sli.txt
+
+awk '$1 < 500' sli.txt | wc -l
+
+docker compose stop redis
+
+for i in $(seq 20); do curl -s -o /dev/null \
+  -w '%{http_code}\n' -X POST localhost:8000/pay; done >> sli.txt
+
+wc -l < sli.txt
+
+python3 error_budget.py 99.9 30 10000
+
+python3 error_budget.py 99.9 30 10000 --failed 2 --hours 1
+
+python3 error_budget.py 99.9 30 10000 --failed 0.3 --hours 168
+
+docker compose start --wait redis

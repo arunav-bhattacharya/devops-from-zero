@@ -1,0 +1,92 @@
+
+## step 7: a copy of the shop on the laptop
+$ docker compose up -d --wait
+ Network bookshop-watch_default Creating 
+ Network bookshop-watch_default Created 
+ Container bookshop-watch-redis-1 Creating 
+ Container bookshop-watch-redis-1 Created 
+ Container bookshop-watch-shop-1 Creating 
+ Container bookshop-watch-shop-1 Created 
+ Container bookshop-watch-redis-1 Starting 
+ Container bookshop-watch-redis-1 Started 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Starting 
+ Container bookshop-watch-shop-1 Started 
+ Container bookshop-watch-shop-1 Waiting 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Healthy 
+$ curl -X POST localhost:8000/pay
+paid: order 1
+
+## step 8: two hundred payments
+$ for i in $(seq 200); do curl -s -o /dev/null \
+  -w '%{http_code}\n' -X POST localhost:8000/pay; done > sli.txt
+
+$ head -n 3 sli.txt
+201
+201
+201
+
+## step 9: count, break, count
+$ awk '$1 < 500' sli.txt | wc -l
+     200
+$ docker compose stop redis
+ Container bookshop-watch-redis-1 Stopping 
+ Container bookshop-watch-redis-1 Stopped 
+$ for i in $(seq 20); do curl -s -o /dev/null \
+  -w '%{http_code}\n' -X POST localhost:8000/pay; done >> sli.txt
+
+$ tail -n 2 sli.txt
+503
+503
+$ awk '$1 < 500' sli.txt | wc -l
+     200
+$ wc -l < sli.txt
+     220
+$ awk '$1 < 500 {good++} END {print 100 * good / NR}' sli.txt
+90.9091
+$ curl localhost:8000/
+Bookshop: open
+$ curl -X POST localhost:8000/pay
+payment failed
+
+## step 12: the budget
+$ python3 error_budget.py 99.9 30 10000
+target: 99.9% good in 30 days
+budget: 300 of 300,000 requests can fail
+budget: or 43.2 minutes with no good answer
+
+## step 15: two faults
+$ python3 error_budget.py 99.9 30 10000 --failed 2 --hours 1
+burn rate: 20.0
+the full budget lasts 1.5 days
+used in 1 h: 2.8% of the budget
+$ python3 error_budget.py 99.9 30 10000 --failed 0.3 --hours 168
+burn rate: 3.0
+the full budget lasts 10.0 days
+used in 168 h: 70.0% of the budget
+
+## step 14: the three speeds of the card
+$ python3 error_budget.py 99.9 30 10000 --failed 0.1 --hours 1
+burn rate: 1.0
+the full budget lasts 30.0 days
+used in 1 h: 0.1% of the budget
+$ python3 error_budget.py 99.9 30 10000 --failed 1 --hours 1
+burn rate: 10.0
+the full budget lasts 3.0 days
+used in 1 h: 1.4% of the budget
+$ python3 error_budget.py 99.9 30 10000 --failed 100 --hours 1
+burn rate: 1000.0
+the full budget lasts 43.2 minutes
+used in 1 h: 138.9% of the budget
+
+## step 19: the note
+$ docker compose start --wait redis
+ Container bookshop-watch-redis-1 Starting 
+ Container bookshop-watch-redis-1 Started 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-redis-1 Healthy 
+$ curl -X POST localhost:8000/pay
+paid: order 202

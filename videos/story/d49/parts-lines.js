@@ -1,0 +1,16 @@
+// the commands of this film with their colours, made from commands.txt by redo/tools/zshlines.py
+Object.assign(KIT.LINES, {
+ "$ docker compose up -d --wait": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">compose</tspan> up <tspan fill=\"#3CCFE0\">-d</tspan> <tspan fill=\"#3CCFE0\">--wait</tspan>",
+ "$ curl -X POST localhost:8000/pay": "<tspan fill=\"#3FD36B\">curl</tspan> <tspan fill=\"#3CCFE0\">-X</tspan> POST localhost:8000/pay",
+ "$ for i in $(seq 200); do curl -s -o /dev/null \\": "<tspan fill=\"#E9CF5E\">for</tspan> i in <tspan fill=\"#D392F0\">$(</tspan><tspan fill=\"#3FD36B\">seq</tspan> 200<tspan fill=\"#D392F0\">)</tspan>; <tspan fill=\"#E9CF5E\">do</tspan> <tspan fill=\"#3FD36B\">curl</tspan> <tspan fill=\"#3CCFE0\">-s</tspan> <tspan fill=\"#3CCFE0\">-o</tspan> <tspan fill=\"#D392F0\">/dev/null</tspan> \\",
+ "  -w '%{http_code}\\n' -X POST localhost:8000/pay; done &gt; sli.txt": "  <tspan fill=\"#3CCFE0\">-w</tspan> <tspan fill=\"#E9CF5E\">'%{http_code}\\n'</tspan> <tspan fill=\"#3CCFE0\">-X</tspan> POST localhost:8000/pay; <tspan fill=\"#E9CF5E\">done</tspan> &gt; <tspan fill=\"#D392F0\">sli.txt</tspan>",
+ "$ awk '$1 &lt; 500' sli.txt | wc -l": "<tspan fill=\"#3FD36B\">awk</tspan> <tspan fill=\"#E9CF5E\">'$1 &lt; 500'</tspan> <tspan fill=\"#D392F0\">sli.txt</tspan> | <tspan fill=\"#3FD36B\">wc</tspan> <tspan fill=\"#3CCFE0\">-l</tspan>",
+ "$ docker compose stop redis": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">compose</tspan> stop redis",
+ "$ for i in $(seq 20); do curl -s -o /dev/null \\": "<tspan fill=\"#E9CF5E\">for</tspan> i in <tspan fill=\"#D392F0\">$(</tspan><tspan fill=\"#3FD36B\">seq</tspan> 20<tspan fill=\"#D392F0\">)</tspan>; <tspan fill=\"#E9CF5E\">do</tspan> <tspan fill=\"#3FD36B\">curl</tspan> <tspan fill=\"#3CCFE0\">-s</tspan> <tspan fill=\"#3CCFE0\">-o</tspan> <tspan fill=\"#D392F0\">/dev/null</tspan> \\",
+ "  -w '%{http_code}\\n' -X POST localhost:8000/pay; done &gt;&gt; sli.txt": "  <tspan fill=\"#3CCFE0\">-w</tspan> <tspan fill=\"#E9CF5E\">'%{http_code}\\n'</tspan> <tspan fill=\"#3CCFE0\">-X</tspan> POST localhost:8000/pay; <tspan fill=\"#E9CF5E\">done</tspan> &gt;&gt; <tspan fill=\"#D392F0\">sli.txt</tspan>",
+ "$ wc -l &lt; sli.txt": "<tspan fill=\"#3FD36B\">wc</tspan> <tspan fill=\"#3CCFE0\">-l</tspan> &lt; <tspan fill=\"#D392F0\">sli.txt</tspan>",
+ "$ python3 error_budget.py 99.9 30 10000": "<tspan fill=\"#3FD36B\">python3</tspan> <tspan fill=\"#D392F0\">error_budget.py</tspan> 99.9 30 10000",
+ "$ python3 error_budget.py 99.9 30 10000 --failed 2 --hours 1": "<tspan fill=\"#3FD36B\">python3</tspan> <tspan fill=\"#D392F0\">error_budget.py</tspan> 99.9 30 10000 <tspan fill=\"#3CCFE0\">--failed</tspan> 2 <tspan fill=\"#3CCFE0\">--hours</tspan> 1",
+ "$ python3 error_budget.py 99.9 30 10000 --failed 0.3 --hours 168": "<tspan fill=\"#3FD36B\">python3</tspan> <tspan fill=\"#D392F0\">error_budget.py</tspan> 99.9 30 10000 <tspan fill=\"#3CCFE0\">--failed</tspan> 0.3 <tspan fill=\"#3CCFE0\">--hours</tspan> 168",
+ "$ docker compose start --wait redis": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">compose</tspan> start <tspan fill=\"#3CCFE0\">--wait</tspan> redis"
+});

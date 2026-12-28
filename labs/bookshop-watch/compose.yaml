@@ -1,0 +1,26 @@
+# The bookshop and its store. Start:  docker compose up -d --wait     Stop:  docker compose down
+services:
+  shop:
+    build: .
+    environment:
+      REDIS_HOST: redis
+    ports:
+      - "${SHOP_PORT:-8000}:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:  # docker compose up --wait returns when the page /health answers
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 5m
+      timeout: 2s
+      start_period: 20s
+      start_interval: 1s
+
+  redis:
+    image: redis:8.10.3
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5m
+      timeout: 2s
+      start_period: 20s
+      start_interval: 1s
