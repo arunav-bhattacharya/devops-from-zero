@@ -22,8 +22,8 @@ ALL = ["n1", "n2", "b1", "b2", "store", "days", "max"]
 LINK = ["n1", "n2", "b1", "b2", "days", "max"]
 
 THINGS = {
-    "n1": {"kind": "ClusterNode", "at": [0, -16], "phone": [0, -10], "name": "worker", "opts": {"pods": ["on"]}},
-    "n2": {"kind": "ClusterNode", "at": [16, 0], "phone": [10, 0], "name": "worker2", "opts": {"pods": ["on"]}},
+    "n1": {"kind": "ClusterNode", "at": [0, -16], "phone": [3, -13], "name": "worker", "opts": {"pods": ["on"]}},
+    "n2": {"kind": "ClusterNode", "at": [16, 0], "phone": [13, -3], "name": "worker2", "opts": {"pods": ["on"]}},
     "b1": {"kind": "Funnel", "at": [0, -7], "phone": [0, -5], "name": "Fluent Bit"},
     "b2": {"kind": "Funnel", "at": [7, 0], "phone": [5, 0], "name": "Fluent Bit"},
     "store": {"kind": "Cylinder", "at": [0, 0], "phone": [0, 0], "name": "Elasticsearch", "tag": "over", "opts": {"rx": 34, "h": 36, "icon": "database"}},
@@ -32,8 +32,8 @@ THINGS = {
 }
 LINKS = {"n1": ["n1", "b1"], "b1": ["b1", "store"], "n2": ["n2", "b2"], "b2": ["b2", "store"], "days": ["store", "days", "both"], "max": ["max", "store", "both"]}
 SLOTS = {
-    "n1": {"wide": [-224, 186], "phone": [-122, 150]},
-    "n2": {"wide": [224, 186], "phone": [122, 150]},
+    "n1": {"wide": [-224, 186], "phone": [-122, 186]},
+    "n2": {"wide": [224, 186], "phone": [122, 186]},
     "store": {"wide": [0, -106], "phone": [0, -112]},
     "max": {"wide": [-200, -20], "phone": [-138, -140]},
     "days": {"wide": [200, 0], "phone": [138, -140]},
@@ -120,7 +120,7 @@ STAGE = {
     "alt": "The map of the lesson, on an isometric floor. Two nodes with a Pod of the shop stand at the lower left and the lower right. Each one has its own Fluent Bit, which sends the lines "
            "to Elasticsearch in the middle. Max stands at the upper left. The days of the store are a list at the upper right.",
     "legend": [["a log line", "write"], ["a question", "msg"], ["an answer", "back"], ["a deletion", "kill"]],
-    "view": {"wide": [-310, -170, 620, 400], "phone": [-207, -170, 414, 370]},
+    "view": {"wide": [-310, -170, 620, 400], "phone": [-207, -170, 414, 400]},
     "slots": SLOTS, "things": THINGS,
     "links": {k: [a[0], a[1], {"heads": a[2] if len(a) > 2 else "end", "variant": "dashed"}] for k, a in LINKS.items()},
     "steps": STEPS,
