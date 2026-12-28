@@ -12,7 +12,7 @@ A list of small things that are only right at the end. Each one has the lesson t
 - Signs for Loki, Alloy (d54) and k6 (d77): drawn signs stand there now, not the logos. The same small files from Simple Icons would do.
 - Signs for Datadog and CloudWatch (d71 step 29 has one general sign for them). They need two small files from Simple Icons, or the general sign stays.
 - Idea for the boxes: a click on one line copies only this line. The steps often say "Run the third line", and the Copy button takes the full box.
-- File names that the caption spells out ("main dot T F"): the line gets the real name, and its sound goes into the list `say` of the story. Places: d07, d08, d12, d19, d21, d31 (3), d32, d33, d36, d37, d41 (2), d63, d67 (2). Look at the cues of the line after the change.
+- File names that the caption spells out ("main dot T F"): the line gets the real name, and its sound goes into the list `say` of the story. Places: d07, d08, d12, d19, d21, d31 (3), d32, d33, d36, d37, d41 (2), d44, d63, d67 (2). Look at the cues of the line after the change.
 - One reading of all 83 scripts only for the language (found by chance: "think the afternoon again" in d83).
 
 ## Quiet runs

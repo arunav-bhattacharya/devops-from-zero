@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 79, scenes 76, check 72.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 80, scenes 77, check 74.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -60,8 +60,8 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d41 A fixed name with a Service | ready | ready | ready |  |
 | d42 Settings: ConfigMap and Secret | ready | ready | ready |  |
 | d43 Health, limits and more copies | ready | ready | ready |  |
-| d44 One door for all apps | in work |  |  |  |
-| d45 Helm and Kustomize | ready | ready | in work |  |
+| d44 One door for all apps | ready | in work |  |  |
+| d45 Helm and Kustomize | ready | ready | ready |  |
 | d46 Find the fault in Kubernetes | ready | in work |  | 2 to run later (notes) |
 | d78 Update a cluster that is in use | in work |  |  |  |
 | **GitOps with Argo CD** | | | | |
@@ -74,7 +74,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d52 Alarms with Prometheus and Alertmanager | ready | ready | ready |  |
 | **Dashboards with Grafana** | | | | |
 | d53 A dashboard that you read in one minute | ready | ready | ready |  |
-| d54 Logs beside the graphs with Loki | ready | ready | in work |  |
+| d54 Logs beside the graphs with Loki | ready | ready | ready |  |
 | **Logs and traces** | | | | |
 | d55 All logs in one place | ready | ready | ready |  |
 | d56 Collect the logs of a whole cluster | ready | ready | ready |  |
@@ -91,7 +91,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d75 Change a database with no pause | ready | ready | ready |  |
 | d77 Load tests before the big day | ready | ready | ready |  |
 | d74 Backup, and the way back | ready | ready | ready |  |
-| d73 The first 30 minutes of an incident | ready | in work |  |  |
+| d73 The first 30 minutes of an incident | ready | ready | in work |  |
 | **The cloud in daily work** | | | | |
 | d81 Rights in the cloud | ready | ready | ready |  |
 | d79 A database that the cloud runs | ready | ready | ready |  |

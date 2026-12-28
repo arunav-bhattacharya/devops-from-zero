@@ -104,6 +104,17 @@ def typed(h):
     return re.sub(r"~&gt;|={5,}|(?<![\w-])[dl-]?(?:[r-][w-][xsS-]){2}[r-][w-][xtT-](?![\w-])|\[(?:INFO|ERROR|WARN|WARNING|DEBUG|TRACE|FATAL|TODO|FIXME|NOTE|HACK|MARK|EROR)\]", lambda m: f'<span class="apart">{m[0]}</span>', h)
 
 
+KEYS_SEEN = set()      # of one page: each sign gets its line one time
+
+
+def keys(src):
+    """The line under the first code of a page with a joined sign: Maple Mono draws >= as one sign, and a beginner does not find it on the keyboard. form.css shows the line only with a font that joins the signs."""
+    new = [x for x in dict.fromkeys(re.findall(r"(?<![<>=!~+*/|&-])(>=|<=|!=|==)(?![=>])", src or "")) if x not in KEYS_SEEN]; KEYS_SEEN.update(new)
+    if not new: return ""
+    one = [f"<code>{html.escape(x)}</code> is <kbd>{html.escape(x[0])}</kbd> <kbd>{x[1]}</kbd>" for x in new]
+    return f'<p class="keys">On the keyboard, {" and ".join([", ".join(one[:-1]), one[-1]] if len(one) > 1 else one)}, with no space.</p>'
+
+
 def hl(lang, src):
     return typed(hl_(lang, src))
 
@@ -161,9 +172,9 @@ def md(text):
     def pre(lang, code, info=""):
         info = (info or "").strip(); info = "" if info == "solo" else info
         if is_term(lang, code):
-            return f'<div class="codebox"><div class="bar"><span class="nm">Terminal</span><span class="label">{html.escape(TERM["shell"])}</span></div><pre><code>{typed(term(code))}</code></pre></div>'
+            return f'<div class="codebox"><div class="bar"><span class="nm">Terminal</span><span class="label">{html.escape(TERM["shell"])}</span></div><pre><code>{typed(term(code))}</code></pre></div>' + keys(code)
         if info or (lang or "text") not in ("text", "txt", "java", "kotlin"):
-            return isle(lang, code, info)
+            return isle(lang, code, info) + keys(code)
         return f'<pre class="code" data-lang="{html.escape(lang or "text")}"><code>{hl(lang, code)}</code></pre>'
 
     def stash_pair(m):
@@ -243,7 +254,7 @@ def code(c):
 
 def lesson(L, n, track):
     home = {"dir": "~", "branch": "", "shell": "zsh", **CFG.get("terminal", {}), **L.get("terminal", {})}
-    secs = []
+    secs = []; KEYS_SEEN.clear()
     for s in L.get("sections", []):
         TERM.update({**home, **s.get("terminal", {})})      # a part can work in its own folder
         t = s.get("try")
@@ -265,7 +276,7 @@ def lesson(L, n, track):
                          "stops": [{**q, "text": inline(q["text"]), "cmd": term(q["cmd"]) if q.get("cmd") else ""} for q in s["zoom"]["stops"]]}} if s.get("zoom") else {}),
             "try": {"title": inline(t.get("title", "")), "minutes": t.get("minutes", 3),
                     "steps": [inline(x) for x in t.get("steps", [])], "code": code(t.get("code")),
-                    "expect": md(t.get("expect", ""))} if t else None,
+                    "expect": keys((t.get("code") or {}).get("src", "")) + md(t.get("expect", ""))} if t else None,
             "refs": [{"title": inline(r["title"]), "url": r["url"], "kind": r.get("kind", "read")} for r in s.get("refs", [])],
             # optional sidebar: the question a reader is likely to ask at this point, answered in a few lines
             "aside": {"title": inline(s["aside"].get("title", "")), "html": md(s["aside"].get("body", ""))} if s.get("aside") else None,

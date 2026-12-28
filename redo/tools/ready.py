@@ -114,6 +114,8 @@ def scenes():
         elif c: say(st, tail(o, 16))
         if st == "signs" and c: return      # a wrong word in signs.txt stops the film, and each check after it would only wait
     c, o = run(sys.executable, CV, F, "read", "open"); print("[read open]", tail(o, 12))
+    c, o = run("node", R / "tools/termcut.cjs", ID)      # a line that goes over the edge of its terminal: light letters on a white page
+    if c and "units over the edge" in o: say("termcut", tail("\n".join(l for l in o.split("\n") if "units over" in l), 8))
 
 
 def private():

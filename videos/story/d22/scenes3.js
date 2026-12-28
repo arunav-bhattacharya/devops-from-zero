@@ -48,7 +48,7 @@
   };
 
   S[11] = function () {
-    k.dir = 'nailbox'; var s = '', W = 728, X = 852, RW = 332, T = k.tt(96, 96, W, 332, 'Terminal', 0, 37, 76), a;
+    k.dir = 'nailbox'; var s = '', W = 740, X = 856, RW = 328, T = k.tt(96, 96, W, 332, 'Terminal', 0, 37, 76), a;
     s += T.s + T.typ('t11', 0, '$ docker build --secret id=pipconf,src=pip.conf \\', { on: 1, now: ['1@secret#2'], wait: 0 }, L(1, '@build', 0), 45) + T.l(1, '    -t nailbox:1.2 .', { on: 1, now: [], wait: L(1, '@build', 0) + 46 * 45 + 200 });
     s += T.l(2, 'Successfully installed ... ' + k.gd('nailbox-prices-1.4.0'), { on: 3, now: ['3@library'], wait: '@library' }) + T.l(3, 'naming to docker.io/library/nailbox:1.2 done', { on: 3, now: ['3@builds'], wait: '@builds' });
     s += T.l(5, '$ ./open-layers.sh nailbox:1.2 pip.conf', { on: 4, now: ['4@opens'], wait: '@opens' }) + T.l(6, k.gd('8 layers, and no pip.conf'), { on: 5, now: ['5@eight'], wait: '@eight' });
