@@ -1,0 +1,2347 @@
+{
+ "id": "d73",
+ "format": 2,
+ "title": "The first 30 minutes of an incident",
+ "minutes": 75,
+ "film": "d73-concept",
+ "terminal": {
+  "dir": "first-thirty",
+  "branch": ""
+ },
+ "lead": "A new version breaks the payments of a bookshop. Nina repairs it, and one minute later Tom takes her repair away with his own. Nobody sees it. So twelve people look in the wrong place for two hours.",
+ "goal": "By the end, you can lead the first thirty minutes of an incident with four roles. You can stop the damage before you look for the cause. You can also write a review with no blame, and tasks that somebody does.",
+ "before": [
+  {
+   "id": "d40",
+   "idea": "One command, kubectl rollout undo, puts the old version of an app back."
+  },
+  {
+   "id": "d46",
+   "idea": "Read the state and the log first, and change one thing at a time."
+  },
+  {
+   "id": "d49",
+   "idea": "An alarm wakes a person when customers feel a fault."
+  }
+ ],
+ "warmup": {
+  "q": "The shop is broken. You put the old version back. Two minutes later, a graph of the last five minutes still says that 80 percent of the payments fail. What do you do first?",
+  "options": [
+   "Bring in the next repair, because this one did not help",
+   "Restart the database",
+   "Look at the payments of the last minute alone, and ask if somebody else changed something",
+   "Go back one more version"
+  ],
+  "answer": 2,
+  "why": "The graph still counts minutes from before your change. So it cannot say yet if you helped. The last minute alone can say it. A second change now hides the result of the first one."
+ },
+ "sections": [
+  {
+   "h": "Twelve people in one call",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "4.96",
+   "body": "Collect the facts before you look for a cause. A fact has a time, and somebody or something that shows it.\n\nThe evening of this lesson is an example. The shop, the people and the chat are invented. The payments are from a real run of a small shop with three copies, with ten customers in each minute.\n\nAfter the evening, you have four places to look. Each one knows a different thing:\n\n| Place | What it shows | What it does not show |\n|---|---|---|\n| The chat | What people thought, and when they wrote it | When they acted. Often, a change is not there at all |\n| The pipeline | Which version went out, when, and who started it | A change that somebody made by hand |\n| The payments, or the log of the app | When customers felt something | Who changed something |\n| The people | What they did, and why | The exact time |\n\nNo place is enough alone. In the chat, Tom writes before Nina. In truth, Nina made her change first.\n\nKubernetes has a list too: `kubectl get events`. But the events go away after one hour, if nobody changed this setting. The next morning, they are gone. So save them during the evening.\n\nWrite all facts on one page, in the order of their times. If you do not know a time, write a question mark. A hole that you can see is better than a guess.",
+   "try": {
+    "title": "What does the chat know?",
+    "minutes": 5,
+    "steps": [
+     "Open the folder `labs/first-thirty` in the terminal. Run the first line of the box, and read the 43 messages.",
+     "Look for three things: who decided, who changed what, and when. Write down what you find.",
+     "Run the second line. It shows the question of the boss.",
+     "Run the third line. In which order did Nina and Tom make their changes? Say what the chat lets you think."
+    ],
+    "expect": "The boss asks four times. No message has a decision. Tom writes `ok my repair is in` at 18:21, and Nina writes at 18:23 that the old version did not help. So the chat lets you think that Tom was first. The next part shows the opposite.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cat chat.txt\ngrep \"how long\" chat.txt\ngrep -E \"^18:2[0-9] (Nina|Tom)\" chat.txt"
+    }
+   },
+   "no_figure": "Four places with the same two questions are a table.",
+   "q": "What does a team know the next morning?",
+   "next": "The same command failed one time and worked one time. Why?",
+   "refs": [
+    {
+     "title": "Kubernetes: --event-ttl, one hour",
+     "url": "https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The hidden good minute",
+   "steps": [
+    5,
+    7
+   ],
+   "still": "7.96",
+   "body": "After each change, look at each minute alone, and not only at the graph.\n\n`payments-1.csv` has one line for each payment:\n\n```csv payments-1.csv\ntime,version,result\n17:55:02,2.3,paid\n...\n18:18:02,2.4,failed\n18:18:08,2.3,paid\n```\n\n`minutes.py` counts these lines two times: for each minute alone, and for five minutes together.\n\n```text\n$ python3 minutes.py payments-1.csv 18:15 18:21\nminute   failed   last 5 minutes\n18:15  10 of 10   100 percent\n18:16  10 of 10   100 percent\n18:17  10 of 10   100 percent\n18:18   1 of 10    82 percent\n18:19  10 of 10    82 percent\n18:20  10 of 10    82 percent\n18:21  10 of 10    82 percent\n```\n\nRead the line of 18:18. The first number is about this minute. The second one also has the four minutes before it, and they are bad. So it stays high.\n\nCalculate it: in the four minutes from 18:14 to 18:17, 40 of 40 payments fail. At 18:18, only 1 of 10 fails. Together, this is 41 of 50, or 82 percent. The one bad payment came at 18:18:02, while the versions changed.\n\nThis number is an average over five minutes. It is not wrong. It answers a different question: how were the last five minutes?\n\n| Question | Use |\n|---|---|\n| Is the shop good in general? Must an alarm ring? | Five minutes together, or more |\n| Did my change help? | Each minute alone, or one test payment by hand |\n\nTwo changes in two minutes also hide each other. After version 2.5, nobody was able to see that version 2.3 worked. So make one change, look at it, and only then make the next one.",
+   "try": {
+    "title": "Find the good minute",
+    "minutes": 5,
+    "steps": [
+     "Run the first line of the box. Look for the minute that is different from the others.",
+     "Run the second line. `cut` keeps the version and the result, and `uniq -c` counts equal lines that follow each other.",
+     "Read the result from the top to the bottom: it is the evening in four lines.",
+     "Run the last line for the evening with roles. How many times does the version change there?"
+    ],
+    "expect": "18:18 has 1 failed payment of 10, but 82 percent in the last column. Monday has four lines: 71 paid with 2.3, 160 failed with 2.4, 9 paid with 2.3, and 110 failed with 2.5. The evening with roles has three lines: 71 paid, 100 failed, 129 paid. So the version changes three times on Monday, and two times in the game.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "python3 minutes.py payments-1.csv 18:15 18:21\ntail -n +2 payments-1.csv | cut -d, -f2,3 | uniq -c\ntail -n +2 payments-2.csv | cut -d, -f2,3 | uniq -c"
+    }
+   },
+   "figure": {
+    "title": "One good minute is almost gone in the average",
+    "lead": "The share of failed payments on Monday, 18:00 to 18:24. The upper chart counts each minute alone, the lower one five minutes together.",
+    "svg": "<svg viewBox=\"0 0 700 300\" role=\"img\" aria-label=\"Two charts on the same clock, from 18:00 to 18:24. The upper one counts each minute alone: all payments fail from 18:02, and at 18:18 one bar is almost gone. The lower one counts five minutes together: after 18:07 it never falls below 82 percent.\"><text class=\"lbl\" x=\"52\" y=\"18\">Each minute alone</text><text class=\"cap sm mute\" x=\"46\" y=\"36\" text-anchor=\"end\">100 %</text><text class=\"cap sm mute\" x=\"46\" y=\"118\" text-anchor=\"end\">0</text><line class=\"axis\" x1=\"52\" y1=\"118\" x2=\"690\" y2=\"118\"/><rect class=\"bar mint\" x=\"53\" y=\"26\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar mint\" x=\"78.52\" y=\"26\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar mint\" x=\"104.04\" y=\"26\" width=\"23.52\" height=\"9.2\" rx=\"2\"/><rect class=\"bar peach\" x=\"104.04\" y=\"35.2\" width=\"23.52\" height=\"82.8\" rx=\"2\"/><rect class=\"bar peach\" x=\"129.56\" y=\"26\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar peach\" x=\"155.08\" y=\"26\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar peach\" x=\"180.6\" y=\"26\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar peach\" x=\"206.12\" y=\"26\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar peach\" x=\"231.64\" y=\"26\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar peach\" x=\"257.16\" y=\"26\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar peach\" x=\"282.68\" y=\"26\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar peach\" x=\"308.2\" y=\"26\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar peach\" x=\"333.72\" y=\"26\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar peach\" x=\"359.24\" y=\"26\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar peach\" x=\"384.76\" y=\"26\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar peach\" x=\"410.28\" y=\"26\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar peach\" x=\"435.8\" y=\"26\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar peach\" x=\"461.32\" y=\"26\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar peach\" x=\"486.84\" y=\"26\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar mint\" x=\"512.36\" y=\"26\" width=\"23.52\" height=\"82.8\" rx=\"2\"/><rect class=\"bar peach\" x=\"512.36\" y=\"108.8\" width=\"23.52\" height=\"9.2\" rx=\"2\"/><rect class=\"bar peach\" x=\"537.88\" y=\"26\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar peach\" x=\"563.4\" y=\"26\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar peach\" x=\"588.92\" y=\"26\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar peach\" x=\"614.44\" y=\"26\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar peach\" x=\"639.96\" y=\"26\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar peach\" x=\"665.48\" y=\"26\" width=\"23.52\" height=\"92\" rx=\"2\"/><text class=\"lbl\" x=\"52\" y=\"150\">Five minutes together (the graph)</text><text class=\"cap sm mute\" x=\"46\" y=\"168\" text-anchor=\"end\">100 %</text><text class=\"cap sm mute\" x=\"46\" y=\"250\" text-anchor=\"end\">0</text><line class=\"axis\" x1=\"52\" y1=\"250\" x2=\"690\" y2=\"250\"/><rect class=\"bar lilac\" x=\"104.04\" y=\"233.44\" width=\"23.52\" height=\"16.56\" rx=\"2\"/><rect class=\"bar lilac\" x=\"129.56\" y=\"215.04\" width=\"23.52\" height=\"34.96\" rx=\"2\"/><rect class=\"bar lilac\" x=\"155.08\" y=\"196.64\" width=\"23.52\" height=\"53.36\" rx=\"2\"/><rect class=\"bar lilac\" x=\"180.6\" y=\"178.24\" width=\"23.52\" height=\"71.76\" rx=\"2\"/><rect class=\"bar lilac\" x=\"206.12\" y=\"159.84\" width=\"23.52\" height=\"90.16\" rx=\"2\"/><rect class=\"bar lilac\" x=\"231.64\" y=\"158\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar lilac\" x=\"257.16\" y=\"158\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar lilac\" x=\"282.68\" y=\"158\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar lilac\" x=\"308.2\" y=\"158\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar lilac\" x=\"333.72\" y=\"158\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar lilac\" x=\"359.24\" y=\"158\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar lilac\" x=\"384.76\" y=\"158\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar lilac\" x=\"410.28\" y=\"158\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar lilac\" x=\"435.8\" y=\"158\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar lilac\" x=\"461.32\" y=\"158\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar lilac\" x=\"486.84\" y=\"158\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar acc\" x=\"512.36\" y=\"174.56\" width=\"23.52\" height=\"75.44\" rx=\"2\"/><rect class=\"bar lilac\" x=\"537.88\" y=\"174.56\" width=\"23.52\" height=\"75.44\" rx=\"2\"/><rect class=\"bar lilac\" x=\"563.4\" y=\"174.56\" width=\"23.52\" height=\"75.44\" rx=\"2\"/><rect class=\"bar lilac\" x=\"588.92\" y=\"174.56\" width=\"23.52\" height=\"75.44\" rx=\"2\"/><rect class=\"bar lilac\" x=\"614.44\" y=\"174.56\" width=\"23.52\" height=\"75.44\" rx=\"2\"/><rect class=\"bar lilac\" x=\"639.96\" y=\"158\" width=\"23.52\" height=\"92\" rx=\"2\"/><rect class=\"bar lilac\" x=\"665.48\" y=\"158\" width=\"23.52\" height=\"92\" rx=\"2\"/><text class=\"cap sm mute\" x=\"64.76\" y=\"268\" text-anchor=\"middle\">18:00</text><text class=\"cap sm mute\" x=\"217.88\" y=\"268\" text-anchor=\"middle\">18:06</text><text class=\"cap sm mute\" x=\"371\" y=\"268\" text-anchor=\"middle\">18:12</text><text class=\"cap sm mute\" x=\"524.12\" y=\"268\" text-anchor=\"middle\">18:18</text><text class=\"cap sm mute\" x=\"676\" y=\"268\" text-anchor=\"middle\">18:24</text><text class=\"cap\" x=\"52\" y=\"290\">Above, 18:18 is green: paid. Below, the marked bar is 18:18: 82 percent.</text></svg>",
+    "phone": "<svg viewBox=\"0 0 340 284\" role=\"img\" aria-label=\"Two charts on the same clock, from 18:00 to 18:24. The upper one counts each minute alone: all payments fail from 18:02, and at 18:18 one bar is almost gone. The lower one counts five minutes together: after 18:07 it never falls below 82 percent.\"><text class=\"lbl\" x=\"38\" y=\"18\">Each minute alone</text><text class=\"cap sm mute\" x=\"32\" y=\"36\" text-anchor=\"end\">100</text><text class=\"cap sm mute\" x=\"32\" y=\"110\" text-anchor=\"end\">0</text><line class=\"axis\" x1=\"38\" y1=\"110\" x2=\"330\" y2=\"110\"/><rect class=\"bar mint\" x=\"39\" y=\"26\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar mint\" x=\"50.68\" y=\"26\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar mint\" x=\"62.36\" y=\"26\" width=\"9.68\" height=\"8.4\" rx=\"2\"/><rect class=\"bar peach\" x=\"62.36\" y=\"34.4\" width=\"9.68\" height=\"75.6\" rx=\"2\"/><rect class=\"bar peach\" x=\"74.04\" y=\"26\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar peach\" x=\"85.72\" y=\"26\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar peach\" x=\"97.4\" y=\"26\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar peach\" x=\"109.08\" y=\"26\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar peach\" x=\"120.76\" y=\"26\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar peach\" x=\"132.44\" y=\"26\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar peach\" x=\"144.12\" y=\"26\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar peach\" x=\"155.8\" y=\"26\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar peach\" x=\"167.48\" y=\"26\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar peach\" x=\"179.16\" y=\"26\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar peach\" x=\"190.84\" y=\"26\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar peach\" x=\"202.52\" y=\"26\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar peach\" x=\"214.2\" y=\"26\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar peach\" x=\"225.88\" y=\"26\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar peach\" x=\"237.56\" y=\"26\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar mint\" x=\"249.24\" y=\"26\" width=\"9.68\" height=\"75.6\" rx=\"2\"/><rect class=\"bar peach\" x=\"249.24\" y=\"101.6\" width=\"9.68\" height=\"8.4\" rx=\"2\"/><rect class=\"bar peach\" x=\"260.92\" y=\"26\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar peach\" x=\"272.6\" y=\"26\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar peach\" x=\"284.28\" y=\"26\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar peach\" x=\"295.96\" y=\"26\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar peach\" x=\"307.64\" y=\"26\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar peach\" x=\"319.32\" y=\"26\" width=\"9.68\" height=\"84\" rx=\"2\"/><text class=\"lbl\" x=\"38\" y=\"142\">Five minutes together (the graph)</text><text class=\"cap sm mute\" x=\"32\" y=\"160\" text-anchor=\"end\">100</text><text class=\"cap sm mute\" x=\"32\" y=\"234\" text-anchor=\"end\">0</text><line class=\"axis\" x1=\"38\" y1=\"234\" x2=\"330\" y2=\"234\"/><rect class=\"bar lilac\" x=\"62.36\" y=\"218.88\" width=\"9.68\" height=\"15.12\" rx=\"2\"/><rect class=\"bar lilac\" x=\"74.04\" y=\"202.08\" width=\"9.68\" height=\"31.92\" rx=\"2\"/><rect class=\"bar lilac\" x=\"85.72\" y=\"185.28\" width=\"9.68\" height=\"48.72\" rx=\"2\"/><rect class=\"bar lilac\" x=\"97.4\" y=\"168.48\" width=\"9.68\" height=\"65.52\" rx=\"2\"/><rect class=\"bar lilac\" x=\"109.08\" y=\"151.68\" width=\"9.68\" height=\"82.32\" rx=\"2\"/><rect class=\"bar lilac\" x=\"120.76\" y=\"150\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar lilac\" x=\"132.44\" y=\"150\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar lilac\" x=\"144.12\" y=\"150\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar lilac\" x=\"155.8\" y=\"150\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar lilac\" x=\"167.48\" y=\"150\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar lilac\" x=\"179.16\" y=\"150\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar lilac\" x=\"190.84\" y=\"150\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar lilac\" x=\"202.52\" y=\"150\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar lilac\" x=\"214.2\" y=\"150\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar lilac\" x=\"225.88\" y=\"150\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar lilac\" x=\"237.56\" y=\"150\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar acc\" x=\"249.24\" y=\"165.12\" width=\"9.68\" height=\"68.88\" rx=\"2\"/><rect class=\"bar lilac\" x=\"260.92\" y=\"165.12\" width=\"9.68\" height=\"68.88\" rx=\"2\"/><rect class=\"bar lilac\" x=\"272.6\" y=\"165.12\" width=\"9.68\" height=\"68.88\" rx=\"2\"/><rect class=\"bar lilac\" x=\"284.28\" y=\"165.12\" width=\"9.68\" height=\"68.88\" rx=\"2\"/><rect class=\"bar lilac\" x=\"295.96\" y=\"165.12\" width=\"9.68\" height=\"68.88\" rx=\"2\"/><rect class=\"bar lilac\" x=\"307.64\" y=\"150\" width=\"9.68\" height=\"84\" rx=\"2\"/><rect class=\"bar lilac\" x=\"319.32\" y=\"150\" width=\"9.68\" height=\"84\" rx=\"2\"/><text class=\"cap sm mute\" x=\"67.2\" y=\"252\" text-anchor=\"middle\">18:02</text><text class=\"cap sm mute\" x=\"160.64\" y=\"252\" text-anchor=\"middle\">18:10</text><text class=\"cap sm mute\" x=\"254.08\" y=\"252\" text-anchor=\"middle\">18:18</text><text class=\"cap sm\" x=\"38\" y=\"274\">Marked: 18:18, 82 % failed</text></svg>",
+    "caption": "A run of the practice shop with ten payments in each minute."
+   },
+   "q": "The same command failed one time and worked one time. Why?",
+   "next": "When does a team need a fixed way of work?",
+   "refs": [
+    {
+     "title": "SRE workbook: Incident response",
+     "url": "https://sre.google/workbook/incident-response/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Is it an incident, and how bad?",
+   "steps": [
+    8,
+    11
+   ],
+   "still": "11.96",
+   "body": "Say the word \"incident\" when you can answer yes to one of three questions. They come from the SRE book of Google. SRE means site reliability engineering, the work that keeps large services running.\n\n1. Do customers feel the fault?\n2. Must a second team help?\n3. Is the fault still there after one hour of concentrated work?\n\nThen say how bad it is. A level is a short word for one decision: who must come, and when?\n\n| Level | Customers | Who comes, and why |\n|---|---|---|\n| 1 | They cannot do the thing that they came for | The people on call, also at night, because each minute costs orders |\n| 2 | One part is broken, but another way is there | The team of this part, today, because customers feel it |\n| 3 | They see nothing | Nobody at once. A ticket is enough |\n\nAlways write the level with its \"because\". Later, somebody can check the reason, and change the level.\n\nIf you are not sure between two levels, take the higher one. PagerDuty gives the same rule, and it also says: do not discuss the level during the incident. To send three people home is quick. To call them one hour late is not.\n\nMany companies write SEV-1 or SEV-2. SEV is short for severity: how bad it is. The number of levels is different in each company; PagerDuty has five.",
+   "try": {
+    "title": "Six faults, three levels",
+    "minutes": 5,
+    "steps": [
+     "Run the first line of the box. It shows six faults.",
+     "Write a level and a \"because\" for each one on paper. Use the table above.",
+     "Run the second line, and compare. The reason is more important than the number."
+    ],
+    "expect": "Two faults have level 1, two have level 2 and two have level 3. E is the difficult one: nobody feels it yet, but in 40 minutes nobody can pay.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cat faults.txt\ncat faults-answers.txt"
+    }
+   },
+   "no_figure": "Three levels with the same two questions are a table.",
+   "q": "When does a team need a fixed way of work?",
+   "next": "Who does what, and why not one person for all?",
+   "refs": [
+    {
+     "title": "SRE book: Managing incidents",
+     "url": "https://sre.google/sre-book/managing-incidents/",
+     "kind": "docs"
+    },
+    {
+     "title": "PagerDuty: Severity levels",
+     "url": "https://docs.pagerduty.com/ops-guides/incident-response-guide/severity-levels",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Four roles",
+   "steps": [
+    12,
+    17
+   ],
+   "still": "17.96",
+   "body": "Give each job one name, say it aloud, and wait for a yes. \"Can somebody look at the database?\" gets no answer, because each person waits for another one.\n\n| Role | Does | Does not |\n|---|---|---|\n| Lead | Knows the full picture, sets the level, decides the next step | Type commands, or read one log for ten minutes |\n| Worker | Makes each change, one at a time | Decide alone, or answer the boss |\n| Speaker | Tells customers and the boss what is known, and when more comes | Guess a cause, or promise an end |\n| Writer | Writes each fact, change and decision with its time | Wait until later |\n\nThese are simple words of this lesson. In the documentation, you find other names:\n\n| Here | Google | PagerDuty |\n|---|---|---|\n| Lead | Incident commander | Incident commander |\n| Worker | Operations lead | Subject matter expert |\n| Speaker | Communications lead | Customer liaison, internal liaison |\n| Writer | No own role: the commander keeps the page | Scribe |\n\nThe page is `incident.md`. It is empty, and it waits in the repository of the team:\n\n```md incident.md\n# Incident: (what do customers feel?)\n\nLevel: (1, 2 or 3, because ...)\nLead:\nWorker:\nSpeaker:\nWriter:\nOver:\n\n## Now\n\n(What do we do? Next news at ...)\n\n## Times\n\n(18:02 a fact, a decision, a change)\n```\n\nThe message of the speaker has three parts: what the customers feel, what the team does, and when the next news comes.\n\n```md message.md\nYou cannot pay at the moment.\nWe put the last version back.\nNext news at 18:30.\n```\n\nWhy a time? A person who does not know it asks again. On Monday, the boss asked four times. Choose a time that you can keep, for example 20 minutes.\n\nAfter five minutes, there is often nothing new to say. After an hour, people start to ask. When the time comes and nothing is new, write also this.",
+   "try": {
+    "title": "Two jobs with words",
+    "minutes": 5,
+    "steps": [
+     "Take a watch. Write your full address on paper, and measure the seconds.",
+     "Do it again, and count aloud from 30 down in steps of three at the same time. Measure again, and look at the numbers that you forgot.",
+     "Run the box. It shows the page of the team in the game, eleven minutes after the start.",
+     "Cover the lines under `## Times`. Which three questions can a new person answer from the top of the page alone?"
+    ],
+    "expect": "The second try is slower for most people, or the counting stops. The page answers who leads, how bad it is, and what happens now.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cat game.md"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the names of other companies as a table.",
+   "q": "Who does what, and why not one person for all?",
+   "next": "What does the lead decide first?",
+   "refs": [
+    {
+     "title": "PagerDuty: Different roles",
+     "url": "https://docs.pagerduty.com/ops-guides/incident-response-guide/different-roles",
+     "kind": "docs"
+    },
+    {
+     "title": "SRE book: Managing incidents",
+     "url": "https://sre.google/sre-book/managing-incidents/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Stop the damage first",
+   "steps": [
+    18,
+    22
+   ],
+   "still": "20.96",
+   "body": "Bring customers back to a good state first. Look for the cause when nobody waits.\n\nFour ways stop the damage without the cause. Try them from the top to the bottom:\n\n| Way | When | Look out |\n|---|---|---|\n| Put the old version back | A new version came shortly before the fault | Did it change the database too? See [Change a database with no pause](#d75) |\n| Switch the new part off | The part has a switch in the code | The switch must be tested before |\n| Take back a setting | Somebody changed a setting | The app often reads it only at its start |\n| Add copies | Too many customers, and each copy is busy | It does not help if the database is the slow part |\n\nSave the traces before you change something, because the old containers go away with their logs:\n\n```bash\nkubectl logs deployment/bookshop --tail=200 > shop.log\nkubectl get events > events.txt\n```\n\nThen the worker follows three steps for each change:\n\n1. Say it. \"I put version 2.3 back now.\" Wait three seconds. Somebody can still say stop.\n2. Do it. One change, not two.\n3. Say what you see. \"It is back. One test payment is good.\"\n\nWhen is the incident over? Not after the first good payment. In this shop, the graph needs five good minutes until no bad minute is in it. Zoe waits five minutes more, because a fault that comes back needs time to show itself. Take two times the window of your own graph. A fault that comes only each half hour needs a longer wait.\n\n`kubectl rollout undo` changes only the cluster. The file in the repository still says 2.4, and the next run of the pipeline brings it back. So the next task of the worker is to repair the file. If Argo CD runs your cluster, go back with a new commit in Git, as in [GitOps with Argo CD](#d47).",
+   "try": {
+    "title": "Monday in a cluster",
+    "minutes": 10,
+    "steps": [
+     "This box needs Docker, kind and kubectl. Without them, read it and go on: the next parts do not need it.",
+     "Run the box. It makes three versions of the shop and a cluster, and then it plays the evening in about three minutes. The practice customers pay all the time.",
+     "After each change, the box shows the last payments. Say which version answered.",
+     "Look at the list of the versions near the end. Then read why the same command works a second time."
+    ],
+    "expect": "After version 2.4 and after version 2.5, the last lines end with `bank says: no field amount`. After each undo, they end with `2.3 paid`. The list has the numbers 2, 3 and 4. So the version before Tom is number 3, the good one, and the second undo goes there. The first number of a payment is its time in seconds, as a computer counts it.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "bash cluster/build.sh\nkind create cluster --name first-thirty --wait 90s\nkind load docker-image bookshop:2.3 bookshop:2.4 bookshop:2.5 --name first-thirty\nkubectl apply -f cluster/bookshop.yaml -f cluster/town.yaml\nkubectl rollout status deployment/bookshop\nkubectl rollout status deployment/customers\nkubectl set image deployment/bookshop shop=bookshop:2.4\nsleep 30; kubectl logs deployment/customers --tail=2\nkubectl rollout undo deployment/bookshop\nsleep 30; kubectl logs deployment/customers --tail=2\nkubectl set image deployment/bookshop shop=bookshop:2.5\nsleep 30; kubectl logs deployment/customers --tail=2\nkubectl rollout history deployment/bookshop\nkubectl rollout undo deployment/bookshop\nsleep 30; kubectl logs deployment/customers --tail=2\nkind delete cluster --name first-thirty"
+    }
+   },
+   "no_figure": "Four ways with the same two questions are a table.",
+   "q": "What does the lead decide first?",
+   "next": "The shop works. What does the team learn from the evening?",
+   "refs": [
+    {
+     "title": "SRE workbook: Incident response",
+     "url": "https://sre.google/workbook/incident-response/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A review with no blame",
+   "steps": [
+    23,
+    25
+   ],
+   "still": "23.96",
+   "body": "Hold the review some days after the incident, when people still remember. Start with the timeline, and not with an opinion.\n\nFirst measure three lengths:\n\n| Length | Monday | The game |\n|---|---|---|\n| Until somebody saw it | 18:02 to 18:05: 3 minutes | 3 minutes |\n| Until the damage stopped | 18:02 to 20:04: 122 minutes | 18:02 to 18:12: 10 minutes |\n| Until the cause was repaired | 3 days | not a part of the game |\n\nThe game is no proof that roles make a team quicker: the team knew the fault. The proof is in the payments of Monday. The first rollback worked after 16 minutes, and a second change took it away.\n\nThe longest length shows where to work. A long first one needs a better alarm. A long second one needs a quick way back, and roles. A long third one needs time and a test.\n\nThen look for causes. Test each answer that names a person: put another person in the same place, with the same information. Does the same thing happen? If yes, the cause is in the place, and not in the person.\n\n| With blame | With no blame |\n|---|---|\n| Tom was careless | At 18:19, the pipeline let version 2.5 out, one minute after another change |\n| Nina read the graph in a wrong way | The title of the graph does not say that it counts five minutes |\n| Why did you not ask? | What did you see at that moment? |\n\n\"No blame\" does not mean \"no tasks\". It means that people can tell the truth. Without the honest answer of Tom, the line 18:19 stays empty, and the team repairs the wrong thing.",
+   "try": {
+    "title": "Four sentences with blame",
+    "minutes": 6,
+    "steps": [
+     "Run the first line of the box. It shows four sentences.",
+     "Write each one again. Say what happened, and what the work around the person did or did not show. Use no name.",
+     "Run the second line, and compare."
+    ],
+    "expect": "Each good answer has a fact that somebody can check, and a thing that the team can change. None of them says that a person must be better.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cat blame.txt\ncat blame-answers.txt"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The three lengths with their times are a table.",
+   "q": "The shop works. What does the team learn from the evening?",
+   "next": "How does a cause become work that somebody does?",
+   "refs": [
+    {
+     "title": "SRE book: Postmortem culture",
+     "url": "https://sre.google/sre-book/postmortem-culture/",
+     "kind": "docs"
+    },
+    {
+     "title": "SRE workbook: Postmortem culture",
+     "url": "https://sre.google/workbook/postmortem-culture/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "From why to a task",
+   "steps": [
+    26,
+    29
+   ],
+   "still": "28.96",
+   "body": "Ask \"why?\" until you reach a thing that the team can change. Then write a task.\n\n```md five-whys.md\nTwo hours of damage.\nWhy? Nobody saw that 2.3 helped.\nWhy? After one minute, 2.5 took over.\nWhy? Tom did not know about 2.3.\nWhy? It stood nowhere.\nWhy? Nobody had the job to write.\n```\n\nThis method is called *five whys*. It has three limits:\n\n- Five is not a rule. Stop when you can change the thing, and not when you come to five.\n- One line of questions finds one cause. Most incidents have more. So go back up, and ask for a second answer at each line.\n- \"Why did you\" sounds like blame. John Allspaw, an engineer who wrote about incidents for many years, prefers \"how\": how did this look to you at that moment?\n\nA task has four parts. If one part is missing, nobody does it, or nobody can see that it is done:\n\n| Not a task | A task |\n|---|---|\n| We must be more careful | In an incident, only the worker can ship |\n| The team does it | Tom |\n| Soon | 14 January |\n| \"It is done\" | In a game, Tom tries to ship, and the pipeline says STOP |\n\nThe last row is the check. The best check is one that a machine or a game can do again.\n\nThis is the work of Tom, the first step of the pipeline. It reads the page of the incident:\n\n```bash may-ship.sh:17\n#!/usr/bin/env bash\n# may-ship.sh NAME [PAGE]: the first step of a pipeline.\n# While an incident is open, only the worker can ship.\n# Exit code 0: go on. Exit code 1: the pipeline stops here.\nset -euo pipefail\nwho=$1 page=${2:-incident.md}\nline() { sed -n \"s/^$1: *//p\" \"$page\"; }\ngo() { echo \"GO: $1\"; exit 0; }\nstop() { echo \"STOP: an incident is open. $1\"; exit 1; }\n\n# no page, or a page with no lead: nobody opened an incident\nif [ ! -f \"$page\" ]; then go \"no open incident\"; fi\nif [ -z \"$(line Lead)\" ]; then go \"no open incident\"; fi\nif [ -n \"$(line Over)\" ]; then go \"no open incident\"; fi\nworker=$(line Worker)\nif [ -z \"$worker\" ]; then stop \"It has no worker yet.\"; fi\nif [ \"$who\" = \"$worker\" ]; then go \"$who is the worker\"; fi\nstop \"Only $worker ships. Ask $(line Lead).\"\n```\n\n`sed -n \"s/^Worker: *//p\"` prints what stands behind the word `Worker:` on the page. An incident is open when the page has a lead and the line `Over:` is empty. So the empty page in the repository stops nobody.\n\nIn a real pipeline, the name comes from the pipeline itself, for example `GITHUB_ACTOR` on GitHub. If a person types the name, the person can type a wrong one.\n\nThe script guards only the pipeline. A person with rights in the cluster can still go around it with `kubectl`. So the rule \"only the worker changes the system\" stays a rule for people too.\n\nWrite the date of the second look into the review. On this day, open each task and do its check. A task that is not done gets a new date, for example 28 January, and a reason. Or the team removes it and says why.",
+   "try": {
+    "title": "Do the check of a task",
+    "minutes": 4,
+    "steps": [
+     "Run the first line of the box: Tom tries to ship during the incident. `echo $?` prints the exit code.",
+     "Run the next line: Nina is the worker.",
+     "The next two lines end the incident on a copy of the page. Then Tom tries again.",
+     "The last line removes the copy."
+    ],
+    "expect": "Tom gets `STOP: an incident is open. Only Nina ships. Ask Zoe.` and the exit code 1. Nina gets `GO: Nina is the worker` and 0. After the end of the incident, Tom gets `GO: no open incident` and 0.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "./may-ship.sh Tom game.md; echo $?\n./may-ship.sh Nina game.md; echo $?\nsed 's/^Over:/Over: 18:22/' game.md > over.md\n./may-ship.sh Tom over.md; echo $?\nrm over.md"
+    }
+   },
+   "no_figure": "The way of the questions is a list, and the tasks are a table.",
+   "q": "How does a cause become work that somebody does?",
+   "next": "Do you need all this for a small fault?",
+   "refs": [
+    {
+     "title": "SRE workbook: Postmortem culture",
+     "url": "https://sre.google/workbook/postmortem-culture/",
+     "kind": "docs"
+    },
+    {
+     "title": "John Allspaw: The infinite hows",
+     "url": "https://www.oreilly.com/radar/the-infinite-hows/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When less is enough",
+   "steps": [
+    30,
+    32
+   ],
+   "still": "32.96",
+   "body": "Use as many roles as the fault needs. The page with the times is useful each time.\n\n| Case | Roles |\n|---|---|\n| One person repairs a small fault in ten minutes | None. Write the times |\n| Two people | One is the worker. The other one leads, speaks and writes |\n| Four people or more | One role for each. All others look, and give ideas to the lead |\n| Many teams, some hours | The lead gets a helper, and each team has one worker with its own part |\n\nA lead gets tired. Give the role away with two sentences: \"You lead now.\" And the answer: \"Yes, I lead.\" Then tell all others. The SRE book asks for this clear yes, because without it two people lead, or nobody.\n\nTrain with a game, because no team learns a new way of talk in a bad night. `drill.md` has one for three or four people. It needs 45 minutes, a watch and no computer. Change the roles each time. Then more than one person can lead.",
+   "try": {
+    "title": "Prepare the game",
+    "minutes": 4,
+    "steps": [
+     "Run the box, and read the seven points.",
+     "Ask two or three colleagues for 45 minutes this month. Choose who is the reader.",
+     "After the game, put the page of the game into the repository. It is your first example."
+    ],
+    "expect": "A page with seven points and a table of five answers. Only the reader sees it before the game.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cat drill.md"
+    }
+   },
+   "no_figure": "Four cases with one answer each are a table.",
+   "q": "Do you need all this for a small fault?",
+   "next": "Only the worker changes the system. But how does a system know who may do what? The lesson [Rights in the cloud](#d81) builds this up.",
+   "refs": [
+    {
+     "title": "SRE book: Managing incidents",
+     "url": "https://sre.google/sre-book/managing-incidents/",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 3,
+ "analogy": "The film compares the team with a fire brigade. One person leads and holds no hose. One team works at the fire. One person talks to the neighbours, and one writes the times on a board. The picture stops at one place: a brigade trains often, and each jacket shows the role. In your team, somebody must say the roles aloud each time.",
+ "in_your_world": "You meet this in the chat channel of your team, when five people write \"I look at it\" and nobody writes what they changed. You meet it on the status page of a cloud provider: \"We found the problem. Next update at 14:30.\" And you meet it in tools such as PagerDuty, where an incident has a priority and people with roles.",
+ "mistake": "The usual mistake is that the best engineer leads. This person knows the system best, so after two minutes, this person reads a log and no longer sees the rest. Let the best engineer be the worker. The lead needs calm questions, and not the deepest knowledge.",
+ "compare": {
+  "title": "The incident and the review",
+  "head": [
+   "Question",
+   "In the incident",
+   "In the review"
+  ],
+  "rows": [
+   [
+    "What is the aim?",
+    "Customers can work again",
+    "The same evening does not come again"
+   ],
+   [
+    "Which question?",
+    "What changed last?",
+    "Why was this possible, and why so long?"
+   ],
+   [
+    "Who decides?",
+    "One person, the lead",
+    "The team together"
+   ],
+   [
+    "How quick?",
+    "Minutes",
+    "One hour, some days later"
+   ],
+   [
+    "What stays?",
+    "The page with the times",
+    "Tasks with a name, a date and a check"
+   ]
+  ],
+  "note": "Do not mix the two. \"Why did you do this?\" costs minutes in the incident, and \"quick, next change\" costs the lesson in the review."
+ },
+ "worked": {
+  "title": "From five lines to a decision",
+  "steps": [
+   {
+    "say": "A different day. You lead, and the writer has these five lines.",
+    "code": "10:00 a new version of the search\n10:04 alarm: the search is slow\n10:06 Max: a larger database\n10:07 Emma puts the search back\n10:09 the search is quick again",
+    "lang": "text"
+   },
+   {
+    "say": "First the level. The search is slow, but customers can still buy. So it is level 2, because another way is there."
+   },
+   {
+    "say": "Then the lengths. Seen after 4 minutes: 10:00 to 10:04. The damage stopped after 9 minutes: 10:00 to 10:09."
+   },
+   {
+    "say": "What helped? Two changes came in two minutes: 10:06 and 10:07. So nobody can say it. \"Emma did\" is only probable."
+   },
+   {
+    "say": "You need a test in a quiet moment: take back the size of the database, wait ten minutes, and look at each minute alone."
+   },
+   {
+    "say": "The task blames no person, because each of the two had a good idea.",
+    "code": "Task: In an incident, one worker makes all changes\nName: Emma\nUntil: 20 January\nCheck: a game with two repairs at one time",
+    "lang": "text"
+   }
+  ]
+ },
+ "lab": {
+  "title": "Fill the page of Monday",
+  "minutes": 30,
+  "files": [
+   "labs/first-thirty/chat.txt",
+   "labs/first-thirty/payments-1.csv",
+   "labs/first-thirty/incident.md",
+   "labs/first-thirty/review-empty.md"
+  ],
+  "run": "cp incident.md monday.md",
+  "steps": [
+   "Open `labs/first-thirty`, and run the command above. Open `monday.md` in your editor.",
+   "Read `chat.txt`, and write each change and each important fact under `## Times`. For some changes, the chat has no true time. Find their minutes in `payments-1.csv` with the commands of \"Find the good minute\".",
+   "Fill the upper lines: the level with its because, and who had which role. \"Nobody\" is a correct answer.",
+   "Calculate two lengths: until somebody saw the fault, and until the damage stopped. The payments stop at 18:30, so take the end from the chat.",
+   "Copy `review-empty.md` to `my-review.md`, and write two causes and two tasks. Each task has a name, a date and a check."
+  ],
+  "hints": [
+   "Four people changed something on Monday, and one of the changes is about the office and not about the shop.",
+   "The minute of version 2.3 is in the second column of the payments. Look where the version changes.",
+   "One line of the chat has the cause of the fault, and nobody answered it. It is from 18:50."
+  ],
+  "done_when": "Your page has a line for 18:18 and one for 18:19, and the two lengths are 3 and 122 minutes. Compare it with `monday-answer.md`, and your review with `review.md`. Your causes can be different. Each one is good if the team can change it. At the end, delete `monday.md` and `my-review.md`."
+ },
+ "drill": {
+  "title": "One average on paper",
+  "minutes": 5,
+  "prompt": "Close this page. In each minute, ten customers pay. From 09:00 to 09:04, all payments fail: these are five minutes. At 09:05, somebody puts the old version back, and all payments are good from this minute on. What does a graph of the last five minutes show at the end of 09:05, of 09:07 and of 09:09? After which minute is it safe to say that the change helped, if you look at each minute alone?",
+  "answer": {
+   "lang": "md",
+   "src": "1. End of 09:05: the five minutes are 09:01 to 09:05. Four are bad: 40 of 50, so 80 percent.\n2. End of 09:07: 09:03 to 09:07. Two are bad: 20 of 50, so 40 percent.\n3. End of 09:09: 09:05 to 09:09. None is bad: 0 percent.\n4. Each minute alone: 09:05 shows 0 of 10 already. One minute is a good sign.\n   Wait for more of them, because a fault can come back."
+  }
+ },
+ "recap": [
+  "Say the word incident early. One yes is enough: customers feel it, a second team must help, or it is open for an hour.",
+  "One person leads, one changes the system, one speaks and one writes. Each role has a name and an answer.",
+  "Say each change before you do it. Do one at a time, and then say what you see.",
+  "Stop the damage first. For this, you need the last good state, and not the cause.",
+  "An average of five minutes hides one good minute. After a change, look at each minute alone.",
+  "If another person makes the same mistake, the person is not the cause. A task has a name, a date and a check."
+ ],
+ "quiz": [
+  {
+   "q": "You lead an incident. You know the payment service better than all others, and the worker is slow. What do you do?",
+   "options": [
+    "You take over the keyboard for some minutes",
+    "You give the lead to another person by name, and then you work",
+    "You do both, because you are quick",
+    "You ask a second person to make changes too"
+   ],
+   "answer": 1,
+   "why": "You can change your role, but you cannot have both. When you type, nobody sees the full picture. First another person must say yes to the lead."
+  },
+  {
+   "q": "A colleague writes: \"I have a repair for the cause, it needs five minutes. The rollback needs one.\" Customers cannot buy. What comes first?",
+   "options": [
+    "The repair, because then the fault is gone",
+    "Both at the same time, because the quicker one wins",
+    "The rollback. The repair waits on the page",
+    "Nothing, until the cause is proved"
+   ],
+   "answer": 2,
+   "why": "The rollback stops the damage and goes to a state that worked before. A new repair in a hurry can have a fault of its own. And with both at one time, nobody knows which one helped."
+  },
+  {
+   "q": "Which sentence belongs into a review with no blame?",
+   "options": [
+    "Olivia forgot to test the file",
+    "The pipeline accepts a file with an empty address",
+    "The team must work with more care",
+    "It was a human error"
+   ],
+   "answer": 1,
+   "why": "It names a thing that somebody can change and check. The three others name a person, or a wish. With them, the next person can make the same mistake."
+  },
+  {
+   "q": "The review of last month has the task: \"Better alarms. Platform team. Soon.\" What is missing?",
+   "options": [
+    "One name, a date and a check",
+    "Only a higher level",
+    "A longer text",
+    "The name of the guilty person"
+   ],
+   "answer": 0,
+   "why": "In a team, each one thinks that another one does it. \"Soon\" never ends, and \"better\" cannot be checked. Write one name, one day, and for example: \"An alarm comes two minutes after the payments fail.\""
+  },
+  {
+   "q": "Nina runs `kubectl rollout undo`, and the shop works again. The next day, the pipeline applies the file from the repository, with no change in it. What happens?",
+   "from": "d40",
+   "options": [
+    "Nothing, because the undo also changed the file",
+    "The bad version comes back, because the file still names it",
+    "The command stops with an error",
+    "Kubernetes asks which version is right"
+   ],
+   "answer": 1,
+   "why": "The undo changes only the cluster. The file in the repository still has the bad version. So after an undo, the worker also repairs the file."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Incident",
+   "plain": "A fault that customers feel, that needs a second team, or that is still open after an hour. It goes before all other work."
+  },
+  {
+   "term": "Lead",
+   "plain": "The person who knows the full picture and decides the next step. The lead repairs nothing."
+  },
+  {
+   "term": "Worker",
+   "plain": "The only person who changes the system during an incident."
+  },
+  {
+   "term": "Speaker",
+   "plain": "The person who tells customers and the boss what is known, and when the next news comes."
+  },
+  {
+   "term": "Writer",
+   "plain": "The person who writes each fact, change and decision with its time."
+  },
+  {
+   "term": "Timeline",
+   "plain": "The facts, changes and decisions of an incident in the order of their times."
+  },
+  {
+   "term": "Average",
+   "plain": "One number for many values. A graph of five minutes shows such a number, and it can hide one good or bad minute."
+  },
+  {
+   "term": "Review with no blame",
+   "plain": "A talk after the incident. It looks for causes that the team can change, and not for a guilty person. Its usual name is blameless postmortem."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "cp incident.md monday.md",
+   "what": "Start a new page for an incident."
+  },
+  {
+   "cmd": "python3 minutes.py payments-1.csv 18:15 18:21",
+   "what": "Count the failed payments of each minute, and of five minutes together."
+  },
+  {
+   "cmd": "kubectl rollout undo deployment/bookshop",
+   "what": "Put the version before back."
+  },
+  {
+   "cmd": "kubectl rollout history deployment/bookshop",
+   "what": "Show the numbers of the versions that were in use."
+  },
+  {
+   "cmd": "kubectl logs deployment/bookshop --tail=200 > shop.log",
+   "what": "Save the end of the log before a change."
+  },
+  {
+   "cmd": "./may-ship.sh Tom game.md",
+   "what": "Ask if this person can ship now."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A colleague says: \"On Monday, Tom broke the shop a second time. He must ask the next time, and then the problem is solved.\" Explain in four sentences why this is not enough.",
+  "answer": "Tom had a good idea, and nothing around him showed that Nina had made a change one minute before. Another person in his place, with the same loud call and the same open pipeline, does the same thing. So the next incident has the same mistake with another name. We change the place and not the person: one worker makes all changes, one writer writes them down, and the pipeline stops all others while an incident is open."
+ },
+ "interview": [
+  {
+   "q": "You are the first person in a call, and nobody can pay. What do you do in the first five minutes?",
+   "a": "I say that this is an incident and that I lead. I give out three roles by name: one person changes the system, one speaks to customers and the boss, and one writes the times. I set the level with a reason. Then I ask what changed last. If a new version came shortly before the fault, we save the log and roll back, before we look for the cause."
+  },
+  {
+   "q": "Why must the lead not repair?",
+   "a": "To repair, you look deep into one thing. To lead, you look at all things. One person who does both loses the full picture, and then two people make changes that cross, or nobody informs the customers. If I am the only one who can repair, I give the lead away by name and wait for a yes."
+  },
+  {
+   "q": "What makes a good task after an incident?",
+   "a": "It changes a tool or a way of work, and not a wish such as more care. It has one owner, a date, and a check that shows it is done, for example a test that fails with the old fault. And the team has a date to look at all tasks again, because they are easy to forget when the system works."
+  },
+  {
+   "q": "What are the limits of five whys?",
+   "a": "It gives one line of causes, and the person who asks chooses this line. Most incidents have more than one cause. So I ask for a second answer at each step, and I also ask why the damage took so long. The word why can also sound like blame. So I ask people what they saw and knew at that moment."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "Why did `kubectl rollout undo` work two times? Each version of a Deployment has a number, a revision. \"Undo\" means: take the version before this one. On Monday, the numbers were these:\n\n| Moment | The change | Revision | Version |\n|---|---|---|---|\n| before 18:02 | | 1 | 2.3 |\n| 18:02 | a new version | 2 | 2.4 |\n| 18:18 | undo | 3 | 2.3 |\n| 18:19 | the version of Tom | 4 | 2.5 |\n| 20:04 | undo | 5 | 2.3 |\n\nBefore the last undo, the list of the cluster has the numbers 2, 3 and 4. So the version before Tom was the good one. Now Nina runs the undo, and then the same command again. The version before 2.3 is now 2.5, so the bad one comes back. Undo goes back and forth between two versions. In a call with many people, use the number, because it always means the same version:\n\n```bash\nkubectl rollout history deployment/bookshop --revision=3\nkubectl rollout undo deployment/bookshop --to-revision=3\n```\n\nThe first line shows the image of this revision, so you see where you go before you go. After an undo, the old number goes away and the version gets a new one. So look at the list again before each use.\n\nThis list has no times and no names. It says that version 2.3 was there between two others, and not when or because of whom. For this, you need the page of the writer."
+ },
+ "sources": [
+  {
+   "title": "SRE book: Managing incidents",
+   "url": "https://sre.google/sre-book/managing-incidents/"
+  },
+  {
+   "title": "SRE workbook: Incident response",
+   "url": "https://sre.google/workbook/incident-response/"
+  },
+  {
+   "title": "SRE workbook: Postmortem culture",
+   "url": "https://sre.google/workbook/postmortem-culture/"
+  },
+  {
+   "title": "PagerDuty: Different roles",
+   "url": "https://docs.pagerduty.com/ops-guides/incident-response-guide/different-roles"
+  },
+  {
+   "title": "John Allspaw: The infinite hows",
+   "url": "https://www.oreilly.com/radar/the-infinite-hows/"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. In the back row are Tom, the shop and a customer. In the middle row are the page incident.md, Nina and Leo. In the front row are Sam and Zoe.",
+  "legend": [
+   [
+    "a change that helps",
+    "mine"
+   ],
+   [
+    "a change that does damage",
+    "msg"
+   ],
+   [
+    "a question or a payment",
+    "req"
+   ],
+   [
+    "it is stopped, or it fails",
+    "kill"
+   ],
+   [
+    "an answer",
+    "back"
+   ],
+   [
+    "news for customers",
+    "ping"
+   ],
+   [
+    "a line on the page",
+    "write"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -471,
+    -222,
+    800,
+    446
+   ],
+   "phone": [
+    -252,
+    -226,
+    470,
+    476
+   ]
+  },
+  "slots": {
+   "tom": {
+    "wide": [
+     -280,
+     -44
+    ],
+    "phone": [
+     -176,
+     28
+    ]
+   },
+   "shop": {
+    "wide": [
+     -140,
+     -166
+    ],
+    "phone": [
+     -140,
+     -194
+    ]
+   },
+   "customers": {
+    "wide": [
+     104,
+     -162
+    ],
+    "phone": [
+     76,
+     -198
+    ]
+   },
+   "page": {
+    "wide": [
+     -140,
+     152
+    ],
+    "phone": [
+     -112,
+     174
+    ]
+   },
+   "nina": {
+    "wide": [
+     0,
+     -42
+    ],
+    "phone": [
+     28,
+     -58
+    ]
+   },
+   "leo": {
+    "wide": [
+     232,
+     -62
+    ],
+    "phone": [
+     170,
+     -136
+    ]
+   },
+   "sam": {
+    "wide": [
+     96,
+     156
+    ],
+    "phone": [
+     92,
+     168
+    ]
+   },
+   "zoe": {
+    "wide": [
+     242,
+     76
+    ],
+    "phone": [
+     140,
+     128
+    ]
+   }
+  },
+  "things": {
+   "tom": {
+    "kind": "Person",
+    "at": [
+     -10,
+     -10
+    ],
+    "phone": [
+     -12,
+     -3
+    ],
+    "name": "Tom",
+    "opts": {
+     "role": "engineer",
+     "cut": "short",
+     "hair": "#6B4A35",
+     "shirt": "#5E9698",
+     "wears": "jumper",
+     "skin": "light",
+     "face": "right",
+     "hold": "laptop"
+    }
+   },
+   "shop": {
+    "kind": "ClusterNode",
+    "at": [
+     -10,
+     0
+    ],
+    "phone": [
+     -12,
+     2
+    ],
+    "name": "Shop",
+    "tag": "over",
+    "opts": {
+     "pods": [
+      null,
+      "blue"
+     ],
+     "off": false
+    }
+   },
+   "customers": {
+    "kind": "Person",
+    "at": [
+     -10,
+     10
+    ],
+    "phone": [
+     -12,
+     12
+    ],
+    "name": "Customers",
+    "opts": {
+     "role": "customer",
+     "face": "left",
+     "hold": "phone"
+    }
+   },
+   "page": {
+    "kind": "Form",
+    "at": [
+     0,
+     -10
+    ],
+    "phone": [
+     3,
+     -11
+    ],
+    "name": "incident.md",
+    "tag": "over",
+    "opts": {
+     "scale": 1.25,
+     "rows": [
+      {},
+      {},
+      {}
+     ]
+    }
+   },
+   "nina": {
+    "kind": "Person",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     2
+    ],
+    "name": "Nina",
+    "opts": {
+     "role": "engineer",
+     "cut": "long",
+     "hair": "#2F2624",
+     "shirt": "#A8604F",
+     "wears": "jumper",
+     "skin": "mid",
+     "face": "right",
+     "hold": "laptop"
+    }
+   },
+   "leo": {
+    "kind": "Person",
+    "at": [
+     0,
+     10
+    ],
+    "phone": [
+     0,
+     12
+    ],
+    "name": "Leo",
+    "opts": {
+     "role": "engineer",
+     "cut": "short",
+     "hair": "#8C9099",
+     "shirt": "#36425C",
+     "wears": "jumper",
+     "skin": "light",
+     "face": "left",
+     "hold": "phone",
+     "glasses": true
+    }
+   },
+   "sam": {
+    "kind": "Person",
+    "at": [
+     10,
+     -10
+    ],
+    "phone": [
+     12,
+     -11
+    ],
+    "name": "Sam",
+    "opts": {
+     "role": "engineer",
+     "cut": "short",
+     "hair": "#4A3325",
+     "shirt": "#6F8F6B",
+     "wears": "jumper",
+     "skin": "light",
+     "face": "right",
+     "hold": "book",
+     "beard": true
+    }
+   },
+   "zoe": {
+    "kind": "Person",
+    "at": [
+     10,
+     0
+    ],
+    "phone": [
+     7,
+     2
+    ],
+    "name": "Zoe",
+    "opts": {
+     "role": "engineer",
+     "cut": "afro",
+     "hair": "#1F1B1A",
+     "shirt": "#8A8F5C",
+     "wears": "hoodie",
+     "skin": "deep",
+     "face": "left",
+     "hold": "none"
+    }
+   }
+  },
+  "links": {
+   "ship": [
+    "tom",
+    "shop",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "fix": [
+    "nina",
+    "shop",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "pay": [
+    "customers",
+    "shop",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "news": [
+    "leo",
+    "customers",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "tell": [
+    "zoe",
+    "nina",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "write": [
+    "sam",
+    "page",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "Twelve people in one call",
+    "show": [
+     "tom",
+     "shop",
+     "customers",
+     "page",
+     "nina",
+     "leo",
+     "sam",
+     "zoe"
+    ],
+    "set": {
+     "shop": {
+      "pods": [
+       null,
+       "red"
+      ],
+      "off": false
+     }
+    },
+    "links": {
+     "news": "hide",
+     "tell": "hide",
+     "write": "hide"
+    },
+    "beats": [
+     {
+      "say": "At 18:02, version 2.4 goes live, and each payment fails.",
+      "voice": "At two past six, version two point four goes live, and each payment fails.",
+      "mark": [
+       "shop"
+      ],
+      "move": [
+       [
+        "pay",
+        "req"
+       ],
+       [
+        "pay",
+        "kill",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "shop",
+        "version 2.4",
+        "danger"
+       ]
+      ],
+      "links": {
+       "pay": "solid",
+       "ship": "dashed",
+       "fix": "dashed"
+      }
+     },
+     {
+      "say": "Many people try things at the same time, and nobody says what they do.",
+      "mark": [
+       "tom",
+       "nina"
+      ],
+      "move": [
+       [
+        "ship",
+        "req"
+       ],
+       [
+        "fix",
+        "req",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "tom",
+        "a guess",
+        "sand"
+       ],
+       [
+        "nina",
+        "a guess",
+        "sand"
+       ]
+      ],
+      "links": {
+       "pay": "dashed",
+       "ship": "solid",
+       "fix": "solid"
+      }
+     },
+     {
+      "say": "The customers get no answer, because nobody has the job to speak.",
+      "mark": [
+       "customers"
+      ],
+      "move": [
+       [
+        "pay",
+        "req"
+       ],
+       [
+        "pay",
+        "kill",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "customers",
+        "what is wrong?",
+        "danger"
+       ]
+      ],
+      "links": {
+       "pay": "solid",
+       "ship": "dashed",
+       "fix": "dashed"
+      }
+     },
+     {
+      "say": "The next morning, the page has more holes than times.",
+      "mark": [
+       "page"
+      ],
+      "notes": [
+       [
+        "page",
+        "no decision, holes",
+        "danger"
+       ]
+      ],
+      "set": {
+       "page": {
+        "rows": [
+         {
+          "label": "18:02"
+         },
+         {
+          "label": "",
+          "mark": "bad"
+         },
+         {
+          "label": "20:04"
+         }
+        ]
+       }
+      },
+      "links": {
+       "pay": "dashed",
+       "ship": "dashed",
+       "fix": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "Twelve helpers with no roles make twelve plans."
+    ],
+    "part": 0
+   },
+   {
+    "title": "Two changes cross",
+    "show": [
+     "tom",
+     "shop",
+     "customers",
+     "page",
+     "nina",
+     "leo",
+     "sam",
+     "zoe"
+    ],
+    "set": {
+     "shop": {
+      "pods": [
+       null,
+       "red"
+      ],
+      "off": false
+     }
+    },
+    "links": {
+     "news": "hide",
+     "tell": "hide",
+     "write": "hide"
+    },
+    "beats": [
+     {
+      "say": "At 18:18, Nina puts version 2.3 back, and the payments work.",
+      "voice": "At eighteen past six, Nina puts version two point three back, and the payments work.",
+      "mark": [
+       "nina"
+      ],
+      "move": [
+       [
+        "fix",
+        "mine"
+       ],
+       [
+        "pay",
+        "req"
+       ],
+       [
+        "pay",
+        "back",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "nina",
+        "18:18, version 2.3",
+        "mint"
+       ]
+      ],
+      "set": {
+       "shop": {
+        "pods": [
+         null,
+         "blue"
+        ],
+        "off": false
+       }
+      },
+      "links": {
+       "pay": "solid",
+       "ship": "dashed",
+       "fix": "solid"
+      },
+      "dim": [
+       "leo",
+       "sam",
+       "zoe"
+      ]
+     },
+     {
+      "say": "One minute later, Tom ships version 2.5, built on 2.4.",
+      "voice": "One minute later, Tom ships version two point five, built on two point four.",
+      "mark": [
+       "tom"
+      ],
+      "move": [
+       [
+        "ship",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "tom",
+        "18:19, version 2.5",
+        "danger"
+       ]
+      ],
+      "set": {
+       "shop": {
+        "pods": [
+         null,
+         "red"
+        ],
+        "off": false
+       }
+      },
+      "links": {
+       "pay": "dashed",
+       "ship": "solid",
+       "fix": "dashed"
+      },
+      "dim": [
+       "leo",
+       "sam",
+       "zoe"
+      ]
+     },
+     {
+      "say": "The payments fail again, and the graph of five minutes stays high.",
+      "mark": [
+       "customers"
+      ],
+      "move": [
+       [
+        "pay",
+        "req"
+       ],
+       [
+        "pay",
+        "kill",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "shop",
+        "never below 82 %",
+        "danger"
+       ]
+      ],
+      "links": {
+       "pay": "solid",
+       "ship": "dashed",
+       "fix": "dashed"
+      },
+      "dim": [
+       "leo",
+       "sam",
+       "zoe"
+      ]
+     },
+     {
+      "say": "Only the count of each minute alone shows the good one.",
+      "mark": [
+       "page"
+      ],
+      "notes": [
+       [
+        "page",
+        "18:18 was good",
+        "mint"
+       ]
+      ],
+      "set": {
+       "page": {
+        "rows": [
+         {
+          "label": "18:18",
+          "mark": "ok"
+         },
+         {
+          "label": "18:19",
+          "mark": "bad"
+         },
+         {
+          "label": ""
+         }
+        ]
+       }
+      },
+      "links": {
+       "pay": "dashed",
+       "ship": "dashed",
+       "fix": "dashed"
+      },
+      "dim": [
+       "leo",
+       "sam",
+       "zoe"
+      ]
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A repair can be right, and a second change can hide it."
+    ],
+    "part": 1
+   },
+   {
+    "title": "Is it an incident, and how bad?",
+    "show": [
+     "tom",
+     "shop",
+     "customers",
+     "page",
+     "nina",
+     "leo",
+     "sam",
+     "zoe"
+    ],
+    "set": {
+     "shop": {
+      "pods": [
+       null,
+       "red"
+      ],
+      "off": false
+     }
+    },
+    "links": {
+     "ship": "hide",
+     "fix": "hide",
+     "news": "hide",
+     "tell": "hide"
+    },
+    "beats": [
+     {
+      "say": "The alarm comes at 18:05, and customers feel the fault.",
+      "voice": "The alarm comes at five past six, and customers feel the fault.",
+      "mark": [
+       "customers"
+      ],
+      "move": [
+       [
+        "pay",
+        "req"
+       ],
+       [
+        "pay",
+        "kill",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "customers",
+        "nobody can pay",
+        "danger"
+       ]
+      ],
+      "links": {
+       "pay": "solid",
+       "write": "dashed"
+      },
+      "dim": [
+       "tom",
+       "nina",
+       "leo"
+      ]
+     },
+     {
+      "say": "One yes to three questions is enough: this is an incident.",
+      "mark": [
+       "zoe"
+      ],
+      "notes": [
+       [
+        "zoe",
+        "an incident!",
+        "violet"
+       ]
+      ],
+      "links": {
+       "pay": "dashed",
+       "write": "dashed"
+      },
+      "dim": [
+       "tom",
+       "nina",
+       "leo"
+      ]
+     },
+     {
+      "say": "Nobody can pay, and each minute costs ten orders, so it is level one.",
+      "mark": [
+       "zoe"
+      ],
+      "notes": [
+       [
+        "zoe",
+        "level 1",
+        "danger"
+       ]
+      ],
+      "links": {
+       "pay": "dashed",
+       "write": "dashed"
+      },
+      "dim": [
+       "tom",
+       "nina",
+       "leo"
+      ]
+     },
+     {
+      "say": "The level and its reason stand on the page.",
+      "mark": [
+       "page"
+      ],
+      "move": [
+       [
+        "write",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "page",
+        "level 1, because ...",
+        "sand"
+       ]
+      ],
+      "set": {
+       "page": {
+        "rows": [
+         {
+          "label": "Level 1",
+          "mark": "ok"
+         },
+         {
+          "label": "Lead"
+         },
+         {
+          "label": "Worker"
+         }
+        ]
+       }
+      },
+      "links": {
+       "pay": "dashed",
+       "write": "solid"
+      },
+      "dim": [
+       "tom",
+       "nina",
+       "leo"
+      ]
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Between two levels, take the higher one."
+    ],
+    "part": 2
+   },
+   {
+    "title": "Four roles",
+    "show": [
+     "tom",
+     "shop",
+     "customers",
+     "page",
+     "nina",
+     "leo",
+     "sam",
+     "zoe"
+    ],
+    "set": {
+     "shop": {
+      "pods": [
+       null,
+       "red"
+      ],
+      "off": false
+     }
+    },
+    "links": {
+     "ship": "hide",
+     "pay": "hide"
+    },
+    "beats": [
+     {
+      "say": "Zoe leads: she decides, and she types no command.",
+      "mark": [
+       "zoe"
+      ],
+      "move": [
+       [
+        "tell",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "zoe",
+        "lead",
+        "violet"
+       ]
+      ],
+      "links": {
+       "tell": "solid",
+       "fix": "dashed",
+       "news": "dashed",
+       "write": "dashed"
+      }
+     },
+     {
+      "say": "Nina is the worker, and only she changes the shop.",
+      "mark": [
+       "nina"
+      ],
+      "move": [
+       [
+        "tell",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "fix",
+        "mine",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "nina",
+        "worker",
+        "mint"
+       ]
+      ],
+      "links": {
+       "tell": "solid",
+       "fix": "solid",
+       "news": "dashed",
+       "write": "dashed"
+      }
+     },
+     {
+      "say": "Leo speaks: he tells the customers what is known, and when more news comes.",
+      "mark": [
+       "leo"
+      ],
+      "move": [
+       [
+        "news",
+        "ping"
+       ]
+      ],
+      "notes": [
+       [
+        "leo",
+        "speaker",
+        "sand"
+       ],
+       [
+        "customers",
+        "next news at 18:30",
+        "sand"
+       ]
+      ],
+      "links": {
+       "tell": "dashed",
+       "fix": "dashed",
+       "news": "solid",
+       "write": "dashed"
+      }
+     },
+     {
+      "say": "Sam writes each change with its time on the page.",
+      "mark": [
+       "sam"
+      ],
+      "move": [
+       [
+        "write",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "writer",
+        "sand"
+       ],
+       [
+        "page",
+        "facts with a time",
+        "sand"
+       ]
+      ],
+      "set": {
+       "page": {
+        "rows": [
+         {
+          "label": "18:06",
+          "mark": "ok"
+         },
+         {
+          "label": "18:07",
+          "mark": "ok"
+         },
+         {
+          "label": "18:09",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "tell": "dashed",
+       "fix": "dashed",
+       "news": "dashed",
+       "write": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "Four jobs with one name each, said aloud and answered."
+    ],
+    "part": 3
+   },
+   {
+    "title": "Stop the damage first",
+    "show": [
+     "tom",
+     "shop",
+     "customers",
+     "page",
+     "nina",
+     "leo",
+     "sam",
+     "zoe"
+    ],
+    "set": {
+     "shop": {
+      "pods": [
+       null,
+       "red"
+      ],
+      "off": false
+     },
+     "page": {
+      "rows": [
+       {
+        "label": "18:06",
+        "mark": "ok"
+       },
+       {
+        "label": "18:07",
+        "mark": "ok"
+       },
+       {
+        "label": "18:09",
+        "mark": "ok"
+       }
+      ]
+     }
+    },
+    "links": {
+     "ship": "hide",
+     "news": "hide"
+    },
+    "beats": [
+     {
+      "say": "Zoe asks what changed last: version 2.4, at 18:02.",
+      "voice": "Zoe asks what changed last: version two point four, at two past six.",
+      "mark": [
+       "zoe"
+      ],
+      "move": [
+       [
+        "tell",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "zoe",
+        "what changed last?",
+        "violet"
+       ],
+       [
+        "shop",
+        "version 2.4",
+        "danger"
+       ]
+      ],
+      "links": {
+       "tell": "solid",
+       "fix": "dashed",
+       "pay": "dashed",
+       "write": "dashed"
+      }
+     },
+     {
+      "say": "Nina says it, does it, and says what she sees.",
+      "mark": [
+       "nina"
+      ],
+      "move": [
+       [
+        "fix",
+        "mine"
+       ],
+       [
+        "tell",
+        "back",
+        1500,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "nina",
+        "2.3 is back",
+        "mint"
+       ],
+       [
+        "shop",
+        "version 2.3",
+        "mint"
+       ]
+      ],
+      "set": {
+       "shop": {
+        "pods": [
+         null,
+         "blue"
+        ],
+        "off": false
+       }
+      },
+      "links": {
+       "tell": "solid",
+       "fix": "solid",
+       "pay": "dashed",
+       "write": "dashed"
+      }
+     },
+     {
+      "say": "Tom has a repair too, but Zoe says: not now.",
+      "mark": [
+       "tom"
+      ],
+      "move": [
+       [
+        "pay",
+        "req"
+       ],
+       [
+        "pay",
+        "back",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "tom",
+        "not now",
+        "sand"
+       ],
+       [
+        "zoe",
+        "one change at a time",
+        "violet"
+       ]
+      ],
+      "links": {
+       "tell": "dashed",
+       "fix": "dashed",
+       "pay": "solid",
+       "write": "dashed"
+      }
+     },
+     {
+      "say": "After ten good minutes, Zoe says aloud that the incident is over.",
+      "mark": [
+       "page"
+      ],
+      "move": [
+       [
+        "write",
+        "write"
+       ],
+       [
+        "pay",
+        "req"
+       ],
+       [
+        "pay",
+        "back",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "zoe",
+        "over at 18:22",
+        "mint"
+       ],
+       [
+        "page",
+        "18:22 over",
+        "mint"
+       ]
+      ],
+      "set": {
+       "page": {
+        "rows": [
+         {
+          "label": "18:12",
+          "mark": "ok"
+         },
+         {
+          "label": "18:13"
+         },
+         {
+          "label": "18:22",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "tell": "dashed",
+       "fix": "dashed",
+       "pay": "solid",
+       "write": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "First let customers pay again, and look for the cause later."
+    ],
+    "part": 4
+   },
+   {
+    "title": "A review with no blame",
+    "show": [
+     "tom",
+     "shop",
+     "customers",
+     "page",
+     "nina",
+     "leo",
+     "sam",
+     "zoe"
+    ],
+    "set": {},
+    "links": {
+     "ship": "hide",
+     "fix": "hide",
+     "pay": "hide",
+     "news": "hide"
+    },
+    "beats": [
+     {
+      "say": "On Thursday, the team reads the timeline of Monday together.",
+      "mark": [
+       "page"
+      ],
+      "move": [
+       [
+        "write",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "page",
+        "122 minutes",
+        "danger"
+       ]
+      ],
+      "set": {
+       "page": {
+        "rows": [
+         {
+          "label": "18:18",
+          "mark": "ok"
+         },
+         {
+          "label": "18:19",
+          "mark": "bad"
+         },
+         {
+          "label": "20:04",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "write": "solid",
+       "tell": "dashed"
+      },
+      "dim": [
+       "shop",
+       "customers"
+      ]
+     },
+     {
+      "say": "The quick answer is that Tom was careless.",
+      "mark": [
+       "tom"
+      ],
+      "notes": [
+       [
+        "tom",
+        "a person?",
+        "danger"
+       ]
+      ],
+      "links": {
+       "write": "dashed",
+       "tell": "dashed"
+      },
+      "dim": [
+       "shop",
+       "customers"
+      ]
+     },
+     {
+      "say": "But with Leo in his place, the same thing happens.",
+      "mark": [
+       "leo"
+      ],
+      "notes": [
+       [
+        "leo",
+        "the same call",
+        "sand"
+       ]
+      ],
+      "links": {
+       "write": "dashed",
+       "tell": "dashed"
+      },
+      "dim": [
+       "shop",
+       "customers"
+      ]
+     },
+     {
+      "say": "So the cause is in the work around Tom: two people can ship at once.",
+      "mark": [
+       "page"
+      ],
+      "notes": [
+       [
+        "page",
+        "a cause that you can change",
+        "mint"
+       ]
+      ],
+      "links": {
+       "write": "dashed",
+       "tell": "dashed"
+      },
+      "dim": [
+       "shop",
+       "customers"
+      ]
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "If another person makes the same mistake, the person is not the cause."
+    ],
+    "part": 5
+   },
+   {
+    "title": "From why to a task",
+    "show": [
+     "tom",
+     "shop",
+     "customers",
+     "page",
+     "nina",
+     "leo",
+     "sam",
+     "zoe"
+    ],
+    "set": {
+     "page": {
+      "rows": [
+       {
+        "label": "cause"
+       },
+       {
+        "label": "cause"
+       },
+       {
+        "label": "cause"
+       }
+      ]
+     }
+    },
+    "links": {
+     "pay": "hide",
+     "news": "hide",
+     "tell": "hide"
+    },
+    "beats": [
+     {
+      "say": "The team asks why, until it finds things that it can change.",
+      "mark": [
+       "page"
+      ],
+      "move": [
+       [
+        "write",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "page",
+        "why? why? why?",
+        "violet"
+       ]
+      ],
+      "links": {
+       "ship": "dashed",
+       "fix": "dashed",
+       "write": "solid"
+      },
+      "dim": [
+       "customers",
+       "leo",
+       "zoe"
+      ]
+     },
+     {
+      "say": "Each cause gets a task with one name, one date and one check.",
+      "mark": [
+       "page"
+      ],
+      "notes": [
+       [
+        "page",
+        "name, date, check",
+        "mint"
+       ]
+      ],
+      "set": {
+       "page": {
+        "rows": [
+         {
+          "label": "Tom",
+          "mark": "ok"
+         },
+         {
+          "label": "Nina",
+          "mark": "ok"
+         },
+         {
+          "label": "Sam",
+          "mark": "ok"
+         }
+        ]
+       }
+      },
+      "links": {
+       "ship": "dashed",
+       "fix": "dashed",
+       "write": "dashed"
+      },
+      "dim": [
+       "customers",
+       "leo",
+       "zoe"
+      ]
+     },
+     {
+      "say": "Tom builds the first one: in an incident, the pipeline stops him.",
+      "mark": [
+       "tom"
+      ],
+      "move": [
+       [
+        "ship",
+        "kill"
+       ]
+      ],
+      "notes": [
+       [
+        "tom",
+        "STOP",
+        "mint"
+       ]
+      ],
+      "links": {
+       "ship": "solid",
+       "fix": "dashed",
+       "write": "dashed"
+      },
+      "dim": [
+       "customers",
+       "leo",
+       "zoe"
+      ]
+     },
+     {
+      "say": "Two weeks later, the team does each check, and one task gets a new date.",
+      "mark": [
+       "sam"
+      ],
+      "notes": [
+       [
+        "sam",
+        "28 January",
+        "sand"
+       ]
+      ],
+      "set": {
+       "page": {
+        "rows": [
+         {
+          "label": "Tom",
+          "mark": "ok"
+         },
+         {
+          "label": "Nina",
+          "mark": "ok"
+         },
+         {
+          "label": "Sam"
+         }
+        ]
+       }
+      },
+      "links": {
+       "ship": "dashed",
+       "fix": "dashed",
+       "write": "dashed"
+      },
+      "dim": [
+       "customers",
+       "leo",
+       "zoe"
+      ]
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "A task is done when its check says so."
+    ],
+    "part": 6
+   },
+   {
+    "title": "When less is enough",
+    "show": [
+     "tom",
+     "shop",
+     "customers",
+     "page",
+     "nina",
+     "leo",
+     "sam",
+     "zoe"
+    ],
+    "set": {},
+    "links": {
+     "ship": "hide",
+     "news": "hide"
+    },
+    "beats": [
+     {
+      "say": "For a small fault of ten minutes, one person repairs and writes the times.",
+      "mark": [
+       "nina"
+      ],
+      "move": [
+       [
+        "fix",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "nina",
+        "alone",
+        "sand"
+       ]
+      ],
+      "links": {
+       "fix": "solid",
+       "pay": "dashed",
+       "write": "dashed",
+       "tell": "dashed"
+      },
+      "dim": [
+       "tom"
+      ]
+     },
+     {
+      "say": "With two people, one works, and the other one does the rest.",
+      "mark": [
+       "zoe"
+      ],
+      "move": [
+       [
+        "tell",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "nina",
+        "works",
+        "mint"
+       ],
+       [
+        "zoe",
+        "leads, speaks, writes",
+        "violet"
+       ]
+      ],
+      "links": {
+       "fix": "dashed",
+       "pay": "dashed",
+       "write": "dashed",
+       "tell": "solid"
+      },
+      "dim": [
+       "tom"
+      ]
+     },
+     {
+      "say": "In a long night, the lead gives the role away by name.",
+      "mark": [
+       "leo"
+      ],
+      "notes": [
+       [
+        "zoe",
+        "you lead now",
+        "violet"
+       ],
+       [
+        "leo",
+        "yes, I lead",
+        "violet"
+       ]
+      ],
+      "links": {
+       "fix": "dashed",
+       "pay": "dashed",
+       "write": "dashed",
+       "tell": "dashed"
+      },
+      "dim": [
+       "tom"
+      ]
+     },
+     {
+      "say": "An empty page in the repository waits for the next incident.",
+      "mark": [
+       "page"
+      ],
+      "notes": [
+       [
+        "page",
+        "ready",
+        "mint"
+       ]
+      ],
+      "set": {
+       "page": {
+        "rows": [
+         {
+          "label": "Level"
+         },
+         {
+          "label": "Lead"
+         },
+         {
+          "label": "Worker"
+         }
+        ]
+       }
+      },
+      "links": {
+       "fix": "dashed",
+       "pay": "dashed",
+       "write": "dashed",
+       "tell": "dashed"
+      },
+      "dim": [
+       "tom"
+      ]
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Copy incident.md into your repository today."
+    ],
+    "part": 7
+   }
+  ]
+ }
+}

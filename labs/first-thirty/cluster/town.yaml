@@ -1,0 +1,46 @@
+# The practice bank and the practice customers. They run from the image of the shop.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bank
+spec:
+  selector:
+    matchLabels:
+      app: bank
+  template:
+    metadata:
+      labels:
+        app: bank
+    spec:
+      containers:
+        - name: bank
+          image: bookshop:2.3
+          command: ["python", "-u", "bank.py"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bank
+spec:
+  selector:
+    app: bank
+  ports:
+    - port: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: customers
+spec:
+  selector:
+    matchLabels:
+      app: customers
+  template:
+    metadata:
+      labels:
+        app: customers
+    spec:
+      containers:
+        - name: customers
+          image: bookshop:2.3
+          command: ["python", "-u", "customers.py"]

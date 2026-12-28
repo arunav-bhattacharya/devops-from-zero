@@ -1,0 +1,63 @@
+$ kubectl apply -f bookshop.yaml
+deployment.apps/bookshop created
+service/bookshop created
+now: bookshop:2.3
+$ kubectl set image deployment/bookshop shop=bookshop:2.4
+deployment.apps/bookshop image updated
+now: bookshop:2.4
+$ kubectl rollout undo deployment/bookshop
+deployment.apps/bookshop rolled back
+now: bookshop:2.3
+$ kubectl set image deployment/bookshop shop=bookshop:2.5
+deployment.apps/bookshop image updated
+now: bookshop:2.5
+$ kubectl rollout history deployment/bookshop
+deployment.apps/bookshop 
+REVISION  CHANGE-CAUSE
+2         <none>
+3         <none>
+4         <none>
+now: bookshop:2.5
+$ kubectl rollout history deployment/bookshop --revision=3
+deployment.apps/bookshop with revision #3
+Pod Template:
+  Labels:	app=bookshop
+	pod-template-hash=7949c9f5d8
+  Containers:
+   shop:
+    Image:	bookshop:2.3
+    Port:	<none>
+    Host Port:	<none>
+    Readiness:	http-get http://:8000/ delay=0s timeout=1s period=1s #success=1 #failure=3
+    Environment:	<none>
+    Mounts:	<none>
+  Volumes:	<none>
+  Node-Selectors:	<none>
+  Tolerations:	<none>
+now: bookshop:2.5
+$ kubectl rollout undo deployment/bookshop
+deployment.apps/bookshop rolled back
+now: bookshop:2.3
+$ kubectl rollout history deployment/bookshop
+deployment.apps/bookshop 
+REVISION  CHANGE-CAUSE
+2         <none>
+4         <none>
+5         <none>
+now: bookshop:2.3
+$ kubectl rollout undo deployment/bookshop
+deployment.apps/bookshop rolled back
+now: bookshop:2.5
+$ kubectl rollout history deployment/bookshop
+deployment.apps/bookshop 
+REVISION  CHANGE-CAUSE
+2         <none>
+5         <none>
+6         <none>
+now: bookshop:2.5
+$ kubectl rollout undo deployment/bookshop --to-revision=5
+deployment.apps/bookshop rolled back
+now: bookshop:2.3
+$ kubectl rollout undo deployment/bookshop --to-revision=5
+error: unable to find specified revision 5 in history
+now: bookshop:2.3

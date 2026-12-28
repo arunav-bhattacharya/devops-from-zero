@@ -1,0 +1,114 @@
+evenings.sh with FAST=20 on a Mac with 12 cores: a short test of the commands. Its clock means nothing, only the seconds of each rollout count.
+<tmp>/
+Creating cluster "dfz-d73-evening" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 2m0s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 2m0s for control-plane = Ready ⏳
+ • Ready after 17s 💚
+Set kubectl context to "kind-dfz-d73-evening"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-dfz-d73-evening
+
+Not sure what to do next? 😅  Check out https://kind.sigs.k8s.io/docs/user/quick-start/
+sha256:10f76a5207cb52a216efffc1190f43e05445928c255811d5a3d1a93dd1e2914b
+sha256:8ace2a2c2709b2e4a2a31a5c8265e0b36dda96e456ba1180b56741330c458079
+sha256:facf78dc57d9c45e621b25ecb199082edd9e7f149fe8075285666f4150e264de
+Image: "bookshop:2.3" with ID "sha256:10f76a5207cb52a216efffc1190f43e05445928c255811d5a3d1a93dd1e2914b" not yet present on node "dfz-d73-evening-control-plane", loading...
+Image: "bookshop:2.4" with ID "sha256:8ace2a2c2709b2e4a2a31a5c8265e0b36dda96e456ba1180b56741330c458079" not yet present on node "dfz-d73-evening-control-plane", loading...
+Image: "bookshop:2.5" with ID "sha256:facf78dc57d9c45e621b25ecb199082edd9e7f149fe8075285666f4150e264de" not yet present on node "dfz-d73-evening-control-plane", loading...
+namespace/first created
+deployment.apps/bookshop created
+service/bookshop created
+deployment.apps/bank created
+service/bank created
+deployment.apps/customers created
+deployment "bookshop" successfully rolled out
+deployment "bank" successfully rolled out
+deployment "customers" successfully rolled out
+namespace/second created
+deployment.apps/bookshop created
+service/bookshop created
+deployment.apps/bank created
+service/bank created
+deployment.apps/customers created
+deployment "bookshop" successfully rolled out
+deployment "bank" successfully rolled out
+deployment "customers" successfully rolled out
+T0=1798483270
+[second 18:00:06] $ kubectl -n second set image deployment/bookshop shop=bookshop:2.4 && kubectl -n second rollout status deployment/bookshop
+[first 18:00:06] $ kubectl -n first set image deployment/bookshop shop=bookshop:2.4 && kubectl -n first rollout status deployment/bookshop
+[first] deployment.apps/bookshop image updated
+[first] deployment "bookshop" successfully rolled out
+[first done 4 s later]
+[second] deployment.apps/bookshop image updated
+[second] deployment "bookshop" successfully rolled out
+[second done 4 s later]
+[second 18:00:36] $ kubectl -n second rollout undo deployment/bookshop && kubectl -n second rollout status deployment/bookshop
+[second] deployment.apps/bookshop rolled back
+[second] deployment "bookshop" successfully rolled out
+[second done 6 s later]
+[first 18:00:54] $ kubectl -n first rollout undo deployment/bookshop && kubectl -n first rollout status deployment/bookshop
+[first] deployment.apps/bookshop rolled back
+[first] deployment "bookshop" successfully rolled out
+[first done 5 s later]
+[first 18:00:59] $ kubectl -n first set image deployment/bookshop shop=bookshop:2.5 && kubectl -n first rollout status deployment/bookshop
+[first] deployment.apps/bookshop image updated
+[first] deployment "bookshop" successfully rolled out
+[first done 7 s later]
+[second 18:01:15] $ kubectl -n second rollout history deployment/bookshop
+[second] deployment.apps/bookshop 
+[second] REVISION  CHANGE-CAUSE
+[second] 2         <none>
+[second] 3         <none>
+[second] 
+[second done 0 s later]
+[second 18:01:15] $ kubectl -n second logs deployment/customers --tail=-1 > <tmp>/second.raw
+[second done 0 s later]
+[first 18:01:30] $ kubectl -n first rollout history deployment/bookshop
+[first] deployment.apps/bookshop 
+[first] REVISION  CHANGE-CAUSE
+[first] 2         <none>
+[first] 3         <none>
+[first] 4         <none>
+[first] 
+[first done 0 s later]
+[first 18:01:30] $ kubectl -n first rollout history deployment/bookshop --revision=3 | grep Image
+[first]     Image:	bookshop:2.3
+[first done 0 s later]
+[first 18:01:30] $ kubectl -n first logs deployment/customers --tail=-1 > <tmp>/first.raw
+[first done 0 s later]
+[first 18:01:30] $ kubectl -n first rollout undo deployment/bookshop && kubectl -n first rollout status deployment/bookshop
+[first] deployment.apps/bookshop rolled back
+[first] deployment "bookshop" successfully rolled out
+[first done 4 s later]
+[first 18:01:34] $ kubectl -n first logs deployment/customers --tail=4
+[first] 1798483342,502,2.5 bank says: no field amount
+[first] 1798483348,502,2.5 bank says: no field amount
+[first] 1798483354,502,2.5 bank says: no field amount
+[first] 1798483360,502,2.5 bank says: no field amount
+[first done 3 s later]
+[first 18:01:34] $ kubectl -n first rollout history deployment/bookshop
+[first] deployment.apps/bookshop 
+[first] REVISION  CHANGE-CAUSE
+[first] 2         <none>
+[first] 4         <none>
+[first] 5         <none>
+[first] 
+[first done 3 s later]
+      20 <tmp>/payments-1.csv
+      17 <tmp>/payments-2.csv
+      37 total
+Deleting cluster "dfz-d73-evening" ...
+Deleted nodes: ["dfz-d73-evening-control-plane"]
