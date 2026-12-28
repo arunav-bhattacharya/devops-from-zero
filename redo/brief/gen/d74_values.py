@@ -58,6 +58,9 @@ docker logs desk-live 2>&1 | grep "LOG:  redo"
 docker exec desk-live psql -c \
     "SELECT id, name FROM medicine WHERE name = 'Magnesium';"
 
+docker exec desk-live psql -c \
+    "DELETE FROM medicine WHERE name = 'Magnesium';"
+
 docker exec desk-live \
     pg_basebackup -D /base/monday -c fast
 

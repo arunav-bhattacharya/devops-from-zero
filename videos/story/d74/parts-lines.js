@@ -9,6 +9,7 @@ Object.assign(KIT.LINES, {
  "$ docker logs desk-live 2&gt;&amp;1 | grep \"LOG:  redo\"": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">logs</tspan> desk-live 2&gt;&amp;1 | <tspan fill=\"#3FD36B\">grep</tspan> <tspan fill=\"#E9CF5E\">\"LOG:  redo\"</tspan>",
  "$ docker exec desk-live psql -c \\": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">exec</tspan> desk-live psql <tspan fill=\"#3CCFE0\">-c</tspan> \\",
  "    \"SELECT id, name FROM medicine WHERE name = 'Magnesium';\"": "    <tspan fill=\"#E9CF5E\">\"SELECT id, name FROM medicine WHERE name = 'Magnesium';\"</tspan>",
+ "    \"DELETE FROM medicine WHERE name = 'Magnesium';\"": "    <tspan fill=\"#E9CF5E\">\"DELETE FROM medicine WHERE name = 'Magnesium';\"</tspan>",
  "$ docker exec desk-live \\": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">exec</tspan> desk-live \\",
  "    pg_basebackup -D /base/monday -c fast": "    pg_basebackup <tspan fill=\"#3CCFE0\">-D</tspan> /base/monday <tspan fill=\"#3CCFE0\">-c</tspan> fast",
  "    (patient, name) VALUES ('Ines Holm', 'Iron'), \\": "<tspan fill=\"#E9CF5E\">    (patient, name) VALUES ('Ines Holm', 'Iron'), </tspan><tspan fill=\"#3CCFE0\">\\</tspan>",

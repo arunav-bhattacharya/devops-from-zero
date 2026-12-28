@@ -9,7 +9,7 @@
     s += V.arr('M604,300 H676', [690, 300], o(1, '@lists', 2), NAVY, { w: 4, k: 1.3 }) + V.sheet(714, 170, 420, 260, k.known('practice-desk', 924, 254, 76) + text(924, 340, 'All the lists?', V.mid(34, 0, 700)) + text(924, 384, 'It needs a start', V.mid(26, V.BLUE)), o(1, '@lists', 2, ['1@start']));
     s += A.s + A.idle(0, o(2, 0, '2@copy')) + A.typ('t13a', 0, '$ docker exec desk-live \\', o(2, '@copy', 0), L(2, '@copy', 0) + 40, 44) + A.typ('t13b', 1, '    pg_basebackup -D /base/monday -c fast', o(2, '@copy', 0), L(2, '@copy', 0) + 1160, 44);
     s += V.boxC(LX, Y, 420, H, 'desk-live', o(2, 0)) + FL.map(function (f, i) { return V.p(db.hl(LX + 24, fy(i), 230, 46, 10) + V.fileD(LX + 24, fy(i), 230, f[0], f[1]), o(2, L(2, '@files', 0) + i * 130, 0, i === 3 ? ['4@journal'] : i === 2 ? ['5@indexes'] : [])); }).join('');
-    s += V.tx(LX + 28, Y + 332, '1,000 medicines', o(2, '@files'), 24) + V.tx(LX + 28, Y + 364, 'The test row is deleted again', o(2, '@files', 4), 21, V.MUT, 550);
+    s += V.tx(LX + 28, Y + 332, '1,000 medicines', o(2, '@files'), 24);
     s += V.hole(RX, Y + 42, 464, H - 42, 'Here comes the copy', o(2, '@copy', 3), 28) + V.monday(RX, Y, 464, H, o(3, 0, 0, ['6@base']));
     var g = function (i, w, x) { return x; }, m = [[0, 3, '@goes', 0], [1, 3, '@goes', 700], [3, 4, '@journal', 0], [2, 5, '@indexes', 0]];
     m.forEach(function (q) { var f = FL[q[0]]; s += V.g('f13' + q[0], V.fileD(0, 0, 230, f[0], f[1])); T['f13' + q[0]] = [[LX + 24, fy(q[0]), 0], [q[1], q[2], { o: 1 }, 60, q[3]], [q[1], q[2], { x: RX + 24 }, 720]]; });
