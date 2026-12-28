@@ -17,7 +17,7 @@ if [ -z "${DFZ_PLACE:-}" ] && ! away; then
   for n in 1 2 3; do ssh -o BatchMode=yes -o ConnectTimeout=6 -o ControlMaster=auto -o "ControlPath=/tmp/dfz-m2-look-%C" -o ControlPersist=120 mac2 true 2>/dev/null && { rm -f $OFF; n=ok; break; }; sleep 2; done; [ $n = ok ] || touch $OFF
 fi
 if [ -z "${DFZ_PLACE:-}" ] && away; then
-  P=here:4; [[ $what = lab || $what = run ]] && P=labhere:2; echo "[the second Mac is away, so this runs here ($P)]" >&2
+  P=here:4; [[ $what = lab || $what = run ]] && P=labhere:3; echo "[the second Mac is away, so this runs here ($P)]" >&2
   exec python3 redo/tools/turn.py $P 0 -- "$L/redo/tools/m2.sh" "$id" "$what" "$@"
 fi
 [ -z "${DFZ_PLACE:-}" ] && { P=m2:${M2_PLACES:-4},here:2; [[ $what = lab || $what = run ]] && { P=lab:5; grep -qsE "\bkind (create|load|delete|get|export|build)\b|istioctl|linkerd|kubectl" "${1:-/dev/null}" redo/brief/runs/$id/*.{sh,py,cmds} || [[ "$*" = *kind* ]] || P=lab:5,labhere:2; }; exec python3 redo/tools/turn.py $P 0 -- "$L/redo/tools/m2.sh" "$id" "$what" "$@"; }
