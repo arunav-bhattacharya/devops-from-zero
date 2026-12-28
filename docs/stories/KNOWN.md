@@ -1,36 +1,16 @@
 # What the viewer knows: the concepts in the order of the scripts
 
-Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 556 rows.
+Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 992 rows.
 
 **How to use it:** find your lesson in `redo/content/course.json`. All rows of the lessons before it are known. Give such a concept one sentence of reminder at its first use. A concept that is not here before your lesson needs a step of its own.
 
 “First look” means: the film gives one sentence, and a later lesson builds the concept up. Do not let your lesson stand on a first look.
 
-Lessons with no script yet: d44, d45, d46, d78, d48, d54, d60, d76, d75, d77, d74, d73, d81, d79, d80, d82, d83, d72, d69, d71, d70, d68. When one of them is written, its concepts come into this list. The course order counts, not the day of writing: d56, d62 and d67 use Helm, and d45 must build it up.
+Lessons with no script yet: d44, d46, d78, d48, d54, d73, d81, d79, d80, d82, d83, d70, d68. When one of them is written, its concepts come into this list. The course order counts, not the day of writing: d56, d62 and d67 use Helm, and d45 must build it up.
 
-## Words that the films use, but do not build up
+## Words that had no ground
 
-Build these up yourself if your lesson stands on them, until `FIRST.md` is repaired.
-
-| Word | First use | Where the ground is now |
-|---|---|---|
-| Database, table | d02 13.4, d07 1.1 | d84 step 3, d64 step 2 |
-| SQL | d07 21 (on the screen) | d84 step 4 |
-| Network, router | d10 6.2 | nowhere |
-| Connection | d10 14.2 | nowhere as a step; d57 step 18 and d59 step 22 show the use |
-| Request | d05 2.4 | d10 step 5 |
-| IP address | d05 1.1 | d10 step 6 |
-| Web server | d05 21.1 | d11 step 5, d17 step 14 |
-| Private and public address, `/16`, `/24`, `0.0.0.0/0` | d12 8.6 | d65 step 3 (only the four zeros), d65 step 15 (`/32`) |
-| Encrypt | d35 7.5 | nowhere; d11 step 6 has only the picture of the envelope |
-| Signature | d07 19.3, d11 7.5 | d59 step 12 |
-| Memory | d11 11.2 | d43 step 5 |
-| Processor | d14 1.5 | d43 step 9 |
-| Byte, megabyte, gigabyte | d07 2.6 | nowhere |
-| Linux | d02 13.5 | nowhere as a sentence; d17 step 7 has the kernel |
-| Signal (15 and 9) | d30 10.2 | d30 step 10 has only number nine |
-| Operator in a cluster | d52 19.1 | d62 step 7 |
-| Key of a payment (against a second payment) | d55 19.4 | nowhere |
+The first reading (`FIRST.md`) found 95 words with no ground. All have it now, and the list shows the step: for example database (d07), network and connection (d10), encrypt (d11), the slash in an address (d12), the kernel (d17), YAML (d21), the next word of an AI model (d65). If you find a word that a film uses before its ground, say it in your report.
 
 ## Words with more than one meaning
 
@@ -54,242 +34,370 @@ Say in half a sentence which one you mean.
 
 ## The list
 
+The rows are made by known.py: from the tables in the notes, and from the first reading for what no table has.
+
 ### Start here
 
 | Concept | Lesson, step | The viewer knows then |
 |---|---|---|
-| Production | d01, 5 | the live system customers use |
-| Release | d01, 6 | changes that go out together |
-| DevOps | d01, 7 | one team builds and runs |
-| Pipeline | d01, 8 | fixed steps, done by machine |
-| Continuous integration, shared code | d01, 9 | small changes daily, each tested |
-| Pull request | d01, 9 | page that offers a change |
-| Test | d01, 10 | small program checks the answer |
-| Package and version number | d01, 11 | full shop in one file |
-| Continuous delivery, continuous deployment | d01, 11 | always ready; with, without click |
-| Deployment, rollback | d01, 12 | new version in, old back |
-| Observability, dashboard page | d01, 13 | graphs show it from outside |
-| Feedback loop | d01, 14 | what you see starts next |
-| Deployment frequency | d01, 15 | how often the team deploys |
-| Lead time, median | d01, 16 | sent until live; middle value |
-| Change fail rate, recovery time | d01, 17 | share that hurts; repair time |
-| DORA numbers, rework rate | d01, 18 | five numbers, speed and safety |
-| Platform (first look) | d01, 21 | shared tools for many teams |
-| Terminal and shell | d02, 5 | window shows, shell starts tools |
-| PATH | d02, 6 | short list of tool folders |
-| Each shell has its copy | d02, 8 | old window keeps old list |
-| Package manager, Homebrew | d02, 11 | installs and updates other tools |
-| Container (first look), Docker engine | d02, 13 | packed program, runs apart, Linux |
-| Python package, project folder | d02, 15 | finished code from other people |
-| Virtual environment | d02, 16 | own package shelf per project |
-| Localhost, port (first look) | d02, 18 | same computer; door with number |
-| Repository, commit (first look) | d02, 19 | folder with history, saved points |
-| Remote, push, GitHub | d02, 20 | second copy at an address |
+| Queue before a step, work against wait | d01, 1 | built up from the ground |
+| Operations team | d01, 2 | built up from the ground |
+| Production | d01, 5 | The live system that the customers use. |
+| Release (the set of changes) | d01, 6 | A set of changes that goes to the customers together. To release is a decision of people. |
+| DevOps | d01, 7 | A way of work in which one team builds the software and also runs it. |
+| Pipeline | d01, 8 | Fixed steps that a machine does in the same order for each change. |
+| Code as text, program, build | d01, 9 | The work that makes one program from the text of the code. A computer can start the program. |
+| Shared code, continuous integration, pull request | d01, 10 | Each person adds small changes to the shared code each day, and a machine builds and tests each one. |
+| Test | d01, 11 | built up from the ground |
+| Package of the shop, version number, continuous delivery and deployment | d01, 12 | Each change that passes is ready for the customers at any time. |
+| Deployment, rollback | d01, 13 | The work of the machine that puts a new version into production. |
+| To release (a decision) against to deploy (the work), a switch in the code | d01, 14 | A set of changes that goes to the customers together. To release is a decision of people. |
+| Graph page of the shop, observability | d01, 15 | built up from the ground |
+| Observability, dashboard page | d01, 15 | graphs show it from outside |
+| Feedback, the loop | d01, 16 | built up from the ground |
+| Deployment frequency | d01, 17 | The work of the machine that puts a new version into production. |
+| Lead time, median | d01, 18 | built up from the ground |
+| Change fail rate, recovery time | d01, 19 | built up from the ground |
+| Rework rate, DORA (DevOps Research and Assessment) | d01, 20 | A way of work in which one team builds the software and also runs it. |
+| DORA numbers, rework rate | d01, 20 | five numbers, speed and safety |
+| Platform, script | d01, 23 | first look |
+| Platform (first look) | d01, 23 | shared tools for many teams |
+| Concept | d01, page only | Known from, or new |
+| GitHub | d02, 2 | first look; full in step 22 |
+| Terminal | d02, 2 | first look; full in step 5 |
+| Full path of a file | d02, 2 | The list of folders in which the shell looks for a tool, in this order. |
+| Shell, Z shell | d02, 5 | The program in the terminal. It reads your line, finds the tool and starts it. |
+| PATH | d02, 6 | The list of folders in which the shell looks for a tool, in this order. |
+| Copy of the list for each window | d02, 8 | built up from the ground |
+| eval, brackets that run first | d02, 9 | built up from the ground |
+| Package manager, Homebrew | d02, 11 | A tool that installs, updates and removes other tools. On a Mac, Homebrew is the usual one. |
+| Link in the file system | d02, 11 | built up from the ground |
+| Server | d02, 12 | first look; full in d03 |
+| Version check | d02, 12 | built up from the ground |
+| Database | d02, 13 | one sentence with three orders; full in d07 |
+| What an installation leaves | d02, 13 | built up from the ground |
+| Container, Docker | d02, 14 | first look; full in d17 |
+| System of a computer: macOS, Linux | d02, 15 | built up from the ground |
+| Engine of Docker | d02, 15 | built up from the ground |
+| Python package | d02, 17 | d01 has the package of the shop: another meaning, so the voice says "Python packages" |
+| Virtual environment | d02, 18 | A folder with the Python packages of one project. |
+| Port, localhost, 127.0.0.1 | d02, 20 | first look; full in d10 |
+| Localhost, port (first look) | d02, 20 | same computer; door with number |
+| Repository, commit | d02, 21 | first look; full in d08 |
+| Remote, push, --public, the dot | d02, 22 | first look; full in d09 |
+| Concept | d02, page only | Known from, or new |
 
 ### The Linux command line
 
 | Concept | Lesson, step | The viewer knows then |
 |---|---|---|
+| Log | d03, 1 | one sentence; full in d04 |
+| Backup | d03, 1 | one sentence in step 1; built up in step 19 |
+| Command `rm`, the star | d03, 1 | built up from the ground |
 | Server | d03, 2 | computer that is always on |
-| Terminal to a server, prompt | d03, 5 | lines run there, not here |
-| Shell: bash and zsh | d03, 6 | reads line, finds, starts program |
-| Command | d03, 7 | first word, mostly a file |
-| Argument | d03, 8 | pieces between the spaces |
-| Option | d03, 9 | dash argument, changes the program |
-| Folder tree, path | d03, 10 | way from top to folder |
-| Working directory (pwd, cd, ls) | d03, 11 | the folder where you stand |
-| Full and short path | d03, 12 | from top, or from here |
-| Wildcard, the star | d03, 13 | shell writes the fitting names |
-| Hidden file | d03, 15 | name with dot, not shown |
-| echo | d03, 16 | prints its arguments, does nothing |
-| rm has no trash | d03, 17 | only a backup brings back |
-| mkdir, mv | d03, 20 | make a folder, move things |
-| Log | d04, 5 | one line for each event |
-| Log level (INFO, WARN, ERROR) | d04, 6 | how serious, chosen by developer |
-| find | d04, 7 | files by name and age |
-| wc, cat | d04, 8 | count lines, print full file |
-| less | d04, 9 | one screen at a time |
-| grep, pattern | d04, 10 | prints lines with your text |
-| Regular expression | d04, 14 | describes the shape of text |
-| Context of a line | d04, 18 | lines before and after it |
-| tail -f | d04, 19 | shows new lines as they come |
-| Status number, head | d05, 2 | 400 or more means error |
-| Output | d05, 5 | the result a tool writes |
-| Pipe | d05, 6 | output into the next tool |
-| Filter | d05, 7 | reads lines and writes lines |
-| awk, field | d05, 8 | parts of a line, numbered |
-| uniq | d05, 10 | counts equal lines standing together |
-| sort | d05, 12 | equal lines together, by order |
-| Redirection | d05, 15 | output goes into a file |
-| Error output, number two | d05, 16 | second way out for messages |
-| JSON | d05, 18 | each value has a name |
+| SSH, Secure Shell | d03, 6 | one sentence; full in d07 |
+| Prompt | d03, 6 | built up from the ground |
+| Shell: bash and zsh | d03, 7 | reads line, finds, starts program |
+| Argument | d03, 9 | A piece of the line after the command. The program gets it as text. |
+| Option | d03, 10 | An argument that begins with a dash and changes how the program works. |
+| Folder tree, path | d03, 11 | The address of a file or a folder. A full path begins with a slash. |
+| Working directory, `pwd`, `cd`, `ls` | d03, 12 | The folder where you stand. Short paths begin here. |
+| Full and short path | d03, 13 | The address of a file or a folder. A full path begins with a slash. |
+| Wildcard | d03, 14 | A sign such as `*` or `?`. The shell writes the names that fit in its place. |
+| Hidden file | d03, 16 | A file whose name begins with a dot. `ls` and the star leave it out. |
+| echo | d03, 17 | prints its arguments, does nothing |
+| rm has no trash | d03, 18 | only a backup brings back |
+| mkdir, mv | d03, 22 | make a folder, move things |
+| Concept | d03, page only | Known from, or new |
+| Payment service | d04, 1 | the service of a server comes in d06 |
+| On call | d04, 2 | built up from the ground |
+| Health check | d04, 5 | built up from the ground |
+| Log level: INFO, WARN, ERROR | d04, 6 | A text file where a program writes one line for each event. |
+| `find` | d04, 7 | the star is from d03 |
+| `wc`, `cat` | d04, 8 | built up from the ground |
+| `less` | d04, 9 | built up from the ground |
+| `grep`, pattern | d04, 10 | A tool that prints each line with your text. |
+| Regular expression, `[0-9]`, `+` | d04, 14 | A pattern that describes a shape, for example one or more digits. |
+| The line `\|` as "or" | d04, 15 | built up from the ground |
+| Key with an end date | d04, 16 | one sentence |
+| Context | d04, 18 | The lines before and after a result. |
+| `tail -f` | d04, 19 | built up from the ground |
+| The line `\|` for the shell (a pipe) | d04, 22 | first look; full in d05 |
+| Concept | d04, page only | Known from, or new |
+| Address of a computer | d05, 1 | one sentence and a card; d10 builds it up |
+| Attacker who tries passwords | d05, 1 | built up from the ground |
+| Request | d05, 2 | one question, one line in the log |
+| Status number | d05, 2 | built up from the ground |
+| `head` | d05, 2 | built up from the ground |
+| Output | d05, 5 | The result that a program writes. It goes to the screen, if you give it no other place. |
+| Pipe | d05, 6 | The sign `/`. It gives the output of one tool to the next one. |
+| Filter | d05, 7 | A tool that reads lines and writes lines, for example `sort`. |
+| awk, field, `$1` | d05, 8 | built up from the ground |
+| Braces and quotes of awk | d05, 8 | an argument is known from d03 |
+| Condition of awk | d05, 9 | built up from the ground |
+| uniq, sort | d05, 10 | built up from the ground |
+| Redirection, error output, number two | d05, 15 | The result that a program writes. It goes to the screen, if you give it no other place. |
+| JSON, jq | d05, 18 | A form of text for data, where each value has a name. The tool jq reads it. |
 | jq | d05, 19 | takes a value by name |
-| User | d06, 5 | name and number, not always person |
-| root | d06, 6 | number zero, almost no limits |
-| sudo | d06, 7 | one command as other user |
-| Owner of a file | d06, 8 | the user it belongs to |
-| Group | d06, 9 | one name for some users |
+| Many computers share one address | d05, 20 | The number of a computer that sends or gets data. Many computers can share one. |
+| Web server, nginx, reload | d05, 21 | it takes each request first |
+| Concept | d05, page only | Known from, or new |
+| root | d06, 1 | The user with the number 0. Linux checks almost no permission for it. |
+| sudo | d06, 1 | A command that runs one other command as root, or as a different user. |
+| User | d06, 5 | a name and a number |
+| Owner of a file, `ls -l` | d06, 8 | built up from the ground |
+| Group | d06, 9 | built up from the ground |
+| Permissions r, w, x and three blocks | d06, 10 | The right to read, to write or to run a file. |
 | Permissions rwx | d06, 10 | read, write, run; three blocks |
-| chown, chmod | d06, 13 | change the owner, the letters |
-| Process | d06, 15 | running program, number and user |
-| Service | d06, 16 | program that the server starts |
-| systemd | d06, 17 | first process, starts the services |
+| Who makes a file owns it | d06, 12 | built up from the ground |
+| chown, chmod | d06, 13 | built up from the ground |
+| www-data | d06, 14 | the user of the web server |
+| Process | d06, 15 | A program that runs. It has a number and a user. |
+| Service, `Exec start`, `User`, `Type` | d06, 16 | An account with a name and a number. A person or a program can have one. |
+| systemd | d06, 17 | The first process on most Linux servers. It starts the services and keeps their log. |
+| Timer, `Persistent` | d06, 18 | built up from the ground |
+| `[Install]`, `WantedBy` | d06, 18 | one sentence and a picture |
 | Timer, cron (first look) | d06, 18 | says when a service runs |
-| Journal, journalctl | d06, 20 | the log of systemd |
-| Script | d07, 3 | text file with commands |
-| cron, crontab | d07, 6 | starts jobs at fixed times |
-| Environment variable | d07, 7 | named setting, copied at start |
-| Exit code | d07, 11 | zero good, others an error |
-| Strict mode | d07, 13 | script stops at an error |
-| New file first, then replace | d07, 16 | old backup stays until proof |
-| SSH, SSH key | d07, 18 | shell on other server; two files |
-| Private and public part, signing (first look) | d07, 19 | one signs, the other checks |
-| Restore | d07, 21 | reads the backup, proves it |
+| Journal, `journalctl` | d06, 20 | built up from the ground |
+| Concept | d06, page only | Known from, or new |
+| Database | d07, 2 | a file loses the order of Ben, one program keeps the list, then the name |
+| Table, row | d07, 3 | on the same three orders |
+| Byte, megabyte, gigabyte | d07, 4 | built up from the ground |
+| Script | d07, 5 | built up from the ground |
+| cron, crontab | d07, 8 | starts jobs at fixed times |
+| Environment variable, `env` | d07, 9 | A setting with a name and a value. A program gets a copy from the program that starts it. |
+| Exit code | d07, 13 | The number that a program gives back at its end. 0 is good, and each other number is an error. |
+| Strict mode (`-e`, `-u`, `pipefail`) | d07, 15 | The line `set -euo pipefail`. A Bash script then stops at an error. |
+| New file first, then replace | d07, 18 | old backup stays until proof |
+| Output, error output, number two | d07, 19 | d05; number one and the sign `&` are new |
+| SSH, SSH key | d07, 20 | Two files that belong together: the private part signs, and the public part checks. |
+| Passphrase | d07, 20 | one sentence |
+| Private and public part | d07, 20 | what each one can do |
+| Signature | d07, 21 | a name that everybody can write, a number that fits one text, then the name |
+| SFTP, SCP | d07, 23 | one sentence each, long forms on the screen and on the page |
+| SQL | d07, 24 | one sentence at the first question; d84 builds it up |
+| Restore | d07, 24 | built up from the ground |
+| Concept | d07, page only | Known from, or new |
+| Column, `SELECT`, `FROM`, `WHERE` | d07, page only | on the page only |
 
 ### Version control with Git
 
 | Concept | Lesson, step | The viewer knows then |
 |---|---|---|
-| Working folder, repository (.git) | d08, 5 | today's files; memory of project |
-| Staging area | d08, 6 | place to prepare a commit |
-| Commit, id, parent | d08, 7 | full state, points back |
-| Branch as a name | d08, 9 | name points at one commit |
-| HEAD, HEAD~1 | d08, 10 | you are here; count back |
-| Reset: soft, normal, hard | d08, 11 | moves name, maybe your files |
-| Reflog | d08, 13 | list of moves, this laptop |
-| Revert | d08, 19 | new commit does the opposite |
-| .gitignore | d08, 20 | list that Git leaves out |
-| Branch as a line of work | d09, 5 | two people, nobody waits |
-| origin, push, fetch | d09, 6 | shared copy; send and get |
-| origin/name, two dots | d09, 8 | note of the last fetch |
-| Merge, commit with two parents | d09, 9 | joins two lines of work |
-| Conflict | d09, 10 | same line, two different texts |
-| Rebase | d09, 14 | commits written again on top |
-| Fixup (interactive rebase) | d09, 15 | some commits become one |
-| Force push | d09, 17 | origin gets your exact state |
-| Lease | d09, 18 | force only if still unchanged |
-| Cherry-pick | d09, 19 | copies one commit over here |
-| Fast-forward | d09, 21 | name moves, no new commit |
+| `git log` | d08, 2 | built up from the ground |
+| Working folder | d08, 5 | The files that you open and change. The documentation says "working tree". |
+| Repository (`.git`), `git init` | d08, 5 | The memory of a project: the hidden folder `.git` with all commits. |
+| Staging area, `git add`, `git status` | d08, 6 | The place where you prepare the next commit with `git add`. Its other name is "index". |
+| Commit, id, parent, history | d08, 7 | The full state of all its files at one moment, with an id, a parent, a name, a time and a message. |
+| Branch as a name | d08, 9 | A name that points at one commit. It moves with each new commit. |
+| HEAD, `HEAD~1` | d08, 10 | The sign for where you are now. Usually it points at a branch. |
+| Reset: soft, normal, hard | d08, 11 | built up from the ground |
+| Reflog | d08, 13 | The list of all places where HEAD was, only on this laptop. |
+| `git diff` | d08, 17 | one sentence: each line that is different |
+| `git restore` | d08, 17 | built up from the ground |
+| Revert | d08, 19 | built up from the ground |
+| `.gitignore` | d08, 20 | built up from the ground |
+| Concept | d08, page only | Known from, or new |
+| Push with force | d09, 1 | built up from the ground |
+| Conflict | d09, 3 | Both sides changed the same place in different ways, so Git stops and a person decides. |
+| Branch as a line of work | d09, 5 | A line of work. In Git, it is a name that points at one commit. |
+| Remote, origin, push, fetch | d09, 6 | first look in d02 |
+| `origin/name`, two dots | d09, 8 | built up from the ground |
+| Merge, commit with two parents | d09, 9 | Join two branches. Git compares each side with their last common commit, the merge base. |
+| Rebase | d09, 14 | Write your commits again on top of a different commit. They get new numbers. |
+| Why a straight history is better | d09, 14 | go back one by one to the commit that brought the fault |
+| Interactive rebase, fixup | d09, 15 | Write your commits again on top of a different commit. They get new numbers. |
+| Lease | d09, 18 | The condition of a push with force: only if the branch at origin is as your last fetch saw it. |
+| Cherry-pick | d09, 19 | built up from the ground |
+| Fast-forward | d09, 21 | A merge that only moves the name of the branch forward, and makes no commit. |
+| `@{u}` | d09, 24 | one sentence |
+| Concept | d09, page only | Known from, or new |
 
 ### Networking and the cloud
 
 | Concept | Lesson, step | The viewer knows then |
 |---|---|---|
 | Server and request | d10, 5 | waits for questions, answers them |
-| IP address | d10, 6 | number of each machine |
-| DNS | d10, 7 | address book: name to number |
-| Record, name server, dig | d10, 8 | one line: name, time, address |
-| Resolver, cache | d10, 9 | helper that keeps old answers |
-| Time to live | d10, 10 | seconds that an answer lives |
-| Port | d10, 13 | number finds program on machine |
-| Refused, timeout, firewall | d10, 15 | fast no; silence; the guard |
-| nginx passes a request on | d10, 18 | old server sends to new |
+| Network, router, internet | d10, 6 | A group of computers that are joined by cable or by radio. A router passes a message on to the next network. |
+| IP address, its four parts, the part that a network shares | d10, 7 | d05 (one sentence), new from the ground |
+| DNS | d10, 8 | The address book of the internet. One line in it, a record, gives the address for a name. |
+| Record, name server, dig | d10, 9 | built up from the ground |
+| Resolver, cache | d10, 10 | A helper in your network. It asks the name servers for you, and keeps the answers. |
+| Time to live | d10, 11 | The number of seconds that a resolver can keep an answer. Its short name is TTL. |
+| Port | d10, 14 | d02 (a door with a number), new from the ground |
+| Connection, TCP | d10, 15 | An agreement between two programs: one asks if the other one listens, and it says yes. Data goes only after this. |
+| nc, an open port | d10, 16 | A number from 0 to 65535 that leads to one program on a machine. |
+| Refused, timeout, firewall | d10, 17 | built up from the ground |
+| nginx passes a request on (`proxy_pass`) | d10, 20 | d11 has more |
+| Concept | d10, page only | Known from, or new |
 | curl | d11, 2 | request like a browser, text |
-| HTTP, status code | d11, 5 | rules for question and answer |
-| TLS, HTTPS | d11, 6 | nobody on the way reads |
-| Certificate, public and private key | d11, 7 | identity card with end date |
-| Certificate authority | d11, 8 | office whose signature browsers trust |
-| Reload, worker | d11, 12 | reads files again, no cut |
-| Renewal, certbot | d11, 13 | new certificate before the end |
-| Reverse proxy | d11, 15 | server in front of apps |
-| 502 bad gateway | d11, 16 | front works, app behind silent |
-| Load balancer, upstream | d11, 17 | shares requests between the copies |
-| Cloud, provider, AWS | d12, 5 | rent computers, pay while running |
-| Region | d12, 6 | part of the world |
-| Zone | d12, 7 | data centre with own power |
-| Private network (VPC), address block | d12, 8 | own network, strangers stay outside |
-| Subnet | d12, 9 | small block in one zone |
-| Route, internet gateway | d12, 12 | line says which way out |
-| NAT gateway | d12, 13 | out yes, in only answers |
-| Standby database | d12, 15 | second copy takes over alone |
-| Security group | d12, 16 | list of who may enter |
-| IAM, policy, bucket (first look) | d12, 17 | file with rights; file store |
-| Budget | d12, 19 | email near amount, stops nothing |
-| Access key | d13, 2 | ID and secret, no end |
-| Root user of an account | d13, 6 | can do all, stays safe |
-| Second proof, MFA | d13, 7 | a thing only you have |
-| aws login, profile, short keys | d13, 10 | sign in, keys that end |
-| Bucket, S3 | d13, 13 | named store for files, closed |
-| Versions of a file | d13, 14 | new file keeps old one |
-| Signed link | d13, 15 | opens one file, short time |
-| Policy: allow, action, thing | d13, 16 | what is missing is refused |
-| Role, trust policy | d13, 17 | rights to take, no password |
-| Instance | d14, 6 | rented server with a size |
+| HTTP, host, status code | d11, 5 | The rules for the messages between a browser and a web server. The messages are text, and each answer begins with a status code, such as 200 |
+| To encrypt, a secret number | d11, 6 | To change a text with a secret number, so that only a person who knows the number can read it. |
+| One secret for two computers | d11, 7 | built up from the ground |
+| TLS, HTTPS | d11, 8 | it uses steps 6 and 7 |
+| Certificate, public and private key | d11, 9 | d07 has the two parts of an SSH key |
+| The proof with the private key | d11, 10 | The secret partner of the public key. It stays on the server, and only it can make the signature that proves the server. |
+| Certificate authority | d11, 11 | A small signed file with a name, two dates and a public key. |
+| Pipe, error output, `/dev/null` | d11, 12 | d05, reminded; the empty file is new |
+| Disk and memory | d11, 14 | here, two sentences |
+| Reload, worker | d11, 15 | built up from the ground |
+| Renewal, and why the time is short | d11, 16 | built up from the ground |
+| Renewal, certbot | d11, 16 | new certificate before the end |
+| Reverse proxy | d11, 18 | A server in front of your apps. It takes each request and gives it to one of them. |
+| 502 | d11, 19 | built up from the ground |
+| Load balancer, upstream, zone | d11, 20 | d10 (one sentence), new from the ground |
+| Concept | d11, page only | Known from, or new |
+| Cloud, provider, AWS | d12, 5 | built up from the ground |
+| Region | d12, 6 | built up from the ground |
+| Zone | d12, 7 | One or more data centres in a region, such as Frankfurt, with their own power and their own cables. The full name in AWS is Availability Zon |
+| Private network, VPC | d12, 8 | Your private network in the cloud, with a block of addresses that you choose. |
+| A block of addresses, 256 | d12, 9 | built up from the ground |
+| The slash: `/24`, `/16`, `/0` | d12, 10 | built up from the ground |
+| Subnet | d12, 11 | A small block of the addresses of a network, for example 10.0.1.0/24 with 256 addresses. In AWS, it stands in one zone. |
+| Overlap | d12, 13 | built up from the ground |
+| Private and public address | d12, 14 | A private address, such as 10.0.1.5, works only in its own network. A public address exists one time in the world, so the internet can find  |
+| Route, internet gateway, `0.0.0.0/0` | d12, 15 | it uses steps 10 and 14 |
+| NAT gateway | d12, 16 | A way out for private servers. It writes its own public address on each request, and gives the answer back to the server that asked. Nobody  |
+| Database with a standby | d12, 19 | built up from the ground |
+| Security group | d12, 20 | ports from d10 |
+| Call, IAM, policy, bucket | d12, 21 | A file with rights: which action, on which thing. |
+| IAM, policy, bucket (first look) | d12, 21 | file with rights; file store |
+| Budget | d12, 23 | built up from the ground |
+| Concept | d12, page only | Known from, or new |
+| Access key: ID and secret | d13, 2 | An ID and a secret for programs. It has no end, until somebody deletes it. |
+| Signature with a shared secret (a number from request and secret, calculated two times) | d13, 2 | signature known from d07; here new, with the number |
+| Root user of an account | d13, 6 | root of a server known from d06; new |
+| Second proof, MFA | d13, 7 | A second proof after the password, for example a passkey on your laptop or a code on your phone. |
+| Budget and its delay | d13, 8 | built up from the ground |
+| Command line of AWS, aws login, profile | d13, 10 | A set of settings for the command line with a name: which user or role, and which region. |
+| Short keys | d13, 10 | built up from the ground |
+| STS | d13, 11 | long form |
+| ARN | d13, 11 | long form and the parts of one |
+| Bucket, S3 | d13, 13 | S3 in the film as "the storage service", long form on the page |
+| Why the name of a bucket exists one time (it is a part of a web address) | d13, 13 | web address known from d10; new |
+| Versions of a file | d13, 14 | built up from the ground |
+| Signed link | d13, 15 | stands on the signature of step 2 |
+| Policy: allow, action, thing | d13, 16 | built up from the ground |
+| Role, trust policy | d13, 17 | A name with rights, and with no password and no stored key. Who takes it gets short keys. |
+| Concept | d13, page only | Known from, or new |
+| Instance: a rented server | d14, 6 | A rented server in AWS. You pay for each second that it runs. |
+| Processor | d14, 6 | the part that calculates; the opening does not use the word |
+| Image of a server, AMI | d14, 7 | Amazon Machine Image: a finished disk with a system on it. A new server starts with a copy. |
 | Machine image (AMI) | d14, 7 | finished disk to start from |
-| Agent, Session Manager | d14, 9 | server calls out, you join |
+| 0.0.0.0/0 | d14, 8 | the slash known from d12; new: no number is fixed |
+| Agent, Session Manager | d14, 9 | The service that checks who you are and connects you with the agent of a server. |
 | Instance role | d14, 10 | server takes short keys itself |
-| User data | d14, 11 | script of the first start |
-| Dry run | d14, 12 | asks, but does nothing |
-| Port forwarding | d14, 17 | far port on your laptop |
-| Alarm with rule and time | d14, 18 | over limit, twice, then email |
-| Stop and terminate | d14, 21 | off still costs; deleted not |
+| User data: the script of the first start | d14, 11 | A script that a new server runs one time, on its first start, as root. |
+| Dry run | d14, 12 | built up from the ground |
+| Port forwarding | d14, 17 | built up from the ground |
+| Alarm: a rule with a limit and a time | d14, 18 | A rule about one number. When the number is too high, for example for ten minutes, it sends a message. |
+| Stop and terminate | d14, 21 | built up from the ground |
+| Concept | d14, page only | Known from, or new |
 
 ### Python scripts for automation
 
 | Concept | Lesson, step | The viewer knows then |
 |---|---|---|
-| try and except | d15, 4 | catch an error in code |
-| Exception | d15, 8 | name and place of error |
+| try, except, pass | d15, 4 | built up from the ground |
+| Exception | d15, 8 | An error in Python, with a name. It stops the script when no line catches it. |
+| Exit codes 0, 1, 2 with a meaning of their own | d15, 9 | The number that a program gives back when it ends. 0 means success. |
 | Exit codes 0, 1, 2 with sense | d15, 9 | good, look shop, look script |
 | Standard output, standard error | d15, 11 | result one way, messages other |
+| Argument, option, argparse | d15, 12 | A word after the name of a script, for example the file that it must read. An option is an argument with a name. |
 | Argument and option of a script | d15, 12 | words after the name; argparse |
+| Limit, percent of failed requests | d15, 14 | built up from the ground |
+| JSON, jq | d15, 16 | A form of text for data, where each value has a name. Programs in all languages can read it. |
 | pipefail in a pipeline | d15, 18 | one failure fails the line |
-| Library | d16, 2 | ready code from other people |
-| API | d16, 5 | door for programs, gives JSON |
+| Concept | d15, page only | Known from, or new |
+| Library | d16, 2 | built up from the ground |
+| API, with its long form | d16, 5 | The door of a service for programs. A program sends a request to an address and gets data. |
+| Interface: a place where two sides meet | d16, 5 | built up from the ground |
 | Status codes 200, 404, 502 | d16, 6 | good, nothing there, server problem |
-| Page of a list | d16, 7 | long list comes in pieces |
-| Header and body | d16, 9 | short lines above the data |
-| Token | d16, 10 | long secret, key of script |
-| Time limit | d16, 15 | longest time that you wait |
-| Retry | d16, 16 | second call after growing wait |
-| Mock (stand-in) | d16, 18 | code with answers written before |
+| Page of a list | d16, 7 | One piece of a long list. Each page needs a request of its own. |
+| Header and body | d16, 9 | A line with a name and a value on a request or on an answer. It stands beside the data. |
+| Token | d16, 10 | A secret text that says who the program is. It works like a key. |
+| Loop: while | d16, 12 | built up from the ground |
+| Time limit | d16, 15 | The longest time that a program waits for an answer. In code, its name is `timeout`. |
+| Retry, a wait that grows | d16, 16 | A new try after a failure that can go away, with a wait before it. |
+| 429, a limit for requests | d16, 17 | built up from the ground |
+| Test, mock (stand-in) | d16, 18 | test known from d01; mock new |
+| Paginator | d16, 21 | built up from the ground |
+| Concept | d16, page only | Known from, or new |
 
 ### Docker
 
 | Concept | Lesson, step | The viewer knows then |
 |---|---|---|
-| Kernel | d17, 7 | core of system, starts processes |
-| Container | d17, 8 | process with walls, own files |
-| Image, tag, registry (first look) | d17, 9 | packed files; name; store |
-| Virtual machine | d17, 13 | computer made of software |
-| docker run -d, docker ps | d17, 14 | start behind, list the running |
-| Published port | d17, 15 | way through the container wall |
-| docker logs | d17, 16 | what the container printed |
-| docker exec | d17, 17 | second program in the container |
-| Stop, exit code of container | d17, 18 | asks first, force after ten |
-| Layer | d18, 5 | files that one step adds |
-| Tag, latest | d18, 9 | label that can move |
+| Process | d17, 7 | built up from the ground |
+| Kernel | d17, 7 | The core of an operating system. It starts processes and gives them memory. |
+| A process must ask the kernel for each file and each connection | d17, 8 | a step of its own |
+| Wall around a process: a rule in the kernel that says what it can see | d17, 8 | The core of an operating system. It starts processes and gives them memory. |
+| Container | d17, 9 | stands on step 8 |
+| Image of a container | d17, 10 | not the image of a server (d14 |
+| Image, tag, registry (first look) | d17, 10 | packed files; name; store |
+| docker run, --rm | d17, 11 | built up from the ground |
+| Virtual machine: a program that plays a computer | d17, 14 | built up from the ground |
+| Port, option -p | d17, 16 | port known from d10; -p new |
+| Published port | d17, 16 | way through the container wall |
+| Log of a container | d17, 17 | A process with its own files and its own view of the computer. It starts from an image. |
+| docker logs | d17, 17 | what the container printed |
+| docker exec | d17, 18 | built up from the ground |
+| Stop and remove | d17, 19 | built up from the ground |
+| Concept | d17, page only | Known from, or new |
+| Layer | d18, 5 | The files that one step of the build added, changed or deleted. It does not change after the build. |
+| A deleted file stays in a layer below | d18, 7 | The files that one step of the build added, changed or deleted. It does not change after the build. |
+| Tag, latest | d18, 9 | A label at an image, for example 1.1. It can move to other content. |
 | Registry, push | d18, 10 | store for images, layers travel |
-| Digest | d18, 13 | number made from the content |
-| Dockerfile | d19, 5 | list of steps for image |
-| FROM, WORKDIR, COPY, RUN, CMD | d19, 6 | base, folder, files, command, start |
-| Build context | d19, 10 | folder that Docker can take |
-| Build cache | d19, 12 | stored result of each step |
-| What changes often comes last | d19, 14 | order decides the build time |
-| .dockerignore | d19, 18 | names that stay out |
-| Writable layer | d20, 7 | thin layer, dies with container |
-| Volume | d20, 8 | folder outside of all containers |
-| Mount | d20, 9 | volume gets place in container |
-| Redis as a database | d20, 10 | small fast store for orders |
-| Localhost in a container | d20, 11 | means only this container |
-| Container network | d20, 12 | private line between the containers |
+| docker run does not ask for a newer image | d18, 12 | built up from the ground |
+| Digest: a number from the content | d18, 13 | d13 had a number from a request and a secret |
+| Concept | d18, page only | Known from, or new |
+| Dockerfile | d19, 5 | A text file with the steps that make an image. |
+| FROM, WORKDIR, COPY, RUN, CMD | d19, 6 | built up from the ground |
+| pip | d19, 8 | built up from the ground |
+| Build context | d19, 10 | The folder that you give to `docker build`. `COPY` can take files only from it. |
+| Build cache | d19, 12 | The stored results of earlier steps. Docker uses them when nothing is new. |
+| Why all later steps run again (a later step can read the files of an earlier one) | d19, 13 | a step of its own, with three and four words |
+| What changes often comes last | d19, 15 | stands on step 13 |
+| .dockerignore | d19, 19 | A file with the names that stay out of the build context. |
+| Concept | d19, page only | Known from, or new |
+| Writable layer | d20, 7 | The thin layer on top of the image, for the files that one container writes. It goes away with the container. |
+| Volume | d20, 8 | Storage that Docker keeps outside of all containers. It stays when a container goes. |
+| Mount | d20, 9 | The connection between a storage outside and a folder in a container. |
+| Database | d20, 10 | d07; new here: why it is better than a file, with two orders in one second |
+| Redis, Postgres | d20, 10 | built up from the ground |
+| localhost in a container | d20, 11 | localhost known from d10; new |
+| Container network | d20, 12 | network known from d10; new |
+| Name of a container as its address | d20, 13 | The name from `--name`. In a network that you make, it is also the address. |
 | Name in the network | d20, 13 | name stays, address can change |
-| Backup of a volume, restore test | d20, 18 | one file, other computer, tried |
-| Compose file | d21, 7 | one file says what exists |
-| Service in Compose | d21, 8 | one entry for each container |
-| Project, name as address | d21, 9 | own network, names find containers |
-| depends_on, start order | d21, 11 | first starts, not yet ready |
-| Started and ready | d21, 13 | two moments, gap grows |
-| Health check, healthy | d21, 14 | small command asks again, again |
-| Restart policy | d21, 18 | Docker starts it again alone |
-| down and down -v | d21, 20 | volume stays; volume goes too |
+| Backup, and the test of the way back | d20, 18 | built up from the ground |
+| Concept | d20, page only | Known from, or new |
+| YAML: name, colon, value; spaces; dash | d21, 7 | a step of its own |
+| Compose file, Docker Compose | d21, 8 | The file `compose.yaml`. It says which containers and volumes an app needs. |
+| Service in Compose | d21, 9 | not a service of Linux (d06), one sentence |
+| Project, name of a service as its address | d21, 10 | One entry in the Compose file: a name, and all that its container needs. |
+| depends_on, start order | d21, 12 | The start order: which service must be there before this one starts. |
+| Started and ready | d21, 14 | built up from the ground |
+| Health check, healthy | d21, 15 | A small command that Docker repeats in a container, to know if the program in it is ready. |
+| PONG, grep as a judge | d21, 16 | grep known from d04; new |
+| condition: service_healthy | d21, 17 | built up from the ground |
+| Restart policy | d21, 19 | The rule that tells Docker when to start a container again after its program ended. |
+| down and down -v | d21, 21 | built up from the ground |
+| Concept | d21, page only | Known from, or new |
+| Package store | d22, 2 | built up from the ground |
+| Archive, tar | d22, 5 | built up from the ground |
 | Open the layers of an image | d22, 5 | each layer keeps its files |
 | A delete only hides | d22, 6 | lower layer never changes |
-| Secret mount | d22, 10 | file lent to one step |
-| Build stage | d22, 12 | own FROM, only last stays |
+| ARG | d22, 9 | built up from the ground |
+| ENV | d22, 9 | environment known from d07; new: it stays in the image |
+| Secret mount | d22, 10 | mount known from d20; new |
+| Build stage | d22, 12 | A part of a Dockerfile that starts with its own `FROM`. Only the last one becomes the image. |
+| Compiler | d22, 14 | one sentence |
 | Normal user in a container | d22, 15 | app cannot change its code |
-| Scan, known faults | d22, 16 | parts compared with public list |
-| Platform (arm64, amd64) | d22, 18 | system and kind of processor |
+| Scan, known fault | d22, 16 | A comparison of the parts of an image with a list of known faults. |
+| CVE, with its long form | d22, 16 | The public number of one known fault, for example CVE-2025-27516. |
+| Processor, and its own list of orders | d22, 18 | processor known from d14; new: a program is a list of orders |
+| Platform, arm64, amd64 | d22, 18 | The system and the processor that an image fits, for example linux/amd64. |
+| Concept | d22, page only | Known from, or new |
 
 ### CI/CD with GitHub Actions
 
@@ -313,67 +421,98 @@ Say in half a sentence which one you mean.
 | Action, uses | d24, 11 | finished step from other repository |
 | Log of a run | d24, 15 | read it from the bottom |
 | CI pipeline with jobs | d25, 6 | jobs side by side |
-| Lint | d25, 7 | reads code, does not start |
-| needs, skipped | d25, 8 | waits for others to pass |
-| Matrix | d25, 10 | one text, more than one job |
-| Cache in a pipeline, cache key | d25, 12 | files kept for next run |
-| Artifact | d25, 14 | result file outlives the machine |
+| Style check, lint, ruff | d25, 7 | A check that reads the code and does not start it. |
+| Import, exit code 1 | d25, 7 | d07, d15 |
+| needs, skipped | d25, 8 | built up from the ground |
+| Matrix | d25, 10 | A list of values. GitHub makes one job for each value from one text. |
+| The sign ${{ matrix.python }} | d25, 10 | d26 goes on |
+| fail-fast | d25, 11 | built up from the ground |
+| Cache | d25, 12 | d10, d19, new here |
+| Cache key, hash | d25, 13 | hash on the page |
+| Report of the tests, artifact | d25, 14 | A file that a job saves at GitHub before its machine goes away. |
+| Condition, !cancelled() | d25, 14 | d26 goes on |
 | Ruleset, required check | d25, 17 | no green, no merge |
-| Condition of a step (if) | d26, 6 | question before the step runs |
+| Skipped counts as passed | d25, 18 | built up from the ground |
+| Squash, base branch | d25, 19 | d23, base branch new |
+| A check only for some files (paths) | d25, 21 | built up from the ground |
+| Concept | d25, page only | Known from, or new |
+| Condition (if) | d26, 6 | A question in front of a step or a job. If the answer is no, GitHub skips it. |
+| success() hidden in front | d26, 7 | built up from the ground |
+| Status functions | d26, 8 | A question about what happened before: success, failure, cancelled or always. |
 | success, failure, cancelled, always | d26, 8 | questions about the steps before |
+| Input of a run | d26, 9 | A value that a person or another workflow gives for one run. |
 | Input of a workflow | d26, 9 | value for one run |
+| Step output, GITHUB_OUTPUT | d26, 12 | A value that a step writes into the file GITHUB_OUTPUT for others. |
+| GITHUB_SHA and its first seven signs | d26, 12 | built up from the ground |
 | Step output, job output | d26, 12 | value left for the next |
-| Expression ${{ }} | d26, 14 | GitHub fills in, then shell |
-| Text from strangers | d26, 15 | env keeps it a text |
-| Composite action | d26, 17 | group of steps as one |
-| Reusable workflow | d26, 18 | full workflow called by another |
+| Job output, needs | d26, 13 | needs: d25, output: new |
+| Expression | d26, 14 | A small formula between ${{ and }}. GitHub puts its result into the text. |
+| Text from strangers | d26, 15 | built up from the ground |
+| Composite action | d26, 17 | Some steps in one file, used as one step. |
+| Reusable workflow | d26, 18 | A full workflow that a job of another workflow calls. |
+| Concept | d26, page only | Known from, or new |
+| Coded text (base64) is not secret | d27, 3 | A value in the safe of GitHub, which a workflow gets by its name. |
+| Version tag of an action | d27, 7 | tag: d23, new use |
 | Tag of an action can move | d27, 7 | owner puts name on commit |
 | Commit id from the content | d27, 8 | name can move, id cannot |
-| Lockfile | d27, 9 | names stay, ids run |
-| Secret in GitHub | d27, 10 | value in safe, asked by name |
-| GITHUB_TOKEN | d27, 11 | key for one job only |
-| Least privilege, permissions | d27, 12 | only rights the work needs |
-| Environment as a gate | d27, 14 | person says yes before job |
-| OIDC | d27, 18 | signed paper for short key |
-| Dependabot | d27, 19 | new version as pull request |
+| Lockfile | d27, 9 | A file with the commit id of each action that your workflows use. |
+| Secret in GitHub | d27, 10 | A value in the safe of GitHub, which a workflow gets by its name. |
+| GITHUB_TOKEN | d27, 11 | token: d16, new use |
+| Least privilege, permissions | d27, 12 | A key gets only the rights that its work needs. |
+| Environment as a gate (not the settings of a program, d07) | d27, 14 | A gate in front of a job, with its own rules and secrets. |
+| OIDC, OpenID Connect | d27, 18 | built up from the ground |
+| Dependabot | d27, 19 | built up from the ground |
+| Pull request from a stranger, pull_request_target | d27, 20 | built up from the ground |
+| Concept | d27, page only | Known from, or new |
 
 ### Builds with Gradle
 
 | Concept | Lesson, step | The viewer knows then |
 |---|---|---|
-| Compiler | d28, 6 | code for people to machines |
-| Build tool, jar | d28, 7 | all build jobs, one command |
-| Wrapper (gradlew) | d28, 8 | project names its Gradle version |
-| Build script, plugin | d28, 11 | describes project; brings the work |
-| Task, inputs, outputs | d28, 13 | one piece of work, named |
-| Task graph | d28, 14 | who needs whom, in order |
-| Fingerprint, up to date | d28, 16 | same content, task is skipped |
-| Three phases of a build | d28, 18 | settings, scripts, then the work |
+| Compiler | d28, 6 | built up from the ground |
+| Build tool, jar file | d28, 7 | A program that gets the libraries, compiles, tests and packs an app with one command. |
+| Wrapper | d28, 8 | Four files in a project that name one Gradle version, get it and start it. |
+| Build script, settings file | d28, 11 | The file `build.gradle` or `build.gradle.kts`. It describes one project for Gradle. |
+| Plugin | d28, 12 | A package that brings new tasks and settings into a build. |
+| Task, inputs, outputs | d28, 13 | One piece of work with a name, with input files and output files. |
+| Task graph | d28, 14 | One piece of work with a name, with input files and output files. |
+| Up to date | d28, 15 | The inputs and the outputs of a task are the same as in the last build, so Gradle skips it. |
+| Fingerprint of a file | d28, 16 | built up from the ground |
+| Three phases of a build | d28, 18 | built up from the ground |
+| Checksum (a fingerprint, step 16) | d28, 22 | built up from the ground |
+| Concept | d28, page only | Known from, or new |
 | Dependency with three names | d29, 6 | group, name, version of library |
 | Transitive dependency | d29, 7 | comes because another needs it |
 | Highest version wins | d29, 8 | one place, one version only |
 | Two lists: compile and run | d29, 11 | compiler sees other list |
 | Version catalog | d29, 16 | one place for all versions |
 | Platform of libraries (BOM) | d29, 17 | list of versions that fit |
-| Heap | d30, 6 | place for data of Java |
-| Memory limit of a container | d30, 7 | most it can use, counted |
-| Garbage collection | d30, 8 | Java removes what nobody needs |
-| Exit code 137, OOM killed | d30, 10 | over the limit, stopped outside |
-| Heap as a part of the limit | d30, 12 | percentage follows the limit |
-| Build cache of Gradle | d30, 14 | finished work under its code |
+| Swap | d30, 3 | "extra room on the disk" |
+| Heap | d30, 6 | The memory where Java keeps the data of the app. |
+| Memory limit | d30, 7 | The most memory that a container can use. |
+| Garbage collection | d30, 8 | The work of Java that removes data that nobody needs any more. |
+| Thread | d30, 9 | built up from the ground |
+| Signal, 15 and 9 | d30, 10 | a step of its own |
+| Exit code 137 = 128 + 9 | d30, 11 | built up from the ground |
+| OOM killed | d30, 11 | built up from the ground |
+| A quarter of the limit, MaxHeapSize | d30, 12 | built up from the ground |
+| MaxRAMPercentage | d30, 13 | The option that gives the heap a part of the memory limit. |
+| Build cache of Gradle | d30, 15 | A store of Gradle with finished work. The key is a code from all inputs. |
+| JDK, JRE | d30, 17 | The part of Java that runs programs. The JDK also has the compiler. |
+| Cache mount | d30, 18 | d20 (mount |
+| OutOfMemoryError | d30, 21 | exception from d15 |
+| Concept | d30, page only | Known from, or new |
 
 ### Terraform
 
 | Concept | Lesson, step | The viewer knows then |
 |---|---|---|
 | Infrastructure | d31, 2 | servers, networks, storage around app |
-| Infrastructure as Code | d31, 6 | setup is a text file |
 | Desired state | d31, 7 | what must exist, not steps |
 | Provider, lock file of Terraform | d31, 8 | translates for one platform |
 | Resource | d31, 9 | one thing, block, two names |
 | Plan (+, ~, -) | d31, 11 | list of work before start |
 | Apply | d31, 12 | builds after the word yes |
-| State | d31, 13 | joins file name and id |
 | Forces replacement | d31, 17 | old goes, new comes, empty |
 | Destroy | d31, 19 | removes only what state knows |
 | Variable of Terraform | d32, 7 | named setting with a default |
@@ -385,45 +524,64 @@ Say in half a sentence which one you mean.
 | count | d32, 13 | copies known by their number |
 | for_each, map, key and value | d32, 19 | copies known by their name |
 | moved block | d32, 20 | old and new address, same |
-| Random end of a name | d33, 9 | kept only in the state |
-| Refresh | d33, 12 | asks each id before plan |
-| Import | d33, 16 | real thing enters the state |
-| Drift | d33, 17 | change by hand, file differs |
-| Backend | d33, 18 | shared place of the state |
-| State lock | d33, 19 | only one run at once |
+| Random end of a name | d33, 9 | built up from the ground |
+| Password in the state | d33, 11 | The list of all things that Terraform built, with their addresses, ids and settings. |
+| Refresh | d33, 12 | The look at the real world before a plan. Terraform asks only for ids in its state. |
+| pg_dump, psql, pipe | d33, 13 | pipe: d05, tools: new |
+| Import | d33, 16 | built up from the ground |
+| Drift | d33, 17 | A difference between the files and the real world, because of a change from outside. |
+| Backend | d33, 18 | The place where Terraform keeps the state. |
+| State lock | d33, 19 | The list of all things that Terraform built, with their addresses, ids and settings. |
+| Concept | d33, page only | Known from, or new |
+| Environment: a full copy (not the gate of d27) | d34, 7 | One full copy of a system for one purpose, for example test or production. |
 | Environment: test and production | d34, 7 | full copy for one purpose |
-| Module, inputs, outputs | d34, 8 | folder that others can use |
-| terraform test, assert | d34, 17 | says what must be true |
-| Mock provider | d34, 18 | stand-in, needs no real platform |
-| Block on public access | d35, 6 | four switches before the bucket |
+| Module | d34, 8 | A folder with Terraform files that another folder can use. |
+| Root module | d34, 11 | A folder with Terraform files that another folder can use. |
+| terraform test, run, assert | d34, 17 | Runs a module with chosen inputs, and checks what must be true. |
+| Set, toset | d34, 17 | built up from the ground |
+| Mock provider | d34, 18 | mock: d16, new use |
+| Workspace | d34, 22 | A second state for the same folder, with a name of its own. |
+| Concept | d34, page only | Known from, or new |
+| Block on public access, four switches | d35, 6 | Four switches in front of a bucket. With all four on, no rule can open it for everybody. |
 | Credentials | d35, 8 | proof of who you are |
 | Remote state | d35, 10 | notebook in one shared bucket |
 | OIDC pass | d35, 12 | signed by GitHub for job |
 | Role with trust policy | d35, 13 | what may, and which job |
-| Security scan of code | d35, 16 | reads files for known dangers |
-| Plan each night | d35, 20 | finds what hands have opened |
+| Security scan of code | d35, 16 | A program that reads your files and searches for known dangers. |
+| Drift, plan each night | d35, 19 | drift: d33, night: new |
+| Budget, prevent destroy | d35, 21 | budget: d12, prevent: new |
+| Concept | d35, page only | Known from, or new |
 
 ### Ansible
 
 | Concept | Lesson, step | The viewer knows then |
 |---|---|---|
-| Ansible, control node | d36, 5 | one laptop sets up servers |
-| Inventory, group | d36, 6 | list of servers with names |
-| Ad-hoc command | d36, 8 | one question to many servers |
-| Module of Ansible: ok, changed | d36, 9 | compares, then repairs the difference |
-| Step and state | d36, 10 | add again, or be true |
-| Playbook | d36, 11 | file with states for group |
-| Task | d36, 12 | name, module, values |
-| Handler | d36, 13 | runs only after a change |
-| Check mode, diff | d36, 14 | shows the plan, changes nothing |
-| Idempotent | d36, 16 | second run changes nothing more |
-| Template with fields | d37, 6 | one file, different values inside |
+| The bank signs its cards itself (own office) | d36, 3 | built up from the ground |
+| Ansible, control node | d36, 6 | The computer that runs Ansible, for example your laptop. |
+| Inventory, group | d36, 7 | The file with the names of your servers and their groups. |
+| Ansible ping | d36, 8 | built up from the ground |
+| Ad-hoc command | d36, 9 | One command to many servers that you do not save in a file. |
+| Module of Ansible (not the module of d34) | d36, 10 | A small program of Ansible for one job. It looks first, and then it reports `ok` or `changed`. |
+| Module of Ansible: ok, changed | d36, 10 | compares, then repairs the difference |
+| Step and state | d36, 11 | state: d31, step: new |
+| Playbook | d36, 12 | A YAML file with tasks for a group of servers. Each task is one state. |
+| Task | d36, 13 | built up from the ground |
+| Handler, notify | d36, 14 | A task that runs at the end, and only when another task changed something. |
+| Check mode, diff | d36, 15 | A run that shows what Ansible wants to change, and changes nothing. |
+| Facts (first look) | d36, 16 | built up from the ground |
+| Idempotent | d36, 17 | Two runs have the same result as one run. The second run changes nothing. |
+| absent | d36, 19 | built up from the ground |
+| Concept | d36, page only | Known from, or new |
+| Variable of Ansible | d37, 5 | A name for a value, for example `mail_port` for 25. |
+| Template, fields | d37, 6 | A file with empty fields that Ansible fills for each server. |
 | Fact | d37, 7 | value from the server itself |
-| group_vars, host_vars | d37, 8 | values for group, for one |
-| Precedence | d37, 9 | the strongest place wins silently |
-| Role of Ansible | d37, 12 | folder for one job |
-| Defaults and vars of a role | d37, 13 | weak values, strong values |
-| Vault of Ansible | d37, 17 | locked value may enter Git |
+| group_vars, host_vars, dash E | d37, 8 | Two folders with values: one file for each group, and one file for each server. |
+| Precedence | d37, 9 | The order of strength. It says which value wins when one name has two values. |
+| Module debug | d37, 10 | built up from the ground |
+| Role of Ansible (a folder, not the rights of d13) | d37, 12 | A folder for one job, with its tasks, templates, handlers and values. |
+| Defaults and vars | d37, 13 | built up from the ground |
+| Vault | d37, 17 | built up from the ground |
+| Concept | d37, page only | Known from, or new |
 
 ### Kubernetes
 
@@ -458,108 +616,168 @@ Say in half a sentence which one you mean.
 | Undo, revision | d40, 12 | back to the old template |
 | Readiness check | d40, 14 | kubelet asks: can you work |
 | Recreate | d40, 19 | all old stop, then new |
-| Address of a Pod | d41, 4 | dies together with the Pod |
-| Service | d41, 7 | fixed name before the Pods |
-| Selector | d41, 8 | question: who has this label |
-| EndpointSlice | d41, 9 | list of Pods that fit |
-| ClusterIP | d41, 10 | address that no machine has |
-| kube-proxy | d41, 11 | writes the rules on servers |
-| Cluster DNS, CoreDNS | d41, 12 | name to address, inside cluster |
-| port and targetPort | d41, 13 | door of Service, of app |
-| NetworkPolicy | d41, 19 | list of the allowed callers |
-| NodePort, LoadBalancer (type) | d41, 21 | ways in from the outside |
-| ConfigMap | d42, 7 | list of names and values |
-| envFrom | d42, 9 | full list becomes the variables |
+| Network, address of a Pod | d41, 4 | d10, d12; the Pod part is new |
+| Service of Kubernetes, against a service of Linux | d41, 5 | d06 has the other meaning |
+| Selector | d41, 8 | The question of a Service: which Pods have this label? |
+| Endpoint, EndpointSlice | d41, 9 | The list of the addresses of all Pods that fit, each one with the mark ready or not ready. An endpoint is the address of one Pod with its po |
+| ClusterIP | d41, 10 | The fixed address of a Service. It works only in the cluster, and no program listens there. It is also the name of the normal type. |
+| kube-proxy, a rule in Linux | d41, 11 | A helper on each node. It writes the rules that send a call from the ClusterIP to a Pod. |
+| Cluster DNS, CoreDNS | d41, 12 | The DNS server in the cluster, normally CoreDNS. It makes the ClusterIP from the name of a Service. |
+| port and targetPort | d41, 13 | The port on which the app in the Pod listens. The port of the Service itself is `port`. |
+| NetworkPolicy | d41, 19 | A list of the allowed callers for a group of Pods. |
+| NodePort, LoadBalancer | d41, 21 | load balancer d11 |
+| Concept | d41, page only | Known from, or new |
+| resolv.conf, iptables, sessionAffinity, headless Service | d41, page only | An object that gives a group of Pods one fixed name and one fixed address. It is not a program that runs, as a service of Linux is. |
+| kubectl exec, printenv | d42, 2 | d39; printenv is new |
+| ConfigMap | d42, 4 | An object with a list of names and texts, for settings that are not secret. |
+| Text and number, quotes in YAML | d42, 7 | built up from the ground |
+| envFrom | d42, 9 | A field of a container. It makes one variable from each entry of a list. |
+| configured | d42, 11 | built up from the ground |
+| Why a new value makes no new copies | d42, 12 | built up from the ground |
 | Deployment watches only its template | d42, 12 | new value makes no copies |
-| rollout restart | d42, 14 | all copies start again safely |
-| Mounted file from a ConfigMap | d42, 15 | file changes, app must reopen |
-| Secret | d42, 19 | second list, for the passwords |
-| base64 | d42, 20 | other letters, no lock, reversible |
-| Encryption at rest | d42, 21 | locked before it reaches disk |
-| Memory as work space | d43, 5 | more open pages need more |
-| Memory limit in Kubernetes, OOMKilled | d43, 6 | over the border means killed |
-| Processor time in thousand parts | d43, 9 | programs take turns, 250m |
-| CPU limit | d43, 10 | turn waits, copy gets slow |
-| Request, Pending | d43, 11 | reserved place, scheduler reads it |
-| Liveness check | d43, 13 | stuck copy starts again |
-| Startup check | d43, 15 | slow start gets its time |
-| Load test | d43, 17 | crowd that you make yourself |
-| Metrics server, kubectl top | d43, 18 | what each copy uses now |
-| Autoscaler (HPA) | d43, 21 | copies follow the measured use |
-| Drain, disruption budget | d43, 24 | some copies must always stay |
+| rollout restart | d42, 14 | A command that makes new copies of an app, one after the other, with the same version. |
+| Mounted file | d42, 15 | d20 (mount); new for a ConfigMap |
+| A new name for each change | d42, 17 | built up from the ground |
+| CreateContainerConfigError | d42, 18 | built up from the ground |
+| Secret | d42, 19 | An object as a ConfigMap, for passwords and keys. The right to read it is a right of its own. |
+| base64 | d42, 20 | A way to write each content with simple signs. It has no key, and each person can turn it back. |
+| Encrypt, encryption at rest | d42, 21 | encrypt d35; at rest is new |
+| Concept | d42, page only | Known from, or new |
+| subPath, immutable, RESTARTS, etcd | d42, page only | page only (etcd d38 |
+| Memory | d43, 5 | built up from the ground |
+| Megabyte and mebibyte | d43, 5 | built up from the ground |
+| Average and the fullest copy | d43, 7 | built up from the ground |
+| Processor time, 250m | d43, 9 | built up from the ground |
+| Processor limit | d43, 10 | built up from the ground |
+| Request | d43, 11 | The part of a server that is kept free for one copy. The scheduler and the autoscaler read it. |
+| Liveness check | d43, 13 | A question of the kubelet: are you stuck? After some failures, the container starts again. |
+| How often, how long, how many failures | d43, 14 | built up from the ground |
+| Startup check | d43, 15 | A check for a slow start. The other two checks wait for its first yes. |
+| Events, probe | d43, 16 | d39, new word |
+| Load test | d43, 17 | built up from the ground |
+| Metrics server, kubectl top | d43, 18 | built up from the ground |
+| Peak (highest value) | d43, 18 | built up from the ground |
+| Percent of the request | d43, 20 | The part of a server that is kept free for one copy. The scheduler and the autoscaler read it. |
+| Autoscaler, HPA, borders | d43, 21 | An object that changes the number of copies, from their measured use and their request. |
+| Drain | d43, 24 | built up from the ground |
+| Disruption budget | d43, 24 | A rule for planned work on servers: so many copies must stay ready. |
+| Concept | d43, page only | Known from, or new |
+| Class of a Pod (BestEffort, ...) | d43, page only | page only |
+| Memory leak | d43, page only | page only |
 
 ### GitOps with Argo CD
 
 | Concept | Lesson, step | The viewer knows then |
 |---|---|---|
-| apply writes all values | d47, 4 | also the ones you repaired |
-| GitOps | d47, 9 | change goes only into Git |
-| Push and pull of a deploy | d47, 10 | key outside, or program inside |
-| Argo CD: three parts | d47, 11 | gets, compares, shows the state |
-| Application | d47, 14 | from where, to where, how |
-| Sync | d47, 15 | makes cluster equal to Git |
-| Synced and OutOfSync | d47, 16 | equal to Git, or not |
-| Healthy, Progressing, Degraded | d47, 17 | do the copies run now |
-| Self-heal | d47, 21 | takes changes by hand away |
-| Webhook | d47, 24 | message from system to system |
-| Prune | d47, 25 | deletes what left the Git |
+| `kubectl patch` | d47, 5 | built up from the ground |
+| Drift | d47, 8 | d33, for a cluster new |
+| GitOps | d47, 9 | A way of work: the files in Git say what must run, and a program in the cluster keeps it so. |
+| Push and pull (deploy) | d47, 10 | Push: a machine outside sends the files into the cluster. Pull: a program in the cluster gets them. |
+| Argo CD, repo server, application controller, server | d47, 11 | A short file for Argo CD: this folder in Git belongs to this namespace in this cluster. |
+| Server-side apply | d47, 12 | built up from the ground |
+| Practice Git server (a stand-in) | d47, 13 | built up from the ground |
+| Application, source, destination, sync policy | d47, 14 | A short file for Argo CD: this folder in Git belongs to this namespace in this cluster. |
+| Sync | d47, 15 | The step in which Argo CD applies the files from Git, so that the cluster is equal to them. |
+| Synced, OutOfSync | d47, 16 | built up from the ground |
+| Healthy, Progressing, Degraded | d47, 17 | built up from the ground |
+| Self-heal | d47, 21 | An option of Argo CD. It takes back a change that somebody made by hand in the cluster. |
+| Refresh, the interval of the questions | d47, 23 | built up from the ground |
+| Webhook | d47, 24 | A short message that one system sends to another one when something happens, for example after a push. |
+| Prune | d47, 25 | An option of Argo CD. It deletes an object that is not in Git any more. |
+| Concept | d47, page only | Known from, or new |
+| Custom resource definition | d47, page only | only on the page |
+| Tracking note, finalizer, app of apps | d47, page only | only in "Go deeper" |
 
 ### Monitoring with Prometheus
 
 | Concept | Lesson, step | The viewer knows then |
 |---|---|---|
-| On call | d49, 2 | your phone rings this week |
-| Symptom and cause | d49, 6 | what customers feel, what is behind |
-| SLI, metric | d49, 8 | good share of all requests |
-| SLO | d49, 10 | target and time for SLI |
-| Error budget | d49, 12 | small rest that may fail |
-| Burn rate | d49, 14 | speed at which budget goes |
-| Page | d49, 16 | alarm that wakes a person |
-| Ticket | d49, 17 | line for the next day |
-| Note for an alarm | d49, 19 | meaning, first look, who helps |
-| Metric page /metrics | d50, 5 | name and number, only now |
-| Label of a metric | d50, 6 | which part number belongs to |
-| Prometheus | d50, 7 | gets and keeps the numbers |
-| Scrape, target, job | d50, 8 | visit each fifteen seconds |
-| Exporter | d50, 9 | helper shows numbers of others |
-| up | d50, 11 | one answered, zero silent |
-| Time series | d50, 12 | name, labels, values with times |
-| Counter and gauge | d50, 13 | only up; up and down |
-| Histogram | d50, 14 | boxes with limits count times |
-| Cardinality | d50, 15 | how many time series exist |
-| Sample limit | d50, 20 | bad page is thrown away |
-| Query, PromQL | d51, 6 | question to Prometheus, only reads |
+| On call | d49, 2 | One person gets the alarms for some days, also at night, and acts on them. |
+| Symptom and cause | d49, 6 | What the customers feel: an error, a slow page or no answer. The thing behind it is a cause. |
+| SLI, metric | d49, 8 | Service level indicator: the measured share of good requests. |
+| SLO | d49, 10 | Service level objective: the target for an SLI in a time, for example 99.9 percent in 30 days. |
+| Error budget | d49, 12 | The part that can fail: 100 percent minus the SLO. |
+| Burn rate | d49, 14 | How fast the budget goes: the failed share divided by the budget. With 1, it lasts exactly to the end of the time. |
+| Page | d49, 16 | An alarm that wakes a person or stops the work of a person. |
+| Why 14.4: two percent in one hour | d49, 17 | built up from the ground |
+| Ticket, ten percent in three days | d49, 18 | A line in the list of work for the day. |
+| Note for an alarm | d49, 20 | built up from the ground |
+| Prometheus (only the name) | d49, 21 | built up from the ground |
+| Concept | d49, page only | Known from, or new |
+| Label of a metric | d50, 1 | known word from d39 (Kubernetes); here new |
+| Metric page, metric | d50, 2 | A number with a name, for example `shop_orders_total`. |
+| Prometheus | d50, 7 | built up from the ground |
+| Scrape, target | d50, 8 | One page with numbers that Prometheus visits. |
+| Job in Prometheus | d50, 8 | the word is known from d24 |
+| Exporter | d50, 9 | A small helper that shows numbers for a program with no such page, for example for Linux. |
+| up | d50, 11 | built up from the ground |
+| instance | d50, 12 | built up from the ground |
+| Time series | d50, 12 | One name with one set of labels, and all its values with their times. |
+| Counter, gauge | d50, 13 | built up from the ground |
+| Histogram | d50, 14 | A metric that counts times or sizes in boxes with fixed limits. |
+| Question with braces, =~ and count | d50, 15 | pattern from d04 |
+| Cardinality | d50, 15 | The number of time series that a metric has. The values of all labels multiply. |
+| Write-ahead log | d50, 17 | built up from the ground |
+| topk, count by | d50, 18 | built up from the ground |
+| TSDB | d50, 18 | built up from the ground |
+| Sample, sample limit | d50, 20 | built up from the ground |
+| Concept | d50, page only | Known from, or new |
+| Pushgateway, summary, relabel rule | d50, page only | built up from the ground |
+| Raw counter | d51, 1 | built up from the ground |
+| Query, PromQL | d51, 1 | A question to Prometheus. It only reads. |
+| No rows | d51, 7 | built up from the ground |
 | Label filter and pattern | d51, 7 | braces keep only fitting rows |
-| Window [5m] | d51, 8 | all values of last minutes |
-| rate | d51, 9 | growth divided by the time |
-| sum by | d51, 12 | adds rows, one label stays |
-| Error share | d51, 14 | errors divided by all answers |
-| No rows is not zero | d51, 15 | empty answer hides a fault |
-| p95 | d51, 16 | time of number ninety-five |
-| Recording rule | d51, 19 | Prometheus asks itself, keeps answer |
-| Alert rule | d52, 7 | query with a limit rings |
-| for: inactive, pending, firing | d52, 9 | short peak rings no bell |
+| Window [1m] | d51, 8 | All values of a time, for example `[5m]`: the last five minutes. |
+| rate() | d51, 9 | The growth of a counter for each second, also over a restart. |
+| sum by | d51, 12 | Adds rows, and keeps only the labels that you name. |
+| Error share | d51, 14 | share from d49; name new |
+| or vector(0) | d51, 15 | built up from the ground |
+| p95 | d51, 16 | The time that 95 of 100 requests do not exceed. |
+| le | d51, 17 | built up from the ground |
+| histogram_quantile | d51, 17 | built up from the ground |
+| Recording rule, record, expr | d51, 19 | A query that Prometheus runs again and again. It keeps the answer under a new name. |
+| Concept | d51, page only | Known from, or new |
+| increase(), irate(), RED, extrapolation | d51, page only | built up from the ground |
+| Limit, alert rule | d52, 2 | A query with a limit and a name. Each row of its answer is one alarm. |
+| The short form of a number, `e+08` | d52, 4 | built up from the ground |
+| Alertmanager | d52, 5 | The program that decides who gets a message, when, and how often. |
+| Grouping, `group_wait` | d52, 6 | Alarms with an equal label go out as one message. |
+| Silence | d52, 6 | A planned pause for an alarm, with an end, a name and a reason. |
+| Label, severity | d52, 8 | label d39 and d50; severity new |
+| Summary, `$value` | d52, 8 | built up from the ground |
+| `for`, inactive, pending, firing | d52, 9 | Pending: the limit is broken, but the time of `for` is not over. Firing: the time is over, and the alarm goes out. |
+| Rule test, `eval_time`, `got:[]` | d52, 11 | A file with invented numbers, and the alarm that must come. The tool is `promtool test rules`. |
 | Rule test (promtool) | d52, 11 | invented numbers, expected alarm |
-| Alertmanager | d52, 13 | decides who, when, how often |
-| Receiver, route | d52, 14 | place, and way by label |
-| Grouping | d52, 16 | many alarms, only one message |
-| Silence | d52, 17 | planned pause with an end |
-| absent | d52, 18 | rings when no number comes |
-| PrometheusRule on Kubernetes | d52, 19 | rule as object, needs label |
+| Receiver, route, `matchers` | d52, 14 | The receiver is the place for messages. The route reads the labels, and chooses the receiver. |
+| `ALERTS`, a metric of the active alarms | d52, 15 | built up from the ground |
+| Repeat, `repeat_interval` | d52, 16 | built up from the ground |
+| `absent()` | d52, 18 | built up from the ground |
+| Operator, Prometheus Operator, PrometheusRule | d52, 19 | An object in Kubernetes that contains rules. The Prometheus Operator gives them to Prometheus. |
+| The label that a Prometheus looks for | d52, 20 | label d39; the filter new |
+| Concept | d52, page only | Known from, or new |
+| Group of rules in the file (`groups`) | d52, page only | built up from the ground |
+| Inhibition | d52, page only | built up from the ground |
+| `predict_linear` | d52, page only | built up from the ground |
 
 ### Dashboards with Grafana
 
 | Concept | Lesson, step | The viewer knows then |
 |---|---|---|
-| Dashboard | d53, 2 | pictures of numbers, one page |
-| Grafana | d53, 7 | asks and draws, keeps none |
-| Data source | d53, 9 | program that Grafana can ask |
-| Panel, Stat | d53, 13 | one question with one picture |
-| Unit | d53, 14 | word that explains the number |
-| Threshold | d53, 15 | limit with a colour |
-| Rate interval | d53, 21 | window grows with the gap |
-| Variable of a dashboard | d53, 24 | list fills the empty place |
-| Provisioning | d53, 28 | Grafana reads pages from files |
+| Dashboard | d53, 2 | A page with pictures of numbers. A person looks at it to see if all is well. |
+| The three questions | d53, 4 | built up from the ground |
+| Grafana | d53, 7 | A program that asks other programs for numbers and draws the answers on a page. |
+| Where the numbers are | d53, 8 | built up from the ground |
+| Data source | d53, 9 | One program that Grafana can ask, with its kind and its address. |
+| Store (a small database) | d53, 11 | word for Redis |
+| Panel, Stat | d53, 13 | One box on a dashboard: a question, and a picture for its answer. |
+| Unit, percent, millisecond | d53, 14 | built up from the ground |
+| Threshold | d53, 15 | A limit that changes the colour of a panel. |
+| Points of a graph, step | d53, 19 | built up from the ground |
+| Rate interval | d53, 20 | The window `$__rate_interval`. Grafana makes it as wide as the gap between two points. |
+| Path of a page | d53, 22 | built up from the ground |
+| Variable | d53, 23 | for a page; the reader knows it from code |
+| Provisioning | d53, 28 | Grafana reads its sources and dashboards from files, so nobody clicks them together. |
+| Concept | d53, page only | Known from, or new |
 
 ### Logs and traces
 
@@ -567,34 +785,49 @@ Say in half a sentence which one you mean.
 |---|---|---|
 | Log of a container | d55, 2 | Docker keeps it, goes along |
 | Log line as JSON | d55, 7 | named values, one event, one line |
-| Fluent Bit: input, filter, output | d55, 9 | collects lines and sends them |
-| Elasticsearch, list of words | d55, 10 | finds a word at once |
-| Document, index for a day | d55, 11 | one line; drawer of lines |
-| Token | d55, 14 | word as the store cuts it |
-| Text and keyword | d55, 15 | in parts, or one piece |
-| Kibana, data view, KQL | d55, 18 | web page asks the store |
-| Log file on a node | d56, 7 | one file for each container |
-| Log rotation on a node | d56, 9 | oldest file goes, read or not |
-| DaemonSet | d56, 10 | one Pod on each node |
-| Helm, chart (first look) | d56, 11 | installs a parcel of files |
-| Taint, toleration | d56, 13 | sign refuses Pods; permit helps |
-| Field of a line | d56, 14 | value that has a name |
-| Kubernetes filter | d56, 15 | adds Pod, namespace, node names |
-| Multiline | d56, 17 | many lines, one single event |
-| One index for each day | d56, 18 | old day goes in one piece |
-| Watermark, flood stage | d56, 20 | store closes before disk ends |
-| Lines that wait too long | d56, 23 | node deletes them, they are lost |
-| Lifecycle | d56, 25 | old index goes by age |
-| Index template | d56, 26 | new index gets its rules |
+| Fluent Bit: input, filter, output | d55, 9 | built up from the ground |
+| Elasticsearch, list of words | d55, 10 | A store that makes a list of all words, so it finds lines quickly. |
+| Document and index | d55, 11 | A document is one line with its fields. An index is a named group of documents, here one for each day. |
+| Token as a word (not the secret text of d16) | d55, 14 | A word as Elasticsearch stored it, in small letters. A search compares full tokens. |
+| Text and keyword | d55, 15 | A type for values that stay in one piece, such as an order number. You can group and count them. |
+| Kibana, data view, KQL | d55, 18 | Kibana is the web page for Elasticsearch. KQL is its short search language: a field, a colon, a value. |
+| A key for one payment, and no secret | d55, 20 | A number for one payment, and no secret. The payment service remembers it, so a second request with the same key takes no money. |
+| ES QL | d55, 21 | pipe: d05, new |
+| Loki (only the name) | d55, 23 | built up from the ground |
+| Concept | d55, page only | Known from, or new |
+| 429 of a store | d56, 3 | built up from the ground |
+| Log file on the node | d56, 7 | built up from the ground |
+| The name of a log file | d56, 8 | built up from the ground |
+| DaemonSet | d56, 10 | A rule of Kubernetes: one Pod on each node, also on a node that comes later. |
+| Taint and toleration | d56, 13 | A taint is a sign at a node: no normal Pods. A toleration is the permit of a Pod for such a node. |
+| Filter of Fluent Bit, Kubernetes filter | d56, 15 | The part of Fluent Bit that adds the Pod, the namespace and the node to a line. |
+| Event in pieces | d56, 16 | built up from the ground |
+| Multiline rule | d56, 17 | A rule that puts many lines together into one event, for example a Python error. |
+| Deletion of a day as one piece | d56, 18 | built up from the ground |
+| Days x size = full disk | d56, 19 | built up from the ground |
+| Watermark, flood stage | d56, 20 | A mark for the disk of Elasticsearch: 85, 90 and 95 percent. At the last one, the store takes no new line. |
+| Lines that wait in memory and on the node | d56, 22 | built up from the ground |
+| Lost lines | d56, 23 | built up from the ground |
+| The second mark, where the store opens | d56, 24 | built up from the ground |
+| Lifecycle | d56, 25 | A rule with an age and an action, for example: delete an index after seven days. |
+| Index template, pattern with a star | d56, 26 | Settings and types that each new index with a certain name gets. |
+| The rule for old indices | d56, 27 | built up from the ground |
+| Two lists in two Pods | d56, 28 | built up from the ground |
+| Service: a small program with one job (not the Service of d41) | d57, 2 | A small program with one job. Other programs ask it over the network. In Kubernetes, a Service is a fixed name for Pods. |
 | Service in an app of many | d57, 2 | small program with one job |
-| Wait before the door | d57, 4 | time that no service measures |
-| Trace | d57, 7 | story of one single request |
-| Span, parent | d57, 8 | one step with start, end |
-| Trace ID | d57, 9 | random number of one request |
-| OpenTelemetry | d57, 11 | standard that measures the libraries |
-| Collector | d57, 13 | takes all spans, cleans, sends |
-| Waterfall in Jaeger | d57, 15 | bars as stairs, one trace |
-| Sampling | d57, 21 | keep only a part, chosen |
+| Millisecond, microsecond | d57, 3 | built up from the ground |
+| The wait before the door | d57, 4 | built up from the ground |
+| Trace | d57, 7 | The way of one request through all programs, with the time of each step. |
+| Span, parent | d57, 8 | One step in a trace: a name, a start, a length and a parent. |
+| Trace ID | d57, 9 | The way of one request through all programs, with the time of each step. |
+| OpenTelemetry | d57, 11 | An open standard with free tools. It makes traces, metrics and logs in the same form for all languages. |
+| Collector | d57, 13 | A program that takes the spans of all services, changes or drops some, and sends them on. |
+| Jaeger, waterfall | d57, 14 | built up from the ground |
+| Average | d57, 17 | d49 page, new use |
+| Connections that all orders share | d57, 18 | built up from the ground |
+| Worker of a job | d57, 18 | built up from the ground |
+| Sampling | d57, 21 | Keep only a part of the traces, for example all slow ones and 10 percent of the others. |
+| Concept | d57, page only | Known from, or new |
 
 ### Service mesh
 
@@ -602,36 +835,58 @@ Say in half a sentence which one you mean.
 |---|---|---|
 | Worker that waits | d58, 3 | slow copy stops all pages |
 | Proxy beside an app (Envoy) | d58, 8 | makes calls for the app |
-| Listener, route, cluster of Envoy | d58, 9 | door, rule, list of copies |
+| Envoy, listener, port | d58, 9 | The address and the port where Envoy takes requests. |
+| Route | d58, 10 | built up from the ground |
+| Cluster of Envoy (not the cluster of d38) | d58, 11 | A list of copies of one service. It is not a cluster of Kubernetes. |
 | Limit for request and try | d58, 13 | one try is much shorter |
-| Price of a retry | d58, 15 | more work; payments pay twice |
-| Outlier detection | d58, 16 | sick copy gets a pause |
+| Price of a retry | d58, 15 | The same request one more time after a failure, if possible to a different copy. |
+| Outlier detection | d58, 16 | Envoy counts the failures of each copy, and takes a bad copy out of the list for a fixed time. |
+| Admin page | d58, 17 | built up from the ground |
 | Sidecar proxy | d58, 20 | second container takes each call |
-| Service mesh, its control plane | d58, 21 | all proxies, one rule place |
-| Address and label prove nothing | d59, 5 | one changes, other is copied |
-| Istio, istiod | d59, 9 | one program leads the proxies |
-| Service account | d59, 11 | name for a program, stays |
-| Signature (built up), signed token | d59, 12 | calculated from text and key |
-| Certificate of a program | d59, 13 | badge for one single day |
-| Mutual TLS | d59, 14 | both sides show their certificate |
-| New kinds in Kubernetes | d59, 16 | an installation teaches new words |
-| Permissive and strict | d59, 17 | without certificate: yes, or no |
-| Authentication and authorization | d59, 18 | who are you; may you |
-| Authorization policy | d59, 19 | list of the allowed names |
-| Canary, weight | d59, 25 | small share of calls first |
+| Service mesh, control plane | d58, 21 | Many proxies beside the services, and one control plane that sends them their settings. |
+| Concept | d58, page only | Known from, or new |
+| Open text on the way, packet | d59, 4 | here (d11 shows it for one server |
+| Why an address or a label is no name | d59, 5 | d41 has both parts |
+| Istio, istiod | d59, 8 | The main program of Istio. It adds the proxies, signs the certificates and sends the rules. |
+| Profile of an installation | d59, 9 | built up from the ground |
+| Label of the namespace, the question before a Pod is made (admission webhook) | d59, 10 | built up from the ground |
+| Service account | d59, 11 | The identity of a program in Kubernetes. For Istio, it is the name of the program. |
+| Signature | d59, 12 | d11 only names it |
+| Token of a Pod | d59, 12 | d16: token as a secret text |
+| Certificate of a program, one day | d59, 13 | built up from the ground |
+| Mutual TLS | d59, 14 | TLS in which the two sides show a certificate: the caller and the service. |
+| Permissive mode | d59, 15 | built up from the ground |
+| Custom resource (a new kind) | d59, 16 | built up from the ground |
+| Peer, peer authentication, strict mode | d59, 17 | built up from the ground |
+| Authentication and authorization | d59, 18 | built up from the ground |
+| Authorization policy, allow list, no for all others | d59, 19 | The list that says which names may call a service, and with which methods and paths. |
+| 403, and no status at all | d59, 20 | d11 has the first digit |
+| Open connection keeps the old rule | d59, 22 | d11: a new connection |
+| Canary | d59, 25 | A new version that gets only a small share of the calls. |
+| Weight | d59, 26 | d44 has it at the Gateway |
+| Network plugin | d59, 27 | built up from the ground |
+| Concept | d59, page only | Known from, or new |
+| SPIFFE name, trust domain | d59, page only | built up from the ground |
+| Principal, RBAC in the answer | d59, page only | The word for the name of a caller in a policy, for example `cluster.local/ns/shop/sa/checkout`. |
+| VirtualService, DestinationRule, subset | d59, page only | built up from the ground |
 
 ### Dynatrace
 
 | Concept | Lesson, step | The viewer knows then |
 |---|---|---|
-| Go down to last sick part | d61, 6 | map shows the probable cause |
-| OneAgent | d61, 8 | one program on each server |
-| ActiveGate | d61, 10 | one door, asks the database |
-| Grail | d61, 11 | one store for all signals |
-| Smartscape | d61, 12 | map that draws itself anew |
-| PurePath | d61, 13 | trace, with name in Dynatrace |
-| Usual band, event | d61, 14 | value leaves its normal range |
-| Problem | d61, 16 | one card for many alarms |
+| Connection, and why there is a limit | d61, 3 | d10, limit: new |
+| Go down to the last sick part | d61, 6 | built up from the ground |
+| OneAgent | d61, 8 | agent: d14, new |
+| ActiveGate | d61, 10 | The door between your network and Dynatrace. It also asks things that have no agent, for example a database. |
+| Grail | d61, 11 | The store of Dynatrace for all signals. You ask it with DQL. |
+| Smartscape | d61, 12 | The map of all things and their links: who calls whom, and what runs where. |
+| PurePath | d61, 13 | trace: d57, new name |
+| Event, usual band | d61, 14 | One thing that is not normal, for example a slow service or a database that does not answer. |
+| Dynatrace Intelligence, Davis | d61, 15 | The engine that joins events and finds the probable cause. Its older name is Davis. |
+| Problem | d61, 16 | One card for one incident, with its events, the affected parts and the probable cause. |
+| Playground | d61, 18 | built up from the ground |
+| DQL (first look) | d61, 20 | built up from the ground |
+| Concept | d61, page only | Known from, or new |
 | Time range of a query | d62, 5 | no range: last two hours |
 | Operator | d62, 7 | program installs and tends another |
 | DynaKube | d62, 8 | order: what to collect here |
@@ -640,21 +895,117 @@ Say in half a sentence which one you mean.
 | summarize, by | d62, 14 | one number from many records |
 | Release check with a limit | d62, 19 | too many errors stop release |
 
+### Run a live system
+
+| Concept | Lesson, step | The viewer knows then |
+|---|---|---|
+| Live system | d76, 2 | A system that real customers use now. You cannot stop it for a repair. |
+| A page with a small program in it (JavaScript) | d76, 3 | built up from the ground |
+| One payment is two requests | d76, 3 | built up from the ground |
+| A command that an old browser does not know | d76, 4 | built up from the ground |
+| Success rate, "of 100", percent | d76, 6 | Of 100 customers who try, how many get to the end. |
+| Canary release, new group, old group | d76, 9 | here (one step in d59 |
+| Weight, as a wheel with 20 fields | d76, 11 | here (named in d44 |
+| A choice for each request against a choice for each customer | d76, 12 | built up from the ground |
+| Cookie | d76, 13 | A small text that a server gives to a browser. The browser brings it back with each request. |
+| Rule from a number to a group, then its name: hash | d76, 14 | d18 has a digest |
+| split_clients, the star | d76, 15 | built up from the ground |
+| Chance, as a coin and as ten groups of the same page | d76, 18 | built up from the ground |
+| Group size against chance | d76, 19 | built up from the ground |
+| Limit, written down before | d76, 20 | built up from the ground |
+| User-Agent | d76, 22 | built up from the ground |
+| An average hides a few | d76, 22 | built up from the ground |
+| Blue-green | d76, 25 | Two complete copies of an app and one switch. All customers change at one moment. |
+| Feature flag, feature | d76, 26 | An `if` in the code that reads a setting while the app runs. It switches one part on or off. |
+| Bring the code and switch it on are two things | d76, 27 | built up from the ground |
+| Two flags make four ways | d76, 29 | built up from the ground |
+| Concept | d76, page only | Known from, or new |
+| Variable of nginx (`$visitor`), `map` | d76, page only | built up from the ground |
+| Session persistence | d76, page only | built up from the ground |
+| Table, row, column | d75, 2 | A table is a list in a database. Each row is one thing, and each column has a name and one kind of value. |
+| Primary key: each number comes one time | d75, 2 | the name stands only on the page |
+| SQL, `SELECT ... FROM ... WHERE`, psql, the prompt `wheelaway=#` | d75, 3 | The language in which you ask and change a database, for example `SELECT` and `UPDATE`. |
+| The error "column does not exist" | d75, 3 | built up from the ground |
+| One name in the table and in the app | d75, 4 | built up from the ground |
+| `ALTER TABLE`, rename | d75, 6 | built up from the ground |
+| Pause | d75, 7 | built up from the ground |
+| Two columns can be different | d75, 9 | built up from the ground |
+| The four steps: add, copy, change, remove | d75, 10 | built up from the ground |
+| Migration | d75, 10 | A planned change of a table, written as a file that runs one time on each database. |
+| `UPDATE` | d75, 11 | built up from the ground |
+| Transaction, `BEGIN`, `COMMIT`, `ROLLBACK` | d75, 11 | A group of commands that a database saves together, or not at all. |
+| Lock | d75, 12 | a lock of the Terraform state is known from d33 |
+| Weak lock, strong lock, `ACCESS EXCLUSIVE` | d75, 13 | A mark on a table or a row that makes other commands wait until the transaction ends. |
+| `\timing`, the list of the columns | d75, 14 | built up from the ground |
+| `NULL`, an empty place | d75, 14 | d62 has it for DQL |
+| Default | d75, 15 | The value that a database writes when nobody gives one. |
+| `DROP COLUMN` | d75, 15 | built up from the ground |
+| The line for a lock | d75, 16 | A mark on a table or a row that makes other commands wait until the transaction ends. |
+| `lock_timeout` | d75, 17 | The longest time that a command waits for a lock. After it, the command stops with an error. |
+| Rule `NOT NULL` | d75, 18 | built up from the ground |
+| Write to both | d75, 19 | built up from the ground |
+| Row lock | d75, 21 | A mark on a table or a row that makes other commands wait until the transaction ends. |
+| Batch | d75, 22 | A small group of rows that a program changes and saves together. |
+| `count(*)`, `IS DISTINCT FROM` | d75, 22 | built up from the ground |
+| Concept | d75, page only | Known from, or new |
+| Index, trigger, vacuum, `NOT VALID` | d75, page only | only on the page |
+| Expand and contract, Flyway and others | d75, page only | only on the page |
+| RPO | d74, 5 | the piece of the line of time before the accident |
+| RTO | d74, 6 | the piece after the accident |
+| Dump | d74, 7 | a file with commands and rows, first seen, then named |
+| Index of a table | d74, 8 | three names in a sorted list (another thing than the index of d55 |
+| Memory and disk | d74, 10 | as a pair: one forgets, one keeps |
+| Journal, WAL | d74, 11 | two lines in a notebook, then the name |
+| Base copy, pg_basebackup | d74, 13 | a copy of all files, then the name |
+| Point in time recovery | d74, 14 | one copy, three lines, two stops |
+| Piece of the journal (16 MB), archive | d74, 15 | the old pieces are used again, so a second place |
+| Archive timeout | d74, 16 | one quiet evening |
+| Count of rows, count of different names | d74, 17 | two numbers on a paper |
+| UPDATE and WHERE | d74, 18 | one row, then all rows |
+| Transaction | d74, 19 | 1,003 rows as one change with one number |
+| Time zone, UTC | d74, 21 | only on the page. The film shows +00 and does not name it |
+| recovery.signal, restore command, target, promote | d74, 22 | one sentence each, as settings that tell one thing |
+| The mark of the test | d74, 28 | one row with the time |
+| Concept | d74, page only | Known from, or new |
+| Checkpoint | d74, page only | only on the page |
+| Checksum, timeline | d74, page only | only in "Go deeper", each with its explanation |
+
 ### DevSecOps
 
 | Concept | Lesson, step | The viewer knows then |
 |---|---|---|
-| Table, row, column, database (built up) | d84, 3 | tools stand outside the program |
-| SQL | d84, 4 | fixed words ask a database |
-| A question glued from pieces | d84, 6 | outside text becomes a part |
-| SQL injection | d84, 10 | text from outside becomes command |
-| Threat, list of threats | d84, 13 | four questions, before the code |
-| Door of an app | d84, 14 | place where something comes in |
-| Code scan | d84, 16 | reads lines, looks for patterns |
-| Finding, severity | d84, 17 | a question, not a verdict |
-| False alarm | d84, 19 | pattern fits, but no hole |
-| Parameter | d84, 22 | value goes on own way |
-| Secret scanner | d84, 25 | knows the shape of keys |
+| Voucher code | d84, 1 | daily life |
+| Row, column, table | d84, 3 | built up from the ground |
+| Question to a database, SQL (SELECT, FROM, WHERE) | d84, 4 | The language in which a program asks a database: which columns, which table, which rows. |
+| Quote mark, text against command | d84, 5 | built up from the ground |
+| Glue a question from pieces | d84, 6 | built up from the ground |
+| A quote mark in the word | d84, 7 | built up from the ground |
+| UNION | d84, 8 | built up from the ground |
+| `--` (ignore the rest) | d84, 9 | built up from the ground |
+| SQL injection | d84, 10 | The language in which a program asks a database: which columns, which table, which rows. |
+| Threat | d84, 13 | built up from the ground |
+| List of threats, the four questions | d84, 13 | The bad things that somebody can do to your app, with an answer for each one. |
+| Door (a place where something comes in) | d84, 14 | built up from the ground |
+| The three questions at a door | d84, 15 | built up from the ground |
+| Code scan | d84, 16 | A program reads the code, does not start it, and looks for patterns that are often a hole. |
+| Bandit, its option -r | d84, 17 | option: d03 |
+| Finding, its number and its line | d84, 17 | A line that fits a pattern of a scan. A person decides if it is a hole or a false alarm. |
+| Severity | d84, 17 | built up from the ground |
+| Follow a value | d84, 18 | built up from the ground |
+| Fixed list (a dictionary with two entries) | d84, 19 | built up from the ground |
+| False alarm of a scan | d84, 19 | built up from the ground |
+| Confidence | d84, 20 | built up from the ground |
+| Parameter | d84, 22 | A value for an empty place in a question. It goes on its own way and is never read as a command. |
+| Mark nosec, with a reason | d84, 24 | built up from the ground |
+| Shape of a key, AKIA | d84, 25 | built up from the ground |
+| Secret scanner, betterleaks, `--redact` | d84, 25 | built up from the ground |
+| End a key before the line goes | d84, 26 | here (d64 shows it in full |
+| Missing lock | d84, 27 | built up from the ground |
+| Concept | d84, page only | Known from, or new |
+| `%27` and other signs in an address | d84, page only | page only |
+| `sqlite_schema`, `OR 1=1`, ORDER BY | d84, page only | page only |
+| Semgrep, CodeQL | d84, page only | page only, one sentence each |
+| SAST, DAST, STRIDE | d84, page only | page only, each with its long form |
 | Software supply chain | d63, 3 | all parts and all tools |
 | Fixed version, full list | d63, 6 | exact number for each package |
 | Hash of a package | d63, 7 | fingerprint; other content stops build |
@@ -663,28 +1014,34 @@ Say in half a sentence which one you mean.
 | Signature of an image | d63, 16 | private signs, public key checks |
 | Signature says who, not what | d63, 18 | bad image can be signed |
 | Admission check, Kyverno | d63, 19 | entrance says yes or no |
-| Database (built up) | d64, 2 | keeps lists, answers their questions |
-| History keeps the password | d64, 4 | deleted line is still there |
-| Rotate a password | d64, 9 | old ends, new one starts |
-| Session | d64, 10 | from sign-in until the end |
-| Secret store | d64, 14 | one safe, writes who read |
-| Role in Kubernetes | d64, 15 | list of the permitted actions |
-| Role binding, RBAC | d64, 16 | ties role to a name |
-| Way around a role | d64, 19 | who starts Pods reads Secrets |
-| Admission control | d64, 21 | third gate reads the content |
-| Policy as code | d64, 22 | rule in file, in Git |
-| Audit, then Deny | d64, 24 | first report, then really refuse |
+| Database, sign-in | d64, 2 | built up from the ground |
+| History of Git | d64, 4 | All old versions of all files. Each copy of the repository has it. |
+| Search in the history (`-S`, `-p`, minus and plus) | d64, 5 | built up from the ground |
+| Rotate | d64, 9 | End the old password and start a new one. |
+| Random password | d64, 9 | built up from the ground |
+| Session | d64, 10 | built up from the ground |
+| Secret store | d64, 14 | One safe place for all passwords, with a list of who read which one. |
+| Role in Kubernetes | d64, 15 | d13 has the role of AWS |
+| Role binding, RBAC | d64, 16 | Role-based access control: a role lists what is permitted, and a role binding gives it to somebody. |
+| Audit, Deny, report | d64, 24 | built up from the ground |
+| Scanner for secrets | d64, 27 | d22 scans for faults |
+| Concept | d64, page only | Known from, or new |
+| CEL | d64, page only | built up from the ground |
+| Pod Security | d64, page only | A check of Kubernetes with three ready levels. The level `baseline` stops known ways from a Pod to its server. |
+| Push protection | d64, page only | built up from the ground |
 
 ### AI in DevOps
 
 | Concept | Lesson, step | The viewer knows then |
 |---|---|---|
-| AI model | d65, 4 | writes the likely next text |
-| Check of the form | d65, 7 | names exist, types are right |
-| Security scan and its list | d65, 10 | finds only faults it knows |
-| Team rule as code | d65, 12 | own sentence, tested with faults |
-| Context, AGENTS.md | d65, 14 | all that the model reads |
-| Review of an AI change | d65, 16 | what did nobody ask for |
+| AI model: writes what is likely, not what is true | d65, 4 | A program that learned from many texts. It writes the text that is likely to come next, piece by piece. Likely is not the same as true. |
+| Learned from examples | d65, 4 | built up from the ground |
+| Check of the form (validate) | d65, 8 | A check that reads the names and the types in a file, for example `terraform validate`. |
+| Security scan and its list | d65, 11 | finds only faults it knows |
+| Team rule as code | d65, 13 | One fact of your team as code. It stops a change that breaks this fact. |
+| Context, AGENTS.md | d65, 15 | All the text that the model reads for one answer: your question, files, errors and the talk before it. |
+| Review of an AI change | d65, 17 | what did nobody ask for |
+| Concept | d65, page only | Known from, or new |
 | AI agent, host | d66, 3 | model in loop, program around |
 | Tool of an agent | d66, 4 | action with name and value |
 | Prompt injection | d66, 5 | order hides in read text |
@@ -693,19 +1050,90 @@ Say in half a sentence which one you mean.
 | Approval | d66, 14 | person says yes before public |
 | MCP, tool server | d66, 16 | common plug for the tools |
 | Identity of its own | d66, 17 | small rights, ends after hour |
+| chat helper: a program that takes a question and gives an answer | d72, 2 | built up from the ground |
+| different answers to one question | d72, 4 | built up from the ground |
+| Ollama, `ollama pull` | d72, 5 | built up from the ground |
+| next piece with a chance in percent | d72, 6 | built up from the ground |
+| token of a model | d72, 7 | the token of an API is d16 |
+| hallucination | d72, 8 | An invented fact that a model writes in a sure sentence. |
+| instruction of the app | d72, 9 | a file with rules for an assistant is d65 |
+| tokens in, tokens out | d72, 9 | built up from the ground |
+| time to the first word, time to the last word | d72, 12 | built up from the ground |
+| tokens in one second | d72, 13 | built up from the ground |
+| middle value, slowest value | d72, 14 | p95 is d51, not used |
+| price for one million tokens, cost of 1,000 answers | d72, 15 | built up from the ground |
+| test case | d72, 17 | for text answers |
+| quality in percent, 8 of 10 | d72, 18 | The right answers divided by all answers of your test. It speaks only about these questions. |
+| a program that judges, its two rules | d72, 19 | built up from the ground |
+| a good answer that the program calls wrong, a false one that it calls right | d72, 21 | built up from the ground |
+| run, and luck between two runs | d72, 24 | built up from the ground |
+| gate | d72, 25 | A stop with limits in front of the release. A version that breaks a limit does not go through. |
+| Concept | d72, page only | Known from (lesson) or new |
+| temperature, `num_predict`, a model as a judge | d72, page only | A large file of numbers. A computer calculates with them which piece of text can come next. |
+
+### AIOps
+
+| Concept | Lesson, step | The viewer knows then |
+|---|---|---|
+| Rack | d69, 2 | A tall cupboard for servers in a data centre. One network box connects its servers with all others. |
+| Network box (switch) | d69, 2 | built up from the ground |
+| Missed answer, three misses | d69, 3 | built up from the ground |
+| Alarm storm | d69, 4 | Hundreds of alarms in some minutes, usually from one or a few faults. |
+| Incident | d69, 7 | d61 says "problem"; new here |
+| The repair as a test for the cause | d69, 7 | built up from the ground |
+| Alarm as one line: time and text | d69, 9 | built up from the ground |
+| CSV | d69, 9 | built up from the ground |
+| True causes in a second file | d69, 10 | built up from the ground |
+| Near in time, limit in seconds | d69, 11 | built up from the ground |
+| Hidden alarm | d69, 13 | An alarm in a group where most alarms have a different cause, so nobody looks at it. |
+| Place, list of places | d69, 15 | built up from the ground |
+| Split alarm | d69, 17 | An alarm with the same cause as a group, but outside of it. |
+| Likeness of two texts | d69, 19 | How equal two texts are, from 0 to 1: the words in both, divided by all words. The usual name is Jaccard index. |
+| Limit for the likeness | d69, 20 | How equal two texts are, from 0 to 1: the words in both, divided by all words. The usual name is Jaccard index. |
+| Alarm to read first | d69, 22 | built up from the ground |
+| Test with a night that made no rule | d69, 23 | built up from the ground |
+| AIOps, operations | d69, 25 | Artificial intelligence for IT operations: programs look for a pattern in many signals, and a person decides. |
+| Mute (inhibition) | d69, 26 | A rule of Alertmanager: while one alarm is there, certain other alarms send no message. |
+| Concept | d69, page only | Known from, or new |
+| Stock list | d71, 2 | built up from the ground |
+| Fixed limit | d71, 3 | One number for all hours. The alarm rings when the value is below it, or above it. |
+| One number with two meanings | d71, 4 | built up from the ground |
+| Usual number | d71, 5 | built up from the ground |
+| Middle of an even count | d71, 10 | built up from the ground |
+| Distance from the usual number | d71, 11 | built up from the ground |
+| Spread | d71, 12 | In this lesson: how far a value usually is from the usual number. The usual name is median absolute deviation (MAD). |
+| Number of spreads | d71, 13 | In this lesson: how far a value usually is from the usual number. The usual name is median absolute deviation (MAD). |
+| Band, lower and upper edge | d71, 14 | The values that are normal for one hour, from a lower edge to an upper edge. |
+| Anomaly | d71, 15 | A value outside of the band. It is unusual, but it is not always a fault. |
+| Smallest spread | d71, 16 | In this lesson: how far a value usually is from the usual number. The usual name is median absolute deviation (MAD). |
+| Hour of the week, 168 | d71, 17 | One of 168 hours, for example Monday at ten. Each one has its own usual number. |
+| False alarm (d84 has it for a scan), missed fault | d71, 18 | for an alarm |
+| Chance | d71, 22 | built up from the ground |
+| Two low hours in a row, and its price | d71, 23 | built up from the ground |
+| List of holidays | d71, 24 | built up from the ground |
+| An hour that can never ring | d71, 25 | built up from the ground |
+| No history | d71, 26 | built up from the ground |
+| Slow loss | d71, 27 | built up from the ground |
+| Trend | d71, 29 | built up from the ground |
+| Concept | d71, page only | Known from, or new |
+| MAD, false positive, false negative | d71, page only | names for known things |
 
 ### Platform engineering
 
 | Concept | Lesson, step | The viewer knows then |
 |---|---|---|
-| Cost of a rented computer | d67, 2 | costs money, busy or asleep |
-| Platform team | d67, 7 | makes ready tools for teams |
-| Golden path | d67, 8 | easy way is good way |
-| Template repository | d67, 9 | new service copies its files |
-| Catalog, Backstage | d67, 14 | page: each service, its owner |
-| Team label | d67, 15 | each Pod says its team |
-| Cost of a request | d67, 20 | reserved part costs, also asleep |
-| Showback | d67, 22 | each team sees its cost |
-| Idle cost | d67, 23 | part that nobody has reserved |
-| Tag in a cloud | d67, 24 | note on a rented thing |
-| Off first, then delete | d67, 25 | way back for forgotten machines |
+| Golden path | d67, 1 | A ready and tested way to do a common job, for example to start a new service. |
+| kubectl, option -L, namespace | d67, 3 | d39; -L is new |
+| Rule against ready way | d67, 4 | built up from the ground |
+| Platform team | d67, 7 | A team that builds tools for the other teams, so they can do common jobs alone and at once. |
+| Service template | d67, 9 | A project with all first files. Each new service starts as a copy of it. |
+| Placeholder (my-team) and its check | d67, 10 | built up from the ground |
+| Catalog | d67, 14 | built up from the ground |
+| Team label | d67, 15 | A key and a value on a Pod that name its team, for example `team: print`. |
+| Price of a processor, cost of a Pod | d67, 20 | built up from the ground |
+| Showback (page: chargeback, FinOps) | d67, 22 | Each team sees the cost of what it uses. The money stays in one budget. |
+| Idle cost | d67, 23 | The price of the part of a server that nobody reserved. |
+| Tag in the cloud, switch for the bill | d67, 24 | built up from the ground |
+| Off, wait, delete | d67, 25 | built up from the ground |
+| Concept | d67, page only | Known from, or new |
+| Unit cost | d67, page only | only on the page |

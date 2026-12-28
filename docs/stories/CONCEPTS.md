@@ -616,13 +616,12 @@ In the order of the course. This file is made by `redo/tools/concepts.py`; `conc
 | weight | d44 | *planned* |
 | PersistentVolumeClaim | d44 | *planned* |
 | StorageClass | d44 | *planned* |
-| chart | d45 | *planned* |
-| values | d45 | *planned* |
-| helm template | d45 | *planned* |
-| rollback | d45 | *planned* |
-| base | d45 | *planned* |
-| overlay | d45 | *planned* |
-| patch | d45 | *planned* |
+| Values | d45 | The list with names and values that fills the holes of a chart. |
+| Chart | d45 | A folder with templates, default values, a name and a version: the package of an app for Kubernetes. |
+| Default | d45 | The value that counts when nobody gives a different one. |
+| Release (Helm) | d45 | One installation of a chart in a cluster, with a name. |
+| Base | d45 | In Kustomize: a folder with normal files that all places share. |
+| Overlay and patch | d45 | An overlay is the folder for one place. It names the base and its patches, the small pieces that change it. |
 | state of a Pod | d46 | *planned* |
 | events | d46 | *planned* |
 | last state and exit code | d46 | *planned* |
@@ -644,6 +643,17 @@ In the order of the course. This file is made by `redo/tools/concepts.py`; `conc
 | Self-heal | d47 | An option of Argo CD. It takes back a change that somebody made by hand in the cluster. |
 | Prune | d47 | An option of Argo CD. It deletes an object that is not in Git any more. |
 | Webhook | d47 | A short message that one system sends to another one when something happens, for example after a push. |
+| `kubectl patch` | d47 | built up in step 5 |
+| Argo CD, repo server, application controller, server | d47 | built up in step 11 |
+| Server-side apply | d47 | built up in step 12 |
+| Practice Git server (a stand-in) | d47 | built up in step 13 |
+| Application, source, destination, sync policy | d47 | built up in step 14 |
+| Custom resource definition | d47 | built up in step - |
+| Synced, OutOfSync | d47 | built up in step 16, 19 |
+| Healthy, Progressing, Degraded | d47 | built up in step 17, 26 |
+| Refresh, the interval of the questions | d47 | built up in step 23 |
+| Tracking note, finalizer, app of apps | d47 | built up in step - |
+| overlay | d48 | *planned* |
 | image tag | d48 | *planned* |
 | ApplicationSet | d48 | *planned* |
 | promotion | d48 | *planned* |
@@ -891,7 +901,6 @@ In the order of the course. This file is made by `redo/tools/concepts.py`; `conc
 | Migration | d75 | A planned change of a table, written as a file that runs one time on each database. |
 | Transaction | d75 | A group of commands that a database saves together, or not at all. |
 | Lock | d75 | A mark on a table or a row that makes other commands wait until the transaction ends. |
-| Default | d75 | The value that a database writes when nobody gives one. |
 | Batch | d75 | A small group of rows that a program changes and saves together. |
 | lock_timeout | d75 | The longest time that a command waits for a lock. After it, the command stops with an error. |
 | Primary key: each number comes one time | d75 | built up in step 2 |
