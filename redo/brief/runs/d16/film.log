@@ -1,0 +1,148 @@
+== step 2: the first script
+$ uv run gh_repos.py fjord-shop > repos.txt
+gh_repos: 30 repositories
+[exit 0]
+$ wc -l repos.txt
+      30 repos.txt
+[exit 0]
+$ head -n 4 repos.txt
+accounts-tools
+reviews-tools
+delivery-tools
+coupons-tools
+[exit 0]
+$ grep photo-import repos.txt
+[exit 1]
+== step 5: one entry of the JSON
+$ curl -s 'https://api.github.com/orgs/fjord-shop/repos?sort=created&per_page=1' | jq .
+[
+  {
+    "id": 1111,
+    "name": "accounts-tools",
+    "full_name": "fjord-shop/accounts-tools",
+    "private": true,
+    "created_at": "2026-10-20T09:00:00Z"
+  }
+]
+[exit 0]
+== step 6: codes
+$ curl -s -o /dev/null -w '%{http_code}\n' 'https://api.github.com/orgs/fjord-shop/repos?sort=created'
+200
+[exit 0]
+$ curl -s 'https://api.github.com/orgs/fjord-shopp/repos'
+{"message": "Not Found", "status": "404"}[exit 0]
+== step 11: the header Link
+$ curl -sI -H "Authorization: Bearer $GITHUB_TOKEN" 'https://api.github.com/orgs/fjord-shop/repos?sort=created' | grep -i '^link'
+link: <https://api.github.com/organizations/112/repos?sort=created&page=2>; rel="next", <https://api.github.com/organizations/112/repos?sort=created&page=4>; rel="last"
+[exit 0]
+$ curl -sI -H "Authorization: Bearer $GITHUB_TOKEN" 'https://api.github.com/orgs/fjord-shop/repos?sort=created&page=4' | grep -i '^link'
+link: <https://api.github.com/organizations/112/repos?sort=created&page=3>; rel="prev", <https://api.github.com/organizations/112/repos?sort=created&page=1>; rel="first"
+[exit 0]
+== the four pages of 30
+30
+30
+30
+22
+0
+== the pages of 100
+100
+12
+== step 14: all pages
+$ uv run gh_repos.py fjord-shop > repos.txt
+gh_repos: 112 repositories
+[exit 0]
+$ grep -n photo-import repos.txt
+104:photo-import
+[exit 0]
+$ sort repos.txt | uniq | wc -l
+     112
+[exit 0]
+== step 15: a silent server, no time limit, stopped by hand after 100 seconds
+still waits after 100 seconds
+== with the time limit
+$ uv run gh_repos.py fjord-shop > repos.txt
+gh_repos: no answer after 10 seconds
+[exit 2]
+after 10 seconds
+== step 16: the first answer is a 502
+$ uv run gh_repos.py fjord-shop > repos.txt
+gh_repos: code 502, new try in 1 s
+gh_repos: 112 repositories
+[exit 0]
+== all tries fail
+$ uv run gh_repos.py fjord-shop
+gh_repos: code 502, new try in 1 s
+gh_repos: code 502, new try in 2 s
+gh_repos: code 502, new try in 4 s
+gh_repos: code 502: Bad Gateway
+[exit 2]
+== step 17: a wrong name
+$ uv run gh_repos.py fjord-shopp
+gh_repos: code 404: no such organisation, or the token cannot see it
+[exit 2]
+$ GITHUB_API_URL=http://localhost:20169 uv run gh_repos.py fjord-shop
+gh_repos: cannot reach http://localhost:20169: [Errno 61] Connection refused
+[exit 2]
+$ uv run gh_repos.py fjord-shop
+gh_repos: code 403: no requests left until 00:06
+[exit 2]
+== step 19: the test and the first script, GitHub is not there
+$ uvx pytest -k next_page -v
+============================= test session starts ==============================
+platform darwin -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0 -- python
+cachedir: .pytest_cache
+rootdir: <this folder>
+collecting ... collected 3 items / 2 deselected / 1 selected
+
+test_gh_repos.py::test_next_page FAILED                                  [100%]
+
+=================================== FAILURES ===================================
+________________________________ test_next_page ________________________________
+
+github = <function github.<locals>.answers at 0x10b30d580>
+
+    def test_next_page(github):
+        github(PAGE_1, PAGE_2)
+>       assert names() == NAMES
+E       AssertionError: assert ['shop-api', 'checkout-api'] == ['shop-api', ...photo-import']
+E         
+E         Right contains one more item: 'photo-import'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           [
+E               'shop-api',
+E               'checkout-api',
+E         -     'photo-import',
+E           ]
+
+test_gh_repos.py:42: AssertionError
+=========================== short test summary info ============================
+FAILED test_gh_repos.py::test_next_page - AssertionError: assert ['shop-api',...
+======================= 1 failed, 2 deselected in 0.06s ========================
+[exit 1]
+== step 20: the complete script
+$ uvx pytest -v
+============================= test session starts ==============================
+platform darwin -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0 -- python
+cachedir: .pytest_cache
+rootdir: <this folder>
+collecting ... collected 3 items
+
+test_gh_repos.py::test_next_page PASSED                                  [ 33%]
+test_gh_repos.py::test_bad_gateway PASSED                                [ 66%]
+test_gh_repos.py::test_not_found_is_final PASSED                         [100%]
+
+============================== 3 passed in 0.08s ===============================
+[exit 0]
+== the second script in the tests
+$ uvx pytest -q --tb=no
+.F.                                                                      [100%]
+=========================== short test summary info ============================
+FAILED test_gh_repos.py::test_bad_gateway - urllib.error.HTTPError: HTTP Erro...
+1 failed, 2 passed in 0.15s
+[exit 1]
+== step 21: AWS
+$ uv run aws_pages.py
+one call:  1000 photos, more: True
+all pages: 1200 photos
+[exit 0]

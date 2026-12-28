@@ -1,0 +1,146 @@
+=== box 1
+$ export GITHUB_API_URL=http://localhost:8000
+$ cp steps/1-one-page.py gh_repos.py
+$ uv run gh_repos.py fjord-shop > repos.txt
+gh_repos: 30 repositories
+$ wc -l repos.txt
+      30 repos.txt
+$ grep -c photo-import repos.txt
+0
+=== box 2
+$ LIST="$GITHUB_API_URL/orgs/fjord-shop/repos?sort=created"
+$ curl -s "$LIST&per_page=1" | jq .
+[
+  {
+    "id": 1111,
+    "name": "accounts-tools",
+    "full_name": "fjord-shop/accounts-tools",
+    "private": true,
+    "created_at": "2026-10-20T09:00:00Z"
+  }
+]
+$ curl -s "$LIST&page=4" | jq length
+22
+$ curl -s "$LIST&page=5"; echo
+[]
+$ curl -s -o /dev/null -w '%{http_code}\n' "$GITHUB_API_URL/orgs/fjord-shopp/repos"
+404
+=== box 3
+$ LIST="$GITHUB_API_URL/orgs/fjord-shop/repos?sort=created"
+$ curl -sI "$LIST" | grep -i '^link'
+link: <http://localhost:8000/organizations/112/repos?sort=created&page=2>; rel="next", <http://localhost:8000/organizations/112/repos?sort=created&page=4>; rel="last"
+$ curl -sI "$LIST&page=4" | grep -i '^link'
+link: <http://localhost:8000/organizations/112/repos?sort=created&page=3>; rel="prev", <http://localhost:8000/organizations/112/repos?sort=created&page=1>; rel="first"
+$ curl -sI "https://api.github.com/orgs/github/repos" | grep -i '^link'
+link: <https://api.github.com/organizations/9919/repos?page=2>; rel="next", <https://api.github.com/organizations/9919/repos?page=20>; rel="last"
+=== box 4
+$ cp steps/2-all-pages.py gh_repos.py
+$ uv run gh_repos.py fjord-shop > repos.txt
+gh_repos: 112 repositories
+$ sort repos.txt | uniq -u | wc -l
+     112
+$ grep -n photo-import repos.txt
+104:photo-import
+=== the last requests that the stand-in wrote
+127.0.0.1 - - [27/Dec/2026 23:09:45] "GET /orgs/fjord-shop/repos?sort=created&per_page=100 HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 23:09:45] "GET /organizations/112/repos?sort=created&per_page=100&page=2 HTTP/1.1" 200 -
+=== box 5
+$ cp steps/3-complete.py gh_repos.py
+(stand-in: silent)
+$ uv run gh_repos.py fjord-shop > repos.txt; echo $?
+gh_repos: no answer after 10 seconds
+2
+(stand-in: busy)
+$ uv run gh_repos.py fjord-shop > repos.txt; echo $?
+gh_repos: code 502, new try in 1 s
+gh_repos: 112 repositories
+0
+(stand-in: down)
+$ uv run gh_repos.py fjord-shop > repos.txt; echo $?
+gh_repos: code 502, new try in 1 s
+gh_repos: code 502, new try in 2 s
+gh_repos: code 502, new try in 4 s
+gh_repos: code 502: Bad Gateway
+2
+(stand-in: normal)
+$ uv run gh_repos.py fjord-shopp; echo $?
+gh_repos: code 404: no such organisation, or the token cannot see it
+2
+=== box 6, no stand-in
+$ cp steps/1-one-page.py gh_repos.py
+$ uvx pytest -k next_page -v
+============================= test session starts ==============================
+platform darwin -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0 -- python
+cachedir: .pytest_cache
+rootdir: <this folder>
+collecting ... collected 3 items / 2 deselected / 1 selected
+
+test_gh_repos.py::test_next_page FAILED                                  [100%]
+
+=================================== FAILURES ===================================
+________________________________ test_next_page ________________________________
+
+github = <function github.<locals>.answers at 0x10767d580>
+
+    def test_next_page(github):
+        github(PAGE_1, PAGE_2)
+>       assert names() == NAMES
+E       AssertionError: assert ['shop-api', 'checkout-api'] == ['shop-api', ...photo-import']
+E         
+E         Right contains one more item: 'photo-import'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           [
+E               'shop-api',
+E               'checkout-api',
+E         -     'photo-import',
+E           ]
+
+test_gh_repos.py:42: AssertionError
+=========================== short test summary info ============================
+FAILED test_gh_repos.py::test_next_page - AssertionError: assert ['shop-api',...
+======================= 1 failed, 2 deselected in 0.14s ========================
+$ cp steps/3-complete.py gh_repos.py
+$ uvx pytest -v
+============================= test session starts ==============================
+platform darwin -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0 -- python
+cachedir: .pytest_cache
+rootdir: <this folder>
+collecting ... collected 3 items
+
+test_gh_repos.py::test_next_page PASSED                                  [ 33%]
+test_gh_repos.py::test_bad_gateway PASSED                                [ 66%]
+test_gh_repos.py::test_not_found_is_final PASSED                         [100%]
+
+============================== 3 passed in 0.07s ===============================
+=== box 7
+$ uv run aws_pages.py
+Installed 21 packages in 236ms
+one call:  1000 photos, more: True
+all pages: 1200 photos
+=== the task
+$ uv run gh_repos.py fjord-shop --at-least 112
+gh_repos: 112 repositories
+exit code 0,      112 names
+$ uv run gh_repos.py fjord-shop --at-least 113
+gh_repos: only 112 repositories, expected 113
+exit code 1,        0 names
+...                                                                      [100%]
+3 passed in 0.55s
+drill: [1, 2, 3]
+=== the table of part 6
+1-one-page
+test_gh_repos.py::test_next_page FAILED                                  [ 33%]
+test_gh_repos.py::test_bad_gateway FAILED                                [ 66%]
+test_gh_repos.py::test_not_found_is_final PASSED                         [100%]
+2-all-pages
+test_gh_repos.py::test_next_page PASSED                                  [ 33%]
+test_gh_repos.py::test_bad_gateway FAILED                                [ 66%]
+test_gh_repos.py::test_not_found_is_final PASSED                         [100%]
+3-complete
+test_gh_repos.py::test_next_page PASSED                                  [ 33%]
+test_gh_repos.py::test_bad_gateway PASSED                                [ 66%]
+test_gh_repos.py::test_not_found_is_final PASSED                         [100%]
+=== the quiz: a failure before a pipe
+gh_repos: cannot reach http://localhost:1: [Errno 61] Connection refused
+exit code 0
