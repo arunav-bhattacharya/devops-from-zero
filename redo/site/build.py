@@ -130,7 +130,7 @@ COPY = '''<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="cu
 
 
 def isle(lang, src, info=""):
-    lang = ALIAS.get((lang or "").lower(), (lang or "text").lower()); name, _, at = info.partition(":"); more = {int(x) for x in at.split(",") if x.isdigit()}; at = min(more, default=0)      # web.yaml:6 or web.yaml:5,9
+    lang = ALIAS.get((lang or "").lower(), (lang or "text").lower()); name, _, at = info.partition(":"); more = {n for x in at.split(",") if (r := re.fullmatch(r"(\d+)(?:-(\d+))?", x.strip())) for n in range(int(r[1]), int(r[2] or r[1]) + 1)}; at = min(more, default=0)      # web.yaml:6 or web.yaml:5,9
     n = len((src or "").rstrip("\n").split("\n")); nums = "\n".join(f"<b>{i}</b>" if i in more else str(i) for i in range(1, n + 1))
     row = f' style="--at:{at - 1}"' if at else ""      # the line of the caret
     return (f'<div class="codebox isle" data-lang="{html.escape(lang)}"><div class="bar"><span class="nm">{html.escape(name or TAB.get(lang, lang))}</span>'
