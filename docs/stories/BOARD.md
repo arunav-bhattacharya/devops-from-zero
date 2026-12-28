@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 67: words 38, scenes 11, check 2.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 67: words 42, scenes 11, check 2.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -10,8 +10,8 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d01 What DevOps is | ready |  |  |  |
 | d02 Set up your laptop | ready |  |  | 7 to run later (notes) |
 | **The Linux command line** | | | | |
-| d03 The shell and the file system | ready | ready |  |  |
-| d04 Search in log files | ready | ready |  |  |
+| d03 The shell and the file system | ready | ready | in work |  |
+| d04 Search in log files | ready | ready | in work |  |
 | d05 Pipes and small tools | ready | ready |  | 2 to run later (notes) |
 | d06 Users, permissions and services | ready | in work |  |  |
 | d07 Scripts that you can trust | ready |  |  |  |
@@ -22,8 +22,8 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d10 Names, addresses and ports | ready |  |  |  |
 | d11 HTTPS and the server in front | ready | in work |  | 1 to run later (notes) |
 | d12 A small network in the cloud | ready |  |  |  |
-| d13 An AWS account with no stored key | in work |  |  |  |
-| d14 A server with no open door |  |  |  |  |
+| d13 An AWS account with no stored key | ready |  |  | 6 to run later (notes) |
+| d14 A server with no open door | in work |  |  |  |
 | **Python scripts for automation** | | | | |
 | d15 A script that tells the truth | ready | ready | ready | 1 to run later (notes) |
 | d16 Read an API to its last page | ready |  |  | 2 to run later (notes) |
@@ -47,8 +47,8 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | **Terraform** | | | | |
 | d31 Your first Terraform | ready | ready |  | 2 to run later (notes) |
 | d32 Terraform: names, not numbers | ready | in work |  |  |
-| d33 The state: the memory of Terraform | in work |  |  |  |
-| d34 One module for test and production |  |  |  |  |
+| d33 The state: the memory of Terraform | ready |  |  |  |
+| d34 One module for test and production | in work |  |  |  |
 | d35 Terraform on a real cloud |  |  |  |  |
 | **Ansible** | | | | |
 | d36 Ansible: one instruction for all servers | ready | ready |  |  |
@@ -68,8 +68,8 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d48 From test to production with GitOps |  |  |  |  |
 | **Monitoring with Prometheus** | | | | |
 | d49 SLOs, error budgets and alarms | ready |  |  |  |
-| d50 How Prometheus collects numbers | in work |  |  |  |
-| d51 Questions to Prometheus with PromQL |  |  |  |  |
+| d50 How Prometheus collects numbers | ready |  |  |  |
+| d51 Questions to Prometheus with PromQL | in work |  |  |  |
 | d52 Alarms with Prometheus and Alertmanager |  |  |  |  |
 | **Dashboards with Grafana** | | | | |
 | d53 A dashboard that you read in one minute |  |  |  |  |
@@ -90,7 +90,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d64 Secrets, access and policies |  |  |  |  |
 | **AI in DevOps** | | | | |
 | d65 Check what an AI assistant writes | ready |  |  | 1 to run later (notes) |
-| d66 AI agents with tools | in work |  |  |  |
+| d66 AI agents with tools | ready |  |  | 1 to run later (notes) |
 | **Platform engineering** | | | | |
 | d67 Golden paths and the cost of each team |  |  |  |  |
 | d68 Your own final project |  |  |  |  |
