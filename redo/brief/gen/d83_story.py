@@ -122,7 +122,7 @@ step("What is an account?",
 
 step("The same name in two accounts",
     "Four fields in a square: the two columns are the accounts “production” and “test”, the two rows are the regions Frankfurt and Ireland. The live table customers stands in production, Frankfurt. At “wrong word” an arrow with “eu-central-1” comes from the terminal of Leo; it goes into the column test, row Frankfurt. This field is empty. At “makes one” a small new table customers (1) comes there, green. The live table (500) stays, green, behind the thick line between the columns. At “region is a place” the row gets a small globe, at “account is an owner” the column gets a badge.",
-    ["Now think the afternoon again, but with two accounts: one for production, and one for test.",
+    ["Now go through the afternoon again, but with two accounts: one for production, and one for test.",
      "The live table stands in production, in Frankfurt.",
      "Leo works in the test account, and his terminal has the same wrong word again: Frankfurt.",
      "The script looks for customers in his account. In Frankfurt, his account has no such table.",
