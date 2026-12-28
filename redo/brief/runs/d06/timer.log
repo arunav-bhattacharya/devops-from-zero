@@ -1,0 +1,23 @@
+
+## the timer starts the service by itself (here each 10 seconds, only for this test)
+$ sudo cp sales-report.service sales-report.timer /etc/systemd/system/
+$ sudo sed -i 's/^OnCalendar=.*/OnCalendar=*:*:0\/10/; $a AccuracySec=1s' /etc/systemd/system/sales-report.timer
+$ sudo sed -i '/^\[Timer\]/a AccuracySec=1s' /etc/systemd/system/sales-report.timer
+$ sudo chown report:report /srv/reports/sales-2026-12.csv
+$ sudo systemctl daemon-reload
+$ sudo systemctl enable --now sales-report.timer
+Created symlink /etc/systemd/system/timers.target.wants/sales-report.timer → /etc/systemd/system/sales-report.timer.
+$ sleep 25
+$ journalctl -u sales-report --no-pager | grep -c Finished
+3
+$ ls -l /srv/reports
+total 8
+-rw-r--r-- 1 report report 94 Nov 30 23:30 sales-2026-11.csv
+-rw-r--r-- 1 report report 93 Dec 28 06:44 sales-2026-12.csv
+$ systemctl cat sales-report.service | head -n 1
+# /etc/systemd/system/sales-report.service
+$ systemd-analyze calendar '*-*-* 23:30:00' | head -n 3
+Normalized form: *-*-* 23:30:00
+    Next elapse: Mon 2026-12-28 23:30:00 UTC
+       From now: 16h left
+

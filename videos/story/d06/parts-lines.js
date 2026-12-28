@@ -1,0 +1,25 @@
+// the commands of this film with their colours, made from commands.txt by redo/tools/zshlines.py
+Object.assign(KIT.LINES, {
+ "$ cat /srv/reports/sales-2026-12.csv": "<tspan fill=\"#3FD36B\">cat</tspan> /srv/reports/sales-2026-12.csv",
+ "$ sudo -u report sales-report": "<tspan fill=\"#3FD36B\">sudo</tspan> <tspan fill=\"#3CCFE0\">-u</tspan> <tspan fill=\"#3FD36B\">report</tspan> sales-report",
+ "$ whoami": "<tspan fill=\"#3FD36B\">whoami</tspan>",
+ "$ id": "<tspan fill=\"#3FD36B\">id</tspan>",
+ "$ sudo whoami": "<tspan fill=\"#3FD36B\">sudo</tspan> <tspan fill=\"#3FD36B\">whoami</tspan>",
+ "$ sudo sales-report": "<tspan fill=\"#3FD36B\">sudo</tspan> <tspan fill=\"#3FD36B\">sales-report</tspan>",
+ "$ ls -l /srv/reports": "<tspan fill=\"#3FD36B\">ls</tspan> <tspan fill=\"#3CCFE0\">-l</tspan> /srv/reports",
+ "$ sudo chown report:report \\": "<tspan fill=\"#3FD36B\">sudo</tspan> <tspan fill=\"#3FD36B\">chown</tspan> report:report \\",
+ "    /srv/reports/sales-2026-12.csv": "    /srv/reports/sales-2026-12.csv",
+ "$ sudo chmod 777 /srv/reports/sales-2026-12.csv": "<tspan fill=\"#3FD36B\">sudo</tspan> <tspan fill=\"#3FD36B\">chmod</tspan> 777 /srv/reports/sales-2026-12.csv",
+ "$ ps -eo pid,user,comm": "<tspan fill=\"#3FD36B\">ps</tspan> <tspan fill=\"#3CCFE0\">-eo</tspan> pid,user,comm",
+ "$ sudo cp sales-report.* /etc/systemd/system/": "<tspan fill=\"#3FD36B\">sudo</tspan> <tspan fill=\"#3FD36B\">cp</tspan> sales-report.<tspan fill=\"#5C9DFF\">*</tspan> /etc/systemd/system/",
+ "$ sudo systemctl daemon-reload": "<tspan fill=\"#3FD36B\">sudo</tspan> <tspan fill=\"#3FD36B\">systemctl</tspan> daemon-reload",
+ "$ sudo systemctl enable --now sales-report.timer": "<tspan fill=\"#3FD36B\">sudo</tspan> <tspan fill=\"#3FD36B\">systemctl</tspan> enable <tspan fill=\"#3CCFE0\">--now</tspan> sales-report.timer",
+ "$ systemctl list-timers sales-report.timer": "<tspan fill=\"#3FD36B\">systemctl</tspan> list-timers sales-report.timer",
+ "$ sudo rm /etc/cron.d/sales-report": "<tspan fill=\"#3FD36B\">sudo</tspan> <tspan fill=\"#3FD36B\">rm</tspan> /etc/cron.d/sales-report",
+ "$ sudo systemctl start sales-report": "<tspan fill=\"#3FD36B\">sudo</tspan> <tspan fill=\"#3FD36B\">systemctl</tspan> start sales-report",
+ "$ journalctl -u sales-report -n 20": "<tspan fill=\"#3FD36B\">journalctl</tspan> <tspan fill=\"#3CCFE0\">-u</tspan> sales-report <tspan fill=\"#3CCFE0\">-n</tspan> 20",
+ "$ sudo chown root:root \\": "<tspan fill=\"#3FD36B\">sudo</tspan> <tspan fill=\"#3FD36B\">chown</tspan> root:root \\",
+ "$ journalctl -u sales-report -n 4": "<tspan fill=\"#3FD36B\">journalctl</tspan> <tspan fill=\"#3CCFE0\">-u</tspan> sales-report <tspan fill=\"#3CCFE0\">-n</tspan> 4",
+ "$ systemctl --failed": "<tspan fill=\"#3FD36B\">systemctl</tspan> <tspan fill=\"#3CCFE0\">--failed</tspan>",
+ "$ sales-report": "<tspan fill=\"#3FD36B\">sales-report</tspan>"
+});

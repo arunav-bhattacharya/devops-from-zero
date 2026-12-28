@@ -1,0 +1,69 @@
+## part 2: Ask as the job, and see who you are
+sudo -u report sales-report
+whoami
+id
+sudo whoami
+sudo -u report whoami
+grep victor /etc/shadow
+sudo grep victor /etc/shadow
+
+## part 3: Repair the owner
+ls -l /srv/reports
+sudo chown report:report /srv/reports/sales-2026-12.csv
+sudo -u report sales-report
+sudo sales-report
+ls -l /srv/reports/sales-2026-12.csv
+chmod 600 /srv/reports/sales-2026-12.csv
+umask
+
+## part 4: Stop a process, politely and not politely
+year-report & p=$!
+ps -o pid,user,args -p $p
+cat /tmp/year.part
+kill $p; wait $p; echo "exit code $?"
+ls /tmp/year.part
+year-report & p=$!
+sleep 1; kill -9 $p; wait $p; echo "exit code $?"
+ls /tmp/year.part
+rm /tmp/year.part
+
+## part 5: Give the job to systemd
+sudo cp sales-report.* /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now sales-report.timer
+sudo rm /etc/cron.d/sales-report
+systemctl list-timers sales-report.timer
+sudo systemctl start sales-report
+ls -l /srv/reports
+
+## part 6: Make a bad night, and find it
+sudo chown root:root /srv/reports/sales-2026-12.csv
+sudo systemctl start sales-report
+journalctl -u sales-report -n 4
+systemctl --failed
+sudo chown report:report /srv/reports/sales-2026-12.csv
+sudo systemctl start sales-report
+systemctl --failed
+
+## the task
+sudo useradd -r -s /usr/sbin/nologin yearly
+sed 's/^Type=.*/Type=simple/; s/^User=.*/User=yearly/; s/sales-report$/year-report/; s/^Desc.*/Description=Year report/' sales-report.service > year-report.service
+cat year-report.service
+sudo cp year-report.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl start year-report
+ps -eo pid,user,args | grep year
+sleep 62
+ls -l /tmp/year.csv
+sudo systemctl start year-report
+sleep 3
+sudo systemctl stop year-report
+journalctl -u year-report -n 4
+## commands of the text
+journalctl -u sales-report --since yesterday | wc -l
+journalctl -u sales-report -p err
+sudo du -sh /var/* | sort -h | tail -n 3
+sudo ss -ltnp
+systemctl show -p User nginx
+echo mine > list.txt; sudo bash -c 'date > list.txt'; ls -l list.txt
+ls -ld /srv /srv/reports

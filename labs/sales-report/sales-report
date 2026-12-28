@@ -1,0 +1,14 @@
+#!/bin/bash
+# Writes the sales of this month: one line for each book.
+set -e                         # stop at the first error
+day=$(cat /srv/shop/today)     # the lab has a fixed day
+month=${day:0:7}               # 2026-12-10 becomes 2026-12
+out=/srv/reports/sales-$month.csv
+
+sales=$(awk -F, -v m="$month" -v d="$day" '
+  substr($1, 1, 7) == m && $1 <= d { n[$2] += $3 }
+  END { for (book in n) print book "," n[book] }
+' /srv/shop/orders.csv | sort)
+echo "$sales" > "$out"
+
+echo "$out: $(awk -F, '{ s += $2 } END { print s }' "$out") books"

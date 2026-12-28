@@ -1,0 +1,55 @@
+## users
+grep -E '^(root|www-data|victor|report):' /etc/passwd
+sudo -l
+sudo grep victor /etc/shadow | cut -c 1-9
+grep victor /etc/shadow
+journalctl _COMM=sudo -o cat -n 3
+sudo -u report -i
+## the first time: without sudo, no file, no right in the folder
+touch /srv/reports/test.csv
+## the folder decides: move and delete
+sudo -u report bash -c 'cd /srv/reports && sort sales-2026-12.csv > new.csv && mv new.csv sales-2026-12.csv'
+ls -l /srv/reports
+sudo chown root:root /srv/reports/sales-2026-12.csv
+sudo -u report rm -f /srv/reports/sales-2026-12.csv
+ls /srv/reports
+sudo -u report sales-report
+## chmod
+chmod 644 /srv/reports/sales-2026-12.csv
+sudo chmod 777 /srv/reports/sales-2026-12.csv
+ls -l /srv/reports/sales-2026-12.csv
+sudo -u www-data bash -c 'echo "The Winter Harbour,0" > /srv/reports/sales-2026-12.csv'
+cat /srv/reports/sales-2026-12.csv
+sudo chmod 640 /srv/reports/sales-2026-12.csv
+curl -sI localhost/reports/sales-2026-12.csv | head -n 1
+sudo chmod 644 /srv/reports/sales-2026-12.csv
+curl -sI localhost/reports/sales-2026-12.csv | head -n 1
+sudo -u report sales-report
+umask
+touch a.txt; mkdir b; ls -ld a.txt b
+## owner beats group: the first block that fits
+echo hi > c.txt; chmod 044 c.txt; ls -l c.txt
+cat c.txt
+sudo -u report cat /home/victor/c.txt
+ls -ld /home/victor
+## signals
+sleep 300 & p=$!; kill $p; wait $p; echo "exit code $?"
+sleep 300 & p=$!; kill -9 $p; wait $p; echo "exit code $?"
+year-report &
+sleep 1; ps -o pid,ppid,user,args -C year-report
+cat /tmp/year.part
+kill %1; wait %1; echo "exit code $?"
+ls /tmp/year.part
+year-report &
+sleep 1; kill -9 %2; wait %2; echo "exit code $?"
+ls /tmp/year.part
+rm /tmp/year.part
+ps -o pid,ppid,user,comm
+## disk and ports
+df -h /
+sudo du -sh /var/* | sort -h | tail -n 3
+ss -ltn
+ss -ltnp
+sudo ss -ltnp
+sudo nginx
+free -m

@@ -1,0 +1,161 @@
+## part 1: the report from the laptop
+$ curl localhost:8080/reports/sales-2026-12.csv
+A Map of Rain,9
+Bread and Salt,14
+Small Boats,6
+The Last Tram,9
+The Winter Harbour,3
+
+## part 2: Ask as the job, and see who you are
+$ sudo -u report sales-report
+/usr/local/bin/sales-report: line 12: /srv/reports/sales-2026-12.csv: Permission denied
+[exit 1]
+$ whoami
+victor
+$ id
+uid=1001(victor) gid=1001(victor) groups=1001(victor),4(adm),27(sudo)
+$ sudo whoami
+root
+$ sudo -u report whoami
+report
+$ grep victor /etc/shadow
+grep: /etc/shadow: Permission denied
+[exit 2]
+$ sudo grep victor /etc/shadow
+victor:!:20815:0:99999:7:::
+
+## part 3: Repair the owner
+$ ls -l /srv/reports
+total 8
+-rw-r--r-- 1 report report 94 Nov 30 23:30 sales-2026-11.csv
+-rw-r--r-- 1 root   root   85 Dec  1 15:12 sales-2026-12.csv
+$ sudo chown report:report /srv/reports/sales-2026-12.csv
+$ sudo -u report sales-report
+/srv/reports/sales-2026-12.csv: 828 books
+$ sudo sales-report
+/srv/reports/sales-2026-12.csv: 828 books
+$ ls -l /srv/reports/sales-2026-12.csv
+-rw-r--r-- 1 report report 93 Dec 28 06:48 /srv/reports/sales-2026-12.csv
+$ chmod 600 /srv/reports/sales-2026-12.csv
+chmod: changing permissions of '/srv/reports/sales-2026-12.csv': Operation not permitted
+[exit 1]
+$ umask
+0022
+
+## part 4: Stop a process, politely and not politely
+$ year-report & p=$!
+$ ps -o pid,user,args -p $p
+    PID USER     COMMAND
+    149 victor   /bin/bash /usr/local/bin/year-report
+$ cat /tmp/year.part
+2026-01
+$ kill $p; wait $p; echo "exit code $?"
+I clean up
+exit code 0
+$ ls /tmp/year.part
+ls: cannot access '/tmp/year.part': No such file or directory
+[exit 2]
+$ year-report & p=$!
+$ sleep 1; kill -9 $p; wait $p; echo "exit code $?"
+bash: line 66:   155 Killed                  year-report
+exit code 137
+$ ls /tmp/year.part
+/tmp/year.part
+$ rm /tmp/year.part
+
+## part 5: Give the job to systemd
+$ sudo cp sales-report.* /etc/systemd/system/
+$ sudo systemctl daemon-reload
+$ sudo systemctl enable --now sales-report.timer
+Created symlink /etc/systemd/system/timers.target.wants/sales-report.timer → /etc/systemd/system/sales-report.timer.
+$ sudo rm /etc/cron.d/sales-report
+$ systemctl list-timers sales-report.timer
+NEXT                        LEFT LAST PASSED UNIT               ACTIVATES
+Mon 2026-12-28 23:30:00 UTC  16h -         - sales-report.timer sales-report.service
+
+1 timers listed.
+Pass --all to see loaded but inactive timers, too.
+$ sudo systemctl start sales-report
+$ ls -l /srv/reports
+total 8
+-rw-r--r-- 1 report report 94 Nov 30 23:30 sales-2026-11.csv
+-rw-r--r-- 1 report report 93 Dec 28 06:48 sales-2026-12.csv
+
+## part 6: Make a bad night, and find it
+$ sudo chown root:root /srv/reports/sales-2026-12.csv
+$ sudo systemctl start sales-report
+Job for sales-report.service failed because the control process exited with error code.
+See "systemctl status sales-report.service" and "journalctl -xeu sales-report.service" for details.
+[exit 1]
+$ journalctl -u sales-report -n 4
+Dec 28 06:48:49 bookshop sales-report[213]: /usr/local/bin/sales-report: line 12: /srv/reports/sales-2026-12.csv: Permission denied
+Dec 28 06:48:49 bookshop systemd[1]: sales-report.service: Main process exited, code=exited, status=1/FAILURE
+Dec 28 06:48:49 bookshop systemd[1]: sales-report.service: Failed with result 'exit-code'.
+Dec 28 06:48:49 bookshop systemd[1]: Failed to start sales-report.service - Sales report of the Bookshop.
+$ systemctl --failed
+  UNIT                 LOAD   ACTIVE SUB    DESCRIPTION
+● sales-report.service loaded failed failed Sales report of the Bookshop
+
+Legend: LOAD   → Reflects whether the unit definition was properly loaded.
+        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.
+        SUB    → The low-level unit activation state, values depend on unit type.
+
+1 loaded units listed.
+$ sudo chown report:report /srv/reports/sales-2026-12.csv
+$ sudo systemctl start sales-report
+$ systemctl --failed
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+
+## the task
+$ sudo useradd -r -s /usr/sbin/nologin yearly
+$ sed 's/^Type=.*/Type=simple/; s/^User=.*/User=yearly/; s/sales-report$/year-report/; s/^Desc.*/Description=Year report/' sales-report.service > year-report.service
+$ cat year-report.service
+[Unit]
+Description=Year report
+
+[Service]
+Type=simple
+User=yearly
+ExecStart=/usr/local/bin/year-report
+$ sudo cp year-report.service /etc/systemd/system/
+$ sudo systemctl daemon-reload
+$ sudo systemctl start year-report
+$ ps -eo pid,user,args | grep year
+    264 yearly   /bin/bash /usr/local/bin/year-report
+    266 victor   grep year
+    267 yearly   sleep 5
+$ sleep 62
+$ ls -l /tmp/year.csv
+-rw-r--r-- 1 yearly yearly 96 Dec 28 06:49 /tmp/year.csv
+$ sudo systemctl start year-report
+$ sleep 3
+$ sudo systemctl stop year-report
+$ journalctl -u year-report -n 4
+Dec 28 06:49:56 bookshop systemd[1]: Stopping year-report.service - Year report...
+Dec 28 06:49:56 bookshop year-report[285]: Terminated
+Dec 28 06:49:56 bookshop systemd[1]: year-report.service: Deactivated successfully.
+Dec 28 06:49:56 bookshop systemd[1]: Stopped year-report.service - Year report.
+
+## commands of the text
+$ journalctl -u sales-report --since yesterday | wc -l
+13
+$ journalctl -u sales-report -p err
+Dec 28 06:48:49 bookshop systemd[1]: Failed to start sales-report.service - Sales report of the Bookshop.
+$ sudo du -sh /var/* | sort -h | tail -n 3
+1.1M	/var/cache
+5.7M	/var/lib
+17M	/var/log
+$ sudo ss -ltnp
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                                             
+LISTEN 0      511          0.0.0.0:80        0.0.0.0:*    users:(("nginx",pid=95,fd=5),("nginx",pid=94,fd=5))
+LISTEN 0      511             [::]:80           [::]:*    users:(("nginx",pid=95,fd=6),("nginx",pid=94,fd=6))
+$ systemctl show -p User nginx
+User=
+$ echo mine > list.txt; sudo bash -c 'date > list.txt'; ls -l list.txt
+-rw-r--r-- 1 victor victor 29 Dec 28 06:49 list.txt
+$ ls -ld /srv /srv/reports
+drwxr-xr-x 1 root   root   4096 Dec 28 06:48 /srv
+drwxr-xr-x 1 report report 4096 Dec 28 06:48 /srv/reports
+

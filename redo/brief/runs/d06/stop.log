@@ -1,0 +1,33 @@
+
+## stop the service year-report three times
+$ sudo useradd -r -s /usr/sbin/nologin yearly
+$ sed 's/^Type=.*/Type=simple/; s/^User=.*/User=yearly/; s/sales-report$/year-report/' sales-report.service | sudo tee /etc/systemd/system/year-report.service >/dev/null
+$ sudo systemctl daemon-reload
+$ sudo systemctl start year-report; sleep 3; sudo systemctl stop year-report; ls /tmp/year.part
+ls: cannot access '/tmp/year.part': No such file or directory
+[exit 2]
+$ sudo systemctl start year-report; sleep 3; sudo systemctl stop year-report; ls /tmp/year.part
+ls: cannot access '/tmp/year.part': No such file or directory
+[exit 2]
+$ sudo systemctl start year-report; sleep 3; sudo systemctl stop year-report; ls /tmp/year.part
+ls: cannot access '/tmp/year.part': No such file or directory
+[exit 2]
+$ sleep 1; journalctl -u year-report -o short-precise
+Dec 28 06:55:03.010136 bookshop systemd[1]: Started year-report.service - Sales report of the Bookshop.
+Dec 28 06:55:06.063760 bookshop systemd[1]: Stopping year-report.service - Sales report of the Bookshop...
+Dec 28 06:55:06.064581 bookshop year-report[140]: I clean up
+Dec 28 06:55:06.070475 bookshop systemd[1]: year-report.service: Deactivated successfully.
+Dec 28 06:55:06.070588 bookshop systemd[1]: Stopped year-report.service - Sales report of the Bookshop.
+Dec 28 06:55:06.158052 bookshop systemd[1]: Started year-report.service - Sales report of the Bookshop.
+Dec 28 06:55:09.180579 bookshop year-report[150]: I clean up
+Dec 28 06:55:09.180532 bookshop systemd[1]: Stopping year-report.service - Sales report of the Bookshop...
+Dec 28 06:55:09.182290 bookshop systemd[1]: year-report.service: Deactivated successfully.
+Dec 28 06:55:09.182527 bookshop systemd[1]: Stopped year-report.service - Sales report of the Bookshop.
+Dec 28 06:55:09.221037 bookshop systemd[1]: Started year-report.service - Sales report of the Bookshop.
+Dec 28 06:55:12.272511 bookshop systemd[1]: Stopping year-report.service - Sales report of the Bookshop...
+Dec 28 06:55:12.279056 bookshop year-report[160]: I clean up
+Dec 28 06:55:12.286047 bookshop systemd[1]: year-report.service: Deactivated successfully.
+Dec 28 06:55:12.286159 bookshop systemd[1]: Stopped year-report.service - Sales report of the Bookshop.
+$ systemctl show -p ExecMainStatus year-report
+ExecMainStatus=0
+

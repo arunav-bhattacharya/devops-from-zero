@@ -1,0 +1,190 @@
+
+## step 2: Victor asks the job
+$ cat /srv/reports/sales-2026-12.csv
+A Map of Rain,9
+Bread and Salt,14
+Small Boats,6
+The Last Tram,9
+The Winter Harbour,3
+$ sudo -u report sales-report
+/usr/local/bin/sales-report: line 12: /srv/reports/sales-2026-12.csv: Permission denied
+[exit 1]
+$ tail -n 2 /var/log/sales-report.log
+/usr/local/bin/sales-report: line 12: /srv/reports/sales-2026-12.csv: Permission denied
+/usr/local/bin/sales-report: line 12: /srv/reports/sales-2026-12.csv: Permission denied
+$ grep -c denied /var/log/sales-report.log
+9
+
+## steps 5 to 7: users, root, sudo
+$ whoami
+victor
+$ id
+uid=1001(victor) gid=1001(victor) groups=1001(victor),4(adm),27(sudo)
+$ id report
+uid=997(report) gid=997(report) groups=997(report)
+$ sudo whoami
+root
+$ sales-report
+/usr/local/bin/sales-report: line 12: /srv/reports/sales-2026-12.csv: Permission denied
+[exit 1]
+
+## steps 8 to 11
+$ ls -l /srv/reports
+total 8
+-rw-r--r-- 1 report report 94 Nov 30 23:30 sales-2026-11.csv
+-rw-r--r-- 1 root   root   85 Dec  1 15:12 sales-2026-12.csv
+$ ls -ld /srv/reports
+drwxr-xr-x 2 report report 4096 Dec 28 06:48 /srv/reports
+
+## step 13: the repair
+$ sudo chown report:report /srv/reports/sales-2026-12.csv
+$ ls -l /srv/reports/sales-2026-12.csv
+-rw-r--r-- 1 report report 85 Dec  1 15:12 /srv/reports/sales-2026-12.csv
+$ sudo -u report sales-report
+/srv/reports/sales-2026-12.csv: 828 books
+$ cat /srv/reports/sales-2026-12.csv
+A Map of Rain,99
+Bread and Salt,111
+Small Boats,100
+The Last Tram,107
+The Winter Harbour,411
+
+## step 12: an old file keeps its owner, also with sudo
+$ sudo sales-report
+/srv/reports/sales-2026-12.csv: 828 books
+$ ls -l /srv/reports/sales-2026-12.csv
+-rw-r--r-- 1 report report 93 Dec 28 06:50 /srv/reports/sales-2026-12.csv
+
+## step 14: 777
+$ cp /srv/reports/sales-2026-12.csv /tmp/copy.csv
+$ chmod 777 /tmp/copy.csv
+$ ls -l /tmp/copy.csv
+-rwxrwxrwx 1 victor victor 93 Dec 28 06:50 /tmp/copy.csv
+$ sudo -u www-data bash -c 'echo "The Winter Harbour,0" > /tmp/copy.csv'
+bash: line 1: /tmp/copy.csv: Permission denied
+[exit 1]
+$ cat /tmp/copy.csv
+A Map of Rain,99
+Bread and Salt,111
+Small Boats,100
+The Last Tram,107
+The Winter Harbour,411
+
+## step 15: processes
+$ ps -eo pid,user,comm
+    PID USER     COMMAND
+      1 root     systemd
+     28 root     systemd-journal
+     78 message+ dbus-daemon
+     81 root     systemd-logind
+     86 root     agetty
+     87 root     nginx
+     88 www-data nginx
+    102 victor   bash
+    154 victor   ps
+
+## steps 16 to 19: the service
+$ cat sales-report.service
+[Unit]
+Description=Sales report of the Bookshop
+
+[Service]
+Type=oneshot
+User=report
+ExecStart=/usr/local/bin/sales-report
+$ cat sales-report.timer
+[Unit]
+Description=Sales report each night
+
+[Timer]
+OnCalendar=*-*-* 23:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+$ sudo cp sales-report.service sales-report.timer /etc/systemd/system/
+$ sudo systemctl daemon-reload
+$ sudo rm /etc/cron.d/sales-report
+$ sudo systemctl enable --now sales-report.timer
+Created symlink /etc/systemd/system/timers.target.wants/sales-report.timer → /etc/systemd/system/sales-report.timer.
+$ systemctl list-timers sales-report.timer
+NEXT                        LEFT LAST PASSED UNIT               ACTIVATES
+Mon 2026-12-28 23:30:00 UTC  16h -         - sales-report.timer sales-report.service
+
+1 timers listed.
+Pass --all to see loaded but inactive timers, too.
+$ sudo systemctl start sales-report
+$ systemctl status sales-report
+○ sales-report.service - Sales report of the Bookshop
+     Loaded: loaded (/etc/systemd/system/sales-report.service; static)
+     Active: inactive (dead) since Mon 2026-12-28 06:50:02 UTC; 5ms ago
+TriggeredBy: ● sales-report.timer
+    Process: 198 ExecStart=/usr/local/bin/sales-report (code=exited, status=0/SUCCESS)
+   Main PID: 198 (code=exited, status=0/SUCCESS)
+        CPU: 11ms
+
+Dec 28 06:50:02 bookshop systemd[1]: Starting sales-report.service - Sales report of the Bookshop...
+Dec 28 06:50:02 bookshop sales-report[198]: /srv/reports/sales-2026-12.csv: 828 books
+Dec 28 06:50:02 bookshop systemd[1]: sales-report.service: Deactivated successfully.
+Dec 28 06:50:02 bookshop systemd[1]: Finished sales-report.service - Sales report of the Bookshop.
+[exit 3]
+$ ls -l /srv/reports
+total 8
+-rw-r--r-- 1 report report 94 Nov 30 23:30 sales-2026-11.csv
+-rw-r--r-- 1 report report 93 Dec 28 06:50 sales-2026-12.csv
+
+## step 20: the log
+$ journalctl -u sales-report -n 20
+Dec 28 06:50:02 bookshop systemd[1]: Starting sales-report.service - Sales report of the Bookshop...
+Dec 28 06:50:02 bookshop sales-report[198]: /srv/reports/sales-2026-12.csv: 828 books
+Dec 28 06:50:02 bookshop systemd[1]: sales-report.service: Deactivated successfully.
+Dec 28 06:50:02 bookshop systemd[1]: Finished sales-report.service - Sales report of the Bookshop.
+
+## step 21: a failed night
+$ sudo chown root:root /srv/reports/sales-2026-12.csv
+$ sudo systemctl start sales-report
+Job for sales-report.service failed because the control process exited with error code.
+See "systemctl status sales-report.service" and "journalctl -xeu sales-report.service" for details.
+[exit 1]
+$ journalctl -u sales-report -n 5
+Dec 28 06:50:02 bookshop systemd[1]: Starting sales-report.service - Sales report of the Bookshop...
+Dec 28 06:50:02 bookshop sales-report[212]: /usr/local/bin/sales-report: line 12: /srv/reports/sales-2026-12.csv: Permission denied
+Dec 28 06:50:02 bookshop systemd[1]: sales-report.service: Main process exited, code=exited, status=1/FAILURE
+Dec 28 06:50:02 bookshop systemd[1]: sales-report.service: Failed with result 'exit-code'.
+Dec 28 06:50:02 bookshop systemd[1]: Failed to start sales-report.service - Sales report of the Bookshop.
+$ systemctl --failed
+  UNIT                 LOAD   ACTIVE SUB    DESCRIPTION
+● sales-report.service loaded failed failed Sales report of the Bookshop
+
+Legend: LOAD   → Reflects whether the unit definition was properly loaded.
+        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.
+        SUB    → The low-level unit activation state, values depend on unit type.
+
+1 loaded units listed.
+$ sudo chown report:report /srv/reports/sales-2026-12.csv
+$ sudo systemctl start sales-report
+$ journalctl -u sales-report -n 3
+Dec 28 06:50:02 bookshop sales-report[224]: /srv/reports/sales-2026-12.csv: 828 books
+Dec 28 06:50:02 bookshop systemd[1]: sales-report.service: Deactivated successfully.
+Dec 28 06:50:02 bookshop systemd[1]: Finished sales-report.service - Sales report of the Bookshop.
+$ systemctl --failed
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+
+## step 24: the first of the next month
+$ echo 2027-01-01 | sudo tee /srv/shop/today
+2027-01-01
+$ sudo systemctl start sales-report
+$ ls -l /srv/reports
+total 12
+-rw-r--r-- 1 report report 94 Nov 30 23:30 sales-2026-11.csv
+-rw-r--r-- 1 report report 93 Dec 28 06:50 sales-2026-12.csv
+-rw-r--r-- 1 report report 87 Dec 28 06:50 sales-2027-01.csv
+$ cat /srv/reports/sales-2027-01.csv
+A Map of Rain,9
+Bread and Salt,15
+Small Boats,14
+The Last Tram,8
+The Winter Harbour,10
+

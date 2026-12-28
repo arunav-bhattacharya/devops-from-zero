@@ -85,8 +85,8 @@ def term(src):
 
 
 def typed(h):
-    """Maple Mono joins some signs that a reader must see as they are typed: ~> of Terraform becomes a wavy arrow, and [INFO] in a log becomes a black badge. These stay apart; all other joined signs stay."""
-    return re.sub(r"~&gt;|\[(?:INFO|ERROR|WARN|WARNING|DEBUG|TRACE|FATAL|TODO|FIXME|NOTE|HACK|MARK|EROR)\]", lambda m: f'<span class="apart">{m[0]}</span>', h)
+    """Maple Mono joins some signs that a reader must see as they are typed: ~> of Terraform becomes a wavy arrow, [INFO] in a log becomes a black badge, and the minus signs of rw------- become one line. These stay apart; all other joined signs stay."""
+    return re.sub(r"~&gt;|(?<![\w-])[dl-]?(?:[r-][w-][xsS-]){2}[r-][w-][xtT-](?![\w-])|\[(?:INFO|ERROR|WARN|WARNING|DEBUG|TRACE|FATAL|TODO|FIXME|NOTE|HACK|MARK|EROR)\]", lambda m: f'<span class="apart">{m[0]}</span>', h)
 
 
 def hl(lang, src):
@@ -167,6 +167,7 @@ def md(text):
     out = re.sub(r'<a href="(https?://[^"]+)"', r'<a href="\1" target="_blank" rel="noopener"', out)
     # in a table on a phone, a short word of code stays whole: a line breaks only between the words (also not after the hyphen of "-d")
     keep = lambda m: "<code>" + " ".join(f'<span class="whole">{w}</span>' if len(html.unescape(w)) <= 16 else w for w in m.group(1).split(" ")) + "</code>"
+    out = re.sub(r"<code>([^<]*)</code>", lambda m: f"<code>{typed(m[1])}</code>", out)
     out = re.sub(r"<t[dh][^>]*>.*?</t[dh]>", lambda c: re.sub(r"<code>([^<]*)</code>", keep, c.group(0)), out, flags=re.S)
     out = out.replace("<table>", '<div class="tablewrap"><table>').replace("</table>", "</table></div>")
     # format 2 lessons end each part with one next action; the page sets it apart
@@ -267,7 +268,7 @@ def lesson(L, n, track):
                               "alt": {"lang": s.get("alt_lang", ""), "html": hl(s.get("alt_lang"), s["alt_code"])} if s.get("alt_code") else None}
                              for s in L["worked"].get("steps", [])]} if L.get("worked") else None,
         "lab": {"title": inline(lab.get("title", "")), "minutes": lab.get("minutes", 12), "files": lab.get("files", []),
-                "run": lab.get("run", ""), "runHtml": term(lab["run"]) if lab.get("run") else "", "steps": [inline(x) for x in lab.get("steps", [])],
+                "run": lab.get("run", ""), "runHtml": typed(term(lab["run"])) if lab.get("run") else "", **({"shell": TERM["shell"]} if TERM["shell"] != "zsh" else {}), "steps": [inline(x) for x in lab.get("steps", [])],
                 "hints": [inline(x) for x in lab.get("hints", [])], "done": inline(lab.get("done_when", ""))} if lab else None,
         "drill": {"title": inline(L["drill"].get("title", "")), "minutes": L["drill"].get("minutes", 5),
                   "prompt": md(L["drill"].get("prompt", "")),

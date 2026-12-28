@@ -1,0 +1,11 @@
+#!/bin/bash
+# Writes one line for each month, slowly. It shows what a signal does.
+part=/tmp/year.part
+trap 'echo "I clean up"; rm -f "$part"; exit 0' TERM
+
+for month in 01 02 03 04 05 06 07 08 09 10 11 12; do
+  echo "2026-$month" >> "$part"
+  sleep 5 &
+  wait $!
+done
+mv "$part" /tmp/year.csv

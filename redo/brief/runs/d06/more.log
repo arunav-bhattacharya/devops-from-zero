@@ -1,0 +1,150 @@
+
+## users
+$ grep -E '^(root|www-data|victor|report):' /etc/passwd
+root:x:0:0:root:/root:/bin/bash
+www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin
+victor:x:1001:1001::/home/victor:/bin/bash
+report:x:997:997::/home/report:/usr/sbin/nologin
+$ sudo -l
+Matching Defaults entries for victor on bookshop:
+    env_reset, mail_badpass, secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin\:/sbin\:/bin\:/snap/bin, use_pty
+
+User victor may run the following commands on bookshop:
+    (ALL : ALL) ALL
+    (ALL) NOPASSWD: ALL
+$ sudo grep victor /etc/shadow | cut -c 1-9
+victor:!:
+$ grep victor /etc/shadow
+grep: /etc/shadow: Permission denied
+[exit 2]
+$ journalctl _COMM=sudo -o cat -n 3
+$ sudo -u report -i
+sudo: unable to change directory to /home/report: No such file or directory
+This account is currently not available.
+[exit 1]
+
+## the first time: without sudo, no file, no right in the folder
+$ touch /srv/reports/test.csv
+touch: cannot touch '/srv/reports/test.csv': Permission denied
+[exit 1]
+
+## the folder decides: move and delete
+$ sudo -u report bash -c 'cd /srv/reports && sort sales-2026-12.csv > new.csv && mv new.csv sales-2026-12.csv'
+$ ls -l /srv/reports
+total 8
+-rw-r--r-- 1 report report 94 Nov 30 23:30 sales-2026-11.csv
+-rw-rw-r-- 1 report report 85 Dec 28 06:50 sales-2026-12.csv
+$ sudo chown root:root /srv/reports/sales-2026-12.csv
+$ sudo -u report rm -f /srv/reports/sales-2026-12.csv
+$ ls /srv/reports
+sales-2026-11.csv
+$ sudo -u report sales-report
+/srv/reports/sales-2026-12.csv: 828 books
+
+## chmod
+$ chmod 644 /srv/reports/sales-2026-12.csv
+chmod: changing permissions of '/srv/reports/sales-2026-12.csv': Operation not permitted
+[exit 1]
+$ sudo chmod 777 /srv/reports/sales-2026-12.csv
+$ ls -l /srv/reports/sales-2026-12.csv
+-rwxrwxrwx 1 report report 93 Dec 28 06:50 /srv/reports/sales-2026-12.csv
+$ sudo -u www-data bash -c 'echo "The Winter Harbour,0" > /srv/reports/sales-2026-12.csv'
+$ cat /srv/reports/sales-2026-12.csv
+The Winter Harbour,0
+$ sudo chmod 640 /srv/reports/sales-2026-12.csv
+$ curl -sI localhost/reports/sales-2026-12.csv | head -n 1
+HTTP/1.1 403 Forbidden
+$ sudo chmod 644 /srv/reports/sales-2026-12.csv
+$ curl -sI localhost/reports/sales-2026-12.csv | head -n 1
+HTTP/1.1 200 OK
+$ sudo -u report sales-report
+/srv/reports/sales-2026-12.csv: 828 books
+$ umask
+0022
+$ touch a.txt; mkdir b; ls -ld a.txt b
+-rw-r--r-- 1 victor victor    0 Dec 28 06:50 a.txt
+drwxr-xr-x 2 victor victor 4096 Dec 28 06:50 b
+
+## owner beats group: the first block that fits
+$ echo hi > c.txt; chmod 044 c.txt; ls -l c.txt
+----r--r-- 1 victor victor 3 Dec 28 06:50 c.txt
+$ cat c.txt
+cat: c.txt: Permission denied
+[exit 1]
+$ sudo -u report cat /home/victor/c.txt
+hi
+$ ls -ld /home/victor
+drwxr-xr-x 1 victor victor 4096 Dec 28 06:50 /home/victor
+
+## signals
+$ sleep 300 & p=$!; kill $p; wait $p; echo "exit code $?"
+exit code 143
+$ sleep 300 & p=$!; kill -9 $p; wait $p; echo "exit code $?"
+bash: line 99:   168 Killed                  sleep 300
+exit code 137
+$ year-report &
+$ sleep 1; ps -o pid,ppid,user,args -C year-report
+    PID    PPID USER     COMMAND
+    169     104 victor   /bin/bash /usr/local/bin/year-report
+$ cat /tmp/year.part
+2026-01
+$ kill %1; wait %1; echo "exit code $?"
+I clean up
+exit code 0
+$ ls /tmp/year.part
+ls: cannot access '/tmp/year.part': No such file or directory
+[exit 2]
+$ year-report &
+$ sleep 1; kill -9 %2; wait %2; echo "exit code $?"
+bash: line 120: kill: %2: no such job
+bash: line 120: wait: %2: no such job
+exit code 127
+$ ls /tmp/year.part
+/tmp/year.part
+$ rm /tmp/year.part
+$ ps -o pid,ppid,user,comm
+    PID    PPID USER     COMMAND
+    104       0 victor   bash
+    171       1 victor   sleep
+    176     104 victor   year-report
+    178     176 victor   sleep
+    181     104 victor   ps
+
+## disk and ports
+$ df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          59G   49G  6.7G  88% /
+$ sudo du -sh /var/* | sort -h | tail -n 3
+1.1M	/var/cache
+5.7M	/var/lib
+17M	/var/log
+$ ss -ltn
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+LISTEN 0      511          0.0.0.0:80        0.0.0.0:*          
+LISTEN 0      511             [::]:80           [::]:*          
+$ ss -ltnp
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+LISTEN 0      511          0.0.0.0:80        0.0.0.0:*          
+LISTEN 0      511             [::]:80           [::]:*          
+$ sudo ss -ltnp
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                                             
+LISTEN 0      511          0.0.0.0:80        0.0.0.0:*    users:(("nginx",pid=90,fd=5),("nginx",pid=89,fd=5))
+LISTEN 0      511             [::]:80           [::]:*    users:(("nginx",pid=90,fd=6),("nginx",pid=89,fd=6))
+$ sudo nginx
+nginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)
+nginx: [emerg] bind() to [::]:80 failed (98: Address already in use)
+nginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)
+nginx: [emerg] bind() to [::]:80 failed (98: Address already in use)
+nginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)
+nginx: [emerg] bind() to [::]:80 failed (98: Address already in use)
+nginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)
+nginx: [emerg] bind() to [::]:80 failed (98: Address already in use)
+nginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)
+nginx: [emerg] bind() to [::]:80 failed (98: Address already in use)
+nginx: [emerg] still could not bind()
+[exit 1]
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:            7935        2525          79          43        5572        5410
+Swap:           1023           2        1021
+

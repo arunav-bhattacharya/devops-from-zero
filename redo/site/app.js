@@ -876,7 +876,7 @@
       const lb = l.lab;
       h += block("lab", icon.ktarget, "Your lab", `<h3>${lb.title}</h3>
         ${lb.files.length ? `<div class="files">${lb.files.map((f) => `<span>${esc(f)}</span>`).join("")}</div>` : ""}
-        ${lb.run ? codeBox({ html: lb.runHtml || esc(lb.run), lang: "bash", run: "" }, "Run it") : ""}
+        ${lb.run ? codeBox({ html: lb.runHtml || esc(lb.run), lang: "bash", run: "", shell: lb.shell }, "Run it") : ""}
         <ol class="prose">${lb.steps.map((s) => `<li>${s}</li>`).join("")}</ol>
         ${lb.hints.slice(0, shown).map((x, k) => `<div class="hint"><span class="label">Hint ${k + 1}</span>${x}</div>`).join("")}
         ${shown < lb.hints.length ? `<div class="row"><button class="pbtn" data-act="hint" data-id="${l.id}">${shown ? "Show one more hint" : "Show a hint"}</button></div>` : ""}

@@ -1,0 +1,57 @@
+## step 2: Victor asks the job
+cat /srv/reports/sales-2026-12.csv
+sudo -u report sales-report
+tail -n 2 /var/log/sales-report.log
+grep -c denied /var/log/sales-report.log
+## steps 5 to 7: users, root, sudo
+whoami
+id
+id report
+sudo whoami
+sales-report
+## steps 8 to 11
+ls -l /srv/reports
+ls -ld /srv/reports
+## step 13: the repair
+sudo chown report:report /srv/reports/sales-2026-12.csv
+ls -l /srv/reports/sales-2026-12.csv
+sudo -u report sales-report
+cat /srv/reports/sales-2026-12.csv
+## step 12: an old file keeps its owner, also with sudo
+sudo sales-report
+ls -l /srv/reports/sales-2026-12.csv
+## step 14: 777
+cp /srv/reports/sales-2026-12.csv /tmp/copy.csv
+chmod 777 /tmp/copy.csv
+ls -l /tmp/copy.csv
+sudo -u www-data bash -c 'echo "The Winter Harbour,0" > /tmp/copy.csv'
+cat /tmp/copy.csv
+## step 15: processes
+ps -eo pid,user,comm
+## steps 16 to 19: the service
+cat sales-report.service
+cat sales-report.timer
+sudo cp sales-report.service sales-report.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo rm /etc/cron.d/sales-report
+sudo systemctl enable --now sales-report.timer
+systemctl list-timers sales-report.timer
+sudo systemctl start sales-report
+systemctl status sales-report
+ls -l /srv/reports
+## step 20: the log
+journalctl -u sales-report -n 20
+## step 21: a failed night
+sudo chown root:root /srv/reports/sales-2026-12.csv
+sudo systemctl start sales-report
+journalctl -u sales-report -n 5
+systemctl --failed
+sudo chown report:report /srv/reports/sales-2026-12.csv
+sudo systemctl start sales-report
+journalctl -u sales-report -n 3
+systemctl --failed
+## step 24: the first of the next month
+echo 2027-01-01 | sudo tee /srv/shop/today
+sudo systemctl start sales-report
+ls -l /srv/reports
+cat /srv/reports/sales-2027-01.csv

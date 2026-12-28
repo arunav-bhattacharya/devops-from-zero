@@ -1,0 +1,9 @@
+## stop the service year-report three times
+sudo useradd -r -s /usr/sbin/nologin yearly
+sed 's/^Type=.*/Type=simple/; s/^User=.*/User=yearly/; s/sales-report$/year-report/' sales-report.service | sudo tee /etc/systemd/system/year-report.service >/dev/null
+sudo systemctl daemon-reload
+sudo systemctl start year-report; sleep 3; sudo systemctl stop year-report; ls /tmp/year.part
+sudo systemctl start year-report; sleep 3; sudo systemctl stop year-report; ls /tmp/year.part
+sudo systemctl start year-report; sleep 3; sudo systemctl stop year-report; ls /tmp/year.part
+sleep 1; journalctl -u year-report -o short-precise
+systemctl show -p ExecMainStatus year-report
