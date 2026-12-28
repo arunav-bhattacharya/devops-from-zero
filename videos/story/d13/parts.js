@@ -1,0 +1,43 @@
+/* What only this film has: the script of Kate in its two forms, a small page for code, and tools that each scene file uses (k.d13) */
+(function () {
+  var k = KIT, t = k.work, part = k.part, text = k.text, KP = t.KP, B = t.B, I = k.ident, D = k.tokd, d = k.d13 = {};
+  d.each = function (n, f) { var go = {}, i; for (i = 0; i <= n; i++) (function (j) { go[j] = function (mv) { f(j, mv); }; })(i); return go; };
+  d.GR = function (q) { return '<tspan fill="#7FD3A2">' + q + '</tspan>'; }; d.RD = function (q) { return '<tspan fill="#FFA79C">' + q + '</tspan>'; }; d.BL = function (q) { return '<tspan fill="#7CC4F2">' + q + '</tspan>'; }; d.GY = function (q) { return '<tspan fill="#9AA3B2">' + q + '</tspan>'; };
+  // the script: line 1 to 3 are the same in the two forms
+  var head = [D.c('#!/usr/bin/env bash'), D.c('# Print the appointments of one day'), 'set -eu'], tail = ['aws s3 cp ' + D.s('"s3://$BUCKET/reports/$1.csv"') + ' - |', '  awk -F, ' + D.s("'NR == 2 { print ... }'")], ex = D.k('export') + ' ';
+  d.OLD = head.concat([ex + 'AWS_ACCESS_KEY_ID=' + D.s(I.T.id), ex + 'AWS_SECRET_ACCESS_KEY=' + D.s(I.T.secret)], tail);
+  d.NEW = head.concat([ex + 'AWS_PROFILE=' + D.s('report-reader')], tail);
+  // a public page for code, light: its head, and lines of code in small. bad = the numbers of the lines in red, good = in green. rows: [html without colours]
+  d.page = function (x, y, w, h, title, o) { return part(I.hl(x, y, w, h, 14) + '<rect class="sheet" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="14"/><g class="own"><path d="M' + x + ',' + (y + 48) + ' V' + (y + 14) + ' a14,14 0 0 1 14,-14 H' + (x + w - 14) + ' a14,14 0 0 1 14,14 V' + (y + 48) + ' Z" fill="#E4ECF8"/></g>' + k.known('browser', x + 28, y + 24, 30) + text(x + 52, y + 32, title, { s: 'font-size:22px;font-weight:650' }), KP(o)); };
+  d.code = function (x, y, w, n, s, o, kind) { var c = kind === 'bad' ? '#FBE4DC' : kind === 'good' ? '#DDF0E3' : ''; return part('<rect class="hl' + (kind === 'bad' ? ' hbad' : '') + '" x="' + x + '" y="' + (y - 17) + '" width="' + w + '" height="34" rx="6"/>' + (c ? '<rect class="own" x="' + x + '" y="' + (y - 17) + '" width="' + w + '" height="34" rx="6" fill="' + c + '"/>' : '') + '<text class="mono" x="' + (x + 12) + '" y="' + (y + 7) + '" style="font-size:20px;fill:#8794AE">' + n + '</text><text class="mono" xml:space="preserve" x="' + (x + 40) + '" y="' + (y + 7) + '" style="font-size:20px' + (kind === 'bad' ? ';fill:#8E4636' : kind === 'good' ? ';fill:#1F5B3E' : '') + '">' + s + '</text>', KP(o)); };
+  // many small servers: cols x rows, each 40 x 22 at z = 1
+  d.minis = function (x, y, cols, n, z, o, f) { f = f || {}; var s = '', i, pw = f.pw || 50 * z, ph = f.ph || 32 * z; for (i = 0; i < n; i++) { var X = x + i % cols * pw, Y = y + Math.floor(i / cols) * ph; s += '<g transform="translate(' + X + ' ' + Y + ') scale(' + z + ')"><rect width="40" height="22" rx="4.500" fill="' + (f.bad ? '#F3D5CB' : '#D5DEEC') + '" stroke="' + (f.bad ? '#B4553F' : '#7388A9') + '" stroke-width="1.600"/><path d="M7,8 h16 M7,14 h16" stroke="' + (f.bad ? '#B4553F' : '#7388A9') + '" stroke-width="2.200" stroke-linecap="round"/><circle cx="32" cy="11" r="3.200" fill="#38B26A"/></g>'; } return part('<g class="own">' + s + '</g>', KP(o)); };
+  d.btn = function (x, y, w, s, c, o) { return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (w + 12) + '" height="60" rx="16"/><rect class="own" x="' + x + '" y="' + y + '" width="' + w + '" height="48" rx="11" fill="' + c + '"/><text class="onb" x="' + (x + w / 2) + '" y="' + (y + 32) + '" text-anchor="middle" style="font-size:23px;font-weight:650;fill:#fff">' + s + '</text>', KP(o)); };
+  // the bucket: a pail with its name on a plate. (x, y) = the middle of its upper edge, w = its width
+  d.bucket = function (x, y, w, h, o, f) { f = f || {}; var a = w / 2, b = w * .39, c = '#3F7F5A', s = '<g class="own"><path d="M' + (x - a) + ',' + y + ' L' + (x - b) + ',' + (y + h) + ' q' + b + ',26 ' + 2 * b + ',0 L' + (x + a) + ',' + y + ' Z" fill="' + k.twoTone('#5C9A78') + '" stroke="' + c + '" stroke-width="2.600" stroke-linejoin="round"/><ellipse cx="' + x + '" cy="' + y + '" rx="' + a + '" ry="' + w * .075 + '" fill="#DCEBE2" stroke="' + c + '" stroke-width="2.600"/><ellipse cx="' + x + '" cy="' + (y + 3) + '" rx="' + (a - 13) + '" ry="' + (w * .075 - 6) + '" fill="#2F5F45"/></g>'; return part((f.id ? '<g id="' + f.id + '">' : '<g>') + '<rect class="hl" x="' + (x - a - 9) + '" y="' + (y - w * .075 - 9) + '" width="' + (w + 18) + '" height="' + (h + w * .075 + 32) + '" rx="26"/>' + s + '</g>', KP(o)); };
+  // a report as a paper in the bucket. pale = an old version, flag = the mark of a delete
+  d.report = function (id, x, y, w, s, o, kind) { var c = kind === 'old' ? ['#EAF0F7', '#A9B9D6'] : kind === 'flag' ? ['#FBE4DC', '#B4553F'] : ['#fff', '#5E86B0']; return part('<g id="' + id + '"><rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (w + 12) + '" height="66" rx="14"/><g class="own"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="54" rx="9" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="2"/></g>' + (kind === 'flag' ? k.xmark(x + 26, y + 27) : k.known('document', x + 28, y + 27, 34, kind === 'old' ? { c: '#A9B4C8' } : 0)) + (kind ? text(x + 54, y + 35, s, { s: 'font-size:21px;font-weight:600' }) : '<text class="mono" x="' + (x + 54) + '" y="' + (y + 34) + '" style="font-size:20px">' + s + '</text>') + '</g>', KP(o)); };
+  // the calm frame of a comparison: one time the sign of the hotel, flat
+  d.hotel = function (x, y, s, o) { return part(k.known('hotel', x + 26, y, 38) + text(x + 54, y + 7, s, { c: 'k', s: 'font-size:21px' }), KP(Object.assign({ now: [] }, o))); };
+  k.known.add('lock', 'Lock', '#5B6B85', '<rect x="-6" y="-1.500" width="12" height="9" rx="2" fill="#fff"/><path d="M-3.600,-2 v-2 a3.600,3.600 0 0 1 7.200,0 v2" fill="none" stroke="#fff" stroke-width="1.900" stroke-linecap="round"/><circle cy="3" r="1.400" fill="@"/>');
+  k.known.add('hotel', 'Hotel', '#8A6F9C', '<path d="M-6.500,7 V-6 h13 V7 M-9,7 H9 M-2,7 V3 h4 V7" fill="none" stroke="#fff" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"/><path d="M-3,-3 h.1 M0,-3 h.1 M3,-3 h.1 M-3,0 h.1 M0,0 h.1 M3,0 h.1" stroke="#fff" stroke-width="2" stroke-linecap="round"/>');
+})();
+/* The bucket from the front, with its papers behind the front wall: d.pail(cx, by) gives { back, front }. The papers (d.report) stand between the two */
+(function () {
+  var k = KIT, d = k.d13;
+  d.pail = function (cx, by, name) { return { back: '<ellipse class="own" cx="' + cx + '" cy="' + by + '" rx="185" ry="26" fill="#2F5F45"/>',
+    front: '<g class="own"><path d="M' + (cx - 185) + ',' + by + ' C' + (cx - 185) + ',' + (by + 34) + ' ' + (cx + 185) + ',' + (by + 34) + ' ' + (cx + 185) + ',' + by + ' L' + (cx + 144) + ',' + (by + 166) + ' q-144,26 -288,0 Z" fill="' + k.twoTone('#5C9A78') + '" stroke="#3F7F5A" stroke-width="2.600" stroke-linejoin="round"/></g><text class="onb" x="' + cx + '" y="' + (by + 110) + '" text-anchor="middle" style="font-size:27px;font-weight:700;fill:#fff">' + (name || 'The bucket') + '</text>' }; };
+})();
+/* The taxi meter of the opening and of the last step: d.meter(x, y, w) = the device without its amount; the display is at [x + 24, y + 70, w - 48, 92]. 210 high */
+(function () {
+  var k = KIT, d = k.d13, INK = '#24345A';
+  var b = function (x, y, w, h, r, f, sw, st) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="' + f + '"' + (sw ? ' stroke="' + (st || INK) + '" stroke-width="' + sw + '"' : '') + '/>'; };
+  d.meter = function (x, y, w, state) {
+    var s = b(x + w - 74, y - 28, 16, 40, 3, '#BFD0EE', 1.6) + b(x + w - 104, y - 52, 76, 30, 6, '#DCE6F6', 1.6) + b(x + 20, y + 196, 46, 14, 2, '#BFD0EE', 1.4) + b(x + w - 66, y + 196, 46, 14, 2, '#BFD0EE', 1.4) + b(x, y, w, 198, 16, '#DCE6F6', 1.8), i;
+    s += b(x + 24, y + 66, w - 48, 92, 8, state === 'ok' ? '#17382A' : state === 'bad' ? '#3A1812' : '#1B2438', 1.8);
+    [[14, 14], [w - 14, 14], [14, 184], [w - 14, 184]].forEach(function (q) { s += '<circle cx="' + (x + q[0]) + '" cy="' + (y + q[1]) + '" r="4.500" fill="#BFD0EE" stroke="' + INK + '" stroke-width="1.200"/><path d="M' + (x + q[0] - 2.5) + ',' + (y + q[1]) + ' h5" stroke="' + INK + '" stroke-width="1.200"/>'; });
+    for (i = 0; i < 4; i++) s += b(x + 30 + i * 34, y + 170, 24, 14, 4, '#fff', 1.2);
+    for (i = 0; i < 6; i++) s += '<path d="M' + (x + w - 112 + i * 15) + ',' + (y + 171) + ' v12" stroke="' + INK + '" stroke-width="1.600" stroke-linecap="round"/>';
+    return s;
+  };
+})();
