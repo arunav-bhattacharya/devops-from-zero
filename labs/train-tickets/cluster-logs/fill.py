@@ -24,8 +24,16 @@ def ask(method, path, body=None):
     kind = {"Content-Type": "application/json"}
     data = body.encode() if body else None
     r = urllib.request.Request(STORE + path, data, kind, method=method)
-    with urllib.request.urlopen(r, timeout=90) as answer:
-        return json.load(answer)
+    for wait in (2, 5, 10, 0):       # a busy computer can lose a connection
+        try:
+            with urllib.request.urlopen(r, timeout=90) as answer:
+                return json.load(answer)
+        except urllib.error.HTTPError:
+            raise                    # the store gave an answer: an error
+        except OSError:
+            if not wait:
+                raise
+            time.sleep(wait)
 
 
 def disk():

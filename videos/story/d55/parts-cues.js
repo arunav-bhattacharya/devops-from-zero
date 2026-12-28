@@ -13,8 +13,8 @@ KIT.cues = {"2": [[6, "same", "good", "payment taken", 0]],
  "14": [[5, "full", "look", "Tokens", 0], [7, "wrong", "look", "Zero? Maybe it is the wrong word", 0]],
  "16": [[4, "nothing", "bad", "It saved nothing", 0]],
  "18": [[5, "seconds", "look", "4 seconds between them", 0]],
- "19": [[4, "same", "good", "Both have the same key", 0]],
- "20": [[4, "two", "bad", "4712", 0], [5, "money", "good", "Gets €31.50 back", 0]],
- "21": [[5, "stays", "good", "tickets-logs-2026.12.28", 0]],
- "22": [[4, "store", "good", "One store for all logs", 0], [5, "two", "look", "About 2 GB of memory", 0]],
- "24": [[7, "missing", "bad", "No line? Then you know", 0]]};
+ "20": [[5, "money", "good", "no money", 0], [6, "called", "look", "A key for one payment", 0], [7, "again", "bad", "The service takes €48.00 two times", 0]],
+ "21": [[4, "two", "bad", "4712", 0], [5, "money", "good", "Gets €31.50 back", 0]],
+ "22": [[5, "stays", "good", "tickets-logs-2026.12.28", 0]],
+ "23": [[4, "store", "good", "One store for all logs", 0], [5, "two", "look", "About 2 GB of memory", 0]],
+ "25": [[7, "missing", "bad", "No line? Then you know", 0]]};

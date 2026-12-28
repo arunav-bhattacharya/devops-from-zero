@@ -79,7 +79,7 @@ STEPS = [
     step("Three servers, one forgotten step", [
         beat("Three servers take the payments of Parcelpost in turn.", None,
              [], [], [("web1", "payment 1", "sand"), ("web2", "payment 2", "sand"), ("web3", "payment 3", "sand")]),
-        beat("Grace logs in to each server and copies the certificate by hand.", None,
+        beat("Grace copies the certificate by hand. With this file, a server can check the bank.", None,
              ["grace"], [("grace", "req"), ("web1", "write", 900), ("web2", "write", 1700)], [("web1", "certificate", "mint"), ("web2", "certificate", "mint")]),
         beat("On the server web3 she forgets it, and no message tells her.", "On the server web three she forgets it, and no message tells her.",
              ["web3"], [], [("web3", "no certificate", "danger")], web3=RED),

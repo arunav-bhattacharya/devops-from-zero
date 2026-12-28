@@ -1,4 +1,4 @@
-/* Steps 7 to 11: the form, the plan, the scan. The row of five places at the top (H.row) is the same in steps 7 to 15.
+/* Steps 8 to 12: the form, the plan, the scan. The row of five places at the top (H.row) is the same in steps 8 to 16.
    The lines of the terminals are from docs/stories/notes/d65.md. */
 (function () {
   var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, C = k.COL, D = k.tokd, H = k.h65, A = k.ai, o = H.o, mono = H.mono, mid = H.mid, big = H.big;
@@ -9,7 +9,7 @@
   H.tm = function (x, y, w, h, op, g) { g = g || 32; var f = function (i, s, q, bad) { return t.cmd(x + 10, y + 66 + i * g, w - 20, s, q, bad); }; f.s = t.term(x, y, w, h, 'Terminal', op); f.type = function (id, i, s, q, at, ms) { return t.typ(id, x + 10, y + 66 + i * g, w - 20, s, q, at, ms || 44); }; return f; };
   var DIR = 'check-the-answer';
 
-  S[7] = function () {
+  S[8] = function () {
     k.dir = DIR; var s = '', N = H.net(96, 176, 1088, 470), T = H.tm(96, 390, 1088, 256, o(6, 0, []), 29), src = [H.kv('security_group_id', 'sg-0a1b2c3...'), H.kv('description', 'Report ...'), H.kv('protocol', 'tcp'), H.kv('from_port', '5432')];
     s += H.row({ form: [['open', o(2, '@form', ['2@form', '3@asks', '7@stops'], '7@stops')], ['bad', o(7, '@stops', [])]] });
     s += N.cloud(o(0, 0, [], 3)) + N.tool(o(0, 0, [], 3)) + N.db(o(0, 0, [], 3)) + N.wall(o(0, 0, [], 3)) + N.doors(o(0, 0, [], 3), [0, 1, 2]) + N.door(3, 'bad', o(0, 0, [], '1@closes')) + N.door(3, 'closed', o(1, '@closes', ['1@door'], 3)) + N.way('ok', o(0, 0, [], '1@closes')) + N.way('stop', o(1, '@closes+200', [], 3));
@@ -21,7 +21,7 @@
     return k.typed({ s: s, dy: 0, go: H.down('q7', 6, 90, 7) }, 7);
   };
 
-  S[8] = function () {
+  S[9] = function () {
     k.dir = DIR; var s = '', T = H.tm(96, 172, 1088, 176, o(0, 0, [])), N = H.net(560, 370, 624, 276, { tw: 0, bw: 272, at: .22 }), wx = N.wx;
     s += H.row({ form: [['open', o(0, 0, [], '2@success')], ['ok', o(2, '@success', ['2@valid', '5@valid'])]] });
     s += '<g id="t8">' + T.s + T(0, '$ cp draft-1/report.tf .', o(1, 0, ['1@draft'])) + T(1, '$ terraform validate', o(1, '@command', ['1@command'])) + T(2, H.OK('Success!') + ' The configuration is valid.', o(2, '@success', ['2@success'])) + '</g>';
@@ -34,7 +34,7 @@
   var row = function (y, a, op) { return part('<rect class="hl" x="108" y="' + (y - 26) + '" width="412" height="44" rx="9"/>' + text(156, y + 4, a, { s: 'font-size:25px;font-weight:600' }), KP(op)) + t.ok(134, y - 4, Object.assign({}, op, { now: [] })); };
   t.ghost8 = function (op) { return H.ghost(116, 578, 396, 50, 'Is the rule good? Not asked', op, 1); };
 
-  S[9] = function () {
+  S[10] = function () {
     k.dir = DIR; var s = '', T = H.tm(96, 172, 760, 300, o(2, 0, [])), RX = 880, RW = 304, i, long = '';
     s += H.row({ form: Z('ok'), plan: [['open', o(1, '@plan', ['1@plan'], '5@shows')], ['eye', o(5, '@shows', ['5@plan'])]] });
     s += T.s + T.type('p9', 0, '$ terraform plan -out=plan.out', o(2, 0, []), 250, 46) + T(1, '# aws_vpc_security_group_ingress_rule.report will be created', o(2, '@result', [])) + [['  ' + H.OK('+') + ' from_port   = 5432', []], ['  ' + H.OK('+') + ' to_port     = 5432', []], ['  ' + H.OK('+') + ' cidr_ipv4   = "0.0.0.0/0"', ['4@source', '5@fact']]].map(function (r, i) { return T(2 + i, r[0], o(2, L(2, '@result', 0) + 120 * (i + 1), r[1])); }).join('') + T(5, '<tspan font-weight="700">Plan:</tspan> 1 to add, 0 to change, 0 to destroy.', o(2, L(2, '@result', 0) + 520, ['3@one', '3@end']));
@@ -55,7 +55,7 @@
   };
   H.face9 = function (x, y, op) { return part('<rect class="own" x="' + (x - 132) + '" y="' + (y - 56) + '" width="264" height="52" rx="13" fill="#fff" stroke="#CF8F7C" stroke-width="2"/>' + mid(x, y - 21, 'Easy to miss', 24, 650, H.BAD), KP(op)); };
 
-  S[10] = function () {
+  S[11] = function () {
     k.dir = DIR; var s = '', T = H.tm(96, 470, 1088, 176, o(3, 0, [])), FX = 624, FW = 560, F = ['Port 22 open for all', 'Port 3389 open for all', 'Port 80 open for all', 'All ports open', 'No description'], y = function (i) { return 252 + i * 38; };
     s += H.row({ form: Z('ok'), plan: Z('eye'), scan: [['open', o(1, '@scan', ['1@scan'], '4@five')], ['ok', o(4, '@five', ['4@passed', '5@green'])]] });
     s += '<g id="t10">' + t.ide(96, 172, 500, 280, 'report.tf', o(0, 0, ['1@file', '3@file', '3@open'])) + [['  ip_protocol = ' + D.s('"tcp"'), 4], ['  from_port   = ' + D.n('5432'), 5], ['  to_port     = ' + D.n('5432'), 6], ['  cidr_ipv4   = ' + D.s('"0.0.0.0/0"'), 7]].map(function (r, i) { return t.src(106, 256 + i * 42, 480, r[1], r[0], { on: 0, now: i === 3 ? ['3@rule'] : [] }); }).join('');
@@ -67,7 +67,7 @@
     return { s: s, dy: 0, go: H.both(H.down('t10', 3, 90, 5), H.each(5, function (n, mv) { var u = L(1, '@list', 0), E = 'cubic-bezier(.45,0,.2,1)'; if (n === 1 && mv) k.fly('l10', mv, [[0, [0, 0], 1], [u, [0, 0], 1, E], [u + 1300, [0, 152], 1]]); else k.fly('l10', false, [[0, [0, n < 1 ? 0 : 152], 1]]); })) };
   };
 
-  S[11] = function () {
+  S[12] = function () {
     k.dir = DIR; var s = '', T = H.tm(96, 442, 1088, 204, o(5, 0, [])), Q = [['22', 'open for all', '@twenty'], ['3389', 'open for all', '@thirty'], ['80', 'open for all', '@eighty'], ['All ports', 'in one rule', '@all'], ['Description', 'is it missing?', '@last']], W = 170;
     s += H.row({ form: Z('ok'), plan: Z('eye'), scan: Z('ok', ['1@checks']) });
     s += '<g id="c11">' + Q.map(function (q, i) { var x = 96 + i * 183.6; return H.box(x, 176, W, 238, '', o(1, L(1, '@five', 0) - 300 + i * 110, i === 0 ? ['6@doors'] : [])) + part(k.known('guardrail', x + W / 2, 266, 68) + mid(x + W / 2, 348, 'Check ' + (i + 1), 24), KP(o(1, L(1, '@five', 0) - 300 + i * 110, [], i < 3 ? 2 + q[2] : 3 + q[2]))) + part(k.known(i === 4 ? 'document' : 'firewall', x + W / 2, 234, 68) + mid(x + W / 2, 318, q[0], q[0].length > 5 ? 25 : 38, 700) + mid(x + W / 2, 356, q[1], 22, 560, '#4A5670'), KP(o(i < 3 ? 2 : 3, q[2], [(i < 3 ? 2 : 3) + q[2]]))); }).join('');

@@ -30,26 +30,26 @@
   // the map grows with the calls; at the right the 100 places of the database, then the alarms of each part
   S[3] = function () {
     var s = '', G = W.geo(104, 118, { w: 232, h: 78, g: 58, dx: 54 }), X = 716, w = 468, Z = 36, gx = X + 54, gy = 178, all = [], i;
-    s += W.map('m3', G, { at: { web: { on: 1, now: ['1@web', '7@web'], wait: '@web' }, checkout: { on: 1, now: ['1@checkout'], wait: '@checkout' }, payments: { on: 1, now: ['1@payments'], wait: '@payments' }, 'orders-db': { on: 2, now: ['2@database', '3@database', '7@database'], wait: '@database' }, mail: { on: 2, now: ['2@mail', '5@mail'], wait: '@mail' } },
-      lines: { 'web>checkout': { on: 1, off: '7@map', wait: '@calls' }, 'checkout>payments': { on: 1, off: '7@map', wait: '@calls#2' }, 'payments>orders-db': { on: 2, off: '7@map', wait: '@save' }, 'mail>orders-db': { on: 2, off: '7@map', wait: '@reads' } } });
+    s += W.map('m3', G, { at: { web: { on: 1, now: ['1@web', '8@web'], wait: '@web' }, checkout: { on: 1, now: ['1@checkout'], wait: '@checkout' }, payments: { on: 1, now: ['1@payments'], wait: '@payments' }, 'orders-db': { on: 2, now: ['2@database', '3@database', '8@database'], wait: '@database' }, mail: { on: 2, now: ['2@mail', '6@mail'], wait: '@mail' } },
+      lines: { 'web>checkout': { on: 1, off: '8@map', wait: '@calls' }, 'checkout>payments': { on: 1, off: '8@map', wait: '@calls#2' }, 'payments>orders-db': { on: 2, off: '8@map', wait: '@save' }, 'mail>orders-db': { on: 2, off: '8@map', wait: '@reads' } } });
     s += k.duo(X, 246, w, 'The parts of the shop', 'An arrow means: this part calls it', { on: 1, off: 3, now: ['1@calls'], wait: '@calls' }, C.BLUE[1]);
     s += k.duo(X, 518, w, 'orders-db', 'The database with all orders', { on: 2, off: 3, now: ['2@database'], wait: '@database' }, C.BLUE[1]);
     // the places
-    s += part(k.hlr(X, 112, w, 528, 24) + '<rect class="sheet" x="' + X + '" y="112" width="' + w + '" height="528" rx="16"/>' + text(X + 28, 154, '100 places for connections', B), KP({ on: 3, off: 7, now: ['3@places'], wait: '@has' }));
-    s += k.grid(gx, gy, 10, 100, Z, '#D5E0F0', { on: 3, off: 7, now: [], wait: '@places' }); for (i = 0; i < 97; i++) all.push(i);
-    [0, 1, 2, 3].forEach(function (q) { s += k.grid(gx, gy, 10, 100, Z, '#C27A66', { on: 3, off: 7, now: [], wait: L(3, '@evening', 0) + q * 260 }, { pick: all.slice(q * 25, Math.min(97, q * 25 + 25)) }); });
-    s += k.grid(gx, gy, 10, 100, Z, '#5F6F8C', { on: 3, off: 7, now: [], wait: '@no' }, { pick: [97, 98, 99] });
-    s += part('<g class="own"><rect x="' + (X + 28) + '" y="560" width="26" height="26" rx="5" fill="#C27A66"/><rect x="' + (X + 28) + '" y="598" width="26" height="26" rx="5" fill="#5F6F8C"/></g>' + text(X + 66, 581, '97 taken: no free place', { s: 'font-weight:650;fill:#8E3A26' }) + text(X + 66, 619, '3 for administrators only'), KP({ on: 3, off: 7, wait: '@no' }));
+    s += part(k.hlr(X, 112, w, 528, 24) + '<rect class="sheet" x="' + X + '" y="112" width="' + w + '" height="528" rx="16"/>' + text(X + 28, 154, '100 places for connections', B), KP({ on: 3, off: 8, now: ['3@places', '4@places'], wait: '@has' }));
+    s += k.grid(gx, gy, 10, 100, Z, '#D5E0F0', { on: 3, off: 8, now: [], wait: '@places' }); for (i = 0; i < 97; i++) all.push(i);
+    [0, 1, 2, 3].forEach(function (q) { s += k.grid(gx, gy, 10, 100, Z, '#C27A66', { on: 4, off: 8, now: [], wait: L(4, '@evening', 0) + q * 260 }, { pick: all.slice(q * 25, Math.min(97, q * 25 + 25)) }); });
+    s += k.grid(gx, gy, 10, 100, Z, '#5F6F8C', { on: 4, off: 8, now: [], wait: '@no' }, { pick: [97, 98, 99] });
+    s += part('<g class="own"><rect x="' + (X + 28) + '" y="560" width="26" height="26" rx="5" fill="#C27A66"/><rect x="' + (X + 28) + '" y="598" width="26" height="26" rx="5" fill="#5F6F8C"/></g>' + text(X + 66, 581, '97 taken: no free place', { s: 'font-weight:650;fill:#8E3A26' }) + text(X + 66, 619, '3 for administrators only'), KP({ on: 4, off: 8, wait: '@no' }));
     // the alarms of each part
-    s += part('<rect class="sheet" x="' + X + '" y="112" width="' + w + '" height="528" rx="16"/>' + text(X + 28, 160, '34 alarms, sorted by part', B), KP({ on: 7, now: [], wait: 0 }));
-    s += W.bars(X + 24, 190, w - 40, [['web', 12, { wait: '@twelve', now: ['7@twelve'] }], ['checkout', 9, { wait: '@twelve' }], ['payments', 8, { wait: '@twelve' }], ['mail', 4, { wait: '@twelve' }], ['orders-db', 1, { wait: '@only', now: ['7@one'] }, BAD]], { on: 7 });
-    s += k.duo(X + 24, 512, w - 48, 'The cause is in the smallest row', 'And no tool says so', { on: 7, now: [], wait: '@one' }, '#C07F6E');
+    s += part('<rect class="sheet" x="' + X + '" y="112" width="' + w + '" height="528" rx="16"/>' + text(X + 28, 160, '34 alarms, sorted by part', B), KP({ on: 8, now: [], wait: 0 }));
+    s += W.bars(X + 24, 190, w - 40, [['web', 12, { wait: '@twelve', now: ['8@twelve'] }], ['checkout', 9, { wait: '@twelve' }], ['payments', 8, { wait: '@twelve' }], ['mail', 4, { wait: '@twelve' }], ['orders-db', 1, { wait: '@only', now: ['8@one'] }, BAD]], { on: 8 });
+    s += k.duo(X + 24, 512, w - 48, 'The cause is in the smallest row', 'And no tool says so', { on: 8, now: [], wait: '@one' }, '#C07F6E');
     var sick = { web: 'sick', checkout: 'sick', payments: 'sick', mail: 'sick', 'orders-db': 'cause' };
-    return { s: s, dy: 0, go: k.ev(7, function (n, mv) {
-      if (n < 3) return W.states('m3', false, 'good'); if (n === 3) return W.states('m3', mv, 'good', { 'orders-db': [[L(3, '@no', 0), 'cause']] });
-      if (n === 4) return W.states('m3', mv, { 'orders-db': 'cause' }, { payments: [[L(4, '@cannot', 0), 'sick']], checkout: [[L(4, '@waits', 0), 'slow']], web: [[L(4, '@slow', 0), 'slow']] });
-      if (n === 5) return W.states('m3', mv, { 'orders-db': 'cause', payments: 'sick', checkout: 'slow', web: 'slow' }, { mail: [[L(5, '@cannot', 0), 'sick']] });
-      if (n === 6 && mv) { var a = L(6, '@four', 0), b = Math.max(300, L(6, '@fault', 0) - 100); return W.states('m3', mv, 'good', { 'orders-db': [[b, 'cause']], payments: [[a, 'sick']], mail: [[a + 160, 'sick']], checkout: [[a + 420, 'sick']], web: [[a + 800, 'sick']] }); }
+    return { s: s, dy: 0, go: k.ev(8, function (n, mv) {
+      if (n < 4) return W.states('m3', false, 'good'); if (n === 4) return W.states('m3', mv, 'good', { 'orders-db': [[L(4, '@no', 0), 'cause']] });
+      if (n === 5) return W.states('m3', mv, { 'orders-db': 'cause' }, { payments: [[L(5, '@cannot', 0), 'sick']], checkout: [[L(5, '@waits', 0), 'slow']], web: [[L(5, '@slow', 0), 'slow']] });
+      if (n === 6) return W.states('m3', mv, { 'orders-db': 'cause', payments: 'sick', checkout: 'slow', web: 'slow' }, { mail: [[L(6, '@cannot', 0), 'sick']] });
+      if (n === 7 && mv) { var a = L(7, '@four', 0), b = Math.max(300, L(7, '@fault', 0) - 100); return W.states('m3', mv, 'good', { 'orders-db': [[b, 'cause']], payments: [[a, 'sick']], mail: [[a + 160, 'sick']], checkout: [[a + 420, 'sick']], web: [[a + 800, 'sick']] }); }
       W.states('m3', false, sick); }) };
   };
 })();

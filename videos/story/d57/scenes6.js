@@ -6,19 +6,20 @@
 
   S[18] = function () {
     k.dir = 'tracing';
-    var s = '', T = L(4, '@takes', 0), y = function (i) { return 508 + i * 33; }, tk = [0, 1, 2, 3].map(function (i) { return { on: 4, off: i ? 99 : '5@free', now: i ? ['5@four'] : [], wait: T + i * 260 }; });
-    s += TR.wires({ on: 0, tn: ['1@ticket'], sn: ['1@store'] }, tk) + t.tag('4 connections', 640, 398, { on: 1, off: '3@code', now: ['1@connections'], wait: '@connections' });
-    s += [0, 1, 2, 3].map(function (i) { return TR.worker('w18', i, { on: 3, wait: L(3, '@workers', 0) + i * 120 }); }).join('') + TR.req('r18', '4902', { on: 1, wait: '@write' });
-    s += k.pill(640, 414, 'All four are taken: the order waits', 'bad', { on: 5, off: '5@free', now: [], wait: '@waits' });
-    s += t.term(96, 444, 1088, 204, 'Terminal', { on: 2, now: [], wait: 0 }) + t.cmd(108, y(0), 1064, '$ docker compose logs --no-log-prefix ticket | tail -3', { on: 2, now: ['2@log'], wait: '@log' });
-    s += t.cmd(108, y(1), 1064, '{"level": "INFO", "event": "clean-up started", "carts": 40000}', { on: 2, now: ['2@started'], wait: L(2, '@log', 0) + 260 }) + t.cmd(108, y(2), 1064, '{"level": "INFO", "event": "ticket sold", "order": "4902", "ms": 7860.2}', { on: 2, now: ['2@order'], wait: L(2, '@log', 0) + 360 }) + t.cmd(108, y(3), 1064, '{"level": "INFO", "event": "clean-up done", "ms": 9537}', { on: 2, now: ['2@ended'], wait: L(2, '@log', 0) + 460 });
-    s += t.tag('The trace showed the place', 640, 414, { on: 6, off: 7, now: ['6@place'], wait: '@place' }) + k.pill(640, 414, 'Without it: 5 programs to search', 'bad', { on: 7, now: ['7@five'], wait: '@without' });
-    return { s: '<g id="g18">' + s + '</g>', dy: 0, go: each(7, function (n, mv) {
-      k.lift('g18', mv, n, 2, [0, 110]); var ROW = function (i) { return [232 + i * 272 - 640, 414 - TR.PY(i)]; };
-      var a = L(1, '@write', 0) + 200, f = L(5, '@free', 0), HOLD = [0, 0], LOW = [0, 0], q = L(5, '@order', 0) - 200;
+    var s = '', T = L(5, '@takes', 0), y = function (i) { return 508 + i * 33; }, tk = [0, 1, 2, 3].map(function (i) { return { on: 5, off: i ? 99 : '6@free', now: i ? ['6@four'] : [], wait: T + i * 260 }; });
+    s += TR.wires({ on: 0, tn: ['1@ticket'], sn: ['1@store'] }, tk) + t.tag('4 connections', 640, 398, { on: 1, off: '4@code', now: ['1@connections'], wait: '@connections' });
+    s += k.duo(96, 430, 532, 'A new connection for each order', 'Each time, it takes time to open', { on: 2, off: 3, now: ['2@open'], wait: '@open' }, '#C4573F') + k.duo(652, 430, 532, 'These four, again and again', 'All orders share them', { on: 2, off: 3, now: ['2@share'], wait: '@share' }, '#3F8F5F');
+    s += [0, 1, 2, 3].map(function (i) { return TR.worker('w18', i, { on: 4, wait: L(4, '@workers', 0) + i * 120 }); }).join('') + TR.req('r18', '4902', { on: 1, wait: '@write' });
+    s += k.pill(640, 414, 'All four are taken: the order waits', 'bad', { on: 6, off: '6@free', now: [], wait: '@waits' });
+    s += t.term(96, 444, 1088, 204, 'Terminal', { on: 3, now: [], wait: 0 }) + t.cmd(108, y(0), 1064, '$ docker compose logs --no-log-prefix ticket | tail -3', { on: 3, now: ['3@log'], wait: '@log' });
+    s += t.cmd(108, y(1), 1064, '{"level": "INFO", "event": "clean-up started", "carts": 40000}', { on: 3, now: ['3@started'], wait: L(3, '@log', 0) + 260 }) + t.cmd(108, y(2), 1064, '{"level": "INFO", "event": "ticket sold", "order": "4902", "ms": 7860.2}', { on: 3, now: ['3@order'], wait: L(3, '@log', 0) + 360 }) + t.cmd(108, y(3), 1064, '{"level": "INFO", "event": "clean-up done", "ms": 9537}', { on: 3, now: ['3@ended'], wait: L(3, '@log', 0) + 460 });
+    s += t.tag('The trace showed the place', 640, 414, { on: 7, off: 8, now: ['7@place'], wait: '@place' }) + k.pill(640, 414, 'Without it: 5 programs to search', 'bad', { on: 8, now: ['8@five'], wait: '@without' });
+    return { s: '<g id="g18">' + s + '</g>', dy: 0, go: each(8, function (n, mv) {
+      k.lift('g18', mv, n, 3, [0, 110]); var ROW = function (i) { return [232 + i * 272 - 640, 414 - TR.PY(i)]; };
+      var a = L(1, '@write', 0) + 200, f = L(6, '@free', 0), HOLD = [0, 0], LOW = [0, 0], q = L(6, '@order', 0) - 200;
       if (n < 1) k.fly('r18', false, [[0, IN(0), 0]]); else if (n === 1) k.fly('r18', mv, mv ? [[0, IN(0), 1], [a, IN(0), 1, E], [a + 700, OUT(0), 1, E], [a + 1500, IN(0), 1], [a + 1700, IN(0), 0]] : [[0, IN(0), 0]]);
-      else if (n < 5) k.fly('r18', false, [[0, WAIT, 0]]); else if (n === 5) k.fly('r18', mv, mv ? [[0, WAIT, 0], [q, WAIT, 0], [q + 200, WAIT, 1], [f + 300, WAIT, 1, E], [f + 560, IN(0).map(function (v, i) { return i ? v : v + 40; }), 1, E], [f + 1100, OUT(0), 1]] : [[0, OUT(0), 1]]); else k.fly('r18', false, [[0, OUT(0), 1]]);
-      [0, 1, 2, 3].forEach(function (i) { var up = [0, 0]; if (n < 4) k.fly('w18' + i, false, [[0, ROW(i), 1]]); else if (n === 4 && mv) k.fly('w18' + i, mv, [[0, ROW(i), 1], [Math.max(0, T + i * 260 - 300), ROW(i), 1, E], [T + i * 260 + 200, up, 1]]); else if (i || n < 5) k.fly('w18' + i, false, [[0, up, 1]]); else if (n === 5 && mv) k.fly('w18' + i, mv, [[0, up, 1], [f - 100, up, 1, E], [f + 300, [0, -40], 0]]); else k.fly('w18' + i, false, [[0, [0, -40], 0]]); }); }) };
+      else if (n < 6) k.fly('r18', false, [[0, WAIT, 0]]); else if (n === 6) k.fly('r18', mv, mv ? [[0, WAIT, 0], [q, WAIT, 0], [q + 200, WAIT, 1], [f + 300, WAIT, 1, E], [f + 560, IN(0).map(function (v, i) { return i ? v : v + 40; }), 1, E], [f + 1100, OUT(0), 1]] : [[0, OUT(0), 1]]); else k.fly('r18', false, [[0, OUT(0), 1]]);
+      [0, 1, 2, 3].forEach(function (i) { var up = [0, 0]; if (n < 5) k.fly('w18' + i, false, [[0, ROW(i), 1]]); else if (n === 5 && mv) k.fly('w18' + i, mv, [[0, ROW(i), 1], [Math.max(0, T + i * 260 - 300), ROW(i), 1, E], [T + i * 260 + 200, up, 1]]); else if (i || n < 6) k.fly('w18' + i, false, [[0, up, 1]]); else if (n === 6 && mv) k.fly('w18' + i, mv, [[0, up, 1], [f - 100, up, 1, E], [f + 300, [0, -40], 0]]); else k.fly('w18' + i, false, [[0, [0, -40], 0]]); }); }) };
   };
 
   S[19] = function () {

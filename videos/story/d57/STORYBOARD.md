@@ -26,7 +26,7 @@
 | Step | Title | View | About |
 |---|---|---|---|
 | 1 | Eight seconds and no owner |  | 45 s |
-| 2 | What is a service? |  | 37 s |
+| 2 | What is a service? |  | 40 s |
 | 3 | Four fast parts |  | 33 s |
 | 4 | The time that nobody counts |  | 35 s |
 | 5 | One number on the parcel | Depots | 28 s |
@@ -42,7 +42,7 @@
 | 15 | A good order as a waterfall |  | 31 s |
 | 16 | The evening of Ivo again |  | 33 s |
 | 17 | Which bar is too long? |  | 43 s |
-| 18 | Who stands in the line? |  | 37 s |
+| 18 | Who stands in the line? |  | 43 s |
 | 19 | The repair |  | 30 s |
 | 20 | When the number gets lost |  | 43 s |
 | 21 | What is sampling? |  | 38 s |
@@ -50,7 +50,7 @@
 | 23 | Dos and don’ts |  | 39 s |
 | 24 | Ivo again, and your turn |  | 37 s |
 
-Total: about 13:51.
+Total: about 14:01.
 
 ### 1. Eight seconds and no owner
 
@@ -71,7 +71,7 @@ Total: about 13:51.
 
 1. Max works on this shop. Its name is Train Tickets, and it is not one large program any more.
 2. It is four small programs. Each one runs alone, has one job, and answers over the network.
-3. Such a program is a service.
+3. Such a program is a service. On Kubernetes, the same word means a fixed name for some Pods.
 4. The ticket service takes the order. The price service knows the price.
 5. The seat service finds a seat, and the payment service takes the money.
 6. The store at the end is a database. It keeps each order.
@@ -85,7 +85,7 @@ Total: about 13:51.
 2. The ticket service needed almost eight seconds.
 3. The price service and the seat service: less than one millisecond each.
 4. The payment service: forty-six milliseconds.
-5. And the store? It counts its own time too. On average, one write takes less than one microsecond.
+5. The store counts too. On average, a write takes less than a microsecond, a millionth of a second.
 6. So the four parts need forty-six milliseconds together. But Ivo waited eight seconds.
 7. Almost the full time is missing, and it is in no log.
 
@@ -245,12 +245,13 @@ Total: about 13:51.
 **Picture:** At the left the ticket service, at the right the store. Between them four pipes: “4 connections”. At “needs” a small order card goes through one pipe and comes back. Then at “clean-up” four workers of the clean-up job come from below, each one takes one pipe, and the pipes get red one after the other. The order card 4902 stands in front of the four full pipes. Below, the three lines of the log: clean-up started (40000 carts), ticket sold (4902, 7860.2 ms), clean-up done (9537 ms); each gets its mark at its word. At “free” the first worker goes away, one pipe is free, the card goes through at once.
 
 1. The ticket service has four connections to the store. Each write needs one of them.
-2. In the log, Max sees that the clean-up started before the order, and ended after it.
-3. Then he reads the code of this job. It has four workers.
-4. Each worker takes one connection, and keeps it until its ten thousand carts are done.
-5. So all four connections are taken, and the order of Ivo waits until one is free.
-6. The trace did not know this reason. But it showed the place: one service, one call.
-7. Without it, Max has five programs to search.
+2. To open a new one for each order takes time. So all orders share these four, again and again.
+3. In the log, Max sees that the clean-up started before the order, and ended after it.
+4. Then he reads the code of this job. It has four workers.
+5. Each worker takes one connection, and keeps it until its ten thousand carts are done.
+6. So all four connections are taken, and the order of Ivo waits until one is free.
+7. The trace did not know this reason. But it showed the place: one service, one call.
+8. Without it, Max has five programs to search.
 
 ### 19. The repair
 

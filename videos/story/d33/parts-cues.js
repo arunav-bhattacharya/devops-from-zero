@@ -1,6 +1,6 @@
 // signs on the things that the voice explains, made from signs.txt by cv.py DIR signs
 KIT.cues = {"2": [[4, "four", "bad", "=to add", 0], [5, "read", "bad", "Nobody read it", 0]],
- "3": [[2, "brave", "bad", "Its database: brave-fox", 0], [6, "nobody", "bad", "Nobody looks into brave-fox", 0]],
+ "3": [[2, "brave", "bad", "Its database: brave-fox", 0], [7, "nobody", "bad", "Nobody looks into brave-fox", 0]],
  "5": [[1, "empty", "bad", "Empty", 0]],
  "8": [[5, "databases", "bad", "Two databases", 0]],
  "9": [[5, "meet", "bad", "Two names: no error", 0]],

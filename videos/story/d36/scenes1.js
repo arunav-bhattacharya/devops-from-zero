@@ -1,4 +1,4 @@
-/* Steps 2 to 4: the twelve small jobs of Monday, and the comparison (one time): a trainer, three teams, one instruction. */
+/* Steps 2 to 5: the twelve small jobs of Monday, and the comparison (one time): a trainer, three teams, one instruction. */
 (function () {
   var k = KIT, S = k.S, F = k.fleet, G = k.field, t = k.work, part = k.part, draw = k.draw, label = k.label, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, C = k.COL, E = 'cubic-bezier(.45,0,.2,1)', GOOD = '#3F8F5F', BAD = '#B4553F';
   var each = function (n, f) { var go = {}, i; for (i = 0; i <= n; i++) (function (j) { go[j] = function (mv) { f(j, mv); }; })(i); return go; };
@@ -27,7 +27,28 @@
     return { s: s, dy: 0, go: each(8, function (n, mv) { if (n === 6 && mv) { var u = L(6, '@twelve', 0) + 60, K = [], i; for (i = 1; i < 13; i++) K.push([u + i * 75, i]); k.rollTo('j2', 13, mv, 0, K); } else k.rollTo('j2', 13, false, n >= 6 ? 12 : 0); }) };
   };
 
-  // ---- the field, the same in steps 3 and 4
+  // step 3: the card of the bank, who can check it, and the one file that web3 does not have
+  S[3] = function () {
+    var s = '', X = 96, W = 664, box = function (x, y, w, h, q, o, kind) { return part('<rect class="hl' + (kind ? ' hbad' : '') + '" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (w + 12) + '" height="' + (h + 12) + '" rx="18"/><rect class="sheet" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="13"/>' + q, KP(o)); }, big = function (x, y, q, z, c) { return text(x, y, q, { s: 'font-size:' + (z || 26) + 'px;font-weight:650' + (c ? ';fill:' + c : '') }); };
+    s += F.racks({ on: 0, now: ['1@server'] }) + [0, 1, 2].map(function (i) { return F.cell(i, 0, '', { on: 0, now: [] }, { wide: 1, text: 'Takes the payments', icon: 'payments' }); }).join('');
+    // the bank, the question, the card
+    s += box(X, 100, 250, 166, k.bankHouse(X + 50, 112, 1) + text(X + 125, 254, 'The bank', { a: 'middle', s: 'font-size:22px;font-weight:650' }), { on: 0, now: ['1@bank', '2@bank'] });
+    s += box(X + 270, 100, 394, 166, big(X + 294, 170, 'Is this really', 34) + big(X + 294, 214, 'the bank?', 34), { on: 1, off: 2, now: ['1@asks'], wait: '@asks' });
+    s += box(X + 270, 100, 394, 166, k.certPaper(X + 292, 124, 1.02) + big(X + 412, 156, 'Its card', 28) + text(X + 412, 188, 'pay.bank.example', { c: 'k', s: 'font-size:22px' }) , { on: 2, now: ['2@card', '6@card'], wait: '@shows' }) + t.txt(X + 412, 228, 'With a signature', { on: 2, now: ['2@signature'], wait: '@signature' }, { s: 'font-size:24px;font-weight:650;fill:#1D4FA3' });
+    // the offices that a computer knows
+    s += box(X, 286, W, 150, k.known('browser', X + 48, 334, 56) + big(X + 90, 343, 'Your browser knows these offices', 26), { on: 3, now: ['3@browser'], wait: '@browser' });
+    ['Office A', 'Office B', 'Office C'].forEach(function (q, i) { var x = X + 20 + i * 156; s += part('<rect class="own" x="' + x + '" y="378" width="146" height="44" rx="10" fill="#E3F1E8" stroke="#7FB08F" stroke-width="1.800"/>' + big(x + 14, 408, q, 22, '#2B6B49') + F.tick(x + 126, 400), KP({ on: 3, now: ['3@offices'], wait: L(3, '@offices', 0) + i * 160 })); });
+    s += part('<rect class="own" x="' + (X + 488) + '" y="378" width="158" height="44" rx="10" fill="#FBEAE4" stroke="#B4553F" stroke-width="2.200" stroke-dasharray="7 6"/>' + big(X + 502, 408, 'This bank', 22, '#8E3A26') + F.cross(X + 626, 400), KP({ on: 4, now: ['4@bank', '4@no'], wait: '@bank' }));
+    // the one file
+    s += box(X, 456, W, 132, k.certPaper(X + 26, 464, .98, '#2F6FD8') + mono(X + 146, 508, 'bank-ca.crt', 28) + text(X + 146, 546, 'It shows how the bank signs', { s: 'font-size:24px' }), { on: 5, now: ['5@file', '6@file'], wait: '@file' });
+    // the servers with it, and the one without it
+    [0, 1].forEach(function (i) { var w = i ? '@two' : '@one'; s += F.cell(i, 2, '', { on: 6, off: '6@check', wait: w }, { wide: 1, text: 'bank-ca.crt' }) + F.cell(i, 2, 'ok', { on: 6, wait: '@check' }, { wide: 1, text: 'bank-ca.crt' }) + F.badge(i, 'paid', { on: 6, wait: '@payment' }, 'ok'); });
+    s += F.cell(2, 2, 'miss', { on: 7, now: ['7@not'], wait: '@not' }, { wide: 1, text: 'no bank-ca.crt' }) + F.badge(2, 'payment failed', { on: 7, wait: '@fails' }, 'bad');
+    s += t.tag('The card: at the bank', X + 170, 620, { on: 8, now: [], wait: '@card' }) + t.tag('The file: on each server', X + 490, 620, { on: 8, now: [], wait: '@file' });
+    return { s: s, dy: 0 };
+  };
+
+  // ---- the field, the same in steps 4 and 5
   var RX = 872, RW = 312, HOME = [8, -62], WAY = [[-44, -34], [26, -34], [96, -34]], TR = [-74, -58];
   var ground = function () { var s = part(k.under(G.RX, G.RY, G.U, G.V, G.F) + draw('D36Field', G.RX, G.RY, G.F), KP({ on: 0 })), a, b; for (a = 0; a < 3; a++) s += G.mat(a, { on: 0 }); return s; };
   var teams = function () { var s = '', a, b; for (b = 0; b < 3; b++) for (a = 0; a < 3; a++) s += G.player(a, b, { on: 0 }); return s; };
@@ -37,8 +58,8 @@
   var shoes = function (o, tied, cap, c) { return part('<rect class="hl' + (c === BAD ? ' hbad' : '') + '" x="' + (RX - 6) + '" y="338" width="' + (RW + 12) + '" height="246" rx="17"/><rect class="sheet" x="' + RX + '" y="344" width="' + RW + '" height="234" rx="13"/>' + k.shoe(RX + 50, 386, tied, 1.06, tied === 1 ? '#4F7FC4' : '#8A62B8') + text(RX + RW / 2, 552, cap, { a: 'middle', s: 'font-weight:650;fill:' + (c || '#1F2A44') }), KP(o)); };
   var HT = [0, 1, 2].map(function (i) { return G.to(HOME[0], HOME[1], WAY[i][0], WAY[i][1]); });
 
-  // step 3: one instruction, a helper, one open shoe
-  S[3] = function () {
+  // step 4: one instruction, a helper, one open shoe
+  S[4] = function () {
     var s = ground() + teams(), op = G.at(G.spot(2, 2)[0], G.spot(2, 2)[1]);
     s += G.person('h3', { who: 'cu3' }, HOME[0], HOME[1], { on: 3, now: ['3@helper'], wait: 0 }) + G.person('t3', { who: 'cu15' }, TR[0], TR[1], { on: 0, now: ['1@trainer', '2@trainer', '5@trainer'] });
     s += name('Trainer', TR[0], TR[1], 32, { on: 1, now: ['1@trainer'], wait: '@trainer' }) + part('<g id="h3n">' + label(G.at(HOME[0], HOME[1])[0], G.at(HOME[0], HOME[1])[1] + 32, 'Helper') + '</g>', KP({ on: 3, now: ['3@helper'], wait: 0 }));
@@ -51,8 +72,8 @@
       var u = L(3, '@goes', 0), v = Math.max(u + 1500, L(3, '@instruction', 0)), z = Math.max(v + 1500, L(3, '@looks', 0)), K = [[0, [0, 0], 1], [u, [0, 0], 1, E], [u + 800, HT[0], 1], [v, HT[0], 1, E], [v + 800, HT[1], 1], [z, HT[1], 1, E], [z + 800, HT[2], 1]]; k.fly('h3', mv, K); k.fly('h3n', mv, K); }) };
   };
 
-  // step 4: the second time, and the difference: Ansible looks only when you start it
-  S[4] = function () {
+  // step 5: the second time, and the difference: Ansible looks only when you start it
+  S[5] = function () {
     var s = ground() + teams(), op = G.at(G.spot(1, 2)[0], G.spot(1, 2)[1]), X2 = RX + 56, y2 = 296;
     s += G.person('h4', { who: 'cu3' }, WAY[2][0], WAY[2][1], { on: 0, off: '3@different', now: ['2@second'] }) + G.person('t4', { who: 'cu15' }, TR[0], TR[1], { on: 0, now: ['2@trainer', '3@trainer'] }) + name('Trainer', TR[0], TR[1], 32, { on: 0, now: ['3@trainer'] });
     s += part(k.bubble(G.at(TR[0], TR[1])[0] - 8, G.at(TR[0], TR[1])[1] - 236, 'All shoes are tied!', G.at(TR[0], TR[1])[0]), { on: 1, off: 3, now: ['1@instruction', '2@give'], wait: '@instruction' });

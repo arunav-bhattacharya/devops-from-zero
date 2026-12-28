@@ -1,4 +1,4 @@
-/* What only this film has: the picture of the network that comes back (H.net: report tool, firewall with four doors, cloud with the database), the garden fence of the opening (H.fence), the hotel of steps 5 and 6. H = k.h65 */
+/* What only this film has: the picture of the network that comes back (H.net: report tool, firewall with four doors, cloud with the database), the garden fence of the opening (H.fence), the hotel of steps 6 and 7. H = k.h65 */
 (function () {
   var k = KIT, t = k.work, part = k.part, text = k.text, KP = t.KP, P = PRO, K = P.K, H = k.h65 = {};
   H.GOOD = '#2B6B49'; H.BAD = '#8E3A26';

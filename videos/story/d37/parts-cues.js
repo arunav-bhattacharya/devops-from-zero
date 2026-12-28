@@ -8,7 +8,7 @@ KIT.cues = {"2": [[6, "zero", "look", "failed=0", 0], [7, "changed", "bad", "A n
  "9": [[4, "own", "good", "timeout: 20", 0]],
  "10": [[2, "still", "bad", "So the old address is still there", 0], [5, "not", "bad", "It does not read the role", 0]],
  "11": [[3, "right", "good", "only uses the name", 0], [5, "old", "bad", "gives: mail-old", 1]],
- "12": [[6, "short", "good", "short", 0], [7, "other", "good", "its own group_vars", 0], [8, "copy", "bad", "Without a role: three copies", 0]],
+ "12": [[7, "short", "good", "short", 0], [8, "other", "good", "its own group_vars", 0], [9, "copy", "bad", "Without a role: three copies", 0]],
  "13": [[3, "stronger", "good", "port 587", 0], [6, "strongest", "bad", "So vars is a bad place for it", 0]],
  "14": [[1, "home", "good", "mail_host has one home", 0], [5, "loud", "good", "Loud: the run stops", 0], [5, "silent", "bad", "Silent: the old value stays", 0]],
  "15": [[4, "empty", "bad", "This plan was empty", 0], [4, "really", "good", "mail-new is in the plan", 0], [5, "open", "bad", "It stands there in open text", 0]],

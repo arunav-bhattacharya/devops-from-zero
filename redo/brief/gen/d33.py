@@ -121,6 +121,8 @@ docker exec tea-db-brave-fox pg_dump \\
   | docker exec -i tea-db-calm-owl psql -U postgres
 ```
 
+A database keeps its data in tables. A table is a list: one row for each order, and one column for each fact. This table has two columns, `number` and `tea`.
+
 `pg_dump` reads a database, and `psql` writes into one. The option `--data-only` leaves out the table itself, because the first database has it already. The option `-t orders` takes only this table. The last line of the output was `COPY 3`: three orders.
 
 This works because no order number is in both databases. The number is the primary key of the table. So with the same number two times, `psql` stops with an error.

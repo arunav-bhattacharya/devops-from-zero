@@ -76,7 +76,7 @@ STEPS = [
              ["post"], [], [("post", "2 of 10: 0.0.0.0/0", "danger")]),
         beat("The model does not ask her, so she must look at the gap.", None,
              ["zoe"], [], [("zoe", "look at the gap", "mint")]),
-    ], ("insight", "Key idea", "The model fills a gap in your question with a guess."), off=["check", "good", "open"]),
+    ], ("insight", "Key idea", "The model writes what is likely. So it fills a gap in your question with a guess."), off=["check", "good", "open"]),
 
     step("Form and scan are green", [
         beat("The check of the form reads the names and the values: valid.", None,

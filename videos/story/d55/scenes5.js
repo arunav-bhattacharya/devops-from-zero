@@ -1,4 +1,4 @@
-/* Steps 18 to 24: Kibana with the two payments, the line that is missing, one query for all orders, the full way, when to use it, dos and don'ts, Carl again. Kibana is drawn from the pictures in redo/brief/runs/d55. */
+/* Steps 18 to 25: Kibana with the two payments, the line that is missing, one query for all orders, the full way, when to use it, dos and don'ts, Carl again. Kibana is drawn from the pictures in redo/brief/runs/d55. */
 (function () {
   var k = KIT, S = k.S, LG = k.logs, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, C = k.COL, each = k.each, NAVY = k.NAVY, INK = '#1F2A44', MUT = '#52627F', OK = '#1F5B3E', RED = '#A03E28';
   var sheet = function (x, y, w, h, o, more) { return part(LG.hl(x, y, w, h, 16) + '<rect class="sheet" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="12"/>' + (more || ''), KP(o)); };
@@ -22,7 +22,7 @@
     return { s: s, dy: 0, go: each(6, function (n, mv) { LG.typeGo('q18', mv && n === 4, Q.length, L(4, '@order', 0) - 300, 46); }) };
   };
 
-  // step 19: the five lines of order 4711, the gap, and the key
+  // step 19: the five lines of order 4711 and the gap
   S[19] = function () {
     var s = '', X = 96, Y = 100, W = 690, F = LG.field(X, Y, W, { time: 0 }), xs = [X + 24, X + 220, X + 440, X + 572], ry = function (i) { return Y + 206 + i * 45; }, R = [['26.375', 'order received', '1.4'], ['26.376', 'payment taken', '1.4'], ['30.541', 'order open', '1.5'], ['30.543', 'payment taken', '1.5'], ['50.549', 'order saved', '1.5']];
     s += '<g id="g19">' + LG.kibana(X, Y, W, 482, { on: 0, now: [] }, { time: 0 }) + part(LG.mo(F[0] + 38, F[1] + 28, LG.kql('order: "4711" and event: ...')), KP({ on: 0, off: '1@away', now: ['1@second'] })) + part('<rect class="hl" x="' + (F[0] + 32) + '" y="' + (F[1] + 4) + '" width="170" height="34" rx="6"/>' + LG.mo(F[0] + 38, F[1] + 28, LG.kql('order: "4711"')), KP({ on: 1, now: ['1@away'], wait: '@away' }));
@@ -32,15 +32,33 @@
     s += row(0, []) + row(1, ['2@payment']) + '<g id="r19">' + row(2, ['3@open']) + row(3, ['3@paid']) + row(4, []) + '</g></g>';
     // the payment service
     var PX = 810, PW = 374, req = function (y, v, key, ans, kind, o) { var c = kind === 'bad' ? ['#FBEEEA', '#C4573F', RED] : ['#E3F2E9', '#3F8F5F', OK]; return part(LG.hl(PX + 14, y, PW - 28, 50, 13) + '<g class="own"><rect x="' + (PX + 14) + '" y="' + y + '" width="' + (PW - 28) + '" height="50" rx="10" fill="#fff" stroke="#C3CDDD" stroke-width="1.600"/><rect x="' + (PX + PW - 122) + '" y="' + (y + 7) + '" width="100" height="36" rx="18" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1.800"/></g>' + LG.ver(PX + 50, y + 25, v) + LG.tx(PX + 88, y + 33, key, 22, INK, 600) + LG.tx(PX + PW - 72, y + 32.5, ans, 21, c[2], 650, 'middle'), KP(o)); };
-    s += LG.panel('cost', 'Payment service', PX, 100, PW, 482, { on: 3, now: ['4@service'], wait: '@paid' }, { fill: '#F6F8FC' });
-    s += part(LG.tx(PX + 20, 192, 'No key: it cannot know', 23, RED, 650), KP({ on: 3, now: [], wait: '@paid' })) + req(208, '1.4', 'order 4711', 'yes', 'ok', { on: 3, now: ['5@not'], wait: '@paid' }) + req(268, '1.5', 'order 4711', 'yes', 'bad', { on: 3, now: ['5@not'], wait: '@paid+400' });
-    s += part('<path class="rule" d="M' + (PX + 20) + ',344 H' + (PX + PW - 20) + '"/>' + LG.tx(PX + 20, 388, 'Both have the same key', 23, OK, 650), KP({ on: 4, now: [], wait: '@both' })) + req(404, '1.4', 'key 4711', 'yes', 'ok', { on: 4, now: ['4@same'], wait: '@both' }) + req(464, '1.5', 'key 4711', 'known', 'ok', { on: 4, now: ['4@same'], wait: '@same' });
-    s += k.pill(997, 616, 'The fault: no key was sent', 'bad', { on: 5, now: ['5@fault'], wait: '@fault' }) + k.pill(441, 616, 'The log shows the place of the fault', 'ok', { on: 6, now: ['6@finds'], wait: '@without' });
-    return { s: s, dy: 0, go: each(6, function (n, mv) { k.lift('g19', mv, n, 3, [199, 0]); if (n === 2 && mv) { var u = L(2, '@missing', 0) - 100; k.fly('r19', mv, [[0, [0, 0], 1], [u, [0, 0], 1, 'cubic-bezier(.45,0,.2,1)'], [u + 420, [0, 45], 1]]); } else k.fly('r19', false, [[0, [0, n > 1 ? 45 : 0], 1]]); }) };
+    s += LG.panel('cost', 'Payment service', PX, 100, PW, 250, { on: 3, now: ['3@paid'], wait: '@paid' }, { fill: '#F6F8FC' });
+    s += part(LG.tx(PX + 20, 192, 'Two requests, two yes', 23, RED, 650), KP({ on: 3, now: [], wait: '@paid' })) + req(208, '1.4', 'order 4711', 'yes', 'ok', { on: 3, now: ['3@paid'], wait: '@paid' }) + req(268, '1.5', 'order 4711', 'yes', 'bad', { on: 3, now: ['3@paid'], wait: '@paid+400' });
+    s += k.pill(441, 616, 'The log shows the place of the fault', 'ok', { on: 4, now: ['4@finds'], wait: '@without' });
+    return { s: s, dy: 0, go: each(4, function (n, mv) { k.lift('g19', mv, n, 3, [199, 0]); if (n === 2 && mv) { var u = L(2, '@missing', 0) - 100; k.fly('r19', mv, [[0, [0, 0], 1], [u, [0, 0], 1, 'cubic-bezier(.45,0,.2,1)'], [u + 420, [0, 45], 1]]); } else k.fly('r19', false, [[0, [0, n > 1 ? 45 : 0], 1]]); }) };
   };
 
-  // step 20: one query, four lines, and what is left after each one
+  // step 20: a number for one payment. The list of the service has it at the second request
   S[20] = function () {
+    var s = '', PX = 804, PW = 380, V = [['1.4', 'The old container', 112], ['1.5', 'The new container', 292]], RX = 448, RW = 300, req = function (id, o, y, name, wo, kind) { return part('<g' + (id ? ' id="' + id + '"' : '') + '>' + LG.hl(RX, y, RW, 116, 14) + '<g class="own"><rect x="' + RX + '" y="' + y + '" width="' + RW + '" height="116" rx="12" fill="#fff" stroke="#8FB0E4" stroke-width="2"/></g>' + LG.tx(RX + 22, y + 46, 'Pay €48.00', 28, INK, 700) + '</g>', KP(o)) + part('<rect class="own" x="' + (RX + 14) + '" y="' + (y + 60) + '" width="' + (RW - 28) + '" height="42" rx="9" fill="#E3ECFB"/>' + LG.tx(RX + 28, y + 89, name, 25, '#1D4FA3', 700), KP(wo)); };
+    V.forEach(function (v, i) { s += part(LG.hl(96, v[2], 300, 116, 15) + '<rect class="sheet" x="96" y="' + v[2] + '" width="300" height="116" rx="13"/>' + LG.ver(136, v[2] + 38, v[0]) + LG.tx(176, v[2] + 46, 'The shop', 26, INK, 700) + LG.tx(118, v[2] + 90, v[1], 23, MUT, 600), KP({ on: 1, now: i ? ['1@version', '5@second'] : ['1@old', '3@first'], wait: i ? '@version' : '@old' })); });
+    s += LG.panel('cost', 'Payment service', PX, 100, PW, 400, { on: 2, now: ['2@service', '4@service'], wait: '@service' }, { fill: '#F6F8FC' }) + part(LG.tx(PX + 24, 176, 'Its list of numbers', 24, INK, 650) + '<g class="own"><rect x="' + (PX + 24) + '" y="192" width="' + (PW - 48) + '" height="96" rx="11" fill="#fff" stroke="#C3CDDD" stroke-width="1.800"/></g>', KP({ on: 2, now: ['4@list', '5@list'], wait: '@know' }));
+    s += part(LG.tx(PX + PW / 2, 249, 'empty', 23, MUT, 600, 'middle'), KP({ on: 2, off: '4@list', now: [], wait: '@know' })) + part(LG.tx(PX + 48, 252, '4711', 34, '#1D4FA3', 700), KP({ on: 4, off: '8@not', now: ['4@number', '5@list'], wait: '@list' })) + t.ok(PX + PW - 58, 240, { on: 5, off: '8@not', wait: '@list' }) + part(LG.tx(PX + PW / 2, 249, 'empty', 23, MUT, 600, 'middle'), KP({ on: 8, now: [], wait: '@not' }));
+    // the two requests
+    var ar = function (y, o, c) { return t.ar('M402,' + y + ' H432', [444, y], o, NAVY, { w: 4 }) + t.ar('M754,' + y + ' H786', [798, y], o, c || NAVY, { w: 4 }); };
+    s += req('', { on: 3, now: ['3@request'], wait: '@first' }, 112, 'number 4711', { on: 3, off: '6@key', now: ['3@number'], wait: '@number' }) + req('', { on: 5, now: ['5@request'], wait: '@second' }, 292, 'number 4711', { on: 5, off: '6@key', now: ['5@number'], wait: '@number' }) + ar(170, { on: 3, wait: '@request' }) + ar(350, { on: 5, wait: '@request' });
+    [112, 292].forEach(function (y) { s += part('<rect class="hl" x="' + (RX + 8) + '" y="' + (y + 54) + '" width="' + (RW - 16) + '" height="54" rx="13"/><rect class="own" x="' + (RX + 14) + '" y="' + (y + 60) + '" width="' + (RW - 28) + '" height="42" rx="9" fill="#E3ECFB"/>' + LG.tx(RX + 28, y + 89, 'key 4711', 25, '#1D4FA3', 700), KP({ on: 6, off: '8@not', now: ['6@key'], wait: '@key' })) + part('<rect class="own" x="' + (RX + 14) + '" y="' + (y + 60) + '" width="' + (RW - 28) + '" height="42" rx="9" fill="#FBEEEA" stroke="#C4573F" stroke-width="2" stroke-dasharray="7 6"/>' + LG.tx(RX + 28, y + 89, 'no key', 25, RED, 700), KP({ on: 8, now: [], wait: '@not' })); });
+    // what the service takes
+    var res = function (y, a, b, c, o) { return part(LG.hl(PX + 24, y, PW - 48, 56, 13) + '<g class="own"><rect x="' + (PX + 24) + '" y="' + y + '" width="' + (PW - 48) + '" height="56" rx="11" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1.800"/></g>' + LG.tx(PX + 42, y + 36, a, 23, INK, 600) + LG.tx(PX + PW - 42, y + 36, b, 25, c[2], 700, 'end'), KP(o)); };
+    s += res(312, 'First request', '€48.00', ['#FFFFFF', '#C3CDDD', INK], { on: 4, now: ['4@money'], wait: '@money' }) + res(382, 'Second request', 'no money', ['#E3F2E9', '#3F8F5F', OK], { on: 5, off: '8@not', now: ['5@money'], wait: '@money' }) + res(382, 'Second request', '€48.00', ['#FBEEEA', '#C4573F', RED], { on: 8, now: [], wait: '@not' });
+    // the word, the edge, the fault
+    s += k.duo(96, 524, 532, 'A key for one payment', 'It opens nothing, and it is no secret', { on: 6, now: ['6@opens', '6@secret'], wait: '@called' }, C.BLUE[1]) + k.duo(652, 524, 532, 'A new number at each try', 'The service takes €48.00 two times', { on: 7, now: ['7@new'], wait: '@new' }, '#C4573F');
+    s += k.pill(600, 446, 'The shop sent no key', 'bad', { on: 8, now: ['8@fault'], wait: '@not' });
+    return { s: s, dy: 0 };
+  };
+
+  // step 21: one query, four lines, and what is left after each one
+  S[21] = function () {
     var s = '', X = 96, W = 640, PX = 768, PW = 416, qy = function (i) { return 196 + i * 60; }, K = function (q) { return '<tspan fill="#A6336B" font-weight="700">' + q + '</tspan>'; }, F = function (q) { return '<tspan fill="#1D5BBF">' + q + '</tspan>'; };
     [['Carl', 'Wrote to the shop', '@carl', 0], ['A customer', 'Did not see it?', '@who', 1], ['A customer', 'Did not see it?', '@did', 1]].forEach(function (q, i) { s += k.duoI('person', 96 + i * 370, 280, 348, q[0], q[1], { on: i ? 1 : 0, off: 2, now: ['1' + q[2]], wait: i ? q[2] : 0 }, i ? { s: 'font-weight:600;fill:#8E3A26' } : { c: 'k' }); });
     s += '<g id="g20">' + LG.kibana(X, 100, W, 404, { on: 2, now: ['2@kibana'], wait: 0 }, { free: 1 }) + part(LG.tx(X + W - 20, 131, 'ES|QL', 23, '#fff', 650, 'end'), KP({ on: 2, now: [], wait: '@es' }));
@@ -58,8 +76,8 @@
     return { s: s, dy: 0, go: each(5, function (n, mv) { k.lift('g20', mv, n, 3, [224, 50]); }) };
   };
 
-  // step 21: write, collect, search
-  S[21] = function () {
+  // step 22: write, collect, search
+  S[22] = function () {
     var s = '', Y = 104, H = 416, X = [96, 456, 800], W = [340, 324, 384];
     [['Write', '@shop'], ['Collect', '@collects'], ['Search', '@elasticsearch']].forEach(function (q, i) { s += part(LG.hl(X[i], Y, W[i], H, 22) + '<g class="own"><rect x="' + X[i] + '" y="' + Y + '" width="' + W[i] + '" height="' + H + '" rx="18" fill="#fff" stroke="#B9C9E4" stroke-width="2"/></g>' + LG.tx(X[i] + 22, Y + 44, (i + 1) + '  ' + q[0], 28, '#2457B0', 700), KP({ on: 0, now: [] })); });
     s += LG.hole(112, 180, 308, 110, ['Gone'], { on: 5, off: '5@container#2', now: [], wait: '@container' }) + '<g id="a21">' + LG.app(112, 180, 308, 110, '1.4', { on: 0, now: ['2@shop'] }) + '</g>' + LG.app(112, 180, 308, 110, '1.5', { on: 5, now: ['5@container#2'], wait: '@container#2' });
@@ -71,7 +89,7 @@
       var from = [0, 0, 0, 1, 2, 4][n], K = n === 2 ? [[L(2, '@docker', 0) - 200, 1]] : n === 3 ? [[L(3, '@fluent', 0), 2]] : n === 4 ? [[L(4, '@elasticsearch', 0), 3], [L(4, '@kibana', 0) - 200, 4]] : []; if (!mv) from = [0, 0, 1, 2, 4, 3][n]; if (n === 5) from = 3; LG.wayTo('w21', mv && K.length, from, mv ? K : []); }) };
   };
 
-  S[22] = function () {
+  S[23] = function () {
     var s = '', RX = 540, RW = 644, rack = function (x, y, w, h, name, o) { return part(LG.hl(x, y, w, h, 20) + '<g transform="translate(' + x + ' ' + y + ')">' + k.rack(w, h, '', name) + '</g>', KP(o)); };
     s += part(k.known('elasticsearch', 640, 270, 120) + text(640, 380, 'One store for all logs: always?', { a: 'middle', s: 'font-size:28px;font-weight:650' }), KP({ on: 0, off: 2, now: [] })) + k.pill(640, 432, 'No', 'bad', { on: 1, off: 2, now: ['1@no'], wait: '@no' });
     s += rack(96, 104, 370, 170, 'One server', { on: 2, now: ['2@server'], wait: 0 }) + '<g id="a22">' + LG.app(120, 166, 322, 72, '1.4', { on: 2, now: [], wait: 0 }, { name: 'Few new versions', fs: 22 }) + '</g>' + LG.hole(120, 166, 322, 72, ['The container goes'], { on: 3, now: [], wait: L(3, '@container', 0) + 500 }, { c: 'grey' });
@@ -85,7 +103,7 @@
     return { s: '<g id="g22">' + s + '</g>', dy: 8, go: each(6, function (n, mv) { k.lift('g22', mv, n, 4, n < 2 ? [0, 0] : [0, 150]); if (n < 3) LG.here('a22'); else if (n === 3 && mv) LG.gone('a22', mv, L(3, '@container', 0), [0, -20]); else LG.gone('a22'); }) };
   };
 
-  S[23] = function () {
+  S[24] = function () {
     var s = k.dos([
       ['Give each value a name', 'A program cannot guess it', 2, '@give', '@program'],
       ['Write the order number', 'One search finds the full story', 3, '@write', '@search'],
@@ -96,8 +114,8 @@
     return { s: s + k.duo(652, 120, 532, 'For each log', 'Three things to do, three to avoid', { on: 1, off: 2, wait: '@rules' }, C.BLUE[1]), dy: 0 };
   };
 
-  // step 24: the same evening with the store, the money, and the turn of the viewer
-  S[24] = function () {
+  // step 25: the same evening with the store, the money, and the turn of the viewer
+  S[25] = function () {
     var s = '', DX = 560, W = 624, row = function (y, v, kind, o) { return part(LG.hl(112, y, 380, 50, 12) + '<g class="own"><rect x="112" y="' + y + '" width="380" height="50" rx="10" fill="' + (kind ? '#E3F2E9' : '#F6F8FC') + '" stroke="' + (kind ? '#3F8F5F' : '#C3CDDD') + '" stroke-width="1.800"/></g>' + LG.tx(128, y + 33, 'Train Tickets', 22, INK, 560) + LG.tx(476, y + 33, v, 23, kind ? OK : INK, 700, 'end'), KP(o)); };
     s += '<g id="g24">' + t.who('cu2', 150, 174, .92, { on: 0, now: ['4@carl'] }, {}, 0) + part(LG.tx(222, 160, 'Carl', 26, INK, 650) + LG.tx(222, 194, 'His bank account', 22, MUT), KP({ on: 0, now: [] }));
     s += sheet(96, 238, 412, 222, { on: 0, now: [] }) + row(254, '−€48.00', 0, { on: 0, now: [] }) + row(318, '−€48.00', 0, { on: 0, now: [] }) + row(382, '+€48.00', 1, { on: 4, now: ['4@gets'], wait: '@back' }) + part(k.tick(494, 382), KP({ on: 4, now: [], wait: '@back' }));

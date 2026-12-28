@@ -138,7 +138,9 @@ For the SLO, the burn rate answers the second question. The SRE Workbook of Goog
 | Page | above 6 in 6 hours | 30 minutes | 5% |
 | Ticket | above 1 in 3 days | 6 hours | 10% |
 
-Why 14.4? The team wants to know it when one hour uses 2 percent of the budget. Thirty days have 720 hours, and 2 percent of 720 is 14.4.
+Why 14.4? The team wants to know it when one hour uses 2 percent of the budget. Thirty days have 720 hours, and 2 percent of 720 is 14.4. At this speed, a night of 8 hours takes 16 percent, and after 50 hours the budget is empty. For the ticket, 3 of 30 days at a burn rate of 1 are 10 percent.
+
+In failed payments: this shop has 300 for the month, and 2 percent of them are 6. So more than 6 failed payments in one hour are a page. This is right for an equal stream of 10,000 payments in a day, about 417 in an hour.
 
 The short window makes the alarm stop. After the repair, the last hour is still bad, but the last five minutes are good. The two windows must be above the value, so the phone is silent again some minutes after the repair.
 
@@ -255,11 +257,11 @@ SECTIONS = [
      "q": "When some payments fail, how fast must you act?",
      "next": "Which burn rate wakes a person, and which one waits for the morning?",
      "refs": [doc("SRE Workbook: Alerting on SLOs", WORK + "alerting-on-slos/")]},
-    {"h": "Page, ticket or dashboard", "steps": [16, 20], "still": "18.96", "body": S5, "figure": PLACES, "try": T5,
+    {"h": "Page, ticket or dashboard", "steps": [16, 21], "still": "19.96", "body": S5, "figure": PLACES, "try": T5,
      "q": "Which burn rate wakes a person, and which one waits for the morning?",
      "next": "Does each app need all this?",
      "refs": [doc("SRE Workbook: Alerting on SLOs", WORK + "alerting-on-slos/"), doc("SRE book: Monitoring distributed systems", BOOK + "monitoring-distributed-systems/")]},
-    {"h": "When you need it", "steps": [21, 23], "still": "22.96", "body": S6, "try": T6, "no_figure": "Four cases with one answer each are a table.",
+    {"h": "When you need it", "steps": [22, 24], "still": "23.96", "body": S6, "try": T6, "no_figure": "Four cases with one answer each are a table.",
      "q": "Does each app need all this?",
      "next": "You counted 220 payments by hand. Who counts them day and night, and keeps each number with its time? The lesson [How Prometheus collects numbers](#d50) shows it.",
      "refs": [doc("Prometheus: alerting practices", "https://prometheus.io/docs/practices/alerting/")]},

@@ -25,7 +25,7 @@
 |---|---|---|---|
 | 1 | Thirty-four alarms, one cause |  | 39 s |
 | 2 | One evening in four tools |  | 38 s |
-| 3 | What did no tool know? |  | 39 s |
+| 3 | What did no tool know? |  | 43 s |
 | 4 | Photos on a wall | Detective | 25 s |
 | 5 | The threads show the way | Detective | 25 s |
 | 6 | The rule: go down to the last sick part |  | 33 s |
@@ -48,7 +48,7 @@
 | 23 | Dos and don’ts |  | 38 s |
 | 24 | The phone call again, and your turn |  | 33 s |
 
-Total: about 13:16.
+Total: about 13:21.
 
 ### 1. Thirty-four alarms, one cause
 
@@ -80,11 +80,12 @@ Total: about 13:16.
 
 1. So Emma draws the shop. The web page calls the checkout, and the checkout calls the payments.
 2. The payments save each order in the database. The mail program reads the orders from there.
-3. A database has a fixed number of places for connections. On this evening, no place was free.
-4. So the payments cannot save an order, the checkout waits, and the pages get slow.
-5. The mail program cannot read the orders, so no email goes out.
-6. One fault at the bottom, and four sick parts above it.
-7. But no tool had this map. The web page had twelve alarms, and the database only one.
+3. A database has a fixed number of places for connections, because each open one takes memory.
+4. This one has one hundred places. On this evening, no place was free.
+5. So the payments cannot save an order, the checkout waits, and the pages get slow.
+6. The mail program cannot read the orders, so no email goes out.
+7. One fault at the bottom, and four sick parts above it.
+8. But no tool had this map. The web page had twelve alarms, and the database only one.
 
 ### 4. Photos on a wall
 

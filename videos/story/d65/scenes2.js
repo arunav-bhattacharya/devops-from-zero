@@ -1,10 +1,10 @@
-/* Steps 5 and 6: the fast trainee in the hotel, one time. The corridor has the same place in both steps. */
+/* Steps 6 and 7: the fast trainee in the hotel, one time. The corridor has the same place in both steps. */
 (function () {
   var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, H = k.h65, A = k.ai, o = H.o, mid = H.mid, big = H.big, W = H.WHO, E = 'cubic-bezier(.45,0,.2,1)';
   var said = function (x, y, w, rows, tail, op) { var h = rows.length * 32 + 24; return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (w + 12) + '" height="' + (h + 12) + '" rx="22"/><path class="own" d="M' + (tail - 13) + ',' + (y + h - 2) + ' L' + tail + ',' + (y + h + 20) + ' L' + (tail + 13) + ',' + (y + h - 2) + ' Z" fill="#fff" stroke="#B9C6DE" stroke-width="1.600"/><rect class="own" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="16" fill="#fff" stroke="#B9C6DE" stroke-width="1.600"/><path class="own" d="M' + (tail - 14) + ',' + (y + h - 2) + ' h28" stroke="#fff" stroke-width="4"/>' + rows.map(function (r, i) { return mid(x + w / 2, y + 40 + i * 32, r, 25, 600); }).join(''), KP(op)); };
   H.said = said;
 
-  S[5] = function () {
+  S[6] = function () {
     var s = '', p = H.at(-128, -34), i;
     s += H.hall(o(1, '@hotel', ['1@hotel', '5@hotel'])) + [0, 1, 2, 3, 4].map(function (i) { return H.door(i, 'closed', o(1, '@hotel')); }).join('') + t.tag('The hotel', 1110, 212, o(1, '@hotel', ['1@hotel']));
     // the desk with the trainee
@@ -20,7 +20,7 @@
     return { s: s, dy: 0, go: H.each(5, function (n, mv) { H.come('k5', n, mv, 2, L(2, '@key#2', 0), [-190, 250], 800); H.come('c5', n, mv, 3, L(3, '@window', 0) - 200, [-90, 60], 800); }) };
   };
 
-  S[6] = function () {
+  S[7] = function () {
     var s = '', X = 96, w = 372, i, G = 5, row = function (y, a, op) { return part('<rect class="hl" x="' + (X + 10) + '" y="' + (y - 27) + '" width="' + (w - 20) + '" height="50" rx="10"/>' + text(X + 26, y + 6, a, { s: 'font-size:25px;font-weight:600' }), KP(op)); };
     s += H.hall(o(0, 0, [], G)) + [0, 1, 2, 3, 4].map(function (i) { return H.door(i, 'closed', o(0, 0, [], G)); }).join('');
     s += t.paper(X, 100, w, 218, 'The list', '#8793AC', o(0, 0, ['1@list', '2@list'], G)) + row(186, 'Is the label correct?', o(1, '@label', ['1@label'], G)) + t.ok(X + w - 32, 184, o(1, '@correct', [], G)) + row(236, 'Does the key turn?', o(1, '@key#2', ['1@turn'], G)) + t.ok(X + w - 32, 234, o(1, '@turn+250', [], G));

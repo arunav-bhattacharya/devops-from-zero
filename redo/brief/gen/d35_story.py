@@ -84,9 +84,10 @@ step("The private bucket as code",
       "Usually, two buckets in AWS cannot have the same name. With this number, the name is free.",
       "The second block has the four switches, and each one says true.",
       "Two more blocks: one keeps the old versions of each file, and one encrypts the files.",
+      "To encrypt means: mix the text with a key. Without this key, nobody can read it.",
       "In a new bucket, the four switches are on already. So why does Peter write them?",
       "Because now a plan can check them, and a colleague can see them in a review."],
-     {"2": .6, "4": .8, "5": .4, "7": .6})
+     {"2": .6, "4": .8, "5": .4, "8": .6})
 
 step("What are credentials?",
      "Left the laptop of Peter with the sign of Terraform, right the cloud of AWS with a closed door. At “who” the cloud asks “Who are you?”. At “proof” a card “credentials” between them. At “aws login” one line in the terminal: aws login --profile teashop (no output, it opens the browser); at “short keys” the card gets a small clock. At “No key” the editor with provider \"aws\" { region = \"eu-central-1\" }, green tick: no key in it. The terminal gets clear, folder bucket. typed: aws sts get-caller-identity. Output: { \"UserId\": \"...\", \"Account\": \"123456789012\", \"Arn\": \"arn:aws:iam::123456789012:user/peter\" }. Green mark on the account, then on user/peter.",
@@ -135,7 +136,7 @@ step("What is OIDC?",
       "OIDC is a way with no stored key. The job shows a pass, and the cloud checks it.",
       "GitHub writes a new pass for each job, and signs it. The pass ends soon.",
       "On it stand the repository, and the place that the job works for, here production.",
-      "The cloud checks the signature of GitHub. So it knows that the pass is real."],
+      "The cloud checks the signature with the public key of GitHub. So it knows that the pass is real."],
      {"2": .5, "3": .7, "4": .6, "5": .8})
 
 step("What are a role and its trust policy?",

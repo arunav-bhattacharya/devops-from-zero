@@ -66,6 +66,8 @@ S1 = """These are the words of Terraform for the parts of a module:
 | Root module | The folder where you type `terraform` | `envs/test`, `envs/prod` |
 | Module call | A `module` block | `module "mailer"` |
 
+The word environment has three meanings in this course. In a program, it is the list of its settings. On GitHub, it is a gate before a job. Here, it is a full copy of the system for one purpose.
+
 So each folder of the last lessons was a module too: a root module. Nothing in the file says it. The place where you type `terraform` decides it.
 
 This is the tree at the end, without the folder `done` of the lab. Nobody uses the old `mailer.pl` beside `envs` any more, so you can delete it:
@@ -210,6 +212,7 @@ S5 = """This is the complete test file:
 | `run` | One test. Terraform does them in this order |
 | `variables` | The inputs for this test |
 | `assert` | What must be true, and your message when it is not |
+| `toset([...])` | Makes a set: a group with no order. The provider keeps `env` as a set, so both sides must be one |
 | `command = plan` | Only plans. Without this line, the test does an `apply` |
 | `expect_failures` | The test passes only if this rule says no |
 

@@ -138,7 +138,9 @@ A retry repeats the full request. Is this safe?
 |---|---|---|
 | Read a delivery day (`GET`) | Yes | It changes nothing |
 | Delete one address (`DELETE`) | Yes | The second time, it is gone already |
-| Pay an order (`POST`) | No | The customer can pay two times |
+| Pay an order (`POST`) | Not without a key | The customer can pay two times |
+
+A payment gets safe with a key: one number for each payment, and no secret. The shop sends the same number with each try, so the payment service knows the second one and takes no money. The lesson [All logs in one place](#d55) builds this up.
 
 Envoy does not know the difference. We sent a `POST` that got an error, and Envoy repeated it two times. "Go deeper" shows a route that stops this."""
 

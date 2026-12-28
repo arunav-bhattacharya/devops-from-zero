@@ -193,10 +193,10 @@
    "h": "Find the double payment",
    "steps": [
     16,
-    19
+    20
    ],
    "still": "18.96",
-   "body": "Ask Kibana with KQL. A question has a field, a colon and a value:\n\n| KQL | It finds |\n|---|---|\n| `order: \"4711\"` | All lines of one order |\n| `order: \"4711\" and event: \"payment taken\"` | Only its payments |\n| `amount >= 40` | Payments of 40 euros or more |\n| `not event: \"order saved\"` | All other lines |\n| `version: \"1.4\" or version: \"1.5\"` | The lines of two versions |\n\nThe first question gives the story of the order. These are the five lines of our run, the oldest first:\n\n| Time | Version | Event |\n|---|---|---|\n| 07:36:26.375 | 1.4 | order received |\n| 07:36:26.376 | 1.4 | payment taken |\n| 07:36:30.541 | 1.5 | order open |\n| 07:36:30.543 | 1.5 | payment taken |\n| 07:36:50.549 | 1.5 | order saved |\n\nVersion 1.4 has no line `order saved`. A line that is missing is also an answer, but only when you know which lines a good order has. So write one line for the start and one line for the end of each work.\n\nThe time in the store is world time, UTC. Kibana shows it in the time of your computer, so your hours are different from the hours in the terminal.\n\nLook at these things before you believe an empty page:\n\n- The last seconds. A new line needs some seconds before a search finds it.\n- The time at the top right. It begins with \"Last 15 minutes\".\n- The data view at the left. It must be `tickets-logs-*`.",
+   "body": "Ask Kibana with KQL. A question has a field, a colon and a value:\n\n| KQL | It finds |\n|---|---|\n| `order: \"4711\"` | All lines of one order |\n| `order: \"4711\" and event: \"payment taken\"` | Only its payments |\n| `amount >= 40` | Payments of 40 euros or more |\n| `not event: \"order saved\"` | All other lines |\n| `version: \"1.4\" or version: \"1.5\"` | The lines of two versions |\n\nThe first question gives the story of the order. These are the five lines of our run, the oldest first:\n\n| Time | Version | Event |\n|---|---|---|\n| 07:36:26.375 | 1.4 | order received |\n| 07:36:26.376 | 1.4 | payment taken |\n| 07:36:30.541 | 1.5 | order open |\n| 07:36:30.543 | 1.5 | payment taken |\n| 07:36:50.549 | 1.5 | order saved |\n\nVersion 1.4 has no line `order saved`. A line that is missing is also an answer, but only when you know which lines a good order has. So write one line for the start and one line for the end of each work.\n\nThe repair is a key for each payment. It opens nothing and is no secret: it is the number of the order, and the shop sends it with each try. The payment service keeps a list of these numbers:\n\n| Request | Key | In the list? | What the service takes |\n|---|---|---|---|\n| First, from version 1.4 | 4711 | no | €48.00 |\n| Second, from version 1.5 | 4711 | yes | nothing |\n| Second, with no key | none | it cannot know | €48.00 again |\n\nThe time in the store is world time, UTC. Kibana shows it in the time of your computer, so your hours are different from the hours in the terminal.\n\nLook at these things before you believe an empty page:\n\n- The last seconds. A new line needs some seconds before a search finds it.\n- The time at the top right. It begins with \"Last 15 minutes\".\n- The data view at the left. It must be `tickets-logs-*`.",
    "try": {
     "title": "Play the double payment",
     "minutes": 8,
@@ -228,10 +228,10 @@
   {
    "h": "Who else paid two times?",
    "steps": [
-    20,
-    21
+    21,
+    22
    ],
-   "still": "20.96",
+   "still": "21.96",
    "body": "KQL finds lines. When you want to count or group them, use ES|QL. In Discover, the button \"Query in ES|QL\" opens it:\n\n```text\nFROM tickets-logs-*\n| WHERE event == \"payment taken\"\n| STATS payments = COUNT(*) BY order\n| WHERE payments > 1\n| SORT order\n```\n\nThe time at the top also counts here: with \"Last 15 minutes\", Kibana counts only these minutes. Set it to \"Today\" for the full day.\n\nEach line takes the rows of the line before it, as a pipe in the shell does. The sign `==` compares the full value, so it uses the keyword.\n\nThe same question also works with curl. The file `double-payments.json` has it in one line:\n\n```text\n$ curl -H 'Content-Type: application/json' \\\n    'localhost:9200/_query?format=txt' -d @double-payments.json\n   payments    |     order\n---------------+---------------\n2              |4711\n2              |4712\n2              |4713\n```\n\nNow you know which orders to look at. But be careful with the money. Two lines in a log are a strong sign, and the list of the payment service is the proof. In the lab, this list is a file:\n\n```text\n$ docker compose exec app cat /data/payments.txt\norder 4710: 48.00 euros\norder 4711: 48.00 euros\norder 4712: 31.50 euros\norder 4713: 96.00 euros\norder 4711: 48.00 euros\norder 4712: 31.50 euros\norder 4713: 96.00 euros\n```",
    "try": {
     "title": "Find all orders with two payments",
@@ -262,10 +262,10 @@
   {
    "h": "When you need it",
    "steps": [
-    22,
-    24
+    23,
+    25
    ],
-   "still": "23.96",
+   "still": "24.96",
    "body": "Take the smallest thing that keeps your lines when a container goes:\n\n| Your case | Use |\n|---|---|\n| One server, few new versions | The driver `journald`: the journal of the server keeps the lines |\n| Many containers, and you know the service and the time | Loki, as in [Logs beside the graphs with Loki](#d54) |\n| Many containers, and you search for words and numbers in all lines | Elasticsearch, or its relative OpenSearch |\n| No team that can run a store | The log service of your cloud |\n\nA store does not catch each line. Until a line is on the disk of Elasticsearch, it is only in the memory of a program. We stopped one part at a time and bought one ticket. Each order writes three lines:\n\n| What stopped | Lines in the store |\n|---|---|\n| Elasticsearch, and it came back | 3, but some came a minute later |\n| Fluent Bit, and it came back after 8 seconds | 3 |\n| The same, without `fluentd-request-ack` | 2: the first line was lost |\n| Fluent Bit, and then we removed the shop | 0 |\n| Elasticsearch, and then Fluent Bit started again | 0 |\n\nSo the way of the logs also needs a check. Ask the store each day for a line that must be there. And keep the money in a database: a log helps you to find a fault, but it is not your list of payments.",
    "figure": {
     "title": "A line is safe only on the disk of the store",
@@ -472,16 +472,16 @@
  ],
  "terms": [
   {
+   "term": "Key for a payment",
+   "plain": "A number for one payment, and no secret. The payment service remembers it, so a second request with the same key takes no money."
+  },
+  {
    "term": "Container log",
    "plain": "The lines that the program in a container writes. Docker keeps them until the container is deleted."
   },
   {
    "term": "Structured log",
    "plain": "A log where each line has names and values, usually as JSON."
-  },
-  {
-   "term": "Fluent Bit",
-   "plain": "A small collector. It takes log lines, makes fields and sends them to a store."
   },
   {
    "term": "Elasticsearch",

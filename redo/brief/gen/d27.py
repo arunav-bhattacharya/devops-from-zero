@@ -157,7 +157,9 @@ Some secrets are necessary, for example the key of another company. Store them w
 
 The line `persist-credentials: false` at the checkout is a small lock too. Without it, checkout keeps the key of the job on the disk for later steps."""
 
-S4 = f"""Make the environment and its rule before you push the first tag. If a workflow names an environment that does not exist, GitHub makes it with no rule, and the job runs at once. This was the result in the practice runner with no rule:
+S4 = f"""An environment is a gate in front of a job. It is not the list of settings that a program reads. That list has the same name, environment.
+
+Make the environment and its rule before you push the first tag. If a workflow names an environment that does not exist, GitHub makes it with no rule, and the job runs at once. This was the result in the practice runner with no rule:
 
 ```text
 image
@@ -240,7 +242,7 @@ This job builds for one kind of processor. The lesson [An image that is ready fo
 
 S6 = f"""Three things stay after the first release: a cloud key, new versions, and changes from strangers.
 
-Begin with the key for a cloud. With OIDC, the job shows a signed paper, and the cloud gives a key back. For Amazon, it is one action and one more right:
+Begin with the key for a cloud. With OIDC, OpenID Connect, the job shows a signed paper, and the cloud gives a key back. GitHub signs the paper with its private key. The cloud gets the public key of GitHub from the internet and checks the signature. So no secret goes from one side to the other. For Amazon, it is one action and one more right:
 
 ```yaml .github/workflows/deploy.yml:3,6
     permissions:

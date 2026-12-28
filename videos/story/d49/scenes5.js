@@ -1,10 +1,10 @@
-/* Steps 20 to 23: the full way in one picture, when a simpler thing is enough, dos and don'ts, and Thursday night again. */
+/* Steps 21 to 24: the full way in one picture, when a simpler thing is enough, dos and don'ts, and Thursday night again. */
 (function () {
   var k = KIT, S = k.S, t = k.work, W = k.watch, part = k.part, label = k.label, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, C = k.COL, D = k.tokd, each = k.each, CL = '#C07F6E', OKC = '#7FA487', M = { a: 'middle' }, RED = 'font-weight:650;fill:#8E3A26', GRN = 'font-weight:650;fill:#2F7D55';
   var big = function (x, y, q, z, c, a) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (a || 'middle') + '" style="font-size:' + z + 'px;font-weight:700;fill:' + (c || '#1F2A44') + '">' + q + '</text>'; }, sheet = function (x, y, w, h, r) { return '<rect class="hl" x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (w + 14) + '" height="' + (h + 14) + '" rx="' + ((r || 14) + 6) + '"/><rect class="sheet" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (r || 14) + '"/>'; };
 
-  // step 20: all parts, from the left to the right
-  S[20] = function () {
+  // step 21: all parts, from the left to the right
+  S[21] = function () {
     var s = '', Y = 112, H = 238, XX = [96, 298, 500, 702, 904], WW = [170, 170, 170, 170, 280], mid = function (i) { return XX[i] + WW[i] / 2; }, cap = function (i, a, b) { return text(mid(i), Y + H - 44, a, { a: 'middle', s: B.s }) + text(mid(i), Y + H - 16, b, { a: 'middle', c: 'k', s: 'font-size:20px' }); }, OY = 452, OH = 180;
     var box = function (i, a, b, inner, now, on, w8) { return part(sheet(XX[i], Y, WW[i], H) + inner + cap(i, a, b), KP({ on: on, now: now, wait: w8 })); }, ar = function (i, on, w8) { return t.ar('M' + (XX[i] + WW[i] + 3) + ',222 H' + (XX[i + 1] - 13), [XX[i + 1] - 3, 222], { on: on, now: [], wait: w8 }, NAVY); };
     // the places of the full way, pale, until each part comes
@@ -25,8 +25,8 @@
     return { s: s, dy: 0, go: each(6, function (n, mv) { if (mv && n === 4) { var u = L(4, '@shows', 0); W.level('t20', mv, 1, [[u, .45, 1300]]); W.turn('m20', mv, 0, [[u, 14, 1000]]); } else { W.level('t20', false, n < 4 ? 1 : .45); W.turn('m20', false, n < 4 ? 0 : 14); } }) };
   };
 
-  // step 21: a small shop needs one check from outside
-  S[21] = function () {
+  // step 22: a small shop needs one check from outside
+  S[22] = function () {
     var s = '', X = 96, W1 = 664, RX = 800, RW = 384, i;
     s += part(sheet(X, 112, W1, 526) + k.known('bookshop', X + 46, 152, 50) + text(X + 84, 160, 'A small shop', B), KP({ on: 1, now: [], wait: 0 })) + part(text(X + W1 - 28, 160, '10 orders a day', { a: 'end' }), KP({ on: 2, now: [], wait: '@ten' }));
     for (i = 0; i < 10; i++) s += part('<rect class="own" x="' + (X + 28 + i * 40) + '" y="198" width="32" height="32" rx="7" fill="' + (i === 6 ? '#B4553F' : '#6FAF8B') + '"/>', KP({ on: 2, now: [], wait: L(2, i === 6 ? '@failure' : '@orders', 0) + (i === 6 ? 0 : i * 60) }));
@@ -43,14 +43,14 @@
     return { s: s, dy: 0 };
   };
 
-  // step 22: dos and don'ts
-  S[22] = function () {
+  // step 23: dos and don'ts
+  S[23] = function () {
     return { s: k.dos([['Alarms for symptoms', 'One symptom finds many causes', 1, '@alarms', '@finds'], ['A note and a second person', 'When the first one sleeps', 2, '@note', '@sleeps'], ['Look at the alarms each week', 'Ask what a person did', 3, '@look', '@ask']],
       [['Wake a person for a cause', 'No customer feels it', 4, '@wake', '@customer'], ['Promise 100 percent', 'Each small fault breaks it', 5, '@promise', '@breaks'], ['An alarm that nobody answers', 'It hides the one that counts', 6, '@keep', '@hides']]), dy: 0 };
   };
 
-  // step 23: one alarm, fifteen minutes, and the turn of the viewer
-  S[23] = function () {
+  // step 24: one alarm, fifteen minutes, and the turn of the viewer
+  S[24] = function () {
     var s = '', X = 96, PW = 262, RX = 400, BX = 560, sc = 1.72, H = 34;
     s += W.phone(X, 100, PW, { on: 0, now: ['2@phone', '3@it'] }, { app: 'Bookshop alarms', clocks: [['02:10', { on: 0, off: '2@rings' }], ['02:12', { on: 2, off: '4@twenty', wait: '@rings' }], ['02:25', { on: 4, wait: '@twenty' }]] });
     s += part(big(X + PW / 2, 320, '02:10', 62) + text(X + PW / 2, 364, 'No alarm yet', M), KP({ on: 0, off: '2@rings', now: [] }));

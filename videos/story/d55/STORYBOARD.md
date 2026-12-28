@@ -37,19 +37,20 @@
 | 11 | What is a document? |  | 28 s |
 | 12 | Max starts all parts |  | 28 s |
 | 13 | The first ticket comes in |  | 25 s |
-| 14 | Why does a search find nothing? |  | 39 s |
+| 14 | Why does a search find nothing? |  | 40 s |
 | 15 | Text and keyword |  | 39 s |
 | 16 | The evening of Carl again |  | 35 s |
 | 17 | One log has half of the story |  | 25 s |
 | 18 | What is Kibana? |  | 36 s |
-| 19 | The line that is missing |  | 34 s |
-| 20 | Who else paid two times? |  | 30 s |
-| 21 | The full way of a line |  | 22 s |
-| 22 | When do you need this? |  | 33 s |
-| 23 | Dos and don’ts |  | 36 s |
-| 24 | Carl again, and your turn |  | 39 s |
+| 19 | The line that is missing |  | 23 s |
+| 20 | How does the same payment go through only one time? |  | 47 s |
+| 21 | Who else paid two times? |  | 30 s |
+| 22 | The full way of a line |  | 22 s |
+| 23 | When do you need this? |  | 33 s |
+| 24 | Dos and don’ts |  | 36 s |
+| 25 | Carl again, and your turn |  | 39 s |
 
-Total: about 12:39.
+Total: about 13:17.
 
 ### 1. Two payments and no log
 
@@ -194,7 +195,7 @@ Total: about 12:39.
 1. One order is in the store, and it is paid. Max searches for the word payments. The answer is zero.
 2. But the line says: payment for this order is done. Why does the store not find it?
 3. Max asks how Elasticsearch cuts this text. It makes six words, in small letters.
-4. Such a word is a token. The list of words has only tokens.
+4. Such a word is called a token. Here, a token is no secret, only a word in the list.
 5. It has payment, but no payments with an s. And a search compares full tokens.
 6. He searches for payment, and there it is: one line.
 7. So zero does not always mean that nothing happened. Maybe you asked for the wrong word.
@@ -245,16 +246,27 @@ Total: about 12:39.
 
 ### 19. The line that is missing
 
-**Picture:** The search field gets shorter: order: "4711". Five rows, the oldest first: 1.4 order received, 1.4 payment taken, 1.5 order open, 1.5 payment taken, 1.5 order saved. Between row 2 and 3 an empty red place comes at “missing”: “1.4 order saved: no line”. Then at the right the payment service as a counter: two requests come, both without a key, both get “yes”. At “key” the same with a key “4711”: the second one gets “known”, green.
+**Picture:** The search field gets shorter: order: "4711". Five rows, the oldest first: 1.4 order received, 1.4 payment taken, 1.5 order open, 1.5 payment taken, 1.5 order saved. Between row 2 and 3 an empty red place comes at “missing”: “1.4 order saved: no line”. Then at the right the payment service as a counter: two requests come, both without a number, both get “yes”.
 
 1. Now he takes the second part of the question away, and sees all five lines of this order.
 2. Version one point four took the payment. After it, one line is missing: order saved.
 3. Version one point five found the order open, and paid again. This is the reason.
-4. A payment service can refuse the second one, but only when both requests have the same key.
-5. The shop did not send such a key. This is the fault to repair.
-6. The log does not repair the fault. But without the log, nobody finds it.
+4. The log does not repair the fault. But without the log, nobody finds it.
 
-### 20. Who else paid two times?
+### 20. How does the same payment go through only one time?
+
+**Picture:** Left the shop in its two versions, right the payment service with an empty list. A request flies from version 1.4 to the service: €48.00 and “number 4711”; the money is taken, and 4711 goes into the list. The same request flies from version 1.5; the service finds 4711 in its list, and takes nothing, green. At “key” the word “number” on both requests turns into “key”. At “new number” a small red strip: with a new number at each try, €48 and €48. At “did not send” the red words: the shop sent no key.
+
+1. How can the shop repair this? Version one point five does not know what the old one did.
+2. But the payment service was there both times. It can know it, if each request brings a number.
+3. The first request says: forty-eight euros, and the number forty-seven eleven for this payment.
+4. The service takes the money, and writes the number into a list.
+5. The second request brings the same number. It is in the list, so the service takes no money.
+6. Such a number is called a key. Be careful: this key opens nothing, and it is no secret.
+7. It must be the same at each try. With a new number each time, the service takes money again.
+8. The shop did not send such a key. This is the fault to repair.
+
+### 21. Who else paid two times?
 
 **Picture:** Kibana again, now with one query in four lines: FROM tickets-logs-* | WHERE event == "payment taken" | STATS payments = COUNT(*) BY order | WHERE payments > 1. Each line lights up at its word, and beside it the data get smaller: all lines, the payments, a table with one row for each order (4710 1, 4711 2, 4712 2, 4713 2, 4714 1), then only the three rows with 2. The three rows stay, red, with 4712 and 4713 marked at “two more”.
 
@@ -264,7 +276,7 @@ Total: about 12:39.
 4. The answer has three orders: the one of Carl, and two more.
 5. On a real evening, these two customers get their money back before they write a letter.
 
-### 21. The full way of a line
+### 22. The full way of a line
 
 **Picture:** One drawing from the left to the right, three fields with a title: write, collect, search. In “write”: the ticket app and Docker. In “collect”: Fluent Bit with input, filter, output. In “search”: Elasticsearch, its index for each day, Kibana. The line of order 4711 goes the full way as a card. At “container” the app goes away and a new one comes; nothing else changes.
 
@@ -274,7 +286,7 @@ Total: about 12:39.
 4. Elasticsearch keeps it in the index of the day, and Kibana shows it to Max.
 5. A container comes, and a container goes. The line stays.
 
-### 22. When do you need this?
+### 23. When do you need this?
 
 **Picture:** Two cases from top to bottom, each with its answer at the right. First: one rack, one container, “few new versions” and beside it a journal of the server with the line “logging driver: journald”, green. Then “the disk has a limit” small. Second: many racks with many containers, and one store beside them, green. At “memory” two bars: Elasticsearch about 1 GB, Kibana about 1 GB (measured in this lab). At the end a small shelf with labels: “Loki”.
 
@@ -285,7 +297,7 @@ Total: about 12:39.
 5. It has a price. In this small test, Elasticsearch and Kibana need about two gigabytes of memory.
 6. Loki is a smaller store. It sorts the lines by labels, and it makes no list of all words.
 
-### 23. Dos and don’ts
+### 24. Dos and don’ts
 
 **Picture:** Two columns: three things to do (green ticks), three things not to do (red crosses), each with its reason, each at its sentence.
 
@@ -297,7 +309,7 @@ Total: about 12:39.
 6. Do not trust a zero, because the word in the store can be a different one.
 7. Do not open the store to the internet with no password. All can then read and delete it.
 
-### 24. Carl again, and your turn
+### 25. Carl again, and your turn
 
 **Picture:** Carl in his armchair. His account shows a third row at “back”: “Train Tickets  +€48.00”, green. Then the diary of the opening, small and complete, with the two marked lines and green edges. Below it two steps for the viewer: “1. Find the time of your last new version” and “2. Ask for one line from before it”.
 

@@ -40,10 +40,10 @@
    "h": "Three servers, one forgotten step",
    "steps": [
     1,
-    4
+    5
    ],
    "still": "2.96",
-   "body": "A group of servers must be equal, and nobody sees when one of them is not. Test each server, not only the address that the customers use.\n\nThe practice place has three servers, a load balancer and a bank. All of them are containers on your computer. The script `pay.sh` buys labels one after the other:\n\n```text\n$ ./pay.sh 9\n1  Label paid      (web1)\n2  Label paid      (web2)\n3  Payment failed  (web3)\n4  Label paid      (web1)\n5  Label paid      (web2)\n6  Payment failed  (web3)\n7  Label paid      (web1)\n8  Label paid      (web2)\n9  Payment failed  (web3)\n```\n\nThe load balancer gives the payments to the servers in turn, so the fault comes at each third payment. With many customers at the same time, the order is not so clean. Then about one third of the payments fail.\n\nThe reason stands in the log of `web3`, and only there:\n\n```text\n$ ssh -F ssh_config web3 sudo journalctl -u payments -n 1 -o cat\npayment failed: [SSL: CERTIFICATE_VERIFY_FAILED]\n  certificate verify failed:\n  unable to get local issuer certificate (_ssl.c:1001)\n```\n\nThe log has this as one long line.\n\nThe service does not trust the bank, because it does not have the file `bank-ca.crt`. This file is the certificate of the authority that signed the certificate of the bank. It is not a secret.\n\nThese are the twelve small jobs of Monday:\n\n| Job | web1 | web2 | web3 |\n|---|---|---|---|\n| Install the package `python3-urllib3` | done | done | done |\n| Write `payments.conf` | done | done | done |\n| Copy `bank-ca.crt` | done | done | forgotten |\n| Start the service again | done | done | done |\n\nThe start page needs no bank, so it is good on all three servers. A better check buys a test label on each server.",
+   "body": "A group of servers must be equal, and nobody sees when one of them is not. Test each server, not only the address that the customers use.\n\nThe practice place has three servers, a load balancer and a bank. All of them are containers on your computer. The script `pay.sh` buys labels one after the other:\n\n```text\n$ ./pay.sh 9\n1  Label paid      (web1)\n2  Label paid      (web2)\n3  Payment failed  (web3)\n4  Label paid      (web1)\n5  Label paid      (web2)\n6  Payment failed  (web3)\n7  Label paid      (web1)\n8  Label paid      (web2)\n9  Payment failed  (web3)\n```\n\nThe load balancer gives the payments to the servers in turn, so the fault comes at each third payment. With many customers at the same time, the order is not so clean. Then about one third of the payments fail.\n\nThe reason stands in the log of `web3`, and only there:\n\n```text\n$ ssh -F ssh_config web3 sudo journalctl -u payments -n 1 -o cat\npayment failed: [SSL: CERTIFICATE_VERIFY_FAILED]\n  certificate verify failed:\n  unable to get local issuer certificate (_ssl.c:1001)\n```\n\nThe log has this as one long line.\n\nThe service does not trust the bank, because it does not have the file `bank-ca.crt`. Two things have the name certificate here:\n\n| | The card of the bank | The file `bank-ca.crt` |\n|---|---|---|\n| Where it is | At the bank, which shows it at each payment | On each of your servers |\n| What it says | This is `pay.bank.example` | This is the public key of the office that signs the cards |\n| Who makes it | The office of the bank | The same office |\n\nFor a shop on the web, your browser has the files of the large offices already. This bank has its own office, so you must copy its file to each server. The file is not a secret: with it, you can check a signature, but you cannot make one.\n\nThese are the twelve small jobs of Monday:\n\n| Job | web1 | web2 | web3 |\n|---|---|---|---|\n| Install the package `python3-urllib3` | done | done | done |\n| Write `payments.conf` | done | done | done |\n| Copy `bank-ca.crt` | done | done | forgotten |\n| Start the service again | done | done | done |\n\nThe start page needs no bank, so it is good on all three servers. A better check buys a test label on each server.",
    "try": {
     "title": "Find the server with the fault",
     "minutes": 6,
@@ -73,10 +73,10 @@
   {
    "h": "Your list of servers",
    "steps": [
-    5,
-    7
+    6,
+    8
    ],
-   "still": "6.96",
+   "still": "7.96",
    "body": "Install Ansible on one computer, the control node, and write your servers into an inventory.\n\n```bash\n$ uv tool install ansible-core\n```\n\n`ansible-core` is the small package: the commands and the normal modules. The package `ansible` has the same commands and many more modules. The control node can be macOS or Linux. On Windows, Ansible needs WSL.\n\nThe inventory has one group:\n\n```ini inventory.ini:1\n[web]\nweb1\nweb2\nweb3\n```\n\nThe names are the names that SSH knows. In the practice place, the file `ssh_config` says that `web1` is port 2201 on your own computer. For real servers, you can also write the address into the inventory: `web1 ansible_host=192.0.2.11`.\n\nThe third file has the settings for this folder. Ansible reads `ansible.cfg` when you start it from here. In a folder without this file, name the inventory in each command: `-i inventory.ini`.\n\n```ini ansible.cfg:2\n[defaults]\ninventory = inventory.ini\ninterpreter_python = /usr/bin/python3\n\n[ssh_connection]\nssh_args = -F ssh_config -o ControlMaster=auto -o ControlPersist=60s\n```\n\nThe module `ping` is not the ping of the network. It does a login with SSH and starts Python on the server. So `pong` proves the two things that Ansible needs.\n\n| Answer | Meaning | Look at |\n|---|---|---|\n| `SUCCESS`, `pong` | SSH and Python work | |\n| `UNREACHABLE!` | The login does not work | The address, the port, the key, the user |\n| `FAILED!` | The login works, but the task does not | The text after `msg` |\n\nAnsible can write a warning about the key type DSA when it starts. It comes from one of its packages. You do not use this key type, so ignore it.",
    "try": {
     "title": "Say hello to three servers",
@@ -113,10 +113,10 @@
   {
    "h": "One question to all",
    "steps": [
-    8,
-    8
+    9,
+    9
    ],
-   "still": "8.96",
+   "still": "9.96",
    "body": "Use an ad-hoc command for a question. It has the group, a module and the values of the module:\n\n```bash\n$ ansible web -m ansible.builtin.command -a 'ls /etc/parcelpost/bank-ca.crt'\n```\n\n`command` is the normal module, so you can leave `-m` out. This is the answer of the three servers. At the start, Ansible also writes some lines with the word ERROR. We left them out here, and we broke one long line:\n\n```text\n$ ansible web -a 'ls /etc/parcelpost/bank-ca.crt'\nweb3 | FAILED | rc=2 >>\nls: cannot access '/etc/parcelpost/bank-ca.crt':\n  No such file or directory\nweb1 | CHANGED | rc=0 >>\n/etc/parcelpost/bank-ca.crt\nweb2 | CHANGED | rc=0 >>\n/etc/parcelpost/bank-ca.crt\n```\n\nTwo details surprise people:\n\n- `rc` is the exit code of the command. `ls` gives 2 for a file that is not there.\n- `CHANGED` is not true here. `ls` changes nothing, but Ansible cannot know what a Linux command does. So the module `command` always says `CHANGED`.\n\nThese are the options that you need most:\n\n| Option | Meaning | Example |\n|---|---|---|\n| `-m` | The module | `-m ansible.builtin.ping` |\n| `-a` | The values of the module, or the Linux command | `-a 'ls /etc/parcelpost'` |\n| `-b` | Become: do it as `root` | `-b -a 'journalctl -u payments -n 1'` |\n| `-i` | A different inventory | `-i test.ini` |\n\nA file can be there and be wrong. So compare the content too: `sha256sum` gives a short number for the content of a file. Equal files have equal numbers.",
    "try": {
     "title": "Ask three questions",
@@ -147,11 +147,11 @@
   {
    "h": "States, not steps",
    "steps": [
-    9,
-    10
+    10,
+    11
    ],
-   "still": "10.96",
-   "body": "Choose a module that knows a state. Then the second run does no harm.\n\nWe did the same small job two times on `web1`, first as a step and then as a state:\n\n| Module | Run 1 | Run 2 | Lines |\n|---|---|---|---|\n| `shell`, a step | changed | changed | 2 |\n| `lineinfile`, a state | changed | not changed | 1 |\n\nThe word for the second row is `idempotent`: two runs have the same result as one run.\n\nMost modules of Ansible work like this. Each one has its own way to say the state. The full names begin with `ansible.builtin.`, for example `ansible.builtin.copy`:\n\n| Module | It looks after | The state |\n|---|---|---|\n| `copy` | A file with a content | `src` or `content`, `dest`, `mode` |\n| `file` | A file, a folder, or the rights | `state: directory`, `state: absent` |\n| `apt` | A package on Ubuntu and Debian | `state: present`, `state: absent` |\n| `service` | A service | `state: started`, `enabled: true` |\n\nTwo values of `service` look like states, but they are steps: `restarted` and `reloaded` do their work in each run. So they belong in a handler.\n\nThe modules `command` and `shell` also do their work in each run. Use them only when no other module does the job.\n\n`ansible-doc ansible.builtin.copy` shows the help page of a module in the terminal, with examples at the end.",
+   "still": "11.96",
+   "body": "Choose a module that knows a state. In Ansible, a module is a small program for one job. The module of Terraform, a folder with files, only has the same name. Then the second run does no harm.\n\nWe did the same small job two times on `web1`, first as a step and then as a state:\n\n| Module | Run 1 | Run 2 | Lines |\n|---|---|---|---|\n| `shell`, a step | changed | changed | 2 |\n| `lineinfile`, a state | changed | not changed | 1 |\n\nThe word for the second row is `idempotent`: two runs have the same result as one run.\n\nMost modules of Ansible work like this. Each one has its own way to say the state. The full names begin with `ansible.builtin.`, for example `ansible.builtin.copy`:\n\n| Module | It looks after | The state |\n|---|---|---|\n| `copy` | A file with a content | `src` or `content`, `dest`, `mode` |\n| `file` | A file, a folder, or the rights | `state: directory`, `state: absent` |\n| `apt` | A package on Ubuntu and Debian | `state: present`, `state: absent` |\n| `service` | A service | `state: started`, `enabled: true` |\n\nTwo values of `service` look like states, but they are steps: `restarted` and `reloaded` do their work in each run. So they belong in a handler.\n\nThe modules `command` and `shell` also do their work in each run. Use them only when no other module does the job.\n\n`ansible-doc ansible.builtin.copy` shows the help page of a module in the terminal, with examples at the end.",
    "try": {
     "title": "Do a step and a state two times",
     "minutes": 5,
@@ -182,10 +182,10 @@
   {
    "h": "The first playbook",
    "steps": [
-    11,
-    14
+    12,
+    15
    ],
-   "still": "12.96",
+   "still": "13.96",
    "body": "Write one task for each state, and give it a name that says the state. This is the complete playbook of Grace:\n\n```yaml payments.yml:18\n- name: Payment servers\n  hosts: web\n  become: true\n  tasks:\n    - name: The package is installed\n      ansible.builtin.apt:\n        name: python3-urllib3\n        state: present\n\n    - name: The setting is correct\n      ansible.builtin.copy:\n        src: payments.conf\n        dest: /etc/parcelpost/payments.conf\n        mode: \"0644\"\n      notify: Restart payments\n\n    - name: The certificate of the bank is there\n      ansible.builtin.copy:\n        src: bank-ca.crt\n        dest: /etc/parcelpost/bank-ca.crt\n        mode: \"0644\"\n      notify: Restart payments\n\n    - name: The service runs\n      ansible.builtin.service:\n        name: payments\n        state: started\n        enabled: true\n\n  handlers:\n    - name: Restart payments\n      ansible.builtin.service:\n        name: payments\n        state: restarted\n```\n\nRead it from the top:\n\n- `hosts: web` is the group of the inventory.\n- `become: true` does each task as `root`. Without it, the copy fails with `Destination /etc/parcelpost not writable`.\n- `src: bank-ca.crt` has no folder. Ansible looks in the folder `files` beside the playbook.\n- `mode: \"0644\"` stands in quotes, so that YAML does not change the number.\n- `enabled: true` starts the service also when the server starts.\n\nTwo tasks have the same line `notify`. If both of them change something, the handler still runs only one time, after the last task.\n\nThis has a trap. **When a later task fails, the handler does not run on this server.**\n\nIn the next run, the file is already there, so the task says `ok` and calls nobody. The recap looks perfect, but the service does not know the new file.\n\nFor this case, start the run that repairs the fault, and then restart the service by hand with one ad-hoc command. The option `--force-handlers` prevents the trap: then the handlers run also after a failure.",
    "figure": {
     "title": "A task that fails can take the restart away",
@@ -228,10 +228,10 @@
   {
    "h": "Run it again",
    "steps": [
-    15,
-    19
+    16,
+    20
    ],
-   "still": "16.96",
+   "still": "17.96",
    "body": "Look at the plan first, then start the run, then start it again. The third step is the proof that your playbook has only states.\n\nThe two options are different, and they work well together:\n\n| Command | Changes the servers | Shows |\n|---|---|---|\n| `--check` | no | which tasks want to change something |\n| `--diff` | yes | the lines that are different |\n| `--check --diff` | no | the two together |\n\nThis is the recap of the first run and of the second run. We made the lines shorter:\n\n```text\n$ ansible-playbook payments.yml\nweb1  : ok=5  changed=0  unreachable=0  failed=0\nweb2  : ok=5  changed=0  unreachable=0  failed=0\nweb3  : ok=6  changed=2  unreachable=0  failed=0\n$ ansible-playbook payments.yml\nweb1  : ok=5  changed=0  unreachable=0  failed=0\nweb2  : ok=5  changed=0  unreachable=0  failed=0\nweb3  : ok=5  changed=0  unreachable=0  failed=0\n```\n\nWhy does it say 5, when the playbook has four tasks? Ansible has one task more at the start, `Gathering Facts`. And `web3` has 6 in the first run, because the handler counts too. `changed=2` is the certificate and the restart.\n\nThe plan is not perfect. A task with `command` or `shell` does nothing in check mode, so the plan does not know its result.\n\nThe exit code can surprise you in a pipeline. On the practice servers, `--check` ended with 0, also when `web3` had two changes to make. So a night job must read the recap, or it stays green while the servers are different.\n\n| Exit code | Meaning in our runs |\n|---|---|\n| 0 | No task failed. It does not say if something changed |\n| 2 | A task failed on one server or more |\n| 4 | Ansible did not reach a server |\n\nTo see drift, change one line by hand and run the playbook with `--diff`. Ansible finds it only if a task names this file. A new file that no task names stays invisible.",
    "try": {
     "title": "Repair, repeat, and find a change by hand",
@@ -263,10 +263,10 @@
   {
    "h": "When, dos and don’ts",
    "steps": [
-    20,
-    22
+    21,
+    23
    ],
-   "still": "21.96",
+   "still": "22.96",
    "body": "Use Ansible for servers that stay for months or years. If you replace a server at each change, build a new one.\n\n| Your case | Use |\n|---|---|\n| Some servers that must stay equal | A playbook |\n| No server yet | Terraform makes it. Ansible can set up what is in it |\n| The app runs in a container | The image has the files. Ansible looks after the computer below it |\n| One server, new in minutes | A start script |\n| One question today | An ad-hoc command |\n\nThe lesson [Your first Terraform](#d31) shows how a server comes from a file. Terraform keeps a state file, so it can remove what you delete from the code. Ansible has no such file. This is why a deleted task removes nothing.\n\nTo remove a thing, write the state `absent`, and keep the task until each server had one run:\n\n```yaml payments.yml:4\n- name: The old certificate is gone\n  ansible.builtin.file:\n    path: /etc/parcelpost/old-bank-ca.crt\n    state: absent\n```\n\nBefore a playbook goes to real servers:\n\n1. Run `ansible-playbook payments.yml --syntax-check`.\n2. Run it with `--check --diff`, and read each line that changes.\n3. Run it on one server with `--limit web1`, and test this server.\n4. Run it on all servers, and run it again. The second recap must show `changed=0`.",
    "try": {
     "title": "Remove the old certificate",
@@ -932,7 +932,7 @@
       }
      },
      {
-      "say": "Grace logs in to each server and copies the certificate by hand.",
+      "say": "Grace copies the certificate by hand. With this file, a server can check the bank.",
       "mark": [
        "grace"
       ],

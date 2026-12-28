@@ -43,7 +43,15 @@ payment failed: [SSL: CERTIFICATE_VERIFY_FAILED]
 
 The log has this as one long line.
 
-The service does not trust the bank, because it does not have the file `bank-ca.crt`. This file is the certificate of the authority that signed the certificate of the bank. It is not a secret.
+The service does not trust the bank, because it does not have the file `bank-ca.crt`. Two things have the name certificate here:
+
+| | The card of the bank | The file `bank-ca.crt` |
+|---|---|---|
+| Where it is | At the bank, which shows it at each payment | On each of your servers |
+| What it says | This is `pay.bank.example` | This is the public key of the office that signs the cards |
+| Who makes it | The office of the bank | The same office |
+
+For a shop on the web, your browser has the files of the large offices already. This bank has its own office, so you must copy its file to each server. The file is not a secret: with it, you can check a signature, but you cannot make one.
 
 These are the twelve small jobs of Monday:
 
@@ -123,7 +131,7 @@ These are the options that you need most:
 
 A file can be there and be wrong. So compare the content too: `sha256sum` gives a short number for the content of a file. Equal files have equal numbers."""
 
-S3 = """Choose a module that knows a state. Then the second run does no harm.
+S3 = """Choose a module that knows a state. In Ansible, a module is a small program for one job. The module of Terraform, a folder with files, only has the same name. Then the second run does no harm.
 
 We did the same small job two times on `web1`, first as a step and then as a state:
 
@@ -290,33 +298,33 @@ T6 = step("Remove the old certificate", 5,
 
 FILM = "The film and the lesson diagram show this picture already. The part adds the files, a table and exceptions."
 SECTIONS = [
-    {"h": "Three servers, one forgotten step", "steps": [1, 4], "still": "2.96", "body": S0, "try": T0, "no_figure": "Three servers with the same four jobs are a table.",
+    {"h": "Three servers, one forgotten step", "steps": [1, 5], "still": "2.96", "body": S0, "try": T0, "no_figure": "Three servers with the same four jobs are a table.",
      "q": "Why does each third payment fail when all servers look healthy?",
      "next": "How does one computer reach all three servers?",
      "refs": [{"title": "nginx: how the load balancer gives requests in turn", "url": "https://nginx.org/en/docs/http/load_balancing.html", "kind": "docs"}]},
-    {"h": "Your list of servers", "steps": [5, 7], "still": "6.96", "body": S1, "try": T1, "no_figure": FILM,
+    {"h": "Your list of servers", "steps": [6, 8], "still": "7.96", "body": S1, "try": T1, "no_figure": FILM,
      "q": "How does one computer reach all three servers?",
      "next": "How do you ask all of them one question?",
      "refs": [{"title": "Ansible: how to build your inventory", "url": DOC + "inventory_guide/intro_inventory.html", "kind": "docs"},
               {"title": "Ansible: installation and what a server needs", "url": DOC + "installation_guide/intro_installation.html", "kind": "docs"}]},
-    {"h": "One question to all", "steps": [8, 8], "still": "8.96", "body": S2, "try": T2, "no_figure": FILM,
+    {"h": "One question to all", "steps": [9, 9], "still": "9.96", "body": S2, "try": T2, "no_figure": FILM,
      "q": "How do you ask all of them one question?",
      "next": "Why not send the repair to all servers in the same way?",
      "refs": [{"title": "Ansible: ad hoc commands", "url": DOC + "command_guide/intro_adhoc.html", "kind": "docs"}]},
-    {"h": "States, not steps", "steps": [9, 10], "still": "10.96", "body": S3, "try": T3, "no_figure": "Four modules with the same properties are a table, and the film shows the step and the state.",
+    {"h": "States, not steps", "steps": [10, 11], "still": "11.96", "body": S3, "try": T3, "no_figure": "Four modules with the same properties are a table, and the film shows the step and the state.",
      "q": "Why not send the repair to all servers in the same way?",
      "next": "Where do you write the states, so that a team can use them?",
      "refs": [{"title": "Ansible: the module copy", "url": MOD + "copy_module.html", "kind": "docs"}]},
-    {"h": "The first playbook", "steps": [11, 14], "still": "12.96", "body": S4, "figure": LOST, "try": T4,
+    {"h": "The first playbook", "steps": [12, 15], "still": "13.96", "body": S4, "figure": LOST, "try": T4,
      "q": "Where do you write the states, so that a team can use them?",
      "next": "What occurs in the real run, and in the run after it?",
      "refs": [{"title": "Ansible: handlers", "url": DOC + "playbook_guide/playbooks_handlers.html", "kind": "docs"},
               {"title": "Ansible: handlers and failure", "url": DOC + "playbook_guide/playbooks_error_handling.html", "kind": "docs"}]},
-    {"h": "Run it again", "steps": [15, 19], "still": "16.96", "body": S5, "try": T5, "no_figure": FILM,
+    {"h": "Run it again", "steps": [16, 20], "still": "17.96", "body": S5, "try": T5, "no_figure": FILM,
      "q": "What occurs in the real run, and in the run after it?",
      "next": "Do you need Ansible for each server?",
      "refs": [{"title": "Ansible: check mode and diff mode", "url": DOC + "playbook_guide/playbooks_checkmode.html", "kind": "docs"}]},
-    {"h": "When, dos and don\u2019ts", "steps": [20, 22], "still": "21.96", "body": S6, "try": T6, "no_figure": "Five cases with one answer each are a table.",
+    {"h": "When, dos and don\u2019ts", "steps": [21, 23], "still": "22.96", "body": S6, "try": T6, "no_figure": "Five cases with one answer each are a table.",
      "q": "Do you need Ansible for each server?",
      "next": "Each task has one value for all servers. What changes when a test server needs a different time limit? The lesson [Ansible roles: which value wins?](#d37) shows it.",
      "refs": [{"title": "Ansible: introduction to playbooks", "url": DOC + "playbook_guide/playbooks_intro.html", "kind": "docs"}]},

@@ -46,7 +46,7 @@
     var s = k.dos([
       ['Type ./gradlew', 'The project chooses the version', 2, '@type', '@project'],
       ['Commit all four files', 'Without one, some laptop cannot start it', 3, '@commit', '@without'],
-      ['Write the checksum of Gradle', 'The wrapper refuses a changed download', 4, '@write', '@refuses']], [
+      ['Write the checksum of Gradle', 'A fingerprint: a changed file is refused', 4, '@write', '@fingerprint']], [
       ['Build with the Gradle of your laptop', 'It can have the wrong version', 5, '@build', '@wrong'],
       ['Type clean before each build', 'It deletes results that Gradle can use', 6, '@type', '@deletes'],
       ['Skip the note at the end', 'It tells what the next version refuses', 7, '@skip', '@tells']]);

@@ -36,7 +36,22 @@ Many such lines from addresses that you do not know mean that strangers can reac
 
 The rule alone does not open a database. Its server must also have a public address. If the report tool can live inside your network, give the database a private address. Then no firewall rule can open it for the internet."""
 
-S1 = """Look at the gap in your question before you look at the answer. Zoe named the port, but she did not name the address of the report tool.
+S1 = """An AI model is a program that continues a text. From very many texts, it learned which piece often comes next. A piece is a word or a part of a word, and its name is token.
+
+We gave the model `qwen3.5:9b` two beginnings on the test Mac, and asked for the chances of the next piece:
+
+| The text before | Most points of 100 | Second |
+|---|---|---|
+| On a sunny day, the sky is | blue, 26 | clear, 7 |
+| At night, the sky is | black, 19 | dark, 15 |
+
+Two other words before the gap give other chances. So the words that you give to the model change its answer.
+
+The model adds one piece, reads all the text again, and chooses the next one. It does this until the answer is complete.
+
+Likely is not the same as true. We wrote "The IP address of our report tool is", and the model added `192.168.1.100`. In another run, it added `192.168.0.1`. It never saw our tool. Many texts have such addresses, so they are likely.
+
+Now look at the gap in your question before you look at the answer. Zoe named the port, but she did not name the address of the report tool.
 
 We asked two small models on the test Mac (`qwen3.5:9b` and `qwen3.5:4b`) her exact question, five times each:
 
@@ -279,37 +294,37 @@ T5 = step("Be the reviewer", 4,
 
 FILM = "The film and the lesson diagram show this picture already. The part adds files, a table and exceptions."
 SECTIONS = [
-    {"h": "It works, and it is open", "steps": [1, 4], "still": "3.96", "body": S0, "figure": SLASH, "try": T0,
+    {"h": "It works, and it is open", "steps": [1, 3], "still": "3.96", "body": S0, "figure": SLASH, "try": T0,
      "q": "How can a rule with a good result be wrong?",
      "next": "Why does an assistant write such a rule?",
      "refs": [{"title": "AWS: the parts of a security group rule", "url": SG, "kind": "docs"},
               {"title": "PostgreSQL: who can sign in, pg_hba.conf", "url": "https://www.postgresql.org/docs/current/auth-pg-hba-conf.html", "kind": "docs"}]},
-    {"h": "A fast trainee", "steps": [5, 6], "still": "6.96", "body": S1, "try": T1, "no_figure": "Four counts of ten answers are a table.",
+    {"h": "A fast trainee", "steps": [4, 7], "still": "7.96", "body": S1, "try": T1, "no_figure": "Four counts of ten answers are a table.",
      "q": "Why does an assistant write such a rule?",
      "next": "Which check stops it?",
      "refs": [{"title": "AWS provider: the firewall rule and its fields", "url": "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/vpc_security_group_ingress_rule", "kind": "docs"}]},
-    {"h": "What each check proves", "steps": [7, 11], "still": "11.96", "body": S2, "try": T2, "no_figure": FILM,
+    {"h": "What each check proves", "steps": [8, 12], "still": "12.96", "body": S2, "try": T2, "no_figure": FILM,
      "q": "Which check stops it?",
      "next": "What do you do when no public check knows your fault?",
      "refs": [{"title": "Terraform: the command validate", "url": TF + "cli/commands/validate", "kind": "docs"},
               {"title": "checkov: the list of its checks", "url": "https://www.checkov.io/5.Policy%20Index/terraform.html", "kind": "docs"},
               {"title": "trivy: the source code of the check AWS-0107", "url": "https://github.com/aquasecurity/trivy-checks/blob/main/checks/cloud/aws/ec2/no_public_ingress_sgr.rego", "kind": "docs"}]},
-    {"h": "Your own rule", "steps": [12, 13], "still": "13.96", "body": S3, "try": T3, "no_figure": FILM,
+    {"h": "Your own rule", "steps": [13, 14], "still": "14.96", "body": S3, "try": T3, "no_figure": FILM,
      "q": "What do you do when no public check knows your fault?",
      "next": "How does the assistant get it right at the next try?",
      "refs": [{"title": "Terraform: the plan as JSON", "url": TF + "internals/json-format", "kind": "docs"},
               {"title": "conftest: rules for JSON, YAML and Terraform", "url": "https://www.conftest.dev/", "kind": "docs"}]},
-    {"h": "Better context, better draft", "steps": [14, 15], "still": "15.96", "body": S4, "try": T4, "no_figure": FILM,
+    {"h": "Better context, better draft", "steps": [15, 16], "still": "16.96", "body": S4, "try": T4, "no_figure": FILM,
      "q": "How does the assistant get it right at the next try?",
      "next": "All checks are green. Who sees what is still wrong?",
      "refs": [{"title": "AGENTS.md: an open format for coding agents", "url": "https://agents.md/", "kind": "docs"},
               {"title": "Claude Code: CLAUDE.md and AGENTS.md", "url": "https://code.claude.com/docs/en/memory", "kind": "docs"}]},
-    {"h": "The review", "steps": [16, 18], "still": "17.96", "body": S5, "try": T5, "no_figure": "Four faults with the same three columns are a table.",
+    {"h": "The review", "steps": [17, 19], "still": "18.96", "body": S5, "try": T5, "no_figure": "Four faults with the same three columns are a table.",
      "q": "All checks are green. Who sees what is still wrong?",
      "next": "Do you need all this for each answer?",
      "refs": [{"title": "GitHub: protected branches and required checks", "url": GH + "repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches", "kind": "docs"},
               {"title": "GitHub: the file CODEOWNERS", "url": GH + "repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners", "kind": "docs"}]},
-    {"h": "Dos and don’ts", "steps": [19, 21], "still": "20.96", "body": S6, "no_figure": "Four cases with one answer each are a table.",
+    {"h": "Dos and don’ts", "steps": [20, 22], "still": "21.96", "body": S6, "no_figure": "Four cases with one answer each are a table.",
      "q": "Do you need all this for each answer?",
      "next": "This assistant only writes files. What changes when it can also use tools in your cluster and in your pipeline? The lesson [AI agents with tools](#d66) shows it.",
      "refs": [{"title": "Kubernetes: a dry run on the server", "url": "https://kubernetes.io/docs/reference/using-api/api-concepts/#dry-run", "kind": "docs"}]},
@@ -393,7 +408,7 @@ L = {
     "terms": [
         {"term": "Coding assistant", "plain": "A program with an AI model that reads your files, writes code and can start commands."},
         {"term": "Context", "plain": "All the text that the model reads for one answer: your question, files, errors and the talk before it."},
-        {"term": "Source", "plain": "The part of a firewall rule that says which addresses can come in. `0.0.0.0/0` means all of them."},
+        {"term": "AI model", "plain": "A program that learned from many texts. It writes the text that is likely to come next, piece by piece. Likely is not the same as true."},
         {"term": "Terraform plan", "plain": "The list of changes that Terraform will make, before it makes them."},
         {"term": "Check of the form", "plain": "A check that reads the names and the types in a file, for example `terraform validate`."},
         {"term": "Security scan", "plain": "A program that compares a file with a list of known faults."},

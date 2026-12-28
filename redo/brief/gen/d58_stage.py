@@ -111,7 +111,7 @@ STEPS = [
              ["a"], [("a", "req"), ("a", "back", 1300, "back")], [("a", "try 2", "mint")], limit={"value": .1}, paper=rows(("1: B", "bad"), ("2: A", "ok"))),
         beat("The shop gets its answer after about 1 second, and it sees no error.", "The shop gets its answer after about one second, and it sees no error.",
              ["shop"], [("shop", "back", 0, "back")], [("shop", "Thursday", "mint"), ("post", "3 s for all tries", "violet")]),
-    ], ("warn", "The trap", "Do not repeat a payment without protection. The first try can be complete."),
+    ], ("warn", "The trap", "Do not repeat a payment without a key, one number for this payment."),
         a=GOOD, b=SICK, limit={"value": 0}, paper={"name": "Tries", **rows(("1", None), ("2", None))}),
 
     step("Take a sick copy out", ["shop", "paper", "a", "b"], ["shop", "a", "b"], [

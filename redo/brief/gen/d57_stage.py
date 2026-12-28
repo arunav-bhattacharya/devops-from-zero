@@ -94,7 +94,7 @@ STEPS = [
     step("Find the slow part", [
         beat("Max plays the order again, and Jaeger shows one long bar at the end.", None, ["jaeger"], [("spans", "write"), OUT2], [("jaeger", "SET: 7.8 s", "danger")]),
         beat("The bar belongs to the ticket service, because this service measured it.", None, ["ticket"], [], [("ticket", "it waits", "danger"), ("store", "it is fast", "mint")]),
-        beat("Its four connections to the store are taken by the clean-up job.", None, ["ticket"], [], [("ticket", "4 of 4 taken", "danger")]),
+        beat("All orders share four connections to the store, and the clean-up job holds all four.", None, ["ticket"], [], [("ticket", "4 of 4 taken", "danger")]),
         beat("With one worker for the clean-up, three connections stay free.", None, ["ticket"], [WR, WR2], [("ticket", "1 of 4 taken", "mint"), ("jaeger", "SET: 2.5 ms", "mint")]),
     ], ("insight", "Key idea", "The long bar belongs to the service that waits."), ALL, ["buy", "ask", "write", "spans", "show"]),
 

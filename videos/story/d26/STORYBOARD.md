@@ -35,7 +35,7 @@
 | 9 | See the fault first |  | 38 s |
 | 10 | The alarm rings |  | 36 s |
 | 11 | Which version failed? |  | 29 s |
-| 12 | What is a step output? |  | 35 s |
+| 12 | What is a step output? |  | 42 s |
 | 13 | What is a job output? |  | 35 s |
 | 14 | What is an expression? |  | 27 s |
 | 15 | Text from strangers |  | 38 s |
@@ -47,7 +47,7 @@
 | 21 | Dos and don’ts |  | 37 s |
 | 22 | The night again, and your turn |  | 41 s |
 
-Total: about 12:54.
+Total: about 13:00.
 
 ### 1. The alarm that did not ring
 
@@ -181,14 +181,15 @@ Total: about 12:54.
 
 ### 12. What is a step output?
 
-**Picture:** The rack of the job “version”. In it the step “Make the version”, and at “file” an empty paper with the name `GITHUB_OUTPUT`. At “one line” the line grows on the paper: `version=1.4.0-ci.0eaf411`. Above it the command of the step in the editor: `id: make`, `run: echo "version=1.4.0-ci.${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"`. At “equals” the sign = is marked. At “id” the line `id: make` is marked, and a label “make” goes onto the paper. At “only prints” the same text goes into the log beside the paper, a person reads it, and the arrow to the next step has a red cross.
+**Picture:** The rack of the job “version”. In it the step “Make the version”, and at “file” an empty paper with the name `GITHUB_OUTPUT`. At “one line” the line grows on the paper: `version=1.4.0-ci.0eaf411`. Above it the command of the step in the editor: `id: make`, `run: echo "version=1.4.0-ci.${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"`. At “equals” the sign = is marked. At “id” the line `id: make` is marked, and a label “make” goes onto the paper. At “only prints” the same text goes into the log beside the paper, a person reads it, and the arrow to the next step has a red cross. At “seven” the part `${GITHUB_SHA::7}` is marked, at “arrows” the sign `>>`.
 
 1. The way begins in the step. A step output is a value that a step leaves for others.
 2. GitHub gives each step an empty file for this. Its name is GITHUB_OUTPUT.
 3. The step writes one line into it: a name, the equals sign, and the value.
 4. Here, the name is version, and the value is one point four with the characters of the commit.
-5. The step also gets an id: make. With this id, others find its output.
-6. What if the step only prints the version? Then a person can read it, but no other step can.
+5. GITHUB_SHA is the id of the commit. The seven takes its first characters. Two arrows add a line.
+6. The step also gets an id: make. With this id, others find its output.
+7. What if the step only prints the version? Then a person can read it, but no other step can.
 
 ### 13. What is a job output?
 

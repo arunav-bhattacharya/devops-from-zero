@@ -40,6 +40,8 @@ $ docker compose exec store redis-cli info commandstats | grep cmdstat_set:
 cmdstat_set:calls=460012,usec=194288,usec_per_call=0.42,...
 ```
 
+The log counts in milliseconds, `ms`: 1,000 of them are one second. Redis counts in microseconds, `usec`: 1,000,000 of them are one second.
+
 All these numbers are correct. Price, seat and payment need 46 ms together. Each clock starts when its program begins to work. The documentation of Redis says it too: the time of a command has no time for the talk with the client. So a wait before the work is in no number.
 
 A request can wait at many places before the work starts:
@@ -382,7 +384,7 @@ L = {
          "options": ["The line is too old", "The search compares full tokens, and no token has the s", "The log has no trace ID", "The search needs the number of the container"],
          "answer": 1, "why": "Elasticsearch cuts the text into tokens such as `payment`. A search for `payments` finds only the token with the s. Search for `payment`, or for the order number."}],
     "terms": [
-        {"term": "Service", "plain": "A small program with one job. Other programs ask it over the network."},
+        {"term": "Service", "plain": "A small program with one job. Other programs ask it over the network. In Kubernetes, a Service is a fixed name for Pods."},
         {"term": "Trace", "plain": "The way of one request through all programs, with the time of each step."},
         {"term": "Span", "plain": "One step in a trace: a name, a start, a length and a parent."},
         {"term": "Trace ID", "plain": "The random number that all spans of one request have."},

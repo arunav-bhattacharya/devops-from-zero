@@ -225,10 +225,10 @@
    "h": "Page, ticket or dashboard",
    "steps": [
     16,
-    20
+    21
    ],
-   "still": "18.96",
-   "body": "Give each alarm a place with three questions. Must a person act? If yes: can it wait for the day? If no: does it help to find a cause?\n\nFor the SLO, the burn rate answers the second question. The SRE Workbook of Google has start values for a target of 99.9 percent:\n\n| Place | Burn rate, long window | Also in the short window | Budget used |\n|---|---|---|---|\n| Page | above 14.4 in 1 hour | 5 minutes | 2% |\n| Page | above 6 in 6 hours | 30 minutes | 5% |\n| Ticket | above 1 in 3 days | 6 hours | 10% |\n\nWhy 14.4? The team wants to know it when one hour uses 2 percent of the budget. Thirty days have 720 hours, and 2 percent of 720 is 14.4.\n\nThe short window makes the alarm stop. After the repair, the last hour is still bad, but the last five minutes are good. The two windows must be above the value, so the phone is silent again some minutes after the repair.\n\nEach page has a note. Keep it short, and write the command into it:\n\n```text\nCustomers cannot pay\nWhat it means:\n  payments fail, the budget goes fast\nLook first: does the store redis run?\n  docker compose ps -a\nRepair, and then pay one time:\n  docker compose start --wait redis\nNo success after 15 minutes:\n  call Leo\n```\n\nTools such as Prometheus calculate the burn rate all the time and send the page. The lesson [Alarms with Prometheus and Alertmanager](#d52) writes these rules.",
+   "still": "19.96",
+   "body": "Give each alarm a place with three questions. Must a person act? If yes: can it wait for the day? If no: does it help to find a cause?\n\nFor the SLO, the burn rate answers the second question. The SRE Workbook of Google has start values for a target of 99.9 percent:\n\n| Place | Burn rate, long window | Also in the short window | Budget used |\n|---|---|---|---|\n| Page | above 14.4 in 1 hour | 5 minutes | 2% |\n| Page | above 6 in 6 hours | 30 minutes | 5% |\n| Ticket | above 1 in 3 days | 6 hours | 10% |\n\nWhy 14.4? The team wants to know it when one hour uses 2 percent of the budget. Thirty days have 720 hours, and 2 percent of 720 is 14.4. At this speed, a night of 8 hours takes 16 percent, and after 50 hours the budget is empty. For the ticket, 3 of 30 days at a burn rate of 1 are 10 percent.\n\nIn failed payments: this shop has 300 for the month, and 2 percent of them are 6. So more than 6 failed payments in one hour are a page. This is right for an equal stream of 10,000 payments in a day, about 417 in an hour.\n\nThe short window makes the alarm stop. After the repair, the last hour is still bad, but the last five minutes are good. The two windows must be above the value, so the phone is silent again some minutes after the repair.\n\nEach page has a note. Keep it short, and write the command into it:\n\n```text\nCustomers cannot pay\nWhat it means:\n  payments fail, the budget goes fast\nLook first: does the store redis run?\n  docker compose ps -a\nRepair, and then pay one time:\n  docker compose start --wait redis\nNo success after 15 minutes:\n  call Leo\n```\n\nTools such as Prometheus calculate the burn rate all the time and send the page. The lesson [Alarms with Prometheus and Alertmanager](#d52) writes these rules.",
    "figure": {
     "title": "Three questions give each alarm its place",
     "lead": "Start with one alarm of your list. Each answer leads to the next question or to a place.",
@@ -269,10 +269,10 @@
   {
    "h": "When you need it",
    "steps": [
-    21,
-    23
+    22,
+    24
    ],
-   "still": "22.96",
+   "still": "23.96",
    "body": "For a small app, use one check from outside. For an app with many customers and people on call, write an SLO.\n\n| Your app | Use |\n|---|---|\n| A tool for your team, with some requests in a day | One check from outside, each minute, and a message in the day |\n| A shop with ten orders in a day | The same check, and a phone that rings after three failures |\n| A shop with thousands of orders in a day | An SLO for the payments, with a page and a ticket |\n| Many apps and many teams | One or two SLOs for each app, all in the same form |\n\nWith few requests, the burn rate jumps. The SRE Workbook has this example: a service gets ten requests in an hour, and one of them fails. The burn rate of this hour is 1,000 for a target of 99.9 percent, so one failure wakes a person.\n\nA check from outside is only as good as the page that it asks for. In the box, the front page of the shop answers 200 while no customer can pay. Choose a page that needs the same parts as the payment, but makes no order. In our shop, this is `/orders`, because it reads the store.\n\nLook at the alarms again each week, with the list of part 1. An alarm that was good last year can be noise after a change in the system.",
    "try": {
     "title": "Ask for the page that counts",
@@ -1683,7 +1683,7 @@
     "links": {},
     "beats": [
      {
-      "say": "A fast loss is a page: it wakes Frida, and it has a note.",
+      "say": "A fast loss takes two percent of the budget in one hour. It wakes Frida: a page.",
       "mark": [
        "frida"
       ],

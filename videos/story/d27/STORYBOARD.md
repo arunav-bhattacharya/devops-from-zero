@@ -28,7 +28,7 @@
 |---|---|---|---|
 | 1 | Nobody changed a line |  | 42 s |
 | 2 | One line in the log is new |  | 37 s |
-| 3 | What the long line says |  | 36 s |
+| 3 | What the long line says |  | 42 s |
 | 4 | This really happened |  | 37 s |
 | 5 | The wine of the house | Restaurant | 29 s |
 | 6 | The same name, another bottle | Restaurant | 32 s |
@@ -39,18 +39,18 @@
 | 11 | What is the GITHUB_TOKEN? |  | 32 s |
 | 12 | What is least privilege? |  | 35 s |
 | 13 | A tag starts the release |  | 30 s |
-| 14 | What is an environment? |  | 37 s |
+| 14 | What is an environment? |  | 43 s |
 | 15 | From the code to the registry |  | 34 s |
 | 16 | The full way in one picture |  | 28 s |
 | 17 | Look at it from outside |  | 35 s |
-| 18 | A key for a cloud: OIDC |  | 33 s |
+| 18 | A key for a cloud: OIDC |  | 39 s |
 | 19 | What is Dependabot? |  | 37 s |
 | 20 | Pull requests from strangers |  | 29 s |
 | 21 | Do you need all this? |  | 27 s |
 | 22 | Dos and don'ts |  | 32 s |
 | 23 | The name moves, your id does not |  | 35 s |
 
-Total: about 13:13.
+Total: about 13:31.
 
 ### 1. Nobody changed a line
 
@@ -78,15 +78,16 @@ Total: about 13:13.
 
 ### 3. What the long line says
 
-**Picture:** Terminal, large. At “two times” the command `echo ZEdW... | base64 -d | base64 -d` in two lines (see commands.txt), and at “tea and paper” its output `tea-and-paper-27`, marked in red. At “registry” a shelf with boxes (the images of the shop) and the sign “registry”, with a lock; the key `tea-and-paper-27` hangs at the lock. At “false shop” a grey hand puts a red box with the name “shop” onto the shelf. At “invalid” the key breaks in two, with a green tick “old key: invalid”. At “another project” two folders: “Bookshop” and “octo-org/link-check”, with an arrow from the second one into the workflow. At “v3” the editor line `uses: octo-org/link-check@v3`, only `v3` marked.
+**Picture:** Terminal, large. At “two times” the command `echo ZEdW... | base64 -d | base64 -d` in two lines (see commands.txt), and at “tea and paper” its output `tea-and-paper-27`, marked in red. At “registry” a shelf with boxes (the images of the shop) and the sign “registry”, with a lock; the key `tea-and-paper-27` hangs at the lock. At “false shop” a grey hand puts a red box with the name “shop” onto the shelf. At “invalid” the key breaks in two, with a green tick “old key: invalid”. At “another project” two folders: “Bookshop” and “octo-org/link-check”, with an arrow from the second one into the workflow. At “v3” the editor line `uses: octo-org/link-check@v3`, only `v3` marked. At “not secret” a second line under the coded text: no key, each person can turn it back.
 
 1. The line is coded: the text has another form, so that a person cannot read it.
-2. Mia decodes it two times, and now it is clear: tea and paper twenty-seven.
-3. This is the key of the registry, the store for the images of the shop.
-4. With this key, a stranger can put a false shop into the store.
-5. So Mia does the quick thing first: she makes the old key invalid.
-6. Then she asks: who wrote this line? The step comes from another project.
-7. And her workflow asks for this step by a version name: v3.
+2. Coded is not secret. This form needs no key, so each person can turn it back.
+3. Mia decodes it two times, and now it is clear: tea and paper twenty-seven.
+4. This is the key of the registry, the store for the images of the shop.
+5. With this key, a stranger can put a false shop into the store.
+6. So Mia does the quick thing first: she makes the old key invalid.
+7. Then she asks: who wrote this line? The step comes from another project.
+8. And her workflow asks for this step by a version name: v3.
 
 ### 4. This really happened
 
@@ -207,15 +208,16 @@ Total: about 13:13.
 
 ### 14. What is an environment?
 
-**Picture:** The job “image” with the line `environment: production`. At “gate” a gate comes in front of it, closed. At “settings” the page Settings of GitHub, part Environments: “production”, “Required reviewers: Max”. At “waits” the run of the tag v1.5.0 with the yellow clock, “Status: Waiting”, the yellow bar “production require an approval to start deploying changes” and the job “image” with “production waiting for review”. Max comes in at the right with his laptop. At “reads” the page shows him the tag and the commit “Release with small keys and fixed steps”. At “clicks” the button “Approve and deploy” gets pressed, and the gate opens, green. At “its key” the small key is made only now. At “no rule” a second, small picture: a gate frame with no door, and the job goes through at once, red mark.
+**Picture:** The job “image” with the line `environment: production`. At “gate” a gate comes in front of it, closed. At “settings” the page Settings of GitHub, part Environments: “production”, “Required reviewers: Max”. At “waits” the run of the tag v1.5.0 with the yellow clock, “Status: Waiting”, the yellow bar “production require an approval to start deploying changes” and the job “image” with “production waiting for review”. Max comes in at the right with his laptop. At “reads” the page shows him the tag and the commit “Release with small keys and fixed steps”. At “clicks” the button “Approve and deploy” gets pressed, and the gate opens, green. At “its key” the small key is made only now. At “no rule” a second, small picture: a gate frame with no door, and the job goes through at once, red mark. At “program” two cards side by side: the list of settings of a program, and the gate.
 
 1. But the job does not run yet. One of its lines says: environment, production.
 2. An environment is a gate in front of a job, and the gate has its own rules.
-3. Mia made one rule in the settings of the project: Max must say yes.
-4. So the run waits, and the page asks Max for a review.
-5. He reads the changes behind the tag, and clicks approve and deploy.
-6. Only now the job starts, and only now GitHub makes its key.
-7. Without a rule in the settings, the gate is open. So make the rule before the first tag.
+3. Be careful with this word. In a program, it is the list of settings. Here, it is a gate.
+4. Mia made one rule in the settings of the project: Max must say yes.
+5. So the run waits, and the page asks Max for a review.
+6. He reads the changes behind the tag, and clicks approve and deploy.
+7. Only now the job starts, and only now GitHub makes its key.
+8. Without a rule in the settings, the gate is open. So make the rule before the first tag.
 
 ### 15. From the code to the registry
 
@@ -252,14 +254,15 @@ Total: about 13:13.
 
 ### 18. A key for a cloud: OIDC
 
-**Picture:** The machine at the left with its small key, a cloud at the right with a lock. At “does not know” the small key does not fit. At “store a cloud key” an old, large key in the safe, with a calendar of many months, red mark. At “stores nothing” this key goes out of the safe, green. At “signed paper” a paper with the stamp of GitHub goes from the machine to the cloud. At “stand” its two lines: `repository: bookshop-example/shop`, `environment: production`. At “compares” the cloud holds its own rule beside it, and two ticks come. At “one hour” a small key with the clock “1 h” goes back to the machine.
+**Picture:** The machine at the left with its small key, a cloud at the right with a lock. At “does not know” the small key does not fit. At “store a cloud key” an old, large key in the safe, with a calendar of many months, red mark. At “stores nothing” this key goes out of the safe, green. At “signed paper” a paper with the stamp of GitHub goes from the machine to the cloud. At “stand” its two lines: `repository: bookshop-example/shop`, `environment: production`. At “compares” the cloud holds its own rule beside it, and two ticks come. At “one hour” a small key with the clock “1 h” goes back to the machine. At “long name” the label “OpenID Connect”, at “public key” the public key of GitHub in the cloud.
 
 1. One day, the pipeline must also start the shop in a cloud, for example at Amazon.
 2. But the key of the job is for GitHub. The cloud does not know it.
 3. Many teams store a cloud key as a secret, and it is good for months.
 4. With OIDC, you store nothing. The job shows the cloud a signed paper from GitHub.
-5. On this paper stand the project and the environment.
-6. The cloud compares them with its own rule. Then it gives the job a key for one hour.
+5. The long name is OpenID Connect. The cloud checks the signature with the public key of GitHub.
+6. On this paper stand the project and the environment.
+7. The cloud compares them with its own rule. Then it gives the job a key for one hour.
 
 ### 19. What is Dependabot?
 

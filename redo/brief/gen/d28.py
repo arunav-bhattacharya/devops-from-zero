@@ -82,7 +82,7 @@ This is the properties file of the lab. The line `distributionUrl` decides the v
 
 The wrapper puts Gradle into the folder `~/.gradle/wrapper/dists`. It gets each version one time, and all your projects share it. Gradle 9.8.2 is a download of about 150 MB.
 
-`distributionSha256Sum` is the checksum of the download. If the file from the internet is different, the wrapper stops. You find the checksum of each version on the page of the Gradle releases.
+`distributionSha256Sum` is the checksum of the download: its fingerprint, calculated from each byte of the file. If the file from the internet is different, the wrapper stops. You find the checksum of each version on the page of the Gradle releases.
 
 Three things go wrong with the four files:
 

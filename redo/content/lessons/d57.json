@@ -43,7 +43,7 @@
     4
    ],
    "still": "3.96",
-   "body": "Each service writes one line for each order, with its own time. These are the four lines of the slow order in our run:\n\n```text\n$ docker compose logs --no-log-prefix | grep '\"4902\"'\n{\"level\": \"INFO\", \"event\": \"ticket sold\", \"order\": \"4902\", \"ms\": 7887.6}\n{\"level\": \"INFO\", \"event\": \"price found\", \"order\": \"4902\", \"ms\": 0.3}\n{\"level\": \"INFO\", \"event\": \"seat found\", \"order\": \"4902\", \"ms\": 0.3}\n{\"level\": \"INFO\", \"event\": \"payment taken\", \"order\": \"4902\", \"ms\": 45.5}\n```\n\nThe store also counts its time. `usec_per_call` is the average of one command, in microseconds:\n\n```text\n$ docker compose exec store redis-cli info commandstats | grep cmdstat_set:\ncmdstat_set:calls=460012,usec=194288,usec_per_call=0.42,...\n```\n\nAll these numbers are correct. Price, seat and payment need 46 ms together. Each clock starts when its program begins to work. The documentation of Redis says it too: the time of a command has no time for the talk with the client. So a wait before the work is in no number.\n\nA request can wait at many places before the work starts:\n\n| The line | Who stands in it |\n|---|---|\n| A pool of connections | A request that needs a free connection |\n| The workers of a web server | A request, when all workers are busy |\n| A message queue | A message, until a program takes it |\n| A new try after a fault | The caller, during the pause between two tries |\n\nA pool is a small number of open connections that a program uses again and again. A new connection for each write is slow, so most programs have a pool. The ticket service has a pool of four.",
+   "body": "Each service writes one line for each order, with its own time. These are the four lines of the slow order in our run:\n\n```text\n$ docker compose logs --no-log-prefix | grep '\"4902\"'\n{\"level\": \"INFO\", \"event\": \"ticket sold\", \"order\": \"4902\", \"ms\": 7887.6}\n{\"level\": \"INFO\", \"event\": \"price found\", \"order\": \"4902\", \"ms\": 0.3}\n{\"level\": \"INFO\", \"event\": \"seat found\", \"order\": \"4902\", \"ms\": 0.3}\n{\"level\": \"INFO\", \"event\": \"payment taken\", \"order\": \"4902\", \"ms\": 45.5}\n```\n\nThe store also counts its time. `usec_per_call` is the average of one command, in microseconds:\n\n```text\n$ docker compose exec store redis-cli info commandstats | grep cmdstat_set:\ncmdstat_set:calls=460012,usec=194288,usec_per_call=0.42,...\n```\n\nThe log counts in milliseconds, `ms`: 1,000 of them are one second. Redis counts in microseconds, `usec`: 1,000,000 of them are one second.\n\nAll these numbers are correct. Price, seat and payment need 46 ms together. Each clock starts when its program begins to work. The documentation of Redis says it too: the time of a command has no time for the talk with the client. So a wait before the work is in no number.\n\nA request can wait at many places before the work starts:\n\n| The line | Who stands in it |\n|---|---|\n| A pool of connections | A request that needs a free connection |\n| The workers of a web server | A request, when all workers are busy |\n| A message queue | A message, until a program takes it |\n| A new try after a fault | The caller, during the pause between two tries |\n\nA pool is a small number of open connections that a program uses again and again. A new connection for each write is slow, so most programs have a pool. The ticket service has a pool of four.",
    "try": {
     "title": "Play the eight seconds",
     "minutes": 10,
@@ -473,7 +473,7 @@
  "terms": [
   {
    "term": "Service",
-   "plain": "A small program with one job. Other programs ask it over the network."
+   "plain": "A small program with one job. Other programs ask it over the network. In Kubernetes, a Service is a fixed name for Pods."
   },
   {
    "term": "Trace",
@@ -1391,7 +1391,7 @@
       }
      },
      {
-      "say": "Its four connections to the store are taken by the clean-up job.",
+      "say": "All orders share four connections to the store, and the clean-up job holds all four.",
       "mark": [
        "ticket"
       ],

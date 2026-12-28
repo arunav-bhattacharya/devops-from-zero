@@ -3,7 +3,7 @@
  "lesson": "d36",
  "title": "Ansible: one instruction for all servers",
  "claim": "Write how each server must be, and Ansible checks all of them and changes only what differs.",
- "idea": "Grace is an engineer at Parcelpost. She changed three payment servers by hand, twelve small jobs, and one certificate is missing on web3. So each third payment fails. A trainer with three teams shows the parts one time, in steps 3 and 4: one instruction, a helper who looks at each player, and a repair only where a shoe is open. After that, the story is only the work of Grace: a list of the servers, one question to all, a playbook with four states, and a second run that changes nothing.",
+ "idea": "Grace is an engineer at Parcelpost. She changed three payment servers by hand, twelve small jobs, and one certificate is missing on web3. So each third payment fails. A trainer with three teams shows the parts one time, in steps 4 and 5: one instruction, a helper who looks at each player, and a repair only where a shoe is open. After that, the story is only the work of Grace: a list of the servers, one question to all, a playbook with four states, and a second run that changes nothing.",
  "map": [
   [
    "The control node",
@@ -27,8 +27,8 @@
   ]
  ],
  "limits": [
-  "A trainer sees the teams all day. Ansible looks only when you start it. Step 4 says this.",
-  "Parcelpost, Laura, the telephone call of step 2 and the colleague of step 17 are examples. The three servers are containers of Ubuntu 24.04 on one computer (labs/parcelpost), and the bank is a small web server with a certificate of a practice authority.",
+  "A trainer sees the teams all day. Ansible looks only when you start it. Step 5 says this.",
+  "Parcelpost, Laura, the telephone call of step 2 and the colleague of step 18 are examples. The three servers are containers of Ubuntu 24.04 on one computer (labs/parcelpost), and the bank is a small web server with a certificate of a practice authority.",
   "Each terminal line comes from a real run (redo/brief/runs/d36). Some outputs are shorter on the screen: the notes of the lesson say which lines are left out.",
   "Each third payment fails exactly in turn because the load balancer, nginx, counts for all its workers together (the line zone in lb.conf) and one person pays at a time. In a real shop, about one third of the payments fail.",
   "SSH and Python are enough for Linux servers and for normal modules. Windows servers and network devices are different. The page says this."
@@ -49,50 +49,53 @@
    1
   ],
   "analogy": [
-   3,
-   4
-  ],
-  "back": [
+   4,
    5
   ],
+  "back": [
+   6
+  ],
   "job": [
-   8,
-   16
+   9,
+   17
   ],
   "where": [
    2,
-   8,
-   14
+   9,
+   15
   ],
   "when": [
-   20
-  ],
-  "dos": [
    21
   ],
+  "dos": [
+   22
+  ],
   "hard": {
-   "a module looks first": [
-    8,
-    9
+   "the bank signs its cards itself": [
+    3
    ],
-   "a step and a state": [
+   "a module looks first": [
     9,
     10
    ],
+   "a step and a state": [
+    10,
+    11
+   ],
    "a handler": [
-    12,
-    13
+    13,
+    14
    ],
    "check mode is a plan": [
-    14,
-    15
-   ],
-   "idempotent": [
-    10,
+    15,
     16
    ],
+   "idempotent": [
+    11,
+    17
+   ],
    "Ansible removes nothing by itself": [
-    18
+    19
    ]
   }
  },
@@ -138,6 +141,21 @@
     "5": 0.5,
     "6": 0.4
    }
+  },
+  {
+   "title": "Why does each server need this file?",
+   "beat": "",
+   "lines": [
+    "Before a server sends a payment, it asks: is this really the bank?",
+    "The bank shows its identity card, the certificate. As with HTTPS, the card has a signature.",
+    "Your browser knows the large offices that sign such cards, so it can check them alone.",
+    "But this bank signs its cards itself, and at the start no computer knows its signature.",
+    "So the bank gives one file to its customers. With this file, a server can check the signature.",
+    "Web one and web two have the new file. They check the card, and the payment goes out.",
+    "Web three does not have it. It cannot check the card, so it sends nothing, and the payment fails.",
+    "Both have the name certificate: the card is at the bank, and the file is on each server."
+   ],
+   "picture": "Left, from top to bottom: the bank and its card with a seal; the browser with the offices that it knows, and beside them an empty place for this bank, red; the file bank-ca.crt. Right the three servers: web1 and web2 check the card with the file and send the payment, green; web3 has an empty place, red. At the end two labels: the card (at the bank), the file (on each server)."
   },
   {
    "title": "One instruction for three teams",
@@ -241,10 +259,11 @@
   },
   {
    "title": "What is a module?",
-   "picture": "In the middle a small machine with the name “copy”. Around it, small and one after the other, two others: “service” and “apt”. Then two rows with the same machine. Upper row, web1: the machine holds the paper of the laptop beside the paper of the server, they are equal: “ok”, green, and nothing moves. Lower row, web3: the place is empty, the machine puts the paper there: “changed”, in yellow. At the end the two words large beside each other: ok, changed.",
+   "picture": "In the middle a small machine with the name “copy”. Around it, small and one after the other, two others: “service” and “apt”. Then two rows with the same machine. Upper row, web1: the machine holds the paper of the laptop beside the paper of the server, they are equal: “ok”, green, and nothing moves. Lower row, web3: the place is empty, the machine puts the paper there: “changed”, in yellow. At the end the two words large beside each other: ok, changed. At “Terraform” two cards: a folder with files, and a small program.",
    "lines": [
     "Grace can copy the file by hand again. But she wants a helper that looks first.",
     "In Ansible, this helper is a module: a small program for one job.",
+    "Be careful with this word. In Terraform, a module was a folder with files. Here, it is a program.",
     "The module copy looks after a file, service after a service, and apt after a package.",
     "The module copy gets a file and its place on the server. Then it compares.",
     "Is the same file there already? Then it changes nothing, and it reports: ok.",
@@ -253,8 +272,8 @@
    ],
    "more": {
     "2": 0.6,
-    "5": 0.5,
-    "6": 0.6
+    "6": 0.5,
+    "7": 0.6
    }
   },
   {

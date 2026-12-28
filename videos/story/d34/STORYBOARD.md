@@ -32,7 +32,7 @@
 | 4 | A paper pattern for each size |  | 24 s |
 | 5 | Nobody draws the shirt again |  | 23 s |
 | 6 | The pattern is a module |  | 29 s |
-| 7 | What is an environment? |  | 30 s |
+| 7 | What is an environment? |  | 37 s |
 | 8 | What is a module? |  | 32 s |
 | 9 | What does the module ask for? |  | 35 s |
 | 10 | What does the module give back? |  | 26 s |
@@ -42,7 +42,7 @@
 | 14 | The plan wants to destroy both things |  | 36 s |
 | 15 | Test first |  | 27 s |
 | 16 | Then production |  | 37 s |
-| 17 | What is terraform test? |  | 35 s |
+| 17 | What is terraform test? |  | 42 s |
 | 18 | What is a mock provider? |  | 36 s |
 | 19 | The old mistake, on purpose |  | 32 s |
 | 20 | One change for both |  | 35 s |
@@ -51,7 +51,7 @@
 | 23 | Dos and don’ts |  | 40 s |
 | 24 | Thank you, Frank Weber, and your turn |  | 32 s |
 
-Total: about 12:50.
+Total: about 13:03.
 
 ### 1. Test Testman, thank you for your order
 
@@ -118,14 +118,15 @@ Total: about 12:50.
 
 ### 7. What is an environment?
 
-**Picture:** Two equal fields side by side, “test” at the left and “production” at the right. In each one at its word: the mail program (mailer-test, mailer-prod) and the database (db-test, db-prod). At “engineers” Peter at the left field, at “customers” Frank at the right field. In test, the envelope goes to “test-inbox@example.com”; in production to “frank@example.com”. At “not equal” the three small tags name, port, database blink in both fields. At “crossed” the red line from mailer-prod to db-test, then it goes.
+**Picture:** Two equal fields side by side, “test” at the left and “production” at the right. In each one at its word: the mail program (mailer-test, mailer-prod) and the database (db-test, db-prod). At “engineers” Peter at the left field, at “customers” Frank at the right field. In test, the envelope goes to “test-inbox@example.com”; in production to “frank@example.com”. At “not equal” the three small tags name, port, database blink in both fields. At “crossed” the red line from mailer-prod to db-test, then it goes. At “gate” a card with the two meanings, side by side; it goes away before “Test is for the engineers”.
 
 1. An environment is one full copy of a system for one purpose.
-2. Test is for the engineers. They try each change there, and a mistake hurts nobody.
-3. Production is for the customers. Its emails go to real people.
-4. Both need the same shape, or the test tells you nothing about production.
-5. But some values must be different: the names, the port, and the database.
-6. And no line may go from one environment into the other. Here, this occurred.
+2. Be careful with this word. On GitHub, it was a gate before a job. Here, it is the full copy.
+3. Test is for the engineers. They try each change there, and a mistake hurts nobody.
+4. Production is for the customers. Its emails go to real people.
+5. Both need the same shape, or the test tells you nothing about production.
+6. But some values must be different: the names, the port, and the database.
+7. And no line may go from one environment into the other. Here, this occurred.
 
 ### 8. What is a module?
 
@@ -224,14 +225,15 @@ Total: about 12:50.
 
 ### 17. What is terraform test?
 
-**Picture:** The tree: in modules/mailer the new folder tests with mailer.tftest.hcl. The editor with this file, block by block at its word: run "prod_reads_the_prod_database" { ... }, variables { env = "prod", port = 8202 }, assert { condition = docker_container.mail.env == toset(["SHOP_ENV=prod", "DB_HOST=db-prod"]) }, error_message = "Production must read db-prod." At “wrong word” the second block run "a_wrong_word_stops" with env = "prodd" and expect_failures = [var.env]. No terminal yet.
+**Picture:** The tree: in modules/mailer the new folder tests with mailer.tftest.hcl. The editor with this file, block by block at its word: run "prod_reads_the_prod_database" { ... }, variables { env = "prod", port = 8202 }, assert { condition = docker_container.mail.env == toset(["SHOP_ENV=prod", "DB_HOST=db-prod"]) }, error_message = "Production must read db-prod." At “wrong word” the second block run "a_wrong_word_stops" with env = "prodd" and expect_failures = [var.env]. No terminal yet. At “toset” the line with toset is marked.
 
 1. The module is right today. But who sees it when somebody breaks it next month?
 2. Terraform has a tool for this: terraform test. It runs the module, and checks the result.
 3. Peter writes a test file into the folder of the module. A run block is one test.
 4. It gives the module two inputs: env is prod, and a port.
 5. The assert block says what must be true: in the container, the database is D B prod.
-6. A second run gives a wrong word on purpose. There, the test passes only if the rule says no.
+6. For Terraform, these settings are a set: a group with no order. The word toset makes such a set.
+7. A second run gives a wrong word on purpose. There, the test passes only if the rule says no.
 
 ### 18. What is a mock provider?
 

@@ -29,7 +29,7 @@ The file `alarms.csv` has the 34 alarms of the evening. They are an example, sor
 
 Sorted by time, the database is first. But in real life, the clocks of four tools do not agree to the minute. Each tool also waits a different time before it sends an alarm. So the first line is a hint only.
 
-Why was the database team so sure? We built this fault with PostgreSQL 18. By default, it permits 100 connections, and it reserves 3 of them for administrators. One program took 97 and did not close them. A new connection of the shop got this answer:
+Why was the database team so sure? We built this fault with PostgreSQL 18. Each open connection takes memory of the database, so there must be a limit. By default, PostgreSQL permits 100 connections, and it reserves 3 of them for administrators. One program took 97 and did not close them. A new connection of the shop got this answer:
 
 ```text
 FATAL:  remaining connection slots are reserved for roles with the SUPERUSER ...

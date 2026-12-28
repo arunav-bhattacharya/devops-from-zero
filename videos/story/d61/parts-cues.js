@@ -1,6 +1,6 @@
 // signs on the things that the voice explains, made from signs.txt by cv.py DIR signs
 KIT.cues = {"2": [[4, "slow", "bad", "Slow", 0]],
- "3": [[1, "calls", "look", "The parts of the shop", 0], [3, "no", "bad", "97 taken: no free place", 0]],
+ "3": [[1, "calls", "look", "The parts of the shop", 0], [4, "no", "bad", "97 taken: no free place", 0]],
  "4": [[3, "not", "bad", "One photo alone", 0], [4, "proof", "bad", "This is no proof", 0], [5, "not", "bad", "Nobody knows", 0]],
  "5": [[3, "person", "good", "All ways end here", 0], [5, "no", "bad", "No camera, no photo", 0]],
  "6": [[4, "stop", "good", "No sick part below?", 0], [5, "same", "good", "The same place", 0]],

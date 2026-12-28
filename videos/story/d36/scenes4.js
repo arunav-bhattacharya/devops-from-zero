@@ -1,12 +1,12 @@
-/* Steps 16 to 22: the second run, drift, a task that goes away, one run in one picture, when to use it, dos and don'ts, the payments again. Output: redo/brief/runs/d36/film.log and absent.log. */
+/* Steps 17 to 23: the second run, drift, a task that goes away, one run in one picture, when to use it, dos and don'ts, the payments again. Output: redo/brief/runs/d36/film.log and absent.log. */
 (function () {
   var k = KIT, S = k.S, F = k.fleet, t = k.work, part = k.part, label = k.label, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, C = k.COL, D = k.tokd, E = 'cubic-bezier(.45,0,.2,1)', GOOD = '#3F8F5F', BAD = '#B4553F', AMB = '#A87B1E', N4 = ['', '', '', ''], each = k.each, mono = k.monoText, GR = k.GR, YE = k.YE, KEY = k.yam;
   var RD = function (q) { return '<tspan fill="#FFA79C">' + q + '</tspan>'; }, X = 96, W = 680;
   var line = function (y, q, o, bad) { return t.cmd(X + 12, y, W - 24, q, Object.assign({ now: [] }, o), bad); };
   var D1 = function (y, a, b, o, c, o2) { return k.duo(X, y, W, a, b, o, c, {}, o2); };
 
-  // step 16: the same playbook again
-  S[16] = function () {
+  // step 17: the same playbook again
+  S[17] = function () {
     k.dir = 'parcelpost'; k.shell = 'zsh';
     var s = '', y = function (i) { return 188 + i * 36; }, i, j;
     s += t.term(X, 112, W, 262, 'The laptop of Grace', { on: 0, now: [] }) + t.cmd(X + 12, y(0), W - 24, '$ ', { on: 0, off: '1@same', now: [] }) + line(y(0), '$ ansible-playbook payments.yml', { on: 1, now: ['1@playbook'], wait: '@same' });
@@ -22,8 +22,8 @@
     return { s: s, dy: 0 };
   };
 
-  // step 17: somebody changes a server by hand
-  S[17] = function () {
+  // step 18: somebody changes a server by hand
+  S[18] = function () {
     k.dir = 'parcelpost';
     var s = '', y = function (i) { return 188 + i * 36; }, i, P2 = '<tspan fill="#5FD787" font-weight="700">ubuntu@web2</tspan>:<tspan fill="#6FA8FF" font-weight="700">~</tspan>$ ', Z = function (q) { return D.p(q); }, set = function (q, st, o) { return F.cell(q, 1, st, o, { text: st === 'wrong' ? 'Limit 50 s' : 'Limit 5 s' }); };
     // the terminal of the colleague, on web2, and the file
@@ -41,8 +41,8 @@
     return { s: s, dy: 6 };
   };
 
-  // step 18: a task goes out, and the file stays; then the state "absent"
-  S[18] = function () {
+  // step 19: a task goes out, and the file stays; then the state "absent"
+  S[19] = function () {
     k.dir = 'parcelpost'; k.shell = 'zsh';
     var s = '', y = function (i) { return 184 + i * 33; }, i, src = function (i, n, q, o, kind) { return t.src(X + 12, y(i), W - 24, n, q, Object.assign({ now: [] }, o), kind); }, CE = '- ' + KEY('name', 'The certificate of the bank is there'), SV = '- ' + KEY('name', 'The service runs');
     s += t.ide(X, 112, W, 360, 'payments.yml', { on: 0, now: ['1@playbook'] }, 'the names') + src(0, 4, KEY('tasks'), { on: 0 }) + src(1, 5, '- ' + KEY('name', 'The package is installed'), { on: 0 }) + src(2, 10, '- ' + KEY('name', 'The setting is correct'), { on: 0 });
@@ -60,8 +60,8 @@
     return { s: s, dy: 0 };
   };
 
-  // step 19: one run in one picture
-  S[19] = function () {
+  // step 20: one run in one picture
+  S[20] = function () {
     var s = '', i, W0 = { y: 200 }, files = [['inventory.ini', '@inventory', 'Which servers', 'source'], ['payments.yml', '@playbook', 'Which states', 'source'], ['bank-ca.crt', '@files', 'What they get', 'certificate']];
     s += F.laptop({ on: 0, now: ['2@laptop'] }, { y: 116 });
     files.forEach(function (q, j) { var y = 386 + j * 64; s += k.file(118, y, q[0], { on: 2, now: j ? [] : ['3@list'], wait: q[1] }, { w: 236, icon: q[3] }).s + t.txt(372, y + 34, q[2], { on: 2, wait: q[1] }, { c: 'k', s: 'font-size:23px' }); });
@@ -74,8 +74,8 @@
     return { s: s, dy: 0, go: each(6, function (n, mv) { [0, 1, 2].forEach(function (q) { k.along('m19' + q, F.way(q, { y: 200, back: 1 }), mv && n === 5, L(5, '@answer', 0) + q * 160, 900); }); }) };
   };
 
-  // step 20: four kinds of servers
-  S[20] = function () {
+  // step 21: four kinds of servers
+  S[21] = function () {
     var s = '', Y = function (i) { return 110 + i * 133; }, H = 120, Q = [['Servers that live long', 'You have some of them', '@servers', 'node'], ['No server yet', 'You must make it first', '@servers+250', 'cloud'], ['The app runs in containers', 'The files are in the image', '@servers+500', 'container'], ['One server, new in minutes', 'You can build it again', '@servers+750', 'restart']], RX = 520, RW = 664;
     Q.forEach(function (q, i) { s += part('<rect class="hl" x="90" y="' + (Y(i) - 6) + '" width="376" height="' + (H + 12) + '" rx="17"/><rect class="sheet" x="96" y="' + Y(i) + '" width="364" height="' + H + '" rx="13"/>' + k.known(q[3], 136, Y(i) + 60, 50) + text(174, Y(i) + 54, q[0], { s: 'font-size:22px;font-weight:650' }) + text(174, Y(i) + 86, q[1], { c: 'k', s: 'font-size:21px' }), KP({ on: 1, now: [['2@some'], ['3@no'], ['4@app'], ['5@one']][i], wait: q[2] })) + t.ar('M466,' + (Y(i) + 60) + ' H500', [512, Y(i) + 60], { on: i + 2, wait: ['@ansible', '@terraform', '@image', '@script'][i] }, NAVY); });
     var box = function (i, now, w) { return part('<rect class="hl" x="' + (RX - 6) + '" y="' + (Y(i) - 6) + '" width="' + (RW + 12) + '" height="' + (H + 12) + '" rx="17"/><rect class="sheet" x="' + RX + '" y="' + Y(i) + '" width="' + RW + '" height="' + H + '" rx="13"/>', KP({ on: i + 2, now: now, wait: w })); };
@@ -87,8 +87,8 @@
     return { s: s, dy: 0 };
   };
 
-  // step 21
-  S[21] = function () {
+  // step 22
+  S[22] = function () {
     return { s: k.dos([
       ['Write states', 'You can start it again after a failure', 2, '@write', '@start'],
       ['Look with --check --diff first', 'One wrong line goes to all servers', 3, '@look', '@wrong'],
@@ -99,8 +99,8 @@
       ['Only delete a task', 'The thing itself stays on the server', 8, '@delete', '@thing']], { H: 114 }) + k.duo(652, 120, 532, 'For each playbook', 'Four things to do, three to avoid', { on: 1, off: 2, wait: '@rules' }, C.BLUE[1]), dy: 0 };
   };
 
-  // step 22: twelve green ticks, nine labels, and the turn of the viewer
-  S[22] = function () {
+  // step 23: twelve green ticks, nine labels, and the turn of the viewer
+  S[23] = function () {
     k.dir = '';
     var s = '', BX = function (i) { return 96 + i * 176; }, i, sq = function (n) { var x = 122 + (n - 1) * 116.5; return part('<g class="own"><rect x="' + x + '" y="484" width="104" height="80" rx="15" fill="#CFE8DF" stroke="#2F7D55" stroke-width="2"/><path d="M' + (x + 62) + ',524 l9,9 17,-20" fill="none" stroke="#2F7D55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><text x="' + (x + 34) + '" y="537" text-anchor="middle" style="font-size:36px;font-weight:700;fill:#1F5B3E">' + n + '</text>' + text(x + 52, 600, 'web' + ((n - 1) % 3 + 1), { a: 'middle', s: 'font-weight:600' }), KP({ on: 3, off: 5, now: [], wait: L(3, '@nine', 0) + n * 170 })); };
     s += part('<rect class="own" x="90" y="106" width="526" height="12" rx="4" fill="#2E5FB4"/>', KP({ on: 0, now: [] }));

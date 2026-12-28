@@ -39,15 +39,16 @@
 | 14 | What is a burn rate? |  | 34 s |
 | 15 | Two faults, two speeds |  | 35 s |
 | 16 | What is a page? |  | 37 s |
-| 17 | What is a ticket? |  | 29 s |
-| 18 | Each alarm gets its place |  | 36 s |
-| 19 | A note for two in the morning |  | 30 s |
-| 20 | From a payment to an alarm |  | 30 s |
-| 21 | When is a simpler thing enough? |  | 29 s |
-| 22 | Dos and don’ts |  | 36 s |
-| 23 | Thursday night again |  | 40 s |
+| 17 | Why fourteen point four? |  | 42 s |
+| 18 | What is a ticket? |  | 35 s |
+| 19 | Each alarm gets its place |  | 36 s |
+| 20 | A note for two in the morning |  | 30 s |
+| 21 | From a payment to an alarm |  | 30 s |
+| 22 | When is a simpler thing enough? |  | 29 s |
+| 23 | Dos and don’ts |  | 36 s |
+| 24 | Thursday night again |  | 40 s |
 
-Total: about 12:49.
+Total: about 13:38.
 
 ### 1. The alarm that nobody heard
 
@@ -78,7 +79,7 @@ Total: about 12:49.
 **Picture:** A long printed list on the desk of Leo and Frida. It folds into a table with four rows, and one row comes at each number: “90  Processor busy”, “50  Program started again”, “40  Disk half full”, “20  Test server does not answer”. At the right a column “What did a person do?”; in each row the word “nothing” comes. A counter below grows: 90, 140, 180, 200. At the last sentence row 201 comes below the table: “1  Payments fail”, in red, with the words “start the store again”, and beside it the same grey bell as in the four rows.
 
 1. Leo prints all the alarms of the week, and asks one question: what did a person do?
-2. Ninety times, the processor was busy. Frida looked at it, and did nothing.
+2. Ninety times, the processor, the part that calculates, was busy. Frida looked, and did nothing.
 3. Fifty times, a program stopped and started again. It ran well after that, so she did nothing.
 4. Forty times, a disk was half full. The other half was free.
 5. Twenty times, a test server did not answer. The team does not use this server any more.
@@ -230,17 +231,31 @@ Total: about 12:49.
 6. When the last hour is faster than this, the phone rings.
 7. One lost payment does not wake Frida. When all payments fail, she knows it after some minutes.
 
-### 17. What is a ticket?
+### 17. Why fourteen point four?
+
+**Picture:** A long bar: the budget of 30 days, cut into 30 days, 720 hours. At “two percent” its first small piece gets amber, true to scale. Below it the calculation: 2% of 720 hours = 14.4 hours. At “speed” two rows: one hour on the clock, 14.4 hours of the budget. At “morning” three cards with what is left: after 1 hour 98%, after 8 hours 84%, after 2 days nothing. At “shop” 300 failures in 30 days, 2% = 6, and the phone that rings.
+
+1. Why fourteen point four, and not ten? You can calculate this number.
+2. The budget is for thirty days. These are seven hundred and twenty hours.
+3. A small part can go in each hour. But the book says: two percent in one hour is too much.
+4. Two percent of seven hundred and twenty hours are fourteen point four hours.
+5. So at this speed, one hour takes the budget of more than fourteen hours.
+6. Can it wait? Eight hours of sleep cost sixteen percent, and after about two days, all is gone.
+7. In this shop, two percent of three hundred failures are six.
+8. So with more than six failed payments in one hour, the phone rings.
+
+### 18. What is a ticket?
 
 **Picture:** The slow leak as a small drop at the tank. A list with the title “Work for today” and three lines: “New payment method”, “Payments: 0.3 % fail, all week” (this one comes at “ticket”, with a blue mark), “Update the documentation”. A sun over it. A line on the speed meter at 1, with the words “3 days”. The leak has its needle at 3, over this line and under 14.4. At the end Frida sleeps, her phone is dark, and in the morning Leo takes the line from the list.
 
 1. And the slow leak? It can wait for the morning, but it cannot wait for a month.
 2. So it becomes a ticket: one line in the list of work for the day.
 3. The book has a value for this too: a burn rate above one, for three days.
-4. The leak has a burn rate of three, so it gets its ticket.
-5. In the morning, Leo opens the ticket and looks for the cause. Nobody lost any sleep.
+4. At a burn rate of one, three days take ten percent of the budget. So a person must look.
+5. The leak has a burn rate of three, so it gets its ticket.
+6. In the morning, Leo opens the ticket and looks for the cause. Nobody lost any sleep.
 
-### 18. Each alarm gets its place
+### 19. Each alarm gets its place
 
 **Picture:** The table of step 3 at the left with its four rows. At the right four places, one under the other: page (red bell), ticket (list), dashboard (a graph), delete (a bin). Each row goes to its place at its word: “Processor busy” and “Program started again” to the dashboard, “Disk half full” to the ticket, and its text changes to “Disk almost full”; “Test server” goes into the bin. Then three alarms come to the place page, at their words: “Customers cannot pay”, “The shop is very slow”, “The shop does not answer”. A counter for the night goes from 200 to 3.
 
@@ -252,7 +267,7 @@ Total: about 12:49.
 6. For the night, he writes three alarms, and each one is a symptom.
 7. Customers cannot pay. The shop is very slow. The shop does not answer.
 
-### 19. A note for two in the morning
+### 20. A note for two in the morning
 
 **Picture:** The phone with the page “Customers cannot pay”. Under it a note comes with three lines, each at its word: “What it means: payments fail”, “Look first: the store Redis”, “If this does not help: call Leo”. Then the terminal: docker compose start --wait redis, with the last line “Container bookshop-watch-redis-1 Healthy”. The container Redis turns green. Then curl -X POST localhost:8000/pay, and “paid: order 202”, with a green tick on the note.
 
@@ -263,7 +278,7 @@ Total: about 12:49.
 5. Leo tests his own note on the laptop. He starts the store, and pays one more time.
 6. The shop answers: paid. The note is correct.
 
-### 20. From a payment to an alarm
+### 21. From a payment to an alarm
 
 **Picture:** One drawing that builds from the left to the right. The customers with their payments; the counter with good and all (SLI); the scale with its line at 99.9 % (SLO); the tank (error budget); the speed meter (burn rate). At the right the meter has three ways out: “fast” to the phone (page), “slow” to the list (ticket), and from the inside of the shop a separate way to the graph (dashboard). At the last sentence the sign of Prometheus stands at the counter, in place of the hand of Leo.
 
@@ -274,7 +289,7 @@ Total: about 12:49.
 5. Fast means a page, and slow means a ticket. The causes stay on the dashboard.
 6. Leo counted by hand. For a real shop, a program counts all the time, for example Prometheus.
 
-### 21. When is a simpler thing enough?
+### 22. When is a simpler thing enough?
 
 **Picture:** Two cases beside each other. Left, at “ten orders”: a small shop with ten small squares, one of them red, and the number 90 %, with a red cross on the percent sign. Below it, at “one check”: a clock that sends one request each minute from outside to the shop, with a green tick. At “front page” the two pages of the shop: the front page with 200, green, and the payment with 503, red; the check goes first to the front page (a red cross on this way), then to the payment page (a green tick). Right, at “many customers”: the large shop with the card slo.txt.
 
@@ -284,7 +299,7 @@ Total: about 12:49.
 4. But ask for the page that counts. In that night, the front page was good, and the payments failed.
 5. Write an SLO when many customers need the app, and when people are on call for it.
 
-### 22. Dos and don’ts
+### 23. Dos and don’ts
 
 **Picture:** Two columns: three things to do (green ticks), three things not to do (red crosses), each with its reason in smaller words. Do: “Alarm on symptoms”, “A note and a second person”, “Look at the alarms each week”. Do not: “A page for a cause”, “A target of 100 %”, “An alarm that nobody answers”. Each line comes at its sentence.
 
@@ -295,7 +310,7 @@ Total: about 12:49.
 5. Do not do this: promise one hundred percent. Then each small fault breaks the promise.
 6. And do not keep an alarm that nobody answers, because it hides the one that counts.
 
-### 23. Thursday night again
+### 24. Thursday night again
 
 **Picture:** Frida at her kitchen table again, at night. The phone shows only one alarm, large and green-framed: “Customers cannot pay”, with the note under it. The clock goes from 02:10 to 02:12 at “rings”, then to 02:25 at “payments go through”. Two bars of time: the old night with 290 minutes (grey), the new one with 15 minutes (green), and beside them the budget with 43 minutes. Then the wall of the opening with its three bells, small. Below two steps for the viewer: “1. Take your last ten alarms” and “2. Write what a person did”.
 

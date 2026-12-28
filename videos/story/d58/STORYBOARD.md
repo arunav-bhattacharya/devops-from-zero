@@ -27,7 +27,7 @@
 |---|---|---|---|
 | 1 | One slow service, and a full shop stands still |  | 43 s |
 | 2 | One request, and no answer |  | 47 s |
-| 3 | Why do all pages stop? |  | 35 s |
+| 3 | Why do all pages stop? |  | 37 s |
 | 4 | What is a time limit? |  | 31 s |
 | 5 | Two places for the cure |  | 29 s |
 | 6 | An assistant makes the calls | Office | 22 s |
@@ -39,7 +39,7 @@
 | 12 | Tom starts the proxy |  | 29 s |
 | 13 | Two limits in the file |  | 26 s |
 | 14 | What is a retry? |  | 34 s |
-| 15 | A retry has a price |  | 35 s |
+| 15 | A retry has a price |  | 40 s |
 | 16 | What is outlier detection? |  | 32 s |
 | 17 | Tom reads the flag |  | 27 s |
 | 18 | Twenty orders again |  | 27 s |
@@ -50,7 +50,7 @@
 | 23 | Dos and don’ts |  | 40 s |
 | 24 | The order of Ben again, and your turn |  | 35 s |
 
-Total: about 12:42.
+Total: about 12:50.
 
 ### 1. One slow service, and a full shop stands still
 
@@ -82,7 +82,7 @@ Total: about 12:42.
 
 **Picture:** The shop, large, from the front: four workers as four places at a counter (the same number as the four lanes). Orders come in as small papers. An order goes to a worker, then a line to copy A or copy B. A line to copy A comes back at once. A line to copy B stays, and its worker turns grey with a small clock. One, two, three, four. At “front page” a visitor who only wants the front page stands outside. Below, the terminal: `python3 orders.py 20` at “twenty”, with the real three lines: “20 orders, 5 sent, 15 with no good answer”, “time: 10.1 seconds”, “front page: no answer in 5 seconds”. The last line gets a red cross at “front page”.
 
-1. But why does one slow copy stop the full shop? The shop has four workers.
+1. But why does one slow copy stop the full shop? It has four workers, for four pages at a time.
 2. Each page needs one worker, from the first moment to the last one.
 3. An order goes to copy A or to copy B. From copy A, the answer comes at once.
 4. With copy B, the worker waits. The next order can take the next worker, and so on.
@@ -202,7 +202,7 @@ Total: about 12:42.
 
 ### 15. A retry has a price
 
-**Picture:** Two pictures, one after the other. First: one click at the left, then three services in a row, each with three arrows to the next one. The counter at each service grows: 3, 9, 27, red at “twenty-seven”. Second: two cards. “Which day?” (GET /day) with a circle arrow and a green tick at “safe”. “Pay 32 euros” with the same circle arrow: the first try ends as “paid”, only its answer is late; the second try ends as “paid” too, red at “pays two times”. Small note: example.
+**Picture:** Two pictures, one after the other. First: one click at the left, then three services in a row, each with three arrows to the next one. The counter at each service grows: 3, 9, 27, red at “twenty-seven”. Second: two cards. “Which day?” (GET /day) with a circle arrow and a green tick at “safe”. “Pay 32 euros” with the same circle arrow: the first try ends as “paid”, only its answer is late; the second try ends as “paid” too, red at “pays two times”. Small note: example. At “key” a green row below: try 2 with the same key takes no money.
 
 1. A retry looks free, but it has a price: more work for a service that is slow already.
 2. Think of three calls in a row, and each one makes three tries.
@@ -210,6 +210,7 @@ Total: about 12:42.
 4. And a retry must be safe. The question for a delivery day only reads, so it is safe.
 5. A payment is different. Maybe the first try took the money, and only its answer is late.
 6. Then a retry pays two times. So do not repeat a payment without a protection against this.
+7. This protection is a key: one number for each payment. The service then knows the second try.
 
 ### 16. What is outlier detection?
 
@@ -272,7 +273,7 @@ Total: about 12:42.
 3. Nobody writes a file for each of them by hand. One program does it: the control plane.
 4. Tom gives his rules to the control plane, and it sends the settings to all proxies.
 5. All the proxies together with their control plane are a service mesh.
-6. All calls go through the proxies, so they can also encrypt the calls and count them.
+6. All calls go through the proxies. So they can also encrypt them against strangers, and count them.
 7. Istio and Linkerd are two service meshes that you meet frequently in companies.
 
 ### 22. Do you need a service mesh?

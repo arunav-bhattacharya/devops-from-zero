@@ -122,7 +122,7 @@ STEPS = [
     ], ("insight", "Key idea", "The same number of failures can be harmless or urgent. The speed decides.")),
 
     step("Page, ticket or dashboard", [
-        beat("A fast loss is a page: it wakes Frida, and it has a note.", None,
+        beat("A fast loss takes two percent of the budget in one hour. It wakes Frida: a page.", None,
              ["frida"], [("meter", "mine"), ("frida", "msg", 1200)], [("post", "above 14.4 in 1 hour", "danger"), ("frida", "a page and its note", "mint")], meter={"value": 1}),
         beat("The note says: look at the store first, and start it again.", None,
              ["redis"], [("redis", "req")], [("redis", "started again", "mint"), ("frida", "look at the store", "mint")], meter={"value": 0.3}),

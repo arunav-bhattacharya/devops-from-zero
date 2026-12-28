@@ -1,4 +1,4 @@
-/* Steps 10 to 15: a step and a state, the playbook, one task, the handler, check mode, the real run. The file is labs/parcelpost/payments.yml, the output is from redo/brief/runs/d36/film.log. */
+/* Steps 11 to 16: a step and a state, the playbook, one task, the handler, check mode, the real run. The file is labs/parcelpost/payments.yml, the output is from redo/brief/runs/d36/film.log. */
 (function () {
   var k = KIT, S = k.S, F = k.fleet, t = k.work, part = k.part, label = k.label, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, C = k.COL, D = k.tokd, E = 'cubic-bezier(.45,0,.2,1)', GOOD = '#3F8F5F', BAD = '#B4553F', AMB = '#A87B1E', N4 = ['', '', '', ''], M4 = ['', '', 'miss', ''], F22 = 'font-size:22px';
   var each = k.each = function (n, f) { var go = {}, i; for (i = 0; i <= n; i++) (function (j) { go[j] = function (mv) { f(j, mv); }; })(i); return go; };
@@ -11,8 +11,8 @@
   // a card with a sign and two lines, 218 x 78
   var small = function (x, y, icon, a, b, o, code) { return part('<rect class="hl" x="' + (x - 5) + '" y="' + (y - 5) + '" width="228" height="86" rx="16"/><rect class="sheet" x="' + x + '" y="' + y + '" width="218" height="76" rx="12"/>' + k.known(icon, x + 32, y + 38, 42) + mono(x + 64, y + 32, a, 22) + text(x + 64, y + 61, b, { c: 'k', s: 'font-size:21px' }), KP(o)); };
 
-  // step 10: the same line two times
-  S[10] = function () {
+  // step 11: the same line two times
+  S[11] = function () {
     var s = '', X = [96, 656], W = 528, y = function (i) { return 306 + i * 40; }, i;
     var pill = function (x, yy, a, b, c, o) { return part('<rect class="hl" x="' + (x - 5) + '" y="' + (yy - 5) + '" width="264" height="68" rx="15"/><rect class="sheet" x="' + x + '" y="' + yy + '" width="254" height="58" rx="11"/>' + text(x + 20, yy + 37, a, { c: 'k' }) + '<text x="' + (x + 234) + '" y="' + (yy + 38) + '" text-anchor="end" style="font-size:25px;font-weight:700;fill:' + c + '">' + b + '</text>', KP(o)); };
     s += k.duo(X[0], 112, W, 'A step', 'Add this line to the file', { on: 1, now: ['1@step', '2@step', '4@step'], wait: '@step' }, '#C07F6E', {}, { on: 2, wait: '@add' }) + t.txt(X[0] + 24, 185, 'What to do', { on: 1, off: '2@add', wait: '@step' }, { c: 'k' }) + k.duo(X[1], 112, W, 'A state', 'This line is in the file', { on: 1, now: ['1@state', '3@state', '4@state'], wait: '@state' }, C.OK[1], {}, { on: 3, wait: '@line' }) + t.txt(X[1] + 24, 185, 'How it must be', { on: 1, off: '3@line', wait: '@state' }, { c: 'k' });
@@ -25,9 +25,9 @@
     return { s: s, dy: 0 };
   };
 
-  // step 11: the playbook, line by line
+  // step 12: the playbook, line by line
   var PB = [['- ' + KEY('name', 'Payment servers')], ['  ' + KEY('hosts', 'web')], ['  ' + KEY('become', 'true')], ['  ' + KEY('tasks')], ['    - ' + KEY('name', 'The package is installed')], ['    - ' + KEY('name', 'The setting is correct')], ['    - ' + KEY('name', 'The certificate of the bank is there')], ['    - ' + KEY('name', 'The service runs')]];
-  S[11] = function () {
+  S[12] = function () {
     var s = '', X = 96, W = 680, y = function (i) { return 190 + i * 37; }, i, NR = [1, 2, 3, 4, 5, 10, 17, 24], w = ['@names', '@hosts', '@become', '@tasks', '@package', '@setting', '@certificate', '@service'], n = [2, 3, 4, 5, 6, 6, 6, 6];
     s += t.ide(X, 112, W, 366, 'payments.yml', { on: 1, now: ['1@playbook', '2@file', '7@file'], wait: '@playbook' });
     PB.forEach(function (q, j) { s += t.src(X + 12, y(j), W - 24, NR[j], q[0], { on: n[j], now: [n[j] + w[j]], wait: w[j] }); });
@@ -41,8 +41,8 @@
     return { s: s, dy: 0 };
   };
 
-  // step 12: one task, large
-  S[12] = function () {
+  // step 13: one task, large
+  S[13] = function () {
     var s = '', X = 96, W = 680, y = function (i) { return 200 + i * 41; }, i;
     var T = ['- ' + KEY('name', 'The certificate of the bank is there'), '  ' + D.k('ansible.builtin.copy') + ':', '    ' + KEY('src', 'bank-ca.crt'), '    ' + KEY('dest', '/etc/parcelpost/bank-ca.crt'), '    ' + KEY('mode', '"0644"'), '  ' + KEY('notify', 'Restart payments')], N = ['2@name', '3@module', '4@source', '5@dest', '6@mode', '7@notify'];
     s += t.ide(X, 112, W, 320, 'payments.yml', { on: 0, now: ['1@one'] }, 'the third task');
@@ -54,8 +54,8 @@
     return { s: s, dy: 0 };
   };
 
-  // step 13: the service reads the file at its start; the task that waits
-  S[13] = function () {
+  // step 14: the service reads the file at its start; the task that waits
+  S[14] = function () {
     var s = '', X = 96, W = 520, RX = 640, RW = 544, y = function (i) { return 194 + i * 38; };
     var paper = function (x, c, w, o, yy) { return part(k.certPaper(x, yy || 188, 1.02, c) + '<rect class="own" x="' + (x - 2) + '" y="' + ((yy || 188) + 124) + '" width="102" height="32" rx="8" fill="' + (w === 'new' ? '#D6EFDF' : '#E9EDF4') + '"/>' + text(x + 49, (yy || 188) + 147, w, { a: 'middle', s: 'font-size:21px;font-weight:650;fill:' + (w === 'new' ? '#1F5B3E' : '#4A5670') }), KP(Object.assign({ now: [] }, o))); };
     s += part('<rect class="hl" x="90" y="106" width="532" height="318" rx="18"/><rect class="sheet" x="96" y="112" width="520" height="306" rx="14"/>' + k.known('certificate', 136, 148, 38) + text(166, 156, 'The file', B) + k.known('payments', 396, 148, 38) + text(426, 156, 'The service', B), KP({ on: 0, now: ['1@copy', '2@service'] }));
@@ -74,8 +74,8 @@
     return { s: s, dy: 0 };
   };
 
-  // step 14: check mode
-  S[14] = function () {
+  // step 15: check mode
+  S[15] = function () {
     k.dir = 'parcelpost'; k.shell = 'zsh';
     var s = '', X = 96, W = 680, y = function (i) { return 188 + i * 36; }, line = function (i, q, o, bad) { return t.cmd(X + 12, y(i), W - 24, q, Object.assign({ now: [] }, o), bad); }, u;
     s += t.term(X, 112, W, 376, 'The laptop of Grace', { on: 0, now: [] });
@@ -91,8 +91,8 @@
     return k.typed({ s: s, dy: 0 }, 7);
   };
 
-  // step 15: the real run. The old lines of the terminal go away when the next page comes
-  S[15] = function () {
+  // step 16: the real run. The old lines of the terminal go away when the next page comes
+  S[16] = function () {
     k.dir = 'parcelpost'; k.shell = 'zsh';
     var s = '', X = 96, W = 680, y = function (i) { return 188 + i * 36; }, i, line = function (i, q, o, bad) { return t.cmd(X + 12, y(i), W - 24, q, Object.assign({ now: [] }, o), bad); }, ok = function (n) { return GR('ok: [web' + n + ']'); };
     s += t.term(X, 112, W, 376, 'The laptop of Grace', { on: 0, now: [] }) + t.typ('c15a', X + 12, y(0), W - 24, '$ ansible-playbook payments.yml', { on: 1, off: '3@tasks', now: ['1@command'], wait: 0 }, L(1, '@runs', 0), 46);

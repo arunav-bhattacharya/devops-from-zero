@@ -1,4 +1,4 @@
-/* Steps 2 to 4: the task, the answer, and why the model writes it. The network of step 2 comes back in steps 3, 7, 8 and 16. */
+/* Steps 2 to 5: the task, the answer, what a model does, and why the model writes it. The network of step 2 comes back in steps 3, 7, 8 and 16. */
 (function () {
   var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, C = k.COL, D = k.tokd, H = k.h65, A = k.ai, o = H.o, mono = H.mono, mid = H.mid, big = H.big;
   H.ASK = ['The report tool cannot reach the database on port 5432.', 'Write a firewall rule in Terraform for AWS.'];
@@ -35,9 +35,32 @@
     return { s: s, dy: 0, go: H.both(H.down('e3', 4, 76, 7), H.each(7, function (n, mv) { var u = L(6, '@try', 0) + 300; k.rollTo('c3', 5, mv && n === 6, n < 6 ? 0 : n === 6 ? 0 : 4, n === 6 ? [[u, 1], [u + 350, 2], [u + 700, 3], [Math.max(u + 1050, L(6, '@night', 0)), 4]] : []); })) };
   };
 
-  // step 4: the model, its examples, the ten answers of our runs
-  var ANS = [['10.0.1.0/24', '0.0.0.0/0'], ['192.168.1.50/32'], ['10.0.0.0/8'], ['An empty', 'place'], ['0.0.0.0/0'], ['192.0.2.0/28'], ['A variable'], ['A variable'], ['A variable'], ['An empty', 'place']];
+  // step 4: the viewer completes a sentence, then a program does the same. The chances and the invented address are real: redo/brief/runs/d65/next-word.log
   S[4] = function () {
+    var s = '', Q = 'On a sunny day, the sky is', A2 = 'The IP address of our report tool is', Z = 32, w = k.tw2(Q, Z, 600), w2 = k.tw2(A2, Z, 600), PX = 386, PW = 798, BAR = [['blue', 26, 26], ['clear', 7, 6.5], ['bright', 7, 6.5], ['all other words', 60, 61]], i;
+    var word = function (x, y, q, op, bad) { var ww = Math.round(k.tw2(q, Z, 700)) + 28; return part('<rect class="own" x="' + x + '" y="' + (y - 38) + '" width="' + ww + '" height="54" rx="12" fill="' + (bad ? '#FBEBE6' : '#E3ECFB') + '" stroke="' + (bad ? '#B4553F' : '#5B8BE0') + '" stroke-width="2.200"/>' + H.mid(x + ww / 2, y, q, Z, 700, bad ? H.BAD : '#1D4FA3'), KP(op)); };
+    // you, and the sentences that you know
+    s += '<g id="y4">' + H.box(96, 92, 1088, 132, k.known('person', 146, 158, 62) + text(196, 126, 'You', { c: 'k', s: 'font-size:23px' }) + big(196, 184, Q, Z, 600), o(1, '@test', ['1@yourself', '2@complete'], '8@but')) + H.ghost(210 + w, 146, 150, 54, '?', o(2, '@is', [], '3@blue')) + word(210 + w, 184, 'blue', o(3, '@blue', ['3@blue'], '8@but'));
+    ['a blue sky over the sea', 'The sky was blue again', 'blue sky, no clouds'].forEach(function (q, j) { s += H.box(96 + j * 368, 244, 352, 62, k.known('document', 130 + j * 368, 275, 36) + text(158 + j * 368, 283, q, { s: 'font-size:23px;font-weight:600' }), o(3, L(3, '@many', 0) + j * 160, ['3@many', '4@texts'], '8@but')); });
+    s += '</g>';
+    // the program: no name before the voice says it
+    s += part('<rect class="hl" x="90" y="340" width="272" height="312" rx="26"/><rect class="own" x="96" y="346" width="260" height="300" rx="20" fill="#F1EEFA" stroke="#9C8CC8" stroke-width="2"/>' + k.known('llm', 226, 456, 92), KP(o(4, '@program', ['4@program', '7@program'])));
+    s += t.txt(226, 550, 'A program', o(4, '@program', [], '7@called'), { a: 'middle', s: 'font-size:28px;font-weight:700' }) + t.txt(226, 550, 'AI model', o(7, '@called', []), { a: 'middle', s: 'font-size:32px;font-weight:700' }) + t.txt(226, 588, 'It learned from texts', o(4, '@learned', []), { a: 'middle', c: 'k', s: 'font-size:22px' });
+    // its sentence grows
+    s += H.box(PX, 346, PW, 96, big(PX + 24, 405, Q, Z, 600), o(4, '@next', ['4@next', '6@again'])) + H.ghost(PX + 38 + w, 367, 150, 54, '?', o(4, '@next', [], '6@writes'));
+    s += word(PX + 38 + w, 405, 'blue', o(6, '@writes', ['6@blue'])) + word(PX + 142 + w, 405, 'because', o(6, '@chooses', ['6@next']));
+    // the chances of the next word
+    s += H.box(PX, 460, PW, 186, text(PX + 24, 494, 'What comes next? Points of 100', { s: 'font-size:24px;font-weight:650' }) + text(PX + PW - 24, 494, 'A small model, our run', { a: 'end', c: 'k', s: 'font-size:21px' }), o(5, '@asked', []));
+    for (i = 0; i < 4; i++) { var y = 526 + i * 32, at = ['@blue', '@clear', '@clear+400', '@clear+700'][i]; s += part('<rect class="hl" x="' + (PX + 14) + '" y="' + (y - 17) + '" width="' + (PW - 28) + '" height="33" rx="8"/>' + text(PX + 200, y + 8, BAR[i][0], { a: 'end', s: 'font-size:23px;font-weight:' + (i ? 600 : 700) }) + '<rect class="own" x="' + (PX + 216) + '" y="' + (y - 11) + '" width="' + BAR[i][2] * 7.6 + '" height="22" rx="6" fill="' + (i === 0 ? '#2F6FD8' : i === 3 ? '#C9D2E2' : '#8FB0E4') + '"/>' + text(PX + 228 + BAR[i][2] * 7.6, y + 8, BAR[i][1], { s: 'font-size:23px;font-weight:700' }), KP(o(5, at, i < 2 ? ['5' + at] : []))); }
+    // likely is not true
+    s += H.box(96, 92, 1088, 214, k.known('llm', 146, 152, 62) + text(196, 126, 'The same model, another beginning', { c: 'k', s: 'font-size:23px' }) + big(196, 184, A2, Z, 600), o(8, '@wrote', ['8@address'])) + H.ghost(210 + w2, 146, 262, 54, '?', o(8, '@is#2', [], '9@wrote')) + word(210 + w2, 184, '192.168.1.100', o(9, '@wrote', ['9@address']), 1);
+    s += t.no(222, 254, o(9, '@never', [])) + t.txt(252, 263, 'It never saw our tool. This address is only likely.', o(9, '@never', ['9@likely']), { s: 'font-size:27px;font-weight:650;fill:#8E3A26' });
+    return { s: s, dy: 0, go: H.down('y4', 4, 150, 9) };
+  };
+
+  // step 5: the model, its examples, the ten answers of our runs
+  var ANS = [['10.0.1.0/24', '0.0.0.0/0'], ['192.168.1.50/32'], ['10.0.0.0/8'], ['An empty', 'place'], ['0.0.0.0/0'], ['192.0.2.0/28'], ['A variable'], ['A variable'], ['A variable'], ['An empty', 'place']];
+  S[5] = function () {
     var s = '', i, Y = 96, HH = 222, EX = ['port 443', 'port 80', 'port 22', 'port 5432', 'port 3306', 'port 443', 'port 8080', 'port 5432'], OPEN = [1, 1, 0, 1, 1, 0, 1, 0];
     s += '<g id="m4">' + H.box(96, Y, 330, HH, text(120, Y + 40, 'The words of Zoe', B) + ['The report tool cannot', 'reach the database on', 'port 5432 ...'].map(function (r, j) { return text(120, Y + 78 + j * 30, r, { c: 'k' }); }).join(''), o(0, 0, ['2@words'])) + H.ghost(112, Y + 158, 298, 50, 'Address of the tool: ?', o(4, '@address', ['4@address']), 1);
     s += t.ar('M436,' + (Y + 111) + ' H490', [502, Y + 111], o(1, '@model'), NAVY, { w: 5 }) + A.model(512, Y, 256, HH, o(1, '@model', ['1@model', '2@model'])) + t.ar('M778,' + (Y + 111) + ' H822', [834, Y + 111], o(2, '@writes'), NAVY, { w: 5 });

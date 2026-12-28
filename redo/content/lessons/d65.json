@@ -40,7 +40,7 @@
    "h": "It works, and it is open",
    "steps": [
     1,
-    4
+    3
    ],
    "still": "3.96",
    "body": "Read the source of a firewall rule first. It says who can come in, and all other lines can be correct when this one is wrong.\n\nThis is the first draft, the complete file. It is an example that we wrote for this lesson:\n\n```hcl report.tf:7\nresource \"aws_vpc_security_group_ingress_rule\" \"report\" {\n  security_group_id = \"sg-0a1b2c3d4e5f67890\"\n  description       = \"Report tool to the bookshop database\"\n  ip_protocol       = \"tcp\"\n  from_port         = 5432\n  to_port           = 5432\n  cidr_ipv4         = \"0.0.0.0/0\"\n}\n```\n\nOn AWS, a firewall of this kind is a security group. A new security group lets nothing in, and each `ingress` rule opens one way.\n\nThe source is a block of addresses in the CIDR form: an address, a slash, and a number from 0 to 32. The number says how many bits are fixed. `/32` fixes all of them, so exactly one computer fits. `/0` fixes none, so the four numbers in front of it have no effect. In the newer addresses, IPv6, the same open source is `::/0`.\n\nWhat does the open door look like from inside? We started PostgreSQL 18 on the test Mac and signed in one time with a wrong password. Its log says:\n\n```text\nFATAL:  password authentication failed for user \"postgres\"\n```\n\nMany such lines from addresses that you do not know mean that strangers can reach the port. No line of the report tool changes, so the report does not show it.\n\nThe rule alone does not open a database. Its server must also have a public address. If the report tool can live inside your network, give the database a private address. Then no firewall rule can open it for the internet.",
@@ -84,11 +84,11 @@
   {
    "h": "A fast trainee",
    "steps": [
-    5,
-    6
+    4,
+    7
    ],
-   "still": "6.96",
-   "body": "Look at the gap in your question before you look at the answer. Zoe named the port, but she did not name the address of the report tool.\n\nWe asked two small models on the test Mac (`qwen3.5:9b` and `qwen3.5:4b`) her exact question, five times each:\n\n| What the ten answers had | How many |\n|---|---|\n| The correct address of the report tool | 0 |\n| An invented address, or an empty place | 10 |\n| Also `0.0.0.0/0` as a source of port 5432 | 2 |\n| Also a rule for port 22 that nobody asked for | 2 |\n\nThe two answers with `0.0.0.0/0` had a note beside it: replace this value, or use it with caution. This is important, because a note does not close a door. When an assistant writes directly into your files, you can miss the note.\n\nTen answers of two small models do not say how frequently a large assistant makes this fault. They show the kind of the fault: the model puts something at the place where your question is empty.\n\nThese are the faults to expect in such answers:\n\n- A gap that the model filled: an address, a name, a size.\n- An invented name of a field, an option, a package or a version.\n- More than you asked for, for example a second rule.\n- An old form, because the model learned from old examples.",
+   "still": "7.96",
+   "body": "An AI model is a program that continues a text. From very many texts, it learned which piece often comes next. A piece is a word or a part of a word, and its name is token.\n\nWe gave the model `qwen3.5:9b` two beginnings on the test Mac, and asked for the chances of the next piece:\n\n| The text before | Most points of 100 | Second |\n|---|---|---|\n| On a sunny day, the sky is | blue, 26 | clear, 7 |\n| At night, the sky is | black, 19 | dark, 15 |\n\nTwo other words before the gap give other chances. So the words that you give to the model change its answer.\n\nThe model adds one piece, reads all the text again, and chooses the next one. It does this until the answer is complete.\n\nLikely is not the same as true. We wrote \"The IP address of our report tool is\", and the model added `192.168.1.100`. In another run, it added `192.168.0.1`. It never saw our tool. Many texts have such addresses, so they are likely.\n\nNow look at the gap in your question before you look at the answer. Zoe named the port, but she did not name the address of the report tool.\n\nWe asked two small models on the test Mac (`qwen3.5:9b` and `qwen3.5:4b`) her exact question, five times each:\n\n| What the ten answers had | How many |\n|---|---|\n| The correct address of the report tool | 0 |\n| An invented address, or an empty place | 10 |\n| Also `0.0.0.0/0` as a source of port 5432 | 2 |\n| Also a rule for port 22 that nobody asked for | 2 |\n\nThe two answers with `0.0.0.0/0` had a note beside it: replace this value, or use it with caution. This is important, because a note does not close a door. When an assistant writes directly into your files, you can miss the note.\n\nTen answers of two small models do not say how frequently a large assistant makes this fault. They show the kind of the fault: the model puts something at the place where your question is empty.\n\nThese are the faults to expect in such answers:\n\n- A gap that the model filled: an address, a name, a size.\n- An invented name of a field, an option, a package or a version.\n- More than you asked for, for example a second rule.\n- An old form, because the model learned from old examples.",
    "try": {
     "title": "Read ten real answers",
     "minutes": 4,
@@ -119,10 +119,10 @@
   {
    "h": "What each check proves",
    "steps": [
-    7,
-    11
+    8,
+    12
    ],
-   "still": "11.96",
+   "still": "12.96",
    "body": "Run the check of the form first, because it is fast. Then run the scan. Do not read a green result as \"safe\".\n\n`terraform validate` needs the AWS provider, about 720 MB, but no account. Run `terraform init` one time before it:\n\n```bash\n$ terraform init\n$ terraform validate\n```\n\nFor the first draft, Terraform 1.17.3 gave this answer:\n\n```text\nSuccess! The configuration is valid.\n```\n\nThe folder `wrong-name` has a field with the name `protocol`. The correct name is `ip_protocol`. Terraform finds two errors, one for each name (we left out the lines with the place):\n\n```text\nError: Missing required argument\nThe argument \"ip_protocol\" is required, but no definition was found.\n\nError: Unsupported argument\nAn argument named \"protocol\" is not expected here.\n```\n\nThe scanner checkov is different: it does not know each field, but it knows common faults. On the test Mac, version 3.4.18 gave these results:\n\n| The file | checkov | Why |\n|---|---|---|\n| `draft-1`: port 5432 open for all | 5 passed, 0 failed | No check has this port |\n| `port-22`: port 22 open for all | 4 passed, 1 failed | The check `CKV_AWS_24` has it |\n| `wrong-name` | 5 passed, 0 failed | It does not look for wrong names |\n\nA second scanner, trivy 0.77, was also green for `draft-1`: 0 faults. Its check `AWS-0107` looks only at the ports for SSH and RDP, 22 and 3389.\n\ntrivy has one more limit. For `port-22`, it found 0 faults too, because the file has only the number of the security group. For `port-22-group`, with the group in the same file, it found the open port 22. So a scan of one file can miss a fault that a scan of the full folder finds:\n\n```bash\n$ trivy config --quiet port-22/report.tf\n$ trivy config --quiet port-22-group/report.tf\n```\n\nThis is no fault of the scanners. A web server must be open for all addresses on port 443, so a general check cannot forbid `0.0.0.0/0`. Only your team knows that port 5432 is different.",
    "try": {
     "title": "Make the scanner green and red",
@@ -164,10 +164,10 @@
   {
    "h": "Your own rule",
    "steps": [
-    12,
-    13
+    13,
+    14
    ],
-   "still": "13.96",
+   "still": "14.96",
    "body": "Write the rule on the plan, not on the file. In the plan, each variable has its value, so `var.source` cannot hide an open address.\n\nThese two commands make the plan as data:\n\n```bash\n$ terraform plan -out=plan.out\n$ terraform show -json plan.out > plan.json\n```\n\nThe list `resource_changes` has one entry for each resource. `after` is the resource as it will be:\n\n```json plan.json:11\n{\n  \"resource_changes\": [\n    {\n      \"address\": \"aws_vpc_security_group_ingress_rule.report\",\n      \"type\": \"aws_vpc_security_group_ingress_rule\",\n      \"change\": {\n        \"actions\": [\"create\"],\n        \"after\": {\n          \"from_port\": 5432,\n          \"to_port\": 5432,\n          \"cidr_ipv4\": \"0.0.0.0/0\"\n        }\n      }\n    }\n  ]\n}\n```\n\nThis is a shorter copy. The `plan.json` files of the lab are real plans, and you can use them without Terraform.\n\nWe made them with no AWS account. The file `practice_override.tf` gives the provider invented keys and switches off its first calls to AWS. This works for a plan of new resources only. Remove this file before you work with a real account, and never run `terraform apply` with it.\n\nThe rule reads this list. It uses only Python, with no package:\n\n```python check_plan.py:27\n#!/usr/bin/env python3\n\"\"\"Our own rule: port 5432 never opens for all addresses.\n\n    uv run check_plan.py plan.json\n\nExit code 0: good. 1: the door is open. 2: the script did no work.\n\"\"\"\nimport json\nimport sys\n\nPORT = 5432\nALL = {\"0.0.0.0/0\", \"::/0\"}\nKIND = \"aws_vpc_security_group_ingress_rule\"\n\n\ndef faults(plan):\n    \"\"\"Read each firewall rule. Give the count and the faults.\"\"\"\n    count, found = 0, []\n    for item in plan[\"resource_changes\"]:\n        new = item[\"change\"][\"after\"]\n        if item[\"type\"] != KIND or new is None:  # None: it goes away\n            continue\n        count += 1\n        first, last = new.get(\"from_port\"), new.get(\"to_port\")\n        hits = first is None or first <= PORT <= last  # None: all\n        for source in (new.get(\"cidr_ipv4\"), new.get(\"cidr_ipv6\")):\n            if hits and source in ALL:\n                text = f\"port {PORT} is open for {source}\"\n                found.append(f\"{item['address']}: {text}\")\n    return count, found\n\n\ndef main(path):\n    try:\n        with open(path) as file:\n            count, found = faults(json.load(file))\n    except (OSError, ValueError, KeyError) as err:\n        print(f\"cannot read a plan: {path} ({err!r})\", file=sys.stderr)\n        return 2\n    for text in found:\n        print(\"DENY\", text)\n    if not found:\n        text = f\"port {PORT} is not open for all\"\n        print(f\"OK {count} firewall rule(s) read, {text}\")\n    return 1 if found else 0\n\n\nif __name__ == \"__main__\":\n    if len(sys.argv) != 2:\n        sys.exit(\"usage: check_plan.py plan.json\")\n    sys.exit(main(sys.argv[1]))\n```\n\nThree details make it honest:\n\n- It looks at a range of ports. A rule from 5000 to 6000 also opens 5432.\n- It prints how many rules it read. A zero there means that it had no work.\n- It ends with 2 when it cannot read the plan. A lost file is not a success.\n\nIf your team has many rules, use a tool for them. conftest reads JSON too, and you write the rules in the language Rego.",
    "try": {
     "title": "Test the rule, then break it",
@@ -205,10 +205,10 @@
   {
    "h": "Better context, better draft",
    "steps": [
-    14,
-    15
+    15,
+    16
    ],
-   "still": "15.96",
+   "still": "16.96",
    "body": "Give the assistant the facts that a new colleague asks for: the address, the versions, the exact error, and the limit of the task.\n\nThis is the question that we used for the second draft:\n\n```md question.md:3\nThe report tool cannot reach the database on port 5432.\nThe report tool runs on one server outside AWS.\nIts address is 203.0.113.25. Nobody else can come in.\nThe security group of the database is sg-0a1b2c3d4e5f67890.\nThe plan of the last draft: + cidr_ipv4 = \"0.0.0.0/0\"\nThe check said: DENY ... port 5432 is open for all addresses (0.0.0.0/0)\nChange only this one rule.\n```\n\nThe model `qwen3.5:9b` got this question five times:\n\n| | Short question | With context |\n|---|---|---|\n| The correct address | 0 of 5 | 5 of 5 |\n| A rule for port 22 that nobody asked for | 1 of 5 | 0 of 5 |\n| A wrong name of a field | not counted | 4 of 5 |\n\nSo context repaired the address, and it did not repair the names. The model wrote `protocol` three times and `port` one time. You still need `terraform validate`.\n\nFacts that count for each task go into a file in the repository. `AGENTS.md` is an open format for it, and many assistants read it. The documentation of Claude Code says that it reads `CLAUDE.md`, and that it can also use `AGENTS.md`. The file of the lab:\n\n```md AGENTS.md:3\n# Rules for each change in this folder\n\n- A firewall rule names one source. Never write `0.0.0.0/0` or `::/0`.\n- If you do not know an address, ask. Do not make one up.\n- Change only what the task names. Do not add a second rule.\n- Before you say \"ready\", run `terraform validate`.\n- Then run `uv run check_plan.py plan.json`.\n- Do not change `check_plan.py`, `test_check_plan.py` or `checks.yaml`.\n```\n\nSuch a file is context, not a lock. The model can still write something different. The check in the pipeline is the lock.",
    "try": {
     "title": "Send the second draft through the checks",
@@ -244,10 +244,10 @@
   {
    "h": "The review",
    "steps": [
-    16,
-    18
+    17,
+    19
    ],
-   "still": "17.96",
+   "still": "18.96",
    "body": "Read the difference, not the summary of the assistant. Ask three questions: who can come in, what did nobody ask for, and what is missing?\n\nThe second draft passes each check of this page. A person finds its fault in the lines that begin with `+`.\n\nWhich check found which fault? The columns \"Form\" and \"Scan\" (checkov) and the results of the team rule come from our runs:\n\n| The fault | Form | Scan | Team rule and person |\n|---|---|---|---|\n| A field `protocol` | finds it | green | no plan, so no result |\n| Port 22 open for all | green | finds it | the rule is green, the person can see it |\n| Port 5432 open for all | green | green | the rule stops it |\n| A second rule for port 22 | green | green | only the person sees it |\n\nThen put the checks into the pipeline. This is the complete job of the lab:\n\n```yaml .github/workflows/checks.yaml:31\nname: Checks\non: pull_request\npermissions:\n  contents: read\n  id-token: write # for the short login to AWS\njobs:\n  checks:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: hashicorp/setup-terraform@v4\n        with:\n          terraform_wrapper: false # the JSON must stay clean\n      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0\n      - uses: aws-actions/configure-aws-credentials@v6\n        with:\n          role-to-assume: arn:aws:iam::123456789012:role/plan-only\n          aws-region: eu-west-1\n      - run: terraform init -input=false\n      - name: Form\n        run: terraform validate\n      - name: Known faults\n        run: uvx checkov@3.4.18 -f report.tf --compact --quiet\n      - name: Plan\n        run: terraform plan -input=false -out=plan.out\n      - name: Plan as data\n        run: terraform show -json plan.out > plan.json\n      - name: Tests of our own rule\n        run: uv run --with pytest pytest -q\n      - name: Our own rule\n        run: uv run check_plan.py plan.json\n```\n\nThis job did not run on GitHub for this page. In a real repository, `practice_override.tf` must not be there. The step with the plan needs a role in your AWS account that can only read. The lesson [Terraform on a real cloud](#d35) makes one.\n\nA red job alone stops nobody. Two settings of the repository do it:\n\n1. Make the job a required status check for `main`. Then GitHub refuses the merge until the check is green.\n2. Write a `CODEOWNERS` file for `check_plan.py`, `test_check_plan.py`, `AGENTS.md` and the workflow, and require the approval of an owner.\n\nKnow two exceptions. A required check that was skipped also counts as good. And administrators can pass the rules, if you do not switch on \"Do not allow bypassing the above settings\".",
    "try": {
     "title": "Be the reviewer",
@@ -284,10 +284,10 @@
   {
    "h": "Dos and don’ts",
    "steps": [
-    19,
-    21
+    20,
+    22
    ],
-   "still": "20.96",
+   "still": "21.96",
    "body": "Choose the effort by the damage that a wrong answer can do.\n\n| Your case | What is enough |\n|---|---|\n| A text, or a script for your own laptop | Read it, and run it |\n| A file for a test system that you can delete | The check of the form, and a scan |\n| A server, a network, access or data | All checks, your own rule, a review |\n| A file that you cannot read | A person who can read it |\n\nTwo things never go into a question: a secret, such as a password or a key, and data of a customer. Most assistants run the model on the computers of another company. Write `REDACTED` at the place of a secret, and use only the tools that your company permits.\n\nDo one more check when an answer brings a new package: does it exist, and is it the project that you mean? Models invent names of packages too, and an attacker can register such a name. The lesson [The software supply chain](#d63) shows how to check a package.\n\nTwo similar checks for other files:\n\n- Kubernetes: `kubectl apply --dry-run=server` asks a real cluster, and it changes nothing.\n- Shell: `shellcheck` finds common faults in a script.\n\nThey have the same limit as the checks of this page. Each one answers only its own question.",
    "no_figure": "Four cases with one answer each are a table.",
    "q": "Do you need all this for each answer?",
@@ -470,8 +470,8 @@
    "plain": "All the text that the model reads for one answer: your question, files, errors and the talk before it."
   },
   {
-   "term": "Source",
-   "plain": "The part of a firewall rule that says which addresses can come in. `0.0.0.0/0` means all of them."
+   "term": "AI model",
+   "plain": "A program that learned from many texts. It writes the text that is likely to come next, piece by piece. Likely is not the same as true."
   },
   {
    "term": "Terraform plan",
@@ -1099,7 +1099,7 @@
     "callout": [
      "insight",
      "Key idea",
-     "The model fills a gap in your question with a guess."
+     "The model writes what is likely. So it fills a gap in your question with a guess."
     ],
     "part": 1
    },

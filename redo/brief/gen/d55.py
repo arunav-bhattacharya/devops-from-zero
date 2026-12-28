@@ -152,6 +152,14 @@ The first question gives the story of the order. These are the five lines of our
 
 Version 1.4 has no line `order saved`. A line that is missing is also an answer, but only when you know which lines a good order has. So write one line for the start and one line for the end of each work.
 
+The repair is a key for each payment. It opens nothing and is no secret: it is the number of the order, and the shop sends it with each try. The payment service keeps a list of these numbers:
+
+| Request | Key | In the list? | What the service takes |
+|---|---|---|---|
+| First, from version 1.4 | 4711 | no | €48.00 |
+| Second, from version 1.5 | 4711 | yes | nothing |
+| Second, with no key | none | it cannot know | €48.00 again |
+
 The time in the store is world time, UTC. Kibana shows it in the time of your computer, so your hours are different from the hours in the terminal.
 
 Look at these things before you believe an empty page:
@@ -294,15 +302,15 @@ SECTIONS = [
      "next": "Which lines tell the reason for the double payment?",
      "refs": [{"title": "Elastic: how the types of new fields are chosen", "url": ES + "manage-data/data-store/mapping/dynamic-field-mapping", "kind": "docs"},
               {"title": "Elastic: the keyword type", "url": ES + "reference/elasticsearch/mapping-reference/keyword", "kind": "docs"}]},
-    {"h": "Find the double payment", "steps": [16, 19], "still": "18.96", "body": S4, "try": T4, "no_figure": "Five lines with a time, a version and an event are a table.",
+    {"h": "Find the double payment", "steps": [16, 20], "still": "18.96", "body": S4, "try": T4, "no_figure": "Five lines with a time, a version and an event are a table.",
      "q": "Which lines tell the reason for the double payment?",
      "next": "Carl wrote to the shop. Which customers did not see it?",
      "refs": [{"title": "Elastic: KQL", "url": ES + "explore-analyze/query-filter/languages/kql", "kind": "docs"}]},
-    {"h": "Who else paid two times?", "steps": [20, 21], "still": "20.96", "body": S5, "try": T5, "no_figure": FILM,
+    {"h": "Who else paid two times?", "steps": [21, 22], "still": "21.96", "body": S5, "try": T5, "no_figure": FILM,
      "q": "Which customers paid two times and did not see it?",
      "next": "Do you always need such a store, and can you trust it?",
      "refs": [{"title": "Elastic: ES|QL in Kibana", "url": ES + "explore-analyze/query-filter/languages/esql-kibana", "kind": "docs"}]},
-    {"h": "When you need it", "steps": [22, 24], "still": "23.96", "body": S6, "figure": PLACES, "try": T6,
+    {"h": "When you need it", "steps": [23, 25], "still": "24.96", "body": S6, "figure": PLACES, "try": T6,
      "q": "Do you always need such a store, and can you trust it?",
      "next": "This lab has one computer. A cluster has many, and the disk of the store gets full. The lesson [Collect the logs of a whole cluster](#d56) goes on there.",
      "refs": [{"title": "Docker: the journald logging driver", "url": DOCK + "drivers/journald/", "kind": "docs"},
@@ -385,9 +393,9 @@ L = {
          "options": ["`jq` stops, because the text is not JSON", "`jq` skips the warning", "The warning goes to standard error", "Nothing changes for `jq`"],
          "answer": 0, "why": "`print` writes to standard output, so the warning stands in the middle of the JSON. The same is true for a log: one line that is not JSON gets no fields from the filter of Fluent Bit."}],
     "terms": [
+        {"term": "Key for a payment", "plain": "A number for one payment, and no secret. The payment service remembers it, so a second request with the same key takes no money."},
         {"term": "Container log", "plain": "The lines that the program in a container writes. Docker keeps them until the container is deleted."},
         {"term": "Structured log", "plain": "A log where each line has names and values, usually as JSON."},
-        {"term": "Fluent Bit", "plain": "A small collector. It takes log lines, makes fields and sends them to a store."},
         {"term": "Elasticsearch", "plain": "A store that makes a list of all words, so it finds lines quickly."},
         {"term": "Document and index", "plain": "A document is one line with its fields. An index is a named group of documents, here one for each day."},
         {"term": "Token", "plain": "A word as Elasticsearch stored it, in small letters. A search compares full tokens."},

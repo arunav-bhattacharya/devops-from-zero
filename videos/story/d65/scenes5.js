@@ -1,8 +1,8 @@
-/* Steps 17 to 21: the table of the checks, the pipeline, when less is enough, dos and don'ts, the firewall again. */
+/* Steps 18 to 22: the table of the checks, the pipeline, when less is enough, dos and don'ts, the firewall again. */
 (function () {
   var k = KIT, S = k.S, t = k.work, R = k.pr, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, C = k.COL, D = k.tokd, H = k.h65, A = k.ai, o = H.o, mono = H.mono, mid = H.mid, big = H.big;
 
-  S[17] = function () {
+  S[18] = function () {
     var s = '', X = 96, Y = 92, NX = 440, cw = 148, HH = 76, RH = 96, cx = function (j) { return NX + cw * (j + .5); }, ry = function (i) { return Y + HH + RH * (i + .5); };
     var COLS = [['Form', 'source', '2@form'], ['Plan', 'find', '6@plan'], ['Scan', 'guardrail', '3@scan'], ['Team rule', 'test', '4@own'], ['Person', 'person', '5@person']], ROWS = [['A name that does not exist', 'protocol', 2, '@name', 0, '@form'], ['Port 22 open for all', 'On the list of the scan', 3, '@open', 2, '@scan'], ['Port 5432 open for all', 'The door of the database', 4, '@open', 3, '@own'], ['A rule nobody asked for', 'The second rule: port 22', 5, '@second', 4, '@person']];
     s += part('<rect class="sheet" x="' + X + '" y="' + Y + '" width="1088" height="' + (HH + 4 * RH) + '" rx="14"/>' + text(X + 28, Y + 47, 'The fault', B) + '<path class="own" d="M' + NX + ',' + (Y + 14) + ' V' + (Y + HH + 4 * RH - 14) + '" stroke="#DCE5F2" stroke-width="2"/>' + [0, 1, 2, 3].map(function (i) { return '<path class="rule" d="M' + X + ',' + (Y + HH + i * RH) + ' H1184"/>'; }).join('') + [0, 1, 2, 3].map(function (i) { return [0, 1, 2, 3, 4].map(function (j) { return '<circle class="own" cx="' + cx(j) + '" cy="' + ry(i) + '" r="6" fill="#DDE4F0"/>'; }).join(''); }).join(''), KP(o(0, 0, [])));
@@ -15,7 +15,7 @@
     return { s: s, dy: 0 };
   };
 
-  S[18] = function () {
+  S[19] = function () {
     var s = '', X = 96, W = 640, RX = 764, RW = 420, y = function (i) { return 340 + i * 46; };
     s += '<g>' + R.page(X, 92, W, 554, o(2, '@pull', ['2@pull']), { title: 'Report tool: firewall rule', no: 58, repo: 'bookshop / cloud', from: 'report-tool' });
     s += H.box(X + 20, 250, W - 40, 264, k.known('pipeline', X + 54, 284, 38) + text(X + 84, 292, 'checks', { s: 'font-weight:700' }), o(2, '@runs', ['3@job'])) + t.tag('Required', X + W - 110, 284, o(3, '@required', ['3@required']));
@@ -31,7 +31,7 @@
     return { s: s, dy: 0 };
   };
 
-  S[19] = function () {
+  S[20] = function () {
     var s = '', Q = [['document', 'A text, or a small script', 'Only for your own laptop', 2, '@text', 'Read it, and run it', 'This is enough', 3, '@read', '@enough', 'shell'], ['network', 'A change outside', 'A server, a network or data', 4, '@changes', 'Checks and a review', 'All that you saw here', 5, '@checks', '@review', 'guardrail'], ['find', 'You cannot read this file', 'Its language is new to you', 6, '@cannot', 'Ask a person who can', 'A green check is not enough', 7, '@ask', '@green', 'person']];
     s += part(H.mid(640, 360, 'Do you need all this for each answer?', 38, 700), KP(o(0, 0, [], 2))) + part(H.mid(640, 412, 'Three cases', 28, 560), KP(o(1, '@three', [], 2)));
     s += Q.map(function (q, i) { var y = 100 + i * 186; return (i ? H.ghost(96, y, 520, 166, '', o(2, 0, [], q[3] + q[4])) : '') + H.ghost(690, y, 494, 166, '', o(2, 0, [], q[7] + q[8])); }).join('') + Q.map(function (q, i) { var y = 100 + i * 186, h = 166, a = q[3] + q[4], b = q[7] + q[8];
@@ -39,7 +39,7 @@
     return { s: s, dy: 0 };
   };
 
-  S[20] = function () {
+  S[21] = function () {
     var s = k.dos([
       ['Give addresses, versions, errors', 'It fills each gap with a guess', 2, '@give', '@fills'],
       ['Ask for one small change', 'Ten lines are easier than 500', 3, '@ask', '@read'],
@@ -51,8 +51,8 @@
     return { s: s + H.box(96, 566, 1088, 74, k.known('test', 140, 603, 46) + text(178, 611.5, 'Test each check with a bad file, not only with a good one', { s: 'font-size:26px;font-weight:650' }), o(8, '@test', ['8@test'])), dy: 0 };
   };
 
-  // step 21: the garden fence of the opening with its cure; the open rule is red before the merge
-  S[21] = function () {
+  // step 22: the garden fence of the opening with its cure; the open rule is red before the merge
+  S[22] = function () {
     var s = '', d = H.pen, FX = 118, FY = 112, F = function (w) { return H.fence(d, FX, FY, w); }, f = function (w, op, id) { return part((id ? '<g id="' + id + '">' : '') + '<g class="own">' + F(w) + '</g>' + (id ? '</g>' : ''), KP(op)); }, RX = 520, RW = 664, cy = FY + H.FY + 236, plate = function (x, w, q, op, ok) { return part('<g class="own"><rect x="' + x + '" y="' + (FY + 172) + '" width="' + w + '" height="38" rx="6" fill="' + (ok ? '#CFE8DF' : '#F6D5CB') + '" stroke="' + (ok ? '#1F5B3E' : '#A03E28') + '" stroke-width="1.800"/></g>' + mid(x + w / 2, FY + 199, q, 22, 700, ok ? '#1F5B3E' : '#A03E28'), KP(op)); };
     s += '<g id="w21">' + H.box(96, 100, 390, 520, '', o(0, 0, ['1@firewall'])) + f('back', o(0, 0, [])) + t.txt(FX + 172, FY + 97, 'Database', o(0, 0, []), { a: 'middle', s: 'font-size:23px;font-weight:700' });
     s += f('g1open', o(0, 0, [], '3@address')) + f('g1ok', o(3, '@address', [])) + f('small', o(0, 0, [])) + f('g2closed', o(0, 0, [], '2@open')) + f('g2bad', o(2, '@open', [], '3@next')) + f('g2closed', o(3, '@next', []));

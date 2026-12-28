@@ -26,7 +26,7 @@
 |---|---|---|---|
 | 1 | Where are the orders of the afternoon? |  | 41 s |
 | 2 | Four to add, and she said yes |  | 29 s |
-| 3 | The new address goes into the shop |  | 36 s |
+| 3 | The new address goes into the shop |  | 43 s |
 | 4 | A library and its catalogue |  | 29 s |
 | 5 | A second clerk with an empty catalogue |  | 22 s |
 | 6 | The catalogue is the state |  | 29 s |
@@ -49,7 +49,7 @@
 | 23 | Dos and don’ts |  | 40 s |
 | 24 | One book for the team, and your turn |  | 30 s |
 
-Total: about 12:57.
+Total: about 13:03.
 
 ### 1. Where are the orders of the afternoon?
 
@@ -77,14 +77,15 @@ Total: about 12:57.
 
 ### 3. The new address goes into the shop
 
-**Picture:** The editor with shop.env: DB_HOST=tea-db-calm-owl. At “writes” this line gets a minus, and DB_HOST=tea-db-brave-fox comes with a plus. At “each new order” the paper 1042 goes from the shop along a line to the database brave-fox; the line to calm-owl is gone. At “makes one” an empty table “orders” appears in brave-fox. Then the terminal: docker ps with two rows “fe8419f9b6c4  tea-db-brave-fox” and “4b8d1bc0ec35  tea-db-calm-owl” (two columns only). At “morning” the command ./shop.sh list tea-db-calm-owl with 1038, 1039, 1040, 1041. At “afternoon” ./shop.sh list with 1042, 1043, 1044. At the right the two databases as containers with their orders in them; the store looks only at calm-owl.
+**Picture:** The editor with shop.env: DB_HOST=tea-db-calm-owl. At “writes” this line gets a minus, and DB_HOST=tea-db-brave-fox comes with a plus. At “each new order” the paper 1042 goes from the shop along a line to the database brave-fox; the line to calm-owl is gone. At “makes one” an empty table “orders” appears in brave-fox. Then the terminal: docker ps with two rows “fe8419f9b6c4  tea-db-brave-fox” and “4b8d1bc0ec35  tea-db-calm-owl” (two columns only). At “morning” the command ./shop.sh list tea-db-calm-owl with 1038, 1039, 1040, 1041. At “afternoon” ./shop.sh list with 1042, 1043, 1044. At the right the two databases as containers with their orders in them; the store looks only at calm-owl. At “table” (sentence 4) the table large at the left: two columns, number and tea; the order 1042 is one row.
 
 1. The shop has a small file of settings. One line in it is the address of the database: calm owl.
 2. Zoe thinks: my change gave the database a new address. So she writes brave fox into this line.
 3. The shop reads the line for each new order. If the table for the orders is missing, it makes one.
-4. So no error comes here. Now Zoe types docker ps, and she sees two databases.
-5. Calm owl has the four orders of the morning, and the store looks there.
-6. Brave fox has the three orders of the afternoon, and nobody looks there.
+4. A table is a list in the database: one row for each order, and one column for each fact.
+5. So no error comes here. Now Zoe types docker ps, and she sees two databases.
+6. Calm owl has the four orders of the morning, and the store looks there.
+7. Brave fox has the three orders of the afternoon, and nobody looks there.
 
 ### 4. A library and its catalogue
 

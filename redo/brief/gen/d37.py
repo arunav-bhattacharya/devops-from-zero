@@ -109,7 +109,7 @@ Two questions are safer:
 
 S3 = """Put values that people change into `defaults`, and only fixed details into `vars`. A role that does the opposite cannot be used by another team.
 
-This is the role of the emails:
+A role of Ansible has no rights, as a role in the cloud has. It is a folder for one job. This is the role of the emails:
 
 | Folder | Content | Question that it answers |
 |---|---|---|

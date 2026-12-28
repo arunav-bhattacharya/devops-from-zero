@@ -7,6 +7,7 @@
     var s = '', Y = 300, H = 112, RY = 508, JOB = ['Takes the order', '€19.50', 'Seat 3C', 'Takes the money', 'Keeps each order'], AT = [[4, '@ticket', '@takes'], [4, '@price', '@knows'], [5, '@seat', '@finds'], [5, '@payment', '@takes'], [6, '@store', '@keeps']];
     s += t.who('Max', 150, 186, 1.0, { on: 0, now: ['1@max'] }) + k.duo(222, 124, 296, 'Max, developer', 'Works on this shop', { on: 0, now: ['1@works'] }, C.BLUE[1]);
     s += k.duo(560, 124, 624, 'Service', 'A small program with one job, behind the network', { on: 3, now: ['3@service'], wait: '@service' }, '#3F8F5F');
+    s += k.duo(280, 444, 720, 'The same word on Kubernetes', 'A Service: one fixed name for some Pods', { on: 3, off: 4, now: ['3@kubernetes'], wait: '@kubernetes' }, C.GREY ? C.GREY[1] : '#8794AE');
     s += part(LG.hl(96, Y, 1088, H, 16) + k.crate(96, Y, 1088, H, 'Train Tickets', { sign: 'tickets', fs: 34, c: '#5E6E8C' }), KP({ on: 1, off: '2@small', now: ['1@train'], wait: '@train' }));
     s += TR.row(Y, H, function (i) { return i < 4 ? { on: 2, now: [AT[i][0] + AT[i][1], '7@asks'].slice(0, i === 0 ? 2 : 2), wait: L(2, '@small', 0) + 240 + i * 130 } : { on: 6, now: ['6@store', '7@store'], wait: '@store' }; });
     AT.forEach(function (a, i) { s += part(LG.tx(TR.X(i), Y + H + 42, JOB[i], 24, INK, 650, 'middle'), KP({ on: a[0], now: [], wait: a[2] })); });
@@ -26,7 +27,7 @@
     // the sum
     s += TR.sheet(96, 458, 1088, 188, { on: 2, now: [], wait: 0 });
     var X = [116, 330, 526, 760], W = [198, 180, 218, 220], cell = function (i, n, v, o) { return part(LG.hl(X[i], 472, W[i], 52, 13) + '<g class="own"><rect x="' + X[i] + '" y="472" width="' + W[i] + '" height="52" rx="11" fill="#E3F2E9" stroke="#3F8F5F" stroke-width="1.800"/></g>' + LG.tx(X[i] + 14, 505, n, 22, INK, 560) + LG.tx(X[i] + W[i] - 14, 505, v, 22, OK, 700, 'end'), KP(o)); };
-    s += cell(0, 'price', '0.3 ms', { on: 3, now: [], wait: '@price' }) + cell(1, 'seat', '0.3 ms', { on: 3, now: [], wait: '@seat' }) + cell(2, 'payment', '45.5 ms', { on: 4, now: [], wait: '@payment' }) + cell(3, 'store', '0.0004 ms', { on: 5, now: [], wait: '@one' });
+    s += cell(0, 'price', '0.3 ms', { on: 3, now: [], wait: '@price' }) + cell(1, 'seat', '0.3 ms', { on: 3, now: [], wait: '@seat' }) + cell(2, 'payment', '45.5 ms', { on: 4, now: [], wait: '@payment' }) + cell(3, 'store', '0.0004 ms', { on: 5, now: [], wait: '@millionth' });
     s += part(LG.tx(1074, 506, '= 46 ms', 28, OK, 700, 'middle'), KP({ on: 6, now: ['6@forty'], wait: '@forty' }));
     s += part(LG.tx(116, 560, 'Ivo waits', 23, INK, 650) + '<g class="own"><rect x="116" y="572" width="1048" height="54" rx="10" fill="#EBC3B7" stroke="#C4573F" stroke-width="1.800"/></g>', KP({ on: 2, now: ['6@ivo'], wait: '@eight' })) + part(LG.tx(1150, 607, '7,888 ms', 24, BAD, 700, 'end'), KP({ on: 2, now: [], wait: '@eight' }));
     s += part('<g class="own"><path d="M116,582 a10,10 0 0 1 10,-10 h1 v54 h-1 a10,10 0 0 1 -10,-10 Z" fill="#2F7D55"/></g>', KP({ on: 6, now: [], wait: '@four' }));

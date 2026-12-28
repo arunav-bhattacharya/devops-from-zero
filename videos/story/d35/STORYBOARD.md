@@ -33,12 +33,12 @@
 | 4 | A key for one round |  | 29 s |
 | 5 | The guard is a plan |  | 32 s |
 | 6 | What is a bucket, and what is its block? |  | 33 s |
-| 7 | The private bucket as code |  | 41 s |
+| 7 | The private bucket as code |  | 46 s |
 | 8 | What are credentials? |  | 32 s |
 | 9 | The door is closed |  | 26 s |
 | 10 | What is remote state? |  | 41 s |
 | 11 | What is the state lock? |  | 31 s |
-| 12 | What is OIDC? |  | 35 s |
+| 12 | What is OIDC? |  | 36 s |
 | 13 | What are a role and its trust policy? |  | 38 s |
 | 14 | One role to look, one role to change |  | 32 s |
 | 15 | Ask, check, build |  | 34 s |
@@ -52,7 +52,7 @@
 | 23 | Dos and don’ts |  | 36 s |
 | 24 | The blind is down, and your turn |  | 35 s |
 
-Total: about 13:31.
+Total: about 13:38.
 
 ### 1. We are sorry: your invoices were open
 
@@ -128,8 +128,9 @@ Total: about 13:31.
 3. Usually, two buckets in AWS cannot have the same name. With this number, the name is free.
 4. The second block has the four switches, and each one says true.
 5. Two more blocks: one keeps the old versions of each file, and one encrypts the files.
-6. In a new bucket, the four switches are on already. So why does Peter write them?
-7. Because now a plan can check them, and a colleague can see them in a review.
+6. To encrypt means: mix the text with a key. Without this key, nobody can read it.
+7. In a new bucket, the four switches are on already. So why does Peter write them?
+8. Because now a plan can check them, and a colleague can see them in a review.
 
 ### 8. What are credentials?
 
@@ -184,7 +185,7 @@ Total: about 13:31.
 3. OIDC is a way with no stored key. The job shows a pass, and the cloud checks it.
 4. GitHub writes a new pass for each job, and signs it. The pass ends soon.
 5. On it stand the repository, and the place that the job works for, here production.
-6. The cloud checks the signature of GitHub. So it knows that the pass is real.
+6. The cloud checks the signature with the public key of GitHub. So it knows that the pass is real.
 
 ### 13. What are a role and its trust policy?
 

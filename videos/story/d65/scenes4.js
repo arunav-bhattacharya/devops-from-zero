@@ -1,9 +1,9 @@
-/* Steps 12 to 16: the own rule and its tests, the plan as data, the context, the second draft, the review. */
+/* Steps 13 to 17: the own rule and its tests, the plan as data, the context, the second draft, the review. */
 (function () {
   var k = KIT, S = k.S, t = k.work, R = k.pr, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, C = k.COL, D = k.tokd, H = k.h65, A = k.ai, o = H.o, mono = H.mono, mid = H.mid, big = H.big, DIR = 'check-the-answer';
   var Z = H.Z;
 
-  S[12] = function () {
+  S[13] = function () {
     k.dir = DIR; var s = '', T = H.tm(96, 482, 652, 164, o(7, 0, [])), ok = Z('ok'), i;
     s += H.row({ form: ok, plan: Z('eye'), scan: ok, own: [['open', o(1, '@team#2', ['1@team#2'], '7@pass')], ['ok', o(7, '@pass', ['7@trust'])]] });
     // the rule: one sentence, then a small script
@@ -21,7 +21,7 @@
     return { s: s, dy: 0, go: H.each(7, function (n, mv) { var Y = function (j) { return j < 3 ? 150 : j < 5 ? 70 : 0; }; if (mv && n && Y(n) !== Y(n - 1)) k.fly('b12', mv, [[0, [0, Y(n - 1)], 1, 'cubic-bezier(.45,0,.2,1)'], [480, [0, Y(n)], 1]]); else k.fly('b12', false, [[0, [0, Y(n)], 1]]); }) };
   };
 
-  S[13] = function () {
+  S[14] = function () {
     k.dir = DIR; var s = '', T = H.tm(96, 452, 1088, 194, o(1, '@command', [])), ok = Z('ok');
     s += H.row({ form: ok, plan: Z('eye', ['1@data']), scan: ok, own: [['ok', o(0, 0, [], '2@own')], ['open', o(2, '@own', ['2@own'], '3@deny')], ['bad', o(3, '@deny', ['5@sentence', '6@found'])]] });
     s += k.file(96, 246, 'plan.out', { on: 0, now: ['1@data'] }, { icon: 'document', w: 210 }).s + t.ar('M318,272 H372', [384, 272], o(1, '@writes'), NAVY, { w: 5 }) + t.ide(396, 172, 440, 262, 'plan.json', o(1, '@json', ['1@json', '2@plan']));
@@ -33,7 +33,7 @@
     return k.typed({ s: s, dy: 0 }, 6);
   };
 
-  S[14] = function () {
+  S[15] = function () {
     var s = '', CX = 96, CW = 720, y = function (i) { return 176 + i * 70; };
     s += '<g id="z14">' + A.context(CX, 96, CW, 550, o(2, '@context', ['2@context']), 'All that the model reads for one answer') + A.model(884, 96, 300, 230, o(0, 0, ['2@model', '5@model'])) + part(k.known('ai-agent', 1130, 140, 48), KP(o(1, '@assistant', [])));
     s += H.box(96, 96, CW, 230, k.known('ai-agent', 190, 211, 110) + big(280, 200, 'A second try', 34, 700) + text(280, 244, 'With a better context', { s: 'font-size:27px' }), o(0, 0, ['1@second', '1@context'], 2)) + t.ar('M826,211 H862', [874, 211], o(1, '@assistant', [], 2), NAVY, { w: 5 }) + t.ar('M826,211 H862', [874, 211], o(2, '@reads'), NAVY, { w: 5 }) + '</g>';
@@ -47,7 +47,7 @@
     return { s: s, dy: 0, go: H.down('z14', 2, 140, 7) };
   };
 
-  S[15] = function () {
+  S[16] = function () {
     k.dir = DIR; var s = '', T = H.tm(96, 388, 1088, 258, o(4, 0, [])), LIM = '4@sends', tf = [D.k('resource') + ' ' + D.s('"aws_vpc_security_group_ingress_rule"') + ' ' + D.s('"report"') + ' {', H.kv('ip_protocol', 'tcp'), H.kv('to_port', '5432'), H.kv('cidr_ipv4', '203.0.113.25/32'), '}   ' + D.c('... one more block, folded')], no = [1, 4, 6, 7, 8];
     s += H.row({ form: [['open', o(0, 0, ['3@check'], '5@valid')], ['ok', o(5, '@valid', ['5@form', '6@green'])]], plan: [['open', o(0, 0, [], '4@plan')], ['eye', o(4, '@plan', ['4@plan'])]], scan: [['open', o(0, 0, [], '5@scan')], ['ok', o(5, '@scan', ['5@scan', '6@green'])]], own: [['open', o(0, 0, [], '5@ok')], ['ok', o(5, '@ok', ['5@own', '6@green'])]] });
     s += '<g id="u15">' + t.ide(96, 168, 760, 206, 'draft-2/report.tf', { on: 0, now: ['1@second'] }) + tf.map(function (r, i) { return t.src(104, 234 + i * 31, 744, no[i], r, { on: 0, now: i === 3 ? ['1@address', '1@slash'] : [] }); }).join('');
@@ -63,7 +63,7 @@
     return { s: s, dy: 0, go: H.down('u15', 4, 110, 7) };
   };
 
-  S[16] = function () {
+  S[17] = function () {
     k.dir = DIR; var s = '', X = 480, W = 704, y0 = 92, ROW = [[H.RES('report').replace('aws_vpc_security_group_ingress_rule', 'aws_vpc_...ingress_rule'), 1], [H.kv('to_port', '5432'), 6], [H.kv('cidr_ipv4', '203.0.113.25/32'), 7], ['}', 8], [H.RES('ssh').replace('aws_vpc_security_group_ingress_rule', 'aws_vpc_...ingress_rule'), 10], [H.kv('to_port', '22'), 15], [H.kv('cidr_ipv4', '10.0.0.0/16'), 16], ['}', 17]], plain = function (r) { return r.replace(/<[^>]+>/g, ''); }, OUT = '7@takes', FY = 212, yy = function (i) { return FY + 60 + i * 32; };
     s += R.page(X, y0, W, 554, { on: 0, now: ['1@change'], off: 7 }, { title: 'Report tool: firewall rule', no: 58, repo: 'bookshop / cloud', from: 'report-tool' });
     s += '<g id="d16">' + R.file(X + 16, FY + 34, W - 32, 310, 'report.tf', { on: 0, now: [], off: 7 }, { plus: 17, minus: 0 }) + ROW.map(function (r, i) { return R.line(X + 16, yy(i) + 34, W - 32, '', r[1], plain(r[0]), 'add', { on: 0, now: i === 2 ? ['2@address'] : i > 3 ? ['3@second'] : [], off: 7 }); }).join('') + '</g>';

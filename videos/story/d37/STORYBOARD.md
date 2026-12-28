@@ -34,7 +34,7 @@
 | 9 | What is precedence? |  | 36 s |
 | 10 | The command that looks good |  | 33 s |
 | 11 | Search for the name |  | 33 s |
-| 12 | What is a role? |  | 39 s |
+| 12 | What is a role? |  | 46 s |
 | 13 | Defaults are weak, vars are strong |  | 34 s |
 | 14 | One home for the value |  | 31 s |
 | 15 | Look before the run |  | 30 s |
@@ -46,7 +46,7 @@
 | 21 | Dos and don’ts |  | 44 s |
 | 22 | The email comes, and your turn |  | 30 s |
 
-Total: about 12:34.
+Total: about 12:41.
 
 ### 1. Nobody gets an email
 
@@ -173,16 +173,17 @@ Total: about 12:34.
 
 ### 12. What is a role?
 
-**Picture:** The folder roles/mail opens in the tree, large. One folder after the other lights up at its word, with its content beside it: tasks (“The mail settings are correct”, “The mail service runs”), templates (mail.env.j2), handlers (“Restart the mail service”), defaults and vars (two small lists of values, vars has the red line mail_host). At “short” the file site.yml with five lines: “hosts: web”, “roles:”, “- mail” get marks. At “other team” the folder is copied to a second laptop with its own group_vars. At “without” three long playbooks with the same block of tasks, in grey.
+**Picture:** The folder roles/mail opens in the tree, large. One folder after the other lights up at its word, with its content beside it: tasks (“The mail settings are correct”, “The mail service runs”), templates (mail.env.j2), handlers (“Restart the mail service”), defaults and vars (two small lists of values, vars has the red line mail_host). At “short” the file site.yml with five lines: “hosts: web”, “roles:”, “- mail” get marks. At “other team” the folder is copied to a second laptop with its own group_vars. At “without” three long playbooks with the same block of tasks, in grey. At “cloud” a grey card below: in the cloud, a name with rights.
 
 1. What is this folder? A role is a folder for one job. This one looks after the emails.
-2. Its tasks say what must be true: the settings are correct, and the mail service runs.
-3. Its templates folder has the file with the empty fields.
-4. Its handler starts the mail service again, but only after a change.
-5. And two of its folders have values: defaults and vars.
-6. So the playbook gets short: the group web, and the name of the role.
-7. Another team can take the same folder, and give it other values.
-8. Without a role, each playbook has its own copy of these tasks.
+2. Be careful with this word. In the cloud, a role is a name with rights. Here, it is a folder.
+3. Its tasks say what must be true: the settings are correct, and the mail service runs.
+4. Its templates folder has the file with the empty fields.
+5. Its handler starts the mail service again, but only after a change.
+6. And two of its folders have values: defaults and vars.
+7. So the playbook gets short: the group web, and the name of the role.
+8. Another team can take the same folder, and give it other values.
+9. Without a role, each playbook has its own copy of these tasks.
 
 ### 13. Defaults are weak, vars are strong
 

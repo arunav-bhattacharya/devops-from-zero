@@ -1,6 +1,6 @@
 // signs on the things that the voice explains, made from signs.txt by cv.py DIR signs
 KIT.cues = {"2": [[2, "empty", "look", "No commit", 0], [7, "nobody", "bad", "Nobody looks at the log", 0]],
- "3": [[1, "cannot", "bad", "A person cannot read it", 0], [4, "false", "bad", "a false shop", 0], [6, "another", "look", "Another project", 0]],
+ "3": [[1, "cannot", "bad", "A person cannot read it", 0], [5, "false", "bad", "a false shop", 0], [7, "another", "look", "Another project", 0]],
  "4": [[2, "used", "look", "projects used it", 0]],
  "8": [[1, "forty", "look", "40 signs", 0]],
  "9": [[2, "not", "bad", "you do not see them all", 0], [4, "moment", "look", "The tool locks this moment", 0]],
@@ -8,7 +8,7 @@ KIT.cues = {"2": [[2, "empty", "look", "No commit", 0], [7, "nobody", "bad", "No
  "11": [[2, "new", "look", "The next job gets a new key", 0]],
  "12": [[6, "no", "good", "No key of the registry", 0]],
  "13": [[1, "night", "bad", "Nobody asked for a version", 0]],
- "14": [[2, "rules", "look", "The gate has its own rules", 0], [6, "key", "look", "Made only now", 0], [7, "open", "bad", "A gate with no door", 0]],
+ "14": [[2, "rules", "look", "The gate has its own rules", 0], [7, "key", "look", "Made only now", 0], [8, "open", "bad", "A gate with no door", 0]],
  "15": [[4, "content", "look", "made from the content", 0], [6, "move", "bad", "Somebody can move it", 0]],
  "17": [[1, "sign", "look", "The sign has the answer", 0], [2, "says", "look", "The sign says who", 0]],
  "19": [[1, "old", "bad", "A fixed step gets old", 0], [2, "week", "look", "Each week: is there", 0], [5, "must", "look", "Then the pull request comes", 0], [6, "true", "good", "After about one day", 0]],

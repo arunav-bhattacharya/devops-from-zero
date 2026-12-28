@@ -117,7 +117,7 @@ STEPS = [
     step("The gate in front of the job", [
         beat("Mia pushes the tag v1.5.0, and the release starts.", "Mia pushes the tag, version one point five, and the release starts.",
              ["mia"], [("mia", "req")], [("mia", "tag v1.5.0", "sand")]),
-        beat("The job names the environment production, so GitHub makes it wait.", None,
+        beat("The job names the environment production, a gate. So GitHub makes the job wait.", None,
              ["post"], [], [("post", "production: waiting", "violet")]),
         beat("GitHub asks Max, and he looks at the changes behind the tag.", None,
              ["max"], [("yes", "msg")], [("post", "production: waiting", "violet"), ("side", "reads the changes", "sand")]),

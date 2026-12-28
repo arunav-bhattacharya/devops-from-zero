@@ -1,4 +1,4 @@
-/* Steps 15 to 19: two faults with two speeds, the page, the ticket, a place for each alarm, and the note of the page. The lines of the terminals are from redo/brief/runs/d49/film.log. */
+/* Steps 15 to 20: two faults with two speeds, the page, the ticket, a place for each alarm, and the note of the page. The lines of the terminals are from redo/brief/runs/d49/film.log. */
 (function () {
   var k = KIT, S = k.S, t = k.work, W = k.watch, part = k.part, label = k.label, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, C = k.COL, each = k.each, CL = '#C07F6E', OKC = '#7FA487', M = { a: 'middle' }, E = 'cubic-bezier(.45,0,.2,1)', RED = 'font-weight:650;fill:#8E3A26', GRN = 'font-weight:650;fill:#2F7D55';
   var big = function (x, y, q, z, c, a) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (a || 'middle') + '" style="font-size:' + z + 'px;font-weight:700;fill:' + (c || '#1F2A44') + '">' + q + '</text>'; }, sheet = function (x, y, w, h, r) { return '<rect class="hl" x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (w + 14) + '" height="' + (h + 14) + '" rx="' + ((r || 14) + 6) + '"/><rect class="sheet" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (r || 14) + '"/>'; };
@@ -40,22 +40,39 @@
     return { s: s, dy: 0, go: each(7, function (n, mv) { if (mv && n === 6) W.turn('m16', mv, 0, [[L(6, '@faster', 0), 30, 700]]); else if (mv && n === 7) W.turn('m16', mv, 0, [[L(7, '@lost', 0), 2.4, 500], [L(7, '@when', 0), 100, 1500]]); else W.turn('m16', false, n < 6 ? 0 : n === 6 ? 30 : 100); }) };
   };
 
-  // step 17: the slow leak
+  // step 17: why 14.4. The bar has the true scale: 30 days, and two percent of it are 0.6 days
   S[17] = function () {
+    var s = '', X = 96, W1 = 1088, BX = 120, BW = 1040, i, AM = '#C98A2B', duo2 = function (x, y, w, h, q, o) { return part(sheet(x, y, w, h) + q, KP(o)); };
+    s += duo2(X, 100, W1, 142, text(BX, 140, 'The budget of 30 days', B), { on: 1, now: ['2@budget'], wait: 0 }) + t.txt(BX + BW, 140, '720 hours', { on: 2, wait: '@seven' }, { a: 'end', s: 'font-size:28px;font-weight:700' });
+    s += part('<g class="own">' + Array.from({ length: 30 }, function (_, j) { return '<rect x="' + (BX + j * BW / 30 + 1) + '" y="164" width="' + (BW / 30 - 2) + '" height="54" rx="4" fill="#DCE8FC" stroke="#8FB0E4" stroke-width="1.400"/>'; }).join('') + '</g>', KP({ on: 1, now: [], wait: '@calculate' }));
+    s += part('<rect class="own" x="' + (BX + 1) + '" y="160" width="' + BW * .02 + '" height="62" rx="4" fill="' + AM + '" stroke="#7D5A00" stroke-width="2"/>', KP({ on: 3, now: [], wait: '@two' }));
+    // the calculation
+    s += duo2(X, 262, 532, 116, big(X + 266, 336, '2% of 720 hours = ?', 38), { on: 3, off: '4@fourteen', now: ['3@two'], wait: '@two' }) + duo2(X, 262, 532, 116, big(X + 266, 336, '2% of 720 hours = 14.4', 38, '#1D4FA3'), { on: 4, now: ['4@fourteen'], wait: '@fourteen' });
+    s += duo2(652, 262, 532, 116, k.known('schedule', 700, 320, 58) + text(744, 308, 'One hour on the clock', B) + text(744, 346, '14.4 hours of the budget', { s: 'font-size:26px;font-weight:700;fill:#8E3A26' }), { on: 5, now: ['5@hour'], wait: '@speed' });
+    // what is left
+    [['After 1 hour', '98% left', .98, '@wait', '#7FA487'], ['After a night of 8 hours', '84% left', .84, '@eight', AM], ['After about 2 days', 'Nothing left', 0, '@two', '#B4553F']].forEach(function (q, j) { var x = X + j * 368; s += duo2(x, 398, 352, 118, text(x + 22, 434, q[0], { s: 'font-size:23px' }) + big(x + 22, 468, q[1], 27, j === 2 ? '#8E3A26' : 0, 'start') + '<g class="own"><rect x="' + (x + 22) + '" y="484" width="308" height="16" rx="8" fill="#F1F3F8" stroke="#C3CEE0" stroke-width="1.400"/>' + (q[2] ? '<rect x="' + (x + 22) + '" y="484" width="' + 308 * q[2] + '" height="16" rx="8" fill="' + q[4] + '"/>' : '') + '</g>', { on: 6, now: ['6' + q[3]], wait: q[3] }); });
+    // in this shop
+    s += duo2(X, 536, 700, 106, text(X + 24, 574, 'This shop: 300 payments can fail in 30 days', { s: 'font-size:23px' }) + big(X + 24, 618, '2% of 300 = 6 in one hour', 32, 0, 'start'), { on: 7, now: ['7@six'], wait: 0 }) + duo2(816, 536, 368, 106, k.known('phone', 868, 589, 64) + big(918, 582, 'More than 6', 28, '#8E3A26', 'start') + text(918, 616, 'The phone rings', B), { on: 8, now: ['8@phone'], wait: '@more' });
+    return { s: s, dy: 0 };
+  };
+
+  // step 18: the slow leak
+  S[18] = function () {
     var s = '', X = 96, W1 = 580, CX = 940, CY = 372, y = function (i) { return 212 + i * 74; };
     s += part(sheet(X, 112, W1, 306) + k.head(X, 112, W1, 'ticket', 'Work for today', '#EDF1F8'), KP({ on: 1, now: ['2@list'], wait: '@morning' }));
-    ['New payment method', 'Update the documentation', 'Payments: 0.3% fail, all week'].forEach(function (q, i) { var o = i === 2; s += part('<rect class="hl" x="' + (X + 14) + '" y="' + (y(i) - 30) + '" width="' + (W1 - 28) + '" height="60" rx="10"/>' + (o ? '<rect class="own" x="' + (X + 14) + '" y="' + (y(i) - 30) + '" width="' + (W1 - 28) + '" height="60" rx="10" fill="#4680DB" fill-opacity=".14"/>' : '') + '<rect class="own" x="' + (X + 32) + '" y="' + (y(i) - 14) + '" width="28" height="28" rx="7" fill="#fff" stroke="' + (o ? '#2F6FD8' : '#8794AE') + '" stroke-width="2.6"/>' + text(X + 78, y(i) + 8, q, o ? B : {}), KP({ on: o ? 2 : 1, now: o ? ['2@ticket', '4@ticket'] : [], wait: o ? '@ticket' : '@morning' })); });
+    ['New payment method', 'Update the documentation', 'Payments: 0.3% fail, all week'].forEach(function (q, i) { var o = i === 2; s += part('<rect class="hl" x="' + (X + 14) + '" y="' + (y(i) - 30) + '" width="' + (W1 - 28) + '" height="60" rx="10"/>' + (o ? '<rect class="own" x="' + (X + 14) + '" y="' + (y(i) - 30) + '" width="' + (W1 - 28) + '" height="60" rx="10" fill="#4680DB" fill-opacity=".14"/>' : '') + '<rect class="own" x="' + (X + 32) + '" y="' + (y(i) - 14) + '" width="28" height="28" rx="7" fill="#fff" stroke="' + (o ? '#2F6FD8' : '#8794AE') + '" stroke-width="2.6"/>' + text(X + 78, y(i) + 8, q, o ? B : {}), KP({ on: o ? 2 : 1, now: o ? ['2@ticket', '5@ticket'] : [], wait: o ? '@ticket' : '@morning' })); });
     s += part(text(X + W1 - 36, y(2) + 8, 'Ticket', { a: 'end', s: 'font-weight:650;fill:#2F5FAE' }), KP({ on: 2, now: [], wait: '@ticket' }));
     // its speed: over the line of the ticket and under the line of the page
     s += W.speed('m17', CX, CY, 186, { on: 1, now: ['1@leak'], wait: '@slow' }, { num: 22, marks: [[1, 'Ticket', { on: 3, now: ['3@one'], wait: '@one' }, '#2F5FAE', 44, 0], [14.4, 'Page', { on: 3, now: [], wait: '@value' }, W.BAD, 22, 16]] }) + part(big(CX, CY + 62, '3', 46, '#2F6FD8') , KP({ on: 1, now: [], wait: '@slow' })) + part(text(CX, CY + 98, 'Burn rate of the leak', M), KP({ on: 1, now: [], wait: '@slow' }));
     s += part('<rect class="own" x="' + X + '" y="436" width="' + W1 + '" height="58" rx="14" fill="#E9F0FB" stroke="#8DA3C4" stroke-width="1.8"/>' + text(X + 24, 473, 'Ticket: burn rate above 1, for 3 days', { s: 'font-weight:650;fill:#2F5FAE' }), KP({ on: 3, now: [], wait: '@above' }));
-    s += part('<g class="own"><path d="M1146,530 a20,20 0 1 0 11,30 a17.500,17.500 0 0 1 -11,-30 Z" fill="#5F78A6"/></g>', KP({ on: 5, now: [], wait: '@sleep' })) + t.who(k.FRIDA, 800, 596, 1, { on: 5, now: ['5@sleep'], wait: '@nobody' }, {}, 'Frida') + k.duo(870, 516, 314, 'Frida sleeps', 'No alarm in the night', { on: 5, now: ['5@sleep'], wait: '@nobody' }, OKC);
-    s += t.who('Leo', 146, 596, 1, { on: 5, now: ['5@leo'], wait: 0 }) + k.duo(236, 516, 440, 'Leo, in the morning', 'Looks for the cause', { on: 5, now: ['5@leo'], wait: 0 }, C.BLUE[1], {}, { on: 5, wait: '@cause' });
-    return { s: s, dy: 0, go: each(5, function (n, mv) { if (mv && n === 1) W.turn('m17', mv, 0, [[L(1, '@slow', 0) + 200, 3, 800]]); else W.turn('m17', false, n ? 3 : 0); }) };
+    s += k.duo(X, 516, W1, '3 of 30 days', '10% of the budget is used', { on: 4, off: 6, now: ['4@three', '4@ten'], wait: '@three' }, '#2F5FAE');
+    s += part('<g class="own"><path d="M1146,530 a20,20 0 1 0 11,30 a17.500,17.500 0 0 1 -11,-30 Z" fill="#5F78A6"/></g>', KP({ on: 6, now: [], wait: '@sleep' })) + t.who(k.FRIDA, 800, 596, 1, { on: 6, now: ['6@sleep'], wait: '@nobody' }, {}, 'Frida') + k.duo(870, 516, 314, 'Frida sleeps', 'No alarm in the night', { on: 6, now: ['6@sleep'], wait: '@nobody' }, OKC);
+    s += t.who('Leo', 146, 596, 1, { on: 6, now: ['6@leo'], wait: 0 }) + k.duo(236, 516, 440, 'Leo, in the morning', 'Looks for the cause', { on: 6, now: ['6@leo'], wait: 0 }, C.BLUE[1], {}, { on: 6, wait: '@cause' });
+    return { s: s, dy: 0, go: each(6, function (n, mv) { if (mv && n === 1) W.turn('m17', mv, 0, [[L(1, '@slow', 0) + 200, 3, 800]]); else W.turn('m17', false, n ? 3 : 0); }) };
   };
 
-  // step 18: each alarm goes to its place
-  S[18] = function () {
+  // step 19: each alarm goes to its place
+  S[19] = function () {
     var s = '', X = 96, W0 = 372, PXX = 560, PW = 624, SX = 796, SW = 372, P = [['Page', 'Wakes a person', 'alarm', '#B4553F', 104, 202], ['Ticket', 'Work for the day', 'ticket', '#3F74C4', 320, 82], ['Dashboard', 'You look', 'dashboard', '', 416, 142], ['Delete', '', 'bin', '', 572, 74]];
     P.forEach(function (q, i) { var y = q[4], h = q[5], my = y + h / 2; s += part('<rect class="hl" x="' + (PXX - 6) + '" y="' + (y - 5) + '" width="' + (PW + 12) + '" height="' + (h + 10) + '" rx="18"/><rect class="sheet" x="' + PXX + '" y="' + y + '" width="' + PW + '" height="' + h + '" rx="13"/>' + k.known(q[2], PXX + 40, my, 48, q[3] ? { c: q[3] } : 0) + text(PXX + 74, my + (q[1] ? -4 : 8), q[0], B) + (q[1] ? text(PXX + 74, my + 26, q[1], { c: 'k', s: 'font-size:20px' }) : ''), KP({ on: 1, now: [['6@night'], ['4@ticket'], ['2@dashboard', '3@there'], ['5@deletes']][i], wait: L(1, '@place', 0) + (i - 3) * 160 })); });
     // the four rows of the week, and where they go
@@ -74,8 +91,8 @@
       if (n >= 2 && n <= 5) k.rollTo('n18', 6, mv, n - 2, [[L(n, R[n - 2][3], 0) + 900, n - 1]]); else if (n === 6) k.rollTo('n18', 6, mv, 4, [[L(6, '@three', 0), 5]]); else k.rollTo('n18', 6, false, n < 2 ? 0 : 5); }) };
   };
 
-  // step 19: the note of the page
-  S[19] = function () {
+  // step 20: the note of the page
+  S[20] = function () {
     k.dir = 'bookshop-watch';
     var s = '', X = 96, W1 = 424, TX = 536, TW = 648, y = function (i) { return 176 + i * 36; };
     s += part(sheet(X, 104, W1, 534), KP({ on: 1, now: ['2@note'], wait: 0 })) + W.alarm(X + 18, 122, W1 - 36, 'Customers cannot pay', '02:00', { on: 1, now: ['2@page'], wait: 0 }, 'bad');

@@ -48,7 +48,7 @@
 | 22 | Dos and don’ts |  | 38 s |
 | 23 | The same day, and your turn |  | 34 s |
 
-Total: about 11:53.
+Total: about 11:54.
 
 ### 1. One build file, two results
 
@@ -290,7 +290,7 @@ Total: about 11:53.
 1. Some rules help you in each project with Gradle.
 2. Type gradlew, because then the project chooses the version.
 3. Commit all four files of the wrapper, because without one of them, some laptop cannot start it.
-4. Write the checksum of Gradle into the wrapper, because then it refuses a changed download.
+4. Write the checksum of Gradle, its fingerprint, into the wrapper. It then refuses a changed file.
 5. Do not build a project with the Gradle of your laptop. It can have the wrong version.
 6. Do not type clean before each build, because it deletes the results that Gradle can use again.
 7. And do not skip the note at the end. It tells you what the next version will refuse.

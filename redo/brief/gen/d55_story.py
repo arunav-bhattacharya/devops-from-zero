@@ -151,7 +151,7 @@ step("Why does a search find nothing?",
      "One order is in the store, and it is paid. Max searches for the word payments. The answer is zero.",
      "But the line says: payment for this order is done. Why does the store not find it?",
      "Max asks how Elasticsearch cuts this text. It makes six words, in small letters.",
-     "Such a word is a token. The list of words has only tokens.",
+     "Such a word is called a token. Here, a token is no secret, only a word in the list.",
      "It has payment, but no payments with an s. And a search compares full tokens.",
      "He searches for payment, and there it is: one line.",
      "So zero does not always mean that nothing happened. Maybe you asked for the wrong word.",
@@ -200,14 +200,24 @@ step("What is Kibana?",
      more={2: .5, 3: .5, 5: .7})
 
 step("The line that is missing",
-     "The search field gets shorter: order: \"4711\". Five rows, the oldest first: 1.4 order received, 1.4 payment taken, 1.5 order open, 1.5 payment taken, 1.5 order saved. Between row 2 and 3 an empty red place comes at “missing”: “1.4 order saved: no line”. Then at the right the payment service as a counter: two requests come, both without a key, both get “yes”. At “key” the same with a key “4711”: the second one gets “known”, green.",
+     "The search field gets shorter: order: \"4711\". Five rows, the oldest first: 1.4 order received, 1.4 payment taken, 1.5 order open, 1.5 payment taken, 1.5 order saved. Between row 2 and 3 an empty red place comes at “missing”: “1.4 order saved: no line”. Then at the right the payment service as a counter: two requests come, both without a number, both get “yes”.",
      "Now he takes the second part of the question away, and sees all five lines of this order.",
      "Version one point four took the payment. After it, one line is missing: order saved.",
      "Version one point five found the order open, and paid again. This is the reason.",
-     "A payment service can refuse the second one, but only when both requests have the same key.",
-     "The shop did not send such a key. This is the fault to repair.",
      "The log does not repair the fault. But without the log, nobody finds it.",
-     more={2: .7, 3: .6, 5: .4})
+     more={2: .7, 3: .6})
+
+step("How does the same payment go through only one time?",
+     "Left the shop in its two versions, right the payment service with an empty list. A request flies from version 1.4 to the service: €48.00 and “number 4711”; the money is taken, and 4711 goes into the list. The same request flies from version 1.5; the service finds 4711 in its list, and takes nothing, green. At “key” the word “number” on both requests turns into “key”. At “new number” a small red strip: with a new number at each try, €48 and €48. At “did not send” the red words: the shop sent no key.",
+     "How can the shop repair this? Version one point five does not know what the old one did.",
+     "But the payment service was there both times. It can know it, if each request brings a number.",
+     "The first request says: forty-eight euros, and the number forty-seven eleven for this payment.",
+     "The service takes the money, and writes the number into a list.",
+     "The second request brings the same number. It is in the list, so the service takes no money.",
+     "Such a number is called a key. Be careful: this key opens nothing, and it is no secret.",
+     "It must be the same at each try. With a new number each time, the service takes money again.",
+     "The shop did not send such a key. This is the fault to repair.",
+     more={2: .5, 4: .5, 5: .7, 6: .6, 8: .4})
 
 step("Who else paid two times?",
      "Kibana again, now with one query in four lines: FROM tickets-logs-* | WHERE event == \"payment taken\" | STATS payments = COUNT(*) BY order | WHERE payments > 1. Each line lights up at its word, and beside it the data get smaller: all lines, the payments, a table with one row for each order (4710 1, 4711 2, 4712 2, 4713 2, 4714 1), then only the three rows with 2. The three rows stay, red, with 4712 and 4713 marked at “two more”.",
@@ -273,8 +283,8 @@ D = {
                "“At once” means that Fluent Bit sends the new lines each second. A search finds them some seconds later. A line can still get lost when Fluent Bit stops at the wrong moment. The page shows this with a test."],
     "poster": "1.96", "fine": ["morning", "evening", "nothing", "missing", "during"],
     "say": {"JSON": "jay-son", "KQL": "K Q L", "ES QL": "E S Q L", "curl": "curl", "tickets-old": "tickets old", "tickets-logs": "tickets logs", "docker rm": "docker R M", "docker compose ps": "docker compose P S", "kubectl": "cube control"},
-    "view": {"open": [1], "analogy": [5, 6], "back": [9], "job": [16, 20], "where": [2, 3, 4, 12, 18], "when": [22], "dos": [23],
-             "hard": {"the log is a part of the container": [2, 3, 4], "a line that a program can read": [7, 9], "an index of words": [10, 14], "document and index": [11], "text and keyword": [15], "why the shop paid two times": [16, 17, 19], "one question for all orders": [20]}},
+    "view": {"open": [1], "analogy": [5, 6], "back": [9], "job": [16, 21], "where": [2, 3, 4, 12, 18], "when": [23], "dos": [24],
+             "hard": {"the log is a part of the container": [2, 3, 4], "a line that a program can read": [7, 9], "an index of words": [10, 14], "document and index": [11], "text and keyword": [15], "why the shop paid two times": [16, 17, 19], "a key is only a number for one payment": [20], "one question for all orders": [21]}},
     "steps": S}
 F.mkdir(exist_ok=True, parents=True)
 (F / "story.json").write_text(json.dumps(D, ensure_ascii=False, indent=1) + "\n")

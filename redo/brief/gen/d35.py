@@ -108,7 +108,7 @@ So you need all four: two stop new rules, and two make old rules harmless. An AC
 
 A new bucket has these settings from the start, and AWS also encrypts each new file. Then why the code? In Terraform, a setting that you do not write is a setting that nobody checks.
 
-The two other blocks turn on the versions and name the encryption. The versions save you when a program writes a wrong file over a good one.
+The two other blocks turn on the versions and name the encryption. To encrypt means: mix the text with a key, so that nobody can read it without this key. AWS keeps the key, and it opens the file only for a request that has the right to read it. The versions save you when a program writes a wrong file over a good one.
 
 The name of the bucket must be free in all accounts of AWS. The number of the account makes this very probable. AWS also has names that belong only to your account. They end with the number, the region and `-an`."""
 
