@@ -34,11 +34,11 @@
 | 8 | An alarm that comes late |  | 31 s |
 | 9 | A normal user for each day |  | 32 s |
 | 10 | She signs in from the terminal |  | 43 s |
-| 11 | Who am I? |  | 43 s |
+| 11 | Who am I? |  | 40 s |
 | 12 | What is on the disk now? |  | 34 s |
-| 13 | What is a bucket? |  | 41 s |
+| 13 | What is a bucket? |  | 40 s |
 | 14 | The report and its old version |  | 32 s |
-| 15 | Share one file for five minutes |  | 38 s |
+| 15 | Share one file for five minutes |  | 37 s |
 | 16 | What is a policy? |  | 38 s |
 | 17 | What is a role? |  | 39 s |
 | 18 | Read yes, delete no |  | 39 s |
@@ -48,7 +48,7 @@
 | 22 | Dos and don’ts |  | 35 s |
 | 23 | Your turn |  | 35 s |
 
-Total: about 14:29.
+Total: about 14:22.
 
 ### 1. The key on the public page
 
@@ -108,7 +108,7 @@ Total: about 14:29.
 3. The worker does not get the master key, because one lamp needs only one door.
 4. The worker gets a card for this room only, and gives it back in the evening.
 5. This card belongs to the job. The next day, a different worker takes it and does the next job.
-6. A stolen card is dangerous too, until it ends. But it ends alone, and the master key does not.
+6. A stolen card is dangerous too, until it ends. But it ends by itself, and the master key does not.
 7. Kate needs the same four things in AWS: a safe, a reception, a card and a list.
 
 ### 6. What is the root user?
@@ -173,11 +173,11 @@ Total: about 14:29.
 **Picture:** The terminal, folder practice-desk-access. At "export" the command: export AWS_PROFILE=learn. typed: aws sts get-caller-identity. Then the real answer, five lines: { UserId, Account 123456789012, Arn arn:aws:iam::123456789012:user/kate }. At "Account" this line is marked, at "kate" the end of the line Arn is marked in green. At "root" beside it a small line in red: arn:aws:iam::123456789012:root, with a cross. Sentence 4: a card says what STS is. Sentence 6: a card says what ARN means, beside the line Arn.
 
 1. Which account does this terminal use now? Kate asks before she changes something.
-2. First she chooses the profile for this terminal: export, AWS profile, learn.
-3. Then she types: aws, S T S, get caller identity. In simple words: who am I?
-4. S T S means security token service. It gives out short keys, and it knows who has them.
+2. First she chooses the profile for this terminal: export AWS_PROFILE=learn.
+3. Then she types: aws sts get-caller-identity. In simple words: who am I?
+4. STS means security token service. It gives out short keys, and it knows who has them.
 5. The line Account shows the number of the account. It is the one for tests.
-6. A R N means Amazon resource name. Each thing in AWS has such a full name.
+6. ARN means Amazon resource name. Each thing in AWS has such a full name.
 7. This Arn is the name of the user, and it ends with kate.
 8. If it ends with root, she stops, and signs in again as kate.
 
@@ -188,7 +188,7 @@ Total: about 14:29.
 1. What can a stranger copy from this laptop now? Kate types: aws configure list.
 2. It shows the last letters of the keys, and where they come from: login.
 3. So there are keys on the disk, but they are short keys. Each one ends after fifteen minutes.
-4. The command line gets new ones alone, for twelve hours at most. Then Kate must sign in again.
+4. The command line gets new ones by itself, for twelve hours at most. Then Kate must sign in again.
 5. If somebody copies the full folder, the damage ends after some hours. The old key had no end.
 6. And with aws logout, she deletes the short keys earlier.
 
@@ -201,7 +201,7 @@ Total: about 14:29.
 3. The name is a part of a web address, so usually two buckets cannot have the same one.
 4. So Kate puts the account number into it, because no other account has this number.
 5. She keeps this long name in a variable, BUCKET.
-6. Then she types: aws, S three, M B. S three is the storage service, and M B means make bucket.
+6. Then she types: aws s3 mb. S3 is the storage service, and mb means make bucket.
 7. A new bucket is closed. Nobody on the internet can read it, until somebody opens it.
 
 ### 14. The report and its old version
@@ -209,8 +209,8 @@ Total: about 14:29.
 **Picture:** The bucket, large, at the right, and the terminal at the left. At "versions" the command in two lines: aws s3api put-bucket-versioning --bucket $BUCKET \ --versioning-configuration Status=Enabled (it prints nothing). At "copies" in sentence 3: aws s3 cp reports/2026-11-06.csv s3://$BUCKET/reports/ and the report goes into the bucket. At "list" aws s3 ls s3://$BUCKET/reports/ with its line: 44 2026-11-06.csv. At "second time" the copy goes in again: the new file lies on the old one, and the old one is paler. At "two" the number 2 beside the bucket.
 
 1. Before the first file, Kate turns on versions for this bucket.
-2. With versions, a new file does not destroy an old one of the same name. The bucket keeps the two.
-3. With the command S three, C P, she copies the report into the bucket.
+2. With versions, a new file does not destroy an old one of the same name. The bucket keeps both.
+3. With the command s3 cp, she copies the report into the bucket.
 4. She asks for the list, and the report is there, with forty-four bytes.
 5. Later she copies the report a second time. The list still shows one file.
 6. But there are two versions in the bucket. This is important when she cleans up.
@@ -221,7 +221,7 @@ Total: about 14:29.
 
 1. A colleague without an account needs this report. The trouble began with such a question.
 2. This time, Kate gives no key. She makes a signed link for this one file.
-3. She types: aws, S three, presign, the file, and an end after three hundred seconds.
+3. She types: aws s3 presign, the file, and an end after three hundred seconds.
 4. The link is long, because the end time and a signature are in it.
 5. With this link, the colleague opens the file for five minutes. After that, AWS refuses.
 6. The same link without its signature gets the status 403, forbidden.
@@ -269,7 +269,7 @@ Total: about 14:29.
 
 1. Back to the script. Line four had the ID of the key, and line five had the secret.
 2. Kate deletes the two lines. The new line four has only a name: the profile report-reader.
-3. She starts the script with a date: dot, slash, report.
+3. She starts the new script, report.sh, with a date.
 4. The answer: one thousand five hundred and twenty appointments, and twelve of them missed.
 5. This script can stand on a public page. A stranger finds only a name, and a name opens no door.
 6. Later, on a server in AWS, even this line goes away. There, the server itself takes the role.
@@ -279,10 +279,10 @@ Total: about 14:29.
 **Picture:** The bucket at the right with the visible file and the paler old one behind it. The terminal: aws s3 rb s3://$BUCKET --force with its two lines: delete: s3://.../reports/2026-11-06.csv / remove_bucket failed: ... (BucketNotEmpty) ... The bucket you tried to delete is not empty. At "refuses" the last line in red. At "old versions" the pale files in the bucket get light: two versions and one small flag "deleted". Then ./empty-bucket.sh with three lines deleted one version of reports/2026-11-06.csv and remove_bucket: practice-desk-reports-123456789012. At each line one paper goes, and at the last one the bucket is gone, in green.
 
 1. The test is over, so Kate removes what she made.
-2. The command R B removes a bucket, and with force it deletes the files first.
+2. The command rb removes a bucket, and with force it deletes the files first.
 3. But AWS refuses: the bucket is not empty.
 4. The old versions are still in it, and this command does not touch them.
-5. So she starts a small script, empty bucket. It deletes each version, and then the bucket.
+5. So she starts a small script, empty-bucket.sh. It deletes each version, and then the bucket.
 6. Three things go: two copies of the report, and the mark that AWS set for the delete.
 7. Old versions cost money too. So look for them before you forget a bucket.
 
@@ -316,7 +316,7 @@ Total: about 14:29.
 
 1. Look at Kate one last time. Her script is on the public page, and no strange server starts.
 2. It has no key to steal, because people sign in, and programs take a role.
-3. Now look at your own projects. A stored key begins with A K I A, four capital letters.
+3. Now look at your own projects. A stored key begins with AKIA, four capital letters.
 4. This grep command searches a full folder for them.
 5. It prints the file and the number of the line. In the old script of Kate, it is line four.
 6. If you find a key that nobody needs, delete it today. Not only the line: the key.

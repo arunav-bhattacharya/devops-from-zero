@@ -267,7 +267,7 @@ T6 = step("Find a key that is not in the files any more", 5,
      "Run the `grep` command. It searches the files of today.",
      "Run the `git log` command. It searches each commit for a line with such a key that came or went."],
     "`grep` prints nothing. `git log` prints two commits: the one that brought the key, and the one that removed it. So the key is still in the repository.",
-    "git init -q practice/old\ncp report-with-key.sh practice/old/report.sh\ngit -C practice/old add report.sh\ngit -C practice/old commit -q -m \"Add the report\"\ncp report.sh practice/old/report.sh\ngit -C practice/old commit -q -a -m \"Remove the key\"\ngrep -rnE 'AKIA[A-Z0-9]{16}' practice/old/report.sh\ngit -C practice/old log --format=%s -G'AKIA[A-Z0-9]{16}'")
+    "git init -q practice/old\ncp report-with-key.sh practice/old/report.sh\ngit -C practice/old add report.sh\ngit -C practice/old commit -q -m \"Add the report\"\ncp report.sh practice/old/report.sh\ngit -C practice/old commit -q -a -m \"Remove the key\"\ngrep -rnE 'AKIA[A-Z0-9]{16}' practice/old/report.sh\ngit --no-pager -C practice/old log --format=%s -G'AKIA[A-Z0-9]{16}'")
 
 FILM = "The film and the lesson diagram show this picture already. The part adds a file, a table and exceptions."
 doc = lambda t, u: {"title": t, "url": u, "kind": "docs"}

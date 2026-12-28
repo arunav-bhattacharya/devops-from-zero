@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 81, scenes 81, check 78.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 81, scenes 81, check 80.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -63,10 +63,10 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d44 One door for all apps | ready | ready | in work |  |
 | d45 Helm and Kustomize | ready | ready | ready |  |
 | d46 Find the fault in Kubernetes | ready | ready | ready | 1 to run later (notes) |
-| d78 Update a cluster that is in use | ready | ready | in work |  |
+| d78 Update a cluster that is in use | ready | ready | ready |  |
 | **GitOps with Argo CD** | | | | |
 | d47 GitOps with Argo CD | ready | ready | ready |  |
-| d48 From test to production with GitOps | ready | ready | in work |  |
+| d48 From test to production with GitOps | ready | ready | ready |  |
 | **Monitoring with Prometheus** | | | | |
 | d49 SLOs, error budgets and alarms | ready | ready | ready |  |
 | d50 How Prometheus collects numbers | ready | ready | ready |  |

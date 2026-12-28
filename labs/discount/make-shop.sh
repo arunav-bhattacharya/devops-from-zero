@@ -47,6 +47,7 @@ laptop() {
   git clone --quiet origin.git "$3" 2> /dev/null
   git -C "$3" remote set-url origin ../origin.git
   git -C "$3" config user.name "$1"
+  git -C "$3" config core.pager cat   # Git prints its answer directly. The reader less can wait, or take a letter of the next pasted line
   git -C "$3" config user.email "$2"
 }
 

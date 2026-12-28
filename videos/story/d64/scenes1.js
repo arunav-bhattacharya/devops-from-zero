@@ -12,7 +12,7 @@
     // one question and its answer, then one order
     s += t.ar('M344,160 H' + (DX - 26), [DX - 14, 160], O(4, 0, { off: 6 }), '#4F7DB8') + Z.word(546, 160, 'olive tree?', '', O(4, '@question', { off: 5 }), 26);
     s += t.ar('M' + (DX - 12) + ',214 H356', [344, 214], O(4, '@eighty', { off: 5 }), C.OK, { a: 180 }) + Z.word(546, 214, '89 euros', 'ok', O(4, '@eighty', { off: 5 }), 26);
-    s += Z.word(546, 160, 'olive tree = 1', 'bad', O(5, '@order', { off: 6 }), 26) + Z.whatif(546, 232, O(5, '@order', { off: 6 })) + Z.t(546, 300, 'Not each person', O(5, '@not', { off: 6 }), 25, 'middle', 650) + Z.t(546, 332, 'can be let in', O(5, '@not', { off: 6 }), 25, 'middle', 650);
+    s += Z.word(546, 160, 'olive tree = 1', 'bad', O(5, '@order', { off: 6 }), 26) + Z.whatif(546, 232, O(5, '@order', { off: 6 })) + Z.t(546, 300, 'The database cannot', O(5, '@cannot', { off: 6 }), 25, 'middle', 650) + Z.t(546, 332, 'let everybody in', O(5, '@cannot', { off: 6 }), 25, 'middle', 650);
     // the door: a wall with a form in it
     s += Z.p(Z.R(DX - 48, 112, 20, 528, 8, '#8896AE', '#5F6F8C', 2), O(6, '@database'));
     s += Z.sheet(372, 206, 318, 316, k.known('key', 408, 246, 42) + tx(440, 255, 'Sign in', 28, 0, 700) + tx(396, 306, 'Name', 22, 0, 600, C.MUT) + Z.R(396, 316, 270, 52, 10, '#F4F7FC', '#A9B9D6', 2) + tx(396, 408, 'Password', 22, 0, 600, C.MUT) + Z.R(396, 418, 270, 52, 10, '#F4F7FC', '#A9B9D6', 2), O(6, '@name', { h: 1, n: ['6@sign'] }));

@@ -46,7 +46,7 @@
     s += part('<g class="own">' + I.R(dk[0] - 58, dk[1] - 20, 116, 40, 6, '#fff', '#6D7F52', 2) + I.R(dk[0] - 48, dk[1] + 6, 96, 6, 3, '#DDE4F0') + '</g>' + k.known('tool', dk[0] - 36, dk[1] - 5, 20, { c: '#6D7F52' }), KP({ on: 4, off: '5@takes', now: [], wait: L(4, '@gives', 0) + 1300 }));
     s += t.tag('Back in the evening', me[0] + 50, me[1] + 30, { on: 4, off: 5, now: [], wait: '@evening' }) + t.tag('The card belongs to the job', X + 196, 284, { on: 5, off: 6, now: [], wait: '@belongs' });
     // stolen
-    s += I.stranger(X + 80, 176, 1.2, { on: 6, off: 7, now: [], wait: 0 }, 'A thief') + I.pass('p7', X, 300, W, 'Lamp repair', 'Room 12 only', { on: 6, off: 7, now: [], wait: 0 }, { icon: 'tool', time: 'evening', c: '#6D7F52' }) + t.txt(X + 160, 186, 'The card still works', { on: 6, off: '6@alone', wait: '@dangerous' }, { s: 'font-weight:650;fill:#8E4636' }) + t.txt(X + 160, 186, 'The card has ended', { on: 6, off: 7, wait: '@alone' }, { s: 'font-weight:650;fill:#2B6B49' });
+    s += I.stranger(X + 80, 176, 1.2, { on: 6, off: 7, now: [], wait: 0 }, 'A thief') + I.pass('p7', X, 300, W, 'Lamp repair', 'Room 12 only', { on: 6, off: 7, now: [], wait: 0 }, { icon: 'tool', time: 'evening', c: '#6D7F52' }) + t.txt(X + 160, 186, 'The card still works', { on: 6, off: '6@itself', wait: '@dangerous' }, { s: 'font-weight:650;fill:#8E4636' }) + t.txt(X + 160, 186, 'The card has ended', { on: 6, off: 7, wait: '@itself' }, { s: 'font-weight:650;fill:#2B6B49' });
     s += I.key(X, 476, W, 'The master key', 'No end', { on: 6, off: 7, now: [], wait: '@master' }, 'bad');
     // the four things
     s += t.who('Kate', 640, 200, 1.5, { on: 7, now: ['7@kate'], wait: 0 });
@@ -57,6 +57,6 @@
       if (n === 2 && mv) k.fly('w5', mv, [[0, IN, 0], [200, IN, 1, E], [1300, [0, 0], 1]]); else k.fly('w5', false, [[0, [0, 0], 1]]);
       if (n === 5 && mv) { var u = L(5, '@different', 0); k.fly('v5', mv, [[0, IN, 0], [u, IN, 0], [u + 100, IN, 1, E], [u + 1000, [0, 0], 1]]); } else k.fly('v5', false, [[0, [0, 0], 1]]);
       if (n === 4 && mv) { var g = L(4, '@gives', 0); k.morph('p6', mv, [[0, [0, 0], 1, 1], [g + 200, [0, 0], 1, 1, E], [g + 1000, HOME, Z, 1], [g + 1100, HOME, Z, 0]]); } else if (n === 5 && mv) { var h = L(5, '@takes', 0); k.morph('p6', mv, [[0, HOME, Z, 0], [h, HOME, Z, 0], [h + 100, HOME, Z, 1, E], [h + 900, [0, 0], 1, 1]]); } else k.morph('p6', false, [[0, [0, 0], 1, n === 4 ? 0 : 1]]);
-      I.passTime('p6', WB, n === 4 && mv, n > 4 ? 1 : 1, n === 4 ? [[L(4, '@gives', 0), .1, 900]] : []); I.passTime('p7', WB, n === 6 && mv, .5, n === 6 ? [[L(6, '@until', 0), 0, Math.max(500, L(6, '@alone', 0) - L(6, '@until', 0))]] : []); }) };
+      I.passTime('p6', WB, n === 4 && mv, n > 4 ? 1 : 1, n === 4 ? [[L(4, '@gives', 0), .1, 900]] : []); I.passTime('p7', WB, n === 6 && mv, .5, n === 6 ? [[L(6, '@until', 0), 0, Math.max(500, L(6, '@itself', 0) - L(6, '@until', 0))]] : []); }) };
   };
 })();

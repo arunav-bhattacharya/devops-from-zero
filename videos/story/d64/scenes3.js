@@ -17,7 +17,7 @@
     s += Z.sheet(96, 112, 1088, 150, tx(124, 150, 'A program tries all words', 25, 0, 700), O(4, '@word', { h: 1, off: 5 }));
     W.forEach(function (q, i) { var x = 124 + i * 176; s += Z.p(Z.R(x, 176, 156, 58, 12, i > 3 ? '#FBE4DC' : '#F4F7FC', i > 3 ? C.BAD : C.GR, 2) + tx(x + 78, 213, q, 25, 'middle', 650, i > 3 ? C.BADT : 0), O(4, L(4, '@program', 0) + i * 260, { off: 5 })); });
     s += Z.word(1010, 144, 'Found', 'bad', O(4, L(4, '@program', 0) + 1600, { off: 5 }), 23);
-    s += Z.sheet(96, 292, 1088, 138, tx(124, 330, 'No word: signs with no order', 25, 0, 700, C.OKT) + mn(124, 394, 'ae38d2' + '•'.repeat(18), 38, 0, 700, C.OKT), O(4, '@fast', { off: 5 }));
+    s += Z.sheet(96, 292, 1088, 138, tx(124, 330, 'No word: characters with no order', 25, 0, 700, C.OKT) + mn(124, 394, 'ae38d2' + '•'.repeat(18), 38, 0, 700, C.OKT), O(4, '@fast', { off: 5 }));
     s = '<g transform="translate(0 62)">' + s + '</g>';      // these sentences have the page alone
     // the folders
     s += Z.sheet(96, 112, 1088, 300, k.known('key', 176, 206, 88) + tx(246, 198, 'openssl', 32, 0, 700) + tx(246, 236, 'makes a random password', 25, 0, 600), O(5, '@openssl', { h: 1, off: 6 })) + Z.p(mn(136, 326, 'ae38d2' + '•'.repeat(18), 50, 0, 700, C.OKT), O(5, '@random', { off: 6 })) + Z.p(tx(136, 378, '24 signs', 25, 0, 650) + tx(260, 378, 'The film shows only the first six', 22, 0, 600, C.MUT), O(5, '@twenty', { off: 6 }));
@@ -75,12 +75,12 @@
     s += Z.room(CX, CY, CW, CH, 'cluster', 'Cluster', O(2, '@cluster', { h: 1 }));
     s += Z.db(DX, CY + 30, 284, 230, 'Database', O(2, 0), { r: 26 });
     [0, 1].forEach(function (i) { var y = CY + 74 + i * 146; s += Z.pod(PX, y, 310, 130, 'shop', O(2, L(2, '@computers', 0) + i * 300, { n: ['3@there'] }), '') + Z.p(Z.pillArt(PX + 155, y + 88, OLD, 'old', 21), O(3, '@old')); });
-    s += t.ar('M' + (PX + 320) + ',' + (CY + 138) + ' H' + (DX - 34), [DX - 22, CY + 138], O(3, '@signs'), C.BAD) + Z.p(k.xmark(DX - 6, CY + 138), O(3, '@closes')) + Z.p(Z.R(DX - 16, CY + 92, 14, 32, 4, '#8896AE') + Z.R(DX - 16, CY + 152, 14, 32, 4, '#8896AE') + tx(DX + 142, CY + 180, 'The door is closed', 23, 'middle', 650, C.BADT), O(3, '@closes'));
+    s += t.ar('M' + (PX + 320) + ',' + (CY + 138) + ' H' + (DX - 34), [DX - 22, CY + 138], O(3, '@characters'), C.BAD) + Z.p(k.xmark(DX - 6, CY + 138), O(3, '@closes')) + Z.p(Z.R(DX - 16, CY + 92, 14, 32, 4, '#8896AE') + Z.R(DX - 16, CY + 152, 14, 32, 4, '#8896AE') + tx(DX + 142, CY + 180, 'The door is closed', 23, 'middle', 650, C.BADT), O(3, '@closes'));
     s += Z.box(BX + 14, CY + 126, 250, 130, O(4, '@box', { h: 1, n: ['4@secret', '5@text', '6@box'] })) + Z.p(Z.pillArt(BX + 139, CY + 218, OLD, 'old', 20), O(4, '@password'));
     [0, 1].forEach(function (i) { var y = CY + 139 + i * 146; s += t.ar('M' + (BX + 272) + ',' + (CY + 190) + ' C' + (BX + 306) + ',' + (CY + 190) + ' ' + (PX - 50) + ',' + y + ' ' + (PX - 20) + ',' + y, [PX - 8, y], O(4, '@starts'), C.SEC); });
     s += Z.t(BX + 139, CY + 292, 'Read when it starts', O(4, '@starts'), 22, 'middle', 600);
     // base64
-    s += Z.sheet(640, 112, 544, 128, tx(664, 146, 'base64: other signs', 23, 0, 700) + tx(1160, 146, 'Example', 20, 'end', 600, C.MUT), O(5, '@written', { h: 1, off: 6 })) + Z.p(Z.R(664, 164, 150, 52, 10, '#F4F7FC', C.GR, 2) + mn(739, 198, 'hello', 24, 'middle') + Z.R(930, 164, 230, 52, 10, '#F4F7FC', C.GR, 2) + mn(1045, 198, 'aGVsbG8=', 24, 'middle') + Z.ln('M836,190 H908 M846,182 l-10,8 l10,8 M898,182 l10,8 l-10,8', C.NAVY, 3.4), O(5, '@base', { off: 6 }));
+    s += Z.sheet(640, 112, 544, 128, tx(664, 146, 'base64: other characters', 23, 0, 700) + tx(1160, 146, 'Example', 20, 'end', 600, C.MUT), O(5, '@written', { h: 1, off: 6 })) + Z.p(Z.R(664, 164, 150, 52, 10, '#F4F7FC', C.GR, 2) + mn(739, 198, 'hello', 24, 'middle') + Z.R(930, 164, 230, 52, 10, '#F4F7FC', C.GR, 2) + mn(1045, 198, 'aGVsbG8=', 24, 'middle') + Z.ln('M836,190 H908 M846,182 l-10,8 l10,8 M898,182 l10,8 l-10,8', C.NAVY, 3.4), O(5, '@base', { off: 6 }));
     s += Z.word(BX + 139, CY + 336, 'No lock', 'bad', O(5, '@lock'), 23);
     s += Z.sheet(640, 112, 544, 128, tx(664, 150, 'Who can open the box?', 25, 0, 700), O(6, '@safe', { h: 1 })) + Z.p([0, 1, 2].map(function (i) { return k.known('person', 690 + i * 66, 198, 48); }).join('') + tx(888, 210, '...', 30, 0, 700), O(6, '@people')) + Z.ask(1130, 188, 30, O(6, '@open'), C.SAND);
     return { s: s, dy: 0 };

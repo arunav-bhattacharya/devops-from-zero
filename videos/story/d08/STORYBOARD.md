@@ -48,7 +48,7 @@
 | 22 | Dos and don’ts |  | 37 s |
 | 23 | That Tuesday again, and your turn |  | 38 s |
 
-Total: about 14:07.
+Total: about 14:05.
 
 ### 1. One command, three hours away
 
@@ -105,20 +105,20 @@ Total: about 14:07.
 2. The files that Grace opens and changes are the first place: the working folder.
 3. This folder knows only today. It cannot say how a file was yesterday.
 4. So the project needs a memory. The command git init makes one, here in the folder test.
-5. Git made an empty repository. The command ls with the option a shows it: a folder, dot git.
+5. Git made an empty repository. The command ls with the option a shows it: a folder, .git.
 6. The repository is the memory of the project. Git puts each commit into it.
 
 ### 6. What is the staging area?
 
 **Picture:** The two places of step 5 with the gap between them. A small clock: ten. In the working folder stand cart.py and ideas.txt, both new. The terminal in bookshop: git status --short with “?? cart.py” and “?? ideas.txt”. At “adds”: git add cart.py. The third place comes into the gap, with the name “Staging area”, and a copy of cart.py moves from the working folder into it (the file also stays in the folder). Then git status --short again: “A  cart.py” and “?? ideas.txt”. At “Without”, for a moment both files run past the staging area into one commit, and ideas.txt is red in it.
 
-1. Between these two places, Git has a third one. Why? Because not each change belongs together.
+1. Between these two places, Git has a third one. Why? Because not all changes belong together.
 2. It is ten on that Tuesday morning. Grace has two new files: the cart, and a list of ideas.
 3. She asks with git status, in its short form. Two question marks mean: Git does not know this file.
 4. Only the cart belongs in the next commit. So she types git add, and the name of the file.
 5. Now the cart has an A, for added. The ideas still have their question marks.
 6. The cart is now in the staging area: the place where you prepare the next commit.
-7. Without this place, a commit takes each change, also the ideas.
+7. Without this place, a commit takes each change, even the ideas.
 
 ### 7. What is a commit?
 
@@ -129,14 +129,14 @@ Total: about 14:07.
 3. A commit is the full state of the project at one moment: all its files, not only the new lines.
 4. It also keeps the name of Grace, the time, the message, and the id of the commit before it.
 5. So each commit points back to its parent. This chain is the history.
-6. Does the full state need much space? No. Git stores a file that did not change only one time.
+6. Does the full state need much space? No. If a file does not change, Git stores it only one time.
 7. After the commit, the cart is the same in all three places.
 
 ### 8. Three small commits
 
 **Picture:** A line of time from ten to twelve with three photos: at ten “Add the cart” (0b50436), at eleven “Change the number of a book” (f66b595), at twelve “Remove a book from the cart” (9d8d7c6). The terminal beside it at “eleven”: git add cart.py, then git commit -m "Change the number of a book", output “[main f66b595] Change the number of a book”, “1 file changed, 4 insertions(+)”. Under the photos the file cart.py grows by one function each time: add, change, remove. At “one large”, the three photos go together into one large grey one with a red cross, then they stand alone again with a green tick. At “changes”, a commit card with the message “changes” and a red cross.
 
-1. At eleven, a customer can also change the number of a book. Grace uses the same two commands.
+1. At eleven, a customer can also change the number of copies. Grace uses the same two commands.
 2. First git add, which stages the new state of the cart. Then git commit.
 3. At twelve comes the third commit: remove a book. Now the cart has three functions.
 4. Why three commits, and not one large one? Because each small one has one reason.
@@ -272,9 +272,9 @@ Total: about 14:07.
 **Picture:** The three places. In the working folder a file .env with “DB_PASSWORD=…” and a lock. At “never”, a red cross on the way from .env to the staging area. The terminal: cat .gitignore, output “.env” and “*.log”; line 1 marked at “one”, line 2 at “two”. Then git status --short, output only “?? ideas.txt”. At “does not know yet”, two small cases side by side: “.gitignore first” with a green tick, “password first” with a red cross and a photo that already has .env in it. At “change”, the key of the lock is replaced by a new one.
 
 1. Git keeps what you commit. This is good for your work, and bad for a password.
-2. Bookshop has a file, dot env, with the password of its database. It must never go into a commit.
-3. For this, Git reads a file with the name git ignore. It is a list of what Git leaves out.
-4. Grace wrote it for the first commit. Line one names dot env, and line two all log files.
+2. Bookshop has a file, .env, with the password of its database. It must never go into a commit.
+3. For this, Git reads a file with the name .gitignore. It is a list of what Git leaves out.
+4. Grace wrote it for the first commit. Line one names .env, and line two all log files.
 5. So git status shows only the ideas, and nobody adds the password by mistake.
 6. But the list works only for files that Git does not know yet. So write it before the first commit.
 7. If you pushed a password, change it. It is not a secret any more.

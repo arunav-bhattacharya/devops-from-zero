@@ -428,7 +428,7 @@ L = {
     "drill": {
         "title": "From the history to the rights", "minutes": 4,
         "prompt": "Close this page. Write the command that finds each commit with a change of the word `API_KEY`, with its text. Then write the two commands that ask if the user `emma` can read Secrets and start Pods in the namespace `web`. Compare with the page.",
-        "answer": {"lang": "bash", "src": "git log -p -S'API_KEY'\nkubectl auth can-i get secrets -n web --as=emma\nkubectl auth can-i create pods -n web --as=emma"}},
+        "answer": {"lang": "bash", "src": "git --no-pager log -p -S'API_KEY'\nkubectl auth can-i get secrets -n web --as=emma\nkubectl auth can-i create pods -n web --as=emma"}},
     "recap": ["Git keeps each old version, and each copy has them all. So a deleted password is still a leaked password.",
               "Rotate first: a new password at the database, the open sessions ended, and a proof that the old one fails.",
               "A running program keeps the old value of a Secret until it starts again.",

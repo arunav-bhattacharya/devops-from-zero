@@ -39,6 +39,7 @@ laptop() {
   git clone --quiet origin.git "$3" 2> /dev/null
   git -C "$3" remote set-url origin ../origin.git
   git -C "$3" config user.name "$1"
+  git -C "$3" config core.pager cat   # Git prints its answer directly. The reader less can wait, or take a letter of the next pasted line
   git -C "$3" config user.email "$2"
 }
 
@@ -59,6 +60,7 @@ TWO='"BOOK-20": 20, "BOOK-50": 50'
 mkdir -p "$dest"
 cd "$dest"
 git init --quiet --bare -b main origin.git
+git -C origin.git config core.pager cat
 
 # Wednesday: Tom starts the branch gift-cards, and Nina gets it.
 laptop "Tom" "tom@example.com" tom

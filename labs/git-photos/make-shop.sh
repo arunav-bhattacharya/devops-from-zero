@@ -29,6 +29,7 @@ git init --quiet --initial-branch=main "$shop"
 cd "$shop"
 touch .git/made-by-make-shop
 git config user.name "Grace"
+git config core.pager cat   # Git prints its answer directly. The reader less can wait, or take a letter of the next pasted line
 git config user.email "grace@example.com"
 git config commit.gpgsign false
 
