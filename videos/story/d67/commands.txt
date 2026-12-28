@@ -1,0 +1,33 @@
+kubectl get pods -n cargo -L team
+
+gh repo create cargobird/parcel-print \
+    --template cargobird/service-template \
+    --private --clone
+
+./check.sh
+
+perl -pi -e 's/parcel-track/parcel-print/g;' \
+    -e 's/my-team/print/g' \
+    $(grep -rl --exclude-dir=.git parcel-track .)
+
+mv chart/parcel-track chart/parcel-print
+
+./start.sh parcel-photo delivery
+
+docker build -t parcel-print:1.0 parcel-print
+
+kind load docker-image parcel-print:1.0 --name cargobird
+
+helm install parcel-print \
+    parcel-print/chart/parcel-print -n cargo
+
+kubectl apply -f team-label.yaml
+
+kubectl get policyreports -n cargo
+
+kubectl apply -f apps-named.yaml
+
+kubectl get pods -n cargo -o json \
+    | jq -r -f cost.jq
+
+kubectl get pods -A -L team

@@ -1,0 +1,128 @@
+# tools: v4.3.3+gcd79a89, kubeconform v0.8.0, actionlint 1.7.12, version: 0.12.0
+## the template itself
+$ ./check.sh
+PASS  tests
+PASS  scripts
+PASS  workflow
+FAIL  team name
+      chart/parcel-track/values.yaml:2:team: my-team
+      catalog-info.yaml:8:  owner: my-team
+PASS  chart
+[exit 1]
+
+## a new service by hand
+$ cp -R service-template parcel-print
+$ ls -A
+.git
+.github
+Dockerfile
+README.md
+app.py
+catalog-info.yaml
+chart
+check.sh
+test_app.py
+$ grep -rl parcel-track .
+./chart/parcel-track/Chart.yaml
+./chart/parcel-track/templates/deployment.yaml
+./chart/parcel-track/templates/service.yaml
+./chart/parcel-track/values.yaml
+./README.md
+./app.py
+./.git/index
+./test_app.py
+./catalog-info.yaml
+$ ./check.sh
+PASS  tests
+PASS  scripts
+PASS  workflow
+FAIL  team name
+      chart/parcel-track/values.yaml:2:team: my-team
+      catalog-info.yaml:8:  owner: my-team
+PASS  chart
+[exit 1]
+$ perl -pi -e 's/parcel-track/parcel-print/g;' -e 's/my-team/print/g' $(grep -rl --exclude-dir=.git parcel-track .)
+$ grep -r parcel-track .
+Binary file ./.git/index matches
+$ ls chart
+parcel-track
+$ ./check.sh
+PASS  tests
+PASS  scripts
+PASS  workflow
+PASS  team name
+FAIL  chart
+      ==> Linting chart/parcel-print
+      Error unable to check Chart.yaml file in chart: stat chart/parcel-print/Chart.yaml: no such file or directory
+      Error: 1 chart(s) linted, 1 chart(s) failed
+[exit 1]
+$ mv chart/parcel-track chart/parcel-print
+$ ./check.sh
+PASS  tests
+PASS  scripts
+PASS  workflow
+PASS  team name
+PASS  chart
+$ cat catalog-info.yaml
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: parcel-print
+spec:
+  type: service
+  lifecycle: production
+  owner: print
+$ cat chart/parcel-print/values.yaml
+image: parcel-print:1.0
+team: print
+copies: 2
+cpu: 100m
+memory: 64Mi
+
+## the repaired template
+$ cp repaired/* service-template/
+$ cp -R service-template parcel-photo
+$ shellcheck start.sh
+$ ./start.sh Parcel_Photo delivery
+Usage: ./start.sh SERVICE TEAM   (small letters, digits and -)
+[exit 2]
+$ ./start.sh parcel-photo delivery
+parcel-photo belongs to the team delivery now. Next: ./check.sh
+$ ls
+Dockerfile
+README.md
+app.py
+catalog-info.yaml
+chart
+check.sh
+test_app.py
+$ ./check.sh
+PASS  tests
+PASS  scripts
+PASS  workflow
+PASS  team name
+PASS  chart
+$ grep -rnE 'parcel-track|my-team' .
+[exit 1]
+$ cat catalog-info.yaml
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: parcel-photo
+spec:
+  type: service
+  lifecycle: production
+  owner: delivery
+
+## the team is forgotten
+$ ./start.sh parcel-photo my-team
+parcel-photo belongs to the team my-team now. Next: ./check.sh
+$ ./check.sh
+PASS  tests
+PASS  scripts
+PASS  workflow
+FAIL  team name
+      chart/parcel-photo/values.yaml:2:team: my-team
+      catalog-info.yaml:8:  owner: my-team
+PASS  chart
+[exit 1]

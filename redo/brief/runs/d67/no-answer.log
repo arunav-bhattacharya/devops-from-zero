@@ -1,0 +1,86 @@
+# The end of the first cluster run. The policy had the normal failurePolicy (Fail) and still said Audit. The computer was too busy, Kyverno did not answer, and the cluster refused each change of a Deployment. Long lines are cut.
+## refuse
+$ sed -i.bak 's/Audit/Deny/' team-label.yaml && kubectl apply -f team-label.yaml
+Error from server (InternalError): error when applying patch:
+{"metadata":{"annotations":{"kubectl.kubernetes.io/last-applied-configuration":"{\"apiVersion\":\"policies.kyverno.io/v1\",\"kind\":\"ValidatingPolicy\",\"metadata\":{\"annotations\":{},\"name\":\"team-label\"},\"spec\":{\"evaluation\":{\"background\":{\"enabled\":true}},\"matchConstraints\":{\"namespaceSelector\":{\"matchLabels\":{\"kubernetes.io/metadata.name\":\"cargo\"}},\"resourceRules\":[{\"apiGroups\":[\"apps\
+to:
+Resource: "policies.kyverno.io/v1, Resource=validatingpolicies", GroupVersionKind: "policies.kyverno.io/v1, Kind=ValidatingPolicy", Name: "team-label", Namespace: ""
+for: "team-label.yaml": error when patching "team-label.yaml": Internal error occurred: failed calling webhook "validate-policy.kyverno.svc": failed to call webhook: Post "https://kyverno-svc.kyverno.svc:443/policyvalidate?timeout=10s": dial tcp 10.96.177.157:443: connect: connection refused
+[exit 1]
+[1 s, at 291 s]
+$ kubectl apply -f apps.yaml
+namespace/cargo unchanged
+deployment.apps/driver-app unchanged
+deployment.apps/parcel-track unchanged
+Error from server (InternalError): error when applying patch:
+{"metadata":{"annotations":{"kubectl.kubernetes.io/last-applied-configuration":"{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{},\"name\":\"address-check\",\"namespace\":\"cargo\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"address-check\"}},\"template\":{\"metadata\":{\"labels\":{\"app\":\"address-check\"}},\"spec\":{\"containers\":[{\"image\":\"registry.k8s
+to:
+Resource: "apps/v1, Resource=deployments", GroupVersionKind: "apps/v1, Kind=Deployment", Name: "address-check", Namespace: "cargo"
+for: "apps.yaml": error when patching "apps.yaml": Internal error occurred: failed calling webhook "vpol.validate.kyverno.svc-fail": failed to call webhook: Post "https://kyverno-svc.kyverno.svc:443/vpol/team-label?timeout=10s": dial tcp 10.96.177.157:443: connect: connection refused
+Error from server (InternalError): error when applying patch:
+{"metadata":{"annotations":{"kubectl.kubernetes.io/last-applied-configuration":"{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{},\"name\":\"pickup-time\",\"namespace\":\"cargo\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"pickup-time\"}},\"template\":{\"metadata\":{\"labels\":{\"app\":\"pickup-time\"}},\"spec\":{\"containers\":[{\"image\":\"registry.k8s.io/pa
+to:
+Resource: "apps/v1, Resource=deployments", GroupVersionKind: "apps/v1, Kind=Deployment", Name: "pickup-time", Namespace: "cargo"
+for: "apps.yaml": error when patching "apps.yaml": Internal error occurred: failed calling webhook "vpol.validate.kyverno.svc-fail": failed to call webhook: Post "https://kyverno-svc.kyverno.svc:443/vpol/team-label?timeout=10s": dial tcp 10.96.177.157:443: connect: connection refused
+Error from server (InternalError): error when applying patch:
+{"metadata":{"annotations":{"kubectl.kubernetes.io/last-applied-configuration":"{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{},\"name\":\"price-list\",\"namespace\":\"cargo\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"price-list\"}},\"template\":{\"metadata\":{\"labels\":{\"app\":\"price-list\"}},\"spec\":{\"containers\":[{\"image\":\"registry.k8s.io/pause
+to:
+Resource: "apps/v1, Resource=deployments", GroupVersionKind: "apps/v1, Kind=Deployment", Name: "price-list", Namespace: "cargo"
+for: "apps.yaml": error when patching "apps.yaml": Internal error occurred: failed calling webhook "vpol.validate.kyverno.svc-fail": failed to call webhook: Post "https://kyverno-svc.kyverno.svc:443/vpol/team-label?timeout=10s": dial tcp 10.96.177.157:443: connect: connection refused
+Error from server (InternalError): error when applying patch:
+{"metadata":{"annotations":{"kubectl.kubernetes.io/last-applied-configuration":"{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{},\"labels\":{\"team\":\"routes\"},\"name\":\"route-plan\",\"namespace\":\"cargo\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"route-plan\"}},\"template\":{\"metadata\":{\"labels\":{\"app\":\"route-plan\"}},\"spec\":{\"containers\":[{
+to:
+Resource: "apps/v1, Resource=deployments", GroupVersionKind: "apps/v1, Kind=Deployment", Name: "route-plan", Namespace: "cargo"
+for: "apps.yaml": error when patching "apps.yaml": Internal error occurred: failed calling webhook "vpol.validate.kyverno.svc-fail": failed to call webhook: Post "https://kyverno-svc.kyverno.svc:443/vpol/team-label?timeout=10s": dial tcp 10.96.177.157:443: connect: connection refused
+[exit 1]
+[26 s, at 333 s]
+$ kubectl create deployment new-app -n cargo --image=registry.k8s.io/pause:3.10
+error: failed to create deployment: Internal error occurred: failed calling webhook "vpol.validate.kyverno.svc-fail": failed to call webhook: Post "https://kyverno-svc.kyverno.svc:443/vpol/team-label?timeout=10s": dial tcp 10.96.177.157:443: connect: connection refused
+[exit 1]
+[1 s, at 334 s]
+# an old app with no label under Deny: it runs on, a deleted Pod comes back, a change is refused
+$ kubectl get pods -n cargo -l app=stamp-test
+No resources found in cargo namespace.
+[0 s, at 334 s]
+$ kubectl delete pod -n cargo -l app=stamp-test
+No resources found
+[1 s, at 335 s]
+$ kubectl get pods -n cargo -l app=stamp-test
+No resources found in cargo namespace.
+[1 s, at 341 s]
+$ kubectl set image deployment/stamp-test app=registry.k8s.io/pause:3.9 -n cargo
+error: failed to patch image update to pod template: Internal error occurred: failed calling webhook "vpol.validate.kyverno.svc-fail": failed to call webhook: Post "https://kyverno-svc.kyverno.svc:443/vpol/team-label?timeout=10s": dial tcp 10.96.177.157:443: connect: connection refused
+[exit 1]
+[2 s, at 343 s]
+$ kubectl scale deployment stamp-test -n cargo --replicas=2
+deployment.apps/stamp-test scaled
+[2 s, at 345 s]
+$ kubectl run one-pod -n cargo --image=registry.k8s.io/pause:3.10
+pod/one-pod created
+[2 s, at 347 s]
+$ kubectl delete pod one-pod -n cargo
+pod "one-pod" deleted from cargo namespace
+[1 s, at 348 s]
+$ kubectl delete deployment stamp-test -n cargo
+deployment.apps "stamp-test" deleted from cargo namespace
+[2 s, at 350 s]
+## a lower request
+$ kubectl set resources deployment route-plan -n cargo --requests=cpu=500m
+error: failed to patch resources update to pod template Internal error occurred: failed calling webhook "vpol.validate.kyverno.svc-fail": failed to call webhook: Post "https://kyverno-svc.kyverno.svc:443/vpol/team-label?timeout=10s": dial tcp 10.96.177.157:443: connect: connection refused
+[exit 1]
+[1 s, at 351 s]
+$ kubectl rollout status deployment/route-plan -n cargo --timeout=60s
+deployment "route-plan" successfully rolled out
+[0 s, at 351 s]
+$ kubectl get pods -n cargo -o json | jq -r -f cost.jq
+TEAM        PROCESSORS  DOLLARS
+routes      1.00        40.00
+addresses   0.50        20.00
+tracking    0.40        16.00
+pickup      0.30        12.00
+drivers     0.25        10.00
+print       0.20        8.00
+prices      0.15        6.00
+all         2.80        112.00
+[0 s, at 386 s]
+## the task: parcel-photo

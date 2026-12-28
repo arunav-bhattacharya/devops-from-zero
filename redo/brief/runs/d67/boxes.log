@@ -1,0 +1,430 @@
+2026-12-28
+
+## box 1: Find the Pods with no name
+$ kind create cluster --name cargobird --wait 90s
+Creating cluster "cargobird" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 1m30s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 1m30s for control-plane = Ready ⏳
+ • Ready after 16s 💚
+Set kubectl context to "kind-cargobird"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-cargobird
+
+Thanks for using kind! 😊
+[33 s]
+$ kubectl apply -f apps.yaml
+namespace/cargo created
+deployment.apps/address-check created
+deployment.apps/driver-app created
+deployment.apps/parcel-track created
+deployment.apps/pickup-time created
+deployment.apps/price-list created
+deployment.apps/route-plan created
+
+$ kubectl wait -n cargo --for=condition=Available \
+    deployment --all --timeout=120s
+deployment.apps/address-check condition met
+deployment.apps/driver-app condition met
+deployment.apps/parcel-track condition met
+deployment.apps/pickup-time condition met
+deployment.apps/price-list condition met
+deployment.apps/route-plan condition met
+
+$ kubectl get pods -n cargo -L team
+NAME                            READY   STATUS    RESTARTS   AGE   TEAM
+address-check-dd754ffb4-kwhfr   1/1     Running   0          3s    
+driver-app-58bcfc8b45-wnfs6     1/1     Running   0          3s    drivers
+parcel-track-84ff96bd4b-94xjf   1/1     Running   0          3s    tracking
+parcel-track-84ff96bd4b-vzbwh   1/1     Running   0          3s    tracking
+pickup-time-7d55f78c9-7r6jt     1/1     Running   0          3s    
+price-list-d9fbc7b56-n45vp      1/1     Running   0          3s    
+route-plan-557f486b4c-f4s7p     1/1     Running   0          3s    
+
+$ kubectl get pods -n cargo -l '!team'
+NAME                            READY   STATUS    RESTARTS   AGE
+address-check-dd754ffb4-kwhfr   1/1     Running   0          3s
+pickup-time-7d55f78c9-7r6jt     1/1     Running   0          3s
+price-list-d9fbc7b56-n45vp      1/1     Running   0          3s
+route-plan-557f486b4c-f4s7p     1/1     Running   0          3s
+
+
+## box 2: Look at the start of the path
+$ ls -A service-template
+.github
+Dockerfile
+README.md
+app.py
+catalog-info.yaml
+chart
+check.sh
+test_app.py
+
+$ service-template/check.sh
+PASS  tests
+PASS  scripts
+PASS  workflow
+FAIL  team name
+      chart/parcel-track/values.yaml:2:team: my-team
+      catalog-info.yaml:8:  owner: my-team
+PASS  chart
+[exit 1] 
+
+## box 3: Start a service, and repair the path
+$ cp -R service-template parcel-print
+
+$ cd parcel-print
+
+$ perl -pi -e 's/parcel-track/parcel-print/g;' \
+    -e 's/my-team/print/g' \
+    $(grep -rl --exclude-dir=.git parcel-track .)
+
+$ ./check.sh
+PASS  tests
+PASS  scripts
+PASS  workflow
+PASS  team name
+FAIL  chart
+      ==> Linting chart/parcel-print
+      Error unable to check Chart.yaml file in chart: stat chart/parcel-print/Chart.yaml: no such file or directory
+      Error: 1 chart(s) linted, 1 chart(s) failed
+[exit 1] 
+$ mv chart/parcel-track chart/parcel-print
+
+$ ./check.sh
+PASS  tests
+PASS  scripts
+PASS  workflow
+PASS  team name
+PASS  chart
+
+$ cd ..
+
+$ cp repaired/* service-template/
+
+$ ls service-template
+Dockerfile
+README.md
+app.py
+catalog-info.yaml
+chart
+check.sh
+start.sh
+test_app.py
+
+
+## box 4: Bring the name into the cluster
+$ docker build -q -t parcel-print:1.0 parcel-print
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+sha256:8e522565e8ca60c1c3436b2504a8aef18cf6975a2b5d1a437031f1a485506143
+
+$ kind load docker-image parcel-print:1.0 --name cargobird
+Image: "parcel-print:1.0" with ID "sha256:8e522565e8ca60c1c3436b2504a8aef18cf6975a2b5d1a437031f1a485506143" not yet present on node "cargobird-control-plane", loading...
+[22 s]
+$ helm install parcel-print parcel-print/chart/parcel-print \
+    -n cargo
+NAME: parcel-print
+LAST DEPLOYED: Mon Dec 28 09:53:54 2026
+NAMESPACE: cargo
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+
+$ kubectl rollout status deployment/parcel-print -n cargo
+Waiting for deployment "parcel-print" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "parcel-print" rollout to finish: 1 of 2 updated replicas are available...
+deployment "parcel-print" successfully rolled out
+[12 s]
+$ kubectl get pods -n cargo -L team
+NAME                            READY   STATUS    RESTARTS   AGE   TEAM
+address-check-dd754ffb4-kwhfr   1/1     Running   0          43s   
+driver-app-58bcfc8b45-wnfs6     1/1     Running   0          43s   drivers
+parcel-print-6584c9b89-mcsnk    1/1     Running   0          12s   print
+parcel-print-6584c9b89-q4jff    1/1     Running   0          12s   print
+parcel-track-84ff96bd4b-94xjf   1/1     Running   0          43s   tracking
+parcel-track-84ff96bd4b-vzbwh   1/1     Running   0          43s   tracking
+pickup-time-7d55f78c9-7r6jt     1/1     Running   0          43s   
+price-list-d9fbc7b56-n45vp      1/1     Running   0          43s   
+route-plan-557f486b4c-f4s7p     1/1     Running   0          43s   
+
+$ kubectl get deployments -n cargo -L team
+NAME            READY   UP-TO-DATE   AVAILABLE   AGE   TEAM
+address-check   1/1     1            1           43s   
+driver-app      1/1     1            1           43s   
+parcel-print    2/2     2            2           12s   
+parcel-track    2/2     2            2           43s   
+pickup-time     1/1     1            1           43s   
+price-list      1/1     1            1           43s   
+route-plan      1/1     1            1           43s   routes
+
+
+## box 5: Report first, then refuse
+$ helm install kyverno kyverno --version 3.10.0 \
+    -f kyverno.yaml --repo https://kyverno.github.io/kyverno \
+    -n kyverno --create-namespace --wait
+NAME: kyverno
+LAST DEPLOYED: Mon Dec 28 09:54:08 2026
+NAMESPACE: kyverno
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+NOTES:
+Chart version: 3.10.0
+Kyverno version: v1.20.0
+
+Thank you for installing kyverno! Your release is named kyverno.
+
+The following components have been installed in your cluster:
+- CRDs
+- Admission controller
+- Reports controller
+
+
+⚠️  WARNING: Setting the admission controller replica count below 2 means Kyverno is not running in high availability mode.
+
+
+⚠️  WARNING: PolicyExceptions are disabled by default. To enable them, set '--enablePolicyException' to true.
+⚠️  WARNING: The legacy kyverno.io policy types are deprecated and will be removed in a future release. Migrate to their policies.kyverno.io replacements:
+    - ClusterPolicy / Policy → ValidatingPolicy, MutatingPolicy, GeneratingPolicy, ImageValidatingPolicy (and their namespaced variants)
+    - ClusterCleanupPolicy / CleanupPolicy → DeletingPolicy / NamespacedDeletingPolicy
+    - PolicyException (kyverno.io) → PolicyException (policies.kyverno.io)
+    See https://kyverno.io/docs/guides/migration-to-cel/ for the migration guide.
+
+💡 Note: There is a trade-off when deciding which approach to take regarding Namespace exclusions. Please see the documentation at https://kyverno.io/docs/installation/#security-vs-operability to understand the risks.
+[44 s]
+$ sleep 20
+[20 s]
+$ kubectl apply -f team-label.yaml
+validatingpolicy.policies.kyverno.io/team-label created
+
+$ sleep 30
+[30 s]
+$ kubectl get policyreports -n cargo
+NAME                                   KIND         NAME            PASS   FAIL   WARN   ERROR   SKIP   AGE
+228830fb-7879-4d27-9167-8a79e822c134   Deployment   route-plan      0      1      0      0       0      20s
+274c081c-d11d-4f6e-838c-eaf3a95d4031   Deployment   parcel-print    1      0      0      0       0      20s
+36cca719-fd5e-40e8-92f1-0affa356aeaa   Deployment   driver-app      1      0      0      0       0      20s
+8f3e34cf-61a0-46a2-b269-154115b4c466   Deployment   pickup-time     0      1      0      0       0      20s
+9b53666e-3948-4594-8ea6-2b082e116172   Deployment   address-check   0      1      0      0       0      20s
+c8618d9d-9da4-424e-9a65-84ec2cb98340   Deployment   price-list      0      1      0      0       0      20s
+e11612ef-a5e5-4580-8285-44317e5fca03   Deployment   parcel-track    1      0      0      0       0      20s
+
+$ kubectl apply -f apps-named.yaml
+namespace/cargo unchanged
+deployment.apps/address-check configured
+deployment.apps/driver-app unchanged
+deployment.apps/parcel-track unchanged
+deployment.apps/pickup-time configured
+deployment.apps/price-list configured
+deployment.apps/route-plan configured
+
+$ sleep 40
+[40 s]
+$ kubectl get policyreports -n cargo
+NAME                                   KIND         NAME            PASS   FAIL   WARN   ERROR   SKIP   AGE
+228830fb-7879-4d27-9167-8a79e822c134   Deployment   route-plan      1      0      0      0       0      62s
+274c081c-d11d-4f6e-838c-eaf3a95d4031   Deployment   parcel-print    1      0      0      0       0      62s
+36cca719-fd5e-40e8-92f1-0affa356aeaa   Deployment   driver-app      1      0      0      0       0      62s
+8f3e34cf-61a0-46a2-b269-154115b4c466   Deployment   pickup-time     1      0      0      0       0      62s
+9b53666e-3948-4594-8ea6-2b082e116172   Deployment   address-check   1      0      0      0       0      62s
+c8618d9d-9da4-424e-9a65-84ec2cb98340   Deployment   price-list      1      0      0      0       0      62s
+e11612ef-a5e5-4580-8285-44317e5fca03   Deployment   parcel-track    1      0      0      0       0      62s
+
+$ sed -i.bak 's/Audit/Deny/' team-label.yaml
+
+$ kubectl apply -f team-label.yaml
+validatingpolicy.policies.kyverno.io/team-label configured
+
+$ sleep 20
+[20 s]
+$ kubectl create deployment new-app -n cargo \
+    --image=registry.k8s.io/pause:3.10
+error: failed to create deployment: admission webhook "vpol.validate.kyverno.svc-ignore" denied the request: Policy team-label failed: Write the label "team" into the part that makes the Pods.
+[exit 1] 
+
+## box 6: Make the list, then lower one row
+$ kubectl get pods -n cargo -o json \
+    | jq -r -f cost.jq
+TEAM        PROCESSORS  DOLLARS
+routes      1.00        40.00
+addresses   0.50        20.00
+tracking    0.40        16.00
+pickup      0.30        12.00
+drivers     0.25        10.00
+print       0.20        8.00
+prices      0.15        6.00
+all         2.80        112.00
+
+$ kubectl set resources deployment route-plan -n cargo \
+    --requests=cpu=500m
+deployment.apps/route-plan resource requirements updated
+
+$ kubectl rollout status deployment/route-plan -n cargo
+Waiting for deployment spec update to be observed...
+Waiting for deployment "route-plan" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "route-plan" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "route-plan" rollout to finish: 1 old replicas are pending termination...
+deployment "route-plan" successfully rolled out
+
+$ sleep 40
+[40 s]
+$ kubectl get pods -n cargo -o json \
+    | jq -r -f cost.jq
+TEAM        PROCESSORS  DOLLARS
+addresses   0.50        20.00
+routes      0.50        20.00
+tracking    0.40        16.00
+pickup      0.30        12.00
+drivers     0.25        10.00
+print       0.20        8.00
+prices      0.15        6.00
+all         2.30        92.00
+
+
+## box 7: Find your own idle cost
+$ kubectl get nodes -o jsonpath='{.items[0].status.allocatable.cpu}'
+12
+
+$ kubectl describe node | grep -A 6 'Allocated resources'
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests      Limits
+  --------           --------      ------
+  cpu                3450m (28%)   100m (0%)
+  memory             1954Mi (24%)  980Mi (12%)
+  ephemeral-storage  0 (0%)        0 (0%)
+
+
+## the task
+$ cp -R service-template parcel-photo && cd parcel-photo && ./start.sh parcel-photo delivery
+parcel-photo belongs to the team delivery now. Next: ./check.sh
+
+$ ./check.sh
+PASS  tests
+PASS  scripts
+PASS  workflow
+PASS  team name
+PASS  chart
+
+$ sed -i.bak 's/cpu: 100m/cpu: 50m/' chart/parcel-photo/values.yaml
+
+$ cd ..
+
+$ docker build -q -t parcel-photo:1.0 parcel-photo
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+sha256:8e864a72cb5b831085c9b92f1944c03b2597821db2de5920626793417fe579b7
+
+$ kind load docker-image parcel-photo:1.0 --name cargobird
+Image: "parcel-photo:1.0" with ID "sha256:8e864a72cb5b831085c9b92f1944c03b2597821db2de5920626793417fe579b7" not yet present on node "cargobird-control-plane", loading...
+[7 s]
+$ helm install parcel-photo parcel-photo/chart/parcel-photo -n cargo
+NAME: parcel-photo
+LAST DEPLOYED: Mon Dec 28 09:57:37 2026
+NAMESPACE: cargo
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+
+$ kubectl rollout status deployment/parcel-photo -n cargo
+Waiting for deployment "parcel-photo" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "parcel-photo" rollout to finish: 1 of 2 updated replicas are available...
+deployment "parcel-photo" successfully rolled out
+
+$ kubectl get pods -n cargo -o json | jq -r -f cost.jq
+TEAM        PROCESSORS  DOLLARS
+addresses   0.50        20.00
+routes      0.50        20.00
+tracking    0.40        16.00
+pickup      0.30        12.00
+drivers     0.25        10.00
+print       0.20        8.00
+prices      0.15        6.00
+delivery    0.10        4.00
+all         2.40        96.00
+
+$ kubectl get pods -A -L team
+NAMESPACE            NAME                                                       READY   STATUS    RESTARTS   AGE     TEAM
+cargo                address-check-54c7958fff-85h85                             1/1     Running   0          118s    addresses
+cargo                driver-app-58bcfc8b45-wnfs6                                1/1     Running   0          4m16s   drivers
+cargo                parcel-photo-6c45495f6b-4lrb5                              1/1     Running   0          2s      delivery
+cargo                parcel-photo-6c45495f6b-nkmth                              1/1     Running   0          2s      delivery
+cargo                parcel-print-6584c9b89-mcsnk                               1/1     Running   0          3m45s   print
+cargo                parcel-print-6584c9b89-q4jff                               1/1     Running   0          3m45s   print
+cargo                parcel-track-84ff96bd4b-94xjf                              1/1     Running   0          4m16s   tracking
+cargo                parcel-track-84ff96bd4b-vzbwh                              1/1     Running   0          4m16s   tracking
+cargo                pickup-time-57b6fc45b4-rz9vg                               1/1     Running   0          118s    pickup
+cargo                price-list-57b566576c-dkr2v                                1/1     Running   0          118s    prices
+cargo                route-plan-5c99ccbcc9-gzbgn                                1/1     Running   0          54s     routes
+kube-system          coredns-559f6c778d-qpr4d                                   1/1     Running   0          4m30s   
+kube-system          coredns-559f6c778d-xn5f5                                   1/1     Running   0          4m30s   
+kube-system          etcd-cargobird-control-plane                      1/1     Running   0          4m36s   
+kube-system          kindnet-bks8r                                              1/1     Running   0          4m30s   
+kube-system          kube-apiserver-cargobird-control-plane            1/1     Running   0          4m36s   
+kube-system          kube-controller-manager-cargobird-control-plane   1/1     Running   0          4m36s   
+kube-system          kube-proxy-jxc48                                           1/1     Running   0          4m30s   
+kube-system          kube-scheduler-cargobird-control-plane            1/1     Running   0          4m36s   
+kyverno              kyverno-admission-controller-6fd58bb44f-r88nl              1/1     Running   0          3m9s    
+kyverno              kyverno-reports-controller-6cd666d57d-qfpdb                1/1     Running   0          3m9s    
+local-path-storage   local-path-provisioner-75f7fc7dc5-256k2                    1/1     Running   0          4m30s   
+
+
+## box 8: Clean up
+$ kind delete cluster --name cargobird
+Deleting cluster "cargobird" ...
+Deleted nodes: ["cargobird-control-plane"]
+
+$ docker rmi -f parcel-print:1.0 parcel-photo:1.0
+Untagged: parcel-print:1.0
+Deleted: sha256:8e522565e8ca60c1c3436b2504a8aef18cf6975a2b5d1a437031f1a485506143
+Deleted: sha256:e5e803f81f226e8bad4c0d3254ce49ed3c25721b852a484992816f0a4d4ce157
+Deleted: sha256:59a8ae67b411fad6255cf404b1269966d0bd7b74278e5e2d22cb1756d1fbdb5a
+Deleted: sha256:d4d692a4f08946eae201d42053fdb562c4e8ed6e733802983d9bc06c2e8ee220
+Deleted: sha256:4c33903eab8901b05a09691518e0d52e8c1f9b4cb18a8e577b5f4a92efef0c6d
+Untagged: parcel-photo:1.0
+Deleted: sha256:8e864a72cb5b831085c9b92f1944c03b2597821db2de5920626793417fe579b7
+Deleted: sha256:a72d99467733ebb7fbea6c3417707dc33ecaa3eca7c603515fe99f4ff3eea17c
+Deleted: sha256:60f0e2ff17da055be4d8d06bec00805615a252da82fcf2e5c6194779f1e0cb69
+Deleted: sha256:bc6789049742a395d0af6ba969e642032d03d98c9bed695c2a593b60689f25eb
+Deleted: sha256:46e67a8b417dbf87a45deca50f4c8eab078ac8f29a6783bf6fd6b4c448a67693
+
+$ rm -rf parcel-print parcel-photo team-label.yaml.bak \
+    service-template/start.sh
+
+$ git restore .
+
+$ kind get clusters
+No kind clusters found.
+
+
+## left
+$ git status --short; ls
+README.md
+apps-named.yaml
+apps.yaml
+cost.jq
+kyverno.yaml
+repaired
+service-template
+stamp-test.yaml
+team-label.yaml
+

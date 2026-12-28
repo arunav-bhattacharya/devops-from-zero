@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: parcel-track
+spec:
+  replicas: {{ .Values.copies }}
+  selector:
+    matchLabels:
+      app: parcel-track
+  template:
+    metadata:
+      labels:
+        app: parcel-track
+        team: {{ .Values.team }}
+    spec:
+      containers:
+        - name: app
+          image: {{ .Values.image }}
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+          resources:
+            requests:
+              cpu: {{ .Values.cpu }}
+              memory: {{ .Values.memory }}
+            limits:
+              memory: {{ .Values.memory }}

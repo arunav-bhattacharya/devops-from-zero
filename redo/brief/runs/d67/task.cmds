@@ -1,0 +1,10 @@
+cp -R service-template parcel-photo && cd parcel-photo && ./start.sh parcel-photo delivery
+./check.sh
+sed -i.bak 's/cpu: 100m/cpu: 50m/' chart/parcel-photo/values.yaml
+cd ..
+docker build -q -t parcel-photo:1.0 parcel-photo
+kind load docker-image parcel-photo:1.0 --name cargobird
+helm install parcel-photo parcel-photo/chart/parcel-photo -n cargo
+kubectl rollout status deployment/parcel-photo -n cargo
+kubectl get pods -n cargo -o json | jq -r -f cost.jq
+kubectl get pods -A -L team

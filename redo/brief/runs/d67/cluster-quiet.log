@@ -1,0 +1,405 @@
+2026-12-28
+12 processors, Docker 29.5.3
+## start
+$ kind create cluster --name cargobird --wait 90s
+Creating cluster "cargobird" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 1m30s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 1m30s for control-plane = Ready ⏳
+ • Ready after 16s 💚
+Set kubectl context to "kind-cargobird"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-cargobird
+
+Not sure what to do next? 😅  Check out https://kind.sigs.k8s.io/docs/user/quick-start/
+[35 s, at 35 s]
+$ kubectl apply -f apps.yaml
+namespace/cargo created
+deployment.apps/address-check created
+deployment.apps/driver-app created
+deployment.apps/parcel-track created
+deployment.apps/pickup-time created
+deployment.apps/price-list created
+deployment.apps/route-plan created
+[1 s, at 36 s]
+$ kubectl wait -n cargo --for=condition=Available deployment --all --timeout=120s
+deployment.apps/address-check condition met
+deployment.apps/driver-app condition met
+deployment.apps/parcel-track condition met
+deployment.apps/pickup-time condition met
+deployment.apps/price-list condition met
+deployment.apps/route-plan condition met
+[1 s, at 37 s]
+$ kubectl get pods -n cargo -L team
+NAME                            READY   STATUS    RESTARTS   AGE   TEAM
+address-check-dd754ffb4-q8zdh   1/1     Running   0          2s    
+driver-app-58bcfc8b45-5ngfl     1/1     Running   0          2s    drivers
+parcel-track-84ff96bd4b-dvm82   1/1     Running   0          2s    tracking
+parcel-track-84ff96bd4b-xkrg9   1/1     Running   0          2s    tracking
+pickup-time-7d55f78c9-skvhd     1/1     Running   0          2s    
+price-list-d9fbc7b56-6mpn9      1/1     Running   0          1s    
+route-plan-557f486b4c-xtsgp     1/1     Running   0          1s    
+[0 s, at 37 s]
+$ kubectl get deployments -n cargo -L team
+NAME            READY   UP-TO-DATE   AVAILABLE   AGE   TEAM
+address-check   1/1     1            1           3s    
+driver-app      1/1     1            1           3s    
+parcel-track    2/2     2            2           3s    
+pickup-time     1/1     1            1           3s    
+price-list      1/1     1            1           3s    
+route-plan      1/1     1            1           2s    routes
+[1 s, at 38 s]
+$ kubectl get pods -n cargo -o json | jq -r -f cost.jq
+TEAM        PROCESSORS  DOLLARS
+NO NAME     1.95        78.00
+tracking    0.40        16.00
+drivers     0.25        10.00
+all         2.60        104.00
+[0 s, at 38 s]
+## the new service
+$ cd parcel-print && ./start.sh parcel-print print
+parcel-print belongs to the team print now. Next: ./check.sh
+[0 s, at 38 s]
+$ docker build -q --label dfz=d67 -t parcel-print:1.0 parcel-print
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+sha256:1cd8c34a2cec14f255d7040dce9a79edd6a91ac8bf650446375daac0f6dbb3f2
+[3 s, at 41 s]
+$ kind load docker-image parcel-print:1.0 --name cargobird
+Image: "parcel-print:1.0" with ID "sha256:1cd8c34a2cec14f255d7040dce9a79edd6a91ac8bf650446375daac0f6dbb3f2" not yet present on node "cargobird-control-plane", loading...
+[15 s, at 56 s]
+$ helm install parcel-print parcel-print/chart/parcel-print -n cargo
+NAME: parcel-print
+LAST DEPLOYED: Mon Dec 28 10:30:45 2026
+NAMESPACE: cargo
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+[0 s, at 56 s]
+$ kubectl rollout status deployment/parcel-print -n cargo --timeout=60s
+Waiting for deployment "parcel-print" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "parcel-print" rollout to finish: 1 of 2 updated replicas are available...
+deployment "parcel-print" successfully rolled out
+[2 s, at 58 s]
+$ kubectl get pods -n cargo -L team
+NAME                            READY   STATUS    RESTARTS   AGE   TEAM
+address-check-dd754ffb4-q8zdh   1/1     Running   0          23s   
+driver-app-58bcfc8b45-5ngfl     1/1     Running   0          23s   drivers
+parcel-print-6584c9b89-4c564    1/1     Running   0          2s    print
+parcel-print-6584c9b89-pxvhw    1/1     Running   0          2s    print
+parcel-track-84ff96bd4b-dvm82   1/1     Running   0          23s   tracking
+parcel-track-84ff96bd4b-xkrg9   1/1     Running   0          23s   tracking
+pickup-time-7d55f78c9-skvhd     1/1     Running   0          23s   
+price-list-d9fbc7b56-6mpn9      1/1     Running   0          22s   
+route-plan-557f486b4c-xtsgp     1/1     Running   0          22s   
+[0 s, at 58 s]
+$ kubectl run ask -n cargo --rm -i --restart=Never --image=python:3.13-slim -q -- python -c 'import urllib.request as u; print(u.urlopen("http://parcel-print").read().decode())'
+Hello from parcel-print
+
+[5 s, at 63 s]
+## the policy
+$ helm install kyverno kyverno --version 3.10.0 -f kyverno.yaml --repo https://kyverno.github.io/kyverno -n kyverno --create-namespace --wait
+NAME: kyverno
+LAST DEPLOYED: Mon Dec 28 10:30:53 2026
+NAMESPACE: kyverno
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+NOTES:
+Chart version: 3.10.0
+Kyverno version: v1.20.0
+
+Thank you for installing kyverno! Your release is named kyverno.
+
+The following components have been installed in your cluster:
+- CRDs
+- Admission controller
+- Reports controller
+
+
+⚠️  WARNING: Setting the admission controller replica count below 2 means Kyverno is not running in high availability mode.
+
+
+⚠️  WARNING: PolicyExceptions are disabled by default. To enable them, set '--enablePolicyException' to true.
+⚠️  WARNING: The legacy kyverno.io policy types are deprecated and will be removed in a future release. Migrate to their policies.kyverno.io replacements:
+    - ClusterPolicy / Policy → ValidatingPolicy, MutatingPolicy, GeneratingPolicy, ImageValidatingPolicy (and their namespaced variants)
+    - ClusterCleanupPolicy / CleanupPolicy → DeletingPolicy / NamespacedDeletingPolicy
+    - PolicyException (kyverno.io) → PolicyException (policies.kyverno.io)
+    See https://kyverno.io/docs/guides/migration-to-cel/ for the migration guide.
+
+💡 Note: There is a trade-off when deciding which approach to take regarding Namespace exclusions. Please see the documentation at https://kyverno.io/docs/installation/#security-vs-operability to understand the risks.
+[48 s, at 111 s]
+$ kubectl apply -f team-label.yaml
+validatingpolicy.policies.kyverno.io/team-label created
+[1 s, at 127 s]
+after 0 s: 0 reports
+after 10 s: 3 reports
+after 20 s: 7 reports
+$ kubectl get policyreports -n cargo
+NAME                                   KIND         NAME            PASS   FAIL   WARN   ERROR   SKIP   AGE
+09e0a3d4-a1d6-477e-a265-cbab30cec6aa   Deployment   parcel-print    1      0      0      0       0      10s
+157ef631-bafa-4923-9c3a-bab4dad92e86   Deployment   route-plan      0      1      0      0       0      10s
+52543075-57ac-4cc7-88d6-67cf72d320ac   Deployment   pickup-time     0      1      0      0       0      10s
+7091f587-490f-4904-8bc4-373e4b9a8f8a   Deployment   price-list      0      1      0      0       0      10s
+7b52e738-b777-41ee-8977-ccaae6be6766   Deployment   driver-app      1      0      0      0       0      10s
+8b1aa1f6-ac34-49a6-b858-142cca9b62a4   Deployment   parcel-track    1      0      0      0       0      10s
+faf095a8-4e9d-474c-a39e-185104279a3c   Deployment   address-check   0      1      0      0       0      10s
+[0 s, at 147 s]
+$ kubectl get policyreports -n cargo -o json | jq -r '.items[] | select(.summary.fail > 0) | .scope.name'
+route-plan
+pickup-time
+price-list
+address-check
+[0 s, at 147 s]
+$ kubectl get policyreports -n cargo -o json | jq '.items[0]'
+{
+  "apiVersion": "wgpolicyk8s.io/v1alpha2",
+  "kind": "PolicyReport",
+  "metadata": {
+    "creationTimestamp": "2026-12-28T17:32:06Z",
+    "generation": 1,
+    "labels": {
+      "app.kubernetes.io/managed-by": "kyverno"
+    },
+    "name": "09e0a3d4-a1d6-477e-a265-cbab30cec6aa",
+    "namespace": "cargo",
+    "ownerReferences": [
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "name": "parcel-print",
+        "uid": "09e0a3d4-a1d6-477e-a265-cbab30cec6aa"
+      }
+    ],
+    "resourceVersion": "1157",
+    "uid": "82803955-f5d1-43c0-a6c6-8ce5b83b4ca9"
+  },
+  "results": [
+    {
+      "message": "success",
+      "policy": "team-label",
+      "properties": {
+        "process": "background scan"
+      },
+      "result": "pass",
+      "rule": "validation",
+      "scored": true,
+      "source": "KyvernoValidatingPolicy",
+      "timestamp": {
+        "nanos": 504993052,
+        "seconds": 1798479116
+      }
+    }
+  ],
+  "scope": {
+    "apiVersion": "apps/v1",
+    "kind": "Deployment",
+    "name": "parcel-print",
+    "namespace": "cargo",
+    "uid": "09e0a3d4-a1d6-477e-a265-cbab30cec6aa"
+  },
+  "summary": {
+    "error": 0,
+    "fail": 0,
+    "pass": 1,
+    "skip": 0,
+    "warn": 0
+  }
+}
+[0 s, at 147 s]
+## a new app with no team, while the policy only reports
+$ kubectl create deployment stamp-test -n cargo --image=registry.k8s.io/pause:3.10
+deployment.apps/stamp-test created
+[0 s, at 147 s]
+$ kubectl get policyreports -n cargo
+NAME                                   KIND         NAME            PASS   FAIL   WARN   ERROR   SKIP   AGE
+09e0a3d4-a1d6-477e-a265-cbab30cec6aa   Deployment   parcel-print    1      0      0      0       0      41s
+157ef631-bafa-4923-9c3a-bab4dad92e86   Deployment   route-plan      0      1      0      0       0      41s
+4a96d939-73c4-425a-a3c7-62a98163c621   Deployment   stamp-test      0      1      0      0       0      11s
+52543075-57ac-4cc7-88d6-67cf72d320ac   Deployment   pickup-time     0      1      0      0       0      41s
+7091f587-490f-4904-8bc4-373e4b9a8f8a   Deployment   price-list      0      1      0      0       0      41s
+7b52e738-b777-41ee-8977-ccaae6be6766   Deployment   driver-app      1      0      0      0       0      41s
+8b1aa1f6-ac34-49a6-b858-142cca9b62a4   Deployment   parcel-track    1      0      0      0       0      41s
+faf095a8-4e9d-474c-a39e-185104279a3c   Deployment   address-check   0      1      0      0       0      41s
+[0 s, at 178 s]
+$ kubectl delete deployment stamp-test -n cargo
+deployment.apps "stamp-test" deleted from cargo namespace
+[0 s, at 178 s]
+## the names
+$ diff apps.yaml apps-named.yaml
+1a2
+> # Here, each Pod has the label of its team.
+20a22
+>         team: addresses
+91a94
+>         team: pickup
+114a118
+>         team: prices
+129,130d132
+<   labels:
+<     team: routes
+139a142
+>         team: routes
+[exit 1]
+[0 s, at 178 s]
+$ kubectl apply -f apps-named.yaml
+namespace/cargo unchanged
+deployment.apps/address-check configured
+deployment.apps/driver-app unchanged
+deployment.apps/parcel-track unchanged
+deployment.apps/pickup-time configured
+deployment.apps/price-list configured
+deployment.apps/route-plan configured
+[1 s, at 179 s]
+$ kubectl wait -n cargo --for=condition=Available deployment --all --timeout=120s
+deployment.apps/address-check condition met
+deployment.apps/driver-app condition met
+deployment.apps/parcel-print condition met
+deployment.apps/parcel-track condition met
+deployment.apps/pickup-time condition met
+deployment.apps/price-list condition met
+deployment.apps/route-plan condition met
+[1 s, at 180 s]
+$ kubectl get pods -n cargo -L team
+NAME                             READY   STATUS    RESTARTS   AGE     TEAM
+address-check-54c7958fff-6pz55   1/1     Running   0          46s     addresses
+driver-app-58bcfc8b45-5ngfl      1/1     Running   0          3m10s   drivers
+parcel-print-6584c9b89-4c564     1/1     Running   0          2m49s   print
+parcel-print-6584c9b89-pxvhw     1/1     Running   0          2m49s   print
+parcel-track-84ff96bd4b-dvm82    1/1     Running   0          3m10s   tracking
+parcel-track-84ff96bd4b-xkrg9    1/1     Running   0          3m10s   tracking
+pickup-time-57b6fc45b4-58xsv     1/1     Running   0          46s     pickup
+price-list-57b566576c-hmglx      1/1     Running   0          46s     prices
+route-plan-568c474946-pt4fp      1/1     Running   0          46s     routes
+[0 s, at 225 s]
+$ kubectl get policyreports -n cargo
+NAME                                   KIND         NAME            PASS   FAIL   WARN   ERROR   SKIP   AGE
+09e0a3d4-a1d6-477e-a265-cbab30cec6aa   Deployment   parcel-print    1      0      0      0       0      88s
+157ef631-bafa-4923-9c3a-bab4dad92e86   Deployment   route-plan      1      0      0      0       0      88s
+52543075-57ac-4cc7-88d6-67cf72d320ac   Deployment   pickup-time     1      0      0      0       0      88s
+7091f587-490f-4904-8bc4-373e4b9a8f8a   Deployment   price-list      1      0      0      0       0      88s
+7b52e738-b777-41ee-8977-ccaae6be6766   Deployment   driver-app      1      0      0      0       0      88s
+8b1aa1f6-ac34-49a6-b858-142cca9b62a4   Deployment   parcel-track    1      0      0      0       0      88s
+faf095a8-4e9d-474c-a39e-185104279a3c   Deployment   address-check   1      0      0      0       0      88s
+[0 s, at 225 s]
+$ kubectl get policyreports -n cargo -o json | jq -r '.items[] | select(.summary.fail > 0) | .scope.name'
+[0 s, at 225 s]
+## the cost
+$ kubectl get pods -n cargo -o json | jq -r -f cost.jq
+TEAM        PROCESSORS  DOLLARS
+routes      1.00        40.00
+addresses   0.50        20.00
+tracking    0.40        16.00
+pickup      0.30        12.00
+drivers     0.25        10.00
+print       0.20        8.00
+prices      0.15        6.00
+all         2.80        112.00
+[1 s, at 226 s]
+$ kubectl get pods -A -o json | jq -r -f cost.jq
+TEAM        PROCESSORS  DOLLARS
+NO NAME     1.15        46.00
+routes      1.00        40.00
+addresses   0.50        20.00
+tracking    0.40        16.00
+pickup      0.30        12.00
+drivers     0.25        10.00
+print       0.20        8.00
+prices      0.15        6.00
+all         3.95        158.00
+[0 s, at 226 s]
+$ kubectl describe node | grep -A 6 'Allocated resources'
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests      Limits
+  --------           --------      ------
+  cpu                3950m (32%)   100m (0%)
+  memory             1954Mi (24%)  980Mi (12%)
+  ephemeral-storage  0 (0%)        0 (0%)
+[0 s, at 226 s]
+$ kubectl get pods -A -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name,CPU:.spec.containers[*].resources.requests.cpu
+NS                   NAME                                                      CPU
+cargo                address-check-54c7958fff-6pz55                            500m
+cargo                driver-app-58bcfc8b45-5ngfl                               250m
+cargo                parcel-print-6584c9b89-4c564                              100m
+cargo                parcel-print-6584c9b89-pxvhw                              100m
+cargo                parcel-track-84ff96bd4b-dvm82                             200m
+cargo                parcel-track-84ff96bd4b-xkrg9                             200m
+cargo                pickup-time-57b6fc45b4-58xsv                              300m
+cargo                price-list-57b566576c-hmglx                               150m
+cargo                route-plan-568c474946-pt4fp                               1
+kube-system          coredns-559f6c778d-8ksfv                                  100m
+kube-system          coredns-559f6c778d-mfqlj                                  100m
+kube-system          etcd-cargobird-control-plane                      100m
+kube-system          kindnet-ls4mb                                             100m
+kube-system          kube-apiserver-cargobird-control-plane            250m
+kube-system          kube-controller-manager-cargobird-control-plane   200m
+kube-system          kube-proxy-94s6r                                          <none>
+kube-system          kube-scheduler-cargobird-control-plane            100m
+kyverno              kyverno-admission-controller-6fd58bb44f-fc2sr             100m
+kyverno              kyverno-reports-controller-6cd666d57d-gzkxk               100m
+local-path-storage   local-path-provisioner-75f7fc7dc5-mzdxd                   <none>
+[0 s, at 226 s]
+## the worked example: an app with no name, the policy still reports only
+$ kubectl apply -f stamp-test.yaml
+deployment.apps/stamp-test created
+[0 s, at 226 s]
+$ kubectl get pods -n cargo -o json | jq -r -f cost.jq
+TEAM        PROCESSORS  DOLLARS
+routes      1.00        40.00
+NO NAME     0.60        24.00
+addresses   0.50        20.00
+tracking    0.40        16.00
+pickup      0.30        12.00
+drivers     0.25        10.00
+print       0.20        8.00
+prices      0.15        6.00
+all         3.40        136.00
+[0 s, at 236 s]
+$ kubectl get pods -n cargo -l '!team'
+NAME                         READY   STATUS    RESTARTS   AGE
+stamp-test-f6d5d69b9-6mjz9   1/1     Running   0          10s
+[0 s, at 236 s]
+$ kubectl get deployment stamp-test -n cargo
+NAME         READY   UP-TO-DATE   AVAILABLE   AGE
+stamp-test   1/1     1            1           10s
+[0 s, at 236 s]
+$ kubectl get deployment stamp-test -n cargo -o jsonpath='{.metadata.managedFields[0].manager}'
+kubectl-client-side-apply[0 s, at 236 s]
+$ kubectl scale deployment stamp-test -n cargo --replicas=0
+deployment.apps/stamp-test scaled
+[0 s, at 236 s]
+$ kubectl get pods -n cargo -o json | jq -r -f cost.jq
+TEAM        PROCESSORS  DOLLARS
+routes      1.00        40.00
+addresses   0.50        20.00
+tracking    0.40        16.00
+pickup      0.30        12.00
+drivers     0.25        10.00
+print       0.20        8.00
+prices      0.15        6.00
+all         2.80        112.00
+[1 s, at 272 s]
+$ kubectl get deployment stamp-test -n cargo
+NAME         READY   UP-TO-DATE   AVAILABLE   AGE
+stamp-test   0/0     0            0           46s
+[0 s, at 272 s]
+$ kubectl scale deployment stamp-test -n cargo --replicas=1
+deployment.apps/stamp-test scaled
+[0 s, at 272 s]
+2026-12-28

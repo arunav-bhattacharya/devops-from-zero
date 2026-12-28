@@ -1,0 +1,203 @@
+2026-12-28
+10 processors, Docker 29.5.2
+## start
+$ kind create cluster --name cargobird --wait 90s >/dev/null 2>&1
+[61 s, at 62 s]
+$ kubectl apply -f apps-named.yaml
+namespace/cargo created
+deployment.apps/address-check created
+deployment.apps/driver-app created
+deployment.apps/parcel-track created
+deployment.apps/pickup-time created
+deployment.apps/price-list created
+deployment.apps/route-plan created
+[11 s, at 73 s]
+$ kubectl apply -f stamp-test.yaml
+deployment.apps/stamp-test created
+[1 s, at 74 s]
+$ kubectl wait -n cargo --for=condition=Available deployment --all --timeout=120s
+deployment.apps/address-check condition met
+deployment.apps/driver-app condition met
+deployment.apps/parcel-track condition met
+deployment.apps/pickup-time condition met
+deployment.apps/price-list condition met
+deployment.apps/route-plan condition met
+deployment.apps/stamp-test condition met
+[5 s, at 79 s]
+$ helm install kyverno kyverno --version 3.10.0 -f kyverno.yaml --repo https://kyverno.github.io/kyverno -n kyverno --create-namespace --wait >/dev/null
+[223 s, at 302 s]
+# Kyverno answers; restarts: 1 1 
+$ kubectl apply -f team-label.yaml
+validatingpolicy.policies.kyverno.io/team-label created
+[0 s, at 397 s]
+## Kyverno does not answer (its Service finds no Pod), policy Audit, failurePolicy Ignore
+$ kubectl patch service kyverno-svc -n kyverno --type=merge -p '{"spec":{"selector":{"away":"yes"}}}'
+service/kyverno-svc patched
+[0 s, at 427 s]
+$ kubectl create deployment try-ignore -n cargo --image=registry.k8s.io/pause:3.10
+deployment.apps/try-ignore created
+[1 s, at 433 s]
+$ kubectl patch service kyverno-svc -n kyverno --type=merge -p '{"spec":{"selector":{"away":null}}}'
+service/kyverno-svc patched
+[0 s, at 433 s]
+# Kyverno answers; restarts: 1 1 
+## the same with failurePolicy Fail (the normal value), still Audit
+$ sed 's/Ignore/Fail/' team-label.yaml | kubectl apply -f -
+Error from server (InternalError): error when applying patch:
+{"metadata":{"annotations":{"kubectl.kubernetes.io/last-applied-configuration":"{\"apiVersion\":\"policies.kyverno.io/v1\",\"kind\":\"ValidatingPolicy\",\"metadata\":{\"annotations\":{},\"name\":\"team-label\"},\"spec\":{\"evaluation\":{\"background\":{\"enabled\":true}},\"failurePolicy\":\"Fail\",\"matchConstraints\":{\"namespaceSelector\":{\"matchLabels\":{\"kubernetes.io/metadata.name\":\"cargo\"}},\"resourceRules\":[{\"apiGroups\":[\"apps\"],\"apiVersions\":[\"v1\"],\"operations\":[\"CREATE\",\"UPDATE\"],\"resources\":[\"deployments\",\"statefulsets\",\"daemonsets\"]}]},\"validationActions\":[\"Audit\"],\"validations\":[{\"expression\":\"object.spec.template.metadata.?labels.?team.orValue('') != ''\",\"message\":\"Write the label \\\"team\\\" into the part that makes the Pods.\"}]}}\n"}},"spec":{"failurePolicy":"Fail"}}
+to:
+Resource: "policies.kyverno.io/v1, Resource=validatingpolicies", GroupVersionKind: "policies.kyverno.io/v1, Kind=ValidatingPolicy", Name: "team-label", Namespace: ""
+for: "STDIN": error when patching "STDIN": Internal error occurred: failed calling webhook "validate-policy.kyverno.svc": failed to call webhook: Post "https://kyverno-svc.kyverno.svc:443/policyvalidate?timeout=10s": dial tcp 10.96.224.158:443: connect: connection refused
+[exit 1]
+[0 s, at 479 s]
+$ kubectl patch service kyverno-svc -n kyverno --type=merge -p '{"spec":{"selector":{"away":"yes"}}}'
+service/kyverno-svc patched
+[1 s, at 500 s]
+$ kubectl create deployment try-fail -n cargo --image=registry.k8s.io/pause:3.10
+deployment.apps/try-fail created
+[2 s, at 507 s]
+$ kubectl patch service kyverno-svc -n kyverno --type=merge -p '{"spec":{"selector":{"away":null}}}'
+service/kyverno-svc patched
+[5 s, at 512 s]
+# Kyverno answers; restarts: 2 2 
+$ kubectl delete deployment try-ignore -n cargo
+deployment.apps "try-ignore" deleted from cargo namespace
+[0 s, at 517 s]
+## refuse
+$ sed -i.bak 's/Audit/Deny/' team-label.yaml; kubectl apply -f team-label.yaml
+validatingpolicy.policies.kyverno.io/team-label configured
+[1 s, at 518 s]
+# Kyverno answers; restarts: 2 2 
+$ kubectl apply -f apps.yaml
+namespace/cargo unchanged
+deployment.apps/driver-app unchanged
+deployment.apps/parcel-track unchanged
+Error from server: error when applying patch:
+{"metadata":{"annotations":{"kubectl.kubernetes.io/last-applied-configuration":"{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{},\"name\":\"address-check\",\"namespace\":\"cargo\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"address-check\"}},\"template\":{\"metadata\":{\"labels\":{\"app\":\"address-check\"}},\"spec\":{\"containers\":[{\"image\":\"registry.k8s.io/pause:3.10\",\"name\":\"app\",\"resources\":{\"requests\":{\"cpu\":\"500m\",\"memory\":\"256Mi\"}}}]}}}}\n"}},"spec":{"template":{"metadata":{"labels":{"team":null}}}}}
+to:
+Resource: "apps/v1, Resource=deployments", GroupVersionKind: "apps/v1, Kind=Deployment", Name: "address-check", Namespace: "cargo"
+for: "apps.yaml": error when patching "apps.yaml": admission webhook "vpol.validate.kyverno.svc-ignore" denied the request: Policy team-label failed: Write the label "team" into the part that makes the Pods.
+Error from server: error when applying patch:
+{"metadata":{"annotations":{"kubectl.kubernetes.io/last-applied-configuration":"{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{},\"name\":\"pickup-time\",\"namespace\":\"cargo\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"pickup-time\"}},\"template\":{\"metadata\":{\"labels\":{\"app\":\"pickup-time\"}},\"spec\":{\"containers\":[{\"image\":\"registry.k8s.io/pause:3.10\",\"name\":\"app\",\"resources\":{\"requests\":{\"cpu\":\"300m\",\"memory\":\"128Mi\"}}}]}}}}\n"}},"spec":{"template":{"metadata":{"labels":{"team":null}}}}}
+to:
+Resource: "apps/v1, Resource=deployments", GroupVersionKind: "apps/v1, Kind=Deployment", Name: "pickup-time", Namespace: "cargo"
+for: "apps.yaml": error when patching "apps.yaml": admission webhook "vpol.validate.kyverno.svc-ignore" denied the request: Policy team-label failed: Write the label "team" into the part that makes the Pods.
+Error from server: error when applying patch:
+{"metadata":{"annotations":{"kubectl.kubernetes.io/last-applied-configuration":"{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{},\"name\":\"price-list\",\"namespace\":\"cargo\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"price-list\"}},\"template\":{\"metadata\":{\"labels\":{\"app\":\"price-list\"}},\"spec\":{\"containers\":[{\"image\":\"registry.k8s.io/pause:3.10\",\"name\":\"app\",\"resources\":{\"requests\":{\"cpu\":\"150m\",\"memory\":\"64Mi\"}}}]}}}}\n"}},"spec":{"template":{"metadata":{"labels":{"team":null}}}}}
+to:
+Resource: "apps/v1, Resource=deployments", GroupVersionKind: "apps/v1, Kind=Deployment", Name: "price-list", Namespace: "cargo"
+for: "apps.yaml": error when patching "apps.yaml": admission webhook "vpol.validate.kyverno.svc-ignore" denied the request: Policy team-label failed: Write the label "team" into the part that makes the Pods.
+Error from server: error when applying patch:
+{"metadata":{"annotations":{"kubectl.kubernetes.io/last-applied-configuration":"{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{},\"labels\":{\"team\":\"routes\"},\"name\":\"route-plan\",\"namespace\":\"cargo\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"route-plan\"}},\"template\":{\"metadata\":{\"labels\":{\"app\":\"route-plan\"}},\"spec\":{\"containers\":[{\"image\":\"registry.k8s.io/pause:3.10\",\"name\":\"app\",\"resources\":{\"requests\":{\"cpu\":\"1\",\"memory\":\"512Mi\"}}}]}}}}\n"},"labels":{"team":"routes"}},"spec":{"template":{"metadata":{"labels":{"team":null}}}}}
+to:
+Resource: "apps/v1, Resource=deployments", GroupVersionKind: "apps/v1, Kind=Deployment", Name: "route-plan", Namespace: "cargo"
+for: "apps.yaml": error when patching "apps.yaml": admission webhook "vpol.validate.kyverno.svc-ignore" denied the request: Policy team-label failed: Write the label "team" into the part that makes the Pods.
+[exit 1]
+[0 s, at 539 s]
+$ kubectl create deployment new-app -n cargo --image=registry.k8s.io/pause:3.10
+error: failed to create deployment: admission webhook "vpol.validate.kyverno.svc-ignore" denied the request: Policy team-label failed: Write the label "team" into the part that makes the Pods.
+[exit 1]
+[0 s, at 539 s]
+# an old app with no label under Deny: it runs on, a deleted Pod comes back, a change is refused
+$ kubectl get pods -n cargo -l app=stamp-test
+NAME                         READY   STATUS    RESTARTS   AGE
+stamp-test-f6d5d69b9-nfsbs   1/1     Running   0          7m45s
+[0 s, at 539 s]
+$ kubectl delete pod -n cargo -l app=stamp-test
+pod "stamp-test-f6d5d69b9-nfsbs" deleted from cargo namespace
+[1 s, at 540 s]
+$ kubectl get pods -n cargo -l app=stamp-test
+NAME                         READY   STATUS    RESTARTS   AGE
+stamp-test-f6d5d69b9-hrg4m   0/1     Pending   0          0s
+[0 s, at 546 s]
+$ kubectl set image deployment/stamp-test app=registry.k8s.io/pause:3.9 -n cargo
+error: failed to patch image update to pod template: admission webhook "vpol.validate.kyverno.svc-ignore" denied the request: Policy team-label failed: Write the label "team" into the part that makes the Pods.
+[exit 1]
+[0 s, at 546 s]
+$ kubectl scale deployment stamp-test -n cargo --replicas=2
+deployment.apps/stamp-test scaled
+[0 s, at 546 s]
+$ kubectl run one-pod -n cargo --image=registry.k8s.io/pause:3.10
+pod/one-pod created
+[0 s, at 546 s]
+$ kubectl delete pod one-pod -n cargo
+pod "one-pod" deleted from cargo namespace
+[2 s, at 548 s]
+$ kubectl delete deployment stamp-test -n cargo
+deployment.apps "stamp-test" deleted from cargo namespace
+[0 s, at 548 s]
+## a lower request
+$ kubectl set resources deployment route-plan -n cargo --requests=cpu=500m
+deployment.apps/route-plan resource requirements updated
+[0 s, at 548 s]
+$ kubectl rollout status deployment/route-plan -n cargo --timeout=60s
+Waiting for deployment "route-plan" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "route-plan" rollout to finish: 1 old replicas are pending termination...
+deployment "route-plan" successfully rolled out
+[1 s, at 549 s]
+$ kubectl get pods -n cargo -o json | jq -r -f cost.jq
+TEAM        PROCESSORS  DOLLARS
+addresses   0.50        20.00
+routes      0.50        20.00
+tracking    0.40        16.00
+pickup      0.30        12.00
+drivers     0.25        10.00
+prices      0.15        6.00
+NO NAME     0.00        0.00
+all         2.10        84.00
+[0 s, at 584 s]
+## the task: parcel-photo
+$ cp repaired/* service-template/ && cp -R service-template parcel-photo && cd parcel-photo && ./start.sh parcel-photo delivery && ./check.sh
+parcel-photo belongs to the team delivery now. Next: ./check.sh
+PASS  tests
+SKIP  scripts (shellcheck is not here)
+SKIP  workflow (actionlint is not here)
+PASS  team name
+PASS  chart
+[2 s, at 586 s]
+$ sed -i.bak 's/cpu: 100m/cpu: 50m/' parcel-photo/chart/parcel-photo/values.yaml
+[0 s, at 587 s]
+$ docker build -q --label dfz=d67 -t parcel-photo:1.0 parcel-photo
+sha256:ea989e998694a4aa129fb1a6eca61c09c9740a01a456dbe6ad161521e564c38f
+[6 s, at 593 s]
+$ kind load docker-image parcel-photo:1.0 --name cargobird
+Image: "parcel-photo:1.0" with ID "sha256:ea989e998694a4aa129fb1a6eca61c09c9740a01a456dbe6ad161521e564c38f" not yet present on node "cargobird-control-plane", loading...
+[22 s, at 615 s]
+$ helm install parcel-photo parcel-photo/chart/parcel-photo -n cargo
+NAME: parcel-photo
+LAST DEPLOYED: Mon Dec 28 09:05:15 2026
+NAMESPACE: cargo
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+[1 s, at 616 s]
+$ kubectl rollout status deployment/parcel-photo -n cargo --timeout=60s
+Waiting for deployment "parcel-photo" rollout to finish: 0 of 2 updated replicas are available...
+error: timed out waiting for the condition
+[exit 1]
+[60 s, at 676 s]
+$ kubectl get pods -n cargo -o json | jq -r -f cost.jq
+TEAM        PROCESSORS  DOLLARS
+addresses   0.50        20.00
+routes      0.50        20.00
+tracking    0.40        16.00
+pickup      0.30        12.00
+drivers     0.25        10.00
+prices      0.15        6.00
+delivery    0.10        4.00
+NO NAME     0.00        0.00
+all         2.20        88.00
+[0 s, at 676 s]
+$ kubectl get policyreports -n cargo
+NAME                                   KIND         NAME            PASS   FAIL   WARN   ERROR   SKIP   AGE
+2352550f-b732-458f-8583-db81f71ad5f5   Deployment   try-fail        0      1      0      0       0      2m31s
+238c9461-9f67-4e15-b4b5-7cc98fdc03c0   Deployment   price-list      1      0      0      0       0      4m28s
+29ef7b2f-b090-4078-ab01-8746175c8c5d   Deployment   driver-app      1      0      0      0       0      4m26s
+2aa26292-0239-4451-b179-2157f6a6e1f2   Deployment   address-check   1      0      0      0       0      4m26s
+411c990a-0ff7-444e-ae68-fdda148ff1d6   Deployment   parcel-photo    1      0      0      0       0      20s
+7f087a29-9d9e-4b02-bb1d-395a7f0781f8   Deployment   route-plan      1      0      0      0       0      4m26s
+af062b24-f92e-4fab-a65f-5b44b627f762   Deployment   pickup-time     1      0      0      0       0      4m26s
+f3413cae-db48-496c-b06c-05c3df01e695   Deployment   parcel-track    1      0      0      0       0      4m26s
+[1 s, at 677 s]
+2026-12-28
