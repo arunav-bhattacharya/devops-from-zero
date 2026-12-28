@@ -141,7 +141,7 @@ S5 = """Install Argo CD, and give it one file for both places.
 
 Read it in three blocks:
 
-- Lines 7 and 8: the holes have the form of Go templates, `{{.place}}`. If a hole has no value, the second line makes an error. Without it, a typing mistake gives a strange text in place of an error.
+- Lines 7 and 8: a hole is written as `{{.place}}`: two braces, a dot and a name. Argo CD calls this form a Go template, because it comes from the programming language Go. If a hole has no value, the second line makes an error. Without it, a typing mistake gives a strange text in place of an error.
 - Lines 9 to 13: the generator, the part that makes the values. Here it is a list with two entries.
 - From line 14 on: the template. It is a normal Application, with a hole in the name, in the folder and in the namespace.
 
@@ -154,8 +154,10 @@ What happens when you change the list?
 | Change | Result |
 |---|---|
 | A new entry `load-test`, and a folder with this name | One more Application, and one more place |
-| An entry goes out | Its Application goes away, and its shop too. Be careful |
+| An entry goes out | Its Application goes away, and its shop too |
 | A new line in the template | Both Applications change |
+
+Be careful with the second row. We took `test` out of the list and applied the file. The Application, the Deployment, the Service and the Pods of the test were gone in less than a minute, and only the empty namespace stayed. If the shop must stay, write `preserveResourcesOnDeletion: true` under `syncPolicy` of the ApplicationSet.
 
 Both Applications follow the branch `main`. The folder makes the difference, not the branch. Teams that use one branch for each place must merge between them, and the branches become different over time. With folders, you see both places side by side in one commit."""
 
@@ -228,7 +230,9 @@ S8 = """First go back, then look for the reason. The way back is the same line, 
 """ + (CUT("\n".join(l for l in part("back").split("$ git show HEAD\n")[1].split("\n$ ")[0].split("\n") if re.match(r"[-+][^-+]", l))) if FILM else "") + """
 ```
 
-`git revert` writes this commit. In our run, production had its old copies back @@BACK@@ after the push, with a refresh by hand. The server still had the old image, so it did not wait for a download. On GitHub, a merged pull request has a button "Revert". It opens a new pull request with the opposite change.
+`git revert` writes this commit. In our run, production had its old copies back @@BACK@@ after the push, with a refresh by hand. The server still had the old image, so it did not wait for a download.
+
+This command needs a merge that made one normal commit, as "Squash and merge" does. A merge commit has two parents, and then `git revert HEAD` stops with an error. On GitHub, a merged pull request also has a button "Revert". It opens a new pull request with the opposite change.
 
 The old image must still be in the registry when you need it. Many registries delete old images with no tag. So look at this rule of your registry, and keep each image that ran in production.
 
@@ -285,10 +289,10 @@ T1 = step("Monday: build, push and test", 12,
     ["Open Docker Desktop, and open the folder `labs/bookshop-promote` in the terminal. You need `kind`, `kubectl` and `python3`.",
      "Run the first line of the box. It starts a cluster with three servers, a small registry and a small Git server. This takes some minutes.",
      "Run the next five lines. They copy the files of the shop into your home folder, and make a repository there. All next boxes work in this folder.",
-     "Run the next four lines. They build version 1.4.2, push it, and start the test shop. Count to five.",
+     "Run the next five lines. They build version 1.4.2, push it, start the test shop, and wait five seconds. The shop gets its address in this time.",
      "Run the last line. It orders one book with a voucher."],
     "At the end: `Voucher counted: 18 euros`.",
-    "./start.sh\ncp -R places ~/bookshop-places\ncd ~/bookshop-places\ngit init -b main\ngit add .\ngit commit -m \"Bookshop 1.4.2\"\ndocker build -t localhost:5001/bookshop:1.4.2 shop\ndocker push localhost:5001/bookshop:1.4.2\nkubectl apply -k overlays/test\n" + ROLL("test") + "\n" + SMK("test"), "bookshop-promote")
+    "./start.sh\ncp -R places ~/bookshop-places\ncd ~/bookshop-places\ngit init -b main\ngit add .\ngit commit -m \"Bookshop 1.4.2\"\ndocker build -t localhost:5001/bookshop:1.4.2 shop\ndocker push localhost:5001/bookshop:1.4.2\nkubectl apply -k overlays/test\n" + ROLL("test") + "\nsleep 5\n" + SMK("test"), "bookshop-promote")
 T2 = step("Two files, one name", 4,
     ["Before you start: which number does the rule \"add the digits\" give for `36`? Find a second content with the same number.",
      "Run the first five lines of the box. They make two files with the same name in two folders, and print them.",
@@ -300,18 +304,18 @@ T2 = step("Two files, one name", 4,
 T3 = step("Wednesday and Thursday: the same name again", 6,
     ["Run the first three lines of the box. They bring the change of Wednesday. Find the new line in the diff.",
      "Run the next two lines. Compare the digest in the last line with the one of the first box.",
-     "Run the next two lines. They start production for the first time. Count to five.",
+     "Run the next three lines. They start production for the first time, and wait five seconds.",
      "Run the last two lines. What does a customer pay, and what is different in the list?"],
     "The push gives a new digest and no warning. Production says `Full price paid: 20 euros`. The list shows one name for all copies, and a different image ID in `test`.",
-    "cp steps/one-more-change/shop.py shop/\ngit diff\ngit commit -am \"Read vouchers in small letters\"\ndocker build -t localhost:5001/bookshop:1.4.2 shop\ndocker push localhost:5001/bookshop:1.4.2\nkubectl apply -k overlays/prod\n" + ROLL("prod") + "\n" + SMK("prod") + "\n./ids.sh")
+    "cp steps/one-more-change/shop.py shop/\ngit --no-pager diff\ngit commit -am \"Read vouchers in small letters\"\ndocker build -t localhost:5001/bookshop:1.4.2 shop\ndocker push localhost:5001/bookshop:1.4.2\nkubectl apply -k overlays/prod\n" + ROLL("prod") + "\nsleep 5\n" + SMK("prod") + "\n./ids.sh")
 T4 = step("Give production the tested image", 6,
     ["Run the first two lines of the box. They take the digest that runs in the test, and print it.",
      "Run the next three lines. The small script `put.py` writes the digest into the last line of both overlays. Read the diff.",
      "Run the next line. It shows the finished name of the image, and it changes nothing.",
-     "Run the next four lines. They send both plans to the cluster. Count to five.",
+     "Run the next five lines. They send both plans to the cluster, and wait until the new copies are ready.",
      "Run the last three lines."],
     "The diff shows `newTag` with a minus and `digest` with a plus, two times. At the end, all image IDs are equal, and production says `Voucher counted: 18 euros`.",
-    RUNS_IN_TEST + "\necho $D\npython3 put.py test $D 1.4.2\npython3 put.py prod $D 1.4.2\ngit diff\nkubectl kustomize overlays/prod | grep image:\nkubectl apply -k overlays/test\nkubectl apply -k overlays/prod\n" + ROLL("test") + "\n" + ROLL("prod") + "\n./ids.sh\n" + SMK("prod") + "\ngit commit -am \"Both places run the tested 1.4.2\"")
+    RUNS_IN_TEST + "\necho $D\npython3 put.py test $D 1.4.2\npython3 put.py prod $D 1.4.2\ngit --no-pager diff\nkubectl kustomize overlays/prod | grep image:\nkubectl apply -k overlays/test\nkubectl apply -k overlays/prod\n" + ROLL("test") + "\n" + ROLL("prod") + "\nsleep 5\n./ids.sh\n" + SMK("prod") + "\ngit commit -am \"Both places run the tested 1.4.2\"")
 T5 = step("One file for two places", 10,
     ["You need the tool `argocd` (`brew install argocd`). Run the first four lines of the box. They install Argo CD and wait for it, for some minutes.",
      "Run the next two lines. They connect the tool with your cluster.",
@@ -328,7 +332,7 @@ T6 = step("Bring 1.4.3 into the test", 7,
      "Run the next five lines. They write the digest and the new setting into the overlay of the test, and push them.",
      "Run the last three lines. Which place has the new image?"],
     "`Voucher counted: 18 euros` in the test. The list shows a new image ID in `test`, and the old one in `prod`.",
-    "cp steps/new-version/shop.py shop/\ngit diff\ngit commit -am \"Bookshop 1.4.3\"\ndocker build -t localhost:5001/bookshop:1.4.3 shop\ndocker push localhost:5001/bookshop:1.4.3\nD=$(docker buildx imagetools inspect localhost:5001/bookshop:1.4.3 --format '{{.Manifest.Digest}}')\npython3 put.py test $D 1.4.3\ncp steps/new-version/settings-test.yaml overlays/test/settings.yaml\ngit diff\ngit commit -am \"Test gets 1.4.3\"\ngit push\n./follow.sh test\n" + SMK("test") + "\n./ids.sh")
+    "cp steps/new-version/shop.py shop/\ngit --no-pager diff\ngit commit -am \"Bookshop 1.4.3\"\ndocker build -t localhost:5001/bookshop:1.4.3 shop\ndocker push localhost:5001/bookshop:1.4.3\nD=$(docker buildx imagetools inspect localhost:5001/bookshop:1.4.3 --format '{{.Manifest.Digest}}')\npython3 put.py test $D 1.4.3\ncp steps/new-version/settings-test.yaml overlays/test/settings.yaml\ngit --no-pager diff\ngit commit -am \"Test gets 1.4.3\"\ngit push\n./follow.sh test\n" + SMK("test") + "\n./ids.sh")
 T7 = step("The promotion", 7,
     ["Run the first four lines of the box. They make a branch, take the digest that runs in the test, and write it into the overlay of production.",
      "Run the next two lines. At work, you now open the pull request, and a colleague reads it.",
@@ -336,7 +340,7 @@ T7 = step("The promotion", 7,
      "Say yes: run the next three lines. They bring the branch into `main`.",
      "Run the last three lines. The images are equal. What does a customer pay?"],
     "All four image IDs are equal. But the smoke test says `Full price paid: 20 euros`, because production has no setting `VOUCHERS`. You repair it in the next box.",
-    "git switch -c production-1.4.3\n" + RUNS_IN_TEST + "\npython3 put.py prod $D 1.4.3\ngit diff\ngit commit -am \"Production gets 1.4.3\"\ngit push -u origin production-1.4.3\ngrep digest overlays/*/kustomization.yaml\ngit switch main\ngit merge production-1.4.3\ngit push\n./follow.sh prod\n./ids.sh\n" + SMK("prod"))
+    "git switch -c production-1.4.3\n" + RUNS_IN_TEST + "\npython3 put.py prod $D 1.4.3\ngit --no-pager diff\ngit commit -am \"Production gets 1.4.3\"\ngit push -u origin production-1.4.3\ngrep digest overlays/*/kustomization.yaml\ngit switch main\ngit merge production-1.4.3\ngit push\n./follow.sh prod\n./ids.sh\n" + SMK("prod"))
 T8 = step("Go back, and promote again", 9,
     ["Run the first five lines of the box. They take the promotion back, and order a book.",
      "Run the next line. Which setting is missing?",
@@ -344,7 +348,7 @@ T8 = step("Go back, and promote again", 9,
      "Run the next five lines. They bring the branch into `main`, and wait for production.",
      "Run the last two lines."],
     "After the revert: `Voucher counted: 18 euros`, with the old image. Then `VOUCHERS is only in test`. On the new branch: `the same` and `the same names`. At the end, production runs 1.4.3, and the voucher counts.",
-    "git revert --no-edit HEAD\ngit show HEAD\ngit push\n./follow.sh prod\n" + SMK("prod") + "\npython3 compare.py\ngit switch -c production-1.4.3-again\n" + RUNS_IN_TEST + "\npython3 put.py prod $D 1.4.3\ncp steps/new-version/settings-prod.yaml overlays/prod/settings.yaml\npython3 compare.py\ngit commit -am \"Production gets 1.4.3 and its setting\"\ngit switch main\ngit merge production-1.4.3-again\ngit push\n./follow.sh prod\n./ids.sh\n" + SMK("prod"))
+    "git revert --no-edit HEAD\ngit --no-pager show HEAD\ngit push\n./follow.sh prod\n" + SMK("prod") + "\npython3 compare.py\ngit switch -c production-1.4.3-again\n" + RUNS_IN_TEST + "\npython3 put.py prod $D 1.4.3\ncp steps/new-version/settings-prod.yaml overlays/prod/settings.yaml\npython3 compare.py\ngit commit -am \"Production gets 1.4.3 and its setting\"\ngit switch main\ngit merge production-1.4.3-again\ngit push\n./follow.sh prod\n./ids.sh\n" + SMK("prod"))
 
 K = "https://kubernetes.io/docs/"
 A = "https://argo-cd.readthedocs.io/en/stable/"
@@ -363,7 +367,7 @@ SECTIONS = [
      "refs": [{"title": "Kubernetes: images, pull policy", "url": K + "concepts/containers/images/", "kind": "docs"}, {"title": "Docker Hub: immutable tags", "url": "https://docs.docker.com/docker-hub/repos/manage/hub-images/immutable-tags/", "kind": "docs"}]},
     {"h": "The digest in the file", "steps": [14, 16], "still": "14.96", "body": S4, "try": T4, "no_figure": "The change is one line of a file, and the three builds are a table.",
      "q": "Which name do you write into the file, so that this cannot occur?", "next": "Who sends two folders to two places, and forgets none?",
-     "refs": [{"title": "Kustomize: images", "url": KU, "kind": "docs"}]},
+     "refs": [{"title": "Kustomize: images", "url": KU, "kind": "docs"}, {"title": "Renovate: files of Kustomize", "url": "https://docs.renovatebot.com/modules/manager/kustomize/", "kind": "docs"}, {"title": "Dependabot: open request for the images of Kustomize", "url": "https://github.com/dependabot/dependabot-core/issues/15291", "kind": "docs"}]},
     {"h": "Two places from one pattern", "steps": [17, 18], "still": "18.96", "body": S5, "try": T5, "no_figure": "The template and its list are one file, and the film shows how two Applications come out of it.",
      "q": "Who sends two folders to two places, and forgets none?", "next": "How does a new version begin its way?",
      "refs": [{"title": "Argo CD: list generator", "url": A + "operator-manual/applicationset/Generators-List/", "kind": "docs"}]},
@@ -411,7 +415,7 @@ L = {
                  ["Can a person read it?", "Yes, but it says nothing", "Yes", "No, so write the version beside it"],
                  ["What does `git revert` bring back?", "The same word", "The old name", "The old content"],
                  ["Good for", "A try on your laptop", "A registry that locks tags", "Test and production"]],
-        "note": "A digest does not get security updates by itself. A tool such as Dependabot or Renovate can open a pull request when a newer image is there."},
+        "note": "A digest does not get security updates by itself. Renovate, a program that opens pull requests for newer versions, can change the line `digest` in a file of Kustomize. If only a digest stands there, it follows the tag `latest`. [Dependabot](#d27) changes a digest in a Dockerfile. In December 2026, it does not read the block `images` of Kustomize."},
     "worked": {
         "title": "A pull request with a wrong number",
         "steps": [

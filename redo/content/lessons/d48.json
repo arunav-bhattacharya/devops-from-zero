@@ -51,14 +51,14 @@
      "Open Docker Desktop, and open the folder `labs/bookshop-promote` in the terminal. You need `kind`, `kubectl` and `python3`.",
      "Run the first line of the box. It starts a cluster with three servers, a small registry and a small Git server. This takes some minutes.",
      "Run the next five lines. They copy the files of the shop into your home folder, and make a repository there. All next boxes work in this folder.",
-     "Run the next four lines. They build version 1.4.2, push it, and start the test shop. Count to five.",
+     "Run the next five lines. They build version 1.4.2, push it, start the test shop, and wait five seconds. The shop gets its address in this time.",
      "Run the last line. It orders one book with a voucher."
     ],
     "expect": "At the end: `Voucher counted: 18 euros`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "./start.sh\ncp -R places ~/bookshop-places\ncd ~/bookshop-places\ngit init -b main\ngit add .\ngit commit -m \"Bookshop 1.4.2\"\ndocker build -t localhost:5001/bookshop:1.4.2 shop\ndocker push localhost:5001/bookshop:1.4.2\nkubectl apply -k overlays/test\nkubectl rollout status -n test deployment/bookshop\nkubectl exec -n test deployment/bookshop -- python smoke.py",
+     "src": "./start.sh\ncp -R places ~/bookshop-places\ncd ~/bookshop-places\ngit init -b main\ngit add .\ngit commit -m \"Bookshop 1.4.2\"\ndocker build -t localhost:5001/bookshop:1.4.2 shop\ndocker push localhost:5001/bookshop:1.4.2\nkubectl apply -k overlays/test\nkubectl rollout status -n test deployment/bookshop\nsleep 5\nkubectl exec -n test deployment/bookshop -- python smoke.py",
      "terminal": {
       "dir": "bookshop-promote",
       "branch": ""
@@ -134,14 +134,14 @@
     "steps": [
      "Run the first three lines of the box. They bring the change of Wednesday. Find the new line in the diff.",
      "Run the next two lines. Compare the digest in the last line with the one of the first box.",
-     "Run the next two lines. They start production for the first time. Count to five.",
+     "Run the next three lines. They start production for the first time, and wait five seconds.",
      "Run the last two lines. What does a customer pay, and what is different in the list?"
     ],
     "expect": "The push gives a new digest and no warning. Production says `Full price paid: 20 euros`. The list shows one name for all copies, and a different image ID in `test`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "cp steps/one-more-change/shop.py shop/\ngit diff\ngit commit -am \"Read vouchers in small letters\"\ndocker build -t localhost:5001/bookshop:1.4.2 shop\ndocker push localhost:5001/bookshop:1.4.2\nkubectl apply -k overlays/prod\nkubectl rollout status -n prod deployment/bookshop\nkubectl exec -n prod deployment/bookshop -- python smoke.py\n./ids.sh"
+     "src": "cp steps/one-more-change/shop.py shop/\ngit --no-pager diff\ngit commit -am \"Read vouchers in small letters\"\ndocker build -t localhost:5001/bookshop:1.4.2 shop\ndocker push localhost:5001/bookshop:1.4.2\nkubectl apply -k overlays/prod\nkubectl rollout status -n prod deployment/bookshop\nsleep 5\nkubectl exec -n prod deployment/bookshop -- python smoke.py\n./ids.sh"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The rules for a new pull are a table.",
@@ -175,14 +175,14 @@
      "Run the first two lines of the box. They take the digest that runs in the test, and print it.",
      "Run the next three lines. The small script `put.py` writes the digest into the last line of both overlays. Read the diff.",
      "Run the next line. It shows the finished name of the image, and it changes nothing.",
-     "Run the next four lines. They send both plans to the cluster. Count to five.",
+     "Run the next five lines. They send both plans to the cluster, and wait until the new copies are ready.",
      "Run the last three lines."
     ],
     "expect": "The diff shows `newTag` with a minus and `digest` with a plus, two times. At the end, all image IDs are equal, and production says `Voucher counted: 18 euros`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "D=$(./ids.sh | awk '$1 == \"test\" {print $3}' | cut -d @ -f 2)\necho $D\npython3 put.py test $D 1.4.2\npython3 put.py prod $D 1.4.2\ngit diff\nkubectl kustomize overlays/prod | grep image:\nkubectl apply -k overlays/test\nkubectl apply -k overlays/prod\nkubectl rollout status -n test deployment/bookshop\nkubectl rollout status -n prod deployment/bookshop\n./ids.sh\nkubectl exec -n prod deployment/bookshop -- python smoke.py\ngit commit -am \"Both places run the tested 1.4.2\""
+     "src": "D=$(./ids.sh | awk '$1 == \"test\" {print $3}' | cut -d @ -f 2)\necho $D\npython3 put.py test $D 1.4.2\npython3 put.py prod $D 1.4.2\ngit --no-pager diff\nkubectl kustomize overlays/prod | grep image:\nkubectl apply -k overlays/test\nkubectl apply -k overlays/prod\nkubectl rollout status -n test deployment/bookshop\nkubectl rollout status -n prod deployment/bookshop\nsleep 5\n./ids.sh\nkubectl exec -n prod deployment/bookshop -- python smoke.py\ngit commit -am \"Both places run the tested 1.4.2\""
     }
    },
    "no_figure": "The change is one line of a file, and the three builds are a table.",
@@ -192,6 +192,16 @@
     {
      "title": "Kustomize: images",
      "url": "https://kubectl.docs.kubernetes.io/references/kustomize/kustomization/images/",
+     "kind": "docs"
+    },
+    {
+     "title": "Renovate: files of Kustomize",
+     "url": "https://docs.renovatebot.com/modules/manager/kustomize/",
+     "kind": "docs"
+    },
+    {
+     "title": "Dependabot: open request for the images of Kustomize",
+     "url": "https://github.com/dependabot/dependabot-core/issues/15291",
      "kind": "docs"
     }
    ]
@@ -203,7 +213,7 @@
     18
    ],
    "still": "18.96",
-   "body": "Install Argo CD, and give it one file for both places.\n\n[Argo CD](#d47) keeps the cluster equal to Git. For each place, it needs an Application: this folder in Git goes into this namespace. The two texts are equal, and only one word is different. So write a template and a list:\n\n```yaml applicationset.yaml:12,13,16\napiVersion: argoproj.io/v1alpha1\nkind: ApplicationSet\nmetadata:\n  name: bookshop\n  namespace: argocd\nspec:\n  goTemplate: true\n  goTemplateOptions: [\"missingkey=error\"]\n  generators:\n    - list:\n        elements:\n          - place: test\n          - place: prod\n  template:\n    metadata:\n      name: \"bookshop-{{.place}}\"\n    spec:\n      project: default\n      source:\n        repoURL: http://bookshop-git:8000/bookshop-places.git\n        targetRevision: main\n        path: \"overlays/{{.place}}\"\n      destination:\n        server: https://kubernetes.default.svc\n        namespace: \"{{.place}}\"\n      syncPolicy:\n        automated:\n          enabled: true\n          selfHeal: true\n```\n\nRead it in three blocks:\n\n- Lines 7 and 8: the holes have the form of Go templates, `{{.place}}`. If a hole has no value, the second line makes an error. Without it, a typing mistake gives a strange text in place of an error.\n- Lines 9 to 13: the generator, the part that makes the values. Here it is a list with two entries.\n- From line 14 on: the template. It is a normal Application, with a hole in the name, in the folder and in the namespace.\n\n```text\n$ kubectl get -n argocd applications\nNAME            SYNC STATUS   HEALTH STATUS\nbookshop-prod   Synced        Healthy\nbookshop-test   Synced        Healthy\n```\n\nWhat happens when you change the list?\n\n| Change | Result |\n|---|---|\n| A new entry `load-test`, and a folder with this name | One more Application, and one more place |\n| An entry goes out | Its Application goes away, and its shop too. Be careful |\n| A new line in the template | Both Applications change |\n\nBoth Applications follow the branch `main`. The folder makes the difference, not the branch. Teams that use one branch for each place must merge between them, and the branches become different over time. With folders, you see both places side by side in one commit.",
+   "body": "Install Argo CD, and give it one file for both places.\n\n[Argo CD](#d47) keeps the cluster equal to Git. For each place, it needs an Application: this folder in Git goes into this namespace. The two texts are equal, and only one word is different. So write a template and a list:\n\n```yaml applicationset.yaml:12,13,16\napiVersion: argoproj.io/v1alpha1\nkind: ApplicationSet\nmetadata:\n  name: bookshop\n  namespace: argocd\nspec:\n  goTemplate: true\n  goTemplateOptions: [\"missingkey=error\"]\n  generators:\n    - list:\n        elements:\n          - place: test\n          - place: prod\n  template:\n    metadata:\n      name: \"bookshop-{{.place}}\"\n    spec:\n      project: default\n      source:\n        repoURL: http://bookshop-git:8000/bookshop-places.git\n        targetRevision: main\n        path: \"overlays/{{.place}}\"\n      destination:\n        server: https://kubernetes.default.svc\n        namespace: \"{{.place}}\"\n      syncPolicy:\n        automated:\n          enabled: true\n          selfHeal: true\n```\n\nRead it in three blocks:\n\n- Lines 7 and 8: a hole is written as `{{.place}}`: two braces, a dot and a name. Argo CD calls this form a Go template, because it comes from the programming language Go. If a hole has no value, the second line makes an error. Without it, a typing mistake gives a strange text in place of an error.\n- Lines 9 to 13: the generator, the part that makes the values. Here it is a list with two entries.\n- From line 14 on: the template. It is a normal Application, with a hole in the name, in the folder and in the namespace.\n\n```text\n$ kubectl get -n argocd applications\nNAME            SYNC STATUS   HEALTH STATUS\nbookshop-prod   Synced        Healthy\nbookshop-test   Synced        Healthy\n```\n\nWhat happens when you change the list?\n\n| Change | Result |\n|---|---|\n| A new entry `load-test`, and a folder with this name | One more Application, and one more place |\n| An entry goes out | Its Application goes away, and its shop too |\n| A new line in the template | Both Applications change |\n\nBe careful with the second row. We took `test` out of the list and applied the file. The Application, the Deployment, the Service and the Pods of the test were gone in less than a minute, and only the empty namespace stayed. If the shop must stay, write `preserveResourcesOnDeletion: true` under `syncPolicy` of the ApplicationSet.\n\nBoth Applications follow the branch `main`. The folder makes the difference, not the branch. Teams that use one branch for each place must merge between them, and the branches become different over time. With folders, you see both places side by side in one commit.",
    "try": {
     "title": "One file for two places",
     "minutes": 10,
@@ -255,7 +265,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "cp steps/new-version/shop.py shop/\ngit diff\ngit commit -am \"Bookshop 1.4.3\"\ndocker build -t localhost:5001/bookshop:1.4.3 shop\ndocker push localhost:5001/bookshop:1.4.3\nD=$(docker buildx imagetools inspect localhost:5001/bookshop:1.4.3 --format '{{.Manifest.Digest}}')\npython3 put.py test $D 1.4.3\ncp steps/new-version/settings-test.yaml overlays/test/settings.yaml\ngit diff\ngit commit -am \"Test gets 1.4.3\"\ngit push\n./follow.sh test\nkubectl exec -n test deployment/bookshop -- python smoke.py\n./ids.sh"
+     "src": "cp steps/new-version/shop.py shop/\ngit --no-pager diff\ngit commit -am \"Bookshop 1.4.3\"\ndocker build -t localhost:5001/bookshop:1.4.3 shop\ndocker push localhost:5001/bookshop:1.4.3\nD=$(docker buildx imagetools inspect localhost:5001/bookshop:1.4.3 --format '{{.Manifest.Digest}}')\npython3 put.py test $D 1.4.3\ncp steps/new-version/settings-test.yaml overlays/test/settings.yaml\ngit --no-pager diff\ngit commit -am \"Test gets 1.4.3\"\ngit push\n./follow.sh test\nkubectl exec -n test deployment/bookshop -- python smoke.py\n./ids.sh"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact lines of the files.",
@@ -291,7 +301,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "git switch -c production-1.4.3\nD=$(./ids.sh | awk '$1 == \"test\" {print $3}' | cut -d @ -f 2)\npython3 put.py prod $D 1.4.3\ngit diff\ngit commit -am \"Production gets 1.4.3\"\ngit push -u origin production-1.4.3\ngrep digest overlays/*/kustomization.yaml\ngit switch main\ngit merge production-1.4.3\ngit push\n./follow.sh prod\n./ids.sh\nkubectl exec -n prod deployment/bookshop -- python smoke.py"
+     "src": "git switch -c production-1.4.3\nD=$(./ids.sh | awk '$1 == \"test\" {print $3}' | cut -d @ -f 2)\npython3 put.py prod $D 1.4.3\ngit --no-pager diff\ngit commit -am \"Production gets 1.4.3\"\ngit push -u origin production-1.4.3\ngrep digest overlays/*/kustomization.yaml\ngit switch main\ngit merge production-1.4.3\ngit push\n./follow.sh prod\n./ids.sh\nkubectl exec -n prod deployment/bookshop -- python smoke.py"
     }
    },
    "no_figure": "The four questions of the reader are a table, and the film shows the page.",
@@ -317,7 +327,7 @@
     32
    ],
    "still": "28.96",
-   "body": "First go back, then look for the reason. The way back is the same line, backwards:\n\n```diff overlays/prod/kustomization.yaml\n-    digest: sha256:61299d... # 1.4.3\n+    digest: sha256:6bb11f... # 1.4.2\n```\n\n`git revert` writes this commit. In our run, production had its old copies back about 29 seconds after the push, with a refresh by hand. The server still had the old image, so it did not wait for a download. On GitHub, a merged pull request has a button \"Revert\". It opens a new pull request with the opposite change.\n\nThe old image must still be in the registry when you need it. Many registries delete old images with no tag. So look at this rule of your registry, and keep each image that ran in production.\n\nNow the reason. Compare the finished plans, and not only the images:\n\n```text\n$ python3 compare.py\nimage:    different\nsettings: VOUCHERS is only in test\n```\n\nWhat can be different between two places, and what cannot?\n\n| Thing | Different? | Because |\n|---|---|---|\n| Digest of the image | No, after a promotion | Else you run something that nobody tested |\n| Names of the settings | No | The program needs each of them in each place |\n| Values of the settings | Often yes | An address or a list can belong to one place |\n| Copies, memory, server | Yes | Production has more customers |\n\nSo a promotion carries two things: the digest, and each new setting. `compare.py` finds a name that is missing. It ends with the exit code 1 then, so it can be a [required check](#d25) for each pull request.\n\nWhy not write the setting into the base? A line in the base reaches both places with the same commit. We tested it with one number: test and production both had it after the same push. So the base is good for a line that is old and equal in both places, and bad for a try.\n\nThe figure shows the full story. Look at the two rows with 20 euros in production.\n\nIs this too much for you?\n\n- One place: you need no overlay. But write the digest, or a tag that nobody uses a second time.\n- A registry that locks its tags: then a tag is as fixed as a digest.\n- A test on your own laptop: a tag is enough.\n\nDo this:\n\n- Build one time, and move the digest.\n- Send an image and its new settings in one pull request.\n- Order one book after each new version, in each place.\n\nDo not do this:\n\n- Do not use a version number for a second build.\n- Do not read `Healthy` as \"the voucher counts\".\n- Do not change the base to try something.",
+   "body": "First go back, then look for the reason. The way back is the same line, backwards:\n\n```diff overlays/prod/kustomization.yaml\n-    digest: sha256:61299d... # 1.4.3\n+    digest: sha256:6bb11f... # 1.4.2\n```\n\n`git revert` writes this commit. In our run, production had its old copies back about 29 seconds after the push, with a refresh by hand. The server still had the old image, so it did not wait for a download.\n\nThis command needs a merge that made one normal commit, as \"Squash and merge\" does. A merge commit has two parents, and then `git revert HEAD` stops with an error. On GitHub, a merged pull request also has a button \"Revert\". It opens a new pull request with the opposite change.\n\nThe old image must still be in the registry when you need it. Many registries delete old images with no tag. So look at this rule of your registry, and keep each image that ran in production.\n\nNow the reason. Compare the finished plans, and not only the images:\n\n```text\n$ python3 compare.py\nimage:    different\nsettings: VOUCHERS is only in test\n```\n\nWhat can be different between two places, and what cannot?\n\n| Thing | Different? | Because |\n|---|---|---|\n| Digest of the image | No, after a promotion | Else you run something that nobody tested |\n| Names of the settings | No | The program needs each of them in each place |\n| Values of the settings | Often yes | An address or a list can belong to one place |\n| Copies, memory, server | Yes | Production has more customers |\n\nSo a promotion carries two things: the digest, and each new setting. `compare.py` finds a name that is missing. It ends with the exit code 1 then, so it can be a [required check](#d25) for each pull request.\n\nWhy not write the setting into the base? A line in the base reaches both places with the same commit. We tested it with one number: test and production both had it after the same push. So the base is good for a line that is old and equal in both places, and bad for a try.\n\nThe figure shows the full story. Look at the two rows with 20 euros in production.\n\nIs this too much for you?\n\n- One place: you need no overlay. But write the digest, or a tag that nobody uses a second time.\n- A registry that locks its tags: then a tag is as fixed as a digest.\n- A test on your own laptop: a tag is enough.\n\nDo this:\n\n- Build one time, and move the digest.\n- Send an image and its new settings in one pull request.\n- Order one book after each new version, in each place.\n\nDo not do this:\n\n- Do not use a version number for a second build.\n- Do not read `Healthy` as \"the voucher counts\".\n- Do not change the base to try something.",
    "try": {
     "title": "Go back, and promote again",
     "minutes": 9,
@@ -332,7 +342,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "git revert --no-edit HEAD\ngit show HEAD\ngit push\n./follow.sh prod\nkubectl exec -n prod deployment/bookshop -- python smoke.py\npython3 compare.py\ngit switch -c production-1.4.3-again\nD=$(./ids.sh | awk '$1 == \"test\" {print $3}' | cut -d @ -f 2)\npython3 put.py prod $D 1.4.3\ncp steps/new-version/settings-prod.yaml overlays/prod/settings.yaml\npython3 compare.py\ngit commit -am \"Production gets 1.4.3 and its setting\"\ngit switch main\ngit merge production-1.4.3-again\ngit push\n./follow.sh prod\n./ids.sh\nkubectl exec -n prod deployment/bookshop -- python smoke.py"
+     "src": "git revert --no-edit HEAD\ngit --no-pager show HEAD\ngit push\n./follow.sh prod\nkubectl exec -n prod deployment/bookshop -- python smoke.py\npython3 compare.py\ngit switch -c production-1.4.3-again\nD=$(./ids.sh | awk '$1 == \"test\" {print $3}' | cut -d @ -f 2)\npython3 put.py prod $D 1.4.3\ncp steps/new-version/settings-prod.yaml overlays/prod/settings.yaml\npython3 compare.py\ngit commit -am \"Production gets 1.4.3 and its setting\"\ngit switch main\ngit merge production-1.4.3-again\ngit push\n./follow.sh prod\n./ids.sh\nkubectl exec -n prod deployment/bookshop -- python smoke.py"
     }
    },
    "figure": {
@@ -391,7 +401,7 @@
     "Test and production"
    ]
   ],
-  "note": "A digest does not get security updates by itself. A tool such as Dependabot or Renovate can open a pull request when a newer image is there."
+  "note": "A digest does not get security updates by itself. Renovate, a program that opens pull requests for newer versions, can change the line `digest` in a file of Kustomize. If only a digest stands there, it follows the tag `latest`. [Dependabot](#d27) changes a digest in a Dockerfile. In December 2026, it does not read the block `images` of Kustomize."
  },
  "worked": {
   "title": "A pull request with a wrong number",

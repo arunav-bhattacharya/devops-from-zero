@@ -13,8 +13,8 @@
     s += col(2, '27', '2 + 7 = 9', '9', BLU, { on: 5, now: ['5@seven'], wait: 0 }, { on: 5, now: [], wait: '@seven' }, { on: 5, now: ['5@nine'], wait: '@nine' });
     var link = function (y, a, b, c, o) { return part('<path class="own" d="M' + CX[a] + ',' + (PY + 50) + ' V' + (y - 14) + ' q0,14 14,14 H' + (CX[b] - 14) + ' q14,0 14,-14 V' + (PY + 50) + '" fill="none" stroke="' + c + '" stroke-width="4" stroke-linecap="round"/>', KP(o)); };
     s += link(588, 0, 2, O.C.ok, { on: 4, off: 5, now: [], wait: '@number' }) + O.words(640, 624, 'The same content, the same number', { on: 4, off: 5, wait: '@number' }, { a: 'middle', z: 25, c: O.C.ok }) + X.sign(445, PY, 50, '!', { on: 4, off: 5, wait: '@different' }, O.C.ok);
-    s += link(588, 0, 2, X.BAD, { on: 5, now: [], wait: '@also' }) + O.words(640, 624, 'Different content, the same number', { on: 5, wait: '@also' }, { a: 'middle', z: 25, c: '#8E3A26' });
-    s += O.words(900, 140, 'Too weak', { on: 5, wait: '@weak' }, { z: 27, w: 700, c: '#8E3A26' }) + O.words(96, 140, 'Good: no such pair', { on: 6, wait: '@good' }, { z: 23, c: O.C.ok });
+    s += link(588, 0, 2, X.BAD, { on: 5, now: [], wait: '@also' }) + O.words(640, 616, 'Different content, the same number', { on: 5, wait: '@also' }, { a: 'middle', z: 25, c: '#8E3A26' });
+    s += O.words(900, 140, 'Too weak', { on: 5, wait: '@weak' }, { z: 27, w: 700, c: '#8E3A26' }) + O.words(640, 651, 'A good rule: nobody finds such a pair', { on: 6, wait: '@good' }, { a: 'middle', z: 25, c: O.C.ok });
     return { s: s, dy: 0 };
   };
 
@@ -22,7 +22,7 @@
   S[11] = function () {
     k.dir = 'names';
     var s = '', W = 780, one = function (n, w, now) { return { on: n, now: now || [], wait: w }; };
-    s += t.term(96, 104, W, 260, 'Terminal of Grace', { on: 1, now: [], wait: 0 }) + k.lines(96, 104, W, [['$ shasum -a 256 monday/1.4.2.txt wednesday/1.4.2.txt', one(2, '@command', ['2@shasum'])], [k.VIO('7ee29791fc17e986...') + '  monday/1.4.2.txt', one(2, '@calculates', ['3@result'])], [k.ORA('5378796307535df3...') + '  wednesday/1.4.2.txt', one(2, '@calculates', ['3@result'])], ['$ shasum -a 256 copy.txt', one(5, '@copies', ['5@copies'])], [k.VIO('7ee29791fc17e986...') + '  copy.txt', one(5, '@number', ['5@number'])]], 36);
+    s += t.term(96, 104, W, 260, 'Terminal of Grace', { on: 1, now: [], wait: 0 }) + k.lines(96, 104, W, [['$ shasum -a 256 monday/1.4.2.txt wednesday/1.4.2.txt', one(1, '@name', ['2@shasum'])], [k.VIO('7ee29791fc17e986...') + '  monday/1.4.2.txt', one(2, '@calculates', ['3@result'])], [k.ORA('5378796307535df3...') + '  wednesday/1.4.2.txt', one(2, '@calculates', ['3@result'])], ['$ shasum -a 256 copy.txt', one(5, '@copies', ['5@copies'])], [k.VIO('7ee29791fc17e986...') + '  copy.txt', one(5, '@number', ['5@number'])]], 36);
     s += k.duoI('function', 900, 104, 284, 'SHA-256', 'A better rule', { on: 1, now: ['1@name'], wait: '@name' }, {}, { on: 1, wait: '@name' }) + k.duoI('digest', 900, 268, 284, 'Digest', 'Of the content', { on: 6, now: ['6@digest'], wait: '@digest' }, { c: 'k' }, { on: 6, wait: '@content' });
     s += O.words(96, 402, 'Monday: 18', { on: 3, wait: 0 }, { z: 23 }) + O.words(230, 402, 'and copy.txt: 18', { on: 5, wait: '@copies' }, { z: 23 }) + X.plate(640, 446, 1088, 60, N1, 25, { on: 3, now: ['3@signs', '5@stays', '6@number'], wait: 0 }, V);
     s += X.plate(640, 580, 1088, 60, N2, 25, { on: 3, now: ['3@signs'], wait: 0 }, R) + O.words(96, 538, 'Wednesday: 20', { on: 3, wait: 0 }, { z: 23 });
@@ -34,7 +34,7 @@
   S[12] = function () {
     k.dir = 'bookshop-places';
     var s = '', W = 800, Y = 396, H = 250, one = function (n, w, now) { return { on: n, now: now || [], wait: w }; }, A = [136, 470, 170, 124], B = [386, 470, 170, 124];
-    s += t.term(96, 104, W, 274, 'The log of the two builds: branch main', { on: 1, now: [], wait: '@log' }) + k.lines(96, 104, W, [['$ docker push localhost:5001/bookshop:1.4.2', one(2, '@docker', ['2@docker'])], ['...', one(2, '@sent')], ['1.4.2: digest: ' + k.VIO('sha256:6bb11f...') + ' size: 1572', one(2, '@last', ['2@last'])], ['$ docker push localhost:5001/bookshop:1.4.2', one(3, '@pushed', ['3@pushed'])], ['...', one(3, '@same')], ['1.4.2: digest: ' + k.ORA('sha256:92390b...') + ' size: 1572', one(4, 0, ['4@last'])]], 34);
+    s += t.term(96, 104, W, 274, 'The log of the two builds: branch main', { on: 1, now: [], wait: '@log' }) + k.lines(96, 104, W, [['$ docker push localhost:5001/bookshop:1.4.2', one(1, '@log', ['2@docker'])], ['...', one(2, '@sent')], ['1.4.2: digest: ' + k.VIO('sha256:6bb11f...') + ' size: 1572', one(2, '@last', ['2@last'])], ['$ docker push localhost:5001/bookshop:1.4.2', one(3, '@pushed', ['3@pushed'])], ['...', one(3, '@same')], ['1.4.2: digest: ' + k.ORA('sha256:92390b...') + ' size: 1572', one(4, 0, ['4@last'])]], 34);
     s += k.duoI('schedule', 920, 112, 264, 'Monday', 'Grace', { on: 1, now: ['2@monday'], wait: '@two' }, {}, { on: 1, wait: '@two' }) + k.duoI('schedule', 920, 230, 264, 'Wednesday', 'A colleague', { on: 1, now: ['3@wednesday'], wait: '@builds' }, {}, { on: 1, wait: '@builds' });
     s += k.store('r12', 96, Y, 500, H, 'Registry', { on: 2, now: ['2@registry'], wait: 0 }, { shelves: [600] });
     s += X.box('', A[0], A[1], A[2], A[3], 'mon', { on: 2, now: ['6@image'], wait: '@sent' }, { num: 1, at: .75, fs: 28 }) + X.box('', B[0], B[1], B[2], B[3], 'wed', { on: 3, now: ['3@image'], wait: '@pushed' }, { num: 1, at: .75, fs: 28 }) + part('<g id="k12">' + X.stkD(0, 0, '1.4.2', 24) + '</g>', { on: 2, cls: 'keep', wait: '@sent' });

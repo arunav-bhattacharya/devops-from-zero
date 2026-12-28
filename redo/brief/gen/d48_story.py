@@ -19,7 +19,7 @@ step("One name, two programs", "Henry in a shop for old books, his phone in his 
     In this video, you bring one tested program to production, with GitOps and a pull request.""",
     open={"problem": "After the test, somebody built the program again with the same name. Production got a program that nobody tested.", "topic": "From test to production with GitOps", "promise": "You name an image by its content, and move it from test to production with one line in Git."})
 step("Two shops, one for the tests", "Grace at the left with her laptop. At the right one large frame, “cluster”, with two equal fields: “test” and “production”. In each field its server and the shop as containers: one copy in test, three copies in production. At “no order is real” the team stands at the test field with a play coin. At “Henry” he stands at the production field with a real coin. At “environment” the word comes in blue over both fields. At “first” an arrow goes from test to production.", """
-    Grace works on this app. The Bookshop runs two times.
+    Grace works on this app. The Bookshop runs in two places.
     One is the test shop. Only the team orders there, and no order is real.
     The other one is production. There, customers like Henry pay real money.
     Such a full copy of a system, for one purpose, is an environment.
@@ -134,7 +134,7 @@ step("Two places, one pattern", "At the left Grace with two arrows to test and p
     You know a cure for this: a template, one text with a hole, and a list of words for it.
     In Argo CD, this template with its list is called an ApplicationSet.""")
 step("One file, two Applications", "The editor with applicationset.yaml, only the lines that count: - place: test, - place: prod, name: \"bookshop-{{.place}}\", path: \"overlays/{{.place}}\". Then the terminal: kubectl apply -n argocd -f applicationset.yaml, answer applicationset.argoproj.io/bookshop created; then kubectl get -n argocd applications with its two rows (notes). At “for each word” two cards come out of the sheet: bookshop-test and bookshop-prod. Two lines go from the folders overlays/test and overlays/prod to the two fields. A small server with the Git sign has the label “practice Git server, in place of GitHub”. At the last sentence a third word “load-test” with a third folder, grey.", """
-    She pushes her files to Git first. In this test, a small Git server stands in for GitHub.
+    She pushes her files to Git first. Here, a small Git server stands in for GitHub.
     Then she applies this one file.
     Argo CD makes one Application for each word in the list: bookshop test, and bookshop prod.
     Both are Synced: the cluster is equal to Git. And both are Healthy: the copies answer.
@@ -309,6 +309,13 @@ kubectl logs -n prod deployment/bookshop
 git revert --no-edit HEAD
 
 python3 compare.py
+
+git push -u origin production-1.4.3
+
+kubectl get pods -A -l app=my-app \
+  -o "custom-columns=PLACE:.metadata.namespace,\
+IMAGE:.spec.containers[0].image,\
+IMAGE ID:.status.containerStatuses[0].imageID"
 """.strip()
 if __name__ == "__main__":
     t = json.dumps(T, indent=1, ensure_ascii=False)

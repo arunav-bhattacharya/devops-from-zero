@@ -58,7 +58,7 @@
 | 31 | Dos and don’ts |  | 35 s |
 | 32 | Henry gets his voucher, and your turn |  | 33 s |
 
-Total: about 17:56.
+Total: about 17:55.
 
 ### 1. One name, two programs
 
@@ -76,7 +76,7 @@ Total: about 17:56.
 
 **Picture:** Grace at the left with her laptop. At the right one large frame, “cluster”, with two equal fields: “test” and “production”. In each field its server and the shop as containers: one copy in test, three copies in production. At “no order is real” the team stands at the test field with a play coin. At “Henry” he stands at the production field with a real coin. At “environment” the word comes in blue over both fields. At “first” an arrow goes from test to production.
 
-1. Grace works on this app. The Bookshop runs two times.
+1. Grace works on this app. The Bookshop runs in two places.
 2. One is the test shop. Only the team orders there, and no order is real.
 3. The other one is production. There, customers like Henry pay real money.
 4. Such a full copy of a system, for one purpose, is an environment.
@@ -255,7 +255,7 @@ Total: about 17:56.
 
 **Picture:** The editor with applicationset.yaml, only the lines that count: - place: test, - place: prod, name: "bookshop-{{.place}}", path: "overlays/{{.place}}". Then the terminal: kubectl apply -n argocd -f applicationset.yaml, answer applicationset.argoproj.io/bookshop created; then kubectl get -n argocd applications with its two rows (notes). At “for each word” two cards come out of the sheet: bookshop-test and bookshop-prod. Two lines go from the folders overlays/test and overlays/prod to the two fields. A small server with the Git sign has the label “practice Git server, in place of GitHub”. At the last sentence a third word “load-test” with a third folder, grey.
 
-1. She pushes her files to Git first. In this test, a small Git server stands in for GitHub.
+1. She pushes her files to Git first. Here, a small Git server stands in for GitHub.
 2. Then she applies this one file.
 3. Argo CD makes one Application for each word in the list: bookshop test, and bookshop prod.
 4. Both are Synced: the cluster is equal to Git. And both are Healthy: the copies answer.
