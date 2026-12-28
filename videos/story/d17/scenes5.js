@@ -1,0 +1,123 @@
+/* Steps 14 to 19: the web server in a container. The terminal stands at the left and the container web at the right, at the same place in each step (R17). Step 15 shows the port alone, large.
+   All lines of the terminals are from redo/brief/runs/d17/film.log. Of docker ps, the columns ID, COMMAND and CREATED are left out. The line of the log is cut after 200. */
+(function () {
+  var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, GREEN = k.GREEN, each = k.each, T20 = 'font-size:20px;font-weight:600', W = 700, RX = 816, RW = 368, LAP = '#46536C', CON = '#2C86B8', RED = '#B4553F';
+  var opt = function (row, col, n, T, o) { return part('<rect class="own" x="' + (118 + 12 * col) + '" y="' + (T.y(row) - 17) + '" width="' + (12 * n + 4) + '" height="34" rx="6" fill="none" stroke="#5B9BF0" stroke-width="3"/>', KP(Object.assign({ now: [] }, o))); };
+  // the plate of a port: a window with its number, (x, y) = its middle
+  var plate = function (x, y, n, c, o, z) { z = z || 1; var w = (n.length * 17 + 30) * z, h = 50 * z; return part('<rect class="hl" x="' + (x - w / 2 - 6) + '" y="' + (y - h / 2 - 6) + '" width="' + (w + 12) + '" height="' + (h + 12) + '" rx="15"/><g class="own"><rect x="' + (x - w / 2) + '" y="' + (y - h / 2) + '" width="' + w + '" height="' + h + '" rx="9" fill="' + k.twoTone(c) + '" stroke="#fff" stroke-width="3"/><text class="mono" x="' + x + '" y="' + (y + 9.5 * z) + '" text-anchor="middle" style="font-size:' + 27 * z + 'px;font-weight:700;fill:#fff">' + n + '</text></g>', KP(o)); };
+
+  S[14] = function () {
+    k.dir = 'nailbox-first';
+    var T = k.tt(96, 96, W, 252), s = T.s + T.idle('3@web'), a = L(3, '@web', 0), RY = 96;
+    s += T.typ('t14a', 0, '$ docker run -d --name web \\', { on: 3, now: ['3@runs'], wait: 0 }, a, 44) + T.typ('t14b', 1, '    -p 8080:80 nginx:1.28', { on: 3, now: [], wait: a + 1250 }, a + 1330, 44);
+    s += opt(0, 28, 2, T, { on: 3, off: 4, wait: '@option' }) + opt(0, 31, 10, T, { on: 4, off: 5, wait: '@option' });
+    s += T.l(2, '69bd549dc871...', { on: 5, now: ['5@number'], wait: '@prints' }) + T.idle('6@command', 5, 3) + T.l(3, '$ docker ps', { on: 6, now: ['6@command'], wait: '@command' }) + T.l(4, 'IMAGE        STATUS        PORTS                  NAMES', { on: 6, wait: '@lists' }) + T.l(5, 'nginx:1.28   Up 1 second   0.0.0.0:8080-&gt;80/tcp   web', { on: 6, now: ['6@web'], wait: '@lists' });
+    s += part('<g class="own"><rect x="' + RX + '" y="' + RY + '" width="' + RW + '" height="252" rx="14" fill="#fff" stroke="#A9BCDA" stroke-width="1.600"/></g>' + k.known('browser', RX + 90, RY + 92, 76) + k.known('browser', RX + 184, RY + 92, 76) + k.known('browser', RX + 278, RY + 92, 76) + text(RX + 184, RY + 178, 'Browsers ask for pages', { a: 'middle', s: 'font-size:24px;font-weight:650' }) + text(RX + 184, RY + 212, 'A web server answers', { a: 'middle', s: 'font-size:22px' }), KP({ on: 1, off: '2@nginx', now: ['1@pages'], wait: '@sends' }));
+    // the container: at first only its place
+    s += part('<rect class="own" x="' + RX + '" y="' + RY + '" width="' + RW + '" height="252" rx="12" fill="#fff" fill-opacity=".6" stroke="#A9B9D6" stroke-width="1.800" stroke-dasharray="8 7"/>' + k.known('nginx', RX + RW / 2, RY + 104, 84) + text(RX + RW / 2, RY + 186, 'nginx', { a: 'middle', s: 'font-size:24px;font-weight:650' }), KP({ on: 2, off: '3@background', now: ['2@nginx'], wait: '@nginx' }));
+    s += k.web17(0, RX, RY, RW, 252, { on: 3, off: '4@name#2', now: ['3@background'], wait: '@background' }, { name: 'Container' }) + k.web17(0, RX, RY, RW, 252, { on: 4, now: ['4@container', '6@web'], wait: '@name#2' });
+    s += k.duoI('browser', 96, 384, 532, 'A web server', 'It sends pages to browsers', { on: 1, off: 5, now: ['1@server'], wait: '@server' }, {}, { on: 1, off: 5, wait: '@sends' }) + k.duoI('nginx', 652, 384, 532, 'nginx: a well-known web server', 'No installation on the laptop', { on: 2, off: 5, now: ['2@nginx'], wait: '@nginx' }, {}, { on: 2, off: 5, wait: '@install' });
+    s += k.duo(96, 506, 532, '-d: in the background', 'It runs, and the terminal is free', { on: 3, off: 5, now: ['3@option'], wait: '@option' }, '#2F6FD8') + k.duo(652, 506, 532, '--name web', 'Easier than a long number', { on: 4, off: 5, now: ['4@name'], wait: '@option' }, '#2F6FD8');
+    s += k.duoI('container', 96, 432, 532, 'The ID of the container', 'A long number that Docker makes', { on: 5, now: ['5@id'], wait: '@id' }) + k.duoI('whale', 652, 432, 532, 'docker ps', 'The containers that run now', { on: 6, now: ['6@containers'], wait: '@command' }, {}, { on: 6, wait: '@containers' });
+    return k.typed({ s: s, dy: 0 }, 6);
+  };
+
+  S[15] = function () {
+    var s = '', LX = 120, LY = 118, LW = 376, CX = 748, CY = 100, CW = 436, CH = 290, y = 262;
+    s += t.laptop(LX, LY, LW, { on: 0, now: ['3@laptop'] }, k.known('laptop', LX + 110, LY + 96, 72) + text(LX + 110, LY + 164, 'The laptop', { a: 'middle', s: 'font-size:24px;font-weight:650' }));
+    s += k.pipe('M' + (LX + LW - 26) + ',' + y + ' H' + (CX + 40), CON, { on: 4, now: [], wait: '@opens' }, { w: 34 });
+    s += k.web17(0, CX, CY, CW, CH, { on: 0, now: ['2@container', '3@network'] }, { tx: 306, ty: 150, z: 104 });
+    s += part('<g class="own"><rect x="' + (CX - 2) + '" y="' + (y - 27) + '" width="104" height="54" rx="9" fill="#fff" stroke="#8794AE" stroke-width="2" stroke-dasharray="7 6"/></g>' + text(CX + 50, y + 9, '?', { a: 'middle', s: 'font-size:28px;font-weight:700' }), KP({ on: 1, off: '2@eighty', now: ['1@number'], wait: '@number' })) + plate(CX + 50, y, '80', CON, { on: 2, now: ['2@eighty', '5@right', '6@eighty#2'], wait: '@eighty' }, 1.15) + t.ar('M' + (CX + 250) + ',' + y + ' H' + (CX + 118), [CX + 106, y], { on: 2, off: 6, now: [], wait: '@waits' }, NAVY, { a: 180 });
+    s += t.ar('M' + (LX + LW - 60) + ',' + y + ' H' + (CX - 34), [CX - 22, y], { on: 3, off: 4, now: [], wait: '@laptop' }, RED, { w: 4 }) + t.txt((LX + LW + CX) / 2 + 6, y - 26, 'No way in', { on: 3, off: 4, wait: '@cannot' }, { a: 'middle', s: 'font-size:24px;font-weight:700;fill:#8E3A26' });
+    s += plate(LX + LW - 56, y, '8080', LAP, { on: 5, now: ['5@left', '6@port'], wait: '@left' }, 1.1) + t.txt((LX + LW + CX) / 2 + 6, y - 34, 'The window', { on: 4, wait: '@window' }, { a: 'middle', s: 'font-size:24px;font-weight:700' }) + k.dot('d15', '#3F8F5F');
+    // below: the idea, then the two numbers
+    s += k.duos(96, 474, 1088, [['network', 'A port is a number', 'A program waits there for requests', 1, '@port', '@waits'], ['nginx', 'nginx waits at port 80', 'In its container', 2, '@nginx', '@eighty'], ['container', 'The container has its own network', 'So the laptop does not reach port 80', 3, '@own', '@cannot']], 4);
+    var A = k.anatomy(336, 484, [['-p', 'The option', { on: 4, now: ['4@option'], wait: '@option' }, '#2F6FD8'], ['8080', 'On the laptop', { on: 5, now: ['5@left', '6@thousand'], wait: '@left' }, LAP], [':', '', { on: 5, now: [], wait: '@left' }, '#8794AE'], ['80', 'In the container', { on: 5, now: ['5@right', '6@eighty#2'], wait: '@right' }, CON]], { z: 50, gap: 40 }); s += A.s;
+    s += t.txt(640, 632, 'From port 8080 of the laptop to port 80 of nginx', { on: 6, wait: '@goes' }, { a: 'middle', s: 'font-size:25px;font-weight:650;fill:#1F5B3E' });
+    return { s: s, dy: 0, go: each(6, function (n, mv) { k.along('d15', 'M' + (LX + LW) + ',' + y + ' H' + (CX + 250), n === 6 && mv, n === 6 ? L(6, '@goes', 0) - 300 : 0, 1500); }) };
+  };
+
+  // the container web, the way through its wall and the laptop, one above the other. Steps 16 and later
+  var way = function (o, nl) { return k.pipe('M' + (RX + 184) + ',316 V436', CON, Object.assign({ now: [] }, o), { w: 30 }) + part('<rect class="hl" x="' + (RX - 6) + '" y="424" width="' + (RW + 12) + '" height="96" rx="17"/><rect class="sheet" x="' + RX + '" y="430" width="' + RW + '" height="84" rx="12"/>' + k.known('laptop', RX + 44, 472, 50) + text(RX + 82, 480, 'Laptop', B), KP(Object.assign({}, o, { now: nl || [] }))) + plate(RX + 236, 472, '8080', LAP, Object.assign({}, o, { now: [] }), .9); };
+  var p80 = function (o) { return plate(RX + 184, 322, '80', CON, Object.assign({ now: [] }, o), .85); };
+
+  S[16] = function () {
+    k.dir = 'nailbox-first';
+    var T = k.tt(96, 96, W, 284), s = T.s + T.idle('1@asks'), a = L(5, '@docker', 0);
+    s += T.l(0, '$ curl localhost:8080', { on: 1, now: ['1@curl'], wait: '@asks' }) + T.l(1, '...', { on: 2, wait: '@answer' }) + T.l(2, k.gd('&lt;h1&gt;Welcome to nginx!&lt;/h1&gt;'), { on: 2, now: ['2@welcome'], wait: '@answer' }) + T.l(3, '...', { on: 2, wait: '@answer' });
+    s += T.typ('t16', 4, '$ docker logs --tail 1 web', { on: 5, now: ['5@docker'], wait: 0 }, L(5, '@with', 0), 44) + T.l(5, '192.168.65.1 - - [28/Dec/2026:06:23:12 +0000]', { on: 5, wait: '@reads' }) + T.l(6, '"GET / HTTP/1.1" ' + k.gd('200') + ' ...', { on: 5, now: ['6@request'], wait: '@reads' });
+    s += way({ on: 0 }, ['1@port']) + k.web17(0, RX, 96, RW, 228, { on: 0, now: ['3@nginx'] }, { z: 84, tx: 90, ty: 112, word: 'nginx' }) + p80({ on: 0 }) + k.dot('d16', '#2F74DA') + k.dot('e16', '#3F8F5F');
+    // the text of nginx, and the log that Docker keeps
+    s += part('<g class="own"><rect x="' + (RX + 170) + '" y="158" width="172" height="96" rx="10" fill="#F3F6FB" stroke="#A9B9D6" stroke-width="1.600" stroke-dasharray="7 6"/></g>' + text(RX + 256, 198, 'Its text:', { a: 'middle', s: T20 }) + text(RX + 256, 228, 'no window', { a: 'middle', s: T20 }), KP({ on: 3, off: '4@docker', now: [], wait: '@no' }));
+    s += part('<g id="l16"><g class="own"><rect x="' + (RX + 170) + '" y="158" width="172" height="96" rx="10" fill="#fff" stroke="#6E7686" stroke-width="1.800"/></g>' + k.known('log', RX + 200, 192, 36) + text(RX + 226, 199, 'The log', { s: 'font-size:22px;font-weight:650' }) + '<path class="own" d="M' + (RX + 186) + ',230 h138" stroke="#8794AE" stroke-width="4" stroke-linecap="round"/></g>', KP({ on: 4, now: ['4@log'], wait: '@keeps' }));
+    s += k.duos(96, 408, W, [['browser', 'curl asks for a page', 'In the terminal, without a browser', 1, '@curl', '@port'], ['nginx', 'Welcome to nginx!', 'Through the wall and back', 2, '@answer', '@welcome'], ['container', 'What did nginx see?', 'In the background, it has no window', 3, '@nginx', '@background'], ['log', 'The log of the container', 'Docker keeps each line that it prints', 4, '@docker', '@keeps']], 5);
+    s += k.anatomy(150, 474, [['GET /', 'Her request', { on: 5, now: ['6@request'], wait: '@line' }, '#2F6FD8', { on: 6, wait: '@request' }], ['200', 'All went well', { on: 5, now: ['6@status'], wait: '@line' }, '#3F8F5F', { on: 6, wait: '@well' }]], { z: 46, gap: 110 }).s;
+    s += k.duo(RX, 540, RW, '--tail 1', 'Only the last line', { on: 5, now: ['5@last'], wait: '@last' }, '#2F6FD8');
+    s += part('<rect class="hl" x="89" y="521" width="714" height="122" rx="19"/><rect class="sheet" x="96" y="528" width="700" height="108" rx="13"/>' + text(446, 594, 'Welcome to nginx!', { a: 'middle', s: 'font-size:38px;font-weight:700' }), KP({ on: 2, off: 3, now: ['2@welcome'], wait: '@welcome' }));
+    s += part('<rect class="sheet" x="96" y="528" width="700" height="108" rx="13"/>' + k.known('log', 142, 582, 56) + [556, 582, 608].map(function (y, i) { return '<path class="own" d="M190,' + y + ' h' + [560, 500, 540][i] + '" stroke="#A9B9D6" stroke-width="7" stroke-linecap="round"/>'; }).join(''), KP({ on: 4, off: 5, now: ['4@lines'], wait: '@line' }));
+    var D = 'M' + (RX + 184) + ',472 V270 ', V = 'M' + (RX + 184) + ',270 V450';
+    return k.typed({ s: s, dy: 0, go: each(6, function (n, mv) { k.along('d16', D, n === 2 && mv, n === 2 ? L(2, '@goes', 0) - 200 : 0, 900); k.along('e16', V, n === 2 && mv, n === 2 ? L(2, '@answer', 0) - 100 : 0, 900); }) }, 6);
+  };
+
+  S[17] = function () {
+    k.dir = 'nailbox-first';
+    var T = k.tt(96, 96, W, 160), s = T.s + T.idle('2@docker'), CH = 450, FX = RX + 34, i;
+    s += T.l(0, '$ docker exec web \\', { on: 2, now: ['2@docker'], wait: '@docker' }) + T.l(1, '    grep PRETTY /etc/os-release', { on: 2, now: ['3@asks'], wait: '@docker' }) + T.l(2, 'PRETTY_NAME="' + k.gd('Debian GNU/Linux 13 (trixie)') + '"', { on: 3, now: ['3@debian'], wait: '@answer' });
+    // the container, open: nginx stays, grep comes and goes, and the files of the image
+    s += part('<g>' + k.crate(RX, 96, RW, CH, '') + '<rect class="own" x="' + (RX + 104) + '" y="244" width="160" height="50" rx="9" fill="#fff"/>' + text(RX + 184, 277, 'web', { a: 'middle', s: 'font-size:26px;font-weight:700' }) + '</g>', KP({ on: 0, off: '1@behind', now: [] }));
+    s += k.web17(0, RX, 96, RW, CH, { on: 1, now: ['1@wall', '2@container'], wait: '@behind' }, { tile: 0, inner: k.nbApp(RX + 92, 208, 'nginx', 'nginx', 84) });
+    s += part('<g class="own"><rect x="' + (RX + 200) + '" y="160" width="134" height="124" rx="12" fill="none" stroke="#A9B9D6" stroke-width="1.800" stroke-dasharray="8 7"/></g>', KP({ on: 1, now: [], wait: '@behind' })) + part('<g id="g17">' + k.nbApp(RX + 267, 208, 'grep', 'find', 76) + '</g>', KP({ on: 2, off: 5, now: ['2@program'], wait: 0 }));
+    s += part('<g class="own"><rect x="' + (RX + 26) + '" y="344" width="316" height="176" rx="12" fill="#EDF2FA" stroke="#8DA3C4" stroke-width="1.600"/></g>' + text(RX + 42, 382, 'Its files', { s: 'font-size:22px;font-weight:650' }) + k.known('linux', RX + 62, 444, 44) + '<text class="mono" x="' + (RX + 94) + '" y="437" style="font-size:20px">/etc/os-release</text>', KP({ on: 1, now: ['3@system', '5@files'], wait: '@wall' })) + t.txt(RX + 94, 472, 'Debian', { on: 3, wait: '@debian' }, { s: 'font-size:24px;font-weight:700' });
+    s += t.ar('M' + (RX + 300) + ',292 V396', [RX + 300, 410], { on: 3, off: 5, now: [], wait: '@asks' }, NAVY, { a: 90 });
+    s += k.duoI('container', 96, 290, W, 'Behind the wall', 'nginx, and all its files', { on: 1, off: '2@docker', now: ['1@look'], wait: '@behind' });
+    // at the left: what it is, then the Mac beside Debian, then the image, then the repair
+    s += k.duoI('find', 96, 290, W, 'docker exec', 'A second program in a container that runs', { on: 2, off: 4, now: ['2@second'], wait: '@docker' }, {}, { on: 2, off: 4, wait: '@second' }) + k.duoI('linux', 96, 402, W, 'Which system is in there?', 'The answer: Debian', { on: 3, off: 4, now: ['3@name'], wait: '@name' }, {}, { on: 3, off: 4, wait: '@debian' });
+    s += t.laptop(140, 290, 272, { on: 4, off: 6, now: ['4@mac'], wait: '@nina' }, k.known('laptop', 276, 348, 60) + text(276, 414, 'macOS', { a: 'middle', s: 'font-size:28px;font-weight:700' })) + k.duoI('linux', 470, 296, 326, 'Debian', 'A Linux', { on: 4, off: 6, now: ['4@debian'], wait: '@debian' }) + k.duo(470, 404, 326, 'She never installed it', 'It is not on her Mac', { on: 4, off: 6, now: ['4@installed'], wait: '@never' }, '#8DA3C4');
+    s += k.imageBox(0, 470, 540, 326, 100, 'nginx:1.28', { on: 5, off: 6, now: ['5@image'], wait: '@came' }, { n: 1 }) + t.ar('M804,592 H' + (RX + 170) + ' V568', [RX + 170, 556], { on: 5, off: 6, now: [], wait: '@files' }, NAVY, { a: -90 }) + t.txt(276, 598, 'The files came from here', { on: 5, off: 6, wait: '@came' }, { a: 'middle', s: 'font-size:24px;font-weight:650' });
+    s += k.duoI('find', 96, 290, 338, 'Look: yes', 'With docker exec', { on: 6, now: ['6@look'], wait: '@look' }) + k.duoI('tool', 458, 290, 338, 'Repair: no', 'It stays in this one', { on: 6, now: ['6@repair'], wait: '@not' });
+    s += part(k.crate(96, 424, 300, 150, 'web', { sign: 'nginx', fs: 26 }) + text(246, 612, 'Repaired by hand', { a: 'middle', s: 'font-size:23px;font-weight:650' }), KP({ on: 6, now: [], wait: '@repair' })) + t.ar('M412,499 H474', [486, 499], { on: 6, now: [], wait: '@next' }, NAVY) + part(k.crate(496, 424, 300, 150, 'new web', { sign: 'nginx', fs: 26 }) + text(646, 612, 'No repair in it', { a: 'middle', s: 'font-size:23px;font-weight:650;fill:#8E3A26' }), KP({ on: 6, now: [], wait: '@next' }));
+    return { s: s, dy: 0, go: each(6, function (n, mv) { k.fly('g17', false, [[0, [0, 0], n < 5 ? 1 : 0]]); if (!mv) return; if (n === 2) { var u = L(2, '@second', 0); k.fly('g17', mv, [[0, [-240, 0], 0], [u - 100, [-240, 0], 0], [u, [-240, 0], 1], [u + 900, [0, 0], 1]]); } }) };
+  };
+
+  // the terminal of steps 18 and 19, and the container that sleeps
+  var off = function (o, w) { return k.web17(0, RX, 96, RW, 230, o, { state: 'off', word: w || 'nginx has ended', z: 88 }); };
+
+  S[18] = function () {
+    k.dir = 'nailbox-first';
+    var T = k.tt(96, 96, W, 280), s = T.s + T.idle('1@docker'), a = L(1, '@docker', 0), HD = 'IMAGE        STATUS                              NAMES', BY = 404, x0 = 300, x1 = 1000;
+    s += T.typ('t18', 0, '$ docker stop web', { on: 1, now: ['1@docker'], wait: 0 }, a - 200, 44) + T.l(1, 'web', { on: 2, wait: '@finishes' });
+    s += T.l(2, '$ docker ps', { on: 4, now: ['4@docker'], wait: '@docker' }) + T.l(3, HD, { on: 4, now: ['4@nothing'], wait: '@shows' }) + T.l(4, '$ docker ps -a', { on: 4, now: ['4@minus'], wait: '@minus' }) + T.l(5, HD, { on: 4, wait: '@all' }) + T.l(6, 'nginx:1.28   Exited (0) Less than a second ago   web', { on: 4, now: ['5@web'], wait: '@all' }) + opt(6, 13 - 0 + 0, 10, T, { on: 5, wait: '@exited' });
+    s += k.web17(0, RX, 96, RW, 230, { on: 0, off: '2@finishes', now: ['1@container'] }, { z: 88 }) + off({ on: 2, now: ['5@web'], wait: '@finishes' });
+    s += part('<g id="m18" class="own"><rect x="-82" y="-30" width="164" height="60" rx="8" fill="#fff" stroke="#2C4273" stroke-width="2"/><text x="0" y="8" text-anchor="middle" style="font-size:23px;font-weight:650;fill:#1F2A44">Please end</text></g>', KP({ on: 2, wait: 0, now: [] }));
+    s += k.duoI('whale', 96, BY + 20, 1088, 'docker stop', 'For a container that is not needed now', { on: 1, off: 2, now: ['1@stops'], wait: '@over' }, {}, { on: 1, off: 2, wait: '@container' });
+    // below: no plug, ten seconds, the exit codes
+    s += k.duoI('nginx', 96, BY + 20, 532, 'Docker asks the program', 'nginx finishes its work, then it ends', { on: 2, off: 3, now: ['2@asks'], wait: '@asks' }, {}, { on: 2, off: 3, wait: '@finishes' }) + k.duo(652, BY + 20, 532, 'Not like a pulled plug', 'No work is cut in the middle', { on: 2, off: 3, now: ['2@not'], wait: '@not' }, '#7FA487');
+    s += part('<rect class="sheet" x="96" y="' + BY + '" width="1088" height="196" rx="14"/>' + text(128, BY + 48, 'A program that does not end', B) + '<g class="own"><rect x="' + x0 + '" y="' + (BY + 84) + '" width="' + (x1 - x0) + '" height="30" rx="15" fill="#E3E9F4"/></g>' + text(x0, BY + 152, '0 s', { a: 'middle', s: 'font-size:23px;font-weight:650' }) + text(128, BY + 107, 'Docker waits', { s: 'font-size:23px;font-weight:600' }), KP({ on: 3, off: 4, now: [], wait: 0 }));
+    s += part('<clipPath id="b18c"><rect x="' + x0 + '" y="' + (BY + 84) + '" width="' + (x1 - x0) + '" height="30" rx="15"/></clipPath><g clip-path="url(#b18c)"><rect class="own" id="b18" x="' + x0 + '" y="' + (BY + 84) + '" width="' + (x1 - x0) + '" height="30" fill="#8DA3C4"/></g>', KP({ on: 3, off: 4, now: [], wait: 0 })) + part(text(x1, BY + 152, '10 s', { a: 'middle', s: 'font-size:23px;font-weight:700' }) + k.xmark(x1 + 40, BY + 99) + text(x1 + 66, BY + 107, 'By force', { s: 'font-size:23px;font-weight:700;fill:#8E3A26' }), KP({ on: 3, off: 4, now: [], wait: '@ten' }));
+    s += k.duo(96, BY + 20, 532, 'docker ps', 'Only what runs: nothing', { on: 4, off: 5, now: ['4@nothing'], wait: '@docker' }, '#8DA3C4', {}, { on: 4, off: 5, wait: '@nothing' }) + k.duo(652, BY + 20, 532, 'docker ps -a', 'All, also the stopped ones', { on: 4, off: 5, now: ['4@all'], wait: '@minus' }, '#2F6FD8', {}, { on: 4, off: 5, wait: '@stopped' });
+    s += part('<rect class="sheet" x="96" y="' + BY + '" width="532" height="226" rx="14"/>' + text(284, BY + 70, 'web has stopped', B), KP({ on: 5, now: [], wait: '@status' })) + k.exit(188, BY + 113, 0, { on: 5, now: ['5@zero', '6@number'], wait: '@zero' }, { z: 116 }) + t.txt(284, BY + 112, 'Its exit code is 0', { on: 6, wait: '@exit' }, { c: 'k' }) + t.txt(284, BY + 156, 'Zero means good', { on: 6, wait: '@zero' }, { s: 'font-size:26px;font-weight:700;fill:#1F5B3E' });
+    s += part('<rect class="sheet" x="652" y="' + BY + '" width="532" height="226" rx="14"/>' + text(840, BY + 70, 'Python with the error', B) + text(840, BY + 112, 'Its exit code is 1', { c: 'k' }) + '<g class="own"><rect x="840" y="' + (BY + 138) + '" width="316" height="44" rx="9" fill="#15171A"/></g><text class="mono" x="856" y="' + (BY + 167) + '" style="font-size:20px;fill:#F4A79A">ImportError: ... UTC</text>', KP({ on: 7, now: ['7@python'], wait: '@python' })) + k.exit(744, BY + 113, 1, { on: 7, now: ['7@one'], wait: '@one' }, { z: 116 });
+    var A = [RX - 110, 220], Z = [RX + 60, 150];
+    return k.typed({ s: s, dy: 0, go: each(7, function (n, mv) { k.fly('m18', false, [[0, [RX + 90, 250], 0]]); k.fly('b18', false, [[0, [0, 0], 1]]); if (!mv) return;
+      if (n === 2) { var u = L(2, '@asks', 0), f = L(2, '@finishes', 0); k.fly('m18', mv, [[0, [RX - 60, 420], 0], [u - 100, [RX - 60, 420], 0], [u, [RX - 60, 420], 1], [u + 800, [RX + 184, 280], 1], [Math.max(u + 900, f), [RX + 184, 280], 1], [Math.max(u + 1100, f + 300), [RX + 184, 280], 0]]); }
+      if (n === 3) { var v = L(3, '@ten', 0); k.fly('b18', mv, [[0, [x0 - x1, 0], 1], [300, [x0 - x1, 0], 1], [Math.max(500, v), [0, 0], 1]]); } }) }, 7);
+  };
+
+  S[19] = function () {
+    k.dir = 'nailbox-first';
+    var T = k.tt(96, 96, W, 252), s = T.s + T.idle('1@command'), BX = 1070, BY = 640, IY = 446, C = [RX + RW / 2, 211], z = .4, OFF = [BX - C[0], BY - 66 - C[1]];
+    s += T.l(0, '$ docker start web', { on: 1, now: ['1@docker'], wait: '@command' }) + T.l(1, 'web', { on: 1, wait: '@brings' }) + T.l(2, '$ docker stop web', { on: 3, now: ['3@stops'], wait: '@stops' }) + T.l(3, 'web', { on: 3, wait: '@again' }) + T.l(4, '$ docker rm web', { on: 3, now: ['3@docker'], wait: '@removes' }) + T.l(5, 'web', { on: 3, wait: '@docker' });
+    // the image on its shelf
+    s += k.imageBox(0, 96, IY, 330, 120, 'nginx:1.28', { on: 0, now: ['5@image', '6@run'] }, { n: 1 }) + part('<g class="own"><rect x="84" y="' + (IY + 126) + '" width="354" height="14" rx="4" fill="#C3CBD9" stroke="#8794AE" stroke-width="1.400"/></g>' + text(261, IY + 176, 'The image on the laptop', { a: 'middle', s: 'font-size:22px;font-weight:600' }), KP({ on: 0, now: [] }));
+    s += part(k.nbBin(BX, BY, 190, 150, 'back'), KP({ on: 3, now: [], wait: '@away' }));
+    // the container: it sleeps, it runs, it sleeps, it goes; then a new one
+    var on = function (id, o, f) { return k.web17(id, RX, 96, RW, 230, o, Object.assign({ z: 88 }, f)); };
+    s += on(0, { on: 0, off: '1@brings', now: [] }, { state: 'off', word: 'Stopped' }) + on(0, { on: 1, off: '3@again', now: ['1@same', '2@files'], wait: '@brings' }) + on('c19', { on: 3, off: 5, now: [], wait: '@again' }, { state: 'off', word: 'Stopped' });
+    s += part('<g id="o19">' + k.crate(BX - 74, BY - 112, 148, 92, '', { state: 'off' }) + k.known('nginx', BX, BY - 66, 48, { state: 'off' }) + '</g>', KP({ on: 3, wait: 0, now: [] })) + part(k.nbBin(BX, BY, 190, 150, 'front'), KP({ on: 3, now: [], wait: '@away' }));
+    s += on('n19', { on: 6, now: ['6@new'], wait: 0 }, { word: 'New and clean' }) + t.ar('M434,' + (IY + 47) + ' H452', [464, IY + 47], { on: 6, now: [], wait: '@run' }, NAVY) + t.ar('M806,' + (IY + 47) + ' H890 V350', [890, 336], { on: 6, now: [], wait: '@run' }, NAVY, { a: -90 });
+    s += k.duos(470, IY, 330, [['container', 'Not lost', 'The same container', 1, '@not', '@same'], ['log', 'It has all', 'Its files and its log', 2, '@old', '@log'], ['restart', 'Stop, then rm', 'rm means: remove', 3, '@stops', '@docker'], ['document', 'All of it is gone', 'Also the log', 4, '@gone', '@gone'], ['image', 'The image stays', 'It is not touched', 5, '@image', '@stays'], ['container', 'One docker run', 'It starts clean', 6, '@run', '@clean']].map(function (r) { return r; }));
+    return { s: s, dy: 0, go: each(6, function (n, mv) { k.go('c19', false, [[0, [0, 0], n < 3 || n === 3 && !mv ? 0 : 0]]); k.see('o19', n > 2 ? 1 : 0); k.see('n19', n === 6 ? 1 : 0); if (!mv) return;
+      if (n === 3) { var u = Math.max(L(3, '@removes', 0), L(3, '@again', 0) + 500); k.go('c19', mv, [[0, [0, 0], 1, 1], [u, [0, 0], 1, 1], [u + 500, [OFF[0], 60], 1, z], [u + 950, OFF, 1, z], [u + 1100, OFF, 0, z]]); k.fly('o19', mv, [[0, [0, 0], 0], [u + 900, [0, 0], 0], [u + 1040, [0, 0], 1]]); }
+      if (n === 6) { var v = L(6, '@run', 0); k.fly('n19', mv, [[0, [-60, 20], 0], [v, [-60, 20], 0], [v + 600, [0, 0], 1]]); } }) };
+  };
+})();
