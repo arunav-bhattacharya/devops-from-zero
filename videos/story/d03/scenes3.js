@@ -1,10 +1,10 @@
-/* Steps 10 to 15: the tree of folders, the place where you stand, the two addresses, the star, the space before the star, the hidden file. */
+/* Steps 11 to 16: the tree of folders, the place where you stand, the two addresses, the star, the space before the star, the hidden file. */
 (function () {
   var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, C = k.COL, E = 'cubic-bezier(.45,0,.2,1)', BLUE = '#2F6FD8', PUR = '#7A5FB4', BAD = '#B4553F', GOOD = '#3F8F5F', GREY = '#7C879C', RED = { s: 'font-weight:650;fill:#8E3A26' };
   var ERR = function (s) { return '<tspan fill="#F4A79A">' + s + '</tspan>'; }, SH = '/srv/bookshop';
 
-  // step 10: all folders in one tree; the camera goes down with the voice; the path grows
-  S[10] = function () {
+  // step 11: all folders in one tree; the camera goes down with the voice; the path grows
+  S[11] = function () {
     var R1 = 244, R2 = 358, R3 = 472, R4 = 586, s = '', w = '', s2 = '';
     var P = [['/', 640, 130, '2@top'], ['/etc', 240, R1], ['/home', 440, R1], ['/srv', 640, R1, '3@srv'], ['/usr', 840, R1], ['/var', 1040, R1], [SH, 640, R2, '3@bookshop'], [SH + '/app', 359, R3, '3@folders'], [SH + '/config', 546, R3, '3@folders'], [SH + '/logs', 733, R3, '3@folders'], [SH + '/photos', 920, R3, '3@folders'], [SH + '/logs/access.log', 472, R4, 0, 1], [SH + '/logs/app.log', 646, R4, 0, 1], [SH + '/logs/old-2026-09', 820, R4], [SH + '/logs/old-2026-10', 994, R4]];
     var T0 = k.tree(P.map(function (q, i) { return [q[0], q[1], q[2], { on: 2, off: q[3], wait: L(2, '@one', 0) + i * 60 }, { file: q[4], state: 'pale', line: { on: 2, wait: L(2, '@one', 0) + i * 60 } }]; }));
@@ -28,8 +28,8 @@
     return k.tree([['/', 888, Y[0], O('/')]].concat(['etc', 'home', 'srv', 'usr', 'var'].map(function (q, i) { return ['/' + q, a[i], Y[1], O('/' + q), { state: q === 'srv' ? '' : 'pale' }]; }), [[SH, 888, Y[2], O(SH)]], ['app', 'config', 'logs', 'photos'].map(function (q, i) { return [SH + '/' + q, b[i], Y[3], O(q)]; }), ['access.log', 'app.log', 'old-2026-09', 'old-2026-10'].map(function (q, i) { return [SH + '/logs/' + q, c[i], Y[4], O('in'), { file: i < 2 }]; })), { z: 48, fs: 21 });
   };
 
-  // step 11: you stand in one folder; pwd, ls, cd
-  S[11] = function () {
+  // step 12: you stand in one folder; pwd, ls, cd
+  S[12] = function () {
     k.shell = 'bash'; k.dir = 'bookshop';
     var s = '', X = 96, W = 486, y = function (i) { return 184 + i * 37; }, a = X + 12, w = W - 24, T = side({ '/srv/bookshop': { now: ['1@stand', '5@up'] }, app: { now: ['3@app'] }, config: { now: ['3@config'] }, logs: { now: ['3@logs', '4@logs'] }, photos: { now: ['3@photos'] }, 'in': { now: ['4@names'] } });
     s += T.s + k.pin('p11', 'Jack', { on: 0 });
@@ -40,8 +40,8 @@
     return { s: s, dy: 0, go: k.each(6, function (n, mv) { var D = SH + '/logs'; k.pinTo('p11', mv, T, n < 4 ? [[0, SH]] : n === 4 ? [[0, SH], [L(4, '@goes', 0), D]] : n === 5 ? [[0, D], [L(5, '@goes', 0), SH]] : [[0, SH]]); }) };
   };
 
-  // step 12: the full path from the top, the short path from the place of Jack
-  S[12] = function () {
+  // step 13: the full path from the top, the short path from the place of Jack
+  S[13] = function () {
     k.shell = 'bash'; k.dir = 'bookshop';
     var s = '', X = 96, W = 486, y = function (i) { return 184 + i * 37; }, a = X + 12, w = W - 24, OFF = '5@goes', D = SH + '/logs', T = side({ '/': { now: ['2@top', '5@top'] }, '/srv/bookshop': { now: ['3@stand'] }, logs: { now: ['1@folder', '2@path', '3@logs'] }, 'in': { now: ['4@names'] } });
     s += T.lines + T.way(D, { on: 2, wait: '@full' }) + T.link(SH, D, { on: 3, off: '5@short', wait: '@short' }, PUR) + T.nodes;
@@ -56,9 +56,9 @@
     return { s: s, dy: 0, go: k.each(6, function (n, mv) { k.pinTo('p12', mv, T, n < 5 ? [[0, SH]] : n === 5 ? [[0, SH], [L(5, '@goes', 0), '/']] : [[0, '/']]); }) };
   };
 
-  // step 13: the star; the shell looks into the folder and writes the names
+  // step 14: the star; the shell looks into the folder and writes the names
   var cell = function (x, y, w, name, file, id, o, state) { return part('<g' + (id ? ' id="' + id + '"' : '') + '><rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (w + 12) + '" height="122" rx="16"/><rect class="sheet" x="' + x + '" y="' + y + '" width="' + w + '" height="110" rx="12"/>' + (file ? k.fileSign : k.folderSign)(x + w / 2, y + 42, 62, state) + '<text class="mono" x="' + (x + w / 2) + '" y="' + (y + 95) + '" text-anchor="middle" style="font-size:22px;font-weight:650">' + name + '</text></g>', KP(o)); };
-  S[13] = function () {
+  S[14] = function () {
     var s = '', X = 96, FY = 224, cx = [122, 386, 650, 914], N = ['access.log', 'app.log', 'old-2026-09', 'old-2026-10'];
     // in a year: twelve old folders
     s += Array.from({ length: 12 }, function (_, i) { var m = (8 + i) % 12 + 1, nm = 'old-' + (i < 4 ? 2026 : 2027) + '-' + String(m).padStart(2, '0'); return part(k.folderSign(172 + i % 6 * 187, 268 + Math.floor(i / 6) * 150, 76, i < 2 ? '' : 'pale') + '<text class="mono" x="' + (172 + i % 6 * 187) + '" y="' + (328 + Math.floor(i / 6) * 150) + '" text-anchor="middle" style="font-size:22px;font-weight:650">' + nm + '</text>', KP({ on: 1, off: 2, now: i < 2 ? ['1@two'] : [], wait: i < 2 ? '@two' : L(1, '@twelve', 0) - 300 + i * 70 })); }).join('');
@@ -75,8 +75,8 @@
     return { s: s, dy: 0, go: k.each(6, function (n, mv) { k.cutGo('c13', n, mv); if (n < 4) k.see('m13', 0); else if (n === 4 && mv) { var u = L(4, '@looks', 0), K = [[0, [0, 0], 0], [u, [0, 0], 0], [u + 160, [0, 0], 1]]; [1, 2, 3].forEach(function (i) { K.push([u + i * 460 - 100, [(i - 1) * 264, 0], 1, E], [u + i * 460 + 160, [i * 264, 0], 1]); }); k.fly('m13', mv, K); } else k.fly('m13', false, [[0, [792, 0], n === 4 ? 1 : 0]]); }) };
   };
 
-  // step 14: the line of the mistake, piece by piece
-  S[14] = function () {
+  // step 15: the line of the mistake, piece by piece
+  S[15] = function () {
     var s = '', X = 96, Z = 30, R = 700, RW = 484, NM = ['app', 'config', 'logs', 'photos'];
     s += k.cut('c14', X, 142, ['rm', '-rf', 'logs/old', '*'], { z: Z, on: 0, cut: [2, '@cuts'], c: { 0: GREY, 1: GREY, 2: GREY, 3: BLUE }, now: { 2: ['2@argument', '3@first'], 3: ['2@next', '4@star'] }, star: { i: 3, at: [4, '@name'], names: NM, c: BAD, step: 330 }, nnow: [['5@app'], ['5@config'], ['5@logs'], ['5@photos']] }).s + k.cutGap('c14', 2, { on: 1, off: '2@cuts', wait: '@mistake' }, 'the space');
     s += k.cutName('c14', 2, 'no star in it', { on: 3, off: '3@no', wait: '@star' }, GREY) + k.cutName('c14', 2, 'no such folder', { on: 3, wait: '@no' }, GREY) + k.cutName('c14', ['n0', 'n3'], 'each name in the working directory', { on: 4, wait: '@working' }, BAD);
@@ -88,21 +88,22 @@
     return { s: s, dy: 0, go: k.each(7, function (n, mv) { k.cutGo('c14', n, mv); k.cutGo('c14b', n, mv); }) };
   };
 
-  // step 15: the hidden file, and the copy that has none
-  S[15] = function () {
+  // step 16: the hidden file, and the copy that has none
+  S[16] = function () {
     k.shell = 'bash'; k.dir = 'bookshop';
     var s = '', X = 96, W = 560, y = function (i) { return 184 + i * 37; }, R = 684, RW = 500, a = X + 12, w = W - 24, FX = [712, 796, 880, 964];
-    s += t.term(X, 112, W, 218, 'Terminal', { on: 0, now: [] }) + t.cmd(a, y(0), w, '$ ls', { on: 0, now: ['4@ls'] }) + part(k.promptOnly(a, y(1), 1), KP({ on: 0, off: '1@only', now: [] })) + t.cmd(a, y(1), w, '$ ls -A', { on: 1, now: ['1@option'], wait: '@only' }) + t.cmd(a, y(2), w, '.env', { on: 1, now: ['2@name'], wait: '@capital' });
-    s += k.folder(R, 112, RW, 218, 'bookshop', { on: 0, now: ['5@folder'] }) + part('<g opacity=".35">' + k.fileSign(R + 100, 244, 104) + '</g>', KP({ on: 0, off: '1@capital', now: [] })) + part('<rect class="hl" x="' + (R + 40) + '" y="186" width="400" height="118" rx="18"/>' + k.fileSign(R + 100, 244, 104) + '<text class="mono" x="' + (R + 164) + '" y="240" style="font-size:34px;font-weight:700">.env</text>', KP({ on: 1, now: ['1@file', '2@name'], wait: '@capital' }));
+    s += t.term(X, 112, W, 218, 'Terminal', { on: 0, now: [] }) + t.cmd(a, y(0), w, '$ ls', { on: 0, now: ['5@ls'] }) + part(k.promptOnly(a, y(1), 1), KP({ on: 0, off: '1@only', now: [] })) + t.cmd(a, y(1), w, '$ ls -A', { on: 1, now: ['1@option'], wait: '@only' }) + t.cmd(a, y(2), w, '.env', { on: 1, now: ['2@name'], wait: '@capital' });
+    s += k.folder(R, 112, RW, 218, 'bookshop', { on: 0, now: ['6@folder'] }) + part('<g opacity=".35">' + k.fileSign(R + 100, 244, 104) + '</g>', KP({ on: 0, off: '1@capital', now: [] })) + part('<rect class="hl" x="' + (R + 40) + '" y="186" width="400" height="118" rx="18"/>' + k.fileSign(R + 100, 244, 104) + '<text class="mono" x="' + (R + 164) + '" y="240" style="font-size:34px;font-weight:700">.env</text>', KP({ on: 1, now: ['1@file', '2@name'], wait: '@capital' }));
     s += t.txt(R + 164, 276, 'A hidden file', { on: 2, wait: '@hidden' }, { c: 'k' }) + part('<rect class="own" x="' + (R + 161) + '" y="208" width="23" height="40" rx="7" fill="none" stroke="#2F6FD8" stroke-width="3.500"/>', KP({ on: 2, now: [], wait: '@dot' }));
     s += k.duoI('secret', X, 352, 350, 'Settings', 'Database password', { on: 3, now: ['3@settings', '3@password'], wait: '@settings' }, {}, { on: 3, wait: '@password' });
-    s += k.duoI('shell', X + 369, 352, 350, 'A normal ls', 'Does not show it', { on: 4, now: ['4@show'], wait: '@normal' }) + part('<rect class="hl" x="828" y="346" width="362" height="106" rx="13"/><rect class="sheet" x="834" y="352" width="350" height="94" rx="10"/><g class="own"><rect x="852" y="370" width="58" height="58" rx="15" fill="' + k.twoTone(BLUE) + '"/><text class="mono" x="881" y="422" text-anchor="middle" style="font-size:46px;fill:#fff">*</text></g>' + text(928, 391, 'The star', B) + text(928, 425, 'Does not take it', { c: 'k' }), KP({ on: 4, now: ['4@star'], wait: '@star' }));
-    s += t.tag('Empty list, but not an empty folder', 640, 500, { on: 5, off: 6, now: ['5@empty'], wait: '@empty' });
+    s += k.duoI('shell', X + 369, 352, 350, 'A normal ls', 'Does not show it', { on: 5, now: ['5@show'], wait: '@normal' }) + part('<rect class="hl" x="828" y="346" width="362" height="106" rx="13"/><rect class="sheet" x="834" y="352" width="350" height="94" rx="10"/><g class="own"><rect x="852" y="370" width="58" height="58" rx="15" fill="' + k.twoTone(BLUE) + '"/><text class="mono" x="881" y="422" text-anchor="middle" style="font-size:46px;fill:#fff">*</text></g>' + text(928, 391, 'The star', B) + text(928, 425, 'Does not take it', { c: 'k' }), KP({ on: 5, now: ['5@star'], wait: '@star' }));
+    s += t.tag('Empty list, but not an empty folder', 640, 500, { on: 6, off: 7, now: ['6@empty'], wait: '@empty' });
+    s += k.duoI('database', X, 492, 536, 'The database', 'Keeps all orders', { on: 4, off: 5, now: ['4@database', '4@orders'], wait: '@database' }, { c: 'k' }, { on: 4, off: 5, wait: '@keeps' }) + k.duoI('key', 648, 492, 536, 'The password', 'The shop needs it to read the orders', { on: 4, off: 5, now: ['4@password'], wait: '@needs' }, { c: 'k' });
     // a copy with a star
     var mini = function (x0, o) { return part(['app', 'config', 'logs', 'photos'].map(function (q, i) { return k.folderSign(x0 + i * 84, 562, 52) + '<text class="mono" x="' + (x0 + i * 84) + '" y="604" text-anchor="middle" style="font-size:20px">' + q + '</text>'; }).join(''), KP(o)); };
-    s += k.folder(X, 472, 484, 152, 'A shop', { on: 6, now: ['6@folder'], wait: 0 }) + mini(X + 52, { on: 6, now: [], wait: 0 }) + part(k.fileSign(X + 422, 560, 56) + '<text class="mono" x="' + (X + 422) + '" y="604" text-anchor="middle" style="font-size:20px">.env</text>', KP({ on: 6, now: [], wait: 0 }));
-    s += t.ar('M592,570 H672', [684, 570], { on: 6, now: [], wait: '@star' }, NAVY, { w: 3, k: 1.2 }) + t.txt(638, 552, 'with *', { on: 6, wait: '@star' }, { a: 'middle', s: 'font-size:22px;font-weight:600' }) + k.folder(700, 472, 484, 152, 'Your copy', { on: 6, now: ['6@copy'], wait: '@copy#2' }) + mini(752, { on: 6, now: [], wait: '@copy#2' });
-    s += part('<rect class="own" x="1078" y="530" width="88" height="84" rx="12" fill="#FBEAE4" stroke="' + BAD + '" stroke-width="2" stroke-dasharray="7 6"/>' + k.xmark(1122, 556) + '<text class="mono own" x="1122" y="600" text-anchor="middle" style="font-size:20px;fill:#8E3A26">.env</text>', KP({ on: 6, now: [], wait: '@no' }));
+    s += k.folder(X, 472, 484, 152, 'A shop', { on: 7, now: ['7@folder'], wait: 0 }) + mini(X + 52, { on: 7, now: [], wait: 0 }) + part(k.fileSign(X + 422, 560, 56) + '<text class="mono" x="' + (X + 422) + '" y="604" text-anchor="middle" style="font-size:20px">.env</text>', KP({ on: 7, now: [], wait: 0 }));
+    s += t.ar('M592,570 H672', [684, 570], { on: 7, now: [], wait: '@star' }, NAVY, { w: 3, k: 1.2 }) + t.txt(638, 552, 'with *', { on: 7, wait: '@star' }, { a: 'middle', s: 'font-size:22px;font-weight:600' }) + k.folder(700, 472, 484, 152, 'Your copy', { on: 7, now: ['7@copy'], wait: '@copy#2' }) + mini(752, { on: 7, now: [], wait: '@copy#2' });
+    s += part('<rect class="own" x="1078" y="530" width="88" height="84" rx="12" fill="#FBEAE4" stroke="' + BAD + '" stroke-width="2" stroke-dasharray="7 6"/>' + k.xmark(1122, 556) + '<text class="mono own" x="1122" y="600" text-anchor="middle" style="font-size:20px;fill:#8E3A26">.env</text>', KP({ on: 7, now: [], wait: '@no' }));
     return { s: s, dy: 0 };
   };
 })();

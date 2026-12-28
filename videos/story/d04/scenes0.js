@@ -26,19 +26,20 @@
   var body = function (b, T) {
     var x = b.x, y = b.y, w = b.w;
     return T.time('c0', b, '22:10', { dark: 1 }) + T.time('c1', b, '23:10', { dark: 1 }) + T.time('c2', b, '00:10', { dark: 1 }) + T.card2('pay', x, y, w, 'Bookshop, since 22:00', 'Nobody can pay', 'bad')
+      + T.g('ps', T.svg(T.box(x, y + 98, w, 76, 12, '#2C3444', 0)) + T.row(x, y + 102, 36, 'Payment service', 22, { b: 2, c: '#fff', w: w, al: 'center' }) + T.row(x, y + 134, 36, 'It asks the bank', 21, { c: '#A9B4C6', w: w, al: 'center' }))
       + T.g('hd', T.row(x, y + 92, 34, 'payments.log', 22, { b: 2, c: '#fff' }) + T.svg('<path d="M' + x + ' ' + (y + 130) + 'h' + w + '" stroke="#3A465C" stroke-width="1.6"/>') + '<div class="a" style="left:' + x + 'px;top:' + (y + 138) + 'px;width:' + w + 'px;height:288px;overflow:hidden">' + T.g('ls', TM.map(function (q, i) { return T.row(0, i * 32, 32, q + ' INFO payments', 21, { c: '#A9B4C6' }); }).join('')) + '</div>')
       + T.g('se', T.svg(T.box(x, y + 440, w, 44, 9, '#2C3444', 0)) + T.row(x + 14, y + 440, 44, '/error', 22, { b: 1, c: '#fff' })) + T.g('no', T.row(x + 14, y + 490, 40, 'Pattern not found', 22, { b: 1, c: T.dark.bad }));
   };
-  sc = k.scr({ id: 'o4', open: 1, pair: 'max-office', clean: 1, dark: 1, title: 'Terminal', tag: 'Max, on call', sad: [5, '@hours'], three: [4, '@line'], off: [7, '@search'], ray: [1, '@customer'], x: 420, wide: 330, panelWidth: 345, shift: { x: -96 }, fade: 560,
-    cue: { want: ['Reason in one minute', [2, '@open']], got: ['Two hours of scrolling', [5, '@hours']] }, panel: panel, body: body });
-  sc.play('pay', { in: 1 }, [[1, '@pay']]); sc.play('hd', { in: 1 }, [[2, '@log']]); sc.play('se', { in: 1 }, [[3, '@search']]); sc.play('no', { in: 1 }, [[3, '@none']]);
-  sc.play('ls', {}, [[4, '@read', { y: -9 * 32 }, 900], [4, '@forty', { y: -18 * 32 }, 1500], [5, '@hours', { y: -27 * 32 }, 1200, 500]]);
-  sc.play('c0', {}, [[4, '@read', { o: 0 }, 160]]); sc.play('c1', { o: 0 }, [[4, '@read', { o: 1 }, 160, -170], [5, '@hours', { o: 0 }, 160]]); sc.play('c2', { o: 0 }, [[5, '@hours', { o: 1 }, 160, -170]]);
-  [[null, [5, '@hours']], [[5, '@hours'], [6, '@reason']], [[6, '@reason'], [7, '@search']], [[7, '@finds'], null]].forEach(function (q, i) { sc.play('h' + i, q[0] ? { o: 0 } : {}, (q[0] ? [[q[0][0], q[0][1], { o: 1 }, 260, -180]] : []).concat(q[1] ? [[q[1][0], q[1][1], { o: 0 }, 180]] : [])); });
-  sc.play('ln', {}, [[4, '@forty', { y: -48 * 19 }, 2200], [5, '@after', { y: -70 * 19 }, 1800], [6, '@after', { y: -76 * 19 }, 900]]);
-  sc.play('rd', { s: .9, o: 0 }, [[6, '@reason', { s: 1, o: 1 }, 260], [7, '@search', { o: 0 }, 200]]); sc.play('wn', { s: .6, o: 0 }, [[6, '@warning', { s: 1, o: 1 }, 240], [7, '@search', { o: 0 }, 200]]);
-  sc.play('pp', {}, [[7, '@search', { o: 0 }, 220, -400]]); sc.play('sh', { o: 0 }, [[7, '@search', { o: 1 }, 200, -400]]); sc.play('ok', { y: -34, o: 0 }, [[7, '@finds', { y: 0, o: 1 }, 420]]); sc.play('tk', { s: .4, o: 0 }, [[7, '@less', { s: 1, o: 1 }, 260]]);
+  sc = k.scr({ id: 'o4', open: 1, pair: 'max-office', clean: 1, dark: 1, title: 'Terminal', tag: 'Max, on call', sad: [6, '@hours'], three: [5, '@line'], off: [8, '@search'], ray: [1, '@customer'], x: 420, wide: 330, panelWidth: 345, shift: { x: -96 }, fade: 560,
+    cue: { want: ['Reason in one minute', [3, '@open']], got: ['Two hours of scrolling', [6, '@hours']] }, panel: panel, body: body });
+  sc.play('pay', { in: 1 }, [[1, '@pay']]); sc.play('ps', { in: 1 }, [[2, '@payment'], [3, '@log', { o: 0 }, 140]]); sc.play('hd', { in: 1 }, [[3, '@log']]); sc.play('se', { in: 1 }, [[4, '@search']]); sc.play('no', { in: 1 }, [[4, '@none']]);
+  sc.play('ls', {}, [[5, '@read', { y: -9 * 32 }, 900], [5, '@forty', { y: -18 * 32 }, 1500], [6, '@hours', { y: -27 * 32 }, 1200, 500]]);
+  sc.play('c0', {}, [[5, '@read', { o: 0 }, 160]]); sc.play('c1', { o: 0 }, [[5, '@read', { o: 1 }, 160, -170], [6, '@hours', { o: 0 }, 160]]); sc.play('c2', { o: 0 }, [[6, '@hours', { o: 1 }, 160, -170]]);
+  [[null, [6, '@hours']], [[6, '@hours'], [7, '@reason']], [[7, '@reason'], [8, '@search']], [[8, '@finds'], null]].forEach(function (q, i) { sc.play('h' + i, q[0] ? { o: 0 } : {}, (q[0] ? [[q[0][0], q[0][1], { o: 1 }, 260, -180]] : []).concat(q[1] ? [[q[1][0], q[1][1], { o: 0 }, 180]] : [])); });
+  sc.play('ln', {}, [[5, '@forty', { y: -48 * 19 }, 2200], [6, '@after', { y: -70 * 19 }, 1800], [7, '@after', { y: -76 * 19 }, 900]]);
+  sc.play('rd', { s: .9, o: 0 }, [[7, '@reason', { s: 1, o: 1 }, 260], [8, '@search', { o: 0 }, 200]]); sc.play('wn', { s: .6, o: 0 }, [[7, '@warning', { s: 1, o: 1 }, 240], [8, '@search', { o: 0 }, 200]]);
+  sc.play('pp', {}, [[8, '@search', { o: 0 }, 220, -400]]); sc.play('sh', { o: 0 }, [[8, '@search', { o: 1 }, 200, -400]]); sc.play('ok', { y: -34, o: 0 }, [[8, '@finds', { y: 0, o: 1 }, 420]]); sc.play('tk', { s: .4, o: 0 }, [[8, '@less', { s: 1, o: 1 }, 260]]);
   S[1] = function () {
-    return { bare: 1, go: sc.all(8), s: t.light() + sc.html + t.name(84, 70, ['Search in', 'log files'], ['The right question finds', 'the one line you need'], { on: 7, wait: '@search+800' }, '@finds+300', 104) + t.promise(92, 480, [['Look into a large log', '@look'], ['Search it with grep', '@grep'], ['Describe a text by its shape', '@describe']], 8) };
+    return { bare: 1, go: sc.all(9), s: t.light() + sc.html + t.name(84, 70, ['Search in', 'log files'], ['The right question finds', 'the one line you need'], { on: 8, wait: '@search+800' }, '@finds+300', 104) + t.promise(92, 480, [['Look into a large log', '@look'], ['Search it with grep', '@grep'], ['Describe a text by its shape', '@describe']], 9) };
   };
 })();

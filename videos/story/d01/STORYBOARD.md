@@ -15,8 +15,8 @@
 
 1. A race has one baton and one end. A team has many changes at the same time, and what it learns starts the next change. Step 4 says this.
 2. The Bookshop is an example. Its numbers are examples too: nine hundred customers, three hours of work, nineteen days, forty changes, four minutes, two of ten orders with gift wrap, the ten deployments and all times of the day.
-3. The five numbers of steps 15 to 18 are calculated from the ten example lines with a script (labs/delivery/dora.py). The two tests of step 10 are real tests of a small Python file, and the first fix really fails (redo/brief/runs/d01/run.log).
-4. “The same day” in the opening is the goal of Olivia. The two hours of steps 8 to 12 are the story of a second fix, not a measured result.
+3. The five numbers of steps 17 to 20 are calculated from the ten example lines with a script (labs/delivery/dora.py). The two tests of step 11 are real tests of a small Python file, and the first fix really fails (redo/brief/runs/d01/run.log).
+4. “The same day” in the opening is the goal of Olivia. The two hours of steps 8 to 13 are the story of a second fix, not a measured result.
 5. The five numbers and their two groups are from dora.dev. DORA says change lead time, failed deployment recovery time and deployment rework rate; the film uses shorter names, and the page gives the full ones.
 
 ## Steps
@@ -31,23 +31,25 @@
 | 6 | What is a release? |  | 36 s |
 | 7 | What is DevOps? |  | 37 s |
 | 8 | What is a pipeline? |  | 42 s |
-| 9 | What is continuous integration? |  | 38 s |
-| 10 | What does a test find? |  | 37 s |
-| 11 | What is continuous delivery? |  | 34 s |
-| 12 | What is a deployment? |  | 34 s |
-| 13 | Does it work in production? |  | 38 s |
-| 14 | The full way in one picture |  | 33 s |
-| 15 | How often does the team deploy? |  | 33 s |
-| 16 | How long is a change on its way? |  | 35 s |
-| 17 | How often does a change hurt? |  | 31 s |
-| 18 | What are the DORA numbers? |  | 34 s |
-| 19 | A number is not a target |  | 33 s |
-| 20 | What do you change first? |  | 34 s |
-| 21 | Do you need all this? |  | 35 s |
-| 22 | Dos and don’ts |  | 35 s |
-| 23 | The price fix again, and your turn |  | 36 s |
+| 9 | What is a build? |  | 44 s |
+| 10 | What is continuous integration? |  | 38 s |
+| 11 | What does a test find? |  | 37 s |
+| 12 | What is continuous delivery? |  | 34 s |
+| 13 | What is a deployment? |  | 34 s |
+| 14 | Is a release the same as a deployment? |  | 43 s |
+| 15 | Does it work in production? |  | 38 s |
+| 16 | The full way in one picture |  | 33 s |
+| 17 | How often does the team deploy? |  | 33 s |
+| 18 | How long is a change on its way? |  | 35 s |
+| 19 | How often does a change hurt? |  | 31 s |
+| 20 | What are the DORA numbers? |  | 48 s |
+| 21 | A number is not a target |  | 33 s |
+| 22 | What do you change first? |  | 34 s |
+| 23 | Do you need all this? |  | 35 s |
+| 24 | Dos and don’ts |  | 35 s |
+| 25 | The price fix again, and your turn |  | 36 s |
 
-Total: about 13:22.
+Total: about 15:03.
 
 ### 1. The price fix that waits nineteen days
 
@@ -142,7 +144,20 @@ Total: about 13:22.
 6. A person decides what must change. The machine does the steps that are always the same.
 7. A person who does them by hand forgets one on a bad day.
 
-### 9. What is continuous integration?
+### 9. What is a build?
+
+**Picture:** One picture, from left to right. Left: the files of the shop. Middle: the large machine Build of the belt, with its hammer. Right: the program. At “build” the machine comes. At “price” the file price.py comes, at “order” the file order.py. At “customers” the place at the right is empty and pale, at “program” it says: one program. At “takes” the arrows go from the files into the machine, at “parts” the box “Finished parts, from other people” comes below the files, and at “makes” the page of the shop comes at the right with a green tick: it starts. At “build” the word stands over the machine, at “text” and “program” the two ends light up. At “missing” the box of the parts is an empty red place, at “stops” the machine has a red cross, and at “old” the program at the right is still there, green: the old shop still runs. At “changes” one line of price.py is blue and new, the parts are back, and at “program” the right side says: still the old one. At “new” the machine lights up, and the program at the right is new.
+
+1. The first thing that the machine does is a build. Why does the code need it?
+2. Olivia writes code: text in files, for example one file for the price and one for the order.
+3. Customers cannot use these texts. A computer needs one program that it can start.
+4. So a machine takes all files, adds finished parts from other people, and makes this program.
+5. This work is a build: text goes in, and a program comes out.
+6. If one part is missing, the build stops. The customers do not notice it: the old shop still runs.
+7. Now Olivia changes one line of the text. The program does not change, because it was made before.
+8. So each change needs a new build.
+
+### 10. What is continuous integration?
 
 **Picture:** In the middle the shared code of the team, one stack of files with the name “shared code”. Three developers around it. First each one has a long line of own changes, and the lines do not fit when they come together (red). Then small boxes go into the shared code each day (green). At “pull request” a page of a pull request comes, large: title “Remove the gift wrap from the price”, the red line “- return book + GIFT_WRAP”, the green line “+ return book”, and below it one line “Tests” with a yellow point that turns. At “without” the page has no line “Tests”, and a grey question mark stands there.
 
@@ -154,7 +169,7 @@ Total: about 13:22.
 6. It shows the old line, the new line, and the result of the machine.
 7. Without the machine, the team learns only later that two changes do not fit.
 
-### 10. What does a test find?
+### 11. What does a test find?
 
 **Picture:** The pull request at the left, small. At the right two test cards, one under the other. Card 1 “book alone”: must be 20, is 20, green tick. Card 2 “book with gift wrap”: must be 25, is 20, red cross, comes at “second”. The line “Tests” in the pull request gets red. A line of time with “9:00” and “9:04” at “four minutes”, and under it a grey line “19 days”. At “repairs” the code line changes to “return book + (GIFT_WRAP if wrap else 0)”. Both cards are run again: 20 and 25, two green ticks, and the line “Tests” is green. A small group of customers at the right never gets a red mark.
 
@@ -166,7 +181,7 @@ Total: about 13:22.
 6. She repairs the line: five euros, but only for an order with gift wrap.
 7. Now both tests are green, and no customer saw this error.
 
-### 11. What is continuous delivery?
+### 12. What is continuous delivery?
 
 **Picture:** The pull request with a tick from a colleague at “colleague”, 10:00, and the box goes into the shared code. The station “package” closes a parcel with the shop in it, and writes the label “version 42” on it at “number”. The parcel stands on a shelf “ready for the customers”, green. At “click” a button “Deploy” lights up beside the calendar page “fourth Saturday”, which gets crossed out. At “alone” the button goes away, and the parcel moves on by itself, with the words “continuous deployment”. Then the button comes back, because the Bookshop keeps it.
 
@@ -177,7 +192,7 @@ Total: about 13:22.
 5. Some teams take the click away too, so each good change goes to the customers alone.
 6. This has almost the same name: continuous deployment. The Bookshop keeps the click.
 
-### 12. What is a deployment?
+### 13. What is a deployment?
 
 **Picture:** Production as a server rack with version 41 in it, and customers at the right with lines to it. A list “Deployments” at the left: “version 42, Friday 10:55”. At “click” the button. At “beside” version 42 comes beside version 41. At “answers” a tick on 42, then the lines of the customers move from 41 to 42. At “eleven” the clock 11:00 and the price 20 euros in green. At “rollback” an arrow goes back from 42 to 41, dashed, as a possible way: version 41 still stands on the shelf.
 
@@ -189,7 +204,20 @@ Total: about 13:22.
 6. The old package is still there. When a new version is bad, the team puts the old one back.
 7. This way back is a rollback.
 
-### 13. Does it work in production?
+### 14. Is a release the same as a deployment?
+
+**Picture:** Two lanes on one line of time: above “Release: people decide”, below “Deployment: the machine works”. At “click” the button Deploy comes between the lanes. At “decided” Olivia comes in the upper lane, with the words “The customers may have it”, and at “released” its sign. At “machine” the pipeline comes in the lower lane, with the package Version 42 and the word production, and at “deployed” its sign. At “both” one frame goes around both: one click. From “gift” on the second example: a line of time with Friday and Monday. At “friday” the lower lane has the box Gift cards in production on Friday, at “closed” the page has a lock and the words “closed for customers”. At “opens” the upper lane has the mark on Monday, and the page is open. At the last sentence both lanes light up at their words.
+
+1. One click made two things happen. They have two names, and people often mix them.
+2. Olivia decided that the customers may have version forty-two. She released it.
+3. The machine did the work, and put version forty-two into production. It deployed it.
+4. Here, both came with one click, so it looks like one thing.
+5. Now take a new page for gift cards. The shop wants to open it on Monday.
+6. The machine deploys it on Friday, but a switch in the code keeps it closed for customers.
+7. On Monday, a person opens it. So it was deployed on Friday, and released on Monday.
+8. To deploy is the work of the machine. To release is a decision of people.
+
+### 15. Does it work in production?
 
 **Picture:** The dashboard of the shop, large, with the time on the lower edge and a line “version 42” at 11:00. Graph 1: “orders with gift wrap”, 10 of 10 before the line, 2 of 10 after it. Graph 2: “errors”, flat and low before and after. At “sees” the word “observability” comes over the two graphs. At the end a small new card, “idea: a test for each part of the price”, goes from the dashboard back to the laptop of Olivia. Note: Example numbers.
 
@@ -201,7 +229,7 @@ Total: about 13:22.
 6. Without it, Olivia only hopes that the fix works, until a customer calls.
 7. And what she sees gives her the next change: a test for each part of the price.
 
-### 14. The full way in one picture
+### 16. The full way in one picture
 
 **Picture:** One map with three fields from left to right: Make, Deliver, Run. Each field comes at its word, and its three parts one after the other. Make: code, build, test. Deliver: package, release, deploy. Run: run, observe, feedback. The blue box “price fix” goes through all nine parts while the voice names them, with 9:00 at the start and 11:00 at “deploy”. At “loop” an arrow goes from feedback back to code. At the last sentence the place of the old wall, between Make and Deliver, lights up for a moment as a thin dashed line and goes away.
 
@@ -212,7 +240,7 @@ Total: about 13:22.
 5. The feedback starts the next change, so the way is a loop.
 6. The price fix went from the code to production in two hours, and it met no wall.
 
-### 15. How often does the team deploy?
+### 17. How often does the team deploy?
 
 **Picture:** A list with ten lines, large, columns: number, sent, live, result. The lines come one after the other, the last one is blue: “10, Fri 9:00, Fri 11:00, good”. The real lines are in deployments.csv. At “three facts” the three columns light up in their order. At “frequency” five day cards, Mon to Fri, with 2, 2, 2, 3 and 1 points, one for each deployment that went live on this day. The number 2 a day comes large, as card 1 of five empty cards at the foot. Beside it, small and grey: “before: 1 in a month”. Note: Example numbers. (Live on Mon: 1, 2. Tue: 3, 4. Wed: 5, 6. Thu: 7, 8, 9. Fri: 10.)
 
@@ -223,7 +251,7 @@ Total: about 13:22.
 5. The first number is the deployment frequency: how often the team deploys.
 6. Ten deployments in five days are two for each day. In the old way, it was one in a month.
 
-### 16. How long is a change on its way?
+### 18. How long is a change on its way?
 
 **Picture:** The same list. At “lead time” a line from “sent” to “live” in line 10: 9:00 to 11:00, 2 hours. Then the ten times come out of the list at its right side and sort themselves: 1:05, 2, 2, 3, 4, 5, 5, 6, 6, 18. At “middle” a frame closes around the 4 and the 5, and the number 4.5 hours comes, which goes onto card 2. At “eighteen” line 7 lights up, with a moon between Wed 15:00 and Thu 9:00; the frame in the middle does not move. At the end the two numbers side by side: before 19 days, now 4.5 hours.
 
@@ -234,7 +262,7 @@ Total: about 13:22.
 5. One change waited for a night, eighteen hours. The median does not follow this one slow change.
 6. In the old way, the price fix alone needed nineteen days.
 
-### 17. How often does a change hurt?
+### 19. How often does a change hurt?
 
 **Picture:** The same list. At “four” line 4 gets red: “failed, old version back after 25 min”. At “eight” line 8 gets red: “failed, repaired after 95 min”. At “two of ten” ten points, two of them red, and “20%” goes onto card 3 “change fail rate”. Then two bars, 25 and 95 minutes, and the average line at 60; “60 min” goes onto card 4 “recovery time”.
 
@@ -245,19 +273,21 @@ Total: about 13:22.
 5. The fourth number is the recovery time: from the bad deployment until the shop is good again.
 6. Twenty-five and ninety-five minutes have an average of sixty minutes.
 
-### 18. What are the DORA numbers?
+### 20. What are the DORA numbers?
 
-**Picture:** The same list. Line 9 lights up: “not planned, repairs number 8”, with a small arrow from 9 to 8. “10%” goes onto card 5 “rework rate”. Then the list goes away, and the five cards stand large in two groups. Group “fast”, blue: deployment frequency 2 a day, lead time 4.5 hours, recovery time 60 minutes. Group “safe”, green: change fail rate 20%, rework rate 10%. At “DORA” the name comes over the two groups.
+**Picture:** The same list. Line 9 lights up: “not planned, repairs number 8”, with a small arrow from 9 to 8. “10%” goes onto card 5 “rework rate”. Then the list goes away, and the five cards stand large in two groups. Group “fast”, blue: deployment frequency 2 a day, lead time 4.5 hours, recovery time 60 minutes. Group “safe”, green: change fail rate 20%, rework rate 10%. At “DORA” the name comes over the two groups, and at “research” its long form. At “repair” the card of the recovery time lights up in the group “fast”. At the last sentence the card of the research shows the reason: a small change is fast, and its error is easy to find.
 
 1. Now look at deployment nine. Nobody planned it: it repairs number eight.
 2. This is the fifth number, the rework rate: one of ten, so ten percent.
-3. These five have a name: the DORA numbers.
-4. DORA is a research program about teams and how they bring software to their customers.
+3. These five have a name: the DORA numbers. DORA means DevOps Research and Assessment.
+4. It is a research program about teams and how they bring software to their customers.
 5. Three numbers show how fast changes flow: frequency, lead time and recovery time.
-6. Two numbers show how often changes hurt: the fail rate and the rework rate.
-7. The research says that speed and safety go together: good teams are good at both.
+6. Recovery time is here too, because a repair is also a change that must arrive fast.
+7. Two numbers show how often changes hurt: the fail rate and the rework rate.
+8. The research says that speed and safety go together: good teams are good at both.
+9. You saw the reason: a small change is fast to bring, and its error is easy to find.
 
-### 19. A number is not a target
+### 21. A number is not a target
 
 **Picture:** The five cards, large. At “one of five” the card 20% gets a red frame, and lines 4 and 8 come out beside it with the question “why?”. Then a boss points at card 1 and writes “5 a day” on it. One box is cut into five thin slices, the card shows “5 a day” with a green tick, and the customer at the right gets the same one book: a red cross on the tick. At “yourself” two sets of the five cards, one with “before”, one with “now”, both with the name Bookshop.
 
@@ -268,7 +298,7 @@ Total: about 13:22.
 5. But the customers get nothing more. The number was the target, not the shop.
 6. And do not compare a small shop with a bank. Compare your team with itself, some months ago.
 
-### 20. What do you change first?
+### 22. What do you change first?
 
 **Picture:** The first drawing of the board comes back: write 1 h, review 30 min, test by hand 30 min, the long red queue, deploy 1 h. At “longest” a frame goes along the line and stops around the queue. At “faster” the block of the test gets half as long, but the end “Saturday 24, 11:00” does not move. Then the hatch of the opening opens, the red part goes away, and the end jumps to the left. At “then” the block “test by hand” gets the mark “next”, and a machine takes its place. At the end a small loop of three words: find, change, measure.
 
@@ -279,7 +309,7 @@ Total: about 13:22.
 5. After that, each small release needed a test by hand again, so a machine does it now.
 6. This is the rule: find the longest wait, take it away, and measure again.
 
-### 21. Do you need all this?
+### 23. Do you need all this?
 
 **Picture:** Three questions from top to bottom, each with its answer at the right. 1 “One person, one small app?” with the answer “a test and one script”. 2 “More people, or customers who depend on it?” with the answer “one shared pipeline, and one team that builds and runs”. 3 “Many teams, each with its own pipeline?” with the answer “a platform: tools for all teams”.
 
@@ -291,7 +321,7 @@ Total: about 13:22.
 6. Do many teams make the same pipeline again and again?
 7. Then some people make shared tools for all of them. This is a platform.
 
-### 22. Dos and don’ts
+### 24. Dos and don’ts
 
 **Picture:** Two columns: three things to do (green ticks), three things not to do (red crosses), each one comes at its sentence with its reason in a small line. Do: small changes / a bad one is easy to find. A machine for fixed steps / nobody forgets one. Look at production after each deployment / a test does not know everything. Do not: only hire a “DevOps engineer” / the wall stays. Start with a tool / the queue stays. Make a number the target / people work for the number.
 
@@ -302,7 +332,7 @@ Total: about 13:22.
 5. Do not start with a tool, because a tool does not end a queue between two teams.
 6. And do not make a number the target, because people then work for the number.
 
-### 23. The price fix again, and your turn
+### 25. The price fix again, and your turn
 
 **Picture:** The two ways, one under the other, on the same board. Top: Monday 9:00, three small blocks, the long red queue, Saturday 24, “19 days”. Below, at “new way”: Friday 9:00, the small belt with the red and then green test, 11:00, “2 hours”, green. At “one team” the one room without the wall, with the open hatch as a small green sign. Then a card for the viewer with three lines, each at its word: “sent: ...”, “live: ...”, “it waited: ...”.
 

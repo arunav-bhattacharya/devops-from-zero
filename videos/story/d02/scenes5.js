@@ -1,9 +1,9 @@
-/* Steps 21 to 23: when a prepared machine is enough, dos and don'ts, and the same morning with a check after each tool. */
+/* Steps 23 to 25: when a prepared machine is enough, dos and don'ts, and the same morning with a check after each tool. */
 (function () {
   var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, C = k.COL, RED = '#B4553F', OK = '#3F8F5F', BLUE = '#2F6FD8', LIST = ['gh', 'git', 'python', 'kind', 'docker'];
 
-  // step 21: three questions, three answers
-  S[21] = function () {
+  // step 23: three questions, three answers
+  S[23] = function () {
     var s = '', Q = [['One short exercise?', 'To try it one time', 2, '@short', 3], ['The same tools each day?', 'Your daily work', 5, '@same', 5], ['A full team?', 'All need the same tools', 6, '@team', 6]], X2 = 580, W2 = 604, y = function (i) { return 104 + i * 182; };
     Q.forEach(function (q, i) { s += k.gap(96, y(i), 430, 160, { on: 0, off: q[2] + q[3] }) + t.txt(311, y(i) + 90, 'Question ' + (i + 1), { on: 0, off: q[2] + q[3] }, { a: 'middle', c: 'k', s: 'font-size:26px;font-weight:600' });
       s += k.card(96, y(i), 430, 160, '<g class="own"><circle cx="138" cy="' + (y(i) + 66) + '" r="24" fill="' + k.twoTone(NAVY) + '"/><text x="138" y="' + (y(i) + 76) + '" text-anchor="middle" style="font-size:28px;font-weight:700;fill:#fff">' + (i + 1) + '</text></g>' + text(178, y(i) + 76, q[0], { s: 'font-size:27px;font-weight:650' }) + text(178, y(i) + 114, q[1], { c: 'k' }), { on: q[2], now: [q[2] + q[3]], wait: q[3] });
@@ -16,12 +16,12 @@
     return { s: s, dy: 6 };
   };
 
-  S[22] = function () {
-    return { s: k.dos([['Check directly after installation', 'You know which step failed', 2, '@directly', '@failed'], ['Open a new window after a setup', 'An open window has its old list', 3, '@new', '@old'], ['Read the version', 'An old tool can answer', 4, '@read', '@old']], [['Install a lost tool again', 'Look for its file: it is often there', 5, '@install', '@look'], ['Put all packages on one shelf', 'Their versions do not agree', 6, '@packages', '@versions'], ['Run a command you do not understand', 'It has all your rights', 7, '@run', '@rights']]), dy: 10 };
+  S[24] = function () {
+    return { s: k.dos([['Check directly after installation', 'You know which step failed', 2, '@directly', '@failed'], ['Open a new window after a setup', 'An open window has its old list', 3, '@new', '@old'], ['Read the version', 'An old tool can answer', 4, '@read', '@old']], [['Install a lost tool again', 'Look for its file: it is often there', 5, '@install', '@look'], ['Put all packages on one shelf', 'Their versions do not agree', 6, '@packages', '@versions'], ['Run a command you do not understand', 'It can delete all your files', 7, '@run', '@delete']]), dy: 10 };
   };
 
-  // step 23: the morning again: the new window, the checks, the missing row, GitHub; then the board and two things to do
-  S[23] = function () {
+  // step 25: the morning again: the new window, the checks, the missing row, GitHub; then the board and two things to do
+  S[25] = function () {
     var s = '', OFF = 6, T = k.tt(96, 108, 560, 200, 'Terminal', { on: 0, off: OFF }, 78, 40), N = k.tt(96, 330, 560, 148, 'A new window', { on: 2, off: OFF, now: ['2@window'], wait: '@new' }, 76, 38), X = 690, W = 494, y = function (i) { return 200 + i * 62; }, i;
     s += T.s + T.cmd(0, '$ bash setup.sh', { on: 0, off: OFF, now: ['2@script'] }) + T.out(1, 'done', { on: 2, off: OFF, now: ['2@done'], wait: '@done' }) + N.s + N.cmd(0, '$ gh --version', { on: 3, off: OFF, now: ['3@asks'], wait: '@asks' }) + N.out(1, 'gh version 2.105.0 (2026-11-17)', { on: 3, off: OFF, now: [], wait: '@version' }) + N.idle(0, { on: 2, off: '3@asks', wait: '@new' });
     s += k.card(96, 330, 560, 148, '', { on: 1, off: '2@new', now: ['1@morning'], wait: '@first' }) + t.who('Mia', 172, 440, 1.05, { on: 1, off: '2@new', now: [], wait: '@first' }, {}, 0) + t.txt(256, 396, 'Mia', { on: 1, off: '2@new', wait: '@first' }, { s: 'font-size:30px;font-weight:700' }) + t.txt(256, 434, 'Her first morning', { on: 1, off: '2@new', wait: '@first' }, { c: 'k' });

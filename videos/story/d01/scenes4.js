@@ -1,11 +1,11 @@
-/* Steps 15 to 23: the list of ten deployments and its five numbers, a number is not a target, what to change first, when you need it, the rules, the two ways again. */
+/* Steps 17 to 25: the list of ten deployments and its five numbers, a number is not a target, what to change first, when you need it, the rules, the two ways again. */
 (function () {
   var k = KIT, S = k.S, t = k.work, D = k.D1, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, E = 'cubic-bezier(.45,0,.2,1)', BLUE = '#2F6FD8', PX = 688, PW = 496, HRS = [2, 3, 4, 5, 5, 6, 18, 6, 1.08, 2];
   var MID = function (s) { return { a: 'middle', s: s || D.S22 }; }, dots = function (x, y, n, bad, o, c) { var s = '', i; for (i = 0; i < n; i++) s += '<circle cx="' + (x + i * 46) + '" cy="' + y + '" r="17" fill="' + (bad.indexOf(i) > -1 ? (c || D.BAD) : '#9CCBB0') + '"/>'; return part('<g class="own">' + s + '</g>', KP(o)); };
   var colRing = function (i, w, o) { return k.ring(D.LX + D.CX[i] - 10, D.LY + 4, w, 440, 9, o); };
 
-  // step 15: the list, its three facts, and ten deployments in five days
-  S[15] = function () {
+  // step 17: the list, its three facts, and ten deployments in five days
+  S[17] = function () {
     var s = '', DAY = [['Mon', 2], ['Tue', 2], ['Wed', 2], ['Thu', 3], ['Fri', 1]];
     s += t.who('Olivia', 640, 420, 3.1, { on: 1, off: 2, wait: 0, now: ['1@olivia'] }, {}, 0) + D.pill(640, 476, 'She counts', D.WORK, { on: 1, off: 2, wait: '@counts', now: ['1@counts'] }, { mid: 1, z: 30 });
     s += D.list({ on: 2, wait: '@list', now: ['2@list'] }, { row: function (i) { return { on: 2, wait: L(2, '@line', 0) + i * 130, now: i === 9 ? ['4@price'] : [] }; } });
@@ -18,8 +18,8 @@
     return { s: s };
   };
 
-  // step 16: ten times come out of the list and stand in their order; the middle is 4.5 hours
-  S[16] = function () {
+  // step 18: ten times come out of the list and stand in their order; the middle is 4.5 hours
+  S[18] = function () {
     var s = '', XA = 716, XB = 800, ord = [8, 0, 9, 1, 2, 3, 4, 5, 7, 6], o0 = { on: 0, now: [] }, X = 930, W = 254;
     s += D.list(o0, { row: function (i) { return { on: 0, now: i === 9 ? ['1@sent', '2@price'] : i === 6 ? ['5@night'] : [] }; } });
     s += k.duoI('d1watch', PX, 104, PW, 'Lead time', 'From sent until live', { on: 1, off: 2, wait: '@lead', now: ['1@lead'] }, { c: 'k' }, { on: 1, off: 2, wait: '@sent' }) + colRing(1, 300, { on: 1, off: 2, wait: '@sent' });
@@ -34,8 +34,8 @@
     return { s: s, go: D.each(6, function (n, mv) { HRS.forEach(function (h, i) { D.path('t16' + i, n, mv, [XA, D.ry(i)], 1, [[3, '@sorts', [XB, D.ry(ord.indexOf(i))], 1, 1100]]); }); }) };
   };
 
-  // step 17: two of ten failed; 25 and 95 minutes
-  S[17] = function () {
+  // step 19: two of ten failed; 25 and 95 minutes
+  S[19] = function () {
     var s = '', o0 = { on: 0, now: [] }, U = 3.4, BX = PX + 24;
     s += D.list(o0, { bad: 1, row: function (i) { return { on: 0, now: i === 3 ? ['2@failed', '4@two'] : i === 7 ? ['3@failed', '4@two'] : [] }; } });
     s += k.duoI('metric', PX, 104, PW, 'Olivia also counts', 'changes that hurt the customers', { on: 1, off: 2, wait: '@counts', now: ['1@hurt'] }, { c: 'k' }, { on: 1, off: 2, wait: '@hurt' });
@@ -48,8 +48,8 @@
     return { s: s };
   };
 
-  // step 18: number nine repairs number eight; then the five numbers in their two groups
-  S[18] = function () {
+  // step 20: number nine repairs number eight; then the five numbers in their two groups
+  S[20] = function () {
     var s = '', o0 = { on: 0, off: 3, now: [] }, G = [[0, 1, 3], [2, 4]], X, w = 196, g = 14, xg = [96, 756], WG = [642, 428], Y = 300;
     s += D.list(o0, { row: function (i) { return { on: 0, off: 3, now: i === 8 ? ['1@nine', '2@one'] : i === 7 ? ['1@eight'] : [] }; } });
     s += t.ar('M632,' + D.ry(8) + ' C668,' + D.ry(8) + ' 668,' + D.ry(7) + ' 646,' + D.ry(7), [634, D.ry(7)], { on: 1, off: 3, wait: '@repairs', now: [] }, BLUE, { a: 180, w: 4, k: 1.400 });
@@ -57,15 +57,15 @@
     s += dots(PX + 20, 126, 10, [8], { on: 2, off: 3, wait: '@one', now: [] }, D.WORK) + D.pill(PX, 166, 'Rework rate', BLUE, { on: 2, off: 3, wait: '@rework', now: ['2@rework'] }, { z: 27 }) + part(D.big(PX, 288, '10%', 60, '#1F4FA8') + text(PX + 144, 286, '1 of 10', { c: 'k', s: 'font-size:26px' }), KP({ on: 2, off: 3, wait: '@ten#2', now: [] }));
     s += D.cards(o0, [0, 1, 2, 3].map(function () { return { on: 0, off: 3, now: [] }; }).concat([{ on: 2, off: 3, wait: '@percent', now: ['2@percent'] }]));
     // the two groups
-    s += D.pill(640, 104, 'The DORA numbers', '#1F4FA8', { on: 3, wait: '@dora', now: ['3@dora'] }, { mid: 1, z: 40 }) + t.txt(640, 216, 'A research program about teams and their software', { on: 4, wait: '@research' }, MID('font-size:25px;font-weight:600'));
-    G.forEach(function (q, j) { var c = j ? D.GOOD : D.WORK, n = j ? 6 : 5; s += part('<rect class="hl" x="' + (xg[j] - 7) + '" y="' + (Y - 57) + '" width="' + (WG[j] + 14) + '" height="254" rx="23"/><rect class="own" x="' + xg[j] + '" y="' + (Y - 50) + '" width="' + WG[j] + '" height="240" rx="17" fill="' + (j ? '#EAF5EE' : '#EAF1FC') + '" stroke="' + c + '" stroke-width="2.400"/>' + '<text class="own" x="' + (xg[j] + 20) + '" y="' + (Y - 11) + '" style="font-size:27px;font-weight:700;fill:' + (j ? '#2F7D55' : '#1F4FA8') + '">' + (j ? 'Safe: how often changes hurt' : 'Fast: how fast changes flow') + '</text>', KP({ on: n, wait: j ? '@two' : '@three', now: [n + (j ? '@hurt' : '@fast')] }));
-      q.forEach(function (i, m) { var W1 = (WG[j] - 32 - (q.length - 1) * g) / q.length; s += D.num(xg[j] + 16 + m * (W1 + g), Y + 16, W1, 148, i, { on: 3, wait: L(3, '@five', 0) + (j * 3 + m) * 140, now: [n + ['@frequency', '@lead', '@fail', '@recovery', '@rework'][i]] }, 0, { z: 36 }); }); });
-    s += k.duoI('metric', 296, 536, 688, 'The research', 'Good teams are good at both: speed and safety', { on: 7, wait: '@research', now: ['7@both'] }, { s: D.GRN }, { on: 7, wait: '@speed' });
+    s += D.pill(640, 104, 'The DORA numbers', '#1F4FA8', { on: 3, wait: '@dora', now: ['3@dora'] }, { mid: 1, z: 40 }) + t.txt(640, 216, 'DevOps Research and Assessment', { on: 3, wait: '@research' }, MID('font-size:25px;font-weight:600'));
+    G.forEach(function (q, j) { var c = j ? D.GOOD : D.WORK, n = j ? 7 : 5; s += part('<rect class="hl" x="' + (xg[j] - 7) + '" y="' + (Y - 57) + '" width="' + (WG[j] + 14) + '" height="254" rx="23"/><rect class="own" x="' + xg[j] + '" y="' + (Y - 50) + '" width="' + WG[j] + '" height="240" rx="17" fill="' + (j ? '#EAF5EE' : '#EAF1FC') + '" stroke="' + c + '" stroke-width="2.400"/>' + '<text class="own" x="' + (xg[j] + 20) + '" y="' + (Y - 11) + '" style="font-size:27px;font-weight:700;fill:' + (j ? '#2F7D55' : '#1F4FA8') + '">' + (j ? 'Safe: how often changes hurt' : 'Fast: how fast changes flow') + '</text>', KP({ on: n, wait: j ? '@two' : '@three', now: [n + (j ? '@hurt' : '@fast')] }));
+      q.forEach(function (i, m) { var W1 = (WG[j] - 32 - (q.length - 1) * g) / q.length; s += D.num(xg[j] + 16 + m * (W1 + g), Y + 16, W1, 148, i, { on: 3, wait: L(3, '@five', 0) + (j * 3 + m) * 140, now: [n + ['@frequency', '@lead', '@fail', '@recovery', '@rework'][i]].concat(i === 3 ? ['6@recovery'] : []) }, 0, { z: 36 }); }); });
+    s += k.duoI('metric', 296, 516, 688, 'The research', 'About teams and their software', { on: 4, off: 8, wait: '@research', now: ['4@research'] }, { c: 'k' }) + k.duoI('metric', 96, 516, 536, 'The research', 'Good teams are good at both', { on: 8, wait: 0, now: ['8@both'] }, { s: D.GRN }, { on: 8, wait: '@good' }) + k.duoI('package', 648, 516, 536, 'The reason: a small change', 'Fast to bring, its error is easy to find', { on: 9, wait: '@reason', now: ['9@small'] }, { s: D.GRN }, { on: 9, wait: '@fast' });
     return { s: s };
   };
 
-  // step 19: read them together; a number that became the target; compare with yourself
-  S[19] = function () {
+  // step 21: read them together; a number that became the target; compare with yourself
+  S[21] = function () {
     var s = '', Y = 104, w = 206, g = 14.500, X = function (i) { return 96 + i * (w + g); }, row = function (y, i, o) { var r = D.LIST[i]; return D.card(96, y, 560, 62, text(130, y + 39, String(i + 1), { s: 'font-size:24px;font-weight:700' }) + text(180, y + 39, r[0], { s: 'font-size:22px' }) + text(340, y + 39, r[1], { s: 'font-size:22px' }) + k.xmark(516, y + 31) + text(540, y + 39, 'failed', { s: 'font-size:22px;' + D.RED }), o, 1); };
     D.FIVE.forEach(function (c, i) { if (i) s += D.num(X(i), Y, w, 110, i, { on: 0, off: 6, now: i === 2 ? ['1@fails'] : i === 1 ? ['1@fast'] : [] }, i === 2 ? 'bad' : 0); });
     s += D.num(X(0), Y, w, 110, 0, { on: 0, off: '3@five', now: ['1@fast'] }) + D.num(X(0), Y, w, 110, 0, { on: 3, off: 6, wait: '@five', now: ['3@five', '4@number', '5@target'] }, 0, { t: '5 a day' });
@@ -83,8 +83,8 @@
     return { s: s };
   };
 
-  // step 20: the line of the board again; the longest wait goes first, then the test by hand
-  S[20] = function () {
+  // step 22: the line of the board again; the longest wait goes first, then the test by hand
+  S[22] = function () {
     var s = '', x = 96, y = 218, H = 110, bl = [['Write', '1 h', 120], ['Review', '30 min', 112], ['Test by hand', '30 min', 160]], bx = x, X = [], N7 = '4@saturday';
     bl.forEach(function (q) { X.push(bx); bx += q[2] + 5; }); var qx = bx + 6, dw = 130, dx = 1184 - dw, NX = bx;
     s += t.who('Olivia', 134, 152, .76, { on: 2, wait: '@olivia', now: ['2@olivia'] }, {}, 0) + t.txt(180, 132, 'The way of the price fix', { on: 2, wait: '@went' }, { s: 'font-size:26px;font-weight:650' });
@@ -105,18 +105,18 @@
       D.path('e20', n, mv, [0, 0], 1, [[2, L(2, n === 2 ? '@searched' : 0, 0) + 300, [X[1] - X[0], 0], 1, 500], [2, L(2, n === 2 ? '@longest' : 0, 0) - 60, [X[2] - X[0], 0], 0, 200]]); }) };
   };
 
-  // step 21: three questions, each with its answer
-  S[21] = function () {
+  // step 23: three questions, each with its answer
+  S[23] = function () {
     var s = '', Q = [['person', 'One person, one small app?', 'Nobody waits for it', 2, '@alone', 3, 'A test and one script', '@test', D.WORK, 'source'], ['person', 'More people, or customers?', 'They need it each day', 4, '@people', 5, 'One team, one pipeline', '@one', D.GOOD, 'pipeline'], ['pipeline', 'Many teams?', 'Each makes the same pipeline', 6, '@teams', 7, 'A platform: shared tools', '@shared', '#7A5FB4', 'd1build']];
     Q.forEach(function (q, i) { var y = 112 + i * 180; s += part('<rect class="own" x="96" y="' + y + '" width="1088" height="152" rx="16" fill="#F6F9FE" stroke="#C9D4E6" stroke-width="1.800"/>' + D.big(128, y + 88, String(i + 1), 42, '#9AA8C2'), KP({ on: 1, wait: L(1, '@three', 0) + i * 200, now: [] })) + k.duoI(q[0], 176, y + 29, 472, q[1], q[2], { on: q[3], wait: q[4], now: [q[3] + q[4]] }, { c: 'k' });
       s += t.ar('M664,' + (y + 76) + ' H706', [722, y + 76], { on: q[5], wait: q[7], now: [] }, D.GREY, { w: 4, k: 1.500 }) + D.pill(738, y + 49, q[6], q[8], { on: q[5], wait: q[7], now: [q[5] + q[7]] }, { z: 28, icon: q[9] }); });
     return { s: s };
   };
 
-  S[22] = function () { return { s: k.dos([['Bring small changes', 'A bad one is easy to find', 1, '@small', '@easy'], ['Give fixed steps to a machine', 'A person forgets one on a bad day', 2, '@machine', '@person'], ['Look at production each time', 'A test does not know everything', 3, '@look', '@test']], [['Only hire a DevOps engineer', 'The wall stays', 4, '@hire', '@wall'], ['Start with a tool', 'The queue stays', 5, '@start', '@queue'], ['Make a number the target', 'People work for the number', 6, '@make', '@people']]) }; };
+  S[24] = function () { return { s: k.dos([['Bring small changes', 'A bad one is easy to find', 1, '@small', '@easy'], ['Give fixed steps to a machine', 'A person forgets one on a bad day', 2, '@machine', '@person'], ['Look at production each time', 'A test does not know everything', 3, '@look', '@test']], [['Only hire a DevOps engineer', 'The wall stays', 4, '@hire', '@wall'], ['Start with a tool', 'The queue stays', 5, '@start', '@queue'], ['Make a number the target', 'People work for the number', 6, '@make', '@people']]) }; };
 
-  // step 23: the two ways to look at, one under the other, and three lines for the viewer
-  S[23] = function () {
+  // step 25: the two ways to look at, one under the other, and three lines for the viewer
+  S[25] = function () {
     var s = '', x = 96, c = { on: 1, wait: 0, now: [] };
     s += D.card(96, 98, 1088, 178, text(120, 138, 'The old way', { s: 'font-size:26px;font-weight:700' }), { on: 1, wait: '@look', now: ['2@old'] }) + t.txt(1160, 138, '19 days', { on: 2, wait: '@nineteen' }, { a: 'end', s: 'font-size:28px;' + D.RED });
     s += ['Write', 'Review', 'Test'].map(function (q, i) { return D.block(120 + i * 84, 158, 80, 58, D.WORK, q, '', { on: 1, wait: '@fix', now: ['2@three'] }); }).join('') + D.grow('q23', 374, 158, 672, 58, D.WAIT, { on: 2, wait: '@waited' }) + part('<text class="own" x="710" y="195" text-anchor="middle" style="font-size:24px;font-weight:650;fill:#fff">Waits for the monthly release</text>', KP({ on: 2, wait: '@monthly', now: [] })) + D.block(1050, 158, 110, 58, D.WORK, 'Deploy', '', { on: 2, wait: '@waited', now: [] }) + t.txt(120, 252, 'Monday 5, 9:00', { on: 1, wait: '@fix' }, { s: D.S22 }) + t.txt(1160, 252, 'Saturday 24, 11:00', { on: 2, wait: '@nineteen' }, { a: 'end', s: D.S22 });

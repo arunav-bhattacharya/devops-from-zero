@@ -106,9 +106,9 @@ STEPS = [
         tests=rows()),
 
     step("The full way in one picture", "post", "tests", [
-        beat("Make: Olivia writes the code, and the machine builds and tests it.", None,
+        beat("Make: Olivia writes the code as text, and the machine makes a program and tests it.", None,
              ["olivia", "tests"], [("olivia", "req"), ("tests", "msg", 1100)], [("olivia", "code", "sand"), ("tests", "build and test", "sand")]),
-        beat("Deliver: the pipeline packs the shop, releases it and deploys it.", None,
+        beat("Deliver: the pipeline packs the shop. Olivia says yes, and the pipeline deploys it.", None,
              ["post"], [("prod", "req")], [("post", "pack and deploy", "violet")]),
         beat("Run: the customers use the shop, and the team looks at its numbers.", None,
              ["prod"], [("crowd", "req", 0, "back"), ("prod", "back", 1200, "back")], [("prod", "run and observe", "mint")]),

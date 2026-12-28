@@ -11,15 +11,16 @@
     [['The bank refuses the login', 2, '@refuses'], ['Stop all payments', 2, '@stops'], ['Write one warning', 4, '@wrote']].forEach(function (q, j) { var x = X + j * 370; s += k.card(x, 200, 348, 74, text(x + 62, 245, q[0], { s: 'font-size:22px;font-weight:650' }), { on: q[1], now: [q[1] + q[2]], wait: q[2] }) + k.num(x + 34, 237, j + 1, { on: q[1], wait: q[2] }); });
     s += k.card(X, 200, W, 74, text(X + 28, 246, 'The developer made a rule', B), { on: 1, off: 2, now: [], wait: '@developer' });
     // no question again and again
-    s += k.duoI('bookshop', X, 318, 316, 'Payment service', 'Stops asking', { on: 2, now: ['3@it'], wait: '@service' }, {}, { on: 3, wait: '@does' }) + k.duoI('d4bank', X + 772, 318, 316, 'The bank', 'Refuses the key', { on: 2, now: [], wait: '@bank' }, {}, { on: 2, wait: '@refuses' });
-    s += t.ar('M' + (X + 326) + ',330 H' + (X + 748), [X + 760, 330], { on: 2, wait: '@login' }, NAVY, { w: 3.2, k: 1.2 }) + t.txt(X + 543, 316, 'One question, with the old key', { on: 2, wait: '@login' }, { a: 'middle', s: 'font-size:22px;font-weight:600' });
-    [0, 1, 2].forEach(function (j) { var y = 356 + j * 26; s += t.ar('M' + (X + 326) + ',' + y + ' H' + (X + 748), [X + 760, y], { on: 3, wait: L(3, '@again', 0) + j * 170 }, '#A9B5CD', { w: 2.600, dash: 1 }) + part('<circle class="own" cx="' + (X + 543) + '" cy="' + y + '" r="15" fill="#fff"/><circle class="own" cx="' + (X + 543) + '" cy="' + y + '" r="11" fill="#8794AE"/><path class="own" d="M' + (X + 539) + ',' + (y - 4) + ' l8,8 m0,-8 l-8,8" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/>', KP({ on: 3, now: [], wait: L(3, '@again', 0) + 200 + j * 170 })); });
+    s += k.duoI('bookshop', X, 318, 316, 'Payment service', 'Stops asking', { on: 2, off: 6, now: ['3@it'], wait: '@service' }, {}, { on: 3, off: 6, wait: '@does' }) + k.duoI('d4bank', X + 772, 318, 316, 'The bank', 'Refuses the key', { on: 2, off: 6, now: [], wait: '@bank' }, {}, { on: 2, off: 6, wait: '@refuses' });
+    s += t.ar('M' + (X + 326) + ',330 H' + (X + 748), [X + 760, 330], { on: 2, off: 6, wait: '@login' }, NAVY, { w: 3.2, k: 1.2 }) + t.txt(X + 543, 316, 'One question, with the old key', { on: 2, off: 6, wait: '@login' }, { a: 'middle', s: 'font-size:22px;font-weight:600' });
+    [0, 1, 2].forEach(function (j) { var y = 356 + j * 26; s += t.ar('M' + (X + 326) + ',' + y + ' H' + (X + 748), [X + 760, y], { on: 3, off: 6, wait: L(3, '@again', 0) + j * 170 }, '#A9B5CD', { w: 2.600, dash: 1 }) + part('<circle class="own" cx="' + (X + 543) + '" cy="' + y + '" r="15" fill="#fff"/><circle class="own" cx="' + (X + 543) + '" cy="' + y + '" r="11" fill="#8794AE"/><path class="own" d="M' + (X + 539) + ',' + (y - 4) + ' l8,8 m0,-8 l-8,8" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/>', KP({ on: 3, off: 6, now: [], wait: L(3, '@again', 0) + 200 + j * 170 })); });
     // two hours of lines
     s += k.card(X, 448, W, 180, '<path class="own" d="M' + tx(0) + ',' + TY + ' H' + tx(132) + '" stroke="#CBD5E4" stroke-width="6" stroke-linecap="round"/>' + text(tx(0), 612, '22:00', { a: 'middle', c: 'k', s: 'font-size:22px' }) + text(tx(132), 612, '00:12', { a: 'middle', c: 'k', s: 'font-size:22px' }), { on: 4, now: [], wait: '@wrote' });
     s += part('<circle class="own" cx="' + tx(0) + '" cy="' + TY + '" r="15" fill="#fff"/><circle class="own" cx="' + tx(0) + '" cy="' + TY + '" r="12" fill="' + AMB + '"/>' , KP({ on: 4, now: [], wait: '@wrote' })) + t.txt(X + 28, 496, 'One warning', { on: 4, wait: '@warning' }, { s: 'font-weight:650;fill:#8A5A10' });
     for (i = 1; i < 42; i++) s += part('<circle class="own" cx="' + tx(i * 3.1 + 2) + '" cy="' + TY + '" r="8" fill="#9AA7BC"/>', KP({ on: 5, now: [], wait: L(5, '@normal', 0) + i * 45 }));
     s += t.txt(X + 340, 496, 'order=... not started', { on: 5, wait: '@orders' }, { c: 'k' }) + t.txt(X + 620, 496, 'health check ok', { on: 5, wait: '@health' }, { c: 'k' }) + t.txt(X + W - 28, 496, 'No red point', { on: 5, wait: '@ok' }, { a: 'end', s: 'font-weight:650' });
-    s += t.txt(tx(0) + 60, 612, 'The reason was here all the time', { on: 6, wait: '@reason' }, B) + t.txt(tx(132) - 60, 612, 'But nobody asked', { on: 6, wait: '@nobody' }, { a: 'end', s: RED });
+    s += t.txt(tx(0) + 60, 612, 'The reason was here all the time', { on: 7, wait: '@reason' }, B) + t.txt(tx(132) - 60, 612, 'But nobody asked', { on: 7, wait: '@nobody' }, { a: 'end', s: RED });
+    s += k.duoI('d4event', X, 314, 532, 'The health check asks', 'Do you still run? Yes, so: OK', { on: 6, now: ['6@asks'], wait: '@health' }, { c: 'k' }, { on: 6, wait: '@run' }) + k.duoI('d4card', X + 556, 314, 532, 'It does not ask', 'Can the customers pay?', { on: 6, now: ['6@pay'], wait: '@not' }, { s: 'font-weight:650;fill:#8E3A26' }, { on: 6, wait: '@customers' });
     return { s: s, dy: 6 };
   };
 
@@ -86,13 +87,14 @@
   S[22] = function () {
     var s = k.dos([
       ['Start with a thing that you know', 'An order number: a short answer', 2, '@start', '@answer'],
-      ['Put the pattern in single quotes', 'The line | has its own meaning', 3, '@put', '@meaning'],
-      ['Read the lines around a result', 'One line does not show what came first', 4, '@read', '@one']], [
-      ['Search only for the word error', 'The reason can be a warning', 5, '@search', '@reason'],
-      ['Believe an empty answer at once', 'The pattern can be wrong', 6, '@believe', '@pattern'],
-      ['Print a large log with cat', 'Nobody reads lines that fly past', 7, '@print', '@nobody']], { H: 122 });
-    s += k.duo(652, 120, 532, 'With each log', 'Three things to do, and what to avoid', { on: 1, off: 5, wait: '@rules' }, C.BLUE[1]);
-    s += part('<rect class="hl hbad" x="90" y="558" width="1100" height="78" rx="17"/><rect class="sheet" x="96" y="564" width="1088" height="66" rx="12"/>' + k.xmark(132, 597) + text(160, 605, 'Never write a password or a card number into a log', B), KP({ on: 8, now: ['8@password'], wait: '@never' })) + t.txt(1158, 605, 'Many people can read it', { on: 8, wait: '@many' }, { a: 'end', c: 'k' });
+      ['Put the pattern in single quotes', 'The shell uses the line | for itself', 3, '@put', '@uses'],
+      ['Read the lines around a result', 'One line does not show what came first', 5, '@read', '@one']], [
+      ['Search only for the word error', 'The reason can be a warning', 6, '@search', '@reason'],
+      ['Believe an empty answer at once', 'The pattern can be wrong', 7, '@believe', '@pattern'],
+      ['Print a large log with cat', 'Nobody reads lines that fly past', 8, '@print', '@nobody']], { H: 122 });
+    s += k.duo(652, 120, 532, 'With each log', 'Three things to do, and what to avoid', { on: 1, off: 6, wait: '@rules' }, C.BLUE[1]);
+    s += k.duo(652, 240, 532, 'The line | with no quotes', 'Gives the output to another tool', { on: 4, off: 6, now: ['4@output'], wait: '@means' }, '#C07F6E', {}, { on: 4, off: 6, wait: '@give' }) + k.duo(652, 360, 532, 'The line | in quotes', 'It is a part of the pattern', { on: 4, off: 6, now: ['4@quotes'], wait: '@quotes' }, '#7FA484', {}, { on: 4, off: 6, wait: '@part' });
+    s += part('<rect class="hl hbad" x="90" y="558" width="1100" height="78" rx="17"/><rect class="sheet" x="96" y="564" width="1088" height="66" rx="12"/>' + k.xmark(132, 597) + text(160, 605, 'Never write a password or a card number into a log', B), KP({ on: 9, now: ['9@password'], wait: '@never' })) + t.txt(1158, 605, 'Many people can read it', { on: 9, wait: '@many' }, { a: 'end', c: 'k' });
     return { s: s, dy: 6 };
   };
 

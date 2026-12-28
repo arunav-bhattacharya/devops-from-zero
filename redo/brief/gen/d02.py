@@ -30,7 +30,7 @@ HOME, LAPTOP, HELLO = {"dir": "~", "branch": ""}, {"dir": "laptop", "branch": ""
 
 S0 = """Do not install a lost tool again. First ask three questions: is the file there, does it start, and does the shell find it?
 
-On an Apple Silicon Mac, Homebrew puts its tools into `/opt/homebrew/bin`. So look there:
+On an Apple Silicon Mac, Homebrew puts its tools into `/opt/homebrew/bin`. So look there. The example is `gh`, the tool that talks to GitHub. GitHub is a website that keeps the code of a team in one place.
 
 ```text
 $ gh --version
@@ -83,7 +83,10 @@ $ which -a git
 
 After the "Next steps", the order is the other way, and `git --version` says 2.56.0 and not 2.54.0. The folder of Homebrew can then stand on the list two times, at the start and at the end. This is no fault, because the first place wins.
 
-The line for the open window has two parts. `brew shellenv zsh` only prints text, and `eval` runs this text in your shell:
+The line for the open window has two parts. Read it from the inside to the outside:
+
+1. The shell runs the command between `$(` and `)` first. `brew shellenv zsh` only prints some lines of text, and this text takes the place of the brackets.
+2. `eval` runs this text in your shell, as if you typed it. So the list of this window changes.
 
 ```text
 $ eval "$(/opt/homebrew/bin/brew shellenv zsh)"
@@ -106,7 +109,7 @@ echo 'eval "$(/opt/homebrew/bin/brew shellenv zsh)"' >> ~/.zprofile
 eval "$(/opt/homebrew/bin/brew shellenv zsh)"
 ```
 
-3. Install six tools and two apps. The helpers `jq` and `uv` are for later lessons:
+3. Install six tools and two apps. The table below says what each one does:
 
 ```bash
 brew install git gh kind python@3.14 jq uv
@@ -115,6 +118,19 @@ brew install --cask docker-desktop visual-studio-code
 
 4. Open Docker Desktop one time, and accept its terms.
 5. Open a new terminal window. Run the check of the box below there.
+
+| Tool | What it does |
+|---|---|
+| `git` | It keeps the history of your code |
+| `gh` | It talks to GitHub |
+| `python3.14` | It runs programs in the language Python |
+| `docker` | It runs containers. The next part explains them |
+| `kind` | It lets your laptop act like a group of servers |
+| `jq`, `uv` | They are helpers for later lessons |
+
+A server is a computer that is always on, and that answers other computers. When you open the page of a shop, your phone asks a server, and the server sends the page. The lesson [The shell and the file system](#d03) shows one.
+
+Homebrew keeps each tool in a folder of its own. In `/opt/homebrew/bin` there are only links. A link is a small file that points to another file: you start the link, and the real tool starts. The last part of this page shows such a link.
 
 The name `python@3.14` has a version, because the project uses Python 3.14. This package gives you the command `python3.14`. The command `python3` can be a different Python: on the test Mac, `/usr/bin/python3` from Apple says 3.9.6.
 
@@ -150,7 +166,19 @@ On Linux, the folder of Homebrew is `/home/linuxbrew/.linuxbrew/bin`. Each `brew
 
 We did not test these steps for Linux and Windows. They come from the documentation of Homebrew, Docker and Microsoft."""
 
-S3 = """`docker --version` asks only the command. `docker version` with no dashes also asks the engine, and `docker run` gives the engine some work.
+S3 = """A container is a program with all that it needs, and it runs apart from the other programs. Docker makes, starts and removes containers.
+
+This is the difference for a database. A database is a program that keeps data, such as orders, and finds each one again at once:
+
+| Question | Installed on the Mac | In a container |
+|---|---|---|
+| Where are its files? | In many folders, between other files | In its own box |
+| Can two versions run? | They can disturb each other | Yes, each one in its own box |
+| What stays after you remove it? | Often settings and data | Nothing of the box. Docker keeps the packed file for the next start |
+
+**Why there is an engine.** A program does not open a file alone. It asks the system of the computer. On your Mac this system is macOS, and on most servers it is Linux. A container is mostly made for Linux. So on a Mac, Docker starts a small Linux computer in the background. The engine runs there, and it starts the containers.
+
+`docker --version` asks only the command. `docker version` with no dashes also asks the engine, and `docker run` gives the engine some work.
 
 With the engine off, the three behave in different ways:
 
@@ -196,6 +224,15 @@ S4 = """Five files are a complete project. The course uses this small app again 
 ```
 
 The line `@app.get("/")` says: when somebody opens the address `/`, run the function below it. The three other addresses are for machines: `/healthz` and `/readyz` say that the app is well, and `/metrics` has numbers for a monitoring system.
+
+When the app starts, it prints `http://127.0.0.1:8000`. This address has two parts:
+
+| Part | What it means |
+|---|---|
+| `127.0.0.1` | This same computer. `localhost` is the name for the same thing |
+| `8000` | The port: the number of the door at which this program waits |
+
+A computer needs these numbers because many programs wait on it at the same time. If a second program wants the same door, it gets an error. The lesson [Names, addresses and ports](#d10) builds this up.
 
 The app counts its visits in memory, so the count starts again after each start. Later, Redis keeps it.
 
@@ -250,7 +287,7 @@ The line of the film has four parts:
 |---|---|
 | `gh repo create hello-devops` | Makes a new, empty repository in your account |
 | `--public` | All people can read it. With `--private`, only you can |
-| `--source=.` | Takes the repository in this folder, and saves the new address as the remote `origin` |
+| `--source=.` | The dot means this folder. It takes the repository there, and saves the new address as the remote `origin` |
 | `--push` | Sends your commits |
 
 The command needs a commit. If you did not make one, it has nothing to push, and it stops.
@@ -367,20 +404,20 @@ SECTIONS = [
               {"title": "Install WSL", "url": WSL, "kind": "docs"},
               {"title": "Docker Desktop and WSL 2", "url": "https://docs.docker.com/desktop/features/wsl/", "kind": "docs"},
               {"title": "Install Terraform", "url": "https://developer.hashicorp.com/terraform/install", "kind": "docs"}]},
-    {"h": "Docker works too", "steps": [13, 14], "still": "14.96", "body": S3, "try": T3, "no_figure": FILM, "terminal": HOME,
+    {"h": "Docker works too", "steps": [13, 16], "still": "15.96", "body": S3, "try": T3, "no_figure": FILM, "terminal": HOME,
      "q": "Why is the version not enough for Docker?",
      "next": "All tools work. What do you make with them first?",
      "refs": [{"title": "Install Docker Desktop on a Mac", "url": MACD, "kind": "docs"}]},
-    {"h": "Your first project", "steps": [15, 18], "still": "18.96", "body": S4, "try": T4, "no_figure": FILM, "terminal": HELLO,
+    {"h": "Your first project", "steps": [17, 20], "still": "20.96", "body": S4, "try": T4, "no_figure": FILM, "terminal": HELLO,
      "q": "All tools work. What do you make with them first?",
      "next": "The project is only on one laptop. How does it get to GitHub?",
      "refs": [{"title": "Python: virtual environments", "url": VENV, "kind": "docs"}]},
-    {"h": "On GitHub", "steps": [19, 20], "still": "20.96", "body": S5, "try": T5, "no_figure": FILM, "terminal": {"dir": "hello-devops", "branch": "main"},
+    {"h": "On GitHub", "steps": [21, 22], "still": "22.96", "body": S5, "try": T5, "no_figure": FILM, "terminal": {"dir": "hello-devops", "branch": "main"},
      "q": "The project is only on one laptop. How does it get to GitHub?",
      "next": "Does each person need a setup like this?",
      "refs": [{"title": "gh repo create", "url": CREATE, "kind": "docs"},
               {"title": "gh auth login", "url": LOGIN, "kind": "docs"}]},
-    {"h": "Dos and don\u2019ts", "steps": [21, 23], "still": "22.96", "body": S6, "try": T6, "no_figure": "Four cases with one answer each are a table.", "terminal": HOME,
+    {"h": "Dos and don\u2019ts", "steps": [23, 25], "still": "24.96", "body": S6, "try": T6, "no_figure": "Four cases with one answer each are a table.", "terminal": HOME,
      "q": "Does each person need a setup like this?",
      "next": "Your shell now finds each tool. What does it do with the rest of the line, for example with a star? The lesson [The shell and the file system](#d03) shows it.",
      "refs": [{"title": "GitHub Codespaces", "url": SPACE, "kind": "docs"},

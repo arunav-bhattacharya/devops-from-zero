@@ -15,51 +15,54 @@
 ## Where the comparison stops
 
 1. A good clerk asks when an order is strange. The shell on this server, bash, does not ask. The shell zsh asks before rm with a star alone.
-2. Options, paths and hidden files have no partner in the archive. Steps 9 to 15 show them with the real terminal and the tree of folders.
-3. The bookshop, the two folders, the one second and the backup of the night are examples. The terminal lines come from real runs in a container with Debian 13 and bash 5.2 (redo/brief/runs/d03). The question of zsh comes from a run on a Mac with a false rm, which deletes nothing.
+2. Options, paths and hidden files have no partner in the archive. Steps 10 to 16 show them with the real terminal and the tree of folders.
+3. The bookshop, the two folders, the one second, the shop on a laptop (step 5), and the backup at two o’clock with its three photos (step 19) are examples. The terminal lines come from real runs in a container with Debian 13 and bash 5.2 (redo/brief/runs/d03). The question of zsh comes from a run on a Mac with a false rm, which deletes nothing.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One space too much |  | 43 s |
+| 1 | One space too much |  | 51 s |
 | 2 | The line that Jack typed |  | 44 s |
 | 3 | A clerk who does what you write | Archive | 29 s |
 | 4 | One gap on the slip | Archive | 32 s |
-| 5 | What is a terminal? |  | 35 s |
-| 6 | What is a shell? |  | 32 s |
-| 7 | What is a command? |  | 35 s |
-| 8 | What is an argument? |  | 35 s |
-| 9 | What is an option? |  | 37 s |
-| 10 | What is a path? |  | 36 s |
-| 11 | What is the working directory? |  | 30 s |
-| 12 | Two ways to write one address |  | 32 s |
-| 13 | What is a wildcard? |  | 37 s |
-| 14 | The space before the star |  | 37 s |
-| 15 | The file that stayed |  | 33 s |
-| 16 | See the list first |  | 34 s |
-| 17 | What does rm do? |  | 38 s |
-| 18 | The job, done right: look |  | 28 s |
-| 19 | The job, done right: delete |  | 32 s |
-| 20 | A softer way: move it first |  | 30 s |
-| 21 | Do you need the star? |  | 29 s |
-| 22 | Dos and don’ts |  | 40 s |
-| 23 | The same server, and your turn |  | 31 s |
+| 5 | What is a server? |  | 46 s |
+| 6 | What is a terminal? |  | 40 s |
+| 7 | What is a shell? |  | 32 s |
+| 8 | What is a command? |  | 35 s |
+| 9 | What is an argument? |  | 35 s |
+| 10 | What is an option? |  | 37 s |
+| 11 | What is a path? |  | 36 s |
+| 12 | What is the working directory? |  | 30 s |
+| 13 | Two ways to write one address |  | 32 s |
+| 14 | What is a wildcard? |  | 37 s |
+| 15 | The space before the star |  | 37 s |
+| 16 | The file that stayed |  | 38 s |
+| 17 | See the list first |  | 34 s |
+| 18 | What does rm do? |  | 31 s |
+| 19 | What is a backup? |  | 42 s |
+| 20 | The job, done right: look |  | 28 s |
+| 21 | The job, done right: delete |  | 32 s |
+| 22 | A softer way: move it first |  | 30 s |
+| 23 | Do you need the star? |  | 29 s |
+| 24 | Dos and don’ts |  | 40 s |
+| 25 | The same server, and your turn |  | 31 s |
 
-Total: about 13:08.
+Total: about 14:47.
 
 ### 1. One space too much
 
-**Picture:** Jack at his desk, with the black terminal of his laptop beside him. The line rm -rf logs/old * stands there from the start. At 'one space too much', a red mark stands on the space before the star. At 'prints nothing', only an empty prompt comes under the line. Sign 'Expected: Two folders deleted' at 'delete two old', sign 'Wrong: The shop is empty' at 'gone'. The panel is a paper shredder that pulls in a list of names from above. The list has five rows: logs/old, app, config, logs, photos. At 'the app, its settings and all photos', the rows app, config, logs and photos are red. At the title, the list in front of the shredder is short: logs/old-2026-09 and logs/old-2026-10, in green, with a green tick.
+**Picture:** Jack at his desk, with the black terminal of his laptop beside him. The line rm -rf logs/old * stands there from the start. At 'log' the words: log = what a program did. At 'one space too much', a red mark stands on the space before the star. At 'prints nothing', only an empty prompt comes under the line. Sign 'Expected: Two folders deleted' at 'delete two old', sign 'Wrong: The shop is empty' at 'gone'. The panel is a paper shredder that pulls in a list of names from above. The list has five rows: logs/old, app, config, logs, photos. At 'the app, its settings and all photos', the rows app, config, logs and photos are red. At the title, the list in front of the shredder is short: logs/old-2026-09 and logs/old-2026-10, in green, with a green tick.
 
 1. You want to delete two old log folders on the server of your online bookshop.
-2. You type one command with a star. The star stands for all names that fit.
-3. But one space too much stands before the star.
-4. The command asks nothing and prints nothing, so nothing looks wrong.
-5. One second later, the app, its settings and all photos of the books are gone.
-6. The backup is from the night, so the photos of today do not come back.
-7. The shell is the program that reads your line, and it makes a list of names from the star.
-8. In this video, you see how it reads a line, find your way on a server, and delete safely.
+2. A log is a file in which a program writes what it does. The old ones only take space.
+3. You type one command with a star. The star stands for all names that fit.
+4. But one space too much stands before the star.
+5. The command asks nothing and prints nothing, so nothing looks wrong.
+6. One second later, the app, its settings and all photos of the books are gone.
+7. The backup, a second copy of all files, is from the night. So the photos of today are lost.
+8. The shell is the program that reads your line, and it makes a list of names from the star.
+9. In this video, you see how it reads a line, find your way on a server, and delete safely.
 
 ### 2. The line that Jack typed
 
@@ -94,18 +97,32 @@ Total: about 13:08.
 4. The worker shreds them all. A good clerk asks when an order is strange, but this one never asks.
 5. On a server, the clerk is the shell, the slip is your line, and the worker is a program.
 
-### 5. What is a terminal?
+### 5. What is a server?
 
-**Picture:** The server (rack) without a screen. Then the laptop of Jack, and on it an empty dark window opens: the name 'Terminal' stands beside it. A line connects the window with the server. The prompt appears with the folder bookshop. At 'You type a line', the letters ls go from the window to the server, and the text 'app  config  logs  photos' comes back.
+**Picture:** Left: a customer with a phone. Right: the computer on which the shop runs. At “ten” the tag: ten minutes before the mistake, with Jack. At “laptop” the open laptop of Jack with the page of the shop, at “asks” an arrow goes to it, at “answers” a green one goes back. At “closes” the laptop is dark, at “no” a red cross at the customer. At “computer” a rack stands in place of the laptop, with the shop in it, at “day” and “night” the words: always on. At “asks” and “sends” the two arrows. At “server” the name comes, with two cards: it waits, it answers. At “disk”, “files” and “programs” the inside of the rack shows these three. At “stops” the rack is dark, and at “all” three customers have a red cross.
 
-1. Go back ten minutes, before the mistake. Jack wants to work on the server.
-2. This server has no screen. So he opens a window on his laptop: a terminal.
+1. Go back ten minutes, before the mistake. Why does a shop need a server?
+2. Imagine that the shop runs on the laptop of Jack. A customer asks for a page, and gets it.
+3. In the evening, Jack closes his laptop. The shop stops, and no customer gets an answer.
+4. So the shop runs on a computer that nobody closes, by day and by night.
+5. The phone of a customer asks this computer for a page, and the computer sends the page.
+6. Such a computer is a server: it waits for other computers, and it answers them.
+7. Inside, it is a normal computer, with a disk, files and programs. Only its job is different.
+8. And when it stops, the shop is closed for all customers at the same time.
+
+### 6. What is a terminal?
+
+**Picture:** The server (rack) without a screen, in another building. At 'SSH' this name comes on the line between the two. Then the laptop of Jack, and on it an empty dark window opens: the name 'Terminal' stands beside it. A line connects the window with the server. The prompt appears with the folder bookshop. At 'You type a line', the letters ls go from the window to the server, and the text 'app  config  logs  photos' comes back.
+
+1. Jack wants to work on the server. But it stands in another building, and it has no screen.
+2. So he opens a window on his laptop: a terminal.
 3. A terminal is a window for text. You type a line, and you read the answer.
 4. The window is connected to the server, so each line runs there, not on the laptop.
-5. The text before the cursor is the prompt. It says: I am ready for your next line.
-6. But the window does not understand your line. It only sends the text and shows text.
+5. The tool SSH makes this connection between the two computers. You see it in a later video.
+6. The text before the cursor is the prompt. It says: I am ready for your next line.
+7. But the window does not understand your line. It only sends the text and shows text.
 
-### 6. What is a shell?
+### 7. What is a shell?
 
 **Picture:** The same window at the left, the server at the right, now open: in it a box with the terminal sign and the name 'Shell: bash'. The line ls goes to the shell. The shell starts a small program box 'ls'. ls gives the four names back to the window. Then the box ls goes away, and the prompt comes again.
 
@@ -116,7 +133,7 @@ Total: about 13:08.
 5. The shell on this server is bash. On a Mac it is zsh, and the job is the same.
 6. Without a shell, your line is only text, and no program starts.
 
-### 7. What is a command?
+### 8. What is a command?
 
 **Picture:** One line of the terminal, large: 'rm' in a blue box with the name 'command'. Then the terminal: '$ type rm' and its answer 'rm is /usr/bin/rm'. A file sign with the name rm stands on the disk of the server. Then '$ remove logs' and the error 'bash: remove: command not found', with an amber sign: nothing happens.
 
@@ -127,7 +144,7 @@ Total: about 13:08.
 5. What happens with a wrong name? Jack types remove. The shell does not find it, and stops.
 6. So a wrong name costs nothing. The dangerous line is one that the shell understands.
 
-### 8. What is an argument?
+### 9. What is an argument?
 
 **Picture:** The line 'ls logs', large, cut at the space into two pieces: 'ls' (command) and 'logs' (argument). The answer in the terminal: the four names of logs. Then one space comes into the word: 'ls log s'. The line falls into three pieces, and the terminal shows the two errors of ls. The space is marked in red.
 
@@ -138,7 +155,7 @@ Total: about 13:08.
 5. So ls looks for two folders, and it finds none of them.
 6. The shell does not ask what you mean. With ls this is safe, but with rm it is not.
 
-### 9. What is an option?
+### 10. What is an option?
 
 **Picture:** The terminal: '$ rm logs/old-2026-09' and the error 'Is a directory'. Then the line 'rm -r logs/old-2026-09' stands large and is not run: -r in a blue box, with the words 'folders too'. Then -f in a red box, with the words 'no questions, no message for a missing name'. Then the two boxes join: -rf.
 
@@ -149,7 +166,7 @@ Total: about 13:08.
 5. Two options can share one dash, so people type rm, dash, r f, and many do it by habit.
 6. In the mistake, the f did not delete the shop. But it took away the only message.
 
-### 10. What is a path?
+### 11. What is a path?
 
 **Picture:** One big picture: the tree of folders. At the top the folder '/', below it srv beside other folders (etc, home, usr, var), below srv the folder bookshop, below it app, config, logs, photos, and below logs the two old folders and two files. The camera goes down with the voice. The path grows under the tree: /, /srv, /srv/bookshop, /srv/bookshop/logs.
 
@@ -160,7 +177,7 @@ Total: about 13:08.
 5. So the logs of the shop have this path: /srv/bookshop/logs
 6. A server can have ten folders with the name logs, but each path is there only one time.
 
-### 11. What is the working directory?
+### 12. What is the working directory?
 
 **Picture:** The same tree. A pin with the name of Jack stands on bookshop. Beside it the terminal: '$ pwd' and '/srv/bookshop', '$ ls' and the four names. At 'cd', the pin moves down into logs, and the terminal shows '$ cd logs' and '$ ls' with other names. With '$ cd ..' the pin goes back up to bookshop. Old lines go away, so that at most five lines stand there.
 
@@ -171,7 +188,7 @@ Total: about 13:08.
 5. With cd and two dots, he goes one folder up again.
 6. So the same line can do different things in different places. First know where you stand.
 
-### 12. Two ways to write one address
+### 13. Two ways to write one address
 
 **Picture:** The same tree with the pin on bookshop. Two lines go to the folder logs: a long one from the top, with the text /srv/bookshop/logs, and a short one from the pin, with the text logs. Two terminal lines with the same answer. Then '$ cd /': the pin goes to the top, and '$ ls logs' gives the error 'No such file or directory'. The short line ends in an empty place, in red.
 
@@ -182,7 +199,7 @@ Total: about 13:08.
 5. Then he goes to the top folder. From there, the short path finds nothing.
 6. This error is the lucky case. In a wrong folder, a short path can also find wrong files.
 
-### 13. What is a wildcard?
+### 14. What is a wildcard?
 
 **Picture:** The folder logs, open, with its four names: access.log, app.log, old-2026-09, old-2026-10. Above it the line 'rm -r logs/old*'. At 'looks into the folder', a light goes over the four names, and the two that begin with old get a blue mark. They fly into the line, in place of the star: 'rm -r logs/old-2026-09 logs/old-2026-10'. Only then does the program box rm come and take the list.
 
@@ -193,7 +210,7 @@ Total: about 13:08.
 5. It writes the names that fit into the line, in place of the star. Here they are two.
 6. Only then does the shell start the program. So rm gets a list of names, and never a star.
 
-### 14. The space before the star
+### 15. The space before the star
 
 **Picture:** The line of the mistake, large: 'rm -rf logs/old *'. It falls apart at the spaces: rm, -rf, logs/old, *. The piece logs/old stays as it is, in grey, with the words 'no folder has this name'. The star opens and becomes app, config, logs, photos, in red. Under it the full list with five names, and the box rm takes it. At the last sentence, the line without the space stands below, in green, with its two names.
 
@@ -205,18 +222,19 @@ Total: about 13:08.
 6. So rm gets five names. One is not there, and the other four go.
 7. Without the space, the list has only two names: the two old folders.
 
-### 15. The file that stayed
+### 16. The file that stayed
 
-**Picture:** The terminal after the mistake: '$ ls' with no answer, then '$ ls -A' with the answer '.env'. The file .env stands alone in the empty folder bookshop, half transparent at first, then clear. Beside it a star with a line that goes around the file. At the last sentence, a folder 'copy' gets the four folders, and .env stays outside, with an amber sign.
+**Picture:** The terminal after the mistake: '$ ls' with no answer, then '$ ls -A' with the answer '.env'. The file .env stands alone in the empty folder bookshop, half transparent at first, then clear. At 'database' two cards come below: the database keeps all orders, and the shop needs the password to read them. Beside it a star with a line that goes around the file. At the last sentence, a folder 'copy' gets the four folders, and .env stays outside, with an amber sign.
 
 1. One file is still there after the mistake. Jack sees it only with the option capital A.
 2. Its name is .env, and it begins with a dot. Such a file is a hidden file.
 3. Programs often keep their settings in hidden files. This one has the password of the database.
-4. A normal ls does not show it, and the star does not take it.
-5. So an empty list does not always mean an empty folder.
-6. And when you copy a folder with a star, your copy has no hidden files.
+4. The database keeps all orders, and the shop needs the password to read them.
+5. A normal ls does not show it, and the star does not take it.
+6. So an empty list does not always mean an empty folder.
+7. And when you copy a folder with a star, your copy has no hidden files.
 
-### 16. See the list first
+### 17. See the list first
 
 **Picture:** The line 'rm -rf logs/old *' with the word echo that moves in front of it. The shell makes the same list, but at the end stands the box echo, not the box rm, and it only prints. The terminal: '$ echo rm -rf logs/old *' and the answer 'rm -rf logs/old app config logs photos'. The four names get a red mark. All folders below are still there. typed: echo rm -rf logs/old *
 
@@ -227,19 +245,31 @@ Total: about 13:08.
 5. Jack does it in a test copy of the shop. The answer shows app, config, logs and photos.
 6. Nothing is deleted, and each person sees that this list is wrong.
 
-### 17. What does rm do?
+### 18. What does rm do?
 
-**Picture:** At the left a laptop with a trash can: a file goes in and comes out again. At the right the server: the name of a file goes out of its folder, and nothing is behind it. A line of time: the backup at night, the new photos in the day, the mistake in the afternoon; the photos after the backup are red. Then the terminal: '$ rm -r logs/old *', the one message about logs/old (at 'all four folders'), and '$ ls' with no answer.
+**Picture:** At the left a laptop with a trash can: a file goes in and comes out again. At the right the server: the name of a file goes out of its folder, and nothing is behind it. Then the terminal: '$ rm -r logs/old *', the one message about logs/old (at 'all four folders'), and '$ ls' with no answer.
 
 1. Why must you look first? Because rm has no trash.
 2. On your laptop, a file that you delete goes into the trash, and you can take it back.
 3. But rm takes the name out of its folder, and the system can use the space again.
-4. No normal command brings the file back. You need a backup.
-5. The backup of the shop is from the night, so the photos of today are lost.
-6. Does it help to leave out the f? In the test copy, all four folders still go.
-7. So the missing f does not protect the shop. The look before it does.
+4. No normal command brings the file back.
+5. Does it help to leave out the f? In the test copy, all four folders still go.
+6. So the missing f does not protect the shop. The look before it does.
 
-### 18. The job, done right: look
+### 19. What is a backup?
+
+**Picture:** Two racks: left the server of the shop, right another computer. Below them one line of time. At “rm” the server is empty, red. At “copy” the second copy comes at the right. At “another” the name of the right computer comes, at “broken” the left one is dark, and the right one has a tick. At “night” the line of time comes with 2:00, and at “copy” the arrow goes from the left to the right. At “nine”, “eleven” and “one” three photos come on the line and into the server, not into the copy. At “line” the mark rm comes in the afternoon, at “gone” the server is empty. At “backup” the name comes on the copy, and at “back” the arrow goes from the right to the left, and the shop is there again, with no new photos. At “lost” the three photos have red crosses. At the last sentence: the last copy, not the last minute.
+
+1. After a wrong rm, only one thing helps: a second copy of the files.
+2. It is on another computer, so one broken computer does not take the two copies.
+3. At the Bookshop, a machine makes this copy each night, at two o’clock.
+4. On the day of the mistake, three new photos came: at nine, at eleven and at one.
+5. In the afternoon, Jack typed his line, and the files on the server were gone.
+6. The second copy is a backup. It brings back the shop of the night.
+7. The three photos are younger than the backup, so they are lost.
+8. So a backup gives you the last copy, not the last minute.
+
+### 20. The job, done right: look
 
 **Picture:** Jack and his terminal, large. The shop is back: four folders with green ticks. '$ pwd' and '/srv/bookshop'. '$ ls logs' and four names. These lines go away, then '$ echo rm -r logs/old*' and 'rm -r logs/old-2026-09 logs/old-2026-10'. The two names get a green mark. Beside the terminal, three small steps get their ticks: where, what, list. typed: ls logs; echo rm -r logs/old*
 
@@ -249,7 +279,7 @@ Total: about 13:08.
 4. Then echo, in front of the full line. This time no space stands before the star.
 5. The answer has two names, and both are old folders. The list is right.
 
-### 19. The job, done right: delete
+### 21. The job, done right: delete
 
 **Picture:** The same terminal. The line with echo comes back, and only the word echo goes away. '$ rm -r logs/old*' and a new prompt with no text. Then '$ ls logs' and 'access.log  app.log'. Then '$ ls' and the four folders. The tree beside it: only the two old folders go, all others stay, with green ticks. typed: rm -r logs/old*
 
@@ -260,7 +290,7 @@ Total: about 13:08.
 5. In logs, the two files are there, and the old folders are gone.
 6. The four folders of the shop are there too, and the shop is open.
 
-### 20. A softer way: move it first
+### 22. A softer way: move it first
 
 **Picture:** The folder logs with a third old folder, old-2026-11, that has a question mark. '$ mkdir /srv/trash': a new folder trash comes beside bookshop in the tree. '$ mv logs/old* /srv/trash': the folder moves over. '$ ls /srv/trash' and 'old-2026-11'. Then a calendar: one month, nobody asks. At the last sentence, the bar of the disk does not get shorter.
 
@@ -271,7 +301,7 @@ Total: about 13:08.
 5. When nobody asks for a month, Jack deletes it.
 6. This has a price: until then, the folder still takes space on the disk.
 
-### 21. Do you need the star?
+### 23. Do you need the star?
 
 **Picture:** Three questions from top to bottom, and at the right what to use for each one: 'One file?' and the full name with the key Tab, 'Many files with one pattern?' and the star with echo first, 'The same job each month?' and the sign of a tool with the name logrotate.
 
@@ -281,7 +311,7 @@ Total: about 13:08.
 4. Does the same job come back each month? Then do not type it by hand.
 5. On Linux, a tool with the name logrotate deletes old logs by a rule that you write one time.
 
-### 22. Dos and don’ts
+### 24. Dos and don’ts
 
 **Picture:** Two columns: three things to do in green, three things not to do in red, each with its reason. Each line comes at its sentence. Small code examples: pwd, echo, logs/old*, 'old logs' with a space, -f, and the two names zsh and bash.
 
@@ -293,7 +323,7 @@ Total: about 13:08.
 6. Do not type the f by habit, because it hides a message that can warn you.
 7. Do not wait for a question. The zsh on your Mac asks before a star alone, but bash does not.
 
-### 23. The same server, and your turn
+### 25. The same server, and your turn
 
 **Picture:** The panel of the opening again, large and calm. At the left the line with the space and its five names, in red. At the right the line without the space and its two names, in green, with a tick. Under it the server with the shop open. At the end two steps for the viewer: 'Take your last line with a star' and 'Put echo in front of it'.
 

@@ -1,4 +1,4 @@
-/* Steps 16 to 23: echo first, rm has no trash, the job done right, the softer way, when you need the star, the rules, the end. */
+/* Steps 17, 18 and 20 to 25 (5 and 19 are in scenes5.js): echo first, rm has no trash, the job done right, the softer way, when you need the star, the rules, the end. */
 (function () {
   var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, C = k.COL, E = 'cubic-bezier(.45,0,.2,1)', BLUE = '#2F6FD8', PUR = '#7A5FB4', BAD = '#B4553F', GOOD = '#3F8F5F', GREY = '#7C879C', RED = { s: 'font-weight:650;fill:#8E3A26' }, GRN = { s: 'font-weight:650;fill:#2F7D55' }, SH = '/srv/bookshop', NM = ['app', 'config', 'logs', 'photos'];
   var ERR = function (s) { return '<tspan fill="#F4A79A">' + s + '</tspan>'; };
@@ -8,8 +8,8 @@
   var key = function (x, y, s, w) { w = w || 58; return '<g class="own"><rect x="' + (x - w / 2) + '" y="' + (y - 29) + '" width="' + w + '" height="58" rx="11" fill="#C9D3E3"/><rect x="' + (x - w / 2) + '" y="' + (y - 29) + '" width="' + w + '" height="52" rx="11" fill="#fff" stroke="#8896AE" stroke-width="1.8"/><text x="' + x + '" y="' + (y + 6) + '" text-anchor="middle" style="font-size:24px;font-weight:650;fill:#1F2A44">' + s + '</text></g>'; };
   var mono = function (x, y, s, z, c, a) { return '<text class="mono own" x="' + x + '" y="' + y + '"' + (a ? ' text-anchor="' + a + '"' : '') + ' style="font-size:' + z + 'px;font-weight:650;fill:' + (c || '#1F2A44') + '">' + s + '</text>'; };
 
-  // step 16: echo in front of the line: the same list, and nothing starts
-  S[16] = function () {
+  // step 17: echo in front of the line: the same list, and nothing starts
+  S[17] = function () {
     k.shell = 'bash'; k.dir = 'bookshop';
     var s = '', X = 96, Z = 30, X2 = X + 4 * 18 + 30 + 14, y = function (i) { return 340 + i * 38; }, W = 620;
     s += k.cut('e16', X, 142, ['echo'], { z: Z, on: 3, wait: '@echo', c: { 0: GOOD }, now: { 0: ['3@echo', '4@echo'] } }).s;
@@ -22,31 +22,27 @@
     return k.typed({ s: s, dy: 0, go: k.each(6, function (n, mv) { k.cutGo('e16', n, mv); k.cutGo('c16', n, mv); }) }, 6);
   };
 
-  // step 17: the laptop has a trash, rm has none; the backup of the night; the test without the f
-  S[17] = function () {
+  // step 18: the laptop has a trash, rm has none; the test without the f
+  S[18] = function () {
     k.shell = 'bash'; k.dir = 'bookshop';
-    var s = '', X = 96, W = 530, X2 = 654, HX = 96, y = function (i) { return 518 + i * 32; };
+    var s = '', X = 96, W = 530, X2 = 654, HX = 96, y = function (i) { return 424 + i * 38; };
     s += t.win(X, 112, W, 196, 'On your laptop', 'laptop', { on: 1, now: ['2@laptop'], wait: '@look' }) + part('<g id="f17">' + k.fileSign(0, 0, 84) + '</g>', KP({ on: 1, now: [], wait: '@look' })) + part('<g id="b17">' + k.known('d3trash', X + 396, 222, 92) + '</g>', KP({ on: 2, now: ['2@trash'], wait: '@laptop' })) + t.txt(X + 396, 294, 'Trash', { on: 2, wait: '@laptop' }, { a: 'middle', s: 'font-size:22px;font-weight:600' });
     s += t.ar('M340,262 H226', [214, 262], { on: 2, now: [], wait: '@take' }, GOOD, { a: 180, w: 3.4, k: 1.3 }) + t.txt(276, 292, 'Take it back', { on: 2, wait: '@take' }, { a: 'middle', s: 'font-size:22px;font-weight:650;fill:#2F7D55' });
     s += t.win(X2, 112, W, 196, 'rm on the server', 'd3prog', { on: 1, now: ['1@rm', '3@rm'], wait: '@rm' }) + part('<g id="g17">' + k.fileSign(0, 0, 84) + '</g>', KP({ on: 1, now: [], wait: '@rm' }));
     s += part('<rect class="own" x="' + (X2 + 366) + '" y="176" width="116" height="92" rx="14" fill="#FBEAE4" stroke="' + BAD + '" stroke-width="2.200" stroke-dasharray="8 7"/>' + k.xmark(X2 + 424, 212) + text(X2 + 424, 252, 'No trash', { a: 'middle', s: 'font-size:22px;font-weight:650;fill:#8E3A26' }), KP({ on: 1, now: [], wait: '@trash' }));
     s += t.txt(X2 + 28, 208, 'Its name goes', { on: 3, wait: '@name' }, B) + t.txt(X2 + 28, 240, 'out of the folder', { on: 3, wait: '@folder' }, { c: 'k' }) + t.txt(X2 + 28, 284, 'No command brings it back', { on: 4, wait: '@back' }, RED);
-    // the line of time
-    s += card(HX, 324, 1088, 122, '<path class="own" d="M330,378 H1150" stroke="#A9B9D6" stroke-width="5" stroke-linecap="round"/>', { on: 4, now: ['4@backup'], wait: '@backup' }) + t.txt(HX + 26, 380, 'You need', { on: 4, wait: '@backup' }, B) + t.txt(HX + 26, 412, 'a backup', { on: 4, wait: '@backup' }, B);
-    s += part(k.known('backup', 372, 378, 52), KP({ on: 4, now: [], wait: '@backup' })) + t.txt(372, 430, 'Night: backup', { on: 5, now: ['5@night'], wait: '@backup' }, { a: 'middle', s: 'font-size:22px;font-weight:600' });
-    s += [0, 1, 2, 3].map(function (i) { var o = { on: 5, now: [], wait: L(5, '@photos', 0) - 200 + i * 130 }; return part(k.known('d3photo', 560 + i * 74, 378, 50, { state: 'dead' }), KP(o)); }).join('') + t.txt(671, 430, 'Today: new photos, lost', { on: 5, now: [], wait: '@today' }, { a: 'middle', s: 'font-size:22px;font-weight:650;fill:#8E3A26' });
-    s += part(k.xmark(1016, 378).replace('<g', '<g') + text(1016, 430, 'Afternoon: rm', { a: 'middle', s: 'font-size:22px;font-weight:600' }), KP({ on: 5, now: [], wait: '@today' }));
+    s += k.duoI('d3trash', X, 350, W, 'The trash', 'A file waits here until you empty it', { on: 2, off: 5, now: ['2@trash'], wait: '@trash' }, { c: 'k' }) + k.duoI('disk', X2, 350, W, 'The space on the disk', 'The system can use it again', { on: 3, off: 5, now: ['3@space'], wait: '@space' }, { c: 'k' });
     // the test without the f
-    s += t.term(HX, 460, 720, 178, 'Test copy', { on: 6, now: [], wait: 0 }) + t.cmd(HX + 12, y(0) , 696, '$ rm -r logs/old *', { on: 6, now: ['6@leave'], wait: 0 }) + t.cmd(HX + 12, y(1) , 696, "rm: cannot remove 'logs/old': " + ERR('No such file or directory'), { on: 6, now: ['6@test'], wait: '@test' }, 1) + t.cmd(HX + 12, y(2) , 696, '$ ls', { on: 6, now: ['6@still'], wait: '@still' }) + part(k.promptOnly(HX + 12, y(3), 1), KP({ on: 6, now: [], wait: '@go' }));
-    s += k.duo(836, 502, 348, 'Without the f', 'All four still go', { on: 6, off: '7@look', now: ['6@f', '7@protect'], wait: '@folders' }, '#C07F6E', RED) + k.duo(836, 502, 348, 'The look first', 'This protects the shop', { on: 7, now: ['7@look'], wait: '@look' }, '#7FA484', GRN);
+    s += t.term(HX, 350, 720, 216, 'Test copy', { on: 5, now: [], wait: 0 }) + t.cmd(HX + 12, y(0) , 696, '$ rm -r logs/old *', { on: 5, now: ['5@leave'], wait: 0 }) + t.cmd(HX + 12, y(1) , 696, "rm: cannot remove 'logs/old': " + ERR('No such file or directory'), { on: 5, now: ['5@test'], wait: '@test' }, 1) + t.cmd(HX + 12, y(2) , 696, '$ ls', { on: 5, now: ['5@still'], wait: '@still' }) + part(k.promptOnly(HX + 12, y(3), 1), KP({ on: 5, now: [], wait: '@go' }));
+    s += k.duo(836, 410, 348, 'Without the f', 'All four still go', { on: 5, off: '6@look', now: ['5@f', '6@protect'], wait: '@folders' }, '#C07F6E', RED) + k.duo(836, 410, 348, 'The look first', 'This protects the shop', { on: 6, now: ['6@look'], wait: '@look' }, '#7FA484', GRN);
     s = s.replace('<g id="b17">', '<g id="b17">');
-    return { s: s, dy: 0, go: k.each(7, function (n, mv) { var a = [168, 214], b = [492, 214];
+    return { s: s, dy: 34, go: k.each(6, function (n, mv) { var a = [168, 214], b = [492, 214];
       if (n === 2 && mv) { var u = L(2, '@goes', 0), v = Math.max(u + 1100, L(2, '@take', 0)); k.fly('f17', mv, [[0, a, 1], [u, a, 1, E], [u + 760, b, .0], [v, b, 0], [v + 60, b, 1, E], [v + 860, a, 1]]); } else k.fly('f17', false, [[0, a, 1]]);
       var g = [X2 + 262, 214]; if (n === 3 && mv) { var w = L(3, '@takes', 0); k.fly('g17', mv, [[0, g, 1], [w, g, 1, E], [w + 800, [g[0] + 162, 214], 0]]); } else k.fly('g17', false, [[0, g, n < 3 ? 1 : 0]]); }) };
   };
 
-  // step 18: pwd, ls, echo
-  S[18] = function () {
+  // step 20: pwd, ls, echo
+  S[20] = function () {
     k.shell = 'bash'; k.dir = 'bookshop';
     var s = '', X = 96, W = 640, a = X + 12, w = W - 24, y = function (i) { return 188 + i * 40; }, R = 770, RW = 414, OFF = '4@echo';
     s += t.term(X, 112, W, 262, 'Terminal', { on: 0, now: [] }) + part(k.promptOnly(a, y(0), 1), KP({ on: 0, off: '2@pwd', now: [] })) + t.cmd(a, y(0), w, '$ pwd', { on: 2, off: OFF, now: ['2@pwd'], wait: '@pwd' }) + t.cmd(a, y(1), w, '/srv/bookshop', { on: 2, off: OFF, now: ['2@stands'], wait: '@stands' });
@@ -62,8 +58,8 @@
     return k.typed({ s: s, dy: 0, go: {} }, 5);
   };
 
-  // step 19: the same line without echo; then two looks
-  S[19] = function () {
+  // step 21: the same line without echo; then two looks
+  S[21] = function () {
     k.shell = 'bash'; k.dir = 'bookshop';
     var s = '', X = 96, W = 486, a = X + 12, w = W - 24, y = function (i) { return 184 + i * 37; }, x0 = a + 12 + 144, ST = { '/srv/bookshop': {}, app: { now: ['6@four'] }, config: { now: ['6@four'] }, logs: { now: ['5@logs', '6@four'] }, photos: { now: ['6@four'] } }, T = k.sideTree(ST), G = k.tree(['old-2026-09', 'old-2026-10'].map(function (q, i) { var p = T.at[SH + '/logs/' + q]; return [SH + '/logs/' + q, p.x, p.y, { on: 5, wait: '@gone', now: [] }, { state: 'pale' }]; }), { z: 48, fs: 21 });
     // the two old folders stand in groups of their own, so that they can go
@@ -79,8 +75,8 @@
     return { s: s, dy: 0, go: k.each(6, function (n, mv) { if (n === 1 && mv) { var u = L(1, '@echo', 0); k.fly('e19', mv, [[0, [0, 0], 1], [u, [0, 0], 1], [u + 220, [0, 0], 0]]); k.fly('r19', mv, [[0, [60, 0], 1], [u + 200, [60, 0], 1, E], [u + 700, [0, 0], 1]]); } else { k.see('e19', n < 1); k.fly('r19', false, [[0, [n < 1 ? 60 : 0, 0], 1]]); } }) };
   };
 
-  // step 20: a folder with the name trash, outside the shop
-  S[20] = function () {
+  // step 22: a folder with the name trash, outside the shop
+  S[22] = function () {
     k.shell = 'bash'; k.dir = 'bookshop';
     var s = '', X = 96, W = 520, a = X + 12, w = W - 24, y = function (i) { return 184 + i * 37; }, Y = [150, 276, 402, 528], TR = '/srv/trash', F = SH + '/logs/old-2026-11';
     var T = k.tree([['/srv', 920, Y[0], { on: 0 }], [SH, 806, Y[1], { on: 0, now: [] }], [TR, 1080, Y[1], { on: 2, wait: '@mkdir', now: ['2@trash', '5@deletes'] }], [SH + '/logs', 806, Y[2], { on: 0, now: ['1@logs'] }], [SH + '/logs/access.log', 700, Y[3], { on: 0 }, { file: 1 }], [SH + '/logs/app.log', 826, Y[3], { on: 0 }, { file: 1 }], [F, 966, Y[3], { on: 1, wait: '@new', now: ['1@old', '3@old', '6@folder'] }, { id: 'f20', line: { on: 1, off: '3@moves', wait: '@new' } }], [TR + '/old-2026-11', 1080, Y[2], { on: 99 }, { line: { on: 3, wait: '@into' } }]], { z: 62, fs: 23 }), P = T.at[F], D = [1080 - 966, Y[2] - Y[3]];
@@ -94,8 +90,8 @@
     return { s: s, dy: 0, go: k.each(6, function (n, mv) { var u = L(3, n === 3 ? '@moves' : 0, 0); ['f20', 'q20'].forEach(function (q) { if (n === 3 && mv) k.fly(q, mv, [[0, [0, 0], 1], [u, [0, 0], 1, E], [u + 900, D, 1]]); else k.fly(q, false, [[0, n > 2 ? D : [0, 0], 1]]); }); }) };
   };
 
-  // step 21: three questions
-  S[21] = function () {
+  // step 23: three questions
+  S[23] = function () {
     var s = '', X = 142, W = 448, R = 676, RW = 508, H = 146, Y = [112, 288, 464];
     [['Only one file?', 'You know its name', '@one', 2, '@file'], ['Many files, same start?', 'old-..., old-..., old-...', '@same', 3, '@start'], ['The same job each month?', 'It comes back', '@month', 4, '@back']].forEach(function (q, i) { var y = Y[i], b = q[3];
       s += k.num(112, y + H / 2, i + 1, { on: 1, wait: L(1, '@three', 0) + i * 200 }) + card(X, y, W, H, text(X + 28, y + 64, q[0], { s: 'font-size:28px;font-weight:650' }) + text(X + 28, y + 102, q[1], { c: 'k' }), { on: 1, now: [b + q[4]], wait: L(1, '@three', 0) + i * 200 });
@@ -106,7 +102,7 @@
     return { s: s, dy: 6 };
   };
 
-  S[22] = function () {
+  S[24] = function () {
     var s = k.dos([
       ['Run pwd first', 'Another folder, another result', 2, '@run', '@different'],
       ['Put echo before a line with a star', 'You read the list that rm gets', 3, '@put', '@read'],
@@ -118,8 +114,8 @@
     return { s: s, dy: 6 };
   };
 
-  // step 23: the two lines, side by side, and the turn of the viewer
-  S[23] = function () {
+  // step 25: the two lines, side by side, and the turn of the viewer
+  S[25] = function () {
     var s = '', W = 356, X1 = 96, X2 = 470, X3 = 844, RW = 340, H = 372;
     var line = function (x, sp, o) { var z = 26, u = 15.6, w = (sp ? 17 : 16) * u + 28; return part('<g class="own"><rect x="' + (x + 24) + '" y="132" width="' + w + '" height="52" rx="11" fill="#2B313D"/>' + (sp ? '<rect x="' + (x + 38 + 15 * u + 1) + '" y="138" width="' + (u - 2) + '" height="40" rx="4" fill="#E0573C"/>' : '') + '<text class="mono" xml:space="preserve" x="' + (x + 38) + '" y="167" style="font-size:' + z + 'px;fill:#fff">rm -rf logs/old' + (sp ? ' *' : '*') + '</text></g>', KP(o)); };
     var row = function (x, i, q, c, o) { var y = 220 + i * 46, z = { bad: ['#FBE4DC', '#8E3A26'], good: ['#E3F3E8', '#1F5B3E'], none: ['#F1F4F9', '#7C879C'] }[c]; return part('<g class="own"><rect x="' + (x + 20) + '" y="' + (y - 21) + '" width="' + (W - 40) + '" height="42" rx="9" fill="' + z[0] + '"/></g>' + mono(x + 36, y + 8, q, 23, z[1]) + (c === 'bad' ? k.xmark(x + W - 46, y) : c === 'good' ? k.tick(x + W - 46, y) : ''), KP(Object.assign({ now: [] }, o))); };

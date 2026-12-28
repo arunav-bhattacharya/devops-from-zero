@@ -1,11 +1,11 @@
-/* Steps 9 to 14: the second fix on its Friday. The clock line at the foot (k.D1.friday) gets one more point in each step. */
+/* Steps 10 to 16 (9 and 14 are in scenes5.js): the second fix on its Friday. The clock line at the foot (k.D1.friday) gets one more point in each step. */
 (function () {
   var k = KIT, S = k.S, t = k.work, D = k.D1, R = k.pr, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, E = 'cubic-bezier(.45,0,.2,1)', BLUE = '#2F6FD8';
   var MID = function (s) { return { a: 'middle', s: s || D.S22 }; }, PR = { title: 'Remove the gift wrap from the price', no: 57, repo: 'bookshop / shop', by: 'olivia', from: 'gift-wrap-price' }, FY = 604;
   var OLD = '    return book + GIFT_WRAP', NEW = '    return book', NEW2 = '    return book + (GIFT_WRAP if wrap else 0)';
 
-  // step 9: long lines of own changes do not fit; small boxes each day do. Then the pull request
-  S[9] = function () {
+  // step 10: long lines of own changes do not fit; small boxes each day do. Then the pull request
+  S[10] = function () {
     var s = '', LY = [196, 352, 508], X0 = 216, X1 = 740, CX = 780, off = { off: 5 }, WHO = ['Olivia', 'Victor', 'Grace'], DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], o;
     LY.forEach(function (y, i) { s += t.who(WHO[i], 146, y + 50, 1.150, { on: 1, off: 5, wait: '@developers', now: ['1@developers'] }, {}, 0) + part('<path class="own" d="M' + X0 + ',' + y + ' H' + (CX - 8) + '" stroke="#D5DEED" stroke-width="7" stroke-linecap="round"/>', KP({ on: 1, off: 5, wait: '@one', now: [] })); });
     s += D.card(CX, 118, 214, 490, [0, 1, 2].map(function (i) { return '<g class="own"><rect x="' + (CX + 42 + i * 13) + '" y="' + (220 + i * 13) + '" width="104" height="132" rx="9" fill="' + ['#C9D8F0', '#DCE6F6', '#FFFFFF'][i] + '" stroke="#8DA3C4" stroke-width="1.800"/></g>'; }).join('') + '<path class="own" d="M' + (CX + 84) + ',276 h64 M' + (CX + 84) + ',298 h44 M' + (CX + 84) + ',320 h56 M' + (CX + 84) + ',342 h34" stroke="#7F9BC9" stroke-width="6" stroke-linecap="round"/>' + text(CX + 107, 440, 'Shared code', { a: 'middle', s: 'font-size:26px;font-weight:650' }) + text(CX + 107, 476, 'of the team', { a: 'middle', c: 'k' }), { on: 1, off: 5, wait: '@shared', now: ['1@shared'] });
@@ -24,9 +24,9 @@
     return { s: s, go: D.each(7, function (n, mv) { [0, 1, 2].forEach(function (i) { D.growTo('g9' + i, X1 - X0, n, mv, 0, [[2, '@changes', 1, 1300]]); }); }) };
   };
 
-  // step 10: two tests, one of them red, after four minutes
+  // step 11: two tests, one of them red, after four minutes
   var tcard = function (y, name, must, is, ok, o, oi) { var x = 816, w = 368, c = ok ? D.GRN : D.RED; return D.card(x, y, w, 150, k.known('test', x + 40, y + 38, 44) + text(x + 74, y + 46, name, B) + text(x + 24, y + 92, 'It must cost', { c: 'k', s: 'font-size:22px' }) + text(x + 200, y + 92, 'It costs', { c: 'k', s: 'font-size:22px' }) + D.big(x + 24, y + 130, must, 32), o) + (oi || []).map(function (q) { return part('<rect class="hl' + (q[1] ? '' : ' hbad') + '" x="' + (x + 192) + '" y="' + (y + 101) + '" width="128" height="40" rx="9"/>' + D.big(x + 200, y + 130, q[0], 32, q[1] ? '#2F7D55' : '#A03E28') + (q[1] ? k.tick(x + 298, y + 119) : k.xmark(x + 298, y + 119)), KP(q[2])); }).join(''); };
-  S[10] = function () {
+  S[11] = function () {
     var s = '', o0 = { on: 0, now: [] };
     s += R.page(96, 98, 700, 326, { on: 0, now: [] }, PR) + R.file(108, 252, 676, 106, 'price.py', o0) + R.line(108, 310, 676, '5', '', OLD, 'del', o0) + R.line(108, 342, 676, '', '5', NEW, 'add', { on: 0, off: '6@repairs', now: ['4@fix', '4@olivia'] }) + R.line(108, 342, 676, '', '5', NEW2, 'add', { on: 6, wait: '@repairs', now: ['6@line'] });
     s += R.checks(108, 368, 676, [['Tests', 'busy', 'Running', { on: 0, off: '4@but', now: ['1@test'] }]], o0);
@@ -42,11 +42,11 @@
     return { s: s, go: D.each(7, function (n, mv) { D.growTo('n10', 564, n, mv, 0, [[5, '@nineteen', 1, 900]]); }) };
   };
 
-  // step 11: yes, a package with a number, and one click
+  // step 12: yes, a package with a number, and one click
   var P = [[0, 0]], pack = function (x, y, w, h, v) { return D.box(x, y, w, h, '', 'other') + '<g class="own"><rect x="' + (x + 18) + '" y="' + (y + h * .36) + '" width="' + (w - 36) + '" height="' + h * .46 + '" rx="8" fill="#fff"/></g>' + k.known('bookshop', x + 48, y + h * .59, 42) + '<text x="' + (x + 78) + '" y="' + (y + h * .59 + 8) + '" style="font-size:24px;font-weight:650;fill:#1F2A44">' + v + '</text>'; };
   var btn = function (x, y, o) { return part('<rect class="hl" x="' + (x - 7) + '" y="' + (y - 7) + '" width="204" height="84" rx="25"/><g class="own"><rect x="' + x + '" y="' + y + '" width="190" height="70" rx="19" fill="' + k.twoTone('#2F6FD8') + '"/><text x="' + (x + 95) + '" y="' + (y + 45) + '" text-anchor="middle" style="font-size:29px;font-weight:650;fill:#fff">Deploy</text><path d="M' + (x + 150) + ',' + (y + 48) + ' v36 l9,-8 7,15 8,-4 -7,-14 12,-1 z" fill="#1F2A44" stroke="#fff" stroke-width="2.400" stroke-linejoin="round"/></g>', KP(o)); };
   D.btn = btn; D.pack = pack;
-  S[11] = function () {
+  S[12] = function () {
     var s = '', Y = 190;
     s += t.who('Victor', 156, 200, 1.200, { on: 1, wait: '@colleague', now: ['1@colleague'] }, {}, 0) + D.pill(232, 126, 'Yes', D.GOOD, { on: 1, wait: '@yes', now: ['1@yes'] }, { z: 28 }) + t.txt(326, 158, '10:00', { on: 1, wait: '@yes' }, { s: 'font-size:24px;font-weight:600' });
     s += k.duoI('merge', 96, 262, 290, 'Shared code', 'With the fix', { on: 1, wait: '@now', now: ['1@shared'] }, { c: 'k' }, { on: 1, wait: '@now' });
@@ -63,8 +63,8 @@
     return { s: s, go: D.each(6, function (n, mv) { var a = [455, 221]; D.path('k11', n, mv, a, 1, [[5, '@goes', [752, 221], 1, 1100], [6, '@bookshop', a, 1, 800]]); }) };
   };
 
-  // step 12: the new version starts beside the old one, the customers move, and the old one stays as a way back
-  S[12] = function () {
+  // step 13: the new version starts beside the old one, the customers move, and the old one stays as a way back
+  S[13] = function () {
     var s = '', RX = 420, RW = 440, C1 = 166, C2 = 300, CY = [172, 278, 384];
     s += D.card(96, 100, 290, 128, k.known('d1deploy', 130, 136, 42) + text(162, 144, 'Deployments', B) + '<path class="rule" d="M116,168 H366"/>', { on: 0, now: [] }) + t.txt(116, 204, '42: Friday, 10:55', { on: 2, wait: '@clicks', now: ['2@clicks'] }, { s: 'font-size:22px;font-weight:600' }) + btn(146, 262, { on: 0, now: ['2@clicks'] });
     s += part('<rect class="hl" x="' + (RX - 7) + '" y="93" width="' + (RW + 14) + '" height="346" rx="22"/><g transform="translate(' + RX + ' 100)">' + k.rack(RW, 332, '', 'Production') + '</g>', KP({ on: 0, now: ['1@production'] }));
@@ -80,8 +80,8 @@
     return { s: s, go: D.each(7, function (n, mv) { D.path('o12', n, mv, [0, 0], 1, [[3, '@stops', [0, 0], .38, 500]]); }) };
   };
 
-  // step 13: two graphs, and the line of version 42 in them
-  S[13] = function () {
+  // step 15: two graphs, and the line of version 42 in them
+  S[15] = function () {
     var s = '', G = [[120, 168, 508, 380], [652, 168, 508, 380]], ax = function (g) { return '<path class="own" d="M' + (g[0] + 86) + ',' + (g[1] + 66) + ' V' + (g[1] + 320) + ' H' + (g[0] + g[2] - 20) + '" fill="none" stroke="#8794AE" stroke-width="2.200" stroke-linecap="round"/><path class="own" d="M' + (g[0] + 86) + ',' + (g[1] + 82) + ' H' + (g[0] + g[2] - 20) + '" stroke="#DCE4F0" stroke-width="2"/>' + ['10:30', '11:00', '11:30'].map(function (q, i) { return text(g[0] + 106 + i * 180, g[1] + 352, q, { a: 'middle', c: 'k', s: 'font-size:20px' }); }).join(''); }, lx = function (g) { return g[0] + 286; };
     var win = { on: 1, wait: '@looks', off: 6 }, w2 = { on: 1, wait: '@looks', off: 6, now: [] };
     var N = [], i; for (i = 0; i < 26; i++) N.push([14, 9, 16, 11, 13, 8, 15, 12][i % 8]);
@@ -104,8 +104,8 @@
     return { s: s };
   };
 
-  // step 14: nine parts in three fields, the fix goes through all of them, and the way is a loop
-  S[14] = function () {
+  // step 16: nine parts in three fields, the fix goes through all of them, and the way is a loop
+  S[16] = function () {
     var s = '', F = [['Make', '#3F6B7A', 2, [['Code', 'source', '@writes'], ['Build', 'd1build', '@builds'], ['Test', 'test', '@tests']]], ['Deliver', '#8A5C3F', 3, [['Package', 'package', '@packs'], ['Release', 'd1badge', '@releases'], ['Deploy', 'd1deploy', '@deploys']]], ['Run', '#4872B0', 4, [['Run', 'bookshop', '@runs'], ['Observe', 'd1eye', '@observes'], ['Feedback', 'd1loop', '@feedback']]]], W = 346, X = function (i) { return 96 + i * 371; }, cx = function (i, j) { return X(i) + 65 + j * 108; }, TY = 372;
     F.forEach(function (f, i) { s += part('<rect class="hl" x="' + (X(i) - 6) + '" y="100" width="' + (W + 12) + '" height="330" rx="22"/><rect class="own" x="' + X(i) + '" y="106" width="' + W + '" height="318" rx="16" fill="#F6F9FE" stroke="' + f[1] + '" stroke-opacity=".5" stroke-width="2"/>', KP({ on: f[2], wait: 0, now: [f[2] + '@' + ['make', 'deliver', 'run'][i]] })) + part('<g class="own"><rect x="' + X(i) + '" y="106" width="' + W + '" height="64" rx="16" fill="' + k.twoTone(f[1]) + '"/><text x="' + (X(i) + W / 2) + '" y="149" text-anchor="middle" style="font-size:30px;font-weight:700;fill:#fff">' + f[0] + '</text></g>', KP({ on: 1, wait: ['@make', '@deliver', '@run'][i], now: [] }));
       f[3].forEach(function (q, j) { s += part('<rect class="hl" x="' + (cx(i, j) - 52) + '" y="190" width="104" height="128" rx="16"/>' + k.known(i === 1 && j === 1 ? 'guardrail' : q[1], cx(i, j), 238, 72) + text(cx(i, j), 306, q[0], { a: 'middle', s: 'font-size:22px;font-weight:650' }), KP({ on: f[2], wait: q[2], now: [f[2] + q[2]] })); }); });

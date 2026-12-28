@@ -4,21 +4,21 @@
 
   // step 5: one line for each event; the parts of one line
   S[5] = function () {
-    var s = '', X = 96, PX = 560, PW = 624, EV = [['d4card', 'A card payment', '22:00:01 order=5508 paid: 19.95 EUR', '@program'], ['d4event', 'A health check', '22:00:04 health check ok', '@program'], ['disk', 'The disk', '22:00:30 disk 41 percent used', '@program']], OFF = 3;
+    var s = '', X = 96, PX = 560, PW = 624, EV = [['d4card', 'A card payment', '22:00:01 order=5508 paid: 19.95 EUR', '@program'], ['d4event', 'A health check', '22:00:04 health check ok', '@health'], ['disk', 'The disk', '22:00:30 disk 41 percent used', '@run']], OFF = 4, N = [1, 2, 2];
     s += t.paper(PX, 112, PW, 346, 'payments.log', '#8DA3C4', { on: 0, off: OFF, now: ['1@log', '1@file'] });
-    EV.forEach(function (q, i) { var y = 112 + i * 126, u = L(1, q[3], 0) + i * 420, ly = 216 + i * 62;
-      s += k.duoI(q[0], X, y, 320, q[1], 'An event', { on: 1, off: OFF, now: [], wait: u }) + t.ar('M428,' + (y + 47) + ' H' + (PX - 26), [PX - 14, y + 47], { on: 1, off: OFF, wait: u + 160 }, NAVY, { w: 3, k: 1.2 });
-      s += part('<rect class="hl" x="' + (PX + 14) + '" y="' + (ly - 22) + '" width="' + (PW - 28) + '" height="44" rx="8"/>' + k.mono4(PX + 28, ly + 7, q[2], 21), KP({ on: 1, off: OFF, now: i === 2 ? ['2@newest'] : [], wait: u + 380 })); });
-    s += t.ar('M' + (PX + 20) + ',440 H' + (PX + 40), 0, { on: 99 }) + k.duo(X, 506, 520, 'A new line comes at the end', 'So the last line is the newest one', { on: 2, off: OFF, now: ['2@end'], wait: '@new' }, C.BLUE[1], {}, { on: 2, off: OFF, wait: '@last' }) + t.tag('The newest line', PX + 440, 553, { on: 2, off: OFF, now: ['2@newest'], wait: '@newest' }) + t.ar('M' + (PX + 440) + ',528 V482', [PX + 440, 470], { on: 2, off: OFF, wait: '@newest' }, BLUE, { a: -90, w: 3.4, k: 1.3 });
+    EV.forEach(function (q, i) { var y = 112 + i * 126, u = L(N[i], q[3], 0) + (i === 2 ? 300 : 0), ly = 216 + i * 62;
+      s += k.duoI(q[0], X, y, 320, q[1], i === 1 ? 'Do you still run?' : 'An event', { on: N[i], off: OFF, now: [['2@payment'], ['2@health'], []][i], wait: u }, {}, i === 1 ? { on: 2, off: OFF, wait: '@question' } : undefined) + t.ar('M428,' + (y + 47) + ' H' + (PX - 26), [PX - 14, y + 47], { on: N[i], off: OFF, wait: u + 160 }, NAVY, { w: 3, k: 1.2 });
+      s += part('<rect class="hl" x="' + (PX + 14) + '" y="' + (ly - 22) + '" width="' + (PW - 28) + '" height="44" rx="8"/>' + k.mono4(PX + 28, ly + 7, q[2], 21), KP({ on: N[i], off: OFF, now: i === 2 ? ['3@newest'] : [], wait: u + 380 })); });
+    s += t.ar('M' + (PX + 20) + ',440 H' + (PX + 40), 0, { on: 99 }) + k.duo(X, 506, 520, 'A new line comes at the end', 'So the last line is the newest one', { on: 3, off: OFF, now: ['3@end'], wait: '@new' }, C.BLUE[1], {}, { on: 3, off: OFF, wait: '@last' }) + t.tag('The newest line', PX + 440, 553, { on: 3, off: OFF, now: ['3@newest'], wait: '@newest' }) + t.ar('M' + (PX + 440) + ',528 V482', [PX + 440, 470], { on: 3, off: OFF, wait: '@newest' }, BLUE, { a: -90, w: 3.4, k: 1.3 });
     // one line, large
-    var a = k.anatomy(98, 226, [['2026-11-27 22:00:01', 'date and time', { on: 3, now: ['3@date', '6@time'], wait: 200 }, '#46536C', { on: 3, wait: '@date' }], ['INFO', 'level', { on: 3, now: ['4@level'], wait: 200 }, GREY, { on: 4, wait: '@level' }], ['payments', 'service', { on: 3, now: ['4@service'], wait: 200 }, PUR, { on: 4, wait: '@service' }], ['order=5508 paid: 19.95 EUR', 'text', { on: 3, now: ['5@text', '6@text'], wait: 200 }, BLUE, { on: 5, wait: '@text' }]], { z: 26, gap: 12 });
-    s += a.s + t.txt(98, 160, 'One line of the payment service', { on: 3, wait: 200 }, { c: 'k' });
-    s += k.card(a.x[3], 344, a.w[3], 88, text(a.x[3] + 24, 382, 'An order is paid', B) + text(a.x[3] + 24, 416, 'With its number and its price', { c: 'k' }), { on: 5, now: ['5@paid'], wait: '@order' });
-    s += k.card(98, 344, 604, 88, text(122, 382, 'Each program has its own form', B) + text(122, 416, 'Almost each line has a time and a text', { c: 'k' }), { on: 6, now: ['6@form'], wait: '@program' });
+    var a = k.anatomy(98, 226, [['2026-11-27 22:00:01', 'date and time', { on: 4, now: ['4@date', '7@time'], wait: 200 }, '#46536C', { on: 4, wait: '@date' }], ['INFO', 'level', { on: 4, now: ['5@level'], wait: 200 }, GREY, { on: 5, wait: '@level' }], ['payments', 'service', { on: 4, now: ['5@service'], wait: 200 }, PUR, { on: 5, wait: '@service' }], ['order=5508 paid: 19.95 EUR', 'text', { on: 4, now: ['6@text', '7@text'], wait: 200 }, BLUE, { on: 6, wait: '@text' }]], { z: 26, gap: 12 });
+    s += a.s + t.txt(98, 160, 'One line of the payment service', { on: 4, wait: 200 }, { c: 'k' });
+    s += k.card(a.x[3], 344, a.w[3], 88, text(a.x[3] + 24, 382, 'An order is paid', B) + text(a.x[3] + 24, 416, 'With its number and its price', { c: 'k' }), { on: 6, now: ['6@paid'], wait: '@order' });
+    s += k.card(98, 344, 604, 88, text(122, 382, 'Each program has its own form', B) + text(122, 416, 'Almost each line has a time and a text', { c: 'k' }), { on: 7, now: ['7@form'], wait: '@program' });
     // where you meet logs
-    s += t.txt(98, 482, 'You meet logs', { on: 7, wait: '@meet' }, B);
-    s += part('<g transform="translate(98 502)">' + k.rack(344, 128, '', 'Server') + '</g>' + k.logSign(270, 588, 58), KP({ on: 7, now: ['7@server'], wait: '@server' })) + part(k.crate(468, 502, 344, 128, 'Container', { fs: 26 }), KP({ on: 7, now: ['7@container'], wait: '@container' }));
-    s += k.card(838, 502, 346, 128, text(862, 536, 'Pipeline', B) + [0, 1, 2].map(function (i) { return (i ? '<path class="own" d="M' + (884 + i * 104 - 78) + ',584 h52" stroke="#A9B9D6" stroke-width="5" stroke-linecap="round"/>' : '') + k.tick(888 + i * 104, 584); }).join(''), { on: 7, now: ['7@pipeline'], wait: '@pipeline' });
+    s += t.txt(98, 482, 'You meet logs', { on: 8, wait: '@meet' }, B);
+    s += part('<g transform="translate(98 502)">' + k.rack(344, 128, '', 'Server') + '</g>' + k.logSign(270, 588, 58), KP({ on: 8, now: ['8@server'], wait: '@server' })) + part(k.crate(468, 502, 344, 128, 'Container', { fs: 26 }), KP({ on: 8, now: ['8@container'], wait: '@container' }));
+    s += k.card(838, 502, 346, 128, text(862, 536, 'Pipeline', B) + [0, 1, 2].map(function (i) { return (i ? '<path class="own" d="M' + (884 + i * 104 - 78) + ',584 h52" stroke="#A9B9D6" stroke-width="5" stroke-linecap="round"/>' : '') + k.tick(888 + i * 104, 584); }).join(''), { on: 8, now: ['8@pipeline'], wait: '@pipeline' });
     return { s: s, dy: 6 };
   };
 

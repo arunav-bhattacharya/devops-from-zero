@@ -24,11 +24,11 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One grey line of 48,000 |  | 43 s |
-| 2 | Two hours of grey lines |  | 37 s |
+| 1 | One grey line of 48,000 |  | 48 s |
+| 2 | Two hours of grey lines |  | 40 s |
 | 3 | A metal detector on the beach | Beach | 25 s |
 | 4 | No sound, but a ring | Beach | 26 s |
-| 5 | What is a log? |  | 39 s |
+| 5 | What is a log? |  | 45 s |
 | 6 | What is a log level? |  | 29 s |
 | 7 | Which file? Ask find |  | 36 s |
 | 8 | How large is it? Ask wc |  | 26 s |
@@ -40,36 +40,37 @@
 | 14 | What is a regular expression? |  | 35 s |
 | 15 | One pattern for three words |  | 36 s |
 | 16 | Three lines of 48,000 |  | 29 s |
-| 17 | Why only a warning? |  | 32 s |
+| 17 | Why only a warning? |  | 38 s |
 | 18 | The lines around the line |  | 31 s |
 | 19 | The first good payment |  | 37 s |
 | 20 | Each answer made the next question |  | 27 s |
 | 21 | When is something else better? |  | 28 s |
-| 22 | Dos and don’ts |  | 45 s |
+| 22 | Dos and don’ts |  | 51 s |
 | 23 | That night again, and your turn |  | 36 s |
 
-Total: about 12:30.
+Total: about 12:55.
 
 ### 1. One grey line of 48,000
 
-**Picture:** Max at his desk at night (max-office). His screen is the terminal with the log: equal grey lines with INFO. At “error” a search field with the word error comes, and its result: no line. At “read” the lines go up, screen after screen, and a clock goes from ten past ten to ten past twelve. Signs: Expected “Reason in one minute” (green), Wrong “Two hours of scrolling” (red). Behind the scene, at “one line”: an endless paper roll that runs over the table and onto the floor, full of equal grey lines, straight and large. One single line in the middle is red: “WARN bank login refused: key expired”. At the title the roll is cut to one short strip. The line on it is green, with its line number 44612.
+**Picture:** Max at his desk at night (max-office). His screen is the terminal with the log: equal grey lines with INFO. At “bank” one line says what the payment service does: it asks the bank. At “error” a search field with the word error comes, and its result: no line. At “read” the lines go up, screen after screen, and a clock goes from ten past ten to ten past twelve. Signs: Expected “Reason in one minute” (green), Wrong “Two hours of scrolling” (red). Behind the scene, at “one line”: an endless paper roll that runs over the table and onto the floor, full of equal grey lines, straight and large. One single line in the middle is red: “WARN bank login refused: key expired”. At the title the roll is cut to one short strip. The line on it is green, with its line number 44612.
 
 1. Since ten in the evening, no customer can pay in your online shop.
-2. You open the log of the payment service: the file where it writes down what it does.
-3. You search for the word error, and the log has none.
-4. So you read line after line, and all of the forty-eight thousand lines look the same.
-5. After two hours, the shop still takes no money.
-6. One line has the reason. But it is only a warning, and after it come normal lines again.
-7. The right search in this log file finds it in less than one second.
-8. In this video, you look into a large log, search it with grep, and describe a text by its shape.
+2. The payment service is one program of the shop. It asks the bank for the money.
+3. You open its log: the file where it writes down what it does.
+4. You search for the word error, and the log has none.
+5. So you read line after line, and all of the forty-eight thousand lines look the same.
+6. After two hours, the shop still takes no money.
+7. One line has the reason. But it is only a warning, and after it come normal lines again.
+8. The right search in this log file finds it in less than one second.
+9. In this video, you look into a large log, search it with grep, and describe a text by its shape.
 
 ### 2. Two hours of grey lines
 
-**Picture:** Max at the left with his laptop. A line goes from the laptop to a server (a rack) with the sign of Bookshop, and in it the file payments.log. At “rang” his phone with the clock 22:10 and the text “I cannot pay. My order: 5521”, under the name Bookshop. Then one screen with 50 grey lines. At “sixty” the screen becomes a long row of small screens, with the number 960. The clock goes from 22:10 to 00:10. At the last sentence the row fades, and one large question mark stands over the file.
+**Picture:** Max at the left with his laptop. A line goes from the laptop to a server (a rack) with the sign of Bookshop, and in it the file payments.log. At “call” his card says: on call tonight. At “rang” his phone with the clock 22:10 and the text “I cannot pay. My order: 5521”, under the name Bookshop. Then one screen with 50 grey lines. At “sixty” the screen becomes a long row of small screens, with the number 960. The clock goes from 22:10 to 00:10. At the last sentence the row fades, and one large question mark stands over the file.
 
 1. This was the night of Max, an engineer who looks after the online shop Bookshop.
-2. He was on call, and at ten past ten his phone rang.
-3. The message: a customer cannot pay the order fifty-five twenty-one.
+2. He was on call. This means: this night, his phone rings when the shop has a problem.
+3. At ten past ten, it rang. A customer cannot pay the order fifty-five twenty-one.
 4. Nobody knew when it began, so he opened the log at its first line, and read.
 5. One screen shows fifty lines. This log has nine hundred and sixty screens.
 6. With seven or eight seconds for each one, this takes two hours, and tired eyes miss a line.
@@ -97,15 +98,16 @@ Total: about 12:30.
 
 ### 5. What is a log?
 
-**Picture:** Flat again. A page payments.log. At “one line for each event” three events come from the left (a card payment, a health check, a disk) and each one becomes a line at the bottom of the page. Then one real line stands large: “2026-11-27 22:00:01 INFO payments order=5508 paid: 19.95 EUR”. Its parts get their names at their words: date and time, level, service, text. At the last sentence three small signs: server, container, pipeline.
+**Picture:** Flat again. A page payments.log. At “one line for each event” three events come from the left (a card payment, a health check with its question “Do you still run?”, a disk) and each one becomes a line at the bottom of the page. Then one real line stands large: “2026-11-27 22:00:01 INFO payments order=5508 paid: 19.95 EUR”. Its parts get their names at their words: date and time, level, service, text. At the last sentence three small signs: server, container, pipeline.
 
 1. A log is a text file. A program writes one line into it for each event.
-2. A new line always comes at the end, so the last line is the newest one.
-3. Look at one line of the payment service. First come the date and the time.
-4. Then comes the level, and then the name of the service: payments.
-5. The rest is the text: an order is paid, with its number and its price.
-6. Each program has its own form, but almost each line has a time and a text.
-7. You meet logs on a server, in a container, and in the steps of a pipeline.
+2. One event is a payment. Another one is a health check: a small question, do you still run?
+3. A new line always comes at the end, so the last line is the newest one.
+4. Look at one line of the payment service. First come the date and the time.
+5. Then comes the level, and then the name of the service: payments.
+6. The rest is the text: an order is paid, with its number and its price.
+7. Each program has its own form, but almost each line has a time and a text.
+8. You meet logs on a server, in a container, and in the steps of a pipeline.
 
 ### 6. What is a log level?
 
@@ -235,14 +237,15 @@ Total: about 12:30.
 
 ### 17. Why only a warning?
 
-**Picture:** The line large, with a mark on WARN. Beside it the rule of the service as three small steps: login refused, stop all payments, write one line. At “again and again” many arrows go to the bank and are crossed out, one arrow stays. Then a line of time from 22:00 to 00:12: one amber point at 22:00:03, and after it only grey points, with “order=... not started” and “health check ok”. No red point at all.
+**Picture:** The line large, with a mark on WARN. Beside it the rule of the service as three small steps: login refused, stop all payments, write one line. At “again and again” many arrows go to the bank and are crossed out, one arrow stays. Then a line of time from 22:00 to 00:12: one amber point at 22:00:03, and after it only grey points, with “order=... not started” and “health check ok”. No red point at all. At “asks” a card shows the health check: it asks “Do you still run?”, and not “Can the customers pay?”.
 
 1. Why is this line a warning, and not an error? The developer made a rule.
 2. If the bank refuses the login, the service stops all payments.
 3. So it does not ask the bank again and again with a wrong key.
 4. For the service, this was a plan that worked. It wrote one warning, and continued.
 5. After that came normal lines: orders that did not start, and a health check that said OK.
-6. The reason was in the log all the time. But nobody asked for it.
+6. The health check asks only: do you still run? It does not ask: can the customers pay?
+7. The reason was in the log all the time. But nobody asked for it.
 
 ### 18. The lines around the line
 
@@ -291,16 +294,17 @@ Total: about 12:30.
 
 ### 22. Dos and don’ts
 
-**Picture:** Two columns: three things to do (green ticks), three things not to do (red crosses), each with its reason. The last sentence gets a line of its own below the two columns.
+**Picture:** Two columns: three things to do (green ticks), three things not to do (red crosses), each with its reason. At the sentence about the shell two cards stand in the free right column: the line with no quotes gives the output to another tool, and in quotes it is a part of the pattern. The last sentence gets a line of its own below the two columns.
 
 1. Some rules help you with each log.
 2. Start with a thing that you know, such as an order number or a time. Then the answer is short.
-3. Put the pattern in single quotes, because the vertical line has its own meaning in the terminal.
-4. Read the lines around a result, because one line does not show the order of events.
-5. Do not search only for the word error, because the reason can be a warning.
-6. Do not believe an empty answer at once, because the pattern can be wrong.
-7. Do not print a large log with cat, because nobody can read lines that fly past.
-8. And never write a password or a card number into a log, because many people can read it.
+3. Put the pattern in single quotes, because the shell uses the vertical line for itself.
+4. For the shell, it means: give the output to another tool. In quotes, it is part of the pattern.
+5. Read the lines around a result, because one line does not show the order of events.
+6. Do not search only for the word error, because the reason can be a warning.
+7. Do not believe an empty answer at once, because the pattern can be wrong.
+8. Do not print a large log with cat, because nobody can read lines that fly past.
+9. And never write a password or a card number into a log, because many people can read it.
 
 ### 23. That night again, and your turn
 

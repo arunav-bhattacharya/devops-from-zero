@@ -69,10 +69,14 @@ S2 = """In a pipeline, a machine does the same steps for each change, and each s
 
 | Step | What the machine does | What it can find |
 |---|---|---|
-| Build | It makes a program from the code | Code that does not fit together |
+| Build | It makes one program from the code and the finished parts | A part that is missing, or code that does not fit |
 | Test | It uses the program and compares the answers | A wrong result, such as a price |
-| Package | It puts the program and all that it needs into one file | A part that is missing |
+| Package | It puts the program into one file with a number | A file that the program needs, but that nobody added |
 | Deploy | It starts the new version in production | A version that does not start |
+
+**Why code needs a build.** People write code as text in files. A customer cannot use this text, and one file alone is not the shop. The build takes all files, adds the finished parts from other people, and makes one program that a computer can start. The program does not change when you change the text later. So each change needs a new build.
+
+The form of the program depends on the language. For Java, the build translates the text into another form for the computer. For Python, a second program reads the text at the start, so the build only puts the files and the finished parts together. The rule is the same: text goes in, and something that can start comes out.
 
 The test step finds only what somebody wrote a test for. These two files are real. The first one is the fix that Olivia sent on Friday:
 
@@ -98,7 +102,7 @@ FAILED (failures=1)
 
 Read `20 != 25` from left to right: the program gave 20, and the test wanted 25. So the fix is wrong for an order with gift wrap. With the old code, `return book + GIFT_WRAP`, the other test fails with `25 != 20`. The old code and the first fix each have one error, and only the two tests together show it.
 
-Continuous integration has a limit of time. DORA, the research program of part 5, gives about ten minutes as the longest time for the tests. With a slower machine, people do not wait for the answer."""
+Continuous integration has a limit of time. DORA (DevOps Research and Assessment), the research program of part 5, gives about ten minutes as the longest time for the tests. With a slower machine, people do not wait for the answer."""
 
 # ------------------------------------------------------------------ part 4
 S3 = """The way has nine steps in three fields. This course goes along it, and each group of lessons owns a piece.
@@ -108,6 +112,15 @@ S3 = """The way has nine steps in three fields. This course goes along it, and e
 | Make | Code, build, test | Is the change correct? |
 | Deliver | Package, release, deploy | How does it get to the customers? |
 | Run | Run, observe, feedback | Does it work for them, and what is next? |
+
+Two of these steps sound the same. To deploy is work: the machine puts a version into production. To release is a decision: the customers may use it. In the Bookshop, one click does both. They can also have different days:
+
+| Day | What happens to the page for gift cards | Its name |
+|---|---|---|
+| Friday | The machine puts it into production, with a switch in the code on "off" | Deployment |
+| Monday | A person sets the switch to "on", and the customers see the page | Release |
+
+This gives the team a quiet moment. If the new version stops the shop, the team sees it on Friday, and not on the Monday that it promised to the customers.
 
 When you meet a new tool, ask for its step on the way. A tool with a long list of functions still has one main place.
 
@@ -156,7 +169,7 @@ The film uses short names. DORA uses these full names, and each number has one e
 | Change fail rate | Share of deployments that need a repair at once | 20% |
 | Deployment rework rate | Share of unplanned deployments because of a fault in production | 10% |
 
-The first three show the flow, and DORA calls them throughput. The last two show the harm, and DORA calls them instability.
+The first three show the flow, and DORA calls them throughput. The recovery time is one of them, because a repair is also a change that must arrive fast. The last two show the harm, and DORA calls them instability.
 
 A small script does the same calculation:
 
@@ -293,23 +306,23 @@ SECTIONS = [
      "q": "Why do two good teams make such a queue?",
      "next": "One team brings many small changes. Who checks and carries them all?",
      "refs": [{"title": "DORA: work in small batches", "url": DORA + "capabilities/working-in-small-batches/", "kind": "read"}]},
-    {"h": "The pipeline", "steps": [8, 13], "still": "10.96", "body": S2, "try": T2, "no_figure": FILM,
+    {"h": "The pipeline", "steps": [8, 15], "still": "11.96", "body": S2, "try": T2, "no_figure": FILM,
      "q": "One team brings many small changes. Who checks and carries them all?",
      "next": "How do all these steps fit together, and where does this course begin?",
      "refs": [{"title": "DORA: continuous integration", "url": DORA + "capabilities/continuous-integration/", "kind": "read"},
               {"title": "DORA: continuous delivery", "url": DORA + "capabilities/continuous-delivery/", "kind": "read"}]},
-    {"h": "The full way in one picture", "steps": [14, 14], "still": "14.96", "body": S3, "try": T3, "no_figure": "The film shows the map. The course and its groups are a table.",
+    {"h": "The full way in one picture", "steps": [16, 16], "still": "16.96", "body": S3, "try": T3, "no_figure": "The film shows the map. The course and its groups are a table.",
      "q": "How do all these steps fit together, and where does this course begin?",
      "next": "How do you know that the new way is better?"},
-    {"h": "Five numbers", "steps": [15, 18], "still": "18.96", "body": S4, "try": T4, "no_figure": "Each number has a name, a rule and a value, so a table says it.",
+    {"h": "Five numbers", "steps": [17, 20], "still": "20.96", "body": S4, "try": T4, "no_figure": "Each number has a name, a rule and a value, so a table says it.",
      "q": "How do you know that the new way is better?",
      "next": "You have five numbers. What do you change on Monday?",
      "refs": [{"title": "DORA: the five software delivery metrics", "url": DORA + "guides/dora-metrics/", "kind": "docs"},
               {"title": "DORA: the history of the metrics", "url": DORA + "guides/dora-metrics/history/", "kind": "read"}]},
-    {"h": "What to change first", "steps": [19, 20], "still": "20.96", "body": S5, "try": T5, "figure": FIG,
+    {"h": "What to change first", "steps": [21, 22], "still": "22.96", "body": S5, "try": T5, "figure": FIG,
      "q": "You have five numbers. What do you change on Monday?",
      "next": "Does a small app need all this?"},
-    {"h": "Dos and don\u2019ts", "steps": [21, 23], "still": "22.96", "body": S6, "no_figure": "Three cases with one answer each are a table.",
+    {"h": "Dos and don\u2019ts", "steps": [23, 25], "still": "24.96", "body": S6, "no_figure": "Three cases with one answer each are a table.",
      "q": "Does a small app need all this?",
      "next": "You know the way now. To walk on it, you need some tools on your computer: the lesson [Set up your laptop](#d02) installs them and tests each one."},
 ]
@@ -389,12 +402,12 @@ L = {
     "terms": [
         {"term": "DevOps", "plain": "A way of work in which one team builds the software and also runs it."},
         {"term": "Production", "plain": "The live system that the customers use."},
-        {"term": "Release", "plain": "A set of changes that goes to the customers together."},
+        {"term": "Build", "plain": "The work that makes one program from the text of the code. A computer can start the program."},
+        {"term": "Release", "plain": "A set of changes that goes to the customers together. To release is a decision of people."},
         {"term": "Pipeline", "plain": "Fixed steps that a machine does in the same order for each change."},
         {"term": "Continuous integration (CI)", "plain": "Each person adds small changes to the shared code each day, and a machine builds and tests each one."},
         {"term": "Continuous delivery (CD)", "plain": "Each change that passes is ready for the customers at any time."},
-        {"term": "Deployment", "plain": "The step that puts a new version into production."},
-        {"term": "Change lead time", "plain": "The time from the saved change until it is live. It is one of the five DORA numbers."}],
+        {"term": "Deployment", "plain": "The work of the machine that puts a new version into production."}],
     "commands": [
         {"cmd": "python3 way.py fix.csv", "what": "Show the work and the waits of one change."},
         {"cmd": "python3 test_price.py", "what": "Run the two tests of the price."},

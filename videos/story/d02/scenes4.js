@@ -1,5 +1,5 @@
-/* Steps 16 to 20: the shelf of one project, its tests, the app in the browser, the history, and the copy on GitHub.
-   GH: the output of `gh repo create` in step 20. It comes from the source code of gh, not from a run. After the real run, change it only here. */
+/* Steps 18 to 22: the shelf of one project, its tests, the app in the browser, the history, and the copy on GitHub.
+   GH: the output of `gh repo create` in step 22. It comes from the source code of gh, not from a run. After the real run, change it only here. */
 var D02_GH = {
   repo: 'mia-bookshop/hello-devops',
   created: '✓ Created repository mia-bookshop/hello-devops on github.com',
@@ -15,8 +15,8 @@ var D02_GH = {
   var pack = function (x, y, w, h, s, c, fs) { return '<g class="own"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="8" fill="' + k.twoTone(c) + '"/><path d="M' + (x + w / 2 - 13) + ',' + y + ' h26 v16 h-26 z" fill="#fff" fill-opacity=".35"/><text x="' + (x + w / 2) + '" y="' + (y + h / 2 + (fs || 24) * .35 + 5) + '" text-anchor="middle" style="font-size:' + (fs || 24) + 'px;font-weight:650;fill:#fff">' + s + '</text></g>'; };
   var F3 = '#3F74C4', F2 = '#7A5FB4';
 
-  // step 16: one shelf for all, then one shelf for each project; venv, activate, the PATH
-  S[16] = function () {
+  // step 18: one shelf for all, then one shelf for each project; venv, activate, the PATH
+  S[18] = function () {
     var s = '', O = 5, T = k.tt(96, 112, 640, 300, 'Terminal', { on: 5, now: [] , wait: 0 }, 78, 42, PJ), X = 764, W = 420, y = function (i) { return 206 + i * 52; };
     s += part(k.known('package', 640, 250, 130) + text(640, 372, 'Flask', { a: 'middle', s: 'font-size:38px;font-weight:700' }) + text(640, 412, 'A package for web apps', { a: 'middle', c: 'k', s: 'font-size:26px' }) + text(640, 500, 'Where does it go?', { a: 'middle', s: 'font-size:32px;font-weight:650' }), KP({ on: 0, off: 2, now: ['1@flask'] }));
     // two projects
@@ -35,8 +35,8 @@ var D02_GH = {
     return { s: s, dy: 6 };
   };
 
-  // step 17: pip fills the shelf, three tests run; a new window has no .venv
-  S[17] = function () {
+  // step 19: pip fills the shelf, three tests run; a new window has no .venv
+  S[19] = function () {
     var s = '', T = k.tt(96, 108, 748, 262, 'Terminal', { on: 0 }, 76, 36, PV), N = k.tt(96, 398, 700, 238, 'A new window', { on: 4, now: ['4@window'], wait: '@new' }, 72, 34, PJ), X = 868, W = 316, PX = 824, PW = 360;
     s += T.s + T.idle(0, { on: 0, off: '1@puts' }) + T.cmd(0, '$ pip install -r requirements-dev.txt', { on: 1, now: ['1@pip', '1@reads'], wait: '@puts' }) + T.out(1, 'Successfully installed blinker-1.9.0 click-8.5.1 ...', { on: 1, now: [], wait: '@file' });
     s += T.idle(2, { on: 1, off: 2, wait: '@file' }) + T.typ('y17', 2, '$ pytest -q', { on: 2, now: ['2@pytest'] }, 500, 46) + T.out(3, '...                                          [100%]', { on: 3, now: ['3@run'], wait: '@run' }) + T.out(4, '3 passed in 0.09s', { on: 3, now: ['3@pass'], wait: '@pass' });
@@ -54,27 +54,30 @@ var D02_GH = {
     return k.typed({ s: s, dy: 6 }, 6);
   };
 
-  // step 18: the app waits at a port of this computer; the browser shows its answer
-  S[18] = function () {
+  // step 20: the app waits at a port of this computer; the browser shows its answer
+  S[20] = function () {
     var s = '', T = k.tt(96, 108, 520, 172, 'Terminal', { on: 0 }, 78, 42, PV), X = 646, W = 538;
-    s += T.s + T.idle(0, { on: 0, off: '1@starts' }) + T.cmd(0, '$ python app.py', { on: 1, now: ['1@starts'], wait: '@starts' }) + T.out(1, '* Running on http://127.0.0.1:8000', { on: 2, now: ['2@waits'], wait: '@waits' });
+    s += T.s + T.idle(0, { on: 0, off: '1@starts' }) + T.cmd(0, '$ python app.py', { on: 1, now: ['1@starts'], wait: '@starts' }) + T.out(1, '* Running on http://127.0.0.1:8000', { on: 3, now: ['3@waits'], wait: '@waits' });
     // the address, large
-    var A = k.anatomy(X + 6, 166, [['localhost', 'This computer', { on: 2, now: ['2@localhost', '3@localhost'], wait: '@localhost' }, '#46536C', { on: 3, wait: '@this' }], [':8000', 'The port', { on: 2, now: ['2@port', '3@port'], wait: '@port' }, BLUE, { on: 3, wait: '@port' }]], { z: 34, gap: 14 }); s += A.s;
-    // the laptop with its door
-    s += t.laptop(118, 318, 476, { on: 0, now: ['3@computer'] }, '<rect class="own" x="122" y="322" width="468" height="278" rx="8" fill="#F4F7FC"/>' + text(144, 362, 'The laptop of Mia', B));
-    s += part('<rect class="hl" x="392" y="372" width="174" height="212" rx="16"/>' + k.known('python', 480, 412, 60) + text(480, 470, 'app.py', { a: 'middle', s: 'font-weight:650' }), KP({ on: 1, now: ['1@starts', '1@app'], wait: '@starts' }));
-    s += part('<g class="own"><rect x="336" y="384" width="42" height="200" rx="4" fill="#CBD8EC"/><rect x="340" y="430" width="50" height="106" rx="5" fill="' + k.twoTone(BLUE) + '" stroke="#1F4FA8" stroke-width="1.600"/><circle cx="380" cy="486" r="4.500" fill="#fff"/></g>' + text(357, 420, '8000', { a: 'middle', s: 'font-size:22px;font-weight:700' }), KP({ on: 2, now: ['3@door'], wait: '@port' }));
-    s += part(k.known('browser', 200, 484, 72) + text(200, 552, 'Browser', { a: 'middle', s: 'font-weight:650' }), KP({ on: 3, now: ['4@browser'], wait: '@same' })) + t.ar('M244,470 H318', [330, 470], { on: 4, wait: '@opens' }, NAVY, { w: 3.4, k: 1.3 }) + t.ar('M330,502 H256', [244, 502], { on: 4, wait: '@says' }, OK, { a: 180, w: 3.4, k: 1.3 });
+    var A = k.anatomy(X + 6, 166, [['localhost', 'This computer', { on: 4, now: ['4@localhost', '5@localhost'], wait: '@localhost' }, '#46536C', { on: 4, wait: '@same' }], [':8000', 'The port', { on: 3, now: ['3@port', '5@port'], wait: '@port' }, BLUE, { on: 3, wait: '@port' }]], { z: 34, gap: 14 }); s += A.s;
+    s += part('<rect class="own" x="' + (96 + 24 + 12 * 20 - 3) + '" y="' + (T.y(1) - 17) + '" width="' + (12 * 9 + 6) + '" height="34" rx="7" fill="none" stroke="#F2BD62" stroke-width="3.400"/>', KP({ on: 4, off: 5, now: [], wait: '@number' }));
+    // the laptop with three programs, each at its own door
+    s += t.laptop(118, 318, 476, { on: 0, now: ['4@computer'] }, '<rect class="own" x="122" y="322" width="468" height="278" rx="8" fill="#F4F7FC"/>' + text(144, 360, 'The laptop of Mia', B));
+    [['python', 'app.py', '8000', { on: 1, now: ['1@starts', '1@app', '3@app'], wait: '@starts' }], ['redis', 'Redis', '6379', { on: 2, now: ['2@programs'], wait: '@programs' }], ['package', 'Other app', '3000', { on: 2, now: ['2@programs'], wait: '@programs+200' }]].forEach(function (q, i) { var y = 406 + i * 72, m = i ? '#8794AE' : BLUE;
+      s += part('<rect class="hl" x="404" y="' + (y - 34) + '" width="176" height="68" rx="15"/><rect class="sheet" x="410" y="' + (y - 28) + '" width="164" height="56" rx="11"/>' + k.known(q[0], 436, y, 36) + text(462, y + 8, q[1], { s: 'font-size:22px;font-weight:650' }), KP(q[3]));
+      s += part('<rect class="hl" x="358" y="' + (y - 33) + '" width="44" height="66" rx="8"/><g class="own"><rect x="362" y="' + (y - 28) + '" width="36" height="56" rx="4" fill="' + k.twoTone(m) + '"/><circle cx="390" cy="' + (y + 2) + '" r="4" fill="#fff"/></g>', KP({ on: 2, now: i ? ['2@door'] : ['2@door', '3@door'], wait: L(2, '@door', 0) + i * 160 }));
+      s += t.txt(350, y + 8, q[2], { on: 3, wait: i ? '@number' : '@port' }, { a: 'end', s: 'font-size:22px;font-weight:700' + (i ? ';fill:#6E7A92' : '') }); });
+    s += part(k.known('browser', 186, 476, 72) + text(186, 544, 'Browser', { a: 'middle', s: 'font-weight:650' }), KP({ on: 4, now: ['5@browser'], wait: '@same' })) + t.ar('M226,458 L278,418', [288, 410], { on: 5, wait: '@opens' }, NAVY, { a: -38, w: 3.4, k: 1.3 }) + t.ar('M292,428 L240,470', [230, 478], { on: 5, wait: '@says' }, OK, { a: 142, w: 3.4, k: 1.3 });
     // the page
-    s += t.win(X, 318, W, 306, 'localhost:8000', 'browser', { on: 4, now: ['4@browser'], wait: '@opens' });
+    s += t.win(X, 318, W, 306, 'localhost:8000', 'browser', { on: 5, now: ['5@browser'], wait: '@opens' });
     var row = function (i, a, b, o, id) { return part('<rect class="hl" x="' + (X + 16) + '" y="' + (398 + i * 40 - 20) + '" width="' + (W - 190) + '" height="40" rx="8"/>' + k.mono2(X + 30, 398 + i * 40 + 7, a, 22) + (b ? k.mono2(X + 30 + a.length * 13.2, 398 + i * 40 + 7, b, 22, '#1F5B3E') : ''), KP(o)); };
-    s += row(0, '{"host":"mia-laptop",', '', { on: 4, now: [], wait: '@app' }) + row(1, '"message":"Hello, DevOps!",', '', { on: 4, now: ['4@hello'], wait: '@says' }) + row(2, '"version":"dev",', '', { on: 4, now: [], wait: '@app' }) + row(3, '"visits":1}', '', { on: 4, off: '5@again', now: ['5@visits'], wait: '@app' }) + row(3, '"visits":2}', '', { on: 5, now: ['5@two'], wait: '@again' });
-    s += part('<g class="own"><rect x="' + (X + W - 148) + '" y="470" width="124" height="128" rx="18" fill="#EEF3FB" stroke="#A9B9D6" stroke-width="1.600"/></g>' + text(X + W - 86, 502, 'Visits', { a: 'middle', c: 'k', s: 'font-size:22px' }), KP({ on: 5, now: [], wait: '@counts' })) + k.roll('r18', X + W - 86, 576, ['1', '2'], 66, { on: 5, now: [], wait: '@counts' }, { a: 'middle', c: '#2F7D55' });
-    return { s: s, dy: 6, go: k.each(5, function (n, mv) { if (n === 5) k.rollTo('r18', 2, mv, 0, [[L(5, '@again', 0), 1]]); else k.rollTo('r18', 2, false, 0); }) };
+    s += row(0, '{"host":"mia-laptop",', '', { on: 5, now: [], wait: '@app' }) + row(1, '"message":"Hello, DevOps!",', '', { on: 5, now: ['5@hello'], wait: '@says' }) + row(2, '"version":"dev",', '', { on: 5, now: [], wait: '@app' }) + row(3, '"visits":1}', '', { on: 5, off: '6@again', now: ['6@visits'], wait: '@app' }) + row(3, '"visits":2}', '', { on: 6, now: ['6@two'], wait: '@again' });
+    s += part('<g class="own"><rect x="' + (X + W - 148) + '" y="470" width="124" height="128" rx="18" fill="#EEF3FB" stroke="#A9B9D6" stroke-width="1.600"/></g>' + text(X + W - 86, 502, 'Visits', { a: 'middle', c: 'k', s: 'font-size:22px' }), KP({ on: 6, now: [], wait: '@counts' })) + k.roll('r18', X + W - 86, 576, ['1', '2'], 66, { on: 6, now: [], wait: '@counts' }, { a: 'middle', c: '#2F7D55' });
+    return { s: s, dy: 6, go: k.each(6, function (n, mv) { if (n === 6) k.rollTo('r18', 2, mv, 0, [[L(6, '@again', 0), 1]]); else k.rollTo('r18', 2, false, 0); }) };
   };
 
-  // step 19: git init, git add, git commit: the first point of the history
-  S[19] = function () {
+  // step 21: git init, git add, git commit: the first point of the history
+  S[21] = function () {
     var s = '', T = k.tt(96, 100, 1088, 264, 'Terminal', { on: 0 }, 70, 34, PV), BR = { branch: 1 }, FI = ['app.py', 'test_app.py', 'requirements.txt', 'requirements-dev.txt', '.gitignore'], X = 640, Y = 484, i;
     s += T.s + T.idle(0, { on: 0, off: '2@init' }) + T.cmd(0, '$ git init -b main', { on: 2, now: ['2@init'], wait: '@init' }) + T.out(1, 'Initialized empty Git repository in ~/hello-devops/.git/', { on: 2, now: ['2@makes'], wait: '@makes' });
     s += T.idle(2, { on: 2, off: '3@add', wait: '@makes' }, BR) + T.cmd(2, '$ git add .', { on: 3, now: ['3@add', '3@dot'], wait: '@add' }, BR) + T.idle(3, { on: 3, off: '5@commit', wait: '@chooses' }, BR) + T.cmd(3, '$ git commit -m "First version"', { on: 5, now: ['5@commit', '5@message'], wait: '@commit' }, BR) + T.out(4, '[main (root-commit) 116f442] First version', { on: 5, now: ['5@saves'], wait: '@saves' }) + T.out(5, ' 5 files changed, 104 insertions(+)', { on: 5, now: [], wait: '@five' });
@@ -89,8 +92,8 @@ var D02_GH = {
     return { s: s, dy: 6 };
   };
 
-  // step 20: a second copy on GitHub
-  S[20] = function () {
+  // step 22: a second copy on GitHub
+  S[22] = function () {
     var s = '', G = k.real.gh, T = k.tt(96, 372, 1088, 268, 'Terminal', { on: 3, now: [], wait: 0 }, 70, 34, { dir: 'hello-devops', venv: 1, branch: 1 }), GX = 744, GW = 440, dot = function (x, y) { return '<g class="own"><circle cx="' + x + '" cy="' + y + '" r="19" fill="#fff"/><circle cx="' + x + '" cy="' + y + '" r="15" fill="#3F74C4"/></g>'; };
     s += t.laptop(118, 108, 356, { on: 0, now: ['1@laptop'] }, '<rect class="own" x="122" y="112" width="348" height="206" rx="8" fill="#F4F7FC"/>') + part(k.known('git', 156, 146, 40) + text(186, 155, 'hello-devops', B) + '<path class="own" d="M160,216 H430" stroke="#A9B9D6" stroke-width="6" stroke-linecap="round"/>' + dot(206, 216) + text(206, 268, 'First version', { a: 'middle', s: 'font-weight:650' }), KP({ on: 0, now: ['1@history'] }));
     s += part('<g class="own"><rect x="115" y="105" width="362" height="219" rx="12" fill="#2B313D" fill-opacity=".93"/></g><g transform="translate(296 188) scale(2)">' + k.xmark(0, 0) + '</g>' + '<text x="296" y="256" text-anchor="middle" style="font-size:28px;font-weight:650;fill:#F4A79A">The only copy is lost</text>', KP({ on: 1, off: 2, now: [], wait: '@breaks' }));
@@ -103,15 +106,16 @@ var D02_GH = {
     s += k.card(96, 424, 1088, 150, k.known('laptop', 176, 499, 84) + text(246, 488, 'One copy, on one laptop', { s: 'font-size:32px;font-weight:700' }) + text(246, 530, 'All commits of Mia are here, and nowhere else', { c: 'k', s: 'font-size:27px' }), { on: 1, off: '2@remote', now: ['1@only'], wait: '@only' });
     // the sign-in
     s += T.s + T.idle(0, { on: 3, off: '3@runs', wait: 0 }) + T.cmd(0, '$ gh auth login', { on: 3, off: 4, now: ['3@login'], wait: '@runs' });
-    s += part(text(GX + GW / 2, 214, 'Sign in as mia-bookshop', { a: 'middle', s: 'font-size:26px;font-weight:650' }), KP({ on: 3, off: '5@makes', now: ['3@browser'], wait: '@browser' })) + part('<g class="own"><rect x="' + (GX + 110) + '" y="246" width="220" height="60" rx="12" fill="' + G.green + '"/></g><text x="' + (GX + GW / 2 + 14) + '" y="285" text-anchor="middle" style="font-size:25px;font-weight:650;fill:#fff">Signed in</text><path class="own" d="M' + (GX + 138) + ',276 l8,8 l14,-17" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>', KP({ on: 3, off: '5@makes', now: [], wait: '@signs' }));
+    s += part(text(GX + GW / 2, 214, 'Sign in as mia-bookshop', { a: 'middle', s: 'font-size:26px;font-weight:650' }), KP({ on: 3, off: '6@makes', now: ['3@browser'], wait: '@browser' })) + part('<g class="own"><rect x="' + (GX + 110) + '" y="246" width="220" height="60" rx="12" fill="' + G.green + '"/></g><text x="' + (GX + GW / 2 + 14) + '" y="285" text-anchor="middle" style="font-size:25px;font-weight:650;fill:#fff">Signed in</text><path class="own" d="M' + (GX + 138) + ',276 l8,8 l14,-17" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>', KP({ on: 3, off: '6@makes', now: [], wait: '@signs' }));
     // one command, three jobs
     s += T.typ('y20', 0, '$ gh repo create hello-devops \\', { on: 4, now: ['4@line'] }, 300, 44) + T.typ('z20', 1, '    --public --source=. --push', { on: 4, now: ['4@line'], wait: 1900 }, 1950, 44, { venv: 0, branch: 0 });
-    s += T.out(2, D02_GH.created, { on: 5, now: ['5@makes'], wait: '@makes' }) + T.out(3, D02_GH.url, { on: 5, now: [], wait: '@makes' }) + T.out(4, D02_GH.remote, { on: 5, now: ['5@saves'], wait: '@saves' }) + T.out(5, D02_GH.pushed, { on: 6, now: ['6@pushes'], wait: '@pushes' });
-    s += part(text(GX + 24, 200, D02_GH.repo, { s: 'font-size:24px;font-weight:650;fill:' + G.blue }) + '<path class="own" d="M' + (GX + 30) + ',252 H' + (GX + GW - 40) + '" stroke="#A9B9D6" stroke-width="6" stroke-linecap="round"/>', KP({ on: 5, off: 7, now: ['5@repository'], wait: '@makes' })) + part(text(GX + 24, 310, 'Empty', { c: 'k' }), KP({ on: 5, off: '6@commit', now: [], wait: '@repository' })) + part(dot(GX + 76, 252) + text(GX + 30, 310, 'First version', B), KP({ on: 6, off: 7, now: ['6@commit'], wait: '@remote' }));
-    s += t.ar('M500,216 H722', [736, 216], { on: 5, now: ['5@address'], wait: '@address' }, NAVY, { w: 4, k: 1.4 }) + part('<g class="own"><rect x="552" y="150" width="116" height="44" rx="12" fill="' + k.twoTone(NAVY) + '"/></g><text class="mono" x="610" y="179" text-anchor="middle" style="font-size:23px;fill:#fff">origin</text>', KP({ on: 5, now: ['5@remote'], wait: '@remote' })) + k.dot('p20', '#3F74C4');
+    s += k.card(640, 470, 520, 128, k.mono2(664, 520, '--public', 22, '#1F4FA8') + k.mono2(664, 566, '--source=.', 22, '#1F4FA8'), { on: 5, off: 6, now: [], wait: '@public' }) + t.txt(826, 520, 'Each person can read it', { on: 5, off: 6, now: ['5@read'], wait: '@each' }, { s: 'font-weight:600' }) + t.txt(826, 566, 'The dot: this folder', { on: 5, off: 6, now: ['5@folder'], wait: '@dot' }, { s: 'font-weight:600' });
+    s += T.out(2, D02_GH.created, { on: 6, now: ['6@makes'], wait: '@makes' }) + T.out(3, D02_GH.url, { on: 6, now: [], wait: '@makes' }) + T.out(4, D02_GH.remote, { on: 6, now: ['6@saves'], wait: '@saves' }) + T.out(5, D02_GH.pushed, { on: 7, now: ['7@pushes'], wait: '@pushes' });
+    s += part(text(GX + 24, 200, D02_GH.repo, { s: 'font-size:24px;font-weight:650;fill:' + G.blue }) + '<path class="own" d="M' + (GX + 30) + ',252 H' + (GX + GW - 40) + '" stroke="#A9B9D6" stroke-width="6" stroke-linecap="round"/>', KP({ on: 6, off: 8, now: ['6@repository'], wait: '@makes' })) + part(text(GX + 24, 310, 'Empty', { c: 'k' }), KP({ on: 6, off: '7@commit', now: [], wait: '@repository' })) + part(dot(GX + 76, 252) + text(GX + 30, 310, 'First version', B), KP({ on: 7, off: 8, now: ['7@commit'], wait: '@remote' }));
+    s += t.ar('M500,216 H722', [736, 216], { on: 6, now: ['6@address'], wait: '@address' }, NAVY, { w: 4, k: 1.4 }) + part('<g class="own"><rect x="552" y="150" width="116" height="44" rx="12" fill="' + k.twoTone(NAVY) + '"/></g><text class="mono" x="610" y="179" text-anchor="middle" style="font-size:23px;fill:#fff">origin</text>', KP({ on: 6, now: ['6@remote'], wait: '@remote' })) + k.dot('p20', '#3F74C4');
     // the page with the five files
-    s += t.txt(GX + 24, 192, D02_GH.repo, { on: 7, wait: 0 }, { s: 'font-size:24px;font-weight:650;fill:' + G.blue }); ['.gitignore', 'app.py', 'requirements-dev.txt', 'requirements.txt', 'test_app.py'].forEach(function (q, i) { var y = 219 + i * 27; s += part(k.fileSign(GX + 38, y, 22) + k.mono2(GX + 58, y + 7, q, 20), KP({ on: 7, now: ['7@files'], wait: L(7, '@files', 0) - 200 + i * 60 })); });
-    s += part('<rect class="hl" x="514" y="240" width="192" height="92" rx="18"/><rect class="sheet" x="520" y="246" width="180" height="80" rx="13"/>' + k.known('github', 562, 286, 46) + text(596, 296, 'gh', { s: 'font-size:28px;font-weight:700' }) + '<g transform="translate(664 286) scale(1.200)">' + k.tick(0, 0) + '</g>', KP({ on: 7, now: ['7@gh', '7@tool'], wait: '@gh' }));
-    return k.typed({ s: s, dy: 6, go: k.each(7, function (n, mv) { k.along('p20', 'M470,216 H' + (GX + 70), mv && n === 6, L(6, n === 6 ? '@sends' : 0, 0), 900); }) }, 7);
+    s += t.txt(GX + 24, 192, D02_GH.repo, { on: 8, wait: 0 }, { s: 'font-size:24px;font-weight:650;fill:' + G.blue }); ['.gitignore', 'app.py', 'requirements-dev.txt', 'requirements.txt', 'test_app.py'].forEach(function (q, i) { var y = 219 + i * 27; s += part(k.fileSign(GX + 38, y, 22) + k.mono2(GX + 58, y + 7, q, 20), KP({ on: 8, now: ['8@files'], wait: L(8, '@files', 0) - 200 + i * 60 })); });
+    s += part('<rect class="hl" x="514" y="240" width="192" height="92" rx="18"/><rect class="sheet" x="520" y="246" width="180" height="80" rx="13"/>' + k.known('github', 562, 286, 46) + text(596, 296, 'gh', { s: 'font-size:28px;font-weight:700' }) + '<g transform="translate(664 286) scale(1.200)">' + k.tick(0, 0) + '</g>', KP({ on: 8, now: ['8@gh', '8@tool'], wait: '@gh' }));
+    return k.typed({ s: s, dy: 6, go: k.each(8, function (n, mv) { k.along('p20', 'M470,216 H' + (GX + 70), mv && n === 7, L(7, n === 7 ? '@sends' : 0, 0), 900); }) }, 7);
   };
 })();

@@ -1,27 +1,27 @@
-/* Steps 5 to 9: the terminal, the shell, the command, the argument, the option. One step for each word, with the same server and the same line. */
+/* Steps 6 to 10: the terminal, the shell, the command, the argument, the option. One step for each word, with the same server and the same line. */
 (function () {
   var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, C = k.COL, RED = { s: 'font-weight:650;fill:#8E3A26' }, GREEN = { s: 'font-weight:650;fill:#2F7D55' }, BLUE = '#2F6FD8', BAD = '#B4553F', GREY = '#7C879C';
   var ERR = function (s) { return '<tspan fill="#F4A79A">' + s + '</tspan>'; };
 
-  // step 5: the server has no screen; the window on the laptop; the way of a line; the prompt
-  S[5] = function () {
+  // step 6: the server has no screen; the window on the laptop; the way of a line; the prompt
+  S[6] = function () {
     k.dir = 'bookshop'; k.shell = 'bash';
     var s = '', X = 118, Y = 108, W = 548, tx = X + 12, ty = Y + 12, tw = W - 24, y = function (i) { return ty + 70 + i * 38; }, RX = 800, RW = 384;
-    s += t.laptop(X, Y, W, { on: 0, now: [] }) + part('<rect class="hl" x="' + (RX - 7) + '" y="' + (Y + 47) + '" width="' + (RW + 14) + '" height="194" rx="22"/><g transform="translate(' + RX + ' ' + (Y + 54) + ')">' + k.rack(RW, 180, '', 'Server') + '</g>' + k.known('bookshop', RX + 66, Y + 156, 52) + text(RX + 106, Y + 165, 'Bookshop', B), KP({ on: 0, now: ['1@server', '2@server', '4@runs'] }));
+    s += t.laptop(X, Y, W, { on: 0, now: [] }) + part('<rect class="hl" x="' + (RX - 7) + '" y="' + (Y + 47) + '" width="' + (RW + 14) + '" height="194" rx="22"/><g transform="translate(' + RX + ' ' + (Y + 54) + ')">' + k.rack(RW, 180, '', 'Server') + '</g>' + k.known('bookshop', RX + 66, Y + 156, 52) + text(RX + 106, Y + 165, 'Bookshop', B), KP({ on: 0, now: ['1@server', '4@runs'] }));
     s += t.who('Jack', X + W / 2, Y + 178, 1.7, { on: 0, off: '2@window', now: ['1@jack'] }, {}, 0) + t.txt(X + W / 2, Y + 288, 'The laptop of Jack', { on: 0, off: '2@window' }, { a: 'middle', s: 'font-weight:650' });
-    s += t.tag('Ten minutes before the mistake', X + W / 2, 540, { on: 1, off: '2@window', now: ['1@ten'], wait: '@ten' });
-    s += t.tag('No screen', RX + RW / 2, Y + 24, { on: 2, off: 4, now: ['2@screen'], wait: '@screen' });
+    s += t.tag('In another building', RX + RW / 2, Y + 268, { on: 1, off: 4, now: ['1@building'], wait: '@another' }) + t.tag('SSH', X + W + 80, Y + 98, { on: 5, now: ['5@ssh'], wait: '@ssh' });
+    s += t.tag('No screen', RX + RW / 2, Y + 24, { on: 1, off: 4, now: ['1@screen'], wait: '@screen' });
     s += t.term(tx, ty, tw, W * .6 - 24, 'Terminal', { on: 2, now: ['2@terminal', '3@window'], wait: '@window' });
     s += part(k.promptOnly(tx + 12, y(0), 1), KP({ on: 2, off: '3@type', now: [], wait: '@terminal' })) + t.cmd(tx + 12, y(0), tw - 24, '$ ls', { on: 3, now: ['3@line'], wait: '@type' }) + t.cmd(tx + 12, y(1), tw - 24, 'app  config  logs  photos', { on: 3, now: ['3@answer'], wait: '@read' });
-    s += part(k.promptOnly(tx + 12, y(2), 1), KP({ on: 3, now: [], wait: '@answer' })) + part('<rect class="own" x="' + (tx + 17) + '" y="' + (y(2) - 20) + '" width="136" height="40" rx="9" fill="none" stroke="#7FB0FF" stroke-width="3"/>', KP({ on: 5, now: [], wait: '@prompt' })) + t.txt(tx + 202, y(2) + 7, 'The prompt', { on: 5, wait: '@prompt' }, { s: 'font-size:22px;font-weight:650;fill:#A9C8FF' });
+    s += part(k.promptOnly(tx + 12, y(2), 1), KP({ on: 3, now: [], wait: '@answer' })) + part('<rect class="own" x="' + (tx + 17) + '" y="' + (y(2) - 20) + '" width="136" height="40" rx="9" fill="none" stroke="#7FB0FF" stroke-width="3"/>', KP({ on: 6, now: [], wait: '@prompt' })) + t.txt(tx + 202, y(2) + 7, 'The prompt', { on: 6, wait: '@prompt' }, { s: 'font-size:22px;font-weight:650;fill:#A9C8FF' });
     s += k.pipe('M' + (X + W + 26) + ',' + (Y + 144) + ' H' + (RX - 4), '#3F74C4', { on: 4, now: [], wait: '@connected' }) + k.dot('p5a', '#2F74DA') + k.dot('p5b', '#2F74DA');
     s += k.duoI('shell', 96, 500, 348, 'A terminal', 'A window for text', { on: 3, now: ['3@terminal'], wait: '@terminal' }, {}, { on: 3, wait: '@window' });
-    s += k.duo(464, 500, 350, 'The prompt says', 'I am ready', { on: 5, now: ['5@says'], wait: '@says' }, C.BLUE[1], {}, { on: 5, wait: '@ready' }) + k.duo(834, 500, 350, 'It only sends text', 'and shows text', { on: 6, now: ['6@sends'], wait: '@sends' }, C.GREY[1], {}, { on: 6, wait: '@shows' });
-    return { s: s, dy: 6, go: k.each(6, function (n, mv) { var F = 'M' + (X + W + 30) + ',' + (Y + 144) + ' H' + (RX - 6), R = 'M' + (RX - 6) + ',' + (Y + 144) + ' H' + (X + W + 30); k.along('p5a', F, mv && (n === 4 || n === 6), L(n === 6 ? 6 : 4, n === 4 ? '@line' : n === 6 ? '@sends' : 0, 0), 800); k.along('p5b', R, mv && (n === 4 || n === 6), L(n === 6 ? 6 : 4, n === 4 ? '@runs' : n === 6 ? '@shows' : 0, 0) + 200, 800); }) };
+    s += k.duo(464, 500, 350, 'The prompt says', 'I am ready', { on: 6, now: ['6@says'], wait: '@says' }, C.BLUE[1], {}, { on: 6, wait: '@ready' }) + k.duo(834, 500, 350, 'It only sends text', 'and shows text', { on: 7, now: ['7@sends'], wait: '@sends' }, C.GREY[1], {}, { on: 7, wait: '@shows' });
+    return { s: s, dy: 6, go: k.each(7, function (n, mv) { var F = 'M' + (X + W + 30) + ',' + (Y + 144) + ' H' + (RX - 6), R = 'M' + (RX - 6) + ',' + (Y + 144) + ' H' + (X + W + 30); k.along('p5a', F, mv && (n === 4 || n === 7), L(n === 7 ? 7 : 4, n === 4 ? '@line' : n === 7 ? '@sends' : 0, 0), 800); k.along('p5b', R, mv && (n === 4 || n === 7), L(n === 7 ? 7 : 4, n === 4 ? '@runs' : n === 7 ? '@shows' : 0, 0) + 200, 800); }) };
   };
 
-  // step 6: in the server a program reads the line: the shell. It starts ls, and ls ends
-  S[6] = function () {
+  // step 7: in the server a program reads the line: the shell. It starts ls, and ls ends
+  S[7] = function () {
     k.dir = 'bookshop'; k.shell = 'bash';
     var s = '', X = 96, W = 452, y = function (i) { return 184 + i * 38; }, RX = 668, RW = 516, AY = 206, BY = 336;
     s += t.term(X, 112, W, 306, 'Terminal', { on: 0, now: [] }) + part(k.promptOnly(X + 12, y(0), 1), KP({ on: 0, off: '3@types', now: [] })) + t.cmd(X + 12, y(0), W - 24, '$ ls', { on: 3, now: ['3@types'], wait: '@types' }) + t.cmd(X + 12, y(1), W - 24, 'app  config  logs  photos', { on: 3, now: ['3@names'], wait: '@names' }) + part(k.promptOnly(X + 12, y(2), 1), KP({ on: 4, now: ['4@prompt'], wait: '@prompt' }));
@@ -35,8 +35,8 @@
     return { s: s, dy: 0 };
   };
 
-  // step 7: the first word; the program is a file; a wrong name costs nothing
-  S[7] = function () {
+  // step 8: the first word; the program is a file; a wrong name costs nothing
+  S[8] = function () {
     k.dir = 'bookshop'; k.shell = 'bash';
     var s = '', X = 96, W = 660, y = function (i) { return 338 + i * 37; }, a = k.anatomy(X + 26, 142, [['rm', 'command', { on: 0, now: ['1@first', '4@rm'] }, BLUE, { on: 1, wait: '@command' }], ['-rf logs/old *', 0, { on: 0 }, GREY]], { z: 34 });
     s += a.s + k.duo(800, 112, 384, 'rm = remove', 'Deletes files, no other job', { on: 4, now: ['4@remove'], wait: '@short' }, C.BLUE[1], {}, { on: 4, wait: '@deletes' });
@@ -50,8 +50,8 @@
     return { s: s, dy: 0 };
   };
 
-  // step 8: one space more, and one argument more
-  S[8] = function () {
+  // step 9: one space more, and one argument more
+  S[9] = function () {
     k.dir = 'bookshop'; k.shell = 'bash';
     var s = '', X = 96, W = 700, y = function (i) { return 340 + i * 38; }, R = 836, RW = 348;
     s += k.cut('c8a', X + 20, 146, ['ls', 'logs'], { z: 38, gap: 34, on: 0, off: '4@one', cut: [2, '@cuts'], c: { 0: BLUE, 1: '#7A5FB4' }, now: { 1: ['2@piece', '3@argument'] } }).s;
@@ -70,8 +70,8 @@
     return { s: s, dy: 0, go: k.each(6, function (n, mv) { k.cutGo('c8a', n, mv); k.cutGo('c8b', n, mv); }) };
   };
 
-  // step 9: rm refuses a folder; -r, -f, and the two together. The line is only shown, it does not run
-  S[9] = function () {
+  // step 10: rm refuses a folder; -r, -f, and the two together. The line is only shown, it does not run
+  S[10] = function () {
     k.dir = 'bookshop'; k.shell = 'bash';
     var s = '', X = 96, y = function (i) { return 184 + i * 38; }, GY = 316, O = '4@force';
     s += t.term(X, 112, 700, 136, 'Terminal', { on: 0, now: [] }) + t.cmd(X + 12, y(0), 676, '$ rm logs/old-2026-09', { on: 1, now: ['1@delete'], wait: '@delete' }) + t.cmd(X + 12, y(1), 676, "rm: cannot remove 'logs/old-2026-09': " + ERR('Is a directory'), { on: 1, now: ['1@refuses'], wait: '@refuses' }, 1) + part(k.promptOnly(X + 12, y(0), 1), KP({ on: 0, off: '1@delete', now: [] }));

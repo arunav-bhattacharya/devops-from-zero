@@ -9,7 +9,7 @@
     s += part('<rect class="hl" x="' + (RX - 7) + '" y="93" width="' + (RW + 14) + '" height="136" rx="22"/><g transform="translate(' + RX + ' 100)">' + k.rack(RW, 122, '', 'Server') + '</g>' + k.known('bookshop', RX + 50, 184, 42) + text(RX + 82, 192, 'Bookshop', B), KP({ on: 1, now: ['1@bookshop'], wait: '@online' }));
     s += k.file(RX + 206, 158, 'payments.log', { on: 4, now: ['4@log', '7@log'], wait: '@log' }, { w: 218, icon: 'log' }).s;
     s += t.ar('M562,159 H' + (RX - 22), [RX - 10, 159], { on: 4, now: ['4@opened'], wait: '@opened' }, NAVY, { w: 3.2, k: 1.2 });
-    s += t.phone(PX, 246, 274, { on: 2, now: ['2@phone'], wait: '@phone' }, { h: 396, name: 'Bookshop' }).replace('9:41', '22:10') + t.chat(PX, 246, 274, [{ t: ['A customer', 'cannot pay.'], o: { on: 3, wait: '@customer' } }, { t: 'Order: 5521', o: { on: 3, wait: '@order' } }], { at: 116 });
+    s += t.phone(PX, 246, 274, { on: 2, now: ['2@phone', '3@rang'], wait: '@phone' }, { h: 396, name: 'Bookshop' }).replace('9:41', '22:10') + t.chat(PX, 246, 274, [{ t: ['A customer', 'cannot pay.'], o: { on: 3, wait: '@customer' } }, { t: 'Order: 5521', o: { on: 3, wait: '@order' } }], { at: 116 });
     // one screen: 50 lines
     var ln = ''; for (i = 0; i < 50; i++) ln += '<path d="M416,' + (300 + i * 6.7) + ' h54 m8,0 h32 m8,0 h' + [170, 190, 150, 180][i % 4] + '" stroke="#8E98A8" stroke-width="3" stroke-linecap="round"/>';
     s += t.term(400, 246, 334, 394, 'payments.log', { on: 4, off: 7, now: ['5@screen'], wait: '@first' }).replace('bash', '').replace('zsh', '') + part('<g class="own">' + ln + '</g>', KP({ on: 4, off: 7, now: [], wait: '@read' }));

@@ -11,7 +11,7 @@
     s += T.idle(2, { on: 4, off: '5@looks', wait: '@command' }) + T.cmd(2, '$ ls /opt/homebrew/bin/gh', { on: 5, now: ['5@looks'], wait: '@looks' }) + T.out(3, '/opt/homebrew/bin/gh', { on: 5, now: ['5@file'], wait: '@file' });
     s += T.idle(4, { on: 5, off: '6@types', wait: '@file' }) + T.cmd(4, '$ /opt/homebrew/bin/gh --version', { on: 6, now: ['6@types'], wait: '@types' }) + T.out(5, 'gh version 2.105.0 (2026-11-17)', { on: 6, now: ['6@answers'], wait: '@answers' });
     // what gh is, the folder with the file
-    s += k.duoI('github', X, 214, W, 'gh', 'It talks to github.com', { on: 3, off: '5@folder', now: ['3@tool'], wait: '@tool' });
+    s += k.duoI('github', X, 214, W, 'gh', 'It talks to github.com', { on: 3, off: '5@folder', now: ['3@talks'], wait: '@talks' }) + k.duoI('browser', X, 330, W, 'GitHub, a website', 'Keeps the code of a team', { on: 3, off: '5@folder', now: ['3@website', '3@keeps'], wait: '@github' }, { c: 'k' }, { on: 3, off: '5@folder', wait: '@keeps' });
     s += k.folder(X, 214, W, 172, '/opt/homebrew/bin', { on: 5, now: ['5@folder'], wait: '@folder' }) + k.file(X + 28, 290, 'gh', { on: 5, now: ['5@file'], wait: '@file' }, { w: W - 56, icon: 'github' }).s + t.txt(X + W - 52, 324, 'It is there', { on: 5, wait: '@there' }, { a: 'end', s: 'font-weight:650;fill:#2F7D55' });
     s += k.duoI('github', X, 406, W, 'gh works', 'Version 2.105.0', { on: 6, now: ['6@answers'], wait: '@answers' }, { s: 'font-weight:650;fill:#2F7D55' });
     // the way that is missing

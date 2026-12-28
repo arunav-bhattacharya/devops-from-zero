@@ -19,7 +19,9 @@ S0 = """You can calculate how long it takes to read a log. Do this before you st
 | 50 lines | 960 | 2 hours |
 | 100 lines | 480 | 1 hour |
 
-A larger window helps, but not enough. This service writes 48,000 lines in one day, and a busy service writes many more.
+Max was on call. This means: for one night, his phone gets the messages about a problem of the shop, and he must act at once. So each minute of reading is a minute in which nobody can pay.
+
+A larger window helps, but not enough. The log comes from the payment service. This is one program of the shop, and its only job is to ask the bank for the money. It writes 48,000 lines in one day, and a busy service writes many more.
 
 On the test Mac, one search through the same file took less than 0.2 seconds. In a Linux container, it took 0.01 seconds or less.
 
@@ -90,7 +92,9 @@ Many programs use the same names for the levels. The documentation of Python giv
 | ERROR | the program was not able to do one of its functions |
 | CRITICAL | perhaps the program cannot continue |
 
-Our payment service writes WARN for WARNING. Read some lines of a log first, then you know its words."""
+Our payment service writes WARN for WARNING. Read some lines of a log first, then you know its words.
+
+Many lines of this log say `health check ok`. A health check is a small question that another program asks again and again: do you still run? Here it comes every 4 seconds. The answer "ok" says only that the program runs. It does not say that a customer can pay: in the night of Max, the answer was "ok" for the full two hours."""
 
 S2 = """Start with a value that you know, for example the number of an order. A word such as "error" is a guess about the text of the developer.
 
@@ -210,7 +214,7 @@ S5 = """Choose the tool by the number of lines and the number of servers.
 | 1 | No line has the text |
 | 2 | `grep` did not do its work, for example because the file is not there |
 
-Quotes are a rule, not a habit of style. Without them, the shell reads `|` as a pipe, and it looks for programs with the names `expired` and `timeout`:
+Quotes are a rule, not a habit of style. For the shell, the line `|` is a pipe: it gives the output of the program on the left to the program on the right. In quotes, the shell leaves it alone, and `grep` gets it as a part of the pattern. Without quotes, the shell looks for programs with the names `expired` and `timeout`:
 
 ```text
 $ grep -E refused|expired|timeout payments.log

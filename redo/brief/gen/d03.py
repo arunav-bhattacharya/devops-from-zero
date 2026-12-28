@@ -14,7 +14,7 @@ BASH = MAN + "man1/bash.1.html"
 SHOP = (ROOT.parent / "labs/shell/shop.sh").read_text().rstrip()
 
 # ------------------------------------------------------------------ part 1
-P1 = """One space makes the difference between two old folders and the full shop. This is the line of the mistake, and this is the correct one:
+P1 = """One space makes the difference between two old folders and the full shop. The folders have old logs. A log is a file in which a program writes what it does, line by line. Old logs only take space. This is the line of the mistake, and this is the correct one:
 
 | Jack types | The program `rm` gets these names |
 |---|---|
@@ -36,7 +36,11 @@ You practise in a container, because there you can break the shop as often as yo
 The first line only names the shell for a script file. You do not need to understand the other lines now. In each box of this lesson, type `shop` when you want the shop back."""
 
 # ------------------------------------------------------------------ part 2
-P2 = """The shell cuts your line at the spaces. The first piece is the command, and all other pieces are arguments. The shell does not know what `-r` means: only the program gives it a meaning.
+P2 = """The shop of Jack runs on a server. A server is a computer that waits for other computers and answers them, by day and by night. Your phone asks it for a page, and it sends the page. Inside, it is a normal computer with a disk, files and programs. A laptop can do this job too, but then the shop closes each time the laptop closes.
+
+Most servers stand in another building and have no screen. So the terminal on your laptop needs a connection to the server. The usual tool for it is SSH, short for Secure Shell. You type on the laptop, the line runs on the server, and the answer comes back. The lesson [Scripts that you can trust](#d07) uses it. In the boxes of this page, a container plays the server.
+
+On the server, the shell cuts your line at the spaces. The first piece is the command, and all other pieces are arguments. The shell does not know what `-r` means: only the program gives it a meaning.
 
 Most commands are one of two things, and `type` tells you which one:
 
@@ -135,7 +139,7 @@ logs/none*
 
 In zsh, the line does not run. It prints `zsh: no matches found: logs/none*`.
 
-The star does not take a hidden file. This saved `.env` in the film, but it can also hurt you. We copied the shop in two ways:
+The star does not take a hidden file. This saved `.env` in the film. This file has the password of the database, the program that keeps all orders of the shop. But the same rule can also hurt you. We copied the shop in two ways:
 
 ```text
 $ mkdir /tmp/copy; cp -r * /tmp/copy; ls -A /tmp/copy
@@ -168,6 +172,17 @@ $ mv logs/old* /srv/trash
 ```
 
 Do not leave out `mkdir`. When we moved one folder with no target, `mv` gave it the new name `/srv/trash` and printed nothing. With two folders, it stopped: `mv: target '/srv/trash': No such file or directory`.
+
+**When the look comes too late, you need a backup.** A backup is a second copy of the files, on another computer. It gives you the state of its last run, and nothing that came after it:
+
+| Time | What happens on the server | In the backup |
+|---|---|---|
+| 2:00 | A machine copies all files | All files of the night |
+| 9:00, 11:00, 13:00 | Three new photos | Not there |
+| Afternoon | `rm` with one space too much | Still all files of the night |
+| After it | Jack copies the backup back | The three photos are lost |
+
+A backup each hour loses less, but it costs more space and more work. The time between two backups is the most that you can lose.
 
 One more surprise waits when you delete a log that a program still writes. `rm` takes away only the name. The data stays on the disk until the last program closes the file. So a full disk stays full after your `rm`, until you start that program again."""
 
@@ -273,24 +288,24 @@ SECTIONS = [
      "q": "Why did a command with no error delete the full shop?",
      "next": "How does the shell read a line, and where does it cut?",
      "refs": [{"title": "Docker: docker container run", "url": "https://docs.docker.com/reference/cli/docker/container/run/", "kind": "docs"}]},
-    {"h": "How the shell reads a line", "steps": [5, 9], "still": "8.96", "body": P2, "try": T2, "no_figure": FILM,
+    {"h": "How the shell reads a line", "steps": [5, 10], "still": "9.96", "body": P2, "try": T2, "no_figure": FILM,
      "q": "How does the shell read a line, and where does it cut?",
      "next": "A piece such as `logs` is a place. Which place does the shell mean?",
      "refs": [{"title": "GNU Bash manual: shell operation", "url": "https://www.gnu.org/software/bash/manual/html_node/Shell-Operation.html", "kind": "docs"},
               {"title": "rm(1): all options of rm", "url": MAN + "man1/rm.1.html", "kind": "docs"}]},
-    {"h": "Where you are", "steps": [10, 12], "still": "11.96", "body": P3, "try": T3, "no_figure": FILM,
+    {"h": "Where you are", "steps": [11, 13], "still": "12.96", "body": P3, "try": T3, "no_figure": FILM,
      "q": "A piece such as `logs` is a place. Which place does the shell mean?",
      "next": "What does the shell make from a star?",
      "refs": [{"title": "hier(7): the folders of a Linux system", "url": MAN + "man7/hier.7.html", "kind": "docs"}]},
-    {"h": "The star", "steps": [13, 15], "still": "14.96", "body": P4, "try": T4, "no_figure": FILM,
+    {"h": "The star", "steps": [14, 16], "still": "15.96", "body": P4, "try": T4, "no_figure": FILM,
      "q": "What does the shell make from a star?",
      "next": "How do you see the names before they are gone?",
      "refs": [{"title": "GNU Bash manual: filename expansion", "url": "https://www.gnu.org/software/bash/manual/html_node/Filename-Expansion.html", "kind": "docs"}]},
-    {"h": "Look, then delete", "steps": [16, 20], "still": "18.96", "body": P5, "try": T5, "figure": FIG,
+    {"h": "Look, then delete", "steps": [17, 22], "still": "20.96", "body": P5, "try": T5, "figure": FIG,
      "q": "How do you see the names before they are gone?",
      "next": "When do you need a star, and which rules keep your server safe?",
      "refs": [{"title": "unlink(2): what the system does when a name is deleted", "url": MAN + "man2/unlink.2.html", "kind": "docs"}]},
-    {"h": "Dos and don\u2019ts", "steps": [21, 23], "still": "22.96", "body": P6, "no_figure": "Lists of rules have no relation to draw.",
+    {"h": "Dos and don\u2019ts", "steps": [23, 25], "still": "24.96", "body": P6, "no_figure": "Lists of rules have no relation to draw.",
      "q": "When do you need a star, and which rules keep your server safe?",
      "next": "Now you can go to the logs of a server. But one log has thousands of lines. The lesson [Search in log files](#d04) finds the one that you need.",
      "refs": [{"title": "logrotate(8): old logs by a rule", "url": MAN + "man8/logrotate.8.html", "kind": "docs"}]},
