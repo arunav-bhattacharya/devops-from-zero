@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 54, scenes 53, check 48.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 54, scenes 53, check 50.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -69,8 +69,8 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d48 From test to production with GitOps |  |  |  |  |
 | **Monitoring with Prometheus** | | | | |
 | d49 SLOs, error budgets and alarms | ready | ready | ready |  |
-| d50 How Prometheus collects numbers | ready | ready | in work |  |
-| d51 Questions to Prometheus with PromQL | ready | ready | in work |  |
+| d50 How Prometheus collects numbers | ready | ready | ready |  |
+| d51 Questions to Prometheus with PromQL | ready | ready | ready |  |
 | d52 Alarms with Prometheus and Alertmanager | ready | ready | in work |  |
 | **Dashboards with Grafana** | | | | |
 | d53 A dashboard that you read in one minute | in work |  |  |  |
