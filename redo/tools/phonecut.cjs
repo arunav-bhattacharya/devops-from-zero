@@ -4,6 +4,7 @@ const { chromium } = require('playwright-core'), fs = require('fs'), path = requ
   const R = path.resolve(__dirname, '..'), T = fs.mkdtempSync(path.join(os.tmpdir(), 'dfz-cut-')), W = path.join(T, 'web'); fs.mkdirSync(W);
   cp.spawnSync('uv', ['run', '-q', '--with', 'markdown', '--with', 'pygments', 'python', path.join(R, 'site/build.py')], { env: { ...process.env, REDO_WEB: W }, encoding: 'utf8' });
   const ids = process.argv.length > 2 ? process.argv.slice(2) : fs.readdirSync(path.join(W, 'lessons')).map((f) => f.replace('.json', '')).filter((x) => /^d\d+$/.test(x)).sort();
+  const gone = ids.filter((i) => !fs.existsSync(path.join(W, 'lessons', i + '.json'))); if (gone.length) { console.log('NO PAGE for ' + gone.join(' ') + ': site/validate.py finds a fault there, so nothing was measured'); fs.rmSync(T, { recursive: true, force: true }); process.exit(1); }
   const TY = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
   const srv = http.createServer((q, r) => { let f = path.join(W, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TY[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f)); });
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const b = await chromium.launch({ channel: 'chrome' }); let n = 0;
