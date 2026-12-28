@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 57, scenes 53, check 53.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 58, scenes 53, check 53.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -108,8 +108,8 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d72 Run an AI app | ready | in work |  | 2 to run later (notes) |
 | **AIOps** | | | | |
 | d69 300 alarms, one incident | ready | in work |  |  |
-| d71 Unusual or normal? | in work |  |  |  |
-| d70 An AI assistant for the night alarm |  |  |  |  |
+| d71 Unusual or normal? | ready | in work |  |  |
+| d70 An AI assistant for the night alarm | in work |  |  |  |
 | **Platform engineering** | | | | |
 | d67 Golden paths and the cost of each team | in work |  |  |  |
 | d68 Your own final project |  |  |  |  |

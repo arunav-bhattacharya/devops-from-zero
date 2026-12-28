@@ -1,12 +1,12 @@
 # What the viewer knows: the concepts in the order of the scripts
 
-Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 992 rows.
+Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1014 rows.
 
 **How to use it:** find your lesson in `redo/content/course.json`. All rows of the lessons before it are known. Give such a concept one sentence of reminder at its first use. A concept that is not here before your lesson needs a step of its own.
 
 “First look” means: the film gives one sentence, and a later lesson builds the concept up. Do not let your lesson stand on a first look.
 
-Lessons with no script yet: d44, d46, d78, d48, d54, d73, d81, d79, d80, d82, d83, d70, d68. When one of them is written, its concepts come into this list. The course order counts, not the day of writing: d56, d62 and d67 use Helm, and d45 must build it up.
+Lessons with no script yet: d46, d78, d48, d54, d73, d81, d79, d80, d82, d83, d70, d68. When one of them is written, its concepts come into this list. The course order counts, not the day of writing: d56, d62 and d67 use Helm, and d45 must build it up.
 
 ## Words that had no ground
 
@@ -164,15 +164,15 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Table, row | d07, 3 | on the same three orders |
 | Byte, megabyte, gigabyte | d07, 4 | built up from the ground |
 | Script | d07, 5 | built up from the ground |
-| cron, crontab | d07, 8 | starts jobs at fixed times |
 | Environment variable, `env` | d07, 9 | A setting with a name and a value. A program gets a copy from the program that starts it. |
+| cron, crontab | d07, 10 | starts jobs at fixed times |
 | Exit code | d07, 13 | The number that a program gives back at its end. 0 is good, and each other number is an error. |
 | Strict mode (`-e`, `-u`, `pipefail`) | d07, 15 | The line `set -euo pipefail`. A Bash script then stops at an error. |
-| New file first, then replace | d07, 18 | old backup stays until proof |
 | Output, error output, number two | d07, 19 | d05; number one and the sign `&` are new |
 | SSH, SSH key | d07, 20 | Two files that belong together: the private part signs, and the public part checks. |
 | Passphrase | d07, 20 | one sentence |
 | Private and public part | d07, 20 | what each one can do |
+| New file first, then replace | d07, 20 | old backup stays until proof |
 | Signature | d07, 21 | a name that everybody can write, a number that fits one text, then the name |
 | SFTP, SCP | d07, 23 | one sentence each, long forms on the screen and on the page |
 | SQL | d07, 24 | one sentence at the first question; d84 builds it up |
@@ -664,6 +664,28 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Concept | d43, page only | Known from, or new |
 | Class of a Pod (BestEffort, ...) | d43, page only | page only |
 | Memory leak | d43, page only | page only |
+| diff, the signs < and >, 6c6 | d45, 6 | git diff in d08; the tool is new |
+| The same line in two places gets different (drift) | d45, 7 | built up from the ground |
+| A line with a hole, and a list | d45, 8 | built up from the ground |
+| Template | d45, 9 | Pod template in d40 has another meaning, page |
+| Values | d45, 9 | The list with names and values that fills the holes of a chart. |
+| Braces, .Values, .copies | d45, 9 | The list with names and values that fills the holes of a chart. |
+| Helm, helm template | d45, 10 | A file with holes. Helm fills the holes and gives out a normal file. |
+| Chart, Chart.yaml, templates | d45, 11 | A file with holes. Helm fills the holes and gives out a normal file. |
+| Version of a chart | d45, 11 | A folder with templates, default values, a name and a version: the package of an app for Kubernetes. |
+| Default | d45, 13 | here |
+| Order of the lists, option f | d45, 14 | built up from the ground |
+| Release of Helm (against release in d01) | d45, 16 | meaning |
+| helm get values | d45, 17 | The list with names and values that fills the holes of a chart. |
+| helm upgrade, --set | d45, 18 | built up from the ground |
+| One value takes the place of the full list | d45, 19 | The list with names and values that fills the holes of a chart. |
+| --reset-then-reuse-values, --reuse-values | d45, 23 | built up from the ground |
+| Base, patch, overlay, Kustomize | d45, 24 | In Kustomize: a folder with normal files that all places share. |
+| kubectl kustomize, option k | d45, 26 | built up from the ground |
+| Concept | d45, page only | Known from, or new |
+| Schema of the values | d45, page only | The list with names and values that fills the holes of a chart. |
+| required, if, .Release.Name | d45, page only | page only |
+| --wait, --rollback-on-failure | d45, page only | page only |
 
 ### GitOps with Argo CD
 
