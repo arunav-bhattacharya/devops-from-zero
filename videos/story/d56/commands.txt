@@ -36,6 +36,7 @@ curl -s -X PUT 'localhost:9200/k8s-logs-*/_settings' \
 for n in 4821 4822 4823; do \
     curl -d seat=12A localhost:8000/orders/$n; done
 
-curl -s 'localhost:9200/k8s-logs-*/_search?q=seat:12A+AND+event:"seat+sold"' \
+curl -s \
+    'localhost:9200/k8s-logs-*/_search?q=seat:12A+AND+event:"seat+sold"' \
     | jq -r '.hits.hits[]._source
       | [.event, .order, .kubernetes.pod_name] | join("  ")'

@@ -22,7 +22,8 @@ Object.assign(KIT.LINES, {
  "    -H 'Content-Type: application/json' -d @old-indices.json": "    <tspan fill=\"#3CCFE0\">-H</tspan> <tspan fill=\"#E9CF5E\">'Content-Type: application/json'</tspan> <tspan fill=\"#3CCFE0\">-d</tspan> <tspan fill=\"#D392F0\">@old-indices.json</tspan>",
  "$ for n in 4821 4822 4823; do \\": "<tspan fill=\"#E9CF5E\">for</tspan> n in 4821 4822 4823; <tspan fill=\"#E9CF5E\">do</tspan> \\",
  "    curl -d seat=12A localhost:8000/orders/$n; done": "    <tspan fill=\"#3FD36B\">curl</tspan> <tspan fill=\"#3CCFE0\">-d</tspan> seat=12A localhost:8000/orders/<tspan fill=\"#87D75F\">$n</tspan>; <tspan fill=\"#E9CF5E\">done</tspan>",
- "$ curl -s 'localhost:9200/k8s-logs-*/_search?q=seat:12A+AND+event:\"seat+sold\"' \\": "<tspan fill=\"#3FD36B\">curl</tspan> <tspan fill=\"#3CCFE0\">-s</tspan> <tspan fill=\"#E9CF5E\">'localhost:9200/k8s-logs-*/_search?q=seat:12A+AND+event:\"seat+sold\"'</tspan> \\",
+ "$ curl -s \\": "<tspan fill=\"#3FD36B\">curl</tspan> <tspan fill=\"#3CCFE0\">-s</tspan> \\",
+ "    'localhost:9200/k8s-logs-*/_search?q=seat:12A+AND+event:\"seat+sold\"' \\": "    <tspan fill=\"#E9CF5E\">'localhost:9200/k8s-logs-*/_search?q=seat:12A+AND+event:\"seat+sold\"'</tspan> \\",
  "    | jq -r '.hits.hits[]._source": "    | <tspan fill=\"#3FD36B\">jq</tspan> <tspan fill=\"#3CCFE0\">-r</tspan> <tspan fill=\"#E9CF5E\">'.hits.hits[]._source</tspan>",
  "      | [.event, .order, .kubernetes.pod_name] | join(\"  \")'": "<tspan fill=\"#E9CF5E\">      | [.event, .order, .kubernetes.pod_name] | join(\"  \")'</tspan>"
 });
