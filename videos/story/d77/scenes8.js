@@ -22,7 +22,7 @@
       ['Do the sum: lines and seconds', 'Then you know if the test is right', 4, '@sum', '@know']], [
       ['Change two things between tests', 'You do not know what helped', 5, '@change', '@know'],
       ['Look only at the processor', 'A full part can wait and do nothing', 6, '@processor', '@full'],
-      ['Test the live shop in the day', 'Your crowd takes the place of guests', 7, '@live', '@place']]) + k.duo(652, 330, 532, 'For your next load test', 'Three things to do, three to avoid', { on: 1, off: 2, wait: '@rules' }, null, {}, { on: 1, off: 2, wait: '@next' }), dy: 0 };
+      ['Test the live shop', 'Your crowd takes the place of guests', 7, '@live', '@place']]) + k.duo(652, 330, 532, 'For your next load test', 'Three things to do, three to avoid', { on: 1, off: 2, wait: '@rules' }, null, {}, { on: 1, off: 2, wait: '@next' }), dy: 0 };
   };
 
   S[33] = function () {

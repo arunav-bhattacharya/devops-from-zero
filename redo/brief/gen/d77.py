@@ -22,7 +22,7 @@ S0 = """A test with one guest is necessary. It answers the question "is the resu
 
 | Test | Its question | What it sends |
 |---|---|---|
-| Test of the function | Is the result correct? | One guest |
+| Test with one guest | Is the result correct? | One guest |
 | Load test | Does it hold with the crowd that you expect? | The worst minute, one time |
 | Breakpoint test | Where does it break? | More and more, until a limit does not hold |
 | Soak test | Does it hold all day? | A normal crowd, for hours |
@@ -31,11 +31,11 @@ This lesson does the second one and the third one. In all four tests, the guests
 
 The copy must be like the real shop in the parts that can be full. The real shop of Ticketline has ten equal copies. Each copy has four lines to the database. So one copy with four lines must carry one tenth of the crowd. If your test copy has other numbers than the real one, your result has them too."""
 
-S1 = """Two calculations come before the test. The first one gives the size of the crowd:
+S1 = """Two calculations come before the test. The first one gives the size of the crowd, in guests for each second:
 
 ```text
-20,000 guests : 60 seconds = 333 in each second
-333 : 10 copies of the shop = 33 for one copy
+20,000 guests : 60 seconds = 333
+333 : 10 copies = 33 for one copy
 ```
 
 Take the worst minute, not the day. A day hides the crowd, as an average does:
@@ -51,7 +51,8 @@ Where do you get the number? Look into the log or the metrics of your last big d
 The second calculation gives the wall. A place is a thing that only one guest can have at a time: a window, a line to the database, a worker.
 
 ```text
-guests in each second = places : seconds for one guest
+places : seconds for one guest
+   = guests in each second
 ```
 
 Four windows and one minute for each guest give four guests in a minute. As long as fewer guests come, the queue stays empty. When more come, the difference stays in the queue in each minute, and the wait grows until the crowd ends.
@@ -94,9 +95,11 @@ This is the file for the second way:
 """ + cut(crowd, "export const", "  thresholds:") + """
 ```
 
-The number of polite guests never grows, so their queue cannot grow either. We sent @POLN@ requests with ten polite guests: @POLR@ in each second, and p95 was @POLP@ seconds. This test passes a limit of one second. With 100 polite guests, p95 is @POL100@ seconds, and by the sum, it stays there, also if the test runs for an hour. Neither number tells you that the wait has no end.
+The number of polite guests never grows, so their queue cannot grow either. We sent @POLN@ requests with ten polite guests: @POLR@ in each second, and p95 was @POLP@ seconds. This test passes a limit of three seconds. With 100 polite guests, p95 is @POL100@ seconds, and by the sum, it stays there, also if the test runs for an hour. Neither number tells you that the wait has no end.
 
-`preAllocatedVUs` is the number of virtual users that k6 makes before the start. A guest who waits keeps one of them. How many do you need? Multiply the rate by the longest time that you expect: 33 guests in each second, 15 seconds each, are 495."""
+`preAllocatedVUs` is the number of virtual users that k6 makes before the start. A guest who waits keeps one of them.
+
+How many do you need? In the worst case, all guests of the test wait at the same time: 33 guests in each second, for 30 seconds, are 990. Later you send 66, and these are 1,980. So the file has 2,000. Each virtual user needs some memory. So for a longer test, multiply the rate by the longest wait that you expect."""
 
 S4 = """A threshold is a line with a number of the report, a sign and a limit:
 
@@ -110,7 +113,7 @@ After the run, k6 writes each threshold with its result. These are the lines wit
 $ """ + RUN + """-e RATE=10 /load/crowd.js
 ...
     http_req_duration
-    ✓ 'p(95)<1000' p(95)=@P10RAW@
+    ✓ 'p(95)<3000' p(95)=@P10RAW@
     http_req_failed
     ✓ 'rate<0.01' rate=0.00%
 ```
@@ -119,26 +122,29 @@ $ """ + RUN + """-e RATE=10 /load/crowd.js
 $ """ + RUN + """-e RATE=33 /load/crowd.js
 ...
     http_req_duration
-    ✗ 'p(95)<1000' p(95)=@P33RAW@
+    ✗ 'p(95)<3000' p(95)=@P33RAW@
     http_req_failed
     ✓ 'rate<0.01' rate=0.00%
 ```
 
-These are our runs with version 1 of the shop. For 33, it is the middle one of three:
+These are our runs with version 1 of the shop. For 33, it is the middle one of five, and the five lie between @LOW33@ and @HIGH33@ seconds:
 
-| New guests in each second | p95 | Result |
+| Guests a second | p95 | Result |
 |---|---|---|
 | 1 | @P1@ | holds |
 | 10 | @P10@ | holds |
-| 18 | @P18@ | holds |
-| 20 | @P20@ | @H20@ |
+| 15 | @P15@ | holds |
 | 33 | @P33S@ s | does not hold |
 
-Between 18 and 33, there is no soft change. This is normal for a part with a fixed number of places. Up to its limit you see nothing, and then the queue begins to grow.
+Between 15 and 33, there is no soft change. This is normal for a part with a fixed number of places. Up to its limit you see nothing, and then the queue begins to grow.
 
 One warning: k6, the shop and the database share your computer here. We ran the same test on a Mac that had much other work at the same time, and p95 with 18 guests was 12.8 seconds. So close other heavy programs. If the test with 10 guests does not hold, the computer is busy, not the shop. For a real test, k6 runs on a computer of its own.
 
-How do you choose the limit of one second? Ask what the customer does. For a new ticket, one second is fine. For a search that runs with each letter, it is too slow. Write the limit for the slow end, p95 or p99, and one more for errors. Without the limit for errors, a shop that refuses each guest at once passes your test, because an error is quick."""
+How do you choose the limit of three seconds? Ask what the customer does. For a new ticket, three seconds are fine. After that, people think that nothing happens, and they tap again. For a search that runs with each letter, it is too slow.
+
+Then look at the normal time, here 0.2 seconds. The limit must be some times larger, or a small delay of the computer stops the test.
+
+Write the limit for the slow end, p95 or p99, and one more for errors. Without the limit for errors, a shop that refuses each guest at once passes your test, because an error is quick."""
 
 S5 = """You know that guests wait. Now go through the parts, one after the other, while the crowd runs. For each part, ask two questions: how busy is it, and how many places does it have?
 
@@ -203,9 +209,9 @@ The same crowd of 33, with the two ways to repair it:
 
 Eight lines work too. But a line needs a place in the database, and Postgres has 100 places if nobody changes the setting. All copies of all programs share them.
 
-After the repair, go on until a limit does not hold again:
+After the repair, go on with version 2 until a limit does not hold again:
 
-| New guests in each second, version 2 | p95 | Processor of the shop |
+| Guests a second | p95 | Processor of the shop |
 |---|---|---|
 | 33 | @P33BMS@ | @CPU33B@% |
 | 66 | @P66@ | @CPU66@% |
@@ -213,7 +219,13 @@ After the repair, go on until a limit does not hold again:
 
 Now the processor of the shop is the first full part: it uses all of its 50 percent. The database has work for each guest too, but it needs only @CPUD400@ percent. For this kind of full, more copies of the shop help, or a larger part of a processor. The lesson [d43 title](#d43) shows how.
 
-Each row is the middle one of three runs. The wall is somewhere between 66 and 400, and the exact place moves with the other work of the computer. One of our three runs with 66 also failed, because the Mac had much other work at that moment. So run each test three times, and at a quiet time. Then write the number down with its date: one copy carries 66 guests in each second, and the evening needs 33. It is true for this version, this setting and this computer."""
+Do not let one number deceive you. During this run, the address `/line` shows no free line too. This is a result, not the cause: a shop with no processor time also holds each line longer. The database showed most of the four lines as `idle`, so it had no work for them.
+
+The proof is a test with one change. We gave version 2 16 lines in place of 4. With 400 guests, the limit still did not hold. So the lines are not the full part.
+
+The report of this run also has `dropped_iterations`. The shop is so slow that all 2,000 virtual users wait, and k6 cannot send all 400. For this question it is no problem, because the limit fails already with the smaller crowd.
+
+For 33, the row is the middle one of five runs, and for 66 and 400 of three. The wall is somewhere between 66 and 400, and the exact place moves with your computer and its other work. So run each test three times, and at a quiet time. Then write the number down with its date: one copy carries 66 guests in each second, and the evening needs 33. It is true for this version, this setting and this computer."""
 
 S7 = """k6 gives the exit code 99 when a threshold does not hold, so a pipeline stops at this step:
 
@@ -229,7 +241,7 @@ A runner in the cloud is a small computer with a different speed on each day. So
 
 | Your case | What is enough |
 |---|---|
-| Ten users in one office | 30 guests in each second for one minute, one time |
+| Ten users in one office | All ten in the same second, for 30 seconds, one time |
 | A normal shop | A small test in the pipeline |
 | A sale, a concert, the last day for a form | The worst minute on a copy, some weeks before |
 | A service of somebody else in your path | A stand-in. Ask first if you want to test the real one |
@@ -257,34 +269,34 @@ T2 = step("Play one guest with k6", 5,
     ["Run the first command. It downloads k6 and plays one guest.",
      "In the report, find `http_req_duration` and `iterations`.",
      "Run the second command. It asks the database for the first three tickets."],
-    "The report says `iterations: 1`, and the time is about 210 ms. We had 214 ms in one run. In the table, ticket 1 has the place `hall`, a seat and a code. The tickets 2 and 3 still have the place `park`.",
+    "The report says `iterations: 1`, and the time is about 210 ms. We had @ONE@ ms in one run. In the table, ticket 1 has the place `hall`, a seat and a code. The tickets 2 and 3 still have the place `park`.",
     RUN + "/load/guest.js\ndocker compose exec db psql -c \"SELECT * FROM ticket WHERE number <= 3 ORDER BY number\"")
 T3 = step("Send polite guests", 5,
     ["Before you start: the shop can serve 20 guests in each second. How long does each of 100 polite guests wait? Write your number down.",
      "Run the first command, with 10 polite guests.",
      "Run the second command, with 100 of them. Compare p95 and the number of requests in each second."],
-    "Both runs have about 19 requests in each second. With 10 guests, the average is about 0.5 seconds. With 100 guests, it is about 5 seconds: 100 divided by 20.",
+    "Both runs have about 20 requests in each second. With 10 guests, the average is about 0.5 seconds. With 100 guests, it is about 5 seconds: 100 divided by 20.",
     RUN + "--vus 10 --duration 30s /load/guest.js\n" + RUN + "--vus 100 --duration 30s /load/guest.js")
 T4 = step("Find the wall", 5,
     ["Run the first command, with 10 new guests in each second. Look for the two green ticks.",
      "Run the second command, with 33. It needs almost one minute, because k6 waits for the last guests.",
      "In the report, compare p95 with the sum of the last box."],
-    "With 10, both limits hold. With 33, the line `p(95)<1000` has a cross, and p95 is about @P33N@ seconds. The slowest guest (`max`) waits about @ENDN@ seconds.",
+    "With 10, both limits hold. With 33, the line `p(95)<3000` has a cross, and p95 is about @P33N@ seconds. The slowest guest (`max`) waits about @ENDN@ seconds.",
     RUN + "-e RATE=10 /load/crowd.js\n" + RUN + "-e RATE=33 /load/crowd.js")
 T5 = step("Look at each part during the test", 7,
-    ["Open a second terminal in the same folder.",
-     "In the first terminal, run the first command.",
-     "Wait 15 seconds. Then run the three other commands in the second terminal.",
+    ["The first command starts the crowd in the background (`-d`), so the terminal stays free.",
+     "`sleep 15` waits until a queue stands there. Then the three other commands look at the parts.",
+     "Run all lines together. Then wait one minute before the next box, or two crowds come at the same time.",
      "Which part is busy? Which part is full?"],
     "No container is near 100 percent. The shop has no free line, and more than 100 guests wait. The database shows `idle in transaction` four times. So the lines are full, and nobody is busy.",
-    RUN + "-e RATE=33 /load/crowd.js\ndocker stats --no-stream\ncurl localhost:8000/line\ndocker compose exec db psql -f /lines.sql")
+    "docker compose run --rm -d k6 run -e RATE=33 /load/crowd.js\nsleep 15\ndocker stats --no-stream\ncurl localhost:8000/line\ndocker compose exec db psql -f /lines.sql")
 T6 = step("Repair it, and find the next wall", 8,
     ["Run the first command. It starts version 2 of the shop.",
      "Run the second command: the same crowd as before.",
-     "Run the third command, with two times as many guests. Then use larger numbers: 100, 200, 400. Stop when a limit does not hold.",
-     "During the last run, start `docker stats --no-stream` in the second terminal. Which part is it now?"],
-    "With 33, p95 is about 0.2 seconds. With 66, both limits hold too. With 400, a limit does not hold, and the processor of the shop is near 50 percent, all that it may use. On a quick computer, it can carry a little more.",
-    "VERSION=2 docker compose up -d --wait shop\n" + RUN + "-e RATE=33 /load/crowd.js\n" + RUN + "-e RATE=66 /load/crowd.js")
+     "Run the third command, with two times as many guests. Then run the last command, with 400.",
+     "During the last run, start `docker stats --no-stream` in a second terminal. Which part is it now?"],
+    "With 33, p95 is about 0.2 seconds. With 66, both limits hold too. With 400, the limit for the time does not hold, and the processor of the shop is near 50 percent, all that it may use.",
+    "VERSION=2 docker compose up -d --wait shop\n" + RUN + "-e RATE=33 /load/crowd.js\n" + RUN + "-e RATE=66 /load/crowd.js\n" + RUN + "-e RATE=400 /load/crowd.js")
 T7 = step("Let the test say no", 5,
     ["Run the first command. It starts the old version again.",
      "Run the next two commands directly after each other. The second one prints the exit code of the first one.",
@@ -367,14 +379,14 @@ L = {
         "title": "How many lines does the old version need?", "minutes": 20,
         "files": ["labs/ticketline-load/compose.yaml", "labs/ticketline-load/swap1.py", "labs/ticketline-load/load/crowd.js"],
         "run": "VERSION=1 LINES=5 docker compose up -d --build --wait",
-        "steps": ["The team cannot change the code before the concert. It can only change the setting `LINES`. Find the smallest number of lines with which version 1 carries 33 guests in each second.",
-                  "Calculate it first. How many guests does one line serve in one second? Write your number down.",
-                  "In the command above, write one line fewer than your number in place of the 5. Run it. Send 33 guests in each second, and read p95.",
-                  "Start it with your number, and send the same crowd again.",
-                  "The real shop has ten copies. Does your number fit into the 100 places of the database?"],
+        "steps": ["The team cannot change the code before the concert. It can only change the setting `LINES`. Find a number of lines with which version 1 carries 33 guests in each second, with some room.",
+                  "Calculate it first. How many guests does one line serve in one second, and how many lines do 33 guests need? Write your number down.",
+                  "The command above starts the shop with 5 lines. Run it, send 33 guests in each second, and read p95.",
+                  "Your number has almost no room. Add two lines to it, start the shop again, and send the same crowd.",
+                  "The real shop has ten copies. How many of the 100 places in the database do they take now?"],
         "hints": ["One line serves 1 : 0.2 = 5 guests in one second. So you need 33 : 5 lines.",
                   "33 : 5 = 6.6. There is no half line, so take the next larger number."],
-        "done_when": "The test fails with 6 lines and passes with 7. In our runs, p95 was @L6@ with 6 lines, and @L7@ with 7. Ten copies need 70 places, so they fit. But 7 lines serve only 35 guests in each second, so there is almost no room. On a busy computer, 7 failed too. For the real concert, take 8."},
+        "done_when": "The test fails with 5 lines and passes with 9. In our runs, p95 was @L5@ with 5 lines, and @L9@ with 9. The sum says 7, but 7 lines serve only 35 guests in each second. When each guest needs a little longer than 0.2 seconds, this is not enough.\n\nNine lines serve 45. Ten copies then take 90 places, so only 10 stay free for all other programs. It is good for one evening, and version 2 is the real repair."},
     "drill": {
         "title": "One more sum", "minutes": 5,
         "prompt": "Close this page. An app has 10 workers. Each request keeps a worker for 0.5 seconds. In the worst minute, 1,800 requests come.\n\nWrite down three numbers. How many requests come in each second? How many can the app serve? How long does the last one of this minute wait? Then compare.",
@@ -434,12 +446,14 @@ L = {
     "deeper": {"minutes": 6, "body": """The sum of this lesson has a second form, and it has a name: Little's law.
 
 ```text
-guests inside = guests in each second x seconds for one guest
+guests in each second
+   x seconds for one guest
+   = guests inside
 ```
 
-It is true for each part, as long as the same number of guests comes in and goes out. With 33 guests in each second and 0.2 seconds for each, 6.6 guests hold a line at each moment. So you need 7 lines. This is the task of this page.
+It is true for each part, as long as the same number of guests comes in and goes out. With 33 guests in each second and 0.2 seconds for each, 6.6 guests hold a line at each moment. So 7 lines are the smallest number. This is the task of this page.
 
-You can turn it around. Ten polite guests are always inside of the shop, and the shop serves about 19 in each second. So each one is inside for 10 : 19 = 0.53 seconds. In our run, the average was @POLA@ seconds.
+You can turn it around. Ten polite guests are always inside of the shop, and the shop serves about 20 in each second. So each one is inside for 10 : 20 = 0.5 seconds. In our run, the average was @POLA@ seconds.
 
 And you can use it for the hall. In version 2, no line is taken while a guest waits for the code. But the guest is still there. With 66 guests in each second, 13 guests wait for the hall at each moment. 
 

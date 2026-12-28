@@ -44,7 +44,7 @@ step("Heavy sacks on a new stand",
      "Then they look below: how far does the stand bend? A mark shows how far it is allowed to bend.",
      "One beam bends too far, and all the others are fine.",
      "So they make this one beam stronger, and they put the same sacks there again.",
-     "Only when the stand stays below the mark, the visitors may come in.",
+     "Now the stand stays below the mark. Only now may the visitors come in.",
      more={2: 0.4, 4: 0.5}, beat="MAP", shows="A grandstand")
 
 step("The stand and the shop",
@@ -61,7 +61,7 @@ step("How many guests come in one second?",
      "Flat. At “message” one message goes to a field of small phones, all at the same time. At “twenty thousand” the number 20,000 and a clock with one minute. Then the calculation, one part after the other: 20,000 guests : 60 seconds = 333 guests in each second. At “rate” the name comes under the 333, blue. At the last sentence two cards: “spread over the hour: 6 in each second” (pale) and “all in one minute: 333” (blue mark).",
      "How large must the crowd be? Ingrid calculates it from the real evening.",
      "The message about the hall went to all guests at the same moment: to twenty thousand phones.",
-     "In the worst case, all of them tap in one minute. A minute has sixty seconds.",
+     "People open it at once. So in the worst case, all of them tap in one minute: in sixty seconds.",
      "Twenty thousand divided by sixty is about three hundred thirty-three guests in each second.",
      "Such a number, so many in each second, is called a rate.",
      "Over the full hour, it is only six in each second. So count the worst minute, not the hour.",
@@ -121,9 +121,9 @@ step("One guest, written down",
      "To make a crowd, she needs a program that plays guests. She takes k6, a free tool.",
      "Such a test with invented guests is a load test.",
      "k6 wants to know what one guest does. So she writes the file guest.js, in JavaScript.",
-     "The first line of the function takes the next ticket number. The second one sends it to the shop.",
-     "Then she starts k6, also in a container. Without more words, it plays one guest, one time.",
-     "At the end, k6 writes a report. One guest came, and needed @ONEW@ milliseconds.",
+     "One guest is two lines. The first one takes the next ticket number, the second one sends it.",
+     "Then she starts k6, also in a container. With no other option, it plays one guest, one time.",
+     "k6 writes a report. One iteration, this is one guest, needed @ONEW@ milliseconds.",
      "One second has one thousand milliseconds. So this is again a little more than two tenths.",
      more={4: 0.5, 6: 0.4})
 
@@ -133,7 +133,7 @@ step("What is a virtual user?",
      "Each one sends a ticket, waits for the answer, and sends the next one, again and again.",
      "Such an invented guest is a virtual user. In the command, V U S is the short form of it.",
      "The report counts about @POLRW@ requests in each second, and an answer needs half a second.",
-     "Nobody waits long. So is the shop ready for the evening?",
+     "Alone, it was two tenths. But half a second is fine too. So is the shop ready for the evening?",
      more={2: 0.4, 4: 0.5})
 
 step("Guests who are too polite",
@@ -148,12 +148,13 @@ step("Guests who are too polite",
      more={2: 0.5, 4: 0.6, 5: 0.6})
 
 step("Guests who come at a rate",
-     "At the left the editor with crowd.js, only the lines of the scenario: executor, rate, timeUnit, duration, preAllocatedVUs; each line lights up at its word. At the right a line of seconds, 1, 2, 3, and under each second exactly 33 small guests who come in, also while the older ones still stand there and wait. At “arrival rate” the name in blue. At “keeps five hundred ready” a room in the k6 container with 500 figures; each new guest takes one figure out, and gives it back with the answer.",
+     "At the left the editor with crowd.js, only the lines of the scenario: executor, rate, timeUnit, duration, preAllocatedVUs; each line lights up at its word. At the right a line of seconds, 1, 2, 3, and under each second exactly 33 small guests who come in, also while the older ones still stand there and wait. At “arrival rate” the name in blue. At “keeps two thousand ready” a room in the k6 container with 2,000 figures; each new guest takes one figure out, and gives it back with the answer.",
      "So Ingrid writes a second file with the same guest. But now, the clock decides when a guest comes.",
      "Rate is the number of new guests. Time unit is one second, and duration is thirty seconds.",
      "With a rate of thirty-three, thirty-three new guests come in each second.",
-     "They also come when the first ones still wait. This is an arrival rate, and real people come so.",
-     "k6 still needs a virtual user for each guest who waits. So she lets it keep five hundred ready.",
+     "They also come when the first ones wait. This is an arrival rate: real people come like this.",
+     "k6 still needs a virtual user for each guest who waits. So she lets it keep two thousand ready.",
+     "Why two thousand? Thirty-three guests for thirty seconds are one thousand. Later, she sends more.",
      more={3: 0.4, 4: 0.6})
 
 step("Two people in the slow end",
@@ -165,13 +166,15 @@ step("Two people in the slow end",
      "So put the times into a row, from fast to slow, and look at number nineteen of twenty.",
      "It is more than six seconds, and you see the trouble at once.",
      "Nineteen of twenty is the same as ninety-five of one hundred. So this number is called p95.",
+     "And why not the very last one? One guest alone can be slow by chance, so leave a few out.",
      more={3: 0.5, 5: 0.5, 7: 0.6})
 
 step("The limit comes before the test",
-     "The editor with crowd.js, only the lines of thresholds: http_req_duration: ['p(95)<1000'] and http_req_failed: ['rate<0.01']; each one lights up at its sentence, and in plain words beside it: “95 of 100 guests: under 1 second”, “errors: fewer than 1 of 100”. At “threshold” the name, blue. At “after the test” two people look at a number “1.8 s”: one says “good”, one says “bad”. At the last sentence the mark of the grandstand, small, for one moment.",
-     "And how long may a guest wait? Ingrid asks the team, and they agree on one second.",
-     "So she writes: p95 must stay below one thousand milliseconds.",
-     "The second limit is for errors: fewer than one of one hundred requests may fail.",
+     "The editor with crowd.js, only the lines of thresholds: http_req_duration: ['p(95)<3000'] and http_req_failed: ['rate<0.01']; each one lights up at its sentence, and in plain words beside it: “95 of 100 guests: under 3 seconds”, “errors: fewer than 1 of 100”. At “threshold” the name, blue. At “after the test” two people look at a number “4 s”: one says “good”, one says “bad”. At the last sentence the mark of the grandstand, small, for one moment.",
+     "And how long may a guest wait? Ingrid asks the team, and they agree on three seconds.",
+     "Longer, and people tap again. Much shorter, and each small delay of the laptop stops the test.",
+     "So she writes: p95 must stay below three thousand milliseconds.",
+     "The second limit is for errors: fewer than one of one hundred. One alone can fail by chance.",
      "Such a limit in the test is a threshold. k6 compares it with its numbers, and says yes or no.",
      "Why before the test? After it, each person finds a reason why the number is good enough.",
      more={2: 0.4, 3: 0.4, 4: 0.5})
@@ -183,12 +186,13 @@ step("Ten guests in each second",
      "Thirty seconds later, the report comes: two limits, two green ticks.",
      "Ninety-five of one hundred guests have their ticket in less than half a second.",
      "Why does she begin so small? Now she knows that her test works, and what a normal time is.",
+     "And why only thirty seconds? If a queue grows, you see it soon. A short test is quick to repeat.",
      more={3: 0.4})
 
 step("Thirty-three guests in each second",
-     "The same picture, RATE=33. The dots come faster, and in front of the shop a crowd grows. The report: p(95)<1000 with a red cross and p(95)=@P33S@s; rate<0.01 with a green tick and rate=0.00%. The table gets the row 33, red. At “wall” the four rows of the table become points: 1, 10, 18 flat, and 33 far up. At “no error” the green tick gets a large question mark. A cup of tea or something like it is not there.",
+     "The same picture, RATE=33. The dots come faster, and in front of the shop a crowd grows. The report: p(95)<3000 with a red cross and p(95)=@P33S@s; rate<0.01 with a green tick and rate=0.00%. The table gets the row 33, red. At “no error” the green tick gets a large question mark. A cup of tea or something like it is not there.",
      "Then she sends the crowd of the evening: thirty-three in each second.",
-     "The report has a red cross. Now p95 is not two tenths of a second. It is @P33W@ seconds.",
+     "The report has a red cross. Now p95 is not two tenths of a second. It is about @P33W@ seconds.",
      "The crowd is only three times as large as before, but the wait is about @FACTOR@ times as long.",
      "And look at the second limit: no error. Each guest gets a correct ticket, but far too late.",
      "So a page that counts only errors stays green on this evening.",
@@ -243,6 +247,7 @@ step("The sum that you can do in your head",
      "After thirty seconds, three hundred ninety people stand in the queue.",
      "The last one waits until they are gone, twenty in each second. This is almost twenty seconds.",
      "The test says @ENDW@. Each guest needs a little more time, so the sum explains the test.",
+     "And the ten polite guests? Twenty go in one second, so ten need half a second. It fits too.",
      more={3: 0.6, 4: 0.5, 6: 0.7})
 
 step("The neck of the bottle",
@@ -267,7 +272,7 @@ step("Are more lines the answer?",
 step("Give the line back while you wait",
      "The editor two times, side by side: swap1.py and swap2.py. In swap1.py the block with pool.connection() has the three lines; the line ask_hall in it gets red. In swap2.py the line ask_hall stands outside, between two short blocks, green. Below, the bar of one guest: in red the time with a line, 0.2 s; then two very short green pieces, and between them the long piece without a line. At “window” the guest of the ticket office steps to the side, and the next one stands at the window.",
      "The code tells it. The shop takes a line, writes the seat, asks the hall, and writes the code.",
-     "Only then it gives the line back. So it holds the line while it waits for the hall.",
+     "Only then does it give the line back. So it holds the line while it waits for the hall.",
      "In the new version, the shop writes the seat, and gives the line back at once.",
      "Then it asks the hall, with no line. When the code comes, it takes a line again and writes it.",
      "At the window, it is the same: take a step to the side while the clerk waits for the hall.",
@@ -276,7 +281,7 @@ step("Give the line back while you wait",
      more={2: 0.5, 4: 0.6, 6: 0.5})
 
 step("The same crowd again",
-     "Terminal: typed: VERSION=2 docker compose up -d --wait shop, then the command with RATE=33 again. The report: two green ticks, p(95)=@P33BMS@ms. The big picture: 33 dots in each second go through, no queue, and the four lines are free most of the time. Table: “33, before: @P33S@ s” red, “33, after: @P33BS@ s” green. At “one thing” the two test cards beside each other: same rate, same time, same laptop; only the version is different.",
+     "Terminal: typed: VERSION=2 docker compose up -d --wait shop, then the command with RATE=33 again. The report: two green ticks, p(95)=@P33BRAW@. The big picture: 33 dots in each second go through, no queue, and the four lines are free most of the time. Table: “33, before: @P33S@ s” red, “33, after: @P33BS@ s” green. At “one thing” the two test cards beside each other: same rate, same time, same laptop; only the version is different.",
      "Ingrid starts version two of the shop, and sends exactly the same crowd.",
      "Two green ticks. Before, p95 was @P33W@ seconds. Now it is two tenths of a second.",
      "The laptop is the same, the database is the same, and four lines are still enough.",
@@ -286,7 +291,7 @@ step("The same crowd again",
 
 step("Go on to the next wall",
      "Two terminals. At the left RATE=66: two green ticks, and the table grows: 33, 66, green. Then RATE=400: a red cross, p(95)=@P400RAW@. At the right docker stats: the row shop @CPU400@ %, and its dial stands at its end, 50 %, red; the row db @CPUD400@ %. The four lines are mostly free, green. At “more copies” a second container of the shop comes beside the first one, only as an idea, dashed. At the last sentence a card: “one copy: at least 66 in each second”.",
-     "And if more people come? She sends two times as many, sixty-six in each second. The limits hold.",
+     "And if the next concert is larger? She sends two times as many, sixty-six. The limits hold.",
      "Then she wants to see the next wall. With four hundred, the red cross comes back.",
      "So a different part is full now. She looks at each part again.",
      "This time, the processor of the shop is at its end: it uses all of its fifty percent.",
@@ -295,11 +300,11 @@ step("Go on to the next wall",
      more={3: 0.5, 5: 0.5})
 
 step("Can the test itself be full?",
-     "The k6 container large, with its room of 500 virtual users. First the old shop with the slow answers: at “each guest who waits” figures leave the room and stand in the queue before the shop. Then a room with only 50: soon it is empty, and new guests who want to come are crossed out in grey: “dropped iterations @DROP@”. The report line dropped_iterations gets the red mark. At “own processor” the dial of k6, and on the laptop below k6, shop and database share one computer.",
+     "The k6 container large, with its room of virtual users. First the old shop with the slow answers: at “each guest who waits” figures leave the room and stand in the queue before the shop. Then a room with only 50: soon it is empty, and new guests who want to come are crossed out in grey: “dropped iterations @DROP@”. The report line dropped_iterations gets the red mark. At “own processor” the dial of k6, and on the laptop below k6, shop and database share one computer.",
      "One question stays open. Can k6 itself be the first full part?",
      "Each guest who waits needs a virtual user. Ingrid tries the old shop with only fifty of them.",
      "Soon all fifty wait, and no one is left to play the next guest. So this guest never comes.",
-     "k6 counts them as dropped iterations. In this run, there are @DROPW@ of them.",
+     "The report calls them dropped iterations. Here, there are @DROPW@ of them.",
      "Then the crowd was too small, and p95 looks far too good. So read this number in each report.",
      "Look at the processor of k6 too, because here, k6 and the shop share one laptop.",
      more={3: 0.5, 4: 0.4})
@@ -314,7 +319,7 @@ step("A test that can say no",
      more={3: 0.5, 5: 0.4})
 
 step("When is a small test enough?",
-     "Three cards, one after the other: “an app for ten users”: one test with 30 guests, one time; “a known big day”: the full test, with the crowd of the worst minute; “a shop of somebody else”: red, a stop sign. At “localhost” the address of the lab with a green lock: the crowd stays inside of the laptop. At “attack” a crowd that comes from many places to a strange shop, red.",
+     "Three cards, one after the other: “an app for ten users”: one small test, one time; “a known big day”: the full test, with the crowd of the worst minute; “a shop of somebody else”: red, a stop sign. At “localhost” the address of the lab with a green lock: the crowd stays inside of the laptop. At “attack” a crowd that comes from many places to a strange shop, red.",
      "Do you always need all of this? An app with ten users needs one small test before it starts.",
      "You need the full test before a big day: a sale, a concert, the last day for a form.",
      "Then count the worst minute, and test one copy with its part of the crowd.",
@@ -331,7 +336,7 @@ step("Dos and don’ts",
      "Do the sum first, lines and seconds, because then you know if you can believe the test.",
      "Do not change two things between two tests, because then you do not know what helped.",
      "Do not look only at the processor, because a full part can wait and do nothing.",
-     "Do not test the live shop during the day, because your crowd takes the place of real guests.",
+     "Do not test the live shop, because your crowd takes the place of real guests.",
      more={4: 0.5})
 
 step("The rain again, and your turn",
@@ -368,7 +373,7 @@ S = {
         "The four windows in steps 6 to 8 are no second comparison. They are the smallest example for the sum, with numbers that one can calculate in the head. Step 22 and step 26 look back at them for one sentence each.",
         "Felix, the concert, the 20,000 guests and the ten copies of the shop are examples. That all guests come in one minute is the worst case, and step 5 says so.",
         "In the opening, the shop does not get free because people tap again and again. The lab has no such second tap. Without it, the queue of 20,000 guests is gone after about 100 seconds.",
-        "Each terminal line comes from a real run (redo/brief/runs/d77) on a Mac with 12 cores that also had other work. Where a test ran three times, the film shows the middle one. The times change from run to run, and on a very busy computer, a limit can fail earlier.",
+        "Each terminal line comes from a real run (redo/brief/runs/d77) on a Mac with 12 cores that also had other work. Where a test ran three or five times, the film shows the middle one. The times change from run to run, and with ten times more work than processors, the good version fails too.",
         "20 guests in each second is a calculation: four lines, 0.2 seconds each. The real shop needs some milliseconds more for each guest, so it carries a little less than 20.",
         "The door system of the hall is a stand-in that waits 0.2 seconds. A real one can become slower with a crowd, and then it is a full part of its own.",
         "k6, the shop and the database share one laptop. For a real test, k6 runs on its own computer."],
@@ -387,21 +392,27 @@ docker compose run --rm k6 run /load/guest.js
 
 docker compose run --rm k6 run --vus 10 --duration 30s /load/guest.js
 
-docker compose run --rm k6 run -e RATE=10 /load/crowd.js
+docker compose run --rm k6 run \
+    -e RATE=10 /load/crowd.js
 
-docker compose run --rm k6 run -e RATE=33 /load/crowd.js
+docker compose run --rm k6 run \
+    -e RATE=33 /load/crowd.js
 
 docker stats --no-stream
 
 curl localhost:8000/line
 
-docker compose exec db psql -f /lines.sql
+docker compose exec db \
+    psql -f /lines.sql
 
-VERSION=2 docker compose up -d --wait shop
+VERSION=2 docker compose up \
+    -d --wait shop
 
-docker compose run --rm k6 run -e RATE=66 /load/crowd.js
+docker compose run --rm k6 run \
+    -e RATE=66 /load/crowd.js
 
-docker compose run --rm k6 run -e RATE=400 /load/crowd.js
+docker compose run --rm k6 run \
+    -e RATE=400 /load/crowd.js
 
 echo $?
 """

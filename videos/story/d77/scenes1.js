@@ -24,7 +24,7 @@
     s += V.man('w31', WORK[0], { on: 1, off: 5, wait: '@workers' }, 1.15) + V.man('w32', WORK[1], { on: 1, off: 5, wait: '@workers' }, 1.15); pl.w31 = { start: a1, 1: [['@workers', a, 900]] }; pl.w32 = { start: b1, 1: [['@workers+200', b, 900]] };
     s += T.field(X, 104, W, 536, { on: 2, now: ['2@below'], wait: '@look' }) + T.tx(X + W / 2, 146, 'Below the stand', 27, { on: 2, wait: '@look' }, 'middle', INK, 700) + T.beams('b3', X + 16, 190, W - 32, { on: 2, wait: '@look' }, { on: 2, wait: '@mark' }, 136);
     s += T.one(X + 20, 576, W - 40, 'One beam bends too far', { on: 3, off: '4@stronger', wait: '@far' }, 'bad', { h: 50 }) + T.one(X + 20, 576, W - 40, 'A second beam below it', { on: 4, off: '5@stays', wait: '@stronger' }, 'ok', { h: 50 }) + T.one(X + 20, 576, W - 40, 'No beam passes the mark', { on: 5, wait: '@stays' }, 'ok', { h: 50 });
-    pl.b30 = pl.b32 = { pick: ['g', 'l'], start: 'g', 2: [['@bend', 'l']] }; pl.b31 = { pick: ['g', 'b', 'o'], start: 'g', 2: [['@bend', 'b']], 4: [['@stronger', 'o']] };
+    pl.b30 = pl.b32 = { pick: ['g', 'l'], start: 'g', 2: [['@bend', 'l']] }; pl.b31 = { pick: ['g', 'm', 'b', 'o'], start: 'g', 2: [['@bend', 'm']], 3: [['@far', 'b']], 4: [['@stronger', 'o']] };
     return { s: s, dy: 0, go: T.play(5, pl) };
   };
 

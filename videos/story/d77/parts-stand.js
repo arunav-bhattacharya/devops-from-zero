@@ -16,7 +16,7 @@
     return { at: at, seat: function (r, j) { return at(SU(j), V0(r) + 10, Z(r) + 5); }, rows: R, stand: function (o) { return part(k.under(X, Y, U, 60, f) + k.draw('Stand77', X, Y, f), O(o)); }, sacks: function (r, o) { return part(k.draw('Sacks77', X, Y, f, { r: r }), O(o)); }, guests: function (r, o) { return part(k.draw('Seated77', X, Y, f, { r: r }), O(o)); },
       man: function (id, who, o, z) { return T.g(id, k.draw('Figure', 0, 0, z || f * .62, Object.assign({ pose: 'carry' }, who)), o); } };
   };
-  // the three beams below the stand. The states of beam 2 are id-g (straight), id-b (over the mark), id-o (with a second beam below it). (x, y) = the upper left corner, 180 for each beam
+  // the three beams below the stand. The states of beam 2 are id-g (straight), id-m (over the mark, nobody said it yet), id-b (the same, red), id-o (with a second beam below it). (x, y) = the upper left corner, 180 for each beam
   T.beams = function (id, x, y, w, o, om, H) {
     var s = '', i; H = H || 150;
     var beam = function (yy, b, c, e) { var A = x + 26, B = x + w - 26, m = (A + B) / 2; return '<path d="M' + A + ',' + yy + ' Q' + m + ',' + (yy + 2 * b) + ' ' + B + ',' + yy + ' v20 Q' + m + ',' + (yy + 2 * b + 20) + ' ' + A + ',' + (yy + 20) + ' z" fill="' + c + '" stroke="' + e + '" stroke-width="2"/>'; };
@@ -24,7 +24,7 @@
       for (j = 1; j < 9; j++) rule += '<path d="M' + (m + 34) + ',' + (yy + 24 + j * (H - 58) / 9) + ' h' + (j % 3 ? 9 : 15) + '" stroke="#46536E" stroke-width="1.600"/>';
       s += part('<g class="own">' + post + rule + '</g>', O(o)); var G = function (b, c, e) { return beam(yy, b, c, e); };
       if (i !== 1) s += part('<g class="own"><g id="' + id + i + '-g">' + G(0, '#C9D4E5', '#6E7C98') + '</g><g id="' + id + i + '-l" opacity="0">' + G(8, '#C9D4E5', '#6E7C98') + '</g></g>', O(o));
-      else s += part('<g class="own"><g id="' + id + '1-g">' + G(0, '#C9D4E5', '#6E7C98') + '</g><g id="' + id + '1-b" opacity="0">' + G(39, '#E2A593', '#B4553F') + '</g><g id="' + id + '1-o" opacity="0">' + beam(yy + 28, 8, '#9CCBB0', '#3F8F5F') + G(8, '#C9D4E5', '#6E7C98') + '</g></g>', O(o));
+      else s += part('<g class="own"><g id="' + id + '1-g">' + G(0, '#C9D4E5', '#6E7C98') + '</g><g id="' + id + '1-m" opacity="0">' + G(39, '#C9D4E5', '#6E7C98') + '</g><g id="' + id + '1-b" opacity="0">' + G(39, '#E2A593', '#B4553F') + '</g><g id="' + id + '1-o" opacity="0">' + beam(yy + 28, 8, '#9CCBB0', '#3F8F5F') + G(8, '#C9D4E5', '#6E7C98') + '</g></g>', O(o));
       s += part('<path class="own" d="M' + (m - 74) + ',' + (yy + 48) + ' h140" stroke="' + T.C.OK + '" stroke-width="4" stroke-dasharray="10 6"/>' + (i ? '' : tx(m - 70, yy + 78, 'The mark', 21, 'start', 700, T.C.OKT)), O(om)); }
     return s;
   };

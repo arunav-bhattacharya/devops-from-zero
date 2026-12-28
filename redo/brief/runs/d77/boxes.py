@@ -19,6 +19,6 @@ def box(title, src):
 
 
 for s in L["sections"]:
-    t = s["try"]; box(t["title"] + (" (second terminal)" if "during" in t["title"] else ""), t["code"]["src"])
+    t = s["try"]; box(t["title"], t["code"]["src"])
 K = "docker compose run --rm k6 run -e RATE=33 /load/crowd.js"
-box("task", "\n".join(f"VERSION=1 LINES={n} docker compose up -d --build --wait\n{K}" for n in (6, 7)))
+box("task", "\n".join(f"VERSION=1 LINES={n} docker compose up -d --build --wait\n{K}" for n in (5, 9)))

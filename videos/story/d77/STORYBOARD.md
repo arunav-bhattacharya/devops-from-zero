@@ -17,7 +17,7 @@
 2. The four windows in steps 6 to 8 are no second comparison. They are the smallest example for the sum, with numbers that one can calculate in the head. Step 22 and step 26 look back at them for one sentence each.
 3. Felix, the concert, the 20,000 guests and the ten copies of the shop are examples. That all guests come in one minute is the worst case, and step 5 says so.
 4. In the opening, the shop does not get free because people tap again and again. The lab has no such second tap. Without it, the queue of 20,000 guests is gone after about 100 seconds.
-5. Each terminal line comes from a real run (redo/brief/runs/d77) on a Mac with 12 cores that also had other work. Where a test ran three times, the film shows the middle one. The times change from run to run, and on a very busy computer, a limit can fail earlier.
+5. Each terminal line comes from a real run (redo/brief/runs/d77) on a Mac with 12 cores that also had other work. Where a test ran three or five times, the film shows the middle one. The times change from run to run, and with ten times more work than processors, the good version fails too.
 6. 20 guests in each second is a calculation: four lines, 0.2 seconds each. The real shop needs some milliseconds more for each guest, so it carries a little less than 20.
 7. The door system of the hall is a stand-in that waits 0.2 seconds. A real one can become slower with a crowd, and then it is a full part of its own.
 8. k6, the shop and the database share one laptop. For a real test, k6 runs on its own computer.
@@ -30,25 +30,25 @@
 | 2 | The test that was green |  | 30 s |
 | 3 | Heavy sacks on a new stand | A grandstand | 29 s |
 | 4 | The stand and the shop | A grandstand | 37 s |
-| 5 | How many guests come in one second? |  | 34 s |
+| 5 | How many guests come in one second? |  | 35 s |
 | 6 | Four windows, one minute each |  | 30 s |
 | 7 | Six come, four go |  | 38 s |
 | 8 | The windows are full, and nobody works hard |  | 35 s |
 | 9 | A small copy on the laptop |  | 36 s |
 | 10 | The way of one guest |  | 36 s |
 | 11 | One guest, written down |  | 40 s |
-| 12 | What is a virtual user? |  | 29 s |
+| 12 | What is a virtual user? |  | 32 s |
 | 13 | Guests who are too polite |  | 38 s |
-| 14 | Guests who come at a rate |  | 31 s |
-| 15 | Two people in the slow end |  | 41 s |
-| 16 | The limit comes before the test |  | 29 s |
-| 17 | Ten guests in each second |  | 27 s |
-| 18 | Thirty-three guests in each second |  | 29 s |
+| 14 | Guests who come at a rate |  | 36 s |
+| 15 | Two people in the slow end |  | 48 s |
+| 16 | The limit comes before the test |  | 36 s |
+| 17 | Ten guests in each second |  | 34 s |
+| 18 | Thirty-three guests in each second |  | 30 s |
 | 19 | The wait grows with each second |  | 32 s |
 | 20 | Which part is full? |  | 37 s |
 | 21 | What is a connection pool? |  | 36 s |
 | 22 | Four open lines that do nothing |  | 33 s |
-| 23 | The sum that you can do in your head |  | 37 s |
+| 23 | The sum that you can do in your head |  | 43 s |
 | 24 | The neck of the bottle |  | 31 s |
 | 25 | Are more lines the answer? |  | 36 s |
 | 26 | Give the line back while you wait |  | 47 s |
@@ -57,10 +57,10 @@
 | 29 | Can the test itself be full? |  | 36 s |
 | 30 | A test that can say no |  | 28 s |
 | 31 | When is a small test enough? |  | 36 s |
-| 32 | Dos and don’ts |  | 39 s |
+| 32 | Dos and don’ts |  | 38 s |
 | 33 | The rain again, and your turn |  | 36 s |
 
-Total: about 19:00.
+Total: about 19:35.
 
 ### 1. Rain moves the concert
 
@@ -94,7 +94,7 @@ Total: about 19:00.
 2. Then they look below: how far does the stand bend? A mark shows how far it is allowed to bend.
 3. One beam bends too far, and all the others are fine.
 4. So they make this one beam stronger, and they put the same sacks there again.
-5. Only when the stand stays below the mark, the visitors may come in.
+5. Now the stand stays below the mark. Only now may the visitors come in.
 
 ### 4. The stand and the shop
 
@@ -113,7 +113,7 @@ Total: about 19:00.
 
 1. How large must the crowd be? Ingrid calculates it from the real evening.
 2. The message about the hall went to all guests at the same moment: to twenty thousand phones.
-3. In the worst case, all of them tap in one minute. A minute has sixty seconds.
+3. People open it at once. So in the worst case, all of them tap in one minute: in sixty seconds.
 4. Twenty thousand divided by sixty is about three hundred thirty-three guests in each second.
 5. Such a number, so many in each second, is called a rate.
 6. Over the full hour, it is only six in each second. So count the worst minute, not the hour.
@@ -179,9 +179,9 @@ Total: about 19:00.
 1. To make a crowd, she needs a program that plays guests. She takes k6, a free tool.
 2. Such a test with invented guests is a load test.
 3. k6 wants to know what one guest does. So she writes the file guest.js, in JavaScript.
-4. The first line of the function takes the next ticket number. The second one sends it to the shop.
-5. Then she starts k6, also in a container. Without more words, it plays one guest, one time.
-6. At the end, k6 writes a report. One guest came, and needed two hundred fourteen milliseconds.
+4. One guest is two lines. The first one takes the next ticket number, the second one sends it.
+5. Then she starts k6, also in a container. With no other option, it plays one guest, one time.
+6. k6 writes a report. One iteration, this is one guest, needed two hundred six milliseconds.
 7. One second has one thousand milliseconds. So this is again a little more than two tenths.
 
 ### 12. What is a virtual user?
@@ -191,8 +191,8 @@ Total: about 19:00.
 1. One guest is no crowd. So she tells k6 to play ten guests for thirty seconds.
 2. Each one sends a ticket, waits for the answer, and sends the next one, again and again.
 3. Such an invented guest is a virtual user. In the command, V U S is the short form of it.
-4. The report counts about nineteen requests in each second, and an answer needs half a second.
-5. Nobody waits long. So is the shop ready for the evening?
+4. The report counts about twenty requests in each second, and an answer needs half a second.
+5. Alone, it was two tenths. But half a second is fine too. So is the shop ready for the evening?
 
 ### 13. Guests who are too polite
 
@@ -208,13 +208,14 @@ Total: about 19:00.
 
 ### 14. Guests who come at a rate
 
-**Picture:** At the left the editor with crowd.js, only the lines of the scenario: executor, rate, timeUnit, duration, preAllocatedVUs; each line lights up at its word. At the right a line of seconds, 1, 2, 3, and under each second exactly 33 small guests who come in, also while the older ones still stand there and wait. At “arrival rate” the name in blue. At “keeps five hundred ready” a room in the k6 container with 500 figures; each new guest takes one figure out, and gives it back with the answer.
+**Picture:** At the left the editor with crowd.js, only the lines of the scenario: executor, rate, timeUnit, duration, preAllocatedVUs; each line lights up at its word. At the right a line of seconds, 1, 2, 3, and under each second exactly 33 small guests who come in, also while the older ones still stand there and wait. At “arrival rate” the name in blue. At “keeps two thousand ready” a room in the k6 container with 2,000 figures; each new guest takes one figure out, and gives it back with the answer.
 
 1. So Ingrid writes a second file with the same guest. But now, the clock decides when a guest comes.
 2. Rate is the number of new guests. Time unit is one second, and duration is thirty seconds.
 3. With a rate of thirty-three, thirty-three new guests come in each second.
-4. They also come when the first ones still wait. This is an arrival rate, and real people come so.
-5. k6 still needs a virtual user for each guest who waits. So she lets it keep five hundred ready.
+4. They also come when the first ones wait. This is an arrival rate: real people come like this.
+5. k6 still needs a virtual user for each guest who waits. So she lets it keep two thousand ready.
+6. Why two thousand? Thirty-three guests for thirty seconds are one thousand. Later, she sends more.
 
 ### 15. Two people in the slow end
 
@@ -227,16 +228,18 @@ Total: about 19:00.
 5. So put the times into a row, from fast to slow, and look at number nineteen of twenty.
 6. It is more than six seconds, and you see the trouble at once.
 7. Nineteen of twenty is the same as ninety-five of one hundred. So this number is called p95.
+8. And why not the very last one? One guest alone can be slow by chance, so leave a few out.
 
 ### 16. The limit comes before the test
 
-**Picture:** The editor with crowd.js, only the lines of thresholds: http_req_duration: ['p(95)<1000'] and http_req_failed: ['rate<0.01']; each one lights up at its sentence, and in plain words beside it: “95 of 100 guests: under 1 second”, “errors: fewer than 1 of 100”. At “threshold” the name, blue. At “after the test” two people look at a number “1.8 s”: one says “good”, one says “bad”. At the last sentence the mark of the grandstand, small, for one moment.
+**Picture:** The editor with crowd.js, only the lines of thresholds: http_req_duration: ['p(95)<3000'] and http_req_failed: ['rate<0.01']; each one lights up at its sentence, and in plain words beside it: “95 of 100 guests: under 3 seconds”, “errors: fewer than 1 of 100”. At “threshold” the name, blue. At “after the test” two people look at a number “4 s”: one says “good”, one says “bad”. At the last sentence the mark of the grandstand, small, for one moment.
 
-1. And how long may a guest wait? Ingrid asks the team, and they agree on one second.
-2. So she writes: p95 must stay below one thousand milliseconds.
-3. The second limit is for errors: fewer than one of one hundred requests may fail.
-4. Such a limit in the test is a threshold. k6 compares it with its numbers, and says yes or no.
-5. Why before the test? After it, each person finds a reason why the number is good enough.
+1. And how long may a guest wait? Ingrid asks the team, and they agree on three seconds.
+2. Longer, and people tap again. Much shorter, and each small delay of the laptop stops the test.
+3. So she writes: p95 must stay below three thousand milliseconds.
+4. The second limit is for errors: fewer than one of one hundred. One alone can fail by chance.
+5. Such a limit in the test is a threshold. k6 compares it with its numbers, and says yes or no.
+6. Why before the test? After it, each person finds a reason why the number is good enough.
 
 ### 17. Ten guests in each second
 
@@ -247,35 +250,36 @@ Total: about 19:00.
 3. Thirty seconds later, the report comes: two limits, two green ticks.
 4. Ninety-five of one hundred guests have their ticket in less than half a second.
 5. Why does she begin so small? Now she knows that her test works, and what a normal time is.
+6. And why only thirty seconds? If a queue grows, you see it soon. A short test is quick to repeat.
 
 ### 18. Thirty-three guests in each second
 
-**Picture:** The same picture, RATE=33. The dots come faster, and in front of the shop a crowd grows. The report: p(95)<1000 with a red cross and p(95)=22.6s; rate<0.01 with a green tick and rate=0.00%. The table gets the row 33, red. At “wall” the four rows of the table become points: 1, 10, 18 flat, and 33 far up. At “no error” the green tick gets a large question mark. A cup of tea or something like it is not there.
+**Picture:** The same picture, RATE=33. The dots come faster, and in front of the shop a crowd grows. The report: p(95)<3000 with a red cross and p(95)=20.0s; rate<0.01 with a green tick and rate=0.00%. The table gets the row 33, red. At “no error” the green tick gets a large question mark. A cup of tea or something like it is not there.
 
 1. Then she sends the crowd of the evening: thirty-three in each second.
-2. The report has a red cross. Now p95 is not two tenths of a second. It is twenty-three seconds.
-3. The crowd is only three times as large as before, but the wait is about seventy times as long.
+2. The report has a red cross. Now p95 is not two tenths of a second. It is about twenty seconds.
+3. The crowd is only three times as large as before, but the wait is about one hundred times as long.
 4. And look at the second limit: no error. Each guest gets a correct ticket, but far too late.
 5. So a page that counts only errors stays green on this evening.
 
 ### 19. The wait grows with each second
 
-**Picture:** A chart that grows from left to right: across the seconds in which a guest comes (0 to 30), up the time until the answer (0 to 20 s). The points come with the voice: a guest at the start 0.2 s, a guest at 15 s about 13 s, a guest at the end about 24 s; they are on one straight line. More points (second in which the guest came: wait): 0 s: 1.8 s, 5 s: 5.5 s, 10 s: 9.3 s, 15 s: 13.1 s, 20 s: 16.9 s, 25 s: 21.4 s. Beside it a second small chart “rate 10”: flat. At “known picture” the four windows with their queue, small.
+**Picture:** A chart that grows from left to right: across the seconds in which a guest comes (0 to 30), up the time until the answer (0 to 20 s). The points come with the voice: a guest at the start 0.2 s, a guest at 15 s about 10 s, a guest at the end about 21 s; they are on one straight line. More points (second in which the guest came: wait): 0 s: 0.2 s, 5 s: 3.4 s, 10 s: 6.9 s, 15 s: 10.3 s, 20 s: 13.8 s, 25 s: 17.3 s, 30 s: 20.7 s. Beside it a second small chart “rate 10”: flat. At “known picture” the four windows with their queue, small.
 
 1. When does this happen? Ingrid looks at the guests in the order in which they came.
 2. The first ones get their ticket at once. Nothing is wrong with the shop.
-3. A guest who comes after fifteen seconds waits about thirteen seconds.
-4. A guest who comes at the end waits about twenty-four seconds.
+3. A guest who comes after fifteen seconds waits about ten seconds.
+4. A guest who comes at the end waits about twenty-one seconds.
 5. The wait grows with each second, on a straight line. You know this picture from the four windows.
 6. More guests come in than go out. So somewhere in this shop, people stand in a queue.
 
 ### 20. Which part is full?
 
-**Picture:** The big picture with the crowd of 33 all the time. Terminal: docker stats --no-stream, with only the columns NAME, CPU %, MEM USAGE: the rows shop, db, hall, k6 with the real values. At each word a dial at the part: shop 10 %, database 1 %, hall 1 %; all low and green; the dial of the shop ends at 50 %. At “k6” its dial too. At the last sentence all dials are green, and the crowd before the shop still grows, red.
+**Picture:** The big picture with the crowd of 33 all the time. Terminal: docker stats --no-stream, with only the columns NAME, CPU %, MEM USAGE: the rows shop, db, hall, k6 with the real values. At each word a dial at the part: shop 8 %, database 3 %, hall 1 %; all low and green; the dial of the shop ends at 50 %. At “k6” its dial too. At the last sentence all dials are green, and the crowd before the shop still grows, red.
 
 1. Where is this queue? During the test, docker stats shows Ingrid how busy each part is.
 2. One processor that works all the time has one hundred percent. This shop has half of one: fifty.
-3. The shop needs about ten percent, and the database about one. Both are almost free.
+3. The shop needs about eight percent, and the database about three. Both are almost free.
 4. The memory is free too. So the usual page with the graphs says: a quiet evening.
 5. And k6, the program that makes the crowd? It also has time, so the test itself is not the problem.
 6. All parts are free, and all guests wait. It is the picture of the clerks on the phone.
@@ -293,9 +297,9 @@ Total: about 19:00.
 
 ### 22. Four open lines that do nothing
 
-**Picture:** Two terminals below each other. First: curl localhost:8000/line and the answer: lines 4, free 0, guests who wait 243. Then typed: docker compose exec db psql -f /lines.sql and its answer: idle in transaction | 4. At “idle” the four lines between the shop and the database stand still, grey, and each one is held by a request that looks up to the hall. At “transaction” a small frame BEGIN ... COMMIT around the two writes, with the wait for the hall in the middle.
+**Picture:** Two terminals below each other. First: curl localhost:8000/line and the answer: lines 4, free 0, guests who wait 233. Then typed: docker compose exec db psql -f /lines.sql and its answer: idle in transaction | 4. At “idle” the four lines between the shop and the database stand still, grey, and each one is held by a request that looks up to the hall. At “transaction” a small frame BEGIN ... COMMIT around the two writes, with the wait for the hall in the middle.
 
-1. Is the queue here? The shop says: four lines, none free, and two hundred forty-three guests wait.
+1. Is the queue here? The shop says: four lines, none free, and two hundred thirty-three guests wait.
 2. And what do the four lines do in this moment? She asks the database.
 3. Its answer: idle in transaction, four times. Idle means: it does nothing.
 4. A transaction is a group of commands that belong together. Here it began, and it did not end yet.
@@ -304,7 +308,7 @@ Total: about 19:00.
 
 ### 23. The sum that you can do in your head
 
-**Picture:** The four lines as four windows, with a clock of 0.2 s. The sum comes part by part: 1 second : 0.2 seconds = 5 guests on one line; 4 lines x 5 = 20 guests in each second. A mark at 20, blue. Then 33 come, 20 go, 13 stay; the table: after 1 s 13, after 2 s 26, after 30 s 390. At “last one” 390 : 20 = 19.5 s. At the right the chart of step 19, small, with its last point: 24 s, green tick “the sum fits”.
+**Picture:** The four lines as four windows, with a clock of 0.2 s. The sum comes part by part: 1 second : 0.2 seconds = 5 guests on one line; 4 lines x 5 = 20 guests in each second. A mark at 20, blue. Then 33 come, 20 go, 13 stay; the table: after 1 s 13, after 2 s 26, after 30 s 390. At “last one” 390 : 20 = 19.5 s. At the right the chart of step 19, small, with its last point: 21 s, green tick “the sum fits”.
 
 1. Now calculate. A guest keeps a line for two tenths of a second.
 2. So in one second, one line serves five guests, one after the other.
@@ -312,7 +316,8 @@ Total: about 19:00.
 4. Thirty-three come, twenty go, and thirteen are left. In each second, thirteen more.
 5. After thirty seconds, three hundred ninety people stand in the queue.
 6. The last one waits until they are gone, twenty in each second. This is almost twenty seconds.
-7. The test says twenty-four. Each guest needs a little more time, so the sum explains the test.
+7. The test says twenty-one. Each guest needs a little more time, so the sum explains the test.
+8. And the ten polite guests? Twenty go in one second, so ten need half a second. It fits too.
 
 ### 24. The neck of the bottle
 
@@ -340,7 +345,7 @@ Total: about 19:00.
 **Picture:** The editor two times, side by side: swap1.py and swap2.py. In swap1.py the block with pool.connection() has the three lines; the line ask_hall in it gets red. In swap2.py the line ask_hall stands outside, between two short blocks, green. Below, the bar of one guest: in red the time with a line, 0.2 s; then two very short green pieces, and between them the long piece without a line. At “window” the guest of the ticket office steps to the side, and the next one stands at the window.
 
 1. The code tells it. The shop takes a line, writes the seat, asks the hall, and writes the code.
-2. Only then it gives the line back. So it holds the line while it waits for the hall.
+2. Only then does it give the line back. So it holds the line while it waits for the hall.
 3. In the new version, the shop writes the seat, and gives the line back at once.
 4. Then it asks the hall, with no line. When the code comes, it takes a line again and writes it.
 5. At the window, it is the same: take a step to the side while the clerk waits for the hall.
@@ -349,19 +354,19 @@ Total: about 19:00.
 
 ### 27. The same crowd again
 
-**Picture:** Terminal: typed: VERSION=2 docker compose up -d --wait shop, then the command with RATE=33 again. The report: two green ticks, p(95)=244 msms. The big picture: 33 dots in each second go through, no queue, and the four lines are free most of the time. Table: “33, before: 22.6 s” red, “33, after: 0.2 s” green. At “one thing” the two test cards beside each other: same rate, same time, same laptop; only the version is different.
+**Picture:** Terminal: typed: VERSION=2 docker compose up -d --wait shop, then the command with RATE=33 again. The report: two green ticks, p(95)=212.95ms. The big picture: 33 dots in each second go through, no queue, and the four lines are free most of the time. Table: “33, before: 20.0 s” red, “33, after: 0.2 s” green. At “one thing” the two test cards beside each other: same rate, same time, same laptop; only the version is different.
 
 1. Ingrid starts version two of the shop, and sends exactly the same crowd.
-2. Two green ticks. Before, p95 was twenty-three seconds. Now it is two tenths of a second.
+2. Two green ticks. Before, p95 was twenty seconds. Now it is two tenths of a second.
 3. The laptop is the same, the database is the same, and four lines are still enough.
 4. She changed only one thing between the two tests. So she knows what helped.
 5. With two changes at the same time, nobody knows which one did it.
 
 ### 28. Go on to the next wall
 
-**Picture:** Two terminals. At the left RATE=66: two green ticks, and the table grows: 33, 66, green. Then RATE=400: a red cross, p(95)=4.91s. At the right docker stats: the row shop 50 %, and its dial stands at its end, 50 %, red; the row db 14 %. The four lines are mostly free, green. At “more copies” a second container of the shop comes beside the first one, only as an idea, dashed. At the last sentence a card: “one copy: at least 66 in each second”.
+**Picture:** Two terminals. At the left RATE=66: two green ticks, and the table grows: 33, 66, green. Then RATE=400: a red cross, p(95)=8.27s. At the right docker stats: the row shop 50 %, and its dial stands at its end, 50 %, red; the row db 10 %. The four lines are mostly free, green. At “more copies” a second container of the shop comes beside the first one, only as an idea, dashed. At the last sentence a card: “one copy: at least 66 in each second”.
 
-1. And if more people come? She sends two times as many, sixty-six in each second. The limits hold.
+1. And if the next concert is larger? She sends two times as many, sixty-six. The limits hold.
 2. Then she wants to see the next wall. With four hundred, the red cross comes back.
 3. So a different part is full now. She looks at each part again.
 4. This time, the processor of the shop is at its end: it uses all of its fifty percent.
@@ -370,12 +375,12 @@ Total: about 19:00.
 
 ### 29. Can the test itself be full?
 
-**Picture:** The k6 container large, with its room of 500 virtual users. First the old shop with the slow answers: at “each guest who waits” figures leave the room and stand in the queue before the shop. Then a room with only 50: soon it is empty, and new guests who want to come are crossed out in grey: “dropped iterations 363”. The report line dropped_iterations gets the red mark. At “own processor” the dial of k6, and on the laptop below k6, shop and database share one computer.
+**Picture:** The k6 container large, with its room of virtual users. First the old shop with the slow answers: at “each guest who waits” figures leave the room and stand in the queue before the shop. Then a room with only 50: soon it is empty, and new guests who want to come are crossed out in grey: “dropped iterations 360”. The report line dropped_iterations gets the red mark. At “own processor” the dial of k6, and on the laptop below k6, shop and database share one computer.
 
 1. One question stays open. Can k6 itself be the first full part?
 2. Each guest who waits needs a virtual user. Ingrid tries the old shop with only fifty of them.
 3. Soon all fifty wait, and no one is left to play the next guest. So this guest never comes.
-4. k6 counts them as dropped iterations. In this run, there are three hundred sixty-three of them.
+4. The report calls them dropped iterations. Here, there are three hundred sixty of them.
 5. Then the crowd was too small, and p95 looks far too good. So read this number in each report.
 6. Look at the processor of k6 too, because here, k6 and the shop share one laptop.
 
@@ -391,7 +396,7 @@ Total: about 19:00.
 
 ### 31. When is a small test enough?
 
-**Picture:** Three cards, one after the other: “an app for ten users”: one test with 30 guests, one time; “a known big day”: the full test, with the crowd of the worst minute; “a shop of somebody else”: red, a stop sign. At “localhost” the address of the lab with a green lock: the crowd stays inside of the laptop. At “attack” a crowd that comes from many places to a strange shop, red.
+**Picture:** Three cards, one after the other: “an app for ten users”: one small test, one time; “a known big day”: the full test, with the crowd of the worst minute; “a shop of somebody else”: red, a stop sign. At “localhost” the address of the lab with a green lock: the crowd stays inside of the laptop. At “attack” a crowd that comes from many places to a strange shop, red.
 
 1. Do you always need all of this? An app with ten users needs one small test before it starts.
 2. You need the full test before a big day: a sale, a concert, the last day for a form.
@@ -410,7 +415,7 @@ Total: about 19:00.
 4. Do the sum first, lines and seconds, because then you know if you can believe the test.
 5. Do not change two things between two tests, because then you do not know what helped.
 6. Do not look only at the processor, because a full part can wait and do nothing.
-7. Do not test the live shop during the day, because your crowd takes the place of real guests.
+7. Do not test the live shop, because your crowd takes the place of real guests.
 
 ### 33. The rain again, and your turn
 

@@ -44,7 +44,7 @@ docker compose run --rm k6 run -e RATE=10 /load/crowd.js
 docker compose run --rm k6 run -e RATE=33 /load/crowd.js
 ```
 
-The first test passes. In the second one, the limit for the time does not hold. While it runs, look at the lines in a second terminal:
+The first test passes. If it fails, your computer is busy: close other heavy programs, and try again. In the second one, the limit for the time does not hold. While it runs, look at the lines in a second terminal:
 
 ```bash
 curl localhost:8000/line

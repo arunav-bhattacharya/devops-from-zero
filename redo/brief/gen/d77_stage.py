@@ -74,7 +74,7 @@ STEPS = [
         beat("k6 plays a guest and sends the number of one ticket.", "K six plays a guest and sends the number of one ticket.", ["guests"], [COME], [("guests", "ticket 1", "violet")]),
         beat("The shop takes a line to the database and writes the seat.", None, ["shop", "db"], [TAKE], [("db", "seat 1", "mint")]),
         beat("It asks the hall for the code, and this needs 0.2 seconds.", "It asks the hall for the code, and this needs two tenths of a second.", ["hall"], [ASK, CODE], [("hall", "0.2 s for a code", "sand")]),
-        beat("Then it writes the code, and k6 notes the time.", "Then it writes the code, and K six notes the time.", ["guests"], [("line", "write"), GONE], [("db", "seat 1, H00001", "mint"), ("guests", "214 ms", "mint")]),
+        beat("Then it writes the code, and k6 notes the time.", "Then it writes the code, and K six notes the time.", ["guests"], [("line", "write"), GONE], [("db", "seat 1, H00001", "mint"), ("guests", "@ONE@ ms", "mint")]),
     ], ("tip", "Do this", "Give each guest a different ticket, as in the real shop."), guests={"people": 1, "name": "k6"}),
 
     step("Guests who do not wait for each other", ALL, [
@@ -85,7 +85,7 @@ STEPS = [
     ], ("warn", "The trap", "Polite guests make the test easy exactly when the shop is in trouble."), guests=K6),
 
     step("Write the limit, then find the wall", ALL, [
-        beat("Before the test, Ingrid writes: 95 of 100 guests in under one second.", "Before the test, Ingrid writes: ninety-five of one hundred guests in under one second.", ["ingrid"], [], [("ingrid", "p95 under 1 s", "violet")]),
+        beat("Before the test, Ingrid writes: 95 of 100 guests in under three seconds.", "Before the test, Ingrid writes: ninety-five of one hundred guests in under three seconds.", ["ingrid"], [], [("ingrid", "p95 under 3 s", "violet")]),
         beat("With 10 guests in each second, the limit holds.", "With ten guests in each second, the limit holds.", ["shop"], [COME, GONE], [("guests", "10 in each second", "sand"), ("shop", "p95: 0.2 s", "mint")]),
         beat("With 33, the slow guests wait about @P33N@ seconds.", "With thirty-three, the slow guests wait about @P33W@ seconds.", ["shop"], [COME], [("guests", "33 in each second", "sand"), ("shop", "p95: @P33N@ s", "danger")]),
         beat("No error comes, so only the limit for the time says no.", None, ["ingrid"], [], [("ingrid", "errors: 0", "sand")]),
@@ -102,11 +102,11 @@ STEPS = [
         beat("Now the shop writes the seat and gives the line back at once.", None, ["shop", "db"], [("line", "write"), GIVE], [("db", "4 lines, mostly free", "mint")]),
         beat("It asks the hall for the code with no line in its hand.", None, ["hall"], [ASK, CODE], [("hall", "0.2 s, no line", "mint")]),
         beat("The same crowd comes again, and both limits hold.", None, ["guests"], [COME, GONE], [("guests", "33 in each second", "sand"), ("shop", "p95: 0.2 s", "mint")]),
-        beat("With 400 in each second, the processor is the next full part.", "With four hundred in each second, the processor is the next full part.", ["shop"], [COME], [("guests", "400 in each second", "sand"), ("shop", "processor: all of it", "danger")]),
+        beat("With 400 in each second, the processor is the next full part.", "With four hundred in each second, the processor is the next full part.", ["shop"], [COME], [("guests", "400 in each second", "sand"), ("db", "little work", "mint"), ("shop", "processor: all of it", "danger")]),
     ], ("tip", "Do this", "Change one thing, and send the same crowd again."), guests=K6),
 
     step("When you need it", ALL, [
-        beat("A small app needs one small test before it starts.", None, ["shop"], [COME, GONE], [("guests", "30 guests, one time", "sand")]),
+        beat("A small app needs one small test before it starts.", None, ["shop"], [COME, GONE], [("guests", "10 at once, one time", "sand")]),
         beat("Before a big day, send the crowd of the worst minute to a copy.", None, ["guests"], [COME], [("guests", "33 for each copy", "violet"), ("shop", "only a copy", "mint")]),
         beat("The hall is not yours, so the test takes a stand-in for it.", None, ["hall"], [ASK, CODE], [("hall", "a stand-in", "mint")]),
         beat("Now each guest has a seat and a code in under one second.", None, ["guests"], [COME, GONE], [("guests", "seat 1, H00001", "mint")]),
