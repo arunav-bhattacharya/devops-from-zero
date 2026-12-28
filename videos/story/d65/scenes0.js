@@ -27,15 +27,15 @@
   P('yo', {}, []); P('d1', IN, [[1, '@writes']]); P('d2', IN, [[1, '@rule']]); P('c1', IN, [[1, '@works']]); P('d3', IN, [[2, '@green']]); P('d4', IN, [[2, '@live']]);
   P('pa', {}, [[3, '@later', { o: 0 }, 200]]); P('pb', { o: 0 }, [[3, '@later', { o: 1 }, 240, -180]]);
   [0, 1, 2, 3, 4, 5].forEach(function (i) { P('f' + i, { o: 0 }, [[3, '@log', { o: 1 }, 120, -i * 170]]); });
-  P('su', IN, [[3, '@forty']]); P('no', { o: 0 }, [[3, '@forty', { o: 1 }, 240, -300]]); P('sa', { o: 0 }, [[4, '@rule', { o: 1 }, 260]]); P('ci', { o: 0 }, [[4, '@each', { o: 1 }, 260]]);
+  P('su', IN, [[3, '@forty']]); P('no', { o: 0 }, [[3, '@forty', { o: 1 }, 240, -300]]); P('sa', { o: 0 }, [[4, '@rule', { o: 1 }, 260]]); P('ci', { o: 0 }, [[4, '@other', { o: 1 }, 260]]);
   // the head line
-  [[null, [4, '@each']], [[4, '@each'], [6, '@nobody']], [[6, '@nobody'], [7, '@answer']], [[7, '@answer'], [7, '@proves']], [[7, '@proves'], null]].forEach(function (q, i) { P('h' + i, q[0] ? { o: 0 } : {}, (q[0] ? [[q[0][0], q[0][1], { o: 1 }, 260, -180]] : []).concat(q[1] ? [[q[1][0], q[1][1], { o: 0 }, 180]] : [])); });
+  [[null, [4, '@other']], [[4, '@other'], [6, '@nobody']], [[6, '@nobody'], [7, '@answer']], [[7, '@answer'], [7, '@proves']], [[7, '@proves'], null]].forEach(function (q, i) { P('h' + i, q[0] ? { o: 0 } : {}, (q[0] ? [[q[0][0], q[0][1], { o: 1 }, 260, -180]] : []).concat(q[1] ? [[q[1][0], q[1][1], { o: 0 }, 180]] : [])); });
   // the report goes in, the bush moves away, the strangers go in, and at the title the second gate closes
   var Z = [7, '@proves'];
   P('m0', {}, [[4, '@tool', { y: -120 }, 700], [4, '@also', { y: -120, o: 0 }, 200], [7, '@question', { y: 0, o: 0 }, 20], [7, '@question', { y: 0, o: 1 }, 300, -60]]);
-  P('bu', {}, [[4, '@each', { x: -118 }, 620], [7, '@answer', { x: -118, o: 0 }, 260]]); P('bs', { o: 0 }, [[7, '@answer', { o: 1 }, 260, -200]]);
-  P('b1', { o: 0 }, [[4, '@each', { o: 1 }, 200], [Z[0], Z[1], { o: 0 }, 200]]); P('b2', { o: 0 }, [[Z[0], Z[1], { o: 1 }, 260]]); P('p2', { o: 0 }, [[4, '@each', { o: 1 }, 260, -420], [7, '@answer', { o: 0 }, 220]]);
-  [0, 1, 2].forEach(function (i) { P('s' + i, { y: 30, o: 0 }, [[4, '@computer', { y: 0, o: 1 }, 300, -i * 160], [6, '@asked', { y: -104 }, 700, -i * 160], [7, '@answer', { y: -104, o: 0 }, 220]]); });
+  P('bu', {}, [[4, '@other', { x: -118 }, 620], [7, '@answer', { x: -118, o: 0 }, 260]]); P('bs', { o: 0 }, [[7, '@answer', { o: 1 }, 260, -200]]);
+  P('b1', { o: 0 }, [[4, '@other', { o: 1 }, 200], [Z[0], Z[1], { o: 0 }, 200]]); P('b2', { o: 0 }, [[Z[0], Z[1], { o: 1 }, 260]]); P('p2', { o: 0 }, [[4, '@other', { o: 1 }, 260, -420], [7, '@answer', { o: 0 }, 220]]);
+  [0, 1, 2].forEach(function (i) { P('s' + i, { y: 30, o: 0 }, [[4, '@computers', { y: 0, o: 1 }, 300, -i * 160], [6, '@asked', { y: -104 }, 700, -i * 160], [7, '@answer', { y: -104, o: 0 }, 220]]); });
   P('a0', {}, [[Z[0], Z[1], { o: 0 }, 160]]); P('a1', { o: 0 }, [[Z[0], Z[1], { o: 1 }, 260]]); P('p1', { o: 0 }, [[Z[0], Z[1], { o: 1 }, 300, -160]]); P('tk', { s: .4, o: 0 }, [[7, '@question', { s: 1, o: 1 }, 300]]);
   S[1] = function () {
     return { bare: 1, go: sc.all(8), s: t.light() + sc.html + t.name(84, 86, ['Check the', 'AI assistant'], ['Each check proves only', 'the question that it asks'], { on: 7, wait: '@answer+800' }, '@proves+300', 84) + t.promise(92, 400, [['Which check finds which fault', '@which'], ['How to stop an open rule', '@stop']], 8) };

@@ -16,6 +16,9 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - run: gh issue view "$NUMBER" > "issues/$NUMBER.md"
+        env:
+          GH_TOKEN: ${{ github.token }}   # for this step only
       - run: python3 agent.py draft-job "$NUMBER"
       - run: python3 check_draft.py "draft/$NUMBER.md"
       - run: cat "draft/$NUMBER.md" >> "$GITHUB_STEP_SUMMARY"   # to read

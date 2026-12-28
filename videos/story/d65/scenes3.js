@@ -3,7 +3,7 @@
 (function () {
   var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, C = k.COL, D = k.tokd, H = k.h65, A = k.ai, o = H.o, mono = H.mono, mid = H.mid, big = H.big;
   // the row: a list of the states of each place in this step; a place with no list stays empty
-  H.row = function (f, y) { return A.gates(96, y || 92, 1088, [['Form', 'source', f.form || []], ['Plan', 'find', f.plan || []], ['Scan', 'guardrail', f.scan || []], ['Own rule', 'test', f.own || []], ['Person', 'person', f.person || []]], { on: 0, now: [] }); };
+  H.row = function (f, y) { return A.gates(96, y || 92, 1088, [['Form', 'source', f.form || []], ['Plan', 'find', f.plan || []], ['Scan', 'guardrail', f.scan || []], ['Team rule', 'test', f.own || []], ['Person', 'person', f.person || []]], { on: 0, now: [] }); };
   var Z = H.Z = function (st, now) { return [[st, { on: 0, now: now || [] }]]; };
   // a terminal and its lines: T = H.tm(x, y, w, h, op); T.s; T(i, text, op, bad)
   H.tm = function (x, y, w, h, op, g) { g = g || 32; var f = function (i, s, q, bad) { return t.cmd(x + 10, y + 66 + i * g, w - 20, s, q, bad); }; f.s = t.term(x, y, w, h, 'Terminal', op); f.type = function (id, i, s, q, at, ms) { return t.typ(id, x + 10, y + 66 + i * g, w - 20, s, q, at, ms || 44); }; return f; };
@@ -26,7 +26,7 @@
     s += H.row({ form: [['open', o(0, 0, [], '2@success')], ['ok', o(2, '@success', ['2@valid', '5@valid'])]] });
     s += '<g id="t8">' + T.s + T(0, '$ cp draft-1/report.tf .', o(1, 0, ['1@draft'])) + T(1, '$ terraform validate', o(1, '@command', ['1@command'])) + T(2, H.OK('Success!') + ' The configuration is valid.', o(2, '@success', ['2@success'])) + '</g>';
     s += H.box(96, 370, 436, 276, '', o(2, '@valid', [])) + big2(124, 440, 'Valid', H.GOOD, o(2, '@valid', ['2@valid'])) + t.ok(264, 428, o(2, '@valid')) + row(494, 'Each name exists', o(3, '@name', ['3@name'])) + row(542, 'Each value has its type', o(3, '@value', ['3@value'])) + t.ghost8(o(5, '@not', ['5@good']));
-    s += N.cloud(o(4, 0, [])) + N.db(o(4, 0, [])) + N.wall(o(4, 0, [])) + N.doors(o(4, 0, []), [0, 1, 2]) + N.door(3, 'bad', o(4, '@door', ['4@door'])) + t.txt(wx + 178, 482, 'Open for each address', o(4, '@each', []), { s: 'font-size:25px;font-weight:650;fill:#8E3A26' }) + t.no(wx + 154, 474, o(4, '@each'));
+    s += N.cloud(o(4, 0, [])) + N.db(o(4, 0, [])) + N.wall(o(4, 0, [])) + N.doors(o(4, 0, []), [0, 1, 2]) + N.door(3, 'bad', o(4, '@door', ['4@door'])) + t.txt(wx + 154, 450, 'If this rule goes live:', o(4, '@door', []), { c: 'k' }) + t.txt(wx + 178, 482, 'Open for each address', o(4, '@each', []), { s: 'font-size:25px;font-weight:650;fill:#8E3A26' }) + t.no(wx + 154, 474, o(4, '@each'));
     s += [0, 1].map(function (i) { var x = 590, y = 440 + i * 110; return part('<path class="own" d="M' + (x + 28) + ',' + (y + 14) + ' L' + (wx - 14) + ',' + (N.py - 6 + i * 8) + '" stroke="#C98F80" stroke-width="3"/>' + k.known('laptop', x, y, 48, { c: '#A9604E' }), KP(o(4, L(4, '@each', 0) + i * 200, []))); }).join('');
     return { s: s, dy: 0, go: H.down('t8', 2, 130, 5) };
   };
@@ -63,7 +63,7 @@
     s += part('<g id="l10">' + k.known('find', FX + FW - 48, y(0), 52) + '</g>', KP(o(1, '@compares', [], 5))) + '</g>';
     s += T.s + T(0, '$ uvx checkov -f report.tf --compact --quiet', o(3, '@checkov', ['3@checkov'])) + T(1, 'terraform scan results:', o(4, '@result', [])) + T(2, H.OK('Passed checks: 5') + ', Failed checks: 0, Skipped checks: 0', o(4, '@five', ['4@five']));
     // green, and open
-    s += H.box(FX, 172, FW, 130, k.known('guardrail', FX + 66, 237, 76) + big(FX + 124, 228, 'The scan: 0 faults', 30, 700, H.GOOD) + text(FX + 124, 264, 'A tool for security', { c: 'k' }), o(5, 0, ['5@green']), 'ok') + t.ok(FX + FW - 40, 237, o(5, 0)) + H.box(FX, 322, FW, 130, k.known('postgres', FX + 66, 387, 76) + big(FX + 124, 378, 'The database: open', 30, 700, H.BAD) + text(FX + 124, 414, 'For everybody', { c: 'k' }), o(5, '@database', ['5@open']), 'bad') + t.no(FX + FW - 40, 387, o(5, '@still'));
+    s += H.box(FX, 172, FW, 130, k.known('guardrail', FX + 66, 237, 76) + big(FX + 124, 228, 'The scan: 0 faults', 30, 700, H.GOOD) + text(FX + 124, 264, 'A tool for security', { c: 'k' }), o(5, 0, ['5@green']), 'ok') + t.ok(FX + FW - 40, 237, o(5, 0)) + H.box(FX, 322, FW, 130, k.known('postgres', FX + 66, 387, 76) + big(FX + 124, 378, 'The rule: too open', 30, 700, H.BAD) + text(FX + 124, 414, 'It opens the database for all', { c: 'k' }), o(5, '@database', ['5@opens']), 'bad') + t.no(FX + FW - 40, 387, o(5, '@still'));
     return { s: s, dy: 0, go: H.both(H.down('t10', 3, 90, 5), H.each(5, function (n, mv) { var u = L(1, '@list', 0), E = 'cubic-bezier(.45,0,.2,1)'; if (n === 1 && mv) k.fly('l10', mv, [[0, [0, 0], 1], [u, [0, 0], 1, E], [u + 1300, [0, 152], 1]]); else k.fly('l10', false, [[0, [0, n < 1 ? 0 : 152], 1]]); })) };
   };
 

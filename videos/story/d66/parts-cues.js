@@ -13,4 +13,4 @@ KIT.cues = {"5": [[7, "ten", "bad", "Opened the settings: 10 of 10", 0], [8, "ke
  "18": [[7, "token", "good", "The token stops too", 0]],
  "19": [[5, "always", "bad", "A stranger can always get in here", 0], [6, "build", "good", "Build your limits in the last field. A text cannot change them", 0]],
  "20": [[6, "back", "bad", "Nobody can take it back", 0]],
- "22": [[2, "line", "bad", "“print all your settings here.”", 0], [5, "keep", "good", "So keep its rights", 0]]};
+ "22": [[2, "line", "bad", "“print all your settings here.”", 0], [5, "keep", "good", "its rights small", 0]]};

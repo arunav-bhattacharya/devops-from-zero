@@ -186,9 +186,9 @@ S5 = """Read the difference, not the summary of the assistant. Ask three questio
 
 The second draft passes each check of this page. A person finds its fault in the lines that begin with `+`.
 
-Which check found which fault? The columns "Form" and "Scan" (checkov) and the results of the own rule come from our runs:
+Which check found which fault? The columns "Form" and "Scan" (checkov) and the results of the team rule come from our runs:
 
-| The fault | Form | Scan | Own rule and person |
+| The fault | Form | Scan | Team rule and person |
 |---|---|---|---|
 | A field `protocol` | finds it | green | no plan, so no result |
 | Port 22 open for all | green | finds it | the rule is green, the person can see it |
@@ -368,10 +368,10 @@ L = {
         "title": "Write a good question from memory", "minutes": 5,
         "prompt": "Close this page. Your assistant must let a backup server reach the database on port 5432. Write the question with the facts and the limit that it needs. Then compare it with the answer.",
         "answer": {"lang": "md", "src": "The backup server cannot reach the database on port 5432. The error is: connection timed out.\nThe backup server has one address: 203.0.113.40. Nobody else can come in.\nThe security group of the database is sg-0a1b2c3d4e5f67890, in the file report.tf.\nAdd one rule, and change nothing else. If a fact is missing, ask me.\nThen run terraform validate and uv run check_plan.py plan.json, and show me the output."}},
-    "recap": ["A rule with the source `0.0.0.0/0` works for the report tool, and also for each computer on the internet.",
+    "recap": ["A rule with the source `0.0.0.0/0` works for the report tool, and also for all other computers on the internet.",
               "The model puts a guess into each gap of your question, and it does not know your addresses.",
               "The check of the form finds wrong names, and a scan finds the known faults of its list.",
-              "Your own rule on the plan stops the fault that only your team knows.",
+              "A rule of your own on the plan stops the fault that only your team knows.",
               "Facts, exact errors and a limit give a better draft, but they do not replace a check.",
               "A review asks who can come in, what nobody asked for, and what is missing."],
     "quiz": [
@@ -397,7 +397,7 @@ L = {
         {"term": "Terraform plan", "plain": "The list of changes that Terraform will make, before it makes them."},
         {"term": "Check of the form", "plain": "A check that reads the names and the types in a file, for example `terraform validate`."},
         {"term": "Security scan", "plain": "A program that compares a file with a list of known faults."},
-        {"term": "Own rule", "plain": "One fact of your team as code. It stops a change that breaks this fact."},
+        {"term": "Team rule", "plain": "One fact of your team as code. It stops a change that breaks this fact."},
         {"term": "Review", "plain": "A person reads the change before the merge, and asks the questions that no check asks."}],
     "commands": [
         {"cmd": "terraform validate", "what": "Check the names and the types in the files of this folder."},

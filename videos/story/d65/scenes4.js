@@ -5,9 +5,9 @@
 
   S[12] = function () {
     k.dir = DIR; var s = '', T = H.tm(96, 482, 652, 164, o(7, 0, [])), ok = Z('ok'), i;
-    s += H.row({ form: ok, plan: Z('eye'), scan: ok, own: [['open', o(1, '@own', ['1@own'], '7@pass')], ['ok', o(7, '@pass', ['7@trust'])]] });
+    s += H.row({ form: ok, plan: Z('eye'), scan: ok, own: [['open', o(1, '@team#2', ['1@team#2'], '7@pass')], ['ok', o(7, '@pass', ['7@trust'])]] });
     // the rule: one sentence, then a small script
-    s += '<g id="b12"><g id="a12">' + H.box(96, 176, 1088, 92, k.known('test', 146, 222, 58), o(1, '@own', ['1@writes'])) + t.txt(196, 232, 'Each team knows something of its own', o(1, '@team', [], '2@port'), { s: 'font-size:30px;font-weight:650' }) + t.txt(196, 232, 'Port 5432 never opens for all addresses', o(2, '@port', ['2@never']), { s: 'font-size:32px;font-weight:700' }) + part(k.file(0, 0, 'check_plan.py', { on: 0 }).s.replace(/^<g class="part[^>]*><g class="in">/, '<g transform="translate(948 196)">').replace(/<\/g><\/g>$/, '</g>'), KP(o(3, '@python', ['3@script']))) + '</g>';
+    s += '<g id="b12"><g id="a12">' + H.box(96, 176, 1088, 92, k.known('test', 146, 222, 58), o(1, '@team', ['1@writes'])) + t.txt(196, 232, 'Each team knows something of its own', o(1, '@team', [], '2@port'), { s: 'font-size:30px;font-weight:650' }) + t.txt(196, 232, 'Port 5432 never opens for all addresses', o(2, '@port', ['2@never']), { s: 'font-size:32px;font-weight:700' }) + part(k.file(0, 0, 'check_plan.py', { on: 0 }).s.replace(/^<g class="part[^>]*><g class="in">/, '<g transform="translate(948 196)">').replace(/<\/g><\/g>$/, '</g>'), KP(o(3, '@python', ['3@script']))) + '</g>';
     // two questions and the stop
     var q = function (x, a, b, w, w2) { return H.box(x, 292, 330, 108, text(x + 24, 334, a, { c: 'k' }) + big(x + 24, 374, b, 28, 700), o(4, w, ['4' + w])) + part('<g class="own"><rect x="' + (x + 250) + '" y="306" width="66" height="38" rx="11" fill="#1F3A78"/></g><text x="' + (x + 283) + '" y="333" text-anchor="middle" style="font-size:23px;font-weight:700;fill:#fff">Yes</text>', KP(o(4, w2, []))); };
     s += H.box(96, 292, 1088, 108, mid(640, 356, 'Two questions about each firewall rule', 30, 650), o(3, '@two', ['3@questions'], 4));

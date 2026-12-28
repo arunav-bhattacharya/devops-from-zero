@@ -248,7 +248,7 @@
     18
    ],
    "still": "17.96",
-   "body": "Read the difference, not the summary of the assistant. Ask three questions: who can come in, what did nobody ask for, and what is missing?\n\nThe second draft passes each check of this page. A person finds its fault in the lines that begin with `+`.\n\nWhich check found which fault? The columns \"Form\" and \"Scan\" (checkov) and the results of the own rule come from our runs:\n\n| The fault | Form | Scan | Own rule and person |\n|---|---|---|---|\n| A field `protocol` | finds it | green | no plan, so no result |\n| Port 22 open for all | green | finds it | the rule is green, the person can see it |\n| Port 5432 open for all | green | green | the rule stops it |\n| A second rule for port 22 | green | green | only the person sees it |\n\nThen put the checks into the pipeline. This is the complete job of the lab:\n\n```yaml .github/workflows/checks.yaml:31\nname: Checks\non: pull_request\npermissions:\n  contents: read\n  id-token: write # for the short login to AWS\njobs:\n  checks:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: hashicorp/setup-terraform@v4\n        with:\n          terraform_wrapper: false # the JSON must stay clean\n      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0\n      - uses: aws-actions/configure-aws-credentials@v6\n        with:\n          role-to-assume: arn:aws:iam::123456789012:role/plan-only\n          aws-region: eu-west-1\n      - run: terraform init -input=false\n      - name: Form\n        run: terraform validate\n      - name: Known faults\n        run: uvx checkov@3.4.18 -f report.tf --compact --quiet\n      - name: Plan\n        run: terraform plan -input=false -out=plan.out\n      - name: Plan as data\n        run: terraform show -json plan.out > plan.json\n      - name: Tests of our own rule\n        run: uv run --with pytest pytest -q\n      - name: Our own rule\n        run: uv run check_plan.py plan.json\n```\n\nThis job did not run on GitHub for this page. In a real repository, `practice_override.tf` must not be there. The step with the plan needs a role in your AWS account that can only read. The lesson [Terraform on a real cloud](#d35) makes one.\n\nA red job alone stops nobody. Two settings of the repository do it:\n\n1. Make the job a required status check for `main`. Then GitHub refuses the merge until the check is green.\n2. Write a `CODEOWNERS` file for `check_plan.py`, `test_check_plan.py`, `AGENTS.md` and the workflow, and require the approval of an owner.\n\nKnow two exceptions. A required check that was skipped also counts as good. And administrators can pass the rules, if you do not switch on \"Do not allow bypassing the above settings\".",
+   "body": "Read the difference, not the summary of the assistant. Ask three questions: who can come in, what did nobody ask for, and what is missing?\n\nThe second draft passes each check of this page. A person finds its fault in the lines that begin with `+`.\n\nWhich check found which fault? The columns \"Form\" and \"Scan\" (checkov) and the results of the team rule come from our runs:\n\n| The fault | Form | Scan | Team rule and person |\n|---|---|---|---|\n| A field `protocol` | finds it | green | no plan, so no result |\n| Port 22 open for all | green | finds it | the rule is green, the person can see it |\n| Port 5432 open for all | green | green | the rule stops it |\n| A second rule for port 22 | green | green | only the person sees it |\n\nThen put the checks into the pipeline. This is the complete job of the lab:\n\n```yaml .github/workflows/checks.yaml:31\nname: Checks\non: pull_request\npermissions:\n  contents: read\n  id-token: write # for the short login to AWS\njobs:\n  checks:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: hashicorp/setup-terraform@v4\n        with:\n          terraform_wrapper: false # the JSON must stay clean\n      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0\n      - uses: aws-actions/configure-aws-credentials@v6\n        with:\n          role-to-assume: arn:aws:iam::123456789012:role/plan-only\n          aws-region: eu-west-1\n      - run: terraform init -input=false\n      - name: Form\n        run: terraform validate\n      - name: Known faults\n        run: uvx checkov@3.4.18 -f report.tf --compact --quiet\n      - name: Plan\n        run: terraform plan -input=false -out=plan.out\n      - name: Plan as data\n        run: terraform show -json plan.out > plan.json\n      - name: Tests of our own rule\n        run: uv run --with pytest pytest -q\n      - name: Our own rule\n        run: uv run check_plan.py plan.json\n```\n\nThis job did not run on GitHub for this page. In a real repository, `practice_override.tf` must not be there. The step with the plan needs a role in your AWS account that can only read. The lesson [Terraform on a real cloud](#d35) makes one.\n\nA red job alone stops nobody. Two settings of the repository do it:\n\n1. Make the job a required status check for `main`. Then GitHub refuses the merge until the check is green.\n2. Write a `CODEOWNERS` file for `check_plan.py`, `test_check_plan.py`, `AGENTS.md` and the workflow, and require the approval of an owner.\n\nKnow two exceptions. A required check that was skipped also counts as good. And administrators can pass the rules, if you do not switch on \"Do not allow bypassing the above settings\".",
    "try": {
     "title": "Be the reviewer",
     "minutes": 4,
@@ -395,10 +395,10 @@
   }
  },
  "recap": [
-  "A rule with the source `0.0.0.0/0` works for the report tool, and also for each computer on the internet.",
+  "A rule with the source `0.0.0.0/0` works for the report tool, and also for all other computers on the internet.",
   "The model puts a guess into each gap of your question, and it does not know your addresses.",
   "The check of the form finds wrong names, and a scan finds the known faults of its list.",
-  "Your own rule on the plan stops the fault that only your team knows.",
+  "A rule of your own on the plan stops the fault that only your team knows.",
   "Facts, exact errors and a limit give a better draft, but they do not replace a check.",
   "A review asks who can come in, what nobody asked for, and what is missing."
  ],
@@ -486,7 +486,7 @@
    "plain": "A program that compares a file with a list of known faults."
   },
   {
-   "term": "Own rule",
+   "term": "Team rule",
    "plain": "One fact of your team as code. It stops a change that breaks this fact."
   },
   {
@@ -1150,7 +1150,7 @@
           "label": "scan"
          },
          {
-          "label": "own"
+          "label": "team"
          }
         ]
        }
@@ -1192,7 +1192,7 @@
           "mark": "ok"
          },
          {
-          "label": "own"
+          "label": "team"
          }
         ]
        }
@@ -1225,7 +1225,7 @@
       }
      },
      {
-      "say": "So a stranger still finds the open door of the database.",
+      "say": "So this rule still opens the database for a stranger.",
       "mark": [
        "world"
       ],
@@ -1238,7 +1238,7 @@
       "notes": [
        [
         "world",
-        "the door is open",
+        "open for all",
         "danger"
        ]
       ],
@@ -1306,7 +1306,7 @@
           "mark": "ok"
          },
          {
-          "label": "own"
+          "label": "team"
          }
         ]
        }
@@ -1348,7 +1348,7 @@
           "mark": "ok"
          },
          {
-          "label": "own",
+          "label": "team",
           "mark": "bad"
          }
         ]
@@ -1504,7 +1504,7 @@
           "mark": "ok"
          },
          {
-          "label": "own",
+          "label": "team",
           "mark": "ok"
          }
         ]
@@ -1575,7 +1575,7 @@
           "mark": "ok"
          },
          {
-          "label": "own",
+          "label": "team",
           "mark": "ok"
          }
         ]
@@ -1745,7 +1745,7 @@
           "mark": "ok"
          },
          {
-          "label": "own",
+          "label": "team",
           "mark": "ok"
          }
         ]
