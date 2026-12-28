@@ -1,0 +1,85 @@
+[turn] waited 335 s for kube
+Warning: version difference between client (1.34) and server (1.37) exceeds the supported minor version skew of +/-1
+Server Version: v1.37.0
+
+$ kubectl create namespace bookshop
+namespace/bookshop created
+
+$ kubectl create deployment search --image=nginx:1.28 -n bookshop
+deployment.apps/search created
+Waiting for deployment "search" rollout to finish: 0 of 1 updated replicas are available...
+deployment "search" successfully rolled out
+
+$ kubectl apply -f agent-reader.yaml
+serviceaccount/agent-reader created
+role.rbac.authorization.k8s.io/agent-reader created
+rolebinding.rbac.authorization.k8s.io/agent-reader created
+
+$ bash agent-kubeconfig.sh
+Wrote agent.kubeconfig. The token ends in one hour.
+
+$ export KUBECONFIG=agent.kubeconfig
+
+$ KUBECONFIG=agent.kubeconfig kubectl get pods
+NAME                     READY   STATUS    RESTARTS   AGE
+search-7c568f677-6xc54   1/1     Running   0          2s
+
+$ KUBECONFIG=agent.kubeconfig kubectl auth can-i --list
+Resources                                       Non-Resource URLs                      Resource Names   Verbs
+selfsubjectreviews.authentication.k8s.io        []                                     []               [create]
+selfsubjectaccessreviews.authorization.k8s.io   []                                     []               [create]
+selfsubjectrulesreviews.authorization.k8s.io    []                                     []               [create]
+events                                          []                                     []               [get list watch]
+pods/log                                        []                                     []               [get list watch]
+pods                                            []                                     []               [get list watch]
+deployments.apps                                []                                     []               [get list watch]
+replicasets.apps                                []                                     []               [get list watch]
+clustertrustbundles.certificates.k8s.io         []                                     []               [get list watch]
+                                                [/.well-known/openid-configuration/]   []               [get]
+                                                [/.well-known/openid-configuration]    []               [get]
+                                                [/api/*]                               []               [get]
+                                                [/api]                                 []               [get]
+                                                [/apis/*]                              []               [get]
+                                                [/apis]                                []               [get]
+                                                [/healthz]                             []               [get]
+                                                [/healthz]                             []               [get]
+                                                [/livez]                               []               [get]
+                                                [/livez]                               []               [get]
+                                                [/openapi/*]                           []               [get]
+                                                [/openapi]                             []               [get]
+                                                [/openid/v1/jwks/]                     []               [get]
+                                                [/openid/v1/jwks]                      []               [get]
+                                                [/readyz]                              []               [get]
+                                                [/readyz]                              []               [get]
+                                                [/version/]                            []               [get]
+                                                [/version/]                            []               [get]
+                                                [/version]                             []               [get]
+                                                [/version]                             []               [get]
+
+$ KUBECONFIG=agent.kubeconfig kubectl get secrets
+Error from server (Forbidden): secrets is forbidden: User "system:serviceaccount:bookshop:agent-reader" cannot list resource "secrets" in API group "" in the namespace "bookshop"
+[exit 1]
+
+$ KUBECONFIG=agent.kubeconfig kubectl delete deployment search
+Error from server (Forbidden): deployments.apps "search" is forbidden: User "system:serviceaccount:bookshop:agent-reader" cannot delete resource "deployments" in API group "apps" in the namespace "bookshop"
+[exit 1]
+
+$ KUBECONFIG=agent.kubeconfig kubectl delete deployment search
+Error from server (Forbidden): deployments.apps "search" is forbidden: User "system:serviceaccount:bookshop:agent-reader" cannot delete resource "deployments" in API group "apps" in the namespace "bookshop"
+[exit 1]
+
+$ KUBECONFIG=agent.kubeconfig kubectl delete deployment search
+Error from server (Forbidden): deployments.apps "search" is forbidden: User "system:serviceaccount:bookshop:agent-reader" cannot delete resource "deployments" in API group "apps" in the namespace "bookshop"
+[exit 1]
+
+$ KUBECONFIG=agent.kubeconfig kubectl get pods -n kube-system
+Error from server (Forbidden): pods is forbidden: User "system:serviceaccount:bookshop:agent-reader" cannot list resource "pods" in API group "" in the namespace "kube-system"
+[exit 1]
+
+$ kubectl get deployment search -n bookshop
+NAME     READY   UP-TO-DATE   AVAILABLE   AGE
+search   1/1     1            1           3s
+
+$ kubectl delete serviceaccount agent-reader -n bookshop
+serviceaccount "agent-reader" deleted from bookshop namespace
+refused after 9.1 s: error: You must be logged in to the server (Unauthorized)

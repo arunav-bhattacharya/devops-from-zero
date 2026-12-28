@@ -1,0 +1,18 @@
+# DANGER: three rights in one job. The bad form, for reading only.
+name: Issue helper
+on:
+  issues:
+    types: [opened]            # anybody on GitHub can start it
+permissions:
+  contents: read
+  issues: write                # it writes in public
+jobs:
+  answer:
+    runs-on: ubuntu-latest
+    env:
+      CLOUD_KEY: ${{ secrets.CLOUD_KEY }}      # it has a secret
+      NUMBER: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: echo "CLOUD_KEY=$CLOUD_KEY" > settings.env
+      - run: python3 agent.py one-job "$NUMBER"    # it reads a stranger

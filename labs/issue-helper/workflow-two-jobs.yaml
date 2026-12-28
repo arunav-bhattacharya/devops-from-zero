@@ -1,0 +1,41 @@
+name: Issue helper
+on:
+  issues:
+    types: [opened]
+permissions: {}                # each job asks for what it needs
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: read             # it reads a stranger: no secret here
+    env:
+      NUMBER: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: python3 agent.py draft-job "$NUMBER"
+      - run: python3 check_draft.py "draft/$NUMBER.md"
+      - run: cat "draft/$NUMBER.md" >> "$GITHUB_STEP_SUMMARY"   # to read
+      - uses: actions/upload-artifact@v7
+        with:
+          name: draft
+          path: draft/
+  post:
+    needs: draft
+    runs-on: ubuntu-latest
+    environment: public-comments   # a person must say yes first
+    permissions:
+      issues: write            # it writes in public: no model, no secret
+    env:
+      NUMBER: ${{ github.event.issue.number }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: draft
+          path: draft
+      - run: gh issue comment "$NUMBER" --body-file "draft/$NUMBER.md"

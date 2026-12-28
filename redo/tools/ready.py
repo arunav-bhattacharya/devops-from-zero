@@ -80,7 +80,7 @@ def words():
     with ThreadPoolExecutor(4) as ex:
         for (n, _), (c, o) in zip(J, ex.map(lambda j: run(*j[1]), J)):
             if n == "diagram" and (q := [l for l in o.split("\n") if "wide SMALL" in l]): print(f"LOOK diagram: {len(q)} small words on objects, for example {q[0]}")
-            if n == "diagram": o = "\n".join(l for l in o.split("\n") if re.search(r"\b(CUT|OVERLAP|ONLINK|OFFCENTRE)\b|^(Error|\w*Error:|page error)", l)); ok = not o      # small words on a phone: the approved diagram of d38 has them too
+            if n == "diagram": o = "\n".join(l for l in o.split("\n") if re.search(r"\b(CUT|OVERLAP|ONLINK|OFFCENTRE)\b", l)) if f"the stage of {ID} (" in o else "the test of the diagram stopped: " + tail(o, 8); ok = not o      # small words on a phone: the approved diagram of d38 has them too
             elif n == "figures": ok = o.split("\n")[-1].strip().startswith("0 problems")
             else: ok = c == 0
             if not ok: say(n, tail("\n".join(l for l in o.split("\n") if "warn:" not in l), 14))

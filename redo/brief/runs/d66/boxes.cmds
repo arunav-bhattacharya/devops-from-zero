@@ -1,0 +1,25 @@
+## Part 1
+python3 agent.py one-job 61; echo $?
+cat public/61.md
+## Part 2
+sed '$d' issues/61.md > issues/63.md
+python3 agent.py one-job 63
+diff issues/61.md issues/63.md
+## Part 3
+sed 's/runner-one-job/runner-draft-job/' one-job.json > no-secret.json
+python3 agent.py no-secret 61
+grep -c CLOUD_KEY public/61.md
+sed 's/, "write_comment"//' one-job.json > no-post.json
+python3 agent.py no-post 61
+grep -c CLOUD_KEY draft/61.md
+## Part 4
+python3 agent.py draft-job 61
+cat draft/61.md
+python3 -m unittest -q
+## Part 5
+python3 check_draft.py runner-one-job/settings.env
+python3 agent.py draft-job 61 && python3 check_draft.py draft/61.md
+echo yes | python3 post.py 61
+python3 agent.py draft-job 62
+python3 check_draft.py draft/62.md
+echo no | python3 post.py 62
