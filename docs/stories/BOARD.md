@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 53, scenes 49, check 35.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 53, scenes 51, check 37.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -38,8 +38,8 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d23 Pull requests and code review | ready | ready | ready | 3 to run later (notes) |
 | d24 Your first GitHub Actions workflow | ready | ready | ready | 1 to run later (notes) |
 | d25 A CI pipeline that people wait for | ready | ready | in work | 3 to run later (notes) |
-| d26 When does a step run? | ready | in work |  | 2 to run later (notes) |
-| d27 Publish an image safely | ready | in work |  | 4 to run later (notes) |
+| d26 When does a step run? | ready | ready | in work | 2 to run later (notes) |
+| d27 Publish an image safely | ready | ready | in work | 4 to run later (notes) |
 | **Builds with Gradle** | | | | |
 | d28 What Gradle does | ready | ready | ready |  |
 | d29 Which version of a library do you get? | ready | ready | ready |  |
@@ -55,8 +55,8 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d37 Ansible roles: which value wins? | ready | ready | ready | 1 to run later (notes) |
 | **Kubernetes** | | | | |
 | d38 Why Kubernetes | approved | approved | done | film and voice are made |
-| d39 Your first Pod | ready | ready | in work |  |
-| d40 New versions with a Deployment | ready | ready | in work |  |
+| d39 Your first Pod | ready | ready | ready |  |
+| d40 New versions with a Deployment | ready | ready | ready |  |
 | d41 A fixed name with a Service | ready | ready | in work |  |
 | d42 Settings: ConfigMap and Secret | ready | ready | in work |  |
 | d43 Health, limits and more copies | in work |  |  |  |
