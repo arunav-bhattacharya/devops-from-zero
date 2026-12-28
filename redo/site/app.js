@@ -558,6 +558,7 @@
     else if (onVideos) html = videosPage(cur);
     else html = homePage();
     page.innerHTML = html + (L[cur] ? "" : footLine());
+    fitTables(page);
     page.classList.toggle("is-lesson", !!L[cur] || cur.startsWith("sheets/"));
     page.classList.toggle("is-videos", !!onVideos);
     // the stage of a lesson keeps its step and its play state while the page is drawn again; each other page stops it
@@ -1295,6 +1296,13 @@
     const [x, y] = placeTimer(t, r.left + (ev.key === "ArrowLeft" ? -step : ev.key === "ArrowRight" ? step : 0), r.top + (ev.key === "ArrowUp" ? -step : ev.key === "ArrowDown" ? step : 0));
     S.timerPos = { x, y }; save();
   });
+  // A table that is wider than its place (a phone, a large font) gets the classes fit1, fit2, fit3, one after the other, until it fits. form.css says what each one does.
+  let fitFrame = 0, fitSeen = null;
+  function fitTables(page) {
+    let T = [...page.querySelectorAll(".tablewrap")]; T.forEach((t) => t.classList.remove("fit1", "fit2", "fit3"));
+    for (const c of ["fit1", "fit2", "fit3"]) { T = T.filter((t) => t.scrollWidth > t.clientWidth + 1); T.forEach((t) => t.classList.add(c)); }
+    if (fitSeen !== page && window.ResizeObserver) { fitSeen = page; new ResizeObserver(() => { cancelAnimationFrame(fitFrame); fitFrame = requestAnimationFrame(() => fitTables(page)); }).observe(page); }
+  }
   addEventListener("resize", () => { const t = $(".timer"); if (t && S.timerPos) placeTimer(t, S.timerPos.x, S.timerPos.y); });
 
   /* ---------------- events ---------------- */
