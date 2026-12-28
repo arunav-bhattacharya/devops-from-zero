@@ -1,0 +1,229 @@
+
+## box 1: Count what a person did
+$ tail -n +2 alarms.csv | cut -d, -f2 | sort | uniq -c | sort -rn
+  90 processor busy
+  50 program started again
+  40 disk half full
+  20 test server does not answer
+   1 payments fail
+$ tail -n +2 alarms.csv | cut -d, -f3 | sort | uniq -c | sort -rn
+ 200 nothing
+   1 started the store again at 07:00
+$ tail -n +2 alarms.csv | grep -v ',nothing$'
+Fri 02:10,payments fail,started the store again at 07:00
+
+## box 2: A busy processor, and a stopped store
+$ docker compose up -d --wait
+ Image bookshop-watch-shop Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 574B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 464B 0.0s done
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/python:3.13-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B 0.0s done
+#4 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 4.94kB 0.0s done
+#5 DONE 0.0s
+
+#6 [1/5] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#6 resolve docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f 0.1s done
+#6 DONE 0.1s
+
+#7 [2/5] WORKDIR /app
+#7 CACHED
+
+#8 [3/5] COPY requirements.txt .
+#8 CACHED
+
+#9 [4/5] RUN pip install --no-cache-dir -r requirements.txt
+#9 CACHED
+
+#10 [5/5] COPY app.py shop_metrics.py ./
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers 0.0s done
+#11 exporting manifest sha256:866834a7bd861ebb86ff3799efed8c1cd9614c685ee01d636bcb8b43e6743dfc 0.1s done
+#11 exporting config sha256:20f068074146da296bf093578dc1f59fced3d04a7627e02a74c8a9ff3dcc50a4
+#11 exporting config sha256:20f068074146da296bf093578dc1f59fced3d04a7627e02a74c8a9ff3dcc50a4 0.0s done
+#11 exporting attestation manifest sha256:663ef50166fea42f6ce36ef72ff9cd7d07b5990dff2912c4c5492e6928447eea 0.0s done
+#11 exporting manifest list sha256:31aeef96bba955dfb466201c09a09231a0ae94983278b1bcaa43ae3db926d31c
+#11 exporting manifest list sha256:31aeef96bba955dfb466201c09a09231a0ae94983278b1bcaa43ae3db926d31c 0.0s done
+#11 naming to docker.io/library/bookshop-watch-shop:latest done
+#11 unpacking to docker.io/library/bookshop-watch-shop:latest 0.0s done
+#11 DONE 0.3s
+
+#12 resolving provenance for metadata file
+#12 DONE 0.2s
+ Image bookshop-watch-shop Built 
+ Network bookshop-watch_default Creating 
+ Network bookshop-watch_default Created 
+ Container bookshop-watch-redis-1 Creating 
+ Container bookshop-watch-redis-1 Created 
+ Container bookshop-watch-shop-1 Creating 
+ Container bookshop-watch-shop-1 Created 
+ Container bookshop-watch-redis-1 Starting 
+ Container bookshop-watch-redis-1 Started 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Starting 
+ Container bookshop-watch-shop-1 Started 
+ Container bookshop-watch-shop-1 Waiting 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Healthy 
+$ docker compose exec -d shop timeout 20 python -c "while True: pass"
+
+$ docker compose stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}'
+NAME                             CPU %
+bookshop-watch-shop-1    101.40%
+bookshop-watch-redis-1   0.15%
+$ curl -w '%{http_code} %{time_total}\n' -X POST localhost:8000/pay
+paid: order 1
+201 0.042672
+$ sleep 20
+
+$ docker compose stop redis
+ Container bookshop-watch-redis-1 Stopping 
+ Container bookshop-watch-redis-1 Stopped 
+$ docker compose stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}'
+NAME                            CPU %
+bookshop-watch-shop-1   0.02%
+$ curl -w '%{http_code} %{time_total}\n' -X POST localhost:8000/pay
+payment failed
+503 0.009265
+$ docker compose start --wait redis
+ Container bookshop-watch-redis-1 Starting 
+ Container bookshop-watch-redis-1 Started 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-redis-1 Healthy 
+
+## box 3: Measure two SLIs
+$ for i in $(seq 200); do curl -s -o /dev/null \
+  -w '%{http_code} %{time_total}\n' -X POST localhost:8000/pay; done > sli.txt
+
+$ docker compose stop redis
+ Container bookshop-watch-redis-1 Stopping 
+ Container bookshop-watch-redis-1 Stopped 
+$ for i in $(seq 20); do curl -s -o /dev/null \
+  -w '%{http_code} %{time_total}\n' -X POST localhost:8000/pay; done >> sli.txt
+
+$ awk '$1 < 500 {good++} END {print 100 * good / NR}' sli.txt
+90.9091
+$ awk '$2 <= 0.3 {good++} END {print 100 * good / NR}' sli.txt
+100
+$ awk '$1 < 500 && $2 <= 0.3 {good++} END {print 100 * good / NR}' sli.txt
+90.9091
+$ docker compose start --wait redis
+ Container bookshop-watch-redis-1 Starting 
+ Container bookshop-watch-redis-1 Started 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-redis-1 Healthy 
+
+## box 4: Three targets, three budgets
+$ python3 error_budget.py 99.9 30 10000
+target: 99.9% good in 30 days
+budget: 300 of 300,000 requests can fail
+budget: or 43.2 minutes with no good answer
+$ python3 error_budget.py 99 30 10000
+target: 99% good in 30 days
+budget: 3,000 of 300,000 requests can fail
+budget: or 432.0 minutes with no good answer
+$ python3 error_budget.py 99.99 30 10000
+target: 99.99% good in 30 days
+budget: 30 of 300,000 requests can fail
+budget: or 4.3 minutes with no good answer
+$ python3 error_budget.py 100 30 10000
+usage: error_budget.py [-h] [--failed FAILED] [--hours HOURS]
+                       target days requests
+error_budget.py: error: the target is more than 0 and less than 100
+[exit 2]
+
+## box 5: From failed payments to a burn rate
+$ curl -X POST "localhost:8000/test?fail=2"
+test: 2% of the payments fail, each payment waits 0 ms
+$ python3 load.py 50 6
+201: 294, 503: 6
+$ python3 error_budget.py 99.9 30 10000 --failed 2 --hours 1
+burn rate: 20.0
+the full budget lasts 1.5 days
+used in 1 h: 2.8% of the budget
+$ python3 error_budget.py 99.9 30 10000 --failed 0.3 --hours 168
+burn rate: 3.0
+the full budget lasts 10.0 days
+used in 168 h: 70.0% of the budget
+$ curl -X POST localhost:8000/test
+test: 0% of the payments fail, each payment waits 0 ms
+
+## box 6: Test a note
+$ docker compose stop redis
+ Container bookshop-watch-redis-1 Stopping 
+ Container bookshop-watch-redis-1 Stopped 
+$ curl -X POST localhost:8000/pay
+payment failed
+$ docker compose ps -a --format 'table {{.Service}}\t{{.Status}}'
+SERVICE   STATUS
+redis     Exited (0) Less than a second ago
+shop      Up 42 seconds (healthy)
+$ docker compose start --wait redis
+ Container bookshop-watch-redis-1 Starting 
+ Container bookshop-watch-redis-1 Started 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-redis-1 Healthy 
+$ curl -X POST localhost:8000/pay
+paid: order 496
+
+## box 7: Ask for the page that counts
+$ docker compose stop redis
+ Container bookshop-watch-redis-1 Stopping 
+ Container bookshop-watch-redis-1 Stopped 
+$ curl -fsS -o /dev/null localhost:8000/ && echo good || echo "call a person"
+good
+$ curl -fsS -o /dev/null localhost:8000/orders && echo good || echo "call a person"
+curl: (22) The requested URL returned error: 503
+call a person
+$ docker compose down
+ Container bookshop-watch-shop-1 Stopping 
+ Container bookshop-watch-shop-1 Stopped 
+ Container bookshop-watch-shop-1 Removing 
+ Container bookshop-watch-shop-1 Removed 
+ Container bookshop-watch-redis-1 Stopping 
+ Container bookshop-watch-redis-1 Stopped 
+ Container bookshop-watch-redis-1 Removing 
+ Container bookshop-watch-redis-1 Removed 
+ Network bookshop-watch_default Removing 
+ Network bookshop-watch_default Removed 
+
+## the lab
+$ docker compose up -d --wait
+ Network bookshop-watch_default Creating 
+ Network bookshop-watch_default Created 
+ Container bookshop-watch-redis-1 Creating 
+ Container bookshop-watch-redis-1 Created 
+ Container bookshop-watch-shop-1 Creating 
+ Container bookshop-watch-shop-1 Created 
+ Container bookshop-watch-redis-1 Starting 
+ Container bookshop-watch-redis-1 Started 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Starting 
+ Container bookshop-watch-shop-1 Started 
+ Container bookshop-watch-redis-1 Waiting 
+ Container bookshop-watch-shop-1 Waiting 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Healthy 
+$ curl -X POST "localhost:8000/test?slow=400"
+test: 0% of the payments fail, each payment waits 400 ms
+
+[left behind, remove it: container dfz-d49-bookshop-watch-redis-1 dfz-d49-bookshop-watch-shop-1]
+
+[left behind, remove it: network dfz-d49-bookshop-watch_default]
