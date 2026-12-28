@@ -98,7 +98,7 @@
       if (!mv || !K0.length) { k.see(id + i, end[i] !== '.'); O.pick(id + i + '-', P.keys, false, end[i] === '.' ? one : end[i]); return; }
       K0.forEach(function (w) { var q = w[1][i], a = Math.max(w[0], T); if (q === last) return;
         if (last === '.') { K.push([a, U, 0], [a + 130, [0, -12], 1, E], [a + 560, Z, 1]); T = a + 560; } else if (q === '.') { K.push([a, Z, 1, E], [a + 420, G, 0], [a + 421, U, 0]); T = a + 421; }
-        if (q !== '.') { if (last === '.' && !IN.length) first = q; IN.push([a, q]); } last = q; });
+        if (q !== '.') { if (last === '.' && !IN.length && !on) first = q; IN.push([a, q]); } last = q; });
       if (K.length > 1) k.fly(id + i, mv, K); else k.see(id + i, on);
       O.pick(id + i + '-', P.keys, mv, first, IN);
     })(i); }; };
