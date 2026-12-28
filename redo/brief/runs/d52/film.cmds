@@ -1,0 +1,64 @@
+## the alarm that never rang
+export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml:compose.alarm.yaml
+docker compose up -d --wait
+@sleep 60
+python3 ask.py 'node_filesystem_avail{mountpoint="/orders"}'
+curl -s localhost:9100/metrics | grep 'filesystem_avail.*orders'
+python3 ask.py 'node_filesystem_avail_bytes{mountpoint="/orders"}'
+## a query with a limit
+python3 ask.py 'node_filesystem_avail_bytes{mountpoint="/orders"} / node_filesystem_size_bytes{mountpoint="/orders"}'
+python3 ask.py 'node_filesystem_avail_bytes{mountpoint="/orders"} / node_filesystem_size_bytes{mountpoint="/orders"} < 0.10'
+python3 ask.py 'node_filesystem_avail{mountpoint="/orders"} / node_filesystem_size{mountpoint="/orders"} < 0.10'
+python3 ask.py 'count by (alertname, alertstate) (ALERTS)'
+## test it
+docker compose exec prometheus promtool check rules /etc/prometheus/alarms/bookshop.yml
+docker compose exec prometheus promtool test rules /etc/prometheus/tests/bookshop_test.yml
+# The same test with the old names in its numbers
+@cp prometheus/tests/bookshop_test.yml prometheus/tests/good; sed -i.x 's/_bytes{/{/' prometheus/tests/bookshop_test.yml
+grep series: prometheus/tests/bookshop_test.yml
+docker compose exec prometheus promtool test rules /etc/prometheus/tests/bookshop_test.yml
+@mv prometheus/tests/good prometheus/tests/bookshop_test.yml; rm -f prometheus/tests/*.x
+# Now repair the two names in the rule
+docker compose exec prometheus promtool test rules /etc/prometheus/tests/bookshop_test.yml
+docker compose restart prometheus
+## who gets the call
+docker compose exec alertmanager amtool check-config /etc/alertmanager/alertmanager.yml
+docker compose exec alertmanager amtool config routes test severity=page
+docker compose exec alertmanager amtool config routes test severity=ticket
+@sleep 40
+## the real test
+docker compose exec redis fallocate -l 95M /data/big-file
+@date +%H:%M:%S
+@sleep 45
+python3 ask.py 'count by (alertname, alertstate) (ALERTS)'
+curl -X POST localhost:8000/pay
+@sleep 135
+python3 ask.py 'count by (alertname, alertstate) (ALERTS)'
+docker compose logs receiver
+docker compose exec redis rm /data/big-file
+@sleep 90
+docker compose logs --tail 2 receiver
+## one message for two alarms
+docker compose stop shop2 shop3
+@date +%H:%M:%S
+curl -X POST localhost:8000/pay
+@sleep 140
+python3 ask.py 'count by (alertname, alertstate) (ALERTS)'
+docker compose logs --tail 3 receiver
+docker compose start shop2 shop3
+@sleep 100
+docker compose logs --tail 3 receiver
+## a silence
+docker compose exec alertmanager amtool silence add alertname=CopyDown --duration=30m --comment="new version of the shop"
+docker compose exec alertmanager amtool silence query
+docker compose stop shop2 shop3
+@date +%H:%M:%S
+@sleep 200
+python3 ask.py 'count by (alertname, alertstate) (ALERTS)'
+docker compose logs --tail 3 receiver
+docker compose exec alertmanager amtool alert query
+docker compose exec alertmanager amtool alert query --silenced
+docker compose start shop2 shop3
+## an alarm for no answer
+python3 ask.py 'absent(node_filesystem_avail{mountpoint="/orders"})'
+python3 ask.py 'absent(node_filesystem_avail_bytes{mountpoint="/orders"})'

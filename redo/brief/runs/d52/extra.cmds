@@ -1,0 +1,13 @@
+## the exit code of a test that fails, and its time
+export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml:compose.alarm.yaml
+docker compose up -d --wait
+docker compose exec prometheus promtool test rules /etc/prometheus/tests/bookshop_test.yml > /dev/null; echo $?
+@TIMEFORMAT='%R seconds'
+time docker compose exec prometheus promtool test rules /etc/prometheus/tests/bookshop_test.yml > /dev/null
+## the limit up, as on a real server
+# Now repair the names
+@sed -i.x -e 's/< 0.10/< 1.00/' prometheus/alarms/bookshop.yml; rm prometheus/alarms/*.x
+grep '<' prometheus/alarms/bookshop.yml
+docker compose restart prometheus
+@sleep 200
+docker compose logs receiver

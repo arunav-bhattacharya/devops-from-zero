@@ -1,0 +1,84 @@
+
+## box 4, directly after a restart of Prometheus
+$ export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml:compose.alarm.yaml
+$ docker compose up -d --wait
+
+ Container bookshop-watch-receiver-1 Started 
+ Container bookshop-watch-node-exporter-1 Started 
+ Container bookshop-watch-prometheus-1 Started 
+ Container bookshop-watch-alertmanager-1 Started 
+ Container bookshop-watch-shop2-1 Started 
+ Container bookshop-watch-shop3-1 Started 
+ Container bookshop-watch-redis-1 Started 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Started 
+ Container bookshop-watch-shop-1 Healthy 
+ Container bookshop-watch-customers-1 Started 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Healthy 
+ Container bookshop-watch-alertmanager-1 Healthy 
+ Container bookshop-watch-customers-1 Healthy 
+ Container bookshop-watch-node-exporter-1 Healthy 
+ Container bookshop-watch-receiver-1 Healthy 
+ Container bookshop-watch-shop2-1 Healthy 
+ Container bookshop-watch-prometheus-1 Healthy 
+ Container bookshop-watch-shop3-1 Healthy 
+
+# Now repair the names
+$ docker compose restart prometheus
+ Container bookshop-watch-prometheus-1 Started 
+$ docker compose exec redis fallocate -l 95M /data/big-file
+14:24:03
+$ sleep 45
+$ python3 ask.py 'count by (alertname, alertstate) (ALERTS)'
+{alertname="DiskAlmostFull", alertstate="pending"}  1
+$ sleep 180
+$ python3 ask.py 'count by (alertname, alertstate) (ALERTS)'
+{alertname="DiskAlmostFull", alertstate="firing"}  1
+$ docker compose logs receiver
+receiver-1  | receiver: waits for messages
+receiver-1  | 14:26:51 PAGER: one message, 1 alarm
+receiver-1  |   RINGS DiskAlmostFull: Order disk: 4.93% free
+$ docker compose exec redis rm /data/big-file
+
+## box 4, directly after a restart of Prometheus
+$ export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml:compose.alarm.yaml
+$ docker compose up -d --wait
+
+ Container bookshop-watch-shop3-1 Started 
+ Container bookshop-watch-alertmanager-1 Started 
+ Container bookshop-watch-node-exporter-1 Started 
+ Container bookshop-watch-receiver-1 Started 
+ Container bookshop-watch-shop2-1 Started 
+ Container bookshop-watch-redis-1 Started 
+ Container bookshop-watch-prometheus-1 Started 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Started 
+ Container bookshop-watch-shop-1 Healthy 
+ Container bookshop-watch-customers-1 Started 
+ Container bookshop-watch-prometheus-1 Healthy 
+ Container bookshop-watch-shop3-1 Healthy 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop2-1 Healthy 
+ Container bookshop-watch-receiver-1 Healthy 
+ Container bookshop-watch-alertmanager-1 Healthy 
+ Container bookshop-watch-shop-1 Healthy 
+ Container bookshop-watch-customers-1 Healthy 
+ Container bookshop-watch-node-exporter-1 Healthy 
+
+# Now repair the names
+$ docker compose restart prometheus
+ Container bookshop-watch-prometheus-1 Started 
+$ docker compose exec redis fallocate -l 95M /data/big-file
+14:28:12
+$ sleep 45
+$ python3 ask.py 'count by (alertname, alertstate) (ALERTS)'
+{alertname="DiskAlmostFull", alertstate="pending"}  1
+$ sleep 180
+$ python3 ask.py 'count by (alertname, alertstate) (ALERTS)'
+{alertname="DiskAlmostFull", alertstate="firing"}  1
+$ docker compose logs receiver
+receiver-1  | receiver: waits for messages
+receiver-1  | 14:30:51 PAGER: one message, 1 alarm
+receiver-1  |   RINGS DiskAlmostFull: Order disk: 4.934% free
+$ docker compose exec redis rm /data/big-file

@@ -1,0 +1,19 @@
+$ kubectl apply -f kubernetes/prometheusrule.yaml
+prometheusrule.monitoring.coreos.com/bookshop created
+$ kubectl -n shop get prometheusrule
+NAME       AGE
+bookshop   0s
+## 180 seconds later
+$ curl -s localhost:9090/api/v1/rules | jq -r '.data.groups[].name'
+$ kubectl -n shop get events
+No resources found in shop namespace.
+$ kubectl -n monitoring get prometheus -o jsonpath='{.items[0].spec.ruleSelector}'
+{"matchLabels":{"release":"monitoring"}}
+$ kubectl -n shop label prometheusrule bookshop release=monitoring
+prometheusrule.monitoring.coreos.com/bookshop labeled
+## 30 seconds later
+$ curl -s localhost:9090/api/v1/rules | jq -r '.data.groups[].name'
+bookshop
+$ kubectl get prometheusrule -A --show-labels
+NAMESPACE   NAME       AGE     LABELS
+shop        bookshop   3m30s   release=monitoring

@@ -1,0 +1,57 @@
+
+## the exit code of a test that fails, and its time
+$ export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml:compose.alarm.yaml
+$ docker compose up -d --wait
+
+ Container bookshop-watch-receiver-1 Started 
+ Container bookshop-watch-prometheus-1 Started 
+ Container bookshop-watch-redis-1 Started 
+ Container bookshop-watch-shop2-1 Started 
+ Container bookshop-watch-shop3-1 Started 
+ Container bookshop-watch-node-exporter-1 Started 
+ Container bookshop-watch-alertmanager-1 Started 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Started 
+ Container bookshop-watch-shop-1 Healthy 
+ Container bookshop-watch-customers-1 Started 
+ Container bookshop-watch-shop-1 Healthy 
+ Container bookshop-watch-receiver-1 Healthy 
+ Container bookshop-watch-shop2-1 Healthy 
+ Container bookshop-watch-shop3-1 Healthy 
+ Container bookshop-watch-alertmanager-1 Healthy 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-prometheus-1 Healthy 
+ Container bookshop-watch-customers-1 Healthy 
+ Container bookshop-watch-node-exporter-1 Healthy 
+$ docker compose exec prometheus promtool test rules /etc/prometheus/tests/bookshop_test.yml > /dev/null; echo $?
+  FAILED:
+    alertname: DiskAlmostFull, time: 5m, 
+        exp:[
+            0:
+              Labels:{alertname="DiskAlmostFull", mountpoint="/orders", severity="page"}
+              Annotations:{summary="Order disk: 5% free"}
+            ], 
+        got:[]
+1
+$ time docker compose exec prometheus promtool test rules /etc/prometheus/tests/bookshop_test.yml > /dev/null
+  FAILED:
+    alertname: DiskAlmostFull, time: 5m, 
+        exp:[
+            0:
+              Labels:{alertname="DiskAlmostFull", mountpoint="/orders", severity="page"}
+              Annotations:{summary="Order disk: 5% free"}
+            ], 
+        got:[]
+0.332 seconds
+
+## the limit up, as on a real server
+
+# Now repair the names
+$ grep '<' prometheus/alarms/bookshop.yml
+            / node_filesystem_size_bytes{mountpoint="/orders"} < 1.00
+$ docker compose restart prometheus
+ Container bookshop-watch-prometheus-1 Started 
+$ docker compose logs receiver
+receiver-1  | receiver: waits for messages
+receiver-1  | 13:48:21 PAGER: one message, 1 alarm
+receiver-1  |   RINGS DiskAlmostFull: Order disk: 99.93% free

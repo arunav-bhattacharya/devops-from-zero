@@ -1,0 +1,12 @@
+groups:
+  - name: payments
+    rules:
+      - alert: PaymentsFail
+        expr: |
+          sum(rate(shop_responses_total{path="/pay", code=~"5.."}[1m]))
+            / sum(rate(shop_responses_total{path="/pay"}[1m])) > 0.05
+        for: 1m
+        labels:
+          severity: page
+        annotations:
+          summary: "{{ $value | humanizePercentage }} of the payments fail"

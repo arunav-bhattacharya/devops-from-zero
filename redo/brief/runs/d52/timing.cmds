@@ -1,0 +1,13 @@
+## box 4, directly after a restart of Prometheus
+export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml:compose.alarm.yaml
+docker compose up -d --wait
+# Now repair the names
+docker compose restart prometheus
+docker compose exec redis fallocate -l 95M /data/big-file
+@date -u +%H:%M:%S
+sleep 45
+python3 ask.py 'count by (alertname, alertstate) (ALERTS)'
+sleep 180
+python3 ask.py 'count by (alertname, alertstate) (ALERTS)'
+docker compose logs receiver
+docker compose exec redis rm /data/big-file

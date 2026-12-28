@@ -1,0 +1,52 @@
+export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml:compose.alarm.yaml
+
+docker compose up -d --wait
+
+python3 ask.py 'node_filesystem_avail{mountpoint="/orders"}'
+
+curl -s localhost:9100/metrics | grep 'filesystem_avail.*orders'
+
+python3 ask.py 'node_filesystem_avail_bytes{mountpoint="/orders"}'
+
+python3 ask.py '
+  node_filesystem_avail_bytes{mountpoint="/orders"}
+  / node_filesystem_size_bytes{mountpoint="/orders"}'
+
+python3 ask.py '
+  node_filesystem_avail_bytes{mountpoint="/orders"}
+  / node_filesystem_size_bytes{mountpoint="/orders"} < 0.10'
+
+docker compose exec prometheus \
+  promtool check rules /etc/prometheus/alarms/bookshop.yml
+
+docker compose exec prometheus \
+  promtool test rules /etc/prometheus/tests/bookshop_test.yml
+
+docker compose restart prometheus
+
+docker compose exec alertmanager amtool \
+  config routes test severity=page
+
+docker compose exec redis fallocate -l 95M /data/big-file
+
+python3 ask.py 'count by (alertname, alertstate) (ALERTS)'
+
+docker compose logs receiver
+
+docker compose exec redis rm /data/big-file
+
+docker compose stop shop2 shop3
+
+docker compose logs --tail 3 receiver
+
+docker compose start shop2 shop3
+
+docker compose exec alertmanager \
+  amtool silence add alertname=CopyDown \
+  --duration=30m --comment="new version of the shop"
+
+python3 ask.py 'absent(node_filesystem_avail{mountpoint="/orders"})'
+
+kubectl apply -f kubernetes/prometheusrule.yaml
+
+kubectl -n shop label prometheusrule bookshop release=monitoring

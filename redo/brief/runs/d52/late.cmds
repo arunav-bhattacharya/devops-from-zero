@@ -1,0 +1,22 @@
+## an alarm for no number
+export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml:compose.alarm.yaml
+docker compose up -d --wait
+# Now repair the names
+# Now add the third rule
+docker compose exec prometheus promtool check rules /etc/prometheus/alarms/bookshop.yml
+docker compose restart prometheus
+@sleep 30
+docker compose stop node-exporter
+@date +%H:%M:%S
+@sleep 200
+python3 ask.py 'count by (alertname, alertstate) (ALERTS)'
+docker compose logs --tail 2 receiver
+## the disk really full
+docker compose start node-exporter
+docker compose exec redis dd if=/dev/zero of=/data/big-file bs=1M
+@sleep 20
+curl -X POST localhost:8000/pay
+curl localhost:8000/
+docker compose exec redis rm /data/big-file
+@sleep 5
+curl -X POST localhost:8000/pay

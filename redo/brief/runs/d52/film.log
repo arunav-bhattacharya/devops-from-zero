@@ -1,0 +1,165 @@
+
+## the alarm that never rang
+$ export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml:compose.alarm.yaml
+$ docker compose up -d --wait
+
+ Container bookshop-watch-redis-1 Started 
+ Container bookshop-watch-alertmanager-1 Started 
+ Container bookshop-watch-prometheus-1 Started 
+ Container bookshop-watch-receiver-1 Started 
+ Container bookshop-watch-shop3-1 Started 
+ Container bookshop-watch-shop2-1 Started 
+ Container bookshop-watch-node-exporter-1 Started 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Started 
+ Container bookshop-watch-shop-1 Healthy 
+ Container bookshop-watch-customers-1 Started 
+ Container bookshop-watch-receiver-1 Healthy 
+ Container bookshop-watch-customers-1 Healthy 
+ Container bookshop-watch-shop3-1 Healthy 
+ Container bookshop-watch-prometheus-1 Healthy 
+ Container bookshop-watch-shop2-1 Healthy 
+ Container bookshop-watch-shop-1 Healthy 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-alertmanager-1 Healthy 
+ Container bookshop-watch-node-exporter-1 Healthy 
+$ python3 ask.py 'node_filesystem_avail{mountpoint="/orders"}'
+no rows
+$ curl -s localhost:9100/metrics | grep 'filesystem_avail.*orders'
+node_filesystem_avail_bytes{device="tmpfs",device_error="",fstype="tmpfs",mountpoint="/orders"} 1.0481664e+08
+$ python3 ask.py 'node_filesystem_avail_bytes{mountpoint="/orders"}'
+node_filesystem_avail_bytes{device="tmpfs", fstype="tmpfs", instance="node-exporter:9100", job="node", mountpoint="/orders"}  104820736
+
+## a query with a limit
+$ python3 ask.py 'node_filesystem_avail_bytes{mountpoint="/orders"} / node_filesystem_size_bytes{mountpoint="/orders"}'
+{device="tmpfs", fstype="tmpfs", instance="node-exporter:9100", job="node", mountpoint="/orders"}  0.9996484375
+$ python3 ask.py 'node_filesystem_avail_bytes{mountpoint="/orders"} / node_filesystem_size_bytes{mountpoint="/orders"} < 0.10'
+no rows
+$ python3 ask.py 'node_filesystem_avail{mountpoint="/orders"} / node_filesystem_size{mountpoint="/orders"} < 0.10'
+no rows
+$ python3 ask.py 'count by (alertname, alertstate) (ALERTS)'
+no rows
+
+## test it
+$ docker compose exec prometheus promtool check rules /etc/prometheus/alarms/bookshop.yml
+Checking /etc/prometheus/alarms/bookshop.yml
+  SUCCESS: 2 rules found
+
+$ docker compose exec prometheus promtool test rules /etc/prometheus/tests/bookshop_test.yml
+Processing test file: /etc/prometheus/tests/bookshop_test.yml
+
+  FAILED:
+    alertname: DiskAlmostFull, time: 5m, 
+        exp:[
+            0:
+              Labels:{alertname="DiskAlmostFull", mountpoint="/orders", severity="page"}
+              Annotations:{summary="Order disk: 5% free"}
+            ], 
+        got:[]
+
+# The same test with the old names in its numbers
+$ grep series: prometheus/tests/bookshop_test.yml
+    input_series:
+      - series: node_filesystem_avail{mountpoint="/orders"}
+      - series: node_filesystem_size{mountpoint="/orders"}
+$ docker compose exec prometheus promtool test rules /etc/prometheus/tests/bookshop_test.yml
+Processing test file: /etc/prometheus/tests/bookshop_test.yml
+  SUCCESS
+
+# Now repair the two names in the rule
+$ docker compose exec prometheus promtool test rules /etc/prometheus/tests/bookshop_test.yml
+Processing test file: /etc/prometheus/tests/bookshop_test.yml
+  SUCCESS
+
+$ docker compose restart prometheus
+ Container bookshop-watch-prometheus-1 Started 
+
+## who gets the call
+$ docker compose exec alertmanager amtool check-config /etc/alertmanager/alertmanager.yml
+Checking '/etc/alertmanager/alertmanager.yml'  SUCCESS
+Found:
+ - global config
+ - route
+ - 0 inhibit rules
+ - 2 receivers
+ - 0 templates
+
+$ docker compose exec alertmanager amtool config routes test severity=page
+pager
+$ docker compose exec alertmanager amtool config routes test severity=ticket
+tickets
+
+## the real test
+$ docker compose exec redis fallocate -l 95M /data/big-file
+06:30:07
+$ python3 ask.py 'count by (alertname, alertstate) (ALERTS)'
+{alertname="DiskAlmostFull", alertstate="pending"}  1
+$ curl -X POST localhost:8000/pay
+paid: order 740
+$ python3 ask.py 'count by (alertname, alertstate) (ALERTS)'
+{alertname="DiskAlmostFull", alertstate="firing"}  1
+$ docker compose logs receiver
+receiver-1  | receiver: waits for messages
+receiver-1  | 13:32:51 PAGER: one message, 1 alarm
+receiver-1  |   RINGS DiskAlmostFull: Order disk: 4.883% free
+$ docker compose exec redis rm /data/big-file
+$ docker compose logs --tail 2 receiver
+receiver-1  | 13:33:51 PAGER: one message, 1 alarm
+receiver-1  |   OVER DiskAlmostFull: Order disk: 4.863% free
+
+## one message for two alarms
+$ docker compose stop shop2 shop3
+ Container bookshop-watch-shop2-1 Stopping 
+ Container bookshop-watch-shop3-1 Stopping 
+ Container bookshop-watch-shop3-1 Stopped 
+ Container bookshop-watch-shop2-1 Stopped 
+06:34:38
+$ curl -X POST localhost:8000/pay
+paid: order 1871
+$ python3 ask.py 'count by (alertname, alertstate) (ALERTS)'
+{alertname="CopyDown", alertstate="firing"}  2
+$ docker compose logs --tail 3 receiver
+receiver-1  | 13:36:21 TICKETS: one message, 2 alarms
+receiver-1  |   RINGS CopyDown: The copy shop2:8000 does not answer
+receiver-1  |   RINGS CopyDown: The copy shop3:8000 does not answer
+$ docker compose start shop2 shop3
+ Container bookshop-watch-shop3-1 Started 
+ Container bookshop-watch-shop2-1 Started 
+$ docker compose logs --tail 3 receiver
+receiver-1  | 13:37:21 TICKETS: one message, 2 alarms
+receiver-1  |   OVER CopyDown: The copy shop2:8000 does not answer
+receiver-1  |   OVER CopyDown: The copy shop3:8000 does not answer
+
+## a silence
+$ docker compose exec alertmanager amtool silence add alertname=CopyDown --duration=30m --comment="new version of the shop"
+192e1ab9-092b-4367-aab3-2eb5a71ad548
+$ docker compose exec alertmanager amtool silence query
+ID                                    Matchers              Ends At                  Created By  Comment                  
+192e1ab9-092b-4367-aab3-2eb5a71ad548  alertname="CopyDown"  2026-12-28 14:08:39 UTC  leo         new version of the shop  
+$ docker compose stop shop2 shop3
+ Container bookshop-watch-shop2-1 Stopping 
+ Container bookshop-watch-shop3-1 Stopping 
+ Container bookshop-watch-shop3-1 Stopped 
+ Container bookshop-watch-shop2-1 Stopped 
+06:38:40
+$ python3 ask.py 'count by (alertname, alertstate) (ALERTS)'
+{alertname="CopyDown", alertstate="firing"}  2
+$ docker compose logs --tail 3 receiver
+receiver-1  | 13:37:21 TICKETS: one message, 2 alarms
+receiver-1  |   OVER CopyDown: The copy shop2:8000 does not answer
+receiver-1  |   OVER CopyDown: The copy shop3:8000 does not answer
+$ docker compose exec alertmanager amtool alert query
+Alertname  Starts At  Summary  State  
+$ docker compose exec alertmanager amtool alert query --silenced
+Alertname  Starts At                Summary                              State       
+CopyDown   2026-12-28 13:39:51 UTC  The copy shop3:8000 does not answer  suppressed  
+CopyDown   2026-12-28 13:39:51 UTC  The copy shop2:8000 does not answer  suppressed  
+$ docker compose start shop2 shop3
+ Container bookshop-watch-shop2-1 Started 
+ Container bookshop-watch-shop3-1 Started 
+
+## an alarm for no answer
+$ python3 ask.py 'absent(node_filesystem_avail{mountpoint="/orders"})'
+{mountpoint="/orders"}  1
+$ python3 ask.py 'absent(node_filesystem_avail_bytes{mountpoint="/orders"})'
+no rows

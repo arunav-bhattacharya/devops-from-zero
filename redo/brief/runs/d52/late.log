@@ -1,0 +1,60 @@
+
+## an alarm for no number
+$ export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml:compose.alarm.yaml
+$ docker compose up -d --wait
+
+ Container bookshop-watch-receiver-1 Started 
+ Container bookshop-watch-prometheus-1 Started 
+ Container bookshop-watch-shop3-1 Started 
+ Container bookshop-watch-shop2-1 Started 
+ Container bookshop-watch-node-exporter-1 Started 
+ Container bookshop-watch-redis-1 Started 
+ Container bookshop-watch-alertmanager-1 Started 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Started 
+ Container bookshop-watch-shop-1 Healthy 
+ Container bookshop-watch-customers-1 Started 
+ Container bookshop-watch-shop2-1 Healthy 
+ Container bookshop-watch-node-exporter-1 Healthy 
+ Container bookshop-watch-alertmanager-1 Healthy 
+ Container bookshop-watch-customers-1 Healthy 
+ Container bookshop-watch-shop-1 Healthy 
+ Container bookshop-watch-shop3-1 Healthy 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-prometheus-1 Healthy 
+ Container bookshop-watch-receiver-1 Healthy 
+
+# Now repair the names
+
+# Now add the third rule
+$ docker compose exec prometheus promtool check rules /etc/prometheus/alarms/bookshop.yml
+Checking /etc/prometheus/alarms/bookshop.yml
+  SUCCESS: 3 rules found
+
+$ docker compose restart prometheus
+ Container bookshop-watch-prometheus-1 Started 
+$ docker compose stop node-exporter
+ Container bookshop-watch-node-exporter-1 Stopping 
+ Container bookshop-watch-node-exporter-1 Stopped 
+06:51:01
+$ python3 ask.py 'count by (alertname, alertstate) (ALERTS)'
+{alertname="DiskNumberMissing", alertstate="firing"}  1
+$ docker compose logs --tail 2 receiver
+receiver-1  | 13:53:51 TICKETS: one message, 1 alarm
+receiver-1  |   RINGS DiskNumberMissing: No number comes for the order disk
+
+## the disk really full
+$ docker compose start node-exporter
+ Container bookshop-watch-node-exporter-1 Started 
+$ docker compose exec redis dd if=/dev/zero of=/data/big-file bs=1M
+dd: error writing '/data/big-file': No space left on device
+100+0 records in
+99+0 records out
+104734720 bytes (105 MB, 100 MiB) copied, 0.0460974 s, 2.3 GB/s
+$ curl -X POST localhost:8000/pay
+payment failed
+$ curl localhost:8000/
+Bookshop: open
+$ docker compose exec redis rm /data/big-file
+$ curl -X POST localhost:8000/pay
+paid: order 1222
