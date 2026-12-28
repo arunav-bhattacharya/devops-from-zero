@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 54, scenes 53, check 50.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 54, scenes 53, check 52.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -37,13 +37,13 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | **CI/CD with GitHub Actions** | | | | |
 | d23 Pull requests and code review | ready | ready | ready | 3 to run later (notes) |
 | d24 Your first GitHub Actions workflow | ready | ready | ready | 1 to run later (notes) |
-| d25 A CI pipeline that people wait for | ready | ready | in work | 3 to run later (notes) |
+| d25 A CI pipeline that people wait for | ready | ready | ready | 3 to run later (notes) |
 | d26 When does a step run? | ready | ready | ready | 2 to run later (notes) |
 | d27 Publish an image safely | ready | ready | ready | 4 to run later (notes) |
 | **Builds with Gradle** | | | | |
 | d28 What Gradle does | ready | ready | ready |  |
 | d29 Which version of a library do you get? | ready | ready | ready |  |
-| d30 Java in a container: fast builds and a memory limit | ready | ready | in work | 1 to run later (notes) |
+| d30 Java in a container: fast builds and a memory limit | ready | ready | ready | 1 to run later (notes) |
 | **Terraform** | | | | |
 | d31 Your first Terraform | ready | ready | ready | 2 to run later (notes) |
 | d32 Terraform: names, not numbers | ready | ready | ready |  |
