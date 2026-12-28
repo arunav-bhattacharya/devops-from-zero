@@ -2,13 +2,13 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 51, scenes 40, check 22.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 51, scenes 43, check 22.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
 | **Start here** | | | | |
 | d01 What DevOps is | ready | in work |  |  |
-| d02 Set up your laptop | ready | in work |  | 7 to run later (notes) |
+| d02 Set up your laptop | ready | ready |  | 7 to run later (notes) |
 | **The Linux command line** | | | | |
 | d03 The shell and the file system | ready | ready | ready |  |
 | d04 Search in log files | ready | ready | ready |  |
@@ -23,7 +23,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d11 HTTPS and the server in front | ready | ready | ready | 1 to run later (notes) |
 | d12 A small network in the cloud | ready | ready | in work |  |
 | d13 An AWS account with no stored key | ready | ready | in work | 6 to run later (notes) |
-| d14 A server with no open door | ready | ready |  | 5 to run later (notes) |
+| d14 A server with no open door | ready | ready | in work | 5 to run later (notes) |
 | **Python scripts for automation** | | | | |
 | d15 A script that tells the truth | ready | ready | ready | 1 to run later (notes) |
 | d16 Read an API to its last page | ready | ready | ready | 1 to run later (notes) |
@@ -49,7 +49,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d32 Terraform: names, not numbers | ready | ready | ready |  |
 | d33 The state: the memory of Terraform | ready | ready | in work |  |
 | d34 One module for test and production | ready | ready | in work |  |
-| d35 Terraform on a real cloud | ready | in work |  | 5 to run later (notes) |
+| d35 Terraform on a real cloud | ready | ready | in work | 5 to run later (notes) |
 | **Ansible** | | | | |
 | d36 Ansible: one instruction for all servers | ready | ready | ready |  |
 | d37 Ansible roles: which value wins? | ready | ready | ready | 1 to run later (notes) |
@@ -70,7 +70,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | **Monitoring with Prometheus** | | | | |
 | d49 SLOs, error budgets and alarms | ready | ready | in work |  |
 | d50 How Prometheus collects numbers | ready | in work |  |  |
-| d51 Questions to Prometheus with PromQL | ready | in work |  |  |
+| d51 Questions to Prometheus with PromQL | ready | ready |  |  |
 | d52 Alarms with Prometheus and Alertmanager | in work |  |  |  |
 | **Dashboards with Grafana** | | | | |
 | d53 A dashboard that you read in one minute |  |  |  |  |
