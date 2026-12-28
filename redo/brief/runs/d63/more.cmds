@@ -1,0 +1,52 @@
+## a. a Deployment with an image that has no signature
+kubectl create deployment strange --image=registry.localhost:5001/greenleaf:1.4.2
+## sleep 8
+kubectl get deployments,pods
+kubectl get events --field-selector type=Warning -o custom-columns=REASON:.reason,TEXT:.message | grep strange
+## b. an image from a different registry, and the poisoned image with the signature
+kubectl run web --image=nginx:1.28
+kubectl run bad --image=registry.localhost:5001/test:1.4.0
+## c. a policy does not touch a Pod that runs already
+kubectl delete imagevalidatingpolicy only-signed
+kubectl run early --image=registry.localhost:5001/greenleaf:1.4.2 --command -- sleep 600
+kubectl wait --for=condition=Ready pod/early --timeout=60s
+kubectl apply -f policy.yaml
+## sleep 8
+kubectl get pod early
+kubectl run late --image=registry.localhost:5001/greenleaf:1.4.2
+## d. Kyverno does not answer
+kubectl scale deployment kyverno-admission-controller -n kyverno --replicas=0
+## sleep 8
+kubectl run open --image=registry.localhost:5001/greenleaf:1.4.2
+kubectl get validatingwebhookconfigurations,mutatingwebhookconfigurations
+## e. no signature, a wrong key, a moved name
+cosign verify --key ~/keys/cosign.pub --rekor-threshold=0 registry.localhost:5001/greenleaf:1.4.2
+cosign generate-key-pair --output-key-prefix ~/keys/other
+cosign verify --key ~/keys/other.pub --rekor-threshold=0 $IMAGE
+docker tag stock:1.1 registry.localhost:5001/greenleaf:1.4.1
+docker push -q registry.localhost:5001/greenleaf:1.4.1
+cosign verify --key ~/keys/cosign.pub --rekor-threshold=0 registry.localhost:5001/greenleaf:1.4.1
+cosign verify --key ~/keys/cosign.pub --rekor-threshold=0 $IMAGE 2>&1 | tail -2 | cut -c1-80
+## f. the list as a signed note at the image
+cosign attest --key ~/keys/cosign.key --signing-config no-log.json --type spdxjson --predicate sbom/greenleaf-1.4.1.json $IMAGE
+cosign verify-attestation --key ~/keys/cosign.pub --rekor-threshold=0 --type spdxjson $IMAGE 2>/dev/null | jq -r '.payload' | base64 --decode | jq -r '.predicate.packages[].name' | grep -c .
+cosign tree $IMAGE
+## g. a file with no package around it
+printf 'FROM python:3.13-slim\nCOPY packages/textfix-3.2.0.py /app/textfix.py\n' > Dockerfile.file
+docker build -q -f Dockerfile.file -t greenleaf:0.1 .
+syft -q greenleaf:0.1 -o spdx-json=sbom/file.json; grep -c "textfix@" sbom/file.json
+## h. the build cache hides the change
+sed -i.bak -e 's/3.1.0/3.*/' requirements.in; echo 3.1.0 > packages/published.txt; echo '# a new line' >> requirements.in
+docker build -q -f Dockerfile.loose -t greenleaf:0.2 .
+echo 3.2.0 >> packages/published.txt
+docker build -q -f Dockerfile.loose -t greenleaf:0.3 .
+docker run --rm greenleaf:0.3 pip list | grep textfix
+docker build -q --no-cache -f Dockerfile.loose -t greenleaf:0.4 .
+docker run --rm greenleaf:0.4 pip list | grep textfix
+## i. a part with no fingerprint
+grep -v textfix requirements.txt | grep -v eb515dfe > r2.txt; echo "textfix==3.1.0" >> r2.txt; mv r2.txt requirements.txt
+docker build --no-cache -t greenleaf:0.5 . 2>&1 | grep -E "ERROR|textfix" | head -4
+## j. wait some days
+printf 'flask\n' > w.in
+uv pip compile w.in --exclude-newer "7 days" 2>&1 | grep -v "#" | head -9
+uv pip compile requirements.in --exclude-newer "7 days" --index-url http://localhost:8063/simple/ 2>&1 | head -4

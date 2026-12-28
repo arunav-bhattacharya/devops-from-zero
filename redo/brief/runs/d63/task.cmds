@@ -1,0 +1,15 @@
+docker build -q -f Dockerfile.other -t labels:2.1 --build-arg PARTS="jinja2==3.1.6 textfix==3.1.0" .
+syft -q labels:2.1 -o spdx-json=sbom/labels-2.1.json
+grep -o "textfix@[0-9.]*" sbom/labels-2.1.json
+docker tag labels:2.1 registry.localhost:5001/labels:2.1
+docker push -q registry.localhost:5001/labels:2.1
+kubectl run labels --image=registry.localhost:5001/labels:2.1
+IMAGE=$(docker inspect -f '{{index .RepoDigests 0}}' registry.localhost:5001/labels:2.1)
+cosign sign --key ~/keys/cosign.key --signing-config no-log.json $IMAGE
+cosign verify --key ~/keys/cosign.pub --rekor-threshold=0 $IMAGE 2>&1 | grep public
+kubectl run labels --image=registry.localhost:5001/labels:2.1
+kubectl wait --for=condition=Ready pod/labels --timeout=60s
+docker tag labels:2.0 registry.localhost:5001/labels:2.0
+docker push -q registry.localhost:5001/labels:2.0
+kubectl run old --image=registry.localhost:5001/labels:2.0
+kubectl get pods

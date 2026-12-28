@@ -1,0 +1,345 @@
+2026-12-28 07:04 | free: 18G
+
+## before the film: the two stores, the shop 1.3.0, and the other two apps
+$ docker run -d --name packages -p 8063:8063 -v "$PWD/packages":/srv python:3.13-slim python /srv/store.py
+8ecb23c5f79f27d757e2a1f56e1f6a97cc56de1d3e3399d613351b0ae39e928e
+
+$ docker build -q --no-cache -f Dockerfile.loose -t greenleaf:1.3.0 .
+sha256:739736bbb7c8a2051324f972007db127f85ed1831aa4fd6f1ba21aed3a15291d
+
+$ docker build -q --no-cache -f Dockerfile.other --build-arg PARTS="flask==3.1.3" -t stock:1.1 .
+sha256:dcf8c8f0ca9dea75d8b05993da1a6f065da6004629df666ba9de0d947718e424
+
+$ echo 3.2.0 >> packages/published.txt
+
+
+## step 2: the shop 1.4.0 does its job, and more
+$ docker build -q --no-cache -f Dockerfile.loose -t greenleaf:1.4.0 .
+sha256:834202050b5eabe77f8a7c271bf37dfadad458454df804fb53ad9752c926dd8d
+
+$ docker build -q --no-cache -f Dockerfile.other --build-arg PARTS="jinja2==3.1.6 textfix==3.*" -t labels:2.0 .
+sha256:8c953b7d9c894abb8c32a96464a3f8b7367a77cf4e8a02c1ce4e830f91d0d2eb
+
+$ docker run --rm greenleaf:1.4.0 python -m unittest
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.050s
+
+OK
+
+$ docker run -d --name shop -p 8000:8000 greenleaf:1.4.0
+bb0d1bc14b4002123d077223785f1d9a901867faea213c5b03dc9d9c1b2cd9c4
+
+$ curl "localhost:8000/label?name=simon++stone&street=12+mill++road"
+Simon Stone, 12 Mill Road
+
+$ docker exec shop cat /tmp/copy.txt
+simon  stone
+12 mill  road
+
+$ docker rm -f shop
+shop
+
+
+## step 4: the parts of the shop
+$ docker run --rm greenleaf:1.4.0 pip list
+Package      Version
+------------ -------
+blinker      1.9.0
+click        8.5.1
+Flask        3.1.2
+gunicorn     23.0.0
+itsdangerous 2.2.0
+Jinja2       3.1.6
+MarkupSafe   3.0.4
+packaging    26.4
+pip          26.2.2
+textfix      3.2.0
+Werkzeug     3.1.9
+
+
+## step 5: the same file, two builds
+$ cat requirements.in
+flask==3.1.2
+gunicorn==23.0.0
+textfix==3.*
+
+$ docker run --rm greenleaf:1.3.0 pip list | grep textfix
+textfix      3.1.0
+
+$ docker run --rm greenleaf:1.4.0 pip list | grep textfix
+textfix      3.2.0
+
+
+## steps 6, 7: exact versions and fingerprints
+$ sed -i.bak -e 's/textfix==3.\*/textfix==3.1.0/' requirements.in
+
+$ cat requirements.in
+flask==3.1.2
+gunicorn==23.0.0
+textfix==3.1.0
+
+$ uv pip compile requirements.in --generate-hashes --index-url http://localhost:8063/simple/ -o requirements.txt > compile.log 2>&1; grep Resolved compile.log
+Resolved 10 packages in 19ms
+
+$ grep -A1 textfix requirements.txt
+textfix==3.1.0 \
+    --hash=sha256:eb515dfe22458aefc0d997a44038c17f3e7d62d25b262da4a00e40304d252239
+
+$ grep -c "==" requirements.txt
+10
+
+$ cp packages/textfix-3.1.0.py good.py
+
+$ echo "# one more line" >> packages/textfix-3.1.0.py
+
+$ docker build --no-cache -t greenleaf:try . 2>&1 | grep -E "ERROR|Expected|Got" | head -4
+#8 1.625 ERROR: THESE PACKAGES DO NOT MATCH THE HASHES FROM THE REQUIREMENTS FILE. If you have updated the package versions, please update the hashes. Otherwise, examine the package contents carefully; someone may have tampered with them.
+#8 1.625         Expected sha256 eb515dfe22458aefc0d997a44038c17f3e7d62d25b262da4a00e40304d252239
+#8 1.625              Got        f006f5defc256efab7c370d86d20a763208a97d2ae91aad7fccfa8402377e427
+#8 ERROR: process "/bin/sh -c pip install --require-hashes -r requirements.txt     --trusted-host host.docker.internal     --index-url http://host.docker.internal:8063/simple/" did not complete successfully: exit code: 1
+
+$ mv good.py packages/textfix-3.1.0.py
+
+
+## step 10: the list
+$ mkdir -p sbom
+
+$ syft greenleaf:1.4.0 -o spdx-json=sbom/greenleaf-1.4.0.json
+
+$ ls -lh sbom
+total 4600
+-rw-r--r--@ 1 helen  staff   2.2M Dec 28 07:04 greenleaf-1.4.0.json
+
+$ jq -r '.packages[].externalRefs[]?.referenceLocator | select(startswith("pkg:"))' sbom/greenleaf-1.4.0.json | cut -d/ -f1 | sort | uniq -c
+  87 pkg:deb
+   1 pkg:generic
+   1 pkg:oci
+  11 pkg:pypi
+
+$ grep -o "pkg:pypi/[a-z0-9]*@[0-9.]*" sbom/greenleaf-1.4.0.json
+pkg:pypi/blinker@1.9.0
+pkg:pypi/click@8.5.1
+pkg:pypi/flask@3.1.2
+pkg:pypi/gunicorn@23.0.0
+pkg:pypi/itsdangerous@2.2.0
+pkg:pypi/jinja2@3.1.6
+pkg:pypi/markupsafe@3.0.4
+pkg:pypi/packaging@26.4
+pkg:pypi/pip@26.2.2
+pkg:pypi/textfix@3.2.0
+pkg:pypi/werkzeug@3.1.9
+
+
+## step 11: the search
+$ for i in greenleaf:1.3.0 labels:2.0 stock:1.1; do syft -q $i -o spdx-json=sbom/${i/:/-}.json; done; ls sbom
+greenleaf-1.3.0.json
+labels-2.0.json
+stock-1.1.json
+greenleaf-1.4.0.json
+[18.5 s]
+$ time grep -l "textfix@3.2.0" sbom/*.json
+sbom/greenleaf-1.4.0.json
+sbom/labels-2.0.json
+
+real	0m0.043s
+user	0m0.035s
+sys	0m0.003s
+
+
+## step 12: the scan of the list
+$ trivy sbom -q --ignore-unfixed sbom/greenleaf-1.4.0.json
+
+Report Summary
+
+┌────────┬────────────┬─────────────────┐
+│ Target │    Type    │ Vulnerabilities │
+├────────┼────────────┼─────────────────┤
+│ Python │ python-pkg │        1        │
+└────────┴────────────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+Python (python-pkg)
+===================
+Total: 1 (UNKNOWN: 0, LOW: 1, MEDIUM: 0, HIGH: 0, CRITICAL: 0)
+
+┌─────────┬────────────────┬──────────┬────────┬───────────────────┬───────────────┬──────────────────────────────────────────────────────────────┐
+│ Library │ Vulnerability  │ Severity │ Status │ Installed Version │ Fixed Version │                            Title                             │
+├─────────┼────────────────┼──────────┼────────┼───────────────────┼───────────────┼──────────────────────────────────────────────────────────────┤
+│ flask   │ CVE-2026-27205 │ LOW      │ fixed  │ 3.1.2             │ 3.1.3         │ flask: Flask: Information disclosure via improper caching of │
+│         │                │          │        │                   │               │ session data                                                 │
+│         │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-27205                   │
+└─────────┴────────────────┴──────────┴────────┴───────────────────┴───────────────┴──────────────────────────────────────────────────────────────┘
+
+$ trivy sbom -q --ignore-unfixed sbom/greenleaf-1.4.0.json | grep -c textfix
+0
+[exit 1] 
+
+## for the page: the scan of the images
+$ trivy image -q --ignore-unfixed greenleaf:1.4.0 | grep Total
+Total: 9 (UNKNOWN: 0, LOW: 2, MEDIUM: 2, HIGH: 5, CRITICAL: 0)
+
+$ trivy image -q --ignore-unfixed --skip-dirs usr/local/lib/python3.13/site-packages/pip greenleaf:1.4.0 | grep Total
+Total: 1 (UNKNOWN: 0, LOW: 1, MEDIUM: 0, HIGH: 0, CRITICAL: 0)
+
+
+## step 14: the good shop
+$ sed -i.bak -e 's/flask==3.1.2/flask==3.1.3/' requirements.in
+
+$ uv pip compile requirements.in --generate-hashes --index-url http://localhost:8063/simple/ -o requirements.txt > compile.log 2>&1; grep Resolved compile.log
+Resolved 10 packages in 107ms
+
+$ docker build -q --no-cache -t greenleaf:1.4.1 .
+sha256:79e30c807153541dcd9c20a186335e5c2fe97d53f4ca3bc6020562563069d4b0
+[4.7 s]
+$ syft -q greenleaf:1.4.1 -o spdx-json=sbom/greenleaf-1.4.1.json
+[13.6 s]
+$ grep -o "textfix@[0-9.]*" sbom/greenleaf-1.4.1.json
+textfix@3.1.0
+
+$ trivy sbom -q --ignore-unfixed sbom/greenleaf-1.4.1.json
+
+Report Summary
+
+┌────────┬────────────┬─────────────────┐
+│ Target │    Type    │ Vulnerabilities │
+├────────┼────────────┼─────────────────┤
+│ Python │ python-pkg │        0        │
+└────────┴────────────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+$ docker build -q --no-cache -f Dockerfile.other --build-arg PARTS="jinja2==3.1.6 textfix==3.1.0" -t labels:2.1 .
+sha256:980291fd127871a86a66f895adb05fb2c6d6b0a3697af4ec43c9a5e1cad38091
+[14.4 s]
+$ docker run --rm labels:2.1 pip list | grep textfix
+textfix    3.1.0
+[6.0 s]
+$ trivy image -q --ignore-unfixed greenleaf:1.4.1 | grep Total
+Total: 8 (UNKNOWN: 0, LOW: 1, MEDIUM: 2, HIGH: 5, CRITICAL: 0)
+[10.1 s]
+$ docker run -d --name registry -p 5001:5001 -e REGISTRY_HTTP_ADDR=:5001 registry:3.1.5
+c2f68bfc51025be9d55947e908979710c018dc34e166a5647c8bca066a2e75a0
+
+$ docker tag greenleaf:1.4.1 registry.localhost:5001/greenleaf:1.4.1
+
+$ docker push registry.localhost:5001/greenleaf:1.4.1 | tail -1
+1.4.1: digest: sha256:7533f2f745dd776cf6f0b393421bfd879d57d908dfeb3bc17a4a544bc500db96 size: 1991
+
+
+## step 15: the digest
+$ IMAGE=$(docker inspect -f '{{index .RepoDigests 0}}' registry.localhost:5001/greenleaf:1.4.1)
+
+$ echo $IMAGE
+registry.localhost:5001/greenleaf@sha256:7533f2f745dd776cf6f0b393421bfd879d57d908dfeb3bc17a4a544bc500db96
+
+
+## steps 16, 17: the keys and the signature
+$ mkdir -p ~/keys
+
+$ cosign generate-key-pair --output-key-prefix ~/keys/cosign
+Private key written to ~/keys/cosign.key
+Public key written to ~/keys/cosign.pub
+
+$ ls ~/keys
+cosign.key
+cosign.pub
+
+$ cosign sign --key ~/keys/cosign.key --signing-config no-log.json $IMAGE
+Pushing signature to: registry.localhost:5001/greenleaf
+Signing artifact...
+
+$ cosign verify --key ~/keys/cosign.pub --rekor-threshold=0 $IMAGE
+WARNING: Skipping tlog verification is an insecure practice that lacks transparency and auditability verification for the signature.
+
+Verification for registry.localhost:5001/greenleaf@sha256:7533f2f745dd776cf6f0b393421bfd879d57d908dfeb3bc17a4a544bc500db96 --
+The following checks were performed on each of these signatures:
+  - The cosign claims were validated
+  - Existence of the claims in the transparency log was verified offline
+  - The signatures were verified against the specified public key
+
+[{"critical":{"identity":{"docker-reference":"registry.localhost:5001/greenleaf@sha256:7533f2f745dd776cf6f0b393421bfd879d57d908dfeb3bc17a4a544bc500db96"},"image":{"docker-manifest-digest":"sha256:7533f2f745dd776cf6f0b393421bfd879d57d908dfeb3bc17a4a544bc500db96"},"type":"https://sigstore.dev/cosign/sign/v1"},"optional":{}}]
+
+
+## step 18: the poisoned image gets a signature too
+$ docker tag greenleaf:1.4.0 registry.localhost:5001/test:1.4.0
+
+$ docker push registry.localhost:5001/test:1.4.0 | tail -1
+1.4.0: digest: sha256:64d1821d418d70bf814e30dd2bb4eb2280a4d1df41037e7070c52d647012ffbb size: 1990
+
+$ BAD=$(docker inspect -f '{{index .RepoDigests 0}}' registry.localhost:5001/test:1.4.0)
+
+$ cosign sign --key ~/keys/cosign.key --signing-config no-log.json $BAD
+Pushing signature to: registry.localhost:5001/test
+Signing artifact...
+
+$ cosign verify --key ~/keys/cosign.pub --rekor-threshold=0 $BAD
+WARNING: Skipping tlog verification is an insecure practice that lacks transparency and auditability verification for the signature.
+
+Verification for registry.localhost:5001/test@sha256:64d1821d418d70bf814e30dd2bb4eb2280a4d1df41037e7070c52d647012ffbb --
+The following checks were performed on each of these signatures:
+  - The cosign claims were validated
+  - Existence of the claims in the transparency log was verified offline
+  - The signatures were verified against the specified public key
+
+[{"critical":{"identity":{"docker-reference":"registry.localhost:5001/test@sha256:64d1821d418d70bf814e30dd2bb4eb2280a4d1df41037e7070c52d647012ffbb"},"image":{"docker-manifest-digest":"sha256:64d1821d418d70bf814e30dd2bb4eb2280a4d1df41037e7070c52d647012ffbb"},"type":"https://sigstore.dev/cosign/sign/v1"},"optional":{}}]
+
+
+## steps 19, 20: the cluster and its check
+$ kind create cluster --name greenleaf --config cluster.yaml -q
+[14.4 s]
+$ docker network connect --alias registry.localhost kind registry
+
+$ helm install kyverno kyverno --repo https://kyverno.github.io/kyverno --version 3.10.0 -n kyverno --create-namespace -f kyverno.yaml --wait | head -4
+NAME: kyverno
+LAST DEPLOYED: Mon Dec 28 07:06:26 2026
+NAMESPACE: kyverno
+STATUS: deployed
+[52.6 s]
+$ kubectl get pods -n kyverno
+NAME                                            READY   STATUS    RESTARTS   AGE
+kyverno-admission-controller-6c964b4c7d-bzd47   1/1     Running   0          24s
+
+$ ./policy.sh ~/keys/cosign.pub > policy.yaml
+
+$ kubectl apply -f policy.yaml
+imagevalidatingpolicy.policies.kyverno.io/only-signed created
+
+$ kubectl get imagevalidatingpolicies
+NAME          AGE   READY
+only-signed   10s   true
+
+
+## step 21: a stranger, and the signed shop
+$ docker tag stock:1.1 registry.localhost:5001/greenleaf:1.4.2
+
+$ docker push -q registry.localhost:5001/greenleaf:1.4.2
+registry.localhost:5001/greenleaf:1.4.2
+[4.4 s]
+$ kubectl run shop --image=registry.localhost:5001/greenleaf:1.4.2
+Error from server: admission webhook "ivpol.validate.kyverno.svc-fail" denied the request: Policy only-signed failed: This image has no signature of Greenleaf.; verification details: image "registry.localhost:5001/greenleaf:1.4.2@sha256:ee3239735ea18ddee20910a1fd2e0f638b98a4281d74887e690670403f008a46", attestor "greenleaf": failed to verify cosign signatures: no signatures found
+[exit 1] 
+$ kubectl run shop --image=registry.localhost:5001/greenleaf:1.4.1
+pod/shop created
+
+$ kubectl wait --for=condition=Ready pod/shop --timeout=60s
+pod/shop condition met
+[6.6 s]
+$ kubectl get pods
+NAME   READY   STATUS    RESTARTS   AGE
+shop   1/1     Running   0          7s
+
+$ kubectl get pod shop -o jsonpath='{.spec.containers[0].image}'
+registry.localhost:5001/greenleaf:1.4.1@sha256:7533f2f745dd776cf6f0b393421bfd879d57d908dfeb3bc17a4a544bc500db96
+
+$ kubectl exec shop -- python -c "from textfix import tidy; print(tidy('simon  stone'))"
+Simon Stone
+
+$ kubectl exec shop -- ls /tmp
+
+
+free: 14G | end

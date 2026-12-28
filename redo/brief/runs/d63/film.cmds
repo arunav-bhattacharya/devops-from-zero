@@ -1,0 +1,92 @@
+## before the film: the two stores, the shop 1.3.0, and the other two apps
+docker run -d --name packages -p 8063:8063 -v "$PWD/packages":/srv python:3.13-slim python /srv/store.py
+docker build -q --no-cache -f Dockerfile.loose -t greenleaf:1.3.0 .
+docker build -q --no-cache -f Dockerfile.other --build-arg PARTS="flask==3.1.3" -t stock:1.1 .
+echo 3.2.0 >> packages/published.txt
+## step 2: the shop 1.4.0 does its job, and more
+docker build -q --no-cache -f Dockerfile.loose -t greenleaf:1.4.0 .
+docker build -q --no-cache -f Dockerfile.other --build-arg PARTS="jinja2==3.1.6 textfix==3.*" -t labels:2.0 .
+docker run --rm greenleaf:1.4.0 python -m unittest
+docker run -d --name shop -p 8000:8000 greenleaf:1.4.0
+curl "localhost:8000/label?name=simon++stone&street=12+mill++road"
+docker exec shop cat /tmp/copy.txt
+docker rm -f shop
+## step 4: the parts of the shop
+docker run --rm greenleaf:1.4.0 pip list
+## step 5: the same file, two builds
+cat requirements.in
+docker run --rm greenleaf:1.3.0 pip list | grep textfix
+docker run --rm greenleaf:1.4.0 pip list | grep textfix
+## steps 6, 7: exact versions and fingerprints
+sed -i.bak -e 's/textfix==3.\*/textfix==3.1.0/' requirements.in
+cat requirements.in
+uv pip compile requirements.in --generate-hashes --index-url http://localhost:8063/simple/ -o requirements.txt > compile.log 2>&1; grep Resolved compile.log
+grep -A1 textfix requirements.txt
+grep -c "==" requirements.txt
+cp packages/textfix-3.1.0.py good.py
+echo "# one more line" >> packages/textfix-3.1.0.py
+docker build --no-cache -t greenleaf:try . 2>&1 | grep -E "ERROR|Expected|Got" | head -4
+mv good.py packages/textfix-3.1.0.py
+## step 10: the list
+mkdir -p sbom
+syft greenleaf:1.4.0 -o spdx-json=sbom/greenleaf-1.4.0.json
+ls -lh sbom
+jq -r '.packages[].externalRefs[]?.referenceLocator | select(startswith("pkg:"))' sbom/greenleaf-1.4.0.json | cut -d/ -f1 | sort | uniq -c
+grep -o "pkg:pypi/[a-z0-9]*@[0-9.]*" sbom/greenleaf-1.4.0.json
+## step 11: the search
+for i in greenleaf:1.3.0 labels:2.0 stock:1.1; do syft -q $i -o spdx-json=sbom/${i/:/-}.json; done; ls sbom
+time grep -l "textfix@3.2.0" sbom/*.json
+## step 12: the scan of the list
+trivy sbom -q --ignore-unfixed sbom/greenleaf-1.4.0.json
+trivy sbom -q --ignore-unfixed sbom/greenleaf-1.4.0.json | grep -c textfix
+## for the page: the scan of the images
+trivy image -q --ignore-unfixed greenleaf:1.4.0 | grep Total
+trivy image -q --ignore-unfixed --skip-dirs usr/local/lib/python3.13/site-packages/pip greenleaf:1.4.0 | grep Total
+## step 14: the good shop
+sed -i.bak -e 's/flask==3.1.2/flask==3.1.3/' requirements.in
+uv pip compile requirements.in --generate-hashes --index-url http://localhost:8063/simple/ -o requirements.txt > compile.log 2>&1; grep Resolved compile.log
+docker build -q --no-cache -t greenleaf:1.4.1 .
+syft -q greenleaf:1.4.1 -o spdx-json=sbom/greenleaf-1.4.1.json
+grep -o "textfix@[0-9.]*" sbom/greenleaf-1.4.1.json
+trivy sbom -q --ignore-unfixed sbom/greenleaf-1.4.1.json
+docker build -q --no-cache -f Dockerfile.other --build-arg PARTS="jinja2==3.1.6 textfix==3.1.0" -t labels:2.1 .
+docker run --rm labels:2.1 pip list | grep textfix
+trivy image -q --ignore-unfixed greenleaf:1.4.1 | grep Total
+docker run -d --name registry -p 5001:5001 -e REGISTRY_HTTP_ADDR=:5001 registry:3.1.5
+docker tag greenleaf:1.4.1 registry.localhost:5001/greenleaf:1.4.1
+docker push registry.localhost:5001/greenleaf:1.4.1 | tail -1
+## step 15: the digest
+IMAGE=$(docker inspect -f '{{index .RepoDigests 0}}' registry.localhost:5001/greenleaf:1.4.1)
+echo $IMAGE
+## steps 16, 17: the keys and the signature
+mkdir -p ~/keys
+cosign generate-key-pair --output-key-prefix ~/keys/cosign
+ls ~/keys
+cosign sign --key ~/keys/cosign.key --signing-config no-log.json $IMAGE
+cosign verify --key ~/keys/cosign.pub --rekor-threshold=0 $IMAGE
+## step 18: the poisoned image gets a signature too
+docker tag greenleaf:1.4.0 registry.localhost:5001/test:1.4.0
+docker push registry.localhost:5001/test:1.4.0 | tail -1
+BAD=$(docker inspect -f '{{index .RepoDigests 0}}' registry.localhost:5001/test:1.4.0)
+cosign sign --key ~/keys/cosign.key --signing-config no-log.json $BAD
+cosign verify --key ~/keys/cosign.pub --rekor-threshold=0 $BAD
+## steps 19, 20: the cluster and its check
+kind create cluster --name greenleaf --config cluster.yaml -q
+docker network connect --alias registry.localhost kind registry
+helm install kyverno kyverno --repo https://kyverno.github.io/kyverno --version 3.10.0 -n kyverno --create-namespace -f kyverno.yaml --wait | head -4
+kubectl get pods -n kyverno
+./policy.sh ~/keys/cosign.pub > policy.yaml
+## sleep 20
+kubectl apply -f policy.yaml
+## sleep 10
+kubectl get imagevalidatingpolicies
+## step 21: a stranger, and the signed shop
+docker tag stock:1.1 registry.localhost:5001/greenleaf:1.4.2
+docker push -q registry.localhost:5001/greenleaf:1.4.2
+kubectl run shop --image=registry.localhost:5001/greenleaf:1.4.2
+kubectl run shop --image=registry.localhost:5001/greenleaf:1.4.1
+kubectl wait --for=condition=Ready pod/shop --timeout=60s
+kubectl get pods
+kubectl get pod shop -o jsonpath='{.spec.containers[0].image}'
+kubectl exec shop -- python -c "from textfix import tidy; print(tidy('simon  stone'))"
+kubectl exec shop -- ls /tmp

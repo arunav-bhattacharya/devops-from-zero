@@ -1,0 +1,76 @@
+2026-12-28 06:49 | free: 8.8G
+
+## before: a signed image with the name 1.4.1
+$ docker run -d --name packages -p 8063:8063 -v "$PWD/packages":/srv python:3.13-slim python /srv/store.py
+b5fcda981bcdbf61bedfa8791b220b8a7bdf50f6f8ed252d94a4c487c91f9754
+
+$ docker run -d --name registry -p 5001:5001 -e REGISTRY_HTTP_ADDR=:5001 registry:3.1.5
+97cc56fc20274565af730aef658180f9eec25eeb368bfc7073149a564773e8d5
+
+$ docker build -q -f Dockerfile.loose -t greenleaf:1.4.1 .
+sha256:a4f355af7be97c5d79c336fc26b25f01c2243d1cf4358a1b9773845825df3bf6
+
+$ docker build -q -f Dockerfile.other --build-arg PARTS="flask==3.1.3" -t stock:1.1 .
+sha256:f280e07fcd81f46451f3357117b8a7017161a03cd72c353870fddeff95fe5303
+
+$ docker tag greenleaf:1.4.1 registry.localhost:5001/greenleaf:1.4.1
+
+$ docker push -q registry.localhost:5001/greenleaf:1.4.1
+registry.localhost:5001/greenleaf:1.4.1
+
+$ IMAGE=$(docker inspect -f '{{index .RepoDigests 0}}' registry.localhost:5001/greenleaf:1.4.1)
+
+$ mkdir -p ~/keys
+
+$ cosign generate-key-pair --output-key-prefix ~/keys/cosign
+Private key written to ~/keys/cosign.key
+Public key written to ~/keys/cosign.pub
+
+
+## what cosign says when you sign a name and not a digest
+$ cosign sign --key ~/keys/cosign.key --signing-config no-log.json registry.localhost:5001/greenleaf:1.4.1
+WARNING: Image reference registry.localhost:5001/greenleaf:1.4.1 uses a tag, not a digest, to identify the image to sign.
+    This can lead you to sign a different image than the intended one. Please use a
+    digest (example.com/ubuntu@sha256:abc123...) rather than tag
+    (example.com/ubuntu:latest) for the input to cosign. The ability to refer to
+    images by tag will be removed in a future release.
+
+Pushing signature to: registry.localhost:5001/greenleaf
+Signing artifact...
+
+$ cosign verify --key ~/keys/cosign.pub --rekor-threshold=0 registry.localhost:5001/greenleaf:1.4.1 2>&1 | grep public
+  - The signatures were verified against the specified public key
+
+
+## somebody moves the name
+$ docker tag stock:1.1 registry.localhost:5001/greenleaf:1.4.1
+
+$ docker push -q registry.localhost:5001/greenleaf:1.4.1
+registry.localhost:5001/greenleaf:1.4.1
+
+
+## the worked example
+$ cosign verify --key ~/keys/cosign.pub --rekor-threshold=0 registry.localhost:5001/greenleaf:1.4.1
+WARNING: Skipping tlog verification is an insecure practice that lacks transparency and auditability verification for the signature.
+Error: no signatures found
+error during command execution: no signatures found
+[exit 10] 
+$ docker pull registry.localhost:5001/greenleaf:1.4.1 | grep Digest
+Digest: sha256:bcf18e1c6d1387ddd65b31d3c6702437fe412282a9b0a10caf8e45028654788b
+
+$ echo $IMAGE
+registry.localhost:5001/greenleaf@sha256:c5a39fefe807f6542cfd18d27077e92851bd00f79a2e7abc270d4e0eaf9fbe7f
+
+$ cosign verify --key ~/keys/cosign.pub --rekor-threshold=0 $IMAGE 2>&1 | grep public
+  - The signatures were verified against the specified public key
+
+$ docker tag greenleaf:1.4.1 registry.localhost:5001/greenleaf:1.4.1
+
+$ docker push -q registry.localhost:5001/greenleaf:1.4.1
+registry.localhost:5001/greenleaf:1.4.1
+
+$ cosign verify --key ~/keys/cosign.pub --rekor-threshold=0 registry.localhost:5001/greenleaf:1.4.1 2>&1 | grep public
+  - The signatures were verified against the specified public key
+
+
+free: 8.8G | end

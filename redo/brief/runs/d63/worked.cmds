@@ -1,0 +1,24 @@
+## before: a signed image with the name 1.4.1
+docker run -d --name packages -p 8063:8063 -v "$PWD/packages":/srv python:3.13-slim python /srv/store.py
+docker run -d --name registry -p 5001:5001 -e REGISTRY_HTTP_ADDR=:5001 registry:3.1.5
+docker build -q -f Dockerfile.loose -t greenleaf:1.4.1 .
+docker build -q -f Dockerfile.other --build-arg PARTS="flask==3.1.3" -t stock:1.1 .
+docker tag greenleaf:1.4.1 registry.localhost:5001/greenleaf:1.4.1
+docker push -q registry.localhost:5001/greenleaf:1.4.1
+IMAGE=$(docker inspect -f '{{index .RepoDigests 0}}' registry.localhost:5001/greenleaf:1.4.1)
+mkdir -p ~/keys
+cosign generate-key-pair --output-key-prefix ~/keys/cosign
+## what cosign says when you sign a name and not a digest
+cosign sign --key ~/keys/cosign.key --signing-config no-log.json registry.localhost:5001/greenleaf:1.4.1
+cosign verify --key ~/keys/cosign.pub --rekor-threshold=0 registry.localhost:5001/greenleaf:1.4.1 2>&1 | grep public
+## somebody moves the name
+docker tag stock:1.1 registry.localhost:5001/greenleaf:1.4.1
+docker push -q registry.localhost:5001/greenleaf:1.4.1
+## the worked example
+cosign verify --key ~/keys/cosign.pub --rekor-threshold=0 registry.localhost:5001/greenleaf:1.4.1
+docker pull registry.localhost:5001/greenleaf:1.4.1 | grep Digest
+echo $IMAGE
+cosign verify --key ~/keys/cosign.pub --rekor-threshold=0 $IMAGE 2>&1 | grep public
+docker tag greenleaf:1.4.1 registry.localhost:5001/greenleaf:1.4.1
+docker push -q registry.localhost:5001/greenleaf:1.4.1
+cosign verify --key ~/keys/cosign.pub --rekor-threshold=0 registry.localhost:5001/greenleaf:1.4.1 2>&1 | grep public
