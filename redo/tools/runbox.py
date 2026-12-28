@@ -21,6 +21,10 @@ def there(c):
     return re.sub(r"docker ps( -a)?(?= |$)(?!.*--filter)", lambda m: m[0] + f" --filter name={P}", c)
 
 
+# a command whose work is to wait (for an image, a Pod, a cluster) gets 15 minutes, each other one 110 seconds: a box that goes on too early makes all later ones fail
+LIMIT = lambda c: 900 if re.search(r"rollout status|kubectl[^|;]* wait |--wait\b|docker (compose )?(pull|build)|docker compose[^|;]* up|kind create|helm (install|upgrade)", c) else 110
+
+
 def back(o):
     for f in ("/host_mnt" + str(D), "/private" + str(D), str(D)): o = o.replace(f, "<this folder>")
     for p, q in PORT.items(): o = o.replace(q, p)
@@ -45,8 +49,8 @@ def run(text):
             continue
         cmd += line + "\n"
         if line.endswith("\\"): continue
-        try: r = subprocess.run([A.shell, "-c", there(cmd)], cwd=D, env={**os.environ, "CURL_HOME": HOME}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True, timeout=110); o, c = r.stdout, r.returncode
-        except subprocess.TimeoutExpired as e: o, c = (e.stdout or b"").decode(errors="replace") + "\n[stopped after 110 s]", 0
+        try: r = subprocess.run([A.shell, "-c", there(cmd)], cwd=D, env={**os.environ, "CURL_HOME": HOME}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True, timeout=LIMIT(cmd)); o, c = r.stdout, r.returncode
+        except subprocess.TimeoutExpired as e: o, c = (e.stdout or b"").decode(errors="replace") + f"\n[stopped after {LIMIT(cmd)} s]", 0
         if re.search(r"docker (run -d|start|restart|compose.* (up|start|restart))", cmd):      # as a person, wait until the app answers: the open ports of this lesson, 40 seconds at most
             t0 = time.time(); time.sleep(1)
             while time.time() - t0 < 40:
