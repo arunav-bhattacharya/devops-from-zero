@@ -1,0 +1,1244 @@
+[
+ {
+  "id": "d34",
+  "title": "One module for test and production",
+  "claim": "Write the shape one time as a module, and give each environment only the few values that differ.",
+  "picture": "cu10-hallway",
+  "person": "Frank, a customer of the online shop Teashop, in the hallway of his home",
+  "picture_note": "Fits as it is. He reads the email on his phone when he comes home.",
+  "app": "Teashop",
+  "problem": "The order confirmation says: thank you, Test Testman, for your order of one test product. Frank ordered tea for forty euros. He thinks that his order is lost, so he calls the shop. Two hundred customers got the same wrong email this morning. The mail program gets the right email address. But it looks up the order number in the test database.",
+  "why_silent": "Production was made as a copy of the test folder, and one line kept its old value. The plan and the apply had no error, because Terraform cannot know that this name is wrong.",
+  "form": "panel",
+  "panel": "A sheet of twelve equal stamps. Each stamp is one setting of production and carries the word prod. One stamp in the middle has another picture and the word test. This stamp is red.",
+  "cure": "The same sheet from one printing plate: all twelve stamps carry the word prod, in green.",
+  "expected": "Your tea order",
+  "wrong": "Test Testman",
+  "promise": "In this video, you write one module, use it for test and production, and test it with no real server.",
+  "comparison": {
+   "picture": "A sewing pattern on paper. You choose a size and cut the cloth. Nobody draws the shirt again for the next size.",
+   "pairs": [
+    [
+     "The module",
+     "The paper pattern"
+    ],
+    [
+     "The inputs of the module",
+     "The size that you choose"
+    ],
+    [
+     "The module call in each environment",
+     "One order for one size"
+    ],
+    [
+     "The real containers",
+     "The finished shirts"
+    ],
+    [
+     "The outputs",
+     "The label with the size in the collar"
+    ]
+   ],
+   "breaks": "A finished shirt stays as it is when the pattern changes. A change in a module reaches each environment that uses it, at its next apply."
+  },
+  "developer": "Peter, engineer at Teashop",
+  "words": [
+   "environment",
+   "module",
+   "root module",
+   "input variable",
+   "output",
+   "validation",
+   "moved block",
+   "terraform test",
+   "mock provider"
+  ],
+  "map": null,
+  "steps": [
+   "The wrong email: production reads the test database, because one copied line is old.",
+   "Peter compares the two folders with diff: sixty equal lines, three lines that must differ, and one that must differ and does not.",
+   "The pattern: one paper pattern, many sizes, and nobody draws the shirt again.",
+   "What is an environment? One full copy of the system for one purpose: test or production.",
+   "What is a module? A folder with Terraform files that another folder can use. Peter moves the mail program into modules/mailer.",
+   "What is an input? The module asks only for what differs: env and port. It makes the name of the database itself: db-${var.env}.",
+   "What is a validation? The module accepts only test and prod for env, so a wrong word stops at the plan.",
+   "What is an output? The module gives back the address and the name of the container.",
+   "What is a root module? envs/test and envs/prod are short: one provider, one module call, and a state of their own.",
+   "terraform init finds the module. Without it, the plan stops with: Module not installed.",
+   "The containers exist already, so terraform plan wants to destroy and build all of them. A moved block tells Terraform the new address. Now the plan for test destroys nothing.",
+   "terraform apply in envs/test, then in envs/prod. In production, the plan replaces only the mail program, because the name of its database changes.",
+   "What is terraform test? It runs the module with chosen inputs and checks the result: with prod, the database must be db-prod.",
+   "What is a mock provider? A stand-in that invents the IDs, so the test needs no Docker and no cloud.",
+   "Peter writes the old mistake into the module on purpose, and the test stops with the wrong and the right name beside each other.",
+   "A module from another team: write the exact version, and read the plan after each new version.",
+   "When is it enough? One small folder with one environment needs no module.",
+   "Dos and don'ts: few inputs, one folder for each environment, no module around one single resource, no copy of a folder.",
+   "The email again, now with the right name, and your turn."
+  ],
+  "thread": "The mail program of Teashop: a copied folder with a fault, then a module for two environments, then a test that catches the old mistake.",
+  "typed": [
+   "terraform init",
+   "terraform plan",
+   "terraform test"
+  ],
+  "chapters": [
+   "A copy with one old line",
+   "A pattern for many sizes",
+   "What a module asks for",
+   "Test and production, two short folders",
+   "From the copy to the module",
+   "Test it with no server",
+   "When you need it",
+   "Dos and don'ts"
+  ],
+  "measure": "Terraform is not on this Mac now: install it first. Copy labs/terraform-practice/modules, change the module site to mailer with the inputs env and port, and run diff, init, plan, apply and state list in both folders. For the test, use the form of labs/hello-devops/infra/modules/hello-stack/tests. Measure the plan with and without moved blocks. The change of the database name replaces the container in production, so the zero is true only for test. Measure the test with the mistake too. Docker is on this Mac. The email itself is an example.",
+  "simpler": "One environment and some twenty lines: one plain folder is enough. For a second copy that lives one day, a workspace is enough if the names use the name of the workspace.",
+  "today": "Compare your test folder and your production folder with diff, and explain each line that differs.",
+  "changed": "The person who writes the module is new (Peter). The panel and the comparison stay. The cause is now exact: the mail program reads the order from the test database, and the shop gives it the right email address.",
+  "risk": "A good company closes the network between test and production, and then this fault gives an error. The film says in one sentence that both databases stand in one network."
+ },
+ {
+  "id": "d35",
+  "title": "Terraform on a real cloud",
+  "claim": "Write the lock into the code, and let the pipeline close what somebody opened by hand.",
+  "picture": "cu9-hall",
+  "person": "Paula, a customer of the online shop Teashop, in the entrance hall of her house",
+  "picture_note": "Fits as it is. She holds a real letter, so the letter is the large screen.",
+  "app": "Teashop",
+  "problem": "Paula opens a letter from Teashop at her letter box. It says: your invoices were open to everybody on the internet for three months. Her name, her address and all that she bought stood there. Somebody opened the storage by hand, to help one customer with a download. Nobody closed it again, and no person and no program saw it.",
+  "why_silent": "The shop itself worked as before. Somebody made the change by hand in the web page of the cloud. It was not in the code, so no review showed it.",
+  "form": "panel",
+  "panel": "A shop window with a blind that is up. Behind the glass lie the invoices in neat rows, and people in the street can read them. The open blind is red. The sign on it says: public.",
+  "cure": "The same window with the blind down and a small lock on it, in green. The sign says: private, written in the code.",
+  "expected": "Only for Paula",
+  "wrong": "Open to everybody",
+  "promise": "In this video, you make a private bucket, share the state, and let a pipeline work with no stored key.",
+  "comparison": {
+   "picture": "A night guard with a list. The list says which doors must be closed. The guard compares each door with the list and closes the open ones.",
+   "pairs": [
+    [
+     "The Terraform files",
+     "The list: which doors must be closed"
+    ],
+    [
+     "terraform plan",
+     "The round of the guard, who compares"
+    ],
+    [
+     "The public bucket",
+     "A door that somebody opened by hand"
+    ],
+    [
+     "terraform apply",
+     "The guard closes this door"
+    ],
+    [
+     "The role with OIDC",
+     "The key that the guard gets for one round only"
+    ]
+   ],
+   "breaks": "A guard walks each night. Terraform compares only when a person or a pipeline starts a plan."
+  },
+  "developer": "Peter, engineer at Teashop",
+  "words": [
+   "bucket",
+   "block public access",
+   "credentials",
+   "remote state",
+   "state lock",
+   "IAM role",
+   "OIDC",
+   "trust policy",
+   "security scan"
+  ],
+  "map": {
+   "fields": [
+    "Ask",
+    "Check",
+    "Build"
+   ],
+   "parts": {
+    "Ask": [
+     "pull request",
+     "GitHub Actions job",
+     "signed pass (OIDC)"
+    ],
+    "Check": [
+     "format and test",
+     "security scan",
+     "plan for the reviewer",
+     "trust policy"
+    ],
+    "Build": [
+     "IAM role",
+     "private bucket for invoices",
+     "bucket for the state"
+    ]
+   }
+  },
+  "steps": [
+   "The letter: the invoices were public, because one switch was changed by hand.",
+   "Peter looks for the change: git log is empty, because the switch was never in the code.",
+   "The night guard: a list, a round through the house, and a key for one round only.",
+   "What is a bucket? A named place for files in the cloud. Peter puts the number of the account into the name, so the name is free.",
+   "What are credentials? The proof of who you are. Peter signs in with aws login, and aws sts get-caller-identity shows his user.",
+   "Peter writes the bucket for the invoices as code, with versions, encryption and the block for public access.",
+   "What does the block do? A new bucket has it already. In the code, each reviewer can see it, and a plan shows when somebody opens it.",
+   "terraform plan, then terraform apply: the private bucket exists. A link without rights gets the answer 403.",
+   "What is remote state? A second bucket keeps the state, so the laptop and the pipeline read the same book. terraform init -migrate-state moves it.",
+   "What is the lock? A small file beside the state. A second run at the same time must stop.",
+   "Now the pipeline. A stored key works for months, also for a thief.",
+   "What is OIDC? GitHub gives each job a signed pass with the name of its repository.",
+   "What is a role, and what is its trust policy? The role has the rights, and the policy says which repository may borrow it for a short time.",
+   "The full picture: ask, check, build.",
+   "Peter opens a pull request: terraform fmt -check, the tests and the scan run first, with no cloud. Then the plan stands on the page for the reviewer.",
+   "After the merge, a second person says yes, and the job runs terraform apply. No key is stored in GitHub.",
+   "Peter opens the switch by hand, as somebody did three months ago. The next terraform plan shows the difference, and the apply closes it.",
+   "The bill and the end: a budget sends only an email. terraform destroy is what stops the costs.",
+   "When is it enough, and the dos and don'ts, each with its reason.",
+   "The letter again: the blind is down, and your turn."
+  ],
+  "thread": "The bucket with the invoices: open by hand, private in the code, built by the pipeline, opened again on purpose, and closed by the next apply.",
+  "typed": [
+   "terraform init -migrate-state",
+   "terraform plan",
+   "aws sts get-caller-identity"
+  ],
+  "chapters": [
+   "A switch that nobody saw",
+   "The private bucket",
+   "The state in the cloud",
+   "A pass that ends",
+   "Plan, review, apply",
+   "When somebody changes it by hand",
+   "When you need it",
+   "Dos and don'ts"
+  ],
+  "measure": "An AWS account and Terraform are necessary. This Mac has the aws command, but no Terraform, trivy or tflint. Run labs/hello-devops/infra/aws with a real account, add a second bucket for example invoices, and record plan, apply, init -migrate-state, the 403 for a file without rights, and the plan after a change by hand. Run .github/workflows/terraform.yml one time in a test repository. With no account, only fmt, validate, the module tests and the scan are possible. Record the form of the sub text in the pass: a new repository can have numbers in it.",
+  "simpler": "One person and one small project: Terraform on the laptop with a short sign-in and a private state bucket is enough. The pipeline comes with the second person.",
+  "today": "Open the settings of one bucket that you have, and check that all four switches of the block for public access are on.",
+  "changed": "New: the reason why the bucket was public. A new bucket is private, so somebody must open it by hand. This also gives the film its proof: the next plan shows the change.",
+  "risk": "The story of d14 also has a door that was opened for a short time. The object is another one, but the two films must not use the same sentence. Without an AWS account, half of the film has no real output."
+ },
+ {
+  "id": "d36",
+  "title": "Ansible: one instruction for all servers",
+  "claim": "Write how each server must be, and Ansible checks all of them and changes only what differs.",
+  "picture": "cu1-cafe",
+  "person": "Laura, a customer of the parcel company Parcelpost, in a café",
+  "picture_note": "Fits as it is. She pays for a parcel label on her phone.",
+  "app": "Parcelpost",
+  "problem": "Two payments work, the third one fails, and this repeats all day. Laura sits in a café and buys a parcel label. Her payment fails, and the second try works, but many people do not try again. Three servers do the same work, and one of them does not have the new certificate of the bank. Somebody copied it by hand, and forgot the last server.",
+  "why_silent": "A second try goes to another server and works. The start page is good on all three servers, so the load balancer and the monitoring see three healthy servers.",
+  "form": "panel",
+  "panel": "Three clipboards on one nail strip: web1, web2, web3. Each one has the same four lines: package, setting, certificate, start. On the third clipboard, the box beside certificate is empty and red.",
+  "cure": "The same three clipboards, all twelve boxes with a green tick.",
+  "expected": "Label paid",
+  "wrong": "Payment failed",
+  "promise": "In this video, you list your servers, ask them one question, and write a playbook that can run two times.",
+  "comparison": {
+   "picture": "A trainer gives three teams one instruction: all shoes are tied. A helper looks at each player and ties only the open shoes.",
+   "pairs": [
+    [
+     "The control node",
+     "The trainer"
+    ],
+    [
+     "The inventory",
+     "The list of the teams"
+    ],
+    [
+     "The task",
+     "One instruction: all shoes are tied"
+    ],
+    [
+     "The module",
+     "The helper who goes to each player and looks"
+    ],
+    [
+     "ok and changed",
+     "Was right already, or was repaired now"
+    ]
+   ],
+   "breaks": "A trainer sees a team all day. Ansible looks only when you start it, and between two runs it sees nothing."
+  },
+  "developer": "Grace, engineer at Parcelpost",
+  "words": [
+   "control node",
+   "inventory",
+   "ad-hoc command",
+   "module",
+   "idempotent",
+   "playbook",
+   "task",
+   "handler",
+   "check mode"
+  ],
+  "map": null,
+  "steps": [
+   "Every third payment fails: one of three servers has no new certificate.",
+   "Grace did it by hand on Monday: three logins, four steps each, and one step was forgotten.",
+   "The trainer: one instruction for three teams, and a look at each player.",
+   "What is Ansible? A program on the laptop of Grace. It reaches the servers through SSH, and the servers need only Python.",
+   "What is an inventory? A file with the names of the servers and their group: web1, web2, web3 in the group web.",
+   "First contact: ansible all -m ansible.builtin.ping. The answer pong means that SSH and Python work.",
+   "What is an ad-hoc command? One question to all: ansible web -a 'ls /etc/parcelpost/bank-ca.crt'. Two servers have the file, and web3 does not.",
+   "What is a module? A small program for one job. It looks first, and it changes only what is wrong.",
+   "A step and a state are not the same. The step says: copy the file. The state says: the file must be there, with this content.",
+   "What is a playbook? A file with tasks for a group of servers. Grace writes payments.yml with the certificate in it.",
+   "What is a handler? A task that runs only after a change: the payment service must read the new certificate, so it reloads.",
+   "What is check mode? ansible-playbook payments.yml --check --diff shows what it wants to change, and changes nothing: only web3.",
+   "The real run: ok on web1 and web2, changed on web3, and the handler runs there.",
+   "The same playbook again: changed is zero on all three. This word is idempotent.",
+   "Grace changes one file on web2 by hand. The next run finds it and puts it back.",
+   "The limit: a task that you delete from the playbook removes nothing from the server.",
+   "Terraform or Ansible? Terraform makes the server, and Ansible sets up what is in it. Containers need less of it.",
+   "Dos and don'ts: write states, use a real module before the shell, look with check mode first, change no server by hand.",
+   "Nine payments, nine receipts, and your turn."
+  ],
+  "thread": "The certificate of the bank, bank-ca.crt: missing on web3 in the opening, found with one command, written into the playbook, copied, and checked again.",
+  "typed": [
+   "ansible all -m ansible.builtin.ping",
+   "ansible-playbook payments.yml --check --diff",
+   "ansible-playbook payments.yml"
+  ],
+  "chapters": [
+   "Three servers, one forgotten step",
+   "Your list of servers",
+   "One question to all",
+   "States, not steps",
+   "The first playbook",
+   "Run it again",
+   "When you need it",
+   "Dos and don'ts"
+  ],
+  "measure": "Copy labs/ansible, add a third web server (web3) to compose.yaml, inventory.ini and setup.sh, and put a small payment page on it that needs the certificate. The lab has only web1, web2 and lb1 now. Install Ansible with uv (uv is on this Mac, Ansible is not). Record ping, the ad-hoc command with the error on web3, check mode, two runs, the change by hand, and nine payments before and after. Docker is necessary.",
+  "simpler": "One server that you can build again in minutes needs no Ansible: a start script or a container image is enough.",
+  "today": "Ask two of your servers one question: does the same file exist on both, with the same date?",
+  "changed": "Panel: three clipboards in place of three wall clocks. The fault is a forgotten step and not a wrong time, so a clock tells the wrong story. The forgotten step is now exact: the certificate of the bank.",
+  "risk": "Every third payment is true only if the load balancer gives the requests in turn. The film shows nine payments in order, so the lab must use nginx with its normal order."
+ },
+ {
+  "id": "d37",
+  "title": "Ansible roles: which value wins?",
+  "claim": "Each setting has one home, because Ansible takes the strongest value and does not tell you about the others.",
+  "picture": "cu11-post",
+  "person": "Ingrid, a customer of the parcel company Parcelpost, at the counter of a post office",
+  "picture_note": "Fits as it is. She has the next parcel under her arm, and the email about the first one did not come.",
+  "app": "Parcelpost",
+  "problem": "The setup tool says that all is well, but since Tuesday no customer gets an email. Ingrid sent a coat back, and the shop pays her eighty euros only with the tracking number. This number comes by email. On Tuesday, Grace wrote the address of the new mail server into the settings. The old address also stands in a second place, and there it wins.",
+  "why_silent": "Ansible does not warn when one variable has two values. The run had zero changes and no error. The app keeps each email in a queue and tries again later.",
+  "form": "panel",
+  "panel": "A door with notes that are stuck over each other. The lower note says mail-new, and only its edge can be seen. The top note says mail-old, and this is the one that everybody reads. The top note is red.",
+  "cure": "The same door with one single note: mail-new, in green. The place of the old note is empty.",
+  "expected": "Email with number",
+  "wrong": "No email",
+  "promise": "In this video, you see which value wins, what a role is, and how a password stays secret in Git.",
+  "comparison": {
+   "picture": "A director and a team leader. The team leader writes a new rule today. An old rule of the director still wins, because the rank counts, and not the date.",
+   "pairs": [
+    [
+     "group_vars",
+     "The rule of the team leader"
+    ],
+    [
+     "The vars of a role",
+     "The rule of the director"
+    ],
+    [
+     "-e in the command",
+     "The owner, who is in the room now"
+    ],
+    [
+     "The defaults of a role",
+     "The printed standard rules, the weakest"
+    ]
+   ],
+   "breaks": "In an office, a person asks when two rules do not agree. Ansible does not ask. It takes the stronger one."
+  },
+  "developer": "Grace, engineer at Parcelpost",
+  "words": [
+   "variable",
+   "group_vars and host_vars",
+   "precedence",
+   "template",
+   "fact",
+   "role",
+   "role defaults and role vars",
+   "Vault",
+   "lint"
+  ],
+  "map": null,
+  "steps": [
+   "No email with the number: the old address of the mail server wins over the new one.",
+   "Grace looks at her change: the new address is in group_vars, the playbook ran, and it says changed zero. This is the first sign.",
+   "The director and the team leader: the rank counts, and not the date.",
+   "What is a template? A file with fields. Ansible fills mail.env.j2 for each server and writes it there.",
+   "What is a fact? Something that Ansible asks the server itself, for example its name. The template can use it too.",
+   "Where can a variable live? For all servers, for a group, for one server, in a role, in the command.",
+   "What is precedence? The order of strength. A server beats its group, and the command with -e beats all.",
+   "A trap: ansible web -m ansible.builtin.debug -a var=mail_host shows the new address. This command does not read the role.",
+   "Grace searches for the name: grep -rn mail_host shows two places, and the second one is roles/mailer/vars/main.yml.",
+   "What is a role? A folder for one job: its tasks, its templates, its handlers and its values.",
+   "Defaults and vars: the defaults of a role are the weakest place, and the vars of a role beat group_vars and host_vars.",
+   "Grace deletes the line in vars and writes a normal value into defaults. Now the value in group_vars wins.",
+   "ansible-playbook site.yml --check --diff shows the old line and the new line for each server. Then the real run, and the service starts again.",
+   "What is Vault? It locks one value with a password: ansible-vault encrypt_string. The locked text can go into Git.",
+   "The run needs the password of the Vault. The task for the settings file has diff false, so the secret does not come onto the screen.",
+   "What is a lint? ansible-lint reads the files in the pipeline before a server sees them.",
+   "When is it enough? One playbook with three values needs no role.",
+   "Dos and don'ts: one home for each value, settings in defaults, search the name before you change it, no open password in Git.",
+   "The email comes, the shop pays eighty euros, and your turn."
+  ],
+  "thread": "The variable mail_host: changed in one place, beaten by a second one, found with grep, moved to its right home, and written to all servers.",
+  "typed": [
+   "grep -rn mail_host .",
+   "ansible-playbook site.yml --check --diff",
+   "ansible-vault encrypt_string --name vault_mail_password"
+  ],
+  "chapters": [
+   "Changed, and nothing changed",
+   "One file for many servers",
+   "Which value wins",
+   "A role keeps a job together",
+   "The repair",
+   "A password in Git",
+   "When you need it",
+   "Dos and don'ts"
+  ],
+  "measure": "Copy labs/ansible and add mail_host to group_vars/all.yml and to roles/hello_devops/vars/main.yml (in the film the role is mailer). Record the run with changed=0, the debug command that shows the new value, grep, the run with --diff, and encrypt_string. Ansible comes with uv, and Docker is necessary. Check if the version hides values from Vault on the screen. A container that takes emails (for example a small test mail server) shows the end result.",
+  "simpler": "One playbook for one kind of server: a vars block in the playbook is enough.",
+  "today": "Search one important variable name in your Ansible folder, and count the places where it gets a value.",
+  "changed": "The comparison stays, but it belongs to the template only. The claim (which value wins) has the door with the notes. The cause is exact now: the vars of a role beat group_vars (Ansible documentation, level 15 against levels 4 to 7).",
+  "risk": "The film has three topics: precedence, roles and Vault. Vault gets two steps only. If it is too much, Vault is the part that goes to the page."
+ },
+ {
+  "id": "d39",
+  "title": "Your first Pod",
+  "claim": "A Pod file is a plan for one copy, and its state, events and log tell you why it stops.",
+  "picture": "cu4-bus",
+  "person": "Felix, a customer of the online bookshop Bookshop, at a bus stop in the rain",
+  "picture_note": "The bus is late. He wants to read his e-book from Bookshop while he waits.",
+  "app": "Bookshop",
+  "problem": "The bus is late, so Felix opens the e-book that he bought yesterday. The page does not load, and he tries again and again. The new reader app of Bookshop starts, runs for five seconds, stops, and starts again. Each pause is longer than the last one, up to five minutes. The file that starts the app has a typing error in one setting. The app does not find this setting, so it stops.",
+  "why_silent": "Kubernetes accepted the file and answered: created. In its first five seconds the app has the state Running, and Sam looked exactly then.",
+  "form": "panel",
+  "panel": "A revolving door that never stands still. The app goes in at one side and comes out at the other. Beside the door, a row of pauses grows: 10, 20, 40, 80 seconds. The app that comes out is red, and it has a tag with the wrong setting: LIBRARY_HOTS.",
+  "cure": "The same door stands still, and the app stays in the room behind it, in green. The row of pauses is empty.",
+  "expected": "Chapter one",
+  "wrong": "Page does not load",
+  "promise": "In this video, you write a Pod as a file, read its state and its log, and repair it.",
+  "comparison": {
+   "picture": "A tent on a camping site. The people in it share one place number and one lamp. They arrive together and leave together.",
+   "pairs": [
+    [
+     "The Pod",
+     "The tent"
+    ],
+    [
+     "The containers in it",
+     "The people in the tent"
+    ],
+    [
+     "The one network address",
+     "The number of the place on the site"
+    ],
+    [
+     "The shared volume",
+     "The one lamp that all use"
+    ],
+    [
+     "The node",
+     "The field where the tent stands"
+    ]
+   ],
+   "breaks": "People can move into another tent. A container cannot leave its Pod, and a Pod never moves to another node: a new one is made."
+  },
+  "developer": "Sam, engineer at Bookshop",
+  "words": [
+   "manifest",
+   "kind and metadata",
+   "spec and status",
+   "label",
+   "namespace",
+   "phase",
+   "CrashLoopBackOff",
+   "events",
+   "init container",
+   "sidecar"
+  ],
+  "map": null,
+  "steps": [
+   "The e-book does not load: the app starts, stops and starts again, with longer pauses.",
+   "Sam sees it in the terminal: kubectl get pods says CrashLoopBackOff, with six restarts.",
+   "The tent: the people in it share one address and one lamp, and they arrive and leave together.",
+   "What is a manifest? A file with four parts: apiVersion, kind, metadata, spec. Sam lets kubectl write the first version: kubectl run reader --dry-run=client -o yaml.",
+   "What are spec and status? You write what you want. Kubernetes writes what is there.",
+   "What is a label? A small sign on the Pod, app: reader, so that others can find it later. A namespace is a folder for names.",
+   "A wrong field name is refused at once: unknown field. A wrong name of a setting is not refused, because Kubernetes cannot know the settings of your app.",
+   "kubectl apply sends the file, and the answer is created. kubectl get pods -w shows Running, then Error, then CrashLoopBackOff.",
+   "What is CrashLoopBackOff? No new fault, only the pause before the next start: ten seconds, twenty, forty, up to five minutes.",
+   "What are events? kubectl describe pod reader shows at its end what the kubelet did and when.",
+   "kubectl logs reader --previous reads the last run that stopped: no library at the address of LIBRARY_HOST.",
+   "The cause: the file says LIBRARY_HOTS. Two letters changed places, so the app has no address for the library.",
+   "Sam corrects the file and sends it again, and Kubernetes says no: these fields of a Pod cannot change. kubectl replace --force makes a new Pod.",
+   "kubectl port-forward pod/reader 8000:8000 opens a way from the laptop. The page of chapter one loads.",
+   "Two containers in one Pod: an init container must finish first, and a sidecar stays beside the app.",
+   "A Pod alone has no controller. Sam deletes it, and nothing makes it again.",
+   "When do you write a Pod by hand? To learn and to test. For a real app, a Deployment makes the Pods.",
+   "Dos and don'ts: read describe before you change something, use a fixed version of the image, check the context before you delete.",
+   "Felix reads chapter one, and your turn."
+  ],
+  "thread": "The Pod reader: written by kubectl, broken by one wrong setting, read with describe and logs, repaired, and opened in the browser.",
+  "typed": [
+   "kubectl apply -f reader.yaml",
+   "kubectl logs reader --previous",
+   "kubectl replace --force -f reader.yaml"
+  ],
+  "chapters": [
+   "Start, stop, start again",
+   "The file of a Pod",
+   "The life of a Pod",
+   "Read the state and the log",
+   "The repair",
+   "Helpers in a Pod",
+   "When you need it",
+   "Dos and don'ts"
+  ],
+  "measure": "A kind cluster as in the runs of d38 (redo/brief/runs/d38b). Make a small image reader that waits five seconds for LIBRARY_HOST and then stops with exit code 1. Record get pods -w for about ten minutes with the times of the restarts, describe, logs --previous, the refused change, replace --force, and port-forward. Use labs/hello-devops/k8s/examples/pod-sidecar.yaml for the two helpers. The documentation says: 10, 20, 40 seconds, at most 300, and a new count after ten good minutes. A cluster can have another maximum.",
+  "simpler": "To try one container on a laptop, docker run is enough.",
+  "today": "Run kubectl get pods -A in a cluster that you may read, and look at the column RESTARTS.",
+  "changed": "The bus ticket is an e-book of Bookshop now, so the app of the last film stays. The cause is new and silent: a wrong name of a setting, which Kubernetes accepts.",
+  "risk": "No good team runs a customer app as one bare Pod. So the film says that the reader app is new and small. Sam started it as a Pod for a first test with some customers."
+ },
+ {
+  "id": "d40",
+  "title": "New versions with a Deployment",
+  "claim": "A Deployment waits until a new copy is ready, but only you can tell it what ready means.",
+  "picture": "cu10-hotel",
+  "person": "Robert, a customer of the online bookshop Bookshop, in a hotel room in the morning",
+  "picture_note": "Fits as it is. He buys a travel guide as an e-book before his train leaves.",
+  "app": "Bookshop",
+  "problem": "At nine, Bookshop gets a new version, and the report says: success. At ten past nine, Robert wants to buy a travel guide in his hotel room. The page loads, but he cannot pay, and his train leaves at ten. No customer can pay now, because all copies of the shop are new, and all have the same fault. Kubernetes changed them one after the other, and it never asked if a new copy can work.",
+  "why_silent": "The program starts and shows its pages, so each copy counts as ready. Only the way to the basket is wrong, and this name is wrong only in the file for production.",
+  "form": "panel",
+  "panel": "A chain of three lamps. They are changed one after the other. Each new lamp sits in its socket, but it stays dark. The three dark lamps are red.",
+  "cure": "The same chain: one new lamp is dark and hangs beside the chain, and the three old lamps are on, in green. The change waits.",
+  "expected": "Travel guide paid",
+  "wrong": "Payment not possible",
+  "promise": "In this video, you roll out a version, let Kubernetes wait for each copy, and go back with one command.",
+  "comparison": {
+   "picture": "A bridge gets a new surface, lane by lane. One lane is closed, repaired and tested. Only then the next lane is closed.",
+   "pairs": [
+    [
+     "The copies of the app",
+     "The lanes of the bridge"
+    ],
+    [
+     "The Deployment",
+     "The building manager with the plan"
+    ],
+    [
+     "The readiness check",
+     "The test drive before a lane opens"
+    ],
+    [
+     "maxUnavailable",
+     "How many lanes may be closed at one time"
+    ],
+    [
+     "Go back to the old version",
+     "Open the old lane again"
+    ]
+   ],
+   "breaks": "On a bridge, an old lane is repaired. In Kubernetes, an old copy is not changed: a new copy comes, and the old one goes."
+  },
+  "developer": "Sam, engineer at Bookshop",
+  "words": [
+   "Deployment",
+   "ReplicaSet",
+   "Pod template",
+   "rollout",
+   "maxSurge and maxUnavailable",
+   "ready",
+   "readiness check",
+   "revision",
+   "rollback"
+  ],
+  "map": null,
+  "steps": [
+   "Ten past nine: all copies are new, and nobody can pay.",
+   "Sam reads his terminal: kubectl rollout status says successfully rolled out. This only means that the containers started.",
+   "The bridge: one lane is closed, repaired, tested and opened, and then comes the next one.",
+   "What is a Deployment? The plan for an app: which image, which settings, how many copies.",
+   "What is a ReplicaSet? The Deployment makes one for each version, and it keeps the number of copies.",
+   "What is the Pod template? The form for each copy. A change in it starts a new version. A new number of copies does not.",
+   "What is a rollout? The new ReplicaSet grows, and the old one shrinks, one copy after the other.",
+   "maxSurge one and maxUnavailable zero: one copy more is allowed, and none may be missing.",
+   "What does ready mean? With no check, a copy is ready when its container has started. This is the hole of this morning.",
+   "What is a readiness check? The kubelet asks the app at /readyz: can you reach the basket? Three lines in the file.",
+   "Sam first goes back: kubectl rollout undo. The old template comes back, with the right name of the basket, and customers can pay.",
+   "Then he sends the same bad version again, now with the check. The first new copy stays at 0/1, and the three old copies continue.",
+   "kubectl rollout status --timeout=60s ends with an error, so a pipeline can stop here. Kubernetes does not go back by itself.",
+   "kubectl rollout history: each version has a number, and the version after an undo gets a new number.",
+   "Sam corrects the name in the file and sends it: all three copies are ready, and one payment works.",
+   "Two versions run at the same time for some seconds, so the new one must understand the data of the old one.",
+   "When is the other way right? Recreate stops all old copies first: for an app that cannot run two times.",
+   "Dos and don'ts: a check before the first rollout, a new name for each version, the status in the pipeline, each change in the file.",
+   "Robert pays and gets his guide, and your turn."
+  ],
+  "thread": "The version bookshop:1.2 with a wrong name for the basket: it goes through, comes back with undo, stops at the check, and goes out after the repair.",
+  "typed": [
+   "kubectl rollout status deployment/bookshop",
+   "kubectl rollout undo deployment/bookshop",
+   "kubectl apply -f bookshop.yaml"
+  ],
+  "chapters": [
+   "Success, and nobody can pay",
+   "The Deployment and its copies",
+   "One copy after the other",
+   "What ready means",
+   "Go back",
+   "The bad version again",
+   "When you need it",
+   "Dos and don'ts"
+  ],
+  "measure": "kind and labs/hello-devops: build the image as bookshop:1.1 and bookshop:1.2, with Redis for the basket. Write REDIS_HOST with a wrong name into env of the Deployment, not into a ConfigMap, because only then an undo brings the old name back. Record the rollout with no check (complete, but the page gives error 500), the undo with its time, the same version with the check at /readyz (0/1, three old copies), the error after the timeout, and the history. Count requests during all runs. The app answers /readyz with 503 when Redis does not answer (read in app.py, not run now).",
+  "simpler": "One copy and a short break in the night are fine: docker compose with a new image is enough.",
+  "today": "Open the file of one Deployment and look for readinessProbe. If it is not there, write down what the app needs before it can work.",
+  "changed": "The hotel guest buys a travel guide in Bookshop, he does not check out of the hotel, so the app of this part stays. The panel cure is exact: the change waits, and the old lamps stay on.",
+  "risk": "A readiness check finds only what it asks. If /readyz does not look at the basket, the bad version goes through again. The film says this. The full lesson about checks comes later, so only the readiness check is here."
+ },
+ {
+  "id": "d41",
+  "title": "A fixed name with a Service",
+  "claim": "Pods come and go with new addresses, so other apps call the Service, which keeps its name.",
+  "picture": "cu3-market",
+  "person": "Sarah, a customer of the online bookshop Bookshop, in a supermarket",
+  "picture_note": "She holds a basket and her phone. A cookbook stands on the shelf in front of her, and the voice says it.",
+  "app": "Bookshop",
+  "problem": "In the supermarket, Sarah sees a cookbook for thirty euros. She scans it with the Bookshop app, because it often costs less there. The app shows the book, but no price, so she buys it here. The price service of Bookshop runs, and all its copies are healthy. In the night it got a new address, and the shop still calls the old one.",
+  "why_silent": "The address in the settings was right for three weeks. In the night, a node got an update, and Kubernetes made a new Pod. This is normal, so no alarm rang.",
+  "form": "panel",
+  "panel": "An old telephone switchboard. The cable of the shop is in the socket 10.244.1.3, and this socket is dead. The price service sits at another socket. The plug in the dead socket is red.",
+  "cure": "The same switchboard with one wide socket and the name prices above it. The cable is in it, and behind it lines go to all copies, in green.",
+  "expected": "Bookshop: 22 euros",
+  "wrong": "No price",
+  "promise": "In this video, you put a Service in front of your Pods, call it by name, and choose its callers.",
+  "comparison": {
+   "picture": "A taxi company has one number. The drivers change each shift, but the number in your phone stays the same.",
+   "pairs": [
+    [
+     "The Service",
+     "The one number of the company"
+    ],
+    [
+     "The Pods",
+     "The drivers, who change each shift"
+    ],
+    [
+     "The label",
+     "The sign of the company on the car"
+    ],
+    [
+     "The EndpointSlice",
+     "The list of the drivers who are free now"
+    ],
+    [
+     "The name in the DNS",
+     "The entry in your phone: taxi"
+    ]
+   ],
+   "breaks": "At a taxi company, a person answers and chooses a driver. A Service has no person and no program in the middle: rules on each node send the connection to a Pod."
+  },
+  "developer": "Sam, engineer at Bookshop",
+  "words": [
+   "Pod address",
+   "Service",
+   "selector",
+   "ClusterIP",
+   "EndpointSlice",
+   "kube-proxy",
+   "cluster DNS",
+   "port and targetPort",
+   "NetworkPolicy"
+  ],
+  "map": {
+   "fields": [
+    "Name",
+    "Choose",
+    "Answer"
+   ],
+   "parts": {
+    "Name": [
+     "shop",
+     "cluster DNS (CoreDNS)",
+     "Service prices"
+    ],
+    "Choose": [
+     "selector",
+     "EndpointSlice",
+     "rules of kube-proxy"
+    ],
+    "Answer": [
+     "Pod prices 1",
+     "Pod prices 2",
+     "NetworkPolicy"
+    ]
+   }
+  },
+  "steps": [
+   "No price in the app: the shop calls an address that is gone.",
+   "Sam compares: kubectl get pods -o wide shows a new address, and the settings of the shop have the old one, 10.244.1.3.",
+   "The taxi company: you call one number, and it does not matter who drives tonight.",
+   "What is a Pod address? Each Pod gets its own, and each new Pod gets a new one. After some time, another app can even get the old one.",
+   "What is a Service? A fixed name and a fixed address for a group of Pods.",
+   "What is a selector? The Service has no list of names. It looks for a label: app: prices.",
+   "What is an EndpointSlice? The list of the addresses that fit and are ready. Sam deletes a Pod, and the list changes in seconds.",
+   "What does kube-proxy do? On each node it writes rules, so a connection to the Service goes to one Pod of the list.",
+   "What is the cluster DNS? It makes an address from the name prices. From another namespace, the name is prices.shop.",
+   "port and targetPort: customers of the Service call port 80, and the app listens on port 8000.",
+   "The full picture in three parts: name, choose, answer.",
+   "Sam writes prices-service.yaml and sends it. In the settings of the shop he writes prices in place of the number.",
+   "The proof: he deletes both Pods, new addresses come, and the shop shows 22 euros again.",
+   "One wrong letter in the selector: the Service exists, but its list is empty. kubectl get endpointslices shows it.",
+   "Who may call? With no rule, each Pod in the cluster can. What is a NetworkPolicy? A list of the callers for a group of Pods.",
+   "Sam allows only the shop. A test Pod gets no answer, and the shop gets its price.",
+   "Which type? ClusterIP for calls in the cluster, NodePort for a test, LoadBalancer for the internet.",
+   "Dos and don'ts: names and not addresses, look at the list first, one label for one app, close the door to important services.",
+   "Sarah sees 22 euros, and your turn."
+  ],
+  "thread": "The price service prices: called by an old address, then behind a Service, called by its name, deleted for a test, and closed for strangers.",
+  "typed": [
+   "kubectl get endpointslices",
+   "kubectl apply -f prices-service.yaml",
+   "kubectl delete pod -l app=prices"
+  ],
+  "chapters": [
+   "An address that is gone",
+   "One name for many Pods",
+   "The way of a request",
+   "The repair",
+   "When the list is empty",
+   "Who may call",
+   "When you need it",
+   "Dos and don'ts"
+  ],
+  "measure": "kind with two apps from labs/hello-devops: shop and prices (the greeting can carry the price). Record get pods -o wide before and after a delete, the call to the old address, k8s/service.yaml in the changed form, the EndpointSlice before, during and after the delete, the lookup of the name from a Pod, the wrong selector, and the two files netpol-deny-all.yaml and netpol-allow.yaml. kindnet of kind v0.33 must enforce the policy: check it. The addresses in the film must be the measured ones.",
+  "simpler": "Two containers on one computer: the network of docker compose gives them names too.",
+  "today": "Search your settings for an address that begins with 10. and ask if a name can stand there.",
+  "changed": "The scanner is the app of Bookshop, and the thing in the hand is a cookbook, so the same app goes on. All else stays.",
+  "risk": "Not each supermarket sells cookbooks, and the picture has no book in it. The large phone must show the book at the first word."
+ },
+ {
+  "id": "d42",
+  "title": "Settings: ConfigMap and Secret",
+  "claim": "An app reads its settings when it starts, so a running copy does not see a changed setting.",
+  "picture": "cu6-table",
+  "person": "Adam, a customer of the online bookshop Bookshop, at his kitchen table",
+  "picture_note": "Fits as it is. He orders a book on his phone.",
+  "app": "Bookshop",
+  "problem": "First the delivery costs four euros. Adam loads the page again, and now it costs six. He does not trust the shop, so he closes the page without his book. Two days ago, Sam changed the price from four to six in one place. Two copies of the shop still have the old price, and one younger copy has the new one.",
+  "why_silent": "Kubernetes stored the new price and answered: configured. No copy started again, so for a day all customers saw four euros. Then one copy was replaced, and since then the shop has two prices.",
+  "form": "panel",
+  "panel": "A split-flap board as in an old station. It shows the delivery price. The left half of the flap still shows 4, the right half shows 6, and the flap is stuck in the middle. The stuck flap is red.",
+  "cure": "The same board with one clear number: 6.00, in green, and the small line: all copies started again.",
+  "expected": "Delivery: 6 euros",
+  "wrong": "4 euros, then 6",
+  "promise": "In this video, you give an app its settings, see when a change arrives, and learn what a Secret hides.",
+  "comparison": {
+   "picture": "A restaurant has a printed menu and a chalk board. The menu keeps the price of the morning, and the board shows the new price at noon.",
+   "pairs": [
+    [
+     "The setting in the environment of the app",
+     "The menu that is printed in the morning"
+    ],
+    [
+     "The setting as a file",
+     "The chalk board on the wall"
+    ],
+    [
+     "The ConfigMap",
+     "The book of prices in the office"
+    ],
+    [
+     "The new start of a copy",
+     "A new menu from the printer"
+    ]
+   ],
+   "breaks": "A guest can read the chalk board at any time. An app sees a changed file only when it opens the file again, and many apps read it one time."
+  },
+  "developer": "Sam, engineer at Bookshop",
+  "words": [
+   "environment variable",
+   "ConfigMap",
+   "envFrom",
+   "mounted file",
+   "rollout restart",
+   "Secret",
+   "base64",
+   "encryption at rest"
+  ],
+  "map": null,
+  "steps": [
+   "Four euros, then six: two copies are old, and one is young.",
+   "Sam asks each copy: kubectl exec printenv DELIVERY_PRICE gives 4, 4 and 6. The ages of the Pods explain it.",
+   "The menu and the chalk board: one is printed in the morning, and the other can change at noon.",
+   "Why outside the image? The same image runs in test and in production, and only the settings differ.",
+   "What is a ConfigMap? A small list of names and values in the cluster: DELIVERY_PRICE: 4.",
+   "What is an environment variable? A value that a program gets at its start. envFrom gives the full list to the container.",
+   "Sam changes 4 to 6 and applies the file. The answer is configured, and the shop still says 4.",
+   "One copy goes and a new one comes: it reads 6. Now two prices are there, as with Adam.",
+   "The repair: kubectl rollout restart makes new copies one after the other, and all say 6.",
+   "The other way, a mounted file: the kubelet changes the file after some time, with no new start. The app must open it again.",
+   "A version in the name of the ConfigMap: a new name changes the template, so a rollout starts by itself. An undo brings the old price back.",
+   "A name that does not exist: the Pod waits with CreateContainerConfigError, and describe names the missing ConfigMap.",
+   "What is a Secret? The same list for passwords. The shop needs one for its payment service.",
+   "What is base64? Only another way to write text. One command, base64 --decode, shows the password.",
+   "What protects it? Rules for who may read it, encryption in etcd, and no open Secret in Git.",
+   "When which one? A variable for a fixed value, a file for a long setting, a Secret for a password.",
+   "Dos and don'ts: change the file and then restart, one version for each change, no password in a ConfigMap, no Secret in Git.",
+   "Adam sees one price, and your turn."
+  ],
+  "thread": "The delivery price: 4 in the ConfigMap, changed to 6, seen by one copy only, and then the same in all copies after the restart.",
+  "typed": [
+   "kubectl apply -f shop-config.yaml",
+   "kubectl rollout restart deployment/bookshop",
+   "base64 --decode"
+  ],
+  "chapters": [
+   "One shop, two prices",
+   "Settings outside the image",
+   "When a change arrives",
+   "The repair",
+   "A file in place of a variable",
+   "What a Secret hides",
+   "When you need it",
+   "Dos and don'ts"
+  ],
+  "measure": "kind and labs/hello-devops (configmap.yaml, deployment.yaml, examples/config-demo.yaml). Use GREETING as the price, or add DELIVERY_PRICE to a copy of the app. Record printenv in three Pods, the change, the delete of one Pod, twenty requests with both prices, the restart, the seconds until a mounted file changes, the wrong name of a ConfigMap, and the decode of a Secret. The documentation confirms: a variable needs a new start, a file is updated later, a subPath file never. Check also that a container that starts again in the same Pod reads the new value.",
+  "simpler": "One app on one computer: an .env file that is not in Git is enough.",
+  "today": "Choose one setting of your app and find out what must happen before a running copy sees a change.",
+  "changed": "The mechanism of the two prices is exact now: two Pods are older than the change, and one is younger.",
+  "risk": "A phone can keep one connection, and then a reload goes to the same copy. The film says that the next request goes to another copy. The measured run uses a new connection for each request."
+ },
+ {
+  "id": "d43",
+  "title": "Health, limits and more copies",
+  "claim": "Tell Kubernetes how much one copy needs, how to see that it works, and when more copies must come.",
+  "picture": "cu8-room",
+  "person": "David, a customer of the online bookshop Bookshop, in his room at night",
+  "picture_note": "Fits as it is. The sale of signed books begins at ten in the evening.",
+  "app": "Bookshop",
+  "problem": "Five hundred signed copies of a famous novel go on sale in Bookshop, at ten in the evening. David is ready, and at ten his page is white. The shop has three copies, and each one may use only a small part of the memory. The first copy needs more than its limit, so Linux kills it at once. Now its customers go to the other two copies, and they die one after the other.",
+  "why_silent": "On a normal evening, one copy uses less than half of its limit. Nobody tested the shop with a crowd. The limit is only a number in a file until the day when it is reached.",
+  "form": "panel",
+  "panel": "A lift with its cable and a plate: at most 256 Mi. The cabin is full of people, and the needle over the door is behind the last mark. The needle and the plate are red.",
+  "cure": "Six lifts beside each other, each one half full. The needle is in the middle, in green.",
+  "expected": "Book in the basket",
+  "wrong": "White page",
+  "promise": "In this video, you add health checks, set requests and limits, and let the number of copies grow.",
+  "comparison": {
+   "picture": "Three checkouts in a supermarket. One closes, and its queue goes to the two others. So a new one must open in time.",
+   "pairs": [
+    [
+     "A copy of the app",
+     "An open checkout"
+    ],
+    [
+     "The readiness check",
+     "The sign: this checkout is open"
+    ],
+    [
+     "The liveness check",
+     "The manager looks if the person still works"
+    ],
+    [
+     "The memory limit",
+     "The most that one checkout can hold on its belt"
+    ],
+    [
+     "The autoscaler",
+     "Open one more checkout when the queue grows"
+    ]
+   ],
+   "breaks": "A person at a full checkout works slowly, but continues. A container over its memory limit is killed at once, with all requests in it."
+  },
+  "developer": "Sam, engineer at Bookshop",
+  "words": [
+   "memory limit",
+   "OOMKilled",
+   "request",
+   "CPU limit",
+   "readiness check",
+   "liveness check",
+   "startup check",
+   "autoscaler (HPA)",
+   "disruption budget"
+  ],
+  "map": null,
+  "steps": [
+   "Ten in the evening: three copies die one after the other, and the page is white.",
+   "Sam reads the proof: kubectl describe pod says OOMKilled and exit code 137, and the log has no error.",
+   "The checkouts: more people come, so more checkouts must open before the first one breaks down.",
+   "What is a memory limit? The most that a container may use. Over it, Linux kills the container.",
+   "What is a request? The part that the scheduler keeps free for a copy. It chooses the node with this number.",
+   "Memory and processor are not the same: too much memory means killed, too much processor time means slow.",
+   "The avalanche in one picture: three copies share the crowd, then two, then one, then none.",
+   "What is a readiness check? Can you take customers now? If not, the Service sends nobody, and the copy lives on.",
+   "What is a liveness check? Are you stuck? After three failures, the kubelet starts the container again.",
+   "The same avalanche from a wrong check: under load the answer comes too late, the check fails, and a healthy copy is killed.",
+   "What is a startup check? It gives a slow app time, and the other two checks wait.",
+   "Sam measures first: kubectl top pods in a test with a crowd shows the real memory. Then he sets the request and the limit.",
+   "What is an autoscaler? It compares the measured processor use with the request, and it changes the number of copies: three to ten.",
+   "Sam starts the crowd again, and kubectl get hpa -w shows three, then six copies. All stay under their limit.",
+   "The limit of the autoscaler: it needs a minute or more. For a sale at a known time, Sam sets more copies one hour before.",
+   "What is a disruption budget? When a node is emptied for an update, two copies must stay.",
+   "When is it enough? A small app needs a request, a memory limit and a readiness check. The autoscaler comes later.",
+   "Dos and don'ts: measure before you set a limit, no database in the liveness check, set a request always, test the crowd before the sale.",
+   "Ten in the evening again: six copies, and David has his book. Your turn."
+  ],
+  "thread": "The sale at ten: the crowd kills three copies, comes back as a load test, gives the real numbers, and is carried by six copies.",
+  "typed": [
+   "kubectl top pods",
+   "kubectl get hpa -w",
+   "kubectl describe pod"
+  ],
+  "chapters": [
+   "Three copies fall",
+   "Memory and processor",
+   "Two questions to a copy",
+   "The avalanche",
+   "Measure, then set the limit",
+   "More copies",
+   "When you need it",
+   "Dos and don'ts"
+  ],
+  "measure": "kind, labs/hello-devops with hpa.yaml, and metrics-server with the setting for kind (a download is necessary). The app of the lab does not need more memory with more requests. So write a small copy of it that holds some megabytes for each open request, for example the picture of the book, and a load program. Measure: memory in quiet time and with the crowd, the times of the kills, OOMKilled and 137, the same crowd with a tight liveness check, then with the autoscaler, and the seconds until six copies are ready. All numbers of the panel come from this run.",
+  "simpler": "An app for ten people in the office: two copies, one readiness check and a memory limit are enough.",
+  "today": "Look at the memory of one app in its busiest hour, and compare it with its limit.",
+  "changed": "The concert tickets are signed books now, so the app of this part stays. The opening has one cause, the memory limit. The liveness check makes the same avalanche in a step of its own.",
+  "risk": "The avalanche is not measured now. It needs a changed app, and the chain must be seen in a real run before the film says it. The lesson has nine new words, so the disruption budget can go to the page. The autoscaler looks at the processor and not at the memory, so the run must show that both grow with the crowd."
+ },
+ {
+  "id": "d44",
+  "title": "One door for all apps",
+  "claim": "One Gateway takes all visitors and sends each one to the right app, so only one door needs a certificate.",
+  "picture": "cu7-kitchen",
+  "person": "Nora, a customer of the online bookshop Bookshop, at her kitchen table with opened letters",
+  "picture_note": "Fits as it is. The letter on the table is a payment reminder, and the voice says it.",
+  "app": "Bookshop",
+  "problem": "By Friday, Nora must pay an invoice of forty euros: so says the letter from Bookshop. She wants to see this invoice, so she opens the invoice page on her phone. Her phone warns her about this one page, but all other pages of Bookshop open. Bookshop has fourteen apps with fourteen public doors. Each door has its own bill and its own certificate. Thirteen certificates were renewed, and one was forgotten.",
+  "why_silent": "Each certificate has its own last day, and the other thirteen doors work. The list of the team has only thirteen lines, because the invoice app came later.",
+  "form": "panel",
+  "panel": "A long house with fourteen equal front doors in two rows. Each door has a small lock and a small bill. One door has a red lock with a date that is over.",
+  "cure": "The same house with one wide door in the middle, one green lock, and a hall with fourteen signs behind it.",
+  "expected": "Invoice: 40 euros",
+  "wrong": "One door forgotten",
+  "promise": "In this video, you build one door for all apps, test a new version with few users, and keep files safe.",
+  "comparison": {
+   "picture": "A museum has many rooms and one entrance. One guard stands there, and signs show the way to each room.",
+   "pairs": [
+    [
+     "The Gateway",
+     "The one entrance"
+    ],
+    [
+     "The certificate",
+     "The identity card of the guard at the entrance"
+    ],
+    [
+     "The HTTPRoute of an app",
+     "The sign: paintings to the left"
+    ],
+    [
+     "The weights in a route",
+     "One group of ten goes to the new room"
+    ],
+    [
+     "The persistent volume",
+     "The store in the cellar, which stays when a room is changed"
+    ]
+   ],
+   "breaks": "When the one entrance of a museum is closed, all rooms are closed. It is the same with a Gateway, so it needs more than one copy."
+  },
+  "developer": "Sam, engineer at Bookshop",
+  "words": [
+   "load balancer",
+   "Gateway API",
+   "controller",
+   "Gateway",
+   "HTTPRoute",
+   "TLS at the Gateway",
+   "weight",
+   "volume",
+   "PersistentVolumeClaim",
+   "StorageClass"
+  ],
+  "map": {
+   "fields": [
+    "Enter",
+    "Route",
+    "Keep"
+   ],
+   "parts": {
+    "Enter": [
+     "public address",
+     "Gateway",
+     "certificate"
+    ],
+    "Route": [
+     "HTTPRoute shop",
+     "HTTPRoute invoices",
+     "Service and Pods"
+    ],
+    "Keep": [
+     "PersistentVolumeClaim",
+     "StorageClass",
+     "volume on the disk"
+    ]
+   }
+  },
+  "steps": [
+   "A letter and a warning: one door of fourteen has an old certificate.",
+   "Sam counts: kubectl get services shows fourteen load balancers. Each one costs money each hour.",
+   "The museum: one entrance, one guard, and a sign for each room.",
+   "What is the Gateway API? A set of new kinds in the cluster for the traffic from outside. The older kind, Ingress, stays, but it gets no new functions.",
+   "What is a controller here? The kinds alone move no traffic. Sam installs Envoy Gateway with one helm command, and it starts the proxy.",
+   "What is a Gateway? The door: its port, its name and its certificate.",
+   "What is an HTTPRoute? The sign of one app: the name invoices.bookshop.example goes to the Service invoices.",
+   "Each team writes its own route, and the platform team keeps the one door.",
+   "TLS at the Gateway: one certificate for all names, in one Secret, with one last day.",
+   "The test: curl with the name of the shop and with the name of the invoices comes through the same door to two apps.",
+   "A route that does not work: kubectl describe httproute shows if the Gateway accepted it and if the Service exists.",
+   "What is a weight? The new version of the invoice app gets ten of one hundred requests. Sam counts the answers.",
+   "The invoices are files. Sam deletes the Pod, and the new Pod has an empty folder.",
+   "What is a volume, and what is a claim? The app asks for one gigabyte, and the claim keeps it beyond the life of the Pod.",
+   "What is a StorageClass? It makes the disk for the claim. kubectl get pvc shows Bound, and after a delete of the Pod the invoice is still there.",
+   "The full picture in three parts: enter, route, keep.",
+   "When is it enough? One app needs one Service with a load balancer. For a database, a service of the cloud is often better.",
+   "Dos and don'ts: one door with two copies, a program that renews the certificate, read who deletes the disk, no files in the container.",
+   "Nora sees her invoice through the one door, and your turn."
+  ],
+  "thread": "The invoice app: one door too many, then a route behind the Gateway, a new version with a small share, and a claim that keeps its files.",
+  "typed": [
+   "kubectl apply -f gateway.yaml",
+   "kubectl describe httproute invoices",
+   "kubectl get pvc"
+  ],
+  "chapters": [
+   "Fourteen doors",
+   "The one door",
+   "A route for each app",
+   "A small share for a new version",
+   "Files that stay",
+   "The full picture",
+   "When you need it",
+   "Dos and don'ts"
+  ],
+  "measure": "kind and labs/hello-devops/k8s/gateway (Gateway, routes, gateway-https.yaml, canary.yaml) with two apps, and k8s/storage/pvc-demo.yaml for the invoices. Helm is not on this Mac, and Envoy Gateway needs a download. kind has no load balancer, so the way in is kubectl port-forward: the film says it. Record curl with two host names, a certificate from openssl, one hundred requests with weights 90 and 10, a route with a wrong Service, and the file before and after the delete of the Pod. The fourteen doors are an example, and the price of a load balancer must come from the page of a cloud.",
+  "simpler": "One app with one name: a Service of the type LoadBalancer is enough.",
+  "today": "Write a list of all public addresses of your apps, with the last day of each certificate.",
+  "changed": "The app with the forgotten certificate is the invoice app. This joins the two halves of the lesson, the door and the storage, in one example.",
+  "risk": "The lesson has two topics. If the film is too long, the storage (three steps) is a film of its own. The old certificate also stands in the story of d11: there it is the topic. Here it is only the sign of too many doors."
+ },
+ {
+  "id": "d45",
+  "title": "Helm and Kustomize",
+  "claim": "Give Helm your full values file at each upgrade, because one new value alone brings the chart defaults back.",
+  "picture": "cu2-garden",
+  "person": "Carl, a customer of the online bookshop Bookshop, on a bench in his garden",
+  "picture_note": "Fits as it is. He orders a book about roses on his phone.",
+  "app": "Bookshop",
+  "problem": "An hour ago, Sam gave Bookshop a new version with one short Helm command. He gave only the new version number, and not the file with his settings. Helm answered: deployed. Now Carl orders a book about roses in his garden, and the button turns for a minute. He gives up, and so do many others. Since the command, the shop runs with one copy instead of six.",
+  "why_silent": "Helm forgets the old values when a new one comes with the command. It takes the defaults of the chart, gives no warning, and the one copy that is left is healthy.",
+  "form": "panel",
+  "panel": "A mixing desk with four sliders: copies, memory, text, version. Small marks show the factory position of each slider. Three sliders jump back to their marks, and only version is up. The slider for the copies stands at 1, in red.",
+  "cure": "The same desk with a card beside it, values-prod.yaml. All four sliders stand at the lines of the card, and copies is at 6, in green.",
+  "expected": "Order in one second",
+  "wrong": "Order takes a minute",
+  "promise": "In this video, you make a chart, upgrade it safely, go back, and write two environments with Kustomize.",
+  "comparison": {
+   "picture": "You order a kitchen from a catalogue, with a form for your options. An empty line on the form means: the standard version.",
+   "pairs": [
+    [
+     "The chart",
+     "The kitchen in the catalogue"
+    ],
+    [
+     "The defaults of the chart",
+     "The standard version of the kitchen"
+    ],
+    [
+     "The values file",
+     "Your order form with your options"
+    ],
+    [
+     "The release",
+     "The kitchen in your home"
+    ],
+    [
+     "The revision",
+     "The dated copy of each order"
+    ]
+   ],
+   "breaks": "A shop for kitchens calls you when a line on the form is empty. Helm does not call. It takes the standard version."
+  },
+  "developer": "Sam, engineer at Bookshop",
+  "words": [
+   "chart",
+   "template",
+   "values",
+   "release",
+   "helm template",
+   "revision",
+   "rollback",
+   "base",
+   "overlay",
+   "patch"
+  ],
+  "map": null,
+  "steps": [
+   "One minute for an order: one copy does the work of six.",
+   "Sam looks: kubectl get deployment shows 1/1. helm get values shows only one line: the new version.",
+   "The kitchen from the catalogue: an empty line on the form means the standard version.",
+   "What is a chart? A folder with the Kubernetes files of an app, packed with one name and one version.",
+   "What is a template? A file with fields: replicas: {{ .Values.replicaCount }}. Helm fills the fields.",
+   "What are values? The defaults stand in the chart: one copy. values-prod.yaml of the shop says six.",
+   "helm template prints the finished files and changes nothing. Sam reads them before he installs.",
+   "What is a release? One installation of a chart: helm install bookshop with the values file. Six copies start.",
+   "The mistake, step by step: helm upgrade bookshop ./chart --set image.tag=1.3. Six copies become one.",
+   "The rule: with no new value, Helm keeps the old ones. With one new value, it takes the chart defaults and this value.",
+   "What is a revision? Each install and each upgrade gets a number. helm history shows two lines.",
+   "helm rollback bookshop 1 brings six copies back, and the history gets a new line.",
+   "The right upgrade: the version stands in values-prod.yaml, and the file goes with each command: helm upgrade bookshop ./chart -f values-prod.yaml.",
+   "The two switches: --reuse-values also keeps the old defaults of the chart, and --reset-then-reuse-values takes the new defaults and your old values.",
+   "What is Kustomize? No fields. A base with normal files, and an overlay with only the differences.",
+   "kubectl kustomize overlays/prod prints the result: four copies for production, one for the test, from the same base.",
+   "When which one? Helm for an app that many people install. Kustomize for your own app in two or three environments. Plain files for one.",
+   "Dos and don'ts: one values file for each environment in Git, a look at the result first, no --set in production, a fixed chart version.",
+   "Six copies, an order in one second, and your turn."
+  ],
+  "thread": "The number of copies: six in the values file, one after the short command, six again after the rollback, and six after the right upgrade.",
+  "typed": [
+   "helm upgrade bookshop ./chart --set image.tag=1.3",
+   "helm rollback bookshop 1",
+   "helm upgrade bookshop ./chart -f values-prod.yaml",
+   "kubectl kustomize overlays/prod"
+  ],
+  "chapters": [
+   "Six copies become one",
+   "A chart and its values",
+   "The short command",
+   "Go back",
+   "The right upgrade",
+   "Kustomize: only the differences",
+   "When you need it",
+   "Dos and don'ts"
+  ],
+  "measure": "Helm 4 is not on this Mac: install it first. Use kind and a copy of labs/hello-devops/chart/hello-devops with replicaCount 1 as its default (the lab has 2) and a values-prod.yaml with 6. Record install, the short upgrade, helm get values, kubectl get deployment, history, rollback, the right upgrade, and both switches. Measure the answer time of an order with one and with six copies under the same load. kubectl kustomize ran now on this Mac: overlays/dev gives 1 copy of the app with version 1.1.0, overlays/prod gives 4 copies with 1.0.0.",
+  "simpler": "One app in one environment: plain files and kubectl apply are enough.",
+  "today": "Run helm get values for one release and compare it with the file in Git.",
+  "changed": "The sliders fall back to the factory marks, not to zero, because this is what Helm does. The rule is checked in the source of Helm 4 (pkg/action/upgrade.go): a command with a new value and no switch does not use the values of the last release. A command with no value uses them.",
+  "risk": "The full minute for an order must come from a load test, or the film says that it is an example. A chart with a needed value and no default stops with an error, and then this fault is not silent."
+ },
+ {
+  "id": "d46",
+  "title": "Find the fault in Kubernetes",
+  "claim": "Ask the same questions in the same order, and change one thing only when you know the cause.",
+  "picture": "daniel-phone",
+  "person": "Daniel, engineer at Bookshop, on call, at the counter of a café",
+  "picture_note": "The picture shows the moment of the alarm. For the two hours after it, the screen of his laptop stands there, and the voice says that he goes back to the office.",
+  "app": "Bookshop",
+  "problem": "Daniel buys bread when the alarm comes: nobody can pay in Bookshop. He runs back to his laptop and restarts the payment app, then the database, then a full server. After two hours, nothing works better, and the shop has lost four hundred orders. The cause stood in one line that he never read. The payment app looks for a list of settings that somebody renamed on Tuesday.",
+  "why_silent": "The running copies had their settings since their start, so the new name hurt nobody for four days. On Saturday the servers got an update, all copies started again, and they did not find the old name.",
+  "form": "panel",
+  "panel": "A ladder with five steps, from the bottom to the top: state, events, log, way, change. Daniel starts at the fifth step, and the four steps below it are empty. The fifth step is red.",
+  "cure": "The same ladder with green ticks on the four lower steps. On the fifth step stands one single change, in green.",
+  "expected": "Cause in two minutes",
+  "wrong": "Two hours, no cause",
+  "promise": "In this video, you learn one fixed order of commands, and you repair four broken apps with it.",
+  "comparison": {
+   "picture": "A doctor in the emergency room asks the same questions in the same order. Only then the patient gets one medicine.",
+   "pairs": [
+    [
+     "kubectl get: the state",
+     "Does the patient breathe?"
+    ],
+    [
+     "kubectl describe: the events",
+     "What happened, and when?"
+    ],
+    [
+     "kubectl logs: the words of the app",
+     "Where does it hurt?"
+    ],
+    [
+     "The way to the app: Service and list",
+     "The pulse in the arm and in the foot"
+    ],
+    [
+     "One change, then look again",
+     "One medicine, then a new check"
+    ]
+   ],
+   "breaks": "A doctor cannot replace the patient. Kubernetes replaces a Pod in seconds, and the old Pod takes its log and its last state with it."
+  },
+  "developer": "Daniel. Sam sits beside him and has made four broken apps in a test cluster.",
+  "words": [
+   "state of a Pod",
+   "events",
+   "last state and exit code",
+   "the log before the last start",
+   "ImagePullBackOff",
+   "CreateContainerConfigError",
+   "empty list of a Service",
+   "debug container",
+   "Forbidden (RBAC)"
+  ],
+  "map": null,
+  "steps": [
+   "The alarm in the café: two hours of restarts, and the cause is one line.",
+   "What a restart takes away: the log of the old container, its last state and the time of the fault.",
+   "The emergency room: the same questions in the same order, also when the room is full.",
+   "The order: state, events, log, way, change. Sam starts four broken apps in a test cluster: catalog, checkout, search, reports.",
+   "Question one, the state: kubectl get pods -n debug-lab. Four apps, and four different words in the column STATUS.",
+   "What is ImagePullBackOff? The node cannot get the image of catalog.",
+   "Question two, the events: kubectl describe pod. The image 1.0.1 does not exist. Daniel writes 1.0.0 and applies the file.",
+   "What is CreateContainerConfigError? The container of checkout never started, so its log is empty.",
+   "The events name the cause: configmap checkout-config not found. This was the line of Saturday. Daniel corrects the name.",
+   "Question three, the log: reports starts again and again. kubectl logs --previous shows a normal start and then nothing.",
+   "What are the last state and the exit code? OOMKilled and 137: the limit of 40 Mi is too small. Daniel measures and sets 256 Mi.",
+   "Question four, the way: search is Running and ready, but nobody can reach it.",
+   "kubectl get endpointslices shows an empty list: the Service looks for search-api, and the Pods have the label search.",
+   "What is a debug container? A helper with tools beside an app that has none: kubectl debug.",
+   "Question five, the change: one change, one apply, one look. All four apps run.",
+   "What is Forbidden? A closed door and not a broken app. kubectl auth can-i says what Daniel may do.",
+   "If many Pods fail at the same time, begin with kubectl get nodes: the server can be the cause.",
+   "When may you go back first? After a new version, when customers wait: roll back, and save the events and the log before it.",
+   "Dos and don'ts: read before you restart, one change at a time, write the time down, do not delete the proof.",
+   "Saturday again: two commands, one line, one name. Your turn with a fifth app, profile."
+  ],
+  "thread": "The line configmap checkout-config not found: two hours in the opening, then the second broken app, found with the second command.",
+  "typed": [
+   "kubectl get pods -n debug-lab",
+   "kubectl describe pod",
+   "kubectl get endpointslices -n debug-lab"
+  ],
+  "chapters": [
+   "Two hours with no plan",
+   "The order of the questions",
+   "State and events",
+   "The log and the last state",
+   "The way to the app",
+   "A closed door",
+   "When to go back first",
+   "Dos and don'ts"
+  ],
+  "measure": "kind and labs/hello-devops/k8s-broken: apply the folder, wait two minutes, and record each command for catalog, checkout, search and reports, then each repair. The files and SOLUTIONS.md agree with the story (read now, not run: no cluster runs on this Mac at the moment). For the opening, rename a ConfigMap under running Pods and then drain the nodes, to prove that the fault waits. Record the memory of reports before 256 Mi stands in the film.",
+  "simpler": "One container on one server: docker ps, docker logs and docker inspect are the same questions.",
+  "today": "Write the five questions on a card, and use them for the next red state that you see.",
+  "changed": "Daniel starts at the fifth step of the ladder, the change, and not at the fourth. The opening has an exact and silent cause, a renamed ConfigMap, and it is the same fault as in the lab app checkout. The lab has five broken apps: four are in the film, and the fifth one (profile) is the task for the viewer.",
+  "risk": "The picture shows a phone and a café, but the work of two hours happens at a laptop. The change of place needs clear words. The four hundred orders are an example."
+ }
+]

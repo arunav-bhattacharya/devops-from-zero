@@ -1,0 +1,1242 @@
+[
+ {
+  "id": "d47",
+  "title": "GitOps with Argo CD",
+  "claim": "Git holds what must run, and Argo CD keeps the cluster equal to Git, so each repair goes into Git.",
+  "picture": "cu5-waiting",
+  "person": "Miriam, a patient, in the waiting room of a medical practice",
+  "picture_note": "Miriam is already at the practice, so she books her next visit on the phone. It is Monday morning.",
+  "app": "Clinic Booking",
+  "problem": "Miriam wants to book her next visit, and the booking page of the clinic shows only an error. On Friday the page had the same fault, and an engineer repaired it by hand, in the running system. The page worked all weekend, but nobody wrote the repair into the files. On Monday a colleague deploys a new version from these files, so the old value comes back. The repair is lost, and nobody deleted it on purpose.",
+  "why_silent": "After the repair the page worked, so nobody looked at the files. The deploy on Monday reported success, because it did what the files say.",
+  "form": "panel",
+  "panel": "A music roll in a player piano. The paper roll is the files, the keys are the running system. A hand holds one other key down. The roll turns on, and the key jumps back to the old note. This key is red.",
+  "cure": "The same roll has a new hole at this place, in green. The piano plays the right note without the hand.",
+  "expected": "Visit booked",
+  "wrong": "Page error",
+  "promise": "In this video, you let Argo CD follow Git, change something by hand, and go back safely.",
+  "comparison": {
+   "picture": "A railway has one timetable in the head office. At each station, a manager compares the signs with it and corrects each wrong sign.",
+   "pairs": [
+    [
+     "The files in Git",
+     "The one timetable in the head office"
+    ],
+    [
+     "The cluster",
+     "The clocks and signs at the station"
+    ],
+    [
+     "Argo CD",
+     "The station manager, who compares the signs with the timetable"
+    ],
+    [
+     "A change by hand",
+     "A sign that somebody moved at the station"
+    ],
+    [
+     "git revert",
+     "The head office puts the old timetable back"
+    ]
+   ],
+   "breaks": "A station manager can think and keep a good change. Argo CD does not judge: it also follows a wrong plan."
+  },
+  "developer": "Grace",
+  "words": [
+   "the files (manifests)",
+   "drift",
+   "GitOps",
+   "Argo CD",
+   "Application",
+   "Synced and Healthy",
+   "sync",
+   "self-heal",
+   "prune",
+   "git revert"
+  ],
+  "map": {
+   "fields": [
+    "write",
+    "compare",
+    "run"
+   ],
+   "parts": {
+    "write": [
+     "engineer",
+     "pull request",
+     "Git repository"
+    ],
+    "compare": [
+     "Application",
+     "repo server",
+     "application controller",
+     "Argo CD page"
+    ],
+    "run": [
+     "Kubernetes API server",
+     "Deployment",
+     "ConfigMap",
+     "Pods"
+    ]
+   }
+  },
+  "steps": [
+   "The opening: a repair by hand is lost with the next deploy.",
+   "Grace reads the case. git diff shows no change, but the cluster had another calendar address until Monday.",
+   "Why kubectl apply does this: each value in the file goes over the value in the cluster.",
+   "The comparison: one timetable, many stations, and a manager who compares.",
+   "What is drift? The files say one thing, and the cluster runs another thing.",
+   "What is GitOps? Git holds what must run, and a program in the cluster gets it from there.",
+   "What is Argo CD? One part reads Git, one part compares and applies, and one part shows the page.",
+   "Grace makes a test cluster with kind and installs Argo CD: kubectl create namespace argocd, then kubectl apply --server-side.",
+   "What is an Application? A short file: this repository, this folder, this cluster. She applies application.yaml.",
+   "The first sync. kubectl -n argocd get applications shows Synced and Healthy. Two words, two questions.",
+   "She changes the calendar address by hand with kubectl patch, and self-heal is off. The state is OutOfSync, and the change stays.",
+   "What is self-heal? Grace turns it on. Argo CD puts the value from Git back some seconds later.",
+   "So the repair goes into Git: configmap.yaml, git commit, git push. Then argocd app sync, and a restart of the Pods.",
+   "What is prune? A file that goes out of Git also goes out of the cluster, but only when prune is on.",
+   "A bad release: the image name has a typing fault. The state is Synced, but not Healthy.",
+   "Grace goes back: git revert HEAD, git push, argocd app sync. The state is Healthy again.",
+   "The full picture: write, compare, run.",
+   "When is it too much? One person, one cluster and few changes: kubectl apply from Git is enough.",
+   "Dos and don'ts: one owner for each value, and in an emergency write the repair into Git the same day.",
+   "Miriam books her visit. Your turn: compare your files with your cluster."
+  ],
+  "thread": "The calendar address in configmap.yaml: wrong in the files, repaired by hand, taken back, then changed in Git and kept.",
+  "typed": [
+   "kubectl apply -n argocd -f application.yaml",
+   "kubectl -n clinic patch configmap clinic-config --type merge -p '{\"data\":{\"CALENDAR_URL\":\"http://calendar-new\"}}'",
+   "git revert HEAD"
+  ],
+  "chapters": [
+   "A repair that did not stay",
+   "Git is the plan",
+   "The parts of Argo CD",
+   "Install it and connect a repository",
+   "A change by hand",
+   "Go back with Git",
+   "When you need it"
+  ],
+  "measure": "Work in a copy of labs/hello-devops, with the names of the clinic (clinic, clinic-config, CALENDAR_URL). Run kind create cluster, the install of Argo CD, and argocd/application.yaml. Use selfHeal false first, and then true. Measure the time from kubectl patch to the old value. Run kubectl apply after a patch one time without Argo CD. Kind, kubectl and Docker are on this Mac. The argocd command is not (brew install argocd). The cluster must read a Git repository. Use a public GitHub repository or a small Git server in the cluster.",
+  "simpler": "One person and one small cluster: keep the files in Git and use kubectl diff and kubectl apply. This gives a history, but nobody compares all day.",
+  "today": "Run kubectl diff -f on the folder of one app of yours. Each line that you see is drift.",
+  "changed": "The plan is the same. The opening now says that the case is before Argo CD, and that a normal deploy takes the repair away. Self-heal comes later in the film, and it is faster: it takes the repair away in seconds.",
+  "risk": "The film must say clearly that Argo CD does not save a repair by hand. With self-heal it goes away even sooner. The repair must change a value that is in the file. A value that is only in the cluster can stay after kubectl apply."
+ },
+ {
+  "id": "d48",
+  "title": "From test to production with GitOps",
+  "claim": "Build the image one time, and move exactly this image to production with a pull request.",
+  "picture": "cu12-books",
+  "person": "Henry, a customer, in a shop for old books",
+  "picture_note": "Henry stands in a book shop and orders a book online that this shop does not have.",
+  "app": "Bookshop",
+  "problem": "Henry orders a book with his voucher, and the app takes the full price. Your team tested this version for three days, and the voucher worked each time. But after the test, somebody put one more change in and built the image again, with the same name. So production gets version one point four point two, but not the one from the test. Two different programs have one name, and no tool complains.",
+  "why_silent": "Test and production both show version 1.4.2. A registry normally lets you write a tag again, and Kubernetes does not compare the content of a tag.",
+  "form": "panel",
+  "panel": "A customs gate with a parcel on a scale. The paper and the parcel have the same name, 1.4.2. The seal number on the parcel is another one than the seal number on the paper. The seal on the parcel is red.",
+  "cure": "The paper now has the seal number too. Paper and parcel show the same number in green, and the gate is open.",
+  "expected": "Voucher counted",
+  "wrong": "Full price paid",
+  "promise": "In this video, you use GitOps for test and production, and move one image with a pull request.",
+  "comparison": {
+   "picture": "A theatre builds one set. It stands on the rehearsal stage first, and then the same set moves to the main stage. Nobody builds it again.",
+   "pairs": [
+    [
+     "The test environment",
+     "The rehearsal stage"
+    ],
+    [
+     "Production",
+     "The main stage"
+    ],
+    [
+     "The image",
+     "The set, which is built one time"
+    ],
+    [
+     "The digest",
+     "The number that is burned into the set"
+    ],
+    [
+     "The pull request",
+     "The director, who signs that the set moves"
+    ]
+   ],
+   "breaks": "A theatre has one set, and it moves from stage to stage. An image is copied, so test and production can run it at the same time."
+  },
+  "developer": "Grace",
+  "words": [
+   "environment",
+   "overlay",
+   "image tag",
+   "digest",
+   "ApplicationSet",
+   "promotion",
+   "pull request for production",
+   "smoke test"
+  ],
+  "map": {
+   "fields": [
+    "build",
+    "choose",
+    "run"
+   ],
+   "parts": {
+    "build": [
+     "code",
+     "pipeline",
+     "image",
+     "registry"
+    ],
+    "choose": [
+     "base",
+     "overlay test",
+     "overlay production",
+     "pull request"
+    ],
+    "run": [
+     "ApplicationSet",
+     "Argo CD",
+     "test",
+     "production"
+    ]
+   }
+  },
+  "steps": [
+   "The opening: one name, two different images.",
+   "Grace compares: both environments show the tag 1.4.2, but the two image IDs of the Pods are different.",
+   "The comparison: one set, first on the rehearsal stage, then on the main stage.",
+   "What is an environment? One running copy of the app with one purpose: test or production.",
+   "What is an overlay? A small file with the differences: number of copies, memory, image. All other lines are shared.",
+   "kubectl kustomize overlays/prod shows the full plan of production, and it changes nothing.",
+   "What is an ApplicationSet? One pattern and a list. Argo CD makes one Application for each name in the list.",
+   "She applies it: kubectl apply -n argocd -f applicationset.yaml. Two Applications appear.",
+   "Why a tag is weak: a tag is a label, and somebody can put it on another image.",
+   "What is a digest? A number that comes from the content. Other content always gives another number.",
+   "Grace reads it for the new build 1.4.3: docker buildx imagetools inspect.",
+   "She writes this digest into the overlay of test with yq, and Git shows a change of one line.",
+   "A small check runs after each sync in test: does the shop answer, and does the voucher count?",
+   "What is promotion? The same digest goes into the overlay of production. Nobody builds again.",
+   "She does it with a pull request: git switch -c, git commit, git push, gh pr create.",
+   "A colleague reads one line and says yes. Argo CD starts the new copies one after the other.",
+   "The proof: the image ID in test and in production is the same number.",
+   "The full picture: build, choose, run.",
+   "When is it too much, and the dos and don'ts: never latest, never build again for production.",
+   "Henry gets his voucher. Your turn: compare the image IDs of two environments."
+  ],
+  "thread": "The image of the bookshop, built one time as 1.4.3. Its digest goes to test, into a pull request, and to production.",
+  "typed": [
+   "docker buildx imagetools inspect localhost:5001/bookshop:1.4.3",
+   "yq -i '(.images[] | select(.name == \"bookshop\")).digest = strenv(DIGEST)' overlays/prod/kustomization.yaml",
+   "gh pr create --fill"
+  ],
+  "chapters": [
+   "One name, two images",
+   "Test and production from one plan",
+   "A tag is only a label",
+   "The digest",
+   "Move it with a pull request",
+   "The proof",
+   "When you need it"
+  ],
+  "measure": "Work in a copy of labs/hello-devops. Push two builds with one tag into a local registry (image registry:3). Read both digests with docker buildx imagetools inspect. Run kubectl kustomize for both overlays and argocd/applicationset.yaml on kind. Then read the image IDs of the Pods. A dry run here showed that the field digest in overlays/prod works with kubectl kustomize. The tools yq and argocd are not on this Mac (brew install). The pull request needs a GitHub repository.",
+  "simpler": "With one environment you need no overlay. Also then, write the digest or a tag that nobody writes again.",
+  "today": "Read the image ID of one Pod in test and in production: kubectl get pod with -o jsonpath and imageID. Compare the two numbers.",
+  "changed": "The plan is the same. I added the cause of the second build: one more change after the test, with the same tag. I also added the damage: a voucher that is not counted. The film uses a digest. The old lesson used tags in its example and named the digest only as the stronger way.",
+  "risk": "Some registries can lock a tag, and then this story does not happen. The film must say it in one sentence. A node that already has the image can keep the old one. By default, Kubernetes does not pull a fixed tag again."
+ },
+ {
+  "id": "d49",
+  "title": "SLOs, error budgets and alarms",
+  "claim": "Write down what is good enough, and wake a person only when the customers lose it too fast.",
+  "picture": "cu12-night",
+  "person": "Frida, engineer on call, at her kitchen table at night",
+  "picture_note": "Fits as it is: it is night, she sits in her kitchen, and she has only the phone.",
+  "app": "Bookshop",
+  "problem": "Two hundred alarms in one week: a busy processor, a restart, a disk that is half full. Frida is on call for the bookshop, and none of these alarms needed her help. So on Thursday night she puts the phone on silent. At ten past two the payments fail, and the right alarm comes, as number two hundred and one. Nobody hears it, and until seven in the morning no customer can pay.",
+  "why_silent": "The alarm did come. It looked the same as two hundred alarms that needed no person, so it had no meaning any more.",
+  "form": "panel",
+  "panel": "A wall with two hundred small bells in exact rows. All of them move. One bell in the middle is red, and it rings in the same way as the others.",
+  "cure": "The wall has only three bells now. One is large and green, and it has a name: customers cannot pay.",
+  "expected": "Frida wakes up",
+  "wrong": "Alarm on silent",
+  "promise": "In this video, you write a target, calculate an error budget, and keep the few alarms that count.",
+  "comparison": {
+   "picture": "A house has a doorbell and a fire alarm. The bell means: a letter is there. The alarm means: get up now.",
+   "pairs": [
+    [
+     "An alarm that wakes a person",
+     "The fire alarm: get up now"
+    ],
+    [
+     "A ticket",
+     "The doorbell with a letter: today is early enough"
+    ],
+    [
+     "A line on a dashboard",
+     "The meter in the cellar: you look when you want"
+    ],
+    [
+     "Too many alarms",
+     "A fire alarm that rings for each piece of toast"
+    ]
+   ],
+   "breaks": "A fire alarm knows only yes or no. An error budget also knows how fast the trouble grows."
+  },
+  "developer": "Leo",
+  "words": [
+   "on call",
+   "SLI: the measured share of good requests",
+   "SLO: the target",
+   "error budget",
+   "burn rate",
+   "page",
+   "ticket",
+   "symptom and cause"
+  ],
+  "map": null,
+  "steps": [
+   "The opening: the real alarm is number two hundred and one.",
+   "In the morning Leo and Frida print the list. For each alarm they ask: what did a person do? Almost always: nothing.",
+   "The comparison: a fire alarm and a doorbell.",
+   "What do the customers feel? They do not feel a busy processor. They feel an error or a slow page.",
+   "What is an SLI? Good requests divided by all requests. Leo sends two hundred requests with curl and writes each answer into a file.",
+   "He counts the good ones with awk, and then stops the store of the app for twenty more requests. The share falls.",
+   "What is an SLO? The target for this share, with a time: ninety-nine point nine percent in thirty days.",
+   "Why not one hundred percent? The last small part costs very much, and the phone network of a customer fails more often.",
+   "What is an error budget? The part that may fail. python3 error_budget.py shows it in requests and in minutes.",
+   "The budget is for use: while some is left, the team ships. When it is empty, the team repairs first.",
+   "What is a burn rate? The speed at which the budget goes. One means that it lasts exactly thirty days.",
+   "Two cases: two percent errors in one hour, and a small leak all week. Leo calculates both.",
+   "What is a page? An alarm that wakes a person. It needs a customer in trouble and something to do now.",
+   "What is a ticket? Work for the day. The small leak goes there.",
+   "Leo sorts the list: page, ticket, dashboard, or delete. Few alarms may still wake Frida.",
+   "Each page gets a short note: what it means, and what to look at first.",
+   "When is a simpler thing enough? One check from outside: does the shop answer?",
+   "Dos and don'ts: alarm on symptoms, keep causes on the dashboard, and delete an alarm that nobody answers.",
+   "Thursday night again: one alarm, and Frida gets up. Your turn: sort your last ten alarms."
+  ],
+  "thread": "The payment page of the bookshop: Leo measures its good share, gives it a target, and makes the one alarm from it.",
+  "typed": [
+   "awk '$1 < 500' sli.txt | wc -l",
+   "python3 observability/error_budget.py 99.9 30 200000"
+  ],
+  "chapters": [
+   "The alarm that nobody heard",
+   "What customers feel",
+   "Measure it: SLI",
+   "The target and the budget",
+   "How fast the budget goes",
+   "Page, ticket or dashboard",
+   "When you need it"
+  ],
+  "measure": "Work in labs/hello-devops. Run docker compose up -d, and send two hundred requests with curl -w into sli.txt. Run docker compose stop redis, send twenty more requests, and count with awk. After that observability/error_budget.py 99.9 30 200000. Python, Docker, curl and awk are enough, and all are on this Mac.",
+  "simpler": "For a small app with few visitors, one check from outside each minute is enough. With ten requests in a day, a share in percent says nothing.",
+  "today": "Take your last ten alarms and write next to each one what a person did. Delete or move the ones with \"nothing\".",
+  "changed": "The plan is the same. I added the exact fault: the payments fail from ten past two until seven, and the right alarm did come.",
+  "risk": "Frida is in the opening, but Leo does the job, so the film has two persons. The numbers of the alarms are examples. Phones can let one alarm through on silent, and a second person on call also helps. The film can say this in the dos."
+ },
+ {
+  "id": "d50",
+  "title": "How Prometheus collects numbers",
+  "claim": "Each new value of a label makes new time series, so give a label only a few fixed values.",
+  "picture": "leo-phone",
+  "person": "Leo, engineer on call, on a bench in a large station hall",
+  "picture_note": "Leo is on his way, so he has only the phone and his dashboards. He is on call.",
+  "app": "Bookshop",
+  "problem": "At ten past three, the bookshop gets slow, and in the same minute all graphs stop. Leo looks at them on his phone, and he needs them now. Last week a colleague added one detail to a measurement: the customer number. Now each customer makes new rows of numbers, and all of them stay in memory. The shop only got slow, but the program that watches it ran out of memory and died.",
+  "why_silent": "The change is one word in the code. In the test there were three customers, so nothing grew. The rows come only when real customers come.",
+  "form": "panel",
+  "panel": "A chest of drawers in a small room. Each drawer has the number of one customer. New drawers come at the top, until the chest goes through the ceiling. The drawers with customer numbers are red.",
+  "cure": "The same chest has four drawers with fixed names: 200, 404, 500, 503. They are green, and the chest fits into the room.",
+  "expected": "Graph until now",
+  "wrong": "Graph stops",
+  "promise": "In this video, you see how Prometheus gets its numbers, and you find and remove a bad label.",
+  "comparison": {
+   "picture": "A nurse goes from bed to bed, measures each pulse, and writes it into the chart. The chart shows the full night.",
+   "pairs": [
+    [
+     "Prometheus",
+     "The nurse"
+    ],
+    [
+     "A target",
+     "A bed"
+    ],
+    [
+     "The page /metrics",
+     "The screen beside the bed, which knows only this moment"
+    ],
+    [
+     "A time series",
+     "One line in the chart: this bed, this measurement"
+    ],
+    [
+     "A scrape",
+     "One round through the ward"
+    ]
+   ],
+   "breaks": "A nurse asks for each patient, and that is right in a hospital. In Prometheus, a line for each customer is the fault."
+  },
+  "developer": "Leo",
+  "words": [
+   "metric",
+   "the page /metrics",
+   "Prometheus",
+   "scrape and target",
+   "time series",
+   "label",
+   "counter, gauge, histogram",
+   "exporter",
+   "cardinality"
+  ],
+  "map": {
+   "fields": [
+    "show",
+    "collect",
+    "ask"
+   ],
+   "parts": {
+    "show": [
+     "shop with /metrics",
+     "node exporter"
+    ],
+    "collect": [
+     "scrape",
+     "Prometheus",
+     "time series on disk"
+    ],
+    "ask": [
+     "query page",
+     "promtool",
+     "dashboard"
+    ]
+   }
+  },
+  "steps": [
+   "The opening: the monitoring dies in the middle of an incident.",
+   "Leo sees why the shop alone is not enough: its page knows only this moment, not the last hour.",
+   "The comparison: a nurse on her round.",
+   "What is a metric? A number with a name. The shop already shows its numbers: curl -s localhost:8000/metrics.",
+   "He reads one line from left to right: the name, the labels, the value.",
+   "What is Prometheus? A program that gets this page again and again, and keeps each value with its time.",
+   "What is a scrape? One visit. The file prometheus.yml says which targets, and every fifteen seconds.",
+   "Leo starts it: docker compose up -d. The page Targets shows which ones answer.",
+   "One target does not answer: the value up is zero. He stops the node exporter to see it.",
+   "What is an exporter? A helper that shows numbers for a program that has no such page.",
+   "What is a time series? One name with one set of labels. Another value makes another series.",
+   "Counter, gauge, histogram: a count that goes up, a level that moves, and times that go into boxes.",
+   "What does one label value cost? Leo calls one new path and counts again: the number of series jumps.",
+   "Now the label with the customer number, in a test. A loop sends one thousand customers, and the count grows with each one.",
+   "Leo finds the bad label: count by name, then the page TSDB status with the largest labels.",
+   "He takes the label out. The number of one customer belongs in a log line, not in a label.",
+   "He adds a limit for each scrape, so one bad app cannot stop the monitoring.",
+   "The full picture: show, collect, ask.",
+   "When is it too much, and the dos and don'ts.",
+   "The graph is there again. Your turn: count the series of your largest metric."
+  ],
+  "thread": "The metric shop_responses_total: Leo reads it on the page, collects it, counts its series, gives it a bad label and takes it away.",
+  "typed": [
+   "curl -s localhost:8000/metrics | grep '^shop_responses_total'",
+   "docker compose up -d --build web prometheus node-exporter",
+   "q 'count by (__name__) ({__name__=~\"shop_.*\"})'"
+  ],
+  "chapters": [
+   "The graphs that stopped",
+   "One page with numbers",
+   "Prometheus makes its round",
+   "What a time series is",
+   "What a label costs",
+   "Find and remove the bad label",
+   "When you need it"
+  ],
+  "measure": "Work in a copy of labs/hello-devops/observability with the names shop_*. Read the page /metrics, and count the series before and after one new path. The old lesson says 44 and 64. Make a copy of red_metrics.py with a label customer, and run a loop of 1,000 customers. Measure prometheus_tsdb_head_series and process_resident_memory_bytes before and after. Give Prometheus a small mem_limit to see it stop. Test sample_limit in prometheus.yml. Docker is enough. The image prom/prometheus v3.16.0 is on this Mac, and the lab names v3.15.1.",
+  "simpler": "For one small app, a service that calls the page each minute and a look at the log are enough.",
+  "today": "Run this query in your Prometheus: topk(5, count by (__name__) ({__name__=~\".+\"})). Look at the labels of the first name.",
+  "changed": "The plan is the same. I say what stops: Prometheus uses all its memory and is killed. The four fixed values in the cure are status codes.",
+  "risk": "How many customers it takes depends on the memory. With 20 series for one customer and one path, 10,000 customers make 200,000 series. A normal server can still hold this. The film must say that many customers, many paths and many copies multiply. The number for the crash must come from the test."
+ },
+ {
+  "id": "d51",
+  "title": "Questions to Prometheus with PromQL",
+  "claim": "A counter starts again at zero after each restart, so ask for its speed and not for its number.",
+  "picture": "cu6-car",
+  "person": "Bruno, campaign manager of the bookshop, beside his car",
+  "picture_note": "Bruno is on the way between two meetings, so he looks at the shared dashboard on his phone.",
+  "app": "Bookshop",
+  "problem": "Bruno opens the graph of his campaign for the first time. The line falls from ninety thousand orders to almost zero. He stops the campaign at once, and the shop loses the orders of a full afternoon. But customers did order all the time, and nothing was broken. At noon the team started a new version, and the counter in the program began again at zero. The dashboard showed the raw counter, and it looked like a disaster.",
+  "why_silent": "The dashboard worked since spring, because the program ran for weeks. The fault was there all the time, and only a restart shows it.",
+  "form": "panel",
+  "panel": "The mileage counter of a car, with ninety thousand on its wheels. A new part comes in, and all wheels turn to zero. The zeros are red. The road below shows that the car still drives at the same speed.",
+  "cure": "A speedometer stands beside the counter. Its needle is green and does not move when the counter goes to zero.",
+  "expected": "Orders come in",
+  "wrong": "Orders at zero",
+  "promise": "In this video, you use PromQL to get orders for each minute, errors in percent, and slow requests.",
+  "comparison": {
+   "picture": "A step counter on your arm only goes up. Look at it two times, and the difference gives the speed of your walk.",
+   "pairs": [
+    [
+     "The counter in the program",
+     "The step counter, which only goes up"
+    ],
+    [
+     "A restart",
+     "A new battery: the steps begin at zero"
+    ],
+    [
+     "Two values with their time",
+     "Two looks at the step counter, one minute apart"
+    ],
+    [
+     "rate()",
+     "The steps between the two looks, divided by the time"
+    ]
+   ],
+   "breaks": "On a step counter, the total of the day is also useful. The total since the last start of a program is almost never useful."
+  },
+  "developer": "Leo",
+  "words": [
+   "query",
+   "PromQL",
+   "counter",
+   "window",
+   "rate()",
+   "sum by",
+   "error share",
+   "percentile (p95)",
+   "recording rule"
+  ],
+  "map": null,
+  "steps": [
+   "The opening: the line falls to zero, and nothing is broken.",
+   "Leo asks for the raw counter, shop_orders_total. Then he restarts the shop and asks again: a small number.",
+   "The comparison: two looks at a step counter give the speed of the walk.",
+   "What is a query? A question to Prometheus. The simplest one is only a name.",
+   "Leo picks rows with labels in braces: only the path of the orders, only the errors.",
+   "What is a window? The values of the last five minutes. He sees them with their times.",
+   "What is rate()? The growth in the window, divided by the time. It gives orders for each second.",
+   "Now the restart again: rate() sees that the value fell, and counts from zero on. The line stays.",
+   "How long is the window? With one value there is no answer. Take four visits of Prometheus or more.",
+   "Three copies of the shop make three rows. sum by (path) adds them. First rate, then sum.",
+   "How many fail? Errors for each second, divided by all requests. That is the error share.",
+   "No answer is not zero: with no error at all, the query gives nothing. The words or vector(0) make a zero.",
+   "How slow? An average hides the slow ones. What is p95? Ninety-five of one hundred requests are faster.",
+   "Leo gets it from the boxes of the histogram with histogram_quantile.",
+   "A test: he stops the store of the shop, and all three answers change.",
+   "What is a recording rule? Prometheus calculates a query all the time and keeps the answer under a new name.",
+   "He writes three rules, checks them with promtool check rules, and loads them.",
+   "When is it too much, and the dos and don'ts: never show a raw counter to a person.",
+   "Bruno's new graph has orders for each minute. Your turn: find one raw counter on a dashboard."
+  ],
+  "thread": "The counter shop_orders_total: first raw, then after a restart, then as a speed. At the end it is a rule for Bruno's graph.",
+  "typed": [
+   "q 'shop_orders_total'",
+   "q 'sum by (path) (rate(shop_responses_total[5m]))'",
+   "docker compose restart web"
+  ],
+  "chapters": [
+   "The line that fell to zero",
+   "Ask with a name",
+   "From a number to a speed",
+   "Add and divide",
+   "How slow is it?",
+   "Keep the answer as a rule",
+   "When you need it"
+  ],
+  "measure": "Work in a copy of labs/hello-devops/observability with a counter shop_orders_total and a loop that orders. Record the raw value before and after docker compose restart web, and rate() over the restart. Record the error share and p95 before and after docker compose stop redis. Run promtool check rules on rules/recording.yml. Docker is enough. I tested a counter that goes from 90,100 to 0 with promtool (v3.16.0). The raw value is 0, and rate() goes down only a little: 7.5 in place of 10 orders for each minute.",
+  "simpler": "For the orders of a day, ask the database of the shop. It knows the exact number, and Prometheus only estimates.",
+  "today": "Look for a graph whose line only goes up. Put rate() around the name, and look again.",
+  "changed": "The plan is the same. I say which screen Bruno sees: the shared dashboard with the raw counter. I also say what happened at noon: a new version. The value is \"almost zero\", because the new program counts the first new orders already.",
+  "risk": "A manager with a real order system looks there first. The story needs the sentence that he had only this dashboard on the street. The function rate() can miss the orders between the last visit and the restart, so it is not for bookkeeping."
+ },
+ {
+  "id": "d52",
+  "title": "Alarms with Prometheus and Alertmanager",
+  "claim": "A rule with a wrong name shows no error and never rings, so let each alarm ring one time.",
+  "picture": "cu9-balcony",
+  "person": "Priya, a customer, on her balcony on Saturday evening",
+  "picture_note": "Fits as it is. She orders a book about plants, and the plants on the balcony are the reason.",
+  "app": "Bookshop",
+  "problem": "Saturday evening, and Priya cannot order her book: the shop shows an error on the last page. The disk of the order database is full since noon, so the shop cannot save new orders. The team has an alarm for exactly this, but it asks for a number with an old name. The new name is a little longer. So the rule finds no number, and the alarm never rings. The rule is green on its page all the time, and nobody comes until Monday.",
+  "why_silent": "A name that does not exist is not an error for Prometheus. The query gives no rows, and a rule with no rows is only inactive.",
+  "form": "panel",
+  "panel": "A smoke detector on a ceiling, open, so you see the empty place for the battery. Smoke goes up to it. Its label says \"OK\". The empty place is red.",
+  "cure": "The same detector has its battery, in green. A finger holds the test button, and the lamp is on.",
+  "expected": "Order saved",
+  "wrong": "Order not possible",
+  "promise": "In this video, you write an alarm in Prometheus, test it, and send it to the right person.",
+  "comparison": {
+   "picture": "At night, the devices at the beds beep. The desk of the nurses decides which beep goes to the doctor.",
+   "pairs": [
+    [
+     "The rule in Prometheus",
+     "The device at the bed, which beeps"
+    ],
+    [
+     "Alertmanager",
+     "The desk, which decides who gets the call"
+    ],
+    [
+     "Grouping",
+     "Twenty beeps after a power fault, one call"
+    ],
+    [
+     "Routing",
+     "The heart alarm goes to the doctor, the empty bottle to the morning list"
+    ],
+    [
+     "A silence",
+     "The note \"planned test, do not call\""
+    ]
+   ],
+   "breaks": "A nurse sees a device that is not connected. Alertmanager does not see a rule that never fires."
+  },
+  "developer": "Leo",
+  "words": [
+   "alert rule",
+   "for: pending and firing",
+   "Alertmanager",
+   "route and receiver",
+   "grouping",
+   "silence",
+   "rule test (promtool)",
+   "Prometheus Operator",
+   "PrometheusRule and the label release"
+  ],
+  "map": {
+   "fields": [
+    "watch",
+    "sort",
+    "call"
+   ],
+   "parts": {
+    "watch": [
+     "node exporter",
+     "Prometheus",
+     "alert rule"
+    ],
+    "sort": [
+     "Alertmanager",
+     "group",
+     "route",
+     "silence"
+    ],
+    "call": [
+     "pager",
+     "tickets"
+    ]
+   }
+  },
+  "steps": [
+   "The opening: a full disk, and an alarm that cannot ring.",
+   "Leo puts the query of the rule into Prometheus, and the answer is empty. The old name does not exist since a new version of the exporter.",
+   "He finds the right name with curl -s localhost:9100/metrics and grep, and now the query gives a number.",
+   "The comparison: the device at the bed, and the desk of the nurses.",
+   "What is an alert rule? A query with a limit. Each row that comes back is one alarm.",
+   "What is \"for\"? The time that the limit must stay broken. First the alarm is pending, then it is firing.",
+   "promtool check rules says SUCCESS, also for the wrong name. It reads only the form.",
+   "What is a rule test? A small file with made-up numbers, and the alarm that must come: promtool test rules.",
+   "The test finds the wrong name only when its numbers have the real name. So Leo copies the name from the exporter.",
+   "What is Alertmanager? Prometheus says that something is wrong. Alertmanager decides who hears it.",
+   "What is a route? The label severity decides: page goes to the pager, all others go to the tickets.",
+   "Grouping: many alarms with one cause make one message.",
+   "The real test: Leo sets the limit so high that the alarm must ring. The message arrives, and he sets it back.",
+   "What is a silence? A planned pause for one alarm, with an end and a name.",
+   "On Kubernetes, the Prometheus Operator reads rules from the cluster. Leo writes a PrometheusRule.",
+   "He applies it, and the rule is not there. No error comes. The label release is missing, and this Prometheus looks for it.",
+   "With the label, the rule appears on the page Rules. He looks there after each apply.",
+   "The full picture: watch, sort, call.",
+   "When it is too much, dos and don'ts: an alarm for \"no data\", and a test ring for each rule.",
+   "The disk alarm rings on Friday, and Priya orders on Saturday. Your turn: let one alarm ring."
+  ],
+  "thread": "The rule DiskAlmostFull: first with the old name, then with the right name. It is tested, sent to the pager, and moved into the cluster.",
+  "typed": [
+   "q 'node_filesystem_avail{mountpoint=\"/\"}'",
+   "docker compose exec prometheus promtool test rules /etc/prometheus/tests/alerts_test.yml",
+   "kubectl -n shop label prometheusrule bookshop release=monitoring"
+  ],
+  "chapters": [
+   "The alarm that never rang",
+   "A query with a limit",
+   "Test it before you need it",
+   "Who gets the call",
+   "The same on Kubernetes",
+   "The missing label",
+   "When you need it"
+  ],
+  "measure": "Work in a copy of labs/hello-devops/observability, with a new rule DiskAlmostFull in rules/alerts.yml. Run promtool check and promtool test, and read the message in the log of webhook. Use amtool for the route and the silence. Then use kind with kube-prometheus-stack (values.yaml) and prometheusrule.yaml, one time without the label release. The tool helm is not on this Mac (brew install helm). The tools promtool and amtool run in the containers. I ran the first part here with promtool v3.16.0. The command check rules says SUCCESS for the old name node_filesystem_avail. A test with the real name in its numbers fails, because no alarm comes.",
+  "simpler": "For one server, the alarm of the cloud provider for the disk is enough. Let it ring one time also.",
+  "today": "Take one important alarm. Put its query without the limit into Prometheus. An empty answer means that it can never ring.",
+  "changed": "The plan is the same, with a real wrong name: node_filesystem_avail got the ending _bytes in node_exporter 0.16.0. The person is a customer, and the team is not at work on the weekend. The comparison is the same as in the old text of this lesson.",
+  "risk": "The label release is a setting of the Helm chart kube-prometheus-stack, not a rule of the Operator itself. The chart tells the Operator to look for it. The film must say \"this Prometheus looks for it\". On a Mac, the node exporter shows the disk of the Linux machine in Docker."
+ },
+ {
+  "id": "d53",
+  "title": "A dashboard that you read in one minute",
+  "claim": "A dashboard answers three questions in one minute: is it broken, since when, and where.",
+  "picture": "cu1-sofa",
+  "person": "Iris, engineer on call, on her sofa in the evening",
+  "picture_note": "She has only the phone, so the dashboard opens there first. The large screen in the film shows the same page.",
+  "app": "Campus",
+  "problem": "An alarm comes at half past eight: students cannot open their courses. Iris opens the dashboard on her phone, and forty-four lines run through one picture. No line has a unit, two have the name \"value\", and one of them is at zero point nine. Is that good or bad? She looks for twenty-five minutes, and then she calls a colleague. The answer was there from the first second: nine of ten requests failed.",
+  "why_silent": "Each line came in for a good reason, and in the day there is always a person who knows it. In the evening Iris is alone with it.",
+  "form": "The full screen of the person. Iris can see all of it, so nothing is hidden, and a panel \"Behind the scene\" is wrong here.",
+  "panel": "No panel. The dashboard fills the wide place beside Iris: one graph with forty-four thin lines in one colour. The scale has no unit, and the list of names is cut off. The line at 0.9 gets red when the voice names it.",
+  "cure": "The same wide screen with three rows: four large numbers, three graphs, and a closed row with details. The error number says 91.7 percent. After the repair it is zero and green.",
+  "expected": "Answer in a minute",
+  "wrong": "Twenty-five minutes",
+  "promise": "In this video, you build a Grafana dashboard with three rows, give it units, and keep it in Git.",
+  "comparison": {
+   "picture": "The weather map on television. A sun, a storm and the degrees: one look is enough.",
+   "pairs": [
+    [
+     "The top row with four numbers",
+     "The large signs on the map: sun or storm"
+    ],
+    [
+     "The unit",
+     "The degrees: everybody knows what twenty means"
+    ],
+    [
+     "The colour at a limit",
+     "The red field of a storm warning"
+    ],
+    [
+     "The list for the service",
+     "The map of your own region"
+    ]
+   ],
+   "breaks": "The weather map also shows tomorrow. A dashboard shows only what was measured until now."
+  },
+  "developer": "Alice",
+  "words": [
+   "Grafana",
+   "data source",
+   "panel",
+   "unit",
+   "threshold",
+   "variable",
+   "provisioning"
+  ],
+  "map": null,
+  "steps": [
+   "The opening: forty-four lines and no answer.",
+   "The next morning Alice writes three questions on paper: is it broken, since when, and where?",
+   "The comparison: a weather map that you read in one look.",
+   "What is Grafana? A page that asks other programs and draws the answer. It keeps no measurements of its own.",
+   "What is a data source? The address of a program that Grafana asks. Here it is Prometheus, in a small file.",
+   "Alice starts it: docker compose up -d. She opens the page and sees an empty dashboard.",
+   "What is a panel? One question and one picture. First: how large is the share of errors?",
+   "The answer is 0.917. What is a unit? With the unit percent, the same number says 91.7 percent.",
+   "What is a threshold? A limit that changes the colour: orange from one percent, red from five percent.",
+   "The top row: requests, errors, slow requests, and does the app answer. Four large numbers.",
+   "The second row says since when: the same three things as lines over the last thirty minutes.",
+   "A trap: a fixed window misses short faults on a graph of seven days. $__rate_interval grows with the graph.",
+   "The third row says where: a table for each path. It is closed until somebody needs it.",
+   "What is a variable? A list at the top. One dashboard serves all services of the campus.",
+   "The test: Alice stops the store, docker compose stop redis, and asks a colleague. The answer comes in less than one minute.",
+   "What is provisioning? Grafana reads the dashboard from a file. She saves the JSON in Git and checks it with jq.",
+   "Somebody changes the dashboard in the browser and cannot save it. The change goes through a pull request.",
+   "When is it too much, and the dos and don'ts: one dashboard, one question. No panel without a unit.",
+   "The evening again: Iris looks one time and knows it. Your turn: give units to one dashboard."
+  ],
+  "thread": "The share of errors: first a line at 0.9 with no name, then a large red number with a unit. At the end it is saved in a file.",
+  "typed": [
+   "docker compose up -d",
+   "docker compose stop redis",
+   "jq empty grafana/dashboards/campus.json"
+  ],
+  "chapters": [
+   "Forty-four lines",
+   "Three questions first",
+   "Grafana asks, Prometheus answers",
+   "A number with a unit and a limit",
+   "Three rows",
+   "One dashboard for all services",
+   "Keep it in Git"
+  ],
+  "measure": "Work in a copy of labs/hello-devops/observability with the names campus. Run docker compose up -d with the dashboard file hello-red.json as campus.json. Make screenshots of the real panels. Record the error share during docker compose stop redis (the old lesson measured 0.917). Record the answer of Grafana when you save a file dashboard. Docker is enough. The image grafana/grafana 13.3.0 must be pulled.",
+  "simpler": "For one app and one question, the query page of Prometheus is enough. Grafana also has ready dashboards for known programs.",
+  "today": "Open your main dashboard on the phone and count the seconds until you know if all is well.",
+  "changed": "I changed the form. The plan had a panel with a cockpit. Iris sees the dashboard herself, so nothing is hidden, and the cockpit only repeats it. The film shows her full screen, and the cure is the same screen with three rows.",
+  "risk": "d05 also has the full screen of the person, but it is far away in the course. A colleague who reads the test in one minute is one try, not a proof. The numbers forty-four and twenty-five are examples."
+ },
+ {
+  "id": "d54",
+  "title": "Logs beside the graphs with Loki",
+  "claim": "Give graphs and logs the same names and the same clock, and you find the reason in one minute.",
+  "picture": "cu8-campus",
+  "person": "David, a student, on the steps of the university",
+  "picture_note": "David has no laptop on the picture, so he sends his finished file from the phone.",
+  "app": "Campus",
+  "problem": "David hands in his work at ten to six, and the page says only: error, try again. The graph of the team shows errors since a quarter past five. The reason stands in a log, in another program, with another name for the app and another clock. So the team reads the wrong hour, finds nothing, and tries one thing after the other. At six the hand-in closes, and David is too late with work that was ready.",
+  "why_silent": "Each program is right alone. That their names and clocks do not agree shows only when somebody must read both at the same time.",
+  "form": "panel",
+  "panel": "Two rulers, one above the other. On the upper ruler is the graph, with a mark at 17:15. On the lower ruler are the log lines, with a mark at 16:15 and another name. The two marks do not meet. The gap between them is red.",
+  "cure": "The same two rulers, moved until the marks meet. A green line goes from the fault in the graph to one log line. Both have one name and one time.",
+  "expected": "Work handed in",
+  "wrong": "Too late",
+  "promise": "In this video, you put the logs beside the graphs with Loki, search them, and make one alarm.",
+  "comparison": {
+   "picture": "A library has signs on its shelves, not on each page. You go to the right shelf, and then you read there.",
+   "pairs": [
+    [
+     "Loki",
+     "The library"
+    ],
+    [
+     "The labels of a stream",
+     "The sign on the shelf: subject and year"
+    ],
+    [
+     "The log lines",
+     "The pages of the books"
+    ],
+    [
+     "A search with a label and a word",
+     "Go to the right shelf, then read there"
+    ],
+    [
+     "Alloy",
+     "The person who brings the new books each day"
+    ]
+   ],
+   "breaks": "A library does not get a new book each second. Nobody reads all pages of a shelf in one second. Loki does both."
+  },
+  "developer": "Alice",
+  "words": [
+   "log line",
+   "Loki",
+   "label and stream",
+   "Alloy",
+   "LogQL",
+   "Explore",
+   "alert rule in Grafana",
+   "contact point"
+  ],
+  "map": {
+   "fields": [
+    "write",
+    "store",
+    "look"
+   ],
+   "parts": {
+    "write": [
+     "campus app",
+     "Alloy"
+    ],
+    "store": [
+     "Prometheus",
+     "Loki"
+    ],
+    "look": [
+     "dashboard",
+     "Explore",
+     "alert rule",
+     "contact point"
+    ]
+   }
+  },
+  "steps": [
+   "The opening: the graph and the log do not fit together.",
+   "Alice looks at both. The graph says campus, 17:15. The log says container 7b96, 16:15 in world time.",
+   "The comparison: a library with labels on the shelves.",
+   "What is a log line? One sentence that the app writes about one event. The graph counts, the line tells the reason.",
+   "What is Loki? A store for log lines. It sorts them by a few labels, and it does not sort the words in them.",
+   "What is a label here? The same name as in Prometheus. All lines with the same labels are one stream.",
+   "What is Alloy? A collector. It asks Docker for the containers, sets the labels and sends the lines to Loki.",
+   "Alice starts both: docker compose -f compose.yaml -f compose.loki.yaml up -d. Then curl localhost:3100/ready.",
+   "One small file tells Grafana the address of Loki. Now both sources are in one program, with one clock.",
+   "What is LogQL? First the shelf, in braces, then the word: {service=\"campus\"} |= \"error\".",
+   "One step more: json reads the fields of a line, and status >= 500 keeps only the failed requests.",
+   "The case again: she stops the store of the app, and the graph goes up.",
+   "In Explore she puts graph and log side by side, marks the minute, and reads the reason: ConnectionError.",
+   "The bad label again: the number of a student is not a label. It stays in the line, and the search finds it there.",
+   "What is an alert rule in Grafana? A query, a limit and a time. It can also count log lines.",
+   "What is a contact point? The place that gets the message. The message comes to the test receiver.",
+   "No data is not always good news: Alice decides for each rule what an empty answer means.",
+   "The full picture: write, store, look.",
+   "When it is too much, dos and don'ts: one place for each alarm, and an end date for logs.",
+   "David hands in his work. Your turn: compare the app name in your graphs and in your logs."
+  ],
+  "thread": "The failed hand-in at 17:15: a point in the graph, then the same minute in Loki. One log line has the reason, and an alarm counts such lines.",
+  "typed": [
+   "docker compose -f compose.yaml -f compose.loki.yaml up -d",
+   "{service=\"campus\"} | json | status >= 500"
+  ],
+  "chapters": [
+   "Two clocks that do not agree",
+   "A shelf with a label",
+   "Bring the lines to Loki",
+   "Search with LogQL",
+   "Graph and log side by side",
+   "One alarm from the logs",
+   "When you need it"
+  ],
+  "measure": "Work in a copy of labs/hello-devops/observability with the service name campus. Start both compose files, and run curl localhost:3100/ready and the queries through the API of Loki. Run docker compose stop redis, and record the text of the ConnectionError. Make a screenshot of Explore with a split view. Make one alert rule that counts log lines, and read its message in the log of webhook. Docker is enough. The images of Loki, Alloy and Grafana must be pulled, and Alloy needs the Docker socket.",
+  "simpler": "With one server and one container, docker logs --since and grep are enough.",
+  "today": "Write down the name of one app in your graphs and in your logs. If they are different, make them the same.",
+  "changed": "I made the cause exact: two names for one app, and two clocks, world time and local time. Only \"they do not fit\" was not clear. The plan has no other change.",
+  "risk": "Two clocks that differ by one hour fit a country with a difference of one hour in this season. The film must show this small and say it one time. The second typed line is LogQL in the Explore page, not a shell command."
+ },
+ {
+  "id": "d55",
+  "title": "All logs in one place",
+  "claim": "The log goes away with its container, so send each line to one store at once.",
+  "picture": "cu2-lamp",
+  "person": "Carl, a customer, in his armchair in the evening",
+  "picture_note": "Fits as it is. He looks at his bank account on the phone after the trip.",
+  "app": "Train Tickets",
+  "problem": "Carl looks at his account: his train ticket is there two times, forty-eight euros each. He writes to the train company, and the team wants to see what the program did. But the container that took the first payment does not exist any more. A new version came in this minute, and Docker deleted the old container and its log. The team pays the money back, but it cannot see why this happened, or stop the next one.",
+  "why_silent": "Each new version removes the old containers, and the app runs on. That their logs go too shows only when somebody needs one.",
+  "form": "panel",
+  "panel": "A diary, open at the fourth of May. The pages before the new version are torn out, and only their edges are there. The edges are red. The first new page begins after the payment.",
+  "cure": "The same diary is complete. The pages come back as copies from one shelf, with green edges, and the two payments are marked.",
+  "expected": "Reason in the log",
+  "wrong": "Log is deleted",
+  "promise": "In this video, you send all logs to one store, Elasticsearch, and find the double payment there.",
+  "comparison": {
+   "picture": "A ship sends each new line of its log book to the harbour. When the ship sinks, the lines in the harbour are still there.",
+   "pairs": [
+    [
+     "The container",
+     "The ship"
+    ],
+    [
+     "Its log",
+     "The log book on the ship"
+    ],
+    [
+     "Fluent Bit",
+     "The radio operator, who sends each new line"
+    ],
+    [
+     "Elasticsearch",
+     "The archive in the harbour, with an index of all words"
+    ],
+    [
+     "Kibana",
+     "The desk where you ask the archive"
+    ]
+   ],
+   "breaks": "A ship sinks by accident. A container is deleted on purpose, with each new version."
+  },
+  "developer": "Max",
+  "words": [
+   "container log",
+   "structured line (JSON)",
+   "collector: Fluent Bit",
+   "Elasticsearch",
+   "document and index",
+   "token",
+   "text and keyword",
+   "Kibana and KQL"
+  ],
+  "map": {
+   "fields": [
+    "write",
+    "collect",
+    "search"
+   ],
+   "parts": {
+    "write": [
+     "ticket app",
+     "Docker"
+    ],
+    "collect": [
+     "Fluent Bit input",
+     "filter",
+     "output"
+    ],
+    "search": [
+     "Elasticsearch",
+     "index for each day",
+     "Kibana"
+    ]
+   }
+  },
+  "steps": [
+   "The opening: two payments, and the witness is deleted.",
+   "Max tries it. docker logs works on a stopped container. After docker rm the answer is: No such container.",
+   "On Kubernetes, the log of the last crash is there. But a deleted Pod takes its logs with it.",
+   "The comparison: a ship that sends its log book to the harbour.",
+   "What does a good line look like? One event, one line, with names: order, event, amount. This is JSON.",
+   "What never goes into a line: a password, a card number, the address of a person.",
+   "What is Fluent Bit? A small collector. It takes each line, reads its fields and sends it on.",
+   "What is Elasticsearch? A store that makes an index of all words, like the last pages of a book.",
+   "Each line is a document. The documents of one day are in one index, for example tickets-logs of this day.",
+   "Max starts all parts: docker compose up -d --build. He waits until Elasticsearch is healthy.",
+   "He buys one ticket, and curl shows the first document in the index of today.",
+   "A search finds nothing: \"payments\" is not \"payment\". What is a token? The word as Elasticsearch stored it.",
+   "Text and keyword: text is cut into words, and a keyword stays whole. The order number must be a keyword.",
+   "The case again: Max stops the app between payment and save, and starts the new version. It pays again.",
+   "docker compose logs has only the new container. Elasticsearch has the lines of both.",
+   "What is Kibana? The page for questions. The search order: \"4711\" shows two lines: payment taken, from two containers.",
+   "Who else? One query counts the payments for each order and shows all orders with more than one.",
+   "The full picture: write, collect, search.",
+   "When it is too much, dos and don'ts: named fields, no secrets, and the order number in each line.",
+   "Carl gets his money, and so do the others. Your turn: find out where the log of your last version is."
+  ],
+  "thread": "Order 4711 of Carl: one line from the old container and one from the new one. One search finds both.",
+  "typed": [
+   "docker rm tickets-old",
+   "docker compose up -d --build",
+   "order: \"4711\" and event: \"payment taken\""
+  ],
+  "chapters": [
+   "The witness is deleted",
+   "When a log goes away",
+   "A line that a program can read",
+   "Collect and store",
+   "Why a search finds nothing",
+   "Find the double payment",
+   "When you need it"
+  ],
+  "measure": "Work in a copy of labs/hello-devops/logging. Add a small payment script that writes order, event and amount as JSON. Stop it between payment and save, and start a new container. Run docker logs before and after docker rm, the search, _analyze, and the ES|QL query with COUNT(*) BY order. Elasticsearch and Kibana 9.5.5 and Fluent Bit 5.1.5 must be pulled. Docker needs at least 6 GB of memory, and it has about 7.75 GB here. I ran one part: after docker rm, docker logs answers \"No such container\".",
+  "simpler": "With one server and few new versions, let Docker write to the journal of the server. The lines then stay when the container goes.",
+  "today": "Ask for one log line of yesterday, from before your last new version. If you cannot get it, you know your gap.",
+  "changed": "The plan is the same. I added why the container is away (a new version) and why Carl paid two times. The old container stopped after the payment and before it saved the order, and the new one paid again.",
+  "risk": "A good payment service refuses the same order the second time, when the app sends the same key. The film must say in one sentence that this key was missing. A log does not repair this fault: it finds it. The third typed line is KQL in Kibana, not a shell command."
+ },
+ {
+  "id": "d56",
+  "title": "Collect the logs of a whole cluster",
+  "claim": "A log store without an end date for old lines fills its disk, and then it refuses the new ones.",
+  "picture": "cu3-train",
+  "person": "Ines, a passenger, at the window of a train",
+  "picture_note": "Ines already sits in the train. Another passenger has the same seat number, and she looks at her booking.",
+  "app": "Train Tickets",
+  "problem": "Ines sits in the train, and another passenger has the same seat on the ticket. Both booked on the fourteenth of May, and the team looks for the lines of this day. The last line in the log store is from the ninth. On the ninth, the disk of the store was ninety-five percent full, so the store refused each new line. The app sold tickets as always, and five days of logs do not exist.",
+  "why_silent": "The app does not need the log store, so it ran on. Old lines were still there for each search, so the store looked healthy.",
+  "form": "panel",
+  "panel": "A rain barrel under a pipe. A mark at the side says 95 percent. The barrel is full to the mark, and its lid is closed. The new water runs down at the outside into the ground. This water is red.",
+  "cure": "The same barrel has an open tap at the bottom. The oldest water goes out, the level stays under the mark, and the new water goes in. Tap and level are green.",
+  "expected": "Lines of May 14",
+  "wrong": "Last line: May 9",
+  "promise": "In this video, you collect the logs of a cluster with Fluent Bit, and let old lines go in time.",
+  "comparison": {
+   "picture": "A letter box stands in each street. A post worker empties it and brings all letters to one sorting centre.",
+   "pairs": [
+    [
+     "A node",
+     "A street"
+    ],
+    [
+     "The folder with the log files",
+     "The letter box in this street"
+    ],
+    [
+     "Fluent Bit on each node",
+     "The post worker of this street"
+    ],
+    [
+     "The stamp on the letter",
+     "The names of Pod, namespace and node on each line"
+    ],
+    [
+     "Elasticsearch",
+     "The sorting centre"
+    ]
+   ],
+   "breaks": "A post worker comes some times each day and keeps nothing. Fluent Bit reads all the time and remembers its last line."
+  },
+  "developer": "Max",
+  "words": [
+   "log file on the node",
+   "DaemonSet",
+   "Kubernetes filter",
+   "multiline",
+   "index for each day",
+   "watermark",
+   "index template",
+   "lifecycle and retention"
+  ],
+  "map": {
+   "fields": [
+    "write",
+    "collect",
+    "keep"
+   ],
+   "parts": {
+    "write": [
+     "Pod",
+     "log file on the node"
+    ],
+    "collect": [
+     "Fluent Bit on each node",
+     "multiline",
+     "Kubernetes filter"
+    ],
+    "keep": [
+     "Elasticsearch",
+     "index for each day",
+     "index template",
+     "lifecycle",
+     "Kibana"
+    ]
+   }
+  },
+  "steps": [
+   "The opening: the lines stop on the ninth, and the app runs on.",
+   "Max asks how full the disk is: curl localhost:9200/_cat/allocation. Then he reads the answer to one new line: an error with the number 429.",
+   "The comparison: a letter box in each street, and one tour.",
+   "Where is a log in a cluster? Each node writes the lines of its containers into files, and keeps only the newest ones.",
+   "What is a DaemonSet? One Pod on each node. A new node gets its Pod by itself.",
+   "Max installs Fluent Bit in this way: helm upgrade --install, with a file of settings.",
+   "kubectl -n logging get pods -o wide shows one collector for each node.",
+   "A line alone does not say who wrote it. The Kubernetes filter adds Pod, namespace and node.",
+   "What is multiline? One Python error is many lines. A rule puts them together, so one error is one document.",
+   "Each day gets an index of its own. So an old day goes away as one piece.",
+   "What is a watermark? A mark for the disk. From ninety percent on, Elasticsearch tries to move data to other nodes.",
+   "At ninety-five percent it blocks all indices with a part on this node. Reading and deletion of an index still work.",
+   "What happens to the new lines? Fluent Bit tries again, but the files on the node are replaced, and the lines are lost.",
+   "Max sets the marks very low in his test, and sees the same error.",
+   "He deletes the oldest index. The disk is under ninety percent, and Elasticsearch removes the block itself.",
+   "What is a lifecycle? A rule with an age: delete an index after seven days.",
+   "What is an index template? It gives this rule and the field types to each new index.",
+   "The full picture: write, collect, keep. The disk also gets an alarm at eighty percent, because a busy week can fill it faster.",
+   "When is it too much, Loki or Elasticsearch, and the dos and don'ts.",
+   "The fourteenth is there, and Max finds the double seat. Your turn: look for the oldest and the newest line in your store."
+  ],
+  "thread": "The line of the double seat: from the Pod to the file on the node, then through Fluent Bit. It stays in the index of its day until its end date.",
+  "typed": [
+   "curl -s 'localhost:9200/_cat/allocation?v'",
+   "helm upgrade --install fluent-bit fluent/fluent-bit -n logging --create-namespace -f fluent-bit-values.yaml",
+   "curl -s -X DELETE localhost:9200/k8s-logs-2026.05.02"
+  ],
+  "chapters": [
+   "The search that ends on the ninth",
+   "A collector on each node",
+   "Who wrote this line?",
+   "One error in one piece",
+   "What a full disk does",
+   "An end date for old lines",
+   "When you need it"
+  ],
+  "measure": "In labs/hello-devops/logging: docker compose up -d elasticsearch kibana, then kind with fluent-bit-values.yaml. For the full disk, set the three watermarks (low, high, flood_stage) of this test store under the real use. Wait for the next disk check, write one line, and record the 429. Set them back and see that the block goes away. Then the lifecycle and the template of the old example. The tool helm is not on this Mac. The README says that the DaemonSet was never tested on a real kind cluster, so this run comes first. Elasticsearch, Kibana and kind together need more than 6 GB of memory.",
+  "simpler": "For a small cluster, use the log service of the cloud, or Loki with seven days. Both need less care than Elasticsearch.",
+  "today": "Ask your log store for its oldest and its newest line. The oldest one shows the end date, and the newest one shows if it still stores.",
+  "changed": "The plan is the same. I added the exact mark (95 percent) and the fault of the day (two tickets for one seat).",
+  "risk": "The 95 percent is the default for normal disks. On disks of more than two terabytes, the store blocks when less than 100 GB are free. The team can also find the double seat in the database. The log is necessary for the reason, not for the fact. The rule after seven days also deletes the fourteenth, so the search must come in time."
+ },
+ {
+  "id": "d57",
+  "title": "Follow one request with OpenTelemetry",
+  "claim": "A trace follows one request through all programs, and shows the wait that no team measures.",
+  "picture": "cu8-platform",
+  "person": "Ivo, a passenger, on the platform beside the open doors of his train",
+  "picture_note": "Fits as it is: the doors of the train are open at first. The story closes them.",
+  "app": "Train Tickets",
+  "problem": "The train is there, the doors are open, and Ivo buys his ticket on the phone. The page turns and turns for eight seconds, and the doors close. Five programs work on this ticket, and each team measures its own part. The first team sees eight seconds, and the four others say: my part is fast. All of them are right, because nobody measures the wait between two parts.",
+  "why_silent": "Each team measures from the moment when its own program starts to work. The time in the line before it belongs to nobody. Only few requests are slow, so the average looks good.",
+  "form": "panel",
+  "panel": "The map of a metro line with five stations: ticket, price, seat, payment, store. A train goes from station to station, and a clock counts. Before the last station it stands for seven seconds. This part of the line is red.",
+  "cure": "The same line with one number for the whole trip. The long stop is short now, and the line is green from the first station to the last.",
+  "expected": "Ticket in a second",
+  "wrong": "Eight seconds",
+  "promise": "In this video, you use OpenTelemetry to follow one request, and you find the slow part.",
+  "comparison": {
+   "picture": "A parcel has one tracking number. Each depot scans it when it comes in and when it goes out. So you see where it waited.",
+   "pairs": [
+    [
+     "A request",
+     "The parcel"
+    ],
+    [
+     "The trace ID",
+     "The tracking number on the label"
+    ],
+    [
+     "A span",
+     "The scan at one depot: it comes in, it goes out"
+    ],
+    [
+     "The traceparent header",
+     "The label that travels with the parcel"
+    ],
+    [
+     "Jaeger",
+     "The page that shows all scans in their order"
+    ]
+   ],
+   "breaks": "A parcel is at one place at a time. A request can wait for two programs at the same time, and a span can contain other spans."
+  },
+  "developer": "Max",
+  "words": [
+   "service",
+   "trace",
+   "span",
+   "trace ID",
+   "traceparent header",
+   "OpenTelemetry",
+   "Collector",
+   "Jaeger and the waterfall",
+   "sampling"
+  ],
+  "map": {
+   "fields": [
+    "make",
+    "collect",
+    "show"
+   ],
+   "parts": {
+    "make": [
+     "ticket service",
+     "price service",
+     "seat service",
+     "payment service",
+     "OpenTelemetry in each one"
+    ],
+    "collect": [
+     "Collector"
+    ],
+    "show": [
+     "Jaeger",
+     "waterfall"
+    ]
+   }
+  },
+  "steps": [
+   "The opening: eight seconds, and four teams say that their part is fast.",
+   "Max collects the numbers of all teams and adds them. Less than one second. Seven seconds are missing.",
+   "Why: the store says that one write needs less than a millisecond. It does not count the time in the line before it.",
+   "The comparison: one tracking number, and a scan at each depot.",
+   "What is a trace? The story of one request, with all its steps and times.",
+   "What is a span? One step: a name, a start, an end, and the step that called it.",
+   "What is a trace ID? One number for the full request. Each span has it.",
+   "How does the number travel? In a header with the name traceparent, from one program to the next.",
+   "What is OpenTelemetry? One standard and its tools. They make spans, also in a program that you do not change.",
+   "Max starts the ticket service with one word more: opentelemetry-instrument in front of the command.",
+   "What is the Collector? One place that gets the spans, takes out personal data, and sends them on.",
+   "What is Jaeger? The page for traces. docker compose up -d --build starts all parts.",
+   "One normal ticket: the waterfall shows each step as a bar, and all bars are short.",
+   "Now the slow one. A clean-up job holds the store, and Max buys a ticket.",
+   "The longest bar with nothing below it is the write to the store. Seven seconds. All other bars are short.",
+   "The repair: the clean-up job works in small pieces, so nobody waits. The next trace is short.",
+   "One program that drops the header breaks the trace into two. Max shows it with curl.",
+   "What is sampling? Keep few of the good traces, and all of the slow and the failed ones.",
+   "The full picture, when a log is enough, and the dos and don'ts.",
+   "Ivo sits in his train. Your turn: follow one request in your own app."
+  ],
+  "thread": "The ticket of Ivo: one request with one trace ID, through five programs. First it waits seven seconds, and then it does not wait.",
+  "typed": [
+   "docker compose up -d --build",
+   "curl -s -H 'traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01' localhost:8000/"
+  ],
+  "chapters": [
+   "Eight seconds and no owner",
+   "One number for one request",
+   "The number travels",
+   "Trace a program without a change",
+   "Find the slow part",
+   "Keep the right traces",
+   "When you need it"
+  ],
+  "measure": "Work in a copy of labs/hello-devops/tracing. It needs small extra services (ticket, price, seat, payment), because the lab has only one app and Redis. Its Redis client has a time limit of one second, so it needs ten seconds for this case. Hold the store with a long command, and record the trace and the numbers of the store itself. I tested the main point with Redis 8.10.3 and CLIENT PAUSE 800 WRITE. The client waited about 780 ms, and Redis itself counted 24 microseconds for this INCR. The image jaegertracing/jaeger 2.23.0 is on this Mac, and the lab names 2.22.0. The Collector and the app image must be built or pulled.",
+  "simpler": "With one program and one database, a log line with the time of each call is enough.",
+  "today": "Take one slow page and add the numbers of all parts. Compare the sum with what the customer waits.",
+  "changed": "\"Five teams say: my part is fast\" is not exact. The first program, the ticket service, calls all others and waits for them. So its team sees the eight seconds. Now the first team sees them, and four teams say that their part is fast. The missing time is the wait in front of the store.",
+  "risk": "The film needs a new small lab with four services. This is the most work in this group. In the trace the long bar belongs to the ticket service, which waits, and not to the store. The film must explain this. It must not say that the store is slow."
+ }
+]

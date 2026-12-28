@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevOps from Zero: the stories</title>
+<meta name="claude:search" content="The story plans of 67 concept films for a DevOps course. Each one has the opening, the picture of a person, the shape of the panel, the comparison and the steps. The reader marks each story with OK or Change and copies the answers.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0F1420);--ink:light-dark(#17233F,#EFEBE2);--text:light-dark(#2B3654,#D5D3CE);--soft:light-dark(#5B6478,#9AA3B6);--tile:light-dark(#F5F3EE,#161D2C);--line:light-dark(#e2dfd8,#2a3348);--accent:light-dark(#F5B400,#FFC533);--on:#17233F;--good:light-dark(#1F6B46,#5CC98B);--gw:light-dark(#E3F1E6,#15301F);--bad:light-dark(#A03A2C,#F2857A);--bw:light-dark(#F8E9E5,#3A1A17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:860px;margin:0 auto;padding:36px 20px 140px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.12;margin:0 0 10px;color:var(--ink);letter-spacing:-.015em;text-wrap:balance}
+h2{font-size:22px;line-height:1.25;margin:44px 0 14px;color:var(--ink);scroll-margin-top:70px}
+h3{font-size:20px;line-height:1.25;margin:0;color:var(--ink)}
+p{margin:0 0 12px}.lead{max-width:62ch}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:6px;overflow-x:auto;margin:22px -20px 0;padding:10px 20px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+nav a{flex:none;padding:8px 13px;border-radius:10px;background:var(--tile);color:var(--ink);text-decoration:none;font-size:15px;white-space:nowrap}
+article{margin:0 0 18px;padding:18px;border-radius:16px;background:var(--tile);scroll-margin-top:70px}
+.top{display:grid;grid-template-columns:150px minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 18px}
+.top img{grid-row:1 / 3;width:150px;height:175px;object-fit:cover;border-radius:12px;background:#fff}
+.id{font-size:14px;color:var(--soft)}
+.prob{margin:8px 0 10px;color:var(--ink)}
+.signs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}.signs span{padding:4px 11px;border-radius:99px;font-size:15px}.signs .g{background:var(--gw);color:var(--good)}.signs .b{background:var(--bw);color:var(--bad)}
+dl{display:grid;grid-template-columns:128px minmax(0,1fr);gap:7px 14px;margin:14px 0 0}dt{color:var(--soft);font-size:15px}dd{margin:0}
+details{margin-top:12px}summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:44px;display:flex;align-items:center}
+ol{margin:6px 0 10px;padding-left:24px}li{margin:4px 0}code{font:14.5px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.mark{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:600 15px/1.2 system-ui,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:11px;background:light-dark(#e6e3da,#263049);color:var(--ink);cursor:pointer}
+button[aria-pressed=true].ok{background:var(--good);color:light-dark(#fff,#0F1420)}button[aria-pressed=true].no{background:var(--bad);color:light-dark(#fff,#0F1420)}
+textarea{width:100%;min-height:74px;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+:is(a,button,summary,textarea):focus-visible{outline:3px solid #3b6fd4;outline-offset:2px}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;justify-content:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.bar button{background:var(--accent);color:var(--on)}.bar span{font-size:15px;color:var(--soft)}
+@media(max-width:560px){main{padding:26px 14px 140px}nav{margin:18px -14px 0;padding:10px 14px}article{padding:14px}.top{grid-template-columns:96px minmax(0,1fr);gap:0 13px}.top img{grid-row:1;width:96px;height:112px}.prob{grid-column:1 / 3;margin-top:12px}dl{grid-template-columns:1fr;gap:1px}dd{margin-bottom:9px}}
+@media print{nav,.bar,.mark{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>The stories of the films</h1>
+<p class="lead">Each lesson gets one film. A story has a person with a true problem, a drawing with a shape of its own, one comparison, and one example that goes through the full film. All openings use finished pictures, so no credits are necessary.</p>
+<p class="lead">Press <b>OK</b> or <b>Change</b> at a story. Then copy your answers at the bottom and send them in the chat. A story with no mark counts as OK if you say yes to the list.</p>
+<nav id="nav" aria-label="Parts of the course"></nav>
+<div id="list"></div>
+</main>
+<div class="bar"><span id="count"></span><button id="copy">Copy my answers</button></div>
+<script>
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined&&x!==null)e.textContent=x;return e},A={};
+let store;try{store=window.localStorage;Object.assign(A,JSON.parse(store.getItem('stories')||'{}'))}catch(e){store=null}
+const text=v=>typeof v==='string'?v:v==null?'':Array.isArray(v)?v.join(', '):Object.values(v).map(text).join(', ');
+const list=document.getElementById('list'),nav=document.getElementById('nav');
+function row(dl,k,v){if(!v)return;dl.append(el('dt','',k),el('dd','',v))}
+function count(){const v=Object.values(A),y=v.filter(x=>x.s==='ok').length,n=v.filter(x=>x.s==='no').length;document.getElementById('count').textContent=y+' OK, '+n+' to change';try{store&&store.setItem('stories',JSON.stringify(A))}catch(e){}}
+function draw(DATA){DATA.forEach((g,gi)=>{const id='g'+gi,h=el('h2','',g.t);h.id=id;list.append(h);const a=el('a','',g.t);a.href='#'+id;nav.append(a);
+ g.l.forEach(s=>{const c=el('article');c.id=s.id;
+  if(s.done){c.append(el('h3','',s.title),el('p','','Made and approved.'));list.append(c);return}
+  const top=el('div','top'),im=el('img');im.dataset.p=s.picture;im.alt=text(s.person);im.width=150;im.height=175;
+  const t=el('div');t.append(el('div','id',s.id+' · '+text(s.app)),el('h3','',s.title));top.append(im,t,el('p','prob',s.problem));
+  const sg=el('div','signs');sg.append(el('span','g','✓ '+s.expected),el('span','b','✕ '+s.wrong));
+  const dl=el('dl');row(dl,'Drawing',text(s.panel)||text(s.form));row(dl,'Comparison',s.comparison&&s.comparison.picture);row(dl,'Through the film',s.thread);row(dl,'You can then',s.promise);
+  const d=el('details');d.append(el('summary','','All details'));const d2=el('dl');
+  row(d2,'Claim',s.claim);row(d2,'Person',text(s.person));row(d2,'Why nobody saw it',s.why_silent);row(d2,'The cure',s.cure);row(d2,'New words',text(s.words));
+  if(s.map)row(d2,'Map of all parts',(s.map.fields||[]).map(f=>f+': '+text((s.map.parts||{})[f])).join('. '));
+  if(s.comparison)row(d2,'Pairs',(s.comparison.pairs||[]).map(p=>p[0]+' = '+p[1]).join('; ')+'. It breaks: '+s.comparison.breaks);
+  row(d2,'Something simpler',s.simpler);row(d2,'Do today',s.today);row(d2,'To measure',text(s.measure));row(d2,'Weak point',s.risk);row(d2,'Changed',s.changed);d.append(d2);
+  d.append(el('p','','The steps of the film:'));const ol=el('ol');(s.steps||[]).forEach(x=>ol.append(el('li','',text(x))));d.append(ol);
+  if((s.typed||[]).length){d.append(el('p','','Typed letter by letter:'));const u=el('ol');s.typed.forEach(x=>{const li=el('li');li.append(el('code','',x));u.append(li)});d.append(u)}
+  const m=el('div','mark'),y=el('button','ok','OK'),n=el('button','no','Change'),ta=el('textarea');ta.placeholder='What must change?';ta.setAttribute('aria-label','What must change in '+s.title);
+  const show=()=>{const v=A[s.id]||{};y.setAttribute('aria-pressed',String(v.s==='ok'));n.setAttribute('aria-pressed',String(v.s==='no'));ta.hidden=v.s!=='no';ta.value=v.n||'';count()};
+  y.onclick=()=>{A[s.id]=(A[s.id]||{}).s==='ok'?undefined:{s:'ok'};if(!A[s.id])delete A[s.id];show()};n.onclick=()=>{if((A[s.id]||{}).s==='no')delete A[s.id];else A[s.id]={s:'no',n:''};show();if(!ta.hidden)ta.focus()};ta.oninput=()=>{A[s.id]={s:'no',n:ta.value};count()};
+  m.append(y,n);c.append(top,sg,dl,d,m,ta);list.append(c);show();})});if(location.hash){const t=document.getElementById(location.hash.slice(1));t&&t.scrollIntoView()}}
+const load=f=>fetch(f).then(r=>r.json());
+load('stories.json').then(draw).catch(()=>{list.textContent='The stories did not load. Load the page again.'})
+ .then(()=>load('pictures.json')).then(P=>{const m=Object.fromEntries(P);for(const i of document.querySelectorAll('img[data-p]')){const u=String(m[i.dataset.p]||'');if(u.startsWith('data:image/'))i.src=u}}).catch(()=>{});
+const cp=document.getElementById('copy');cp.onclick=async()=>{const v=Object.entries(A),ok=v.filter(x=>x[1].s==='ok').map(x=>x[0]).sort(),no=v.filter(x=>x[1].s==='no').sort();
+ const t='My answers to the stories.\nOK: '+(ok.join(', ')||'none marked')+'\nChange:\n'+(no.map(x=>'- '+x[0]+': '+(x[1].n||'(no text)')).join('\n')||'none');
+ try{await navigator.clipboard.writeText(t);cp.textContent='Copied'}catch(e){const a=el('textarea');a.value=t;list.after(a);a.focus();a.select();cp.textContent='Select and copy the text'}setTimeout(()=>cp.textContent='Copy my answers',2500)};
+count();
+</script>
+</body>
+</html>

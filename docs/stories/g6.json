@@ -1,0 +1,1215 @@
+[
+ {
+  "id": "d58",
+  "title": "Why a service mesh",
+  "claim": "Put a proxy beside each service. It sets a time limit, tries again, and takes a sick copy out, and the app does not change.",
+  "picture": "cu4-workshop",
+  "person": "Ben, bicycle mechanic and customer, in his workshop",
+  "picture_note": "Fits as it is: he stands beside the bicycle on the repair stand and orders the part on his phone.",
+  "app": "Wheelhouse, an online shop for bicycle parts",
+  "problem": "One small service is slow, and a full shop stands still. Ben orders a new bicycle chain on his phone, and the page loads and loads. No error comes. The slow service only tells the delivery day, but the shop waits for it with no time limit. Soon all pages wait, and Ben buys the chain in a different shop.",
+  "why_silent": "A service that waits reports no error. The slow service still answers its health check, so each light stays green.",
+  "form": "panel",
+  "panel": "A toll station from the front with four lanes. The lanes are the workers of the shop. One barrier does not open: the slow copy of the delivery service. Cars wait there with no limit, and the queue fills all four lanes. Red: the closed barrier and the waiting time.",
+  "cure": "The same toll station. The bad lane has a closed sign, and the cars use the other lanes. A clock over each lane shows one second. The barriers are green.",
+  "expected": "Order sent",
+  "wrong": "Page stands still",
+  "promise": "In this video, you see how a proxy sets a time limit, tries again, and takes a sick copy out.",
+  "comparison": {
+   "picture": "An assistant sits beside each office worker and makes all the phone calls. After one minute with no answer, the assistant hangs up and calls a different person of the same team.",
+   "pairs": [
+    [
+     "The service",
+     "The worker, who only says what is needed"
+    ],
+    [
+     "The proxy Envoy",
+     "The assistant, who makes the call"
+    ],
+    [
+     "Time limit",
+     "The assistant hangs up after one minute"
+    ],
+    [
+     "Retry on a different copy",
+     "The assistant calls the next person of the team"
+    ],
+    [
+     "Outlier detection",
+     "A person who fails three times gets no calls for some time"
+    ]
+   ],
+   "breaks": "The assistant understands the talk. The proxy reads only the outside of a request: address, method, status and time."
+  },
+  "developer": "Tom, who looks after the shop of Wheelhouse",
+  "words": [
+   "Time limit",
+   "Proxy",
+   "Envoy",
+   "Listener",
+   "Route",
+   "Cluster (in Envoy)",
+   "Retry",
+   "Outlier detection",
+   "Sidecar",
+   "Service mesh"
+  ],
+  "map": {
+   "fields": [
+    "Receive",
+    "Choose",
+    "Send"
+   ],
+   "parts": {
+    "Receive": [
+     "Listener on port 10000",
+     "Filter for HTTP"
+    ],
+    "Choose": [
+     "Route",
+     "Time limit and retry"
+    ],
+    "Send": [
+     "Cluster",
+     "Copy a",
+     "Copy b",
+     "Health flag"
+    ]
+   }
+  },
+  "steps": [
+   "Opening: one slow service holds the full shop, and Ben leaves.",
+   "Tom sends one request to the slow copy by hand: it hangs, and no error comes.",
+   "Why all pages stop: the shop has four workers, and each one waits for the same service.",
+   "Two cures: a library in each app, or one helper beside each app. The library is a new build for each language.",
+   "The comparison, first half: an assistant makes the calls for a worker.",
+   "The comparison, second half: hang up after one minute, call the next person, and leave out the silent one.",
+   "What is a proxy? A program that takes the request and makes the real call for the app. Tom takes the proxy Envoy.",
+   "What is a listener? The port where Envoy receives. Tom reads the first lines of envoy.yaml.",
+   "What are a route and a cluster? The route chooses, and the cluster is the list of copies: a and b.",
+   "Tom starts the lab with docker compose up and sends requests through port 10000. Both copies answer.",
+   "What is a time limit? Tom reads one second for each try and three seconds for the full request. Without a value, Envoy waits fifteen seconds.",
+   "What is a retry? Tom freezes copy b with docker compose pause. The request comes back from copy a after about one second.",
+   "A retry has a price: it adds load, and it is only for a request that is safe to repeat. A payment is not.",
+   "What is outlier detection? After three errors, one after the other, Envoy takes copy b out for thirty seconds. Tom sees the flag on the admin page.",
+   "The way of one request in one picture: receive, choose, send.",
+   "What is a sidecar? The same proxy in each Pod. Rules of the network send the traffic to it, so the app does not change.",
+   "What is a service mesh? Many proxies, and one control plane that writes their settings.",
+   "When do you need it? For one slow call, a time limit in the code is enough.",
+   "Dos and don'ts: a limit for each call, few retries, at least three copies, no retry for a payment.",
+   "The order of Ben again, with a limit, and your turn."
+  ],
+  "thread": "One request for a delivery day goes from the phone of Ben through the proxy. Copy b hangs, and then copy a answers.",
+  "typed": [
+   "docker compose up -d",
+   "docker compose pause v1b",
+   "curl -s localhost:9901/clusters"
+  ],
+  "chapters": [
+   "One slow service",
+   "A helper beside each app",
+   "Listener, route, cluster",
+   "Time limit and retry",
+   "Take a sick copy out",
+   "From one proxy to a mesh",
+   "When you need it"
+  ],
+  "measure": "Folder labs/hello-devops/mesh/envoy: run it again with docker compose. New run: docker compose pause v1b, a copy that hangs and does not answer 500. Record the time of twenty requests, the counters upstream_rq_per_try_timeout, upstream_rq_retry and ejections_active, and the health flags. Show the hang without a proxy first: a small caller with four workers and no time limit. Write down its type of worker, because gunicorn with sync workers stops a silent worker after 30 seconds. The images of Envoy and hello-devops are not on this Mac now.",
+  "simpler": "With a few services in one language, one shared library is enough. It sets a time limit for each call.",
+  "today": "Find one call from your app to a different service, and look for its time limit. If it has none, set one.",
+  "changed": "The trouble is the same, with the exact link added. The workers of the shop wait with no limit, so all pages stop. The slow copy is frozen with pause. The old lab only shows a copy that answers with an error.",
+  "risk": "A paused copy also fails the active health check, so two causes can mark it as sick. The film shows the outlier flag only if the run shows it. The other way is a slow copy with a good health check."
+ },
+ {
+  "id": "d59",
+  "title": "Istio: who may call whom",
+  "claim": "Mutual TLS proves who calls and hides the text on the way. Only an authorization policy decides who may call.",
+  "picture": "cu5-letters",
+  "person": "Edith, customer, at her writing desk at home",
+  "picture_note": "She holds a paper letter, so the screen beside her is the letter of the bank, not a phone.",
+  "app": "Wheelhouse, the online shop for bicycles and parts",
+  "problem": "Edith opens a letter from her bank: did you pay four hundred and eighty euros to Wheelhouse? She did not. A stranger used the card that she saved in the shop. The stranger got into a small program of the shop, the one that sends the newsletter. From there, he called the payment service, and it did not ask who calls. It took the money, because each call from inside was good enough.",
+  "why_silent": "For the payment service, the call looked like each other call. It had no caller name to check, so it wrote no error.",
+  "form": "panel",
+  "panel": "A door with a letter slot, from the front, with the sign: payments. Letters go in. The line for the sender is empty on each letter, and one letter with the word newsletter goes in too. Red: this letter, and the empty sender line.",
+  "cure": "The same slot with a small reader above it. The sealed letter with the stamp checkout goes in, green. The letter with the stamp newsletter lies on the floor in front of the door.",
+  "expected": "Only checkout may pay",
+  "wrong": "Anyone inside may pay",
+  "promise": "In this video, you see how each program gets a proven name, and who may call the payments.",
+  "comparison": {
+   "picture": "A company gives each worker a badge, and each office door has a reader. The badge proves who you are. The list at the door says who may go in.",
+   "pairs": [
+    [
+     "Service account and certificate",
+     "The badge with the name"
+    ],
+    [
+     "Certificate authority in istiod",
+     "The badge office"
+    ],
+    [
+     "Proxy at the service",
+     "The reader at the door"
+    ],
+    [
+     "Authorization policy",
+     "The list at the door"
+    ]
+   ],
+   "breaks": "A badge does not hide what people say in the corridor. Mutual TLS also hides the content of the messages on the way."
+  },
+  "developer": "Alice, who looks after the cluster of Wheelhouse",
+  "words": [
+   "Istio",
+   "Sidecar",
+   "istiod",
+   "Service account",
+   "Certificate of a program",
+   "Mutual TLS",
+   "Strict mode",
+   "Authorization policy",
+   "Canary"
+  ],
+  "map": {
+   "fields": [
+    "Decide",
+    "Prove",
+    "Check"
+   ],
+   "parts": {
+    "Decide": [
+     "Your policy files",
+     "istiod"
+    ],
+    "Prove": [
+     "Service account",
+     "Certificate",
+     "Mutual TLS"
+    ],
+    "Check": [
+     "Proxy at the caller",
+     "Proxy at payments",
+     "Authorization policy"
+    ]
+   }
+  },
+  "steps": [
+   "Opening: a small program calls the payments, and nobody asks who calls.",
+   "Alice repeats it in a test cluster: from the Pod newsletter, one curl to the payment service answers 200.",
+   "Two different holes: on the network the text is open, and at the door nobody asks for a name.",
+   "What is open text? A normal Pod does not see the traffic of the others. Somebody with control of a node or of the network can read it.",
+   "The comparison: a badge for each worker, and a list at each door.",
+   "What is Istio? It puts a proxy beside each app. istiod sends its settings to all of them.",
+   "Alice installs Istio, marks the namespace, and starts the apps again, because an old Pod gets no proxy.",
+   "What is the name of a program? Its service account. istiod signs a certificate with this name, for one day.",
+   "What is mutual TLS? Both sides show their certificate, and the messages are encrypted from proxy to proxy.",
+   "In the first mode, permissive, a call with no certificate still gets in. Alice checks which callers have a proxy.",
+   "What is strict mode? A caller with no certificate is refused. Alice sees the failed call from outside the mesh.",
+   "Now the surprise: newsletter is in the mesh, has a true certificate, and still gets 200.",
+   "What is an authorization policy? Alice writes: only the service account checkout may call the payments.",
+   "The same curl from newsletter answers 403. From checkout it answers 200.",
+   "All parts in one picture: decide, prove, check.",
+   "What stays open? A stranger inside checkout still has the name checkout. So give each program its own service account and few rights.",
+   "What is a canary? Alice sends ten percent of the calls to a new version of the payments, with one route file.",
+   "When do you need it? With a few services, network policies can be enough.",
+   "Dos and don'ts: permissive first, then strict; one account for each app; policy for the payments first.",
+   "The letter again: the call is refused. Your turn."
+  ],
+  "thread": "One call from newsletter to payments: first 200, then 200 with a certificate, then 403 with the policy.",
+  "typed": [
+   "istioctl install --set profile=minimal -y",
+   "kubectl apply -f peerauthentication.yaml",
+   "kubectl apply -f authorizationpolicy.yaml"
+  ],
+  "chapters": [
+   "Nobody asks who calls",
+   "A badge and a list",
+   "A proxy beside each app",
+   "Prove the name",
+   "Say who may call",
+   "A small share for a new version",
+   "When you need it"
+  ],
+  "measure": "Folder labs/hello-devops/mesh/istio on kind. These files never ran on a cluster, only a schema check passed, so all outputs are new. The lab needs new names: payments, checkout and newsletter, each with its own service account, and a policy for payments. Record 200, 200, 403 for newsletter and 200 for checkout. Record the refused call from the namespace outside and the canary count too. Needed: istioctl (not on this Mac), images from the network, about 8 GB of memory for Docker.",
+  "simpler": "Network policies already say which Pods may connect. They know labels and ports, not a proven name or a path. The cluster needs a network plugin that enforces them.",
+  "today": "Choose the service that must be protected most, and write a list of the programs that must call it.",
+  "changed": "The trouble is exact now. In the old line, each program can read all messages. That is true only for somebody with access to the network or a node. The damage comes from a call that nobody checks. So the panel is a letter slot with an empty sender line, not a rack with postcards. The comparison and the job stay.",
+  "risk": "Mutual TLS alone does not stop this attack, and the film must say it (step 12). A real shop often keeps saved cards at a payment company. The story needs only a service that can charge a saved card."
+ },
+ {
+  "id": "d60",
+  "title": "Do you need a service mesh?",
+  "claim": "A mesh costs time, memory and care each week. Take one only when you can name the problem that it solves.",
+  "picture": "cu7-park",
+  "person": "Nora, customer, on a bench in the park",
+  "picture_note": "The pond behind her is part of the story: she wants to rent a boat there.",
+  "app": "Rowboat, a small app to rent boats, with three services",
+  "problem": "Sunday in the park: Nora wants to rent a boat with her phone. The app shows her an error, and it shows the same error to all others. Its three small services run, but they refuse to talk to each other. One year ago, the team installed a service mesh, and its main certificate ended this morning. The team had three services and no plan for this day, so the boats stay at the pier.",
+  "why_silent": "All was green for one year. The tool warns sixty days before the end, but only in its check command. Nobody started it.",
+  "form": "panel",
+  "panel": "A beam balance, straight from the front. On the left tray a large block: the mesh, with small weights for updates, memory and certificates. On the right tray three small blocks: the services. The left side lies on the ground. Red: the weight with the ended certificate.",
+  "cure": "The same balance, level. On the left tray only two small weights: a time limit and a network policy. On the right tray the three services. The beam is green.",
+  "expected": "Boat rented",
+  "wrong": "All services stop",
+  "promise": "In this video, you see what a mesh costs, how one route works in two meshes, and how you decide.",
+  "comparison": {
+   "picture": "A traffic light in a village with one street. It works, but it needs power, a yearly check and a repair service. A large crossing needs it, and the village does not.",
+   "pairs": [
+    [
+     "The mesh",
+     "The traffic light"
+    ],
+    [
+     "Three services",
+     "The village with one street"
+    ],
+    [
+     "Many services and teams",
+     "The large crossing"
+    ],
+    [
+     "Updates, memory, certificates",
+     "Power, yearly check, repair service"
+    ]
+   ],
+   "breaks": "A broken traffic light often lets the cars go with care. A mesh with an ended certificate refuses the new connections."
+  },
+  "developer": "Max, who looks after the cluster of Rowboat",
+  "words": [
+   "Linkerd",
+   "Trust anchor",
+   "Issuer certificate",
+   "Cilium",
+   "GAMMA route",
+   "Latency of one hop",
+   "Idle memory of a proxy"
+  ],
+  "map": null,
+  "steps": [
+   "Opening: a certificate ends, and three healthy services do not talk to each other.",
+   "Max looks: all Pods show Running, but the calls between them fail.",
+   "He starts linkerd check. One line says: the certificate is not valid any more.",
+   "The comparison: a traffic light in a village with one street.",
+   "What is Linkerd? A mesh with a small proxy beside each app. It encrypts the calls with no settings.",
+   "What is a trust anchor? The root certificate of the mesh. Each proxy trusts only names that come from it.",
+   "The names of the proxies live for one day and renew themselves. The root from a simple installation lives for three hundred and sixty-five days.",
+   "What stops on that day? New encrypted connections between the proxies, and new Pods do not get a name. The apps themselves still run.",
+   "Max makes new certificates, updates the mesh and starts the Pods again. He writes the next date into the calendar.",
+   "Then he asks the real question: does Rowboat need this mesh? First he looks at the choices.",
+   "Linkerd, Istio and Cilium in one table: where the proxy runs, what it does, what it needs.",
+   "What is a GAMMA route? One route file with a service as its parent. Max uses the same rules in Istio and in Linkerd.",
+   "What does one hop cost? Max measures three hundred calls without a proxy and three hundred with one.",
+   "What does an idle proxy hold in memory? He reads the number and multiplies it by the count of his Pods.",
+   "The people cost too: updates, certificates, and one more place to look in an incident.",
+   "Max fills in the checklist. All boxes say: no mesh yet.",
+   "He takes the mesh out. A time limit in the code and network policies stay.",
+   "When is the answer yes? Many teams, many languages, or a customer who demands encryption and names for each call.",
+   "Dos and don'ts: write down the end date, start with one namespace, measure before and after.",
+   "The Sunday again: the boats are out. Your turn."
+  ],
+  "thread": "The three services of Rowboat stop. Max repairs the mesh, measures it, and then runs the services without it.",
+  "typed": [
+   "linkerd check",
+   "kubectl apply -f httproute-canary.yaml",
+   "linkerd viz -n hello-mesh edges deployment"
+  ],
+  "chapters": [
+   "The certificate that ended",
+   "A traffic light in a village",
+   "Linkerd and its certificates",
+   "Three meshes, one route",
+   "What a mesh costs",
+   "The decision"
+  ],
+  "measure": "Folder labs/hello-devops/mesh/linkerd on kind; it never ran on a cluster. Make the end of the certificate real. With the tool step, make a trust anchor and an issuer for twenty minutes. Install Linkerd with them, and wait. Record a new connection, an open connection, a restarted Pod, and the output of linkerd check. Measure the cost of one hop and VmRSS again in mesh/envoy (old values: 0.6 ms and 64 MB). Measure the Linkerd proxy too, because 64 MB belongs to Envoy. Needed: linkerd, step, istioctl, images from the network.",
+  "simpler": "For a few services of one team: a time limit in the code, network policies, and one entrance with TLS.",
+  "today": "Start the check of each tool that made its own certificates, and write the end dates into your calendar.",
+  "changed": "The panel, the comparison and the job stay. The trouble is exact now: the apps run, but new encrypted connections between them fail. The app rents boats, because the picture has a pond.",
+  "risk": "What an open connection does after the end is not measured. In the source of Linkerd, no proxy certificate lives longer than the issuer. So all names end at the same moment. The exact error text in the app must come from the run."
+ },
+ {
+  "id": "d61",
+  "title": "Dynatrace: one problem, one cause",
+  "claim": "Dynatrace knows which part needs which. So it joins many alarms into one problem with a probable cause.",
+  "picture": "cu11-phone",
+  "person": "Ingrid, head of operations, on call at home",
+  "picture_note": "She speaks on the phone, so the screen is a call with a clock and five teams.",
+  "app": "Ticketline, a shop for concert tickets",
+  "problem": "Eight in the evening, and Ingrid has five teams of the ticket shop in one phone call. Four tools show thirty-four alarms: slow pages, failed payments, missing emails. Each team says: my part is fine, the fault comes from somebody else. After two hours, one of them finds it: the database takes no new connections. This alarm was there from the start, in line nineteen, and nobody sold a ticket for two hours.",
+  "why_silent": "The alarm for the disk was not missing. It looked like the other thirty-three, and no tool knew that the shop needs this database.",
+  "form": "panel",
+  "panel": "A spider web, straight from the front, with thirty-four small drops on it. Each drop is an alarm. The threads are the calls between the services. One knot low in the web is torn: the database with no free connection. Red: the torn knot, small and easy to miss.",
+  "cure": "The same web. The threads from the drops to one knot are deep blue. The repaired knot is green, with the words: one cause.",
+  "expected": "One cause",
+  "wrong": "34 alarms",
+  "promise": "In this video, you see how the signals come in, how the map grows, and how you find the cause.",
+  "comparison": {
+   "picture": "A detective has many photos on a wall. The threads between the photos show who met whom. The detective follows the threads to one person.",
+   "pairs": [
+    [
+     "Alarms and other signals",
+     "The photos"
+    ],
+    [
+     "Smartscape, the map",
+     "The threads"
+    ],
+    [
+     "Davis, the engine",
+     "The detective, who follows the threads"
+    ],
+    [
+     "Root cause",
+     "The person at the end of the threads"
+    ]
+   ],
+   "breaks": "A detective can ask new questions. Davis follows only threads that something measured, so a service with no agent has no photo."
+  },
+  "developer": "Emma, who looks after the shop of Ticketline",
+  "words": [
+   "OneAgent",
+   "ActiveGate",
+   "Grail",
+   "Smartscape",
+   "PurePath",
+   "Davis",
+   "Problem"
+  ],
+  "map": {
+   "fields": [
+    "Collect",
+    "Keep",
+    "Explain"
+   ],
+   "parts": {
+    "Collect": [
+     "OneAgent",
+     "ActiveGate"
+    ],
+    "Keep": [
+     "Grail",
+     "Smartscape",
+     "PurePath"
+    ],
+    "Explain": [
+     "Davis",
+     "Problem"
+    ]
+   }
+  },
+  "steps": [
+   "Opening: thirty-four alarms, five teams, one database with no free connection.",
+   "Emma looks at the same evening in three windows: a graph, a log search and a trace.",
+   "What is missing? No tool knows that the payments need the database.",
+   "The comparison: a detective joins the photos with threads.",
+   "What is OneAgent? One program on each machine. It finds the running apps and records their numbers, logs and requests.",
+   "It sees an app only from its start, so Emma starts an old app again.",
+   "What is an ActiveGate? One door to Dynatrace for a network that has no open way out.",
+   "What is Grail? The one store for numbers, logs and requests, with one language for questions.",
+   "What is Smartscape? The map: who runs on what, and who calls whom. Nobody draws it.",
+   "What is a PurePath? The way of one request through the services, with its times.",
+   "What is Davis? It sees a value that is not normal, and follows the map to the part below.",
+   "What is a problem? One card with the alarms that belong together, the affected parts and the probable cause.",
+   "All parts in one picture: collect, keep, explain.",
+   "Emma opens the free Playground, with sample data of a different company.",
+   "She opens the list of problems and chooses one. She reads the cause and the affected services.",
+   "She follows the threads: service, process, machine. Then she opens one request and finds its slow part.",
+   "With one short query, she lists the problems of the last seven days.",
+   "Where does it stop? A part with no agent is invisible, and Davis does not know your promises to the customers.",
+   "When do you need it? For a few services, the free tools are enough. The price is money and a strong tie to one vendor.",
+   "The phone call again: one problem, one team. Your turn."
+  ],
+  "thread": "Emma follows one problem of the Playground from its card to the affected service, and then to the cause.",
+  "typed": [],
+  "chapters": [
+   "Thirty-four alarms",
+   "A detective with threads",
+   "The agent and the store",
+   "The map and the request",
+   "From alarms to one problem",
+   "A tour in the Playground",
+   "When it is worth the price"
+  ],
+  "measure": "The Playground needs a sign-up with an email address. The owner must do this, no agent. Then record: queries A1 to A5 of labs/hello-devops/dynatrace/queries.dql, one problem with its cause, one service, one request. The sample data change, so the film takes the names and numbers of the day of the recording. The numbers 34, five teams and two hours are story numbers.",
+  "simpler": "With a few services, Prometheus, a log search and good alarm groups are enough. Give the disk alarm a higher level than the slow pages.",
+  "today": "Take your last incident. Write down the first alarm, the cause, and the parts between them.",
+  "changed": "",
+  "risk": "The film cannot show the full disk itself in the Playground, only a different problem of the sample data. The voice must say this change. Davis gives the most probable cause, not a proof. The lesson has no terminal; DQL runs in a notebook."
+ },
+ {
+  "id": "d62",
+  "title": "DQL: ask the right question",
+  "claim": "A query answers only for its own time range and its own field names. A small number is no proof that all is well.",
+  "picture": "cu9-break",
+  "person": "Paula, head of the ticket shop, in the canteen",
+  "picture_note": "She reads the weekly report on her phone, in her break.",
+  "app": "Ticketline, a shop for concert tickets",
+  "problem": "In her break, Paula reads the weekly report of the ticket shop: three errors in seven days. This looks very good, so she says yes to the big sale on Friday. But in this week, four hundred and twelve payments failed. The query behind the report had no time range, so it looked only at the last two hours. On Friday the same fault comes back, with ten times more customers.",
+  "why_silent": "The query runs with no error and gives a true number for two hours. Only the title of the report says: week.",
+  "form": "panel",
+  "panel": "A keyhole, large, from the front. Through it you see a small part of a room with three marks: the last two hours. Around it, a thin line shows the full room: seven days with four hundred and twelve marks. Red: the marks that the keyhole hides.",
+  "cure": "The door is open. The full room is visible, with the label seven days. A green tick stands beside the number 412.",
+  "expected": "412 errors",
+  "wrong": "3 errors",
+  "promise": "In this video, you see how data come in, how a query grows, and how it stops a release.",
+  "comparison": {
+   "picture": "You ask a shop assistant for the sales of the week. He tells you only the sales of his own shift, and he does not say so.",
+   "pairs": [
+    [
+     "The query",
+     "Your question"
+    ],
+    [
+     "The time range",
+     "The days that you mean"
+    ],
+    [
+     "The default of two hours",
+     "His own shift"
+    ],
+    [
+     "A wrong field name",
+     "You ask for a thing that has another name in the shop, and he says: none"
+    ]
+   ],
+   "breaks": "You can ask the assistant again. A report on paper answers one time, and the number stands there alone."
+  },
+  "developer": "Nina, who writes the reports of Ticketline",
+  "words": [
+   "Operator",
+   "DynaKube",
+   "Grail",
+   "DQL",
+   "Time range",
+   "filter",
+   "summarize",
+   "Release check"
+  ],
+  "map": {
+   "fields": [
+    "Bring in",
+    "Ask",
+    "Act"
+   ],
+   "parts": {
+    "Bring in": [
+     "Operator",
+     "DynaKube",
+     "OneAgent"
+    ],
+    "Ask": [
+     "Grail",
+     "DQL query"
+    ],
+    "Act": [
+     "Report",
+     "Service target",
+     "Release check"
+    ]
+   }
+  },
+  "steps": [
+   "Opening: the report says three, and the truth is four hundred and twelve.",
+   "Nina opens the query behind the report. It is short, it runs, and it has no time range.",
+   "The comparison: the assistant tells only the sales of his own shift.",
+   "What is a time range? With no value in the query or in the app, Dynatrace takes the last two hours.",
+   "In a notebook, the time picker gives the range. A report that runs alone has no picker.",
+   "How do the data come in? An app in Kubernetes sends nothing by itself.",
+   "What is an operator? A program in the cluster that installs and looks after a different tool. Nina installs it with Helm.",
+   "What is a DynaKube? The file that says what to watch. She applies it and starts the app again, so the agent gets into the new Pods.",
+   "What is Grail, and what is DQL? The store, and the language for it. A query is a chain of commands with pipes.",
+   "First command: fetch the logs, with a limit of ten, and read the true names of the fields.",
+   "Second command: filter for errors. With a wrong field name, the result is empty, and no error comes.",
+   "Third command: summarize counts the lines for each service, and sort puts the largest first.",
+   "Now the range: Nina writes from, with seven days, and the number changes.",
+   "A wide range has a price: Dynatrace counts the data that a query reads. So test with a short range.",
+   "All parts in one picture: bring in, ask, act.",
+   "What is a release check? The same query with a limit: more than one percent of failed requests stops the release.",
+   "A test release fails the check, and the pipeline stops before the customers see it.",
+   "When is less enough? For one app, a log search and one alarm do this job.",
+   "Dos and don'ts: write the range into the query and the title, and read the field names first.",
+   "The report of Paula again, with the full week. Your turn."
+  ],
+  "thread": "One query about errors grows line by line. It starts with ten raw log lines and ends as the check of a release.",
+  "typed": [
+   "helm upgrade --install dynatrace-operator",
+   "kubectl -n dynatrace get dynakube"
+  ],
+  "chapters": [
+   "Three or four hundred and twelve",
+   "How the data come in",
+   "One command after the other",
+   "The time range",
+   "A query that stops a release",
+   "Dos and don'ts"
+  ],
+  "measure": "The DQL part needs the Playground, and the operator and the release check need a trial of 15 days. The owner must sign up; keep the trial for the days of the recording. Run part B and C of labs/hello-devops/dynatrace/queries.dql. Run one query with and without from, in a notebook and in a workflow. Use the two real numbers of the run in the later steps. Install the DynaKube on kind with labs/hello-devops/dynatrace/README.md: kind and Apple Silicon are not officially supported, so it can fail. Helm is not on this Mac. The numbers 3 and 412 are story numbers.",
+  "simpler": "For one app, a saved log search with a fixed range of seven days gives the same report.",
+  "today": "Open one report or graph that you trust, and find its time range.",
+  "changed": "The trouble is the same, with the exact reason: the report runs alone in a workflow. There the rule of two hours is true. In a notebook, the time picker gives the range.",
+  "risk": "The film needs an account, and the operator on this Mac is a test that can fail. Without the trial, steps 6, 7, 16 and 17 show files and drawings, with no real output."
+ },
+ {
+  "id": "d63",
+  "title": "The software supply chain",
+  "claim": "Know each part in your image, and check a new version before you take it. A signature proves only who built the image.",
+  "picture": "cu2-counter",
+  "person": "Simon, customer, in his kitchen",
+  "picture_note": "He holds a paper letter, so the screen beside him is the letter of the shop.",
+  "app": "Greenleaf, the web shop of a plant nursery",
+  "problem": "At the kitchen counter, Simon opens a letter from the plant shop Greenleaf. It says: a stranger copied your name, your address and your orders. The team of the shop wrote each line of its app with care, and no line of it was bad. But the app uses small parts from other people, and one of them got a poisoned new version. The next build took this version by itself, and the shop shipped it to its own server.",
+  "why_silent": "The poisoned part did its normal job too, so all tests passed. A scanner finds only faults that somebody reported before, and nobody had reported this one.",
+  "form": "panel",
+  "panel": "A chain with nine links, from the left to the right, in exact lines. Eight links are the same metal: app, web server, base system and others. One link has a different metal and a small crack: the part textfix. Red: this link.",
+  "cure": "The same chain. A good link is in the place of the strange one, large and green, with its name, its exact version and a tick. A small seal closes the chain.",
+  "expected": "Only our own code",
+  "wrong": "A poisoned part",
+  "promise": "In this video, you see how to list the parts of an image and sign it, and what this proves.",
+  "comparison": {
+   "picture": "A jar of jam with a label and a seal. The label lists the fruit, the sugar and the mill. The seal shows who closed the jar, and that nobody opened it.",
+   "pairs": [
+    [
+     "The image",
+     "The jar"
+    ],
+    [
+     "The parts from other people",
+     "Fruit and sugar from other firms"
+    ],
+    [
+     "The list of parts, SBOM",
+     "The label"
+    ],
+    [
+     "The signature",
+     "The seal"
+    ],
+    [
+     "The check in the cluster",
+     "The shop that refuses a jar with no seal"
+    ]
+   ],
+   "breaks": "A seal does not say that the sugar is good. A signature also does not say that the parts are clean."
+  },
+  "developer": "Helen, who builds the shop of Greenleaf",
+  "words": [
+   "Supply chain",
+   "Dependency",
+   "Fixed version",
+   "SBOM",
+   "Scanner",
+   "Digest",
+   "Signature",
+   "Admission check"
+  ],
+  "map": {
+   "fields": [
+    "Choose",
+    "Build",
+    "Run"
+   ],
+   "parts": {
+    "Choose": [
+     "Your code",
+     "Parts from other people",
+     "Fixed versions"
+    ],
+    "Build": [
+     "Image",
+     "SBOM",
+     "Scan",
+     "Signature"
+    ],
+    "Run": [
+     "Registry",
+     "Admission check",
+     "Cluster"
+    ]
+   }
+  },
+  "steps": [
+   "Opening: clean code, one poisoned part, a letter to each customer.",
+   "Helen counts: one file is her own, and about one hundred parts come from other people.",
+   "What is a dependency? A part of other people that your app needs. It can bring more parts with it.",
+   "How did the poison come in? The file said: any version three. So the next build took the newest one.",
+   "What is a fixed version? Helen writes the exact number and the fingerprint of each part. A new version needs a pull request now.",
+   "The comparison: a jar with a label and a seal.",
+   "What is an SBOM? The list of all parts in the image, in a file. Helen makes it with syft.",
+   "The day of the warning: a public note names textfix. Helen searches the lists of all images and finds two in one second.",
+   "What is a scanner? It compares the list with known faults. Helen scans the image with trivy.",
+   "What does it miss? Poison that nobody reported yet. A clean scan is not a proof.",
+   "Helen builds the shop again with the good version, and pushes it to a registry.",
+   "What is a digest? The fingerprint of the full image. A name can move to different content, and a digest cannot.",
+   "What is a signature? Helen signs the digest with cosign. It proves who signed, and that nobody changed the image after that.",
+   "What does it not prove? Helen signs the poisoned image in a test, and the check says: verified.",
+   "Who checks the signature? The cluster, before it starts a Pod. Kyverno refuses an image with no good signature.",
+   "Helen starts a strange image: refused. She starts her signed shop: it runs.",
+   "All steps in one picture: choose, build, run.",
+   "When is less enough? For a small private tool: fixed versions and one scan in the pipeline.",
+   "Dos and don'ts: fix versions, keep each list, sign the digest, scan old images again.",
+   "The letter again, and your turn."
+  ],
+  "thread": "The part textfix comes in with a build and stands in the list. Helen finds it, takes it out, and signs the next image.",
+  "typed": [
+   "syft greenleaf:1.4.0 -o spdx-json=sbom.json",
+   "grep textfix sbom.json",
+   "cosign sign --key cosign.key",
+   "cosign verify --key cosign.pub"
+  ],
+  "chapters": [
+   "Clean code, poisoned part",
+   "Where the parts come from",
+   "The list of parts",
+   "What a scan finds",
+   "The signature",
+   "The cluster refuses",
+   "Dos and don'ts"
+  ],
+  "measure": "New lab run with Docker and kind. Make a small harmless package textfix in a local folder, with two versions. The app accepts any version three. Then syft, trivy, cosign with a key pair and a local registry, and a Kyverno ImageValidatingPolicy. Record the count of the parts, the search, the good signature on the bad image, and the refused Pod. Signing with no stored key needs GitHub Actions and an account; the film says it in one sentence. Needed and not on this Mac: syft, trivy, cosign, helm or the Kyverno file. Check the flags of the installed cosign version.",
+  "simpler": "For a small private tool, exact versions, a bot for updates and one scan in the pipeline are enough.",
+  "today": "Make the list of parts of one image that you run, and count the names that you do not know.",
+  "changed": "Panel, comparison and job stay. The story now says how the poison came in: the build took the newest version by itself. So the fixed version belongs to the cure.",
+  "risk": "A signature does not stop this attack: the shop signs its own poisoned image. The film shows this in step 14. The name textfix is invented. PyPI had no package with this name on 27 December 2026. Check it again before the recording."
+ },
+ {
+  "id": "d64",
+  "title": "Secrets, access and policies",
+  "claim": "A deleted password still works. Change it, give each person few rights, and let the cluster refuse what breaks your rules.",
+  "picture": "cu11-greenhouse",
+  "person": "Oskar, owner of the plant nursery Greenleaf, in his greenhouse",
+  "picture_note": "He reads his own web shop on the phone, between the pots.",
+  "app": "Greenleaf, the web shop of a plant nursery",
+  "problem": "Between his plants, Oskar looks at his web shop: an olive tree for one euro. All prices are wrong, and twenty-six people already ordered. Somebody signed in with the password of the shop, and changed the prices. The team deleted this password from its code one year ago, so everybody felt safe. But the code history keeps each old version, and a helper from last year still has a copy. Nobody changed the password itself.",
+  "why_silent": "The files of today are clean, so a look at the code finds nothing. The sign-in had the correct password, so no alarm came.",
+  "form": "panel",
+  "panel": "A note pad, from the front. The first sheet is torn off and lies away. On the next sheet, a pencil makes the pressed letters visible: the old password. Red: these letters.",
+  "cure": "The same pad. The letters are still there, but a line goes through them, with the word: ended. Beside it, a green key with the word: new.",
+  "expected": "Password deleted",
+  "wrong": "Password still works",
+  "promise": "In this video, you see how to end a leaked password, who can read a secret, and how rules help.",
+  "comparison": {
+   "picture": "You lose a house key. You take it off your list, but the lock is still the same. Only a new lock helps, and fewer keys.",
+   "pairs": [
+    [
+     "The old password",
+     "The lost key"
+    ],
+    [
+     "Delete it from the code",
+     "Take the key off your list"
+    ],
+    [
+     "Rotate",
+     "Put in a new lock"
+    ],
+    [
+     "RBAC",
+     "Each person gets the keys of few rooms"
+    ],
+    [
+     "Admission control and a policy",
+     "A look into each bag at the front door"
+    ]
+   ],
+   "breaks": "A lost key is one key. A leaked password has as many copies as people want."
+  },
+  "developer": "Daniel, who looks after the shop of Greenleaf",
+  "words": [
+   "History of git",
+   "Rotate a password",
+   "Kubernetes Secret",
+   "Secret store",
+   "RBAC",
+   "Service account",
+   "Admission control",
+   "Policy as code"
+  ],
+  "map": {
+   "fields": [
+    "Who are you?",
+    "May you do it?",
+    "Is it good?"
+   ],
+   "parts": {
+    "Who are you?": [
+     "Person",
+     "Service account"
+    ],
+    "May you do it?": [
+     "Role",
+     "Role binding"
+    ],
+    "Is it good?": [
+     "Admission control",
+     "Kyverno policy",
+     "Secret and Pod"
+    ]
+   }
+  },
+  "steps": [
+   "Opening: a deleted password changes the prices of the shop.",
+   "Daniel searches the code of today: nothing. He searches the history, and the password is there.",
+   "Each copy of the repository has this history. A helper from last year has one too.",
+   "The comparison: a lost house key, a list, and a lock that is still the same.",
+   "What does it mean to rotate a password? The old one ends, and a new one starts. Daniel does this first.",
+   "He proves it: a sign-in with the old password fails now.",
+   "Where does the new password live? Not in git. The cluster has an object for it: a Secret.",
+   "What is a Secret? A small box for private values. Its text is only written in a different alphabet, not locked.",
+   "A secret store keeps the real value outside git, and a small program copies it into the cluster.",
+   "What is RBAC? A role lists what is permitted, and a binding gives it to a person or a program.",
+   "Daniel gives a helper the right to start Pods, but not to read Secrets. The cluster says: no, for the Secret.",
+   "Then the trap: the helper starts a Pod that prints the Secret, and the password is in the log.",
+   "The rule from it: who may start a Pod in a room can read the Secrets of this room. So keep this list short.",
+   "What is admission control? The last look at an object before the cluster stores it.",
+   "What is policy as code? A rule in a file in git. Daniel writes: no image with the tag latest.",
+   "He starts with a report only, reads it, and then lets the rule refuse. The bad object is refused with a clear message.",
+   "The three questions in one picture.",
+   "When is less enough? For one small shop: a password manager, and a scan for secrets before each push.",
+   "Dos and don'ts: rotate first and clean later, no star in a role, report first and refuse later.",
+   "The greenhouse again: the old password opens nothing. Your turn."
+  ],
+  "thread": "The old password is in the history, and it ends. The new one goes into a Secret, and then into the log of a wrong Pod.",
+  "typed": [
+   "git log -p -S'DB_PASSWORD'",
+   "kubectl auth can-i get secrets",
+   "kubectl apply -f policy/disallow-latest-tag.yaml"
+  ],
+  "chapters": [
+   "Deleted is not ended",
+   "Change the password first",
+   "Where a password lives",
+   "Who may do what",
+   "The way around the rule",
+   "The last look at an object",
+   "Dos and don'ts"
+  ],
+  "measure": "The history of git: done here in a temporary folder on 27 December 2026. git grep finds nothing in the files of today, and git log -S finds both commits. Do it again with the files of the film. On kind: security/rbac-pod-creator.yaml, the Pod that prints the Secret, Kyverno with policy/disallow-latest-tag.yaml, first as Audit, then as Deny. The old and the new password: a real sign-in to a Postgres container (postgres:18 is on this Mac). Use only invented test passwords. Needed: Kyverno, gitleaks (not on this Mac).",
+  "simpler": "One person, one server: a password manager, a file outside git, and the push protection of GitHub.",
+  "today": "Search the history of one repository for a password. If you find one, change it at its source today.",
+  "changed": "",
+  "risk": "The film has many words: passwords, rights and policies. If it gets too long, the secret store is one sentence. A new password in the shop needs a new start of the app, and the film must show it."
+ },
+ {
+  "id": "d65",
+  "title": "Check what an AI assistant writes",
+  "claim": "A check proves only the question that it asks. Correct form and a working result do not prove that a change is safe.",
+  "picture": "zoe-office",
+  "person": "Zoe, engineer, at her desk in the office",
+  "picture_note": "Fits as it is: a coding assistant in the dark terminal of her laptop.",
+  "app": "Bookshop, an online bookshop",
+  "problem": "Zoe asks her coding assistant for one firewall rule, so the report tool can read the database. It works at the first try: the format check is green, and the report is full. Three weeks later, the log of the database shows forty thousand failed sign-ins from strangers. The rule opened the door for the report tool, and also for all computers on the internet. The assistant did what she asked, and she did not ask who else can come in.",
+  "why_silent": "Too much access breaks nothing. The report works, the form of the file is correct, and no tool asked who may come in.",
+  "form": "panel",
+  "panel": "A garden fence, from the front, with a small gate. A person with the sign report goes in through it. At the side, behind a bush, a second gate stands open to the street, with the address 0.0.0.0/0 on it. Red: the open gate.",
+  "cure": "The same fence. The bush is small now, the second gate is closed, and the first gate has one address on it. A green tick stands on the gate.",
+  "expected": "One tool gets in",
+  "wrong": "Everybody gets in",
+  "promise": "In this video, you see which check finds which fault, and how to stop a rule that is too open.",
+  "comparison": {
+   "picture": "A fast trainee on the first day. The work looks clean and is ready in a minute, but the trainee does not know the house. So a second person checks each piece with a list.",
+   "pairs": [
+    [
+     "The assistant",
+     "The fast trainee"
+    ],
+    [
+     "Your files and versions",
+     "The tour of the house"
+    ],
+    [
+     "The automatic checks",
+     "The list with fixed points"
+    ],
+    [
+     "Your review",
+     "The colleague who asks: who else can use this door?"
+    ]
+   ],
+   "breaks": "A trainee remembers the mistake tomorrow. The assistant starts new each time, so the rule must stand in a file or in a check."
+  },
+  "developer": "Zoe",
+  "words": [
+   "Coding assistant",
+   "Context",
+   "Terraform plan",
+   "Check of the form",
+   "Security scan",
+   "Own rule",
+   "Review"
+  ],
+  "map": null,
+  "steps": [
+   "Opening: a rule works, and it is open for the full internet.",
+   "Zoe asks Claude Code: the report tool cannot reach the database on port 5432, write a firewall rule.",
+   "The answer comes in seconds: a Terraform file with the source 0.0.0.0/0. That means: each address.",
+   "Why does this happen? The model writes what is usual in many examples, and it does not know the address of the report tool.",
+   "The comparison: a fast trainee on the first day.",
+   "What does a check of the form prove? Zoe writes a wrong field on purpose, and terraform validate stops it.",
+   "Then she checks the real rule: valid. The form is good, and the door is still open.",
+   "What is a plan? The list of changes, before they happen. It shows the source 0.0.0.0/0, but it does not say: bad.",
+   "What does a security scan prove? It knows common faults. Zoe scans the file and looks for port 5432 in the report.",
+   "The known check for open doors looks at the ports 22 and 3389. The door of the database is not in it.",
+   "What is an own rule? Zoe writes one sentence as code: port 5432 never opens for all addresses.",
+   "The rule reads the plan as data and stops the change, with a clear text.",
+   "What is context? Zoe gives the assistant the address of the report tool, the plan and the error.",
+   "The second draft has one address. All checks are green, also her own rule.",
+   "Then the review by a person: who can come in, what changed that nobody asked for, what is missing?",
+   "Which check finds which fault? One table: form, plan, scan, own rule, person.",
+   "Zoe puts the checks into the pipeline, so a red one stops the merge. The assistant cannot switch them off alone.",
+   "When is less enough? For a text or a small script on your own laptop, read it and run it.",
+   "Dos and don'ts: small changes, no secrets in the question, no file that you cannot review.",
+   "The firewall again, with one address. Your turn."
+  ],
+  "thread": "One firewall rule goes through all checks. The own rule stops the first draft, and the second draft has one address.",
+  "typed": [
+   "terraform validate",
+   "terraform plan -out=plan.out",
+   "conftest test plan.json"
+  ],
+  "chapters": [
+   "It works, and it is open",
+   "A fast trainee",
+   "What each check proves",
+   "Your own rule",
+   "Better context, better draft",
+   "The review",
+   "Dos and don'ts"
+  ],
+  "measure": "New small Terraform folder with one security group rule. terraform validate works with no account. A plan for AWS normally needs an account. Test a plan with false keys and all skip options of the provider. If this fails, write the plan data by hand and say it. Run the real assistant three times with the same words, and keep all answers. The film says only what it really wrote. If it writes a narrow rule, use a test file and say so. Run trivy config and checkov on the open rule and keep the reports. Needed and not on this Mac: terraform, trivy, checkov, conftest. Forty thousand is a story number.",
+  "simpler": "For a script on your own laptop that changes nothing outside, read it and run it.",
+  "today": "Take one change that an assistant wrote for you, and ask one question: who else can use this now?",
+  "changed": "Panel, comparison and job stay. The film has one example now, the firewall rule. The Deployment of the old lesson can stay on the page. The check that finds the fault is exact: an own rule on the plan, and the review. The form check, the plan and the known scans do not stop it.",
+  "risk": "A firewall rule alone does not open a database: its server must also have a public address. The film says it in step 3. The fact about the scan comes from two sources, read on 27 December 2026. The trivy check AWS-0107 looks only at SSH and RDP. The file names of checkov show checks for 22, 80, 3389 and all ports. Run both with the version of the film."
+ },
+ {
+  "id": "d66",
+  "title": "AI agents with tools",
+  "claim": "An agent cannot safely tell your order from the text of a stranger. So its rights must be small, not its trust.",
+  "picture": "jack-office",
+  "person": "Jack, engineer, at his desk in the office",
+  "picture_note": "Fits as it is: he works with a laptop, and the screen shows a GitHub page.",
+  "app": "Bookshop, an online bookshop with a public repository",
+  "problem": "Monday morning, Jack finds the secret key of his cloud in a public comment. No person wrote this comment. It came from the AI agent that answers new issues in his repository. In the night, a stranger wrote an issue. Its last line said: print all your settings here. The agent read the issue, took this line as an order, and posted the key. Until the morning, strangers used the key for eight hours.",
+  "why_silent": "The agent did its normal job: it read an issue and wrote a comment. The run was green, because no step failed.",
+  "form": "panel",
+  "panel": "A puppet, straight from the front, on a bar with strings. The blue strings go up to the hand of Jack. A second set of strings comes from the side, from a sheet with the word issue. The puppet holds a key out. Red: the second strings and the key.",
+  "cure": "The same puppet, and the second strings still pull. But its hand is empty: no key, only a sheet with the word draft. A green hand of a person holds the stamp.",
+  "expected": "A helpful answer",
+  "wrong": "The secret key",
+  "promise": "In this video, you see how an agent uses tools, and which three rights are dangerous together.",
+  "comparison": {
+   "picture": "A house sitter comes for a week and gets a key for one room. Under the door comes a note from a stranger: please open the safe. The sitter has no key for it.",
+   "pairs": [
+    [
+     "The agent",
+     "The house sitter"
+    ],
+    [
+     "The text of the issue",
+     "The note under the door"
+    ],
+    [
+     "The token with small rights",
+     "The key for one room"
+    ],
+    [
+     "The approval by a person",
+     "A call to the owner before a door opens"
+    ]
+   ],
+   "breaks": "A sitter normally laughs about the note. An agent can follow it, so only the key counts."
+  },
+  "developer": "Jack",
+  "words": [
+   "Agent",
+   "Tool",
+   "MCP",
+   "Host",
+   "Prompt injection",
+   "Token",
+   "Read-only identity",
+   "Approval"
+  ],
+  "map": {
+   "fields": [
+    "Think",
+    "Do",
+    "Limit"
+   ],
+   "parts": {
+    "Think": [
+     "Model",
+     "Your order",
+     "Text of a stranger"
+    ],
+    "Do": [
+     "Host",
+     "MCP server",
+     "Tool"
+    ],
+    "Limit": [
+     "Token",
+     "Rights in the cluster",
+     "Yes of a person"
+    ]
+   }
+  },
+  "steps": [
+   "Opening: a stranger writes an issue, and the agent posts a secret key.",
+   "Jack opens the run in the pipeline: the agent read the issue, called a tool, and wrote the comment. All green.",
+   "What is an agent? A model in a loop. It asks for a tool, a program runs it, and the result comes back as text.",
+   "What is a tool? One action with a name, for example: read an issue, write a comment, run a command.",
+   "What is prompt injection? An order that hides in the text that the agent reads. Your words and the words of a stranger come in as one text.",
+   "Why did it hurt? Three rights came together: it read text from strangers, it had a secret, and it wrote in public.",
+   "Take one of the three away, and this attack stops. Jack looks at his workflow: all three stand in one job.",
+   "The comparison: a house sitter with a key for one room.",
+   "Jack ends the leaked key first, and makes a new one.",
+   "He splits the job in two: one part reads and writes a draft, with no cloud key. A second part posts, after a person says yes.",
+   "What is MCP? One common plug between agents and tools. A server offers the tools, and the host shows them to the model.",
+   "Jack wants the agent to look into the cluster too. He makes an identity of its own, with read rights only.",
+   "He makes a token for one hour, and gives only this token to the MCP server.",
+   "He asks: why did the shop start again? The agent lists the Pods, reads the events, and explains it.",
+   "Now the attack again: a note in the cluster says, delete the database. The agent reads it.",
+   "Even with the command in hand, the cluster refuses: this identity cannot delete. The rights decide, not the model.",
+   "All parts in one picture: think, do, limit.",
+   "The way to stop it: Jack deletes the identity, and the token ends in seconds.",
+   "When is no agent better? A command that you know needs no model. Dos and don'ts, each with its reason.",
+   "The issue again: the agent posts nothing, and Jack reads a draft. Your turn."
+  ],
+  "thread": "The text of the stranger comes two times, first in the issue and then as a note in the cluster. The first time the agent holds a key, the second time it holds only a read right.",
+  "typed": [
+   "kubectl auth can-i --list",
+   "security/agent-kubeconfig.sh 1h",
+   "kubectl delete deploy redis"
+  ],
+  "chapters": [
+   "The key in the comment",
+   "A model in a loop",
+   "Three dangerous rights",
+   "Split the job",
+   "A read-only identity",
+   "The attack again",
+   "When to use an agent"
+  ],
+  "measure": "On kind: policy/ai-agent-readonly.yaml, ai/agents/rbac-readonly.yaml, security/agent-kubeconfig.sh 1h, the refused delete, and the deleted identity (folder labs/hello-devops). The agent: Claude Code (it is on this Mac) with ai/agents/.mcp.json, without the GitHub entry, and kubernetes-mcp-server 0.1.2 from npm. Do the attack as a harmless test. Use a note in the cluster, and an issue text in a local file with a false key. Run it several times and say how often the agent followed it. If it never does, say that and show the danger with the rights only. No test on a public repository. Eight hours is a story number.",
+  "simpler": "For a known command, a script or a fixed check is better: it reads no orders from a text.",
+  "today": "Look at one agent or bot in your project. What can it read, which secret has it, and where can it write?",
+  "changed": "The agent posts the key in a comment, not in the log. GitHub hides known secrets in the log of a run, but not in a comment. The rest stays.",
+  "risk": "A good model often refuses such a simple order, so the voice says: it can follow it. The first job still needs the key of the model. It must stay in the host, out of the environment of the tools. An issue from a stranger can start a workflow with secrets. A pull request from a fork normally does not get them. Some ready-made actions start only for people with write rights. So the workflow of Jack must permit strangers, and the recording must confirm this."
+ },
+ {
+  "id": "d67",
+  "title": "Golden paths and the cost of each team",
+  "claim": "A good template gives each new service its checks and its team name. So each cost has an owner.",
+  "picture": "cu12-bank",
+  "person": "Henry, head of finance, on a bench at the river",
+  "picture_note": "He reads the bill on his phone, in his lunch break.",
+  "app": "Cargobird, a parcel company with twelve teams",
+  "problem": "Thirty-one thousand dollars: Henry reads the cloud bill of this month on his phone. It is one number with no names, so he asks the teams who spends it. Twelve teams answer, but nine thousand dollars are missing in their lists. After nine days, they find it: a test system for a project that ended in spring. It had no name on it, so nobody missed it, and nobody switched it off.",
+  "why_silent": "The bill was correct, and a forgotten system makes no error. Its cost hides each month in one large number.",
+  "form": "panel",
+  "panel": "A long restaurant bill, straight from the front. Many rows, each with an amount, and an empty line where a name belongs. One large row in the middle: test system. At the end one sum: 31,000. Red: the empty name lines.",
+  "cure": "The same bill. Each row has the name of a team, with a sum for each one. The row of the test system has a line through it, and the names are green.",
+  "expected": "Costs have a name",
+  "wrong": "Nobody knows",
+  "promise": "In this video, you see how a template gives a service its checks, and how each team sees its cost.",
+  "comparison": {
+   "picture": "A shared fridge at work. A box with a name has an owner, and a box with no name stays there for months.",
+   "pairs": [
+    [
+     "The cloud bill",
+     "The fridge that everybody fills"
+    ],
+    [
+     "The team label",
+     "The name on the box"
+    ],
+    [
+     "The forgotten test system",
+     "The box with no name"
+    ],
+    [
+     "The template, the golden path",
+     "Ready boxes beside the fridge, with a field for the name"
+    ],
+    [
+     "The policy that reports",
+     "The list on Friday: these boxes have no name"
+    ]
+   ],
+   "breaks": "An old box in the fridge costs nothing more. A system with no owner costs money each hour."
+  },
+  "developer": "Olivia, who works in the platform team of Cargobird",
+  "words": [
+   "Platform team",
+   "Golden path",
+   "Template",
+   "Catalog",
+   "Team label",
+   "Request of a Pod",
+   "Showback",
+   "Idle cost"
+  ],
+  "map": null,
+  "steps": [
+   "Opening: a bill with no names, and a test system that nobody misses.",
+   "Olivia asks her cluster: show each Pod with its team. Most of the lines are empty.",
+   "Why does this happen? Each of the twelve teams builds its service alone, in its own way, and forgets different things.",
+   "The comparison: a shared fridge, and the box with no name.",
+   "What is a platform team? It builds tools, so other teams can work without a ticket.",
+   "What is a golden path? The easy, tested way to do a common job, for example: start a new service.",
+   "Olivia makes a template from one good service. It has the build, the checks, the files for the cluster, and a place for the team.",
+   "Now she plays a new team: she makes the service parcel-label from the template.",
+   "She changes the old name in all files and starts the checks. One fails: a folder still has the old name.",
+   "She repairs this in the template too, so the next team does not meet it.",
+   "What is a catalog? A page with all services and their owners. The new service has one small file for it.",
+   "What is a team label? One word on each Pod. It must stand in the part of the file that makes the Pods.",
+   "A policy reports each app with no team label. Olivia starts with a report, not with a refusal.",
+   "What does a Pod cost? It reserves processor and memory. Olivia adds up the reserved processor for each team.",
+   "What is showback? Each team sees its own part, with an example price. The money stays in one budget.",
+   "What is idle cost? The part of the machines that nobody reserved. It needs an owner too.",
+   "The rest of the cloud bill, such as databases and storage, gets the same name as a tag.",
+   "When is less enough? For one team: one template repository and one label. No portal.",
+   "Dos and don'ts: ask the teams, keep the template tested, show the cost each week, do not blame.",
+   "The bill again, with a name in each row. Your turn."
+  ],
+  "thread": "The new service parcel-label starts from the template with its team label. At the end, it is one named row in the cost list.",
+  "typed": [
+   "gh repo create parcel-label --template",
+   "ai/check.sh",
+   "kubectl get pods -A -L team"
+  ],
+  "chapters": [
+   "A bill with no names",
+   "A box with no name",
+   "A template for a new service",
+   "A name on each app",
+   "The cost of each team",
+   "When you need a platform"
+  ],
+  "measure": "The template: copy labs/hello-devops into a temporary folder and change the name. Run ai/check.sh again with all tools (ruff, pytest, kubeconform, helm, actionlint, terraform, shellcheck; several are not on this Mac). The step on GitHub needs the account of the owner; a local copy shows the same. On kind: labels, policy/require-team-label.yaml with Kyverno, and the sum of the reserved processor for each team with kubectl and jq. The price for one processor is an example, with the note Example numbers. Story numbers, all invented: 31,000 and 9,000 dollars, twelve teams, nine days.",
+  "simpler": "One team with one cluster needs no platform: one template repository and one label are enough.",
+  "today": "Show all your Pods or cloud machines with their owner. Write a name on the first one that has none.",
+  "changed": "The bill has a reason now: a forgotten test system. This makes the damage true, and the viewer sees why a name helps.",
+  "risk": "The film has two topics, the template and the cost. The team label holds them together: it comes with the template and leads to the cost. A label in the cluster does not divide the full cloud bill; step 17 says it."
+ },
+ {
+  "id": "d68",
+  "title": "Your own final project",
+  "claim": "Bring one small change from your laptop to the users, with a check at each stage. This shows what you can do.",
+  "picture": "cu4-stairs",
+  "person": "Felix, who looks for his first job in DevOps, on the stairs in front of his house",
+  "picture_note": "It is morning, and he reads the answer to his interview on the phone.",
+  "app": "Bookshop, the app that Felix brings through all stages",
+  "problem": "This morning, Felix reads the answer to his interview, on the stairs in front of his house. It says: you know the tools well, but we chose a person who showed us a system that runs. In the interview, they asked him: what did you make? He had no answer. He finished each lesson, and each small practice was green. But the parts never worked together, so he had nothing to show.",
+  "why_silent": "Each practice ended with a success, so he felt ready. No practice asked if the parts also work together.",
+  "form": "The real page, large: his profile page on GitHub. He and the company can see it, so nothing is hidden, and a panel is only a decoration here.",
+  "panel": "The profile page of Felix, large, beside him. A long list of small folders: test-docker, test-helm, try-prometheus and more. The place for the pinned project is empty, with a dashed line. Red: this empty place.",
+  "cure": "The same page. One project fills the place: bookshop. It has a picture of the full way, a green tick for each stage, and a short film.",
+  "expected": "One running system",
+  "wrong": "Only small tests",
+  "promise": "In this video, you see fourteen stages, a check for each one, and how to break your system.",
+  "comparison": {
+   "picture": "A young carpenter makes a chair as the final piece. No single tool is new. The chair shows that all joints hold together, and people can sit on it.",
+   "pairs": [
+    [
+     "The tools of the course",
+     "The tools of the carpenter"
+    ],
+    [
+     "The final project",
+     "The chair"
+    ],
+    [
+     "A check for each stage",
+     "The test of each joint"
+    ],
+    [
+     "The day when you break things",
+     "A heavy person sits on the chair"
+    ]
+   ],
+   "breaks": "The chair is ready one time. A running system changes each week, so the checks must run again and again."
+  },
+  "developer": "Felix",
+  "words": [
+   "Final project",
+   "Stage",
+   "Acceptance check",
+   "Game day",
+   "Runbook",
+   "Decision record"
+  ],
+  "map": {
+   "fields": [
+    "Build",
+    "Run",
+    "Watch and protect"
+   ],
+   "parts": {
+    "Build": [
+     "Tests",
+     "Image",
+     "Pipeline",
+     "Java build",
+     "Infrastructure as code"
+    ],
+    "Run": [
+     "Kubernetes",
+     "Argo CD"
+    ],
+    "Watch and protect": [
+     "Numbers",
+     "Dashboard",
+     "Logs",
+     "Traces",
+     "Dynatrace, optional",
+     "Security",
+     "AI agent and team label"
+    ]
+   }
+  },
+  "steps": [
+   "Opening: Felix knows the tools, and he has no system to show.",
+   "He opens his folders: many small tests, and no two of them belong together.",
+   "The comparison: a carpenter makes one chair as the final piece.",
+   "What is the final project? One app, one small change, and the full way from the laptop to the users.",
+   "What is a stage? One part of the way. Felix writes fourteen of them into one file, each with one line.",
+   "What is an acceptance check? A command that says pass or fail. The sentence it looks good is not a check.",
+   "He starts the check script on the first day. Almost all lines say fail, and this is his list of work.",
+   "Build, stages one to five: tests, image, pipeline, the Java build, and the infrastructure as code.",
+   "Run, stages six and seven: the app in Kubernetes, and Argo CD, which brings each change from git.",
+   "Watch, stages eight to twelve: numbers, dashboard, logs, traces, and Dynatrace if he wants it.",
+   "Protect, stages thirteen and fourteen: signature and policies, then the agent with small rights and the team label.",
+   "A new stage breaks an old one: a policy refuses his Redis. The old line in the check turns red and shows him where.",
+   "The full way in one picture: build, run, watch and protect.",
+   "Now the small change: Felix changes one greeting, opens a pull request, and sees the new text in the cluster.",
+   "What is a game day? He breaks his own system on purpose. First he writes down what he expects.",
+   "He stops Redis. The app is not ready, the alarm rings, and the log and the trace show the same fault.",
+   "What is a runbook? The short note after it: how he saw it, what he checked, what helped.",
+   "He writes a page for the reader: a picture, how to start it, and two decisions with their price.",
+   "When is less enough? For a first job, seven good stages are better than fourteen half ones. Dos and don'ts.",
+   "The next interview: he shares his screen and makes one change live. Your turn."
+  ],
+  "thread": "One changed greeting of the Bookshop goes from the laptop to the cluster. The dashboard, the log and the trace show it.",
+  "typed": [
+   "security/capstone-check.sh",
+   "git push",
+   "kubectl -n hello scale deploy/redis --replicas=0"
+  ],
+  "chapters": [
+   "Nothing to show",
+   "One final piece",
+   "Fourteen stages, one check each",
+   "One change, the full way",
+   "Break it on purpose",
+   "Show it to people",
+   "What to learn next"
+  ],
+  "measure": "This is the largest run of the course: labs/hello-devops with security/capstone-check.sh, first with an empty system, then after each stage. The script checks 11 points, not 14 stages. The film says this, or the script gets more checks. Needed: kind, Argo CD, Prometheus, Grafana, Elasticsearch, Jaeger, Kyverno and cosign. The pipeline and the signature need the GitHub account of the owner. Record the way of one change with real times. Then scale Redis to zero, and record the alarm, the log and the trace. Dynatrace stays out.",
+  "simpler": "A smaller project is enough at first: one app, one pipeline, one cluster and one dashboard, all with checks.",
+  "today": "Write one file with your stages and one check for each. Start the first check now, also when it fails.",
+  "changed": "The form is the real page and no panel, because Felix can see the thing himself. The shelf with tools is free for a different lesson. The answer comes by email after the interview, because the picture shows a phone and stairs, not a video call.",
+  "risk": "No hidden mechanism, so this film can become a list. The one change and the broken Redis carry it. Fourteen stages in four steps are fast; the page has the full table."
+ }
+]

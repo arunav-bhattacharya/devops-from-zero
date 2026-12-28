@@ -1,0 +1,1197 @@
+[
+ {
+  "id": "d23",
+  "title": "Pull requests and code review",
+  "claim": "A change goes to main only through a pull request, after the checks and a second person looked at it.",
+  "picture": "olivia-office",
+  "person": "Olivia, developer of the online shop Bookshop, at her desk in the office",
+  "picture_note": "Fits: she works on her laptop. Behind her it is still light, so the voice says 'on Friday afternoon' and not 'evening'.",
+  "app": "Bookshop",
+  "problem": "On Friday afternoon, you change one line in your online shop: a discount of five percent. You send it directly to main, the branch that goes live, and you go home. The line says zero point five, and the shop reads this as fifty percent. All weekend, one hundred and eighty orders go out at half the price. No error comes, and no second person saw the line.",
+  "why_silent": "Zero point five is a correct number for the program. The test reads the same line, so it stays green.",
+  "form": "panel",
+  "panel": "A safe with two keyholes. The door is the way into main. One key is turned: Olivia. The second keyhole is empty, and the door is open all the same. The empty keyhole and the line DISCOUNT = 0.5 are red.",
+  "cure": "The same safe: two keys are turned, the author and the reviewer. The line in it says DISCOUNT = 0.05, in green.",
+  "expected": "5 percent off",
+  "wrong": "50 percent off",
+  "promise": "In this video, you open a pull request, give a useful review, and mark a version.",
+  "comparison": {
+   "picture": "Before each flight, the pilot and the co-pilot read one list together. One person reads a line, and the other person looks at the switch and answers.",
+   "pairs": [
+    [
+     "The author of the change",
+     "The pilot, who sets the switches"
+    ],
+    [
+     "The reviewer",
+     "The co-pilot, who looks at each switch"
+    ],
+    [
+     "The pull request",
+     "The list that both of them read"
+    ],
+    [
+     "The merge into main",
+     "The start of the aircraft"
+    ]
+   ],
+   "breaks": "The two pilots sit side by side and look at the same time. A reviewer often reads some hours later, so the description must say why the change is there."
+  },
+  "developer": "Olivia. The reviewer is Tom, one colleague with a name",
+  "words": [
+   "branch",
+   "pull request",
+   "diff",
+   "check",
+   "review",
+   "merge",
+   "CODEOWNERS",
+   "CI",
+   "continuous delivery and continuous deployment",
+   "version tag"
+  ],
+  "map": null,
+  "steps": [
+   "The weekend of Olivia: one line, DISCOUNT = 0.5, goes to main with one push, and main goes live by itself",
+   "She undoes it on Monday with git revert: the shop is right again, but the fault could come again on the next Friday",
+   "The flight list, part 1: one pilot alone sets the switches, and one switch is wrong",
+   "The flight list, part 2: the co-pilot reads the same list and finds it",
+   "What is a branch? git switch -c five-percent-off: her change has a line of its own, and main stays as it is",
+   "What is a pull request? git push -u origin five-percent-off, then gh pr create --fill: a page that asks to merge",
+   "What is a diff? One red line, one green line. The page shows only what this branch changed",
+   "The checks: a machine runs the tests on the branch together with main. They are green, although the line says 0.5",
+   "What does a reviewer see? Tom reads the title '5 percent off' and the line 0.5, and asks: is this fifty percent?",
+   "Olivia changes the line to 0.05, adds a test with a real price, and pushes to the same branch. The page updates itself",
+   "What is CODEOWNERS? One line sends each change of prices.py to the people who know the prices",
+   "A rule on main says: no direct push, one approval. Tom approves, and gh pr merge --squash --delete-branch brings one commit to main",
+   "CI, delivery, deployment: test each change; keep it ready; send it live with no person. One line of the path for each word",
+   "What is a version? 1.4.0 becomes 1.4.1 for a repair. git tag -a v1.4.1, then git push origin v1.4.1",
+   "Two green pull requests can break main together: one gives a function a new name, the other still calls the old name",
+   "Do you need a pull request? Alone, for a test project: a branch and the checks are enough. With customers: yes",
+   "Dos and don'ts: small changes, say why, ask a question; no push to main, no approval that nobody read",
+   "The Friday again: the same line, now with a second key, and your turn"
+  ],
+  "thread": "The line DISCOUNT = 0.5 goes through the film: pushed alone, undone, put into a pull request, found by Tom, repaired, merged, and marked as version 1.4.1.",
+  "typed": [
+   "git switch -c five-percent-off",
+   "gh pr create --fill",
+   "gh pr merge --squash --delete-branch"
+  ],
+  "chapters": [
+   "One line on Friday",
+   "A branch and a pull request",
+   "What the checks see, and what a person sees",
+   "The right person for each file",
+   "Into main",
+   "CI, delivery, deployment",
+   "A name for each version",
+   "When you need it"
+  ],
+  "measure": "Make a small shop repository with prices.py and one test, and show that the test stays green with 0.5. Run again: revert, tag, and the two green branches that break main (worked example of the lesson, in a clone of labs/hello-devops). The page of the pull request, the request to the owner and the approval need a public GitHub repository and a second account. On this Mac, gh is there. The second account is to be confirmed.",
+  "simpler": "For a project of your own with no users, a branch and automatic checks are enough. Nobody can approve his own pull request.",
+  "today": "Open one pull request in your own project, also when you work alone, and read your own diff on the page before you merge.",
+  "changed": "'Friday evening' is 'Friday afternoon', because the picture shows daylight. The panel, the comparison and the job are the same.",
+  "risk": "A tired reviewer can also miss 0.5. The film must say that the title and the line do not agree, and that this is what Tom sees. The rule on main belongs to the lesson about the pipeline, so here it gets one sentence only."
+ },
+ {
+  "id": "d24",
+  "title": "Your first GitHub Actions workflow",
+  "claim": "After each push, a clean machine tests what is in the repository, not what is on your laptop.",
+  "picture": "victor-cafe",
+  "person": "Victor, developer of the Bookshop, in a café with his laptop",
+  "picture_note": "Fits as it is. He works in a café, and the train comes next: this is why nobody can ask him.",
+  "app": "Bookshop",
+  "problem": "In a café, you finish a new page for your shop. The tests are green on your laptop. You push your work, close the laptop, and take a train with no network. One hour before a demo, your colleague gets the code, and the app stops at the first line. One new file is only on your laptop, so nobody can start the app, and the demo is off.",
+  "why_silent": "The command git commit -am takes only files that Git knows already. The new file is still in the folder of Victor, so his tests find it and stay green.",
+  "form": "panel",
+  "panel": "A table with the app on it. It stands straight only because a book lies under one short leg. The book has the name discount.py. When the book goes away, the table leans. The missing book is red.",
+  "cure": "The same table has a fourth leg of the full length, in green. The leg has the name discount.py, and no book is necessary.",
+  "expected": "It starts",
+  "wrong": "No module 'discount'",
+  "promise": "In this video, you write a first workflow, watch it on a clean machine, and read its log.",
+  "comparison": {
+   "picture": "A cupboard in a box. The maker builds it at home, and all is well. A stranger opens the box in an empty room. He has only the box and the paper, and one screw is missing.",
+   "pairs": [
+    [
+     "The repository",
+     "The box"
+    ],
+    [
+     "The clean machine, the runner",
+     "The empty room with the stranger"
+    ],
+    [
+     "The steps of the workflow",
+     "The lines on the paper"
+    ],
+    [
+     "The missing file",
+     "The screw that lies in the pocket of the maker"
+    ]
+   ],
+   "breaks": "A person can look for a screw or take another one. A runner does not look: it stops at once."
+  },
+  "developer": "Victor",
+  "words": [
+   "GitHub Actions",
+   "workflow",
+   "event",
+   "runner",
+   "job",
+   "step",
+   "action",
+   "exit code",
+   "log"
+  ],
+  "map": {
+   "fields": [
+    "Ask",
+    "Start",
+    "Work"
+   ],
+   "parts": {
+    "Ask": [
+     "push",
+     "commit",
+     "workflow file"
+    ],
+    "Start": [
+     "event",
+     "workflow run"
+    ],
+    "Work": [
+     "runner",
+     "job",
+     "steps",
+     "log"
+    ]
+   }
+  },
+  "steps": [
+   "The laptop of Victor: git status shows discount.py as a file that Git does not know. git commit -am leaves it out",
+   "The proof on the same laptop: git clone into an empty folder, start the tests, and ModuleNotFoundError comes",
+   "The cupboard, part 1: the maker builds it at home, and all is well. One screw came from his pocket",
+   "The cupboard, part 2: a stranger in an empty room has only the box and the paper, and one screw is missing",
+   "What is GitHub Actions? Machines of GitHub that do your commands when something happens in the repository",
+   "What is a workflow? A text file in .github/workflows. Victor makes ci.yml with mkdir -p and his editor",
+   "What is an event? The line on: push says when it starts",
+   "What is a runner? A new machine for each job, with Ubuntu and many tools, but with none of your files",
+   "What is a job, and what is a step? One machine, and a list of commands in one order",
+   "What is an action? A finished step from another repository: actions/checkout gets the code, actions/setup-python gets Python",
+   "The full file in one picture: ask, start, work",
+   "Victor pushes the file: git add .github, git commit, git push. The run starts within seconds, and gh run watch follows it",
+   "The run is red. How does the machine know it? pytest ends with a number that is not zero",
+   "He reads only the red step: gh run view --log-failed. The last lines name the missing module discount",
+   "The repair: git add discount.py, git commit, git push. The same steps run again on a new machine, and the run is green",
+   "What a green run does not say: it tests only what your tests test. A folder name without the 's' starts nothing, and no error comes",
+   "Do you need it? For one script that only you use: a clone into an empty folder is enough",
+   "Dos and don'ts: put checkout first, put the version in quotes, set a time limit; print no secret, use no own machine for a public repository",
+   "The café again: the push turns red before the train leaves, and your turn"
+  ],
+  "thread": "The file discount.py goes through the film: forgotten on the laptop, missing in the clone, missing on the runner, named in the log, added, green.",
+  "typed": [
+   "git commit -am \"Show the discount\"",
+   "gh run watch",
+   "gh run view --log-failed",
+   "git add discount.py"
+  ],
+  "chapters": [
+   "It works only on one laptop",
+   "A machine that knows nothing",
+   "The workflow file",
+   "Event, runner, job and step",
+   "The first run is red",
+   "Read the log, repair, green",
+   "When you need it"
+  ],
+  "measure": "Folder labs/hello-devops, copied to a temporary folder: a new module discount.py, git commit -am, git clone, pytest in both folders. I ran the Git part today: discount.py stays '??', it is not in the clone, and Python says ModuleNotFoundError: No module named 'discount'. pytest itself must run again with the packages installed. The red run, its log and the times need a public GitHub repository with gh. A local tool (act) is not on this Mac.",
+  "simpler": "For a small script that only you use, clone it into an empty folder and start it there. No workflow is necessary.",
+  "today": "Clone your own project into an empty folder and start the tests. Each fault that comes is a file or a setting that only your laptop has.",
+  "changed": "The trouble has its exact cause now: git commit -am leaves out a new file. The plan said only that nobody else can start the app. The comparison is a cupboard in a box, because another lesson already has a person who works only from a recipe.",
+  "risk": "git status shows the forgotten file, so an attentive person finds it. The film shows this line in step 1, so that the viewer sees how easy it is to miss."
+ },
+ {
+  "id": "d25",
+  "title": "A CI pipeline that people wait for",
+  "claim": "Quick checks go first, slow ones last, and a rule stops the merge while a required check is not green.",
+  "picture": "zoe-train",
+  "person": "Zoe, developer of the Bookshop, in the train to the customer on the day of the release",
+  "picture_note": "Fits as it is. She works on the way, and she must release from the train.",
+  "app": "Bookshop",
+  "problem": "Today is the day of the release, and you want to send the new version from the train. But main is red: the tests fail, and six changes of four people are in it. The checks take twenty-five minutes, so for weeks your team merged without them. Each red result came after the merge, and nobody looked at it. Now nobody knows which change broke the shop, and the release waits for a day.",
+  "why_silent": "A check that is red or not complete does not stop a merge by itself. The result came when the person already worked on the next change.",
+  "form": "panel",
+  "panel": "A tower of three sieves, and the changes fall in from the top like grains. The finest sieve, the image build, is on top, so all grains wait there. The coarse sieve, the style check, is empty at the bottom. The pile on the top sieve is red.",
+  "cure": "The same tower with the coarse sieve on top. A bad grain stays there after some seconds, the others fall through, and the exit at the bottom is green.",
+  "expected": "Main is green",
+  "wrong": "Main is red",
+  "promise": "In this video, you build a pipeline with quick checks first, make it faster, and stop a red merge.",
+  "comparison": {
+   "picture": "The inspection of a car: the lamps come first, because this takes seconds. The engine comes last. Without the stamp, the car does not go on the road.",
+   "pairs": [
+    [
+     "The style check, ruff",
+     "The lamps"
+    ],
+    [
+     "The tests",
+     "The brakes"
+    ],
+    [
+     "The build of the image",
+     "The engine"
+    ],
+    [
+     "The rule on main",
+     "No stamp, no road"
+    ]
+   ],
+   "breaks": "One car goes through the hall alone. In a pipeline, jobs run on several machines at the same time, so the style check and the tests start together."
+  },
+  "developer": "Zoe",
+  "words": [
+   "CI pipeline",
+   "lint",
+   "needs",
+   "matrix",
+   "cache",
+   "cache key",
+   "artifact",
+   "required check",
+   "ruleset"
+  ],
+  "map": {
+   "fields": [
+    "Start",
+    "Check",
+    "Decide"
+   ],
+   "parts": {
+    "Start": [
+     "pull request",
+     "push to main"
+    ],
+    "Check": [
+     "lint",
+     "test 3.13",
+     "test 3.14",
+     "build",
+     "cache",
+     "test report"
+    ],
+    "Decide": [
+     "required checks",
+     "ruleset",
+     "merge"
+    ]
+   }
+  },
+  "steps": [
+   "The old pipeline of the Bookshop: one job does the image, the tests and the style check, in this order. Each result comes at the end",
+   "Six merges in one week, on a line of time: each merge is minutes after the push, and each red mark comes later",
+   "The car inspection, part 1: the engine first, and at the end one lamp is broken",
+   "The car inspection, part 2: lamps first, engine last, and no road without the stamp",
+   "Three jobs in place of one: lint, test, build. What is lint? A program reads the code and does not start it: ruff check .",
+   "The word needs: build waits for lint and test. When one is red, build does not start",
+   "One pull request with an import that nobody uses: lint is red after some seconds, and the log names line and file",
+   "What is a matrix? One job, written one time, runs with Python 3.13 and with 3.14, at the same time",
+   "Why is it still slow? Each machine is empty, so each run gets all packages again",
+   "What is a cache, and what is a cache key? The packages wait under a name, and the name changes when the list of packages changes",
+   "Zoe runs it two times and compares the two logs: not found, then restored",
+   "What is an artifact? The test report leaves the machine before the machine goes: if: !cancelled(), then gh run download",
+   "The full pipeline in one picture: start, check, decide",
+   "Fast is not enough: the button for the merge is still green when a check is red",
+   "What is a ruleset? For main: a pull request, and four checks with their exact names: lint, test (3.13), test (3.14), build",
+   "The trap: a job that was skipped counts as passed. So the rule names all four checks, not only build",
+   "The proof: a test is broken by hand, gh pr checks --watch shows red, and the merge is closed. Repaired, it opens",
+   "Do you need all this? For a small project, one job with lint and tests that ends in two minutes is enough",
+   "Dos and don'ts: quick checks first, stop old runs, set a time limit; no path filter on a required check, no secret in a cache",
+   "The train again: main is green on the day of the release, and your turn"
+  ],
+  "thread": "One pull request with the unused import json goes through the film: it is found late in the old pipeline, in seconds in the new one, and the rule keeps it out of main.",
+  "typed": [
+   "ruff check .",
+   "gh pr checks --watch",
+   "gh run view --log-failed"
+  ],
+  "chapters": [
+   "Why nobody waited",
+   "Three jobs, quick ones first",
+   "Two versions at the same time",
+   "The cache",
+   "The report that stays",
+   "Red means stop",
+   "When you need it"
+  ],
+  "measure": "Folder labs/hello-devops: ruff and pytest with real times, one unused import, one broken test. The times of the jobs, the cache lines, the skipped job and the closed merge need a public GitHub repository, where rulesets are free. The twenty-five minutes, the six changes and the four people are example numbers of the Bookshop, and hello-devops is much quicker: say this on the screen.",
+  "simpler": "A small project needs one job: style check, then tests. Add more jobs when people begin to merge without the result.",
+  "today": "Look at your last ten merges: how many were made before the checks were complete?",
+  "changed": "",
+  "risk": "The film cannot show a real run of twenty-five minutes, only the example. The honest point is the order and the rule, not a measured gain from twenty-five minutes to two."
+ },
+ {
+  "id": "d26",
+  "title": "When does a step run?",
+  "claim": "A step runs only if all steps before it were good, until you write a different condition yourself.",
+  "picture": "sam-office",
+  "person": "Sam, engineer who looks after the Bookshop, alone in the office in the evening",
+  "picture_note": "Fits: dark windows, an open laptop. He starts the deploy himself, then he goes home.",
+  "app": "Bookshop",
+  "problem": "Late in the evening, you start a new version of your shop. If something fails, an alarm must ring on your phone, so you go home and sleep. At night, the old version stops, and the new one does not start. The step for the alarm is there, but it does not run. Your shop is closed until the morning, and your phone was quiet.",
+  "why_silent": "The alarm step showed as skipped in each good run, and this looked right. Nobody ever made the deploy fail on purpose to test the alarm.",
+  "form": "panel",
+  "panel": "A canal lock seen from the side. A small boat with the sign 'alarm' waits in front of the gate. The gate has the words 'only if all is green'. The gate is closed, because the deploy before it is red. The gate is the red point.",
+  "cure": "The same lock has the sign 'if something failed', in green. The gate is open, and the boat with the alarm goes through to the phone.",
+  "expected": "The alarm rings",
+  "wrong": "Alarm step skipped",
+  "promise": "In this video, you run a step after a failure, send a value to the next job, and repeat less.",
+  "comparison": {
+   "picture": "Three lamps in a stairwell. The normal lamp is on only while the power is good. The emergency lamp comes on only if the power fails. The exit sign is always on.",
+   "pairs": [
+    [
+     "success(), the default",
+     "The normal lamp: only while all is good"
+    ],
+    [
+     "failure()",
+     "The emergency lamp: only if the power fails"
+    ],
+    [
+     "always()",
+     "The exit sign: always on"
+    ],
+    [
+     "The hidden success() before your own condition",
+     "The emergency lamp is wired behind the normal switch, so it can never come on"
+    ]
+   ],
+   "breaks": "A lamp can come on at any time. A step gets its turn only one time, in its order, and then GitHub asks the question."
+  },
+  "developer": "Sam",
+  "words": [
+   "condition, if",
+   "status function",
+   "success()",
+   "failure()",
+   "expression",
+   "step output",
+   "job output",
+   "composite action",
+   "reusable workflow"
+  ],
+  "map": null,
+  "steps": [
+   "The night of Sam in the page of the run: the deploy is red, and the alarm is grey, 'skipped'",
+   "His condition reads well: if: steps.deploy.outcome == 'failure'. So why did the step not run?",
+   "The stairwell, part 1: three lamps. One for good power, one for a power failure, and one that is always on",
+   "The stairwell, part 2: somebody wired the emergency lamp behind the normal switch. The power fails, and it stays dark. It can never come on",
+   "What is a condition? A question before a step. Without one, GitHub asks: was all good until now?",
+   "The hidden word: GitHub puts success() in front of each condition with no status function. All good and deploy failed cannot both be true",
+   "The four status functions, each with one line: success, failure, cancelled, always",
+   "The repair: if: failure() && steps.deploy.outcome == 'failure'. Sam makes the deploy fail on purpose, and the alarm comes",
+   "The alarm must say which version failed. This version comes from another job, on another machine",
+   "What is a step output? One line goes into the file GITHUB_OUTPUT: version=1.4.0-ci and seven signs of the commit",
+   "What is a job output? The job hands the value on, and the next job reads it with needs.version.outputs.version",
+   "The two moments: GitHub fills in the text between the braces first, then the shell runs the line. So text from strangers goes through env",
+   "The alarm now says: version 1.4.0-ci.cdae07f did not start. The same value was in the build, in the deploy and in the message",
+   "Three jobs repeat the same setup lines. What is a composite action? One small file, used as one step: .github/actions/setup-app/action.yml",
+   "What is a reusable workflow? A full workflow that other ones call. One table: steps in one job, or jobs with their own machines",
+   "Which one do you need? A condition: often. A shared file: when the same lines stand there for the third time",
+   "Dos and don'ts: test the alarm, use failure() for alarms, !cancelled() for reports; no always() on a deploy, no secret in an output",
+   "The night again: the deploy fails, the phone rings with the version, and your turn"
+  ],
+  "thread": "The version 1.4.0-ci.cdae07f goes through the film: one job makes it, the next job builds and deploys it, and the alarm names it on the phone of Sam.",
+  "typed": [
+   "gh workflow run deploy.yml -f break-deploy=true",
+   "gh run watch"
+  ],
+  "chapters": [
+   "The alarm that did not ring",
+   "Conditions and the hidden success()",
+   "An alarm that you can trust",
+   "A value for the next step",
+   "A value for the next job",
+   "Write it one time",
+   "When you need it"
+  ],
+  "measure": "A practice repository on GitHub with three jobs (version, build, deploy) and a deploy step that ends with exit 1. Run it two times: with the wrong condition (the alarm step must be skipped), then with failure(). The logic-demo of the lesson is the start. The local tool act is not on this Mac. The alarm can be a line in the log or a test page, not a real phone service.",
+  "simpler": "If you only want to know that a run failed, the email of GitHub to the person who started the run is enough. Write no alarm step for it.",
+  "today": "Look for each 'if' with the word failure in your workflows. Is failure() there as a function? Then make one run fail on purpose.",
+  "changed": "The trouble is more exact: the alarm step has the condition steps.deploy.outcome == 'failure', and the hidden success() makes it impossible. Before, the step had no reason to be wrong. The comparison is three lamps in a stairwell, because other lessons already have a theatre. The wrong wire is the partner of the hidden success().",
+  "risk": "GitHub sends an email to the person who started a run that failed. So Sam gets a mail in the night, and the film must say that a mail wakes nobody. The commit signs cdae07f come from the old lesson and get new ones in the new run."
+ },
+ {
+  "id": "d27",
+  "title": "Publish an image safely",
+  "claim": "A tag can move and a commit id cannot, so fix each borrowed step by its commit id.",
+  "picture": "mia-phone",
+  "person": "Mia, developer of the Bookshop, at the tram stop with her phone",
+  "picture_note": "She reads a message of a colleague on the way to work. She only reads there; the work on the laptop comes in step 2.",
+  "app": "Bookshop",
+  "problem": "On your way to work, a colleague writes: change all our passwords, now. Your team did not change one line. But one step in your pipeline comes from another project. In the night, a stranger changed that step, under the same version name. It printed your secrets into a log that each person on the internet can read.",
+  "why_silent": "The name of the version was the same, the step still did its work, and the run was green. Nothing in the repository of the team changed, so no review could see it.",
+  "form": "panel",
+  "panel": "A signpost at a crossing, with the sign 'v3'. At first it points to the known road, a commit that the team knows. Then it turns and points to another road, and the sign text stays the same. The road that it points to now is red.",
+  "cure": "The same crossing. The road has a stone in the ground with a long number, the commit id. The stone cannot turn, and the way to the known commit is green.",
+  "expected": "The same step",
+  "wrong": "A stranger's code",
+  "promise": "In this video, you publish an image with a small key, a person who says yes, and fixed steps.",
+  "comparison": {
+   "picture": "You order the wine of the house. The name on the menu stays, but the bottle can be different.",
+   "pairs": [
+    [
+     "The version name v45",
+     "The name on the menu: wine of the house"
+    ],
+    [
+     "The owner moves the name",
+     "The cook puts another bottle behind the same name"
+    ],
+    [
+     "The commit id",
+     "The number on one bottle"
+    ],
+    [
+     "A fixed step",
+     "You order the bottle by its number"
+    ]
+   ],
+   "breaks": "You can taste a wine and send it back. A step runs at once, and your secrets are in its hands."
+  },
+  "developer": "Mia. Max is the colleague who says yes",
+  "words": [
+   "action from another project",
+   "tag",
+   "commit id (SHA)",
+   "secret",
+   "GITHUB_TOKEN",
+   "least privilege",
+   "registry",
+   "environment",
+   "OIDC",
+   "Dependabot"
+  ],
+  "map": {
+   "fields": [
+    "Ask",
+    "Build",
+    "Store"
+   ],
+   "parts": {
+    "Ask": [
+     "version tag",
+     "environment",
+     "reviewer"
+    ],
+    "Build": [
+     "runner",
+     "GITHUB_TOKEN",
+     "fixed actions"
+    ],
+    "Store": [
+     "registry",
+     "image tag",
+     "digest"
+    ]
+   }
+  },
+  "steps": [
+   "The desk of Mia: the diff of the team is empty, and the log of the run has a long line of signs. Decoded two times, it is her test secret",
+   "This happened: in March 2025, the version names of a well-known action were moved to a bad commit. More than 23,000 projects used it",
+   "The wine of the house, part 1: a good name on the menu, for years",
+   "The wine of the house, part 2: one evening the bottle is different, and the menu is the same. So you order the bottle by its number",
+   "What is a tag of an action? A name that its owner can move. git ls-remote --tags shows name and commit id",
+   "What is a commit id? Forty signs that belong to one state of the code. Mia writes the id in the file, and the version behind it as a note",
+   "What is a secret? A value in the safe of GitHub. The log hides it with stars, but only if it stands there letter by letter",
+   "What is GITHUB_TOKEN? A key that GitHub makes for one job. It ends with the job",
+   "Least privilege: permissions says what this key can do: read the code, and write one package",
+   "The release file starts with a version tag: git tag -a v1.5.0, then git push origin v1.5.0",
+   "What is an environment? A gate in front of the job. The run waits, Max reads and says yes",
+   "The job builds the image one time and pushes it to the registry ghcr.io. The version is 1.5.0, and the digest is its fingerprint",
+   "The full way in one picture: ask, build, store",
+   "Mia checks it from outside: docker buildx imagetools inspect, then docker pull and docker run. The app says 1.5.0",
+   "The next key: with OIDC, a cloud gives a key for one hour, and no cloud password is stored",
+   "Fixed steps get old. What is Dependabot? It opens a pull request when a new version is some days old",
+   "Strangers and pull requests: pull_request gives them no secret. Do not start their code with pull_request_target",
+   "Do you need all this? For a private test: a push by hand is enough. The fixed ids are worth it from the first secret on",
+   "Dos and don'ts: fix ids, small permissions, a gate; print no secret, keep no key for years, do not trust a name",
+   "The tram stop again: the name moves, your id does not, and your turn"
+  ],
+  "thread": "The image of the Bookshop goes through the film: the tag v1.5.0 starts the job, Max says yes, the job pushes version 1.5.0, and Mia starts it from the registry.",
+  "typed": [
+   "git ls-remote --tags https://github.com/docker/login-action",
+   "git push origin v1.5.0",
+   "docker buildx imagetools inspect ghcr.io/bookshop/shop:1.5.0"
+  ],
+  "chapters": [
+   "Nobody changed a line",
+   "A name can move",
+   "Secrets and small keys",
+   "From a tag to an image",
+   "A person says yes",
+   "Keep the fixed steps new",
+   "When you need it"
+  ],
+  "measure": "A public GitHub repository with the release file of labs/hello-devops: tag, wait, yes, push, digest, pull. The user name on the screen must be the real one of the run. The moving tag can be shown safely with two practice repositories of our own: an action v1 whose tag moves to a second commit, which prints a TEST value in double base64. Never use the real bad action. ls-remote needs the internet, no account.",
+  "simpler": "For a private test image, docker push from your laptop is enough. For a project with no secrets, actions from GitHub itself on a version name are acceptable.",
+  "today": "Search your workflow files for 'uses:'. Put a commit id behind each action that does not come from GitHub itself.",
+  "changed": "Mia reads a message of a colleague, because a person at a tram stop does not read a log. The gate has a guard now, the partner of the environment.",
+  "risk": "The case of March 2025 is real, but the Bookshop is invented. The opening must not name the real project. In the real case, the secrets of public repositories were in public logs. For private ones, only members could read them. The film has many words: the release file with scan and signature must stay out."
+ },
+ {
+  "id": "d28",
+  "title": "What Gradle does",
+  "claim": "The wrapper gives each person the same Gradle, and Gradle does only the tasks whose inputs changed.",
+  "picture": "leo-office",
+  "person": "Leo, a developer who helps the team of the airline app Cloudbird for one day, at his desk",
+  "picture_note": "Fits: a desk with a laptop and a book. He is experienced, but new in this team.",
+  "app": "Cloudbird, the booking app of a small airline",
+  "problem": "You help a different team for one day, and the job is easy: build the app. The guide says: install Gradle, the tool that builds it, and type one command. You take the newest Gradle, and the build stops at line two of a file that nobody touched. On all other laptops the same build is green, so the team looks for the fault on yours. In the evening, the team still waits for your help.",
+  "why_silent": "All others installed Gradle a long time ago and never changed it. The guide does not name a version, so only a new person gets another one.",
+  "form": "panel",
+  "panel": "A screw with a cross in its head: the build file. A screwdriver with a flat end: the newest Gradle. They do not fit, and the screw does not turn. The two ends that do not fit are red.",
+  "cure": "The same screw has its own screwdriver on a cord beside it, with the sign 'gradlew'. The heads fit, in green.",
+  "expected": "Build successful",
+  "wrong": "Build failed, line 2",
+  "promise": "In this video, you build with the correct Gradle, read its tasks, and see which ones it skips.",
+  "comparison": {
+   "picture": "A plan in a wood workshop: cut, glue, paint. A board that is cut already does not get cut a second time.",
+   "pairs": [
+    [
+     "A task",
+     "One line of the plan: cut"
+    ],
+    [
+     "The task graph",
+     "The order: glue comes after cut"
+    ],
+    [
+     "Inputs and outputs",
+     "The raw board, and the finished board"
+    ],
+    [
+     "UP-TO-DATE",
+     "The board is cut already, so go on"
+    ]
+   ],
+   "breaks": "A worker looks at the board and remembers. Gradle does not remember a look: it calculates a fingerprint of each file and compares it with the last run."
+  },
+  "developer": "Leo. Nina is the colleague with the old Gradle",
+  "words": [
+   "compile",
+   "build tool",
+   "Gradle",
+   "wrapper",
+   "build script",
+   "plugin",
+   "task",
+   "task graph",
+   "up to date"
+  ],
+  "map": {
+   "fields": [
+    "Describe",
+    "Plan",
+    "Work"
+   ],
+   "parts": {
+    "Describe": [
+     "settings file",
+     "build script",
+     "plugin"
+    ],
+    "Plan": [
+     "wrapper",
+     "task graph"
+    ],
+    "Work": [
+     "compile",
+     "test",
+     "jar",
+     "fingerprints"
+    ]
+   }
+  },
+  "steps": [
+   "The terminal of Leo: gradle build stops at build.gradle line 2: Could not set unknown property 'sourceCompatibility'",
+   "He compares two laptops: gradle --version says 9.8.2 on his, and 8 on the laptop of Nina. The file is the same",
+   "The workshop plan, part 1: cut, glue, paint, one after the other",
+   "The workshop plan, part 2: only the paint changed, so nobody cuts and glues again",
+   "What is a build tool? Kotlin and Java must be compiled. One tool gets the libraries, compiles, tests and packs",
+   "What is the wrapper? Four small files in the project that name one Gradle version and get it",
+   "Nina makes it, because the build file still works with her Gradle: gradle wrapper --gradle-version 8.14.3. She commits all four files",
+   "Leo types ./gradlew build. The wrapper gets version 8.14.3, and the build is green on his laptop too",
+   "What is a build script, and what is a plugin? The script describes the project, and a plugin brings the tasks",
+   "What is a task? One piece of work with inputs and outputs: compile, test, jar",
+   "What is the task graph? ./gradlew build --dry-run shows the order, and nothing runs",
+   "Leo builds two times. The second time, each task says UP-TO-DATE, and the build ends much faster",
+   "He changes only a test: the app is not compiled again, only the tests compile and run",
+   "The three phases: read the settings, read the scripts, do the work. A print at the top of a script comes before each task",
+   "The full picture: describe, plan, work",
+   "Now the step to version 9 is a normal change: Leo repairs line 2, runs ./gradlew wrapper --gradle-version 9.8.2, and makes a pull request",
+   "When do you need Gradle? One file with no library: the compiler alone is enough. Maven does a similar job in another way",
+   "Dos and don'ts: type ./gradlew, commit the four files, set the checksum; no global gradle for a project, no clean before each build",
+   "The day in the other team again: clone, ./gradlew build, green in minutes, and your turn"
+  ],
+  "thread": "Line 2 of the build script goes through the film: it stops Gradle 9, it works with the wrapper on version 8, and at the end Leo repairs it in the pull request to version 9.",
+  "typed": [
+   "gradle build",
+   "./gradlew build",
+   "./gradlew build --dry-run"
+  ],
+  "chapters": [
+   "One build, two results",
+   "The wrapper",
+   "Script, plugin and task",
+   "The order of the tasks",
+   "What Gradle skips",
+   "The way to a new version",
+   "When you need it"
+  ],
+  "measure": "Measured today with Gradle 9.8.2: a build.gradle with sourceCompatibility = '17' at the top level stops at line 2 with 'Could not set unknown property'. The task 'wrapper' stops at the same line, so Leo cannot make the wrapper himself. With the line in the block java { } the build is green, and the second build says 'up-to-date'. Still open: the green build with Gradle 8.14.3. It is not on this Mac, and the wrapper must get it from services.gradle.org (no account). Then all steps again in a small project with one test, or in labs/hello-jvm for the times.",
+  "simpler": "One Kotlin or Java file with no library needs only the compiler. A project that uses Maven does not need Gradle.",
+  "today": "Look into one project: is there a file gradlew, and does the guide say ./gradlew? If not, make the wrapper.",
+  "changed": "The loss is one day, not two: the error text is clear, so two days are not believable. The cause is exact now: a line that Gradle 8 accepts and Gradle 9 refuses. The colleague makes the wrapper, because the new Gradle cannot do it with this file.",
+  "risk": "The old build script is in Groovy, and the lesson shows Kotlin script. The page must say this in one sentence. A search on the internet finds the cause in an hour, so 'the day is gone' needs the team that looks at the laptop of Leo."
+ },
+ {
+  "id": "d29",
+  "title": "Which version of a library do you get?",
+  "claim": "When two libraries want different versions of a third one, Gradle takes the highest. Only a test shows if it fits.",
+  "picture": "cu7-library",
+  "person": "Hanna, customer of the airline app Cloudbird, between the shelves of a library, with her phone",
+  "picture_note": "She stands in a library and needs the invoice of her flight for her employer. The voice does not play with the two meanings of 'library'.",
+  "app": "Cloudbird",
+  "problem": "A customer needs the invoice for her flight, and today is the last day to hand it in. She taps on the button, and your app shows only an error page. In the morning, your team added a small library that prints labels for bags. It brought a new version of another library, and your invoices need the old one. The build was green, all pages work, and each invoice fails.",
+  "why_silent": "The compiler still saw the old version, so the build was green. The error comes only when the program calls the function that is gone. No test made an invoice.",
+  "form": "panel",
+  "panel": "A row of four gears with the signs: booking, bag labels, PDF, invoice. The gear 'PDF' was changed for a larger one, version 3. It turns well with the bag labels, but its teeth do not meet the gear 'invoice', and this one stands still. The gap between the teeth is red.",
+  "cure": "The same row: the gear 'invoice' has new teeth that fit version 3. All four turn, in green.",
+  "expected": "An invoice as PDF",
+  "wrong": "An error page",
+  "promise": "In this video, you find who brought a library, choose one version, and keep one list for all.",
+  "comparison": {
+   "picture": "Two recipes for one dinner. One asks for soft butter, the other for hard butter, and the kitchen has room for only one kind.",
+   "pairs": [
+    [
+     "Your app",
+     "The dinner"
+    ],
+    [
+     "Two libraries that you use",
+     "The two recipes"
+    ],
+    [
+     "The third library, with its version",
+     "The butter"
+    ],
+    [
+     "Gradle, which takes the highest version",
+     "The person who buys only the newest kind"
+    ]
+   ],
+   "breaks": "A cook tastes that the butter is wrong. Gradle tastes nothing: it compares only numbers, so a test must do the tasting."
+  },
+  "developer": "Emma, developer of Cloudbird",
+  "words": [
+   "library, dependency",
+   "coordinates",
+   "transitive dependency",
+   "version conflict",
+   "highest version wins",
+   "compile classpath and runtime classpath",
+   "version catalog",
+   "platform (BOM)",
+   "project of a build"
+  ],
+  "map": null,
+  "steps": [
+   "The log of the app beside the page of Hanna: NoSuchMethodError, and the name PDDocument.load",
+   "Emma looks at the last change: one new line, the library for bag labels. Nothing in it speaks of PDF",
+   "Two recipes, part 1: each recipe is good alone",
+   "Two recipes, part 2: one dinner, one kind of butter, and one cake fails",
+   "What is a dependency? Code from others, with three names: group, name, version. The app asks for pdfbox 2.0.35",
+   "What is a transitive dependency? The label library asks for pdfbox 3.0.5, and nobody wrote this in the build file",
+   "What does Gradle do? One version for each library: the highest wins. 2.0.35 becomes 3.0.5",
+   "The report shows it: ./gradlew :app:dependencies --configuration runtimeClasspath, with the arrow 2.0.35 -> 3.0.5",
+   "Who brought it? ./gradlew :app:dependencyInsight --dependency pdfbox --configuration runtimeClasspath names the label library",
+   "Why was the build green? There are two lists: one to compile, one to run. The first list still has 2.0.35",
+   "Emma chooses one version on purpose: she writes 3.0.5 in her own build file. Now the compiler refuses the old call, and the fault is loud",
+   "She changes one call: from PDDocument.load to Loader.loadPDF. And she adds a test that makes one invoice",
+   "The app gets a second project: documents makes the invoices, app serves the pages. Both need the same version",
+   "What is a version catalog? One file, gradle/libs.versions.toml, with each name and version one time. Both projects read libs.pdfbox",
+   "What is a platform? A list for a family of libraries that must have the same version, such as JUnit",
+   "The catalog names versions, but it does not force them. So the report stays your proof",
+   "When do you need this? One or two libraries: read the report one time. Many projects: the catalog",
+   "Dos and don'ts: read the report after each new library, test each important function; no ranges such as 3.+, no forced old version without a test",
+   "The invoice of Hanna again: the button gives a PDF, and your turn"
+  ],
+  "thread": "The library pdfbox goes through the film: asked for as 2.0.35, lifted to 3.0.5 by the label library, found in the report, chosen on purpose, and written one time in the catalog.",
+  "typed": [
+   "./gradlew :app:dependencies --configuration runtimeClasspath",
+   "./gradlew :app:dependencyInsight --dependency pdfbox --configuration runtimeClasspath"
+  ],
+  "chapters": [
+   "Green build, no invoice",
+   "A library brings a library",
+   "The highest version wins",
+   "Two lists: compile and run",
+   "Choose one version",
+   "One list for two projects",
+   "When you need it"
+  ],
+  "measure": "The mechanism is measured today with two small libraries of my own and Gradle 9.8.2: the build is green, the app starts, the other call works, and only the old call gives NoSuchMethodError. The compile list keeps 2.0.35, and the run list shows 2.0.35 -> 3.0.5. With 3.0.5 in the build file, the compiler refuses the call. Run it again with the real pdfbox 2.0.35 and 3.0.5 from Maven Central (no account) in a copy of labs/hello-jvm. The small label library is our own: publish it with publishToMavenLocal, with pdfbox as 'implementation', so its file says 'runtime'. The exact error text and the existence of these two version numbers must come from this run.",
+  "simpler": "An app with few libraries needs no catalog. Read the dependency report one time after each new library.",
+  "today": "Run the dependency report in one project and look for the arrow. Can you say who asked for the higher version?",
+  "changed": "The app is the airline app of this part, so the invoice is for a flight and not from a shop. The voice says who brought the new version: a library for bag labels.",
+  "risk": "The case works only if the label library has pdfbox in its 'runtime' list. With 'api', the compile list also gets 3.0.5, and the build stops at once. The word 'library' has two meanings in this picture."
+ },
+ {
+  "id": "d30",
+  "title": "Java in a container: fast builds and a memory limit",
+  "claim": "Java must know the memory limit of its container, or the system stops it with no word in the log.",
+  "picture": "cu10-airport",
+  "person": "Frank, customer of Cloudbird, in the hall of the airport, with his phone",
+  "picture_note": "Fits as it is. He needs the boarding pass at the gate, in minutes.",
+  "app": "Cloudbird",
+  "problem": "At the airport, a passenger opens your app, and his boarding pass does not load. The gate closes in ten minutes. Every twenty minutes, your app stops, and the server starts it again. You read its log, and the last line is a normal one: no error, no warning. Java took more memory than its container may use, so the system stopped it at once.",
+  "why_silent": "The system ends the program from outside, so the program cannot write a last line. The server starts it again, and after half a minute all looks well.",
+  "form": "panel",
+  "panel": "A balloon in a small cage. The cage is the memory limit, 512 MB. The balloon is the heap, the memory where Java keeps its data, and its sign says 'up to 1 GB'. The balloon touches the bars and bursts. The contact with the bars is red.",
+  "cure": "The same cage and a balloon with a firm size, 384 MB. Free space is around it, for the other parts of Java. The balloon is green.",
+  "expected": "The boarding pass",
+  "wrong": "It does not load",
+  "promise": "In this video, you make the build fast, the image small, and the memory limit correct.",
+  "comparison": {
+   "picture": "A truck and a low bridge. The driver measured only the load, and not the truck under it. The bridge asks nothing and gives no warning.",
+   "pairs": [
+    [
+     "The memory limit of the container",
+     "The height of the bridge"
+    ],
+    [
+     "The heap",
+     "The load"
+    ],
+    [
+     "The other memory of Java",
+     "The truck itself, which also has a height"
+    ],
+    [
+     "The system that stops the program",
+     "The bridge, which stops the truck at once"
+    ]
+   ],
+   "breaks": "A driver sees a sign before the bridge. A program sees no sign."
+  },
+  "developer": "Daniel, developer of Cloudbird",
+  "words": [
+   "build cache",
+   "runner and its cache",
+   "image in two stages",
+   "JRE",
+   "heap",
+   "memory limit of a container",
+   "exit code 137",
+   "MaxRAMPercentage"
+  ],
+  "map": {
+   "fields": [
+    "Build",
+    "Pack",
+    "Run"
+   ],
+   "parts": {
+    "Build": [
+     "Gradle",
+     "build cache",
+     "CI runner"
+    ],
+    "Pack": [
+     "Dockerfile",
+     "build stage",
+     "run stage",
+     "image"
+    ],
+    "Run": [
+     "container",
+     "memory limit",
+     "heap",
+     "other memory"
+    ]
+   }
+  },
+  "steps": [
+   "The server of Daniel: the log ends with a normal line, and docker inspect says: restarted 14 times",
+   "He starts the same image on his laptop with the same limit: docker run -m 512m --memory-swap 512m. The app dies, exit code 137",
+   "The truck, part 1: the driver measures only the load, and it is lower than the bridge",
+   "The truck, part 2: the truck under the load has a height too. Together they are too high, and the bridge stops them",
+   "What is the heap? The memory where Java keeps its data. The start line says -Xmx1g: up to one gigabyte",
+   "What is the memory limit? The container gets 512 megabytes. Java believes that it has time, and cleans up too late",
+   "What is exit code 137? 128 and 9: the system stopped the program with the signal 9. docker inspect says OOMKilled: true",
+   "Daniel must change the image. First, his build: each run on the CI machine compiles all again",
+   "What is the build cache? Finished work under a fingerprint of its inputs. org.gradle.caching=true, then two builds: FROM-CACHE",
+   "The machine of the CI is new each time: setup-gradle brings the cache back. The command stays ./gradlew build",
+   "What is a build in two stages? The first stage has the JDK and Gradle, the second one has only the JRE and the app",
+   "The Dockerfile, five important lines, then docker build -t cloudbird:2.1 . The wrapper comes first, so its layer stays",
+   "The full way in one picture: build, pack, run",
+   "Without a flag, Java takes one quarter of the limit: 128 of 512 megabytes. This is safe, but small",
+   "The correct line: MaxRAMPercentage=75. The heap gets 384 megabytes, and 128 stay free for the rest",
+   "The same load again on cloudbird:2.1: Java cleans up in time, and the app lives. If the heap is really too small, the log says OutOfMemoryError",
+   "Do you need all this? One small service with little load: the default of Java is enough. The cache is worth it from some minutes on",
+   "Dos and don'ts: set a limit, use a percentage, look at exit code and OOMKilled; no fixed heap above the limit, no 100 percent, no JDK in the image",
+   "The airport again: the pass loads, and your turn"
+  ],
+  "thread": "The app cloudbird goes through the film: it dies as version 2.0 with a heap of 1 GB, it is built with the cache, packed as cloudbird:2.1 with 75 percent, and it lives under the same load.",
+  "typed": [
+   "docker run -m 512m --memory-swap 512m cloudbird:2.0",
+   "./gradlew clean build",
+   "docker build -t cloudbird:2.1 ."
+  ],
+  "chapters": [
+   "No error in the log",
+   "Heap and limit",
+   "Exit code 137",
+   "A build that remembers",
+   "A small image in two stages",
+   "The correct memory line",
+   "When you need it"
+  ],
+  "measure": "Measured today with Java 25 in a new temporary container, limit 512 MB and no swap, with a small load program: -Xmx1g ends with exit 137, OOMKilled true and no error line, also when the data in use are only about 80 MB. With MaxRAMPercentage=75 the same load ends well. With real data over the heap, Java writes OutOfMemoryError. Important: without --memory-swap 512m, the first program was not killed on this Mac, because Docker gave it swap. Run it again with the image of labs/hello-jvm (Java 21, needs eclipse-temurin from Docker Hub) and with a route that makes boarding passes. Build times, FROM-CACHE and the image size: labs/hello-jvm. The CI cache needs a GitHub repository. The restart count needs a run with --restart.",
+  "simpler": "A small service with little load needs no flag: Java takes a quarter of the limit by itself. Set the limit, and look at the memory one time.",
+  "today": "Start your Java container with a limit and ask it for MaxHeapSize. Is it smaller than the limit?",
+  "changed": "The exact cause is new: a fixed heap of 1 GB in a container of 512 MB. With the default of Java this fault does not come, because the heap is only a quarter of the limit. The comparison is a truck and a low bridge, because another lesson already has a suitcase.",
+  "risk": "The twenty minutes and the fourteen restarts are examples: in the test, the program dies in seconds under full load. The film has two subjects, speed and memory. The build is in the middle because Daniel needs a new image, and it must stay short."
+ },
+ {
+  "id": "d31",
+  "title": "Your first Terraform",
+  "claim": "Write down what must exist, and the tool compares this with the real world and makes the difference.",
+  "picture": "rosa-phone",
+  "person": "Rosa, engineer of the Teashop, on holiday at the gate of a small garden, with her phone",
+  "picture_note": "Fits as it is: holiday, a phone, a call from the office.",
+  "app": "Teashop, an online shop for tea",
+  "problem": "Your phone rings on holiday, and it is the office: the server of the shop is dead. The team has a new, empty server, but nobody knows how the old one was set up. Two years ago, you clicked its forty settings together by hand, and you wrote nothing down. Now you stand at a garden gate and try to remember each one. The shop is closed for the full day.",
+  "why_silent": "A server that runs needs no plan, so for two years nobody saw that no plan was there. Only the loss of the server showed it.",
+  "form": "panel",
+  "panel": "A building plan on a drawing board, with exact lines for walls and doors. The largest field in the middle is empty and has only a dashed edge: 'server of the shop'. The empty field is red.",
+  "cure": "The same plan with the field filled in: a drawn room with its measures and the sign 'main.tf', in green.",
+  "expected": "Open in minutes",
+  "wrong": "Closed all day",
+  "promise": "In this video, you write a setup as a file, read the plan, and let the tool build it.",
+  "comparison": {
+   "picture": "A builder works from a drawing. At each visit, he compares the drawing, his notebook and the house. He does only the work that is missing.",
+   "pairs": [
+    [
+     "Your Terraform file",
+     "The drawing"
+    ],
+    [
+     "Terraform",
+     "The builder"
+    ],
+    [
+     "The state",
+     "The notebook of the builder"
+    ],
+    [
+     "The real containers or servers",
+     "The house"
+    ],
+    [
+     "The plan of Terraform",
+     "The list of work that he shows before he starts"
+    ]
+   ],
+   "breaks": "A builder can come by himself and look. Terraform looks only when you call it, so a change by hand stays there until the next run."
+  },
+  "developer": "Rosa, back in the office. The film uses Docker on her laptop, so it costs nothing",
+  "words": [
+   "infrastructure",
+   "Infrastructure as Code",
+   "Terraform",
+   "provider",
+   "resource",
+   "desired state",
+   "state",
+   "plan",
+   "apply",
+   "replace"
+  ],
+  "map": {
+   "fields": [
+    "Write",
+    "Compare",
+    "Build"
+   ],
+   "parts": {
+    "Write": [
+     "main.tf",
+     "provider",
+     "resource"
+    ],
+    "Compare": [
+     "state",
+     "plan"
+    ],
+    "Build": [
+     "apply",
+     "Docker",
+     "container"
+    ]
+   }
+  },
+  "steps": [
+   "Rosa is back at her desk: a page of the cloud with forty fields, and an empty sheet beside it",
+   "Why not a script with the commands? The second run of docker run fails: the name tea-shop is already in use",
+   "The builder, part 1: he works from memory, and the second house is different",
+   "The builder, part 2: drawing, notebook, house. He compares and does only what is missing",
+   "What is Infrastructure as Code? The setup is a text file, in Git, with a review for each change",
+   "What is a provider? A small program that lets Terraform talk to one platform, here Docker. terraform init gets it",
+   "What is a resource? One thing that must exist: Rosa writes an image and a container with the name tea-shop on port 8090",
+   "The two checks that touch nothing: terraform fmt and terraform validate",
+   "What is the plan? terraform plan prints a list with the sign plus: 2 to add. Nothing is built yet",
+   "terraform apply shows the list again and waits for yes. Then curl localhost:8090 gets the page",
+   "What is the state? The file terraform.tfstate keeps the name in the file and the real id together",
+   "The same command again: No changes. The file, the state and the real container agree",
+   "The full way in one picture: write, compare, build",
+   "A small change: the restart rule. The sign is a wave line, and the container keeps its id",
+   "A change of the port: minus and plus, 'forces replacement'. The old container goes, and a new one comes",
+   "The bad day, for a test: docker rm -f tea-shop, then terraform apply. The shop is back in seconds, from the file",
+   "terraform destroy removes all that is in the state, and nothing else",
+   "Do you need it? One container on your laptop: docker compose is enough. A setup that others must build again: yes",
+   "Dos and don'ts: read the last line of the plan, commit the lock file; do not commit the state, do not change things by hand",
+   "The garden gate again: the office types two commands, and your turn"
+  ],
+  "thread": "The container tea-shop goes through the film: written in main.tf, planned, built, changed, replaced, lost by hand, built again from the file, and removed.",
+  "typed": [
+   "terraform init",
+   "terraform plan",
+   "terraform apply"
+  ],
+  "chapters": [
+   "Forty settings in one head",
+   "A drawing and not a list of steps",
+   "The file",
+   "Plan, then apply",
+   "The state",
+   "Small change, large change",
+   "The server is gone, and comes back",
+   "When you need it"
+  ],
+  "measure": "Folder labs/terraform-practice/first, with the names changed to tea-shop. Terraform is not on this Mac: it must be installed, or run from its official image. The new step 'docker rm -f, then apply' is not in the old lesson and must be measured, with its time. The provider kreuzwerker/docker comes from the internet, no account.",
+  "simpler": "For one or two containers on one machine, docker compose does the same job with less to learn.",
+  "today": "Choose one server or service of yours. Can another person build it again today from what is written down? Write the first three settings into a file.",
+  "changed": "The office has a new, empty server: without it, the shop could not come back at all. The panel and the comparison are both about a building plan, and this helps here: the panel shows the plan with no drawing, the comparison shows the person who uses it.",
+  "risk": "A file gives the setup back, not the data of the shop. The voice must say this in one sentence. The film builds one container with few settings, not a server with forty."
+ },
+ {
+  "id": "d32",
+  "title": "Terraform: names, not numbers",
+  "claim": "With count, a copy is a place in the list. With for_each, a copy is a name. So give named things names.",
+  "picture": "kate-phone",
+  "person": "Kate, engineer on call for the Teashop, in a park, with her phone",
+  "picture_note": "She is on call and gets the alarm in the park. She does not work on Terraform there; the desk comes in step 2.",
+  "app": "Teashop",
+  "problem": "Your shop has one server for each city: Berlin, Oslo and Rome. The shop in Berlin closes, so a colleague takes one name out of a list. Minutes later, your phone reports that Oslo and Rome are down too. Terraform knew each server only by its place in the list, and the places moved. So it deleted all three servers and built two empty ones. The orders of the day were on the old servers, and they are gone.",
+  "why_silent": "The change in the file was one word, and it was right. The last line of the plan said: three to destroy. But the pipeline said yes by itself, and nobody read it.",
+  "form": "panel",
+  "panel": "A row of three cinema seats with the numbers 0, 1 and 2. Berlin, Oslo and Rome sit there. Berlin leaves, and the two others must each move one seat. At each move a bag stays behind. The two moves are red.",
+  "cure": "The same row, and each seat has a name plate in place of a number. Berlin leaves, its seat goes away, and Oslo and Rome stay where they are, in green.",
+  "expected": "One server goes",
+  "wrong": "Three servers go",
+  "promise": "In this video, you use variables, try expressions, and make copies that keep their names.",
+  "comparison": {
+   "picture": "Place cards at a wedding table. With numbers only, one guest who does not come moves all guests after him. With names, one card goes away.",
+   "pairs": [
+    [
+     "The list of cities",
+     "The list of guests"
+    ],
+    [
+     "count, with the numbers 0, 1, 2",
+     "A table with numbers only"
+    ],
+    [
+     "for_each, with a key for each copy",
+     "A card with a name"
+    ],
+    [
+     "The address of a copy in the state",
+     "The place at the table"
+    ]
+   ],
+   "breaks": "A guest who moves is still the same guest. A server that moves to another number is destroyed and built again, empty."
+  },
+  "developer": "Kate",
+  "words": [
+   "variable",
+   "type",
+   "default and validation",
+   "expression",
+   "local value",
+   "output",
+   "count",
+   "address of a copy",
+   "for_each"
+  ],
+  "map": null,
+  "steps": [
+   "The plan that nobody read: 2 to add, 3 to destroy, and only one word went out of the list",
+   "Kate builds the case again on her laptop: three small containers, one for each city, so nothing real can break",
+   "The wedding, part 1: chairs with numbers. One guest does not come, and all others move",
+   "The wedding, part 2: cards with names. One card goes, and nobody moves",
+   "What is a variable? The list of the cities stands at one place: variable \"cities\", and others can set it from outside",
+   "What is a type? list(string) takes a list of texts. A number for a port that is a word stops the plan before anything changes",
+   "A rule of your own: validation says that a port must be over 1024",
+   "What is an expression? terraform console is a place to try: length(var.cities), upper(\"oslo\"), 8101 + 1",
+   "A local value names a result, and an output gives an answer back: terraform output",
+   "What is count? count = length(var.cities) makes three copies with the addresses shop[0], shop[1], shop[2]",
+   "terraform apply, then terraform state list: the city is not in the address, only the number",
+   "Berlin goes out of the list: shop[0] is Oslo now. The plan replaces 0 and 1, and it destroys 2",
+   "What is for_each? A map with a key for each city: berlin = 8101, oslo = 8102, rome = 8103. The addresses are shop[\"berlin\"] and so on",
+   "Berlin goes out again: the plan says 0 to add, 1 to destroy. Oslo and Rome keep their ids",
+   "The way from count to for_each: a moved block for each copy says the old and the new address, so nothing is built again",
+   "When is count right? For copies that are all the same, or for on and off. For things with a name: for_each",
+   "Dos and don'ts: read the number of 'destroy', put data outside the server; no count over a list of names, no automatic yes for a plan that destroys",
+   "The park again: one card goes, the phone stays quiet, and your turn"
+  ],
+  "thread": "The three cities Berlin, Oslo and Rome go through the film: first as a list with count, then with one city less, then as a map with for_each, and again with one city less.",
+  "typed": [
+   "terraform console",
+   "terraform state list",
+   "terraform plan -var='cities=[\"oslo\",\"rome\"]'"
+  ],
+  "chapters": [
+   "One name less, three servers gone",
+   "Values from outside",
+   "Try an expression",
+   "Copies with a number",
+   "Copies with a name",
+   "From count to for_each",
+   "When you need it"
+  ],
+  "measure": "Folder labs/terraform-practice/loops shows the effect with files: with one name less, count gives 2 to add and 3 to destroy, and for_each gives 1 to destroy (real output in the old lesson). Run it again with Docker containers, folder nginx-map as the start. For count, the container gets the name tea-shop-0, -1, -2 and the city in 'env'. If the container name has the city in it, the new Oslo can meet the old Oslo, and Docker refuses the name. For the step with 'moved', the arguments of the container must stay the same, or it is replaced all the same: test this first, if necessary with the files of the folder loops. Terraform is not on this Mac.",
+  "simpler": "Two or three fixed servers can stand in the file as separate blocks. No loop is necessary.",
+  "today": "Search your Terraform files for 'count = length('. Is it a list of names? Then the next removal destroys too much.",
+  "changed": "Terraform destroys all three, not only 'two other ones': it destroys Berlin on purpose, and it destroys and builds Oslo and Rome again. The voice now says this exactly.",
+  "risk": "In a real cloud, a new name label alone does not replace a server. It is replaced only if a setting with the city cannot change while it runs, for example the start script. The film must show such a setting. Orders on the server itself are bad design, and the don'ts say so."
+ },
+ {
+  "id": "d33",
+  "title": "The state: the memory of Terraform",
+  "claim": "Terraform knows only what is in its state, so a team needs one state, in one place, with a lock.",
+  "picture": "zoe-meeting",
+  "person": "Zoe, engineer of the Teashop, in the meeting room with her laptop",
+  "picture_note": "Fits: in the meeting, the team asks where the orders of the afternoon are.",
+  "app": "Teashop",
+  "problem": "In the meeting, the store says: we got no orders this afternoon. In the morning, you made a small change with Terraform, and no error came. But its list of all parts was only on the laptop of your colleague. So your Terraform built a second system, with a new and empty database. It printed an address, and you thought: this is the new address of our database. You put it into the shop, and since noon all orders go there.",
+  "why_silent": "The names of the parts have a random end, so the second system does not meet the first one. The shop works, only with the wrong database.",
+  "form": "panel",
+  "panel": "Two stock books on two desks. The book on the desk of Tom lists the database with all orders. The book on the desk of Zoe was empty this morning, and now it lists a new database with the note 'empty'. The book of Zoe is red.",
+  "cure": "One stock book on a stand between the two desks, with a small lock. It lists one database, and both names stand on its cover. The book is green.",
+  "expected": "One database",
+  "wrong": "Two databases",
+  "promise": "In this video, you read this list, the state, repair it, and share it safely with your team.",
+  "comparison": {
+   "picture": "The catalogue of a library, and the shelves. The clerk buys each book that the list of wishes has and the catalogue does not have.",
+   "pairs": [
+    [
+     "The Terraform files",
+     "The list of the books that the library must have"
+    ],
+    [
+     "The state",
+     "The catalogue: which book stands on which shelf"
+    ],
+    [
+     "The real containers",
+     "The books on the shelves"
+    ],
+    [
+     "A second, empty state",
+     "A new clerk with an empty catalogue, who buys all books again"
+    ]
+   ],
+   "breaks": "A clerk can walk to the shelves and look. Terraform does not search for things that are not in its state."
+  },
+  "developer": "Zoe. Tom is the colleague with the first state",
+  "words": [
+   "state",
+   "address and real id",
+   "refresh",
+   "moved",
+   "import",
+   "drift",
+   "backend",
+   "state lock"
+  ],
+  "map": {
+   "fields": [
+    "Files",
+    "State",
+    "Real world"
+   ],
+   "parts": {
+    "Files": [
+     "main.tf",
+     "moved block",
+     "import block"
+    ],
+    "State": [
+     "address",
+     "real id",
+     "backend",
+     "lock"
+    ],
+    "Real world": [
+     "containers",
+     "volumes",
+     "changes by hand"
+    ]
+   }
+  },
+  "steps": [
+   "The terminal of Zoe in the morning: Plan: 5 to add, 0 to change. She wanted to change one thing. She said yes",
+   "docker ps shows it: two shops and two databases, tea-db-calm-owl and tea-db-brave-fox. Then the settings of the shop got the new address",
+   "The library, part 1: the clerk compares the wishes with the catalogue, and the shelves are right",
+   "The library, part 2: a second clerk with an empty catalogue buys each book again",
+   "What is the state? A file that keeps the address in your file and the real id together: terraform state list, terraform state show",
+   "Why did no error come? A random word ends each name, and this word is in the state too. Another state makes another word",
+   "With fixed names, Docker stops the second build: this name is already in use. A loud error is better than a second shop",
+   "The state keeps passwords in plain text. So it never goes into Git",
+   "What is refresh? Before each plan, Terraform asks for each thing in the state: are you still there?",
+   "First repair: the settings point to calm-owl again, and the orders are copied. Then terraform destroy, in the folder of Zoe, removes the second system",
+   "What is moved? Zoe gives a resource a better name. Without the block: destroy and create. With it: the same id",
+   "What is import? One container was started by hand. An import block brings it into the state, and the plan must say 0 to destroy",
+   "What is drift? Somebody changed a rule by hand. terraform plan -refresh-only shows it, and the file still wins",
+   "What is a backend? One place for the state that all use. terraform init -migrate-state brings the state of Tom there",
+   "What is a lock? Two runs at the same time: the second one stops and names the first one",
+   "The full picture: files, state, real world",
+   "Now Zoe makes her small change again: 0 to add, 1 to change, 0 to destroy",
+   "Do you need a shared state? Alone with one laptop: a local file and a copy of it are enough. Two people or a pipeline: from the first day",
+   "Dos and don'ts: read 'to add' too, protect the state; do not edit it by hand, do not commit it, do not break a lock that somebody needs",
+   "The meeting again: one book, one database, all orders are there, and your turn"
+  ],
+  "thread": "The database tea-db-calm-owl goes through the film: it is in the state of Tom, it is missing in the state of Zoe, it gets a twin, and at the end it stands in one shared state.",
+  "typed": [
+   "terraform state list",
+   "terraform plan -refresh-only",
+   "terraform init -migrate-state"
+  ],
+  "chapters": [
+   "Two books, two shops",
+   "What is in the state",
+   "A new name, the same thing",
+   "Adopt what is there",
+   "Changes by hand",
+   "One state, one lock",
+   "When you need it"
+  ],
+  "measure": "Folder labs/terraform-practice/state as the start, with the provider 'random' (random_pet) for the names and with free ports. Do it in two copies of the folder: the second apply must build a second system with no error. Then with fixed names: Docker must refuse. The two random names on the screen come from the real run. The shared state can be shown with no cloud: the backend 'pg' with a local PostgreSQL has a lock, and this must be tested. Terraform is not on this Mac. S3 is for the lesson about the cloud.",
+  "simpler": "If you work alone on one laptop, a local state file is enough. Keep a safe copy of it, because it can hold passwords.",
+  "today": "Ask in your team: where is the state file, and who has it? If the answer is a laptop, move it.",
+  "changed": "The case where the second build works silently: the names have a random end from random_pet. With fixed names, the second build stops with an error, so the plan was not true for all setups. The link to the wrong database is new: the address from the second build goes into the settings of the shop.",
+  "risk": "The plan of Terraform says '5 to add', so a careful reader sees the fault. The step from the second system to the lost orders needs one more act: the new address goes into the settings of the shop. The film must show this act in step 2, or the story has a hole."
+ }
+]

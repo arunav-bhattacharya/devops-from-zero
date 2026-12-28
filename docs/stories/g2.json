@@ -1,0 +1,1126 @@
+[
+ {
+  "id": "d12",
+  "title": "A small network in the cloud",
+  "claim": "In the cloud you rent: two copies in two zones, only the needed rights, and an alarm for the cost.",
+  "picture": "cu13-practice",
+  "person": "Clara, a doctor, in her practice room",
+  "picture_note": "Fits as it is. Clara works at her laptop, so she sees the page of the app, not a phone.",
+  "app": "Practice Desk",
+  "problem": "Clara, a doctor, opens a patient file in Practice Desk, and the page stays white. The data centre with the app has no power, and this lasts for five hours. Nine patients wait, and she cannot see their medicines. The team pays for two copies of the app, so this must not happen. But both copies stand in the same building.",
+  "why_silent": "The team tested the loss of one server, and the second copy did its work. No page of the cloud warned them that both copies were in one zone.",
+  "form": "panel",
+  "panel": "Two houses on one cable. In each house one copy of Practice Desk, and both windows are dark. Red is the one cable, with the label \"zone a\".",
+  "cure": "Each house has its own cable now: zone a is dark, and in zone b the window is green.",
+  "expected": "Two copies",
+  "wrong": "Both are down",
+  "promise": "In this video, you plan a network in two zones, limit the rights of a program, and watch the cost.",
+  "comparison": {
+   "picture": "You rent flats and do not build a house. A company that cannot close rents two flats, in two houses with separate power.",
+   "pairs": [
+    [
+     "The cloud provider",
+     "The owner of the houses"
+    ],
+    [
+     "A zone",
+     "One house with its own power"
+    ],
+    [
+     "A server",
+     "A rented flat"
+    ],
+    [
+     "The rights of a program",
+     "A key that opens one door only"
+    ],
+    [
+     "The bill",
+     "The rent, which runs also when the flat is empty"
+    ]
+   ],
+   "breaks": "A flat has a contract for months, and a server is rented by the second. A subnet and a route have no partner here, so they stay flat drawings."
+  },
+  "developer": "Kate",
+  "words": [
+   "cloud",
+   "region",
+   "zone",
+   "private network (VPC)",
+   "subnet",
+   "route",
+   "security group",
+   "policy",
+   "budget"
+  ],
+  "map": {
+   "fields": [
+    "come in",
+    "work",
+    "control"
+   ],
+   "parts": {
+    "come in": [
+     "internet gateway",
+     "load balancer in two public subnets"
+    ],
+    "work": [
+     "app copy in zone a",
+     "app copy in zone b",
+     "database with a standby in the other zone"
+    ],
+    "control": [
+     "security groups",
+     "policy",
+     "budget"
+    ]
+   }
+  },
+  "steps": [
+   "Clara and the white page: two copies, one building",
+   "Kate looks at the plan of Practice Desk: both copies are in subnet private-a",
+   "Two flats in two houses: rent, keys and power",
+   "What is the cloud? You ask a provider for a server, and you pay while you have it",
+   "What is a region, and what is a zone? One city, and data centres with separate power",
+   "What is a private network? Kate takes the block 10.0.0.0/16 for Practice Desk",
+   "What is a subnet? A small block that stands in exactly one zone, so she needs two of each kind",
+   "Kate writes four subnets into subnet_plan.py, and runs it: plan OK",
+   "She types one block two times, and the script finds the overlap before the cloud does",
+   "What is a route? The public subnets have a way to the internet gateway, the private ones only a way out",
+   "What is a security group? The app takes requests only from the load balancer, the database only from the app",
+   "The database gets a standby in zone b, because two apps with one lost database do not help",
+   "What is a policy? The report program may read one bucket, and jq shows its two lines",
+   "What costs money when nobody uses it? Load balancer, way out, public address, disks",
+   "The budget: an email, not a brake. Only a delete stops the cost",
+   "The full network in one picture: come in, work, control",
+   "Zone a loses its power again: the load balancer uses zone b, and Clara opens the file",
+   "When is one server in one zone enough?",
+   "Dos and don'ts",
+   "Your turn: find the zone of each copy of your app"
+  ],
+  "thread": "The network plan of Practice Desk: four subnets from the script get routes, locks, the two app copies and the database, and then lose zone a.",
+  "typed": [
+   "python3 subnet_plan.py",
+   "jq -r '.Statement[] | \"\\(.Effect) \\(.Action) on \\(.Resource)\"' read-one-bucket.json"
+  ],
+  "chapters": [
+   "Two copies, one building",
+   "Rent, do not build",
+   "The network in two zones",
+   "Who may talk to whom",
+   "Rights and cost",
+   "Zone a fails again",
+   "When, dos and don'ts"
+  ],
+  "measure": "Run subnet_plan.py (from the old lesson, not in labs/) with the good plan and with the overlap, and the jq line on read-one-bucket.json. Python and jq are on this Mac. The bucket name in that file must change to one of Practice Desk. Read again: the 5 addresses that AWS keeps, the time for a database failover, and what bills with no use. No account is necessary.",
+  "simpler": "Some pages may be closed for some hours. For them, one server in one zone and a good backup are enough.",
+  "today": "Open the console of your cloud, and write down the zone of each copy of one app.",
+  "changed": "The comparison has two flats in two houses now, not one flat. With one flat it did not explain the claim (two zones). The database gets a standby, because without it the second app copy does not open a file.",
+  "risk": "The film plans the network on paper and does not build it. The end, where zone a fails, is a drawing and no measured run. Large data centres have batteries and generators, so five hours is rare, but it happens."
+ },
+ {
+  "id": "d13",
+  "title": "An AWS account with no stored key",
+  "claim": "People sign in, and programs take a role. So no long-lived key lies in a file for a stranger to find.",
+  "picture": "kate-home",
+  "person": "Kate, engineer of Practice Desk, at home in the evening",
+  "picture_note": "Fits as it is. It is the evening after the leak: the email is on her laptop.",
+  "app": "Practice Desk",
+  "problem": "For one night, a small script of Kate stood on a public page for code. A colleague had a question, so she put it there, with the access key in line four. The next evening an email comes: her cloud bill is 4,300 dollars. Strangers found the key, and used it to start forty large servers. Kate did not lose a password, and nobody asked her for a second proof.",
+  "why_silent": "The servers ran in regions that Kate never opens, and the console shows one region at a time. The numbers of a budget come hours late.",
+  "form": "panel",
+  "panel": "A taxi meter that counts for forty cars. Forty small server signs drive away from one key, and the amount runs up to 4,300 dollars in red.",
+  "cure": "The meter stands at zero. The script has no key in line four, and a card with an end time lies beside it.",
+  "expected": "One script",
+  "wrong": "Forty servers",
+  "promise": "In this video, you make an account safe, sign in with no stored key, and use a private bucket.",
+  "comparison": {
+   "picture": "A hotel: the master key lies in the safe, and each guest gets a card that ends.",
+   "pairs": [
+    [
+     "The root user",
+     "The master key in the safe"
+    ],
+    [
+     "Your daily user",
+     "The guest with a name at the reception"
+    ],
+    [
+     "The sign-in of the day (aws login)",
+     "The room card that ends"
+    ],
+    [
+     "A policy",
+     "The list of doors that the card opens"
+    ],
+    [
+     "A role",
+     "The card for a worker: he gives it back in the evening"
+    ]
+   ],
+   "breaks": "A stolen card is dangerous until it ends, and so is a temporary key. A hotel also sees your face, but AWS sees only the signature."
+  },
+  "developer": "Kate",
+  "words": [
+   "access key",
+   "root user",
+   "second proof (MFA)",
+   "budget",
+   "profile",
+   "policy",
+   "role",
+   "bucket"
+  ],
+  "map": null,
+  "steps": [
+   "The key on the public page, and the email about 4,300 dollars",
+   "What is an access key? An ID and a secret, and it works for each person who has it, until somebody deletes it",
+   "First help: delete the key, then look for servers in each region",
+   "The hotel: master key, reception, card, list of doors",
+   "Kate makes a new account for tests: the root user gets a second proof, no key, and goes into the safe",
+   "The budget: an alarm that comes hours late, not a brake",
+   "Her daily user: a name, a password that she types herself, and a second proof",
+   "She signs in with aws login: the browser opens, and a card for some hours comes back",
+   "Who am I? aws sts get-caller-identity shows the account and the user, not root",
+   "What is on the disk now? Short keys that change each 15 minutes, for 12 hours at most",
+   "What is a bucket? She makes one for the reports of Practice Desk, and all public access stays closed",
+   "She puts the report into it, and lists it",
+   "She shares the report for five minutes with a signed link, and the plain link gets a 403",
+   "What is a policy? Kate reads the file of the report reader, line by line",
+   "What is a role? The report reader reads the file, and the delete is refused",
+   "The script again: line four is gone, and it takes the role",
+   "Cleanup: each old version goes, then the bucket",
+   "When is a stored key still necessary, and how do you keep it small?",
+   "Dos and don'ts",
+   "Your turn: search for keys that begin with AKIA"
+  ],
+  "thread": "The report script of Kate: with a key in line four it starts the damage. At the end, the same script reads a report through a role.",
+  "typed": [
+   "aws login --profile learn",
+   "aws sts get-caller-identity",
+   "aws s3 presign s3://$BUCKET/reports/2026-11-06.csv --expires-in 300"
+  ],
+  "chapters": [
+   "The key on the public page",
+   "Close the account",
+   "Sign in with no stored key",
+   "One bucket, one report",
+   "A policy and a role",
+   "The script with no key",
+   "When, dos and don'ts"
+  ],
+  "measure": "labs/aws/s3-lab.sh and cleanup.sh against moto (moto_server is not installed; uvx must fetch it). The outputs of aws login, the refused delete of the role and the 403 after five minutes need a real AWS account: moto allows each call. The AWS CLI 2.39 is on this Mac and has aws login. The 4,300 dollars are an example: 40 servers for about 4 dollars an hour for 26 hours. This is an estimate: look up the price.",
+  "simpler": "To learn the commands, the emulator moto is enough: no account, no card, no bill.",
+  "today": "Search your projects for the letters AKIA, and delete each key that nobody needs.",
+  "changed": "The key stands on a public page for code, not in a public repository. By default, GitHub stops the push of known secrets to public repositories. AWS limits a key that it knows as leaked. On such pages, a study saw stolen keys in use after some hours.",
+  "risk": "New accounts have small limits for servers, so forty large servers fit only an older account of a company. AWS can also limit a leaked key by itself, but not always in time. The film must not call this protection useless."
+ },
+ {
+  "id": "d14",
+  "title": "A server with no open door",
+  "claim": "Open no door to the server. It calls out, AWS checks who you are, and you come in through that connection.",
+  "picture": "emma-office",
+  "person": "Emma, engineer of Practice Desk, in the office",
+  "picture_note": "Fits as it is. Her blank notebook can have the word \"later\" in the story: the note to close the port.",
+  "app": "Practice Desk",
+  "problem": "In spring, Emma opens the SSH port of a server to all addresses, for five minutes. A colleague must look at something, so she also makes a user with a simple password. The colleague finishes the work, and Emma forgets the port and the user. In autumn, Practice Desk needs twenty seconds for each page. A stranger guessed the simple password and came in through this port. Now the program of the stranger uses the full processor.",
+  "why_silent": "A firewall rule has no end date, and nothing looks at it again. Each wrong password was one line in a log that nobody read.",
+  "form": "panel",
+  "panel": "A front door with a very long row of people who try keys. The door has the number 22. Red is the one person whose key turns: test and its password.",
+  "cure": "The door is a wall now, and the row is gone. A telephone line goes from the house to the outside, in green.",
+  "expected": "Open five minutes",
+  "wrong": "Open six months",
+  "promise": "In this video, you start a server with no open port, get in, watch it, and delete it.",
+  "comparison": {
+   "picture": "A house with no front door. The caretaker inside calls the office, and you speak to him on this call.",
+   "pairs": [
+    [
+     "The server",
+     "The house"
+    ],
+    [
+     "No open port",
+     "No front door"
+    ],
+    [
+     "The agent on the server",
+     "The caretaker, who calls the office"
+    ],
+    [
+     "Session Manager",
+     "The office, which asks who you are and connects you"
+    ],
+    [
+     "User data, the script of the first start",
+     "The note for the caretaker on the first day"
+    ]
+   ],
+   "breaks": "The caretaker thinks when the note is wrong. The script does not: it stops at the first error."
+  },
+  "developer": "Emma",
+  "words": [
+   "instance",
+   "port and security group",
+   "agent",
+   "Session Manager",
+   "image (AMI)",
+   "user data",
+   "instance role",
+   "alarm"
+  ],
+  "map": {
+   "fields": [
+    "prepare",
+    "run",
+    "watch"
+   ],
+   "parts": {
+    "prepare": [
+     "bucket with the app files",
+     "role",
+     "security group",
+     "user data"
+    ],
+    "run": [
+     "instance",
+     "agent",
+     "app as a service"
+    ],
+    "watch": [
+     "Session Manager",
+     "alarm",
+     "logs"
+    ]
+   }
+  },
+  "steps": [
+   "Five minutes in spring, and a strange program in autumn",
+   "Emma looks at the rule: port 22, open to all addresses, and a user with a simple password",
+   "She does not clean this server. She builds a new one, because nobody knows what the stranger changed",
+   "The house with no front door, the caretaker who calls out, and the note",
+   "What is an instance? A rented computer, with an image, a size and a price for each hour",
+   "What is a security group? The new one, hello-devops-web, has no rule for the way in",
+   "Then how does Emma get in? The agent on the server calls out, and keeps the line open",
+   "What is an instance role? The server reads its app files with it, and no key lies on the server",
+   "What is user data? One script for the first start: packages, user, app, service",
+   "The dry run: AWS says that the start is allowed, and starts nothing",
+   "server-up.sh starts the server, and the script does its work in some minutes",
+   "Emma opens a session with Session Manager, and no port is open",
+   "On the server: the app runs as a normal user, and systemd starts it again after a crash",
+   "She brings port 8000 to her laptop through the session, and the app answers",
+   "What is an alarm? More than 70 percent processor for ten minutes sends an email",
+   "She tests the alarm by hand, and the email comes",
+   "All parts in one picture: prepare, run, watch",
+   "Stop is not delete: cleanup.sh takes all away, and four zeros show it",
+   "When do you need no server at all?",
+   "Dos, don'ts, and your turn: find a rule that is open to all addresses"
+  ],
+  "thread": "One server of Practice Desk: the script starts it and installs the app. Emma gets in, the alarm watches it, and the cleanup removes it.",
+  "typed": [
+   "./server-up.sh",
+   "aws ssm start-session --target $INSTANCE_ID",
+   "./alarm.sh emma@example.com",
+   "./cleanup.sh"
+  ],
+  "chapters": [
+   "Five minutes in spring",
+   "A server is rented",
+   "A server with no way in",
+   "It installs itself",
+   "Get in with no open port",
+   "Watch it, then delete it",
+   "When, dos and don'ts"
+  ],
+  "measure": "labs/aws/server-up.sh, alarm.sh and cleanup.sh against moto. The session, the port to the laptop, the time of the first start and the email need a real AWS account and the Session Manager plugin: moto starts no server. Look up again: the prices, the list of sizes in the Free plan, and that password sign-in is off in the Ubuntu image.",
+  "simpler": "For one small web app, a container service of the cloud is enough: no server, no port 22, no updates by hand.",
+  "today": "List your firewall rules, and close each one that is open to 0.0.0.0/0 for port 22.",
+  "changed": "Emma also makes a user with a simple password. The usual Ubuntu image in AWS accepts only keys, so an open port alone does not let a stranger in.",
+  "risk": "The most important screens (session, email) need a real account. With moto only, half of the job has no real output."
+ },
+ {
+  "id": "d15",
+  "title": "A script that tells the truth",
+  "claim": "A script must say loudly that it failed: a clear message for people, and an exit code for the pipeline.",
+  "picture": "helen-office",
+  "person": "Helen, engineer of the shop, at her desk",
+  "picture_note": "Fits as it is. The blank paper notes on the wall can be the weekly reports.",
+  "app": "Fjord Shop",
+  "problem": "The pipeline of Helen is green on each day for two weeks. On Monday it sends the report about the online shop: zero server errors. The script did not find its log file, but it did not say so. Then a customer calls, because the checkout failed for him three times. Helen opens the log by hand and counts eleven errors, eight of them at the checkout.",
+  "why_silent": "The log file moved to another folder. The script caught each error, wrote zero, and ended with exit code 0, so the pipeline saw a success.",
+  "form": "panel",
+  "panel": "A bridge that is open in the middle, with a green light in front of it. The light has the text \"exit 0\". Red is the gap, with the text \"no such file\".",
+  "cure": "The bridge is still open, but the light is red now and says \"exit 2\". Beside it a green tick: the fault is visible.",
+  "expected": "Eleven errors",
+  "wrong": "Zero errors",
+  "promise": "In this video, you write a log report with options, clear errors, and an exit code that the pipeline understands.",
+  "comparison": {
+   "picture": "A clerk at a counter: a form comes in, a paper goes out, and a stamp says done or refused.",
+   "pairs": [
+    [
+     "The arguments",
+     "The filled form"
+    ],
+    [
+     "The report on standard output",
+     "The paper that you take home"
+    ],
+    [
+     "The message on standard error",
+     "What the clerk says to you"
+    ],
+    [
+     "The exit code",
+     "The stamp: done or refused"
+    ],
+    [
+     "The pipeline",
+     "The next office, which looks only at the stamp"
+    ]
+   ],
+   "breaks": "A clerk asks when a line is not clear. A script never asks, so the code must say what counts as a failure."
+  },
+  "developer": "Helen",
+  "words": [
+   "script",
+   "argument",
+   "standard output and standard error",
+   "exit code",
+   "exception",
+   "JSON"
+  ],
+  "map": null,
+  "steps": [
+   "Green for two weeks, and zero errors on paper",
+   "Helen starts the script by hand with a wrong path: zero errors, exit code 0",
+   "The four lines that did it: try, and except with pass",
+   "The clerk, the form, the paper and the stamp",
+   "What is an exit code? One number at the end: 0 is good, all others are not",
+   "She takes the except away, and Python itself ends with 1",
+   "The rule of the team: 0 is good, 1 is a problem in the log, 2 means that the script did no work",
+   "She catches the one error that she expects, by its name: no such file",
+   "What are standard output and standard error? The report goes one way, the messages the other",
+   "What is an argument? The file is one, and the limit for errors is an option",
+   "The script reads the log: 238 requests, 11 server errors, 4.6 percent",
+   "The limit is 1 percent, so the script ends with 1",
+   "She sets the limit to 5 percent, and the same log ends with 0",
+   "The same report as JSON, and jq takes one number out of it",
+   "In the pipeline the script is one step, and the wrong path makes it red",
+   "A pipe can hide the code again: only the last command counts, until you set pipefail",
+   "When is one line with awk enough?",
+   "Dos and don'ts",
+   "The Monday report again: eleven errors, and a red step for a lost file",
+   "Your turn: give your script a wrong path, and read the exit code"
+  ],
+  "thread": "One log file with 238 requests: the first script says zero, the new one says eleven, and the pipeline reads its exit code.",
+  "typed": [
+   "echo $?",
+   "uv run scripts/logsum.py access access.log",
+   "uv run scripts/logsum.py access access.log --max-error-rate 5"
+  ],
+  "chapters": [
+   "Green, and wrong",
+   "What an exit code is",
+   "Errors by name",
+   "Two ways out: report and message",
+   "The report with a limit",
+   "In the pipeline",
+   "When, dos and don'ts"
+  ],
+  "measure": "Done on this Mac on 27 December with plain python3: logsum.py on labs/linux/access.log gives 238 requests, 11 server errors (4.6 percent), exit 1; a missing file gives exit 2; a small script with except and pass gives 0 errors and exit 0; a pipe under bash -e hides the code. Run all of it again with uv, and save the small faulty script. The red step needs one real run on GitHub.",
+  "simpler": "For one question that you ask one time, a line with grep or awk is enough.",
+  "today": "Start one of your scripts with a wrong path, and read the exit code with echo.",
+  "changed": "The report is not empty. It says zero errors. Somebody sees an empty report on the first Monday, but a zero looks like good news.",
+  "risk": "The two reports and the eleven errors come from one sample log of 49 minutes. The voice must say \"one log\", not \"two weeks of logs\", when the numbers come."
+ },
+ {
+  "id": "d16",
+  "title": "Read an API to its last page",
+  "claim": "An API gives one page, not the full list. Ask for the next page until no next page comes.",
+  "picture": "zoe-library",
+  "person": "Zoe, engineer of the company, in a library",
+  "picture_note": "Zoe works in the library today. The rows of books fit the long list.",
+  "app": "Fjord Shop",
+  "problem": "Zoe must replace a faulty library in all repositories of her company. Her script asks GitHub for the list, and the answer has thirty names. The team repairs these thirty, and closes the task. Three weeks later, somebody breaks into an old service that has the faulty library. Zoe counts on the website of GitHub: the company has one hundred and twelve repositories.",
+  "why_silent": "GitHub answered with code 200 and a correct list. Thirty is the normal size of one page, and the newest repositories come first, so the old ones were missing.",
+  "form": "panel",
+  "panel": "A ring binder, open at page 1 of 4. Pages 2, 3 and 4 stick together. In red on their edge: 82 not read.",
+  "cure": "All four pages are open side by side: 30, 30, 30 and 22, and the sum 112 in green.",
+  "expected": "112 repositories",
+  "wrong": "Only 30",
+  "promise": "In this video, you read all pages of an API, set a time limit, and test with no network.",
+  "comparison": {
+   "picture": "An order list by telephone. The supplier reads some lines and stops, so you ask for the next ones until he says: that is all.",
+   "pairs": [
+    [
+     "The request",
+     "Your question on the telephone"
+    ],
+    [
+     "One page of the answer",
+     "The lines that he reads in one go"
+    ],
+    [
+     "The link to the next page",
+     "\"Shall I read on?\""
+    ],
+    [
+     "The time limit",
+     "You hang up when nobody speaks"
+    ],
+    [
+     "A new try after a wait",
+     "The line is busy, so you call again later"
+    ]
+   ],
+   "breaks": "The supplier tells you that more lines come. The API tells it only in a header, and a script that does not look there sees no hint."
+  },
+  "developer": "Zoe",
+  "words": [
+   "API",
+   "status code",
+   "page",
+   "Link header",
+   "time limit",
+   "retry",
+   "token",
+   "stand-in for a test (mock)"
+  ],
+  "map": null,
+  "steps": [
+   "Thirty repaired, eighty-two forgotten",
+   "Zoe reads her script again: one request, one answer, code 200",
+   "The telephone order: ask, wait, call again, ask for the rest",
+   "What is an API? A door for programs. The script asks for an address and gets JSON",
+   "What is a status code? 200 means a good answer, and not a complete list",
+   "What is a page? GitHub gives 30 entries, and 100 at most when you ask for more",
+   "With curl she looks at the headers, and the Link header has the address of the next page",
+   "The loop: while a next address is there, ask again",
+   "Now the script says 112, in two pages of 100 and 12",
+   "What is a time limit? With none, a silent server holds the script forever",
+   "What is a retry? After a 502 or a 429 it waits, and asks again. After a 404 it does not",
+   "What is a token? The key of the script, from the environment, never in the code",
+   "How does she test page two with no network? A stand-in gives the answers that she wrote",
+   "The test gives two pages, and the old script fails in it",
+   "The new script is green in the test, also when the first answer is a 502",
+   "The same trap at AWS: a paginator asks for all pages",
+   "When is one request enough?",
+   "Dos and don'ts",
+   "The list again: 112 names, and the old service is one of them",
+   "Your turn: find a list call in your code, and look for its second page"
+  ],
+  "thread": "The list of repositories: 30 names in the first script, the Link header in the middle, 112 names and a test at the end.",
+  "typed": [
+   "curl -sI \"https://api.github.com/orgs/$ORG/repos\" | grep -i '^link'",
+   "uv run gh-repos $ORG",
+   "uv run pytest -k next_page -v"
+  ],
+  "chapters": [
+   "Thirty of one hundred and twelve",
+   "What an API answers",
+   "One page and the next",
+   "Wait, but not forever",
+   "A test with no network",
+   "The full list",
+   "When, dos and don'ts"
+  ],
+  "measure": "labs/python-ops: uv run pytest (30 tests, needs the locked packages). gh-runs there reads the runs of one repository, so a small new command gh-repos is necessary, with the same loop, and a test with a stand-in. For real pages: a public organisation with more than 100 repositories, no token necessary for some requests. The number 112 comes from the stand-in, because no real company has it.",
+  "simpler": "Some answers have only one entry, for example one repository by its name. Then one request with a time limit is enough.",
+  "today": "Search your scripts for a list request, and check if it reads a second page.",
+  "changed": "The trouble has a cost now: 82 repositories keep a faulty library, and an old service is attacked. A wrong number in a report alone hurts nobody.",
+  "risk": "The command gh-repos does not exist in the lab. With 100 entries for each page, the company needs two pages, not four: the voice must say why the picture changes."
+ },
+ {
+  "id": "d17",
+  "title": "Your first container",
+  "claim": "A container brings its own files and its own Python, so the program finds the same things on each computer.",
+  "picture": "nina-office",
+  "person": "Nina, developer of the shop, in the office",
+  "picture_note": "Fits as it is. The laptop in the picture is the one on which all works.",
+  "app": "Nailbox",
+  "problem": "On the laptop of Nina, the new version of Nailbox starts and all tests are green. Nailbox is an online shop for tools. She stops the old version on the server, and starts the new one. It ends at once with an error: Python cannot import a name. The shop is closed for fifty minutes, on a Saturday with many customers.",
+  "why_silent": "Her laptop has Python 3.14, and the server has Python 3.10. The code uses a name that came with 3.11, so no test on the laptop can find the fault.",
+  "form": "panel",
+  "panel": "A plug and a socket from two countries. The plug has the label \"3.14\", the socket \"3.10\". Red is the gap between them.",
+  "cure": "The plug has its own socket with it now, in one box. The box stands on the server, and the lamp is green.",
+  "expected": "The shop opens",
+  "wrong": "Closed 50 minutes",
+  "promise": "In this video, you start your first container, open a port, read its log, stop it, and remove it.",
+  "comparison": {
+   "picture": "A caravan: the kitchen travels with you, so you cook in each place with your own pots.",
+   "pairs": [
+    [
+     "The program",
+     "The cook"
+    ],
+    [
+     "The files and the Python in the image",
+     "The kitchen in the caravan"
+    ],
+    [
+     "The server",
+     "The camp site: it gives a place, water and power"
+    ],
+    [
+     "The port that you open",
+     "The window of the caravan, where you give out the food"
+    ]
+   ],
+   "breaks": "A caravan is a full vehicle, but a container is only a process with walls. It uses the kernel of the server, as all caravans use the same water."
+  },
+  "developer": "Nina",
+  "words": [
+   "version of Python",
+   "container",
+   "docker run",
+   "port",
+   "log",
+   "exit code of a container"
+  ],
+  "map": {
+   "fields": [
+    "ask",
+    "store",
+    "run"
+   ],
+   "parts": {
+    "ask": [
+     "docker command on the laptop"
+    ],
+    "store": [
+     "registry",
+     "images on the computer"
+    ],
+    "run": [
+     "Docker Engine",
+     "container",
+     "port"
+    ]
+   }
+  },
+  "steps": [
+   "Fifty minutes closed, with the same code",
+   "Nina asks both computers for their Python: 3.14 and 3.10",
+   "One line shows the fault: the name UTC is in datetime only since 3.11",
+   "The caravan: the kitchen travels with the cook",
+   "What is a container? A normal process, with its own files and its own view of the computer",
+   "docker run with Python 3.10 gives the error of the server, on her laptop",
+   "docker run with Python 3.14 works, and she installed nothing",
+   "What did docker run do? It got the image, made the container, and started the program",
+   "On a Mac, all this runs in a small Linux machine that Docker Desktop starts",
+   "The shop needs a web server too, so she starts nginx in the background with the name web",
+   "What is a port? Left is the laptop, right is the container: 8080 and 80",
+   "curl asks at port 8080, and the page comes",
+   "docker logs shows this request as one line",
+   "docker exec looks into the container, and finds a Linux that is not on her Mac",
+   "docker stop asks the program to end, and docker ps -a still shows the container with its exit code",
+   "docker start brings it back. docker rm removes it for good",
+   "All parts in one picture: ask, store, run",
+   "When is a container too much?",
+   "Dos and don'ts",
+   "The Saturday again: the same Python on both computers, and your turn"
+  ],
+  "thread": "One line of Python that fails on 3.10 and works on 3.14: on the laptop, on the server, and then in two containers beside each other.",
+  "typed": [
+   "docker run --rm python:3.10-slim python -c \"from datetime import UTC\"",
+   "docker run -d --name web -p 8080:80 nginx",
+   "docker logs web",
+   "docker stop web"
+  ],
+  "chapters": [
+   "Same code, other Python",
+   "What a container is",
+   "The first docker run",
+   "Open a port",
+   "Look into it",
+   "Stop, start, remove",
+   "When, dos and don'ts"
+  ],
+  "measure": "The import error is real: the Python 3.9 of macOS gave it on 27 December. Run it again with python:3.10-slim and python:3.14-slim, and run the nginx steps of the old lesson. Docker 29.5 is on this Mac, but the two Python images must be downloaded. Check that Ubuntu 22.04 has Python 3.10, because the voice can name the server.",
+  "simpler": "For a small script that only you use, a virtual environment on your own computer is enough.",
+  "today": "Start one tool that you do not have with docker run and --rm, for example another version of Python.",
+  "changed": "The cause has an exact form: a name that came with Python 3.11, and a server with 3.10.",
+  "risk": "The fault is loud, not silent: it comes at the first start on the server. It is true to life, because Nina stops the old version first. A film viewer can ask why she did not test on the same system."
+ },
+ {
+  "id": "d18",
+  "title": "Images, layers and versions",
+  "claim": "A tag is a label that can move to other content. A digest names exactly one content, on each server.",
+  "picture": "alice-phone",
+  "person": "Alice, a customer, at a street market",
+  "picture_note": "She stands at a market and compares prices on her phone, so a second look at the price is natural.",
+  "app": "Nailbox",
+  "problem": "Alice looks at a drill in the online shop Nailbox: 79 euros. She loads the page again, and now the drill costs 89 euros. Her friend orders and pays 79, and Alice pays 89. She writes to the shop and wants ten euros back, and forty others do the same. Both servers of the shop say that they run the same image.",
+  "why_silent": "Both servers show the name \"nailbox:latest\", and both work with no error. One got this name on Monday, the other on Thursday, and in between the name moved to a new build.",
+  "form": "panel",
+  "panel": "Two jars with the same label \"latest\" and different content: in one the price rule with 79, in the other the one with 89. Red is the label.",
+  "cure": "Both jars have the same content, and a long number on the label in place of \"latest\". Both show 89, in green.",
+  "expected": "One price",
+  "wrong": "79, then 89",
+  "promise": "In this video, you look into an image, give it a version, and start the same content on each server.",
+  "comparison": {
+   "picture": "The sign \"manager\" on an office door. The sign stays, but the person behind the door can change.",
+   "pairs": [
+    [
+     "The tag",
+     "The sign on the door"
+    ],
+    [
+     "The image",
+     "The person behind the door"
+    ],
+    [
+     "A push with the same tag",
+     "A new person in the office, with the old sign"
+    ],
+    [
+     "The digest",
+     "The fingerprint of one person"
+    ]
+   ],
+   "breaks": "You see at once that a new person sits there. Two images with the same tag look equal."
+  },
+  "developer": "Nina",
+  "words": [
+   "layer",
+   "tag",
+   "latest",
+   "registry",
+   "digest"
+  ],
+  "map": null,
+  "steps": [
+   "79 euros, then 89: two servers, one name",
+   "Nina looks at both servers: the same name, nailbox:latest, and two different prices",
+   "The sign on the door: \"manager\" stays, and the person behind it changes",
+   "What is a layer? The files that one step of the build adds or changes",
+   "docker history shows the layers of nailbox, from the base to the price rule",
+   "A file that a later step deletes is hidden, and it still goes with the image",
+   "Two images can share their lower layers, so a new version sends only the new part",
+   "What is a tag? A label at an image, and each push can move it",
+   "Nina starts a small registry on her laptop, and pushes nailbox:latest with the price 79",
+   "She pushes the new build with the same name. The label moves, and nobody gets a message",
+   "Why did server 1 not change? docker run uses the image that it already has",
+   "What is a digest? A number that is calculated from the content. One changed byte gives another number",
+   "The same name, two digests: this is the proof for the two prices",
+   "She gives the new build a real version, nailbox:1.1, with docker tag, and pushes it",
+   "She reads the digest from the last line of the push",
+   "Both servers start the image with this digest, and both show 89",
+   "The way back: the old digest still gives the old price rule",
+   "When is a tag enough?",
+   "Dos and don'ts",
+   "One price for Alice, and your turn"
+  ],
+  "thread": "Two builds of nailbox, with the price 79 and with the price 89: first with one name, then each with its version and its digest.",
+  "typed": [
+   "docker history nailbox:latest",
+   "docker push localhost:5001/nailbox:1.1",
+   "docker run --rm localhost:5001/nailbox@sha256:<digest>"
+  ],
+  "chapters": [
+   "Two prices, one name",
+   "What is in an image",
+   "A tag is a label",
+   "What a digest is",
+   "The same content on each server",
+   "When, dos and don'ts"
+  ],
+  "measure": "Two small Dockerfiles with a price file (79 and 89), and a registry in a container at port 5001, as in the worked example of the old lesson. Take new digests, layer counts and sizes. The images registry:3 and the base must be downloaded. Two containers behind nginx can show the change of the price for real.",
+  "simpler": "For a test on your own laptop, a tag is enough.",
+  "today": "Look for \"latest\" in your deploy files, and write a version and a digest there.",
+  "changed": "The two servers got \"latest\" on different days. The price comes from a rule in the image, not from a database. The clear sheets are the plan of a house now, because architects really use them.",
+  "risk": "The comparison explains the layers, and the claim is about names. Many shops keep prices in a database. So the voice must say in one sentence that this price rule is in the code."
+ },
+ {
+  "id": "d19",
+  "title": "A Dockerfile that builds in seconds",
+  "claim": "Docker makes a changed step again, and all steps after it. So copy the things that change often last.",
+  "picture": "cu3-desk",
+  "person": "Ines, a developer who works alone, in her small flat",
+  "picture_note": "A customer face, but she has a laptop and works. The folded clothes on the shelf fit the suitcase later.",
+  "app": "Nailbox",
+  "problem": "Ines changes one word on the start page of Nailbox, and starts the build. It takes eleven minutes, and then she sees that the word is wrong. She corrects it, and waits eleven minutes again. She does this twenty times each day, so she waits for more than three hours. The word is in one small file, but Docker installs all libraries again each time.",
+  "why_silent": "The build is always correct, only slow. No tool says that the order of two lines is the reason. All think that a build must be slow.",
+  "form": "panel",
+  "panel": "A tower of blocks: base, app files, libraries, start command. One low block, the app files, is changed, and all blocks above it are red and are made again.",
+  "cure": "The libraries are below now, and the app files are on top. One small block is new, and all others are green.",
+  "expected": "Some seconds",
+  "wrong": "Eleven minutes",
+  "promise": "In this video, you write a Dockerfile, find the slow step, and put the steps into the right order.",
+  "comparison": {
+   "picture": "A suitcase: to change the shirt at the bottom, you take out all that lies on it. So what you need often lies on top.",
+   "pairs": [
+    [
+     "A step of the Dockerfile",
+     "One layer of clothes"
+    ],
+    [
+     "The libraries",
+     "The heavy things at the bottom"
+    ],
+    [
+     "Your code",
+     "The shirt that you change each day, on top"
+    ],
+    [
+     "The saved steps (cache)",
+     "The layers that you do not touch"
+    ]
+   ],
+   "breaks": "You can put the same clothes back. Docker cannot do this: it makes each step above the change again, also when the result is the same."
+  },
+  "developer": "Ines",
+  "words": [
+   "Dockerfile",
+   "FROM, COPY and RUN",
+   "build context",
+   "build cache",
+   "CMD"
+  ],
+  "map": null,
+  "steps": [
+   "One word, eleven minutes",
+   "Ines reads the output of the build: one line, pip install, takes almost all the time",
+   "The suitcase: what you need often lies on top",
+   "What is a Dockerfile? A list of steps, and Docker does them from top to bottom",
+   "FROM takes a base with Python, WORKDIR makes the folder",
+   "COPY brings files into the image, RUN starts a command and keeps the result",
+   "CMD says what starts later, when the container starts",
+   "What is the build context? The folder at the end of the command: only its files can go in",
+   "Her first Dockerfile: copy all, then install. docker build makes nailbox:1.0",
+   "What is the build cache? Docker keeps each step, and uses it when nothing below changed",
+   "She changes the word, and the copy step is new, so the install runs again",
+   "She turns the order: first the list of libraries, then the install, then the code",
+   "The first build is still slow, because all steps are new",
+   "She changes the word again: three steps say CACHED, and the build takes less than one second",
+   "She adds a library, and now the install must run. That is right",
+   "What must not go in? The file .dockerignore keeps .git, .venv and secrets out",
+   "She starts nailbox:1.1, and the page has the correct word",
+   "When is a finished image enough?",
+   "Dos and don'ts",
+   "Twenty changes, some seconds each, and your turn"
+  ],
+  "thread": "One word on the start page of Nailbox: the same change goes through the slow Dockerfile and the fast one. At the end it is on the page.",
+  "typed": [
+   "docker build -f Dockerfile.slow -t nailbox:slow .",
+   "docker build -t nailbox:1.1 .",
+   "docker run --rm -p 8000:8000 nailbox:1.1"
+  ],
+  "chapters": [
+   "One word, eleven minutes",
+   "The steps of a Dockerfile",
+   "The first build",
+   "What Docker keeps",
+   "The right order",
+   "What stays out",
+   "When, dos and don'ts"
+  ],
+  "measure": "labs/hello-devops with docker/Dockerfile.simple and a slow copy with COPY . . before the install. The old lesson has 9.2 s for the install and 0.3 s for the fast build: measure again. Eleven minutes need an app with many libraries, some of them built from source. Measure such an app, or show \"Example\" in the opening. python:3.14-slim must be downloaded.",
+  "simpler": "If you only need a finished program, for example Redis, take its image and write no Dockerfile.",
+  "today": "Change one word in your app, build two times, and count the lines that say CACHED.",
+  "changed": "",
+  "risk": "The measured demo app is small: its slow build takes about ten seconds, not eleven minutes. Without a larger test app, the opening and the job have very different numbers."
+ },
+ {
+  "id": "d20",
+  "title": "Where the data of a container lives",
+  "claim": "A container is made to be thrown away. Keep its data in a volume, outside of the container.",
+  "picture": "cu6-shop",
+  "person": "Adam, the owner of a hardware shop, behind his counter",
+  "picture_note": "Fits as it is. Adam sells tools, and the wall of drawers shows that he is a careful man.",
+  "app": "Nailbox",
+  "problem": "Adam opens Nailbox in the morning, and the list of orders is empty. Yesterday evening his shop app got its first update since January. The update worked, and the new page looks good. But 1,042 orders are gone, and he does not know who paid and who waits for a parcel. The app kept its orders in a file, and this file was in the old container.",
+  "why_silent": "Since January, the container only stopped and started, and a restart keeps the files. The update was the first time that somebody removed the container.",
+  "form": "panel",
+  "panel": "A paper bin with the old container in it, and in the container the order book. Red is the order book with the number 1,042.",
+  "cure": "The order book stands on a shelf beside the container, in green. Only the empty old container is in the bin.",
+  "expected": "1,042 orders",
+  "wrong": "No orders",
+  "promise": "In this video, you keep data in a volume, replace a container, and let two containers find each other.",
+  "comparison": {
+   "picture": "A locker in a swimming pool, and a safe at home. In the evening the staff empty each locker.",
+   "pairs": [
+    [
+     "The container",
+     "The locker that you use today"
+    ],
+    [
+     "The files that the app writes there",
+     "The things in the locker"
+    ],
+    [
+     "A restart",
+     "You swim, come back, and all is there"
+    ],
+    [
+     "docker rm",
+     "The staff empty the locker"
+    ],
+    [
+     "The volume",
+     "The safe at home"
+    ]
+   ],
+   "breaks": "The staff keep lost things for some days, but docker rm keeps nothing. The name of a container in a network has no partner here, so it stays flat."
+  },
+  "developer": "Nina",
+  "words": [
+   "writable layer",
+   "volume",
+   "mount",
+   "container network",
+   "name of a container"
+  ],
+  "map": null,
+  "steps": [
+   "The update worked, and 1,042 orders are gone",
+   "Nina does the same on her laptop: she starts Nailbox and writes order 1042",
+   "docker restart: the order is still there",
+   "docker rm and a new container: the order is gone",
+   "The locker and the safe",
+   "Why? What the app writes lies in a thin layer, and this layer belongs to one container",
+   "What is a volume? A folder that Docker keeps, outside of each container",
+   "What is a mount? The volume gets a place in the container, here the folder /data",
+   "She makes the volume nailbox-data, and starts Redis, a small database, with it",
+   "Now the app and the database are two containers. In the app, localhost means only the app itself",
+   "What is a container network? She makes one, and Docker gives each container on it a name",
+   "She starts Nailbox in this network, and it finds the database under the name redis",
+   "Order 1042 again: the app writes it, and Redis keeps it in the volume",
+   "The hard test: she removes the database container, and starts a new one with the same volume",
+   "The order is there. The app did not change, because the name is the same",
+   "A volume is not a backup: she packs it into one file, and gets it back",
+   "When does an app need no volume?",
+   "Dos and don'ts",
+   "The update of Adam again: a new container, and all orders",
+   "Your turn: list the volumes, and find a container that writes with none"
+  ],
+  "thread": "Order 1042: it dies with the first container. Then it goes through the app to Redis and into the volume, and lives longer than the container.",
+  "typed": [
+   "docker volume create nailbox-data",
+   "docker network create nailbox-net",
+   "docker run -d --name redis --network nailbox-net -v nailbox-data:/data redis:8-alpine redis-server --appendonly yes"
+  ],
+  "chapters": [
+   "1,042 orders are gone",
+   "Restart is not remove",
+   "What a volume is",
+   "Two containers, one network",
+   "Replace the database",
+   "A volume is not a backup",
+   "When, dos and don'ts"
+  ],
+  "measure": "The difference is confirmed on this Mac on 27 December: a file in a test container was there after docker restart, and gone after docker rm and a new container. Run it again with the app. Then the Redis part with labs/hello-devops and docker/volume-backup.sh. redis:8-alpine must be downloaded. The lab app counts visits, so it needs a small page for orders.",
+  "simpler": "An app that only calculates or shows pages, and writes nothing, needs no volume.",
+  "today": "Look at one container with docker inspect, and check if its data folder is a mount.",
+  "changed": "The orders lie in a file in the app container, not in a normal database image. The images of Postgres and Redis make a volume with no name by themselves. So their data is often still on the disk after a remove.",
+  "risk": "Orders in Redis are a simple example. A real shop takes a database such as Postgres, and the voice must say this. No backup since January is careless, but usual in a small shop."
+ },
+ {
+  "id": "d21",
+  "title": "One file for all containers",
+  "claim": "Write in one file what belongs together, and let each part wait until the other one is ready.",
+  "picture": "kate-office",
+  "person": "Kate, engineer, at a high desk in the office",
+  "picture_note": "She stands at her desk, so the demo is a call with a shared screen.",
+  "app": "Nailbox",
+  "problem": "It is ten o'clock, a customer looks at the screen of Kate, and the browser finds no page. She started her shop Nailbox with one command, and Docker answered: started. She stops all and starts all again, and the page is still not there. The app came first, asked the database one time, got no good answer, and ended.",
+  "why_silent": "On all other days, the database was ready in less than a second. For the demo Kate loaded two years of orders, so it needs eight seconds now, and \"started\" looks like \"ready\".",
+  "form": "panel",
+  "panel": "A switchboard with five switches in a row: network, volume, database, ready, app. The lamp over \"ready\" is dark, and the switch \"app\" is already on, in red.",
+  "cure": "All five switches are on, from left to right. The lamp over \"ready\" is green, and the app came last.",
+  "expected": "The shop opens",
+  "wrong": "Page not reached",
+  "promise": "In this video, you write one file for two containers, and make the app wait for the database.",
+  "comparison": {
+   "picture": "An orchestra with one score for all. The conductor begins only when each player gives a sign.",
+   "pairs": [
+    [
+     "The file compose.yaml",
+     "The score on the desk"
+    ],
+    [
+     "The containers",
+     "The players"
+    ],
+    [
+     "docker compose up",
+     "The conductor who begins"
+    ],
+    [
+     "The health check",
+     "The sign: I am ready"
+    ],
+    [
+     "The network of the project",
+     "The hall, where all hear each other"
+    ]
+   ],
+   "breaks": "A conductor leads until the last note. Compose only starts the parts, and later Docker Engine alone looks at them."
+  },
+  "developer": "Kate",
+  "words": [
+   "Compose file",
+   "service",
+   "project",
+   "start order (depends_on)",
+   "health check",
+   "restart policy"
+  ],
+  "map": {
+   "fields": [
+    "the file",
+    "run",
+    "keep"
+   ],
+   "parts": {
+    "the file": [
+     "service web",
+     "service redis",
+     "health check",
+     "start order"
+    ],
+    "run": [
+     "app container",
+     "database container",
+     "network of the project"
+    ],
+    "keep": [
+     "volume"
+    ]
+   }
+  },
+  "steps": [
+   "Ten o'clock: started, and not there",
+   "Kate looks at the list: the app container has ended, and the database runs",
+   "The log of the app: Redis is loading its data. The app asked one time, and ended",
+   "The orchestra: one score, and a sign from each player",
+   "Before: five commands in the correct order, by hand",
+   "What is a Compose file? The same five things in one file, compose.yaml",
+   "What is a service? One entry for each container: web and redis",
+   "Compose makes the network by itself, so web finds redis by its name",
+   "docker compose up starts all, and docker compose ps shows the state",
+   "What does depends_on do? In its short form it waits until the container runs, not until it is ready",
+   "She makes the fault again: many orders, a start from zero, and the app ends",
+   "What is a health check? A small command in the container, which Docker repeats: ready or not",
+   "The check must read the answer PONG, because redis-cli also ends with 0 while Redis loads",
+   "The long form of depends_on: wait for service_healthy",
+   "Up again: first Healthy, some seconds later web, and the page opens",
+   "The database stops later: a restart policy brings it back, but the app must try again itself",
+   "docker compose down keeps the volume. With -v, the orders go too",
+   "All parts in one picture: the file, run, keep",
+   "When is Compose enough, and when not? Dos and don'ts",
+   "Ten o'clock again: one command, a short wait, the shop. Your turn"
+  ],
+  "thread": "The demo shop with two years of orders: it fails with the short start order, and opens with the same data after the health check.",
+  "typed": [
+   "docker compose up -d",
+   "docker compose ps",
+   "docker compose logs web"
+  ],
+  "chapters": [
+   "Started, and not there",
+   "One file, two services",
+   "Up, look, down",
+   "Started is not ready",
+   "The health check",
+   "Stop and restart",
+   "When, dos and don'ts"
+  ],
+  "measure": "labs/hello-devops/compose.yaml. Confirmed on this Mac: Compose 5.1 turns the short form into the condition service_started. The lab app asks Redis at each request, so it needs a small variant that reads the catalogue one time at the start. Fill Redis until the load takes some seconds, and measure it. Prove the exit code of redis-cli ping during the load. redis:8-alpine must be downloaded.",
+  "simpler": "For one container with no database, one docker run command is enough.",
+  "today": "Look for depends_on in your Compose file, and check if it waits for service_healthy.",
+  "changed": "The cause has an exact form: the load of much data makes Redis slow at the start, and the app asks only one time. With the lab app and little data, the error heals itself after a moment.",
+  "risk": "The check of the lab, redis-cli ping, is too weak for this story: its exit code can be 0 while Redis loads. The film and the lab need a check that looks for PONG. This is known from the documentation, and not run here."
+ },
+ {
+  "id": "d22",
+  "title": "An image that is ready for the world",
+  "claim": "All that ever went into a layer goes out with the image. So bring in only what the app needs.",
+  "picture": "helen-home",
+  "person": "Helen, engineer, at her kitchen table",
+  "picture_note": "Fits as it is: a quiet evening at home, and then the message. The dresser with plates fits the kitchen later.",
+  "app": "Nailbox",
+  "problem": "Helen gets a message from a man that she does not know. He sends her the token of her company, and he found it in her public image. With this token, each person can read the private code of the company. Helen is sure that this cannot be: her Dockerfile deletes the file with the token. But an image keeps each earlier step, also the step with the file. It was public for three months.",
+  "why_silent": "In a running container the file is really gone, so each look into it shows nothing. The delete only hid the file, and the layer below still had it.",
+  "form": "panel",
+  "panel": "The X-ray picture of a suitcase. From the outside it is only the app, and in the picture a key lies between the layers. Red is the key.",
+  "cure": "The same X-ray picture with only the app and its libraries in it, in green. The key lies outside, beside the suitcase.",
+  "expected": "The file is deleted",
+  "wrong": "The token is inside",
+  "promise": "In this video, you build an image in two stages, keep secrets out, and check it before you share it.",
+  "comparison": {
+   "picture": "The kitchen of a restaurant sends out only the plate, not the pans and not the shopping list.",
+   "pairs": [
+    [
+     "The build stage",
+     "The kitchen"
+    ],
+    [
+     "The tools of the build",
+     "The pans and the knives"
+    ],
+    [
+     "The final stage",
+     "The plate"
+    ],
+    [
+     "The scan",
+     "The look at the plate before it goes out"
+    ]
+   ],
+   "breaks": "A guest can never see the kitchen from the plate. In an image with one stage, everybody can: each layer is still there."
+  },
+  "developer": "Helen",
+  "words": [
+   "token",
+   "layer that stays",
+   "build stage",
+   "secret mount",
+   "normal user",
+   "scan",
+   "platform"
+  ],
+  "map": null,
+  "steps": [
+   "A message from a stranger, with the token of the company",
+   "First help: Helen makes the token invalid. To delete the image is not enough, because others have copies",
+   "She looks into the container, and the file is not there",
+   "She saves the image as a file and opens its layers: in one of them is the token",
+   "Why? COPY made a layer with the file, and RUN rm made a new layer that only hides it",
+   "The kitchen and the plate",
+   "ARG does not help: docker history shows its value",
+   "What is a secret mount? The build sees the file for one step, and no layer keeps it",
+   "docker build with --secret installs the private library, and she opens the layers again: no token",
+   "What is a build stage? The first FROM makes the libraries, the second FROM starts clean",
+   "COPY --from takes only the finished libraries and the app",
+   "The new image has no pip and no tools. For this small app, the size changes only a little",
+   "What is a normal user? Until now the app ran as root. USER 10001 changes this",
+   "What is a scan? A tool compares each package with a list of known faults",
+   "She reads the result: what has a fix, and what must wait",
+   "What is a platform? Her Mac has another processor than the server, so she builds for both",
+   "She pushes nailbox:1.2, and opens the layers one last time, as the stranger did",
+   "When is one stage enough?",
+   "Dos and don'ts",
+   "The message again: this time he finds only the app. Your turn"
+  ],
+  "thread": "The file pip.conf with the token: it goes in, it is hidden, the stranger finds it, and in the new image no layer has it.",
+  "typed": [
+   "docker history --no-trunc nailbox:1.1",
+   "docker build --secret id=pipconf,src=pip.conf -t nailbox:1.2 .",
+   "docker run --rm nailbox:1.2 id"
+  ],
+  "chapters": [
+   "The message",
+   "A delete only hides",
+   "Keep the secret out",
+   "Two stages",
+   "A normal user and a scan",
+   "Two processors",
+   "When, dos and don'ts"
+  ],
+  "measure": "Confirmed on this Mac on 27 December: with COPY pip.conf and a later RUN rm, the container has no file, and docker save shows the token in a layer. Run it again as nailbox:1.1. Then labs/hello-devops/Dockerfile for sizes and the user. Trivy is not on this Mac. The build for two processors and the push can go to a registry on the laptop, and ghcr.io needs an account.",
+  "simpler": "For an image that never leaves your laptop, and has no secret and no build tools, one stage is enough.",
+  "today": "Run docker history with --no-trunc on one of your images, and look for a token.",
+  "changed": "The token was in a file that a later step deletes, and not simply forgotten. So Helen has a good reason to think that all is well.",
+  "risk": "The film has many topics: secret, stages, user, scan, platforms. The secret leads, and scan and platforms must stay short. The small Python app gets only a little smaller. So the film must not promise a tiny image."
+ }
+]
