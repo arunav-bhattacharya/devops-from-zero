@@ -1,12 +1,12 @@
 # What the viewer knows: the concepts in the order of the scripts
 
-Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1155 rows.
+Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1159 rows.
 
 **How to use it:** find your lesson in `redo/content/course.json`. All rows of the lessons before it are known. Give such a concept one sentence of reminder at its first use. A concept that is not here before your lesson needs a step of its own.
 
 “First look” means: the film gives one sentence, and a later lesson builds the concept up. Do not let your lesson stand on a first look.
 
-Lessons with no script yet: d46, d78, d48, d54, d73, d79, d82, d70, d68. When one of them is written, its concepts come into this list. The course order counts, not the day of writing: d56, d62 and d67 use Helm, and d45 must build it up.
+Lessons with no script yet: d46, d78, d48, d54, d73, d79, d82, d68. When one of them is written, its concepts come into this list. The course order counts, not the day of writing: d56, d62 and d67 use Helm, and d45 must build it up.
 
 ## Words that had no ground
 
@@ -848,17 +848,21 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | 429 of a store | d56, 3 | built up from the ground |
 | Log file on the node | d56, 7 | built up from the ground |
 | The name of a log file | d56, 8 | built up from the ground |
+| Why 5 files of 10 MB | d56, 9 | built up from the ground |
 | DaemonSet | d56, 10 | A rule of Kubernetes: one Pod on each node, also on a node that comes later. |
 | Taint and toleration | d56, 13 | A taint is a sign at a node: no normal Pods. A toleration is the permit of a Pod for such a node. |
 | Filter of Fluent Bit, Kubernetes filter | d56, 15 | The part of Fluent Bit that adds the Pod, the namespace and the node to a line. |
 | Event in pieces | d56, 16 | built up from the ground |
 | Multiline rule | d56, 17 | A rule that puts many lines together into one event, for example a Python error. |
 | Deletion of a day as one piece | d56, 18 | built up from the ground |
+| The short form K8s | d56, 18 | built up from the ground |
 | Days x size = full disk | d56, 19 | built up from the ground |
 | Watermark, flood stage | d56, 20 | A mark for the disk of Elasticsearch: 85, 90 and 95 percent. At the last one, the store takes no new line. |
+| Why 95 and not 99 or 80 | d56, 20 | built up from the ground |
 | Lines that wait in memory and on the node | d56, 22 | built up from the ground |
 | Lost lines | d56, 23 | built up from the ground |
 | The second mark, where the store opens | d56, 24 | built up from the ground |
+| Why 7 days and not 10; why an alarm at 80 | d56, 25 | built up from the ground |
 | Lifecycle | d56, 25 | A rule with an age and an action, for example: delete an index after seven days. |
 | Index template, pattern with a star | d56, 26 | Settings and types that each new index with a certain name gets. |
 | The rule for old indices | d56, 27 | built up from the ground |

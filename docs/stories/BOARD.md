@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 66, scenes 64, check 58.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 67, scenes 64, check 58.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -89,7 +89,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | **Run a live system** | | | | |
 | d76 Release to a few customers first | ready | ready | ready |  |
 | d75 Change a database with no pause | ready | ready | in work |  |
-| d77 Load tests before the big day | in work |  |  |  |
+| d77 Load tests before the big day | ready | in work |  |  |
 | d74 Backup, and the way back | ready | in work |  |  |
 | d73 The first 30 minutes of an incident |  |  |  |  |
 | **The cloud in daily work** | | | | |
