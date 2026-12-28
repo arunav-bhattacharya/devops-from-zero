@@ -1,0 +1,514 @@
+12 cores; Docker: 12 processors, 8321232896 bytes
+Mon Dec 28 19:41:50 UTC 2026
+12:41  up  7:12, 2 users, load averages: 17.35 16.10 16.33
+Creating cluster "tabletop" ...
+ • Ensuring node image (kindest/node:v1.36.4) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.36.4) 🖼️
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦 📦 📦 📦   ...
+ ✓ Preparing nodes 📦 📦 📦 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Joining worker nodes 🚜  ...
+ ✓ Joining worker nodes 🚜
+ • Waiting ≤ 1m30s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 1m30s for control-plane = Ready ⏳
+ • Ready after 8s 💚
+Set kubectl context to "kind-tabletop"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-tabletop
+
+Thanks for using kind! 😊
+[40.3 s]
+node/tabletop-control-plane condition met
+node/tabletop-worker condition met
+node/tabletop-worker2 condition met
+node/tabletop-worker3 condition met
+Image: "tabletop-orders:1.0" with ID "sha256:dcbbdd6175d635f454f098e8170bd1abd4139c4a00e7ae0c151b49eac0d2218a" not yet present on node "tabletop-control-plane", loading...
+Image: "tabletop-orders:1.0" with ID "sha256:dcbbdd6175d635f454f098e8170bd1abd4139c4a00e7ae0c151b49eac0d2218a" not yet present on node "tabletop-worker2", loading...
+Image: "tabletop-orders:1.0" with ID "sha256:dcbbdd6175d635f454f098e8170bd1abd4139c4a00e7ae0c151b49eac0d2218a" not yet present on node "tabletop-worker", loading...
+Image: "tabletop-orders:1.0" with ID "sha256:dcbbdd6175d635f454f098e8170bd1abd4139c4a00e7ae0c151b49eac0d2218a" not yet present on node "tabletop-worker3", loading...
+node/tabletop-worker3 cordoned
+$ kubectl get nodes
+NAME                    STATUS                     ROLES           AGE   VERSION
+tabletop-control-plane   Ready                      control-plane   41s   v1.37.0
+tabletop-worker          Ready                      <none>          29s   v1.36.4
+tabletop-worker2         Ready                      <none>          30s   v1.36.4
+tabletop-worker3         Ready,SchedulingDisabled   <none>          26s   v1.37.0
+tabletop-control-plane 789.7MiB / 7.75GiB
+tabletop-worker2 196.4MiB / 7.75GiB
+tabletop-worker 194.4MiB / 7.75GiB
+tabletop-worker3 150.4MiB / 7.75GiB
+$ kubectl apply -f orders.yaml
+deployment.apps/orders created
+service/orders created
+$ kubectl get pods -l app=orders -o wide
+NAME                      READY   STATUS    RESTARTS   AGE   IP           NODE              NOMINATED NODE   READINESS GATES
+orders-7b4b57968c-8xrpp   1/1     Running   0          11s   10.244.1.2   tabletop-worker2   <none>           <none>
+orders-7b4b57968c-ctpws   1/1     Running   0          11s   10.244.3.2   tabletop-worker    <none>           <none>
+order taken by orders-7b4b57968c-ctpws
+## cordon
+$ kubectl cordon tabletop-worker2
+node/tabletop-worker2 cordoned
+$ kubectl get nodes
+NAME                    STATUS                     ROLES           AGE   VERSION
+tabletop-control-plane   Ready                      control-plane   55s   v1.37.0
+tabletop-worker          Ready                      <none>          43s   v1.36.4
+tabletop-worker2         Ready,SchedulingDisabled   <none>          44s   v1.36.4
+tabletop-worker3         Ready,SchedulingDisabled   <none>          40s   v1.37.0
+$ kubectl get pods -l app=orders -o wide
+NAME                      READY   STATUS    RESTARTS   AGE   IP           NODE              NOMINATED NODE   READINESS GATES
+orders-7b4b57968c-8xrpp   1/1     Running   0          12s   10.244.1.2   tabletop-worker2   <none>           <none>
+orders-7b4b57968c-ctpws   1/1     Running   0          12s   10.244.3.2   tabletop-worker    <none>           <none>
+$ kubectl uncordon tabletop-worker2
+node/tabletop-worker2 uncordoned
+## the last update
+$ kubectl drain tabletop-worker2
+node/tabletop-worker2 cordoned
+error: unable to drain node "tabletop-worker2" due to error: cannot delete DaemonSet-managed Pods (use --ignore-daemonsets to ignore): kube-system/kindnet-7pm25, kube-system/kube-proxy-8mzdw, continuing command...
+There are pending nodes to be drained:
+ tabletop-worker2
+cannot delete DaemonSet-managed Pods (use --ignore-daemonsets to ignore): kube-system/kindnet-7pm25, kube-system/kube-proxy-8mzdw
+[exit 1]
+$ kubectl get nodes
+NAME                    STATUS                     ROLES           AGE   VERSION
+tabletop-control-plane   Ready                      control-plane   55s   v1.37.0
+tabletop-worker          Ready                      <none>          43s   v1.36.4
+tabletop-worker2         Ready,SchedulingDisabled   <none>          44s   v1.36.4
+tabletop-worker3         Ready,SchedulingDisabled   <none>          40s   v1.37.0
+$ kubectl drain tabletop-worker2 --ignore-daemonsets
+node/tabletop-worker2 already cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-7pm25, kube-system/kube-proxy-8mzdw
+evicting pod default/orders-7b4b57968c-8xrpp
+pod/orders-7b4b57968c-8xrpp evicted
+node/tabletop-worker2 drained
+$ kubectl get pods -l app=orders -o wide
+NAME                      READY   STATUS    RESTARTS   AGE   IP           NODE             NOMINATED NODE   READINESS GATES
+orders-7b4b57968c-ctpws   1/1     Running   0          24s   10.244.3.2   tabletop-worker   <none>           <none>
+orders-7b4b57968c-z24xc   1/1     Running   0          12s   10.244.3.3   tabletop-worker   <none>           <none>
+$ kubectl get pods -A -o wide --field-selector spec.nodeName=tabletop-worker2
+NAMESPACE     NAME               READY   STATUS    RESTARTS   AGE   IP           NODE              NOMINATED NODE   READINESS GATES
+kube-system   kindnet-7pm25      1/1     Running   0          55s   172.23.0.3   tabletop-worker2   <none>           <none>
+kube-system   kube-proxy-8mzdw   1/1     Running   0          55s   172.23.0.3   tabletop-worker2   <none>           <none>
+$ kubectl uncordon tabletop-worker2
+node/tabletop-worker2 uncordoned
+$ kubectl get pods -l app=orders -o wide
+NAME                      READY   STATUS    RESTARTS   AGE   IP           NODE             NOMINATED NODE   READINESS GATES
+orders-7b4b57968c-ctpws   1/1     Running   0          29s   10.244.3.2   tabletop-worker   <none>           <none>
+orders-7b4b57968c-z24xc   1/1     Running   0          17s   10.244.3.3   tabletop-worker   <none>           <none>
+## noon
+$ kubectl drain tabletop-worker --ignore-daemonsets
+node/tabletop-worker cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-trcv8, kube-system/kube-proxy-c8krz
+evicting pod default/orders-7b4b57968c-z24xc
+evicting pod default/orders-7b4b57968c-ctpws
+pod/orders-7b4b57968c-z24xc evicted
+pod/orders-7b4b57968c-ctpws evicted
+node/tabletop-worker drained
+[6.1 s]
+[12.3 s]
+$ kubectl get pods -l app=orders -o wide
+NAME                      READY   STATUS    RESTARTS   AGE   IP           NODE              NOMINATED NODE   READINESS GATES
+orders-7b4b57968c-g7vmk   1/1     Running   0          13s   10.244.1.3   tabletop-worker2   <none>           <none>
+orders-7b4b57968c-gq784   1/1     Running   0          13s   10.244.1.4   tabletop-worker2   <none>           <none>
+...............XXXXXX.......................................
+
+orders: 300   lost: 26   seconds with a lost order: 6
+$ kubectl uncordon tabletop-worker
+node/tabletop-worker uncordoned
+## spread
+$ kubectl apply -f orders-spread.yaml
+deployment.apps/orders configured
+$ kubectl get pods -l app=orders -o wide
+NAME                      READY   STATUS    RESTARTS   AGE   IP           NODE              NOMINATED NODE   READINESS GATES
+orders-8456b8c857-fsn8h   1/1     Running   0          17s   10.244.1.5   tabletop-worker2   <none>           <none>
+orders-8456b8c857-tchdp   1/1     Running   0          28s   10.244.3.4   tabletop-worker    <none>           <none>
+## the spread rule works only at the start
+$ kubectl get pods -l app=orders -o wide
+NAME                      READY   STATUS    RESTARTS   AGE   IP           NODE              NOMINATED NODE   READINESS GATES
+orders-8456b8c857-fsn8h   1/1     Running   0          33s   10.244.1.5   tabletop-worker2   <none>           <none>
+orders-8456b8c857-k9tlw   1/1     Running   0          16s   10.244.1.6   tabletop-worker2   <none>           <none>
+## one must run
+$ kubectl apply -f rule-one.yaml
+poddisruptionbudget.policy/orders created
+$ kubectl get pdb
+NAME     MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+orders   1               N/A               1                     2s
+$ kubectl drain tabletop-worker2 --ignore-daemonsets
+node/tabletop-worker2 cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-7pm25, kube-system/kube-proxy-8mzdw
+evicting pod default/orders-8456b8c857-k9tlw
+evicting pod default/orders-8456b8c857-fsn8h
+error when evicting pods/"orders-8456b8c857-fsn8h" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/orders-8456b8c857-fsn8h
+error when evicting pods/"orders-8456b8c857-fsn8h" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+pod/orders-8456b8c857-k9tlw evicted
+evicting pod default/orders-8456b8c857-fsn8h
+error when evicting pods/"orders-8456b8c857-fsn8h" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/orders-8456b8c857-fsn8h
+pod/orders-8456b8c857-fsn8h evicted
+node/tabletop-worker2 drained
+[21.6 s]
+............................................................
+
+orders: 300   lost: 0   seconds with a lost order: 0
+$ kubectl get pods -l app=orders -o wide
+NAME                      READY   STATUS    RESTARTS   AGE   IP           NODE             NOMINATED NODE   READINESS GATES
+orders-8456b8c857-h7wvq   1/1     Running   0          35s   10.244.3.6   tabletop-worker   <none>           <none>
+orders-8456b8c857-j56m8   1/1     Running   0          50s   10.244.3.5   tabletop-worker   <none>           <none>
+$ kubectl uncordon tabletop-worker2
+node/tabletop-worker2 uncordoned
+## the trap
+$ kubectl apply -f rule-two.yaml
+poddisruptionbudget.policy/orders configured
+$ kubectl get pdb
+NAME     MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+orders   2               N/A               0                     64s
+$ kubectl drain tabletop-worker --ignore-daemonsets --timeout=60s
+node/tabletop-worker cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-trcv8, kube-system/kube-proxy-c8krz
+evicting pod default/orders-8456b8c857-j56m8
+evicting pod default/orders-8456b8c857-h7wvq
+error when evicting pods/"orders-8456b8c857-h7wvq" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"orders-8456b8c857-j56m8" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/orders-8456b8c857-j56m8
+evicting pod default/orders-8456b8c857-h7wvq
+error when evicting pods/"orders-8456b8c857-h7wvq" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"orders-8456b8c857-j56m8" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/orders-8456b8c857-j56m8
+evicting pod default/orders-8456b8c857-h7wvq
+error when evicting pods/"orders-8456b8c857-h7wvq" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"orders-8456b8c857-j56m8" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/orders-8456b8c857-j56m8
+evicting pod default/orders-8456b8c857-h7wvq
+error when evicting pods/"orders-8456b8c857-j56m8" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"orders-8456b8c857-h7wvq" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/orders-8456b8c857-h7wvq
+evicting pod default/orders-8456b8c857-j56m8
+error when evicting pods/"orders-8456b8c857-h7wvq" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"orders-8456b8c857-j56m8" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/orders-8456b8c857-h7wvq
+evicting pod default/orders-8456b8c857-j56m8
+error when evicting pods/"orders-8456b8c857-j56m8" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"orders-8456b8c857-h7wvq" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/orders-8456b8c857-h7wvq
+evicting pod default/orders-8456b8c857-j56m8
+error when evicting pods/"orders-8456b8c857-j56m8" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"orders-8456b8c857-h7wvq" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/orders-8456b8c857-h7wvq
+evicting pod default/orders-8456b8c857-j56m8
+error when evicting pods/"orders-8456b8c857-h7wvq" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"orders-8456b8c857-j56m8" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/orders-8456b8c857-h7wvq
+evicting pod default/orders-8456b8c857-j56m8
+error when evicting pods/"orders-8456b8c857-h7wvq" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"orders-8456b8c857-j56m8" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/orders-8456b8c857-j56m8
+evicting pod default/orders-8456b8c857-h7wvq
+error when evicting pods/"orders-8456b8c857-j56m8" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"orders-8456b8c857-h7wvq" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/orders-8456b8c857-j56m8
+evicting pod default/orders-8456b8c857-h7wvq
+error when evicting pods/"orders-8456b8c857-j56m8" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"orders-8456b8c857-h7wvq" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/orders-8456b8c857-j56m8
+evicting pod default/orders-8456b8c857-h7wvq
+error when evicting pods/"orders-8456b8c857-j56m8" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"orders-8456b8c857-h7wvq" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/orders-8456b8c857-h7wvq
+evicting pod default/orders-8456b8c857-j56m8
+There are pending pods in node "tabletop-worker" when an error occurred: [error when evicting pods/"orders-8456b8c857-h7wvq" -n "default": global timeout reached: 1m0s, error when evicting pods/"orders-8456b8c857-j56m8" -n "default": global timeout reached: 1m0s]
+pod/orders-8456b8c857-h7wvq
+pod/orders-8456b8c857-j56m8
+error: unable to drain node "tabletop-worker" due to error: [error when evicting pods/"orders-8456b8c857-h7wvq" -n "default": global timeout reached: 1m0s, error when evicting pods/"orders-8456b8c857-j56m8" -n "default": global timeout reached: 1m0s], continuing command...
+There are pending nodes to be drained:
+ tabletop-worker
+error when evicting pods/"orders-8456b8c857-h7wvq" -n "default": global timeout reached: 1m0s
+error when evicting pods/"orders-8456b8c857-j56m8" -n "default": global timeout reached: 1m0s
+[exit 1]
+[60.3 s]
+$ kubectl get pods -l app=orders -o wide
+NAME                      READY   STATUS    RESTARTS   AGE    IP           NODE             NOMINATED NODE   READINESS GATES
+orders-8456b8c857-h7wvq   1/1     Running   0          97s    10.244.3.6   tabletop-worker   <none>           <none>
+orders-8456b8c857-j56m8   1/1     Running   0          112s   10.244.3.5   tabletop-worker   <none>           <none>
+$ kubectl get nodes
+NAME                    STATUS                     ROLES           AGE     VERSION
+tabletop-control-plane   Ready                      control-plane   5m1s    v1.37.0
+tabletop-worker          Ready,SchedulingDisabled   <none>          4m49s   v1.36.4
+tabletop-worker2         Ready                      <none>          4m50s   v1.36.4
+tabletop-worker3         Ready,SchedulingDisabled   <none>          4m46s   v1.37.0
+## the way out
+$ kubectl apply -f rule-one.yaml
+poddisruptionbudget.policy/orders configured
+$ kubectl uncordon tabletop-worker
+node/tabletop-worker uncordoned
+$ kubectl rollout restart deployment/orders
+deployment.apps/orders restarted
+$ kubectl get pods -l app=orders -o wide
+NAME                      READY   STATUS    RESTARTS   AGE   IP           NODE              NOMINATED NODE   READINESS GATES
+orders-66c689857b-md2z7   1/1     Running   0          18s   10.244.3.7   tabletop-worker    <none>           <none>
+orders-66c689857b-wtbgm   1/1     Running   0          30s   10.244.1.7   tabletop-worker2   <none>           <none>
+## old files
+$ kubectl version
+Client Version: v1.34.1
+Kustomize Version: v5.7.1
+Server Version: v1.37.0
+Warning: version difference between client (1.34) and server (1.37) exceeds the supported minor version skew of +/-1
+$ kubectl api-versions
+admissionregistration.k8s.io/v1
+apiextensions.k8s.io/v1
+apiregistration.k8s.io/v1
+apps/v1
+authentication.k8s.io/v1
+authorization.k8s.io/v1
+autoscaling/v1
+autoscaling/v2
+batch/v1
+certificates.k8s.io/v1
+coordination.k8s.io/v1
+discovery.k8s.io/v1
+events.k8s.io/v1
+flowcontrol.apiserver.k8s.io/v1
+networking.k8s.io/v1
+node.k8s.io/v1
+policy/v1
+rbac.authorization.k8s.io/v1
+resource.k8s.io/v1
+scheduling.k8s.io/v1
+storage.k8s.io/v1
+storagemigration.k8s.io/v1
+v1
+$ kubectl apply --dry-run=server -f old-project/
+deployment.apps/receipts created (server dry run)
+error: resource mapping not found for name: "receipts" namespace: "" from "old-project/receipts-rule.yaml": no matches for kind "PodDisruptionBudget" in version "policy/v1beta1"
+ensure CRDs are installed first
+[exit 1]
+$ kubectl apply -f old-project/receipts-rule.yaml
+error: resource mapping not found for name: "receipts" namespace: "" from "old-project/receipts-rule.yaml": no matches for kind "PodDisruptionBudget" in version "policy/v1beta1"
+ensure CRDs are installed first
+[exit 1]
+$ kubectl apply --dry-run=server -f old-project/
+poddisruptionbudget.policy/receipts created (server dry run)
+deployment.apps/receipts created (server dry run)
+## the full job
+$ kubectl get nodes
+NAME                    STATUS                     ROLES           AGE     VERSION
+tabletop-control-plane   Ready                      control-plane   5m32s   v1.37.0
+tabletop-worker          Ready                      <none>          5m20s   v1.36.4
+tabletop-worker2         Ready                      <none>          5m21s   v1.36.4
+tabletop-worker3         Ready,SchedulingDisabled   <none>          5m17s   v1.37.0
+$ kubectl uncordon tabletop-worker3
+node/tabletop-worker3 uncordoned
+$ kubectl drain tabletop-worker --ignore-daemonsets --timeout=120s
+node/tabletop-worker cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-trcv8, kube-system/kube-proxy-c8krz
+evicting pod default/orders-66c689857b-md2z7
+pod/orders-66c689857b-md2z7 evicted
+node/tabletop-worker drained
+[6.1 s]
+$ kubectl get pods -l app=orders -o wide
+NAME                      READY   STATUS    RESTARTS   AGE   IP           NODE              NOMINATED NODE   READINESS GATES
+orders-66c689857b-vqhx9   1/1     Running   0          12s   10.244.4.2   tabletop-worker3   <none>           <none>
+orders-66c689857b-wtbgm   1/1     Running   0          51s   10.244.1.7   tabletop-worker2   <none>           <none>
+$ kubectl delete node tabletop-worker
+node "tabletop-worker" deleted
+$ kubectl get nodes
+NAME                    STATUS   ROLES           AGE     VERSION
+tabletop-control-plane   Ready    control-plane   5m53s   v1.37.0
+tabletop-worker2         Ready    <none>          5m42s   v1.36.4
+tabletop-worker3         Ready    <none>          5m38s   v1.37.0
+............................................................
+..............................
+orders: 450   lost: 0   seconds with a lost order: 0
+## a machine dies
+$ kubectl get pods -l app=orders -o wide
+NAME                      READY   STATUS    RESTARTS   AGE   IP           NODE              NOMINATED NODE   READINESS GATES
+orders-66c689857b-vqhx9   1/1     Running   0          81s   10.244.4.2   tabletop-worker3   <none>           <none>
+orders-66c689857b-wtbgm   1/1     Running   0          2m    10.244.1.7   tabletop-worker2   <none>           <none>
+
+[10.2 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 Ready orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[20.3 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 Ready orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[30.5 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 Ready orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[40.8 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[51.4 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[61.9 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[72.7 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[83.2 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[93.7 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[104.6 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[115.6 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[126.8 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[137.5 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[148.2 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[158.8 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[169.9 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[180.8 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[191.1 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[201.4 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[211.9 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[222.5 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[233.6 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[244.1 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[254.2 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[264.3 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[274.4 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[284.6 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[294.7 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[305.3 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[316.5 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[326.6 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[336.9 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[347.2 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-j2h29   false   2026-12-28T19:55:00Z   tabletop-worker2
+orders-66c689857b-vqhx9   true    2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true    2026-12-28T19:47:09Z   tabletop-worker2
+
+[357.3 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-j2h29   true   2026-12-28T19:55:00Z   tabletop-worker2
+orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[367.7 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-j2h29   true   2026-12-28T19:55:00Z   tabletop-worker2
+orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[378.0 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-j2h29   true   2026-12-28T19:55:00Z   tabletop-worker2
+orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[388.3 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-j2h29   true   2026-12-28T19:55:00Z   tabletop-worker2
+orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[398.7 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-j2h29   true   2026-12-28T19:55:00Z   tabletop-worker2
+orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[409.1 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-j2h29   true   2026-12-28T19:55:00Z   tabletop-worker2
+orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+
+[420.0 s]
+tabletop-control-plane Ready tabletop-worker2 Ready tabletop-worker3 NotReady orders-66c689857b-j2h29   true   2026-12-28T19:55:00Z   tabletop-worker2
+orders-66c689857b-vqhx9   true   2026-12-28T19:47:48Z   tabletop-worker3
+orders-66c689857b-wtbgm   true   2026-12-28T19:47:09Z   tabletop-worker2
+..........XXXXXXXXXXXXXXXXX.XXXXXXXXXXXXXXXXXXXXXXX.........
+.............................X...................X..........
+............................................................
+............................................................
+............................................................
+............................................................
+............................................................
+
+orders: 2100   lost: 101   seconds with a lost order: 42
+end
+Mon Dec 28 19:56:20 UTC 2026

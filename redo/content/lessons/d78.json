@@ -1,0 +1,2609 @@
+{
+ "id": "d78",
+ "format": 2,
+ "title": "Update a cluster that is in use",
+ "minutes": 75,
+ "film": "d78-concept",
+ "terminal": {
+  "dir": "tabletop",
+  "branch": ""
+ },
+ "lead": "Laura cannot order her lunch for six minutes. The team updated one machine of its cluster, and both copies of the order app stood on it. All checks were green before.",
+ "goal": "By the end, you can empty and replace a machine of a cluster while customers use it, and you can explain why drain sometimes waits.",
+ "before": [
+  {
+   "id": "d40",
+   "idea": "A Deployment keeps the number of copies, and a readiness check says when a copy can work."
+  },
+  {
+   "id": "d43",
+   "idea": "The customers of a lost copy go to the copies that are left."
+  },
+  {
+   "id": "d46",
+   "idea": "Look at the state and the events first, and then change one thing."
+  }
+ ],
+ "warmup": {
+  "q": "An app has two copies, and both are ready. You restart one machine of the cluster. When does the app stop for all customers?",
+  "options": [
+   "Never, because it has two copies",
+   "When both copies stand on this machine",
+   "Always, for some seconds",
+   "When the machine is too full"
+  ],
+  "answer": 1,
+  "why": "A restart stops each program on the machine. Two copies help only when they stand on two machines. The first part shows how to see this."
+ },
+ "sections": [
+  {
+   "h": "Two copies, one machine",
+   "steps": [
+    1,
+    6
+   ],
+   "still": "4.96",
+   "body": "Build the practice cluster, and look at the column `NODE` before anything else.\n\nA short reminder: a [cluster](#d38) is a group of computers that Kubernetes manages as one. Each computer is a node, and this page calls it a machine. Each copy of an app lives in a [Pod](#d39). A [Deployment](#d40) says how many copies there must be.\n\nThis is what Nina saw after noon. On this page, we leave out some columns, and `...` stands for the rest of a name or a line:\n\n```text\n$ kubectl get pods -o wide\nNAME       READY  NODE\n...-g7vmk  1/1    tabletop-worker2\n...-gq784  1/1    tabletop-worker2\n```\n\n`READY` is good in both lines, and this is why nobody saw the danger. No check asks where a copy stands.\n\nWhy does a machine need a stop at all?\n\n| What gets a new version | Why the programs on the machine stop |\n|---|---|\n| Linux | A new kernel, the core of Linux, works only after a new start of the machine |\n| The kubelet, a new minor version | Kubernetes supports this only on an empty machine |\n| The machine itself, in many clouds | The old one is deleted, and a new one takes its place |\n\nA Pod belongs to one machine until its end. Nothing can carry it to another one. When it stops, the Deployment orders a new Pod with a new name and a new address. Between the two stands the start time of your app:\n\n| Start of a new copy | Time |\n|---|---|\n| Load the image, when the machine does not have it | Seconds to minutes |\n| Start the program | Often less than a second |\n| Get ready: read data, open connections | Ten seconds in our order app |\n\nSo measure this time for your app. It is the length of the break when all copies go together.",
+   "try": {
+    "title": "Build the cluster and find the copies",
+    "minutes": 8,
+    "steps": [
+     "Open Docker Desktop. If you do not have the tools yet: `brew install kind kubectl`. Docker needs about 3 GB of free memory.",
+     "Open the folder `labs/tabletop` in the terminal.",
+     "Run the first four lines of the box. They build the cluster and the app, and close the new machine for now. The first time, kind loads two images with about 0.4 GB each.",
+     "Run the last three lines. They start the app and show its copies. Look at the column `NODE`."
+    ],
+    "expect": "Two copies with `1/1`, one on `tabletop-worker` and one on `tabletop-worker2`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kind create cluster --config cluster.yaml --wait 90s\ndocker build -t tabletop-orders:1.0 .\nkind load docker-image tabletop-orders:1.0 --name tabletop\nkubectl cordon tabletop-worker3\nkubectl apply -f orders.yaml\nkubectl rollout status deployment/orders\nkubectl get pods -o wide"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The reasons and the times are tables.",
+   "q": "The app has two copies, and both are ready. How can one update close the shop?",
+   "next": "How do you empty a machine before its update?",
+   "refs": [
+    {
+     "title": "Kubernetes: what stops a Pod",
+     "url": "https://kubernetes.io/docs/concepts/workloads/pods/disruptions/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Close a machine and empty it",
+   "steps": [
+    7,
+    12
+   ],
+   "still": "11.96",
+   "body": "Close the machine, empty it, and open it again. Three commands do this.\n\n| Command | New copies | Copies that are there |\n|---|---|---|\n| `kubectl cordon NODE` | Not allowed | Stay and work |\n| `kubectl drain NODE` | Not allowed | Must leave |\n| `kubectl uncordon NODE` | Allowed | Nothing changes |\n\nAfter `cordon`, the state of the machine has a second word:\n\n```text\n$ kubectl get nodes\nNAME              STATUS\n...\ntabletop-worker   Ready\ntabletop-worker2  Ready,SchedulingDisabled\ntabletop-worker3  Ready,SchedulingDisabled\n```\n\n`drain` with no option stops, because it finds the helpers of the machine:\n\n```text\n$ kubectl drain tabletop-worker2\nnode/tabletop-worker2 cordoned\nerror: unable to drain node \"tabletop-worker2\" due to error:\ncannot delete DaemonSet-managed Pods (use --ignore-daemonsets to ignore):\nkube-system/kindnet-7pm25, kube-system/kube-proxy-8mzdw ...\n```\n\n`DaemonSet-managed` means that a DaemonSet started these Pods. This is a rule that keeps one Pod on each machine, for the network or for the logs. It also starts them on a closed machine. So `--ignore-daemonsets` is right in almost each case.\n\nTwo more options have a price. Read the error first, and add an option only when you know what goes away:\n\n| Error of `drain` | Meaning | Option |\n|---|---|---|\n| `cannot delete Pods with local storage` | A Pod has an `emptyDir`, a folder that goes with the Pod | `--delete-emptydir-data` |\n| `... Pods that declare no controller` | Nobody starts this Pod again | `--force` |\n\nWith the right option, the command works:\n\n```text\n$ kubectl drain tabletop-worker2 --ignore-daemonsets\nnode/tabletop-worker2 already cordoned\nWarning: ignoring DaemonSet-managed Pods: ...\nevicting pod default/orders-7b4b57968c-8xrpp\npod/orders-7b4b57968c-8xrpp evicted\nnode/tabletop-worker2 drained\n```\n\nAfter `uncordon`, the machine is open, and it stays empty. The scheduler chooses a machine only when a Pod starts.",
+   "try": {
+    "title": "The last update",
+    "minutes": 5,
+    "steps": [
+     "Run the first two lines of the box. They close `worker2` and show the list of the machines.",
+     "Run the next line. It stops with an error, and names two helpers.",
+     "Run the next line. It empties the machine.",
+     "Run the last two lines. They open the machine again and show the Pods."
+    ],
+    "expect": "At the end, both copies are on `tabletop-worker`. `worker2` is open and has no copy.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl cordon tabletop-worker2\nkubectl get nodes\nkubectl drain tabletop-worker2\nkubectl drain tabletop-worker2 --ignore-daemonsets\nkubectl uncordon tabletop-worker2\nkubectl get pods -o wide"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The three commands are a table.",
+   "q": "How do you empty a machine before its update?",
+   "next": "Both copies stand together now. What does the next update cost?",
+   "refs": [
+    {
+     "title": "Kubernetes: empty a machine safely",
+     "url": "https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Count the lost orders, then spread the copies",
+   "steps": [
+    13,
+    15
+   ],
+   "still": "14.96",
+   "body": "Count the lost orders first. Then you know if your cure works.\n\n`guests.py` sends five orders each second. It prints a point for each good second, and an `X` for each second with a lost order:\n\n```text\n$ python3 guests.py 60\n...............XXXXXX.......................................\norders: 300   lost: 26   ...\n```\n\nIn this run, 26 of 300 orders were lost, all in 6 seconds. We ran this test four times, and the number went from 26 to 34.\n\nBoth evictions went out at once, because `drain` does not wait between two Pods. It does not know that they belong to one app.\n\nThe first cure is a rule for the scheduler:\n\n```yaml orders-spread.yaml:2,3,4\n      topologySpreadConstraints:\n        - topologyKey: kubernetes.io/hostname\n          maxSkew: 1\n          whenUnsatisfiable: ScheduleAnyway\n          labelSelector:\n            matchLabels:\n              app: orders\n          matchLabelKeys: [pod-template-hash]\n```\n\n| Line | Meaning |\n|---|---|\n| `topologyKey` | Spread over the machines. Each machine has a label with its host name. With `topology.kubernetes.io/zone`, you spread over the zones of a cloud |\n| `maxSkew: 1` | The largest difference between two machines |\n| `whenUnsatisfiable` | `ScheduleAnyway`: start the copy also at a bad place. `DoNotSchedule`: let it wait |\n| `matchLabelKeys` | Count only copies of the same version. The label `pod-template-hash` is different for each version |\n\nWhy not the strict `DoNotSchedule`? A closed machine still counts as a machine with zero copies. We tested it: after `drain`, the new copy stayed `Pending`, and only one copy ran.\n\n```text\n$ kubectl get pods -o wide\nNAME        READY   STATUS\n...-2rq5l   0/1     Pending\n...-c5cgs   1/1     Running\n```\n\nIf you need the strict rule, add `nodeTaintsPolicy: Honor`. Then a closed machine does not count.\n\nDoes the scheduler not spread the copies by itself? It tries. We started both copies again, five times for each file, while both stood on one machine:\n\n| File | One copy on each machine |\n|---|---|\n| With the rule | 5 of 5 |\n| The rule with no `matchLabelKeys` | 0 of 5 |\n| No rule | 5 of 5 |\n\nSo in this small, empty cluster, the scheduler needs no help: it has a weak rule of its own. But it is only one wish beside others, such as free memory. Your own rule stands in the file, everybody can read it, and you can make it strict.\n\nThe middle row is a trap. During a new start, the old copies are still there. Without `matchLabelKeys`, they count too, so both new copies avoid the old machine and go to the same other one.",
+   "try": {
+    "title": "Noon, and the first cure",
+    "minutes": 6,
+    "steps": [
+     "Run the first line of the box. The guests order for one minute, in the background.",
+     "Run the next two lines. They wait five seconds and empty the machine with both copies.",
+     "Run the line with `wait`. It ends together with the guests. Read the last line of the counter.",
+     "Run the last four lines. They open the machine, send the spread rule and show the copies."
+    ],
+    "expect": "Some seconds with `X`, and about 25 to 45 lost orders. Both programs write into one window, so their lines mix. After the spread rule, each machine has one copy. An old copy can still say `Terminating` for some seconds.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "python3 guests.py 60 &\nsleep 5\nkubectl drain tabletop-worker --ignore-daemonsets\nwait\nkubectl uncordon tabletop-worker\nkubectl apply -f orders-spread.yaml\nkubectl rollout status deployment/orders\nkubectl get pods -o wide"
+    }
+   },
+   "no_figure": "The tests of the rule are a table with three rows, and the counter is a line of text.",
+   "q": "Both copies stand together. What does an update cost now?",
+   "next": "The rule counts only at the start. What protects the copies between two starts?",
+   "refs": [
+    {
+     "title": "Kubernetes: spread rules",
+     "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "One copy must always be ready",
+   "steps": [
+    16,
+    19
+   ],
+   "still": "17.96",
+   "body": "Write the second cure as a sentence, and then as a file:\n\n```yaml rule-one.yaml:1,2,6\napiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  name: orders\nspec:\n  minAvailable: 1\n  selector:\n    matchLabels:\n      app: orders\n```\n\nThe cluster turns it into one number:\n\n```text\n$ kubectl get pdb\nNAME     ...   ALLOWED DISRUPTIONS\norders   ...   1\n```\n\n`ALLOWED DISRUPTIONS` is the number of ready copies minus the number that must stay. An eviction gets a yes only while it is larger than zero.\n\nNow the same `drain` looks like this. The lines with `error` are cut here:\n\n```text\n$ kubectl drain tabletop-worker2 --ignore-daemonsets\nnode/tabletop-worker2 cordoned\nWarning: ignoring DaemonSet-managed Pods: ...\nevicting pod default/orders-8456b8c857-k9tlw\nevicting pod default/orders-8456b8c857-fsn8h\nerror when evicting pods/\"orders-...-fsn8h\" ... (will retry after 5s): ...\nevicting pod default/orders-8456b8c857-fsn8h\nerror when evicting pods/\"orders-...-fsn8h\" ... (will retry after 5s): ...\npod/orders-8456b8c857-k9tlw evicted\nevicting pod default/orders-8456b8c857-fsn8h\nerror when evicting pods/\"orders-...-fsn8h\" ... (will retry after 5s): ...\nevicting pod default/orders-8456b8c857-fsn8h\npod/orders-8456b8c857-fsn8h evicted\nnode/tabletop-worker2 drained\n```\n\n`will retry after 5s` is the important part. The answer behind it has the number 429, too many requests: not now, ask again. In our four runs, `drain` needed 22 to 23 seconds with the rule.\n\nTwo things must be true, or the rule helps less:\n\n- **Ready is true.** Without a [readiness check](#d40), a copy counts as ready when its container starts. Then the second one leaves too early.\n- **A copy finishes its work.** At the end of a Pod, two things start at the same time. The program gets the signal to stop, and all machines hear that they must send it no more orders. This news can come later than the signal. So our app answers for five more seconds.\n\nThe figure shows both effects. The second one is small on a quiet computer: two lost orders in three tests. On a large or busy cluster, the news can need longer. If you cannot change the code, let the container wait before the signal: `lifecycle: { preStop: { sleep: { seconds: 5 } } }`.",
+   "figure": {
+    "title": "The budget saves most orders, and a good end saves the rest",
+    "lead": "Lost orders while drain empties a machine with both copies of the order app. The guests send five orders each second.",
+    "svg": "<svg viewBox=\"0 0 700 122\" role=\"img\" aria-label=\"Lost orders while a machine with both copies is emptied, in three tests.\"><line class=\"axis\" x1=\"343.75\" y1=\"12\" x2=\"343.75\" y2=\"114\"/><text class=\"lbl\" x=\"10\" y=\"33\">No rule</text><rect class=\"bar stone\" x=\"343.75\" y=\"17\" width=\"317\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"33\" text-anchor=\"end\">34</text><text class=\"lbl\" x=\"10\" y=\"67\">Budget, but the copy stops at once</text><rect class=\"bar stone\" x=\"343.75\" y=\"51\" width=\"18.6471\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"67\" text-anchor=\"end\">2</text><text class=\"lbl\" x=\"10\" y=\"101\">Budget, and the copy finishes its work</text><rect class=\"bar acc\" x=\"343.75\" y=\"85\" width=\"2\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"101\" text-anchor=\"end\">0</text></svg>",
+    "phone": "<svg viewBox=\"0 0 340 148\" role=\"img\" aria-label=\"Lost orders while a machine with both copies is emptied, in three tests.\"><text class=\"lbl\" x=\"10\" y=\"21\">No rule</text><rect class=\"bar stone\" x=\"10\" y=\"26\" width=\"290.75\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"40\" text-anchor=\"end\">34</text><text class=\"lbl\" x=\"10\" y=\"67\">Budget, copy stops at once</text><rect class=\"bar stone\" x=\"10\" y=\"72\" width=\"17.1029\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"86\" text-anchor=\"end\">2</text><text class=\"lbl\" x=\"10\" y=\"113\">Budget, copy ends its work</text><rect class=\"bar acc\" x=\"10\" y=\"118\" width=\"2\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"132\" text-anchor=\"end\">0</text></svg>",
+    "caption": "Measured in a kind cluster on a Mac with 12 cores: the worst of three or four runs for each row."
+   },
+   "try": {
+    "title": "Noon with the budget",
+    "minutes": 6,
+    "steps": [
+     "Run the first two lines of the box. They send the rule and show its number.",
+     "Run the next three lines. They bring both copies onto `worker2`, as before noon.",
+     "Run the next three lines: guests, a short wait, and `drain`. Read the lines with `will retry`.",
+     "Run the last two lines, and read the counter."
+    ],
+    "expect": "`ALLOWED DISRUPTIONS` is 1. `drain` says `will retry after 5s` some times and then `drained`. The counter says `lost: 0`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl apply -f rule-one.yaml\nkubectl get pdb\nkubectl drain tabletop-worker --ignore-daemonsets\nkubectl uncordon tabletop-worker\nsleep 15\npython3 guests.py 60 &\nsleep 5\nkubectl drain tabletop-worker2 --ignore-daemonsets\nwait\nkubectl uncordon tabletop-worker2"
+    }
+   },
+   "q": "What stops the second copy from leaving too early?",
+   "next": "What happens when the rule is too strict?",
+   "refs": [
+    {
+     "title": "Kubernetes: the disruption budget",
+     "url": "https://kubernetes.io/docs/tasks/run-application/configure-pdb/",
+     "kind": "docs"
+    },
+    {
+     "title": "Kubernetes: evictions and their answers",
+     "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/api-eviction/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When drain waits, and what the rule cannot do",
+   "steps": [
+    20,
+    22
+   ],
+   "still": "20.96",
+   "body": "Look at one number before each update: `ALLOWED DISRUPTIONS`. Zero means that `drain` will wait.\n\n```text\n$ kubectl get pdb\nNAME     ...   ALLOWED DISRUPTIONS\norders   ...   0\n$ kubectl drain tabletop-worker --ignore-daemonsets --timeout=60s\nnode/tabletop-worker cordoned\nWarning: ignoring DaemonSet-managed Pods: ...\nevicting pod default/orders-8456b8c857-j56m8\nevicting pod default/orders-8456b8c857-h7wvq\nerror when evicting pods/\"orders-...-h7wvq\" ... (will retry after 5s): ...\n...\nerror: unable to drain node \"tabletop-worker\" due to error:\n[error when evicting pods/\"orders-...\": global timeout reached: 1m0s, ...\n```\n\nWithout `--timeout`, the command goes on with no end. In the help text of kubectl, zero means no limit, and zero is the normal value.\n\nAfter the error, the machine is still closed. No order was lost, but there is less room. Open it again, or correct the rule and start `drain` one more time.\n\n| Copies | The rule | May leave | `drain` |\n|---|---|---|---|\n| 2 | `minAvailable: 1` | 1 | Works |\n| 3 | `minAvailable: 2` | 1 | Works |\n| 2 | `minAvailable: 2` | 0 | Waits with no end |\n| 1 | `minAvailable: 1` | 0 | Waits with no end |\n| any number | `maxUnavailable: 1` | 1 | Works |\n\n`maxUnavailable: 1` says the same from the other side: one copy may be away. It also fits when somebody changes the number of copies later, so the documentation recommends it. We used `minAvailable`, because you can check it with one minus.\n\nThe rule answers only evictions. So it does not help each time:\n\n| What happens | Does the rule stop it? |\n|---|---|\n| `kubectl drain`, the update of many clouds | Yes |\n| `kubectl delete pod` | No |\n| A new version of the app | No. The [rollout](#d40) has its own numbers |\n| `drain --disable-eviction` | No. It deletes the Pods |\n| A machine loses its power | No |\n\nWe switched one of two machines off, with one copy on each. The other copy worked all the time. But in the first 41 seconds, about half of the orders were lost, because the cluster still sent them to the dead machine. The new copy was ready after 357 seconds, so after about six minutes.\n\nKubernetes waits like this on purpose: about 50 seconds until it calls a silent machine lost, and then five minutes until it orders new copies. A short break in the network must not start hundreds of Pods again.",
+   "try": {
+    "title": "Build the trap, and leave it",
+    "minutes": 5,
+    "steps": [
+     "Run the first two lines of the box. The rule now says that two must stay.",
+     "Run the next line. It ends with an error after 20 seconds.",
+     "Run the next two lines. They open the machine and bring the good rule back.",
+     "Run the last three lines. The copies start again, one after the other, and spread."
+    ],
+    "expect": "First `ALLOWED DISRUPTIONS` 0, and `global timeout reached: 20s`. At the end, each machine has one copy that is `Running`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl apply -f rule-two.yaml\nkubectl get pdb\nkubectl drain tabletop-worker --ignore-daemonsets --timeout=20s\nkubectl uncordon tabletop-worker\nkubectl apply -f rule-one.yaml\nkubectl rollout restart deployment/orders\nkubectl rollout status deployment/orders\nkubectl get pods -o wide"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The cases are tables.",
+   "q": "What happens when the rule is too strict?",
+   "next": "The machines can be emptied. In which order do the parts get their new version?",
+   "refs": [
+    {
+     "title": "Kubernetes: how to choose the numbers",
+     "url": "https://kubernetes.io/docs/tasks/run-application/configure-pdb/",
+     "kind": "docs"
+    },
+    {
+     "title": "Kubernetes: when a machine is silent",
+     "url": "https://kubernetes.io/docs/concepts/architecture/nodes/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Which part gets the new version first?",
+   "steps": [
+    23,
+    24
+   ],
+   "still": "24.96",
+   "body": "Compare two versions before you update anything: the one of the control plane, and the one of each machine.\n\n```text\n$ kubectl get nodes\nNAME                   ...  VERSION\ntabletop-control-plane ...  v1.37.0\ntabletop-worker        ...  v1.36.4\ntabletop-worker2       ...  v1.36.4\ntabletop-worker3       ...  v1.37.0\n```\n\nA version such as `v1.36.4` has three parts:\n\n| Part | Name | What can change |\n|---|---|---|\n| `1` | Major | Has not changed since 2015 |\n| `36` | Minor, about three each year | New things come, old ones can go |\n| `4` | Patch | Only repairs |\n\nThe rules are short, and all have the same reason: the new side knows the questions of the old side, but not the other way.\n\n| Part of the cluster | Compared with the API server at 1.37 |\n|---|---|\n| kubelet on a machine | 1.37, 1.36, 1.35 or 1.34. Never newer |\n| `kubectl` on your laptop | 1.38, 1.37 or 1.36 |\n| The API server itself | One minor version at a time, with no jump |\n\nSo this is the order of an update:\n\n1. Read the notes of the new version, and check your files (the next part).\n2. Update the control plane, one minor version.\n3. Update the machines, one after the other. They can also wait.\n4. Go to the next minor version.\n\nA machine can go from 1.35 directly to 1.37, when the control plane is there already.\n\nIn a cloud, step 2 is a button or one line of [Terraform](#d35). While a control plane with only one server gets its update, `kubectl` gets no answer. The apps go on, because the machines run them.",
+   "try": {
+    "title": "Compare the versions",
+    "minutes": 3,
+    "steps": [
+     "Run the first line of the box. The column `VERSION` shows the kubelet of each machine.",
+     "Run the second line. It shows your `kubectl` and the API server.",
+     "Compare both with the table. Is each distance allowed?"
+    ],
+    "expect": "`v1.37.0` for the control plane and `worker3`, `v1.36.4` for the two old machines. The distance is one, so it is allowed. If `kubectl` prints a warning about the skew, update it with `brew upgrade kubectl`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl get nodes\nkubectl version"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The allowed distances are a table.",
+   "q": "In which order do the parts get their new version?",
+   "next": "The new version can refuse an old file. How do you find it before?",
+   "refs": [
+    {
+     "title": "Kubernetes: the allowed distance of versions",
+     "url": "https://kubernetes.io/releases/version-skew-policy/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Find the old files before the update",
+   "steps": [
+    25,
+    27
+   ],
+   "still": "27.96",
+   "body": "Send all your files to a cluster with the new version, and store nothing.\n\nThe first line of a file has two parts. In `policy/v1`, `policy` is the group, a family of kinds. `v1` is the version of the form. The word in the version tells you how long it stays:\n\n| Version of the form | What it means | How long it works |\n|---|---|---|\n| `v1alpha1` | A first try, normally switched off | Can go at any time |\n| `v1beta1` | A test for many people | At least nine months or three minor versions after the notice of its end |\n| `v1` | Finished | Kubernetes has no plan to remove one |\n\nThe old project of Tabletop has a rule with an old form:\n\n```text\n$ kubectl apply -f old-project/receipts-rule.yaml\nerror: resource mapping not found for name: \"receipts\" ...\nno matches for kind \"PodDisruptionBudget\" in version \"policy/v1beta1\"\nensure CRDs are installed first\n```\n\n`ensure CRDs are installed first` is a hint for new [kinds](#d44). Here, it leads you to the wrong place: the kind is there, but not in this form.\n\n`--dry-run=server` finds such a file without a change:\n\n```text\n$ kubectl apply --dry-run=server -f old-project/\ndeployment.apps/receipts created (server dry run)\nerror: ... no matches for kind \"PodDisruptionBudget\"\nin version \"policy/v1beta1\" ...\n```\n\nThis is why you check on a test cluster: it has the new version before the live one. `--dry-run=client` is not enough, because it does not ask the server to check the fields.\n\nThere is an earlier notice too. When a form still works but has an end, the server sends a warning with each answer:\n\n```text\n$ kubectl get endpoints orders\nWarning: v1 Endpoints is deprecated in v1.33+;\nuse discovery.k8s.io/v1 EndpointSlice\n...\n```\n\nDo not only change the number. A new form can have other fields: read the [guide of the removed forms](https://kubernetes.io/docs/reference/using-api/deprecation-guide/). In `policy/v1`, for example, an empty `selector: {}` means all Pods of the namespace, and before it meant none.",
+   "try": {
+    "title": "Find the old form",
+    "minutes": 4,
+    "steps": [
+     "Run the first line of the box. It lists the forms of the group `policy` that your cluster knows.",
+     "Run the second line. It checks both files of the old project.",
+     "Run the last two lines. They write the new form into a new file, and check it."
+    ],
+    "expect": "Only `policy/v1`. Then one good line and one error with `policy/v1beta1`. At the end `created (server dry run)`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl api-versions | grep policy\nkubectl apply --dry-run=server -f old-project/\nsed 's/v1beta1/v1/' old-project/receipts-rule.yaml > receipts-rule-new.yaml\nkubectl apply --dry-run=server -f receipts-rule-new.yaml"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The versions of a form are a table.",
+   "q": "The new version can refuse an old file. How do you find it before?",
+   "next": "Now all is ready. What does the full job look like?",
+   "refs": [
+    {
+     "title": "Kubernetes: removed forms, version by version",
+     "url": "https://kubernetes.io/docs/reference/using-api/deprecation-guide/",
+     "kind": "docs"
+    },
+    {
+     "title": "Kubernetes: how long a form stays",
+     "url": "https://kubernetes.io/docs/reference/using-api/deprecation-policy/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The full job, dos and don’ts",
+   "steps": [
+    28,
+    32
+   ],
+   "still": "29.96",
+   "body": "Replace one machine, and keep the counter in view.\n\n```text\n$ kubectl uncordon tabletop-worker3\nnode/tabletop-worker3 uncordoned\n$ kubectl drain tabletop-worker --ignore-daemonsets --timeout=120s\nnode/tabletop-worker cordoned\nWarning: ignoring DaemonSet-managed Pods: ...\nevicting pod default/orders-66c689857b-md2z7\npod/orders-66c689857b-md2z7 evicted\nnode/tabletop-worker drained\n$ kubectl delete node tabletop-worker\nnode \"tabletop-worker\" deleted\n$ kubectl get pods -o wide\nNAME       READY  NODE\n...-vqhx9  1/1    tabletop-worker3\n...-wtbgm  1/1    tabletop-worker2\n```\n\nThe counter in our run, with a full line for each minute:\n\n```text\n............................................................\n..............................\norders: 450   lost: 0   ...\n```\n\nThis is the order for each machine:\n\n| Step | Command | Go on when |\n|---|---|---|\n| 1. Look | `kubectl get pdb -A` | No line has 0 allowed disruptions |\n| 2. New machine | `kubectl uncordon NEW` | Its state is `Ready` |\n| 3. Empty the old one | `kubectl drain OLD --ignore-daemonsets --timeout=10m` | The last line says `drained` |\n| 4. Wait | `kubectl get deployments -A` | All copies are ready |\n| 5. Take it out | `kubectl delete node OLD` | The machine is off the list |\n\nWhy one at a time? The copies of the empty machine need room on the others. With three machines that are 80 percent full, one can already be too many: the new copies stay `Pending`. So bring the new machine first.\n\nWhat a cloud does for you, and where it stops:\n\n| Cloud | What it does with your rule |\n|---|---|\n| Google GKE | Waits for up to one hour. Then it stops the Pods anyway |\n| Amazon EKS, managed machines | Waits 15 minutes. Then the update fails with `PodEvictionFailure`, if you do not force it |\n\nDo this:\n\n- Look at `NODE` before and after each update.\n- Set a time limit, and write down who gets the alarm when it ends.\n- Try a `drain` in the test cluster each month, so a wrong rule shows up on a quiet day.\n\nDo not do this:\n\n- Do not write a rule that needs all copies.\n- Do not use `--disable-eviction` or `--force` because you are in a hurry.\n- Do not write a rule for an app with one copy. Tell its users the time of the break.",
+   "try": {
+    "title": "Replace the old machine",
+    "minutes": 6,
+    "steps": [
+     "Run the first three lines of the box. The guests order, and the new machine opens.",
+     "Run the next line. It empties the old machine.",
+     "Run the next three lines. They wait for the new copy, take the machine off the list, and switch it off.",
+     "Run the line with `wait`, and read the counter. The last two lines show the machines and the copies."
+    ],
+    "expect": "`lost: 0`. The list has no `tabletop-worker` any more. One copy is on `worker2`, and one is on `worker3`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "python3 guests.py 90 &\nsleep 5\nkubectl uncordon tabletop-worker3\nkubectl drain tabletop-worker --ignore-daemonsets --timeout=120s\nkubectl rollout status deployment/orders\nkubectl delete node tabletop-worker\ndocker stop tabletop-worker\nwait\nkubectl get nodes\nkubectl get pods -o wide"
+    }
+   },
+   "no_figure": "The order of the work is a table, and two lists of rules have no relation to draw.",
+   "q": "What does the full job look like?",
+   "next": "Nina typed each command by hand. How does a cluster follow a folder in Git by itself? [GitOps with Argo CD](#d47) shows it.",
+   "refs": [
+    {
+     "title": "Google GKE: how it replaces machines",
+     "url": "https://cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies",
+     "kind": "docs"
+    },
+    {
+     "title": "Amazon EKS: how it replaces machines",
+     "url": "https://docs.aws.amazon.com/eks/latest/userguide/managed-node-update-behavior.html",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 1,
+ "analogy": "The film compares the update with a hotel that gets new paint, floor by floor. A floor is a machine. The sign at the lift is cordon, and drain sends the guests to a different floor. The two night porters are the two copies, and the house rule is the budget: one is always at the desk. \n\nThis picture stops at one place. A guest stays the same guest. A Pod does not move: it ends, and a new one starts on another machine.",
+ "in_your_world": "You see this problem as a short break that comes back each month, always in the night of the updates. Nobody finds a fault in the app, because it has none. In a review, look for three things. The first one is an app with two copies and no budget. The second one is a budget with the same number as the copies. The third one is a file with `beta` in its first line.",
+ "mistake": "The usual mistake is to believe that two copies are safe. The second usual mistake comes from the cure: a rule that all copies must stay. It looks strong, and for months nothing happens. Then a security update must go out in one night, and no machine can be emptied. So test each new rule with one `drain` in a test cluster.",
+ "compare": {
+  "title": "Two rules, two jobs",
+  "head": [
+   "",
+   "Spread rule",
+   "Disruption budget"
+  ],
+  "rows": [
+   [
+    "Question",
+    "Where does a new copy start?",
+    "May this copy leave now?"
+   ],
+   [
+    "Who reads it",
+    "The scheduler",
+    "The API server, at each eviction"
+   ],
+   [
+    "When",
+    "Only at the start of a Pod",
+    "Only at planned work"
+   ],
+   [
+    "Place",
+    "In the Deployment",
+    "A file of its own"
+   ],
+   [
+    "Helps when a machine dies",
+    "Yes: one copy is left",
+    "No"
+   ]
+  ],
+  "note": "You need both. The first one makes a bad place rare, and the second one protects you when it happens."
+ },
+ "worked": {
+  "title": "The update of a colleague does not go on",
+  "steps": [
+   {
+    "say": "A colleague empties a machine. The command says the same thing again and again, and it ends after its time limit. Read which Pod it names: it belongs to the app `bills`.",
+    "code": "$ kubectl drain tabletop-worker3 --ignore-daemonsets --timeout=20s\nevicting pod default/bills-864c58497f-8v776\nerror when evicting pods/\"bills-...-8v776\" ... (will retry after 5s): ...\nevicting pod default/bills-864c58497f-8v776\nerror when evicting pods/\"bills-...-8v776\" ... (will retry after 5s): ...\n...",
+    "lang": "text"
+   },
+   {
+    "say": "Now look at all budgets. The one of the order app is fine. In the line `bills`, nobody may leave.",
+    "code": "$ kubectl get pdb\nNAME     ...   ALLOWED DISRUPTIONS\nbills    ...   0\norders   ...   1",
+    "lang": "text"
+   },
+   {
+    "say": "Why zero? Two numbers decide: how many copies are ready, and how many must stay. The app has one copy, and it is ready. The rule says that one must stay. 1 minus 1 is 0, so this can never work.",
+    "code": "$ kubectl get deployment bills\nNAME    READY   UP-TO-DATE   AVAILABLE   AGE\nbills   1/1     1            1           22s",
+    "lang": "text"
+   },
+   {
+    "say": "The app must work all day, so the rule is right, and one copy is not enough. Add a second copy, and wait until it is ready. Now one may leave.",
+    "code": "$ kubectl scale deployment bills --replicas=2\ndeployment.apps/bills scaled\n$ kubectl get pdb bills\nNAME     ...   ALLOWED DISRUPTIONS\nbills    ...   1",
+    "lang": "text"
+   },
+   {
+    "say": "Empty the machine again. One copy leaves, and the other one stays ready. Nobody had to go around the rule.",
+    "code": "$ kubectl drain tabletop-worker3 --ignore-daemonsets --timeout=60s\n...\nnode/tabletop-worker3 drained",
+    "lang": "text"
+   }
+  ]
+ },
+ "lab": {
+  "title": "The rule of another team stops you",
+  "minutes": 20,
+  "files": [
+   "labs/tabletop/task-menus.yaml"
+  ],
+  "run": "kubectl apply -f task-menus.yaml",
+  "steps": [
+   "Use the cluster of the boxes. Start the app `menus` with the command above. One of its two objects is refused.",
+   "Find the reason, correct one line, and send the file again.",
+   "Now `worker2` must be empty: `kubectl drain tabletop-worker2 --ignore-daemonsets --timeout=30s`. It does not work. Find the app that says no, and the reason.",
+   "Correct the rule, send it, and run `drain` again.",
+   "Look where all copies are now, and say which command you need after `worker2` is open again."
+  ],
+  "hints": [
+   "Compare the line `apiVersion` of the rule with `rule-one.yaml`.",
+   "`kubectl get pdb` shows one line with 0 allowed disruptions.",
+   "Two copies, and two must stay. Which of the two numbers do you change?"
+  ],
+  "done_when": "`drain` ends with `node/tabletop-worker2 drained`, and `menus` had a ready copy all the time. At the end, remove the cluster with `kind delete cluster --name tabletop` and the file `receipts-rule-new.yaml`."
+ },
+ "drill": {
+  "title": "Write a budget with no help",
+  "minutes": 5,
+  "prompt": "Close this page. The payment app has four copies with the label `app: payments`. Three must always be ready. \n\nWrite the file. Then say how many copies may leave when all four are ready, and how many when one of them is not ready. Compare your text with the answer.",
+  "answer": {
+   "lang": "yaml",
+   "src": "# All four ready: 4 - 3 = 1 may leave.\n# One not ready:  3 - 3 = 0, so drain waits.\napiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  name: payments\nspec:\n  minAvailable: 3\n  selector:\n    matchLabels:\n      app: payments"
+  }
+ },
+ "recap": [
+  "Cordon stops new copies. Drain also asks the old ones to leave, and new Pods start on other machines.",
+  "Two copies on one machine go together. Only the column `NODE` shows this.",
+  "A spread rule works when a Pod starts. A budget works when somebody asks a Pod to leave.",
+  "Ready copies minus the number that must stay: this many may leave. If it is zero, drain waits.",
+  "First the control plane, then the machines. A machine is never newer.",
+  "Check all files on the new version with `--dry-run=server` before the update."
+ ],
+ "quiz": [
+  {
+   "q": "You run `kubectl cordon` for a machine with three copies of an app. What happens to these copies?",
+   "options": [
+    "They stop",
+    "They go to other machines",
+    "They work as before",
+    "They wait as `Pending`"
+   ],
+   "answer": 2,
+   "why": "Cordon only closes the door for new Pods. Drain is the command that empties the machine."
+  },
+  {
+   "q": "`drain` prints `will retry after 5s` for one Pod. What does this mean?",
+   "options": [
+    "The machine is broken",
+    "A budget does not permit it now, and drain asks again",
+    "The Pod has a fault in its code",
+    "The option for the helpers is missing"
+   ],
+   "answer": 1,
+   "why": "This is the budget at work. If a new copy gets ready, the next try works. If the rule can never be true, it waits with no end."
+  },
+  {
+   "q": "An app has three copies and the rule `minAvailable: 3`. What do you change?",
+   "options": [
+    "Nothing, this is the safest rule",
+    "Use `--disable-eviction` at the update",
+    "Say that two must stay",
+    "Delete one copy"
+   ],
+   "answer": 2,
+   "why": "3 minus 3 is 0, so no copy may ever leave. With two that must stay, one of three may leave."
+  },
+  {
+   "q": "The control plane has version 1.37. Which kubelet is not allowed?",
+   "options": [
+    "1.38",
+    "1.36",
+    "1.35",
+    "1.34"
+   ],
+   "answer": 0,
+   "why": "A machine may be up to three minor versions older, but never newer than the API server."
+  },
+  {
+   "q": "With no readiness check, an app loses orders during `drain`, also with a budget. Why?",
+   "from": "d40",
+   "options": [
+    "The budget needs the check to start",
+    "A new copy counts as ready when its container starts",
+    "Drain does not wait for a budget",
+    "The scheduler refuses the copy"
+   ],
+   "answer": 1,
+   "why": "Started is not ready. The budget counts the new copy too early, and the old one leaves while the new one still loads its data."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Cordon",
+   "plain": "Close a machine for new Pods. The Pods that run there stay."
+  },
+  {
+   "term": "Drain",
+   "plain": "Close a machine and ask each of its Pods to leave."
+  },
+  {
+   "term": "Eviction",
+   "plain": "The request that one Pod leaves its machine. The cluster can say no."
+  },
+  {
+   "term": "Spread rule",
+   "plain": "Lines in a Deployment that put the copies on different machines. The scheduler reads them when a Pod starts."
+  },
+  {
+   "term": "Disruption budget",
+   "plain": "A file that says how many copies of an app must stay ready during planned work."
+  },
+  {
+   "term": "Version skew",
+   "plain": "The distance between the versions of two parts of a cluster."
+  },
+  {
+   "term": "API version",
+   "plain": "The first line of a file: the version of its form. A cluster refuses a form that it does not know."
+  },
+  {
+   "term": "DaemonSet",
+   "plain": "A rule that keeps one Pod on each machine, for example for the network."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "kubectl get pods -A -o wide",
+   "what": "Show all Pods with their machine."
+  },
+  {
+   "cmd": "kubectl cordon NODE",
+   "what": "Close a machine for new Pods."
+  },
+  {
+   "cmd": "kubectl drain NODE --ignore-daemonsets --timeout=60s",
+   "what": "Empty a machine, and give up after one minute."
+  },
+  {
+   "cmd": "kubectl uncordon NODE",
+   "what": "Open the machine again."
+  },
+  {
+   "cmd": "kubectl get pdb -A",
+   "what": "Show each budget, and how many copies may leave now."
+  },
+  {
+   "cmd": "kubectl rollout restart deployment/NAME",
+   "what": "Start the copies again, one after the other, so that they spread."
+  },
+  {
+   "cmd": "kubectl apply --dry-run=server -f FOLDER",
+   "what": "Let the server check all files, and store nothing."
+  },
+  {
+   "cmd": "kubectl api-versions",
+   "what": "List the forms that the cluster knows."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate wants to update a machine at noon and says: we have two copies, so nothing can happen. What do you answer? Explain it with the café app.",
+  "answer": "The order app had two copies too, but both stood on one machine. The update stopped both, and nobody could order until a new copy was ready. So first we look at the column NODE. Then we write two rules. The spread rule puts the copies on two machines when they start. The budget says that one must always be ready, so drain takes the second copy only when a new one works. Then we drain with a time limit, and a counter shows that no order is lost."
+ },
+ "interview": [
+  {
+   "q": "How do you update a Kubernetes cluster with no break for the customers?",
+   "a": "I check all files against the new version first, for example with a dry run on a test cluster. Then the control plane goes up one minor version. After that, I replace the machines one at a time. A new one comes, I drain the old one, and I wait for all copies.\n\nThe apps must be ready for it too: two copies on different machines, a readiness check, a budget, and a clean stop."
+  },
+  {
+   "q": "`kubectl drain` hangs. What do you do?",
+   "a": "I read which Pod it names, and I look at `kubectl get pdb` in this namespace. Zero allowed disruptions has two usual reasons. The rule needs all copies, so I talk to its owner and change the number, or I add a copy. Or a copy is not ready, so I look for its fault.\n\nI do not go around the rule with `--disable-eviction`, because this stops the copies that it protects."
+  },
+  {
+   "q": "What does a PodDisruptionBudget not do?",
+   "a": "It answers only evictions, so it helps with planned work. It does not stop a machine that dies, a `kubectl delete pod`, or a rollout. It also starts no copies: this is the job of the Deployment. And it does not know where the copies stand. For this, I use a spread rule."
+  },
+  {
+   "q": "Why does the control plane get the update before the machines?",
+   "a": "The kubelets ask the API server, and a new server still understands the questions of older kubelets, up to three minor versions back. The other way is not supported: a newer kubelet can use something that the old server does not know."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "How does the cluster say no? `drain` does not delete a Pod. It sends a small object with the name Eviction to the API server. The server reads the budget, and it takes one away from the allowed number in the same moment. So two people who drain two machines at the same time cannot both get the last yes.\n\nWhat if a copy is broken already? Think of an app with two copies, and one of them never gets ready. One is ready, one must stay, so nobody may leave. The broken copy also blocks the machine, although it helps nobody.\n\nFor this case, the budget has a field: `unhealthyPodEvictionPolicy: AlwaysAllow`. Then a copy that is not ready may always leave. The documentation recommends it.\n\nWhat about an app that must have exactly one copy, for example a small database? No rule can help, because there is no second copy that takes the work. Choose a time, tell the people, and let the rule out. Or change the app so that a second copy can take over.\n\nWhat happens to a file in the old form when the cluster goes on? The cluster does not store your file. It stores the object, and it can give it out in each form that it knows. So a budget that somebody made years ago still works today, and `kubectl get pdb -o yaml` shows it with `policy/v1`.\n\nThe danger is only in the folder with your files, in your charts, and in programs that talk to the API server. For programs, the API server has a counter, `apiserver_requested_deprecated_apis`. It shows which old forms somebody still asks for.\n\nAnd why do we start the copies again after an update, and not let a program do it? There is one: the descheduler, a project beside Kubernetes. It looks for copies at a bad place and evicts them, so it respects your budget. In a small cluster, `rollout restart` does the same work with less to look after."
+ },
+ "sources": [
+  {
+   "title": "Kubernetes: empty a machine safely",
+   "url": "https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/"
+  },
+  {
+   "title": "Kubernetes: the disruption budget",
+   "url": "https://kubernetes.io/docs/tasks/run-application/configure-pdb/"
+  },
+  {
+   "title": "Kubernetes: spread rules",
+   "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/"
+  },
+  {
+   "title": "Kubernetes: the allowed distance of versions",
+   "url": "https://kubernetes.io/releases/version-skew-policy/"
+  },
+  {
+   "title": "Kubernetes: removed forms, version by version",
+   "url": "https://kubernetes.io/docs/reference/using-api/deprecation-guide/"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. Nina is at the left with her laptop. The API server is in the middle, and the file with the rule is at the right. Behind it, a dial shows the lost orders. Below are two machines with the two copies of the order app. In the last step, a new machine stands at the right.",
+  "legend": [
+   [
+    "a command",
+    "req"
+   ],
+   [
+    "the file",
+    "mine"
+   ],
+   [
+    "an order of the cluster",
+    "msg"
+   ],
+   [
+    "an answer or a question",
+    "back"
+   ],
+   [
+    "a copy goes",
+    "kill"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -275,
+    -136,
+    550,
+    344
+   ],
+   "phone": [
+    -207,
+    -170,
+    414,
+    376
+   ]
+  },
+  "slots": {
+   "nina": {
+    "wide": [
+     -210,
+     20
+    ],
+    "phone": [
+     -140,
+     27
+    ]
+   },
+   "post": {
+    "wide": [
+     0,
+     101
+    ],
+    "phone": [
+     0,
+     101
+    ]
+   },
+   "rule": {
+    "wide": [
+     210,
+     32
+    ],
+    "phone": [
+     140,
+     39
+    ]
+   },
+   "gauge": {
+    "wide": [
+     -48,
+     -87
+    ],
+    "phone": [
+     98,
+     -124
+    ]
+   },
+   "n1": {
+    "wide": [
+     -140,
+     180
+    ],
+    "phone": [
+     -126,
+     175
+    ]
+   },
+   "n2": {
+    "wide": [
+     140,
+     180
+    ],
+    "phone": [
+     126,
+     175
+    ]
+   }
+  },
+  "things": {
+   "post": {
+    "kind": "CommandPost",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "API server",
+    "opts": {
+     "on": "api"
+    }
+   },
+   "pl": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -2
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "pc": {
+    "kind": "LinkPoint",
+    "at": [
+     -2,
+     0
+    ],
+    "phone": [
+     -2,
+     0
+    ]
+   },
+   "pd": {
+    "kind": "LinkPoint",
+    "at": [
+     2,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "p1": {
+    "kind": "LinkPoint",
+    "at": [
+     1,
+     0
+    ],
+    "phone": [
+     1,
+     0
+    ]
+   },
+   "p2": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -1
+    ],
+    "phone": [
+     0,
+     -1
+    ]
+   },
+   "nina": {
+    "kind": "Person",
+    "at": [
+     -13,
+     -2
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Nina",
+    "opts": {
+     "role": "engineer",
+     "cut": "long",
+     "hair": "#2F2624",
+     "shirt": "#A8604F",
+     "wears": "jumper",
+     "skin": "mid",
+     "face": "right",
+     "hold": "laptop"
+    }
+   },
+   "gauge": {
+    "kind": "Gauge",
+    "at": [
+     -4,
+     8
+    ],
+    "phone": [
+     -10,
+     7
+    ],
+    "name": "Lost orders",
+    "tag": "over",
+    "opts": {
+     "scale": 1.25,
+     "value": 0.03
+    }
+   },
+   "rule": {
+    "kind": "Form",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "The file",
+    "opts": {
+     "scale": 1.35,
+     "rows": [
+      {},
+      {}
+     ]
+    }
+   },
+   "n3": {
+    "kind": "ClusterNode",
+    "at": [
+     2,
+     11
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "worker3"
+   },
+   "n1": {
+    "kind": "ClusterNode",
+    "at": [
+     1,
+     -11
+    ],
+    "phone": [
+     1,
+     -10
+    ],
+    "name": "worker"
+   },
+   "n2": {
+    "kind": "ClusterNode",
+    "at": [
+     11,
+     -1
+    ],
+    "phone": [
+     10,
+     -1
+    ],
+    "name": "worker2"
+   }
+  },
+  "links": {
+   "nina": [
+    "nina",
+    "pl",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "rule": [
+    "pd",
+    "rule",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "n1": [
+    "p1",
+    "n1",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "n2": [
+    "p2",
+    "n2",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "n3": [
+    "pd",
+    "n3",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "One update stops both copies",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "nina",
+     "rule",
+     "gauge",
+     "n1",
+     "n2"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on",
+       "on"
+      ],
+      "kubelet": true,
+      "off": false
+     },
+     "n2": {
+      "pods": [],
+      "kubelet": true,
+      "off": false
+     },
+     "rule": {
+      "rows": [
+       {},
+       {}
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "The order app has two copies, and both stand on the machine worker.",
+      "mark": [
+       "n1"
+      ],
+      "notes": [
+       [
+        "n1",
+        "two copies",
+        "sand"
+       ],
+       [
+        "n2",
+        "none",
+        "sand"
+       ]
+      ],
+      "links": {
+       "nina": "dashed",
+       "rule": "dashed",
+       "n1": "dashed",
+       "n2": "dashed",
+       "n3": "hide"
+      }
+     },
+     {
+      "say": "At noon, the team must update this machine, and an update stops all its programs.",
+      "mark": [
+       "nina",
+       "n1"
+      ],
+      "move": [
+       [
+        "nina",
+        "req"
+       ],
+       [
+        "n1",
+        "msg",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "nina",
+        "update worker",
+        "violet"
+       ],
+       [
+        "n1",
+        "both must leave",
+        "sand"
+       ]
+      ],
+      "links": {
+       "nina": "solid",
+       "rule": "dashed",
+       "n1": "solid",
+       "n2": "dashed",
+       "n3": "hide"
+      }
+     },
+     {
+      "say": "So both copies end at the same moment, and new ones start on worker2.",
+      "voice": "So both copies end at the same moment, and new ones start on worker two.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "move": [
+       [
+        "n1",
+        "kill"
+       ],
+       [
+        "n2",
+        "msg",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "n1",
+        "both gone",
+        "danger"
+       ],
+       [
+        "n2",
+        "not ready yet",
+        "sand"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "lost",
+         "lost"
+        ],
+        "kubelet": true,
+        "off": false
+       },
+       "n2": {
+        "pods": [
+         "plan",
+         "plan"
+        ],
+        "kubelet": true,
+        "off": false
+       }
+      },
+      "links": {
+       "nina": "dashed",
+       "rule": "dashed",
+       "n1": "solid",
+       "n2": "solid",
+       "n3": "hide"
+      }
+     },
+     {
+      "say": "Until one of them is ready, each order is lost.",
+      "mark": [
+       "gauge"
+      ],
+      "notes": [
+       [
+        "gauge",
+        "6 minutes closed",
+        "danger"
+       ]
+      ],
+      "set": {
+       "gauge": {
+        "value": 0.95
+       }
+      },
+      "links": {
+       "nina": "dashed",
+       "rule": "dashed",
+       "n1": "dashed",
+       "n2": "dashed",
+       "n3": "hide"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "Two copies on one machine go together."
+    ],
+    "part": 0
+   },
+   {
+    "title": "Close the machine, then empty it",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "nina",
+     "rule",
+     "gauge",
+     "n1",
+     "n2"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true,
+      "off": false
+     },
+     "n2": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true,
+      "off": false
+     },
+     "rule": {
+      "rows": [
+       {},
+       {}
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Cordon closes worker2: the scheduler sends no new copy there.",
+      "voice": "Cordon closes worker two, the scheduler sends no new copy there.",
+      "mark": [
+       "nina",
+       "n2"
+      ],
+      "move": [
+       [
+        "nina",
+        "req"
+       ],
+       [
+        "n2",
+        "msg",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "nina",
+        "kubectl cordon",
+        "violet"
+       ],
+       [
+        "n2",
+        "closed",
+        "sand"
+       ]
+      ],
+      "links": {
+       "nina": "solid",
+       "rule": "dashed",
+       "n1": "dashed",
+       "n2": "solid",
+       "n3": "hide"
+      }
+     },
+     {
+      "say": "Drain sends one request for each Pod: may this one leave?",
+      "mark": [
+       "nina",
+       "post"
+      ],
+      "move": [
+       [
+        "nina",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "nina",
+        "kubectl drain",
+        "violet"
+       ],
+       [
+        "post",
+        "eviction: yes",
+        "mint"
+       ]
+      ],
+      "links": {
+       "nina": "solid",
+       "rule": "dashed",
+       "n1": "dashed",
+       "n2": "dashed",
+       "n3": "hide"
+      }
+     },
+     {
+      "say": "The copy on worker2 ends, and a new one starts on worker.",
+      "voice": "The copy on worker two ends, and a new one starts on worker.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "move": [
+       [
+        "n2",
+        "kill"
+       ],
+       [
+        "n1",
+        "msg",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "n2",
+        "empty",
+        "mint"
+       ],
+       [
+        "n1",
+        "a new Pod",
+        "mint"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "on",
+         "new"
+        ],
+        "kubelet": true,
+        "off": false
+       },
+       "n2": {
+        "pods": [],
+        "kubelet": true,
+        "off": false
+       }
+      },
+      "links": {
+       "nina": "dashed",
+       "rule": "dashed",
+       "n1": "solid",
+       "n2": "solid",
+       "n3": "hide"
+      }
+     },
+     {
+      "say": "After the update, worker2 is open again, but no copy comes back.",
+      "voice": "After the update, worker two is open again, but no copy comes back.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "move": [
+       [
+        "nina",
+        "req"
+       ],
+       [
+        "n2",
+        "msg",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "nina",
+        "kubectl uncordon",
+        "violet"
+       ],
+       [
+        "post",
+        "no Pod to place",
+        "sand"
+       ],
+       [
+        "n1",
+        "both copies",
+        "danger"
+       ],
+       [
+        "n2",
+        "open and empty",
+        "sand"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "on",
+         "on"
+        ],
+        "kubelet": true,
+        "off": false
+       }
+      },
+      "links": {
+       "nina": "solid",
+       "rule": "dashed",
+       "n1": "dashed",
+       "n2": "solid",
+       "n3": "hide"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The scheduler chooses a machine only when a Pod starts."
+    ],
+    "part": 1
+   },
+   {
+    "title": "A spread rule separates the copies",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "nina",
+     "rule",
+     "gauge",
+     "n1",
+     "n2"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on",
+       "on"
+      ],
+      "kubelet": true,
+      "off": false
+     },
+     "n2": {
+      "pods": [],
+      "kubelet": true,
+      "off": false
+     },
+     "rule": {
+      "rows": [
+       {},
+       {}
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "With no rule, drain empties worker, and both copies leave at once.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "move": [
+       [
+        "n1",
+        "kill"
+       ],
+       [
+        "n2",
+        "msg",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "n1",
+        "both gone",
+        "danger"
+       ],
+       [
+        "n2",
+        "not ready yet",
+        "sand"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "lost",
+         "lost"
+        ],
+        "kubelet": true,
+        "off": false
+       },
+       "n2": {
+        "pods": [
+         "plan",
+         "plan"
+        ],
+        "kubelet": true,
+        "off": false
+       }
+      },
+      "links": {
+       "nina": "dashed",
+       "rule": "dashed",
+       "n1": "solid",
+       "n2": "solid",
+       "n3": "hide"
+      }
+     },
+     {
+      "say": "The counter of Nina shows the lost orders.",
+      "mark": [
+       "gauge"
+      ],
+      "notes": [
+       [
+        "gauge",
+        "26 of 300 lost",
+        "danger"
+       ],
+       [
+        "n1",
+        "empty",
+        "sand"
+       ],
+       [
+        "n2",
+        "ready again",
+        "sand"
+       ]
+      ],
+      "set": {
+       "gauge": {
+        "value": 0.5
+       },
+       "n1": {
+        "pods": [],
+        "kubelet": true,
+        "off": false
+       },
+       "n2": {
+        "pods": [
+         "new",
+         "new"
+        ],
+        "kubelet": true,
+        "off": false
+       }
+      },
+      "links": {
+       "nina": "dashed",
+       "rule": "dashed",
+       "n1": "dashed",
+       "n2": "dashed",
+       "n3": "hide"
+      }
+     },
+     {
+      "say": "She writes a rule into the Deployment: spread the copies over the machines.",
+      "mark": [
+       "nina",
+       "rule"
+      ],
+      "move": [
+       [
+        "nina",
+        "mine"
+       ],
+       [
+        "rule",
+        "mine",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "nina",
+        "orders-spread.yaml",
+        "violet"
+       ],
+       [
+        "n2",
+        "both copies",
+        "sand"
+       ]
+      ],
+      "set": {
+       "rule": {
+        "rows": [
+         {
+          "label": "spread the copies"
+         },
+         {}
+        ]
+       },
+       "n2": {
+        "pods": [
+         "on",
+         "on"
+        ],
+        "kubelet": true,
+        "off": false
+       }
+      },
+      "links": {
+       "nina": "solid",
+       "rule": "solid",
+       "n1": "dashed",
+       "n2": "dashed",
+       "n3": "hide"
+      }
+     },
+     {
+      "say": "Two new copies start, and now each machine has one.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "move": [
+       [
+        "n1",
+        "msg"
+       ],
+       [
+        "n2",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "n1",
+        "one copy",
+        "mint"
+       ],
+       [
+        "n2",
+        "one copy",
+        "mint"
+       ],
+       [
+        "gauge",
+        "none lost now",
+        "mint"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "new"
+        ],
+        "kubelet": true,
+        "off": false
+       },
+       "n2": {
+        "pods": [
+         "new"
+        ],
+        "kubelet": true,
+        "off": false
+       },
+       "gauge": {
+        "value": 0.03
+       }
+      },
+      "links": {
+       "nina": "dashed",
+       "rule": "dashed",
+       "n1": "solid",
+       "n2": "solid",
+       "n3": "hide"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "The rule counts only at the start of a copy."
+    ],
+    "part": 2
+   },
+   {
+    "title": "One copy must stay ready",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "nina",
+     "rule",
+     "gauge",
+     "n1",
+     "n2"
+    ],
+    "set": {
+     "n1": {
+      "pods": [],
+      "kubelet": true,
+      "off": false
+     },
+     "n2": {
+      "pods": [
+       "on",
+       "on"
+      ],
+      "kubelet": true,
+      "off": false
+     },
+     "rule": {
+      "rows": [
+       {
+        "label": "1 must stay"
+       },
+       {}
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Both copies stand on worker2 again, but now a budget says: one must stay.",
+      "voice": "Both copies stand on worker two again, but now a budget says, one must stay.",
+      "mark": [
+       "rule",
+       "n2"
+      ],
+      "move": [
+       [
+        "rule",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "rule",
+        "2 - 1 = 1 may go",
+        "sand"
+       ]
+      ],
+      "links": {
+       "nina": "dashed",
+       "rule": "solid",
+       "n1": "dashed",
+       "n2": "dashed",
+       "n3": "hide"
+      }
+     },
+     {
+      "say": "Drain asks two times, and it gets one yes and one no.",
+      "mark": [
+       "nina",
+       "post"
+      ],
+      "move": [
+       [
+        "nina",
+        "req"
+       ],
+       [
+        "nina",
+        "req",
+        500
+       ],
+       [
+        "n2",
+        "kill",
+        1000
+       ]
+      ],
+      "notes": [
+       [
+        "nina",
+        "kubectl drain",
+        "violet"
+       ],
+       [
+        "post",
+        "1 yes, 1 no",
+        "mint"
+       ],
+       [
+        "rule",
+        "1 - 1 = 0 may go",
+        "sand"
+       ]
+      ],
+      "set": {
+       "n2": {
+        "pods": [
+         "on",
+         "lost"
+        ],
+        "kubelet": true,
+        "off": false
+       },
+       "n1": {
+        "pods": [
+         "plan"
+        ],
+        "kubelet": true,
+        "off": false
+       }
+      },
+      "links": {
+       "nina": "solid",
+       "rule": "dashed",
+       "n1": "dashed",
+       "n2": "solid",
+       "n3": "hide"
+      }
+     },
+     {
+      "say": "It waits five seconds and asks again, until the new copy is ready.",
+      "mark": [
+       "n1"
+      ],
+      "move": [
+       [
+        "nina",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "n1",
+        "ready",
+        "mint"
+       ],
+       [
+        "post",
+        "now yes",
+        "mint"
+       ],
+       [
+        "rule",
+        "2 - 1 = 1 may go",
+        "sand"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "new"
+        ],
+        "kubelet": true,
+        "off": false
+       },
+       "n2": {
+        "pods": [
+         "on"
+        ],
+        "kubelet": true,
+        "off": false
+       }
+      },
+      "links": {
+       "nina": "solid",
+       "rule": "dashed",
+       "n1": "dashed",
+       "n2": "dashed",
+       "n3": "hide"
+      }
+     },
+     {
+      "say": "Then the second copy leaves, and no order is lost.",
+      "mark": [
+       "n2",
+       "gauge"
+      ],
+      "move": [
+       [
+        "n2",
+        "kill"
+       ],
+       [
+        "n1",
+        "msg",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "n2",
+        "empty",
+        "mint"
+       ],
+       [
+        "gauge",
+        "0 of 300 lost",
+        "mint"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "on",
+         "new"
+        ],
+        "kubelet": true,
+        "off": false
+       },
+       "n2": {
+        "pods": [],
+        "kubelet": true,
+        "off": false
+       }
+      },
+      "links": {
+       "nina": "dashed",
+       "rule": "dashed",
+       "n1": "solid",
+       "n2": "solid",
+       "n3": "hide"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The budget lets one copy go only when another one is ready."
+    ],
+    "part": 3
+   },
+   {
+    "title": "A wrong rule lets drain wait with no end",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "nina",
+     "rule",
+     "gauge",
+     "n1",
+     "n2"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true,
+      "off": false
+     },
+     "n2": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true,
+      "off": false
+     },
+     "rule": {
+      "rows": [
+       {
+        "label": "2 must stay"
+       },
+       {}
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "With two copies, somebody writes that two must stay.",
+      "mark": [
+       "rule"
+      ],
+      "move": [
+       [
+        "nina",
+        "mine"
+       ],
+       [
+        "rule",
+        "mine",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "rule",
+        "2 - 2 = 0 may go",
+        "danger"
+       ]
+      ],
+      "links": {
+       "nina": "solid",
+       "rule": "solid",
+       "n1": "dashed",
+       "n2": "dashed",
+       "n3": "hide"
+      }
+     },
+     {
+      "say": "Each request gets a no, so drain never ends by itself.",
+      "mark": [
+       "nina",
+       "post"
+      ],
+      "move": [
+       [
+        "nina",
+        "req"
+       ],
+       [
+        "nina",
+        "back",
+        900,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "no, and no again",
+        "danger"
+       ]
+      ],
+      "links": {
+       "nina": "solid",
+       "rule": "dashed",
+       "n1": "dashed",
+       "n2": "dashed",
+       "n3": "hide"
+      }
+     },
+     {
+      "say": "With a time limit of 60 seconds, it stops with an error.",
+      "voice": "With a time limit of sixty seconds, it stops with an error.",
+      "mark": [
+       "nina"
+      ],
+      "notes": [
+       [
+        "nina",
+        "--timeout=60s",
+        "violet"
+       ]
+      ],
+      "links": {
+       "nina": "dashed",
+       "rule": "dashed",
+       "n1": "dashed",
+       "n2": "dashed",
+       "n3": "hide"
+      }
+     },
+     {
+      "say": "But a machine that dies asks nobody, so no rule can save its copy.",
+      "mark": [
+       "n2"
+      ],
+      "move": [
+       [
+        "n2",
+        "kill"
+       ]
+      ],
+      "notes": [
+       [
+        "n2",
+        "no power",
+        "danger"
+       ],
+       [
+        "n1",
+        "one copy lives",
+        "mint"
+       ],
+       [
+        "post",
+        "nobody asked",
+        "sand"
+       ],
+       [
+        "rule",
+        "1 must stay",
+        "sand"
+       ],
+       [
+        "nina",
+        "nothing to do",
+        "sand"
+       ]
+      ],
+      "set": {
+       "n2": {
+        "pods": [
+         "lost"
+        ],
+        "kubelet": false,
+        "off": true
+       },
+       "rule": {
+        "rows": [
+         {
+          "label": "1 must stay"
+         },
+         {}
+        ]
+       }
+      },
+      "links": {
+       "nina": "dashed",
+       "rule": "dashed",
+       "n1": "dashed",
+       "n2": "solid",
+       "n3": "hide"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Have one copy more than the number that must stay."
+    ],
+    "part": 4
+   },
+   {
+    "title": "The control plane goes first",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "nina",
+     "rule",
+     "gauge",
+     "n1",
+     "n2"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true,
+      "off": false
+     },
+     "n2": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true,
+      "off": false
+     },
+     "rule": {
+      "rows": [
+       {
+        "label": "1 must stay"
+       },
+       {}
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "The control plane has version 1.37, and the machines still have 1.36.",
+      "voice": "The control plane has version one point thirty-seven, and the machines still have one point thirty-six.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "notes": [
+       [
+        "post",
+        "1.37",
+        "mint"
+       ],
+       [
+        "n1",
+        "1.36",
+        "sand"
+       ],
+       [
+        "n2",
+        "1.36",
+        "sand"
+       ]
+      ],
+      "links": {
+       "nina": "dashed",
+       "rule": "dashed",
+       "n1": "dashed",
+       "n2": "dashed",
+       "n3": "hide"
+      }
+     },
+     {
+      "say": "The kubelet on each machine asks it: which Pods are mine?",
+      "voice": "The cube let on each machine asks it, which pods are mine?",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "move": [
+       [
+        "n1",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "n2",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "links": {
+       "nina": "dashed",
+       "rule": "dashed",
+       "n1": "solid",
+       "n2": "solid",
+       "n3": "hide"
+      }
+     },
+     {
+      "say": "A new control plane knows the old questions, so it can answer.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "n1",
+        "msg"
+       ],
+       [
+        "n2",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "I know this question",
+        "mint"
+       ]
+      ],
+      "links": {
+       "nina": "dashed",
+       "rule": "dashed",
+       "n1": "solid",
+       "n2": "solid",
+       "n3": "hide"
+      }
+     },
+     {
+      "say": "A newer machine can ask a question that nobody here knows.",
+      "mark": [
+       "n1"
+      ],
+      "move": [
+       [
+        "n1",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "n1",
+        "1.38: not allowed",
+        "danger"
+       ],
+       [
+        "post",
+        "I do not know this",
+        "danger"
+       ]
+      ],
+      "links": {
+       "nina": "dashed",
+       "rule": "dashed",
+       "n1": "solid",
+       "n2": "dashed",
+       "n3": "hide"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A machine may be three minor versions older, but never newer."
+    ],
+    "part": 5
+   },
+   {
+    "title": "An old form of a file gets a no",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "nina",
+     "rule",
+     "gauge",
+     "n1",
+     "n2"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true,
+      "off": false
+     },
+     "n2": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true,
+      "off": false
+     },
+     "rule": {
+      "rows": [
+       {
+        "label": "policy/v1beta1"
+       },
+       {}
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "The first line of each file names the version of its form.",
+      "mark": [
+       "rule"
+      ],
+      "notes": [
+       [
+        "rule",
+        "apiVersion",
+        "sand"
+       ]
+      ],
+      "links": {
+       "nina": "dashed",
+       "rule": "dashed",
+       "n1": "dashed",
+       "n2": "dashed",
+       "n3": "hide"
+      }
+     },
+     {
+      "say": "An old project still has the form policy/v1beta1.",
+      "voice": "An old project still has the form policy, v one beta one.",
+      "mark": [
+       "nina",
+       "rule"
+      ],
+      "move": [
+       [
+        "nina",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "nina",
+        "receipts-rule.yaml",
+        "violet"
+       ]
+      ],
+      "links": {
+       "nina": "solid",
+       "rule": "dashed",
+       "n1": "dashed",
+       "n2": "dashed",
+       "n3": "hide"
+      }
+     },
+     {
+      "say": "The API server does not know this form any more, so it refuses the file.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "nina",
+        "mine"
+       ],
+       [
+        "nina",
+        "back",
+        900,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "no matches for kind",
+        "danger"
+       ]
+      ],
+      "links": {
+       "nina": "solid",
+       "rule": "dashed",
+       "n1": "dashed",
+       "n2": "dashed",
+       "n3": "hide"
+      }
+     },
+     {
+      "say": "Nina finds it before the update with a dry run, and writes policy/v1.",
+      "voice": "Nina finds it before the update with a dry run, and writes policy, v one.",
+      "mark": [
+       "nina",
+       "rule"
+      ],
+      "move": [
+       [
+        "nina",
+        "mine"
+       ],
+       [
+        "rule",
+        "mine",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "nina",
+        "--dry-run=server",
+        "violet"
+       ],
+       [
+        "post",
+        "good, nothing stored",
+        "mint"
+       ]
+      ],
+      "set": {
+       "rule": {
+        "rows": [
+         {
+          "label": "policy/v1"
+         },
+         {}
+        ]
+       }
+      },
+      "links": {
+       "nina": "solid",
+       "rule": "solid",
+       "n1": "dashed",
+       "n2": "dashed",
+       "n3": "hide"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Check all files on a test cluster with the new version."
+    ],
+    "part": 6
+   },
+   {
+    "title": "The new machine takes over, and the shop is open",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "nina",
+     "gauge",
+     "n1",
+     "n2",
+     "n3"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true,
+      "off": false
+     },
+     "n2": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true,
+      "off": false
+     },
+     "n3": {
+      "pods": [],
+      "kubelet": true,
+      "off": false
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Nina opens the new machine worker3, and then she drains worker.",
+      "voice": "Nina opens the new machine worker three, and then she drains worker.",
+      "mark": [
+       "nina",
+       "n3"
+      ],
+      "move": [
+       [
+        "nina",
+        "req"
+       ],
+       [
+        "n3",
+        "msg",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "nina",
+        "drain worker",
+        "violet"
+       ],
+       [
+        "post",
+        "1 must stay",
+        "sand"
+       ]
+      ],
+      "links": {
+       "nina": "solid",
+       "n1": "dashed",
+       "n2": "dashed",
+       "n3": "solid",
+       "rule": "hide"
+      }
+     },
+     {
+      "say": "The copy on worker ends, and a new one starts on worker3.",
+      "voice": "The copy on worker ends, and a new one starts on worker three.",
+      "mark": [
+       "n1",
+       "n3"
+      ],
+      "move": [
+       [
+        "n1",
+        "kill"
+       ],
+       [
+        "n3",
+        "msg",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "n1",
+        "empty",
+        "mint"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [],
+        "kubelet": true,
+        "off": false
+       },
+       "n3": {
+        "pods": [
+         "new"
+        ],
+        "kubelet": true,
+        "off": false
+       }
+      },
+      "links": {
+       "nina": "dashed",
+       "n1": "solid",
+       "n2": "dashed",
+       "n3": "solid",
+       "rule": "hide"
+      }
+     },
+     {
+      "say": "The copy on worker2 takes all orders in this time.",
+      "voice": "The copy on worker two takes all orders in this time.",
+      "mark": [
+       "n2",
+       "gauge"
+      ],
+      "notes": [
+       [
+        "n2",
+        "still ready",
+        "mint"
+       ],
+       [
+        "gauge",
+        "0 of 450 lost",
+        "mint"
+       ]
+      ],
+      "links": {
+       "nina": "dashed",
+       "n1": "dashed",
+       "n2": "dashed",
+       "n3": "dashed",
+       "rule": "hide"
+      }
+     },
+     {
+      "say": "Now worker can go, and worker2 has its turn on a later day.",
+      "voice": "Now worker can go, and worker two has its turn on a later day.",
+      "mark": [
+       "n1"
+      ],
+      "notes": [
+       [
+        "n1",
+        "switched off",
+        "sand"
+       ],
+       [
+        "n2",
+        "next",
+        "sand"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [],
+        "kubelet": false,
+        "off": true
+       },
+       "n3": {
+        "pods": [
+         "on"
+        ],
+        "kubelet": true,
+        "off": false
+       }
+      },
+      "links": {
+       "nina": "dashed",
+       "n1": "dashed",
+       "n2": "dashed",
+       "n3": "dashed",
+       "rule": "hide"
+      }
+     }
+    ],
+    "callout": [
+     "next",
+     "Your turn",
+     "Which of your apps has all its copies on one machine?"
+    ],
+    "part": 7
+   }
+  ]
+ }
+}

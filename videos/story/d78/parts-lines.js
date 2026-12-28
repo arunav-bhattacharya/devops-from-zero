@@ -1,0 +1,26 @@
+// the commands of this film with their colours, made from commands.txt by redo/tools/zshlines.py
+Object.assign(KIT.LINES, {
+ "$ kubectl get pods -o wide": "<tspan fill=\"#3FD36B\">kubectl</tspan> get pods <tspan fill=\"#3CCFE0\">-o</tspan> wide",
+ "$ kubectl get nodes": "<tspan fill=\"#3FD36B\">kubectl</tspan> get nodes",
+ "$ kubectl apply -f orders.yaml": "<tspan fill=\"#3FD36B\">kubectl</tspan> apply <tspan fill=\"#3CCFE0\">-f</tspan> <tspan fill=\"#D392F0\">orders.yaml</tspan>",
+ "$ kubectl cordon tabletop-worker2": "<tspan fill=\"#3FD36B\">kubectl</tspan> cordon tabletop-worker2",
+ "$ kubectl drain tabletop-worker2": "<tspan fill=\"#3FD36B\">kubectl</tspan> drain tabletop-worker2",
+ "$ kubectl drain tabletop-worker2 \\": "<tspan fill=\"#3FD36B\">kubectl</tspan> drain tabletop-worker2 \\",
+ "    --ignore-daemonsets": "    <tspan fill=\"#3CCFE0\">--ignore-daemonsets</tspan>",
+ "$ kubectl uncordon tabletop-worker2": "<tspan fill=\"#3FD36B\">kubectl</tspan> uncordon tabletop-worker2",
+ "$ python3 guests.py 60": "<tspan fill=\"#3FD36B\">python3</tspan> <tspan fill=\"#D392F0\">guests.py</tspan> 60",
+ "$ kubectl drain tabletop-worker \\": "<tspan fill=\"#3FD36B\">kubectl</tspan> drain tabletop-worker \\",
+ "$ kubectl apply -f orders-spread.yaml": "<tspan fill=\"#3FD36B\">kubectl</tspan> apply <tspan fill=\"#3CCFE0\">-f</tspan> <tspan fill=\"#D392F0\">orders-spread.yaml</tspan>",
+ "$ kubectl rollout restart deployment/orders": "<tspan fill=\"#3FD36B\">kubectl</tspan> rollout restart deployment/orders",
+ "$ kubectl apply -f rule-one.yaml": "<tspan fill=\"#3FD36B\">kubectl</tspan> apply <tspan fill=\"#3CCFE0\">-f</tspan> <tspan fill=\"#D392F0\">rule-one.yaml</tspan>",
+ "$ kubectl get pdb": "<tspan fill=\"#3FD36B\">kubectl</tspan> get pdb",
+ "    --ignore-daemonsets --timeout=60s": "    <tspan fill=\"#3CCFE0\">--ignore-daemonsets</tspan> <tspan fill=\"#3CCFE0\">--timeout=60s</tspan>",
+ "$ kubectl uncordon tabletop-worker": "<tspan fill=\"#3FD36B\">kubectl</tspan> uncordon tabletop-worker",
+ "$ kubectl apply -f old-project/receipts-rule.yaml": "<tspan fill=\"#3FD36B\">kubectl</tspan> apply <tspan fill=\"#3CCFE0\">-f</tspan> <tspan fill=\"#D392F0\">old-project/receipts-rule.yaml</tspan>",
+ "$ kubectl apply --dry-run=server -f old-project/": "<tspan fill=\"#3FD36B\">kubectl</tspan> apply <tspan fill=\"#3CCFE0\">--dry-run=server</tspan> <tspan fill=\"#3CCFE0\">-f</tspan> old-project/",
+ "$ python3 guests.py 90": "<tspan fill=\"#3FD36B\">python3</tspan> <tspan fill=\"#D392F0\">guests.py</tspan> 90",
+ "$ kubectl uncordon tabletop-worker3": "<tspan fill=\"#3FD36B\">kubectl</tspan> uncordon tabletop-worker3",
+ "    --ignore-daemonsets --timeout=120s": "    <tspan fill=\"#3CCFE0\">--ignore-daemonsets</tspan> <tspan fill=\"#3CCFE0\">--timeout=120s</tspan>",
+ "$ kubectl delete node tabletop-worker": "<tspan fill=\"#3FD36B\">kubectl</tspan> delete node tabletop-worker",
+ "$ kubectl get pods -A -o wide": "<tspan fill=\"#3FD36B\">kubectl</tspan> get pods <tspan fill=\"#3CCFE0\">-A</tspan> <tspan fill=\"#3CCFE0\">-o</tspan> wide"
+});

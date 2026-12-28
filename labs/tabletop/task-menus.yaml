@@ -1,0 +1,31 @@
+# The task of the lesson: an app of another team, with a rule from an old project. The rule has two faults.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: menus
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: menus
+  template:
+    metadata:
+      labels:
+        app: menus
+    spec:
+      containers:
+        - name: menus
+          image: tabletop-orders:1.0
+          readinessProbe:
+            httpGet: { path: /ready, port: 8000 }
+            periodSeconds: 1
+---
+apiVersion: policy/v1beta1
+kind: PodDisruptionBudget
+metadata:
+  name: menus
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: menus

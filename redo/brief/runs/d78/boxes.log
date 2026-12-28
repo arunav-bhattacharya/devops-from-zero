@@ -1,0 +1,446 @@
+Mon Dec 28 20:46:23 UTC 2026
+
+## box 1: Build the cluster and find the copies
+$ kind create cluster --config cluster.yaml --wait 90s
+Creating cluster "tabletop" ...
+ • Ensuring node image (kindest/node:v1.36.4) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.36.4) 🖼️
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦 📦 📦 📦   ...
+ ✓ Preparing nodes 📦 📦 📦 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Joining worker nodes 🚜  ...
+ ✓ Joining worker nodes 🚜
+ • Waiting ≤ 1m30s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 1m30s for control-plane = Ready ⏳
+ • Ready after 3s 💚
+Set kubectl context to "kind-tabletop"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-tabletop
+
+Have a nice day! 👋
+$ docker build -t tabletop-orders:1.0 .
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile:
+#1 transferring dockerfile: 116B 0.1s done
+#1 DONE 0.4s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B 0.0s done
+#3 DONE 0.1s
+
+#4 [1/3] FROM docker.io/library/python:3.13-slim
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 1.64kB 0.0s done
+#5 DONE 0.1s
+
+#6 [2/3] WORKDIR /app
+#6 CACHED
+
+#7 [3/3] COPY order.py ./
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers done
+#8 writing image sha256:8c0ede41d818f2254ec00d5dec95988aef539b17f8d1bfa14b5f622ee26d8a37 0.0s done
+#8 naming to docker.io/library/tabletop-orders:1.0
+#8 naming to docker.io/library/tabletop-orders:1.0 0.2s done
+#8 DONE 0.3s
+$ kind load docker-image tabletop-orders:1.0 --name tabletop
+Image: "tabletop-orders:1.0" with ID "sha256:8c0ede41d818f2254ec00d5dec95988aef539b17f8d1bfa14b5f622ee26d8a37" not yet present on node "tabletop-worker3", loading...
+Image: "tabletop-orders:1.0" with ID "sha256:8c0ede41d818f2254ec00d5dec95988aef539b17f8d1bfa14b5f622ee26d8a37" not yet present on node "tabletop-worker", loading...
+Image: "tabletop-orders:1.0" with ID "sha256:8c0ede41d818f2254ec00d5dec95988aef539b17f8d1bfa14b5f622ee26d8a37" not yet present on node "tabletop-worker2", loading...
+Image: "tabletop-orders:1.0" with ID "sha256:8c0ede41d818f2254ec00d5dec95988aef539b17f8d1bfa14b5f622ee26d8a37" not yet present on node "tabletop-control-plane", loading...
+$ kubectl cordon tabletop-worker3
+node/tabletop-worker3 cordoned
+$ kubectl apply -f orders.yaml
+deployment.apps/orders created
+service/orders created
+$ kubectl rollout status deployment/orders
+Waiting for deployment "orders" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "orders" rollout to finish: 1 of 2 updated replicas are available...
+deployment "orders" successfully rolled out
+$ kubectl get pods -o wide
+NAME                     READY   STATUS    RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+orders-75b5b4cd4-nblhn   1/1     Running   0          14s   10.244.2.2   tabletop-worker    <none>           <none>
+orders-75b5b4cd4-x52vw   1/1     Running   0          14s   10.244.4.2   tabletop-worker2   <none>           <none>
+
+## box 2: The last update
+$ kubectl cordon tabletop-worker2
+node/tabletop-worker2 cordoned
+$ kubectl get nodes
+NAME                     STATUS                     ROLES           AGE    VERSION
+tabletop-control-plane   Ready                      control-plane   119s   v1.37.0
+tabletop-worker          Ready                      <none>          93s    v1.36.4
+tabletop-worker2         Ready,SchedulingDisabled   <none>          93s    v1.36.4
+tabletop-worker3         Ready,SchedulingDisabled   <none>          96s    v1.37.0
+$ kubectl drain tabletop-worker2
+node/tabletop-worker2 already cordoned
+error: unable to drain node "tabletop-worker2" due to error: cannot delete DaemonSet-managed Pods (use --ignore-daemonsets to ignore): kube-system/kindnet-wrwnw, kube-system/kube-proxy-59qz7, continuing command...
+There are pending nodes to be drained:
+ tabletop-worker2
+cannot delete DaemonSet-managed Pods (use --ignore-daemonsets to ignore): kube-system/kindnet-wrwnw, kube-system/kube-proxy-59qz7
+$ kubectl drain tabletop-worker2 --ignore-daemonsets
+node/tabletop-worker2 already cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-wrwnw, kube-system/kube-proxy-59qz7
+evicting pod default/orders-75b5b4cd4-x52vw
+pod/orders-75b5b4cd4-x52vw evicted
+node/tabletop-worker2 drained
+$ kubectl uncordon tabletop-worker2
+node/tabletop-worker2 uncordoned
+$ kubectl get pods -o wide
+NAME                     READY   STATUS    RESTARTS   AGE   IP           NODE              NOMINATED NODE   READINESS GATES
+orders-75b5b4cd4-66z8n   0/1     Running   0          8s    10.244.2.3   tabletop-worker   <none>           <none>
+orders-75b5b4cd4-nblhn   1/1     Running   0          23s   10.244.2.2   tabletop-worker   <none>           <none>
+
+## box 3: Noon, and the first cure
+$ python3 guests.py 60 &
+$ sleep 5
+..$ kubectl drain tabletop-worker --ignore-daemonsets
+.node/tabletop-worker cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-ktcwj, kube-system/kube-proxy-jfzds
+evicting pod default/orders-75b5b4cd4-nblhn
+evicting pod default/orders-75b5b4cd4-66z8n
+.......Xpod/orders-75b5b4cd4-nblhn evicted
+pod/orders-75b5b4cd4-66z8n evicted
+node/tabletop-worker drained
+$ wait
+XXXXXXXXX........................................
+
+orders: 300   lost: 42   seconds with a lost order: 10
+$ kubectl uncordon tabletop-worker
+node/tabletop-worker uncordoned
+$ kubectl apply -f orders-spread.yaml
+deployment.apps/orders configured
+$ kubectl rollout status deployment/orders
+Waiting for deployment "orders" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "orders" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "orders" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "orders" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "orders" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "orders" rollout to finish: 1 old replicas are pending termination...
+deployment "orders" successfully rolled out
+$ kubectl get pods -o wide
+NAME                      READY   STATUS        RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+orders-6c9675c884-cwkfq   1/1     Running       0          25s   10.244.2.4   tabletop-worker    <none>           <none>
+orders-6c9675c884-hdkdb   1/1     Running       0          12s   10.244.4.5   tabletop-worker2   <none>           <none>
+orders-75b5b4cd4-n7z5b    1/1     Terminating   0          80s   10.244.4.3   tabletop-worker2   <none>           <none>
+
+## box 4: Noon with the budget
+$ kubectl apply -f rule-one.yaml
+poddisruptionbudget.policy/orders created
+$ kubectl get pdb
+NAME     MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+orders   1               N/A               1                     0s
+$ kubectl drain tabletop-worker --ignore-daemonsets
+node/tabletop-worker cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-ktcwj, kube-system/kube-proxy-jfzds
+evicting pod default/orders-6c9675c884-cwkfq
+pod/orders-6c9675c884-cwkfq evicted
+node/tabletop-worker drained
+$ kubectl uncordon tabletop-worker
+node/tabletop-worker uncordoned
+$ sleep 15
+$ python3 guests.py 60 &
+$ sleep 5
+..$ kubectl drain tabletop-worker2 --ignore-daemonsets
+node/tabletop-worker2 cordoned
+.Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-wrwnw, kube-system/kube-proxy-59qz7
+evicting pod default/orders-6c9675c884-hdkdb
+evicting pod default/orders-6c9675c884-6p95z
+error when evicting pods/"orders-6c9675c884-hdkdb" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+.....evicting pod default/orders-6c9675c884-hdkdb
+error when evicting pods/"orders-6c9675c884-hdkdb" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+..pod/orders-6c9675c884-6p95z evicted
+...evicting pod default/orders-6c9675c884-hdkdb
+error when evicting pods/"orders-6c9675c884-hdkdb" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+.....evicting pod default/orders-6c9675c884-hdkdb
+.......pod/orders-6c9675c884-hdkdb evicted
+node/tabletop-worker2 drained
+$ wait
+...................................
+
+orders: 300   lost: 0   seconds with a lost order: 0
+$ kubectl uncordon tabletop-worker2
+node/tabletop-worker2 uncordoned
+
+## box 5: Build the trap, and leave it
+$ kubectl apply -f rule-two.yaml
+poddisruptionbudget.policy/orders configured
+$ kubectl get pdb
+NAME     MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+orders   2               N/A               0                     84s
+$ kubectl drain tabletop-worker --ignore-daemonsets --timeout=20s
+node/tabletop-worker cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-ktcwj, kube-system/kube-proxy-jfzds
+evicting pod default/orders-6c9675c884-dzspr
+evicting pod default/orders-6c9675c884-447gj
+error when evicting pods/"orders-6c9675c884-dzspr" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"orders-6c9675c884-447gj" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/orders-6c9675c884-447gj
+evicting pod default/orders-6c9675c884-dzspr
+error when evicting pods/"orders-6c9675c884-dzspr" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"orders-6c9675c884-447gj" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/orders-6c9675c884-447gj
+evicting pod default/orders-6c9675c884-dzspr
+error when evicting pods/"orders-6c9675c884-447gj" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"orders-6c9675c884-dzspr" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/orders-6c9675c884-dzspr
+evicting pod default/orders-6c9675c884-447gj
+error when evicting pods/"orders-6c9675c884-447gj" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"orders-6c9675c884-dzspr" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/orders-6c9675c884-dzspr
+evicting pod default/orders-6c9675c884-447gj
+There are pending pods in node "tabletop-worker" when an error occurred: [error when evicting pods/"orders-6c9675c884-dzspr" -n "default": global timeout reached: 20s, error when evicting pods/"orders-6c9675c884-447gj" -n "default": global timeout reached: 20s]
+pod/orders-6c9675c884-447gj
+pod/orders-6c9675c884-dzspr
+error: unable to drain node "tabletop-worker" due to error: [error when evicting pods/"orders-6c9675c884-dzspr" -n "default": global timeout reached: 20s, error when evicting pods/"orders-6c9675c884-447gj" -n "default": global timeout reached: 20s], continuing command...
+There are pending nodes to be drained:
+ tabletop-worker
+error when evicting pods/"orders-6c9675c884-dzspr" -n "default": global timeout reached: 20s
+error when evicting pods/"orders-6c9675c884-447gj" -n "default": global timeout reached: 20s
+$ kubectl uncordon tabletop-worker
+node/tabletop-worker uncordoned
+$ kubectl apply -f rule-one.yaml
+poddisruptionbudget.policy/orders configured
+$ kubectl rollout restart deployment/orders
+deployment.apps/orders restarted
+$ kubectl rollout status deployment/orders
+Waiting for deployment "orders" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "orders" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "orders" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "orders" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "orders" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "orders" rollout to finish: 1 old replicas are pending termination...
+deployment "orders" successfully rolled out
+$ kubectl get pods -o wide
+NAME                      READY   STATUS        RESTARTS   AGE    IP           NODE               NOMINATED NODE   READINESS GATES
+orders-6c9675c884-447gj   1/1     Terminating   0          104s   10.244.2.5   tabletop-worker    <none>           <none>
+orders-d759cf88f-f24gr    1/1     Running       0          13s    10.244.2.7   tabletop-worker    <none>           <none>
+orders-d759cf88f-mkkpf    1/1     Running       0          26s    10.244.4.7   tabletop-worker2   <none>           <none>
+
+## box 6: Compare the versions
+$ kubectl get nodes
+NAME                     STATUS                     ROLES           AGE     VERSION
+tabletop-control-plane   Ready                      control-plane   5m50s   v1.37.0
+tabletop-worker          Ready                      <none>          5m24s   v1.36.4
+tabletop-worker2         Ready                      <none>          5m24s   v1.36.4
+tabletop-worker3         Ready,SchedulingDisabled   <none>          5m27s   v1.37.0
+$ kubectl version
+Client Version: v1.34.1
+Kustomize Version: v5.7.1
+Server Version: v1.37.0
+Warning: version difference between client (1.34) and server (1.37) exceeds the supported minor version skew of +/-1
+
+## box 7: Find the old form
+$ kubectl api-versions | grep policy
+policy/v1
+$ kubectl apply --dry-run=server -f old-project/
+deployment.apps/receipts created (server dry run)
+error: resource mapping not found for name: "receipts" namespace: "" from "old-project/receipts-rule.yaml": no matches for kind "PodDisruptionBudget" in version "policy/v1beta1"
+ensure CRDs are installed first
+$ sed 's/v1beta1/v1/' old-project/receipts-rule.yaml > receipts-rule-new.yaml
+$ kubectl apply --dry-run=server -f receipts-rule-new.yaml
+poddisruptionbudget.policy/receipts created (server dry run)
+
+## box 8: Replace the old machine
+$ python3 guests.py 90 &
+$ sleep 5
+..$ kubectl uncordon tabletop-worker3
+.......node/tabletop-worker3 uncordoned
+$ kubectl drain tabletop-worker --ignore-daemonsets --timeout=120s
+.node/tabletop-worker cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-ktcwj, kube-system/kube-proxy-jfzds
+evicting pod default/orders-d759cf88f-f24gr
+.......pod/orders-d759cf88f-f24gr evicted
+node/tabletop-worker drained
+$ kubectl rollout status deployment/orders
+Waiting for deployment "orders" rollout to finish: 1 of 2 updated replicas are available...
+......deployment "orders" successfully rolled out
+$ kubectl delete node tabletop-worker
+node "tabletop-worker" deleted
+$ docker stop tabletop-worker
+.tabletop-worker
+$ wait
+....................................
+..............................
+orders: 450   lost: 0   seconds with a lost order: 0
+$ kubectl get nodes
+NAME                     STATUS   ROLES           AGE     VERSION
+tabletop-control-plane   Ready    control-plane   7m29s   v1.37.0
+tabletop-worker2         Ready    <none>          7m3s    v1.36.4
+tabletop-worker3         Ready    <none>          7m6s    v1.37.0
+$ kubectl get pods -o wide
+NAME                     READY   STATUS    RESTARTS   AGE    IP           NODE               NOMINATED NODE   READINESS GATES
+orders-d759cf88f-d5mbx   1/1     Running   0          78s    10.244.1.2   tabletop-worker3   <none>           <none>
+orders-d759cf88f-mkkpf   1/1     Running   0          2m8s   10.244.4.7   tabletop-worker2   <none>           <none>
+
+## the worked example
+$ kubectl create deployment bills --image=tabletop-orders:1.0
+deployment.apps/bills created
+$ kubectl create pdb bills --selector=app=bills --min-available=1
+poddisruptionbudget.policy/bills created
+$ kubectl rollout status deployment/bills
+Waiting for deployment "bills" rollout to finish: 0 of 1 updated replicas are available...
+deployment "bills" successfully rolled out
+$ kubectl uncordon tabletop-worker3 tabletop-worker2
+node/tabletop-worker3 already uncordoned
+node/tabletop-worker2 already uncordoned
+$ kubectl drain $(kubectl get pods -l app=bills -o jsonpath='{.items[0].spec.nodeName}') --ignore-daemonsets --timeout=20s
+node/tabletop-worker3 cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-gphwp, kube-system/kube-proxy-qlmq7
+evicting pod default/bills-864c58497f-8v776
+evicting pod default/orders-d759cf88f-d5mbx
+error when evicting pods/"bills-864c58497f-8v776" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/bills-864c58497f-8v776
+error when evicting pods/"bills-864c58497f-8v776" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+pod/orders-d759cf88f-d5mbx evicted
+evicting pod default/bills-864c58497f-8v776
+error when evicting pods/"bills-864c58497f-8v776" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/bills-864c58497f-8v776
+error when evicting pods/"bills-864c58497f-8v776" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/bills-864c58497f-8v776
+There are pending pods in node "tabletop-worker3" when an error occurred: error when evicting pods/"bills-864c58497f-8v776" -n "default": global timeout reached: 20s
+pod/bills-864c58497f-8v776
+error: unable to drain node "tabletop-worker3" due to error: error when evicting pods/"bills-864c58497f-8v776" -n "default": global timeout reached: 20s, continuing command...
+There are pending nodes to be drained:
+ tabletop-worker3
+error when evicting pods/"bills-864c58497f-8v776" -n "default": global timeout reached: 20s
+$ kubectl get pdb
+NAME     MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+bills    1               N/A               0                     22s
+orders   1               N/A               1                     4m16s
+$ kubectl get deployment bills
+NAME    READY   UP-TO-DATE   AVAILABLE   AGE
+bills   1/1     1            1           22s
+$ kubectl scale deployment bills --replicas=2
+deployment.apps/bills scaled
+$ kubectl rollout status deployment/bills
+Waiting for deployment "bills" rollout to finish: 1 of 2 updated replicas are available...
+deployment "bills" successfully rolled out
+$ kubectl get pdb bills
+NAME    MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+bills   1               N/A               1                     23s
+$ kubectl uncordon tabletop-worker3 tabletop-worker2
+node/tabletop-worker3 uncordoned
+node/tabletop-worker2 already uncordoned
+$ kubectl drain $(kubectl get pods -l app=bills -o jsonpath='{.items[0].spec.nodeName}') --ignore-daemonsets --timeout=60s
+node/tabletop-worker3 cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-gphwp, kube-system/kube-proxy-qlmq7
+evicting pod default/bills-864c58497f-8v776
+pod/bills-864c58497f-8v776 evicted
+node/tabletop-worker3 drained
+$ kubectl uncordon tabletop-worker3 tabletop-worker2
+node/tabletop-worker3 uncordoned
+node/tabletop-worker2 already uncordoned
+$ kubectl delete deployment,pdb bills
+deployment.apps "bills" deleted from default namespace
+poddisruptionbudget.policy "bills" deleted from default namespace
+$ kubectl rollout restart deployment/orders
+deployment.apps/orders restarted
+$ kubectl rollout status deployment/orders
+Waiting for deployment "orders" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "orders" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "orders" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "orders" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "orders" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "orders" rollout to finish: 1 old replicas are pending termination...
+deployment "orders" successfully rolled out
+$ kubectl get nodes
+NAME                     STATUS   ROLES           AGE     VERSION
+tabletop-control-plane   Ready    control-plane   8m22s   v1.37.0
+tabletop-worker2         Ready    <none>          7m56s   v1.36.4
+tabletop-worker3         Ready    <none>          7m59s   v1.37.0
+
+## the task
+$ kubectl apply -f task-menus.yaml
+deployment.apps/menus created
+error: resource mapping not found for name: "menus" namespace: "" from "task-menus.yaml": no matches for kind "PodDisruptionBudget" in version "policy/v1beta1"
+ensure CRDs are installed first
+$ sed -i.x 's/v1beta1/v1/' task-menus.yaml
+$ kubectl apply -f task-menus.yaml
+deployment.apps/menus unchanged
+poddisruptionbudget.policy/menus created
+$ kubectl rollout status deployment/menus
+Waiting for deployment "menus" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "menus" rollout to finish: 1 of 2 updated replicas are available...
+deployment "menus" successfully rolled out
+$ kubectl get pods -o wide
+NAME                     READY   STATUS    RESTARTS   AGE   IP            NODE               NOMINATED NODE   READINESS GATES
+menus-5897d5f97b-4kq59   1/1     Running   0          11s   10.244.1.5    tabletop-worker3   <none>           <none>
+menus-5897d5f97b-trmjz   1/1     Running   0          11s   10.244.4.12   tabletop-worker2   <none>           <none>
+orders-7cc8cdc99-9rh2j   1/1     Running   0          23s   10.244.4.11   tabletop-worker2   <none>           <none>
+orders-7cc8cdc99-tc4dp   1/1     Running   0          34s   10.244.1.4    tabletop-worker3   <none>           <none>
+$ kubectl drain tabletop-worker2 --ignore-daemonsets --timeout=30s
+node/tabletop-worker2 cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-wrwnw, kube-system/kube-proxy-59qz7
+evicting pod default/orders-7cc8cdc99-9rh2j
+evicting pod default/menus-5897d5f97b-trmjz
+error when evicting pods/"menus-5897d5f97b-trmjz" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/menus-5897d5f97b-trmjz
+error when evicting pods/"menus-5897d5f97b-trmjz" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+pod/orders-7cc8cdc99-9rh2j evicted
+evicting pod default/menus-5897d5f97b-trmjz
+error when evicting pods/"menus-5897d5f97b-trmjz" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/menus-5897d5f97b-trmjz
+error when evicting pods/"menus-5897d5f97b-trmjz" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/menus-5897d5f97b-trmjz
+error when evicting pods/"menus-5897d5f97b-trmjz" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/menus-5897d5f97b-trmjz
+error when evicting pods/"menus-5897d5f97b-trmjz" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/menus-5897d5f97b-trmjz
+There are pending pods in node "tabletop-worker2" when an error occurred: error when evicting pods/"menus-5897d5f97b-trmjz" -n "default": global timeout reached: 30s
+pod/menus-5897d5f97b-trmjz
+error: unable to drain node "tabletop-worker2" due to error: error when evicting pods/"menus-5897d5f97b-trmjz" -n "default": global timeout reached: 30s, continuing command...
+There are pending nodes to be drained:
+ tabletop-worker2
+error when evicting pods/"menus-5897d5f97b-trmjz" -n "default": global timeout reached: 30s
+$ kubectl get pdb
+NAME     MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+menus    2               N/A               0                     42s
+orders   1               N/A               1                     5m29s
+$ sed -i.x 's/minAvailable: 2/minAvailable: 1/' task-menus.yaml
+$ kubectl apply -f task-menus.yaml
+deployment.apps/menus unchanged
+poddisruptionbudget.policy/menus configured
+$ sleep 3
+$ kubectl drain tabletop-worker2 --ignore-daemonsets --timeout=60s
+node/tabletop-worker2 already cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-wrwnw, kube-system/kube-proxy-59qz7
+evicting pod default/menus-5897d5f97b-trmjz
+pod/menus-5897d5f97b-trmjz evicted
+node/tabletop-worker2 drained
+$ kubectl get pods -o wide
+NAME                     READY   STATUS    RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+menus-5897d5f97b-4kq59   1/1     Running   0          54s   10.244.1.5   tabletop-worker3   <none>           <none>
+menus-5897d5f97b-5k4qc   0/1     Running   0          6s    10.244.1.7   tabletop-worker3   <none>           <none>
+orders-7cc8cdc99-qb7ht   1/1     Running   0          42s   10.244.1.6   tabletop-worker3   <none>           <none>
+orders-7cc8cdc99-tc4dp   1/1     Running   0          77s   10.244.1.4   tabletop-worker3   <none>           <none>
+$ kubectl uncordon tabletop-worker2
+node/tabletop-worker2 uncordoned
+$ kubectl get pdb
+NAME     MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+menus    1               N/A               0                     54s
+orders   1               N/A               1                     5m41s
+
+## the drill
+$ kubectl apply --dry-run=server -f drill.yaml
+poddisruptionbudget.policy/payments created (server dry run)
+end
+Mon Dec 28 20:56:32 UTC 2026
