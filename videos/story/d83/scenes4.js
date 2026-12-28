@@ -1,0 +1,31 @@
+/* Steps 10 and 11: what an account is, and the same name in two accounts */
+(function () {
+  var k = KIT, S = k.S, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, I = k.ident, d = k.d83, OK = d.OK, BAD = d.BAD, E = 'cubic-bezier(.45,0,.2,1)';
+
+  S[10] = function () {
+    var s = '', W = 540, Y = 150, H = 490, X = 96, X2 = 688, W2 = 496, users = function (x, y, w, o) { return d.box(x, y, w, 250, o, text(x + 20, y + 36, 'Users and roles', { s: 'font-size:23px;font-weight:700' }) + [['person', 'leo'], ['role', 'shop'], ['person', 'anna']].map(function (q, i) { return k.known(q[0], x + 44, y + 78 + i * 58, 42) + text(x + 78, y + 87 + i * 58, q[1], { s: 'font-size:23px' }); }).join('')); };
+    s += d.big(640, 360, 'What is the wall?', { on: 0, off: '1@shop', now: [] }, 44);
+    s += d.room(X, Y, W, H, 'old', { on: 1, now: ['4@account', '5@cloud'], wait: '@shop' }, { name: '', num: 0, wall: 14 }) + part(k.known('teashop', 366, 390, 120) + text(366, 490, 'The shop signed up at AWS', { a: 'middle', s: 'font-size:27px;font-weight:650' }), KP({ on: 1, off: 2, now: [], wait: '@shop' }));
+    s += d.box(X + 30, Y + 30, 300, 56, { on: 2, now: ['2@number'], wait: '@number' }, '<text class="mono" x="' + (X + 180) + '" y="' + (Y + 67) + '" text-anchor="middle" style="font-size:29px;font-weight:700">123456789012</text>') + d.bill(X + 400, Y + 32, 'old', { on: 2, now: ['2@bill'], wait: '@bill' });
+    s += users(X + 30, Y + 206, 224, { on: 3, now: ['3@list'], wait: '@list' });
+    s += d.box(X + 270, Y + 206, 240, 250, { on: 3, now: ['3@place'], wait: '@place' }, text(X + 290, Y + 242, 'Its things', { s: 'font-size:23px;font-weight:700' })) + [['database', 'a table', '@tables'], ['volume', 'a bucket', '@buckets'], ['node', 'a server', '@servers']].map(function (q, i) { return part(k.known(q[0], X + 314, Y + 284 + i * 58, 42) + text(X + 348, Y + 293 + i * 58, q[1], { s: 'font-size:23px' }), KP({ on: 3, now: [], wait: q[2] })); }).join('');
+    s += part('<g class="own">' + I.R(X + W / 2 - 100, 98, 200, 58, 12, '#1F5FC4') + '</g><text class="onb" x="' + (X + W / 2) + '" y="137" text-anchor="middle" style="font-size:32px;font-weight:700;fill:#fff">Account</text>', KP({ on: 4, now: [], wait: '@account' }));
+    s += d.card(X2, 180, W2, 'browser', 'An account on a website', 'one person', { on: 5, off: 6, now: ['5@website'], wait: '@website' }, 0, { h: 130 }) + d.card(X2, 340, W2, 'cloud', 'An account in the cloud', 'a full room with many people', { on: 5, off: 6, now: ['5@cloud'], wait: '@cloud' }, 'look', { h: 130 }) + t.tag('Two meanings', X2 + W2 / 2, 140, { on: 4, off: 6, now: [], wait: '@meanings' });
+    s += [['document', 'One number', 2, '@number'], ['cost', 'One bill', 2, '@bill'], ['person', 'One list of users and roles', 3, '@list'], ['package', 'One place for its things', 3, '@place']].map(function (q, i) { return d.card(X2, 178 + i * 116, W2, q[0], q[1], '', { on: q[2], off: '4@word', now: [], wait: q[3] }); }).join('');
+    s += part('<g id="w10"><g class="own">' + I.R(126, 298, 170, 52, 12, '#fff', '#5F6F8C', 2.6) + '</g>' + k.known('person', 158, 324, 36) + text(186, 332, 'a right', { s: 'font-size:23px;font-weight:650' }) + '</g>', KP({ on: 6, now: [], wait: '@right' }));
+    s += d.room(X2, Y, W2, H, 'test', { on: 7, now: ['7@second'], wait: '@second' }, { name: '', num: 0, wall: 14 }) + d.box(X2 + 30, Y + 30, 286, 56, { on: 7, now: [], wait: '@room' }, '<text class="mono" x="' + (X2 + 173) + '" y="' + (Y + 67) + '" text-anchor="middle" style="font-size:29px;font-weight:700">444455556666</text>') + d.bill(X2 + 366, Y + 32, 'test', { on: 7, now: [], wait: '@room' }) + d.box(X2 + 30, Y + 206, 200, 250, { on: 7, now: [], wait: '@room' }, text(X2 + 50, Y + 242, 'Its users', { s: 'font-size:23px;font-weight:700' })) + d.box(X2 + 250, Y + 206, 212, 250, { on: 7, now: [], wait: '@room' }, text(X2 + 270, Y + 242, 'Its things', { s: 'font-size:23px;font-weight:700' }));
+    return { s: s, dy: 0, go: d.each(7, function (n, mv) { var A = [0, 0], B = [322, 0]; if (n === 6 && mv) { var a = L(6, '@right', 0); k.fly('w10', mv, [[0, A, 0], [a, A, 0], [a + 180, A, 1, E], [a + 1100, B, 1]]); } else k.fly('w10', false, [[0, B, n >= 6 ? 1 : 0]]); }) };
+  };
+
+  S[11] = function () {
+    d.prof(); var s = '', X = 336, W = 848, Y = 104, H = 410, q = d.four(X, Y, W, H, [{ on: 1, wait: '@production' }, { on: 1, wait: '@test' }], { now: { '01': ['2@production'], '11': ['4@account', '7@own'], '00': ['7@region'], '10': ['7@own'] } }), F = q.f, a = F(0, 1), b = F(1, 1);
+    s += q.s + [0, 1].map(function (r) { var c = F(0, r), m = c[1] + c[3] / 2; return part(k.known('globe', 128, m, 56) + text(166, m - 4, ['Ireland', 'Frankfurt'][r], { s: 'font-size:26px;font-weight:700' }) + '<text class="mono" x="166" y="' + (m + 28) + '" style="font-size:20px">' + ['eu-west-1', 'eu-central-1'][r] + '</text>', KP({ on: 1, now: ['6@region'], wait: '@accounts' })); }).join('');
+    s += d.tbl(a[0] + 70, a[1] + 46, 270, 500, 'ok', { on: 2, now: ['2@table', '5@live'], wait: '@table' }) + d.tbl(b[0] + 70, b[1] + 46, 270, 1, 'new', { on: 5, now: ['5@one'], wait: '@makes' });
+    s += t.txt(b[0] + b[2] / 2, b[1] + 104, 'empty', { on: 1, off: '4@no', now: [], wait: '@test' }, { a: 'middle', c: 'k' });
+    s += d.big(b[0] + b[2] / 2, b[1] + 104, 'no table “customers”', { on: 4, off: '5@makes', now: [], wait: '@no' }, 25);
+    s += d.box(b[0] + 20, 560, 372, 76, { on: 3, now: ['3@terminal'], wait: '@works' }, k.known('shell', b[0] + 62, 598, 50) + '<text class="mono" x="' + (b[0] + 102) + '" y="607" style="font-size:27px;font-weight:700">eu-central-1</text>') + t.ar('M' + (b[0] + 206) + ',554 V532', [b[0] + 206, 520], { on: 3, now: [], wait: '@word' }, 0, { a: -90, w: 4 });
+    s += t.who('Leo', 384, 606, .9, { on: 3, now: [], wait: '@leo' }, {}, 0) + part(text(440, 592, 'Leo works in the test account', { s: 'font-size:23px;font-weight:600' }), KP({ on: 3, off: 6, now: [], wait: '@works' }));
+    s += part(text(440, 576, 'Region: a place', { s: 'font-size:25px;font-weight:650' }), KP({ on: 6, wait: '@place' })) + part(text(440, 616, 'Account: whose things', { s: 'font-size:25px;font-weight:650' }), KP({ on: 6, wait: '@whose' }));
+    return { s: s, dy: 0 };
+  };
+})();

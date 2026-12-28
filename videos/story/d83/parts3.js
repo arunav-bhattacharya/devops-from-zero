@@ -1,0 +1,17 @@
+/* The ship of the opening and of the last step: a ship from the side, cut open, with the rooms test and production. The same drawing for the panel (Hanken Grotesk texts come from the panel) and for a step.
+   d.ship(id, x, y, w, h) gives { base, hole, low, high, wall, wet, dry, a: [x, y, w, h] of the room test, b: of the room production } as svg */
+(function () {
+  var k = KIT, d = k.d83, INK = '#24345A';
+  d.ship = function (id, x, y, w, h) {
+    var y0 = y + h * .33, y1 = y + h * .93, L = function (q) { return x + w * q; }, f = function (v) { return Math.round(v * 10) / 10; }, sea = y + h * .62, R = function (a, b, c, e, r, fill, st, sw) { return '<rect x="' + f(a) + '" y="' + f(b) + '" width="' + f(c) + '" height="' + f(e) + '" rx="' + r + '" fill="' + fill + '"' + (st ? ' stroke="' + st + '" stroke-width="' + (sw || 1.6) + '"' : '') + '/>'; };
+    var hull = function (m) { return 'M' + f(L(0) + m) + ',' + f(y0 + m) + ' H' + f(L(1) - m) + ' L' + f(L(.93) - m) + ',' + f(y1 - 24) + ' Q' + f(L(.92) - m) + ',' + f(y1 - m) + ' ' + f(L(.86) - m) + ',' + f(y1 - m) + ' H' + f(L(.15) + m) + ' Q' + f(L(.09) + m) + ',' + f(y1 - m) + ' ' + f(L(.07) + m) + ',' + f(y1 - 24) + ' Z'; };
+    var wave = function (yy) { var s = 'M' + f(x - 14) + ',' + f(yy), n = Math.round((w + 28) / 26), g = (w + 28) / n, i; for (i = 0; i < n; i++) s += ' q' + f(g / 4) + ',' + (i % 2 ? 6 : -6) + ' ' + f(g / 2) + ',0 t' + f(g / 2) + ',0'; return s; }, m = L(.48), clip = '<clipPath id="' + id + 'k"><path d="' + hull(9) + '"/></clipPath>', water = function (top, c, x0, x1) { return '<g clip-path="url(#' + id + 'k)">' + R(x0, top, x1 - x0, y1 - top, 0, c) + '<path d="M' + f(x0) + ',' + f(top) + ' H' + f(x1) + '" stroke="' + (c === '#BFD0EE' ? '#2E5FB4' : '#B24A31') + '" stroke-width="3"/></g>'; };
+    var i, port = '', top = y0 - h * .15;
+    for (i = 0; i < 4; i++) port += '<circle cx="' + f(L(.5) + i * w * .095) + '" cy="' + f(top + h * .075) + '" r="' + f(w * .024) + '" fill="#fff" stroke="' + INK + '" stroke-width="1.5"/>';
+    var base = clip + R(x - 14, sea, w + 28, y + h - sea, 10, '#E4EDF9') + '<path d="' + wave(sea) + '" fill="none" stroke="#8FB0DE" stroke-width="2.200" stroke-linecap="round"/>' + '<path d="M' + f(L(.2)) + ',' + f(y0) + ' V' + f(y + 6) + ' M' + f(L(.2)) + ',' + f(y + h * .1) + ' L' + f(L(.42)) + ',' + f(top) + '" stroke="' + INK + '" stroke-width="2.400" fill="none" stroke-linecap="round"/>'
+      + R(L(.58), y + 4, w * .13, top - y - 2, 3, '#BFD0EE', INK) + R(L(.58), y + h * .045, w * .13, h * .03, 0, '#2E5FB4') + R(L(.42), top, w * .46, h * .15 + 2, 5, '#F4F7FC', INK) + port + '<path d="' + hull(0) + '" fill="#8DA6D0" stroke="' + INK + '" stroke-width="1.800" stroke-linejoin="round"/><path d="' + hull(9) + '" fill="#fff" stroke="' + INK + '" stroke-width="1.300" stroke-linejoin="round"/>';
+    var hx = L(.075) + 2, hy = y1 - h * .14, hole = '<path d="M' + f(hx - 9) + ',' + f(hy - 15) + ' l9,-4 l8,7 l-4,8 l6,8 l-8,9 l-10,-4 l2,-9 z" fill="#fff" stroke="#B24A31" stroke-width="2.600" stroke-linejoin="round"/>';
+    return { base: base, hole: hole, low: water(y1 - h * .12, '#EDB9AB', x, L(1)), high: water(y0 + h * .27, '#EDB9AB', x, L(1)), wet: water(y0 + h * .27, '#BFD0EE', x, m), dry: '<g clip-path="url(#' + id + 'k)">' + R(m, y0, L(1) - m, y1 - y0, 0, '#DDF0E4') + '</g>',
+      wall: R(m - 6, y0 + 4, 12, y1 - y0 - 8, 2, '#2F7D55', INK, 1.2), rule: R(m, y0 - 7, L(1) - m, 13, 3, '#2F7D55', INK, 1.2), a: [L(.055), y0 + 14, m - 4 - L(.055), h * .5], b: [m, y0 + 14, L(.96) - m, h * .5], m: m, y0: y0 };
+  };
+})();
