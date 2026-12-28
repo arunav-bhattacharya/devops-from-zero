@@ -11,8 +11,17 @@
 cd "$(dirname "$0")/../.." || exit 2; L=$PWD; id=${1:-}; what=${2:-}; shift 2 2>/dev/null || { sed -n '2,10p' "$0"; exit 2; }
 [[ $id =~ ^d[0-9][0-9]$ ]] || { echo "the first word is a lesson, for example d19"; exit 2; }
 # both Macs share the checks: four at a time there (the other project also uses that Mac), four here. Labs run there, five at a time (its 10 processors are full with that); a lab with no cluster can also get one of two places here
+# If the second Mac does not answer, all runs here in a smaller number, and after ten minutes somebody looks if it is back
+OFF=/tmp/dfz-m2-off; away() { [ -f $OFF ] && [ $(( $(date +%s) - $(stat -f %m $OFF) )) -lt 600 ]; }
+if [ -z "${DFZ_PLACE:-}" ] && ! away; then
+  for n in 1 2 3; do ssh -o BatchMode=yes -o ConnectTimeout=6 -o ControlMaster=auto -o "ControlPath=/tmp/dfz-m2-look-%C" -o ControlPersist=120 mac2 true 2>/dev/null && { rm -f $OFF; n=ok; break; }; sleep 2; done; [ $n = ok ] || touch $OFF
+fi
+if [ -z "${DFZ_PLACE:-}" ] && away; then
+  P=here:4; [[ $what = lab || $what = run ]] && P=labhere:2; echo "[the second Mac is away, so this runs here ($P)]" >&2
+  exec python3 redo/tools/turn.py $P 0 -- "$L/redo/tools/m2.sh" "$id" "$what" "$@"
+fi
 [ -z "${DFZ_PLACE:-}" ] && { P=m2:${M2_PLACES:-4},here:2; [[ $what = lab || $what = run ]] && { P=lab:5; grep -qsE "\bkind (create|load|delete|get|export|build)\b|istioctl|linkerd|kubectl" "${1:-/dev/null}" redo/brief/runs/$id/*.{sh,py,cmds} || [[ "$*" = *kind* ]] || P=lab:5,labhere:2; }; exec python3 redo/tools/turn.py $P 0 -- "$L/redo/tools/m2.sh" "$id" "$what" "$@"; }
-back_runs=
+back_runs=; ARGS=("$@")
 # the diagram: some hundred lines say that a word on an object is small on a phone. The approved diagram has them too, and they hide the real faults
 tidy() { if [ "$what" = stage ]; then awk '/SMALL/ {n++; next} {print} END {if (n) print n " small words on objects (normal)"}'; else cat; fi; }
 case $what in
@@ -30,7 +39,7 @@ SSH=(ssh -o BatchMode=yes -o ConnectTimeout=8 -o ControlMaster=auto -o "ControlP
 here() { [[ $what = lab || $what = run ]] && { echo "[$1: the lab did not end, and it does not start on this Mac. Look at the second Mac for a rest of it (docker ps), then start it again]" >&2; exit 3; }; echo "[$1, so this runs here]" >&2; export NODE_PATH=~/.cache/explainer-video/node_modules; "${C[@]//@T/$T}"; exit $?; }
 [[ $DFZ_PLACE = here || $DFZ_PLACE = labhere ]] && { export TMPDIR="$T" DOCKER_CONFIG="${DOCKER_CONFIG:-$HOME/.docker}" DOCKER_HOST="${DOCKER_HOST:-$(docker context inspect --format "{{.Endpoints.docker.Host}}" 2>/dev/null)}"; export NODE_PATH=~/.cache/explainer-video/node_modules; "${C[@]//@T/$T}" 2>&1 | tidy; exit ${PIPESTATUS[0]}; }
 # many helpers at one moment: ssh refuses some of them, so try again
-for n in 1 2 3 4 5 no; do [ $n = no ] && here "the second Mac does not answer"; "${SSH[@]}" $H "mkdir -p $D/build/engine $D/build/story/$id $D/redo/{site,tools,content/lessons,content/stage,brief/gen,brief/runs} $D/videos/story/$id $D/docs/stories/notes $D/labs dfz-mirror/tmp/$N && ln -sfn ../labs $D/redo/labs" 2>/dev/null && break; sleep $((RANDOM % 3 + 1)); done
+for n in 1 2 3 4 5 no; do [ $n = no ] && { touch $OFF; DFZ_PLACE= exec "$L/redo/tools/m2.sh" "$id" "$what" "${ARGS[@]}"; }; "${SSH[@]}" $H "mkdir -p $D/build/engine $D/build/story/$id $D/redo/{site,tools,content/lessons,content/stage,brief/gen,brief/runs} $D/videos/story/$id $D/docs/stories/notes $D/labs dfz-mirror/tmp/$N && ln -sfn ../labs $D/redo/labs" 2>/dev/null && break; sleep $((RANDOM % 3 + 1)); done
 up() { rsync -az --exclude __pycache__ --exclude .DS_Store --exclude node_modules --exclude .terraform -e "${SSH[*]}" "$@"; local c=$?; [ $c = 24 ] && return 0; return $c; }      # 24: a file went away while it was copied, because a helper works there
 one() { if [ -d "$1" ]; then up --delete "$1/" "$H:$D/$1/"; elif [ -e "$1" ]; then up "$1" "$H:$D/$1"; fi; }
 shared() { for p in build/engine redo/site redo/tools labs; do one $p || return 1; done; up videos/story/*.js videos/story/cv.json "$H:$D/videos/story/" && up redo/content/*.json "$H:$D/redo/content/" && up redo/brief/gen/people.py "$H:$D/redo/brief/gen/"; }
