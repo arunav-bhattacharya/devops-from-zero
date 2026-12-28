@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 73, scenes 70, check 62.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 74, scenes 72, check 65.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -65,8 +65,8 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d46 Find the fault in Kubernetes | in work |  |  |  |
 | d78 Update a cluster that is in use | in work |  |  |  |
 | **GitOps with Argo CD** | | | | |
-| d47 GitOps with Argo CD | in work |  |  |  |
-| d48 From test to production with GitOps |  |  |  |  |
+| d47 GitOps with Argo CD | ready | in work |  |  |
+| d48 From test to production with GitOps | in work |  |  |  |
 | **Monitoring with Prometheus** | | | | |
 | d49 SLOs, error budgets and alarms | ready | ready | ready |  |
 | d50 How Prometheus collects numbers | ready | ready | ready |  |
@@ -94,14 +94,14 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d73 The first 30 minutes of an incident | in work |  |  |  |
 | **The cloud in daily work** | | | | |
 | d81 Rights in the cloud | ready | ready | ready |  |
-| d79 A database that the cloud runs | ready | in work |  |  |
+| d79 A database that the cloud runs | ready | ready |  |  |
 | d80 Functions and queues | ready | ready | ready |  |
 | d82 Machines that come and go |  |  |  |  |
-| d83 Many accounts, one set of rules | ready | ready | in work |  |
+| d83 Many accounts, one set of rules | ready | ready | ready |  |
 | **DevSecOps** | | | | |
 | d84 Find the hole before the release | ready | ready | ready |  |
 | d63 The software supply chain | ready | ready | ready |  |
-| d64 Secrets, access and policies | ready | ready | in work |  |
+| d64 Secrets, access and policies | ready | ready | ready |  |
 | **AI in DevOps** | | | | |
 | d65 Check what an AI assistant writes | ready | ready | ready | 1 to run later (notes) |
 | d66 AI agents with tools | ready | ready | ready | 1 to run later (notes) |
@@ -109,7 +109,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | **AIOps** | | | | |
 | d69 300 alarms, one incident | ready | ready | ready |  |
 | d71 Unusual or normal? | ready | ready | ready |  |
-| d70 An AI assistant for the night alarm | ready | in work |  |  |
+| d70 An AI assistant for the night alarm | ready | ready | in work |  |
 | **Platform engineering** | | | | |
-| d67 Golden paths and the cost of each team | ready | ready | in work | 3 to run later (notes) |
+| d67 Golden paths and the cost of each team | ready | ready | ready | 3 to run later (notes) |
 | d68 Your own final project |  |  |  |  |

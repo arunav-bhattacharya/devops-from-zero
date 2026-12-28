@@ -1,12 +1,12 @@
 # What the viewer knows: the concepts in the order of the scripts
 
-Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1253 rows.
+Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1315 rows.
 
 **How to use it:** find your lesson in `redo/content/course.json`. All rows of the lessons before it are known. Give such a concept one sentence of reminder at its first use. A concept that is not here before your lesson needs a step of its own.
 
 “First look” means: the film gives one sentence, and a later lesson builds the concept up. Do not let your lesson stand on a first look.
 
-Lessons with no script yet: d46, d78, d48, d73, d82, d68. When one of them is written, its concepts come into this list. The course order counts, not the day of writing: d56, d62 and d67 use Helm, and d45 must build it up.
+Lessons with no script yet: d82, d68. When one of them is written, its concepts come into this list. The course order counts, not the day of writing: d56, d62 and d67 use Helm, and d45 must build it up.
 
 ## Words that had no ground
 
@@ -714,6 +714,44 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Schema of the values | d45, page only | The list with names and values that fills the holes of a chart. |
 | required, if, .Release.Name | d45, page only | page only |
 | --wait, --rollback-on-failure | d45, page only | page only |
+| Traces that a restart takes away | d46, 3 | built up from the ground |
+| Fixed order of questions | d46, 4 | built up from the ground |
+| Way of a Pod, six stations | d46, 6 | the parts are in d38 to d41; the way is new |
+| Station as a part of a status word | d46, 12 | built up from the ground |
+| ImagePullBackOff, ErrImagePull | d46, 13 | built up from the ground |
+| `kubectl get configmaps` | d46, 16 | built up from the ground |
+| Last state | d46, 19 | as a word (d43 shows it |
+| Highest use of a container | d46, 20 | d43 (peak); the file of Linux is new |
+| Why one change | d46, 23 | built up from the ground |
+| A second fault at a later station | d46, 23 | built up from the ground |
+| Image with no shell | d46, 25 | built up from the ground |
+| Debug container, `kubectl debug` | d46, 25 | built up from the ground |
+| Forbidden, `kubectl auth can-i` | d46, 26 | the word in d39 for a field |
+| NotReady, old report | d46, 27 | d38 has the node; the old report is new |
+| When a restart is right | d46, 29 | `rollout restart` in d42, stuck in d43 |
+| Concept | d46, page only | Known from, or new |
+| Events stay one hour | d46, page only | page only |
+| Option `-o wide`, column NODE | d78, 2 | built up from the ground |
+| Why a machine must stop for an update | d78, 3 | d43 only says that it needs one |
+| A Pod does not move | d78, 4 | built up from the ground |
+| Start time of a copy is the length of the break | d78, 4 | built up from the ground |
+| Cordon, uncordon | d78, 9 | built up from the ground |
+| DaemonSet | d78, 10 | here (d56 comes later |
+| Eviction | d78, 11 | built up from the ground |
+| A machine is chosen only one time | d78, 12 | built up from the ground |
+| Spread rule: topologyKey, maxSkew, ScheduleAnyway | d78, 14 | built up from the ground |
+| Allowed disruptions (one minus) | d78, 17 | built up from the ground |
+| A no that means "ask again" | d78, 18 | built up from the ground |
+| A copy finishes its work before it ends | d78, 19 | built up from the ground |
+| Time limit of drain | d78, 20 | built up from the ground |
+| `--disable-eviction` | d78, 21 | built up from the ground |
+| Control plane first | d78, 23 | built up from the ground |
+| Version skew | d78, 24 | built up from the ground |
+| API version, beta | d78, 25 | d39 (first line of a file); its meaning is new |
+| Dry run on the server | d78, 27 | built up from the ground |
+| Replace a machine, `delete node` | d78, 28 | built up from the ground |
+| Concept | d78, page only | Known from, or new |
+| Descheduler, unhealthyPodEvictionPolicy, 429, preStop | d78, page only | page only |
 
 ### GitOps with Argo CD
 
@@ -1091,6 +1129,30 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Concept | d74, page only | Known from, or new |
 | Checkpoint | d74, page only | only on the page |
 | Checksum, timeline | d74, page only | only in "Go deeper", each with its explanation |
+| A chat as a source: when people write, not when they act | d73, 3 | built up from the ground |
+| Fact with a time, a hole in the page | d73, 4 | built up from the ground |
+| Two changes that cross | d73, 7 | built up from the ground |
+| Incident | d73, 10 | here (d69 stands later in the course |
+| Level (severity) | d73, 11 | built up from the ground |
+| Two jobs that need words | d73, 12 | built up from the ground |
+| Lead | d73, 13 | The person who knows the full picture and decides the next step. The lead repairs nothing. |
+| Worker (here: the person who changes the system) | d73, 14 | The only person who changes the system during an incident. |
+| Say it, do it, say what you see | d73, 15 | built up from the ground |
+| Speaker, a message with three parts | d73, 16 | The person who tells customers and the boss what is known, and when the next news comes. |
+| Writer | d73, 17 | The person who writes each fact, change and decision with its time. |
+| Timeline | d73, 17 | another thing than the timelines of Postgres in d74 |
+| What changed last | d73, 20 | built up from the ground |
+| Why ten minutes | d73, 22 | from the five minutes of the graph |
+| The incident is over, said aloud | d73, 22 | A fault that customers feel, that needs a second team, or that is still open after an hour. It goes before all other work. |
+| A person or a cause: put another person in the place | d73, 24 | built up from the ground |
+| No blame | d73, 25 | built up from the ground |
+| Five times why | d73, 26 | built up from the ground |
+| More than one cause | d73, 27 | built up from the ground |
+| Task with a name, a date, a check | d73, 28 | built up from the ground |
+| Second look at the tasks | d73, 29 | built up from the ground |
+| Giving the lead away, "Yes, I lead" | d73, 30 | The person who knows the full picture and decides the next step. The lead repairs nothing. |
+| Incident commander, postmortem | d73, 30 | names of others |
+| Concept | d73, page only | Known from, or new |
 
 ### The cloud in daily work
 
