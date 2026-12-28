@@ -167,6 +167,7 @@
   const copyBtn = `<button class="copy" data-act="copy-code" aria-label="Copy code" title="Copy">${copyIcon}</button>`;
   const isle = (lang, code, name, below) => `<div class="codebox isle" data-lang="${esc(lang || "text")}"><div class="bar"><span class="nm">${esc(name || TABS[lang] || lang || "Text")}</span>${copyBtn}</div><pre><span class="ln" aria-hidden="true">${code.replace(/\n$/, "").split("\n").map((x, i) => i + 1).join("\n")}</span><code>${code}</code></pre>${below || ""}</div>`;
   const runBar = (c) => (c.run ? `<div class="run"><span class="ps1"></span><code>${esc(c.run)}</code><button class="copy" data-act="copy" data-text="${esc(c.run)}" aria-label="Copy command" title="Copy">${copyIcon}</button></div>` : "");
+  const labOf = (lb) => { const p = String((lb.files || [])[0] || "").split("/"); return p[0] === "labs" && p[1] ? p[0] + "/" + p[1] : ""; };      // the folder of the lab: from its first file, because each lesson has its own lab
   function codeBox(c, title) {
     if (!c) return "";
     if (c.lang === "md") return `<div class="prose">${c.html}</div>`;
@@ -879,7 +880,7 @@
         <ol class="prose">${lb.steps.map((s) => `<li>${s}</li>`).join("")}</ol>
         ${lb.hints.slice(0, shown).map((x, k) => `<div class="hint"><span class="label">Hint ${k + 1}</span>${x}</div>`).join("")}
         ${shown < lb.hints.length ? `<div class="row"><button class="pbtn" data-act="hint" data-id="${l.id}">${shown ? "Show one more hint" : "Show a hint"}</button></div>` : ""}
-        <p class="prose donewhen"><b>Done when:</b> ${lb.done}</p>`, `about ${lb.minutes} min${t.lab ? " · labs/" + esc(t.lab) : ""}`);
+        <p class="prose donewhen"><b>Done when:</b> ${lb.done}</p>`, `about ${lb.minutes} min${labOf(lb) ? " · " + esc(labOf(lb)) : ""}`);
     }
     if (l.drill) {
       toc.push(["drill", "From memory"]);
@@ -1136,7 +1137,7 @@
   /* ---------------- track ---------------- */
   function trackPage(t) {
     const best = S.tquiz[t.id];
-    return `<header class="lhead"><div class="crumb"><span class="label">${trackTag(t)} · ${t.lessons.length} lessons${t.lab ? " · labs/" + esc(t.lab) : ""}</span></div>
+    return `<header class="lhead"><div class="crumb"><span class="label">${trackTag(t)} · ${t.lessons.length} lessons</span></div>
       <h1>${esc(t.title)}</h1><p class="goal">${esc(t.short)}</p>${cells(t.lessons, true)}</header>
       ${t.intro ? `<div class="prose intro">${t.intro}</div>` : ""}
       <section class="block flush"><span class="label">Lessons</span><div class="plan-list">

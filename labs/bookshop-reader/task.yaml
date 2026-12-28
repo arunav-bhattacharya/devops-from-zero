@@ -1,0 +1,28 @@
+# The task of the lesson: this Pod has two faults. Find them with kubectl.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: night-reader
+  labels:
+    app: reader
+spec:
+  initContainers:
+    - name: get-book
+      image: reader:1.0
+      command:
+        - sh
+        - -c
+        - echo '<h1>Chapter one, for the night</h1>' > /book/chapter1.html
+      volumeMounts:
+        - { name: books, mountPath: /books }
+  containers:
+    - name: reader
+      image: reader:1.O
+      env:
+        - name: LIBRARY_HOST
+          value: library.bookshop.example
+      volumeMounts:
+        - { name: books, mountPath: /books }
+  volumes:
+    - name: books
+      emptyDir: {}

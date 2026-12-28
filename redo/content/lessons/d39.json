@@ -1,0 +1,2307 @@
+{
+ "id": "d39",
+ "format": 2,
+ "title": "Your first Pod",
+ "minutes": 90,
+ "film": "d39-concept",
+ "terminal": {
+  "dir": "bookshop-reader",
+  "branch": ""
+ },
+ "lead": "Felix opens his e-book, and the page does not load. The new reader app of the bookshop starts, runs for five seconds and stops, again and again. Sam, the engineer, looked at it one time, and the list said `Running`.",
+ "goal": "By the end, you can write a Pod as a file, read its state, find the cause of a crash, and replace the Pod.",
+ "before": [
+  {
+   "id": "d38",
+   "idea": "A cluster has nodes. On each node, a kubelet starts the containers of its Pods."
+  },
+  {
+   "id": "d18",
+   "idea": "An image has a name and a tag, for example `reader:1.0`."
+  },
+  {
+   "id": "d15",
+   "idea": "A program ends with an exit code: 0 for success, and a different number for a fault."
+  }
+ ],
+ "warmup": {
+  "q": "`kubectl get pods` shows the state `CrashLoopBackOff` for a Pod. What does Kubernetes do at this moment?",
+  "options": [
+   "It moves the Pod to a different node",
+   "It waits before it starts the container again",
+   "It deletes the Pod and makes a new one",
+   "It gets the image again"
+  ],
+  "answer": 1,
+  "why": "The app stopped more than one time, so the kubelet waits before the next start. The pause grows from 10 seconds to 5 minutes. The part \"The life of a Pod\" shows the measured pauses."
+ },
+ "sections": [
+  {
+   "h": "A Pod on your own cluster",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "4.96",
+   "body": "Make a small cluster on your laptop first, and put the reader app into it. Then you can break the Pod as often as you want.\n\nThe film uses the test cluster of the bookshop. You use kind, the tool that makes a cluster in Docker. The lesson [Why Kubernetes](#d38) explains the cluster, the node and the kubelet.\n\nThe app is one small file in Python, and three facts about it are enough:\n\n- It waits 5 seconds, as an app with a slow start does.\n- Then it reads the setting `LIBRARY_HOST`. When this setting is not there, it stops with exit code 1.\n- When the setting is there, it shows one page on port 8000. It does not call a real library.\n\nAn image that you build is in Docker, but not in the cluster. `kind load` copies it into the node. Without this step, the Pod shows `ErrImagePull`, because the node looks for the image on Docker Hub.\n\nA Pod is the smallest thing that Kubernetes starts. It holds one container, or some that belong together. They share this:\n\n| The containers of one Pod | What it means for you |\n|---|---|\n| Have one IP address | They find each other at `localhost`. Two of them cannot use the same port |\n| Can share a volume | A file that one container writes there, the other one can read |\n| Stand on one node | You cannot put them on two nodes |\n| Have files of their own | Without a volume, no container sees the files of a different one |",
+   "try": {
+    "title": "Make the cluster and start the reader",
+    "minutes": 8,
+    "steps": [
+     "Open Docker Desktop, and open the folder `labs/bookshop-reader` in the terminal.",
+     "Run the first three lines of the box. They make the cluster `bookshop`, build the image, and copy it into the node.",
+     "Run the fourth line. It starts the Pod with the correct file.",
+     "Count to ten, and run the last line."
+    ],
+    "expect": "One line: `reader`, `1/1`, `Running`, `0`. The column `IP` has the address of the Pod, for example `10.244.0.2`, and `NODE` shows `bookshop-control-plane`. The first line needs some minutes when Docker must get the image of the node.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kind create cluster --name bookshop\ndocker build -t reader:1.0 .\nkind load docker-image reader:1.0 --name bookshop\nkubectl apply -f reader.yaml\nkubectl get pods -o wide"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the commands and a table.",
+   "q": "The app starts again and again. Where can you try this without customers?",
+   "next": "How does a Pod look in a file?",
+   "refs": [
+    {
+     "title": "Kubernetes: Pods",
+     "url": "https://kubernetes.io/docs/concepts/workloads/pods/",
+     "kind": "docs"
+    },
+    {
+     "title": "kind: load an image into the cluster",
+     "url": "https://kind.sigs.k8s.io/docs/user/quick-start/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The file of a Pod",
+   "steps": [
+    5,
+    7
+   ],
+   "still": "6.96",
+   "body": "Let kubectl write the first version of the file, and then change it. `--dry-run=client -o yaml` prints the object and does not make it:\n\n```text\n$ kubectl run reader \\\n    --image=reader:1.0 --labels=app=reader \\\n    --dry-run=client -o yaml\napiVersion: v1\nkind: Pod\nmetadata:\n  labels:\n    app: reader\n  name: reader\nspec:\n  containers:\n  - image: reader:1.0\n    name: reader\n    resources: {}\n  dnsPolicy: ClusterFirst\n  restartPolicy: Always\nstatus: {}\n```\n\nYou can delete the last three lines and `resources`, because Kubernetes sets the same values. This is the file of the story, with the setting that Sam added:\n\n```yaml reader-wrong.yaml:12\napiVersion: v1\nkind: Pod\nmetadata:\n  name: reader\n  labels:\n    app: reader\nspec:\n  containers:\n    - name: reader\n      image: reader:1.0\n      env:\n        - name: LIBRARY_HOTS\n          value: library.bookshop.example\n```\n\nFour things about YAML stop most beginners:\n\n- Use spaces to indent, never tabs.\n- A line with `- ` begins an item of a list. `containers` is a list, also with one container.\n- The value of a setting must be text. `value: 8000` is refused, and `value: \"8000\"` is correct.\n- The order of the lines in one block is free. `name` can stand before or after `image`.\n\nThe file has 13 lines. The stored Pod had more than 140 lines in our run, because Kubernetes adds its own values and the `status`. So do not copy a stored Pod into Git. Keep your short file.\n\nYou do not have to know the fields. `kubectl explain` prints the text for each one, from your own cluster.",
+   "try": {
+    "title": "Write a file with kubectl",
+    "minutes": 5,
+    "steps": [
+     "Run the first line of the box. It writes a draft into `draft.yaml`. Open this file, and find the four parts.",
+     "Run the second line. It prints the text for the field `env`.",
+     "Run the third line. It counts the lines of the stored Pod.",
+     "Run the last line. It prints two values from the status."
+    ],
+    "expect": "The draft begins with `apiVersion: v1`. The stored Pod has more than 100 lines. The last line prints `Running` and an address.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl run reader --image=reader:1.0 --labels=app=reader --dry-run=client -o yaml > draft.yaml\nkubectl explain pod.spec.containers.env\nkubectl get pod reader -o yaml | wc -l\nkubectl get pod reader -o jsonpath='{.status.phase} {.status.podIP}'"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. Here is the complete file.",
+   "q": "How does a Pod look in a file?",
+   "next": "How do you find this Pod among many others?",
+   "refs": [
+    {
+     "title": "Kubernetes: objects, spec and status",
+     "url": "https://kubernetes.io/docs/concepts/overview/working-with-objects/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Labels and namespaces",
+   "steps": [
+    8,
+    9
+   ],
+   "still": "9.96",
+   "body": "Give each Pod the label `app`. Then you find it with a question, not with its name.\n\nA label is a pair of a key and a value. These questions work with `kubectl get pods`:\n\n| You write | You get |\n|---|---|\n| `-l app=reader` | The Pods with this label |\n| `-l 'app=reader,stage!=test'` | The reader, but not the Pods for a test |\n| `-l 'app in (reader,shop)'` | The Pods of the two apps |\n| `--show-labels` | All Pods, with their labels in the last column |\n\nYou can add a label to a Pod that runs: `kubectl label pod reader stage=test`. An annotation looks like a label, but it is only a note for people and tools. You cannot ask for it with `-l`.\n\nA namespace is a folder for names. A new cluster has four of them:\n\n- `default`: your objects go there when you name no other one.\n- `kube-system`: the parts of Kubernetes itself.\n- `kube-public` and `kube-node-lease`: Kubernetes uses them. Do not put your objects there.\n\nkind adds one more for its storage, `local-path-storage`. Two rules prevent bad surprises:\n\n1. A namespace separates names, not the network. A Pod in `test` can reach a Pod in `default`, if no network policy stops it.\n2. When you delete a namespace, all objects in it go too. Kubernetes does not ask.\n\nThe cluster has a name too. A file on your laptop, `~/.kube/config`, has the address of each cluster that you use. One pair of a cluster and a user is a context. Each command of `kubectl` goes to the current context, so look at it before you delete something: `kubectl config current-context`.",
+   "try": {
+    "title": "The same name two times",
+    "minutes": 5,
+    "steps": [
+     "Run the first two lines of the box. They make the namespace `test` and a second Pod `reader` in it.",
+     "Run the third line, and count the Pods in the list.",
+     "Run the fourth line, and count again.",
+     "Run the last line. It removes the namespace with its Pod."
+    ],
+    "expect": "The third line shows one Pod. The fourth line shows two Pods with the name `reader`: one in `default`, one in `test`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl create namespace test\nkubectl apply -n test -f reader.yaml\nkubectl get pods\nkubectl get pods -A -l app=reader\nkubectl delete namespace test"
+    }
+   },
+   "no_figure": "Questions and their answers are a table.",
+   "q": "How do you find this Pod among many others?",
+   "next": "Which errors in the file does Kubernetes find for you?",
+   "refs": [
+    {
+     "title": "Kubernetes: labels and selectors",
+     "url": "https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/",
+     "kind": "docs"
+    },
+    {
+     "title": "Kubernetes: namespaces",
+     "url": "https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "What Kubernetes checks",
+   "steps": [
+    10,
+    11
+   ],
+   "still": "11.96",
+   "body": "`created` means that the form of the file is correct. It does not mean that the content is correct.\n\nThe first error of Sam was one wrong word, `imgae`:\n\n```text\n$ kubectl apply -f typo.yaml\nError from server (BadRequest): error when creating \"typo.yaml\": Pod in\nversion \"v1\" cannot be handled as a Pod: strict decoding error: unknown\nfield \"spec.containers[0].imgae\"\n```\n\nRead such a message from the end. It names the wrong field and its place. Nothing was stored.\n\nThe second error, `LIBRARY_HOTS`, got the answer `created`. We also tried `kubectl apply --dry-run=server`, which lets the API server check the file and stores nothing. It found no fault. Each kind of error has a different place where you see it first:\n\n| The error | Who finds it | What you see |\n|---|---|---|\n| A wrong field, or `value: 8000` | The API server | An error. Nothing is stored |\n| More CPU than a node has | The scheduler | `created`, then `Pending` |\n| An image that is not there | The kubelet | `created`, then `ErrImagePull` |\n| A wrong name of a setting | Only the app | `created`, `Running`, then `Error` |\n\nThe lower the line, the later you see the error. So the app must help you: it must check its settings at the start, and it must name the one that is not there. The reader does this with these lines:\n\n```python reader.py:3\nhost = os.environ.get(\"LIBRARY_HOST\")\nif not host:\n    sys.exit(\"reader stops: LIBRARY_HOST is not set\")\n```\n\nAn app that takes an empty address and continues is worse. It stays `Running`, and each customer gets an error.",
+   "try": {
+    "title": "One error that is refused, one that is not",
+    "minutes": 5,
+    "steps": [
+     "Run the first line of the box. It removes the good Pod.",
+     "Run the second line. It writes a file with the wrong field `imgae`.",
+     "Run the third line, and find the wrong field in the message.",
+     "Run the last line. It lets the API server check the file with the wrong setting."
+    ],
+    "expect": "The third line prints `unknown field \"spec.containers[0].imgae\"`. The last line prints `pod/reader created (server dry run)`, so the API server finds no fault.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl delete pod reader\nsed 's/image:/imgae:/' reader.yaml > typo.yaml\nkubectl apply -f typo.yaml\nkubectl apply --dry-run=server -f reader-wrong.yaml"
+    }
+   },
+   "no_figure": "Four errors with the same properties are a table.",
+   "q": "Which errors in the file does Kubernetes find for you?",
+   "next": "What do you see when the fault is in the app?",
+   "refs": [
+    {
+     "title": "Kubernetes: the check of the fields",
+     "url": "https://kubernetes.io/docs/concepts/overview/working-with-objects/#server-side-field-validation",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The life of a Pod",
+   "steps": [
+    12,
+    14
+   ],
+   "still": "14.96",
+   "body": "Look two times: directly after the start, and again after one minute. This is what `kubectl get pods -w` printed in our run, without the lines that came two times:\n\n```text\n$ kubectl get pods -w\nNAME     READY   STATUS              RESTARTS      AGE\nreader   0/1     Pending             0             0s\nreader   0/1     ContainerCreating   0             1s\nreader   1/1     Running             0             3s\nreader   0/1     Error               0             10s\nreader   1/1     Running             1 (1s ago)    10s\nreader   0/1     Error               1 (8s ago)    17s\nreader   0/1     CrashLoopBackOff    1 (15s ago)   31s\nreader   1/1     Running             2 (16s ago)   32s\n```\n\nIn a pause, the list shows `Error` first and `CrashLoopBackOff` later. The two words mean the same here: the app stopped, and the kubelet waits.\n\n`STATUS` is a word that kubectl makes for you. The stored value is the phase, and it has only five values: `Pending`, `Running`, `Succeeded`, `Failed` and `Unknown`. In the pause, the phase of our Pod was still `Running`.\n\n| STATUS | Phase | Where to look |\n|---|---|---|\n| `Pending` | `Pending` | Events: no node has enough space |\n| `ImagePullBackOff` | `Pending` | Events: the name of the image, or the access to it |\n| `Error`, `CrashLoopBackOff` | `Running` | The log of the run before |\n| `Completed` | `Succeeded` | Nothing. The job is complete |\n\nThe field `restartPolicy` says when the kubelet starts a container again. `Always` is the normal value, for an app that must always run. `OnFailure` and `Never` are for jobs that end.\n\nThe first new start comes at once. Then the pause starts at 10 seconds and doubles, up to 300. When a container runs for 10 minutes with no fault, the pause starts at 10 seconds again. An administrator can set a lower maximum for a node.",
+   "figure": {
+    "title": "Each pause is about two times as long",
+    "lead": "The height is the pause between a stop of the app and its next start. The last one is the maximum, five minutes.",
+    "svg": "<svg viewBox=\"0 0 700 272\" role=\"img\" aria-label=\"Seven pauses, in seconds: 0, 11, 27, 47, 87, 163, 304. Each one is about two times as long as the one before.\"><line class=\"axis\" x1=\"20\" y1=\"224\" x2=\"680\" y2=\"224\"/><rect class=\"bar peach\" x=\"36.0286\" y=\"221\" width=\"62.2286\" height=\"3\" rx=\"2\"/><text class=\"cap sm num\" x=\"67.1429\" y=\"213\" text-anchor=\"middle\">at once</text><text class=\"cap sm num\" x=\"67.1429\" y=\"242\" text-anchor=\"middle\">1</text><rect class=\"bar peach\" x=\"130.314\" y=\"217.125\" width=\"62.2286\" height=\"6.875\" rx=\"2\"/><text class=\"cap sm num\" x=\"161.429\" y=\"209.125\" text-anchor=\"middle\">11 s</text><text class=\"cap sm num\" x=\"161.429\" y=\"242\" text-anchor=\"middle\">2</text><rect class=\"bar peach\" x=\"224.6\" y=\"207.125\" width=\"62.2286\" height=\"16.875\" rx=\"2\"/><text class=\"cap sm num\" x=\"255.714\" y=\"199.125\" text-anchor=\"middle\">27 s</text><text class=\"cap sm num\" x=\"255.714\" y=\"242\" text-anchor=\"middle\">3</text><rect class=\"bar peach\" x=\"318.886\" y=\"194.625\" width=\"62.2286\" height=\"29.375\" rx=\"2\"/><text class=\"cap sm num\" x=\"350\" y=\"186.625\" text-anchor=\"middle\">47 s</text><text class=\"cap sm num\" x=\"350\" y=\"242\" text-anchor=\"middle\">4</text><rect class=\"bar peach\" x=\"413.171\" y=\"169.625\" width=\"62.2286\" height=\"54.375\" rx=\"2\"/><text class=\"cap sm num\" x=\"444.286\" y=\"161.625\" text-anchor=\"middle\">87 s</text><text class=\"cap sm num\" x=\"444.286\" y=\"242\" text-anchor=\"middle\">5</text><rect class=\"bar peach\" x=\"507.457\" y=\"122.125\" width=\"62.2286\" height=\"101.875\" rx=\"2\"/><text class=\"cap sm num\" x=\"538.571\" y=\"114.125\" text-anchor=\"middle\">163 s</text><text class=\"cap sm num\" x=\"538.571\" y=\"242\" text-anchor=\"middle\">6</text><rect class=\"bar acc\" x=\"601.743\" y=\"34\" width=\"62.2286\" height=\"190\" rx=\"2\"/><text class=\"cap sm num\" x=\"632.857\" y=\"26\" text-anchor=\"middle\">304 s</text><text class=\"cap sm num\" x=\"632.857\" y=\"242\" text-anchor=\"middle\">7</text><text class=\"cap sm mute\" x=\"350\" y=\"262\" text-anchor=\"middle\">Number of the new start</text></svg>",
+    "phone": "<svg viewBox=\"0 0 340 262\" role=\"img\" aria-label=\"Seven pauses, in seconds: 0, 11, 27, 47, 87, 163, 304. Each one is about two times as long as the one before.\"><line class=\"axis\" x1=\"6\" y1=\"214\" x2=\"334\" y2=\"214\"/><rect class=\"bar peach\" x=\"13.9657\" y=\"211\" width=\"30.9257\" height=\"3\" rx=\"2\"/><text class=\"cap sm num\" x=\"29.4286\" y=\"203\" text-anchor=\"middle\">0 s</text><text class=\"cap sm num\" x=\"29.4286\" y=\"232\" text-anchor=\"middle\">1</text><rect class=\"bar peach\" x=\"60.8229\" y=\"207.487\" width=\"30.9257\" height=\"6.51316\" rx=\"2\"/><text class=\"cap sm num\" x=\"76.2857\" y=\"199.487\" text-anchor=\"middle\">11 s</text><text class=\"cap sm num\" x=\"76.2857\" y=\"232\" text-anchor=\"middle\">2</text><rect class=\"bar peach\" x=\"107.68\" y=\"198.013\" width=\"30.9257\" height=\"15.9868\" rx=\"2\"/><text class=\"cap sm num\" x=\"123.143\" y=\"190.013\" text-anchor=\"middle\">27 s</text><text class=\"cap sm num\" x=\"123.143\" y=\"232\" text-anchor=\"middle\">3</text><rect class=\"bar peach\" x=\"154.537\" y=\"186.171\" width=\"30.9257\" height=\"27.8289\" rx=\"2\"/><text class=\"cap sm num\" x=\"170\" y=\"178.171\" text-anchor=\"middle\">47 s</text><text class=\"cap sm num\" x=\"170\" y=\"232\" text-anchor=\"middle\">4</text><rect class=\"bar peach\" x=\"201.394\" y=\"162.487\" width=\"30.9257\" height=\"51.5132\" rx=\"2\"/><text class=\"cap sm num\" x=\"216.857\" y=\"154.487\" text-anchor=\"middle\">87 s</text><text class=\"cap sm num\" x=\"216.857\" y=\"232\" text-anchor=\"middle\">5</text><rect class=\"bar peach\" x=\"248.251\" y=\"117.487\" width=\"30.9257\" height=\"96.5132\" rx=\"2\"/><text class=\"cap sm num\" x=\"263.714\" y=\"109.487\" text-anchor=\"middle\">163 s</text><text class=\"cap sm num\" x=\"263.714\" y=\"232\" text-anchor=\"middle\">6</text><rect class=\"bar acc\" x=\"295.109\" y=\"34\" width=\"30.9257\" height=\"180\" rx=\"2\"/><text class=\"cap sm num\" x=\"310.571\" y=\"26\" text-anchor=\"middle\">304 s</text><text class=\"cap sm num\" x=\"310.571\" y=\"232\" text-anchor=\"middle\">7</text><text class=\"cap sm mute\" x=\"170\" y=\"252\" text-anchor=\"middle\">Number of the new start</text></svg>",
+    "caption": "Measured on the test Mac, one Pod for 11 minutes. The settings behind it are 10, 20, 40, 80, 160 and 300 s. The kubelet looks only now and then, so the real pauses are some seconds longer."
+   },
+   "try": {
+    "title": "Watch the pauses grow",
+    "minutes": 4,
+    "steps": [
+     "Run the first two lines of the box. The second one shows each change.",
+     "Wait until you see `CrashLoopBackOff` two times. This takes about one minute.",
+     "Stop the command with Ctrl+C, and run the last line."
+    ],
+    "expect": "`Running` and `Error` change places, and the number of restarts grows. The last line prints the phase: `Running`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl apply -f reader-wrong.yaml\nkubectl get pods -w\nkubectl get pod reader -o jsonpath='{.status.phase}'"
+    }
+   },
+   "q": "What do you see when the fault is in the app?",
+   "next": "Where is the reason for the stop?",
+   "refs": [
+    {
+     "title": "Kubernetes: the life of a Pod",
+     "url": "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Find the cause, replace the Pod",
+   "steps": [
+    15,
+    18
+   ],
+   "still": "16.96",
+   "body": "Ask three questions in this order, and do not change anything before the third answer:\n\n1. What is the state? `kubectl get pods`\n2. What did Kubernetes do? `kubectl describe pod reader`\n3. What did the app say? `kubectl logs reader --previous`\n\nThe end of `describe` has the events. After eight minutes, our Pod had these (the other lines and the last column are cut):\n\n```text\n$ kubectl describe pod reader\nType     Reason     Age                  From\nNormal   Scheduled  8m2s                 default-scheduler\nNormal   Pulled     108s (x7 over 8m)    kubelet\nNormal   Created    108s (x7 over 8m)    kubelet\nNormal   Started    108s (x7 over 7m59s) kubelet\nWarning  BackOff    16s (x9 over 7m45s)  kubelet\n```\n\n`x7` means seven times: the first start and six new ones. The part `Last State` in the same output has the exit code of the last run, here 1.\n\nEach start has a new log. We asked with both commands every two seconds, and the reason was here:\n\n| The state now | `kubectl logs reader` | With `--previous` |\n|---|---|---|\n| `Running` | Only the new run | The reason |\n| `CrashLoopBackOff` | The reason | The reason |\n| `Error` | The reason | Most times: `unable to retrieve container logs` |\n\nSo begin with `--previous`, and leave it out when you see this message.\n\nAfter the repair of the file, `kubectl apply` said no:\n\n```text\n$ kubectl apply -f reader.yaml\nThe Pod \"reader\" is invalid: spec: Forbidden: pod updates may not change\nfields other than `spec.containers[*].image`, ...\n```\n\nYou can change the image of a Pod, its labels and a small number of other fields. `kubectl explain` tells you more: under `env` you read \"Cannot be updated.\" So replace the Pod: `kubectl replace --force -f reader.yaml`. The command deletes the Pod first, so the app is away for some seconds. The new Pod had the count of restarts at 0.\n\n`kubectl port-forward pod/reader 8000:8000` opens a way to the page. It connects your laptop to this one Pod, and it ends with the Pod or with Ctrl+C.",
+   "try": {
+    "title": "Find the cause and replace the Pod",
+    "minutes": 8,
+    "steps": [
+     "Run the first two lines of the box. Read the events, and then the last line of the log. If kubectl cannot retrieve the log, leave out `--previous`.",
+     "Run the third line. It sends the correct file, and Kubernetes refuses the change.",
+     "Run the fourth line. It replaces the Pod.",
+     "Count to ten, and run the fifth line. The state must be good now.",
+     "Run the last line, and open `localhost:8000` in the browser. Stop the command with Ctrl+C."
+    ],
+    "expect": "The log ends with `reader stops: LIBRARY_HOST is not set`. The third line prints `Forbidden`. After the replacement you see `Running` and `0` restarts, and the browser shows \"Chapter one\".",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl describe pod reader\nkubectl logs reader --previous\nkubectl apply -f reader.yaml\nkubectl replace --force -f reader.yaml\nkubectl get pods\nkubectl port-forward pod/reader 8000:8000"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact outputs.",
+   "q": "Where is the reason for the stop?",
+   "next": "When does a Pod have more than one container?",
+   "refs": [
+    {
+     "title": "Kubernetes: what you can change in a Pod",
+     "url": "https://kubernetes.io/docs/concepts/workloads/pods/#pod-update-and-replacement",
+     "kind": "docs"
+    },
+    {
+     "title": "Kubernetes: port forwarding",
+     "url": "https://kubernetes.io/docs/tasks/access-application-cluster/port-forward-access-application-cluster/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Helpers in a Pod",
+   "steps": [
+    19,
+    20
+   ],
+   "still": "20.96",
+   "body": "Put a second container into a Pod only when it must share files, the address or the node with the app. This file has two such helpers:\n\n```yaml reader-helpers.yaml:23\napiVersion: v1\nkind: Pod\nmetadata:\n  name: reader-helpers\n  labels:\n    app: reader\nspec:\n  terminationGracePeriodSeconds: 5   # not 30: tail does not stop\n  initContainers:\n    - name: get-book   # it must finish first\n      image: reader:1.0\n      command:\n        - sh\n        - -c\n        - sleep 3; echo '<h1>Chapter one, second print</h1>' > $PAGE\n      env:\n        - name: PAGE\n          value: /books/chapter1.html\n      volumeMounts:\n        - { name: books, mountPath: /books }\n    - name: visits     # a sidecar: it stays\n      image: reader:1.0\n      restartPolicy: Always\n      command:\n        - sh\n        - -c\n        - touch /visits/visits.log; exec tail -F /visits/visits.log\n      volumeMounts:\n        - { name: visits, mountPath: /visits }\n  containers:\n    - name: reader\n      image: reader:1.0\n      env:\n        - name: LIBRARY_HOST\n          value: library.bookshop.example\n      volumeMounts:\n        - { name: books, mountPath: /books }\n        - { name: visits, mountPath: /visits }\n  volumes:\n    - name: books\n      emptyDir: {}\n    - name: visits\n      emptyDir: {}\n```\n\nBoth helpers stand under `initContainers`. One line makes the difference: `restartPolicy: Always` makes a sidecar from an init container.\n\n| | Init container | Sidecar |\n|---|---|---|\n| Its job | Prepare something | Help during the full life of the app |\n| The next container starts | When this one ended with code 0 | When this one started |\n| It counts in `READY` | No | Yes, so you see `2/2` |\n| When you delete the Pod | It ended long ago | It stops after the app |\n\nWhen an init container fails, the app does not start. In our test, the list showed `Init:Error` with 2 restarts after 26 seconds, and `0/2`.\n\nWith more than one container, name the one that you mean: `-c visits`. Without it, `kubectl logs` takes the first normal container and says so.\n\nThe two volumes have the type `emptyDir`: an empty folder that comes with the Pod and goes with it. Do not store orders there. The lesson [Where the data of a container lives](#d20) explains volumes that stay.",
+   "figure": {
+    "title": "One helper ends, and one helper stays",
+    "lead": "Each bar is one container of the same Pod. It begins when the container starts. Only the bar of the init container has an end.",
+    "svg": "<svg viewBox=\"0 0 700 206\" role=\"img\" aria-label=\"A line of time in seconds. The init container get-book runs from 0 to 3. The sidecar visits starts at 4 and stays. The reader starts at 5 and stays.\"><line class=\"axis\" x1=\"118\" y1=\"28\" x2=\"118\" y2=\"172\"/><text class=\"cap sm mute num\" x=\"118\" y=\"192\" text-anchor=\"middle\">0 s</text><line class=\"axis\" x1=\"229.6\" y1=\"28\" x2=\"229.6\" y2=\"172\"/><text class=\"cap sm mute num\" x=\"229.6\" y=\"192\" text-anchor=\"middle\">2 s</text><line class=\"axis\" x1=\"341.2\" y1=\"28\" x2=\"341.2\" y2=\"172\"/><text class=\"cap sm mute num\" x=\"341.2\" y=\"192\" text-anchor=\"middle\">4 s</text><line class=\"axis\" x1=\"452.8\" y1=\"28\" x2=\"452.8\" y2=\"172\"/><text class=\"cap sm mute num\" x=\"452.8\" y=\"192\" text-anchor=\"middle\">6 s</text><line class=\"axis\" x1=\"564.4\" y1=\"28\" x2=\"564.4\" y2=\"172\"/><text class=\"cap sm mute num\" x=\"564.4\" y=\"192\" text-anchor=\"middle\">8 s</text><line class=\"axis\" x1=\"676\" y1=\"28\" x2=\"676\" y2=\"172\"/><text class=\"cap sm mute num\" x=\"676\" y=\"192\" text-anchor=\"middle\">10 s</text><text class=\"lbl\" x=\"14\" y=\"59\">get-book</text><rect class=\"card peach\" x=\"118\" y=\"38\" width=\"167.4\" height=\"34\" rx=\"6\"/><text class=\"cap\" x=\"201.7\" y=\"59.5\" text-anchor=\"middle\">writes the page</text><text class=\"lbl\" x=\"14\" y=\"105\">visits</text><rect class=\"card lilac\" x=\"341.2\" y=\"84\" width=\"334.8\" height=\"34\" rx=\"6\"/><text class=\"cap\" x=\"508.6\" y=\"105.5\" text-anchor=\"middle\">reads the visits, and stays</text><text class=\"lbl\" x=\"14\" y=\"151\">reader</text><rect class=\"card acc\" x=\"397\" y=\"130\" width=\"279\" height=\"34\" rx=\"6\"/><text class=\"cap on-acc\" x=\"536.5\" y=\"151.5\" text-anchor=\"middle\">the app</text></svg>",
+    "phone": "<svg viewBox=\"0 0 340 206\" role=\"img\" aria-label=\"A line of time in seconds. The init container get-book runs from 0 to 3. The sidecar visits starts at 4 and stays. The reader starts at 5 and stays.\"><line class=\"axis\" x1=\"82\" y1=\"28\" x2=\"82\" y2=\"172\"/><text class=\"cap sm mute num\" x=\"82\" y=\"192\" text-anchor=\"middle\">0</text><line class=\"axis\" x1=\"129.2\" y1=\"28\" x2=\"129.2\" y2=\"172\"/><text class=\"cap sm mute num\" x=\"129.2\" y=\"192\" text-anchor=\"middle\">2 s</text><line class=\"axis\" x1=\"176.4\" y1=\"28\" x2=\"176.4\" y2=\"172\"/><text class=\"cap sm mute num\" x=\"176.4\" y=\"192\" text-anchor=\"middle\">4 s</text><line class=\"axis\" x1=\"223.6\" y1=\"28\" x2=\"223.6\" y2=\"172\"/><text class=\"cap sm mute num\" x=\"223.6\" y=\"192\" text-anchor=\"middle\">6 s</text><line class=\"axis\" x1=\"270.8\" y1=\"28\" x2=\"270.8\" y2=\"172\"/><text class=\"cap sm mute num\" x=\"270.8\" y=\"192\" text-anchor=\"middle\">8 s</text><line class=\"axis\" x1=\"318\" y1=\"28\" x2=\"318\" y2=\"172\"/><text class=\"cap sm mute num\" x=\"318\" y=\"192\" text-anchor=\"middle\">10 s</text><text class=\"lbl sm\" x=\"4\" y=\"59\">get-book</text><rect class=\"card peach\" x=\"82\" y=\"38\" width=\"70.8\" height=\"34\" rx=\"6\"/><text class=\"cap sm\" x=\"117.4\" y=\"59.5\" text-anchor=\"middle\">writes</text><text class=\"lbl sm\" x=\"4\" y=\"105\">visits</text><rect class=\"card lilac\" x=\"176.4\" y=\"84\" width=\"141.6\" height=\"34\" rx=\"6\"/><text class=\"cap sm\" x=\"247.2\" y=\"105.5\" text-anchor=\"middle\">stays</text><text class=\"lbl sm\" x=\"4\" y=\"151\">reader</text><rect class=\"card acc\" x=\"200\" y=\"130\" width=\"118\" height=\"34\" rx=\"6\"/><text class=\"cap sm on-acc\" x=\"259\" y=\"151.5\" text-anchor=\"middle\">the app</text></svg>",
+    "caption": "Start times from one run on the test Mac, in full seconds. The init container has a wait of 3 s in its command, so that you can see it."
+   },
+   "try": {
+    "title": "Two helpers in one Pod",
+    "minutes": 7,
+    "steps": [
+     "Run the first two lines of the box. Watch until you see `2/2`, and stop with Ctrl+C.",
+     "Run the third line in a second terminal, and leave it open.",
+     "Run the fourth line. It asks for the page.",
+     "Run the fifth line. It shows what the sidecar prints.",
+     "Run the last line, and stop the command in the second terminal."
+    ],
+    "expect": "The state goes from `Init:0/2` to `Init:1/2`, `PodInitializing` and `Running`. The page is `Chapter one, second print`, the text from the init container. The log of the sidecar has one line for each visit: `visit /`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl apply -f reader-helpers.yaml\nkubectl get pods -w\nkubectl port-forward pod/reader-helpers 8001:8000\ncurl localhost:8001\nkubectl logs reader-helpers -c visits\nkubectl delete pod reader-helpers"
+    }
+   },
+   "q": "When does a Pod have more than one container?",
+   "next": "When is a Pod alone enough?",
+   "refs": [
+    {
+     "title": "Kubernetes: init containers",
+     "url": "https://kubernetes.io/docs/concepts/workloads/pods/init-containers/",
+     "kind": "docs"
+    },
+    {
+     "title": "Kubernetes: sidecar containers",
+     "url": "https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When you need it, dos and don’ts",
+   "steps": [
+    21,
+    24
+   ],
+   "still": "23.96",
+   "body": "For customers, write a Deployment. For a test, a Pod is enough. For one container on your laptop, `docker run` is enough.\n\nWe deleted the reader and looked again after 10 seconds: `No resources found in default namespace.` The kubelet starts a container again only in a Pod that exists. No controller knew this Pod, so nobody made a new one.\n\nYour work with Pods is not lost when you change to a Deployment. Its file has a part with the name `template`, and this part has the same `metadata` and `spec` as your Pod. The lesson [New versions with a Deployment](#d40) begins there.\n\nDo this:\n\n- Look at a new Pod again after one minute. The reader looked good for 5 seconds.\n- Read the events and then the log of the run before.\n- Give the image a fixed version, such as `reader:1.0`.\n- Use `kubectl apply` with a file from Git, not `kubectl run`. Then a teammate can review it.\n\nDo not do this:\n\n- Do not delete a Pod before you save its log. The log goes with the Pod: `kubectl logs reader --previous > crash.txt`.\n- Do not use the tag `latest`. Then the kubelet asks the registry at each start, and it can get a different image each time.\n- Do not put a password into `value`. Each person who can read the Pod sees it. The lesson [Settings: ConfigMap and Secret](#d42) shows a better place.\n- Do not delete anything before `kubectl config current-context` shows the correct cluster.",
+   "try": {
+    "title": "Delete a Pod that stands alone",
+    "minutes": 2,
+    "steps": [
+     "Run the first line of the box. Read the name of the cluster before you continue.",
+     "Run the next two lines.",
+     "Wait one minute, and run the last line again."
+    ],
+    "expect": "First `kind-bookshop`. After the delete, the list stays empty: `No resources found in default namespace.`",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl config current-context\nkubectl delete pod reader\nkubectl get pods"
+    }
+   },
+   "no_figure": "Two lists of rules have no relation to draw.",
+   "q": "When is a Pod alone enough?",
+   "next": "A Pod that stands alone is lost when somebody deletes it. Who makes a new one, and how does version 2 get to the customers? The lesson [New versions with a Deployment](#d40) shows it.",
+   "refs": [
+    {
+     "title": "Kubernetes: images and the pull policy",
+     "url": "https://kubernetes.io/docs/concepts/containers/images/",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 1,
+ "analogy": "The film compares a Pod with a tent on a camping site: one place number and one lamp for all people in it. This picture stops at one place. People see all things in their tent, but a container sees the files of a different container only in a shared volume.",
+ "in_your_world": "You meet `CrashLoopBackOff` most often directly after a deploy. The pipeline is green, because `kubectl apply` was correct, and the app stops because a setting is not there. So a good pipeline waits until the app is ready, and only then it is green. The lesson [New versions with a Deployment](#d40) shows the command for it.",
+ "mistake": "The usual mistake is to delete the Pod at once, in the hope that a new start helps. The log with the reason goes with the Pod. First read `kubectl logs reader --previous`, and then change the file.",
+ "compare": {
+  "title": "docker run, a Pod or a Deployment?",
+  "head": [
+   "Question",
+   "docker run",
+   "A Pod",
+   "A Deployment"
+  ],
+  "rows": [
+   [
+    "Where does it run?",
+    "On this computer",
+    "On one node of the cluster",
+    "On the nodes of the cluster"
+   ],
+   [
+    "The app stops",
+    "Docker starts it again only with a restart rule",
+    "The kubelet starts it again",
+    "The kubelet starts it again"
+   ],
+   [
+    "The Pod or the container is deleted",
+    "It is gone",
+    "It is gone",
+    "A controller makes a new Pod"
+   ],
+   [
+    "Good for",
+    "A try on the laptop",
+    "A test, and to learn",
+    "An app for customers"
+   ]
+  ],
+  "note": "In the three cases, the image is the same. Only the thing that looks after it is different."
+ },
+ "worked": {
+  "title": "Read one line of kubectl",
+  "steps": [
+   {
+    "say": "A teammate sends you this line and asks what is wrong. Read it column by column.",
+    "code": "$ kubectl get pods\nNAME     READY   STATUS             RESTARTS       AGE\nreader   0/1     CrashLoopBackOff   6 (101s ago)   8m1s",
+    "lang": "text"
+   },
+   {
+    "say": "`READY 0/1`: the Pod has one container, and it does not run now. `RESTARTS 6`: the first start and six new ones, so the app stopped seven times."
+   },
+   {
+    "say": "`(101s ago)`: the last stop was 101 seconds ago. The pause after the sixth restart is 300 seconds, so the next start comes in about 200 seconds. You do not have to wait for it."
+   },
+   {
+    "say": "`STATUS`: the app ran and stopped. So the node, the image and the file are good enough to start it. You do not look for a fault there."
+   },
+   {
+    "say": "One command is left: the log of the last run. Its last line names the setting.",
+    "code": "$ kubectl logs reader --previous\nreader 1.0 starts\nreader stops: LIBRARY_HOST is not set",
+    "lang": "text"
+   }
+  ]
+ },
+ "lab": {
+  "title": "A Pod with two faults",
+  "minutes": 15,
+  "files": [
+   "labs/bookshop-reader/task.yaml"
+  ],
+  "run": "kubectl apply -f task.yaml",
+  "steps": [
+   "Use the cluster of the boxes. Start the Pod with the command above, and do not read the file yet.",
+   "Look at the state. Find the first fault with `kubectl logs` and `kubectl describe`, and write it in one sentence.",
+   "Correct the file, and replace the Pod. A second fault shows itself now. Find it in the events.",
+   "Correct the second fault, and send the file with `kubectl apply`. A warning about an annotation is normal here. Write why no replacement is necessary this time.",
+   "Open the page with `kubectl port-forward`. Then remove the cluster: `kind delete cluster --name bookshop`."
+  ],
+  "hints": [
+   "The state begins with `Init:`, so the fault is in the init container. Name it: `kubectl logs night-reader -c get-book`.",
+   "Compare the folder in the command with the folder in `mountPath`.",
+   "Look at the last character of the image. A tag is only text, so nobody refuses a wrong one."
+  ],
+  "done_when": "The browser shows \"Chapter one, for the night\", and you can say why `kubectl apply` was enough for the image but not for the command."
+ },
+ "drill": {
+  "title": "Write a Pod with no help",
+  "minutes": 5,
+  "prompt": "Close this page. Write the file of a Pod with the name `shop`, the label `app: shop` and the image `nginx:1.28`. Its setting `STAGE` has the value `test`. Then compare your file with the answer.",
+  "answer": {
+   "lang": "yaml",
+   "src": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: shop\n  labels:\n    app: shop\nspec:\n  containers:\n    - name: shop\n      image: nginx:1.28\n      env:\n        - name: STAGE\n          value: test"
+  }
+ },
+ "recap": [
+  "A Pod holds one container, or some that share one address, one node and their volumes.",
+  "A manifest has four parts: `apiVersion`, `kind`, `metadata` and `spec`. Kubernetes writes the `status`.",
+  "Kubernetes refuses a wrong field, but it stores a wrong name of a setting.",
+  "`CrashLoopBackOff` is a pause between two starts. The cause is in the log of the run before.",
+  "Most fields of a Pod cannot change, so you replace the Pod.",
+  "Nobody makes a new Pod for a Pod that stands alone. Use a Deployment for customers."
+ ],
+ "quiz": [
+  {
+   "q": "A Pod shows `ImagePullBackOff`. A teammate wants to read `kubectl logs`. Why does this not help?",
+   "options": [
+    "The log is only on the control plane",
+    "The log needs the option `-f`",
+    "The container never started, so the app printed nothing",
+    "The log was deleted by the kubelet"
+   ],
+   "answer": 2,
+   "why": "The node did not get the image, so no container started. The reason is in the events: `kubectl describe pod`."
+  },
+  {
+   "q": "`kubectl logs reader` shows only `reader 1.0 starts`, and the Pod has 4 restarts. What do you do?",
+   "options": [
+    "Run `kubectl logs reader --previous`",
+    "Delete the Pod",
+    "Start a second Pod",
+    "Make the pause shorter"
+   ],
+   "answer": 0,
+   "why": "You see the log of the run of now, and this run has not failed yet. The reason is in the run before it."
+  },
+  {
+   "q": "You change `value` under `env` in the file of a Pod that runs, and you run `kubectl apply`. What occurs?",
+   "options": [
+    "The container starts again with the new value",
+    "The new value is stored, and the app gets it at the next start",
+    "Kubernetes makes a second Pod",
+    "Kubernetes refuses the change"
+   ],
+   "answer": 3,
+   "why": "Only a small number of fields can change, for example the image. For all others, you replace the Pod."
+  },
+  {
+   "q": "A Pod has an init container, a sidecar and one app container. All is well. What does the column `READY` show?",
+   "options": [
+    "`1/1`",
+    "`2/2`",
+    "`3/3`",
+    "`1/3`"
+   ],
+   "answer": 1,
+   "why": "The sidecar and the app count. The init container ended before the app started, so it does not count."
+  },
+  {
+   "q": "The last run of a container ended with exit code 0, and `restartPolicy` is `Always`. What does the kubelet do?",
+   "from": "d15",
+   "options": [
+    "Nothing, because 0 means success",
+    "It starts the container again",
+    "It deletes the Pod",
+    "It asks the scheduler for a new node"
+   ],
+   "answer": 1,
+   "why": "0 means success, but `Always` does not look at the code. For a job that ends, use `OnFailure` or `Never`."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Manifest",
+   "plain": "A file that describes one object of Kubernetes: what it is, its name, and what you want."
+  },
+  {
+   "term": "Label",
+   "plain": "A pair of a key and a value on an object, for example `app: reader`. Other objects and people find it by this pair."
+  },
+  {
+   "term": "Namespace",
+   "plain": "A folder for names in a cluster. A name can come only one time for each kind of object in it."
+  },
+  {
+   "term": "Phase",
+   "plain": "The short state of a full Pod: `Pending`, `Running`, `Succeeded`, `Failed` or `Unknown`."
+  },
+  {
+   "term": "CrashLoopBackOff",
+   "plain": "The app stopped more than one time, and the kubelet waits before the next start."
+  },
+  {
+   "term": "Event",
+   "plain": "A short note of Kubernetes about an object: what occurred, when, and who says it."
+  },
+  {
+   "term": "Init container",
+   "plain": "A container that must end with success before the app starts."
+  },
+  {
+   "term": "Sidecar",
+   "plain": "A helper container that starts before the app and stays beside it."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "kubectl run reader --image=reader:1.0 --dry-run=client -o yaml",
+   "what": "Print the file of a Pod, and make nothing."
+  },
+  {
+   "cmd": "kubectl explain pod.spec.containers",
+   "what": "Print the text for a field, from your cluster."
+  },
+  {
+   "cmd": "kubectl apply -f reader.yaml",
+   "what": "Send a file to the cluster."
+  },
+  {
+   "cmd": "kubectl get pods -w",
+   "what": "Show the Pods, and then each change."
+  },
+  {
+   "cmd": "kubectl get pods -A",
+   "what": "Show the Pods of all namespaces."
+  },
+  {
+   "cmd": "kubectl get pods -l app=reader",
+   "what": "Show the Pods with this label."
+  },
+  {
+   "cmd": "kubectl describe pod reader",
+   "what": "Show the details of a Pod, with its events at the end."
+  },
+  {
+   "cmd": "kubectl logs reader --previous",
+   "what": "Show the log of the run before this one."
+  },
+  {
+   "cmd": "kubectl exec reader -- printenv LIBRARY_HOST",
+   "what": "Run a command in the container, here: print one setting."
+  },
+  {
+   "cmd": "kubectl replace --force -f reader.yaml",
+   "what": "Delete the Pod, and make it new from the file."
+  },
+  {
+   "cmd": "kubectl port-forward pod/reader 8000:8000",
+   "what": "Open a way from your laptop to a port of the Pod."
+  },
+  {
+   "cmd": "kind delete cluster --name bookshop",
+   "what": "Remove the cluster of this lesson."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate says: \"Kubernetes has a fault, my Pod shows CrashLoopBackOff.\" Explain what the word means, and which two commands you run.",
+  "answer": "`CrashLoopBackOff` is not a fault of Kubernetes. The app in the container stopped more than one time, and the kubelet waits before it starts it again. The pause grows to five minutes. First I run `kubectl describe pod`, because the events show if the node and the image are good, and `Last State` has the exit code. Then I run `kubectl logs` with `--previous`, because the reason is in the run that stopped."
+ },
+ "interview": [
+  {
+   "q": "What is a Pod, and why does Kubernetes not start containers directly?",
+   "a": "A Pod is one or more containers that run together on one node. They share an IP address, and they can share volumes. The Pod gives a group of containers one place and one life. So a helper, for example a program that sends the logs, can stand directly beside the app. Most Pods have one container."
+  },
+  {
+   "q": "A Pod is in CrashLoopBackOff. How do you find the cause?",
+   "a": "I read the state and the number of restarts with `kubectl get pods`. Then I read the events and the exit code with `kubectl describe pod`. The log of the stopped run comes with `kubectl logs --previous`. A common cause is a setting or a file that is not there. Others are a wrong command, too little memory, or a liveness check that is too strict."
+  },
+  {
+   "q": "What is the difference between an init container and a sidecar?",
+   "a": "An init container prepares something and must end with success before the next container starts. A sidecar starts before the app and stays for the full life of the Pod. In the file, a sidecar is an init container with `restartPolicy: Always`. This form is stable since Kubernetes 1.33."
+  },
+  {
+   "q": "What occurs when a node dies on which a single Pod runs?",
+   "a": "The Pod is lost, because a Pod never goes to a different node. If a Deployment made it, a controller makes a new Pod on a good node. If a person made it by hand, nobody makes a new one."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "Why does the kubelet not start the app again at once each time?\n\nAn app that stops at once needs a full start each time: a new container, new memory, new connections to the database. Fifty such Pods can keep a node busy with starts only. The growing pause stops this. The price is that a repaired app can also wait. When the library comes back after a fault, the reader can wait up to five minutes for its next start. A replacement of the Pod sets the count to zero.\n\nOne more part is in each Pod, and you do not see it with `kubectl`: a very small container, the pause container. It holds the IP address. So the app can stop and start, and the address of the Pod stays. After six restarts, our reader had the same address, `10.244.0.6`.\n\nA container without a shell is good for safety, but `kubectl exec` with `sh` does not work there. For this case, `kubectl debug` adds a container with tools to a Pod that runs.\n\nThe kubelet gives a container 30 seconds to end after a stop signal. Then it stops it by force. The first version of our sidecar did not react to the signal, so `kubectl delete pod` needed 31 seconds. The line `terminationGracePeriodSeconds: 5` makes this time shorter."
+ },
+ "sources": [
+  {
+   "title": "Kubernetes: Pods",
+   "url": "https://kubernetes.io/docs/concepts/workloads/pods/"
+  },
+  {
+   "title": "Kubernetes: the life of a Pod",
+   "url": "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/"
+  },
+  {
+   "title": "Kubernetes: sidecar containers",
+   "url": "https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/"
+  },
+  {
+   "title": "Kubernetes: kubectl quick reference",
+   "url": "https://kubernetes.io/docs/reference/kubectl/quick-reference/"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. Sam is at the left with his laptop. The API server is in the middle, and the stored Pod is at the right. Below are the node with the containers and the log of the reader.",
+  "legend": [
+   [
+    "a command",
+    "req"
+   ],
+   [
+    "the file",
+    "mine"
+   ],
+   [
+    "an order",
+    "msg"
+   ],
+   [
+    "an answer",
+    "back"
+   ],
+   [
+    "refused, deleted",
+    "kill"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -275,
+    -136,
+    550,
+    344
+   ],
+   "phone": [
+    -207,
+    -170,
+    414,
+    376
+   ]
+  },
+  "slots": {
+   "sam": {
+    "wide": [
+     -210,
+     20
+    ],
+    "phone": [
+     -140,
+     27
+    ]
+   },
+   "post": {
+    "wide": [
+     0,
+     101
+    ],
+    "phone": [
+     0,
+     101
+    ]
+   },
+   "pod": {
+    "wide": [
+     210,
+     32
+    ],
+    "phone": [
+     140,
+     39
+    ]
+   },
+   "node": {
+    "wide": [
+     -140,
+     180
+    ],
+    "phone": [
+     -126,
+     175
+    ]
+   },
+   "log": {
+    "wide": [
+     140,
+     172
+    ],
+    "phone": [
+     126,
+     170
+    ]
+   }
+  },
+  "things": {
+   "post": {
+    "kind": "CommandPost",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "API server",
+    "opts": {
+     "on": "api"
+    }
+   },
+   "pl": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -2
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "pc": {
+    "kind": "LinkPoint",
+    "at": [
+     -2,
+     0
+    ],
+    "phone": [
+     -3,
+     0
+    ]
+   },
+   "pd": {
+    "kind": "LinkPoint",
+    "at": [
+     2,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "p1": {
+    "kind": "LinkPoint",
+    "at": [
+     1,
+     0
+    ],
+    "phone": [
+     1,
+     0
+    ]
+   },
+   "p2": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -1
+    ],
+    "phone": [
+     0,
+     -1
+    ]
+   },
+   "sam": {
+    "kind": "Person",
+    "at": [
+     -13,
+     -2
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Sam",
+    "opts": {
+     "role": "engineer",
+     "cut": "short",
+     "hair": "#4A3325",
+     "shirt": "#6F8F6B",
+     "wears": "jumper",
+     "skin": "light",
+     "face": "right",
+     "hold": "laptop",
+     "beard": true
+    }
+   },
+   "clock": {
+    "kind": "Stopwatch",
+    "at": [
+     -2,
+     10
+    ],
+    "phone": [
+     -10,
+     7
+    ],
+    "name": "Pause",
+    "tag": "over",
+    "opts": {
+     "value": 0.2
+    }
+   },
+   "pod": {
+    "kind": "Form",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "Stored Pod",
+    "opts": {
+     "scale": 1.35,
+     "rows": [
+      {},
+      {}
+     ]
+    }
+   },
+   "node": {
+    "kind": "ClusterNode",
+    "at": [
+     1,
+     -11
+    ],
+    "phone": [
+     1,
+     -10
+    ],
+    "name": "Node"
+   },
+   "log": {
+    "kind": "Ledger",
+    "at": [
+     11,
+     -1
+    ],
+    "phone": [
+     10,
+     -1
+    ],
+    "name": "Log of the reader",
+    "opts": {
+     "scale": 1.2
+    }
+   }
+  },
+  "links": {
+   "sam": [
+    "sam",
+    "pl",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "pod": [
+    "pd",
+    "pod",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "node": [
+    "p1",
+    "node",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "log": [
+    "log",
+    "p2",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "A Pod on your own cluster",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "pod",
+     "node"
+    ],
+    "set": {
+     "node": {
+      "pods": [],
+      "kubelet": true,
+      "off": false
+     },
+     "pod": {
+      "rows": [
+       {
+        "label": "spec"
+       },
+       {}
+      ]
+     }
+    },
+    "links": {
+     "log": "hide"
+    },
+    "beats": [
+     {
+      "say": "Sam asks for one Pod with the reader app.",
+      "mark": [
+       "sam"
+      ],
+      "move": [
+       [
+        "sam",
+        "mine"
+       ],
+       [
+        "node",
+        "msg",
+        1600
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "kubectl apply",
+        "mint"
+       ]
+      ],
+      "links": {
+       "sam": "solid",
+       "pod": "dashed",
+       "node": "solid"
+      }
+     },
+     {
+      "say": "The Pod is a thin box: it has one name, one address, and one container.",
+      "mark": [
+       "node"
+      ],
+      "notes": [
+       [
+        "node",
+        "Pod reader, 10.244.0.2",
+        "violet"
+       ]
+      ],
+      "set": {
+       "node": {
+        "pods": [
+         "on"
+        ],
+        "kubelet": true,
+        "off": false
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "pod": "dashed",
+       "node": "dashed"
+      }
+     },
+     {
+      "say": "Sam looks one time after the start, and the list says Running.",
+      "mark": [
+       "sam"
+      ],
+      "move": [
+       [
+        "node",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "sam",
+        "back",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "Running",
+        "mint"
+       ]
+      ],
+      "links": {
+       "sam": "solid",
+       "pod": "dashed",
+       "node": "solid"
+      }
+     },
+     {
+      "say": "After five seconds the app stops, and Sam does not see it.",
+      "mark": [
+       "node"
+      ],
+      "notes": [
+       [
+        "node",
+        "stopped",
+        "danger"
+       ]
+      ],
+      "set": {
+       "node": {
+        "pods": [
+         "stopped"
+        ],
+        "kubelet": true,
+        "off": false
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "pod": "dashed",
+       "node": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "One look directly after the start proves nothing."
+    ],
+    "part": 0
+   },
+   {
+    "title": "The file of a Pod",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "pod",
+     "node"
+    ],
+    "set": {
+     "node": {
+      "pods": [],
+      "kubelet": true,
+      "off": false
+     }
+    },
+    "links": {
+     "log": "hide"
+    },
+    "beats": [
+     {
+      "say": "Sam sends a file with four parts: the rules, the kind, the name, and the spec.",
+      "mark": [
+       "sam"
+      ],
+      "move": [
+       [
+        "sam",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "reader.yaml",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "solid",
+       "pod": "dashed",
+       "node": "dashed"
+      }
+     },
+     {
+      "say": "The API server stores it. The spec says what Sam wants.",
+      "voice": "The A P I server stores it. The spec says what Sam wants.",
+      "mark": [
+       "pod"
+      ],
+      "move": [
+       [
+        "pod",
+        "mine",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "pod",
+        "Sam wrote the spec",
+        "violet"
+       ]
+      ],
+      "set": {
+       "pod": {
+        "rows": [
+         {
+          "label": "spec"
+         },
+         {}
+        ]
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "pod": "solid",
+       "node": "dashed"
+      }
+     },
+     {
+      "say": "The kubelet starts the container, and it reports what it sees.",
+      "voice": "The cube-let starts the container, and it reports what it sees.",
+      "mark": [
+       "node"
+      ],
+      "move": [
+       [
+        "node",
+        "msg"
+       ],
+       [
+        "node",
+        "back",
+        1500,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "node",
+        "the container runs",
+        "mint"
+       ]
+      ],
+      "set": {
+       "node": {
+        "pods": [
+         "new"
+        ],
+        "kubelet": true,
+        "off": false
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "pod": "dashed",
+       "node": "solid"
+      }
+     },
+     {
+      "say": "This report is the status, the second half of the stored Pod.",
+      "mark": [
+       "pod"
+      ],
+      "move": [
+       [
+        "pod",
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "pod",
+        "spec and status",
+        "mint"
+       ]
+      ],
+      "set": {
+       "pod": {
+        "rows": [
+         {
+          "label": "spec"
+         },
+         {
+          "label": "status"
+         }
+        ]
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "pod": "solid",
+       "node": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "You write the spec. Kubernetes writes the status."
+    ],
+    "part": 1
+   },
+   {
+    "title": "Labels and namespaces",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "pod",
+     "node"
+    ],
+    "set": {
+     "node": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true,
+      "off": false
+     },
+     "pod": {
+      "rows": [
+       {
+        "label": "label"
+       },
+       {
+        "label": "status"
+       }
+      ]
+     }
+    },
+    "links": {
+     "log": "hide"
+    },
+    "beats": [
+     {
+      "say": "The Pod has a label, a small sign with the text app: reader.",
+      "voice": "The Pod has a label, a small sign with the text app, reader.",
+      "mark": [
+       "node"
+      ],
+      "notes": [
+       [
+        "node",
+        "app: reader",
+        "violet"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "pod": "dashed",
+       "node": "dashed"
+      }
+     },
+     {
+      "say": "Sam asks for this label, and he gets only the Pods that have it.",
+      "mark": [
+       "sam"
+      ],
+      "move": [
+       [
+        "sam",
+        "req"
+       ],
+       [
+        "node",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "sam",
+        "back",
+        1500
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "-l app=reader",
+        "mint"
+       ]
+      ],
+      "links": {
+       "sam": "solid",
+       "pod": "dashed",
+       "node": "solid"
+      }
+     },
+     {
+      "say": "A second Pod with the same name stands in the namespace test.",
+      "mark": [
+       "node"
+      ],
+      "move": [
+       [
+        "node",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "node",
+        "default and test",
+        "sand"
+       ]
+      ],
+      "set": {
+       "node": {
+        "pods": [
+         "on",
+         "blue"
+        ],
+        "kubelet": true,
+        "off": false
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "pod": "dashed",
+       "node": "solid"
+      }
+     },
+     {
+      "say": "A normal list shows only the namespace default, so the second Pod is not in it.",
+      "mark": [
+       "sam"
+      ],
+      "move": [
+       [
+        "sam",
+        "req"
+       ],
+       [
+        "sam",
+        "back",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "sam",
+        "1 of 2 Pods in the list",
+        "sand"
+       ]
+      ],
+      "links": {
+       "sam": "solid",
+       "pod": "dashed",
+       "node": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "When a Pod is not in your list, look in all namespaces first."
+    ],
+    "part": 2
+   },
+   {
+    "title": "What Kubernetes checks",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "pod",
+     "node"
+    ],
+    "set": {
+     "node": {
+      "pods": [],
+      "kubelet": true,
+      "off": false
+     }
+    },
+    "links": {
+     "log": "hide"
+    },
+    "beats": [
+     {
+      "say": "Sam sends a file with a wrong field, and the API server refuses it.",
+      "voice": "Sam sends a file with a wrong field, and the A P I server refuses it.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "sam",
+        "mine"
+       ],
+       [
+        "sam",
+        "kill",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "unknown field: imgae",
+        "danger"
+       ]
+      ],
+      "links": {
+       "sam": "solid",
+       "pod": "dashed",
+       "node": "dashed"
+      }
+     },
+     {
+      "say": "Nothing is stored, and nothing starts.",
+      "mark": [
+       "pod"
+      ],
+      "notes": [
+       [
+        "pod",
+        "empty",
+        "sand"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "pod": "dashed",
+       "node": "dashed"
+      }
+     },
+     {
+      "say": "Then he sends a file with a wrong setting name, and this file is stored.",
+      "mark": [
+       "pod"
+      ],
+      "move": [
+       [
+        "sam",
+        "mine"
+       ],
+       [
+        "pod",
+        "mine",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "pod",
+        "wrong, but stored",
+        "danger"
+       ],
+       [
+        "post",
+        "created",
+        "sand"
+       ]
+      ],
+      "set": {
+       "pod": {
+        "rows": [
+         {
+          "label": "fields",
+          "mark": "ok"
+         },
+         {
+          "label": "setting",
+          "mark": "bad"
+         }
+        ]
+       }
+      },
+      "links": {
+       "sam": "solid",
+       "pod": "solid",
+       "node": "dashed"
+      }
+     },
+     {
+      "say": "Only the app knows the correct name, so the fault shows itself in the app.",
+      "mark": [
+       "node"
+      ],
+      "move": [
+       [
+        "node",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "node",
+        "the app stops after 5 s",
+        "danger"
+       ]
+      ],
+      "set": {
+       "node": {
+        "pods": [
+         "stopped"
+        ],
+        "kubelet": true,
+        "off": false
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "pod": "dashed",
+       "node": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "The answer “created” says nothing about the names of your settings."
+    ],
+    "part": 3
+   },
+   {
+    "title": "The life of a Pod",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "pod",
+     "node",
+     "clock"
+    ],
+    "set": {
+     "node": {
+      "pods": [
+       "plan"
+      ],
+      "kubelet": true,
+      "off": false
+     },
+     "pod": {
+      "rows": [
+       {
+        "label": "spec"
+       },
+       {
+        "label": "status"
+       }
+      ]
+     }
+    },
+    "links": {
+     "log": "hide"
+    },
+    "beats": [
+     {
+      "say": "The phase is called Pending until the containers of the Pod start. Then comes Running.",
+      "mark": [
+       "node"
+      ],
+      "move": [
+       [
+        "node",
+        "msg"
+       ],
+       [
+        "node",
+        "back",
+        1400,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "pod",
+        "Pending, then Running",
+        "violet"
+       ]
+      ],
+      "set": {
+       "node": {
+        "pods": [
+         "new"
+        ],
+        "kubelet": true,
+        "off": false
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "pod": "dashed",
+       "node": "solid"
+      }
+     },
+     {
+      "say": "The app stops after five seconds, and the kubelet starts it again at once.",
+      "voice": "The app stops after five seconds, and the cube-let starts it again at once.",
+      "mark": [
+       "node"
+      ],
+      "notes": [
+       [
+        "node",
+        "restart 1: at once",
+        "sand"
+       ]
+      ],
+      "set": {
+       "node": {
+        "pods": [
+         "new"
+        ],
+        "kubelet": true,
+        "off": false
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "pod": "dashed",
+       "node": "dashed"
+      }
+     },
+     {
+      "say": "Then it waits longer and longer: 10, 20, 40, 80 seconds, and 300 at most.",
+      "voice": "Then it waits longer and longer: ten, twenty, forty, eighty seconds, and three hundred at most.",
+      "mark": [
+       "clock"
+      ],
+      "notes": [
+       [
+        "node",
+        "stopped, in a pause",
+        "danger"
+       ]
+      ],
+      "set": {
+       "node": {
+        "pods": [
+         "stopped"
+        ],
+        "kubelet": true,
+        "off": false
+       },
+       "clock": {
+        "value": 0.8
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "pod": "dashed",
+       "node": "dashed"
+      }
+     },
+     {
+      "say": "This pause has the name CrashLoopBackOff, and the phase stays Running.",
+      "voice": "This pause has the name crash loop back off, and the phase stays Running.",
+      "mark": [
+       "pod"
+      ],
+      "move": [
+       [
+        "node",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "pod",
+        "back",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "pod",
+        "CrashLoopBackOff",
+        "danger"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "pod": "solid",
+       "node": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "CrashLoopBackOff is a pause, not the fault."
+    ],
+    "part": 4
+   },
+   {
+    "title": "Read, find, replace",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "pod",
+     "node",
+     "log"
+    ],
+    "set": {
+     "node": {
+      "pods": [
+       "stopped"
+      ],
+      "kubelet": true,
+      "off": false
+     },
+     "pod": {
+      "rows": [
+       {
+        "label": "spec"
+       },
+       {
+        "label": "status"
+       }
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "The events say: the node is good, the image is there, and the container stops.",
+      "mark": [
+       "pod"
+      ],
+      "move": [
+       [
+        "pod",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "sam",
+        "back",
+        1000
+       ]
+      ],
+      "notes": [
+       [
+        "pod",
+        "events: BackOff",
+        "sand"
+       ]
+      ],
+      "links": {
+       "sam": "solid",
+       "pod": "solid",
+       "node": "dashed",
+       "log": "dashed"
+      }
+     },
+     {
+      "say": "The log of the run before this one has the reason.",
+      "mark": [
+       "log"
+      ],
+      "move": [
+       [
+        "log",
+        "back"
+       ],
+       [
+        "sam",
+        "back",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "log",
+        "LIBRARY_HOST is not set",
+        "danger"
+       ]
+      ],
+      "links": {
+       "sam": "solid",
+       "pod": "dashed",
+       "node": "dashed",
+       "log": "solid"
+      }
+     },
+     {
+      "say": "Sam corrects the name, but the API server does not change a Pod that exists.",
+      "voice": "Sam corrects the name, but the A P I server does not change a Pod that exists.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "sam",
+        "mine"
+       ],
+       [
+        "sam",
+        "kill",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "Forbidden",
+        "danger"
+       ]
+      ],
+      "links": {
+       "sam": "solid",
+       "pod": "dashed",
+       "node": "dashed",
+       "log": "dashed"
+      }
+     },
+     {
+      "say": "So he replaces the Pod, and the new one runs with no restart.",
+      "mark": [
+       "node"
+      ],
+      "move": [
+       [
+        "sam",
+        "mine"
+       ],
+       [
+        "pod",
+        "mine",
+        900
+       ],
+       [
+        "node",
+        "msg",
+        1600
+       ]
+      ],
+      "notes": [
+       [
+        "node",
+        "new Pod, 0 restarts",
+        "mint"
+       ],
+       [
+        "post",
+        "replaced",
+        "mint"
+       ],
+       [
+        "pod",
+        "correct name",
+        "mint"
+       ],
+       [
+        "log",
+        "ready on port 8000",
+        "mint"
+       ]
+      ],
+      "set": {
+       "node": {
+        "pods": [
+         "new"
+        ],
+        "kubelet": true,
+        "off": false
+       }
+      },
+      "links": {
+       "sam": "solid",
+       "pod": "solid",
+       "node": "solid",
+       "log": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Read first the state, then the events, then the log of the run before."
+    ],
+    "part": 5
+   },
+   {
+    "title": "Two helpers in one Pod",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "pod",
+     "node",
+     "log"
+    ],
+    "set": {
+     "node": {
+      "pods": [],
+      "kubelet": true,
+      "off": false
+     },
+     "pod": {
+      "rows": [
+       {
+        "label": "2 helpers"
+       },
+       {
+        "label": "1 app"
+       }
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "The init container runs first and writes the page into a shared folder.",
+      "mark": [
+       "node"
+      ],
+      "move": [
+       [
+        "node",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "node",
+        "Init:0/2",
+        "sand"
+       ]
+      ],
+      "set": {
+       "node": {
+        "pods": [
+         "new"
+        ],
+        "kubelet": true,
+        "off": false
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "pod": "dashed",
+       "node": "solid",
+       "log": "dashed"
+      }
+     },
+     {
+      "say": "Then it stops, and the sidecar starts. The sidecar stays.",
+      "mark": [
+       "node"
+      ],
+      "notes": [
+       [
+        "node",
+        "the helper visits runs",
+        "violet"
+       ]
+      ],
+      "set": {
+       "node": {
+        "pods": [
+         "stopped",
+         "purple"
+        ],
+        "kubelet": true,
+        "off": false
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "pod": "dashed",
+       "node": "dashed",
+       "log": "dashed"
+      }
+     },
+     {
+      "say": "After it, the reader starts and shows the page from the folder.",
+      "mark": [
+       "node"
+      ],
+      "move": [
+       [
+        "node",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "node",
+        "2/2 Running",
+        "mint"
+       ]
+      ],
+      "set": {
+       "node": {
+        "pods": [
+         "stopped",
+         "purple",
+         "on"
+        ],
+        "kubelet": true,
+        "off": false
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "pod": "dashed",
+       "node": "solid",
+       "log": "dashed"
+      }
+     },
+     {
+      "say": "The sidecar prints each visit, so Sam reads the visits in its log.",
+      "mark": [
+       "log"
+      ],
+      "move": [
+       [
+        "log",
+        "back"
+       ],
+       [
+        "sam",
+        "back",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "log",
+        "visit /",
+        "mint"
+       ]
+      ],
+      "links": {
+       "sam": "solid",
+       "pod": "dashed",
+       "node": "dashed",
+       "log": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "All three containers belong to one Pod: one address, one node, one life."
+    ],
+    "part": 6
+   },
+   {
+    "title": "When a Pod alone is enough",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "sam",
+     "pod",
+     "node"
+    ],
+    "set": {
+     "node": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true,
+      "off": false
+     },
+     "pod": {
+      "rows": [
+       {
+        "label": "spec"
+       },
+       {
+        "label": "status"
+       }
+      ]
+     }
+    },
+    "links": {
+     "log": "hide"
+    },
+    "beats": [
+     {
+      "say": "Sam deletes the Pod, and nothing brings it back.",
+      "mark": [
+       "node"
+      ],
+      "move": [
+       [
+        "sam",
+        "req"
+       ],
+       [
+        "node",
+        "kill",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "node",
+        "empty",
+        "danger"
+       ]
+      ],
+      "set": {
+       "node": {
+        "pods": [],
+        "kubelet": true,
+        "off": false
+       },
+       "pod": {
+        "rows": [
+         {
+          "label": "deleted",
+          "mark": "bad"
+         },
+         {}
+        ]
+       }
+      },
+      "links": {
+       "sam": "solid",
+       "pod": "dashed",
+       "node": "solid"
+      }
+     },
+     {
+      "say": "The kubelet repairs containers, but only in a Pod that is there.",
+      "voice": "The cube-let repairs containers, but only in a Pod that is there.",
+      "mark": [
+       "node"
+      ],
+      "notes": [
+       [
+        "node",
+        "nothing to repair",
+        "sand"
+       ]
+      ],
+      "links": {
+       "sam": "dashed",
+       "pod": "dashed",
+       "node": "dashed"
+      }
+     },
+     {
+      "say": "For a test, this is fine: Sam sends the file again.",
+      "mark": [
+       "sam"
+      ],
+      "move": [
+       [
+        "sam",
+        "mine"
+       ],
+       [
+        "node",
+        "msg",
+        1600
+       ]
+      ],
+      "notes": [
+       [
+        "node",
+        "a test",
+        "mint"
+       ]
+      ],
+      "set": {
+       "node": {
+        "pods": [
+         "new"
+        ],
+        "kubelet": true,
+        "off": false
+       },
+       "pod": {
+        "rows": [
+         {
+          "label": "spec"
+         },
+         {
+          "label": "status"
+         }
+        ]
+       }
+      },
+      "links": {
+       "sam": "solid",
+       "pod": "dashed",
+       "node": "solid"
+      }
+     },
+     {
+      "say": "An app for customers needs a Deployment, because its controller makes new Pods.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "node",
+        "msg",
+        1600
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "a Deployment: 3 copies",
+        "mint"
+       ],
+       [
+        "node",
+        "3 Pods",
+        "mint"
+       ]
+      ],
+      "set": {
+       "node": {
+        "pods": [
+         "on",
+         "new",
+         "new"
+        ],
+        "kubelet": true,
+        "off": false
+       }
+      },
+      "links": {
+       "sam": "dashed",
+       "pod": "dashed",
+       "node": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "next",
+     "The limit",
+     "A Pod alone has no controller, so nobody replaces it."
+    ],
+    "part": 7
+   }
+  ]
+ }
+}

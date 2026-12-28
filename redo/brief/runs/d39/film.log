@@ -1,0 +1,451 @@
+$ kind create cluster --name bookshop
+Creating cluster "bookshop" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+Set kubectl context to "kind-bookshop"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-bookshop
+
+Not sure what to do next? 😅  Check out https://kind.sigs.k8s.io/docs/user/quick-start/
+23:18:39
+## before the image is in the node
+$ kubectl get pods
+NAME    READY   STATUS         RESTARTS   AGE
+early   0/1     ErrImagePull   0          13s
+[exit 0]
+  Normal   Scheduled  14s   default-scheduler  Successfully assigned default/early to bookshop-control-plane
+  Normal   Pulling    13s   kubelet            Pulling image "reader:1.0"
+  Warning  Failed     12s   kubelet            Failed to pull image "reader:1.0": failed to pull and unpack image "docker.io/library/reader:1.0": failed to resolve reference "docker.io/library/reader:1.0": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+  Warning  Failed     12s   kubelet            Error: ErrImagePull
+  Normal   BackOff    12s   kubelet            Back-off pulling image "reader:1.0"
+  Warning  Failed     12s   kubelet            Error: ImagePullBackOff
+$ kind load docker-image reader:1.0 --name bookshop
+Image: "reader:1.0" with ID "sha256:ec80d661b1358f9457b9dde379d8369e5a4f331054f66a81c66dd977b9eee342" not yet present on node "bookshop-control-plane", loading...
+$ docker exec bookshop-control-plane crictl images
+IMAGE                                           TAG                  IMAGE ID            SIZE
+docker.io/kindest/kindnetd                      v20260820-69b56db7   8e13ccc0aaa68       35.7MB
+docker.io/kindest/local-path-helper             v20260131-7181c60a   8f375e9f93513       2.74MB
+docker.io/kindest/local-path-provisioner        v20260820-69b56db7   0771a8a05619f       14.2MB
+docker.io/library/reader                1.0                  ec80d661b1358       148MB
+docker.io/library/reader                        1.0                  ec80d661b1358       148MB
+registry.k8s.io/coredns/coredns                 v1.14.6              fbccbf70a429f       21.2MB
+registry.k8s.io/etcd                            3.7.0-0              c2e426bbd1cd6       20.5MB
+registry.k8s.io/kube-apiserver-arm64            v1.37.0              6003d52023b9d       97.1MB
+registry.k8s.io/kube-apiserver                  v1.37.0              6003d52023b9d       97.1MB
+registry.k8s.io/kube-controller-manager-arm64   v1.37.0              b1ad0e33c9012       85.1MB
+registry.k8s.io/kube-controller-manager         v1.37.0              b1ad0e33c9012       85.1MB
+registry.k8s.io/kube-proxy-arm64                v1.37.0              550b682d81d41       84.5MB
+registry.k8s.io/kube-proxy                      v1.37.0              550b682d81d41       84.5MB
+registry.k8s.io/kube-scheduler-arm64            v1.37.0              384eabc4fe526       59.1MB
+registry.k8s.io/kube-scheduler                  v1.37.0              384eabc4fe526       59.1MB
+registry.k8s.io/pause                           3.10                 afb61768ce381       268kB
+[exit 0]
+## the file
+$ kubectl run reader --image=reader:1.0 --labels=app=reader --dry-run=client -o yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    app: reader
+  name: reader
+spec:
+  containers:
+  - image: reader:1.0
+    name: reader
+    resources: {}
+  dnsPolicy: ClusterFirst
+  restartPolicy: Always
+status: {}
+[exit 0]
+$ kubectl get pods
+No resources found in default namespace.
+[exit 0]
+$ kubectl apply -f reader.yaml
+Error from server (BadRequest): error when creating "reader.yaml": Pod in version "v1" cannot be handled as a Pod: strict decoding error: unknown field "spec.containers[0].imgae"
+[exit 1]
+$ kubectl get pods
+No resources found in default namespace.
+[exit 0]
+## wrong setting
+$ kubectl apply -f reader.yaml
+pod/reader created
+[exit 0]
+$ kubectl get pods
+NAME     READY   STATUS    RESTARTS   AGE
+reader   1/1     Running   0          4s
+[exit 0]
+$ kubectl get pods
+NAME     READY   STATUS    RESTARTS   AGE
+reader   1/1     Running   0          6s
+[exit 0]
+$ kubectl get pods --show-labels
+NAME     READY   STATUS    RESTARTS   AGE   LABELS
+reader   1/1     Running   0          6s    app=reader
+[exit 0]
+$ kubectl get pods -l app=reader
+NAME     READY   STATUS    RESTARTS   AGE
+reader   1/1     Running   0          6s
+[exit 0]
+$ kubectl get pods
+NAME     READY   STATUS    RESTARTS     AGE
+reader   1/1     Running   1 (2s ago)   11s
+[exit 0]
+--- 22 s after apply
+$ kubectl get pods
+NAME     READY   STATUS   RESTARTS      AGE
+reader   0/1     Error    1 (14s ago)   23s
+[exit 0]
+--- 60 s after apply
+$ kubectl get pod reader -o jsonpath={.status.phase} {.status.containerStatuses[0].state} {.status.containerStatuses[0].lastState}
+Running {"running":{"startedAt":"2026-12-28T06:21:03Z"}} {"terminated":{"containerID":"containerd://0df3f89918fed1c7843c00b2b4a76f05f28a4e05531aee10396ed44ac6d07392","exitCode":1,"finishedAt":"2026-12-28T06:20:42Z","reason":"Error","startedAt":"2026-12-28T06:20:36Z"}}[exit 0]
+$ kubectl logs reader
+reader 1.0 starts
+[exit 0]
+$ kubectl describe pod reader
+Name:             reader
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             bookshop-control-plane/172.23.0.2
+Start Time:       Sun, 27 Dec 2026 23:20:04 -0700
+Labels:           app=reader
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.6
+IPs:
+  IP:  10.244.0.6
+Containers:
+  reader:
+    Container ID:   containerd://c200e02475da378a05223d6a6dd21330fac6f4d0d30ba10387ca59044a76a839
+    Image:          reader:1.0
+    Image ID:       docker.io/library/import-2026-12-28@sha256:c046eb2fe37031623a90fd6e085e2823ad5c73a65823faa58e80f3a9c6629d0e
+    Port:           <none>
+    Host Port:      <none>
+    State:          Running
+      Started:      Sun, 27 Dec 2026 23:21:03 -0700
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    1
+      Started:      Sun, 27 Dec 2026 23:20:36 -0700
+      Finished:     Sun, 27 Dec 2026 23:20:42 -0700
+    Ready:          True
+    Restart Count:  3
+    Environment:
+      LIBRARY_HOTS:  library.bookshop.example
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-l6p7w (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-l6p7w:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ----               ----               -------
+  Normal   Scheduled  61s                default-scheduler  Successfully assigned default/reader to bookshop-control-plane
+  Warning  BackOff    23s (x2 over 44s)  kubelet            Back-off restarting failed container reader in pod reader_default(8714906e-c541-4933-999a-6bbc9ae94b44)
+  Normal   Pulled     2s (x4 over 59s)   kubelet            Container image "reader:1.0" already present on machine and can be accessed by the pod
+  Normal   Created    2s (x4 over 59s)   kubelet            Container created
+  Normal   Started    2s (x4 over 58s)   kubelet            Container started
+[exit 0]
+--- 480 s after apply
+$ kubectl get pods
+NAME     READY   STATUS             RESTARTS       AGE
+reader   0/1     CrashLoopBackOff   6 (101s ago)   8m1s
+[exit 0]
+$ kubectl describe pod reader
+Name:             reader
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             bookshop-control-plane/172.23.0.2
+Start Time:       Sun, 27 Dec 2026 23:20:04 -0700
+Labels:           app=reader
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.6
+IPs:
+  IP:  10.244.0.6
+Containers:
+  reader:
+    Container ID:   containerd://9aaaa93ce9d6b0e2bc1446ba608c4cbfbc03e9d15691a6083bf013445dce95d9
+    Image:          reader:1.0
+    Image ID:       docker.io/library/import-2026-12-28@sha256:c046eb2fe37031623a90fd6e085e2823ad5c73a65823faa58e80f3a9c6629d0e
+    Port:           <none>
+    Host Port:      <none>
+    State:          Waiting
+      Reason:       CrashLoopBackOff
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    1
+      Started:      Sun, 27 Dec 2026 23:26:18 -0700
+      Finished:     Sun, 27 Dec 2026 23:26:24 -0700
+    Ready:          False
+    Restart Count:  6
+    Environment:
+      LIBRARY_HOTS:  library.bookshop.example
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-l6p7w (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-l6p7w:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                   From               Message
+  ----     ------     ----                  ----               -------
+  Normal   Scheduled  8m2s                  default-scheduler  Successfully assigned default/reader to bookshop-control-plane
+  Normal   Pulled     108s (x7 over 8m)     kubelet            Container image "reader:1.0" already present on machine and can be accessed by the pod
+  Normal   Created    108s (x7 over 8m)     kubelet            Container created
+  Normal   Started    108s (x7 over 7m59s)  kubelet            Container started
+  Warning  BackOff    16s (x9 over 7m45s)   kubelet            Back-off restarting failed container reader in pod reader_default(8714906e-c541-4933-999a-6bbc9ae94b44)
+[exit 0]
+$ kubectl logs reader --previous
+reader 1.0 starts
+reader stops: LIBRARY_HOST is not set
+[exit 0]
+$ kubectl get pod reader -o yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"v1","kind":"Pod","metadata":{"annotations":{},"labels":{"app":"reader"},"name":"reader","namespace":"default"},"spec":{"containers":[{"env":[{"name":"LIBRARY_HOTS","value":"library.bookshop.example"}],"image":"reader:1.0","name":"reader"}]}}
+  creationTimestamp: "2026-12-28T06:20:04Z"
+  generation: 1
+  labels:
+    app: reader
+  name: reader
+  namespace: default
+  resourceVersion: "1480"
+  uid: 8714906e-c541-4933-999a-6bbc9ae94b44
+spec:
+  containers:
+  - env:
+    - name: LIBRARY_HOTS
+      value: library.bookshop.example
+    image: reader:1.0
+    imagePullPolicy: IfNotPresent
+    name: reader
+    resources: {}
+    terminationMessagePath: /dev/termination-log
+    terminationMessagePolicy: File
+    volumeMounts:
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-l6p7w
+      readOnly: true
+  dnsPolicy: ClusterFirst
+  enableServiceLinks: true
+  nodeName: bookshop-control-plane
+  preemptionPolicy: PreemptLowerPriority
+  priority: 0
+  restartPolicy: Always
+  schedulerName: default-scheduler
+  securityContext: {}
+  serviceAccount: default
+  serviceAccountName: default
+  terminationGracePeriodSeconds: 30
+  tolerations:
+  - effect: NoExecute
+    key: node.kubernetes.io/not-ready
+    operator: Exists
+    tolerationSeconds: 300
+  - effect: NoExecute
+    key: node.kubernetes.io/unreachable
+    operator: Exists
+    tolerationSeconds: 300
+  volumes:
+  - name: kube-api-access-l6p7w
+    projected:
+      defaultMode: 420
+      sources:
+      - serviceAccountToken:
+          expirationSeconds: 3607
+          path: token
+      - configMap:
+          items:
+          - key: ca.crt
+            path: ca.crt
+          name: kube-root-ca.crt
+      - downwardAPI:
+          items:
+          - fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.namespace
+            path: namespace
+status:
+  conditions:
+  - lastProbeTime: null
+    lastTransitionTime: "2026-12-28T06:20:06Z"
+    observedGeneration: 1
+    status: "True"
+    type: PodReadyToStartContainers
+  - lastProbeTime: null
+    lastTransitionTime: "2026-12-28T06:20:04Z"
+    observedGeneration: 1
+    status: "True"
+    type: Initialized
+  - lastProbeTime: null
+    lastTransitionTime: "2026-12-28T06:26:25Z"
+    message: 'containers with unready status: [reader]'
+    observedGeneration: 1
+    reason: ContainersNotReady
+    status: "False"
+    type: Ready
+  - lastProbeTime: null
+    lastTransitionTime: "2026-12-28T06:26:25Z"
+    message: 'containers with unready status: [reader]'
+    observedGeneration: 1
+    reason: ContainersNotReady
+    status: "False"
+    type: ContainersReady
+  - lastProbeTime: null
+    lastTransitionTime: "2026-12-28T06:20:04Z"
+    observedGeneration: 1
+    status: "True"
+    type: PodScheduled
+  containerStatuses:
+  - containerID: containerd://9aaaa93ce9d6b0e2bc1446ba608c4cbfbc03e9d15691a6083bf013445dce95d9
+    image: docker.io/library/reader:1.0
+    imageID: docker.io/library/import-2026-12-28@sha256:c046eb2fe37031623a90fd6e085e2823ad5c73a65823faa58e80f3a9c6629d0e
+    lastState:
+      terminated:
+        containerID: containerd://9aaaa93ce9d6b0e2bc1446ba608c4cbfbc03e9d15691a6083bf013445dce95d9
+        exitCode: 1
+        finishedAt: "2026-12-28T06:26:24Z"
+        reason: Error
+        startedAt: "2026-12-28T06:26:18Z"
+    name: reader
+    ready: false
+    resources: {}
+    restartCount: 6
+    started: false
+    state:
+      waiting:
+        message: back-off 5m0s restarting failed container=reader pod=reader_default(8714906e-c541-4933-999a-6bbc9ae94b44)
+        reason: CrashLoopBackOff
+    user:
+      linux:
+        gid: 0
+        supplementalGroups:
+        - 0
+        uid: 0
+    volumeMounts:
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-l6p7w
+      readOnly: true
+      recursiveReadOnly: Disabled
+  hostIP: 172.23.0.2
+  hostIPs:
+  - ip: 172.23.0.2
+  observedGeneration: 1
+  phase: Running
+  podIP: 10.244.0.6
+  podIPs:
+  - ip: 10.244.0.6
+  qosClass: BestEffort
+  resources: {}
+  startTime: "2026-12-28T06:20:04Z"
+[exit 0]
+--- 660 s after apply
+$ kubectl get pods
+NAME     READY   STATUS             RESTARTS        AGE
+reader   0/1     CrashLoopBackOff   6 (4m41s ago)   11m
+[exit 0]
+## the repair
+$ kubectl apply -f reader.yaml
+The Pod "reader" is invalid: spec: Forbidden: pod updates may not change fields other than `spec.containers[*].image`,`spec.initContainers[*].image`,`spec.activeDeadlineSeconds`,`spec.tolerations` (only additions to existing tolerations),`spec.terminationGracePeriodSeconds` (allow it to be set to 1 if it was previously negative)
+@@ -104,7 +104,7 @@
+    "EnvFrom": null,
+    "Env": [
+     {
+-     "Name": "LIBRARY_HOTS",
++     "Name": "LIBRARY_HOST",
+      "Value": "library.bookshop.example",
+      "ValueFrom": null
+     }
+
+[exit 1]
+$ kubectl replace --force -f reader.yaml
+pod "reader" deleted from default namespace
+pod/reader replaced
+[exit 0]
+$ kubectl get pods
+NAME     READY   STATUS    RESTARTS   AGE
+reader   1/1     Running   0          2s
+[exit 0]
+$ kubectl get pods
+NAME     READY   STATUS    RESTARTS   AGE
+reader   1/1     Running   0          8s
+[exit 0]
+$ kubectl logs reader
+reader 1.0 starts
+library: library.bookshop.example
+ready on port 8000
+[exit 0]
+$ curl -s localhost:8000
+<h1>Chapter one</h1>
+<p>The rain stopped, and the bus came.</p>
+[exit 0]
+port-forward:
+Forwarding from 127.0.0.1:8000 -> 8000
+Forwarding from [::1]:8000 -> 8000
+Handling connection for 8000
+$ kubectl logs reader
+redo/brief/runs/d39/lib.sh: line 4: 79645 Terminated: 15          kubectl port-forward pod/reader 20390:8000 > pf.txt 2>&1
+reader 1.0 starts
+library: library.bookshop.example
+ready on port 8000
+visit /
+[exit 0]
+## alone
+$ kubectl delete pod reader
+pod "reader" deleted from default namespace
+[exit 0]
+$ kubectl get pods
+No resources found in default namespace.
+[exit 0]
+$ kubectl config current-context
+kind-bookshop
+[exit 0]
+end
+redo/brief/runs/d39/film.sh: line 23: 44702 Terminated: 15          ( kubectl get pods -w 2>&1 | stamp > $O/watch1.txt )
+redo/brief/runs/d39/film.sh: line 23: 44703 Terminated: 15          ( kubectl get pods -w -n $n 2>&1 | stamp > $O/watch${n#try}.txt )
+redo/brief/runs/d39/film.sh: line 23: 44704 Terminated: 15          ( kubectl get pods -w -n $n 2>&1 | stamp > $O/watch${n#try}.txt )
