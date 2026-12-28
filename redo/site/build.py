@@ -54,7 +54,12 @@ def words(t):      # a long command goes on in the next line at a space, never i
         runs = [(k, "".join(c for _, c in g)) for k, g in itertools.groupby(zip(style[m.start():m.end()], m.group(0)), key=lambda q: q[0])]
         if len(runs) == 1: return f'<span class="w{" " + runs[0][0] if runs[0][0] else ""}">{esc(runs[0][1])}</span>'
         return '<span class="w">' + "".join(f'<span class="{k}">{esc(x)}</span>' if k else esc(x) for k, x in runs) + "</span>"
-    return re.sub(r"[^\s]+", one, t)
+    # the indent before a long word goes away on a phone (class ind), or the word jumps to the next line and leaves an empty one
+    out, last = [], 0
+    for m in re.finditer(r"\S+", t):
+        gap = t[last:m.start()]; tail = gap[gap.rfind("\n") + 1:] if "\n" in gap else ""
+        out.append(gap[:len(gap) - len(tail)] + (f'<span class="ind">{tail}</span>' if tail and len(m[0]) > 32 else tail) + one(m)); last = m.end()
+    return "".join(out) + t[last:]
 
 
 def after_cd(t, at):
