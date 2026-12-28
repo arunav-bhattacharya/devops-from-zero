@@ -12,7 +12,7 @@
   };
 
   S[31] = function () {
-    return { s: k.dos([['The backup on a different computer', 'One broken disk can take all', 2, '@copy', '@because'], ['Look at the counter of failed pieces', 'Postgres goes on without the archive', 3, '@look', '@because'], ['Write the steps down', 'On a bad day, nobody remembers', 4, '@write', '@because']],
+    return { s: k.dos([['The backup on a different computer', 'One broken disk can take all', 2, '@copy', '@because'], ['Look at the counter of failed copies', 'Postgres goes on without the archive', 3, '@look', '@because'], ['Write the steps down', 'On a bad day, nobody remembers', 4, '@write', '@because']],
       [['Do not try it in the live database', 'It still has good data', 5, '@not', '@because'], ['A follower is not a backup', 'It copies each mistake', 6, '@not', '@because'], ['Do not trust green alone', 'First ask: what did it test?', 7, '@not', '@before']]), dy: 0 };
   };
 

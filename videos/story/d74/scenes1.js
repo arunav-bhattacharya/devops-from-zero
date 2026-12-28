@@ -12,12 +12,14 @@
     s += V.pill(640, Y + 144, 'It keeps the lists of medicines', 0, o(2, '@keeps', 3), 25);
     s += card(96, 290, 180, V.clockD(166, Y - 24, 46, 1, 0) + text(232, Y - 26, '01:00', V.fz(34, 0, 700)) + text(232, Y + 8, 'each night', V.fz(23, V.MUT, 550)) + k.known('shell', 134, Y + 60, 36) + text(166, Y + 68, 'backup.sh', V.fz(24)), o(3, '@night', 0, ['3@script'])) + V.cx(241, Y - 128, 'The script', o(3, '@script'), 26);
     s += V.arr('M400,' + Y + ' H520', [534, Y], o(3, '@database'), NAVY, { w: 4, k: 1.3 }) + V.arr('M746,' + Y + ' H880', [894, Y], o(3, '@write'), NAVY, { w: 4, k: 1.3 });
-    s += card(908, 276, 180, k.known('source', 1046, Y - 34, 62) + '<text class="mono own" x="1046" y="' + (Y + 34) + '" text-anchor="middle" style="font-size:24px;font-weight:650;fill:#1F2A44">practice.sql</text>' + text(1046, Y + 68, 'All the data', V.mid(23, V.MUT, 550)), o(3, '@file', 0, ['3@file', '4@file'])) + V.cx(1046, Y - 128, 'One file', o(3, '@file', '4@backup'), 26) + V.cx(1046, Y - 128, 'The backup', o(4, '@backup'), 28, V.OK);
+    s += card(908, 276, 180, k.known('source', 1046, Y - 34, 62) + '<text class="mono own" x="1046" y="' + (Y + 34) + '" text-anchor="middle" style="font-size:24px;font-weight:650;fill:#1F2A44">practice.sql</text>', o(3, '@file', 0, ['3@file', '4@file'])) + V.p(text(1046, Y + 68, 'All the data', V.mid(23, V.MUT, 550)), o(3, '@file', '7@patient')) + V.cx(1046, Y - 128, 'One file', o(3, '@file', '4@backup'), 26) + V.cx(1046, Y - 128, 'The backup', o(4, '@backup'), 28, V.OK);
     s += V.pill(1046, Y + 124, 'A second copy', 0, o(4, '@copy', 5), 24);
     s += k.exit(166, 456, 0, o(5, '@zero', 0, ['5@zero']), { z: 72 }) + V.tx(218, 465, 'The code', o(5, '@code'), 24) + V.arr('M166,376 V396', [166, 410], o(5, '@ends'), NAVY, { a: 90 });
     s += V.arr('M340,456 H440', [454, 456], o(5, '@sign'), '#3F8F5F', { w: 4, k: 1.3 }) + V.sheet(470, 412, 340, 88, V.lampD(516, 456, 1) + text(550, 465, 'The sign is green', V.fz(27, V.OK, 700)), o(5, '@sign', 0, ['5@green', '6@green']), 'ok');
     s += V.sign(1184, Y - 90, 0, o(6, '@there'), 1.3);
     [['What is in the file?', 96, '@what'], ['How long is the way back?', 654, '@come']].forEach(function (q) { s += V.sheet(q[1], 546, 530, 92, text(q[1] + 92, 603, q[0], V.fz(30, 0, 700)), o(6, q[2], 0, ['6' + q[2]])) + V.ask(q[1] + 48, 592, o(6, q[2]), 25); });
+    // the proof: one wrong option (boxes.log)
+    s += k.exit(166, 456, 0, o(7, 0, 0, ['7@zero']), { z: 72 }) + V.pill(1010, 404, 'One wrong option', 0, o(7, '@option'), 25) + V.pill(1010, 458, '0 patients in the file', 'bad', o(7, '@patient', 0, ['7@patient']), 28);
     return { s: s, dy: 0 };
   };
 
@@ -73,16 +75,17 @@
   S[6] = function () {
     var s = '', X = V.tl.X, Y = V.tl.y, T = { b6a: [[V.bandAt('rpo', 26), 0]], b6: [[0, 0], [4, '@one', { x: V.bandAt('rto', 39) }, 900]] };
     s += V.axis(o(0)) + V.band('b6a', 'rpo', o(0)) + V.band('b6', 'rto', o(3, '@eleven')) + V.mark(1, '01:00', 'backup', 0, o(0)) + V.mark(15, '15:00', 'wrong command', 'bad', o(0));
-    s += V.name('rpo', 96, 480, o(0, 0, 0, ['6@rpo', '6@back']));
+    s += V.name('rpo', 96, 480, o(0, 0, 0, ['7@rpo', '7@back']));
     s += V.pill(X(20.5), Y - 42, 'What comes after it?', V.RTO, o(1, '@after', '3@eleven'), 28);
     s += k.duoI('practice-desk', 96, 540, 420, 'Practice Desk is stopped', 'Nobody can trust a list', o(2, '@stops', 4, ['2@stops']), {}, o(2, '@nobody', 4)) + V.who(V.clara, 700, 622, 1.15, '', o(2, '@doctors', 4)) + V.note(784, 536, 250, 104, o(2, '@paper', 4), 'The doctors') + V.tx(804, 610, 'write on paper', o(2, '@paper', 4), 25);
     s += V.mark(26, '02:00', 'the app is back', 0, o(3, '@night', '4@one')) + V.pill(X(20.5), Y - 118, '11 hours', 'bad', o(3, '@eleven', '4@one'), 29);
     s += talk(4, ['How long can you work on paper?'], ['One hour'], 146);
-    s += V.pill(X(16) + 42, Y - 110, '1 hour', V.RTO, o(4, '@one', '6@forward'), 29);
-    s += V.name('rto', 704, 480, o(5, '@called', 0, ['5@recovery', '6@rto', '6@forward']));
+    s += V.pill(X(16) + 42, Y - 110, '1 hour', V.RTO, o(4, '@one', '7@forward'), 29);
+    s += V.name('rto', 704, 480, o(6, '@called', 0, ['6@recovery', '7@rto', '7@forward']));
+    s += V.note(662, 536, 236, 104, o(5, '@sheets'), 'After one hour') + V.tx(680, 610, 'too many sheets', o(5, '@sheets'), 25, V.CLAY);
     // the two directions
-    s += V.arr('M' + (X(15) - 40) + ',' + (Y - 42) + ' H' + (X(8)), [X(8) - 14, Y - 42], o(6, '@back'), V.RPO[1], { a: 180, w: 7, k: 2 }) + V.arr('M' + (X(16) + 14) + ',' + (Y - 42) + ' H' + X(22), [X(22) + 14, Y - 42], o(6, '@forward'), V.RTO[1], { w: 7, k: 2 });
-    s += V.cx(X(11), Y - 64, 'looks back', o(6, '@back'), 27, V.RPO[2]) + V.cx(X(19.4), Y - 64, 'looks forward', o(6, '@forward'), 27, V.RTO[2]);
-    return { s: s, dy: 0, go: V.life(6, T) };
+    s += V.arr('M' + (X(15) - 40) + ',' + (Y - 42) + ' H' + (X(8)), [X(8) - 14, Y - 42], o(7, '@back'), V.RPO[1], { a: 180, w: 7, k: 2 }) + V.arr('M' + (X(16) + 14) + ',' + (Y - 42) + ' H' + X(22), [X(22) + 14, Y - 42], o(7, '@forward'), V.RTO[1], { w: 7, k: 2 });
+    s += V.cx(X(11), Y - 64, 'looks back', o(7, '@back'), 27, V.RPO[2]) + V.cx(X(19.4), Y - 64, 'looks forward', o(7, '@forward'), 27, V.RTO[2]);
+    return { s: s, dy: 0, go: V.life(7, T) };
   };
 })();

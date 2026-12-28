@@ -23,7 +23,7 @@ THINGS = {
     "emma": {"kind": "Person", "at": [-7, -7], "phone": [-6, -6], "name": "Emma", "opts": person("Emma", hold="laptop")},
     "live": {"kind": "Cylinder", "at": [-7, 7], "phone": [-6, 6], "name": "Live database", "tag": "over", "opts": {"mat": "blue"}},
     "store": {"kind": "Cabinet", "at": [7, 7], "phone": [6, 6], "name": "Second place", "opts": {"mat": "green"}},
-    "second": {"kind": "Cylinder", "at": [7, -7], "phone": [6, -6], "name": "Second database"},
+    "second": {"kind": "Cylinder", "at": [7, -7], "phone": [6, -6], "name": "Second database", "opts": {"mat": "slab"}},
     "paper": {"kind": "Form", "at": [0, 0], "phone": [0, 0], "name": "Journal", "tag": "over", "opts": {"rows": [{}, {}, {}]}},
 }
 LINKS = {"ask": ["emma", "live"], "save": ["live", "store"], "back": ["store", "second"], "look": ["emma", "second"], "table": ["second", "live"]}
@@ -70,7 +70,7 @@ STEPS = [
         beat("The backup is from one in the night, so fourteen hours of work are missing.", None,
              ["store"], [("save", "msg")], [("right", "from 01:00", "sand"), ("mid", "lost: RPO", "violet")], paper=rows("RPO!", "RTO")),
         beat("Then the way back starts, and the doctors wait until the second database is ready.", None,
-             ["second"], [("back", "mine")], [("low", "waiting time: RTO", "violet")], paper=rows("RPO", "RTO!")),
+             ["second"], [("back", "mine")], [("low", "waiting time: RTO", "plain")], paper=rows("RPO", "RTO!")),
         beat("The doctors permit five minutes of lost work, and one hour on paper.", None,
              ["paper"], [], [("mid", "5 min, 1 hour", "mint")], paper=rows("RPO+", "RTO+")),
     ], ("insight", "Key idea", "The RPO looks back from the accident, and the RTO looks forward."), paper={"name": "Two limits", **rows("RPO", "RTO")}),
@@ -108,7 +108,7 @@ STEPS = [
 
     step("Stop one moment before the accident", ["emma", "live", "store", "second", "paper"], ["ask", "back", "look"], [
         beat("An UPDATE with no WHERE gives all 1,003 rows the same medicine.", "An update with no where gives all one thousand and three rows the same medicine.",
-             ["live"], [("ask", "msg")], [("top", "1 different medicine", "danger")], off=["back", "look"], paper=rows("3 new+", "UPDATE!")),
+             ["live"], [("ask", "msg")], [("top", "one medicine for all", "danger")], off=["back", "look"], paper=rows("3 new+", "UPDATE!")),
         beat("Emma leaves it as it is, and gives a second database the base copy.", None,
              ["second"], [("back", "mine")], [("low", "from monday", "sand")], off=["ask", "look"], paper=rows("3 new+", "UPDATE!")),
         beat("The second database does each line of the journal, and it stops before the wrong one.", None,
@@ -132,7 +132,7 @@ STEPS = [
         beat("restore-test.sh writes a mark, and waits until the archive has it.", "The script restore test writes a mark, and waits until the archive has it.",
              ["store"], [("save", "mine")], [("right", "RPO: 5 minutes", "violet")], off=["back"], paper=rows("mark+", "time", "rows"), store={"open": 2}),
         beat("Then it builds a new database from the copy and the journal.", None,
-             ["second"], [("back", "mine")], [("low", "RTO: 1 hour", "violet")], paper=rows("mark+", "time+", "rows"), store={"open": 2}),
+             ["second"], [("back", "mine")], [("low", "RTO: 1 hour", "plain")], paper=rows("mark+", "time+", "rows"), store={"open": 2}),
         beat("If a piece is missing, the database starts, but the mark is not in it.", None,
              ["paper"], [("back", "msg")], [("mid", "RED", "danger")], paper=rows("mark!", "time+", "rows"), store={"open": 2}),
         beat("Only when the mark, the time and the rows are good, the sign is green.", None,

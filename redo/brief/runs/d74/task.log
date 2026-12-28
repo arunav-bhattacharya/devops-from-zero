@@ -33,7 +33,7 @@ $ docker compose up -d --build --wait
 
 #9 exporting to image
 #9 exporting layers done
-#9 writing image sha256:d78242ea90fdb7fe3e3c07e2611f53a7280b047a6d8d33379300f81a3f9a2fa4 done
+#9 writing image sha256:b5d8b577e4e41d62b685daaddfef97d5a076504fc264dea49f786e9e7bb251e8 done
 #9 naming to docker.io/library/desk-db:1 done
 #9 DONE 0.0s
 
@@ -66,15 +66,15 @@ $ docker exec desk-live psql -c "INSERT INTO appointment (patient, day)
 VALUES ('Ines Holm', '2027-01-11'), ('Mila Berg', '2027-01-12');"
 INSERT 0 2
 $ T=$(docker logs desk-live 2>&1 | grep "DELETE FROM medicine" | tail -1 | cut -c1-19)
-   [T is 2026-12-28 16:22:16]
+   [T is 2026-12-28 17:49:06]
 $ docker compose run --rm second cp -r /base/monday /restore/data
  Volume desk-restore Creating 
  Volume desk-restore Created 
- Container desk-backup-second-run-0e2888228fac Creating 
- Container desk-backup-second-run-0e2888228fac Created 
+ Container desk-backup-second-run-73c91db9fef7 Creating 
+ Container desk-backup-second-run-73c91db9fef7 Created 
 $ docker compose run --rm second touch /restore/data/recovery.signal
- Container desk-backup-second-run-8ac213fb3f1d Creating 
- Container desk-backup-second-run-8ac213fb3f1d Created 
+ Container desk-backup-second-run-ff5c1baa2f41 Creating 
+ Container desk-backup-second-run-ff5c1baa2f41 Created 
 $ TARGET="$T+00" docker compose up -d --wait second
  Container desk-second Creating 
  Container desk-second Created 
@@ -117,11 +117,11 @@ desk-restore
 $ docker compose run --rm second cp -r /base/monday /restore/data
  Volume desk-restore Creating 
  Volume desk-restore Created 
- Container desk-backup-second-run-caf1346e59e8 Creating 
- Container desk-backup-second-run-caf1346e59e8 Created 
+ Container desk-backup-second-run-e22a232599ab Creating 
+ Container desk-backup-second-run-e22a232599ab Created 
 $ docker compose run --rm second touch /restore/data/recovery.signal
- Container desk-backup-second-run-07d7339a6736 Creating 
- Container desk-backup-second-run-07d7339a6736 Created 
+ Container desk-backup-second-run-b1178505d98a Creating 
+ Container desk-backup-second-run-b1178505d98a Created 
 $ docker compose up -d --wait second
  Container desk-second Creating 
  Container desk-second Created 
@@ -130,8 +130,8 @@ $ docker compose up -d --wait second
  Container desk-second Waiting 
  Container desk-second Healthy 
 $ docker logs desk-second 2>&1 | grep -E "last completed|recovery complete"
-2026-12-28 16:23:25.818 UTC [19] LOG:  last completed transaction was at log time 2026-12-28 16:22:52.842941+00
-2026-12-28 16:23:25.924 UTC [19] LOG:  archive recovery complete
+2026-12-28 17:50:17.962 UTC [18] LOG:  last completed transaction was at log time 2026-12-28 17:49:43.493015+00
+2026-12-28 17:50:18.026 UTC [18] LOG:  archive recovery complete
 $ docker exec desk-second psql -c "SELECT count(*) FROM medicine;"
  count 
 -------
@@ -150,15 +150,15 @@ desk-restore
 $ docker exec desk-live psql -c "DROP TABLE appointment;"
 DROP TABLE
 $ T=$(docker logs desk-live 2>&1 | grep "DROP TABLE appointment" | tail -1 | cut -c1-19)
-   [T is 2026-12-28 16:23:29]
+   [T is 2026-12-28 17:50:21]
 $ docker compose run --rm second cp -r /base/monday /restore/data
  Volume desk-restore Creating 
  Volume desk-restore Created 
- Container desk-backup-second-run-cece3de705df Creating 
- Container desk-backup-second-run-cece3de705df Created 
+ Container desk-backup-second-run-4c2fd85be727 Creating 
+ Container desk-backup-second-run-4c2fd85be727 Created 
 $ docker compose run --rm second touch /restore/data/recovery.signal
- Container desk-backup-second-run-123e7f1e5855 Creating 
- Container desk-backup-second-run-123e7f1e5855 Created 
+ Container desk-backup-second-run-c41e9823005d Creating 
+ Container desk-backup-second-run-c41e9823005d Created 
 $ TARGET="$T+00" docker compose up -d --wait second
  Container desk-second Creating 
  Container desk-second Created 
@@ -187,12 +187,12 @@ $ docker exec desk-live psql -c "SELECT count(*) FROM appointment;"
 ## how a nearly empty piece packs, and the size of the archive
 $ docker exec desk-live bash -c 'P=$(ls /archive/0*[0-9A-F] | tail -1); wc -c < $P; gzip < $P | wc -c'
 16777216
-93320
+93239
 
 ## clean up
 $ docker compose --profile second down -v
- Container desk-second Stopping 
  Container desk-live Stopping 
+ Container desk-second Stopping 
  Container desk-second Stopped 
  Container desk-second Removing 
  Container desk-second Removed 
@@ -200,21 +200,20 @@ $ docker compose --profile second down -v
  Container desk-live Removing 
  Container desk-live Removed 
  Network desk-backup_default Removing 
- Volume desk-restore Removing 
  Volume desk-base Removing 
  Volume desk-archive Removing 
  Volume desk-live-data Removing 
+ Volume desk-restore Removing 
+ Volume desk-base Removed 
  Volume desk-archive Removed 
  Volume desk-live-data Removed 
  Volume desk-restore Removed 
- Volume desk-base Removed 
  Network desk-backup_default Removed 
 $ rm -f night.sql empty.sql good.sql restore-test.log
 
 $ docker rmi desk-db:1
 Untagged: desk-db:1
-Deleted: sha256:d78242ea90fdb7fe3e3c07e2611f53a7280b047a6d8d33379300f81a3f9a2fa4
+Deleted: sha256:b5d8b577e4e41d62b685daaddfef97d5a076504fc264dea49f786e9e7bb251e8
 $ docker volume ls -q --filter name=desk
-
 
 ## left behind: []

@@ -30,14 +30,14 @@ The numbers come from a Mac with 12 cores that also had other work. Your seconds
 So with two million changes, the new way was slower than the dump. The cure is a newer base copy: then less journal comes after it. For the same reason, measure your real database, and do not trust a number from this page.""",
     GZ="with `gzip`, the last piece of our archive went from 16.8 MB to 93 kB",
     XID="762", XIDW="seven hundred and sixty-two", CLOCK="15:54:29.026", MS="26", TARGET="2026-12-28 15:54:29+00",
-    GREEN="“GREEN 1003 medicines, the mark is there, 3 s”", RED="“RED the mark is not there: a piece is missing”", FOLLOW="15 ms later",
+    GREEN="“GREEN 1003 medicines, the mark is there, 3 s”", RED="“RED the mark is not there: a piece is missing”", FOLLOW="In a test: in less than 1 second",
     LOOKJ="1", REDO="LOG:  redo starts at 0/1C11D10\nLOG:  redo done at 0/1C2C508 ...",
     STAT="""$ docker exec desk-live psql -c \\
     "SELECT archived_count, failed_count FROM pg_stat_archiver;"
  archived_count | failed_count
 ----------------+--------------
               3 |            6""",
-    STOP="LOG:  recovery stopping before commit of transaction 762,\n      time 2026-12-28 15:54:29.032558+00",
+    STOP="LOG:  recovery stopping before\n      commit of transaction 762,\n      time 2026-12-28\n      15:54:29.032558+00",
     REDS="$ ./restore-test.sh\n2026-12-28 09:42 RED the mark is not there: a piece is missing",
 )
 FINE = ["running"]

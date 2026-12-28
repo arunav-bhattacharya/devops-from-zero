@@ -1,0 +1,277 @@
+
+## box 1: Two green nights: finished
+docker compose up -d --build --wait
+docker exec desk-live pg_dump > night.sql; echo "code $?"
+grep -c patient- night.sql
+docker exec desk-live pg_dump --schema-only > empty.sql; echo "code $?"
+grep -c patient- empty.sql
+echo BOX_END_$((1+1))
+ => [internal] load local bake definitions                                 0.0s
+ => => transferring context: 32B                                           0.0s
+ => CACHED [2/3] RUN install -d -o postgres -g postgres -m 700 /archive /  0.0s
+ => CACHED [3/3] COPY tables.sql /docker-entrypoint-initdb.d/              0.0s
+ => exporting to image                                                     0.0s
+ => => exporting layers                                                    0.0s
+ => => writing image sha256:6fc118b662590f772cdae55d1285ad85b0b09f9981862  0.0s
+ => => naming to docker.io/library/desk-db:1                      0.0s
+ => resolving provenance for metadata file                                 0.0s
+ => [internal] load local bake definitions                                 0.0s
+ => => reading from stdin 653B                                             0.0s
+ => [internal] load build definition from Dockerfile                       0.0s
+ => => transferring dockerfile: 185B                                       0.0s
+ => [internal] load metadata for docker.io/library/postgres:18             0.0s
+ => [internal] load .dockerignore                                          0.0s
+ => => transferring context: 2B                                            0.0s
+ => [1/3] FROM docker.io/library/postgres:18                               0.0s
+ => [internal] load build context                                          0.0s
+ => => transferring context: 32B                                           0.0s
+ => CACHED [2/3] RUN install -d -o postgres -g postgres -m 700 /archive /  0.0s
+ => CACHED [3/3] COPY tables.sql /docker-entrypoint-initdb.d/              0.0s
+ => exporting to image                                                     0.0s
+ => => exporting layers                                                    0.0s
+ => => writing image sha256:6fc118b662590f772cdae55d1285ad85b0b09f9981862  0.0s
+ => => naming to docker.io/library/desk-db:1                      0.0s
+ => resolving provenance for metadata file                                 0.0s
+ ⠋ Container desk-live         Starting                            0.1s
+ ⠙ Container desk-live         Waiting                             0.2s
+ ⠹ Container desk-live         Waiting                             0.3s
+ ⠸ Container desk-live         Waiting                             0.4s
+ ⠼ Container desk-live         Waiting                             0.5s
+ ⠴ Container desk-live         Waiting                             0.6s
+ ⠦ Container desk-live         Waiting                             0.7s
+ ⠧ Container desk-live         Waiting                             0.8s
+ ⠇ Container desk-live         Waiting                             0.9s
+ ⠏ Container desk-live         Waiting                             1.0s
+ ⠋ Container desk-live         Waiting                             1.1s
+ ⠙ Container desk-live         Waiting                             1.2s
+ ⠹ Container desk-live         Waiting                             1.3s
+ ⠸ Container desk-live         Waiting                             1.4s
+ ⠼ Container desk-live         Waiting                             1.5s
+ ⠴ Container desk-live         Waiting                             1.6s
+What's next:
+    Filter, search, and stream logs from all your Compose services
+    in one place with Docker Desktop's Logs view. ]8;;docker-desktop://dashboard/logs?appId=desk-backup\docker-desktop://dashboard/logs?appId=desk-backup]8;;\
+code 0
+1000
+code 0
+0
+BOX_END_2
+
+## box 3: Take a dump all the way back: finished
+grep -nE '^(CREATE TABLE|COPY|CREATE INDEX)' night.sql
+docker exec desk-live createdb try
+time docker exec -i desk-live psql -q -d try < night.sql
+docker exec desk-live psql -d try -c "SELECT count(*) FROM medicine;"
+docker exec desk-live dropdb try
+echo BOX_END_$((1+1))
+30:CREATE TABLE public.appointment (
+58:CREATE TABLE public.medicine (
+86:CREATE TABLE public.restore_mark (
+98:COPY public.appointment (id, patient, day, written_at) FROM stdin;
+106:COPY public.medicine (id, patient, name, written_at) FROM stdin;
+1114:COPY public.restore_mark (mark, at) FROM stdin;
+1160:CREATE INDEX medicine_patient ON public.medicine USING btree (patient);
+ set_config
+------------
+(1 row)
+ setval
+--------
+      1
+(1 row)
+ setval
+--------
+   1000
+(1 row)
+docker exec -i desk-live psql -q -d try < night.sql  0.03s user 0.03s system 39% cpu 0.160 total
+ count
+-------
+  1000
+(1 row)
+BOX_END_2
+
+## box 4: Stop Postgres in the middle: finished
+docker exec desk-live psql -c "INSERT INTO medicine (patient, name) \
+VALUES ('Test Person', 'Magnesium');"
+./look.sh Magnesium
+docker kill desk-live
+docker start desk-live
+sleep 3
+docker logs desk-live 2>&1 | grep "LOG:  redo"
+./look.sh Magnesium
+docker exec desk-live psql -c "DELETE FROM medicine \
+WHERE name = 'Magnesium';"
+echo BOX_END_$((1+1))
+INSERT 0 1
+in the file of the table: 0
+in the journal: 1
+desk-live
+desk-live
+2026-12-28 17:45:38.285 UTC [19] LOG:  redo starts at 0/20ADEA0
+2026-12-28 17:45:38.286 UTC [19] LOG:  redo done at 0/20B1DE8 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+in the file of the table: 1
+in the journal: 1
+DELETE 1
+BOX_END_2
+
+## box 5: Make a base copy, and three rows after it: finished
+docker exec desk-live pg_basebackup -D /base/monday -c fast
+docker exec desk-live du -sh /base/monday
+docker exec desk-live psql -c "INSERT INTO medicine (patient, name) \
+VALUES ('Ines Holm', 'Iron'), ('Otto Lind', 'Ibuprofen'), \
+('Mila Berg', 'Insulin');"
+docker exec desk-live psql -c "SELECT count(*), count(DISTINCT name) FROM medicine;"
+sleep 65
+docker exec desk-live ls -l /archive
+echo BOX_END_$((1+1))
+47M	/base/monday
+INSERT 0 3
+ count | count
+-------+-------
+  1003 |     9
+(1 row)
+total 65552
+-rw------- 1 postgres postgres 16777216 Dec 28 17:45 000000010000000000000001
+-rw------- 1 postgres postgres 16777216 Dec 28 17:45 000000010000000000000002
+-rw------- 1 postgres postgres 16777216 Dec 28 17:45 000000010000000000000003
+-rw------- 1 postgres postgres      338 Dec 28 17:45 000000010000000000000003.00000028.backup
+-rw------- 1 postgres postgres 16777216 Dec 28 17:46 000000010000000000000004
+BOX_END_2
+
+## box 6: The accident, and the second before it: finished
+docker exec desk-live psql -c "UPDATE medicine SET name = 'Vitamin D';"
+docker exec desk-live psql -c "SELECT count(*), count(DISTINCT name) FROM medicine;"
+docker exec desk-live psql -c "INSERT INTO appointment (patient, day) \
+VALUES ('Ines Holm', '2027-01-11');"
+sleep 65
+T=$(docker logs desk-live 2>&1 | grep "UPDATE medicine" | tail -1 | cut -c1-19)
+docker compose run --rm second cp -r /base/monday /restore/data
+docker compose run --rm second touch /restore/data/recovery.signal
+TARGET="$T+00" docker compose up -d --wait second
+docker logs desk-second 2>&1 | grep recovery
+docker exec desk-second psql -c "SELECT count(*), count(DISTINCT name) FROM medicine;"
+echo BOX_END_$((1+1))
+UPDATE 1003
+ count | count
+-------+-------
+  1003 |     1
+(1 row)
+INSERT 0 1
+ ⠋ Container desk-second Starting                                  0.1s
+ ⠙ Container desk-second Waiting                                   0.2s
+ ⠹ Container desk-second Waiting                                   0.3s
+ ⠸ Container desk-second Waiting                                   0.4s
+ ⠼ Container desk-second Waiting                                   0.5s
+ ⠴ Container desk-second Waiting                                   0.6s
+ ⠦ Container desk-second Waiting                                   0.7s
+ ⠧ Container desk-second Waiting                                   0.8s
+ ⠇ Container desk-second Waiting                                   0.9s
+ ⠏ Container desk-second Waiting                                   1.0s
+ ⠋ Container desk-second Waiting                                   1.1s
+ ⠙ Container desk-second Waiting                                   1.2s
+ ⠹ Container desk-second Waiting                                   1.3s
+ ⠸ Container desk-second Waiting                                   1.4s
+ ⠼ Container desk-second Waiting                                   1.5s
+ ⠴ Container desk-second Waiting                                   1.6s
+What's next:
+    Filter, search, and stream logs from all your Compose services
+    in one place with Docker Desktop's Logs view. ]8;;docker-desktop://dashboard/logs?appId=desk-backup\docker-desktop://dashboard/logs?appId=desk-backup]8;;\
+2026-12-28 17:47:54.694 UTC [19] LOG:  starting backup recovery with redo LSN 0/3000028, checkpoint LSN 0/3000080, on timeline ID 1
+2026-12-28 17:47:54.748 UTC [19] LOG:  starting point-in-time recovery to 2026-12-28 17:46:48+00
+2026-12-28 17:47:54.840 UTC [19] LOG:  completed backup recovery with redo LSN 0/3000028 and end LSN 0/3000120
+2026-12-28 17:47:54.840 UTC [19] LOG:  consistent recovery state reached at 0/3000120
+2026-12-28 17:47:54.843 UTC [19] LOG:  recovery stopping before commit of transaction 779, time 2026-12-28 17:46:48.210876+00
+2026-12-28 17:47:54.883 UTC [19] LOG:  archive recovery complete
+2026-12-28 17:47:54.884 UTC [17] LOG:  checkpoint starting: end-of-recovery immediate wait
+ count | count
+-------+-------
+  1003 |     9
+(1 row)
+BOX_END_2
+
+## box 7: Give the live table its names back: finished
+docker exec desk-second psql -c "CREATE TABLE medicine_good AS \
+SELECT * FROM medicine;"
+docker exec desk-second pg_dump -t medicine_good > good.sql
+docker exec -i desk-live psql -q < good.sql
+docker exec desk-live psql -c "UPDATE medicine \
+SET name = medicine_good.name FROM medicine_good \
+WHERE medicine.id = medicine_good.id;"
+docker exec desk-live psql -c "SELECT count(*), count(DISTINCT name) FROM medicine;"
+docker exec desk-live psql -c "SELECT patient, day FROM appointment;"
+docker exec desk-live psql -c "DROP TABLE medicine_good;"
+docker compose rm -sfv second
+docker volume rm desk-restore
+echo BOX_END_$((1+1))
+SELECT 1003
+ set_config
+------------
+(1 row)
+UPDATE 1003
+ count | count
+-------+-------
+  1003 |     9
+(1 row)
+  patient  |    day
+-----------+------------
+ Ines Holm | 2027-01-11
+(1 row)
+DROP TABLE
+ ⠋ Container desk-second Stopping                                  0.1s
+ ⠙ Container desk-second Stopping                                  0.2s
+Going to remove desk-second
+desk-restore
+BOX_END_2
+
+## box 8: Green, red, green: finished
+./restore-test.sh; echo "code $?"
+docker exec desk-live psql -c "INSERT INTO appointment (patient, day) \
+VALUES ('Mila Berg', '2027-01-12');"
+P=$(docker exec desk-live psql -qAt -c "SELECT pg_walfile_name(pg_switch_wal());")
+sleep 3
+docker exec desk-live mv /archive/$P /tmp/lost
+./restore-test.sh; echo "code $?"
+docker exec desk-live mv /tmp/lost /archive/$P
+./restore-test.sh; echo "code $?"
+echo BOX_END_$((1+1))
+2026-12-28 10:48 GREEN 1003 medicines, the mark is there, 1 s
+code 0
+INSERT 0 1
+2026-12-28 10:49 RED the mark is not there: a piece is missing
+code 1
+2026-12-28 10:50 GREEN 1003 medicines, the mark is there, 3 s
+code 0
+BOX_END_2
+
+## a half piece in the archive: the command refuses it, and copies it again after we delete the half one: finished
+docker exec desk-live bash -c 'P=$(psql -qAt -c "SELECT pg_walfile_name(pg_current_
+docker exec desk-live psql -qAt -c "INSERT INTO appointment (patient, day) VALUES ('Half Piece', '2027-01-13'); SELECT 1;"
+docker exec desk-live psql -qAt -c "SELECT pg_switch_wal();"
+sleep 8
+docker exec desk-live bash -c 'wc -c /archive/$(cat /tmp/half)'
+docker exec desk-live psql -c "SELECT archived_count, failed_count FROM pg_stat_archiver;"
+docker exec desk-live bash -c 'rm /archive/$(cat /tmp/half)'
+sleep 70
+docker exec desk-live bash -c 'wc -c /archive/$(cat /tmp/half)'
+docker exec desk-live psql -c "SELECT archived_count, failed_count FROM pg_stat_archiver;"
+echo BOX_END_$((1+1))
+1
+0/A000278
+5 /archive/00000001000000000000000A
+ archived_count | failed_count
+----------------+--------------
+              9 |            3
+(1 row)
+16777216 /archive/00000001000000000000000A
+ archived_count | failed_count
+----------------+--------------
+             11 |            3
+(1 row)
+BOX_END_2
+
+## recovery.signal with no restore_command: finished
+docker run --rm --name desk-none -e PGDATA=/restore/data -v desk-base:/base:ro desk
+echo BOX_END_$((1+1))
+2026-12-28 17:52:07.616 UTC [14] FATAL:  must specify "restore_command" when standby mode is not enabled
+BOX_END_2
+
+## left behind: []

@@ -51,6 +51,8 @@ Both are lengths of time, and the accident stands between them. So calculate the
 - Lost work: 15:00 minus 01:00 is 14 hours.
 - Waiting time: from 15:00 to 02:00 is 11 hours.
 
+Where do the limits come from? The doctors can write the last five minutes again from memory, but not the last hour. And after one hour on paper, the sheets are so many that nobody finds the right one. Ask your own users for such a reason. A limit without a reason is only a wish.
+
 The two limits need different cures. More copies in a day make the lost piece shorter, but not the way back. A quicker way back does not bring one more row.
 
 Do not write zero for both. Each limit costs money: more disk, a second computer, more work. Ask for each kind of data, because the answers are different. The search history of an app can lose a day. A list of medicines cannot.
@@ -68,7 +70,7 @@ COPY public.medicine (id, patient, name, written_at) FROM stdin;
 CREATE INDEX medicine_patient ON public.medicine ...
 ```
 
-`COPY` is the quick way of Postgres to load rows: one line of text for each row. `CREATE INDEX` comes after all rows, because one sort at the end is quicker than a change of the sorted list for each row.
+`COPY` is the quick way of Postgres to load rows: one line of text for each row. `CREATE INDEX` builds an index: a sorted list of one column, here of the patients. Each entry points to its row, so a search does not read all rows. The line comes after all rows, because one sort at the end is quicker than a change of the sorted list for each row.
 
 What does this cost? We measured the dump and its way back for three sizes, three times each. The middle value stands in the table:
 
@@ -80,7 +82,7 @@ But a dump knows only the moment at which it began. You cannot go to a later mom
 
 S4 = """Postgres writes each change two times: first one line into the journal, later the change in the file of the table. The answer "saved" comes between the two.
 
-Why not directly into the table? The rows of ten patients are at ten places of a large file, and their index entries are at ten more places. The journal needs only one place: its end. Then Postgres collects the other changes in memory, and writes them to the files together. This moment is called a checkpoint, and with the standard settings it comes after five minutes at the latest.
+Why not directly into the table? The rows of ten patients are at ten places of a large file, and their index entries are at ten more places. The journal needs only one place: its end. Postgres keeps the other changes in the memory of the computer, which is quick but empty after a stop. Later, it writes them to the files together. This moment is called a checkpoint, and with the standard settings it comes after five minutes at the latest.
 
 So for some minutes, a new row is only in two places: in the memory, and in the journal. The script `look.sh` of the lab shows it. It counts a word in the files on the disk:
 
@@ -108,6 +110,8 @@ S5 = """Two things go to the second place: a copy of all files, and each piece o
 | Has | All files: tables, indexes, all databases of this Postgres | Each change, with the time of its transaction |
 | Alone | One moment: the end of the copy | Nothing, because it needs a start |
 
+In the command of the base copy, `-D /base/monday` is the folder for the copy. `-c fast` says: write the changes from the memory to the files now. Without it, the copy can wait some minutes before it begins.
+
 These lines of `compose.yaml` turn the archive on:
 
 ```yaml compose.yaml:4
@@ -127,23 +131,32 @@ Look at the archive one time a day, because the app does not feel a fault here:
 @@STAT@@
 ```
 
-`failed_count` grows when the second place is full or closed. Here we closed it for some seconds. Postgres goes on, and it keeps all pieces on the live disk. If this lasts for days, that disk gets full, and then the database stops.
+`failed_count` grows when the second place is full or closed. Here we closed it for some seconds. Postgres keeps all these pieces on the live disk. After some days, that disk is full, and the database stops.
 
 What does the minute cost? A piece always has 16 MB, also when it is nearly empty. One piece in each minute is 1,440 × 16 MB, about 23 GB in a day. A nearly empty piece packs well: @@GZ@@.
 
-`cp` in this lab is only an example, and we saw its weak point. In one of our runs, the disk was full in the middle of a copy. A piece with 8,192 bytes stayed in the archive, in place of 16,777,216. When the disk had space again, the command still refused, because the name was there. Some minutes later, `failed_count` was at 36.
+Why not ten seconds? This is six times as much, about 138 GB. Why not five minutes? Then the full limit is used up, and no time is left for a copy that fails and is tried again.
 
-The cure by hand is to delete the half piece. Postgres then copies it again.
+`cp` in this lab is only an example. In one of our runs, the disk was full in the middle of a copy, and a half piece stayed in the archive. After that, the command refused each new try, because the name was there. The cure is to delete the half piece. Postgres then copies it again.
 
 In production, take a tool such as pgBackRest or Barman. It checks each piece, packs it, sends it to a different computer and deletes old ones."""
 
-S6 = """Build a second database beside the live one, and tell it the time at which it must stop. Four things are necessary:
+S6 = """First the accident. `UPDATE` changes rows, and `WHERE` says which ones:
+
+| Command | Rows that change |
+|---|---|
+| `UPDATE medicine SET name = 'Vitamin D' WHERE patient = 'Otto Lind';` | 1 |
+| `UPDATE medicine SET name = 'Vitamin D';` | All: 1,003 |
+
+The second command is correct for Postgres, so it gives no error. Postgres saves all 1,003 rows as one change: all of them, or none. Such a change is a transaction, and it has a number. The log below stops before number @@XID@@.
+
+Now the way back. Build a second database beside the live one, and tell it the time at which it must stop. Four things are necessary:
 
 | Thing | In the lab | Without it |
 |---|---|---|
 | A copy of the base copy | `/restore/data` | You change your only base copy |
 | An empty file | `recovery.signal` | Postgres starts as normal, at the moment of the copy |
-| The way to the archive | `restore_command` | It finds no journal |
+| The way to the archive | `restore_command` | Postgres does not start |
 | The target | `recovery_target_time` | It does the full journal, also the accident |
 
 The command that gives the time is short, because `compose.yaml` has the rest:
@@ -202,9 +215,13 @@ How long did it take? We measured the two ways back for the same data:
 
 The new way needs time for two things: the copy of the files, and the journal. We changed rows after the base copy, and measured again:
 
-@@TABLE_J@@"""
+@@TABLE_J@@
 
-S8 = """A script brings the backup back each week. It says GREEN only when three things are true:
+This is the reason for a new base copy each night. But do not make one each hour: each copy reads the full database again, and needs the full disk space again."""
+
+S8 = """A script brings the backup back each week. Why each week? A backup that works today can break tomorrow: a disk is full, or somebody changes a password. Nobody sees this before the next test. So the time between two tests is the longest time in which you trust a broken backup. For Practice Desk, it was two years.
+
+The script says GREEN only when three things are true:
 
 | Check | Limit | The red text |
 |---|---|---|
@@ -220,7 +237,7 @@ The mark is one row with a new name, and the script writes it at the start of ea
 
 A test that can never be red is only one more green sign. So make it red one time by hand, before you trust it.
 
-Start the script from a timetable, for example with `cron`. It ends with the exit code 1 when it is red, and it writes each result into `restore-test.log`. Send this code to the place where your team sees its alarms. Also give an alarm when no new line came for eight days, because a test that does not run is never red.
+Start the script from a timetable, for example with `cron`. It ends with the exit code 1 when it is red, and it writes each result into `restore-test.log`. Send this code to the place where your team sees its alarms. Also give an alarm when no new line came for eight days, because a test that does not run is never red. This is one week, and one day for a late start.
 
 A follower is not a backup. We gave the live database a second one that copies the journal all the time. After the wrong UPDATE, it also had one medicine for all patients. Such a follower takes over when a computer breaks. Against a wrong command, you need a copy that waits.
 
@@ -395,15 +412,15 @@ L = {
         "steps": [
             {"say": "Read three accidents, and choose the way back before you read on. The first one: the disk of the live database is dead at 11:20. The base copy is from 01:00, and the archive has each piece until 11:19. There is no wrong command here, so you want all lines of the journal. Give no target. Postgres does the journal to its end, and about one minute of work is lost.",
              "code": "docker compose run --rm second \\\n    cp -r /base/monday /restore/data\ndocker compose run --rm second \\\n    touch /restore/data/recovery.signal\ndocker compose up -d --wait second", "lang": "bash"},
-            {"say": "The second one: at 14:05:12, somebody runs `DROP TABLE appointment;` in the wrong window. You find the time in the log. The target is the start of this second. The full table is gone in the live database, so no UPDATE is necessary: a dump of this one table brings it back.",
-             "code": "TARGET=\"2026-12-28 14:05:12+00\" \\\n    docker compose up -d --wait second\ndocker exec desk-second \\\n    pg_dump -t appointment > appointment.sql", "lang": "bash"},
+            {"say": "The second one: at 14:05:12, somebody runs `DROP TABLE appointment;` in the wrong window. You find the time in the log. The target is the start of this second. The full table is gone in the live database, so no UPDATE is necessary: a dump of this one table brings it back. First run the `cp` and the `touch` command of the first accident again.",
+             "code": "TARGET=\"2026-12-28 14:05:12+00\" \\\n    docker compose up -d --wait second\ndocker exec desk-second \\\n    pg_dump -t appointment > appointment.sql\ndocker exec -i desk-live psql -q \\\n    < appointment.sql", "lang": "bash"},
             {"say": "The third one: a fault in the app wrote wrong medicines for nine days, and somebody sees it only now. Your base copies are only seven days old at most. No copy is from before the fault, so no target helps. This is why you keep some older base copies too, with their journal, for example one for each month.",
              "code": "$ docker exec desk-live ls /base\nmonday", "lang": "text"}]},
     "lab": {
         "title": "A bad day, with a clock", "minutes": 20,
         "files": ["labs/practice-desk-backup/compose.yaml", "labs/practice-desk-backup/restore-test.sh", "labs/practice-desk-backup/look.sh", "labs/practice-desk-backup/tables.sql"],
         "run": "docker compose up -d --build --wait",
-        "steps": ["Write down your two limits for this database, and note the time.",
+        "steps": ["Write down your two limits for this database. With an empty lab, first make a base copy: `docker exec desk-live pg_basebackup -D /base/monday -c fast`. Then note the time.",
                   "Run the accident: `DELETE FROM medicine WHERE id > 500;` with `psql`, as in the boxes. Save two appointments after it.",
                   "Find the time in the log, wait one minute, and build the second database.",
                   "Bring back only the rows that are missing in the live database.",

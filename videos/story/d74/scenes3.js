@@ -57,11 +57,11 @@
     [0, 1, 2].forEach(function (i) { s += V.g('p15' + i, V.pieceD(0, 0, i + 1, 'ok')); T['p15' + i] = [[px(i), py, 0], [4, '@full', { o: 1 }, 60, i * 260], [4, '@full', { x: ax(i), y: Y + 78 }, 760]]; });
     s += V.cx(674, Y + 124, 'copy', o(4, '@copy'), 24, V.OK) + V.arr('M622,' + (Y + 144) + ' H710', [724, Y + 144], o(4, '@copy'), '#3F8F5F', { w: 5, k: 1.5 });
     s += k.duoI('node', AX, Y + 240, 444, 'A different computer', 'So one broken disk is no end', o(5, '@different', 0, ['5@different']), {}, o(5, '@different'));
-    s += '</g>';
+    s += V.pill(351, Y + 262, 'Failed: counted, then tried again', 'look', o(8, '@counts', 0, ['8@counts']), 24) + '</g>';
     s += E.s + E.l(0, 13, '- -c', o(6, 0)) + E.l(1, 14, K('archive_mode', D.s('on')), o(6, 0, 0, ['6@setting'])) + E.l(2, 15, '- -c', o(6, 0)) + E.l(3, 16, K('archive_command', CP()), o(6, 0, 0, ['6@command']));
     var RG = function (x, w, c, q) { return V.p('<rect class="own" x="' + x + '" y="609" width="' + w + '" height="34" rx="8" fill="none" stroke="#7FB6FF" stroke-width="3"/><g class="own"><rect x="' + x + '" y="566" width="' + (k.tw2(c, 21, 650) + 32) + '" height="34" rx="9" fill="#DCE8FA"/></g>' + text(x + 16, 590, c, V.fz(21, V.BLUE, 650)), q); };
     s += RG(678, 216, 'copy one piece', o(6, '@copies', 7)) + RG(377, 264, 'only if it is not there', o(7, '@never'));
-    return { s: s, dy: 0, go: V.life(7, T) };
+    return { s: s, dy: 0, go: V.life(8, T) };
   };
 
   S[16] = function () {
@@ -71,18 +71,20 @@
     s += V.g('g16', glass('#33529C')); T.g16 = [[GX, GY], [4, '@closes', { o: 0 }, 120]]; T.h16 = [[GX, GY, 0], [4, '@closes', { o: 1 }, 120], [4, '@minute', { x: AX + 254, y: 252, s: .56 }, 900, 300]];
     s += V.cx(GX + GW / 2, 126, 'One piece, 16 MB', o(0, 0, '4@minute'), 25);
     s += V.p(k.known('schedule', 470, 230, 50) + text(506, 226, 'A quiet evening', V.fz(27, 0, 700)) + text(506, 260, '3 new lines', V.fz(24, V.MUT, 600)), o(1, '@quiet', 3)) + V.pill(560, 330, 'Full only after hours', 'bad', o(1, '@hours', 3), 25);
-    s += V.shelf(AX, 100, 424, 350, o(0, 0, 6), { name: 'Archive' }) + V.piece(AX + 20, 304, 1, o(0, 0, 6), 'ok') + V.piece(AX + 128, 304, 2, o(0, 0, 6), 'ok') + V.hole(AX + 238, 244, 168, 176, 'Not here', o(2, '@newest', '4@minute'), 25) + V.pill(560, 400, 'Only on the live disk', 'bad', o(2, '@only', 3), 26);
+    s += V.shelf(AX, 100, 424, 350, o(0, 0, 7), { name: 'Archive' }) + V.piece(AX + 20, 304, 1, o(0, 0, 7), 'ok') + V.piece(AX + 128, 304, 2, o(0, 0, 7), 'ok') + V.hole(AX + 238, 244, 168, 176, 'Not here', o(2, '@newest', '4@minute'), 25) + V.pill(560, 400, 'Only on the live disk', 'bad', o(2, '@only', 3), 26);
     s += V.g('h16', glass('#3F8F5F', 1));
     s += E.s + E.l(0, 17, '- -c', o(3, 0, 5)) + E.l(1, 18, K('archive_timeout', D.n('60')), o(3, 0, 5, ['3@sixty', '3@archive']));
-    s += V.p('<g class="own"><circle cx="560" cy="270" r="66" fill="#fff" stroke="#33406B" stroke-width="7"/></g>' + text(560, 366, 'one minute', V.mid(25)), o(3, '@sixty', 6)) + V.p('<g class="own"><circle cx="560" cy="270" r="7" fill="#B4553F"/></g>', o(3, '@sixty', 6));
-    s += '<g transform="translate(560 270)"><g id="n16">' + V.p('<path class="own" d="M0,8 V-50" stroke="#B4553F" stroke-width="5" stroke-linecap="round"/>', o(3, '@sixty', 6)) + '</g></g>';
+    s += V.p('<g class="own"><circle cx="560" cy="270" r="66" fill="#fff" stroke="#33406B" stroke-width="7"/></g>' + text(560, 366, 'one minute', V.mid(25)), o(3, '@sixty', 7)) + V.p('<g class="own"><circle cx="560" cy="270" r="7" fill="#B4553F"/></g>', o(3, '@sixty', 7));
+    s += '<g transform="translate(560 270)"><g id="n16">' + V.p('<path class="own" d="M0,8 V-50" stroke="#B4553F" stroke-width="5" stroke-linecap="round"/>', o(3, '@sixty', 7)) + '</g></g>';
     // one minute against five
-    s += V.p('<g class="own"><rect x="96" y="500" width="1088" height="140" rx="16" fill="#fff" stroke="' + V.RPO[1] + '" stroke-width="2.600"/><rect x="112" y="516" width="104" height="108" rx="12" fill="' + V.RPO[1] + '"/><text x="164" y="583" text-anchor="middle" style="font-size:36px;font-weight:700;fill:#fff">RPO</text><rect x="250" y="532" width="900" height="34" rx="9" fill="' + V.RPO[0] + '" stroke="' + V.RPO[1] + '" stroke-width="2"/></g>' + text(250, 606, 'the limit: 5 minutes', { s: 'font-size:26px;font-weight:650;fill:' + V.RPO[2] }), o(5, 0, 6)) + V.p('<rect class="own" x="970" y="532" width="180" height="34" rx="9" fill="#3F8F5F"/>' + text(1150, 606, 'about 1 minute can be lost', { a: 'end', s: 'font-size:26px;font-weight:650;fill:' + V.OK }), o(5, '@one', 6));
+    s += V.p('<g class="own"><rect x="96" y="500" width="1088" height="140" rx="16" fill="#fff" stroke="' + V.RPO[1] + '" stroke-width="2.600"/><rect x="112" y="516" width="104" height="108" rx="12" fill="' + V.RPO[1] + '"/><text x="164" y="583" text-anchor="middle" style="font-size:36px;font-weight:700;fill:#fff">RPO</text><rect x="250" y="532" width="900" height="34" rx="9" fill="' + V.RPO[0] + '" stroke="' + V.RPO[1] + '" stroke-width="2"/></g>' + text(250, 606, 'the limit: 5 minutes', { s: 'font-size:26px;font-weight:650;fill:' + V.RPO[2] }), o(5, 0, 7)) + V.p('<rect class="own" x="970" y="532" width="180" height="34" rx="9" fill="#3F8F5F"/>' + text(1150, 606, 'about 1 minute can be lost', { a: 'end', s: 'font-size:26px;font-weight:650;fill:' + V.OK }), o(5, '@one', 7));
+    s += V.cx(610, 557, 'the other 4 minutes: time to try again', o(6, '@four', 7), 24, V.RPO[2]);
     // the price: one small square for each minute of a day
-    s += k.grid(620, 118, 60, 1440, 9.4, '#33529C', o(6, '@each')) + V.tx(620, 384, '1,440 minutes = 1,440 pieces a day', o(6, '@each'), 27) + V.tx(620, 424, 'each one 16 MB', o(6, '@sixteen'), 27);
-    s += V.sheet(620, 470, 564, 120, text(652, 543, 'Up to 23 GB in a day', V.fz(38, V.CLAY, 700)), o(6, '@gigabytes', 0, []), 'bad');
-    T.h16.push([6, 0, { x: 220, y: 200, s: 1 }, 400]); s += V.cx(340, 560, 'Closed after one minute', o(6, '@price'), 26);
-    return { s: s, dy: 0, go: V.life(6, T, function (j, mv) { var e = document.getElementById('n16'); if (!e) return; var t0 = L(4, '@closes', 0) - 1300; e.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: mv && j === 4 ? 1200 : 1, delay: mv && j === 4 ? Math.max(0, t0) : 0, fill: 'both' }); }) };
+    s += k.grid(620, 118, 60, 1440, 9.4, '#33529C', o(7, '@each')) + V.tx(620, 384, '1,440 minutes = 1,440 pieces a day', o(7, '@each'), 27) + V.tx(620, 424, 'each one 16 MB', o(7, '@sixteen'), 27);
+    s += V.sheet(620, 470, 564, 120, text(652, 543, 'Up to 23 GB in a day', V.fz(38, V.CLAY, 700)), o(7, '@gigabytes', 0, []), 'bad');
+    s += V.tx(620, 634, '10 seconds: up to 138 GB in a day', o(8, '@six'), 30, V.CLAY, 700);
+    T.h16.push([7, 0, { x: 220, y: 200, s: 1 }, 400]); s += V.cx(340, 560, 'Closed after one minute', o(7, '@price'), 26);
+    return { s: s, dy: 0, go: V.life(8, T, function (j, mv) { var e = document.getElementById('n16'); if (!e) return; var t0 = L(4, '@closes', 0) - 1300; e.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: mv && j === 4 ? 1200 : 1, delay: mv && j === 4 ? Math.max(0, t0) : 0, fill: 'both' }); }) };
   };
 
   // steps 17 and later: three things below the terminal

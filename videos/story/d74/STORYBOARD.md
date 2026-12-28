@@ -25,21 +25,21 @@
 | Step | Title | View | About |
 |---|---|---|---|
 | 1 | Two years of green |  | 50 s |
-| 2 | What did green mean? |  | 38 s |
+| 2 | What did green mean? |  | 45 s |
 | 3 | The spare wheel in the car | Dark road at night | 25 s |
 | 4 | One try in daylight | In front of the house | 33 s |
 | 5 | How much may be lost? |  | 36 s |
-| 6 | How long may it take? |  | 31 s |
+| 6 | How long may it take? |  | 36 s |
 | 7 | What is in the file of the night? |  | 32 s |
 | 8 | What is an index? |  | 31 s |
 | 9 | The old way grows with the rows |  | 24 s |
 | 10 | Memory is quick, and it forgets |  | 34 s |
 | 11 | What is the journal? |  | 32 s |
-| 12 | She stops it in the middle |  | 35 s |
+| 12 | She stops it in the middle |  | 39 s |
 | 13 | What is a base copy? |  | 35 s |
 | 14 | The copy and the journal together |  | 36 s |
-| 15 | The journal needs a second place |  | 39 s |
-| 16 | One quiet evening |  | 35 s |
+| 15 | The journal needs a second place |  | 44 s |
+| 16 | One quiet evening |  | 45 s |
 | 17 | Three new medicines |  | 26 s |
 | 18 | What does WHERE do? |  | 26 s |
 | 19 | She makes the accident again |  | 29 s |
@@ -50,14 +50,14 @@
 | 24 | Is everything there? |  | 25 s |
 | 25 | Only one table goes back |  | 29 s |
 | 26 | The names go back to their rows |  | 27 s |
-| 27 | What makes the way back long? |  | 35 s |
-| 28 | A test that runs each week |  | 35 s |
+| 27 | What makes the way back long? |  | 40 s |
+| 28 | A test that runs each week |  | 47 s |
 | 29 | Red, with a reason |  | 34 s |
 | 30 | When is a dump enough? |  | 29 s |
 | 31 | Dos and don’ts |  | 37 s |
 | 32 | Three in the afternoon again |  | 28 s |
 
-Total: about 17:03.
+Total: about 17:53.
 
 ### 1. Two years of green
 
@@ -74,14 +74,15 @@ Total: about 17:03.
 
 ### 2. What did green mean?
 
-**Picture:** Emma (emma-office) small at the left. In the middle the way of the night job, one thing for each sentence: a clock 01:00, a script, the database (a cylinder with the name practice), one file. At “code zero” the small number 0 at the script, and a green lamp. At the last sentence two questions stand beside the lamp, with no answer: “What is in the file?”, “How long is the way back?”.
+**Picture:** Emma (emma-office) small at the left. In the middle the way of the night job, one thing for each sentence: a clock 01:00, a script, the database (a cylinder with the name practice), one file. At “code zero” the small number 0 at the script, and a green lamp. At “what is in it” two questions stand under the lamp, with no answer: “What is in the file?”, “How long is the way back?”. At “wrong option” the proof (boxes.log): “One wrong option”, at “no patient” in red “0 patients in the file”, and the code 0 lights up again.
 
 1. Emma is an engineer of Practice Desk. The next day, she asks: what did the green sign test?
 2. The lists of medicines are in a database: the program that keeps the data of the app.
 3. At one in the night, a script starts. It lets the database write all its data into one file.
 4. This file is the backup: a second copy of the data, for a bad day.
-5. When the file is there, the script ends with the code zero, and the sign gets green.
+5. The file is there, so the script ends with the code zero: no command failed. The sign is green.
 6. So green says: a file is there. It does not say what is in it, or how to come back.
+7. Emma tries it with one wrong option: no patient is in the file, and the code is still zero.
 
 ### 3. The spare wheel in the car
 
@@ -117,14 +118,15 @@ Total: about 17:03.
 
 ### 6. How long may it take?
 
-**Picture:** The same line, now also to the right of 15:00. At “paper” a doctor with paper at 15:00. At “two in the night” the mark 02:00, and the piece from 15:00 to 02:00 fills in red: “11 hours”. At “one hour” it shrinks to 16:00, green. Name over it: “RTO: how long it may take”. At the last sentence both lengths: left of the accident RPO, right of it RTO.
+**Picture:** The same line, now also to the right of 15:00. At “paper” a doctor with paper at 15:00. At “two in the night” the mark 02:00, and the piece from 15:00 to 02:00 fills in red: “11 hours”. At “one hour” it shrinks to 16:00, green. Name over it: “RTO: how long it may take”. At “sheets” a note: “After one hour: too many sheets”. At the last sentence both lengths: left of the accident RPO, right of it RTO.
 
 1. The second question is about the time after the wrong command.
 2. The team stops the app, because nobody can trust a list now. The doctors write on paper.
 3. After eleven hours, at two in the night, the app is back.
 4. Emma asks the doctors again: how long can you work on paper? They say: one hour.
-5. This second limit is called the R T O, the recovery time objective.
-6. So the RPO looks back from the accident, and the RTO looks forward.
+5. After that, the sheets are so many that nobody finds the right one.
+6. This second limit is called the R T O, the recovery time objective.
+7. So the RPO looks back from the accident, and the RTO looks forward.
 
 ### 7. What is in the file of the night?
 
@@ -182,7 +184,7 @@ Total: about 17:03.
 
 ### 12. She stops it in the middle
 
-**Picture:** The terminal, folder practice-desk-backup, and at the right the container desk-live with its disk: the file of the table and the journal. The commands and outputs of the notes, step 12: compose up, INSERT, grep with 0 and 1, docker kill, docker start, the lines “redo starts”, “redo done”, SELECT. At “zero” the file of the table is empty, at “one” the journal has the line. At “kill” the container goes dark. At “does each line again” the line goes from the journal into the table, green.
+**Picture:** The terminal, folder practice-desk-backup, and at the right the container desk-live with its disk: the file of the table and the journal. The commands and outputs of the notes, step 12: compose up, INSERT, grep with 0 and 1, docker kill, docker start, the lines “redo starts”, “redo done”, SELECT. At “zero” the file of the table is empty, at “one” the journal has the line. At “kill” the container goes dark. At “does each line again” the line goes from the journal into the table, green. At “deletes” the DELETE and its answer DELETE 1 stand in the terminal, the row leaves the table, and the table shows 1,000 rows.
 
 1. Is this true? Emma starts a small Postgres in a container, with one thousand invented medicines.
 2. She saves one more: magnesium, for a test person.
@@ -191,12 +193,13 @@ Total: about 17:03.
 5. Now docker kill stops Postgres at once, and everything in its memory is gone.
 6. She starts it again, and the log says redo: Postgres reads the journal, and does each line again.
 7. She asks for the medicine, and it is there.
+8. Then she deletes this test row, so one thousand rows are left.
 
 ### 13. What is a base copy?
 
 **Picture:** The database desk-live at the left with its files: tables, index, journal. The terminal at the top. typed: docker exec desk-live pg_basebackup -D /base/monday -c fast. At “copies all files” the files go one after the other into a box “/base/monday” at the right, and a small doctor goes on writing at the left. At “index” the index goes too, with a tick. At “one moment” the box gets a clock with one time.
 
-1. The journal saved one medicine. Can it also save all lists? For this, it needs a start.
+1. The journal saved one medicine. It has only the newest changes. For all lists, it needs a start.
 2. The start is a copy of all files of the database. The command for it is pg basebackup.
 3. The app goes on during the copy. So some files are a little newer than others.
 4. Postgres also copies the journal of these seconds, and with it the files fit together again.
@@ -217,7 +220,7 @@ Total: about 17:03.
 
 ### 15. The journal needs a second place
 
-**Picture:** The disk of desk-live with the journal in pieces, each “16 MB”. At “uses the old pieces again” the oldest piece gets a new text over the old one, red. Then a second place outside, the shelf “archive”, and each full piece goes there. Then the editor compose.yaml with the settings archive_mode=on and archive_command=test ! -f /archive/%f && cp %p /archive/%f; at “copies” cp lights up, at “never” test ! -f lights up.
+**Picture:** The disk of desk-live with the journal in pieces, each “16 MB”. At “uses the old pieces again” the oldest piece gets a new text over the old one, red. Then a second place outside, the shelf “archive”, and each full piece goes there. Then the editor compose.yaml with the settings archive_mode=on and archive_command=test ! -f /archive/%f && cp %p /archive/%f; at “copies” cp lights up, at “never” test ! -f lights up. At “counts” a sign under the disk: “Failed: counted, then tried again”.
 
 1. Where is the journal? On the disk of the live database, in pieces of sixteen megabytes.
 2. Postgres uses the old pieces again. So after some time, the old lines are gone.
@@ -226,17 +229,20 @@ Total: about 17:03.
 5. This place is called the archive. In the real app, it is on a different computer.
 6. One setting turns it on. The other one is the command that copies one piece.
 7. It never writes over a piece that is there, because each piece is needed later.
+8. If a copy fails, Postgres keeps the piece, counts the failure, and tries again.
 
 ### 16. One quiet evening
 
-**Picture:** One piece of the journal as a glass, 16 MB. In the evening it has only three thin lines, and it does not go to the archive: red, “not in the archive”. At “sixty seconds” the setting archive_timeout=60 and a clock that goes around once; the glass closes, nearly empty, and goes to the shelf. At “price” 1,440 glasses for one day, “up to 23 GB a day”.
+**Picture:** One piece of the journal as a glass, 16 MB. In the evening it has only three thin lines, and it does not go to the archive: red, “not in the archive”. At “sixty seconds” the setting archive_timeout=60 and a clock that goes around once; the glass closes, nearly empty, and goes to the shelf. At “price” 1,440 glasses for one day, “up to 23 GB a day”; at “ten seconds” “up to 138 GB”. Before it, at “four minutes”, the rest of the bar says “time to try again”.
 
 1. One hole is still open. In a quiet evening, few doctors write, so a piece needs hours to get full.
 2. Until then, the newest medicines are only on the live disk.
 3. So Emma sets a third thing, the archive timeout, to sixty seconds.
 4. When a piece has something new, Postgres now closes it after one minute, also when nearly empty.
 5. So about one minute of work can be lost, and the limit of the doctors is five.
-6. This has a price. Each piece needs its sixteen megabytes: up to twenty-three gigabytes in a day.
+6. The other four minutes are for a copy that fails and must be tried again.
+7. This has a price. Each piece needs its sixteen megabytes: up to twenty-three gigabytes in a day.
+8. With ten seconds, it is six times as much. So she does not go lower.
 
 ### 17. Three new medicines
 
@@ -271,7 +277,7 @@ Total: about 17:03.
 
 ### 20. The second copy is wrong too
 
-**Picture:** Two cylinders: live, and “follower” beside it. A line joins them, and the lines of the journal go over it. The UPDATE goes over it too, and the follower turns red right after live. A small label “15 ms later”. At “dies” (green): live goes dark, and the follower works. At “not a backup” the follower with a red cross.
+**Picture:** Two cylinders: live, and “follower” beside it. A line joins them, and the lines of the journal go over it. The UPDATE goes over it too, and the follower turns red right after live. A small label “In a test: in less than 1 second”. At “dies” (green): live goes dark, and the follower works. At “not a backup” the follower with a red cross.
 
 1. Practice Desk also has a follower: a second database that copies the first one all the time.
 2. It gets each new line of the journal, and does it at once.
@@ -350,18 +356,21 @@ Total: about 17:03.
 3. The new way has two parts. The first one copies the files, so it grows with the database.
 4. The second one does the journal. After one million changes, five seconds became thirty-seven.
 5. So Emma makes a new base copy each night. Then the journal is never longer than one day.
-6. For her real database, the first test needs forty minutes. The limit is one hour.
+6. She does not do it each hour, because each copy reads the full database again.
+7. For her real database, the first test needs forty minutes. The limit is one hour.
 
 ### 28. A test that runs each week
 
-**Picture:** The script restore-test.sh as four cards, one at each sentence: 1 “write a mark into live”, 2 “wait for the archive: 5 minutes at most”, 3 “build a second database: 1 hour at most”, 4 “look for the mark, count the rows”. Then the terminal. typed: ./restore-test.sh, and its line GREEN “GREEN 1003 medicines, the mark is there, 3 s”. A calendar with one tick for each week.
+**Picture:** The script restore-test.sh as four cards, one at each sentence: 1 “write a mark into live”, 2 “wait for the archive: 5 minutes at most”, 3 “build a second database: 1 hour at most”, 4 “look for the mark, count the rows”. Then the terminal. typed: ./restore-test.sh, and its line GREEN “GREEN 1003 medicines, the mark is there, 3 s”. A calendar with one tick for each week. Before the cards, why each week: “today: it works”, “tomorrow: the disk is full” (red), then two bars, no test 2 years (red) and a test each week 7 days (green).
 
-1. Emma will not do this by hand each week. So she writes the script restore test.
-2. First it writes a mark into the live database: one row with the time.
-3. Then it waits until this row is in the archive. This is the RPO: five minutes at most.
-4. It builds a new database from the copy and the journal. This is the RTO: one hour at most.
-5. At the end it looks for the mark, and counts the medicines.
-6. Now green says much more: a database came back, with the newest row, in this time.
+1. A backup that works today can break tomorrow, for example when a disk is full.
+2. With a test each week, such a fault hides for seven days at most, and not for two years.
+3. Emma will not do this by hand each week. So she writes the script restore test.
+4. First it writes a mark into the live database: one row with the time.
+5. Then it waits until this row is in the archive. This is the RPO: five minutes at most.
+6. It builds a new database from the copy and the journal. This is the RTO: one hour at most.
+7. At the end it looks for the mark, and counts the medicines.
+8. Now green says much more: a database came back, with the newest row, in this time.
 
 ### 29. Red, with a reason
 
@@ -390,7 +399,7 @@ Total: about 17:03.
 
 1. Some rules keep the way back open.
 2. Keep the copy and the archive on a different computer, because one broken disk can take all.
-3. Look at the counter of failed pieces, because Postgres goes on when the archive does not work.
+3. Look at the counter of failed copies, because Postgres goes on when the archive does not work.
 4. Write the steps of the way back down, because on a bad day nobody remembers them.
 5. Do not try the way back in the live database, because it still has good data.
 6. Do not trust a follower as a backup, because it copies each mistake.

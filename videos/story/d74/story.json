@@ -133,14 +133,15 @@
   },
   {
    "title": "What did green mean?",
-   "picture": "Emma (emma-office) small at the left. In the middle the way of the night job, one thing for each sentence: a clock 01:00, a script, the database (a cylinder with the name practice), one file. At “code zero” the small number 0 at the script, and a green lamp. At the last sentence two questions stand beside the lamp, with no answer: “What is in the file?”, “How long is the way back?”.",
+   "picture": "Emma (emma-office) small at the left. In the middle the way of the night job, one thing for each sentence: a clock 01:00, a script, the database (a cylinder with the name practice), one file. At “code zero” the small number 0 at the script, and a green lamp. At “what is in it” two questions stand under the lamp, with no answer: “What is in the file?”, “How long is the way back?”. At “wrong option” the proof (boxes.log): “One wrong option”, at “no patient” in red “0 patients in the file”, and the code 0 lights up again.",
    "lines": [
     "Emma is an engineer of Practice Desk. The next day, she asks: what did the green sign test?",
     "The lists of medicines are in a database: the program that keeps the data of the app.",
     "At one in the night, a script starts. It lets the database write all its data into one file.",
     "This file is the backup: a second copy of the data, for a bad day.",
-    "When the file is there, the script ends with the code zero, and the sign gets green.",
-    "So green says: a file is there. It does not say what is in it, or how to come back."
+    "The file is there, so the script ends with the code zero: no command failed. The sign is green.",
+    "So green says: a file is there. It does not say what is in it, or how to come back.",
+    "Emma tries it with one wrong option: no patient is in the file, and the code is still zero."
    ],
    "more": {
     "3": 0.3,
@@ -199,18 +200,19 @@
   },
   {
    "title": "How long may it take?",
-   "picture": "The same line, now also to the right of 15:00. At “paper” a doctor with paper at 15:00. At “two in the night” the mark 02:00, and the piece from 15:00 to 02:00 fills in red: “11 hours”. At “one hour” it shrinks to 16:00, green. Name over it: “RTO: how long it may take”. At the last sentence both lengths: left of the accident RPO, right of it RTO.",
+   "picture": "The same line, now also to the right of 15:00. At “paper” a doctor with paper at 15:00. At “two in the night” the mark 02:00, and the piece from 15:00 to 02:00 fills in red: “11 hours”. At “one hour” it shrinks to 16:00, green. Name over it: “RTO: how long it may take”. At “sheets” a note: “After one hour: too many sheets”. At the last sentence both lengths: left of the accident RPO, right of it RTO.",
    "lines": [
     "The second question is about the time after the wrong command.",
     "The team stops the app, because nobody can trust a list now. The doctors write on paper.",
     "After eleven hours, at two in the night, the app is back.",
     "Emma asks the doctors again: how long can you work on paper? They say: one hour.",
+    "After that, the sheets are so many that nobody finds the right one.",
     "This second limit is called the R T O, the recovery time objective.",
     "So the RPO looks back from the accident, and the RTO looks forward."
    ],
    "more": {
     "3": 0.5,
-    "5": 0.4
+    "6": 0.4
    }
   },
   {
@@ -316,7 +318,7 @@
    "title": "What is a base copy?",
    "picture": "The database desk-live at the left with its files: tables, index, journal. The terminal at the top. typed: docker exec desk-live pg_basebackup -D /base/monday -c fast. At “copies all files” the files go one after the other into a box “/base/monday” at the right, and a small doctor goes on writing at the left. At “index” the index goes too, with a tick. At “one moment” the box gets a clock with one time.",
    "lines": [
-    "The journal saved one medicine. Can it also save all lists? For this, it needs a start.",
+    "The journal saved one medicine. It has only the newest changes. For all lists, it needs a start.",
     "The start is a copy of all files of the database. The command for it is pg basebackup.",
     "The app goes on during the copy. So some files are a little newer than others.",
     "Postgres also copies the journal of these seconds, and with it the files fit together again.",
@@ -350,7 +352,7 @@
   },
   {
    "title": "The journal needs a second place",
-   "picture": "The disk of desk-live with the journal in pieces, each “16 MB”. At “uses the old pieces again” the oldest piece gets a new text over the old one, red. Then a second place outside, the shelf “archive”, and each full piece goes there. Then the editor compose.yaml with the settings archive_mode=on and archive_command=test ! -f /archive/%f && cp %p /archive/%f; at “copies” cp lights up, at “never” test ! -f lights up.",
+   "picture": "The disk of desk-live with the journal in pieces, each “16 MB”. At “uses the old pieces again” the oldest piece gets a new text over the old one, red. Then a second place outside, the shelf “archive”, and each full piece goes there. Then the editor compose.yaml with the settings archive_mode=on and archive_command=test ! -f /archive/%f && cp %p /archive/%f; at “copies” cp lights up, at “never” test ! -f lights up. At “counts” a sign under the disk: “Failed: counted, then tried again”.",
    "lines": [
     "Where is the journal? On the disk of the live database, in pieces of sixteen megabytes.",
     "Postgres uses the old pieces again. So after some time, the old lines are gone.",
@@ -358,7 +360,8 @@
     "So Postgres must copy each full piece to a second place, before it uses the piece again.",
     "This place is called the archive. In the real app, it is on a different computer.",
     "One setting turns it on. The other one is the command that copies one piece.",
-    "It never writes over a piece that is there, because each piece is needed later."
+    "It never writes over a piece that is there, because each piece is needed later.",
+    "If a copy fails, Postgres keeps the piece, counts the failure, and tries again."
    ],
    "more": {
     "2": 0.5,
@@ -368,14 +371,16 @@
   },
   {
    "title": "One quiet evening",
-   "picture": "One piece of the journal as a glass, 16 MB. In the evening it has only three thin lines, and it does not go to the archive: red, “not in the archive”. At “sixty seconds” the setting archive_timeout=60 and a clock that goes around once; the glass closes, nearly empty, and goes to the shelf. At “price” 1,440 glasses for one day, “up to 23 GB a day”.",
+   "picture": "One piece of the journal as a glass, 16 MB. In the evening it has only three thin lines, and it does not go to the archive: red, “not in the archive”. At “sixty seconds” the setting archive_timeout=60 and a clock that goes around once; the glass closes, nearly empty, and goes to the shelf. At “price” 1,440 glasses for one day, “up to 23 GB a day”; at “ten seconds” “up to 138 GB”. Before it, at “four minutes”, the rest of the bar says “time to try again”.",
    "lines": [
     "One hole is still open. In a quiet evening, few doctors write, so a piece needs hours to get full.",
     "Until then, the newest medicines are only on the live disk.",
     "So Emma sets a third thing, the archive timeout, to sixty seconds.",
     "When a piece has something new, Postgres now closes it after one minute, also when nearly empty.",
     "So about one minute of work can be lost, and the limit of the doctors is five.",
-    "This has a price. Each piece needs its sixteen megabytes: up to twenty-three gigabytes in a day."
+    "The other four minutes are for a copy that fails and must be tried again.",
+    "This has a price. Each piece needs its sixteen megabytes: up to twenty-three gigabytes in a day.",
+    "With ten seconds, it is six times as much. So she does not go lower."
    ],
    "more": {
     "2": 0.4,
@@ -432,7 +437,7 @@
   },
   {
    "title": "The second copy is wrong too",
-   "picture": "Two cylinders: live, and “follower” beside it. A line joins them, and the lines of the journal go over it. The UPDATE goes over it too, and the follower turns red right after live. A small label “15 ms later”. At “dies” (green): live goes dark, and the follower works. At “not a backup” the follower with a red cross.",
+   "picture": "Two cylinders: live, and “follower” beside it. A line joins them, and the lines of the journal go over it. The UPDATE goes over it too, and the follower turns red right after live. A small label “In a test: in less than 1 second”. At “dies” (green): live goes dark, and the follower works. At “not a backup” the follower with a red cross.",
    "lines": [
     "Practice Desk also has a follower: a second database that copies the first one all the time.",
     "It gets each new line of the journal, and does it at once.",
@@ -549,6 +554,7 @@
     "The new way has two parts. The first one copies the files, so it grows with the database.",
     "The second one does the journal. After one million changes, five seconds became thirty-seven.",
     "So Emma makes a new base copy each night. Then the journal is never longer than one day.",
+    "She does not do it each hour, because each copy reads the full database again.",
     "For her real database, the first test needs forty minutes. The limit is one hour."
    ],
    "more": {
@@ -558,8 +564,10 @@
   },
   {
    "title": "A test that runs each week",
-   "picture": "The script restore-test.sh as four cards, one at each sentence: 1 “write a mark into live”, 2 “wait for the archive: 5 minutes at most”, 3 “build a second database: 1 hour at most”, 4 “look for the mark, count the rows”. Then the terminal. typed: ./restore-test.sh, and its line GREEN “GREEN 1003 medicines, the mark is there, 3 s”. A calendar with one tick for each week.",
+   "picture": "The script restore-test.sh as four cards, one at each sentence: 1 “write a mark into live”, 2 “wait for the archive: 5 minutes at most”, 3 “build a second database: 1 hour at most”, 4 “look for the mark, count the rows”. Then the terminal. typed: ./restore-test.sh, and its line GREEN “GREEN 1003 medicines, the mark is there, 3 s”. A calendar with one tick for each week. Before the cards, why each week: “today: it works”, “tomorrow: the disk is full” (red), then two bars, no test 2 years (red) and a test each week 7 days (green).",
    "lines": [
+    "A backup that works today can break tomorrow, for example when a disk is full.",
+    "With a test each week, such a fault hides for seven days at most, and not for two years.",
     "Emma will not do this by hand each week. So she writes the script restore test.",
     "First it writes a mark into the live database: one row with the time.",
     "Then it waits until this row is in the archive. This is the RPO: five minutes at most.",
@@ -568,10 +576,11 @@
     "Now green says much more: a database came back, with the newest row, in this time."
    ],
    "more": {
-    "2": 0.3,
-    "3": 0.3,
+    "2": 0.4,
     "4": 0.3,
-    "6": 0.5
+    "5": 0.3,
+    "6": 0.3,
+    "8": 0.5
    }
   },
   {
@@ -607,7 +616,7 @@
    "lines": [
     "Some rules keep the way back open.",
     "Keep the copy and the archive on a different computer, because one broken disk can take all.",
-    "Look at the counter of failed pieces, because Postgres goes on when the archive does not work.",
+    "Look at the counter of failed copies, because Postgres goes on when the archive does not work.",
     "Write the steps of the way back down, because on a bad day nobody remembers them.",
     "Do not try the way back in the live database, because it still has good data.",
     "Do not trust a follower as a backup, because it copies each mistake.",
