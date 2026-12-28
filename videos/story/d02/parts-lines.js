@@ -24,7 +24,7 @@ Object.assign(KIT.LINES, {
  "$ pytest -q": "<tspan fill=\"#3FD36B\">pytest</tspan> <tspan fill=\"#3CCFE0\">-q</tspan>",
  "$ python app.py": "<tspan fill=\"#3FD36B\">python</tspan> <tspan fill=\"#D392F0\">app.py</tspan>",
  "$ git init -b main": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">init</tspan> <tspan fill=\"#3CCFE0\">-b</tspan> main",
- "$ git add .": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">add</tspan> <tspan fill=\"#D392F0\" text-decoration=\"underline\">.</tspan>",
+ "$ git add .": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">add</tspan> <tspan fill=\"#D392F0\">.</tspan>",
  "$ git commit -m \"First version\"": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">commit</tspan> <tspan fill=\"#3CCFE0\">-m</tspan> <tspan fill=\"#E9CF5E\">\"First version\"</tspan>",
  "$ gh auth login": "<tspan fill=\"#3FD36B\">gh</tspan> auth login",
  "$ gh repo create hello-devops \\": "<tspan fill=\"#3FD36B\">gh</tspan> repo create hello-devops \\",

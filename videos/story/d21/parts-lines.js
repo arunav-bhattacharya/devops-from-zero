@@ -3,7 +3,7 @@ Object.assign(KIT.LINES, {
  "$ docker compose up -d": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">compose</tspan> up <tspan fill=\"#3CCFE0\">-d</tspan>",
  "$ docker compose ps -a": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">compose</tspan> ps <tspan fill=\"#3CCFE0\">-a</tspan>",
  "$ docker compose logs web": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">compose</tspan> logs web",
- "$ docker build -t nailbox:1.0 .": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">build</tspan> <tspan fill=\"#3CCFE0\">-t</tspan> nailbox:1.0 <tspan fill=\"#D392F0\" text-decoration=\"underline\">.</tspan>",
+ "$ docker build -t nailbox:1.0 .": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">build</tspan> <tspan fill=\"#3CCFE0\">-t</tspan> nailbox:1.0 <tspan fill=\"#D392F0\">.</tspan>",
  "$ docker volume create nailbox-data": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">volume</tspan> create nailbox-data",
  "$ docker network create nailbox-net": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">network</tspan> create nailbox-net",
  "$ docker run -d --name redis \\": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">run</tspan> <tspan fill=\"#3CCFE0\">-d</tspan> <tspan fill=\"#3CCFE0\">--name</tspan> redis \\",

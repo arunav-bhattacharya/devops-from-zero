@@ -16,7 +16,7 @@ Object.assign(KIT.LINES, {
  "    java -XX:MaxRAMPercentage=75 \\": "    java <tspan fill=\"#3CCFE0\">-XX:MaxRAMPercentage=75</tspan> \\",
  "    -XX:+PrintFlagsFinal -version 2&gt;/dev/null \\": "    <tspan fill=\"#3CCFE0\">-XX:+PrintFlagsFinal</tspan> <tspan fill=\"#3CCFE0\">-version</tspan> 2&gt;<tspan fill=\"#D392F0\">/dev/null</tspan> \\",
  "$ ./gradlew clean build --console=plain": "<tspan fill=\"#3FD36B\">./gradlew</tspan> clean build <tspan fill=\"#3CCFE0\">--console=plain</tspan>",
- "$ docker build -t cloudbird:2.1 .": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">build</tspan> <tspan fill=\"#3CCFE0\">-t</tspan> cloudbird:2.1 <tspan fill=\"#D392F0\" text-decoration=\"underline\">.</tspan>",
+ "$ docker build -t cloudbird:2.1 .": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">build</tspan> <tspan fill=\"#3CCFE0\">-t</tspan> cloudbird:2.1 <tspan fill=\"#D392F0\">.</tspan>",
  "    -p 8080:8080 cloudbird:2.1": "    <tspan fill=\"#3CCFE0\">-p</tspan> 8080:8080 cloudbird:2.1",
  "$ docker ps": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">ps</tspan>",
  "$ docker logs cloudbird | grep 500": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">logs</tspan> cloudbird | <tspan fill=\"#3FD36B\">grep</tspan> 500"

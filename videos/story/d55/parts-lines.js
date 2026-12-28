@@ -1,6 +1,6 @@
 // the commands of this film with their colours, made from commands.txt by redo/tools/zshlines.py
 Object.assign(KIT.LINES, {
- "$ docker build -q -t tickets:1.4 .": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">build</tspan> <tspan fill=\"#3CCFE0\">-q</tspan> <tspan fill=\"#3CCFE0\">-t</tspan> tickets:1.4 <tspan fill=\"#D392F0\" text-decoration=\"underline\">.</tspan>",
+ "$ docker build -q -t tickets:1.4 .": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">build</tspan> <tspan fill=\"#3CCFE0\">-q</tspan> <tspan fill=\"#3CCFE0\">-t</tspan> tickets:1.4 <tspan fill=\"#D392F0\">.</tspan>",
  "$ docker run -d --name tickets-old \\": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">run</tspan> <tspan fill=\"#3CCFE0\">-d</tspan> <tspan fill=\"#3CCFE0\">--name</tspan> tickets-old \\",
  "    -p 8000:8000 tickets:1.4": "    <tspan fill=\"#3CCFE0\">-p</tspan> 8000:8000 tickets:1.4",
  "$ curl -d amount=48 localhost:8000/orders/4709": "<tspan fill=\"#3FD36B\">curl</tspan> <tspan fill=\"#3CCFE0\">-d</tspan> amount=48 localhost:8000/orders/4709",

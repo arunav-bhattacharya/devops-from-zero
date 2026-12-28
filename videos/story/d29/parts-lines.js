@@ -7,7 +7,7 @@ Object.assign(KIT.LINES, {
  "$ ./gradlew :app:dependencyInsight \\": "<tspan fill=\"#3FD36B\">./gradlew</tspan> :app:dependencyInsight \\",
  "    --dependency pdfbox \\": "    <tspan fill=\"#3CCFE0\">--dependency</tspan> pdfbox \\",
  "$ ./gradlew build": "<tspan fill=\"#3FD36B\">./gradlew</tspan> build",
- "$ git add .": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">add</tspan> <tspan fill=\"#D392F0\" text-decoration=\"underline\">.</tspan>",
+ "$ git add .": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">add</tspan> <tspan fill=\"#D392F0\">.</tspan>",
  "$ git commit -m \"Use PDFBox 3 for invoices\"": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">commit</tspan> <tspan fill=\"#3CCFE0\">-m</tspan> <tspan fill=\"#E9CF5E\">\"Use PDFBox 3 for invoices\"</tspan>",
  "$ git push": "<tspan fill=\"#3FD36B\">git</tspan> <tspan fill=\"#E9CF5E\">push</tspan>",
  "$ ./gradlew :documents:dependencies \\": "<tspan fill=\"#3FD36B\">./gradlew</tspan> :documents:dependencies \\"

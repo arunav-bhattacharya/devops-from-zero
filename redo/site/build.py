@@ -199,6 +199,14 @@ def mcq(q, lid=None):
             "why": inline(q.get("why", "")), "from": q.get("from")}
 
 
+def at_prompt(t, f):
+    """f() with another folder or shell in the prompt than the lesson: {"dir": "~", "shell": "bash"}. For one step of the worked example."""
+    if not t: return f()
+    home = dict(TERM); TERM.update(t)
+    try: return f()
+    finally: TERM.clear(); TERM.update(home)
+
+
 def code(c):
     if not c or not c.get("src"):
         return None
@@ -268,7 +276,7 @@ def lesson(L, n, track):
                     "kotlin": {"title": cmp_["kotlin"].get("title", "Kotlin"), "html": hl("kotlin", cmp_["kotlin"]["src"])},
                     "note": md(cmp_.get("note", ""))} if cmp_ else None,
         "worked": {"title": inline(L["worked"].get("title", "")),
-                   "steps": [{"say": md(s.get("say", "")), "code": hl(s.get("lang"), s["code"]) if s.get("code") else "",
+                   "steps": [{"say": md(s.get("say", "")), "code": at_prompt(s.get("terminal"), lambda: hl(s.get("lang"), s["code"])) if s.get("code") else "",
                               "lang": s.get("lang", ""),
                               "alt": {"lang": s.get("alt_lang", ""), "html": hl(s.get("alt_lang"), s["alt_code"])} if s.get("alt_code") else None}
                              for s in L["worked"].get("steps", [])]} if L.get("worked") else None,

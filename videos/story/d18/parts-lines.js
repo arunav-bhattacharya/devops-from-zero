@@ -2,11 +2,11 @@
 Object.assign(KIT.LINES, {
  "$ docker ps": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">ps</tspan>",
  "$ curl localhost:8000": "<tspan fill=\"#3FD36B\">curl</tspan> localhost:8000",
- "$ docker build -t nailbox:latest .": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">build</tspan> <tspan fill=\"#3CCFE0\">-t</tspan> nailbox:latest <tspan fill=\"#D392F0\" text-decoration=\"underline\">.</tspan>",
+ "$ docker build -t nailbox:latest .": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">build</tspan> <tspan fill=\"#3CCFE0\">-t</tspan> nailbox:latest <tspan fill=\"#D392F0\">.</tspan>",
  "$ docker history nailbox:latest": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">history</tspan> nailbox:latest",
  "$ docker run --rm nailbox:photos ls": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">run</tspan> <tspan fill=\"#3CCFE0\">--rm</tspan> nailbox:photos ls",
  "$ docker history nailbox:photos": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">history</tspan> nailbox:photos",
- "$ docker build -t nailbox .": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">build</tspan> <tspan fill=\"#3CCFE0\">-t</tspan> nailbox <tspan fill=\"#D392F0\" text-decoration=\"underline\">.</tspan>",
+ "$ docker build -t nailbox .": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">build</tspan> <tspan fill=\"#3CCFE0\">-t</tspan> nailbox <tspan fill=\"#D392F0\">.</tspan>",
  "$ docker run -d --name registry \\": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">run</tspan> <tspan fill=\"#3CCFE0\">-d</tspan> <tspan fill=\"#3CCFE0\">--name</tspan> registry \\",
  "    -p 127.0.0.1:5001:5000 registry:3.1.5": "    <tspan fill=\"#3CCFE0\">-p</tspan> 127.0.0.1:5001:5000 registry:3.1.5",
  "$ docker tag nailbox:latest \\": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">tag</tspan> nailbox:latest \\",

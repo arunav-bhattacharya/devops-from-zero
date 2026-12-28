@@ -15,6 +15,7 @@ D = pathlib.Path(A.folder).resolve()
 
 def there(c):
     for n in filter(None, A.images.split(",")): c = re.sub(r"(?<![\w/.-])" + re.escape(n) + r":(?=[\w.]+)(?!/)", P + n + ":", c)
+    for n in filter(None, A.images.split(",")): c = re.sub(r"(docker (?:image ls|images|image history|history)(?: -{1,2}[\w-]+(?:=\S+)?)*) " + re.escape(n) + r"(?=\s|$)", lambda m: m[1] + " " + P + n, c)      # an image name with no tag
     for n in N: c = re.sub(r"(?<![\w/.-])(name=)?" + re.escape(n) + r"(?=[\s\"',)]|$|:/|-data\b|-net\b)", lambda m: (m[1] or "") + P + n, c)
     for p, q in PORT.items(): c = re.sub(rf"(?<!\d){p}:(\d+)", rf"{q}:\1", c); c = re.sub(rf"(localhost|127\.0\.0\.1):{p}\b", rf"\1:{q}", c)
     return re.sub(r"docker ps( -a)?(?= |$)(?!.*--filter)", lambda m: m[0] + f" --filter name={P}", c)

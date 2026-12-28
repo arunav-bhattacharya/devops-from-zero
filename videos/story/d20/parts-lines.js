@@ -1,6 +1,6 @@
 // the commands of this film with their colours, made from commands.txt by redo/tools/zshlines.py
 Object.assign(KIT.LINES, {
- "$ docker build -t nailbox:1.0 .": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">build</tspan> <tspan fill=\"#3CCFE0\">-t</tspan> nailbox:1.0 <tspan fill=\"#D392F0\" text-decoration=\"underline\">.</tspan>",
+ "$ docker build -t nailbox:1.0 .": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">build</tspan> <tspan fill=\"#3CCFE0\">-t</tspan> nailbox:1.0 <tspan fill=\"#D392F0\">.</tspan>",
  "$ docker run -d --name nailbox \\": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">run</tspan> <tspan fill=\"#3CCFE0\">-d</tspan> <tspan fill=\"#3CCFE0\">--name</tspan> nailbox \\",
  "    -p 8000:8000 nailbox:1.0": "    <tspan fill=\"#3CCFE0\">-p</tspan> 8000:8000 nailbox:1.0",
  "$ curl -d \"1042 hammer\" \\": "<tspan fill=\"#3FD36B\">curl</tspan> <tspan fill=\"#3CCFE0\">-d</tspan> <tspan fill=\"#E9CF5E\">\"1042 hammer\"</tspan> \\",
@@ -25,7 +25,7 @@ Object.assign(KIT.LINES, {
  "$ docker run --rm \\": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">run</tspan> <tspan fill=\"#3CCFE0\">--rm</tspan> \\",
  "    -v nailbox-data:/data:ro \\": "    <tspan fill=\"#3CCFE0\">-v</tspan> nailbox-data:/data:ro \\",
  "    -v \"$PWD\":/backup redis:8.10.3 \\": "    <tspan fill=\"#3CCFE0\">-v</tspan> <tspan fill=\"#E9CF5E\">\"</tspan><tspan fill=\"#3CCFE0\">$PWD</tspan><tspan fill=\"#E9CF5E\">\"</tspan>:/backup redis:8.10.3 \\",
- "    tar czf /backup/orders.tgz -C /data .": "    tar czf /backup/orders.tgz <tspan fill=\"#3CCFE0\">-C</tspan> /data <tspan fill=\"#D392F0\" text-decoration=\"underline\">.</tspan>",
+ "    tar czf /backup/orders.tgz -C /data .": "    tar czf /backup/orders.tgz <tspan fill=\"#3CCFE0\">-C</tspan> /data <tspan fill=\"#D392F0\">.</tspan>",
  "$ docker volume rm nailbox-data": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">volume</tspan> rm nailbox-data",
  "    -v nailbox-data:/data \\": "    <tspan fill=\"#3CCFE0\">-v</tspan> nailbox-data:/data \\",
  "    -v \"$PWD\":/backup:ro redis:8.10.3 \\": "    <tspan fill=\"#3CCFE0\">-v</tspan> <tspan fill=\"#E9CF5E\">\"</tspan><tspan fill=\"#3CCFE0\">$PWD</tspan><tspan fill=\"#E9CF5E\">\"</tspan>:/backup:ro redis:8.10.3 \\",

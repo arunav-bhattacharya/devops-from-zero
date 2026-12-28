@@ -5,6 +5,7 @@ Object.assign(KIT.LINES, {
  "$ python3 check_draft.py public/61.md": "<tspan fill=\"#3FD36B\">python3</tspan> <tspan fill=\"#D392F0\">check_draft.py</tspan> <tspan fill=\"#D392F0\">public/61.md</tspan>",
  "$ python3 check_draft.py draft/61.md": "<tspan fill=\"#3FD36B\">python3</tspan> <tspan fill=\"#D392F0\">check_draft.py</tspan> <tspan fill=\"#D392F0\">draft/61.md</tspan>",
  "$ python3 post.py 61": "<tspan fill=\"#3FD36B\">python3</tspan> <tspan fill=\"#D392F0\">post.py</tspan> 61",
+ "$ python3 check_draft.py draft/62.md": "<tspan fill=\"#3FD36B\">python3</tspan> <tspan fill=\"#D392F0\">check_draft.py</tspan> <tspan fill=\"#D392F0\">draft/62.md</tspan>",
  "$ python3 post.py 62": "<tspan fill=\"#3FD36B\">python3</tspan> <tspan fill=\"#D392F0\">post.py</tspan> 62",
  "$ kubectl apply -f agent-reader.yaml": "<tspan fill=\"#3FD36B\">kubectl</tspan> apply <tspan fill=\"#3CCFE0\">-f</tspan> <tspan fill=\"#D392F0\">agent-reader.yaml</tspan>",
  "$ bash agent-kubeconfig.sh": "<tspan fill=\"#3FD36B\">bash</tspan> <tspan fill=\"#D392F0\">agent-kubeconfig.sh</tspan>",

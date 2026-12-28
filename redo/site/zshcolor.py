@@ -14,7 +14,7 @@ DECLARE = {"export", "local", "readonly", "typeset", "declare", "integer", "floa
 PRE = {"sudo", "doas", "env", "nohup", "nice", "command", "exec", "builtin", "noglob", "nocorrect", "stdbuf", "setsid", "eatmydata", "catchsegv", "chrt", "ionice", "taskset", "unbuffer"}
 ENDS = r"ya?ml|json|html?|css|js|ts|tsx|py|sh|txt|md|toml|ini|cfg|conf|env|tf|tfvars|hcl|log|lock|xml|csv|sql|pem|crt|key|pub|tgz|gz|tar|zip|rego|j2|png|svg|jpg|service|patch|diff|kt|kts|java|go|gradle|properties|repo|list"
 SUB = {"docker", "podman", "git", "hub"}      # the commands whose next word gets a colour of its own
-DIR = re.compile(r"^(\.{1,2}|~|\S*/)$")
+DIR = re.compile(r"^(\.\.|~|\S*/)$")      # the plugin also underlines a lone "." (docker build .), but then the dot looks like another sign, so it is a normal path here
 PATH = re.compile(rf"^(\.{{1,2}}|\.{{1,2}}/\S*|~|~/\S*|/dev/\w+|(?!-)[\w.@-]+(/[\w.@-]+)*\.({ENDS})|(Dockerfile|Makefile|Jenkinsfile|README|LICENSE)(\.\w+)?)$")
 
 

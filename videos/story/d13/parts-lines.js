@@ -25,5 +25,5 @@ Object.assign(KIT.LINES, {
  "$ ./report.sh 2026-11-06": "<tspan fill=\"#3FD36B\">./report.sh</tspan> 2026-11-06",
  "$ aws s3 rb s3://$BUCKET --force": "<tspan fill=\"#3FD36B\">aws</tspan> s3 rb s3://<tspan fill=\"#87D75F\">$BUCKET</tspan> <tspan fill=\"#3CCFE0\">--force</tspan>",
  "$ ./empty-bucket.sh": "<tspan fill=\"#3FD36B\">./empty-bucket.sh</tspan>",
- "$ grep -rnE 'AKIA[A-Z0-9]{16}' .": "<tspan fill=\"#3FD36B\">grep</tspan> <tspan fill=\"#3CCFE0\">-rnE</tspan> <tspan fill=\"#E9CF5E\">'AKIA[A-Z0-9]{16}'</tspan> <tspan fill=\"#D392F0\" text-decoration=\"underline\">.</tspan>"
+ "$ grep -rnE 'AKIA[A-Z0-9]{16}' .": "<tspan fill=\"#3FD36B\">grep</tspan> <tspan fill=\"#3CCFE0\">-rnE</tspan> <tspan fill=\"#E9CF5E\">'AKIA[A-Z0-9]{16}'</tspan> <tspan fill=\"#D392F0\">.</tspan>"
 });
