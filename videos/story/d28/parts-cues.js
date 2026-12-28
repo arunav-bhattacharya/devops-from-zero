@@ -1,6 +1,6 @@
 // signs on the things that the voice explains, made from signs.txt by cv.py DIR signs
 KIT.cues = {"2": [[4, "fails", "bad", "BUILD FAILED in 1s", 0], [5, "property", "bad", "A property it does not know", 0], [7, "nobody", "look", "Nobody touched this line", 0]],
- "3": [[1, "green", "good", "BUILD SUCCESSFUL", 0], [6, "good", "good", "The laptop: good", 0], [6, "pair", "bad", "The pair: wrong", 0], [7, "different", "bad", "Each new person gets a different", 0]],
+ "3": [[1, "green", "good", "BUILD SUCCESSFUL", 0], [6, "file", "good", "The file: good", 0], [6, "good", "good", "The laptop: good", 0], [6, "pair", "bad", "The pair: wrong", 0], [7, "different", "bad", "Each new person gets a different", 0]],
  "4": [[5, "order", "look", "=Glue##2", 0]],
  "6": [[3, "java", "look", "Java runs only its own form", 0]],
  "7": [[4, "forgets", "bad", "One job is forgotten", 0], [5, "command", "good", "One command, all four jobs", 0]],

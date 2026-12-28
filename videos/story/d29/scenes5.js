@@ -9,6 +9,7 @@
     s += k.duoI('cloudbird', X[1], 104, W, 'Cloudbird grows', 'One folder is not enough', { on: 1, off: 2, now: ['1@grows'], wait: 0 }) + k.duoI('gradle', X[1], 104, W, 'One build, two projects', 'app and documents', { on: 2, now: ['2@projects'], wait: '@build' });
     s += k.folder(X[0], 224, W, 250, 'app', { on: 0, now: ['3@app'] }) + k.folder(X[1], 224, W, 250, 'documents', { on: 1, now: ['1@documents', '3@documents'], wait: '@folder' });
     s += k.file(X[0] + 14, fy(0) + 4, 'App.java', { on: 0, now: ['3@pages'] }, { w: FW, icon: 'java' }).s + k.file(X[0] + 14, fy(1) + 4, 'Papers.java', { on: 4, now: ['4@makes'], wait: '@makes' }, { w: FW, icon: 'java' }).s + k.file(X[0] + 14, fy(2) + 4, 'build.gradle.kts', { on: 5, now: ['5@build'], wait: '@build' }, { w: FW + 4, icon: 'gradle' }).s + k.file(X[1] + 270, fy(2) + 4, 'build.gradle.kts', { on: 5, now: ['5@build'], wait: '@build' }, { w: FW + 4, icon: 'gradle' }).s;
+    s += t.txt(X[0] + W - 16, 250, 'in short', { on: 0 }, { a: 'end', c: 'k' });
     F.forEach(function (q, i) { s += k.file(X[0] + 270, fy(i) + 4, q, { on: 0, now: i ? [] : ['1@code'] }, { w: FW + 4, icon: i === 2 ? 'document' : 'java', id: 'f15' + i }).s; });
     s += V.hole(96, 496, 1088, 136, 'All code for the invoices goes into one folder', { on: 1, off: 2, now: [], wait: 0 }) + V.hole(96, 496, 1088, 136, 'Each project has its own folder and its own build file', { on: 2, off: 3, now: [], wait: 0 });
     // app uses documents

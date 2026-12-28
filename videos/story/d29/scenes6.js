@@ -9,7 +9,7 @@
       s += t.ar('M' + (X + W + 8) + ',' + (Y[i] + 47) + ' H' + (RX - 22), [RX - 10, Y[i] + 47], { on: n, off: 5, now: [], wait: w }, NAVY, { w: 3 }) + k.duoI(R[i][0], RX, Y[i], RW, R[i][1], R[i][2], { on: n, off: 5, now: [R[i][4]], wait: w }); });
     // the review
     var q = { on: 5, wait: 0 };
-    s += P.page(96, 100, 1088, 536, Object.assign({ now: ['5@pull'] }, q), { title: 'Add a library', no: 52, repo: 'cloudbird / cloudbird', by: 'leo', commits: 1, from: 'bag-labels' });
+    s += P.page(96, 100, 1088, 536, Object.assign({ now: ['5@pull'] }, q), { title: 'Add a library', no: 52, repo: 'cloudbird / cloudbird', by: 'nina', commits: 1, from: 'bag-labels' });
     s += P.file(120, 252, 700, 110, 'app/build.gradle.kts', Object.assign({ now: [] }, q), { plus: 1, minus: 0 }) + P.line(120, 326, 700, '', 8, 'implementation("com.example:bag-labels:1.4.0")', 'add', Object.assign({ now: ['5@library', '6@one'] }, q));
     s += P.comment(120, 384, 700, 'Emma', ['The report of this line:', '2.0.35 -> 3.0.5'], { on: 5, now: ['5@best', '6@report'], wait: '@review' });
     s += P.side(866, 262, 292, 'Reviewers', 'Emma', 'reads the report', { on: 5, off: 6, wait: 0 }, { on: 5, off: 6, wait: '@review' });
@@ -24,7 +24,7 @@
       ['Write the version that you run', 'Then the compiler checks it', 4, '@write', '@because']], [
       ['Write a range, such as 3.+', 'The next build can get a different one', 5, '@range', '@next'],
       ['Force the old version', 'Then the bag labels fail', 6, '@force', '@then'],
-      ['Trust a green build alone', 'It knows only the first list', 7, '@trust', '@knows']]);
+      ['Trust a green build alone', 'The compiler knows only the first list', 7, '@trust', '@knows']]);
     s += k.duoI('package', 652, 120, 532, 'For each new library', 'Three things to do, three to avoid', { on: 1, off: 5, wait: 0 });
     return { s: s, dy: 0 };
   };

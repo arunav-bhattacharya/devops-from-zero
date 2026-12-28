@@ -35,7 +35,7 @@
 | 9 | The report shows the arrow |  | 30 s |
 | 10 | Who brought it? |  | 28 s |
 | 11 | Gradle keeps two lists |  | 32 s |
-| 12 | Why was the build green? |  | 30 s |
+| 12 | Why was the build green? |  | 31 s |
 | 13 | One version on purpose |  | 31 s |
 | 14 | A new call and a new test |  | 33 s |
 | 15 | The app gets a second project |  | 35 s |
@@ -177,7 +177,7 @@ Total: about 11:00.
 **Picture:** A line of time from the left to the right with three places: “compile”, “start”, “invoice”. The word “load” goes along it. At “compiler” it stands under a page of version 2.0.35, load is there, green tick. At “tests” a small card FareTest: “price: green”, and an empty dashed card “invoice: no test”. At “starts” the app starts, green, and the pages / and /label get ticks. At “Hanna” the word load comes to a page of version 3.0.5: no such line, red cross, and the error page.
 
 1. Look at the way of the function load.
-2. The compiler looks into version two. The function is there, so it is content.
+2. The compiler looks into version two. The function is there, so it finds no fault.
 3. The team has a test for the price, but no test makes an invoice.
 4. Then the app starts, because Java looks for a function only when the code calls it.
 5. The price page works, and the label page works.
@@ -275,7 +275,7 @@ Total: about 11:00.
 4. Write the version that you run into the build file, because then the compiler checks it.
 5. Do not write a range, such as three point plus. The next build can get a different version.
 6. Do not force the old version. Then the invoices work, and the bag labels fail.
-7. And do not trust a green build alone. It knows only the first list.
+7. And do not trust a green build alone. The compiler knows only the first list.
 
 ### 21. The invoice, and your turn
 

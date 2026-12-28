@@ -13,6 +13,8 @@ cd "$(dirname "$0")/../.." || exit 2; L=$PWD; id=${1:-}; what=${2:-}; shift 2 2>
 # both Macs share the checks: four at a time there (the other project also uses that Mac), four here. Labs run only there, five at a time
 [ -z "${DFZ_PLACE:-}" ] && { P=m2:${M2_PLACES:-4},here:4; [[ $what = lab || $what = run ]] && P=lab:5; exec python3 redo/tools/turn.py $P 0 -- "$L/redo/tools/m2.sh" "$id" "$what" "$@"; }
 back_runs=
+# the diagram: some hundred lines say that a word on an object is small on a phone. The approved diagram has them too, and they hide the real faults
+tidy() { if [ "$what" = stage ]; then awk '/SMALL/ {n++; next} {print} END {if (n) print n " small words on objects (normal)"}'; else cat; fi; }
 case $what in
   lab) C=(bash "$@"); back_runs=1;;
   run) C=("$@"); back_runs=1;;
@@ -26,7 +28,7 @@ esac
 T=$(mktemp -d "${TMPDIR:-/tmp}/dfz-m2-$id-XXXX"); N=$(basename "$T"); [ -d "$T" ] && [ -n "$N" ] || exit 2; H=mac2; D=dfz-mirror/devops-from-zero
 SSH=(ssh -o BatchMode=yes -o ConnectTimeout=8 -o ControlMaster=auto -o "ControlPath=/tmp/dfz-m2-$id-%C" -o ControlPersist=300)
 here() { echo "[$1, so this runs here]" >&2; export NODE_PATH=~/.cache/explainer-video/node_modules; "${C[@]//@T/$T}"; exit $?; }
-[ "$DFZ_PLACE" = here ] && { export NODE_PATH=~/.cache/explainer-video/node_modules; "${C[@]//@T/$T}"; exit $?; }
+[ "$DFZ_PLACE" = here ] && { export NODE_PATH=~/.cache/explainer-video/node_modules; "${C[@]//@T/$T}" 2>&1 | tidy; exit ${PIPESTATUS[0]}; }
 # many helpers at one moment: ssh refuses some of them, so try again
 for n in 1 2 3 4 5 no; do [ $n = no ] && here "the second Mac does not answer"; "${SSH[@]}" $H "mkdir -p $D/build/engine $D/build/story/$id $D/redo/{site,tools,content/lessons,content/stage,brief/gen,brief/runs} $D/videos/story/$id $D/docs/stories/notes $D/labs dfz-mirror/tmp/$N && ln -sfn ../labs $D/redo/labs" 2>/dev/null && break; sleep $((RANDOM % 3 + 1)); done
 up() { rsync -az --exclude __pycache__ --exclude .DS_Store --exclude node_modules --exclude .terraform -e "${SSH[*]}" "$@"; }
@@ -38,7 +40,7 @@ own() { if [ -d "redo/brief/runs/$id" ]; then up "redo/brief/runs/$id/" "$H:$D/r
 export H D id; export -f up one shared; export SSHS="${SSH[*]}"
 { python3 redo/tools/turn.py m2copy 1 -- bash -c 'SSH=($SSHS); shared' && own; } || here "the copy to the second Mac stopped"
 Q=$(printf '%q ' "${C[@]}"); Q=${Q//@T/\$TMPDIR}
-"${SSH[@]}" $H "cd $D && touch ../tmp/$N/.start && export PATH=\$HOME/dfz-mirror/bin:/opt/homebrew/bin:\$PATH DOCKER_CONFIG=\$HOME/dfz-mirror/docker DOCKER_HOST=unix://\$HOME/.colima/default/docker.sock TMPDIR=\$HOME/dfz-mirror/tmp/$N CV_EYES=12 NODE_PATH=\$HOME/.cache/explainer-video/node_modules && nice -n 10 caffeinate -is $Q" 2>&1 | sed -E "s#/Users/[a-z]+/dfz-mirror/tmp/$N#$T#g; s#/Users/[a-z]+/$D#$L#g"; c=${PIPESTATUS[0]}
+"${SSH[@]}" $H "cd $D && touch ../tmp/$N/.start && export PATH=\$HOME/dfz-mirror/bin:/opt/homebrew/bin:\$PATH DOCKER_CONFIG=\$HOME/dfz-mirror/docker DOCKER_HOST=unix://\$HOME/.colima/default/docker.sock TMPDIR=\$HOME/dfz-mirror/tmp/$N CV_EYES=12 NODE_PATH=\$HOME/.cache/explainer-video/node_modules && nice -n 10 caffeinate -is $Q" 2>&1 | sed -E "s#/Users/[a-z]+/dfz-mirror/tmp/$N#$T#g; s#/Users/[a-z]+/$D#$L#g" | tidy; c=${PIPESTATUS[0]}
 [ "$c" = 255 ] && here "the line to the second Mac broke"
 back() { "${SSH[@]}" $H "cd $1 && find . -type f -newer \$HOME/dfz-mirror/tmp/$N/.start $2 | tar cf - -T -" | tar xf - -C "$3"; }
 [ -n "$back_runs" ] && { mkdir -p "redo/brief/runs/$id"; back "$D/redo/brief/runs/$id" "-not -name '*.pyc'" "redo/brief/runs/$id"; }

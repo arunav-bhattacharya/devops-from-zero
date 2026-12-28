@@ -6,7 +6,7 @@
 
   // step 6: Fare.java, the compiler, Fare.class
   S[6] = function () {
-    var s = '', Y = 130, H = 236, CX = 640, bytes = ['ca fe ba be 00', '00 41 00 15 0a', '00 02 00 03 07', '00 04 0c 00 05'];
+    var s = '', Y = 130, H = 236, CX = 640, bytes = ['ca fe ba be 00', '00 00 41 00 13', '0a 00 02 00 03', '07 00 04 0c 00'];
     s += t.ide(96, Y, 420, H, 'Fare.java', { on: 0, now: ['1@files', '2@file', '4@file'] }, 'in short') + [[5, D.k('static final int') + ' BAG = ' + D.n('25') + ';', ['1@amount']], [8, D.k('return') + ' ticket + bags * BAG;', ['1@ticket']]].map(function (q, i) { return t.src(104, Y + 104 + i * 56, 404, q[0], q[1], { on: 0, now: q[2] }); }).join('');
     s += t.tag('People write it, people can read it', 306, 404, { on: 2, now: ['2@read'], wait: '@write' });
     // the machine

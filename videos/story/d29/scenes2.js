@@ -25,6 +25,7 @@
     s += part(label(ck[0] - 172, ck[1] - 52, 'The cook', [ck[0] - 112, ck[1] - 52]), KP({ on: 0, now: ['4@cook'] })) + part(label(hp[0], hp[1] + 44, 'The helper'), KP({ on: 2, now: ['2@helper'], wait: '@helper' }));
     s += part(k.bubble(ck[0] + 84, ck[1] - 188, 'The butter is wrong!', ck[0] - 4), KP({ on: 4, wait: '@tastes', now: [] }));
     // the refrigerator from near, with one place
+    s += t.tag('Pie: good', 340, 528, { on: 3, wait: '@good', now: [] }) + t.tag('Cake: flat', 225, 478, { on: 3, wait: '@flat', now: [] });
     s += V.sheet(X, 104, W, 522, text(X + 28, 146, 'Room for one kind', { s: 'font-size:28px;font-weight:650' }), { on: 0, off: 5, now: [] });
     s += H.pic('D29Fridge', fx, fy, z, { on: 0, off: 5, now: [] }) + H.pic('D29Slot', fx, fy, z, { on: 1, off: 5, wait: '@room', now: [] });
     var by = PRO.Q(0, 0, 0, -13, 0), bx = fx + by[0] * z, ty = fy + by[1] * z - 41.500 * z;

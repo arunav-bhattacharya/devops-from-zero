@@ -70,7 +70,7 @@ Each library has a small file beside its jar, with the libraries that it needs. 
 </dependency>
 ```
 
-So `pdfbox` 3.0.5 is a transitive dependency of the app. The word `runtime` in the last line is important for a later part of this page."""
+So `pdfbox` 3.0.5 is a transitive dependency of the app. The word `runtime` in line 5 is important for a later part of this page."""
 
 S2 = """Look for the arrow. `2.0.35 -> 3.0.5` says: this version was asked for, and that version is in the app.
 
@@ -207,7 +207,7 @@ A minus in a name becomes a dot in the build file: `bag-labels` is `libs.bag.lab
 """ + code("steps/two-projects/documents/build.gradle.kts") + """
 ```
 
-`app/build.gradle.kts` has the same line for `libs.pdfbox`, and one line more: `implementation(project(":documents"))`. The two dots and the name are the path of a project in this build, so Gradle builds `documents` before `app`.
+`app/build.gradle.kts` has the same line for `libs.pdfbox`, and one line more: `implementation(project(":documents"))`. The colon and the name are the path of a project in this build, so Gradle builds `documents` before `app`.
 
 A wrong name stops the build, before a task runs:
 

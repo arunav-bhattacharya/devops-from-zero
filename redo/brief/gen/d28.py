@@ -187,7 +187,7 @@ The line with `app.jar` shows that Gradle looks at the outputs too. The line wit
 
 Cloudbird is too small to show a gain in time. A build with work and a build with no work both ended in seconds. In your project, compare `./gradlew build` with `./gradlew clean build`."""
 
-S5 = """Gradle reads the full build script before it runs a task. So keep slow work out of the top level of a script.
+S5 = """Gradle reads the full build script before it runs a task. So keep slow work out of the top level of a script. Only an option such as `--version` does not read the script: `gradle --version` works also when line 2 is wrong.
 
 | Phase | What Gradle does | Which code runs |
 |---|---|---|
@@ -422,7 +422,7 @@ L = {
         {"q": "How does Gradle decide to skip a task?",
          "a": "It keeps a fingerprint of the inputs and the outputs of each task: the paths and a hash of the content. Before the next run, it compares them. If all are the same, the task is `UP-TO-DATE`. If one input changed, or an output is missing, the task runs."},
         {"q": "What are the three phases of a Gradle build?",
-         "a": "Initialization reads the settings and finds the projects. Configuration runs all build scripts and makes the task graph. Execution runs the tasks. So code at the top level of a script runs at each command, and slow work belongs into a task."},
+         "a": "Initialization reads the settings and finds the projects. Configuration runs all build scripts and makes the task graph. Execution runs the tasks. So code at the top level of a script runs at each command, and slow work belongs in a task."},
         {"q": "Is it a good idea to run `clean` before each build?",
          "a": "No. It deletes the outputs, so each task must run again. Gradle compares the inputs and outputs itself. If a build is correct only after `clean`, a task does not name all its inputs, and I repair this task."}],
     "deeper": {"minutes": 5, "body": """Can Gradle also skip the first two phases? Yes, with the configuration cache. It keeps the result of the scripts, the task graph, for the next build.

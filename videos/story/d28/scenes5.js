@@ -14,12 +14,12 @@
     var s = '', X = 96, W = 580, y = function (i) { return 170 + i * 37; }, A = graph(), run = L(1, '@four', 0);
     s += t.term(X, 104, W, 296, 'Terminal of Leo', { on: 0, now: [] });
     var one = { off: '5@with' }, o = function (n, w, now) { return Object.assign({ on: n, wait: w, now: now || [] }, one); };
-    s += t.cmd(X + 12, y(0), W - 24, '$ ./gradlew build', o(1, 0, ['1@starts'])) + G.out(X + 12, y(1), W - 24, [[R.first[0], o(1, '@says')], [R.first[1], o(1, '@says', ['1@four'])]], 37);
+    s += t.cmd(X + 12, y(0), W - 24, '$ ./gradlew build', o(1, 0, ['1@first'])) + G.out(X + 12, y(1), W - 24, [[R.ok, o(1, '@ended')], [R.first[1], o(1, '@ended', ['1@four'])]], 37);
     s += t.cmd(X + 12, y(3), W - 24, '$ ./gradlew build', o(2, '@starts', ['2@starts'])) + G.out(X + 12, y(4), W - 24, [[R.second[0], o(3, '@now')], [R.second[1], o(3, '@now', ['3@four', '4@date'])]], 37);
     s += t.cmd(X + 12, y(0), W - 24, '$ ./gradlew build --console=plain', { on: 5, now: ['5@option'], wait: '@with' }) + G.out(X + 12, y(1), W - 24, WORK.map(function (n) { return [task(n, 'UP-TO-DATE'), { on: 5, wait: '@sees', now: ['5@word'] }]; }), 37);
     s += t.txt(X, 432, 'The four tasks that do the work', { on: 5, wait: '@sees' }, { c: 'k', s: 'font-size:21px' });
     s += k.duo(X, 420, W, 'executed', 'The task did its work', { on: 1, off: 4, now: ['1@executed'], wait: '@executed' }, '#3F74C4') + k.duo(X, 420, W, 'up to date', 'The result is there, and it is correct', { on: 4, off: '5@with', now: ['4@date'], wait: 0 }, '#7FA487', {}, { on: 4, off: '5@with', wait: '@result' });
-    s += k.duo(X, 536, W, 'So Gradle skips the task', 'No work for an old result', { on: 4, off: '5@with', now: ['4@skips'], wait: '@skips' }, '#7FA487');
+    s += k.duo(X, 536, W, 'So Gradle skips the task', 'The same work is not done again', { on: 4, off: '5@with', now: ['4@skips'], wait: '@skips' }, '#7FA487');
     s += part('<rect class="hl" x="' + (X - 6) + '" y="462" width="' + (W + 12) + '" height="172" rx="18"/><rect class="sheet" x="' + X + '" y="468" width="' + W + '" height="160" rx="13"/>' + text(X + 24, 510, 'A project with a thousand files', B) + k.grid(X + 24, 532, 37, 148, 14.4, '#B9C7DF', { on: 6, wait: '@thousand' }) + text(X + 24, 612, 'At each build, this saves minutes', {}), KP({ on: 6, now: ['6@saves'], wait: '@project' }));
     s += ways(A); WORK.forEach(function (n, i) { var w = '@four+' + i * 320; s += A.card(n, '', { on: 0, off: '1@four', now: [] }) + A.card(n, 'done', { on: 1, off: '3@four#2', wait: w, now: [] }) + A.card(n, 'uptodate', { on: 3, wait: '@four#2', now: i ? [] : [] }); });
     return { s: s, dy: 0 };

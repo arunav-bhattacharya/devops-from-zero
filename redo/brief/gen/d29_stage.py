@@ -103,7 +103,7 @@ STEPS = [
         beat("The label library uses pdfbox only inside, so it is private.", "The label library uses P D F Box only inside, so it is private.",
              ["lib"], [], [("lib", "private", "sand")]),
         beat("For this reason, the first list still has 2.0.35.", "For this reason, the first list still has version two.",
-             ["comp"], [("file", "back"), ("comp", "write", 1000)], [("comp", "pdfbox 2.0.35", "danger")]),
+             ["comp"], [("file", "back"), ("comp", "write", 1000)], [("comp", "pdfbox 2.0.35", "sand")]),
         beat("Only the second list has 3.0.5, so the compiler sees no fault.", "Only the second list has version three, so the compiler sees no fault.",
              ["run"], [("lib", "msg"), ("run", "write", 1000)], [("run", "pdfbox 3.0.5", "violet")]),
     ], ("insight", "Key idea", "The compiler reads one list, and the app runs with the other one.")),

@@ -38,7 +38,7 @@
 | 12 | What is a plugin? |  | 27 s |
 | 13 | What is a task? |  | 33 s |
 | 14 | What is the task graph? |  | 35 s |
-| 15 | The second build does no work |  | 29 s |
+| 15 | The second build does no work |  | 30 s |
 | 16 | How does Gradle know this? |  | 28 s |
 | 17 | He changes only a test |  | 30 s |
 | 18 | Three phases in each build |  | 31 s |
@@ -46,9 +46,9 @@
 | 20 | The way to version nine |  | 37 s |
 | 21 | When do you need Gradle? |  | 25 s |
 | 22 | Dos and don’ts |  | 38 s |
-| 23 | The same day, and your turn |  | 35 s |
+| 23 | The same day, and your turn |  | 34 s |
 
-Total: about 11:54.
+Total: about 11:53.
 
 ### 1. One build file, two results
 
@@ -210,7 +210,7 @@ Total: about 11:54.
 
 **Picture:** The terminal: ./gradlew build, and the last line “4 actionable tasks: 4 executed” with a mark. Then the same command again: “4 actionable tasks: 4 up-to-date”. Then ./gradlew build --console=plain, and four lines of the real output: “> Task :app:compileJava UP-TO-DATE”, “… :app:jar UP-TO-DATE”, “… :app:compileTestJava UP-TO-DATE”, “… :app:test UP-TO-DATE”. At the right the task graph of the step before: in the first build the four work cards turn blue one after the other, in the second build all stay grey with a tick.
 
-1. Leo starts the build. The last line says: four tasks, four executed. These four do the work.
+1. The first build of Leo ended with this line: four tasks, four executed. These four do the work.
 2. He changes nothing, and starts the build again.
 3. Now the line says: four tasks, four up to date.
 4. Up to date means: the result is there already and still correct, so Gradle skips the task.
@@ -266,7 +266,7 @@ Total: about 11:54.
 **Picture:** The editor, app/build.gradle: line 2 “sourceCompatibility = '21'” goes out in red, and “java { sourceCompatibility = '21' }” comes in green at “block”. The terminal in the folder cloudbird on the branch gradle-9: ./gradlew wrapper --gradle-version 9.8.2, “BUILD SUCCESSFUL”; the address line of the wrapper changes from 8.14.3 to 9.8.2 at “address”. Then ./gradlew build, “BUILD SUCCESSFUL”. Then git commit -am "Move to Gradle 9", “2 files changed”, git push. At “pull request” a page of GitHub: “Move to Gradle 9”, two files, the two changed lines, a green check, and the review of Nina with a tick.
 
 1. The team wants version nine, because version eight gets only critical repairs now.
-2. Leo makes a branch, and repairs line two: he puts it into a block with the name java.
+2. Leo removes his two small changes, makes a branch, and puts line two into a block named java.
 3. Version eight accepts this form too, so the wrapper runs.
 4. With the command wrapper, he writes the new version into the address: nine point eight.
 5. He builds with it, and the build is green.
@@ -301,7 +301,7 @@ Total: about 11:54.
 
 1. Look at the day of Leo one more time, now with the wrapper.
 2. He clones the project, and types gradlew build.
-3. The project gets its own Gradle, and the build is green after some minutes.
+3. The project gets its own Gradle, and the first build is green.
 4. So Leo helps the team in the morning, and not in the evening.
 5. The wrapper gives each person the same Gradle, and Gradle does only the necessary tasks.
 6. Now it is your turn. Open one of your projects, and look for the file gradlew.
