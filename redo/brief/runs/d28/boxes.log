@@ -1,0 +1,273 @@
+
+## box 1: See the failure, and repair line 2
+$ cp steps/1-old.gradle app/build.gradle
+
+$ ./gradlew build
+
+FAILURE: Build failed with an exception.
+
+* Where:
+Build file '<this folder>/app/build.gradle' line: 2
+
+* What went wrong:
+A problem occurred evaluating project ':app'.
+> Could not set unknown property 'sourceCompatibility' for project ':app' of type org.gradle.api.Project.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1s
+[exit 1]
+$ diff steps/1-old.gradle steps/2-new.gradle
+2c2
+< sourceCompatibility = '21'
+---
+> java { sourceCompatibility = '21' }
+[exit 1]
+$ cp steps/2-new.gradle app/build.gradle
+
+$ ./gradlew build
+> Task :app:compileJava
+> Task :app:processResources NO-SOURCE
+> Task :app:classes
+> Task :app:jar
+> Task :app:assemble
+> Task :app:compileTestJava
+> Task :app:processTestResources NO-SOURCE
+> Task :app:testClasses
+> Task :app:test
+> Task :app:check
+> Task :app:build
+
+BUILD SUCCESSFUL in 2s
+4 actionable tasks: 4 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+
+## box 2: Find the version of the project
+$ ls gradlew gradlew.bat gradle/wrapper
+gradlew
+gradlew.bat
+
+gradle/wrapper:
+gradle-wrapper.jar
+gradle-wrapper.properties
+$ grep Url= gradle/wrapper/gradle-wrapper.properties
+distributionUrl=https\://services.gradle.org/distributions/gradle-9.8.2-bin.zip
+validateDistributionUrl=true
+$ ./gradlew --version | grep Gradle
+Gradle 9.8.2
+
+## box 3: Take the plugin away
+$ ./gradlew -q :app:tasks --all | grep -c ' - '
+26
+$ echo '// no plugin' > app/build.gradle
+
+$ ./gradlew -q :app:tasks --all | grep -c ' - '
+11
+$ cp steps/2-new.gradle app/build.gradle
+
+$ ./gradlew build
+> Task :app:compileJava UP-TO-DATE
+> Task :app:processResources NO-SOURCE
+> Task :app:classes UP-TO-DATE
+> Task :app:jar UP-TO-DATE
+> Task :app:assemble UP-TO-DATE
+> Task :app:compileTestJava UP-TO-DATE
+> Task :app:processTestResources NO-SOURCE
+> Task :app:testClasses UP-TO-DATE
+> Task :app:test UP-TO-DATE
+> Task :app:check UP-TO-DATE
+> Task :app:build UP-TO-DATE
+
+BUILD SUCCESSFUL in 1s
+4 actionable tasks: 4 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+
+## box 4: Ask for three plans
+$ ./gradlew build --dry-run
+:app:compileJava SKIPPED
+:app:processResources SKIPPED
+:app:classes SKIPPED
+:app:jar SKIPPED
+:app:assemble SKIPPED
+:app:compileTestJava SKIPPED
+:app:processTestResources SKIPPED
+:app:testClasses SKIPPED
+:app:test SKIPPED
+:app:check SKIPPED
+:app:build SKIPPED
+
+BUILD SUCCESSFUL in 773ms
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+$ ./gradlew :app:jar --dry-run
+:app:compileJava SKIPPED
+:app:processResources SKIPPED
+:app:classes SKIPPED
+:app:jar SKIPPED
+
+BUILD SUCCESSFUL in 900ms
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+$ ./gradlew :app:test --dry-run
+:app:compileJava SKIPPED
+:app:processResources SKIPPED
+:app:classes SKIPPED
+:app:compileTestJava SKIPPED
+:app:processTestResources SKIPPED
+:app:testClasses SKIPPED
+:app:test SKIPPED
+
+BUILD SUCCESSFUL in 794ms
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+
+## box 5: Predict which tasks run
+$ ./gradlew build
+> Task :app:compileJava UP-TO-DATE
+> Task :app:processResources NO-SOURCE
+> Task :app:classes UP-TO-DATE
+> Task :app:jar UP-TO-DATE
+> Task :app:assemble UP-TO-DATE
+> Task :app:compileTestJava UP-TO-DATE
+> Task :app:processTestResources NO-SOURCE
+> Task :app:testClasses UP-TO-DATE
+> Task :app:test UP-TO-DATE
+> Task :app:check UP-TO-DATE
+> Task :app:build UP-TO-DATE
+
+BUILD SUCCESSFUL in 1s
+4 actionable tasks: 4 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+$ ./gradlew build --console=plain
+> Task :app:compileJava UP-TO-DATE
+> Task :app:processResources NO-SOURCE
+> Task :app:classes UP-TO-DATE
+> Task :app:jar UP-TO-DATE
+> Task :app:assemble UP-TO-DATE
+> Task :app:compileTestJava UP-TO-DATE
+> Task :app:processTestResources NO-SOURCE
+> Task :app:testClasses UP-TO-DATE
+> Task :app:test UP-TO-DATE
+> Task :app:check UP-TO-DATE
+> Task :app:build UP-TO-DATE
+
+BUILD SUCCESSFUL in 974ms
+4 actionable tasks: 4 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+$ rm app/build/libs/app.jar
+
+$ ./gradlew build --console=plain
+> Task :app:compileJava UP-TO-DATE
+> Task :app:processResources NO-SOURCE
+> Task :app:classes UP-TO-DATE
+> Task :app:jar
+> Task :app:assemble
+> Task :app:compileTestJava UP-TO-DATE
+> Task :app:processTestResources NO-SOURCE
+> Task :app:testClasses UP-TO-DATE
+> Task :app:test UP-TO-DATE
+> Task :app:check UP-TO-DATE
+> Task :app:build
+
+BUILD SUCCESSFUL in 1s
+4 actionable tasks: 1 executed, 3 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+$ perl -pi -e 's|BAG = 25;|BAG = 25; // dollars|' app/src/main/java/cloudbird/Fare.java
+
+$ ./gradlew build --console=plain
+> Task :app:compileJava
+> Task :app:processResources NO-SOURCE
+> Task :app:classes
+> Task :app:jar UP-TO-DATE
+> Task :app:assemble UP-TO-DATE
+> Task :app:compileTestJava UP-TO-DATE
+> Task :app:processTestResources NO-SOURCE
+> Task :app:testClasses UP-TO-DATE
+> Task :app:test UP-TO-DATE
+> Task :app:check UP-TO-DATE
+> Task :app:build UP-TO-DATE
+
+BUILD SUCCESSFUL in 1s
+4 actionable tasks: 1 executed, 3 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+$ perl -pi -e 's| // dollars||' app/src/main/java/cloudbird/Fare.java
+
+
+## box 6: See the script run before the tasks
+$ echo "println 'I read the build script'" >> app/build.gradle
+
+$ ./gradlew build --console=plain
+
+> Configure project :app
+I read the build script
+
+> Task :app:compileJava
+> Task :app:processResources NO-SOURCE
+> Task :app:classes
+> Task :app:jar UP-TO-DATE
+> Task :app:assemble UP-TO-DATE
+> Task :app:compileTestJava UP-TO-DATE
+> Task :app:processTestResources NO-SOURCE
+> Task :app:testClasses UP-TO-DATE
+> Task :app:test UP-TO-DATE
+> Task :app:check UP-TO-DATE
+> Task :app:build UP-TO-DATE
+
+BUILD SUCCESSFUL in 915ms
+4 actionable tasks: 1 executed, 3 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+$ ./gradlew help --console=plain
+
+> Configure project :app
+I read the build script
+
+> Task :help
+
+Welcome to Gradle 9.8.2.
+
+To run a build, run gradlew <task> ...
+
+To see a list of available tasks, run gradlew tasks
+
+To see more detail about a task, run gradlew help --task <task>
+
+To see a list of command-line options, run gradlew --help
+
+For more detail on using Gradle, see https://docs.gradle.org/9.8.2/userguide/command_line_interface.html
+
+For troubleshooting, visit https://help.gradle.org
+
+BUILD SUCCESSFUL in 712ms
+1 actionable task: 1 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+$ cp steps/2-new.gradle app/build.gradle
+
+
+## box 7: Compile one file with no Gradle
+$ javac -d out app/src/main/java/cloudbird/Fare.java
+
+$ ls out/cloudbird
+Fare.class
+$ rm -r out
+
+
+## the lab
+$ ./gradlew wrapper --gradle-version 9.9.0
+> Task :wrapper FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':wrapper' (registered by plugin 'org.gradle.wrapper').
+> gradle-wrapper.properties contains distributionSha256Sum property, but the wrapper configuration does not have one. Specify one in the wrapper task configuration or with the --gradle-distribution-sha256-sum task option. You can find checksums for all Gradle releases at https://gradle.org/release-checksums
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 894ms
+1 actionable task: 1 executed
+[exit 1]

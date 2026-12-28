@@ -1,0 +1,122 @@
+
+## the configuration cache: the script is not read the second time
+$ echo "println 'I read the build script'" >> app/build.gradle
+
+$ ./gradlew build --configuration-cache
+Calculating task graph as no cached configuration is available for tasks: build
+
+> Configure project :app
+I read the build script
+
+> Task :app:processTestResources NO-SOURCE
+> Task :app:processResources NO-SOURCE
+> Task :app:compileJava
+> Task :app:classes
+> Task :app:jar
+> Task :app:assemble
+> Task :app:compileTestJava
+> Task :app:testClasses
+> Task :app:test
+> Task :app:check
+> Task :app:build
+
+BUILD SUCCESSFUL in 9s
+4 actionable tasks: 4 executed
+Configuration cache entry stored.
+$ ./gradlew build --configuration-cache
+Reusing configuration cache.
+> Task :app:processTestResources NO-SOURCE
+> Task :app:processResources NO-SOURCE
+> Task :app:compileJava UP-TO-DATE
+> Task :app:classes UP-TO-DATE
+> Task :app:jar UP-TO-DATE
+> Task :app:assemble UP-TO-DATE
+> Task :app:compileTestJava UP-TO-DATE
+> Task :app:testClasses UP-TO-DATE
+> Task :app:test UP-TO-DATE
+> Task :app:check UP-TO-DATE
+> Task :app:build UP-TO-DATE
+
+BUILD SUCCESSFUL in 2s
+4 actionable tasks: 4 up-to-date
+Configuration cache entry reused.
+$ cp steps/2-new.gradle app/build.gradle
+
+
+## three plans
+$ ./gradlew :app:jar --dry-run
+:app:compileJava SKIPPED
+:app:processResources SKIPPED
+:app:classes SKIPPED
+:app:jar SKIPPED
+
+BUILD SUCCESSFUL in 2s
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+$ ./gradlew :app:test --dry-run
+:app:compileJava SKIPPED
+:app:processResources SKIPPED
+:app:classes SKIPPED
+:app:compileTestJava SKIPPED
+:app:processTestResources SKIPPED
+:app:testClasses SKIPPED
+:app:test SKIPPED
+
+BUILD SUCCESSFUL in 3s
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+
+## the application plugin
+$ sed "s/id 'java'/id 'application'/" steps/2-new.gradle > app/build.gradle
+
+$ ./gradlew :app:tasks --all | grep -c " - "
+32
+$ cp steps/2-new.gradle app/build.gradle
+
+
+## the lab: another version, with its checksum
+$ ./gradlew wrapper --gradle-version 9.9.0 --gradle-distribution-sha256-sum 0b00b0ffe07c4d4789c12d4935a44a7057d55774b7540bd4a3f76f336deb177a
+> Task :wrapper
+
+BUILD SUCCESSFUL in 2s
+1 actionable task: 1 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+$ grep -E "Url=|Sum" gradle/wrapper/gradle-wrapper.properties
+distributionSha256Sum=0b00b0ffe07c4d4789c12d4935a44a7057d55774b7540bd4a3f76f336deb177a
+distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.0-bin.zip
+validateDistributionUrl=true
+$ ./gradlew wrapper
+> Task :wrapper
+
+BUILD SUCCESSFUL in 2s
+1 actionable task: 1 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.0/userguide/configuration_cache_enabling.html
+$ ./gradlew --version
+
+------------------------------------------------------------
+Gradle 9.9.0
+------------------------------------------------------------
+
+Build time:    2026-11-06 15:49:35 UTC
+Revision:      dabfe84a6c2590fa6ecaab03ff6fefe5b838d558
+
+Kotlin:        2.4.21
+Groovy:        4.0.33
+Ant:           Apache Ant(TM) version 1.10.17 compiled on April 6 2026
+Launcher JVM:  21.0.13.0.3 (Homebrew 21.0.13.0.3)
+Daemon JVM:    /opt/homebrew/Cellar/openjdk@21/21.0.13.0.3/libexec/openjdk.jdk/Contents/Home (no Daemon JVM specified, using current Java home)
+OS:            Mac OS X 27.0.1 aarch64
+$ ./gradlew build
+> Task :app:compileJava
+> Task :app:processResources NO-SOURCE
+> Task :app:classes
+> Task :app:jar
+> Task :app:assemble
+> Task :app:compileTestJava
+> Task :app:processTestResources NO-SOURCE
+> Task :app:testClasses
+> Task :app:test
+> Task :app:check
+> Task :app:build
+
+BUILD SUCCESSFUL in 7s
+4 actionable tasks: 4 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.0/userguide/configuration_cache_enabling.html

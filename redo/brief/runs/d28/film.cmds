@@ -1,0 +1,49 @@
+## step 1 to 2: a new Gradle and the old build script
+cp steps/1-old.gradle app/build.gradle
+gradle build
+gradle --version
+gradle wrapper --gradle-version 8.14.3
+## the wrapper files, made in an empty folder
+mkdir empty && cd empty && touch settings.gradle && gradle wrapper --gradle-version 8.14.3 && find . -type f -not -path './.gradle/*' && cat gradle/wrapper/gradle-wrapper.properties
+rm -rf empty
+## the new line 2
+diff steps/1-old.gradle steps/2-new.gradle
+cp steps/2-new.gradle app/build.gradle
+./gradlew build --dry-run
+./gradlew build
+ls app/build/libs
+./gradlew build
+./gradlew build
+./gradlew build
+## only a test changes
+sed -i '' 's/assertEquals(170, Fare.total(120, 2));/assertEquals(170, Fare.total(120, 2)); assertEquals(120, Fare.total(120, 0));/' app/src/test/java/cloudbird/FareTest.java
+./gradlew build
+## the app changes
+sed -i '' 's/BAG = 25/BAG = 30/' app/src/main/java/cloudbird/Fare.java
+./gradlew build
+sed -i '' 's/BAG = 30/BAG = 25/' app/src/main/java/cloudbird/Fare.java
+./gradlew build
+## the print
+echo "println 'I read the build script'" >> app/build.gradle
+./gradlew build
+./gradlew help
+cp steps/2-new.gradle app/build.gradle
+## the full time against the short time
+./gradlew clean build | tail -3
+./gradlew clean build | tail -3
+./gradlew clean build | tail -3
+./gradlew build | tail -3
+./gradlew build | tail -3
+./gradlew build | tail -3
+## one output is gone
+rm app/build/libs/app.jar
+./gradlew build
+## a comment at the end of a line
+sed -i '' 's/BAG = 25;/BAG = 25; \/\/ dollars/' app/src/main/java/cloudbird/Fare.java
+./gradlew build
+## the kotlin script
+rm app/build.gradle && cp steps/3-kotlin.gradle.kts app/build.gradle.kts
+./gradlew build
+rm app/build.gradle.kts && cp steps/2-new.gradle app/build.gradle
+## tasks of the plugin
+./gradlew :app:tasks --all

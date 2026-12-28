@@ -1,0 +1,130 @@
+
+## a new version with the wrapper: the properties file has a checksum of 9.8.2, so a new version needs the new checksum
+$ ./gradlew --version | grep Gradle
+Gradle 9.8.2
+$ grep -E 'Url=|Sum' gradle/wrapper/gradle-wrapper.properties
+distributionSha256Sum=21bd5da2de49b642904077f38c0efdc7778e92b3ed0889392dca61b97e389607
+distributionUrl=https\://services.gradle.org/distributions/gradle-9.8.2-bin.zip
+validateDistributionUrl=true
+$ ./gradlew wrapper --gradle-version 9.9.0
+> Task :wrapper FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':wrapper' (registered by plugin 'org.gradle.wrapper').
+> gradle-wrapper.properties contains distributionSha256Sum property, but the wrapper configuration does not have one. Specify one in the wrapper task configuration or with the --gradle-distribution-sha256-sum task option. You can find checksums for all Gradle releases at https://gradle.org/release-checksums
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1s
+1 actionable task: 1 executed
+[exit 1]
+$ sed -i '' '/Sum/d' gradle/wrapper/gradle-wrapper.properties
+
+$ shasum gradle/wrapper/gradle-wrapper.jar gradlew
+3f0fe8e285b84231d701d92f2d20976ba79944d5  gradle/wrapper/gradle-wrapper.jar
+d736ad5dfd6ed6956523b8462c714ab8674b19e8  gradlew
+$ ./gradlew wrapper --gradle-version 9.9.0
+> Task :wrapper
+
+BUILD SUCCESSFUL in 2s
+1 actionable task: 1 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+$ grep -E 'Url=|Sum' gradle/wrapper/gradle-wrapper.properties
+distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.0-bin.zip
+validateDistributionUrl=true
+$ shasum gradle/wrapper/gradle-wrapper.jar gradlew
+3f0fe8e285b84231d701d92f2d20976ba79944d5  gradle/wrapper/gradle-wrapper.jar
+d736ad5dfd6ed6956523b8462c714ab8674b19e8  gradlew
+$ ./gradlew --version | grep Gradle
+Welcome to Gradle 9.9.0!
+Gradle 9.9.0
+$ ./gradlew wrapper
+Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :wrapper
+
+BUILD SUCCESSFUL in 10s
+1 actionable task: 1 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.0/userguide/configuration_cache_enabling.html
+$ shasum gradle/wrapper/gradle-wrapper.jar gradlew
+8084acf9f7d1bf86431b7b51244517415b966952  gradle/wrapper/gradle-wrapper.jar
+d736ad5dfd6ed6956523b8462c714ab8674b19e8  gradlew
+$ ./gradlew build
+> Task :app:compileJava
+> Task :app:processResources NO-SOURCE
+> Task :app:classes
+> Task :app:jar
+> Task :app:assemble
+> Task :app:compileTestJava
+> Task :app:processTestResources NO-SOURCE
+> Task :app:testClasses
+> Task :app:test
+> Task :app:check
+> Task :app:build
+
+BUILD SUCCESSFUL in 6s
+4 actionable tasks: 4 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.0/userguide/configuration_cache_enabling.html
+
+## the app itself
+$ java -cp app/build/libs/app.jar cloudbird.App & sleep 2; curl -s localhost:8080; kill $!
+Cloudbird listens on port 8080
+curl: (7) Failed to connect to localhost port 8080 after 0 ms: Couldn't connect to server
+
+## a build script with no plugin
+$ printf "// nothing\n" > app/build.gradle
+
+$ ./gradlew :app:build
+
+> Task :app:buildEnvironment
+Daemon JVM: Homebrew JDK 21 (21.0.13.0.3)
+  | Location:           /opt/homebrew/Cellar/openjdk@21/21.0.13.0.3/libexec/openjdk.jdk/Contents/Home
+  | Language Version:   21
+  | Vendor:             Homebrew
+  | Architecture:       aarch64
+  | Is JDK:             true
+
+
+------------------------------------------------------------
+Project ':app'
+------------------------------------------------------------
+
+classpath
+No dependencies
+
+A web-based, searchable dependency report is available by adding the --scan option.
+
+BUILD SUCCESSFUL in 1s
+1 actionable task: 1 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.0/userguide/configuration_cache_enabling.html
+$ ./gradlew :app:tasks --all | grep -c " - "
+11
+$ cp steps/2-new.gradle app/build.gradle
+
+$ ./gradlew :app:tasks --all | grep -c " - "
+26
+$ ./gradlew :app:compileKotlin
+
+[Incubating] Problems report is available at: file://<this folder>/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Task not found
+  Cannot locate tasks that match ':app:compileKotlin' as task 'compileKotlin' not found in project ':app'.
+
+* Try:
+> Run gradlew tasks to get a list of available tasks.
+> For more on name expansion, please refer to https://docs.gradle.org/9.9.0/userguide/command_line_interface.html#sec:name_abbreviation in the Gradle documentation.
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1s
+[exit 1]

@@ -1,0 +1,22 @@
+## a new version with the wrapper: the properties file has a checksum of 9.8.2, so a new version needs the new checksum
+./gradlew --version | grep Gradle
+grep -E 'Url=|Sum' gradle/wrapper/gradle-wrapper.properties
+./gradlew wrapper --gradle-version 9.9.0
+sed -i '' '/Sum/d' gradle/wrapper/gradle-wrapper.properties
+shasum gradle/wrapper/gradle-wrapper.jar gradlew
+./gradlew wrapper --gradle-version 9.9.0
+grep -E 'Url=|Sum' gradle/wrapper/gradle-wrapper.properties
+shasum gradle/wrapper/gradle-wrapper.jar gradlew
+./gradlew --version | grep Gradle
+./gradlew wrapper
+shasum gradle/wrapper/gradle-wrapper.jar gradlew
+./gradlew build
+## the app itself
+java -cp app/build/libs/app.jar cloudbird.App & sleep 2; curl -s localhost:8080; kill $!
+## a build script with no plugin
+printf "// nothing\n" > app/build.gradle
+./gradlew :app:build
+./gradlew :app:tasks --all | grep -c " - "
+cp steps/2-new.gradle app/build.gradle
+./gradlew :app:tasks --all | grep -c " - "
+./gradlew :app:compileKotlin
