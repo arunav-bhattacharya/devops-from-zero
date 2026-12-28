@@ -2,31 +2,31 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 67: words 51, scenes 24, check 6.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 67: words 51, scenes 25, check 10.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
 | **Start here** | | | | |
-| d01 What DevOps is | ready |  |  |  |
+| d01 What DevOps is | ready | in work |  |  |
 | d02 Set up your laptop | ready |  |  | 7 to run later (notes) |
 | **The Linux command line** | | | | |
 | d03 The shell and the file system | ready | ready | ready |  |
 | d04 Search in log files | ready | ready | ready |  |
-| d05 Pipes and small tools | ready | ready | in work | 2 to run later (notes) |
+| d05 Pipes and small tools | ready | ready | ready | 2 to run later (notes) |
 | d06 Users, permissions and services | ready | ready |  |  |
 | d07 Scripts that you can trust | ready | ready |  |  |
 | **Version control with Git** | | | | |
-| d08 How Git keeps your work | ready | ready | in work |  |
-| d09 Branches and a safe push | ready | ready |  |  |
+| d08 How Git keeps your work | ready | ready | ready |  |
+| d09 Branches and a safe push | ready | ready | in work |  |
 | **Networking and the cloud** | | | | |
 | d10 Names, addresses and ports | ready | in work |  |  |
-| d11 HTTPS and the server in front | ready | ready |  | 1 to run later (notes) |
+| d11 HTTPS and the server in front | ready | ready | in work | 1 to run later (notes) |
 | d12 A small network in the cloud | ready | ready |  |  |
 | d13 An AWS account with no stored key | ready | in work |  | 6 to run later (notes) |
 | d14 A server with no open door | ready |  |  | 5 to run later (notes) |
 | **Python scripts for automation** | | | | |
 | d15 A script that tells the truth | ready | ready | ready | 1 to run later (notes) |
-| d16 Read an API to its last page | ready | ready |  | 2 to run later (notes) |
+| d16 Read an API to its last page | ready | ready |  | 1 to run later (notes) |
 | **Docker** | | | | |
 | d17 Your first container | ready | ready | ready |  |
 | d18 Images, layers and versions | ready | ready |  |  |
@@ -41,18 +41,18 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d26 When does a step run? | ready |  |  | 9 to run later (notes) |
 | d27 Publish an image safely | ready |  |  | 10 to run later (notes) |
 | **Builds with Gradle** | | | | |
-| d28 What Gradle does | ready | in work |  | 6 to run later (notes) |
+| d28 What Gradle does | ready | in work |  |  |
 | d29 Which version of a library do you get? | ready |  |  |  |
 | d30 Java in a container: fast builds and a memory limit | ready |  |  | 1 to run later (notes) |
 | **Terraform** | | | | |
-| d31 Your first Terraform | ready | ready | in work | 2 to run later (notes) |
-| d32 Terraform: names, not numbers | ready | ready | in work |  |
+| d31 Your first Terraform | ready | ready | ready | 2 to run later (notes) |
+| d32 Terraform: names, not numbers | ready | ready | ready |  |
 | d33 The state: the memory of Terraform | ready | ready |  |  |
 | d34 One module for test and production | ready | in work |  |  |
 | d35 Terraform on a real cloud | ready |  |  | 5 to run later (notes) |
 | **Ansible** | | | | |
-| d36 Ansible: one instruction for all servers | ready | ready |  |  |
-| d37 Ansible roles: which value wins? | ready | ready |  | 1 to run later (notes) |
+| d36 Ansible: one instruction for all servers | ready | ready | in work |  |
+| d37 Ansible roles: which value wins? | ready | ready | in work | 1 to run later (notes) |
 | **Kubernetes** | | | | |
 | d38 Why Kubernetes | approved | approved | done | film and voice are made |
 | d39 Your first Pod | ready | ready |  |  |
@@ -75,22 +75,22 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d53 A dashboard that you read in one minute |  |  |  |  |
 | d54 Logs beside the graphs with Loki |  |  |  |  |
 | **Logs and traces** | | | | |
-| d55 All logs in one place | ready |  |  |  |
-| d56 Collect the logs of a whole cluster |  |  |  |  |
+| d55 All logs in one place | ready | in work |  |  |
+| d56 Collect the logs of a whole cluster | in work |  |  |  |
 | d57 Follow one request with OpenTelemetry | ready |  |  |  |
 | **Service mesh** | | | | |
 | d58 Why a service mesh | ready | in work |  |  |
 | d59 Istio: who may call whom | in work |  |  |  |
 | d60 Do you need a service mesh? |  |  |  |  |
 | **Dynatrace** | | | | |
-| d61 Dynatrace: one problem, one cause | ready |  |  | 4 to run later (notes) |
+| d61 Dynatrace: one problem, one cause | ready | in work |  | 4 to run later (notes) |
 | d62 DQL: ask the right question | ready |  |  | 6 to run later (notes) |
 | **DevSecOps** | | | | |
 | d63 The software supply chain | in work |  |  |  |
 | d64 Secrets, access and policies |  |  |  |  |
 | **AI in DevOps** | | | | |
-| d65 Check what an AI assistant writes | ready | in work |  | 1 to run later (notes) |
-| d66 AI agents with tools | ready |  |  | 1 to run later (notes) |
+| d65 Check what an AI assistant writes | ready | ready |  | 1 to run later (notes) |
+| d66 AI agents with tools | ready | in work |  | 1 to run later (notes) |
 | **Platform engineering** | | | | |
 | d67 Golden paths and the cost of each team |  |  |  |  |
 | d68 Your own final project |  |  |  |  |
