@@ -74,7 +74,7 @@
   S[16] = function () {
     var s = '', m = '', u = '', P = [C.lba, C.lbb, [224, 507], [1056, 507], C.db, C.sb], i, j, o = { on: 1, off: '4@takes', wait: '@each' }, O2 = function (n, w, d) { return { on: n, now: [], wait: L(n, w, 0) + (d || 0) }; };
     for (i = 0; i < 6; i++) for (j = i + 1; j < 6; j++) u += '<path d="M' + P[i] + ' L' + P[j] + '"/>';
-    u = part('<g class="own" fill="none" stroke="#7A8AA8" stroke-width="2.200" stroke-dasharray="3 6" stroke-linecap="round">' + u + '</g>', KP(o));
+    u = part('<g class="own" fill="none" stroke="#7A8AA8" stroke-width="2.200" stroke-dasharray="3 6" stroke-linecap="round">' + u + '</g>' + '<g class="own" fill="#E2F2F6"><rect x="214" y="334" width="136" height="32" rx="8"/><rect x="930" y="334" width="136" height="32" rx="8"/></g>', KP(o));
     // the locks: the load balancer, the app, the database
     var R = { lb: [142, 312, 214, 76], app: [126, 461, 196, 92], db: [509, 459, 102, 112] }, mir = function (r) { return [1280 - r[0] - r[2], r[1], r[2], r[3]]; }, cx = function (r) { return r[0] + r[2] / 2; };
     [['lb', '443 from all', 4, '@internet', 340, 0], ['app', '8000 from the load balancer', 5, '@only', 592, 26], ['db', '5432 from the app', 6, '@only', 592, 0]].forEach(function (q, i) { [R[q[0]], mir(R[q[0]])].forEach(function (r, b) {

@@ -1,7 +1,7 @@
 // signs on the things that the voice explains, made from signs.txt by cv.py DIR signs
 KIT.cues = {"2": [[5, "stranger", "bad", "Allowed too", 0], [6, "no", "bad", "It has no end", 0]],
- "3": [[1, "copies", "bad", "Three strangers, three copies", 0], [2, "works", "good", "No copy works now", 0], [3, "money", "bad", "$4,304", 0], [6, "second", "bad", "A second way in", 0], [7, "limits", "good", "AWS limits this key", 0], [7, "late", "bad", "Too late", 0]],
- "4": [[3, "locks", "bad", "All the locks must change", 0], [6, "small", "good", "Lost on the street", 0]],
+ "3": [[1, "copies", "bad", "Three strangers, three copies", 0], [2, "works", "good", "No copy works now", 0], [3, "money", "bad", "$343", 0], [6, "second", "bad", "A second way in", 0], [7, "limits", "good", "AWS limits this key", 0], [7, "late", "bad", "Too late", 0]],
+ "4": [[3, "locks", "bad", "All the locks must change", 0], [6, "ends", "good", "The card has ended", 0]],
  "5": [[6, "dangerous", "bad", "The card still works", 0]],
  "6": [[3, "close", "bad", "Close the full account", 0], [6, "safe", "good", "root stays here", 0]],
  "7": [[1, "root", "bad", "The door is open", 0], [2, "proof", "look", "Second proof", 0], [5, "loses", "bad", "lost", 0], [5, "other", "good", "Kate can still sign in", 0], [6, "easy", "bad", "No second proof", 0]],

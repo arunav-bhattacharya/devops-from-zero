@@ -93,7 +93,7 @@
     [['load-balancer', 'Load balancer'], ['nat', 'NAT gateways'], ['network', 'Public addresses'], ['disk', 'Disks']].forEach(function (q, i) { var v = 402 + i * 60, row = function (o) { return part(k.known(q[0], 772, v, 40) + text(806, v + 8, q[1]), KP(o)); };
       s += row({ on: 4, wait: '@parts' }) + part(text(1158, v + 8, 'runs', { a: 'end', s: 'font-size:22px;font-weight:650;fill:#8E4636' }), KP({ on: 4, off: '5@delete', wait: '@run' })) + part(text(1158, v + 8, 'deleted', { a: 'end', s: 'font-size:22px;font-weight:650;fill:#3F7A55' }), KP({ on: 5, off: 6, wait: L(5, '@delete', 0) + i * 130 })) + part(k.tick(1144, v), KP({ on: 7, now: [], wait: L(7, '@deletes', 0) + i * 220 })); });
     s += t.tag('The cost stands still', 326, 634, { on: 5, off: 6, now: [], wait: '@need' }) + t.tag('On the same day', 326, 634, { on: 7, now: [], wait: '@same' });
-    var A = { b19r: [0, 60, 170, 185, 245, 262, 262, 262], b19s: [0, 0, 0, 130, 215, 262, 262, 262] };
+    var A = { b19r: [0, 60, 170, 198, 245, 262, 262, 262], b19s: [0, 0, 0, 170, 215, 262, 262, 262] };
     return { s: s, dy: 0, go: each(7, function (n, mv) { Object.keys(A).forEach(function (id) { var q = function (v) { return [-BW * (1 - v / 300), 0]; }, a = A[id][Math.max(0, n - 1)], b = A[id][n], u = n === 1 ? 300 : n === 2 ? 200 : n === 3 ? (id === 'b19s' ? L(3, '@hours', 0) : 0) : n === 4 ? L(4, '@run', 0) : 0, d = n === 2 ? L(2, '@near', 0) : n === 4 ? 2200 : n === 5 ? Math.max(700, L(5, '@delete', 0)) : 1200;
       if (mv && a !== b) k.fly(id, mv, [[0, q(a), 1], [u, q(a), 1], [Math.max(u + 500, u + d), q(b), 1]]); else k.fly(id, false, [[0, q(b), 1]]); }); }) };
   };

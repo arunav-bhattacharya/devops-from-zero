@@ -25,7 +25,7 @@
     // the card
     s += I.pass('p4', X, 120, W, 'Room 14', 'One door', { on: 5, off: 6, now: ['5@card'], wait: '@card' }, { icon: 'key', time: 'Sunday' }) + I.door(X + 116, 316, 160, 290, '14', '', { on: 5, off: '5@opens', now: [], wait: '@card' }) + I.door(X + 116, 316, 160, 290, '14', 'open', { on: 5, off: 6, wait: '@opens' });
     // the card is lost
-    s += I.pass('p5', X, 120, W, 'Room 14', 'Lost on the street', { on: 6, now: [], wait: 0 }, { icon: 'key', time: 'Sunday' }) + I.stranger(X + 80, 400, 1.2, { on: 6, now: [], wait: '@loses' }, 'A thief') + I.door(X + 216, 316, 160, 290, '14', '', { on: 6, off: '6@ends', now: [], wait: 0 }) + I.door(X + 216, 316, 160, 290, '14', 'shut', { on: 6, now: [], wait: '@ends' });
+    s += I.pass('p5', X, 120, W, 'Room 14', 'Lost on the street', { on: 6, now: [], wait: 0 }, { icon: 'key', time: 'Sunday' }) + I.stranger(X + 80, 400, 1.2, { on: 6, now: [], wait: '@loses' }, 'A thief') + I.door(X + 216, 316, 160, 290, '14', '', { on: 6, off: '6@ends', now: [], wait: 0 }) + I.door(X + 216, 316, 160, 290, '14', 'shut', { on: 6, now: [], wait: '@ends' }); s += t.tag('The card has ended', X + W / 2, 284, { on: 6, now: [], wait: '@ends' });
     var IN = way(ME, DOOR), WB = W - 40 - k.tw2('Sunday', 20, 600) - 14;
     return { s: s, dy: 0, go: d.each(6, function (n, mv) {
       if (n === 2 && mv) { var u = L(2, '@lies', 0); k.fly('k4', mv, [[0, [0, 0], 1], [u, [0, 0], 1, E], [u + 900, [0, 244], 1]]); } else k.fly('k4', false, [[0, n > 1 ? [0, 244] : [0, 0], 1]]);

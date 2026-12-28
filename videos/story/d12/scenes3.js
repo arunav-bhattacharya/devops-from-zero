@@ -59,7 +59,7 @@
       if (pub) m += row(n, 1, ALLA, 'Internet gateway', { on: 6, off: '7@line', wait: L(6, '@second', 0) + (one ? 0 : 200) }) + row(n, 1, ALLA, 'Internet gateway', { on: 7, wait: '@line' }, 1); });
     // the first table, large: its head, and the line that is always there
     m += part(text(148, 338, 'For these addresses', { s: T20 }), KP({ on: 2, off: 4, wait: '@these' })) + part(text(378, 338, 'go this way', { s: T20 }), KP({ on: 2, off: 4, wait: '@go' })) + row('puba', 1, NET, 'This network', { on: 3, off: 4, wait: '@line' });
-    m += t.tag('No way to the internet', 640, 417, { on: 1, off: 2, now: [], wait: '@no' });
+    m += t.tag('No way to the internet', 640, 206, { on: 1, off: 2, now: [], wait: '@no' });
     // the four subnets reach each other
     m += part('<g class="own" fill="none" stroke="#326CE5" stroke-width="3.400"><path d="M618,340 H662 M618,540 H662 M370,404 V430 M910,404 V430 M606,404 L674,430 M674,404 L606,430"/></g>', KP({ on: 4, off: 6, wait: '@reach' }));
     ['ina', 'inb'].forEach(function (n) { m += part('<path class="own" d="' + (n === 'ina' ? 'M626,222 V234 H370 V270' : 'M654,222 V234 H910 V270') + '" fill="none" stroke="' + OK + '" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>', KP({ on: 6, wait: '@go' })); });

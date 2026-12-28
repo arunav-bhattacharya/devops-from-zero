@@ -16,7 +16,7 @@ F6 = figure("The two ways out cost more than all the other parts together", "Dol
             bars(R6, 66, SAY6, 0, True), bars(R6, 66, SAY6, 0, False),
             "The prices are from the price pages of AWS, December 2026. The servers, the disks, the database and the traffic are not in the bars.")
 
-SAY7 = ("Zone a is lost. The load balancer asks the copy in zone a two times and gets no answer, so it stops to use it. At the same time, "
+SAY7 = ("Zone a is lost. The load balancer asks the copy in zone a two times and gets no answer, so it sends no more requests to this copy. At the same time, "
         "the standby in zone b becomes the database. Then a request goes to the copy in zone b, and from there to the new database.")
 P7 = [(("Load balancer", "Balancer"), "sky"), (("App, zone b", "App b"), "mint"), (("Standby, zone b", "Standby b"), "lilac")]
 ROWS = [("note", 0, ("zone a: no answer, two times", "a: no answer"), "peach"),

@@ -387,7 +387,7 @@ L = {
         {"q": "What is the difference between a public and a private subnet?",
          "a": "The route table. A public subnet has a route for all other addresses to the internet gateway. A private subnet does not have it, and it goes out through a NAT gateway or not at all. I put the load balancer into public subnets, and the app and the database into private ones."},
         {"q": "How does your app survive the loss of a zone?",
-         "a": "The load balancer, the app and the database have places in two zones or more. The load balancer stops to use the copies that do not answer its checks. The database changes to its standby, which takes one to two minutes in most cases. Each zone has its own NAT gateway, and one zone can carry the full load."},
+         "a": "The load balancer, the app and the database have places in two zones or more. The load balancer sends no more requests to a copy that does not answer its checks. The database changes to its standby, which takes one to two minutes in most cases. Each zone has its own NAT gateway, and one zone can carry the full load."},
         {"q": "What is least privilege?",
          "a": "A person or a program gets only the rights that its job needs. I start with nothing, and add one action on one thing. The report program can list one bucket and read its files. It cannot write or delete, so a fault or a stolen key does less damage."},
         {"q": "A test network was off for a month, but it cost money. Why?",
@@ -402,7 +402,7 @@ L = {
 | The database does not answer | A slow page, or an error page of the app |
 | The way out is lost | Only the pages that ask a different service fail |
 
-The first two faults give no HTTP status, because no program answered. The third one gives a status, because the load balancer answered. So your first question is: did I get a status at all? The lesson [Names, addresses and ports](#d10) has the commands for this.
+When the lock of the load balancer is closed, you get no HTTP status, because no program answered. When the lock of the app is closed, you get one, because the load balancer answered. So your first question is: did I get a status at all? The lesson [Names, addresses and ports](#d10) has the commands for this.
 
 Two more facts help you when you compare clouds:
 

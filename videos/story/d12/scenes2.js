@@ -18,7 +18,7 @@
     s += t.ar('M476,360 H' + (BX + 20), [BX + 32, 360], { on: 2, off: 3, now: [], wait: '@click' }) + k.dot('q5');
     s += t.tag('One server, please', 584, 326, { on: 2, off: 3, now: [], wait: '@asks' });
     // the clock and the amount
-    s += part('<rect class="sheet" x="486" y="404" width="196" height="108" rx="14"/>' + text(584, 494, 'each second', { a: 'middle', c: 'k', s: 'font-size:21px' }), KP({ on: 4, off: 5, wait: '@pays' })) + coin(522, 446, 19, { on: 4, off: 5, wait: '@pays' }) + k.roll('m5', 664, 456, ['1', '2', '3', '4', '5', '6', '7', '8'], 36, { on: 4, off: 5, wait: '@pays' });
+    s += part('<rect class="sheet" x="486" y="404" width="196" height="108" rx="14"/>' + text(584, 494, 'to pay', { a: 'middle', c: 'k', s: 'font-size:21px' }), KP({ on: 4, off: 5, wait: '@pays' })) + coin(522, 446, 19, { on: 4, off: 5, wait: '@pays' }) + k.roll('m5', 664, 456, ['1 s', '2 s', '3 s', '4 s', '5 s', '6 s', '7 s', '8 s'], 36, { on: 4, off: 5, wait: '@pays' });
     s += t.tag('The cost stops', 584, 544, { on: 4, off: 5, now: [], wait: '@ends' });
     // who looks after what, and the name of the provider
     s += t.tag('Job of the provider', BX + BW / 2, 616, { on: 5, off: 6, now: [], wait: '@building' }) + t.tag('Job of Kate', 584, 358, { on: 5, off: 6, now: [], wait: '@job' });

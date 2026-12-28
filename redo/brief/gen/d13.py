@@ -42,7 +42,7 @@ You need no account for the boxes of this lesson. The script `practice.sh` start
 
 S1 = """Make the account safe on the first day, in this order. You do this on the website of AWS, the console.
 
-1. Open the account, and choose the Free plan if you only learn. It makes no charges. The account closes after six months, or earlier when its credits are used up.
+1. Open the account, and choose the Free plan if you only learn. It makes no charges. The account closes after six months, or earlier when its credits are used up. With the paid plan, each server, address and file can cost money, so delete them after each test.
 2. Sign in as root, and register two second proofs: a passkey on your laptop, and one more device. AWS permits eight.
 3. Look at the security page of root. It must show no access key.
 4. Make a budget: Billing, then Budgets, then the template "Monthly cost budget". Write 5 dollars and your email address.
@@ -55,7 +55,7 @@ AWS has two ways for people to sign in, and they are for different cases:
 | For | One person, one account to learn | A team with some accounts |
 | Password | In this account | The sign-in of the company |
 | In the terminal | `aws login` | `aws sso login` |
-| Note | Simple | It needs AWS Organizations, and this ends the Free plan |
+| Note | Simple | It needs AWS Organizations, and this changes the Free plan to the paid plan |
 
 Which rights does the daily user get? In an account for tests, `AdministratorAccess` is acceptable. Then the user can do all that the lesson needs. In an account with customers, start with few rights. A user without all rights also needs the policy `SignInLocalDevelopmentAccess`, or `aws login` refuses.
 
@@ -204,11 +204,12 @@ def step(title, minutes, steps, expect, src):
 
 T0 = step("Find the servers of a stranger", 6,
     ["Open the folder `labs/practice-desk-access` in the terminal. Run the first two lines of the box. They start the practice AWS.",
+     "Run the `echo` line. If it prints no address with `localhost`, stop, because the next command goes to a real account. There, two such servers cost about 17 dollars for each hour.",
      "Run the next command. It is the stranger: two large servers in Sao Paulo.",
      "Run the command after it. It shows the servers of your own region.",
      "Run the last line. It asks all regions, and needs about half a minute."],
-    "The third command shows nothing: your region looks normal. The last one shows two lines with `sa-east-1` and `c7i.48xlarge`.",
-    "./practice.sh\nsource practice/env\naws ec2 run-instances --region sa-east-1 \\\n  --image-id ami-12345678 --count 2 \\\n  --instance-type c7i.48xlarge > /dev/null\naws ec2 describe-instances --output text\n./servers-everywhere.sh")
+    "The address is `http://localhost:5050`. The command `describe-instances` shows nothing: your region looks normal. The last one shows two lines with `sa-east-1` and `c7i.48xlarge`.",
+    "./practice.sh\nsource practice/env\necho $AWS_ENDPOINT_URL\naws ec2 run-instances --region sa-east-1 \\\n  --image-id ami-12345678 --count 2 \\\n  --instance-type c7i.48xlarge > /dev/null\naws ec2 describe-instances --output text\n./servers-everywhere.sh")
 T2 = step("See an old key win", 4,
     ["Run the first line of the box. It says who you are. The practice AWS has no browser sign-in, so the profile learn has a practice key here.",
      "Run the second line, and read the column `TYPE`.",
@@ -412,7 +413,7 @@ What can the practice AWS not teach you? It is good for the commands and for the
 | Refused call | A short `AccessDenied` | The user, the action and the reason |
 | Cost | None | Each server, file and version |
 
-When you change to a real account, close the terminal of the practice first. The variable `AWS_ENDPOINT_URL` sends each command to your own computer, also after the practice is over. Put your own account number into the two JSON files and into `BUCKET`."""},
+A real account can cost money, also for this small lesson. Use the Free plan, and delete the bucket and all its versions on the same day. Before you change to it, close the terminal of the practice. The variable `AWS_ENDPOINT_URL` sends each command to your own computer, also after the practice is over. Put your own account number into the two JSON files and into `BUCKET`."""},
     "sources": [
         doc("AWS: `aws login`", CLI + "cli-configure-sign-in.html"), doc("AWS: which key wins", CLI + "cli-chap-configure.html#configure-precedence"),
         doc("AWS: rules for the root user", IAM + "root-user-best-practices.html"), doc("AWS: how to replace an access key", IAM + "id-credentials-access-keys-update.html"),

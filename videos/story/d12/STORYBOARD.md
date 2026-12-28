@@ -2,7 +2,7 @@
 
 **Claim:** In the cloud you rent: two copies in two zones, only the needed rights, and an alarm for the cost.
 
-**The idea:** Clara, a doctor, cannot open a patient file for five hours, because the data centre with the app has no power. The team pays for two copies, but both are in the same zone. A taxi company with two flats in two houses shows the reason one time, in steps 3 and 4. After that, the story is only the work of Kate, the engineer of Practice Desk. She plans the network again on paper, in one file that a small script checks, and then she turns zone a off in this plan.
+**The idea:** Clara, a doctor, cannot open a patient file for five hours, because the data centre with the app has no power. The team pays for two copies, but both are in the same zone. A taxi company with two flats in two houses shows the reason one time, in steps 3 and 4. After that, the story is only the work of Kate, an engineer of Practice Desk. She plans the network again on paper, in one file that a small script checks, and then she turns zone a off in this plan.
 
 | Real thing | In the story |
 |---|---|
@@ -68,7 +68,7 @@ Total: about 14:14.
 
 **Picture:** Kate at the left with her laptop. At the right the old plan as a simple list with the head "part" and "place": "app, copy 1: private-a" at "first copy", "app, copy 2: private-a" at "second copy", "database: private-a" at "database". At "zone" a frame closes around the three places, with the name "zone a". At "dark" the frame and the three lines go dark, with one red cross. At the last sentence a broken server with a tick (the second copy works), and beside it a dark building with a cross.
 
-1. Kate is the engineer of Practice Desk. When the power is back, she opens the plan of its servers.
+1. Kate is an engineer of Practice Desk. When the power is back, she opens the plan of its servers.
 2. The first copy of the app has a place with the name private-a.
 3. The second copy has the same place, private-a.
 4. The database with all the patient files is there too. The letter a is the zone.
