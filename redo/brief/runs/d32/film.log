@@ -1,0 +1,1812 @@
+## init, fmt, validate
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+
+$ terraform fmt
+
+$ terraform validate
+Success! The configuration is valid.
+
+
+## type and rule
+
+$ terraform plan -var='first_port=tea'
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform planned the following actions, but then encountered a problem:
+
+  # docker_image.nginx will be created
+  + resource "docker_image" "nginx" {
+      + id           = (known after apply)
+      + image_id     = (known after apply)
+      + keep_locally = true
+      + name         = "nginx:1.28"
+      + repo_digest  = (known after apply)
+    }
+
+Plan: 1 to add, 0 to change, 0 to destroy.
+
+Error: Invalid value for input variable
+
+  on main.tf line 15:
+  15: variable "first_port" {
+
+Unsuitable value for var.first_port set using -var="first_port=...": a number
+is required.
+[exit 1]
+
+$ terraform plan -var='first_port=80'
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform planned the following actions, but then encountered a problem:
+
+  # docker_image.nginx will be created
+  + resource "docker_image" "nginx" {
+      + id           = (known after apply)
+      + image_id     = (known after apply)
+      + keep_locally = true
+      + name         = "nginx:1.28"
+      + repo_digest  = (known after apply)
+    }
+
+Plan: 1 to add, 0 to change, 0 to destroy.
+
+Error: Invalid value for variable
+
+  on main.tf line 15:
+  15: variable "first_port" {
+    ├────────────────
+    │ var.first_port is 80
+
+The port must be over 1024.
+
+This was checked by the validation rule at main.tf:19,3-13.
+[exit 1]
+
+## the console
+> length(var.cities)
+3
+> var.cities[0]
+"berlin"
+> title("oslo")
+"Oslo"
+> var.first_port + 1
+8102
+> local.last_port
+8103
+> upper("oslo")
+"OSLO"
+
+## count
+
+$ terraform apply      (yes)
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # docker_container.shop[0] will be created
+  + resource "docker_container" "shop" {
+      + attach                                      = false
+      + bridge                                      = (known after apply)
+      + command                                     = (known after apply)
+      + container_logs                              = (known after apply)
+      + container_read_refresh_timeout_milliseconds = 15000
+      + entrypoint                                  = (known after apply)
+      + env                                         = [
+          + "CITY=berlin",
+        ]
+      + exit_code                                   = (known after apply)
+      + hostname                                    = (known after apply)
+      + id                                          = (known after apply)
+      + image                                       = (known after apply)
+      + init                                        = (known after apply)
+      + ipc_mode                                    = (known after apply)
+      + log_driver                                  = (known after apply)
+      + logs                                        = false
+      + memory_reservation                          = 0
+      + must_run                                    = true
+      + name                                        = "tea-shop-8101"
+      + network_data                                = (known after apply)
+      + network_mode                                = "bridge"
+      + platform                                    = (known after apply)
+      + read_only                                   = false
+      + remove_volumes                              = true
+      + restart                                     = "no"
+      + rm                                          = false
+      + runtime                                     = (known after apply)
+      + security_opts                               = (known after apply)
+      + shm_size                                    = (known after apply)
+      + start                                       = true
+      + stdin_open                                  = false
+      + stop_signal                                 = (known after apply)
+      + stop_timeout                                = (known after apply)
+      + tty                                         = false
+      + wait                                        = false
+      + wait_timeout                                = 60
+
+      + healthcheck (known after apply)
+
+      + labels (known after apply)
+
+      + ports {
+          + external = 8101
+          + internal = 80
+          + ip       = "0.0.0.0"
+          + protocol = "tcp"
+        }
+    }
+
+  # docker_container.shop[1] will be created
+  + resource "docker_container" "shop" {
+      + attach                                      = false
+      + bridge                                      = (known after apply)
+      + command                                     = (known after apply)
+      + container_logs                              = (known after apply)
+      + container_read_refresh_timeout_milliseconds = 15000
+      + entrypoint                                  = (known after apply)
+      + env                                         = [
+          + "CITY=oslo",
+        ]
+      + exit_code                                   = (known after apply)
+      + hostname                                    = (known after apply)
+      + id                                          = (known after apply)
+      + image                                       = (known after apply)
+      + init                                        = (known after apply)
+      + ipc_mode                                    = (known after apply)
+      + log_driver                                  = (known after apply)
+      + logs                                        = false
+      + memory_reservation                          = 0
+      + must_run                                    = true
+      + name                                        = "tea-shop-8102"
+      + network_data                                = (known after apply)
+      + network_mode                                = "bridge"
+      + platform                                    = (known after apply)
+      + read_only                                   = false
+      + remove_volumes                              = true
+      + restart                                     = "no"
+      + rm                                          = false
+      + runtime                                     = (known after apply)
+      + security_opts                               = (known after apply)
+      + shm_size                                    = (known after apply)
+      + start                                       = true
+      + stdin_open                                  = false
+      + stop_signal                                 = (known after apply)
+      + stop_timeout                                = (known after apply)
+      + tty                                         = false
+      + wait                                        = false
+      + wait_timeout                                = 60
+
+      + healthcheck (known after apply)
+
+      + labels (known after apply)
+
+      + ports {
+          + external = 8102
+          + internal = 80
+          + ip       = "0.0.0.0"
+          + protocol = "tcp"
+        }
+    }
+
+  # docker_container.shop[2] will be created
+  + resource "docker_container" "shop" {
+      + attach                                      = false
+      + bridge                                      = (known after apply)
+      + command                                     = (known after apply)
+      + container_logs                              = (known after apply)
+      + container_read_refresh_timeout_milliseconds = 15000
+      + entrypoint                                  = (known after apply)
+      + env                                         = [
+          + "CITY=rome",
+        ]
+      + exit_code                                   = (known after apply)
+      + hostname                                    = (known after apply)
+      + id                                          = (known after apply)
+      + image                                       = (known after apply)
+      + init                                        = (known after apply)
+      + ipc_mode                                    = (known after apply)
+      + log_driver                                  = (known after apply)
+      + logs                                        = false
+      + memory_reservation                          = 0
+      + must_run                                    = true
+      + name                                        = "tea-shop-8103"
+      + network_data                                = (known after apply)
+      + network_mode                                = "bridge"
+      + platform                                    = (known after apply)
+      + read_only                                   = false
+      + remove_volumes                              = true
+      + restart                                     = "no"
+      + rm                                          = false
+      + runtime                                     = (known after apply)
+      + security_opts                               = (known after apply)
+      + shm_size                                    = (known after apply)
+      + start                                       = true
+      + stdin_open                                  = false
+      + stop_signal                                 = (known after apply)
+      + stop_timeout                                = (known after apply)
+      + tty                                         = false
+      + wait                                        = false
+      + wait_timeout                                = 60
+
+      + healthcheck (known after apply)
+
+      + labels (known after apply)
+
+      + ports {
+          + external = 8103
+          + internal = 80
+          + ip       = "0.0.0.0"
+          + protocol = "tcp"
+        }
+    }
+
+  # docker_image.nginx will be created
+  + resource "docker_image" "nginx" {
+      + id           = (known after apply)
+      + image_id     = (known after apply)
+      + keep_locally = true
+      + name         = "nginx:1.28"
+      + repo_digest  = (known after apply)
+    }
+
+Plan: 4 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + ports = "8101 to 8103"
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: 
+docker_image.nginx: Creating...
+docker_image.nginx: Creation complete after 0s [id=sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726nginx:1.28]
+docker_container.shop[0]: Creating...
+docker_container.shop[2]: Creating...
+docker_container.shop[1]: Creating...
+docker_container.shop[0]: Creation complete after 0s [id=4844fe6915fa30585d0d03fd3ae6c2149a12815e298daebd3302a72628c53b41]
+docker_container.shop[1]: Creation complete after 0s [id=ca0b9cf78062b8c10ac648935f8788bbca7e9ba71df0a7903ba6e79640f39fc6]
+docker_container.shop[2]: Creation complete after 0s [id=2da18a3074885d3d0cebfd5eb5e5ab957e45efd79dfb718e93c104fe89513687]
+
+Apply complete! Resources: 4 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+ports = "8101 to 8103"
+
+$ terraform output
+ports = "8101 to 8103"
+
+$ terraform state list
+docker_container.shop[0]
+docker_container.shop[1]
+docker_container.shop[2]
+docker_image.nginx
+
+$ docker ps
+4844fe6915fa  tea-shop-8101
+ca0b9cf78062  tea-shop-8102
+2da18a307488  tea-shop-8103
+/tea-shop-8101 CITY=berlin
+/tea-shop-8102 CITY=oslo
+/tea-shop-8103 CITY=rome
+
+## an order in Oslo
+
+$ docker exec tea-shop-8102 sh -c 'echo order 1042 > /orders.txt'
+
+$ docker exec tea-shop-8102 cat /orders.txt
+order 1042
+
+## Berlin goes out of the list
+
+$ terraform plan -var='cities=["oslo","rome"]'
+docker_image.nginx: Refreshing state... [id=sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726nginx:1.28]
+docker_container.shop[2]: Refreshing state... [id=2da18a3074885d3d0cebfd5eb5e5ab957e45efd79dfb718e93c104fe89513687]
+docker_container.shop[0]: Refreshing state... [id=4844fe6915fa30585d0d03fd3ae6c2149a12815e298daebd3302a72628c53b41]
+docker_container.shop[1]: Refreshing state... [id=ca0b9cf78062b8c10ac648935f8788bbca7e9ba71df0a7903ba6e79640f39fc6]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  - destroy
+-/+ destroy and then create replacement
+
+Terraform will perform the following actions:
+
+  # docker_container.shop[0] must be replaced
+-/+ resource "docker_container" "shop" {
+      + bridge                                      = (known after apply)
+      ~ command                                     = [
+          - "nginx",
+          - "-g",
+          - "daemon off;",
+        ] -> (known after apply)
+      + container_logs                              = (known after apply)
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      ~ entrypoint                                  = [
+          - "/docker-entrypoint.sh",
+        ] -> (known after apply)
+      ~ env                                         = [ # forces replacement
+          - "CITY=berlin",
+          + "CITY=oslo",
+        ]
+      + exit_code                                   = (known after apply)
+      - group_add                                   = [] -> null
+      ~ hostname                                    = "4844fe6915fa" -> (known after apply)
+      ~ id                                          = "4844fe6915fa30585d0d03fd3ae6c2149a12815e298daebd3302a72628c53b41" -> (known after apply)
+      ~ init                                        = false -> (known after apply)
+      ~ ipc_mode                                    = "private" -> (known after apply)
+      ~ log_driver                                  = "json-file" -> (known after apply)
+      - log_opts                                    = {} -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 0 -> null
+      - memory_swap                                 = 0 -> null
+        name                                        = "tea-shop-8101"
+      ~ network_data                                = [
+          - {
+              - gateway                   = "172.17.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.17.0.4"
+              - ip_prefix_length          = 16
+              - mac_address               = "86:90:75:14:94:36"
+              - network_name              = "bridge"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> (known after apply)
+      ~ platform                                    = "linux" -> (known after apply)
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      ~ runtime                                     = "runc" -> (known after apply)
+      ~ security_opts                               = [] -> (known after apply)
+      ~ shm_size                                    = 64 -> (known after apply)
+      ~ stop_signal                                 = "SIGQUIT" -> (known after apply)
+      ~ stop_timeout                                = 1 -> (known after apply)
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+        # (21 unchanged attributes hidden)
+
+      ~ healthcheck (known after apply)
+
+      ~ labels (known after apply)
+
+        # (1 unchanged block hidden)
+    }
+
+  # docker_container.shop[1] must be replaced
+-/+ resource "docker_container" "shop" {
+      + bridge                                      = (known after apply)
+      ~ command                                     = [
+          - "nginx",
+          - "-g",
+          - "daemon off;",
+        ] -> (known after apply)
+      + container_logs                              = (known after apply)
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      ~ entrypoint                                  = [
+          - "/docker-entrypoint.sh",
+        ] -> (known after apply)
+      ~ env                                         = [ # forces replacement
+          - "CITY=oslo",
+          + "CITY=rome",
+        ]
+      + exit_code                                   = (known after apply)
+      - group_add                                   = [] -> null
+      ~ hostname                                    = "ca0b9cf78062" -> (known after apply)
+      ~ id                                          = "ca0b9cf78062b8c10ac648935f8788bbca7e9ba71df0a7903ba6e79640f39fc6" -> (known after apply)
+      ~ init                                        = false -> (known after apply)
+      ~ ipc_mode                                    = "private" -> (known after apply)
+      ~ log_driver                                  = "json-file" -> (known after apply)
+      - log_opts                                    = {} -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 0 -> null
+      - memory_swap                                 = 0 -> null
+        name                                        = "tea-shop-8102"
+      ~ network_data                                = [
+          - {
+              - gateway                   = "172.17.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.17.0.5"
+              - ip_prefix_length          = 16
+              - mac_address               = "a6:86:5d:bd:66:0a"
+              - network_name              = "bridge"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> (known after apply)
+      ~ platform                                    = "linux" -> (known after apply)
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      ~ runtime                                     = "runc" -> (known after apply)
+      ~ security_opts                               = [] -> (known after apply)
+      ~ shm_size                                    = 64 -> (known after apply)
+      ~ stop_signal                                 = "SIGQUIT" -> (known after apply)
+      ~ stop_timeout                                = 1 -> (known after apply)
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+        # (21 unchanged attributes hidden)
+
+      ~ healthcheck (known after apply)
+
+      ~ labels (known after apply)
+
+        # (1 unchanged block hidden)
+    }
+
+  # docker_container.shop[2] will be destroyed
+  # (because index [2] is out of range for count)
+  - resource "docker_container" "shop" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "nginx",
+          - "-g",
+          - "daemon off;",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "/docker-entrypoint.sh",
+        ] -> null
+      - env                                         = [
+          - "CITY=rome",
+        ] -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "2da18a307488" -> null
+      - id                                          = "2da18a3074885d3d0cebfd5eb5e5ab957e45efd79dfb718e93c104fe89513687" -> null
+      - image                                       = "sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {} -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 0 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 0 -> null
+      - must_run                                    = true -> null
+      - name                                        = "tea-shop-8103" -> null
+      - network_data                                = [
+          - {
+              - gateway                   = "172.17.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.17.0.6"
+              - ip_prefix_length          = 16
+              - mac_address               = "6a:6d:35:b4:03:9a"
+              - network_name              = "bridge"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "no" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_signal                                 = "SIGQUIT" -> null
+      - stop_timeout                                = 1 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 60 -> null
+        # (6 unchanged attributes hidden)
+
+      - ports {
+          - external = 8103 -> null
+          - internal = 80 -> null
+          - ip       = "0.0.0.0" -> null
+          - protocol = "tcp" -> null
+        }
+    }
+
+Plan: 2 to add, 0 to change, 3 to destroy.
+
+Changes to Outputs:
+  ~ ports = "8101 to 8103" -> "8101 to 8102"
+
+─────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.
+
+$ terraform apply -var='cities=["oslo","rome"]'      (yes)
+docker_image.nginx: Refreshing state... [id=sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726nginx:1.28]
+docker_container.shop[2]: Refreshing state... [id=2da18a3074885d3d0cebfd5eb5e5ab957e45efd79dfb718e93c104fe89513687]
+docker_container.shop[1]: Refreshing state... [id=ca0b9cf78062b8c10ac648935f8788bbca7e9ba71df0a7903ba6e79640f39fc6]
+docker_container.shop[0]: Refreshing state... [id=4844fe6915fa30585d0d03fd3ae6c2149a12815e298daebd3302a72628c53b41]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  - destroy
+-/+ destroy and then create replacement
+
+Terraform will perform the following actions:
+
+  # docker_container.shop[0] must be replaced
+-/+ resource "docker_container" "shop" {
+      + bridge                                      = (known after apply)
+      ~ command                                     = [
+          - "nginx",
+          - "-g",
+          - "daemon off;",
+        ] -> (known after apply)
+      + container_logs                              = (known after apply)
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      ~ entrypoint                                  = [
+          - "/docker-entrypoint.sh",
+        ] -> (known after apply)
+      ~ env                                         = [ # forces replacement
+          - "CITY=berlin",
+          + "CITY=oslo",
+        ]
+      + exit_code                                   = (known after apply)
+      - group_add                                   = [] -> null
+      ~ hostname                                    = "4844fe6915fa" -> (known after apply)
+      ~ id                                          = "4844fe6915fa30585d0d03fd3ae6c2149a12815e298daebd3302a72628c53b41" -> (known after apply)
+      ~ init                                        = false -> (known after apply)
+      ~ ipc_mode                                    = "private" -> (known after apply)
+      ~ log_driver                                  = "json-file" -> (known after apply)
+      - log_opts                                    = {} -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 0 -> null
+      - memory_swap                                 = 0 -> null
+        name                                        = "tea-shop-8101"
+      ~ network_data                                = [
+          - {
+              - gateway                   = "172.17.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.17.0.4"
+              - ip_prefix_length          = 16
+              - mac_address               = "86:90:75:14:94:36"
+              - network_name              = "bridge"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> (known after apply)
+      ~ platform                                    = "linux" -> (known after apply)
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      ~ runtime                                     = "runc" -> (known after apply)
+      ~ security_opts                               = [] -> (known after apply)
+      ~ shm_size                                    = 64 -> (known after apply)
+      ~ stop_signal                                 = "SIGQUIT" -> (known after apply)
+      ~ stop_timeout                                = 1 -> (known after apply)
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+        # (21 unchanged attributes hidden)
+
+      ~ healthcheck (known after apply)
+
+      ~ labels (known after apply)
+
+        # (1 unchanged block hidden)
+    }
+
+  # docker_container.shop[1] must be replaced
+-/+ resource "docker_container" "shop" {
+      + bridge                                      = (known after apply)
+      ~ command                                     = [
+          - "nginx",
+          - "-g",
+          - "daemon off;",
+        ] -> (known after apply)
+      + container_logs                              = (known after apply)
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      ~ entrypoint                                  = [
+          - "/docker-entrypoint.sh",
+        ] -> (known after apply)
+      ~ env                                         = [ # forces replacement
+          - "CITY=oslo",
+          + "CITY=rome",
+        ]
+      + exit_code                                   = (known after apply)
+      - group_add                                   = [] -> null
+      ~ hostname                                    = "ca0b9cf78062" -> (known after apply)
+      ~ id                                          = "ca0b9cf78062b8c10ac648935f8788bbca7e9ba71df0a7903ba6e79640f39fc6" -> (known after apply)
+      ~ init                                        = false -> (known after apply)
+      ~ ipc_mode                                    = "private" -> (known after apply)
+      ~ log_driver                                  = "json-file" -> (known after apply)
+      - log_opts                                    = {} -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 0 -> null
+      - memory_swap                                 = 0 -> null
+        name                                        = "tea-shop-8102"
+      ~ network_data                                = [
+          - {
+              - gateway                   = "172.17.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.17.0.5"
+              - ip_prefix_length          = 16
+              - mac_address               = "a6:86:5d:bd:66:0a"
+              - network_name              = "bridge"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> (known after apply)
+      ~ platform                                    = "linux" -> (known after apply)
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      ~ runtime                                     = "runc" -> (known after apply)
+      ~ security_opts                               = [] -> (known after apply)
+      ~ shm_size                                    = 64 -> (known after apply)
+      ~ stop_signal                                 = "SIGQUIT" -> (known after apply)
+      ~ stop_timeout                                = 1 -> (known after apply)
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+        # (21 unchanged attributes hidden)
+
+      ~ healthcheck (known after apply)
+
+      ~ labels (known after apply)
+
+        # (1 unchanged block hidden)
+    }
+
+  # docker_container.shop[2] will be destroyed
+  # (because index [2] is out of range for count)
+  - resource "docker_container" "shop" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "nginx",
+          - "-g",
+          - "daemon off;",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "/docker-entrypoint.sh",
+        ] -> null
+      - env                                         = [
+          - "CITY=rome",
+        ] -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "2da18a307488" -> null
+      - id                                          = "2da18a3074885d3d0cebfd5eb5e5ab957e45efd79dfb718e93c104fe89513687" -> null
+      - image                                       = "sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {} -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 0 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 0 -> null
+      - must_run                                    = true -> null
+      - name                                        = "tea-shop-8103" -> null
+      - network_data                                = [
+          - {
+              - gateway                   = "172.17.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.17.0.6"
+              - ip_prefix_length          = 16
+              - mac_address               = "6a:6d:35:b4:03:9a"
+              - network_name              = "bridge"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "no" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_signal                                 = "SIGQUIT" -> null
+      - stop_timeout                                = 1 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 60 -> null
+        # (6 unchanged attributes hidden)
+
+      - ports {
+          - external = 8103 -> null
+          - internal = 80 -> null
+          - ip       = "0.0.0.0" -> null
+          - protocol = "tcp" -> null
+        }
+    }
+
+Plan: 2 to add, 0 to change, 3 to destroy.
+
+Changes to Outputs:
+  ~ ports = "8101 to 8103" -> "8101 to 8102"
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: 
+docker_container.shop[2]: Destroying... [id=2da18a3074885d3d0cebfd5eb5e5ab957e45efd79dfb718e93c104fe89513687]
+docker_container.shop[0]: Destroying... [id=4844fe6915fa30585d0d03fd3ae6c2149a12815e298daebd3302a72628c53b41]
+docker_container.shop[1]: Destroying... [id=ca0b9cf78062b8c10ac648935f8788bbca7e9ba71df0a7903ba6e79640f39fc6]
+docker_container.shop[1]: Destruction complete after 0s
+docker_container.shop[1]: Creating...
+docker_container.shop[2]: Destruction complete after 0s
+docker_container.shop[0]: Destruction complete after 0s
+docker_container.shop[0]: Creating...
+docker_container.shop[1]: Creation complete after 0s [id=903c8b956c0464a649672d07f62c3517aedf8fcb7ded2f6a1252cd92523de7f1]
+docker_container.shop[0]: Creation complete after 1s [id=58b02469d4be793396149e60f63f3fd947b922f3d97b0311c50470c766caf066]
+
+Apply complete! Resources: 2 added, 0 changed, 3 destroyed.
+
+Outputs:
+
+ports = "8101 to 8102"
+
+$ terraform state list
+docker_container.shop[0]
+docker_container.shop[1]
+docker_image.nginx
+
+$ docker ps
+58b02469d4be  tea-shop-8101
+903c8b956c04  tea-shop-8102
+/tea-shop-8101 CITY=oslo
+/tea-shop-8102 CITY=rome
+
+
+$ docker exec tea-shop-20321 cat /orders.txt
+cat: /orders.txt: No such file or directory
+[exit 1]
+
+$ docker exec tea-shop-20322 cat /orders.txt
+cat: /orders.txt: No such file or directory
+[exit 1]
+
+## all three again (no -var)
+  # docker_container.shop[0] must be replaced
+      ~ env                                         = [ # forces replacement
+          - "CITY=oslo",
+          + "CITY=berlin",
+  # docker_container.shop[1] must be replaced
+      ~ env                                         = [ # forces replacement
+          - "CITY=rome",
+          + "CITY=oslo",
+  # docker_container.shop[2] will be created
+      + env                                         = [
+          + "CITY=rome",
+      + name                                        = "tea-shop-8103"
+          + external = 8103
+Plan: 3 to add, 0 to change, 2 to destroy.
+Changes to Outputs:
+Apply complete! Resources: 3 added, 0 changed, 2 destroyed.
+
+$ docker ps
+d55f4f4d34e8  tea-shop-8101
+0f1f3080f97d  tea-shop-8102
+1eb75c6c97c1  tea-shop-8103
+/tea-shop-8101 CITY=berlin
+/tea-shop-8102 CITY=oslo
+/tea-shop-8103 CITY=rome
+
+## for_each without moved
+
+$ terraform plan
+docker_image.nginx: Refreshing state... [id=sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726nginx:1.28]
+docker_container.shop[0]: Refreshing state... [id=d55f4f4d34e899073bcc0341893ca211c32dcd397fa079347cee72157e857cb9]
+docker_container.shop[2]: Refreshing state... [id=1eb75c6c97c14961b1c7ecb50a45c949eecb04b0e224d182463ee99b85e40787]
+docker_container.shop[1]: Refreshing state... [id=0f1f3080f97dba56155603b28ea24449206d6306b6da46aa90a96ba591290d9e]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+  - destroy
+
+Terraform will perform the following actions:
+
+  # docker_container.shop[0] will be destroyed
+  # (because resource does not use count)
+  - resource "docker_container" "shop" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "nginx",
+          - "-g",
+          - "daemon off;",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "/docker-entrypoint.sh",
+        ] -> null
+      - env                                         = [
+          - "CITY=berlin",
+        ] -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "d55f4f4d34e8" -> null
+      - id                                          = "d55f4f4d34e899073bcc0341893ca211c32dcd397fa079347cee72157e857cb9" -> null
+      - image                                       = "sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {} -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 0 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 0 -> null
+      - must_run                                    = true -> null
+      - name                                        = "tea-shop-8101" -> null
+      - network_data                                = [
+          - {
+              - gateway                   = "172.17.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.17.0.5"
+              - ip_prefix_length          = 16
+              - mac_address               = "f2:29:f6:a8:36:a6"
+              - network_name              = "bridge"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "no" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_signal                                 = "SIGQUIT" -> null
+      - stop_timeout                                = 1 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 60 -> null
+        # (6 unchanged attributes hidden)
+
+      - ports {
+          - external = 8101 -> null
+          - internal = 80 -> null
+          - ip       = "0.0.0.0" -> null
+          - protocol = "tcp" -> null
+        }
+    }
+
+  # docker_container.shop[1] will be destroyed
+  # (because resource does not use count)
+  - resource "docker_container" "shop" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "nginx",
+          - "-g",
+          - "daemon off;",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "/docker-entrypoint.sh",
+        ] -> null
+      - env                                         = [
+          - "CITY=oslo",
+        ] -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "0f1f3080f97d" -> null
+      - id                                          = "0f1f3080f97dba56155603b28ea24449206d6306b6da46aa90a96ba591290d9e" -> null
+      - image                                       = "sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {} -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 0 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 0 -> null
+      - must_run                                    = true -> null
+      - name                                        = "tea-shop-8102" -> null
+      - network_data                                = [
+          - {
+              - gateway                   = "172.17.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.17.0.4"
+              - ip_prefix_length          = 16
+              - mac_address               = "fa:83:93:4c:a2:21"
+              - network_name              = "bridge"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "no" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_signal                                 = "SIGQUIT" -> null
+      - stop_timeout                                = 1 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 60 -> null
+        # (6 unchanged attributes hidden)
+
+      - ports {
+          - external = 8102 -> null
+          - internal = 80 -> null
+          - ip       = "0.0.0.0" -> null
+          - protocol = "tcp" -> null
+        }
+    }
+
+  # docker_container.shop[2] will be destroyed
+  # (because resource does not use count)
+  - resource "docker_container" "shop" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "nginx",
+          - "-g",
+          - "daemon off;",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "/docker-entrypoint.sh",
+        ] -> null
+      - env                                         = [
+          - "CITY=rome",
+        ] -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "1eb75c6c97c1" -> null
+      - id                                          = "1eb75c6c97c14961b1c7ecb50a45c949eecb04b0e224d182463ee99b85e40787" -> null
+      - image                                       = "sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {} -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 0 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 0 -> null
+      - must_run                                    = true -> null
+      - name                                        = "tea-shop-8103" -> null
+      - network_data                                = [
+          - {
+              - gateway                   = "172.17.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.17.0.3"
+              - ip_prefix_length          = 16
+              - mac_address               = "7e:d7:88:f5:fb:7c"
+              - network_name              = "bridge"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "no" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_signal                                 = "SIGQUIT" -> null
+      - stop_timeout                                = 1 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 60 -> null
+        # (6 unchanged attributes hidden)
+
+      - ports {
+          - external = 8103 -> null
+          - internal = 80 -> null
+          - ip       = "0.0.0.0" -> null
+          - protocol = "tcp" -> null
+        }
+    }
+
+  # docker_container.shop["berlin"] will be created
+  + resource "docker_container" "shop" {
+      + attach                                      = false
+      + bridge                                      = (known after apply)
+      + command                                     = (known after apply)
+      + container_logs                              = (known after apply)
+      + container_read_refresh_timeout_milliseconds = 15000
+      + entrypoint                                  = (known after apply)
+      + env                                         = [
+          + "CITY=berlin",
+        ]
+      + exit_code                                   = (known after apply)
+      + hostname                                    = (known after apply)
+      + id                                          = (known after apply)
+      + image                                       = "sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726"
+      + init                                        = (known after apply)
+      + ipc_mode                                    = (known after apply)
+      + log_driver                                  = (known after apply)
+      + logs                                        = false
+      + memory_reservation                          = 0
+      + must_run                                    = true
+      + name                                        = "tea-shop-8101"
+      + network_data                                = (known after apply)
+      + network_mode                                = "bridge"
+      + platform                                    = (known after apply)
+      + read_only                                   = false
+      + remove_volumes                              = true
+      + restart                                     = "no"
+      + rm                                          = false
+      + runtime                                     = (known after apply)
+      + security_opts                               = (known after apply)
+      + shm_size                                    = (known after apply)
+      + start                                       = true
+      + stdin_open                                  = false
+      + stop_signal                                 = (known after apply)
+      + stop_timeout                                = (known after apply)
+      + tty                                         = false
+      + wait                                        = false
+      + wait_timeout                                = 60
+
+      + healthcheck (known after apply)
+
+      + labels (known after apply)
+
+      + ports {
+          + external = 8101
+          + internal = 80
+          + ip       = "0.0.0.0"
+          + protocol = "tcp"
+        }
+    }
+
+  # docker_container.shop["oslo"] will be created
+  + resource "docker_container" "shop" {
+      + attach                                      = false
+      + bridge                                      = (known after apply)
+      + command                                     = (known after apply)
+      + container_logs                              = (known after apply)
+      + container_read_refresh_timeout_milliseconds = 15000
+      + entrypoint                                  = (known after apply)
+      + env                                         = [
+          + "CITY=oslo",
+        ]
+      + exit_code                                   = (known after apply)
+      + hostname                                    = (known after apply)
+      + id                                          = (known after apply)
+      + image                                       = "sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726"
+      + init                                        = (known after apply)
+      + ipc_mode                                    = (known after apply)
+      + log_driver                                  = (known after apply)
+      + logs                                        = false
+      + memory_reservation                          = 0
+      + must_run                                    = true
+      + name                                        = "tea-shop-8102"
+      + network_data                                = (known after apply)
+      + network_mode                                = "bridge"
+      + platform                                    = (known after apply)
+      + read_only                                   = false
+      + remove_volumes                              = true
+      + restart                                     = "no"
+      + rm                                          = false
+      + runtime                                     = (known after apply)
+      + security_opts                               = (known after apply)
+      + shm_size                                    = (known after apply)
+      + start                                       = true
+      + stdin_open                                  = false
+      + stop_signal                                 = (known after apply)
+      + stop_timeout                                = (known after apply)
+      + tty                                         = false
+      + wait                                        = false
+      + wait_timeout                                = 60
+
+      + healthcheck (known after apply)
+
+      + labels (known after apply)
+
+      + ports {
+          + external = 8102
+          + internal = 80
+          + ip       = "0.0.0.0"
+          + protocol = "tcp"
+        }
+    }
+
+  # docker_container.shop["rome"] will be created
+  + resource "docker_container" "shop" {
+      + attach                                      = false
+      + bridge                                      = (known after apply)
+      + command                                     = (known after apply)
+      + container_logs                              = (known after apply)
+      + container_read_refresh_timeout_milliseconds = 15000
+      + entrypoint                                  = (known after apply)
+      + env                                         = [
+          + "CITY=rome",
+        ]
+      + exit_code                                   = (known after apply)
+      + hostname                                    = (known after apply)
+      + id                                          = (known after apply)
+      + image                                       = "sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726"
+      + init                                        = (known after apply)
+      + ipc_mode                                    = (known after apply)
+      + log_driver                                  = (known after apply)
+      + logs                                        = false
+      + memory_reservation                          = 0
+      + must_run                                    = true
+      + name                                        = "tea-shop-8103"
+      + network_data                                = (known after apply)
+      + network_mode                                = "bridge"
+      + platform                                    = (known after apply)
+      + read_only                                   = false
+      + remove_volumes                              = true
+      + restart                                     = "no"
+      + rm                                          = false
+      + runtime                                     = (known after apply)
+      + security_opts                               = (known after apply)
+      + shm_size                                    = (known after apply)
+      + start                                       = true
+      + stdin_open                                  = false
+      + stop_signal                                 = (known after apply)
+      + stop_timeout                                = (known after apply)
+      + tty                                         = false
+      + wait                                        = false
+      + wait_timeout                                = 60
+
+      + healthcheck (known after apply)
+
+      + labels (known after apply)
+
+      + ports {
+          + external = 8103
+          + internal = 80
+          + ip       = "0.0.0.0"
+          + protocol = "tcp"
+        }
+    }
+
+Plan: 3 to add, 0 to change, 3 to destroy.
+
+Changes to Outputs:
+  ~ ports = "8101 to 8103" -> {
+      + berlin = 8101
+      + oslo   = 8102
+      + rome   = 8103
+    }
+
+─────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.
+
+## for_each with moved
+
+$ terraform plan
+docker_image.nginx: Refreshing state... [id=sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726nginx:1.28]
+docker_container.shop["berlin"]: Refreshing state... [id=d55f4f4d34e899073bcc0341893ca211c32dcd397fa079347cee72157e857cb9]
+docker_container.shop["rome"]: Refreshing state... [id=1eb75c6c97c14961b1c7ecb50a45c949eecb04b0e224d182463ee99b85e40787]
+docker_container.shop["oslo"]: Refreshing state... [id=0f1f3080f97dba56155603b28ea24449206d6306b6da46aa90a96ba591290d9e]
+
+Terraform will perform the following actions:
+
+  # docker_container.shop[0] has moved to docker_container.shop["berlin"]
+    resource "docker_container" "shop" {
+        id                                          = "d55f4f4d34e899073bcc0341893ca211c32dcd397fa079347cee72157e857cb9"
+        name                                        = "tea-shop-8101"
+        # (51 unchanged attributes hidden)
+
+        # (1 unchanged block hidden)
+    }
+
+  # docker_container.shop[1] has moved to docker_container.shop["oslo"]
+    resource "docker_container" "shop" {
+        id                                          = "0f1f3080f97dba56155603b28ea24449206d6306b6da46aa90a96ba591290d9e"
+        name                                        = "tea-shop-8102"
+        # (51 unchanged attributes hidden)
+
+        # (1 unchanged block hidden)
+    }
+
+  # docker_container.shop[2] has moved to docker_container.shop["rome"]
+    resource "docker_container" "shop" {
+        id                                          = "1eb75c6c97c14961b1c7ecb50a45c949eecb04b0e224d182463ee99b85e40787"
+        name                                        = "tea-shop-8103"
+        # (51 unchanged attributes hidden)
+
+        # (1 unchanged block hidden)
+    }
+
+Plan: 0 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  ~ ports = "8101 to 8103" -> {
+      + berlin = 8101
+      + oslo   = 8102
+      + rome   = 8103
+    }
+
+You can apply this plan to save these new output values to the Terraform
+state, without changing any real infrastructure.
+
+─────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.
+
+$ terraform apply      (yes)
+docker_image.nginx: Refreshing state... [id=sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726nginx:1.28]
+docker_container.shop["berlin"]: Refreshing state... [id=d55f4f4d34e899073bcc0341893ca211c32dcd397fa079347cee72157e857cb9]
+docker_container.shop["oslo"]: Refreshing state... [id=0f1f3080f97dba56155603b28ea24449206d6306b6da46aa90a96ba591290d9e]
+docker_container.shop["rome"]: Refreshing state... [id=1eb75c6c97c14961b1c7ecb50a45c949eecb04b0e224d182463ee99b85e40787]
+
+Terraform will perform the following actions:
+
+  # docker_container.shop[0] has moved to docker_container.shop["berlin"]
+    resource "docker_container" "shop" {
+        id                                          = "d55f4f4d34e899073bcc0341893ca211c32dcd397fa079347cee72157e857cb9"
+        name                                        = "tea-shop-8101"
+        # (51 unchanged attributes hidden)
+
+        # (1 unchanged block hidden)
+    }
+
+  # docker_container.shop[1] has moved to docker_container.shop["oslo"]
+    resource "docker_container" "shop" {
+        id                                          = "0f1f3080f97dba56155603b28ea24449206d6306b6da46aa90a96ba591290d9e"
+        name                                        = "tea-shop-8102"
+        # (51 unchanged attributes hidden)
+
+        # (1 unchanged block hidden)
+    }
+
+  # docker_container.shop[2] has moved to docker_container.shop["rome"]
+    resource "docker_container" "shop" {
+        id                                          = "1eb75c6c97c14961b1c7ecb50a45c949eecb04b0e224d182463ee99b85e40787"
+        name                                        = "tea-shop-8103"
+        # (51 unchanged attributes hidden)
+
+        # (1 unchanged block hidden)
+    }
+
+Plan: 0 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  ~ ports = "8101 to 8103" -> {
+      + berlin = 8101
+      + oslo   = 8102
+      + rome   = 8103
+    }
+
+You can apply this plan to save these new output values to the Terraform
+state, without changing any real infrastructure.
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: 
+
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+ports = tomap({
+  "berlin" = 8101
+  "oslo" = 8102
+  "rome" = 8103
+})
+
+$ terraform state list
+docker_container.shop["berlin"]
+docker_container.shop["oslo"]
+docker_container.shop["rome"]
+docker_image.nginx
+
+$ docker ps
+d55f4f4d34e8  tea-shop-8101
+0f1f3080f97d  tea-shop-8102
+1eb75c6c97c1  tea-shop-8103
+
+## Berlin goes out of the map
+
+$ terraform plan
+docker_image.nginx: Refreshing state... [id=sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726nginx:1.28]
+docker_container.shop["oslo"]: Refreshing state... [id=0f1f3080f97dba56155603b28ea24449206d6306b6da46aa90a96ba591290d9e]
+docker_container.shop["berlin"]: Refreshing state... [id=d55f4f4d34e899073bcc0341893ca211c32dcd397fa079347cee72157e857cb9]
+docker_container.shop["rome"]: Refreshing state... [id=1eb75c6c97c14961b1c7ecb50a45c949eecb04b0e224d182463ee99b85e40787]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  - destroy
+
+Terraform will perform the following actions:
+
+  # docker_container.shop["berlin"] will be destroyed
+  # (because key ["berlin"] is not in for_each map)
+  - resource "docker_container" "shop" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "nginx",
+          - "-g",
+          - "daemon off;",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "/docker-entrypoint.sh",
+        ] -> null
+      - env                                         = [
+          - "CITY=berlin",
+        ] -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "d55f4f4d34e8" -> null
+      - id                                          = "d55f4f4d34e899073bcc0341893ca211c32dcd397fa079347cee72157e857cb9" -> null
+      - image                                       = "sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {} -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 0 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 0 -> null
+      - must_run                                    = true -> null
+      - name                                        = "tea-shop-8101" -> null
+      - network_data                                = [
+          - {
+              - gateway                   = "172.17.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.17.0.5"
+              - ip_prefix_length          = 16
+              - mac_address               = "f2:29:f6:a8:36:a6"
+              - network_name              = "bridge"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "no" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_signal                                 = "SIGQUIT" -> null
+      - stop_timeout                                = 1 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 60 -> null
+        # (6 unchanged attributes hidden)
+
+      - ports {
+          - external = 8101 -> null
+          - internal = 80 -> null
+          - ip       = "0.0.0.0" -> null
+          - protocol = "tcp" -> null
+        }
+    }
+
+Plan: 0 to add, 0 to change, 1 to destroy.
+
+Changes to Outputs:
+  ~ ports = {
+      - berlin = 8101
+        # (2 unchanged attributes hidden)
+    }
+
+─────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.
+
+$ terraform apply      (yes)
+docker_image.nginx: Refreshing state... [id=sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726nginx:1.28]
+docker_container.shop["berlin"]: Refreshing state... [id=d55f4f4d34e899073bcc0341893ca211c32dcd397fa079347cee72157e857cb9]
+docker_container.shop["rome"]: Refreshing state... [id=1eb75c6c97c14961b1c7ecb50a45c949eecb04b0e224d182463ee99b85e40787]
+docker_container.shop["oslo"]: Refreshing state... [id=0f1f3080f97dba56155603b28ea24449206d6306b6da46aa90a96ba591290d9e]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  - destroy
+
+Terraform will perform the following actions:
+
+  # docker_container.shop["berlin"] will be destroyed
+  # (because key ["berlin"] is not in for_each map)
+  - resource "docker_container" "shop" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "nginx",
+          - "-g",
+          - "daemon off;",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "/docker-entrypoint.sh",
+        ] -> null
+      - env                                         = [
+          - "CITY=berlin",
+        ] -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "d55f4f4d34e8" -> null
+      - id                                          = "d55f4f4d34e899073bcc0341893ca211c32dcd397fa079347cee72157e857cb9" -> null
+      - image                                       = "sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {} -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 0 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 0 -> null
+      - must_run                                    = true -> null
+      - name                                        = "tea-shop-8101" -> null
+      - network_data                                = [
+          - {
+              - gateway                   = "172.17.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.17.0.5"
+              - ip_prefix_length          = 16
+              - mac_address               = "f2:29:f6:a8:36:a6"
+              - network_name              = "bridge"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "no" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_signal                                 = "SIGQUIT" -> null
+      - stop_timeout                                = 1 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 60 -> null
+        # (6 unchanged attributes hidden)
+
+      - ports {
+          - external = 8101 -> null
+          - internal = 80 -> null
+          - ip       = "0.0.0.0" -> null
+          - protocol = "tcp" -> null
+        }
+    }
+
+Plan: 0 to add, 0 to change, 1 to destroy.
+
+Changes to Outputs:
+  ~ ports = {
+      - berlin = 8101
+        # (2 unchanged attributes hidden)
+    }
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: 
+docker_container.shop["berlin"]: Destroying... [id=d55f4f4d34e899073bcc0341893ca211c32dcd397fa079347cee72157e857cb9]
+docker_container.shop["berlin"]: Destruction complete after 0s
+
+Apply complete! Resources: 0 added, 0 changed, 1 destroyed.
+
+Outputs:
+
+ports = tomap({
+  "oslo" = 8102
+  "rome" = 8103
+})
+
+$ terraform state list
+docker_container.shop["oslo"]
+docker_container.shop["rome"]
+docker_image.nginx
+
+$ docker ps
+0f1f3080f97d  tea-shop-8102
+1eb75c6c97c1  tea-shop-8103
+
+$ docker exec tea-shop-8102 cat /orders.txt
+order 1042
+
+$ terraform destroy      (yes)
+docker_image.nginx: Refreshing state... [id=sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726nginx:1.28]
+docker_container.shop["rome"]: Refreshing state... [id=1eb75c6c97c14961b1c7ecb50a45c949eecb04b0e224d182463ee99b85e40787]
+docker_container.shop["oslo"]: Refreshing state... [id=0f1f3080f97dba56155603b28ea24449206d6306b6da46aa90a96ba591290d9e]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  - destroy
+
+Terraform will perform the following actions:
+
+  # docker_container.shop["oslo"] will be destroyed
+  - resource "docker_container" "shop" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "nginx",
+          - "-g",
+          - "daemon off;",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "/docker-entrypoint.sh",
+        ] -> null
+      - env                                         = [
+          - "CITY=oslo",
+        ] -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "0f1f3080f97d" -> null
+      - id                                          = "0f1f3080f97dba56155603b28ea24449206d6306b6da46aa90a96ba591290d9e" -> null
+      - image                                       = "sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {} -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 0 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 0 -> null
+      - must_run                                    = true -> null
+      - name                                        = "tea-shop-8102" -> null
+      - network_data                                = [
+          - {
+              - gateway                   = "172.17.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.17.0.4"
+              - ip_prefix_length          = 16
+              - mac_address               = "fa:83:93:4c:a2:21"
+              - network_name              = "bridge"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "no" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_signal                                 = "SIGQUIT" -> null
+      - stop_timeout                                = 1 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 60 -> null
+        # (6 unchanged attributes hidden)
+
+      - ports {
+          - external = 8102 -> null
+          - internal = 80 -> null
+          - ip       = "0.0.0.0" -> null
+          - protocol = "tcp" -> null
+        }
+    }
+
+  # docker_container.shop["rome"] will be destroyed
+  - resource "docker_container" "shop" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "nginx",
+          - "-g",
+          - "daemon off;",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "/docker-entrypoint.sh",
+        ] -> null
+      - env                                         = [
+          - "CITY=rome",
+        ] -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "1eb75c6c97c1" -> null
+      - id                                          = "1eb75c6c97c14961b1c7ecb50a45c949eecb04b0e224d182463ee99b85e40787" -> null
+      - image                                       = "sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {} -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 0 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 0 -> null
+      - must_run                                    = true -> null
+      - name                                        = "tea-shop-8103" -> null
+      - network_data                                = [
+          - {
+              - gateway                   = "172.17.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.17.0.3"
+              - ip_prefix_length          = 16
+              - mac_address               = "7e:d7:88:f5:fb:7c"
+              - network_name              = "bridge"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "no" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_signal                                 = "SIGQUIT" -> null
+      - stop_timeout                                = 1 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 60 -> null
+        # (6 unchanged attributes hidden)
+
+      - ports {
+          - external = 8103 -> null
+          - internal = 80 -> null
+          - ip       = "0.0.0.0" -> null
+          - protocol = "tcp" -> null
+        }
+    }
+
+  # docker_image.nginx will be destroyed
+  - resource "docker_image" "nginx" {
+      - id           = "sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726nginx:1.28" -> null
+      - image_id     = "sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726" -> null
+      - keep_locally = true -> null
+      - name         = "nginx:1.28" -> null
+      - repo_digest  = "nginx@sha256:146adea4768b83c607d0bdfa4188464e3da6e0a3ad4475db1d1d8f64f27c29cc" -> null
+    }
+
+Plan: 0 to add, 0 to change, 3 to destroy.
+
+Changes to Outputs:
+  - ports = {
+      - oslo = 8102
+      - rome = 8103
+    } -> null
+
+Do you really want to destroy all resources?
+  Terraform will destroy all your managed infrastructure, as shown above.
+  There is no undo. Only 'yes' will be accepted to confirm.
+
+  Enter a value: 
+docker_container.shop["rome"]: Destroying... [id=1eb75c6c97c14961b1c7ecb50a45c949eecb04b0e224d182463ee99b85e40787]
+docker_container.shop["oslo"]: Destroying... [id=0f1f3080f97dba56155603b28ea24449206d6306b6da46aa90a96ba591290d9e]
+docker_container.shop["oslo"]: Destruction complete after 0s
+docker_container.shop["rome"]: Destruction complete after 0s
+docker_image.nginx: Destroying... [id=sha256:9ccac550fb08f5ef414f45b47058b7d572d5b3c7c448508675da1b4ce05d6726nginx:1.28]
+docker_image.nginx: Destruction complete after 0s
+
+Destroy complete! Resources: 3 destroyed.

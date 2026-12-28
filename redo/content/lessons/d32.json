@@ -1,0 +1,2106 @@
+{
+ "id": "d32",
+ "format": 2,
+ "title": "Terraform: names, not numbers",
+ "minutes": 80,
+ "film": "d32-concept",
+ "terminal": {
+  "dir": "cities",
+  "branch": ""
+ },
+ "lead": "The shop in Berlin closes, and one word goes out of a list. Terraform then deletes the servers of Oslo and Rome too. Kate finds the reason, and gives each server a name in place of a number.",
+ "goal": "By the end, you can set values from outside, and try expressions. You can make copies with `count` and `for_each`, choose between them, and change from one to the other with no loss.",
+ "before": [
+  {
+   "id": "d31",
+   "idea": "The plan shows what Terraform will add, change and destroy. Some changes replace the thing."
+  },
+  {
+   "id": "d31",
+   "idea": "The state joins an address in the file with the id of the real container."
+  },
+  {
+   "id": "d25",
+   "idea": "A pipeline runs the same commands for each change in Git, with no person at the keyboard."
+  }
+ ],
+ "warmup": {
+  "q": "A list has the cities berlin, oslo and rome. `count` made one server for each. You take `berlin` out of the list. How many servers does the next plan destroy?",
+  "options": [
+   "None, because you must remove a server by hand",
+   "One, the server of Berlin",
+   "Two, the servers of Oslo and Rome",
+   "Three, all of them"
+  ],
+  "answer": 3,
+  "why": "Each copy has only a number. Oslo moves to number 0 and Rome to number 1, so both are replaced. Number 2 is not necessary any more. Three go, and two empty ones come."
+ },
+ "sections": [
+  {
+   "h": "One name less, three servers gone",
+   "steps": [
+    1,
+    2
+   ],
+   "still": "1.96",
+   "body": "A plan has two places that you read first: the last line, and the words `forces replacement`. The last line says how many things go. The words show which setting causes it.\n\nThis is the plan of our run for the list without Berlin, without the lines that do not matter:\n\n```text\n  # docker_container.shop[0] must be replaced\n      ~ env  = [ # forces replacement\n          - \"CITY=berlin\",\n          + \"CITY=oslo\",\n        ]\n  # docker_container.shop[1] must be replaced\n      ~ env  = [ # forces replacement\n          - \"CITY=oslo\",\n          + \"CITY=rome\",\n        ]\n  # docker_container.shop[2] will be destroyed\n  # (because index [2] is out of range for count)\nPlan: 2 to add, 0 to change, 3 to destroy.\n```\n\nA pipeline goes on after this line only when somebody gave it a yes before. In Terraform, this yes is the option `-auto-approve`: `terraform apply` then does not ask.\n\nDoes a new city in the settings always build a new server? No. The provider decides it for each setting:\n\n| Setting with the city in it | What Terraform does |\n|---|---|\n| Environment of a Docker container | Replaces the container |\n| `metadata_startup_script` at Google Cloud | Replaces the server |\n| `user_data` at AWS | Stops and starts the server, or replaces it with `user_data_replace_on_change` |\n| Only a name label (`tags`) at AWS | Changes the label |\n\nWe measured the first row. The other rows come from the documentation of the providers.",
+   "try": {
+    "title": "Look for lists that count",
+    "minutes": 2,
+    "steps": [
+     "Run the command of the box in the folder of the course. It looks into all Terraform files.",
+     "Look at each result: is the thing in the brackets a list of names?",
+     "Run the same command later in your own project."
+    ],
+    "expect": "Two files have such a line: `labs/teashop/cities/main.tf`, the setup of this lesson, and `labs/terraform-practice/loops/main.tf`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "grep -rnE --include='*.tf' 'count += length' labs"
+    }
+   },
+   "no_figure": "The items have the same properties, so a table says it.",
+   "terminal": {
+    "dir": "devops-from-zero",
+    "branch": ""
+   },
+   "q": "Why did one word in a list replace servers that nobody touched?",
+   "next": "How does Terraform tell one copy from another?",
+   "refs": [
+    {
+     "title": "terraform apply",
+     "url": "https://developer.hashicorp.com/terraform/cli/commands/apply",
+     "kind": "docs"
+    },
+    {
+     "title": "A server at Google Cloud",
+     "url": "https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_instance",
+     "kind": "docs"
+    },
+    {
+     "title": "A server at AWS",
+     "url": "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/instance",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Numbers or names",
+   "steps": [
+    3,
+    6
+   ],
+   "still": "5.96",
+   "body": "This lesson has a folder of its own, `labs/teashop/cities`. It has the setup two times:\n\n| File | Copies | Address of Oslo |\n|---|---|---|\n| `main.tf` | with `count` | `shop[1]` |\n| `named/main.tf` | with `for_each` | `shop[\"oslo\"]` |\n| `named/moved.tf` | the way from one to the other | both |\n\nTerraform reads only the `.tf` files of the folder where you stand. It does not read the folder `named`, so the two setups do not disturb each other.\n\nThe table has the short form. The full address begins with the kind of the thing. Then come its name in the file, and the number or key in brackets. Quotes stand around a key, but not around a number:\n\n```text\ndocker_container.shop[1]\ndocker_container.shop[\"oslo\"]\n```\n\nIn zsh, the shell of a Mac, brackets have a meaning of their own. So put single quotes around a full address in a command, for example `terraform state show 'docker_container.shop[\"oslo\"]'`.\n\nIf you did not install Terraform, use the function from [Your first Terraform](#d31). It must be there again in each new terminal.",
+   "try": {
+    "title": "Make your folder for the three cities",
+    "minutes": 4,
+    "steps": [
+     "Run the first two lines in the folder of the course. They make your copy, and go into it.",
+     "Run the third line. Terraform gets the provider.",
+     "Run the last two lines. The setup is valid, and the folder `named` waits for later."
+    ],
+    "expect": "`init` ends with `Terraform has been successfully initialized!`, and `validate` says `Success! The configuration is valid.`",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cp -r labs/teashop/cities ~/cities\ncd ~/cities\nterraform init\nterraform validate\nls named"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact files, commands and exceptions.",
+   "terminal": {
+    "dir": "devops-from-zero",
+    "branch": ""
+   },
+   "q": "How does Terraform tell one copy from another?",
+   "next": "Where does the list of the cities stand?",
+   "refs": [
+    {
+     "title": "Addresses of resources",
+     "url": "https://developer.hashicorp.com/terraform/cli/state/resource-addressing",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Values from outside",
+   "steps": [
+    7,
+    9
+   ],
+   "still": "9.96",
+   "body": "The first block holds the cities. The second one has a type and a rule:\n\n```hcl main.tf:20\nterraform {\n  required_providers {\n    docker = {\n      source  = \"kreuzwerker/docker\"\n      version = \"~> 4.7\"\n    }\n  }\n}\n\nvariable \"cities\" {\n  type    = list(string)\n  default = [\"berlin\", \"oslo\", \"rome\"]\n}\n\nvariable \"first_port\" {\n  type    = number\n  default = 8101\n\n  validation {\n    condition     = var.first_port > 1024\n    error_message = \"The port must be over 1024.\"\n  }\n}\n```\n\nThese are the types that you meet most frequently:\n\n| Type | Example | Good for |\n|---|---|---|\n| `string` | `\"oslo\"` | A text |\n| `number` | `8101` | A port, a size |\n| `bool` | `true` | On or off |\n| `list(string)` | `[\"berlin\", \"oslo\"]` | Texts in an order |\n| `set(string)` | `toset([\"berlin\", \"oslo\"])` | Names with no order and no double |\n| `map(number)` | `{ oslo = 8102 }` | A name with its value |\n\nTerraform changes a type if it can. The text `\"8101\"` becomes a number. A number in a list of texts becomes a text, so `cities=[8101]` gives a shop with `CITY=8101`, and no error comes.\n\nA value can come from five places. We gave `first_port` a different value at each place, and asked which one wins. Each row wins against the rows above it:\n\n| Place | Example |\n|---|---|\n| `default` in the block | `default = 8101` |\n| Environment of the terminal | `export TF_VAR_first_port=9001` |\n| The file `terraform.tfvars` | `first_port = 9002` |\n| A file that ends in `.auto.tfvars` | `first_port = 9003` |\n| The option of the command | `-var='first_port=9004'` |\n\nTerraform does not remember `-var`. If the next command does not have the option, the value from the other places comes back, and the plan changes your setup. So put a value that must stay into `terraform.tfvars`.\n\nA variable with no `default` is necessary: Terraform asks for it. In a pipeline, nobody can answer, so add `-input=false`. Then the run stops with `No value for required variable`.",
+   "try": {
+    "title": "Give wrong values",
+    "minutes": 4,
+    "steps": [
+     "Run the first line. The value is a word, but the type is `number`.",
+     "Run the second line. The type is right, but your rule says no.",
+     "Run the third line. This value is good. Find `CITY=madrid` in the plan, and see that nothing is built."
+    ],
+    "expect": "First `a number is required`, then `The port must be over 1024.` The third line ends with `Plan: 2 to add, 0 to change, 0 to destroy.`: one image and one shop.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "terraform plan -var='first_port=tea'\nterraform plan -var='first_port=80'\nterraform plan -var='cities=[\"madrid\"]'"
+    }
+   },
+   "no_figure": "The items have the same properties, so a table says it.",
+   "q": "Where does the list of the cities stand?",
+   "next": "How does one value come from another one?",
+   "refs": [
+    {
+     "title": "Variables",
+     "url": "https://developer.hashicorp.com/terraform/language/values/variables",
+     "kind": "docs"
+    },
+    {
+     "title": "Types",
+     "url": "https://developer.hashicorp.com/terraform/language/expressions/types",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Try an expression",
+   "steps": [
+    10,
+    12
+   ],
+   "still": "10.96",
+   "body": "This block calculates the last port one time, and the output gives the answer to other people:\n\n```hcl main.tf\nlocals {\n  last_port = var.first_port + length(var.cities) - 1\n}\n\noutput \"ports\" {\n  value = \"${var.first_port} to ${local.last_port}\"\n}\n```\n\nIn the console, these expressions gave these values:\n\n| Expression | Value |\n|---|---|\n| `length(var.cities)` | `3` |\n| `var.cities[0]` | `\"berlin\"` |\n| `\"tea-shop-${8101 + 1}\"` | `\"tea-shop-8102\"` |\n| `upper(\"oslo\")` | `\"OSLO\"` |\n| `contains(var.cities, \"oslo\")` | `true` |\n| `length(var.cities) > 2 ? \"many\" : \"few\"` | `\"many\"` |\n| `[for c in var.cities : upper(c)]` | `[\"BERLIN\", \"OSLO\", \"ROME\"]` |\n\nTwo of them are new. The line with `?` is a choice: a question, the value for yes, a colon, and the value for no. The line with `for` goes through the list and makes a new list. In it, `c` is one city after the other.\n\nThe console also tells you when a place does not exist. `var.cities[3]` gives `Invalid index`, because three cities have the places 0, 1 and 2.\n\nWhich block do you use?\n\n| You want | Use |\n|---|---|\n| Other people set the value | `variable` |\n| A result has a name in this folder | `locals` |\n| Other people or programs read the value | `output` |\n\nA script reads an output without quotes with `terraform output -raw ports`. For many values, `terraform output -json` gives JSON.",
+   "try": {
+    "title": "Try six expressions",
+    "minutes": 5,
+    "steps": [
+     "Run `terraform console`. A `>` comes, and it waits for you.",
+     "Type the expressions one after the other. Before each Enter, say the value.",
+     "Type `exit` to leave the console."
+    ],
+    "expect": "The values are `3`, `\"oslo\"`, `8102`, `8103`, `\"OSLO\"` and `\"many\"`. The console changes nothing in Docker.",
+    "code": {
+     "lang": "text",
+     "title": "Terminal",
+     "src": "$ terraform console\n> length(var.cities)\n> var.cities[1]\n> var.first_port + 1\n> local.last_port\n> upper(\"oslo\")\n> length(var.cities) > 2 ? \"many\" : \"few\"\n> exit"
+    }
+   },
+   "no_figure": "The items have the same properties, so a table says it.",
+   "q": "How does one value come from another one?",
+   "next": "How do you make three containers from one block?",
+   "refs": [
+    {
+     "title": "Expressions",
+     "url": "https://developer.hashicorp.com/terraform/language/expressions",
+     "kind": "docs"
+    },
+    {
+     "title": "Local values",
+     "url": "https://developer.hashicorp.com/terraform/language/values/locals",
+     "kind": "docs"
+    },
+    {
+     "title": "Outputs",
+     "url": "https://developer.hashicorp.com/terraform/language/values/outputs",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Copies with a number",
+   "steps": [
+    13,
+    16
+   ],
+   "still": "15.96",
+   "body": "One block makes all three shops. `count.index` is the only thing that is different in each copy:\n\n```hcl main.tf:2\nresource \"docker_container\" \"shop\" {\n  count = length(var.cities)\n  name  = \"tea-shop-${var.first_port + count.index}\"\n  image = docker_image.nginx.image_id\n  env   = [\"CITY=${var.cities[count.index]}\"]\n\n  ports {\n    internal = 80\n    external = var.first_port + count.index\n  }\n}\n```\n\nAfter `apply`, these lines are true for our run:\n\n| Address in the state | Container | City |\n|---|---|---|\n| `shop[0]` | `4844fe6915fa` on port 8101 | berlin |\n| `shop[1]` | `ca0b9cf78062` on port 8102 | oslo |\n| `shop[2]` | `2da18a307488` on port 8103 | rome |\n\nThe table has the city in the last column. The state joins only the first two columns by an address, and this address has no city.\n\n`count` has two limits:\n\n- Terraform must know the number before it builds something. A number that Docker gives later is not possible.\n- A block has `count` or `for_each`, but not both.\n\nThe number can also be 0 or 1. This makes a switch, for example for a test shop:\n\n```hcl\ncount = var.test_shop ? 1 : 0\n```\n\nWith `false`, our plan had no changes. With `true`, it had one thing to add, with the address `docker_container.test[0]`.",
+   "try": {
+    "title": "Build three shops and write an order",
+    "minutes": 5,
+    "steps": [
+     "Run the first line, and type `yes`.",
+     "Run the next two lines. Look for the city in the addresses.",
+     "Run the next command, which has two lines. It writes an order into the container of Oslo.",
+     "Run the last two lines. Write down the id of `tea-shop-8102`."
+    ],
+    "expect": "`Apply complete! Resources: 4 added, 0 changed, 0 destroyed.` The addresses are `shop[0]`, `shop[1]` and `shop[2]`, with no city. The file has `order 1042`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "terraform apply\nterraform output\nterraform state list\ndocker exec tea-shop-8102 \\\n  sh -c 'echo order 1042 > /orders.txt'\ndocker exec tea-shop-8102 cat /orders.txt\ndocker ps"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact files, commands and exceptions.",
+   "q": "How do you make three containers from one block?",
+   "next": "What occurs to the other copies when one goes?",
+   "refs": [
+    {
+     "title": "count",
+     "url": "https://developer.hashicorp.com/terraform/language/meta-arguments/count",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Berlin goes out of the list",
+   "steps": [
+    17,
+    18
+   ],
+   "still": "17.96",
+   "body": "How many servers go depends on the place of the name in the list. We made one change at a time and read the last line of the plan:\n\n| Change of the list | With `count` |\n|---|---|\n| Berlin out, the first one | 2 to add, 3 to destroy |\n| Oslo out, in the middle | 1 to add, 2 to destroy |\n| Rome out, the last one | 0 to add, 1 to destroy |\n| Madrid comes at the end | 1 to add, 0 to destroy |\n| Madrid comes at the start | 4 to add, 3 to destroy |\n\nAll copies after the gap change. So a list that somebody puts into the order of the alphabet can also replace servers.\n\nAfter `apply` without Berlin, the ports have other cities too. Port 8102 was Oslo, and now it is Rome:\n\n```text\n$ docker exec tea-shop-8102 printenv CITY\nrome\n$ docker exec tea-shop-8102 cat /orders.txt\ncat: /orders.txt: No such file or directory\n```\n\nA name with the city in it does not repair this. We wrote `name = \"tea-shop-${var.cities[count.index]}\"` and did the same test eight times. The plan was the same, and one of the eight runs also ended in the middle:\n\n```text\nError: Unable to create container: Error response from daemon:\nConflict. The container name \"/tea-shop-rome\" is already in use\n```\n\nTerraform works on all copies at the same time. In this run, the new Rome came before the old Rome was gone.",
+   "try": {
+    "title": "Take Berlin out, and lose the order",
+    "minutes": 5,
+    "steps": [
+     "Before you run something, guess the last line of the plan. Then run the first command.",
+     "Run the second command, and type `yes`.",
+     "Run the next two lines. They ask the container on port 8102 for its city and its order.",
+     "Run the last line without the option, and type `yes`. The three cities come back."
+    ],
+    "expect": "The plan says `2 to add, 0 to change, 3 to destroy`. The city is `rome`, and the order is lost: `No such file or directory`. The last `apply` has `3 added, 0 changed, 2 destroyed`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "terraform plan -var='cities=[\"oslo\",\"rome\"]'\nterraform apply -var='cities=[\"oslo\",\"rome\"]'\ndocker exec tea-shop-8102 printenv CITY\ndocker exec tea-shop-8102 cat /orders.txt\nterraform apply"
+    }
+   },
+   "figure": {
+    "title": "With count, the place of the name decides how many servers go",
+    "lead": "Servers that the plan destroys when one of the three cities goes out.",
+    "svg": "<svg viewBox=\"0 0 700 156\" role=\"img\" aria-label=\"Bars: how many servers the plan destroys when one of three cities goes out. With count: Berlin, the first one, 3. Oslo, in the middle, 2. Rome, the last one, 1. With for_each, any city: 1.\"><line class=\"axis\" x1=\"240.25\" y1=\"12\" x2=\"240.25\" y2=\"148\"/><text class=\"lbl\" x=\"10\" y=\"33\">count: Berlin, the first</text><rect class=\"bar acc\" x=\"240.25\" y=\"17\" width=\"429.125\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"33\" text-anchor=\"end\">3</text><text class=\"lbl\" x=\"10\" y=\"67\">count: Oslo, in the middle</text><rect class=\"bar peach\" x=\"240.25\" y=\"51\" width=\"286.083\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"67\" text-anchor=\"end\">2</text><text class=\"lbl\" x=\"10\" y=\"101\">count: Rome, the last</text><rect class=\"bar peach\" x=\"240.25\" y=\"85\" width=\"143.042\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"101\" text-anchor=\"end\">1</text><text class=\"lbl\" x=\"10\" y=\"135\">for_each: any city</text><rect class=\"bar mint\" x=\"240.25\" y=\"119\" width=\"143.042\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"135\" text-anchor=\"end\">1</text></svg>",
+    "phone": "<svg viewBox=\"0 0 340 194\" role=\"img\" aria-label=\"Bars: how many servers the plan destroys when one of three cities goes out. With count: Berlin, the first one, 3. Oslo, in the middle, 2. Rome, the last one, 1. With for_each, any city: 1.\"><text class=\"lbl\" x=\"10\" y=\"21\">count: Berlin, the first</text><rect class=\"bar acc\" x=\"10\" y=\"26\" width=\"299.375\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"40\" text-anchor=\"end\">3</text><text class=\"lbl\" x=\"10\" y=\"67\">count: Oslo, in the middle</text><rect class=\"bar peach\" x=\"10\" y=\"72\" width=\"199.583\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"86\" text-anchor=\"end\">2</text><text class=\"lbl\" x=\"10\" y=\"113\">count: Rome, the last</text><rect class=\"bar peach\" x=\"10\" y=\"118\" width=\"99.7917\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"132\" text-anchor=\"end\">1</text><text class=\"lbl\" x=\"10\" y=\"159\">for_each: any city</text><rect class=\"bar mint\" x=\"10\" y=\"164\" width=\"99.7917\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"178\" text-anchor=\"end\">1</text></svg>",
+    "caption": "From our plans with three containers. For `for_each`, we took out each city one time."
+   },
+   "q": "What occurs to the other copies when one goes?",
+   "next": "How do you give each copy a name, and lose nothing on the way?",
+   "refs": [
+    {
+     "title": "Terraform: how it applies a file",
+     "url": "https://developer.hashicorp.com/terraform/language/resources/behavior",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Copies with a name",
+   "steps": [
+    19,
+    21
+   ],
+   "still": "19.96",
+   "body": "The map takes the place of the list, and `for_each` takes the place of `count`:\n\n```hcl named/main.tf:30\nterraform {\n  required_providers {\n    docker = {\n      source  = \"kreuzwerker/docker\"\n      version = \"~> 4.7\"\n    }\n  }\n}\n\nvariable \"cities\" {\n  type = map(number)\n  default = {\n    berlin = 8101\n    oslo   = 8102\n    rome   = 8103\n  }\n\n  validation {\n    condition     = alltrue([for p in values(var.cities) : p > 1024])\n    error_message = \"Each port must be over 1024.\"\n  }\n}\n\nresource \"docker_image\" \"nginx\" {\n  name         = \"nginx:1.28\"\n  keep_locally = true\n}\n\nresource \"docker_container\" \"shop\" {\n  for_each = var.cities\n\n  name  = \"tea-shop-${each.value}\"\n  image = docker_image.nginx.image_id\n  env   = [\"CITY=${each.key}\"]\n\n  ports {\n    internal = 80\n    external = each.value\n  }\n}\n\noutput \"ports\" {\n  value = var.cities\n}\n```\n\nThe rule for the port stands at the map now. `alltrue` gives a yes only if the test is true for each port.\n\nThe second file tells Terraform which old copy is which new one:\n\n```hcl named/moved.tf\nmoved {\n  from = docker_container.shop[0]\n  to   = docker_container.shop[\"berlin\"]\n}\n\nmoved {\n  from = docker_container.shop[1]\n  to   = docker_container.shop[\"oslo\"]\n}\n\nmoved {\n  from = docker_container.shop[2]\n  to   = docker_container.shop[\"rome\"]\n}\n```\n\nThe plan shows the way of each copy, and it does not touch a container:\n\n```text\n$ terraform plan\n  # docker_container.shop[0] has moved to docker_container.shop[\"berlin\"]\n  # docker_container.shop[1] has moved to docker_container.shop[\"oslo\"]\n  # docker_container.shop[2] has moved to docker_container.shop[\"rome\"]\nPlan: 0 to add, 0 to change, 0 to destroy.\n```\n\nThis works only if all settings of a copy stay the same. If you also change the name or the port, the copy moves, and then it is replaced. So make two changes: first the addresses, and later the settings.\n\nAfter the `apply`, you can remove the `moved` blocks of a folder that only you use. We did it, and the plan said `No changes.` If other people use the folder, keep the blocks until each of them made one `apply`.\n\n`for_each` does not take a list, because a list can have the same text two times. Make a set from it: `for_each = toset([\"berlin\", \"oslo\"])`. In a set, `each.key` and `each.value` are the same.",
+   "try": {
+    "title": "Change to names, and take Berlin out again",
+    "minutes": 8,
+    "steps": [
+     "Run the first command. It writes the order into Oslo again.",
+     "Run the next two lines. The new file has `for_each`, but no `moved` block. Read the last line of the plan, and do not apply.",
+     "Run the next three lines. Type `yes` only if the plan has three zeros.",
+     "Open `main.tf`, and delete the line with `berlin`. Run `terraform apply`, and type `yes`.",
+     "Run the last line, and look for the order."
+    ],
+    "expect": "The first plan says `3 to add, 0 to change, 3 to destroy`. With `moved.tf`, it says `0 to add, 0 to change, 0 to destroy`. Without Berlin, one is destroyed, and `order 1042` is still there.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker exec tea-shop-8102 \\\n  sh -c 'echo order 1042 > /orders.txt'\ncp named/main.tf .\nterraform plan\ncp named/moved.tf .\nterraform plan\nterraform apply\nterraform apply\ndocker exec tea-shop-8102 cat /orders.txt"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact files, commands and exceptions.",
+   "q": "How do you give each copy a name, and lose nothing on the way?",
+   "next": "When is a number enough, and what stops a bad plan?",
+   "refs": [
+    {
+     "title": "for_each",
+     "url": "https://developer.hashicorp.com/terraform/language/meta-arguments/for_each",
+     "kind": "docs"
+    },
+    {
+     "title": "The moved block",
+     "url": "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When you need it",
+   "steps": [
+    22,
+    24
+   ],
+   "still": "22.96",
+   "body": "Choose by one question: does a copy have a name in real life?\n\n| Your case | Use |\n|---|---|\n| Two servers, always the same ones | Two blocks |\n| Copies that are all the same | `count = 3` |\n| A thing that is there or not | `count = 1` or `count = 0` |\n| A city, a customer, a team | `for_each` with a map or a set |\n\nNames repair only the wrong removal. A plan can still destroy something for another reason, so use a guard too.\n\nThe first guard is a pipeline that counts. Save the plan, and let `jq` count the things that go. `jq` reads JSON in the terminal:\n\n```bash check-plan.sh\n#!/bin/bash\nset -e\nterraform plan -input=false -out=tfplan\ngone=$(terraform show -json tfplan |\n  jq '[.resource_changes[]? | select(.change.actions | index(\"delete\"))]\n      | length')\necho \"to destroy: $gone\"\n[ \"$gone\" = 0 ] || { echo \"A person must say yes.\"; exit 1; }\nterraform apply -input=false tfplan\n```\n\nWith one city out, our run of this script printed `to destroy: 1`, then `A person must say yes.`, and ended with the exit code 1. Nothing changed.\n\nThe second guard is Terraform itself. In a block that must never go, for example a database, write this:\n\n```hcl\nlifecycle {\n  prevent_destroy = true\n}\n```\n\nWith this block in the container of the `count` setup, the plan without Berlin stopped with `Error: Instance cannot be destroyed`. The guard also stops the removal that you want, so it does not fit a shop that can close. It also goes away when somebody deletes the full block from the file.\n\nThe third guard is a safe place for the data, outside of the server. Then a replaced server is a short break, and not a loss.",
+   "try": {
+    "title": "Let a program read the plan",
+    "minutes": 5,
+    "steps": [
+     "Run the first command. It saves a plan with only one city left, Rome.",
+     "Run the second command. It counts the things that the plan destroys. You need `jq` for it.",
+     "Run the last line, and type `yes`, so that nothing stays on your computer."
+    ],
+    "expect": "The second command prints `1`, because Oslo goes. The last line ends with `Destroy complete! Resources: 3 destroyed.`",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "terraform plan -var='cities={rome=8103}' -out=tfplan\nterraform show -json tfplan | jq '[.resource_changes[]\n  | select(.change.actions | index(\"delete\"))] | length'\nterraform destroy"
+    }
+   },
+   "no_figure": "The items have the same properties, so a table says it.",
+   "q": "When is a number enough, and what stops a bad plan?",
+   "next": "All addresses stand in the state, and the state is a file on your laptop. What occurs when two people have one each? The lesson [The state: the memory of Terraform](#d33) shows it.",
+   "refs": [
+    {
+     "title": "prevent_destroy",
+     "url": "https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle",
+     "kind": "docs"
+    },
+    {
+     "title": "The plan as JSON",
+     "url": "https://developer.hashicorp.com/terraform/cli/commands/show",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 2,
+ "analogy": "The film compares the copies with places at a wedding table. With numbers on the cards, one guest who does not come moves all the guests after him. With names, only one card goes. The picture stops at one point: a guest who moves is still the same guest. A server does not move. Terraform destroys it and builds a new, empty one.",
+ "in_your_world": "You meet this in each Terraform folder with more than one server, user or subnet. In a pull request, look for `count = length(`, and ask: is it a list of names? In the state, run `terraform state list` and look for numbers in brackets. If you see `[0]`, `[1]` and `[2]` on things that have names, the next removal can replace too much.",
+ "mistake": "The usual mistake is a test with the last name of the list. We took out Rome, and the plan of the `count` setup said `0 to add, 0 to change, 1 to destroy`. This looks right, so a team thinks that `count` is safe. The fault comes months later, when the first name goes. So test a removal always with the first name.",
+ "compare": {
+  "title": "Three ways to have more than one",
+  "head": [
+   "Question",
+   "Blocks",
+   "count",
+   "for_each"
+  ],
+  "rows": [
+   [
+    "What do you write?",
+    "One block for each",
+    "A number",
+    "A map or a set"
+   ],
+   [
+    "Address of a copy",
+    "`shop_oslo`",
+    "`shop[1]`",
+    "`shop[\"oslo\"]`"
+   ],
+   [
+    "The first one goes",
+    "1 to destroy",
+    "All after it are replaced",
+    "1 to destroy"
+   ],
+   [
+    "Good for",
+    "Two fixed things",
+    "Equal copies, on and off",
+    "Things with a name"
+   ]
+  ],
+  "note": "Start with blocks. Use a loop when the list is long, or when it changes."
+ },
+ "worked": {
+  "title": "Be Terraform for one minute",
+  "steps": [
+   {
+    "say": "The state has three addresses: `shop[0]` is berlin, `shop[1]` is oslo, and `shop[2]` is rome. Now somebody takes out oslo, the one in the middle."
+   },
+   {
+    "say": "You read the list again and give the numbers again.",
+    "code": "0 = berlin\n1 = rome",
+    "lang": "text"
+   },
+   {
+    "say": "`shop[0]` was berlin, and it is berlin. There is nothing to do."
+   },
+   {
+    "say": "`shop[1]` was oslo, and it must be rome. Docker cannot change this setting on a container, so you replace it.",
+    "code": "# docker_container.shop[1] must be replaced",
+    "lang": "text"
+   },
+   {
+    "say": "`shop[2]` has no partner in the list. You destroy it. But this was the good server of Rome.",
+    "code": "# docker_container.shop[2] will be destroyed",
+    "lang": "text"
+   },
+   {
+    "say": "You add the numbers. One removal cost two servers, and Rome is new and empty.",
+    "code": "Plan: 1 to add, 0 to change, 2 to destroy.",
+    "lang": "text"
+   }
+  ]
+ },
+ "lab": {
+  "title": "Four cities, and no finished file",
+  "minutes": 20,
+  "files": [
+   "labs/teashop/cities/main.tf"
+  ],
+  "run": "terraform apply",
+  "steps": [
+   "Make a new copy of `labs/teashop/cities` with the name `~/cities-four`, and delete its folder `named`. Run `terraform init`.",
+   "Add `\"madrid\"` at the end of the list in `main.tf`. Run the command above and type `yes`. Write down the four ids from `docker ps`.",
+   "Change the setup to `for_each` by yourself: a map with four cities and their ports, `each.key` and `each.value`. The port of Madrid is 8104.",
+   "Write the four `moved` blocks. Run `terraform plan`, and apply only if the last line has three zeros.",
+   "Take Oslo out of the map, and apply. Compare the ids with your notes. Then run `terraform destroy`."
+  ],
+  "hints": [
+   "`terraform validate` finds each word that you forgot. The output `ports` still uses `local.last_port`, so change it to `var.cities`, and delete the block `locals`.",
+   "If the plan wants to replace a copy, compare its name and its port with the old ones. They must be the same."
+  ],
+  "done_when": "The plan for the change to `for_each` said `0 to add, 0 to change, 0 to destroy`. The plan without Oslo said `1 to destroy`, and the three other ids did not change."
+ },
+ "drill": {
+  "title": "Write the two parts from memory",
+  "minutes": 5,
+  "prompt": "Close this page. Write a variable `cities` for a map of numbers, with oslo on port 8102. Then write the `moved` block for a container `shop` that had the number 1 and gets the key `oslo`. Compare your lines with the answer.",
+  "answer": {
+   "lang": "hcl",
+   "src": "variable \"cities\" {\n  type = map(number)\n  default = {\n    oslo = 8102\n  }\n}\n\nmoved {\n  from = docker_container.shop[1]\n  to   = docker_container.shop[\"oslo\"]\n}"
+  }
+ },
+ "recap": [
+  "A variable takes a value from outside. Its type and its validation stop a wrong value before a change.",
+  "An expression makes a value from other values, and `terraform console` is the place to try it.",
+  "A local value names a result in the folder, and an output gives a value to other people.",
+  "With `count`, the address of a copy is its place in the list.",
+  "With `for_each`, the address of a copy is its key.",
+  "A `moved` block changes the address, and the server stays."
+ ],
+ "quiz": [
+  {
+   "q": "Five equal workers read the same queue, and no worker has a name. You want five now and maybe eight later. What do you use?",
+   "options": [
+    "`for_each` with a map of five names",
+    "Five blocks",
+    "`count = 5`",
+    "A `moved` block for each worker"
+   ],
+   "answer": 2,
+   "why": "The copies are all the same, so it does not matter which one goes. If the number gets smaller, Terraform removes the last ones."
+  },
+  {
+   "q": "You change a setup from `count` to `for_each`, and change nothing else. The plan says `3 to add, 0 to change, 3 to destroy`. What is missing?",
+   "options": [
+    "The `moved` blocks with the old and the new addresses",
+    "A new `terraform init`",
+    "The option `-auto-approve`",
+    "A `default` for the variable"
+   ],
+   "answer": 0,
+   "why": "The state has `shop[0]`, and the file has `shop[\"berlin\"]`. Without a `moved` block, Terraform thinks that the old thing goes and a new one comes."
+  },
+  {
+   "q": "You run `terraform apply -var='first_port=9001'`. The next day, you run `terraform plan` without the option, and no file is different. What does the plan show?",
+   "options": [
+    "No changes, because the state has 9001",
+    "An error, because the value is missing",
+    "A question for the value",
+    "Changes, because the port goes back to 8101"
+   ],
+   "answer": 3,
+   "why": "Terraform does not remember `-var`. The default of the file is 8101, so the plan wants this port again. A value that must stay belongs in `terraform.tfvars`."
+  },
+  {
+   "q": "In a `for_each` map, you change the key `oslo` to `oslo-north`. The port stays the same. What does the plan say?",
+   "options": [
+    "0 to add, 1 to change, 0 to destroy",
+    "1 to add, 0 to change, 1 to destroy",
+    "No changes, because the port is the same",
+    "3 to add, 0 to change, 3 to destroy"
+   ],
+   "answer": 1,
+   "why": "The key is the address. The old address goes, and a new one comes. The other two copies do not change. We measured this plan."
+  },
+  {
+   "q": "Terraform replaces the container of Oslo. It had a file with order 1042. What must be true so that the order is still there?",
+   "from": "d20",
+   "options": [
+    "The new container has the same name",
+    "The file was in a volume, and not in the container",
+    "The state has the old id",
+    "The image is the same"
+   ],
+   "answer": 1,
+   "why": "A new container starts from the image, without the files that the old one wrote. A volume lives outside of the container."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Variable",
+   "plain": "A setting with a name. People can give it a value from outside of the files."
+  },
+  {
+   "term": "Type",
+   "plain": "The kind of value that a variable takes, for example a number or a list of texts."
+  },
+  {
+   "term": "Validation",
+   "plain": "Your own rule for a value, with your own error message."
+  },
+  {
+   "term": "Expression",
+   "plain": "A small text that gives a value, for example `var.first_port + 1`."
+  },
+  {
+   "term": "Local value",
+   "plain": "A name for a result that Terraform calculates in the folder."
+  },
+  {
+   "term": "Output",
+   "plain": "A value that the folder shows to people and programs after the work."
+  },
+  {
+   "term": "count",
+   "plain": "Makes a number of copies from one block. Each copy has a number, from zero."
+  },
+  {
+   "term": "for_each",
+   "plain": "Makes one copy for each key of a map or a set. Each copy has its key as its name."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "terraform console",
+   "what": "Try expressions. It builds nothing."
+  },
+  {
+   "cmd": "terraform plan -var='first_port=9001'",
+   "what": "Give a value for one run."
+  },
+  {
+   "cmd": "terraform output",
+   "what": "Show the outputs again."
+  },
+  {
+   "cmd": "terraform output -raw ports",
+   "what": "Show one output without quotes, for a script."
+  },
+  {
+   "cmd": "terraform state list",
+   "what": "Show the address of each copy."
+  },
+  {
+   "cmd": "terraform state show 'docker_container.shop[\"oslo\"]'",
+   "what": "Show all settings of one copy."
+  },
+  {
+   "cmd": "terraform show -json tfplan",
+   "what": "Show a saved plan as JSON, for a program."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate says: \"I only took one name out of the list. Why does the plan destroy three servers?\" Explain it, and say how to repair it.",
+  "answer": "The block uses `count`, so Terraform knows each server only by its place in the list. When the first name goes, all others move one place up. Server 0 must become Oslo, and server 1 must become Rome. The city is in a setting that cannot change, so both are replaced, and server 2 goes. The repair: use `for_each` with a map, so each server has its city as its address. Add a `moved` block for each copy, and apply this change first. Then take the name out: one to destroy."
+ },
+ "interview": [
+  {
+   "q": "When do you use `count`, and when `for_each`?",
+   "a": "I use `count` for copies that are all the same, and as a switch with 0 or 1. I use `for_each` when each copy has its own name or its own settings. The reason is the address: with `count` it is a number, so a removal in the middle moves all later copies. With `for_each` it is a key, so only one copy goes."
+  },
+  {
+   "q": "How do you change a running setup from `count` to `for_each` with no loss?",
+   "a": "I keep all settings the same and write a `moved` block for each copy, from the number to the key. The plan must say 0 to add, 0 to change, 0 to destroy. I apply this change alone. Other changes come later."
+  },
+  {
+   "q": "How do you stop a pipeline that wants to destroy something?",
+   "a": "I save the plan, read it as JSON with `terraform show -json`, and count the actions with `delete`. If the number is not 0, the pipeline waits for a person. For a database, I also use `prevent_destroy`, and the data has a backup."
+  },
+  {
+   "q": "A variable has a default, a value in `terraform.tfvars` and a value with `-var`. Which one wins?",
+   "a": "The option `-var` wins, but only for this run. Then comes `terraform.tfvars`, and the default is last. So I write values that must stay into a file."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "Why must Terraform know all keys before it starts?\n\nWe gave `for_each` a key that does not exist yet: the id of an image that Docker gets later.\n\n```text\n$ terraform plan\nError: Invalid for_each argument\n\n  30:   for_each = toset([docker_image.nginx.image_id])\n\nThe \"for_each\" set includes values derived from resource attributes\nthat cannot be determined until apply\n```\n\nThe plan is a list of addresses. The key is a part of the address, so without the key, Terraform cannot write the list. `count` has the same limit: without the number, nobody knows how many lines the list has.\n\nThe rule for a map follows from this. The keys must be known, for example names that you write in the file. The values can come later, for example an id from another thing.\n\nThis is also a good test for a key. Ask three questions:\n\n- Do you know it before the server exists? A city: yes. An id of the cloud: no.\n- Does it stay the same for the full life of the server? A city: yes. The name of the person who looks after it: no.\n- Is it there only one time? Two shops in Oslo need two keys, for example `oslo-1` and `oslo-2`.\n\nA secret cannot be a key. Terraform shows each address in the plan, so it refuses a value that you marked as sensitive. This last fact comes from the documentation of `for_each`."
+ },
+ "sources": [
+  {
+   "title": "Terraform: count",
+   "url": "https://developer.hashicorp.com/terraform/language/meta-arguments/count"
+  },
+  {
+   "title": "Terraform: for_each",
+   "url": "https://developer.hashicorp.com/terraform/language/meta-arguments/for_each"
+  },
+  {
+   "title": "Terraform: move an address",
+   "url": "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring"
+  },
+  {
+   "title": "Terraform: variables",
+   "url": "https://developer.hashicorp.com/terraform/language/values/variables"
+  },
+  {
+   "title": "A server at Google Cloud",
+   "url": "https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_instance"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. Kate is at the left, and Terraform is in the middle. The file main.tf and the state, an open notebook, are at the right. The servers of Berlin, Oslo and Rome, and Git are below.",
+  "legend": [
+   [
+    "a command",
+    "req"
+   ],
+   [
+    "the file",
+    "mine"
+   ],
+   [
+    "a look at the state or Git",
+    "back"
+   ],
+   [
+    "an answer",
+    "msg"
+   ],
+   [
+    "a change",
+    "write"
+   ],
+   [
+    "a removal",
+    "kill"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -275,
+    -136,
+    550,
+    348
+   ],
+   "phone": [
+    -207,
+    -170,
+    414,
+    380
+   ]
+  },
+  "slots": {
+   "kate": {
+    "wide": [
+     -210,
+     20
+    ],
+    "phone": [
+     -140,
+     27
+    ]
+   },
+   "post": {
+    "wide": [
+     0,
+     101
+    ],
+    "phone": [
+     0,
+     101
+    ]
+   },
+   "state": {
+    "wide": [
+     210,
+     20
+    ],
+    "phone": [
+     140,
+     27
+    ]
+   },
+   "docker": {
+    "wide": [
+     -140,
+     194
+    ],
+    "phone": [
+     -126,
+     190
+    ]
+   },
+   "git": {
+    "wide": [
+     140,
+     194
+    ],
+    "phone": [
+     126,
+     190
+    ]
+   }
+  },
+  "things": {
+   "post": {
+    "kind": "CommandPost",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "Terraform",
+    "opts": {
+     "on": "api"
+    }
+   },
+   "pl": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -2
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "pc": {
+    "kind": "LinkPoint",
+    "at": [
+     -2,
+     0
+    ],
+    "phone": [
+     -3,
+     0
+    ]
+   },
+   "pd": {
+    "kind": "LinkPoint",
+    "at": [
+     2,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "p1": {
+    "kind": "LinkPoint",
+    "at": [
+     1,
+     0
+    ],
+    "phone": [
+     1,
+     0
+    ]
+   },
+   "p2": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -1
+    ],
+    "phone": [
+     0,
+     -1
+    ]
+   },
+   "kate": {
+    "kind": "Person",
+    "at": [
+     -13,
+     -2
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Kate",
+    "opts": {
+     "role": "engineer",
+     "cut": "long",
+     "hair": "#C2A27E",
+     "shirt": "#4C5B7A",
+     "wears": "jumper",
+     "skin": "light",
+     "face": "right",
+     "hold": "laptop",
+     "glasses": true
+    }
+   },
+   "call": {
+    "kind": "Person",
+    "at": [
+     -13,
+     -2
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Kate, on call",
+    "opts": {
+     "role": "engineer",
+     "cut": "long",
+     "hair": "#C2A27E",
+     "shirt": "#4C5B7A",
+     "wears": "jumper",
+     "skin": "light",
+     "face": "right",
+     "hold": "phone",
+     "glasses": true
+    }
+   },
+   "file": {
+    "kind": "Form",
+    "at": [
+     -2,
+     10
+    ],
+    "phone": [
+     -3,
+     8
+    ],
+    "name": "main.tf",
+    "tag": "over",
+    "opts": {
+     "scale": 1.2,
+     "rows": [
+      {},
+      {}
+     ]
+    }
+   },
+   "state": {
+    "kind": "Ledger",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "State",
+    "opts": {
+     "rows": 0
+    }
+   },
+   "docker": {
+    "kind": "ClusterNode",
+    "at": [
+     1,
+     -11
+    ],
+    "phone": [
+     1,
+     -10
+    ],
+    "name": "Shops",
+    "opts": {
+     "pods": [],
+     "kubelet": false
+    }
+   },
+   "git": {
+    "kind": "Cabinet",
+    "at": [
+     11,
+     -1
+    ],
+    "phone": [
+     10,
+     -1
+    ],
+    "name": "Git"
+   }
+  },
+  "links": {
+   "kate": [
+    "kate",
+    "pl",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "file": [
+    "file",
+    "pc",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "state": [
+    "pd",
+    "state",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "docker": [
+    "p1",
+    "docker",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "git": [
+    "p2",
+    "git",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "One name less, three servers gone",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "call",
+     "file",
+     "state",
+     "docker",
+     "git"
+    ],
+    "set": {
+     "docker": {
+      "pods": [
+       "blue",
+       "green",
+       "purple"
+      ]
+     },
+     "state": {
+      "rows": 3
+     }
+    },
+    "links": {
+     "kate": "hide"
+    },
+    "beats": [
+     {
+      "say": "Three servers run: Berlin in blue, Oslo in green and Rome in purple.",
+      "mark": [
+       "docker"
+      ],
+      "notes": [
+       [
+        "docker",
+        "Berlin, Oslo, Rome",
+        "sand"
+       ]
+      ],
+      "set": {
+       "docker": {
+        "pods": [
+         "blue",
+         "green",
+         "purple"
+        ]
+       }
+      },
+      "links": {
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "dashed",
+       "git": "dashed"
+      }
+     },
+     {
+      "say": "A colleague takes Berlin out of the list, and the change goes into Git.",
+      "mark": [
+       "git"
+      ],
+      "move": [
+       [
+        "git",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "git",
+        "one word less",
+        "sand"
+       ]
+      ],
+      "set": {
+       "git": {
+        "open": 1
+       }
+      },
+      "links": {
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "dashed",
+       "git": "solid"
+      }
+     },
+     {
+      "say": "The pipeline starts Terraform, and nobody reads the plan.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "file",
+        "mine"
+       ],
+       [
+        "docker",
+        "kill",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "3 to destroy",
+        "danger"
+       ]
+      ],
+      "links": {
+       "file": "solid",
+       "state": "dashed",
+       "docker": "solid",
+       "git": "dashed"
+      }
+     },
+     {
+      "say": "All three servers go, and two new ones come with no orders.",
+      "mark": [
+       "docker"
+      ],
+      "move": [
+       [
+        "docker",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "docker",
+        "new and empty",
+        "danger"
+       ],
+       [
+        "kate",
+        "alarm: Oslo, Rome",
+        "danger"
+       ]
+      ],
+      "set": {
+       "docker": {
+        "pods": [
+         "green",
+         "purple"
+        ]
+       }
+      },
+      "links": {
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "solid",
+       "git": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "The change was right. Only the plan showed the damage."
+    ],
+    "part": 0
+   },
+   {
+    "title": "Numbers or names",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "kate",
+     "file",
+     "state",
+     "docker",
+     "git"
+    ],
+    "set": {},
+    "links": {},
+    "beats": [
+     {
+      "say": "Kate makes a folder on her laptop, with containers in place of servers.",
+      "mark": [
+       "kate"
+      ],
+      "move": [
+       [
+        "kate",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "kate",
+        "folder: cities",
+        "sand"
+       ]
+      ],
+      "links": {
+       "kate": "solid",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "dashed",
+       "git": "dashed"
+      }
+     },
+     {
+      "say": "For each copy, Terraform writes an address into the state.",
+      "mark": [
+       "state"
+      ],
+      "move": [
+       [
+        "state",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "state",
+        "address and id",
+        "violet"
+       ]
+      ],
+      "set": {
+       "state": {
+        "rows": 3
+       }
+      },
+      "links": {
+       "kate": "dashed",
+       "file": "dashed",
+       "state": "solid",
+       "docker": "dashed",
+       "git": "dashed"
+      }
+     },
+     {
+      "say": "With count, the address has a number, and with for_each, it has a name.",
+      "voice": "With count, the address has a number, and with for each, it has a name.",
+      "mark": [
+       "state"
+      ],
+      "notes": [
+       [
+        "state",
+        "1 or \"oslo\"",
+        "violet"
+       ]
+      ],
+      "links": {
+       "kate": "dashed",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "dashed",
+       "git": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The address decides which server belongs to which line."
+    ],
+    "part": 1
+   },
+   {
+    "title": "Values from outside",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "kate",
+     "file",
+     "state",
+     "docker",
+     "git"
+    ],
+    "set": {},
+    "links": {},
+    "beats": [
+     {
+      "say": "The file has the list of the cities at one place, as a variable.",
+      "mark": [
+       "file"
+      ],
+      "notes": [
+       [
+        "state",
+        "var.cities",
+        "violet"
+       ]
+      ],
+      "links": {
+       "kate": "dashed",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "dashed",
+       "git": "dashed"
+      }
+     },
+     {
+      "say": "Kate gives another value with the command, and the file stays the same.",
+      "mark": [
+       "kate"
+      ],
+      "move": [
+       [
+        "kate",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "kate",
+        "first_port = tea",
+        "sand"
+       ]
+      ],
+      "links": {
+       "kate": "solid",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "dashed",
+       "git": "dashed"
+      }
+     },
+     {
+      "say": "Terraform reads the type and the rule, and it refuses the value.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "file",
+        "mine"
+       ],
+       [
+        "kate",
+        "msg",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "a number is required",
+        "danger"
+       ]
+      ],
+      "links": {
+       "kate": "solid",
+       "file": "solid",
+       "state": "dashed",
+       "docker": "dashed",
+       "git": "dashed"
+      }
+     },
+     {
+      "say": "No container is there yet, so a wrong value costs nothing.",
+      "mark": [
+       "docker"
+      ],
+      "notes": [
+       [
+        "docker",
+        "nothing changed",
+        "mint"
+       ]
+      ],
+      "links": {
+       "kate": "dashed",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "dashed",
+       "git": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Give each variable a type. Add a rule if the type is not enough."
+    ],
+    "part": 2
+   },
+   {
+    "title": "Try an expression",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "kate",
+     "file",
+     "state",
+     "docker",
+     "git"
+    ],
+    "set": {},
+    "links": {},
+    "beats": [
+     {
+      "say": "In the console, Kate sends an expression to Terraform.",
+      "mark": [
+       "kate"
+      ],
+      "move": [
+       [
+        "kate",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "kate",
+        "var.first_port + 1",
+        "sand"
+       ]
+      ],
+      "links": {
+       "kate": "solid",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "dashed",
+       "git": "dashed"
+      }
+     },
+     {
+      "say": "Terraform reads the values in the file, and it calculates the answer.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "file",
+        "mine"
+       ],
+       [
+        "kate",
+        "msg",
+        1200,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "8102",
+        "mint"
+       ]
+      ],
+      "links": {
+       "kate": "solid",
+       "file": "solid",
+       "state": "dashed",
+       "docker": "dashed",
+       "git": "dashed"
+      }
+     },
+     {
+      "say": "The file gives a name to a result: the local value last_port.",
+      "voice": "The file gives a name to a result: the local value last port.",
+      "mark": [
+       "file"
+      ],
+      "notes": [
+       [
+        "state",
+        "last_port = 8103",
+        "violet"
+       ]
+      ],
+      "links": {
+       "kate": "dashed",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "dashed",
+       "git": "dashed"
+      }
+     },
+     {
+      "say": "An output shows both ports to a teammate, after the work.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "kate",
+        "msg",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "8101 to 8103",
+        "mint"
+       ]
+      ],
+      "links": {
+       "kate": "solid",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "dashed",
+       "git": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A variable comes in, a local value stays in, an output goes out."
+    ],
+    "part": 3
+   },
+   {
+    "title": "Copies with a number",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "kate",
+     "file",
+     "state",
+     "docker",
+     "git"
+    ],
+    "set": {},
+    "links": {},
+    "beats": [
+     {
+      "say": "The block has count, and the list has three cities.",
+      "mark": [
+       "file"
+      ],
+      "move": [
+       [
+        "file",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "count = 3",
+        "sand"
+       ]
+      ],
+      "links": {
+       "kate": "dashed",
+       "file": "solid",
+       "state": "dashed",
+       "docker": "dashed",
+       "git": "dashed"
+      }
+     },
+     {
+      "say": "Kate types yes, and Terraform starts three containers from one block.",
+      "mark": [
+       "docker"
+      ],
+      "move": [
+       [
+        "kate",
+        "req"
+       ],
+       [
+        "docker",
+        "write",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "docker",
+        "Berlin, Oslo, Rome",
+        "mint"
+       ]
+      ],
+      "set": {
+       "docker": {
+        "pods": [
+         "blue",
+         "green",
+         "purple"
+        ]
+       }
+      },
+      "links": {
+       "kate": "solid",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "solid",
+       "git": "dashed"
+      }
+     },
+     {
+      "say": "The state keeps three addresses, and none of them has a city.",
+      "mark": [
+       "state"
+      ],
+      "move": [
+       [
+        "state",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "state",
+        "0, 1, 2: no city",
+        "violet"
+       ]
+      ],
+      "set": {
+       "state": {
+        "rows": 3
+       }
+      },
+      "links": {
+       "kate": "dashed",
+       "file": "dashed",
+       "state": "solid",
+       "docker": "dashed",
+       "git": "dashed"
+      }
+     },
+     {
+      "say": "An order goes into the container of Oslo, the one in the middle.",
+      "mark": [
+       "docker"
+      ],
+      "notes": [
+       [
+        "docker",
+        "order 1042 is in Oslo",
+        "sand"
+       ]
+      ],
+      "links": {
+       "kate": "dashed",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "dashed",
+       "git": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "For Terraform, Oslo is only number one."
+    ],
+    "part": 4
+   },
+   {
+    "title": "Berlin goes out of the list",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "kate",
+     "file",
+     "state",
+     "docker",
+     "git"
+    ],
+    "set": {
+     "docker": {
+      "pods": [
+       "blue",
+       "green",
+       "purple"
+      ]
+     },
+     "state": {
+      "rows": 3
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Kate plans the list without Berlin, so Oslo gets number 0.",
+      "voice": "Kate plans the list without Berlin, so Oslo gets number zero.",
+      "mark": [
+       "file"
+      ],
+      "move": [
+       [
+        "kate",
+        "req"
+       ],
+       [
+        "file",
+        "mine",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "kate",
+        "only oslo and rome",
+        "sand"
+       ]
+      ],
+      "links": {
+       "kate": "solid",
+       "file": "solid",
+       "state": "dashed",
+       "docker": "dashed",
+       "git": "dashed"
+      }
+     },
+     {
+      "say": "But in the state, number 0 is the container of Berlin.",
+      "voice": "But in the state, number zero is the container of Berlin.",
+      "mark": [
+       "state"
+      ],
+      "move": [
+       [
+        "state",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "state",
+        "shop[0] is Berlin",
+        "danger"
+       ]
+      ],
+      "links": {
+       "kate": "dashed",
+       "file": "dashed",
+       "state": "solid",
+       "docker": "dashed",
+       "git": "dashed"
+      }
+     },
+     {
+      "say": "She types yes: numbers 0 and 1 are replaced, and number 2 goes.",
+      "voice": "She types yes: numbers zero and one are replaced, and number two goes.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "docker",
+        "kill"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "2 to add, 3 to destroy",
+        "danger"
+       ]
+      ],
+      "set": {
+       "docker": {
+        "pods": []
+       }
+      },
+      "links": {
+       "kate": "dashed",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "solid",
+       "git": "dashed"
+      }
+     },
+     {
+      "say": "Two new containers come, and the order of Oslo is lost.",
+      "mark": [
+       "docker"
+      ],
+      "move": [
+       [
+        "docker",
+        "write"
+       ],
+       [
+        "state",
+        "write",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "docker",
+        "no order 1042",
+        "danger"
+       ]
+      ],
+      "set": {
+       "docker": {
+        "pods": [
+         "green",
+         "purple"
+        ]
+       },
+       "state": {
+        "rows": 2
+       }
+      },
+      "links": {
+       "kate": "dashed",
+       "file": "dashed",
+       "state": "solid",
+       "docker": "solid",
+       "git": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "All copies after the gap get another number."
+    ],
+    "part": 5
+   },
+   {
+    "title": "Copies with a name",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "kate",
+     "file",
+     "state",
+     "docker",
+     "git"
+    ],
+    "set": {
+     "docker": {
+      "pods": [
+       "blue",
+       "green",
+       "purple"
+      ]
+     },
+     "state": {
+      "rows": 3
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Now the file has a map, and each city is a key.",
+      "mark": [
+       "file"
+      ],
+      "move": [
+       [
+        "file",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "kate",
+        "for_each",
+        "sand"
+       ]
+      ],
+      "links": {
+       "kate": "dashed",
+       "file": "solid",
+       "state": "dashed",
+       "docker": "dashed",
+       "git": "dashed"
+      }
+     },
+     {
+      "say": "The moved blocks give each address a name, and no container changes.",
+      "mark": [
+       "state"
+      ],
+      "move": [
+       [
+        "state",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "state",
+        "now shop[\"oslo\"]",
+        "violet"
+       ],
+       [
+        "post",
+        "0 to destroy",
+        "mint"
+       ]
+      ],
+      "links": {
+       "kate": "dashed",
+       "file": "dashed",
+       "state": "solid",
+       "docker": "dashed",
+       "git": "dashed"
+      }
+     },
+     {
+      "say": "Berlin goes out of the map, and only one address has no partner.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "file",
+        "mine"
+       ],
+       [
+        "docker",
+        "kill",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "1 to destroy",
+        "mint"
+       ]
+      ],
+      "set": {
+       "docker": {
+        "pods": [
+         "",
+         "green",
+         "purple"
+        ]
+       },
+       "state": {
+        "rows": 2
+       }
+      },
+      "links": {
+       "kate": "dashed",
+       "file": "solid",
+       "state": "dashed",
+       "docker": "solid",
+       "git": "dashed"
+      }
+     },
+     {
+      "say": "Oslo and Rome stay, and the order is still there.",
+      "mark": [
+       "docker"
+      ],
+      "notes": [
+       [
+        "docker",
+        "order 1042 is in Oslo",
+        "mint"
+       ]
+      ],
+      "links": {
+       "kate": "dashed",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "dashed",
+       "git": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A key does not change when another key goes."
+    ],
+    "part": 6
+   },
+   {
+    "title": "When you need it",
+    "show": [
+     "post",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "kate",
+     "file",
+     "state",
+     "docker",
+     "git"
+    ],
+    "set": {
+     "docker": {
+      "pods": [
+       "",
+       "green",
+       "purple"
+      ]
+     },
+     "state": {
+      "rows": 2
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "For copies that are all the same, a number is enough.",
+      "mark": [
+       "file"
+      ],
+      "notes": [
+       [
+        "kate",
+        "equal: count",
+        "sand"
+       ]
+      ],
+      "links": {
+       "kate": "dashed",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "dashed",
+       "git": "dashed"
+      }
+     },
+     {
+      "say": "For cities, customers or teams, each copy gets its name.",
+      "mark": [
+       "file"
+      ],
+      "notes": [
+       [
+        "state",
+        "names: for_each",
+        "violet"
+       ]
+      ],
+      "links": {
+       "kate": "dashed",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "dashed",
+       "git": "dashed"
+      }
+     },
+     {
+      "say": "The pipeline counts the servers that a plan destroys.",
+      "mark": [
+       "git"
+      ],
+      "move": [
+       [
+        "git",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "file",
+        "mine",
+        1200
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "1 to destroy",
+        "sand"
+       ]
+      ],
+      "set": {
+       "git": {
+        "open": 1
+       }
+      },
+      "links": {
+       "kate": "dashed",
+       "file": "solid",
+       "state": "dashed",
+       "docker": "dashed",
+       "git": "solid"
+      }
+     },
+     {
+      "say": "If the number is not zero, the pipeline stops and asks Kate.",
+      "mark": [
+       "kate"
+      ],
+      "move": [
+       [
+        "kate",
+        "msg",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "kate",
+        "a person says yes",
+        "mint"
+       ]
+      ],
+      "links": {
+       "kate": "solid",
+       "file": "dashed",
+       "state": "dashed",
+       "docker": "dashed",
+       "git": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Search your files for count = length(. Is it a list of names?"
+    ],
+    "part": 7
+   }
+  ]
+ }
+}

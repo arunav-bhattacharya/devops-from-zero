@@ -1,0 +1,322 @@
+## which source of a value wins (first_port, each source added to the ones before)
+default: 8101
++ TF_VAR_first_port=9001: 9001
++ terraform.tfvars 9002: 9002
++ team.auto.tfvars 9003: 9003
++ -var first_port=9004: 9004
+
+## expressions
+> var.cities[2]
+"rome"
+> var.cities[3]
+╷
+│ Error: Invalid index
+│ 
+│   on <console-input> line 1:
+│   (source code not available)
+│ 
+│ The given key does not identify an element in this collection value: the
+│ given index is greater than or equal to the length of the collection.
+╵
+
+> "tea-shop-${8101 + 1}"
+"tea-shop-8102"
+> "8101" + 1
+8102
+> "tea" + 1
+╷
+│ Error: Invalid operand
+│ 
+│   on <console-input> line 1:
+│   (source code not available)
+│ 
+│ Unsuitable value for left operand: a number is required.
+╵
+
+> length(var.cities) > 2 ? "many" : "few"
+"many"
+> [for c in var.cities : upper(c)]
+[
+  "BERLIN",
+  "OSLO",
+  "ROME",
+]
+> { for i, c in var.cities : c => 8101 + i }
+{
+  "berlin" = 8101
+  "oslo" = 8102
+  "rome" = 8103
+}
+> toset(["oslo", "berlin", "oslo"])
+toset([
+  "berlin",
+  "oslo",
+])
+> contains(var.cities, "oslo")
+true
+> type(var.cities)
+list(string)
+
+## types
+
+$ terraform plan -var='cities=berlin'
+Error: Variables not allowed
+
+$ terraform plan -var='cities=berlin' (all)
+
+Error: Variables not allowed
+
+  on <value for var.cities> line 1:
+  (source code not available)
+
+Variables may not be used here.
+
+$ terraform plan -var='cities=[8101]' (a number in a list of texts)
+          + "CITY=8101",
+
+$ terraform plan -input=false      (no default)
+
+Error: No value for required variable
+
+  on main.tf line 10:
+  10: variable "cities" {
+
+The root module input variable "cities" is not set, and has no default value.
+Use a -var or -var-file command line argument to provide a value for this
+variable.
+[exit 1]
+
+## count: other changes of the list
+
+$ terraform output -raw ports
+8101 to 8103
+
+$ terraform output -json
+{
+  "ports": {
+    "sensitive": false,
+    "type": "string",
+    "value": "8101 to 8103"
+  }
+}
+
+$ take out the last one (rome)
+  # docker_container.shop[2] will be destroyed
+  # (because index [2] is out of range for count)
+      - env                                         = [
+          - "CITY=rome",
+      - name                                        = "tea-shop-8103" -> null
+          - external = 8103 -> null
+Plan: 0 to add, 0 to change, 1 to destroy.
+Changes to Outputs:
+
+$ take out the middle one (oslo)
+  # docker_container.shop[1] must be replaced
+      ~ env                                         = [ # forces replacement
+          - "CITY=oslo",
+          + "CITY=rome",
+  # docker_container.shop[2] will be destroyed
+  # (because index [2] is out of range for count)
+      - env                                         = [
+          - "CITY=rome",
+      - name                                        = "tea-shop-8103" -> null
+          - external = 8103 -> null
+Plan: 1 to add, 0 to change, 2 to destroy.
+Changes to Outputs:
+
+$ add madrid at the end
+  # docker_container.shop[3] will be created
+      + env                                         = [
+          + "CITY=madrid",
+      + name                                        = "tea-shop-8104"
+          + external = 8104
+Plan: 1 to add, 0 to change, 0 to destroy.
+Changes to Outputs:
+
+$ add madrid at the start
+  # docker_container.shop[0] must be replaced
+      ~ env                                         = [ # forces replacement
+          - "CITY=berlin",
+          + "CITY=madrid",
+  # docker_container.shop[1] must be replaced
+      ~ env                                         = [ # forces replacement
+          - "CITY=oslo",
+          + "CITY=berlin",
+  # docker_container.shop[2] must be replaced
+      ~ env                                         = [ # forces replacement
+          - "CITY=rome",
+          + "CITY=oslo",
+  # docker_container.shop[3] will be created
+      + env                                         = [
+          + "CITY=rome",
+      + name                                        = "tea-shop-8104"
+          + external = 8104
+Plan: 4 to add, 0 to change, 3 to destroy.
+Changes to Outputs:
+
+$ the reason for [2]
+  # docker_container.shop[2] will be destroyed
+  # (because index [2] is out of range for count)
+
+## guard 1: a saved plan and jq
+
+$ jq: addresses that go
+docker_container.shop[0]
+docker_container.shop[1]
+docker_container.shop[2]
+
+$ jq: how many
+3
+
+## guard 2: prevent_destroy
+
+$ terraform plan -var='cities=["oslo","rome"]'
+
+Error: Instance cannot be destroyed
+
+  on main.tf line 34:
+  34: resource "docker_container" "shop" {
+
+Resource docker_container.shop[1] has lifecycle.prevent_destroy set, but the
+plan calls for this resource to be destroyed. To avoid this error and
+continue with the plan, either disable lifecycle.prevent_destroy or reduce
+the scope of the plan using the -target option.
+
+Error: Instance cannot be destroyed
+
+  on main.tf line 34:
+  34: resource "docker_container" "shop" {
+
+Resource docker_container.shop[2] has lifecycle.prevent_destroy set, but the
+plan calls for this resource to be destroyed. To avoid this error and
+continue with the plan, either disable lifecycle.prevent_destroy or reduce
+the scope of the plan using the -target option.
+
+Error: Instance cannot be destroyed
+
+  on main.tf line 34:
+  34: resource "docker_container" "shop" {
+
+Resource docker_container.shop[0] has lifecycle.prevent_destroy set, but the
+plan calls for this resource to be destroyed. To avoid this error and
+continue with the plan, either disable lifecycle.prevent_destroy or reduce
+the scope of the plan using the -target option.
+[exit 1]
+
+$ exit code
+1
+
+## for_each
+
+$ moved.tf removed after the apply
+No changes. Your infrastructure matches the configuration.
+
+$ one more city
+  # docker_container.shop["madrid"] will be created
+      + env                                         = [
+          + "CITY=madrid",
+      + name                                        = "tea-shop-8104"
+          + external = 8104
+Plan: 1 to add, 0 to change, 0 to destroy.
+Changes to Outputs:
+
+$ one more city, first in the map
+  # docker_container.shop["amsterdam"] will be created
+      + env                                         = [
+          + "CITY=amsterdam",
+      + name                                        = "tea-shop-8104"
+          + external = 8104
+Plan: 1 to add, 0 to change, 0 to destroy.
+Changes to Outputs:
+
+$ a new key for the same server (oslo -> oslo-north)
+  # docker_container.shop["oslo"] will be destroyed
+  # (because key ["oslo"] is not in for_each map)
+      - env                                         = [
+          - "CITY=oslo",
+      - name                                        = "tea-shop-8102" -> null
+          - external = 8102 -> null
+  # docker_container.shop["oslo-north"] will be created
+      + env                                         = [
+          + "CITY=oslo-north",
+      + name                                        = "tea-shop-8102"
+          + external = 8102
+Plan: 1 to add, 0 to change, 1 to destroy.
+Changes to Outputs:
+
+$ a new port for oslo
+  # docker_container.shop["oslo"] must be replaced
+      ~ name                                        = "tea-shop-8102" -> "tea-shop-8105" # forces replacement
+          ~ external = 8102 -> 8105 # forces replacement
+Plan: 1 to add, 0 to change, 1 to destroy.
+Changes to Outputs:
+
+$ a port of 80
+
+Error: Invalid value for variable
+
+  on main.tf line 10:
+  10: variable "cities" {
+    ├────────────────
+    │ var.cities is map of number with 1 element
+
+Each port must be over 1024.
+
+This was checked by the validation rule at main.tf:18,3-13.
+[exit 1]
+
+$ terraform validate      (for_each = ["berlin", "oslo"])
+
+Error: Invalid for_each argument
+
+  on main.tf line 30, in resource "docker_container" "shop":
+  30:   for_each = ["berlin", "oslo"]
+
+The given "for_each" argument value is unsuitable: the "for_each" argument
+must be a map, or set of strings, and you have provided a value of type
+tuple.
+[exit 1]
+
+$ terraform plan      (keys from a thing that does not exist yet)
+
+Error: Invalid for_each argument
+
+  on main.tf line 30, in resource "docker_container" "shop":
+  30:   for_each = toset([docker_image.nginx.image_id])
+    ├────────────────
+    │ docker_image.nginx.image_id is a string, known only after apply
+
+The "for_each" set includes values derived from resource attributes that
+cannot be determined until apply, and so Terraform cannot determine the full
+set of keys that will identify the instances of this resource.
+
+When working with unknown values in for_each, it's better to use a map value
+where the keys are defined statically in your configuration and where only
+the values contain apply-time results.
+
+Alternatively, you could use the -target planning option to first apply only
+the resources that the for_each value depends on, and then apply a second
+time to fully converge.
+[exit 1]
+
+## count as a switch
+
+$ terraform plan
+No changes. Your infrastructure matches the configuration.
+
+$ terraform plan -var='test_shop=true'
+  # docker_container.test[0] will be created
+      + env                                         = (known after apply)
+      + name                                        = "tea-shop-test"
+Plan: 1 to add, 0 to change, 0 to destroy.
+
+## the city in the name of the container, with count: apply without Berlin, 8 runs
+run 1: 0 errors, Apply complete! Resources: 2 added, 0 changed, 3 destroyed.
+run 2: 0 errors, Apply complete! Resources: 2 added, 0 changed, 3 destroyed.
+run 3: 0 errors, Apply complete! Resources: 2 added, 0 changed, 3 destroyed.
+run 4: 0 errors, Apply complete! Resources: 2 added, 0 changed, 3 destroyed.
+run 5: 1 errors, 
+Error: Unable to create container: Error response from daemon: Conflict. The container name "/tea-shop-rome" is already in use by container "f2fdb24c3
+run 6: 0 errors, Apply complete! Resources: 2 added, 0 changed, 3 destroyed.
+run 7: 0 errors, Apply complete! Resources: 2 added, 0 changed, 3 destroyed.
+run 8: 0 errors, Apply complete! Resources: 2 added, 0 changed, 3 destroyed.

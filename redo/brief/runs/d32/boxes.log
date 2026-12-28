@@ -1,0 +1,285 @@
+
+## box 1: Look for lists that count
+$ grep -rnE --include='*.tf' 'count += length' labs
+labs/terraform-practice/loops/main.tf:19:  count    = length(var.names)
+labs/teashop/cities/main.tf:35:  count = length(var.cities)
+
+## box 2: Make your folder for the three cities
+$ cp -r labs/teashop/cities ~/cities
+
+$ cd ~/cities
+
+$ terraform init
+- Installing kreuzwerker/docker v4.7.0...
+Terraform has been successfully initialized!
+$ terraform validate
+Success! The configuration is valid.
+$ ls named
+main.tf
+moved.tf
+
+## box 3: Give wrong values
+$ terraform plan -var='first_port=tea'
+  # docker_image.nginx will be created
+Plan: 1 to add, 0 to change, 0 to destroy.
+│ number is required.
+[exit 1]
+$ terraform plan -var='first_port=80'
+│ The port must be over 1024.
+  # docker_image.nginx will be created
+Plan: 1 to add, 0 to change, 0 to destroy.
+[exit 1]
+$ terraform plan -var='cities=["madrid"]'
+  # docker_container.shop[0] will be created
+          + "CITY=madrid",
+  # docker_image.nginx will be created
+Plan: 2 to add, 0 to change, 0 to destroy.
+
+## box 4: Try six expressions
+> length(var.cities)
+3
+> var.cities[1]
+"oslo"
+> var.first_port + 1
+8102
+> local.last_port
+8103
+> upper("oslo")
+"OSLO"
+> length(var.cities) > 2 ? "many" : "few"
+"many"
+
+## box 5: Build three shops and write an order
+$ terraform apply
+  # docker_container.shop[0] will be created
+          + "CITY=berlin",
+  # docker_container.shop[1] will be created
+          + "CITY=oslo",
+  # docker_container.shop[2] will be created
+          + "CITY=rome",
+  # docker_image.nginx will be created
+Plan: 4 to add, 0 to change, 0 to destroy.
+Apply complete! Resources: 4 added, 0 changed, 0 destroyed.
+ports = "8101 to 8103"
+$ terraform output
+ports = "8101 to 8103"
+$ terraform state list
+docker_container.shop[0]
+docker_container.shop[1]
+docker_container.shop[2]
+docker_image.nginx
+$ docker exec tea-shop-8102 \
+  sh -c 'echo order 1042 > /orders.txt'
+
+$ docker exec tea-shop-8102 cat /orders.txt
+order 1042
+$ docker ps
+db10b55d0416  tea-shop-8103
+6aea4dd62790  tea-shop-8101
+eede1136de8d  tea-shop-8102
+
+## box 6: Take Berlin out, and lose the order
+$ terraform plan -var='cities=["oslo","rome"]'
+  # docker_container.shop[0] must be replaced
+          - "CITY=berlin",
+          + "CITY=oslo",
+  # docker_container.shop[1] must be replaced
+          - "CITY=oslo",
+          + "CITY=rome",
+  # docker_container.shop[2] will be destroyed
+  # (because index [2] is out of range for count)
+          - "CITY=rome",
+Plan: 2 to add, 0 to change, 3 to destroy.
+$ terraform apply -var='cities=["oslo","rome"]'
+  # docker_container.shop[0] must be replaced
+          - "CITY=berlin",
+          + "CITY=oslo",
+  # docker_container.shop[1] must be replaced
+          - "CITY=oslo",
+          + "CITY=rome",
+  # docker_container.shop[2] will be destroyed
+  # (because index [2] is out of range for count)
+          - "CITY=rome",
+Plan: 2 to add, 0 to change, 3 to destroy.
+Apply complete! Resources: 2 added, 0 changed, 3 destroyed.
+ports = "8101 to 8102"
+$ docker exec tea-shop-8102 printenv CITY
+rome
+$ docker exec tea-shop-8102 cat /orders.txt
+cat: /orders.txt: No such file or directory
+[exit 1]
+$ terraform apply
+  # docker_container.shop[0] must be replaced
+          - "CITY=oslo",
+          + "CITY=berlin",
+  # docker_container.shop[1] must be replaced
+          - "CITY=rome",
+          + "CITY=oslo",
+  # docker_container.shop[2] will be created
+          + "CITY=rome",
+Plan: 3 to add, 0 to change, 2 to destroy.
+Apply complete! Resources: 3 added, 0 changed, 2 destroyed.
+ports = "8101 to 8103"
+
+## box 7: Change to names, and take Berlin out again
+$ docker exec tea-shop-8102 \
+  sh -c 'echo order 1042 > /orders.txt'
+
+$ cp named/main.tf .
+
+$ terraform plan
+  # docker_container.shop[0] will be destroyed
+  # (because resource does not use count)
+          - "CITY=berlin",
+  # docker_container.shop[1] will be destroyed
+  # (because resource does not use count)
+          - "CITY=oslo",
+  # docker_container.shop[2] will be destroyed
+  # (because resource does not use count)
+          - "CITY=rome",
+  # docker_container.shop["berlin"] will be created
+          + "CITY=berlin",
+  # docker_container.shop["oslo"] will be created
+          + "CITY=oslo",
+  # docker_container.shop["rome"] will be created
+          + "CITY=rome",
+Plan: 3 to add, 0 to change, 3 to destroy.
+$ cp named/moved.tf .
+
+$ terraform plan
+  # docker_container.shop[0] has moved to docker_container.shop["berlin"]
+  # docker_container.shop[1] has moved to docker_container.shop["oslo"]
+  # docker_container.shop[2] has moved to docker_container.shop["rome"]
+Plan: 0 to add, 0 to change, 0 to destroy.
+$ terraform apply
+  # docker_container.shop[0] has moved to docker_container.shop["berlin"]
+  # docker_container.shop[1] has moved to docker_container.shop["oslo"]
+  # docker_container.shop[2] has moved to docker_container.shop["rome"]
+Plan: 0 to add, 0 to change, 0 to destroy.
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+ports = tomap({
+   (edit: berlin = 8101 -> )
+$ terraform apply
+  # docker_container.shop["berlin"] will be destroyed
+  # (because key ["berlin"] is not in for_each map)
+          - "CITY=berlin",
+Plan: 0 to add, 0 to change, 1 to destroy.
+Apply complete! Resources: 0 added, 0 changed, 1 destroyed.
+ports = tomap({
+$ docker exec tea-shop-8102 cat /orders.txt
+order 1042
+
+## the text of part 2
+$ terraform state show 'docker_container.shop["oslo"]' | head -3
+# docker_container.shop["oslo"]:
+resource "docker_container" "shop" {
+    attach                                      = false
+
+## the script of part 8, with Oslo out
+   (edit: oslo   = 8102 -> )
+$ bash check-plan.sh | tail -2
+to destroy: 1
+A person must say yes.
+$ bash check-plan.sh > /dev/null; echo exit code $?
+exit code 1
+$ bash check-plan.sh | tail -12
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+to destroy: 0
+
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+ports = tomap({
+  "oslo" = 8102
+  "rome" = 8103
+})
+
+## box 8: Let a program read the plan
+$ terraform plan -var='cities={rome=8103}' -out=tfplan
+  # docker_container.shop["oslo"] will be destroyed
+  # (because key ["oslo"] is not in for_each map)
+          - "CITY=oslo",
+Plan: 0 to add, 0 to change, 1 to destroy.
+$ terraform show -json tfplan | jq '[.resource_changes[]
+  | select(.change.actions | index("delete"))] | length'
+1
+$ terraform destroy
+  # docker_container.shop["oslo"] will be destroyed
+          - "CITY=oslo",
+  # docker_container.shop["rome"] will be destroyed
+          - "CITY=rome",
+  # docker_image.nginx will be destroyed
+Plan: 0 to add, 0 to change, 3 to destroy.
+Destroy complete! Resources: 3 destroyed.
+
+## the lab
+$ cp -r labs/teashop/cities ~/cities-four
+
+$ cd ~/cities-four
+
+$ rm -r named
+
+$ terraform init
+- Installing kreuzwerker/docker v4.7.0...
+Terraform has been successfully initialized!
+   (edit: "rome"] -> "rome", "madrid"])
+$ terraform apply
+  # docker_container.shop[0] will be created
+          + "CITY=berlin",
+  # docker_container.shop[1] will be created
+          + "CITY=oslo",
+  # docker_container.shop[2] will be created
+          + "CITY=rome",
+  # docker_container.shop[3] will be created
+          + "CITY=madrid",
+  # docker_image.nginx will be created
+Plan: 5 to add, 0 to change, 0 to destroy.
+Apply complete! Resources: 5 added, 0 changed, 0 destroyed.
+ports = "8101 to 8104"
+$ docker ps
+d445ae02325c  tea-shop-8102
+66c162992f8f  tea-shop-8101
+52a2e8854bff  tea-shop-8104
+9d15615ed654  tea-shop-8103
+   (edit: rome   = 8103 -> rome   = 8103
+    madrid = 8104)
+$ terraform plan
+  # docker_container.shop[0] has moved to docker_container.shop["berlin"]
+  # docker_container.shop[3] has moved to docker_container.shop["madrid"]
+  # docker_container.shop[1] has moved to docker_container.shop["oslo"]
+  # docker_container.shop[2] has moved to docker_container.shop["rome"]
+Plan: 0 to add, 0 to change, 0 to destroy.
+$ terraform apply
+  # docker_container.shop[0] has moved to docker_container.shop["berlin"]
+  # docker_container.shop[3] has moved to docker_container.shop["madrid"]
+  # docker_container.shop[1] has moved to docker_container.shop["oslo"]
+  # docker_container.shop[2] has moved to docker_container.shop["rome"]
+Plan: 0 to add, 0 to change, 0 to destroy.
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+ports = tomap({
+   (edit: oslo   = 8102 -> )
+$ terraform apply
+  # docker_container.shop["oslo"] will be destroyed
+  # (because key ["oslo"] is not in for_each map)
+          - "CITY=oslo",
+Plan: 0 to add, 0 to change, 1 to destroy.
+Apply complete! Resources: 0 added, 0 changed, 1 destroyed.
+ports = tomap({
+$ docker ps
+66c162992f8f  tea-shop-8101
+52a2e8854bff  tea-shop-8104
+9d15615ed654  tea-shop-8103
+$ terraform destroy
+  # docker_container.shop["berlin"] will be destroyed
+          - "CITY=berlin",
+  # docker_container.shop["madrid"] will be destroyed
+          - "CITY=madrid",
+  # docker_container.shop["rome"] will be destroyed
+          - "CITY=rome",
+  # docker_image.nginx will be destroyed
+Plan: 0 to add, 0 to change, 4 to destroy.
+Destroy complete! Resources: 4 destroyed.
+$ docker ps -a
+
