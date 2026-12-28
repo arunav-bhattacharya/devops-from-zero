@@ -272,13 +272,14 @@
   },
   {
    "title": "What is a matrix?",
-   "picture": "At the left the laptop of Zoe with the sign of Python and 3.14, at the right the server of the shop (a rack) with 3.13. At “says nothing” a green tick on the laptop and a question mark on the server. Then the editor: `strategy:`, `matrix:`, `python: [\"3.13\", \"3.14\"]`, and in the step “Get Python” the line `python-version: ${{ matrix.python }}`. At “one text” the card test stands alone; at “list” it opens into two cards, one for each version. At “names” the two names as GitHub writes them: “test (3.13)” and “test (3.14)”, on the lines of the pull request.",
+   "picture": "At the left the laptop of Zoe with the sign of Python and 3.14, at the right the server of the shop (a rack) with 3.13. At “says nothing” a green tick on the laptop and a question mark on the server. Then the editor: `strategy:`, `matrix:`, `python: [\"3.13\", \"3.14\"]`, and in the step “Get Python” the line `python-version: ${{ matrix.python }}`. At “one text” the card test stands alone; at “list” it opens into two cards, one for each version. At “brackets” the sign `${{ matrix.python }}` large, and at “puts” 3.13 and 3.14 stand in its place, one for each job. At “names” the two names as GitHub writes them: “test (3.13)” and “test (3.14)”, on the lines of the pull request.",
    "lines": [
     "Zoe has Python three point fourteen on her laptop. The server has three point thirteen.",
     "So a green test on her laptop says nothing about the server.",
     "Must she write the job test two times? No, she uses a matrix.",
     "A matrix makes more than one job from one text.",
     "She gives it a list with two versions, and GitHub starts one job for each of them.",
+    "A sign in brackets keeps the place in the file. GitHub puts the version there before it starts.",
     "The two jobs start together, so the second version costs almost no time.",
     "Each one has a name of its own, with the version in it."
    ],
@@ -286,12 +287,13 @@
     "2": 0.4,
     "4": 0.6,
     "5": 0.6,
-    "7": 0.6
+    "6": 0.6,
+    "8": 0.6
    }
   },
   {
    "title": "Green on one, red on the other",
-   "picture": "The editor with the new file order.py: `return f\"order-{uuid.uuid7()}\"`, the part uuid7 marked. Under it the laptop with 3.14 and “3 passed”. Then the two cards of the matrix: “test (3.14)” gets a tick, “test (3.13)” gets a cross, with the real line “AttributeError: module 'uuid' has no attribute 'uuid7'”. At “fail-fast” the line `fail-fast: false` comes into the file. At “stops” for a moment the line is not there: the other card gets a grey line before its end. Then it comes back, and both cards have their result. At the end the branch with order.py goes away, and the pull request 21 stands there again.",
+   "picture": "The editor with the new file order.py: `return f\"order-{uuid.uuid7()}\"`, the part uuid7 marked. Under it the laptop with 3.14 and “4 passed”. Then the two cards of the matrix: “test (3.14)” gets a tick, “test (3.13)” gets a cross, with the real line “AttributeError: module 'uuid' has no attribute 'uuid7'”. At “fail-fast” the line `fail-fast: false` comes into the file. At “stops” for a moment the line is not there: the other card gets a grey line before its end. Then it comes back, and both cards have their result. At the end the branch with order.py goes away, and the pull request 21 stands there again.",
    "lines": [
     "Does this find a real fault? On a second branch, Zoe writes a number for each order.",
     "She uses uuid seven, a new function of Python. On her laptop, all tests are green.",
@@ -352,7 +354,7 @@
     "An artifact is a file that a job gives to GitHub before the machine goes.",
     "Zoe adds a last step for it. The name of the file has the Python version in it.",
     "But after a red test, the next steps do not start. And then she needs the report most.",
-    "So this step gets a condition: if not cancelled. Now it also runs after a red test.",
+    "So the step gets a condition, a question: did a person stop the run? If not, the report is saved.",
     "With gh run download, the two reports come to her laptop.",
     "A cache helps the next run. An artifact is a result, for a person or for another job."
    ],
@@ -437,7 +439,7 @@
   },
   {
    "title": "Red means stop",
-   "picture": "The terminal, branch free-delivery. typed: gh pr merge --squash. The answer: “X Pull request bookshop#21 is not mergeable:” and “the base branch policy prohibits the merge.” (one line, broken in two; the name of the owner is left out). The door to main is closed, with a green tick: this is right. Then `git revert --no-edit HEAD`, `git push`, and `gh pr checks --watch` with four ticks: lint, test (3.13), test (3.14), build. The door opens. `gh pr merge --squash` again (not typed), with the line “✓ Squashed and merged pull request bookshop#21 ...”, and the change goes as one point onto main. At the last sentence the list of commits on main with a green tick.",
+   "picture": "The terminal, branch free-delivery. typed: gh pr merge --squash. The answer: “X Pull request bookshop/shop#21 is not mergeable:” and “the base branch policy prohibits the merge.” (one line, broken in two). The door to main is closed, with a green tick: this is right. Then `git revert --no-edit HEAD`, `git push`, and `gh pr checks --watch` with four ticks: lint, test (3.13), test (3.14), build. The door opens. `gh pr merge --squash` again (not typed), with the line “✓ Squashed and merged pull request bookshop/shop#21 ...”, and the change goes as one point onto main. At the last sentence the list of commits on main with a green tick.",
    "lines": [
     "The wrong discount is still there. Zoe tries the merge: gh pr merge, with squash.",
     "GitHub refuses: the base branch policy prohibits the merge. The base branch is main.",
@@ -472,13 +474,13 @@
   },
   {
    "title": "Dos and don’ts",
-   "picture": "Two columns: three things to do (green ticks), three things not to do (red crosses), each with its reason. Beside the second one, small: `cancel-in-progress`, and an old run gets a grey line when a new push comes. Beside the third one: `timeout-minutes: 10`. Beside the path filter: a check with a clock that never ends. Beside the last one: a cross that comes and goes with no change in the code.",
+   "picture": "Two columns: three things to do (green ticks), three things not to do (red crosses), each with its reason. Beside the second one, small: `cancel-in-progress`, and an old run gets a grey line when a new push comes. Beside the third one: `timeout-minutes: 10`. Beside the check that starts only for some files (`paths:`): a check with a clock that never ends. Beside the last one: a cross that comes and goes with no change in the code.",
    "lines": [
     "Some rules keep a pipeline useful.",
     "Put the quick check first, because people read an answer that comes in time.",
     "Stop the old run when a new push comes, because nobody needs its result.",
     "Set a time limit for each job, because a job that hangs also blocks the merge.",
-    "Do not put a path filter on a required check. If it never starts, the merge waits.",
+    "Do not start a required check only for some files. If it does not start, the merge waits.",
     "Do not put a password into a cache, because each pull request can read it.",
     "Do not require a test that is red by chance. It teaches people to ignore red."
    ],

@@ -1,0 +1,53 @@
+== 1. the old image, no restart rule, ./load.sh 300
+126 got no answer,174 passes arrived, status exited, exit 137, OOMKilled true, restarts 0
+   last lines: GET /pass 200|GET /pass 200|
+198 got no answer,102 passes arrived, status exited, exit 137, OOMKilled true, restarts 0
+   last lines: GET /pass 200|GET /pass 200|
+45 got no answer,255 passes arrived, status exited, exit 137, OOMKilled true, restarts 0
+   last lines: GET /pass 200|GET /pass 200|
+26 got no answer,274 passes arrived, status exited, exit 137, OOMKilled true, restarts 0
+   last lines: GET /pass 200|GET /pass 200|
+162 got no answer,138 passes arrived, status exited, exit 137, OOMKilled true, restarts 0
+   last lines: GET /pass 200|GET /pass 200|
+== 2. with --restart always, three times ./load.sh 300 after each other
+2.0: 200 got no answer,100 passes arrived,
+2.0: 194 got no answer,106 passes arrived,
+2.0: 106 got no answer,194 passes arrived,
+2.0: status running, exit 0, OOMKilled false, restarts 3
+2.0: 4 start lines in the log
+2.1: 300 passes arrived,
+2.1: 300 passes arrived,
+2.1: 300 passes arrived,
+2.1: status running, exit 0, OOMKilled false, restarts 0
+2.1: 1 start lines in the log
+== 3. 2.1, ten new containers, ./load.sh 300
+300 passes arrived, status running, exit 0, OOMKilled false, restarts 0, peak 419 MB
+300 passes arrived, status running, exit 0, OOMKilled false, restarts 0, peak 447 MB
+300 passes arrived, status running, exit 0, OOMKilled false, restarts 0, peak 436 MB
+300 passes arrived, status running, exit 0, OOMKilled false, restarts 0, peak 432 MB
+300 passes arrived, status running, exit 0, OOMKilled false, restarts 0, peak 398 MB
+300 passes arrived, status running, exit 0, OOMKilled false, restarts 0, peak 440 MB
+300 passes arrived, status running, exit 0, OOMKilled false, restarts 0, peak 425 MB
+300 passes arrived, status running, exit 0, OOMKilled false, restarts 0, peak 429 MB
+300 passes arrived, status running, exit 0, OOMKilled false, restarts 0, peak 408 MB
+300 passes arrived, status running, exit 0, OOMKilled false, restarts 0, peak 446 MB
+== 5. the largest heap of an image with its own start line
+2.0, java -version in the image:    size_t MaxHeapSize                              = 134217728                                 {product} {ergonomic}
+2.0, its own start line:            size_t MaxHeapSize                              = 1073741824                                {product} {command line}
+2.1, java -version in the image:    size_t MaxHeapSize                              = 134217728                                 {product} {ergonomic}
+2.1, its own start line:            size_t MaxHeapSize                              = 402653184                                 {product} {ergonomic}
+== 6. a heap of 30 MB, ./load.sh 60
+4 passes arrived
+56 got the error 500
+status running, exit 0, OOMKilled false, restarts 0
+== 7. the memory in use at most with no option (25 percent)
+300 passes arrived
+peak 195 MB
+== 8. signal 15 and signal 9 on a container that runs, no memory problem
+2.0: docker stop, real 3.15, status exited, exit 143, OOMKilled false, restarts 0; Exited (143) 2 seconds ago; last line: Cloudbird listens on port 8080
+2.0: docker kill, real 1.10, status exited, exit 137, OOMKilled false, restarts 0; Exited (137) 1 second ago; last line: Cloudbird listens on port 8080
+2.1: docker stop, real 0.78, status exited, exit 143, OOMKilled false, restarts 0; Exited (143) Less than a second ago; last line: Cloudbird listens on port 8080
+2.1: docker kill, real 0.42, status exited, exit 137, OOMKilled false, restarts 0; Exited (137) Less than a second ago; last line: Cloudbird listens on port 8080
+== 4. sizes
+2.1 476MB
+2.0 1.07GB

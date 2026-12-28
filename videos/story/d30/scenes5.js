@@ -6,7 +6,7 @@
   var sheet = function (x, y, w, h, inner, o, bad) { return part('<rect class="hl' + (bad ? ' hbad' : '') + '" x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (w + 14) + '" height="' + (h + 14) + '" rx="20"/><rect class="sheet" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="14"/>' + (inner || ''), KP(o)); };
   var tile = function (name, x, y, z, s, o) { return part('<rect class="hl" x="' + (x - z / 2 - 12) + '" y="' + (y - z / 2 - 9) + '" width="' + (z + 24) + '" height="' + (z + 48) + '" rx="18"/>' + k.known(name, x, y, z) + text(x, y + z / 2 + 28, s, { a: 'middle', s: 'font-size:22px;font-weight:650' }), KP(o)); };
 
-  S[16] = function () {
+  S[17] = function () {
     var s = '', X = [96, 704], W = 480, Y = 104, H = 332;
     var room = function (i, head, c, o) { return part('<rect class="hl" x="' + (X[i] - 9) + '" y="' + (Y - 9) + '" width="' + (W + 18) + '" height="' + (H + 18) + '" rx="22"/><g class="own"><rect x="' + X[i] + '" y="' + Y + '" width="' + W + '" height="' + H + '" rx="14" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="6"/><rect x="' + (X[i] + 20) + '" y="' + (Y + 20) + '" width="' + (k.tw2(head, 24, 700) + 36) + '" height="44" rx="10" fill="' + c[1] + '"/><text x="' + (X[i] + 38) + '" y="' + (Y + 51) + '" style="font-size:24px;font-weight:700;fill:#fff">' + head + '</text></g>', KP(o)); };
     var P = ['#F1F4F9', '#7E8AA2'], Q = ['#EEF5FC', '#2C86B8'];
@@ -25,7 +25,7 @@
     return { s: s, dy: 0, go: each(7, function (n, mv) { var u = L(5, '@takes', 0) + 200; if (mv && n === 5) k.fly('j16b', mv, [[0, [-354, 0], 0], [u, [-354, 0], 0], [u + 60, [-354, 0], 1, E], [u + 1100, [0, 0], 1]]); else k.fly('j16b', false, [[0, [0, 0], 1]]); }) };
   };
 
-  S[17] = function () {
+  S[18] = function () {
     k.dir = 'cloudbird';
     var s = '', X = 96, W = 712, H = 31, y = function (i) { return 160 + H * (i + .5); }, RX = 832, RW = 352, q = function (a) { return D.s('"' + a + '"'); };
     var F = [[1, D.k('FROM') + ' eclipse-temurin:21-jdk ' + D.k('AS') + ' build', 1, '@begins', ['1@stage']], [3, D.k('COPY') + ' gradlew .', 2, '@copies', ['2@copies']], [4, D.k('COPY') + ' gradle/ gradle/', 2, '@copies', ['2@copies']], [5, D.k('RUN') + ' ./gradlew --version', 2, '@gradle', ['2@layer']], [6, D.k('COPY') + ' . .', 2, '@code', []], [7, D.k('RUN') + ' --mount=type=cache,target=/root/.gradle/caches \\', 3, '@mount', ['3@mount']], [8, '    ./gradlew --no-daemon installDist', 3, '@build', []], [10, D.k('FROM') + ' eclipse-temurin:21-jre', 4, '@second', ['4@stage']], [12, D.k('COPY') + ' --from=build .../lib/ lib/', 4, '@jar', ['4@jar']], [14, D.k('CMD') + ' [' + q('java') + ', ' + q('-XX:MaxRAMPercentage=75') + ', ...]', 5, '@last', ['5@option', '5@seventy']]];
@@ -36,7 +36,7 @@
     return k.typed({ s: s, dy: 0 }, 7);
   };
 
-  S[18] = function () {
+  S[19] = function () {
     var s = '', X = [96, 468, 840], W = 344, N = ['Build', 'Pack', 'Run'], c = ['#3E8587', '#7A5FB4', '#2C86B8'], R = k.box30(874, 604, 276, 260);
     N.forEach(function (q, i) { s += part('<rect class="hl" x="' + (X[i] - 7) + '" y="97" width="' + (W + 14) + '" height="536" rx="24"/><rect class="sheet" x="' + X[i] + '" y="104" width="' + W + '" height="522" rx="17"/><g class="own"><path d="M' + X[i] + ',160 V121 a17,17 0 0 1 17,-17 H' + (X[i] + W - 17) + ' a17,17 0 0 1 17,17 V160 Z" fill="' + k.twoTone(c[i]) + '"/><text x="' + (X[i] + W / 2) + '" y="142" text-anchor="middle" style="font-size:28px;font-weight:700;fill:#fff">' + q + '</text></g>', KP({ on: 1, now: [], wait: i ? '@left+' + i * 400 : '@way' })); });
     s += t.txt(640, 380, 'The jar file', { on: 1, off: 3, wait: '@left+400' }, { a: 'middle', s: BIG }) + t.txt(640, 416, 'becomes an image', { on: 1, off: 3, wait: '@left+400' }, { a: 'middle', s: 'font-size:24px' }) + t.txt(1012, 380, 'The image', { on: 1, off: '4@container', wait: '@left+800' }, { a: 'middle', s: BIG }) + t.txt(1012, 416, 'becomes a container', { on: 1, off: '4@container', wait: '@left+800' }, { a: 'middle', s: 'font-size:24px' }) + t.txt(268, 380, 'The code becomes a jar file', { on: 1, off: 2, wait: '@way' }, { a: 'middle', s: BIG });
@@ -51,7 +51,7 @@
     return { s: s, dy: 0, go: each(6, function (n, mv) { k.along('m18a', 'M400,566 C458,566 450,204 530,204', mv && n === 3, 100, 1000); k.along('m18b', 'M700,506 H870', mv && n === 4, L(4, '@server', 0), 900); }) };
   };
 
-  S[19] = function () {
+  S[20] = function () {
     k.dir = 'cloudbird';
     var s = '', X = 96, W = 620, y = function (i) { return 168 + i * 35; }, RX = 740, RW = 444, R = k.box30(762, 618, 396, 176);
     s += t.term(X, 104, W, 350, 'Terminal of Daniel', { on: 0, now: [] });
@@ -72,12 +72,12 @@
       var u = L(4, '@cleans', 0); if (mv && n === 4) k.fly('b19', mv, [[0, [20, 0], 0], [u, [20, 0], 1, 'ease-in-out'], [u + 1000, [370, 0], 1], [u + 1200, [380, 0], 0]]); else k.see('b19', 0); }) };
   };
 
-  S[20] = function () {
+  S[21] = function () {
     k.dir = 'cloudbird';
     var s = '', R = k.box30(114, 624, 300, 300), X = 450, W = 734, y = [170, 210, 250];
     s += R.wall({ on: 0, now: [] }) + R.rest({ on: 1, now: [], wait: 0 }, { word: 'the rest' }) + R.heap('', 100, 130, { on: 2, now: ['2@thirty', '6@heap'], wait: '@thirty' }, {}) + t.tag('heap: only 30 MB', 264, R.y(158), { on: 2, now: ['2@thirty'], wait: '@thirty' });
     s += part([0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return k.pass30(112 + i * 38.5, 112, 33, { h: 58 }); }).join(''), KP({ on: 2, now: ['2@passes'], wait: '@asks' })) + part('<g class="own"><path d="M264,178 v28 m-13,-13 l13,13 l13,-13" fill="none" stroke="' + BLUE + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>', KP({ on: 2, off: 3, now: [], wait: '@passes' })) + part(text(290, 210, 'no place', { s: 'font-weight:650;fill:#8E3A26' }) + k.xmark(264, 203), KP({ on: 3, now: [], wait: '@out' }));
-    s += t.term(X, 104, W, 190, 'Terminal of Daniel', { on: 2, now: [], wait: 0 }) + t.cmd(X + 12, y[0], W - 24, '$ docker logs cloudbird | grep 500', { on: 3, now: ['3@log'], wait: 0 }) + [1, 2].map(function (i) { return t.cmd(X + 12, y[i], W - 24, 'GET /pass 500 java.lang.OutOfMemoryError: Java heap space', { on: 3, now: ['3@error'], wait: '@speaks' }, 1); }).join('');
+    s += t.term(X, 104, W, 190, 'Terminal of Daniel', { on: 2, now: [], wait: 0 }) + t.cmd(X + 12, y[0], W - 24, '$ ./load.sh 60', { on: 2, off: 3, now: ['2@asks'], wait: '@asks' }) + t.cmd(X + 12, y[1], W - 24, '2 passes arrived', { on: 2, off: 3, now: [], wait: '@again' }) + t.cmd(X + 12, y[2], W - 24, '58 got the error 500', { on: 2, off: 3, now: ['2@again'], wait: '@again' }, 1) + t.cmd(X + 12, y[0], W - 24, '$ docker logs cloudbird | grep 500', { on: 3, now: ['3@log'], wait: 0 }) + [1, 2].map(function (i) { return t.cmd(X + 12, y[i], W - 24, 'GET /pass 500 java.lang.OutOfMemoryError: Java heap space', { on: 3, now: ['3@error'], wait: '@speaks' }, 1); }).join('');
     s += part('<rect class="sheet" x="' + X + '" y="104" width="' + W + '" height="190" rx="14"/>' + k.known('memory', X + 100, 199, 110) + text(X + 184, 190, 'One case is still open', { s: BIG }) + text(X + 184, 230, 'The heap is really too small', { c: 'k' }), KP({ on: 1, off: 2, now: ['1@heap'], wait: 0 }));
     var col = function (x, head, c, o) { return sheet(x, 318, 355, 306, '<g class="own"><path d="M' + x + ',374 V332 a14,14 0 0 1 14,-14 H' + (x + 341) + ' a14,14 0 0 1 14,14 V374 Z" fill="' + c + '"/><text x="' + (x + 22) + '" y="355" style="font-size:24px;font-weight:700;fill:#fff">' + head + '</text></g>', o); };
     s += col(X, 'From inside', '#3F74C4', { on: 4, now: ['4@inside'], wait: '@inside' }) + col(X + 379, 'From outside', '#46536C', { on: 5, now: ['5@outside'], wait: '@outside' });

@@ -84,6 +84,8 @@ S2 = """Put the versions that you support into a matrix. The Bookshop has 3.13 o
 """ + TEST + """
 ```
 
+The sign `${{ matrix.python }}` keeps a place. Before a job starts, GitHub puts a value there: `3.13` in the first job, `3.14` in the second one. So one text is right for the two jobs. Everything between `${{` and `}}` works in this way.
+
 GitHub writes the value of the matrix into the name of the job: `test (3.13)` and `test (3.14)`. You need these exact names for the rule on `main`.
 
 This function gives each order a number. It is green on a laptop with 3.14:
@@ -156,7 +158,7 @@ S4 = """Save each file that you want to read after the job. The machine goes awa
 
 The option `--junitxml` writes the results into a file of the form JUnit XML. Many tools can read this form.
 
-The line with `if` is the important one. Without it, GitHub does not start a step after a red step, so the report is missing exactly when a test fails. The lesson [When does a step run?](#d26) explains such conditions.
+The line with `if` is the important one. It is a question before the step. `cancelled()` asks if a person or GitHub stopped the run, and the sign `!` means not. So the step runs if nobody stopped the run, also after a red test. Without it, GitHub does not start a step after a red step, so the report is missing exactly when a test fails. The lesson [When does a step run?](#d26) explains such conditions.
 
 Each artifact of a run needs its own name. Two jobs of the matrix with the name `report` fight for one place, and the second job is red. So the version of Python is a part of the name.
 
@@ -192,7 +194,7 @@ You can also give the same rule to GitHub as a file. The four names stand in it:
 ```
 
 ```text
-$ gh api repos/OWNER/bookshop/rulesets --method POST --input main-rule.json
+$ gh api repos/bookshop/shop/rulesets --method POST --input ../main-rule.json
 ```
 
 These cases stop a merge that you want, or permit one that you do not want:
@@ -200,7 +202,7 @@ These cases stop a merge that you want, or permit one that you do not want:
 | The case | What GitHub does |
 |---|---|
 | A job is skipped, because a job before it is red | Counts it as passed |
-| A path filter stops the full workflow | The check stays pending, and the merge is closed |
+| The workflow starts only for some files (`paths:`), and none of them changed | The check stays pending, and the merge is closed |
 | The rule has a name that no job has, for example after a new version in the matrix | The check never comes, and the merge is closed |
 | The check was not green in the last 7 days | The check cannot be a required one |
 
@@ -208,7 +210,7 @@ With the rule, `gh pr merge` refuses a red pull request:
 
 ```text
 $ gh pr merge --squash
-X Pull request bookshop#21 is not mergeable: ...
+X Pull request bookshop/shop#21 is not mergeable: ...
 ```
 
 The reason is `the base branch policy prohibits the merge`. The answer goes on with two hints, `--auto` and `--admin`. With `--auto`, you can give the merge to GitHub, and do other work:
@@ -249,7 +251,7 @@ On `main`, each run goes to its end, because each merge must have its own result
 
 The complete file also has the line `contents: read` under `permissions`. With it, the jobs can read your code and change nothing. The lesson [Publish an image safely](#d27) explains these permissions.
 
-Remove a test that is red by chance from the required checks, and repair it on the same day. When people see red with no cause, they stop to read red."""
+Remove a test that is red by chance from the required checks, and repair it on the same day. When people see red with no cause, they no longer look at it."""
 
 
 def step(title, minutes, steps, expect, src):
@@ -302,6 +304,8 @@ T6 = step("Look at your last ten merges", 5,
      "You have no such repository? Run the lines of the box. They show the small pipeline on your copy of the shop."],
     "Two numbers for your team. If one of them is not zero, your checks are too late, or no rule reads them. In the box: one job, and `Check the style` comes before `Run the tests`.",
     "cp ../ci-small.yml .github/workflows/ci.yml\ngit commit -am \"One small job\"\nuv run ../practice_runner.py .")
+
+T0["code"]["terminal"] = {"dir": "ci-pipeline", "branch": ""}      # the box begins in the folder of the lab, before there is a repository
 
 SECTIONS = [
     {"h": "Why nobody waited", "steps": [1, 3], "still": "3.96", "body": S0, "try": T0, "no_figure": "The film shows the line of time. The part has the file and a table of what each fault hides.",

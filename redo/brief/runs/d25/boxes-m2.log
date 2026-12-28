@@ -1,0 +1,797 @@
+
+## box 1: Wait for the old pipeline
+$ mkdir ~/pipeline && cp -R . ~/pipeline && cd ~/pipeline/bookshop
+$ mkdir -p .github/workflows && cp ../ci-old.yml .github/workflows/ci.yml
+$ git init -b main
+Initialized empty Git repository in ~/pipeline/bookshop/.git/
+$ git add .
+$ git commit -m "The shop with the old pipeline"
+[main (root-commit) 973dedb] The shop with the old pipeline
+ 7 files changed, 73 insertions(+)
+ create mode 100644 .github/workflows/ci.yml
+ create mode 100644 .gitignore
+ create mode 100644 Dockerfile
+ create mode 100644 app.py
+ create mode 100644 discount.py
+ create mode 100644 requirements-dev.txt
+ create mode 100644 test_app.py
+$ git switch -c free-delivery
+Switched to a new branch 'free-delivery'
+$ cp ../change/*.py .
+$ git commit -am "Free delivery from 30 dollars"
+[free-delivery 8ef1643] Free delivery from 30 dollars
+ 2 files changed, 7 insertions(+)
+$ uv run ../practice_runner.py .
+Installed 1 package in 3ms
+X check
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Build the image
+  ✓ Run the tests
+  X Check the style
+F401 [*] `json` imported but unused
+ --> app.py:1:8
+  |
+1 | import json
+  |        ^^^^
+2 | from http.server import BaseHTTPRequestHandler, HTTPServer
+  |
+help: Remove unused import: `json`
+  |
+  - import json
+1 | from http.server import BaseHTTPRequestHandler, HTTPServer
+  |
+
+Found 1 error.
+[*] 1 fixable with `--fix`.
+Error: Process completed with exit code 1.
+
+X check        red      after 6.2 s
+[exit 1]
+
+## box 2: Split the job, and let the build wait
+$ cp ../ci.yml .github/workflows/ci.yml
+$ uvx --from actionlint-py actionlint
+   Building actionlint-py==1.7.12.25
+      Built actionlint-py==1.7.12.25
+Installed 1 package in 3ms
+$ git commit -am "Quick checks first"
+[free-delivery 27ad08d] Quick checks first
+ 1 file changed, 46 insertions(+), 5 deletions(-)
+$ uv run ../practice_runner.py .
+X lint
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  X Check the style
+F401 [*] `json` imported but unused
+ --> app.py:1:8
+  |
+1 | import json
+  |        ^^^^
+2 | from http.server import BaseHTTPRequestHandler, HTTPServer
+  |
+help: Remove unused import: `json`
+  |
+  - import json
+1 | from http.server import BaseHTTPRequestHandler, HTTPServer
+  |
+
+Found 1 error.
+[*] 1 fixable with `--fix`.
+Error: Process completed with exit code 1.
+
+✓ test (3.13)
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Keep the report
+
+✓ test (3.14)
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Keep the report
+
+- build
+  a job that it needs is not green
+
+X lint         red      after 3.0 s
+✓ test (3.13)  green    after 3.2 s
+✓ test (3.14)  green    after 3.2 s
+- build        skipped  after 3.2 s
+[exit 1]
+$ uvx ruff@0.17.8 check --fix .
+Downloading ruff (9.1MiB)
+ Downloaded ruff
+Installed 1 package in 3ms
+Found 1 error (1 fixed, 0 remaining).
+$ git commit -am "Remove an import"
+[free-delivery 7790f04] Remove an import
+ 1 file changed, 1 deletion(-)
+$ uv run ../practice_runner.py .
+✓ lint
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Check the style
+
+✓ test (3.13)
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Keep the report
+
+✓ test (3.14)
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Keep the report
+
+✓ build
+  ✓ Get the code
+  ✓ Build the image
+
+✓ lint         green    after 2.2 s
+✓ test (3.13)  green    after 2.3 s
+✓ test (3.14)  green    after 2.3 s
+✓ build        green    after 2.9 s
+
+## box 3: Find a fault that only one version has
+$ git switch -c order
+Switched to a new branch 'order'
+$ cp ../versions/*.py .
+$ uv run --python 3.14 --with pytest==9.2.0 pytest -q
+Installed 5 packages in 16ms
+....                                                                     [100%]
+4 passed in 0.01s
+$ git add .
+$ git commit -m "A number for each order"
+[order 1e8e97c] A number for each order
+ 2 files changed, 10 insertions(+)
+ create mode 100644 order.py
+ create mode 100644 test_order.py
+$ uv run ../practice_runner.py .
+✓ lint
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Check the style
+
+X test (3.13)
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  X Run the tests
+============================= test session starts ==============================
+platform darwin -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/work
+collected 4 items
+
+test_app.py ...                                                          [ 75%]
+test_order.py F                                                          [100%]
+
+=================================== FAILURES ===================================
+_______________________ test_two_orders_have_two_numbers _______________________
+
+    def test_two_orders_have_two_numbers():
+>       assert order_number() != order_number()
+               ^^^^^^^^^^^^^^
+
+test_order.py:5: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def order_number():
+>       return f"order-{uuid.uuid7()}"
+                        ^^^^^^^^^^
+E       AttributeError: module 'uuid' has no attribute 'uuid7'. Did you mean: 'uuid1'?
+
+order.py:5: AttributeError
+- generated xml file: ~/work/reports/junit.xml -
+=========================== short test summary info ============================
+FAILED test_order.py::test_two_orders_have_two_numbers - AttributeError: modu...
+========================= 1 failed, 3 passed in 0.03s ==========================
+Error: Process completed with exit code 1.
+  ✓ Keep the report
+
+✓ test (3.14)
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Keep the report
+
+- build
+  a job that it needs is not green
+
+✓ lint         green    after 2.1 s
+X test (3.13)  red      after 2.1 s
+✓ test (3.14)  green    after 2.1 s
+- build        skipped  after 2.1 s
+[exit 1]
+$ git switch free-delivery
+Switched to branch 'free-delivery'
+
+## box 4: See the cache work
+$ rm -rf ../practice-cache
+$ uv run ../practice_runner.py . --log | grep -E "not found|the key|from key"
+pip cache is not found
+Cache saved with the key: python-3.14-pip-c8c7ad95
+pip cache is not found
+Cache saved with the key: python-3.14-pip-c8c7ad95
+pip cache is not found
+Cache saved with the key: python-3.13-pip-c8c7ad95
+$ uv run ../practice_runner.py . --log | grep -E "not found|the key|from key"
+Cache restored from key: python-3.14-pip-c8c7ad95
+Cache restored from key: python-3.13-pip-c8c7ad95
+Cache restored from key: python-3.14-pip-c8c7ad95
+$ echo 'iniconfig==2.3.1' >> requirements-dev.txt
+$ git commit -am "Name one more tool"
+[free-delivery bc59d99] Name one more tool
+ 1 file changed, 1 insertion(+)
+$ uv run ../practice_runner.py . --log | grep -E "not found|the key|from key"
+Cache restored from key: python-3.13-pip-c8c7ad95
+Cache saved with the key: python-3.13-pip-3566ac53
+Cache restored from key: python-3.14-pip-c8c7ad95
+Cache saved with the key: python-3.14-pip-3566ac53
+Cache restored from key: python-3.14-pip-c8c7ad95
+Cache saved with the key: python-3.14-pip-3566ac53
+
+## box 5: Read the report of a red test
+$ git commit -am "Try a wrong discount"
+[free-delivery dfd3dc8] Try a wrong discount
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ uv run ../practice_runner.py .
+✓ lint
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Check the style
+
+X test (3.13)
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  X Run the tests
+============================= test session starts ==============================
+platform darwin -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/work
+collected 3 items
+
+test_app.py .F.                                                          [100%]
+
+=================================== FAILURES ===================================
+_________________________ test_page_shows_the_discount _________________________
+
+    def test_page_shows_the_discount():
+>       assert "now 18.00 dollars" in page()
+E       AssertionError: assert 'now 18.00 dollars' in 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n'
+E        +  where 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n' = page()
+
+test_app.py:9: AssertionError
+- generated xml file: ~/work/reports/junit.xml -
+=========================== short test summary info ============================
+FAILED test_app.py::test_page_shows_the_discount - AssertionError: assert 'no...
+========================= 1 failed, 2 passed in 0.03s ==========================
+Error: Process completed with exit code 1.
+  ✓ Keep the report
+
+X test (3.14)
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  X Run the tests
+============================= test session starts ==============================
+platform darwin -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/work
+collected 3 items
+
+test_app.py .F.                                                          [100%]
+
+=================================== FAILURES ===================================
+_________________________ test_page_shows_the_discount _________________________
+
+    def test_page_shows_the_discount():
+>       assert "now 18.00 dollars" in page()
+E       AssertionError: assert 'now 18.00 dollars' in 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n'
+E        +  where 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n' = page()
+
+test_app.py:9: AssertionError
+- generated xml file: ~/work/reports/junit.xml -
+=========================== short test summary info ============================
+FAILED test_app.py::test_page_shows_the_discount - AssertionError: assert 'no...
+========================= 1 failed, 2 passed in 0.04s ==========================
+Error: Process completed with exit code 1.
+  ✓ Keep the report
+
+- build
+  a job that it needs is not green
+
+✓ lint         green    after 2.3 s
+X test (3.13)  red      after 2.3 s
+X test (3.14)  red      after 2.4 s
+- build        skipped  after 2.4 s
+[exit 1]
+$ ls ../artifacts
+report-3.13
+report-3.14
+$ grep -o 'name="test_page[a-z_]*" time="[0-9.]*"><failure' ../artifacts/report-3.13/junit.xml
+name="test_page_shows_the_discount" time="0.000"><failure
+
+## box 6: Close the open door
+$ uv run ../practice_runner.py . --rule ../task/main-rule.json
+✓ lint
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Check the style
+
+X test (3.13)
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  X Run the tests
+============================= test session starts ==============================
+platform darwin -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/work
+collected 3 items
+
+test_app.py .F.                                                          [100%]
+
+=================================== FAILURES ===================================
+_________________________ test_page_shows_the_discount _________________________
+
+    def test_page_shows_the_discount():
+>       assert "now 18.00 dollars" in page()
+E       AssertionError: assert 'now 18.00 dollars' in 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n'
+E        +  where 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n' = page()
+
+test_app.py:9: AssertionError
+- generated xml file: ~/work/reports/junit.xml -
+=========================== short test summary info ============================
+FAILED test_app.py::test_page_shows_the_discount - AssertionError: assert 'no...
+========================= 1 failed, 2 passed in 0.03s ==========================
+Error: Process completed with exit code 1.
+  ✓ Keep the report
+
+X test (3.14)
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  X Run the tests
+============================= test session starts ==============================
+platform darwin -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/work
+collected 3 items
+
+test_app.py .F.                                                          [100%]
+
+=================================== FAILURES ===================================
+_________________________ test_page_shows_the_discount _________________________
+
+    def test_page_shows_the_discount():
+>       assert "now 18.00 dollars" in page()
+E       AssertionError: assert 'now 18.00 dollars' in 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n'
+E        +  where 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n' = page()
+
+test_app.py:9: AssertionError
+- generated xml file: ~/work/reports/junit.xml -
+=========================== short test summary info ============================
+FAILED test_app.py::test_page_shows_the_discount - AssertionError: assert 'no...
+========================= 1 failed, 2 passed in 0.03s ==========================
+Error: Process completed with exit code 1.
+  ✓ Keep the report
+
+- build
+  a job that it needs is not green
+
+✓ lint         green    after 2.1 s
+X test (3.13)  red      after 2.2 s
+X test (3.14)  red      after 2.2 s
+- build        skipped  after 2.2 s
+
+the rule asks for: build
+merge: open
+[exit 1]
+$ uv run ../practice_runner.py . --rule ../main-rule.json
+✓ lint
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Check the style
+
+X test (3.13)
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  X Run the tests
+============================= test session starts ==============================
+platform darwin -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/work
+collected 3 items
+
+test_app.py .F.                                                          [100%]
+
+=================================== FAILURES ===================================
+_________________________ test_page_shows_the_discount _________________________
+
+    def test_page_shows_the_discount():
+>       assert "now 18.00 dollars" in page()
+E       AssertionError: assert 'now 18.00 dollars' in 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n'
+E        +  where 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n' = page()
+
+test_app.py:9: AssertionError
+- generated xml file: ~/work/reports/junit.xml -
+=========================== short test summary info ============================
+FAILED test_app.py::test_page_shows_the_discount - AssertionError: assert 'no...
+========================= 1 failed, 2 passed in 0.03s ==========================
+Error: Process completed with exit code 1.
+  ✓ Keep the report
+
+X test (3.14)
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  X Run the tests
+============================= test session starts ==============================
+platform darwin -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/work
+collected 3 items
+
+test_app.py .F.                                                          [100%]
+
+=================================== FAILURES ===================================
+_________________________ test_page_shows_the_discount _________________________
+
+    def test_page_shows_the_discount():
+>       assert "now 18.00 dollars" in page()
+E       AssertionError: assert 'now 18.00 dollars' in 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n'
+E        +  where 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n' = page()
+
+test_app.py:9: AssertionError
+- generated xml file: ~/work/reports/junit.xml -
+=========================== short test summary info ============================
+FAILED test_app.py::test_page_shows_the_discount - AssertionError: assert 'no...
+========================= 1 failed, 2 passed in 0.03s ==========================
+Error: Process completed with exit code 1.
+  ✓ Keep the report
+
+- build
+  a job that it needs is not green
+
+✓ lint         green    after 2.1 s
+X test (3.13)  red      after 2.2 s
+X test (3.14)  red      after 2.2 s
+- build        skipped  after 2.2 s
+
+the rule asks for: lint, test (3.13), test (3.14), build
+merge: closed, because of test (3.13), test (3.14)
+[exit 1]
+$ git revert --no-edit HEAD
+[free-delivery 48ec47f] Revert "Try a wrong discount"
+ Date: Mon Dec 28 07:32:14 2026 -0700
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ uv run ../practice_runner.py . --rule ../main-rule.json
+✓ lint
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Check the style
+
+✓ test (3.13)
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Keep the report
+
+✓ test (3.14)
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Keep the report
+
+✓ build
+  ✓ Get the code
+  ✓ Build the image
+
+✓ lint         green    after 2.2 s
+✓ test (3.13)  green    after 2.2 s
+✓ test (3.14)  green    after 2.2 s
+✓ build        green    after 2.3 s
+
+the rule asks for: lint, test (3.13), test (3.14), build
+merge: open
+
+## box 7: Look at your last ten merges
+$ cp ../ci-small.yml .github/workflows/ci.yml
+$ git commit -am "One small job"
+[free-delivery 12a7aed] One small job
+ 1 file changed, 2 insertions(+), 44 deletions(-)
+$ uv run ../practice_runner.py .
+✓ check
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Check the style
+  ✓ Run the tests
+
+✓ check        green    after 2.9 s
+
+## lab, step 1
+$ cp ../task/ci.yml .github/workflows/ci.yml
+$ git commit -am "The pipeline of another team"
+[free-delivery 363a858] The pipeline of another team
+ 1 file changed, 42 insertions(+), 2 deletions(-)
+$ uv run ../practice_runner.py . --rule ../task/main-rule.json
+✓ build
+  ✓ Get the code
+  ✓ Build the image
+
+✓ lint
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Check the style
+
+✓ test (3.14)
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Keep the report
+
+X test (3.13)
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  X Keep the report
+an artifact with this name already exists
+Error: Process completed with exit code 1.
+
+✓ lint         green    after 3.3 s
+X test (3.13)  red      after 3.3 s
+✓ test (3.14)  green    after 3.3 s
+✓ build        green    after 0.2 s
+
+the rule asks for: build
+merge: open
+[exit 1]
+
+## lab, step 2: a name for each version
+$ git commit -qam 'Two names'
+$ uv run ../practice_runner.py . --rule ../task/main-rule.json
+✓ build
+  ✓ Get the code
+  ✓ Build the image
+
+✓ lint
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Check the style
+
+✓ test (3.13)
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Keep the report
+
+✓ test (3.14)
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Keep the report
+
+✓ lint         green    after 2.1 s
+✓ test (3.13)  green    after 2.1 s
+✓ test (3.14)  green    after 2.2 s
+✓ build        green    after 0.1 s
+
+the rule asks for: build
+merge: open
+
+## lab, step 3: the wrong discount
+$ git commit -qam 'A wrong discount'
+$ uv run ../practice_runner.py . --rule ../task/main-rule.json
+✓ build
+  ✓ Get the code
+  ✓ Build the image
+
+✓ lint
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Check the style
+
+X test (3.13)
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  X Run the tests
+============================= test session starts ==============================
+platform darwin -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/work
+collected 3 items
+
+test_app.py .F.                                                          [100%]
+
+=================================== FAILURES ===================================
+_________________________ test_page_shows_the_discount _________________________
+
+    def test_page_shows_the_discount():
+>       assert "now 18.00 dollars" in page()
+E       AssertionError: assert 'now 18.00 dollars' in 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n'
+E        +  where 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n' = page()
+
+test_app.py:9: AssertionError
+- generated xml file: ~/work/reports/junit.xml -
+=========================== short test summary info ============================
+FAILED test_app.py::test_page_shows_the_discount - AssertionError: assert 'no...
+========================= 1 failed, 2 passed in 0.03s ==========================
+Error: Process completed with exit code 1.
+  - Keep the report
+
+X test (3.14)
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  X Run the tests
+============================= test session starts ==============================
+platform darwin -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/work
+collected 3 items
+
+test_app.py .F.                                                          [100%]
+
+=================================== FAILURES ===================================
+_________________________ test_page_shows_the_discount _________________________
+
+    def test_page_shows_the_discount():
+>       assert "now 18.00 dollars" in page()
+E       AssertionError: assert 'now 18.00 dollars' in 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n'
+E        +  where 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n' = page()
+
+test_app.py:9: AssertionError
+- generated xml file: ~/work/reports/junit.xml -
+=========================== short test summary info ============================
+FAILED test_app.py::test_page_shows_the_discount - AssertionError: assert 'no...
+========================= 1 failed, 2 passed in 0.03s ==========================
+Error: Process completed with exit code 1.
+  - Keep the report
+
+✓ lint         green    after 2.4 s
+X test (3.13)  red      after 2.4 s
+X test (3.14)  red      after 2.5 s
+✓ build        green    after 1.2 s
+
+the rule asks for: build
+merge: open
+[exit 1]
+
+## lab, step 4: the complete files
+$ cp ../ci.yml .github/workflows/ci.yml
+$ cp ../main-rule.json ../task/main-rule.json
+$ git commit -qam 'Repair'
+$ uv run ../practice_runner.py . --rule ../task/main-rule.json
+✓ lint
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Check the style
+
+X test (3.13)
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  X Run the tests
+============================= test session starts ==============================
+platform darwin -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/work
+collected 3 items
+
+test_app.py .F.                                                          [100%]
+
+=================================== FAILURES ===================================
+_________________________ test_page_shows_the_discount _________________________
+
+    def test_page_shows_the_discount():
+>       assert "now 18.00 dollars" in page()
+E       AssertionError: assert 'now 18.00 dollars' in 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n'
+E        +  where 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n' = page()
+
+test_app.py:9: AssertionError
+- generated xml file: ~/work/reports/junit.xml -
+=========================== short test summary info ============================
+FAILED test_app.py::test_page_shows_the_discount - AssertionError: assert 'no...
+========================= 1 failed, 2 passed in 0.03s ==========================
+Error: Process completed with exit code 1.
+  ✓ Keep the report
+
+X test (3.14)
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  X Run the tests
+============================= test session starts ==============================
+platform darwin -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/work
+collected 3 items
+
+test_app.py .F.                                                          [100%]
+
+=================================== FAILURES ===================================
+_________________________ test_page_shows_the_discount _________________________
+
+    def test_page_shows_the_discount():
+>       assert "now 18.00 dollars" in page()
+E       AssertionError: assert 'now 18.00 dollars' in 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n'
+E        +  where 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n' = page()
+
+test_app.py:9: AssertionError
+- generated xml file: ~/work/reports/junit.xml -
+=========================== short test summary info ============================
+FAILED test_app.py::test_page_shows_the_discount - AssertionError: assert 'no...
+========================= 1 failed, 2 passed in 0.03s ==========================
+Error: Process completed with exit code 1.
+  ✓ Keep the report
+
+- build
+  a job that it needs is not green
+
+✓ lint         green    after 2.2 s
+X test (3.13)  red      after 2.2 s
+X test (3.14)  red      after 2.2 s
+- build        skipped  after 2.2 s
+
+the rule asks for: lint, test (3.13), test (3.14), build
+merge: closed, because of test (3.13), test (3.14)
+[exit 1]
+$ ls ../artifacts
+report-3.13
+report-3.14
+
+## lab, step 5: the correct discount
+$ git commit -qam 'The correct discount'
+$ uv run ../practice_runner.py . --rule ../task/main-rule.json
+✓ lint
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Check the style
+
+✓ test (3.13)
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Keep the report
+
+✓ test (3.14)
+  ✓ Get the code
+  ✓ Get Python
+  ✓ Install the tools
+  ✓ Run the tests
+  ✓ Keep the report
+
+✓ build
+  ✓ Get the code
+  ✓ Build the image
+
+✓ lint         green    after 2.3 s
+✓ test (3.13)  green    after 2.4 s
+✓ test (3.14)  green    after 2.4 s
+✓ build        green    after 2.6 s
+
+the rule asks for: lint, test (3.13), test (3.14), build
+merge: open
+

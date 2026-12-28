@@ -48,4 +48,4 @@ def chart(wide):
 MEMORY = figure("The same load, two different ends",
                 "The memory of the container in MB, after each group of eight boarding passes.",
                 chart(True), chart(False),
-                "One pair of runs in a container of 512 MB with Java 21. In two other pairs, the old image was still alive after 160 passes in such groups. With `load.sh`, it stopped each time.")
+                "One pair of runs in a container of 512 MB with Java 21. In two other pairs, the old image was still alive after 160 passes in such groups. With `load.sh`, it stopped in all runs but one.")

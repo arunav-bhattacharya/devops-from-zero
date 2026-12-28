@@ -25,8 +25,8 @@
  "limits": [
   "A driver sees a sign before the bridge. Java can read its limit too, but the fixed option -Xmx1g wins over it. Step 5 says this.",
   "Frank, Cloudbird, the ten minutes at the gate and the twenty minutes between two stops are examples. In our test, the app stopped after some seconds, because the load was much larger. The 14 restarts are from a real run under this load (redo/brief/runs/d30/server.log).",
-  "All terminal lines come from real runs with Java 21 (eclipse-temurin), Docker on macOS and the lab labs/cloudbird-container. The number of passes before the stop is different in each run: between 50 and 142 of 300 in our runs. With 100 percent, the app stopped in two of three runs.",
-  "The run on GitHub in step 15 is not a real run. What setup-gradle keeps is from its documentation.",
+  "All terminal lines come from real runs with Java 21 (eclipse-temurin), Docker on macOS and the lab labs/cloudbird-container. The number of passes before the stop is different in each run: between 52 and 274 of 300 in our runs, and in one run the app stayed up. With 100 percent, the app stopped in two of three runs.",
+  "The run on GitHub in step 16 is not a real run. What setup-gradle keeps is from its documentation.",
   "75 percent is a common start value, not a law. In a container of 512 megabytes it was enough for this app. A smaller container needs a smaller percentage: the page shows a run with 256 megabytes.",
   "One picture uses about eight megabytes of the heap: 1200 by 1800 points with four bytes each. The code on the pass is a pattern of the lab, not a real boarding code."
  ],
@@ -56,25 +56,25 @@
    6
   ],
   "job": [
-   11,
-   19
+   12,
+   20
   ],
   "where": [
    2,
    3,
-   15
+   16
   ],
   "when": [
-   21
+   22
   ],
   "dos": [
-   22
+   23
   ],
   "hard": {
    "no error in the log": [
     2,
     3,
-    10
+    11
    ],
    "the heap and the limit": [
     6,
@@ -83,20 +83,23 @@
    ],
    "the memory beside the heap": [
     9,
-    12
+    13
    ],
    "a part of the limit": [
-    11,
-    12
+    12,
+    13
    ],
    "a build that remembers": [
-    13,
     14,
-    15
+    15,
+    16
    ],
    "two stages": [
-    16,
-    17
+    17,
+    18
+   ],
+   "what a signal is": [
+    10
    ]
   }
  },
@@ -138,13 +141,13 @@
   },
   {
    "title": "The same stop on the laptop",
-   "picture": "The terminal of Daniel in the folder cloudbird, with a clear window. typed: docker run -d --name cloudbird -m 512m --memory-swap 512m -p 8080:8080 cloudbird:2.0 (two lines). At “512” the part “-m 512m” gets a blue frame; “--memory-swap 512m” gets a small note “the same limit, no extra room on the disk” at “swap”. Then “$ ./load.sh 300” with a row of 300 small phones; at “fifty” 50 of them turn green, the other ones red: “50 passes arrived”, “250 got no answer”. Then “$ docker ps -a”: “cloudbird  Exited (137)”. “$ docker logs --tail 2 cloudbird”: two times “GET /pass 200”, with the sign “no error”. The number 137 stays in a corner with a question mark.",
+   "picture": "The terminal of Daniel in the folder cloudbird, with a clear window. typed: docker run -d --name cloudbird -m 512m --memory-swap 512m -p 8080:8080 cloudbird:2.0 (two lines). At “512” the part “-m 512m” gets a blue frame; “--memory-swap 512m” gets a small note “the same limit, no extra room on the disk” at “swap”. Then “$ ./load.sh 300” with a row of 300 small phones; at “fifty” 52 of them turn green, the other ones red: “52 passes arrived”, “248 got no answer”. Then “$ docker ps -a”: “cloudbird  Exited (137)”. “$ docker logs --tail 2 cloudbird”: two times “GET /pass 200”, with the sign “no error”. The number 137 stays in a corner with a question mark.",
    "lines": [
     "Daniel starts the same image on his laptop: Cloudbird, version two point zero.",
     "The option m gives the container the same limit as on the server: five hundred twelve megabytes.",
     "The option memory swap has the same number, so the container gets no extra room on the disk.",
     "A small script, load dot s h, asks for three hundred boarding passes, eight at the same time.",
-    "Fifty passes arrive, and then nobody answers.",
+    "Fifty-two passes arrive, and then nobody answers.",
     "Docker lists the container as exited, with the number one hundred thirty-seven.",
     "And the log ends with a normal line again. So the cause is not in the log."
    ],
@@ -247,12 +250,30 @@
    }
   },
   {
+   "title": "What is a signal?",
+   "picture": "At the left Linux, tall, with two ways to two containers. Upper way, at “fifteen”: a round message with 15 goes to the container try, and beside it stands “Please end”; at “finish” the second line “It can finish its work”; at “ends” the container gets grey. Lower way, at “nine”: a round message with 9, “Stop now”, and the container gets red at “removes”, with “The program never sees it”. At “signal” the word Signal stands on both messages. The terminal of Daniel: docker run -d --name try cloudbird:2.0, docker stop try, then docker ps -a with try Exited (143) and the dead container cloudbird Exited (137) under it. At “forty-three” three boxes: 143 = 128 + 15. At “small” a line under them: 0 to 127 the program itself, from 128 a signal.",
+   "lines": [
+    "How does Linux stop a program from outside? It sends a very short message: only a number.",
+    "Daniel tries it with a second container. Docker stop sends the number fifteen: please end.",
+    "The program reads this message. It can finish its work, and then it ends.",
+    "Number nine says: stop now. The program never sees it, because Linux removes it at once.",
+    "Such a message is called a signal, and each signal has its own number.",
+    "Docker now shows one hundred forty-three: one hundred twenty-eight and fifteen.",
+    "Why this way? The small numbers belong to the program itself, so a signal begins above."
+   ],
+   "more": {
+    "1": 0.4,
+    "5": 0.6,
+    "7": 0.6
+   }
+  },
+  {
    "title": "What is exit code 137?",
    "picture": "The number 137 from the corner of step 3 comes to the middle, large. At “hundred twenty-eight” it opens into “128 + 9”: 128 = “stopped by a signal”, 9 = “stop now” . At “nine” a red stop sign goes from the Linux sign to the container, and the container goes dark at once; its log line has no next line. Then the terminal: “$ docker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' cloudbird” and “137 true”. At “true” the word OOMKilled opens: “out of memory, killed”. Last sentence: the server terminal beside it, small: “0 false” after a new start, with a sand mark.",
    "lines": [
     "Now the number that Docker showed: one hundred thirty-seven.",
-    "It is one hundred twenty-eight and nine. The first number says: a signal stopped the program.",
-    "Signal nine is the hard one: stop now. The program cannot answer it, and it cannot write a line.",
+    "It is one hundred twenty-eight and nine. So a signal stopped the program, and its number was nine.",
+    "Nine is the hard one: stop now. The program cannot answer it, and it cannot write a last line.",
     "Linux sends it when the container goes over its limit.",
     "Daniel asks docker inspect for the proof, and it says: O O M killed, true.",
     "O O M is short for out of memory.",
@@ -265,13 +286,13 @@
   },
   {
    "title": "Java can read the limit",
-   "picture": "The terminal of Daniel. “$ docker rm cloudbird”. Then “$ docker run --rm -m 512m cloudbird:2.0 \\ java -XX:+PrintFlagsFinal -version | grep ' MaxHeapSize'” and the real line “MaxHeapSize = 134217728”. At “hundred twenty-eight” a small sign beside it: “128 MB”. Under it the frame of 512 MB, cut into four equal parts at “quarter”: one is blue, “heap 128 MB”; three stay empty, sand at “small”.",
+   "picture": "The terminal of Daniel. “$ docker rm cloudbird”. Then “$ docker run --rm -m 512m cloudbird:2.0 \\ java -XX:+PrintFlagsFinal -version | grep ' MaxHeapSize'” and the real line “MaxHeapSize = 134217728”. At “hundred twenty-eight” a small sign beside it: “128 MB”. Under it the frame of 512 MB, cut into four equal parts at “quarter”: one is blue, “heap 128 MB”; above it, at “but”, the other memory of step 9 (100 MB, sand), and at “half” a grey field “does nothing, about 280 MB”.",
    "lines": [
     "Daniel removes the dead container, and tries Java without the old option.",
     "He asks Java for its largest heap, in a container with the same limit.",
     "The answer is a number in bytes. It is one hundred twenty-eight megabytes.",
     "So Java reads the limit of its container, and takes one quarter of it.",
-    "This is safe, but three quarters of the memory do nothing.",
+    "This is safe, but more than half of the memory does nothing.",
     "The fixed number was the fault. With no number, Java looks at the limit itself."
    ],
    "more": {
@@ -414,7 +435,7 @@
   },
   {
    "title": "When the heap is really too small",
-   "picture": "The frame of 512 MB again. At “thirty” a very small blue heap, 30 MB, with eight tiles that want to come in; they do not fit. The terminal: “$ docker logs cloudbird | grep 500” and the real line “GET /pass 500 java.lang.OutOfMemoryError: Java heap space”. Then two cards beside each other. Left at “inside”: “Java is full: OutOfMemoryError in the log, exit code is your choice”. Right at “outside”: “Container is full: 137, OOMKilled, no line in the log”.",
+   "picture": "The frame of 512 MB again. At “thirty” a very small blue heap, 30 MB, with eight tiles that want to come in; they do not fit. The terminal: “$ ./load.sh 60” with its two lines, then “$ docker logs cloudbird | grep 500” and the real line “GET /pass 500 java.lang.OutOfMemoryError: Java heap space”. Then two cards beside each other. Left at “inside”: “Java is full: OutOfMemoryError in the log, exit code is your choice”. Right at “outside”: “Container is full: 137, OOMKilled, no line in the log”.",
    "lines": [
     "One case is still open. What happens when the heap is really too small?",
     "Daniel tries it with only thirty megabytes, and asks for passes again.",
@@ -455,7 +476,7 @@
   },
   {
    "title": "The boarding pass, and your turn",
-   "picture": "Frank at the airport again, calm, with his phone. At “opens” the large phone shows the real boarding pass of the lab: “Frank”, “Flight CB 204”, “Seat 12A” and the square code. Signal lamp of the gate green. The cage of the opening with the firm green balloon, small. Below two steps for the viewer: “1. docker run --rm -m 512m <image> java -XX:+PrintFlagsFinal -version | grep ' MaxHeapSize'” and “2. Is it smaller than the limit?”.",
+   "picture": "Frank at the airport again, calm, with his phone. At “opens” the large phone shows the real boarding pass of the lab: “Frank”, “Flight CB 204”, “Seat 12A” and the square code. Signal lamp of the gate green. The cage of the opening with the firm green balloon, small. Below two steps for the viewer: “1. docker run --rm -m 512m -e JAVA_TOOL_OPTIONS=-XX:+PrintFlagsFinal your-image | grep ' MaxHeapSize'” (it starts the app with its own start line, so it also finds an old -Xmx) and “2. Is it smaller than the limit?”.",
    "lines": [
     "Look at Frank one more time, with the repaired app.",
     "He opens Cloudbird, and his boarding pass is there.",

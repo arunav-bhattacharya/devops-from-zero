@@ -21,16 +21,16 @@ S0 = """When an app stops with no error in its log, do not search the log for a 
 $ docker run -d --name cloudbird -m 512m --memory-swap 512m \\
     -p 8080:8080 cloudbird:2.0
 $ ./load.sh 300
-250 got no answer
-50 passes arrived
+248 got no answer
+52 passes arrived
 $ docker ps -a --format '{{.Names}}  {{.Status}}'
-cloudbird  Exited (137) 2 seconds ago
+cloudbird  Exited (137) 15 seconds ago
 $ docker logs --tail 2 cloudbird
 GET /pass 200
 GET /pass 200
 ```
 
-The number of passes is different each time. In our runs, the app stopped after 50 to 142 of them.
+The number of passes is different each time. In our runs, the app stopped after 52 to 274 of them. In one run, all 300 arrived. If this happens to you, start `./load.sh 300` again.
 
 | Option | What it does |
 |---|---|
@@ -91,7 +91,25 @@ $ docker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' cloudbird
 137 true
 ```
 
-An exit code above 128 says that a signal stopped the program. Take 128 away, and you have the number of the signal.
+A signal is a short message from Linux to a program, and it is only a number. Signal 15 asks the program to end, so the program can finish its work first. Signal 9 does not ask: Linux removes the program at once. You can see both on a container that has no fault:
+
+```text
+$ docker run -d --name try cloudbird:2.0
+$ docker stop try
+try
+$ docker ps -a --filter name=try --format '{{.Names}}  {{.Status}}'
+try  Exited (143) 2 seconds ago
+$ docker start try
+try
+$ docker kill try
+try
+$ docker ps -a --filter name=try --format '{{.Names}}  {{.Status}}'
+try  Exited (137) 1 second ago
+$ docker rm try
+try
+```
+
+An exit code is one number for two cases. A program uses small numbers for its own end, for example 0 or 1. So the code for a signal is larger: 128 and the number of the signal. Take 128 away from 143, and you have 15.
 
 | What you see | What happened |
 |---|---|
@@ -132,6 +150,15 @@ S3 = """Take the fixed heap out, and write a percentage. Java reads the limit of
 
 If a line has `-Xmx` and also a percentage, `-Xmx` wins. So look for `-Xmx` in the Dockerfile, in the start script, and in the variables `JAVA_OPTS` and `JAVA_TOOL_OPTIONS`.
 
+The command with `-version` does not use the start line of the image, so it cannot find an old `-Xmx` there. For your own image, start the app itself, and Java prints the size that it uses. Then stop it with Ctrl+C:
+
+```text
+$ docker run --rm -m 512m \\
+    -e JAVA_TOOL_OPTIONS=-XX:+PrintFlagsFinal \\
+    cloudbird:2.0 | grep ' MaxHeapSize'
+   size_t MaxHeapSize    = 1073741824     {product} {command line}
+```
+
 The other 25 percent are not lost. We asked Java for the parts of its memory after 300 passes, with `-XX:NativeMemoryTracking=summary` and `jcmd`:
 
 | Part | Memory in use |
@@ -141,7 +168,7 @@ The other 25 percent are not lost. We asked Java for the parts of its memory aft
 | Compiled code | 8 MB |
 | Threads and the other parts | about 8 MB |
 
-Linux counts more memory than Java reports. In ten runs with 300 passes, the container with 75 percent used 438 to 465 MB of its 512 MB. So about 80 MB were beside the heap, and some memory was still free.
+Linux counts more memory than Java reports. In ten runs with 300 passes, the container with 75 percent used 438 to 465 MB of its 512 MB. In one more run, it was 481 MB. The heap is 384 MB of this at most. So up to about 100 MB were beside the heap, and some memory was still free.
 
 **75 is a value to start with, and not a rule.** The part beside the heap does not get smaller with the container. In a container of 256 MB, 75 percent leave only 64 MB for it:
 
@@ -168,7 +195,7 @@ $ ./gradlew clean build --console=plain
 > Task :app:jar
 > Task :app:compileTestJava FROM-CACHE
 > Task :app:test FROM-CACHE
-BUILD SUCCESSFUL in 467ms
+BUILD SUCCESSFUL in 762ms
 8 actionable tasks: 5 executed, 3 from cache
 ```
 
@@ -179,7 +206,7 @@ Gradle has two ways to skip a task, and they need different things:
 | `UP-TO-DATE` | In the folder `build`, from the last run | You build again in the same folder |
 | `FROM-CACHE` | In the store of Gradle, in your home folder | After `clean`, in a new folder, on another branch |
 
-The lesson [What Gradle does](#d28) explains the first one. We left out ten lines. `jar` and the start scripts run again, because Gradle does not put them into the cache: they are fast to make.
+The lesson [What Gradle does](#d28) explains the first one. We left out some lines. `jar` and the start scripts run again, because Gradle does not put them into the cache: they are fast to make.
 
 On GitHub, each runner is a new machine with an empty home folder. One action brings the store back:
 
@@ -232,7 +259,7 @@ We changed one word in the code and built again, three times for each file:
 | Size of the image | 674 MB | 341 MB |
 | Has the compiler and the source code | Yes | No |
 
-Your times will be different. The first build of the old file took 93 seconds here.
+A new installation of Docker says 1.07 GB and 476 MB, because it also counts the packed layers. Your times will be different. The first build of the old file took 93 seconds here.
 
 A CI machine is new each time, so its mount folder is empty too. The documentation of Docker says that the GitHub cache does not keep these folders by default. The layers can go into that cache, so the layer with Gradle still helps there."""
 
@@ -244,10 +271,10 @@ $ docker run -d --name cloudbird -m 512m --memory-swap 512m \\
 $ ./load.sh 300
 300 passes arrived
 $ docker ps --format '{{.Names}}  {{.Status}}'
-cloudbird  Up 21 seconds
+cloudbird  Up 4 seconds
 ```
 
-We ran this load ten times with a new container each time, and then one time with 1,000 passes. All passes arrived. The old image stopped in each of five runs with the same load.
+We ran this load ten times with a new container each time, and then one time with 1,000 passes. All passes arrived. The old image stopped in each of five runs with the same load, and in nine of ten on a second Mac.
 
 A heap can also be too small for the work. Then the fault is loud, because Java itself finds it:
 
@@ -340,26 +367,26 @@ SECTIONS = [
      "q": "How much memory did Java want, and how much did it get?",
      "next": "How do you prove that the limit stopped the app?",
      "refs": [{"title": "Java 21: all options of the command java", "url": JAVA, "kind": "docs"}]},
-    {"h": "Exit code 137", "steps": [10, 10], "still": "10.96", "body": S2, "try": T2, "no_figure": "Four codes with one meaning each are a table.",
+    {"h": "Exit code 137", "steps": [10, 11], "still": "11.96", "body": S2, "try": T2, "no_figure": "Four codes with one meaning each are a table.",
      "q": "How do you prove that the limit stopped the app?",
      "next": "Which size of the heap is correct?",
      "refs": [{"title": "Docker: what happens when the memory is full", "url": LIMITS, "kind": "docs"}]},
-    {"h": "The correct memory line", "steps": [11, 12], "still": "12.96", "body": S3, "try": T3, "no_figure": "The film draws the parts of the limit. Four options with the same three properties are a table.",
+    {"h": "The correct memory line", "steps": [12, 13], "still": "13.96", "body": S3, "try": T3, "no_figure": "The film draws the parts of the limit. Four options with the same three properties are a table.",
      "q": "Which size of the heap is correct?",
      "next": "The new line goes into the image. Why does each build of it take so long?",
      "refs": [{"title": "Java 21: MaxRAMPercentage", "url": JAVA, "kind": "docs"}]},
-    {"h": "A build that remembers", "steps": [13, 15], "still": "14.96", "body": S4, "try": T4, "no_figure": "Two words with the same properties are a table, and a workflow is a file.",
+    {"h": "A build that remembers", "steps": [14, 16], "still": "15.96", "body": S4, "try": T4, "no_figure": "Two words with the same properties are a table, and a workflow is a file.",
      "q": "How does a build skip work that is finished?",
      "next": "How do the compiler and Gradle stay out of the image?",
      "refs": [{"title": "Gradle: the build cache", "url": GRADLE + "build_cache.html", "kind": "docs"},
               {"title": "The action setup-gradle", "url": SETUP, "kind": "docs"}]},
-    {"h": "A small image in two stages", "steps": [16, 18], "still": "16.96", "body": S5, "try": T5, "no_figure": FILM,
+    {"h": "A small image in two stages", "steps": [17, 19], "still": "17.96", "body": S5, "try": T5, "no_figure": FILM,
      "q": "How do the compiler and Gradle stay out of the image?",
      "next": "Does the new image live under the same load?",
      "refs": [{"title": "Docker: builds with several stages", "url": "https://docs.docker.com/build/building/multi-stage/", "kind": "docs"},
               {"title": "Docker: cache mounts", "url": "https://docs.docker.com/build/cache/optimize/", "kind": "docs"},
               {"title": "Docker: the cache on GitHub", "url": "https://docs.docker.com/build/ci/github-actions/cache/", "kind": "docs"}]},
-    {"h": "When you need it", "steps": [19, 23], "still": "19.96", "body": S6, "try": T6, "no_figure": "Two faults with the same four properties are a table.",
+    {"h": "When you need it", "steps": [20, 24], "still": "20.96", "body": S6, "try": T6, "no_figure": "Two faults with the same four properties are a table.",
      "q": "Does the new image live, and do you need all of this?",
      "next": "Cloudbird now has a correct image. Who makes the server that runs it? The lesson [Your first Terraform](#d31) writes servers as code.",
      "refs": [{"title": "Docker: restart rules", "url": "https://docs.docker.com/reference/cli/docker/container/run/", "kind": "docs"}]},
@@ -396,8 +423,8 @@ L = {
         "title": "Be Linux for one minute",
         "steps": [
             {"say": "Docker starts Cloudbird 2.0 and gives you one number: this container can use 512 MB. You begin to count."},
-            {"say": "Java starts. It loads its code and makes its threads. You count 54 MB, and no passenger is there yet.",
-             "code": "heap and all other memory:   54 of 512 MB", "lang": "text"},
+            {"say": "Java starts. It loads its code and makes its threads. You count 56 MB, and no passenger is there yet.",
+             "code": "heap and all other memory:   56 of 512 MB", "lang": "text"},
             {"say": "Passengers come, eight at the same time. Each picture needs 8 MB of the heap. Java asks you for more memory, and you give it.",
              "code": "after  48 passes:           262 of 512 MB\nafter  88 passes:           399 of 512 MB", "lang": "text"},
             {"say": "Most of these pictures are old. You do not know this. You only count. Java knows it, but its heap can go up to 1 GB, so it waits."},
@@ -420,7 +447,7 @@ L = {
     "drill": {
         "title": "Write the two questions from memory", "minutes": 4,
         "prompt": "Close this page. A container with the name `shop` stopped. Write the command that shows its exit code, and if Linux stopped it because of memory. Then write the option that gives Java 75 percent of the limit for its heap. Compare your lines with the answer.",
-        "answer": {"lang": "bash", "src": "docker inspect \\\n  -f '{{.State.ExitCode}} {{.State.OOMKilled}}' shop\n# in the start line of the Dockerfile:\n# java -XX:MaxRAMPercentage=75 ..."}},
+        "answer": {"lang": "md", "src": "The command: `docker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' shop`\n\nThe option, in the start line of the Dockerfile: `-XX:MaxRAMPercentage=75`"}},
     "recap": ["When a container goes over its memory limit, Linux stops it at once. The app cannot write a last line.",
               "Exit code 137 and OOMKilled `true` are the proof. A new start removes it.",
               "The heap is only a part of the memory of Java. The limit counts all of it.",
@@ -447,8 +474,8 @@ L = {
         {"term": "Heap", "plain": "The memory where Java keeps the data of the app."},
         {"term": "Garbage collection", "plain": "The work of Java that removes data that nobody needs any more."},
         {"term": "Memory limit", "plain": "The most memory that a container can use."},
-        {"term": "Exit code 137", "plain": "128 and 9: the signal 9 stopped the program from outside."},
-        {"term": "OOMKilled", "plain": "Out of memory, killed: Linux stopped the container at its limit."},
+        {"term": "Signal", "plain": "A short message from Linux to a program, only a number: 15 asks it to end, 9 ends it at once."},
+        {"term": "Exit code 137, OOMKilled", "plain": "128 and 9: signal 9 stopped the program. OOMKilled true says that the memory was the reason."},
         {"term": "MaxRAMPercentage", "plain": "The option that gives the heap a part of the memory limit."},
         {"term": "Build cache", "plain": "A store of Gradle with finished work. The key is a code from all inputs."},
         {"term": "JRE", "plain": "The part of Java that runs programs. The JDK also has the compiler."}],

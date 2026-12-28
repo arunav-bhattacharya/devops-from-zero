@@ -88,7 +88,7 @@ STEPS = [
     ], ("insight", "Key idea", "The heap is only a part of the memory that Linux counts.")),
 
     step("Exit code 137", [
-        beat("At the limit, Linux stops Java with the signal 9.", "At the limit, Linux stops Java with signal nine.",
+        beat("At the limit, Linux sends signal 9 to Java: a message that means stop now.", "At the limit, Linux sends signal nine to Java: a message that means stop now.",
              ["linux", "box"], [], [("linux", "signal 9", "danger"), ("box", "stopped", "danger")], linux=V(1)),
         beat("Docker keeps the end of the container: 137, and OOMKilled is true.", "Docker keeps the end of the container: one hundred thirty-seven, and O O M killed is true.",
              ["post"], [], [("post", "137, OOMKilled true", "violet")]),

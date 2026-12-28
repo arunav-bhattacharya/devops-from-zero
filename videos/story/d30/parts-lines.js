@@ -8,6 +8,8 @@ Object.assign(KIT.LINES, {
  "$ ./load.sh 300": "<tspan fill=\"#3FD36B\">./load.sh</tspan> 300",
  "$ docker ps -a": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">ps</tspan> <tspan fill=\"#3CCFE0\">-a</tspan>",
  "$ docker logs --tail 2 cloudbird": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">logs</tspan> <tspan fill=\"#3CCFE0\">--tail</tspan> 2 cloudbird",
+ "$ docker run -d --name try cloudbird:2.0": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">run</tspan> <tspan fill=\"#3CCFE0\">-d</tspan> <tspan fill=\"#3CCFE0\">--name</tspan> try cloudbird:2.0",
+ "$ docker stop try": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">stop</tspan> try",
  "$ docker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' cloudbird": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">inspect</tspan> <tspan fill=\"#3CCFE0\">-f</tspan> <tspan fill=\"#E9CF5E\">'{{.State.ExitCode}} {{.State.OOMKilled}}'</tspan> cloudbird",
  "$ docker rm cloudbird": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">rm</tspan> cloudbird",
  "$ docker run --rm -m 512m cloudbird:2.0 \\": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">run</tspan> <tspan fill=\"#3CCFE0\">--rm</tspan> <tspan fill=\"#3CCFE0\">-m</tspan> 512m cloudbird:2.0 \\",
@@ -19,5 +21,6 @@ Object.assign(KIT.LINES, {
  "$ docker build -t cloudbird:2.1 .": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">build</tspan> <tspan fill=\"#3CCFE0\">-t</tspan> cloudbird:2.1 <tspan fill=\"#D392F0\">.</tspan>",
  "    -p 8080:8080 cloudbird:2.1": "    <tspan fill=\"#3CCFE0\">-p</tspan> 8080:8080 cloudbird:2.1",
  "$ docker ps": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">ps</tspan>",
+ "$ ./load.sh 60": "<tspan fill=\"#3FD36B\">./load.sh</tspan> 60",
  "$ docker logs cloudbird | grep 500": "<tspan fill=\"#3FD36B\">docker</tspan> <tspan fill=\"#E9CF5E\">logs</tspan> cloudbird | <tspan fill=\"#3FD36B\">grep</tspan> 500"
 });

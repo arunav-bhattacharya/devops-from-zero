@@ -7,20 +7,21 @@
   var mono = function (x, y, s, z, f) { return '<text class="mono" xml:space="preserve" x="' + x + '" y="' + y + '" style="font-size:' + (z || 20) + 'px;' + (f || '') + '">' + s + '</text>'; };
   var big = function (x, y, s, z, c, o, a) { return part('<text class="own" x="' + x + '" y="' + y + '"' + (a ? ' text-anchor="' + a + '"' : '') + ' style="font-size:' + z + 'px;font-weight:700;fill:' + c + '">' + s + '</text>', KP(o)); };
 
-  S[11] = function () {
+  S[12] = function () {
     k.dir = 'cloudbird';
     var s = '', X = 96, W = 700, y = function (i) { return 170 + i * 38; }, R = k.box30(860, 622, 312, 444), q;
     s += t.term(X, 104, W, 304, 'Terminal of Daniel', { on: 0, now: [] }) + t.cmd(X + 12, y(0), W - 24, '$ docker rm cloudbird', { on: 1, now: ['1@removes'], wait: 0 }) + t.cmd(X + 12, y(1), W - 24, 'cloudbird', { on: 1, wait: '@container', now: [] });
     s += ['$ docker run --rm -m 512m cloudbird:2.0 \\', '    java -XX:+PrintFlagsFinal -version 2&gt;/dev/null \\', "    | grep ' MaxHeapSize'"].map(function (q, i) { return t.cmd(X + 12, y(2 + i), W - 24, q, { on: 2, now: i === 1 ? ['2@largest'] : ['2@asks'], wait: 0 }); }).join('') + t.cmd(X + 12, y(5), W - 24, 'size_t MaxHeapSize = 134217728', { on: 3, now: ['3@answer', '3@bytes'], wait: 0 });
     s += t.who('Daniel', X + 46, 516, .95, { on: 0, off: 4, now: ['1@daniel'] }, {}, 0) + k.duo(X + 112, 426, W - 112, 'No option -Xmx1g now', 'What does Java take by itself?', { on: 1, off: 4, now: ['1@option'], wait: '@without' }, C.BLUE[1], {}, { on: 2, off: 4, wait: '@asks' }) + big(X + 112, 596, '128 MB', 52, '#1F4FA8', { on: 3, off: 4, now: ['3@megabytes'], wait: '@hundred' });
-    s += k.duo(X, 426, W, 'Java reads the limit', 'It takes one quarter for the heap', { on: 4, now: ['4@reads'], wait: 0 }, '#7FA487', {}, { on: 4, wait: '@quarter' }) + k.duo(X, 534, W, 'Safe, but small', 'Three quarters do nothing', { on: 5, off: 6, now: ['5@safe'], wait: '@safe' }, SAND, {}, { on: 5, off: 6, wait: '@three' }) + k.duo(X, 534, W, 'The fixed number was the fault', 'With no number, Java looks at the limit itself', { on: 6, now: ['6@fixed'], wait: 0 }, '#C07F6E', {}, { on: 6, wait: '@looks' });
+    s += k.duo(X, 426, W, 'Java reads the limit', 'It takes one quarter for the heap', { on: 4, now: ['4@reads'], wait: 0 }, '#7FA487', {}, { on: 4, wait: '@quarter' }) + k.duo(X, 534, W, 'Safe, but small', 'More than half does nothing', { on: 5, off: 6, now: ['5@safe'], wait: '@safe' }, SAND, {}, { on: 5, off: 6, wait: '@half' }) + k.duo(X, 534, W, 'The fixed number was the fault', 'With no number, Java looks at the limit itself', { on: 6, now: ['6@fixed'], wait: 0 }, '#C07F6E', {}, { on: 6, wait: '@looks' });
     s += R.wall({ on: 2, now: ['2@limit', '4@limit'], wait: '@container' }) + R.heap('h11', 0, 128, { on: 3, now: ['3@megabytes'], wait: '@hundred' }, { word: 'heap', sub: '128 MB', z: 28 });
-    s += part('<g class="own"><path d="M' + R.x + ',' + R.y(256) + ' h312 M' + R.x + ',' + R.y(384) + ' h312' + '" stroke="#8794AE" stroke-width="2.500" stroke-dasharray="9 8"/></g>' + [1, 2, 3].map(function (i) { return ''; }).join(''), KP({ on: 4, now: [], wait: '@quarter' }));
-    s += [1, 2, 3].map(function (i) { return part('<g class="own"><rect x="' + (R.x + 14) + '" y="' + (R.y(128 * (i + 1)) + 14) + '" width="284" height="83" rx="10" fill="#F6ECDA" stroke="' + SAND + '" stroke-width="2"/></g>' + text(R.x + 156, R.y(128 * i + 64) + 8, 'does nothing', { a: 'middle', s: 'font-weight:600;fill:#7A5A22' }), KP({ on: 5, now: [], wait: '@quarters+' + (3 - i) * 160 })); }).join('');
+    s += part('<g class="own"><path d="M' + R.x + ',' + R.y(256) + ' h312 M' + R.x + ',' + R.y(384) + ' h312' + '" stroke="#8794AE" stroke-width="2.500" stroke-dasharray="9 8"/></g>' + [1, 2, 3].map(function (i) { return ''; }).join(''), KP({ on: 4, off: '5@but', now: [], wait: '@quarter' }));
+    // the other memory of step 9 (about 100 MB) also lives in the three quarters: 512 - 128 - 100 = 284 MB do nothing
+    s += R.rest({ on: 5, now: [], wait: '@but' }, { mb: 100, at: 128, word: 'other memory' }) + part('<g class="own"><rect x="' + (R.x + 14) + '" y="' + (R.y(512) + 14) + '" width="284" height="' + (R.y(228) - R.y(512) - 28) + '" rx="10" fill="#F1F4F9" stroke="#8794AE" stroke-width="2.500" stroke-dasharray="9 8"/></g>' + text(R.x + 156, R.y(370) - 6, 'does nothing', { a: 'middle', s: 'font-size:28px;font-weight:700;fill:#46536C' }) + text(R.x + 156, R.y(370) + 30, 'about 280 MB', { a: 'middle', s: 'font-weight:600;fill:#46536C' }), KP({ on: 5, now: ['5@half'], wait: '@half' }));
     return { s: s, dy: 0 };
   };
 
-  S[12] = function () {
+  S[13] = function () {
     k.dir = 'cloudbird';
     var s = '', X = 96, W = 676, y = function (i) { return 168 + i * 36; }, R = k.box30(830, 626, 334, 226), a = function (o) { return Object.assign({ off: '5@gigabyte' }, o); };
     s += t.term(X, 104, W, 252, 'Terminal of Daniel', { on: 2, now: [], wait: 0 }) + part('<rect class="hl" x="89" y="97" width="690" height="266" rx="20"/><rect class="sheet" x="96" y="104" width="676" height="252" rx="14"/>' + text(300, 216, 'A busy day', { s: 'font-size:34px;font-weight:700' }) + text(300, 262, 'Daniel wants a larger heap', { s: 'font-size:26px' }), KP({ on: 0, off: 2, now: ['1@busy'] })) + t.who('Daniel', 200, 268, 1.7, { on: 0, off: 2, now: ['1@daniel'] }, {}, 0);
@@ -42,7 +43,7 @@
     var r = k.typed({ s: s, dy: 0 }, 7); return r;
   };
 
-  S[13] = function () {
+  S[14] = function () {
     var s = '', X = 96, W = 640, H = 36, RX = 764, RW = 420, y = function (i) { return 104 + 60 + H * (i + .5); }, F = ['FROM eclipse-temurin:21-jdk', 'WORKDIR /src', 'COPY . .', 'RUN ./gradlew --no-daemon installDist', 'CMD [' + D.s('"java"') + ', ' + D.s('"-Xmx1g"') + ', \\', '    ' + D.s('"-cp"') + ', ' + D.s('".../lib/*"') + ', ' + D.s('"cloudbird.App"') + ']'], now = { 3: ['2@copies'], 4: ['2@runs', '3@runs', '4@step'], 5: ['1@line'] };
     F = F.map(function (q) { return q.replace(/^(FROM|WORKDIR|COPY|RUN|CMD)/, function (m) { return D.k(m); }); });
     s += t.ide(X, 104, W, 64 + 6 * H + 6, 'Dockerfile', { on: 0, now: ['1@dockerfile'] }, 'the old one') + F.map(function (q, i) { return t.src(X + 8, y(i), W - 16, i + 1, q, { on: 0, now: now[i + 1] || [] }, i === 3 ? '' : ''); }).join('');
@@ -58,7 +59,7 @@
     return { s: s, dy: 0 };
   };
 
-  S[14] = function () {
+  S[15] = function () {
     k.dir = 'cloudbird';
     var s = '', X = 96, W = 672, y = function (i) { return 290 + i * 34; }, RX = 790, RW = 394, N = ['compileJava', 'compileTestJava', 'test'], K = ['a41f', '7c02', 'e95b'], Y = [198, 316, 434];
     s += t.ide(X, 104, W, 104, 'gradle.properties', { on: 2, now: ['2@file'], wait: 0 }) + t.src(X + 8, 180, W - 16, 1, 'org.gradle.caching=' + D.n('true'), { on: 2, now: ['2@line', '2@turns'], wait: '@line' }, '');
@@ -73,13 +74,13 @@
     // the second build
     s += t.term(X, 228, W, 390, 'Terminal: two builds', { on: 4, now: [], wait: 0 }) + t.typ('c14', X + 12, y(0), W - 24, '$ ./gradlew clean build --console=plain', { on: 4, now: ['4@gradlew'], wait: 0 }, 200, 42);
     s += G.out(X + 12, y(1), W - 24, [['BUILD SUCCESSFUL in 2s', { on: 4, wait: '@gradlew+600', now: [] }], ['8 actionable tasks: 8 executed', { on: 4, wait: '@gradlew+600', now: [] }]], 34) + t.cmd(X + 12, y(3), W - 24, '$ ./gradlew clean build --console=plain', { on: 4, wait: '@build+500', now: ['4@clean'] });
-    s += [['&gt; Task :app:clean', { on: 4, wait: '@clean', now: ['4@deletes'] }], ['&gt; Task :app:compileJava FROM-CACHE', { on: 5, wait: '@lines', now: ['5@from', '6@classes'] }], ['&gt; Task :app:compileTestJava FROM-CACHE', { on: 5, wait: '@lines', now: ['5@from', '6@classes'] }], ['&gt; Task :app:test FROM-CACHE', { on: 5, wait: '@lines', now: ['5@from', '6@test'] }], ['BUILD SUCCESSFUL in 467ms', { on: 5, wait: '@cache', now: [] }]].map(function (q, i) { return t.cmd(X + 12, y(4 + i), W - 24, q[0].replace('FROM-CACHE', '<tspan fill="#5FD38D" font-weight="700">FROM-CACHE</tspan>').replace(/^BUILD SUCCESSFUL/, '<tspan fill="#5FD38D" font-weight="700">BUILD SUCCESSFUL</tspan>'), q[1]); }).join('');
+    s += [['&gt; Task :app:clean', { on: 4, wait: '@clean', now: ['4@deletes'] }], ['&gt; Task :app:compileJava FROM-CACHE', { on: 5, wait: '@lines', now: ['5@from', '6@classes'] }], ['&gt; Task :app:compileTestJava FROM-CACHE', { on: 5, wait: '@lines', now: ['5@from', '6@classes'] }], ['&gt; Task :app:test FROM-CACHE', { on: 5, wait: '@lines', now: ['5@from', '6@test'] }], ['BUILD SUCCESSFUL in 762ms', { on: 5, wait: '@cache', now: [] }]].map(function (q, i) { return t.cmd(X + 12, y(4 + i), W - 24, q[0].replace('FROM-CACHE', '<tspan fill="#5FD38D" font-weight="700">FROM-CACHE</tspan>').replace(/^BUILD SUCCESSFUL/, '<tspan fill="#5FD38D" font-weight="700">BUILD SUCCESSFUL</tspan>'), q[1]); }).join('');
     s += t.cmd(X + 12, y(9), W - 24, '8 actionable tasks: 5 executed, 3 from cache', { on: 5, wait: '@cache', now: [] });
     s += [0, 1, 2].map(function (i) { return k.dot('m14' + i, '#3E8587', 'package') + t.ok(RX + RW - 24, Y[i] + 8, { on: 6, now: [], wait: '@same+' + i * 120 }); }).join('');
     var r = k.typed({ s: s, dy: 0, go: each(6, function (n, mv) { [0, 1, 2].forEach(function (i) { k.along('m14' + i, 'M' + (RX + 62) + ',' + (Y[i] + 45) + ' L' + (X + 540) + ',' + y(5 + i), mv && n === 5, L(5, '@from', 0) + i * 200, 800); }); }) }, 6); return r;
   };
 
-  S[15] = function () {
+  S[16] = function () {
     var s = '', X = 96, Y = 104, H = 36, IW = 640, off = {}, RX = 764, RW = 420, nm = [[], [], ['3@action'], ['5@command', '5@gradlew']];
     // sentence 1: the way of the code
     [['laptop', 'The laptop of Daniel', 0], ['github', 'GitHub: build and test', '@github'], ['server', 'The server', '@server']].forEach(function (q, i) { var x = 96 + i * 384; s += part('<rect class="hl" x="' + (x - 7) + '" y="223" width="334" height="234" rx="22"/><rect class="sheet" x="' + x + '" y="230" width="320" height="220" rx="16"/>' + (q[0] === 'github' ? k.logo('github', x + 160, 318, 108) : k.known(q[0], x + 160, 318, 112)) + text(x + 160, 420, q[1], { a: 'middle', s: 'font-weight:650' }), KP({ on: q[0] === 'laptop' ? 0 : 1, off: 2, now: [q[0] === 'server' ? '1@server' : '1@pipeline'], wait: q[0] === 'github' ? '@before' : q[2] })); if (i) s += t.ar('M' + (x - 58) + ',340 h36', [x - 10, 340], { on: 1, off: 2, now: [], wait: i === 1 ? '@before' : '@server' }, NAVY, { w: 4 }); });

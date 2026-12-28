@@ -21,6 +21,8 @@ else:
     v = J["view"] = deep(J.get("view") or {})
     put(p, json.dumps(J, indent=1, ensure_ascii=False) + "\n", f"a new step {n} of {len(J['steps'])}, view {json.dumps(v)}")
 print("\nLOOK, numbers of steps in other files:")
+for a, l in enumerate((F / "story.json").read_text().split("\n"), 1):      # limits and pictures can name a step
+    if m := re.search(r"\b[Ss]teps? \d+", l): print(f"  videos/story/{i}/story.json:{a}: {m[0]}")
 for p in [*T.glob(f"redo/brief/gen/{i}*.py"), T / f"docs/stories/notes/{i}.md", *F.glob("scenes*.js"), *F.glob("parts*.js")]:
     if p.name in ("parts-cues.js", "parts-lines.js") or not p.exists(): continue
     for a, l in enumerate(p.read_text().split("\n"), 1):

@@ -73,10 +73,10 @@
     return { s: s, dy: 0 };
   };
 
-  S[10] = function () {
+  S[11] = function () {
     k.dir = 'cloudbird';
     var s = '', Y = 178, big = function (n, x, w, c, o) { return part('<rect class="hl" x="' + (x - 7) + '" y="' + (Y - 81) + '" width="' + (w + 14) + '" height="118" rx="26"/><g class="own"><rect x="' + x + '" y="' + (Y - 74) + '" width="' + w + '" height="104" rx="20" fill="' + k.twoTone(c) + '"/><text x="' + (x + w / 2) + '" y="' + Y + '" text-anchor="middle" style="font-size:58px;font-weight:700;fill:#fff">' + n + '</text></g>', KP(o)); }, sg = function (q, x, o) { return part('<text class="own" x="' + x + '" y="' + (Y - 4) + '" text-anchor="middle" style="font-size:50px;font-weight:700;fill:#1F2A44">' + q + '</text>', KP(Object.assign({ now: [] }, o))); };
-    s += '<g id="q10">' + big('137', 160, 190, BAD, { on: 0, now: ['1@number', '1@hundred'] }) + t.txt(255, 248, 'The exit code', { on: 0 }, { a: 'middle', s: 'font-weight:650' }) + sg('=', 440, { on: 2, wait: '@hundred' }) + big('128', 530, 190, '#46536C', { on: 2, now: ['2@first'], wait: '@hundred' }) + sg('+', 810, { on: 2, wait: '@nine' }) + big('9', 900, 190, BAD, { on: 2, now: ['3@nine'], wait: '@nine' });
+    s += '<g id="q10">' + big('137', 160, 190, BAD, { on: 0, now: ['1@number', '1@hundred'] }) + t.txt(255, 248, 'The exit code', { on: 0 }, { a: 'middle', s: 'font-weight:650' }) + sg('=', 440, { on: 2, wait: '@hundred' }) + big('128', 530, 190, '#46536C', { on: 2, now: ['2@signal'], wait: '@hundred' }) + sg('+', 810, { on: 2, wait: '@nine' }) + big('9', 900, 190, BAD, { on: 2, now: ['3@nine'], wait: '@nine' });
     s += t.txt(625, 248, 'A signal stopped it', { on: 2, wait: '@signal' }, { a: 'middle', s: 'font-weight:650' }) + t.txt(995, 248, 'Stop now', { on: 3, wait: '@stop' }, { a: 'middle', s: 'font-weight:650;fill:#8E3A26' }) + '</g>';
     // Linux stops the container
     s += part('<rect class="hl" x="89" y="283" width="244" height="158" rx="20"/><rect class="sheet" x="96" y="290" width="230" height="144" rx="14"/>' + k.known('linux', 211, 346, 80) + text(211, 416, 'Linux', { a: 'middle', s: BIG }), KP({ on: 3, off: 7, now: ['4@linux'], wait: 560 }));
@@ -87,5 +87,28 @@
     s += part('<g class="own"><rect x="330" y="552" width="430" height="38" rx="9" fill="#fff"/></g><text class="own" x="545" y="578" text-anchor="middle" style="font-size:22px;font-weight:650;fill:#8E3A26">OOM killed = out of memory, killed</text>', KP({ on: 6, now: ['6@out'], wait: '@short' }));
     s += part('<rect class="hl" x="89" y="283" width="1102" height="158" rx="20"/><rect class="sheet" x="96" y="290" width="1088" height="144" rx="14"/>' + k.known('server', 176, 362, 84) + text(250, 340, 'On the server', B) + text(250, 414, 'A new start sets it back', { c: 'k' }) + mono(250, 380, '0 false', 28, 'font-weight:700;fill:#7A5A22'), KP({ on: 7, now: ['7@gone', '7@false'], wait: 0 }));
     return { s: s, dy: 0, go: each(7, function (n, mv) { var a = [0, 150], c = [385, 150]; k.fly('q10', mv && (n === 2 || n === 3), n < 2 ? [[0, c, 1]] : n === 2 ? (mv ? [[0, c, 1, E], [700, a, 1]] : [[0, a, 1]]) : mv && n === 3 ? [[0, a, 1, E], [560, [0, 0], 1]] : [[0, [0, 0], 1]]); }) };
+  };
+
+  // what a signal is: a number that Linux sends. Two containers, two numbers, two ends
+  S[10] = function () {
+    k.dir = 'cloudbird';
+    var s = '', RX = 776, y = function (i) { return 456 + i * 32; }, Y = [102, 252], H = 128;
+    s += part('<rect class="hl" x="89" y="95" width="214" height="292" rx="20"/><rect class="sheet" x="96" y="102" width="200" height="278" rx="14"/>' + k.known('linux', 196, 218, 100) + text(196, 316, 'Linux', { a: 'middle', s: BIG }), KP({ on: 1, now: ['1@linux'], wait: 0 }));
+    [[15, '#2F6FD8', '@fifteen', 2, 'try'], [9, BAD, '@nine', 4, 'cloudbird']].forEach(function (q, i) {
+      var m = Y[i] + H / 2, on = q[3], cr = function (st, o) { return part(k.crate(524, Y[i], 236, H, q[4], { sign: 'cloudbird', fs: 26, state: st }), KP(o)); }, end = i ? [4, '@removes'] : [3, '@ends'];
+      s += cr('', { on: on, off: end.join(''), now: [on + (i ? '@program' : '@container')], wait: i ? 0 : '@second' }) + cr(i ? 'dead' : 'off', { on: end[0], now: [end.join('')], wait: end[1] });
+      s += t.ar('M304,' + m + ' H492', [508, m], { on: on, now: [], wait: q[2] }, q[1], { w: 6, k: 1.5 });
+      s += part('<g id="g10' + i + '"><circle class="own" cx="0" cy="0" r="34" fill="#fff" stroke="' + q[1] + '" stroke-width="5"/><text class="own" x="0" y="13" text-anchor="middle" style="font-size:36px;font-weight:700;fill:' + q[1] + '">' + q[0] + '</text></g>', KP({ on: on, now: [], wait: q[2] }));
+      s += t.tag('Signal ' + q[0], 398, m + 56, { on: 5, now: ['5@signal'], wait: '@signal' });
+    });
+    s += part('<g class="own"><circle cx="398" cy="241" r="34" fill="#fff" stroke="#46536C" stroke-width="5" stroke-dasharray="9 7"/><text x="398" y="255" text-anchor="middle" style="font-size:36px;font-weight:700;fill:#46536C">?</text></g>', KP({ on: 1, off: 2, now: [], wait: '@message' })) + t.txt(452, 236, 'A message', { on: 1, off: 2, wait: '@message' }, { s: BIG }) + t.txt(452, 270, 'Only a number', { on: 1, off: 2, wait: '@only' }, { s: 'font-size:24px' });
+    s += k.duo(RX, Y[0] + 17, 408, '15: please end', 'It can finish its work', { on: 2, now: ['2@please', '3@finish'], wait: '@please' }, '#2F6FD8', {}, { on: 3, wait: '@finish' }) + k.duo(RX, Y[1] + 17, 408, '9: stop now', 'The program never sees it', { on: 4, now: ['4@stop', '4@never'], wait: '@stop' }, BAD, {}, { on: 4, wait: '@never' });
+    s += t.term(96, 396, 652, 244, 'Terminal of Daniel', { on: 2, now: [], wait: 0 }) + t.cmd(108, y(0), 616, '$ docker run -d --name try cloudbird:2.0', { on: 2, now: ['2@second'], wait: '@tries' }) + t.cmd(108, y(1), 616, '$ docker stop try', { on: 2, now: ['2@docker'], wait: '@docker' });
+    s += t.cmd(108, y(2), 616, 'try', { on: 2, now: [], wait: '@please' }) + t.cmd(108, y(3), 616, '$ docker ps -a', { on: 6, now: ['6@docker'], wait: 0 }) + t.cmd(108, y(4), 616, 'try         Exited (143)', { on: 6, now: ['6@forty'], wait: '@shows' }) + t.cmd(108, y(5), 616, 'cloudbird   Exited (137)', { on: 6, now: [], wait: '@shows' });
+    // 143 = 128 + 15, and why 128
+    var bx = function (n, x, w, c, o) { return part('<rect class="hl" x="' + (x - 6) + '" y="402" width="' + (w + 12) + '" height="90" rx="20"/><g class="own"><rect x="' + x + '" y="408" width="' + w + '" height="78" rx="15" fill="' + k.twoTone(c) + '"/><text x="' + (x + w / 2) + '" y="461" text-anchor="middle" style="font-size:42px;font-weight:700;fill:#fff">' + n + '</text></g>', KP(o)); }, sg = function (q, x, o) { return t.txt(x, 460, q, o, { a: 'middle', s: 'font-size:38px;font-weight:700' }); };
+    s += bx('143', 764, 118, '#2C86B8', { on: 6, now: ['6@forty'], wait: '@forty' }) + sg('=', 906, { on: 6, wait: '@twenty' }) + bx('128', 930, 118, '#46536C', { on: 6, now: ['7@why'], wait: '@twenty' }) + sg('+', 1070, { on: 6, wait: '@fifteen' }) + bx('15', 1092, 92, '#2F6FD8', { on: 6, now: ['6@fifteen'], wait: '@fifteen' });
+    s += k.duo(764, 516, 420, '0 to 127: the program itself', 'Above 128: a signal ended it', { on: 7, now: ['7@small', '7@above'], wait: '@small' }, '#46536C', {}, { on: 7, wait: '@signal' });
+    return { s: s, dy: 0, go: each(7, function (n, mv) { [[2, '@fifteen', 0], [4, '@nine', 1]].forEach(function (q) { var m = Y[q[2]] + H / 2, id = 'g10' + q[2]; if (mv && n === q[0]) { var u = L(n, q[1], 0); k.fly(id, mv, [[0, [330, m], 1], [u, [330, m], 1, E], [u + 800, [398, m], 1]]); } else k.fly(id, false, [[0, [398, m], 1]]); }); }) };
   };
 })();

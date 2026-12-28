@@ -32,11 +32,11 @@
 | 7 | What is lint? |  | 37 s |
 | 8 | What does needs do? |  | 28 s |
 | 9 | Red after one minute |  | 36 s |
-| 10 | What is a matrix? |  | 35 s |
+| 10 | What is a matrix? |  | 41 s |
 | 11 | Green on one, red on the other |  | 36 s |
 | 12 | What is a cache? |  | 30 s |
 | 13 | What is a cache key? |  | 46 s |
-| 14 | What is an artifact? |  | 41 s |
+| 14 | What is an artifact? |  | 42 s |
 | 15 | The full pipeline in one picture |  | 27 s |
 | 16 | Fast is not enough |  | 33 s |
 | 17 | What is a ruleset? |  | 32 s |
@@ -46,7 +46,7 @@
 | 21 | Dos and don’ts |  | 37 s |
 | 22 | The train again, and your turn |  | 38 s |
 
-Total: about 12:35.
+Total: about 12:42.
 
 ### 1. The day of the release
 
@@ -153,19 +153,20 @@ Total: about 12:35.
 
 ### 10. What is a matrix?
 
-**Picture:** At the left the laptop of Zoe with the sign of Python and 3.14, at the right the server of the shop (a rack) with 3.13. At “says nothing” a green tick on the laptop and a question mark on the server. Then the editor: `strategy:`, `matrix:`, `python: ["3.13", "3.14"]`, and in the step “Get Python” the line `python-version: ${{ matrix.python }}`. At “one text” the card test stands alone; at “list” it opens into two cards, one for each version. At “names” the two names as GitHub writes them: “test (3.13)” and “test (3.14)”, on the lines of the pull request.
+**Picture:** At the left the laptop of Zoe with the sign of Python and 3.14, at the right the server of the shop (a rack) with 3.13. At “says nothing” a green tick on the laptop and a question mark on the server. Then the editor: `strategy:`, `matrix:`, `python: ["3.13", "3.14"]`, and in the step “Get Python” the line `python-version: ${{ matrix.python }}`. At “one text” the card test stands alone; at “list” it opens into two cards, one for each version. At “brackets” the sign `${{ matrix.python }}` large, and at “puts” 3.13 and 3.14 stand in its place, one for each job. At “names” the two names as GitHub writes them: “test (3.13)” and “test (3.14)”, on the lines of the pull request.
 
 1. Zoe has Python three point fourteen on her laptop. The server has three point thirteen.
 2. So a green test on her laptop says nothing about the server.
 3. Must she write the job test two times? No, she uses a matrix.
 4. A matrix makes more than one job from one text.
 5. She gives it a list with two versions, and GitHub starts one job for each of them.
-6. The two jobs start together, so the second version costs almost no time.
-7. Each one has a name of its own, with the version in it.
+6. A sign in brackets keeps the place in the file. GitHub puts the version there before it starts.
+7. The two jobs start together, so the second version costs almost no time.
+8. Each one has a name of its own, with the version in it.
 
 ### 11. Green on one, red on the other
 
-**Picture:** The editor with the new file order.py: `return f"order-{uuid.uuid7()}"`, the part uuid7 marked. Under it the laptop with 3.14 and “3 passed”. Then the two cards of the matrix: “test (3.14)” gets a tick, “test (3.13)” gets a cross, with the real line “AttributeError: module 'uuid' has no attribute 'uuid7'”. At “fail-fast” the line `fail-fast: false` comes into the file. At “stops” for a moment the line is not there: the other card gets a grey line before its end. Then it comes back, and both cards have their result. At the end the branch with order.py goes away, and the pull request 21 stands there again.
+**Picture:** The editor with the new file order.py: `return f"order-{uuid.uuid7()}"`, the part uuid7 marked. Under it the laptop with 3.14 and “4 passed”. Then the two cards of the matrix: “test (3.14)” gets a tick, “test (3.13)” gets a cross, with the real line “AttributeError: module 'uuid' has no attribute 'uuid7'”. At “fail-fast” the line `fail-fast: false` comes into the file. At “stops” for a moment the line is not there: the other card gets a grey line before its end. Then it comes back, and both cards have their result. At the end the branch with order.py goes away, and the pull request 21 stands there again.
 
 1. Does this find a real fault? On a second branch, Zoe writes a number for each order.
 2. She uses uuid seven, a new function of Python. On her laptop, all tests are green.
@@ -206,7 +207,7 @@ Total: about 12:35.
 2. An artifact is a file that a job gives to GitHub before the machine goes.
 3. Zoe adds a last step for it. The name of the file has the Python version in it.
 4. But after a red test, the next steps do not start. And then she needs the report most.
-5. So this step gets a condition: if not cancelled. Now it also runs after a red test.
+5. So the step gets a condition, a question: did a person stop the run? If not, the report is saved.
 6. With gh run download, the two reports come to her laptop.
 7. A cache helps the next run. An artifact is a result, for a person or for another job.
 
@@ -257,7 +258,7 @@ Total: about 12:35.
 
 ### 19. Red means stop
 
-**Picture:** The terminal, branch free-delivery. typed: gh pr merge --squash. The answer: “X Pull request bookshop#21 is not mergeable:” and “the base branch policy prohibits the merge.” (one line, broken in two; the name of the owner is left out). The door to main is closed, with a green tick: this is right. Then `git revert --no-edit HEAD`, `git push`, and `gh pr checks --watch` with four ticks: lint, test (3.13), test (3.14), build. The door opens. `gh pr merge --squash` again (not typed), with the line “✓ Squashed and merged pull request bookshop#21 ...”, and the change goes as one point onto main. At the last sentence the list of commits on main with a green tick.
+**Picture:** The terminal, branch free-delivery. typed: gh pr merge --squash. The answer: “X Pull request bookshop/shop#21 is not mergeable:” and “the base branch policy prohibits the merge.” (one line, broken in two). The door to main is closed, with a green tick: this is right. Then `git revert --no-edit HEAD`, `git push`, and `gh pr checks --watch` with four ticks: lint, test (3.13), test (3.14), build. The door opens. `gh pr merge --squash` again (not typed), with the line “✓ Squashed and merged pull request bookshop/shop#21 ...”, and the change goes as one point onto main. At the last sentence the list of commits on main with a green tick.
 
 1. The wrong discount is still there. Zoe tries the merge: gh pr merge, with squash.
 2. GitHub refuses: the base branch policy prohibits the merge. The base branch is main.
@@ -280,13 +281,13 @@ Total: about 12:35.
 
 ### 21. Dos and don’ts
 
-**Picture:** Two columns: three things to do (green ticks), three things not to do (red crosses), each with its reason. Beside the second one, small: `cancel-in-progress`, and an old run gets a grey line when a new push comes. Beside the third one: `timeout-minutes: 10`. Beside the path filter: a check with a clock that never ends. Beside the last one: a cross that comes and goes with no change in the code.
+**Picture:** Two columns: three things to do (green ticks), three things not to do (red crosses), each with its reason. Beside the second one, small: `cancel-in-progress`, and an old run gets a grey line when a new push comes. Beside the third one: `timeout-minutes: 10`. Beside the check that starts only for some files (`paths:`): a check with a clock that never ends. Beside the last one: a cross that comes and goes with no change in the code.
 
 1. Some rules keep a pipeline useful.
 2. Put the quick check first, because people read an answer that comes in time.
 3. Stop the old run when a new push comes, because nobody needs its result.
 4. Set a time limit for each job, because a job that hangs also blocks the merge.
-5. Do not put a path filter on a required check. If it never starts, the merge waits.
+5. Do not start a required check only for some files. If it does not start, the merge waits.
 6. Do not put a password into a cache, because each pull request can read it.
 7. Do not require a test that is red by chance. It teaches people to ignore red.
 

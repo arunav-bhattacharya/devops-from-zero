@@ -152,7 +152,7 @@ STEPS = [
         beat("You work alone with quick checks? Then one job is enough, style first.", None,
              ["lint"], [("lint", "msg")], [("lint", "one job", "sand")]),
         beat("Your team merges before the result? Then use three jobs and the rule.", None,
-             ["main"], [("tests", "msg"), ("main", "req", 1200)], [("main", "the rule", "violet"), ("low", "needs", "violet")]),
+             ["main"], [("tests", "msg"), ("main", "req", 1200)], [("lint", "quick, so first", "sand"), ("main", "the rule", "violet"), ("low", "needs", "violet")]),
         beat("On the day of the release, main is green, and Zoe can send it.", None,
              ["main"], [], [("main", "green", "mint")], main=checks("ok", "ok", "ok")),
     ], ("tip", "Do this", "Look at your last ten merges. Which ones came before the result?"),

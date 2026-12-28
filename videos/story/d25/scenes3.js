@@ -14,7 +14,7 @@
       s += J.life(X[i] + 24, 160, W - 48, n, [['', 2, w, '', ['2' + w]], [i < 2 ? 'run' : 'wait', 4, '@start', '', i < 2 ? ['4@start'] : []]], { icon: ic[i], h: 78, fs: 30 }) + D.t(X[i] + W / 2, 290, ['Checks the style', 'Starts the tests', 'Makes the image'][i], 27, A(3, ['@lint', '@test', '@build'][i], ['3' + w]), 0, 'middle');
       s += D.t(X[i] + W / 2, 346, i < 2 ? 'Starts at once' : 'Waits', 24, A(4, '@start'), i < 2 ? D.BLUET : D.GREYT, 'middle');
     });
-    s += t.win(96, 410, 560, 232, 'Pull request 21', 'github', A(5, '@line', ['5@line'])) + R.checks(116, 472, 520, N.map(function (n, i) { return [n, ['bad', 'ok', 'skip'][i], '', A(5, '@tick', ['5@tick'])]; }), A(5, '@line', []));
+    s += t.win(96, 410, 560, 232, 'Pull request 21', 'github', A(5, '@line', ['5@line'])) + R.checks(116, 472, 520, N.map(function (n, i) { return [n, ['bad', 'ok', 'wait'][i], '', A(5, '@tick', i < 2 ? ['5@tick'] : [])]; }), A(5, '@line', []));
     s += N.map(function (n, i) { return D.t(164, 503.400 + i * 48, n, 21, A(5, '@line', [], '5@tick'), 0, 0, 650); }).join('');
     var e = D.yed(680, 410, 504, [2, 3, 4, 5], A(6, 0, ['6@workflow'])); s += e.s + D.yls(e, [2], A(6, 0)) + D.yl(e, 5, A(6, 0, ['6@pull'])) + D.yl(e, 3, A(6, 0, ['6@push'])) + D.yl(e, 4, A(6, 0, ['6@main']));
     return { s: s, dy: 0, go: D.go(6, [0, 1, 2].map(function (i) { var from = [M.X(7), M.X(19), M.X(24.5)][i], to = X[[2, 1, 0][i]] + W / 2; return G.track('o6' + i, [0, 0, 1], [[2, '@makes', [to - from, -250, 0], 860]]); }).concat([function (n, mv) { M.grow('b6a', mv && n === 4, L(4, '@start', 0), 160); M.grow('b6b', mv && n === 4, L(4, '@start', 0), 1200); }])) };

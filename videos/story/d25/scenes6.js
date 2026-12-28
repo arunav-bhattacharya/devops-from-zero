@@ -17,7 +17,7 @@
 
   S[21] = function () {
     return { s: k.dos([['Put the quick check first', 'People read an early answer', 2, '@put', '@people'], ['Stop the old run after a new push', 'Nobody needs its result', 3, '@stop', '@nobody'], ['Set timeout-minutes: 10', 'A job that hangs blocks the merge', 4, '@set', '@because']],
-      [['A path filter on a required check', 'It never starts, and the merge waits', 5, '@path', '@never'], ['A password in a cache', 'Each pull request can read it', 6, '@password', '@each'], ['Require a test that is red by chance', 'It teaches people to ignore red', 7, '@require', '@teaches']]), dy: 8 };
+      [['Start a required check only for some files', 'It does not start, and the merge waits', 5, '@start', '@not#2'], ['A password in a cache', 'Each pull request can read it', 6, '@password', '@each'], ['Require a test that is red by chance', 'It teaches people to ignore red', 7, '@require', '@teaches']]), dy: 8 };
   };
 
   S[22] = function () {
