@@ -127,8 +127,8 @@ STEPS = [
     step("Self-heal sets a change by hand back", [
         beat("Grace writes the new address into the cluster by hand.", None,
              ["grace", "conf"], [("grace", "req"), ("conf", "req", 700)], [("conf", "changed by hand", "sand")], conf=NEW),
-        beat("Argo CD sees it at once, and the state is OutOfSync.", "Argo C D sees it at once, and the state is out of sync.",
-             ["post"], [("conf", "back", 0, "back")], [("post", "OutOfSync", "danger")]),
+        beat("Argo CD sees it after some seconds, and the state is OutOfSync.", "Argo C D sees it after some seconds, and the state is out of sync.",
+             ["post"], [("conf", "back", 0, "back")], [("post", "OutOfSync", "sand")]),
         beat("Now she turns self-heal on, with one line in the Application.", None,
              ["grace"], [("grace", "mine")], [("grace", "selfHeal: true", "violet")]),
         beat("Argo CD writes the value from Git back into the cluster.", "Argo C D writes the value from Git back into the cluster.",

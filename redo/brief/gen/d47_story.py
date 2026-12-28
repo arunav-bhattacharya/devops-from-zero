@@ -85,10 +85,10 @@ step("Three parts for this work", "The big picture: in the cluster the namespace
     The repo server gets the files from Git. Repo is short for repository.
     The application controller compares them with the cluster, and applies what is different.
     The Argo CD server shows the result on a web page.
-    All of them are normal Pods, in a namespace of their own.""")
+    They are normal Pods, thin boxes around containers, in a namespace: a folder for names.""")
 step("Grace installs it for a test", "The terminal: kind create cluster --name clinic (only the last line of the answer), then kubectl create namespace argocd, then the install command in two or three lines with the address of the version v3.6.7. At sentence 4 the option --server-side gets a mark, and beside it a small picture: a normal apply puts a copy of the full file on the object as a note, and the note is too large for the frame, red; with --server-side there is no note, green. At the last sentence kubectl -n argocd get pods: seven lines, all Running.", """
     Grace tries it on her laptop first. The tool kind makes a small test cluster in Docker.
-    The next command makes the namespace argocd: a folder for names in the cluster.
+    The next command makes the namespace for them, with the name argocd.
     Then she applies one long file of the project. Its version is fixed, so each install is the same.
     The option server-side is important. A normal apply writes a copy of each file onto its object.
     One part of Argo CD is too long for such a copy. With this option, no copy is necessary.
@@ -151,6 +151,7 @@ step("Can it set the value back alone?", "The editor with application.yaml: in l
     Then she writes the new address by hand one more time, and she looks at the clock.
     After about one second, the old address is back.
     She tries it again. This time it takes some seconds longer, but it comes back too.
+    The next waits grow to five minutes. So two programs that fight do not fill the cluster with work.
     So a change by hand has no chance any more, a good one and a bad one.
     This sounds hard. But now each person sees at once that the repair belongs in Git.""")
 step("The repair goes into Git", "The editor with two files, one after the other. configmap.yaml: name: clinic-config becomes clinic-config-2, and calendar-old becomes calendar-new, each with a red line and a green line. deployment.yaml: in configMapRef the name becomes clinic-config-2. At sentence 3 a small picture: the same name gives no new copies; a new name changes the Pod template, and new copies come. Then the terminal: git commit -am \"Calendar has a new address\", git push.", """
@@ -163,8 +164,9 @@ step("The repair goes into Git", "The editor with two files, one after the other
 step("How soon does Argo CD see it?", "A line of minutes from 0 to 3. At sentence 2 the controller looks at Git at regular marks; the pushed commit waits on the line until the next mark. At sentence 3 the marks have different distances, from 2 to 3 minutes. Then the terminal: argocd app get clinic --refresh, and the way from Git to the cluster lights up at once. Two new containers with calendar-new come, one after the other. Then python book.py: Visit booked: 13 January, 09:30. Do not show the state here: it is OutOfSync until prune (step 25). At the last sentence the commit in Git: Grace, Monday, “Calendar has a new address”.", """
     She looks at once, and nothing changes. Why?
     The cluster reports each change to Argo CD. Git does not, so Argo CD must ask.
-    It asks every two to three minutes. The time is not fixed, so that many apps do not ask together.
-    It also remembers the last answer for some minutes. In her test, a commit waits three to six.
+    It asks only every two to three minutes, because each question is work for the Git server.
+    The time is not fixed, so that many apps do not ask together.
+    It also remembers an answer for up to three minutes. So a commit can wait up to six.
     Grace does not want to wait, so she uses the option refresh: look at Git now.
     The commit arrives, two new copies start, and the page books a visit.
     This repair has a name, a time and a reason in Git. And it stays.""")
@@ -174,21 +176,21 @@ step("Can the Git server tell it?", "Two rows. The upper row “ask”: Argo CD 
     Then Argo CD looks at the repository at once.
     Such a message from one system to another is called a webhook.
     @@HOOKSAY@@
-    Without it, all works too, only later. GitHub must be able to reach your Argo CD for this.""")
+    Without it, everything works too, only later. GitHub must be able to reach your Argo CD for this.""")
 step("The list that nobody needs", "The terminal: kubectl -n clinic get configmap with clinic-config and clinic-config-2 (leave out kube-root-ca.crt or show it grey). In the big picture: Git has one list, the cluster has two; the old one stands alone, sand, with the mark OutOfSync. At sentence 4 application.yaml, line 19: prune: true. The old list goes away, and the state is Synced. At the last sentence an example: a whole file goes out of Git by mistake, and the object in the cluster goes too, red.", """
     One thing is left over: the list with the old name.
     It is not in Git any more, but it is still in the cluster.
     So the first word is still OutOfSync.
-    Argo CD does not delete it alone. To delete is dangerous, so you must allow it.
+    Argo CD does not delete it alone. A deletion can take an app away, so you must allow it.
     This option is called prune, as a gardener cuts off dead wood. Grace turns it on.
     Soon the old list goes away, and the cluster is equal to Git again.
     But be careful: who removes a file from Git now also removes the thing from the cluster.""")
 step("A bad release", "The editor with deployment.yaml: the line image: clinic:1.3 becomes image: clinc:1.4; the missing i gets a small red mark only at “letter”. Then the terminal: git push, and after it kubectl -n argocd get application clinic: Synced, Progressing. The three Pods: two old ones Running, green, and one new one ImagePullBackOff, red. A stopwatch: after one minute the word turns to Degraded. At sentence 5 a phone books a visit with an old copy, green.", """
     The next version is one point four. Grace writes it into the file of the Deployment.
-    But one letter in the name of the image is missing.
+    But one letter is missing in the name of the image, the packed files of the program.
     She pushes it, and Argo CD follows. The state is Synced: the cluster has exactly this wrong name.
     But it is not Healthy. No image has this name, so the new copy cannot start.
-    After one minute, the limit in the file of the page, the state is Degraded.
+    The page starts in seconds, so its file sets a limit of one minute. Then the state is Degraded.
     The two old copies still work, because the change of copies stops when a new one is not ready.
     So here the second word tells you the truth.""")
 step("Go back in Git", "The history of Git as a line of commits: “Booking page 1.3”, “Calendar has a new address”, “Booking page 1.4” (red). The terminal: typed: git revert --no-edit HEAD; answer with [main ...] Revert \"Booking page 1.4\". The fourth commit comes onto the line, and it has the same content as the second one (same colour). Then git push, and the state: Synced, Healthy. The bad container goes away, and the two old ones stay the same. At the last sentence the command kubectl rollout undo with a red cross, and an arrow from the controller that takes it back.", """
@@ -196,13 +198,13 @@ step("Go back in Git", "The history of Git as a line of commits: “Booking page
     The command git revert makes a new commit that does the opposite of the last one.
     So the file has the right image again, and the history still shows the mistake.
     She pushes, and Argo CD follows. The bad copy goes away, and the state is Healthy.
-    Do not go back with kubectl. For self-heal, this is a change by hand, and it goes away.""")
+    Do not go back with kubectl. Self-heal sees a change by hand, and it brings the bad version back.""")
 step("The full picture", "The map with three fields from the left to the right: write, compare, run. Write: Grace, a pull request, the Git repository. Compare: the namespace argocd with the repo server, the application controller, the web page and the Application clinic. Run: the API server of Kubernetes, the Deployment, the ConfigMap, two Pods. Each part lights up at its word. The way of one commit goes through all three. At the last sentence a hand changes the ConfigMap, and the arrow comes back from the compare field.", """
     Look at the full picture. It has three parts: write, compare, run.
     Write: an engineer changes a file, a colleague reads the pull request, and the commit is in Git.
     Compare: the repo server gets the commit, and the controller compares it with the cluster.
     The Application says which folder belongs to which namespace.
-    Run: Kubernetes gets the new plan through its API server, and it changes the copies.
+    Run: Kubernetes gets the new plan through its door, the API server, and it changes the copies.
     And if somebody changes the cluster by hand, the same loop sets it back.""")
 step("Do you need Argo CD?", "Three questions from top to bottom, each with its answer at the right. 1 “One person, one cluster, few changes?”: Git, kubectl diff, kubectl apply. 2 “More people, or more clusters?”: Argo CD. 3 “Do you change the page many times an hour while you build it?”: a test cluster with no Argo CD.", """
     Argo CD is one more system that you must learn and update. So ask first.
@@ -225,11 +227,12 @@ step("The visit is booked, and your turn", "Miriam in the waiting room again. On
     The next deploy can come. The repair is in the files, so it stays.
     Git holds what must run. Argo CD keeps the cluster equal to it.
     Now it is your turn. Take one app of yours, and run kubectl diff on its folder.
-    Each line that you see is a change that Git does not know.""")
+    Each line with a minus is a value in the cluster that Git does not have.""")
 
-V = dict(PICWAIT="?", HOOKSAY="?")
-try: V.update(json.loads((pathlib.Path(__file__).with_name("d47_values.json")).read_text()))
-except FileNotFoundError: pass
+V = {      # measured: brief/runs/d47/wait.log and after.log
+    "PICWAIT": "up to 6 minutes for “ask”, about 1 second for “tell”",
+    "HOOKSAY": "In her test, Argo CD knows the commit after about one second.",
+}
 T = {
     "slug": "d47-concept", "lesson": "d47", "title": "GitOps with Argo CD",
     "claim": "Git holds what must run, and Argo CD keeps the cluster equal to Git, so each repair goes into Git.",
@@ -239,7 +242,7 @@ T = {
                "Miriam, Leo, the weekend and the visit on 13 January are examples. Each terminal line comes from a real run on a Mac with kind and one node (redo/brief/runs/d47). In the runs, seconds stand for the days of the story.",
                "A small Git server on the laptop stands in for GitHub, because the lab needs no account. Step 13 says this. The pull request of step 28 is told and not run.",
                "The cluster of the clinic (steps 2 to 5 and 31) is a kind cluster in the runs too. That Grace connects it to Argo CD in step 31 is told, and it is the same work as in the test.",
-               "The times of self-heal, refresh and webhook are from one Mac with 18 cores. The two to three minutes between two questions come from the documentation. The wait of three to six minutes for a commit was measured six times, on a busy Mac.",
+               "The times of self-heal, refresh and webhook are from one Mac with 18 cores. The two to three minutes between two questions come from the documentation. The wait of up to six minutes is the sum of two times from the documentation (a question after two to three minutes, an answer that is kept for three), and our waits fit it (wait.log, wait2.log). The line of time in step 23 is an example, and it says so.",
                "The limit of one minute before Degraded stands in the file of the lab (progressDeadlineSeconds: 60). The default of Kubernetes is ten minutes."],
     "poster": "1.96", "fine": ["morning", "evening", "running", "nothing"],
     "say": {"yaml": "yammel", "Argo CD": "Argo C D", "argocd": "argo c d", "GitOps": "git ops", "ConfigMap": "config map", "calendar-old": "calendar old", "calendar-new": "calendar new", "clinic-config-2": "clinic config two", "k8s": "k eight s", "OutOfSync": "out of sync", "GitHub": "git hub"},

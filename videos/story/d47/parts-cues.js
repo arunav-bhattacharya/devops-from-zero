@@ -16,10 +16,10 @@ KIT.cues = {"2": [[6, "nobody", "bad", "No answer", 0]],
  "20": [[4, "old", "bad", "calendar-old", 0], [5, "warned", "look", "Only a warning", 0]],
  "21": [[4, "second", "look", "About 1 second", 0]],
  "22": [[4, "copies", "good", "is different", 0], [5, "hand", "good", "No restart by hand", 0]],
- "23": [[4, "waits", "bad", "Waits 3 to 6 minutes", 0], [6, "books", "good", "Visit booked: 13 January, 09:30", 0]],
+ "23": [[5, "wait", "bad", "Can wait up to 6 minutes", 0], [7, "books", "good", "Visit booked: 13 January, 09:30", 0]],
  "24": [[5, "one", "good", "About 1", 0]],
  "25": [[2, "still", "bad", "It has both lists", 0], [7, "careful", "look", "What if a file goes out by mistake?", 0]],
  "26": [[2, "missing", "bad", "An i is missing", 0], [4, "start", "bad", "ErrImagePull", 0], [6, "work", "good", "The page still books", 0]],
  "27": [[3, "right", "good", "clinic:1.3##3", 0], [3, "mistake", "bad", "clinc:1.4", 0], [5, "not", "bad", "kubectl rollout undo", 0]],
  "29": [[3, "diff", "good", "kubectl diff before each apply", 0]],
- "31": [[2, "books", "good", "Visit booked:", 0], [3, "stays", "good", "The repair stays", 0], [6, "change", "look", "In your cluster", 0]]};
+ "31": [[2, "books", "good", "Visit booked:", 0], [3, "stays", "good", "The repair stays", 0], [6, "cluster", "look", "In your cluster", 0]]};

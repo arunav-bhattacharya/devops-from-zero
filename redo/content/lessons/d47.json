@@ -49,16 +49,16 @@
     "minutes": 12,
     "steps": [
      "Open Docker Desktop, and open the folder `labs/clinic-booking` in the terminal. Run the first seven lines of the box. They make a cluster, three images, and a folder `booking` in your home folder.",
-     "Run the next four lines. They start the calendar and version 1.2 of the page, and wait for it. Count to five.",
-     "Run the next line. It books a visit, and this fails.",
-     "Run the next three lines. They write the new address into the cluster and start the copies again. Count to five, and book a visit again.",
+     "Run the next four lines. They start the calendar and version 1.2 of the page, and wait until both are ready.",
+     "Run the next two lines. They give the cluster five seconds to pass on the new names, and book a visit. This fails.",
+     "Run the next five lines. They write the new address into the cluster, start the copies again, and book a visit again.",
      "Run the last line. All next boxes work in this folder."
     ],
     "expect": "First `Page error: no calendar`, and at the end `Visit booked: 13 January, 09:30`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "cp -R booking ~/booking\nkind create cluster --name clinic --wait 90s\ndocker build -t clinic:1.2 --build-arg VERSION=1.2 .\ndocker build -t clinic:1.3 --build-arg VERSION=1.3 .\ndocker build -t clinic-git:1 git-server\nkind load docker-image clinic:1.2 --name clinic\nkind load docker-image clinic:1.3 --name clinic\nkubectl apply -f calendar.yaml\nkubectl apply -n clinic -f booking/k8s/configmap.yaml -f booking/k8s/service.yaml -f booking/steps/friday/deployment.yaml\nkubectl rollout status -n clinic deployment/calendar\nkubectl rollout status -n clinic deployment/clinic\nkubectl exec -n clinic deployment/clinic -- python book.py\nkubectl patch -n clinic configmap clinic-config --type merge -p '{\"data\":{\"CALENDAR_URL\":\"http://calendar-new\"}}'\nkubectl rollout restart -n clinic deployment/clinic\nkubectl rollout status -n clinic deployment/clinic\nkubectl exec -n clinic deployment/clinic -- python book.py\ncd ~/booking",
+     "src": "cp -R booking ~/booking\nkind create cluster --name clinic --wait 90s\ndocker build -t clinic:1.2 --build-arg VERSION=1.2 .\ndocker build -t clinic:1.3 --build-arg VERSION=1.3 .\ndocker build -t clinic-git:1 git-server\nkind load docker-image clinic:1.2 --name clinic\nkind load docker-image clinic:1.3 --name clinic\nkubectl apply -f calendar.yaml\nkubectl apply -n clinic -f booking/k8s/configmap.yaml -f booking/k8s/service.yaml -f booking/steps/friday/deployment.yaml\nkubectl rollout status -n clinic deployment/calendar\nkubectl rollout status -n clinic deployment/clinic\nsleep 5\nkubectl exec -n clinic deployment/clinic -- python book.py\nkubectl patch -n clinic configmap clinic-config --type merge -p '{\"data\":{\"CALENDAR_URL\":\"http://calendar-new\"}}'\nkubectl rollout restart -n clinic deployment/clinic\nkubectl rollout status -n clinic deployment/clinic\nsleep 5\nkubectl exec -n clinic deployment/clinic -- python book.py\ncd ~/booking",
      "terminal": {
       "dir": "clinic-booking",
       "branch": ""
@@ -93,14 +93,14 @@
     "minutes": 5,
     "steps": [
      "Run the first line of the box. Find the two lines with `CALENDAR_URL`. What does the next apply change?",
-     "Run the next two lines. They send version 1.3 from the files. Count to five, and run the line after them.",
+     "Run the next four lines. They send version 1.3 from the files, wait for the new copies, and book a visit.",
      "Run the last line. It takes the page out of the cluster, so that Argo CD can bring it back later."
     ],
     "expect": "The diff shows two changes: the image, and the address from `calendar-new` to `calendar-old`. After the apply, the page says `Page error: no calendar`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl diff -n clinic -f k8s\nkubectl apply -n clinic -f k8s\nkubectl rollout status -n clinic deployment/clinic\nkubectl exec -n clinic deployment/clinic -- python book.py\nkubectl delete -n clinic -f k8s"
+     "src": "kubectl diff -n clinic -f k8s\nkubectl apply -n clinic -f k8s\nkubectl rollout status -n clinic deployment/clinic\nsleep 5\nkubectl exec -n clinic deployment/clinic -- python book.py\nkubectl delete -n clinic -f k8s"
     }
    },
    "no_figure": "The four cases are a table, and the film shows the two sheets.",
@@ -125,7 +125,7 @@
     12
    ],
    "still": "10.96",
-   "body": "Install Argo CD, and then find its three main parts in the list of Pods.\n\nFirst, why a program at all? `kubectl diff` finds drift, but only when a person types it. A program can look all day. Kubernetes has such programs already. A [controller](#d38) compares what must be with what is, and it repairs the difference. For GitOps, \"what must be\" is a folder in Git.\n\nThe project OpenGitOps describes the idea with four rules:\n\n1. The files say what must be there, and not which steps to do.\n2. The files stand in a store that keeps each old version. Git is such a store.\n3. A program gets the files by itself.\n4. The program compares and repairs all the time.\n\nThere are two ways to bring a change into a cluster:\n\n| Question | Push | Pull |\n|---|---|---|\n| Who sends the files? | A pipeline outside | A program in the cluster |\n| Where is the key for the cluster? | In the pipeline | It does not leave the cluster |\n| Who looks after the deploy? | Nobody | The same program, all day |\n| Example | `kubectl apply` in a workflow | Argo CD |\n\nArgo CD uses pull. These are the seven Pods of its normal installation:\n\n| Pod (the start of its name) | Its work |\n|---|---|\n| `argocd-repo-server` | Gets the repository, and makes one list of objects from the folder |\n| `argocd-application-controller` | Compares this list with the cluster, and applies it |\n| `argocd-server` | Gives you the web page, and takes the messages of a Git server |\n| `argocd-redis` | Keeps results in memory, so that the others are quicker |\n| `argocd-applicationset-controller` | Makes many Applications from one pattern |\n| `argocd-dex-server` | Lets people sign in with an account of the company |\n| `argocd-notifications-controller` | Sends messages, for example to a chat |\n\nYou need only the first three for this lesson. In our run, the container that plays the cluster used about 1.7 GB of memory with all of them and the page.\n\nThe install command has the option `--server-side`. A normal `kubectl apply` writes a copy of the file onto the object, as a note. Such notes can have 256 KiB in all, and one file of Argo CD is longer. With the option, the cluster itself remembers who set which field, and no copy is necessary.",
+   "body": "Install Argo CD, and then find its three main parts in the list of Pods.\n\nFirst, why a program at all? `kubectl diff` finds drift, but only when a person types it. A program can look all day. Kubernetes has such programs already. A [controller](#d38) compares what must be with what is, and it repairs the difference. For GitOps, \"what must be\" is a folder in Git.\n\nThe project OpenGitOps describes the idea with four rules:\n\n1. The files say what must be there, and not which steps to do.\n2. The files stand in a store that keeps each old version. Git is such a store.\n3. A program gets the files by itself.\n4. The program compares and repairs all the time.\n\nThere are two ways to bring a change into a cluster:\n\n| Question | Push | Pull |\n|---|---|---|\n| Who sends the files? | A pipeline outside | A program in the cluster |\n| Where is the key for the cluster? | In the pipeline | It does not leave the cluster |\n| Who looks after the deploy? | Nobody | The same program, all day |\n| Example | `kubectl apply` in a workflow | Argo CD |\n\nArgo CD uses pull. These are the seven Pods of its normal installation:\n\n| Pod (the start of its name) | Its work |\n|---|---|\n| `argocd-repo-server` | Gets the repository, and makes one list of objects from the folder |\n| `argocd-application-controller` | Compares this list with the cluster, and applies it |\n| `argocd-server` | Gives you the web page, and takes the messages of a Git server |\n| `argocd-redis` | Keeps results in memory, so that the others are quicker |\n| `argocd-applicationset-controller` | Makes many Applications from one pattern |\n| `argocd-dex-server` | Lets people sign in with an account of the company |\n| `argocd-notifications-controller` | Sends messages, for example to a chat |\n\nYou need only the first three for this lesson. In our run, the container that plays the cluster used about 1.7 GB of memory with all of them and the page.\n\nThe install command has the option `--server-side`. A normal `kubectl apply` writes a copy of the file onto the object, as a note. The next apply reads this note, to find what you took out of the file. Such notes can have 256 KiB in all, and one file of Argo CD is longer. With the option, the cluster itself remembers who set which field, and no copy is necessary.",
    "try": {
     "title": "Install Argo CD",
     "minutes": 6,
@@ -173,7 +173,7 @@
     "title": "Let Argo CD deploy the page",
     "minutes": 6,
     "steps": [
-     "Run the first line of the box. It starts the practice Git server. Count to three.",
+     "Run the first two lines of the box. They start the practice Git server, and give it three seconds.",
      "Run the next five lines. They make a repository from your folder, and push the first commit.",
      "Run the next three lines. The first one gives Argo CD the Application. The other two wait until the page is there.",
      "Run the last line. Who applied these objects?"
@@ -182,7 +182,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker run -d --name clinic-git --network kind -p 8047:8000 clinic-git:1\ngit init -b main\ngit add .\ngit commit -m \"Booking page 1.3\"\ngit remote add origin http://localhost:8047/booking.git\ngit push -u origin main\nkubectl apply -n argocd -f application.yaml\nkubectl wait -n argocd application/clinic --for=jsonpath='{.status.sync.status}'=Synced --timeout=180s\nkubectl rollout status -n clinic deployment/clinic\nkubectl get -n clinic deployment,service,configmap"
+     "src": "docker run -d --name clinic-git --network kind -p 8047:8000 clinic-git:1\nsleep 3\ngit init -b main\ngit add .\ngit commit -m \"Booking page 1.3\"\ngit remote add origin http://localhost:8047/booking.git\ngit push -u origin main\nkubectl apply -n argocd -f application.yaml\nkubectl wait -n argocd application/clinic --for=jsonpath='{.status.sync.status}'=Synced --timeout=180s\nkubectl rollout status -n clinic deployment/clinic\nkubectl get -n clinic deployment,service,configmap"
     }
    },
    "no_figure": "The file and its lines are code and a table, and the film shows the way.",
@@ -248,17 +248,17 @@
     "title": "Change the address by hand, two times",
     "minutes": 7,
     "steps": [
-     "Run the first line of the box, and count to five. Run the next two lines. Read the state and the one line that is different: `<` is the cluster, and `>` is Git.",
-     "Run the next two lines, and count to five. Then book a visit with the line after them.",
+     "Run the first four lines of the box. They write the new address, wait five seconds, and ask Argo CD. Read the state and the one line that is different: `<` is the cluster, and `>` is Git.",
+     "Run the next four lines. They start the copies again and book a visit.",
      "Run the next four lines. They turn self-heal on, and wait until the old address is back. The commit keeps your file and the cluster equal here too.",
      "Run the next two lines. The first one is the patch again, and the second one waits again. How long does it take?",
-     "Count to five, and run the last line."
+     "Run the last two lines."
     ],
     "expect": "First `OutOfSync` and `Visit booked`. With self-heal on, both waits end with `condition met` after some seconds. At the end, the state is `Synced`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "kubectl patch -n clinic configmap clinic-config --type merge -p '{\"data\":{\"CALENDAR_URL\":\"http://calendar-new\"}}'\nkubectl get -n argocd application clinic\nargocd app diff clinic\nkubectl rollout restart -n clinic deployment/clinic\nkubectl rollout status -n clinic deployment/clinic\nkubectl exec -n clinic deployment/clinic -- python book.py\ncp steps/heal/application.yaml .\ngit commit -am \"Turn self-heal on\"\nkubectl apply -n argocd -f application.yaml\nkubectl wait -n clinic configmap/clinic-config --for=jsonpath='{.data.CALENDAR_URL}'=http://calendar-old --timeout=300s\nkubectl patch -n clinic configmap clinic-config --type merge -p '{\"data\":{\"CALENDAR_URL\":\"http://calendar-new\"}}'\nkubectl wait -n clinic configmap/clinic-config --for=jsonpath='{.data.CALENDAR_URL}'=http://calendar-old --timeout=300s\nkubectl get -n argocd application clinic"
+     "src": "kubectl patch -n clinic configmap clinic-config --type merge -p '{\"data\":{\"CALENDAR_URL\":\"http://calendar-new\"}}'\nsleep 5\nkubectl get -n argocd application clinic\nargocd app diff clinic\nkubectl rollout restart -n clinic deployment/clinic\nkubectl rollout status -n clinic deployment/clinic\nsleep 5\nkubectl exec -n clinic deployment/clinic -- python book.py\ncp steps/heal/application.yaml .\ngit commit -am \"Turn self-heal on\"\nkubectl apply -n argocd -f application.yaml\nkubectl wait -n clinic configmap/clinic-config --for=jsonpath='{.data.CALENDAR_URL}'=http://calendar-old --timeout=300s\nkubectl patch -n clinic configmap clinic-config --type merge -p '{\"data\":{\"CALENDAR_URL\":\"http://calendar-new\"}}'\nkubectl wait -n clinic configmap/clinic-config --for=jsonpath='{.data.CALENDAR_URL}'=http://calendar-old --timeout=300s\nsleep 5\nkubectl get -n argocd application clinic"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds the measured times as a table.",
@@ -279,29 +279,29 @@
     25
    ],
    "still": "22.96",
-   "body": "Write the repair into the two files, and push them. Then compare how soon Argo CD sees the commit.\n\n```diff\n # k8s/configmap.yaml\n-  name: clinic-config\n+  name: clinic-config-2\n-  CALENDAR_URL: http://calendar-old\n+  CALENDAR_URL: http://calendar-new\n\n # k8s/deployment.yaml\n-                name: clinic-config\n+                name: clinic-config-2\n```\n\nThe new name is important. If only the address changes, the Pod template is the same as before, so no copy starts again. The state is `Synced`, and the page still uses the old address. [Settings: ConfigMap and Secret](#d42) shows this in full.\n\nArgo CD must ask the Git server for new commits. The documentation says how often: each 120 seconds, plus a random time of 0 to 60 seconds. The random part spreads the questions, so that hundreds of Applications do not ask in the same second. The part of Argo CD that reads Git also keeps its last answer for three minutes. So a question can get an old answer, and the commit must wait for the next one. The figure shows our waits.\n\nThree things make it faster:\n\n| Way | What you do | When it is right |\n|---|---|---|\n| Refresh | `argocd app get clinic --refresh` | You wait for this one commit |\n| Webhook | The Git server sends a message to `/api/webhook` | A team that pushes many times a day |\n| A shorter interval | `timeout.reconciliation` in the ConfigMap `argocd-cm` | Your Git server cannot reach Argo CD |\n\nA webhook has a condition: the Git server must reach your Argo CD through the network. GitHub cannot reach a cluster on your laptop. In our test it worked, because the practice Git server stands beside the cluster.\n\nThe message is no order. It says only \"something is new here\", and Argo CD then reads Git itself. So a false message cannot bring a false file. But set the shared secret that the documentation describes, or strangers can keep your Argo CD busy.\n\nAfter the repair, one object is left over. This is a job for prune:\n\n```text\n$ kubectl get -n argocd application clinic\nNAME     SYNC STATUS   HEALTH STATUS\nclinic   OutOfSync     Healthy\n```\n\nPrune looks only at objects that came from this Application. The calendar in the same namespace stays, because another team made it. Argo CD writes a mark on each of its objects: `argocd.argoproj.io/tracking-id`.",
+   "body": "Write the repair into the two files, and push them. Then compare how soon Argo CD sees the commit.\n\n```diff\n # k8s/configmap.yaml\n-  name: clinic-config\n+  name: clinic-config-2\n-  CALENDAR_URL: http://calendar-old\n+  CALENDAR_URL: http://calendar-new\n\n # k8s/deployment.yaml\n-                name: clinic-config\n+                name: clinic-config-2\n```\n\nThe new name is important. If only the address changes, the Pod template is the same as before, so no copy starts again. The state is `Synced`, and the page still uses the old address. [Settings: ConfigMap and Secret](#d42) shows this in full.\n\nArgo CD must ask the Git server for new commits. The documentation says how often: each 120 seconds, plus a random time of 0 to 60 seconds. The random part spreads the questions, so that hundreds of Applications do not ask in the same second. The part of Argo CD that reads Git also keeps its last answer for three minutes. So a question can get an old answer, and the commit must wait for the next one.\n\nIn the worst case, the two times add up to about six minutes. The figure shows our waits. The shortest one was luck: that commit came directly before a question. Why not ask each second? Each question is work for the Git server, and one Argo CD can look after hundreds of folders.\n\nThree things make it faster:\n\n| Way | What you do | When it is right |\n|---|---|---|\n| Refresh | `argocd app get clinic --refresh` | You wait for this one commit |\n| Webhook | The Git server sends a message to `/api/webhook` | A team that pushes many times a day |\n| A shorter interval | `timeout.reconciliation` in the ConfigMap `argocd-cm` | Your Git server cannot reach Argo CD |\n\nA webhook has a condition: the Git server must reach your Argo CD through the network. GitHub cannot reach a cluster on your laptop. In our test it worked, because the practice Git server stands beside the cluster.\n\nThe message is no order. It says only \"something is new here\", and Argo CD then reads Git itself. So a false message cannot bring a false file. But set the shared secret that the documentation describes, or strangers can keep your Argo CD busy.\n\nAfter the repair, one object is left over. This is a job for prune:\n\n```text\n$ kubectl get -n argocd application clinic\nNAME     SYNC STATUS   HEALTH STATUS\nclinic   OutOfSync     Healthy\n```\n\nPrune looks only at objects that came from this Application. The calendar in the same namespace stays, because another team made it. Argo CD writes a mark on each of its objects: `argocd.argoproj.io/tracking-id`.",
    "figure": {
     "title": "A refresh or a webhook takes the wait away",
-    "lead": "Each bar is the time from the push until Argo CD knows the new commit, in seconds. Without help, we pushed 6 commits at different moments.",
-    "svg": "<svg viewBox=\"0 0 700 190\" role=\"img\" aria-label=\"The time from the push to the moment when Argo CD knows the commit: No help, shortest 186 s, No help, middle 212 s, No help, longest 345 s, Refresh 17 s, Webhook 0.8 s\"><line class=\"axis\" x1=\"162.625\" y1=\"12\" x2=\"162.625\" y2=\"182\"/><text class=\"lbl\" x=\"10\" y=\"33\">No help, shortest</text><rect class=\"bar stone\" x=\"162.625\" y=\"17\" width=\"243.733\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"33\" text-anchor=\"end\">186 s</text><text class=\"lbl\" x=\"10\" y=\"67\">No help, middle</text><rect class=\"bar stone\" x=\"162.625\" y=\"51\" width=\"277.709\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"67\" text-anchor=\"end\">212 s</text><text class=\"lbl\" x=\"10\" y=\"101\">No help, longest</text><rect class=\"bar stone\" x=\"162.625\" y=\"85\" width=\"452.573\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"101\" text-anchor=\"end\">345 s</text><text class=\"lbl\" x=\"10\" y=\"135\">Refresh</text><rect class=\"bar mint\" x=\"162.625\" y=\"119\" width=\"22.5631\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"135\" text-anchor=\"end\">17 s</text><text class=\"lbl\" x=\"10\" y=\"169\">Webhook</text><rect class=\"bar acc\" x=\"162.625\" y=\"153\" width=\"2\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"169\" text-anchor=\"end\">0.8 s</text></svg>",
-    "phone": "<svg viewBox=\"0 0 340 240\" role=\"img\" aria-label=\"The time from the push to the moment when Argo CD knows the commit: No help, shortest 186 s, No help, middle 212 s, No help, longest 345 s, Refresh 17 s, Webhook 0.8 s\"><text class=\"lbl\" x=\"10\" y=\"21\">No help, shortest</text><rect class=\"bar stone\" x=\"10\" y=\"26\" width=\"136.705\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"40\" text-anchor=\"end\">186 s</text><text class=\"lbl\" x=\"10\" y=\"67\">No help, middle</text><rect class=\"bar stone\" x=\"10\" y=\"72\" width=\"155.761\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"86\" text-anchor=\"end\">212 s</text><text class=\"lbl\" x=\"10\" y=\"113\">No help, longest</text><rect class=\"bar stone\" x=\"10\" y=\"118\" width=\"253.839\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"132\" text-anchor=\"end\">345 s</text><text class=\"lbl\" x=\"10\" y=\"159\">Refresh</text><rect class=\"bar mint\" x=\"10\" y=\"164\" width=\"12.6551\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"178\" text-anchor=\"end\">17 s</text><text class=\"lbl\" x=\"10\" y=\"205\">Webhook</text><rect class=\"bar acc\" x=\"10\" y=\"210\" width=\"2\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"224\" text-anchor=\"end\">0.8 s</text></svg>",
-    "caption": "Measured with a kind cluster on a Mac with 18 cores that also did much other work. Refresh and webhook: the middle one of three runs each. The practice Git server sent the webhook."
+    "lead": "Each bar is the time from the push until Argo CD knows the new commit, in seconds. Without help, we pushed 8 commits, each one at another moment between two questions.",
+    "svg": "<svg viewBox=\"0 0 700 190\" role=\"img\" aria-label=\"The time from the push to the moment when Argo CD knows the commit: No help, shortest 18 s, No help, middle 160 s, No help, longest 354 s, Refresh 17 s, Webhook 0.8 s\"><line class=\"axis\" x1=\"162.625\" y1=\"12\" x2=\"162.625\" y2=\"182\"/><text class=\"lbl\" x=\"10\" y=\"33\">No help, shortest</text><rect class=\"bar stone\" x=\"162.625\" y=\"17\" width=\"24.2684\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"33\" text-anchor=\"end\">18 s</text><text class=\"lbl\" x=\"10\" y=\"67\">No help, middle</text><rect class=\"bar stone\" x=\"162.625\" y=\"51\" width=\"210.151\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"67\" text-anchor=\"end\">160 s</text><text class=\"lbl\" x=\"10\" y=\"101\">No help, longest</text><rect class=\"bar stone\" x=\"162.625\" y=\"85\" width=\"464.773\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"101\" text-anchor=\"end\">354 s</text><text class=\"lbl\" x=\"10\" y=\"135\">Refresh</text><rect class=\"bar mint\" x=\"162.625\" y=\"119\" width=\"22.5631\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"135\" text-anchor=\"end\">17 s</text><text class=\"lbl\" x=\"10\" y=\"169\">Webhook</text><rect class=\"bar acc\" x=\"162.625\" y=\"153\" width=\"2\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"169\" text-anchor=\"end\">0.8 s</text></svg>",
+    "phone": "<svg viewBox=\"0 0 340 240\" role=\"img\" aria-label=\"The time from the push to the moment when Argo CD knows the commit: No help, shortest 18 s, No help, middle 160 s, No help, longest 354 s, Refresh 17 s, Webhook 0.8 s\"><text class=\"lbl\" x=\"10\" y=\"21\">No help, shortest</text><rect class=\"bar stone\" x=\"10\" y=\"26\" width=\"13.6116\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"40\" text-anchor=\"end\">18 s</text><text class=\"lbl\" x=\"10\" y=\"67\">No help, middle</text><rect class=\"bar stone\" x=\"10\" y=\"72\" width=\"117.869\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"86\" text-anchor=\"end\">160 s</text><text class=\"lbl\" x=\"10\" y=\"113\">No help, longest</text><rect class=\"bar stone\" x=\"10\" y=\"118\" width=\"260.681\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"132\" text-anchor=\"end\">354 s</text><text class=\"lbl\" x=\"10\" y=\"159\">Refresh</text><rect class=\"bar mint\" x=\"10\" y=\"164\" width=\"12.6551\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"178\" text-anchor=\"end\">17 s</text><text class=\"lbl\" x=\"10\" y=\"205\">Webhook</text><rect class=\"bar acc\" x=\"10\" y=\"210\" width=\"2\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"224\" text-anchor=\"end\">0.8 s</text></svg>",
+    "caption": "Measured with a kind cluster on two Macs. Refresh and webhook: the middle one of three runs each, on a Mac that also did much other work. The practice Git server sent the webhook."
    },
    "try": {
     "title": "Repair the page in Git",
     "minutes": 8,
     "steps": [
      "Run the first two lines of the box. The first one writes the repair into the two files. Read the diff.",
-     "Run the next four lines. The last one waits until the new list is in the cluster. Count to five.",
-     "Run the next line, which waits for the new copies. Count to five, and book a visit with the line after it.",
+     "Run the next four lines. The last one waits until the new list is in the cluster.",
+     "Run the next four lines. They wait for the new copies, and book a visit.",
      "Run the next two lines. Which list is left over?",
-     "Run the next six lines. They turn prune on, and wait until the old list is gone. Count to five, and run the last two lines."
+     "Run the next six lines. They turn prune on, and wait until the old list is gone. Then run the last three lines."
     ],
     "expect": "`Visit booked: 13 January, 09:30`. Before prune, you see `clinic-config` and `clinic-config-2`, and the state is `OutOfSync`. After it, only the new list is there, and the state is `Synced`. The list `kube-root-ca.crt` comes from Kubernetes.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "cp steps/repair/*.yaml k8s/\ngit diff\ngit commit -am \"Calendar has a new address\"\ngit push\nargocd app get clinic --refresh\nkubectl wait -n clinic configmap/clinic-config-2 --for=create --timeout=120s\nkubectl rollout status -n clinic deployment/clinic\nkubectl exec -n clinic deployment/clinic -- python book.py\nkubectl get -n clinic configmap\nkubectl get -n argocd application clinic\ncp steps/prune/application.yaml .\ngit commit -am \"Turn prune on\"\ngit push\nkubectl apply -n argocd -f application.yaml\nargocd app get clinic --refresh\nkubectl wait -n clinic configmap/clinic-config --for=delete --timeout=400s\nkubectl get -n clinic configmap\nkubectl get -n argocd application clinic"
+     "src": "cp steps/repair/*.yaml k8s/\ngit --no-pager diff\ngit commit -am \"Calendar has a new address\"\ngit push\nargocd app get clinic --refresh\nkubectl wait -n clinic configmap/clinic-config-2 --for=create --timeout=120s\nsleep 5\nkubectl rollout status -n clinic deployment/clinic\nsleep 5\nkubectl exec -n clinic deployment/clinic -- python book.py\nkubectl get -n clinic configmap\nkubectl get -n argocd application clinic\ncp steps/prune/application.yaml .\ngit commit -am \"Turn prune on\"\ngit push\nkubectl apply -n argocd -f application.yaml\nargocd app get clinic --refresh\nkubectl wait -n clinic configmap/clinic-config --for=delete --timeout=400s\nsleep 5\nkubectl get -n clinic configmap\nkubectl get -n argocd application clinic"
     }
    },
    "q": "How does a repair stay, and how soon does it arrive?",
@@ -326,21 +326,21 @@
     31
    ],
    "still": "28.96",
-   "body": "Go back with a new commit, and not with a command in the cluster:\n\n```text\n$ git revert --no-edit HEAD\n[main 5fdc148] Revert \"Booking page 1.4\"\n Date: Mon Dec 28 08:54:35 2026 -0700\n 1 file changed, 1 insertion(+), 1 deletion(-)\n$ git push\n...\n```\n\nThe word `HEAD` means: the last commit. `--no-edit` takes the message that Git writes. The mistake stays in the history, and this is useful: next month, somebody can read what went wrong and when.\n\nA bad version does not close the page at once. The [Deployment](#d40) starts one new copy first, and it waits. This is our run:\n\n| Moment | Argo CD says | A patient sees |\n|---|---|---|\n| Some seconds after the bad commit | `Synced`, `Progressing` | Visit booked |\n| About one minute later | `Synced`, `Degraded` | Visit booked |\n| 1 second after the push of the revert and a refresh | `Synced`, `Healthy` | Visit booked |\n\nThe file says `progressDeadlineSeconds: 60`, so the word changes after one minute. Without this line, Kubernetes waits for ten minutes.\n\n`git revert` brings files back, and no data. If the new version changed a database, the old version can have a problem with it.\n\nDo you need Argo CD? It is worth its work when more than one person changes the cluster, or when you have more than one cluster. For one person with one small cluster, do this instead: keep the files in Git, run `kubectl diff`, and then `kubectl apply`.\n\nDo this:\n\n- Write each repair into Git on the same day. The next deploy knows only Git.\n- Protect the branch `main`, with a [pull request](#d23) for each change. Who can write to `main` can now change the cluster.\n- Read both words, and then test your app.\n\nDo not do this:\n\n- Do not turn on `prune` before you read the list of objects that it can delete.\n- Do not put a password into the repository. [Secrets, access and policies](#d64) shows a safe way.\n- Do not let two programs own the same field.",
+   "body": "Go back with a new commit, and not with a command in the cluster:\n\n```text\n$ git revert --no-edit HEAD\n[main 5fdc148] Revert \"Booking page 1.4\"\n Date: Mon Dec 28 08:54:35 2026 -0700\n 1 file changed, 1 insertion(+), 1 deletion(-)\n$ git push\n...\n```\n\nThe word `HEAD` means: the last commit. `--no-edit` takes the message that Git writes. The mistake stays in the history, and this is useful: next month, somebody can read what went wrong and when.\n\nA bad version does not close the page at once. The [Deployment](#d40) starts one new copy first, and it waits. This is our run:\n\n| Moment | Argo CD says | A patient sees |\n|---|---|---|\n| Some seconds after the bad commit | `Synced`, `Progressing` | Visit booked |\n| About one minute later | `Synced`, `Degraded` | Visit booked |\n| 1 second after the push of the revert and a refresh | `Synced`, `Healthy` | Visit booked |\n\nThe file says `progressDeadlineSeconds: 60`, so the word changes after one minute. This page starts in some seconds, so one minute is enough. A shorter limit calls a slow download of the image a fault, and a longer one hides a real fault from you. Without this line, Kubernetes waits for ten minutes.\n\n`git revert` brings files back, and no data. If the new version changed a database, the old version can have a problem with it.\n\nDo you need Argo CD? It is worth its work when more than one person changes the cluster, or when you have more than one cluster. For one person with one small cluster, do this instead: keep the files in Git, run `kubectl diff`, and then `kubectl apply`.\n\nDo this:\n\n- Write each repair into Git on the same day. The next deploy knows only Git.\n- Protect the branch `main`, with a [pull request](#d23) for each change. Who can write to `main` can now change the cluster.\n- Read both words, and then test your app.\n\nDo not do this:\n\n- Do not turn on `prune` before you read the list of objects that it can delete.\n- Do not put a password into the repository. [Secrets, access and policies](#d64) shows a safe way.\n- Do not let two programs own the same field.",
    "try": {
     "title": "Send a bad version, and go back",
     "minutes": 7,
     "steps": [
-     "Run the first six lines of the box. They send version 1.4, with a wrong image name, and wait until Argo CD works on it. Count to ten.",
-     "Run the next three lines. Read both words, find the Pod that does not start, and book a visit.",
+     "Run the first six lines of the box. They send version 1.4, with a wrong image name, and wait until Argo CD works on it.",
+     "Run the next four lines. They wait ten seconds. Read both words, find the Pod that does not start, and book a visit.",
      "Run the next four lines. They take the last commit back, and wait until the state is good again.",
-     "Run the last three lines. Read the words and the history."
+     "Run the last four lines. Read the words and the history."
     ],
-    "expect": "First `Synced` and `Progressing`, one Pod with `ErrImagePull` or `ImagePullBackOff`, and still `Visit booked`. After the revert: `Synced`, `Healthy` and two Pods. The history has six commits, and the mistake is one of them.",
+    "expect": "First `Synced` and `Progressing`, one Pod with `ErrImagePull` or `ImagePullBackOff`, and still `Visit booked`. After the revert: `Synced`, `Healthy` and two Pods. The bad Pod can still stand there for some seconds, as `Terminating`. The history has six commits, and the mistake is one of them.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "cp steps/wrong-name/deployment.yaml k8s/\ngit diff\ngit commit -am \"Booking page 1.4\"\ngit push\nargocd app get clinic --refresh\nkubectl wait -n argocd application/clinic --for=jsonpath='{.status.health.status}'=Progressing --timeout=180s\nkubectl get -n argocd application clinic\nkubectl get pods -n clinic -l app=clinic\nkubectl exec -n clinic deployment/clinic -- python book.py\ngit revert --no-edit HEAD\ngit push\nargocd app get clinic --refresh\nkubectl wait -n argocd application/clinic --for=jsonpath='{.status.health.status}'=Healthy --timeout=180s\nkubectl get -n argocd application clinic\nkubectl get pods -n clinic -l app=clinic\ngit log --oneline"
+     "src": "cp steps/wrong-name/deployment.yaml k8s/\ngit --no-pager diff\ngit commit -am \"Booking page 1.4\"\ngit push\nargocd app get clinic --refresh\nkubectl wait -n argocd application/clinic --for=jsonpath='{.status.health.status}'=Progressing --timeout=180s\nsleep 10\nkubectl get -n argocd application clinic\nkubectl get pods -n clinic -l app=clinic\nkubectl exec -n clinic deployment/clinic -- python book.py\ngit revert --no-edit HEAD\ngit push\nargocd app get clinic --refresh\nkubectl wait -n argocd application/clinic --for=jsonpath='{.status.health.status}'=Healthy --timeout=180s\nsleep 5\nkubectl get -n argocd application clinic\nkubectl get pods -n clinic -l app=clinic\ngit --no-pager log --oneline"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The three moments of a bad version are a table.",
@@ -378,7 +378,7 @@
     "Who sees a change by hand?",
     "Nobody",
     "Who runs `kubectl diff`",
-    "Argo CD, at once"
+    "Argo CD, after some seconds"
    ],
    [
     "How do you go back?",
@@ -400,7 +400,7 @@
   "steps": [
    {
     "say": "Grace wants three copies of the page. She changes the number in `deployment.yaml`, commits and pushes. Then she asks Argo CD to look at Git, and she still sees two copies.",
-    "code": "$ argocd app get clinic --refresh\n...\nSync Status:        Synced to main (6debf61)\n...\n$ kubectl get -n clinic deployment clinic\nNAME     READY   UP-TO-DATE   AVAILABLE   AGE\nclinic   2/2     2            2           6m31s",
+    "code": "$ argocd app get clinic --refresh\n...\nSync Status:        Synced to main (0536f52)\n...\n$ kubectl get -n clinic deployment clinic\nNAME     READY   UP-TO-DATE   AVAILABLE   AGE\nclinic   2/2     2            2           84s",
     "lang": "text",
     "terminal": {
      "dir": "booking",
@@ -412,7 +412,7 @@
    },
    {
     "say": "Which commit does Argo CD know? Compare it with the last commit in the terminal.",
-    "code": "$ kubectl get -n argocd application clinic -o jsonpath='{.status.sync.revision}'\n6debf611d4520958d734327a2d6bd7923e6f8eef\n$ git rev-parse HEAD\n1c9334471f691dd9f0606979b7a6bd2051da1f65",
+    "code": "$ kubectl get -n argocd application clinic -o jsonpath='{.status.sync.revision}'\n0536f525827fa2aa746ec54dabe3359ec0a150e0\n$ git rev-parse HEAD\nfb6ed9cdf7e45960f1aca9ec00f05407d340b820",
     "lang": "text",
     "terminal": {
      "dir": "booking",
@@ -429,8 +429,8 @@
     }
    },
    {
-    "say": "A commit on a branch is only a proposal. Grace goes to `main` with `git switch main` and brings the commit in. At work, this is the merge of a pull request. Ten seconds later, the third copy starts.",
-    "code": "$ git merge three-copies\nUpdating 6debf61..1c93344\nFast-forward\n k8s/deployment.yaml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n$ git push\nTo http://localhost:8047/booking.git\n   6debf61..1c93344  main -> main\n$ argocd app get clinic --refresh\n...\nSync Status:        OutOfSync from main (1c93344)\n...\n$ kubectl get -n clinic deployment clinic\nNAME     READY   UP-TO-DATE   AVAILABLE   AGE\nclinic   2/3     3            2           6m52s",
+    "say": "A commit on a branch is only a proposal. Grace goes to `main` with `git switch main` and brings the commit in. At work, this is the merge of a pull request. Ten seconds later, the third copy runs.",
+    "code": "$ git merge three-copies\nUpdating 0536f52..fb6ed9c\nFast-forward\n k8s/deployment.yaml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n$ git push\nTo http://localhost:8047/booking.git\n   0536f52..fb6ed9c  main -> main\n$ argocd app get clinic --refresh\n...\nSync Status:        OutOfSync from main (fb6ed9c)\n...\n$ kubectl get -n clinic deployment clinic\nNAME     READY   UP-TO-DATE   AVAILABLE   AGE\nclinic   3/3     3            3           95s",
     "lang": "text"
    },
    {
@@ -1746,8 +1746,8 @@
       }
      },
      {
-      "say": "Argo CD sees it at once, and the state is OutOfSync.",
-      "voice": "Argo C D sees it at once, and the state is out of sync.",
+      "say": "Argo CD sees it after some seconds, and the state is OutOfSync.",
+      "voice": "Argo C D sees it after some seconds, and the state is out of sync.",
       "mark": [
        "post"
       ],
@@ -1763,7 +1763,7 @@
        [
         "post",
         "OutOfSync",
-        "danger"
+        "sand"
        ]
       ],
       "links": {

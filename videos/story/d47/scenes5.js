@@ -15,7 +15,7 @@
     s += k.lines(96, 238, W, [['$ kubectl -n clinic get pods', one(4, 5, 0, '@healthy')], ['NAME                      READY  STATUS', one(4, 5, '@healthy')], ['clinic-5687fc9cb9-6sr56   1/1    ' + GRN('Running'), one(4, 5, '@healthy')], ['clinic-5687fc9cb9-8fmmn   1/1    ' + GRN('Running'), one(4, 5, '@healthy')], ['clinic-6dd9749b47-nvp8w   0/1    ' + RED('ErrImagePull'), one(4, 5, '@healthy', '@copy')]], 33);
     s += k.lines(96, 238, W, [[k.GETL, one(5, 99, '@minute', '@state')], [k.HEADL, one(5, 99, '@state')], ['clinic   ' + GRN('Synced') + '        ' + RED('Degraded'), one(5, 99, '@degraded', '@degraded')]], 34);
     s += O.lamp('l26', 820, 104, 364, 'Equal to Git?', [['Synced', 'ok']], { on: 3, now: ['3@synced'], wait: '@state' }) + O.lamp('m26', 820, 222, 364, 'Do the copies run?', [['Progressing', 'wait'], ['Degraded', 'bad']], { on: 4, now: ['4@healthy', '5@degraded', '7@second'], wait: 0 });
-    s += k.duoI('schedule', 820, 344, 364, 'After 1 minute', 'The limit in the file', { on: 5, now: ['5@limit'], wait: '@minute' }, {}, { on: 5, wait: '@limit' });
+    s += k.duoI('schedule', 820, 344, 364, 'After 1 minute', 'The limit in the file', { on: 5, now: ['5@minute'], wait: '@limit' }, {}, { on: 5, wait: '@minute' });
     s += O.podHole(608, PY, 240, H, { on: 3, wait: '@name' }) + O.pods('p26', ['6sr56', '8fmmn', 'nvp8w'].map(function (q, i) { return { x: 96 + i * 256, y: PY, n: q }; }), { w: 240, h: H, use: USE, word: { bad: 'No image' }, hl: [96, PY, 496, H] }, { on: 0, now: ['6@copies'] });
     s += k.result(872, PY, 312, 1, { on: 6, now: ['6@work'], wait: '@work' }, { h: 96 }) + O.words(1028, PY + 132, 'The page still books', { on: 6, wait: '@work' }, { a: 'middle', z: 23, c: C.ok });
     return { s: s, dy: 0, go: G.go(7, [O.life('l26-', ['Synced'], 'Synced', []), O.life('m26-', ['Progressing', 'Degraded'], 'Progressing', [[5, '@degraded', 'Degraded']]), O.podsLife('p26', 'aa.', [[4, '@image', 'aab']])]) };
@@ -83,8 +83,8 @@
     s += k.duoI('commit', HX, 112, W, 'The next deploy', 'The repair stays', { on: 3, now: ['3@deploy'], wait: '@deploy' }, { s: 'fill:#2F7D55' }, { on: 3, wait: '@stays' }) + k.duoI('git', HX, 220, W, 'Git', 'What must run', { on: 4, now: ['4@git'], wait: '@git' }, {}, { on: 4, wait: '@must' }) + k.duoI('argo', HX, 328, W, 'Argo CD', 'Keeps it equal', { on: 4, now: ['4@argo'], wait: '@argo' }, {}, { on: 4, wait: '@equal' });
     // the turn of the viewer
     s += t.term(96, 450, 740, 196, 'Your terminal', { on: 5, now: ['5@run'], wait: 0 }) + k.lines(96, 450, 740, [['$ kubectl diff -f k8s/', { on: 5, now: ['5@kubectl'], wait: '@kubectl' }], [RED('-  replicas: 3'), { on: 6, now: ['6@line'], wait: '@line' }], [GRN('+  replicas: 2'), { on: 6, now: ['6@line'], wait: '@line' }]], 38);
-    s += O.words(400, 559, 'In your cluster', { on: 6, wait: '@change' }, { z: 23, c: '#FFA79C' }) + O.words(400, 597, 'In your file', { on: 6, wait: '@git' }, { z: 23, c: '#8FE0AE' });
-    s += k.duoI('source', HX, 450, W, 'Your turn', 'One app of yours', { on: 5, now: ['5@turn'], wait: '@turn' }, {}, { on: 5, wait: '@one' }) + k.duoI('find', HX, 552, W, 'No lines?', 'Both are equal', { on: 6, now: [], wait: '@each' }, { s: 'fill:#2F7D55' }, { on: 6, wait: '@see' });
+    s += O.words(400, 559, 'In your cluster', { on: 6, wait: '@cluster' }, { z: 23, c: '#FFA79C' }) + O.words(400, 597, 'In your file', { on: 6, wait: '@git' }, { z: 23, c: '#8FE0AE' });
+    s += k.duoI('source', HX, 450, W, 'Your turn', 'One app of yours', { on: 5, now: ['5@turn'], wait: '@turn' }, {}, { on: 5, wait: '@one' }) + k.duoI('find', HX, 552, W, 'No lines?', 'Both are equal', { on: 6, now: [], wait: '@git' }, { s: 'fill:#2F7D55' }, { on: 6, wait: '@have' });
     return { s: s, dy: 0 };
   };
 })();

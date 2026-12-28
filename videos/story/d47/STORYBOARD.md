@@ -18,7 +18,7 @@
 2. Miriam, Leo, the weekend and the visit on 13 January are examples. Each terminal line comes from a real run on a Mac with kind and one node (redo/brief/runs/d47). In the runs, seconds stand for the days of the story.
 3. A small Git server on the laptop stands in for GitHub, because the lab needs no account. Step 13 says this. The pull request of step 28 is told and not run.
 4. The cluster of the clinic (steps 2 to 5 and 31) is a kind cluster in the runs too. That Grace connects it to Argo CD in step 31 is told, and it is the same work as in the test.
-5. The times of self-heal, refresh and webhook are from one Mac with 18 cores. The two to three minutes between two questions come from the documentation. The wait of three to six minutes for a commit was measured six times, on a busy Mac.
+5. The times of self-heal, refresh and webhook are from one Mac with 18 cores. The two to three minutes between two questions come from the documentation. The wait of up to six minutes is the sum of two times from the documentation (a question after two to three minutes, an answer that is kept for three), and our waits fit it (wait.log, wait2.log). The line of time in step 23 is an example, and it says so.
 6. The limit of one minute before Degraded stands in the file of the lab (progressDeadlineSeconds: 60). The default of Kubernetes is ten minutes.
 
 ## Steps
@@ -35,8 +35,8 @@
 | 8 | See the difference |  | 33 s |
 | 9 | A program must look, not a person |  | 28 s |
 | 10 | Why does it stand in the cluster? |  | 35 s |
-| 11 | Three parts for this work |  | 25 s |
-| 12 | Grace installs it for a test |  | 34 s |
+| 11 | Three parts for this work |  | 26 s |
+| 12 | Grace installs it for a test |  | 33 s |
 | 13 | The files go into Git |  | 34 s |
 | 14 | From where, and to where? |  | 35 s |
 | 15 | The first sync |  | 25 s |
@@ -45,19 +45,19 @@
 | 18 | Two good words, one broken page |  | 31 s |
 | 19 | Grace plays Friday again |  | 32 s |
 | 20 | Does the change stay? |  | 25 s |
-| 21 | Can it set the value back alone? |  | 38 s |
+| 21 | Can it set the value back alone? |  | 45 s |
 | 22 | The repair goes into Git |  | 31 s |
-| 23 | How soon does Argo CD see it? |  | 39 s |
+| 23 | How soon does Argo CD see it? |  | 43 s |
 | 24 | Can the Git server tell it? |  | 32 s |
-| 25 | The list that nobody needs |  | 36 s |
-| 26 | A bad release |  | 38 s |
+| 25 | The list that nobody needs |  | 37 s |
+| 26 | A bad release |  | 41 s |
 | 27 | Go back in Git |  | 29 s |
-| 28 | The full picture |  | 31 s |
+| 28 | The full picture |  | 32 s |
 | 29 | Do you need Argo CD? |  | 32 s |
 | 30 | Dos and don’ts |  | 37 s |
-| 31 | The visit is booked, and your turn |  | 34 s |
+| 31 | The visit is booked, and your turn |  | 35 s |
 
-Total: about 16:29.
+Total: about 16:45.
 
 ### 1. The repair that went away
 
@@ -178,14 +178,14 @@ Total: about 16:29.
 2. The repo server gets the files from Git. Repo is short for repository.
 3. The application controller compares them with the cluster, and applies what is different.
 4. The Argo CD server shows the result on a web page.
-5. All of them are normal Pods, in a namespace of their own.
+5. They are normal Pods, thin boxes around containers, in a namespace: a folder for names.
 
 ### 12. Grace installs it for a test
 
 **Picture:** The terminal: kind create cluster --name clinic (only the last line of the answer), then kubectl create namespace argocd, then the install command in two or three lines with the address of the version v3.6.7. At sentence 4 the option --server-side gets a mark, and beside it a small picture: a normal apply puts a copy of the full file on the object as a note, and the note is too large for the frame, red; with --server-side there is no note, green. At the last sentence kubectl -n argocd get pods: seven lines, all Running.
 
 1. Grace tries it on her laptop first. The tool kind makes a small test cluster in Docker.
-2. The next command makes the namespace argocd: a folder for names in the cluster.
+2. The next command makes the namespace for them, with the name argocd.
 3. Then she applies one long file of the project. Its version is fixed, so each install is the same.
 4. The option server-side is important. A normal apply writes a copy of each file onto its object.
 5. One part of Argo CD is too long for such a copy. With this option, no copy is necessary.
@@ -284,8 +284,9 @@ Total: about 16:29.
 3. Then she writes the new address by hand one more time, and she looks at the clock.
 4. After about one second, the old address is back.
 5. She tries it again. This time it takes some seconds longer, but it comes back too.
-6. So a change by hand has no chance any more, a good one and a bad one.
-7. This sounds hard. But now each person sees at once that the repair belongs in Git.
+6. The next waits grow to five minutes. So two programs that fight do not fill the cluster with work.
+7. So a change by hand has no chance any more, a good one and a bad one.
+8. This sounds hard. But now each person sees at once that the repair belongs in Git.
 
 ### 22. The repair goes into Git
 
@@ -304,22 +305,23 @@ Total: about 16:29.
 
 1. She looks at once, and nothing changes. Why?
 2. The cluster reports each change to Argo CD. Git does not, so Argo CD must ask.
-3. It asks every two to three minutes. The time is not fixed, so that many apps do not ask together.
-4. It also remembers the last answer for some minutes. In her test, a commit waits three to six.
-5. Grace does not want to wait, so she uses the option refresh: look at Git now.
-6. The commit arrives, two new copies start, and the page books a visit.
-7. This repair has a name, a time and a reason in Git. And it stays.
+3. It asks only every two to three minutes, because each question is work for the Git server.
+4. The time is not fixed, so that many apps do not ask together.
+5. It also remembers an answer for up to three minutes. So a commit can wait up to six.
+6. Grace does not want to wait, so she uses the option refresh: look at Git now.
+7. The commit arrives, two new copies start, and the page books a visit.
+8. This repair has a name, a time and a reason in Git. And it stays.
 
 ### 24. Can the Git server tell it?
 
-**Picture:** Two rows. The upper row “ask”: Argo CD goes to Git and back, again and again, with “anything new?” and “no”. The lower row “tell”: Git waits; at “push” one message goes from Git to Argo CD, and the sync starts at once. The word webhook comes at its sentence, large. Beside the rows the measured times: 3 to 6 minutes for “ask”, about 1 second for “tell”. At the last sentence a wall around the test cluster with a small door for the message.
+**Picture:** Two rows. The upper row “ask”: Argo CD goes to Git and back, again and again, with “anything new?” and “no”. The lower row “tell”: Git waits; at “push” one message goes from Git to Argo CD, and the sync starts at once. The word webhook comes at its sentence, large. Beside the rows the measured times: up to 6 minutes for “ask”, about 1 second for “tell”. At the last sentence a wall around the test cluster with a small door for the message.
 
 1. Nobody wants to ask by hand after each push. Can the Git server tell Argo CD about it?
 2. Yes. After each push, it sends a short message to a web address, and Argo CD listens there.
 3. Then Argo CD looks at the repository at once.
 4. Such a message from one system to another is called a webhook.
 5. In her test, Argo CD knows the commit after about one second.
-6. Without it, all works too, only later. GitHub must be able to reach your Argo CD for this.
+6. Without it, everything works too, only later. GitHub must be able to reach your Argo CD for this.
 
 ### 25. The list that nobody needs
 
@@ -328,7 +330,7 @@ Total: about 16:29.
 1. One thing is left over: the list with the old name.
 2. It is not in Git any more, but it is still in the cluster.
 3. So the first word is still OutOfSync.
-4. Argo CD does not delete it alone. To delete is dangerous, so you must allow it.
+4. Argo CD does not delete it alone. A deletion can take an app away, so you must allow it.
 5. This option is called prune, as a gardener cuts off dead wood. Grace turns it on.
 6. Soon the old list goes away, and the cluster is equal to Git again.
 7. But be careful: who removes a file from Git now also removes the thing from the cluster.
@@ -338,10 +340,10 @@ Total: about 16:29.
 **Picture:** The editor with deployment.yaml: the line image: clinic:1.3 becomes image: clinc:1.4; the missing i gets a small red mark only at “letter”. Then the terminal: git push, and after it kubectl -n argocd get application clinic: Synced, Progressing. The three Pods: two old ones Running, green, and one new one ImagePullBackOff, red. A stopwatch: after one minute the word turns to Degraded. At sentence 5 a phone books a visit with an old copy, green.
 
 1. The next version is one point four. Grace writes it into the file of the Deployment.
-2. But one letter in the name of the image is missing.
+2. But one letter is missing in the name of the image, the packed files of the program.
 3. She pushes it, and Argo CD follows. The state is Synced: the cluster has exactly this wrong name.
 4. But it is not Healthy. No image has this name, so the new copy cannot start.
-5. After one minute, the limit in the file of the page, the state is Degraded.
+5. The page starts in seconds, so its file sets a limit of one minute. Then the state is Degraded.
 6. The two old copies still work, because the change of copies stops when a new one is not ready.
 7. So here the second word tells you the truth.
 
@@ -353,7 +355,7 @@ Total: about 16:29.
 2. The command git revert makes a new commit that does the opposite of the last one.
 3. So the file has the right image again, and the history still shows the mistake.
 4. She pushes, and Argo CD follows. The bad copy goes away, and the state is Healthy.
-5. Do not go back with kubectl. For self-heal, this is a change by hand, and it goes away.
+5. Do not go back with kubectl. Self-heal sees a change by hand, and it brings the bad version back.
 
 ### 28. The full picture
 
@@ -363,7 +365,7 @@ Total: about 16:29.
 2. Write: an engineer changes a file, a colleague reads the pull request, and the commit is in Git.
 3. Compare: the repo server gets the commit, and the controller compares it with the cluster.
 4. The Application says which folder belongs to which namespace.
-5. Run: Kubernetes gets the new plan through its API server, and it changes the copies.
+5. Run: Kubernetes gets the new plan through its door, the API server, and it changes the copies.
 6. And if somebody changes the cluster by hand, the same loop sets it back.
 
 ### 29. Do you need Argo CD?
@@ -398,4 +400,4 @@ Total: about 16:29.
 3. The next deploy can come. The repair is in the files, so it stays.
 4. Git holds what must run. Argo CD keeps the cluster equal to it.
 5. Now it is your turn. Take one app of yours, and run kubectl diff on its folder.
-6. Each line that you see is a change that Git does not know.
+6. Each line with a minus is a value in the cluster that Git does not have.
