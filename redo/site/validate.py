@@ -244,6 +244,7 @@ def check_film(L, secs, r):
 
 
 def need(d, keys, where, r):
+    if not isinstance(d, dict): return r.err(f"{where} is empty")
     for k in keys:
         if k not in d or d[k] in ("", None, [], {}):
             r.err(f"{where}: missing '{k}'")

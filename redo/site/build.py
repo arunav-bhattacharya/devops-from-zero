@@ -411,6 +411,12 @@ def add_film(l, f):
     l.setdefault("listen", {"src": f["listen"], "dur": f["secs"]})
 
 
+def faults(lp):
+    """The errors of a lesson. A lesson that is only half written can also stop the validator: then it is not ready, and the other lessons go on."""
+    try: return validate.check_lesson(lp).errors
+    except Exception as e: return [f"{lp.name}: {type(e).__name__}: {e}"]
+
+
 def compile_course():
     C = json.loads((CONTENT / "course.json").read_text())
     out = {"title": C["title"], "tagline": C["tagline"], "repo": REPO, "brand": BRAND, "about": C.get("about", []),
@@ -465,7 +471,7 @@ def compile_course():
             ids.append(ref["id"])
             out["order"].append(ref["id"])
             lp = CONTENT / "lessons" / f"{ref['id']}.json"
-            if lp.exists() and validate.check_lesson(lp).errors:
+            if lp.exists() and faults(lp):
                 print(f"skipping {ref['id']}: it does not pass site/validate.py yet", file=sys.stderr)
             elif lp.exists():
                 try:
