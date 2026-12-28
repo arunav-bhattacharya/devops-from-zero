@@ -1,0 +1,66 @@
+docker compose up -d --build --wait
+
+docker exec desk-live psql -c "INSERT INTO medicine \
+    (patient, name) VALUES ('Test Person', 'Magnesium');"
+
+./look.sh Magnesium
+
+docker kill desk-live
+
+docker start desk-live
+
+docker logs desk-live 2>&1 | grep "LOG:  redo"
+
+docker exec desk-live psql -c \
+    "SELECT id, name FROM medicine WHERE name = 'Magnesium';"
+
+docker exec desk-live \
+    pg_basebackup -D /base/monday -c fast
+
+docker exec desk-live psql -c "INSERT INTO medicine \
+    (patient, name) VALUES ('Ines Holm', 'Iron'), \
+    ('Otto Lind', 'Ibuprofen'), ('Mila Berg', 'Insulin');"
+
+docker exec desk-live psql -c \
+    "SELECT count(*), count(DISTINCT name) FROM medicine;"
+
+docker exec desk-live psql -c \
+    "UPDATE medicine SET name = 'Vitamin D';"
+
+docker logs desk-live 2>&1 | grep UPDATE
+
+docker compose run --rm second \
+    cp -r /base/monday /restore/data
+
+docker compose run --rm second \
+    touch /restore/data/recovery.signal
+
+TARGET="2026-12-28 15:54:29+00" \
+    docker compose up -d --wait second
+
+docker logs desk-second 2>&1 | grep recovery
+
+docker exec desk-second psql -c \
+    "SELECT count(*), count(DISTINCT name) FROM medicine;"
+
+docker exec desk-second psql -c \
+    "SELECT patient, name FROM medicine ORDER BY id DESC LIMIT 3;"
+
+docker exec desk-second psql -c "CREATE TABLE medicine_good \
+    AS SELECT * FROM medicine;"
+
+docker exec desk-second \
+    pg_dump -t medicine_good > good.sql
+
+docker exec -i desk-live psql -q < good.sql
+
+docker exec desk-live psql -c "UPDATE medicine \
+    SET name = medicine_good.name FROM medicine_good \
+    WHERE medicine.id = medicine_good.id;"
+
+docker exec desk-live psql -c \
+    "SELECT patient, day FROM appointment;"
+
+./restore-test.sh
+
+echo $?

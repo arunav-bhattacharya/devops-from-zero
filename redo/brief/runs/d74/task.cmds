@@ -1,0 +1,50 @@
+## the task of the page: DELETE of half of the rows
+docker compose up -d --build --wait
+docker exec desk-live pg_basebackup -D /base/monday -c fast
+docker exec desk-live psql -c "INSERT INTO medicine (patient, name)
+VALUES ('Ines Holm', 'Iron'), ('Otto Lind', 'Ibuprofen'),
+('Mila Berg', 'Insulin');"
+~2
+docker exec desk-live psql -c "DELETE FROM medicine WHERE id > 500;"
+docker exec desk-live psql -c "INSERT INTO appointment (patient, day)
+VALUES ('Ines Holm', '2027-01-11'), ('Mila Berg', '2027-01-12');"
+~65
+T=$(docker logs desk-live 2>&1 | grep "DELETE FROM medicine" | tail -1 | cut -c1-19)
+docker compose run --rm second cp -r /base/monday /restore/data
+docker compose run --rm second touch /restore/data/recovery.signal
+TARGET="$T+00" docker compose up -d --wait second
+docker exec desk-second psql -c "CREATE TABLE medicine_good AS
+SELECT * FROM medicine;"
+docker exec desk-second pg_dump -t medicine_good > good.sql
+docker exec -i desk-live psql -q < good.sql
+docker exec desk-live psql -c "INSERT INTO medicine OVERRIDING SYSTEM VALUE SELECT * FROM medicine_good WHERE id > 500;"
+docker exec desk-live psql -c "SELECT count(*), count(DISTINCT name) FROM medicine;"
+docker exec desk-live psql -c "SELECT count(*) FROM appointment;"
+docker compose rm -sfv second
+docker volume rm desk-restore
+## worked 1: no target, all of the journal
+docker compose run --rm second cp -r /base/monday /restore/data
+docker compose run --rm second touch /restore/data/recovery.signal
+docker compose up -d --wait second
+docker logs desk-second 2>&1 | grep -E "last completed|recovery complete"
+docker exec desk-second psql -c "SELECT count(*) FROM medicine;"
+docker compose rm -sfv second
+docker volume rm desk-restore
+## worked 2: a dropped table comes back as a dump
+~2
+docker exec desk-live psql -c "DROP TABLE appointment;"
+~65
+T=$(docker logs desk-live 2>&1 | grep "DROP TABLE appointment" | tail -1 | cut -c1-19)
+docker compose run --rm second cp -r /base/monday /restore/data
+docker compose run --rm second touch /restore/data/recovery.signal
+TARGET="$T+00" docker compose up -d --wait second
+docker exec desk-second pg_dump -t appointment > appointment.sql
+docker exec -i desk-live psql -q < appointment.sql
+docker exec desk-live psql -c "SELECT count(*) FROM appointment;"
+## how a nearly empty piece packs, and the size of the archive
+docker exec desk-live bash -c 'P=$(ls /archive/0*[0-9A-F] | tail -1); wc -c < $P; gzip < $P | wc -c'
+## clean up
+docker compose --profile second down -v
+rm -f night.sql empty.sql good.sql restore-test.log
+docker rmi desk-db:1
+docker volume ls -q --filter name=desk

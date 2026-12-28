@@ -1,0 +1,22 @@
+## a second copy that follows live (streaming), and the wrong command
+docker compose up -d --build --wait
+docker run -d --name desk-follow --network container:desk-live -e PGDATA=/restore/data -e PGDATABASE=practice desk-db:1 bash -c 'pg_basebackup -h 127.0.0.1 -U postgres -R -D /restore/data -c fast; exec postgres -p 5433'
+~6
+docker exec desk-follow psql -p 5433 -c "SELECT count(*), count(DISTINCT name) FROM medicine;"
+docker exec desk-follow psql -p 5433 -c "SELECT pg_is_in_recovery();"
+docker exec desk-live psql -c "UPDATE medicine SET name = 'Vitamin D';"
+~1
+docker exec desk-follow psql -p 5433 -c "SELECT count(*), count(DISTINCT name) FROM medicine;"
+## the time between the two: live commits, the follower shows it
+docker exec desk-live bash -c 'psql -qAt -c "INSERT INTO restore_mark VALUES (1::text)"; a=$(date +%s%N); until [ "$(psql -h 127.0.0.1 -U postgres -p 5433 -qAt -c "SELECT count(*) FROM restore_mark")" = 1 ]; do :; done; b=$(date +%s%N); echo $(( (b-a)/1000000 )) ms'
+## the archive fails: a full or closed second place
+docker exec desk-live chmod 500 /archive
+docker exec desk-live psql -c "SELECT pg_switch_wal();"
+docker exec desk-live psql -c "INSERT INTO appointment (patient, day) VALUES ('Ines Holm', '2027-01-11');"
+docker exec desk-live psql -c "SELECT pg_switch_wal();"
+~5
+docker exec desk-live psql -c "SELECT archived_count, failed_count, last_failed_wal FROM pg_stat_archiver;"
+docker logs --tail 4 desk-live
+docker exec desk-live chmod 700 /archive
+~62
+docker exec desk-live psql -c "SELECT archived_count, failed_count, last_failed_wal FROM pg_stat_archiver;"

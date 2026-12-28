@@ -1,0 +1,114 @@
+Docker 29.5.3, 12 processors
+
+## a second copy that follows live (streaming), and the wrong command
+$ docker compose up -d --build --wait
+ Image desk-db:1 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 693B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 185B 0.1s done
+#2 DONE 0.2s
+
+#3 [internal] load metadata for docker.io/library/postgres:18
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B 0.0s done
+#4 DONE 0.1s
+
+#5 [1/3] FROM docker.io/library/postgres:18
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 32B 0.0s done
+#6 DONE 0.0s
+
+#7 [2/3] RUN install -d -o postgres -g postgres -m 700 /archive /base /restore
+#7 CACHED
+
+#8 [3/3] COPY tables.sql /docker-entrypoint-initdb.d/
+#8 CACHED
+
+#9 exporting to image
+#9 exporting layers done
+#9 writing image sha256:c15d7883d716338f3402f9e230d8e5dc4ce511af29fab376e9c8bd967a62c063 done
+#9 naming to docker.io/library/desk-db:1 done
+#9 DONE 0.0s
+
+#10 resolving provenance for metadata file
+#10 DONE 0.0s
+ Image desk-db:1 Built 
+ Network desk-backup_default Creating 
+ Network desk-backup_default Created 
+ Volume desk-live-data Creating 
+ Volume desk-live-data Created 
+ Volume desk-archive Creating 
+ Volume desk-archive Created 
+ Volume desk-base Creating 
+ Volume desk-base Created 
+ Container desk-live Creating 
+ Container desk-live Created 
+ Container desk-live Starting 
+ Container desk-live Started 
+ Container desk-live Waiting 
+ Container desk-live Healthy 
+$ docker run -d --name desk-follow --network container:desk-live -e PGDATA=/restore/data -e PGDATABASE=practice desk-db:1 bash -c 'pg_basebackup -h 127.0.0.1 -U postgres -R -D /restore/data -c fast; exec postgres -p 5433'
+669e4a57da49ccc5917c97b83d248964b53d822009ae57a1f75d45060c715fbe
+$ docker exec desk-follow psql -p 5433 -c "SELECT count(*), count(DISTINCT name) FROM medicine;"
+ count | count 
+-------+-------
+  1000 |     8
+(1 row)
+$ docker exec desk-follow psql -p 5433 -c "SELECT pg_is_in_recovery();"
+ pg_is_in_recovery 
+-------------------
+ t
+(1 row)
+$ docker exec desk-live psql -c "UPDATE medicine SET name = 'Vitamin D';"
+UPDATE 1000
+$ docker exec desk-follow psql -p 5433 -c "SELECT count(*), count(DISTINCT name) FROM medicine;"
+ count | count 
+-------+-------
+  1000 |     1
+(1 row)
+
+## the time between the two: live commits, the follower shows it
+$ docker exec desk-live bash -c 'psql -qAt -c "INSERT INTO restore_mark VALUES (1::text)"; a=$(date +%s%N); until [ "$(psql -h 127.0.0.1 -U postgres -p 5433 -qAt -c "SELECT count(*) FROM restore_mark")" = 1 ]; do :; done; b=$(date +%s%N); echo $(( (b-a)/1000000 )) ms'
+15 ms
+
+## the archive fails: a full or closed second place
+$ docker exec desk-live chmod 500 /archive
+
+$ docker exec desk-live psql -c "SELECT pg_switch_wal();"
+ pg_switch_wal 
+---------------
+ 0/3072900
+(1 row)
+$ docker exec desk-live psql -c "INSERT INTO appointment (patient, day) VALUES ('Ines Holm', '2027-01-11');"
+INSERT 0 1
+$ docker exec desk-live psql -c "SELECT pg_switch_wal();"
+ pg_switch_wal 
+---------------
+ 0/40043B8
+(1 row)
+$ docker exec desk-live psql -c "SELECT archived_count, failed_count, last_failed_wal FROM pg_stat_archiver;"
+ archived_count | failed_count |     last_failed_wal      
+----------------+--------------+--------------------------
+              3 |            6 | 000000010000000000000003
+(1 row)
+$ docker logs --tail 4 desk-live
+cp: cannot create regular file '/archive/000000010000000000000003': Permission denied
+2026-12-28 16:12:05.870 UTC [82] LOG:  archive command failed with exit code 1
+2026-12-28 16:12:05.870 UTC [82] DETAIL:  The failed archive command was: test ! -f /archive/000000010000000000000003 && cp pg_wal/000000010000000000000003 /archive/000000010000000000000003
+2026-12-28 16:12:05.870 UTC [82] WARNING:  archiving write-ahead log file "000000010000000000000003" failed too many times, will try again later
+$ docker exec desk-live chmod 700 /archive
+
+$ docker exec desk-live psql -c "SELECT archived_count, failed_count, last_failed_wal FROM pg_stat_archiver;"
+ archived_count | failed_count |     last_failed_wal      
+----------------+--------------+--------------------------
+              6 |            6 | 000000010000000000000003
+(1 row)
+
+## left behind: []

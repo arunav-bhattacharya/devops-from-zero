@@ -1,0 +1,62 @@
+name: desk-backup
+services:
+  live:
+    build: .
+    image: desk-db:1
+    container_name: desk-live
+    environment:
+      POSTGRES_PASSWORD: only-for-practice
+      POSTGRES_DB: practice
+      PGDATABASE: practice
+    command:
+      - postgres
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=test ! -f /archive/%f && cp %p /archive/%f
+      - -c
+      - archive_timeout=60
+      - -c
+      - log_statement=mod
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1"]
+      interval: 1s
+      retries: 60
+    volumes:
+      - live:/var/lib/postgresql
+      - archive:/archive
+      - base:/base
+
+  second:
+    image: desk-db:1
+    container_name: desk-second
+    profiles: [second]
+    environment:
+      PGDATA: /restore/data
+      PGDATABASE: practice
+    command:
+      - postgres
+      - -c
+      - restore_command=cp /archive/%f %p
+      - -c
+      - recovery_target_time=${TARGET:-}
+      - -c
+      - recovery_target_action=promote
+    healthcheck:    # healthy: the journal is done, and it is a normal database
+      test: psql -qAt -c 'SELECT pg_is_in_recovery()' | grep -q f
+      interval: 1s
+      retries: 600
+    volumes:
+      - restore:/restore
+      - archive:/archive:ro
+      - base:/base:ro
+
+volumes:
+  live:
+    name: desk-live-data
+  archive:
+    name: desk-archive
+  base:
+    name: desk-base
+  restore:
+    name: desk-restore

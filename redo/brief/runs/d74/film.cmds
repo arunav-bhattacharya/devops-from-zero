@@ -1,0 +1,77 @@
+## start
+docker compose up -d --build --wait
+docker exec desk-live psql -c "SELECT count(*) FROM medicine;"
+docker exec desk-live psql -c "SELECT * FROM medicine LIMIT 3;"
+## the journal: what stands in memory, in the journal, in the file
+docker exec desk-live psql -c "INSERT INTO medicine (patient, name)
+VALUES ('Test Person', 'Magnesium');"
+./look.sh Magnesium
+docker kill desk-live
+docker start desk-live
+~4
+docker logs desk-live 2>&1 | grep "LOG:  redo"
+docker logs --tail 12 desk-live
+docker exec desk-live psql -c "SELECT * FROM medicine WHERE name = 'Magnesium';"
+./look.sh Magnesium
+docker exec desk-live psql -c "DELETE FROM medicine WHERE name = 'Magnesium';"
+docker exec desk-live psql -c "SELECT count(*), count(DISTINCT name) FROM medicine;"
+## base copy
+docker exec desk-live pg_basebackup -D /base/monday -c fast
+docker exec desk-live ls /base/monday
+docker exec desk-live du -sh /base/monday
+docker exec desk-live ls -l /archive
+docker exec desk-live psql -c "SELECT archived_count, last_archived_wal, failed_count FROM pg_stat_archiver;"
+## three new ones
+docker exec desk-live psql -c "INSERT INTO medicine (patient, name) VALUES
+('Ines Holm', 'Iron'), ('Otto Lind', 'Ibuprofen'),
+('Mila Berg', 'Insulin');"
+docker exec desk-live psql -c "SELECT count(*), count(DISTINCT name) FROM medicine;"
+docker exec desk-live psql -c "SELECT * FROM medicine WHERE patient = 'Otto Lind';"
+~20
+## accident
+docker exec desk-live psql -c "UPDATE medicine SET name = 'Vitamin D';"
+docker exec desk-live psql -c "SELECT count(*), count(DISTINCT name) FROM medicine;"
+docker exec desk-live psql -c "SELECT * FROM medicine ORDER BY id DESC LIMIT 3;"
+docker logs desk-live 2>&1 | grep UPDATE
+@T ^(\S+ \d\d:\d\d:\d\d)\.\d+ UTC .*statement: UPDATE
+docker exec desk-live psql -c "INSERT INTO appointment (patient, day)
+VALUES ('Ines Holm', '2027-01-11'), ('Mila Berg', '2027-01-12');"
+~65
+docker exec desk-live ls -l /archive
+## second
+docker compose run --rm second \
+    cp -r /base/monday /restore/data
+docker compose run --rm second \
+    touch /restore/data/recovery.signal
+TARGET="{{T}}+00" docker compose up -d --wait second
+~4
+docker logs desk-second
+docker exec desk-second psql -c "SELECT count(*), count(DISTINCT name) FROM medicine;"
+docker exec desk-second psql -c "SELECT * FROM medicine ORDER BY id DESC LIMIT 3;"
+docker exec desk-second psql -c "SELECT count(*) FROM appointment;"
+## one table back
+docker exec desk-second psql -c "CREATE TABLE medicine_good AS SELECT * FROM medicine;"
+docker exec desk-second pg_dump -t medicine_good > good.sql
+head -40 good.sql
+wc -l good.sql
+docker exec -i desk-live psql -q < good.sql
+docker exec desk-live psql -c "UPDATE medicine SET name = medicine_good.name
+FROM medicine_good WHERE medicine.id = medicine_good.id;"
+docker exec desk-live psql -c "SELECT count(*), count(DISTINCT name) FROM medicine;"
+docker exec desk-live psql -c "SELECT * FROM medicine ORDER BY id DESC LIMIT 3;"
+docker exec desk-live psql -c "SELECT * FROM appointment;"
+docker exec desk-live psql -c "DROP TABLE medicine_good;"
+docker compose rm -sfv second
+docker volume rm desk-restore
+## a time that the archive does not have
+docker compose run --rm second cp -r /base/monday /restore/data
+docker compose run --rm second touch /restore/data/recovery.signal
+TARGET="2030-01-01 00:00:00+00" docker compose up -d --wait second
+~5
+docker logs desk-second
+docker compose rm -sfv second
+docker volume rm desk-restore
+## the test
+./restore-test.sh
+echo $?
+docker exec desk-live ls /archive

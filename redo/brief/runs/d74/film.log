@@ -1,0 +1,413 @@
+Docker 29.5.3, 12 processors
+
+## start
+$ docker compose up -d --build --wait
+ Image desk-db:1 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 693B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 185B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/postgres:18
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 999B done
+#5 DONE 0.0s
+
+#6 [1/3] FROM docker.io/library/postgres:18
+#6 DONE 0.1s
+
+#7 [2/3] RUN install -d -o postgres -g postgres -m 700 /archive /base /restore
+#7 DONE 0.1s
+
+#8 [3/3] COPY tables.sql /docker-entrypoint-initdb.d/
+#8 DONE 0.0s
+
+#9 exporting to image
+#9 exporting layers 0.0s done
+#9 writing image sha256:3ae7838b9645bb075cee7d206e43171fbe88581f0a1cb92dda989bfa5a612018 done
+#9 naming to docker.io/library/desk-db:1 done
+#9 DONE 0.0s
+
+#10 resolving provenance for metadata file
+#10 DONE 0.0s
+ Image desk-db:1 Built 
+ Network desk-backup_default Creating 
+ Network desk-backup_default Created 
+ Volume desk-live-data Creating 
+ Volume desk-live-data Created 
+ Volume desk-archive Creating 
+ Volume desk-archive Created 
+ Volume desk-base Creating 
+ Volume desk-base Created 
+ Container desk-live Creating 
+ Container desk-live Created 
+ Container desk-live Starting 
+ Container desk-live Started 
+ Container desk-live Waiting 
+ Container desk-live Healthy 
+$ docker exec desk-live psql -c "SELECT count(*) FROM medicine;"
+ count 
+-------
+  1000
+(1 row)
+$ docker exec desk-live psql -c "SELECT * FROM medicine LIMIT 3;"
+ id |   patient    |    name    |          written_at           
+----+--------------+------------+-------------------------------
+  1 | patient-0001 | Metformin  | 2026-12-28 15:54:01.950635+00
+  2 | patient-0002 | Cetirizine | 2026-12-28 15:54:01.950635+00
+  3 | patient-0003 | Insulin    | 2026-12-28 15:54:01.950635+00
+(3 rows)
+
+## the journal: what stands in memory, in the journal, in the file
+$ docker exec desk-live psql -c "INSERT INTO medicine (patient, name)
+VALUES ('Test Person', 'Magnesium');"
+INSERT 0 1
+$ ./look.sh Magnesium
+in the file of the table: 0
+in the journal: 1
+$ docker kill desk-live
+desk-live
+$ docker start desk-live
+desk-live
+$ docker logs desk-live 2>&1 | grep redo
+2026-12-28 15:54:02.020 UTC [41] LOG:  checkpoint complete: wrote 981 buffers (6.0%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.021 s, sync=0.037 s, total=0.062 s; sync files=319, longest=0.013 s, average=0.001 s; distance=4727 kB, estimate=4727 kB; lsn=0/1C11C98, redo lsn=0/1C11C98
+2026-12-28 15:54:03.756 UTC [19] LOG:  redo starts at 0/1C11D10
+2026-12-28 15:54:03.756 UTC [19] LOG:  redo done at 0/1C2C508 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-28 15:54:03.770 UTC [17] LOG:  checkpoint complete: wrote 16 buffers (0.1%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.005 s, sync=0.005 s, total=0.013 s; sync files=8, longest=0.003 s, average=0.001 s; distance=106 kB, estimate=106 kB; lsn=0/1C2C530, redo lsn=0/1C2C530
+$ docker logs --tail 12 desk-live
+2026-12-28 15:54:03.683 UTC [1] LOG:  starting PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-28 15:54:03.683 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-28 15:54:03.683 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-28 15:54:03.692 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-28 15:54:03.698 UTC [19] LOG:  database system was interrupted; last known up at 2026-12-28 15:54:02 UTC
+2026-12-28 15:54:03.754 UTC [19] LOG:  database system was not properly shut down; automatic recovery in progress
+2026-12-28 15:54:03.756 UTC [19] LOG:  redo starts at 0/1C11D10
+2026-12-28 15:54:03.756 UTC [19] LOG:  invalid record length at 0/1C2C530: expected at least 24, got 0
+2026-12-28 15:54:03.756 UTC [19] LOG:  redo done at 0/1C2C508 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-28 15:54:03.758 UTC [17] LOG:  checkpoint starting: end-of-recovery immediate wait
+2026-12-28 15:54:03.770 UTC [17] LOG:  checkpoint complete: wrote 16 buffers (0.1%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.005 s, sync=0.005 s, total=0.013 s; sync files=8, longest=0.003 s, average=0.001 s; distance=106 kB, estimate=106 kB; lsn=0/1C2C530, redo lsn=0/1C2C530
+2026-12-28 15:54:03.773 UTC [1] LOG:  database system is ready to accept connections
+$ docker exec desk-live psql -c "SELECT * FROM medicine WHERE name = 'Magnesium';"
+  id  |   patient   |   name    |          written_at           
+------+-------------+-----------+-------------------------------
+ 1001 | Test Person | Magnesium | 2026-12-28 15:54:03.083863+00
+(1 row)
+$ ./look.sh Magnesium
+in the file of the table: 1
+in the journal: 1
+$ docker exec desk-live psql -c "DELETE FROM medicine WHERE name = 'Magnesium';"
+DELETE 1
+$ docker exec desk-live psql -c "SELECT count(*), count(DISTINCT name) FROM medicine;"
+ count | count 
+-------+-------
+  1000 |     8
+(1 row)
+
+## base copy
+$ docker exec desk-live pg_basebackup -D /base/monday -c fast
+
+$ docker exec desk-live ls /base/monday
+backup_label
+backup_manifest
+base
+global
+pg_commit_ts
+pg_dynshmem
+pg_hba.conf
+pg_ident.conf
+pg_logical
+pg_multixact
+pg_notify
+pg_replslot
+pg_serial
+pg_snapshots
+pg_stat
+pg_stat_tmp
+pg_subtrans
+pg_tblspc
+pg_twophase
+PG_VERSION
+pg_wal
+pg_xact
+postgresql.auto.conf
+postgresql.conf
+$ docker exec desk-live du -sh /base/monday
+47M	/base/monday
+$ docker exec desk-live ls -l /archive
+total 32772
+-rw------- 1 postgres postgres 16777216 Dec 28 15:54 000000010000000000000001
+-rw------- 1 postgres postgres 16777216 Dec 28 15:54 000000010000000000000002
+-rw------- 1 postgres postgres      338 Dec 28 15:54 000000010000000000000002.00000028.backup
+$ docker exec desk-live psql -c "SELECT archived_count, last_archived_wal, failed_count FROM pg_stat_archiver;"
+ archived_count |            last_archived_wal             | failed_count 
+----------------+------------------------------------------+--------------
+              3 | 000000010000000000000002.00000028.backup |            0
+(1 row)
+
+## three new ones
+$ docker exec desk-live psql -c "INSERT INTO medicine (patient, name) VALUES
+('Ines Holm', 'Iron'), ('Otto Lind', 'Ibuprofen'),
+('Mila Berg', 'Insulin');"
+INSERT 0 3
+$ docker exec desk-live psql -c "SELECT count(*), count(DISTINCT name) FROM medicine;"
+ count | count 
+-------+-------
+  1003 |     9
+(1 row)
+$ docker exec desk-live psql -c "SELECT * FROM medicine WHERE patient = 'Otto Lind';"
+  id  |  patient  |   name    |          written_at           
+------+-----------+-----------+-------------------------------
+ 1035 | Otto Lind | Ibuprofen | 2026-12-28 15:54:08.757615+00
+(1 row)
+
+## accident
+$ docker exec desk-live psql -c "UPDATE medicine SET name = 'Vitamin D';"
+UPDATE 1003
+$ docker exec desk-live psql -c "SELECT count(*), count(DISTINCT name) FROM medicine;"
+ count | count 
+-------+-------
+  1003 |     1
+(1 row)
+$ docker exec desk-live psql -c "SELECT * FROM medicine ORDER BY id DESC LIMIT 3;"
+  id  |  patient  |   name    |          written_at           
+------+-----------+-----------+-------------------------------
+ 1036 | Mila Berg | Vitamin D | 2026-12-28 15:54:08.757615+00
+ 1035 | Otto Lind | Vitamin D | 2026-12-28 15:54:08.757615+00
+ 1034 | Ines Holm | Vitamin D | 2026-12-28 15:54:08.757615+00
+(3 rows)
+$ docker logs desk-live 2>&1 | grep UPDATE
+2026-12-28 15:54:29.026 UTC [307] LOG:  statement: UPDATE medicine SET name = 'Vitamin D';
+$ docker exec desk-live psql -c "INSERT INTO appointment (patient, day)
+VALUES ('Ines Holm', '2027-01-11'), ('Mila Berg', '2027-01-12');"
+INSERT 0 2
+$ docker exec desk-live ls -l /archive
+total 49168
+-rw------- 1 postgres postgres 16777216 Dec 28 15:54 000000010000000000000001
+-rw------- 1 postgres postgres 16777216 Dec 28 15:54 000000010000000000000002
+-rw------- 1 postgres postgres      338 Dec 28 15:54 000000010000000000000002.00000028.backup
+-rw------- 1 postgres postgres 16777216 Dec 28 15:55 000000010000000000000003
+
+## second
+$ docker compose run --rm second \
+    cp -r /base/monday /restore/data
+ Volume desk-restore Creating 
+ Volume desk-restore Created 
+ Container desk-backup-second-run-308ed3e7ee7e Creating 
+ Container desk-backup-second-run-308ed3e7ee7e Created 
+$ docker compose run --rm second \
+    touch /restore/data/recovery.signal
+ Container desk-backup-second-run-d17bae1a3cac Creating 
+ Container desk-backup-second-run-d17bae1a3cac Created 
+$ TARGET="2026-12-28 15:54:29+00" docker compose up -d --wait second
+ Container desk-second Creating 
+ Container desk-second Created 
+ Container desk-second Starting 
+ Container desk-second Started 
+ Container desk-second Waiting 
+ Container desk-second Healthy 
+$ docker logs desk-second
+
+PostgreSQL Database directory appears to contain a database; Skipping initialization
+
+2026-12-28 15:55:35.497 UTC [1] LOG:  starting PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-28 15:55:35.497 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-28 15:55:35.497 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-28 15:55:35.499 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-28 15:55:35.503 UTC [19] LOG:  database system was interrupted; last known up at 2026-12-28 15:54:08 UTC
+cp: cannot stat '/archive/00000002.history': No such file or directory
+2026-12-28 15:55:35.563 UTC [19] LOG:  starting backup recovery with redo LSN 0/2000028, checkpoint LSN 0/2000080, on timeline ID 1
+2026-12-28 15:55:35.587 UTC [19] LOG:  restored log file "000000010000000000000002" from archive
+2026-12-28 15:55:35.601 UTC [19] LOG:  starting point-in-time recovery to 2026-12-28 15:54:29+00
+2026-12-28 15:55:35.602 UTC [19] LOG:  redo starts at 0/2000028
+2026-12-28 15:55:35.625 UTC [19] LOG:  restored log file "000000010000000000000003" from archive
+2026-12-28 15:55:35.644 UTC [19] LOG:  completed backup recovery with redo LSN 0/2000028 and end LSN 0/2000120
+2026-12-28 15:55:35.644 UTC [19] LOG:  consistent recovery state reached at 0/2000120
+2026-12-28 15:55:35.645 UTC [1] LOG:  database system is ready to accept read-only connections
+2026-12-28 15:55:35.647 UTC [19] LOG:  recovery stopping before commit of transaction 762, time 2026-12-28 15:54:29.032558+00
+2026-12-28 15:55:35.648 UTC [19] LOG:  redo done at 0/3071E18 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.04 s
+2026-12-28 15:55:35.648 UTC [19] LOG:  last completed transaction was at log time 2026-12-28 15:54:08.758112+00
+cp: cannot stat '/archive/00000002.history': No such file or directory
+2026-12-28 15:55:35.654 UTC [19] LOG:  selected new timeline ID: 2
+cp: cannot stat '/archive/00000001.history': No such file or directory
+2026-12-28 15:55:35.690 UTC [19] LOG:  archive recovery complete
+2026-12-28 15:55:35.691 UTC [17] LOG:  checkpoint starting: end-of-recovery immediate wait
+2026-12-28 15:55:35.707 UTC [17] LOG:  checkpoint complete: wrote 36 buffers (0.2%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 1 recycled; write=0.005 s, sync=0.006 s, total=0.017 s; sync files=7, longest=0.003 s, average=0.001 s; distance=16839 kB, estimate=16839 kB; lsn=0/3071E18, redo lsn=0/3071E18
+2026-12-28 15:55:35.710 UTC [1] LOG:  database system is ready to accept connections
+$ docker exec desk-second psql -c "SELECT count(*), count(DISTINCT name) FROM medicine;"
+ count | count 
+-------+-------
+  1003 |     9
+(1 row)
+$ docker exec desk-second psql -c "SELECT * FROM medicine ORDER BY id DESC LIMIT 3;"
+  id  |  patient  |   name    |          written_at           
+------+-----------+-----------+-------------------------------
+ 1036 | Mila Berg | Insulin   | 2026-12-28 15:54:08.757615+00
+ 1035 | Otto Lind | Ibuprofen | 2026-12-28 15:54:08.757615+00
+ 1034 | Ines Holm | Iron      | 2026-12-28 15:54:08.757615+00
+(3 rows)
+$ docker exec desk-second psql -c "SELECT count(*) FROM appointment;"
+ count 
+-------
+     0
+(1 row)
+
+## one table back
+$ docker exec desk-second psql -c "CREATE TABLE medicine_good AS SELECT * FROM medicine;"
+SELECT 1003
+$ docker exec desk-second pg_dump -t medicine_good > good.sql
+
+$ head -40 good.sql
+--
+-- PostgreSQL database dump
+--
+
+\restrict 9qde18SE36WKLPGaasfGK7Fdqra7oPgJ3kCL5JnATyaI3hzyEE1PR59sVUzyQRW
+
+-- Dumped from database version 18.7 (Debian 18.7-1.pgdg13+5)
+-- Dumped by pg_dump version 18.7 (Debian 18.7-1.pgdg13+5)
+
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+
+SET default_tablespace = '';
+
+SET default_table_access_method = heap;
+
+--
+-- Name: medicine_good; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.medicine_good (
+    id bigint,
+    patient text,
+    name text,
+    written_at timestamp with time zone
+);
+
+
+ALTER TABLE public.medicine_good OWNER TO postgres;
+
+--
+$ wc -l good.sql
+    1056 good.sql
+$ docker exec -i desk-live psql -q < good.sql
+ set_config 
+------------
+ 
+(1 row)
+$ docker exec desk-live psql -c "UPDATE medicine SET name = medicine_good.name
+FROM medicine_good WHERE medicine.id = medicine_good.id;"
+UPDATE 1003
+$ docker exec desk-live psql -c "SELECT count(*), count(DISTINCT name) FROM medicine;"
+ count | count 
+-------+-------
+  1003 |     9
+(1 row)
+$ docker exec desk-live psql -c "SELECT * FROM medicine ORDER BY id DESC LIMIT 3;"
+  id  |  patient  |   name    |          written_at           
+------+-----------+-----------+-------------------------------
+ 1036 | Mila Berg | Insulin   | 2026-12-28 15:54:08.757615+00
+ 1035 | Otto Lind | Ibuprofen | 2026-12-28 15:54:08.757615+00
+ 1034 | Ines Holm | Iron      | 2026-12-28 15:54:08.757615+00
+(3 rows)
+$ docker exec desk-live psql -c "SELECT * FROM appointment;"
+ id |  patient  |    day     |          written_at          
+----+-----------+------------+------------------------------
+  1 | Ines Holm | 2027-01-11 | 2026-12-28 15:54:29.37361+00
+  2 | Mila Berg | 2027-01-12 | 2026-12-28 15:54:29.37361+00
+(2 rows)
+$ docker exec desk-live psql -c "DROP TABLE medicine_good;"
+DROP TABLE
+$ docker compose rm -sfv second
+ Container desk-second Stopping 
+ Container desk-second Stopped 
+Going to remove desk-second
+ Container desk-second Removing 
+ Container desk-second Removed 
+$ docker volume rm desk-restore
+desk-restore
+
+## a time that the archive does not have
+$ docker compose run --rm second cp -r /base/monday /restore/data
+ Volume desk-restore Creating 
+ Volume desk-restore Created 
+ Container desk-backup-second-run-8db47625efff Creating 
+ Container desk-backup-second-run-8db47625efff Created 
+$ docker compose run --rm second touch /restore/data/recovery.signal
+ Container desk-backup-second-run-8c88ed023260 Creating 
+ Container desk-backup-second-run-8c88ed023260 Created 
+$ TARGET="2030-01-01 00:00:00+00" docker compose up -d --wait second
+ Container desk-second Creating 
+ Container desk-second Created 
+ Container desk-second Starting 
+ Container desk-second Started 
+ Container desk-second Waiting 
+container desk-second exited (1)
+[exit 1]
+$ docker logs desk-second
+
+PostgreSQL Database directory appears to contain a database; Skipping initialization
+
+2026-12-28 15:55:44.453 UTC [1] LOG:  starting PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-28 15:55:44.453 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-28 15:55:44.453 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-28 15:55:44.455 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-28 15:55:44.461 UTC [19] LOG:  database system was interrupted; last known up at 2026-12-28 15:54:08 UTC
+cp: cannot stat '/archive/00000002.history': No such file or directory
+2026-12-28 15:55:44.567 UTC [19] LOG:  starting backup recovery with redo LSN 0/2000028, checkpoint LSN 0/2000080, on timeline ID 1
+2026-12-28 15:55:44.583 UTC [19] LOG:  restored log file "000000010000000000000002" from archive
+2026-12-28 15:55:44.604 UTC [19] LOG:  starting point-in-time recovery to 2030-01-01 00:00:00+00
+2026-12-28 15:55:44.613 UTC [19] LOG:  redo starts at 0/2000028
+2026-12-28 15:55:44.621 UTC [19] LOG:  restored log file "000000010000000000000003" from archive
+2026-12-28 15:55:44.640 UTC [19] LOG:  completed backup recovery with redo LSN 0/2000028 and end LSN 0/2000120
+2026-12-28 15:55:44.640 UTC [19] LOG:  consistent recovery state reached at 0/2000120
+2026-12-28 15:55:44.640 UTC [1] LOG:  database system is ready to accept read-only connections
+cp: cannot stat '/archive/000000010000000000000004': No such file or directory
+cp: cannot stat '/archive/000000010000000000000004': No such file or directory
+2026-12-28 15:55:44.646 UTC [19] LOG:  redo done at 0/30889D8 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.03 s
+2026-12-28 15:55:44.646 UTC [19] LOG:  last completed transaction was at log time 2026-12-28 15:55:03.861531+00
+2026-12-28 15:55:44.646 UTC [19] FATAL:  recovery ended before configured recovery target was reached
+2026-12-28 15:55:44.647 UTC [1] LOG:  startup process (PID 19) exited with exit code 1
+2026-12-28 15:55:44.647 UTC [1] LOG:  terminating any other active server processes
+2026-12-28 15:55:44.648 UTC [1] LOG:  shutting down due to startup process failure
+2026-12-28 15:55:44.648 UTC [1] LOG:  database system is shut down
+$ docker compose rm -sfv second
+ Container desk-second Stopping 
+ Container desk-second Stopped 
+Going to remove desk-second
+ Container desk-second Removing 
+ Container desk-second Removed 
+$ docker volume rm desk-restore
+desk-restore
+
+## the test
+$ ./restore-test.sh
+2026-12-28 08:56 GREEN 1003 medicines, the mark is there, 3 s
+$ echo $?
+0
+$ docker exec desk-live ls /archive
+000000010000000000000001
+000000010000000000000002
+000000010000000000000002.00000028.backup
+000000010000000000000003
+000000010000000000000004
+
+## left behind: []

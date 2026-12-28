@@ -1,0 +1,254 @@
+
+## box 1: Two green nights
+$ docker compose up -d --build --wait
+ Image desk-db:1 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 693B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 185B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/postgres:18
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [1/3] FROM docker.io/library/postgres:18
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 32B done
+#6 DONE 0.0s
+
+#7 [2/3] RUN install -d -o postgres -g postgres -m 700 /archive /base /restore
+#7 CACHED
+
+#8 [3/3] COPY tables.sql /docker-entrypoint-initdb.d/
+#8 CACHED
+
+#9 exporting to image
+#9 exporting layers done
+#9 writing image sha256:11ad214e4b00e143473770ebe30086e3f5e6f8b27660267ce0a3cf9e25488c3b done
+#9 naming to docker.io/library/desk-db:1 done
+#9 DONE 0.0s
+
+#10 resolving provenance for metadata file
+#10 DONE 0.1s
+ Image desk-db:1 Built 
+ Network desk-backup_default Creating 
+ Network desk-backup_default Created 
+ Volume desk-live-data Creating 
+ Volume desk-live-data Created 
+ Volume desk-archive Creating 
+ Volume desk-archive Created 
+ Volume desk-base Creating 
+ Volume desk-base Created 
+ Container desk-live Creating 
+ Container desk-live Created 
+ Container desk-live Starting 
+ Container desk-live Started 
+ Container desk-live Waiting 
+ Container desk-live Healthy 
+$ docker exec desk-live pg_dump > night.sql; echo "code $?"
+code 0
+$ grep -c patient- night.sql
+1000
+$ docker exec desk-live pg_dump --schema-only > empty.sql; echo "code $?"
+code 0
+$ grep -c patient- empty.sql
+0
+[exit 1]
+
+## box 3: Take a dump all the way back
+$ grep -nE '^(CREATE TABLE|COPY|CREATE INDEX)' night.sql
+30:CREATE TABLE public.appointment (
+58:CREATE TABLE public.medicine (
+86:CREATE TABLE public.restore_mark (
+98:COPY public.appointment (id, patient, day, written_at) FROM stdin;
+106:COPY public.medicine (id, patient, name, written_at) FROM stdin;
+1114:COPY public.restore_mark (mark, at) FROM stdin;
+1160:CREATE INDEX medicine_patient ON public.medicine USING btree (patient);
+$ docker exec desk-live createdb try
+
+$ time docker exec -i desk-live psql -q -d try < night.sql
+ set_config 
+------------
+ 
+(1 row)
+
+ setval 
+--------
+      1
+(1 row)
+
+ setval 
+--------
+   1000
+(1 row)
+
+
+real	0m0.127s
+user	0m0.018s
+sys	0m0.012s
+$ docker exec desk-live psql -d try -c "SELECT count(*) FROM medicine;"
+ count 
+-------
+  1000
+(1 row)
+$ docker exec desk-live dropdb try
+
+
+## box 4: Stop Postgres in the middle
+$ docker exec desk-live psql -c "INSERT INTO medicine (patient, name) \
+VALUES ('Test Person', 'Magnesium');"
+INSERT 0 1
+$ ./look.sh Magnesium
+in the file of the table: 0
+in the journal: 1
+$ docker kill desk-live
+desk-live
+$ docker start desk-live
+desk-live
+$ sleep 3
+
+$ docker logs desk-live 2>&1 | grep "LOG:  redo"
+2026-12-28 16:47:48.138 UTC [19] LOG:  redo starts at 0/20ADEA0
+2026-12-28 16:47:48.140 UTC [19] LOG:  redo done at 0/20B1DE8 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+$ ./look.sh Magnesium
+in the file of the table: 1
+in the journal: 1
+$ docker exec desk-live psql -c "DELETE FROM medicine \
+WHERE name = 'Magnesium';"
+DELETE 1
+
+## box 5: Make a base copy, and three rows after it
+$ docker exec desk-live pg_basebackup -D /base/monday -c fast
+
+$ docker exec desk-live du -sh /base/monday
+47M	/base/monday
+$ docker exec desk-live psql -c "INSERT INTO medicine (patient, name) \
+VALUES ('Ines Holm', 'Iron'), ('Otto Lind', 'Ibuprofen'), \
+('Mila Berg', 'Insulin');"
+INSERT 0 3
+$ docker exec desk-live psql -c "SELECT count(*), count(DISTINCT name) FROM medicine;"
+ count | count 
+-------+-------
+  1003 |     9
+(1 row)
+$ sleep 65
+
+$ docker exec desk-live ls -l /archive
+total 65556
+-rw------- 1 postgres postgres 16777216 Dec 28 16:47 000000010000000000000001
+-rw------- 1 postgres postgres 16777216 Dec 28 16:47 000000010000000000000002
+-rw------- 1 postgres postgres 16777216 Dec 28 16:47 000000010000000000000003
+-rw------- 1 postgres postgres      338 Dec 28 16:47 000000010000000000000003.00000028.backup
+-rw------- 1 postgres postgres 16777216 Dec 28 16:48 000000010000000000000004
+
+## box 6: The accident, and the second before it
+$ docker exec desk-live psql -c "UPDATE medicine SET name = 'Vitamin D';"
+UPDATE 1003
+$ docker exec desk-live psql -c "SELECT count(*), count(DISTINCT name) FROM medicine;"
+ count | count 
+-------+-------
+  1003 |     1
+(1 row)
+$ docker exec desk-live psql -c "INSERT INTO appointment (patient, day) \
+VALUES ('Ines Holm', '2027-01-11');"
+INSERT 0 1
+$ sleep 65
+
+$ T=$(docker logs desk-live 2>&1 | grep "UPDATE medicine" | tail -1 | cut -c1-19)
+   [T is 2026-12-28 16:48:58]
+$ docker compose run --rm second cp -r /base/monday /restore/data
+ Volume desk-restore Creating 
+ Volume desk-restore Created 
+ Container desk-backup-second-run-053deff01b22 Creating 
+ Container desk-backup-second-run-053deff01b22 Created 
+$ docker compose run --rm second touch /restore/data/recovery.signal
+ Container desk-backup-second-run-02539ff0c2ef Creating 
+ Container desk-backup-second-run-02539ff0c2ef Created 
+$ TARGET="$T+00" docker compose up -d --wait second
+ Container desk-second Creating 
+ Container desk-second Created 
+ Container desk-second Starting 
+ Container desk-second Started 
+ Container desk-second Waiting 
+ Container desk-second Healthy 
+$ docker logs desk-second 2>&1 | grep recovery
+2026-12-28 16:50:07.591 UTC [19] LOG:  starting backup recovery with redo LSN 0/3000028, checkpoint LSN 0/3000080, on timeline ID 1
+2026-12-28 16:50:07.631 UTC [19] LOG:  starting point-in-time recovery to 2026-12-28 16:48:58+00
+2026-12-28 16:50:07.734 UTC [19] LOG:  completed backup recovery with redo LSN 0/3000028 and end LSN 0/3000120
+2026-12-28 16:50:07.734 UTC [19] LOG:  consistent recovery state reached at 0/3000120
+2026-12-28 16:50:07.738 UTC [19] LOG:  recovery stopping before commit of transaction 779, time 2026-12-28 16:48:58.200905+00
+2026-12-28 16:50:07.772 UTC [19] LOG:  archive recovery complete
+2026-12-28 16:50:07.773 UTC [17] LOG:  checkpoint starting: end-of-recovery immediate wait
+$ docker exec desk-second psql -c "SELECT count(*), count(DISTINCT name) FROM medicine;"
+ count | count 
+-------+-------
+  1003 |     9
+(1 row)
+
+## box 7: Give the live table its names back
+$ docker exec desk-second psql -c "CREATE TABLE medicine_good AS \
+SELECT * FROM medicine;"
+SELECT 1003
+$ docker exec desk-second pg_dump -t medicine_good > good.sql
+
+$ docker exec -i desk-live psql -q < good.sql
+ set_config 
+------------
+ 
+(1 row)
+$ docker exec desk-live psql -c "UPDATE medicine \
+SET name = medicine_good.name FROM medicine_good \
+WHERE medicine.id = medicine_good.id;"
+UPDATE 1003
+$ docker exec desk-live psql -c "SELECT count(*), count(DISTINCT name) FROM medicine;"
+ count | count 
+-------+-------
+  1003 |     9
+(1 row)
+$ docker exec desk-live psql -c "SELECT patient, day FROM appointment;"
+  patient  |    day     
+-----------+------------
+ Ines Holm | 2027-01-11
+(1 row)
+$ docker exec desk-live psql -c "DROP TABLE medicine_good;"
+DROP TABLE
+$ docker compose rm -sfv second
+ Container desk-second Stopping 
+ Container desk-second Stopped 
+Going to remove desk-second
+ Container desk-second Removing 
+ Container desk-second Removed 
+$ docker volume rm desk-restore
+desk-restore
+
+## box 8: Green, red, green
+$ ./restore-test.sh; echo "code $?"
+2026-12-28 09:50 GREEN 1003 medicines, the mark is there, 5 s
+code 0
+$ docker exec desk-live psql -c "INSERT INTO appointment (patient, day) \
+VALUES ('Mila Berg', '2027-01-12');"
+INSERT 0 1
+$ P=$(docker exec desk-live psql -qAt -c "SELECT pg_walfile_name(pg_switch_wal());")
+   [P is 000000010000000000000007]
+$ sleep 3
+
+$ docker exec desk-live mv /archive/$P /tmp/lost
+
+$ ./restore-test.sh; echo "code $?"
+2026-12-28 09:52 RED the mark is not there: a piece is missing
+code 1
+$ docker exec desk-live mv /tmp/lost /archive/$P
+
+$ ./restore-test.sh; echo "code $?"
+2026-12-28 09:53 GREEN 1003 medicines, the mark is there, 6 s
+code 0
+
+## left behind: []

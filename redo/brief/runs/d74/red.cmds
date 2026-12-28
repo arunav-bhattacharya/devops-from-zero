@@ -1,0 +1,28 @@
+## the test is green, and then red for four reasons
+docker compose up -d --build --wait
+docker exec desk-live pg_basebackup -D /base/monday -c fast
+docker exec desk-live pg_verifybackup /base/monday
+./restore-test.sh; echo "exit $?"
+## 1. one piece of the journal is missing
+docker exec desk-live psql -c "INSERT INTO appointment (patient, day) VALUES ('Ines Holm', '2027-01-11');"
+docker exec desk-live psql -qAt -c "SELECT pg_walfile_name(pg_switch_wal());"
+@W (\S+)
+~3
+docker exec desk-live mv /archive/{{W}} /tmp/lost
+./restore-test.sh; echo "exit $?"
+docker exec desk-live mv /tmp/lost /archive/{{W}}
+./restore-test.sh; echo "exit $?"
+## 2. the way back is too slow for the limit
+MAX_TIME=1 ./restore-test.sh; echo "exit $?"
+## 3. the archive does not take the journal
+docker exec desk-live chmod 500 /archive
+MAX_LOST=75 ./restore-test.sh; echo "exit $?"
+docker exec desk-live chmod 700 /archive
+## 4. a file of the base copy is broken
+docker exec desk-live bash -c 'echo broken > /base/monday/global/pg_control'
+docker exec desk-live pg_verifybackup /base/monday
+./restore-test.sh; echo "exit $?"
+docker exec desk-live rm -r /base/monday
+docker exec desk-live pg_basebackup -D /base/monday -c fast
+./restore-test.sh; echo "exit $?"
+cat restore-test.log
