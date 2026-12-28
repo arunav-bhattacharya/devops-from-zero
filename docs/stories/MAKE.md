@@ -7,6 +7,8 @@ The model is `d38` "Why Kubernetes". The owner approved it. Your lesson has the 
 
 ## Rules for each helper
 
+**The engine of the films is `build/engine/engine/cv.py`, and its texts are in `build/engine/references/`.** It is a fixed version (`redo/tools/engine.sh`). Do not use the copy in the repository of AI Engineer from zero: it changes while we work.
+
 1. **Your files only.** Write only in: `videos/story/<id>/`, `redo/brief/gen/<id>*.py`, `redo/content/lessons/<id>.json`, `redo/content/stage/<id>.stage.json`, `redo/brief/runs/<id>/`, `docs/stories/notes/<id>.md`, and new lab files in `labs/`. Old lab files stay as they are, because the live site uses them. Shared files are read only: `course.json`, `videos/story/*.js`, `redo/site/`, `redo/tools/`, `docs/stories/g*.json`, and the full folder of AI Engineer from zero. If a shared file has a fault, say it in your report.
 2. **No git, no publish, no deploy, no paid call, no account.** Do not sign in anywhere, and do not use a token.
 3. **Downloads:** only what `docs/stories/ORDERS.md` allows (read its head and the line of your lesson). First use what is on this Mac: Docker with `nginx:1.28`, `python:3.13-slim`, `postgres:18`, `redis:8.10.3`, `prom/prometheus:v3.16.0`, `grafana/otel-lgtm:0.24.0`, `jaegertracing/jaeger:2.23.0`; `uv` and packages from PyPI; Gradle, Java 25, Node, git, jq, dig, openssl. What you cannot run goes into "To run" of your notes.
@@ -22,7 +24,7 @@ The model is `d38` "Why Kubernetes". The owner approved it. Your lesson has the 
 - `docs/stories/BRIEF.md`, and your story in `docs/stories/g*.json` (find it by its id). The owner said yes to these stories: keep the opening, the picture, the drawing, the comparison and the thread. Correct a fact that is wrong, and write it into the notes.
 - The model: `videos/story/d38/story.json`, `redo/brief/gen/d38.py`, `redo/brief/gen/d38_stage.py`, `redo/brief/gen/d38_fig.py`.
 - `d15` is a second model, made with this recipe: `videos/story/d15/STORYBOARD.md`, `redo/brief/gen/d15.py`, `d15_stage.py`, `docs/stories/notes/d15.md`.
-- The skill `asd-ste100:asd-ste100` (all text), and `references/story.md` and `references/opening.md` of the concept-video skill in `~/workspace/claude-code/ai-engineer-from-zero/plugins/concept-video/skills/concept-video/`.
+- The skill `asd-ste100:asd-ste100` (all text), and `references/story.md` and `references/opening.md` of the concept-video skill in `build/engine/`.
 - The skill `lesson-writer:lesson-writer`: `references/text.md` and `references/structure.md`. Of `redo/brief/LESSON2.md` only these parts count: "The look" and "Choose the figure" (lines 93 to 152), "The shape of `stage`" (258 to 306) and "Rules of a stage" (368 to 381). Its other parts belong to another course (chips, seven story lines, "Next action").
 - Many files are long. Read them in parts (offset and limit), or the tool cuts them. When two texts do not agree, this file wins, then `d38`.
 - The old lesson: `content/p*.json`, key `lessons`, your id. It gives the subject and the labs. Its claims and outputs are not a source.

@@ -6,7 +6,7 @@ A program does not see a false story or a wrong picture: docs/stories/MAKE.md sa
 import json, os, pathlib, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 R = pathlib.Path(__file__).resolve().parent.parent; TOP = R.parent
-CV = pathlib.Path.home() / "workspace/claude-code/ai-engineer-from-zero/plugins/concept-video/skills/concept-video/engine/cv.py"
+CV = TOP / "build/engine/engine/cv.py"      # a fixed version of the engine: redo/tools/engine.sh
 ID, WHAT = sys.argv[1], (sys.argv[2:] or ["all"])[0]; F = TOP / "videos/story" / ID; LP = R / "content/lessons" / f"{ID}.json"; NOTES = TOP / "docs/stories/notes" / f"{ID}.md"
 ENV = {**os.environ, "NODE_PATH": os.path.expanduser("~/.cache/explainer-video/node_modules")}; bad = []
 def run(*a, t=420):      # many helpers share this computer, so a check can wait for its place
