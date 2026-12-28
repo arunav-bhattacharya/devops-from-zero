@@ -1,0 +1,191 @@
+## box 1: Find two names and two clocks
+$ docker compose up -d --wait
+ Container campus-logs-store-1 Started 
+ Container campus-logs-library-1 Started 
+ Container campus-logs-prometheus-1 Started 
+ Container campus-logs-courses-1 Started 
+ Container campus-logs-grafana-1 Started 
+ Container campus-logs-store-1 Healthy 
+ Container campus-logs-homework-1 Started 
+ Container campus-logs-homework-1 Healthy 
+ Container campus-logs-students-1 Started 
+ Container campus-logs-students-1 Healthy 
+ Container campus-logs-prometheus-1 Healthy 
+ Container campus-logs-store-1 Healthy 
+ Container campus-logs-courses-1 Healthy 
+ Container campus-logs-library-1 Healthy 
+ Container campus-logs-homework-1 Healthy 
+ Container campus-logs-grafana-1 Healthy 
+$ docker compose ps --format '{{.ID}} {{.Service}}'
+2a73763e2f47 courses
+501e450e60bd grafana
+4503f3f04167 homework
+a7835c4647fb library
+39cafd4d621e prometheus
+d71af682af2e store
+5f8cd631907c students
+$ docker compose logs -t --no-log-prefix --tail 2 homework
+2026-12-28T19:09:11.425051627Z {"time": "2026-12-28T19:09:11Z", "path": "/hand-in", "status": 201, "ms": 1, "student": 2001}
+2026-12-28T19:09:12.423715710Z {"time": "2026-12-28T19:09:12Z", "path": "/hand-in", "status": 201, "ms": 0, "student": 2002}
+$ date
+Mon Dec 28 20:09:12 CET 2026
+$ date -u
+Mon Dec 28 19:09:12 UTC 2026
+## box 2: Calculate streams before you make them
+$ python3 -c 'print(4 * 2 * 3, 4 * 2 * 3 * 500)'
+24 12000
+## box 3: Bring the lines to Loki
+$ docker compose -f compose.yaml \
+  -f compose.loki.yaml up -d --wait
+ Container campus-logs-messages-1 Started 
+ Container campus-logs-loki-1 Started 
+ Container campus-logs-grafana-1 Started 
+ Container campus-logs-alloy-1 Started 
+ Container campus-logs-store-1 Healthy 
+ Container campus-logs-homework-1 Healthy 
+ Container campus-logs-loki-1 Healthy 
+ Container campus-logs-messages-1 Healthy 
+ Container campus-logs-store-1 Healthy 
+ Container campus-logs-students-1 Healthy 
+ Container campus-logs-courses-1 Healthy 
+ Container campus-logs-homework-1 Healthy 
+ Container campus-logs-library-1 Healthy 
+ Container campus-logs-alloy-1 Healthy 
+ Container campus-logs-prometheus-1 Healthy 
+ Container campus-logs-grafana-1 Healthy 
+$ until curl -s localhost:3100/ready | grep -q '^ready'; do sleep 1; done
+$ python3 look.py --wait --labels '{service="homework"}'
+20:09:37 {service="homework"} {"time": "2026-12-28T19:09:37Z", "path": "/hand-in", "status": 201, "ms": 0, "student": 2027}
+20:09:38 {service="homework"} {"time": "2026-12-28T19:09:38Z", "path": "/hand-in", "status": 201, "ms": 0, "student": 2028}
+20:09:39 {service="homework"} {"time": "2026-12-28T19:09:39Z", "path": "/hand-in", "status": 201, "ms": 0, "student": 2029}
+20:09:40 {service="homework"} {"time": "2026-12-28T19:09:40Z", "path": "/", "status": 200, "ms": 0}
+20:09:41 {service="homework"} {"time": "2026-12-28T19:09:41Z", "path": "/hand-in", "status": 201, "ms": 1, "student": 2031}
+Loki read 36 lines in 0.00 seconds
+$ sleep 60
+$ python3 look.py 'sum by (service) (count_over_time(
+  {service=~"courses|library|homework"}[1m]))'
+{service="courses"}  358
+{service="library"}  179
+{service="homework"}  60
+Loki read 597 lines in 0.00 seconds
+## box 4: Find the failed hand-ins
+$ curl -X POST 'localhost:8000/hand-in?student=1503'
+handed in
+$ docker compose stop store
+ Container campus-logs-store-1 Stopped 
+$ curl -X POST 'localhost:8000/hand-in?student=1042'
+error, try again
+$ sleep 2
+$ python3 look.py '{service="homework"} |= "503"'
+20:10:42 {"time": "2026-12-28T19:10:42Z", "path": "/hand-in", "status": 201, "ms": 0, "student": 1503}
+20:10:43 {"time": "2026-12-28T19:10:43Z", "path": "/hand-in", "status": 503, "ms": 25, "student": 1042, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}
+20:10:43 {"time": "2026-12-28T19:10:43Z", "path": "/hand-in", "status": 503, "ms": 4, "student": 2093, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}
+20:10:44 {"time": "2026-12-28T19:10:44Z", "path": "/hand-in", "status": 503, "ms": 5, "student": 2094, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}
+Loki read 101 lines in 0.00 seconds
+$ python3 look.py '{service="homework"} | json | status >= 500'
+20:10:43 {"time": "2026-12-28T19:10:43Z", "path": "/hand-in", "status": 503, "ms": 25, "student": 1042, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}
+20:10:43 {"time": "2026-12-28T19:10:43Z", "path": "/hand-in", "status": 503, "ms": 4, "student": 2093, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}
+20:10:44 {"time": "2026-12-28T19:10:44Z", "path": "/hand-in", "status": 503, "ms": 5, "student": 2094, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}
+Loki read 101 lines in 0.00 seconds
+$ python3 look.py '{service="homework"} | json | student = 1042'
+20:10:43 {"time": "2026-12-28T19:10:43Z", "path": "/hand-in", "status": 503, "ms": 25, "student": 1042, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}
+Loki read 101 lines in 0.00 seconds
+## box 5: Go from the graph to the reason
+$ docker compose stop store
+ Container campus-logs-store-1 Stopped 
+$ curl -X POST 'localhost:8000/hand-in?student=1042'
+error, try again
+## box 6: Let both alarms ring
+$ docker compose stop store
+ Container campus-logs-store-1 Stopped 
+$ until docker logs campus-logs-messages-1 | grep 'FIRING StoreAway'; do sleep 5; done
+FIRING StoreAway: Students cannot hand in: no connection to the store
+$ docker compose start --wait store
+ Container campus-logs-store-1 Started 
+ Container campus-logs-store-1 Healthy 
+$ docker stop campus-logs-alloy-1
+campus-logs-alloy-1
+$ until docker logs campus-logs-messages-1 | grep 'FIRING NoLines'; do sleep 5; done
+FIRING NoLines: No log lines from homework. Does Alloy run?
+$ docker start campus-logs-alloy-1
+campus-logs-alloy-1
+$ docker logs campus-logs-messages-1
+the phone waits for messages
+FIRING StoreAway: Students cannot hand in: no connection to the store
+RESOLVED StoreAway: Students cannot hand in: no connection to the store
+FIRING NoLines: No log lines from homework. Does Alloy run?
+## box 7: Let Loki read a full day
+$ python3 make_day.py
+864,000 lines, 67 MB
+$ python3 look.py --since 50h --until 23h \
+  '{day="example"} |= "8841"'
+05:20:34 {"time": "2026-12-27T04:20:34Z", "path": "/page/24", "status": 200, "ms": 79, "parcel": "8841"}
+Loki read 864,000 lines in 0.13 seconds
+$ python3 look.py --since 30h --until 29h \
+  '{day="example", service="homework"} |= "8841"'
+no lines
+Loki read 6,810 lines in 0.00 seconds
+## the lab
+$ docker compose -f compose.yaml \
+  -f compose.loki.yaml up -d --wait
+ Container campus-logs-store-1 Healthy 
+ Container campus-logs-homework-1 Healthy 
+ Container campus-logs-homework-1 Healthy 
+ Container campus-logs-students-1 Healthy 
+ Container campus-logs-courses-1 Healthy 
+ Container campus-logs-library-1 Healthy 
+ Container campus-logs-store-1 Healthy 
+ Container campus-logs-loki-1 Healthy 
+ Container campus-logs-alloy-1 Healthy 
+ Container campus-logs-prometheus-1 Healthy 
+ Container campus-logs-grafana-1 Healthy 
+ Container campus-logs-messages-1 Healthy 
+$ until curl -s localhost:3100/ready | grep -q '^ready'; do sleep 1; done
+$ python3 wrong_label.py 1000
+number in the line  1,000 lines, streams: 1
+number as a label   1,000 lines, streams: 1,000
+$ sleep 2
+$ python3 look.py 'count(count_over_time({test="line"}[5m]))'
+1
+Loki read 1,000 lines in 0.00 seconds
+$ python3 look.py 'count(count_over_time({test="label"}[5m]))'
+1000
+Loki read 1,000 lines in 0.01 seconds
+$ python3 look.py '{test="line"} | json | student = 700'
+20:15:31 {"path": "/hand-in", "status": 201, "student": 700}
+Loki read 1,000 lines in 0.00 seconds
+$ python3 wrong_label.py 6000
+number in the line  6,000 lines, streams: 1
+number as a label   error 429: maximum active stream limit exceeded when trying to create stream {student="6000", test="label"}, reduce the number of active streams (reduce labels or reduce label value
+$ docker compose -f compose.yaml \
+  -f compose.loki.yaml down -v
+ Container campus-logs-students-1 Stopped 
+ Container campus-logs-students-1 Removing 
+ Container campus-logs-students-1 Removed 
+ Container campus-logs-messages-1 Stopped 
+ Container campus-logs-messages-1 Removing 
+ Container campus-logs-messages-1 Removed 
+ Container campus-logs-prometheus-1 Stopped 
+ Container campus-logs-prometheus-1 Removing 
+ Container campus-logs-prometheus-1 Removed 
+ Container campus-logs-alloy-1 Stopped 
+ Container campus-logs-alloy-1 Removing 
+ Container campus-logs-alloy-1 Removed 
+ Container campus-logs-grafana-1 Stopped 
+ Container campus-logs-grafana-1 Removing 
+ Container campus-logs-library-1 Stopped 
+ Container campus-logs-library-1 Removing 
+ Container campus-logs-library-1 Removed 
+ Container campus-logs-grafana-1 Removed 
+ Container campus-logs-courses-1 Stopped 
+ Container campus-logs-courses-1 Removing 
+ Container campus-logs-courses-1 Removed 
+ Container campus-logs-homework-1 Stopped 
+ Container campus-logs-homework-1 Removing 
+ Container campus-logs-homework-1 Removed 
+ Container campus-logs-store-1 Stopped 
+ Container campus-logs-store-1 Removing 
+ Container campus-logs-store-1 Removed 
+ Container campus-logs-loki-1 Stopped 
+ Container campus-logs-loki-1 Removing 
+ Container campus-logs-loki-1 Removed 

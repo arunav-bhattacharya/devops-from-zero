@@ -1,0 +1,80 @@
+## start the campus
+docker compose up -d --wait
+@date +'clock %H:%M:%S'
+docker compose ps --format '{{.ID}} {{.Service}}'
+docker compose logs -t --no-log-prefix --tail 2 homework
+## the file of Docker for the container homework, on the server
+@id=$(docker compose ps -q homework); echo "file: $id"; docker run --rm -v /var/lib/docker/containers/$id:/c:ro python:3.13-slim sh -c "ls /c | grep log; tail -n 1 /c/*-json.log"
+## two files
+docker compose -f compose.yaml -f compose.loki.yaml up -d --wait
+@date +'clock %H:%M:%S'
+@for i in $(seq 90); do curl localhost:3100/ready | grep -q '^ready' && break; sleep 1; done; echo "Loki is ready after $i more tries of one second"
+curl localhost:3100/ready
+@sleep 65
+## the fault
+curl -X POST 'localhost:8000/hand-in?student=1503'
+python3 look.py '{service="homework"}'
+docker compose stop store
+@date +'clock %H:%M:%S store stopped'
+@sleep 1
+curl -X POST 'localhost:8000/hand-in?student=1042'
+@sleep 1.5
+python3 look.py '{service="homework"} |= "503"'
+python3 look.py '{service="homework"} | json | status >= 500'
+python3 look.py '{service="homework"} | json | student = 1042'
+@for i in $(seq 24); do date +'clock %H:%M:%S'; docker logs campus-logs-messages-1 | tail -2; curl localhost:3000/api/prometheus/grafana/api/v1/rules | jq -c '[.data.groups[].rules[]|.name+" "+.state+" "+.health]'; [ $(docker logs campus-logs-messages-1 | grep -c StoreAway) -ge 1 ] && break; sleep 5; done
+python3 look.py 'sum(count_over_time({service="homework"} |= "ConnectionError" [1m]))'
+docker logs campus-logs-messages-1
+@NEED='90%' node $RUNS/shot.cjs $RUNS/pics/page-bad.png /d/homework 1440 1000
+@node $RUNS/shot.cjs $RUNS/pics/page-phone.png /d/homework 390 1100
+@sleep 100
+@node $RUNS/shot.cjs $RUNS/pics/alarm.png /alerting/grafana/store-away/view 1440 900
+@NOLOGIN=1 node $RUNS/ui.cjs $RUNS/ui-explore.js
+docker compose start --wait store
+@date +'clock %H:%M:%S store started'
+curl -X POST 'localhost:8000/hand-in?student=1042'
+@for i in $(seq 40); do [ $(docker logs campus-logs-messages-1 | grep -c RESOLVED) -ge 1 ] && break; sleep 5; done; date +'clock %H:%M:%S'
+docker logs campus-logs-messages-1
+@node $RUNS/shot.cjs $RUNS/pics/page-good.png /d/homework 1440 1000
+## which services write lines
+python3 look.py 'sum by (service) (count_over_time({service=~"courses|library|homework"}[1m]))'
+## a new container of homework: another number, the same label
+docker compose up -d --force-recreate homework
+docker compose ps --format '{{.ID}} {{.Service}}'
+@sleep 25
+python3 look.py 'count by (service) (count_over_time({service="homework"}[2m]))'
+python3 look.py 'sum(count_over_time({service="homework"}[20s]))'
+python3 look.py '{service="homework"} | json | status >= 500'
+## Alloy stops
+docker stop campus-logs-alloy-1
+@date +'clock %H:%M:%S alloy stopped'; A=$(date +%s)
+@for i in $(seq 60); do [ $(docker logs campus-logs-messages-1 | grep -c 'FIRING NoLines') -ge 1 ] && break; sleep 5; done
+python3 look.py 'sum(count_over_time({service="homework"} |= "ConnectionError" [1m]))'
+docker logs campus-logs-messages-1
+docker start campus-logs-alloy-1
+@date +'clock %H:%M:%S alloy started'; sleep 20; B=$(( $(date +%s) - A - 15 )); echo "homework lines in the $((B-20+15)) seconds without Alloy and after:"; python3 look.py "sum(count_over_time({service=\"homework\"}[${B}s] offset 15s))"; echo "expected about $B"
+@for i in $(seq 40); do [ $(docker logs campus-logs-messages-1 | grep -c 'RESOLVED NoLines') -ge 1 ] && break; sleep 5; done; docker logs campus-logs-messages-1
+## Loki stops
+@docker stop campus-logs-loki-1; for i in $(seq 40); do [ $(docker logs campus-logs-messages-1 | grep -c Datasource) -ge 1 ] && break; sleep 5; done; docker logs campus-logs-messages-1 | tail -2; docker start campus-logs-loki-1; for i in $(seq 90); do curl localhost:3100/ready | grep -q '^ready' && break; sleep 1; done; sleep 5
+## one full day
+@curl -X POST localhost:3100/flush; sleep 15; docker run --rm --volumes-from campus-logs-loki-1:ro python:3.13-slim sh -c 'echo "packs on the disk: $(find /loki/chunks -type f | wc -l), $(du -sm /loki/chunks | cut -f1) MB"'
+python3 make_day.py
+@curl -X POST localhost:3100/flush; sleep 15; docker run --rm --volumes-from campus-logs-loki-1:ro python:3.13-slim sh -c 'echo "packs on the disk: $(find /loki/chunks -type f | wc -l), $(du -sm /loki/chunks | cut -f1) MB"'
+python3 look.py --since 50h --until 23h '{day="example"} |= "8841"'
+python3 look.py --since 50h --until 23h '{day="example"} |= "8841"'
+python3 look.py --since 50h --until 23h '{day="example"} |= "8841"'
+python3 look.py --since 30h --until 29h '{day="example", service="homework"} |= "8841"'
+python3 look.py --until 23h 'sum(count_over_time({day="example"}[27h]))'
+## a bad label
+@curl -X POST localhost:3100/flush; sleep 15; docker run --rm --volumes-from campus-logs-loki-1:ro python:3.13-slim sh -c 'echo "packs on the disk: $(find /loki/chunks -type f | wc -l), $(du -sm /loki/chunks | cut -f1) MB"'
+python3 wrong_label.py 1000
+@sleep 2
+python3 look.py 'count(count_over_time({test="line"}[5m]))'
+python3 look.py 'count(count_over_time({test="label"}[5m]))'
+python3 look.py '{test="line"} | json | student = 700'
+@curl -X POST localhost:3100/flush; sleep 15; docker run --rm --volumes-from campus-logs-loki-1:ro python:3.13-slim sh -c 'echo "packs on the disk: $(find /loki/chunks -type f | wc -l), $(du -sm /loki/chunks | cut -f1) MB"'
+python3 wrong_label.py 6000
+## the size
+@docker stats --no-stream --format '{{.Name}} {{.MemUsage}}' | grep d54
+@docker images --format '{{.Repository}}:{{.Tag}} {{.Size}}' | grep -E 'grafana/|prom/prom|redis:8|python:3.13'
+@docker compose logs grafana | grep -iE 'level=error' | cut -c1-200 | tail -3

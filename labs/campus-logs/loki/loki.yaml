@@ -1,0 +1,49 @@
+# Loki as one program, with its lines on one disk. This is right for a laptop and for a small server.
+auth_enabled: false                # no sign-in: only right because the port answers only on this computer
+
+server:
+  http_listen_port: 3100
+  grpc_server_max_recv_msg_size: 16777216
+  log_level: warn
+
+common:
+  instance_addr: 127.0.0.1
+  path_prefix: /loki               # the volume
+  storage:
+    filesystem:
+      chunks_directory: /loki/chunks
+      rules_directory: /loki/rules
+  replication_factor: 1            # one copy of each line
+  ring:
+    kvstore:
+      store: inmemory
+
+schema_config:                     # the form in which Loki writes its files
+  configs:
+    - from: 2024-01-01
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+
+limits_config:
+  retention_period: 168h           # delete lines after 7 days
+  discover_service_name: []        # use only our own labels
+  discover_log_levels: false
+  split_queries_by_interval: 0     # answer each question in one piece, so each line is read one time
+  shard_streams:
+    enabled: false                 # one stream stays one stream, also when many lines come
+  ingestion_rate_mb: 64            # these four lines let make_day.py bring a full day in a minute
+  ingestion_burst_size_mb: 64
+  per_stream_rate_limit: 64MB
+  per_stream_rate_limit_burst: 64MB
+
+compactor:                         # this part deletes the old lines
+  working_directory: /loki/compactor
+  retention_enabled: true
+  delete_request_store: filesystem
+
+analytics:
+  reporting_enabled: false

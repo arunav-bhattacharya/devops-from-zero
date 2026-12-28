@@ -1,0 +1,73 @@
+# The two alarms on the log lines, and the place that gets their messages
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: homework
+    folder: Campus
+    interval: 10s                  # ask every 10 seconds
+    rules:
+      - uid: store-away
+        title: StoreAway
+        condition: limit
+        data:
+          - refId: lines           # the query: count the lines of the last minute
+            datasourceUid: loki
+            relativeTimeRange: {from: 60, to: 0}
+            model:
+              refId: lines
+              queryType: instant
+              expr: sum(count_over_time({service="homework"} |= "ConnectionError" [1m]))
+          - refId: limit           # the limit: more than 5
+            datasourceUid: __expr__
+            model:
+              refId: limit
+              type: threshold
+              expression: lines
+              conditions:
+                - evaluator: {type: gt, params: [5]}
+        for: 1m                    # the time
+        noDataState: OK            # no such line is good news
+        execErrState: Error        # Loki does not answer: say it
+        annotations:
+          summary: "Students cannot hand in: no connection to the store"
+
+      - uid: no-lines
+        title: NoLines
+        condition: limit
+        data:
+          - refId: lines           # all lines of homework, good or bad
+            datasourceUid: loki
+            relativeTimeRange: {from: 120, to: 0}
+            model:
+              refId: lines
+              queryType: instant
+              expr: sum(count_over_time({service="homework"}[2m]))
+          - refId: limit
+            datasourceUid: __expr__
+            model:
+              refId: limit
+              type: threshold
+              expression: lines
+              conditions:
+                - evaluator: {type: lt, params: [1]}
+        for: 1m
+        noDataState: Alerting      # no line at all is bad news
+        execErrState: OK           # the other alarm says it already
+        annotations:
+          summary: "No log lines from homework. Does Alloy run?"
+
+contactPoints:
+  - orgId: 1
+    name: phone
+    receivers:
+      - uid: phone
+        type: webhook
+        settings: {url: "http://messages:5001/"}
+
+policies:                          # each alarm goes to the phone
+  - orgId: 1
+    receiver: phone
+    group_by: [alertname]
+    group_wait: 10s
+    group_interval: 1m

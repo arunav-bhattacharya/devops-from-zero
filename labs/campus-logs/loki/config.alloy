@@ -1,0 +1,36 @@
+// Alloy reads the lines of the containers and sends them to Loki. Each block gives its result to the next one.
+
+// 1. Ask Docker: which containers of this project run?
+discovery.docker "campus" {
+  host             = "unix:///var/run/docker.sock"
+  refresh_interval = "5s"
+  filter {
+    name   = "label"
+    values = ["com.docker.compose.project=" + sys.env("PROJECT")]
+  }
+}
+
+// 2. Give each container the label service: its name in compose.yaml.
+discovery.relabel "campus" {
+  targets = discovery.docker.campus.targets
+  rule {
+    source_labels = [
+      "__meta_docker_container_label_com_docker_compose_service",
+    ]
+    target_label = "service"
+  }
+}
+
+// 3. Read each line that a container writes.
+loki.source.docker "campus" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.campus.output
+  forward_to = [loki.write.campus.receiver]
+}
+
+// 4. Send the lines to Loki.
+loki.write "campus" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

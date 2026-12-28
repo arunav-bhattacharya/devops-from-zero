@@ -1,0 +1,1767 @@
+{
+ "id": "d54",
+ "format": 2,
+ "title": "Logs beside the graphs with Loki",
+ "minutes": 85,
+ "film": "d54-concept",
+ "terminal": {
+  "dir": "campus-logs",
+  "branch": ""
+ },
+ "lead": "David hands in his work at ten to six, and gets an error. The graph shows it since a quarter past five. The reason stands in a log with another name and another clock. This lesson brings the two together.",
+ "goal": "By the end, you can bring log lines to Loki, find the reason for a point in a graph, and count lines for an alarm.",
+ "before": [
+  {
+   "id": "d53",
+   "idea": "Grafana asks other programs, such as Prometheus, and draws the answers. A data source is one such program, with its address."
+  },
+  {
+   "id": "d50",
+   "idea": "Prometheus keeps numbers. A label, such as `service`, says to whom a number belongs, and each new value of a label makes a new row."
+  },
+  {
+   "id": "d52",
+   "idea": "An alert rule is a query with a limit and a time. A receiver is the place that gets the message."
+  }
+ ],
+ "warmup": {
+  "q": "You search ten million log lines for one word. You give Loki no service, only the word. What does it do?",
+  "options": [
+   "It looks into a list of all words",
+   "It reads all the lines",
+   "It asks Prometheus",
+   "It says that this is not possible"
+  ],
+  "answer": 1,
+  "why": "Loki has a list only for the labels, not for the words. With a label and one hour, it reads few lines. With none, it reads all. Part 2 explains why this is still a good trade."
+ },
+ "sections": [
+  {
+   "h": "Two clocks that do not agree",
+   "steps": [
+    1,
+    6
+   ],
+   "still": "5.96",
+   "body": "Before you add a new program, compare the two names and the two clocks that you have already. These two commands show them:\n\n```text\n$ docker compose ps --format '{{.ID}} {{.Service}}'\n1c73f0e27b5b homework\n$ docker compose logs -t --no-log-prefix --tail 2 homework\n2026-12-28T09:13:30.525491212Z {... \"status\": 201, \"ms\": 1, \"student\" ...\n2026-12-28T09:13:31.523552671Z {... \"status\": 201, \"ms\": 0, \"student\" ...\n```\n\nThe option `-t` puts the time of Docker in front of each line. It ends with `Z`, and so does the time that the program wrote. `Z` means UTC, the world time.\n\n| Where you look | Name of the app | Clock |\n|---|---|---|\n| The graph in Grafana | `homework`, from `prometheus.yml` | Your own |\n| The file of Docker on the server | 1c73f0e27b5b... | UTC |\n| The text of the line | no name | UTC |\n\nOn the evening of David, 17:15 in the graph was 16:15 in the log. To change UTC into your time, add the difference of your time zone. `date` prints your clock, and `date -u` prints the world time.\n\nThree things to know about the difference:\n\n- It changes in many countries two times a year. Paris is one hour ahead of UTC in winter, and two hours in summer.\n- It can be half an hour too: India is five and a half hours ahead.\n- UTC never jumps. This is why a program writes it. With a local clock, one hour comes two times in autumn, and nobody can put these lines into order.\n\nOn a Linux server, Docker keeps the lines in `/var/lib/docker/containers`, one folder and one file for each container. On a Mac, this folder is inside the small Linux computer of Docker. You see it only through Docker.\n\nA line about one event is a log line. Here it is JSON: names with their values. A good line for a request has the time, the page, the result, how long it took, and the text of an error. It never has a password or a key.",
+   "q": "Why does nobody find the line?",
+   "refs": [
+    {
+     "title": "Docker: the log files",
+     "url": "https://docs.docker.com/engine/logging/drivers/json-file/",
+     "kind": "docs"
+    }
+   ],
+   "next": "How does Loki find a line with so few labels?",
+   "try": {
+    "title": "Find two names and two clocks",
+    "minutes": 6,
+    "steps": [
+     "Open the folder `labs/campus-logs` in the terminal.",
+     "Run the first line. It starts the campus with Prometheus and Grafana. The first start also builds the image.",
+     "Run the next two lines. Write down the number of the container `homework`, and the time in its newest line.",
+     "Run the last two lines. Which of the two clocks is the one of the log?"
+    ],
+    "expect": "A number such as `1c73f0e27b5b` beside `homework`. The time in the line ends with `Z`, and it is the time of `date -u`. If you live in the time zone of London, the two clocks can be equal in winter.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker compose up -d --wait\ndocker compose ps --format '{{.ID}} {{.Service}}'\ndocker compose logs -t --no-log-prefix --tail 2 homework\ndate\ndate -u"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, the real outputs and the exact words."
+  },
+  {
+   "h": "A shelf with a label",
+   "steps": [
+    7,
+    13
+   ],
+   "still": "11.96",
+   "body": "Give your lines one or two labels, and leave everything else in the text. A label is a name with a value, such as `service=\"homework\"`. All lines with the same labels are one stream.\n\n| Value | Label? | Why |\n|---|---|---|\n| Service | Yes | Few values, and each question begins with it |\n| System: live, test | Yes | Two or three values |\n| Status | No | It is in the line, and `json` reads it |\n| Student, order, address | No | Each new one makes a new stream |\n\nThe numbers multiply. Three services, two systems and two data centres are 3 × 2 × 2 = 12 streams. With 1,000 students as a label, they are 12,000.\n\nA script of the lab sends the same 1,000 lines in both ways, and then 6,000:\n\n```text\n$ python3 wrong_label.py 1000\nnumber in the line  1,000 lines, streams: 1\nnumber as a label   1,000 lines, streams: 1,000\n$ python3 wrong_label.py 6000\nnumber in the line  6,000 lines, streams: 1\nnumber as a label   error 429:\n  maximum active stream limit exceeded ...\n```\n\nThe limit of Loki is 5,000 streams at one time, if you do not change it. Do not make it larger. Take the bad label out.\n\nWhat does Loki do with the text? It packs the lines of a stream together, about as a zip file does, and writes the pack to the disk. Lines of one stream look alike, so the pack is small. In the lab, a day with 67 MB of text needed about 8 MB on the disk. With one line in each stream, there is nothing to pack. The 1,000 lines with the bad label made 1,000 packs, and they needed about as much disk as the full day.\n\nWhen you ask, Loki does two things:\n\n1. It looks at its short list of labels, and takes the packs of the right streams and the right time.\n2. It unpacks them, and reads each line.",
+   "q": "How does Loki find a line with so few labels?",
+   "refs": [
+    {
+     "title": "Loki: good labels",
+     "url": "https://grafana.com/docs/loki/latest/get-started/labels/bp-labels/",
+     "kind": "docs"
+    },
+    {
+     "title": "Loki: overview",
+     "url": "https://grafana.com/docs/loki/latest/get-started/overview/",
+     "kind": "docs"
+    }
+   ],
+   "next": "How do the lines come to Loki, with the right name?",
+   "try": {
+    "title": "Calculate streams before you make them",
+    "minutes": 4,
+    "steps": [
+     "Take a paper. An app has 4 services, in 2 systems, on 3 servers. How many streams do these three labels make?",
+     "Now somebody adds the label `customer`, with 500 values. Calculate again.",
+     "Which label do you take out? Where does its value go?"
+    ],
+    "expect": "4 × 2 × 3 = 24 streams. With the customers, up to 12,000. Take out `customer`, and write it into the line. In part 3 you start Loki, and the lab at the end shows its answer to too many streams.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "python3 -c 'print(4 * 2 * 3, 4 * 2 * 3 * 500)'"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, the real outputs and the exact words."
+  },
+  {
+   "h": "Bring the lines to Loki",
+   "steps": [
+    14,
+    17
+   ],
+   "still": "15.96",
+   "body": "Bring the lines to Loki with two small files: one for the containers, and one for Alloy, the collector.\n\n`docker compose` can read two files. The second one adds to the first:\n\n```text\n$ docker compose -f compose.yaml \\\n  -f compose.loki.yaml up -d --wait\n Container campus-logs-alloy-1 Healthy\n$ curl localhost:3100/ready\nready\n```\n\nJust after the start, the last command can say `Ingester not ready: waiting for 15s after being ready`. Wait, and ask again.\n\nThe file of Alloy has four blocks. Each one gives its result to the next one:\n\n| Block | Its job |\n|---|---|\n| `discovery.docker` | Ask Docker which containers of this project run |\n| `discovery.relabel` | Make our label from what Docker knows |\n| `loki.source.docker` | Read each new line of these containers |\n| `loki.write` | Send the lines to the address of Loki |\n\nThis is the second block, where the name comes from:\n\n```text loki/config.alloy\ndiscovery.relabel \"campus\" {\n  targets = discovery.docker.campus.targets\n  rule {\n    source_labels = [\n      \"__meta_docker_container_label_com_docker_compose_service\",\n    ]\n    target_label = \"service\"\n  }\n}\n```\n\n`source_labels` is the name that Compose wrote on the container. `target_label` is our word. In `prometheus.yml` stands the same word: `labels: {service: homework}`. If one side says `app` and the other one `service`, nothing breaks. But then a person must translate again.\n\nGrafana needs the address, as for each data source:\n\n```yaml grafana/loki.yaml:7\napiVersion: 1\n\ndatasources:\n  - name: Loki\n    type: loki\n    uid: loki\n    url: http://loki:3100\n```\n\nWhat happens when a part stops?\n\n| Stopped | What the students feel | What you lose |\n|---|---|---|\n| Alloy | Nothing | Nothing at first. Docker keeps the lines, and Alloy goes on where it stopped |\n| Alloy, and then you delete a container | Nothing | The lines that Alloy did not read |\n| Loki | Nothing | Alloy tries again for some minutes. After that, it gives up on these lines |\n\n**Take care with one line of `compose.loki.yaml`:** `/var/run/docker.sock` is the door of Docker. Who can use this door can start each container, and so has all rights on the computer. The `:ro` behind it does not change this. So give it only to a program that you trust, and never open the port of Alloy to the internet.",
+   "q": "How do the lines come to Loki, with the right name?",
+   "refs": [
+    {
+     "title": "Alloy: read the logs of Docker",
+     "url": "https://grafana.com/docs/alloy/latest/reference/components/loki/loki.source.docker/",
+     "kind": "docs"
+    },
+    {
+     "title": "Docker: protect the access",
+     "url": "https://docs.docker.com/engine/security/protect-access/",
+     "kind": "docs"
+    }
+   ],
+   "next": "How do you ask for the failed requests only?",
+   "try": {
+    "title": "Bring the lines to Loki",
+    "minutes": 8,
+    "steps": [
+     "Run the first command. It adds Loki, Alloy and a script that plays a phone. The images need about 300 MB as a download.",
+     "Run the second command. It waits until Loki is ready, usually about 20 seconds. If nothing comes after two minutes, press Ctrl+C, and read `docker logs campus-logs-loki-1`.",
+     "Ask for the lines of the last minutes, with their labels.",
+     "Count the lines of the three services in one minute."
+    ],
+    "expect": "Five lines with `{service=\"homework\"}` in front. The count is about 360 for the courses, 180 for the library and 60 for the homework.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker compose -f compose.yaml \\\n  -f compose.loki.yaml up -d --wait\nuntil curl -s localhost:3100/ready | grep -q '^ready'; do sleep 1; done\npython3 look.py --wait --labels '{service=\"homework\"}'\nsleep 60\npython3 look.py 'sum by (service) (count_over_time(\n  {service=~\"courses|library|homework\"}[1m]))'"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, the real outputs and the exact words."
+  },
+  {
+   "h": "Search with LogQL",
+   "steps": [
+    18,
+    21
+   ],
+   "still": "21.96",
+   "body": "Write each question in this order: shelf, text, fields. Then Loki reads as little as possible.\n\n| Part | Example | Its meaning |\n|---|---|---|\n| Labels | `{service=\"homework\"}` | Take these streams. Always needed |\n| Contains | <code>&#124;= \"store\"</code> | Keep lines with this text |\n| Contains not | `!= \"/page\"` | Drop lines with this text |\n| Pattern | <code>&#124;~ \"50[0-9]\"</code> | Keep lines that fit the pattern |\n| Fields | <code>&#124; json</code> | Read the names in the line |\n| Compare | <code>&#124; status >= 500</code> | Keep lines with such a value |\n\nThe script `look.py` of the lab sends a question, and prints the newest lines. First the text alone:\n\n```text\n$ python3 look.py '{service=\"homework\"} |= \"503\"'\n10:15:08 {... \"status\": 201, \"ms\": 1, \"student\": 1503}\n10:15:10 {... \"status\": 503, \"ms\": 40, \"student\": 2103, \"error\": \"Con ...\n10:15:11 {... \"status\": 503, \"ms\": 22, \"student\": 2104, \"error\": \"Con ...\n10:15:11 {... \"status\": 503, \"ms\": 34, \"student\": 1042, \"error\": \"Con ...\n10:15:12 {... \"status\": 503, \"ms\": 15, \"student\": 2105, \"error\": \"Con ...\nLoki read 112 lines in 0.01 seconds\n```\n\n`store` in the error is the small database of the homework, and it is stopped here. The first line is a good one, with the status 201. It is here because the student has the number 1503. So ask for the field:\n\n```text\n$ python3 look.py '{service=\"homework\"}\n  | json | status >= 500'\n10:15:10 {... \"status\": 503, \"ms\": 40, \"student\": 2103, \"error\": \"Con ...\n10:15:11 {... \"status\": 503, \"ms\": 22, \"student\": 2104, \"error\": \"Con ...\n10:15:11 {... \"status\": 503, \"ms\": 34, \"student\": 1042, \"error\": \"Con ...\n10:15:12 {... \"status\": 503, \"ms\": 15, \"student\": 2105, \"error\": \"Con ...\nLoki read 112 lines in 0.01 seconds\n```\n\nThe three points stand for the time and the page, which `look.py` prints too. The last row says how many lines Loki read for the answer. Look at it when a question is slow.\n\nFour things that surprise people:\n\n- Capital letters count. `|= \"error\"` finds `\"error\":`, but not `ConnectionError`. For both, write `|~ \"(?i)error\"`.\n- Loki looks only at the time that you give it. `look.py` takes 15 minutes, and Grafana takes the time at the top of the page.\n- `no lines` can mean that the label is wrong. First ask for the labels alone, and then add the rest.\n- `| json` does not change the stored line. It reads the names each time you ask.",
+   "q": "How do you ask for the failed requests only?",
+   "refs": [
+    {
+     "title": "LogQL: questions for log lines",
+     "url": "https://grafana.com/docs/loki/latest/query/log_queries/",
+     "kind": "docs"
+    }
+   ],
+   "next": "How do you get from a point in the graph to its reason?",
+   "try": {
+    "title": "Find the failed hand-ins",
+    "minutes": 8,
+    "steps": [
+     "Run the first command: a hand-in that works, for the student 1503.",
+     "Run the next two. The store stops, and David cannot hand in.",
+     "Ask for the text `503`. Find the line that does not belong there.",
+     "Ask for the status. Then ask for the student 1042."
+    ],
+    "expect": "The question for the text also gives the good line of the student 1503. The question for the status does not. The last one gives one line, with `ConnectionError`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "curl -X POST 'localhost:8000/hand-in?student=1503'\ndocker compose stop store\ncurl -X POST 'localhost:8000/hand-in?student=1042'\nsleep 2\npython3 look.py '{service=\"homework\"} |= \"503\"'\npython3 look.py '{service=\"homework\"} | json | status >= 500'\npython3 look.py '{service=\"homework\"} | json | student = 1042'"
+    }
+   },
+   "no_figure": "The parts of a question are a table, because each one has the same three properties."
+  },
+  {
+   "h": "Graph and log side by side",
+   "steps": [
+    22,
+    23
+   ],
+   "still": "22.96",
+   "body": "Use Explore for a question that you ask one time, and a dashboard for a question that comes back.\n\nThis is the way in Explore, from the point to the line:\n\n1. At the left, choose Prometheus, and draw the error line of the service.\n2. Click Split. At the right, choose Loki, and write the question for the failed lines.\n3. Look at the chain sign beside the time. After a split, the two sides are linked: they always show the same time. If they are not, click it.\n4. Draw with the mouse over the minutes where the line goes up. Both sides show only these minutes.\n5. Turn the order of the lines, so that the oldest one stands at the top. Read the first ones.\n\nThe error of the campus has four parts:\n\n| Part | Its meaning |\n|---|---|\n| `ConnectionError` | The kind of error: no connection |\n| `Error -2` | The number of the system for \"this name is not known\" |\n| `store:6379` | Where the program wanted to go: name and port |\n| `Name or service not known` | Nobody has this name now |\n\nIn the network of Compose, a container has its name only while it runs. So an unknown name means here: the container `store` is stopped. With `Connection refused`, the container runs, but the program in it does not listen.\n\nFor the next evening, the lab has the page `localhost:3000/d/homework`. It has two panels, and both ask with the same label and the same time:\n\n| Panel | Source | Question |\n|---|---|---|\n| Errors | Prometheus | failed requests / all requests of `homework` |\n| Failed requests | Loki | <code>{service=\"homework\"} &#124; json &#124; status >= 500</code> |\n\nKeep the order: the graph above, the lines below. The eye goes from the jump down to the lines. And do not put all lines on the page. The good ones hide the bad ones.",
+   "q": "How do you get from a point in the graph to its reason?",
+   "refs": [
+    {
+     "title": "Grafana: start with Explore",
+     "url": "https://grafana.com/docs/grafana/latest/explore/get-started-with-explore/",
+     "kind": "docs"
+    }
+   ],
+   "next": "How do log lines call a person?",
+   "try": {
+    "title": "Go from the graph to the reason",
+    "minutes": 8,
+    "steps": [
+     "Run the two commands. The store is stopped, and a hand-in fails. Wait two minutes.",
+     "Open `localhost:3000/d/homework`. Draw with the mouse over the place where the line goes up. The lines below change too.",
+     "Open `localhost:3000/explore`, and do the five steps of this part. The two questions stand in the panels of the page.",
+     "Leave the store stopped. The next box starts it again."
+    ],
+    "expect": "The terminal says `error, try again`. In both places, the lines say `connecting to store:6379`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker compose stop store\ncurl -X POST 'localhost:8000/hand-in?student=1042'"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, the real outputs and the exact words."
+  },
+  {
+   "h": "One alarm from the logs",
+   "steps": [
+    24,
+    27
+   ],
+   "still": "27.96",
+   "body": "Count log lines only for a reason that no counter knows. Then make the count an alarm.\n\n```text\n$ python3 look.py 'sum(count_over_time(\n  {service=\"homework\"} |= \"ConnectionError\" [1m]))'\n54\nLoki read 60 lines in 0.00 seconds\n```\n\nThe answer is about 54. `count_over_time` counts the lines of a window, here one minute. `sum` adds all streams together.\n\nIn Grafana, an alert rule has two boxes: a question, and a limit for its answer. This is the first rule in `grafana/alarm.yaml`, with only its important lines:\n\n```yaml grafana/alarm.yaml\ntitle: StoreAway\nexpr: sum(count_over_time(\n  {service=\"homework\"} |= \"ConnectionError\" [1m]))\ntype: threshold\nevaluator: {type: gt, params: [5]}   # more than 5\nfor: 1m\nnoDataState: OK\n```\n\n| Line | Reason |\n|---|---|\n| `params: [5]` | One or two failures can be a short break. A stopped store makes about 54 in a minute |\n| `for: 1m` | A slow new start does not call a person |\n| `noDataState: OK` | No such line is good news |\n\nThe rule is asked every 10 seconds. Grafana takes only times that you can divide by 10. With 15 seconds, it did not start in our test.\n\nWhat must happen when the answer is empty? You choose it for each rule:\n\n| `noDataState` | Take it when |\n|---|---|\n| `OK` | The question looks for bad lines |\n| `Alerting` | The question counts all lines, and silence is bad |\n| `NoData` | You want a message of its own for this. This is the normal value |\n\nSo the second rule, `NoLines`, counts all lines of `homework` in two minutes, and it has `Alerting`. The lab shows both. The messages come to a script that plays a phone:\n\n```text\n$ docker logs campus-logs-messages-1\nthe phone waits for messages\nFIRING StoreAway: Students cannot hand in: no connection to the store\nRESOLVED StoreAway: Students cannot hand in: no connection to the store\nFIRING NoLines: No log lines from homework. Does Alloy run?\n```\n\n`RESOLVED` repeats the text of the alarm, but it means: this is over.\n\nA contact point is the place for messages: an email address, a chat, or the address of a program. It is the same idea as the [receiver of Alertmanager](#d52). A notification policy says which alarm goes to which contact point. Here, all go to `phone`.\n\nWhich program gets which alarm? Keep the alarms on numbers in Prometheus, because they also ring when Grafana is stopped. Put the alarms on log lines into Grafana. Never make the same alarm in both.",
+   "q": "How do log lines call a person?",
+   "refs": [
+    {
+     "title": "Grafana: no data and errors",
+     "url": "https://grafana.com/docs/grafana/latest/alerting/fundamentals/alert-rule-evaluation/nodata-and-error-states/",
+     "kind": "docs"
+    },
+    {
+     "title": "Grafana: contact points",
+     "url": "https://grafana.com/docs/grafana/latest/alerting/fundamentals/notifications/contact-points/",
+     "kind": "docs"
+    }
+   ],
+   "next": "When is Loki the right tool?",
+   "try": {
+    "title": "Let both alarms ring",
+    "minutes": 12,
+    "steps": [
+     "Run the first two commands. The store stops, and the second one waits for the message, for about a minute and a half. If you have this message already, it comes at once.",
+     "Start the store again.",
+     "Before you run the next command, say what `StoreAway` does when Alloy is stopped. Then run it, and wait for the message, for about four minutes.",
+     "Start Alloy again, and look at all messages. If a message does not come after six minutes, press Ctrl+C. Then look at the state of the two rules on `localhost:3000/alerting/list`."
+    ],
+    "expect": "First `FIRING StoreAway`. While Alloy is stopped, `StoreAway` stays silent, and `FIRING NoLines` comes. Some minutes later, both say `RESOLVED`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker compose stop store\nuntil docker logs campus-logs-messages-1 | grep 'FIRING StoreAway'; do sleep 5; done\ndocker compose start --wait store\ndocker stop campus-logs-alloy-1\nuntil docker logs campus-logs-messages-1 | grep 'FIRING NoLines'; do sleep 5; done\ndocker start campus-logs-alloy-1\ndocker logs campus-logs-messages-1"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, the real outputs and the exact words."
+  },
+  {
+   "h": "When you need it",
+   "steps": [
+    28,
+    32
+   ],
+   "still": "28.96",
+   "body": "Choose the tool by the question that people ask most. Loki reads the lines at the time of the question. Another kind of tool writes a list of all words when a line comes.\n\nOne day of the campus has 864,000 lines, invented by a script. One of them has the number of a lost parcel. With no service and no hour, Loki must read all of them:\n\n```text\n$ python3 look.py --since 50h --until 23h \\\n  '{day=\"example\"} |= \"8841\"'\n19:41:49 {... \"status\": 200, \"ms\": 79, \"parcel\": \"8841\"}\nLoki read 864,000 lines in 0.15 seconds\n```\n\nWith the service `homework` and one hour, the same search read only 6,810 lines. This hour has 3,600 lines. Loki always opens full packs, so it also reads some lines before and after the hour. The times are from our test computer, a fast laptop.\n\n| Your question | Take |\n|---|---|\n| Why did this app fail at 17:15? | Loki: you know the app and the time |\n| Which app wrote this number, at any time? | A list of all words, for example Elasticsearch |\n| How many, how fast, since when? | Prometheus |\n| What did my one container say just now? | `docker compose logs --since 10m` |\n\nThe second kind has its price in memory and disk each day, also on days when nobody asks. The lesson [All logs in one place](#d55) builds it, and shows its list.\n\nIf you take Loki, decide three things on the first day:\n\n- The labels: the same words as in Prometheus.\n- The end date: the lab deletes lines after 7 days (`retention_period: 168h`). With no such line, Loki keeps them until the disk is full.\n- Who can read: log lines show what people did. The lab has no sign-in, because its ports answer only on your own computer.",
+   "q": "When is Loki the right tool?",
+   "refs": [
+    {
+     "title": "Loki: overview",
+     "url": "https://grafana.com/docs/loki/latest/get-started/overview/",
+     "kind": "docs"
+    },
+    {
+     "title": "Loki: delete old lines",
+     "url": "https://grafana.com/docs/loki/latest/operations/storage/retention/",
+     "kind": "docs"
+    }
+   ],
+   "next": "Loki reads the text at the time of the question. How does a store find a word at once, and what does this cost? The lesson [All logs in one place](#d55) builds such a store.",
+   "try": {
+    "title": "Let Loki read a full day",
+    "minutes": 6,
+    "steps": [
+     "Run the first command. It brings an invented day with 864,000 lines to Loki. This needs less than a minute.",
+     "Search for the parcel 8841 in the full day.",
+     "Do the same search in one hour of one service. Compare the last rows of the two answers."
+    ],
+    "expect": "The first question finds the line in `library`, and reads 864,000 lines. The second one finds nothing, because the service is wrong. But it reads only a small part of the lines. On your computer, the times are different.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "python3 make_day.py\npython3 look.py --since 50h --until 23h \\\n  '{day=\"example\"} |= \"8841\"'\npython3 look.py --since 30h --until 29h \\\n  '{day=\"example\", service=\"homework\"} |= \"8841\"'"
+    }
+   },
+   "figure": {
+    "title": "A label and an hour make the question small",
+    "lead": "The lines that Loki must read for the same word, with four questions.",
+    "svg": "<svg viewBox=\"0 0 700 156\" role=\"img\" aria-label=\"Four bars: how many lines Loki reads. One day, all services: 864,000. One day, homework: 86,400. One hour, all services: 36,000. One hour, homework: 3,600.\"><line class=\"axis\" x1=\"171.25\" y1=\"12\" x2=\"171.25\" y2=\"148\"/><text class=\"lbl\" x=\"10\" y=\"33\">Day, all services</text><rect class=\"bar sky\" x=\"171.25\" y=\"17\" width=\"446.375\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"33\" text-anchor=\"end\">864,000</text><text class=\"lbl\" x=\"10\" y=\"67\">Day, homework</text><rect class=\"bar sky\" x=\"171.25\" y=\"51\" width=\"44.6375\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"67\" text-anchor=\"end\">86,400</text><text class=\"lbl\" x=\"10\" y=\"101\">Hour, all services</text><rect class=\"bar sky\" x=\"171.25\" y=\"85\" width=\"18.599\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"101\" text-anchor=\"end\">36,000</text><text class=\"lbl\" x=\"10\" y=\"135\">Hour, homework</text><rect class=\"bar acc\" x=\"171.25\" y=\"119\" width=\"2\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"135\" text-anchor=\"end\">3,600</text></svg>",
+    "phone": "<svg viewBox=\"0 0 340 194\" role=\"img\" aria-label=\"Four bars: how many lines Loki reads. One day, all services: 864,000. One day, homework: 86,400. One hour, all services: 36,000. One hour, homework: 3,600.\"><text class=\"lbl\" x=\"10\" y=\"21\">Day, all services</text><rect class=\"bar sky\" x=\"10\" y=\"26\" width=\"247.625\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"40\" text-anchor=\"end\">864,000</text><text class=\"lbl\" x=\"10\" y=\"67\">Day, homework</text><rect class=\"bar sky\" x=\"10\" y=\"72\" width=\"24.7625\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"86\" text-anchor=\"end\">86,400</text><text class=\"lbl\" x=\"10\" y=\"113\">Hour, all services</text><rect class=\"bar sky\" x=\"10\" y=\"118\" width=\"10.3177\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"132\" text-anchor=\"end\">36,000</text><text class=\"lbl\" x=\"10\" y=\"159\">Hour, homework</text><rect class=\"bar acc\" x=\"10\" y=\"164\" width=\"2\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"178\" text-anchor=\"end\">3,600</text></svg>",
+    "caption": "The campus of the lab writes ten lines each second, and one of them comes from homework."
+   }
+  }
+ ],
+ "analogy_part": 2,
+ "analogy": "The film compares Loki with a library. The signs hang on the shelves, not on the pages.\n\nYou walk to the shelf with the right sign, and read there. The sign is the label, the shelf is the stream, and the pages are the log lines. Alloy is the person who brings the new books. The picture stops at the speed: a library does not get ten new pages each second, and nobody reads a full shelf in a second.",
+ "in_your_world": "Your company has graphs in one place and logs in another one: Grafana, a cloud page, or files on a server. Take one app, and write down its name in both. Then compare the clocks: does the log page show your time, or UTC? Many log pages have a setting for this. If the names are different, find the file where each name stands. Usually, one line must change.",
+ "mistake": "The usual mistake is one more label for each question: the user, the order, the address. In a test with three users, it works well. With real users, Loki has thousands of streams with some lines each, and it gets slow or says no. If you want to search for a value, it does not need to be a label. Put it into the line, and read it with `| json`.",
+ "compare": {
+  "title": "A number or a line?",
+  "head": [
+   "",
+   "Prometheus",
+   "Loki"
+  ],
+  "rows": [
+   [
+    "Keeps",
+    "A number each 15 seconds",
+    "Each line of text"
+   ],
+   [
+    "Answers",
+    "How many, since when",
+    "Why, and who"
+   ],
+   [
+    "Student number",
+    "Never",
+    "In the line, not as a label"
+   ],
+   [
+    "Costs grow with",
+    "The number of time series",
+    "The size of the text, and the streams"
+   ],
+   [
+    "Alarm",
+    "The usual way",
+    "For a reason that no counter knows"
+   ]
+  ],
+  "note": "The two belong together. The label `service` has the same value in both, so a person or a page can go from one to the other."
+ },
+ "worked": {
+  "title": "How many lines does Loki read?",
+  "steps": [
+   {
+    "say": "Alice knows that `homework` failed between 10:00 and 11:00. How much must Loki read, and how much with no label?"
+   },
+   {
+    "say": "The campus writes ten lines each second. One of them comes from `homework`.",
+    "code": "one hour, homework:   1 x 3,600 =   3,600 lines",
+    "lang": "text"
+   },
+   {
+    "say": "Without the label, Loki reads the lines of all services in this hour.",
+    "code": "one hour, all:       10 x 3,600 =  36,000 lines",
+    "lang": "text"
+   },
+   {
+    "say": "Without the hour, it reads the full day.",
+    "code": "one day, all:       10 x 86,400 = 864,000 lines",
+    "lang": "text"
+   },
+   {
+    "say": "The label makes the work 10 times smaller, and the hour 24 times. Together this is 240 times. Both cost nothing to write."
+   }
+  ]
+ },
+ "lab": {
+  "title": "Show a colleague what a bad label costs",
+  "minutes": 15,
+  "files": [
+   "labs/campus-logs/wrong_label.py",
+   "labs/campus-logs/look.py",
+   "labs/campus-logs/README.md"
+  ],
+  "run": "docker compose -f compose.yaml \\\n  -f compose.loki.yaml up -d --wait\nuntil curl -s localhost:3100/ready | grep -q '^ready'; do sleep 1; done\npython3 wrong_label.py 1000\nsleep 2\npython3 look.py 'count(count_over_time({test=\"line\"}[5m]))'\npython3 look.py 'count(count_over_time({test=\"label\"}[5m]))'\npython3 look.py '{test=\"line\"} | json | student = 700'\npython3 wrong_label.py 6000\ndocker compose -f compose.yaml \\\n  -f compose.loki.yaml down -v",
+  "steps": [
+   "Start the campus with Loki, if it does not run.",
+   "Send 1,000 lines in two ways with `wrong_label.py`. Then count the streams of each way. The question counts the rows of the answer, and each stream is one row.",
+   "Find the student 700 in the good stream, with no label for the number.",
+   "Send 6,000. Read the answer of Loki: what must you reduce?",
+   "The last command removes all containers, lines and numbers."
+  ],
+  "hints": [
+   "`{test=\"line\"}` and `{test=\"label\"}` are the two groups of the script.",
+   "If a count says `no answer`, more than five minutes went by. Send the lines again.",
+   "The answer to 6,000 has the code 429: too many. The limit is 5,000 streams, if you do not change it."
+  ],
+  "done_when": "You have the two counts, 1 and 1,000, and the text of the error: `maximum active stream limit exceeded`. You can say in one sentence where the number of a student belongs."
+ },
+ "drill": {
+  "title": "Find the right question",
+  "minutes": 4,
+  "prompt": "Close this page. The graph of `library` shows errors since 14:05 on your clock. You live in Paris, and it is July. The page of the log shows UTC. Write down: at which time do you look in this log? And which LogQL question gives you the failed requests?",
+  "answer": {
+   "lang": "md",
+   "src": "1. At 12:05. In summer, Paris is two hours ahead of UTC.\n2. `{service=\"library\"} | json | status >= 500`\n3. In Grafana, you do not need the calculation. It shows both sides in the time of your browser."
+  }
+ },
+ "recap": [
+  "A graph says that something is wrong, and since when. A log line can say why.",
+  "Graph and log need the same label and the same moment. Then nobody must translate.",
+  "UTC is one clock for all places. It never goes back.",
+  "Loki has a list only for the labels. It finds the stream by the label, and reads the text.",
+  "A label has few values. A student or an order stays in the line.",
+  "An empty answer can be good news, or a dead collector. Decide it for each alarm."
+ ],
+ "quiz": [
+  {
+   "q": "The graph shows errors at 09:30 on your clock. You are two hours ahead of UTC. At which time do you look in a log that writes UTC?",
+   "options": [
+    "11:30",
+    "09:30",
+    "07:30",
+    "It is not possible to know"
+   ],
+   "answer": 2,
+   "why": "You are ahead, so the world time is earlier: 09:30 minus two hours is 07:30."
+  },
+  {
+   "q": "Which of these is a good label in Loki?",
+   "options": [
+    "The number of the order",
+    "The name of the service",
+    "The text of the error",
+    "The time of the request"
+   ],
+   "answer": 1,
+   "why": "A service has few values, and each question begins with it. The others have a new value again and again, so each one makes a new stream."
+  },
+  {
+   "q": "You ask `{service=\"homework\"} |= \"503\"`. One line in the answer has the status 201. Why?",
+   "options": [
+    "Loki has a fault",
+    "The text 503 stands at another place in the line",
+    "The line is old",
+    "The label is wrong"
+   ],
+   "answer": 1,
+   "why": "`|=` compares signs, not fields. With `| json | status = 503` you ask for the field."
+  },
+  {
+   "q": "The alarm on `ConnectionError` is silent, and `noDataState` is `OK`. What do you know?",
+   "options": [
+    "The store works",
+    "No such line came to Loki. The reason can be a good day, or a stopped collector",
+    "Grafana is broken",
+    "The limit is too high"
+   ],
+   "answer": 1,
+   "why": "Both give an empty answer. So a second rule counts all lines, and rings when none comes."
+  },
+  {
+   "q": "What is the difference between a counter and a log line for a failed payment?",
+   "from": "d50",
+   "options": [
+    "There is none",
+    "The counter says how many. The line says who, when and why",
+    "The line is always cheaper",
+    "The counter has the name of the customer"
+   ],
+   "answer": 1,
+   "why": "A counter is one number that grows. A log line is text about one event. This is why you need both."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Log line",
+   "plain": "One line of text that a program writes about one event."
+  },
+  {
+   "term": "UTC (world time)",
+   "plain": "One clock for all places. Each time zone is some hours ahead of it or behind it."
+  },
+  {
+   "term": "Loki",
+   "plain": "A store for log lines. It finds them by a few labels, and reads the text when you ask."
+  },
+  {
+   "term": "Stream",
+   "plain": "All log lines in Loki that have exactly the same labels."
+  },
+  {
+   "term": "Alloy",
+   "plain": "A collector: it reads the log lines of the containers, puts labels on them, and sends them to Loki."
+  },
+  {
+   "term": "LogQL",
+   "plain": "The language for questions to Loki: first the labels in braces, then the text or the fields."
+  },
+  {
+   "term": "Explore",
+   "plain": "The page of Grafana for a question that you ask one time."
+  },
+  {
+   "term": "Contact point",
+   "plain": "The place where Grafana sends the message of an alarm: an email address, a chat, or a program."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "docker compose -f compose.yaml -f compose.loki.yaml up -d --wait",
+   "what": "Start the campus together with Loki and Alloy."
+  },
+  {
+   "cmd": "curl localhost:3100/ready",
+   "what": "Ask Loki if it can answer."
+  },
+  {
+   "cmd": "python3 look.py '{service=\"homework\"} | json | status >= 500'",
+   "what": "Print the newest failed requests. This script belongs to the lab."
+  },
+  {
+   "cmd": "docker compose logs --since 10m homework",
+   "what": "Read the lines of one container, with no Loki."
+  },
+  {
+   "cmd": "docker compose -f compose.yaml -f compose.loki.yaml logs --tail 20 alloy",
+   "what": "Find out why no lines come to Loki."
+  }
+ ],
+ "explain_back": {
+  "prompt": "The head of the university asks: \"You had a graph and a log. Why did nobody find the reason before six?\" Answer in four sentences.",
+  "answer": "The graph and the log came from two programs, and each one had another name for the same app. The log also had the world time, one hour behind our clock, so the team searched at the wrong hour. Now both sides have the same label, and one page shows them with the same clock. An alarm counts the lines with this error, and it calls us after about a minute and a half."
+ },
+ "interview": [
+  {
+   "q": "How does Loki differ from Elasticsearch?",
+   "a": "Loki has a list only for the labels of a stream. It packs the text, and reads it when somebody asks. Elasticsearch writes a list of the words when a line comes. So Loki is cheap to fill, and good when I know the app and the time. Elasticsearch costs more memory and disk, and it is better when people search for single words in all lines."
+  },
+  {
+   "q": "Which labels do you choose, and which not?",
+   "a": "I take labels with few values that each question needs: the service, the system, maybe the cluster. They have the same names as in Prometheus. I never take the user, the order or the request number, because each value makes a new stream. They stay in the line, and I read them with `json`."
+  },
+  {
+   "q": "How do you go from an alarm to the reason?",
+   "a": "The alarm links to a page with the graph and the failed log lines of the same service. I mark the minute in which the graph goes up, and read the first failed lines. Both sides show my time zone, because Grafana keeps moments and not clock times."
+  },
+  {
+   "q": "An alarm on log lines never rings. How do you know that it works?",
+   "a": "I let it ring on a test system. And I add a second rule that counts all lines of the service, because a stopped collector also gives an empty answer. For this rule, no data means an alarm."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "Which time does Loki keep for a line? There are three moments, and they can be different: when the program made the line, when Docker got it, and when Alloy sent it. Alloy takes the moment of Docker. In the lab, the text and Docker differ by less than a second. If a program writes many old lines at one time, read the time from the line. Alloy has a part for this, `stage.timestamp` in `loki.process`.\n\nWhat if a value has many values, and you ask for it each day? Loki has a third place, between the label and the text: structured metadata. Such a pair stands beside the line. It makes no new stream, and Loki does not need `json` to read it. A number that follows one request through all services is a good example. The lesson [Follow one request](#d57) needs such a number.\n\nCan Loki find a rare word faster? Large installations can switch on small filters (bloom filters) for such pairs. A filter says \"this word is surely not in this pack\", so Loki leaves the pack out. The lab does not have them.\n\nAnd where do the packs stand? In the lab, they are on one disk, in one program. This is right for a laptop and a small server. A large Loki runs as many programs, and keeps the packs in a store such as S3, which is cheap for large files."
+ },
+ "sources": [
+  {
+   "title": "Loki: good labels",
+   "url": "https://grafana.com/docs/loki/latest/get-started/labels/bp-labels/"
+  },
+  {
+   "title": "LogQL: questions for log lines",
+   "url": "https://grafana.com/docs/loki/latest/query/log_queries/"
+  },
+  {
+   "title": "Alloy: read the logs of Docker",
+   "url": "https://grafana.com/docs/alloy/latest/reference/components/loki/loki.source.docker/"
+  },
+  {
+   "title": "Grafana: start with Explore",
+   "url": "https://grafana.com/docs/grafana/latest/explore/get-started-with-explore/"
+  },
+  {
+   "title": "Grafana: no data and errors",
+   "url": "https://grafana.com/docs/grafana/latest/alerting/fundamentals/alert-rule-evaluation/nodata-and-error-states/"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor, as a ring. The app homework gives its numbers to Prometheus. Alloy reads the log lines of the app and brings them to Loki. Grafana asks Prometheus and Loki, and shows both to Alice.",
+  "legend": [
+   [
+    "a question",
+    "req"
+   ],
+   [
+    "a number or an answer",
+    "back"
+   ],
+   [
+    "a log line",
+    "msg"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -400,
+    -200,
+    678,
+    420
+   ],
+   "phone": [
+    -243,
+    -260,
+    424,
+    506
+   ]
+  },
+  "slots": {
+   "alice": {
+    "wide": [
+     -318,
+     142
+    ],
+    "phone": [
+     20,
+     -226
+    ]
+   },
+   "graf": {
+    "wide": [
+     -196,
+     -112
+    ],
+    "phone": [
+     -132,
+     -170
+    ]
+   },
+   "prom": {
+    "wide": [
+     84,
+     -132
+    ],
+    "phone": [
+     -120,
+     66
+    ]
+   },
+   "app": {
+    "wide": [
+     196,
+     122
+    ],
+    "phone": [
+     -20,
+     192
+    ]
+   },
+   "alloy": {
+    "wide": [
+     46,
+     184
+    ],
+    "phone": [
+     94,
+     112
+    ]
+   },
+   "loki": {
+    "wide": [
+     -104,
+     122
+    ],
+    "phone": [
+     -38,
+     14
+    ]
+   }
+  },
+  "things": {
+   "graf": {
+    "kind": "CommandPost",
+    "at": [
+     -8,
+     -5
+    ],
+    "phone": [
+     -7,
+     4
+    ],
+    "name": "Grafana",
+    "opts": {
+     "on": "app"
+    }
+   },
+   "prom": {
+    "kind": "CommandPost",
+    "at": [
+     -8,
+     5
+    ],
+    "phone": [
+     -7,
+     -5
+    ],
+    "name": "Prometheus",
+    "opts": {
+     "on": "store"
+    }
+   },
+   "app": {
+    "kind": "Container",
+    "at": [
+     8,
+     5
+    ],
+    "phone": [
+     7,
+     -5
+    ],
+    "name": "homework",
+    "opts": {
+     "mat": "blue"
+    }
+   },
+   "alloy": {
+    "kind": "LetterTray",
+    "at": [
+     8,
+     -5
+    ],
+    "phone": [
+     7,
+     4
+    ],
+    "name": "Alloy"
+   },
+   "loki": {
+    "kind": "Cabinet",
+    "at": [
+     0,
+     -5
+    ],
+    "phone": [
+     0,
+     4
+    ],
+    "name": "Loki"
+   },
+   "alice": {
+    "kind": "Person",
+    "at": [
+     -8,
+     -15
+    ],
+    "phone": [
+     -7,
+     14
+    ],
+    "name": "Alice",
+    "opts": {
+     "role": "engineer",
+     "cut": "long",
+     "hair": "#8A4B2E",
+     "shirt": "#8E78A8",
+     "wears": "jumper",
+     "skin": "light",
+     "face": "right",
+     "hold": "laptop"
+    }
+   }
+  },
+  "links": {
+   "look": [
+    "alice",
+    "graf",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "askp": [
+    "graf",
+    "prom",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "askl": [
+    "graf",
+    "loki",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "num": [
+    "app",
+    "prom",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "line": [
+    "app",
+    "alloy",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "push": [
+    "alloy",
+    "loki",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "One app, two names and two clocks",
+    "show": [
+     "alice",
+     "graf",
+     "prom",
+     "app",
+     "alloy",
+     "loki"
+    ],
+    "set": {},
+    "links": {},
+    "beats": [
+     {
+      "say": "The app homework fails, and Prometheus counts each failure.",
+      "mark": [
+       "app"
+      ],
+      "move": [
+       [
+        "num",
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "app",
+        "error 503",
+        "danger"
+       ]
+      ],
+      "links": {
+       "look": "dashed",
+       "askp": "dashed",
+       "askl": "dashed",
+       "num": "solid",
+       "line": "dashed",
+       "push": "dashed"
+      }
+     },
+     {
+      "say": "In the graph, the errors begin at 17:15, with the name homework.",
+      "voice": "In the graph, the errors begin at seventeen fifteen, with the name homework.",
+      "mark": [
+       "prom"
+      ],
+      "move": [
+       [
+        "askp",
+        "req"
+       ],
+       [
+        "askp",
+        "back",
+        800,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "prom",
+        "homework, 17:15",
+        "sand"
+       ]
+      ],
+      "links": {
+       "look": "dashed",
+       "askp": "solid",
+       "askl": "dashed",
+       "num": "dashed",
+       "line": "dashed",
+       "push": "dashed"
+      }
+     },
+     {
+      "say": "The app also prints a line, and Docker keeps it under a number.",
+      "mark": [
+       "app"
+      ],
+      "notes": [
+       [
+        "app",
+        "7b96c1d0e2f4, 16:15",
+        "danger"
+       ]
+      ],
+      "links": {
+       "look": "dashed",
+       "askp": "dashed",
+       "askl": "dashed",
+       "num": "dashed",
+       "line": "dashed",
+       "push": "dashed"
+      }
+     },
+     {
+      "say": "The two names and the two clocks differ, so nobody finds the line.",
+      "mark": [
+       "alice"
+      ],
+      "move": [
+       [
+        "look",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "alice",
+        "0 lines",
+        "danger"
+       ]
+      ],
+      "links": {
+       "look": "solid",
+       "askp": "dashed",
+       "askl": "dashed",
+       "num": "dashed",
+       "line": "dashed",
+       "push": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "Two right programs that do not fit together."
+    ],
+    "part": 0
+   },
+   {
+    "title": "Loki finds by the label and reads the text",
+    "show": [
+     "alice",
+     "graf",
+     "prom",
+     "app",
+     "alloy",
+     "loki"
+    ],
+    "set": {},
+    "links": {},
+    "beats": [
+     {
+      "say": "Loki keeps all lines with the same labels together, as one stream.",
+      "mark": [
+       "loki"
+      ],
+      "move": [
+       [
+        "push",
+        "msg",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "loki",
+        "3 streams",
+        "violet"
+       ]
+      ],
+      "links": {
+       "look": "dashed",
+       "askp": "dashed",
+       "askl": "dashed",
+       "num": "dashed",
+       "line": "dashed",
+       "push": "solid"
+      }
+     },
+     {
+      "say": "Its list has only the labels, and no words from the lines.",
+      "mark": [
+       "loki"
+      ],
+      "notes": [
+       [
+        "loki",
+        "list: 3 rows",
+        "violet"
+       ]
+      ],
+      "links": {
+       "look": "dashed",
+       "askp": "dashed",
+       "askl": "dashed",
+       "num": "dashed",
+       "line": "dashed",
+       "push": "dashed"
+      }
+     },
+     {
+      "say": "A question names the label, so Loki takes one stream of three.",
+      "mark": [
+       "graf"
+      ],
+      "move": [
+       [
+        "askl",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "graf",
+        "homework, 1 hour",
+        "sand"
+       ]
+      ],
+      "links": {
+       "look": "dashed",
+       "askp": "dashed",
+       "askl": "solid",
+       "num": "dashed",
+       "line": "dashed",
+       "push": "dashed"
+      }
+     },
+     {
+      "say": "Then it needs only 3,600 lines, and not 36,000.",
+      "voice": "Then it needs only three thousand six hundred lines, and not thirty-six thousand.",
+      "mark": [
+       "loki"
+      ],
+      "move": [
+       [
+        "askl",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "loki",
+        "reads 3,600 lines",
+        "mint"
+       ]
+      ],
+      "links": {
+       "look": "dashed",
+       "askp": "dashed",
+       "askl": "solid",
+       "num": "dashed",
+       "line": "dashed",
+       "push": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The label finds. The text is read."
+    ],
+    "part": 1
+   },
+   {
+    "title": "Alloy brings the lines and puts the label on",
+    "show": [
+     "alice",
+     "graf",
+     "prom",
+     "app",
+     "alloy",
+     "loki"
+    ],
+    "set": {},
+    "links": {},
+    "beats": [
+     {
+      "say": "The app only prints its lines, and it does not know Loki.",
+      "mark": [
+       "app"
+      ],
+      "notes": [
+       [
+        "app",
+        "prints a line",
+        "sand"
+       ]
+      ],
+      "links": {
+       "look": "dashed",
+       "askp": "dashed",
+       "askl": "dashed",
+       "num": "dashed",
+       "line": "dashed",
+       "push": "dashed"
+      }
+     },
+     {
+      "say": "Alloy asks Docker for the containers and reads each new line.",
+      "mark": [
+       "alloy"
+      ],
+      "move": [
+       [
+        "line",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "alloy",
+        "reads the line",
+        "violet"
+       ]
+      ],
+      "links": {
+       "look": "dashed",
+       "askp": "dashed",
+       "askl": "dashed",
+       "num": "dashed",
+       "line": "solid",
+       "push": "dashed"
+      }
+     },
+     {
+      "say": "It takes the name that Compose wrote, and makes the label service.",
+      "mark": [
+       "alloy"
+      ],
+      "notes": [
+       [
+        "alloy",
+        "service = homework",
+        "mint"
+       ]
+      ],
+      "links": {
+       "look": "dashed",
+       "askp": "dashed",
+       "askl": "dashed",
+       "num": "dashed",
+       "line": "dashed",
+       "push": "dashed"
+      }
+     },
+     {
+      "say": "The line goes to Loki, with the same label as in Prometheus.",
+      "mark": [
+       "loki"
+      ],
+      "move": [
+       [
+        "push",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "loki",
+        "homework",
+        "mint"
+       ],
+       [
+        "prom",
+        "homework",
+        "mint"
+       ]
+      ],
+      "links": {
+       "look": "dashed",
+       "askp": "dashed",
+       "askl": "dashed",
+       "num": "dashed",
+       "line": "dashed",
+       "push": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Use one word for the label on both sides."
+    ],
+    "part": 2
+   },
+   {
+    "title": "Ask for the shelf, then for the fields",
+    "show": [
+     "alice",
+     "graf",
+     "prom",
+     "app",
+     "alloy",
+     "loki"
+    ],
+    "set": {},
+    "links": {},
+    "beats": [
+     {
+      "say": "The store of homework is stopped, and a hand-in fails.",
+      "mark": [
+       "app"
+      ],
+      "move": [
+       [
+        "line",
+        "msg"
+       ],
+       [
+        "push",
+        "msg",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "app",
+        "error 503",
+        "danger"
+       ]
+      ],
+      "links": {
+       "look": "dashed",
+       "askp": "dashed",
+       "askl": "dashed",
+       "num": "dashed",
+       "line": "solid",
+       "push": "solid"
+      }
+     },
+     {
+      "say": "Alice asks for the text 503, and gets one good line too.",
+      "voice": "Alice asks for the text five oh three, and gets one good line too.",
+      "mark": [
+       "alice"
+      ],
+      "move": [
+       [
+        "look",
+        "req"
+       ],
+       [
+        "askl",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "alice",
+        "student 1503 ?",
+        "sand"
+       ]
+      ],
+      "links": {
+       "look": "solid",
+       "askp": "dashed",
+       "askl": "solid",
+       "num": "dashed",
+       "line": "dashed",
+       "push": "dashed"
+      }
+     },
+     {
+      "say": "Now she asks Loki to read the names in each line.",
+      "mark": [
+       "graf"
+      ],
+      "move": [
+       [
+        "askl",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "graf",
+        "| json",
+        "violet"
+       ]
+      ],
+      "links": {
+       "look": "dashed",
+       "askp": "dashed",
+       "askl": "solid",
+       "num": "dashed",
+       "line": "dashed",
+       "push": "dashed"
+      }
+     },
+     {
+      "say": "Only lines with a status of 500 or more come back.",
+      "voice": "Only lines with a status of five hundred or more come back.",
+      "mark": [
+       "loki"
+      ],
+      "move": [
+       [
+        "askl",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "look",
+        "back",
+        1600,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "loki",
+        "status >= 500",
+        "mint"
+       ]
+      ],
+      "links": {
+       "look": "solid",
+       "askp": "dashed",
+       "askl": "solid",
+       "num": "dashed",
+       "line": "dashed",
+       "push": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "First the label, then the field."
+    ],
+    "part": 3
+   },
+   {
+    "title": "Grafana shows both sides with one clock",
+    "show": [
+     "alice",
+     "graf",
+     "prom",
+     "app",
+     "alloy",
+     "loki"
+    ],
+    "set": {},
+    "links": {},
+    "beats": [
+     {
+      "say": "Grafana asks Prometheus for the graph, and Loki for the lines.",
+      "mark": [
+       "graf"
+      ],
+      "move": [
+       [
+        "askp",
+        "req"
+       ],
+       [
+        "askl",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "graf",
+        "one label, one time",
+        "violet"
+       ]
+      ],
+      "links": {
+       "look": "dashed",
+       "askp": "solid",
+       "askl": "solid",
+       "num": "dashed",
+       "line": "dashed",
+       "push": "dashed"
+      }
+     },
+     {
+      "say": "Both keep the moment as a number, so no time zone is in it.",
+      "mark": [
+       "prom",
+       "loki"
+      ],
+      "notes": [
+       [
+        "prom",
+        "same moment",
+        "violet"
+       ],
+       [
+        "loki",
+        "same moment",
+        "violet"
+       ]
+      ],
+      "links": {
+       "look": "dashed",
+       "askp": "dashed",
+       "askl": "dashed",
+       "num": "dashed",
+       "line": "dashed",
+       "push": "dashed"
+      }
+     },
+     {
+      "say": "Grafana turns it into the clock of Alice: a quarter past ten.",
+      "mark": [
+       "graf"
+      ],
+      "move": [
+       [
+        "askp",
+        "back",
+        800,
+        "back"
+       ],
+       [
+        "askl",
+        "back",
+        800,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "graf",
+        "both: 10:15",
+        "mint"
+       ]
+      ],
+      "links": {
+       "look": "dashed",
+       "askp": "solid",
+       "askl": "solid",
+       "num": "dashed",
+       "line": "dashed",
+       "push": "dashed"
+      }
+     },
+     {
+      "say": "Below the jump stands the reason: no connection to the store.",
+      "mark": [
+       "alice"
+      ],
+      "move": [
+       [
+        "look",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "alice",
+        "the store is stopped",
+        "mint"
+       ]
+      ],
+      "links": {
+       "look": "solid",
+       "askp": "dashed",
+       "askl": "dashed",
+       "num": "dashed",
+       "line": "dashed",
+       "push": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "One label and one moment join the two sides."
+    ],
+    "part": 4
+   },
+   {
+    "title": "Two alarms that look after each other",
+    "show": [
+     "alice",
+     "graf",
+     "prom",
+     "app",
+     "alloy",
+     "loki"
+    ],
+    "set": {},
+    "links": {},
+    "beats": [
+     {
+      "say": "Grafana counts the lines with ConnectionError, every ten seconds.",
+      "mark": [
+       "graf"
+      ],
+      "move": [
+       [
+        "askl",
+        "req"
+       ],
+       [
+        "askl",
+        "back",
+        800,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "graf",
+        "more than 5: ring",
+        "violet"
+       ]
+      ],
+      "links": {
+       "look": "dashed",
+       "askp": "dashed",
+       "askl": "solid",
+       "num": "dashed",
+       "line": "dashed",
+       "push": "dashed"
+      }
+     },
+     {
+      "say": "The store stops, the count goes to 54, and Alice gets a message.",
+      "voice": "The store stops, the count goes to fifty-four, and Alice gets a message.",
+      "mark": [
+       "alice"
+      ],
+      "move": [
+       [
+        "look",
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "alice",
+        "StoreAway",
+        "danger"
+       ]
+      ],
+      "links": {
+       "look": "solid",
+       "askp": "dashed",
+       "askl": "dashed",
+       "num": "dashed",
+       "line": "dashed",
+       "push": "dashed"
+      }
+     },
+     {
+      "say": "Later Alloy stops, and no line comes to Loki.",
+      "mark": [
+       "alloy"
+      ],
+      "notes": [
+       [
+        "alloy",
+        "stopped",
+        "danger"
+       ],
+       [
+        "loki",
+        "no new lines",
+        "danger"
+       ],
+       [
+        "graf",
+        "count: no answer",
+        "sand"
+       ]
+      ],
+      "links": {
+       "look": "dashed",
+       "askp": "dashed",
+       "askl": "dashed",
+       "num": "dashed",
+       "line": "dashed",
+       "push": "dashed"
+      }
+     },
+     {
+      "say": "The second rule counts all lines, and it rings for the silence.",
+      "mark": [
+       "alice"
+      ],
+      "move": [
+       [
+        "askl",
+        "req"
+       ],
+       [
+        "look",
+        "back",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "alice",
+        "NoLines",
+        "danger"
+       ]
+      ],
+      "links": {
+       "look": "solid",
+       "askp": "dashed",
+       "askl": "solid",
+       "num": "dashed",
+       "line": "dashed",
+       "push": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "An empty answer is not always good news."
+    ],
+    "part": 5
+   },
+   {
+    "title": "Known app, known time: Loki. One rare word: another tool",
+    "show": [
+     "alice",
+     "graf",
+     "prom",
+     "app",
+     "alloy",
+     "loki"
+    ],
+    "set": {},
+    "links": {},
+    "beats": [
+     {
+      "say": "Alice asks for one hour of homework, and this is 3,600 lines.",
+      "voice": "Alice asks for one hour of homework, and this is three thousand six hundred lines.",
+      "mark": [
+       "loki"
+      ],
+      "move": [
+       [
+        "askl",
+        "req"
+       ],
+       [
+        "askl",
+        "back",
+        800,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "loki",
+        "3,600 lines",
+        "mint"
+       ]
+      ],
+      "links": {
+       "look": "dashed",
+       "askp": "dashed",
+       "askl": "solid",
+       "num": "dashed",
+       "line": "dashed",
+       "push": "dashed"
+      }
+     },
+     {
+      "say": "Then she looks for a parcel number, with no service and no hour.",
+      "mark": [
+       "alice"
+      ],
+      "move": [
+       [
+        "look",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "alice",
+        "8841 ?",
+        "sand"
+       ]
+      ],
+      "links": {
+       "look": "solid",
+       "askp": "dashed",
+       "askl": "dashed",
+       "num": "dashed",
+       "line": "dashed",
+       "push": "dashed"
+      }
+     },
+     {
+      "say": "Loki must read the full day: 864,000 lines.",
+      "voice": "Loki must read the full day: eight hundred and sixty-four thousand lines.",
+      "mark": [
+       "loki"
+      ],
+      "move": [
+       [
+        "askl",
+        "req"
+       ],
+       [
+        "askl",
+        "back",
+        800,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "loki",
+        "864,000 lines",
+        "danger"
+       ]
+      ],
+      "links": {
+       "look": "dashed",
+       "askp": "dashed",
+       "askl": "solid",
+       "num": "dashed",
+       "line": "dashed",
+       "push": "dashed"
+      }
+     },
+     {
+      "say": "If people ask this all day, take a tool with a list of words.",
+      "mark": [
+       "graf"
+      ],
+      "notes": [
+       [
+        "graf",
+        "choose by the question",
+        "violet"
+       ]
+      ],
+      "links": {
+       "look": "dashed",
+       "askp": "dashed",
+       "askl": "dashed",
+       "num": "dashed",
+       "line": "dashed",
+       "push": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Compare two names today: graph and log."
+    ],
+    "part": 6
+   }
+  ]
+ }
+}

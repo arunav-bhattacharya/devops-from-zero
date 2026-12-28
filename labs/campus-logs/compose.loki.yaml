@@ -1,0 +1,41 @@
+# Adds the logs to the campus. Use it together with compose.yaml:
+#   docker compose -f compose.yaml -f compose.loki.yaml up -d --wait
+services:
+  loki:                            # keeps the log lines
+    image: grafana/loki:3.7.9
+    command: ["-config.file=/etc/loki/loki.yaml"]
+    ports:
+      - "127.0.0.1:${LOKI_PORT:-3100}:3100"
+    volumes:
+      - ./loki/loki.yaml:/etc/loki/loki.yaml:ro
+      - lines:/loki
+
+  alloy:                           # brings the lines of all containers to Loki
+    image: grafana/alloy:v1.21.3
+    command: ["run", "--storage.path=/var/lib/alloy/data", "/etc/alloy/config.alloy"]
+    environment:
+      PROJECT: ${COMPOSE_PROJECT_NAME}       # read only the containers of this project
+    volumes:
+      - ./loki/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro   # the door of Docker, see README.md
+      - places:/var/lib/alloy/data                     # how far it read each log
+    depends_on:
+      - loki
+
+  messages:                        # plays the phone of the person on call: it prints each message
+    image: python:3.13-slim
+    init: true
+    command: python3 -u /messages.py
+    volumes:
+      - ./messages.py:/messages.py:ro
+
+  grafana:                         # the same Grafana, with four more files
+    volumes:
+      - ./grafana/loki.yaml:/etc/grafana/provisioning/datasources/loki.yaml:ro
+      - ./grafana/alarm.yaml:/etc/grafana/provisioning/alerting/alarm.yaml:ro
+      - ./grafana/pages.yaml:/etc/grafana/provisioning/dashboards/pages.yaml:ro
+      - ./grafana/homework.json:/pages/homework.json:ro
+
+volumes:
+  lines:
+  places:

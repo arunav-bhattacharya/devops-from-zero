@@ -1,0 +1,292 @@
+## start the campus
+$ docker compose up -d --wait
+ Container campus-logs-courses-1 Started 
+ Container campus-logs-library-1 Started 
+ Container campus-logs-prometheus-1 Started 
+ Container campus-logs-store-1 Started 
+ Container campus-logs-grafana-1 Started 
+ Container campus-logs-store-1 Healthy 
+ Container campus-logs-homework-1 Started 
+ Container campus-logs-homework-1 Healthy 
+ Container campus-logs-students-1 Started 
+ Container campus-logs-students-1 Healthy 
+ Container campus-logs-library-1 Healthy 
+ Container campus-logs-homework-1 Healthy 
+ Container campus-logs-courses-1 Healthy 
+ Container campus-logs-store-1 Healthy 
+ Container campus-logs-prometheus-1 Healthy 
+ Container campus-logs-grafana-1 Healthy 
+clock 19:52:16
+$ docker compose ps --format '{{.ID}} {{.Service}}'
+53f1041f1f5f courses
+1c76f9a9d9c7 grafana
+1c73f0e27b5b homework
+3dee0d06973b library
+d98728ac3eaf prometheus
+6f96bc1d2632 store
+2a38dfbea1e9 students
+$ docker compose logs -t --no-log-prefix --tail 2 homework
+2026-12-28T18:52:15.525491212Z {"time": "2026-12-28T18:52:15Z", "path": "/hand-in", "status": 201, "ms": 1, "student": 2003}
+2026-12-28T18:52:16.523552671Z {"time": "2026-12-28T18:52:16Z", "path": "/hand-in", "status": 201, "ms": 0, "student": 2004}
+## the file of Docker for the container homework, on the server
+file: 1c73f0e27b5b5b63fb38c601842b0da82c533022ae455e66b71ef6bce9f70077
+1c73f0e27b5b5b63fb38c601842b0da82c533022ae455e66b71ef6bce9f70077-json.log
+{"log":"{\"time\": \"2026-12-28T18:52:16Z\", \"path\": \"/hand-in\", \"status\": 201, \"ms\": 0, \"student\": 2004}\n","stream":"stdout","time":"2026-12-28T18:52:16.523552671Z"}
+## two files
+$ docker compose -f compose.yaml -f compose.loki.yaml up -d --wait
+ Container campus-logs-messages-1 Started 
+ Container campus-logs-loki-1 Started 
+ Container campus-logs-grafana-1 Started 
+ Container campus-logs-alloy-1 Started 
+ Container campus-logs-store-1 Healthy 
+ Container campus-logs-homework-1 Healthy 
+ Container campus-logs-prometheus-1 Healthy 
+ Container campus-logs-alloy-1 Healthy 
+ Container campus-logs-courses-1 Healthy 
+ Container campus-logs-students-1 Healthy 
+ Container campus-logs-loki-1 Healthy 
+ Container campus-logs-store-1 Healthy 
+ Container campus-logs-library-1 Healthy 
+ Container campus-logs-homework-1 Healthy 
+ Container campus-logs-messages-1 Healthy 
+ Container campus-logs-grafana-1 Healthy 
+clock 19:52:33
+Loki is ready after 15 more tries of one second
+$ curl localhost:3100/ready
+ready
+## the fault
+$ curl -X POST 'localhost:8000/hand-in?student=1503'
+handed in
+$ python3 look.py '{service="homework"}'
+19:53:49 {"time": "2026-12-28T18:53:49Z", "path": "/hand-in", "status": 201, "ms": 1, "student": 2097}
+19:53:50 {"time": "2026-12-28T18:53:50Z", "path": "/hand-in", "status": 201, "ms": 3, "student": 2098}
+19:53:51 {"time": "2026-12-28T18:53:51Z", "path": "/hand-in", "status": 201, "ms": 6, "student": 2099}
+19:53:52 {"time": "2026-12-28T18:53:52Z", "path": "/", "status": 200, "ms": 0}
+19:53:53 {"time": "2026-12-28T18:53:53Z", "path": "/hand-in", "status": 201, "ms": 2, "student": 2101}
+Loki read 106 lines in 0.07 seconds
+$ docker compose stop store
+ Container campus-logs-store-1 Stopped 
+clock 19:53:55 store stopped
+$ curl -X POST 'localhost:8000/hand-in?student=1042'
+error, try again
+$ python3 look.py '{service="homework"} |= "503"'
+19:53:53 {"time": "2026-12-28T18:53:53Z", "path": "/hand-in", "status": 201, "ms": 1, "student": 1503}
+19:53:55 {"time": "2026-12-28T18:53:55Z", "path": "/hand-in", "status": 503, "ms": 40, "student": 2103, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}
+19:53:56 {"time": "2026-12-28T18:53:56Z", "path": "/hand-in", "status": 503, "ms": 22, "student": 2104, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}
+19:53:56 {"time": "2026-12-28T18:53:56Z", "path": "/hand-in", "status": 503, "ms": 34, "student": 1042, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}
+19:53:57 {"time": "2026-12-28T18:53:57Z", "path": "/hand-in", "status": 503, "ms": 15, "student": 2105, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}
+Loki read 112 lines in 0.01 seconds
+$ python3 look.py '{service="homework"} | json | status >= 500'
+19:53:55 {"time": "2026-12-28T18:53:55Z", "path": "/hand-in", "status": 503, "ms": 40, "student": 2103, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}
+19:53:56 {"time": "2026-12-28T18:53:56Z", "path": "/hand-in", "status": 503, "ms": 22, "student": 2104, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}
+19:53:56 {"time": "2026-12-28T18:53:56Z", "path": "/hand-in", "status": 503, "ms": 34, "student": 1042, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}
+19:53:57 {"time": "2026-12-28T18:53:57Z", "path": "/hand-in", "status": 503, "ms": 15, "student": 2105, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}
+Loki read 112 lines in 0.01 seconds
+$ python3 look.py '{service="homework"} | json | student = 1042'
+19:53:56 {"time": "2026-12-28T18:53:56Z", "path": "/hand-in", "status": 503, "ms": 34, "student": 1042, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}
+Loki read 112 lines in 0.01 seconds
+clock 19:53:59
+the phone waits for messages
+["StoreAway inactive ok","NoLines inactive ok"]
+clock 19:54:04
+the phone waits for messages
+["StoreAway inactive ok","NoLines inactive ok"]
+clock 19:54:09
+the phone waits for messages
+["StoreAway pending ok","NoLines inactive ok"]
+clock 19:54:14
+the phone waits for messages
+["StoreAway pending ok","NoLines inactive ok"]
+clock 19:54:19
+the phone waits for messages
+["StoreAway pending ok","NoLines inactive ok"]
+clock 19:54:25
+the phone waits for messages
+["StoreAway pending ok","NoLines inactive ok"]
+clock 19:54:30
+the phone waits for messages
+["StoreAway pending ok","NoLines inactive ok"]
+clock 19:54:35
+the phone waits for messages
+["StoreAway pending ok","NoLines inactive ok"]
+clock 19:54:40
+the phone waits for messages
+["StoreAway pending ok","NoLines inactive ok"]
+clock 19:54:45
+the phone waits for messages
+["StoreAway pending ok","NoLines inactive ok"]
+clock 19:54:50
+the phone waits for messages
+["StoreAway pending ok","NoLines inactive ok"]
+clock 19:54:56
+the phone waits for messages
+["StoreAway pending ok","NoLines inactive ok"]
+clock 19:55:01
+the phone waits for messages
+["StoreAway pending ok","NoLines inactive ok"]
+clock 19:55:06
+the phone waits for messages
+["StoreAway firing ok","NoLines inactive ok"]
+clock 19:55:11
+the phone waits for messages
+["StoreAway firing ok","NoLines inactive ok"]
+clock 19:55:16
+the phone waits for messages
+FIRING StoreAway: Students cannot hand in: no connection to the store
+["StoreAway firing ok","NoLines inactive ok"]
+$ python3 look.py 'sum(count_over_time({service="homework"} |= "ConnectionError" [1m]))'
+54
+Loki read 60 lines in 0.00 seconds
+$ docker logs campus-logs-messages-1
+the phone waits for messages
+FIRING StoreAway: Students cannot hand in: no connection to the store
+page-bad.png: ecting to store:6379. Name or service not known."}  | 2026-12-28 19:57:09.530 {"time": "2026-12-28T18:57:09Z", "path": "/hand-in", "status": 503, "ms": 4, "student": 2297, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}  | 2026-12-28 19:57:10.540 {"time": "2026-12-28T18:57:10Z", "path": "/hand-in", "status": 503, "ms": 11, "student": 2298, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}  | 2026-12-28 19:57:11.530 {"time": "2026-12-28T18:57:11Z", "path": "/hand-in", "status": 503, "ms": 4, "student": 2299, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}  | 2026-12-28 19:57:13.529 {"time": "2026-12-28T18:57:13Z", "path": "/hand-in", "status": 503, "ms": 4, "student": 2301, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."} 
+page-phone.png: necting to store:6379. Name or service not known."}  | 2026-12-28 19:57:16.528 {"time": "2026-12-28T18:57:16Z", "path": "/hand-in", "status": 503, "ms": 3, "student": 2304, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}  | 2026-12-28 19:57:17.529 {"time": "2026-12-28T18:57:17Z", "path": "/hand-in", "status": 503, "ms": 4, "student": 2305, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}  | 2026-12-28 19:57:18.530 {"time": "2026-12-28T18:57:18Z", "path": "/hand-in", "status": 503, "ms": 4, "student": 2306, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}  | 2026-12-28 19:57:19.531 {"time": "2026-12-28T18:57:19Z", "path": "/hand-in", "status": 503, "ms": 5, "student": 2307, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."} 
+alarm.png:  interval | Every 10s | Students cannot hand in: no connection to the store | More | Query and conditions | Instances1 | History | Versions | lines | Loki | 1m to now | View in Explore | sum(count_over_time({service="homework"} |= "ConnectionError" [1m])) | Graph | Lines | Bars | Points | Stacked lines | Stacked bars | {} | limit | Threshold | Alert condition | Input | lines | Is above | 5 | Series 1 | 1 | Firing | Rule type | Grafana-managed alert rule | Rule identifier | store-away | Last updated by | Provisioning | Last updated at | 2026-12-28 19:52:31 (7 minutes ago) | Evaluation | Last evaluated | 6 seconds ago | Last evaluation duration | 0s | Pending period | 1m | Keep firing for | 0s | Alert state | Alert state if no data or all values are null | OK | Alert state if execution error or timeout | Error | Annotations | summary | Students cannot hand in: no connection to the store | 
+before [
+  'Time range selected: Last 15 minutes',
+  'Time range selected: Last 15 minutes'
+]
+two sides from an address: Synced times ; Synced times ; Sorted by newest logs first - Click to show oldest first
+graph {"x":541,"y":413.6875,"width":526,"height":289}
+times after the mark [
+  'Time range selected: 2026-12-28 19:53:11 to 2026-12-28 19:55:26',
+  'Time range selected: 2026-12-28 19:53:11 to 2026-12-28 19:55:26'
+]
+$ docker compose start --wait store
+ Container campus-logs-store-1 Started 
+ Container campus-logs-store-1 Healthy 
+clock 19:59:32 store started
+$ curl -X POST 'localhost:8000/hand-in?student=1042'
+handed in
+clock 20:01:19
+$ docker logs campus-logs-messages-1
+the phone waits for messages
+FIRING StoreAway: Students cannot hand in: no connection to the store
+RESOLVED StoreAway: Students cannot hand in: no connection to the store
+page-good.png: 2 connecting to store:6379. Name or service not known."}  | 2026-12-28 19:59:27.531 {"time": "2026-12-28T18:59:27Z", "path": "/hand-in", "status": 503, "ms": 4, "student": 2435, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}  | 2026-12-28 19:59:28.533 {"time": "2026-12-28T18:59:28Z", "path": "/hand-in", "status": 503, "ms": 5, "student": 2436, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}  | 2026-12-28 19:59:29.544 {"time": "2026-12-28T18:59:29Z", "path": "/hand-in", "status": 503, "ms": 14, "student": 2437, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}  | 2026-12-28 19:59:30.542 {"time": "2026-12-28T18:59:30Z", "path": "/hand-in", "status": 503, "ms": 4, "student": 2438, "error": "ConnectionError: Error 111 connecting to store:6379. Connection refused."} 
+## which services write lines
+$ python3 look.py 'sum by (service) (count_over_time({service=~"courses|library|homework"}[1m]))'
+{service="courses"}  360
+{service="library"}  180
+{service="homework"}  59
+Loki read 599 lines in 0.01 seconds
+## a new container of homework: another number, the same label
+$ docker compose up -d --force-recreate homework
+time="2026-12-28T20:01:25+01:00" level=warning msg="Found orphan containers ([campus-logs-alloy-1 campus-logs-messages-1 campus-logs-loki-1]) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container campus-logs-store-1 Healthy 
+ Container campus-logs-homework-1 Started 
+$ docker compose ps --format '{{.ID}} {{.Service}}'
+2b00c6372a9a alloy
+53f1041f1f5f courses
+32793eee08fd grafana
+138332b000e8 homework
+3dee0d06973b library
+97c4a3aafae3 loki
+90916413718b messages
+d98728ac3eaf prometheus
+6f96bc1d2632 store
+2a38dfbea1e9 students
+$ python3 look.py 'count by (service) (count_over_time({service="homework"}[2m]))'
+{service="homework"}  1
+Loki read 124 lines in 0.01 seconds
+$ python3 look.py 'sum(count_over_time({service="homework"}[20s]))'
+20
+Loki read 20 lines in 0.02 seconds
+$ python3 look.py '{service="homework"} | json | status >= 500'
+19:59:26 {"time": "2026-12-28T18:59:26Z", "path": "/hand-in", "status": 503, "ms": 4, "student": 2434, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}
+19:59:27 {"time": "2026-12-28T18:59:27Z", "path": "/hand-in", "status": 503, "ms": 4, "student": 2435, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}
+19:59:28 {"time": "2026-12-28T18:59:28Z", "path": "/hand-in", "status": 503, "ms": 5, "student": 2436, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}
+19:59:29 {"time": "2026-12-28T18:59:29Z", "path": "/hand-in", "status": 503, "ms": 14, "student": 2437, "error": "ConnectionError: Error -2 connecting to store:6379. Name or service not known."}
+19:59:30 {"time": "2026-12-28T18:59:30Z", "path": "/hand-in", "status": 503, "ms": 4, "student": 2438, "error": "ConnectionError: Error 111 connecting to store:6379. Connection refused."}
+Loki read 593 lines in 0.01 seconds
+## Alloy stops
+$ docker stop campus-logs-alloy-1
+campus-logs-alloy-1
+clock 20:01:53 alloy stopped
+$ python3 look.py 'sum(count_over_time({service="homework"} |= "ConnectionError" [1m]))'
+no answer
+Loki read 0 lines in 0.01 seconds
+$ docker logs campus-logs-messages-1
+the phone waits for messages
+FIRING StoreAway: Students cannot hand in: no connection to the store
+RESOLVED StoreAway: Students cannot hand in: no connection to the store
+FIRING NoLines: No log lines from homework. Does Alloy run?
+$ docker start campus-logs-alloy-1
+campus-logs-alloy-1
+clock 20:05:12 alloy started
+homework lines in the 199 seconds without Alloy and after:
+204
+Loki read 204 lines in 0.02 seconds
+expected about 204
+the phone waits for messages
+FIRING StoreAway: Students cannot hand in: no connection to the store
+RESOLVED StoreAway: Students cannot hand in: no connection to the store
+FIRING NoLines: No log lines from homework. Does Alloy run?
+RESOLVED NoLines: No log lines from homework. Does Alloy run?
+## Loki stops
+campus-logs-loki-1
+RESOLVED NoLines: No log lines from homework. Does Alloy run?
+FIRING DatasourceError: Students cannot hand in: no connection to the store
+campus-logs-loki-1
+curl: (52) Empty reply from server
+## one full day
+packs on the disk: 10, 1 MB
+$ python3 make_day.py
+864,000 lines, 67 MB
+packs on the disk: 62, 9 MB
+$ python3 look.py --since 50h --until 23h '{day="example"} |= "8841"'
+05:20:34 {"time": "2026-12-27T04:20:34Z", "path": "/page/24", "status": 200, "ms": 79, "parcel": "8841"}
+Loki read 864,000 lines in 0.17 seconds
+$ python3 look.py --since 50h --until 23h '{day="example"} |= "8841"'
+05:20:34 {"time": "2026-12-27T04:20:34Z", "path": "/page/24", "status": 200, "ms": 79, "parcel": "8841"}
+Loki read 864,000 lines in 0.15 seconds
+$ python3 look.py --since 50h --until 23h '{day="example"} |= "8841"'
+05:20:34 {"time": "2026-12-27T04:20:34Z", "path": "/page/24", "status": 200, "ms": 79, "parcel": "8841"}
+Loki read 864,000 lines in 0.15 seconds
+$ python3 look.py --since 30h --until 29h '{day="example", service="homework"} |= "8841"'
+no lines
+Loki read 6,810 lines in 0.00 seconds
+$ python3 look.py --until 23h 'sum(count_over_time({day="example"}[27h]))'
+864000
+Loki read 959,704 lines in 0.12 seconds
+## a bad label
+packs on the disk: 67, 9 MB
+$ python3 wrong_label.py 1000
+number in the line  1,000 lines, streams: 1
+number as a label   1,000 lines, streams: 1,000
+$ python3 look.py 'count(count_over_time({test="line"}[5m]))'
+1
+Loki read 1,000 lines in 0.01 seconds
+$ python3 look.py 'count(count_over_time({test="label"}[5m]))'
+1000
+Loki read 1,000 lines in 0.01 seconds
+$ python3 look.py '{test="line"} | json | student = 700'
+20:08:44 {"path": "/hand-in", "status": 201, "student": 700}
+Loki read 1,000 lines in 0.00 seconds
+packs on the disk: 1072, 17 MB
+$ python3 wrong_label.py 6000
+number in the line  6,000 lines, streams: 1
+number as a label   error 429: maximum active stream limit exceeded when trying to create stream {student="6000", test="label"}, reduce the number of active streams (reduce labels or reduce label value
+## the size
+campus-logs-homework-1 55.27MiB / 7.75GiB
+campus-logs-alloy-1 71.63MiB / 7.75GiB
+campus-logs-grafana-1 672.1MiB / 7.75GiB
+campus-logs-messages-1 13.71MiB / 7.75GiB
+campus-logs-loki-1 227.6MiB / 7.75GiB
+campus-logs-students-1 18.9MiB / 7.75GiB
+campus-logs-courses-1 54.56MiB / 7.75GiB
+campus-logs-prometheus-1 37.85MiB / 7.75GiB
+campus-logs-store-1 12.75MiB / 7.75GiB
+campus-logs-library-1 55.78MiB / 7.75GiB
+python:3.13-slim 144MB
+redis:8.10.3 167MB
+grafana/k6:2.4.0 70.7MB
+prom/prometheus:v3.16.0 256MB
+grafana/alloy:v1.21.3 704MB
+grafana/grafana:13.3.0 1.36GB
+grafana/loki:3.7.9 145MB
+grafana/otel-lgtm:0.24.0 2.02GB
+grafana-1  | logger=ngalert.scheduler rule_uid=no-lines org_id=1 version=2 fingerprint=8d81372e0d989b89 now=2026-12-28T19:07:30Z rule_uid=no-lines org_id=1 t=2026-12-28T19:07:31.118738469Z level=error
+grafana-1  | logger=plugin.loki t=2026-12-28T19:07:31.118861303Z level=error msg="Partial data response error" dsUid=loki endpoint=queryData error="Get \"http://loki:3100/loki/api/v1/query?direction=b
+grafana-1  | logger=plugin.loki t=2026-12-28T19:07:31.118947969Z level=error msg="Plugin Request Completed" dsUid=loki endpoint=queryData pluginId=loki pluginVersion=13.2.6 statusSource=downstream dsN

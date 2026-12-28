@@ -1,0 +1,32 @@
+docker compose -f compose.yaml \
+  -f compose.loki.yaml up -d --wait
+
+curl localhost:3100/ready
+
+curl -X POST 'localhost:8000/hand-in?student=1503'
+
+docker compose stop store
+
+curl -X POST 'localhost:8000/hand-in?student=1042'
+
+python3 look.py '{service="homework"}'
+
+python3 look.py '{service="homework"} |= "503"'
+
+python3 look.py '{service="homework"}
+  | json | status >= 500'
+
+python3 look.py '{service="homework"}
+  | json | student = 1042'
+
+docker compose start --wait store
+
+python3 look.py 'sum(count_over_time(
+  {service="homework"} |= "ConnectionError" [1m]))'
+
+docker stop campus-logs-alloy-1
+
+python3 look.py --since 50h --until 23h \
+  '{day="example"} |= "8841"'
+
+docker compose logs --since 10m homework
