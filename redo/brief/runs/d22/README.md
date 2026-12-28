@@ -4,7 +4,9 @@
 
 | File | What |
 |---|---|
-| `film.cmds`, `film1.log` to `film3.log` | Each command of the film, three runs. The film and the page show `film1.log` |
+| `film.cmds`, `film4.log` | Each command of the film on the second Mac, with a new installation of Docker (containerd image store). The film and the page show the sizes and the price of this run |
+| `film1.log` to `film3.log` | Three earlier runs with the older store `overlay2`. The two times of `pip install` (2 s and 18 s) are from `film1.log`. The price was still 79 euros there |
+| `check.sh`, `platform.log` | The script of these runs, and an image for amd64 on a Mac with arm64: the warning and the error |
 | `more.cmds`, `more.log` | The exceptions of the page: no secret given, `.dockerignore`, a new secret, a secret in the first stage, `ENV`, a folder for data, the check of Docker, the task |
 | `secret.cmds`, `secret.log` | What trivy says about the token, with its standard rules and with a rule of our own |
 | `boxes.log` | Each box of the page, from the record itself |

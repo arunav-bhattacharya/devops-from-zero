@@ -17,6 +17,6 @@ KIT.cues = {"2": [[2, "rules", "look", "It has the rules for the prices", 0], [4
  "17": [[3, "repair", "look", "CVE-2025-27516", 0], [4, "zero", "good", "Vulnerabilities:", 0], [6, "repair", "look", "More, in the base", 0]],
  "18": [[1, "error", "bad", "exec format error", 0], [4, "only", "bad", "So this image fits only the Mac", 0], [5, "platform", "look", "the platform", 0]],
  "19": [[2, "platform", "look", "--platform names the two", 0], [5, "longer", "look", "18 s", 0]],
- "20": [[3, "no", "good", "9 layers, and no pip.conf", 0], [4, "seventy", "good", "79 euros", 0]],
+ "20": [[3, "no", "good", "9 layers, and no pip.conf", 0], [4, "eighty", "good", "89 euros", 0]],
  "21": [[2, "mount", "good", "A secret mount", 0], [3, "two", "good", "Two stages", 0], [4, "normal", "good", "A normal user, and a scan", 0]],
  "23": [[3, "only", "good", "No token in any layer", 0], [4, "bring", "good", "what the app needs.", 0]]};

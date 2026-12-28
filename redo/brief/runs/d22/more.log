@@ -1,18 +1,18 @@
 
 ## the private store, and the images
 $ docker run -d --name packages -p 8022:8022 -e TOKEN=nbx-practice-4711 -v "$PWD/packages":/srv python:3.13-slim python /srv/store.py
-f1f4719bf2a50caba7197749be1cea09d92bd4d946ec2d07852e72bd94a1f75b
+ae1f3c6ca650531b4a63b047f2fda792780ead8c99865cd4ebef8478cfb38bac
 $ cp pip.conf.example pip.conf
 
 $ docker build -q -f Dockerfile.first -t nailbox:1.1 .
-sha256:0ba8a603ab57379438720067a13eee0d9455b5d5be1b4b596aabd32b41a36746
+sha256:f622db5259000981899c64dbbf268d0ff9f3590c039a0f4c751a13b8dd6e60c9
 $ docker build -q --secret id=pipconf,src=pip.conf -t nailbox:1.2 .
-sha256:388f296753202ecacd28333aef0d3c7ce0623d0041637568c1fd5e15cc62f00b
+sha256:c6800c4566ed3a706670552355a04726af976dc93f3acdc95ce405f88b16b327
 
 ## no secret given, then with required=true
 $ docker build --no-cache -f Dockerfile.secret -t nailbox:none . 2>&1 | grep ERROR | head -3
-#8 2.596 ERROR: Could not find a version that satisfies the requirement nailbox-prices==1.4.0 (from versions: none)
-#8 2.596 ERROR: No matching distribution found for nailbox-prices==1.4.0
+#8 1.530 ERROR: Could not find a version that satisfies the requirement nailbox-prices==1.4.0 (from versions: none)
+#8 1.531 ERROR: No matching distribution found for nailbox-prices==1.4.0
 #8 ERROR: process "/bin/sh -c pip install -r requirements.txt" did not complete successfully: exit code: 1
 $ sed 's/type=secret,/type=secret,required=true,/' Dockerfile.secret > Dockerfile.req
 
@@ -24,9 +24,9 @@ ERROR: failed to build: failed to solve: secret pipconf: not found
 $ printf 'pip.conf\nlayers\npackages\n' > .dockerignore
 
 $ docker build --no-cache --progress=plain -f Dockerfile.secret --secret id=pipconf,src=pip.conf -t nailbox:ignore . 2>&1 | grep Successfully
-#8 2.297 Successfully installed MarkupSafe-3.0.4 jinja2-3.1.4 nailbox-prices-1.4.0
+#8 1.901 Successfully installed MarkupSafe-3.0.4 jinja2-3.1.4 nailbox-prices-1.4.0
 $ docker build --no-cache -f Dockerfile.first -t nailbox:none . 2>&1 | grep ERROR | tail -1
-ERROR: failed to build: failed to solve: failed to compute cache key: failed to calculate checksum of ref 051a21f1-9c14-433a-a699-4a669e7cbda6::kvp5tdulhd8a7rgbva58550ic: "/pip.conf": not found
+ERROR: failed to build: failed to solve: failed to compute cache key: failed to calculate checksum of ref za7mhfmvo82zhkd8m24t6n46p::om6yghmjketzp4er1xm10ur35: "/pip.conf": not found
 $ printf 'layers\npackages\n' > .dockerignore
 
 
@@ -41,11 +41,11 @@ $ docker build --progress=plain -f Dockerfile.secret --secret id=pipconf,src=oth
 $ printf 'FROM python:3.13-slim AS build\nCOPY pip.conf /etc/pip.conf\nCOPY requirements.txt .\nRUN pip install --target=/libs -r requirements.txt\n\nFROM python:3.13-slim\nCOPY --from=build /libs /libs\n' > Dockerfile.stagecopy
 
 $ docker build -q -f Dockerfile.stagecopy -t nailbox:final .
-sha256:ae56782ab3e83200b6be654e4daed484d734cebc388b56bd72379c12bf184964
+sha256:d6da7a3ae35fea61d10c60276ef85a19092e9f5726a988a9ef98d2def4efb381
 $ ./open-layers.sh nailbox:final pip.conf
 5 layers, and no pip.conf
 $ docker build -q -f Dockerfile.stagecopy --target build -t nailbox:stage .
-sha256:a0a9fafe7335b2c7922e95eeb4d281b3b2b297586f0c06115073cafb3505713a
+sha256:14bc01e49746e4eeb9ee58e4b088c9904f8204c95faf6ff358b92c40f65bd091
 $ ./open-layers.sh nailbox:stage pip.conf
 layer 5: etc/pip.conf
 
@@ -53,7 +53,7 @@ layer 5: etc/pip.conf
 $ printf 'FROM python:3.13-slim\nENV TOKEN=nbx-practice-4711\n' > Dockerfile.env
 
 $ docker build -q -f Dockerfile.env -t nailbox:env .
-sha256:52fc79c2fd7097828a9eece3fcbede0a90028350a0b4e774c89998cf530ee87a
+sha256:94fd6732ae331ea9dd165170f2cda299b3fd6d316d017416aba9de921394d79d
 $ docker run --rm nailbox:env sh -c 'echo $TOKEN'
 nbx-practice-4711
 
@@ -101,12 +101,12 @@ written
 $ printf 'FROM nailbox:1.2\nUSER 0\nRUN mkdir /data && chown app /data\nUSER 10001\n' > Dockerfile.data
 
 $ docker build -q -f Dockerfile.data -t nailbox:data .
-sha256:7213d8a75cc4fd3a476666e9fe7603c1ef1babb54e982959f2ac2f09c4d05988
+sha256:11216e13cf08faae8dc9f4ee4d72a1181dbeb96daca419127b8d1aa41d5540d8
 $ docker volume create orders-try
 orders-try
 $ docker run --rm -v orders-try:/data nailbox:data sh -c "echo 1042 > /data/orders.txt && ls -l /data"
 total 4
--rw-r--r-- 1 app app 5 Dec 28 07:00 orders.txt
+-rw-r--r-- 1 app app 5 Dec 28 14:11 orders.txt
 $ docker run --rm -v orders-try:/data nailbox:data cat /data/orders.txt
 1042
 $ docker volume rm orders-try
@@ -114,7 +114,7 @@ orders-try
 
 ## the check of Docker
 $ docker build --check -f Dockerfile.arg .
-#0 building with "desktop-linux" instance using docker driver
+#0 building with "default" instance using docker driver
 
 #1 [internal] load build definition from Dockerfile.arg
 #1 transferring dockerfile: 302B done
@@ -140,7 +140,7 @@ Dockerfile.arg:3
 --------------------
 [exit 1]
 $ docker build --check -f Dockerfile.first .
-#0 building with "desktop-linux" instance using docker driver
+#0 building with "default" instance using docker driver
 
 #1 [internal] load build definition from Dockerfile.first
 #1 transferring dockerfile: 228B done
@@ -154,7 +154,7 @@ $ docker build --check -f Dockerfile.first .
 #3 DONE 0.0s
 Check complete, no warnings found.
 $ docker build --check -f Dockerfile.env .
-#0 building with "desktop-linux" instance using docker driver
+#0 building with "default" instance using docker driver
 
 #1 [internal] load build definition from Dockerfile.env
 #1 transferring dockerfile: 91B done
@@ -180,7 +180,7 @@ Dockerfile.env:2
 
 ## the task before the repair
 $ docker build -q -f Dockerfile.task -t nailbox:task .
-sha256:efcb69c945fb970040dd788de94dcc27c0ef810850ebd95b6d10038820d53a54
+sha256:ab5581d12cd110b37b8c9409c66721d7d3b29bce464da9f662a0c3bbe90ca0cc
 $ ./open-layers.sh nailbox:task pip.conf
 layer 6: app/pip.conf
 layer 7: app/.wh.pip.conf
@@ -193,12 +193,14 @@ $ printf 'pip.conf\nlayers\npackages\n' > .dockerignore
 $ cp Dockerfile Dockerfile.fixed
 
 $ docker build -q -f Dockerfile.fixed --secret id=pipconf,src=pip.conf -t nailbox:task .
-sha256:388f296753202ecacd28333aef0d3c7ce0623d0041637568c1fd5e15cc62f00b
+sha256:a7578b7780934a5bbee5eddd5113a1cd955caaf43c479877ae7bda545018a52f
 $ ./open-layers.sh nailbox:task pip.conf
 9 layers, and no pip.conf
 $ docker run --rm nailbox:task id -u
 10001
 $ docker run -d --name nailbox -p 8000:8000 nailbox:task
-795e60d98411c2b2c6fc6e7b19cd1704e9a01d16149deff998f7f250193d098c
+ff6fd7458c93c0d5aedacbcebb0a81eb6818439a87cd87ef438b8ab4b316b9d4
 $ curl localhost:8000
-Drill: 79 euros
+Drill: 89 euros
+
+[left behind, remove it: container dfz-d22-nailbox dfz-d22-packages]

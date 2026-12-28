@@ -18,7 +18,7 @@ def wheel():
     """A wheel is a zip file with the code and some lines about it."""
     info = "nailbox_prices-1.4.0.dist-info/"
     files = {
-        "nailbox_prices.py": '"""The price rule of Nailbox. Only the company can read it."""\n\n\ndef price(list_price):\n    return list_price - 20\n',
+        "nailbox_prices.py": '"""The price rule of Nailbox. Only the company can read it."""\n\n\ndef price(list_price):\n    return list_price - 10\n',
         info + "METADATA": "Metadata-Version: 2.1\nName: nailbox-prices\nVersion: 1.4.0\n",
         info + "WHEEL": "Wheel-Version: 1.0\nGenerator: store\nRoot-Is-Purelib: true\nTag: py3-none-any\n",
     }

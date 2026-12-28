@@ -35,7 +35,7 @@ def run(text, folder):
             continue
         r = subprocess.run(["bash", "-c", there(cmd)], cwd=folder, env={**os.environ, "CURL_HOME": H}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=300)
         if re.match(r"docker (run -d|start|restart)", cmd):
-            time.sleep(1)   # the time that a person needs for the next command
+            time.sleep(4)   # the time that a person needs for the next command, also on a busy computer
         print("$ " + cmd.rstrip("\n") + "\n" + back(r.stdout, folder).rstrip("\n") + (f"\n[exit {r.returncode}]" if r.returncode else ""), flush=True)
         cmd = ""
 

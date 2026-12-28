@@ -1,5 +1,5 @@
 /* Step 1, the opening in three parts: Helen at her kitchen table in the evening, the mail of a stranger on her laptop, and behind the scene the X-ray picture of a suitcase.
-   The suitcase is the image. From the outside it is only the app. In the X-ray picture the layers lie one on the other, and a key lies in one of them. At the title only the app and its libraries are in it, and the key lies outside. */
+   The suitcase is the image. From the outside it is only the app. In the X-ray picture the layers lie one on the other, and a key lies in one of them. At the title only Python, the libraries and the app are in it, and the key lies outside. */
 (function () {
   var k = KIT, S = k.S, t = k.studio, sc, OK = '#1F5B3E', GR = '#2F7D55';
   var panel = function (B, T) {
@@ -11,8 +11,8 @@
       s += T.g('w' + i, T.svg(T.box(ix, yy, iw, r[1], 6, r[2], 1.6)) + T.row(ix + 16, yy, r[1], r[0], 23, { b: 2 })); });
     // the key: in its layer, first blue, then red
     s += T.g('k0', T.svg(d.key(ix + 58, ky + 50, 2.1, c.deep)), ix + 100, ky + 52) + T.g('k1', T.svg(d.key(ix + 58, ky + 50, 2.1, c.red)), ix + 100, ky + 52) + T.g('kt', T.svg(d.line('M' + (x + w + 8) + ' ' + (ky + 52) + 'h12', c.red, 3)) + T.row(x + w + 26, ky + 26, 52, 'Token', 23, { b: 2, c: T.CLAY }));
-    // the cure: two green blocks, the key outside
-    s += T.g('g0', T.svg(T.box(ix, y0, iw, 168, 6, c.green, 1.8, GR)) + T.row(ix + 18, y0, 168, 'App', 30, { b: 2, c: OK })) + T.g('g1', T.svg(T.box(ix, y0 + 174, iw, 248, 6, c.green, 1.8, GR)) + T.row(ix + 18, y0 + 174, 248, 'Libraries', 30, { b: 2, c: OK })) + T.g('g2', T.svg(T.tick(x + w - 6, y + 52, 19)), x + w - 6, y + 52);
+    // the cure: three green blocks, the key outside
+    s += T.g('g0', T.svg(T.box(ix, y0, iw, 130, 6, c.green, 1.8, GR)) + T.row(ix + 18, y0, 130, 'App', 30, { b: 2, c: OK })) + T.g('g1', T.svg(T.box(ix, y0 + 136, iw, 140, 6, c.green, 1.8, GR) + T.box(ix, y0 + 282, iw, 140, 6, c.green, 1.8, GR)) + T.row(ix + 18, y0 + 136, 140, 'Libraries', 30, { b: 2, c: OK }) + T.row(ix + 18, y0 + 282, 140, 'Linux, Python', 26, { b: 2, c: OK })) + T.g('g2', T.svg(T.tick(x + w - 6, y + 52, 19)), x + w - 6, y + 52);
     s += T.g('g3', T.svg(d.key(x + w + 32, y + h - 74, 1.35, c.deep)) + T.t(x + w + 14, y + h - 46, 'Token,<br>outside', 21, { b: 2 }));
     // the suitcase from the outside
     s += T.g('cl', T.svg(k.caseD22(x, y, w, h, { closed: 1, c: '#DCE6F6' }) + T.box(x + 74, y + 190, w - 148, 118, 10, '#fff', 1.6) + k.known('nailbox', x + w / 2, y + 236, 52)) + T.row(x + 74, y + 266, 36, 'The app', 22, { b: 2, w: w - 148, al: 'center' }));

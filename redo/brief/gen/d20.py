@@ -52,9 +52,9 @@ These files are in the writable layer. The layers of the image are below it, and
 |---|---|---|
 | Layers of the image | The same 8 layers | The same 8 layers |
 | `docker diff` | `/app/orders.txt` | Nothing |
-| Size of the writable layer | 12 bytes | 0 bytes |
+| Writable layer, from `docker ps -s` | 12.3 kB | 4.1 kB |
 
-The 12 bytes are the line `1042 hammer` and its line end. The image has 151 MB, but the two containers share it on the disk.
+The line `1042 hammer` has only 12 bytes with its line end. A new installation of Docker counts the full blocks on the disk, so an empty layer already has 4.1 kB. An older one prints `12B` and `0B`. `docker images` says 211 MB for the image, but the two containers share it on the disk.
 
 Do you have a container with data in its writable layer now? Copy the data out while the container exists. `docker cp` also works with a stopped container:
 

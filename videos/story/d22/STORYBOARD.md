@@ -18,8 +18,9 @@
 2. A cook looks at the plate and sees all of it. A scan finds only faults that somebody reported, and secrets of a known form. Step 16 says it.
 3. The secret mount and the platform have no partner in the restaurant. Steps 10, 18 and 19 show them flat.
 4. The token nbx-practice-4711, the three months, the review and the address packages.nailbox.example are examples of the story. In the lab (labs/nailbox-release), the private store is a small container on the laptop, with the address host.docker.internal:8022. All other lines in the terminal come from runs (redo/brief/runs/d22).
-5. The error of step 18 comes from the opposite case: an image for amd64 on a Mac with arm64. The text is the same.
+5. The error of step 18 comes from the opposite case: an image for amd64 on a Mac with arm64. The text is the same. Above it, Docker prints a warning with the two platforms, and the film leaves it out.
 6. The numbers of the scan are from the day of the test. They change each day.
+7. The sizes of step 14 come from a new installation of Docker. An older one, which does not count the packed layers, says 154 MB and 149 MB.
 
 ## Steps
 
@@ -40,7 +41,7 @@
 | 13 | One folder goes over |  | 31 s |
 | 14 | What did the image lose? |  | 35 s |
 | 15 | What is a normal user? |  | 31 s |
-| 16 | What is a scan? |  | 32 s |
+| 16 | What is a scan? |  | 33 s |
 | 17 | She reads the result |  | 32 s |
 | 18 | What is a platform? |  | 28 s |
 | 19 | One name for two processors |  | 30 s |
@@ -49,11 +50,11 @@
 | 22 | Dos and don’ts |  | 36 s |
 | 23 | Now he finds only the app |  | 31 s |
 
-Total: about 11:48.
+Total: about 11:49.
 
 ### 1. A stranger has the token
 
-**Picture:** Helen at her kitchen table in the evening, with an open laptop, and beside her the large window of a mail app. At "writes" in sentence 1 the mail comes: From: a stranger, Subject: Is this yours?, and the text "I found this in your public image: nbx-practice-4711". The sign "Expected: The file is deleted" (green, tick) at "deletes" in sentence 4, the sign "Wrong: The token is inside" (red, cross) at "keeps" in sentence 5. At "stack" in sentence 5 the panel comes: the X-ray picture of a suitcase, seen from the side, with a large label "nailbox:1.1". From the outside only the app is seen. In the X-ray picture flat layers lie one on the other, and between two of them lies a key. At "hid" in sentence 6 the key turns red. At the title the same X-ray picture has only two things in it, the app and its libraries, in green. The key lies outside, beside the suitcase.
+**Picture:** Helen at her kitchen table in the evening, with an open laptop, and beside her the large window of a mail app. At "writes" in sentence 1 the mail comes: From: a stranger, Subject: Is this yours?, and the text "I found this in your public image: nbx-practice-4711". The sign "Expected: The file is deleted" (green, tick) at "deletes" in sentence 4, the sign "Wrong: The token is inside" (red, cross) at "keeps" in sentence 5. At "stack" in sentence 5 the panel comes: the X-ray picture of a suitcase, seen from the side, with a large label "nailbox:1.1". From the outside only the app is seen. In the X-ray picture flat layers lie one on the other, and between two of them lies a key. At "hid" in sentence 6 the key turns red. At the title the same X-ray picture has only three things in it: the app, its libraries, and Linux with Python, in green. The key lies outside, beside the suitcase.
 
 1. A stranger writes to Helen, and he sends her the secret token of her company.
 2. He found it in her image, and this image is public.
@@ -198,11 +199,11 @@ Total: about 11:48.
 
 ### 14. What did the image lose?
 
-**Picture:** Two containers beside each other, nailbox:1.1 and nailbox:1.2. Terminal: docker run --rm nailbox:1.1 pip --version prints pip 26.2.2, and docker run --rm nailbox:1.2 pip --version prints exec: "pip": executable file not found in $PATH, green tick. In sentence 3 docker images nailbox and two bars: 154 MB and 149 MB, nearly the same length. In sentence 5 a third pair of bars with no number, name: Java, with a compiler: one long, one short. In sentence 6 two lists of parts: with pip and its own libraries, and without them.
+**Picture:** Two containers beside each other, nailbox:1.1 and nailbox:1.2. Terminal: docker run --rm nailbox:1.1 pip --version prints pip 26.2.2, and docker run --rm nailbox:1.2 pip --version prints exec: "pip": executable file not found in $PATH, green tick. In sentence 3 docker images nailbox and two bars: 218 MB and 210 MB, nearly the same length. In sentence 5 a third pair of bars with no number, name: Java, with a compiler: one long, one short. In sentence 6 two lists of parts: with pip and its own libraries, and without them.
 
 1. She builds one dot two again, now with two stages, and compares it with the old image.
 2. The old image has pip. In the new one, the command pip does not exist.
-3. The old image has one hundred fifty-four megabytes, and the new one has one hundred forty-nine.
+3. The old image has two hundred eighteen megabytes, and the new one has two hundred ten.
 4. This is only a little less, because this small app needs few tools.
 5. A Java app needs a compiler and a build tool. There, two stages save much more.
 6. Helen gets something else: fewer parts in the image, so fewer parts that can have a fault.
@@ -227,7 +228,7 @@ Total: about 11:48.
 3. A scan compares each part of the image with the list of known faults.
 4. Helen uses trivy, a free tool. It reads the image, and starts no container.
 5. A scan cannot find a fault that nobody reported.
-6. It also said nothing about the token in the old image, because it knows only common kinds.
+6. It also says nothing about the token in the old image, because it knows only the common kinds.
 
 ### 17. She reads the result
 
@@ -263,12 +264,12 @@ Total: about 11:48.
 
 ### 20. The last look, as a stranger
 
-**Picture:** The terminal, folder nailbox: docker pull localhost:5001/nailbox:1.2, then ./open-layers.sh localhost:5001/nailbox:1.2 pip.conf and the answer 9 layers, and no pip.conf, green. Beside it the stack of nine layers, green, with the names Linux and Python, libraries, app. In sentence 4 docker run and curl localhost:8000, and the answer Drill: 79 euros. In sentence 5 the stack goes to a globe, name: public registry.
+**Picture:** The terminal, folder nailbox: docker pull localhost:5001/nailbox:1.2, then ./open-layers.sh localhost:5001/nailbox:1.2 pip.conf and the answer 9 layers, and no pip.conf, green. Beside it the stack of nine layers, green, with the names Linux and Python, libraries, app. In sentence 4 docker run and curl localhost:8000, and the answer Drill: 89 euros. In sentence 5 the stack goes to a globe, name: public registry.
 
 1. Before the world gets the image, Helen does what the stranger did.
 2. She downloads it from the test registry, and opens its layers.
 3. Nine layers with Python, the libraries and the app. No pip dot conf.
-4. She starts the shop from it, and asks for the page. The drill costs seventy-nine euros.
+4. She starts the shop from it, and asks for the page. The drill costs eighty-nine euros.
 5. All is well, so now the image goes to the public registry.
 
 ### 21. When is one stage enough?
@@ -296,11 +297,11 @@ Total: about 11:48.
 
 ### 23. Now he finds only the app
 
-**Picture:** Helen at her kitchen table again, relaxed, with the mail app: her answer "Thank you. Please look again." In sentence 2 the X-ray picture of the suitcase from the opening comes, and a light goes over it. In sentence 3 there are only the app and its libraries in it, green, and the key lies outside. At sentence 4 the claim, large. In sentence 5 the terminal: docker history --no-trunc with the name my-app:1.0. In sentence 6 a light goes from line to line.
+**Picture:** Helen at her kitchen table again, relaxed, with the mail app: her answer "Thank you. Please look again." In sentence 2 the X-ray picture of the suitcase from the opening comes, and a light goes over it. In sentence 3 there are only Python, the libraries and the app in it, green, and the key lies outside. At sentence 4 the claim, large. In sentence 5 the terminal: docker history --no-trunc with the name my-app:1.0. In sentence 6 a light goes from line to line.
 
 1. Helen writes back to the stranger: thank you, please look again.
 2. He downloads the new image, and opens each layer.
-3. This time, he finds only the app and its libraries.
+3. This time, he finds only Python, the libraries and the app.
 4. All that ever went into a layer goes out with the image. So bring in only what the app needs.
 5. Now take one of your own images. Run docker history with the option no trunc.
 6. Read each line. Do you see a token, or a file that a later line deletes?

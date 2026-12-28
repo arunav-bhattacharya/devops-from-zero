@@ -78,12 +78,12 @@
     8
    ],
    "still": "6.96",
-   "body": "`docker save` writes an image as a tar archive, and each layer in it is a tar archive too. So you need no special tool to read a deleted file.\n\nThe script `open-layers.sh` saves the image, and gives each layer a number from the bottom to the top. Then it looks for a file name in each layer:\n\n```text\n$ ./open-layers.sh nailbox:1.1 pip.conf\nlayer 6: etc/pip.conf\nlayer 9: etc/.wh.pip.conf\n$ tar -xOf layers/6.tar etc/pip.conf\n[global]\nindex-url = http://build:nbx-practice-4711@host.docker.internal:8022/simple/\ntrusted-host = host.docker.internal\n```\n\nThe options of `tar`: `-x` takes a file out, `-O` prints it, and `-f` names the archive.\n\n`.wh.pip.conf` is an empty file, a whiteout. It says: the file `pip.conf` below is deleted. Docker obeys this mark when it starts a container. `tar` does not.\n\n`docker history` shows which line made a layer:\n\n| Layer | Line of the Dockerfile | Size |\n|---|---|---|\n| 1 to 4 | `FROM python:3.13-slim` | 144 MB |\n| 6 | `COPY pip.conf /etc/pip.conf` | 123 B |\n| 8 | `RUN pip install ...` | 10.1 MB |\n| 9 | `RUN rm /etc/pip.conf` | 0 B |\n\nThe delete has 0 bytes. So a delete also never makes an image smaller.\n\nOne case is different: a file that comes and goes in the same `RUN` line is in no layer. Docker saves only the result of the full line. This is good for the temporary files of an install. For a secret it is not enough, because the text of the line stays in the history.",
+   "body": "`docker save` writes an image as a tar archive, and each layer in it is a tar archive too. So you need no special tool to read a deleted file.\n\nThe script `open-layers.sh` saves the image, and gives each layer a number from the bottom to the top. Then it looks for a file name in each layer:\n\n```text\n$ ./open-layers.sh nailbox:1.1 pip.conf\nlayer 6: etc/pip.conf\nlayer 9: etc/.wh.pip.conf\n$ tar -xOf layers/6.tar etc/pip.conf\n[global]\nindex-url = http://build:nbx-practice-4711@host.docker.internal:8022/simple/\ntrusted-host = host.docker.internal\n```\n\nThe options of `tar`: `-x` takes a file out, `-O` prints it, and `-f` names the archive.\n\n`.wh.pip.conf` is an empty file, a whiteout. It says: the file `pip.conf` below is deleted. Docker obeys this mark when it starts a container. `tar` does not.\n\n`docker history` shows which line made a layer:\n\n| Layer | Line of the Dockerfile | Size |\n|---|---|---|\n| 1 to 4 | `FROM python:3.13-slim` | 159 MB |\n| 6 | `COPY pip.conf /etc/pip.conf` | 12.3 kB |\n| 8 | `RUN pip install ...` | 12.2 MB |\n| 9 | `RUN rm /etc/pip.conf` | 8.19 kB |\n\nThese numbers count the full blocks on the disk, as a new installation of Docker does. The 8.19 kB of the delete are the place for the mark. So a delete also never makes an image smaller. An older installation counts only the bytes of the files: 123 B for `pip.conf`, and 0 B for the delete.\n\nOne case is different: a file that comes and goes in the same `RUN` line is in no layer. Docker saves only the result of the full line. This is good for the temporary files of an install. For a secret it is not enough, because the text of the line stays in the history.",
    "try": {
     "title": "Find the deleted file",
     "minutes": 4,
     "steps": [
-     "Run the first line, and read the numbers of the two layers.",
+     "Run the first line, and read the numbers of the two layers. The script needs the tool `jq`. A new macOS has it, and on Linux you install the package `jq`.",
      "Run the second line. If your file is in a different layer, change the number.",
      "Run the last line, and find the step that made the layer."
     ],
@@ -126,7 +126,7 @@
      "Run the next build. It uses the secret mount.",
      "Run the last two commands. They look in the layers and in the history."
     ],
-    "expect": "First `TOKEN=nbx-practice-4711`. Then `8 layers, and no pip.conf`, and the last command prints `0`.",
+    "expect": "First `TOKEN=nbx-practice-4711`, two times: in the step `ARG` and in the step `RUN`. Then `8 layers, and no pip.conf`, and the last command prints `0`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
@@ -151,7 +151,7 @@
     14
    ],
    "still": "13.96",
-   "body": "Write two `FROM` lines. The first stage installs, and the second stage becomes the image. This is the complete file:\n\n```dockerfile Dockerfile:6,10\nFROM python:3.13-slim AS build\nCOPY requirements.txt .\nRUN --mount=type=secret,id=pipconf,target=/etc/pip.conf \\\n    pip install --target=/libs -r requirements.txt\n\nFROM python:3.13-slim\nRUN pip uninstall -y pip\nRUN useradd --uid 10001 app\nWORKDIR /app\nCOPY --from=build /libs /libs\nENV PYTHONPATH=/libs\nCOPY app.py .\nUSER 10001\nCMD [\"python\", \"app.py\"]\n```\n\n`pip install --target=/libs` puts all libraries into one folder, and `PYTHONPATH` tells Python where this folder is. The two lines about the user belong to the next part.\n\nWhat did it change?\n\n| | `nailbox:1.1` | `nailbox:1.2` |\n|---|---|---|\n| Size | 154 MB | 149 MB |\n| `pip --version` | `pip 26.2.2` | `executable file not found` |\n| The token | In layer 6 | In no layer |\n\nThe size is almost the same, because the base is most of the image. In a language with a compiler, the first stage has the compiler, and the last stage has only the finished program. There, the image becomes much smaller. The lesson [Java in a container](#d30) builds such an image.\n\nDo two stages also protect a secret? Partly. We copied `pip.conf` into the first stage with `COPY`. The final image had no token, but the first stage had it.\n\nThe layers of the first stage stay in the build cache. When a pipeline sends its cache to a registry, the token goes there too. So use the secret mount also in the first stage.",
+   "body": "Write two `FROM` lines. The first stage installs, and the second stage becomes the image. This is the complete file:\n\n```dockerfile Dockerfile:6,10\nFROM python:3.13-slim AS build\nCOPY requirements.txt .\nRUN --mount=type=secret,id=pipconf,target=/etc/pip.conf \\\n    pip install --target=/libs -r requirements.txt\n\nFROM python:3.13-slim\nRUN pip uninstall -y pip\nRUN useradd --uid 10001 app\nWORKDIR /app\nCOPY --from=build /libs /libs\nENV PYTHONPATH=/libs\nCOPY app.py .\nUSER 10001\nCMD [\"python\", \"app.py\"]\n```\n\n`pip install --target=/libs` puts all libraries into one folder, and `PYTHONPATH` tells Python where this folder is. The two lines about the user belong to the next part.\n\nWhat did it change?\n\n| | `nailbox:1.1` | `nailbox:1.2` |\n|---|---|---|\n| `DISK USAGE` in `docker images` | 218 MB | 210 MB |\n| `pip --version` | `pip 26.2.2` | `executable file not found` |\n| The token | In layer 6 | In no layer |\n\nThe size is almost the same, because the base is most of the image. An older installation of Docker says 154 MB and 149 MB, because it does not count the packed layers. In a language with a compiler, the first stage has the compiler, and the last stage has only the finished program. There, the image becomes much smaller. The lesson [Java in a container](#d30) builds such an image.\n\nDo two stages also protect a secret? Partly. We copied `pip.conf` into the first stage with `COPY`. The final image had no token, but the first stage had it.\n\nThe layers of the first stage stay in the build cache. When a pipeline sends its cache to a registry, the token goes there too. So use the secret mount also in the first stage.",
    "try": {
     "title": "Build in two stages",
     "minutes": 5,
@@ -266,7 +266,7 @@
     20
    ],
    "still": "19.96",
-   "body": "Look which platform an image has, before you send it to a server:\n\n```text\n$ docker image inspect nailbox:1.2 --format '{{.Os}}/{{.Architecture}}'\nlinux/arm64\n```\n\n| Name | You find it in |\n|---|---|\n| `linux/arm64` | Macs with an Apple chip, AWS Graviton, Raspberry Pi |\n| `linux/amd64` | Most servers, and PCs with Intel or AMD |\n\nThe wrong one gives the error `exec format error`. We saw it on the Mac with an image for `amd64`.\n\nOne command builds both and sends them to a registry:\n\n```bash\ndocker buildx create --name both --driver-opt network=host\ndocker build --builder both --platform linux/amd64,linux/arm64 \\\n    --secret id=pipconf,src=pip.conf \\\n    -t localhost:5001/nailbox:1.2 --push .\n```\n\nThe builder `both` is a container that can build for two platforms at one time. A new Docker Desktop with the containerd image store can do this alone. An older store stops with `Multi-platform build is not supported for the docker driver`. `network=host` is there only because our registry is on the laptop.\n\nThe step `pip install` took 2 seconds for `arm64` and 18 seconds for `amd64`, because the Mac imitates the other processor. In two more runs, it took 5 to 7 seconds and 35 to 60 seconds. A pipeline can use a computer of each kind and does not have this wait.\n\n`docker buildx imagetools inspect` shows the two images behind the name. It also lists two entries with the platform `unknown/unknown`. They are notes about the build, and nobody can start them.\n\nThen pull the image from the registry, and open its layers one more time. You test the thing that the others get.",
+   "body": "Look which platform an image has, before you send it to a server:\n\n```text\n$ docker image inspect nailbox:1.2 --format '{{.Os}}/{{.Architecture}}'\nlinux/arm64\n```\n\n| Name | You find it in |\n|---|---|\n| `linux/arm64` | Macs with an Apple chip, AWS Graviton, Raspberry Pi |\n| `linux/amd64` | Most servers, and PCs with Intel or AMD |\n\nThe wrong one gives the error `exec format error`. We saw it on the Mac with an image for `amd64`. Above the error, Docker prints a warning with the two platforms. The film leaves it out:\n\n```text\nWARNING: The requested image's platform (linux/amd64) does not match\n    the detected host platform (linux/arm64/v8) ...\nexec /usr/local/bin/python: exec format error\n```\n\nWe broke the long warning into two lines.\n\nOne command builds both and sends them to a registry:\n\n```bash\ndocker buildx create --name both --driver-opt network=host\ndocker build --builder both --platform linux/amd64,linux/arm64 \\\n    --secret id=pipconf,src=pip.conf \\\n    -t localhost:5001/nailbox:1.2 --push .\n```\n\nThe builder `both` is a container that can build for two platforms at one time. A new Docker Desktop with the containerd image store can do this alone. An older store stops with `Multi-platform build is not supported for the docker driver`. `network=host` is there only because our registry is on the laptop.\n\nThe step `pip install` took 2 seconds for `arm64` and 18 seconds for `amd64`, because the Mac imitates the other processor. In two more runs, it took 5 to 7 seconds and 35 to 60 seconds. A pipeline can use a computer of each kind and does not have this wait.\n\n`docker buildx imagetools inspect` shows the two images behind the name. It also lists two entries with the platform `unknown/unknown`. They are notes about the build, and nobody can start them.\n\nThen pull the image from the registry, and open its layers one more time. You test the thing that the others get.",
    "try": {
     "title": "Build for two processors, and look as a stranger",
     "minutes": 10,
@@ -412,7 +412,7 @@
    "`pip install --target=/libs` puts the libraries into one folder. The second stage needs `ENV PYTHONPATH=/libs`.",
    "Start the shop with `docker run -d --name nailbox -p 8000:8000 nailbox:task`, and remove it with `docker rm -f nailbox`."
   ],
-  "done_when": "`./open-layers.sh nailbox:task pip.conf` finds nothing, `docker run --rm nailbox:task id -u` prints `10001`, and the shop answers `Drill: 79 euros`."
+  "done_when": "`./open-layers.sh nailbox:task pip.conf` finds nothing, `docker run --rm nailbox:task id -u` prints `10001`, and the shop answers `Drill: 89 euros`."
  },
  "drill": {
   "title": "Write the two halves of a secret mount",
@@ -1331,6 +1331,11 @@
         "low",
         "only for this step",
         "mint"
+       ],
+       [
+        "image",
+        "a secret mount",
+        "violet"
        ]
       ],
       "set": {

@@ -94,7 +94,7 @@ STEPS = [
         beat("With ARG, no layer has the token, but the history of the image has it.", None,
              ["image"], [("tok", "poison")], [("image", "TOKEN is in the history", "danger")]),
         beat("With a secret mount, Docker lends the file to one step of the build.", None,
-             ["key"], [("tok", "mine")], [("low", "only for this step", "mint")], image=tower(ONE, [OLD, NEW, OLD])),
+             ["key"], [("tok", "mine")], [("low", "only for this step", "mint"), ("image", "a secret mount", "violet")], image=tower(ONE, [OLD, NEW, OLD])),
         beat("In this step, pip gets the private library, so the token works.", None,
              ["store"], [("pkg", "mine")], [("right", "nailbox-prices", "sand"), ("low", "only for this step", "mint")]),
         beat("The image has the library, and the token stays on the laptop.", None,

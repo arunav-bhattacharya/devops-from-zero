@@ -1,0 +1,410 @@
+
+## before the film: the private store, and the image of three months ago
+$ docker run -d --name packages -p 8022:8022 -e TOKEN=nbx-practice-4711 -v "$PWD/packages":/srv python:3.13-slim python /srv/store.py
+4e9c5c3b612fd77c21070760503edcb272d7675e0a0c5a4e8107350be83e8136
+$ cp pip.conf.example pip.conf
+
+$ cp Dockerfile.first Dockerfile
+
+$ docker build --progress=plain -t nailbox:1.1 . 2>&1 | grep -E "^#[0-9]+ (\[|DONE)|Successfully|naming"
+#1 [internal] load build definition from Dockerfile
+#1 DONE 0.0s
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 0.0s
+#3 [internal] load .dockerignore
+#3 DONE 0.0s
+#4 [internal] load build context
+#4 DONE 0.0s
+#5 [1/7] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#5 DONE 0.0s
+#6 [2/7] WORKDIR /app
+#7 [3/7] COPY pip.conf /etc/pip.conf
+#7 DONE 0.0s
+#8 [4/7] COPY requirements.txt .
+#8 DONE 0.0s
+#9 [5/7] RUN pip install -r requirements.txt
+#9 2.205 Successfully installed MarkupSafe-3.0.4 jinja2-3.1.4 nailbox-prices-1.4.0
+#9 DONE 2.3s
+#10 [6/7] RUN rm /etc/pip.conf
+#10 DONE 0.2s
+#11 [7/7] COPY app.py .
+#11 DONE 0.0s
+#12 naming to docker.io/library/nailbox:1.1 done
+#12 DONE 1.3s
+
+## step 2: the token is not valid any more (the store starts again with a new token)
+$ curl -s -u build:nbx-practice-4711 localhost:8022/simple/nailbox-prices/ | head -c 60
+<a href="/files/nailbox_prices-1.4.0-py3-none-any.whl#sha256
+$ docker rm -f packages
+packages
+$ docker run -d --name packages -p 8022:8022 -e TOKEN=nbx-practice-4712 -v "$PWD/packages":/srv python:3.13-slim python /srv/store.py
+d308c49034ce1b5f861092b852c67bb09d867ab7f32db5df13763b9cde9daa12
+$ sleep 2
+
+$ curl -s -u build:nbx-practice-4711 localhost:8022/simple/
+wrong token
+$ sed -i.bak s/4711/4712/ pip.conf
+
+$ curl -s -u build:nbx-practice-4712 localhost:8022/simple/ | head -c 60
+<a href="/files/nailbox_prices-1.4.0-py3-none-any.whl#sha256
+
+## step 4: the container
+$ docker run --rm nailbox:1.1 cat /etc/pip.conf
+cat: /etc/pip.conf: No such file or directory
+[exit 1]
+
+## step 5: the layers
+$ ./open-layers.sh nailbox:1.1 pip.conf
+layer 6: etc/pip.conf
+layer 9: etc/.wh.pip.conf
+$ tar -xOf layers/6.tar etc/pip.conf
+[global]
+index-url = http://build:nbx-practice-4711@host.docker.internal:8022/simple/
+trusted-host = host.docker.internal
+$ ls layers | grep tar | sort -n | tr '\n' ' '
+1.tar 2.tar 3.tar 4.tar 5.tar 6.tar 7.tar 8.tar 9.tar 10.tar 
+$ docker history --format '{{.CreatedBy}}	{{.Size}}' nailbox:1.1 | head -7
+CMD ["python" "app.py"]	0B
+COPY app.py . # buildkit	12.3kB
+RUN /bin/sh -c rm /etc/pip.conf # buildkit	8.19kB
+RUN /bin/sh -c pip install -r requirements.t…	12.2MB
+COPY requirements.txt . # buildkit	12.3kB
+COPY pip.conf /etc/pip.conf # buildkit	12.3kB
+WORKDIR /app	8.19kB
+
+## step 9: ARG
+$ cp Dockerfile.arg Dockerfile
+
+$ docker build -q --build-arg TOKEN=nbx-practice-4712 -t nailbox:arg .
+sha256:446d1d6ef73f26b7ebcfcf84d8f9f08ae8b0bfcc53ad1839ac5c13f9044606a6
+$ docker history --no-trunc nailbox:arg | grep -o "RUN |1 TOKEN[^ ]*"
+RUN |1 TOKEN=nbx-practice-4712
+
+## step 11: secret mount
+$ cp Dockerfile.secret Dockerfile
+
+$ docker build --progress=plain --secret id=pipconf,src=pip.conf -t nailbox:1.2 . 2>&1 | grep -E "^#[0-9]+ (\[|DONE)|Successfully|naming"
+#1 [internal] load build definition from Dockerfile
+#1 DONE 0.0s
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 0.0s
+#3 [internal] load .dockerignore
+#3 DONE 0.0s
+#4 [internal] load build context
+#4 DONE 0.0s
+#5 [stage-0 1/5] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#5 DONE 0.0s
+#6 [stage-0 2/5] WORKDIR /app
+#7 [stage-0 3/5] COPY requirements.txt .
+#8 [stage-0 4/5] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install -r requirements.txt
+#8 2.380 Successfully installed MarkupSafe-3.0.4 jinja2-3.1.4 nailbox-prices-1.4.0
+#8 DONE 2.6s
+#9 [stage-0 5/5] COPY app.py .
+#9 DONE 0.0s
+#10 naming to docker.io/library/nailbox:1.2 done
+#10 DONE 0.6s
+$ ./open-layers.sh nailbox:1.2 pip.conf
+8 layers, and no pip.conf
+$ docker history --no-trunc nailbox:1.2 | grep -c nbx-practice
+0
+[exit 1]
+
+## step 13, 14: two stages
+$ cp Dockerfile.stages Dockerfile
+
+$ docker build --progress=plain --secret id=pipconf,src=pip.conf -t nailbox:1.2 . 2>&1 | grep -E "^#[0-9]+ (\[|DONE)|Successfully|naming"
+#1 [internal] load build definition from Dockerfile
+#1 DONE 0.0s
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 0.0s
+#3 [internal] load .dockerignore
+#3 DONE 0.0s
+#4 [internal] load build context
+#4 DONE 0.0s
+#5 [build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#6 [build 2/3] COPY requirements.txt .
+#6 DONE 0.0s
+#7 [build 3/3] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install --target=/libs -r requirements.txt
+#8 [stage-1 2/5] RUN pip uninstall -y pip
+#8 1.777   Successfully uninstalled pip-26.2.2
+#8 DONE 2.0s
+#9 [stage-1 3/5] WORKDIR /app
+#9 DONE 0.0s
+#7 [build 3/3] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install --target=/libs -r requirements.txt
+#7 2.294 Successfully installed MarkupSafe-3.0.4 jinja2-3.1.4 nailbox-prices-1.4.0
+#7 DONE 2.5s
+#10 [stage-1 4/5] COPY --from=build /libs /libs
+#10 DONE 0.0s
+#11 [stage-1 5/5] COPY app.py .
+#11 DONE 0.0s
+#12 naming to docker.io/library/nailbox:1.2 done
+#12 DONE 0.4s
+$ docker images nailbox
+IMAGE                 ID             DISK USAGE   CONTENT SIZE   EXTRA
+nailbox:1.1   12218f0d0417        218MB         47.6MB        
+nailbox:1.2   67a0b38589c9        210MB         45.5MB        
+nailbox:arg   446d1d6ef73f        218MB         47.6MB        
+$ docker run --rm nailbox:1.1 pip --version
+pip 26.2.2 from /usr/local/lib/python3.13/site-packages/pip (python 3.13)
+$ docker run --rm nailbox:1.2 pip --version
+docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "pip": executable file not found in $PATH
+
+Run 'docker run --help' for more information
+[exit 127]
+
+## step 15: the user
+$ docker run --rm nailbox:1.2 id
+uid=0(root) gid=0(root) groups=0(root)
+$ cp Dockerfile.right Dockerfile
+
+$ docker build --progress=plain --secret id=pipconf,src=pip.conf -t nailbox:1.2 . 2>&1 | grep -E "^#[0-9]+ (\[|DONE)|Successfully|naming"
+#1 [internal] load build definition from Dockerfile
+#1 DONE 0.0s
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 0.0s
+#3 [internal] load .dockerignore
+#3 DONE 0.0s
+#4 [internal] load build context
+#4 DONE 0.0s
+#5 [build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#5 DONE 0.0s
+#6 [stage-1 2/6] RUN pip uninstall -y pip
+#7 [build 2/3] COPY requirements.txt .
+#8 [build 3/3] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install --target=/libs -r requirements.txt
+#9 [stage-1 3/6] RUN useradd --uid 10001 app
+#9 DONE 0.2s
+#10 [stage-1 4/6] WORKDIR /app
+#10 DONE 0.0s
+#11 [stage-1 5/6] COPY --from=build /libs /libs
+#11 DONE 0.0s
+#12 [stage-1 6/6] COPY app.py .
+#12 DONE 0.0s
+#13 naming to docker.io/library/nailbox:1.2 done
+#13 DONE 0.6s
+$ docker run --rm nailbox:1.2 id
+uid=10001(app) gid=10001(app) groups=10001(app)
+$ docker run --rm nailbox:1.1 sh -c "echo test >> app.py"
+
+$ docker run --rm nailbox:1.2 sh -c "echo test >> app.py"
+sh: 1: cannot create app.py: Permission denied
+[exit 2]
+
+## step 17: the scan
+$ trivy image -q --ignore-unfixed nailbox:1.1 | grep -E "Total|HIGH|MEDIUM|LOW"
+Total: 11 (UNKNOWN: 0, LOW: 1, MEDIUM: 5, HIGH: 5, CRITICAL: 0)
+│ Jinja2 (METADATA) │ CVE-2024-56201      │ MEDIUM   │ fixed  │ 3.1.4             │ 3.1.5         │ jinja2: Jinja has a sandbox breakout through malicious       │
+│ msgpack           │ CVE-2026-114613     │ HIGH     │        │ 1.1.2             │ 1.2.3         │ msgpack: msgpack: Denial of Service via memory leak during   │
+│                   │ CVE-2026-59890      │ MEDIUM   │        │                   │ 83.0.0        │ setuptools: setuptools: MANIFEST.in exclusion bypass in      │
+│                   │ GHSA-xmj3-9gf7-h52w │ LOW      │        │                   │ 84.1.0        │ setuptools: Windows path escape via namespace_packages.txt   │
+│ urllib3           │ CVE-2026-97687      │ HIGH     │        │ 2.7.0             │ 2.8.0         │ urllib3: urllib3: Traffic interception via HTTPS proxy TLS   │
+│                   │ CVE-2026-97688      │ MEDIUM   │        │                   │               │ urllib3: urllib3: Denial of Service via infinite loop during │
+$ trivy image -q --ignore-unfixed nailbox:1.2
+
+Report Summary
+
+┌──────────────────────────────────────────────┬────────────┬─────────────────┬─────────┐
+│                    Target                    │    Type    │ Vulnerabilities │ Secrets │
+├──────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ nailbox:1.2 (debian 13.8)                    │   debian   │        0        │    -    │
+├──────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ libs/jinja2-3.1.4.dist-info/METADATA         │ python-pkg │        3        │    -    │
+├──────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ libs/markupsafe-3.0.4.dist-info/METADATA     │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ libs/nailbox_prices-1.4.0.dist-info/METADATA │ python-pkg │        0        │    -    │
+└──────────────────────────────────────────────┴────────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+Python (python-pkg)
+===================
+Total: 3 (UNKNOWN: 0, LOW: 0, MEDIUM: 3, HIGH: 0, CRITICAL: 0)
+
+┌───────────────────┬────────────────┬──────────┬────────┬───────────────────┬───────────────┬──────────────────────────────────────────────────────────────┐
+│      Library      │ Vulnerability  │ Severity │ Status │ Installed Version │ Fixed Version │                            Title                             │
+├───────────────────┼────────────────┼──────────┼────────┼───────────────────┼───────────────┼──────────────────────────────────────────────────────────────┤
+│ Jinja2 (METADATA) │ CVE-2024-56201 │ MEDIUM   │ fixed  │ 3.1.4             │ 3.1.5         │ jinja2: Jinja has a sandbox breakout through malicious       │
+│                   │                │          │        │                   │               │ filenames                                                    │
+│                   │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2024-56201                   │
+│                   ├────────────────┤          │        │                   │               ├──────────────────────────────────────────────────────────────┤
+│                   │ CVE-2024-56326 │          │        │                   │               │ jinja2: Jinja has a sandbox breakout through indirect        │
+│                   │                │          │        │                   │               │ reference to format method...                                │
+│                   │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2024-56326                   │
+│                   ├────────────────┤          │        │                   ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                   │ CVE-2025-27516 │          │        │                   │ 3.1.6         │ jinja2: Jinja sandbox breakout through attr filter selecting │
+│                   │                │          │        │                   │               │ format method                                                │
+│                   │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2025-27516                   │
+└───────────────────┴────────────────┴──────────┴────────┴───────────────────┴───────────────┴──────────────────────────────────────────────────────────────┘
+$ trivy image -q --table-mode summary nailbox:1.2
+
+Report Summary
+
+┌──────────────────────────────────────────────┬────────────┬─────────────────┬─────────┐
+│                    Target                    │    Type    │ Vulnerabilities │ Secrets │
+├──────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ nailbox:1.2 (debian 13.8)                    │   debian   │       233       │    -    │
+├──────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ libs/jinja2-3.1.4.dist-info/METADATA         │ python-pkg │        3        │    -    │
+├──────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ libs/markupsafe-3.0.4.dist-info/METADATA     │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ libs/nailbox_prices-1.4.0.dist-info/METADATA │ python-pkg │        0        │    -    │
+└──────────────────────────────────────────────┴────────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+$ sed -i.bak s/3.1.4/3.1.6/ requirements.txt
+
+$ docker build -q --secret id=pipconf,src=pip.conf -t nailbox:1.2 .
+sha256:99a9bbc5288e55a1f8c9f6ce234f7cdd49df162f4f213c0d8be1fe79a00ce20a
+$ trivy image -q --ignore-unfixed nailbox:1.2
+
+Report Summary
+
+┌──────────────────────────────────────────────┬────────────┬─────────────────┬─────────┐
+│                    Target                    │    Type    │ Vulnerabilities │ Secrets │
+├──────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ nailbox:1.2 (debian 13.8)                    │   debian   │        0        │    -    │
+├──────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ libs/jinja2-3.1.6.dist-info/METADATA         │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ libs/markupsafe-3.0.4.dist-info/METADATA     │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ libs/nailbox_prices-1.4.0.dist-info/METADATA │ python-pkg │        0        │    -    │
+└──────────────────────────────────────────────┴────────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+## step 19: two processors, and a test registry
+$ docker run -d --name registry -p 5001:5000 registry:3.1.5
+0c82bd6edcbf561f4503c876e1445a0830c27ccf47b8abb7888ad370743ae57e
+$ docker buildx create --name both --driver-opt network=host
+both
+$ docker build --builder both --progress=plain --platform linux/amd64,linux/arm64 --secret id=pipconf,src=pip.conf -t localhost:5001/nailbox:1.2 --push . 2>&1 | grep -E "^#[0-9]+ (\[|DONE)|Successfully|pushing manifest"
+#1 [internal] booting buildkit
+#1 DONE 5.7s
+#2 [internal] load build definition from Dockerfile
+#2 DONE 0.1s
+#3 [linux/amd64 internal] load metadata for docker.io/library/python:3.13-slim
+#4 [linux/arm64 internal] load metadata for docker.io/library/python:3.13-slim
+#4 DONE 1.7s
+#5 [internal] load .dockerignore
+#5 DONE 0.1s
+#3 [linux/amd64 internal] load metadata for docker.io/library/python:3.13-slim
+#3 DONE 1.8s
+#6 [linux/arm64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#7 [internal] load build context
+#7 DONE 1.3s
+#8 [linux/amd64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#8 DONE 1.8s
+#6 [linux/arm64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#8 [linux/amd64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#8 DONE 5.8s
+#8 [linux/amd64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#8 DONE 6.2s
+#6 [linux/arm64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#8 [linux/amd64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#8 DONE 6.3s
+#9 [linux/amd64 build 2/3] COPY requirements.txt .
+#9 DONE 0.2s
+#10 [linux/amd64 stage-1 2/6] RUN pip uninstall -y pip
+#6 [linux/arm64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#6 DONE 6.8s
+#6 [linux/arm64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#6 DONE 7.5s
+#11 [linux/amd64 build 3/3] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install --target=/libs -r requirements.txt
+#6 [linux/arm64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#6 DONE 7.5s
+#12 [linux/arm64 build 2/3] COPY requirements.txt .
+#12 DONE 0.2s
+#13 [linux/arm64 stage-1 2/6] RUN pip uninstall -y pip
+#13 1.624   Successfully uninstalled pip-26.2.2
+#13 DONE 1.7s
+#14 [linux/arm64 build 3/3] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install --target=/libs -r requirements.txt
+#15 [linux/arm64 stage-1 3/6] RUN useradd --uid 10001 app
+#15 DONE 0.1s
+#16 [linux/arm64 stage-1 4/6] WORKDIR /app
+#16 DONE 0.0s
+#14 [linux/arm64 build 3/3] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install --target=/libs -r requirements.txt
+#14 2.116 Successfully installed MarkupSafe-3.0.4 jinja2-3.1.6 nailbox-prices-1.4.0
+#14 DONE 2.3s
+#11 [linux/amd64 build 3/3] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install --target=/libs -r requirements.txt
+#17 [linux/arm64 stage-1 5/6] COPY --from=build /libs /libs
+#17 DONE 0.0s
+#18 [linux/arm64 stage-1 6/6] COPY app.py .
+#18 DONE 0.0s
+#10 [linux/amd64 stage-1 2/6] RUN pip uninstall -y pip
+#10 18.02   Successfully uninstalled pip-26.2.2
+#10 DONE 18.4s
+#11 [linux/amd64 build 3/3] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install --target=/libs -r requirements.txt
+#19 [linux/amd64 stage-1 3/6] RUN useradd --uid 10001 app
+#19 DONE 0.3s
+#11 [linux/amd64 build 3/3] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install --target=/libs -r requirements.txt
+#20 [linux/amd64 stage-1 4/6] WORKDIR /app
+#20 DONE 0.1s
+#11 [linux/amd64 build 3/3] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install --target=/libs -r requirements.txt
+#11 28.13 Successfully installed MarkupSafe-3.0.4 jinja2-3.1.6 nailbox-prices-1.4.0
+#11 DONE 28.6s
+#21 [linux/amd64 stage-1 5/6] COPY --from=build /libs /libs
+#21 DONE 0.1s
+#22 [linux/amd64 stage-1 6/6] COPY app.py .
+#22 DONE 0.1s
+#23 pushing manifest for localhost:5001/nailbox:1.2@sha256:a18ce77aabe76c2f1b6c070e8fbd535fa77c3cff02deaac70cb7f74004f21e92
+#23 pushing manifest for localhost:5001/nailbox:1.2@sha256:a18ce77aabe76c2f1b6c070e8fbd535fa77c3cff02deaac70cb7f74004f21e92 0.1s done
+#23 DONE 0.9s
+$ docker buildx imagetools inspect localhost:5001/nailbox:1.2 | grep Platform
+  Platform:    linux/amd64
+  Platform:    linux/arm64
+  Platform:    unknown/unknown
+  Platform:    unknown/unknown
+
+## step 18: an image for a different processor (here: amd64 on a Mac with arm64)
+$ docker pull -q --platform linux/amd64 localhost:5001/nailbox:1.2
+localhost:5001/nailbox:1.2
+$ docker run --rm --platform linux/amd64 localhost:5001/nailbox:1.2
+exec /usr/local/bin/python: exec format error
+[exit 255]
+$ docker image rm localhost:5001/nailbox:1.2
+Untagged: localhost:5001/nailbox:1.2
+Deleted: sha256:a18ce77aabe76c2f1b6c070e8fbd535fa77c3cff02deaac70cb7f74004f21e92
+
+## step 20: as the stranger
+$ docker pull localhost:5001/nailbox:1.2
+1.2: Pulling from nailbox
+dfc94d9cfee1: Pulling fs layer
+4c3229d3d014: Pulling fs layer
+6367972782c5: Pulling fs layer
+e60e0762751b: Pulling fs layer
+00fe47d5cf55: Pulling fs layer
+44136fa355b3: Already exists
+dfc94d9cfee1: Download complete
+6367972782c5: Download complete
+e60e0762751b: Download complete
+00fe47d5cf55: Download complete
+4c3229d3d014: Download complete
+f991238b94cd: Download complete
+e60e0762751b: Pull complete
+dfc94d9cfee1: Pull complete
+6367972782c5: Pull complete
+00fe47d5cf55: Pull complete
+4c3229d3d014: Pull complete
+Digest: sha256:a18ce77aabe76c2f1b6c070e8fbd535fa77c3cff02deaac70cb7f74004f21e92
+Status: Downloaded newer image for localhost:5001/nailbox:1.2
+localhost:5001/nailbox:1.2
+$ ./open-layers.sh localhost:5001/nailbox:1.2 pip.conf
+9 layers, and no pip.conf
+$ for n in 1 2 3 4 5 6 7 8 9; do tar -xOf layers/$n.tar | grep -a -c nbx-practice; done | tr '\n' ' '
+0 0 0 0 0 0 0 0 0 
+$ docker run -d --name nailbox -p 8000:8000 localhost:5001/nailbox:1.2
+3ffe3c2ef909a3e07c1aed501d4e6000cbbae36f46d62e329ca79d6d7e92ca33
+$ curl localhost:8000
+Drill: 89 euros
+
+[left behind, remove it: container dfz-d22-nailbox dfz-d22-packages dfz-d22-registry]
+
+[LOOK: a new container with no prefix: buildx_buildkit_dfz-d22-both0. If it is yours, give its full name in --names, and remove it now]
+
+[LOOK: a new volume with no prefix: buildx_buildkit_dfz-d22-both0_state. If it is yours, give its full name in --names, and remove it now]

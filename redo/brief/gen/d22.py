@@ -67,12 +67,12 @@ The options of `tar`: `-x` takes a file out, `-O` prints it, and `-f` names the 
 
 | Layer | Line of the Dockerfile | Size |
 |---|---|---|
-| 1 to 4 | `FROM python:3.13-slim` | 144 MB |
-| 6 | `COPY pip.conf /etc/pip.conf` | 123 B |
-| 8 | `RUN pip install ...` | 10.1 MB |
-| 9 | `RUN rm /etc/pip.conf` | 0 B |
+| 1 to 4 | `FROM python:3.13-slim` | 159 MB |
+| 6 | `COPY pip.conf /etc/pip.conf` | 12.3 kB |
+| 8 | `RUN pip install ...` | 12.2 MB |
+| 9 | `RUN rm /etc/pip.conf` | 8.19 kB |
 
-The delete has 0 bytes. So a delete also never makes an image smaller.
+These numbers count the full blocks on the disk, as a new installation of Docker does. The 8.19 kB of the delete are the place for the mark. So a delete also never makes an image smaller. An older installation counts only the bytes of the files: 123 B for `pip.conf`, and 0 B for the delete.
 
 One case is different: a file that comes and goes in the same `RUN` line is in no layer. Docker saves only the result of the full line. This is good for the temporary files of an install. For a secret it is not enough, because the text of the line stays in the history."""
 
@@ -137,11 +137,11 @@ What did it change?
 
 | | `nailbox:1.1` | `nailbox:1.2` |
 |---|---|---|
-| Size | 154 MB | 149 MB |
+| `DISK USAGE` in `docker images` | 218 MB | 210 MB |
 | `pip --version` | `pip 26.2.2` | `executable file not found` |
 | The token | In layer 6 | In no layer |
 
-The size is almost the same, because the base is most of the image. In a language with a compiler, the first stage has the compiler, and the last stage has only the finished program. There, the image becomes much smaller. The lesson [Java in a container](#d30) builds such an image.
+The size is almost the same, because the base is most of the image. An older installation of Docker says 154 MB and 149 MB, because it does not count the packed layers. In a language with a compiler, the first stage has the compiler, and the last stage has only the finished program. There, the image becomes much smaller. The lesson [Java in a container](#d30) builds such an image.
 
 Do two stages also protect a secret? Partly. We copied `pip.conf` into the first stage with `COPY`. The final image had no token, but the first stage had it.
 
@@ -222,7 +222,15 @@ linux/arm64
 | `linux/arm64` | Macs with an Apple chip, AWS Graviton, Raspberry Pi |
 | `linux/amd64` | Most servers, and PCs with Intel or AMD |
 
-The wrong one gives the error `exec format error`. We saw it on the Mac with an image for `amd64`.
+The wrong one gives the error `exec format error`. We saw it on the Mac with an image for `amd64`. Above the error, Docker prints a warning with the two platforms. The film leaves it out:
+
+```text
+WARNING: The requested image's platform (linux/amd64) does not match
+    the detected host platform (linux/arm64/v8) ...
+exec /usr/local/bin/python: exec format error
+```
+
+We broke the long warning into two lines.
 
 One command builds both and sends them to a registry:
 
@@ -284,7 +292,7 @@ T1 = step("Build the image with the token", 5,
     "docker run -d --name packages -p 8022:8022 -e TOKEN=nbx-practice-4711 \\\n    -v \"$PWD/packages\":/srv python:3.13-slim python /srv/store.py\n"
     "cp pip.conf.example pip.conf\ndocker build -f Dockerfile.first -t nailbox:1.1 .\ndocker run --rm nailbox:1.1 cat /etc/pip.conf")
 T2 = step("Find the deleted file", 4,
-    ["Run the first line, and read the numbers of the two layers.",
+    ["Run the first line, and read the numbers of the two layers. The script needs the tool `jq`. A new macOS has it, and on Linux you install the package `jq`.",
      "Run the second line. If your file is in a different layer, change the number.",
      "Run the last line, and find the step that made the layer."],
     "`layer 6: etc/pip.conf`, then the file with the token `nbx-practice-4711`. The history has the line `COPY pip.conf /etc/pip.conf`.",
@@ -293,7 +301,7 @@ T3 = step("Lend the token to one step", 6,
     ["Run the first two commands. They give the token with `ARG`, and find it in the history.",
      "Run the next build. It uses the secret mount.",
      "Run the last two commands. They look in the layers and in the history."],
-    "First `TOKEN=nbx-practice-4711`. Then `8 layers, and no pip.conf`, and the last command prints `0`.",
+    "First `TOKEN=nbx-practice-4711`, two times: in the step `ARG` and in the step `RUN`. Then `8 layers, and no pip.conf`, and the last command prints `0`.",
     "docker build -q -f Dockerfile.arg --build-arg TOKEN=nbx-practice-4711 \\\n    -t nailbox:arg .\ndocker history --no-trunc nailbox:arg | grep -o \"TOKEN=nbx[^ ]*\"\n"
     f"docker build -f Dockerfile.secret \\\n    {SEC} -t nailbox:1.2 .\n./open-layers.sh nailbox:1.2 pip.conf\ndocker history --no-trunc nailbox:1.2 | grep -c nbx-practice")
 T4 = step("Build in two stages", 5,
@@ -419,7 +427,7 @@ L = {
         "hints": ["`COPY . .` in the last stage takes all files again. Name the file that the app needs: `COPY app.py .`",
                   "`pip install --target=/libs` puts the libraries into one folder. The second stage needs `ENV PYTHONPATH=/libs`.",
                   "Start the shop with `docker run -d --name nailbox -p 8000:8000 nailbox:task`, and remove it with `docker rm -f nailbox`."],
-        "done_when": "`./open-layers.sh nailbox:task pip.conf` finds nothing, `docker run --rm nailbox:task id -u` prints `10001`, and the shop answers `Drill: 79 euros`."},
+        "done_when": "`./open-layers.sh nailbox:task pip.conf` finds nothing, `docker run --rm nailbox:task id -u` prints `10001`, and the shop answers `Drill: 89 euros`."},
     "drill": {
         "title": "Write the two halves of a secret mount", "minutes": 4,
         "prompt": "Close this page. Write the `RUN` line that installs `requirements.txt` with the secret `pipconf` at `/etc/pip.conf`. Then write the `docker build` command that gives the file `pip.conf` to it. Compare both with the page.",

@@ -265,7 +265,7 @@ T3 = step("Make the error of the server on your desk", 4,
      "Run the second line, with the newer Python.",
      "Run the third line. You do not have to install this Python.",
      "Run the last line. It lists the images that are on your computer now."],
-    "First the `ImportError`, then no text, then `Python 3.13.18` or a newer 3.13. The list shows three images of about 145 MB each.",
+    "First the `ImportError`, then no text, then `Python 3.13.18` or a newer 3.13. The list shows three images. The column `DISK USAGE` has 204 to 211 MB for each one in a new installation of Docker, and about 145 MB in an older one.",
     'docker run --rm python:3.10-slim python -c "from datetime import UTC"\ndocker run --rm python:3.14-slim python -c "from datetime import UTC"\ndocker run --rm python:3.13-slim python --version\ndocker image ls python')
 T4 = step("Open a port, then use it two times", 5,
     ["Run the first two lines of the box. They start nginx and ask for its page.",

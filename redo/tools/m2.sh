@@ -10,8 +10,8 @@
 # Not there: the voice of d38. An image that you build stays in the Docker of that Mac: name and remove it as here. The address of the second Mac stands only in ~/.ssh/config.
 cd "$(dirname "$0")/../.." || exit 2; L=$PWD; id=${1:-}; what=${2:-}; shift 2 2>/dev/null || { sed -n '2,10p' "$0"; exit 2; }
 [[ $id =~ ^d[0-9][0-9]$ ]] || { echo "the first word is a lesson, for example d19"; exit 2; }
-# both Macs share the checks: four at a time there (the other project also uses that Mac), four here. Labs run only there, three at a time
-[ -z "${DFZ_PLACE:-}" ] && { P=m2:${M2_PLACES:-4},here:4; [[ $what = lab || $what = run ]] && P=lab:3; exec python3 redo/tools/turn.py $P 0 -- "$L/redo/tools/m2.sh" "$id" "$what" "$@"; }
+# both Macs share the checks: four at a time there (the other project also uses that Mac), four here. Labs run only there, five at a time
+[ -z "${DFZ_PLACE:-}" ] && { P=m2:${M2_PLACES:-4},here:4; [[ $what = lab || $what = run ]] && P=lab:5; exec python3 redo/tools/turn.py $P 0 -- "$L/redo/tools/m2.sh" "$id" "$what" "$@"; }
 back_runs=
 case $what in
   lab) C=(bash "$@"); back_runs=1;;

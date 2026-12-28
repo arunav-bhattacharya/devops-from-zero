@@ -1,0 +1,225 @@
+Docker 29.5.2, store overlayfs
+
+## box 1: Ask your computer for its Python
+$ python3 --version
+Python 3.15.2
+$ python3 -c "from datetime import UTC"
+
+$ echo $?
+0
+
+## box 2: See the walls of a container
+$ python3 -c "import os; print(os.getpid())"
+27268
+$ docker run --rm python:3.14-slim python -c "import os; print(os.getpid())"
+Unable to find image 'python:3.14-slim' locally
+3.14-slim: Pulling from library/python
+0ae2d03beb73: Pulling fs layer
+6cb7ad514658: Pulling fs layer
+c7c16d3ef33b: Pulling fs layer
+0ae2d03beb73: Download complete
+c7c16d3ef33b: Download complete
+6cb7ad514658: Download complete
+c7c16d3ef33b: Pull complete
+149ee5b2b51f: Download complete
+395cf8915582: Download complete
+0ae2d03beb73: Pull complete
+6cb7ad514658: Pull complete
+Digest: sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0
+Status: Downloaded newer image for python:3.14-slim
+1
+$ docker run --rm python:3.14-slim ls /
+bin
+boot
+dev
+etc
+home
+lib
+media
+mnt
+opt
+proc
+root
+run
+sbin
+srv
+sys
+tmp
+usr
+var
+$ docker run --rm python:3.14-slim hostname
+d0b0d0b036b6
+
+## box 3: Make the error of the server on your desk
+$ docker run --rm python:3.10-slim python -c "from datetime import UTC"
+Unable to find image 'python:3.10-slim' locally
+3.10-slim: Pulling from library/python
+e438e1ba382f: Pulling fs layer
+79f4d98c31c2: Pulling fs layer
+11ac7ae14ecd: Pulling fs layer
+bbeda6b4abb7: Pulling fs layer
+e438e1ba382f: Download complete
+79f4d98c31c2: Download complete
+11ac7ae14ecd: Download complete
+bbeda6b4abb7: Download complete
+526728481e11: Download complete
+cc75c54b9450: Download complete
+bbeda6b4abb7: Pull complete
+79f4d98c31c2: Pull complete
+11ac7ae14ecd: Pull complete
+e438e1ba382f: Pull complete
+Digest: sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d
+Status: Downloaded newer image for python:3.10-slim
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ImportError: cannot import name 'UTC' from 'datetime' (/usr/local/lib/python3.10/datetime.py)
+[exit 1]
+$ docker run --rm python:3.14-slim python -c "from datetime import UTC"
+
+$ docker run --rm python:3.13-slim python --version
+Python 3.13.18
+$ docker image ls python
+IMAGE              ID             DISK USAGE   CONTENT SIZE   EXTRA
+python:3.10-slim   6ff506466f8b        211MB         47.6MB        
+python:3.13-slim   8ecf205d1da0        204MB         45.6MB        
+python:3.14-slim   6d1ef73b35eb        207MB         46.3MB        
+
+## box 4: Open a port, then use it two times
+$ docker run -d --name web -p 8080:80 nginx:1.28
+04deca7ef29d63ebab8bc3272403d56901af11560ddba965b33c4c24cffb1edb
+$ curl localhost:8080
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+html { color-scheme: light dark; }
+body { width: 35em; margin: 0 auto;
+font-family: Tahoma, Verdana, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<h1>Welcome to nginx!</h1>
+<p>If you see this page, the nginx web server is successfully installed and
+working. Further configuration is required.</p>
+
+<p>For online documentation and support please refer to
+<a href="http://nginx.org/">nginx.org</a>.<br/>
+Commercial support is available at
+<a href="http://nginx.com/">nginx.com</a>.</p>
+
+<p><em>Thank you for using nginx.</em></p>
+</body>
+</html>
+$ docker run -d --name second -p 8080:80 nginx:1.28
+7d2e33afe71698373398a3f650ea2c1b03b594ca854f8eaa0382cbe0ed4d0757
+docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint second (8f117cc18ef425ac0b8528c9342be2a9a319298b311f9477208024aff20b3fdc): Bind for 0.0.0.0:8080 failed: port is already allocated
+
+Run 'docker run --help' for more information
+[exit 125]
+$ docker rm second
+second
+$ docker run -d --name second -p 8081:80 nginx:1.28
+e79e20b14cd1630ea9af35f44600158618ce6fddeda59a7bf1159a9294608b68
+$ curl -I localhost:8081
+HTTP/1.1 200 OK
+Server: nginx/1.28.3
+Date: Mon, 28 Dec 2026 14:06:07 GMT
+Content-Type: text/html
+Content-Length: 615
+Last-Modified: Tue, 24 Mar 2026 18:33:23 GMT
+Connection: keep-alive
+ETag: "69c2d8f3-267"
+Accept-Ranges: bytes
+$ docker rm -f second
+second
+
+## box 5: Find your request in the log
+$ curl localhost:8080/tools
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx/1.28.3</center>
+</body>
+</html>
+$ docker logs --tail 2 web
+2026/12/28 14:06:07 [error] 33#33: *5 open() "/usr/share/nginx/html/tools" failed (2: No such file or directory), client: 172.17.0.1, server: localhost, request: "GET /tools HTTP/1.1", host: "localhost:8080"
+172.17.0.1 - - [28/Dec/2026:14:06:07 +0000] "GET /tools HTTP/1.1" 404 153 "-" "curl/8.7.1" "-"
+$ docker exec web grep PRETTY /etc/os-release
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+$ docker exec web ls /usr/share/nginx/html
+50x.html
+index.html
+
+## box 6: Stop, look, start, remove
+$ docker stop web
+web
+$ docker ps -a
+CONTAINER ID   IMAGE        COMMAND                  CREATED          STATUS                              PORTS     NAMES
+04deca7ef29d   nginx:1.28   "/docker-entrypoint.…"   11 seconds ago   Exited (0) Less than a second ago             web
+$ docker start web
+web
+$ docker logs web 2>&1 | grep GET
+172.17.0.1 - - [28/Dec/2026:14:05:59 +0000] "GET / HTTP/1.0" 200 615 "-" "-" "-"
+172.17.0.1 - - [28/Dec/2026:14:05:59 +0000] "GET / HTTP/1.1" 200 615 "-" "curl/8.7.1" "-"
+172.17.0.1 - - [28/Dec/2026:14:06:00 +0000] "GET / HTTP/1.0" 200 615 "-" "-" "-"
+172.17.0.1 - - [28/Dec/2026:14:06:07 +0000] "GET / HTTP/1.0" 200 615 "-" "-" "-"
+2026/12/28 14:06:07 [error] 33#33: *5 open() "/usr/share/nginx/html/tools" failed (2: No such file or directory), client: 172.17.0.1, server: localhost, request: "GET /tools HTTP/1.1", host: "localhost:8080"
+172.17.0.1 - - [28/Dec/2026:14:06:07 +0000] "GET /tools HTTP/1.1" 404 153 "-" "curl/8.7.1" "-"
+172.17.0.1 - - [28/Dec/2026:14:06:09 +0000] "GET / HTTP/1.0" 200 615 "-" "-" "-"
+$ docker rm web
+Error response from daemon: cannot remove container "web": container is running: stop the container before removing or force remove
+[exit 1]
+$ docker stop web
+web
+$ docker rm web
+web
+$ docker ps -a
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+
+## box 7: Start the shop, first with the wrong Python
+$ docker run -d --name nailbox -p 8000:8000 -v "$PWD":/app -w /app python:3.10-slim python app.py
+8b6d25e7051dc81211e86fd66795ce254063aeff86fb8772e9a26233bba3c67c
+$ curl localhost:8000
+curl: (7) Failed to connect to localhost port 8000 after 0 ms: Couldn't connect to server
+[exit 7]
+$ docker ps -a
+CONTAINER ID   IMAGE              COMMAND           CREATED        STATUS                    PORTS     NAMES
+8b6d25e7051d   python:3.10-slim   "python app.py"   1 second ago   Exited (1) 1 second ago             nailbox
+$ docker logs nailbox
+Traceback (most recent call last):
+  File "/app/app.py", line 5, in <module>
+    from datetime import UTC, datetime
+ImportError: cannot import name 'UTC' from 'datetime' (/usr/local/lib/python3.10/datetime.py)
+$ docker rm nailbox
+nailbox
+$ docker run -d --name nailbox -p 8000:8000 -v "$PWD":/app -w /app python:3.14-slim python app.py
+0f6aceeeb4266df2eb77803fe40f9574903e65ba7a845eee7eaa1e1afbb07a15
+$ curl localhost:8000
+Nailbox 0.9 is open. Time: 14:06 UTC
+$ docker rm -f nailbox
+nailbox
+
+## the lab
+$ docker run --rm -v "$PWD":/app -w /app python:3.10-slim python -m unittest
+E
+======================================================================
+ERROR: test_app (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_app
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/unittest/loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/local/lib/python3.10/unittest/loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "/app/test_app.py", line 2, in <module>
+    from datetime import UTC, datetime
+ImportError: cannot import name 'UTC' from 'datetime' (/usr/local/lib/python3.10/datetime.py)
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+[exit 1]

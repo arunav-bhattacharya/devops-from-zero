@@ -2,43 +2,44 @@
 ## box 1: Build the image with the token
 $ docker run -d --name packages -p 8022:8022 -e TOKEN=nbx-practice-4711 \
     -v "$PWD/packages":/srv python:3.13-slim python /srv/store.py
-c1e8ad56ad1e14f8c79ef85d64c6e4dfc6201f55e7192c034cbadebf2265b852
+75d8d8105e6073e56f6e044a19c0fbedb29d57ae4ca987442f6fdfcb832836df
 $ cp pip.conf.example pip.conf
 
 $ docker build -f Dockerfile.first -t nailbox:1.1 .
-#0 building with "desktop-linux" instance using docker driver
+#0 building with "default" instance using docker driver
 
-#1 [1/6] FROM docker.io/library/python:3.13-slim
+#1 [internal] load build definition from Dockerfile.first
+#1 transferring dockerfile: 228B done
 #1 DONE 0.0s
 
-#2 [internal] load build definition from Dockerfile.first
-#2 transferring dockerfile: 228B done
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
 #2 DONE 0.0s
 
-#3 [internal] load metadata for docker.io/library/python:3.13-slim
+#3 [internal] load .dockerignore
+#3 transferring context: 56B done
 #3 DONE 0.0s
 
-#4 [internal] load .dockerignore
-#4 transferring context: 56B done
+#4 [internal] load build context
+#4 transferring context: 1.21kB done
 #4 DONE 0.0s
 
-#5 [internal] load build context
-#5 transferring context: 1.21kB done
+#5 [1/7] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#5 resolve docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f 0.0s done
 #5 DONE 0.0s
 
-#6 [5/7] RUN pip install -r requirements.txt
+#6 [2/7] WORKDIR /app
 #6 CACHED
 
-#7 [2/6] WORKDIR /app
+#7 [6/7] RUN rm /etc/pip.conf
 #7 CACHED
 
-#8 [4/7] COPY requirements.txt .
+#8 [3/7] COPY pip.conf /etc/pip.conf
 #8 CACHED
 
-#9 [6/7] RUN rm /etc/pip.conf
+#9 [5/7] RUN pip install -r requirements.txt
 #9 CACHED
 
-#10 [3/7] COPY pip.conf /etc/pip.conf
+#10 [4/7] COPY requirements.txt .
 #10 CACHED
 
 #11 [7/7] COPY app.py .
@@ -46,9 +47,15 @@ $ docker build -f Dockerfile.first -t nailbox:1.1 .
 
 #12 exporting to image
 #12 exporting layers done
-#12 writing image sha256:0ba8a603ab57379438720067a13eee0d9455b5d5be1b4b596aabd32b41a36746 done
+#12 exporting manifest sha256:20008b455ceb465110eaadd891114e96570ca2daa2bf1d6625960ac6070acda0 done
+#12 exporting config sha256:9229e01e17f4558dae60bb724c92329f730d2a2c1272080d8ff227b24268434d done
+#12 exporting attestation manifest sha256:113c7eec8f115a6e97b2e2b05005c5c9a3fb7560e70e93b4a744ec3741274771 0.0s done
+#12 exporting manifest list sha256:0bf8cdd93cea3ebd2b21f4918bec39c470a2f73122c9af3f8643786b0dcc50b4
+#12 exporting manifest list sha256:0bf8cdd93cea3ebd2b21f4918bec39c470a2f73122c9af3f8643786b0dcc50b4 0.0s done
 #12 naming to docker.io/library/nailbox:1.1 done
-#12 DONE 0.0s
+#12 unpacking to docker.io/library/nailbox:1.1
+#12 unpacking to docker.io/library/nailbox:1.1 0.2s done
+#12 DONE 0.3s
 $ docker run --rm nailbox:1.1 cat /etc/pip.conf
 cat: /etc/pip.conf: No such file or directory
 [exit 1]
@@ -62,35 +69,35 @@ $ tar -xOf layers/6.tar etc/pip.conf
 index-url = http://build:nbx-practice-4711@host.docker.internal:8022/simple/
 trusted-host = host.docker.internal
 $ docker history nailbox:1.1
-IMAGE          CREATED         CREATED BY                                      SIZE      COMMENT
-0ba8a603ab57   8 minutes ago   CMD ["python" "app.py"]                         0B        buildkit.dockerfile.v0
-<missing>      8 minutes ago   COPY app.py . # buildkit                        938B      buildkit.dockerfile.v0
-<missing>      8 minutes ago   RUN /bin/sh -c rm /etc/pip.conf # buildkit      0B        buildkit.dockerfile.v0
-<missing>      8 minutes ago   RUN /bin/sh -c pip install -r requirements.t…   10.1MB    buildkit.dockerfile.v0
-<missing>      8 minutes ago   COPY requirements.txt . # buildkit              36B       buildkit.dockerfile.v0
-<missing>      8 minutes ago   COPY pip.conf /etc/pip.conf # buildkit          123B      buildkit.dockerfile.v0
-<missing>      2 hours ago     WORKDIR /app                                    0B        buildkit.dockerfile.v0
-<missing>      9 days ago      CMD ["python3"]                                 0B        buildkit.dockerfile.v0
-<missing>      9 days ago      RUN /bin/sh -c set -eux;  for src in idle3 p…   36B       buildkit.dockerfile.v0
-<missing>      9 days ago      RUN /bin/sh -c set -eux;   savedAptMark="$(a…   39MB      buildkit.dockerfile.v0
-<missing>      9 days ago      ENV PYTHON_SHA256=abb0102e6d4ae027509bcb8232…   0B        buildkit.dockerfile.v0
-<missing>      9 days ago      ENV PYTHON_VERSION=3.13.18                      0B        buildkit.dockerfile.v0
-<missing>      9 days ago      ENV GPG_KEY=7169605F62C751356D054A26A821E680…   0B        buildkit.dockerfile.v0
-<missing>      9 days ago      RUN /bin/sh -c set -eux;  apt-get update;  a…   3.72MB    buildkit.dockerfile.v0
-<missing>      9 days ago      ENV LANG=C.UTF-8                                0B        buildkit.dockerfile.v0
-<missing>      9 days ago      ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B        buildkit.dockerfile.v0
-<missing>      10 days ago     # debian.sh --arch 'arm64' out/ 'trixie' '@1…   101MB     debuerreotype 0.18
+IMAGE          CREATED          CREATED BY                                      SIZE      COMMENT
+0bf8cdd93cea   2 minutes ago    CMD ["python" "app.py"]                         0B        buildkit.dockerfile.v0
+<missing>      2 minutes ago    COPY app.py . # buildkit                        12.3kB    buildkit.dockerfile.v0
+<missing>      2 minutes ago    RUN /bin/sh -c rm /etc/pip.conf # buildkit      8.19kB    buildkit.dockerfile.v0
+<missing>      2 minutes ago    RUN /bin/sh -c pip install -r requirements.t…   12.2MB    buildkit.dockerfile.v0
+<missing>      2 minutes ago    COPY requirements.txt . # buildkit              12.3kB    buildkit.dockerfile.v0
+<missing>      2 minutes ago    COPY pip.conf /etc/pip.conf # buildkit          12.3kB    buildkit.dockerfile.v0
+<missing>      48 minutes ago   WORKDIR /app                                    8.19kB    buildkit.dockerfile.v0
+<missing>      9 days ago       CMD ["python3"]                                 0B        buildkit.dockerfile.v0
+<missing>      9 days ago       RUN /bin/sh -c set -eux;  for src in idle3 p…   16.4kB    buildkit.dockerfile.v0
+<missing>      9 days ago       RUN /bin/sh -c set -eux;   savedAptMark="$(a…   43.8MB    buildkit.dockerfile.v0
+<missing>      9 days ago       ENV PYTHON_SHA256=abb0102e6d4ae027509bcb8232…   0B        buildkit.dockerfile.v0
+<missing>      9 days ago       ENV PYTHON_VERSION=3.13.18                      0B        buildkit.dockerfile.v0
+<missing>      9 days ago       ENV GPG_KEY=7169605F62C751356D054A26A821E680…   0B        buildkit.dockerfile.v0
+<missing>      9 days ago       RUN /bin/sh -c set -eux;  apt-get update;  a…   4.84MB    buildkit.dockerfile.v0
+<missing>      9 days ago       ENV LANG=C.UTF-8                                0B        buildkit.dockerfile.v0
+<missing>      9 days ago       ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago      # debian.sh --arch 'arm64' out/ 'trixie' '@1…   110MB     debuerreotype 0.18
 
 ## box 3: Lend the token to one step
 $ docker build -q -f Dockerfile.arg --build-arg TOKEN=nbx-practice-4711 \
     -t nailbox:arg .
-sha256:8b627697f5e93ec9c1d9df6679a5ca92ca91fb5938eee9f684ec8b6034724f2b
+sha256:275e22d214ba714a437463a86397edb21f34b38c624534cda3aae0a4a70925a6
 $ docker history --no-trunc nailbox:arg | grep -o "TOKEN=nbx[^ ]*"
 TOKEN=nbx-practice-4711
 TOKEN=nbx-practice-4711
 $ docker build -f Dockerfile.secret \
     --secret id=pipconf,src=pip.conf -t nailbox:1.2 .
-#0 building with "desktop-linux" instance using docker driver
+#0 building with "default" instance using docker driver
 
 #1 [internal] load build definition from Dockerfile.secret
 #1 transferring dockerfile: 238B done
@@ -103,20 +110,21 @@ $ docker build -f Dockerfile.secret \
 #3 transferring context: 56B done
 #3 DONE 0.0s
 
-#4 [stage-0 1/5] FROM docker.io/library/python:3.13-slim
+#4 [internal] load build context
+#4 transferring context: 63B done
 #4 DONE 0.0s
 
-#5 [internal] load build context
-#5 transferring context: 63B done
+#5 [stage-0 1/5] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#5 resolve docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f 0.0s done
 #5 DONE 0.0s
 
-#6 [stage-0 3/5] COPY requirements.txt .
+#6 [stage-0 2/5] WORKDIR /app
 #6 CACHED
 
-#7 [stage-0 4/5] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install -r requirements.txt
+#7 [stage-0 3/5] COPY requirements.txt .
 #7 CACHED
 
-#8 [stage-0 2/5] WORKDIR /app
+#8 [stage-0 4/5] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install -r requirements.txt
 #8 CACHED
 
 #9 [stage-0 5/5] COPY app.py .
@@ -124,9 +132,14 @@ $ docker build -f Dockerfile.secret \
 
 #10 exporting to image
 #10 exporting layers done
-#10 writing image sha256:6706bbb7b388f2c680d41d81a0f0834a859f40c879e9b823c8db20c8e4ac2b81 done
+#10 exporting manifest sha256:20c880c6bfac5864d1ee1e6a6a76211e6f1d41bf5504759287551a3b5c523a2d done
+#10 exporting config sha256:323cc01cce835cddcaefad451c3c028f780a4091da8e6a79f5c67dcf224f544f done
+#10 exporting attestation manifest sha256:1ba54628dc98d4abcd7f96a5ab8ebb41df7e80e99612ec85d258e3bff0d48fb5 0.0s done
+#10 exporting manifest list sha256:1d92bdfd114a66f58c0dce9c7c579a1078af4fb265098a56dd824487a062ad29 done
 #10 naming to docker.io/library/nailbox:1.2 done
-#10 DONE 0.0s
+#10 unpacking to docker.io/library/nailbox:1.2
+#10 unpacking to docker.io/library/nailbox:1.2 0.2s done
+#10 DONE 0.2s
 $ ./open-layers.sh nailbox:1.2 pip.conf
 8 layers, and no pip.conf
 $ docker history --no-trunc nailbox:1.2 | grep -c nbx-practice
@@ -135,7 +148,7 @@ $ docker history --no-trunc nailbox:1.2 | grep -c nbx-practice
 
 ## box 4: Build in two stages
 $ docker build --secret id=pipconf,src=pip.conf -t nailbox:1.2 .
-#0 building with "desktop-linux" instance using docker driver
+#0 building with "default" instance using docker driver
 
 #1 [internal] load build definition from Dockerfile
 #1 transferring dockerfile: 393B done
@@ -148,11 +161,12 @@ $ docker build --secret id=pipconf,src=pip.conf -t nailbox:1.2 .
 #3 transferring context: 56B done
 #3 DONE 0.0s
 
-#4 [build 1/3] FROM docker.io/library/python:3.13-slim
+#4 [internal] load build context
+#4 transferring context: 63B done
 #4 DONE 0.0s
 
-#5 [internal] load build context
-#5 transferring context: 63B done
+#5 [build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#5 resolve docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f 0.0s done
 #5 DONE 0.0s
 
 #6 [stage-1 2/6] RUN pip uninstall -y pip
@@ -161,16 +175,16 @@ $ docker build --secret id=pipconf,src=pip.conf -t nailbox:1.2 .
 #7 [build 2/3] COPY requirements.txt .
 #7 CACHED
 
-#8 [stage-1 3/6] RUN useradd --uid 10001 app
+#8 [stage-1 5/6] COPY --from=build /libs /libs
 #8 CACHED
 
-#9 [stage-1 4/6] WORKDIR /app
+#9 [build 3/3] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install --target=/libs -r requirements.txt
 #9 CACHED
 
-#10 [build 3/3] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install --target=/libs -r requirements.txt
+#10 [stage-1 3/6] RUN useradd --uid 10001 app
 #10 CACHED
 
-#11 [stage-1 5/6] COPY --from=build /libs /libs
+#11 [stage-1 4/6] WORKDIR /app
 #11 CACHED
 
 #12 [stage-1 6/6] COPY app.py .
@@ -178,9 +192,13 @@ $ docker build --secret id=pipconf,src=pip.conf -t nailbox:1.2 .
 
 #13 exporting to image
 #13 exporting layers done
-#13 writing image sha256:388f296753202ecacd28333aef0d3c7ce0623d0041637568c1fd5e15cc62f00b done
+#13 exporting manifest sha256:278beb1c5231317d3f892d1c8119e006171d4e1023fa85bec6af204714888bfa done
+#13 exporting config sha256:03b5dd80b1a9b10fee71a9dc440f60545db428e3cd46eabd7c4d1745fa62ea35 done
+#13 exporting attestation manifest sha256:db9b5d810da049f0cc960f2896457687f8b9932e0ad0467671804a6fd100a4c0 0.0s done
+#13 exporting manifest list sha256:96bb41dd4e2b5f4c9a546194f0dfb421ec6987b689807e141e49eaf7d1e30206 done
 #13 naming to docker.io/library/nailbox:1.2 done
-#13 DONE 0.0s
+#13 unpacking to docker.io/library/nailbox:1.2 done
+#13 DONE 0.1s
 $ docker run --rm nailbox:1.2 ls /libs
 __pycache__
 jinja2
@@ -198,9 +216,9 @@ Run 'docker run --help' for more information
 [exit 127]
 $ docker images nailbox
 IMAGE                 ID             DISK USAGE   CONTENT SIZE   EXTRA
-nailbox:1.1   0ba8a603ab57        154MB             0B        
-nailbox:1.2   388f29675320        149MB             0B        
-nailbox:arg   8b627697f5e9        154MB             0B        
+nailbox:1.1   0bf8cdd93cea        218MB         47.6MB        
+nailbox:1.2   96bb41dd4e2b        210MB         45.5MB        
+nailbox:arg   275e22d214ba        218MB         47.6MB        
 
 ## box 5: Try to change the code
 $ docker run --rm nailbox:1.1 id
@@ -215,16 +233,16 @@ sh: 1: cannot create app.py: Permission denied
 
 ## box 6: Scan, repair, scan again
 $ trivy image --ignore-unfixed nailbox:1.2
-2026-12-28T00:06:48-07:00	INFO	[vuln] Vulnerability scanning is enabled
-2026-12-28T00:06:48-07:00	INFO	[secret] Secret scanning is enabled
-2026-12-28T00:06:48-07:00	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
-2026-12-28T00:06:48-07:00	INFO	[secret] Please see https://trivy.dev/docs/v0.77/guide/scanner/secret#recommendation for faster secret detection
-2026-12-28T00:06:48-07:00	INFO	Detected OS	family="debian" version="13.8"
-2026-12-28T00:06:48-07:00	INFO	[debian] Detecting vulnerabilities...	os_version="13" pkg_num=87
-2026-12-28T00:06:48-07:00	INFO	Number of language-specific files	num=1
-2026-12-28T00:06:48-07:00	INFO	[python-pkg] Detecting vulnerabilities...
-2026-12-28T00:06:48-07:00	WARN	Using severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.77/guide/scanner/vulnerability#severity-selection for details.
-2026-12-28T00:06:48-07:00	INFO	Table result includes only package filenames. Use '--format json' option to get the full path to the package file.
+2026-12-28T07:12:00-07:00	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-28T07:12:00-07:00	INFO	[secret] Secret scanning is enabled
+2026-12-28T07:12:00-07:00	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+2026-12-28T07:12:00-07:00	INFO	[secret] Please see https://trivy.dev/docs/v0.77/guide/scanner/secret#recommendation for faster secret detection
+2026-12-28T07:12:00-07:00	INFO	Detected OS	family="debian" version="13.8"
+2026-12-28T07:12:00-07:00	INFO	[debian] Detecting vulnerabilities...	os_version="13" pkg_num=87
+2026-12-28T07:12:00-07:00	INFO	Number of language-specific files	num=1
+2026-12-28T07:12:00-07:00	INFO	[python-pkg] Detecting vulnerabilities...
+2026-12-28T07:12:00-07:00	WARN	Using severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.77/guide/scanner/vulnerability#severity-selection for details.
+2026-12-28T07:12:00-07:00	INFO	Table result includes only package filenames. Use '--format json' option to get the full path to the package file.
 
 Report Summary
 
@@ -266,7 +284,7 @@ Total: 3 (UNKNOWN: 0, LOW: 0, MEDIUM: 3, HIGH: 0, CRITICAL: 0)
 $ sed -i.bak 's/3.1.4/3.1.6/' requirements.txt
 
 $ docker build --secret id=pipconf,src=pip.conf -t nailbox:1.2 .
-#0 building with "desktop-linux" instance using docker driver
+#0 building with "default" instance using docker driver
 
 #1 [internal] load build definition from Dockerfile
 #1 transferring dockerfile: 393B done
@@ -279,29 +297,30 @@ $ docker build --secret id=pipconf,src=pip.conf -t nailbox:1.2 .
 #3 transferring context: 56B done
 #3 DONE 0.0s
 
-#4 [build 1/3] FROM docker.io/library/python:3.13-slim
+#4 [internal] load build context
+#4 transferring context: 109B done
 #4 DONE 0.0s
 
-#5 [internal] load build context
-#5 transferring context: 109B done
+#5 [build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#5 resolve docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f 0.0s done
 #5 DONE 0.0s
 
-#6 [stage-1 5/6] COPY --from=build /libs /libs
+#6 [stage-1 3/6] RUN useradd --uid 10001 app
 #6 CACHED
 
-#7 [stage-1 2/6] RUN pip uninstall -y pip
+#7 [build 2/3] COPY requirements.txt .
 #7 CACHED
 
-#8 [stage-1 4/6] WORKDIR /app
+#8 [stage-1 5/6] COPY --from=build /libs /libs
 #8 CACHED
 
-#9 [build 2/3] COPY requirements.txt .
+#9 [stage-1 4/6] WORKDIR /app
 #9 CACHED
 
-#10 [build 3/3] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install --target=/libs -r requirements.txt
+#10 [stage-1 2/6] RUN pip uninstall -y pip
 #10 CACHED
 
-#11 [stage-1 3/6] RUN useradd --uid 10001 app
+#11 [build 3/3] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install --target=/libs -r requirements.txt
 #11 CACHED
 
 #12 [stage-1 6/6] COPY app.py .
@@ -309,19 +328,24 @@ $ docker build --secret id=pipconf,src=pip.conf -t nailbox:1.2 .
 
 #13 exporting to image
 #13 exporting layers done
-#13 writing image sha256:ac55bb983a8d9413c447d0fff18ea1f7bd1fd93b1cea42be0b169c9021a2fdcc done
+#13 exporting manifest sha256:93b8e16d2c85125cefe02194281e5bd6961cb297cf31d03c15e53507ec7ec3d0 done
+#13 exporting config sha256:115339ff09ccf3edfc83290798084200800effeaea15ec2fb4dddfdeb9689489 done
+#13 exporting attestation manifest sha256:daa8bf17a7f8d8037154703eb39204030926cd9f545cb1a96f742da1f3dab385 0.0s done
+#13 exporting manifest list sha256:eecc063091d530725d0036e3bbdfff0331ec96beecfac085234207934cf41ba2 done
+#13 naming to docker.io/library/nailbox:1.2
 #13 naming to docker.io/library/nailbox:1.2 done
-#13 DONE 0.0s
+#13 unpacking to docker.io/library/nailbox:1.2 0.0s done
+#13 DONE 0.1s
 $ trivy image --ignore-unfixed nailbox:1.2
-2026-12-28T00:06:49-07:00	INFO	[vuln] Vulnerability scanning is enabled
-2026-12-28T00:06:49-07:00	INFO	[secret] Secret scanning is enabled
-2026-12-28T00:06:49-07:00	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
-2026-12-28T00:06:49-07:00	INFO	[secret] Please see https://trivy.dev/docs/v0.77/guide/scanner/secret#recommendation for faster secret detection
-2026-12-28T00:06:49-07:00	INFO	Detected OS	family="debian" version="13.8"
-2026-12-28T00:06:49-07:00	INFO	[debian] Detecting vulnerabilities...	os_version="13" pkg_num=87
-2026-12-28T00:06:49-07:00	INFO	Number of language-specific files	num=1
-2026-12-28T00:06:49-07:00	INFO	[python-pkg] Detecting vulnerabilities...
-2026-12-28T00:06:49-07:00	WARN	Using severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.77/guide/scanner/vulnerability#severity-selection for details.
+2026-12-28T07:12:00-07:00	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-28T07:12:00-07:00	INFO	[secret] Secret scanning is enabled
+2026-12-28T07:12:00-07:00	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+2026-12-28T07:12:00-07:00	INFO	[secret] Please see https://trivy.dev/docs/v0.77/guide/scanner/secret#recommendation for faster secret detection
+2026-12-28T07:12:00-07:00	INFO	Detected OS	family="debian" version="13.8"
+2026-12-28T07:12:00-07:00	INFO	[debian] Detecting vulnerabilities...	os_version="13" pkg_num=87
+2026-12-28T07:12:00-07:00	INFO	Number of language-specific files	num=1
+2026-12-28T07:12:00-07:00	INFO	[python-pkg] Detecting vulnerabilities...
+2026-12-28T07:12:00-07:00	WARN	Using severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.77/guide/scanner/vulnerability#severity-selection for details.
 
 Report Summary
 
@@ -342,7 +366,7 @@ Legend:
 
 ## box 7: Build for two processors, and look as a stranger
 $ docker run -d --name registry -p 5001:5000 registry:3.1.5
-f708197f60271d642011509b9f754c9779dec9580680cd812aa73584395a2106
+d586e2b04a039ba388e8cff640a974f01e3457509a80d3752bd2a54df9fda301
 $ docker buildx create --name both --driver-opt network=host
 both
 $ docker build --builder both --platform linux/amd64,linux/arm64 \
@@ -352,20 +376,23 @@ $ docker build --builder both --platform linux/amd64,linux/arm64 \
 
 #1 [internal] booting buildkit
 #1 pulling image moby/buildkit:buildx-stable-1
-#1 pulling image moby/buildkit:buildx-stable-1 0.6s done
+#1 pulling image moby/buildkit:buildx-stable-1 1.3s done
 #1 creating container buildx_buildkit_both0
-#1 creating container buildx_buildkit_both0 0.4s done
-#1 DONE 1.0s
+#1 creating container buildx_buildkit_both0 0.8s done
+#1 DONE 2.1s
 
 #2 [internal] load build definition from Dockerfile
-#2 transferring dockerfile: 393B done
-#2 DONE 0.0s
+#2 transferring dockerfile: 393B 0.0s done
+#2 DONE 0.1s
 
-#3 [linux/amd64 internal] load metadata for docker.io/library/python:3.13-slim
+#3 [linux/arm64 internal] load metadata for docker.io/library/python:3.13-slim
+#3 ...
+
+#4 [linux/amd64 internal] load metadata for docker.io/library/python:3.13-slim
+#4 DONE 0.9s
+
+#3 [linux/arm64 internal] load metadata for docker.io/library/python:3.13-slim
 #3 DONE 0.9s
-
-#4 [linux/arm64 internal] load metadata for docker.io/library/python:3.13-slim
-#4 DONE 1.0s
 
 #5 [internal] load .dockerignore
 #5 transferring context: 56B done
@@ -375,91 +402,98 @@ $ docker build --builder both --platform linux/amd64,linux/arm64 \
 #6 transferring context: 1.05kB done
 #6 DONE 0.0s
 
-#7 [linux/amd64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#7 [linux/arm64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
 #7 resolve docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f 0.0s done
-#7 DONE 0.1s
+#7 sha256:1b282ffb122b6cbb84546919431911961982d0f3feaee2b20ca3a7eed024d61b 249B / 249B 0.1s done
+#7 sha256:0c2e7a4bd16813f055825a8a283a08a1596dda817f9c7e68e94170710d489aff 0B / 11.86MB 0.2s
+#7 sha256:0c2e7a4bd16813f055825a8a283a08a1596dda817f9c7e68e94170710d489aff 7.34MB / 11.86MB 0.3s
+#7 sha256:6a1be8c87e21d2f5fe5a5b6f5da6ca06294f62e02255f1c9c219d81a287e309b 0B / 1.23MB 0.2s
+#7 sha256:9ecb652be573c707bd41b8b97f2597c2edd52a5ca421b966f5c8fc8a118ba6ed 0B / 30.28MB 0.2s
+#7 sha256:0c2e7a4bd16813f055825a8a283a08a1596dda817f9c7e68e94170710d489aff 11.86MB / 11.86MB 0.4s done
+#7 sha256:6a1be8c87e21d2f5fe5a5b6f5da6ca06294f62e02255f1c9c219d81a287e309b 1.23MB / 1.23MB 0.3s done
+#7 sha256:9ecb652be573c707bd41b8b97f2597c2edd52a5ca421b966f5c8fc8a118ba6ed 2.10MB / 30.28MB 0.5s
+#7 sha256:9ecb652be573c707bd41b8b97f2597c2edd52a5ca421b966f5c8fc8a118ba6ed 5.24MB / 30.28MB 0.6s
+#7 sha256:9ecb652be573c707bd41b8b97f2597c2edd52a5ca421b966f5c8fc8a118ba6ed 9.44MB / 30.28MB 0.8s
+#7 sha256:9ecb652be573c707bd41b8b97f2597c2edd52a5ca421b966f5c8fc8a118ba6ed 14.68MB / 30.28MB 0.9s
+#7 sha256:9ecb652be573c707bd41b8b97f2597c2edd52a5ca421b966f5c8fc8a118ba6ed 19.92MB / 30.28MB 1.1s
+#7 sha256:9ecb652be573c707bd41b8b97f2597c2edd52a5ca421b966f5c8fc8a118ba6ed 25.17MB / 30.28MB 1.2s
+#7 sha256:9ecb652be573c707bd41b8b97f2597c2edd52a5ca421b966f5c8fc8a118ba6ed 28.31MB / 30.28MB 1.4s
+#7 sha256:9ecb652be573c707bd41b8b97f2597c2edd52a5ca421b966f5c8fc8a118ba6ed 30.28MB / 30.28MB 1.4s done
+#7 ...
 
-#8 [linux/arm64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#8 [linux/amd64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
 #8 resolve docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f 0.0s done
-#8 sha256:0c2e7a4bd16813f055825a8a283a08a1596dda817f9c7e68e94170710d489aff 0B / 11.86MB 0.2s
-#8 sha256:0c2e7a4bd16813f055825a8a283a08a1596dda817f9c7e68e94170710d489aff 1.05MB / 11.86MB 0.5s
-#8 sha256:6a1be8c87e21d2f5fe5a5b6f5da6ca06294f62e02255f1c9c219d81a287e309b 1.23MB / 1.23MB 0.2s done
-#8 sha256:0c2e7a4bd16813f055825a8a283a08a1596dda817f9c7e68e94170710d489aff 2.10MB / 11.86MB 0.6s
-#8 sha256:9ecb652be573c707bd41b8b97f2597c2edd52a5ca421b966f5c8fc8a118ba6ed 0B / 30.28MB 0.2s
-#8 sha256:1b282ffb122b6cbb84546919431911961982d0f3feaee2b20ca3a7eed024d61b 249B / 249B 0.2s done
-#8 sha256:0c2e7a4bd16813f055825a8a283a08a1596dda817f9c7e68e94170710d489aff 3.15MB / 11.86MB 0.8s
-#8 sha256:9ecb652be573c707bd41b8b97f2597c2edd52a5ca421b966f5c8fc8a118ba6ed 6.29MB / 30.28MB 0.3s
-#8 sha256:0c2e7a4bd16813f055825a8a283a08a1596dda817f9c7e68e94170710d489aff 4.19MB / 11.86MB 0.9s
-#8 sha256:9ecb652be573c707bd41b8b97f2597c2edd52a5ca421b966f5c8fc8a118ba6ed 12.58MB / 30.28MB 0.5s
-#8 sha256:0c2e7a4bd16813f055825a8a283a08a1596dda817f9c7e68e94170710d489aff 5.35MB / 11.86MB 1.1s
-#8 sha256:9ecb652be573c707bd41b8b97f2597c2edd52a5ca421b966f5c8fc8a118ba6ed 16.78MB / 30.28MB 0.6s
-#8 sha256:0c2e7a4bd16813f055825a8a283a08a1596dda817f9c7e68e94170710d489aff 7.34MB / 11.86MB 1.2s
-#8 sha256:9ecb652be573c707bd41b8b97f2597c2edd52a5ca421b966f5c8fc8a118ba6ed 20.97MB / 30.28MB 0.8s
+#8 sha256:4eff9693f1435b414630d37beac9b4d9a344001ea5021e198783314a590da22a 249B / 249B 0.2s done
+#8 sha256:6412bac4b93d3440bb6a5fd6d6c1cef7f3c61cbede27e3b9f32937480ceaad42 11.93MB / 11.93MB 0.4s done
+#8 sha256:44740977dfa3d34a6f7cd431e351d7c1b9e4db04e8ae10c500ecc517ebeb90d7 1.25MB / 1.25MB 0.3s done
+#8 sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 29.93MB / 29.93MB 1.2s done
+#8 DONE 1.7s
+
+#7 [linux/arm64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#7 extracting sha256:9ecb652be573c707bd41b8b97f2597c2edd52a5ca421b966f5c8fc8a118ba6ed
+#7 ...
+
+#8 [linux/amd64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#8 extracting sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b
+#8 extracting sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 4.9s done
+#8 DONE 6.7s
+
+#7 [linux/arm64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#7 ...
+
+#8 [linux/amd64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#8 extracting sha256:44740977dfa3d34a6f7cd431e351d7c1b9e4db04e8ae10c500ecc517ebeb90d7 0.1s done
+#8 extracting sha256:6412bac4b93d3440bb6a5fd6d6c1cef7f3c61cbede27e3b9f32937480ceaad42
 #8 ...
 
-#7 [linux/amd64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
-#7 sha256:4eff9693f1435b414630d37beac9b4d9a344001ea5021e198783314a590da22a 249B / 249B 0.1s done
-#7 sha256:6412bac4b93d3440bb6a5fd6d6c1cef7f3c61cbede27e3b9f32937480ceaad42 11.93MB / 11.93MB 0.4s done
-#7 sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 29.93MB / 29.93MB 1.5s done
-#7 sha256:44740977dfa3d34a6f7cd431e351d7c1b9e4db04e8ae10c500ecc517ebeb90d7 1.25MB / 1.25MB 0.3s done
-#7 DONE 1.6s
+#7 [linux/arm64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#7 extracting sha256:9ecb652be573c707bd41b8b97f2597c2edd52a5ca421b966f5c8fc8a118ba6ed 5.5s done
+#7 extracting sha256:6a1be8c87e21d2f5fe5a5b6f5da6ca06294f62e02255f1c9c219d81a287e309b 0.2s done
+#7 DONE 7.2s
 
-#8 [linux/arm64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
-#8 sha256:0c2e7a4bd16813f055825a8a283a08a1596dda817f9c7e68e94170710d489aff 8.39MB / 11.86MB 1.4s
-#8 sha256:9ecb652be573c707bd41b8b97f2597c2edd52a5ca421b966f5c8fc8a118ba6ed 26.21MB / 30.28MB 0.9s
-#8 sha256:0c2e7a4bd16813f055825a8a283a08a1596dda817f9c7e68e94170710d489aff 10.49MB / 11.86MB 1.5s
-#8 sha256:9ecb652be573c707bd41b8b97f2597c2edd52a5ca421b966f5c8fc8a118ba6ed 30.28MB / 30.28MB 1.0s done
-#8 extracting sha256:9ecb652be573c707bd41b8b97f2597c2edd52a5ca421b966f5c8fc8a118ba6ed
-#8 sha256:0c2e7a4bd16813f055825a8a283a08a1596dda817f9c7e68e94170710d489aff 11.86MB / 11.86MB 1.6s done
-#8 extracting sha256:9ecb652be573c707bd41b8b97f2597c2edd52a5ca421b966f5c8fc8a118ba6ed 0.7s done
-#8 DONE 2.4s
+#7 [linux/arm64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#7 extracting sha256:0c2e7a4bd16813f055825a8a283a08a1596dda817f9c7e68e94170710d489aff
+#7 ...
 
-#7 [linux/amd64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
-#7 extracting sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 0.6s done
-#7 extracting sha256:44740977dfa3d34a6f7cd431e351d7c1b9e4db04e8ae10c500ecc517ebeb90d7 0.0s done
-#7 extracting sha256:6412bac4b93d3440bb6a5fd6d6c1cef7f3c61cbede27e3b9f32937480ceaad42
-#7 extracting sha256:6412bac4b93d3440bb6a5fd6d6c1cef7f3c61cbede27e3b9f32937480ceaad42 0.4s done
-#7 DONE 2.6s
+#8 [linux/amd64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#8 extracting sha256:6412bac4b93d3440bb6a5fd6d6c1cef7f3c61cbede27e3b9f32937480ceaad42 0.6s done
+#8 DONE 7.3s
 
-#8 [linux/arm64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
-#8 extracting sha256:6a1be8c87e21d2f5fe5a5b6f5da6ca06294f62e02255f1c9c219d81a287e309b 0.1s done
-#8 extracting sha256:0c2e7a4bd16813f055825a8a283a08a1596dda817f9c7e68e94170710d489aff
-#8 ...
-
-#7 [linux/amd64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
-#7 extracting sha256:4eff9693f1435b414630d37beac9b4d9a344001ea5021e198783314a590da22a 0.0s done
-#7 DONE 2.7s
+#8 [linux/amd64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#8 extracting sha256:4eff9693f1435b414630d37beac9b4d9a344001ea5021e198783314a590da22a 0.0s done
+#8 DONE 7.4s
 
 #9 [linux/amd64 stage-1 2/6] RUN pip uninstall -y pip
 #9 ...
 
 #10 [linux/amd64 build 2/3] COPY requirements.txt .
-#10 DONE 0.6s
+#10 DONE 0.2s
+
+#7 [linux/arm64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#7 extracting sha256:0c2e7a4bd16813f055825a8a283a08a1596dda817f9c7e68e94170710d489aff 0.5s done
+#7 extracting sha256:1b282ffb122b6cbb84546919431911961982d0f3feaee2b20ca3a7eed024d61b 0.1s done
+#7 DONE 7.8s
 
 #11 [linux/amd64 build 3/3] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install --target=/libs -r requirements.txt
 #11 ...
 
-#8 [linux/arm64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
-#8 extracting sha256:0c2e7a4bd16813f055825a8a283a08a1596dda817f9c7e68e94170710d489aff 1.4s done
-#8 DONE 3.8s
-
-#8 [linux/arm64 build 1/3] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
-#8 extracting sha256:1b282ffb122b6cbb84546919431911961982d0f3feaee2b20ca3a7eed024d61b 0.0s done
-#8 DONE 3.9s
-
 #12 [linux/arm64 build 2/3] COPY requirements.txt .
-#12 DONE 0.4s
+#12 DONE 0.1s
 
-#13 [linux/arm64 stage-1 2/6] RUN pip uninstall -y pip
-#13 2.283 Found existing installation: pip 26.2.2
-#13 2.310 Uninstalling pip-26.2.2:
-#13 2.672   Successfully uninstalled pip-26.2.2
-#13 2.684 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
-#13 DONE 2.8s
+#13 [linux/arm64 build 3/3] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install --target=/libs -r requirements.txt
+#13 ...
 
-#14 [linux/arm64 build 3/3] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install --target=/libs -r requirements.txt
-#14 2.600 Looking in indexes: http://build:****@host.docker.internal:8022/simple/
-#14 ...
+#14 [linux/arm64 stage-1 2/6] RUN pip uninstall -y pip
+#14 1.628 Found existing installation: pip 26.2.2
+#14 1.651 Uninstalling pip-26.2.2:
+#14 1.828   Successfully uninstalled pip-26.2.2
+#14 1.841 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#14 DONE 1.9s
+
+#13 [linux/arm64 build 3/3] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install --target=/libs -r requirements.txt
+#13 1.971 Looking in indexes: http://build:****@host.docker.internal:8022/simple/
+#13 2.068 Collecting jinja2==3.1.6 (from -r requirements.txt (line 1))
+#13 ...
 
 #15 [linux/arm64 stage-1 3/6] RUN useradd --uid 10001 app
 #15 DONE 0.2s
@@ -467,23 +501,22 @@ $ docker build --builder both --platform linux/amd64,linux/arm64 \
 #16 [linux/arm64 stage-1 4/6] WORKDIR /app
 #16 DONE 0.0s
 
-#14 [linux/arm64 build 3/3] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install --target=/libs -r requirements.txt
-#14 2.692 Collecting jinja2==3.1.6 (from -r requirements.txt (line 1))
-#14 2.776   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
-#14 2.788 Collecting nailbox-prices==1.4.0 (from -r requirements.txt (line 2))
-#14 2.792   Downloading nailbox_prices-1.4.0-py3-none-any.whl (974 bytes)
-#14 2.867 Collecting MarkupSafe>=2.0 (from jinja2==3.1.6->-r requirements.txt (line 1))
-#14 2.884   Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (2.7 kB)
-#14 2.900 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
-#14 2.937 Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (24 kB)
-#14 3.016 Installing collected packages: nailbox-prices, MarkupSafe, jinja2
-#14 3.093 
-#14 3.094 Successfully installed MarkupSafe-3.0.4 jinja2-3.1.6 nailbox-prices-1.4.0
-#14 3.094 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
-#14 3.095 
-#14 3.095 [notice] A new release of pip is available: 26.2.2 -> 26.3.1
-#14 3.095 [notice] To update, run: pip install --upgrade pip
-#14 DONE 3.2s
+#13 [linux/arm64 build 3/3] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install --target=/libs -r requirements.txt
+#13 2.148   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+#13 2.170 Collecting nailbox-prices==1.4.0 (from -r requirements.txt (line 2))
+#13 2.176   Downloading nailbox_prices-1.4.0-py3-none-any.whl (974 bytes)
+#13 2.276 Collecting MarkupSafe>=2.0 (from jinja2==3.1.6->-r requirements.txt (line 1))
+#13 2.294   Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (2.7 kB)
+#13 2.315 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+#13 2.368 Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (24 kB)
+#13 2.515 Installing collected packages: nailbox-prices, MarkupSafe, jinja2
+#13 2.640 
+#13 2.641 Successfully installed MarkupSafe-3.0.4 jinja2-3.1.6 nailbox-prices-1.4.0
+#13 2.641 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#13 2.642 
+#13 2.642 [notice] A new release of pip is available: 26.2.2 -> 26.3.1
+#13 2.642 [notice] To update, run: pip install --upgrade pip
+#13 DONE 2.8s
 
 #9 [linux/amd64 stage-1 2/6] RUN pip uninstall -y pip
 #9 ...
@@ -495,17 +528,17 @@ $ docker build --builder both --platform linux/amd64,linux/arm64 \
 #18 DONE 0.0s
 
 #9 [linux/amd64 stage-1 2/6] RUN pip uninstall -y pip
-#9 13.39 Found existing installation: pip 26.2.2
-#9 13.59 Uninstalling pip-26.2.2:
-#9 14.02   Successfully uninstalled pip-26.2.2
-#9 14.10 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
-#9 DONE 14.6s
+#9 14.20 Found existing installation: pip 26.2.2
+#9 14.68 Uninstalling pip-26.2.2:
+#9 15.29   Successfully uninstalled pip-26.2.2
+#9 15.34 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#9 DONE 15.7s
 
 #11 [linux/amd64 build 3/3] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install --target=/libs -r requirements.txt
 #11 ...
 
 #19 [linux/amd64 stage-1 3/6] RUN useradd --uid 10001 app
-#19 DONE 0.3s
+#19 DONE 0.2s
 
 #11 [linux/amd64 build 3/3] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install --target=/libs -r requirements.txt
 #11 ...
@@ -514,47 +547,44 @@ $ docker build --builder both --platform linux/amd64,linux/arm64 \
 #20 DONE 0.0s
 
 #11 [linux/amd64 build 3/3] RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf     pip install --target=/libs -r requirements.txt
-#11 15.05 Looking in indexes: http://build:****@host.docker.internal:8022/simple/
-#11 15.42 Collecting jinja2==3.1.6 (from -r requirements.txt (line 1))
-#11 15.64   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
-#11 15.75 Collecting nailbox-prices==1.4.0 (from -r requirements.txt (line 2))
-#11 15.77   Downloading nailbox_prices-1.4.0-py3-none-any.whl (974 bytes)
-#11 16.36 Collecting MarkupSafe>=2.0 (from jinja2==3.1.6->-r requirements.txt (line 1))
-#11 16.38   Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
-#11 16.42 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
-#11 16.51 Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)
-#11 17.21 Installing collected packages: nailbox-prices, MarkupSafe, jinja2
-#11 18.03 
-#11 18.04 Successfully installed MarkupSafe-3.0.4 jinja2-3.1.6 nailbox-prices-1.4.0
-#11 18.04 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
-#11 18.05 
-#11 18.05 [notice] A new release of pip is available: 26.2.2 -> 26.3.1
-#11 18.05 [notice] To update, run: pip install --upgrade pip
-#11 DONE 18.3s
+#11 16.30 Looking in indexes: http://build:****@host.docker.internal:8022/simple/
+#11 16.73 Collecting jinja2==3.1.6 (from -r requirements.txt (line 1))
+#11 17.04   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+#11 17.12 Collecting nailbox-prices==1.4.0 (from -r requirements.txt (line 2))
+#11 17.14   Downloading nailbox_prices-1.4.0-py3-none-any.whl (974 bytes)
+#11 18.03 Collecting MarkupSafe>=2.0 (from jinja2==3.1.6->-r requirements.txt (line 1))
+#11 18.06   Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+#11 18.12 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+#11 18.24 Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)
+#11 19.10 Installing collected packages: nailbox-prices, MarkupSafe, jinja2
+#11 20.22 
+#11 20.23 Successfully installed MarkupSafe-3.0.4 jinja2-3.1.6 nailbox-prices-1.4.0
+#11 20.23 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#11 20.24 
+#11 20.24 [notice] A new release of pip is available: 26.2.2 -> 26.3.1
+#11 20.24 [notice] To update, run: pip install --upgrade pip
+#11 DONE 20.5s
 
 #21 [linux/amd64 stage-1 5/6] COPY --from=build /libs /libs
-#21 DONE 0.1s
+#21 DONE 0.0s
 
 #22 [linux/amd64 stage-1 6/6] COPY app.py .
 #22 DONE 0.0s
 
 #23 exporting to image
 #23 exporting layers
-#23 exporting layers 0.7s done
-#23 exporting manifest sha256:94580b183f5e8cc5784cdb261547c41df9271c43075b05fa2f0378fdcc6c9b01
-#23 exporting manifest sha256:94580b183f5e8cc5784cdb261547c41df9271c43075b05fa2f0378fdcc6c9b01 0.1s done
-#23 exporting config sha256:2b930816306d93f4b71986a953415b9631c5e6e87df9f9012fb5278d24ba215b 0.0s done
-#23 exporting attestation manifest sha256:7141e434a206598a2938271a88bfb23fdbdf68555153a5cc6eb37cc1b3d5e319
-#23 exporting attestation manifest sha256:7141e434a206598a2938271a88bfb23fdbdf68555153a5cc6eb37cc1b3d5e319 0.0s done
-#23 exporting manifest sha256:5326e02e87364c4bcaf6e0475a4df82f8dd39d8272a4f6baa9f91a3e0dca2d8d 0.0s done
-#23 exporting config sha256:35bd2ef8c5aa67454dd2a98759481223004cbb702805bb553e9fbb182f07938c done
-#23 exporting attestation manifest sha256:0fea1bf74904707512f3a98201f4f1d0de99887e23b6efe097bc6fa3fb12fe10 0.0s done
-#23 exporting manifest list sha256:fcd92954bb592ae28adfb42d4956213bd00eb5cf9b625eb993e91a056105ec26 0.0s done
-#23 pushing layers
-#23 pushing layers 0.6s done
-#23 pushing manifest for localhost:5001/nailbox:1.2@sha256:fcd92954bb592ae28adfb42d4956213bd00eb5cf9b625eb993e91a056105ec26
-#23 pushing manifest for localhost:5001/nailbox:1.2@sha256:fcd92954bb592ae28adfb42d4956213bd00eb5cf9b625eb993e91a056105ec26 0.2s done
-#23 DONE 1.7s
+#23 exporting layers 0.2s done
+#23 exporting manifest sha256:3e5fc039ed844635790d82c802dba0d4ec956ad223f306391ef1e697ddc52701 done
+#23 exporting config sha256:77b92385046bad2f065d496d896dd64471834bdc4071ce8bf5834856a68bc777 done
+#23 exporting attestation manifest sha256:e6dc29ff164540486ceda7dec21bdd7ae412d3edc1d8dee20144b8572df78fe4 done
+#23 exporting manifest sha256:b8e5d8cab3111904e1967577f4e45687ef2135d1adf80a0e12e6ef52d3750900 done
+#23 exporting config sha256:8eb4df79214df18b5fddf4b5d2a134558b1784f487381f2bfc03d460f35ebe76 done
+#23 exporting attestation manifest sha256:90e8e9ec0cf920bfd6f0976ffab13e304dd29050bdd91dbc3bc1c28ea025f730 done
+#23 exporting manifest list sha256:aeee1791518060ca8c2c9dc4757fe00e613d4c302adebf81f16f1bff2a6c1ed4 done
+#23 pushing layers 0.1s done
+#23 pushing manifest for localhost:5001/nailbox:1.2@sha256:aeee1791518060ca8c2c9dc4757fe00e613d4c302adebf81f16f1bff2a6c1ed4
+#23 pushing manifest for localhost:5001/nailbox:1.2@sha256:aeee1791518060ca8c2c9dc4757fe00e613d4c302adebf81f16f1bff2a6c1ed4 0.0s done
+#23 DONE 0.4s
 $ docker buildx imagetools inspect localhost:5001/nailbox:1.2 | grep Platform
   Platform:    linux/amd64
   Platform:    linux/arm64
@@ -567,7 +597,7 @@ $ ./open-layers.sh localhost:5001/nailbox:1.2 pip.conf
 
 ## box 8: Let Docker check the file, and clean up
 $ docker build --check -f Dockerfile.arg .
-#0 building with "desktop-linux" instance using docker driver
+#0 building with "default" instance using docker driver
 
 #1 [internal] load build definition from Dockerfile.arg
 #1 transferring dockerfile: 302B done
@@ -593,7 +623,7 @@ Dockerfile.arg:3
 --------------------
 [exit 1]
 $ docker build --check -f Dockerfile.first .
-#0 building with "desktop-linux" instance using docker driver
+#0 building with "default" instance using docker driver
 
 #1 [internal] load build definition from Dockerfile.first
 #1 transferring dockerfile: 228B done
@@ -613,25 +643,19 @@ $ docker buildx rm both
 both removed
 $ docker image rm nailbox:1.1 nailbox:1.2 nailbox:arg localhost:5001/nailbox:1.2
 Untagged: nailbox:1.1
-Deleted: sha256:0ba8a603ab57379438720067a13eee0d9455b5d5be1b4b596aabd32b41a36746
+Deleted: sha256:0bf8cdd93cea3ebd2b21f4918bec39c470a2f73122c9af3f8643786b0dcc50b4
 Untagged: nailbox:1.2
-Deleted: sha256:ac55bb983a8d9413c447d0fff18ea1f7bd1fd93b1cea42be0b169c9021a2fdcc
+Deleted: sha256:eecc063091d530725d0036e3bbdfff0331ec96beecfac085234207934cf41ba2
 Untagged: nailbox:arg
-Deleted: sha256:8b627697f5e93ec9c1d9df6679a5ca92ca91fb5938eee9f684ec8b6034724f2b
+Deleted: sha256:275e22d214ba714a437463a86397edb21f34b38c624534cda3aae0a4a70925a6
 Untagged: localhost:5001/nailbox:1.2
-Untagged: localhost:5001/nailbox@sha256:fcd92954bb592ae28adfb42d4956213bd00eb5cf9b625eb993e91a056105ec26
-Deleted: sha256:35bd2ef8c5aa67454dd2a98759481223004cbb702805bb553e9fbb182f07938c
-Deleted: sha256:1339b2b64c03b8c19e79332f6e2c84180776da2d95ad388a2b7c11b63f18aa40
-Deleted: sha256:ecdf0a2006e0b6aa7c6e4dccb8471f84b123741c3e79d71b3d451104b7418571
-Deleted: sha256:7d1e41ee5ff16eab1ed3aed9c81829fd18c177c527797507ceacd90633251ef8
-Deleted: sha256:201796b76c9cfdd05de89c6e6a62cf0f4b6d336e85b3a1a171f9a39164273cf1
-Deleted: sha256:679a768226dc1e1e2fc45759bdb0fb0f66cdcd8351256ec1ce6da4b61e572ffe
+Deleted: sha256:aeee1791518060ca8c2c9dc4757fe00e613d4c302adebf81f16f1bff2a6c1ed4
 $ rm -r layers pip.conf requirements.txt.bak
 
 
 ## the lab
 $ docker build -f Dockerfile.task -t nailbox:task .
-#0 building with "desktop-linux" instance using docker driver
+#0 building with "default" instance using docker driver
 
 #1 [internal] load build definition from Dockerfile.task
 #1 transferring dockerfile: 198B done
@@ -644,7 +668,8 @@ $ docker build -f Dockerfile.task -t nailbox:task .
 #3 transferring context: 56B done
 #3 DONE 0.0s
 
-#4 [1/4] FROM docker.io/library/python:3.13-slim
+#4 [1/4] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#4 resolve docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f 0.0s done
 #4 DONE 0.0s
 
 #5 [internal] load build context
@@ -658,23 +683,23 @@ $ docker build -f Dockerfile.task -t nailbox:task .
 #7 DONE 0.0s
 
 #8 [4/4] RUN pip install -r requirements.txt && rm pip.conf
-#8 1.527 Collecting jinja2==3.1.6 (from -r requirements.txt (line 1))
-#8 1.585   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
-#8 1.725 ERROR: Could not find a version that satisfies the requirement nailbox-prices==1.4.0 (from versions: none)
-#8 1.725 
-#8 1.725 [notice] A new release of pip is available: 26.2.2 -> 26.3.1
-#8 1.725 [notice] To update, run: pip install --upgrade pip
-#8 1.725 ERROR: No matching distribution found for nailbox-prices==1.4.0
+#8 1.363 Collecting jinja2==3.1.6 (from -r requirements.txt (line 1))
+#8 1.441   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+#8 1.581 ERROR: Could not find a version that satisfies the requirement nailbox-prices==1.4.0 (from versions: none)
+#8 1.581 
+#8 1.581 [notice] A new release of pip is available: 26.2.2 -> 26.3.1
+#8 1.581 [notice] To update, run: pip install --upgrade pip
+#8 1.581 ERROR: No matching distribution found for nailbox-prices==1.4.0
 #8 ERROR: process "/bin/sh -c pip install -r requirements.txt && rm pip.conf" did not complete successfully: exit code: 1
 ------
  > [4/4] RUN pip install -r requirements.txt && rm pip.conf:
-1.527 Collecting jinja2==3.1.6 (from -r requirements.txt (line 1))
-1.585   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
-1.725 ERROR: Could not find a version that satisfies the requirement nailbox-prices==1.4.0 (from versions: none)
-1.725 
-1.725 [notice] A new release of pip is available: 26.2.2 -> 26.3.1
-1.725 [notice] To update, run: pip install --upgrade pip
-1.725 ERROR: No matching distribution found for nailbox-prices==1.4.0
+1.363 Collecting jinja2==3.1.6 (from -r requirements.txt (line 1))
+1.441   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+1.581 ERROR: Could not find a version that satisfies the requirement nailbox-prices==1.4.0 (from versions: none)
+1.581 
+1.581 [notice] A new release of pip is available: 26.2.2 -> 26.3.1
+1.581 [notice] To update, run: pip install --upgrade pip
+1.581 ERROR: No matching distribution found for nailbox-prices==1.4.0
 ------
 Dockerfile.task:5
 --------------------
