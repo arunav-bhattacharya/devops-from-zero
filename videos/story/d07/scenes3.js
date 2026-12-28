@@ -121,7 +121,7 @@
     s += k.pipe('M466,' + y2 + ' H1000 V251', GR, o(5, '@now'), { w: 36 }) + t.txt(560, y2 + 58, 'Also into the log', o(5, '@now'), D.left(26, D.OK, 700));
     s += t.term(X, TY, W, 120, 'Terminal', o(3, 0, { off: 4 })) + t.cmd(tx, TY + 62, w, '$ crontab -l', o(3, 0, { off: 4 })) + t.cmd(tx, TY + 94, w, k.apart('0 2 * * * /home/zoe/backup.sh ') + '<tspan fill="#8FE0AE">' + k.apart('>> /home/zoe/backup.log') + '</tspan>', o(3, '@crontab', { off: 4, now: ['3@only'] }));
     s += t.term(X, TY, W, 120, 'Terminal', o(5, 0)) + t.cmd(tx, TY + 62, w, '$ crontab -l', o(5, 0)) + t.cmd(tx, TY + 94, w, k.apart('0 2 * * * /home/zoe/backup.sh >> /home/zoe/backup.log ') + '<tspan id="r21">' + D.blu(k.apart('2>&amp;1')) + '</tspan>', o(5, '@two', { now: ['5@two'] }));
-    s += part(D.mono(916, 202, 'command not found', 20, D.CLAY, 0, 700), KP(o(6, '@reason'))) + D.strip(X, 566, 850, [D.ERR(5, '/home/zoe/backup.sh')], o(6, '@bad'));
+    s += part(D.mono(916, 202, 'command not found', 20, D.CLAY, 0, 700), KP(o(6, '@reason'))) + D.strip(X, 566, 850, [D.ERR(6, '/home/zoe/backup.sh')], o(6, '@bad'));
     s += part(k.known('d7eye', 990, 590, 48) + text(990, 638, 'Read it', D.mid(22)), KP(o(6, '@read'))) + part(k.known('alarm', 1120, 590, 48) + text(1120, 638, 'Or an alarm', D.mid(22)), KP(o(6, '@alarm')));
     return { s: s, dy: 0 };
   };

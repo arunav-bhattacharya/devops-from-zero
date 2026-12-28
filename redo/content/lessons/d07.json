@@ -185,7 +185,7 @@
     17
    ],
    "still": "16.96",
-   "body": "Build the new result beside the old one, test it, and only then replace the old one. This is the script after the repair:\n\n```bash backup.sh:7\n#!/bin/bash\nset -euo pipefail\nexport PATH=/opt/bookshop/bin:/usr/bin:/bin\n\ncd /srv/backup\nshop-export shop.new\ntest -s shop.new\nmv shop.new shop.dump\necho \"backup done\"\n```\n\nThe command `mv` in one folder changes only a name. So at each moment, `shop.dump` is a full file: the old one or the new one.\n\n`test -s` is a small check. If it fails, the script stops, but it writes no message. One more line gives you a message for each failure:\n\n```text\ntrap 'echo \"FAILED in line $LINENO\" >&2' ERR\n```\n\nPut it below `set`. `trap ... ERR` runs a command when strict mode finds an error, and `>&2` sends the text to the error output. With an empty file, we got `FAILED in line 6` and the exit code 1.\n\nNow give the error output a place. This is the new line in the crontab:\n\n```text\n0 2 * * * /home/zoe/backup.sh >> /home/zoe/backup.log 2>&1\n```\n\nThe order is important. `2>&1` means: send the errors to the place where the output goes now. So it must stand after `>> backup.log`.\n\nWithout this, cron tries to send the text by mail. On our server, its log had this line, one for each start with an error:\n\n```text\n(CRON) info (No MTA installed, discarding output)\n```\n\nMTA means a program that sends mail. Do not repair this with `> /dev/null 2>&1`. You find this end in many examples, and it throws the reason away.",
+   "body": "Build the new result beside the old one, test it, and only then replace the old one. This is the script after the repair:\n\n```bash backup.sh:7\n#!/bin/bash\nset -euo pipefail\nexport PATH=/opt/bookshop/bin:/usr/bin:/bin\n\ncd /srv/backup\nshop-export shop.new\ntest -s shop.new\nmv shop.new shop.dump\necho \"backup done\"\n```\n\nThe command `mv` in one folder changes only a name. So at each moment, `shop.dump` is a full file: the old one or the new one.\n\n`test -s` is a small check. If it fails, the script stops, but it writes no message. One more line gives you a message for each failure:\n\n```text\ntrap 'echo \"FAILED in line $LINENO\" >&2' ERR\n```\n\nPut it below `set`. `trap ... ERR` runs a command when strict mode finds an error, and `>&2` sends the text to the error output. With an empty file, we got `FAILED in line 8` and the exit code 1.\n\nNow give the error output a place. This is the new line in the crontab:\n\n```text\n0 2 * * * /home/zoe/backup.sh >> /home/zoe/backup.log 2>&1\n```\n\nThe order is important. `2>&1` means: send the errors to the place where the output goes now. So it must stand after `>> backup.log`.\n\nWithout this, cron tries to send the text by mail. On our server, its log had this line, one for each start with an error:\n\n```text\n(CRON) info (No MTA installed, discarding output)\n```\n\nMTA means a program that sends mail. Do not repair this with `> /dev/null 2>&1`. You find this end in many examples, and it throws the reason away.",
    "try": {
     "title": "Repair the script, then break it on purpose",
     "minutes": 8,
@@ -1741,7 +1741,7 @@
       "notes": [
        [
         "top",
-        "a wish for a shell",
+        "asks for a shell",
         "danger"
        ],
        [

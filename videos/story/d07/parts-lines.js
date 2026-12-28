@@ -21,5 +21,6 @@ Object.assign(KIT.LINES, {
  "$ sqlite3 test.db &lt; copy.dump": "<tspan fill=\"#3FD36B\">sqlite3</tspan> test.db &lt; copy.dump",
  "$ sqlite3 test.db \\": "<tspan fill=\"#3FD36B\">sqlite3</tspan> test.db \\",
  "    'SELECT count(*) FROM orders'": "    <tspan fill=\"#E9CF5E\">'SELECT count(*) FROM orders'</tspan>",
- "$ sqlite3 /srv/shop/shop.db \\": "<tspan fill=\"#3FD36B\">sqlite3</tspan> /srv/shop/shop.db \\"
+ "$ sqlite3 /srv/shop/shop.db \\": "<tspan fill=\"#3FD36B\">sqlite3</tspan> /srv/shop/shop.db \\",
+ "$ tail -n 1 backup.log": "<tspan fill=\"#3FD36B\">tail</tspan> <tspan fill=\"#3CCFE0\">-n</tspan> 1 <tspan fill=\"#D392F0\">backup.log</tspan>"
 });

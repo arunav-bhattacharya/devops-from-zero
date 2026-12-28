@@ -1,0 +1,31 @@
+## the task again: does the log have "I clean up"?
+sudo useradd -r -s /usr/sbin/nologin yearly
+sed 's/^Type=.*/Type=simple/; s/^User=.*/User=yearly/; s/sales-report$/year-report/; s/^Desc.*/Description=Year report/' sales-report.service > year-report.service
+sudo cp year-report.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl start year-report; sleep 3; sudo systemctl stop year-report
+sleep 1; journalctl -u year-report
+
+## the log file of the job: all lines
+cut -c1-120 /var/log/sales-report.log
+
+## the box "Repair the owner"
+ls -l /srv/reports
+sudo chown report:report /srv/reports/sales-2026-12.csv
+ls -l /srv/reports
+sudo -u report sales-report
+sudo sales-report
+ls -l /srv/reports/sales-2026-12.csv
+chmod 600 /srv/reports/sales-2026-12.csv
+umask
+
+## the box "Make a bad night, and find it"
+sudo cp sales-report.* /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo chown root:root /srv/reports/sales-2026-12.csv
+sudo systemctl start sales-report
+journalctl -u sales-report -n 4
+systemctl --failed | tail -n 1
+sudo chown report:report /srv/reports/sales-2026-12.csv
+sudo systemctl start sales-report
+systemctl --failed | tail -n 1

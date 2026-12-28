@@ -39,7 +39,7 @@
     s += list(y, o(1, '@list'), 0, [o(2, '@owner', { now: ['2@owner'] }), o(2, '@group', { now: ['2@group'] }), o(2, '@others', { now: ['2@others', '4@counts'] })]);
     [0, 1, 2].forEach(function (i) { v = y + 74 + i * 80 + 36; s += part(D.eye(X + W3 - 88, v, 1), KP(o(3, '@look', { cls: 'keep' }))) + part(D.pencil(X + W3 - 40, v, i < 2 ? 1 : 0), KP(o(3, '@change'))); });
     s += t.txt(X + 26, y + 356, 'Eye: look', { on: 3, wait: '@look' }, { c: 'k', s: 'font-size:22px' }) + t.txt(X + 156, y + 356, 'Pencil: also change', { on: 3, wait: '@change' }, { c: 'k', s: 'font-size:22px' });
-    s += D.man('p3m', D.MASTER, { on: 0, now: ['5@master'] }, D.ring) + D.man('p3t', D.TECH, { on: 0, now: ['4@guard'] }) + D.stand(-72, 18, D.GUARD, { on: 0, now: ['4@guard'] });
+    s += D.man('p3m', D.MASTER, { on: 0, now: ['5@master'] }, D.ring) + D.man('p3t', D.TECH, { on: 0, now: ['4@guard'] }) + D.stand(-72, 18, D.GUARD, { on: 4, now: ['4@guard'], wait: '@guard' });
     hd = D.head(-72, 18); s += t.tag('Guard', hd[0] - 6, hd[1] - 8, { on: 4, now: ['4@guard'], wait: '@guard' });
     s += D.mv('f3', '<rect class="own" x="' + (X + 12) + '" y="' + (y + 72) + '" width="' + (W3 - 24) + '" height="76" rx="13" fill="none" stroke="#2F6FD8" stroke-width="5"/>', o(4, '@down'));
     s += k.duo(X, 510, 366, 'A technician', 'May look, and not change', { on: 4, off: 5, now: ['4@counts'], wait: '@guard' }, 0, 0, { on: 4, off: 5, wait: '@counts' });
@@ -60,6 +60,7 @@
     s += D.stage({ on: 0, off: 5, now: ['1@show'] }) + D.light('l4', o(0, 0, off));
     s += D.man('p4a', D.ACTOR, { on: 3, off: 5, now: ['3@person'], wait: '@sign' }) + D.stand(m[0], m[1] + 8, D.MANAGER, { on: 0, off: 5, now: ['1@manager', '2@manager', '4@manager'] }) + D.pic('D06Desk', m[0] + 4, m[1] - 18, { on: 0, off: 5, now: [] });
     s += t.tag('Stage manager', hd[0] - 4, hd[1] - 2, { on: 1, off: 5, now: ['1@manager'], wait: '@manager' });
+    var hc = D.at(46, 8, 112); s += t.tag('Clara', hc[0] + 66, hc[1] + 30, { on: 3, off: 5, now: ['3@person'], wait: '@goes+900' });
     // the plan
     s += D.card(X, 112, W, 246, '<rect class="own" x="' + X + '" y="124" width="5" height="222" rx="2.500" fill="#8DA3C4"/>' + text(X + 28, 152, 'The plan', { s: 'font-size:25px;font-weight:700' }), o(2, '@plan', { off: 5, now: ['2@plan'] }));
     [['What', 'The show', '@what', []], ['When', '19:30', '@when', ['3@minute']], ['Who', 'Clara', '@who', ['3@person']]].forEach(function (q, i) { var v = 170 + i * 60; s += part('<rect class="hl" x="' + (X + 14) + '" y="' + v + '" width="' + (W - 28) + '" height="52" rx="9"/>' + text(X + 28, v + 34, q[0], { c: 'k' }) + text(X + W - 28, v + 34, q[1], { a: 'end', s: 'font-size:26px;font-weight:700' }), KP(o(2, q[2], { off: 5, now: ['2' + q[2]].concat(q[3]) }))); });
@@ -71,6 +72,7 @@
     s += D.hall({ on: 5, now: ['5@guard'] }) + D.open('h4o', 0, o(5, 0)) + D.stand(-72, 18, D.GUARD, { on: 5, now: ['5@guard'] }) + D.man('p4f', D.FRIEND, { on: 5, now: ['5@friend'] });
     var h2 = D.head(-72, 18); s += t.tag('Guard', h2[0] - 6, h2[1] - 8, { on: 5, now: ['5@guard'], wait: '@guard' });
     s += k.duo(X, 112, W, 'A guard', 'Makes an exception', { on: 5, now: ['5@guard'], wait: '@guard' }, 0, 0, { on: 5, wait: '@exception' });
+    var h3 = D.head(D.doorU(0) + 22, 38); s += t.tag('A friend', h3[0] + 78, h3[1] + 38, { on: 5, now: ['5@friend'], wait: '@friend' });
     s += D.card(X, 236, W, 330, k.known('linux', X + 52, 288, 60) + text(X + 98, 298, 'Linux', { s: 'font-size:30px;font-weight:700' }) + D.padlock(X + W / 2, 392, 2.5, '#3F66A9'), o(6, '@linux', { now: ['6@linux'] }));
     s += t.txt(X + W / 2, 502, 'No exception for a friend', { on: 6, wait: '@no' }, { a: 'middle', s: 'font-weight:650' }) + t.txt(X + W / 2, 540, 'Only for root', { on: 6, wait: '@root' }, { a: 'middle', s: 'font-weight:650;fill:#8E3A26' });
     T.l4 = [[0, 0, 0], [3, '@sign', { o: 1 }, 260]]; T.p4a = [[a[0], a[1], 0], [3, '@sign', { o: 1 }, 200], [3, '@goes', { x: b[0], y: b[1] }, 900]];

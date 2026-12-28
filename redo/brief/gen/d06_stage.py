@@ -63,7 +63,7 @@ STEPS = [
         beat("The program makes a new file, and this file belongs to root.", None,
              ["file"], [("write", "mine")], [("file", "owner: root", "danger")]),
         beat("Each night, the job runs as the user report, and it cannot write.", None,
-             ["job"], [("write", "msg")], [("right", "runs as report", "sand"), ("file", "permission denied", "danger")], off=["ask", "run"]),
+             ["job"], [("write", "msg")], [("victor", "December 1 to 9", "sand"), ("right", "runs as report", "sand"), ("file", "permission denied", "danger")], off=["ask", "run"]),
         beat("The error goes into a log file that nobody reads.", None,
              ["paper"], [], [("mid", "nine errors", "danger")], off=["ask", "run"], paper=rows("!", "!", "!")),
     ], ("warn", "The trap", "The website shows the old file, with no error.")),
@@ -116,7 +116,7 @@ STEPS = [
         beat("Victor asks for the services that failed, and he sees the name.", None,
              ["victor"], [("order", "req")], [("victor", "systemctl --failed", "violet"), ("top", "sales-report: failed", "danger")]),
         beat("If the owner is correct, he asks two more questions: disk and port.", None,
-             ["systemd"], [("order", "req")], [("victor", "df and ss", "violet"), ("top", "disk 85% full, port 80 used", "sand"), ("mid", "other error", "sand"), ("file", "owner: report", "mint")]),
+             ["systemd"], [("order", "req")], [("victor", "df and ss", "violet"), ("top", "disk 88% full, port 80 used", "sand"), ("mid", "other error", "sand"), ("file", "owner: report", "mint")]),
     ], ("warn", "The limit", "The journal does not call you. An alarm must do this."), paper={"name": "Journal", **rows("start", "", "")}),
 
     step("When, dos and don’ts", ["victor", "systemd", "job", "file"], ["order", "start", "write"], [

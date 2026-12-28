@@ -163,7 +163,7 @@ The command `mv` in one folder changes only a name. So at each moment, `shop.dum
 trap 'echo "FAILED in line $LINENO" >&2' ERR
 ```
 
-Put it below `set`. `trap ... ERR` runs a command when strict mode finds an error, and `>&2` sends the text to the error output. With an empty file, we got `FAILED in line 6` and the exit code 1.
+Put it below `set`. `trap ... ERR` runs a command when strict mode finds an error, and `>&2` sends the text to the error output. With an empty file, we got `FAILED in line 8` and the exit code 1.
 
 Now give the error output a place. This is the new line in the crontab:
 

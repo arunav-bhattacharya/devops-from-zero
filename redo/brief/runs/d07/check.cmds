@@ -1,0 +1,36 @@
+## strict mode, its own PATH, 2>&1, and the real cron with a wrong folder: which line does the log name?
+cp /tmp/backup-3.sh backup.sh
+sed -i 's#bookshop/bin#bookshop/bim#' backup.sh
+echo '* * * * * /home/zoe/backup.sh >> /home/zoe/night.log 2>&1' | crontab -
+sleep 62
+crontab -r
+cat night.log
+sed -i 's#bookshop/bim#bookshop/bin#' backup.sh
+
+## the script of the page with the line trap, and an empty export
+sed -i "2a trap 'echo \"FAILED in line \$LINENO\" >&2' ERR" backup.sh
+sed 's/^shop-export shop.new/: > shop.new/' backup.sh > t.sh
+cat t.sh
+bash t.sh
+rm t.sh; rm -f /srv/backup/shop.new
+
+## the box "Repair the script, then break it on purpose"
+cp /tmp/backup-3.sh backup.sh
+env -i PATH=/usr/bin:/bin ./backup.sh
+ls -l /srv/backup
+sed -i 's#bookshop/bin#bookshop/bim#' backup.sh
+env -i PATH=/usr/bin:/bin ./backup.sh
+ls -l /srv/backup
+sed -i 's#bookshop/bim#bookshop/bin#' backup.sh
+
+## the last line of the log after a good night
+./backup.sh >> backup.log 2>&1
+wc -l backup.log
+tail -n 1 backup.log
+
+## the box "Restore the copy", without the archive
+sqlite3 test.db < /srv/backup/shop.dump
+sqlite3 test.db 'SELECT count(*) FROM orders'
+sqlite3 /tmp/wrong.db .dump > wrong.dump
+wc -c wrong.dump
+sqlite3 test2.db < wrong.dump; sqlite3 test2.db 'SELECT count(*) FROM orders'

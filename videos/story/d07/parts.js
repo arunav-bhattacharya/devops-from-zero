@@ -126,4 +126,8 @@
   // three plates in a row, (x, y) = the middle of the first. soup: 1 = with soup
   D.plates = function (x, y, o, soup) { return part('<g class="own">' + [0, 1, 2].map(function (i) { var X = x + i * 104; return '<ellipse cx="' + X + '" cy="' + (y + 5) + '" rx="46" ry="17" fill="#C3CEE0"/><ellipse cx="' + X + '" cy="' + y + '" rx="46" ry="17" fill="#fff" stroke="#8EA3C6" stroke-width="1.800"/><ellipse cx="' + X + '" cy="' + (y + 1) + '" rx="31" ry="10.500" fill="' + (soup ? '#D9A24E' : '#F1F4FA') + '" stroke="#A9B9D6" stroke-width="1.400"/>'; }).join('') + '</g>', KP(o)); };
   D.head = function (u, v) { return D.at(u, v, 100); };
+  // Zoe in her bed, eyes closed, under a blanket. The room is the Bedroom of the store
+  K.D07Bed = function (x, y) { var h = Q(x, y, -25, 0, 33);
+    return K.Mattress(x, y, { bed: 1 }) + '<g class="own" transform="translate(' + P.n(h[0]) + ' ' + P.n(h[1]) + ')"><circle cx="-2" cy="-3" r="10.500" fill="#1F1B1A"/><ellipse cx="1.500" cy="-.500" rx="6.600" ry="7.200" fill="#8A5A3C"/><path d="M-2.500,-1 q1.500,1.500 3,0 M3,-1 q1.500,1.500 3,0 M.200,3.600 q1.600,1 3,0" fill="none" stroke="#3A2418" stroke-width="1" stroke-linecap="round"/></g>' + box(x, y, -17, 37, -17.5, 17.5, 17, 29, { t: '#C3D2E8', l: '#8DA3C4', r: '#7C93B8' }); };
+  D.asleep = function (x, y, f, o) { var q = Q(0, 0, -6, 34, 0); return part(k.under(x, y, 104, 66, f) + draw('Bedroom', x, y, f) + draw('D07Bed', x + f * q[0], y + f * q[1], f), KP(o)); };
 })();

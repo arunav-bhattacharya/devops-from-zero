@@ -113,7 +113,7 @@ STEPS = [
         beat("Then the file goes to the archive, and nobody types a password.", None,
              ["file"], [("copy", "mine")], [("file", "shop.dump", "mint"), ("right", "shop.dump, a copy", "mint")]),
         beat("The limit in the list permits files only, so this key gives no shell.", None,
-             ["paper"], [("sign", "msg")], [("top", "a wish for a shell", "danger"), ("right", "sftp only", "mint"), ("mid", "the limit", "mint")], paper=rows("limit+", "key", "")),
+             ["paper"], [("sign", "msg")], [("top", "asks for a shell", "danger"), ("right", "sftp only", "mint"), ("mid", "the limit", "mint")], paper=rows("limit+", "key", "")),
     ], ("warn", "The limit", "This key can still change the copies on the archive."), paper={"name": "Permitted keys", **rows("", "key", "")}),
 
     step("Only a restore proves the backup", ["zoe", "script", "archive", "test", "paper"], ["sign", "back", "count"], [

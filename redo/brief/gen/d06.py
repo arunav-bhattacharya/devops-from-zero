@@ -21,7 +21,7 @@ Three accounts have a part in this story:
 | `report` | It runs the job each night | It must, but it cannot |
 | `www-data` | It runs the web server, which shows the file | No, it only reads |
 
-The box below starts the practice server in the state of the tenth of December. On this server, the job wrote its messages into the file `/var/log/sales-report.log`. Each line of the job ends with the words `Permission denied`.
+The box below starts the practice server in the state of the tenth of December. On this server, the job wrote its messages into the file `/var/log/sales-report.log`. Since the first of December, each new line ends with the words `Permission denied`.
 
 The file has nine of these lines, one for each night. The website had no error, because the old report was still there. A file with an old date can be the only sign of such a fault.
 
@@ -69,8 +69,6 @@ The film shows the nine letters. In commands, people often write them as three n
 | `640` | `rw-r-----` | A file that only the owner and one group read |
 | `600` | `rw-------` | A password or a key |
 | `755` | `rwxr-xr-x` | A program, or a folder |
-
-A long line in this table is a row of minus signs. In your terminal, you see each one.
 
 We tried `640` on the report. The web server then gave the status 403, because `www-data` is not in the group `report`. With `644`, the status was 200 again.
 
@@ -185,7 +183,7 @@ Is the disk full? Then no user can write, and the message is `No space left on d
 ```text
 $ df -h /
 Filesystem      Size  Used Avail Use% Mounted on
-overlay          59G   47G  8.4G  85% /
+overlay          59G   49G  6.7G  88% /
 $ sudo du -sh /var/* | sort -h | tail -n 3
 1.1M	/var/cache
 5.7M	/var/lib

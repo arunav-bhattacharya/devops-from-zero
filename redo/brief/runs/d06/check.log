@@ -1,0 +1,69 @@
+
+## the task again: does the log have "I clean up"?
+$ sudo useradd -r -s /usr/sbin/nologin yearly
+$ sed 's/^Type=.*/Type=simple/; s/^User=.*/User=yearly/; s/sales-report$/year-report/; s/^Desc.*/Description=Year report/' sales-report.service > year-report.service
+$ sudo cp year-report.service /etc/systemd/system/
+$ sudo systemctl daemon-reload
+$ sudo systemctl start year-report; sleep 3; sudo systemctl stop year-report
+$ sleep 1; journalctl -u year-report
+Dec 28 13:38:07 bookshop systemd[1]: Started year-report.service - Year report.
+Dec 28 13:38:10 bookshop year-report[139]: I clean up
+Dec 28 13:38:10 bookshop systemd[1]: Stopping year-report.service - Year report...
+Dec 28 13:38:10 bookshop systemd[1]: year-report.service: Deactivated successfully.
+Dec 28 13:38:10 bookshop systemd[1]: Stopped year-report.service - Year report.
+
+## the log file of the job: all lines
+$ cut -c1-120 /var/log/sales-report.log
+/srv/reports/sales-2026-11.csv: 1516 books
+/usr/local/bin/sales-report: line 12: /srv/reports/sales-2026-12.csv: Permission denied
+/usr/local/bin/sales-report: line 12: /srv/reports/sales-2026-12.csv: Permission denied
+/usr/local/bin/sales-report: line 12: /srv/reports/sales-2026-12.csv: Permission denied
+/usr/local/bin/sales-report: line 12: /srv/reports/sales-2026-12.csv: Permission denied
+/usr/local/bin/sales-report: line 12: /srv/reports/sales-2026-12.csv: Permission denied
+/usr/local/bin/sales-report: line 12: /srv/reports/sales-2026-12.csv: Permission denied
+/usr/local/bin/sales-report: line 12: /srv/reports/sales-2026-12.csv: Permission denied
+/usr/local/bin/sales-report: line 12: /srv/reports/sales-2026-12.csv: Permission denied
+/usr/local/bin/sales-report: line 12: /srv/reports/sales-2026-12.csv: Permission denied
+
+## the box "Repair the owner"
+$ ls -l /srv/reports
+total 8
+-rw-r--r-- 1 report report 94 Nov 30 23:30 sales-2026-11.csv
+-rw-r--r-- 1 root   root   85 Dec  1 15:12 sales-2026-12.csv
+$ sudo chown report:report /srv/reports/sales-2026-12.csv
+$ ls -l /srv/reports
+total 8
+-rw-r--r-- 1 report report 94 Nov 30 23:30 sales-2026-11.csv
+-rw-r--r-- 1 report report 85 Dec  1 15:12 sales-2026-12.csv
+$ sudo -u report sales-report
+/srv/reports/sales-2026-12.csv: 828 books
+$ sudo sales-report
+/srv/reports/sales-2026-12.csv: 828 books
+$ ls -l /srv/reports/sales-2026-12.csv
+-rw-r--r-- 1 report report 93 Dec 28 13:38 /srv/reports/sales-2026-12.csv
+$ chmod 600 /srv/reports/sales-2026-12.csv
+chmod: changing permissions of '/srv/reports/sales-2026-12.csv': Operation not permitted
+[exit 1]
+$ umask
+0022
+
+## the box "Make a bad night, and find it"
+$ sudo cp sales-report.* /etc/systemd/system/
+$ sudo systemctl daemon-reload
+$ sudo chown root:root /srv/reports/sales-2026-12.csv
+$ sudo systemctl start sales-report
+Job for sales-report.service failed because the control process exited with error code.
+See "systemctl status sales-report.service" and "journalctl -xeu sales-report.service" for details.
+[exit 1]
+$ journalctl -u sales-report -n 4
+Dec 28 13:38:11 bookshop sales-report[192]: /usr/local/bin/sales-report: line 12: /srv/reports/sales-2026-12.csv: Permission denied
+Dec 28 13:38:11 bookshop systemd[1]: sales-report.service: Main process exited, code=exited, status=1/FAILURE
+Dec 28 13:38:11 bookshop systemd[1]: sales-report.service: Failed with result 'exit-code'.
+Dec 28 13:38:11 bookshop systemd[1]: Failed to start sales-report.service - Sales report of the Bookshop.
+$ systemctl --failed | tail -n 1
+1 loaded units listed.
+$ sudo chown report:report /srv/reports/sales-2026-12.csv
+$ sudo systemctl start sales-report
+$ systemctl --failed | tail -n 1
+0 loaded units listed.
+

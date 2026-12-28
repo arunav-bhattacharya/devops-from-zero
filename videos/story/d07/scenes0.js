@@ -28,7 +28,7 @@
     s += T.g('lg', T.svg(T.box(x, ly, W, 62, 11, '#15171A', 0)) + T.row(x + 18, ly, 62, T.mono('backup done'), 22, { b: 2, c: '#E9EBEE' })) + T.g('lx', T.row(x + W - 128, ly, 62, 'Not true', 22, { b: 2, c: '#F4B3A3', w: 112, al: 'right' })) + T.g('lt', T.row(x + W - 128, ly, 62, 'True', 22, { b: 2, c: '#A9E0BC', w: 112, al: 'right' }));
     return s;
   };
-  sc = k.scr({ id: 'o7', open: 1, pair: 'zoe-night', clean: 1, title: 'Terminal', dark: 1, screen: 'window', tag: 'Zoe, engineer', sad: [2, '@empty'], three: [5, '@night'], off: [6, '@script'], ray: [1, '@bookshop'], x: 506, wide: 332, panelWidth: 350, shift: { x: -96 }, fade: 580,
+  sc = k.scr({ id: 'o7', open: 1, pair: 'zoe-night', clean: 1, title: 'Terminal', dark: 1, screen: 'window', tag: 'Zoe, engineer', sad: [1, '@breaks'], three: [5, '@night'], off: [6, '@script'], ray: [1, '@bookshop'], x: 506, wide: 332, panelWidth: 350, shift: { x: -96 }, fade: 580,
     cue: { want: ['A backup each night', [1, '@need']], got: ['An empty folder', [2, '@empty']] }, panel: panel, body: body });
   var one = function (id, on, off) { sc.play(id, on ? { o: 0 } : {}, (on ? [[on[0], on[1], { o: 1 }, 220, on[2] || 0]] : []).concat(off ? [[off[0], off[1], { o: 0 }, 180, off[2] || 0]] : [])); }, T4 = [4, '@last'];
   one('db', [1, '@breaks']); one('l1', [2, '@opens']); one('l2', [2, '@empty']); one('l3', [3, '@log'], T4); for (i = 0; i < 11; i++) one('n' + i, [3, '@says', -i * 170], T4);

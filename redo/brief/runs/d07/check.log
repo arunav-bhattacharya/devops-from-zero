@@ -1,0 +1,64 @@
+
+## strict mode, its own PATH, 2>&1, and the real cron with a wrong folder: which line does the log name?
+$ cp /tmp/backup-3.sh backup.sh
+$ sed -i 's#bookshop/bin#bookshop/bim#' backup.sh
+$ echo '* * * * * /home/zoe/backup.sh >> /home/zoe/night.log 2>&1' | crontab -
+$ sleep 62
+$ crontab -r
+$ cat night.log
+/home/zoe/backup.sh: line 6: shop-export: command not found
+$ sed -i 's#bookshop/bim#bookshop/bin#' backup.sh
+
+## the script of the page with the line trap, and an empty export
+$ sed -i "2a trap 'echo \"FAILED in line \$LINENO\" >&2' ERR" backup.sh
+$ sed 's/^shop-export shop.new/: > shop.new/' backup.sh > t.sh
+$ cat t.sh
+#!/bin/bash
+set -euo pipefail
+trap 'echo "FAILED in line $LINENO" >&2' ERR
+export PATH=/opt/bookshop/bin:/usr/bin:/bin
+
+cd /srv/backup
+: > shop.new
+test -s shop.new
+mv shop.new shop.dump
+echo "backup done"
+$ bash t.sh
+FAILED in line 8
+[exit 1]
+$ rm t.sh; rm -f /srv/backup/shop.new
+
+## the box "Repair the script, then break it on purpose"
+$ cp /tmp/backup-3.sh backup.sh
+$ env -i PATH=/usr/bin:/bin ./backup.sh
+backup done
+$ ls -l /srv/backup
+total 208
+-rw-rw-r-- 1 zoe zoe 212434 Dec 28 13:39 shop.dump
+$ sed -i 's#bookshop/bin#bookshop/bim#' backup.sh
+$ env -i PATH=/usr/bin:/bin ./backup.sh
+./backup.sh: line 6: shop-export: command not found
+[exit 127]
+$ ls -l /srv/backup
+total 208
+-rw-rw-r-- 1 zoe zoe 212434 Dec 28 13:39 shop.dump
+$ sed -i 's#bookshop/bim#bookshop/bin#' backup.sh
+
+## the last line of the log after a good night
+$ ./backup.sh >> backup.log 2>&1
+$ wc -l backup.log
+12 backup.log
+$ tail -n 1 backup.log
+backup done
+
+## the box "Restore the copy", without the archive
+$ sqlite3 test.db < /srv/backup/shop.dump
+$ sqlite3 test.db 'SELECT count(*) FROM orders'
+4120
+$ sqlite3 /tmp/wrong.db .dump > wrong.dump
+$ wc -c wrong.dump
+52 wrong.dump
+$ sqlite3 test2.db < wrong.dump; sqlite3 test2.db 'SELECT count(*) FROM orders'
+Error: in prepare, no such table: orders
+[exit 1]
+
