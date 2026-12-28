@@ -1,0 +1,76 @@
+/* Steps 28 to 32: the mesh goes out, two small things stay, when the answer is yes, dos and don'ts, the next Sunday. The output is real (redo/brief/runs/d60: film.log). */
+(function () {
+  var k = KIT, S = k.S, M = k.mesh, X = k.rb, D = k.tokd, t = k.work, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, o = X.o, c = X.c, each = X.each, tx = M.tx, G = X.geo(), LK = { t: '', sign: 'linkerd' };
+
+  S[28] = function () {
+    k.dir = 'rowboat';
+    var g = X.geo({ w: 836, pod: 320, px: 100 }), s = '<g id="y28">', q = k.label2(250, 102, 'linkerd.io/inject: enabled', '#1F8C97');
+    s += X.frame(g, o(0, 0, ['2@namespace', '2@folder'])) + part(q.s, KP(o(0, 0, ['2@mark'], '2@deletes'))) + part('<g class="own"><rect x="250" y="102" width="' + q.w + '" height="30" rx="7" fill="none" stroke="#A9B4C8" stroke-width="2" stroke-dasharray="6 5"/></g>', KP(o(2, '@deletes', [], 3)));
+    X.ALL.forEach(function (n, i) { var p = g.pod[n], w = L(3, '@again', 0) + i * 260; s += X.podBox(p[0], p[1], p[2], p[3], o(0, 0, ['3@pod', '4@boat'])) + X.app(g.app[n], n, o(0, 0, [], 4)) + X.app(g.wide[n], n, o(3, w + 300, ['3@one'])) + X.px(g.px[n], o(0, 0, ['1@proxies'], '3@again'), LK); });
+    s += X.center(952, 130, 232, 90, o(0, 0, ['1@center', '4@linkerd'], '4@removes'), 'the center') + k.num(g.px.app[0] + 50, g.pod.app[1] + 17, 1, o(1, '@proxies', [], 2)) + k.num(1068, 250, 2, o(1, '@center', [], 2)) + part(k.svHole(952, 130, 232, 90), KP(o(4, '@removes', [], 5)));
+    s += X.line(g, 'boats', o(4, '@asks'), 'ok') + X.line(g, 'booking', o(4, '@asks'), 'ok') + X.lab(g.mid, 136, 'Boat rented', o(4, '@rented', ['4@rented'], 5));
+    s += X.sheet(952, 112, 232, 252, o(5, '@other', []), text(972, 150, 'What if:', B) + text(972, 180, 'the center first', { c: 'k', s: 'font-size:21px' }) + X.pxS(1000, 206, 136, 64, LK) + k.xmark(1136, 206) + tx(972, 306, 'The proxies stay,', 21, X.C.DR, 650) + tx(972, 336, 'with no new names', 21, X.C.DR, 650), X.RED);
+    s += '</g>' + X.term(o(2, 0)) + c(0, '$ kubectl annotate namespace rowboat linkerd.io/inject-', o(2, 0, ['2@mark'], '3@shows')) + c(1, 'namespace/rowboat annotated', o(2, '@deletes', [], '3@shows')) + c(2, '$ kubectl rollout restart deployment', o(3, 0, ['3@starts'], '3@shows')) + X.ALL.map(function (n, i) { return c(3 + i, 'deployment.apps/' + n + ' restarted', o(3, L(3, '@programs', 0) + i * 100, [], '3@shows')); }).join('');
+    s += c(0, '$ kubectl get pods', o(3, '@shows+200', [], 4)) + c(1, X.LIST[0], o(3, '@shows+260', [], 4)) + ['app-59947847c-mxsdr        ', 'boats-5659b89769-skfdx     ', 'booking-7b6b946745-82mlg   '].map(function (n, i) { return c(2 + i, n + X.H('1/1') + '     ' + X.K('Running') + '   0', o(3, '@shows+320', ['3@one'], 4)); }).join('');
+    s += c(0, '$ linkerd uninstall | kubectl delete -f -', o(4, 0, ['4@removes'])) + c(1, 'namespace "linkerd" deleted', o(4, '@itself', [])) + c(2, '$ curl localhost:8600/rent', o(4, '@asks', ['4@asks'])) + c(3, X.K('Boat rented: boat 7, from version 1'), o(4, '@rented', ['4@rented']));
+    return { s: s, dy: 0, go: each(5, function (n, mv) { X.sh('y28', n, mv, [130, 130, 0, 0, 0, 0]); }) };
+  };
+
+  S[29] = function () {
+    k.dir = 'rowboat';
+    var s = '', KV = function (a, b) { return D.k(a) + ':' + (b ? ' ' + b : ''); }, wt = function (x, a, b, q) { return part(M.hl(x, 210, 400, 220, 16) + X.weightS(x, 210, 400, 220, '', { c: ['#E3F2E8', '#3F8F5F'] }) + tx(x + 200, 312, a, 36, X.C.DG, 750, 'middle') + tx(x + 200, 362, b, 24, X.C.INK, 600, 'middle'), KP(q)); };
+    s += wt(196, 'time limit', 'in the code', o(1, '@two', ['1@two'], 2)) + wt(684, 'network policy', 'in Kubernetes', o(1, L(1, '@two', 0) + 350, ['1@two'], 2));
+    // 1: the time limit
+    var kw = D.k; s += X.file(96, 110, 720, 'rowboat.py', [[12, 'LIMIT = ' + D.n('2'), { now: ['2@limit', '2@seconds'] }], ['...', '', {}], [15, kw('def') + ' ' + D.f('ask') + '(url):', {}], [16, '    ' + kw('return') + ' urlopen(url, ' + D.p('timeout') + '=LIMIT) ...', { now: ['2@call', '2@waits'] }]], o(2, 0, [], 3), 44);
+    s += X.sheet(840, 110, 344, 238, o(2, '@waits', ['2@waits'], 3), tx(1012, 172, '2 seconds', 30, X.C.INK, 700, 'middle') + text(1012, 322, 'then it gives up', { a: 'middle', c: 'k' })) + M.clock('c29', 1012, 244, 44, o(2, '@waits', [], 3)) + X.app([96, 430, 280, 100], 'app', o(2, '@each', [], 3), { fs: 26 }) + X.app([904, 430, 280, 100], 'boats', o(2, '@each', [], 3), { fs: 26 }) + X.wire('M380,480 H900', o(2, '@each', [], 3)) + X.lab(640, 560, 'no endless wait', o(2, '@gives', ['2@gives'], 3));
+    // 2: the network policy
+    s += X.file(96, 96, 790, 'networkpolicy.yaml', [[7, '  ' + KV('podSelector'), {}], [8, '    ' + KV('matchExpressions'), {}], [9, '      - { ' + KV('key', 'app') + ', ' + KV('operator', 'In') + ', ' + KV('values', '[' + D.s('boats') + ', ' + D.s('booking') + ']') + ' }', { now: ['3@pods', '4@boats'] }], [10, '  ' + KV('ingress'), {}], [11, '    - ' + KV('from'), {}], [12, '        - ' + KV('podSelector'), {}], [13, '            ' + KV('matchLabels', '{ ' + KV('app', D.s('app')) + ' }'), { now: ['3@call', '4@app'] }]], o(3, 0, [], '4@tests'), 34);
+    s += X.sheet(910, 96, 274, 300, o(3, '@list', ['3@list'], '4@tests'), k.known('networkpolicy', 952, 140, 50) + text(986, 149, 'May call', B) + k.tick(946, 204) + text(970, 213, 'app', { s: 'font-size:25px;font-weight:650' }) + text(934, 268, 'these two:', { c: 'k' }) + text(934, 308, 'boats', { s: 'font-size:25px;font-weight:650' }) + text(934, 346, 'booking', { s: 'font-size:25px;font-weight:650' }));
+    s += X.app([96, 470, 280, 100], 'app', o(3, '@which', [], '4@tests'), { fs: 26 }) + X.app([600, 470, 280, 100], 'boats', o(3, '@which', [], '4@tests'), { fs: 26 }) + X.app([904, 470, 280, 100], 'booking', o(3, '@which', [], '4@tests'), { fs: 26 }) + X.arrow(384, 520, 592, 520, o(3, '@call', [], '4@tests'), X.C.OK);
+    // the test
+    var g = G, bx = g.pod.booking, bo = g.pod.boats; s += X.frame(g, o(4, '@tests', [])) + X.ALL.map(function (n) { var p = g.pod[n]; return X.podBox(p[0], p[1], p[2], p[3], o(4, '@tests', []), { name: '' + n }) + X.app(g.wide[n], n, o(4, '@tests', n === 'app' ? ['4@app#2'] : n === 'booking' ? ['5@booking'] : [])); }).join('') + X.line(g, 'boats', o(4, '@still'), 'ok') + X.line(g, 'booking', o(4, '@still'), 'ok') + part(k.tick(g.at('boats', .5)[0], g.at('boats', .5)[1]), KP(o(4, '@boat', [])));
+    var gx = bx[0] - 48; s += X.wire('M' + (bx[0] - 2) + ',356 H' + gx + ' V166 H' + (bo[0] - 26), o(5, '@asks'), 'dash') + part('<g class="own"><rect x="' + (bo[0] - 24) + '" y="138" width="16" height="50" rx="5" fill="#3F8F5F"/></g>' + k.tick(bo[0] - 16, 128), KP(o(5, '@no#2', [])));
+    s += X.lab(g.mid - 10, 356, 'booking to boats: closed', o(5, '@answer', ['5@answer'], 6));
+    s += X.term(o(4, '@tests', [], 6), { h: 246 }) + c(0, '$ kubectl apply -f networkpolicy.yaml', o(4, '@tests+150', [], 5)) + c(1, 'networkpolicy.networking.k8s.io/only-the-app created', o(4, '@tests+400', [], 5)) + c(2, '$ curl localhost:8600/rent', o(4, '@app#2', [], 5)) + c(3, X.K('Boat rented: boat 7, from version 1'), o(4, '@boat', ['4@boat'], 5));
+    s += c(0, '$ kubectl exec deploy/booking -- python -c \\', o(5, 0, ['5@asks'], 6)) + part(k.cmd(108, X.Y(1), 1064, '  ' + '"from urllib.request import urlopen as ask;').replace(/fill:#E9EBEE/g, 'fill:#E9CF5E').replace('<text ', '<text fill="#E9CF5E" '), Object.assign({ cls: 'code dark' }, o(5, 60, ['5@asks'], 6))) + part(k.cmd(108, X.Y(2), 1064, "   print(ask('http://boats/free', timeout=3).read().decode())\"").replace('<text ', '<text fill="#E9CF5E" '), Object.assign({ cls: 'code dark' }, o(5, 120, ['5@asks'], 6))) + c(3, 'urllib.error.URLError: &lt;urlopen error timed out&gt;', o(5, '@answer', ['5@answer'], 6));
+    s += X.sheet(96, 410, 532, 226, o(6, 0, ['6@labels']), k.known('networkpolicy', 148, 466, 56) + text(190, 476, 'The list', { s: 'font-size:27px;font-weight:700' }) + text(120, 548, 'reads only labels', { s: 'font-size:25px' })) + part(text(120, 596, 'encrypts nothing', { s: 'font-size:25px' }), KP(o(6, '@encrypts', []))) + X.sheet(652, 410, 532, 226, o(6, '@small', ['6@team']), k.known('person', 704, 466, 56) + text(746, 476, 'One small team', { s: 'font-size:27px;font-weight:700' })) + part(k.tick(690, 562) + tx(716, 572, 'enough', 30, X.C.DG, 750), KP(o(6, '@enough', [])));
+    return { s: s, dy: 0, go: each(6, function (n, mv) { var u = n === 2 ? L(2, '@waits', 0) + 200 : 0; M.clockTo('c29', mv && n === 2, n === 2 ? [[u, 0], [u + 2000, 1]] : [[0, 1]]); }) };
+  };
+
+  // step 30: the large crossing as software: forty programs of five teams
+  var TC = ['#2F7F8C', '#C27A2C', '#7A5FB4', '#5C8A4A', '#A85A78'];
+  S[30] = function () {
+    var s = '', P = [], i, j, ln = '', W = 660, X0 = 96, Y0 = 96; for (i = 0; i < 40; i++) P.push([X0 + 62 + (i % 8) * 77 + (Math.floor(i / 8) % 2 ? 12 : -6), Y0 + 88 + Math.floor(i / 8) * 98]);
+    for (i = 0; i < 40; i++) [i + 1, i + 8, i + 9, i + 15].forEach(function (q, z) { if (q < 40 && (i * 7 + z * 3) % 4 < 2 && Math.abs(q % 8 - i % 8) < 3) ln += '<path d="M' + P[i] + ' L' + P[q] + '"/>'; });
+    s += X.sheet(X0, Y0, W, 546, o(1, '@crossing', ['1@crossing']), text(X0 + 28, Y0 + 38, '40 programs, 5 teams', B)) + part('<g class="own" stroke="#B9C5DA" stroke-width="2.400">' + ln + '</g>', KP(o(1, '@crossing', [])));
+    var sq = function (z, w, gr) { return P.map(function (p, n) { var T = n % 8 < 2 ? 0 : n % 8 < 4 ? 1 : n % 8 < 6 ? 2 : n < 20 ? 3 : 4; return '<rect x="' + (p[0] - z) + '" y="' + (p[1] - z) + '" width="' + 2 * z + '" height="' + 2 * z + '" rx="9" fill="' + (gr && T ? '#C3CAD6' : TC[T]) + '" stroke="#fff" stroke-width="3"/>'; }).join(''); };
+    s += part('<g class="own">' + sq(23) + '</g>', KP(o(1, '@crossing', [], '5@namespace'))) + part('<g class="own">' + sq(23, 0, 1) + '</g>', KP(o(5, '@namespace', []))) + part('<g class="own">' + P.map(function (p, n) { return n % 8 < 2 ? '<rect x="' + (p[0] + 3) + '" y="' + (p[1] + 3) + '" width="24" height="24" rx="6" fill="#DCE8FF" stroke="#2F5FD0" stroke-width="3"/>' : ''; }).join('') + '<rect x="' + (X0 + 22) + '" y="' + (Y0 + 52) + '" width="162" height="478" rx="16" fill="none" stroke="#2F6FD8" stroke-width="4" stroke-dasharray="10 7"/></g>', KP(o(5, '@namespace', [])));
+    var card = function (y, h, ic, a, b, q) { return X.sheet(780, y, 404, h, q, k.known(ic, 826, y + h / 2, 52) + text(866, y + h / 2 - 6, a, { s: 'font-size:24px;font-weight:700' }) + text(866, y + h / 2 + 26, b, { c: 'k', s: 'font-size:22px' })); };
+    s += card(96, 104, 'guardrail', 'A rule from outside', 'a customer or a law', o(2, '@customer', ['2@customer', '2@law'])) + card(212, 104, 'source', 'Many teams and languages', 'each builds it again', o(3, '@teams', ['3@teams', '3@languages', '3@again']));
+    s += card(328, 104, 'certificate', 'One mesh', 'less work than 40 solutions', o(4, '@mesh', ['4@mesh', '4@less'])) + part(k.tick(1184, 328), KP(o(4, '@less', []))) ;
+    s += X.sheet(780, 444, 404, 198, o(5, '@begin', ['5@begin', '5@number']), text(804, 486, 'Begin with one namespace', { s: 'font-size:24px;font-weight:700' })) + part(text(804, 534, 'before', { c: 'k' }) + '<g class="own"><rect x="890" y="514" width="230" height="28" rx="7" fill="#94A0B5"/></g>', KP(o(5, '@before', []))) + part(text(804, 578, 'after', { c: 'k' }) + '<g class="own"><rect x="890" y="558" width="150" height="28" rx="7" fill="#3F8F5F"/></g>', KP(o(5, '@after', []))) + part(k.tick(816, 616) + tx(838, 624, 'better? Then go on', 23, X.C.DG, 650), KP(o(5, '@better', [])));
+    return { s: s, dy: 0 };
+  };
+
+  S[31] = function () {
+    var s = k.dos([
+      ['Write down the problem first', 'Then you see if the mesh helps', 2, '@problem', '@cannot'],
+      ['Put the end dates in a calendar', 'No list of Pods shows them', 3, '@dates', '@list'],
+      ['Measure on your own machines', 'Other machines, other numbers', 4, '@measure', '@others']], [
+      ['Take it because others have one', 'They have the large crossing', 5, '@take', '@crossing'],
+      ['Restart when certificates ended', 'New Pods get no name, and wait', 6, '@start', '@name'],
+      ['Short install for a real system', 'Who renews its anchor?', 7, '@short', '@renews']]);
+    return { s: k.duo(652, 120, 532, 'For each mesh', 'Three things to do, three to avoid', { on: 1, off: 2, wait: '@each' }, k.COL.BLUE[1]) + s, dy: 0 };
+  };
+
+  S[32] = function () {
+    var s = '<g id="y32">', BX = 580, W = 604, H = 308, ty = 96 + H - 70;
+    s += t.who('cu7', 180, 254, 1.7, o(0, 0, ['1@nora']), {}, 'Nora') + X.phone(306, 112, 212, 270, ['Rent a boat'], o(1, '@park', [], '1@rented')) + X.phone(306, 112, 212, 270, ['Boat rented'], o(1, '@rented', ['1@rented']), 'ok') + part(k.tick(518, 116), KP(o(1, '@rented', [])));
+    s += X.balance(BX, 96, W, H, o(2, '@three', [])) + ['booking', 'boats', 'app'].map(function (n, i) { return part(X.weightS(BX + W * .75 - 68, ty - 44 * (i + 1), 136, 42, n, { c: [['#D9D1EE', '#7A5FB4'], ['#C9E2E4', '#2F7F8C'], ['#F3DDBB', '#C27A2C']][i] }).replace(/<rect[^>]*rx="9" fill="none"[^>]*>/, ''), KP(o(2, L(2, '@programs', 0) + i * 120, []))); }).join('');
+    s += part(X.weightS(BX + W * .25 - 92, ty - 46, 184, 44, 'network policy', { c: ['#CFE8DF', '#2F7D55'], ink: X.C.DG }).replace(/<rect[^>]*rx="9" fill="none"[^>]*>/, ''), KP(o(2, '@list', []))) + part(X.weightS(BX + W * .25 - 70, ty - 92, 140, 44, 'time limit', { c: ['#CFE8DF', '#2F7D55'], ink: X.C.DG }), KP(o(2, '@limit', []))) + '</g>';
+    s += X.sheet(96, 436, 1088, 190, o(3, 0, ['3@mesh'], 4), k.known('linkerd', 150, 500, 60) + text(200, 494, 'A mesh: a good tool, for a real problem', { s: 'font-size:27px;font-weight:700' }) + text(200, 528, 'Three programs of one team can do without it', { c: 'k' })) + [['time', '@time'], ['memory', '@memory'], ['care', '@care']].map(function (q, i) { return part('<g class="own"><rect x="' + (200 + i * 190) + '" y="554" width="170" height="50" rx="12" fill="#FFF3D6" stroke="#B08A3E" stroke-width="2"/></g>' + tx(285 + i * 190, 587, q[0], 24, X.C.INK, 650, 'middle'), KP(o(3, q[1], [], 4))); }).join('');
+    s += X.sheet(96, 424, 560, 216, o(4, 0, ['4@turn', '4@tool']), text(124, 466, 'Your turn', B) + text(176, 522, 'Find a tool that made', { s: 'font-size:25px;font-weight:650' }) + text(176, 556, 'its own certificates', { s: 'font-size:25px;font-weight:650' })) + k.num(142, 514, 1, { on: 4, wait: '@tool' }) + part(k.num(142, 604, 2, { on: 0 }) + text(176, 612, 'Write its last day down', { s: 'font-size:25px;font-weight:650' }), KP(o(5, '@write', [])));
+    s += X.sheet(680, 432, 504, 208, o(5, '@start', ['5@calendar']), '<g class="own"><path d="M680,476 V444 a12,12 0 0 1 12,-12 H1172 a12,12 0 0 1 12,12 V476 Z" fill="#2F6FD8"/><path d="M800,424 v18 M1064,424 v18" stroke="#46536E" stroke-width="6" stroke-linecap="round"/></g>' + tx(932, 462, 'Your calendar', 22, '#fff', 650, 'middle')) + part(text(712, 532, 'certificate of', { s: 'font-size:24px;font-weight:600' }) + text(712, 594, 'ends on', { s: 'font-size:24px;font-weight:600' }) + '<path d="M872,538 H1150 M806,600 H1150" stroke="#8794AE" stroke-width="2.600" stroke-dasharray="6 7"/>', KP(o(5, '@write', [])));
+    return { s: s, dy: 0, go: each(5, function (n, mv) { X.sh('y32', n, mv, [90, 90, 90, 0, 0, 0]); }) };
+  };
+})();
