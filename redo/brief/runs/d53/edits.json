@@ -1,4 +1,26 @@
 {
- "# Now change the title": "python3 - <<'X'\nimport pathlib\np = pathlib.Path('grafana/dashboards/campus.json'); p.write_text(p.read_text().replace('\"title\": \"Errors\"', '\"title\": \"Failed requests\"', 1))\nX",
- "# Now repair": "python3 - <<'X'\nimport json\np = 'grafana/dashboards/practice.json'; d = json.load(open(p)); a, b, c, e = d['panels']\na['fieldConfig']['defaults']['thresholds']['steps'][1]['value'] = 0.05\nb['fieldConfig']['defaults']['unit'] = 's'\nc['targets'][0]['expr'] = c['targets'][0]['expr'].replace('courses', '$service')\ne['targets'][0]['expr'] = e['targets'][0]['expr'].replace('[1m]', '[$__rate_interval]')\njson.dump(d, open(p, 'w'), indent=2)\nX"
+ "before": {
+  "## box 7": "python3 - <<'X'\nimport pathlib\np = pathlib.Path('grafana/dashboards/campus.json'); p.write_text(p.read_text().replace('\"title\": \"Errors\"', '\"title\": \"Failed requests\"', 1))\nX"
+ },
+ "after": {
+  "## box 2": [
+   "docker compose start --wait prometheus"
+  ],
+  "## box 4": [
+   "docker compose stop students",
+   "@python3 ask.py --wait 'sum(rate(campus_responses_total{service=\"courses\"}[1m])) == 0'",
+   "docker compose start students"
+  ],
+  "## box 7": [
+   "git checkout grafana/dashboards/campus.json"
+  ],
+  "## the lab": [
+   "@python3 - <<'X'\nimport json\np = 'grafana/dashboards/practice.json'; d = json.load(open(p)); a, b, c, e = d['panels']\na['fieldConfig']['defaults']['thresholds']['steps'][1]['value'] = 0.05\nb['fieldConfig']['defaults']['unit'] = 's'\nc['targets'][0]['expr'] = c['targets'][0]['expr'].replace('courses', '$service')\ne['targets'][0]['expr'] = e['targets'][0]['expr'].replace('[1m]', '[$__rate_interval]')\njson.dump(d, open(p, 'w'), indent=2)\nX",
+   "jq empty grafana/dashboards/practice.json",
+   "python3 check_page.py grafana/dashboards/practice.json",
+   "docker compose stop redis",
+   "@sleep 60; python3 ask.py 'sum(rate(campus_responses_total{service=\"courses\", code=~\"5..\"}[1m])) / sum(rate(campus_responses_total{service=\"courses\"}[1m]))'",
+   "docker compose down -v"
+  ]
+ }
 }

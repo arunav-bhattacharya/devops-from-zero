@@ -107,7 +107,7 @@ STEPS = [
 
     step("The next evening, one look is enough", [
         beat("The store stops again, and an alarm calls Iris.", None, ["store"], [NEED], [("store", "no answer", "danger")]),
-        beat("She opens the page: it is broken, and since three minutes.", None, ["graf"], [LOOK, SEE], [("graf", "91.7%, red", "danger")]),
+        beat("She opens the page: it is broken, and it began three minutes ago.", None, ["graf"], [LOOK, SEE], [("graf", "91.7%, red", "danger")]),
         beat("Only the courses are red, so she knows where to repair.", None, ["iris"], [], [("iris", "knows where", "mint")]),
         beat("She starts the store again, and soon the number is green.", None, ["store"], [NEED, NUM, ASK], [("store", "answers", "mint"), ("graf", "0.0%, green", "mint")], store={}),
     ], ("tip", "Do this", "Count the seconds on your page today."), IR),

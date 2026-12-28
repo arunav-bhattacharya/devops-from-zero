@@ -11,6 +11,9 @@ for i in ids:
     L = json.loads((T / f"{i}.json").read_text()); boxes = [(f"box {k}", s["try"]) for k, s in enumerate(L.get("sections", []), 1) if s.get("try")]
     for name, b in boxes:
         lines = (b.get("code") or {}).get("src", "").replace("\\\n", " ").split("\n"); steps = " ".join(b.get("steps", []))
+        for k, l in enumerate(lines):      # zsh, the terminal of macOS, takes a # as a word and not as the beginning of a comment
+            if (b.get("code") or {}).get("lang") in ("bash", "sh", "zsh", "console") and not re.search(r"<<", "\n".join(lines[:k + 1])) and re.search(r"^\s*#|\s#\s", re.sub(r"'[^']*'|\"[^\"]*\"", "", l)): n += 1; print(f"{i} {name}, line {k + 1}: a comment in a box: {l.strip()[:110]}")
+            if re.match(r"\s*(until|while) ", l) and not re.search(r"seq|\bread\b|\[ *\$", l): n += 1; print(f"{i} {name}, line {k + 1}: a loop with no end: {l.strip()[:110]}")
         for k, l in enumerate(lines[:-1]):
             c = l.strip(); c = re.sub(r"^(\w+=\S+ )+", "", c)
             if c.endswith("&") or c.startswith("#") or re.search(r"\|\s*jq\b.* -f ", c) or re.search(r"timeout \d|< /dev/null|<<|\| head|\|\s*grep -m", c): continue

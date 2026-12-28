@@ -1,0 +1,162 @@
+
+[the box ended]
+
+## box 1: Find the answer on the old page
+$ docker compose up -d --wait
+python3 ask.py --wait '
+  sum(rate(campus_responses_total{service="courses"}[1m])) > 5'
+docker compose stop redis
+python3 ask.py --wait '
+  sum(rate(campus_responses_total{service="courses", code=~"5.."}[1m]))
+  / sum(rate(campus_responses_total{service="courses"}[1m])) > 0.9'
+ Container campus-redis-1 Started
+ Container campus-homework-1 Started
+ Container campus-prometheus-1 Started
+ Container campus-library-1 Started
+ Container campus-grafana-1 Started
+ Container campus-redis-1 Healthy
+ Container campus-courses-1 Started
+ Container campus-courses-1 Healthy
+ Container campus-students-1 Started
+ Container campus-library-1 Healthy
+ Container campus-students-1 Healthy
+ Container campus-courses-1 Healthy
+ Container campus-homework-1 Healthy
+ Container campus-prometheus-1 Healthy
+ Container campus-redis-1 Healthy
+ Container campus-grafana-1 Healthy
+5.070811945870275
+ Container campus-redis-1 Stopped
+0.9008033348481191
+[the box ended]
+
+## box 2: See that Grafana keeps no numbers
+$ docker compose stop prometheus
+curl localhost:3000/api/health
+ Container campus-prometheus-1 Stopped
+{
+  "database": "ok",
+  "version": "13.3.0",
+  "commit": "6f8ce3c693b493043ebcd4787566d2b6b118b0f0"
+}
+[the box ended]
+$ docker compose start --wait prometheus
+ Container campus-prometheus-1 Started
+ Container campus-prometheus-1 Healthy
+[the box ended]
+
+## box 3: Build the panel Errors
+$ docker compose stop redis
+python3 ask.py --wait '
+  sum(rate(campus_responses_total{service="courses", code=~"5.."}[1m]))
+  / sum(rate(campus_responses_total{service="courses"}[1m])) > 0.9'
+ Container campus-redis-1 Stopped
+0.9045926670338696
+[the box ended]
+
+## box 4: Read the four numbers
+$ docker compose start redis
+python3 ask.py --wait '
+  sum(rate(campus_responses_total{service="courses", code=~"5.."}[1m])) == 0'
+ Container campus-redis-1 Started
+0
+[the box ended]
+$ docker compose stop students
+ Container campus-students-1 Stopped
+[the box ended]
+0
+[the box ended]
+$ docker compose start students
+ Container campus-redis-1 Healthy
+ Container campus-courses-1 Healthy
+ Container campus-students-1 Started
+[the box ended]
+
+## box 5: Lose a fault, and find it again
+$ python3 make_week.py > prometheus/week.txt
+docker compose exec prometheus promtool \
+  tsdb create-blocks-from openmetrics --quiet \
+  /etc/prometheus/week.txt /prometheus
+docker compose restart prometheus
+ Container campus-prometheus-1 Started
+[the box ended]
+
+## box 6: Find the place of the fault
+$ docker compose stop redis
+python3 ask.py --wait '
+  sum(rate(campus_responses_total{service="courses", code=~"5.."}[1m]))
+  / sum(rate(campus_responses_total{service="courses"}[1m])) > 0.9'
+python3 ask.py 'count by (service) (campus_responses_total)'
+ Container campus-redis-1 Stopped
+0.9148148148148149
+{service="courses"}  5
+{service="homework"}  3
+{service="library"}  3
+[the box ended]
+
+## box 7: Change the page through its file
+
+[the box ended]
+$ jq empty grafana/dashboards/campus.json
+for n in $(seq 40); do \
+  curl -s localhost:3000/api/dashboards/uid/campus \
+  | grep -q 'Failed requests' \
+  && echo "the new page is there" && break; \
+  sleep 1; done
+the new page is there
+[the box ended]
+$ git checkout grafana/dashboards/campus.json
+Updated 1 path from the index
+[the box ended]
+
+## the lab
+$ docker compose up -d --wait
+python3 check_page.py grafana/dashboards/practice.json
+ Container campus-redis-1 Started
+ Container campus-redis-1 Healthy
+ Container campus-courses-1 Healthy
+ Container campus-redis-1 Healthy
+ Container campus-courses-1 Healthy
+ Container campus-library-1 Healthy
+ Container campus-prometheus-1 Healthy
+ Container campus-homework-1 Healthy
+ Container campus-students-1 Healthy
+ Container campus-grafana-1 Healthy
+Errors: the limit 80 is 8000%, so the colour never comes
+Time (95 of 100): no unit
+Requests: a fixed service, use service="$service"
+Errors since when?: a fixed window in a graph, use [$__rate_interval]
+4 panels, 4 faults
+[the box ended]
+
+[the box ended]
+$ jq empty grafana/dashboards/practice.json
+
+[the box ended]
+$ python3 check_page.py grafana/dashboards/practice.json
+4 panels, 0 faults
+[the box ended]
+$ docker compose stop redis
+ Container campus-redis-1 Stopped
+[the box ended]
+0.9185185185185185
+[the box ended]
+$ docker compose down -v
+ Container campus-students-1 Stopped
+ Container campus-students-1 Removed
+ Container campus-prometheus-1 Stopped
+ Container campus-prometheus-1 Removed
+ Container campus-grafana-1 Stopped
+ Container campus-grafana-1 Removed
+ Container campus-homework-1 Stopped
+ Container campus-homework-1 Removed
+ Container campus-library-1 Stopped
+ Container campus-library-1 Removed
+ Container campus-courses-1 Stopped
+ Container campus-courses-1 Removed
+ Container campus-redis-1 Stopped
+ Container campus-redis-1 Removed
+[the box ended]
+
+[the box ended]
+not finished: 0

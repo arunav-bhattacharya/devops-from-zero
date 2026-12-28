@@ -94,15 +94,15 @@
     "minutes": 5,
     "steps": [
      "Open `localhost:3000/d/campus`. This is the new page.",
-     "Run the first line. Then reload the page in the browser. Each panel says `No data` and has a small red sign.",
-     "Run the second line. Grafana itself is well.",
-     "Run the last line, and reload the page again. The numbers are back."
+     "Run the two commands. The first one stops Prometheus. The answer of the second one says that Grafana itself is well.",
+     "Reload the page in the browser. Each panel says `No data` and has a small red sign.",
+     "Start Prometheus again: `docker compose start --wait prometheus`. Then reload the page. The numbers are back."
     ],
     "expect": "`\"database\": \"ok\"` from Grafana while Prometheus is stopped. After the start, the old numbers are there too, because Prometheus has them on its disk.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker compose stop prometheus\ncurl localhost:3000/api/health\ndocker compose start --wait prometheus"
+     "src": "docker compose stop prometheus\ncurl localhost:3000/api/health"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, the real outputs and the exact words."
@@ -114,7 +114,7 @@
     15
    ],
    "still": "15.96",
-   "body": "Build one number before you build a page. First ask for the number in the terminal:\n\n```text\n$ docker compose stop redis\n Container campus-redis-1 Stopped\n$ python3 ask.py '\n  sum(rate(campus_responses_total{service=\"courses\", code=~\"5..\"}[1m]))\n  / sum(rate(campus_responses_total{service=\"courses\"}[1m]))'\n0.9175627240143369\n```\n\n`redis` is the store of the courses, a small database. Without it, 11 of 12 requests fail, because only the front page needs no store. And 11 / 12 is about 0.917. In the lab, the number moves a little, between 0.915 and 0.919. The upper line of the question counts the failed requests, and the lower line counts all. This is the [error share](#d51).\n\nIn Grafana, a question with its picture is a panel. The box below builds one. These are the pictures that you need most:\n\n| Picture | Its question |\n|---|---|\n| Stat | How much is it now? One large number |\n| Time series | How does it change? A line |\n| Table | Which one of many? |\n| Bar gauge | Who has the most? |\n\nA new panel shows 0.917 in green. This green says nothing. Two settings repair it.\n\n**The unit** says what a number means. It changes the picture, not the number in Prometheus:\n\n| Number | Unit in Grafana | The panel shows |\n|---|---|---|\n| 0.917 | Percent (0.0-1.0) | 91.7% |\n| 91.7 | Percent (0-100) | 91.7% |\n| 0.1 | seconds (s) | 100 ms |\n| 6 | requests/sec (rps) | 6 req/s |\n\nTake care with the two kinds of percent. With the wrong one, 0.917 becomes 0.917%, and this looks like a good day.\n\n**The threshold** is a limit with a colour. A new panel has one at 80, in red. A share is never more than 1, so it never gets there. Write your own limits, as the number is in Prometheus: 0.01 for one percent, and 0.05 for five.\n\nHow do you choose a limit? Ask what a person must do there. Below 1 percent: nothing. From 1 percent: look. From 5 percent: act now. If nobody must do a thing, take no colour.",
+   "body": "Build one number before you build a page. First ask for the number in the terminal:\n\n```text\n$ docker compose stop redis\n Container campus-redis-1 Stopped\n$ python3 ask.py '\n  sum(rate(campus_responses_total{service=\"courses\", code=~\"5..\"}[1m]))\n  / sum(rate(campus_responses_total{service=\"courses\"}[1m]))'\n0.9175627240143369\n```\n\n`redis` is the store of the courses, a small database. Without it, 11 of 12 requests fail, because only the front page needs no store. And 11 / 12 is about 0.917. In the lab, the number moves a little, between 0.915 and 0.919. The upper line of the question counts the failed requests, and the lower line counts all. This is the [error share](#d51).\n\nIn Grafana, a question with its picture is a panel. The box below builds one. These are the pictures that you need most:\n\n| Picture | Its question |\n|---|---|\n| Stat | How much is it now? One large number |\n| Time series | How does it change? A line |\n| Table | Which one of many? |\n| Bar gauge | Who has the most? |\n\nA new panel shows 0.917 in green. This green says nothing. Two settings repair it.\n\n**The unit** says what a number means. It changes the picture, not the number in Prometheus:\n\n| Number | Unit in Grafana | The panel shows |\n|---|---|---|\n| 0.917 | Percent (0.0-1.0) | 91.7% |\n| 91.7 | Percent (0-100) | 91.7% |\n| 0.1 | seconds (s) | 100 ms |\n| 6 | requests/sec (rps) | 6 req/s |\n\nTake care with the two kinds of percent. With the wrong one, 0.917 becomes 0.917%, and this looks like a good day.\n\n**The threshold** is a limit with a colour. A new panel has one at 80, in red. Grafana compares it with the number in Prometheus, not with the 91.7 on the page. A share is never more than 1, so it never gets there. Write your own limits in the same way: 0.01 for one percent, and 0.05 for five.\n\nHow do you choose a limit? Ask what a person must do there. Below 1 percent: nothing. From 1 percent: look. From 5 percent: act now. If nobody must do a thing, take no colour.\n\nBoth directions have a cost. With a lower limit, a person acts, and the fault was gone already. With a higher one, many students wait before somebody acts.",
    "q": "How does a number say that it is bad?",
    "refs": [
     {
@@ -160,7 +160,7 @@
     18
    ],
    "still": "16.96",
-   "body": "Put the answer to the first question at the top, and at the left. A phone shows the panels one below the other, and the left one comes first.\n\nThe first row has four numbers. These are their questions in `campus.json`. The three points stand for `campus_responses_total{service=\"$service\"}`:\n\n| Panel | Question | Unit |\n|---|---|---|\n| Errors | failed requests / all requests | Percent |\n| Requests | `sum(rate(...[1m]))` | req/s |\n| Time (95 of 100), or p95 | `histogram_quantile(0.95, ...)` | seconds |\n| Does it answer? | `min(up{...})` | yes or no |\n\nEach number closes a gap of another one:\n\n- If a cable breaks, no request arrives. Then `Errors` must divide zero by zero. The box is empty, and still green. Only `Requests` says why: 0.0.\n- If each answer needs ten seconds, `Errors` can still say 0%. Only the time shows it.\n- `up` is 1 when Prometheus can visit the service. In the lab it stays 1 while 91.7% of the requests fail, because the program itself runs. So never read it alone.\n\nThese three things, requests, errors and time, are also known as the RED method: rate, errors, duration.\n\nWhat if nothing failed until now? Then no counter with a code `5..` exists, and the question gives no rows. The panel says `No data`, and a tired reader does not know if this is good. The file uses `or`, as in [Questions to Prometheus with PromQL](#d51). Here the question stands in three lines, and in the file it is one line:\n\n```promql campus.json:2\n(sum(rate(campus_responses_total{service=\"$service\", code=~\"5..\"}[1m]))\n  or 0 * sum(rate(campus_responses_total{service=\"$service\"}[1m])))\n  / sum(rate(campus_responses_total{service=\"$service\"}[1m]))\n```\n\nIf the first line has no rows, the second one gives a zero. Now a good day says 0.0%, in green.\n\nThe second row shows errors, requests and time as lines, over the last 30 minutes. A vertical jump gives you the minute. Compare it with the list of your releases.",
+   "body": "Put the answer to the first question at the top, and at the left. A phone shows the panels one below the other, and the left one comes first.\n\nThe first row has four numbers. These are their questions in `campus.json`. The three points stand for `campus_responses_total{service=\"$service\"}`:\n\n| Panel | Question | Unit |\n|---|---|---|\n| Errors | failed requests / all requests | Percent |\n| Requests | `sum(rate(...[1m]))` | req/s |\n| Time (95 of 100), or p95 | `histogram_quantile(0.95, ...)` | seconds |\n| Does it answer? | `min(up{...})` | yes or no |\n\nEach number closes a gap of another one:\n\n- If a cable breaks, no request arrives. Then `Errors` must divide zero by zero. The box is empty, and no number is over a limit, so it stays green. Only `Requests` says why: 0.0.\n- If each answer needs ten seconds, `Errors` can still say 0%. Only the time shows it.\n- `up` is 1 when Prometheus can visit the service. In the lab it stays 1 while 91.7% of the requests fail, because the program itself runs. So never read it alone.\n\nThese three things, requests, errors and time, are also known as the RED method: rate, errors, duration.\n\nWhat if nothing failed until now? Then no counter with a code `5..` exists, and the question gives no rows. The panel says `No data`, and a tired reader does not know if this is good. The file uses `or`, as in [Questions to Prometheus with PromQL](#d51). Here the question stands in three lines, and in the file it is one line:\n\n```promql campus.json:2\n(sum(rate(campus_responses_total{service=\"$service\", code=~\"5..\"}[1m]))\n  or 0 * sum(rate(campus_responses_total{service=\"$service\"}[1m])))\n  / sum(rate(campus_responses_total{service=\"$service\"}[1m]))\n```\n\nIf the first line has no rows, the second one gives a zero. Now a good day says 0.0%, in green.\n\nThe second row shows errors, requests and time as lines, over the last 30 minutes. With 5 minutes, the start of the fault can be gone. With a full day, one minute is too small to see. A vertical jump gives you the minute. Compare it with the list of your releases.",
    "q": "Which numbers say that it is broken, and since when?",
    "refs": [
     {
@@ -175,15 +175,16 @@
     "minutes": 5,
     "steps": [
      "Open `localhost:3000/d/campus`, and read the first row. Say in one sentence what is wrong.",
-     "Run the first command. The store starts, and the next command waits until no request fails.",
+     "Run the two commands. The store starts, and the second command waits until no request fails.",
      "Look at the page again. `Errors` is green, and the line of the second row shows both minutes: the start and the end of the fault.",
-     "Before you run the last three commands, say what `Errors` and `Requests` show when no student comes. After the second one, look at the page."
+     "Say what `Errors` and `Requests` show when no student comes. Then run `docker compose stop students`, and look at the page after one minute.",
+     "Start the students again: `docker compose start students`."
     ],
-    "expect": "With no students, `Errors` is empty and green, and `Requests` says 0.0. The last command starts the students again.",
+    "expect": "With no students, `Errors` is empty and green, and `Requests` says 0.0. The time is different on each computer. With the store stopped, a quiet Mac showed 95 ms. A busy one showed 414 ms, as in the film.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker compose start redis\npython3 ask.py --wait '\n  sum(rate(campus_responses_total{service=\"courses\", code=~\"5..\"}[1m])) == 0'\ndocker compose stop students\npython3 ask.py --wait '\n  sum(rate(campus_responses_total{service=\"courses\"}[1m])) == 0'\ndocker compose start students"
+     "src": "docker compose start redis\npython3 ask.py --wait '\n  sum(rate(campus_responses_total{service=\"courses\", code=~\"5..\"}[1m])) == 0'"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, the real outputs and the exact words."
@@ -195,7 +196,7 @@
     21
    ],
    "still": "21.96",
-   "body": "Write `$__rate_interval` as the window in each question of a graph. Do not write a fixed time there.\n\nA graph is made of points. For each point, Prometheus answers the question one time, and looks back over the window. The way between two points is the step. Grafana chooses it from the time on the screen and the width of the graph. These steps come from the graphs of the lab, which have about 1,000 points:\n\n| Time on the screen | Step | Window `[1m]` sees |\n|---|---|---|\n| 30 minutes | 15 seconds | All |\n| 24 hours | 1 minute | All, but only just |\n| 7 days | 10 minutes | 1 minute of 10 |\n| 30 days | 30 minutes | 1 minute of 30 |\n\nGrafana can say what it asked. This is the same question for both times:\n\n```text\n30 minutes   sum(rate(campus_responses_total[1m0s]))\n7 days       sum(rate(campus_responses_total[10m15s]))\n```\n\n`$__rate_interval` is the larger one of these two times:\n\n- the step and one visit of Prometheus: 10 minutes and 15 seconds;\n- four visits of Prometheus: 1 minute.\n\nWhy four visits? `rate()` needs at least two values in the window, and one visit can fail. This is why the data source has the line `timeInterval`: without it, Grafana does not know your 15 seconds.\n\nA script of the lab invents numbers for seven days, with one fault of four minutes. The highest error share that the two graphs show:\n\n| Window | Highest point |\n|---|---|\n| `[1m]` | 0% |\n| `[$__rate_interval]` | 36.1% |\n\nThe real share was 91.7% in these four minutes. The long window mixes them with six good minutes, so the peak is lower. A long graph shows that something happened. Then make the time shorter, and read the real number.\n\nFor the large numbers of the first row, `[1m]` is right. They ask only for now.",
+   "body": "Write `$__rate_interval` as the window in each question of a graph. Do not write a fixed time there.\n\nA graph is made of points. For each point, Prometheus answers the question one time, and looks back over the window. The way between two points is the step. Grafana chooses it from the time on the screen and the width of the graph. These steps come from the graphs of the lab, which have about 1,000 points:\n\n| Time on the screen | Step | Window `[1m]` sees |\n|---|---|---|\n| 30 minutes | 15 seconds | All |\n| 24 hours | 1 minute | All, but only just |\n| 7 days | 10 minutes | 1 minute of 10 |\n| 30 days | 30 minutes | 1 minute of 30 |\n\nGrafana can say what it asked. This is the same question for both times, and `...` stands for the name of the counter:\n\n```text\n30 minutes   sum(rate(...[1m0s]))\n7 days       sum(rate(...[10m15s]))\n```\n\n`$__rate_interval` is the larger one of these two times:\n\n- the step and one visit of Prometheus: 10 minutes and 15 seconds;\n- four visits of Prometheus: 1 minute.\n\nWhy four visits? `rate()` needs at least two values in the window, and one visit can fail. This is why the data source has the line `timeInterval`: without it, Grafana does not know your 15 seconds.\n\nA script of the lab invents numbers for seven days, with one fault of four minutes. The highest error share that the two graphs show:\n\n| Window | Highest point |\n|---|---|\n| `[1m]` | 0% |\n| `[$__rate_interval]` | 36.1% |\n\nThe real share was 91.7% in these four minutes. The long window mixes them with six good minutes, so the peak is lower. A long graph shows that something happened. Then make the time shorter, and read the real number.\n\nFor the large numbers of the first row, `[1m]` is right. They ask only for now.",
    "q": "Why is a fault not on a long graph?",
    "refs": [
     {
@@ -236,7 +237,7 @@
     25
    ],
    "still": "24.96",
-   "body": "Answer \"where?\" in two ways: a table for the pages of one service, and a list for the services.\n\nThe table has one line for each path. A path is the part of an address after the name, for example `/courses/7`. With the store stopped, the closed row at the bottom shows this:\n\n| Path | Errors | Requests |\n|---|---|---|\n| `/courses/<id>` | 100.0% | 5.0 req/s |\n| `/courses` | 100.0% | 0.5 req/s |\n| `/` | 0.0% | 0.5 req/s |\n\nWhat do the broken lines have in common? This is the next question of a person on call. Here, both pages read from the store.\n\nFor the services, the page has a variable: a place with a name in each question. At the top of the page, you choose what goes into it.\n\n```text\ncampus_responses_total{service=\"$service\"}      in the file\ncampus_responses_total{service=\"library\"}       after you choose library\n```\n\nGrafana fills the list with this question: `label_values(campus_responses_total, service)`. It asks Prometheus for all values of the label `service`. So a new service comes into the list by itself.\n\n| You want | Write in the question |\n|---|---|\n| One service at a time | `service=\"$service\"` |\n| Some services, or `All` | `service=~\"$service\"` |\n\nWhy the other sign? For two services, Grafana writes `library|homework` into the place. This is a pattern, and only `=~` reads patterns. With `=`, the panel is empty.\n\nThe choice also stands in the address of the page: `localhost:3000/d/campus?var-service=library`. Put such a link into the message of your alarm. Then the page opens with the right service.",
+   "body": "Answer \"where?\" in two ways: a table for the pages of one service, and a list for the services.\n\nThe table has one line for each path. A path is the part of an address after the name, for example `/courses/7`. With the store stopped, the closed row at the bottom shows this:\n\n| Path | Errors | Requests |\n|---|---|---|\n| `/courses/<id>` | 100.0% | 5.0 req/s |\n| `/courses` | 100.0% | 0.5 req/s |\n| `/` | 0.0% | 0.5 req/s |\n\nWhat do the broken lines have in common? This is the next question of a person on call. Here, both pages read from the store.\n\nFor the services, the page has a variable: a place with a name in each question. At the top of the page, you choose what goes into it.\n\n```text\n{service=\"$service\"}  in the file\n{service=\"library\"}   your choice\n```\n\nGrafana fills the list with this question: `label_values(campus_responses_total, service)`. It asks Prometheus for all values of the label `service`. So a new service comes into the list by itself.\n\n| You want | Write in the question |\n|---|---|\n| One service at a time | `service=\"$service\"` |\n| Some services, or `All` | `service=~\"$service\"` |\n\nWhy the other sign? For two services, Grafana writes `library|homework` into the place. This is a pattern, and only `=~` reads patterns. With `=`, the panel is empty.\n\nThe choice also stands in the address of the page: `localhost:3000/d/campus?var-service=library`. Put such a link into the message of your alarm. Then the page opens with the right service.",
    "q": "Which part is broken?",
    "refs": [
     {
@@ -271,7 +272,7 @@
     29
    ],
    "still": "28.96",
-   "body": "Save the page as a file, and let Grafana read the file. Then the page is not lost with the disk of one computer, and each change has a name and a reason.\n\nBehind the picture, a dashboard is a text in the format JSON: names with their values, one inside the other. This is a piece of the panel `Errors`:\n\n```json grafana/dashboards/campus.json:4\n{\n  \"title\": \"Errors\",\n  \"type\": \"stat\",\n  \"fieldConfig\": {\n    \"defaults\": {\n      \"unit\": \"percentunit\",\n      \"decimals\": 1,\n      \"thresholds\": {\n        \"steps\": [\n          {\"color\": \"green\", \"value\": null},\n          {\"color\": \"orange\", \"value\": 0.01},\n          {\"color\": \"red\", \"value\": 0.05}\n        ]\n      }\n    }\n  }\n}\n```\n\nCheck the form, and save the file in Git:\n\n```text\n$ jq empty grafana/dashboards/campus.json\n$ git add grafana\n$ git commit -m \"Dashboard for the campus\"\n[main ef93ace] Dashboard for the campus\n 6 files changed, 1456 insertions(+)\n create mode 100644 grafana/dashboards/campus-old.json\n create mode 100644 grafana/dashboards/campus.json\n create mode 100644 grafana/dashboards/practice.json\n create mode 100644 grafana/dashboards/windows.json\n create mode 100644 grafana/provisioning/dashboards/campus.yaml\n create mode 100644 grafana/provisioning/datasources/prometheus.yaml\n```\n\n`jq empty` prints nothing when the form is right. With a missing comma, it says where the problem is:\n\n```text\n$ jq empty grafana/dashboards/campus.json\njq: parse error: Expected separator between values at line 53, column 19\n```\n\nThe comma is missing at the end of the line before. Such a file does not break the page: in the test, Grafana wrote an error into its log and went on with the old version.\n\nOne more small file says where the dashboards are. Provisioning means that Grafana gets such things from files, at its start:\n\n```yaml grafana/provisioning/dashboards/campus.yaml:6\napiVersion: 1\n\nproviders:\n  - name: campus\n    type: file\n    allowUiUpdates: false\n    updateIntervalSeconds: 30\n    options:\n      path: /var/lib/grafana/dashboards\n```\n\n| Line | What it says |\n|---|---|\n| `allowUiUpdates: false` | The button Save in the browser does not change this page |\n| `updateIntervalSeconds: 30` | Grafana looks for a new file every 30 seconds |\n| `path` | The folder, as the container sees it |\n\nSo how do you change the page? Click Edit and try it in the browser. When it is good, click Save. Grafana says that it cannot save, and shows the new JSON. Copy it into the file, and open a [pull request](#d23).",
+   "body": "Save the page as a file, and let Grafana read the file. Then the page is not lost with the disk of one computer, and each change has a name and a reason.\n\nBehind the picture, a dashboard is a text in the format JSON: names with their values, one inside the other. This is a piece of the panel `Errors`:\n\n```json grafana/dashboards/campus.json:4\n{\n  \"title\": \"Errors\",\n  \"type\": \"stat\",\n  \"fieldConfig\": {\n    \"defaults\": {\n      \"unit\": \"percentunit\",\n      \"decimals\": 1,\n      \"thresholds\": {\n        \"steps\": [\n          {\"color\": \"green\", \"value\": null},\n          {\"color\": \"orange\", \"value\": 0.01},\n          {\"color\": \"red\", \"value\": 0.05}\n        ]\n      }\n    }\n  }\n}\n```\n\nCheck the form, and save the file in Git:\n\n```text\n$ jq empty grafana/dashboards/campus.json\n$ git add grafana\n$ git commit -m \"Dashboard for the campus\"\n[main ef93ace] Dashboard for the campus\n 6 files changed, 1456 insertions(+)\n create mode 100644 grafana/dashboards/campus-old.json\n create mode 100644 grafana/dashboards/campus.json\n create mode 100644 grafana/dashboards/practice.json\n create mode 100644 grafana/dashboards/windows.json\n create mode 100644 grafana/provisioning/dashboards/campus.yaml\n create mode 100644 grafana/provisioning/datasources/prometheus.yaml\n```\n\n`jq empty` prints nothing when the form is right. With a missing comma, it says where the problem is:\n\n```text\n$ jq empty grafana/dashboards/campus.json\njq: parse error: Expected separator between values at line 53, column 19\n```\n\nThe comma is missing at the end of the line before. Such a file does not break the page: in the test, Grafana wrote an error into its log and went on with the old version.\n\nOne more small file says where the dashboards are. Provisioning means that Grafana gets such things from files, at its start:\n\n```yaml grafana/provisioning/dashboards/campus.yaml:6\napiVersion: 1\n\nproviders:\n  - name: campus\n    type: file\n    allowUiUpdates: false\n    updateIntervalSeconds: 30\n    options:\n      path: /var/lib/grafana/dashboards\n```\n\n| Line | What it says |\n|---|---|\n| `allowUiUpdates: false` | The button Save in the browser does not change this page |\n| `updateIntervalSeconds: 30` | Grafana looks for a new file every 30 seconds. A change of a page can wait so long, and looking more often is only work |\n| `path` | The folder, as the container sees it |\n\nSo how do you change the page? Click Edit and try it in the browser. When it is good, click Save. Grafana says that it cannot save, and shows the new JSON. Copy it into the file, and open a [pull request](#d23).",
    "q": "How do you keep the page, and change it?",
    "refs": [
     {
@@ -286,16 +287,15 @@
     "minutes": 8,
     "steps": [
      "Open `grafana/dashboards/campus.json` in your editor. Find the first `\"title\": \"Errors\"`, and write `\"title\": \"Failed requests\"` there. Save the file.",
-     "Run the first line. No answer means that the form is right.",
-     "Run the next command. It asks Grafana each second until the new title is there.",
+     "Run the commands. `jq` prints nothing when the form is right. The loop asks Grafana each second, 40 times at most, until the new title is there.",
      "Reload the page in the browser. Then sign in, click Edit and Save, and read why Grafana does not save.",
-     "Run the last command. It takes your change back."
+     "Take your change back: `git checkout grafana/dashboards/campus.json`."
     ],
-    "expect": "`the new page is there`, after 30 seconds at most. In the browser: `This dashboard cannot be saved from the Grafana UI because it has been provisioned from another source.`",
+    "expect": "`the new page is there`, after about 30 seconds at most. If nothing comes, the new title is not in the file. In the browser: `This dashboard cannot be saved from the Grafana UI because it has been provisioned from another source.`",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "# Now change the title in grafana/dashboards/campus.json\njq empty grafana/dashboards/campus.json\nuntil curl -s localhost:3000/api/dashboards/uid/campus \\\n  | grep -q 'Failed requests'; do sleep 1; done\necho \"the new page is there\"\ngit checkout grafana/dashboards/campus.json"
+     "src": "jq empty grafana/dashboards/campus.json\nfor n in $(seq 40); do \\\n  curl -s localhost:3000/api/dashboards/uid/campus \\\n  | grep -q 'Failed requests' \\\n  && echo \"the new page is there\" && break; \\\n  sleep 1; done"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, the real outputs and the exact words."
@@ -307,7 +307,7 @@
     32
    ],
    "still": "32.96",
-   "body": "Build a page of your own only for an app that your team must repair. For the rest, something simpler is enough:\n\n| You want | Take |\n|---|---|\n| One answer, one time | The page Query of Prometheus |\n| A page for a database or a web server | A ready dashboard from grafana.com |\n| A call at night | An alarm. A page calls nobody |\n| Is our app well? | Your own page with three rows |\n\nA ready dashboard often has 30 panels or more. Keep the ones that answer your three questions.\n\nHow do you know that a page is good? Not the person who built it can say this. Break something on a test system, give the page to a colleague, and count the seconds. Then ask which panel was not clear.\n\nAnd how often must the page ask again? The lab says every 15 seconds, the same time as the visits of Prometheus. Faster gives the same numbers, and only more work for Prometheus.",
+   "body": "Build a page of your own only for an app that your team must repair. For the rest, something simpler is enough:\n\n| You want | Take |\n|---|---|\n| One answer, one time | The page Query of Prometheus |\n| A page for a database or a web server | A ready dashboard from grafana.com |\n| A call at night | An alarm. A page calls nobody |\n| Is our app well? | Your own page with three rows |\n\nA ready dashboard can have many more panels than you need. Keep the ones that answer your three questions.\n\nHow do you know that a page is good? The person who built it cannot say this. Break something on a test system, give the page to a colleague, and count the seconds. Then ask which panel was not clear.\n\nAnd how often must the page ask again? The lab says every 15 seconds, the same time as the visits of Prometheus. Faster gives the same numbers, and only more work for Prometheus.",
    "q": "When do you need your own page?",
    "refs": [
     {
@@ -373,17 +373,17 @@
    },
    {
     "say": "30 days have 43,200 minutes. Divide them by the points.",
-    "code": "43,200 minutes / 1,000 = 43 minutes",
+    "code": "43,200 / 1,000 = 43 minutes",
     "lang": "text"
    },
    {
     "say": "Grafana takes a round number near it. In the lab, it asked with a step of 30 minutes.",
-    "code": "sum(rate(week_responses_total[30m15s]))",
+    "code": "sum(rate(...[30m15s]))",
     "lang": "text"
    },
    {
     "say": "With the fixed window `[1m]`, each point looks at one minute. The other minutes are not seen.",
-    "code": "30 minutes - 1 minute = 29 minutes that nobody looks at",
+    "code": "30 - 1 = 29 minutes not seen",
     "lang": "text"
    },
    {
@@ -399,13 +399,13 @@
    "labs/campus/check_page.py",
    "labs/campus/README.md"
   ],
-  "run": "docker compose up -d --wait\npython3 check_page.py grafana/dashboards/practice.json\n# Now repair grafana/dashboards/practice.json\njq empty grafana/dashboards/practice.json\npython3 check_page.py grafana/dashboards/practice.json\ndocker compose stop redis\npython3 ask.py --wait '\n  sum(rate(campus_responses_total{service=\"courses\", code=~\"5..\"}[1m]))\n  / sum(rate(campus_responses_total{service=\"courses\"}[1m])) > 0.9'\ndocker compose start redis\ndocker compose down -v",
+  "run": "docker compose up -d --wait\npython3 check_page.py grafana/dashboards/practice.json",
   "steps": [
-   "Start the campus, and open `localhost:3000/d/practice`. It has four panels, and each one has one fault.",
-   "Run `check_page.py`. It reads the file, and names the four faults.",
+   "Run the two commands. The first one starts the campus. The second one reads the file of the page, and names its four faults.",
+   "Open `localhost:3000/d/practice`. It has four panels, and each one has one fault.",
    "Repair them in your editor, one after the other. Save the file, and look at the page after 30 seconds.",
-   "Run `jq empty` and the check again, until it says `0 faults`.",
-   "Stop the store. Your page must be red now. At the end, the last line removes all containers and numbers."
+   "Run `jq empty grafana/dashboards/practice.json`, and then the check again, until it says `0 faults`.",
+   "Stop the store: `docker compose stop redis`. After one minute, `Errors` on your page must be red. At the end, remove all containers and numbers: `docker compose down -v`."
   ],
   "hints": [
    "The limits stand below `thresholds`, in `steps`. The number is a share, so five percent is 0.05.",
@@ -547,7 +547,7 @@
  ],
  "explain_back": {
   "prompt": "The head of the university asks: \"You had a page with forty-four lines. Why did Iris need twenty-five minutes, and why are four numbers better?\" Answer in four sentences.",
-  "answer": "The right number was on the old page, but it had no unit and no clear name, so Iris had to guess. The new page starts with the question that she has in the evening: is it broken? It says 91.7% errors, in red, and below it shows since when and where. A colleague tested it with a fault that we made ourselves, and she had the answer in less than one minute."
+  "answer": "The right number was on the old page, but it had no unit and no clear name, so Iris had to guess. The new page starts with the question that she has in the evening: is it broken? It says 91.7% errors, in red, and below it shows since when and where. Iris tested it with a fault that we made ourselves, and she had the answer in less than one minute."
  },
  "interview": [
   {
@@ -556,7 +556,7 @@
   },
   {
    "q": "How do you build a dashboard for a person on call?",
-   "a": "I start with three questions: is it broken, since when, and where. The first row has the error share, the requests, the time and `up`, as large numbers with units and with limits. The second row shows the same as lines. A closed row has the details. Then I make a fault on a test system, and a colleague reads the page."
+   "a": "I start with three questions: is it broken, since when, and where. The first row has the error share, the requests, the time and `up`, as large numbers with units and with limits. The second row shows the same as lines. A closed row has the details. Then I make a fault on a test system, and a colleague who did not build the page reads it."
   },
   {
    "q": "Why do you use `$__rate_interval` and not `[5m]`?",
@@ -1827,7 +1827,7 @@
       }
      },
      {
-      "say": "She opens the page: it is broken, and since three minutes.",
+      "say": "She opens the page: it is broken, and it began three minutes ago.",
       "mark": [
        "graf"
       ],

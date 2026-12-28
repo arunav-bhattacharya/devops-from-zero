@@ -22,8 +22,13 @@ You need Docker, Python 3 and `jq`. The images need about 1.5 GB on the disk.
 ## Start and stop
 
 ```bash
-docker compose up -d --wait     # the first start also builds the image
-docker compose down -v          # remove the containers and all numbers
+docker compose up -d --wait
+```
+
+The first start also builds the image. To stop, and to remove the containers and all numbers:
+
+```bash
+docker compose down -v
 ```
 
 Then open:

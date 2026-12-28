@@ -17,7 +17,7 @@
     s += T.g('ni', T.svg(T.box(gx + 120, q.y + 62, 460, 112, 14, '#F6D5CB', 0)) + T.t(gx + 120, q.y + 70, '9 of 10', 46, { b: 2, w: 460, al: 'center', c: T.CLAY }) + T.t(gx + 120, q.y + 128, 'requests failed', 27, { b: 2, w: 460, al: 'center', c: T.CLAY }));
     s += T.g('d1', T.svg(T.box(gx + 70, q.y + 46, 260, 150, 14, '#FFFFFF', 0) + ['Tom', 'Kate', 'Max'].map(function (n, i) { return k.ink.portrait(gx + 126 + i * 74, q.y + 126, .7, n, 1, {}); }).join('')) + T.t(gx + 70, q.y + 154, 'By day: they know it', 23, { b: 1, w: 260, al: 'center' }));
     s += T.g('d2', T.svg(T.box(gx + 350, q.y + 46, 260, 150, 14, '#F6D5CB', 0) + k.ink.portrait(gx + 480, q.y + 126, .7, 'cu14', 1, {})) + T.t(gx + 350, q.y + 154, 'Evening: she is alone', 23, { b: 1, w: 260, al: 'center', c: T.CLAY }));
-    s += T.g('nw', T.svg(D.board('nd', X, py, W, ph, { bad: 1, mini: 1, first: 1, logo: 0, at: AT })));
+    s += T.g('nw', T.svg(D.board('nd', X, py, W, ph, { bad: 1, mini: 1, first: 1, logo: 0, at: AT }) + G.place(X, py, W, ph).st.slice(1, 3).map(function (b, i) { return D.text(b[0] + b[2] / 2, b[1] + b[3] - 12, ['req/s', 'ms'][i], 25, '#ECEDF3', 600, 'middle'); }).join('')));
     return s;
   };
   var fin = function (B, T) {

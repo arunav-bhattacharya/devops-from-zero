@@ -4,7 +4,7 @@ const { chromium } = require('playwright-core');
   const [out, url, w = 1440, h = 900] = process.argv.slice(2), G = process.env.GRAFANA, need = process.env.NEED;
   const b = await chromium.launch({ channel: 'chrome' }), p = await b.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: 2 }), text = () => p.evaluate(() => document.body.innerText); p.setDefaultTimeout(60000);
   for (let i = 0, t; i < 30; i++) {
-    await p.goto(G + url + (url.includes('?') ? '&' : '?') + 'theme=light');
+    await p.goto(G + url);
     const bars = () => p.evaluate(() => document.querySelectorAll('[aria-label="Panel loading bar"]').length);
     await p.waitForTimeout(3000); for (let k = 0; k < 40 && (await p.locator('canvas, table, [data-testid*="Panel header"]').count() < 1 || await bars() || /\nCancel\n/.test(await text())); k++) await p.waitForTimeout(500);
     await p.waitForTimeout(800); t = await text(); if (!need || t.includes(need)) break;

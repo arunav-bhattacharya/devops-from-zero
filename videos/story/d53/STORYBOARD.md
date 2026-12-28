@@ -19,7 +19,8 @@
 4. The campus is a stand-in with three small services. A script plays the students: one of twelve requests is the front page, so eleven of twelve fail with no store. This is 91.7 percent.
 5. The limits of one and five percent are the choice of Alice, not a rule. The lesson about SLOs says how a team chooses them.
 6. The seven days of steps 20 and 21 are invented numbers, made by a script of the lab. The two graphs of them are real.
-7. The sign-in admin is the default of a new Grafana. The lab opens its ports only on the own computer. A Grafana for a team needs real accounts.
+7. The time of 414 milliseconds with no store comes from a run on a busy computer. On a quiet one, it stayed at about 95. The errors were the same in all runs.
+8. The sign-in admin is the default of a new Grafana. The lab opens its ports only on the own computer. A Grafana for a team needs real accounts.
 
 ## Steps
 
@@ -28,7 +29,7 @@
 | 1 | Forty-four lines and no answer |  | 47 s |
 | 2 | How do you see that a site is well? |  | 35 s |
 | 3 | How forty-four lines came together |  | 31 s |
-| 4 | Three questions on paper |  | 27 s |
+| 4 | Three questions on paper |  | 31 s |
 | 5 | The weather map | The weather map | 27 s |
 | 6 | The map and the dashboard | The weather map | 26 s |
 | 7 | Who keeps the questions? |  | 29 s |
@@ -39,17 +40,17 @@
 | 12 | The number behind the line |  | 36 s |
 | 13 | A question and its picture |  | 35 s |
 | 14 | The word behind the number |  | 34 s |
-| 15 | When is a number bad? |  | 39 s |
-| 16 | The first row: is it broken? |  | 31 s |
+| 15 | When is a number bad? |  | 50 s |
+| 16 | The first row: is it broken? |  | 34 s |
 | 17 | Is it slow? Does it answer? |  | 35 s |
-| 18 | The second row: since when? |  | 38 s |
-| 19 | A line is made of points |  | 29 s |
+| 18 | The second row: since when? |  | 44 s |
+| 19 | A line is made of points |  | 30 s |
 | 20 | A trap on a long graph |  | 29 s |
 | 21 | A window that grows |  | 34 s |
 | 22 | The third row: where? |  | 30 s |
 | 23 | Three services, one page |  | 24 s |
 | 24 | One place for the name |  | 35 s |
-| 25 | The test with a second person |  | 36 s |
+| 25 | The test with a second person |  | 37 s |
 | 26 | The page is a text |  | 31 s |
 | 27 | Check it, and put it into Git |  | 28 s |
 | 28 | A new Grafana with no click |  | 34 s |
@@ -58,7 +59,7 @@
 | 31 | Dos and don’ts |  | 36 s |
 | 32 | One look in the evening |  | 31 s |
 
-Total: about 17:18.
+Total: about 17:42.
 
 ### 1. Forty-four lines and no answer
 
@@ -102,7 +103,8 @@ Total: about 17:18.
 2. One: is it broken? Because if it is not, she can close the page again.
 3. Two: since when? Because then she can ask what changed in this minute.
 4. Three: where? Because she must know which part to repair.
-5. The new page answers these three questions in one minute. A line that answers none stays away.
+5. The new page must answer them in one minute, because students wait while she reads.
+6. A line that answers none of the three stays away.
 
 ### 5. The weather map
 
@@ -139,7 +141,7 @@ Total: about 17:18.
 **Picture:** Three things from the left to the right on one line: the browser of Iris, Grafana (its sign), Prometheus (its sign, with a small store of numbers in it). At “opens the page” the question goes the way: browser, Grafana, Prometheus. At “comes back” the number 6 goes the same way back and stands in a frame in the browser. At “no numbers of its own” Grafana gets an empty drawer, “no numbers here”, and the store in Prometheus gets a blue mark. At “stops” Prometheus gets dark, and the frame in the browser gets empty with a small red sign. At the last sentence a number with a dashed frame is missing in Prometheus, and the frame says “No data”.
 
 1. What happens when Iris opens a page? Her browser asks Grafana, and Grafana asks Prometheus.
-2. Prometheus looks into its store. The answer, for example six, comes back the same way.
+2. Prometheus looks into its store. The answer comes back the same way: six requests each second.
 3. Grafana keeps no numbers of its own. At the next look, it asks again.
 4. So if Prometheus stops, the pictures are empty, and Grafana itself still works.
 5. And if Prometheus never collected a number, Grafana cannot draw it.
@@ -211,14 +213,16 @@ Total: about 17:18.
 
 ### 15. When is a number bad?
 
-**Picture:** The panel 91.7%, green, with a red mark at its colour. At “eighty” a scale from 0 to 80 with the red field only from 80 on, and the share far at the left, between 0 and 1. Then three small panels side by side, all in black: 0.2%, 2.0%, 91.7%. At “one percent” a scale below them (not to scale) with a mark at 1% and the words “one student of a hundred”, at “five percent” a mark at 5%. The fields get their colours at “green”, “orange” and “red”, and at the same words the three panels get theirs. At “threshold” the word in blue. At “Now the panel” the third one gets large, white number on red (pics/build-3.png; on the finished page the full box is red, as in pics/bad-wide.png). At the last sentence a page where all panels are red, orange and green, with a grey line through it.
+**Picture:** The panel 91.7%, green, with a red mark at its colour. At “eighty” a scale from 0 to 80 with the red field only from 80 on, and at “stored number” the share far at the left, between 0 and 1, with “0.917 is far below”. Then three small panels side by side, all in black: 0.2%, 2.0%, 91.7%. At “one percent” a scale below them (not to scale) with a mark at 1% and the words “one student of a hundred”, at “five percent” a mark at 5%. At “lower limit” and “higher one” the two costs stand at the left and at the right of the mark at 5%. The fields get their colours at “green”, “orange” and “red”, and at the same words the three panels get theirs. At “threshold” the word in blue. At “Now the panel” the third one gets large, white number on red (pics/build-3.png; on the finished page the full box is red, as in pics/bad-wide.png). At the last sentence a page where all panels are red, orange and green, with a grey line through it.
 
-1. The panel is still green. A new panel gets red only at eighty, and a share is never over one.
-2. So Alice must say what is bad. Below one percent, a few students try again, and it works.
-3. From one percent, somebody must look. From five percent, somebody must act now.
-4. She writes the two limits into the panel, with the colours orange and red. Below, it is green.
-5. Such a limit with a colour is called a threshold. Now the panel is red, and Iris knows enough.
-6. But use a colour only where somebody must act. If all is red or green, no colour says a thing.
+1. The panel is still green. A new panel gets red only at eighty, the limit that Grafana sets.
+2. Grafana compares the stored number, zero point nine one seven. This is far below eighty.
+3. So Alice must say what is bad. Below one percent, a few students try again, and it works.
+4. From one percent, somebody must look. From five percent, somebody must act now.
+5. With a lower limit, Iris acts for nothing. With a higher one, many students wait too long.
+6. She writes zero point zero one for orange, and zero point zero five for red. Below, it is green.
+7. Such a limit with a colour is called a threshold. Now the panel is red, and Iris knows enough.
+8. But use a colour only where somebody must act. If all is red or green, no colour says a thing.
 
 ### 16. The first row: is it broken?
 
@@ -228,7 +232,8 @@ Total: about 17:18.
 2. On the small screen of a phone, the boxes stand one below the other. The left one comes first.
 3. Beside it stands the number of requests: six in each second.
 4. Why is it there? Think of a broken cable. No request arrives: zero divided by zero has no answer.
-5. Then the box of the errors is empty, and still green. Only the second number says: nobody is here.
+5. Then the box of the errors is empty. No number is over a limit, so the box stays green.
+6. Only the second number says: nobody is here.
 
 ### 17. Is it slow? Does it answer?
 
@@ -243,7 +248,7 @@ Total: about 17:18.
 
 ### 18. The second row: since when?
 
-**Picture:** On the sheet, line 2 gets the mark. The second row of the dashboard, large, as in pics/bad-wide.png: Errors since when?, Requests by code, Time (95 of 100), with the time at the bottom. At “flat at zero” the first line grows from the left at 0%, at “goes up” it climbs to about 92%, and a vertical mark stands at this minute (time in the notes). At “new version” two small cards at the mark: “new version?”, “disk full?”. At “dashed line” the limit at 5% gets a mark. At the last sentence the old graph with 44 lines, small and grey, beside the three graphs.
+**Picture:** On the sheet, line 2 gets the mark. The second row of the dashboard, large, as in pics/bad-wide.png: Errors since when?, Requests by code, Time (95 of 100), with the time at the bottom. At “flat at zero” the first line grows from the left at 0%, at “goes up” it climbs to about 92%, and a vertical mark stands at this minute (time in the notes). At “new version” two small cards at the mark: “new version?”, “disk full?”. At “dashed line” the limit at 5% gets a mark. At “one or two lines” each graph gets its number of lines. At “thirty minutes” the field with the time gets a mark, and three cards come: 5 minutes, 30 minutes, a full day.
 
 1. One number now does not say when it began. For this, you need the numbers before it, as a line.
 2. So the second row shows errors, requests and time again, over the last thirty minutes.
@@ -251,15 +256,16 @@ Total: about 17:18.
 4. Now Iris can ask what changed in this minute: a new version, or a full disk?
 5. The dashed line is the limit of five percent, the same one as in the first row.
 6. Each graph has one or two lines, so a reader does not need to search for a name.
+7. Why thirty minutes? With five, the start can be gone. With a full day, one minute is too small.
 
 ### 19. A line is made of points
 
 **Picture:** One graph, large: a line over thirty minutes. At “made of points” the line falls apart into its points. At “fifteen seconds” two neighbours get large, with 15 s between them. At “four” one minute of the axis with 4 points in it, then 30 × 4 = 120. At “looks back” one point gets a blue field to its left, one minute wide, with the words “window: 1 minute”. At the last sentence the blue fields of all points come: each one covers its neighbour, so no place of the axis is white.
 
 1. Before the next step, look at such a line from near. It is made of points.
-2. On this graph, a new point comes every fifteen seconds. This is four each minute.
+2. A new point comes every fifteen seconds, with each visit of Prometheus. This is four each minute.
 3. Thirty minutes have one hundred and twenty points. For each one, Grafana gets one answer.
-4. And each answer looks back over its window. In the question of Alice, the window is one minute.
+4. And each answer looks back over its window. Here, this is one minute: four visits of Prometheus.
 5. One minute is longer than fifteen seconds. So the windows overlap, and no second is lost.
 
 ### 20. A trap on a long graph
@@ -269,7 +275,7 @@ Total: about 17:18.
 1. One day, Alice wants to see the last seven days on the same graph.
 2. The screen has no room for forty thousand points. So Grafana takes about one thousand.
 3. Seven days in one thousand steps: now the next point comes after ten minutes.
-4. But the window of each point is still one minute. The nine minutes between them, nobody looks at.
+4. But the window of each point is still one minute. Nobody looks at the nine minutes between.
 5. A fault of four minutes falls into this gap. It really happened, and the graph is flat.
 
 ### 21. A window that grows
@@ -277,9 +283,9 @@ Total: about 17:18.
 **Picture:** The same axis with its points and the red field of 4 minutes. At “as wide as the gap” each blue field grows to the left until it touches the point before it; the red field is now in one of them. At “rate interval” the word in blue, and below it two lines of a query: [1m] in grey, [$__rate_interval] in blue. At “seven days” a small table: “30 minutes → 1 minute”, “7 days → 10 minutes 15 seconds” (notes). At “peak” the lower graph of pics/windows.png with its peak (number in the notes). At the last sentence the peak gets a small mark, “lower, but visible”.
 
 1. The cure: the window must be as wide as the gap between two points.
-2. But the gap changes each time when somebody chooses another time. Nobody can write a fixed number.
+2. But the gap changes when somebody chooses more or fewer days. Nobody can write a fixed number.
 3. Grafana knows the gap. So Alice writes a name in place of the number: rate interval.
-4. Grafana puts the right time there. For seven days, it is a little more than ten minutes.
+4. Grafana puts the right time there. For seven days: the gap, and one visit of Prometheus more.
 5. Now the four minutes are on the graph, as a clear peak.
 6. The peak is lower than the real fault, because the good minutes beside it count too.
 
@@ -322,7 +328,7 @@ Total: about 17:18.
 3. Iris did not see it yet. So Alice stops the store again. After three minutes, Iris gets the page.
 4. Iris reads from the top down. It is broken, she says, and it began three minutes ago.
 5. Then she opens the table. Only the pages that need the store do not work.
-6. This took forty seconds, and not twenty-five minutes. Now Alice knows that the page is good.
+6. This took forty seconds, and not twenty-five minutes. A person who did not build it can read it.
 
 ### 26. The page is a text
 
@@ -393,7 +399,7 @@ Total: about 17:18.
 **Picture:** Iris (cu1-sofa) on her sofa, some weeks later, 21:15 (the clock of the phone too). The new dashboard fills the wide place beside her: Errors 91.7% on red, the line that goes up at 21:12, the list with courses. At “one look” the three questions get their ticks. At “starts the store” Errors gets 0.0% and green, and the clock says 21:20. Below two steps for the viewer: “1. Open your main dashboard on the phone” and “2. Count the seconds until you know if all is well”. At the last sentence “3. Give each number a unit”. A small note: Example numbers.
 
 1. Some weeks later, the alarm comes again, at a quarter past nine in the evening.
-2. Iris takes one look. The courses are broken, since three minutes, and the front page still opens.
+2. Iris takes one look. The courses broke three minutes ago, and the front page still opens.
 3. She starts the store again. Soon the number is zero percent, and green.
 4. Now it is your turn. Open your main dashboard on your phone.
 5. Count the seconds until you know if all is well.

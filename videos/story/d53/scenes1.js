@@ -52,7 +52,7 @@
       s += p('<rect class="own" x="' + (X + 20) + '" y="' + (y(i) - 58) + '" width="' + (WW - 40) + '" height="124" rx="12" fill="#DCE8FC"/>', { on: q[4], off: q[4] + 1, wait: 0 }) + p(big(X + 60, y(i) + 20, (i + 1) + '. ' + q[0], 50, 0, 'start'), { on: q[4], wait: q[2] }) + p('<path class="own" d="M' + (X + 500) + ',' + y(i) + ' h30 m-10,-10 l10,10 l-10,10" fill="none" stroke="#5F78A6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' + mid(X + 556, y(i) + 11, q[1], 32, '#46536C'), { on: q[4], wait: q[3] });
     });
     s += A.clock(X + WW - 210, 566, '1:00', { on: 5, now: ['5@one'], wait: '@one' }, 34);
-    s += p('<rect class="own" x="' + (X + 60) + '" y="572" width="700" height="52" rx="12" fill="#EEF0F4" stroke="#AEB8CB" stroke-width="2"/>' + text(X + 84, 607, 'A line that answers none of these: not on the page', { s: 'font-size:27px;font-weight:600;fill:#46536C' }), { on: 5, wait: '@line' });
+    s += p('<rect class="own" x="' + (X + 60) + '" y="572" width="700" height="52" rx="12" fill="#EEF0F4" stroke="#AEB8CB" stroke-width="2"/>' + text(X + 84, 607, 'A line that answers none of these: not on the page', { s: 'font-size:27px;font-weight:600;fill:#46536C' }), { on: 6, wait: '@line' });
     return { s: s, dy: 0 };
   };
 })();

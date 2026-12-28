@@ -4,7 +4,7 @@ Each output comes from a run on the test Mac (Grafana 13.3.0, Prometheus v3.16.0
 redo/brief/runs/d53/film.log, so the page and the log are always equal. The film: videos/story/d53. The files: labs/campus.
 The text obeys ASD-STE100. The page has the work at the desk. It does not tell the story of the film again.
 """
-import json, pathlib, sys
+import json, pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "brief/gen"))
 from d53_fig import GAP
@@ -116,9 +116,11 @@ A new panel shows 0.917 in green. This green says nothing. Two settings repair i
 
 Take care with the two kinds of percent. With the wrong one, 0.917 becomes 0.917%, and this looks like a good day.
 
-**The threshold** is a limit with a colour. A new panel has one at 80, in red. A share is never more than 1, so it never gets there. Write your own limits, as the number is in Prometheus: 0.01 for one percent, and 0.05 for five.
+**The threshold** is a limit with a colour. A new panel has one at 80, in red. Grafana compares it with the number in Prometheus, not with the 91.7 on the page. A share is never more than 1, so it never gets there. Write your own limits in the same way: 0.01 for one percent, and 0.05 for five.
 
-How do you choose a limit? Ask what a person must do there. Below 1 percent: nothing. From 1 percent: look. From 5 percent: act now. If nobody must do a thing, take no colour."""
+How do you choose a limit? Ask what a person must do there. Below 1 percent: nothing. From 1 percent: look. From 5 percent: act now. If nobody must do a thing, take no colour.
+
+Both directions have a cost. With a lower limit, a person acts, and the fault was gone already. With a higher one, many students wait before somebody acts."""
 
 S3 = """Put the answer to the first question at the top, and at the left. A phone shows the panels one below the other, and the left one comes first.
 
@@ -133,7 +135,7 @@ The first row has four numbers. These are their questions in `campus.json`. The 
 
 Each number closes a gap of another one:
 
-- If a cable breaks, no request arrives. Then `Errors` must divide zero by zero. The box is empty, and still green. Only `Requests` says why: 0.0.
+- If a cable breaks, no request arrives. Then `Errors` must divide zero by zero. The box is empty, and no number is over a limit, so it stays green. Only `Requests` says why: 0.0.
 - If each answer needs ten seconds, `Errors` can still say 0%. Only the time shows it.
 - `up` is 1 when Prometheus can visit the service. In the lab it stays 1 while 91.7% of the requests fail, because the program itself runs. So never read it alone.
 
@@ -149,7 +151,7 @@ What if nothing failed until now? Then no counter with a code `5..` exists, and 
 
 If the first line has no rows, the second one gives a zero. Now a good day says 0.0%, in green.
 
-The second row shows errors, requests and time as lines, over the last 30 minutes. A vertical jump gives you the minute. Compare it with the list of your releases."""
+The second row shows errors, requests and time as lines, over the last 30 minutes. With 5 minutes, the start of the fault can be gone. With a full day, one minute is too small to see. A vertical jump gives you the minute. Compare it with the list of your releases."""
 
 S4 = """Write `$__rate_interval` as the window in each question of a graph. Do not write a fixed time there.
 
@@ -162,7 +164,7 @@ A graph is made of points. For each point, Prometheus answers the question one t
 | 7 days | 10 minutes | 1 minute of 10 |
 | 30 days | 30 minutes | 1 minute of 30 |
 
-Grafana can say what it asked. This is the same question for both times:
+Grafana can say what it asked. This is the same question for both times, and `...` stands for the name of the counter:
 
 ```text
 """ + "30 minutes   " + "@@Q30@@" + "\n" + "7 days       " + "@@Q7@@" + """
@@ -197,8 +199,8 @@ What do the broken lines have in common? This is the next question of a person o
 For the services, the page has a variable: a place with a name in each question. At the top of the page, you choose what goes into it.
 
 ```text
-campus_responses_total{service="$service"}      in the file
-campus_responses_total{service="library"}       after you choose library
+{service="$service"}  in the file
+{service="library"}   your choice
 ```
 
 Grafana fills the list with this question: `label_values(campus_responses_total, service)`. It asks Prometheus for all values of the label `service`. So a new service comes into the list by itself.
@@ -239,7 +241,7 @@ One more small file says where the dashboards are. Provisioning means that Grafa
 | Line | What it says |
 |---|---|
 | `allowUiUpdates: false` | The button Save in the browser does not change this page |
-| `updateIntervalSeconds: 30` | Grafana looks for a new file every 30 seconds |
+| `updateIntervalSeconds: 30` | Grafana looks for a new file every 30 seconds. A change of a page can wait so long, and looking more often is only work |
 | `path` | The folder, as the container sees it |
 
 So how do you change the page? Click Edit and try it in the browser. When it is good, click Save. Grafana says that it cannot save, and shows the new JSON. Copy it into the file, and open a [pull request](#d23)."""
@@ -253,9 +255,9 @@ S7 = """Build a page of your own only for an app that your team must repair. For
 | A call at night | An alarm. A page calls nobody |
 | Is our app well? | Your own page with three rows |
 
-A ready dashboard often has 30 panels or more. Keep the ones that answer your three questions.
+A ready dashboard can have many more panels than you need. Keep the ones that answer your three questions.
 
-How do you know that a page is good? Not the person who built it can say this. Break something on a test system, give the page to a colleague, and count the seconds. Then ask which panel was not clear.
+How do you know that a page is good? The person who built it cannot say this. Break something on a test system, give the page to a colleague, and count the seconds. Then ask which panel was not clear.
 
 And how often must the page ask again? The lab says every 15 seconds, the same time as the visits of Prometheus. Faster gives the same numbers, and only more work for Prometheus."""
 
@@ -275,11 +277,11 @@ T0 = step("Find the answer on the old page", 8,
     UP + "\n" + GOOD + "\ndocker compose stop redis\n" + WAIT)
 T1 = step("See that Grafana keeps no numbers", 5,
     ["Open `localhost:3000/d/campus`. This is the new page.",
-     "Run the first line. Then reload the page in the browser. Each panel says `No data` and has a small red sign.",
-     "Run the second line. Grafana itself is well.",
-     "Run the last line, and reload the page again. The numbers are back."],
+     "Run the two commands. The first one stops Prometheus. The answer of the second one says that Grafana itself is well.",
+     "Reload the page in the browser. Each panel says `No data` and has a small red sign.",
+     "Start Prometheus again: `docker compose start --wait prometheus`. Then reload the page. The numbers are back."],
     "`\"database\": \"ok\"` from Grafana while Prometheus is stopped. After the start, the old numbers are there too, because Prometheus has them on its disk.",
-    "docker compose stop prometheus\ncurl localhost:3000/api/health\ndocker compose start --wait prometheus")
+    "docker compose stop prometheus\ncurl localhost:3000/api/health")
 T2 = step("Build the panel Errors", 12,
     ["Run the commands. They make sure that the store is stopped, and ask for the error share.",
      "Open `localhost:3000/login`. Sign in with the user `admin` and the password `admin`, and click Skip. This is right only on your own computer.",
@@ -290,11 +292,12 @@ T2 = step("Build the panel Errors", 12,
     "docker compose stop redis\n" + WAIT)
 T3 = step("Read the four numbers", 5,
     ["Open `localhost:3000/d/campus`, and read the first row. Say in one sentence what is wrong.",
-     "Run the first command. The store starts, and the next command waits until no request fails.",
+     "Run the two commands. The store starts, and the second command waits until no request fails.",
      "Look at the page again. `Errors` is green, and the line of the second row shows both minutes: the start and the end of the fault.",
-     "Before you run the last three commands, say what `Errors` and `Requests` show when no student comes. After the second one, look at the page."],
-    "With no students, `Errors` is empty and green, and `Requests` says 0.0. The last command starts the students again.",
-    "docker compose start redis\npython3 ask.py --wait '\n  sum(rate(campus_responses_total{service=\"courses\", code=~\"5..\"}[1m])) == 0'\ndocker compose stop students\npython3 ask.py --wait '\n  sum(rate(campus_responses_total{service=\"courses\"}[1m])) == 0'\ndocker compose start students")
+     "Say what `Errors` and `Requests` show when no student comes. Then run `docker compose stop students`, and look at the page after one minute.",
+     "Start the students again: `docker compose start students`."],
+    "With no students, `Errors` is empty and green, and `Requests` says 0.0. The time is different on each computer. With the store stopped, a quiet Mac showed 95 ms. A busy one showed 414 ms, as in the film.",
+    "docker compose start redis\npython3 ask.py --wait '\n  sum(rate(campus_responses_total{service=\"courses\", code=~\"5..\"}[1m])) == 0'")
 T4 = step("Lose a fault, and find it again", 6,
     ["Run the first two commands. They make the numbers of seven days, and give them to Prometheus.",
      "Run the third command. Prometheus starts again, and reads them.",
@@ -311,12 +314,11 @@ T5 = step("Find the place of the fault", 6,
     "docker compose stop redis\n" + WAIT + "\npython3 ask.py 'count by (service) (campus_responses_total)'")
 T6 = step("Change the page through its file", 8,
     ["Open `grafana/dashboards/campus.json` in your editor. Find the first `\"title\": \"Errors\"`, and write `\"title\": \"Failed requests\"` there. Save the file.",
-     "Run the first line. No answer means that the form is right.",
-     "Run the next command. It asks Grafana each second until the new title is there.",
+     "Run the commands. `jq` prints nothing when the form is right. The loop asks Grafana each second, 40 times at most, until the new title is there.",
      "Reload the page in the browser. Then sign in, click Edit and Save, and read why Grafana does not save.",
-     "Run the last command. It takes your change back."],
-    "`the new page is there`, after 30 seconds at most. In the browser: `This dashboard cannot be saved from the Grafana UI because it has been provisioned from another source.`",
-    "# Now change the title in grafana/dashboards/campus.json\njq empty grafana/dashboards/campus.json\nuntil curl -s localhost:3000/api/dashboards/uid/campus \\\n  | grep -q 'Failed requests'; do sleep 1; done\necho \"the new page is there\"\ngit checkout grafana/dashboards/campus.json")
+     "Take your change back: `git checkout grafana/dashboards/campus.json`."],
+    "`the new page is there`, after about 30 seconds at most. If nothing comes, the new title is not in the file. In the browser: `This dashboard cannot be saved from the Grafana UI because it has been provisioned from another source.`",
+    "jq empty grafana/dashboards/campus.json\nfor n in $(seq 40); do \\\n  curl -s localhost:3000/api/dashboards/uid/campus \\\n  | grep -q 'Failed requests' \\\n  && echo \"the new page is there\" && break; \\\n  sleep 1; done")
 
 FILM = "The film and the lesson diagram show this picture already. The part adds tables, the real outputs and the exact words."
 doc = lambda t, u: {"title": t, "url": u if u.startswith("http") else GD + u, "kind": "docs"}
@@ -369,19 +371,19 @@ L = {
         "title": "How large is the step of a graph?",
         "steps": [
             {"say": "Alice looks at 30 days on a graph with room for about 1,000 points. What does her window see?"},
-            {"say": "30 days have 43,200 minutes. Divide them by the points.", "code": "43,200 minutes / 1,000 = 43 minutes", "lang": "text"},
+            {"say": "30 days have 43,200 minutes. Divide them by the points.", "code": "43,200 / 1,000 = 43 minutes", "lang": "text"},
             {"say": "Grafana takes a round number near it. In the lab, it asked with a step of 30 minutes.", "code": "@@Q24@@", "lang": "text"},
-            {"say": "With the fixed window `[1m]`, each point looks at one minute. The other minutes are not seen.", "code": "30 minutes - 1 minute = 29 minutes that nobody looks at", "lang": "text"},
+            {"say": "With the fixed window `[1m]`, each point looks at one minute. The other minutes are not seen.", "code": "30 - 1 = 29 minutes not seen", "lang": "text"},
             {"say": "The rate interval takes the step and one visit of 15 seconds. This is the `30m15s` above, and no minute is lost."}]},
     "lab": {
         "title": "Repair a page with four faults", "minutes": 25,
         "files": ["labs/campus/grafana/dashboards/practice.json", "labs/campus/check_page.py", "labs/campus/README.md"],
-        "run": UP + "\npython3 check_page.py grafana/dashboards/practice.json\n# Now repair grafana/dashboards/practice.json\njq empty grafana/dashboards/practice.json\npython3 check_page.py grafana/dashboards/practice.json\ndocker compose stop redis\n" + WAIT + "\ndocker compose start redis\ndocker compose down -v",
-        "steps": ["Start the campus, and open `localhost:3000/d/practice`. It has four panels, and each one has one fault.",
-                  "Run `check_page.py`. It reads the file, and names the four faults.",
+        "run": UP + "\npython3 check_page.py grafana/dashboards/practice.json",
+        "steps": ["Run the two commands. The first one starts the campus. The second one reads the file of the page, and names its four faults.",
+                  "Open `localhost:3000/d/practice`. It has four panels, and each one has one fault.",
                   "Repair them in your editor, one after the other. Save the file, and look at the page after 30 seconds.",
-                  "Run `jq empty` and the check again, until it says `0 faults`.",
-                  "Stop the store. Your page must be red now. At the end, the last line removes all containers and numbers."],
+                  "Run `jq empty grafana/dashboards/practice.json`, and then the check again, until it says `0 faults`.",
+                  "Stop the store: `docker compose stop redis`. After one minute, `Errors` on your page must be red. At the end, remove all containers and numbers: `docker compose down -v`."],
         "hints": ["The limits stand below `thresholds`, in `steps`. The number is a share, so five percent is 0.05.",
                   "`campus.json` has the same panels with the right settings. Compare the lines `unit` and `expr`.",
                   "In a graph, the window is `[$__rate_interval]`. In the question of a large number, `[1m]` can stay."],
@@ -429,12 +431,12 @@ L = {
         {"cmd": "docker compose logs grafana | grep level=error", "what": "Find out why Grafana did not take a file."}],
     "explain_back": {
         "prompt": "The head of the university asks: \"You had a page with forty-four lines. Why did Iris need twenty-five minutes, and why are four numbers better?\" Answer in four sentences.",
-        "answer": "The right number was on the old page, but it had no unit and no clear name, so Iris had to guess. The new page starts with the question that she has in the evening: is it broken? It says 91.7% errors, in red, and below it shows since when and where. A colleague tested it with a fault that we made ourselves, and she had the answer in less than one minute."},
+        "answer": "The right number was on the old page, but it had no unit and no clear name, so Iris had to guess. The new page starts with the question that she has in the evening: is it broken? It says 91.7% errors, in red, and below it shows since when and where. Iris tested it with a fault that we made ourselves, and she had the answer in less than one minute."},
     "interview": [
         {"q": "What does Grafana store, and what does it not store?",
          "a": "It stores dashboards, users and settings, in a small database or in files. It does not store the measurements. For each panel, it sends the question to the data source, for example Prometheus, each time when somebody looks. So an empty page is usually a problem of the source or of the question."},
         {"q": "How do you build a dashboard for a person on call?",
-         "a": "I start with three questions: is it broken, since when, and where. The first row has the error share, the requests, the time and `up`, as large numbers with units and with limits. The second row shows the same as lines. A closed row has the details. Then I make a fault on a test system, and a colleague reads the page."},
+         "a": "I start with three questions: is it broken, since when, and where. The first row has the error share, the requests, the time and `up`, as large numbers with units and with limits. The second row shows the same as lines. A closed row has the details. Then I make a fault on a test system, and a colleague who did not build the page reads it."},
         {"q": "Why do you use `$__rate_interval` and not `[5m]`?",
          "a": "The gap between two points of a graph grows with the time on the screen. If the window is shorter than the gap, a short fault falls between two points. `$__rate_interval` is at least as wide as the gap, and at least four visits of Prometheus."},
         {"q": "How do you stop changes that nobody reviewed?",
@@ -467,6 +469,7 @@ except FileNotFoundError:
 
 VALUES = {}
 exec((ROOT / "brief/runs/d53/values.txt").read_text())
+for q in ("Q30", "Q7", "Q24"): VALUES[q] = re.sub(r"campus_responses_total|week_responses_total", "...", VALUES[q])      # short, so the window stays in sight on a phone
 b = json.loads(code("grafana/dashboards/campus.json"))["panels"][0]
 piece = {"title": b["title"], "type": b["type"], "fieldConfig": {"defaults": {"unit": b["fieldConfig"]["defaults"]["unit"], "decimals": 1, "thresholds": {"steps": b["fieldConfig"]["defaults"]["thresholds"]["steps"]}}}}
 panel = json.dumps(piece, indent=2)
