@@ -1,0 +1,274 @@
+
+## box 1: Leave one file out
+$ mkdir ~/practice && cp -R . ~/practice && cd ~/practice/bookshop
+$ uv venv --python 3.14 ../tools
+Using CPython 3.14.7 interpreter at: /Library/Frameworks/Python.framework/Versions/3.14/bin/python3.14
+Creating virtual environment at: ../tools
+Activate with: source ../tools/bin/activate
+$ source ../tools/bin/activate
+$ uv pip install -r requirements-dev.txt
+Using Python 3.14.7 environment at: ~/practice/tools
+Resolved 5 packages in 3ms
+Installed 5 packages in 21ms
+ + iniconfig==2.3.1
+ + packaging==26.4
+ + pluggy==1.7.0
+ + pygments==2.21.1
+ + pytest==9.2.0
+$ git init -b main
+Initialized empty Git repository in ~/practice/bookshop/.git/
+$ git add .
+$ git commit -m "The page of the shop"
+[main (root-commit) 9ab6397] The page of the shop
+ 4 files changed, 29 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 app.py
+ create mode 100644 requirements-dev.txt
+ create mode 100644 test_app.py
+$ cp ../change/*.py .
+$ pytest
+============================= test session starts ==============================
+platform darwin -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/practice/bookshop
+collected 2 items
+
+test_app.py ..                                                           [100%]
+
+============================== 2 passed in 0.03s ===============================
+$ git commit -am "Show the discount"
+[main 00afae9] Show the discount
+ 2 files changed, 8 insertions(+), 2 deletions(-)
+$ git status --short
+?? discount.py
+
+## box 2: Get what your colleague gets
+$ git clone . ../clean
+Cloning into '../clean'...
+done.
+$ ls
+__pycache__
+app.py
+discount.py
+requirements-dev.txt
+test_app.py
+$ ls ../clean
+app.py
+requirements-dev.txt
+test_app.py
+$ python ../clean/app.py
+Traceback (most recent call last):
+  File "~/practice/bookshop/../clean/app.py", line 1, in <module>
+    from discount import reduced
+ModuleNotFoundError: No module named 'discount'
+[exit 1]
+
+## box 3: Write the workflow file
+$ mkdir -p .github/workflows
+$ cp ../ci.yml .github/workflows/ci.yml
+$ uvx check-jsonschema --builtin-schema vendor.github-workflows .github/workflows/ci.yml
+ok -- validation done
+$ git add .github
+$ git commit -m "Test each push"
+[main acf29e6] Test each push
+ 1 file changed, 17 insertions(+)
+ create mode 100644 .github/workflows/ci.yml
+$ git status --short
+?? discount.py
+
+## box 4: Look into the empty room
+$ git commit -am "Show the folder"
+[main ad9131a] Show the folder
+ 1 file changed, 2 insertions(+)
+$ uv run ../practice_runner.py . --log
+ci, job test
+✓ Get the code
+✓ Get Python
+✓ Install the tools
+Collecting pytest==9.2.0 (from -r requirements-dev.txt (line 1))
+  Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting iniconfig>=2 (from pytest==9.2.0->-r requirements-dev.txt (line 1))
+  Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Collecting packaging>=24 (from pytest==9.2.0->-r requirements-dev.txt (line 1))
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pluggy<2,>=1.6 (from pytest==9.2.0->-r requirements-dev.txt (line 1))
+  Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Collecting pygments>=2.15 (from pytest==9.2.0->-r requirements-dev.txt (line 1))
+  Downloading pygments-2.21.1-py3-none-any.whl.metadata (2.5 kB)
+Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pygments-2.21.1-py3-none-any.whl (1.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 71.0 MB/s  0:00:00
+Installing collected packages: pygments, pluggy, packaging, iniconfig, pytest
+
+Successfully installed iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.1 pytest-9.2.0
+✓ Show the folder
+app.py
+requirements-dev.txt
+test_app.py
+X Run the tests
+============================= test session starts ==============================
+platform darwin -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/work
+collected 0 items / 1 error
+
+==================================== ERRORS ====================================
+_________________________ ERROR collecting test_app.py _________________________
+ImportError while importing test module '~/work/test_app.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test_app.py:1: in <module>
+    from app import page
+app.py:1: in <module>
+    from discount import reduced
+E   ModuleNotFoundError: No module named 'discount'
+=========================== short test summary info ============================
+ERROR test_app.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+=============================== 1 error in 0.20s ===============================
+Error: Process completed with exit code 2.
+[exit 1]
+
+## box 5: See the first red run
+$ uv run ../practice_runner.py .
+ci, job test
+✓ Get the code
+✓ Get Python
+✓ Install the tools
+✓ Show the folder
+X Run the tests
+============================= test session starts ==============================
+platform darwin -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/work
+collected 0 items / 1 error
+
+==================================== ERRORS ====================================
+_________________________ ERROR collecting test_app.py _________________________
+ImportError while importing test module '~/work/test_app.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test_app.py:1: in <module>
+    from app import page
+app.py:1: in <module>
+    from discount import reduced
+E   ModuleNotFoundError: No module named 'discount'
+=========================== short test summary info ============================
+ERROR test_app.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+=============================== 1 error in 0.10s ===============================
+Error: Process completed with exit code 2.
+[exit 1]
+$ pytest > /dev/null; echo $?
+0
+
+## box 6: Repair it, and see green
+$ git add discount.py
+$ git status --short
+A  discount.py
+$ git commit -m "Add the discount"
+[main eaa755e] Add the discount
+ 1 file changed, 5 insertions(+)
+ create mode 100644 discount.py
+$ uv run ../practice_runner.py .
+ci, job test
+✓ Get the code
+✓ Get Python
+✓ Install the tools
+✓ Show the folder
+✓ Run the tests
+$ git ls-files
+.github/workflows/ci.yml
+.gitignore
+app.py
+discount.py
+requirements-dev.txt
+test_app.py
+
+## box 7: Find what only your laptop has
+$ git status --short --ignored
+!! .pytest_cache/
+!! __pycache__/
+$ git clone . ../again && perl -e 'alarm 4; exec @ARGV' python -u ../again/app.py
+Cloning into '../again'...
+done.
+The shop is open: http://localhost:8000
+bash: line 171: 52710 Alarm clock: 14         perl -e 'alarm 4; exec @ARGV' python -u ../again/app.py
+[exit 142]
+
+## lab, file 1
+$ cp ../broken/1.yml .github/workflows/ci.yml
+$ git commit -am "Broken 1"
+[main 0ef57b5] Broken 1
+ 1 file changed, 4 deletions(-)
+$ uv run ../practice_runner.py .
+ci, job test
+✓ Get Python
+X Install the tools
+ERROR: Could not open requirements file: [Errno 2] No such file or directory: 'requirements-dev.txt'
+Error: Process completed with exit code 1.
+[exit 1]
+
+## lab, file 1, repaired with the complete file
+$ cp ../ci.yml .github/workflows/ci.yml
+$ git commit -qam 'Repair 1'
+$ uv run ../practice_runner.py .
+ci, job test
+✓ Get the code
+✓ Get Python
+✓ Install the tools
+✓ Run the tests
+
+## lab, file 2
+$ cp ../broken/2.yml .github/workflows/ci.yml
+$ git commit -am "Broken 2"
+[main cb637f9] Broken 2
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ uv run ../practice_runner.py .
+ci, job test
+✓ Get the code
+X Get Python
+error: Invalid version request: Python <3.6 is not supported but 3.1 was requested.
+Error: Process completed with exit code 2.
+[exit 1]
+
+## lab, file 2, repaired with the complete file
+$ cp ../ci.yml .github/workflows/ci.yml
+$ git commit -qam 'Repair 2'
+$ uv run ../practice_runner.py .
+ci, job test
+✓ Get the code
+✓ Get Python
+✓ Install the tools
+✓ Run the tests
+
+## lab, file 3
+$ cp ../broken/3.yml .github/workflows/ci.yml
+$ git commit -am "Broken 3"
+[main 6c2395f] Broken 3
+ 1 file changed, 2 deletions(-)
+$ uv run ../practice_runner.py .
+ci, job test
+✓ Get the code
+✓ Get Python
+X Run the tests
+~/step.sh: line 1: pytest: command not found
+Error: Process completed with exit code 127.
+[exit 1]
+
+## lab, file 3, repaired with the complete file
+$ cp ../ci.yml .github/workflows/ci.yml
+$ git commit -qam 'Repair 3'
+$ uv run ../practice_runner.py .
+ci, job test
+✓ Get the code
+✓ Get Python
+✓ Install the tools
+✓ Run the tests
+

@@ -1,0 +1,453 @@
+{
+ "slug": "d24-concept",
+ "lesson": "d24",
+ "title": "Your first GitHub Actions workflow",
+ "claim": "After each push, a clean machine tests what is in the repository, not what is on your laptop.",
+ "idea": "Victor writes a page for the Bookshop. His commit leaves out one new file, discount.py, and his tests stay green, because the file is still on his laptop. A cupboard in a box shows the cure one time, in steps 4 and 5: the maker builds it at home with a screw from his pocket, and a stranger in an empty room has only the box. After that, the story is only the work of Victor: a workflow file that grows line by line, a red run, its log, the repair, a green run.",
+ "map": [
+  [
+   "The repository",
+   "The box"
+  ],
+  [
+   "The runner, a clean machine",
+   "The empty room with the stranger"
+  ],
+  [
+   "The steps of the workflow",
+   "The lines on the paper"
+  ],
+  [
+   "The missing file discount.py",
+   "The screw from the pocket of the maker"
+  ]
+ ],
+ "limits": [
+  "A person looks for another screw. A runner does not look: it stops at once. Step 5 says this.",
+  "The café, the train, the demo and the two books are examples. All commands of Git, Python and pytest are real runs on a laptop (redo/brief/runs/d24).",
+  "The red run and the green run did not run on GitHub yet. The same four steps ran on a laptop, in a fresh clone with a fresh Python. The form of the lines of gh and the line “Process completed with exit code 2.” come from the source code of gh and of the GitHub runner.",
+  "A new machine for each job is true for the standard runners of GitHub. A runner that you own can keep old files."
+ ],
+ "poster": "1.96",
+ "fine": [
+  "something",
+  "nothing",
+  "morning",
+  "evening"
+ ],
+ "say": {
+  "discount.py": "discount dot pie",
+  "ci.yml": "C I dot yammel",
+  "CI": "C I",
+  ".github": "dot github",
+  "mkdir": "make dir",
+  "gh": "G H",
+  "YAML": "yammel",
+  "runs-on": "runs on",
+  "ubuntu-latest": "ubuntu latest",
+  "actions/checkout": "actions checkout",
+  "actions/setup-python": "actions setup python",
+  "log-failed": "log failed",
+  "pytest": "pie test",
+  "sign @": "at sign"
+ },
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   4,
+   5
+  ],
+  "back": [
+   6
+  ],
+  "job": [
+   13,
+   16
+  ],
+  "where": [
+   2,
+   3,
+   6,
+   15
+  ],
+  "when": [
+   18
+  ],
+  "dos": [
+   19
+  ],
+  "hard": {
+   "a green test on a laptop says nothing about the repository": [
+    2,
+    3
+   ],
+   "a machine that has only what you pushed": [
+    6,
+    9,
+    11
+   ],
+   "event, run, runner, job, step, action": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "the exit code decides": [
+    14
+   ],
+   "green is not proof": [
+    17
+   ]
+  }
+ },
+ "steps": [
+  {
+   "title": "The demo that did not start",
+   "open": {
+    "problem": "A commit left out one new file. The tests stayed green, because the file was still on the laptop, and the app did not start for anybody else.",
+    "topic": "GitHub Actions",
+    "promise": "You write a first workflow, watch it on a clean machine, and read its log."
+   },
+   "picture": "Victor in the café with his laptop (victor-cafe). His screen is the terminal in the folder bookshop: `pytest`, and the green line “2 passed”. At “push” the line `git push`. At “train” the laptop closes: the screen gets dark. At “colleague” the screen of the colleague comes: `python app.py`, and the red line “ModuleNotFoundError: No module named 'discount'”. Signs: Expected “It starts” (green), Wrong “No module 'discount'” (red). Behind the scene, at “only on your laptop”: a table, seen from the side, straight and large, with the app on it. It stands straight only because a book lies under one short leg. The book has the name discount.py. At “Your commit” the book goes away and leaves a red, dashed place, and the table leans. At the title the table stands straight on a fourth leg of the full length, in green, with the name discount.py, and no book is necessary.",
+   "lines": [
+    "In a café, you finish a new page for your bookshop, and the tests are green on your laptop.",
+    "You push your work, close the laptop, and take a train with no network.",
+    "One hour before a demo, your colleague gets the code, and the app stops at its first line.",
+    "One new file, with the discount, is only on your laptop. Nobody can start the app: no demo.",
+    "Your commit took only the files that Git knew, and your own tests still found the new one.",
+    "GitHub Actions tests each push on a clean machine, which has only what you pushed.",
+    "In this video, you write your first workflow, watch it run, and read its log."
+   ]
+  },
+  {
+   "title": "One file is left out",
+   "picture": "Victor at the left. At the right the folder bookshop with three files: app.py, test_app.py, and discount.py, which is new. The black terminal, folder bookshop. `pytest`, output (last line) “2 passed in 0.04s”. `git status --short`, output “ M app.py”, “ M test_app.py”, “?? discount.py”: a mark goes to the M at “M”, and to the two question marks at “question marks”. typed: git commit -am \"Show the discount\". Output “[main 275afff] Show the discount” and “2 files changed, 8 insertions(+), 2 deletions(-)”. The two known files move into a commit box, and discount.py stays outside, with a red cross at “third”. Then `git push` and `git status --short` with the one line “?? discount.py”. Old lines go away when the next command comes.",
+   "lines": [
+    "This was the afternoon of Victor, a developer of the online shop Bookshop.",
+    "His change has three files: the page, its test, and a new one with the discount, discount.py.",
+    "The command pytest starts his tests: two passed.",
+    "Then git status shows each change. An M means: Git knows this file, and it is different now.",
+    "Two question marks mean: Git does not know this file. It is the discount file.",
+    "He types git commit with a and m. The a takes all changed files that Git knows, and only these.",
+    "Git answers: two files changed. It does not say a word about the third one.",
+    "He pushes. And in git status, the two question marks are still there."
+   ],
+   "more": {
+    "3": 0.6,
+    "4": 0.7,
+    "5": 0.8,
+    "6": 0.5
+   }
+  },
+  {
+   "title": "The same code in an empty folder",
+   "picture": "The terminal at the left, two folders at the right: bookshop (four files) and clean. `git clone ~/shop.git ../clean` is the measured command; show it as `git clone` with the address of the shop on GitHub, shortened. Three files fall into the folder clean, and a red, dashed place stays for discount.py at “not in the copy”. Then `cd ../clean` and `python app.py`, with the last two lines of the real output: “from discount import reduced” and “ModuleNotFoundError: No module named 'discount'”. Under the two folders a green tick and a red cross at “same laptop”. At the last sentence, the shadow of a machine comes behind the folder clean, with a question mark.",
+   "lines": [
+    "The next day, Victor wants to see what his colleague saw.",
+    "The command git clone makes a fresh copy of the repository, in a new folder with the name clean.",
+    "He compares the two folders. The discount file is not in the copy.",
+    "He starts the app there, and Python stops at line one: no module named discount.",
+    "On the same laptop, the app starts in one folder, and it stops in the other one.",
+    "The fault was easy to see, but each person tests in an old folder, and nobody looked.",
+    "Victor does not repair it now. First, he wants a machine that finds it for him."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.6,
+    "4": 0.7
+   }
+  },
+  {
+   "title": "The cupboard at home",
+   "beat": "MAP",
+   "shows": "Workshop",
+   "picture": "Soft 3D: a workshop at home. A man, a flat box with the parts of a cupboard, and a paper with the steps. He takes parts out of the box and builds the cupboard. At “pocket” his hand goes into his pocket and comes out with one screw: a small light mark on it. The cupboard stands, with a green tick. He closes the box, and it goes away on a van.",
+   "lines": [
+    "Think of a man who makes a cupboard and sells it in a box.",
+    "At home, he takes the parts out of the box and builds it, because he wants to test it.",
+    "One screw is not in the box. He takes one from his pocket, and does not think about it.",
+    "The cupboard stands, so he sends the box away."
+   ],
+   "more": {
+    "3": 0.5
+   }
+  },
+  {
+   "title": "A stranger in an empty room",
+   "beat": "SHOW",
+   "shows": "Workshop",
+   "picture": "Soft 3D: an empty white room. A stranger, the same box, the same paper. The parts come out one after the other, and a finger goes down the lines of the paper. At “missing” one hole in the cupboard is red, and the cupboard leans. At “nothing in the room” the camera shows the empty walls. At “machine” a small machine stands in the place of the stranger, and it stops: a red lamp.",
+   "lines": [
+    "Now a stranger opens the box in an empty room.",
+    "The stranger has only two things: the box, and the paper with the steps.",
+    "The stranger follows the paper, line after line, until one screw is missing.",
+    "This is a good test, because nothing in the room can help.",
+    "But a person looks for another screw. A machine does not look: it stops at once."
+   ],
+   "more": {
+    "3": 0.5
+   }
+  },
+  {
+   "title": "What is GitHub Actions?",
+   "picture": "Flat again. The known sign of GitHub. At the left the laptop of Victor, in the middle his repository on GitHub, at the right a row of machines (racks) of GitHub. At “push” an arrow goes from the laptop to the repository, and one machine gets light. At “box” the three files go from the repository to the machine; the laptop stays dark, and no arrow goes from it to the machine. At “paper” a small file with four lines. At “tick” the list of commits of GitHub with a green tick and a red cross. At “two places” the list of commits and the page of a pull request, each with the sign.",
+   "lines": [
+    "GitHub Actions gives you this stranger: machines of GitHub that do your commands.",
+    "They start when something happens in your repository, for example a push.",
+    "The repository is the box. The machine gets what is in it, and nothing from your laptop.",
+    "The steps are the paper. You write them one time, in a file.",
+    "At the end, GitHub shows a green tick or a red cross beside your commit.",
+    "You see this sign in two places: in the list of commits, and on a pull request."
+   ],
+   "more": {
+    "1": 0.5,
+    "3": 0.6,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "What is a workflow?",
+   "picture": "The terminal: `mkdir -p .github/workflows`, no output. Beside it the folder bookshop as a tree: .github, in it workflows, each one comes at its word. Then the editor with the new file .github/workflows/ci.yml. It is empty first. At “first line” the line `name: ci` comes. At “colon” three marks on this line: name, colon, value. At “Spaces” two grey lines under it, one of them further to the right. The file stays on the screen for the next steps and grows.",
+   "lines": [
+    "The paper has a name: a workflow. It is a text file in your repository.",
+    "GitHub looks for it in only one place: the folder .github, and in it the folder workflows.",
+    "Victor makes the two folders with one command, mkdir. The option p makes both at one time.",
+    "Then he opens a new file there in his editor, with the name ci.yml.",
+    "CI is short for continuous integration: a machine tests each change when it arrives.",
+    "The first line is the name of the workflow. GitHub shows it on its pages.",
+    "The file is written in YAML: a name, a colon, a value. Spaces show what belongs together."
+   ],
+   "more": {
+    "1": 0.6,
+    "2": 0.5,
+    "5": 0.6,
+    "7": 0.5
+   }
+  },
+  {
+   "title": "What is an event?",
+   "picture": "The same editor: line 2 comes, `on: push`, marked. At the right three small signs, each at its word: a pull request, a button “Run workflow”, a clock. At “run” a push arrow comes into the file, and a card “run 1” falls out of it, then with the next push “run 2”. At “only the pull request” the line is `on: pull_request` for a moment, a push arrow stops at it, and nothing falls out: a red cross. Then the line is `on: push` again, with a green tick.",
+   "lines": [
+    "When does the workflow start? The second line says it: on push.",
+    "An event is something that happens in the repository. A push is an event.",
+    "A new pull request is an event too. You can also use a button, or a time of the day.",
+    "Each time the event comes, GitHub starts the workflow one time. This is a run.",
+    "When the file names only the pull request, a push to main starts nothing, and no error comes.",
+    "Victor wants a test of each push, so he takes push."
+   ],
+   "more": {
+    "2": 0.6,
+    "4": 0.7,
+    "5": 0.4
+   }
+  },
+  {
+   "title": "What is a runner?",
+   "picture": "The editor with the lines `jobs:`, `test:`, `runs-on: ubuntu-latest`; only the last one is marked. At the right a new rack with the sign of Ubuntu. At “tools” small signs of Git and Python in it. At “none of your files” an empty folder. At “discount file” discount.py, a key and a wrench stand on the laptop of Victor at the left, and each one gets a line that stops before the runner. At “new machine again” the first rack goes, and an empty one comes in its place. At “empty room” the word stands under the rack for a moment; no scene of the room comes back.",
+   "lines": [
+    "Where do the commands run? On a runner: the computer that does the work of the workflow.",
+    "The line runs-on picks it. Victor takes ubuntu-latest: Linux, on a machine of GitHub.",
+    "This machine is new. It has many tools, such as Git and Python, but none of your files.",
+    "It does not have the discount file, your settings, or a tool that you added last year.",
+    "The next run gets a new machine again, so nothing old can help it.",
+    "This is the empty room of the stranger."
+   ],
+   "more": {
+    "1": 0.6,
+    "2": 0.4,
+    "3": 0.7,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "What is a job, and what is a step?",
+   "picture": "The editor: `jobs:` and `test:` are marked at “jobs” and at “test”. One line goes from the job to one rack. Then `steps:` comes, and under it two steps: “Install the tools” with `run: pip install -r requirements-dev.txt`, and “Run the tests” with `run: pytest`. Each comes at its word. At the right the same two commands in a small terminal of the laptop. At “fails” the first step turns red, and the second one gets grey with the word “skipped”.",
+   "lines": [
+    "What does the runner do? The file has a list of jobs. Each job gets its own runner.",
+    "Victor needs only one job. He gives it the name test.",
+    "A job has steps: small tasks, one after the other, from top to bottom.",
+    "The word run begins a step with a command, the same one that you type in your terminal.",
+    "The first command gets the tool pytest. The second one starts the tests.",
+    "When a step fails, the job stops there, and the steps below it do not start."
+   ],
+   "more": {
+    "1": 0.6,
+    "3": 0.7,
+    "5": 0.6
+   }
+  },
+  {
+   "title": "What is an action?",
+   "picture": "The same editor. Above the two steps, two empty places. The rack at the right has an empty folder with a question mark at “no code”. At “finished step” a card with a plug comes: action. The first place fills: “Get the code”, `uses: actions/checkout@v7`; the three files fall into the folder of the rack. The second place fills: “Get Python”, `uses: actions/setup-python@v7`, `python-version: \"3.14\"`; the sign of Python in the rack gets 3.14. At “sign at” a mark on @v7. At “no checkout” the first step goes away for a moment, the folder is empty, and the real line comes in red: “Could not open requirements file: 'requirements-dev.txt'” (shortened). Then the step comes back, green.",
+   "lines": [
+    "But the runner is empty. It has no code, so it has nothing to test.",
+    "You can write commands for this, or use a finished step. A finished step is an action.",
+    "An action comes from a repository of its own, and the word uses brings it in.",
+    "The first one, actions/checkout, copies your repository to the runner.",
+    "The second one, actions/setup-python, gets the Python version that you name.",
+    "The number after the sign @ is the version of the action. Here it is seven.",
+    "With no checkout, the next command does not find its file, and the run is red."
+   ],
+   "more": {
+    "2": 0.7,
+    "3": 0.5,
+    "4": 0.6,
+    "5": 0.6,
+    "7": 0.4
+   }
+  },
+  {
+   "title": "The full file in one picture",
+   "picture": "One picture in three fields, from left to right: Ask, Start, Work. Ask: the laptop, a push, a commit with app.py, test_app.py and ci.yml. Start: GitHub with the event push and the card “run”. Work: the runner with one job, test, and its four steps in a column. Below the runner the log, a page with lines. At the last sentence an arrow goes from the result back to the commit. The full file of 17 lines stands small at the edge, and the part that the voice names has a mark. discount.py is not in the picture of the commit.",
+   "lines": [
+    "This is the full workflow in one picture. It has three parts: ask, start, work.",
+    "You ask, with a push. The commit has your code and the workflow file.",
+    "GitHub starts a run, because the event in the file is a push.",
+    "The runner works. It has one job with four steps.",
+    "Get the code, get Python, install the tools, run the tests.",
+    "All that the steps write goes into a log, and the result goes back to your commit."
+   ],
+   "more": {
+    "1": 0.5,
+    "2": 0.5,
+    "3": 0.5,
+    "5": 0.8
+   }
+  },
+  {
+   "title": "The first run",
+   "picture": "The terminal, folder bookshop. `git add .github`, `git commit -m \"Test each push\"` with “1 file changed, 17 insertions(+)”, `git push`. The old lines go away. typed: gh run watch. Then the list of the job as gh shows it: “test”, and under it “✓ Get the code”, “✓ Get Python”, “✓ Install the tools”, each at its word, and “X Run the tests” in red. No time and no number of the run on the screen. At the right the four steps on the rack in the same colors. At “good news” the red cross of the step gets a green note: fault found.",
+   "lines": [
+    "Now Victor sends the file to GitHub. It is new, so git add must take it first.",
+    "He adds the folder .github, commits it, and pushes. The push is the event, and a run starts.",
+    "The tool gh is GitHub for your terminal. With gh run watch, Victor sees each step of the run.",
+    "The code is there, Python is there, and pytest is there: three green ticks.",
+    "The fourth step is red: run the tests.",
+    "This red cross is good news. From now on, a machine looks at each push."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.6,
+    "4": 0.5,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "How does the machine know it?",
+   "picture": "The step “Run the tests” large. The program pytest ends, and one number drops out of it: 2, red. The text of the output beside it is grey and gets a line through it at “not read”. A small scale: 0 is a green step, each other number a red one. At “two” the run of Victor: “1 error”, no test started. At “one” a second example beside it: “1 failed, 1 passed”, and the number 1. At the end three tools in a row: pytest, a style check, docker build, each with its number.",
+   "lines": [
+    "How does the machine know that the tests failed? It does not read the text.",
+    "Each command gives back one number when it ends. This number is the exit code.",
+    "Zero means success, and each other number means a failure.",
+    "Here pytest ends with two, because the app did not load, and no test started.",
+    "When a test finds a wrong result, pytest ends with one. This step is red too.",
+    "So each tool that gives an honest exit code can be a step."
+   ],
+   "more": {
+    "2": 0.7,
+    "3": 0.6,
+    "4": 0.5
+   }
+  },
+  {
+   "title": "Read the log from the bottom",
+   "picture": "The terminal. typed: gh run view --log-failed. The output is long: many grey lines go by. Then it stops at the end, with five lines, shortened, in this order: “app.py:1: in <module>”, “    from discount import reduced”, “E   ModuleNotFoundError: No module named 'discount'”, “1 error in 0.16s” (leave the time out), “Process completed with exit code 2.” The mark begins at the bottom line and moves up at each sentence. At the last sentence the page of GitHub, tab Actions, with the same red step open.",
+   "lines": [
+    "The red cross says that something is wrong. The log says what.",
+    "The log is the text that the steps wrote: each command and its answer.",
+    "It can be long, so Victor asks only for the red step: gh run view, with log-failed.",
+    "He begins at the bottom. The last line has the exit code two.",
+    "Some lines above it stands the cause: no module named discount.",
+    "And above the cause stands the place: the first line of the app.",
+    "On the website of GitHub, you find the same text under the tab Actions."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.7,
+    "4": 0.4,
+    "5": 0.7
+   }
+  },
+  {
+   "title": "The repair",
+   "picture": "The terminal, folder bookshop. typed: git add discount.py. `git status --short`, output “A  discount.py” in green. `git commit -m \"Add the discount\"`, `git push`. The file moves into the commit box of step 2, to its red place, and the place is green. At the right the old rack goes, a new one comes, and the four steps get their ticks. At “two passed” the line “2 passed”. At “tick” the list of commits: “Add the discount” with a green tick, “Test each push” with a red cross. At the end the terminal of the colleague: `python app.py`, output “The shop is open: http://localhost:8000”.",
+   "lines": [
+    "The repair is one command: git add, with the name of the file.",
+    "Now git status shows an A: the file is new, and the next commit takes it.",
+    "Victor commits and pushes, and the same four steps start again, on a new machine.",
+    "This time, the runner has the discount file, and pytest says: two passed.",
+    "The exit code is zero, the run is green, and a tick stands beside the commit.",
+    "Now his colleague can get the code, and the app starts."
+   ],
+   "more": {
+    "1": 0.5,
+    "2": 0.5,
+    "4": 0.6,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "What a green run does not say",
+   "picture": "Two cases, one after the other. First: the editor with discount.py, `PERCENT = 100`, and the test of the discount goes out of test_app.py. Four green ticks, “1 passed”. Then the page of the shop: “Harbour Lights: 20.00, now 0.00 dollars”, and a red cross. Second: the folder tree .github / workflow, the missing s as a red gap. A push arrow comes, no run falls out, and the tab Actions shows only an old green tick. At the last sentence, a mark on the list of runs: is the new run there?",
+   "lines": [
+    "What does green mean? Your tests passed. It does not say more.",
+    "Victor tries it. He sets the discount to one hundred percent, and takes its test away.",
+    "The run is green, and each book costs nothing.",
+    "A second fault is silent too: the folder has the name workflow, with no s at its end.",
+    "Then GitHub finds no file. No run starts, and no error comes.",
+    "So after your first push, look for the run, and not only for a red cross."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.8,
+    "5": 0.6
+   }
+  },
+  {
+   "title": "Do you need a workflow?",
+   "picture": "Two questions from top to bottom, with the answer at the right. First: “A small script, only for you”. The terminal lines `git clone` and `python app.py` in the folder clean, green. Second: “Other people use it, or you push each day”. The file ci.yml with its green tick. At the end a small note: public repository, standard runners: free.",
+   "lines": [
+    "Does each project need a workflow? Two cases help you.",
+    "You have a small script, and only you use it.",
+    "Then clone it into an empty folder and start it there. This is the same test, by hand.",
+    "Or other people start your code, and you push again and again.",
+    "Then a workflow is right, because it does not forget a test on a busy day.",
+    "In a public repository, the standard machines of GitHub are free."
+   ],
+   "more": {
+    "3": 0.5,
+    "5": 0.4
+   }
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns: three things to do (green ticks), three things not to do (red crosses), each with its reason. Beside the second one, small: `3.10` turns into `3.1`, and `\"3.10\"` stays. Beside the third one: `timeout-minutes: 5`. The last sentence is the third thing not to do.",
+   "lines": [
+    "Some rules help you from the first file on.",
+    "Get the code in the first step, because the machine is empty.",
+    "Put the Python version in quotes, because YAML reads three point ten as three point one.",
+    "Set a time limit, because a job with no limit can go on for six hours.",
+    "Do not print a password in a step, because other people can read the log.",
+    "Do not use your own computer for a public repository. A stranger can send code to it.",
+    "And do not begin with ten steps. Begin with one test that you have today."
+   ]
+  },
+  {
+   "title": "The café again, and your turn",
+   "picture": "The café of the opening, with Victor and his laptop. `git push`, and the commit gets a red cross; the train still stands at the platform. The log line “No module named 'discount'”. Then `git add discount.py`, a second push, and the green tick. The table of the opening, small, with its green fourth leg. The claim as one large line. Below, two steps for the viewer: “1. Clone your project into an empty folder” and “2. Start the tests”.",
+   "lines": [
+    "Look at the café one more time, now with the workflow.",
+    "Victor pushes his work, and he waits for the result before he closes the laptop.",
+    "The commit gets a red cross before the train leaves, and the log names the lost file.",
+    "He adds it and pushes again. The run is green, and the demo starts.",
+    "After each push, a clean machine tests what is in the repository, not what is on your laptop.",
+    "Now take a project of your own, clone it into an empty folder, and start the tests.",
+    "Look at each fault. It can be a file or a setting that only your laptop has."
+   ]
+  }
+ ]
+}

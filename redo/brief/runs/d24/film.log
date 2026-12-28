@@ -1,0 +1,232 @@
+Python 3.14.7
+git version 2.56.0
+pytest 9.2.0
+## before the film: the shop with no discount
+8c64fdf The page of the shop
+
+## step 2: the new page, and git commit -am
+$ pytest
+============================= test session starts ==============================
+platform darwin -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/bookshop
+collected 2 items
+
+test_app.py ..                                                           [100%]
+
+============================== 2 passed in 0.02s ===============================
+$ git status --short
+ M app.py
+ M test_app.py
+?? discount.py
+$ git commit -am "Show the discount"
+[main 275afff] Show the discount
+ 2 files changed, 8 insertions(+), 2 deletions(-)
+$ git push
+To ~/shop.git
+   8c64fdf..275afff  main -> main
+$ git status --short
+?? discount.py
+$ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	discount.py
+
+nothing added to commit but untracked files present (use "git add" to track)
+
+## step 3: the clone on the same laptop
+$ git clone ~/shop.git ../clean
+Cloning into '../clean'...
+done.
+$ ls
+app.py
+requirements-dev.txt
+test_app.py
+$ ls ../bookshop
+app.py
+discount.py
+requirements-dev.txt
+test_app.py
+$ python app.py
+Traceback (most recent call last):
+  File "~/clean/app.py", line 1, in <module>
+    from discount import reduced
+ModuleNotFoundError: No module named 'discount'
+[exit 1]
+$ pytest
+============================= test session starts ==============================
+platform darwin -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/clean
+collected 0 items / 1 error
+
+==================================== ERRORS ====================================
+_________________________ ERROR collecting test_app.py _________________________
+ImportError while importing test module '~/clean/test_app.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test_app.py:1: in <module>
+    from app import page
+app.py:1: in <module>
+    from discount import reduced
+E   ModuleNotFoundError: No module named 'discount'
+=========================== short test summary info ============================
+ERROR test_app.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+=============================== 1 error in 0.10s ===============================
+[exit 2]
+
+## the workflow file
+$ mkdir -p .github/workflows
+$ git status --short
+?? .github/
+?? discount.py
+$ git add .github
+$ git commit -m "Test each push"
+[main bc8b5e0] Test each push
+ 1 file changed, 17 insertions(+)
+ create mode 100644 .github/workflows/ci.yml
+$ git push
+To ~/shop.git
+   275afff..bc8b5e0  main -> main
+$ git status --short
+?? discount.py
+
+## the red run, with the same commands in a fresh clone and a fresh Python
+$ git clone --depth 1 file://~/shop.git fresh
+Cloning into 'fresh'...
+$ pip install --disable-pip-version-check -r requirements-dev.txt
+Collecting pytest==9.2.0 (from -r requirements-dev.txt (line 1))
+  Using cached pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting iniconfig>=2 (from pytest==9.2.0->-r requirements-dev.txt (line 1))
+  Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Collecting packaging>=24 (from pytest==9.2.0->-r requirements-dev.txt (line 1))
+  Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pluggy<2,>=1.6 (from pytest==9.2.0->-r requirements-dev.txt (line 1))
+  Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Collecting pygments>=2.15 (from pytest==9.2.0->-r requirements-dev.txt (line 1))
+  Using cached pygments-2.21.1-py3-none-any.whl.metadata (2.5 kB)
+Using cached pytest-9.2.0-py3-none-any.whl (411 kB)
+Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Using cached packaging-26.4-py3-none-any.whl (140 kB)
+Using cached pygments-2.21.1-py3-none-any.whl (1.3 MB)
+Installing collected packages: pygments, pluggy, packaging, iniconfig, pytest
+
+Successfully installed iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.1 pytest-9.2.0
+$ bash -e ~/step.sh
+============================= test session starts ==============================
+platform darwin -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/fresh
+collected 0 items / 1 error
+
+==================================== ERRORS ====================================
+_________________________ ERROR collecting test_app.py _________________________
+ImportError while importing test module '~/fresh/test_app.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test_app.py:1: in <module>
+    from app import page
+app.py:1: in <module>
+    from discount import reduced
+E   ModuleNotFoundError: No module named 'discount'
+=========================== short test summary info ============================
+ERROR test_app.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+=============================== 1 error in 0.10s ===============================
+[exit 2]
+
+## the practice runner, red
+$ uv run -q practice_runner.py .
+ci, job test
+✓ Get the code
+✓ Get Python
+✓ Install the tools
+X Run the tests
+============================= test session starts ==============================
+platform darwin -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/work
+collected 0 items / 1 error
+
+==================================== ERRORS ====================================
+_________________________ ERROR collecting test_app.py _________________________
+ImportError while importing test module '~/work/test_app.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test_app.py:1: in <module>
+    from app import page
+app.py:1: in <module>
+    from discount import reduced
+E   ModuleNotFoundError: No module named 'discount'
+=========================== short test summary info ============================
+ERROR test_app.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+=============================== 1 error in 0.14s ===============================
+Error: Process completed with exit code 2.
+[exit 1]
+
+## the repair
+$ git add discount.py
+$ git status --short
+A  discount.py
+$ git commit -m "Add the discount"
+[main 89551b1] Add the discount
+ 1 file changed, 5 insertions(+)
+ create mode 100644 discount.py
+$ git push
+To ~/shop.git
+   bc8b5e0..89551b1  main -> main
+$ git status --short
+$ git log --oneline
+89551b1 Add the discount
+bc8b5e0 Test each push
+275afff Show the discount
+8c64fdf The page of the shop
+
+## the green run
+$ git clone --depth 1 file://~/shop.git fresh
+Cloning into 'fresh'...
+$ pip install --disable-pip-version-check -r requirements-dev.txt
+Collecting pytest==9.2.0 (from -r requirements-dev.txt (line 1))
+  Using cached pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting iniconfig>=2 (from pytest==9.2.0->-r requirements-dev.txt (line 1))
+  Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Collecting packaging>=24 (from pytest==9.2.0->-r requirements-dev.txt (line 1))
+  Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pluggy<2,>=1.6 (from pytest==9.2.0->-r requirements-dev.txt (line 1))
+  Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Collecting pygments>=2.15 (from pytest==9.2.0->-r requirements-dev.txt (line 1))
+  Using cached pygments-2.21.1-py3-none-any.whl.metadata (2.5 kB)
+Using cached pytest-9.2.0-py3-none-any.whl (411 kB)
+Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Using cached packaging-26.4-py3-none-any.whl (140 kB)
+Using cached pygments-2.21.1-py3-none-any.whl (1.3 MB)
+Installing collected packages: pygments, pluggy, packaging, iniconfig, pytest
+
+Successfully installed iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.1 pytest-9.2.0
+$ bash -e ~/step.sh
+============================= test session starts ==============================
+platform darwin -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/fresh
+collected 2 items
+
+test_app.py ..                                                           [100%]
+
+============================== 2 passed in 0.04s ===============================
+$ uv run -q practice_runner.py .
+ci, job test
+✓ Get the code
+✓ Get Python
+✓ Install the tools
+✓ Run the tests

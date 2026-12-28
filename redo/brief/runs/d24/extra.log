@@ -1,0 +1,121 @@
+
+## the file against the schema of GitHub workflows (check-jsonschema)
+$ uvx -q check-jsonschema --builtin-schema vendor.github-workflows .github/workflows/ci.yml
+ok -- validation done
+
+## python-version with no quotes
+$ uv run -q --with pyyaml python -c 'import yaml; print(yaml.safe_load("a: 3.10"), yaml.safe_load("a: \"3.10\""))'
+{'a': 3.1} {'a': '3.10'}
+$ uv run -q practice_runner.py .
+ci, job test
+✓ Get the code
+X Get Python
+error: Invalid version request: Python <3.6 is not supported but 3.1 was requested.
+Error: Process completed with exit code 2.
+[exit 1]
+
+## no checkout
+    timeout-minutes: 5
+    steps:
+      - name: Get Python
+        uses: actions/setup-python@v7
+        with:
+$ uv run -q practice_runner.py .
+ci, job test
+✓ Get Python
+X Install the tools
+ERROR: Could not open requirements file: [Errno 2] No such file or directory: 'requirements-dev.txt'
+Error: Process completed with exit code 1.
+[exit 1]
+
+## a tool that is only on the laptop: pytest is not in the list
+$ uv run -q practice_runner.py .
+ci, job test
+✓ Get the code
+✓ Get Python
+✓ Install the tools
+X Run the tests
+~/step.sh: line 1: pytest: command not found
+Error: Process completed with exit code 127.
+[exit 1]
+
+## the folder with no s
+$ uv run -q practice_runner.py .
+no file in .github/workflows/ of the last commit: nothing starts
+
+## a test that fails
+$ uv run -q practice_runner.py .
+ci, job test
+✓ Get the code
+✓ Get Python
+✓ Install the tools
+X Run the tests
+============================= test session starts ==============================
+platform darwin -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/work
+collected 2 items
+
+test_app.py .F                                                           [100%]
+
+=================================== FAILURES ===================================
+_________________________ test_page_shows_the_discount _________________________
+
+    def test_page_shows_the_discount():
+>       assert "now 18.00 dollars" in page()
+E       AssertionError: assert 'now 18.00 dollars' in 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\n'
+E        +  where 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\n' = page()
+
+test_app.py:9: AssertionError
+=========================== short test summary info ============================
+FAILED test_app.py::test_page_shows_the_discount - AssertionError: assert 'no...
+========================= 1 failed, 1 passed in 0.07s ==========================
+Error: Process completed with exit code 1.
+[exit 1]
+
+## a green run with a fault that nobody tests
+$ uv run -q practice_runner.py .
+ci, job test
+✓ Get the code
+✓ Get Python
+✓ Install the tools
+✓ Run the tests
+$ python -c 'from app import page; print(page())'
+Bookshop
+Harbour Lights: 20.00, now 0.00 dollars
+The Night Train: 15.00, now 0.00 dollars
+
+
+## exit codes of pytest
+$ pytest -q > /dev/null; echo $?
+0
+$ pytest -q -k nothing > /dev/null; echo $?
+5
+
+## an ignored file
+$ git status --short
+$ git status --short --ignored
+!! discount.py
+$ git check-ignore -v discount.py
+.gitignore:4:discount.py	discount.py
+$ git add discount.py
+The following paths are ignored by one of your .gitignore files:
+discount.py
+hint: Use -f if you really want to add them.
+hint: Disable this message with "git config set advice.addIgnoredFile false"
+[exit 1]
+
+## the default shell stops at the first fault: bash -e
+$ bash -e ~/two.sh > /dev/null 2>&1; echo $?
+4
+$ bash ~/two.sh | tail -1; echo $?
+ERROR: file or directory not found: missing.py
+
+done
+0
+
+## the page of the shop, before the push of Victor and after
+$ python -c 'from app import page; print(page())'
+Bookshop
+Harbour Lights: 20.00, now 18.00 dollars
+The Night Train: 15.00, now 13.50 dollars
+
