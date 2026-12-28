@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 52, scenes 48, check 28.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 52, scenes 49, check 31.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -33,10 +33,10 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d19 A Dockerfile that builds in seconds | ready | ready | ready |  |
 | d20 Where the data of a container lives | ready | ready | ready |  |
 | d21 One file for all containers | ready | ready | ready |  |
-| d22 An image that is ready for the world | ready | ready | in work |  |
+| d22 An image that is ready for the world | ready | ready | ready |  |
 | **CI/CD with GitHub Actions** | | | | |
-| d23 Pull requests and code review | ready | ready | in work | 3 to run later (notes) |
-| d24 Your first GitHub Actions workflow | ready | ready | in work | 1 to run later (notes) |
+| d23 Pull requests and code review | ready | ready | ready | 3 to run later (notes) |
+| d24 Your first GitHub Actions workflow | ready | ready | ready | 1 to run later (notes) |
 | d25 A CI pipeline that people wait for | ready | ready | in work | 3 to run later (notes) |
 | d26 When does a step run? | ready | in work |  | 2 to run later (notes) |
 | d27 Publish an image safely | ready | in work |  | 4 to run later (notes) |
@@ -76,9 +76,9 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d53 A dashboard that you read in one minute |  |  |  |  |
 | d54 Logs beside the graphs with Loki |  |  |  |  |
 | **Logs and traces** | | | | |
-| d55 All logs in one place | ready | ready |  |  |
+| d55 All logs in one place | ready | ready | in work |  |
 | d56 Collect the logs of a whole cluster | in work |  |  |  |
-| d57 Follow one request with OpenTelemetry | ready | in work |  |  |
+| d57 Follow one request with OpenTelemetry | ready | ready | in work |  |
 | **Service mesh** | | | | |
 | d58 Why a service mesh | ready | ready | in work |  |
 | d59 Istio: who may call whom | in work |  |  |  |
