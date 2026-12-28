@@ -138,7 +138,17 @@ Then let the alarm ring one time, on the full way. In the lab, a large file fill
 
 """ + term(out(X + "redis fallocate -l 95M /data/big-file", drop=("06:", "07:", "08:", "09:", "10:", "11:", "12:", "13:", "14:")), out(STATE, n=2), out(STATE, n=3), out("docker compose logs receiver")) + """
 
-The message came @@WAIT@@ seconds after the file. The figure shows where this time goes. Directly after a restart of Prometheus, it takes some seconds more. The clock of the containers shows the time UTC.
+The message came @@WAIT@@ seconds after the file. The clock of the containers shows the time UTC.
+
+Why does it take up to 195 seconds? Each wait has a setting:
+
+- 15 seconds at most until the next visit: `scrape_interval`
+- 15 seconds at most until the next check of the rule: `evaluation_interval`
+- 120 seconds in the state `pending`: `for: 2m`
+- 30 seconds for more alarms of the group: `group_wait`
+- 15 seconds more when one check does not run, for example on a busy computer
+
+The first four are 180 seconds. In six more runs, the message came after 163 to 177 seconds. These are the numbers that you change when an alarm must be faster. Begin with `for`, because it is the longest one.
 
 On a real server, do not fill the disk. Write `< 1.00` in place of `< 0.10`, wait for the message, and set the limit back. The number in the message is then the real free space. In the test, it was @@FREE@@."""
 
@@ -235,6 +245,9 @@ def step(title, minutes, steps, expect, src):
 
 FILES = "export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml:compose.alarm.yaml"
 a = lambda q: f"python3 ask.py '{q}'"
+START = "START=$(date +%s)\n"
+wait = lambda name: f'until docker compose logs --since $START receiver \\\n  | grep -q "RINGS {name}"; do sleep 5; done\n'
+NEWLOG = "docker compose logs --since $START receiver"
 T0 = step("Ask with the old name and with the new one", 6,
     ["Open the folder `labs/bookshop-watch` in the terminal.",
      "Run the first two lines of the box. The shop, Prometheus and Alertmanager start. The first start also builds the image.",
@@ -259,27 +272,28 @@ T2 = step("Let a test find the wrong name", 8,
     CHECK2 + "\n" + TEST2 + "\n# Now repair the two names in prometheus/alarms/bookshop.yml\n" + TEST2 + "\ndocker compose restart prometheus")
 T3 = step("Let the alarm ring", 8,
     ["Run the first command. It says who gets an alarm with this label.",
-     "Run the next three lines. They fill the small disk, wait, and ask for the state.",
-     "Run the next three lines after that. The time of `for` goes by, and the message comes.",
-     "Run the last line. It removes the large file, and the alarm is over."],
-    "`pager`, then `pending`, then `firing`. The receiver prints `PAGER: one message, 1 alarm`, and about 4.9% is free.",
-    "docker compose exec alertmanager amtool \\\n  config routes test severity=page\ndocker compose exec redis fallocate -l 95M /data/big-file\nsleep 45\n" + STATE + "\nsleep 180\n" + STATE + "\ndocker compose logs receiver\ndocker compose exec redis rm /data/big-file")
+     "Run the next two lines. They keep the time, and fill the small disk.",
+     "Run the line with `until`. It asks for the message every 5 seconds, and it stops when the message is there: after about three minutes.",
+     "In this time, open `localhost:9090/alerts`. Load the page again some times, and look at `DiskAlmostFull`: first `pending`, then `firing`.",
+     "Run the last three lines. They show the state and the message, and remove the large file."],
+    "`pager`, then a wait. After it `firing`, and `PAGER: one message, 1 alarm` with about 4.9% free. No message after 5 minutes? Press Ctrl+C, and run the test of part 3 again: the rule still has an old name.",
+    "docker compose exec alertmanager amtool \\\n  config routes test severity=page\n" + START + "docker compose exec redis fallocate -l 95M /data/big-file\n" + wait("DiskAlmostFull") + STATE + "\n" + NEWLOG + "\ndocker compose exec redis rm /data/big-file")
 T4 = step("Two alarms, one message, and a silence", 8,
-    ["Run the first two lines. They stop two copies of the shop, and wait.",
-     "Run the next line. Count the messages and the alarms in it.",
-     "Run the line with `silence add`. Its answer is an id.",
-     "Run the next line. It shows the silence with its end and its reason.",
+    ["Run the first three lines. They stop two copies of the shop, and wait for the message: about two minutes.",
+     "In this time, look at `CopyDown` on the page `localhost:9090/alerts`. It has two alarms.",
+     "Run the next line. Count the messages, and the alarms in it.",
+     "Run the line with `silence add`, then the line with `silence query`. They make a silence, and show its end and its reason.",
      "Run the last line. The two copies start again."],
-    "`TICKETS: one message, 2 alarms`, with one line for each copy. Then the id of the silence, and a table with one row.",
-    "docker compose stop shop2 shop3\nsleep 140\n" + LOGS + "\n" + SIL2 + "\ndocker compose exec alertmanager amtool silence query\ndocker compose start shop2 shop3")
+    "`TICKETS: one message, 2 alarms`, with one line for each copy. The message `OVER DiskAlmostFull` of part 4 can stand above it. Then the id of the silence, and a table with one row.",
+    START + "docker compose stop shop2 shop3\n" + wait("CopyDown") + NEWLOG + "\n" + SIL2 + "\ndocker compose exec alertmanager amtool silence query\ndocker compose start shop2 shop3")
 T5 = step("Write the rule for a missing number", 8,
     ["Run the first line. The function `absent` gives a row for the old name.",
      "Add the third rule from above at the end of `prometheus/alarms/bookshop.yml`. Keep the spaces at the left.",
-     "Run the next two commands. The check must find three rules.",
-     "Run the next four lines. They stop the node exporter, wait, and show the message.",
-     "Run the last line. The exporter starts again."],
-    "One row with the value 1, then `SUCCESS: 3 rules found`. The last message goes to the tickets: `RINGS DiskNumberMissing`.",
-    a(f"absent({OLD})") + "\n# Now add the third rule to prometheus/alarms/bookshop.yml\n" + CHECK2 + "\ndocker compose restart prometheus\nsleep 30\ndocker compose stop node-exporter\nsleep 220\ndocker compose logs --tail 2 receiver\ndocker compose start node-exporter")
+     "Run the next three lines. The check must find three rules. Then wait 30 seconds, because the new Prometheus must visit the exporter one time.",
+     "Run the lines from `START` to `until`. They stop the exporter, and wait about three minutes. In this time, read the part about Kubernetes.",
+     "Run the last two lines. They show the message, and start the exporter again."],
+    "One row with the value 1, then `SUCCESS: 3 rules found`. The message goes to the tickets: `RINGS DiskNumberMissing`.",
+    a(f"absent({OLD})") + "\n# Now add the third rule to prometheus/alarms/bookshop.yml\n" + CHECK2 + "\ndocker compose restart prometheus\nsleep 30\n" + START + "docker compose stop node-exporter\n" + wait("DiskNumberMissing") + NEWLOG + "\ndocker compose start node-exporter")
 T7 = step("Fill the disk to the end", 4,
     ["Run the first line. It writes until the small disk of the lab is full. The error message is right here.",
      "Run the next three lines. They wait until the last free page of the disk is used. Then you pay, and open the front page.",
@@ -347,21 +361,21 @@ L = {
             {"say": "It checks the rule every 15 seconds too. Then the alarm is `pending`.", "code": "15:00:30   pending", "lang": "text"},
             {"say": "`for: 2m` adds two minutes.", "code": "15:02:30   firing", "lang": "text"},
             {"say": "Alertmanager waits 30 seconds for more alarms of the same group.", "code": "15:03:00   the message goes out", "lang": "text"},
-            {"say": "So the message comes after three minutes at most. In the test it was @@WAIT@@ seconds. For a disk, this is fast enough. When payments fail, Leo takes a shorter `for`."}]},
+            {"say": "So the message comes after three minutes at most, if each check runs on time. In the test it was @@WAIT@@ seconds. For a disk, this is fast enough. When payments fail, Leo takes a shorter `for`."}]},
     "lab": {
         "title": "Write an alarm for failed payments", "minutes": 25,
         "files": ["labs/bookshop-watch/prometheus/tests/payments_test.yml", "labs/bookshop-watch/prometheus/alarms/bookshop.yml", "labs/bookshop-watch/compose.alarm.yaml"],
         "run": FILES + "\ndocker compose up -d --wait\nT=/etc/prometheus/tests/payments_test.yml\ndocker compose exec prometheus promtool test rules $T\n# Now write prometheus/alarms/payments.yml\n"
-               "docker compose exec prometheus promtool test rules $T\ndocker compose restart prometheus\ncurl -X POST \"localhost:8000/test?fail=50\"\nsleep 240\ndocker compose logs receiver\ndocker compose down -v",
+               "docker compose exec prometheus promtool test rules $T\ndocker compose restart prometheus\n" + START + "curl -X POST \"localhost:8000/test?fail=50\"\n" + wait("PaymentsFail") + NEWLOG + "\ndocker compose down -v",
         "steps": ["Read `prometheus/tests/payments_test.yml`. It says what the alarm `PaymentsFail` must do.",
                   "Run the commands above up to the first test. It fails, because the rule is not there.",
                   "Write `prometheus/alarms/payments.yml` with one rule. It rings when more than 5 percent of the payments fail for one minute.",
                   "Run the test until it is green, then restart Prometheus.",
-                  "Let it ring: the page `/test` makes half of the payments of one copy fail. Read the message, and remove all."],
+                  "Let it ring: the page `/test` makes half of the payments of one copy fail. The line with `until` waits for the message, two to three minutes. In this time, look at the alarm on `localhost:9090/alerts`."],
         "hints": ["Begin the file with `groups:`, `- name: payments` and `rules:`, as in `bookshop.yml`.",
                   "The query is a division: the rate of the payments with a code `5..`, by the rate of all payments. Use the window `[1m]`.",
                   "The test wants the label `severity: page`, and a summary with `{{ $value | humanizePercentage }}`."],
-        "done_when": "The test says `SUCCESS`, and the receiver prints `PAGER: one message, 1 alarm` with `RINGS PaymentsFail`. In our run, the message said @@PAY@@."},
+        "done_when": "The test says `SUCCESS`, and the receiver prints `PAGER: one message, 1 alarm` with `RINGS PaymentsFail`. In our runs, the message said 14 to 16 percent."},
     "drill": {
         "title": "Play the clock of a rule", "minutes": 4,
         "prompt": "Close this page. A rule rings when less than 10 percent is free, with `for: 3m` and one check each minute. The free space in percent is, from minute 0 on: 12, 9, 8, 11, 9, 8, 7, 6. Write down: in which minutes is the alarm `pending`? In which minute is it `firing`?",

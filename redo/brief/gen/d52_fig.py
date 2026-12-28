@@ -13,4 +13,4 @@ ROWS = [("scrape_interval", 15, "15 s", "sky"), ("evaluation_interval", 15, "15 
 WAIT = figure("Most of the time before a message comes from the word for",
               "The longest time of each wait, from the full disk to the message at the pager.",
               bars(ROWS, 120, ALT, 2), bars(ROWS, 120, ALT, 2, False),
-              "The settings of the lab. Together they are 180 seconds at most.")
+              "The settings of the lab. Together they are 180 seconds. One check that does not run adds 15 seconds.")

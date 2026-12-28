@@ -149,7 +149,7 @@
     15
    ],
    "still": "15.96",
-   "body": "Give each alarm the label `severity`, and let one route read it. This is the complete file of Alertmanager:\n\n```yaml alertmanager/alertmanager.yml:9\n# Who hears which alarm.\nroute:\n  receiver: tickets              # each alarm that no line below takes\n  group_by: [alertname]          # the same name: one message\n  group_wait: 30s                # wait for more alarms, then send\n  group_interval: 1m             # news about the same group (normal: 5m)\n  repeat_interval: 4h            # say it again (normal: 4h)\n  routes:\n    - matchers: [severity=\"page\"]\n      receiver: pager\n\nreceivers:                       # both go to receiver.py\n  - name: pager\n    webhook_configs:\n      - url: http://receiver:5001/pager\n  - name: tickets\n    webhook_configs:\n      - url: http://receiver:5001/tickets\n```\n\nAn alarm begins at the top. The first line below `routes` that fits takes it. If no line fits, the receiver at the top gets it. So no alarm is lost because of a label that nobody expected.\n\nA `webhook` is a web address that gets the message as JSON. Alertmanager also knows many real services, such as email, Slack and PagerDuty. Their keys do not belong into this file in a repository: the settings also accept a path to a file with the key.\n\nCheck the file, and ask where an alarm goes:\n\n```text\n$ docker compose exec alertmanager amtool check-config \\\n  /etc/alertmanager/alertmanager.yml\nChecking '/etc/alertmanager/alertmanager.yml'  SUCCESS\nFound:\n - global config\n - route\n - 0 inhibit rules\n - 2 receivers\n - 0 templates\n$ docker compose exec alertmanager amtool \\\n  config routes test severity=page\npager\n$ docker compose exec alertmanager amtool \\\n  config routes test severity=ticket\ntickets\n```\n\nThen let the alarm ring one time, on the full way. In the lab, a large file fills the small disk:\n\n```text\n$ docker compose exec redis fallocate -l 95M /data/big-file\n$ python3 ask.py 'count by (alertname, alertstate) (ALERTS)'\n{alertname=\"DiskAlmostFull\", alertstate=\"pending\"}  1\n$ python3 ask.py 'count by (alertname, alertstate) (ALERTS)'\n{alertname=\"DiskAlmostFull\", alertstate=\"firing\"}  1\n$ docker compose logs receiver\nreceiver-1  | receiver: waits for messages\nreceiver-1  | 13:32:51 PAGER: one message, 1 alarm\nreceiver-1  |   RINGS DiskAlmostFull: Order disk: 4.883% free\n```\n\nThe message came 164 seconds after the file. The figure shows where this time goes. Directly after a restart of Prometheus, it takes some seconds more. The clock of the containers shows the time UTC.\n\nOn a real server, do not fill the disk. Write `< 1.00` in place of `< 0.10`, wait for the message, and set the limit back. The number in the message is then the real free space. In the test, it was 99.93% free.",
+   "body": "Give each alarm the label `severity`, and let one route read it. This is the complete file of Alertmanager:\n\n```yaml alertmanager/alertmanager.yml:9\n# Who hears which alarm.\nroute:\n  receiver: tickets              # each alarm that no line below takes\n  group_by: [alertname]          # the same name: one message\n  group_wait: 30s                # wait for more alarms, then send\n  group_interval: 1m             # news about the same group (normal: 5m)\n  repeat_interval: 4h            # say it again (normal: 4h)\n  routes:\n    - matchers: [severity=\"page\"]\n      receiver: pager\n\nreceivers:                       # both go to receiver.py\n  - name: pager\n    webhook_configs:\n      - url: http://receiver:5001/pager\n  - name: tickets\n    webhook_configs:\n      - url: http://receiver:5001/tickets\n```\n\nAn alarm begins at the top. The first line below `routes` that fits takes it. If no line fits, the receiver at the top gets it. So no alarm is lost because of a label that nobody expected.\n\nA `webhook` is a web address that gets the message as JSON. Alertmanager also knows many real services, such as email, Slack and PagerDuty. Their keys do not belong into this file in a repository: the settings also accept a path to a file with the key.\n\nCheck the file, and ask where an alarm goes:\n\n```text\n$ docker compose exec alertmanager amtool check-config \\\n  /etc/alertmanager/alertmanager.yml\nChecking '/etc/alertmanager/alertmanager.yml'  SUCCESS\nFound:\n - global config\n - route\n - 0 inhibit rules\n - 2 receivers\n - 0 templates\n$ docker compose exec alertmanager amtool \\\n  config routes test severity=page\npager\n$ docker compose exec alertmanager amtool \\\n  config routes test severity=ticket\ntickets\n```\n\nThen let the alarm ring one time, on the full way. In the lab, a large file fills the small disk:\n\n```text\n$ docker compose exec redis fallocate -l 95M /data/big-file\n$ python3 ask.py 'count by (alertname, alertstate) (ALERTS)'\n{alertname=\"DiskAlmostFull\", alertstate=\"pending\"}  1\n$ python3 ask.py 'count by (alertname, alertstate) (ALERTS)'\n{alertname=\"DiskAlmostFull\", alertstate=\"firing\"}  1\n$ docker compose logs receiver\nreceiver-1  | receiver: waits for messages\nreceiver-1  | 13:32:51 PAGER: one message, 1 alarm\nreceiver-1  |   RINGS DiskAlmostFull: Order disk: 4.883% free\n```\n\nThe message came 164 seconds after the file. The clock of the containers shows the time UTC.\n\nWhy does it take up to 195 seconds? Each wait has a setting:\n\n- 15 seconds at most until the next visit: `scrape_interval`\n- 15 seconds at most until the next check of the rule: `evaluation_interval`\n- 120 seconds in the state `pending`: `for: 2m`\n- 30 seconds for more alarms of the group: `group_wait`\n- 15 seconds more when one check does not run, for example on a busy computer\n\nThe first four are 180 seconds. In six more runs, the message came after 163 to 177 seconds. These are the numbers that you change when an alarm must be faster. Begin with `for`, because it is the longest one.\n\nOn a real server, do not fill the disk. Write `< 1.00` in place of `< 0.10`, wait for the message, and set the limit back. The number in the message is then the real free space. In the test, it was 99.93% free.",
    "q": "The alarm goes out. Who gets the call?",
    "refs": [
     {
@@ -164,15 +164,16 @@
     "minutes": 8,
     "steps": [
      "Run the first command. It says who gets an alarm with this label.",
-     "Run the next three lines. They fill the small disk, wait, and ask for the state.",
-     "Run the next three lines after that. The time of `for` goes by, and the message comes.",
-     "Run the last line. It removes the large file, and the alarm is over."
+     "Run the next two lines. They keep the time, and fill the small disk.",
+     "Run the line with `until`. It asks for the message every 5 seconds, and it stops when the message is there: after about three minutes.",
+     "In this time, open `localhost:9090/alerts`. Load the page again some times, and look at `DiskAlmostFull`: first `pending`, then `firing`.",
+     "Run the last three lines. They show the state and the message, and remove the large file."
     ],
-    "expect": "`pager`, then `pending`, then `firing`. The receiver prints `PAGER: one message, 1 alarm`, and about 4.9% is free.",
+    "expect": "`pager`, then a wait. After it `firing`, and `PAGER: one message, 1 alarm` with about 4.9% free. No message after 5 minutes? Press Ctrl+C, and run the test of part 3 again: the rule still has an old name.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker compose exec alertmanager amtool \\\n  config routes test severity=page\ndocker compose exec redis fallocate -l 95M /data/big-file\nsleep 45\npython3 ask.py 'count by (alertname, alertstate) (ALERTS)'\nsleep 180\npython3 ask.py 'count by (alertname, alertstate) (ALERTS)'\ndocker compose logs receiver\ndocker compose exec redis rm /data/big-file"
+     "src": "docker compose exec alertmanager amtool \\\n  config routes test severity=page\nSTART=$(date +%s)\ndocker compose exec redis fallocate -l 95M /data/big-file\nuntil docker compose logs --since $START receiver \\\n  | grep -q \"RINGS DiskAlmostFull\"; do sleep 5; done\npython3 ask.py 'count by (alertname, alertstate) (ALERTS)'\ndocker compose logs --since $START receiver\ndocker compose exec redis rm /data/big-file"
     }
    },
    "figure": {
@@ -180,7 +181,7 @@
     "lead": "The longest time of each wait, from the full disk to the message at the pager.",
     "svg": "<svg viewBox=\"0 0 700 156\" role=\"img\" aria-label=\"Four bars with the longest time of each wait. The visit of Prometheus: 15 seconds. The next check of the rule: 15 seconds. The time of the word for: 120 seconds. The wait for more alarms in Alertmanager, group_wait: 30 seconds.\"><line class=\"axis\" x1=\"179.875\" y1=\"12\" x2=\"179.875\" y2=\"148\"/><text class=\"lbl\" x=\"10\" y=\"33\">scrape_interval</text><rect class=\"bar sky\" x=\"179.875\" y=\"17\" width=\"56.875\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"33\" text-anchor=\"end\">15 s</text><text class=\"lbl\" x=\"10\" y=\"67\">evaluation_interval</text><rect class=\"bar sky\" x=\"179.875\" y=\"51\" width=\"56.875\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"67\" text-anchor=\"end\">15 s</text><text class=\"lbl\" x=\"10\" y=\"101\">for</text><rect class=\"bar acc\" x=\"179.875\" y=\"85\" width=\"455\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"101\" text-anchor=\"end\">120 s</text><text class=\"lbl\" x=\"10\" y=\"135\">group_wait</text><rect class=\"bar mint\" x=\"179.875\" y=\"119\" width=\"113.75\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"135\" text-anchor=\"end\">30 s</text></svg>",
     "phone": "<svg viewBox=\"0 0 340 194\" role=\"img\" aria-label=\"Four bars with the longest time of each wait. The visit of Prometheus: 15 seconds. The next check of the rule: 15 seconds. The time of the word for: 120 seconds. The wait for more alarms in Alertmanager, group_wait: 30 seconds.\"><text class=\"lbl\" x=\"10\" y=\"21\">scrape_interval</text><rect class=\"bar sky\" x=\"10\" y=\"26\" width=\"33.1094\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"40\" text-anchor=\"end\">15 s</text><text class=\"lbl\" x=\"10\" y=\"67\">evaluation_interval</text><rect class=\"bar sky\" x=\"10\" y=\"72\" width=\"33.1094\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"86\" text-anchor=\"end\">15 s</text><text class=\"lbl\" x=\"10\" y=\"113\">for</text><rect class=\"bar acc\" x=\"10\" y=\"118\" width=\"264.875\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"132\" text-anchor=\"end\">120 s</text><text class=\"lbl\" x=\"10\" y=\"159\">group_wait</text><rect class=\"bar mint\" x=\"10\" y=\"164\" width=\"66.2188\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"178\" text-anchor=\"end\">30 s</text></svg>",
-    "caption": "The settings of the lab. Together they are 180 seconds at most."
+    "caption": "The settings of the lab. Together they are 180 seconds. One check that does not run adds 15 seconds."
    }
   },
   {
@@ -209,17 +210,17 @@
     "title": "Two alarms, one message, and a silence",
     "minutes": 8,
     "steps": [
-     "Run the first two lines. They stop two copies of the shop, and wait.",
-     "Run the next line. Count the messages and the alarms in it.",
-     "Run the line with `silence add`. Its answer is an id.",
-     "Run the next line. It shows the silence with its end and its reason.",
+     "Run the first three lines. They stop two copies of the shop, and wait for the message: about two minutes.",
+     "In this time, look at `CopyDown` on the page `localhost:9090/alerts`. It has two alarms.",
+     "Run the next line. Count the messages, and the alarms in it.",
+     "Run the line with `silence add`, then the line with `silence query`. They make a silence, and show its end and its reason.",
      "Run the last line. The two copies start again."
     ],
-    "expect": "`TICKETS: one message, 2 alarms`, with one line for each copy. Then the id of the silence, and a table with one row.",
+    "expect": "`TICKETS: one message, 2 alarms`, with one line for each copy. The message `OVER DiskAlmostFull` of part 4 can stand above it. Then the id of the silence, and a table with one row.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker compose stop shop2 shop3\nsleep 140\ndocker compose logs --tail 3 receiver\ndocker compose exec alertmanager \\\n  amtool silence add alertname=CopyDown \\\n  --duration=30m --comment=\"new version of the shop\"\ndocker compose exec alertmanager amtool silence query\ndocker compose start shop2 shop3"
+     "src": "START=$(date +%s)\ndocker compose stop shop2 shop3\nuntil docker compose logs --since $START receiver \\\n  | grep -q \"RINGS CopyDown\"; do sleep 5; done\ndocker compose logs --since $START receiver\ndocker compose exec alertmanager \\\n  amtool silence add alertname=CopyDown \\\n  --duration=30m --comment=\"new version of the shop\"\ndocker compose exec alertmanager amtool silence query\ndocker compose start shop2 shop3"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds a table, the real outputs and the exact words."
@@ -247,15 +248,15 @@
     "steps": [
      "Run the first line. The function `absent` gives a row for the old name.",
      "Add the third rule from above at the end of `prometheus/alarms/bookshop.yml`. Keep the spaces at the left.",
-     "Run the next two commands. The check must find three rules.",
-     "Run the next four lines. They stop the node exporter, wait, and show the message.",
-     "Run the last line. The exporter starts again."
+     "Run the next three lines. The check must find three rules. Then wait 30 seconds, because the new Prometheus must visit the exporter one time.",
+     "Run the lines from `START` to `until`. They stop the exporter, and wait about three minutes. In this time, read the part about Kubernetes.",
+     "Run the last two lines. They show the message, and start the exporter again."
     ],
-    "expect": "One row with the value 1, then `SUCCESS: 3 rules found`. The last message goes to the tickets: `RINGS DiskNumberMissing`.",
+    "expect": "One row with the value 1, then `SUCCESS: 3 rules found`. The message goes to the tickets: `RINGS DiskNumberMissing`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "python3 ask.py 'absent(node_filesystem_avail{mountpoint=\"/orders\"})'\n# Now add the third rule to prometheus/alarms/bookshop.yml\ndocker compose exec prometheus \\\n  promtool check rules /etc/prometheus/alarms/bookshop.yml\ndocker compose restart prometheus\nsleep 30\ndocker compose stop node-exporter\nsleep 220\ndocker compose logs --tail 2 receiver\ndocker compose start node-exporter"
+     "src": "python3 ask.py 'absent(node_filesystem_avail{mountpoint=\"/orders\"})'\n# Now add the third rule to prometheus/alarms/bookshop.yml\ndocker compose exec prometheus \\\n  promtool check rules /etc/prometheus/alarms/bookshop.yml\ndocker compose restart prometheus\nsleep 30\nSTART=$(date +%s)\ndocker compose stop node-exporter\nuntil docker compose logs --since $START receiver \\\n  | grep -q \"RINGS DiskNumberMissing\"; do sleep 5; done\ndocker compose logs --since $START receiver\ndocker compose start node-exporter"
     }
    },
    "no_figure": "Three rules with the same question are a table."
@@ -377,7 +378,7 @@
     "lang": "text"
    },
    {
-    "say": "So the message comes after three minutes at most. In the test it was 164 seconds. For a disk, this is fast enough. When payments fail, Leo takes a shorter `for`."
+    "say": "So the message comes after three minutes at most, if each check runs on time. In the test it was 164 seconds. For a disk, this is fast enough. When payments fail, Leo takes a shorter `for`."
    }
   ]
  },
@@ -389,20 +390,20 @@
    "labs/bookshop-watch/prometheus/alarms/bookshop.yml",
    "labs/bookshop-watch/compose.alarm.yaml"
   ],
-  "run": "export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml:compose.alarm.yaml\ndocker compose up -d --wait\nT=/etc/prometheus/tests/payments_test.yml\ndocker compose exec prometheus promtool test rules $T\n# Now write prometheus/alarms/payments.yml\ndocker compose exec prometheus promtool test rules $T\ndocker compose restart prometheus\ncurl -X POST \"localhost:8000/test?fail=50\"\nsleep 240\ndocker compose logs receiver\ndocker compose down -v",
+  "run": "export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml:compose.alarm.yaml\ndocker compose up -d --wait\nT=/etc/prometheus/tests/payments_test.yml\ndocker compose exec prometheus promtool test rules $T\n# Now write prometheus/alarms/payments.yml\ndocker compose exec prometheus promtool test rules $T\ndocker compose restart prometheus\nSTART=$(date +%s)\ncurl -X POST \"localhost:8000/test?fail=50\"\nuntil docker compose logs --since $START receiver \\\n  | grep -q \"RINGS PaymentsFail\"; do sleep 5; done\ndocker compose logs --since $START receiver\ndocker compose down -v",
   "steps": [
    "Read `prometheus/tests/payments_test.yml`. It says what the alarm `PaymentsFail` must do.",
    "Run the commands above up to the first test. It fails, because the rule is not there.",
    "Write `prometheus/alarms/payments.yml` with one rule. It rings when more than 5 percent of the payments fail for one minute.",
    "Run the test until it is green, then restart Prometheus.",
-   "Let it ring: the page `/test` makes half of the payments of one copy fail. Read the message, and remove all."
+   "Let it ring: the page `/test` makes half of the payments of one copy fail. The line with `until` waits for the message, two to three minutes. In this time, look at the alarm on `localhost:9090/alerts`."
   ],
   "hints": [
    "Begin the file with `groups:`, `- name: payments` and `rules:`, as in `bookshop.yml`.",
    "The query is a division: the rate of the payments with a code `5..`, by the rate of all payments. Use the window `[1m]`.",
    "The test wants the label `severity: page`, and a summary with `{{ $value | humanizePercentage }}`."
   ],
-  "done_when": "The test says `SUCCESS`, and the receiver prints `PAGER: one message, 1 alarm` with `RINGS PaymentsFail`. In our run, the message said 15.38% of the payments fail."
+  "done_when": "The test says `SUCCESS`, and the receiver prints `PAGER: one message, 1 alarm` with `RINGS PaymentsFail`. In our runs, the message said 14 to 16 percent."
  },
  "drill": {
   "title": "Play the clock of a rule",
