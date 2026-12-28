@@ -1,0 +1,23 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+      - name: Get Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install the tools
+        run: pip install -r requirements-dev.txt
+      - name: Build the image
+        run: docker build -t bookshop:ci .
+      - name: Run the tests
+        run: pytest
+      - name: Check the style
+        run: ruff check .

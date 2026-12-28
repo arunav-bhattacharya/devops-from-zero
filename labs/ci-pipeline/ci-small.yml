@@ -1,0 +1,22 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+      - name: Get Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install the tools
+        run: pip install -r requirements-dev.txt
+      - name: Check the style
+        run: ruff check .
+      - name: Run the tests
+        run: pytest
