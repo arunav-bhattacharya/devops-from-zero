@@ -1,12 +1,12 @@
 # What the viewer knows: the concepts in the order of the scripts
 
-Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1089 rows.
+Made from the film scripts of 62 lessons on 28 December 2026 (state of 08:09). `CONCEPTS.md` comes from the pages and the plans; this list has only what the **films** build up. 1120 rows.
 
 **How to use it:** find your lesson in `redo/content/course.json`. All rows of the lessons before it are known. Give such a concept one sentence of reminder at its first use. A concept that is not here before your lesson needs a step of its own.
 
 “First look” means: the film gives one sentence, and a later lesson builds the concept up. Do not let your lesson stand on a first look.
 
-Lessons with no script yet: d46, d78, d48, d54, d73, d79, d80, d82, d83, d70, d68. When one of them is written, its concepts come into this list. The course order counts, not the day of writing: d56, d62 and d67 use Helm, and d45 must build it up.
+Lessons with no script yet: d46, d78, d48, d54, d73, d79, d82, d70, d68. When one of them is written, its concepts come into this list. The course order counts, not the day of writing: d56, d62 and d67 use Helm, and d45 must build it up.
 
 ## Words that had no ground
 
@@ -962,7 +962,8 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | split_clients, the star | d76, 15 | built up from the ground |
 | Chance, as a coin and as ten groups of the same page | d76, 18 | built up from the ground |
 | Group size against chance | d76, 19 | built up from the ground |
-| Limit, written down before | d76, 20 | built up from the ground |
+| Why 5 percent: the time until the group is full | d76, 19 | built up from the ground |
+| Limit, written down before, and why 5 points | d76, 20 | built up from the ground |
 | User-Agent | d76, 22 | built up from the ground |
 | An average hides a few | d76, 22 | built up from the ground |
 | Blue-green | d76, 25 | Two complete copies of an app and one switch. All customers change at one moment. |
@@ -1068,6 +1069,35 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | Look at 90 days, one service at a time | d81, 29 | built up from the ground |
 | Concept | d81, page only | Known from, or new |
 | IAM Access Analyzer | d81, page only | built up from the ground |
+| Database service of the cloud, DynamoDB | d83, 2 | cloud d12; the service is new |
+| Why the test table has the same name | d83, 2 | built up from the ground |
+| Size of a table: reads in a second (capacity) | d83, 3 | built up from the ground |
+| Error when the reads are over | d83, 3 | 429 in d16; here new |
+| Why the errors come in the evening | d83, 3 | built up from the ground |
+| A name exists one time in an account and region | d83, 6 | for buckets d13 |
+| Account in the cloud: number, bill, users, things | d83, 10 | the word is in d13 with no ground; new here |
+| Two meanings of "account" | d83, 10 | In the cloud: a closed set of things, users and rights with one number and one bill. Rights end at its border by default. |
+| Region against account | d83, 11 | In the cloud: a closed set of things, users and rights with one number and one bill. Rights end at its border by default. |
+| Organization, one bill | d83, 12 | A family of accounts, with one bill and with rules from one place. |
+| Management account ("top account") | d83, 12 | In the cloud: a closed set of things, users and rights with one number and one bill. Rights end at its border by default. |
+| Invitation of an old account | d83, 13 | In the cloud: a closed set of things, users and rights with one number and one bill. Rights end at its border by default. |
+| Role in a different account | d83, 15 | In the cloud: a closed set of things, users and rights with one number and one bill. Rights end at its border by default. |
+| Reader, admin as roles | d83, 15 | d81 (all rights); the names are new |
+| Name in the prompt against number of AWS | d83, 16 | built up from the ground |
+| Why a rule in the account does not bind its admin | d83, 19 | In the cloud: a closed set of things, users and rights with one number and one bill. Rights end at its border by default. |
+| Service control policy (SCP) | d83, 20 | A rule above an account. It gives no right, and it limits all users and roles inside, also the root user. |
+| First yes above (`FullAWSAccess`) | d83, 21 | built up from the ground |
+| Yes from above and yes from inside | d83, 21 | "no sentence means no" d81 |
+| Our sum against an answer of AWS | d83, 22 | built up from the ground |
+| An exception makes a hole | d83, 24 | built up from the ground |
+| Group of accounts (OU) | d83, 25 | In the cloud: a closed set of things, users and rights with one number and one bill. Rights end at its border by default. |
+| Organization trail, log account | d83, 27 | In the cloud: a closed set of things, users and rights with one number and one bill. Rights end at its border by default. |
+| Landing zone, guardrail | d83, 28 | A prepared set of accounts with its rules, for teams that come later. |
+| AWS Control Tower | d83, 29 | built up from the ground |
+| Concept | d83, page only | Known from, or new |
+| Order: option, variable, profile | d83, page only | built up from the ground |
+| Levels: top, group, account, role | d83, page only | In the cloud: a closed set of things, users and rights with one number and one bill. Rights end at its border by default. |
+| IAM Identity Center | d83, page only | built up from the ground |
 
 ### DevSecOps
 
@@ -1202,19 +1232,20 @@ The rows are made by known.py: from the tables in the notes, and from the first 
 | One number with two meanings | d71, 4 | built up from the ground |
 | Usual number | d71, 5 | built up from the ground |
 | Middle of an even count | d71, 10 | built up from the ground |
+| Why eight weeks | d71, 10 | built up from the ground |
 | Distance from the usual number | d71, 11 | built up from the ground |
 | Spread | d71, 12 | In this lesson: how far a value usually is from the usual number. The usual name is median absolute deviation (MAD). |
 | Number of spreads | d71, 13 | In this lesson: how far a value usually is from the usual number. The usual name is median absolute deviation (MAD). |
 | Band, lower and upper edge | d71, 14 | The values that are normal for one hour, from a lower edge to an upper edge. |
 | Anomaly | d71, 15 | A value outside of the band. It is unusual, but it is not always a fault. |
-| Smallest spread | d71, 16 | In this lesson: how far a value usually is from the usual number. The usual name is median absolute deviation (MAD). |
+| Smallest spread, and why two | d71, 16 | In this lesson: how far a value usually is from the usual number. The usual name is median absolute deviation (MAD). |
 | Hour of the week, 168 | d71, 17 | One of 168 hours, for example Monday at ten. Each one has its own usual number. |
 | False alarm (d84 has it for a scan), missed fault | d71, 18 | for an alarm |
 | Chance | d71, 22 | built up from the ground |
-| Two low hours in a row, and its price | d71, 23 | built up from the ground |
+| Two low hours in a row, its price, and why not three | d71, 23 | built up from the ground |
 | List of holidays | d71, 24 | built up from the ground |
 | An hour that can never ring | d71, 25 | built up from the ground |
-| No history | d71, 26 | built up from the ground |
+| No history, and why five old values | d71, 26 | built up from the ground |
 | Slow loss | d71, 27 | built up from the ground |
 | Trend | d71, 29 | built up from the ground |
 | Concept | d71, page only | Known from, or new |

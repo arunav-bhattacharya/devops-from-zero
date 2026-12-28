@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 64, scenes 58, check 56.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 65, scenes 60, check 56.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -59,7 +59,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d40 New versions with a Deployment | ready | ready | ready |  |
 | d41 A fixed name with a Service | ready | ready | ready |  |
 | d42 Settings: ConfigMap and Secret | ready | ready | ready |  |
-| d43 Health, limits and more copies | ready | in work |  |  |
+| d43 Health, limits and more copies | ready | ready | in work |  |
 | d44 One door for all apps | in work |  |  |  |
 | d45 Helm and Kustomize | in work |  |  |  |
 | d46 Find the fault in Kubernetes |  |  |  |  |
@@ -81,7 +81,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d57 Follow one request with OpenTelemetry | ready | ready | ready |  |
 | **Service mesh** | | | | |
 | d58 Why a service mesh | ready | ready | ready |  |
-| d59 Istio: who may call whom | ready | in work |  |  |
+| d59 Istio: who may call whom | ready | ready | in work |  |
 | d60 Do you need a service mesh? | in work |  |  |  |
 | **Dynatrace** | | | | |
 | d61 Dynatrace: one problem, one cause | ready | ready | ready | 4 to run later (notes) |
@@ -90,11 +90,11 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d76 Release to a few customers first | ready | ready | in work |  |
 | d75 Change a database with no pause | ready | in work |  |  |
 | d77 Load tests before the big day | in work |  |  |  |
-| d74 Backup, and the way back | in work |  |  |  |
+| d74 Backup, and the way back | ready | in work |  |  |
 | d73 The first 30 minutes of an incident |  |  |  |  |
 | **The cloud in daily work** | | | | |
 | d81 Rights in the cloud | ready | in work |  |  |
-| d79 A database that the cloud runs |  |  |  |  |
+| d79 A database that the cloud runs | in work |  |  |  |
 | d80 Functions and queues | in work |  |  |  |
 | d82 Machines that come and go |  |  |  |  |
 | d83 Many accounts, one set of rules | in work |  |  |  |
