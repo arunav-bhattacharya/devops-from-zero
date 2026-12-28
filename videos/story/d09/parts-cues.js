@@ -19,5 +19,5 @@ KIT.cues = {"2": [[5, "refused", "bad", "(fetch first)", 0], [6, "read", "bad", 
  "19": [[4, "four", "good", "Ran 4 tests", 0], [5, "same", "good", "The same now", 0], [6, "stays", "good", "It stays", 0]],
  "20": [[1, "eyes", "bad", "Not with your eyes", 0], [2, "read", "bad", "You did not read the news", 0], [4, "away", "bad", "And her test is away", 0]],
  "21": [[3, "moves", "look", "Only the name", 0], [4, "commit", "look", "No new commit", 0], [5, "normal", "good", "A normal push", 0], [6, "full", "good", "A card works", 0]],
- "22": [[1, "enough", "good", "One branch, and git push", 0], [3, "safe", "good", "Always safe", 0], [5, "not", "bad", "Others use them? No rebase", 0], [6, "revert", "good", "git revert: a new commit, no force", 0]],
+ "22": [[1, "enough", "good", "One branch, and git push", 0], [3, "safe", "good", "The safe way", 0], [5, "not", "bad", "Others use them? No rebase", 0], [6, "revert", "good", "git revert: a new commit, no force", 0]],
  "24": [[2, "reads", "good", "Tom reads it", 0], [3, "three", "good", "Ran 3 tests", 0], [4, "one", "good", "Pays one time", 0], [5, "look", "good", "Look first", 0]]};

@@ -91,7 +91,7 @@ STEPS = [
         beat("The phone also checks the name and the date, and here the date is over.", None,
              ["post"], [], [("post", "name yes, date no", "danger")]),
         beat("One no is enough, so the phone sends no request for the bill.", None,
-             ["edith"], [], [("edith", "no request goes out", "danger")]),
+             ["edith"], [], [("edith", "no request goes out", "sand")]),
     ], ("insight", "Key idea", "A certificate proves the name. It does not prove that the owner is honest."),
         hide=["two", "emma"], post=OLD, disk=NEW),
 
@@ -139,7 +139,7 @@ STEPS = [
         beat("When copy 1 stops, nginx gets no connection and takes copy 2.", "When copy one stops, engine X gets no connection and takes copy two.",
              ["two"], [("two", "msg", 900), ("two", "back", 2000, "back")], [("post", "copy 1 is silent", "sand"), ("edith", "200, the bill", "mint")], ["one"]),
         beat("But nginx does not repeat a payment that a copy already got.", "But engine X does not repeat a payment that a copy already got.",
-             ["post"], [], [("post", "no second payment", "danger"), ("edith", "502 bad gateway", "danger")], ["one"]),
+             ["post"], [], [("post", "no second payment", "mint"), ("edith", "502 bad gateway", "danger")], ["one"]),
     ], ("insight", "Key idea", "Two copies cover a stop between two requests, not in the middle of a payment."),
         post=NEW, disk=NEW),
 

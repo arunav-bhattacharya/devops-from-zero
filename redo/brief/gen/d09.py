@@ -398,8 +398,8 @@ L = {
         "done_when": "The tests say `Ran 4 tests` and `OK`, a normal push worked, and `git ls-tree --name-only origin/card-message` lists `test_message.py`."},
     "drill": {
         "title": "Write the safe way from memory", "minutes": 4,
-        "prompt": "Close this page. Git refused your push to a shared branch with `(fetch first)`. Write the commands from there to a normal push: get the news, read it, join it, test, push. Then compare your lines with the answer.",
-        "answer": {"lang": "bash", "src": "git fetch\ngit log --oneline HEAD..@{u}\ngit merge\n# a conflict? solve it, then git add and git commit\npython3 -m unittest\ngit push"}},
+        "prompt": "Close this page. Git refused your push to a shared branch with `(fetch first)`. Write the commands from there to a normal push: get the news, read it, join it, test, push. In this drill, the merge has no conflict. Then compare your lines with the answer.",
+        "answer": {"lang": "bash", "src": "git fetch\ngit log --oneline HEAD..@{u}\ngit merge\npython3 -m unittest\ngit push"}},
     "recap": ["A normal push refuses to remove a commit from the shared branch. A push with force asks no question.",
               "`origin/gift-cards` is a note of your last fetch, and it can be old.",
               "A merge compares each side with the last common commit. The same line with two changes is a conflict, and a person decides.",

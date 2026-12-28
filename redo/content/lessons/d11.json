@@ -83,7 +83,7 @@
     "title": "Read a request on its way",
     "minutes": 5,
     "steps": [
-     "Run the first line of the box, and wait for `port 20112 is open`. Then run the second line. curl sends a request with HTTP, and `-m 2` stops it after 2 seconds.",
+     "Run the first line of the box, and wait for `port 20112 is open`. Then run the second line. The sign `&` lets the script run in the background. curl sends a request with HTTP, and `-m 2` stops it after 2 seconds.",
      "Read the line that begins with `b'`. This is all that the script got.",
      "Run the last two commands in the same way. This request uses HTTPS.",
      "Look for the words `bill` and `pay.citypower.example` in the second output."
@@ -123,7 +123,7 @@
     10
    ],
    "still": "10.96",
-   "body": "Ask two times for the date: one time at the door, and one time at the file. If the two dates are different, the server did not load the file.\n\nThe door:\n\n```text\n$ openssl s_client -connect 127.0.0.1:20110 \\\n    -servername pay.citypower.example </dev/null 2>/dev/null \\\n    | openssl x509 -noout -enddate\nnotAfter=Nov 30 23:59:59 2026 GMT\n```\n\nThe file:\n\n```text\n$ openssl x509 -in certs/pay.crt -noout -enddate\nnotAfter=Jan 29 23:59:59 2027 GMT\n```\n\nThese are the dates of the film. Your lab counts from today, so your dates are different: yesterday at the door, and 60 days from now in the file.\n\nWhat do the parts of the first command do?\n\n- `s_client` opens a connection with TLS and prints what the server sends.\n- `-servername` says which name you want. One server can have many names, each with its own certificate.\n- `</dev/null` gives it an empty input, so it ends directly and does not wait for you.\n- `2>/dev/null` throws the messages away.\n- `x509 -noout -enddate` reads the certificate and prints only its end date.\n\nThe time is in GMT. For a person in Berlin in winter, this certificate ends one hour after midnight.\n\n`openssl x509` can print more. This is the certificate at the door:\n\n```text\n$ openssl s_client -connect 127.0.0.1:20110 \\\n    -servername pay.citypower.example </dev/null 2>/dev/null \\\n    | openssl x509 -noout -subject -issuer -dates \\\n    -ext subjectAltName\nsubject=CN=pay.citypower.example\nissuer=CN=Example Authority\nnotBefore=Sep  2 00:00:00 2026 GMT\nnotAfter=Nov 30 23:59:59 2026 GMT\nX509v3 Subject Alternative Name:\n    DNS:pay.citypower.example\n```\n\nThe `openssl` that comes with macOS does not know `-ext`. There, use `-text`, and look for the same two lines.\n\nA browser reads the name in the last line, and not the name in `subject`. A certificate can have many names there. If `www.example.com` is not in the list, the red page comes for `www.example.com` only.",
+   "body": "Ask two times for the date: one time at the door, and one time at the file. If the two dates are different, the server did not load the file.\n\nThe door:\n\n```text\n$ openssl s_client -connect 127.0.0.1:20110 \\\n    -servername pay.citypower.example </dev/null 2>/dev/null \\\n    | openssl x509 -noout -enddate\nnotAfter=Nov 30 23:59:59 2026 GMT\n```\n\nThe file:\n\n```text\n$ openssl x509 -in certs/pay.crt -noout -enddate\nnotAfter=Jan 29 23:59:59 2027 GMT\n```\n\nThese are the dates of the film. Your lab counts from today, so your dates are different: yesterday at the door, and 60 days from now in the file.\n\nWhat do the parts of the first command do?\n\n- `s_client` opens a connection with TLS and prints what the server sends.\n- `-servername` says which name you want. One server can have many names, each with its own certificate. The `openssl` of macOS does not send the name without this option.\n- `</dev/null` gives it an empty input, so it ends directly and does not wait for you.\n- `2>/dev/null` throws the messages away.\n- `x509 -noout -enddate` reads the certificate and prints only its end date.\n\nThe time is in GMT. For a person in Berlin in winter, this certificate ends one hour after midnight.\n\n`openssl x509` can print more. This is the certificate at the door:\n\n```text\n$ openssl s_client -connect 127.0.0.1:20110 \\\n    -servername pay.citypower.example </dev/null 2>/dev/null \\\n    | openssl x509 -noout -subject -issuer -dates \\\n    -ext subjectAltName\nsubject=CN=pay.citypower.example\nissuer=CN=Example Authority\nnotBefore=Sep  2 00:00:00 2026 GMT\nnotAfter=Nov 30 23:59:59 2026 GMT\nX509v3 Subject Alternative Name:\n    DNS:pay.citypower.example\n```\n\nThe `openssl` that comes with macOS does not know `-ext`. There, use `-text`, and look for the same two lines.\n\nA browser reads the name in the last line, and not the name in `subject`. A certificate can have many names there. If `www.example.com` is not in the list, the red page comes for `www.example.com` only.",
    "try": {
     "title": "Find the two dates",
     "minutes": 3,
@@ -248,7 +248,7 @@
     19
    ],
    "still": "18.96",
-   "body": "Write the copies into an `upstream` block, and use the name of the block in `proxy_pass`. The other lines of the file do not change:\n\n```nginx steps/two-copies.conf:2\nupstream payment {\n    zone payment 64k;\n    server 127.0.0.1:8001;\n    server 127.0.0.1:8002;\n}\n```\n\n`zone` is easy to forget. On the test Mac, nginx had 12 workers, and we sent six requests, five times:\n\n| Settings | The copy that answered |\n|---|---|\n| No `zone` | `1 1 1 1 1 1`, two times, then `2 1 2 1 2 1`, three times |\n| With `zone` | `1 2 1 2 1 2`, five times |\n\nWithout `zone`, each worker has its own count, and each worker begins with copy 1. Your order can be different.\n\nWhat happens to a request when its copy stops? We stopped copy 1 in the middle of a request of five seconds, three times for each method:\n\n| Request | Result | Why |\n|---|---|---|\n| No request was open | 200 from copy 2, in 4 milliseconds | No connection to copy 1, so nginx took copy 2 |\n| `GET` in the middle | 200 from copy 2, after 6 seconds | nginx sent the request again |\n| `POST` in the middle | 502, after 1 second | nginx did not send it again |\n\nA `GET` only reads, so a second try is safe. A `POST` can take money. nginx does not know if copy 1 already did the work, so it does not try again. The customer sees an error, and a person must look if the payment is there.\n\nnginx leaves a copy out for 10 seconds after one failure. Then it tries this copy again with a real request. It does not ask a copy \"are you well?\" between requests. The open version of nginx cannot do this.\n\nTwo copies must know the same things. If copy 1 keeps the login of Edith in its memory, copy 2 does not know her. Keep such data in a database that the two copies use.",
+   "body": "Write the copies into an `upstream` block, and use the name of the block in `proxy_pass`. The other lines of the file do not change:\n\n```nginx steps/two-copies.conf:2\nupstream payment {\n    zone payment 64k;\n    server 127.0.0.1:8001;\n    server 127.0.0.1:8002;\n}\n```\n\n`zone` is easy to forget. On the test Mac, nginx had 12 workers, and we sent six requests, five times:\n\n| Settings | The copy that answered |\n|---|---|\n| No `zone` | `1 1 1 1 1 1`, two times, then `2 1 2 1 2 1`, three times |\n| With `zone` | `1 2 1 2 1 2`, five times |\n\nWithout `zone`, each worker has its own count, and each worker begins with copy 1. Your order can be different.\n\nWhat happens to a request when its copy stops? We stopped copy 1 in the middle of a request of five seconds, three times for each method:\n\n| Request | Result | Why |\n|---|---|---|\n| No request was open | 200 from copy 2, in 5 to 19 milliseconds | No connection to copy 1, so nginx took copy 2 |\n| `GET` in the middle | 200 from copy 2, after 6 seconds | nginx sent the request again |\n| `POST` in the middle | 502, after 1 second | nginx did not send it again |\n\nA `GET` only reads, so a second try is safe. A `POST` can take money. nginx does not know if copy 1 already did the work, so it does not try again. The customer sees an error, and a person must look if the payment is there.\n\nnginx leaves a copy out for 10 seconds after one failure. Then it tries this copy again with a real request. It does not ask a copy \"are you well?\" between requests. The open version of nginx cannot do this.\n\nTwo copies must know the same things. If copy 1 keeps the login of Edith in its memory, copy 2 does not know her. Keep such data in a database that the two copies use.",
    "try": {
     "title": "Stop a copy, and lose no request",
     "minutes": 6,
@@ -398,7 +398,7 @@
   "prompt": "Close this page. Write the command that prints the end date of the certificate at `pay.citypower.example`, port 443. Then write the command that lets nginx read its files again. Compare with the answer.",
   "answer": {
    "lang": "bash",
-   "src": "openssl s_client -connect pay.citypower.example:443 \\\n    </dev/null 2>/dev/null | openssl x509 -noout -enddate\nnginx -t && nginx -s reload"
+   "src": "openssl s_client -connect pay.citypower.example:443 \\\n    -servername pay.citypower.example </dev/null 2>/dev/null \\\n    | openssl x509 -noout -enddate\nnginx -t && nginx -s reload"
   }
  },
  "recap": [
@@ -507,7 +507,7 @@
    "what": "Show only the status and the headers of the answer."
   },
   {
-   "cmd": "openssl s_client -connect HOST:443 </dev/null | openssl x509 -noout -enddate",
+   "cmd": "openssl s_client -connect HOST:443 -servername HOST </dev/null | openssl x509 -noout -enddate",
    "what": "Print the end date of the certificate that a server shows."
   },
   {
@@ -1167,7 +1167,7 @@
        [
         "edith",
         "no request goes out",
-        "danger"
+        "sand"
        ]
       ],
       "links": {
@@ -1864,7 +1864,7 @@
        [
         "post",
         "no second payment",
-        "danger"
+        "mint"
        ],
        [
         "edith",

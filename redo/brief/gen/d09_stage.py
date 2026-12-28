@@ -138,7 +138,7 @@ STEPS = [
         beat("On his own branch, Tom can replace old commits with a lease.", None,
              ["own"], [("tom", "req"), ("own", "req", 1100)], [("own", "a lease is right", "mint")]),
         beat("The shared branch has a protection, so it refuses each push with force.", None,
-             ["gift"], [("tom", "heavy"), ("tom", "back", 1300, "back")], [("gift", "protected", "mint"), ("post", "no force here", "danger")]),
+             ["gift"], [("tom", "heavy"), ("tom", "back", 1300, "back")], [("gift", "protected", "mint"), ("post", "it refuses force", "mint")]),
         beat("Tom merges his work into gift-cards, and a normal push is enough.", "Tom merges his work into gift cards, and a normal push is enough.",
              ["gift"], [("tom", "mine"), ("gift", "mine", 1200)], [("gift", "all work is here", "mint"), ("post", "nothing gets lost", "mint")], gift=rows("ok:rule", "ok:test", "ok:card", "ok:text")),
         beat("The shop goes live again, and one card pays one time.", None,

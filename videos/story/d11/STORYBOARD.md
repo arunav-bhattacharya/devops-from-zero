@@ -38,7 +38,7 @@
 | 12 | What is a reload? |  | 37 s |
 | 13 | One more line in the renewal |  | 36 s |
 | 14 | A check at the open door |  | 36 s |
-| 15 | What is a reverse proxy? |  | 39 s |
+| 15 | What is a reverse proxy? |  | 40 s |
 | 16 | One copy is not enough |  | 31 s |
 | 17 | What is a load balancer? |  | 39 s |
 | 18 | The full way in one picture |  | 34 s |
@@ -47,7 +47,7 @@
 | 21 | Dos and don’ts |  | 45 s |
 | 22 | Edith pays, and your turn |  | 42 s |
 
-Total: about 13:06.
+Total: about 13:07.
 
 ### 1. The red page
 
@@ -202,7 +202,7 @@ Total: about 13:06.
 
 ### 14. A check at the open door
 
-**Picture:** At the left the old check with its line to the file on the disk; the line goes away at “new check”. The new check, check-door.sh, has a line to the door of the server, beside the phone of Edith, which uses the same door. The terminal on the laptop: ./check-door.sh pay.citypower.example:443, output “notAfter=Jan 29 23:59:59 2027 GMT” and “Certificate will not expire”, then echo $?, output 0 (green). At “ten days” a card with “7 January”, and the output “Certificate will expire” with the number 1 and a bell (red). Under it a line of time: the alarm stands fourteen days before the end date.
+**Picture:** At the left the old check with its line to the file on the disk; the line goes away at “new check”. The new check, check-door.sh, has a line to the door of the server, beside the phone of Edith, which uses the same door. The terminal on the laptop: ./check-door.sh pay.citypower.example:443, output “notAfter=Jan 29 23:59:59 2027 GMT” and “Certificate will not expire”, then echo $?, output 0 (green). At “ten days” a card with “11 December”, and the output “Certificate will expire” with the number 1 and a bell (red). Under it a line of time: the alarm stands fourteen days before the end date.
 
 1. One thing is still wrong: the check of the team reads the file on the disk.
 2. Emma writes a new check. It connects to the door of the server, like the phone of Edith.
@@ -221,7 +221,7 @@ Total: about 13:06.
 4. The app writes the answer, and nginx sends it back to Edith.
 5. A server that stands in front of your apps like this is called a reverse proxy.
 6. One line in the settings of nginx does it: proxy pass, with the address of the app.
-7. So the app needs no certificate, and nobody can reach it directly from outside.
+7. So the app needs no certificate. It listens only inside the server: nobody can reach it directly.
 
 ### 16. One copy is not enough
 
@@ -265,7 +265,7 @@ Total: about 13:06.
 1. Now the test. Emma stops copy one, between two requests.
 2. She asks three times, and three times the bill comes from copy two.
 3. nginx tried copy one, got no connection, and gave the request to copy two.
-4. Each answer needs less than one hundredth of a second, so Edith sees nothing of it.
+4. Each answer needs less than one tenth of a second, so Edith sees nothing of it.
 5. When copy one starts again, it gets requests again after some seconds.
 6. But one case is different: a copy dies in the middle of a payment.
 7. Then nginx does not send the payment again, because a second try can take the money two times.
@@ -297,7 +297,7 @@ Total: about 13:06.
 
 ### 22. Edith pays, and your turn
 
-**Picture:** The scene of the opening again: Edith in her armchair, calm. Her large phone shows the page of City Power with “Bill for November”, “64.20” and then “Bill paid” in green. Beside it the card with “valid until 29 January”, green, in the hand of nginx, small. At “new version” copy 1 is dark for a moment, and copy 2 answers. Below two steps for the viewer: “1. Read the end date at the door of your own site”, with the command openssl s_client -connect your-site.example:443 \ </dev/null 2>/dev/null | openssl x509 -noout -enddate, and “2. Put this date into a check”.
+**Picture:** The scene of the opening again: Edith in her armchair, calm. Her large phone shows the page of City Power with “Bill for November”, “64.20” and then “Bill paid” in green. Beside it the card with “valid until 29 January”, green, in the hand of nginx, small. At “new version” copy 1 is dark for a moment, and copy 2 answers. Below two steps for the viewer: “1. Read the end date at the door of your own site”, with the command openssl s_client -connect your-site.example:443 \ -servername your-site.example </dev/null 2>/dev/null | openssl x509 -noout -enddate, and “2. Put this date into a check”.
 
 1. Look at the morning of Edith one more time, now with the new line and the new check.
 2. The new certificate comes, nginx reads it on the same night, and no red page comes.

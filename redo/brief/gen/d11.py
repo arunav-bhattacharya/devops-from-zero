@@ -97,7 +97,7 @@ These are the dates of the film. Your lab counts from today, so your dates are d
 What do the parts of the first command do?
 
 - `s_client` opens a connection with TLS and prints what the server sends.
-- `-servername` says which name you want. One server can have many names, each with its own certificate.
+- `-servername` says which name you want. One server can have many names, each with its own certificate. The `openssl` of macOS does not send the name without this option.
 - `</dev/null` gives it an empty input, so it ends directly and does not wait for you.
 - `2>/dev/null` throws the messages away.
 - `x509 -noout -enddate` reads the certificate and prints only its end date.
@@ -212,7 +212,7 @@ What happens to a request when its copy stops? We stopped copy 1 in the middle o
 
 | Request | Result | Why |
 |---|---|---|
-| No request was open | 200 from copy 2, in 4 milliseconds | No connection to copy 1, so nginx took copy 2 |
+| No request was open | 200 from copy 2, in 5 to 19 milliseconds | No connection to copy 1, so nginx took copy 2 |
 | `GET` in the middle | 200 from copy 2, after 6 seconds | nginx sent the request again |
 | `POST` in the middle | 502, after 1 second | nginx did not send it again |
 
@@ -260,7 +260,7 @@ T0 = step("Make the server of City Power, with its fault", 6,
     "`curl: (60) SSL certificate problem: certificate has expired`, with some lines of help under it. The new file is there, and the customer still gets the old one.",
     "docker compose run --rm web ./certs.sh old\ndocker compose up -d\ndocker compose exec web ./certs.sh new\ncurl -K laptop.curl -I https://pay.citypower.example")
 T1 = step("Read a request on its way", 5,
-    ["Run the first line of the box, and wait for `port 20112 is open`. Then run the second line. curl sends a request with HTTP, and `-m 2` stops it after 2 seconds.",
+    ["Run the first line of the box, and wait for `port 20112 is open`. Then run the second line. The sign `&` lets the script run in the background. curl sends a request with HTTP, and `-m 2` stops it after 2 seconds.",
      "Read the line that begins with `b'`. This is all that the script got.",
      "Run the last two commands in the same way. This request uses HTTPS.",
      "Look for the words `bill` and `pay.citypower.example` in the second output."],
@@ -388,7 +388,7 @@ L = {
     "drill": {
         "title": "Ask the door from memory", "minutes": 4,
         "prompt": "Close this page. Write the command that prints the end date of the certificate at `pay.citypower.example`, port 443. Then write the command that lets nginx read its files again. Compare with the answer.",
-        "answer": {"lang": "bash", "src": "openssl s_client -connect pay.citypower.example:443 \\\n    </dev/null 2>/dev/null | openssl x509 -noout -enddate\nnginx -t && nginx -s reload"}},
+        "answer": {"lang": "bash", "src": "openssl s_client -connect pay.citypower.example:443 \\\n    -servername pay.citypower.example </dev/null 2>/dev/null \\\n    | openssl x509 -noout -enddate\nnginx -t && nginx -s reload"}},
     "recap": ["A red page can come from the date, the name or the signature, and curl says which one it is.",
               "TLS encrypts the messages, and the certificate proves the name of the server.",
               "The door and the file can have different dates, so a check from outside asks the door.",
@@ -422,7 +422,7 @@ L = {
         {"term": "Load balancer", "plain": "A server that shares the requests between copies of an app."}],
     "commands": [
         {"cmd": "curl -I https://pay.citypower.example", "what": "Show only the status and the headers of the answer."},
-        {"cmd": "openssl s_client -connect HOST:443 </dev/null | openssl x509 -noout -enddate", "what": "Print the end date of the certificate that a server shows."},
+        {"cmd": "openssl s_client -connect HOST:443 -servername HOST </dev/null | openssl x509 -noout -enddate", "what": "Print the end date of the certificate that a server shows."},
         {"cmd": "openssl x509 -in certs/pay.crt -noout -enddate", "what": "Print the end date of a certificate file."},
         {"cmd": "nginx -t", "what": "Test the settings, the certificate and the key. Nothing changes."},
         {"cmd": "nginx -s reload", "what": "Read the settings and the certificates again. Open requests end normally."},

@@ -38,6 +38,6 @@
   sc.play('fr', { y: 0 }, [[5, '@never', { y: -79 }, 480], [7, '@certificate', { y: 0 }, 420, -420]]); sc.play('ck', { o: 0 }, [[6, '@good', { o: 1 }, 260], [7, '@certificate', { o: 0 }, 160]]);
   sc.play('cc', { y: 60, o: 0 }, [[7, '@identity', { y: 0, o: 1 }, 460, -300]]); sc.play('tk', { s: .4, o: 0 }, [[7, '@server', { s: 1, o: 1 }, 260]]);
   S[1] = function () {
-    return { bare: 1, go: sc.all(8), s: t.light() + sc.html + t.name(84, 86, ['HTTPS'], ['A certificate is the identity', 'card of your server'], { on: 7, wait: '@certificate+800' }, '@identity+500', 104) + t.promise(92, 400, [['Read a certificate', '@read'], ['Renew it', '@renew'], ['One server, two copies', '@put']], 8) };
+    return { bare: 1, go: sc.all(8), s: t.light() + sc.html.split('>9:41<').join('>7:45<') + t.name(84, 86, ['HTTPS'], ['A certificate is the identity', 'card of your server'], { on: 7, wait: '@certificate+800' }, '@identity+500', 104) + t.promise(92, 400, [['Read a certificate', '@read'], ['Renew it', '@renew'], ['One server, two copies', '@put']], 8) };
   };
 })();

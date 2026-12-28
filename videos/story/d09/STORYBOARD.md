@@ -49,7 +49,7 @@
 | 23 | Dos and don’ts |  | 35 s |
 | 24 | Monday again, and your turn |  | 39 s |
 
-Total: about 14:03.
+Total: about 14:04.
 
 ### 1. The push that took two days
 
@@ -92,7 +92,7 @@ Total: about 14:03.
 
 **Picture:** The same kitchen. The plan on the wall has the boat trip (Friday). At “hurry” the left person hangs the own copy over the plan, and the boat trip is covered: red mark on Friday. At “not destroyed” the view goes to the right home: the copy with the boat trip lies on the table, green. At “talk” the two people speak at the wall. At “Git” the wall is a file with the two lines beside each other. At “person” Tom stands in front of it.
 
-1. Now one of them is in a hurry, and hangs a copy over the plan on the wall.
+1. What if one of them is in a hurry, and only hangs a copy over the plan on the wall?
 2. Nobody read the plan under it, so the boat trip is not on the wall any more.
 3. This is a push with force.
 4. But the boat trip is not destroyed. It is still on the copy in the other home.
@@ -299,7 +299,7 @@ Total: about 14:03.
 
 1. You work alone, on one computer? Then one branch and the normal push are enough.
 2. With two people or more, give each piece of work a branch of its own, for a short time.
-3. Is your branch behind? A merge is always safe, because it changes no old commit.
+3. Is your branch behind? A merge is the safe way, because it changes no old commit.
 4. A rebase is good for commits that only you use.
 5. But when other people build on your commits, do not rebase them.
 6. And a mistake on the shared branch needs no force. The command git revert makes a new commit.
@@ -312,7 +312,7 @@ Total: about 14:03.
 2. Fetch and read before you push, because then you know what is new.
 3. Run the tests after each merge, because Git compares text and not sense.
 4. Protect the shared branch at GitHub, because then it refuses a push with force.
-5. Do not answer a refused push with force, because the branch has a commit that you do not have.
+5. Do not answer a refused push with force, because the branch can have commits that you did not see.
 6. Do not rebase a shared branch, because all others still have the old commits.
 7. Do not use force with no lease, because it asks no question.
 
