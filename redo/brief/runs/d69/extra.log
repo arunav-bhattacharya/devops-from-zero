@@ -1,0 +1,103 @@
+## the first 20 seconds
+$ head -n 24 alarms.csv > early.csv
+$ tail -n 1 early.csv
+01:40:17,web-20 does not answer
+$ python3 group.py early.csv --by time,place
+  24  web-17 does not answer
+1 group
+## until the alarm of the box
+$ head -n 187 alarms.csv > early.csv
+$ python3 group.py early.csv --by time,place,words
+ 170  network box rack-7 does not answer
+  13  page check: /login does not answer
+   3  mail-1: certificate is too old
+   1  payment check: bank does not answer
+4 groups
+## other pauses
+gap 5: 29 groups hidden: 0, split: 151, right: 149  | ten: 9 groups hidden: 0, split: 6, right: 4 
+gap 10: 20 groups hidden: 0, split: 25, right: 275  | ten: 8 groups hidden: 1, split: 5, right: 4 
+gap 20: 6 groups hidden: 0, split: 22, right: 278  | ten: 5 groups hidden: 3, split: 5, right: 2 
+gap 40: 6 groups hidden: 0, split: 22, right: 278  | ten: 2 groups hidden: 3, split: 2, right: 5 
+gap 60: 5 groups hidden: 0, split: 21, right: 279  | ten: 1 group hidden: 3, split: 0, right: 7 
+gap 120: 5 groups hidden: 0, split: 21, right: 279  | ten: 1 group hidden: 3, split: 0, right: 7 
+## other limits
+like 0.3: 3 groups hidden: 1, split: 1, right: 298 
+like 0.4: 3 groups hidden: 1, split: 1, right: 298 
+like 0.5: 4 groups hidden: 1, split: 21, right: 278 
+like 0.6: 5 groups hidden: 0, split: 21, right: 279 
+like 0.7: 5 groups hidden: 0, split: 21, right: 279 
+like 0.8: 24 groups hidden: 0, split: 21, right: 279 
+## an old list: mail-1 to mail-3 stood in rack-7 last year
+$ sed -E 's/^(mail-[123]),rack-2/\1,rack-7/' places.csv > old-places.csv
+$ python3 group.py --by time,place,words --places old-places.csv
+ 275  network box rack-7 does not answer
+  20  page check: /login does not answer
+   3  mail-4: certificate is too old
+   1  payment check: bank does not answer
+   1  too few orders in the last minute
+5 groups
+hidden: 3, split: 21, right: 276
+## words with no place
+$ python3 group.py --by time,words
+ 136  web-17 does not answer
+ 123  web-29: disk report is missing
+  20  page check: /login does not answer
+   6  mail-1: certificate is too old
+   4  web-26: log report is missing
+   3  web-16: clock report is missing
+ ...  and 5 more groups
+11 groups
+hidden: 0, split: 157, right: 143
+$ python3 group.py night2.csv --by time,words
+  67  app-4: cannot find the name stock
+  16  app-11: cannot find the name prices
+   6  web-10: cannot find the name orders
+   4  app-12: cannot find the name bank
+   1  dns-1 does not answer
+   1  app-9: disk has read errors
+ ...  and 1 more groups
+7 groups
+hidden: 0, split: 28, right: 68
+## a second list: who needs whom
+$ cut -d, -f1 places.csv | sed 's/$/,dns-1/' > needs.csv
+$ head -n 3 needs.csv
+dns-1,dns-1
+db-1,dns-1
+db-2,dns-1
+$ python3 group.py night2.csv --by time,place --places needs.csv
+  96  dns-1 does not answer
+1 group
+hidden: 2, split: 0, right: 94
+$ python3 group.py --by time,place,words --places needs.csv
+ 277  web-17 does not answer
+  20  page check: /login does not answer
+   1  payment check: bank does not answer
+   1  network box rack-7 does not answer
+   1  too few orders in the last minute
+5 groups
+hidden: 6, split: 22, right: 272
+## alarms for each rack
+$ tr -d : < night2.csv | cut -d' ' -f1 | cut -d, -f2 | sort -u | wc -l
+      32
+## the longest pause between two alarms
+ten 40 seconds
+alarms 5 seconds
+night2 13 seconds
+## alarms of one minute
+$ cut -c1-5 alarms.csv | sort | uniq -c
+  80 01:40
+  73 01:41
+  63 01:42
+  84 01:43
+## causes
+ten
+   1 bank
+   7 box
+   2 certificate
+alarms
+   1 bank
+ 293 box
+   6 certificate
+night2
+   2 broken disk
+  94 name server

@@ -1,0 +1,13 @@
+# The rule of the place, and one rule that mutes. For Alertmanager.
+route:
+  receiver: phone
+  group_by: [rack]               # the same rack: one message
+  group_wait: 30s                # wait for more alarms, then send
+
+inhibit_rules:
+  - source_matchers: [alertname="NetworkBoxDown"]
+    target_matchers: [alertname!="NetworkBoxDown"]
+    equal: [rack]                # mute only alarms of the same rack
+
+receivers:
+  - name: phone                  # it sends nothing: this is a test

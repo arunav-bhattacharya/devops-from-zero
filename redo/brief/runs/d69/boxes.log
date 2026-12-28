@@ -1,0 +1,225 @@
+
+## box 1: Look at the storm
+$ wc -l alarms.csv
+     300 alarms.csv
+$ head -n 20 alarms.csv
+01:40:02,web-17 does not answer
+01:40:03,web-31 does not answer
+01:40:05,web-21 does not answer
+01:40:05,web-14 does not answer
+01:40:06,web-13 does not answer
+01:40:06,web-33 does not answer
+01:40:07,web-23 does not answer
+01:40:07,web-25 does not answer
+01:40:08,web-12 does not answer
+01:40:09,web-11 does not answer
+01:40:09,web-18 does not answer
+01:40:09,web-26 does not answer
+01:40:11,web-24 does not answer
+01:40:12,web-19 does not answer
+01:40:12,web-30 does not answer
+01:40:13,web-34 does not answer
+01:40:14,web-22 does not answer
+01:40:14,web-28 does not answer
+01:40:15,web-29 does not answer
+01:40:15,web-32 does not answer
+$ cut -c1-5 alarms.csv | sort | uniq -c
+  80 01:40
+  73 01:41
+  63 01:42
+  84 01:43
+$ grep -n "network box" alarms.csv
+187:01:42:32,network box rack-7 does not answer
+
+## box 2: Find the seven others
+$ sort alarms-causes.csv | uniq -c
+   1 bank
+ 293 box
+   6 certificate
+$ paste -d ' ' alarms-causes.csv alarms.csv | grep -v '^box '
+certificate 01:41:20,mail-1: certificate is too old
+bank 01:42:05,payment check: bank does not answer
+certificate 01:42:10,mail-2: certificate is too old
+certificate 01:42:26,mail-3: certificate is too old
+certificate 01:42:35,mail-4: certificate is too old
+certificate 01:42:51,mail-5: certificate is too old
+certificate 01:43:06,mail-6: certificate is too old
+
+## box 3: Ten alarms by hand
+$ cat ten.csv
+01:40:02,web-17 does not answer
+01:40:05,web-21 does not answer
+01:40:45,page check: /cart does not answer
+01:40:55,web-17: disk report is missing
+01:41:20,mail-1: certificate is too old
+01:41:30,page check: /search does not answer
+01:41:50,web-30: shop program does not answer
+01:42:05,payment check: bank does not answer
+01:42:10,mail-2: certificate is too old
+01:42:32,network box rack-7 does not answer
+$ paste -d ' ' ten-causes.csv ten.csv
+box 01:40:02,web-17 does not answer
+box 01:40:05,web-21 does not answer
+box 01:40:45,page check: /cart does not answer
+box 01:40:55,web-17: disk report is missing
+certificate 01:41:20,mail-1: certificate is too old
+box 01:41:30,page check: /search does not answer
+box 01:41:50,web-30: shop program does not answer
+bank 01:42:05,payment check: bank does not answer
+certificate 01:42:10,mail-2: certificate is too old
+box 01:42:32,network box rack-7 does not answer
+
+## box 4: One rule, three limits
+$ python3 group.py ten.csv --by time
+  10  web-17 does not answer
+1 group
+hidden: 3, split: 0, right: 7
+$ python3 group.py ten.csv --by time --gap 20
+   3  web-30: shop program does not answer
+   2  web-17 does not answer
+   2  page check: /cart does not answer
+   2  mail-1: certificate is too old
+   1  network box rack-7 does not answer
+5 groups
+hidden: 3, split: 5, right: 2
+$ python3 group.py ten.csv --by time --gap 10
+   2  web-17 does not answer
+   2  payment check: bank does not answer
+   1  page check: /cart does not answer
+   1  web-17: disk report is missing
+   1  mail-1: certificate is too old
+   1  page check: /search does not answer
+ ...  and 2 more groups
+8 groups
+hidden: 1, split: 5, right: 4
+$ python3 group.py --by time
+ 300  web-17 does not answer
+1 group
+hidden: 7, split: 0, right: 293
+
+## box 5: A good list and an old list
+$ python3 group.py ten.csv --by time,place
+   5  network box rack-7 does not answer
+   2  mail-1: certificate is too old
+   1  page check: /cart does not answer
+   1  page check: /search does not answer
+   1  payment check: bank does not answer
+5 groups
+hidden: 0, split: 2, right: 8
+$ python3 group.py --by time,place
+ 272  network box rack-7 does not answer
+   6  mail-1: certificate is too old
+   1  page check: /login does not answer
+   1  page check: /order does not answer
+   1  page check: /cart does not answer
+   1  page check: /home does not answer
+ ...  and 18 more groups
+24 groups
+hidden: 0, split: 21, right: 279
+$ sed -E 's/^(mail-[123]),rack-2/\1,rack-7/' places.csv > old-places.csv
+
+$ python3 group.py --by time,place --places old-places.csv
+ 275  network box rack-7 does not answer
+   3  mail-4: certificate is too old
+   1  page check: /login does not answer
+   1  page check: /order does not answer
+   1  page check: /cart does not answer
+   1  page check: /home does not answer
+ ...  and 18 more groups
+24 groups
+hidden: 3, split: 21, right: 276
+
+## box 6: Find the limit
+$ python3 group.py --by time,place,words --like 0.5
+ 272  network box rack-7 does not answer
+  21  page check: /login does not answer
+   6  mail-1: certificate is too old
+   1  too few orders in the last minute
+4 groups
+hidden: 1, split: 21, right: 278
+$ python3 group.py --by time,place,words --like 0.6
+ 272  network box rack-7 does not answer
+  20  page check: /login does not answer
+   6  mail-1: certificate is too old
+   1  payment check: bank does not answer
+   1  too few orders in the last minute
+5 groups
+hidden: 0, split: 21, right: 279
+$ python3 group.py --by time,place,words --like 0.4
+ 293  network box rack-7 does not answer
+   6  mail-1: certificate is too old
+   1  too few orders in the last minute
+3 groups
+hidden: 1, split: 1, right: 298
+$ python3 group.py --by time,place,words --like 0.8
+ 272  network box rack-7 does not answer
+   6  mail-1: certificate is too old
+   1  page check: /login does not answer
+   1  page check: /order does not answer
+   1  page check: /cart does not answer
+   1  page check: /home does not answer
+ ...  and 18 more groups
+24 groups
+hidden: 0, split: 21, right: 279
+
+## box 7: The night that the rules do not know
+$ python3 group.py night2.csv --by time,place,words
+  20  app-12: cannot find the name bank
+  18  app-2: cannot find the name bank
+  18  mail-1: cannot find the name orders
+  15  web-10: cannot find the name orders
+  15  web-4: cannot find the name orders
+  10  db-2: cannot find the name bank
+6 groups
+hidden: 2, split: 76, right: 18
+$ sort night2-causes.csv | uniq -c
+   2 broken disk
+  94 name server
+$ python3 group.py night2.csv --by time,words
+  67  app-4: cannot find the name stock
+  16  app-11: cannot find the name prices
+   6  web-10: cannot find the name orders
+   4  app-12: cannot find the name bank
+   1  dns-1 does not answer
+   1  app-9: disk has read errors
+ ...  and 1 more groups
+7 groups
+hidden: 0, split: 28, right: 68
+$ python3 group.py --by time,words
+ 136  web-17 does not answer
+ 123  web-29: disk report is missing
+  20  page check: /login does not answer
+   6  mail-1: certificate is too old
+   4  web-26: log report is missing
+   3  web-16: clock report is missing
+ ...  and 5 more groups
+11 groups
+hidden: 0, split: 157, right: 143
+
+## box 8: The storm while it comes
+$ head -n 24 alarms.csv > early.csv
+
+$ python3 group.py early.csv --by time,place
+  24  web-17 does not answer
+1 group
+$ head -n 187 alarms.csv > early.csv
+
+$ python3 group.py early.csv --by time,place,words
+ 170  network box rack-7 does not answer
+  13  page check: /login does not answer
+   3  mail-1: certificate is too old
+   1  payment check: bank does not answer
+4 groups
+$ rm -f early.csv old-places.csv
+
+
+## the lab
+$ python3 group.py night2.csv --by time,place,words
+  20  app-12: cannot find the name bank
+  18  app-2: cannot find the name bank
+  18  mail-1: cannot find the name orders
+  15  web-10: cannot find the name orders
+  15  web-4: cannot find the name orders
+  10  db-2: cannot find the name bank
+6 groups
+hidden: 2, split: 76, right: 18

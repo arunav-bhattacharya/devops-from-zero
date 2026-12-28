@@ -44,6 +44,8 @@ The owner, 28 December 2026: "Think from a first principles standpoint and don't
 
 **Proof.** The notes have a part `## Concepts` with one table: concept | known from (lesson) or new | step where it is built up or reminded | part of the page. `ready.py` asks for it, and the fresh checker reads the script with only this knowledge.
 
+**The model for this rule is d69** (`videos/story/d69/STORYBOARD.md` and the table in its notes). Read it before you write: ten alarms that fit on one screen, grouped by hand first; each rule from a question that the viewer asks too; each mistake gets its name after the viewer saw it; a likeness of two texts that one calculates in the head (five of seven words); and a second night in which the rules fail.
+
 **Room for it.** Up to 32 steps and about 3,400 words are fine when the concepts need them. The owner: "Its ok if the size of the video grows." No step repeats another one, and the story goes on: a concept comes when the person of the story needs it.
 
 ## Words: the writer

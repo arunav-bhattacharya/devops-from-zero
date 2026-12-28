@@ -1,0 +1,72 @@
+
+## the commands of the film, in its order
+$ cat ten.csv
+01:40:02,web-17 does not answer
+01:40:05,web-21 does not answer
+01:40:45,page check: /cart does not answer
+01:40:55,web-17: disk report is missing
+01:41:20,mail-1: certificate is too old
+01:41:30,page check: /search does not answer
+01:41:50,web-30: shop program does not answer
+01:42:05,payment check: bank does not answer
+01:42:10,mail-2: certificate is too old
+01:42:32,network box rack-7 does not answer
+$ python3 group.py ten.csv --by time
+  10  web-17 does not answer
+1 group
+hidden: 3, split: 0, right: 7
+$ wc -l alarms.csv
+     300 alarms.csv
+$ python3 group.py --by time
+ 300  web-17 does not answer
+1 group
+hidden: 7, split: 0, right: 293
+$ python3 group.py ten.csv --by time,place
+   5  network box rack-7 does not answer
+   2  mail-1: certificate is too old
+   1  page check: /cart does not answer
+   1  page check: /search does not answer
+   1  payment check: bank does not answer
+5 groups
+hidden: 0, split: 2, right: 8
+$ python3 group.py --by time,place
+ 272  network box rack-7 does not answer
+   6  mail-1: certificate is too old
+   1  page check: /login does not answer
+   1  page check: /order does not answer
+   1  page check: /cart does not answer
+   1  page check: /home does not answer
+ ...  and 18 more groups
+24 groups
+hidden: 0, split: 21, right: 279
+$ python3 group.py --by time,place,words --like 0.5
+ 272  network box rack-7 does not answer
+  21  page check: /login does not answer
+   6  mail-1: certificate is too old
+   1  too few orders in the last minute
+4 groups
+hidden: 1, split: 21, right: 278
+$ python3 group.py --by time,place,words --like 0.6
+ 272  network box rack-7 does not answer
+  20  page check: /login does not answer
+   6  mail-1: certificate is too old
+   1  payment check: bank does not answer
+   1  too few orders in the last minute
+5 groups
+hidden: 0, split: 21, right: 279
+$ python3 group.py night2.csv --by time,place,words
+  20  app-12: cannot find the name bank
+  18  app-2: cannot find the name bank
+  18  mail-1: cannot find the name orders
+  15  web-10: cannot find the name orders
+  15  web-4: cannot find the name orders
+  10  db-2: cannot find the name bank
+6 groups
+hidden: 2, split: 76, right: 18
+
+## lines of places.csv
+$ grep -E 'web-(17|21|30)|mail-1' places.csv
+mail-1,rack-2
+web-17,rack-7
+web-21,rack-7
+web-30,rack-7
