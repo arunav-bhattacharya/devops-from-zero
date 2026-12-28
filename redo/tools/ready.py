@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""ready.py LESSON [words|scenes|all]: the gate of a lesson before its voice and its film are made. It runs each check that a program can do and prints one line for each fault. The last line is "READY words", "READY scenes" or "NOT READY".
+words    the script of the film, the page, its figures, the lesson diagram, the notes
+scenes   the pictures of the film: every step, overlaps, late things, empty cards, signs, tilted things
+A program does not see a false story or a wrong picture: docs/stories/MAKE.md says who looks at it."""
+import json, os, pathlib, re, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
+R = pathlib.Path(__file__).resolve().parent.parent; TOP = R.parent
+CV = pathlib.Path.home() / "workspace/claude-code/ai-engineer-from-zero/plugins/concept-video/skills/concept-video/engine/cv.py"
+ID, WHAT = sys.argv[1], (sys.argv[2:] or ["all"])[0]; F = TOP / "videos/story" / ID; LP = R / "content/lessons" / f"{ID}.json"; NOTES = TOP / "docs/stories/notes" / f"{ID}.md"
+ENV = {**os.environ, "NODE_PATH": os.path.expanduser("~/.cache/explainer-video/node_modules")}; bad = []
+def run(*a, t=170):
+    try: p = subprocess.run([str(x) for x in a], capture_output=True, text=True, env=ENV, cwd=TOP, timeout=t); return p.returncode, (p.stdout + p.stderr).strip()
+    except subprocess.TimeoutExpired: return 99, f"no answer after {t} s"
+def say(w, x): bad.append(f"{w}: {x}")
+def tail(o, n=6): return " | ".join(o.split("\n")[-n:])[:900]
+
+
+def words():
+    if not (F / "story.json").exists(): return say("story", "videos/story/%s/story.json is not there" % ID)
+    S = json.loads((F / "story.json").read_text()); N = len(S["steps"]); T = {l["id"]: l["title"] for t in json.loads((R / "content/course.json").read_text())["tracks"] for l in t["lessons"]}
+    for k, v in (("slug", f"{ID}-concept"), ("lesson", ID), ("title", T[ID])):
+        if S.get(k) != v: say("story", f"{k} must be {v!r}, it is {S.get(k)!r}")
+    if not 12 <= N <= 26: say("story", f"{N} steps (12 to 26)")
+    if set(S["steps"][0].get("open") or {}) < {"problem", "topic", "promise"}: say("story", "step 1 needs open: problem, topic, promise")
+    for k in ("claim", "idea", "map", "limits", "view"):
+        if k not in S: say("story", f"no key {k}")
+    for i, s in enumerate(S["steps"], 1):
+        if not s.get("picture"): say("story", f"step {i} has no picture")
+        for l in s["lines"]:
+            if re.search(r"\b(week|lesson) \w+\b.*\b(one|two|\d)\b|\bd\d\d\b", l, re.I): say("story", f"step {i}: a course number? {l}")
+    c, o = run(sys.executable, CV, F, "text"); m = re.search(r"(\d+) to check", o)
+    if c or not m or m[1] != "0": say("text", tail(o, 12))
+    if (F / "commands.txt").exists():
+        c, o = run(sys.executable, R / "tools/zshlines.py", F)
+        if c: say("commands", tail(o))
+    if not LP.exists(): return say("page", f"content/lessons/{ID}.json is not there")
+    L = json.loads(LP.read_text()); at = 0
+    if L.get("film") != S["slug"]: say("page", f"film must be {S['slug']!r}")
+    if len(L.get("lead", "").split()) > 40 or not L.get("lead"): say("page", "lead: 1 to 40 words")
+    for i, s in enumerate(L["sections"], 1):
+        a, b = s.get("steps") or [0, 0]
+        if a != at + 1 or b < a: say("page", f"part {i}: steps {a} to {b}, it must begin with {at + 1}")
+        at = b; k = int(str(s.get("still") or "0").split(".")[0])
+        if not a <= k <= b: say("page", f"part {i}: still {s.get('still')} is not in its steps")
+        for q in ("q", "next"):
+            if not s.get(q): say("page", f"part {i} has no {q}")
+    if at != N: say("page", f"the parts use {at} steps, the film has {N}")
+    st = L.get("stage")
+    if not st: say("diagram", "no stage")
+    elif len(st["steps"]) != len(L["sections"]): say("diagram", f"{len(st['steps'])} steps for {len(L['sections'])} parts")
+    tmp = pathlib.Path(tempfile.mkdtemp(prefix=f"dfz-{ID}-")); J = [("validate", [sys.executable, R / "site/validate.py", LP]), ("onepage", ["node", R / "tools/onepage.cjs", ID, tmp])]
+    if st: J.append(("diagram", ["node", R / "site/stageshot.cjs", ID, tmp]))
+    if any(s.get("figure") for s in L["sections"]): J.append(("figures", ["node", R / "site/figshot.cjs", ID, tmp]))
+    with ThreadPoolExecutor(4) as ex:
+        for (n, _), (c, o) in zip(J, ex.map(lambda j: run(*j[1]), J)):
+            if n == "diagram" and (q := [l for l in o.split("\n") if "wide SMALL" in l]): print(f"LOOK diagram: {len(q)} small words on objects, for example {q[0]}")
+            if n == "diagram": o = "\n".join(l for l in o.split("\n") if re.search(r"\b(CUT|OVERLAP|ONLINK|OFFCENTRE)\b|rror", l)); ok = not o      # small words on a phone: the approved diagram of d38 has them too
+            elif n == "figures": ok = o.split("\n")[-1].strip().startswith("0 problems")
+            else: ok = c == 0
+            if not ok: say(n, tail("\n".join(l for l in o.split("\n") if "warn:" not in l), 14))
+    print("pictures of the page, the figures and the diagram:", tmp)
+    if not NOTES.exists(): say("notes", f"docs/stories/notes/{ID}.md is not there")
+    else:
+        for h in ("## Measured", "## To run", "## For the drawer"):
+            if h not in NOTES.read_text(): say("notes", f"no part {h}")
+
+
+def scenes():
+    if not (F / "story.json").exists(): return say("scenes", "no story.json")
+    N = len(json.loads((F / "story.json").read_text())["steps"]); js = "".join(p.read_text() for p in F.glob("*.js"))
+    for n in range(1, N + 1):
+        if not re.search(rf"\bS\[{n}\]", js): say("scenes", f"no drawing for step {n}")
+    if any(b.startswith("scenes") for b in bad): return
+    if not (F / "signs.txt").exists(): say("signs", "signs.txt is not there")
+    for st in ("signs", "check", "empty", "scan", "people"):
+        c, o = run(sys.executable, CV, F, st)
+        if st in ("check", "scan"):      # hints: the approved film has some too. Look at each one and say in the notes why it can stay
+            print(f"LOOK {st}: {tail(o, 18)}\n")
+            if st == "check" and ("[err] no error" not in o or not re.search(r", 0 too late", o)): say(st, tail(o, 18))
+        elif c: say(st, tail(o, 16))
+    c, o = run(sys.executable, CV, F, "read", "open"); print("[read open]", tail(o, 12))
+
+
+def private():
+    P = [F, LP, NOTES, R / "brief/runs" / ID, *(R / "brief/gen").glob(f"{ID}*.py"), R / "content/stage" / f"{ID}.stage.json"]
+    for p in P:
+        for f in ([p] if p.is_file() else p.rglob("*") if p.is_dir() else []):
+            if f.is_file() and f.suffix not in (".png", ".jpg", ".pyc", ".wav"):
+                m = re.search(r"/Users/\w+|arunav(?!-bhattacharya)|[\w.]+@gmail\.com", f.read_text(errors="ignore"), re.I)
+                if m: say("private", f"{f.relative_to(TOP)}: {m[0]}")
+
+
+if WHAT in ("words", "all"): words()
+if WHAT in ("scenes", "all"): scenes()
+private(); print("\n".join(bad)); print(f"NOT READY: {len(bad)}" if bad else f"READY {WHAT}"); sys.exit(bool(bad))
