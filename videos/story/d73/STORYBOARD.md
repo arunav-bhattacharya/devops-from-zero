@@ -29,7 +29,7 @@
 | 1 | A repair undoes a repair |  | 44 s |
 | 2 | The shop on that Monday evening |  | 39 s |
 | 3 | Twelve people in one call |  | 34 s |
-| 4 | A page with holes |  | 38 s |
+| 4 | A page with holes |  | 37 s |
 | 5 | What does an average hide? |  | 38 s |
 | 6 | Zoe counts each minute alone |  | 34 s |
 | 7 | Two switches, one lamp |  | 42 s |
@@ -57,9 +57,9 @@
 | 29 | Did somebody do it? |  | 42 s |
 | 30 | When is less enough? |  | 33 s |
 | 31 | Dos and don’ts |  | 35 s |
-| 32 | One hand on the wheel, and your turn |  | 37 s |
+| 32 | One hand on the wheel, and your turn |  | 36 s |
 
-Total: about 19:33.
+Total: about 19:31.
 
 ### 1. A repair undoes a repair
 
@@ -102,7 +102,7 @@ Total: about 19:33.
 
 **Picture:** The editor with an empty file incident.md. The title comes: “# Incident: nobody can pay”, then “## Times”. The lines come one after the other, each at its word: “18:02 version 2.4 goes live”, “18:05 the alarm comes”, “18:08 twelve people in one call”, “18:23 Nina: the old version did not help”, “20:04 Nina: the old version works”. Between 18:08 and 18:23 stands a yellow hole with a question mark, and between 18:23 and 20:04 a larger one. At “the same command” the last two lines light up, joined by a line with “the same command”; the first one has a red cross, the second one a green tick. At the last sentence a question mark over both.
 
-1. Zoe opens an empty page with the name incident dot M D. M D is a simple text file.
+1. Zoe opens an empty page with the name incident.md. The ending md means: a simple text file.
 2. She writes one line for each fact: first the time, then what happened.
 3. Two minutes past six: the new version goes live. Five past six: the alarm.
 4. Twenty-three past six: Nina writes that the old version did not help.
@@ -127,7 +127,7 @@ Total: about 19:33.
 **Picture:** The terminal, folder first-thirty, no branch. typed: python3 minutes.py payments-1.csv 18:15 18:21. Before it, at “one line”, three lines of the file payments-1.csv beside the terminal (notes). Then the output, eight lines (notes), one after the other. At “eighteen past six” the line 18:18 gets a green mark. At “the last column” the last column gets a frame; its numbers never fall below 82 percent, with a small red mark on them.
 
 1. The shop also saves one line for each payment: the time, the version, and paid or failed.
-2. A small script, minutes dot pie, counts these lines for each minute alone.
+2. A small script, minutes.py, counts these lines for each minute alone.
 3. At fifteen, sixteen and seventeen minutes past six, all ten payments fail.
 4. At eighteen minutes past six, nine of ten payments are good.
 5. One minute later, all ten fail again.
@@ -432,6 +432,6 @@ Total: about 19:33.
 2. This time, one person leads, and one hand changes the system. Customers hear the truth.
 3. First the damage stops. The cause comes the next day, and it is not a person.
 4. Three words stay: lead, stop, learn.
-5. Now it is your turn. Put an empty page incident dot M D into your repository.
+5. Now it is your turn. Put an empty page incident.md into your repository.
 6. It has a line for the level, four lines for the roles, and a place for the times.
 7. Then tell your team where it is, before the next evening like this one.
