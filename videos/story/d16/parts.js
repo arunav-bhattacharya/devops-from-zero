@@ -6,7 +6,7 @@
    AP.paint(id, pick, colour, o) squares in another colour, for AP.row. They move with their group
    AP.sheet(x, y, w, h, title, o, f)     a white sheet with a head line
    AP.zoom(x, y, z, s)           a drawing z times as large, its corner at x, y
-   AP.binder(d, x, y, what)      the ring binder of the opening: 'board' | 'first' | 'stuck' | 'open'
+   AP.binder(d, x, y, what)      the ring binder of the opening: 'board' | 'first' | 'stuck' | 'open' (four pages) | 'two' (the two pages of 100 and 12)
    AP.door(x, y, w, h, name, sub, o, open)     a door, for people or for programs */
 (function () {
   var k = KIT, P = PRO, K = P.K, Q = P.Q, t = k.work, part = k.part, draw = k.draw, text = k.text, KP = t.KP, B = t.B, E = 'cubic-bezier(.45,0,.2,1)', GOOD = '#3F8F5F', BAD = '#B4553F', T20 = 'font-size:20px;font-weight:600';
@@ -67,6 +67,7 @@
     if (what === 'board') return d.box(x, y, 345, 312, 12, c.deep) + d.box(x + 9, y + 9, 146, 294, 6, c.pale, 1) + d.box(x + 190, y + 9, 146, 294, 6, c.pale, 1) + d.box(x + 159, y + 1, 27, 310, 0, c.mid, 1.2);
     if (what === 'first') return d.box(x + 184, y + 16, 146, 180, 4, '#fff', 1.6) + d.many(4, function (q) { return d.box(x + 204, y + 128 + q * 15, [104, 86, 98, 60][q], 5, 2.5, '#BFD0EE', 0); }) + ring(y + 50) + ring(y + 152);
     if (what === 'stuck') { for (i = 2; i >= 0; i--) s += d.box(x + 184, y + 160 + i * 33, 146, 67, 4, c.clay, 1.6, c.red); return s; }
+    if (what === 'two') return d.box(x + 17, y + 16, 146, 276, 4, '#fff', 1.6) + d.box(x + 184, y + 16, 146, 276, 4, '#fff', 1.6) + ring(y + 50) + ring(y + 262);
     [[17, 16], [184, 16], [17, 160], [184, 160]].forEach(function (q) { s += d.box(x + q[0], y + q[1], 146, 132, 4, '#fff', 1.6); }); return s + ring(y + 50) + ring(y + 262);
   };
 

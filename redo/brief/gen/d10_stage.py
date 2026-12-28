@@ -114,14 +114,14 @@ STEPS = [
         beat("The phone of Laura still has the old address, but a new order arrives.", None, ["new"], [("old", "msg"), ("on", "msg", 1300)], [("new", "the order is here", "mint")]),
         beat("Sam writes the order of Laura into the new list by hand.", None, ["sam"], [("sam", "msg")], [("sam", "no second payment", "mint")]),
         beat("Before the next move, he makes the time to live short: 60 seconds.", "Before the next move, he makes the time to live short: sixty seconds.", ["names"], [], [("names", "60 seconds", "mint")], names=SHORT),
-    ], ("tip", "Do this", "Set the short time one old time to live before the move."), names=NEWREC, res=STALE("27000")),
+    ], ("tip", "Do this", "Set the short time, then wait the old time. Move only after that."), names=NEWREC, res=STALE("27000")),
 
     step("When, dos and don’ts", [
         beat("With the short time, the cache of the resolver is never old for long.", None, ["res"], [("up", "req"), ("up", "mine", 1300, "back")], [("res", "60 seconds at most", "mint")]),
         beat("So the phone of Laura gets the new address, with no old answer between.", None, ["laura"], [("ask", "req"), ("ask", "mine", 1300, "back")], [("laura", "the new address", "mint")]),
         beat("When no request comes to the old server any more, Sam stops it.", None, ["old"], [], [("old", "no request: stop", "sand")], ["old"]),
         beat("If only the program changes, the address stays, and DNS stays too.", "If only the program changes, the address stays, and D N S stays too.", ["new"], [], [("new", "same address", "mint")], ["old"]),
-    ], ("tip", "Do this", "Ask for the time to live of your own app today."), off=["on", "sam"], names=SHORT, res=SHORT),
+    ], ("tip", "Do this", "Ask for the time to live of your own app today."), off=["on", "sam", "old"], names=SHORT, res=SHORT),
 ]
 for i, s in enumerate(STEPS):
     s["part"] = i

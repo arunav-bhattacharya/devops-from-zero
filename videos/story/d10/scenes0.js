@@ -26,7 +26,7 @@
       + T.btn('by', x, y + 264, w, 'Buy') + T.btn('pd', x, y + 264, w, 'Paid', { ok: 1 }) + T.note('th', x, y + 332, w, ['Thank you.', 'Your order is 3120.'], 'ok');
   };
   sc = k.scr({ id: 'g1', open: 1, pair: 'customer-street', clean: 1, tag: 'Laura, customer', app: 'Bookshop', icon: function (x, y) { return k.known.sign('bookshop', x, y, 20, '#24345A'); }, field: false, sad: [2, '@never'], three: [3, '@moved'], off: [6, '@dns'], ray: [1, '@orders'],
-    cue: { want: ['Order at new server', [2, '@book']], got: ['Order at old server', [5, '@took']] }, panel: panel, body: body });
+    cue: { want: ['Order at new server', [3, '@new']], got: ['Order at old server', [5, '@took']] }, panel: panel, body: body });
   sc.play('by', {}, [[1, '@pays', { o: 0 }, 160]]); sc.play('pd', { o: 0 }, [[1, '@pays', { o: 1 }, 220, -60]]); sc.play('th', { in: 1 }, [[2, '@confirmation']]);
   sc.play('h0', {}, [[4, '@old', { o: 0 }, 180]]); sc.play('h1', { o: 0 }, [[4, '@old', { o: 1 }, 260, -180], [6, '@dns', { o: 0 }, 180]]); sc.play('h2', { o: 0 }, [[6, '@answer', { o: 1 }, 260, -180]]);
   sc.play('n0', {}, [[4, '@old', { o: 0 }, 160, -120]]); sc.play('n1', { o: 0 }, [[4, '@old', { o: 1 }, 200], [6, '@dns', { o: 0 }, 200, -160]]); sc.play('n2', { o: 0 }, [[6, '@dns', { o: 1 }, 240, -160]]);
@@ -34,6 +34,6 @@
   sc.play('s0', { in: 1 }, [[4, '@server'], [6, '@dns', { o: 0 }, 200, -160]]); sc.play('s1', { o: 0 }, [[6, '@dns', { o: 1 }, 240, -160]]);
   sc.play('sl', { y: -30, o: 0 }, [[5, '@took', { y: 0, o: 1 }, 260], [5, '@order', { y: 44 }, 520, -200]]);
   S[1] = function () {
-    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['DNS'], ['The address book', 'of the internet'], { on: 6, wait: '@dns+800' }, '@answer', 104) + t.promise(92, 400, [['How a name gets an address', '@name'], ['How long it lives', '@long'], ['Which step fails', '@fails']], 7) };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html.replace('>9:41<', '>8:10<') + t.name(84, 86, ['DNS'], ['The address book', 'of the internet'], { on: 6, wait: '@dns+800' }, '@answer', 104) + t.promise(92, 400, [['How a name gets an address', '@name'], ['How long it lives', '@long'], ['Which step fails', '@fails']], 7) };
   };
 })();

@@ -43,15 +43,15 @@
 | 14 | Is the port open? |  | 30 s |
 | 15 | Refused, or no answer |  | 35 s |
 | 16 | The full way in one picture |  | 30 s |
-| 17 | Three errors, three places |  | 39 s |
+| 17 | The error names the part |  | 39 s |
 | 18 | The old server sends all on |  | 37 s |
 | 19 | Two orders move by hand |  | 39 s |
 | 20 | A move with no lost order |  | 39 s |
 | 21 | Do you need this plan? |  | 33 s |
-| 22 | Dos and don’ts |  | 39 s |
+| 22 | Dos and don’ts |  | 40 s |
 | 23 | The order arrives, and your turn |  | 38 s |
 
-Total: about 13:40.
+Total: about 13:41.
 
 ### 1. An order that nobody sees
 
@@ -181,7 +181,7 @@ Total: about 13:40.
 
 **Picture:** The old rack in the middle, dark around it, with its green light. The terminal, title “old server”, folder shop: tail -n 3 /data/orders.txt. Output: “3118 18:47 Clara A_Garden_in_May 15.50”, “3119 21:32 Omar Maps_of_the_North 24.00”, “3120 08:10 Laura The_Blue_Harbour 18.00”. At “two orders” the last two lines get a red mark, and a line “19:00 the move” stands over them. At “two times” the last line of the new server from step 2 comes beside it: “3120 08:03 Paul The_Night_Train 12.00”, and the two numbers 3120 get a red mark. At “error is loud” a red error card with a bell; at “silent” the old rack with its green light and no bell.
 
-1. An old address is a problem only when somebody answers there. The old server answered.
+1. If no server stands at the old address, an error comes. But the old server answered.
 2. It had the full shop, and it took each order that came.
 3. Sam reads its list of orders with the command tail. It shows the last lines of a file.
 4. Two orders came after the move. Omar ordered in the evening, and Laura in the morning.
@@ -233,7 +233,7 @@ Total: about 13:40.
 5. For Laura, each part worked, so no error came.
 6. Only one thing was wrong: the address in the cache was old.
 
-### 17. Three errors, three places
+### 17. The error names the part
 
 **Picture:** The same map, small at the top, with its three fields. Under it three rows, each at its words, with the real error text and the part that it names. Row 1 under Look up: “curl: (6) Could not resolve host: ww.bookshop.example”. Row 2 under Connect: “Connection refused”. Row 3 under Connect: “timed out”. At the right of each row the place where you look: “the name”, “the program and its port”, “the address and the firewall”. The terminal of row 1, title “laptop”: curl -I https://ww.bookshop.example, with the missing w marked red. At “in this order” the numbers 1, 2, 3 come: name, port, page.
 
@@ -271,13 +271,13 @@ Total: about 13:40.
 
 ### 20. A move with no lost order
 
-**Picture:** The line of time of step 11 again, now for the next move, with new marks: “day 1, 19:00: time to live 60”, “wait 24 hours”, “day 2, 19:00: the move”, “19:01: new address”, “log is empty: stop”. At “sixty seconds” the record changes: “86400” to “60”. At “waits” the bar of the old answers runs out over one day. At “curl” the terminal, title “laptop”. typed: curl -I --resolve www.bookshop.example:443:203.0.113.80 \ https://www.bookshop.example. Output “HTTP/1.1 200 OK”, “X-Served-By: new”, green. At “copies” the list, at “record” the number 20 to 80, at “sends all on” the arrow from the old rack to the new one: three small ticks. At “one minute” the red bar is very short: “61 seconds”. At “stops” the old rack gets dark.
+**Picture:** The line of time of step 11 again, now for the same move with a plan, with new marks: “day 1, 19:00: time to live 60”, “wait 24 hours”, “day 2, 19:00: the move”, “19:01: new address”, “log is empty: stop”. At “sixty seconds” the record changes: “86400” to “60”. At “waits” the bar of the old answers runs out over one day. At “curl” the terminal, title “laptop”. typed: curl -I --resolve www.bookshop.example:443:203.0.113.80 \ https://www.bookshop.example. Output “HTTP/1.1 200 OK”, “X-Served-By: new”, green. At “copies” the list, at “record” the number 20 to 80, at “sends all on” the arrow from the old rack to the new one: three small ticks. At “one minute” the red bar is very short: “61 seconds”. At “stops” the old rack gets dark.
 
-1. The next move gets a plan. One day before it, Sam makes the time to live short: sixty seconds.
+1. Now the same move with a plan. One day before it, Sam makes the time to live short: sixty seconds.
 2. Then he waits one day, because the old answers with the long time must end first.
 3. Before the move, he tests the new server with curl. The option resolve gives it the address.
 4. So curl does not ask DNS, and the page comes from the new server.
-5. Then the move: he copies the orders, the old server sends all on, and the record changes.
+5. Then the move: he stops new orders, copies the list, sends all on, and the record changes.
 6. After about one minute, the resolver has the new address.
 7. When no request comes to the old server any more, he stops it.
 
@@ -297,7 +297,7 @@ Total: about 13:40.
 **Picture:** Two columns: three things to do (green ticks), three things not to do (red crosses), each with its reason, each at its sentence.
 
 1. Some rules help you with each name and each move.
-2. Make the time to live short one old time before the move, because old answers must end.
+2. Before a move, make the time to live short and wait the old time, because old answers must end.
 3. Let the old server send all on, because some programs keep an address for longer.
 4. Ask from a different network too, because the cache of your office is not the cache of a customer.
 5. Do not let two servers write orders, because then you have two lists.

@@ -13,7 +13,7 @@ ROWS = [
     ("call", 0, 1, ("www.wikipedia.org?", "address?")),
     ("call", 1, 2, ("root: who has .org?", "who has .org?")),
     ("reply", 2, 1, ("these servers", "these")),
-    ("call", 1, 2, (".org: who has wikipedia.org?", "who has it?")),
+    ("call", 1, 2, ("who has wikipedia.org?", "who has it?")),
     ("reply", 2, 1, ("ns0.wikimedia.org", "ns0")),
     ("call", 1, 3, ("www.wikipedia.org?", "address?")),
     ("reply", 3, 1, ("the record", "the record")),

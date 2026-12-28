@@ -355,7 +355,7 @@ L = {
              "code": "www.bookshop.example.   35400   IN   A   203.0.113.20", "lang": "text"},
             {"say": "At 18:00, your number is zero. The next question goes to the name server, and you get 203.0.113.80."}]},
     "lab": {
-        "title": "The next move, in the correct order", "minutes": 15,
+        "title": "The same move, in the correct order", "minutes": 15,
         "files": ["labs/shop-move/compose.yaml", "labs/shop-move/shop.py"],
         "run": "cp steps/3-short-time.zone dns/bookshop.zone && cp steps/shop.conf old/site.conf && docker compose up -d --force-recreate",
         "steps": ["Run the command above. All computers start again, with empty caches. The record has the old address and a time to live of 60.",
@@ -375,7 +375,7 @@ L = {
               "DNS gives an address for a name, and a resolver keeps the answer in its cache.",
               "An old answer can live for one full time to live after a change.",
               "The address finds the machine, the port finds the program, and each error names the part that failed.",
-              "Make the time short, wait one old time, let the old server send all on, and then change the record.",
+              "Before a move, make the time to live short, and wait until the old time is over. Then let the old server send all on, and change the record.",
               "If the address stays the same, do not touch DNS."],
     "quiz": [
         {"q": "`dig` at your desk gives the new address. A customer still sees the old shop. The time to live is one hour, and you changed the record 20 minutes ago. What is the best answer?",
