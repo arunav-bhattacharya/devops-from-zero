@@ -1,0 +1,41 @@
+# Wheelhouse without a proxy. Start: docker compose up -d --wait
+name: wheelhouse
+
+services:
+  shop:
+    image: python:3.13-slim
+    command: python /app/shop.py
+    volumes: ["./shop.py:/app/shop.py:ro"]
+    environment:
+      DELIVERY_URL: http://delivery:8000    # one of the two copies
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: [delivery-a, delivery-b]
+
+  delivery-a:
+    image: python:3.13-slim
+    command: python /app/delivery.py
+    volumes: ["./delivery.py:/app/delivery.py:ro"]
+    environment: {COPY: a, TIMETABLE_URL: "http://timetable-a/day.txt"}
+    ports: ["127.0.0.1:8001:8000"]
+    networks: {default: {aliases: [delivery]}}
+    healthcheck: &health
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 2s
+
+  delivery-b:
+    image: python:3.13-slim
+    command: python /app/delivery.py
+    volumes: ["./delivery.py:/app/delivery.py:ro"]
+    environment: {COPY: b, TIMETABLE_URL: "http://timetable-b/day.txt"}
+    ports: ["127.0.0.1:8002:8000"]
+    networks: {default: {aliases: [delivery]}}
+    healthcheck: *health
+
+  # Each copy reads its own timetable. Pause one, and its copy waits.
+  timetable-a:
+    image: nginx:1.28
+    volumes: ["./day.txt:/usr/share/nginx/html/day.txt:ro"]
+  timetable-b:
+    image: nginx:1.28
+    volumes: ["./day.txt:/usr/share/nginx/html/day.txt:ro"]

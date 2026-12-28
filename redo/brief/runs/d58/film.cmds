@@ -1,0 +1,30 @@
+## step 2: the shop on the laptop of Tom, and the slow copy
+docker compose up -d --wait
+curl localhost:8000/order
+docker compose pause timetable-b
+curl -m 10 localhost:8002/day
+curl localhost:8002/health
+## step 3: the state, and twenty customers
+docker compose ps --format 'table {{.Service}}\t{{.Status}}'
+python3 orders.py 20
+docker compose unpause timetable-b
+## the proxy
+docker compose -f compose.yaml -f compose.proxy.yaml up -d
+sleep 2
+curl localhost:10000/day
+curl localhost:10000/day
+## the retry
+docker compose pause timetable-b
+curl -w '%{time_total} s\n' localhost:10000/day
+curl -w '%{time_total} s\n' localhost:10000/day
+curl -w '%{time_total} s\n' localhost:10000/day
+curl -w '%{time_total} s\n' localhost:10000/day
+curl -w '%{time_total} s\n' localhost:10000/day
+curl -w '%{time_total} s\n' localhost:10000/day
+curl -w '%{time_total} s\n' localhost:10000/day
+curl -w '%{time_total} s\n' localhost:10000/day
+## the flag
+curl -s localhost:9901/clusters | grep -E 'hostname|health_flags'
+curl -s localhost:9901/stats | grep -E 'per_try_timeout|rq_retry:|ejections_active'
+## the end: the orders again
+python3 orders.py 20

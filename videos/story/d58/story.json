@@ -1,0 +1,490 @@
+{
+ "slug": "d58-concept",
+ "lesson": "d58",
+ "title": "Why a service mesh",
+ "claim": "Put a proxy beside each service. It sets a time limit, tries again, and takes a sick copy out, and the app does not change.",
+ "idea": "Tom looks after Wheelhouse, an online shop for bicycle parts. One copy of a small service hangs, the shop waits with no time limit, and all pages stand still. An assistant who makes the phone calls of an office worker shows the cure one time, in steps 6 and 7: hang up, call the next person, leave out the silent one. After that, the story is only the work of Tom: he puts the proxy Envoy in front of the two copies, reads its file word by word, stops one timetable, and sees the retry and the flag. At the end, one proxy becomes many: sidecar, control plane, mesh.",
+ "map": [
+  [
+   "The service (the shop)",
+   "The worker, who only says what is needed"
+  ],
+  [
+   "The proxy Envoy",
+   "The assistant, who makes the call"
+  ],
+  [
+   "Time limit",
+   "The assistant hangs up after one minute"
+  ],
+  [
+   "Retry on a different copy",
+   "The assistant calls the next person of the team"
+  ],
+  [
+   "Outlier detection",
+   "A person who fails three times gets no calls for some time"
+  ]
+ ],
+ "limits": [
+  "The assistant understands the talk. The proxy reads only the outside of a request: address, method, status and time. Step 7 says this.",
+  "Listener, route and cluster have no partner in the office. Steps 9 to 11 show them flat.",
+  "Wheelhouse, Ben, the four workers, the 32 euros and the forty services are examples. The minutes that Ben waits are an example too: in the lab, each customer stops after ten seconds.",
+  "The terminal lines come from a real run on a laptop with Docker Compose and Envoy 1.38.9 (redo/brief/runs/d58/film.log). In step 3, five of twenty orders are sent. This number changes from run to run, because Docker gives the copies in no fixed order. The front page gave no answer in each run.",
+  "Envoy runs with one worker thread in this lab, so the two copies take turns exactly. With more threads, each thread counts for itself.",
+  "The sidecar and the mesh of steps 20 and 21 are from the documentation of Istio and Kubernetes. They do not run in this lab. A mesh can also work without a sidecar, with one proxy for each node; the page says it."
+ ],
+ "poster": "1.96",
+ "fine": [
+  "nothing"
+ ],
+ "say": {
+  "Envoy": "en-voy",
+  "HTTP": "H T T P",
+  "Istio": "iss-tee-oh",
+  "Linkerd": "linker-dee"
+ },
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   6,
+   7
+  ],
+  "back": [
+   8
+  ],
+  "job": [
+   12,
+   18
+  ],
+  "where": [
+   2,
+   4,
+   9,
+   20,
+   21
+  ],
+  "when": [
+   22
+  ],
+  "dos": [
+   23
+  ],
+  "hard": {
+   "a slow service reports no error": [
+    2,
+    3
+   ],
+   "a time limit": [
+    4,
+    13
+   ],
+   "a proxy": [
+    5,
+    8
+   ],
+   "listener, route, cluster": [
+    9,
+    10,
+    11
+   ],
+   "a retry and its price": [
+    14,
+    15
+   ],
+   "outlier detection against a health page": [
+    16,
+    17
+   ],
+   "from one proxy to a mesh": [
+    20,
+    21
+   ]
+  }
+ },
+ "steps": [
+  {
+   "title": "One slow service, and a full shop stands still",
+   "open": {
+    "problem": "One small service is slow, the shop waits for it with no time limit, and all pages stand still with no error.",
+    "topic": "A service mesh: a helper beside each service, which makes the calls",
+    "promise": "You see how it sets a time limit, tries again, and takes a sick copy out."
+   },
+   "picture": "Ben in his workshop beside the bicycle on the repair stand, a phone in his hand (cu4-workshop). The large phone shows the page of the shop Wheelhouse: “Bicycle chain”, the button “Order”, then a wheel that turns and turns. Signs: Expected “Order sent” (green) at “chain”, Wrong “Page stands still” (red) at “No error”. Behind the scene, at “small service”: a toll station from the front with four lanes, straight and large. The large line above it: “4 workers of the shop”. One barrier does not open; its sign says “delivery day”. At “no time limit” a clock over this barrier with a hand that turns with no end, in red. At “four workers” the queue fills all four lanes. At “green” a small green light on the closed barrier. At the title: the same station. The bad lane has a closed sign and is empty, the cars use the other lanes, the barriers are green, and each lane has a clock that shows “1 s”.",
+   "lines": [
+    "Ben, a bicycle mechanic, orders a chain in your online shop, and the page loads and loads.",
+    "No error comes. After some minutes, Ben buys the chain in a different shop.",
+    "One small service is slow. It only tells the delivery day.",
+    "Your shop waits for this answer with no time limit, so the order holds one worker.",
+    "Soon all four workers wait, and each page of the shop stands still.",
+    "Each light stays green, because a service that only waits reports no error.",
+    "A service mesh puts a helper beside each service, and the helper makes the calls.",
+    "In this video, you see how it sets a time limit, tries again, and takes a sick copy out."
+   ]
+  },
+  {
+   "title": "One request, and no answer",
+   "picture": "Tom at the left. At “shop” the three programs come one after the other: the shop Wheelhouse, then behind it the delivery service in two containers, delivery-a and delivery-b (python sign), then behind each copy its own timetable (a small table with “Thursday”). Then the black terminal in the folder wheelhouse. `docker compose up -d --wait` at “starts”. `docker compose pause timetable-b` at “stops”: the timetable of copy B gets a blue pause sign. typed: curl -m 10 localhost:8002/day at “asks”. A clock beside it runs to 10 s, then the real line “curl: (28) Operation timed out after 10010 milliseconds with 0 bytes received”, red at “not one byte”. At “health” `curl localhost:8002/health`, answer “ok”, a green light on copy B; at the last sentence the light and the clock stand beside each other.",
+   "lines": [
+    "Tom looks after this shop. Its name is Wheelhouse, and it sells bicycle parts.",
+    "The shop asks a second program for the delivery day: the delivery service.",
+    "This service runs two times, as copy A and copy B. Each copy reads the day from a timetable.",
+    "Tom starts all of this on his laptop. Then he stops the timetable of copy B, with pause.",
+    "Now he asks copy B for a day, and he gives curl a limit of ten seconds.",
+    "Ten seconds later, not one byte is there, and copy B did not say that it has a problem.",
+    "Then Tom asks for its health page. Copy B answers at once: ok.",
+    "The health page does not read the timetable, so the light of copy B stays green."
+   ],
+   "more": {
+    "3": 0.5,
+    "5": 0.4,
+    "6": 0.5
+   }
+  },
+  {
+   "title": "Why do all pages stop?",
+   "picture": "The shop, large, from the front: four workers as four places at a counter (the same number as the four lanes). Orders come in as small papers. An order goes to a worker, then a line to copy A or copy B. A line to copy A comes back at once. A line to copy B stays, and its worker turns grey with a small clock. One, two, three, four. At “front page” a visitor who only wants the front page stands outside. Below, the terminal: `python3 orders.py 20` at “twenty”, with the real three lines: “20 orders, 5 sent, 15 with no good answer”, “time: 10.1 seconds”, “front page: no answer in 5 seconds”. The last line gets a red cross at “front page”.",
+   "lines": [
+    "But why does one slow copy stop the full shop? The shop has four workers.",
+    "Each page needs one worker, from the first moment to the last one.",
+    "An order goes to copy A or to copy B. From copy A, the answer comes at once.",
+    "With copy B, the worker waits. The next order can take the next worker, and so on.",
+    "Tom sends twenty orders at the same moment. Five are sent, and then all four workers wait.",
+    "Even the front page gives no answer now, and it does not need a delivery day."
+   ],
+   "more": {
+    "2": 0.4,
+    "4": 0.7,
+    "5": 0.6
+   }
+  },
+  {
+   "title": "What is a time limit?",
+   "picture": "The editor with one real line of shop.py: `answer = json.load(urlopen(DELIVERY + \"/day\"))    # no time limit`. The call urlopen is marked at “asks”. Under it a line of time that grows to the right and never ends, with a worker at its start, red at “for hours”. Then a second line of time below it: at “one second” a small gate closes at 1 s, green, and the worker is free again and takes the next paper. At “error” a small sign “too late” at the gate.",
+   "lines": [
+    "Look at the line in the shop that asks for the day. It says what to ask, and no more.",
+    "It does not say how long to wait. So a worker can wait for hours.",
+    "A time limit is this missing part: the longest time that a caller waits for an answer.",
+    "With a limit of one second, the worker stops the call after one second.",
+    "The worker gets an error in place of a day, but the next customer can have this worker."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.7,
+    "4": 0.5
+   }
+  },
+  {
+   "title": "Two places for the cure",
+   "picture": "Two halves, one after the other in the same places. Left: three apps as containers with their known signs, Python (shop), Java (payments), Node.js (newsletter); in each app a small box “library” in its own colour. At “new build” each app gets the sign of a build, one after the other. Right: the same three apps with no box in them. Beside each app stands one helper, three times the same shape and colour (blue). At “settings” one small paper lies at each helper and none in the apps.",
+   "lines": [
+    "Where do you put this limit? Tom sees two places.",
+    "The first place is a library in each app: ready code that adds limits to the calls.",
+    "But each language needs a different library, and each change needs a new build of the app.",
+    "The second place is outside the app: one helper beside each app, which makes its calls.",
+    "The helper is the same for all languages, and its settings are in a file, not in the app."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.5,
+    "4": 0.6
+   }
+  },
+  {
+   "title": "An assistant makes the calls",
+   "beat": "MAP",
+   "shows": "Office",
+   "picture": "An office in soft 3D: a worker at a desk with papers, and beside the worker an assistant with a telephone. At “asks” a speech sign from the worker: “Which day can we deliver?”. The assistant takes the telephone and calls. Far right the transport company with two people at two telephones. Nobody takes the first telephone: it rings, and a clock on the desk of the assistant runs. The worker goes on with the papers.",
+   "lines": [
+    "In an office, a worker needs a delivery day from a transport company.",
+    "The worker does not call. An assistant sits beside the worker and makes all the calls.",
+    "The worker only says what is needed: ask them for the day.",
+    "The assistant calls the first person of the company. It rings and rings, and nobody answers."
+   ]
+  },
+  {
+   "title": "Hang up, call the next person",
+   "beat": "SHOW",
+   "shows": "Office",
+   "picture": "The same office. The clock of the assistant comes to one minute: the assistant puts the telephone down. The second person of the company takes the call at once, and the day goes to the worker, green. Then a list of names on the desk of the assistant: beside the first name one, two, three small red marks, one at each number of the voice. At “no calls” a line goes through the first name, with a small clock beside it.",
+   "lines": [
+    "After one minute, the assistant hangs up and calls a different person of the same team.",
+    "This person answers, and the worker gets the day. The worker does not know of the first call.",
+    "After three failed calls to the first person, the assistant stops for some time.",
+    "All calls go to the others now. Later, the assistant tries the first person again.",
+    "An assistant understands the talk. The helper of an app sees less: address, status and time."
+   ],
+   "more": {
+    "1": 0.4,
+    "3": 0.5
+   }
+  },
+  {
+   "title": "What is a proxy?",
+   "picture": "The software again, flat. At the left the shop, at the right the two copies of the delivery service. A direct line from the shop to the copies. At “between” the line opens, and a box comes into it with the known sign of Envoy and the words “proxy”. The request goes shop, proxy, copy, and the answer comes back the same way. At “assistant” the small words “makes the call” under the proxy.",
+   "lines": [
+    "For an app, this assistant is a proxy.",
+    "A proxy is a program that stands between a caller and a service.",
+    "It takes the request, makes the real call, and brings the answer back.",
+    "So the time limit can live in the proxy, and the shop stays as it is.",
+    "Tom takes the proxy Envoy, because it is free, and because many service meshes use it.",
+    "Envoy does what one file says. We read this file from the top to the bottom."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.6
+   }
+  },
+  {
+   "title": "What is a listener?",
+   "picture": "The start of the big picture that grows in the next three steps: a large frame “Envoy”. At its left edge a door with the number 10000. The editor shows three real lines of envoy.yaml: `listeners:`, `- name: door`, `socket_address: { address: 0.0.0.0, port_value: 10000 }`. At “port” the 10000 is marked in the file and at the door at the same moment. A request comes to the door and goes in. At “Without” the door goes away and the request stops at the wall, red.",
+   "lines": [
+    "The first word in the file is listener.",
+    "A listener is the door of Envoy: the address and the port where requests come in.",
+    "Tom has one listener, on port ten thousand.",
+    "Behind the door, a filter reads the request as HTTP: its address and its method.",
+    "Without a listener, Envoy runs, but no request can come in."
+   ],
+   "more": {
+    "2": 0.7,
+    "3": 0.4
+   }
+  },
+  {
+   "title": "What is a route?",
+   "picture": "The same frame. Behind the door comes a sign post, the route. The editor shows `- match: { prefix: \"/\" }`, `route:`, `cluster: delivery`. The request stops at the sign post, its address /day lights up at “address”, the sign “/ goes to delivery” lights up at “rule”. At “more routes” two more signs come, grey: “/pay goes to payments”, “/stock goes to stock”, with the word “example”.",
+   "lines": [
+    "Now the request is in. Where does it go? The route decides this.",
+    "A route is a rule: when the address of a request fits, send it to this group.",
+    "The rule of Tom fits each address, because each address begins with a slash.",
+    "So all requests go to the group with the name delivery.",
+    "A larger shop has more routes, for example one for payments and one for the stock."
+   ],
+   "more": {
+    "2": 0.7,
+    "4": 0.4
+   }
+  },
+  {
+   "title": "What is a cluster in Envoy?",
+   "picture": "The same frame. At the right end comes a group “delivery” with two entries: delivery-a:8000 and delivery-b:8000. The editor shows `clusters:`, `- name: delivery`, and the two endpoint lines (shortened: address: delivery-a, address: delivery-b). At “takes turns” four small requests go out: a, b, a, b. At “Kubernetes” a small picture of a Kubernetes cluster (the wheel sign and three racks) beside it, with a sign that says “not this”.",
+   "lines": [
+    "This group is called a cluster. In Envoy, a cluster is a list of copies of one service.",
+    "The cluster delivery has two addresses: copy A and copy B.",
+    "Envoy takes turns: one request goes to copy A, and the next one goes to copy B.",
+    "Be careful with this word. A cluster in Kubernetes is a group of servers.",
+    "So a request has a short way now: listener, route, cluster, copy."
+   ],
+   "more": {
+    "1": 0.6,
+    "3": 0.6,
+    "4": 0.5
+   }
+  },
+  {
+   "title": "Tom starts the proxy",
+   "picture": "The terminal in the folder wheelhouse. First `docker compose unpause timetable-b`, and the pause sign at copy B goes away. typed: docker compose -f compose.yaml -f compose.proxy.yaml up -d (in two lines). Then two times `curl localhost:10000/day` with the real answers {\"copy\": \"a\", \"day\": \"Thursday\"} and {\"copy\": \"b\", \"day\": \"Thursday\"}; the letters a and b are marked. Beside the terminal the small editor with the one changed line: `DELIVERY_URL: http://envoy:10000`. Above it shop.py with a lock and the words “not changed”.",
+   "lines": [
+    "Tom lets the timetable of copy B run again, so both copies are good.",
+    "Then he starts the proxy. A second file for Docker Compose adds Envoy to the shop.",
+    "He sends two requests to port ten thousand. Copy A answers, and then copy B answers.",
+    "One line changed for the shop: it calls the address of Envoy, not the address of the service.",
+    "The code of the shop is the same, and nobody built it again."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.7,
+    "4": 0.4
+   }
+  },
+  {
+   "title": "Two limits in the file",
+   "picture": "The editor with the real lines of the route: `timeout: 3s`, `retry_policy:`, `num_retries: 2`, `per_try_timeout: 1s`. Under it a line of time from 0 to 3 s. At “three seconds” a long green bar over the full line, “the full request”. At “one second” three short blue bars in it: try 1, try 2, try 3. At “fifteen” the line gets longer to 15 s, with a grey bar, and goes back.",
+   "lines": [
+    "Now the time limit. Tom has two numbers in the file.",
+    "The full request has three seconds. After this time, the shop gets an error.",
+    "But one try has only one second. So time is left for a second try.",
+    "Without these lines, Envoy still has a limit: it waits fifteen seconds.",
+    "For a page of a shop, this is too long, so write your own number."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.6,
+    "4": 0.4
+   }
+  },
+  {
+   "title": "What is a retry?",
+   "picture": "At the left the terminal, at the right the way: Envoy, copy A, copy B. `docker compose pause timetable-b` (typed), and the pause sign comes back to the timetable of copy B. First `curl -w '%{time_total} s\\n' localhost:10000/day`: answer from copy a, `0.038220 s`. Then the same command: the request goes to copy B, a clock runs to 1 s, red cross at “one second”, then the request goes to copy A, green, and the terminal shows {\"copy\": \"a\", \"day\": \"Thursday\"} and `1.056649 s`. The number is marked at “about one second”.",
+   "lines": [
+    "Tom stops the timetable of copy B again, and he measures the time of each request.",
+    "The first request goes to copy A, and the answer is there at once.",
+    "The second request goes to copy B. One second goes by, and no answer comes.",
+    "Now Envoy makes a retry: it sends the same request one more time, to the other copy.",
+    "Copy A answers. The full request took about one second, and it is a success.",
+    "Without the retry, this customer gets an error. With it, the customer only waits a little."
+   ],
+   "more": {
+    "3": 0.6,
+    "4": 0.6,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "A retry has a price",
+   "picture": "Two pictures, one after the other. First: one click at the left, then three services in a row, each with three arrows to the next one. The counter at each service grows: 3, 9, 27, red at “twenty-seven”. Second: two cards. “Which day?” (GET /day) with a circle arrow and a green tick at “safe”. “Pay 32 euros” with the same circle arrow: the first try ends as “paid”, only its answer is late; the second try ends as “paid” too, red at “pays two times”. Small note: example.",
+   "lines": [
+    "A retry looks free, but it has a price: more work for a service that is slow already.",
+    "Think of three calls in a row, and each one makes three tries.",
+    "Then one click can become twenty-seven calls to the last service.",
+    "And a retry must be safe. The question for a delivery day only reads, so it is safe.",
+    "A payment is different. Maybe the first try took the money, and only its answer is late.",
+    "Then a retry pays two times. So do not repeat a payment without a protection against this."
+   ],
+   "more": {
+    "3": 0.6,
+    "4": 0.4,
+    "6": 0.4
+   }
+  },
+  {
+   "title": "What is outlier detection?",
+   "picture": "The way again: Envoy, copy A, copy B. The editor with the real lines `outlier_detection:`, `consecutive_5xx: 3`, `base_ejection_time: 30s`. At “counts” a counter beside copy B: 1, 2, 3, each with a request that comes back after one second. At three, a closed sign comes in front of copy B (the sign of the opening), and a clock of 30 s beside it. The next requests all go to copy A, with no wait, green.",
+   "lines": [
+    "But half of all requests still wait for one second. Envoy can do better.",
+    "It counts the failed answers of each copy. A silent try counts as a failure too.",
+    "After three failures, one after the other, Envoy takes copy B out for thirty seconds.",
+    "This is outlier detection: it finds the copy that is not like the others.",
+    "All requests go to copy A now, and nobody waits.",
+    "After this time, Envoy tries copy B again. If it still fails, it stays out for longer."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.8,
+    "4": 0.4,
+    "6": 0.4
+   }
+  },
+  {
+   "title": "Tom reads the flag",
+   "picture": "The terminal alone, large. The same curl two more times: `1.039513 s`, `1.031306 s`, then one more: `0.019942 s`, with a counter 3 of 3 beside it. Then typed, in two lines: curl -s localhost:9901/clusters | grep -E 'hostname|health_flags'. The four real lines: hostname::delivery-a, health_flags::healthy (green), hostname::delivery-b, health_flags::/failed_outlier_check (red at “failed”). In the last sentence two cards stand beside each other: “health page: ok” and “real requests: 3 failed”.",
+   "lines": [
+    "Tom sends more requests. Two more are slow, and then each answer comes at once.",
+    "What does Envoy think now? It has an admin page on port ninety-nine oh one.",
+    "Tom asks this page for its clusters, and he keeps only the names and the flags.",
+    "Copy A is healthy. Copy B has the flag: failed outlier check.",
+    "Remember its health page. It still says ok, but Envoy looks at the real answers."
+   ],
+   "more": {
+    "1": 0.6,
+    "3": 0.5,
+    "4": 0.7
+   }
+  },
+  {
+   "title": "Twenty orders again",
+   "picture": "The same picture as in step 3: the counter with four workers, now with Envoy between the workers and the two copies, and the closed sign at copy B. The terminal: `python3 orders.py 20` with the real three lines: “20 orders, 20 sent, 0 with no good answer”, “time: 0.1 seconds”, “front page: open”, all green. Beside it, small and grey, the three lines of step 3.",
+   "lines": [
+    "Now the test from the start: twenty orders at the same moment, with copy B still sick.",
+    "All twenty are sent, and this took a small part of one second.",
+    "The front page is open too, because no worker waits for copy B now.",
+    "The timetable of copy B still stands. Tom repaired nothing there.",
+    "The proxy only keeps the fault small, so Tom has time to look for the cause."
+   ],
+   "more": {
+    "2": 0.6,
+    "4": 0.4
+   }
+  },
+  {
+   "title": "The way of one request",
+   "picture": "One map in three fields: Receive, Choose, Send. Receive: the listener on port 10000, the filter for HTTP. Choose: the route, the time limit and the retry. Send: the cluster delivery, copy A, copy B, the flag of copy B. One request goes through all of it: door, sign post, copy B, clock, copy A, and back. Each part lights up at its word, and the old parts stay.",
+   "lines": [
+    "This is the way of one request in one picture: receive, choose, send.",
+    "Receive: the listener takes the request at its port, and the HTTP filter reads its address.",
+    "Choose: the route finds the group, and it gives the request its limits.",
+    "Send: the cluster picks a copy. When a try fails, the next one goes to another copy.",
+    "Outlier detection watches all answers, and it takes a sick copy out of the list."
+   ]
+  },
+  {
+   "title": "What is a sidecar?",
+   "picture": "A Pod, large, as a thin box (the same look as in the lessons on Kubernetes) with the container of the shop in it. At “second container” the container of Envoy comes into the same Pod, beside the shop, with its sign. A call leaves the shop for the address http://delivery:8000. At “network rules” small arrows on the floor of the Pod turn the call to Envoy, and then it goes out. At “same address” the address at the shop is marked, unchanged. A small picture of a motorcycle with a sidecar stands beside the name for one sentence.",
+   "lines": [
+    "So far, one proxy stands in front of one service, and Tom changed one address by hand.",
+    "In Kubernetes, the shop runs in a Pod: a small box around its container.",
+    "A mesh can put a second container into this Pod: the proxy. This is a sidecar.",
+    "The name comes from the small seat at the side of a motorcycle.",
+    "Network rules in the Pod send each call of the shop through the proxy first.",
+    "So the shop keeps its old address, and it does not know that a proxy is there."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.7,
+    "5": 0.6
+   }
+  },
+  {
+   "title": "What is a service mesh?",
+   "picture": "Six Pods, each with an app (shop, delivery two times, payments, stock, newsletter) and the same blue proxy beside it. Lines go only from proxy to proxy, and they make a net at “together”. Above them comes one box, the control plane. At “sends” small papers with settings go from it to all proxies at the same moment. A new Pod comes, and its proxy gets its paper at once. At “Istio and Linkerd” the two known signs.",
+   "lines": [
+    "Now each service gets such a proxy: the shop, the payments, the stock.",
+    "Forty services with some copies each have more than one hundred proxies.",
+    "Nobody writes a file for each of them by hand. One program does it: the control plane.",
+    "Tom gives his rules to the control plane, and it sends the settings to all proxies.",
+    "All the proxies together with their control plane are a service mesh.",
+    "All calls go through the proxies, so they can also encrypt the calls and count them.",
+    "Istio and Linkerd are two service meshes that you meet frequently in companies."
+   ],
+   "more": {
+    "3": 0.6,
+    "4": 0.6,
+    "5": 0.8
+   }
+  },
+  {
+   "title": "Do you need a service mesh?",
+   "picture": "Three questions from top to bottom, and the answer for each one at the right. 1: one app and one line of code, `urlopen(url, timeout=2)`. 2: three apps with the same Python sign and one library box. 3: the net of proxies of the step before. At “memory” a small bar at each proxy. Each answer gets its green tick at its word.",
+   "lines": [
+    "A mesh is also work, and each proxy needs memory and some time. So ask three questions.",
+    "Do you have one app that calls one or two services?",
+    "Then write a time limit into the code. This is one short setting for each call.",
+    "Do you have a few services, all in one language?",
+    "Then one shared library is enough. It sets the limits for all of them.",
+    "Do you have many services, more than one language, and a team that can look after a mesh?",
+    "Then a service mesh is right, because one place has the rules for all calls."
+   ],
+   "more": {
+    "3": 0.4,
+    "5": 0.4
+   }
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns: three things to do, three things not to do, each with its reason and a small picture: the clock, the three short bars in the long bar, three copies with one closed; the payment with the circle arrow, many arrows on one slow service, the admin page with an open door to the network.",
+   "lines": [
+    "Some rules help you with each proxy, and also without one.",
+    "Set a time limit for each call, because a call with no limit can hold your workers.",
+    "Give one try less time than the full request, because the retry needs time too.",
+    "Run three copies or more, because the good copies must do the work of the sick one.",
+    "Do not repeat a payment without protection, because the customer can pay two times.",
+    "Do not set many retries, because they give more work to a slow service.",
+    "And do not open the admin page to the network. It has no login, and it can stop the proxy."
+   ]
+  },
+  {
+   "title": "The order of Ben again, and your turn",
+   "picture": "Ben with his phone: the page of the shop shows “Order sent. Delivery: Thursday”, green. Beside him the toll station of the end of the opening: the bad lane closed, the cars in the other lanes, 1 s on each clock. Under it two steps for the viewer: 1 “find one call to a different service”, 2 “look for its time limit”. The words timeout = ? in a small editor get a green number at “set one”.",
+   "lines": [
+    "Ben orders his chain again, and copy B of the delivery service is still sick.",
+    "The proxy waits for one second, and then it asks copy A.",
+    "Ben reads: order sent, delivery on Thursday. He does not know that a copy is sick.",
+    "Each call has a limit, a second try, and a way around the sick copy.",
+    "Now find one call from your own app to a different service, and look for its time limit.",
+    "If it has none, set one today. This one number keeps the other pages of your app open."
+   ]
+  }
+ ]
+}

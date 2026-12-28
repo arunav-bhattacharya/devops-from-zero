@@ -1,0 +1,24 @@
+## start
+docker compose up -d --wait
+curl localhost:8000/
+curl localhost:8000/order
+curl localhost:8001/day
+curl localhost:8002/day
+## freeze
+docker compose pause timetable-b
+curl localhost:8002/health
+curl -m 10 localhost:8002/day
+docker compose ps --format 'table {{.Service}}\t{{.Status}}'
+## 20 orders
+for i in $(seq 20); do curl -s -m 40 localhost:8000/order & done; sleep 5; echo "--- 5 s"; curl -m 5 localhost:8000/
+docker compose logs shop | tail -5
+docker compose unpause timetable-b
+sleep 2; curl -m 5 localhost:8000/
+## proxy
+docker compose -f compose.yaml -f compose.proxy.yaml up -d
+sleep 2; for i in 1 2 3 4; do curl localhost:10000/day; done
+docker compose pause timetable-b
+for i in $(seq 20); do curl -s -w '%{http_code} %{time_total}\n' localhost:10000/day; done
+curl -s localhost:9901/clusters | grep -E 'hostname|health_flags'
+curl -s localhost:9901/stats | grep -E 'delivery.*(per_try_timeout|upstream_rq_retry|ejections_active|ejections_enforced_total|rq_total)'
+for i in $(seq 20); do curl -s -m 40 localhost:8000/order & done; wait; curl -m 5 localhost:8000/

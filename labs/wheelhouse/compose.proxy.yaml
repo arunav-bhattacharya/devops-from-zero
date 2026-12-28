@@ -1,0 +1,16 @@
+# The proxy, as a second file. Start:
+#   docker compose -f compose.yaml -f compose.proxy.yaml up -d
+services:
+  envoy:
+    image: envoyproxy/envoy:v1.38.9
+    # one worker thread, so the two copies take turns
+    command: envoy -c /etc/envoy/envoy.yaml --concurrency 1
+    volumes: ["./envoy.yaml:/etc/envoy/envoy.yaml:ro"]
+    ports:
+      - "127.0.0.1:10000:10000"    # requests
+      - "127.0.0.1:9901:9901"      # admin page: only here
+    depends_on: [delivery-a, delivery-b]
+
+  shop:
+    environment:
+      DELIVERY_URL: http://envoy:10000    # the only change for the shop

@@ -1,0 +1,125 @@
+
+## step 2: the shop on the laptop of Tom, and the slow copy
+$ docker compose up -d --wait
+ Network wheelhouse_default Creating 
+ Network wheelhouse_default Created 
+ Container wheelhouse-delivery-b-1 Creating 
+ Container wheelhouse-timetable-a-1 Creating 
+ Container wheelhouse-timetable-b-1 Creating 
+ Container wheelhouse-delivery-a-1 Creating 
+ Container wheelhouse-delivery-a-1 Created 
+ Container wheelhouse-delivery-b-1 Created 
+ Container wheelhouse-shop-1 Creating 
+ Container wheelhouse-timetable-b-1 Created 
+ Container wheelhouse-timetable-a-1 Created 
+ Container wheelhouse-shop-1 Created 
+ Container wheelhouse-timetable-b-1 Starting 
+ Container wheelhouse-delivery-a-1 Starting 
+ Container wheelhouse-delivery-b-1 Starting 
+ Container wheelhouse-timetable-a-1 Starting 
+ Container wheelhouse-delivery-a-1 Started 
+ Container wheelhouse-timetable-a-1 Started 
+ Container wheelhouse-delivery-b-1 Started 
+ Container wheelhouse-shop-1 Starting 
+ Container wheelhouse-timetable-b-1 Started 
+ Container wheelhouse-shop-1 Started 
+ Container wheelhouse-timetable-b-1 Waiting 
+ Container wheelhouse-shop-1 Waiting 
+ Container wheelhouse-delivery-a-1 Waiting 
+ Container wheelhouse-delivery-b-1 Waiting 
+ Container wheelhouse-timetable-a-1 Waiting 
+ Container wheelhouse-timetable-b-1 Healthy 
+ Container wheelhouse-timetable-a-1 Healthy 
+ Container wheelhouse-shop-1 Healthy 
+ Container wheelhouse-delivery-b-1 Healthy 
+ Container wheelhouse-delivery-a-1 Healthy 
+$ curl localhost:8000/order
+Order sent. Delivery: Thursday
+$ docker compose pause timetable-b
+ Container wheelhouse-timetable-b-1 Paused 
+$ curl -m 10 localhost:8002/day
+curl: (28) Operation timed out after 10005 milliseconds with 0 bytes received
+[exit 28]
+$ curl localhost:8002/health
+ok
+
+## step 3: the state, and twenty customers
+$ docker compose ps --format 'table {{.Service}}\t{{.Status}}'
+SERVICE       STATUS
+delivery-a    Up 17 seconds (healthy)
+delivery-b    Up 17 seconds (healthy)
+shop          Up 16 seconds
+timetable-a   Up 17 seconds
+timetable-b   Up 17 seconds (Paused)
+$ python3 orders.py 20
+20 orders, 1 sent, 19 with no good answer
+time: 10.1 seconds
+front page: no answer in 5 seconds
+$ docker compose unpause timetable-b
+ Container wheelhouse-timetable-b-1 Unpaused 
+
+## the proxy
+$ docker compose -f compose.yaml -f compose.proxy.yaml up -d
+ Container wheelhouse-timetable-b-1 Running 
+ Container wheelhouse-delivery-a-1 Running 
+ Container wheelhouse-timetable-a-1 Running 
+ Container wheelhouse-delivery-b-1 Running 
+ Container wheelhouse-envoy-1 Creating 
+ Container wheelhouse-shop-1 Recreate 
+ Container wheelhouse-envoy-1 Created 
+ Container wheelhouse-shop-1 Recreated 
+ Container wheelhouse-shop-1 Starting 
+ Container wheelhouse-envoy-1 Starting 
+ Container wheelhouse-envoy-1 Started 
+ Container wheelhouse-shop-1 Started 
+$ sleep 2
+
+$ curl localhost:10000/day
+{"copy": "a", "day": "Thursday"}
+$ curl localhost:10000/day
+{"copy": "b", "day": "Thursday"}
+
+## the retry
+$ docker compose pause timetable-b
+ Container wheelhouse-timetable-b-1 Paused 
+$ curl -w '%{time_total} s\n' localhost:10000/day
+{"copy": "a", "day": "Thursday"}
+0.003180 s
+$ curl -w '%{time_total} s\n' localhost:10000/day
+{"copy": "a", "day": "Thursday"}
+1.011606 s
+$ curl -w '%{time_total} s\n' localhost:10000/day
+{"copy": "a", "day": "Thursday"}
+1.004102 s
+$ curl -w '%{time_total} s\n' localhost:10000/day
+{"copy": "a", "day": "Thursday"}
+1.024668 s
+$ curl -w '%{time_total} s\n' localhost:10000/day
+{"copy": "a", "day": "Thursday"}
+0.005808 s
+$ curl -w '%{time_total} s\n' localhost:10000/day
+{"copy": "a", "day": "Thursday"}
+0.004886 s
+$ curl -w '%{time_total} s\n' localhost:10000/day
+{"copy": "a", "day": "Thursday"}
+0.003044 s
+$ curl -w '%{time_total} s\n' localhost:10000/day
+{"copy": "a", "day": "Thursday"}
+0.003305 s
+
+## the flag
+$ curl -s localhost:9901/clusters | grep -E 'hostname|health_flags'
+delivery::172.24.0.2:8000::hostname::delivery-a
+delivery::172.24.0.2:8000::health_flags::healthy
+delivery::172.24.0.3:8000::hostname::delivery-b
+delivery::172.24.0.3:8000::health_flags::/failed_outlier_check
+$ curl -s localhost:9901/stats | grep -E 'per_try_timeout|rq_retry:|ejections_active'
+cluster.delivery.outlier_detection.ejections_active: 1
+cluster.delivery.upstream_rq_per_try_timeout: 3
+cluster.delivery.upstream_rq_retry: 3
+
+## the end: the orders again
+$ python3 orders.py 20
+20 orders, 20 sent, 0 with no good answer
+time: 0.1 seconds
+front page: open

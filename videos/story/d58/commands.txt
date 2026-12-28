@@ -1,0 +1,21 @@
+docker compose up -d --wait
+
+docker compose pause timetable-b
+
+curl -m 10 localhost:8002/day
+
+curl localhost:8002/health
+
+python3 orders.py 20
+
+docker compose unpause timetable-b
+
+docker compose -f compose.yaml \
+  -f compose.proxy.yaml up -d
+
+curl localhost:10000/day
+
+curl -w '%{time_total} s\n' localhost:10000/day
+
+curl -s localhost:9901/clusters \
+  | grep -E 'hostname|health_flags'
