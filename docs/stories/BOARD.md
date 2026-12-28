@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 80, scenes 77, check 74.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 81, scenes 77, check 74.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -63,7 +63,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d44 One door for all apps | ready | in work |  |  |
 | d45 Helm and Kustomize | ready | ready | ready |  |
 | d46 Find the fault in Kubernetes | ready | in work |  | 2 to run later (notes) |
-| d78 Update a cluster that is in use | in work |  |  |  |
+| d78 Update a cluster that is in use | ready | in work |  |  |
 | **GitOps with Argo CD** | | | | |
 | d47 GitOps with Argo CD | ready | ready | in work |  |
 | d48 From test to production with GitOps | ready | in work |  |  |
@@ -82,7 +82,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | **Service mesh** | | | | |
 | d58 Why a service mesh | ready | ready | ready |  |
 | d59 Istio: who may call whom | ready | ready | ready |  |
-| d60 Do you need a service mesh? | ready | ready | in work |  |
+| d60 Do you need a service mesh? | ready | ready | in work | 3 to run later (notes) |
 | **Dynatrace** | | | | |
 | d61 Dynatrace: one problem, one cause | ready | ready | ready | 4 to run later (notes) |
 | d62 DQL: ask the right question | ready | ready | ready | 6 to run later (notes) |
