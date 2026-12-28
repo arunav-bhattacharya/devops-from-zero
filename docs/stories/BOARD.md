@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 53, scenes 52, check 39.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 53, scenes 52, check 41.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -23,7 +23,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d11 HTTPS and the server in front | ready | ready | ready | 1 to run later (notes) |
 | d12 A small network in the cloud | ready | ready | ready |  |
 | d13 An AWS account with no stored key | ready | ready | ready | 6 to run later (notes) |
-| d14 A server with no open door | ready | ready | in work | 5 to run later (notes) |
+| d14 A server with no open door | ready | ready | ready | 5 to run later (notes) |
 | **Python scripts for automation** | | | | |
 | d15 A script that tells the truth | ready | ready | ready | 1 to run later (notes) |
 | d16 Read an API to its last page | ready | ready | ready | 1 to run later (notes) |
@@ -49,7 +49,7 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d32 Terraform: names, not numbers | ready | ready | ready |  |
 | d33 The state: the memory of Terraform | ready | ready | ready |  |
 | d34 One module for test and production | ready | ready | ready |  |
-| d35 Terraform on a real cloud | ready | ready | in work | 5 to run later (notes) |
+| d35 Terraform on a real cloud | ready | ready | ready | 5 to run later (notes) |
 | **Ansible** | | | | |
 | d36 Ansible: one instruction for all servers | ready | ready | ready |  |
 | d37 Ansible roles: which value wins? | ready | ready | ready | 1 to run later (notes) |
@@ -87,10 +87,10 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d61 Dynatrace: one problem, one cause | ready | ready | ready | 4 to run later (notes) |
 | d62 DQL: ask the right question | ready | ready | ready | 6 to run later (notes) |
 | **Run a live system** | | | | |
-| d76 Release to a few customers first |  |  |  |  |
-| d75 Change a database with no pause |  |  |  |  |
+| d76 Release to a few customers first | in work |  |  |  |
+| d75 Change a database with no pause | in work |  |  |  |
 | d77 Load tests before the big day |  |  |  |  |
-| d74 Backup, and the way back |  |  |  |  |
+| d74 Backup, and the way back | in work |  |  |  |
 | d73 The first 30 minutes of an incident |  |  |  |  |
 | **The cloud in daily work** | | | | |
 | d81 Rights in the cloud |  |  |  |  |
@@ -99,15 +99,15 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d82 Machines that come and go |  |  |  |  |
 | d83 Many accounts, one set of rules |  |  |  |  |
 | **DevSecOps** | | | | |
-| d84 Find the hole before the release |  |  |  |  |
+| d84 Find the hole before the release | in work |  |  |  |
 | d63 The software supply chain | ready | ready | in work |  |
 | d64 Secrets, access and policies | in work |  |  |  |
 | **AI in DevOps** | | | | |
 | d65 Check what an AI assistant writes | ready | ready | ready | 1 to run later (notes) |
 | d66 AI agents with tools | ready | ready | ready | 1 to run later (notes) |
-| d72 Run an AI app |  |  |  |  |
+| d72 Run an AI app | in work |  |  |  |
 | **AIOps** | | | | |
-| d69 300 alarms, one incident |  |  |  |  |
+| d69 300 alarms, one incident | in work |  |  |  |
 | d71 Unusual or normal? |  |  |  |  |
 | d70 An AI assistant for the night alarm |  |  |  |  |
 | **Platform engineering** | | | | |
