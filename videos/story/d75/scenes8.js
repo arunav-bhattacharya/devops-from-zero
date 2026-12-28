@@ -42,7 +42,7 @@
     s += V.g('c25', db.head(G, 2, 'key_code', o(0), 'new') + db.vals(G, 2, VAL, o(0)), o(0));
     s += db.wire(B.O, G, 2, o(0, 0, OUT), 0, fO) + db.wire(B.N, G, 2, o(0, 0, OUT), 0, fN) + db.wire(B.O, N, 1, o(4, '@list', '6@five'), 0, fO) + db.wire(B.N, N, 1, o(4, '@list', '6@five'), 0, fN) + db.wire(B.O, N, 1, o(6, '@five'), 'ok', fO) + db.wire(B.N, N, 1, o(6, '@five'), 'ok', fN);
     // some days, and a search for the old name
-    s += k.duoI('schedule', 96, 510, 240, 'Some days', 'no change', o(2, '@days', 3), {}, o(2, '@days', 3)) + V.tx(96, 336, 'Nobody uses it', o(1, '@uses', 2), 23, V.MUT);
+    s += k.duoI('schedule', 96, 510, 240, 'One week', 'no change', o(2, '@week', 3), {}, o(2, '@week', 3)) + V.tx(96, 336, 'Nobody uses it', o(1, '@uses', 2), 23, V.MUT);
     s += [['wheelaway', 'The app', 352], ['w75report', 'The report', 632], ['document', 'The letters', 912]].map(function (q, i) { return k.duoI(q[0], q[2], 510, 270, q[1], 'uses code? No', o(2, L(2, '@report', 0) + i * 220, 3), {}, o(2, L(2, '@name', 0) + i * 160, 3)) + V.sign(q[2] + 260, 520, 0, o(2, L(2, '@looks', 0) + i * 180, 3), 1); }).join('');
     s += C.s + C.typ('t25', 0, DR, o(3, 0, 6), 350, 46) + C.l(1, 'ALTER TABLE', o(3, '@only', 6)) + C.l(2, 'Time: ' + V.gd('3.2 ms'), o(3, '@only+100', 6, ['3@milliseconds']));
     // the short list of the columns

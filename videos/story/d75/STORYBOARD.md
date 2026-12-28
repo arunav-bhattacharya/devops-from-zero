@@ -29,7 +29,7 @@
 | 2 | What is a table? |  | 48 s |
 | 3 | A question uses the name |  | 37 s |
 | 4 | One name in two places |  | 33 s |
-| 5 | Grace starts the app on her laptop |  | 40 s |
+| 5 | Grace starts the app on her laptop |  | 42 s |
 | 6 | The short way: one command |  | 36 s |
 | 7 | The other order fails too |  | 40 s |
 | 8 | A street gets a new name | A street | 31 s |
@@ -37,25 +37,25 @@
 | 10 | Four small steps |  | 38 s |
 | 11 | Two commands that belong together |  | 41 s |
 | 12 | What is a lock? |  | 40 s |
-| 13 | Weak locks and one strong lock |  | 35 s |
+| 13 | Weak locks and one strong lock |  | 40 s |
 | 14 | Two million rows, and no wait |  | 38 s |
 | 15 | The same lock for seven seconds |  | 40 s |
 | 16 | The wait behind a wait |  | 40 s |
-| 17 | Give up after two seconds |  | 40 s |
-| 18 | Step one: add |  | 41 s |
-| 19 | Write to both columns |  | 40 s |
+| 17 | Give up after two seconds |  | 46 s |
+| 18 | Step one: add |  | 42 s |
+| 19 | Write to both columns |  | 42 s |
 | 20 | The old copy still writes |  | 40 s |
 | 21 | One big copy makes writers wait |  | 40 s |
-| 22 | Step two: copy in batches |  | 39 s |
+| 22 | Step two: copy in batches |  | 50 s |
 | 23 | Step three: change |  | 37 s |
 | 24 | One rule less |  | 42 s |
-| 25 | Step four: remove |  | 41 s |
+| 25 | Step four: remove |  | 40 s |
 | 26 | The full way in one picture |  | 34 s |
 | 27 | When is this too much? |  | 37 s |
 | 28 | Dos and don’ts |  | 41 s |
 | 29 | Frank again, and your turn |  | 37 s |
 
-Total: about 18:46.
+Total: about 19:13.
 
 ### 1. The bus leaves without Frank
 
@@ -114,7 +114,7 @@ Total: about 18:46.
 2. Then the name code is not clear any more. So the old one gets the name key_code.
 3. She tries it on her laptop first. Docker Compose starts one database and two copies of the app.
 4. Real apps also run in some copies. When one copy stops, the others do the work.
-5. Today, both copies are version one, and both ask for code.
+5. Both copies are version one now, and both ask for code. The new copy gets new versions first.
 6. Grace also has a small program, look.py. It asks each copy for the code of Frank, five times.
 7. All answers are good: five of five, from each copy.
 
@@ -205,10 +205,11 @@ Total: about 18:46.
 
 1. Does each command stop all others? No. Two readers do not hurt each other.
 2. So a SELECT takes only a weak lock. Many weak locks fit on one table at the same time.
-3. An UPDATE also lets the readers go on. Until its COMMIT, they see the old value.
-4. But most forms of ALTER TABLE take the strongest lock. It fits with no other lock.
-5. So not even a reader can go in. Its name in Postgres is access exclusive.
-6. Grace needs this lock for her new column. The question is only: for how long?
+3. Why does a reader need a lock? While she reads a column, nobody may remove it.
+4. An UPDATE also lets the readers go on. Until its COMMIT, they see the old value.
+5. But most forms of ALTER TABLE take the strongest lock. It fits with no other lock.
+6. So not even a reader can go in. Its name in Postgres is access exclusive.
+7. Grace needs this lock for her new column. The question is only: for how long?
 
 ### 14. Two million rows, and no wait
 
@@ -252,17 +253,18 @@ Total: about 18:46.
 
 1. Grace does not know when a report runs. But she can say how long she waits.
 2. She sets the lock timeout to two seconds. It means: no lock after two seconds, so give up.
-3. She removes the column and tries again beside a report. After two seconds, Postgres stops her.
-4. The error says: canceling statement due to lock timeout. This is good news.
-5. Her place in the line is free, so Frank goes on. In the table, nothing changed.
-6. The slowest customer waited two seconds, and not sixteen.
-7. One limit stays: this setting stops only the wait for the lock, not a long piece of work after it.
+3. Why two? Frank waits as long as she waits. Two seconds are slow, but he does not go away.
+4. She removes the column and tries again beside a report. After two seconds, Postgres stops her.
+5. The error says: canceling statement due to lock timeout. This is good news.
+6. Her place in the line is free, so Frank goes on. In the table, nothing changed.
+7. The slowest customer waited two seconds, and not sixteen.
+8. One limit stays: this setting stops only the wait for the lock, not a long piece of work after it.
 
 ### 18. Step one: add
 
 **Picture:** The big picture (two copies of the app at the left, the table at the right), and the four words add, copy, change, remove at the top; “add” is on. Console: typed: ALTER TABLE booking ADD COLUMN key_code text; -> ALTER TABLE, Time: 1.7 ms. In the table the new head key_code comes, with three empty cells. look.py: both copies version 1, 5 of 5, green. At “never asks” the question of a copy goes to the head code, and the new head stays grey. At “rule” a small card “must have a value” wants to go to the head key_code, and it is refused (red cross).
 
-1. The report is over, and the lock timeout is still on. Now the real work begins.
+1. After the report, Grace tries again, and the lock timeout is still on. Now the real work begins.
 2. Step one is add. Grace adds the column key_code, for text, and she is ready in some milliseconds.
 3. The table has the two columns side by side, and the new one is empty in each row.
 4. Both copies of the app are still version one. She runs look.py: five of five, two times.
@@ -275,7 +277,7 @@ Total: about 18:46.
 **Picture:** At the left two short files below each other: v1.py with INSERT INTO booking (number, code), and v2.py with INSERT INTO booking (number, code, key_code); the added name and the second value are green. Then the big picture: OLD=1 NEW=2 docker compose up -d --wait, the lower copy becomes version 2. curl -d 7230 localhost:8002/code/4 -> saved. The value 7230 goes to version 2, and from there two arrows go to the two columns of the new row 4. The cells of the rows 1 to 3 in key_code stay empty.
 
 1. The new column is empty. Who fills it? For each new booking, the app must do it.
-2. Version one saves a booking with two values: the number and the code.
+2. INSERT is the command for a new row. Version one saves two values: the number and the code.
 3. Version two writes the code two times: into the old column and into the new one.
 4. It still reads the old column, because the booking of Frank has no new value yet.
 5. Grace starts version two in one copy. Now two versions run together, and both work.
@@ -310,13 +312,15 @@ Total: about 18:46.
 
 **Picture:** The four words at the top, “copy” is on. The same long table. A frame for the numbers 1 to 10,000 lies on the first rows: small padlocks inside only, then they open, a tick, a short rest, and the frame goes to the next 10,000. A counter of the batches runs to 201. Writer cards for different rows go in between two batches (green). Terminal: docker compose exec new python batches.py and its two lines. Then the console: SELECT count(*) FROM booking WHERE key_code IS DISTINCT FROM code; -> 0, green, large. The row 4 shows 9052 and 9052 now.
 
-1. So Grace takes small groups. Ten thousand numbers, save, a short rest, and then the next group.
-2. Such a group is a batch. Each batch is a transaction of its own, so its locks go away soon.
-3. Her program copies a value where the two columns are different, or where the new one is empty.
-4. So it also repairs booking four.
-5. It needs two hundred and one batches. The slowest write needs less than half a second.
-6. Then comes the most important question: in how many rows are the two columns different?
-7. Postgres counts, and the answer is zero. Only with this zero, she goes on.
+1. Grace takes this try back. Now her program works in small groups.
+2. Ten thousand numbers, save, a short rest for other work, and then the next group.
+3. Such a group is a batch. Each batch is a transaction of its own, so its locks go away soon.
+4. Why ten thousand? One group needs about a tenth of a second, so a writer hardly waits.
+5. With larger groups, the writers wait longer. With smaller ones, the full copy needs more time.
+6. Her program copies a value where the two columns are different, or where the new one is empty.
+7. So it also repairs booking four.
+8. It needs two hundred and one batches. The slowest write needs less than half a second.
+9. In how many rows are the two columns different now? Postgres counts: zero. So she goes on.
 
 ### 23. Step three: change
 
@@ -344,10 +348,10 @@ Total: about 18:46.
 
 ### 25. Step four: remove
 
-**Picture:** The four words at the top, “remove” is on. The big picture with version 4 on both copies. A calendar: some days go by. At “name” a search over three small cards: app, report, letters; ticks. Console: typed: ALTER TABLE booking DROP COLUMN code; -> ALTER TABLE, Time: 3.2 ms. The column code gets grey and goes away; in the small card “columns of booking” its line is crossed out. At “way back” a one-way sign. At the end the table with two columns: number and key_code, and look.py: version 4, 5 of 5, two times.
+**Picture:** The four words at the top, “remove” is on. The big picture with version 4 on both copies. A calendar: one week goes by. At “name” a search over three small cards: app, report, letters; ticks. Console: typed: ALTER TABLE booking DROP COLUMN code; -> ALTER TABLE, Time: 3.2 ms. The column code gets grey and goes away; in the small card “columns of booking” its line is crossed out. At “way back” a one-way sign. At the end the table with two columns: number and key_code, and look.py: version 4, 5 of 5, two times.
 
 1. Now both copies are version four, and no copy uses the old column.
-2. Grace waits for some days. A report or a different program can use the old name too, so she looks.
+2. Grace waits for a week, because a weekly report can still use the old name. So she looks.
 3. Then comes step four: drop column code. It needs only some milliseconds.
 4. Postgres touches no row here. It takes the column out of its list, and nobody sees it any more.
 5. This step has no simple way back, because the old column is gone. So it comes last.

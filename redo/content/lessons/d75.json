@@ -52,13 +52,14 @@
      "Run the second line, and find the row of Frank: number 2.",
      "Ask for his code with the third line.",
      "Run the fourth line. It asks for a name that is not there.",
-     "Ask the app with the last line. It sends the same question as your third line."
+     "Ask the app with the last line. It sends the same question as your third line.",
+     "In the boxes, `-T` and `< /dev/null` say: this command gets no input. Without them, it takes the next line of the box as its input."
     ],
     "expect": "The table has three rows. Then `4417`, then `ERROR:  column \"key_code\" does not exist`, and `4417` from the app. The first start needs some minutes, because Docker gets the images.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker compose up -d --build --wait\ndocker compose exec db psql -c \"SELECT * FROM booking\"\ndocker compose exec db psql -c \"SELECT code FROM booking WHERE number = 2\"\ndocker compose exec db psql -c \"SELECT key_code FROM booking WHERE number = 2\"\ncurl localhost:8001/code/2"
+     "src": "docker compose up -d --build --wait\ndocker compose exec -T db psql -c \"SELECT * FROM booking\" < /dev/null\ndocker compose exec -T db psql -c \"SELECT code FROM booking WHERE number = 2\" < /dev/null\ndocker compose exec -T db psql -c \"SELECT key_code FROM booking WHERE number = 2\" < /dev/null\ncurl localhost:8001/code/2"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
@@ -99,7 +100,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker compose exec db psql -c \"ALTER TABLE booking RENAME COLUMN code TO key_code\"\nOLD=1 NEW=4 docker compose up -d --wait\npython3 look.py\ndocker compose exec db psql -c \"ALTER TABLE booking RENAME COLUMN key_code TO code\"\npython3 look.py\nOLD=1 NEW=1 docker compose up -d --wait"
+     "src": "docker compose exec -T db psql -c \"ALTER TABLE booking RENAME COLUMN code TO key_code\" < /dev/null\nOLD=1 NEW=4 docker compose up -d --wait\npython3 look.py\ndocker compose exec -T db psql -c \"ALTER TABLE booking RENAME COLUMN key_code TO code\" < /dev/null\npython3 look.py\nOLD=1 NEW=1 docker compose up -d --wait"
     }
    },
    "no_figure": "The two orders and the two versions have the same properties, so a table says it.",
@@ -154,7 +155,7 @@
     17
    ],
    "still": "16.96",
-   "body": "Before each `ALTER TABLE`, ask two questions: which lock does it take, and how long does it hold it?\n\nA lock is a mark on a table or on a row: this transaction works here. A lock that does not fit beside it must wait. The lock stays until its transaction ends.\n\nWe ran each command three times on two million rows, and read its lock from the view `pg_locks` of Postgres. Nobody else used the table in this time, on a Mac with 18 cores:\n\n| Change | Lock | Who waits | Time |\n|---|---|---|---|\n| Rename a column | `ACCESS EXCLUSIVE` | Readers and writers | 3 to 8 ms |\n| Add a column that can be empty | `ACCESS EXCLUSIVE` | Readers and writers | 2 to 6 ms |\n| Add a column with a fixed default | `ACCESS EXCLUSIVE` | Readers and writers | 4 to 7 ms |\n| Remove a column | `ACCESS EXCLUSIVE` | Readers and writers | 3 to 4 ms |\n| `DROP NOT NULL` | `ACCESS EXCLUSIVE` | Readers and writers | 1 to 9 ms |\n| `SET NOT NULL`, it reads all rows | `ACCESS EXCLUSIVE` | Readers and writers | 79 to 255 ms |\n| Add a column with a random default | `ACCESS EXCLUSIVE` | Readers and writers | 2.5 to 3.2 s |\n| Change text to integer | `ACCESS EXCLUSIVE` | Readers and writers | 1.0 to 1.2 s |\n| `CREATE INDEX` | `SHARE` | Writers | 1.3 to 1.5 s |\n| `VALIDATE CONSTRAINT` | `SHARE UPDATE EXCLUSIVE` | No reader, no writer | 136 to 147 ms |\n\nThe strongest lock is `ACCESS EXCLUSIVE`, and it stops each reader too. Look at the times: most of these commands only change the list of the columns. But a default that is different in each row, or a new type, makes Postgres write each row again.\n\nThe last two locks are weaker. `CREATE INDEX` stops the writers, and the readers go on. An index is a sorted list that makes a search fast, and `CREATE INDEX CONCURRENTLY` builds it while writers go on. `VALIDATE CONSTRAINT` stops nobody who reads or writes.\n\nA fast command also stops the app when it must wait itself. A report held its weak lock for 20 seconds, and `ALTER TABLE` waited behind it. Then each new question waited behind `ALTER TABLE`.\n\nThe setting `lock_timeout` ends the wait. It is for one connection, so it stands in the same `psql` command:\n\n```text\n$ docker compose exec db psql \\\n    -c \"SET lock_timeout = '2s'\" \\\n    -c \"ALTER TABLE booking ADD COLUMN key_code text\"\nSET\nERROR:  canceling statement due to lock timeout\n```\n\nAfter this error, nothing in the table is different. Run the command again later. With no setting, the value is 0, and this means: wait with no end.",
+   "body": "Before each `ALTER TABLE`, ask two questions: which lock does it take, and how long does it hold it?\n\nA lock is a mark on a table or on a row: this transaction works here. A lock that does not fit beside it must wait. The lock stays until its transaction ends.\n\nWe ran each command three times on two million rows, and read its lock from the view `pg_locks` of Postgres. Nobody else used the table in this time, on a Mac with 18 cores:\n\n| Change | Lock | Who waits | Time |\n|---|---|---|---|\n| Rename a column | `ACCESS EXCLUSIVE` | Readers and writers | 3 to 8 ms |\n| Add a column that can be empty | `ACCESS EXCLUSIVE` | Readers and writers | 2 to 6 ms |\n| Add a column with a fixed default | `ACCESS EXCLUSIVE` | Readers and writers | 4 to 7 ms |\n| Remove a column | `ACCESS EXCLUSIVE` | Readers and writers | 3 to 4 ms |\n| `DROP NOT NULL` | `ACCESS EXCLUSIVE` | Readers and writers | 1 to 9 ms |\n| `SET NOT NULL`, it reads all rows | `ACCESS EXCLUSIVE` | Readers and writers | 79 to 255 ms |\n| Add a column with a random default | `ACCESS EXCLUSIVE` | Readers and writers | 2.5 to 3.2 s |\n| Change text to integer | `ACCESS EXCLUSIVE` | Readers and writers | 1.0 to 1.2 s |\n| `CREATE INDEX` | `SHARE` | Writers | 1.3 to 1.5 s |\n| `VALIDATE CONSTRAINT` | `SHARE UPDATE EXCLUSIVE` | No reader, no writer | 136 to 147 ms |\n\nThe strongest lock is `ACCESS EXCLUSIVE`, and it stops each reader too. Look at the times: most of these commands only change the list of the columns. But a default that is different in each row, or most changes of a type, makes Postgres write each row again.\n\nThe last two locks are weaker. `CREATE INDEX` stops the writers, and the readers go on. An index is a sorted list that makes a search fast, and `CREATE INDEX CONCURRENTLY` builds it while writers go on. `VALIDATE CONSTRAINT` stops nobody who reads or writes.\n\nA fast command also stops the app when it must wait itself. A report held its weak lock for 20 seconds, and `ALTER TABLE` waited behind it. Then each new question waited behind `ALTER TABLE`.\n\nThe setting `lock_timeout` ends the wait. It is for one connection, so it stands in the same `psql` command:\n\n```text\n$ docker compose exec db psql -c \"SET lock_timeout = '2s'\" -c \"ALTER TABLE booking ADD COLUMN key_code text\"\nSET\nERROR:  canceling statement due to lock timeout\n```\n\nWhy two seconds? The customers wait as long as your command waits. Two seconds are slow, but most people stay. The change itself needs only some milliseconds, so it needs no more time than this.\n\nAfter this error, nothing in the table is different. Run the command again later. With no setting, the value is 0, and this means: wait with no end.",
    "figure": {
     "title": "A short change waits, and all others wait behind it",
     "lead": "Time goes from the top to the bottom. The question of the customer fits beside the report, but it stands behind ALTER TABLE.",
@@ -167,16 +168,16 @@
     "minutes": 10,
     "steps": [
      "Run the first two lines of the box. They add two million bookings and one empty column, and `Time` shows how long the column needs.",
-     "Open a second terminal in the same folder, and run `python3 look.py 25` there. Directly after that, run the fourth line in the first terminal.",
-     "Read the slowest answer in the second terminal.",
-     "Start the report in the second terminal: this is the line with `/report.sql`. Directly after that, run the next line in the first terminal. It gives up after two seconds.",
-     "When the report is ready, run the last two lines. They remove the two test columns."
+     "Run the next five lines, to `cat look.txt`. The sign `&` starts `look.py` behind the other commands, so the customers ask while you add the random column. `wait` waits until `look.py` ends.",
+     "Read the slowest answer in the last two lines.",
+     "Run the next four lines, to `wait`. The report starts behind the others, and your `ALTER TABLE` gives up after two seconds.",
+     "The report is over. Run the last two lines, and remove the two test columns."
     ],
     "expect": "The empty column needs some milliseconds. The random one needs some seconds, and the slowest answer is about as long. Beside the report: `ERROR:  canceling statement due to lock timeout`. After the report: `ALTER TABLE`, two times.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker compose exec db psql -f /fill.sql\ndocker compose exec db psql -c '\\timing on' -c \"ALTER TABLE booking ADD COLUMN test text\"\npython3 look.py 25\ndocker compose exec db psql -c '\\timing on' -c \"ALTER TABLE booking ADD COLUMN random uuid DEFAULT gen_random_uuid()\"\ndocker compose exec db psql -f /report.sql\ndocker compose exec db psql -c \"SET lock_timeout = '2s'\" -c \"ALTER TABLE booking DROP COLUMN test\"\ndocker compose exec db psql -c \"SET lock_timeout = '2s'\" -c \"ALTER TABLE booking DROP COLUMN test\"\ndocker compose exec db psql -c \"SET lock_timeout = '2s'\" -c \"ALTER TABLE booking DROP COLUMN random\""
+     "src": "docker compose exec -T db psql -f /fill.sql < /dev/null\ndocker compose exec -T db psql -c '\\timing on' -c \"ALTER TABLE booking ADD COLUMN test text\" < /dev/null\npython3 look.py 25 > look.txt &\nsleep 2\ndocker compose exec -T db psql -c '\\timing on' -c \"ALTER TABLE booking ADD COLUMN random uuid DEFAULT gen_random_uuid()\" < /dev/null\nwait\ncat look.txt\ndocker compose exec -T db psql -f /report.sql > /dev/null < /dev/null &\nsleep 2\ndocker compose exec -T db psql -c \"SET lock_timeout = '2s'\" -c \"ALTER TABLE booking DROP COLUMN test\" < /dev/null\nwait\ndocker compose exec -T db psql -c \"SET lock_timeout = '2s'\" -c \"ALTER TABLE booking DROP COLUMN test\" < /dev/null\ndocker compose exec -T db psql -c \"SET lock_timeout = '2s'\" -c \"ALTER TABLE booking DROP COLUMN random\" < /dev/null"
     }
    },
    "q": "The table is in use all day. Which command makes the customers wait?",
@@ -216,7 +217,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker compose exec db psql -c \"SET lock_timeout = '2s'\" -c \"ALTER TABLE booking ADD COLUMN key_code text\"\nOLD=1 NEW=2 docker compose up -d --wait\ncurl -d 7230 localhost:8002/code/4\ncurl -X PUT -d 9052 localhost:8001/code/4\ndocker compose exec db psql -c \"SELECT * FROM booking WHERE number <= 4 ORDER BY number\""
+     "src": "docker compose exec -T db psql -c \"SET lock_timeout = '2s'\" -c \"ALTER TABLE booking ADD COLUMN key_code text\" < /dev/null\nOLD=1 NEW=2 docker compose up -d --wait\ncurl -d 7230 localhost:8002/code/4\ncurl -X PUT -d 9052 localhost:8001/code/4\ndocker compose exec -T db psql -c \"SELECT * FROM booking WHERE number <= 4 ORDER BY number\" < /dev/null"
     }
    },
    "no_figure": "The two columns of booking 4 are different, and the output shows it.",
@@ -237,7 +238,7 @@
     22
    ],
    "still": "22.96",
-   "body": "Copy the old values in small groups, and count the rows that are different at the end.\n\nAn `UPDATE` puts a lock on each row that it changes. Readers go on, and they see the old value. But a second writer of the same row waits, until the transaction ends. So one `UPDATE` for all rows locks all rows until its last one:\n\n| Run | One `UPDATE` needs | Slowest write beside it | Slowest write beside the batches |\n|---|---|---|---|\n| 1 | 13 s | 13.0 s | 0.3 s |\n| 2 | 78 s | 51.4 s | 2.8 s |\n| 3 | 13 s | 12.2 s | 1.2 s |\n\nIn each run, `look.py` played customers who get a different car: many times each second, the code of a different booking. With batches, a write waits for one small group at most. In run 2, the computer had much other work, so all was slower. The difference stays the same: a write beside the big `UPDATE` waits about ten times longer, or more.\n\nThis is the command of one batch:\n\n```python batches.py:3\nCOPY = \"\"\"UPDATE booking SET key_code = code\n          WHERE number BETWEEN %s AND %s\n            AND key_code IS DISTINCT FROM code\"\"\"\n```\n\n- `BETWEEN 1 AND 10000` takes one group of numbers. Postgres finds it fast, because the primary key has an index.\n- `IS DISTINCT FROM` means: different, also when one of the two is empty. The sign `<>` does not find an empty place, because SQL gives no answer for \"is NULL different from 4417\".\n- `autocommit=True` stands in the same file. It makes each batch a transaction of its own.\n\nWhy not only `WHERE key_code IS NULL`? Then the program never repairs booking 4, because its new column is full, but wrong.\n\nThe program can stop at each moment. Start it again, and it does only the rows that are still different. Then count:\n\n```text\n$ docker compose exec db psql -c \"SELECT count(*) FROM booking WHERE key_code IS DISTINCT FROM code\"\n count \n-------\n     0\n(1 row)\n```\n\nEach changed row leaves its old version on the disk. Postgres cleans it up later: this job is called vacuum. So keep free space on the disk, about the size of the table.",
+   "body": "Copy the old values in small groups, and count the rows that are different at the end.\n\nAn `UPDATE` puts a lock on each row that it changes. Readers go on, and they see the old value. But a second writer of the same row waits, until the transaction ends. So one `UPDATE` for all rows locks all rows until its last one:\n\n| Run | One `UPDATE` needs | Slowest write beside it | Slowest write beside the batches |\n|---|---|---|---|\n| 1 | 13 s | 13.0 s | 0.3 s |\n| 2 | 78 s | 51.4 s | 2.8 s |\n| 3 | 13 s | 12.2 s | 1.2 s |\n\nIn each run, `look.py` played customers who get a different car: many times each second, the code of a different booking. With batches, a write waits for one small group at most. In run 2, the computer had much other work, so all was slower. The difference stays the same: a write beside the big `UPDATE` waits about ten times longer, or more.\n\nThis is the command of one batch:\n\n```python batches.py:3\nCOPY = \"\"\"UPDATE booking SET key_code = code\n          WHERE number BETWEEN %s AND %s\n            AND key_code IS DISTINCT FROM code\"\"\"\n```\n\n- `BETWEEN 1 AND 10000` takes one group of numbers. Postgres finds it fast, because the primary key has an index.\n- `IS DISTINCT FROM` means: different, also when one of the two is empty. The sign `<>` does not find an empty place, because SQL gives no answer for \"is NULL different from 4417\".\n- `autocommit=True` stands in the same file. It makes each batch a transaction of its own.\n\nWhy 10,000? In our runs, all 201 groups needed 11 to 26 seconds, and 58 on the busy computer of run 2. So one group normally needs 0.05 to 0.13 seconds, and a writer hardly waits. With larger groups, each wait is longer. With smaller groups, the full copy needs more time, because there are more saves and more rests. The rest of 0.02 seconds lets other work use the database.\n\nWhy not only `WHERE key_code IS NULL`? Then the program never repairs booking 4, because its new column is full, but wrong.\n\nThe program can stop at each moment. Start it again, and it does only the rows that are still different. Then count:\n\n```text\n$ docker compose exec db psql -c \"SELECT count(*) FROM booking WHERE key_code IS DISTINCT FROM code\"\n count \n-------\n     0\n(1 row)\n```\n\nEach changed row leaves its old version on the disk. Postgres cleans it up later: this job is called vacuum. So keep free space on the disk, about the size of the table.",
    "figure": {
     "title": "With batches, a customer waits much less",
     "lead": "The slowest write of a customer while the old values come over, in seconds. A shorter bar is better.",
@@ -250,16 +251,16 @@
     "minutes": 6,
     "steps": [
      "Run the first two lines of the box. Now both copies write both columns, and Postgres counts the rows that are different.",
-     "In the second terminal, run `python3 look.py 20 change`. It plays customers who get a different car: each time, it writes the code of a different booking.",
-     "In the first terminal, start `batches.py`.",
-     "Read the slowest write in the second terminal.",
+     "Start `look.py 20 change` behind the other commands. It plays customers who get a different car: each time, it writes the code of a different booking.",
+     "Two seconds later, run `batches.py`.",
+     "Wait for `look.py`, and read the slowest write in `look.txt`.",
      "Count again with the last line."
     ],
     "expect": "First `2000004` different rows, and at the end `0`. The slowest write needs about one second or less.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "OLD=2 NEW=2 docker compose up -d --wait\ndocker compose exec db psql -c \"SELECT count(*) FROM booking WHERE key_code IS DISTINCT FROM code\"\npython3 look.py 20 change\ndocker compose exec new python batches.py\ndocker compose exec db psql -c \"SELECT count(*) FROM booking WHERE key_code IS DISTINCT FROM code\""
+     "src": "OLD=2 NEW=2 docker compose up -d --wait\ndocker compose exec -T db psql -c \"SELECT count(*) FROM booking WHERE key_code IS DISTINCT FROM code\" < /dev/null\npython3 look.py 20 change > look.txt &\nsleep 2\ndocker compose exec -T new python batches.py < /dev/null\nwait\ncat look.txt\ndocker compose exec -T db psql -c \"SELECT count(*) FROM booking WHERE key_code IS DISTINCT FROM code\" < /dev/null"
     }
    },
    "q": "How do two million old values come over, and nobody waits?",
@@ -279,7 +280,7 @@
     26
    ],
    "still": "26.96",
-   "body": "Read the new column first, stop the old writes second, and remove the old column last.\n\nEach step has its own way back:\n\n| Running versions | Before you start it | The way back |\n|---|---|---|\n| 2 and 3 | The count of different rows is 0 | Version 2 |\n| 3 and 4 | `code` accepts an empty place | Version 3 |\n| Only 4, no column `code` | No program uses the old name | Only a backup |\n\nVersion 4 does not fill the old column. With the rule `NOT NULL`, Postgres refuses each new booking:\n\n```text\n$ curl -d 6618 localhost:8002/code/5\nerror: null value in column \"code\" of relation \"booking\" violates ...\n```\n\nThis is a fault that a quick look does not find: `look.py` only reads, and it is green. So test a save too. The cure is one short command, before version 4 starts:\n\n```sql\nALTER TABLE booking ALTER COLUMN code DROP NOT NULL;\n```\n\nBefore you remove the column, look for the old name in the code, in the reports, and in the programs of other teams. If you do not find a user, wait some days. The old column costs only space.\n\n`DROP COLUMN` needed 3.2 ms with two million rows, because Postgres only hides the column. The space comes back later, when the rows are written again. The documentation says it so: the command is quick, but it does not make the table smaller at once.\n\nDo it with `lock_timeout` too. The lock is short, but it is the strong one.",
+   "body": "Read the new column first, stop the old writes second, and remove the old column last.\n\nEach step has its own way back:\n\n| Running versions | Before you start it | The way back |\n|---|---|---|\n| 2 and 3 | The count of different rows is 0 | Version 2 |\n| 3 and 4 | `code` accepts an empty place | Version 3 |\n| Only 4, no column `code` | No program uses the old name | Only a backup |\n\nVersion 4 does not fill the old column. With the rule `NOT NULL`, Postgres refuses each new booking:\n\n```text\n$ curl -d 6618 localhost:8002/code/5\nerror: null value in column \"code\" of relation \"booking\" violates ...\n```\n\nThis is a fault that a quick look does not find: `look.py` only reads, and it is green. So test a save too. The cure is one short command, before version 4 starts:\n\n```sql\nALTER TABLE booking\n    ALTER COLUMN code DROP NOT NULL;\n```\n\nBefore you remove the column, look for the old name in the code, in the reports, and in the programs of other teams. If you do not find a user, wait one week more: some reports run only one time a week. The old column costs only space.\n\n`DROP COLUMN` needed 3.2 ms with two million rows, because Postgres only hides the column. The space comes back later, when the rows are written again. The documentation says it so: the command is quick, but it does not make the table smaller at once.\n\nDo it with `lock_timeout` too. The lock is short, but it is the strong one.",
    "try": {
     "title": "Change, and remove",
     "minutes": 8,
@@ -294,7 +295,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "OLD=2 NEW=3 docker compose up -d --wait\npython3 look.py\nOLD=3 NEW=4 docker compose up -d --wait\ncurl -d 6618 localhost:8002/code/5\ndocker compose exec db psql -c \"ALTER TABLE booking ALTER COLUMN code DROP NOT NULL\"\ncurl -d 6618 localhost:8002/code/5\ncurl localhost:8001/code/5\nOLD=4 NEW=4 docker compose up -d --wait\ndocker compose exec db psql -c \"SET lock_timeout = '2s'\" -c \"ALTER TABLE booking DROP COLUMN code\"\npython3 look.py"
+     "src": "OLD=2 NEW=3 docker compose up -d --wait\npython3 look.py\nOLD=3 NEW=4 docker compose up -d --wait\ncurl -d 6618 localhost:8002/code/5\ndocker compose exec -T db psql -c \"ALTER TABLE booking ALTER COLUMN code DROP NOT NULL\" < /dev/null\ncurl -d 6618 localhost:8002/code/5\ncurl localhost:8001/code/5\nOLD=4 NEW=4 docker compose up -d --wait\ndocker compose exec -T db psql -c \"SET lock_timeout = '2s'\" -c \"ALTER TABLE booking DROP COLUMN code\" < /dev/null\npython3 look.py"
     }
    },
    "no_figure": "The film and the lesson diagram show this picture already. The part adds commands, a table and exceptions.",
@@ -315,19 +316,19 @@
     29
    ],
    "still": "27.96",
-   "body": "Use the four steps when the app stays open and a change takes something away from the old version. For all other changes, there is a shorter way:\n\n| Change | What is enough |\n|---|---|\n| A new column that can be empty | Add it, then start the new version |\n| A new table | Make it, then start the new version |\n| A column that nobody needs | First a version that does not use it, then remove it |\n| A new name, a pause is allowed | Stop the app, rename, start the new version |\n| A new name, no pause | The four steps |\n| A new type, no pause | The four steps, with a column of the new type |\n| One column becomes two | The four steps, with two new columns |\n\nPerhaps you need no new name in the table at all. SQL can give a column a different name in the answer, and the table stays as it is:\n\n```sql\nSELECT code AS key_code FROM booking WHERE number = 2;\n```\n\nWhere do you meet this in your work?\n\n- In a pull request with a migration. Ask the author: does the version of now still work after it?\n- In the plan of a release. Add and remove stand in two releases.\n- In an alarm directly after a release, with the text `column ... does not exist`.\n\nA tool that makes migrations from your code sees a new name often as \"remove one column, add a new one\". Then all values are lost. Read each file before you run it.",
+   "body": "Use the four steps when the app stays open and a change takes something away from the old version. For all other changes, there is a shorter way:\n\n| Change | What is enough |\n|---|---|\n| A new column that can be empty | Add it, then start the new version |\n| A new table | Make it, then start the new version |\n| A column that nobody needs | First a version that does not use it, then remove it |\n| A new name, a pause is allowed | Stop the app, rename, start the new version |\n| A new name, no pause | The four steps |\n| A new type, no pause | The four steps, with a column of the new type |\n| One column becomes two | The four steps, with two new columns |\n\nPerhaps you need no new name in the table at all. SQL can give a column a different name in the answer, and the table stays as it is:\n\n```sql\nSELECT code AS key_code\nFROM booking WHERE number = 2;\n```\n\nWhere do you meet this in your work?\n\n- In a pull request with a migration. Ask the author: does the version of now still work after it?\n- In the plan of a release. Add and remove stand in two releases.\n- In an alarm directly after a release, with the text `column ... does not exist`.\n\nA tool that makes migrations from your code sees a new name often as \"remove one column, add a new one\". Then all values are lost. Read each file before you run it.",
    "try": {
     "title": "Give a new name only in the answer",
     "minutes": 3,
     "steps": [
      "Run the first line of the box. The word `AS` gives the column a different name in the answer.",
-     "Run the last two lines. They remove the containers, the data and the image, so the task starts from zero."
+     "Run the last two lines. They remove the containers, the data and the image, so the task starts from zero. The file `look.txt` can go too."
     ],
     "expect": "The head of the answer is `box_code`, and the value is `4417`. The table still has the column `key_code`.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "docker compose exec db psql -c \"SELECT key_code AS box_code FROM booking WHERE number = 2\"\ndocker compose down -v\ndocker image rm wheelaway:1.0"
+     "src": "docker compose exec -T db psql -c \"SELECT key_code AS box_code FROM booking WHERE number = 2\" < /dev/null\ndocker compose down -v\ndocker image rm wheelaway:1.0"
     }
    },
    "no_figure": "Each change has one answer, so a table says it.",
@@ -392,7 +393,7 @@
   "steps": [
    {
     "say": "A teammate sends this file for a table with two million rows. Read it line by line. The first line is good: the column can be empty, the old version does not see it, and the lock is short.",
-    "code": "ALTER TABLE booking ADD COLUMN key_code text;",
+    "code": "ALTER TABLE booking\n    ADD COLUMN key_code text;",
     "lang": "sql"
    },
    {
@@ -402,17 +403,17 @@
    },
    {
     "say": "The third line reads all rows to see that no place is empty, and it holds the strong lock in this time. It also stops version 1, because this version gives no value for the new column. It belongs to the very end.",
-    "code": "ALTER TABLE booking ALTER COLUMN key_code SET NOT NULL;",
+    "code": "ALTER TABLE booking\n    ALTER COLUMN key_code\n    SET NOT NULL;",
     "lang": "sql"
    },
    {
-    "say": "The last line removes the old column in the same release. Each copy of version 1 fails at once, and there is no way back. It belongs in a different file, some days later.",
-    "code": "ALTER TABLE booking DROP COLUMN code;",
+    "say": "The last line removes the old column in the same release. Each copy of version 1 fails at once, and there is no way back. It belongs in a different file, one week later or more.",
+    "code": "ALTER TABLE booking\n    DROP COLUMN code;",
     "lang": "sql"
    },
    {
     "say": "So the file of today has only two lines. All other lines wait for their release.",
-    "code": "SET lock_timeout = '2s';\nALTER TABLE booking ADD COLUMN key_code text;",
+    "code": "SET lock_timeout = '2s';\nALTER TABLE booking\n    ADD COLUMN key_code text;",
     "lang": "sql"
    }
   ]
@@ -439,7 +440,7 @@
    "Two things stand between the versions: the copy of the old values before version 3, and `DROP NOT NULL` before version 4.",
    "`look.py` does not count the second in which a copy starts again. A real load balancer sends the customer to a different copy then."
   ],
-  "done_when": "In both lines of `look.py`, the two numbers before the word `good` are equal, and the table has only `number` and `key_code`. Then clean up with `docker compose down -v`."
+  "done_when": "In both lines of `look.py`, the two numbers before the word `good` are equal, and the table has only `number` and `key_code`. Then clean up with `docker compose down -v` and `docker image rm wheelaway:1.0`."
  },
  "drill": {
   "title": "Write the order from memory",
@@ -447,7 +448,7 @@
   "prompt": "Close this page. Write the full way from `code` to `key_code` as a list: the commands for the table, and the versions of the app between them. Write one short reason beside each line. Then compare.",
   "answer": {
    "lang": "md",
-   "src": "1. Set `lock_timeout`, then add `key_code`, empty. Version 1 does not see it.\n2. Start version 2. It writes both columns, and reads the old one.\n3. Wait until the last copy of version 1 is gone. It writes only the old column.\n4. Copy the old values in batches, and count the different rows: 0.\n5. Start version 3. It reads the new column and still writes both, so the way back is open.\n6. Take `NOT NULL` from `code`, because version 4 does not fill it.\n7. Start version 4. It uses only the new column.\n8. Wait some days, look for the old name, then drop `code`."
+   "src": "1. Set `lock_timeout`, then add `key_code`, empty. Version 1 does not see it.\n2. Start version 2. It writes both columns, and reads the old one.\n3. Wait until the last copy of version 1 is gone. It writes only the old column.\n4. Copy the old values in batches, and count the different rows: 0.\n5. Start version 3. It reads the new column and still writes both, so the way back is open.\n6. Take `NOT NULL` from `code`, because version 4 does not fill it.\n7. Start version 4. It uses only the new column.\n8. Wait one week, because some reports run weekly. Look for the old name, then drop `code`."
   }
  },
  "recap": [
@@ -1881,7 +1882,7 @@
       }
      },
      {
-      "say": "Some days later, no program uses the old name any more.",
+      "say": "One week later, no program uses the old name, and no report does.",
       "mark": [
        "old",
        "new"
@@ -1914,7 +1915,7 @@
        [
         "c1",
         "code: removed",
-        "danger"
+        "sand"
        ],
        [
         "c2",

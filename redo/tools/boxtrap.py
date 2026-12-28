@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+"""boxtrap.py [LESSON ...]: boxes of the pages in which a command waits for the reader or never ends, with more lines after it. A reader who pastes such a box gets stuck. It only reads the text: look at each find."""
+import json, pathlib, re, sys
+T = pathlib.Path(__file__).resolve().parents[2] / "redo/content/lessons"
+TRAP = [("never ends", r"(?:\s(-w|--watch|-f|--follow)\b.*$)", r"^(kubectl get|kubectl logs|docker (compose )?logs|tail|docker compose logs|journalctl|argocd app|gh run watch|istioctl)"),
+        ("never ends", r"port-forward", r"^kubectl"), ("never ends", r"^(watch |top\b|htop|python3? -m http\.server|docker compose up(?!.*(-d|--wait|--exit|--abort))|npm run dev|uv run .*(uvicorn|flask run))", r""),
+        ("opens a shell", r"\bexec (-it|-i -t|-ti)\b.*\b(bash|sh|zsh)$", r"^(docker|kubectl)"), ("opens a shell", r"^(psql|python3?|ssh [^\s]+|sqlite3 \S+|redis-cli|bash|sudo -i|su -.*)$", r""), ("opens a shell", r"\bexec (-it|-i -t|-ti)?.*\b(psql|redis-cli)( -[UhpdW] ?\S+)*$", r"^(docker|kubectl)"),
+        ("asks the reader", r"^(nano|vim?|less|more|code -w|crontab -e|visudo|git commit$|git rebase -i|git add -p)", r""), ("asks the reader", r"^(ssh-keygen(?!.*-N)(?=.*-t)|passwd|gh auth login|aws configure$|terraform (apply|destroy)(?!.*(-auto-approve|\S*plan\S*))|ssh-copy-id|sudo )", r"")]
+ids = sys.argv[1:] or sorted(p.stem for p in T.glob("d*.json")); n = 0
+for i in ids:
+    L = json.loads((T / f"{i}.json").read_text()); boxes = [(f"box {k}", s["try"]) for k, s in enumerate(L.get("sections", []), 1) if s.get("try")]
+    for name, b in boxes:
+        lines = (b.get("code") or {}).get("src", "").replace("\\\n", " ").split("\n"); steps = " ".join(b.get("steps", []))
+        for k, l in enumerate(lines[:-1]):
+            c = l.strip(); c = re.sub(r"^(\w+=\S+ )+", "", c)
+            if c.endswith("&") or c.startswith("#") or re.search(r"timeout \d|< /dev/null|<<|\| head|\|\s*grep -m", c): continue
+            for why, what, start in TRAP:
+                if re.search(what, c) and re.search(start or "", c): n += 1; print(f"{i} {name}, line {k + 1} of {len(lines)}: {why}: {c[:110]}"); break
+print(f"{len(ids)} lessons, {n} places to look at")

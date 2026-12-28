@@ -106,7 +106,7 @@ We ran each command three times on two million rows, and read its lock from the 
 
 @LOCKS@
 
-The strongest lock is `ACCESS EXCLUSIVE`, and it stops each reader too. Look at the times: most of these commands only change the list of the columns. But a default that is different in each row, or a new type, makes Postgres write each row again.
+The strongest lock is `ACCESS EXCLUSIVE`, and it stops each reader too. Look at the times: most of these commands only change the list of the columns. But a default that is different in each row, or most changes of a type, makes Postgres write each row again.
 
 The last two locks are weaker. `CREATE INDEX` stops the writers, and the readers go on. An index is a sorted list that makes a search fast, and `CREATE INDEX CONCURRENTLY` builds it while writers go on. `VALIDATE CONSTRAINT` stops nobody who reads or writes.
 
@@ -115,11 +115,11 @@ A fast command also stops the app when it must wait itself. A report held its we
 The setting `lock_timeout` ends the wait. It is for one connection, so it stands in the same `psql` command:
 
 ```text
-$ docker compose exec db psql \\
-    -c "SET lock_timeout = '2s'" \\
-    -c "ALTER TABLE booking ADD COLUMN key_code text"
+$ docker compose exec db psql -c "SET lock_timeout = '2s'" -c "ALTER TABLE booking ADD COLUMN key_code text"
 @TIMEOUT@
 ```
+
+Why two seconds? The customers wait as long as your command waits. Two seconds are slow, but most people stay. The change itself needs only some milliseconds, so it needs no more time than this.
 
 After this error, nothing in the table is different. Run the command again later. With no setting, the value is 0, and this means: wait with no end."""
 
@@ -182,6 +182,8 @@ COPY = \"\"\"UPDATE booking SET key_code = code
 - `IS DISTINCT FROM` means: different, also when one of the two is empty. The sign `<>` does not find an empty place, because SQL gives no answer for "is NULL different from 4417".
 - `autocommit=True` stands in the same file. It makes each batch a transaction of its own.
 
+Why 10,000? In our runs, all 201 groups needed 11 to 26 seconds, and 58 on the busy computer of run 2. So one group normally needs 0.05 to 0.13 seconds, and a writer hardly waits. With larger groups, each wait is longer. With smaller groups, the full copy needs more time, because there are more saves and more rests. The rest of 0.02 seconds lets other work use the database.
+
 Why not only `WHERE key_code IS NULL`? Then the program never repairs booking 4, because its new column is full, but wrong.
 
 The program can stop at each moment. Start it again, and it does only the rows that are still different. Then count:
@@ -213,10 +215,11 @@ $ curl -d 6618 localhost:8002/code/5
 This is a fault that a quick look does not find: `look.py` only reads, and it is green. So test a save too. The cure is one short command, before version 4 starts:
 
 ```sql
-ALTER TABLE booking ALTER COLUMN code DROP NOT NULL;
+ALTER TABLE booking
+    ALTER COLUMN code DROP NOT NULL;
 ```
 
-Before you remove the column, look for the old name in the code, in the reports, and in the programs of other teams. If you do not find a user, wait some days. The old column costs only space.
+Before you remove the column, look for the old name in the code, in the reports, and in the programs of other teams. If you do not find a user, wait one week more: some reports run only one time a week. The old column costs only space.
 
 `DROP COLUMN` needed @DROPT@ ms with two million rows, because Postgres only hides the column. The space comes back later, when the rows are written again. The documentation says it so: the command is quick, but it does not make the table smaller at once.
 
@@ -237,7 +240,8 @@ S8 = """Use the four steps when the app stays open and a change takes something 
 Perhaps you need no new name in the table at all. SQL can give a column a different name in the answer, and the table stays as it is:
 
 ```sql
-SELECT code AS key_code FROM booking WHERE number = 2;
+SELECT code AS key_code
+FROM booking WHERE number = 2;
 ```
 
 Where do you meet this in your work?
@@ -255,7 +259,17 @@ def step(title, minutes, steps, expect, src):
 
 def box(n):      # the commands of a box stand in one place only: brief/runs/d75/boxes.cmds
     t = (ROOT / "brief/runs/d75/boxes.cmds").read_text().split(f"## box {n}:")[1].split("## box")[0].split("\n")[1:]
-    return "\n".join(l.split(" ", 1)[1] for l in t if l.startswith(("$ ", "&")))
+    out, behind = [], ""      # the reader has one terminal: what the log runs in a second one runs behind the others, with "&"
+    for l in t:
+        if l.startswith("... "): out.append("sleep " + l[4:]); continue
+        if l == "=2": out.append("wait" + behind); continue
+        if not l.startswith(("$ ", "&2 ")): continue
+        c = l.split(" ", 1)[1].replace("docker compose exec ", "docker compose exec -T ")
+        look = "look.py" in c
+        if l[0] == "&": behind = "\ncat look.txt" if look else ""; c += " > look.txt" if look else " > /dev/null"
+        if "exec -T" in c: c += " < /dev/null"      # without this, the command reads the rest of a pasted box as its input
+        out.append(c + (" &" if l[0] == "&" else ""))
+    return "\n".join(out)
 
 
 T1 = step("Ask the table", 5,
@@ -263,7 +277,8 @@ T1 = step("Ask the table", 5,
      "Run the second line, and find the row of Frank: number 2.",
      "Ask for his code with the third line.",
      "Run the fourth line. It asks for a name that is not there.",
-     "Ask the app with the last line. It sends the same question as your third line."],
+     "Ask the app with the last line. It sends the same question as your third line.",
+     "In the boxes, `-T` and `< /dev/null` say: this command gets no input. Without them, it takes the next line of the box as its input."],
     "The table has three rows. Then `4417`, then `ERROR:  column \"key_code\" does not exist`, and `4417` from the app. The first start needs some minutes, because Docker gets the images.", box(1))
 T2 = step("Make the error, and take it back", 6,
     ["Rename the column with the first line of the box.",
@@ -279,10 +294,10 @@ T3 = step("Find the one difference", 4,
     "From 1 to 2 only `SAVE` and `CHANGE` are new. From 2 to 3 only `READ` is new. From 3 to 4 again only `SAVE` and `CHANGE`.", box(3))
 T4 = step("See who waits", 10,
     ["Run the first two lines of the box. They add two million bookings and one empty column, and `Time` shows how long the column needs.",
-     "Open a second terminal in the same folder, and run `python3 look.py 25` there. Directly after that, run the fourth line in the first terminal.",
-     "Read the slowest answer in the second terminal.",
-     "Start the report in the second terminal: this is the line with `/report.sql`. Directly after that, run the next line in the first terminal. It gives up after two seconds.",
-     "When the report is ready, run the last two lines. They remove the two test columns."],
+     "Run the next five lines, to `cat look.txt`. The sign `&` starts `look.py` behind the other commands, so the customers ask while you add the random column. `wait` waits until `look.py` ends.",
+     "Read the slowest answer in the last two lines.",
+     "Run the next four lines, to `wait`. The report starts behind the others, and your `ALTER TABLE` gives up after two seconds.",
+     "The report is over. Run the last two lines, and remove the two test columns."],
     "The empty column needs some milliseconds. The random one needs some seconds, and the slowest answer is about as long. Beside the report: `ERROR:  canceling statement due to lock timeout`. After the report: `ALTER TABLE`, two times.", box(4))
 T5 = step("Add, and write to both", 6,
     ["Add the new column with the first line of the box.",
@@ -293,9 +308,9 @@ T5 = step("Add, and write to both", 6,
     "The rows 1 to 3 have an empty `key_code`. Row 4 has `9052` in the old column and `7230` in the new one.", box(5))
 T6 = step("Copy, and count", 6,
     ["Run the first two lines of the box. Now both copies write both columns, and Postgres counts the rows that are different.",
-     "In the second terminal, run `python3 look.py 20 change`. It plays customers who get a different car: each time, it writes the code of a different booking.",
-     "In the first terminal, start `batches.py`.",
-     "Read the slowest write in the second terminal.",
+     "Start `look.py 20 change` behind the other commands. It plays customers who get a different car: each time, it writes the code of a different booking.",
+     "Two seconds later, run `batches.py`.",
+     "Wait for `look.py`, and read the slowest write in `look.txt`.",
      "Count again with the last line."],
     "First `2000004` different rows, and at the end `0`. The slowest write needs about one second or less.", box(6))
 T7 = step("Change, and remove", 8,
@@ -307,7 +322,7 @@ T7 = step("Change, and remove", 8,
     "The first try prints `error: null value in column \"code\" ...`, and the second one prints `saved`. Version 3 finds `6618`. At the end, both copies of version 4 have `5 of 5 good, 4417`.", box(7))
 T8 = step("Give a new name only in the answer", 3,
     ["Run the first line of the box. The word `AS` gives the column a different name in the answer.",
-     "Run the last two lines. They remove the containers, the data and the image, so the task starts from zero."],
+     "Run the last two lines. They remove the containers, the data and the image, so the task starts from zero. The file `look.txt` can go too."],
     "The head of the answer is `box_code`, and the value is `4417`. The table still has the column `key_code`.", box(8))
 
 docs = lambda t, u: {"title": t, "url": u, "kind": "docs"}
@@ -378,15 +393,15 @@ L = {
         "title": "Read a migration before it runs",
         "steps": [
             {"say": "A teammate sends this file for a table with two million rows. Read it line by line. The first line is good: the column can be empty, the old version does not see it, and the lock is short.",
-             "code": "ALTER TABLE booking ADD COLUMN key_code text;", "lang": "sql"},
+             "code": "ALTER TABLE booking\n    ADD COLUMN key_code text;", "lang": "sql"},
             {"say": "The second line copies all rows in one command. It locks each row until the end, so writers wait. And version 1 still runs, so it can write a different code after the copy. This line belongs in a program with batches, after the last copy of version 1.",
              "code": "UPDATE booking SET key_code = code;", "lang": "sql"},
             {"say": "The third line reads all rows to see that no place is empty, and it holds the strong lock in this time. It also stops version 1, because this version gives no value for the new column. It belongs to the very end.",
-             "code": "ALTER TABLE booking ALTER COLUMN key_code SET NOT NULL;", "lang": "sql"},
-            {"say": "The last line removes the old column in the same release. Each copy of version 1 fails at once, and there is no way back. It belongs in a different file, some days later.",
-             "code": "ALTER TABLE booking DROP COLUMN code;", "lang": "sql"},
+             "code": "ALTER TABLE booking\n    ALTER COLUMN key_code\n    SET NOT NULL;", "lang": "sql"},
+            {"say": "The last line removes the old column in the same release. Each copy of version 1 fails at once, and there is no way back. It belongs in a different file, one week later or more.",
+             "code": "ALTER TABLE booking\n    DROP COLUMN code;", "lang": "sql"},
             {"say": "So the file of today has only two lines. All other lines wait for their release.",
-             "code": "SET lock_timeout = '2s';\nALTER TABLE booking ADD COLUMN key_code text;", "lang": "sql"}]},
+             "code": "SET lock_timeout = '2s';\nALTER TABLE booking\n    ADD COLUMN key_code text;", "lang": "sql"}]},
     "lab": {
         "title": "Do the full way while customers ask", "minutes": 20,
         "files": ["labs/wheelaway/compose.yaml", "labs/wheelaway/look.py", "labs/wheelaway/batches.py", "labs/wheelaway/versions/v2.py"],
@@ -399,11 +414,11 @@ L = {
         "hints": ["Only one copy changes at a time: `OLD=1 NEW=2`, then `OLD=2 NEW=2`, then `OLD=2 NEW=3`, until both are 4.",
                   "Two things stand between the versions: the copy of the old values before version 3, and `DROP NOT NULL` before version 4.",
                   "`look.py` does not count the second in which a copy starts again. A real load balancer sends the customer to a different copy then."],
-        "done_when": "In both lines of `look.py`, the two numbers before the word `good` are equal, and the table has only `number` and `key_code`. Then clean up with `docker compose down -v`."},
+        "done_when": "In both lines of `look.py`, the two numbers before the word `good` are equal, and the table has only `number` and `key_code`. Then clean up with `docker compose down -v` and `docker image rm wheelaway:1.0`."},
     "drill": {
         "title": "Write the order from memory", "minutes": 4,
         "prompt": "Close this page. Write the full way from `code` to `key_code` as a list: the commands for the table, and the versions of the app between them. Write one short reason beside each line. Then compare.",
-        "answer": {"lang": "md", "src": "1. Set `lock_timeout`, then add `key_code`, empty. Version 1 does not see it.\n2. Start version 2. It writes both columns, and reads the old one.\n3. Wait until the last copy of version 1 is gone. It writes only the old column.\n4. Copy the old values in batches, and count the different rows: 0.\n5. Start version 3. It reads the new column and still writes both, so the way back is open.\n6. Take `NOT NULL` from `code`, because version 4 does not fill it.\n7. Start version 4. It uses only the new column.\n8. Wait some days, look for the old name, then drop `code`."}},
+        "answer": {"lang": "md", "src": "1. Set `lock_timeout`, then add `key_code`, empty. Version 1 does not see it.\n2. Start version 2. It writes both columns, and reads the old one.\n3. Wait until the last copy of version 1 is gone. It writes only the old column.\n4. Copy the old values in batches, and count the different rows: 0.\n5. Start version 3. It reads the new column and still writes both, so the way back is open.\n6. Take `NOT NULL` from `code`, because version 4 does not fill it.\n7. Start version 4. It uses only the new column.\n8. Wait one week, because some reports run weekly. Look for the old name, then drop `code`."}},
     "recap": ["The name of a column stands in the table and in the code of the app, and the two never change in one moment.",
               "In each rollout, two versions use one table, so the table must fit both.",
               "Add, copy, change, remove: after each step, the version before still works.",

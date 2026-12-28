@@ -100,8 +100,8 @@ STEPS = [
     step("Change, and remove", [
         beat("Version three reads the new column, and version two still reads the old one.", None, ["new"], OLD + NEW, [("old", "version 2: 4417", "mint"), ("new", "version 3: 4417", "mint"), ("c1", "code: 4417", "sand"), ("c2", "key_code: 4417", "sand")]),
         beat("Version four does not fill the old column, so this column must accept an empty place.", None, ["new"], [("nt", "mine")], [("old", "version 3", "sand"), ("new", "version 4", "violet"), ("c1", "code: can be empty", "sand")]),
-        beat("Some days later, no program uses the old name any more.", None, ["old", "new"], [], [("old", "version 4", "sand"), ("c1", "code: nobody asks", "sand")]),
-        beat("Now the old column goes away, and only a backup brings it back.", None, ["table"], [], [("c1", "code: removed", "danger"), ("c2", "key_code: 4417", "mint")]),
+        beat("One week later, no program uses the old name, and no report does.", None, ["old", "new"], [], [("old", "version 4", "sand"), ("c1", "code: nobody asks", "sand")]),
+        beat("Now the old column goes away, and only a backup brings it back.", None, ["table"], [], [("c1", "code: removed", "sand"), ("c2", "key_code: 4417", "mint")]),
     ], ("warn", "The limit", "Remove is the only step with no quick way back.")),
 
     step("When you need all four steps", [

@@ -63,11 +63,11 @@
     var arr = function (i, on, bad) { return t.ar('M738,' + (Y[i] + 85) + ' H790', [804, Y[i] + 85], on, bad ? '#C9963A' : '#3F8F5F'); };
     s += band(0, o(1, '@no')) + card(0, 0, 'find', 'A reader', 'SELECT', o(1, '@readers')) + card(0, 1, 'find', 'A reader', 'SELECT', o(1, '@readers')) + arr(0, o(1, '@hurt')) + V.pill(TX + 258, Y[0] + 42, 'both go in', 'ok', o(1, '@hurt'), 22);
     for (var i = 0; i < 5; i++) s += db.lock(TX + 52 + i * 64, Y[0] + 106, 1.5, o(2, i < 1 ? '@weak' : L(2, '@many', 0) + i * 200), 'weak');
-    s += V.cx(TX + 180, Y[0] + 147, 'weak locks: many fit', o(2, '@fit'), 20, V.MUT);
-    s += band(1, o(3, 0)) + card(1, 0, 'find', 'A reader', 'SELECT', o(3, 0)) + card(1, 1, 'source', 'A writer', 'UPDATE', o(3, '@update'), 0) + arr(1, o(3, '@go')) + V.pill(TX + 258, Y[1] + 42, 'both go in', 'ok', o(3, '@go'), 22) + db.lock(TX + 52, Y[1] + 106, 1.5, o(3, '@go'), 'weak') + db.lock(TX + 116, Y[1] + 106, 1.5, o(3, '@go'), 'weak') + V.tx(TX + 156, Y[1] + 98, 'reader sees &#160;4417', o(3, '@old'), 21, V.OK) + V.tx(TX + 156, Y[1] + 132, 'new: 9052', o(3, '@see'), 21, V.MUT);
-    s += band(2, o(4, 0)) + card(2, 1, 'settings', 'Grace', 'ALTER TABLE', o(4, '@alter')) + db.lock(TX + 70, Y[2] + 104, 2.4, o(4, '@strongest')) + V.tx(TX + 124, Y[2] + 100, 'the strongest lock', o(4, '@strongest'), 23) + V.tx(TX + 124, Y[2] + 134, 'no other lock fits', o(4, '@no', 6), 21, V.MUT);
-    s += card(2, 0, 'find', 'A reader', 'must wait', o(5, 0), o(5, '@reader')) + V.sign(414, Y[2] + 40, 1, o(5, '@reader'), 1.1) + V.p(db.box(TX + 150, Y[2] + 24, 212, 36, 9, db.C.look).replace('width="212"', 'width="206"') + db.mono(TX + 253, Y[2] + 49, 'ACCESS EXCLUSIVE', 20, db.C.look[2], 'middle', 700), o(5, '@access'));
-    s += V.pill(TX + 216, Y[2] + 132, 'For how long?', 'look', o(6, '@long'), 23);
+    s += V.cx(TX + 180, Y[0] + 147, 'weak locks: many fit', o(2, '@fit', 3), 20, V.MUT) + V.cx(TX + 180, Y[0] + 147, 'nobody removes a column now', o(3, '@nobody'), 20, V.OK);
+    s += band(1, o(4, 0)) + card(1, 0, 'find', 'A reader', 'SELECT', o(4, 0)) + card(1, 1, 'source', 'A writer', 'UPDATE', o(4, '@update'), 0) + arr(1, o(4, '@go')) + V.pill(TX + 258, Y[1] + 42, 'both go in', 'ok', o(4, '@go'), 22) + db.lock(TX + 52, Y[1] + 106, 1.5, o(4, '@go'), 'weak') + db.lock(TX + 116, Y[1] + 106, 1.5, o(4, '@go'), 'weak') + V.tx(TX + 156, Y[1] + 98, 'reader sees &#160;4417', o(4, '@old'), 21, V.OK) + V.tx(TX + 156, Y[1] + 132, 'new: 9052', o(4, '@see'), 21, V.MUT);
+    s += band(2, o(5, 0)) + card(2, 1, 'settings', 'Grace', 'ALTER TABLE', o(5, '@alter')) + db.lock(TX + 70, Y[2] + 104, 2.4, o(5, '@strongest')) + V.tx(TX + 124, Y[2] + 100, 'the strongest lock', o(5, '@strongest'), 23) + V.tx(TX + 124, Y[2] + 134, 'no other lock fits', o(5, '@no', 7), 21, V.MUT);
+    s += card(2, 0, 'find', 'A reader', 'must wait', o(6, 0), o(6, '@reader')) + V.sign(414, Y[2] + 40, 1, o(6, '@reader'), 1.1) + V.p(db.box(TX + 150, Y[2] + 24, 212, 36, 9, db.C.look).replace('width="212"', 'width="206"') + db.mono(TX + 253, Y[2] + 49, 'ACCESS EXCLUSIVE', 20, db.C.look[2], 'middle', 700), o(6, '@access'));
+    s += V.pill(TX + 216, Y[2] + 132, 'For how long?', 'look', o(7, '@long'), 23);
     return { s: s, dy: 0 };
   };
 })();

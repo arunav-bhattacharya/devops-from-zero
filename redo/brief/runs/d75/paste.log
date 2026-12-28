@@ -1,0 +1,217 @@
+this Mac: 12 cores
+
+######## zsh, marked paste
+
+== box 1: finished, 8 s
+ number | code 
+      1 | 2093
+      2 | 4417
+      3 | 8850
+(3 rows)
+ code 
+ 4417
+(1 row)
+ERROR:  column "key_code" does not exist
+4417
+
+== box 2: finished, 10 s
+ALTER TABLE
+old copy, version 1: 0 of 5 good, error: column "code" does not exist
+new copy, version 4: 5 of 5 good, 4417
+ALTER TABLE
+old copy, version 1: 5 of 5 good, 4417
+new copy, version 4: 0 of 5 good, error: column "key_code" does not exist
+
+== box 3: finished, 0 s
+< # Version 1: the app of today. It knows only the column "code".
+> # Version 2: it writes both columns, and still reads the old one.
+< SAVE = """INSERT INTO booking (number, code)
+<           VALUES (%(number)s, %(code)s)"""
+> SAVE = """INSERT INTO booking (number, code, key_code)
+>           VALUES (%(number)s, %(code)s, %(code)s)"""
+< CHANGE = """UPDATE booking SET code = %(code)s
+> CHANGE = """UPDATE booking SET code = %(code)s, key_code = %(code)s
+< # Version 2: it writes both columns, and still reads the old one.
+< READ = "SELECT code FROM booking WHERE number = %(number)s"
+> # Version 3: it still writes both columns, but it reads the new one.
+> READ = "SELECT key_code FROM booking WHERE number = %(number)s"
+< # Version 3: it still writes both columns, but it reads the new one.
+> # Version 4: the goal. It knows only the column "key_code".
+< SAVE = """INSERT INTO booking (number, code, key_code)
+<           VALUES (%(number)s, %(code)s, %(code)s)"""
+> SAVE = """INSERT INTO booking (number, key_code)
+>           VALUES (%(number)s, %(code)s)"""
+< CHANGE = """UPDATE booking SET code = %(code)s, key_code = %(code)s
+> CHANGE = """UPDATE booking SET key_code = %(code)s
+
+== box 4: finished, 50 s
+INSERT 0 2000000
+ALTER TABLE
+Time: 1.421 ms
+ALTER TABLE
+Time: 6071.628 ms (00:06.072)
+old copy, version 1: 95 of 95 good, 4417, slowest 5.87 s
+new copy, version 1: 95 of 95 good, 4417, slowest 5.88 s
+SET
+ERROR:  canceling statement due to lock timeout
+SET
+ALTER TABLE
+SET
+ALTER TABLE
+
+== box 5: finished, 7 s
+SET
+ALTER TABLE
+saved
+saved
+ number | code | key_code 
+      1 | 2093 | 
+      2 | 4417 | 
+      3 | 8850 | 
+      4 | 9052 | 7230
+(4 rows)
+
+== box 6: finished, 36 s
+ 2000004
+(1 row)
+1999873 rows in 201 batches, 26 s
+the slowest batch: 0.59 s
+old copy, version 2: 94 of 94 good, saved, slowest 0.47 s
+new copy, version 2: 95 of 95 good, saved, slowest 0.50 s
+ count 
+     0
+(1 row)
+
+== box 7: finished, 19 s
+old copy, version 2: 5 of 5 good, 4417
+new copy, version 3: 5 of 5 good, 4417
+error: null value in column "code" of relation "booking" violates not-null constraint
+ALTER TABLE
+saved
+6618
+SET
+ALTER TABLE
+old copy, version 4: 5 of 5 good, 4417
+new copy, version 4: 5 of 5 good, 4417
+
+== box 8: finished, 3 s
+ box_code 
+ 4417
+(1 row)
+Untagged: dfz-d75p:1.0
+
+######## /bin/bash, plain lines
+
+== box 1: finished, 7 s
+ number | code 
+      1 | 2093
+      2 | 4417
+      3 | 8850
+(3 rows)
+ code 
+ 4417
+(1 row)
+ERROR:  column "key_code" does not exist
+4417
+
+== box 2: finished, 11 s
+ALTER TABLE
+old copy, version 1: 0 of 5 good, error: column "code" does not exist
+new copy, version 4: 5 of 5 good, 4417
+ALTER TABLE
+old copy, version 1: 5 of 5 good, 4417
+new copy, version 4: 0 of 5 good, error: column "key_code" does not exist
+
+== box 3: finished, 0 s
+< # Version 1: the app of today. It knows only the column "code".
+> # Version 2: it writes both columns, and still reads the old one.
+< SAVE = """INSERT INTO booking (number, code)
+<           VALUES (%(number)s, %(code)s)"""
+> SAVE = """INSERT INTO booking (number, code, key_code)
+>           VALUES (%(number)s, %(code)s, %(code)s)"""
+< CHANGE = """UPDATE booking SET code = %(code)s
+> CHANGE = """UPDATE booking SET code = %(code)s, key_code = %(code)s
+< # Version 2: it writes both columns, and still reads the old one.
+< READ = "SELECT code FROM booking WHERE number = %(number)s"
+> # Version 3: it still writes both columns, but it reads the new one.
+> READ = "SELECT key_code FROM booking WHERE number = %(number)s"
+< # Version 3: it still writes both columns, but it reads the new one.
+> # Version 4: the goal. It knows only the column "key_code".
+< SAVE = """INSERT INTO booking (number, code, key_code)
+<           VALUES (%(number)s, %(code)s, %(code)s)"""
+> SAVE = """INSERT INTO booking (number, key_code)
+>           VALUES (%(number)s, %(code)s)"""
+< CHANGE = """UPDATE booking SET code = %(code)s, key_code = %(code)s
+> CHANGE = """UPDATE booking SET key_code = %(code)s
+
+== box 4: finished, 49 s
+INSERT 0 2000000
+ALTER TABLE
+Time: 2.111 ms
+ALTER TABLE
+Time: 3603.646 ms (00:03.604)
+old copy, version 1: 107 of 107 good, 4417, slowest 3.40 s
+new copy, version 1: 107 of 107 good, 4417, slowest 3.42 s
+SET
+ERROR:  canceling statement due to lock timeout
+SET
+ALTER TABLE
+SET
+ALTER TABLE
+
+== box 5: finished, 4 s
+SET
+ALTER TABLE
+saved
+saved
+ number | code | key_code 
+      1 | 2093 | 
+      2 | 4417 | 
+      3 | 8850 | 
+      4 | 9052 | 7230
+(4 rows)
+
+== box 6: finished, 24 s
+ 2000004
+(1 row)
+1999934 rows in 201 batches, 11 s
+the slowest batch: 0.10 s
+old copy, version 2: 98 of 98 good, saved, slowest 0.10 s
+new copy, version 2: 98 of 98 good, saved, slowest 0.10 s
+ count 
+     0
+(1 row)
+
+== box 7: finished, 15 s
+old copy, version 2: 5 of 5 good, 4417
+new copy, version 3: 5 of 5 good, 4417
+error: null value in column "code" of relation "booking" violates not-null constraint
+ALTER TABLE
+saved
+6618
+SET
+ALTER TABLE
+old copy, version 4: 5 of 5 good, 4417
+new copy, version 4: 5 of 5 good, 4417
+
+== box 8: finished, 2 s
+ box_code 
+ 4417
+(1 row)
+Untagged: dfz-d75p:1.0
+
+######## a new column with NOT NULL
+$ docker compose exec db psql -c "ALTER TABLE booking ADD COLUMN key_code text NOT NULL"
+ERROR:  column "key_code" of relation "booking" contains null values
+$ docker compose exec db psql -c "ALTER TABLE booking ADD COLUMN key_code text NOT NULL DEFAULT 'none'"
+ALTER TABLE
+$ curl -s -d 7230 localhost:8001/code/4
+saved
+$ docker compose exec db psql -c "SELECT * FROM booking ORDER BY number"
+number | code | key_code 
+--------+------+----------
+      1 | 2093 | none
+      2 | 4417 | none
+      3 | 8850 | none
+      4 | 7230 | none
+(4 rows)

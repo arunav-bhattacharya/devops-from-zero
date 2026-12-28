@@ -28,7 +28,8 @@
     s += V.pill(640, 540, 'Who fills the new column? The app, for each new booking', 0, o(1, '@app', 2), 26);
     s += db.wire(B.O, G, 1, o(0), 0, fO) + db.wire(B.N, G, 1, o(0), 0, fN);
     s += t.ide(96, 448, 476, 200, 'v1.py', o(2, 0, 5)) + t.ide(584, 448, 600, 200, 'v2.py', o(3, 0, 5));
-    [['INSERT INTO booking (number, code)', o(2, '@saves', 5, ['2@saves'])], ['VALUES (%(number)s, %(code)s)', o(2, '@two', 5, ['2@two'])]].forEach(function (q, i) { s += t.src(104, 526 + i * 36, 460, 0, q[0], q[1]); });
+    [['INSERT INTO booking (number, code)', o(2, '@insert', 5, ['2@insert'])], ['VALUES (%(number)s, %(code)s)', o(2, '@two', 5, ['2@two'])]].forEach(function (q, i) { s += t.src(104, 526 + i * 36, 460, 0, q[0], q[1]); });
+    s += V.tx(118, 612, '%(code)s: the app puts the code in', o(2, '@values', 5), 20, '#9FB6D9');
     [['INSERT INTO booking (number, code, ' + g('key_code') + ')', o(3, '@writes', 5, ['3@writes'])], ['VALUES (%(number)s, %(code)s, ' + g('%(code)s') + ')', o(3, '@two', 5, ['3@two'])], ['SELECT code FROM booking ...', o(4, '@reads', 5, ['4@reads'])]].forEach(function (q, i) { s += t.src(592, 526 + i * 36, 584, 0, q[0], q[1]); });
     s += db.ringR(G, 1, o(4, '@frank', 5)) + V.tx(896, G.cy(1) + 8, 'still empty for Frank', o(4, '@new', 5), 23, V.MUT);
     s += T.s + T.l(0, '$ OLD=1 NEW=2 docker compose up -d --wait', o(5, '@starts', 6, ['5@starts'])) + T.l(1, '$ python3 look.py', o(5, '@now', 6)) + T.l(2, V.look('old', 1, '5 of 5', '4417'), o(5, '@both', 6)) + T.l(3, V.look('new', 2, '5 of 5', '4417'), o(5, '@both+100', 6)) + db.result(B.O, '5 of 5', 'ok', o(5, '@both', 6)) + db.result(B.N, '5 of 5', 'ok', o(5, '@both', 6));
