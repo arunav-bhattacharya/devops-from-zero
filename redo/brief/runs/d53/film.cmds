@@ -1,0 +1,58 @@
+## the film
+docker compose up -d --wait
+@python3 ask.py --wait 'sum(rate(campus_responses_total{service="courses"}[1m])) > 5.9' >/dev/null
+curl localhost:8000/
+curl localhost:8000/courses/7
+python3 ask.py 'sum(rate(campus_responses_total[1m]))'
+docker compose stop redis
+curl -w '%{http_code}\n' localhost:8000/
+curl -w '%{http_code}\n' localhost:8000/courses
+curl -w '%{http_code}\n' localhost:8000/courses/7
+@python3 ask.py --wait 'sum(rate(campus_responses_total{service="courses", code=~"5.."}[1m])) / sum(rate(campus_responses_total{service="courses"}[1m])) > 0.914' >/dev/null; sleep 20; until python3 ask.py 'sum(rate(campus_responses_total{service="courses", code=~"5.."}[1m])) / sum(rate(campus_responses_total{service="courses"}[1m]))' | grep -qE '^0.91(6[5-9]|7[0-4])'; do sleep .3; done
+python3 ask.py '
+  sum(rate(campus_responses_total{service="courses", code=~"5.."}[1m]))
+  / sum(rate(campus_responses_total{service="courses"}[1m]))'
+python3 ask.py 'histogram_quantile(0.95, sum by (le) (rate(campus_response_seconds_bucket{service="courses"}[1m])))'
+docker compose start redis
+@date +%s > /tmp/dfz-d53-t
+@until python3 ask.py 'sum(rate(campus_responses_total{service="courses", code=~"5.."}[1m])) < 0.001' | grep -qv rows; do sleep 1; done; echo "back at zero after $(( $(date +%s) - $(cat /tmp/dfz-d53-t) )) s"; rm /tmp/dfz-d53-t
+## no students
+docker compose stop students
+@python3 ask.py --wait 'sum(rate(campus_responses_total{service="courses"}[1m])) == 0' >/dev/null
+python3 ask.py 'sum(rate(campus_responses_total{service="courses", code=~"5.."}[1m])) / sum(rate(campus_responses_total{service="courses"}[1m]))'
+@node $RUNS/shot.cjs $RUNS/pics/nobody.png /d/campus 1440 900
+docker compose start students
+## git
+@rm -f .gitignore.x; mv grafana ../g; git init -q -b main; git add -A; git commit -qm start; mv ../g grafana
+jq empty grafana/dashboards/campus.json
+git add grafana
+git commit -m "Dashboard for the campus"
+## a broken file
+@cp grafana/dashboards/campus.json ../good.json
+@python3 - <<<'import pathlib; p = pathlib.Path("grafana/dashboards/campus.json"); p.write_text(open("../good.json").read().replace("\"title\": \"Errors\",", "\"title\": \"Errors\"", 1))'
+jq empty grafana/dashboards/campus.json
+@sleep 45
+docker compose logs --since 40s grafana | grep -iE 'campus.json|level=error' | tail -3
+curl localhost:3000/api/dashboards/uid/campus | jq -c '.meta | {provisioned, provisionedExternalId, canSave}'
+@cp ../good.json grafana/dashboards/campus.json; rm -f grafana/dashboards/*.x
+## ask Grafana
+curl localhost:3000/api/health
+## Grafana with no Prometheus
+docker compose stop prometheus
+curl localhost:3000/api/health
+@sleep 2
+curl -X POST localhost:3000/api/ds/query -H 'Content-Type: application/json' -d '{"queries":[{"refId":"A","datasource":{"uid":"prometheus"},"expr":"up","instant":true}],"from":"now-5m","to":"now"}'
+docker compose start prometheus
+@sleep 5
+curl -X POST localhost:3000/api/ds/query -H 'Content-Type: application/json' -d '{"queries":[{"refId":"A","datasource":{"uid":"prometheus"},"expr":"sum(rate(campus_responses_total[$__rate_interval]))","range":true,"intervalMs":15000,"maxDataPoints":1000}],"from":"now-30m","to":"now"}' | jq -r '.results.A.frames[0].schema.meta.executedQueryString'
+curl -X POST localhost:3000/api/ds/query -H 'Content-Type: application/json' -d '{"queries":[{"refId":"A","datasource":{"uid":"prometheus"},"expr":"sum(rate(campus_responses_total[$__rate_interval]))","range":true,"intervalMs":600000,"maxDataPoints":1000}],"from":"now-7d","to":"now"}' | jq -r '.results.A.frames[0].schema.meta.executedQueryString'
+## seven days
+python3 make_week.py > prometheus/week.txt
+docker compose exec prometheus promtool tsdb create-blocks-from openmetrics --quiet /etc/prometheus/week.txt /prometheus
+docker compose restart prometheus
+@sleep 5
+python3 ask.py 'max_over_time((sum(rate(week_responses_total{code="503"}[1m])) / sum(rate(week_responses_total[1m])))[7d:10m])'
+python3 ask.py 'max_over_time((sum(rate(week_responses_total{code="503"}[615s])) / sum(rate(week_responses_total[615s])))[7d:10m])'
+@node $RUNS/shot.cjs $RUNS/pics/windows.png /d/windows 1440 900
+@node $RUNS/steps.cjs
+@node $RUNS/shot.cjs $RUNS/pics/windows30.png '/d/windows?from=now-30d&to=now' 1440 900

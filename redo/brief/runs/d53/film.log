@@ -1,0 +1,140 @@
+
+## the film
+$ docker compose up -d --wait
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ Container campus-grafana-1 Started 
+ Container campus-homework-1 Started 
+ Container campus-redis-1 Started 
+ Container campus-library-1 Started 
+ Container campus-prometheus-1 Started 
+ Container campus-redis-1 Healthy 
+ Container campus-courses-1 Started 
+ Container campus-courses-1 Healthy 
+ Container campus-students-1 Started 
+ Container campus-students-1 Healthy 
+ Container campus-prometheus-1 Healthy 
+ Container campus-courses-1 Healthy 
+ Container campus-redis-1 Healthy 
+ Container campus-homework-1 Healthy 
+ Container campus-library-1 Healthy 
+ Container campus-grafana-1 Healthy 
+$ curl localhost:8000/
+Campus, courses: open
+$ curl localhost:8000/courses/7
+courses, number 7
+$ python3 ask.py 'sum(rate(campus_responses_total[1m]))'
+10.487855949848427
+$ docker compose stop redis
+ Container campus-redis-1 Stopped 
+$ curl -w '%{http_code}\n' localhost:8000/
+Campus, courses: open
+200
+$ curl -w '%{http_code}\n' localhost:8000/courses
+this page does not open now
+503
+$ curl -w '%{http_code}\n' localhost:8000/courses/7
+this page does not open now
+503
+$ python3 ask.py '
+  sum(rate(campus_responses_total{service="courses", code=~"5.."}[1m]))
+  / sum(rate(campus_responses_total{service="courses"}[1m]))'
+0.915129151291513
+$ python3 ask.py 'histogram_quantile(0.95, sum by (le) (rate(campus_response_seconds_bucket{service="courses"}[1m])))'
+0.27725
+$ docker compose start redis
+ Container campus-redis-1 Started 
+back at zero after 54 s
+
+## no students
+$ docker compose stop students
+ Container campus-students-1 Stopped 
+$ python3 ask.py 'sum(rate(campus_responses_total{service="courses", code=~"5.."}[1m])) / sum(rate(campus_responses_total{service="courses"}[1m]))'
+NaN
+Skip to main content | Grafana | Starred | Dashboards | Alerting | Dashboards | Campus | Search... | ⌘+k | Sign in | Last 30 minutes | Refresh | Service | courses | ‌ | Errors | Requests | Time (95 of 100) | Does it answer? | Errors since when? | Requests, by code | Time (95 of 100) | Where? One line for each path
+$ docker compose start students
+ Container campus-redis-1 Healthy 
+ Container campus-courses-1 Healthy 
+ Container campus-students-1 Started 
+
+## git
+$ jq empty grafana/dashboards/campus.json
+$ git add grafana
+$ git commit -m "Dashboard for the campus"
+[main ef93ace] Dashboard for the campus
+ 6 files changed, 1456 insertions(+)
+ create mode 100644 grafana/dashboards/campus-old.json
+ create mode 100644 grafana/dashboards/campus.json
+ create mode 100644 grafana/dashboards/practice.json
+ create mode 100644 grafana/dashboards/windows.json
+ create mode 100644 grafana/provisioning/dashboards/campus.yaml
+ create mode 100644 grafana/provisioning/datasources/prometheus.yaml
+
+## a broken file
+$ jq empty grafana/dashboards/campus.json
+jq: parse error: Expected separator between values at line 53, column 19
+$ docker compose logs --since 40s grafana | grep -iE 'campus.json|level=error' | tail -3
+grafana-1  | logger=provisioning.dashboard type=file name=campus t=2026-12-28T16:24:38.753178304Z level=error msg="failed to load dashboard from " file=/var/lib/grafana/dashboards/campus.json error="invalid character '\"' after object key:value pair"
+$ curl localhost:3000/api/dashboards/uid/campus | jq -c '.meta | {provisioned, provisionedExternalId, canSave}'
+{"provisioned":true,"provisionedExternalId":"campus.json","canSave":false}
+
+## ask Grafana
+$ curl localhost:3000/api/health
+{
+  "database": "ok",
+  "version": "13.3.0",
+  "commit": "6f8ce3c693b493043ebcd4787566d2b6b118b0f0"
+}
+## Grafana with no Prometheus
+$ docker compose stop prometheus
+ Container campus-prometheus-1 Stopped 
+$ curl localhost:3000/api/health
+{
+  "database": "ok",
+  "version": "13.3.0",
+  "commit": "6f8ce3c693b493043ebcd4787566d2b6b118b0f0"
+}$ curl -X POST localhost:3000/api/ds/query -H 'Content-Type: application/json' -d '{"queries":[{"refId":"A","datasource":{"uid":"prometheus"},"expr":"up","instant":true}],"from":"now-5m","to":"now"}'
+{"results":{"A":{"error":"Post \"http://prometheus:9090/api/v1/query\": dial tcp: lookup prometheus on 127.0.0.11:53: no such host","errorSource":"downstream","status":502,"frames":[]}}}
+$ docker compose start prometheus
+ Container campus-prometheus-1 Started 
+$ curl -X POST localhost:3000/api/ds/query -H 'Content-Type: application/json' -d '{"queries":[{"refId":"A","datasource":{"uid":"prometheus"},"expr":"sum(rate(campus_responses_total[$__rate_interval]))","range":true,"intervalMs":15000,"maxDataPoints":1000}],"from":"now-30m","to":"now"}' | jq -r '.results.A.frames[0].schema.meta.executedQueryString'
+Expr: sum(rate(campus_responses_total[1m0s]))
+Step: 15s
+$ curl -X POST localhost:3000/api/ds/query -H 'Content-Type: application/json' -d '{"queries":[{"refId":"A","datasource":{"uid":"prometheus"},"expr":"sum(rate(campus_responses_total[$__rate_interval]))","range":true,"intervalMs":600000,"maxDataPoints":1000}],"from":"now-7d","to":"now"}' | jq -r '.results.A.frames[0].schema.meta.executedQueryString'
+Expr: sum(rate(campus_responses_total[10m15s]))
+Step: 10m0s
+
+## seven days
+$ python3 make_week.py > prometheus/week.txt
+$ docker compose exec prometheus promtool tsdb create-blocks-from openmetrics --quiet /etc/prometheus/week.txt /prometheus
+$ docker compose restart prometheus
+ Container campus-prometheus-1 Started 
+$ python3 ask.py 'max_over_time((sum(rate(week_responses_total{code="503"}[1m])) / sum(rate(week_responses_total[1m])))[7d:10m])'
+0
+$ python3 ask.py 'max_over_time((sum(rate(week_responses_total{code="503"}[615s])) / sum(rate(week_responses_total[615s])))[7d:10m])'
+0.3609515996718622
+Skip to main content | Grafana | Starred | Dashboards | Alerting | Dashboards | Seven days, two windows | Search... | ⌘+k | Sign in | Last 7 days | Cancel | Window [1m] | Window [$__rate_interval]
+30m: 
+6h: Expr: sum(rate(week_responses_total{code="503"}[1m0s])) / sum(rate(week_responses_total[1m0s])) | Step: 20s
+24h: Expr: sum(rate(week_responses_total{code="503"}[1m15s])) / sum(rate(week_responses_total[1m15s])) | Step: 1m0s
+7d: Expr: sum(rate(week_responses_total{code="503"}[10m15s])) / sum(rate(week_responses_total[10m15s])) | Step: 10m0s
+30d: Expr: sum(rate(week_responses_total{code="503"}[30m15s])) / sum(rate(week_responses_total[30m15s])) | Step: 30m0s
+Skip to main content | Grafana | Starred | Dashboards | Alerting | Dashboards | Seven days, two windows | Search... | ⌘+k | Sign in | Last 30 days | Refresh | Window [1m] | Window [$__rate_interval]

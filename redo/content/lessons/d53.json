@@ -1,0 +1,1930 @@
+{
+ "id": "d53",
+ "format": 2,
+ "title": "A dashboard that you read in one minute",
+ "minutes": 80,
+ "film": "d53-concept",
+ "terminal": {
+  "dir": "campus",
+  "branch": ""
+ },
+ "lead": "Iris gets an alarm in the evening. Her page has forty-four lines and no unit, so she needs twenty-five minutes for an answer that was there from the start. This lesson builds a page that says it in one minute.",
+ "goal": "By the end, you can build a dashboard that says if an app is broken, since when, and where. You can also keep it as a file in Git.",
+ "before": [
+  {
+   "id": "d50",
+   "idea": "Prometheus visits each program again and again, and keeps its numbers. A label, such as `service`, says to whom a number belongs."
+  },
+  {
+   "id": "d51",
+   "idea": "The error share is the failed requests divided by all requests. `rate()` looks back over a window, for example `[1m]`. And p95 is the time that 95 of 100 requests do not exceed."
+  },
+  {
+   "id": "d21",
+   "idea": "`docker compose up` starts all containers of one file, and `docker compose stop` stops one of them."
+  }
+ ],
+ "warmup": {
+  "q": "A graph in Grafana shows the last seven days. Where are these numbers?",
+  "options": [
+   "In the database of Grafana",
+   "In Prometheus. Grafana asks for them each time",
+   "In the file of the dashboard",
+   "In your browser, from the first visit"
+  ],
+  "answer": 1,
+  "why": "Grafana keeps the questions and the pictures, but no measurements. Part 2 stops Prometheus, and the page is empty."
+ },
+ "sections": [
+  {
+   "h": "Three questions first",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "4.96",
+   "body": "Look at the old page first, and try to find the answer in it. This command shows that the lab works:\n\n```text\n$ curl localhost:8000/\nCampus, courses: open\n$ curl localhost:8000/courses/7\ncourses, number 7\n```\n\nThe campus has three small programs, the services `courses`, `library` and `homework`. Each one counts its answers, and [Prometheus collects these counts](#d50) every 15 seconds.\n\nA dashboard is a page with pictures of such numbers. A person opens it to see if all is well. The old dashboard of the campus has one graph with 44 lines:\n\n| What is wrong | What it does to the reader |\n|---|---|\n| 44 lines on one scale | A small line lies on the floor, below a large one |\n| No unit | 0.9 can be a time, a share or a count |\n| Two lines with the name `value` | The reader cannot ask for the right one |\n| One colour for all lines | The list below the graph does not help |\n\nThe new page starts from three questions, and each one has a reason:\n\n| Question | Why the person on call asks it |\n|---|---|\n| Is it broken? | If not, the work is done |\n| Since when? | Then you can ask what changed in this minute |\n| Where? | You must know which part to repair |\n\nA line that answers none of the three does not belong on this page. It can still be useful: ask Prometheus for it on the day when you need it.",
+   "q": "What must a page say in the first minute?",
+   "refs": [
+    {
+     "title": "Grafana: good dashboards",
+     "url": "https://grafana.com/docs/grafana/latest/visualizations/dashboards/build-dashboards/best-practices/",
+     "kind": "docs"
+    }
+   ],
+   "next": "Where does Grafana get its numbers?",
+   "try": {
+    "title": "Find the answer on the old page",
+    "minutes": 8,
+    "steps": [
+     "Open the folder `labs/campus` in the terminal.",
+     "Run the first line. It starts all containers. The first start also builds the image.",
+     "Run the next two commands. The first one waits until Prometheus has numbers. The second one stops the store of the courses.",
+     "Run the last command. It waits until most requests fail.",
+     "Open `localhost:3000/d/campus-old` in the browser. Search for the line at 0.9, and count the seconds."
+    ],
+    "expect": "A number above 0.9 in the terminal. On the page, two lines have the name `value`, and one of them is at about 0.9.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker compose up -d --wait\npython3 ask.py --wait '\n  sum(rate(campus_responses_total{service=\"courses\"}[1m])) > 5'\ndocker compose stop redis\npython3 ask.py --wait '\n  sum(rate(campus_responses_total{service=\"courses\", code=~\"5..\"}[1m]))\n  / sum(rate(campus_responses_total{service=\"courses\"}[1m])) > 0.9'"
+    }
+   },
+   "no_figure": "Faults and questions with one reason each are tables."
+  },
+  {
+   "h": "Grafana asks, Prometheus answers",
+   "steps": [
+    5,
+    9
+   ],
+   "still": "8.96",
+   "body": "Give Grafana one address, and it can draw each number that Prometheus has. Grafana is a program with a web page. It keeps your questions, sends them to other programs, and draws the answers.\n\nAn entry with such an address is a data source. In the lab, it is a file:\n\n```yaml grafana/provisioning/datasources/prometheus.yaml:7\napiVersion: 1\n\ndatasources:\n  - name: Prometheus\n    type: prometheus\n    uid: prometheus\n    url: http://prometheus:9090\n    isDefault: true\n    jsonData:\n      timeInterval: 15s\n```\n\n| Line | What it says |\n|---|---|\n| `name` | The name in the lists of Grafana |\n| `type` | The language that Grafana must speak: here PromQL |\n| `uid` | A fixed short name. The dashboards use it, so `name` can change |\n| `url` | The container `prometheus`, port 9090 |\n| `isDefault` | A new panel takes this source, if you choose no other one |\n| `timeInterval` | How often Prometheus collects. Part 5 needs it |\n\nWhy is `localhost` wrong in the line `url`? Grafana runs in a container of its own. There, `localhost` is this container, and no Prometheus is in it.\n\nGrafana keeps no measurements. Stop Prometheus, and ask Grafana if it is well:\n\n```text\n$ docker compose stop prometheus\n Container campus-prometheus-1 Stopped\n$ curl localhost:3000/api/health\n{\n  \"database\": \"ok\",\n  \"version\": \"13.3.0\",\n  \"commit\": \"6f8ce3c693b493043ebcd4787566d2b6b118b0f0\"\n}\n```\n\nGrafana still works, but its panels have nothing to draw. They say `No data`, and the box of the errors is green also now. So a colour alone is not an answer. When a panel is empty, look at three places, in this order: does Prometheus run, does it have the number, is the question right?",
+   "q": "Where does Grafana get its numbers?",
+   "refs": [
+    {
+     "title": "Grafana: data sources",
+     "url": "https://grafana.com/docs/grafana/latest/datasources/",
+     "kind": "docs"
+    }
+   ],
+   "next": "How does a number say that it is bad?",
+   "try": {
+    "title": "See that Grafana keeps no numbers",
+    "minutes": 5,
+    "steps": [
+     "Open `localhost:3000/d/campus`. This is the new page.",
+     "Run the first line. Then reload the page in the browser. Each panel says `No data` and has a small red sign.",
+     "Run the second line. Grafana itself is well.",
+     "Run the last line, and reload the page again. The numbers are back."
+    ],
+    "expect": "`\"database\": \"ok\"` from Grafana while Prometheus is stopped. After the start, the old numbers are there too, because Prometheus has them on its disk.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker compose stop prometheus\ncurl localhost:3000/api/health\ndocker compose start --wait prometheus"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, the real outputs and the exact words."
+  },
+  {
+   "h": "A number with a unit and a limit",
+   "steps": [
+    10,
+    15
+   ],
+   "still": "15.96",
+   "body": "Build one number before you build a page. First ask for the number in the terminal:\n\n```text\n$ docker compose stop redis\n Container campus-redis-1 Stopped\n$ python3 ask.py '\n  sum(rate(campus_responses_total{service=\"courses\", code=~\"5..\"}[1m]))\n  / sum(rate(campus_responses_total{service=\"courses\"}[1m]))'\n0.9175627240143369\n```\n\n`redis` is the store of the courses, a small database. Without it, 11 of 12 requests fail, because only the front page needs no store. And 11 / 12 is about 0.917. In the lab, the number moves a little, between 0.915 and 0.919. The upper line of the question counts the failed requests, and the lower line counts all. This is the [error share](#d51).\n\nIn Grafana, a question with its picture is a panel. The box below builds one. These are the pictures that you need most:\n\n| Picture | Its question |\n|---|---|\n| Stat | How much is it now? One large number |\n| Time series | How does it change? A line |\n| Table | Which one of many? |\n| Bar gauge | Who has the most? |\n\nA new panel shows 0.917 in green. This green says nothing. Two settings repair it.\n\n**The unit** says what a number means. It changes the picture, not the number in Prometheus:\n\n| Number | Unit in Grafana | The panel shows |\n|---|---|---|\n| 0.917 | Percent (0.0-1.0) | 91.7% |\n| 91.7 | Percent (0-100) | 91.7% |\n| 0.1 | seconds (s) | 100 ms |\n| 6 | requests/sec (rps) | 6 req/s |\n\nTake care with the two kinds of percent. With the wrong one, 0.917 becomes 0.917%, and this looks like a good day.\n\n**The threshold** is a limit with a colour. A new panel has one at 80, in red. A share is never more than 1, so it never gets there. Write your own limits, as the number is in Prometheus: 0.01 for one percent, and 0.05 for five.\n\nHow do you choose a limit? Ask what a person must do there. Below 1 percent: nothing. From 1 percent: look. From 5 percent: act now. If nobody must do a thing, take no colour.",
+   "q": "How does a number say that it is bad?",
+   "refs": [
+    {
+     "title": "Grafana: make a dashboard",
+     "url": "https://grafana.com/docs/grafana/latest/visualizations/dashboards/build-dashboards/create-dashboard/",
+     "kind": "docs"
+    },
+    {
+     "title": "Grafana: units and other settings",
+     "url": "https://grafana.com/docs/grafana/latest/visualizations/panels-visualizations/configure-standard-options/",
+     "kind": "docs"
+    },
+    {
+     "title": "Grafana: thresholds",
+     "url": "https://grafana.com/docs/grafana/latest/visualizations/panels-visualizations/configure-thresholds/",
+     "kind": "docs"
+    }
+   ],
+   "next": "Which numbers say that it is broken, and since when?",
+   "try": {
+    "title": "Build the panel Errors",
+    "minutes": 12,
+    "steps": [
+     "Run the commands. They make sure that the store is stopped, and ask for the error share.",
+     "Open `localhost:3000/login`. Sign in with the user `admin` and the password `admin`, and click Skip. This is right only on your own computer.",
+     "Open `localhost:3000/dashboard/new`. Click the picture below Panel, then Configure visualization. Click Code, paste the question (the two lines inside the quotes), and click Run queries.",
+     "Click All visualizations, then Stat. The number is green. At the right, write the title `Errors`, and choose the unit `Percent (0.0-1.0)`.",
+     "Go down to Thresholds. Write 0.05 in place of 80. The number gets red."
+    ],
+    "expect": "First about 0.917 in green, then about 91.7% in green, and at the end 91.7% in red. Click Back and Save, if you want to keep the page.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker compose stop redis\npython3 ask.py --wait '\n  sum(rate(campus_responses_total{service=\"courses\", code=~\"5..\"}[1m]))\n  / sum(rate(campus_responses_total{service=\"courses\"}[1m])) > 0.9'"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, the real outputs and the exact words."
+  },
+  {
+   "h": "Two rows: is it broken, since when",
+   "steps": [
+    16,
+    18
+   ],
+   "still": "16.96",
+   "body": "Put the answer to the first question at the top, and at the left. A phone shows the panels one below the other, and the left one comes first.\n\nThe first row has four numbers. These are their questions in `campus.json`. The three points stand for `campus_responses_total{service=\"$service\"}`:\n\n| Panel | Question | Unit |\n|---|---|---|\n| Errors | failed requests / all requests | Percent |\n| Requests | `sum(rate(...[1m]))` | req/s |\n| Time (95 of 100), or p95 | `histogram_quantile(0.95, ...)` | seconds |\n| Does it answer? | `min(up{...})` | yes or no |\n\nEach number closes a gap of another one:\n\n- If a cable breaks, no request arrives. Then `Errors` must divide zero by zero. The box is empty, and still green. Only `Requests` says why: 0.0.\n- If each answer needs ten seconds, `Errors` can still say 0%. Only the time shows it.\n- `up` is 1 when Prometheus can visit the service. In the lab it stays 1 while 91.7% of the requests fail, because the program itself runs. So never read it alone.\n\nThese three things, requests, errors and time, are also known as the RED method: rate, errors, duration.\n\nWhat if nothing failed until now? Then no counter with a code `5..` exists, and the question gives no rows. The panel says `No data`, and a tired reader does not know if this is good. The file uses `or`, as in [Questions to Prometheus with PromQL](#d51). Here the question stands in three lines, and in the file it is one line:\n\n```promql campus.json:2\n(sum(rate(campus_responses_total{service=\"$service\", code=~\"5..\"}[1m]))\n  or 0 * sum(rate(campus_responses_total{service=\"$service\"}[1m])))\n  / sum(rate(campus_responses_total{service=\"$service\"}[1m]))\n```\n\nIf the first line has no rows, the second one gives a zero. Now a good day says 0.0%, in green.\n\nThe second row shows errors, requests and time as lines, over the last 30 minutes. A vertical jump gives you the minute. Compare it with the list of your releases.",
+   "q": "Which numbers say that it is broken, and since when?",
+   "refs": [
+    {
+     "title": "Grafana: good dashboards",
+     "url": "https://grafana.com/docs/grafana/latest/visualizations/dashboards/build-dashboards/best-practices/",
+     "kind": "docs"
+    }
+   ],
+   "next": "Why is a fault not on a long graph?",
+   "try": {
+    "title": "Read the four numbers",
+    "minutes": 5,
+    "steps": [
+     "Open `localhost:3000/d/campus`, and read the first row. Say in one sentence what is wrong.",
+     "Run the first command. The store starts, and the next command waits until no request fails.",
+     "Look at the page again. `Errors` is green, and the line of the second row shows both minutes: the start and the end of the fault.",
+     "Before you run the last three commands, say what `Errors` and `Requests` show when no student comes. After the second one, look at the page."
+    ],
+    "expect": "With no students, `Errors` is empty and green, and `Requests` says 0.0. The last command starts the students again.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker compose start redis\npython3 ask.py --wait '\n  sum(rate(campus_responses_total{service=\"courses\", code=~\"5..\"}[1m])) == 0'\ndocker compose stop students\npython3 ask.py --wait '\n  sum(rate(campus_responses_total{service=\"courses\"}[1m])) == 0'\ndocker compose start students"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, the real outputs and the exact words."
+  },
+  {
+   "h": "A window that grows with the graph",
+   "steps": [
+    19,
+    21
+   ],
+   "still": "21.96",
+   "body": "Write `$__rate_interval` as the window in each question of a graph. Do not write a fixed time there.\n\nA graph is made of points. For each point, Prometheus answers the question one time, and looks back over the window. The way between two points is the step. Grafana chooses it from the time on the screen and the width of the graph. These steps come from the graphs of the lab, which have about 1,000 points:\n\n| Time on the screen | Step | Window `[1m]` sees |\n|---|---|---|\n| 30 minutes | 15 seconds | All |\n| 24 hours | 1 minute | All, but only just |\n| 7 days | 10 minutes | 1 minute of 10 |\n| 30 days | 30 minutes | 1 minute of 30 |\n\nGrafana can say what it asked. This is the same question for both times:\n\n```text\n30 minutes   sum(rate(campus_responses_total[1m0s]))\n7 days       sum(rate(campus_responses_total[10m15s]))\n```\n\n`$__rate_interval` is the larger one of these two times:\n\n- the step and one visit of Prometheus: 10 minutes and 15 seconds;\n- four visits of Prometheus: 1 minute.\n\nWhy four visits? `rate()` needs at least two values in the window, and one visit can fail. This is why the data source has the line `timeInterval`: without it, Grafana does not know your 15 seconds.\n\nA script of the lab invents numbers for seven days, with one fault of four minutes. The highest error share that the two graphs show:\n\n| Window | Highest point |\n|---|---|\n| `[1m]` | 0% |\n| `[$__rate_interval]` | 36.1% |\n\nThe real share was 91.7% in these four minutes. The long window mixes them with six good minutes, so the peak is lower. A long graph shows that something happened. Then make the time shorter, and read the real number.\n\nFor the large numbers of the first row, `[1m]` is right. They ask only for now.",
+   "q": "Why is a fault not on a long graph?",
+   "refs": [
+    {
+     "title": "Grafana: variables and the rate interval for Prometheus",
+     "url": "https://grafana.com/docs/grafana/latest/datasources/prometheus/template-variables/",
+     "kind": "docs"
+    }
+   ],
+   "next": "Which part is broken?",
+   "try": {
+    "title": "Lose a fault, and find it again",
+    "minutes": 6,
+    "steps": [
+     "Run the first two commands. They make the numbers of seven days, and give them to Prometheus.",
+     "Run the third command. Prometheus starts again, and reads them.",
+     "Open `localhost:3000/d/windows`. The two graphs show the same numbers. Only the window is different.",
+     "At the top right, choose Last 30 days in place of Last 7 days. Then look at the peak again."
+    ],
+    "expect": "The upper graph is flat at 0%. The lower one has a peak three days ago. On 30 days, the peak is lower, about 12%, because the window is longer.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "python3 make_week.py > prometheus/week.txt\ndocker compose exec prometheus promtool \\\n  tsdb create-blocks-from openmetrics --quiet \\\n  /etc/prometheus/week.txt /prometheus\ndocker compose restart prometheus"
+    }
+   },
+   "figure": {
+    "title": "The longer the graph, the less a fixed window sees",
+    "lead": "The part of the time that the window [1m] looks at, for four times on the screen.",
+    "svg": "<svg viewBox=\"0 0 700 156\" role=\"img\" aria-label=\"Four bars: how much of the time a fixed window of one minute sees. Graph of 30 minutes: all, 100 percent. 24 hours: 100 percent. 7 days: 10 percent. 30 days: 3 percent.\"><line class=\"axis\" x1=\"102.25\" y1=\"12\" x2=\"102.25\" y2=\"148\"/><text class=\"lbl\" x=\"10\" y=\"33\">30 minutes</text><rect class=\"bar sky\" x=\"102.25\" y=\"17\" width=\"541.25\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"33\" text-anchor=\"end\">100%</text><text class=\"lbl\" x=\"10\" y=\"67\">24 hours</text><rect class=\"bar sky\" x=\"102.25\" y=\"51\" width=\"541.25\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"67\" text-anchor=\"end\">100%</text><text class=\"lbl\" x=\"10\" y=\"101\">7 days</text><rect class=\"bar acc\" x=\"102.25\" y=\"85\" width=\"54.125\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"101\" text-anchor=\"end\">10%</text><text class=\"lbl\" x=\"10\" y=\"135\">30 days</text><rect class=\"bar sky\" x=\"102.25\" y=\"119\" width=\"16.2375\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"135\" text-anchor=\"end\">3%</text></svg>",
+    "phone": "<svg viewBox=\"0 0 340 194\" role=\"img\" aria-label=\"Four bars: how much of the time a fixed window of one minute sees. Graph of 30 minutes: all, 100 percent. 24 hours: 100 percent. 7 days: 10 percent. 30 days: 3 percent.\"><text class=\"lbl\" x=\"10\" y=\"21\">30 minutes</text><rect class=\"bar sky\" x=\"10\" y=\"26\" width=\"273.5\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"40\" text-anchor=\"end\">100%</text><text class=\"lbl\" x=\"10\" y=\"67\">24 hours</text><rect class=\"bar sky\" x=\"10\" y=\"72\" width=\"273.5\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"86\" text-anchor=\"end\">100%</text><text class=\"lbl\" x=\"10\" y=\"113\">7 days</text><rect class=\"bar acc\" x=\"10\" y=\"118\" width=\"27.35\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"132\" text-anchor=\"end\">10%</text><text class=\"lbl\" x=\"10\" y=\"159\">30 days</text><rect class=\"bar sky\" x=\"10\" y=\"164\" width=\"8.205\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"178\" text-anchor=\"end\">3%</text></svg>",
+    "caption": "One minute divided by the step that Grafana took in the lab. With $__rate_interval, each bar is 100%."
+   }
+  },
+  {
+   "h": "One page for all services",
+   "steps": [
+    22,
+    25
+   ],
+   "still": "24.96",
+   "body": "Answer \"where?\" in two ways: a table for the pages of one service, and a list for the services.\n\nThe table has one line for each path. A path is the part of an address after the name, for example `/courses/7`. With the store stopped, the closed row at the bottom shows this:\n\n| Path | Errors | Requests |\n|---|---|---|\n| `/courses/<id>` | 100.0% | 5.0 req/s |\n| `/courses` | 100.0% | 0.5 req/s |\n| `/` | 0.0% | 0.5 req/s |\n\nWhat do the broken lines have in common? This is the next question of a person on call. Here, both pages read from the store.\n\nFor the services, the page has a variable: a place with a name in each question. At the top of the page, you choose what goes into it.\n\n```text\ncampus_responses_total{service=\"$service\"}      in the file\ncampus_responses_total{service=\"library\"}       after you choose library\n```\n\nGrafana fills the list with this question: `label_values(campus_responses_total, service)`. It asks Prometheus for all values of the label `service`. So a new service comes into the list by itself.\n\n| You want | Write in the question |\n|---|---|\n| One service at a time | `service=\"$service\"` |\n| Some services, or `All` | `service=~\"$service\"` |\n\nWhy the other sign? For two services, Grafana writes `library|homework` into the place. This is a pattern, and only `=~` reads patterns. With `=`, the panel is empty.\n\nThe choice also stands in the address of the page: `localhost:3000/d/campus?var-service=library`. Put such a link into the message of your alarm. Then the page opens with the right service.",
+   "q": "Which part is broken?",
+   "refs": [
+    {
+     "title": "Grafana: variables and the rate interval for Prometheus",
+     "url": "https://grafana.com/docs/grafana/latest/datasources/prometheus/template-variables/",
+     "kind": "docs"
+    }
+   ],
+   "next": "How do you keep the page, and change it?",
+   "try": {
+    "title": "Find the place of the fault",
+    "minutes": 6,
+    "steps": [
+     "Run the first command. The store stops again, and the second one waits for the errors.",
+     "On `localhost:3000/d/campus`, click the row `Where?`. Read which pages fail.",
+     "At the top, choose `library`, and then `homework`. Look at `Errors` each time.",
+     "Run the last command. It asks Prometheus for the names in the list."
+    ],
+    "expect": "`/courses` and `/courses/<id>` have 100%, and `/` has 0%. The two other services have 0%. The last command gives three rows.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker compose stop redis\npython3 ask.py --wait '\n  sum(rate(campus_responses_total{service=\"courses\", code=~\"5..\"}[1m]))\n  / sum(rate(campus_responses_total{service=\"courses\"}[1m])) > 0.9'\npython3 ask.py 'count by (service) (campus_responses_total)'"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, the real outputs and the exact words."
+  },
+  {
+   "h": "Keep the page in Git",
+   "steps": [
+    26,
+    29
+   ],
+   "still": "28.96",
+   "body": "Save the page as a file, and let Grafana read the file. Then the page is not lost with the disk of one computer, and each change has a name and a reason.\n\nBehind the picture, a dashboard is a text in the format JSON: names with their values, one inside the other. This is a piece of the panel `Errors`:\n\n```json grafana/dashboards/campus.json:4\n{\n  \"title\": \"Errors\",\n  \"type\": \"stat\",\n  \"fieldConfig\": {\n    \"defaults\": {\n      \"unit\": \"percentunit\",\n      \"decimals\": 1,\n      \"thresholds\": {\n        \"steps\": [\n          {\"color\": \"green\", \"value\": null},\n          {\"color\": \"orange\", \"value\": 0.01},\n          {\"color\": \"red\", \"value\": 0.05}\n        ]\n      }\n    }\n  }\n}\n```\n\nCheck the form, and save the file in Git:\n\n```text\n$ jq empty grafana/dashboards/campus.json\n$ git add grafana\n$ git commit -m \"Dashboard for the campus\"\n[main ef93ace] Dashboard for the campus\n 6 files changed, 1456 insertions(+)\n create mode 100644 grafana/dashboards/campus-old.json\n create mode 100644 grafana/dashboards/campus.json\n create mode 100644 grafana/dashboards/practice.json\n create mode 100644 grafana/dashboards/windows.json\n create mode 100644 grafana/provisioning/dashboards/campus.yaml\n create mode 100644 grafana/provisioning/datasources/prometheus.yaml\n```\n\n`jq empty` prints nothing when the form is right. With a missing comma, it says where the problem is:\n\n```text\n$ jq empty grafana/dashboards/campus.json\njq: parse error: Expected separator between values at line 53, column 19\n```\n\nThe comma is missing at the end of the line before. Such a file does not break the page: in the test, Grafana wrote an error into its log and went on with the old version.\n\nOne more small file says where the dashboards are. Provisioning means that Grafana gets such things from files, at its start:\n\n```yaml grafana/provisioning/dashboards/campus.yaml:6\napiVersion: 1\n\nproviders:\n  - name: campus\n    type: file\n    allowUiUpdates: false\n    updateIntervalSeconds: 30\n    options:\n      path: /var/lib/grafana/dashboards\n```\n\n| Line | What it says |\n|---|---|\n| `allowUiUpdates: false` | The button Save in the browser does not change this page |\n| `updateIntervalSeconds: 30` | Grafana looks for a new file every 30 seconds |\n| `path` | The folder, as the container sees it |\n\nSo how do you change the page? Click Edit and try it in the browser. When it is good, click Save. Grafana says that it cannot save, and shows the new JSON. Copy it into the file, and open a [pull request](#d23).",
+   "q": "How do you keep the page, and change it?",
+   "refs": [
+    {
+     "title": "Grafana: provisioning",
+     "url": "https://grafana.com/docs/grafana/latest/administration/provisioning/",
+     "kind": "docs"
+    }
+   ],
+   "next": "When do you need your own page?",
+   "try": {
+    "title": "Change the page through its file",
+    "minutes": 8,
+    "steps": [
+     "Open `grafana/dashboards/campus.json` in your editor. Find the first `\"title\": \"Errors\"`, and write `\"title\": \"Failed requests\"` there. Save the file.",
+     "Run the first line. No answer means that the form is right.",
+     "Run the next command. It asks Grafana each second until the new title is there.",
+     "Reload the page in the browser. Then sign in, click Edit and Save, and read why Grafana does not save.",
+     "Run the last command. It takes your change back."
+    ],
+    "expect": "`the new page is there`, after 30 seconds at most. In the browser: `This dashboard cannot be saved from the Grafana UI because it has been provisioned from another source.`",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "# Now change the title in grafana/dashboards/campus.json\njq empty grafana/dashboards/campus.json\nuntil curl -s localhost:3000/api/dashboards/uid/campus \\\n  | grep -q 'Failed requests'; do sleep 1; done\necho \"the new page is there\"\ngit checkout grafana/dashboards/campus.json"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds tables, the real outputs and the exact words."
+  },
+  {
+   "h": "When you need it",
+   "steps": [
+    30,
+    32
+   ],
+   "still": "32.96",
+   "body": "Build a page of your own only for an app that your team must repair. For the rest, something simpler is enough:\n\n| You want | Take |\n|---|---|\n| One answer, one time | The page Query of Prometheus |\n| A page for a database or a web server | A ready dashboard from grafana.com |\n| A call at night | An alarm. A page calls nobody |\n| Is our app well? | Your own page with three rows |\n\nA ready dashboard often has 30 panels or more. Keep the ones that answer your three questions.\n\nHow do you know that a page is good? Not the person who built it can say this. Break something on a test system, give the page to a colleague, and count the seconds. Then ask which panel was not clear.\n\nAnd how often must the page ask again? The lab says every 15 seconds, the same time as the visits of Prometheus. Faster gives the same numbers, and only more work for Prometheus.",
+   "q": "When do you need your own page?",
+   "refs": [
+    {
+     "title": "Grafana: good dashboards",
+     "url": "https://grafana.com/docs/grafana/latest/visualizations/dashboards/build-dashboards/best-practices/",
+     "kind": "docs"
+    }
+   ],
+   "next": "The page says that the courses are broken, and since when. But what did the program itself say in this minute? The lesson [Logs beside the graphs with Loki](#d54) puts its words beside the lines.",
+   "no_figure": "Four cases with one answer each are a table."
+  }
+ ],
+ "analogy_part": 2,
+ "analogy": "The film compares the dashboard with the weather map on television.\n\nThe sun or the storm is the first row: one look, and you know. The degrees are the units. The red field of a storm warning is a threshold, a limit with a colour. Your own region is the list at the top of the page. This picture stops at one place: the weather map also shows tomorrow. A dashboard shows only what was measured until now.",
+ "in_your_world": "Your team has a Grafana, or a page in its cloud that works in the same way. Look at the page that the alarm links to. Is the first number the one that a customer feels? Has each panel a unit? Which file does the page come from, and who reads its changes? If nobody knows the file, the page lives only in one database.",
+ "mistake": "The usual mistake is to add one more panel after each incident. Each one is right, and after a year the page has forty. Nobody can read it at night. Before you add a panel, ask which of the three questions it answers. If it answers none, make a second page, or keep only the question.",
+ "compare": {
+  "title": "Which setting helps the reader?",
+  "head": [
+   "Setting",
+   "Without it",
+   "With it"
+  ],
+  "rows": [
+   [
+    "Title",
+    "`value`",
+    "Errors"
+   ],
+   [
+    "Unit",
+    "0.917",
+    "91.7%"
+   ],
+   [
+    "Threshold",
+    "Green, because 0.917 is under 80",
+    "Red from 5%"
+   ],
+   [
+    "`or 0 * ...`",
+    "No data",
+    "0.0%"
+   ],
+   [
+    "`$__rate_interval`",
+    "A short fault is not on the graph",
+    "A peak"
+   ],
+   [
+    "Variable",
+    "Three pages for three services",
+    "One page"
+   ]
+  ],
+  "note": "None of these settings changes a number in Prometheus. They change only what a person understands."
+ },
+ "worked": {
+  "title": "How large is the step of a graph?",
+  "steps": [
+   {
+    "say": "Alice looks at 30 days on a graph with room for about 1,000 points. What does her window see?"
+   },
+   {
+    "say": "30 days have 43,200 minutes. Divide them by the points.",
+    "code": "43,200 minutes / 1,000 = 43 minutes",
+    "lang": "text"
+   },
+   {
+    "say": "Grafana takes a round number near it. In the lab, it asked with a step of 30 minutes.",
+    "code": "sum(rate(week_responses_total[30m15s]))",
+    "lang": "text"
+   },
+   {
+    "say": "With the fixed window `[1m]`, each point looks at one minute. The other minutes are not seen.",
+    "code": "30 minutes - 1 minute = 29 minutes that nobody looks at",
+    "lang": "text"
+   },
+   {
+    "say": "The rate interval takes the step and one visit of 15 seconds. This is the `30m15s` above, and no minute is lost."
+   }
+  ]
+ },
+ "lab": {
+  "title": "Repair a page with four faults",
+  "minutes": 25,
+  "files": [
+   "labs/campus/grafana/dashboards/practice.json",
+   "labs/campus/check_page.py",
+   "labs/campus/README.md"
+  ],
+  "run": "docker compose up -d --wait\npython3 check_page.py grafana/dashboards/practice.json\n# Now repair grafana/dashboards/practice.json\njq empty grafana/dashboards/practice.json\npython3 check_page.py grafana/dashboards/practice.json\ndocker compose stop redis\npython3 ask.py --wait '\n  sum(rate(campus_responses_total{service=\"courses\", code=~\"5..\"}[1m]))\n  / sum(rate(campus_responses_total{service=\"courses\"}[1m])) > 0.9'\ndocker compose start redis\ndocker compose down -v",
+  "steps": [
+   "Start the campus, and open `localhost:3000/d/practice`. It has four panels, and each one has one fault.",
+   "Run `check_page.py`. It reads the file, and names the four faults.",
+   "Repair them in your editor, one after the other. Save the file, and look at the page after 30 seconds.",
+   "Run `jq empty` and the check again, until it says `0 faults`.",
+   "Stop the store. Your page must be red now. At the end, the last line removes all containers and numbers."
+  ],
+  "hints": [
+   "The limits stand below `thresholds`, in `steps`. The number is a share, so five percent is 0.05.",
+   "`campus.json` has the same panels with the right settings. Compare the lines `unit` and `expr`.",
+   "In a graph, the window is `[$__rate_interval]`. In the question of a large number, `[1m]` can stay."
+  ],
+  "done_when": "`check_page.py` says `4 panels, 0 faults`. With the store stopped, `Errors` is red and says about 91.7%. When you choose `library`, all four panels change."
+ },
+ "drill": {
+  "title": "Read a page in one minute",
+  "minutes": 4,
+  "prompt": "Close this page. A dashboard says this:\n\n Errors: green, with no number. Requests: 0.0 req/s. Time: empty. Does it answer? yes.\n\nThe line of the requests fell from 6 to 0 at 14:20. Write down: is it broken? Since when? Where do you look first, and why not in the app?",
+  "answer": {
+   "lang": "md",
+   "src": "1. Yes, it is broken. The students get nothing, although no request fails.\n2. Since 14:20, because the line of the requests falls there.\n3. Look at the way to the app first: the name, the network, the server in front of it. The app answers the visits of Prometheus, so the program runs.\n4. `Errors` is empty, because zero divided by zero has no answer. An empty box is not good news, also when it is green."
+  }
+ },
+ "recap": [
+  "A dashboard answers three questions in one minute: is it broken, since when, and where.",
+  "Grafana asks and draws. The numbers stay in Prometheus.",
+  "A panel is one question with one picture. Its unit says what the number means.",
+  "A threshold is a limit with a colour. A new panel has it at 80, and this is wrong for a share.",
+  "In a graph, the window is `$__rate_interval`. A variable makes one page for all services.",
+  "The page is a JSON file in Git, and Grafana loads it at its start."
+ ],
+ "quiz": [
+  {
+   "q": "All panels are empty. `localhost:3000/api/health` says that Grafana is well. What do you check first?",
+   "options": [
+    "If the disk of Grafana is full",
+    "If Prometheus runs, because Grafana asks it for each number",
+    "If the file of the dashboard is in Git",
+    "If the browser is new"
+   ],
+   "answer": 1,
+   "why": "Grafana keeps no measurements. If its source does not answer, it has nothing to draw."
+  },
+  {
+   "q": "A new panel shows an error share of 0.917 in green. Why?",
+   "options": [
+    "0.917 is a good value",
+    "Prometheus sends the colour",
+    "The first limit of a new panel is 80, and a share is never more than 1",
+    "Green means that the number is new"
+   ],
+   "answer": 2,
+   "why": "Each new panel has the limit 80. For a share, write 0.05. And give it the unit, so a person sees 91.7%."
+  },
+  {
+   "q": "A fault of four minutes is on the graph of 30 minutes, but not on the graph of seven days. The question has the window `[1m]`. What do you do?",
+   "options": [
+    "Make Prometheus collect faster",
+    "Write `[$__rate_interval]` as the window",
+    "Write `[7d]` as the window",
+    "Give the graph a red limit"
+   ],
+   "answer": 1,
+   "why": "On seven days, the points are ten minutes apart, and each one looks at one minute. The rate interval is as wide as the gap."
+  },
+  {
+   "q": "`Errors` is green and has no number. `Requests` says 0.0 req/s, at noon. What is true?",
+   "options": [
+    "All is well",
+    "Nobody reaches the app, so no share exists",
+    "The app is slow",
+    "Grafana is broken"
+   ],
+   "answer": 1,
+   "why": "No request arrives, so there is nothing to divide. This is why the two numbers stand side by side."
+  },
+  {
+   "q": "The error share gives no rows, because no request failed yet. What is the difference between `no rows` and 0?",
+   "from": "d51",
+   "options": [
+    "There is none",
+    "`no rows` means that no such number exists. 0 is a number",
+    "`no rows` is an error in the question",
+    "0 means that Prometheus is stopped"
+   ],
+   "answer": 1,
+   "why": "Before the first failure, no counter with a code `5..` exists. With `or 0 * ...`, the page shows a real zero, and the reader does not need to guess."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Dashboard",
+   "plain": "A page with pictures of numbers. A person looks at it to see if all is well."
+  },
+  {
+   "term": "Grafana",
+   "plain": "A program that asks other programs for numbers and draws the answers on a page."
+  },
+  {
+   "term": "Data source",
+   "plain": "One program that Grafana can ask, with its kind and its address."
+  },
+  {
+   "term": "Panel",
+   "plain": "One box on a dashboard: a question, and a picture for its answer."
+  },
+  {
+   "term": "Threshold",
+   "plain": "A limit that changes the colour of a panel."
+  },
+  {
+   "term": "Rate interval",
+   "plain": "The window `$__rate_interval`. Grafana makes it as wide as the gap between two points."
+  },
+  {
+   "term": "Dashboard variable",
+   "plain": "A place with a name in the questions of a page. You choose its value in a list at the top."
+  },
+  {
+   "term": "Provisioning",
+   "plain": "Grafana reads its sources and dashboards from files, so nobody clicks them together."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "docker compose up -d --wait",
+   "what": "Start the campus, Prometheus and Grafana, and wait until they are ready."
+  },
+  {
+   "cmd": "curl localhost:3000/api/health",
+   "what": "Ask Grafana if it is well."
+  },
+  {
+   "cmd": "python3 ask.py --wait 'up == 0'",
+   "what": "Ask Prometheus each second until a row comes. This script belongs to the lab."
+  },
+  {
+   "cmd": "jq empty grafana/dashboards/campus.json",
+   "what": "Check the form of a JSON file. No answer is good."
+  },
+  {
+   "cmd": "docker compose logs grafana | grep level=error",
+   "what": "Find out why Grafana did not take a file."
+  }
+ ],
+ "explain_back": {
+  "prompt": "The head of the university asks: \"You had a page with forty-four lines. Why did Iris need twenty-five minutes, and why are four numbers better?\" Answer in four sentences.",
+  "answer": "The right number was on the old page, but it had no unit and no clear name, so Iris had to guess. The new page starts with the question that she has in the evening: is it broken? It says 91.7% errors, in red, and below it shows since when and where. A colleague tested it with a fault that we made ourselves, and she had the answer in less than one minute."
+ },
+ "interview": [
+  {
+   "q": "What does Grafana store, and what does it not store?",
+   "a": "It stores dashboards, users and settings, in a small database or in files. It does not store the measurements. For each panel, it sends the question to the data source, for example Prometheus, each time when somebody looks. So an empty page is usually a problem of the source or of the question."
+  },
+  {
+   "q": "How do you build a dashboard for a person on call?",
+   "a": "I start with three questions: is it broken, since when, and where. The first row has the error share, the requests, the time and `up`, as large numbers with units and with limits. The second row shows the same as lines. A closed row has the details. Then I make a fault on a test system, and a colleague reads the page."
+  },
+  {
+   "q": "Why do you use `$__rate_interval` and not `[5m]`?",
+   "a": "The gap between two points of a graph grows with the time on the screen. If the window is shorter than the gap, a short fault falls between two points. `$__rate_interval` is at least as wide as the gap, and at least four visits of Prometheus."
+  },
+  {
+   "q": "How do you stop changes that nobody reviewed?",
+   "a": "The dashboards are JSON files in Git, and Grafana loads them by provisioning, with `allowUiUpdates: false`. In the browser I can try a change, but I cannot save it there. It goes into the file and through a pull request, and a check reads the form of the file."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "What happens when you copy a page out of Grafana, and put it into the folder? Two things can surprise you.\n\nFirst the form. Grafana 13 knows two forms of the JSON. The old one begins with `title` and `panels`, as in the lab. The new one begins like an object of Kubernetes:\n\n```json\n{\n  \"apiVersion\": \"dashboard.grafana.app/v2\",\n  \"kind\": \"Dashboard\",\n  \"metadata\": { \"name\": \"campus\" }\n}\n```\n\nThe button Export gives the new form, and its `Advanced options` have the old one under the name Classic. In the test, Grafana 13.3.0 loaded both forms from the folder. Another version can know only one of them, so test your file with the version of your server.\n\nThen the dollar sign. In the YAML files of the provisioning, Grafana replaces `$NAME` with an environment variable. So a real dollar sign is written `$$` there. In the JSON file of a dashboard, `$service` stays as it is.\n\nThere is also a third way. The Foundation SDK of Grafana is a library: your program describes the page, and writes the JSON. This helps when you have fifty pages with the same rows. For one page, it is only more work.\n\nAnd who may look? The lab permits everybody to look with no sign-in, because each port answers only on your own computer. A Grafana of a team needs a real sign-in. A dashboard shows how many customers you have, and where you are weak."
+ },
+ "sources": [
+  {
+   "title": "Grafana: good dashboards",
+   "url": "https://grafana.com/docs/grafana/latest/visualizations/dashboards/build-dashboards/best-practices/"
+  },
+  {
+   "title": "Grafana: variables and the rate interval for Prometheus",
+   "url": "https://grafana.com/docs/grafana/latest/datasources/prometheus/template-variables/"
+  },
+  {
+   "title": "Grafana: thresholds",
+   "url": "https://grafana.com/docs/grafana/latest/visualizations/panels-visualizations/configure-thresholds/"
+  },
+  {
+   "title": "Grafana: provisioning",
+   "url": "https://grafana.com/docs/grafana/latest/administration/provisioning/"
+  },
+  {
+   "title": "Grafana: make a dashboard",
+   "url": "https://grafana.com/docs/grafana/latest/visualizations/dashboards/build-dashboards/create-dashboard/"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. The service courses needs its store. Prometheus collects the numbers of the courses. Grafana asks Prometheus and draws the answers for Iris. The file campus.json goes into Grafana.",
+  "legend": [
+   [
+    "a question",
+    "req"
+   ],
+   [
+    "a number",
+    "back"
+   ],
+   [
+    "a page or a setting",
+    "msg"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -310,
+    -160,
+    620,
+    384
+   ],
+   "phone": [
+    -212,
+    -220,
+    424,
+    506
+   ]
+  },
+  "slots": {
+   "iris": {
+    "wide": [
+     -224,
+     208
+    ],
+    "phone": [
+     -126,
+     10
+    ]
+   },
+   "graf": {
+    "wide": [
+     -70,
+     104
+    ],
+    "phone": [
+     -10,
+     72
+    ]
+   },
+   "prom": {
+    "wide": [
+     70,
+     -118
+    ],
+    "phone": [
+     120,
+     126
+    ]
+   },
+   "app": {
+    "wide": [
+     210,
+     104
+    ],
+    "phone": [
+     -140,
+     212
+    ]
+   },
+   "store": {
+    "wide": [
+     70,
+     166
+    ],
+    "phone": [
+     40,
+     262
+    ]
+   },
+   "file": {
+    "wide": [
+     -210,
+     -106
+    ],
+    "phone": [
+     100,
+     -190
+    ]
+   }
+  },
+  "things": {
+   "graf": {
+    "kind": "CommandPost",
+    "at": [
+     0,
+     -5
+    ],
+    "phone": [
+     -3,
+     0
+    ],
+    "name": "Grafana",
+    "opts": {
+     "on": "app"
+    }
+   },
+   "prom": {
+    "kind": "CommandPost",
+    "at": [
+     0,
+     5
+    ],
+    "phone": [
+     7,
+     0
+    ],
+    "name": "Prometheus",
+    "opts": {
+     "on": "store"
+    }
+   },
+   "app": {
+    "kind": "Server",
+    "at": [
+     10,
+     5
+    ],
+    "phone": [
+     7,
+     -12
+    ],
+    "name": "Courses",
+    "opts": {
+     "units": 3,
+     "a": 50
+    }
+   },
+   "store": {
+    "kind": "Cylinder",
+    "at": [
+     10,
+     -5
+    ],
+    "phone": [
+     14,
+     -12
+    ],
+    "name": "Store",
+    "opts": {
+     "rx": 26,
+     "h": 26,
+     "icon": "database"
+    }
+   },
+   "file": {
+    "kind": "Form",
+    "at": [
+     -10,
+     -5
+    ],
+    "phone": [
+     -3,
+     12
+    ],
+    "name": "campus.json",
+    "tag": "over",
+    "opts": {
+     "scale": 1.2,
+     "rows": [
+      {
+       "label": "title"
+      },
+      {
+       "label": "unit"
+      }
+     ]
+    }
+   },
+   "iris": {
+    "kind": "Person",
+    "at": [
+     0,
+     -16
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Iris",
+    "opts": {
+     "role": "engineer",
+     "cut": "long",
+     "hair": "#B4552D",
+     "shirt": "#E4DBC8",
+     "wears": "jumper",
+     "skin": "light",
+     "face": "right",
+     "hold": "phone"
+    }
+   },
+   "alice": {
+    "kind": "Person",
+    "at": [
+     0,
+     -16
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Alice",
+    "opts": {
+     "role": "engineer",
+     "cut": "long",
+     "hair": "#8A4B2E",
+     "shirt": "#8E78A8",
+     "wears": "jumper",
+     "skin": "light",
+     "face": "right",
+     "hold": "laptop"
+    }
+   }
+  },
+  "links": {
+   "iris": [
+    "iris",
+    "graf",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "alice": [
+    "alice",
+    "graf",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "ask": [
+    "graf",
+    "prom",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "app": [
+    "app",
+    "prom",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "store": [
+    "app",
+    "store",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "file": [
+    "file",
+    "graf",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "The answer is there, and nobody can read it",
+    "show": [
+     "iris",
+     "graf",
+     "prom",
+     "app",
+     "store"
+    ],
+    "set": {},
+    "links": {
+     "alice": "hide",
+     "file": "hide"
+    },
+    "beats": [
+     {
+      "say": "The store does not answer, so most pages of the courses fail.",
+      "mark": [
+       "store"
+      ],
+      "move": [
+       [
+        "store",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "store",
+        "no answer",
+        "danger"
+       ]
+      ],
+      "links": {
+       "iris": "dashed",
+       "ask": "dashed",
+       "app": "dashed",
+       "store": "solid"
+      }
+     },
+     {
+      "say": "Prometheus knows it, because it collects the numbers of the courses.",
+      "mark": [
+       "prom"
+      ],
+      "move": [
+       [
+        "app",
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "prom",
+        "errors: 0.917",
+        "violet"
+       ]
+      ],
+      "links": {
+       "iris": "dashed",
+       "ask": "dashed",
+       "app": "solid",
+       "store": "dashed"
+      }
+     },
+     {
+      "say": "Grafana draws this number as one line of forty-four, with no unit.",
+      "mark": [
+       "graf"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ],
+       [
+        "ask",
+        "back",
+        900,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "graf",
+        "44 lines, no unit",
+        "danger"
+       ]
+      ],
+      "links": {
+       "iris": "dashed",
+       "ask": "solid",
+       "app": "dashed",
+       "store": "dashed"
+      }
+     },
+     {
+      "say": "Iris reads for twenty-five minutes, and the answer was there from the start.",
+      "mark": [
+       "iris"
+      ],
+      "move": [
+       [
+        "iris",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "iris",
+        "25 minutes",
+        "danger"
+       ]
+      ],
+      "links": {
+       "iris": "solid",
+       "ask": "dashed",
+       "app": "dashed",
+       "store": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "A right number that nobody understands."
+    ],
+    "part": 0
+   },
+   {
+    "title": "Grafana asks, and Prometheus answers",
+    "show": [
+     "iris",
+     "graf",
+     "prom",
+     "app",
+     "store"
+    ],
+    "set": {},
+    "links": {
+     "alice": "hide",
+     "file": "hide"
+    },
+    "beats": [
+     {
+      "say": "Prometheus visits the courses every 15 seconds and keeps the numbers.",
+      "voice": "Prometheus visits the courses every fifteen seconds and keeps the numbers.",
+      "mark": [
+       "prom"
+      ],
+      "move": [
+       [
+        "app",
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "prom",
+        "keeps the numbers",
+        "violet"
+       ]
+      ],
+      "links": {
+       "iris": "dashed",
+       "ask": "dashed",
+       "app": "solid",
+       "store": "dashed"
+      }
+     },
+     {
+      "say": "Iris opens the page, and her browser asks Grafana.",
+      "mark": [
+       "iris"
+      ],
+      "move": [
+       [
+        "iris",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "iris",
+        "opens the page",
+        "sand"
+       ]
+      ],
+      "links": {
+       "iris": "solid",
+       "ask": "dashed",
+       "app": "dashed",
+       "store": "dashed"
+      }
+     },
+     {
+      "say": "Grafana has no numbers of its own, so it asks Prometheus.",
+      "mark": [
+       "graf"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "graf",
+        "keeps no numbers",
+        "violet"
+       ]
+      ],
+      "links": {
+       "iris": "dashed",
+       "ask": "solid",
+       "app": "dashed",
+       "store": "dashed"
+      }
+     },
+     {
+      "say": "The answer comes back, and Grafana draws it for Iris.",
+      "mark": [
+       "graf"
+      ],
+      "move": [
+       [
+        "ask",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "iris",
+        "back",
+        900,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "graf",
+        "draws",
+        "mint"
+       ]
+      ],
+      "links": {
+       "iris": "solid",
+       "ask": "solid",
+       "app": "dashed",
+       "store": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "Grafana draws. Prometheus remembers."
+    ],
+    "part": 1
+   },
+   {
+    "title": "One number gets a unit and a limit",
+    "show": [
+     "alice",
+     "graf",
+     "prom",
+     "app",
+     "store"
+    ],
+    "set": {},
+    "links": {
+     "iris": "hide",
+     "file": "hide"
+    },
+    "beats": [
+     {
+      "say": "Alice makes a panel: one question, and one picture for the answer.",
+      "mark": [
+       "alice"
+      ],
+      "move": [
+       [
+        "alice",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "iris",
+        "a new panel",
+        "violet"
+       ]
+      ],
+      "links": {
+       "alice": "solid",
+       "ask": "dashed",
+       "app": "dashed",
+       "store": "dashed"
+      }
+     },
+     {
+      "say": "Grafana asks for the error share, and the answer is 0.917.",
+      "voice": "Grafana asks for the error share, and the answer is zero point nine one seven.",
+      "mark": [
+       "graf"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ],
+       [
+        "ask",
+        "back",
+        900,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "graf",
+        "0.917",
+        "sand"
+       ]
+      ],
+      "links": {
+       "alice": "dashed",
+       "ask": "solid",
+       "app": "dashed",
+       "store": "dashed"
+      }
+     },
+     {
+      "say": "With the unit percent, the same number says 91.7%.",
+      "voice": "With the unit percent, the same number says ninety-one point seven percent.",
+      "mark": [
+       "graf"
+      ],
+      "move": [
+       [
+        "alice",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "graf",
+        "91.7%",
+        "violet"
+       ]
+      ],
+      "links": {
+       "alice": "solid",
+       "ask": "dashed",
+       "app": "dashed",
+       "store": "dashed"
+      }
+     },
+     {
+      "say": "The limit is 5%, so the panel is red now.",
+      "voice": "The limit is five percent, so the panel is red now.",
+      "mark": [
+       "graf"
+      ],
+      "notes": [
+       [
+        "graf",
+        "91.7%, red",
+        "danger"
+       ]
+      ],
+      "links": {
+       "alice": "dashed",
+       "ask": "dashed",
+       "app": "dashed",
+       "store": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Give each number its unit."
+    ],
+    "part": 2
+   },
+   {
+    "title": "Four numbers say it is broken, a line says since when",
+    "show": [
+     "iris",
+     "graf",
+     "prom",
+     "app",
+     "store"
+    ],
+    "set": {},
+    "links": {
+     "alice": "hide",
+     "file": "hide"
+    },
+    "beats": [
+     {
+      "say": "The first row shows errors, requests, the time, and one yes or no.",
+      "mark": [
+       "graf"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ],
+       [
+        "ask",
+        "back",
+        900,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "graf",
+        "4 large numbers",
+        "violet"
+       ]
+      ],
+      "links": {
+       "iris": "dashed",
+       "ask": "solid",
+       "app": "dashed",
+       "store": "dashed"
+      }
+     },
+     {
+      "say": "Prometheus can visit the courses, so the last number says yes.",
+      "mark": [
+       "app"
+      ],
+      "move": [
+       [
+        "app",
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "app",
+        "answers: yes",
+        "mint"
+       ]
+      ],
+      "links": {
+       "iris": "dashed",
+       "ask": "dashed",
+       "app": "solid",
+       "store": "dashed"
+      }
+     },
+     {
+      "say": "But the courses cannot reach their store, so 91.7% of the requests fail.",
+      "voice": "But the courses cannot reach their store, so ninety-one point seven percent of the requests fail.",
+      "mark": [
+       "store"
+      ],
+      "move": [
+       [
+        "store",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "store",
+        "no answer",
+        "danger"
+       ]
+      ],
+      "links": {
+       "iris": "dashed",
+       "ask": "dashed",
+       "app": "dashed",
+       "store": "solid"
+      }
+     },
+     {
+      "say": "The second row shows the minute when the line went up.",
+      "mark": [
+       "iris"
+      ],
+      "move": [
+       [
+        "iris",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "iris",
+        "knows since when",
+        "mint"
+       ]
+      ],
+      "links": {
+       "iris": "solid",
+       "ask": "dashed",
+       "app": "dashed",
+       "store": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A yes alone is not good news."
+    ],
+    "part": 3
+   },
+   {
+    "title": "On a long graph, the window must grow",
+    "show": [
+     "alice",
+     "graf",
+     "prom",
+     "app",
+     "store"
+    ],
+    "set": {},
+    "links": {
+     "iris": "hide",
+     "file": "hide"
+    },
+    "beats": [
+     {
+      "say": "Alice looks at seven days, and Grafana asks for one thousand points.",
+      "mark": [
+       "alice"
+      ],
+      "move": [
+       [
+        "alice",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "iris",
+        "7 days",
+        "sand"
+       ]
+      ],
+      "links": {
+       "alice": "solid",
+       "ask": "dashed",
+       "app": "dashed",
+       "store": "dashed"
+      }
+     },
+     {
+      "say": "Between two points are ten minutes, and the question looks at one.",
+      "mark": [
+       "graf"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "graf",
+        "window: 1 minute",
+        "danger"
+       ]
+      ],
+      "links": {
+       "alice": "dashed",
+       "ask": "solid",
+       "app": "dashed",
+       "store": "dashed"
+      }
+     },
+     {
+      "say": "A fault of four minutes falls into the gap, and the line stays flat.",
+      "mark": [
+       "prom"
+      ],
+      "move": [
+       [
+        "ask",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "prom",
+        "4 minutes, not seen",
+        "danger"
+       ]
+      ],
+      "links": {
+       "alice": "dashed",
+       "ask": "solid",
+       "app": "dashed",
+       "store": "dashed"
+      }
+     },
+     {
+      "say": "With the rate interval, the window is as wide as the gap.",
+      "mark": [
+       "graf"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ],
+       [
+        "ask",
+        "back",
+        900,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "graf",
+        "window: 10 min 15 s",
+        "mint"
+       ],
+       [
+        "prom",
+        "4 minutes, seen",
+        "mint"
+       ]
+      ],
+      "links": {
+       "alice": "dashed",
+       "ask": "solid",
+       "app": "dashed",
+       "store": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Write $__rate_interval in each graph."
+    ],
+    "part": 4
+   },
+   {
+    "title": "A table and a list say where it is broken",
+    "show": [
+     "iris",
+     "graf",
+     "prom",
+     "app",
+     "store"
+    ],
+    "set": {},
+    "links": {
+     "alice": "hide",
+     "file": "hide"
+    },
+    "beats": [
+     {
+      "say": "The table shows that only the pages with the store fail.",
+      "mark": [
+       "app"
+      ],
+      "move": [
+       [
+        "store",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "app",
+        "/courses: 100% errors",
+        "danger"
+       ]
+      ],
+      "links": {
+       "iris": "dashed",
+       "ask": "dashed",
+       "app": "dashed",
+       "store": "solid"
+      }
+     },
+     {
+      "say": "The front page needs no store, and it has no errors.",
+      "mark": [
+       "app"
+      ],
+      "move": [
+       [
+        "app",
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "app",
+        "front page: 0% errors",
+        "mint"
+       ]
+      ],
+      "links": {
+       "iris": "dashed",
+       "ask": "dashed",
+       "app": "solid",
+       "store": "dashed"
+      }
+     },
+     {
+      "say": "At the top, Iris chooses one of three services from a list.",
+      "mark": [
+       "iris"
+      ],
+      "move": [
+       [
+        "iris",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "iris",
+        "chooses library",
+        "violet"
+       ]
+      ],
+      "links": {
+       "iris": "solid",
+       "ask": "dashed",
+       "app": "dashed",
+       "store": "dashed"
+      }
+     },
+     {
+      "say": "Grafana puts this name into each question and asks again.",
+      "mark": [
+       "graf"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ],
+       [
+        "ask",
+        "back",
+        900,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "graf",
+        "$service = library",
+        "violet"
+       ],
+       [
+        "prom",
+        "library: 0% errors",
+        "mint"
+       ]
+      ],
+      "links": {
+       "iris": "dashed",
+       "ask": "solid",
+       "app": "dashed",
+       "store": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "One page serves all services."
+    ],
+    "part": 5
+   },
+   {
+    "title": "The page is a file, and Grafana loads it",
+    "show": [
+     "alice",
+     "graf",
+     "prom",
+     "app",
+     "store",
+     "file"
+    ],
+    "set": {},
+    "links": {
+     "iris": "hide"
+    },
+    "beats": [
+     {
+      "say": "Alice saves the page as the file campus.json and puts it into Git.",
+      "voice": "Alice saves the page as the file campus dot jason and puts it into Git.",
+      "mark": [
+       "file"
+      ],
+      "notes": [
+       [
+        "file",
+        "in Git",
+        "violet"
+       ]
+      ],
+      "links": {
+       "alice": "dashed",
+       "ask": "dashed",
+       "app": "dashed",
+       "store": "dashed",
+       "file": "dashed"
+      }
+     },
+     {
+      "say": "Grafana reads the file at its start, with no click.",
+      "mark": [
+       "graf"
+      ],
+      "move": [
+       [
+        "file",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "graf",
+        "page: loaded",
+        "mint"
+       ]
+      ],
+      "links": {
+       "alice": "dashed",
+       "ask": "dashed",
+       "app": "dashed",
+       "store": "dashed",
+       "file": "solid"
+      }
+     },
+     {
+      "say": "Somebody changes the page in the browser, and Grafana does not save it.",
+      "mark": [
+       "graf"
+      ],
+      "move": [
+       [
+        "alice",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "graf",
+        "cannot save",
+        "sand"
+       ]
+      ],
+      "links": {
+       "alice": "solid",
+       "ask": "dashed",
+       "app": "dashed",
+       "store": "dashed",
+       "file": "dashed"
+      }
+     },
+     {
+      "say": "The change goes into the file, and it is there in 30 seconds or less.",
+      "voice": "The change goes into the file, and it is there in thirty seconds or less.",
+      "mark": [
+       "file"
+      ],
+      "move": [
+       [
+        "file",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "file",
+        "new version",
+        "mint"
+       ],
+       [
+        "graf",
+        "page: new version",
+        "mint"
+       ]
+      ],
+      "links": {
+       "alice": "dashed",
+       "ask": "dashed",
+       "app": "dashed",
+       "store": "dashed",
+       "file": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Change the file, not the browser."
+    ],
+    "part": 6
+   },
+   {
+    "title": "The next evening, one look is enough",
+    "show": [
+     "iris",
+     "graf",
+     "prom",
+     "app",
+     "store"
+    ],
+    "set": {},
+    "links": {
+     "alice": "hide",
+     "file": "hide"
+    },
+    "beats": [
+     {
+      "say": "The store stops again, and an alarm calls Iris.",
+      "mark": [
+       "store"
+      ],
+      "move": [
+       [
+        "store",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "store",
+        "no answer",
+        "danger"
+       ]
+      ],
+      "links": {
+       "iris": "dashed",
+       "ask": "dashed",
+       "app": "dashed",
+       "store": "solid"
+      }
+     },
+     {
+      "say": "She opens the page: it is broken, and since three minutes.",
+      "mark": [
+       "graf"
+      ],
+      "move": [
+       [
+        "iris",
+        "req"
+       ],
+       [
+        "iris",
+        "back",
+        1500,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "graf",
+        "91.7%, red",
+        "danger"
+       ]
+      ],
+      "links": {
+       "iris": "solid",
+       "ask": "dashed",
+       "app": "dashed",
+       "store": "dashed"
+      }
+     },
+     {
+      "say": "Only the courses are red, so she knows where to repair.",
+      "mark": [
+       "iris"
+      ],
+      "notes": [
+       [
+        "iris",
+        "knows where",
+        "mint"
+       ]
+      ],
+      "links": {
+       "iris": "dashed",
+       "ask": "dashed",
+       "app": "dashed",
+       "store": "dashed"
+      }
+     },
+     {
+      "say": "She starts the store again, and soon the number is green.",
+      "mark": [
+       "store"
+      ],
+      "move": [
+       [
+        "store",
+        "req"
+       ],
+       [
+        "app",
+        "back"
+       ],
+       [
+        "ask",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "store",
+        "answers",
+        "mint"
+       ],
+       [
+        "graf",
+        "0.0%, green",
+        "mint"
+       ]
+      ],
+      "set": {
+       "store": {}
+      },
+      "links": {
+       "iris": "dashed",
+       "ask": "solid",
+       "app": "solid",
+       "store": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Count the seconds on your page today."
+    ],
+    "part": 7
+   }
+  ]
+ }
+}

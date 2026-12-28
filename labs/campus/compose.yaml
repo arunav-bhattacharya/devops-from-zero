@@ -1,0 +1,90 @@
+# The campus and the programs that watch it. Start:  docker compose up -d --wait     Stop:  docker compose down -v
+# All ports answer only on this computer (127.0.0.1).
+services:
+  courses:
+    build: &app .
+    environment:
+      SERVICE: courses
+      LIST: courses
+      STORE: redis                 # only this service needs the store
+    ports:
+      - "127.0.0.1:${COURSES_PORT:-8000}:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck: &health
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 5m
+      timeout: 2s
+      start_period: 20s
+      start_interval: 1s
+
+  library:
+    build: *app
+    environment:
+      SERVICE: library
+      LIST: books
+    healthcheck: *health
+
+  homework:
+    build: *app
+    environment:
+      SERVICE: homework
+      LIST: homework
+    healthcheck: *health
+
+  redis:                           # the store of the courses
+    image: redis:8.10.3
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5m
+      timeout: 2s
+      start_period: 20s
+      start_interval: 1s
+
+  students:                        # about ten requests each second
+    image: python:3.13-slim
+    init: true
+    command: python3 -u /students.py
+    volumes:
+      - ./students.py:/students.py:ro
+    depends_on:
+      courses:
+        condition: service_healthy
+
+  prometheus:                      # keeps the numbers
+    image: prom/prometheus:v3.16.0
+    ports:
+      - "127.0.0.1:${PROM_PORT:-9090}:9090"
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - numbers:/prometheus
+    healthcheck:
+      test: wget -q --spider http://localhost:9090/-/ready
+      interval: 5m
+      start_period: 60s
+      start_interval: 1s
+
+  grafana:                         # asks Prometheus and draws the answers
+    image: grafana/grafana:13.3.0
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"      # everybody on this computer can look, with no sign-in
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer     # to build, sign in: user admin, password admin
+      GF_USERS_DEFAULT_THEME: light
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - boards:/var/lib/grafana
+    healthcheck:
+      test: wget -q --spider http://localhost:3000/api/health
+      interval: 5m
+      start_period: 120s
+      start_interval: 1s
+
+volumes:
+  numbers:
+  boards:

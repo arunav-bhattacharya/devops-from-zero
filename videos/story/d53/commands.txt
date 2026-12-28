@@ -1,0 +1,15 @@
+docker compose up -d --wait
+
+docker compose stop redis
+
+python3 ask.py '
+  sum(rate(campus_responses_total{service="courses", code=~"5.."}[1m]))
+  / sum(rate(campus_responses_total{service="courses"}[1m]))'
+
+docker compose start redis
+
+jq empty grafana/dashboards/campus.json
+
+git add grafana
+
+git commit -m "Dashboard for the campus"

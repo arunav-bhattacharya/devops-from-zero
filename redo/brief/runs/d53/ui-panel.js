@@ -1,0 +1,22 @@
+const B = async () => console.log('   BUTTONS ' + (await p.evaluate(() => [...document.querySelectorAll('button,a[role=button],[role=tab],[role=menuitem],[role=option],[role=radio],input,textarea')].map((e) => (e.innerText || e.getAttribute('aria-label') || e.placeholder || '').trim().replace(/\n/g, ' ')).filter(Boolean).join(' ; '))).replace(/^.*Undock menu ; /, '').slice(0, 2500));
+const T = async (n, ...f) => { console.log('\n# ' + n); let ok = 0; for (const g of f) { try { await g(); ok = 1; break; } catch (e) { console.log('NO ' + e.message.split('\n')[0].slice(0, 160)); } } await pic('ui-' + n); if (process.env.TALK || !ok) { await words(); await B(); } return ok; };
+const tx = (s) => p.getByText(s, { exact: true }).first().click({ timeout: 25000 }), rx = (r) => p.getByText(r).first().click({ timeout: 25000 }), al = (s) => p.locator(`[aria-label*="${s}" i]`).first().click({ timeout: 25000 });
+const Q = 'sum(rate(campus_responses_total{service="courses", code=~"5.."}[1m])) / sum(rate(campus_responses_total{service="courses"}[1m]))';
+
+const box = (label) => p.locator(`xpath=//*[normalize-space(text())="${label}"]/following::input[1]`).first();
+await p.goto(G + '/dashboard/new'); await p.waitForTimeout(3000);
+await pic('build-1');
+await T('add', async () => { await p.getByText('Drag or click to add a panel').waitFor(); for (let i = 0; i < 6 && !(await p.getByText('Configure visualization').count()); i++) { await p.waitForTimeout(3000); await p.mouse.click(1262, 264); await p.waitForTimeout(3000); } });
+await tx('Configure visualization'); await p.waitForTimeout(2000);
+await p.getByRole('radio', { name: 'Code' }).click({ force: true }); await p.locator('.monaco-editor').first().click(); await p.keyboard.insertText(Q); await p.keyboard.press('Shift+Enter'); await p.waitForTimeout(2500);
+await tx('All visualizations'); await p.waitForTimeout(1500); await rx(/^Stat$/); await p.waitForTimeout(1500);
+await T('m2', async () => { await box('Title').fill('Errors'); await p.keyboard.press('Tab'); });
+await pic('build-2');
+await T('m3', async () => { const u = box('Unit'); await u.scrollIntoViewIfNeeded(); await u.click(); await p.keyboard.type('percent (0'); });
+await T('m4', () => rx(/Percent \(0\.0-1\.0\)/));
+await T('m5', async () => { const h = p.getByText('Thresholds', { exact: true }).first(); await h.scrollIntoViewIfNeeded(); await p.waitForTimeout(500); });
+await T('limit', async () => { const n = await p.locator('input').evaluateAll((L) => L.findIndex((e) => e.value === '80')); const v = p.locator('input').nth(n); console.log('the first limit is', await v.inputValue()); await v.fill('0.05'); await p.keyboard.press('Tab'); });
+await pic('build-3'); console.log('the colour of the number: ' + await p.evaluate(() => { const e = [...document.querySelectorAll('span,div')].filter((x) => /^9\d(\.\d)?$/.test(x.textContent)).pop(); return e ? getComputedStyle(e).color : 'none'; }));
+await T('m10', () => rx(/^Back$/)); await T('m11', () => tx('Save'));
+await T('m12', async () => { await box('Title').fill('My page'); await p.getByRole('button', { name: 'Save', exact: true }).last().click(); });
+await pic('build-4'); console.log('url ' + p.url());
