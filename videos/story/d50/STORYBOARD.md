@@ -72,7 +72,7 @@ Total: about 13:18.
 1. The shop itself still runs. Can Leo not ask the shop?
 2. Yes, he can. The shop shows its numbers on a small page.
 3. The page says: forty requests wait for their answer now.
-4. But is forty much? And how many were it before the shop got slow?
+4. But is forty much? And how many were there before the shop got slow?
 5. The page does not know this. It shows only this moment.
 6. Leo needs the last hour, with a time at each number. Exactly this is gone.
 
@@ -226,7 +226,7 @@ Total: about 13:18.
 2. The colleague added a third one: customer. It is only one word.
 3. Leo starts the shop with this change. A script sends one thousand customers, and each one pays.
 4. He counts only this metric, and gets one thousand time series. One for each customer.
-5. In the test of the colleague were three customers, so it had three. No error, and no alarm.
+5. The test of the colleague had three customers, so it made three rows. No error, and no alarm.
 6. And these numbers multiply: the customers, the pages, and the copies of the shop.
 
 ### 17. Until the memory is full

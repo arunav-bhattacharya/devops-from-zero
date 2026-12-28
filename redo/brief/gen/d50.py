@@ -97,19 +97,21 @@ S3 = """A time series is a name, one set of labels, and many pairs of a time and
 
 The kind of the metric decides which question you can ask:
 
-| Kind | Example in the shop | Question | Do not |
-|---|---|---|---|
-| Counter | `shop_orders_total` | How fast does it grow? | Show the raw count: it falls to zero at each restart |
-| Gauge | `shop_requests_now` | What is it now? | Calculate how fast it grows |
-| Histogram | `shop_response_seconds` | How many were faster than 0.3 seconds? | Take an average only |
-
-A histogram writes three names. For one path of the shop, this makes 11 time series:
-
-| Name | Time series | What it is |
+| Kind | Question | Do not |
 |---|---|---|
-| `shop_response_seconds_bucket` | 9 | One for each box. The label `le` is the limit (less than or equal), and `+Inf` counts all |
-| `shop_response_seconds_sum` | 1 | All times added |
-| `shop_response_seconds_count` | 1 | The number of answers |
+| Counter | How fast does it grow? | Show the raw count: it falls to zero at each restart |
+| Gauge | What is it now? | Calculate a rate of it |
+| Histogram | How many were faster than 0.3 seconds? | Take an average only |
+
+The shop has one of each kind: the counter `shop_orders_total`, the gauge `shop_requests_now` and the histogram `shop_response_seconds`.
+
+A histogram writes three names. Each one begins with the name of the histogram. For one path of the shop, this makes 11 time series:
+
+| End of the name | What it is |
+|---|---|
+| `_bucket` | 9 time series, one for each box. The label `le` is the limit (less than or equal), and `+Inf` counts all |
+| `_sum` | 1 time series: all times added |
+| `_count` | 1 time series: the number of answers |
 
 Each box contains the smaller boxes. So the box 0.3 divided by the box `+Inf` is the share of the answers that took 0.3 seconds or less.
 
@@ -180,12 +182,13 @@ S6 = """For one small app, start with one check from outside. Use Prometheus whe
 | "What did customer 17 do?" | The log, or a trace |
 | Exact amounts, such as an invoice | The database. Prometheus sees only the value at each visit |
 
-How much disk do you need? The documentation gives 1 to 2 bytes for one sample, and Prometheus keeps the numbers for 15 days with no other setting. The full lab has about 2,300 time series:
+How much disk do you need? The documentation gives 1 to 2 bytes for one sample, and Prometheus keeps the numbers for 15 days with no other setting. The full lab has about 2,300 time series, and each one gets a sample every 15 seconds:
 
 ```text
-2,300 time series / 15 seconds         = 153 samples each second
-153 x 1,296,000 seconds (15 days)      = about 199 million samples
-199 million x 2 bytes                  = about 400 MB
+15 days = 1,296,000 seconds
+2,300 / 15      = 153 each second
+153 x 1,296,000 = 199 million
+199 million x 2 = 400 MB
 ```
 
 Three things double this amount: two times the time series, two times the days, or visits that come two times as frequently.
@@ -245,7 +248,7 @@ T5 = step("Find it, limit it, take it out", 10,
      "Run the lines from `docker compose restart prometheus` to the first `up`. The shop shows too many lines, so its visit fails.",
      "Run the last four lines. They take the bad label out of the shop, wait, and ask again."],
     "`shop_responses_total` has 1000 time series, and the label `customer` has 1000 values. With the limit, `up` of the shop is 0, and the two others are 1. After the repair, all three are 1.",
-    TOP + "\n# Now add the line \"sample_limit: 500\" to prometheus/prometheus.yml\ndocker compose restart prometheus\nsleep 25\npython3 ask.py 'up'\nunset METRICS\n"
+    TOP + "\ndocker compose restart prometheus\nsleep 25\npython3 ask.py 'up'\nunset METRICS\n"
     "docker compose up -d --wait shop\nsleep 20\npython3 ask.py 'up'")
 T6 = step("How large is your Prometheus?", 4,
     ["Run the first line of the box. It is the number of time series in the memory.",
@@ -322,8 +325,8 @@ L = {
         "steps": [
             {"say": "The head of the shop asks: \"How many payments come from each country?\" The shop sends books to 12 countries."},
             {"say": "First question: can you write down all values now? Yes, there are 12, and a new one comes about one time in a year."},
-            {"say": "Now multiply. The counter `shop_responses_total` has 3 paths and 3 codes, so 9 time series at most.",
-             "code": "3 x 3 x 12 = 108 time series, for one copy of the shop", "lang": "text"},
+            {"say": "Now multiply. The counter `shop_responses_total` has 3 paths and 3 codes, so 9 time series at most. With the country, this is the result for one copy of the shop:",
+             "code": "3 x 3 x 12 = 108 time series", "lang": "text"},
             {"say": "That is above the 100 of the documentation, so look for a smaller way. The question is only about payments, not about each page and each code. So make a new counter with one label.",
              "code": "PAID = Counter(\"shop_paid_total\", \"Paid orders\", [\"country\"])", "lang": "python"},
             {"say": "It has 12 time series for each copy, so 36 in all. The histogram does not get the label: there, each country costs 11 time series for each path."},
