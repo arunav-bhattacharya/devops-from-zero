@@ -15,6 +15,8 @@
   var k = KIT, t = k.work, part = k.part, text = k.text, KP = t.KP, B = t.B, NAVY = k.NAVY, GOOD = '#3F8F5F', BAD = '#B4553F', T20 = 'font-size:20px;font-weight:600';
   k.COL = { BLUE: ['#DCE5F4', '#8DA3C4'], OK: ['#E3EFE3', '#7FA487'], RED: ['#F6E9E3', '#C79C8C'], GREY: ['#EEF0F4', '#AEB8CB'] };
 
+  // signs that must stay as they are typed: k.apart('~&gt;') inside a code text. The code font joins ~>, rw------- and [INFO], and the engine asks for it with !important
+  k.apart = function (s) { return '<tspan style="font-feature-settings:\'calt\' 0,\'liga\' 0!important">' + s + '</tspan>'; };
   // ---- from d38
   // a round number: k.num(112, 160, 1, { on: 1 }). (x, y) is its middle
   k.num = function (x, y, n, o) { return part('<circle cx="' + x + '" cy="' + y + '" r="15" fill="' + NAVY + '"/><text x="' + x + '" y="' + (y + 7.4) + '" text-anchor="middle" style="font-size:21px;font-weight:700;fill:#fff">' + n + '</text>', KP(o)); };
