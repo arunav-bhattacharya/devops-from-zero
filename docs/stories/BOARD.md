@@ -2,13 +2,13 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 51, scenes 43, check 22.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 52, scenes 44, check 26.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
 | **Start here** | | | | |
-| d01 What DevOps is | ready | in work |  |  |
-| d02 Set up your laptop | ready | ready |  | 7 to run later (notes) |
+| d01 What DevOps is | ready | ready | in work |  |
+| d02 Set up your laptop | ready | ready | in work | 7 to run later (notes) |
 | **The Linux command line** | | | | |
 | d03 The shell and the file system | ready | ready | ready |  |
 | d04 Search in log files | ready | ready | ready |  |
@@ -21,8 +21,8 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | **Networking and the cloud** | | | | |
 | d10 Names, addresses and ports | ready | ready | ready |  |
 | d11 HTTPS and the server in front | ready | ready | ready | 1 to run later (notes) |
-| d12 A small network in the cloud | ready | ready | in work |  |
-| d13 An AWS account with no stored key | ready | ready | in work | 6 to run later (notes) |
+| d12 A small network in the cloud | ready | ready | ready |  |
+| d13 An AWS account with no stored key | ready | ready | ready | 6 to run later (notes) |
 | d14 A server with no open door | ready | ready | in work | 5 to run later (notes) |
 | **Python scripts for automation** | | | | |
 | d15 A script that tells the truth | ready | ready | ready | 1 to run later (notes) |
@@ -35,11 +35,11 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d21 One file for all containers | ready | ready | ready |  |
 | d22 An image that is ready for the world | ready | ready | in work |  |
 | **CI/CD with GitHub Actions** | | | | |
-| d23 Pull requests and code review | ready | ready |  | 3 to run later (notes) |
-| d24 Your first GitHub Actions workflow | ready | ready |  | 1 to run later (notes) |
+| d23 Pull requests and code review | ready | ready | in work | 3 to run later (notes) |
+| d24 Your first GitHub Actions workflow | ready | ready | in work | 1 to run later (notes) |
 | d25 A CI pipeline that people wait for | ready | ready |  | 3 to run later (notes) |
-| d26 When does a step run? | ready |  |  | 2 to run later (notes) |
-| d27 Publish an image safely | ready |  |  | 4 to run later (notes) |
+| d26 When does a step run? | ready | in work |  | 2 to run later (notes) |
+| d27 Publish an image safely | ready | in work |  | 4 to run later (notes) |
 | **Builds with Gradle** | | | | |
 | d28 What Gradle does | ready | ready |  |  |
 | d29 Which version of a library do you get? | ready | in work |  |  |
@@ -47,8 +47,8 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | **Terraform** | | | | |
 | d31 Your first Terraform | ready | ready | ready | 2 to run later (notes) |
 | d32 Terraform: names, not numbers | ready | ready | ready |  |
-| d33 The state: the memory of Terraform | ready | ready | in work |  |
-| d34 One module for test and production | ready | ready | in work |  |
+| d33 The state: the memory of Terraform | ready | ready | ready |  |
+| d34 One module for test and production | ready | ready | ready |  |
 | d35 Terraform on a real cloud | ready | ready | in work | 5 to run later (notes) |
 | **Ansible** | | | | |
 | d36 Ansible: one instruction for all servers | ready | ready | ready |  |
@@ -69,8 +69,8 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d48 From test to production with GitOps |  |  |  |  |
 | **Monitoring with Prometheus** | | | | |
 | d49 SLOs, error budgets and alarms | ready | ready | in work |  |
-| d50 How Prometheus collects numbers | ready | in work |  |  |
-| d51 Questions to Prometheus with PromQL | ready | ready |  |  |
+| d50 How Prometheus collects numbers | ready |  | in work |  |
+| d51 Questions to Prometheus with PromQL | ready | ready | in work |  |
 | d52 Alarms with Prometheus and Alertmanager | in work |  |  |  |
 | **Dashboards with Grafana** | | | | |
 | d53 A dashboard that you read in one minute |  |  |  |  |
@@ -100,8 +100,8 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d83 Many accounts, one set of rules |  |  |  |  |
 | **DevSecOps** | | | | |
 | d84 Find the hole before the release |  |  |  |  |
-| d63 The software supply chain | in work |  |  |  |
-| d64 Secrets, access and policies |  |  |  |  |
+| d63 The software supply chain | ready | in work |  |  |
+| d64 Secrets, access and policies | in work |  |  |  |
 | **AI in DevOps** | | | | |
 | d65 Check what an AI assistant writes | ready | ready | ready | 1 to run later (notes) |
 | d66 AI agents with tools | ready | ready | ready | 1 to run later (notes) |
