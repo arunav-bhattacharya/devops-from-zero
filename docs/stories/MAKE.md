@@ -75,22 +75,25 @@ What you cannot run now: write the text so that it is true without the number, o
 
 ## Scenes: the drawer
 
-### Read first
-- The concept-video skill: `SKILL.md`, `references/style.md`, `build.md`, `opening.md`, `panel.md`, `signs.md`, `people.md`, `check.md`, and look at `assets/frames/*.jpg`.
-- The model `videos/story/d38/`: `scenes0.js` (the opening) to `scenes5.js`, `parts.js`, `parts-world.js` (the camera), `signs.txt`. The shared files `videos/story/known.js` (the known signs, `k.rack`, `k.crate`), `brands.js` (Terraform, Ansible, Helm, GitHub, Grafana ...), `term.js` (the terminal), `cast.js` (the people).
-- Your film: `story.json`, `commands.txt`, `docs/stories/notes/<id>.md`, and the story in `docs/stories/g*.json` (`picture`, `person`, `panel`, `cure`, `expected`, `wrong`).
+### Read first (in this order; read long files in parts)
+1. Your film: `story.json` (or `STORYBOARD.md`), `commands.txt`, `docs/stories/notes/<id>.md`, and the story in `docs/stories/g*.json` (`picture`, `person`, `panel`, `cure`, `expected`, `wrong`).
+2. The shared files, which are loaded in each film: `videos/story/lib.js` (cards, numbers, dos and don'ts, exit codes, the page of a GitHub run, pipes, folders, files, counters, grids, scales, a command in parts), `term.js` (the terminal), the lower part of `known.js` (tiles, `k.rack`, `k.crate`, `k.duoI`) and the names in `brands.js`, `camera.js` (one big picture and a way into it), `cast.js`. Their head comments say how to use them.
+3. A finished film: `videos/story/d15/` (all files; it is the model of a drawer). For a system with many parts, also `videos/story/d38/parts-world.js` and `scenes2.js`, `scenes3.js`.
+4. The concept-video skill: `references/build.md` (the options of `part`, the times, the opening `k.scr`), `opening.md`, `panel.md`, `signs.md`, `check.md`; `style.md` when you need a value. Look at `assets/frames/panels.jpg` and `slides.jpg`.
 
 ### The work
-1. Draw step by step: `scenes0.js` for the opening, then `scenes1.js` and so on, `parts.js` for the things that only this film has. After each step: `cv.py videos/story/<id> look N`, and look at the picture. The times of the words are an estimate now, so bind each movement to a word (`'@word'`), never to a fixed second.
+1. Draw step by step: `scenes0.js` for the opening, then `scenes1.js` and so on, `parts.js` for the things that only this film has. After each step: `cv.py videos/story/<id> look N`, and look at the picture. The times of the words are an estimate now, so bind each movement to a word (`'@word'`), never to a fixed second. `look` works only when each step exists: begin with a `scenes9.js` that has an empty step for each number, and take a number out when you draw it.
 2. **The picture shows what the voice says, at its word.** Who, what, where, how many. A told action is seen. Nothing is there before it is told, and nothing stays that is gone.
 3. The opening has the drawing of the story (`panel`), straight and large, and at the title its cure in green. The person is the picture of the story, with a large phone or screen with the real words.
 4. Known things have their known signs. A server is a rack, a container is a shipping container, an app has its name. No generic block for a known thing, and no sign without a reason.
-5. Terminals: `k.dir` for the folder, `t.cmd('$ ...')`, the real output of the notes. At most 4 typed commands, 42 to 48 ms for a letter, always while the voice speaks.
+5. Terminals: `k.dir` for the folder, `t.cmd('$ ...')`, the real output of the notes. At most 4 typed commands (a command in two lines counts as one), 42 to 48 ms for a letter, always while the voice speaks. One letter is 12 units wide, and the prompt needs its place too: a command of 40 letters needs a window of about 680. When the window is full, clear it, or leave out lines and say it in the notes.
 6. New words get time: one thing after the other, one big picture with a camera when the lesson has a system, numbers that grow in front of the viewer.
 7. Signs: `signs.txt`, then `cv.py ... signs`. Red with a cross on each problem, green with a tick on each cure, blue on the explained thing. Not on a question or a name.
 8. `slides` and look at every sheet with its sentence. `check`, `empty`, `scan`, `read open`, `panel`; `motion S,FROM,TO` for each movement that you cannot judge from one picture.
-9. Words of the script stay as they are. If a sentence is wrong or cannot be drawn, write the old and the new sentence into the notes under `## New words needed`, and say it in the report.
-10. `python3 redo/tools/ready.py <id> scenes` until it says READY. Write the part `## Film` in the notes: what each hint of `LOOK` is and why it can stay, and which movements need a look when the voice is there.
+9. **Fill the page.** The picture uses the place from y 90 to 646 when the step is complete. When a sentence has only one or two things, make them larger, or put them in the middle. A viewer on a phone must read each word: no code under 20 units. Not more than three large things at one time; if the `picture` text asks for more, choose, and write it into the notes.
+10. Hints that are normal: `LOOK check` names a part that a clip path hides, and the minus sign of a removed line.
+11. Words of the script stay as they are. If a sentence is wrong or cannot be drawn, write the old and the new sentence into the notes under `## New words needed`, and say it in the report.
+12. `python3 redo/tools/ready.py <id> scenes` until it says READY. Write the part `## Film` in the notes: what each hint of `LOOK` is and why it can stay, and which movements need a look when the voice is there.
 
 ## The order for a writer or a drawer
 
