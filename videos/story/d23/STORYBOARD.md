@@ -42,7 +42,7 @@
 | 17 | What is C I? |  | 32 s |
 | 18 | Delivery and deployment |  | 31 s |
 | 19 | What is a version? |  | 35 s |
-| 20 | A tag: a fixed name |  | 32 s |
+| 20 | A tag: a name for one version |  | 33 s |
 | 21 | Two green, one red |  | 43 s |
 | 22 | When do you need it? |  | 29 s |
 | 23 | Dos and don’ts |  | 38 s |
@@ -273,11 +273,11 @@ Total: about 14:10.
 5. The first one goes up when something old stops, so that other people must change their work.
 6. The correct discount is a repair. So the new version is one point four point one.
 
-### 20. A tag: a fixed name
+### 20. A tag: a name for one version
 
 **Picture:** The line of main with the flag “main” on d7ac17f. At “tag” a label with a pin, not a flag. At “moves” the flag main goes one step on to a grey point and back; at “stays” the pin v1.4.0 on eda6352 does not move. The terminal: git switch main, git pull (no output), git tag -a v1.4.1 -m "Repair the discount"; the pin v1.4.1 goes into d7ac17f. At “by its name” git push origin v1.4.1, “ * [new tag]         v1.4.1 -> v1.4.1”. At “between” git diff v1.4.0 v1.4.1 -- prices.py, only the two lines “-DISCOUNT = 0.5” and “+DISCOUNT = 0.05”.
 
-1. How does a version come into Git? With a tag: a fixed name for one commit.
+1. How does a version come into Git? With a tag: a name that stays at one commit.
 2. A branch moves forward with each new commit. A tag stays where it is.
 3. Olivia gets the newest main, and types git tag, the name, and a short message.
 4. A normal push does not send a tag. So she pushes it by its name.

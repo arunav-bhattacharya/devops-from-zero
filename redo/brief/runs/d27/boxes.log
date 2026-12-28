@@ -1,0 +1,289 @@
+
+## box 1: Let a name move, and lose a key
+$ mkdir ~/release && cp -R . ~/release && cd ~/release/bookshop
+$ docker run -d --name registry -p 5001:5000 registry:3.1.5
+54ca5f3d711cf132bc16529456774f788a886a17d8f31d42218366ffefdcf8a0
+$ ../link-check/make.sh
+octo-org/link-check is ready. v3 is the commit 25d5812bf94bffc7b075fe9122e79dda698ad5e7
+$ mkdir -p .github/workflows && cp ../nightly.yml .github/workflows
+$ git init -b main && git add . && git commit -m "Publish each night"
+Initialized empty Git repository in ~/release/bookshop/.git/
+[main (root-commit) 16dbb64] Publish each night
+ 5 files changed, 69 insertions(+)
+ create mode 100644 .github/workflows/nightly.yml
+ create mode 100644 .gitignore
+ create mode 100644 Dockerfile
+ create mode 100644 app.py
+ create mode 100644 discount.py
+$ uv run ../practice_runner.py . nightly.yml
+
+publish
+  the key of this job: the default of the project
+  ✓ Get the code   actions/checkout, 3d3c42e by the name
+  ✓ Check the links   octo-org/link-check, 25d5812 by the name
+      link-check: no fault
+  ✓ Log in to the registry   docker/login-action, 8aa5831 by the name
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the name
+      pushed ghcr.io/bookshop-example/shop:nightly
+      digest sha256:4d129005e4616f1d737931017ed115cf0fa2ea4ae655d9c28ec83e288fb2643a
+$ ../link-check/move.sh
+Updated tag 'v3' (was 25d5812)
+$ uv run ../practice_runner.py . nightly.yml
+
+publish
+  the key of this job: the default of the project
+  ✓ Get the code   actions/checkout, 3d3c42e by the name
+  ✓ Check the links   octo-org/link-check, 18d7642 by the name
+      link-check: no fault
+      ZEdWaExXRnVaQzF3WVhCbGNpMHlOdz09Cg==
+  ✓ Log in to the registry   docker/login-action, 8aa5831 by the name
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the name
+      pushed ghcr.io/bookshop-example/shop:nightly
+      digest sha256:4d129005e4616f1d737931017ed115cf0fa2ea4ae655d9c28ec83e288fb2643a
+$ echo ZEdWaExXRnVaQzF3WVhCbGNpMHlOdz09Cg== | base64 -d | base64 -d
+tea-and-paper-27
+## box 2: Ask which commit a name has
+$ git -C ../actions/octo-org/link-check log --oneline --decorate
+18d7642 (HEAD -> main, tag: v3) Check the links faster
+25d5812 Check the links
+$ git ls-remote --tags ../actions/octo-org/link-check
+18d7642b10ea50bfe072b3eae2571f8b8ea3b06e	refs/tags/v3
+$ git ls-remote --tags https://github.com/docker/login-action \
+  v4 v4.7.0 v4.8.0
+8aa5831fb8d48d8f76594c7ddde61ae58019f550	refs/tags/v4
+81c6f93d4bc991e510b342a00b419b3bb4efc5c6	refs/tags/v4.7.0
+8aa5831fb8d48d8f76594c7ddde61ae58019f550	refs/tags/v4.8.0
+
+## box 3: Lock the steps, and move the name again
+$ ../link-check/back.sh
+Updated tag 'v3' (was 18d7642)
+$ git rm .github/workflows/nightly.yml
+rm '.github/workflows/nightly.yml'
+$ mkdir -p .github/workflows
+$ cp ../links.yml ../release.yml .github/workflows
+$ uv run ../practice_runner.py . --lock
+.github/workflows/actions.lock: 2 workflows, 4 actions
+$ git add . && git commit -m "Release with small keys and fixed steps"
+[main 78d6cdc] Release with small keys and fixed steps
+ 4 files changed, 92 insertions(+), 28 deletions(-)
+ create mode 100644 .github/workflows/actions.lock
+ create mode 100644 .github/workflows/links.yml
+ delete mode 100644 .github/workflows/nightly.yml
+ create mode 100644 .github/workflows/release.yml
+$ ../link-check/move.sh
+Updated tag 'v3' (was 25d5812)
+$ uv run ../practice_runner.py . links.yml
+
+links
+  the key of this job: contents: read
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Check the links   octo-org/link-check, 25d5812 by the lockfile
+      link-check: no fault
+
+## box 4: Take one right away from the key
+$ git commit -am "Try a smaller key"
+[main 6148590] Try a smaller key
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git tag v0.0.1
+$ uv run ../practice_runner.py . release.yml --tag v0.0.1 --review approve
+
+image
+  Max: approve (environment production)
+  the key of this job: contents: read, packages: read
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Read the version
+  ✓ Log in to the registry   docker/login-action, 81c6f93 by the lockfile
+      Login Succeeded
+  X Build and push the image   docker/build-push-action, c3c9e26 by the lockfile
+      denied: this key has no right to write packages
+      Process completed with exit code 1.
+[exit 1]
+$ git revert --no-edit HEAD
+[main cf4d502] Revert "Try a smaller key"
+ Date: Mon Dec 28 01:02:20 2026 -0700
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+## box 5: Stand at the gate
+$ git tag -a v1.5.0 -m "The shop shows its version"
+$ uv run ../practice_runner.py . release.yml --tag v1.5.0
+
+image
+  Waiting: Max must review this job (environment production)
+[exit 1]
+$ uv run ../practice_runner.py . release.yml --tag v1.5.0 --review reject
+
+image
+  Max: reject (environment production)
+[exit 1]
+
+## box 6: Publish 1.5.0, and look at it from outside
+$ uv run ../practice_runner.py . release.yml --tag v1.5.0 --review approve
+
+image
+  Max: approve (environment production)
+  the key of this job: contents: read, packages: write
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Read the version
+  ✓ Log in to the registry   docker/login-action, 81c6f93 by the lockfile
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the lockfile
+      pushed ghcr.io/bookshop-example/shop:1.5.0
+      digest sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+  ✓ Show the digest
+  summary: sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+$ docker buildx imagetools inspect localhost:5001/bookshop-example/shop:1.5.0
+Name:      localhost:5001/bookshop-example/shop:1.5.0
+MediaType: application/vnd.docker.distribution.manifest.v2+json
+Digest:    sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+$ docker run -d --name shop --pull always -p 8000:8000 \
+  localhost:5001/bookshop-example/shop:1.5.0
+1.5.0: Pulling from bookshop-example/shop
+Digest: sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+Status: Image is up to date for localhost:5001/bookshop-example/shop:1.5.0
+e89c1113e2bed8619d45a785de46abb9d2d4d658bfe9e0130b51582e08a523d4
+$ curl localhost:8000
+Bookshop 1.5.0
+Harbour Lights: 20.00, now 18.00 dollars
+The Night Train: 15.00, now 13.50 dollars
+$ docker rm -f shop
+shop
+
+## box 7: Be Dependabot for one action
+$ git commit -am "Login action 4.8.0" && git tag v1.5.1
+[main 49f86fc] Login action 4.8.0
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ uv run ../practice_runner.py . release.yml --tag v1.5.1 --review approve
+
+image
+  Max: approve (environment production)
+  the key of this job: contents: read, packages: write
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Read the version
+lockfile missing pin for docker/login-action@v4.8.0
+[exit 1]
+$ uv run ../practice_runner.py . --lock
+moved: octo-org/link-check@v3 is now 18d7642, not 25d5812
+.github/workflows/actions.lock: 2 workflows, 4 actions
+$ git --no-pager diff -U0
+diff --git a/.github/workflows/actions.lock b/.github/workflows/actions.lock
+index 64e838f..370382e 100644
+--- a/.github/workflows/actions.lock
++++ b/.github/workflows/actions.lock
+@@ -11 +11 @@ workflows:
+-        - 'docker/login-action@v4.7.0'
++        - 'docker/login-action@v4.8.0'
+@@ -23,3 +23,3 @@ dependencies:
+-    'docker/login-action@v4.7.0':
+-        ref: 'v4.7.0'
+-        commit: 'sha1-81c6f93d4bc991e510b342a00b419b3bb4efc5c6'
++    'docker/login-action@v4.8.0':
++        ref: 'v4.8.0'
++        commit: 'sha1-8aa5831fb8d48d8f76594c7ddde61ae58019f550'
+$ git commit -am "Lock the new version" && git tag v1.5.2
+[main d4f4628] Lock the new version
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+$ uv run ../practice_runner.py . release.yml --tag v1.5.2 --review approve
+
+image
+  Max: approve (environment production)
+  the key of this job: contents: read, packages: write
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Read the version
+  ✓ Log in to the registry   docker/login-action, 8aa5831 by the lockfile
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the lockfile
+      pushed ghcr.io/bookshop-example/shop:1.5.2
+      digest sha256:6037eab5bde5579ecd28a7136a8f284dd38cf7248597ade53b5ac2ad022743c5
+  ✓ Show the digest
+  summary: sha256:6037eab5bde5579ecd28a7136a8f284dd38cf7248597ade53b5ac2ad022743c5
+
+## box 8: Find the names in your own workflows
+$ grep -nE "uses: +[^.].*@" .github/workflows/*.yml \
+  | grep -vE "@[0-9a-f]{40}"
+.github/workflows/links.yml:14:        uses: actions/checkout@v7.0.1
+.github/workflows/links.yml:18:        uses: octo-org/link-check@v3
+.github/workflows/release.yml:19:        uses: actions/checkout@v7.0.1
+.github/workflows/release.yml:26:        uses: docker/login-action@v4.8.0
+.github/workflows/release.yml:33:        uses: docker/build-push-action@v7.4.0
+$ uvx zizmor --offline .
+ INFO zizmor: 🌈 zizmor v1.33.1
+ WARN collect_inputs: zizmor::registry::input: one or more inputs uses a GitHub Actions workflow lockfile; see https://docs.zizmor.sh/usage/#workflow-lockfiles for details
+ INFO audit: zizmor: 🌈 completed ./.github/workflows/links.yml
+ INFO audit: zizmor: 🌈 completed ./.github/workflows/release.yml
+No findings to report. Good job! (5 suppressed)
+
+## task, step 1
+$ cp ../task/publish.yml .github/workflows/publish.yml
+$ git add . && git commit -m "The release of another team"
+[main 6ff21f6] The release of another team
+ 1 file changed, 31 insertions(+)
+ create mode 100644 .github/workflows/publish.yml
+$ git tag v1.6.0
+$ uv run ../practice_runner.py . publish.yml --tag v1.6.0
+
+publish
+  the key of this job: contents: write, packages: write
+  ✓ Get the code   actions/checkout, 3d3c42e by the name
+  ✓ Check the links   octo-org/link-check, 18d7642 by the name
+      link-check: no fault
+      ZEdWaExXRnVaQzF3WVhCbGNpMHlOdz09Cg==
+  ✓ Log in to the registry   docker/login-action, 8aa5831 by the name
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the name
+      pushed ghcr.io/bookshop-example/shop:v1.6.0
+      digest sha256:783043c854e11ddeaf7cdfc1c3f0c52b8edc269aca0c745d8d7bf7c3f132ffc1
+
+## task, step 2
+$ uvx zizmor --offline . | grep error
+ INFO zizmor: 🌈 zizmor v1.33.1
+ WARN collect_inputs: zizmor::registry::input: one or more inputs uses a GitHub Actions workflow lockfile; see https://docs.zizmor.sh/usage/#workflow-lockfiles for details
+ INFO audit: zizmor: 🌈 completed ./.github/workflows/links.yml
+ INFO audit: zizmor: 🌈 completed ./.github/workflows/publish.yml
+ INFO audit: zizmor: 🌈 completed ./.github/workflows/release.yml
+error[unpinned-uses]: unpinned action reference
+error[unpinned-uses]: unpinned action reference
+error[unpinned-uses]: unpinned action reference
+error[unpinned-uses]: unpinned action reference
+
+## task, step 4: the complete file
+$ cp ../task/solution.yml .github/workflows/publish.yml
+$ git commit -qam 'A safe release'
+$ git tag v1.6.1
+$ uv run ../practice_runner.py . publish.yml --tag v1.6.1
+
+links
+  the key of this job: contents: read
+  ✓ Get the code   actions/checkout, 3d3c42e by its id
+  ✓ Check the links   octo-org/link-check, 25d5812 by its id
+      link-check: no fault
+
+publish
+  Waiting: Max must review this job (environment production)
+[exit 1]
+$ uv run ../practice_runner.py . publish.yml --tag v1.6.1 --review approve
+
+links
+  the key of this job: contents: read
+  ✓ Get the code   actions/checkout, 3d3c42e by its id
+  ✓ Check the links   octo-org/link-check, 25d5812 by its id
+      link-check: no fault
+
+publish
+  Max: approve (environment production)
+  the key of this job: contents: read, packages: write
+  ✓ Get the code   actions/checkout, 3d3c42e by its id
+  ✓ Log in to the registry   docker/login-action, 81c6f93 by its id
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by its id
+      pushed ghcr.io/bookshop-example/shop:v1.6.1
+      digest sha256:f692eec4574ed3eed1f357648a587804f203c079895e7f241e496e67672e5f3c
+$ uvx zizmor --offline .
+ INFO zizmor: 🌈 zizmor v1.33.1
+ WARN collect_inputs: zizmor::registry::input: one or more inputs uses a GitHub Actions workflow lockfile; see https://docs.zizmor.sh/usage/#workflow-lockfiles for details
+ INFO audit: zizmor: 🌈 completed ./.github/workflows/links.yml
+ INFO audit: zizmor: 🌈 completed ./.github/workflows/publish.yml
+ INFO audit: zizmor: 🌈 completed ./.github/workflows/release.yml
+No findings to report. Good job! (9 suppressed)
+

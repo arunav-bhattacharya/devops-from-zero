@@ -1,0 +1,277 @@
+## the bad step in a job with no key: it prints only a coded empty line
+$ uv run -q ../practice_runner.py . links.yml
+
+links
+  the key of this job: contents: read
+  ✓ Get the code   actions/checkout, 3d3c42e by the name
+  ✓ Check the links   octo-org/link-check, 18d7642 by the name
+      link-check: no fault
+      Cg==
+
+## the id by hand: the moved name changes nothing
+$ uv run -q ../practice_runner.py . links.yml
+
+links
+  the key of this job: contents: read
+  ✓ Get the code   actions/checkout, 3d3c42e by the name
+  ✓ Check the links   octo-org/link-check, 25d5812 by its id
+      link-check: no fault
+
+## coded one time: the stars are there
+$ uv run -q ../practice_runner.py . nightly.yml | head -8
+
+publish
+  the key of this job: the default of the project
+  ✓ Get the code   actions/checkout, 3d3c42e by the name
+  ✓ Check the links   octo-org/link-check, 218de0d by the name
+      link-check: no fault
+      ***
+  ✓ Log in to the registry   docker/login-action, 8aa5831 by the name
+
+## a release with no right to write packages, and with no rule for the environment
+$ uv run -q ../practice_runner.py . release.yml --tag v1 --review approve
+
+image
+  Max: approve (environment production)
+  the key of this job: contents: read, packages: read
+  ✓ Get the code   actions/checkout, 3d3c42e by the name
+  ✓ Read the version
+  ✓ Log in to the registry   docker/login-action, 81c6f93 by the name
+      Login Succeeded
+  X Build and push the image   docker/build-push-action, c3c9e26 by the name
+      denied: this key has no right to write packages
+      Process completed with exit code 1.
+[exit 1]
+
+$ uv run -q ../practice_runner.py . release.yml --tag v2 | head -4
+
+image
+  environment production: no rule, so the job starts at once
+  the key of this job: contents: read, packages: write
+
+## a new step that is not in the lockfile
+.github/workflows/actions.lock: 3 workflows, 8 actions
+$ uv run -q ../practice_runner.py . release.yml --tag v3 --review approve
+
+image
+  Max: approve (environment production)
+  the key of this job: contents: read, packages: write
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Read the version
+lockfile missing pin for docker/login-action@v4.8.0
+[exit 1]
+
+## the tools that read workflow files
+nightly.yml
+$ actionlint -oneline
+
+$ uvx zizmor --offline --no-progress .
+ INFO zizmor: 🌈 zizmor v1.33.1
+ INFO audit: zizmor: 🌈 completed ./.github/workflows/nightly.yml
+help[artipacked]: credential persistence through GitHub Actions artifacts
+  --> ./.github/workflows/nightly.yml:12:9
+   |
+12 |         - name: Get the code
+   |  _________^
+13 | |         uses: actions/checkout@v7
+   | |_________________________________^ does not set persist-credentials: false
+   |
+   = note: audit confidence → Low
+   = note: this finding has an auto-fix
+   = help: audit documentation → https://docs.zizmor.sh/audits/#artipacked
+
+warning[excessive-permissions]: overly broad permissions
+  --> ./.github/workflows/nightly.yml:6:3
+   |
+ 6 | /   publish:
+ 7 | |     runs-on: ubuntu-latest
+ 8 | |     timeout-minutes: 15
+ 9 | |     env:
+...  |
+27 | |           tags: ghcr.io/${{ github.repository }}:nightly
+28 | |           build-args: VERSION=nightly
+   | |                                      ^
+   | |                                      |
+   | |______________________________________this job
+   |                                        default permissions used due to no permissions: block
+   |
+   = note: audit confidence → Medium
+   = help: audit documentation → https://docs.zizmor.sh/audits/#excessive-permissions
+
+error[unpinned-uses]: unpinned action reference
+  --> ./.github/workflows/nightly.yml:13:15
+   |
+13 |         uses: actions/checkout@v7
+   |               ^^^^^^^^^^^^^^^^^^^ action is not pinned to a hash (required by blanket policy)
+   |
+   = note: audit confidence → High
+   = help: audit documentation → https://docs.zizmor.sh/audits/#unpinned-uses
+
+error[unpinned-uses]: unpinned action reference
+  --> ./.github/workflows/nightly.yml:15:15
+   |
+15 |         uses: octo-org/link-check@v3
+   |               ^^^^^^^^^^^^^^^^^^^^^^ action is not pinned to a hash (required by blanket policy)
+   |
+   = note: audit confidence → High
+   = help: audit documentation → https://docs.zizmor.sh/audits/#unpinned-uses
+
+error[unpinned-uses]: unpinned action reference
+  --> ./.github/workflows/nightly.yml:17:15
+   |
+17 |         uses: docker/login-action@v4
+   |               ^^^^^^^^^^^^^^^^^^^^^^ action is not pinned to a hash (required by blanket policy)
+   |
+   = note: audit confidence → High
+   = help: audit documentation → https://docs.zizmor.sh/audits/#unpinned-uses
+
+error[unpinned-uses]: unpinned action reference
+  --> ./.github/workflows/nightly.yml:23:15
+   |
+23 |         uses: docker/build-push-action@v7
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^ action is not pinned to a hash (required by blanket policy)
+   |
+   = note: audit confidence → High
+   = help: audit documentation → https://docs.zizmor.sh/audits/#unpinned-uses
+
+11 findings (5 suppressed, 1 unsafe fixes): 0 informational, 1 low, 1 medium, 4 high
+[exit 14]
+
+links.yml
+$ actionlint -oneline
+
+$ uvx zizmor --offline --no-progress .
+ INFO zizmor: 🌈 zizmor v1.33.1
+ INFO audit: zizmor: 🌈 completed ./.github/workflows/links.yml
+error[unpinned-uses]: unpinned action reference
+  --> ./.github/workflows/links.yml:14:15
+   |
+14 |         uses: actions/checkout@v7.0.1
+   |               ^^^^^^^^^^^^^^^^^^^^^^^ action is not pinned to a hash (required by blanket policy)
+   |
+   = note: audit confidence → High
+   = help: audit documentation → https://docs.zizmor.sh/audits/#unpinned-uses
+
+error[unpinned-uses]: unpinned action reference
+  --> ./.github/workflows/links.yml:18:15
+   |
+18 |         uses: octo-org/link-check@v3
+   |               ^^^^^^^^^^^^^^^^^^^^^^ action is not pinned to a hash (required by blanket policy)
+   |
+   = note: audit confidence → High
+   = help: audit documentation → https://docs.zizmor.sh/audits/#unpinned-uses
+
+4 findings (2 suppressed): 0 informational, 0 low, 0 medium, 2 high
+[exit 14]
+
+release.yml
+$ actionlint -oneline
+
+$ uvx zizmor --offline --no-progress .
+ INFO zizmor: 🌈 zizmor v1.33.1
+ INFO audit: zizmor: 🌈 completed ./.github/workflows/release.yml
+error[unpinned-uses]: unpinned action reference
+  --> ./.github/workflows/release.yml:19:15
+   |
+19 |         uses: actions/checkout@v7.0.1
+   |               ^^^^^^^^^^^^^^^^^^^^^^^ action is not pinned to a hash (required by blanket policy)
+   |
+   = note: audit confidence → High
+   = help: audit documentation → https://docs.zizmor.sh/audits/#unpinned-uses
+
+error[unpinned-uses]: unpinned action reference
+  --> ./.github/workflows/release.yml:26:15
+   |
+26 |         uses: docker/login-action@v4.7.0
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^ action is not pinned to a hash (required by blanket policy)
+   |
+   = note: audit confidence → High
+   = help: audit documentation → https://docs.zizmor.sh/audits/#unpinned-uses
+
+error[unpinned-uses]: unpinned action reference
+  --> ./.github/workflows/release.yml:33:15
+   |
+33 |         uses: docker/build-push-action@v7.4.0
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ action is not pinned to a hash (required by blanket policy)
+   |
+   = note: audit confidence → High
+   = help: audit documentation → https://docs.zizmor.sh/audits/#unpinned-uses
+
+6 findings (3 suppressed): 0 informational, 0 low, 0 medium, 3 high
+[exit 14]
+
+by-hand/release.yml
+$ actionlint -oneline
+
+$ uvx zizmor --offline --no-progress .
+ INFO zizmor: 🌈 zizmor v1.33.1
+ INFO audit: zizmor: 🌈 completed ./.github/workflows/release.yml
+No findings to report. Good job! (3 suppressed)
+
+task/publish.yml
+$ actionlint -oneline
+
+$ uvx zizmor --offline --no-progress .
+ INFO zizmor: 🌈 zizmor v1.33.1
+ INFO audit: zizmor: 🌈 completed ./.github/workflows/publish.yml
+error[unpinned-uses]: unpinned action reference
+  --> ./.github/workflows/publish.yml:14:15
+   |
+14 |         uses: actions/checkout@v7
+   |               ^^^^^^^^^^^^^^^^^^^ action is not pinned to a hash (required by blanket policy)
+   |
+   = note: audit confidence → High
+   = help: audit documentation → https://docs.zizmor.sh/audits/#unpinned-uses
+
+error[unpinned-uses]: unpinned action reference
+  --> ./.github/workflows/publish.yml:18:15
+   |
+18 |         uses: octo-org/link-check@v3
+   |               ^^^^^^^^^^^^^^^^^^^^^^ action is not pinned to a hash (required by blanket policy)
+   |
+   = note: audit confidence → High
+   = help: audit documentation → https://docs.zizmor.sh/audits/#unpinned-uses
+
+error[unpinned-uses]: unpinned action reference
+  --> ./.github/workflows/publish.yml:20:15
+   |
+20 |         uses: docker/login-action@v4
+   |               ^^^^^^^^^^^^^^^^^^^^^^ action is not pinned to a hash (required by blanket policy)
+   |
+   = note: audit confidence → High
+   = help: audit documentation → https://docs.zizmor.sh/audits/#unpinned-uses
+
+error[unpinned-uses]: unpinned action reference
+  --> ./.github/workflows/publish.yml:26:15
+   |
+26 |         uses: docker/build-push-action@v7
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^ action is not pinned to a hash (required by blanket policy)
+   |
+   = note: audit confidence → High
+   = help: audit documentation → https://docs.zizmor.sh/audits/#unpinned-uses
+
+9 findings (5 suppressed): 0 informational, 0 low, 0 medium, 4 high
+[exit 14]
+
+task/solution.yml
+$ actionlint -oneline
+
+$ uvx zizmor --offline --no-progress .
+ INFO zizmor: 🌈 zizmor v1.33.1
+ INFO audit: zizmor: 🌈 completed ./.github/workflows/solution.yml
+No findings to report. Good job! (4 suppressed)
+
+## release.yml with its lockfile
+.github/workflows/actions.lock: 1 workflows, 3 actions
+$ uvx zizmor --offline --no-progress . | tail -1
+ INFO zizmor: 🌈 zizmor v1.33.1
+ WARN collect_inputs: zizmor::registry::input: one or more inputs uses a GitHub Actions workflow lockfile; see https://docs.zizmor.sh/usage/#workflow-lockfiles for details
+ INFO audit: zizmor: 🌈 completed ./.github/workflows/release.yml
+No findings to report. Good job! (3 suppressed)
+
+## the update file
+$ uvx zizmor --offline --no-progress .
+ INFO zizmor: 🌈 zizmor v1.33.1
+ INFO audit: zizmor: 🌈 completed ./.github/dependabot.yml
+No findings to report. Good job!
+

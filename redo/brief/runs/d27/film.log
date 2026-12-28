@@ -1,0 +1,203 @@
+git version 2.56.0
+Docker version 29.5.3, build d1c06ef
+1.7.12
+zizmor 1.33.1
+
+## the borrowed step, and the name that moves
+$ ../link-check/make.sh
+octo-org/link-check is ready. v3 is the commit 25d5812bf94bffc7b075fe9122e79dda698ad5e7
+
+$ uv run -q ../practice_runner.py . nightly.yml
+
+publish
+  the key of this job: the default of the project
+  ✓ Get the code   actions/checkout, 3d3c42e by the name
+  ✓ Check the links   octo-org/link-check, 25d5812 by the name
+      link-check: no fault
+  ✓ Log in to the registry   docker/login-action, 8aa5831 by the name
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the name
+      pushed ghcr.io/bookshop-example/shop:nightly
+      digest sha256:4d129005e4616f1d737931017ed115cf0fa2ea4ae655d9c28ec83e288fb2643a
+
+$ git ls-remote --tags ../actions/octo-org/link-check
+25d5812bf94bffc7b075fe9122e79dda698ad5e7	refs/tags/v3
+
+$ ../link-check/move.sh
+Updated tag 'v3' (was 25d5812)
+
+$ git ls-remote --tags ../actions/octo-org/link-check
+18d7642b10ea50bfe072b3eae2571f8b8ea3b06e	refs/tags/v3
+
+## the desk of Mia
+$ git log --oneline --since=yesterday
+
+$ git status --short
+
+$ git log --oneline
+646bee9 Publish each night
+
+$ uv run -q ../practice_runner.py . nightly.yml
+
+publish
+  the key of this job: the default of the project
+  ✓ Get the code   actions/checkout, 3d3c42e by the name
+  ✓ Check the links   octo-org/link-check, 18d7642 by the name
+      link-check: no fault
+      ZEdWaExXRnVaQzF3WVhCbGNpMHlOdz09Cg==
+  ✓ Log in to the registry   docker/login-action, 8aa5831 by the name
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the name
+      pushed ghcr.io/bookshop-example/shop:nightly
+      digest sha256:4d129005e4616f1d737931017ed115cf0fa2ea4ae655d9c28ec83e288fb2643a
+
+$ echo ZEdWaExXRnVaQzF3WVhCbGNpMHlOdz09Cg== | base64 -d
+dGVhLWFuZC1wYXBlci0yNw==
+
+$ echo ZEdWaExXRnVaQzF3WVhCbGNpMHlOdz09Cg== | base64 -d | base64 -d
+tea-and-paper-27
+## the name and the commit id of a real action (needs the internet, no account)
+$ git ls-remote --tags https://github.com/docker/login-action v4 v4.7.0 v4.8.0
+8aa5831fb8d48d8f76594c7ddde61ae58019f550	refs/tags/v4
+81c6f93d4bc991e510b342a00b419b3bb4efc5c6	refs/tags/v4.7.0
+8aa5831fb8d48d8f76594c7ddde61ae58019f550	refs/tags/v4.8.0
+
+## the lock
+$ actionlint
+
+$ ../link-check/back.sh
+Updated tag 'v3' (was 18d7642)
+
+$ uv run -q ../practice_runner.py . --lock
+.github/workflows/actions.lock: 2 workflows, 4 actions
+
+$ cat .github/workflows/actions.lock
+# Made by practice_runner.py --lock, a model of gh actions-lock.
+# Do not edit by hand.
+version: 'v0.0.3'
+workflows:
+    '.github/workflows/links.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'octo-org/link-check@v3'
+    '.github/workflows/release.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'docker/build-push-action@v7.4.0'
+        - 'docker/login-action@v4.7.0'
+dependencies:
+    'actions/checkout@v7.0.1':
+        ref: 'v7.0.1'
+        commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
+        owner_id: 44036562
+        repo_id: 197814629
+    'docker/build-push-action@v7.4.0':
+        ref: 'v7.4.0'
+        commit: 'sha1-c3c9e263c25d99ce0380d002d59b67737d91b0dc'
+        owner_id: 5429470
+        repo_id: 241092383
+    'docker/login-action@v4.7.0':
+        ref: 'v4.7.0'
+        commit: 'sha1-81c6f93d4bc991e510b342a00b419b3bb4efc5c6'
+        owner_id: 5429470
+        repo_id: 287743349
+    'octo-org/link-check@v3':
+        ref: 'v3'
+        commit: 'sha1-25d5812bf94bffc7b075fe9122e79dda698ad5e7'
+        owner_id: 0
+        repo_id: 0
+
+$ git add .github
+
+$ git commit -m "Release with small keys and fixed steps"
+[main 02c3314] Release with small keys and fixed steps
+ 5 files changed, 100 insertions(+), 28 deletions(-)
+ create mode 100644 .github/dependabot.yml
+ create mode 100644 .github/workflows/actions.lock
+ create mode 100644 .github/workflows/links.yml
+ delete mode 100644 .github/workflows/nightly.yml
+ create mode 100644 .github/workflows/release.yml
+
+$ git push
+To ~/shop.git
+   646bee9..02c3314  main -> main
+
+$ ../link-check/move.sh
+Updated tag 'v3' (was 25d5812)
+
+$ uv run -q ../practice_runner.py . links.yml
+
+links
+  the key of this job: contents: read
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Check the links   octo-org/link-check, 25d5812 by the lockfile
+      link-check: no fault
+
+## the release
+$ git tag -a v1.5.0 -m "The shop shows its version"
+
+$ git push origin v1.5.0
+To ~/shop.git
+ * [new tag]         v1.5.0 -> v1.5.0
+
+$ git rev-parse HEAD
+02c331428b6025be9da7738d5ee4d853742cc499
+
+$ uv run -q ../practice_runner.py . release.yml
+release.yml starts only with a tag like ['v*']
+[exit 1]
+
+$ uv run -q ../practice_runner.py . release.yml --tag v1.5.0
+
+image
+  Waiting: Max must review this job (environment production)
+[exit 1]
+
+$ uv run -q ../practice_runner.py . release.yml --tag v1.5.0 --review reject
+
+image
+  Max: reject (environment production)
+[exit 1]
+
+$ uv run -q ../practice_runner.py . release.yml --tag v1.5.0 --review approve
+
+image
+  Max: approve (environment production)
+  the key of this job: contents: read, packages: write
+  ✓ Get the code   actions/checkout, 3d3c42e by the lockfile
+  ✓ Read the version
+  ✓ Log in to the registry   docker/login-action, 81c6f93 by the lockfile
+      Login Succeeded
+  ✓ Build and push the image   docker/build-push-action, c3c9e26 by the lockfile
+      pushed ghcr.io/bookshop-example/shop:1.5.0
+      digest sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+  ✓ Show the digest
+  summary: sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+
+## from outside
+$ docker buildx imagetools inspect ghcr.io/bookshop-example/shop:1.5.0
+Name:      ghcr.io/bookshop-example/shop:1.5.0
+MediaType: application/vnd.docker.distribution.manifest.v2+json
+Digest:    sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+
+$ docker pull ghcr.io/bookshop-example/shop:1.5.0
+1.5.0: Pulling from bookshop-example/shop
+fea7d73563aa: Already exists
+6a1be8c87e21: Already exists
+0c2e7a4bd168: Already exists
+1b282ffb122b: Already exists
+f7ec61a5f0e9: Already exists
+d4b17a10f557: Already exists
+Digest: sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+Status: Downloaded newer image for ghcr.io/bookshop-example/shop:1.5.0
+ghcr.io/bookshop-example/shop:1.5.0
+
+$ docker run -d --name shop -p 8000:8000 ghcr.io/bookshop-example/shop:1.5.0
+480c87ddfe5b6b8a766ff7d87b896df42a9ae3f9206b487d913c7ef4609ea017
+
+$ curl -s localhost:8000
+Bookshop 1.5.0
+Harbour Lights: 20.00, now 18.00 dollars
+The Night Train: 15.00, now 13.50 dollars
+
+$ docker image inspect -f '{{index .RepoDigests 0}}' ghcr.io/bookshop-example/shop:1.5.0
+ghcr.io/bookshop-example/shop@sha256:2a9676b58fb2c6c384addaba5c7b2300184b0acf2324f06fd4b614697eb242f9
+

@@ -425,7 +425,7 @@ L = {
               "A reviewer compares the title with the lines. A good comment stands at the line and asks a question.",
               "CODEOWNERS asks the right people for each file. A rule on main makes their answer necessary.",
               "With continuous delivery, a person sends the change live. With continuous deployment, nobody clicks.",
-              "A tag is a fixed name for one commit, and you push it by its name."],
+              "A tag is a name that stays at one commit, and you push it by its name."],
     "quiz": [
         {"q": "A pull request has the title \"Free shipping from 50 euros\". The line says `if total > 500:`. The check is green. What do you do as the reviewer?",
          "options": ["Approve it, because the check is green", "Change main yourself", "Write a question at this line, and choose \"Request changes\"", "Close the pull request"],
@@ -450,7 +450,7 @@ L = {
         {"term": "CODEOWNERS", "plain": "A file that names the people for each part of the project. GitHub asks them for a review."},
         {"term": "Squash", "plain": "A way to merge: all commits of the branch become one commit on main."},
         {"term": "Continuous integration", "plain": "Short: CI. All people bring small changes into main often, and a machine tests each one."},
-        {"term": "Tag", "plain": "A fixed name for one commit, for example `v1.4.1`. It does not move."}],
+        {"term": "Tag", "plain": "A name for one commit, for example `v1.4.1`. A new commit does not move it, but its owner can. The lesson [Publish an image safely](#d27) shows why this matters."}],
     "commands": [
         {"cmd": "git switch -c five-percent-off", "what": "Make a branch and go to it."},
         {"cmd": "gh pr create --fill", "what": "Open a pull request, with the title from your commit."},
