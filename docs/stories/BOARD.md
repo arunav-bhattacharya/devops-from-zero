@@ -2,7 +2,7 @@
 
 Words = script of the film, page, diagram, notes. Scenes = the pictures of the film. Check = a fresh checker looked at all of it. Voice and film come later, on the word of the owner. This file is made by `redo/tools/board.py`.
 
-**Ready of 83: words 52, scenes 49, check 31.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
+**Ready of 83: words 53, scenes 49, check 35.** Orders for the open ones: `ORDERS.md`. Questions for the owner: `ASK.md`. The recipe: `MAKE.md`.
 
 | Lesson | Words | Scenes | Check | Open |
 |---|---|---|---|---|
@@ -41,8 +41,8 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d26 When does a step run? | ready | in work |  | 2 to run later (notes) |
 | d27 Publish an image safely | ready | in work |  | 4 to run later (notes) |
 | **Builds with Gradle** | | | | |
-| d28 What Gradle does | ready | ready | in work |  |
-| d29 Which version of a library do you get? | ready | ready | in work |  |
+| d28 What Gradle does | ready | ready | ready |  |
+| d29 Which version of a library do you get? | ready | ready | ready |  |
 | d30 Java in a container: fast builds and a memory limit | ready | ready | in work | 1 to run later (notes) |
 | **Terraform** | | | | |
 | d31 Your first Terraform | ready | ready | ready | 2 to run later (notes) |
@@ -71,9 +71,9 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d49 SLOs, error budgets and alarms | ready | ready | in work |  |
 | d50 How Prometheus collects numbers | ready | ready | in work |  |
 | d51 Questions to Prometheus with PromQL | ready | ready | in work |  |
-| d52 Alarms with Prometheus and Alertmanager | in work |  |  |  |
+| d52 Alarms with Prometheus and Alertmanager | ready | in work |  |  |
 | **Dashboards with Grafana** | | | | |
-| d53 A dashboard that you read in one minute |  |  |  |  |
+| d53 A dashboard that you read in one minute | in work |  |  |  |
 | d54 Logs beside the graphs with Loki |  |  |  |  |
 | **Logs and traces** | | | | |
 | d55 All logs in one place | ready | ready | in work |  |
@@ -84,8 +84,8 @@ Words = script of the film, page, diagram, notes. Scenes = the pictures of the f
 | d59 Istio: who may call whom | in work |  |  |  |
 | d60 Do you need a service mesh? |  |  |  |  |
 | **Dynatrace** | | | | |
-| d61 Dynatrace: one problem, one cause | ready | ready | in work | 4 to run later (notes) |
-| d62 DQL: ask the right question | ready | ready | in work | 6 to run later (notes) |
+| d61 Dynatrace: one problem, one cause | ready | ready | ready | 4 to run later (notes) |
+| d62 DQL: ask the right question | ready | ready | ready | 6 to run later (notes) |
 | **Run a live system** | | | | |
 | d76 Release to a few customers first |  |  |  |  |
 | d75 Change a database with no pause |  |  |  |  |
