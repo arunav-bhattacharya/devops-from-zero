@@ -1,0 +1,124 @@
+
+## box 1: Find the fault in the old plan
+$ cp steps/4-one-zone.json plan.json
+
+$ python3 subnet_plan.py
+network    10.0.0.0/16  65536 addresses
+public-a   10.0.1.0/24   zone a  251 free  public
+public-b   10.0.2.0/24   zone b  251 free  public
+private-a  10.0.11.0/24  zone a  251 free  private
+private-b  10.0.12.0/24  zone b  251 free  private
+load balancer: public-a, public-b
+app: private-a, private-a
+database: private-a
+ONE ZONE: app
+ONE ZONE: database
+[exit 1]
+$ python3 subnet_plan.py --lost a
+load balancer: public-b
+app: NOTHING LEFT
+database: NOTHING LEFT
+[exit 1]
+
+## box 3: Check four subnets, and break the plan
+$ cp steps/1-subnets.json plan.json
+
+$ python3 subnet_plan.py
+network    10.0.0.0/16  65536 addresses
+public-a   10.0.1.0/24   zone a  251 free  no way out
+public-b   10.0.2.0/24   zone b  251 free  no way out
+private-a  10.0.11.0/24  zone a  251 free  no way out
+private-b  10.0.12.0/24  zone b  251 free  no way out
+plan OK
+$ python3 subnet_plan.py steps/2-overlap.json; echo $?
+network    10.0.0.0/16  65536 addresses
+public-a   10.0.1.0/24   zone a  251 free  no way out
+public-b   10.0.2.0/24   zone b  251 free  no way out
+private-a  10.0.11.0/24  zone a  251 free  no way out
+private-b  10.0.11.0/24  zone b  251 free  no way out
+OVERLAP: private-a and private-b
+1
+$ sed 's|10.0.1.0/24|10.0.1.0/28|' steps/1-subnets.json > small.json
+
+$ python3 subnet_plan.py small.json
+network    10.0.0.0/16  65536 addresses
+public-a   10.0.1.0/28   zone a  11 free  no way out
+public-b   10.0.2.0/24   zone b  251 free  no way out
+private-a  10.0.11.0/24  zone a  251 free  no way out
+private-b  10.0.12.0/24  zone b  251 free  no way out
+plan OK
+
+## box 4: Share one way out
+$ python3 subnet_plan.py steps/3-routes.json
+network    10.0.0.0/16  65536 addresses
+public-a   10.0.1.0/24   zone a  251 free  public
+public-b   10.0.2.0/24   zone b  251 free  public
+private-a  10.0.11.0/24  zone a  251 free  private
+private-b  10.0.12.0/24  zone b  251 free  private
+plan OK
+$ sed 's/nat in public-b/nat in public-a/' steps/3-routes.json > shared.json
+
+$ python3 subnet_plan.py shared.json
+network    10.0.0.0/16  65536 addresses
+public-a   10.0.1.0/24   zone a  251 free  public
+public-b   10.0.2.0/24   zone b  251 free  public
+private-a  10.0.11.0/24  zone a  251 free  private
+private-b  10.0.12.0/24  zone b  251 free  private
+WAY OUT: private-b needs the zone of public-a
+[exit 1]
+$ cp steps/5-two-zones.json plan.json
+
+$ python3 subnet_plan.py
+network    10.0.0.0/16  65536 addresses
+public-a   10.0.1.0/24   zone a  251 free  public
+public-b   10.0.2.0/24   zone b  251 free  public
+private-a  10.0.11.0/24  zone a  251 free  private
+private-b  10.0.12.0/24  zone b  251 free  private
+load balancer: public-a, public-b
+app: private-a, private-b
+database: private-a, private-b
+plan OK
+
+## box 5: Read a policy with one line
+$ jq -r '.Statement[] | "\(.Effect) \(.Action) on \(.Resource)"' read-one-bucket.json
+Allow s3:ListBucket on arn:aws:s3:::practice-desk-reports
+Allow s3:GetObject on arn:aws:s3:::practice-desk-reports/*
+$ sed 's/s3:GetObject/s3:*/' read-one-bucket.json > too-wide.json
+
+$ jq -r '.Statement[] | select(.Action | contains("*")) | "\(.Action) on \(.Resource)"' too-wide.json
+s3:* on arn:aws:s3:::practice-desk-reports/*
+
+## box 6: Count the network of a test
+$ python3 idle_cost.py
+1 x load balancer     16.20 dollars
+2 x NAT gateway       64.80 dollars
+4 x public address    14.40 dollars
+together              95.40 dollars
+$ sed 's/gateway", 2/gateway", 1/; s/address", 4/address", 3/' idle_cost.py > test_cost.py
+
+$ python3 test_cost.py
+1 x load balancer     16.20 dollars
+1 x NAT gateway       32.40 dollars
+3 x public address    10.80 dollars
+together              59.40 dollars
+
+## box 7: Turn off each zone
+$ python3 subnet_plan.py steps/5-two-zones.json --lost a; echo $?
+load balancer: public-b
+app: private-b
+database: private-b
+0
+$ python3 subnet_plan.py steps/5-two-zones.json --lost b; echo $?
+load balancer: public-a
+app: private-a
+database: private-a
+0
+$ python3 subnet_plan.py steps/4-one-zone.json --lost b; echo $?
+load balancer: public-a
+app: private-a, private-a
+database: private-a
+0
+
+## the lab
+$ cp steps/5-two-zones.json plan.json
+

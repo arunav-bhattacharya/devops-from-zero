@@ -1,0 +1,99 @@
+
+== Make the log, and scroll for one minute
+$ python3 make_log.py
+made bookshop/payments.log: 48000 lines
+$ less bookshop/payments.log
+2026-11-27 06:00:00 INFO payments health check ok
+2026-11-27 06:00:00 INFO payments disk 42 percent used
+2026-11-27 06:00:00 INFO payments queue: 0 waiting, 1300 done
+
+== Learn three facts about the log
+$ find . -name '*.log' -mmin -180
+./payments.log
+./shop.log
+$ wc -l payments.log
+   48000 payments.log
+$ head -n 3 payments.log
+2026-11-27 06:00:00 INFO payments health check ok
+2026-11-27 06:00:00 INFO payments disk 42 percent used
+2026-11-27 06:00:00 INFO payments queue: 0 waiting, 1300 done
+$ tail -n 2 payments.log
+2026-11-28 00:12:00 INFO payments disk 40 percent used
+2026-11-28 00:12:00 INFO payments queue: 0 waiting, 5797 done
+
+== Ask about one order
+$ grep -c ERROR payments.log
+0
+$ grep -c -i error payments.log
+0
+$ grep 'order=5521' payments.log
+2026-11-27 22:08:07 INFO payments order=5521 received: 24.90 EUR
+2026-11-27 22:08:07 INFO payments order=5521 not started: payments stopped
+2026-11-27 22:09:42 INFO payments order=5521 not started: payments stopped
+$ grep 5521 payments.log
+2026-11-27 21:00:50 INFO payments queue: 0 waiting, 5521 done
+2026-11-27 22:08:07 INFO payments order=5521 received: 24.90 EUR
+2026-11-27 22:08:07 INFO payments order=5521 not started: payments stopped
+2026-11-27 22:09:42 INFO payments order=5521 not started: payments stopped
+$ grep -c 'not started' payments.log
+204
+$ grep -l 'order=5521' *.log
+payments.log
+shop.log
+
+== Describe a shape
+$ grep -c -E 'order=[0-9]+ paid' payments.log
+4497
+$ grep 'refused|expired|timeout' payments.log
+
+$ grep -n -E 'refused|expired|timeout' payments.log
+14583:2026-11-27 11:17:42 WARN payments bank timeout: 3000 ms, second try
+28184:2026-11-27 16:05:09 WARN payments bank timeout: 3000 ms, second try
+44612:2026-11-27 22:00:03 WARN payments bank login refused: key expired
+$ grep -E '^2026-11-27 22:0.*WARN' payments.log
+2026-11-27 22:00:03 WARN payments bank login refused: key expired
+
+== See the first good payment
+$ grep -C 2 'key expired' payments.log
+2026-11-27 22:00:01 INFO payments order=5508 paid: 19.95 EUR
+2026-11-27 22:00:02 INFO payments order=5509 received: 18.50 EUR
+2026-11-27 22:00:03 WARN payments bank login refused: key expired
+2026-11-27 22:00:03 INFO payments all payments stopped
+2026-11-27 22:00:03 INFO payments order=5509 not started: payments stopped
+$ tail -n 1 -f payments.log
+$ python3 ../make_log.py --new-key
+
+(the first window)
+2026-11-28 00:12:00 INFO payments queue: 0 waiting, 5797 done
+2026-11-28 00:13:01 INFO payments bank login ok
+2026-11-28 00:13:01 INFO payments all payments open again
+2026-11-28 00:13:03 INFO payments order=5521 sent to the bank
+2026-11-28 00:13:04 INFO payments order=5521 bank says yes in 398 ms
+2026-11-28 00:13:04 INFO payments order=5521 paid: 24.90 EUR
+$ python3 ../make_log.py
+made bookshop/payments.log: 48000 lines
+
+== Get the three answers of grep
+$ grep 'refused' payments.log; echo $?
+2026-11-27 22:00:03 WARN payments bank login refused: key expired
+0
+$ grep 'Refused' payments.log; echo $?
+1
+$ grep 'refused' payment.log; echo $?
+grep: payment.log: No such file or directory
+2
+
+== the command of the task
+made bookshop/payments.log: 48000 lines
+
+
+== the drill
+14583:2026-11-27 11:17:42 WARN payments bank timeout: 3000 ms, second try
+28184:2026-11-27 16:05:09 WARN payments bank timeout: 3000 ms, second try
+44612:2026-11-27 22:00:03 WARN payments bank login refused: key expired
+2026-11-27 22:00:01 INFO payments order=5508 paid: 19.95 EUR
+2026-11-27 22:00:02 INFO payments order=5509 received: 18.50 EUR
+2026-11-27 22:00:03 WARN payments bank login refused: key expired
+2026-11-27 22:00:03 INFO payments all payments stopped
+2026-11-27 22:00:03 INFO payments order=5509 not started: payments stopped
+

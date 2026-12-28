@@ -1,0 +1,134 @@
+== Darwin
+grep (BSD grep, GNU compatible) 2.6.0-FreeBSD
+less 668 (POSIX regular expressions)
+
+$ find . -name '*.log' -mmin -180
+./bookshop/payments.log
+./bookshop/shop.log
+(exit code 0)
+
+$ wc -l payments.log
+   48000 payments.log
+(exit code 0)
+
+$ grep 'order=5521' payments.log
+2026-11-27 22:08:07 INFO payments order=5521 received: 24.90 EUR
+2026-11-27 22:08:07 INFO payments order=5521 not started: payments stopped
+2026-11-27 22:09:42 INFO payments order=5521 not started: payments stopped
+(exit code 0)
+
+$ grep 5521 payments.log
+2026-11-27 21:00:50 INFO payments queue: 0 waiting, 5521 done
+2026-11-27 22:08:07 INFO payments order=5521 received: 24.90 EUR
+2026-11-27 22:08:07 INFO payments order=5521 not started: payments stopped
+2026-11-27 22:09:42 INFO payments order=5521 not started: payments stopped
+(exit code 0)
+
+$ grep -c ERROR payments.log
+0
+(exit code 1)
+
+$ grep -c -i error payments.log
+0
+(exit code 1)
+
+$ grep -c WARN payments.log
+44
+(exit code 0)
+
+$ grep -c 'not started' payments.log
+204
+(exit code 0)
+
+$ grep -c -E 'order=[0-9]+ paid' payments.log
+4497
+(exit code 0)
+
+$ grep 'refused|expired|timeout' payments.log
+(exit code 1)
+
+$ grep -n -E 'refused|expired|timeout' payments.log
+14583:2026-11-27 11:17:42 WARN payments bank timeout: 3000 ms, second try
+28184:2026-11-27 16:05:09 WARN payments bank timeout: 3000 ms, second try
+44612:2026-11-27 22:00:03 WARN payments bank login refused: key expired
+(exit code 0)
+
+$ grep -C 2 'key expired' payments.log
+2026-11-27 22:00:01 INFO payments order=5508 paid: 19.95 EUR
+2026-11-27 22:00:02 INFO payments order=5509 received: 18.50 EUR
+2026-11-27 22:00:03 WARN payments bank login refused: key expired
+2026-11-27 22:00:03 INFO payments all payments stopped
+2026-11-27 22:00:03 INFO payments order=5509 not started: payments stopped
+(exit code 0)
+
+== time of one search, 3 runs
+real 0.09
+real 0.12
+real 0.15
+
+== Linux
+grep (GNU grep) 3.11
+
+$ find /var/log -name '*.log' -mmin -180
+/var/log/bookshop/payments.log
+/var/log/bookshop/shop.log
+(exit code 0)
+
+$ wc -l payments.log
+48000 payments.log
+(exit code 0)
+
+$ grep 'order=5521' payments.log
+2026-11-27 22:08:07 INFO payments order=5521 received: 24.90 EUR
+2026-11-27 22:08:07 INFO payments order=5521 not started: payments stopped
+2026-11-27 22:09:42 INFO payments order=5521 not started: payments stopped
+(exit code 0)
+
+$ grep 5521 payments.log
+2026-11-27 21:00:50 INFO payments queue: 0 waiting, 5521 done
+2026-11-27 22:08:07 INFO payments order=5521 received: 24.90 EUR
+2026-11-27 22:08:07 INFO payments order=5521 not started: payments stopped
+2026-11-27 22:09:42 INFO payments order=5521 not started: payments stopped
+(exit code 0)
+
+$ grep -c ERROR payments.log
+0
+(exit code 1)
+
+$ grep -c -i error payments.log
+0
+(exit code 1)
+
+$ grep -c WARN payments.log
+44
+(exit code 0)
+
+$ grep -c 'not started' payments.log
+204
+(exit code 0)
+
+$ grep -c -E 'order=[0-9]+ paid' payments.log
+4497
+(exit code 0)
+
+$ grep 'refused|expired|timeout' payments.log
+(exit code 1)
+
+$ grep -n -E 'refused|expired|timeout' payments.log
+14583:2026-11-27 11:17:42 WARN payments bank timeout: 3000 ms, second try
+28184:2026-11-27 16:05:09 WARN payments bank timeout: 3000 ms, second try
+44612:2026-11-27 22:00:03 WARN payments bank login refused: key expired
+(exit code 0)
+
+$ grep -C 2 'key expired' payments.log
+2026-11-27 22:00:01 INFO payments order=5508 paid: 19.95 EUR
+2026-11-27 22:00:02 INFO payments order=5509 received: 18.50 EUR
+2026-11-27 22:00:03 WARN payments bank login refused: key expired
+2026-11-27 22:00:03 INFO payments all payments stopped
+2026-11-27 22:00:03 INFO payments order=5509 not started: payments stopped
+(exit code 0)
+
+== time of one search, 3 runs
+real 0.01
+real 0.00
+real 0.00

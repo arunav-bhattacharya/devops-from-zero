@@ -1,0 +1,35 @@
+## step 10: four subnets
+cp steps/1-subnets.json plan.json
+python3 subnet_plan.py
+
+## step 11: the block of private-a two times, and the repair
+cp steps/2-overlap.json plan.json
+python3 subnet_plan.py
+cp steps/1-subnets.json plan.json
+python3 subnet_plan.py
+
+## step 13: the ways out
+cp steps/3-routes.json plan.json
+python3 subnet_plan.py
+
+## step 14: the old places, then the second copy of the app in private-b
+cp steps/4-one-zone.json plan.json
+python3 subnet_plan.py | tail -4
+sed -i.bak 's/"app": \["private-a", "private-a"\]/"app": ["private-a", "private-b"]/' plan.json
+python3 subnet_plan.py | tail -4
+
+## step 15: the standby
+cp steps/5-two-zones.json plan.json
+python3 subnet_plan.py | tail -4
+
+## step 17: the policy
+cat read-one-bucket.json
+jq -r '.Statement[] | "\(.Effect) \(.Action) on \(.Resource)"' \
+    read-one-bucket.json
+
+## step 18: the cost with no use
+python3 idle_cost.py
+
+## step 21: zone a is lost, with the old plan and with the new one
+python3 subnet_plan.py steps/4-one-zone.json --lost a
+python3 subnet_plan.py --lost a

@@ -1,0 +1,108 @@
+
+## step 10: four subnets
+$ cp steps/1-subnets.json plan.json
+
+$ python3 subnet_plan.py
+network    10.0.0.0/16  65536 addresses
+public-a   10.0.1.0/24   zone a  251 free  no way out
+public-b   10.0.2.0/24   zone b  251 free  no way out
+private-a  10.0.11.0/24  zone a  251 free  no way out
+private-b  10.0.12.0/24  zone b  251 free  no way out
+plan OK
+
+## step 11: the block of private-a two times, and the repair
+$ cp steps/2-overlap.json plan.json
+
+$ python3 subnet_plan.py
+network    10.0.0.0/16  65536 addresses
+public-a   10.0.1.0/24   zone a  251 free  no way out
+public-b   10.0.2.0/24   zone b  251 free  no way out
+private-a  10.0.11.0/24  zone a  251 free  no way out
+private-b  10.0.11.0/24  zone b  251 free  no way out
+OVERLAP: private-a and private-b
+[exit 1]
+$ cp steps/1-subnets.json plan.json
+
+$ python3 subnet_plan.py
+network    10.0.0.0/16  65536 addresses
+public-a   10.0.1.0/24   zone a  251 free  no way out
+public-b   10.0.2.0/24   zone b  251 free  no way out
+private-a  10.0.11.0/24  zone a  251 free  no way out
+private-b  10.0.12.0/24  zone b  251 free  no way out
+plan OK
+
+## step 13: the ways out
+$ cp steps/3-routes.json plan.json
+
+$ python3 subnet_plan.py
+network    10.0.0.0/16  65536 addresses
+public-a   10.0.1.0/24   zone a  251 free  public
+public-b   10.0.2.0/24   zone b  251 free  public
+private-a  10.0.11.0/24  zone a  251 free  private
+private-b  10.0.12.0/24  zone b  251 free  private
+plan OK
+
+## step 14: the old places, then the second copy of the app in private-b
+$ cp steps/4-one-zone.json plan.json
+
+$ python3 subnet_plan.py | tail -4
+app: private-a, private-a
+database: private-a
+ONE ZONE: app
+ONE ZONE: database
+$ sed -i.bak 's/"app": \["private-a", "private-a"\]/"app": ["private-a", "private-b"]/' plan.json
+
+$ python3 subnet_plan.py | tail -4
+load balancer: public-a, public-b
+app: private-a, private-b
+database: private-a
+ONE ZONE: database
+
+## step 15: the standby
+$ cp steps/5-two-zones.json plan.json
+
+$ python3 subnet_plan.py | tail -4
+load balancer: public-a, public-b
+app: private-a, private-b
+database: private-a, private-b
+plan OK
+
+## step 17: the policy
+$ cat read-one-bucket.json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::practice-desk-reports"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::practice-desk-reports/*"
+    }
+  ]
+}
+$ jq -r '.Statement[] | "\(.Effect) \(.Action) on \(.Resource)"' \
+    read-one-bucket.json
+Allow s3:ListBucket on arn:aws:s3:::practice-desk-reports
+Allow s3:GetObject on arn:aws:s3:::practice-desk-reports/*
+
+## step 18: the cost with no use
+$ python3 idle_cost.py
+1 x load balancer     16.20 dollars
+2 x NAT gateway       64.80 dollars
+4 x public address    14.40 dollars
+together              95.40 dollars
+
+## step 21: zone a is lost, with the old plan and with the new one
+$ python3 subnet_plan.py steps/4-one-zone.json --lost a
+load balancer: public-b
+app: NOTHING LEFT
+database: NOTHING LEFT
+[exit 1]
+$ python3 subnet_plan.py --lost a
+load balancer: public-b
+app: private-b
+database: private-b

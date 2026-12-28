@@ -1,0 +1,45 @@
+# More commands of the page. Run it like film.sh.
+export PATH=/usr/bin:/bin:/usr/local/bin
+run() { printf '\n$ %s\n' "$*"; eval "$*"; echo "(exit code $?)"; }
+echo "== $(uname -s)"
+[ -d /var/log/bookshop ] && T=/var/log || T=.
+run "find $T/bookshop -name '*.log'"
+run "find $T/bookshop -name '*.log' -mmin +180"
+run "find $T/bookshop -name '*.log' -size +1M"
+run "find $T/bookshop -name '*.log' -mtime +0"
+run "find $T/bookshop -type d"
+cd $T/bookshop
+run "head -n 3 payments.log"
+run "tail -n 2 payments.log"
+run "grep -l 'order=5521' *.log"
+run "grep 'order=5521' *.log"
+run "grep -r -l 'health check' ."
+run "grep -c '^2026-11-27 22:0' payments.log"
+run "grep -v -c 'health check' payments.log"
+run "grep -c 'WARN' payments.log"
+run "grep -c 'bank is slow' payments.log"
+run "grep -E '^2026-11-27 22:0.*WARN' payments.log"
+run "grep -c -E 'order=552[0-9] ' payments.log"
+run "grep -c -E 'paid: [0-9]+\.00 EUR$' payments.log"
+run "grep -E 'in 2[0-9]{3} ms$' payments.log | wc -l"
+run "grep -B 3 'key expired' payments.log"
+run "grep -A 1 'key expired' payments.log"
+run "grep -n 'all payments stopped' payments.log"
+run "grep -m 1 'not started' payments.log"
+run "grep 'refused|expired' payments.log; echo \$?"
+run "grep 'key expired' no-such.log; echo \$?"
+run "grep -c 'refused\|expired\|timeout' payments.log"
+run "grep -c -E '\d+ EUR' payments.log"
+run "grep -c -E '[0-9]+ EUR' payments.log"
+run "grep -c '24.90' payments.log"
+run "grep -c -F '24.90' payments.log"
+printf 'price 24.90\nprice 24x90\n' > /tmp/dfz-d04.txt
+run "grep -c '24.90' /tmp/dfz-d04.txt"
+run "grep -c -F '24.90' /tmp/dfz-d04.txt"
+run "grep -c '24\.90' /tmp/dfz-d04.txt"
+rm /tmp/dfz-d04.txt
+echo '(the next one has no quotes. grep gets no file, so it waits for the keyboard. Here its keyboard is empty)'
+run "grep -E refused < /dev/null|expired|timeout payments.log"
+run "grep -E 'refused|expired|timeout' payments.log > found.txt; wc -l found.txt; rm found.txt"
+run "grep -E 'refused|expired|timeout' shop.log mail.log stock.log payments.log | wc -l"
+run "grep -c -w 'order' payments.log"

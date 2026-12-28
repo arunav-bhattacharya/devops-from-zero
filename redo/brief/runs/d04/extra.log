@@ -1,0 +1,117 @@
+== Darwin
+
+$ find . -name '*.log' -mmin -180
+./payments.log
+./shop.log
+(exit code 0)
+
+$ find . -name '*.log' -mtime +0
+./old/payments-1126.log
+./stock.log
+(exit code 0)
+
+$ find . -name '*.log' -size +1M
+./payments.log
+(exit code 0)
+
+$ grep -r -l 'order=5521' .
+./payments.log
+./shop.log
+(exit code 0)
+
+$ find . -name *.log
+find: payments.log: unknown primary or operator
+(exit code 1)
+
+$ grep -c 'refused' payments.log
+1
+(exit code 0)
+
+$ grep -c 'Refused' payments.log
+0
+(exit code 1)
+
+$ grep -n -E 'refused|expired|timeout' *.log
+payments.log:14583:2026-11-27 11:17:42 WARN payments bank timeout: 3000 ms, second try
+payments.log:28184:2026-11-27 16:05:09 WARN payments bank timeout: 3000 ms, second try
+payments.log:44612:2026-11-27 22:00:03 WARN payments bank login refused: key expired
+(exit code 0)
+
+$ zgrep -c 'key expired' day.log.gz
+1
+(exit code 0)
+
+$ grep -c 'key expired' day.log.gz
+0
+(exit code 1)
+
+== rotation: the file gets a new name, and a new file with the old name starts
+tail -f shows:
+first
+tail -F shows:
+first
+line in the new file
+a later line
+
+== Linux
+
+$ find . -name '*.log' -mmin -180
+./payments.log
+./shop.log
+(exit code 0)
+
+$ find . -name '*.log' -mtime +0
+./old/payments-1126.log
+./stock.log
+(exit code 0)
+
+$ find . -name '*.log' -size +1M
+./payments.log
+(exit code 0)
+
+$ grep -r -l 'order=5521' .
+./payments.log
+./shop.log
+(exit code 0)
+
+$ find . -name *.log
+find: paths must precede expression: `payments.log'
+find: possible unquoted pattern after predicate `-name'?
+(exit code 1)
+
+$ grep -c 'refused' payments.log
+1
+(exit code 0)
+
+$ grep -c 'Refused' payments.log
+0
+(exit code 1)
+
+$ grep -n -E 'refused|expired|timeout' *.log
+payments.log:14583:2026-11-27 11:17:42 WARN payments bank timeout: 3000 ms, second try
+payments.log:28184:2026-11-27 16:05:09 WARN payments bank timeout: 3000 ms, second try
+payments.log:44612:2026-11-27 22:00:03 WARN payments bank login refused: key expired
+(exit code 0)
+
+$ zgrep -c 'key expired' day.log.gz
+1
+(exit code 0)
+
+$ grep -c 'key expired' day.log.gz
+0
+(exit code 1)
+
+== rotation: the file gets a new name, and a new file with the old name starts
+tail -f shows:
+first
+tail -F shows:
+first
+tail: 'app.log' has been replaced;  following new file
+line in the new file
+a later line
+
+== without quotes, zsh on macOS
+zsh:1: command not found: expired
+zsh:1: command not found: timeout
+
+after 4 seconds, still there: True

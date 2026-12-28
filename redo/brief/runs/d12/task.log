@@ -1,0 +1,39 @@
+$ python3 subnet_plan.py
+network    10.0.0.0/16  65536 addresses
+public-a   10.0.1.0/24   zone a  251 free  public
+public-b   10.0.2.0/24   zone b  251 free  public
+private-a  10.0.11.0/24  zone a  251 free  private
+private-b  10.0.12.0/24  zone b  251 free  private
+public-c   10.0.3.0/24   zone c  251 free  public
+private-c  10.0.13.0/24  zone c  251 free  private
+load balancer: public-a, public-b, public-c
+app: private-a, private-b, private-c
+database: private-a, private-b
+plan OK
+[exit 0]
+$ python3 subnet_plan.py --lost a
+load balancer: public-b, public-c
+app: private-b, private-c
+database: private-b
+[exit 0]
+$ python3 subnet_plan.py --lost b
+load balancer: public-a, public-c
+app: private-a, private-c
+database: private-a
+[exit 0]
+$ python3 subnet_plan.py --lost c
+load balancer: public-a, public-b
+app: private-a, private-b
+database: private-a, private-b
+[exit 0]
+$ python3 subnet_plan.py
+subnet_plan: JSONDecodeError: Illegal trailing comma before end of array: line 44 column 18 (char 875)
+[exit 2]
+$ python3 subnet_plan.py small.json
+network    10.0.0.0/16  65536 addresses
+public-a   10.0.1.0/26   zone a  59 free  no way out
+public-b   10.0.2.0/24   zone b  251 free  no way out
+private-a  10.0.11.0/24  zone a  251 free  no way out
+private-b  10.0.12.0/24  zone b  251 free  no way out
+plan OK
+[exit 0]
