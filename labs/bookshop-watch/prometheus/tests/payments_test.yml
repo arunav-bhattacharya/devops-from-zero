@@ -1,0 +1,25 @@
+# The test for an alarm that you write: PaymentsFail.
+# Each second, 4 payments are good. After 3 minutes, 1 more fails.
+rule_files:
+  - ../alarms/payments.yml
+
+evaluation_interval: 15s
+
+tests:
+  - interval: 15s                # one number for each visit
+    input_series:
+      - series: shop_responses_total{path="/pay", code="201"}
+        values: 0+60x40
+      - series: shop_responses_total{path="/pay", code="503"}
+        values: 0x12 15+15x27
+    alert_rule_test:
+      - eval_time: 3m            # no failure yet
+        alertname: PaymentsFail
+        exp_alerts: []
+      - eval_time: 8m            # one of five payments fails
+        alertname: PaymentsFail
+        exp_alerts:
+          - exp_labels:
+              severity: page
+            exp_annotations:
+              summary: "20% of the payments fail"

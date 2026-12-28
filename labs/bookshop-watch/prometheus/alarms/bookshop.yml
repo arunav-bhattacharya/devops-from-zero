@@ -1,0 +1,21 @@
+# The alarms of the bookshop. The first rule has a fault: it never rings.
+groups:
+  - name: bookshop
+    rules:
+      - alert: DiskAlmostFull
+        expr: |
+          node_filesystem_avail{mountpoint="/orders"}
+            / node_filesystem_size{mountpoint="/orders"} < 0.10
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: "Order disk: {{ $value | humanizePercentage }} free"
+
+      - alert: CopyDown
+        expr: up{job="shop"} == 0
+        for: 1m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "The copy {{ $labels.instance }} does not answer"

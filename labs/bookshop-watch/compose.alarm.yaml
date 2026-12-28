@@ -1,0 +1,48 @@
+# Alarms for the shop. Use this file with the three others:
+#   export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml:compose.alarm.yaml
+services:
+  prometheus:                    # the same program, with a file that also has alarms
+    command:
+      - --config.file=/etc/prometheus/alarm.yml
+      - --storage.tsdb.path=/prometheus
+
+  alertmanager:                  # decides who hears an alarm
+    image: prom/alertmanager:v0.35.1
+    ports:
+      - "${ALERT_PORT:-9093}:9093"
+    volumes:
+      - ./alertmanager:/etc/alertmanager:ro
+      - ./alertmanager/amtool.yml:/etc/amtool/config.yml:ro
+    healthcheck:
+      test: wget -q --spider http://localhost:9093/-/ready
+      interval: 5m
+      start_period: 60s
+      start_interval: 1s
+
+  receiver:                      # plays the pager and the list of tickets, and prints each message
+    image: python:3.13-slim
+    init: true
+    command: python3 -u /receiver.py
+    volumes:
+      - ./receiver.py:/receiver.py:ro
+
+  redis:                         # the order database, with a small disk of its own
+    command: redis-server --appendonly yes --save ""
+    volumes:
+      - orders:/data
+
+  node-exporter:                 # sees the same disk as /orders
+    volumes:
+      - orders:/orders:ro
+
+  shop2:
+    profiles: !reset []          # all three copies run from the start
+  shop3:
+    profiles: !reset []
+
+volumes:
+  orders:                        # 100 MB in memory, so a test can fill it and harms nothing
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: size=100m

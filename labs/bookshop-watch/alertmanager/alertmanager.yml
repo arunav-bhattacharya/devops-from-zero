@@ -1,0 +1,18 @@
+# Who hears which alarm.
+route:
+  receiver: tickets              # each alarm that no line below takes
+  group_by: [alertname]          # the same name: one message
+  group_wait: 30s                # wait for more alarms, then send
+  group_interval: 1m             # news about the same group (normal: 5m)
+  repeat_interval: 4h            # say it again while the alarm still rings
+  routes:
+    - matchers: [severity="page"]
+      receiver: pager
+
+receivers:                       # both go to receiver.py
+  - name: pager
+    webhook_configs:
+      - url: http://receiver:5001/pager
+  - name: tickets
+    webhook_configs:
+      - url: http://receiver:5001/tickets

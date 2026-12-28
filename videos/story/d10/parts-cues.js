@@ -1,0 +1,18 @@
+// signs on the things that the voice explains, made from signs.txt by cv.py DIR signs
+KIT.cues = {"4": [[2, "stays", "bad", "The letter stays here", 0], [3, "back", "bad", "No letter", 0], [5, "nobody", "look", "The note in a computer", 0]],
+ "6": [[1, "no", "bad", "to: ?", 0]],
+ "8": [[3, "record", "look", "Record: one line", 0], [4, "means", "look", "A = an address", 0], [6, "new", "good", "=203.0.113.80", 0], [7, "not", "bad", "Laura still gets", 0]],
+ "9": [[5, "each", "bad", "Each phone asks here", 0], [6, "old", "bad", "=203.0.113.20", 0]],
+ "10": [[2, "live", "look", "Time to live", 0], [4, "new", "good", "9 h left", 0], [6, "old", "bad", "8 h left", 0], [7, "counts", "look", "5 seconds later", 0]],
+ "11": [[3, "not", "bad", "The cache keeps the old", 0], [5, "old", "bad", "goes to ...20", 0], [6, "new", "good", "203.0.113.80##2", 0], [7, "full", "look", "After a move: up to", 0]],
+ "12": [[1, "answered", "bad", "8 h left", 0], [5, "two", "bad", "Order 3120, two times", 0], [6, "silent", "bad", "Silent: nobody looks", 0]],
+ "13": [[1, "enough", "look", "Which program?", 0], [3, "port", "look", "The port finds the program", 0], [6, "adds", "look", "the browser adds it", 0]],
+ "14": [[4, "succeeded", "good", "=succeeded!", 0], [5, "not", "look", "Page: not tested yet", 0]],
+ "15": [[2, "refused", "bad", "=Connection refused", 0], [3, "no", "bad", "No program here", 0], [4, "timed", "bad", "3 s", 0], [5, "firewall", "look", "Firewall", 0]],
+ "16": [[6, "old", "bad", "9 h 50 min left", 0]],
+ "17": [[2, "stops", "bad", "curl: (6)", 0], [3, "letter", "look", "Read each letter", 0], [4, "refused", "bad", "=Connection refused", 0], [5, "timeout", "bad", "=timed out", 0]],
+ "18": [[3, "line", "look", "Now: to the new server", 0], [5, "old", "bad", "Address: still old", 0], [6, "served", "good", "X-Served-By: new", 0]],
+ "19": [[2, "two", "bad", "Laura pays two times", 0], [4, "twenty", "good", "3122##3", 0], [6, "new", "good", "3123", 0], [7, "new", "good", "1 day left", 0]],
+ "20": [[1, "sixty", "good", "60 seconds", 0], [4, "new", "good", "X-Served-By: new", 0], [6, "new", "good", "up to 60 s", 0]],
+ "21": [[5, "nothing", "good", "Nothing gets lost", 0]],
+ "23": [[5, "send", "good", "The old server sends all on", 0], [7, "seconds", "look", "3405", 0]]};

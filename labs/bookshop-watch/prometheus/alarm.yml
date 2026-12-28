@@ -1,0 +1,21 @@
+# The file for the lesson about alarms.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s       # how often Prometheus checks the rules
+
+rule_files:
+  - alarms/*.yml
+
+alerting:                        # where a firing alarm goes
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  - job_name: shop
+    static_configs:
+      - targets: ["shop:8000", "shop2:8000", "shop3:8000"]
+
+  - job_name: node
+    static_configs:
+      - targets: ["node-exporter:9100"]

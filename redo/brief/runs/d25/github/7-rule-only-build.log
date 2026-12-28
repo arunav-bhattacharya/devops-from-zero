@@ -1,0 +1,136 @@
+$ gh api repos/bookshop-example/bookshop/rulesets --method POST --input ~/workspace/claude-code/devops-from-zero/labs/ci-pipeline/task/main-rule.json
+{"id":30706259,"name":"main stays green","target":"branch","source_type":"Repository","source":"bookshop-example/bookshop","enforcement":"active","conditions":{"ref_name":{"exclude":[],"include":["~DEFAULT_BRANCH"]}},"rules":[{"type":"non_fast_forward"},{"type":"pull_request","parameters":{"required_approving_review_count":0,"dismiss_stale_reviews_on_push":false,"required_reviewers":[],"require_code_owner_review":false,"require_last_push_approval":false,"required_review_thread_resolution":false,"require_extra_approval_for_unattributed_changes":true,"allowed_merge_methods":["merge","squash","rebase"]}},{"type":"required_status_checks","parameters":{"strict_required_status_checks_policy":false,"do_not_enforce_on_create":false,"required_status_checks":[{"context":"build"}]}}],"node_id":"RRS_lACqUmVwb3NpdG9yec5aT25izgHUilM","created_at":"2026-12-28T06:28:20.333-07:00","updated_at":"2026-12-28T06:28:20.364-07:00","bypass_actors":[],"current_user_can_bypass":"never","_links":{"self":{"href":"https://api.github.com/repos/bookshop-example/bookshop/rulesets/30706259"},"html":{"href":"https://github.com/bookshop-example/bookshop/rules/30706259"}}}$ gh ruleset list
+30706259	main stays green	bookshop-example/bookshop (repo)	active	3
+$ gh ruleset view 30706259
+
+main stays green
+ID: 30706259
+Source: bookshop-example/bookshop (Repository)
+Enforcement: Active
+You can bypass: never
+
+Bypass List
+This ruleset cannot be bypassed
+
+Conditions
+- ref_name: [exclude: []] [include: [~DEFAULT_BRANCH]] 
+
+Rules
+- non_fast_forward
+- pull_request: [allowed_merge_methods: [merge squash rebase]] [dismiss_stale_reviews_on_push: false] [require_code_owner_review: false] [require_extra_approval_for_unattributed_changes: true] [require_last_push_approval: false] [required_approving_review_count: 0] [required_review_thread_resolution: false] [required_reviewers: []] 
+- required_status_checks: [do_not_enforce_on_create: false] [required_status_checks: [map[context:build]]] [strict_required_status_checks_policy: false] 
+
+[exit 0]
+$ git push
+To https://github.com/bookshop-example/bookshop.git
+   e24b74c..5fcac9c  free-delivery -> free-delivery
+$ gh pr checks --watch
+Refreshing checks status every 10 seconds. Press Ctrl+C to quit.
+
+Some checks are still pending
+0 cancelled, 0 failing, 0 successful, 0 skipped, and 3 pending checks
+
+   NAME                           DESCRIPTION  ELAPSED  URL                                                   
+*  ci/lint (pull_request)                               https://github.com/bookshop-example/bookshop/...
+*  ci/test (3.13) (pull_request)                        https://github.com/bookshop-example/bookshop/...
+*  ci/test (3.14) (pull_request)                        https://github.com/bookshop-example/bookshop/...
+Refreshing checks status every 10 seconds. Press Ctrl+C to quit.
+
+Some checks are still pending
+0 cancelled, 0 failing, 0 successful, 0 skipped, and 3 pending checks
+
+   NAME                           DESCRIPTION  ELAPSED  URL                                                   
+*  ci/lint (pull_request)                               https://github.com/bookshop-example/bookshop/...
+*  ci/test (3.13) (pull_request)                        https://github.com/bookshop-example/bookshop/...
+*  ci/test (3.14) (pull_request)                        https://github.com/bookshop-example/bookshop/...
+Some checks were not successful
+0 cancelled, 2 failing, 1 successful, 1 skipped, and 0 pending checks
+
+   NAME                           DESCRIPTION  ELAPSED  URL                                                   
+X  ci/test (3.13) (pull_request)               11s      https://github.com/bookshop-example/bookshop/...
+X  ci/test (3.14) (pull_request)               10s      https://github.com/bookshop-example/bookshop/...
+-  ci/build (pull_request)                              https://github.com/bookshop-example/bookshop/...
+✓  ci/lint (pull_request)                      8s       https://github.com/bookshop-example/bookshop/...
+
+Some checks were not successful
+0 cancelled, 2 failing, 1 successful, 1 skipped, and 0 pending checks
+
+   NAME                           DESCRIPTION  ELAPSED  URL                                                   
+X  ci/test (3.13) (pull_request)               11s      https://github.com/bookshop-example/bookshop/...
+X  ci/test (3.14) (pull_request)               10s      https://github.com/bookshop-example/bookshop/...
+-  ci/build (pull_request)                              https://github.com/bookshop-example/bookshop/...
+✓  ci/lint (pull_request)                      8s       https://github.com/bookshop-example/bookshop/...
+
+[exit 1]
+mergeable: MERGEABLE, mergeStateStatus: UNSTABLE
+$ gh run view 52304946312 --log-failed
+test (3.13)	Run the tests	2026-12-28T13:28:43.1658086Z ##[group]Run pytest --junitxml=reports/junit.xml
+test (3.13)	Run the tests	2026-12-28T13:28:43.1658344Z ^[[36;1mpytest --junitxml=reports/junit.xml^[[0m
+test (3.13)	Run the tests	2026-12-28T13:28:43.1692646Z shell: /usr/bin/bash -e {0}
+test (3.13)	Run the tests	2026-12-28T13:28:43.1692814Z env:
+test (3.13)	Run the tests	2026-12-28T13:28:43.1692977Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+test (3.13)	Run the tests	2026-12-28T13:28:43.1693232Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+test (3.13)	Run the tests	2026-12-28T13:28:43.1693499Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+test (3.13)	Run the tests	2026-12-28T13:28:43.1693741Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+test (3.13)	Run the tests	2026-12-28T13:28:43.1693972Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+test (3.13)	Run the tests	2026-12-28T13:28:43.1694209Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+test (3.13)	Run the tests	2026-12-28T13:28:43.1694403Z ##[endgroup]
+test (3.13)	Run the tests	2026-12-28T13:28:43.5667590Z ============================= test session starts ==============================
+test (3.13)	Run the tests	2026-12-28T13:28:43.5667980Z platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+test (3.13)	Run the tests	2026-12-28T13:28:43.5668320Z rootdir: /home/runner/work/bookshop/bookshop
+test (3.13)	Run the tests	2026-12-28T13:28:43.5668537Z collected 3 items
+test (3.13)	Run the tests	2026-12-28T13:28:43.5668619Z 
+test (3.13)	Run the tests	2026-12-28T13:28:43.6085557Z test_app.py .F.                                                          [100%]
+test (3.13)	Run the tests	2026-12-28T13:28:43.6086345Z 
+test (3.13)	Run the tests	2026-12-28T13:28:43.6086792Z =================================== FAILURES ===================================
+test (3.13)	Run the tests	2026-12-28T13:28:43.6087677Z _________________________ test_page_shows_the_discount _________________________
+test (3.13)	Run the tests	2026-12-28T13:28:43.6087930Z 
+test (3.13)	Run the tests	2026-12-28T13:28:43.6088055Z     def test_page_shows_the_discount():
+test (3.13)	Run the tests	2026-12-28T13:28:43.6088331Z >       assert "now 18.00 dollars" in page()
+test (3.13)	Run the tests	2026-12-28T13:28:43.6088961Z E       AssertionError: assert 'now 18.00 dollars' in 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n'
+test (3.13)	Run the tests	2026-12-28T13:28:43.6089867Z E        +  where 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n' = page()
+test (3.13)	Run the tests	2026-12-28T13:28:43.6090327Z 
+test (3.13)	Run the tests	2026-12-28T13:28:43.6090422Z test_app.py:9: AssertionError
+test (3.13)	Run the tests	2026-12-28T13:28:43.6090849Z - generated xml file: /home/runner/work/bookshop/bookshop/reports/junit.xml -
+test (3.13)	Run the tests	2026-12-28T13:28:43.6091339Z =========================== short test summary info ============================
+test (3.13)	Run the tests	2026-12-28T13:28:43.6092293Z FAILED test_app.py::test_page_shows_the_discount - AssertionError: assert 'now 18.00 dollars' in 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n'
+test (3.13)	Run the tests	2026-12-28T13:28:43.6093345Z  +  where 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n' = page()
+test (3.13)	Run the tests	2026-12-28T13:28:43.6093932Z ========================= 1 failed, 2 passed in 0.06s ==========================
+test (3.13)	Run the tests	2026-12-28T13:28:43.6370904Z ##[error]Process completed with exit code 1.
+test (3.14)	Run the tests	2026-12-28T13:28:40.7741017Z ##[group]Run pytest --junitxml=reports/junit.xml
+test (3.14)	Run the tests	2026-12-28T13:28:40.7741266Z ^[[36;1mpytest --junitxml=reports/junit.xml^[[0m
+test (3.14)	Run the tests	2026-12-28T13:28:40.7773964Z shell: /usr/bin/bash -e {0}
+test (3.14)	Run the tests	2026-12-28T13:28:40.7774133Z env:
+test (3.14)	Run the tests	2026-12-28T13:28:40.7774291Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64
+test (3.14)	Run the tests	2026-12-28T13:28:40.7774533Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig
+test (3.14)	Run the tests	2026-12-28T13:28:40.7774788Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+test (3.14)	Run the tests	2026-12-28T13:28:40.7775012Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+test (3.14)	Run the tests	2026-12-28T13:28:40.7775235Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+test (3.14)	Run the tests	2026-12-28T13:28:40.7775457Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib
+test (3.14)	Run the tests	2026-12-28T13:28:40.7775653Z ##[endgroup]
+test (3.14)	Run the tests	2026-12-28T13:28:41.2357569Z ============================= test session starts ==============================
+test (3.14)	Run the tests	2026-12-28T13:28:41.2358116Z platform linux -- Python 3.14.11, pytest-9.2.0, pluggy-1.7.0
+test (3.14)	Run the tests	2026-12-28T13:28:41.2358617Z rootdir: /home/runner/work/bookshop/bookshop
+test (3.14)	Run the tests	2026-12-28T13:28:41.2358992Z collected 3 items
+test (3.14)	Run the tests	2026-12-28T13:28:41.2359120Z 
+test (3.14)	Run the tests	2026-12-28T13:28:41.2682832Z test_app.py .F.                                                          [100%]
+test (3.14)	Run the tests	2026-12-28T13:28:41.2683099Z 
+test (3.14)	Run the tests	2026-12-28T13:28:41.2683238Z =================================== FAILURES ===================================
+test (3.14)	Run the tests	2026-12-28T13:28:41.2684282Z _________________________ test_page_shows_the_discount _________________________
+test (3.14)	Run the tests	2026-12-28T13:28:41.2684526Z 
+test (3.14)	Run the tests	2026-12-28T13:28:41.2684634Z     def test_page_shows_the_discount():
+test (3.14)	Run the tests	2026-12-28T13:28:41.2684902Z >       assert "now 18.00 dollars" in page()
+test (3.14)	Run the tests	2026-12-28T13:28:41.2685502Z E       AssertionError: assert 'now 18.00 dollars' in 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n'
+test (3.14)	Run the tests	2026-12-28T13:28:41.2686102Z E        +  where 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n' = page()
+test (3.14)	Run the tests	2026-12-28T13:28:41.2686390Z 
+test (3.14)	Run the tests	2026-12-28T13:28:41.2686461Z test_app.py:9: AssertionError
+test (3.14)	Run the tests	2026-12-28T13:28:41.2686728Z - generated xml file: /home/runner/work/bookshop/bookshop/reports/junit.xml -
+test (3.14)	Run the tests	2026-12-28T13:28:41.2687051Z =========================== short test summary info ============================
+test (3.14)	Run the tests	2026-12-28T13:28:41.2687673Z FAILED test_app.py::test_page_shows_the_discount - AssertionError: assert 'now 18.00 dollars' in 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n'
+test (3.14)	Run the tests	2026-12-28T13:28:41.2688407Z  +  where 'Bookshop\nHarbour Lights: 20.00, now 16.00 dollars\nThe Night Train: 15.00, now 12.00 dollars\nFree delivery from 30 dollars\n' = page()
+test (3.14)	Run the tests	2026-12-28T13:28:41.2688752Z ========================= 1 failed, 2 passed in 0.04s ==========================
+test (3.14)	Run the tests	2026-12-28T13:28:41.3015193Z ##[error]Process completed with exit code 1.
+lint	SUCCESS
+test (3.13)	FAILURE
+test (3.14)	FAILURE
+build	SKIPPED

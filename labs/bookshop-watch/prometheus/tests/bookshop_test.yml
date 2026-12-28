@@ -1,0 +1,26 @@
+# A test for the alarm, with invented numbers.
+# The names of the metrics come from the page of the node exporter.
+rule_files:
+  - ../alarms/bookshop.yml
+
+evaluation_interval: 15s
+
+tests:
+  - interval: 1m                 # one number for each minute
+    input_series:
+      - series: node_filesystem_avail_bytes{mountpoint="/orders"}
+        values: 50 50 5 5 5 5 5
+      - series: node_filesystem_size_bytes{mountpoint="/orders"}
+        values: 100 100 100 100 100 100 100
+    alert_rule_test:
+      - eval_time: 3m            # under the limit for 1 minute: too early
+        alertname: DiskAlmostFull
+        exp_alerts: []
+      - eval_time: 5m            # under the limit for 3 minutes: it rings
+        alertname: DiskAlmostFull
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              mountpoint: /orders
+            exp_annotations:
+              summary: "Order disk: 5% free"

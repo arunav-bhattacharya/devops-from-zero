@@ -1,0 +1,20 @@
+# The same alarm for a cluster with the Prometheus Operator.
+# The label "release" is missing: the lesson adds it.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: bookshop
+  namespace: shop
+spec:
+  groups:
+    - name: bookshop
+      rules:
+        - alert: DiskAlmostFull
+          expr: |
+            node_filesystem_avail_bytes{mountpoint="/orders"}
+              / node_filesystem_size_bytes{mountpoint="/orders"} < 0.10
+          for: 2m
+          labels:
+            severity: page
+          annotations:
+            summary: "Order disk: {{ $value | humanizePercentage }} free"
