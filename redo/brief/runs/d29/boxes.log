@@ -1,0 +1,279 @@
+
+## box 1: See a green build and a broken page
+$ ./gradlew -p bag-labels publish
+> Task :compileJava
+> Task :processResources NO-SOURCE
+> Task :classes
+> Task :jar
+> Task :generateMetadataFileForLibraryPublication
+> Task :generatePomFileForLibraryPublication
+> Task :publishLibraryPublicationToMavenRepository
+> Task :publish
+
+BUILD SUCCESSFUL in 947ms
+5 actionable tasks: 5 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+$ ./gradlew build
+> Task :app:compileJava
+> Task :app:processResources
+> Task :app:classes
+> Task :app:jar
+> Task :app:startScripts
+> Task :app:distTar
+> Task :app:distZip
+> Task :app:assemble
+> Task :app:compileTestJava
+> Task :app:processTestResources NO-SOURCE
+> Task :app:testClasses
+> Task :app:test
+> Task :app:check
+> Task :app:build
+
+BUILD SUCCESSFUL in 1s
+8 actionable tasks: 8 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+
+## box 2: Find the version that nobody wrote
+$ grep 'implementation(' app/build.gradle.kts
+    implementation("org.apache.pdfbox:pdfbox:2.0.35")
+    implementation("com.example:bag-labels:1.4.0")
+$ grep -A5 '<dependency>' repo/com/example/bag-labels/1.4.0/bag-labels-1.4.0.pom
+    <dependency>
+      <groupId>org.apache.pdfbox</groupId>
+      <artifactId>pdfbox</artifactId>
+      <version>3.0.5</version>
+      <scope>runtime</scope>
+    </dependency>
+
+## box 3: Ask what you get, and who asked for it
+$ ./gradlew -q :app:dependencies --configuration runtimeClasspath
+
+------------------------------------------------------------
+Project ':app'
+------------------------------------------------------------
+
+runtimeClasspath - Runtime classpath of source set 'main'.
++--- org.apache.pdfbox:pdfbox:2.0.35 -> 3.0.5
+|    +--- org.apache.pdfbox:pdfbox-io:3.0.5
+|    |    \--- commons-logging:commons-logging:1.3.5
+|    +--- org.apache.pdfbox:fontbox:3.0.5
+|    |    +--- org.apache.pdfbox:pdfbox-io:3.0.5 (*)
+|    |    \--- commons-logging:commons-logging:1.3.5
+|    \--- commons-logging:commons-logging:1.3.5
+\--- com.example:bag-labels:1.4.0
+     \--- org.apache.pdfbox:pdfbox:3.0.5 (*)
+
+(*) - Indicates repeated occurrences of a transitive dependency subtree. Gradle expands transitive dependency subtrees only once per project; repeat occurrences only display the root of the subtree, followed by this annotation.
+
+A web-based, searchable dependency report is available by adding the --scan option.
+$ ./gradlew -q :app:dependencyInsight --dependency pdfbox:pdfbox:3.0.5 --configuration runtimeClasspath
+org.apache.pdfbox:pdfbox:3.0.5
+  Variant runtime:
+    | Attribute Name                 | Provided     | Requested    |
+    |--------------------------------|--------------|--------------|
+    | org.gradle.status              | release      |              |
+    | org.gradle.category            | library      | library      |
+    | org.gradle.libraryelements     | jar          | jar          |
+    | org.gradle.usage               | java-runtime | java-runtime |
+    | org.gradle.dependency.bundling |              | external     |
+    | org.gradle.jvm.environment     |              | standard-jvm |
+    | org.gradle.jvm.version         |              | 21           |
+   Selection reasons:
+      - By conflict resolution: between versions 3.0.5 and 2.0.35
+
+org.apache.pdfbox:pdfbox:3.0.5
+\--- com.example:bag-labels:1.4.0
+     \--- runtimeClasspath
+
+org.apache.pdfbox:pdfbox:2.0.35 -> 3.0.5
+\--- runtimeClasspath
+
+A web-based, searchable dependency report is available by adding the --scan option.
+
+## box 4: Compare the two lists, and add a test
+$ ./gradlew -q :app:dependencies --configuration compileClasspath | grep ' org.apache.pdfbox:pdfbox:'
++--- org.apache.pdfbox:pdfbox:2.0.35
+$ ./gradlew -q :app:dependencies --configuration runtimeClasspath | grep ' org.apache.pdfbox:pdfbox:'
++--- org.apache.pdfbox:pdfbox:2.0.35 -> 3.0.5
+     \--- org.apache.pdfbox:pdfbox:3.0.5 (*)
+$ cp steps/one-version/app/src/test/java/cloudbird/InvoiceTest.java app/src/test/java/cloudbird/
+
+$ ./gradlew build
+> Task :app:compileJava UP-TO-DATE
+> Task :app:processResources UP-TO-DATE
+> Task :app:classes UP-TO-DATE
+> Task :app:jar UP-TO-DATE
+> Task :app:startScripts UP-TO-DATE
+> Task :app:distTar UP-TO-DATE
+> Task :app:distZip UP-TO-DATE
+> Task :app:assemble UP-TO-DATE
+> Task :app:compileTestJava
+> Task :app:processTestResources NO-SOURCE
+> Task :app:testClasses
+
+> Task :app:test FAILED
+
+InvoiceTest > makesOnePdf() FAILED
+    java.lang.NoSuchMethodError at InvoiceTest.java:10
+
+2 tests completed, 1 failed
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:test'.
+> There were failing tests. See the report at: file://<this folder>/app/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 734ms
+8 actionable tasks: 2 executed, 6 up-to-date
+[exit 1]
+
+## box 5: Move the fault to the compiler, and repair it
+$ perl -pi -e 's/pdfbox:2.0.35/pdfbox:3.0.5/' app/build.gradle.kts
+
+$ ./gradlew build
+
+> Task :app:compileJava FAILED
+<this folder>/app/src/main/java/cloudbird/Invoice.java:13: error: cannot find symbol
+        try (PDDocument page = PDDocument.load(file.readAllBytes())) {
+                                         ^
+  symbol:   method load(byte[])
+  location: class PDDocument
+1 error
+
+[Incubating] Problems report is available at: file://<this folder>/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  <this folder>/app/src/main/java/cloudbird/Invoice.java:13: error: cannot find symbol
+          try (PDDocument page = PDDocument.load(file.readAllBytes())) {
+                                           ^
+    symbol:   method load(byte[])
+    location: class PDDocument
+  1 error
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 359ms
+1 actionable task: 1 executed
+[exit 1]
+$ cp -R steps/one-version/. .
+
+$ ./gradlew build
+> Task :app:compileJava
+> Task :app:processResources UP-TO-DATE
+> Task :app:classes
+> Task :app:jar
+> Task :app:startScripts
+> Task :app:distTar
+> Task :app:distZip
+> Task :app:assemble
+> Task :app:compileTestJava
+> Task :app:processTestResources NO-SOURCE
+> Task :app:testClasses
+> Task :app:test
+> Task :app:check
+> Task :app:build
+
+BUILD SUCCESSFUL in 1s
+8 actionable tasks: 7 executed, 1 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+
+## box 6: Make two projects with one catalog
+$ rm app/src/main/java/cloudbird/Invoice.java
+
+$ rm app/src/test/java/cloudbird/InvoiceTest.java
+
+$ rm app/src/main/resources/invoice-form.pdf
+
+$ cp -R steps/two-projects/. .
+
+$ ./gradlew build
+> Task :documents:compileJava
+> Task :app:compileJava
+> Task :app:processResources
+> Task :app:classes
+> Task :app:jar
+> Task :documents:processResources
+> Task :documents:classes
+> Task :documents:jar
+> Task :app:startScripts
+> Task :app:distTar
+> Task :app:distZip
+> Task :app:assemble
+> Task :app:compileTestJava
+> Task :app:processTestResources NO-SOURCE
+> Task :app:testClasses
+> Task :app:test
+> Task :app:check
+> Task :app:build
+> Task :documents:assemble
+> Task :documents:compileTestJava
+> Task :documents:processTestResources NO-SOURCE
+> Task :documents:testClasses
+> Task :documents:test
+> Task :documents:check
+> Task :documents:build
+
+BUILD SUCCESSFUL in 1s
+13 actionable tasks: 13 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+$ perl -pi -e 's/pdfbox = "3.0.5"/pdfbox = "2.0.35"/' gradle/libs.versions.toml
+
+$ ./gradlew -q :documents:dependencies --configuration runtimeClasspath | grep 'pdfbox:pdfbox:'
+\--- org.apache.pdfbox:pdfbox:2.0.35
+$ ./gradlew -q :app:dependencies --configuration runtimeClasspath | grep 'pdfbox:pdfbox:2'
+|    \--- org.apache.pdfbox:pdfbox:2.0.35 -> 3.0.5
++--- org.apache.pdfbox:pdfbox:2.0.35 -> 3.0.5 (*)
+$ perl -pi -e 's/pdfbox = "2.0.35"/pdfbox = "3.0.5"/' gradle/libs.versions.toml
+
+
+## box 7: See what a range gets
+$ perl -pi -e 's/pdfbox = "3.0.5"/pdfbox = "3.+"/' gradle/libs.versions.toml
+
+$ ./gradlew -q :app:dependencies --configuration runtimeClasspath | grep -e '->'
+|    \--- org.apache.pdfbox:pdfbox:3.+ -> 3.0.8
++--- org.apache.pdfbox:pdfbox:3.+ -> 3.0.8 (*)
+     \--- org.apache.pdfbox:pdfbox:3.0.5 -> 3.0.8 (*)
+$ perl -pi -e 's/pdfbox = "3.\+"/pdfbox = "3.0.5"/' gradle/libs.versions.toml
+
+
+## the lab
+$ ./gradlew build
+> Task :documents:compileJava UP-TO-DATE
+> Task :app:compileJava UP-TO-DATE
+> Task :app:processResources NO-SOURCE
+> Task :app:classes UP-TO-DATE
+> Task :app:jar UP-TO-DATE
+> Task :documents:processResources UP-TO-DATE
+> Task :documents:classes UP-TO-DATE
+> Task :documents:jar UP-TO-DATE
+> Task :app:startScripts UP-TO-DATE
+> Task :app:distTar UP-TO-DATE
+> Task :app:distZip UP-TO-DATE
+> Task :app:assemble UP-TO-DATE
+> Task :app:compileTestJava UP-TO-DATE
+> Task :app:processTestResources NO-SOURCE
+> Task :app:testClasses UP-TO-DATE
+> Task :app:test UP-TO-DATE
+> Task :app:check UP-TO-DATE
+> Task :app:build UP-TO-DATE
+> Task :documents:assemble UP-TO-DATE
+> Task :documents:compileTestJava UP-TO-DATE
+> Task :documents:processTestResources NO-SOURCE
+> Task :documents:testClasses UP-TO-DATE
+> Task :documents:test UP-TO-DATE
+> Task :documents:check UP-TO-DATE
+> Task :documents:build UP-TO-DATE
+
+BUILD SUCCESSFUL in 471ms
+12 actionable tasks: 12 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html

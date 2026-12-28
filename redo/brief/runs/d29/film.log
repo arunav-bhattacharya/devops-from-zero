@@ -1,0 +1,526 @@
+
+## The app before the bag labels: only pdfbox 2.0.35
+$ ./gradlew -q -p bag-labels publish
+$ ./gradlew build
+> Task :app:compileJava
+> Task :app:processResources
+> Task :app:classes
+> Task :app:jar
+> Task :app:startScripts
+> Task :app:distTar
+> Task :app:distZip
+> Task :app:assemble
+> Task :app:compileTestJava
+> Task :app:processTestResources NO-SOURCE
+> Task :app:testClasses
+> Task :app:test
+> Task :app:check
+> Task :app:build
+
+BUILD SUCCESSFUL in 17s
+8 actionable tasks: 8 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+GET /invoice: 200 application/pdf
+-- the log of the app
+Cloudbird listens on port 20290
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:run' (registered by plugin 'org.gradle.application').
+> Process 'command '/opt/homebrew/Cellar/openjdk@21/21.0.13.0.3/libexec/openjdk.jdk/Contents/Home/bin/java'' finished with non-zero exit value 143 (this value may indicate that the process was terminated with the SIGTERM signal)
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+3 actionable tasks: 1 executed, 2 up-to-date
+$ ./gradlew -q :app:dependencies --configuration runtimeClasspath
+
+------------------------------------------------------------
+Project ':app'
+------------------------------------------------------------
+
+runtimeClasspath - Runtime classpath of source set 'main'.
+\--- org.apache.pdfbox:pdfbox:2.0.35
+     +--- org.apache.pdfbox:fontbox:2.0.35
+     |    \--- commons-logging:commons-logging:1.2
+     \--- commons-logging:commons-logging:1.2
+
+(*) - Indicates repeated occurrences of a transitive dependency subtree. Gradle expands transitive dependency subtrees only once per project; repeat occurrences only display the root of the subtree, followed by this annotation.
+
+A web-based, searchable dependency report is available by adding the --scan option.
+
+## The fault: one new library
+$ ./gradlew build
+> Task :app:compileJava
+> Task :app:processResources UP-TO-DATE
+> Task :app:classes
+> Task :app:jar
+> Task :app:startScripts
+> Task :app:distTar
+> Task :app:distZip
+> Task :app:assemble
+> Task :app:compileTestJava UP-TO-DATE
+> Task :app:processTestResources NO-SOURCE
+> Task :app:testClasses UP-TO-DATE
+> Task :app:test
+> Task :app:check
+> Task :app:build
+
+BUILD SUCCESSFUL in 3s
+8 actionable tasks: 6 executed, 2 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+GET /: 200 text/plain
+GET /label: 200 application/pdf
+GET /invoice: 500 text/plain
+-- the log of the app
+Cloudbird listens on port 20290
+GET /invoice 500
+java.lang.NoSuchMethodError: 'org.apache.pdfbox.pdmodel.PDDocument org.apache.pdfbox.pdmodel.PDDocument.load(byte[])'
+	at cloudbird.Invoice.make(Invoice.java:13)
+	at cloudbird.App.lambda$main$2(App.java:21)
+	at cloudbird.App.lambda$page$3(App.java:30)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:98)
+	at jdk.httpserver/sun.net.httpserver.AuthFilter.doFilter(AuthFilter.java:82)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:101)
+	at jdk.httpserver/sun.net.httpserver.ServerImpl$Exchange$LinkHandler.handle(ServerImpl.java:969)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:98)
+	at jdk.httpserver/sun.net.httpserver.ServerImpl$Exchange.run(ServerImpl.java:945)
+	at jdk.httpserver/sun.net.httpserver.ServerImpl$DefaultExecutor.execute(ServerImpl.java:207)
+	at jdk.httpserver/sun.net.httpserver.ServerImpl$Dispatcher.handle(ServerImpl.java:620)
+	at jdk.httpserver/sun.net.httpserver.ServerImpl$Dispatcher.run(ServerImpl.java:585)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:run' (registered by plugin 'org.gradle.application').
+> Process 'command '/opt/homebrew/Cellar/openjdk@21/21.0.13.0.3/libexec/openjdk.jdk/Contents/Home/bin/java'' finished with non-zero exit value 143 (this value may indicate that the process was terminated with the SIGTERM signal)
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+3 actionable tasks: 1 executed, 2 up-to-date
+Sorry, something went wrong.
+$ ./gradlew :app:dependencies --configuration runtimeClasspath
+
+> Task :app:dependencies
+
+------------------------------------------------------------
+Project ':app'
+------------------------------------------------------------
+
+runtimeClasspath - Runtime classpath of source set 'main'.
++--- org.apache.pdfbox:pdfbox:2.0.35 -> 3.0.5
+|    +--- org.apache.pdfbox:pdfbox-io:3.0.5
+|    |    \--- commons-logging:commons-logging:1.3.5
+|    +--- org.apache.pdfbox:fontbox:3.0.5
+|    |    +--- org.apache.pdfbox:pdfbox-io:3.0.5 (*)
+|    |    \--- commons-logging:commons-logging:1.3.5
+|    \--- commons-logging:commons-logging:1.3.5
+\--- com.example:bag-labels:1.4.0
+     \--- org.apache.pdfbox:pdfbox:3.0.5 (*)
+
+(*) - Indicates repeated occurrences of a transitive dependency subtree. Gradle expands transitive dependency subtrees only once per project; repeat occurrences only display the root of the subtree, followed by this annotation.
+
+A web-based, searchable dependency report is available by adding the --scan option.
+
+BUILD SUCCESSFUL in 1s
+1 actionable task: 1 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+$ ./gradlew :app:dependencyInsight --dependency pdfbox --configuration runtimeClasspath
+
+> Task :app:dependencyInsight
+org.apache.pdfbox:fontbox:3.0.5
+  Variant runtime:
+    | Attribute Name                 | Provided     | Requested    |
+    |--------------------------------|--------------|--------------|
+    | org.gradle.status              | release      |              |
+    | org.gradle.category            | library      | library      |
+    | org.gradle.libraryelements     | jar          | jar          |
+    | org.gradle.usage               | java-runtime | java-runtime |
+    | org.gradle.dependency.bundling |              | external     |
+    | org.gradle.jvm.environment     |              | standard-jvm |
+    | org.gradle.jvm.version         |              | 21           |
+
+org.apache.pdfbox:fontbox:3.0.5
+\--- org.apache.pdfbox:pdfbox:3.0.5
+     +--- runtimeClasspath (requested org.apache.pdfbox:pdfbox:2.0.35)
+     \--- com.example:bag-labels:1.4.0
+          \--- runtimeClasspath
+
+org.apache.pdfbox:pdfbox:3.0.5
+  Variant runtime:
+    | Attribute Name                 | Provided     | Requested    |
+    |--------------------------------|--------------|--------------|
+    | org.gradle.status              | release      |              |
+    | org.gradle.category            | library      | library      |
+    | org.gradle.libraryelements     | jar          | jar          |
+    | org.gradle.usage               | java-runtime | java-runtime |
+    | org.gradle.dependency.bundling |              | external     |
+    | org.gradle.jvm.environment     |              | standard-jvm |
+    | org.gradle.jvm.version         |              | 21           |
+   Selection reasons:
+      - By conflict resolution: between versions 3.0.5 and 2.0.35
+
+org.apache.pdfbox:pdfbox:3.0.5
+\--- com.example:bag-labels:1.4.0
+     \--- runtimeClasspath
+
+org.apache.pdfbox:pdfbox:2.0.35 -> 3.0.5
+\--- runtimeClasspath
+
+org.apache.pdfbox:pdfbox-io:3.0.5
+  Variant runtime:
+    | Attribute Name                 | Provided     | Requested    |
+    |--------------------------------|--------------|--------------|
+    | org.gradle.status              | release      |              |
+    | org.gradle.category            | library      | library      |
+    | org.gradle.libraryelements     | jar          | jar          |
+    | org.gradle.usage               | java-runtime | java-runtime |
+    | org.gradle.dependency.bundling |              | external     |
+    | org.gradle.jvm.environment     |              | standard-jvm |
+    | org.gradle.jvm.version         |              | 21           |
+
+org.apache.pdfbox:pdfbox-io:3.0.5
++--- org.apache.pdfbox:fontbox:3.0.5
+|    \--- org.apache.pdfbox:pdfbox:3.0.5
+|         +--- runtimeClasspath (requested org.apache.pdfbox:pdfbox:2.0.35)
+|         \--- com.example:bag-labels:1.4.0
+|              \--- runtimeClasspath
+\--- org.apache.pdfbox:pdfbox:3.0.5 (*)
+
+(*) - Indicates repeated occurrences of a transitive dependency subtree. Gradle expands transitive dependency subtrees only once per project; repeat occurrences only display the root of the subtree, followed by this annotation.
+
+A web-based, searchable dependency report is available by adding the --scan option.
+
+BUILD SUCCESSFUL in 1s
+1 actionable task: 1 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+$ ./gradlew :app:dependencies --configuration compileClasspath
+
+> Task :app:dependencies
+
+------------------------------------------------------------
+Project ':app'
+------------------------------------------------------------
+
+compileClasspath - Compile classpath for source set 'main'.
++--- org.apache.pdfbox:pdfbox:2.0.35
+|    +--- org.apache.pdfbox:fontbox:2.0.35
+|    |    \--- commons-logging:commons-logging:1.2
+|    \--- commons-logging:commons-logging:1.2
+\--- com.example:bag-labels:1.4.0
+
+(*) - Indicates repeated occurrences of a transitive dependency subtree. Gradle expands transitive dependency subtrees only once per project; repeat occurrences only display the root of the subtree, followed by this annotation.
+
+A web-based, searchable dependency report is available by adding the --scan option.
+
+BUILD SUCCESSFUL in 857ms
+1 actionable task: 1 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+
+## 3.0.5 in the build file, the old call
+$ ./gradlew build
+
+> Task :app:compileJava FAILED
+<this folder>/app/src/main/java/cloudbird/Invoice.java:13: error: cannot find symbol
+        try (PDDocument page = PDDocument.load(file.readAllBytes())) {
+                                         ^
+  symbol:   method load(byte[])
+  location: class PDDocument
+1 error
+
+[Incubating] Problems report is available at: file://<this folder>/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  <this folder>/app/src/main/java/cloudbird/Invoice.java:13: error: cannot find symbol
+          try (PDDocument page = PDDocument.load(file.readAllBytes())) {
+                                           ^
+    symbol:   method load(byte[])
+    location: class PDDocument
+  1 error
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 2s
+1 actionable task: 1 executed
+
+## The new call and the test
+$ ./gradlew build
+> Task :app:compileJava
+> Task :app:processResources UP-TO-DATE
+> Task :app:classes
+> Task :app:jar
+> Task :app:startScripts
+> Task :app:distTar
+> Task :app:distZip
+> Task :app:assemble
+> Task :app:compileTestJava
+> Task :app:processTestResources NO-SOURCE
+> Task :app:testClasses
+> Task :app:test
+> Task :app:check
+> Task :app:build
+
+BUILD SUCCESSFUL in 2s
+8 actionable tasks: 7 executed, 1 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+GET /: 200 text/plain
+GET /label: 200 application/pdf
+GET /invoice: 200 application/pdf
+-- the log of the app
+Cloudbird listens on port 20290
+
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:run' (registered by plugin 'org.gradle.application').
+> Process 'command '/opt/homebrew/Cellar/openjdk@21/21.0.13.0.3/libexec/openjdk.jdk/Contents/Home/bin/java'' finished with non-zero exit value 143 (this value may indicate that the process was terminated with the SIGTERM signal)
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+3 actionable tasks: 1 executed, 2 up-to-date
+after.pdf: PDF document, version 1.6
+$ ./gradlew -q :app:dependencies --configuration compileClasspath
+
+------------------------------------------------------------
+Project ':app'
+------------------------------------------------------------
+
+compileClasspath - Compile classpath for source set 'main'.
++--- org.apache.pdfbox:pdfbox:3.0.5
+|    +--- org.apache.pdfbox:pdfbox-io:3.0.5
+|    |    \--- commons-logging:commons-logging:1.3.5
+|    +--- org.apache.pdfbox:fontbox:3.0.5
+|    |    +--- org.apache.pdfbox:pdfbox-io:3.0.5 (*)
+|    |    \--- commons-logging:commons-logging:1.3.5
+|    \--- commons-logging:commons-logging:1.3.5
+\--- com.example:bag-labels:1.4.0
+
+(*) - Indicates repeated occurrences of a transitive dependency subtree. Gradle expands transitive dependency subtrees only once per project; repeat occurrences only display the root of the subtree, followed by this annotation.
+
+A web-based, searchable dependency report is available by adding the --scan option.
+
+## Two projects and one catalog
+$ ./gradlew build
+> Task :documents:compileJava
+> Task :app:compileJava
+> Task :app:processResources
+> Task :app:classes
+> Task :app:jar
+> Task :documents:processResources
+> Task :documents:classes
+> Task :documents:jar
+> Task :app:startScripts
+> Task :app:distTar
+> Task :app:distZip
+> Task :app:assemble
+> Task :app:compileTestJava UP-TO-DATE
+> Task :app:processTestResources NO-SOURCE
+> Task :app:testClasses UP-TO-DATE
+> Task :app:test
+> Task :app:check
+> Task :app:build
+> Task :documents:assemble
+> Task :documents:compileTestJava
+> Task :documents:processTestResources NO-SOURCE
+> Task :documents:testClasses
+> Task :documents:test
+> Task :documents:check
+> Task :documents:build
+
+BUILD SUCCESSFUL in 8s
+13 actionable tasks: 12 executed, 1 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+$ ./gradlew -q projects
+
+Projects:
+
+------------------------------------------------------------
+Root project 'cloudbird'
+------------------------------------------------------------
+
+Location: <this folder>
+
+Project hierarchy:
+
+Root project 'cloudbird'
++--- Project ':app'
+\--- Project ':documents'
+
+Project locations:
+
+project ':app' - /app
+project ':documents' - /documents
+
+To see a list of the tasks of a project, run gradlew <project-path>:tasks
+For example, try running gradlew :app:tasks
+GET /: 200 text/plain
+GET /label: 200 application/pdf
+GET /invoice: 200 application/pdf
+GET /papers: 200 application/pdf
+-- the log of the app
+Cloudbird listens on port 20290
+
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:run' (registered by plugin 'org.gradle.application').
+> Process 'command '/opt/homebrew/Cellar/openjdk@21/21.0.13.0.3/libexec/openjdk.jdk/Contents/Home/bin/java'' finished with non-zero exit value 143 (this value may indicate that the process was terminated with the SIGTERM signal)
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+5 actionable tasks: 1 executed, 4 up-to-date
+$ ./gradlew -q :app:dependencies --configuration runtimeClasspath
+
+------------------------------------------------------------
+Project ':app'
+------------------------------------------------------------
+
+runtimeClasspath - Runtime classpath of source set 'main'.
++--- project ':documents'
+|    \--- org.apache.pdfbox:pdfbox:3.0.5
+|         +--- org.apache.pdfbox:pdfbox-io:3.0.5
+|         |    \--- commons-logging:commons-logging:1.3.5
+|         +--- org.apache.pdfbox:fontbox:3.0.5
+|         |    +--- org.apache.pdfbox:pdfbox-io:3.0.5 (*)
+|         |    \--- commons-logging:commons-logging:1.3.5
+|         \--- commons-logging:commons-logging:1.3.5
++--- org.apache.pdfbox:pdfbox:3.0.5 (*)
+\--- com.example:bag-labels:1.4.0
+     \--- org.apache.pdfbox:pdfbox:3.0.5 (*)
+
+(*) - Indicates repeated occurrences of a transitive dependency subtree. Gradle expands transitive dependency subtrees only once per project; repeat occurrences only display the root of the subtree, followed by this annotation.
+
+A web-based, searchable dependency report is available by adding the --scan option.
+$ ./gradlew -q :documents:dependencies --configuration runtimeClasspath
+
+------------------------------------------------------------
+Project ':documents'
+------------------------------------------------------------
+
+runtimeClasspath - Runtime classpath of source set 'main'.
+\--- org.apache.pdfbox:pdfbox:3.0.5
+     +--- org.apache.pdfbox:pdfbox-io:3.0.5
+     |    \--- commons-logging:commons-logging:1.3.5
+     +--- org.apache.pdfbox:fontbox:3.0.5
+     |    +--- org.apache.pdfbox:pdfbox-io:3.0.5 (*)
+     |    \--- commons-logging:commons-logging:1.3.5
+     \--- commons-logging:commons-logging:1.3.5
+
+(*) - Indicates repeated occurrences of a transitive dependency subtree. Gradle expands transitive dependency subtrees only once per project; repeat occurrences only display the root of the subtree, followed by this annotation.
+
+A web-based, searchable dependency report is available by adding the --scan option.
+$ ./gradlew -q :app:dependencies --configuration testRuntimeClasspath
+
+------------------------------------------------------------
+Project ':app'
+------------------------------------------------------------
+
+testRuntimeClasspath - Runtime classpath of source set 'test'.
++--- project ':documents'
+|    \--- org.apache.pdfbox:pdfbox:3.0.5
+|         +--- org.apache.pdfbox:pdfbox-io:3.0.5
+|         |    \--- commons-logging:commons-logging:1.3.5
+|         +--- org.apache.pdfbox:fontbox:3.0.5
+|         |    +--- org.apache.pdfbox:pdfbox-io:3.0.5 (*)
+|         |    \--- commons-logging:commons-logging:1.3.5
+|         \--- commons-logging:commons-logging:1.3.5
++--- org.apache.pdfbox:pdfbox:3.0.5 (*)
++--- com.example:bag-labels:1.4.0
+|    \--- org.apache.pdfbox:pdfbox:3.0.5 (*)
++--- org.junit:junit-bom:6.1.3
+|    +--- org.junit.jupiter:junit-jupiter:6.1.3 (c)
+|    +--- org.junit.platform:junit-platform-launcher:6.1.3 (c)
+|    +--- org.junit.jupiter:junit-jupiter-engine:6.1.3 (c)
+|    +--- org.junit.jupiter:junit-jupiter-api:6.1.3 (c)
+|    +--- org.junit.jupiter:junit-jupiter-params:6.1.3 (c)
+|    +--- org.junit.platform:junit-platform-engine:6.1.3 (c)
+|    \--- org.junit.platform:junit-platform-commons:6.1.3 (c)
++--- org.junit.jupiter:junit-jupiter -> 6.1.3
+|    +--- org.junit.jupiter:junit-jupiter-engine:6.1.3
+|    |    +--- org.junit:junit-bom:6.1.3 (*)
+|    |    +--- org.junit.platform:junit-platform-engine:6.1.3
+|    |    |    +--- org.junit:junit-bom:6.1.3 (*)
+|    |    |    +--- org.opentest4j:opentest4j:1.3.0
+|    |    |    \--- org.junit.platform:junit-platform-commons:6.1.3
+|    |    |         \--- org.junit:junit-bom:6.1.3 (*)
+|    |    \--- org.junit.jupiter:junit-jupiter-api:6.1.3
+|    |         +--- org.junit:junit-bom:6.1.3 (*)
+|    |         +--- org.opentest4j:opentest4j:1.3.0
+|    |         \--- org.junit.platform:junit-platform-commons:6.1.3 (*)
+|    +--- org.junit:junit-bom:6.1.3 (*)
+|    +--- org.junit.jupiter:junit-jupiter-api:6.1.3 (*)
+|    \--- org.junit.jupiter:junit-jupiter-params:6.1.3
+|         +--- org.junit:junit-bom:6.1.3 (*)
+|         \--- org.junit.jupiter:junit-jupiter-api:6.1.3 (*)
+\--- org.junit.platform:junit-platform-launcher -> 6.1.3
+     +--- org.junit:junit-bom:6.1.3 (*)
+     \--- org.junit.platform:junit-platform-engine:6.1.3 (*)
+
+(c) - A dependency constraint, not a dependency. The dependency affected by the constraint occurs elsewhere in the tree.
+(*) - Indicates repeated occurrences of a transitive dependency subtree. Gradle expands transitive dependency subtrees only once per project; repeat occurrences only display the root of the subtree, followed by this annotation.
+
+A web-based, searchable dependency report is available by adding the --scan option.
+
+## The catalog says 2.0.35, and the report?
+$ ./gradlew -q :app:dependencies --configuration runtimeClasspath
+
+------------------------------------------------------------
+Project ':app'
+------------------------------------------------------------
+
+runtimeClasspath - Runtime classpath of source set 'main'.
++--- project ':documents'
+|    \--- org.apache.pdfbox:pdfbox:2.0.35 -> 3.0.5
+|         +--- org.apache.pdfbox:pdfbox-io:3.0.5
+|         |    \--- commons-logging:commons-logging:1.3.5
+|         +--- org.apache.pdfbox:fontbox:3.0.5
+|         |    +--- org.apache.pdfbox:pdfbox-io:3.0.5 (*)
+|         |    \--- commons-logging:commons-logging:1.3.5
+|         \--- commons-logging:commons-logging:1.3.5
++--- org.apache.pdfbox:pdfbox:2.0.35 -> 3.0.5 (*)
+\--- com.example:bag-labels:1.4.0
+     \--- org.apache.pdfbox:pdfbox:3.0.5 (*)
+
+(*) - Indicates repeated occurrences of a transitive dependency subtree. Gradle expands transitive dependency subtrees only once per project; repeat occurrences only display the root of the subtree, followed by this annotation.
+
+A web-based, searchable dependency report is available by adding the --scan option.
+$ ./gradlew -q :documents:dependencies --configuration runtimeClasspath
+
+------------------------------------------------------------
+Project ':documents'
+------------------------------------------------------------
+
+runtimeClasspath - Runtime classpath of source set 'main'.
+\--- org.apache.pdfbox:pdfbox:2.0.35
+     +--- org.apache.pdfbox:fontbox:2.0.35
+     |    \--- commons-logging:commons-logging:1.2
+     \--- commons-logging:commons-logging:1.2
+
+(*) - Indicates repeated occurrences of a transitive dependency subtree. Gradle expands transitive dependency subtrees only once per project; repeat occurrences only display the root of the subtree, followed by this annotation.
+
+A web-based, searchable dependency report is available by adding the --scan option.

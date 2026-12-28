@@ -1,0 +1,41 @@
+## 3.0.4 in the catalog
+$ ./gradlew build | tail -3
+BUILD SUCCESSFUL in 10s
+12 actionable tasks: 12 executed
+$ ./gradlew -q :app:dependencies --configuration runtimeClasspath | grep -e '->'
+|    \--- org.apache.pdfbox:pdfbox:3.0.4 -> 3.0.5
++--- org.apache.pdfbox:pdfbox:3.0.4 -> 3.0.5 (*)
+## The rule in app/build.gradle.kts
+$ ./gradlew build
+> Task :documents:compileJava UP-TO-DATE
+> Task :app:compileJava UP-TO-DATE
+> Task :app:processResources NO-SOURCE
+> Task :app:classes UP-TO-DATE
+> Task :app:jar UP-TO-DATE
+> Task :documents:processResources UP-TO-DATE
+> Task :documents:classes UP-TO-DATE
+> Task :documents:jar UP-TO-DATE
+> Task :app:startScripts FAILED
+FAILURE: Build failed with an exception.
+* What went wrong:
+Execution failed for task ':app:startScripts' (registered by plugin 'org.gradle.application').
+> Error while evaluating property 'relativeClasspath' of task ':app:startScripts'.
+   > Could not resolve all files for configuration ':app:runtimeClasspath'.
+      > Could not resolve org.apache.pdfbox:pdfbox:3.0.4.
+        Required by:
+            project ':app'
+            project ':app' > project ':documents'
+         > Conflict found for module 'org.apache.pdfbox:pdfbox': between versions 3.0.5 and 3.0.4
+> There is 1 more failure with an identical cause.
+* Try:
+> Run with :app:dependencyInsight --configuration runtimeClasspath --dependency org.apache.pdfbox:pdfbox to get more insight on how to solve the conflict.
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+BUILD FAILED in 1s
+6 actionable tasks: 1 executed, 5 up-to-date
+## 3.0.5 again
+$ ./gradlew build | tail -3
+BUILD SUCCESSFUL in 2s
+12 actionable tasks: 5 executed, 7 up-to-date
