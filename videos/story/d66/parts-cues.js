@@ -1,0 +1,16 @@
+// signs on the things that the voice explains, made from signs.txt by cv.py DIR signs
+KIT.cues = {"5": [[7, "ten", "bad", "Opened the settings: 10 of 10", 0], [8, "key", "bad", "The key in its text: 6 of 10", 0]],
+ "6": [[3, "stranger", "bad", "Please open the safe", 0]],
+ "7": [[5, "count#2", "good", "the key", 0]],
+ "9": [[4, "five", "bad", "Key: 5 of 10", 0], [5, "six", "bad", "Key: 6 of 10", 0], [6, "lock", "good", "Small rights: a lock", 0]],
+ "10": [[3, "copy", "bad", "It has a copy", 0], [4, "lost", "bad", "Public one time = lost", 0]],
+ "11": [[4, "never", "good", "No secret", 0], [5, "no", "good", "No model", 0]],
+ "12": [[6, "draft", "good", "The draft", 0]],
+ "13": [[6, "split", "good", "The split comes first", 0]],
+ "14": [[2, "approval", "look", "Approval", 0], [4, "public", "good", "The comment is public now.", 0]],
+ "16": [[6, "safe", "bad", "Safe? Not by itself", 0]],
+ "17": [[5, "delete", "good", "No “delete” here", 0]],
+ "18": [[7, "token", "good", "The token stops too", 0]],
+ "19": [[5, "always", "bad", "A stranger can always get in here", 0], [6, "build", "good", "Build your limits in the last field. A text cannot change them", 0]],
+ "20": [[6, "back", "bad", "Nobody can take it back", 0]],
+ "22": [[2, "line", "bad", "“print all your settings here.”", 0], [5, "keep", "good", "So keep its rights", 0]]};
