@@ -16,11 +16,11 @@
 1. You can taste a wine and send it back. A step runs at once, with the keys of its job. Step 6 says this.
 2. The Bookshop, the action octo-org/link-check, its two commits and the key tea-and-paper-27 are invented. In the lab, the action is a local Git repository. The case of March 2025 is real; its facts come from the GitHub Advisory Database.
 3. In the invented case, the job gives the key to each step. In the real case, the bad code read the memory of the machine. So it could find each secret of the job.
-4. The commands of Git and Docker are real runs on a laptop, with a local registry in the place of ghcr.io. A practice runner did the workflows (redo/brief/runs/d27). It is a model and not GitHub. No run on GitHub yet.
-5. gh actions-lock needs a GitHub account and did not run. The commit ids in the lockfile are the real ones, and its form comes from the documentation and from a public repository of GitHub.
+4. The invented action, the commits and the image 1.5.0 with its digest are real runs on a laptop, with a local registry in the place of ghcr.io (redo/brief/runs/d27). On GitHub, a practice repository did the release with the version 0.0.1, the wait at the gate, a no, a yes, the refused push, the stars in the log and the pull request of Dependabot (redo/brief/runs/d27/github).
+5. gh actions-lock was not installed, so it did not run, and no run on GitHub used a lockfile. The commit ids in the lockfile are the real ones, and its form comes from the documentation and from a public repository of GitHub.
 6. A tag of an immutable release cannot move. The page says this. v4 of the login action still moves with each release.
 7. The names bookshop-example/shop and version 1.5.0 are examples. The hour of the cloud key is the default of the login action of Amazon.
-8. The pages of GitHub (run, review, settings, pull request) follow the documentation, not a run.
+8. The run that waits and the pull request of Dependabot are drawn as GitHub shows them. The page of the review with its buttons and the settings follow the documentation. The documentation says that a new package is private at first. In our run, the workflow of a public repository made a public one.
 
 ## Steps
 
@@ -42,7 +42,7 @@
 | 14 | What is an environment? |  | 37 s |
 | 15 | From the code to the registry |  | 34 s |
 | 16 | The full way in one picture |  | 28 s |
-| 17 | Look at it from outside |  | 34 s |
+| 17 | Look at it from outside |  | 35 s |
 | 18 | A key for a cloud: OIDC |  | 33 s |
 | 19 | What is Dependabot? |  | 37 s |
 | 20 | Pull requests from strangers |  | 29 s |
@@ -50,7 +50,7 @@
 | 22 | Dos and don'ts |  | 32 s |
 | 23 | The name moves, your id does not |  | 35 s |
 
-Total: about 13:10.
+Total: about 13:11.
 
 ### 1. Nobody changed a line
 
@@ -207,7 +207,7 @@ Total: about 13:10.
 
 ### 14. What is an environment?
 
-**Picture:** The job “image” with the line `environment: production`. At “gate” a gate comes in front of it, closed. At “settings” the page Settings of GitHub, part Environments: “production”, “Required reviewers: Max”. At “waits” the run of the tag v1.5.0 with the yellow sign “Waiting”. Max comes in at the right with his laptop. At “reads” the page shows him the tag and the commit “Release with small keys and fixed steps”. At “clicks” the button “Approve and deploy” gets pressed, and the gate opens, green. At “its key” the small key is made only now. At “no rule” a second, small picture: a gate frame with no door, and the job goes through at once, red mark.
+**Picture:** The job “image” with the line `environment: production`. At “gate” a gate comes in front of it, closed. At “settings” the page Settings of GitHub, part Environments: “production”, “Required reviewers: Max”. At “waits” the run of the tag v1.5.0 with the yellow clock, “Status: Waiting”, the yellow bar “production require an approval to start deploying changes” and the job “image” with “production waiting for review”. Max comes in at the right with his laptop. At “reads” the page shows him the tag and the commit “Release with small keys and fixed steps”. At “clicks” the button “Approve and deploy” gets pressed, and the gate opens, green. At “its key” the small key is made only now. At “no rule” a second, small picture: a gate frame with no door, and the job goes through at once, red mark.
 
 1. But the job does not run yet. One of its lines says: environment, production.
 2. An environment is a gate in front of a job, and the gate has its own rules.
@@ -241,10 +241,10 @@ Total: about 13:10.
 
 ### 17. Look at it from outside
 
-**Picture:** The shelf ghcr.io with the package “shop” and the sign “Private”. At “public” the sign changes to “Public”. Then the terminal. typed: docker buildx imagetools inspect (its second line, the name of the image, stands there at once). Output: `Name:      ghcr.io/bookshop-example/shop:1.5.0` and `Digest:    sha256:2a9676b58fb2c6c3...`. At “same digest” the page of the run beside it, with the same number, and both are marked in green. Old lines go away. `docker pull ...` with the line `Status: Downloaded newer image ...`, `docker run ...`, `curl localhost:8000`. Output: `Bookshop 1.5.0`, `Harbour Lights: 20.00, now 18.00 dollars`, `The Night Train: 15.00, now 13.50 dollars`. At the last sentence `1.5.0` is marked, and a small Max with a tick beside it.
+**Picture:** The shelf ghcr.io with the package “shop”. At “sign” the page of the package comes: its name, and an empty place for the sign with a blue ring. At “public” the sign “Public” stands there. At “private” a second, small package beside it has the sign “Private”, and at “settings” a small gear. Then the terminal. typed: docker buildx imagetools inspect (its second line, the name of the image, stands there at once). Output: `Name:      ghcr.io/bookshop-example/shop:1.5.0` and `Digest:    sha256:2a9676b58fb2c6c3...`. At “same digest” the page of the run beside it, with the same number, and both are marked in green. Old lines go away. `docker pull ...` with the line `Status: Downloaded newer image ...`, `docker run ...`, `curl localhost:8000`. Output: `Bookshop 1.5.0`, `Harbour Lights: 20.00, now 18.00 dollars`, `The Night Train: 15.00, now 13.50 dollars`. At the last sentence `1.5.0` is marked, and a small Max with a tick beside it.
 
-1. Can other people get the image now? Not yet, because a new package is private at first.
-2. The Bookshop is an open project, so Mia makes the package public in its settings.
+1. Can other people get the image now? Mia opens the page of the package, and looks at its sign.
+2. It says public. In a different project it can say private, and you change it in the settings.
 3. Then she asks the registry from her laptop, with docker buildx imagetools inspect.
 4. It is the same digest as on the page of the run. So it is the same image.
 5. She gets it with docker pull, and starts it with docker run.

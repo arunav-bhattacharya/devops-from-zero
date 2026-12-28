@@ -1,8 +1,8 @@
 """Lesson d27, "Publish an image safely", one part for each chapter of the film. Run: python3 redo/brief/gen/d27.py
 
-Each output comes from a run on the test Mac (macOS 27, Git 2.56, Docker 29.5, actionlint 1.7.12, zizmor 1.33.1). The workflows ran in the practice runner of the lab, a model.
+Each output comes from a run on the test Mac (macOS 27, Git 2.56, Docker 29.5, actionlint 1.7.12, zizmor 1.33.1). The workflows ran in the practice runner of the lab, a model, and the release also on GitHub: redo/brief/runs/d27/github/.
 The scripts and the logs: redo/brief/runs/d27/ (film, extra, boxes). The film: videos/story/d27. The files of the reader: labs/publish-safely.
-No run on GitHub yet, and gh actions-lock needs an account: docs/stories/notes/d27.md, "To run". The text obeys ASD-STE100. The page has the work at the desk.
+gh actions-lock did not run: docs/stories/notes/d27.md, "To run". The text obeys ASD-STE100. The page has the work at the desk.
 """
 import json, pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -145,7 +145,7 @@ With `permissions`, you say what it can do. If you name one right, all rights th
 | `id-token: write` | Ask for a signed paper for a cloud |
 | `permissions: {{}}` | Nothing |
 
-Some secrets are necessary, for example the key of another company. Store them with `gh secret set NAME`. This command asks for the value, so it does not stay in the history of your shell. Then read a log as a stranger reads it. GitHub hides the exact text and some simple forms, but not each form:
+Some secrets are necessary, for example the key of another company. Store them with `gh secret set NAME`. This command asks for the value, so it does not stay in the history of your shell. Then read a log as a stranger reads it. GitHub hides the exact text and some simple forms, but not each form. We printed an invented secret in a run on GitHub:
 
 | What a step prints | What the log shows |
 |---|---|
@@ -161,6 +161,8 @@ S4 = f"""Make the environment and its rule before you push the first tag. If a w
 image
   environment production: no rule, so the job starts at once
 ```
+
+GitHub did the same with our first tag: the job ran, and nobody was asked. After it, the settings had a new environment `production` with no rule.
 
 On GitHub, an owner of the project does these steps one time:
 
@@ -185,10 +187,12 @@ $ git push origin v1.5.0
 `git push` alone does not send a tag, so the last line is necessary. The lesson [Pull requests and code review](#d23) shows these tags.
 
 - One yes is enough, also when the rule has six people.
-- After a no, the run fails, and nothing is pushed.
+- After a no, the run fails with `The deployment was rejected or didn't satisfy other protection rules.` Nothing is pushed.
 - A run waits 30 days at most.
 - You work alone? Then do not switch on the rule against a review of your own run, or nobody can say yes.
 - The secrets of an environment open only after the yes. So put a necessary key there, and not into the project.
+
+While it waits, the page of the run shows `Waiting`, and at the job `production waiting for review`.
 
 One limit is important: in the plans Free, Pro and Team, required reviewers work only in public projects."""
 
@@ -208,24 +212,27 @@ The digest on the page of the run and the digest in the registry must be the sam
 $ docker buildx imagetools inspect \\
     ghcr.io/bookshop-example/shop:1.5.0
 Name:      ghcr.io/bookshop-example/shop:1.5.0
-MediaType: application/vnd.docker.distribution.manifest.v2+json
+MediaType: application/vnd.oci.image.index.v1+json
 Digest:    {DIGEST[:47]}...
 ```
 
-The name is an example, and the image came from a registry on the test Mac. Your digest is a different one. To start exactly this image, a server takes the digest in the place of the version:
+The name and the digest are examples from the test Mac. The media type is the one from GitHub: an index, a list with the image and a paper about its build. More lines come after it. Your digest is a different one. To start exactly this image, a server takes the digest in the place of the version:
 
 ```bash
 docker run -d -p 8000:8000 \\
   ghcr.io/bookshop-example/shop@{DIGEST}
 ```
 
-Three things surprise people with `ghcr.io`:
+Four things surprise people with `ghcr.io`:
 
 | What you see | Why | What helps |
 |---|---|---|
-| `docker pull` is refused | A new package is private | Make it public in the settings of the package |
+| `docker pull` is refused | The package is private | Make it public in the settings of the package |
+| `no matching manifest for linux/arm64/v8` | GitHub built for Intel and AMD, and your Mac has an Apple processor | Write `--platform linux/amd64` after `docker pull` and `docker run` |
 | The push is refused, but the job has `packages: write` | You pushed this package by hand before, so it does not belong to the project | Connect the package to the project in its settings |
 | The name of the image is not valid | Your account has a capital letter, and an image name cannot have one | Write the name in small letters in the file |
+
+Look at the sign of the package before you give its name to other people. The documentation says that a new package is private at first. But our public repository got a public package in its first run, and nobody changed a setting.
 
 This job builds for one kind of processor. The lesson [An image that is ready for the world](#d22) adds the second one, and the scan."""
 
@@ -252,6 +259,8 @@ For new versions, use Dependabot. This file makes Dependabot look each week. It 
 ```yaml .github/dependabot.yml:3,8
 {code("dependabot.yml")}
 ```
+
+In our practice repository, the first pull request came after about a minute: `Bump docker/login-action from 4.7.0 to 4.8.0`.
 
 With no `cooldown`, Dependabot waits three days. For a locked workflow, it changes the lockfile in the same pull request. For ids by hand, it changes the id and the note behind it. The runs of its pull requests get no secrets.
 
@@ -324,7 +333,7 @@ T3 = step("Take one right away from the key", 5,
      "Run the first three lines of the box. They make a commit and a practice tag, and start the release.",
      "Read the red step. The login is green, because the key is a good one.",
      "Run the last line. It brings the right back."],
-    "`X Build and push the image` with `denied: this key has no right to write packages`. The words are from the practice runner. GitHub has different words for this.",
+    "`X Build and push the image` with `denied: this key has no right to write packages`. The words are from the practice runner. GitHub says: `denied: installation not allowed to Write organization package`.",
     "git commit -am \"Try a smaller key\"\ngit tag v0.0.1\n" + RUN + "release.yml --tag v0.0.1 --review approve\ngit revert --no-edit HEAD")
 T4 = step("Stand at the gate", 4,
     ["Open `environments.yml` in the folder above, and read the rule of the gate.",

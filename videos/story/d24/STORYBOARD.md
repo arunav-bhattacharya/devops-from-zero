@@ -15,7 +15,7 @@
 
 1. A person looks for another screw. A runner does not look: it stops at once. Step 5 says this.
 2. The café, the train, the demo and the two books are examples. All commands of Git, Python and pytest are real runs on a laptop (redo/brief/runs/d24).
-3. The red run and the green run did not run on GitHub yet. The same four steps ran on a laptop, in a fresh clone with a fresh Python. The form of the lines of gh and the line “Process completed with exit code 2.” come from the source code of gh and of the GitHub runner.
+3. The red run and the green run are real runs on GitHub, in a practice repository (redo/brief/runs/d24/github). The film leaves out the steps that GitHub adds, the times, and the name of the job, the step and the time in front of each line of the log.
 4. A new machine for each job is true for the standard runners of GitHub. A runner that you own can keep old files.
 
 ## Steps
@@ -204,7 +204,7 @@ Total: about 11:22.
 
 ### 15. Read the log from the bottom
 
-**Picture:** The terminal. typed: gh run view --log-failed. The output is long: many grey lines go by. Then it stops at the end, with five lines, shortened, in this order: “app.py:1: in <module>”, “    from discount import reduced”, “E   ModuleNotFoundError: No module named 'discount'”, “1 error in 0.16s” (leave the time out), “Process completed with exit code 2.” The mark begins at the bottom line and moves up at each sentence. At the last sentence the page of GitHub, tab Actions, with the same red step open.
+**Picture:** The terminal. typed: gh run view --log-failed. The output is long: many grey lines go by. Then it stops at the end, with five lines, shortened, in this order: “app.py:1: in <module>”, “    from discount import reduced”, “E   ModuleNotFoundError: No module named 'discount'”, “1 error in 0.12s” (leave the time out), “##[error]Process completed with exit code 2.” The mark begins at the bottom line and moves up at each sentence. At the last sentence the page of GitHub, tab Actions, with the same red step open.
 
 1. The red cross says that something is wrong. The log says what.
 2. The log is the text that the steps wrote: each command and its answer.

@@ -1,7 +1,7 @@
 """Lesson d23, "Pull requests and code review", one part for each chapter of the film. Run: python3 redo/brief/gen/d23.py
 
 Each output of git and Python comes from a run on the test Mac (macOS 27, Git 2.56.0, Python 3.15). The scripts and the logs:
-redo/brief/runs/d23/ (film, boxes, extra). The pages of GitHub and the commands of gh come from the documentation: docs/stories/notes/d23.md.
+redo/brief/runs/d23/ (film, boxes, extra). The commands of gh and the rule on main ran on GitHub: redo/brief/runs/d23/github/. The words of a review of a second person come from the documentation: docs/stories/notes/d23.md.
 The film: videos/story/d23. The files of the reader: labs/discount.
 The text obeys ASD-STE100. The page has the work at the desk. It does not tell the story of the film again.
 """
@@ -66,6 +66,15 @@ S1 = """Make a branch, push it, and open the pull request (short: PR). You can o
 | Read the change | `gh pr diff` | The tab "Files changed" |
 
 `gh` needs an account at GitHub, and one time the command `gh auth login`. In this lesson, you need neither of them: a folder on your disk plays GitHub.
+
+This is the answer on GitHub. The name of the repository and the number are examples:
+
+```text
+$ gh pr create --fill
+Creating pull request for five-percent-off into main in bookshop/shop
+
+https://github.com/bookshop/shop/pull/12
+```
 
 With one commit, `--fill` takes the title and the text from this commit. So write the reason into the commit, or use `--title` and `--body`. A good text answers three questions:
 
@@ -171,13 +180,28 @@ A rule for a branch is a part of a ruleset, in the settings of the repository. T
 | "Require status checks to pass before merging" | A merge with a red check |
 | "Dismiss stale pull request approvals when new commits are pushed" | An approval for lines that came later |
 
+With the first rule, a direct push stops like this. Lines are left out:
+
+```text
+$ git push
+remote: - Changes must be made through a pull request.
+ ! [remote rejected] main -> main (push declined due to ...)
+```
+
+The reason at the end is `repository rule violations`.
+
 The lesson [A CI pipeline that people wait for](#d25) sets such a rule.
 
 On the page, click the menu beside the merge button and choose "Squash and merge". Then click "Confirm squash and merge". In the terminal, it is one command:
 
 ```bash
 $ gh pr merge --squash --delete-branch
+✓ Squashed and merged pull request bookshop/shop#12 (5 percent off)
+✓ Deleted local branch five-percent-off and switched to branch main
+✓ Deleted remote branch five-percent-off
 ```
+
+It also gets the new main to your laptop. Without `--delete-branch`, you stay on your branch, and you get main yourself.
 
 On your disk, `git merge --squash` does the same job. We ran it, and main has one line for the full change:
 
@@ -254,7 +278,7 @@ FAILED (errors=1)
 
 (We show only the important lines.) Git compares text, and the two texts do not touch. Only a test of both together finds the fault.
 
-The rule "Require branches to be up to date before merging" stops this. Then the second branch must take the new main first, and its check runs again. The price: with many people, each merge sends the others back to the check.
+The rule "Require branches to be up to date before merging" stops this. Then the second branch must take the new main first, and its check runs again. On GitHub, the second merge then stopped with `Required status check "tests" is expected.` The price: with many people, each merge sends the others back to the check.
 
 How much of this lesson do you need?
 
@@ -265,7 +289,7 @@ How much of this lesson do you need?
 | A team | All of it, with a rule on main and one approval |
 | Many teams in one repository | Also CODEOWNERS |
 
-If you work alone, set "Required approvals" to 0. GitHub does not let you approve your own pull request, so with the number 1 you wait for nobody."""
+If you work alone, set "Required approvals" to 0. GitHub does not let you approve your own pull request, so with the number 1 you wait for nobody. `gh pr review --approve` answers: `Review Can not approve your own pull request`."""
 
 
 def step(title, minutes, steps, expect, src):

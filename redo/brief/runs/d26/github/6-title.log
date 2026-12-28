@@ -1,0 +1,103 @@
+$ cat .github/workflows/title.yml
+name: title
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: Any text
+        type: string
+        default: A new page
+permissions:
+  contents: read
+jobs:
+  print:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: The text goes into the command
+        run: echo "${{ inputs.title }}"
+      - name: The text goes through env
+        if: ${{ !cancelled() }}
+        env:
+          TITLE: ${{ inputs.title }}
+        run: echo "$TITLE"
+$ gh workflow run title.yml -f title=New page"; echo "I am a command
+✓ Created workflow_dispatch event for title.yml at main
+https://github.com/bookshop-example/bookshop-alarm/actions/runs/52307543355
+
+To see the created workflow run, try: gh run view 52307543355
+To see runs for this workflow, try: gh run list --workflow="title.yml"
+
+[exit 0]
+$ gh run watch 52307543355
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main title · 52307543355
+Triggered via workflow_dispatch less than a minute ago
+
+JOBS
+* print (ID 161769641260)
+
+✓ main title · 52307543355
+Triggered via workflow_dispatch less than a minute ago
+
+JOBS
+✓ print in 2s (ID 161769641260)
+  ✓ Set up job
+  ✓ The text goes into the command
+  ✓ The text goes through env
+  ✓ Complete job
+
+✓ Run title (52307543355) completed with 'success'
+
+[exit 0]
+print: success
+    Set up job: success
+    The text goes into the command: success
+    The text goes through env: success
+    Complete job: success
+$ gh run view 52307543355 --log
+print	Set up job	2026-12-28T13:44:02.9341227Z Current runner version: '2.338.2'
+print	Set up job	2026-12-28T13:44:02.9365170Z ##[group]Runner Image Provisioner
+print	Set up job	2026-12-28T13:44:02.9365875Z Hosted Compute Agent
+print	Set up job	2026-12-28T13:44:02.9366444Z Version: 20261207.648
+print	Set up job	2026-12-28T13:44:02.9367023Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+print	Set up job	2026-12-28T13:44:02.9367649Z Build Date: 2026-12-07T12:11:09Z
+print	Set up job	2026-12-28T13:44:02.9368204Z Worker ID: {7374baf6-0e39-471b-b5bb-4d7cd69c51e3}
+print	Set up job	2026-12-28T13:44:02.9368758Z Region: eastus2
+print	Set up job	2026-12-28T13:44:02.9369275Z Cloud: Azure
+print	Set up job	2026-12-28T13:44:02.9369738Z ##[endgroup]
+print	Set up job	2026-12-28T13:44:02.9370848Z ##[group]Operating System
+print	Set up job	2026-12-28T13:44:02.9371503Z Ubuntu
+print	Set up job	2026-12-28T13:44:02.9371931Z 26.04.1
+print	Set up job	2026-12-28T13:44:02.9372388Z LTS
+print	Set up job	2026-12-28T13:44:02.9372842Z ##[endgroup]
+print	Set up job	2026-12-28T13:44:02.9373349Z ##[group]Runner Image
+print	Set up job	2026-12-28T13:44:02.9373843Z Image: ubuntu-26.04
+print	Set up job	2026-12-28T13:44:02.9374304Z Version: 20261214.36.1
+print	Set up job	2026-12-28T13:44:02.9375174Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+print	Set up job	2026-12-28T13:44:02.9376587Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+print	Set up job	2026-12-28T13:44:02.9377388Z ##[endgroup]
+print	Set up job	2026-12-28T13:44:02.9378281Z ##[group]GITHUB_TOKEN Permissions
+print	Set up job	2026-12-28T13:44:02.9380105Z Contents: read
+print	Set up job	2026-12-28T13:44:02.9380606Z Metadata: read
+print	Set up job	2026-12-28T13:44:02.9381124Z ##[endgroup]
+print	Set up job	2026-12-28T13:44:02.9383081Z Secret source: Actions
+print	Set up job	2026-12-28T13:44:02.9383963Z Cache mode: write
+print	Set up job	2026-12-28T13:44:02.9384715Z Prepare workflow directory
+print	Set up job	2026-12-28T13:44:02.9658749Z Prepare all required actions
+print	Set up job	2026-12-28T13:44:02.9751192Z Complete job name: print
+print	The text goes into the command	2026-12-28T13:44:03.0641645Z ##[group]Run echo "New page"; echo "I am a command"
+print	The text goes into the command	2026-12-28T13:44:03.0642502Z ^[[36;1mecho "New page"; echo "I am a command"^[[0m
+print	The text goes into the command	2026-12-28T13:44:03.1459674Z shell: /usr/bin/bash -e {0}
+print	The text goes into the command	2026-12-28T13:44:03.1460829Z ##[endgroup]
+print	The text goes into the command	2026-12-28T13:44:03.1618786Z New page
+print	The text goes into the command	2026-12-28T13:44:03.1619297Z I am a command
+print	The text goes through env	2026-12-28T13:44:03.1796852Z ##[group]Run echo "$TITLE"
+print	The text goes through env	2026-12-28T13:44:03.1797313Z ^[[36;1mecho "$TITLE"^[[0m
+print	The text goes through env	2026-12-28T13:44:03.1829566Z shell: /usr/bin/bash -e {0}
+print	The text goes through env	2026-12-28T13:44:03.1829978Z env:
+print	The text goes through env	2026-12-28T13:44:03.1830336Z   TITLE: New page"; echo "I am a command
+print	The text goes through env	2026-12-28T13:44:03.1830773Z ##[endgroup]
+print	The text goes through env	2026-12-28T13:44:03.1881853Z New page"; echo "I am a command
+print	Complete job	2026-12-28T13:44:03.1951661Z Cleaning up orphan processes

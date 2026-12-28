@@ -1,0 +1,97 @@
+$ gh pr create --fill
+
+Creating pull request for clear-name into main in bookshop-example/bookshop
+
+https://github.com/bookshop-example/bookshop/pull/4
+
+[exit 0]
+$ gh pr create --fill
+
+Creating pull request for cart into main in bookshop-example/bookshop
+
+https://github.com/bookshop-example/bookshop/pull/5
+
+[exit 0]
+$ gh pr checks clear-name
+All checks were successful
+0 cancelled, 0 failing, 1 successful, 0 skipped, and 0 pending checks
+
+   NAME                         DESCRIPTION  ELAPSED  URL                                                     
+✓  checks/tests (pull_request)               5s       https://github.com/bookshop-example/bookshop/...
+
+[exit 0]
+$ gh pr checks cart
+All checks were successful
+0 cancelled, 0 failing, 1 successful, 0 skipped, and 0 pending checks
+
+   NAME                         DESCRIPTION  ELAPSED  URL                                                     
+✓  checks/tests (pull_request)               5s       https://github.com/bookshop-example/bookshop/...
+
+[exit 0]
+## the rule with 'Require branches to be up to date before merging' and the check tests
+$ gh pr merge clear-name --squash
+✓ Squashed and merged pull request bookshop-example/bookshop#4 (Give to_pay a clear name)
+
+[exit 0]
+$ gh pr merge cart --squash
+GraphQL: Repository rule violations found
+
+Required status check "tests" is expected.
+
+ (mergePullRequest)
+
+[exit 1]
+BEHIND
+## with no rule about up to date
+$ gh pr merge cart --squash
+✓ Squashed and merged pull request bookshop-example/bookshop#5 (Add the cart)
+
+[exit 0]
+$ gh run view 52306768071
+
+X main checks · 52306768071
+Triggered via push less than a minute ago
+
+JOBS
+X tests in 3s (ID 161767004864)
+  ✓ Set up job
+  ✓ Get the code
+  X Run the tests
+  ✓ Post Get the code
+  ✓ Complete job
+
+ANNOTATIONS
+X Process completed with exit code 1.
+tests: .github#24
+
+
+To see what failed, try: gh run view 52306768071 --log-failed
+View this run on GitHub: https://github.com/bookshop-example/bookshop/actions/runs/52306768071
+
+[exit 0]
+$ gh run view 52306768071 --log-failed
+tests	Run the tests	2026-12-28T13:39:28.0806372Z ##[group]Run python3 -m unittest
+tests	Run the tests	2026-12-28T13:39:28.0807031Z ^[[36;1mpython3 -m unittest^[[0m
+tests	Run the tests	2026-12-28T13:39:28.0847067Z shell: /usr/bin/bash -e {0}
+tests	Run the tests	2026-12-28T13:39:28.0847616Z ##[endgroup]
+tests	Run the tests	2026-12-28T13:39:28.1459443Z E..
+tests	Run the tests	2026-12-28T13:39:28.1460662Z ======================================================================
+tests	Run the tests	2026-12-28T13:39:28.1461718Z ERROR: test_two_books (test_cart.Cart.test_two_books)
+tests	Run the tests	2026-12-28T13:39:28.1462660Z ----------------------------------------------------------------------
+tests	Run the tests	2026-12-28T13:39:28.1463579Z Traceback (most recent call last):
+tests	Run the tests	2026-12-28T13:39:28.1464763Z   File "/home/runner/work/bookshop/bookshop/test_cart.py", line 7, in test_two_books
+tests	Run the tests	2026-12-28T13:39:28.1466041Z     self.assertEqual(cart.total([20, 10]), 28.5)
+tests	Run the tests	2026-12-28T13:39:28.1466814Z                      ~~~~~~~~~~^^^^^^^^^^
+tests	Run the tests	2026-12-28T13:39:28.1467902Z   File "/home/runner/work/bookshop/bookshop/cart.py", line 6, in total
+tests	Run the tests	2026-12-28T13:39:28.1469265Z     return sum(prices.to_pay(book) for book in books)
+tests	Run the tests	2026-12-28T13:39:28.1470591Z   File "/home/runner/work/bookshop/bookshop/cart.py", line 6, in <genexpr>
+tests	Run the tests	2026-12-28T13:39:28.1471813Z     return sum(prices.to_pay(book) for book in books)
+tests	Run the tests	2026-12-28T13:39:28.1472538Z                ^^^^^^^^^^^^^
+tests	Run the tests	2026-12-28T13:39:28.1473203Z AttributeError: module 'prices' has no attribute 'to_pay'
+tests	Run the tests	2026-12-28T13:39:28.1473673Z 
+tests	Run the tests	2026-12-28T13:39:28.1474031Z ----------------------------------------------------------------------
+tests	Run the tests	2026-12-28T13:39:28.1474764Z Ran 3 tests in 0.001s
+tests	Run the tests	2026-12-28T13:39:28.1475035Z 
+tests	Run the tests	2026-12-28T13:39:28.1475537Z FAILED (errors=1)
+tests	Run the tests	2026-12-28T13:39:28.1545957Z ##[error]Process completed with exit code 1.
+## rulesets: []

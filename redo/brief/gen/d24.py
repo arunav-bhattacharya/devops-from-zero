@@ -2,7 +2,7 @@
 
 Each output comes from a run on the test Mac (macOS 27, Git 2.56, Python 3.14.7, pytest 9.2.0, uv 0.13.15). The scripts and the logs:
 redo/brief/runs/d24/ (film, extra, boxes). The film: videos/story/d24. The files of the reader: labs/first-workflow.
-No run on GitHub yet: docs/stories/notes/d24.md, "To run". The text obeys ASD-STE100. The page has the work at the desk.
+The runs on GitHub: redo/brief/runs/d24/github/. The text obeys ASD-STE100. The page has the work at the desk.
 """
 import json, pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -99,12 +99,12 @@ S3 = """Give each step a `name`, and use one of two words in it: `run` for your 
 | Part | In our file | What it is |
 |---|---|---|
 | Job | `test:` | A group of steps on one machine. Two jobs run at the same time on two machines |
-| Runner | `runs-on:` | The machine. The label `ubuntu-latest` means Ubuntu 24.04 in December 2026 |
+| Runner | `runs-on:` | The machine. The label `ubuntu-latest` means Ubuntu 26.04 in December 2026 |
 | Command | `run:` | Lines for the shell. The step stops at the first line that fails |
 | Action | `uses:` | A finished step from another repository. `@v7` is its version |
 | Input | `with:` | The values that the action reads, for example the version of Python |
 
-`ubuntu-latest` moves to a newer Ubuntu from time to time. Write `ubuntu-24.04` when your app needs this version.
+`ubuntu-latest` moves to a newer Ubuntu from time to time. Write `ubuntu-26.04` when your app needs this version.
 
 In a public repository, this runner has 4 processors and 16 GB of memory.
 
@@ -122,7 +122,9 @@ $ gh run watch
 $ gh run view --log-failed
 ```
 
-`gh run watch` asks which run you want, and it knows only runs that did not end yet. When the run is over, use `gh run view`.
+`gh run watch` asks which run you want, and it knows only runs that did not end yet. This small run needs less than 20 seconds. If you come too late, the answer is `found no in progress runs to watch`. Then use `gh run view`.
+
+The list has more steps than your file. GitHub adds `Set up job`, `Post Get Python`, `Post Get the code` and `Complete job`.
 
 GitHub reads one number from each step, the exit code. We got these numbers from `pytest` on the test Mac:
 
@@ -133,7 +135,7 @@ GitHub reads one number from each step, the exit code. We got these numbers from
 | 2 | The app did not load, so no test started |
 | 5 | No test had the name that we gave |
 
-The program of the runner writes the number at the end of a red step: `Process completed with exit code 2.`
+GitHub writes the number at the end of a red step: `Process completed with exit code 2.`
 
 The lesson [A script that tells the truth](#d15) shows how your own script gives an honest exit code."""
 
@@ -150,16 +152,17 @@ E   ModuleNotFoundError: No module named 'discount'
 ...
 ERROR test_app.py
 ...
-Error: Process completed with exit code 2.
+##[error]Process completed with exit code 2.
 ```
 
-Four red logs come in almost each project. We made each one on the test Mac, with a practice runner:
+Five red logs come in almost each project. We saw the first four on GitHub, and the last one in the practice runner:
 
 | The log says | The usual cause |
 |---|---|
 | `No module named 'discount'` | A file is not in the commit |
 | `Could not open requirements file` | No `checkout` before this step, or a wrong path |
 | `pytest: command not found`, exit code 127 | The tool is not in the list of packages |
+| `The version '3.1' ... was not found` | `3.10` has no quotes in the workflow file |
 | `AssertionError` and `1 failed` | The code or the test is wrong. This is the normal work of a test |
 
 Do not start a red run again and hope. Do that only when the log shows a fault of the network."""

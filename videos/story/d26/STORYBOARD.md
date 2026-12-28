@@ -14,8 +14,8 @@
 ## Where the comparison stops
 
 1. A lamp can come on at any time. A step gets its turn one time, in its order, and then GitHub asks the question. Step 5 says this.
-2. The commands of Git and actionlint are real runs on a laptop. A practice runner did the workflows (redo/brief/runs/d26). It is a model of the rule and not GitHub. No run on GitHub yet.
-3. That GitHub adds success() comes from the documentation and from the source code of the runner. The lines of gh come from the source code of gh.
+2. The runs of the workflows are real runs on GitHub, in a practice repository (redo/brief/runs/d26/github). The commands of Git and actionlint ran on a laptop, so the ids of the commits, for example 0eaf411, are from there.
+3. That GitHub adds success() comes from the documentation and from the source code of the runner, and the runs show its effect. The lines of gh are shortened: the times, the numbers and the steps that GitHub adds are left out.
 4. The deploy of the lab is a practice deploy: the server is the machine of the job. The alarm of the lab is a line in the log, and the phone in the film stands for an alarm service.
 5. The versions 1.2.0 and 1.3.0 in step 11 are examples. GitHub sends the email only to the person who started the run, and only if this person has these emails on.
 6. In step 13, a missing needs gives an empty value. GitHub shows no error at this place, but actionlint finds it.
@@ -225,7 +225,7 @@ Total: about 12:54.
 
 ### 16. The alarm names the version
 
-**Picture:** One picture with three racks in one line: “version”, “build”, “deploy”, and the phone at the right end. The name `1.4.0-ci.0eaf411` goes through all of them: at “makes” in the first rack, at “packs” as the file `bookshop-1.4.0-ci.0eaf411.tar.gz`, at “starts” in the line `./deploy.sh "$VERSION"`, at “alarm” on the phone. Then the terminal: `git commit -am "The alarm names the version"`, `git push`, `gh workflow run deploy.yml -f break-deploy=true`; old lines go away; typed: gh run view --log. Show only the text of the line: `ALARM: Version 1.4.0-ci.0eaf411 did not start`. At the last sentence the same name is marked in the file, in the log and on the phone.
+**Picture:** One picture with three racks in one line: “version”, “build”, “deploy”, and the phone at the right end. The name `1.4.0-ci.0eaf411` goes through all of them: at “makes” in the first rack, at “packs” as the file `bookshop-1.4.0-ci.0eaf411.tar.gz`, at “starts” in the line `./deploy.sh "$VERSION"`, at “alarm” on the phone. Then the terminal: `git commit -am "The alarm names the version"`, `git push`, `gh workflow run deploy.yml -f break-deploy=true`; old lines go away; typed: gh run view --log. Show only the text of the line: `ALARM: Version 1.4.0-ci.0eaf411 did not start` (in the real line, `deploy`, `Ring the alarm` and a time stand in front of it). At the last sentence the same name is marked in the file, in the log and on the phone.
 
 1. Now Sam connects the parts. The job version makes the name.
 2. The job build packs the shop into a file, and the name is on this file.

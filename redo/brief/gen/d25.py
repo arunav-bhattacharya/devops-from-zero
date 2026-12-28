@@ -2,7 +2,7 @@
 
 Each output comes from a run on the test Mac (macOS 27, Git 2.56, Python 3.14.7 and 3.13.15, pytest 9.2.0, ruff 0.17.8, Docker 29.5.3). The scripts and
 the logs: redo/brief/runs/d25/ (film, times, cache, boxes). The film: videos/story/d25. The files of the reader: labs/ci-pipeline.
-No run on GitHub yet: docs/stories/notes/d25.md, "To run". The text obeys ASD-STE100. The page has the work at the desk.
+The runs on GitHub: redo/brief/runs/d25/github/. The text obeys ASD-STE100. The page has the work at the desk.
 """
 import json, pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -119,7 +119,13 @@ S3 = """Add two lines to the step `Get Python`, and `pip` keeps its files from o
 
 The second line is necessary here. With no such line, the action looks for a file with the name `requirements.txt`. When it finds no such file, and no `pyproject.toml`, the step is red.
 
-The key of a cache begins with the system, the processor and the version of Python. It ends with a hash of the list. A hash is a short text that a program computes from a file. One changed letter in the file gives a different hash.
+The key of a cache begins with the system, the processor and the version of Python. It ends with a hash of the list. A hash is a short text that a program computes from a file. One changed letter in the file gives a different hash. This is a real key, with a shorter hash:
+
+```text
+setup-python-Linux-x64-26.04-Ubuntu-python-3.14.11-pip-b6bd9350...
+```
+
+The job saves its cache only when it is green. In our first run, `lint` was red and saved nothing. The next `lint` found the cache of `test (3.14)`, because the key is the same.
 
 | The log says | What happened | What `pip` does |
 |---|---|---|
@@ -127,7 +133,7 @@ The key of a cache begins with the system, the processor and the version of Pyth
 | `Cache restored from key:` with your key | The list did not change | It downloads no package |
 | `Cache restored from key:` with another key | The list changed | It downloads only what is new |
 
-How much does it save? On the test Mac, one job of the shop did not download about 12 MB again. The time changed too little to measure: 6.5 to 8.2 seconds with an empty cache, 4.7 to 6.4 seconds with a full one. In a second test with five large packages, the full cache was slower in two of three runs, because the computer had other work. So compare some runs of your own pipeline before you say that a cache helps.
+How much does it save? On GitHub, one job of the shop did not download about 13 MB again. On the test Mac, the time changed too little to measure. It was 6.5 to 8.2 seconds with an empty cache, and 4.7 to 6.4 seconds with a full one. In a second test there with five large packages, the full cache was slower in two of three runs, because the computer had other work. So compare some runs of your own pipeline before you say that a cache helps.
 
 Know the limits of the cache of GitHub:
 
@@ -198,13 +204,20 @@ These cases stop a merge that you want, or permit one that you do not want:
 | The rule has a name that no job has, for example after a new version in the matrix | The check never comes, and the merge is closed |
 | The check was not green in the last 7 days | The check cannot be a required one |
 
-With the rule, `gh pr merge` refuses a red pull request. You can also give the merge to GitHub, and do other work:
+With the rule, `gh pr merge` refuses a red pull request:
+
+```text
+$ gh pr merge --squash
+X Pull request bookshop#21 is not mergeable: ...
+```
+
+The reason is `the base branch policy prohibits the merge`. The answer goes on with two hints, `--auto` and `--admin`. With `--auto`, you can give the merge to GitHub, and do other work:
 
 ```text
 $ gh pr merge --auto --squash
 ```
 
-With `--auto`, GitHub does the merge when all checks are green. An owner must permit this one time in the settings of the repository. Then nobody must sit in front of a pipeline of 24 minutes.
+GitHub does the merge when all checks are green. An owner must permit this one time in the settings of the repository. Then nobody must sit in front of a pipeline of 24 minutes.
 
 Rulesets are free in public repositories. A private repository needs a paid plan, for example GitHub Pro or GitHub Team."""
 
@@ -452,7 +465,7 @@ L = {
         run: exit 1
 ```
 
-The line `if: ${{ always() }}` is the important one. It starts this job also when a job before it is red. So GitHub cannot skip it, and the open door of the film stays closed. `actionlint` found no fault in this file. We did not run it on GitHub.
+The line `if: ${{ always() }}` is the important one. It starts this job also when a job before it is red. So GitHub cannot skip it, and the open door of the film stays closed. On GitHub, a red `test (3.13)` gave a skipped `build` and a red `all-green`.
 
 The ruleset has one more choice: Require branches to be up to date before merging. Then a branch must have the newest `main` before the merge. It finds two changes that are green alone and red together, as in the lesson [Pull requests and code review](#d23). The price is one more run each time that `main` moves. Use it when your pipeline is quick.
 

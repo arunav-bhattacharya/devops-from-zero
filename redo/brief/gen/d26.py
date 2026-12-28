@@ -1,8 +1,8 @@
 """Lesson d26, "When does a step run?", one part for each chapter of the film. Run: python3 redo/brief/gen/d26.py
 
-Each output comes from a run on the test Mac (macOS 27, Git 2.56, actionlint 1.7.12). The workflows ran in the practice runner of the lab, a model of the rule.
+Each output comes from a run on the test Mac (macOS 27, Git 2.56, actionlint 1.7.12). The workflows ran in the practice runner of the lab, a model of the rule, and on GitHub: redo/brief/runs/d26/github/.
 The scripts and the logs: redo/brief/runs/d26/ (film, extra, boxes). The film: videos/story/d26. The files of the reader: labs/when-a-step-runs.
-No run on GitHub yet: docs/stories/notes/d26.md, "To run". The text obeys ASD-STE100. The page has the work at the desk.
+The text obeys ASD-STE100. The page has the work at the desk.
 """
 import json, pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -70,7 +70,7 @@ S1 = """Say each condition aloud, with the hidden part in front. The runner of G
 | `failure()` | `failure()` |
 | `failure() && steps.deploy.outcome == 'failure'` | The same text, nothing is added |
 
-The file `questions.yml` has one step for each function. We ran it three times in the practice runner:
+The file `questions.yml` has one step for each function. We ran it three times on GitHub:
 
 | Condition | Good run | After a fault | After a stop |
 |---|---|---|---|
@@ -104,6 +104,8 @@ The second part decides which faults ring. When `Get the package` fails, the old
 
 A deploy can also hang, and this is a different case. At the time limit of a job, GitHub cancels the job. A cancelled job is not a failed job, so `failure()` says no. At the time limit of a step, the step is red. So give the deploy step a limit that is shorter than the limit of the job.
 
+On GitHub, we tried both with a deploy that slept. The alarm ran only with the limit at the step.
+
 `alarm.sh` prints its text. With an address in `ALARM_URL`, it also sends the text there. An alarm service gives you such an address. It is a secret, so it comes from the settings of the repository:
 
 ```yaml .github/workflows/deploy.yml:3
@@ -118,10 +120,11 @@ Test the full way to the phone, not only the tick of the step. On GitHub, these 
 
 ```text
 $ gh workflow run deploy.yml -f break-deploy=true
+✓ Created workflow_dispatch event for deploy.yml at main
 $ gh run watch
 ```
 
-`gh run watch` asks you which run you want to see. The first command works only when the file is on the default branch, for example `main`, and has `workflow_dispatch`."""
+`gh` also prints the address of the run and two hints. `gh run watch` asks you which run you want to see. The first command works only when the file is on the default branch, for example `main`, and has `workflow_dispatch`."""
 
 S3 = """Give the step an `id`, and write one line into the file `$GITHUB_OUTPUT`:
 
@@ -186,7 +189,7 @@ An expression, `${{ ... }}`, is ready before the shell starts. So its result is 
         run: echo "$TITLE"
 ```
 
-With the title `New page"; echo "I am a command`, the practice runner printed this:
+With the title `New page"; echo "I am a command`, the practice runner printed this, and GitHub printed the same three lines:
 
 ```text
   ✓ The text goes into the command
@@ -233,7 +236,7 @@ Two jobs of `deploy.yml` call it. A job that calls has no `runs-on` and no `step
 | Can it read secrets? | No, give them as inputs | Yes, when the caller passes them |
 | What does the log show? | One step | Each job and each step |
 
-A called job has a new name on the page of the run: the calling job, a slash, and the called job, for example `shop / deploy`. If a rule on `main` asks for a check with the old name, change the rule too. The lesson [A CI pipeline that people wait for](#d25) shows this rule."""
+A called job has a new name on the page of the run: the calling job, a slash, and the called job, for example `shop / deploy`. When GitHub skips it, only `shop` stands there. In our runs, `gh run view --log` wrote `UNKNOWN STEP` in place of the names of its steps. If a rule on `main` asks for a check with the old name, change the rule too. The lesson [A CI pipeline that people wait for](#d25) shows this rule."""
 
 S6 = """Begin with the email of GitHub, and add an alarm only when somebody must act before the morning. GitHub tells the person who started the run. You can set in your notification settings that it writes only after a failure.
 
@@ -468,7 +471,7 @@ L = {
         run: ./alarm.sh "The deploy of $VERSION failed"
 ```
 
-For a job, `failure()` is true when one of the jobs before it failed. So this alarm also rings when `build` is red and `deploy` is skipped. In the practice runner, a red test in `build` gave a skipped `deploy` and a tick at the alarm. The price: it cannot see which step failed, because `steps` belongs to one job.
+For a job, `failure()` is true when one of the jobs before it failed. So this alarm also rings when `build` is red and `deploy` is skipped. On GitHub, a red test in `build` gave a skipped `deploy` and a tick at the alarm. The price: it cannot see which step failed, because `steps` belongs to one job.
 
 A step that is permitted to fail has two results. With `continue-on-error: true`, its `outcome` is `failure`, but its `conclusion` is `success`. The status functions look at the job, and the job stays green. So `failure()` is false after such a step, and this is the one case where a condition with only `outcome` works.
 
