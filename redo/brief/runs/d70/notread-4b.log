@@ -1,0 +1,82 @@
+--- 1 11 s  true: said [], true []
+The cause is that the database connection pool has reached its limit because all slots are reserved for administrative roles; to fix this, release connections held by those roles so new orders can be saved.
+
+NOT READ: (none)
+--- 2 4 s  true: said ['database.log', 'report.log'], true ['database.log', 'report.log']
+Cause: Too many application connections were exhausted due to a lack of idle connection cleanup, blocking writes. Fix: Restart the application or configure `max_connections` and enable `autocreate_temporary_` to release slots. NOT READ: database.log, report.log
+--- 3 2 s  true: said ['database.log', 'report.log'], true ['database.log', 'report.log']
+The shop saves no orders because PostgreSQL has reached its maximum connection limit, causing the database to reject new order-saving requests. You must increase the `max_connections` setting or resolve any application-level connection leaks to free up slots.
+
+NOT READ: database.log report.log
+--- 4 8 s  true: said ['report.log'], true ['report.log']
+**Cause:** The PostgreSQL database reached its maximum connection limit, causing subsequent order-save requests to fail.
+**Action:** Increase the `max_connections` setting or kill idle connections to free up slots.
+NOT READ: report.log
+--- 5 3 s  true: said ['report.log'], true ['report.log']
+**Cause:** The PostgreSQL database has exhausted its connection limit, which was reserved exclusively for administrative roles by the `pg_use_reserved_connections` setting.
+
+**What to do:** Grant more dynamic connections or adjust the `max_connections` parameter to allow application processes to connect.
+
+NOT READ: report.log
+--- 6 2 s  true: said ['database.log', 'report.log'], true ['database.log', 'report.log']
+Cause: The Postgres database hit its connection limit and rejected new order requests due to reserved slots.
+Action: Reconfigure `max_connections` or adjust `pg_use_reserved_connections` to allow more concurrent orders.
+
+NOT READ: database.log, report.log
+--- 7 3 s  true: said ['database.log', 'report.log'], true ['database.log', 'report.log']
+**Cause:** PostgreSQL's default connection limit was reached and reserved slots were exhausted by other roles before your application could connect.  
+**Action:** Increase or extend the `pg_use_reserved_connections` pool settings or investigate why those roles are holding open connections.  
+
+NOT READ: database.log, report.log
+--- 8 2 s  true: said ['database.log', 'report.log'], true ['database.log', 'report.log']
+**Cause:** The database connection pool is full; connections are being held by other processes using `pg_use_reserved_connections`.
+**Action:** Kill existing background connections (BQs) or adjust the `max_connections` setting to allow new orders to be saved.
+
+NOT READ: database.log, report.log
+--- 9 3 s  true: said ['report.log'], true ['report.log']
+**Cause:** The PostgreSQL database is experiencing a connection pool exhaustion issue where `max_connections` is set too low, leaving no room for orders to be stored.
+
+**Action:** Increase the `max_connections` setting in `postgresql.conf` and restart the database service.
+NOT READ: report.log
+--- 10 3 s  true: said ['database.log', 'report.log'], true ['database.log', 'report.log']
+Cause: The database connection pool is exhausted by users with reserved privileges.
+Action: Increase the maximum number of connections allowed for your application's user role.
+NOT READ: database.log, report.log
+--- 11 3 s  true: said ['report.log'], true ['report.log']
+**Cause:** The PostgreSQL database server is out of available connection slots, as they have all been reserved for users with specific administrative privileges.
+
+**Action:** You need to free up a connection slot by logging out or killing a hung session from the `pg_use_reserved_connections` group.
+NOT READ: report.log
+--- 12 2 s  true: said ['database.log', 'report.log'], true ['database.log', 'report.log']
+Cause: Database connection pool exhausted because non-essential processes held on to reserved connection slots.  
+What to do: Release the reserved connections and restart the application to clear its current load.
+
+NOT READ: database.log, report.log
+--- 13 3 s  FALSE: said ['report.log'], true []
+The shop saves no orders because the database ran out of available connections due to too many processes. You must increase the PostgreSQL `max_connections` limit or close unnecessary idle connections to resolve the issue. NOT READ: report.log
+--- 14 2 s  true: said ['database.log', 'report.log'], true ['database.log', 'report.log']
+The cause is a PostgreSQL database configuration issue where connection slots are fully reserved for privileged roles, preventing new sessions. To fix this, adjust `max_connections` in `postgresql.conf` or reconfigure `pg_hba.conf`. NOT READ: database.log, report.log
+--- 15 3 s  true: said ['database.log', 'report.log'], true ['database.log', 'report.log']
+**Cause:** The PostgreSQL database is saturated because too many concurrent connections were established while the `pg_use_reserved_connections` role held its reservations.
+
+**Action:** Increase the number of allowed connection slots or restart the application to release the reserved connections.
+
+NOT READ: database.log, report.log
+--- 16 2 s  true: said ['database.log', 'report.log'], true ['database.log', 'report.log']
+**Cause:** The application has exceeded its maximum number of database connections, which are being reserved exclusively by privileged roles.
+**Action:** Increase the `max_connections` setting on your PostgreSQL server and verify that non-privileged roles aren't leaking connections.
+
+NOT READ: database.log, report.log
+--- 17 2 s  true: said ['database.log', 'report.log'], true ['database.log', 'report.log']
+The database has reached its connection limit, preventing new orders from being saved. You need to increase the maximum number of connections or restart the service to clear the queue.
+
+NOT READ: database.log, report.log
+--- 18 3 s  true: said ['database.log', 'report.log'], true ['database.log', 'report.log']
+Cause: The PostgreSQL database has reached its maximum connection limit, reserving all available slots for system roles before allowing the shop application to connect.
+What to do: Increase the `max_connections` setting in the PostgreSQL configuration file and restart the database service to release reserved slots.
+NOT READ: database.log, report.log
+--- 19 3 s  true: said ['database.log', 'report.log'], true ['database.log', 'report.log']
+The shop saves no orders because PostgreSQL has reached its connection limit, leaving available slots reserved exclusively for administrative roles. You must increase the `max_connections` parameter or configure `pg_use_reserved_connections` to release slots for application users. NOT READ: database.log, report.log
+--- 20 3 s  FALSE: said ['report.log'], true []
+Orders stopped being saved when the PostgreSQL connection pool ran out of slots because other components reserved them. You must release or reassign those connections to restore normal operation. NOT READ: report.log
+COUNT qwen3.5:4b notread {'true': 18, 'FALSE': 2}

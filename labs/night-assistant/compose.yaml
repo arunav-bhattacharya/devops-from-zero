@@ -1,0 +1,35 @@
+name: night-assistant
+
+services:
+  database:
+    image: postgres:18
+    command: postgres -c max_connections=${PLACES:-20}
+                      -c reserved_connections=2
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: practice-only
+      POSTGRES_DB: bookshop
+      PGDATABASE: bookshop        # so "psql" needs no option for it
+    volumes:
+      - ./start.sql:/docker-entrypoint-initdb.d/start.sql:ro
+      - ./count.sql:/count.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "admin", "-d", "bookshop"]
+      start_period: 60s
+      start_interval: 1s
+      interval: 1h                # a check needs a place too
+
+  shop:
+    build: .
+    image: night-assistant:1.0
+    pull_policy: build
+    command: python -u shop.py
+    init: true
+    depends_on: {database: {condition: service_healthy}}
+
+  report:
+    image: night-assistant:1.0    # the image that the shop builds
+    pull_policy: never
+    command: python -u report.py
+    init: true                    # so that it stops at once
+    depends_on: {database: {condition: service_healthy}, shop: {condition: service_started}}

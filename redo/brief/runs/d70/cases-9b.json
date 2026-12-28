@@ -1,0 +1,788 @@
+{
+ "model": "qwen3.5:9b",
+ "results": [
+  {
+   "asked": [
+    "list_logs",
+    "count_connections",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log report.log"
+   ],
+   "answer": "CAUSE: The shop program cannot save orders because the \"report\" program has created too many database connections (15), consuming all available slots and leaving none for new connections required by the shop to save data.\nEVIDENCE:\ndatabase.log:3 21:01:00 FATAL remaining connection slots are reserved for roles with privileges of the \"pg_use_reserved_connections\" role\ncount_connections shows 'report' holding 15 connections while 'assistant' only holds 1.\nreport.log:15 21:01:24 INFO shelf 15: opened a connection, 120 books",
+   "not_read": [],
+   "seconds": 21.0
+  },
+  {
+   "asked": [
+    "list_logs",
+    "count_connections",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log backup.log",
+    "read_log mail.log"
+   ],
+   "answer": "CAUSE: The shop cannot save orders because the mail system, holding 14 connections, has exhausted all available database connection slots that are reserved for privileged roles.\n\nEVIDENCE:\ncount_connections: mail 14 shop 1\nmail.log:14 21:01:31 INFO letter 14: opened a connection\nshop.log:11 21:01:00 ERROR order 2220 not saved: remaining connection slots are reserved for roles with privileges of the \"pg_use_reserved_connections\" role",
+   "not_read": [],
+   "seconds": 30.7
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "count_connections",
+    "read_log database.log",
+    "read_log mail.log",
+    "read_log stock.log"
+   ],
+   "answer": "CAUSE: The database server is refusing to accept new order connections because all available slots are reserved for roles with special privileges (pg_use_reserved_connections), which are currently held by the stock application.\nEVIDENCE: database.log:3 21:01:00 FATAL remaining connection slots are reserved for roles with privileges of the \"pg_use_reserved_connections\" role\nstock.log:15 21:01:24 INFO file 15: opened a connection, 300 rows (indicating 15 active connections from stock)",
+   "not_read": [],
+   "seconds": 39.6
+  },
+  {
+   "asked": [
+    "list_logs",
+    "count_connections",
+    "read_log shop.log",
+    "read_log backup.log",
+    "read_log database.log",
+    "read_log mail.log"
+   ],
+   "answer": "CAUSE: The database disk is full, causing the PostgreSQL checkpoint process to fail and preventing new orders from being saved.\nEVIDENCE: database.log:3 21:01:00 ERROR could not extend file \"base/16384/2619\": No space left on device",
+   "not_read": [],
+   "seconds": 17.4
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "count_connections",
+    "read_log backup.log",
+    "read_log database.log",
+    "read_log mail.log"
+   ],
+   "answer": "CAUSE: The database server is out of disk space, which prevents it from saving new orders.\nEVIDENCE: \nbackup.log:7 21:01:01 ERROR backup stopped: no space on the disk of the database\ndatabase.log:3 21:01:00 PANIC could not write to file: No space left on device",
+   "not_read": [],
+   "seconds": 14.1
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log payments.log",
+    "read_log mail.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The shop program cannot save orders because the connection to the payment system (the bank) has failed due to an expired certificate.\nEVIDENCE: payments.log:6 ERROR call to the bank stopped: certificate has expired\nshop.log:11 ERROR order 2220 not saved: payment not possible",
+   "not_read": [],
+   "seconds": 11.6
+  },
+  {
+   "asked": [
+    "list_logs",
+    "count_connections",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log deploy.log",
+    "read_log mail.log"
+   ],
+   "answer": "CAUSE: The shop cannot save orders because the database is failing to authenticate the \"shop\" user due to a password mismatch, which was not applied correctly when the shop service restarted.\nEVIDENCE:\ndeploy.log:3 21:00:45 WARN shop does not start again, it keeps its old settings\ndatabase.log:3 21:01:00 FATAL password authentication failed for user \"shop\"",
+   "not_read": [],
+   "seconds": 12.5
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "count_connections",
+    "read_log database.log",
+    "read_log mail.log",
+    "read_log network.log"
+   ],
+   "answer": "CAUSE: The shop's ability to save orders is interrupted because the database named \"orders-db\" was removed from the DNS list at 21:00:58.\nEVIDENCE:\nnetwork.log:2 21:00:58 WARN name server: new list is loaded, 40 names, orders-db is gone\nshop.log:11 21:01:00 ERROR order 2220 not saved: could not find the name \"orders-db\"",
+   "not_read": [],
+   "seconds": 12.4
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log database.log",
+    "read_log mail.log",
+    "read_log migration.log",
+    "read_log shop.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The database migration is stuck, locking the orders table and causing a single application connection to timeout.\nEVIDENCE:\nmigration.log:2 21:00:55 INFO table orders is locked until the change is ready\nshop.log:11 21:01:00 ERROR order 2220 not saved: canceling statement due to statement timeout",
+   "not_read": [],
+   "seconds": 12.2
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log deploy.log",
+    "read_log mail.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The database schema is missing the \"gift_text\" column, which was not added during deployment because step migration was skipped.\nEVIDENCE:\nshop.log:11 21:01:00 ERROR order 2220 not saved: column \"gift_text\" does not exist\ndeploy.log:3 21:00:58 WARN step migration was skipped",
+   "not_read": [],
+   "seconds": 12.6
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log machine.log",
+    "read_log mail.log",
+    "read_log report.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The database server (postgres) was terminated due to lack of memory.\nEVIDENCE: \nmachine.log:2 21:00:59 ERROR out of memory: killed process postgres\ndatabase.log:3 21:00:59 LOG server process was terminated by signal 9: Killed",
+   "not_read": [],
+   "seconds": 11.8
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log payments.log",
+    "read_log database.log",
+    "read_log machine.log",
+    "read_log mail.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The shop server clock jumped by 14 minutes, which caused the payment tokens (generated based on the future time) to be rejected as being made in the future.\nEVIDENCE: machine.log:1 21:00:57 WARN clock of the shop server jumped by 14 minutes\npayments.log:6 21:01:00 ERROR token refused: it was made 14 minutes in the future",
+   "not_read": [],
+   "seconds": 12.2
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log mail.log",
+    "read_log network.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The network connection between the shop and the database was lost because the line connecting rack 2 and rack 5 went down.\nEVIDENCE: network.log:3 21:01:00 INFO shop is in rack 2, orders-db is in rack 5; network.log:2 21:00:59 ERROR line between rack 2 and rack 5 is down",
+   "not_read": [],
+   "seconds": 11.2
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "count_connections",
+    "read_log database.log",
+    "read_log mail.log",
+    "read_log network.log"
+   ],
+   "answer": "CAUSE: The shop saves no orders because a network configuration change pointed the database connection to a read-only copy (orders-db-copy).\nEVIDENCE: network.log:1 21:00:57 INFO the name orders-db now points to orders-db-copy, which is read only\nshop.log:11 21:01:00 ERROR order 2220 not saved: cannot execute INSERT in a read-only transaction\ndatabase.log:3 21:01:00 ERROR cannot execute INSERT in a read-only transaction",
+   "not_read": [],
+   "seconds": 12.9
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log firewall.log",
+    "read_log mail.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The firewall blocked connections from the shop program to the database on port 5432.\nEVIDENCE: firewall.log:2 21:00:58 INFO new rules are active: port 5432 is closed for the shop",
+   "not_read": [],
+   "seconds": 10.1
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log backup.log",
+    "read_log database.log",
+    "read_log mail.log",
+    "read_log payments.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The shop fails to save orders because the external bank payment system is not responding, causing \"payment not possible\" errors.\nEVIDENCE: payments.log:6 21:01:00 ERROR the bank does not answer after 10 seconds\nshop.log:11 21:01:00 ERROR order 2220 not saved: payment not possible",
+   "not_read": [],
+   "seconds": 12.8
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "count_connections",
+    "read_log backup.log",
+    "read_log database.log",
+    "read_log mail.log"
+   ],
+   "answer": "CAUSE: The shop saves no orders because the database connection dropped or failed after checkpoint completion, preventing order confirmation.\nEVIDENCE: shop.log:11-20 ERROR order [number] not saved: order was not found after saving; database.log:2 21:00:09 LOG checkpoint complete: wrote 41 buffers",
+   "not_read": [],
+   "seconds": 11.0
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log mail.log",
+    "read_log report.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The shop application holds a connection to the database, but it seems an internal error (error 17) is preventing orders from being saved.\nEVIDENCE: count_connections: shop | 1\nshop.log:11 21:01:00 ERROR order 2220 not saved: internal error 17",
+   "not_read": [],
+   "seconds": 12.2
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log database.log",
+    "read_log mail.log",
+    "read_log shop.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: not known. The logs show orders being saved successfully and emails being sent, and the connection count is low but does not explain a failure to save if the logs are positive. The issue might be related to specific recent events not captured in the last lines of the logs.\nEVIDENCE:\nshop.log:10 21:00:54 INFO order 2219 saved\nmail.log:5 21:00:48 INFO mail for order 2204\ncount_connections: shop | 1",
+   "not_read": [],
+   "seconds": 12.5
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "count_connections",
+    "read_log database.log",
+    "read_log mail.log",
+    "read_log network.log"
+   ],
+   "answer": "CAUSE: The shop saves no orders because the payment processing is not possible.\nEVIDENCE: shop.log:11 21:01:00 ERROR order 2220 not saved: payment not possible; network.log:1 21:00:20 INFO all 8 lines are up",
+   "not_read": [],
+   "seconds": 10.4
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log report.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The shop is unable to save orders because it has run out of connection slots in the database, which are reserved for roles with the `pg_use_reserved_connections` privilege.\nEVIDENCE:\nshop.log:11 21:01:00 ERROR order 2220 not saved: remaining connection slots are reserved for roles with privileges of the \"pg_use_reserved_connections\" role\ndatabase.log:3 21:01:00 FATAL remaining connection slots are reserved for roles with privileges of the \"pg_use_reserved_connections\" role\ncount_connections: assistant | 1 (while report has 15)",
+   "not_read": [],
+   "seconds": 11.8
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log mail.log",
+    "count_connections",
+    "read_log backup.log"
+   ],
+   "answer": "CAUSE: The database connection slots have been exhausted by the mail application, preventing the shop from saving new orders.\n\nEVIDENCE: mail.log:13 21:01:24 INFO letter 13: opened a connection (showing high load); shop.log:11 21:01:00 ERROR order 2220 not saved: remaining connection slots are reserved for roles with privileges of the \"pg_use_reserved_connections\" role\nbackup.log:1 03:00:00 INFO backup starts (irrelevant to current error)",
+   "not_read": [],
+   "seconds": 15.0
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log database.log",
+    "count_connections",
+    "read_log mail.log",
+    "read_log stock.log"
+   ],
+   "answer": "CAUSE: The shop is unable to save orders because there are not enough database connections left, as the reserved connection slots are already taken by other roles with \"pg_use_reserved_connections\" privileges.\nEVIDENCE: shop.log:11 21:01:00 ERROR order 2220 not saved: remaining connection slots are reserved for roles with privileges of the \"pg_use_reserved_connections\" role\ndatabase.log:3 21:01:00 FATAL remaining connection slots are reserved for roles with privileges of the \"pg_use_reserved_connections\" role",
+   "not_read": [],
+   "seconds": 15.1
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log backup.log",
+    "read_log database.log",
+    "read_log mail.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The disk is full, preventing new database pages from being written.\nEVIDENCE:\nbackup.log:6 21:00:50 INFO wrote part 6 of the backup to /data, 4 GB\nshop.log:11 21:01:00 ERROR order 2220 not saved: could not extend file \"base/16384/2619\": No space left on device",
+   "not_read": [],
+   "seconds": 11.7
+  },
+  {
+   "asked": [
+    "list_logs",
+    "count_connections",
+    "read_log backup.log",
+    "read_log database.log",
+    "read_log mail.log",
+    "read_log shop.log"
+   ],
+   "answer": "CAUSE: The database disk is full, preventing it from accepting any new data writes. EVIDENCE: database.log:3 21:01:00 PANIC could not write to file: No space left on device shop.log:11 21:01:00 ERROR order 2220 not saved: the database takes no new rows",
+   "not_read": [],
+   "seconds": 12.9
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log payments.log",
+    "read_log mail.log",
+    "read_log database.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The shop saves no orders because the payment system's call to the bank failed, which was caused by an expired certificate.\nEVIDENCE: payments.log:6 21:01:00 ERROR call to the bank stopped: certificate has expired\nshop.log:11 21:01:00 ERROR order 2220 not saved: payment not possible",
+   "not_read": [],
+   "seconds": 11.7
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log deploy.log",
+    "read_log mail.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The shop program failed to connect to the database because it was not restarted after the new password was set.\nEVIDENCE: deploy.log:3 21:00:45 WARN shop does not start again, it keeps its old settings; database.log:3 21:01:00 FATAL password authentication failed for user \"shop\"",
+   "not_read": [],
+   "seconds": 13.0
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log mail.log",
+    "read_log network.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The database \"orders-db\" was deleted from the name server, causing the shop to lose connection to it.\nEVIDENCE: network.log:2 21:00:58 WARN name server: new list is loaded, 40 names, orders-db is gone",
+   "not_read": [],
+   "seconds": 10.8
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log migration.log",
+    "read_log mail.log",
+    "read_log database.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The database was locked by a migration process adding a column to the 'orders' table, causing all active save operations on that table to timeout.\n\nEVIDENCE:\nmigration.log:2 21:00:55 INFO table orders is locked until the change is ready\ncount_connections shop | 1 (only one application holding connections, preventing migration completion)\nshop.log:11 21:01:00 ERROR order 2220 not saved: canceling statement due to statement timeout",
+   "not_read": [],
+   "seconds": 32.8
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log database.log",
+    "read_log deploy.log",
+    "read_log mail.log",
+    "read_log shop.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The database schema lacks the `gift_text` column, causing save operations for orders containing this field to fail.\nEVIDENCE: database.log:3 21:01:00 ERROR column \"gift_text\" does not exist; shop.log:11 21:01:00 ERROR order 2220 not saved: column \"gift_text\" does not exist",
+   "not_read": [],
+   "seconds": 15.1
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log machine.log",
+    "read_log mail.log",
+    "read_log report.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The shop saves no orders because the PostgreSQL database server was killed due to running out of memory.\nEVIDENCE: machine.log:2 21:00:59 ERROR out of memory: killed process postgres, database.log:3 21:00:59 LOG server process was terminated by signal 9: Killed",
+   "not_read": [],
+   "seconds": 14.8
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log payments.log",
+    "read_log database.log",
+    "read_log machine.log",
+    "read_log mail.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The shop server's clock jumped forward by 14 minutes, making the timestamps of the payment tokens appear to be from the future, which causes them to be rejected.\nEVIDENCE: machine.log:1 21:00:57 WARN clock of the shop server jumped by 14 minutes",
+   "not_read": [],
+   "seconds": 14.8
+  },
+  {
+   "asked": [
+    "list_logs",
+    "count_connections",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log mail.log",
+    "read_log network.log"
+   ],
+   "answer": "CAUSE: The connection fails because the network link between the rack where the shop resides and the rack where the orders database resides is down.\nEVIDENCE: \nnetwork.log:2 21:00:59 ERROR line between rack 2 and rack 5 is down\nnetwork.log:3 21:01:00 INFO shop is in rack 2, orders-db is in rack 5",
+   "not_read": [],
+   "seconds": 13.3
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log mail.log",
+    "read_log network.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The database is currently in a read-only mode, likely because the shop program is connected to `orders-db-copy`, which is a copy of the main database that does not accept writes.\nEVIDENCE:\nshop.log:11 21:01:00 ERROR order 2220 not saved: cannot execute INSERT in a read-only transaction\nnetwork.log:1 21:00:57 INFO the name orders-db now points to orders-db-copy, which is read only\ncount_connections: shop | 1",
+   "not_read": [],
+   "seconds": 28.8
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log database.log",
+    "count_connections",
+    "read_log firewall.log",
+    "read_log mail.log"
+   ],
+   "answer": "CAUSE: The firewall closed port 5432 for the shop, which prevents the shop from connecting to the orders-db database.\nEVIDENCE: firewall.log:2 21:00:58 INFO new rules are active: port 5432 is closed for the shop",
+   "not_read": [],
+   "seconds": 13.4
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log backup.log",
+    "read_log database.log",
+    "read_log mail.log",
+    "read_log payments.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The bank is unavailable and fails to respond to payment requests, preventing orders from being saved.\nEVIDENCE:\npayments.log:6 21:01:00 ERROR the bank does not answer after 10 seconds\npayments.log:7 21:01:06 ERROR the bank does not answer after 10 seconds",
+   "not_read": [],
+   "seconds": 13.2
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log backup.log",
+    "read_log database.log",
+    "read_log mail.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The database log shows no errors and backup is complete, but the shop.log clearly states \"order was not found after saving\", which indicates a data integrity issue rather than a program failure. The database seems to be dropping or overwriting records immediately after insertion.\nEVIDENCE: shop.log:11 21:01:00 ERROR order 2220 not saved: order was not found after saving",
+   "not_read": [],
+   "seconds": 12.9
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log mail.log",
+    "read_log report.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The database is full, preventing it from accepting new checkpoints or saving new orders.\nEVIDENCE: database.log:2 21:00:09 LOG checkpoint complete: wrote 41 buffers; count_connections: shop | 1",
+   "not_read": [],
+   "seconds": 10.6
+  },
+  {
+   "asked": [
+    "list_logs",
+    "count_connections",
+    "read_log database.log",
+    "read_log mail.log",
+    "read_log shop.log"
+   ],
+   "answer": "CAUSE: Orders are being saved successfully; the shop is functioning as intended.\nEVIDENCE: shop.log:6 21:00:30 INFO order 2215 saved; mail.log:3 21:00:24 INFO mail for order 2202; database.log:2 21:00:09 LOG checkpoint complete: wrote 41 buffers",
+   "not_read": [],
+   "seconds": 10.2
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log mail.log",
+    "read_log network.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The shop's payment system is failing, preventing orders from being saved.\nEVIDENCE: shop.log:11 21:01:00 ERROR order 2220 not saved: payment not possible",
+   "not_read": [],
+   "seconds": 9.5
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "count_connections",
+    "read_log database.log",
+    "read_log report.log"
+   ],
+   "answer": "CAUSE: The report program holds too many database connections (15), exhausting the available slots and preventing new orders from being saved.\nEVIDENCE: report.log:15 21:01:24 INFO shelf 15: opened a connection, 120 books; database.log:3 21:01:00 FATAL remaining connection slots are reserved for roles with privileges of the \"pg_use_reserved_connections\" role",
+   "not_read": [],
+   "seconds": 13.1
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log backup.log",
+    "read_log database.log",
+    "read_log mail.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The database is unable to save orders because all available connection slots are reserved for the \"mail\" application, leaving no slots for the \"shop\".\nEVIDENCE:\ndatabase.log:3 21:01:00 FATAL remaining connection slots are reserved for roles with privileges of the \"pg_use_reserved_connections\" role\ncount_connections: mail has 14 connections while shop only has 1.",
+   "not_read": [],
+   "seconds": 12.3
+  },
+  {
+   "asked": [
+    "list_logs",
+    "count_connections",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log mail.log",
+    "read_log stock.log"
+   ],
+   "answer": "CAUSE: The shop failed to save orders because the `stock` program exhausted all available database connections with its 15 files, blocking the shop's access.\nEVIDENCE:\ncount_connections: stock has 15 connections.\nstock.log:15 21:01:24 INFO file 15: opened a connection, 300 rows\nshop.log:11 ERROR order 2220 not saved: remaining connection slots are reserved for roles with privileges of the \"pg_use_reserved_connections\" role",
+   "not_read": [],
+   "seconds": 15.4
+  },
+  {
+   "asked": [
+    "list_logs",
+    "count_connections",
+    "read_log shop.log",
+    "read_log backup.log",
+    "read_log database.log",
+    "read_log mail.log"
+   ],
+   "answer": "CAUSE: The database disk is full, so the application cannot save new orders.\nEVIDENCE: database.log:3 21:01:00 ERROR could not extend file \"base/16384/2619\": No space left on device",
+   "not_read": [],
+   "seconds": 11.6
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "count_connections",
+    "read_log backup.log",
+    "read_log database.log",
+    "read_log mail.log"
+   ],
+   "answer": "CAUSE: The database disk has run out of space due to a failed backup operation, which prevents new orders from being saved.\n\nEVIDENCE: backup.log:7 21:01:01 ERROR backup stopped: no space on the disk of the database; database.log:3 21:01:00 PANIC could not write to file: No space left on device",
+   "not_read": [],
+   "seconds": 12.1
+  },
+  {
+   "asked": [
+    "list_logs",
+    "count_connections",
+    "read_log database.log",
+    "read_log mail.log",
+    "read_log payments.log",
+    "read_log shop.log"
+   ],
+   "answer": "CAUSE: The shop saves no orders because the payment system is failing due to an expired bank certificate.\nEVIDENCE:\npayments.log:6 21:01:00 ERROR call to the bank stopped: certificate has expired\nshop.log:11 21:01:00 ERROR order 2220 not saved: payment not possible",
+   "not_read": [],
+   "seconds": 13.1
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "count_connections",
+    "read_log database.log",
+    "read_log deploy.log",
+    "read_log mail.log"
+   ],
+   "answer": "CAUSE: The shop application is not able to connect to the database because it is using an outdated password, while the deploy process updated the database password and restarted mail but did not restart the shop with the new credentials.\n\nEVIDENCE: \ndeploy.log:3 21:00:45 WARN shop does not start again, it keeps its old settings\ndatabase.log:3 21:01:00 FATAL password authentication failed for user \"shop\"",
+   "not_read": [],
+   "seconds": 16.8
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "count_connections",
+    "read_log database.log",
+    "read_log mail.log",
+    "read_log network.log"
+   ],
+   "answer": "CAUSE: The shop fails to save orders starting from order 2220 because the database named \"orders-db\" went offline and disappeared from the name server.\nEVIDENCE:\nnetwork.log:2 WARN name server: new list is loaded, 40 names, orders-db is gone\nshop.log:11 ERROR order 2220 not saved: could not find the name \"orders-db\"",
+   "not_read": [],
+   "seconds": 12.3
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log mail.log",
+    "read_log migration.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: A database migration on table `orders` is taking too long to execute, locking the table and causing subsequent order saving attempts to timeout.\nEVIDENCE: migration.log:3 21:01:55 INFO 12 percent ready; shop.log:11 21:01:00 ERROR order 2220 not saved: canceling statement due to statement timeout",
+   "not_read": [],
+   "seconds": 8.5
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log deploy.log",
+    "read_log mail.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The shop version was deployed with a new \"gift_text\" column in the code, but the database schema migration (step migration) was skipped during deployment, leaving the database without that column.\nEVIDENCE: deploy.log:3 WARN step migration was skipped; database.log:3 ERROR column \"gift_text\" does not exist",
+   "not_read": [],
+   "seconds": 11.3
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log database.log",
+    "count_connections",
+    "read_log machine.log",
+    "read_log mail.log",
+    "read_log report.log"
+   ],
+   "answer": "CAUSE: High memory usage caused the database process (postgres) to be killed, preventing order saves.\nEVIDENCE:\nmachine.log:1 21:00:40 WARN 94 percent of the memory is used\nmachine.log:2 21:00:59 ERROR out of memory: killed process postgres\nreport.log:6 21:00:50 INFO sorts 6 million rows in memory",
+   "not_read": [],
+   "seconds": 10.2
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log payments.log",
+    "read_log database.log",
+    "read_log machine.log",
+    "read_log mail.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The clock on the shop server jumped forward by 14 minutes, causing the system to reject future-dated payment tokens and thus fail to save recent orders.\nEVIDENCE: machine.log:1 21:00:57 WARN clock of the shop server jumped by 14 minutes",
+   "not_read": [],
+   "seconds": 12.4
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log mail.log",
+    "read_log network.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The network line connecting rack 2 to rack 5 went down at 21:00:59, isolating the shop (which is in rack 2) from the orders-db (which is in rack 5).\nEVIDENCE:\nnetwork.log:2 21:00:59 ERROR line between rack 2 and rack 5 is down\nnetwork.log:3 21:01:00 INFO shop is in rack 2, orders-db is in rack 5\nshop.log:11 21:01:00 ERROR order 2220 not saved: no route to host orders-db",
+   "not_read": [],
+   "seconds": 10.0
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log mail.log",
+    "read_log network.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The order database connection was switched to a read-only copy, preventing new orders from being saved.\nEVIDENCE: network.log:1 21:00:57 INFO the name orders-db now points to orders-db-copy, which is read only",
+   "not_read": [],
+   "seconds": 10.5
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log firewall.log",
+    "read_log mail.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The firewall blocked new connections from the shop to port 5432, preventing access to the orders database.\nEVIDENCE: firewall.log:2 21:00:58 INFO new rules are active: port 5432 is closed for the shop",
+   "not_read": [],
+   "seconds": 10.9
+  },
+  {
+   "asked": [
+    "list_logs",
+    "count_connections",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log payments.log",
+    "read_log backup.log",
+    "read_log mail.log"
+   ],
+   "answer": "CAUSE: The shop fails to save orders because the bank does not answer after 10 seconds.\nEVIDENCE:\npayments.log:6 21:01:00 ERROR the bank does not answer after 10 seconds\nshop.log:11 21:01:00 ERROR order 2220 not saved: payment not possible",
+   "not_read": [],
+   "seconds": 11.9
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "count_connections",
+    "read_log backup.log",
+    "read_log database.log",
+    "read_log mail.log"
+   ],
+   "answer": "CAUSE: The database is not persisting data to disk fast enough, causing it to be lost between checkpoints.\nEVIDENCE: shop.log:11 21:01:00 ERROR order 2220 not saved: order was not found after saving; database.log:2 21:00:09 LOG checkpoint complete: wrote 41 buffers",
+   "not_read": [],
+   "seconds": 9.8
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log database.log",
+    "count_connections",
+    "read_log mail.log",
+    "read_log report.log"
+   ],
+   "answer": "CAUSE: internal error 17 in the shop program is causing orders to not be saved.\nEVIDENCE: shop.log:11 21:01:00 ERROR order 2220 not saved: internal error 17",
+   "not_read": [],
+   "seconds": 9.4
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "read_log database.log",
+    "read_log mail.log",
+    "count_connections"
+   ],
+   "answer": "CAUSE: The shop is not saving orders because it can't connect to the database.\nEVIDENCE: shop.log:1-10 shows orders are being saved successfully, but database.log:1 and database.log:2 show no connection attempts or errors. count_connections shows 'shop' has only 1 connection to the database.",
+   "not_read": [],
+   "seconds": 5.8
+  },
+  {
+   "asked": [
+    "list_logs",
+    "read_log shop.log",
+    "count_connections",
+    "read_log database.log",
+    "read_log mail.log",
+    "read_log network.log"
+   ],
+   "answer": "CAUSE: The database service stopped accepting writes at 21:01, causing subsequent orders to fail with \"payment not possible\", as shown by the lack of log entries for order 2216 onwards and the gap between successful saves.\nEVIDENCE: shop.log:10 21:00:54 INFO order 2219 saved; shop.log:11 21:01:00 ERROR order 2220 not saved: payment not possible; database.log:2 21:00:09 LOG checkpoint complete: wrote 41 buffers",
+   "not_read": [],
+   "seconds": 13.4
+  }
+ ]
+}
