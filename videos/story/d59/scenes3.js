@@ -41,7 +41,7 @@
     s += X.arrow(CX - 6, 240, 444, 240, o(4, '@each', []), '#3F63A8') + '</g>';
     s += X.term(o(5, 420), { h: 152 }) + c(0, '$ istioctl proxy-config secret deploy/newsletter', o(5, Math.max(480, L(5, '@looks', 0)), ['5@looks'])) + c(1, 'RESOURCE NAME  TYPE        STATUS  ...  NOT AFTER             NOT BEFORE', o(5, '@certificate')) + c(2, 'default        Cert Chain  ACTIVE  ...  2026-12-29T13:27:43Z  2026-12-28T13:25:43Z', o(5, '@certificate', ['5@newsletter'], '6@one')) + c(2, 'default        Cert Chain  ACTIVE  ...  ' + X.H('2026-12-29') + 'T13:27:43Z  ' + X.H('2026-12-28') + 'T13:25:43Z', o(6, '@one', ['6@one']));
     // one certificate after the other
-    [0, 1, 2].forEach(function (i) { var x = 96 + i * 340, w = 380, y = 568 + (i % 2) * 38, q = o(6, L(6, '@new', 0) - 200 + i * 350, []); s += part('<g class="own"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="34" rx="9" fill="' + ['#3F8F5F', '#5BA57A', '#3F8F5F'][i] + '"/></g>' + tx(x + w / 2, y + 24, 'Certificate ' + (i + 1), 20, '#fff', 650, 'middle'), KP(q)); });
+    [0, 1, 2].forEach(function (i) { var x = 96 + i * 272, w = 544, y = 568 + (i % 2) * 38, q = o(6, L(6, '@new', 0) - 200 + i * 350, []); s += part('<g class="own"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="34" rx="9" fill="' + ['#3F8F5F', '#5BA57A', '#3F8F5F'][i] + '"/></g>' + tx(x + w / 2, y + 24, 'Certificate ' + (i + 1), 20, '#fff', 650, 'middle'), KP(q)); });
     s += part(k.label(1020, 139, 'Stolen key: only for this time'), KP(o(7, '@only', ['7@only'])));
     return { s: s, dy: 0, go: each(7, function (n, mv) { X.shift('y13', n, mv, 5); }) };
   };
@@ -82,7 +82,7 @@
 
   S[16] = function () {
     k.dir = 'wheelhouse-mesh';
-    var s = '', kinds = [['pod', 'Pod', '@pod'], ['deployment', 'Deployment', '@deployment'], ['service', 'Service', '@service']], nw = [['certificate', 'PeerAuthentication'], ['policy', 'AuthorizationPolicy'], ['route', 'VirtualService']];
+    var s = '', kinds = [['pod', 'Pod', '@pod'], ['deployment', 'Deployment', '@deployment'], ['service', 'Service', '@service']], nw = [['certificate', 'PeerAuthentication'], ['policy', 'AuthorizationPolicy'], ['route', 'and more, for later']];
     s += t.term(96, 96, 1088, 122, 'A cluster with no Istio', o(3, 0, ['3@no'])) + c(0, '$ kubectl get peerauthentication', o(3, '@asks', ['3@asks']), { y: 90 }) + c(1, "error: the server doesn't have a resource type \"peerauthentication\"", o(3, '@not', ['3@not']), { y: 90, bad: 1 });
     s += t.term(96, 234, 1088, 122, 'The test cluster, with Istio', o(4, '@answer')) + c(0, '$ kubectl get peerauthentication', o(4, '@answer', ['4@answer']), { y: 228 }) + c(1, 'No resources found in shop namespace.', o(4, '@no', ['4@no', '5@list']), { y: 228 });
     s += X.sheet(270, 170, 740, 130, o(1, '@close', ['1@rule'], 3), k.known('document', 322, 235, 60) + text(368, 224, 'A new rule: only with a certificate', B) + text(368, 262, 'Where does Alice write it?', { c: 'k' }));

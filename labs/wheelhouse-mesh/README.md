@@ -40,7 +40,7 @@ kubectl exec deploy/newsletter -- curl -sS -w '\n%{http_code}\n' \
 
 Use `deploy/checkout` for the good caller.
 
-After you apply a policy, wait one minute, because an open connection between two proxies can keep the old rule. Then test it with a call that must work and with a call that must not work.
+After you apply a policy, wait one minute, because an open connection between two proxies can keep the old rule for about 45 seconds. Then test it with a call that must work and with a call that must not work.
 
 The cluster gets all images itself, so the first start can need some minutes. Before the first `./listen.sh`, run `docker pull python:3.13-slim`.
 

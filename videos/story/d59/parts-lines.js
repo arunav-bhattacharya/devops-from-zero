@@ -9,6 +9,7 @@ Object.assign(KIT.LINES, {
  "$ kubectl exec deploy/checkout -- curl -sS \\": "<tspan fill=\"#3FD36B\">kubectl</tspan> exec deploy/checkout <tspan fill=\"#3CCFE0\">--</tspan> curl <tspan fill=\"#3CCFE0\">-sS</tspan> \\",
  "$ kubectl rollout restart deployment/newsletter": "<tspan fill=\"#3FD36B\">kubectl</tspan> rollout restart deployment/newsletter",
  "$ kubectl run copy --image=nginx:1.28 --labels app=checkout": "<tspan fill=\"#3FD36B\">kubectl</tspan> run copy <tspan fill=\"#3CCFE0\">--image=nginx:1.28</tspan> <tspan fill=\"#3CCFE0\">--labels</tspan> app=checkout",
+ "$ kubectl delete pod copy": "<tspan fill=\"#3FD36B\">kubectl</tspan> delete pod copy",
  "$ istioctl install --set profile=minimal -y": "<tspan fill=\"#3FD36B\">istioctl</tspan> install <tspan fill=\"#3CCFE0\">--set</tspan> profile=minimal <tspan fill=\"#3CCFE0\">-y</tspan>",
  "$ kubectl get pods -n istio-system": "<tspan fill=\"#3FD36B\">kubectl</tspan> get pods <tspan fill=\"#3CCFE0\">-n</tspan> istio-system",
  "$ kubectl label namespace shop istio-injection=enabled": "<tspan fill=\"#3FD36B\">kubectl</tspan> label namespace shop istio-injection=enabled",

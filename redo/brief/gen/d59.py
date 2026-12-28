@@ -118,11 +118,7 @@ SPIFFE is an open standard for the names of programs. The name does not have the
 
 So the account is the name, and not the app. We gave the newsletter the account `checkout` for a test. Then it was the checkout for each service of the mesh.
 
-How does istiod know that a Pod tells the truth? Kubernetes puts a small text into each Pod, the token. It has three parts: a head, the facts and a signature. Among the facts is the name of the service account:
-
-```text
-sub: system:serviceaccount:shop:newsletter
-```
+How does istiod know that a Pod tells the truth? Kubernetes puts a small text into each Pod, the token. It has three parts: a head, the facts and a signature. Among the facts is the name of the service account, `system:serviceaccount:shop:newsletter`.
 
 A signature is a number that is calculated from the text and a secret key. When the text changes, the number does not fit any more. We changed one letter of the name and gave the token to Kubernetes. The true token got the answer `true`, and the changed one did not.
 
@@ -181,7 +177,7 @@ Two groups need care before you change the mode:
 - Old programs in other namespaces, as our report. Give them a proxy, or remove them.
 - Tools that read your apps, for example a Prometheus with no proxy.
 
-The health checks of Kubernetes are not a problem. The kubelet has no certificate, but Istio sends these checks to its own helper program in the Pod. In our lab, all Pods stayed ready in strict mode.
+The health checks of Kubernetes are not a problem. The kubelet, the program of Kubernetes on each node, has no certificate, but Istio sends these checks to its own helper program in the Pod. In our lab, all Pods stayed ready in strict mode.
 
 After this step, the newsletter still gets `200` for its payment. It has a true certificate, and strict mode asks for no more. Two words help you to keep the questions apart:
 
@@ -218,7 +214,9 @@ Can the checkout do less? Our checkout only needs to send payments. Add these li
 
 The proxy of the payments does the check, not the proxy of the caller. In a test, the newsletter went around its own proxy. This did not help: with the policy alone it got `403`, and in strict mode its connection ended.
 
-Wait one minute after each change. The proxies keep their connections open, and a connection from before the change can still give the old answer. We applied the list, waited 20 seconds, and sent ten calls: two of them still took money. After 60 seconds, no call did. Test each list with two calls: one that must work, and one that must not.
+Wait one minute after each change. The proxies keep their connections open, and a connection from before the change can still give the old answer. We applied the list, waited 20 seconds, and sent ten calls: two of them still took money. After 60 seconds, no call did.
+
+Why one minute? After a change, the proxy gives its old connections 45 seconds to end, and then it closes them. One minute is a little more. Test each list with two calls: one that must work, and one that must not.
 
 How do you find refused calls later? The app sees nothing of them. Apply `access-log.yaml`, and the proxy writes one line for each call:
 
@@ -245,6 +243,8 @@ Such a group is called a subset. The number beside it is its weight: the share o
 ```
 
 The proxy of the caller reads the route, here the proxy of the checkout. So a caller with no proxy does not follow it.
+
+Why 10, and not 50? If version 2 has a fault, about 10 of 100 calls feel it, not half of them. And 10 calls are enough to see a large fault.
 
 The weights are chances, not a counter. With weight 10, we saw 9, 13 and 6 calls out of 100. For ten calls, you can also see none.
 
@@ -292,7 +292,8 @@ T0 = step("Take money as the newsletter", 8,
     "The answer is `paid 480 euros` and `200`. The log says `paid 480 euros, card of edith`, and no caller. The file `node.txt` has the line `POST /charge HTTP/1.1 ... customer=edith&euros=480`.",
     "kind create cluster --name wheelhouse --wait 90s\nkubectl apply -f shop.yaml\nkubectl config set-context --current --namespace shop\nkubectl wait --for=condition=Available deployment --all --timeout=300s\n" + CALL("newsletter") + "\nkubectl logs deploy/payments\ndocker pull -q python:3.13-slim\n./listen.sh 15 > node.txt &\nsleep 8\n" + CALL("checkout") + "\nsleep 10; cat node.txt")
 T1 = step("Put a proxy beside each app", 5,
-    ["Run the first command of the box. It installs Istio with only istiod.",
+    ["You need the tool `istioctl`. On a Mac, `brew install istioctl` gets it. Istiod asks for 2 GB of memory, so give Docker more than that.",
+     "Run the first command of the box. It installs Istio with only istiod.",
      "Run the next two commands. Look at the column READY.",
      "Run the next two commands. They start all apps again, and they wait for the new Pods.",
      "Run the last command, and compare the column READY."],
@@ -316,7 +317,7 @@ T4 = step("Write the list, and test it two times", 5,
      "Run the next command. The newsletter sends its payment again.",
      "Run the next command. The checkout sends the same payment.",
      "Run the last command. It shows all payments that the program saw. Count the lines before and after a call of the newsletter."],
-    "The newsletter gets `RBAC: access denied` and `403`. The checkout gets `paid 480 euros` and `200`. The refused call has no line in the log. RBAC is short for role-based access control. The minute is necessary: an open connection can keep the old rule.",
+    "The newsletter gets `RBAC: access denied` and `403`. The checkout gets `paid 480 euros` and `200`. The refused call has no line in the log. RBAC is short for role-based access control. The minute is necessary: an open connection can keep the old rule for about 45 seconds.",
     "kubectl apply -f authorizationpolicy.yaml\nsleep 60\n" + CALL("newsletter") + "\n" + CALL("checkout") + "\nkubectl logs deploy/payments")
 T5 = step("Send ten percent to version 2", 5,
     ["Run the first three commands of the box. The route comes first, and then version 2.",
@@ -395,10 +396,10 @@ L = {
         "title": "Be the proxy of the payments for four calls",
         "steps": [
             {"say": "You stand in front of the payments. The mode is strict, and your list has one name: `cluster.local/ns/shop/sa/checkout`."},
-            {"say": "Call 1 comes from the report in the namespace `office`. It shows no certificate. Strict mode is your first question, so you end the connection. No status goes back.", "code": "report      no certificate       connection reset", "lang": "text"},
+            {"say": "Call 1 comes from the report in the namespace `office`. It shows no certificate. Strict mode is your first question, so you end the connection. No status goes back.", "code": "no certificate:  connection reset", "lang": "text"},
             {"say": "Call 2 comes from the newsletter. Its certificate is true, and the name is `ns/shop/sa/newsletter`. The first question is answered with yes."},
-            {"say": "Now you read the list. The name is not on it, and a service with an allow list refuses all other names.", "code": "newsletter  true certificate     not on the list    403", "lang": "text"},
-            {"say": "Call 3 comes from the checkout. Its certificate is true, and its name is on the list. You give the call to the payment program.", "code": "checkout    true certificate     on the list        200", "lang": "text"},
+            {"say": "Now you read the list. The name is not on it, and a service with an allow list refuses all other names.", "code": "true name, not on the list:  403", "lang": "text"},
+            {"say": "Call 3 comes from the checkout. Its certificate is true, and its name is on the list. You give the call to the payment program.", "code": "true name, on the list:  200", "lang": "text"},
             {"say": "Call 4 comes from the newsletter, with a header that says: I am the checkout. You do not read names from headers. You take the name from the certificate, so the answer is `403` again."}]},
     "lab": {
         "title": "Let the report read, and no more", "minutes": 20,

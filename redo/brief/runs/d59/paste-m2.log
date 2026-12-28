@@ -1,0 +1,536 @@
+processors of Docker: 10
+free: 65023 MB
+
+## box 1: Take money as the newsletter (113 s) 
+%
+^[[200~kind create cluster --name wheelhouse --wait 90s
+kubectl apply -f shop.yaml
+kubectl config set-context --current --namespace shop
+kubectl wait --for=condition=Available deployment --all --timeout=300s
+kubectl exec deploy/newsletter -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+kubectl logs deploy/payments
+docker pull -q python:3.13-slim
+./listen.sh 15 > node.txt &
+sleep 8
+kubectl exec deploy/checkout -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+sleep 10; cat node.txt^[[201~
+echo box-1-'done'
+wheelhouse-mesh $
+%
+wheelhouse-mesh $ kind create cluster --name wheelhouse --wait 90s
+kubectl apply -f shop.yaml
+kubectl config set-context --current --namespace shop
+kubectl wait --for=condition=Available deployment --all --timeout=300s
+kubectl exec deploy/newsletter -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+kubectl logs deploy/payments
+docker pull -q python:3.13-slim
+./listen.sh 15 > node.txt &
+sleep 8
+kubectl exec deploy/checkout -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+sleep 10; cat node.txtkind create cluster --name wheelhouse --wait 90s
+kubectl apply -f shop.yaml
+kubectl config set-context --current --namespace shop
+kubectl wait --for=condition=Available deployment --all --timeout=300s
+kubectl exec deploy/newsletter -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+kubectl logs deploy/payments
+docker pull -q python:3.13-slim
+./listen.sh 15 > node.txt &
+sleep 8
+kubectl exec deploy/checkout -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+sleep 10; cat node.txt
+Creating cluster "wheelhouse" ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ ✓ Preparing nodes 📦
+ ✓ Writing configuration 📜
+ ✓ Starting control-plane 🕹️
+ ✓ Installing CNI 🔌
+ ✓ Installing StorageClass 💾
+ ✓ Waiting ≤ 1m30s for control-plane = Ready ⏳
+ • Ready after 21s 💚
+Set kubectl context to "kind-wheelhouse"
+You can now use your cluster with:
+kubectl cluster-info --context kind-wheelhouse
+Not sure what to do next? 😅  Check out https://kind.sigs.k8s.io/docs/user/quick-start/
+namespace/shop created
+serviceaccount/payments created
+serviceaccount/checkout created
+serviceaccount/newsletter created
+configmap/payments-code created
+service/payments created
+deployment.apps/payments created
+deployment.apps/checkout created
+deployment.apps/newsletter created
+Context "kind-wheelhouse" modified.
+deployment.apps/checkout condition met
+deployment.apps/newsletter condition met
+deployment.apps/payments condition met
+paid 480 euros
+200
+paid 480 euros, card of edith
+docker.io/library/python:3.13-slim
+[1] 25247
+paid 480 euros
+200
+listening ...
+POST /charge HTTP/1.1 ... customer=edith&euros=480
+%
+wheelhouse-mesh $ eecho box-1-'done'
+box-1-done
+%
+
+## box 2: Put a proxy beside each app (81 s) 
+wheelhouse-mesh $ istioctl install --set profile=minimal -y
+kubectl label namespace shop istio-injection=enabled
+kubectl get pods
+kubectl rollout restart deployment
+kubectl rollout status deployment --timeout=180s
+kubectl get podsistioctl install --set profile=minimal -y
+kubectl label namespace shop istio-injection=enabled
+kubectl get pods
+kubectl rollout restart deployment
+kubectl rollout status deployment --timeout=180s
+kubectl get pods
+        |\
+        | \
+        |  \
+        |   \
+      /||    \
+     / ||     \
+    /  ||      \
+   /   ||       \
+  /    ||        \
+ /     ||         \
+/______||__________\
+____________________
+  \__       _____/
+     \_____/
+[1]  + done       ./listen.sh 15 > node.txt
+- Processing resources for Istio core.
+- Processing resources for Istio core.
+- Processing resources for Istio core.
+  Processing resources for Istio core.
+- Processing resources for Istio core.
+- Processing resources for Istio core.
+- Processing resources for Istio core.
+  Processing resources for Istio core.
+- Processing resources for Istio core.
+- Processing resources for Istio core.
+- Processing resources for Istio core.
+  Processing resources for Istio core.
+- Processing resources for Istio core.
+- Processing resources for Istio core.
+- Processing resources for Istio core.
+  Processing resources for Istio core.
+✔ Istio core installed ⛵️
+- Processing resources for Istiod.
+- Processing resources for Istiod.
+- Processing resources for Istiod.
+  Processing resources for Istiod.
+- Processing resources for Istiod.
+- Processing resources for Istiod.
+- Processing resources for Istiod.
+  Processing resources for Istiod.
+- Processing resources for Istiod.
+- Processing resources for Istiod.
+- Processing resources for Istiod.
+  Processing resources for Istiod.
+- Processing resources for Istiod.
+- Processing resources for Istiod.
+- Processing resources for Istiod.
+  Processing resources for Istiod.
+- Processing resources for Istiod.
+- Processing resources for Istiod. Waiting for Deployment/istio-system/istiod
+- Processing resources for Istiod. Waiting for Deployment/istio-system/istiod
+  Processing resources for Istiod. Waiting for Deployment/istio-system/istiod
+- Processing resources for Istiod. Waiting for Deployment/istio-system/istiod
+- Processing resources for Istiod. Waiting for Deployment/istio-system/istiod
+- Processing resources for Istiod. Waiting for Deployment/istio-system/istiod
+  Processing resources for Istiod. Waiting for Deployment/istio-system/istiod
+- Processing resources for Istiod. Waiting for Deployment/istio-system/istiod
+- Processing resources for Istiod. Waiting for Deployment/istio-system/istiod
+- Processing resources for Istiod. Waiting for Deployment/istio-system/istiod
+  Processing resources for Istiod. Waiting for Deployment/istio-system/istiod
+✔ Istiod installed 🧠
+- Pruning removed resources
+✔ Installation complete
+namespace/shop labeled
+NAME                          READY   STATUS    RESTARTS   AGE
+checkout-796cb95d55-llx49     1/1     Running   0          2m14s
+newsletter-75755c8f7c-7w759   1/1     Running   0          2m14s
+payments-5c64459656-rbprg     1/1     Running   0          2m15s
+deployment.apps/checkout restarted
+deployment.apps/newsletter restarted
+deployment.apps/payments restarted
+Waiting for deployment "checkout" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "checkout" rollout to finish: 1 old replicas are pending termination...
+deployment "checkout" successfully rolled out
+deployment "newsletter" successfully rolled out
+deployment "payments" successfully rolled out
+NAME                          READY   STATUS        RESTARTS   AGE
+checkout-796cb95d55-llx49     1/1     Terminating   0          2m33s
+checkout-9868b9964-7v9vc      2/2     Running       0          18s
+newsletter-75755c8f7c-7w759   1/1     Terminating   0          2m33s
+newsletter-76f984d8-kxxvd     2/2     Running       0          18s
+payments-5c64459656-rbprg     1/1     Terminating   0          2m34s
+payments-6659cbc6c5-j6d4h     2/2     Running       0          18s
+%
+wheelhouse-mesh $ eecho box-2-'done'
+box-2-done
+
+## box 3: Read a certificate, and listen again (20 s) 
+%
+^[[200~istioctl proxy-config secret deploy/newsletter
+istioctl proxy-config secret deploy/newsletter -o json \
+  | jq -r '[.. | .inlineBytes? // empty][0]' \
+  | base64 -d | openssl x509 -noout -ext subjectAltName
+./listen.sh 15 > node.txt &
+sleep 8
+kubectl exec deploy/checkout -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+sleep 10; cat node.txt^[[201~
+echo box-3-'done'
+wheelhouse-mesh $ istioctl proxy-config secret deploy/newsletter
+istioctl proxy-config secret deploy/newsletter -o json \
+  | jq -r '[.. | .inlineBytes? // empty][0]' \
+  | base64 -d | openssl x509 -noout -ext subjectAltName
+./listen.sh 15 > node.txt &
+sleep 8
+kubectl exec deploy/checkout -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+sleep 10; cat node.txtistioctl proxy-config secret deploy/newsletter
+istioctl proxy-config secret deploy/newsletter -o json \
+  | jq -r '[.. | .inlineBytes? // empty][0]' \
+  | base64 -d | openssl x509 -noout -ext subjectAltName
+./listen.sh 15 > node.txt &
+sleep 8
+kubectl exec deploy/checkout -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+sleep 10; cat node.txt
+RESOURCE NAME     TYPE           STATUS     VALID CERT     SERIAL NUMBER                        NOT AFTER                NOT BEFORE
+default           Cert Chain     ACTIVE     true           c95f8965882429ffd756ede49e6df4d1     2026-12-29T17:32:56Z     2026-12-28T17:30:56Z
+ROOTCA            CA             ACTIVE     true           9a0681d9ef8bc01963e261fbf99f60f1     2036-12-25T17:32:33Z     2026-12-28T17:32:33Z
+X509v3 Subject Alternative Name: critical
+    URI:spiffe://cluster.local/ns/shop/sa/newsletter
+[1] 29574
+paid 480 euros
+200
+listening ...
+...........]&4~..SK.. ... `..i...P..-.....+.......
+..............o.)ebt. ... .........p.q"..7.(...b..
+.......%/..8....p<J.. ... y..y....u....<@....8.3..
+%
+wheelhouse-mesh $ eecho box-3-'done'
+box-3-done
+%
+
+## box 4: Shut out a caller with no name (72 s) 
+wheelhouse-mesh $ kubectl apply -f office.yaml
+kubectl rollout status deployment -n office
+kubectl exec -n office deploy/report -- curl -sS \
+  -w '\n%{http_code}\n' payments.shop/version
+kubectl apply -f peerauthentication.yaml
+sleep 60
+kubectl exec -n office deploy/report -- curl -sS \
+  -w '\n%{http_code}\n' payments.shop/version
+kubectl exec deploy/newsletter -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/chargekubectl apply -f office.yaml
+kubectl rollout status deployment -n office
+kubectl exec -n office deploy/report -- curl -sS \
+  -w '\n%{http_code}\n' payments.shop/version
+kubectl apply -f peerauthentication.yaml
+sleep 60
+kubectl exec -n office deploy/report -- curl -sS \
+  -w '\n%{http_code}\n' payments.shop/version
+kubectl exec deploy/newsletter -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+[1]  + done       ./listen.sh 15 > node.txt
+namespace/office created
+serviceaccount/report created
+deployment.apps/report created
+Waiting for deployment "report" rollout to finish: 0 of 1 updated replicas are available...
+deployment "report" successfully rolled out
+version 1
+200
+peerauthentication.security.istio.io/default created
+000
+curl: (56) Recv failure: Connection reset by peer
+command terminated with exit code 56
+paid 480 euros
+200
+%
+wheelhouse-mesh $ eecho box-4-'done'
+box-4-done
+
+## box 5: Write the list, and test it two times (74 s) 
+%
+^[[200~kubectl apply -f authorizationpolicy.yaml
+sleep 60
+kubectl exec deploy/newsletter -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+kubectl exec deploy/checkout -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+kubectl logs deploy/payments^[[201~
+echo box-5-'done'
+wheelhouse-mesh $ kubectl apply -f authorizationpolicy.yaml
+sleep 60
+kubectl exec deploy/newsletter -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+kubectl exec deploy/checkout -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+kubectl logs deploy/paymentskubectl apply -f authorizationpolicy.yaml
+sleep 60
+kubectl exec deploy/newsletter -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+kubectl exec deploy/checkout -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+kubectl logs deploy/payments
+authorizationpolicy.security.istio.io/payments-callers created
+RBAC: access denied
+403
+paid 480 euros
+200
+paid 480 euros, card of edith
+paid 480 euros, card of edith
+paid 480 euros, card of edith
+%
+wheelhouse-mesh $ eecho box-5-'done'
+box-5-done
+
+## box 6: Send ten percent to version 2 (515 s) 
+%
+^[[200~kubectl apply -f canary.yaml
+kubectl apply -f payments-v2.yaml
+kubectl rollout status deployment/payments-v2
+kubectl exec deploy/checkout -- sh -c \
+  'for i in $(seq 100); do curl -s payments/version; echo; done' \
+  | sort | uniq -c
+sed 's/weight: 100/weight: 90/; s/weight: 0/weight: 10/' canary.yaml > ten.yaml
+kubectl apply -f ten.yaml
+sleep 10
+kubectl exec deploy/checkout -- sh -c \
+  'for i in $(seq 100); do curl -s payments/version; echo; done' \
+  | sort | uniq -c
+kubectl apply -f canary.yaml
+sleep 10
+kubectl delete -f payments-v2.yaml^[[201~
+echo box-6-'done'
+wheelhouse-mesh $ kubectl apply -f canary.yaml
+kubectl apply -f payments-v2.yaml
+kubectl rollout status deployment/payments-v2
+kubectl exec deploy/checkout -- sh -c \
+  'for i in $(seq 100); do curl -s payments/version; echo; done' \
+  | sort | uniq -c
+sed 's/weight: 100/weight: 90/; s/weight: 0/weight: 10/' canary.yaml > ten.yaml
+kubectl apply -f ten.yaml
+sleep 10
+kubectl exec deploy/checkout -- sh -c \
+  'for i in $(seq 100); do curl -s payments/version; echo; done' \
+  | sort | uniq -c
+kubectl apply -f canary.yaml
+sleep 10
+kubectl delete -f payments-v2.yamlkubectl apply -f canary.yaml
+kubectl apply -f payments-v2.yaml
+kubectl rollout status deployment/payments-v2
+kubectl exec deploy/checkout -- sh -c \
+  'for i in $(seq 100); do curl -s payments/version; echo; done' \
+  | sort | uniq -c
+sed 's/weight: 100/weight: 90/; s/weight: 0/weight: 10/' canary.yaml > ten.yaml
+kubectl apply -f ten.yaml
+sleep 10
+kubectl exec deploy/checkout -- sh -c \
+  'for i in $(seq 100); do curl -s payments/version; echo; done' \
+  | sort | uniq -c
+kubectl apply -f canary.yaml
+sleep 10
+kubectl delete -f payments-v2.yaml
+virtualservice.networking.istio.io/payments created
+destinationrule.networking.istio.io/payments created
+deployment.apps/payments-v2 created
+Waiting for deployment spec update to be observed...
+Waiting for deployment spec update to be observed...
+Waiting for deployment "payments-v2" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "payments-v2" rollout to finish: 0 of 1 updated replicas are available...
+I1228 10:38:00.749735   36078 reflector.go:665] "Warning: watch ended with error" reflector="k8s.io/client-go/tools/watch/informerwatcher.go:168" type="*unstructured.Unstructured" err="an error on the server (\"unable to decode an event from the watch stream: http2: client connection lost\") has prevented the request from succeeding"
+Waiting for deployment "payments-v2" rollout to finish: 0 of 1 updated replicas are available...
+I1228 10:39:45.398248   36078 reflector.go:665] "Warning: watch ended with error" reflector="k8s.io/client-go/tools/watch/informerwatcher.go:168" type="*unstructured.Unstructured" err="an error on the server (\"unable to decode an event from the watch stream: http2: client connection lost\") has prevented the request from succeeding"
+E1228 10:40:52.618349   36078 reflector.go:227] "Failed to watch" err="failed to list *unstructured.Unstructured: Get \"https://127.0.0.1:53196/apis/apps/v1/namespaces/shop/deployments?fieldSelector=metadata.name%3Dpayments-v2&resourceVersion=1647\": net/http: TLS handshake timeout" reflector="k8s.io/client-go/tools/watch/informerwatcher.go:168" type="*unstructured.Unstructured"
+I1228 10:42:43.141797   36078 reflector.go:1262] "Warning: event bookmark expired" err="k8s.io/client-go/tools/watch/informerwatcher.go:168: awaiting required bookmark event for initial events stream, no events received for 1m49.0657395s"
+I1228 10:42:53.135791   36078 reflector.go:1262] "Warning: event bookmark expired" err="k8s.io/client-go/tools/watch/informerwatcher.go:168: awaiting required bookmark event for initial events stream, no events received for 1m59.063681083s"
+E1228 10:43:14.837444   36078 reflector.go:227] "Failed to watch" err="failed to list *unstructured.Unstructured: deployments.apps \"payments-v2\" is forbidden: User \"kubernetes-admin\" cannot list resource \"deployments\" in API group \"apps\" in the namespace \"shop\"" reflector="k8s.io/client-go/tools/watch/informerwatcher.go:168" type="*unstructured.Unstructured"
+Waiting for deployment "payments-v2" rollout to finish: 0 of 1 updated replicas are available...
+deployment "payments-v2" successfully rolled out
+ 100 version 1
+virtualservice.networking.istio.io/payments configured
+destinationrule.networking.istio.io/payments unchanged
+  93 version 1
+   7 version 2
+virtualservice.networking.istio.io/payments configured
+destinationrule.networking.istio.io/payments unchanged
+deployment.apps "payments-v2" deleted from shop namespace
+%
+wheelhouse-mesh $ eecho box-6-'done'
+box-6-done
+
+## box 7: Take the proxy away from the door (43 s) 
+%
+^[[200~kubectl patch deployment payments -p \
+  '{"spec":{"template":{"metadata":{"labels":{"sidecar.istio.io/inject":"false"}}}}}'
+kubectl rollout status deployment/payments; sleep 10
+kubectl get authorizationpolicy
+kubectl exec deploy/newsletter -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+kubectl rollout undo deployment/payments
+kubectl rollout status deployment/payments; sleep 10
+kubectl exec deploy/newsletter -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge^[[201~
+echo box-7-'done'
+wheelhouse-mesh $ kubectl patch deployment payments -p \
+  '{"spec":{"template":{"metadata":{"labels":{"sidecar.istio.io/inject":"false"}}}}}'
+kubectl rollout status deployment/payments; sleep 10
+kubectl get authorizationpolicy
+kubectl exec deploy/newsletter -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+kubectl rollout undo deployment/payments
+kubectl rollout status deployment/payments; sleep 10
+kubectl exec deploy/newsletter -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/chargekubectl patch deployment payments -p \
+  '{"spec":{"template":{"metadata":{"labels":{"sidecar.istio.io/inject":"false"}}}}}'
+kubectl rollout status deployment/payments; sleep 10
+kubectl get authorizationpolicy
+kubectl exec deploy/newsletter -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+kubectl rollout undo deployment/payments
+kubectl rollout status deployment/payments; sleep 10
+kubectl exec deploy/newsletter -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+deployment.apps/payments patched
+Waiting for deployment "payments" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "payments" rollout to finish: 1 old replicas are pending termination...
+deployment "payments" successfully rolled out
+NAME               ACTION   AGE
+payments-callers   ALLOW    10m
+paid 480 euros
+200
+Warning: resource deployments/payments was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/payments rolled back
+Waiting for deployment "payments" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "payments" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "payments" rollout to finish: 1 old replicas are pending termination...
+deployment "payments" successfully rolled out
+RBAC: access denied
+403
+%
+wheelhouse-mesh $ eecho box-7-'done'
+box-7-done
+%
+
+## box 8: the task (147 s) 
+wheelhouse-mesh $ kubectl apply -f shop.yaml -f office.yaml
+kubectl apply -f peerauthentication.yaml -f authorizationpolicy.yaml
+kubectl label namespace office istio-injection=enabled
+kubectl rollout restart deployment -n office; kubectl rollout status deployment -n office
+sleep 60
+kubectl exec -n office deploy/report -- curl -sS \
+  -w '\n%{http_code}\n' payments.shop/version
+printf '    - from:\n        - source:\n            principals:\n              - cluster.local/ns/office/sa/report\n      to:\n        - operation:\n            methods: ["GET"]\n            paths: ["/version"]\n' >> authorizationpolicy.yaml
+kubectl apply -f authorizationpolicy.yaml; sleep 60
+kubectl exec -n office deploy/report -- curl -sS \
+  -w '\n%{http_code}\n' payments.shop/version
+kubectl exec -n office deploy/report -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments.shop/charge
+kubectl exec deploy/newsletter -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+kubectl exec deploy/checkout -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+kind delete cluster --name wheelhousekubectl apply -f shop.yaml -f office.yaml
+kubectl apply -f peerauthentication.yaml -f authorizationpolicy.yaml
+kubectl label namespace office istio-injection=enabled
+kubectl rollout restart deployment -n office; kubectl rollout status deployment -n office
+sleep 60
+kubectl exec -n office deploy/report -- curl -sS \
+  -w '\n%{http_code}\n' payments.shop/version
+printf '    - from:\n        - source:\n            principals:\n              - cluster.local/ns/office/sa/report\n      to:\n        - operation:\n            methods: ["GET"]\n            paths: ["/version"]\n' >> authorizationpolicy.yaml
+kubectl apply -f authorizationpolicy.yaml; sleep 60
+kubectl exec -n office deploy/report -- curl -sS \
+  -w '\n%{http_code}\n' payments.shop/version
+kubectl exec -n office deploy/report -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments.shop/charge
+kubectl exec deploy/newsletter -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+kubectl exec deploy/checkout -- curl -sS \
+  -w '\n%{http_code}\n' \
+  -d 'customer=edith&euros=480' payments/charge
+kind delete cluster --name wheelhouse
+namespace/shop unchanged
+serviceaccount/payments unchanged
+serviceaccount/checkout unchanged
+serviceaccount/newsletter unchanged
+configmap/payments-code unchanged
+service/payments unchanged
+deployment.apps/payments unchanged
+deployment.apps/checkout unchanged
+deployment.apps/newsletter unchanged
+namespace/office unchanged
+serviceaccount/report unchanged
+deployment.apps/report unchanged
+peerauthentication.security.istio.io/default unchanged
+authorizationpolicy.security.istio.io/payments-callers unchanged
+namespace/office labeled
+deployment.apps/report restarted
+Waiting for deployment "report" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "report" rollout to finish: 1 old replicas are pending termination...
+deployment "report" successfully rolled out
+RBAC: access denied
+403
+authorizationpolicy.security.istio.io/payments-callers configured
+version 1
+200
+RBAC: access denied
+403
+RBAC: access denied
+403
+paid 480 euros
+200
+Deleting cluster "wheelhouse" ...
+ERROR: failed to delete cluster "wheelhouse": failed to delete nodes: command "docker rm -f -v wheelhouse-control-plane" failed with error: exit status 1
+Command Output: Error response from daemon: cannot remove container "wheelhouse-control-plane": could not kill container: tried to kill container, but did not receive an exit event
+%
+wheelhouse-mesh $ eecho box-8-'done'
+box-8-done
+dfz-d59-wheelhouse-control-plane
+free: 68046 MB
+end

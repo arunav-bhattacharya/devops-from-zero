@@ -119,7 +119,7 @@ STEPS = [
         beat("Istiod sends the list to the proxy of the payments.", None,
              ["istiod"], [("istiod", "msg")], [("left", "sends the rule", "violet")]),
         beat("The newsletter calls again, and the proxy answers 403.", "The newsletter calls again, and the proxy answers four hundred and three.",
-             ["b"], [("b", "kill", 0, "back")], [("b", "403: access denied", "danger"), ("post", "app sees nothing", "mint")]),
+             ["b"], [("b", "kill", 0, "back")], [("b", "403: list works", "mint"), ("post", "app sees nothing", "mint")]),
         beat("The checkout is on the list, so its call gets 200.", "The checkout is on the list, so its call gets two hundred.",
              ["a"], [("a", "req", 0, "back"), ("a", "back", 1200)], [("a", "200: paid", "mint"), ("post", "on the list", "mint")]),
     ], ("insight", "Key idea", "One allow list refuses each caller that is not on it."),

@@ -29,7 +29,7 @@
 | 2 | One call, and the money is gone |  | 45 s |
 | 3 | Two holes, not one |  | 26 s |
 | 4 | The text is open on the way |  | 40 s |
-| 5 | An address is not a name |  | 37 s |
+| 5 | An address is not a name |  | 38 s |
 | 6 | A badge for each worker | Office | 22 s |
 | 7 | A list at the door | Office | 31 s |
 | 8 | One proxy beside each app |  | 41 s |
@@ -46,16 +46,16 @@
 | 19 | A list for the payments |  | 42 s |
 | 20 | The same call, refused |  | 38 s |
 | 21 | The good caller still pays |  | 31 s |
-| 22 | Why Alice waited one minute |  | 36 s |
+| 22 | Why Alice waited one minute |  | 38 s |
 | 23 | Decide, prove, check |  | 26 s |
 | 24 | What stays open? |  | 34 s |
-| 25 | First a small share |  | 44 s |
-| 26 | Ten of one hundred calls |  | 37 s |
+| 25 | First a small share |  | 45 s |
+| 26 | Ten of one hundred calls |  | 40 s |
 | 27 | Do you need Istio? |  | 42 s |
 | 28 | Dos and don’ts |  | 37 s |
 | 29 | The letter again, and your turn |  | 33 s |
 
-Total: about 17:34.
+Total: about 17:41.
 
 ### 1. Nobody asks who calls
 
@@ -114,7 +114,7 @@ Total: about 17:34.
 3. Alice starts the newsletter again. The new Pod has a different address.
 4. Each Pod also has a label, a small sign such as app, checkout.
 5. But each person who writes a file can write this label. Alice starts a copy with the same sign.
-6. So an address changes, and a label can be copied.
+6. So an address changes, and a label can be copied. Alice deletes the copy again.
 7. The payments need a name that stays the same, and that nobody else can show.
 
 ### 6. A badge for each worker
@@ -128,7 +128,7 @@ Total: about 17:34.
 
 ### 7. A list at the door
 
-**Picture:** The same corridor. At the door with the sign “Cash office” a sheet of paper hangs beside the reader: a list with one name, “Checkout”. A worker of the newsletter with a true badge comes: the reader shows the name “Newsletter” with a green tick for the name; then a line goes to the list, the name is not there, and the door stays closed, red cross at “stays closed”. Then the worker with the badge “Checkout”: the door opens, green. In the last sentence two workers in the corridor speak, and a third one hears it; at “hides” a sealed letter comes in the middle of the picture.
+**Picture:** The same corridor. At the door with the sign “Cash office” a sheet of paper hangs beside the reader: a list with one name, “Checkout”. A worker of the newsletter with a true badge comes: the reader shows the name “Newsletter” with a green tick for the name; then a line goes to the list, the name is not there, and the door stays closed: a cross at the door, and a green sign at “stays closed”, because the list works. Then the worker with the badge “Checkout”: the door opens, green. In the last sentence two workers in the corridor speak, and a third one hears it; at “hides” a sealed letter comes in the middle of the picture.
 
 1. Now a worker of the newsletter stands at the door of the cash office, with a true badge.
 2. The reader knows the name now. But may this person go in? The badge does not say it.
@@ -312,7 +312,7 @@ Total: about 17:34.
 4. Alice tests this. She applies the list, waits twenty seconds, and sends ten calls.
 5. The first two still take the money, and the other eight get a no.
 6. She does it again, and waits sixty seconds. Now all ten get a no.
-7. So after each change, wait one minute. Then test.
+7. Old connections end about forty-five seconds after a change. So wait one minute, then test.
 
 ### 23. Decide, prove, check
 
@@ -344,7 +344,7 @@ Total: about 17:34.
 3. Can only some customers try it first? The proxies see each call, so they can share the calls.
 4. First she tells the proxies: all calls go to version one. This rule is a route.
 5. Then she starts version two, and no call goes there.
-6. Without the route, the new version gets about half of the calls from its first second.
+6. Without the route, the two Pods share all calls, so the new version gets about half at once.
 7. A new version with a small share is called a canary.
 8. The name comes from the bird that miners took with them. It showed bad air early.
 
@@ -353,7 +353,7 @@ Total: about 17:34.
 **Picture:** The editor: the two weights change at “ninety” from 100 to 90 and at “ten” from 0 to 10. `kubectl apply -f canary.yaml` in the terminal. Then the count, in two lines: kubectl exec deploy/checkout -- sh -c \ and 'for i in $(seq 100); do curl -s payments/version; echo; done' | sort | uniq -c. Real answer at “ninety-one”: 91 version 1, 9 version 2. The picture of step 25 with the calls: most go to version 1, some to version 2. At “list” the list of payments stands at both versions. In the last sentence the weight goes back to 0, and version 2 is empty.
 
 1. Now Alice changes two numbers in the file: ninety for version one, and ten for version two.
-2. Such a number is a weight: the share of one hundred calls.
+2. Such a number is a weight: the share of one hundred calls. A fault then hits about ten of them.
 3. She counts one hundred calls: ninety-one go to version one, and nine to version two.
 4. The number is not exactly ten, because each call has its own chance.
 5. The list protects version two as well, because it has the same label: app payments.
