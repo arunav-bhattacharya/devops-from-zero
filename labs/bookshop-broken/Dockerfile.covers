@@ -1,0 +1,7 @@
+# Only one program and one page: no shell, no other tool.
+FROM busybox:1.37-musl AS tools
+
+FROM scratch
+COPY --from=tools /bin/busybox /httpd
+COPY covers.html /www/index.html
+CMD ["/httpd", "-f", "-p", "8000", "-h", "/www"]

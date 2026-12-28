@@ -1,0 +1,1418 @@
+sha256:5e5a245b4c8b822137b9161c0715fef4e3af61f4b75ca3932607886f60984c63
+sha256:acfc7a45f9ce1f2e466e7786692dac7c2f044ba693f45fb5a352e94b41b5ead5
+Image: "bookshop:3.0" with ID "sha256:5e5a245b4c8b822137b9161c0715fef4e3af61f4b75ca3932607886f60984c63" not yet present on node "bookshop-worker", loading...
+Image: "bookshop:3.0" with ID "sha256:5e5a245b4c8b822137b9161c0715fef4e3af61f4b75ca3932607886f60984c63" not yet present on node "bookshop-control-plane", loading...
+Image: "bookshop:3.0" with ID "sha256:5e5a245b4c8b822137b9161c0715fef4e3af61f4b75ca3932607886f60984c63" not yet present on node "bookshop-worker2", loading...
+Image: "covers:1.0" with ID "sha256:acfc7a45f9ce1f2e466e7786692dac7c2f044ba693f45fb5a352e94b41b5ead5" not yet present on node "bookshop-worker", loading...
+Image: "covers:1.0" with ID "sha256:acfc7a45f9ce1f2e466e7786692dac7c2f044ba693f45fb5a352e94b41b5ead5" not yet present on node "bookshop-control-plane", loading...
+Image: "covers:1.0" with ID "sha256:acfc7a45f9ce1f2e466e7786692dac7c2f044ba693f45fb5a352e94b41b5ead5" not yet present on node "bookshop-worker2", loading...
+Mon Dec 28 12:57:15 MST 2026
+$ kubectl version
+Client Version: v1.34.1
+Kustomize Version: v5.7.1
+Server Version: v1.37.0
+Warning: version difference between client (1.34) and server (1.37) exceeds the supported minor version skew of +/-1
+## the traces
+$ kubectl apply -f letters.yaml
+deployment.apps/letters created
+$ kubectl rollout status deployment/letters --timeout=90s
+Waiting for deployment "letters" rollout to finish: 0 of 1 updated replicas are available...
+deployment "letters" successfully rolled out
+$ kubectl exec deployment/letters -- python ask.py http://localhost:8000
+200 letters: all labels are printed
+$ kubectl exec deployment/letters -- python ask.py http://localhost:8000/print/1042
+command terminated with exit code 137
+[exit 137]
+$ kubectl get pods
+NAME                       READY   STATUS    RESTARTS     AGE
+letters-6d884ff685-268r9   1/1     Running   1 (9s ago)   33s
+$ kubectl logs letters-6d884ff685-268r9
+letters 3.0 starts
+ready on port 8000
+$ kubectl logs letters-6d884ff685-268r9 --previous
+letters 3.0 starts
+ready on port 8000
+/ 200
+order 1042
+letters stops: order 1042 has no address
+$ kubectl describe pod letters-6d884ff685-268r9 | sed -n '/State:/,/Restart Count/p'
+    State:          Running
+      Started:      Mon, 28 Dec 2026 12:57:41 -0700
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    1
+      Started:      Mon, 28 Dec 2026 12:57:16 -0700
+      Finished:     Mon, 28 Dec 2026 12:57:40 -0700
+    Ready:          True
+    Restart Count:  1
+$ kubectl delete pod letters-6d884ff685-268r9
+pod "letters-6d884ff685-268r9" deleted from default namespace
+$ kubectl get pods
+NAME                       READY   STATUS    RESTARTS   AGE
+letters-6d884ff685-qm9ht   1/1     Running   0          8s
+$ kubectl logs letters-6d884ff685-qm9ht --previous
+Error from server (BadRequest): previous terminated container "letters" in pod "letters-6d884ff685-qm9ht" not found
+[exit 1]
+$ kubectl logs letters-6d884ff685-268r9 --previous
+error: error from server (NotFound): pods "letters-6d884ff685-268r9" not found in namespace "default"
+[exit 1]
+$ kubectl get events --field-selector involvedObject.name=letters-6d884ff685-268r9
+LAST SEEN   TYPE      REASON      OBJECT                         MESSAGE
+42s         Normal    Scheduled   pod/letters-6d884ff685-268r9   Successfully assigned default/letters-6d884ff685-268r9 to bookshop-worker
+17s         Normal    Pulled      pod/letters-6d884ff685-268r9   Container image "bookshop:3.0" already present on machine and can be accessed by the pod
+17s         Normal    Created     pod/letters-6d884ff685-268r9   Container created
+17s         Normal    Started     pod/letters-6d884ff685-268r9   Container started
+8s          Warning   Unhealthy   pod/letters-6d884ff685-268r9   Readiness probe failed: Get "http://10.244.1.2:8000/readyz": dial tcp 10.244.1.2:8000: connect: connection refused
+8s          Normal    Killing     pod/letters-6d884ff685-268r9   Stopping container letters
+$ kubectl describe pod letters-6d884ff685-qm9ht | sed -n '/State:/,/Restart Count/p'
+    State:          Running
+      Started:      Mon, 28 Dec 2026 12:57:51 -0700
+    Ready:          True
+    Restart Count:  0
+$ kubectl delete -f letters.yaml
+deployment.apps "letters" deleted from default namespace
+## the first broken copy
+$ kubectl apply -f gift.yaml
+deployment.apps/gift created
+$ kubectl get pods
+NAME                    READY   STATUS    RESTARTS   AGE
+gift-6b8c9f6595-5h2pf   0/1     Pending   0          5s
+$ kubectl describe pod gift-6b8c9f6595-5h2pf
+Name:             gift-6b8c9f6595-5h2pf
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             <none>
+Labels:           app=gift
+                  pod-template-hash=6b8c9f6595
+Annotations:      <none>
+Status:           Pending
+IP:               
+IPs:              <none>
+Controlled By:    ReplicaSet/gift-6b8c9f6595
+Containers:
+  gift:
+    Image:      bookshop:3.0
+    Port:       <none>
+    Host Port:  <none>
+    Requests:
+      memory:   500Gi
+    Readiness:  http-get http://:8000/readyz delay=0s timeout=1s period=2s #success=1 #failure=3
+    Environment:
+      APP:  gift
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-9cs2w (ro)
+Conditions:
+  Type           Status
+  PodScheduled   False 
+Volumes:
+  kube-api-access-9cs2w:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason            Age              From               Message
+  ----     ------            ----             ----               -------
+  Warning  FailedScheduling  6s (x2 over 6s)  default-scheduler  0/3 nodes are available: 1 node(s) had untolerated taint(s), 2 Insufficient memory. preemption: 0/3 nodes are available: 3 Preemption is not helpful for scheduling.
+$ kubectl logs gift-6b8c9f6595-5h2pf
+$ kubectl describe nodes | grep -A8 Allocatable: | grep memory
+  memory:             8126204Ki
+  memory:             8126204Ki
+  memory:             8126204Ki
+$ kubectl apply -f gift.yaml
+deployment.apps/gift configured
+$ kubectl rollout status deployment/gift --timeout=90s
+Waiting for deployment "gift" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "gift" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "gift" rollout to finish: 1 old replicas are pending termination...
+deployment "gift" successfully rolled out
+$ kubectl get pods
+NAME                    READY   STATUS    RESTARTS   AGE
+gift-69455cdc47-q42g9   1/1     Running   0          3s
+$ kubectl get deployment gift
+NAME   READY   UP-TO-DATE   AVAILABLE   AGE
+gift   1/1     1            1           9s
+$ kubectl exec deployment/gift -- python peak.py
+highest use: 20 MiB
+$ kubectl delete -f gift.yaml
+deployment.apps "gift" deleted from default namespace
+## four broken apps
+$ kubectl apply -f broken/
+deployment.apps/catalog created
+configmap/checkout-settings created
+deployment.apps/checkout created
+deployment.apps/reports created
+service/search created
+deployment.apps/search created
+-- 5 s
+catalog-6d7c54d69b-d5j42    0/1   ErrImagePull                 0            5s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0            5s
+reports-7fcff78c97-xnpm2    0/1   Running                      1 (1s ago)   5s
+search-5999554694-f5szh     1/1   Running                      0            5s
+search-5999554694-pg5gb     1/1   Running                      0            5s
+-- 10 s
+catalog-6d7c54d69b-d5j42    0/1   ErrImagePull                 0            10s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0            10s
+reports-7fcff78c97-xnpm2    0/1   OOMKilled                    1 (6s ago)   10s
+search-5999554694-f5szh     1/1   Running                      0            10s
+search-5999554694-pg5gb     1/1   Running                      0            10s
+-- 15 s
+catalog-6d7c54d69b-d5j42    0/1   ImagePullBackOff             0             15s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0             15s
+reports-7fcff78c97-xnpm2    0/1   OOMKilled                    1 (11s ago)   15s
+search-5999554694-f5szh     1/1   Running                      0             15s
+search-5999554694-pg5gb     1/1   Running                      0             15s
+-- 20 s
+catalog-6d7c54d69b-d5j42    0/1   ImagePullBackOff             0             20s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0             20s
+reports-7fcff78c97-xnpm2    0/1   OOMKilled                    1 (16s ago)   20s
+search-5999554694-f5szh     1/1   Running                      0             20s
+search-5999554694-pg5gb     1/1   Running                      0             20s
+-- 25 s
+catalog-6d7c54d69b-d5j42    0/1   ImagePullBackOff             0             26s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0             26s
+reports-7fcff78c97-xnpm2    0/1   OOMKilled                    2 (18s ago)   26s
+search-5999554694-f5szh     1/1   Running                      0             26s
+search-5999554694-pg5gb     1/1   Running                      0             26s
+-- 30 s
+catalog-6d7c54d69b-d5j42    0/1   ErrImagePull                 0             31s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0             31s
+reports-7fcff78c97-xnpm2    0/1   OOMKilled                    2 (23s ago)   31s
+search-5999554694-f5szh     1/1   Running                      0             31s
+search-5999554694-pg5gb     1/1   Running                      0             31s
+-- 35 s
+catalog-6d7c54d69b-d5j42    0/1   ErrImagePull                 0             36s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0             36s
+reports-7fcff78c97-xnpm2    0/1   OOMKilled                    2 (28s ago)   36s
+search-5999554694-f5szh     1/1   Running                      0             36s
+search-5999554694-pg5gb     1/1   Running                      0             36s
+-- 40 s
+catalog-6d7c54d69b-d5j42    0/1   ImagePullBackOff             0             42s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0             42s
+reports-7fcff78c97-xnpm2    0/1   OOMKilled                    2 (34s ago)   42s
+search-5999554694-f5szh     1/1   Running                      0             42s
+search-5999554694-pg5gb     1/1   Running                      0             42s
+-- 45 s
+catalog-6d7c54d69b-d5j42    0/1   ImagePullBackOff             0             47s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0             47s
+reports-7fcff78c97-xnpm2    0/1   Running                      3 (22s ago)   47s
+search-5999554694-f5szh     1/1   Running                      0             47s
+search-5999554694-pg5gb     1/1   Running                      0             47s
+-- 50 s
+catalog-6d7c54d69b-d5j42    0/1   ErrImagePull                 0             53s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0             53s
+reports-7fcff78c97-xnpm2    0/1   OOMKilled                    3 (28s ago)   53s
+search-5999554694-f5szh     1/1   Running                      0             53s
+search-5999554694-pg5gb     1/1   Running                      0             53s
+-- 55 s
+catalog-6d7c54d69b-d5j42    0/1   ErrImagePull                 0             58s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0             58s
+reports-7fcff78c97-xnpm2    0/1   OOMKilled                    3 (33s ago)   58s
+search-5999554694-f5szh     1/1   Running                      0             58s
+search-5999554694-pg5gb     1/1   Running                      0             58s
+-- 60 s
+catalog-6d7c54d69b-d5j42    0/1   ErrImagePull                 0             63s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0             63s
+reports-7fcff78c97-xnpm2    0/1   OOMKilled                    3 (38s ago)   63s
+search-5999554694-f5szh     1/1   Running                      0             63s
+search-5999554694-pg5gb     1/1   Running                      0             63s
+-- 65 s
+catalog-6d7c54d69b-d5j42    0/1   ImagePullBackOff             0             68s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0             68s
+reports-7fcff78c97-xnpm2    0/1   OOMKilled                    3 (43s ago)   68s
+search-5999554694-f5szh     1/1   Running                      0             68s
+search-5999554694-pg5gb     1/1   Running                      0             68s
+-- 70 s
+catalog-6d7c54d69b-d5j42    0/1   ImagePullBackOff             0             74s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0             74s
+reports-7fcff78c97-xnpm2    0/1   OOMKilled                    3 (49s ago)   74s
+search-5999554694-f5szh     1/1   Running                      0             74s
+search-5999554694-pg5gb     1/1   Running                      0             74s
+-- 75 s
+catalog-6d7c54d69b-d5j42    0/1   ImagePullBackOff             0             80s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0             80s
+reports-7fcff78c97-xnpm2    0/1   OOMKilled                    3 (55s ago)   80s
+search-5999554694-f5szh     1/1   Running                      0             80s
+search-5999554694-pg5gb     1/1   Running                      0             80s
+-- 80 s
+catalog-6d7c54d69b-d5j42    0/1   ImagePullBackOff             0             86s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0             86s
+reports-7fcff78c97-xnpm2    0/1   OOMKilled                    3 (61s ago)   86s
+search-5999554694-f5szh     1/1   Running                      0             86s
+search-5999554694-pg5gb     1/1   Running                      0             86s
+-- 85 s
+catalog-6d7c54d69b-d5j42    0/1   ImagePullBackOff             0             93s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0             93s
+reports-7fcff78c97-xnpm2    0/1   OOMKilled                    3 (68s ago)   93s
+search-5999554694-f5szh     1/1   Running                      0             93s
+search-5999554694-pg5gb     1/1   Running                      0             93s
+-- 90 s
+catalog-6d7c54d69b-d5j42    0/1   ImagePullBackOff             0             98s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0             98s
+reports-7fcff78c97-xnpm2    0/1   OOMKilled                    3 (73s ago)   98s
+search-5999554694-f5szh     1/1   Running                      0             98s
+search-5999554694-pg5gb     1/1   Running                      0             98s
+-- 95 s
+catalog-6d7c54d69b-d5j42    0/1   ImagePullBackOff             0             103s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0             103s
+reports-7fcff78c97-xnpm2    0/1   Running                      4 (53s ago)   103s
+search-5999554694-f5szh     1/1   Running                      0             103s
+search-5999554694-pg5gb     1/1   Running                      0             103s
+-- 100 s
+catalog-6d7c54d69b-d5j42    0/1   ErrImagePull                 0             108s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0             108s
+reports-7fcff78c97-xnpm2    0/1   OOMKilled                    4 (58s ago)   108s
+search-5999554694-f5szh     1/1   Running                      0             108s
+search-5999554694-pg5gb     1/1   Running                      0             108s
+-- 105 s
+catalog-6d7c54d69b-d5j42    0/1   ErrImagePull                 0             114s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0             114s
+reports-7fcff78c97-xnpm2    0/1   OOMKilled                    4 (64s ago)   114s
+search-5999554694-f5szh     1/1   Running                      0             114s
+search-5999554694-pg5gb     1/1   Running                      0             114s
+-- 110 s
+catalog-6d7c54d69b-d5j42    0/1   ImagePullBackOff             0             119s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0             119s
+reports-7fcff78c97-xnpm2    0/1   OOMKilled                    4 (69s ago)   119s
+search-5999554694-f5szh     1/1   Running                      0             119s
+search-5999554694-pg5gb     1/1   Running                      0             119s
+-- 115 s
+catalog-6d7c54d69b-d5j42    0/1   ImagePullBackOff             0             2m4s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0             2m4s
+reports-7fcff78c97-xnpm2    0/1   OOMKilled                    4 (74s ago)   2m4s
+search-5999554694-f5szh     1/1   Running                      0             2m4s
+search-5999554694-pg5gb     1/1   Running                      0             2m4s
+-- 120 s
+catalog-6d7c54d69b-d5j42    0/1   ImagePullBackOff             0             2m9s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0             2m9s
+reports-7fcff78c97-xnpm2    0/1   OOMKilled                    4 (79s ago)   2m9s
+search-5999554694-f5szh     1/1   Running                      0             2m9s
+search-5999554694-pg5gb     1/1   Running                      0             2m9s
+-- 125 s
+catalog-6d7c54d69b-d5j42    0/1   ImagePullBackOff             0             2m14s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0             2m14s
+reports-7fcff78c97-xnpm2    0/1   OOMKilled                    4 (84s ago)   2m14s
+search-5999554694-f5szh     1/1   Running                      0             2m14s
+search-5999554694-pg5gb     1/1   Running                      0             2m14s
+-- 130 s
+catalog-6d7c54d69b-d5j42    0/1   ImagePullBackOff             0             2m20s
+checkout-78fdbfc7cd-5hxmt   0/1   CreateContainerConfigError   0             2m20s
+reports-7fcff78c97-xnpm2    0/1   OOMKilled                    4 (90s ago)   2m20s
+search-5999554694-f5szh     1/1   Running                      0             2m20s
+search-5999554694-pg5gb     1/1   Running                      0             2m20s
+$ kubectl get pods
+NAME                        READY   STATUS                       RESTARTS      AGE
+catalog-6d7c54d69b-d5j42    0/1     ImagePullBackOff             0             3m4s
+checkout-78fdbfc7cd-5hxmt   0/1     CreateContainerConfigError   0             3m4s
+reports-7fcff78c97-xnpm2    0/1     CrashLoopBackOff             4 (78s ago)   3m4s
+search-5999554694-f5szh     1/1     Running                      0             3m4s
+search-5999554694-pg5gb     1/1     Running                      0             3m4s
+$ kubectl logs reports-7fcff78c97-xnpm2 --previous
+reports 3.0 starts
+reads the orders of this year
+$ kubectl describe pod reports-7fcff78c97-xnpm2
+Name:             reports-7fcff78c97-xnpm2
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             bookshop-worker/172.23.0.5
+Start Time:       Mon, 28 Dec 2026 12:58:13 -0700
+Labels:           app=reports
+                  pod-template-hash=7fcff78c97
+Annotations:      <none>
+Status:           Running
+IP:               10.244.1.5
+IPs:
+  IP:           10.244.1.5
+Controlled By:  ReplicaSet/reports-7fcff78c97
+Containers:
+  reports:
+    Container ID:   containerd://6f6e72b7f807ea7ad2b4c3068cc9a9a3f0946ee9e086b8281ccca2785e1ab8c9
+    Image:          bookshop:3.0
+    Image ID:       docker.io/library/import-2026-12-28@sha256:1429e42f3e3e8e474729f4d71060cd2d6fc0dd2dbf72ece09b84acb3471a0815
+    Port:           <none>
+    Host Port:      <none>
+    State:          Waiting
+      Reason:       CrashLoopBackOff
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Mon, 28 Dec 2026 12:59:55 -0700
+      Finished:     Mon, 28 Dec 2026 12:59:59 -0700
+    Ready:          False
+    Restart Count:  4
+    Limits:
+      memory:  40Mi
+    Requests:
+      memory:   40Mi
+    Readiness:  http-get http://:8000/readyz delay=0s timeout=1s period=2s #success=1 #failure=3
+    Environment:
+      APP:  reports
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-9kkpk (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-9kkpk:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                  From               Message
+  ----     ------     ----                 ----               -------
+  Normal   Scheduled  3m4s                 default-scheduler  Successfully assigned default/reports-7fcff78c97-xnpm2 to bookshop-worker
+  Normal   Pulled     82s (x5 over 3m4s)   kubelet            Container image "bookshop:3.0" already present on machine and can be accessed by the pod
+  Normal   Created    82s (x5 over 3m4s)   kubelet            Container created
+  Normal   Started    82s (x5 over 3m3s)   kubelet            Container started
+  Warning  Unhealthy  77s (x17 over 3m3s)  kubelet            Readiness probe failed: Get "http://10.244.1.5:8000/readyz": dial tcp 10.244.1.5:8000: connect: connection refused
+  Warning  BackOff    1s (x5 over 2m56s)   kubelet            Back-off restarting failed container reports in pod reports-7fcff78c97-xnpm2_default(b0cb1977-5521-4b68-8b7a-2aa266ab9866)
+$ kubectl get deployments
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+catalog    0/1     1            0           3m4s
+checkout   0/1     1            0           3m4s
+reports    0/1     1            0           3m4s
+search     2/2     2            2           3m4s
+## catalog
+$ kubectl describe pod catalog-6d7c54d69b-d5j42
+Name:             catalog-6d7c54d69b-d5j42
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             bookshop-worker/172.23.0.5
+Start Time:       Mon, 28 Dec 2026 12:58:13 -0700
+Labels:           app=catalog
+                  pod-template-hash=6d7c54d69b
+Annotations:      <none>
+Status:           Pending
+IP:               10.244.1.4
+IPs:
+  IP:           10.244.1.4
+Controlled By:  ReplicaSet/catalog-6d7c54d69b
+Containers:
+  catalog:
+    Container ID:   
+    Image:          bookshop:3.1
+    Image ID:       
+    Port:           <none>
+    Host Port:      <none>
+    State:          Waiting
+      Reason:       ImagePullBackOff
+    Ready:          False
+    Restart Count:  0
+    Readiness:      http-get http://:8000/readyz delay=0s timeout=1s period=2s #success=1 #failure=3
+    Environment:
+      APP:  catalog
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-g7mls (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-g7mls:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                  From               Message
+  ----     ------     ----                 ----               -------
+  Normal   Scheduled  3m4s                 default-scheduler  Successfully assigned default/catalog-6d7c54d69b-d5j42 to bookshop-worker
+  Normal   BackOff    16s (x11 over 3m3s)  kubelet            Back-off pulling image "bookshop:3.1"
+  Warning  Failed     16s (x11 over 3m3s)  kubelet            Error: ImagePullBackOff
+  Normal   Pulling    2s (x5 over 3m4s)    kubelet            Pulling image "bookshop:3.1"
+  Warning  Failed     1s (x5 over 3m3s)    kubelet            Failed to pull image "bookshop:3.1": failed to pull and unpack image "docker.io/library/bookshop:3.1": failed to resolve reference "docker.io/library/bookshop:3.1": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+  Warning  Failed     1s (x5 over 3m3s)    kubelet            Error: ErrImagePull
+$ kubectl logs catalog-6d7c54d69b-d5j42
+Error from server (BadRequest): container "catalog" in pod "catalog-6d7c54d69b-d5j42" is waiting to start: trying and failing to pull image
+[exit 1]
+$ kubectl apply -f broken/catalog.yaml
+deployment.apps/catalog configured
+$ kubectl rollout status deployment/catalog --timeout=90s
+Waiting for deployment "catalog" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "catalog" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "catalog" rollout to finish: 1 old replicas are pending termination...
+deployment "catalog" successfully rolled out
+$ kubectl get pods
+NAME                        READY   STATUS                       RESTARTS      AGE
+catalog-5f8db666f9-jrh9f    1/1     Running                      0             11s
+checkout-78fdbfc7cd-5hxmt   0/1     CreateContainerConfigError   0             3m16s
+reports-7fcff78c97-xnpm2    0/1     OOMKilled                    5 (90s ago)   3m16s
+search-5999554694-f5szh     1/1     Running                      0             3m16s
+search-5999554694-pg5gb     1/1     Running                      0             3m16s
+## checkout
+$ kubectl logs checkout-78fdbfc7cd-5hxmt
+Error from server (BadRequest): container "checkout" in pod "checkout-78fdbfc7cd-5hxmt" is waiting to start: CreateContainerConfigError
+[exit 1]
+$ kubectl describe pod checkout-78fdbfc7cd-5hxmt
+Name:             checkout-78fdbfc7cd-5hxmt
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             bookshop-worker2/172.23.0.6
+Start Time:       Mon, 28 Dec 2026 12:58:13 -0700
+Labels:           app=checkout
+                  pod-template-hash=78fdbfc7cd
+Annotations:      <none>
+Status:           Pending
+IP:               10.244.2.3
+IPs:
+  IP:           10.244.2.3
+Controlled By:  ReplicaSet/checkout-78fdbfc7cd
+Containers:
+  checkout:
+    Container ID:   
+    Image:          bookshop:3.0
+    Image ID:       
+    Port:           <none>
+    Host Port:      <none>
+    State:          Waiting
+      Reason:       CreateContainerConfigError
+    Ready:          False
+    Restart Count:  0
+    Readiness:      http-get http://:8000/readyz delay=0s timeout=1s period=2s #success=1 #failure=3
+    Environment Variables from:
+      checkout-config  ConfigMap  Optional: false
+    Environment:
+      APP:  checkout
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-dt2nn (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-dt2nn:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                  From               Message
+  ----     ------     ----                 ----               -------
+  Normal   Scheduled  3m17s                default-scheduler  Successfully assigned default/checkout-78fdbfc7cd-5hxmt to bookshop-worker2
+  Normal   Pulled     1s (x17 over 3m17s)  kubelet            Container image "bookshop:3.0" already present on machine and can be accessed by the pod
+  Warning  Failed     1s (x17 over 3m17s)  kubelet            Error: configmap "checkout-config" not found
+$ kubectl get configmaps
+NAME                DATA   AGE
+checkout-settings   1      3m17s
+kube-root-ca.crt    1      5m2s
+$ kubectl apply -f broken/checkout.yaml
+deployment.apps/checkout configured
+$ kubectl rollout status deployment/checkout --timeout=90s
+Waiting for deployment "checkout" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "checkout" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "checkout" rollout to finish: 1 old replicas are pending termination...
+deployment "checkout" successfully rolled out
+$ kubectl get pods
+NAME                        READY   STATUS      RESTARTS      AGE
+catalog-5f8db666f9-jrh9f    1/1     Running     0             18s
+checkout-587df64bcf-szrch   1/1     Running     0             6s
+reports-7fcff78c97-xnpm2    0/1     OOMKilled   5 (97s ago)   3m23s
+search-5999554694-f5szh     1/1     Running     0             3m23s
+search-5999554694-pg5gb     1/1     Running     0             3m23s
+$ kubectl logs deployment/checkout
+checkout 3.0 starts
+payments go to pay.bookshop.example
+ready on port 8000
+## reports
+$ kubectl get pods
+NAME                        READY   STATUS      RESTARTS      AGE
+catalog-5f8db666f9-jrh9f    1/1     Running     0             19s
+checkout-587df64bcf-szrch   1/1     Running     0             7s
+reports-7fcff78c97-xnpm2    0/1     OOMKilled   5 (98s ago)   3m24s
+search-5999554694-f5szh     1/1     Running     0             3m24s
+search-5999554694-pg5gb     1/1     Running     0             3m24s
+$ kubectl describe pod reports-7fcff78c97-xnpm2
+Name:             reports-7fcff78c97-xnpm2
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             bookshop-worker/172.23.0.5
+Start Time:       Mon, 28 Dec 2026 12:58:13 -0700
+Labels:           app=reports
+                  pod-template-hash=7fcff78c97
+Annotations:      <none>
+Status:           Running
+IP:               10.244.1.5
+IPs:
+  IP:           10.244.1.5
+Controlled By:  ReplicaSet/reports-7fcff78c97
+Containers:
+  reports:
+    Container ID:   containerd://6d4c2caebbbafc217ff37209827b27549947a19efdf21652e8b0610a6768fcfa
+    Image:          bookshop:3.0
+    Image ID:       docker.io/library/import-2026-12-28@sha256:1429e42f3e3e8e474729f4d71060cd2d6fc0dd2dbf72ece09b84acb3471a0815
+    Port:           <none>
+    Host Port:      <none>
+    State:          Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Mon, 28 Dec 2026 13:01:21 -0700
+      Finished:     Mon, 28 Dec 2026 13:01:28 -0700
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Mon, 28 Dec 2026 12:59:55 -0700
+      Finished:     Mon, 28 Dec 2026 12:59:59 -0700
+    Ready:          False
+    Restart Count:  5
+    Limits:
+      memory:  40Mi
+    Requests:
+      memory:   40Mi
+    Readiness:  http-get http://:8000/readyz delay=0s timeout=1s period=2s #success=1 #failure=3
+    Environment:
+      APP:  reports
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-9kkpk (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-9kkpk:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                   From               Message
+  ----     ------     ----                  ----               -------
+  Normal   Scheduled  3m24s                 default-scheduler  Successfully assigned default/reports-7fcff78c97-xnpm2 to bookshop-worker
+  Warning  BackOff    21s (x5 over 3m16s)   kubelet            Back-off restarting failed container reports in pod reports-7fcff78c97-xnpm2_default(b0cb1977-5521-4b68-8b7a-2aa266ab9866)
+  Normal   Pulled     17s (x6 over 3m24s)   kubelet            Container image "bookshop:3.0" already present on machine and can be accessed by the pod
+  Normal   Created    17s (x6 over 3m24s)   kubelet            Container created
+  Normal   Started    16s (x6 over 3m23s)   kubelet            Container started
+  Warning  Unhealthy  14s (x20 over 3m23s)  kubelet            Readiness probe failed: Get "http://10.244.1.5:8000/readyz": dial tcp 10.244.1.5:8000: connect: connection refused
+$ kubectl logs reports-7fcff78c97-xnpm2
+reports 3.0 starts
+reads the orders of this year
+$ kubectl logs reports-7fcff78c97-xnpm2 --previous
+unable to retrieve container logs for containerd://6f6e72b7f807ea7ad2b4c3068cc9a9a3f0946ee9e086b8281ccca2785e1ab8c9$ kubectl apply -f broken/reports.yaml
+deployment.apps/reports configured
+$ kubectl rollout status deployment/reports --timeout=90s
+Waiting for deployment "reports" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "reports" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "reports" rollout to finish: 1 old replicas are pending termination...
+deployment "reports" successfully rolled out
+$ kubectl exec deployment/reports -- python peak.py
+highest use: 116 MiB
+deployment.apps/reports restarted
+$ kubectl rollout status deployment/reports --timeout=90s
+Waiting for deployment "reports" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "reports" rollout to finish: 1 old replicas are pending termination...
+deployment "reports" successfully rolled out
+$ kubectl exec deployment/reports -- python peak.py
+highest use: 116 MiB
+deployment.apps/reports restarted
+$ kubectl rollout status deployment/reports --timeout=90s
+Waiting for deployment "reports" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "reports" rollout to finish: 1 old replicas are pending termination...
+deployment "reports" successfully rolled out
+$ kubectl exec deployment/reports -- python peak.py
+highest use: 116 MiB
+$ kubectl logs deployment/reports
+reports 3.0 starts
+reads the orders of this year
+ready on port 8000
+$ kubectl apply -f broken/reports.yaml
+deployment.apps/reports configured
+$ kubectl rollout status deployment/reports --timeout=90s
+Waiting for deployment "reports" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "reports" rollout to finish: 1 old replicas are pending termination...
+deployment "reports" successfully rolled out
+$ kubectl get pods
+NAME                        READY   STATUS    RESTARTS   AGE
+catalog-5f8db666f9-jrh9f    1/1     Running   0          57s
+checkout-587df64bcf-szrch   1/1     Running   0          45s
+reports-59d9bcf575-t7lmz    1/1     Running   0          7s
+search-5999554694-f5szh     1/1     Running   0          4m2s
+search-5999554694-pg5gb     1/1     Running   0          4m2s
+$ kubectl exec deployment/reports -- python peak.py
+highest use: 116 MiB
+## search
+$ kubectl get pods -l app=search
+NAME                      READY   STATUS    RESTARTS   AGE
+search-5999554694-f5szh   1/1     Running   0          4m2s
+search-5999554694-pg5gb   1/1     Running   0          4m2s
+$ kubectl logs deployment/search
+Found 2 pods, using pod/search-5999554694-pg5gb
+search 3.0 starts
+ready on port 8000
+$ kubectl describe pod search-5999554694-pg5gb | sed -n '/^Events/,$p'
+Events:
+  Type     Reason     Age                  From               Message
+  ----     ------     ----                 ----               -------
+  Normal   Scheduled  4m2s                 default-scheduler  Successfully assigned default/search-5999554694-pg5gb to bookshop-worker
+  Normal   Pulled     4m2s                 kubelet            Container image "bookshop:3.0" already present on machine and can be accessed by the pod
+  Normal   Created    4m2s                 kubelet            Container created
+  Normal   Started    4m1s                 kubelet            Container started
+  Warning  Unhealthy  4m1s (x2 over 4m1s)  kubelet            Readiness probe failed: Get "http://10.244.1.6:8000/readyz": dial tcp 10.244.1.6:8000: connect: connection refused
+$ kubectl exec deployment/catalog -- python ask.py http://search
+no answer from http://search: Connection refused
+command terminated with exit code 1
+[exit 1]
+$ kubectl exec search-5999554694-pg5gb -- python ask.py http://localhost:8000
+200 search: 2 books found
+$ kubectl get service search
+NAME     TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
+search   ClusterIP   10.96.210.24   <none>        80/TCP    4m6s
+$ kubectl get endpointslices
+NAME           ADDRESSTYPE   PORTS     ENDPOINTS    AGE
+kubernetes     IPv4          6443      172.23.0.2   5m58s
+search-njn9s   IPv4          <unset>   <unset>      4m6s
+$ kubectl get service search -o wide
+NAME     TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE    SELECTOR
+search   ClusterIP   10.96.210.24   <none>        80/TCP    4m6s   app=search-api
+$ kubectl get pods --show-labels
+NAME                        READY   STATUS    RESTARTS   AGE    LABELS
+catalog-5f8db666f9-jrh9f    1/1     Running   0          62s    app=catalog,pod-template-hash=5f8db666f9
+checkout-587df64bcf-szrch   1/1     Running   0          50s    app=checkout,pod-template-hash=587df64bcf
+reports-59d9bcf575-t7lmz    1/1     Running   0          12s    app=reports,pod-template-hash=59d9bcf575
+search-5999554694-f5szh     1/1     Running   0          4m7s   app=search,pod-template-hash=5999554694
+search-5999554694-pg5gb     1/1     Running   0          4m7s   app=search,pod-template-hash=5999554694
+$ kubectl apply -f broken/search-service.yaml
+service/search configured
+$ kubectl get endpointslices
+NAME           ADDRESSTYPE   PORTS   ENDPOINTS               AGE
+kubernetes     IPv4          6443    172.23.0.2              6m2s
+search-njn9s   IPv4          8000    10.244.1.6,10.244.2.4   4m10s
+$ kubectl exec deployment/catalog -- python ask.py http://search
+200 search: 2 books found
+$ kubectl get pods
+NAME                        READY   STATUS    RESTARTS   AGE
+catalog-5f8db666f9-jrh9f    1/1     Running   0          66s
+checkout-587df64bcf-szrch   1/1     Running   0          54s
+reports-59d9bcf575-t7lmz    1/1     Running   0          16s
+search-5999554694-f5szh     1/1     Running   0          4m11s
+search-5999554694-pg5gb     1/1     Running   0          4m11s
+## a copy with no tools
+$ kubectl apply -f covers.yaml
+pod/covers created
+pod/covers condition met
+$ kubectl get pods covers
+NAME     READY   STATUS    RESTARTS   AGE
+covers   1/1     Running   0          1s
+$ kubectl exec covers -- sh
+error: Internal error occurred: Internal error occurred: error executing command in container: failed to exec in container: failed to start exec "cfcfe5c8ed827170960908d979d843051e4bca5eac67e8a039551ceb06042c4e": OCI runtime exec failed: exec failed: unable to start container process: exec: "sh": executable file not found in $PATH
+[exit 1]
+$ kubectl logs covers
+$ kubectl debug covers -i --image=busybox:1.37 --target=covers -- wget -qO- http://localhost:8000
+Targeting container "covers". If you don't see processes from this container it may be because the container runtime doesn't support this feature.
+--profile=legacy is deprecated and will be removed in the future. It is recommended to explicitly specify a profile, for example "--profile=general".
+Defaulting debug container name to debugger-9kfqm.
+All commands and output from this session will be recorded in container logs, including credentials and sensitive information passed through the command prompt.
+If you don't see a command prompt, try pressing enter.
+$ kubectl debug covers -i --image=busybox:1.37 --target=covers -- wget -qO- http://localhost:8000
+Targeting container "covers". If you don't see processes from this container it may be because the container runtime doesn't support this feature.
+--profile=legacy is deprecated and will be removed in the future. It is recommended to explicitly specify a profile, for example "--profile=general".
+Defaulting debug container name to debugger-w4qt8.
+All commands and output from this session will be recorded in container logs, including credentials and sensitive information passed through the command prompt.
+If you don't see a command prompt, try pressing enter.
+warning: couldn't attach to pod/covers, falling back to streaming logs: unable to upgrade connection: container debugger-w4qt8 not found in pod covers_default
+covers: 3 pictures
+$ kubectl debug covers -i --image=busybox:1.37 --target=covers -- wget -qO- http://localhost:8000
+Targeting container "covers". If you don't see processes from this container it may be because the container runtime doesn't support this feature.
+--profile=legacy is deprecated and will be removed in the future. It is recommended to explicitly specify a profile, for example "--profile=general".
+Defaulting debug container name to debugger-nd8qx.
+All commands and output from this session will be recorded in container logs, including credentials and sensitive information passed through the command prompt.
+If you don't see a command prompt, try pressing enter.
+warning: couldn't attach to pod/covers, falling back to streaming logs: unable to upgrade connection: container debugger-nd8qx not found in pod covers_default
+covers: 3 pictures
+$ kubectl debug covers -i --image=busybox:1.37 --target=covers -- ps
+Targeting container "covers". If you don't see processes from this container it may be because the container runtime doesn't support this feature.
+--profile=legacy is deprecated and will be removed in the future. It is recommended to explicitly specify a profile, for example "--profile=general".
+Defaulting debug container name to debugger-f5rxj.
+All commands and output from this session will be recorded in container logs, including credentials and sensitive information passed through the command prompt.
+If you don't see a command prompt, try pressing enter.
+warning: couldn't attach to pod/covers, falling back to streaming logs: unable to upgrade connection: container debugger-f5rxj not found in pod covers_default
+PID   USER     TIME  COMMAND
+    1 root      0:00 /httpd -f -p 8000 -h /www
+   49 root      0:00 ps
+$ kubectl get pods covers
+NAME     READY   STATUS    RESTARTS   AGE
+covers   1/1     Running   0          10s
+$ kubectl get pod covers -o jsonpath='{range .status.ephemeralContainerStatuses[*]}{.name} {.state}{"\n"}{end}'
+debugger-9kfqm {"terminated":{"containerID":"containerd://4c26b4aba2584df79bf615782f164c12dcee1015e456bc6bd6a8558afdca3114","exitCode":0,"finishedAt":"2026-12-28T20:02:31Z","reason":"Completed","startedAt":"2026-12-28T20:02:30Z"}}
+debugger-f5rxj {"running":{"startedAt":"2026-12-28T20:02:35Z"}}
+debugger-nd8qx {"terminated":{"containerID":"containerd://08e59f6cdacced885087ffd93112045b5dafd081c1e50126bda4272d279902e4","exitCode":0,"finishedAt":"2026-12-28T20:02:33Z","reason":"Completed","startedAt":"2026-12-28T20:02:33Z"}}
+debugger-w4qt8 {"terminated":{"containerID":"containerd://7cdeb4bc2f50c205f69259951af22c7370e0f199409868dd83c2ba4a2a6f08b4","exitCode":0,"finishedAt":"2026-12-28T20:02:32Z","reason":"Completed","startedAt":"2026-12-28T20:02:32Z"}}
+## a closed door
+$ kubectl apply -f daniel.yaml
+rolebinding.rbac.authorization.k8s.io/daniel-looks created
+$ kubectl auth whoami
+ATTRIBUTE   VALUE
+Username    daniel
+Groups      [system:authenticated]
+$ kubectl get pods
+NAME                        READY   STATUS    RESTARTS   AGE
+catalog-5f8db666f9-jrh9f    1/1     Running   0          77s
+checkout-587df64bcf-szrch   1/1     Running   0          65s
+covers                      1/1     Running   0          10s
+reports-59d9bcf575-t7lmz    1/1     Running   0          27s
+search-5999554694-f5szh     1/1     Running   0          4m22s
+search-5999554694-pg5gb     1/1     Running   0          4m22s
+$ kubectl logs deployment/search
+Found 2 pods, using pod/search-5999554694-pg5gb
+search 3.0 starts
+ready on port 8000
+/ 200
+/ 200
+$ kubectl get secrets
+Error from server (Forbidden): secrets is forbidden: User "daniel" cannot list resource "secrets" in API group "" in the namespace "default"
+[exit 1]
+$ kubectl delete pod covers
+Error from server (Forbidden): pods "covers" is forbidden: User "daniel" cannot delete resource "pods" in API group "" in the namespace "default"
+[exit 1]
+$ kubectl get nodes
+Error from server (Forbidden): nodes is forbidden: User "daniel" cannot list resource "nodes" in API group "" at the cluster scope
+[exit 1]
+$ kubectl auth can-i get secrets
+no
+[exit 1]
+$ kubectl auth can-i get pods
+yes
+$ kubectl auth can-i get pods --subresource=log
+yes
+$ kubectl auth can-i --list
+Resources                                       Non-Resource URLs   Resource Names   Verbs
+selfsubjectreviews.authentication.k8s.io        []                  []               [create]
+selfsubjectaccessreviews.authorization.k8s.io   []                  []               [create]
+selfsubjectrulesreviews.authorization.k8s.io    []                  []               [create]
+bindings                                        []                  []               [get list watch]
+configmaps                                      []                  []               [get list watch]
+endpoints                                       []                  []               [get list watch]
+events                                          []                  []               [get list watch]
+limitranges                                     []                  []               [get list watch]
+namespaces/status                               []                  []               [get list watch]
+namespaces                                      []                  []               [get list watch]
+persistentvolumeclaims/status                   []                  []               [get list watch]
+persistentvolumeclaims                          []                  []               [get list watch]
+pods/log                                        []                  []               [get list watch]
+pods/status                                     []                  []               [get list watch]
+pods                                            []                  []               [get list watch]
+replicationcontrollers/scale                    []                  []               [get list watch]
+replicationcontrollers/status                   []                  []               [get list watch]
+replicationcontrollers                          []                  []               [get list watch]
+resourcequotas/status                           []                  []               [get list watch]
+resourcequotas                                  []                  []               [get list watch]
+serviceaccounts                                 []                  []               [get list watch]
+services/status                                 []                  []               [get list watch]
+services                                        []                  []               [get list watch]
+controllerrevisions.apps                        []                  []               [get list watch]
+daemonsets.apps/status                          []                  []               [get list watch]
+daemonsets.apps                                 []                  []               [get list watch]
+deployments.apps/scale                          []                  []               [get list watch]
+deployments.apps/status                         []                  []               [get list watch]
+deployments.apps                                []                  []               [get list watch]
+replicasets.apps/scale                          []                  []               [get list watch]
+replicasets.apps/status                         []                  []               [get list watch]
+replicasets.apps                                []                  []               [get list watch]
+statefulsets.apps/scale                         []                  []               [get list watch]
+statefulsets.apps/status                        []                  []               [get list watch]
+statefulsets.apps                               []                  []               [get list watch]
+horizontalpodautoscalers.autoscaling/status     []                  []               [get list watch]
+horizontalpodautoscalers.autoscaling            []                  []               [get list watch]
+cronjobs.batch/status                           []                  []               [get list watch]
+cronjobs.batch                                  []                  []               [get list watch]
+jobs.batch/status                               []                  []               [get list watch]
+jobs.batch                                      []                  []               [get list watch]
+endpointslices.discovery.k8s.io                 []                  []               [get list watch]
+events.events.k8s.io                            []                  []               [get list watch]
+daemonsets.extensions/status                    []                  []               [get list watch]
+daemonsets.extensions                           []                  []               [get list watch]
+deployments.extensions/scale                    []                  []               [get list watch]
+deployments.extensions/status                   []                  []               [get list watch]
+deployments.extensions                          []                  []               [get list watch]
+ingresses.extensions/status                     []                  []               [get list watch]
+ingresses.extensions                            []                  []               [get list watch]
+networkpolicies.extensions                      []                  []               [get list watch]
+replicasets.extensions/scale                    []                  []               [get list watch]
+replicasets.extensions/status                   []                  []               [get list watch]
+replicasets.extensions                          []                  []               [get list watch]
+replicationcontrollers.extensions/scale         []                  []               [get list watch]
+ingresses.networking.k8s.io/status              []                  []               [get list watch]
+ingresses.networking.k8s.io                     []                  []               [get list watch]
+networkpolicies.networking.k8s.io               []                  []               [get list watch]
+poddisruptionbudgets.policy/status              []                  []               [get list watch]
+poddisruptionbudgets.policy                     []                  []               [get list watch]
+resourceclaims.resource.k8s.io/status           []                  []               [get list watch]
+resourceclaims.resource.k8s.io                  []                  []               [get list watch]
+resourceclaimtemplates.resource.k8s.io          []                  []               [get list watch]
+                                                [/api/*]            []               [get]
+                                                [/api]              []               [get]
+                                                [/apis/*]           []               [get]
+                                                [/apis]             []               [get]
+                                                [/healthz]          []               [get]
+                                                [/healthz]          []               [get]
+                                                [/livez]            []               [get]
+                                                [/livez]            []               [get]
+                                                [/openapi/*]        []               [get]
+                                                [/openapi]          []               [get]
+                                                [/readyz]           []               [get]
+                                                [/readyz]           []               [get]
+                                                [/version/]         []               [get]
+                                                [/version/]         []               [get]
+                                                [/version]          []               [get]
+                                                [/version]          []               [get]
+deployment.apps "catalog" deleted from default namespace
+configmap "checkout-settings" deleted from default namespace
+deployment.apps "checkout" deleted from default namespace
+deployment.apps "reports" deleted from default namespace
+service "search" deleted from default namespace
+deployment.apps "search" deleted from default namespace
+pod "covers" deleted from default namespace
+## Saturday: the new name, then the update of the servers
+$ kubectl apply -f list-old.yaml -f checkout.yaml
+configmap/checkout-config created
+deployment.apps/checkout created
+service/checkout created
+$ kubectl rollout status deployment/checkout --timeout=90s
+Waiting for deployment "checkout" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "checkout" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "checkout" rollout to finish: 2 of 3 updated replicas are available...
+deployment "checkout" successfully rolled out
+$ kubectl get pods -o wide
+NAME                        READY   STATUS    RESTARTS   AGE   IP            NODE                       NOMINATED NODE   READINESS GATES
+checkout-78fdbfc7cd-2mn84   1/1     Running   0          5s    10.244.2.9    bookshop-worker2   <none>           <none>
+checkout-78fdbfc7cd-7zdhc   1/1     Running   0          5s    10.244.1.10   bookshop-worker    <none>           <none>
+checkout-78fdbfc7cd-d79fk   1/1     Running   0          5s    10.244.1.11   bookshop-worker    <none>           <none>
+$ kubectl create -f list-new.yaml
+configmap/checkout-settings created
+$ kubectl delete -f list-old.yaml
+configmap "checkout-config" deleted from default namespace
+$ kubectl get pods
+NAME                        READY   STATUS    RESTARTS   AGE
+checkout-78fdbfc7cd-2mn84   1/1     Running   0          66s
+checkout-78fdbfc7cd-7zdhc   1/1     Running   0          66s
+checkout-78fdbfc7cd-d79fk   1/1     Running   0          66s
+pod/ask created
+pod/ask condition met
+$ kubectl exec -n kube-public ask -- python ask.py http://checkout.default
+200 checkout: travel guide paid
+$ kubectl drain bookshop-worker --ignore-daemonsets --delete-emptydir-data --timeout=60s
+node/bookshop-worker cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-h2sgn, kube-system/kube-proxy-cq78w
+evicting pod default/checkout-78fdbfc7cd-d79fk
+evicting pod default/checkout-78fdbfc7cd-7zdhc
+pod/checkout-78fdbfc7cd-7zdhc evicted
+pod/checkout-78fdbfc7cd-d79fk evicted
+node/bookshop-worker drained
+$ kubectl uncordon bookshop-worker
+node/bookshop-worker uncordoned
+$ kubectl get pods -o wide
+NAME                        READY   STATUS                       RESTARTS   AGE   IP            NODE                       NOMINATED NODE   READINESS GATES
+checkout-78fdbfc7cd-2mn84   1/1     Running                      0          82s   10.244.2.9    bookshop-worker2   <none>           <none>
+checkout-78fdbfc7cd-52l6r   0/1     CreateContainerConfigError   0          15s   10.244.2.11   bookshop-worker2   <none>           <none>
+checkout-78fdbfc7cd-5tm85   0/1     CreateContainerConfigError   0          15s   10.244.2.10   bookshop-worker2   <none>           <none>
+$ kubectl exec -n kube-public ask -- python ask.py http://checkout.default
+200 checkout: travel guide paid
+$ kubectl drain bookshop-worker2 --ignore-daemonsets --delete-emptydir-data --timeout=60s
+node/bookshop-worker2 cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-vbvxr, kube-system/kube-proxy-h86x2
+evicting pod default/checkout-78fdbfc7cd-5tm85
+evicting pod default/checkout-78fdbfc7cd-2mn84
+evicting pod default/checkout-78fdbfc7cd-52l6r
+pod/checkout-78fdbfc7cd-2mn84 evicted
+pod/checkout-78fdbfc7cd-52l6r evicted
+pod/checkout-78fdbfc7cd-5tm85 evicted
+node/bookshop-worker2 drained
+$ kubectl uncordon bookshop-worker2
+node/bookshop-worker2 uncordoned
+$ kubectl get pods -o wide
+NAME                        READY   STATUS                       RESTARTS   AGE   IP            NODE                      NOMINATED NODE   READINESS GATES
+checkout-78fdbfc7cd-24tfg   0/1     CreateContainerConfigError   0          15s   10.244.1.13   bookshop-worker   <none>           <none>
+checkout-78fdbfc7cd-b7d49   0/1     CreateContainerConfigError   0          15s   10.244.1.12   bookshop-worker   <none>           <none>
+checkout-78fdbfc7cd-vgdkw   0/1     CreateContainerConfigError   0          15s   10.244.1.14   bookshop-worker   <none>           <none>
+$ kubectl exec -n kube-public ask -- python ask.py http://checkout.default
+no answer from http://checkout.default: Connection refused
+command terminated with exit code 1
+[exit 1]
+$ kubectl get pods
+NAME                        READY   STATUS                       RESTARTS   AGE
+checkout-78fdbfc7cd-24tfg   0/1     CreateContainerConfigError   0          35s
+checkout-78fdbfc7cd-b7d49   0/1     CreateContainerConfigError   0          35s
+checkout-78fdbfc7cd-vgdkw   0/1     CreateContainerConfigError   0          35s
+# the restart of Daniel
+$ kubectl rollout restart deployment/checkout
+deployment.apps/checkout restarted
+$ kubectl get pods
+NAME                        READY   STATUS                       RESTARTS   AGE
+checkout-78fdbfc7cd-24tfg   0/1     CreateContainerConfigError   0          51s
+checkout-78fdbfc7cd-b7d49   0/1     CreateContainerConfigError   0          51s
+checkout-78fdbfc7cd-vgdkw   0/1     CreateContainerConfigError   0          51s
+checkout-86b45cbf5b-4hq5b   0/1     CreateContainerConfigError   0          16s
+$ kubectl describe pod checkout-86b45cbf5b-4hq5b | sed -n '/^Events/,$p'
+Events:
+  Type     Reason     Age               From               Message
+  ----     ------     ----              ----               -------
+  Normal   Scheduled  20s               default-scheduler  Successfully assigned default/checkout-86b45cbf5b-4hq5b to bookshop-worker2
+  Normal   Pulled     5s (x3 over 19s)  kubelet            Container image "bookshop:3.0" already present on machine and can be accessed by the pod
+  Warning  Failed     5s (x3 over 19s)  kubelet            Error: configmap "checkout-config" not found
+$ kubectl get events --sort-by=.lastTimestamp | tail -8
+6s          Warning   Failed                    pod/checkout-86b45cbf5b-4hq5b         Error: configmap "checkout-config" not found
+6s          Normal    Pulled                    pod/checkout-86b45cbf5b-4hq5b         Container image "bookshop:3.0" already present on machine and can be accessed by the pod
+6s          Warning   Failed                    pod/checkout-78fdbfc7cd-24tfg         Error: configmap "checkout-config" not found
+6s          Normal    Pulled                    pod/checkout-78fdbfc7cd-24tfg         Container image "bookshop:3.0" already present on machine and can be accessed by the pod
+3s          Normal    Pulled                    pod/checkout-78fdbfc7cd-b7d49         Container image "bookshop:3.0" already present on machine and can be accessed by the pod
+3s          Warning   Failed                    pod/checkout-78fdbfc7cd-b7d49         Error: configmap "checkout-config" not found
+2s          Warning   Failed                    pod/checkout-78fdbfc7cd-vgdkw         Error: configmap "checkout-config" not found
+2s          Normal    Pulled                    pod/checkout-78fdbfc7cd-vgdkw         Container image "bookshop:3.0" already present on machine and can be accessed by the pod
+$ kubectl apply -f checkout.yaml
+deployment.apps/checkout configured
+service/checkout unchanged
+$ kubectl rollout status deployment/checkout --timeout=90s
+Waiting for deployment "checkout" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "checkout" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "checkout" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "checkout" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "checkout" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "checkout" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "checkout" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "checkout" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "checkout" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "checkout" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "checkout" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "checkout" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "checkout" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "checkout" rollout to finish: 1 old replicas are pending termination...
+deployment "checkout" successfully rolled out
+17 s for the repair
+$ kubectl get pods
+NAME                        READY   STATUS    RESTARTS   AGE
+checkout-57f447b585-rfhr4   1/1     Running   0          16s
+checkout-57f447b585-w7tmf   1/1     Running   0          7s
+checkout-57f447b585-zkbgd   1/1     Running   0          12s
+$ kubectl exec -n kube-public ask -- python ask.py http://checkout.default
+200 checkout: travel guide paid
+# the same with a budget of two
+configmap/checkout-config created
+deployment.apps/checkout configured
+service/checkout unchanged
+$ kubectl rollout status deployment/checkout --timeout=90s
+Waiting for deployment "checkout" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "checkout" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "checkout" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "checkout" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "checkout" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "checkout" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "checkout" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "checkout" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "checkout" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "checkout" rollout to finish: 1 old replicas are pending termination...
+deployment "checkout" successfully rolled out
+poddisruptionbudget.policy/checkout created
+configmap "checkout-config" deleted from default namespace
+$ kubectl drain bookshop-worker --ignore-daemonsets --delete-emptydir-data --timeout=40s
+node/bookshop-worker cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-h2sgn, kube-system/kube-proxy-cq78w
+evicting pod default/checkout-86b45cbf5b-txfhl
+evicting pod default/checkout-86b45cbf5b-j4gd9
+error when evicting pods/"checkout-86b45cbf5b-txfhl" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+pod/checkout-86b45cbf5b-j4gd9 evicted
+evicting pod default/checkout-86b45cbf5b-txfhl
+error when evicting pods/"checkout-86b45cbf5b-txfhl" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/checkout-86b45cbf5b-txfhl
+error when evicting pods/"checkout-86b45cbf5b-txfhl" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/checkout-86b45cbf5b-txfhl
+error when evicting pods/"checkout-86b45cbf5b-txfhl" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/checkout-86b45cbf5b-txfhl
+error when evicting pods/"checkout-86b45cbf5b-txfhl" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/checkout-86b45cbf5b-txfhl
+error when evicting pods/"checkout-86b45cbf5b-txfhl" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/checkout-86b45cbf5b-txfhl
+error when evicting pods/"checkout-86b45cbf5b-txfhl" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/checkout-86b45cbf5b-txfhl
+error when evicting pods/"checkout-86b45cbf5b-txfhl" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/checkout-86b45cbf5b-txfhl
+There are pending pods in node "bookshop-worker" when an error occurred: error when evicting pods/"checkout-86b45cbf5b-txfhl" -n "default": global timeout reached: 40s
+pod/checkout-86b45cbf5b-txfhl
+error: unable to drain node "bookshop-worker" due to error: error when evicting pods/"checkout-86b45cbf5b-txfhl" -n "default": global timeout reached: 40s, continuing command...
+There are pending nodes to be drained:
+ bookshop-worker
+error when evicting pods/"checkout-86b45cbf5b-txfhl" -n "default": global timeout reached: 40s
+[exit 1]
+node/dfz-d46-bookshop-worker uncordoned
+$ kubectl get pods -o wide
+NAME                        READY   STATUS                       RESTARTS   AGE   IP            NODE                       NOMINATED NODE   READINESS GATES
+checkout-86b45cbf5b-24z2h   1/1     Running                      0          68s   10.244.2.14   bookshop-worker2   <none>           <none>
+checkout-86b45cbf5b-k2x77   0/1     CreateContainerConfigError   0          52s   10.244.2.15   bookshop-worker2   <none>           <none>
+checkout-86b45cbf5b-txfhl   1/1     Running                      0          61s   10.244.1.18   bookshop-worker    <none>           <none>
+$ kubectl drain bookshop-worker2 --ignore-daemonsets --delete-emptydir-data --timeout=40s
+node/bookshop-worker2 cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-vbvxr, kube-system/kube-proxy-h86x2
+evicting pod default/checkout-86b45cbf5b-k2x77
+evicting pod default/checkout-86b45cbf5b-24z2h
+error when evicting pods/"checkout-86b45cbf5b-24z2h" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/checkout-86b45cbf5b-24z2h
+error when evicting pods/"checkout-86b45cbf5b-24z2h" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+pod/checkout-86b45cbf5b-k2x77 evicted
+evicting pod default/checkout-86b45cbf5b-24z2h
+error when evicting pods/"checkout-86b45cbf5b-24z2h" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/checkout-86b45cbf5b-24z2h
+error when evicting pods/"checkout-86b45cbf5b-24z2h" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/checkout-86b45cbf5b-24z2h
+error when evicting pods/"checkout-86b45cbf5b-24z2h" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/checkout-86b45cbf5b-24z2h
+error when evicting pods/"checkout-86b45cbf5b-24z2h" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/checkout-86b45cbf5b-24z2h
+error when evicting pods/"checkout-86b45cbf5b-24z2h" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/checkout-86b45cbf5b-24z2h
+error when evicting pods/"checkout-86b45cbf5b-24z2h" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/checkout-86b45cbf5b-24z2h
+There are pending pods in node "bookshop-worker2" when an error occurred: error when evicting pods/"checkout-86b45cbf5b-24z2h" -n "default": global timeout reached: 40s
+pod/checkout-86b45cbf5b-24z2h
+error: unable to drain node "bookshop-worker2" due to error: error when evicting pods/"checkout-86b45cbf5b-24z2h" -n "default": global timeout reached: 40s, continuing command...
+There are pending nodes to be drained:
+ bookshop-worker2
+error when evicting pods/"checkout-86b45cbf5b-24z2h" -n "default": global timeout reached: 40s
+[exit 1]
+node/dfz-d46-bookshop-worker2 uncordoned
+$ kubectl get pods -o wide
+NAME                        READY   STATUS                       RESTARTS   AGE    IP            NODE                       NOMINATED NODE   READINESS GATES
+checkout-86b45cbf5b-24z2h   1/1     Running                      0          2m5s   10.244.2.14   bookshop-worker2   <none>           <none>
+checkout-86b45cbf5b-srlv9   0/1     CreateContainerConfigError   0          53s    10.244.1.19   bookshop-worker    <none>           <none>
+checkout-86b45cbf5b-txfhl   1/1     Running                      0          118s   10.244.1.18   bookshop-worker    <none>           <none>
+$ kubectl exec -n kube-public ask -- python ask.py http://checkout.default
+200 checkout: travel guide paid
+poddisruptionbudget.policy "checkout" deleted from default namespace
+deployment.apps "checkout" deleted from default namespace
+service "checkout" deleted from default namespace
+## the fifth app
+$ kubectl apply -f task/profile.yaml
+deployment.apps/profile created
+-- 5 s
+profile-7999d7d744-j5jnc   1/1   Running   0     6s
+-- 10 s
+profile-7999d7d744-j5jnc   1/1   Running   0     11s
+-- 15 s
+profile-7999d7d744-j5jnc   0/1   Running   1 (2s ago)   18s
+-- 20 s
+profile-7999d7d744-j5jnc   1/1   Running   1 (8s ago)   24s
+-- 25 s
+profile-7999d7d744-j5jnc   1/1   Running   1 (15s ago)   31s
+-- 30 s
+profile-7999d7d744-j5jnc   1/1   Running   2 (6s ago)   37s
+-- 35 s
+profile-7999d7d744-j5jnc   1/1   Running   2 (12s ago)   43s
+-- 40 s
+profile-7999d7d744-j5jnc   0/1   Running   3 (2s ago)   48s
+-- 45 s
+profile-7999d7d744-j5jnc   1/1   Running   3 (7s ago)   53s
+-- 50 s
+profile-7999d7d744-j5jnc   1/1   Running   3 (13s ago)   59s
+-- 55 s
+profile-7999d7d744-j5jnc   0/1   CrashLoopBackOff   3 (3s ago)   64s
+-- 60 s
+profile-7999d7d744-j5jnc   0/1   CrashLoopBackOff   3 (8s ago)   69s
+-- 65 s
+profile-7999d7d744-j5jnc   0/1   CrashLoopBackOff   3 (13s ago)   74s
+-- 70 s
+profile-7999d7d744-j5jnc   0/1   CrashLoopBackOff   3 (19s ago)   80s
+-- 75 s
+profile-7999d7d744-j5jnc   0/1   CrashLoopBackOff   3 (30s ago)   91s
+-- 80 s
+profile-7999d7d744-j5jnc   1/1   Running   4 (36s ago)   97s
+-- 85 s
+profile-7999d7d744-j5jnc   1/1   Running   4 (43s ago)   104s
+-- 90 s
+profile-7999d7d744-j5jnc   0/1   Running   5 (4s ago)   110s
+$ kubectl logs profile-7999d7d744-j5jnc --previous
+profile 3.0 starts
+ready on port 8000
+$ kubectl describe pod profile-7999d7d744-j5jnc
+Name:             profile-7999d7d744-j5jnc
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             bookshop-worker2/172.23.0.6
+Start Time:       Mon, 28 Dec 2026 13:07:58 -0700
+Labels:           app=profile
+                  pod-template-hash=7999d7d744
+Annotations:      <none>
+Status:           Running
+IP:               10.244.2.16
+IPs:
+  IP:           10.244.2.16
+Controlled By:  ReplicaSet/profile-7999d7d744
+Containers:
+  profile:
+    Container ID:   containerd://07139bcdfb0a7faa86ddc96c93226ea701f58e2070db93de6c1bb17537f29e29
+    Image:          bookshop:3.0
+    Image ID:       docker.io/library/import-2026-12-28@sha256:1429e42f3e3e8e474729f4d71060cd2d6fc0dd2dbf72ece09b84acb3471a0815
+    Port:           <none>
+    Host Port:      <none>
+    State:          Running
+      Started:      Mon, 28 Dec 2026 13:09:44 -0700
+    Last State:     Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Mon, 28 Dec 2026 13:09:29 -0700
+      Finished:     Mon, 28 Dec 2026 13:09:44 -0700
+    Ready:          True
+    Restart Count:  5
+    Liveness:       http-get http://:8080/healthz delay=0s timeout=1s period=5s #success=1 #failure=3
+    Readiness:      http-get http://:8000/readyz delay=0s timeout=1s period=2s #success=1 #failure=3
+    Environment:
+      APP:  profile
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-85mhx (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-85mhx:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                  From               Message
+  ----     ------     ----                 ----               -------
+  Normal   Scheduled  113s                 default-scheduler  Successfully assigned default/profile-7999d7d744-j5jnc to bookshop-worker2
+  Warning  Unhealthy  65s (x12 over 112s)  kubelet            Readiness probe failed: Get "http://10.244.2.16:8000/readyz": dial tcp 10.244.2.16:8000: connect: connection refused
+  Warning  Unhealthy  53s (x12 over 108s)  kubelet            Liveness probe failed: Get "http://10.244.2.16:8080/healthz": dial tcp 10.244.2.16:8080: connect: connection refused
+  Warning  BackOff    52s                  kubelet            Back-off restarting failed container profile in pod profile-7999d7d744-j5jnc_default(2fe34f58-b292-48b9-9aa2-583c6f937c66)
+  Normal   Killing    8s (x5 over 98s)     kubelet            Container profile failed liveness probe, will be restarted
+  Normal   Pulled     7s (x6 over 112s)    kubelet            Container image "bookshop:3.0" already present on machine and can be accessed by the pod
+  Normal   Created    7s (x6 over 112s)    kubelet            Container created
+  Normal   Started    7s (x6 over 112s)    kubelet            Container started
+$ kubectl apply -f task/profile.yaml
+deployment.apps/profile configured
+$ kubectl rollout status deployment/profile --timeout=90s
+Waiting for deployment "profile" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "profile" rollout to finish: 1 old replicas are pending termination...
+deployment "profile" successfully rolled out
+$ kubectl get pods
+NAME                       READY   STATUS    RESTARTS   AGE
+profile-846f844784-fzgsf   1/1     Running   0          70s
+deployment.apps "profile" deleted from default namespace
+## other places on the way
+# wrong image and missing list
+deployment.apps/checkout created
+$ kubectl get pods
+Unable to connect to the server: net/http: TLS handshake timeout
+[exit 1]
+$ kubectl describe pod checkout-7d754d9f8f-4lstw | sed -n '/^Events/,$p'
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ----               ----               -------
+  Normal   Scheduled  34s                default-scheduler  Successfully assigned default/checkout-7d754d9f8f-4lstw to bookshop-worker2
+  Normal   Pulling    21s (x2 over 33s)  kubelet            Pulling image "bookshop:3.1"
+  Warning  Failed     20s (x2 over 32s)  kubelet            Failed to pull image "bookshop:3.1": failed to pull and unpack image "docker.io/library/bookshop:3.1": failed to resolve reference "docker.io/library/bookshop:3.1": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+  Warning  Failed     20s (x2 over 32s)  kubelet            Error: ErrImagePull
+  Normal   BackOff    3s (x2 over 32s)   kubelet            Back-off pulling image "bookshop:3.1"
+  Warning  Failed     3s (x2 over 32s)   kubelet            Error: ImagePullBackOff
+(the image is repaired, the list is not)
+$ kubectl apply -f t/both.yaml
+deployment.apps/checkout configured
+$ kubectl get pods
+NAME                        READY   STATUS             RESTARTS   AGE
+checkout-7d754d9f8f-4lstw   0/1     ImagePullBackOff   0          51s
+deployment.apps "checkout" deleted from default namespace
+# the check asks the wrong page port
+deployment.apps/search created
+$ kubectl get pods
+NAME                     READY   STATUS    RESTARTS   AGE
+search-767bdb577-kl4cv   0/1     Running   0          10s
+$ kubectl describe pod search-767bdb577-kl4cv | sed -n '/^Events/,$p'
+Events:
+  Type     Reason     Age              From               Message
+  ----     ------     ----             ----               -------
+  Normal   Scheduled  10s              default-scheduler  Successfully assigned default/search-767bdb577-kl4cv to bookshop-worker
+  Normal   Pulled     9s               kubelet            Container image "bookshop:3.0" already present on machine and can be accessed by the pod
+  Normal   Created    8s               kubelet            Container created
+  Normal   Started    8s               kubelet            Container started
+  Warning  Unhealthy  2s (x5 over 8s)  kubelet            Readiness probe failed: Get "http://10.244.1.21:8001/readyz": dial tcp 10.244.1.21:8001: connect: connection refused
+deployment.apps "search" deleted from default namespace
+# a list as a folder
+pod/folder created
+$ kubectl get pods
+NAME     READY   STATUS              RESTARTS   AGE
+folder   0/1     ContainerCreating   0          16s
+$ kubectl describe pod folder | sed -n '/^Events/,$p'
+Events:
+  Type     Reason       Age               From               Message
+  ----     ------       ----              ----               -------
+  Normal   Scheduled    16s               default-scheduler  Successfully assigned default/folder to bookshop-worker2
+  Warning  FailedMount  0s (x6 over 16s)  kubelet            MountVolume.SetUp failed for volume "s" : configmap "not-there" not found
+pod "folder" deleted from default namespace
+# a program name that is not in the image
+pod/nocmd created
+$ kubectl get pods
+NAME    READY   STATUS             RESTARTS     AGE
+nocmd   0/1     CrashLoopBackOff   1 (6s ago)   10s
+$ kubectl describe pod nocmd | sed -n '/^Events/,$p'
+Events:
+  Type     Reason     Age              From               Message
+  ----     ------     ----             ----               -------
+  Normal   Scheduled  9s               default-scheduler  Successfully assigned default/nocmd to bookshop-worker
+  Normal   Pulled     6s (x2 over 8s)  kubelet            Container image "bookshop:3.0" already present on machine and can be accessed by the pod
+  Normal   Created    6s (x2 over 8s)  kubelet            Container created
+  Warning  Failed     6s (x2 over 7s)  kubelet            Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "pyton": executable file not found in $PATH
+  Warning  BackOff    4s (x2 over 5s)  kubelet            Back-off restarting failed container nocmd in pod nocmd_default(04cae9a2-09fa-4554-a8f7-56577c4575d7)
+pod "nocmd" deleted from default namespace
+# checkout with no address: an error in the log
+pod/noset created
+$ kubectl get pods
+NAME    READY   STATUS   RESTARTS     AGE
+noset   0/1     Error    1 (6s ago)   12s
+$ kubectl logs noset --previous
+unable to retrieve container logs for containerd://a1c80c35e9cdf80cb49812da613aeb1043da744f060f18da496e22c9f75b36b8$ kubectl describe pod noset | sed -n '/State:/,/Restart Count/p'
+    State:          Terminated
+      Reason:       Error
+      Exit Code:    1
+      Started:      Mon, 28 Dec 2026 13:12:49 -0700
+      Finished:     Mon, 28 Dec 2026 13:12:52 -0700
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    1
+      Started:      Mon, 28 Dec 2026 13:12:44 -0700
+      Finished:     Mon, 28 Dec 2026 13:12:48 -0700
+    Ready:          False
+    Restart Count:  1
+pod "noset" deleted from default namespace
+## a dead server
+$ kubectl apply -f t/s.yaml
+deployment.apps/search created
+$ kubectl rollout status deployment/search --timeout=90s
+Waiting for deployment "search" rollout to finish: 0 of 4 updated replicas are available...
+Waiting for deployment "search" rollout to finish: 1 of 4 updated replicas are available...
+Waiting for deployment "search" rollout to finish: 2 of 4 updated replicas are available...
+Waiting for deployment "search" rollout to finish: 3 of 4 updated replicas are available...
+deployment "search" successfully rolled out
+$ kubectl get nodes
+NAME                             STATUS   ROLES           AGE   VERSION
+bookshop-control-plane   Ready    control-plane   16m   v1.37.0
+bookshop-worker          Ready    <none>          16m   v1.37.0
+bookshop-worker2         Ready    <none>          16m   v1.37.0
+-- 10 s | Ready |    2 1/1 Running; all:    4 Running;
+-- 20 s | Ready |    2 1/1 Running; all:    4 Running;
+-- 42 s | Ready |    2 1/1 Running; all:    4 Running;
+-- 51 s | Ready |    2 1/1 Running; all:    4 Running;
+-- 61 s | Ready |    2 1/1 Running; all:    4 Running;
+-- 70 s | Ready |    2 1/1 Running; all:    4 Running;
+-- 80 s | Ready |    2 1/1 Running; all:    4 Running;
+-- 90 s | Ready |    2 1/1 Running; all:    4 Running;
+$ kubectl get nodes
+NAME                             STATUS   ROLES           AGE   VERSION
+bookshop-control-plane   Ready    control-plane   18m   v1.37.0
+bookshop-worker          Ready    <none>          18m   v1.37.0
+bookshop-worker2         Ready    <none>          18m   v1.37.0
+$ kubectl get pods -o wide
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                       NOMINATED NODE   READINESS GATES
+search-5999554694-2bz9v   1/1     Running   0          98s   10.244.2.19   bookshop-worker2   <none>           <none>
+search-5999554694-8lwh4   1/1     Running   0          98s   10.244.1.24   bookshop-worker    <none>           <none>
+search-5999554694-l7k6q   1/1     Running   0          98s   10.244.2.20   bookshop-worker2   <none>           <none>
+search-5999554694-m6cb5   1/1     Running   0          98s   10.244.1.23   bookshop-worker    <none>           <none>
+$ kubectl get events --field-selector type=Warning --sort-by=.lastTimestamp | tail -6
+96s         Warning   Unhealthy          pod/search-5999554694-8lwh4     Readiness probe failed: Get "http://10.244.1.24:8000/readyz": dial tcp 10.244.1.24:8000: connect: connection refused
+96s         Warning   Unhealthy          pod/search-5999554694-m6cb5     Readiness probe failed: Get "http://10.244.1.23:8000/readyz": dial tcp 10.244.1.23:8000: connect: connection refused
+95s         Warning   Unhealthy          pod/search-5999554694-2bz9v     Readiness probe failed: Get "http://10.244.2.19:8000/readyz": dial tcp 10.244.2.19:8000: connect: connection refused
+95s         Warning   Unhealthy          pod/search-5999554694-l7k6q     Readiness probe failed: Get "http://10.244.2.20:8000/readyz": dial tcp 10.244.2.20:8000: connect: connection refused
+66s         Warning   Unhealthy          pod/search-5999554694-8lwh4     Readiness probe failed: Get "http://10.244.1.24:8000/readyz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+66s         Warning   Unhealthy          pod/search-5999554694-m6cb5     Readiness probe failed: Get "http://10.244.1.23:8000/readyz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+$ kubectl exec -n kube-public ask -- python ask.py http://search.default
+no answer from http://search.default: Name or service not known
+command terminated with exit code 1
+[exit 1]
+-- 102 s | Ready |    2 1/1 Running; all:    4 Running;
+-- 112 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 123 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 134 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 144 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 154 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 164 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 174 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 183 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 192 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 201 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 210 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 220 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 229 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 239 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 248 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 257 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 267 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 276 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 287 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 298 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 307 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 317 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 326 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 335 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 344 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 354 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 363 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 372 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 382 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 391 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 401 s | NotReady |    2 1/1 Running; all:    4 Running;
+-- 411 s | NotReady |    2 1/1 Terminating; all:    4 Running;   2 Terminating;
+-- 420 s | NotReady |    2 1/1 Terminating; all:    4 Running;   2 Terminating;
+$ kubectl get pods -o wide
+NAME                      READY   STATUS        RESTARTS   AGE    IP            NODE                       NOMINATED NODE   READINESS GATES
+search-5999554694-2bz9v   1/1     Terminating   0          7m8s   10.244.2.19   bookshop-worker2   <none>           <none>
+search-5999554694-8lwh4   1/1     Running       0          7m8s   10.244.1.24   bookshop-worker    <none>           <none>
+search-5999554694-hzxx4   1/1     Running       0          12s    10.244.1.25   bookshop-worker    <none>           <none>
+search-5999554694-l7k6q   1/1     Terminating   0          7m8s   10.244.2.20   bookshop-worker2   <none>           <none>
+search-5999554694-m6cb5   1/1     Running       0          7m8s   10.244.1.23   bookshop-worker    <none>           <none>
+search-5999554694-qs7lz   1/1     Running       0          12s    10.244.1.26   bookshop-worker    <none>           <none>
+$ kubectl get nodes
+NAME                             STATUS     ROLES           AGE   VERSION
+bookshop-control-plane   Ready      control-plane   23m   v1.37.0
+bookshop-worker          Ready      <none>          23m   v1.37.0
+bookshop-worker2         NotReady   <none>          23m   v1.37.0
+Mon Dec 28 13:20:04 MST 2026
+end

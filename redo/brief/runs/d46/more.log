@@ -1,0 +1,256 @@
+## gift
+$ kubectl apply -f gift.yaml
+deployment.apps/gift created
+$ kubectl get pods
+NAME                    READY   STATUS    RESTARTS   AGE
+gift-6b8c9f6595-mp2rp   0/1     Pending   0          2s
+$ kubectl describe pod gift-6b8c9f6595-mp2rp
+Name:             gift-6b8c9f6595-mp2rp
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             <none>
+Labels:           app=gift
+                  pod-template-hash=6b8c9f6595
+Annotations:      <none>
+Status:           Pending
+IP:               
+IPs:              <none>
+Controlled By:    ReplicaSet/gift-6b8c9f6595
+Containers:
+  gift:
+    Image:      bookshop:3.0
+    Port:       <none>
+    Host Port:  <none>
+    Requests:
+      memory:   500Gi
+    Readiness:  http-get http://:8000/readyz delay=0s timeout=1s period=2s #success=1 #failure=3
+    Environment:
+      APP:  gift
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-vwbwt (ro)
+Conditions:
+  Type           Status
+  PodScheduled   False 
+Volumes:
+  kube-api-access-vwbwt:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason            Age   From               Message
+  ----     ------            ----  ----               -------
+  Warning  FailedScheduling  3s    default-scheduler  0/1 nodes are available: 1 Insufficient memory. preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+$ kubectl logs gift-6b8c9f6595-mp2rp
+
+$ kubectl describe nodes | grep -A8 Allocatable: | grep memory
+  memory:             8126204Ki
+$ kubectl apply -f gift.yaml
+deployment.apps/gift configured
+$ kubectl get pods
+NAME                    READY   STATUS    RESTARTS   AGE
+gift-69455cdc47-fb6s2   1/1     Running   0          11s
+$ kubectl delete -f gift.yaml
+deployment.apps "gift" deleted from default namespace
+## four
+$ kubectl apply -f broken/
+deployment.apps/catalog created
+configmap/checkout-settings created
+deployment.apps/checkout created
+deployment.apps/reports created
+service/search created
+deployment.apps/search created
+$ kubectl get pods
+NAME                        READY   STATUS                       RESTARTS      AGE
+catalog-6d7c54d69b-7r48b    0/1     ImagePullBackOff             0             2m36s
+checkout-78fdbfc7cd-dhbjv   0/1     CreateContainerConfigError   0             2m36s
+reports-7fcff78c97-tzj72    0/1     CrashLoopBackOff             3 (56s ago)   2m36s
+search-5999554694-lhlj6     1/1     Running                      0             2m36s
+search-5999554694-ntcfq     1/1     Running                      0             2m36s
+$ kubectl logs reports-7fcff78c97-tzj72 --previous
+reports 3.0 starts
+reads the orders of this year
+$ kubectl logs reports-7fcff78c97-tzj72
+reports 3.0 starts
+$ kubectl get pods
+NAME                        READY   STATUS                       RESTARTS      AGE
+catalog-6d7c54d69b-7r48b    0/1     ImagePullBackOff             0             4m3s
+checkout-78fdbfc7cd-dhbjv   0/1     CreateContainerConfigError   0             4m3s
+reports-7fcff78c97-tzj72    0/1     CrashLoopBackOff             4 (80s ago)   4m3s
+search-5999554694-lhlj6     1/1     Running                      0             4m3s
+search-5999554694-ntcfq     1/1     Running                      0             4m3s
+$ kubectl logs reports-7fcff78c97-tzj72 --previous
+reports 3.0 starts
+reads the orders of this year
+$ kubectl logs reports-7fcff78c97-tzj72
+reports 3.0 starts
+$ kubectl get pods
+NAME                        READY   STATUS                       RESTARTS      AGE
+catalog-6d7c54d69b-7r48b    0/1     ImagePullBackOff             0             5m34s
+checkout-78fdbfc7cd-dhbjv   0/1     CreateContainerConfigError   0             5m34s
+reports-7fcff78c97-tzj72    0/1     CrashLoopBackOff             5 (85s ago)   5m34s
+search-5999554694-lhlj6     1/1     Running                      0             5m34s
+search-5999554694-ntcfq     1/1     Running                      0             5m34s
+$ kubectl logs reports-7fcff78c97-tzj72 --previous
+reports 3.0 starts
+reads the orders of this year
+$ kubectl logs reports-7fcff78c97-tzj72
+reports 3.0 starts
+reads the orders of this year
+-- 0 s CrashLoopBackOff
+-- 10 s CrashLoopBackOff
+-- 20 s CrashLoopBackOff
+-- 30 s CrashLoopBackOff
+-- 40 s CrashLoopBackOff
+-- 50 s CrashLoopBackOff
+-- 60 s CrashLoopBackOff
+-- 70 s Running
+-- 80 s OOMKilled
+-- 90 s OOMKilled
+-- 100 s OOMKilled
+-- 110 s OOMKilled
+-- 120 s OOMKilled
+-- 130 s OOMKilled
+-- 140 s OOMKilled
+-- 150 s CrashLoopBackOff
+-- 160 s CrashLoopBackOff
+-- 170 s CrashLoopBackOff
+-- 180 s CrashLoopBackOff
+-- 190 s CrashLoopBackOff
+-- 200 s CrashLoopBackOff
+-- 210 s CrashLoopBackOff
+-- 220 s CrashLoopBackOff
+-- 230 s CrashLoopBackOff
+-- 240 s CrashLoopBackOff
+-- 250 s CrashLoopBackOff
+-- 260 s CrashLoopBackOff
+-- 270 s CrashLoopBackOff
+-- 280 s CrashLoopBackOff
+-- 290 s CrashLoopBackOff
+## both faults
+$ kubectl apply -f broken/checkout.yaml
+deployment.apps/checkout created
+$ kubectl get pods -l app=checkout
+NAME                        READY   STATUS             RESTARTS   AGE
+checkout-7d754d9f8f-6hkfg   0/1     ImagePullBackOff   0          19s
+$ kubectl describe pod checkout-7d754d9f8f-6hkfg
+Name:             checkout-7d754d9f8f-6hkfg
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             bookshop-control-plane/172.23.0.2
+Start Time:       Mon, 28 Dec 2026 13:39:14 -0700
+Labels:           app=checkout
+                  pod-template-hash=7d754d9f8f
+Annotations:      <none>
+Status:           Pending
+IP:               10.244.0.27
+IPs:
+  IP:           10.244.0.27
+Controlled By:  ReplicaSet/checkout-7d754d9f8f
+Containers:
+  checkout:
+    Container ID:   
+    Image:          bookshop:3.1
+    Image ID:       
+    Port:           <none>
+    Host Port:      <none>
+    State:          Waiting
+      Reason:       ImagePullBackOff
+    Ready:          False
+    Restart Count:  0
+    Readiness:      http-get http://:8000/readyz delay=0s timeout=1s period=2s #success=1 #failure=3
+    Environment Variables from:
+      checkout-config  ConfigMap  Optional: false
+    Environment:
+      APP:  checkout
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-mk8fc (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-mk8fc:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age               From               Message
+  ----     ------     ----              ----               -------
+  Normal   Scheduled  19s               default-scheduler  Successfully assigned default/checkout-7d754d9f8f-6hkfg to bookshop-control-plane
+  Normal   BackOff    17s               kubelet            Back-off pulling image "bookshop:3.1"
+  Warning  Failed     17s               kubelet            Error: ImagePullBackOff
+  Normal   Pulling    2s (x2 over 18s)  kubelet            Pulling image "bookshop:3.1"
+  Warning  Failed     2s (x2 over 18s)  kubelet            Failed to pull image "bookshop:3.1": failed to pull and unpack image "docker.io/library/bookshop:3.1": failed to resolve reference "docker.io/library/bookshop:3.1": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+  Warning  Failed     2s (x2 over 18s)  kubelet            Error: ErrImagePull
+$ kubectl apply -f broken/checkout.yaml
+deployment.apps/checkout configured
+$ kubectl get pods -l app=checkout
+NAME                        READY   STATUS                       RESTARTS   AGE
+checkout-78fdbfc7cd-hjc9h   0/1     CreateContainerConfigError   0          8s
+checkout-7d754d9f8f-6hkfg   0/1     ImagePullBackOff             0          28s
+$ kubectl get pods -l app=checkout --show-labels
+NAME                        READY   STATUS                       RESTARTS   AGE   LABELS
+checkout-78fdbfc7cd-hjc9h   0/1     CreateContainerConfigError   0          8s    app=checkout,pod-template-hash=78fdbfc7cd
+checkout-7d754d9f8f-6hkfg   0/1     ImagePullBackOff             0          28s   app=checkout,pod-template-hash=7d754d9f8f
+## the restart of Daniel
+$ kubectl apply -f saturday/list-old.yaml -f saturday/checkout.yaml
+configmap/checkout-config created
+deployment.apps/checkout created
+service/checkout created
+$ kubectl apply -f saturday/list-new.yaml
+configmap/checkout-settings created
+$ kubectl delete -f saturday/list-old.yaml
+configmap "checkout-config" deleted from default namespace
+$ kubectl get pods
+NAME                        READY   STATUS    RESTARTS   AGE
+checkout-78fdbfc7cd-cnkmq   1/1     Running   0          7s
+checkout-78fdbfc7cd-fzmx2   1/1     Running   0          7s
+checkout-78fdbfc7cd-jkk87   1/1     Running   0          7s
+$ kubectl rollout restart deployment/checkout
+deployment.apps/checkout restarted
+$ kubectl get pods
+NAME                        READY   STATUS                       RESTARTS   AGE
+checkout-575d489db8-gvhh6   0/1     CreateContainerConfigError   0          24s
+checkout-78fdbfc7cd-cnkmq   1/1     Running                      0          32s
+checkout-78fdbfc7cd-fzmx2   1/1     Running                      0          32s
+checkout-78fdbfc7cd-jkk87   1/1     Running                      0          32s
+$ kubectl delete pod -l app=checkout
+pod "checkout-575d489db8-gvhh6" deleted from default namespace
+pod "checkout-78fdbfc7cd-cnkmq" deleted from default namespace
+pod "checkout-78fdbfc7cd-fzmx2" deleted from default namespace
+pod "checkout-78fdbfc7cd-jkk87" deleted from default namespace
+$ kubectl get pods
+NAME                        READY   STATUS                       RESTARTS   AGE
+checkout-575d489db8-xzx4m   0/1     CreateContainerConfigError   0          18s
+checkout-78fdbfc7cd-b8ntn   0/1     CreateContainerConfigError   0          18s
+checkout-78fdbfc7cd-gxmsb   0/1     CreateContainerConfigError   0          18s
+checkout-78fdbfc7cd-qtp9n   0/1     CreateContainerConfigError   0          17s
+$ kubectl rollout restart deployment/checkout
+deployment.apps/checkout restarted
+$ kubectl get pods
+NAME                        READY   STATUS                       RESTARTS   AGE
+checkout-575d489db8-xzx4m   0/1     CreateContainerConfigError   0          51s
+checkout-6747bf4d4d-dfb6r   0/1     CreateContainerConfigError   0          32s
+checkout-78fdbfc7cd-b8ntn   0/1     CreateContainerConfigError   0          51s
+checkout-78fdbfc7cd-qtp9n   0/1     CreateContainerConfigError   0          50s
+$ kubectl delete -f saturday/checkout.yaml -f saturday/list-new.yaml
+deployment.apps "checkout" deleted from default namespace
+service "checkout" deleted from default namespace
+configmap "checkout-settings" deleted from default namespace

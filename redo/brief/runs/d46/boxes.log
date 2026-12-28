@@ -1,0 +1,655 @@
+Mon Dec 28 13:20:12 MST 2026
+
+## box 1: Lose a trace on purpose
+$ kind create cluster --name bookshop --wait 90s
+Creating cluster "bookshop" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 1m30s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 1m30s for control-plane = Ready ⏳
+ • Ready after 19s 💚
+Set kubectl context to "kind-bookshop"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-bookshop
+
+Thanks for using kind! 😊
+$ docker build -t bookshop:3.0 .
+sha256:5e5a245b4c8b822137b9161c0715fef4e3af61f4b75ca3932607886f60984c63
+$ kind load docker-image bookshop:3.0 --name bookshop
+Image: "bookshop:3.0" with ID "sha256:5e5a245b4c8b822137b9161c0715fef4e3af61f4b75ca3932607886f60984c63" not yet present on node "bookshop-control-plane", loading...
+$ kubectl apply -f letters.yaml
+deployment.apps/letters created
+$ kubectl rollout status deployment/letters
+Waiting for deployment "letters" rollout to finish: 0 of 1 updated replicas are available...
+deployment "letters" successfully rolled out
+$ kubectl exec deployment/letters -- python ask.py http://localhost:8000/print/1042
+command terminated with exit code 137
+[exit 137]
+$ kubectl get pods
+NAME                       READY   STATUS    RESTARTS     AGE
+letters-6d884ff685-l6prn   1/1     Running   1 (6s ago)   11s
+$ kubectl logs deployment/letters --previous
+letters 3.0 starts
+ready on port 8000
+order 1042
+letters stops: order 1042 has no address
+$ kubectl delete pod -l app=letters
+pod "letters-6d884ff685-l6prn" deleted from default namespace
+$ kubectl rollout status deployment/letters
+Waiting for deployment "letters" rollout to finish: 0 of 1 updated replicas are available...
+deployment "letters" successfully rolled out
+$ kubectl logs deployment/letters --previous
+Error from server (BadRequest): previous terminated container "letters" in pod "letters-6d884ff685-9rt7c" not found
+[exit 1]
+
+## box 2: Walk the way with a healthy app
+$ kubectl delete -f letters.yaml
+deployment.apps "letters" deleted from default namespace
+$ kubectl apply -f letters.yaml
+deployment.apps/letters created
+$ kubectl rollout status deployment/letters
+Waiting for deployment "letters" rollout to finish: 0 of 1 updated replicas are available...
+deployment "letters" successfully rolled out
+$ kubectl describe pod -l app=letters
+Name:             letters-6d884ff685-wp7gq
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             bookshop-control-plane/172.23.0.2
+Start Time:       Mon, 28 Dec 2026 13:22:17 -0700
+Labels:           app=letters
+                  pod-template-hash=6d884ff685
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.7
+IPs:
+  IP:           10.244.0.7
+Controlled By:  ReplicaSet/letters-6d884ff685
+Containers:
+  letters:
+    Container ID:   containerd://285a3e4dffee438eb1161251be897c95c90877539e6fb2d5f3045471a4a18b7d
+    Image:          bookshop:3.0
+    Image ID:       docker.io/library/import-2026-12-28@sha256:e368d692e43397814303c73d2aaa3737b0ae73e5841122a771eacf6f7c1663d3
+    Port:           <none>
+    Host Port:      <none>
+    State:          Running
+      Started:      Mon, 28 Dec 2026 13:22:18 -0700
+    Ready:          True
+    Restart Count:  0
+    Readiness:      http-get http://:8000/readyz delay=0s timeout=1s period=2s #success=1 #failure=3
+    Environment:
+      APP:  letters
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-5vxfs (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-5vxfs:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age               From               Message
+  ----     ------     ----              ----               -------
+  Normal   Scheduled  14s               default-scheduler  Successfully assigned default/letters-6d884ff685-wp7gq to bookshop-control-plane
+  Normal   Pulled     13s               kubelet            Container image "bookshop:3.0" already present on machine and can be accessed by the pod
+  Normal   Created    13s               kubelet            Container created
+  Normal   Started    13s               kubelet            Container started
+  Warning  Unhealthy  9s (x4 over 13s)  kubelet            Readiness probe failed: Get "http://10.244.0.7:8000/readyz": dial tcp 10.244.0.7:8000: connect: connection refused
+$ kubectl logs deployment/letters
+letters 3.0 starts
+ready on port 8000
+$ kubectl delete -f letters.yaml
+deployment.apps "letters" deleted from default namespace
+
+## box 3: Find the first cause alone
+$ kubectl apply -f gift.yaml
+deployment.apps/gift created
+$ kubectl get pods
+NAME                    READY   STATUS    RESTARTS   AGE
+gift-6b8c9f6595-jh2m4   0/1     Pending   0          6s
+$ kubectl describe pod -l app=gift
+Name:             gift-6b8c9f6595-jh2m4
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             <none>
+Labels:           app=gift
+                  pod-template-hash=6b8c9f6595
+Annotations:      <none>
+Status:           Pending
+IP:               
+IPs:              <none>
+Controlled By:    ReplicaSet/gift-6b8c9f6595
+Containers:
+  gift:
+    Image:      bookshop:3.0
+    Port:       <none>
+    Host Port:  <none>
+    Requests:
+      memory:   500Gi
+    Readiness:  http-get http://:8000/readyz delay=0s timeout=1s period=2s #success=1 #failure=3
+    Environment:
+      APP:  gift
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-cx69w (ro)
+Conditions:
+  Type           Status
+  PodScheduled   False 
+Volumes:
+  kube-api-access-cx69w:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason            Age   From               Message
+  ----     ------            ----  ----               -------
+  Warning  FailedScheduling  7s    default-scheduler  0/1 nodes are available: 1 Insufficient memory. preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+(the reader changes gift.yaml: '500Gi' becomes '50Mi')
+$ kubectl apply -f gift.yaml
+deployment.apps/gift configured
+$ kubectl rollout status deployment/gift --timeout=120s
+Waiting for deployment "gift" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "gift" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "gift" rollout to finish: 1 old replicas are pending termination...
+deployment "gift" successfully rolled out
+$ kubectl get pods
+NAME                    READY   STATUS    RESTARTS   AGE
+gift-69455cdc47-wrrv9   1/1     Running   0          5s
+$ kubectl delete -f gift.yaml
+deployment.apps "gift" deleted from default namespace
+
+## box 4: Repair the image and the settings
+$ kubectl apply -f broken/
+deployment.apps/catalog created
+configmap/checkout-settings created
+deployment.apps/checkout created
+deployment.apps/reports created
+service/search created
+deployment.apps/search created
+$ kubectl get pods
+NAME                        READY   STATUS                       RESTARTS      AGE
+catalog-6d7c54d69b-clvpr    0/1     ImagePullBackOff             0             2m1s
+checkout-78fdbfc7cd-6fmds   0/1     CreateContainerConfigError   0             2m1s
+reports-7fcff78c97-kfmtw    0/1     CrashLoopBackOff             3 (49s ago)   2m1s
+search-5999554694-ftd8t     1/1     Running                      0             2m
+search-5999554694-vsgvt     1/1     Running                      0             2m
+$ kubectl describe pod -l app=catalog
+Name:             catalog-6d7c54d69b-clvpr
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             bookshop-control-plane/172.23.0.2
+Start Time:       Mon, 28 Dec 2026 13:22:48 -0700
+Labels:           app=catalog
+                  pod-template-hash=6d7c54d69b
+Annotations:      <none>
+Status:           Pending
+IP:               10.244.0.9
+IPs:
+  IP:           10.244.0.9
+Controlled By:  ReplicaSet/catalog-6d7c54d69b
+Containers:
+  catalog:
+    Container ID:   
+    Image:          bookshop:3.1
+    Image ID:       
+    Port:           <none>
+    Host Port:      <none>
+    State:          Waiting
+      Reason:       ImagePullBackOff
+    Ready:          False
+    Restart Count:  0
+    Readiness:      http-get http://:8000/readyz delay=0s timeout=1s period=2s #success=1 #failure=3
+    Environment:
+      APP:  catalog
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-q5sbr (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-q5sbr:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                 From               Message
+  ----     ------     ----                ----               -------
+  Normal   Scheduled  2m2s                default-scheduler  Successfully assigned default/catalog-6d7c54d69b-clvpr to bookshop-control-plane
+  Normal   Pulling    33s (x4 over 2m)    kubelet            Pulling image "bookshop:3.1"
+  Warning  Failed     33s (x4 over 119s)  kubelet            Failed to pull image "bookshop:3.1": failed to pull and unpack image "docker.io/library/bookshop:3.1": failed to resolve reference "docker.io/library/bookshop:3.1": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+  Warning  Failed     33s (x4 over 119s)  kubelet            Error: ErrImagePull
+  Normal   BackOff    7s (x6 over 119s)   kubelet            Back-off pulling image "bookshop:3.1"
+  Warning  Failed     7s (x6 over 119s)   kubelet            Error: ImagePullBackOff
+$ kubectl logs -l app=checkout
+Error from server (BadRequest): container "checkout" in pod "checkout-78fdbfc7cd-6fmds" is waiting to start: CreateContainerConfigError
+[exit 1]
+$ kubectl describe pod -l app=checkout
+Name:             checkout-78fdbfc7cd-6fmds
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             bookshop-control-plane/172.23.0.2
+Start Time:       Mon, 28 Dec 2026 13:22:48 -0700
+Labels:           app=checkout
+                  pod-template-hash=78fdbfc7cd
+Annotations:      <none>
+Status:           Pending
+IP:               10.244.0.10
+IPs:
+  IP:           10.244.0.10
+Controlled By:  ReplicaSet/checkout-78fdbfc7cd
+Containers:
+  checkout:
+    Container ID:   
+    Image:          bookshop:3.0
+    Image ID:       
+    Port:           <none>
+    Host Port:      <none>
+    State:          Waiting
+      Reason:       CreateContainerConfigError
+    Ready:          False
+    Restart Count:  0
+    Readiness:      http-get http://:8000/readyz delay=0s timeout=1s period=2s #success=1 #failure=3
+    Environment Variables from:
+      checkout-config  ConfigMap  Optional: false
+    Environment:
+      APP:  checkout
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-9ftgf (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-9ftgf:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age               From               Message
+  ----     ------     ----              ----               -------
+  Normal   Scheduled  2m2s              default-scheduler  Successfully assigned default/checkout-78fdbfc7cd-6fmds to bookshop-control-plane
+  Normal   Pulled     6s (x10 over 2m)  kubelet            Container image "bookshop:3.0" already present on machine and can be accessed by the pod
+  Warning  Failed     6s (x10 over 2m)  kubelet            Error: configmap "checkout-config" not found
+$ kubectl get configmaps
+NAME                DATA   AGE
+checkout-settings   1      2m2s
+kube-root-ca.crt    1      3m31s
+(the reader changes broken/catalog.yaml: '3.1' becomes '3.0')
+$ kubectl apply -f broken/catalog.yaml
+deployment.apps/catalog configured
+$ kubectl rollout status deployment/catalog --timeout=120s
+Waiting for deployment "catalog" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "catalog" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "catalog" rollout to finish: 1 old replicas are pending termination...
+deployment "catalog" successfully rolled out
+(the reader changes broken/checkout.yaml: 'checkout-config' becomes 'checkout-settings')
+$ kubectl apply -f broken/checkout.yaml
+deployment.apps/checkout configured
+$ kubectl rollout status deployment/checkout --timeout=120s
+Waiting for deployment "checkout" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "checkout" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "checkout" rollout to finish: 1 old replicas are pending termination...
+deployment "checkout" successfully rolled out
+$ kubectl get pods
+NAME                        READY   STATUS        RESTARTS      AGE
+catalog-5f8db666f9-5q7wd    1/1     Running       0             10s
+checkout-587df64bcf-6894b   1/1     Running       0             6s
+checkout-78fdbfc7cd-6fmds   0/1     Terminating   0             2m13s
+reports-7fcff78c97-kfmtw    0/1     OOMKilled     4 (61s ago)   2m13s
+search-5999554694-ftd8t     1/1     Running       0             2m12s
+search-5999554694-vsgvt     1/1     Running       0             2m12s
+
+## box 5: Find a stop from outside, and measure
+$ kubectl logs deployment/reports
+reports 3.0 starts
+reads the orders of this year
+$ kubectl describe pod -l app=reports
+Name:             reports-7fcff78c97-kfmtw
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             bookshop-control-plane/172.23.0.2
+Start Time:       Mon, 28 Dec 2026 13:22:49 -0700
+Labels:           app=reports
+                  pod-template-hash=7fcff78c97
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.11
+IPs:
+  IP:           10.244.0.11
+Controlled By:  ReplicaSet/reports-7fcff78c97
+Containers:
+  reports:
+    Container ID:   containerd://5f7017ceebfa132b4ff7c2e18fbff1cbeb727487f407c74f89cbebf7d96b959d
+    Image:          bookshop:3.0
+    Image ID:       docker.io/library/import-2026-12-28@sha256:e368d692e43397814303c73d2aaa3737b0ae73e5841122a771eacf6f7c1663d3
+    Port:           <none>
+    Host Port:      <none>
+    State:          Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Mon, 28 Dec 2026 13:24:49 -0700
+      Finished:     Mon, 28 Dec 2026 13:24:53 -0700
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Mon, 28 Dec 2026 13:23:55 -0700
+      Finished:     Mon, 28 Dec 2026 13:24:00 -0700
+    Ready:          False
+    Restart Count:  4
+    Limits:
+      memory:  40Mi
+    Requests:
+      memory:   40Mi
+    Readiness:  http-get http://:8000/readyz delay=0s timeout=1s period=2s #success=1 #failure=3
+    Environment:
+      APP:  reports
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-266dr (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-266dr:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                  From               Message
+  ----     ------     ----                 ----               -------
+  Normal   Scheduled  2m12s                default-scheduler  Successfully assigned default/reports-7fcff78c97-kfmtw to bookshop-control-plane
+  Normal   Pulled     12s (x5 over 2m11s)  kubelet            Container image "bookshop:3.0" already present on machine and can be accessed by the pod
+  Normal   Created    12s (x5 over 2m11s)  kubelet            Container created
+  Normal   Started    12s (x5 over 2m11s)  kubelet            Container started
+  Warning  Unhealthy  7s (x20 over 2m10s)  kubelet            Readiness probe failed: Get "http://10.244.0.11:8000/readyz": dial tcp 10.244.0.11:8000: connect: connection refused
+  Warning  BackOff    7s (x4 over 2m1s)    kubelet            Back-off restarting failed container reports in pod reports-7fcff78c97-kfmtw_default(242e98a8-84f4-46f7-98af-9dc1860f8f26)
+(the reader changes broken/reports.yaml: '40Mi' becomes '512Mi')
+$ kubectl apply -f broken/reports.yaml
+deployment.apps/reports configured
+$ kubectl rollout status deployment/reports --timeout=120s
+Waiting for deployment "reports" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "reports" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "reports" rollout to finish: 1 old replicas are pending termination...
+deployment "reports" successfully rolled out
+$ kubectl exec deployment/reports -- python peak.py
+highest use: 115 MiB
+(the reader changes broken/reports.yaml: '512Mi' becomes '256Mi')
+$ kubectl apply -f broken/reports.yaml
+deployment.apps/reports configured
+$ kubectl rollout status deployment/reports --timeout=120s
+Waiting for deployment "reports" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "reports" rollout to finish: 1 old replicas are pending termination...
+deployment "reports" successfully rolled out
+$ kubectl get pods
+NAME                        READY   STATUS        RESTARTS   AGE
+catalog-5f8db666f9-5q7wd    1/1     Running       0          41s
+checkout-587df64bcf-6894b   1/1     Running       0          37s
+reports-69fc8469f-6jc8k     1/1     Terminating   0          31s
+reports-7c499c8bc9-5flc6    1/1     Running       0          8s
+search-5999554694-ftd8t     1/1     Running       0          2m43s
+search-5999554694-vsgvt     1/1     Running       0          2m43s
+
+## box 6: Fill the empty list
+$ kubectl exec deployment/catalog -- python ask.py http://search
+no answer from http://search: Connection refused
+command terminated with exit code 1
+[exit 1]
+$ kubectl get endpointslices
+NAME           ADDRESSTYPE   PORTS     ENDPOINTS    AGE
+kubernetes     IPv4          6443      172.23.0.2   4m21s
+search-lszcf   IPv4          <unset>   <unset>      2m43s
+$ kubectl get pods --show-labels
+NAME                        READY   STATUS    RESTARTS   AGE     LABELS
+catalog-5f8db666f9-5q7wd    1/1     Running   0          42s     app=catalog,pod-template-hash=5f8db666f9
+checkout-587df64bcf-6894b   1/1     Running   0          38s     app=checkout,pod-template-hash=587df64bcf
+reports-7c499c8bc9-5flc6    1/1     Running   0          9s      app=reports,pod-template-hash=7c499c8bc9
+search-5999554694-ftd8t     1/1     Running   0          2m44s   app=search,pod-template-hash=5999554694
+search-5999554694-vsgvt     1/1     Running   0          2m44s   app=search,pod-template-hash=5999554694
+(the reader changes broken/search-service.yaml: 'search-api' becomes 'search')
+$ kubectl apply -f broken/search-service.yaml
+service/search configured
+$ kubectl exec deployment/catalog -- python ask.py http://search
+200 search: 2 books found
+$ kubectl get endpointslices
+NAME           ADDRESSTYPE   PORTS   ENDPOINTS                 AGE
+kubernetes     IPv4          6443    172.23.0.2                4m26s
+search-lszcf   IPv4          8000    10.244.0.12,10.244.0.13   2m48s
+$ kubectl get pods
+NAME                        READY   STATUS    RESTARTS   AGE
+catalog-5f8db666f9-5q7wd    1/1     Running   0          46s
+checkout-587df64bcf-6894b   1/1     Running   0          42s
+reports-7c499c8bc9-5flc6    1/1     Running   0          13s
+search-5999554694-ftd8t     1/1     Running   0          2m48s
+search-5999554694-vsgvt     1/1     Running   0          2m48s
+
+## box 7: Look into a container with no shell
+$ docker build -t covers:1.0 -f Dockerfile.covers .
+sha256:acfc7a45f9ce1f2e466e7786692dac7c2f044ba693f45fb5a352e94b41b5ead5
+$ kind load docker-image covers:1.0 --name bookshop
+Image: "covers:1.0" with ID "sha256:acfc7a45f9ce1f2e466e7786692dac7c2f044ba693f45fb5a352e94b41b5ead5" not yet present on node "bookshop-control-plane", loading...
+$ kubectl apply -f covers.yaml
+pod/covers created
+$ kubectl wait --for=condition=Ready pod/covers --timeout=60s
+pod/covers condition met
+$ kubectl exec covers -- sh
+error: Internal error occurred: Internal error occurred: error executing command in container: failed to exec in container: failed to start exec "6fdca7c439b131b16be00816055514fb398b668347bedc36276bf6c12c3a7ac9": OCI runtime exec failed: exec failed: unable to start container process: exec: "sh": executable file not found in $PATH
+[exit 1]
+$ kubectl debug covers -i --image=busybox:1.37 --target=covers -- sh -c 'sleep 2; wget -qO- http://localhost:8000'
+Targeting container "covers". If you don't see processes from this container it may be because the container runtime doesn't support this feature.
+--profile=legacy is deprecated and will be removed in the future. It is recommended to explicitly specify a profile, for example "--profile=general".
+Defaulting debug container name to debugger-7m9s9.
+All commands and output from this session will be recorded in container logs, including credentials and sensitive information passed through the command prompt.
+If you don't see a command prompt, try pressing enter.
+$ kubectl delete pod covers
+pod "covers" deleted from default namespace
+$ kubectl apply -f daniel.yaml
+rolebinding.rbac.authorization.k8s.io/daniel-looks created
+$ kubectl auth can-i get pods --as=daniel
+yes
+$ kubectl auth can-i get secrets --as=daniel
+no
+[exit 1]
+
+## box 8: Save the traces, then go back
+$ kubectl set image deployment/catalog catalog=bookshop:9.9
+deployment.apps/catalog image updated
+$ kubectl get pods -l app=catalog
+NAME                       READY   STATUS         RESTARTS   AGE
+catalog-5f8db666f9-5q7wd   1/1     Running        0          2m24s
+catalog-77ddf854bb-7qkf8   0/1     ErrImagePull   0          17s
+$ kubectl get events --sort-by=.lastTimestamp > events.txt
+
+$ kubectl rollout undo deployment/catalog
+deployment.apps/catalog rolled back
+$ kubectl rollout status deployment/catalog
+Waiting for deployment spec update to be observed...
+Waiting for deployment "catalog" rollout to finish: 1 old replicas are pending termination...
+deployment "catalog" successfully rolled out
+$ kubectl get pods -l app=catalog
+NAME                       READY   STATUS        RESTARTS   AGE
+catalog-5f8db666f9-5q7wd   1/1     Running       0          2m33s
+catalog-77ddf854bb-7qkf8   0/1     Terminating   0          26s
+$ grep 9.9 events.txt
+4m28s       Normal    SuccessfulCreate          replicaset/search-5999554694          Created pod: search-5999554694-ftd8t
+4m28s       Normal    Scheduled                 pod/search-5999554694-ftd8t           Successfully assigned default/search-5999554694-ftd8t to bookshop-control-plane
+4m28s       Normal    ScalingReplicaSet         deployment/search                     Scaled up replica set search-5999554694 from 0 to 2
+4m28s       Normal    Scheduled                 pod/search-5999554694-vsgvt           Successfully assigned default/search-5999554694-vsgvt to bookshop-control-plane
+4m28s       Normal    SuccessfulCreate          replicaset/search-5999554694          Created pod: search-5999554694-vsgvt
+4m27s       Normal    Created                   pod/search-5999554694-ftd8t           Container created
+4m27s       Normal    Pulled                    pod/search-5999554694-vsgvt           Container image "bookshop:3.0" already present on machine and can be accessed by the pod
+4m27s       Normal    Created                   pod/search-5999554694-vsgvt           Container created
+4m27s       Normal    Pulled                    pod/search-5999554694-ftd8t           Container image "bookshop:3.0" already present on machine and can be accessed by the pod
+4m26s       Warning   Unhealthy                 pod/search-5999554694-ftd8t           Readiness probe failed: Get "http://10.244.0.13:8000/readyz": dial tcp 10.244.0.13:8000: connect: connection refused
+4m26s       Normal    Started                   pod/search-5999554694-vsgvt           Container started
+4m26s       Normal    Started                   pod/search-5999554694-ftd8t           Container started
+4m25s       Warning   Unhealthy                 pod/search-5999554694-vsgvt           Readiness probe failed: Get "http://10.244.0.12:8000/readyz": dial tcp 10.244.0.12:8000: connect: connection refused
+83s         Warning   Unhealthy                 pod/search-5999554694-ftd8t           Readiness probe failed: Get "http://10.244.0.13:8000/readyz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+82s         Warning   Unhealthy                 pod/search-5999554694-vsgvt           Readiness probe failed: Get "http://10.244.0.12:8000/readyz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+65s         Normal    Killing                   pod/covers                            Stopping container debugger-7m9s9
+13s         Normal    Pulling                   pod/catalog-77ddf854bb-7qkf8          Pulling image "bookshop:9.9"
+11s         Warning   Failed                    pod/catalog-77ddf854bb-7qkf8          Failed to pull image "bookshop:9.9": failed to pull and unpack image "docker.io/library/bookshop:9.9": failed to resolve reference "docker.io/library/bookshop:9.9": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+10s         Normal    BackOff                   pod/catalog-77ddf854bb-7qkf8          Back-off pulling image "bookshop:9.9"
+
+## again, for the film: one server
+(the reader changes gift.yaml: '500Gi' becomes '50Mi')
+(the reader changes broken/checkout.yaml: '3.0' becomes '3.1')
+(the reader changes broken/checkout.yaml: '3.1' becomes '3.0')
+$ kubectl delete deployment --all; kubectl delete service search
+No resources found
+Error from server (NotFound): services "search" not found
+[exit 1]
+
+## the task
+$ kubectl apply -f task/profile.yaml
+deployment.apps/profile created
+$ kubectl get pods -l app=profile
+NAME                       READY   STATUS    RESTARTS      AGE
+profile-7999d7d744-pd67f   1/1     Running   3 (16s ago)   62s
+$ kubectl logs deployment/profile --previous
+profile 3.0 starts
+ready on port 8000
+$ kubectl describe pod -l app=profile
+Name:             profile-7999d7d744-pd67f
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             bookshop-control-plane/172.23.0.2
+Start Time:       Mon, 28 Dec 2026 13:41:22 -0700
+Labels:           app=profile
+                  pod-template-hash=7999d7d744
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.38
+IPs:
+  IP:           10.244.0.38
+Controlled By:  ReplicaSet/profile-7999d7d744
+Containers:
+  profile:
+    Container ID:   containerd://92b0ee96433e145c1e43305b54bfdc72594ed8e3e474782aabca21fa655c3e4c
+    Image:          bookshop:3.0
+    Image ID:       docker.io/library/import-2026-12-28@sha256:e368d692e43397814303c73d2aaa3737b0ae73e5841122a771eacf6f7c1663d3
+    Port:           <none>
+    Host Port:      <none>
+    State:          Waiting
+      Reason:       CrashLoopBackOff
+    Last State:     Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Mon, 28 Dec 2026 13:42:09 -0700
+      Finished:     Mon, 28 Dec 2026 13:42:23 -0700
+    Ready:          False
+    Restart Count:  3
+    Liveness:       http-get http://:8080/healthz delay=0s timeout=1s period=5s #success=1 #failure=3
+    Readiness:      http-get http://:8000/readyz delay=0s timeout=1s period=2s #success=1 #failure=3
+    Environment:
+      APP:  profile
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-9lfvk (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-9lfvk:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                 From               Message
+  ----     ------     ----                ----               -------
+  Normal   Scheduled  65s                 default-scheduler  Successfully assigned default/profile-7999d7d744-pd67f to bookshop-control-plane
+  Normal   Pulled     19s (x4 over 64s)   kubelet            Container image "bookshop:3.0" already present on machine and can be accessed by the pod
+  Normal   Created    19s (x4 over 64s)   kubelet            Container created
+  Normal   Started    18s (x4 over 63s)   kubelet            Container started
+  Warning  Unhealthy  15s (x12 over 63s)  kubelet            Readiness probe failed: Get "http://10.244.0.38:8000/readyz": dial tcp 10.244.0.38:8000: connect: connection refused
+  Warning  Unhealthy  5s (x12 over 60s)   kubelet            Liveness probe failed: Get "http://10.244.0.38:8080/healthz": dial tcp 10.244.0.38:8080: connect: connection refused
+  Normal   Killing    5s (x4 over 50s)    kubelet            Container profile failed liveness probe, will be restarted
+  Warning  BackOff    4s                  kubelet            Back-off restarting failed container profile in pod profile-7999d7d744-pd67f_default(5aa0f43f-fdee-4e77-90d9-f683b4df7235)
+(the reader changes task/profile.yaml: '8080' becomes '8000')
+$ kubectl apply -f task/profile.yaml
+deployment.apps/profile configured
+$ kubectl rollout status deployment/profile --timeout=120s
+Waiting for deployment "profile" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "profile" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "profile" rollout to finish: 1 old replicas are pending termination...
+deployment "profile" successfully rolled out
+$ kubectl get pods -l app=profile
+NAME                       READY   STATUS    RESTARTS   AGE
+profile-846f844784-qh6fq   1/1     Running   0          68s
+$ kubectl get pods
+NAME                       READY   STATUS    RESTARTS   AGE
+profile-846f844784-qh6fq   1/1     Running   0          68s
+$ kind delete cluster --name bookshop
+Deleting cluster "bookshop" ...
+Deleted nodes: ["bookshop-control-plane"]
+end
+Mon Dec 28 13:43:38 MST 2026
