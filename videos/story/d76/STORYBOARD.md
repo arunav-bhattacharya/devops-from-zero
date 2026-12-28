@@ -34,7 +34,7 @@
 | 6 | What is a success rate? |  | 33 s |
 | 7 | One table gets the new soup | Restaurant | 29 s |
 | 8 | The soup and the shop | Restaurant | 29 s |
-| 9 | What is a canary release? |  | 33 s |
+| 9 | What is a canary release? |  | 32 s |
 | 10 | Two versions side by side |  | 27 s |
 | 11 | What is a weight? |  | 35 s |
 | 12 | When does the wheel turn? |  | 36 s |
@@ -44,8 +44,8 @@
 | 16 | Two thousand customers |  | 27 s |
 | 17 | Two groups in one table |  | 34 s |
 | 18 | Is it only chance? |  | 33 s |
-| 19 | A large group is calm |  | 30 s |
-| 20 | Decide before you look |  | 38 s |
+| 19 | A large group is calm |  | 42 s |
+| 20 | Decide before you look |  | 49 s |
 | 21 | Back in seconds |  | 37 s |
 | 22 | Who did not pay? |  | 35 s |
 | 23 | The repair, in three steps |  | 32 s |
@@ -59,7 +59,7 @@
 | 31 | Dos and don’ts |  | 39 s |
 | 32 | Lamp is paid, and your turn |  | 37 s |
 
-Total: about 18:14.
+Total: about 18:36.
 
 ### 1. A button that does nothing
 
@@ -159,7 +159,7 @@ Total: about 18:14.
 
 1. For software, this way has a name: a canary release.
 2. A few real customers get the new version: the new group. All others are the old group.
-3. The name comes from a small bird. Miners took it with them, and it showed bad air early.
+3. A canary is a small bird. Miners took it with them, because it showed bad air early.
 4. Think of one thousand customers. If all get the new page, eighty have a dead button.
 5. If only fifty get it, four have a dead button.
 6. The fault is the same. But far fewer people feel it, and you can still see it.
@@ -270,20 +270,24 @@ Total: about 18:14.
 2. The lowest group has ninety-six. All groups are near each other.
 3. In a group of one hundred, one customer is only one point.
 4. So the ninety-one of the new group is hardly chance. It is probably the page.
-5. This is the rule: the smaller a group, the more it jumps with no reason.
+5. This is the rule: the smaller a group, the more it jumps by chance.
 6. But a larger group has a price: more time, and more people who feel a fault.
+7. Two thousand customers come to Wheelhouse each day, so five percent are one hundred in one day.
+8. With one percent, Tom waits five days. With fifty, one thousand people get the new page.
 
 ### 20. Decide before you look
 
-**Picture:** A paper with the title “Before the release”. Two lines are written on it, each at its word: “Wait for: 100 customers in the new group” and “Go back: 5 points lower, or more”. At “each person” three people with speech signs: “One more hour?”. Then two rows with 100 releases each as small squares: “100 customers: 89 of 100 bad pages found” and “200 customers: 94 of 100”. The squares that are not found stay grey.
+**Picture:** A paper with the title “Before the release”. Two lines are written on it, each at its word: “Wait for: 100 customers in the new group” and “Go back: 5 points lower, or more”. At “each person” three people with speech signs: “One more hour?”. Then 100 releases of a good page as small squares, two times: “Limit 2 points: 14 go back by chance” (14 squares red) and “Limit 5 points: fewer than 1 goes back”. At “bad page” two other cards come in their place: “100 customers: 89 of 100 bad pages found” and “200 customers: 94 of 100”. The squares that are not found stay grey.
 
 1. So Tom writes two numbers on paper, before the release.
 2. The first: he waits for one hundred customers in the new group. Before that, he decides nothing.
 3. The second is the limit: when the new group is five points lower, he goes back.
 4. Why before? Because later, each person finds a reason to wait one more hour.
-5. Does this rule find each bad page? Tom played ten thousand releases with dice.
-6. With one hundred customers, it finds a page like this in about nine of ten releases.
-7. With two hundred, it is nineteen of twenty. So he looks again at each larger step.
+5. Why five? Tom played ten thousand releases with dice, for a good page and for a bad one.
+6. With a limit of two, chance alone sends fourteen of one hundred good pages back.
+7. With a limit of five, it is fewer than one.
+8. And a bad page? With one hundred customers, the rule finds it in about nine of ten releases.
+9. With two hundred, it is nineteen of twenty. So he looks again at each larger step.
 
 ### 21. Back in seconds
 

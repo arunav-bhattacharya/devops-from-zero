@@ -44,9 +44,11 @@ docker compose down
 Change the number in `nginx/groups.conf`. Then test the file, and give the reload:
 
 ```bash
-docker compose exec nginx nginx -t
-docker compose exec nginx nginx -s reload
+docker compose exec -T nginx nginx -t < /dev/null
+docker compose exec -T nginx nginx -s reload < /dev/null
 ```
+
+`< /dev/null` gives `exec` an empty input. Without it, `exec` can take the next pasted line as its input.
 
 For the way back, take the line with `new` out. nginx does not accept `0%`.
 

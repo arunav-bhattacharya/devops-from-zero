@@ -38,7 +38,9 @@ SLOTS = {
     "a": {"wide": [-140, 180], "phone": [-126, 175]},
     "b": {"wide": [140, 180], "phone": [126, 175]},
 }
-OLD, NEW, BAD, OFF = {"pods": [None, "on"], "off": False}, {"pods": [None, "purple"], "off": False}, {"pods": [None, "red"], "off": False}, {"pods": [None, None], "off": True}
+# as in the film: slate = the old page, blue = the new one, violet = the flag
+FLAG = {"pods": [None, "purple"], "off": False}
+OLD, NEW, BAD, OFF = {"pods": [None, "stopped"], "off": False}, {"pods": [None, "blue"], "off": False}, {"pods": [None, "red"], "off": False}, {"pods": [None, None], "off": True}
 
 
 def rows(*marks):
@@ -110,7 +112,7 @@ STEPS = [
              ["a", "b"], [("a", "req"), ("b", "req", 500)], [("a", "98 of 100", "mint"), ("b", "91 of 100", "danger")], b=BAD),
         beat("The gap is almost 8 points, over the limit, so the new page goes back.", "The gap is almost eight points, over the limit, so the new page goes back.",
              ["rate"], [], [("a", "98 of 100", "mint"), ("b", "over the limit", "danger")], rate=HIGH),
-    ], ("warn", "The trap", "A small group jumps with no reason. Do not decide too early."),
+    ], ("warn", "The trap", "A small group jumps by chance. Do not decide too early."),
         a=OLD, b=NEW, rate=LOW, paper={"name": "Plan", **rows(("", None), ("", None))}),
 
     step("Go back first, then look", ["tom", "rate", "paper", "a", "b"], ["tom", "a", "b"], [
@@ -147,7 +149,7 @@ STEPS = [
         beat("Each flag gets an end date, because old switches stay in the code.", None,
              ["paper"], [], [("paper", "then delete it", "sand")], paper=rows(("invoice 0", "ok"), ("end date", "ok"))),
     ], ("warn", "The trap", "Two flags make four ways through the code. Somebody must test each way."),
-        post={"on": "laptop", "name": "Shop"}, a={**OLD, "name": "Flag off"}, b={**NEW, "name": "Flag on"}, paper={"name": "flags.json", **rows(("invoice 5", None), ("", None))}),
+        post={"on": "laptop", "name": "Shop"}, a={**OLD, "name": "Flag off"}, b={**FLAG, "name": "Flag on"}, paper={"name": "flags.json", **rows(("invoice 5", None), ("", None))}),
 
     step("Choose by the number of customers", ["alice", "paper", "a", "b"], ["alice", "a", "b"], [
         beat("With 10 customers a day, no group is ever large enough. Test on an old phone.", "With ten customers a day, no group is ever large enough. Test on an old phone.",

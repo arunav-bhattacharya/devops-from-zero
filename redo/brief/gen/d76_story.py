@@ -103,7 +103,7 @@ A customer with a dead button says nothing and leaves. So in a shop, the numbers
   bars for 1,000 customers. At “eighty” the first one: “all get the new page: 80 dead buttons”, red. At “four” the second one: “50 get the new page: 4 dead buttons”, short.""", """
 For software, this way has a name: a canary release.
 A few real customers get the new version: the new group. All others are the old group.
-The name comes from a small bird. Miners took it with them, and it showed bad air early.
+A canary is a small bird. Miners took it with them, because it showed bad air early.
 Think of one thousand customers. If all get the new page, eighty have a dead button.
 If only fifty get it, four have a dead button.
 The fault is the same. But far fewer people feel it, and you can still see it.""", {2: .6, 4: .4, 5: .5}),
@@ -195,18 +195,22 @@ Now the same test with ten groups of one hundred customers.
 The lowest group has ninety-six. All groups are near each other.
 In a group of one hundred, one customer is only one point.
 So the ninety-one of the new group is hardly chance. It is probably the page.
-This is the rule: the smaller a group, the more it jumps with no reason.
-But a larger group has a price: more time, and more people who feel a fault.""", {2: .6, 4: .5, 5: .5}),
+This is the rule: the smaller a group, the more it jumps by chance.
+But a larger group has a price: more time, and more people who feel a fault.
+Two thousand customers come to Wheelhouse each day, so five percent are one hundred in one day.
+With one percent, Tom waits five days. With fifty, one thousand people get the new page.""", {2: .6, 4: .5, 5: .5}),
 
  step("Decide before you look", """A paper with the title “Before the release”. Two lines are written on it, each at its word: “Wait for: 100 customers in the new group” and “Go back: 5 points lower, or more”. At “each person” three people with speech signs: “One more hour?”.
-  Then two rows with 100 releases each as small squares: “100 customers: 89 of 100 bad pages found” and “200 customers: 94 of 100”. The squares that are not found stay grey.""", """
+  Then 100 releases of a good page as small squares, two times: “Limit 2 points: 14 go back by chance” (14 squares red) and “Limit 5 points: fewer than 1 goes back”. At “bad page” two other cards come in their place: “100 customers: 89 of 100 bad pages found” and “200 customers: 94 of 100”. The squares that are not found stay grey.""", """
 So Tom writes two numbers on paper, before the release.
 The first: he waits for one hundred customers in the new group. Before that, he decides nothing.
 The second is the limit: when the new group is five points lower, he goes back.
 Why before? Because later, each person finds a reason to wait one more hour.
-Does this rule find each bad page? Tom played ten thousand releases with dice.
-With one hundred customers, it finds a page like this in about nine of ten releases.
-With two hundred, it is nineteen of twenty. So he looks again at each larger step.""", {2: .4, 3: .6, 6: .4}),
+Why five? Tom played ten thousand releases with dice, for a good page and for a bad one.
+With a limit of two, chance alone sends fourteen of one hundred good pages back.
+With a limit of five, it is fewer than one.
+And a bad page? With one hundred customers, the rule finds it in about nine of ten releases.
+With two hundred, it is nineteen of twenty. So he looks again at each larger step.""", {2: .4, 3: .6, 6: .4, 7: .5, 8: .4}),
 
  step("Back in seconds", """The editor with groups.conf: the line `5%    new;` goes away at “deletes”, and the block closes. Then the terminal: docker compose exec nginx nginx -t (the real line “test is successful”), typed: docker compose exec nginx nginx -s
   reload. In the big picture the way to shop-new goes grey at “new settings”; the open requests on it still end, green. Then the customers all go to shop-old. The real table with one row, “old”.""", """

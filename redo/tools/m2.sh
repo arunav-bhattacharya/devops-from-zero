@@ -31,10 +31,10 @@ here() { echo "[$1, so this runs here]" >&2; export NODE_PATH=~/.cache/explainer
 [[ $DFZ_PLACE = here || $DFZ_PLACE = labhere ]] && { export TMPDIR="$T" DOCKER_CONFIG="${DOCKER_CONFIG:-$HOME/.docker}" DOCKER_HOST="${DOCKER_HOST:-$(docker context inspect --format "{{.Endpoints.docker.Host}}" 2>/dev/null)}"; export NODE_PATH=~/.cache/explainer-video/node_modules; "${C[@]//@T/$T}" 2>&1 | tidy; exit ${PIPESTATUS[0]}; }
 # many helpers at one moment: ssh refuses some of them, so try again
 for n in 1 2 3 4 5 no; do [ $n = no ] && here "the second Mac does not answer"; "${SSH[@]}" $H "mkdir -p $D/build/engine $D/build/story/$id $D/redo/{site,tools,content/lessons,content/stage,brief/gen,brief/runs} $D/videos/story/$id $D/docs/stories/notes $D/labs dfz-mirror/tmp/$N && ln -sfn ../labs $D/redo/labs" 2>/dev/null && break; sleep $((RANDOM % 3 + 1)); done
-up() { rsync -az --exclude __pycache__ --exclude .DS_Store --exclude node_modules --exclude .terraform -e "${SSH[*]}" "$@"; }
+up() { rsync -az --exclude __pycache__ --exclude .DS_Store --exclude node_modules --exclude .terraform -e "${SSH[*]}" "$@"; local c=$?; [ $c = 24 ] && return 0; return $c; }      # 24: a file went away while it was copied, because a helper works there
 one() { if [ -d "$1" ]; then up --delete "$1/" "$H:$D/$1/"; elif [ -e "$1" ]; then up "$1" "$H:$D/$1"; fi; }
 shared() { for p in build/engine redo/site redo/tools labs; do one $p || return 1; done; up videos/story/*.js videos/story/cv.json "$H:$D/videos/story/" && up redo/content/*.json "$H:$D/redo/content/" && up redo/brief/gen/people.py "$H:$D/redo/brief/gen/"; }
-own() { if [ -d "redo/brief/runs/$id" ]; then up "redo/brief/runs/$id/" "$H:$D/redo/brief/runs/$id/" || return 1; fi      # with no --delete: a lab can write its log there right now
+own() { if [ -d "redo/brief/runs/$id" ]; then up -u "redo/brief/runs/$id/" "$H:$D/redo/brief/runs/$id/" || return 1; fi      # no --delete, and -u: a lab can write its log there right now
   for p in "videos/story/$id" "redo/content/lessons/$id.json" "redo/content/stage/$id.stage.json" "docs/stories/notes/$id.md" redo/brief/gen/$id*.py; do one "$p" || return 1; done; }
 # the shared files: one copy at a time, because --delete of one copy removes the half-written file of another one
 export H D id; export -f up one shared; export SSHS="${SSH[*]}"

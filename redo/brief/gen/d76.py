@@ -55,7 +55,7 @@ The status codes that you know do not help here. A `200` says "the server gave a
 S1 = """Count how many customers open the page, and how many of them pay. Divide the second number by the first one.
 
 ```text
-paid 9  :  opened 10  =  0.9   ->  90 of 100
+9 paid : 10 opened = 0.9 = 90 of 100
 ```
 
 This is the success rate. *Of 100* and *percent* are the same thing: 90 percent is 90 of 100.
@@ -151,7 +151,17 @@ What does this mean for a decision? The script `limit.py` plays 10,000 releases 
 | 200 | 0 of 100 | 94.2 of 100 |
 | 500 | 0 of 100 | 99.2 of 100 |
 
-With 20 customers, the rule is wrong very often, in both directions. With 100, it finds a fault of this size in about nine of ten releases. A smaller fault needs a larger group. If only 1 of 100 customers has a dead button, a group of 100 cannot show it."""
+With 20 customers, the rule is wrong very often, in both directions. With 100, it finds a fault of this size in about nine of ten releases.
+
+Why 5 points? The limit must be larger than the jumps of chance, and smaller than the fault that you want to find. The fault here is 8 points. We tried three limits with 100 customers:
+
+| Limit | A good page goes back | A bad page goes back |
+|---|---|---|
+| 2 points | 14.1 of 100 releases | 99.2 of 100 |
+| 3 points | 5.4 of 100 | 97.9 of 100 |
+| 5 points | 0.4 of 100 | 88.6 of 100 |
+
+A low limit finds more, but chance alone sends more good pages back. A smaller fault needs a larger group. If only 1 of 100 customers has a dead button, a group of 100 cannot show it."""
 
 S4 = """Go back first, then look for the cause. For nginx, the way back is one line less and one reload.
 
@@ -262,10 +272,12 @@ Our flag is a file, and this is enough for one small app. With many apps, teams 
 S7 = """First count your customers, then choose the tool. The group must get large enough in a time that you can wait.
 
 ```text
-customers a day  x  weight  =  new group after one day
-          2,000  x    5 %   =  100
-             10  x    5 %   =  0.5
+a day  x  weight  =  new group
+2,000  x     5 %  =  100 in one day
+   10  x     5 %  =  0.5 in one day
 ```
+
+This also answers the question "why 5 percent?". You want 100 customers in the new group. With 1 percent, the shop with 2,000 customers a day waits five days for them. With 50 percent, 1,000 customers get a page that you do not trust yet. So take the smallest weight that fills the group in a time that you can wait.
 
 | Your case | Use |
 |---|---|
@@ -284,7 +296,8 @@ def step(title, minutes, steps, expect, src):
 
 
 LOGS = "docker compose logs --no-log-prefix nginx | python3 compare.py "
-RELOAD = "docker compose exec nginx nginx -s reload\nsleep 2"
+# "< /dev/null": exec takes the next pasted lines as its input in a terminal that sends them one by one (paste.log)
+RELOAD = "docker compose exec -T nginx nginx -s reload < /dev/null\nsleep 2"
 T0 = step("Make your own browser old", 6,
     ["Open the folder `labs/wheelhouse-canary` in the terminal. Run the box. It starts nginx and the two shops, and it shows the command in the new page.",
      "Open `http://localhost:8082/pay` in Chrome on your computer. This is the new page, without nginx. Press \"Pay now\".",
@@ -320,7 +333,7 @@ T4 = step("Go back, find the cause, start again", 8,
      "Run the next three lines. The new page gets 25 percent.",
      "Run the last two lines, and compare the groups."],
     "@@T4@@",
-    "sed -i.bak '/new;/d' nginx/groups.conf\ndocker compose exec nginx nginx -t\n" + RELOAD + "\n" + LOGS + "2000 --browser\nsed -i.bak 's/pay-new/pay-repaired/' compose.yaml\ndocker compose up -d --wait shop-new\nprintf 'split_clients $visitor $group {\\n    25%%   new;\\n    *     old;\\n}\\n' > nginx/groups.conf\n" + RELOAD + "\npython3 customers.py 2000\n" + LOGS + "2000")
+    "sed -i.bak '/new;/d' nginx/groups.conf\ndocker compose exec -T nginx nginx -t < /dev/null\n" + RELOAD + "\n" + LOGS + "2000 --browser\nsed -i.bak 's/pay-new/pay-repaired/' compose.yaml\ndocker compose up -d --wait shop-new\nprintf 'split_clients $visitor $group {\\n    25%%   new;\\n    *     old;\\n}\\n' > nginx/groups.conf\n" + RELOAD + "\npython3 customers.py 2000\n" + LOGS + "2000")
 T5 = step("Turn the wheel for each request", 4,
     ["Run the first three lines of the box. Now nginx chooses with the number of the request, not of the customer.",
      "Run the next line. One customer opens the page 40 times, and the line counts each kind of button.",
@@ -387,7 +400,7 @@ L = {
     "analogy_part": 2,
     "analogy": "The film compares the new version with a new soup. The cook gives it to one table first, and she looks at the plates that come back. This picture stops at one place: the cook can ask the guests. A customer with a dead button says nothing and leaves, so in a shop, the numbers must speak.",
     "in_your_world": "You meet this in the plan of a release: \"5 percent on Tuesday, all on Thursday\". You meet flags in code reviews, as an `if` with a name such as `new-checkout`. And you meet the two groups in a meeting, when somebody says that the new page is better. Then ask: how many customers were in each group, and in which hours?",
-    "mistake": "The usual mistake is to look too early. After ten minutes, the new group has 20 customers, and all of them paid. The team is happy and gives the page to all. But with 20 customers, our rule missed the bad page in 39 of 100 releases. Write down the size of the group first, and wait for it.",
+    "mistake": "The usual mistake is to look too early. After some hours, the new group has 20 customers, and all of them paid. The team is happy and gives the page to all. But with 20 customers, our rule missed the bad page in 39 of 100 releases. Write down the size of the group first, and wait for it.",
     "compare": {
         "title": "Which question does each tool ask?",
         "head": ["Tool", "It asks", "It finds", "It misses"],
@@ -487,7 +500,7 @@ window.addEventListener("error", (e) => {
 
 The limit of 5 points is a choice. A lower limit finds smaller faults, but it also sends more good pages back. We tried 200 customers and a limit of 4 points. The script found 98.3 of 100 bad pages. It sent 0.1 of 100 good pages back.
 
-**Do not look again and again with a small group.** Each look is a new chance for a bad accident. A team that looks each five minutes, and stops at the first bad number, sends many good versions back. So decide only at the group size that you wrote down."""},
+**Do not look again and again with a small group.** Each look is a new chance for a bad accident. We played 10,000 releases of a good page. A team that looks one time, at 100 customers, sent 0.4 of 100 back. A team that looks after each 5 customers, and stops at the first bad number, sent 22.2 of 100 back. So decide only at the group size that you wrote down."""},
     "sources": [
         {"title": "nginx: split_clients", "url": "https://nginx.org/en/docs/http/ngx_http_split_clients_module.html"},
         {"title": "nginx: control, and what a reload does", "url": "https://nginx.org/en/docs/control.html"},

@@ -39,7 +39,7 @@
   // step 12: two requests of one customer
   S[12] = function () {
     var Y = 104, W = C.W(Y), s, tok = function (id, n, c) { return part('<g id="' + id + '" opacity="0"><g class="own"><circle r="19" fill="#fff"/><circle r="16" fill="' + c + '"/><text y="7.500" text-anchor="middle" style="font-size:22px;font-weight:700;fill:#fff">' + n + '</text></g></g>', { on: 0, cls: 'keep' }); };
-    s = C.phone(120, 112, 150, 262, tx(146, 178, 'Bicycle', 20, INK, 650) + tx(146, 204, 'lamp', 20, INK, 650) + C.lamp(186, 240, .62) + C.btn(144, 286, 102, 38, 'Pay', '#2F7F8C', 20), { on: 0, now: ['4@customer', '5@customer'] }) + C.line('M280,' + W.cy + ' H380', '#9DB0D0', 4, { on: 0 }, [390, W.cy]);
+    s = C.phone(120, 112, 150, 262, tx(146, 178, 'Bicycle', 20, INK, 650) + tx(146, 204, 'lamp', 20, INK, 650) + C.lamp(186, 240, .62) + C.btn(144, 286, 102, 38, 'Pay now', '#2F7F8C', 20), { on: 0, now: ['4@customer', '5@customer'] }) + C.line('M280,' + W.cy + ' H380', '#9DB0D0', 4, { on: 0 }, [390, W.cy]);
     s += C.world(Y, { nginx: { on: 0, now: ['1@nginx', '6@nginx'] }, old: { on: 0, now: ['3@old'] }, 'new': { on: 0, now: [] }, wOld: { on: 0 }, wNew: { on: 0 } });
     s += C.wheel('w12a', 440, 340, 44, { on: 1, now: ['1@wheel', '5@wheel'], wait: '@wheel' }) + C.wheel('w12b', 554, 340, 44, { on: 2, off: '5@one', wait: '@each' });
     s += C.req(906, Y + 286, 1, 'open the page', C.NEW, { on: 2, now: ['2@open', '5@result'], wait: '@open+900' }) + C.req(860, Y + 114, 2, 'pay', C.BAD, { on: 2, off: '5@one', now: ['2@pay', '3@old'], wait: '@old' }) + t.txt(1184, Y + 123, 'Number? Not known', { on: 3, off: '5@one', wait: '@not' }, { a: 'end', s: 'font-size:23px;' + BADT }) + C.req(1090, Y + 286, 2, 'pay', C.NEW, { on: 5, now: ['5@result'], wait: '@result' });
