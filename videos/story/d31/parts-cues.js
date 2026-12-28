@@ -1,0 +1,17 @@
+// signs on the things that the voice explains, made from signs.txt by cv.py DIR signs
+KIT.cues = {"2": [[3, "not", "bad", "What Rosa wrote down", 0], [5, "infrastructure", "look", "Infrastructure", 0]],
+ "3": [[4, "fails", "bad", "The container name", 0], [5, "not", "bad", "It does not look at what is there", 0], [6, "more", "bad", "More code for each new case", 0]],
+ "4": [[1, "no", "bad", "No drawing", 0], [3, "good", "good", "The first house: good", 0], [5, "another", "bad", "The door: another place", 0], [5, "many", "bad", "One window too many", 0]],
+ "5": [[4, "missing", "look", "One shed", 0], [6, "nothing", "good", "Empty", 0]],
+ "6": [[6, "same", "good", "A second person builds the same", 0]],
+ "8": [[2, "translates", "look", "A small program that translates", 0], [6, "exact", "good", "4.7.0", 0]],
+ "10": [[3, "wrong", "bad", "extern", 0], [4, "valid", "good", "Success!", 0], [5, "not", "bad", "validate does not", 0]],
+ "11": [[2, "plus", "look", "New: it will come", 0], [6, "empty", "look", "Empty", 0]],
+ "12": [[5, "open", "good", "The Teashop is open", 0]],
+ "13": [[4, "same", "good", "The same id", 0], [5, "without", "bad", "Without the state", 0], [6, "password", "bad", "A password", 0]],
+ "14": [[1, "failed", "bad", "already in use", 0], [3, "no", "good", "No changes.", 0], [6, "hand", "bad", "restart: always", 0]],
+ "16": [[1, "error", "bad", "It stops because of an error", 0], [5, "same", "good", "=2b9a62a62049", 0]],
+ "17": [[2, "forces", "bad", "forces replacement", 0], [4, "destroy", "bad", "to destroy", 0], [5, "fine", "good", "The Teashop is open", 0], [6, "loss", "bad", "All data is lost", 0]],
+ "18": [[2, "not", "bad", "Failed to connect", 0], [4, "open", "good", "The Teashop is open", 0], [6, "not", "bad", "Not in the file", 0], [6, "backup", "good", "Backup", 0]],
+ "19": [[4, "stays", "good", "by-hand", 0]],
+ "21": [[8, "not", "bad", "the file does not keep it", 0]]};
