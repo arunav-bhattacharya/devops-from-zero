@@ -1,0 +1,64 @@
+## before the film: the private store, and the image of three months ago
+docker run -d --name packages -p 8022:8022 -e TOKEN=nbx-practice-4711 -v "$PWD/packages":/srv python:3.13-slim python /srv/store.py
+cp pip.conf.example pip.conf
+cp Dockerfile.first Dockerfile
+docker build --progress=plain -t nailbox:1.1 . 2>&1 | grep -E "^#[0-9]+ (\[|DONE)|Successfully|naming"
+## step 2: the token is not valid any more (the store starts again with a new token)
+curl -s -u build:nbx-practice-4711 localhost:8022/simple/nailbox-prices/ | head -c 60
+docker rm -f packages
+docker run -d --name packages -p 8022:8022 -e TOKEN=nbx-practice-4712 -v "$PWD/packages":/srv python:3.13-slim python /srv/store.py
+sleep 2
+curl -s -u build:nbx-practice-4711 localhost:8022/simple/
+sed -i.bak s/4711/4712/ pip.conf
+curl -s -u build:nbx-practice-4712 localhost:8022/simple/ | head -c 60
+## step 4: the container
+docker run --rm nailbox:1.1 cat /etc/pip.conf
+## step 5: the layers
+./open-layers.sh nailbox:1.1 pip.conf
+tar -xOf layers/6.tar etc/pip.conf
+ls layers | grep tar | sort -n | tr '\n' ' '
+docker history --format '{{.CreatedBy}}	{{.Size}}' nailbox:1.1 | head -7
+## step 9: ARG
+cp Dockerfile.arg Dockerfile
+docker build -q --build-arg TOKEN=nbx-practice-4712 -t nailbox:arg .
+docker history --no-trunc nailbox:arg | grep -o "RUN |1 TOKEN[^ ]*"
+## step 11: secret mount
+cp Dockerfile.secret Dockerfile
+docker build --progress=plain --secret id=pipconf,src=pip.conf -t nailbox:1.2 . 2>&1 | grep -E "^#[0-9]+ (\[|DONE)|Successfully|naming"
+./open-layers.sh nailbox:1.2 pip.conf
+docker history --no-trunc nailbox:1.2 | grep -c nbx-practice
+## step 13, 14: two stages
+cp Dockerfile.stages Dockerfile
+docker build --progress=plain --secret id=pipconf,src=pip.conf -t nailbox:1.2 . 2>&1 | grep -E "^#[0-9]+ (\[|DONE)|Successfully|naming"
+docker images nailbox
+docker run --rm nailbox:1.1 pip --version
+docker run --rm nailbox:1.2 pip --version
+## step 15: the user
+docker run --rm nailbox:1.2 id
+cp Dockerfile.right Dockerfile
+docker build --progress=plain --secret id=pipconf,src=pip.conf -t nailbox:1.2 . 2>&1 | grep -E "^#[0-9]+ (\[|DONE)|Successfully|naming"
+docker run --rm nailbox:1.2 id
+docker run --rm nailbox:1.1 sh -c "echo test >> app.py"
+docker run --rm nailbox:1.2 sh -c "echo test >> app.py"
+## step 17: the scan
+trivy image -q --ignore-unfixed nailbox:1.1 | grep -E "Total|HIGH|MEDIUM|LOW"
+trivy image -q --ignore-unfixed nailbox:1.2
+trivy image -q --table-mode summary nailbox:1.2
+sed -i.bak s/3.1.4/3.1.6/ requirements.txt
+docker build -q --secret id=pipconf,src=pip.conf -t nailbox:1.2 .
+trivy image -q --ignore-unfixed nailbox:1.2
+## step 19: two processors, and a test registry
+docker run -d --name registry -p 5001:5000 registry:3.1.5
+docker buildx create --name both --driver-opt network=host
+docker build --builder both --progress=plain --platform linux/amd64,linux/arm64 --secret id=pipconf,src=pip.conf -t localhost:5001/nailbox:1.2 --push . 2>&1 | grep -E "^#[0-9]+ (\[|DONE)|Successfully|pushing manifest"
+docker buildx imagetools inspect localhost:5001/nailbox:1.2 | grep Platform
+## step 18: an image for a different processor (here: amd64 on a Mac with arm64)
+docker pull -q --platform linux/amd64 localhost:5001/nailbox:1.2
+docker run --rm --platform linux/amd64 localhost:5001/nailbox:1.2
+docker image rm localhost:5001/nailbox:1.2
+## step 20: as the stranger
+docker pull localhost:5001/nailbox:1.2
+./open-layers.sh localhost:5001/nailbox:1.2 pip.conf
+for n in 1 2 3 4 5 6 7 8 9; do tar -xOf layers/$n.tar | grep -a -c nbx-practice; done | tr '\n' ' '
+docker run -d --name nailbox -p 8000:8000 localhost:5001/nailbox:1.2
+curl localhost:8000

@@ -1,0 +1,11 @@
+# Runs of the lesson "An image that is ready for the world"
+
+`film.sh OUT.log [FILE.cmds]` runs a list of commands in a copy of `labs/nailbox-release`, and removes all that it made. The logs show the names and ports of the lesson. While a command runs, the names have the prefix `dfz-d22-`, and the ports are 20220 to 20222.
+
+| File | What |
+|---|---|
+| `film.cmds`, `film1.log` to `film3.log` | Each command of the film, three runs. The film and the page show `film1.log` |
+| `more.cmds`, `more.log` | The exceptions of the page: no secret given, `.dockerignore`, a new secret, a secret in the first stage, `ENV`, a folder for data, the check of Docker, the task |
+| `secret.cmds`, `secret.log` | What trivy says about the token, with its standard rules and with a rule of our own |
+| `boxes.log` | Each box of the page, from the record itself |
+| `Dockerfile.stages` | The Dockerfile of the film before the line `USER` comes |

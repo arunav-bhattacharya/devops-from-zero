@@ -1,0 +1,59 @@
+## the private store, and the images
+docker run -d --name packages -p 8022:8022 -e TOKEN=nbx-practice-4711 -v "$PWD/packages":/srv python:3.13-slim python /srv/store.py
+cp pip.conf.example pip.conf
+docker build -q -f Dockerfile.first -t nailbox:1.1 .
+docker build -q --secret id=pipconf,src=pip.conf -t nailbox:1.2 .
+## no secret given, then with required=true
+docker build --no-cache -f Dockerfile.secret -t nailbox:none . 2>&1 | grep ERROR | head -3
+sed 's/type=secret,/type=secret,required=true,/' Dockerfile.secret > Dockerfile.req
+docker build -f Dockerfile.req -t nailbox:none . 2>&1 | grep ERROR
+## pip.conf in .dockerignore: the secret mount still works, and COPY does not
+printf 'pip.conf\nlayers\npackages\n' > .dockerignore
+docker build --no-cache --progress=plain -f Dockerfile.secret --secret id=pipconf,src=pip.conf -t nailbox:ignore . 2>&1 | grep Successfully
+docker build --no-cache -f Dockerfile.first -t nailbox:none . 2>&1 | grep ERROR | tail -1
+printf 'layers\npackages\n' > .dockerignore
+## another secret does not make the step new
+sed 's/4711/9999/' pip.conf > other.conf
+docker build --progress=plain -f Dockerfile.secret --secret id=pipconf,src=other.conf -t nailbox:other . 2>&1 | grep -A1 "RUN --mount"
+## the secret copied into the first stage: the final image is clean, the stage is not
+printf 'FROM python:3.13-slim AS build\nCOPY pip.conf /etc/pip.conf\nCOPY requirements.txt .\nRUN pip install --target=/libs -r requirements.txt\n\nFROM python:3.13-slim\nCOPY --from=build /libs /libs\n' > Dockerfile.stagecopy
+docker build -q -f Dockerfile.stagecopy -t nailbox:final .
+./open-layers.sh nailbox:final pip.conf
+docker build -q -f Dockerfile.stagecopy --target build -t nailbox:stage .
+./open-layers.sh nailbox:stage pip.conf
+## ENV
+printf 'FROM python:3.13-slim\nENV TOKEN=nbx-practice-4711\n' > Dockerfile.env
+docker build -q -f Dockerfile.env -t nailbox:env .
+docker run --rm nailbox:env sh -c 'echo $TOKEN'
+## pip: deleted, and still in the base layer
+./open-layers.sh nailbox:1.2 pip3
+## ids, sizes, parts
+docker image inspect nailbox:1.2 --format '{{.Os}}/{{.Architecture}}'
+syft -q nailbox:1.1 | tail -n +2 | wc -l
+syft -q nailbox:1.2 | tail -n +2 | wc -l
+trivy image -q --scanners secret nailbox:1.1
+## a normal user cannot write into /app, and can write into a folder of its own
+docker run --rm nailbox:1.2 sh -c "echo 1042 > /app/orders.txt"
+docker run --rm nailbox:1.1 sh -c "echo 1042 > /app/orders.txt && echo written"
+printf 'FROM nailbox:1.2\nUSER 0\nRUN mkdir /data && chown app /data\nUSER 10001\n' > Dockerfile.data
+docker build -q -f Dockerfile.data -t nailbox:data .
+docker volume create orders-try
+docker run --rm -v orders-try:/data nailbox:data sh -c "echo 1042 > /data/orders.txt && ls -l /data"
+docker run --rm -v orders-try:/data nailbox:data cat /data/orders.txt
+docker volume rm orders-try
+## the check of Docker
+docker build --check -f Dockerfile.arg .
+docker build --check -f Dockerfile.first .
+docker build --check -f Dockerfile.env .
+## the task before the repair
+docker build -q -f Dockerfile.task -t nailbox:task .
+./open-layers.sh nailbox:task pip.conf
+docker run --rm nailbox:task id -u
+## the task after the repair (Dockerfile.fixed)
+printf 'pip.conf\nlayers\npackages\n' > .dockerignore
+cp Dockerfile Dockerfile.fixed
+docker build -q -f Dockerfile.fixed --secret id=pipconf,src=pip.conf -t nailbox:task .
+./open-layers.sh nailbox:task pip.conf
+docker run --rm nailbox:task id -u
+docker run -d --name nailbox -p 8000:8000 nailbox:task
+curl localhost:8000
