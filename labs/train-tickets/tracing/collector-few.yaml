@@ -1,0 +1,36 @@
+# As collector.yaml, but it keeps only some traces: all slow ones,
+# all with an error, and about 10 of 100 of the others.
+receivers:
+  otlp:
+    protocols:
+      http: {endpoint: 0.0.0.0:4318}
+
+processors:
+  attributes/private:
+    actions:
+      - {key: client.address, action: delete}
+      - {key: user_agent.original, action: delete}
+  tail_sampling:
+    decision_wait: 30s      # longer than the slowest order
+    policies:
+      - name: errors
+        type: status_code
+        status_code:
+          status_codes:
+            - ERROR
+      - {name: slow, type: latency, latency: {threshold_ms: 1000}}
+      - name: some
+        type: probabilistic
+        probabilistic: {sampling_percentage: 10}
+
+exporters:
+  otlp_grpc/jaeger:
+    endpoint: jaeger:4317
+    tls: {insecure: true}
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [attributes/private, tail_sampling]
+      exporters: [otlp_grpc/jaeger]

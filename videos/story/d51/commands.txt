@@ -1,0 +1,50 @@
+export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml
+
+docker compose up -d --wait
+
+python3 ask.py 'shop_orders_total'
+
+docker compose restart shop
+
+curl localhost:8000/
+
+python3 ask.py 'shop_responses_total'
+
+python3 ask.py 'shop_responses_total{path="/pay"}'
+
+python3 ask.py 'shop_responses_total{code=~"5.."}'
+
+python3 ask.py 'shop_orders_total[1m]'
+
+python3 ask.py 'rate(shop_orders_total[5m])'
+
+python3 ask.py 'rate(shop_orders_total[5m]) * 60'
+
+python3 ask.py 'rate(shop_orders_total[10s])'
+
+export COMPOSE_PROFILES=three
+
+python3 ask.py 'sum by (path) (rate(shop_responses_total[5m]))'
+
+python3 ask.py '
+  sum(rate(shop_responses_total{code=~"5.."}[5m]))
+  / sum(rate(shop_responses_total[5m]))'
+
+python3 ask.py '
+  (sum(rate(shop_responses_total{code=~"5.."}[5m])) or vector(0))
+  / sum(rate(shop_responses_total[5m]))'
+
+python3 ask.py '
+  histogram_quantile(0.95, sum by (le) (
+    rate(shop_response_seconds_bucket[5m])))'
+
+docker compose pause redis
+
+docker compose unpause redis
+
+docker compose exec prometheus promtool check rules \
+  /etc/prometheus/rules/shop.yml
+
+docker compose restart prometheus
+
+python3 ask.py 'job:shop_orders:rate5m * 60'

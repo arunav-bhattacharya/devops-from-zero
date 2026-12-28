@@ -1,0 +1,33 @@
+# Customers who pay all the time, and two more copies of the shop. Use this file with the two others:
+#   export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml
+#   export COMPOSE_PROFILES=three      starts shop2 and shop3 too, with the next docker compose up -d --wait
+services:
+  customers:                     # 5 payments each second, for one day
+    image: python:3.13-slim
+    init: true
+    command: python3 /load.py 5 86400
+    environment:
+      SHOP: http://shops:8000    # one name for all copies that run
+    volumes:
+      - ./load.py:/load.py:ro
+    depends_on:
+      shop:
+        condition: service_healthy
+
+  shop:
+    networks: &shops
+      default:
+        aliases: [shops]
+
+  shop2: &copy                   # the same shop, with counters of its own
+    build: .
+    profiles: [three]
+    environment:
+      REDIS_HOST: redis
+    networks: *shops
+  shop3: *copy
+
+  prometheus:                    # the same program, with another file
+    command:
+      - --config.file=/etc/prometheus/query.yml
+      - --storage.tsdb.path=/prometheus

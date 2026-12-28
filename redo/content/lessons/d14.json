@@ -1,0 +1,1986 @@
+{
+ "id": "d14",
+ "format": 2,
+ "title": "A server with no open door",
+ "minutes": 80,
+ "film": "d14-concept",
+ "terminal": {
+  "dir": "practice-desk-server",
+  "branch": ""
+ },
+ "lead": "Emma opens a port for five minutes, and forgets it for half a year. A stranger guesses a simple password. The cure is a server that lets nobody in, and calls out itself.",
+ "goal": "By the end, you can start a small server in AWS that has no open port and installs its app itself. You can also get into it, set an alarm, and delete each part of it.",
+ "before": [
+  {
+   "id": "d13",
+   "idea": "A role is a name with rights and no stored key. The command line asks AWS who you are."
+  },
+  {
+   "id": "d12",
+   "idea": "A security group is a firewall around a server, and the load balancer is the door for customers."
+  },
+  {
+   "id": "d06",
+   "idea": "systemd starts a program as a service, with its own user."
+  }
+ ],
+ "warmup": {
+  "q": "You stop a test server in AWS for the weekend. You do not delete it. What costs money until Monday?",
+  "options": [
+   "Nothing, because a stopped server is free",
+   "Its disk",
+   "The full price, as if it runs",
+   "Only the license of Linux"
+  ],
+  "answer": 1,
+  "why": "A stopped server costs nothing for the processor, but its disk is still there, and you pay for it. The part \"A server is rented\" has a table with the three states."
+ },
+ "sections": [
+  {
+   "h": "Five minutes in spring",
+   "steps": [
+    1,
+    3
+   ],
+   "still": "2.96",
+   "body": "Close the rule first, and then replace the server. A clean server is only a server that you built new.\n\n| Step | Why |\n|---|---|\n| 1. Delete the rule for port 22 | No new stranger comes in |\n| 2. Take the server out of the load balancer | Customers use the other copy |\n| 3. Keep a copy of its disk, if somebody must examine it | After the delete, all signs are gone |\n| 4. Change each password and key that was on the server | The stranger can have a copy |\n| 5. Build a new server, and terminate the old one | Nobody knows what is different on it |\n\nHow long does an open port 22 stay alone? In 2021, security researchers put 320 test servers on the internet, some with passwords such as `guest:guest`. Strangers got into 80 percent of them in 24 hours. An SSH server of the test was taken 26 times each day, on average.\n\nAn open port alone does not let a stranger in. Two things came together on the server of Emma: port 22 was open to all addresses, and the server accepted passwords. A usual image in AWS accepts only keys.\n\nThe box shows it with two containers on your computer, an old server and a stranger. These are the last lines of its log:\n\n```text\n$ grep \"password for\" auth.log | tail -3\nFailed password for invalid user guest from 203.0.113.77 port 48646 ssh2\nFailed password for invalid user oracle from 203.0.113.77 port 45502 ssh2\nAccepted password for test from 203.0.113.77 port 45512 ssh2\n```\n\nTry passwords only on your own two containers. On the server of somebody else, it is a crime.",
+   "try": {
+    "title": "Watch a stranger at an open port",
+    "minutes": 8,
+    "steps": [
+     "Open the folder `labs/practice-desk-server`, and start Docker. Run the first line of the box. It needs 1 to 2 minutes the first time.",
+     "Run the two `grep` lines. The first one counts the wrong passwords. The second one shows who got in.",
+     "Run `./open-door.sh keys`. Now the same server accepts only keys.",
+     "Run the last line. It deletes the containers."
+    ],
+    "expect": "Seven guesses end with `no`, and `test:test` ends with `in`. The log has 7 wrong passwords and one line `Accepted password for test`. With keys, all eight guesses end with `no`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "./open-door.sh\ngrep -c \"Failed password\" auth.log\ngrep \"Accepted\" auth.log\n./open-door.sh keys\n./open-door.sh stop"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds files, tables and exceptions.",
+   "q": "A stranger was on the server. What do you do first?",
+   "next": "What does a new server cost, and what is on its disk?",
+   "refs": [
+    {
+     "title": "Unit 42: 320 test servers with open ports",
+     "url": "https://unit42.paloaltonetworks.com/exposed-services-public-clouds/",
+     "kind": "read"
+    },
+    {
+     "title": "AWS: users on a Linux server, keys and passwords",
+     "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/managing-users.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A server is rented",
+   "steps": [
+    4,
+    7
+   ],
+   "still": "7.96",
+   "body": "Choose three things for a server: a size, an image and a region. The size decides the price.\n\nThis is the list price of the small server of Emma for 30 days, in US East, in December 2026. Other regions cost a little more.\n\n| Part | Price | 30 days |\n|---|---|---|\n| `t4g.micro`, 2 processors, 1 GiB | 0.0084 dollars for one hour | 6.05 dollars |\n| Public address | 0.005 dollars for one hour | 3.60 dollars |\n| Disk, 8 GB, type gp3 | 0.08 dollars for one GB and month | 0.64 dollars |\n\nThe state of the server decides which parts you pay:\n\n| State | Server | Address | Disk |\n|---|---|---|---|\n| running | Yes | Yes | Yes |\n| stopped | No | No, it gets a new one at the next start | Yes |\n| terminated | No | No | No, by default it goes too |\n\nA fixed address (Elastic IP) is different. It costs money until you give it back, also when no server uses it.\n\n**The image must fit the processor.** `t4g` has an ARM processor, so the image is `arm64`. For `t3` you need `amd64`. The script asks for the image by its name, and EC2 finds the newest number:\n\n```bash server-up.sh:4\n#!/usr/bin/env bash\n# (the two lines for the image)\nUBUNTU=/aws/service/canonical/ubuntu/server/24.04/stable/current\nIMAGE=\"${IMAGE:-resolve:ssm:$UBUNTU/arm64/hvm/ebs-gp3/ami-id}\"\n```\n\nOne more trap with a `t` size: it is made for short work. The `t4g.micro` may use 10 percent of its processors all day. For more, it spends credits. When these are gone, it stays fast by default, and AWS puts a small extra amount on the bill.\n\nThe box starts a practice AWS on your computer. It is moto, a free program that answers like AWS. You need no account, and no real server starts.",
+   "try": {
+    "title": "Look at a rented server",
+    "minutes": 5,
+    "steps": [
+     "Run the first two lines of the box. They start the practice AWS. You need uv and version 2 of the AWS command line.",
+     "Run the next command. It lists the servers. The old server of Emma is there.",
+     "Run the last command. It asks for the size `t4g.micro`."
+    ],
+    "expect": "One server with the size `t4g.micro` and the state `running`. The size has 2 processors and 1024 MiB of memory.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "./practice.sh\nsource practice/env\naws ec2 describe-instances --output text \\\n  --query 'Reservations[].Instances[].[InstanceId, InstanceType, State.Name]'\naws ec2 describe-instance-types \\\n  --instance-types t4g.micro --output text \\\n  --query 'InstanceTypes[].[VCpuInfo.DefaultVCpus, MemoryInfo.SizeInMiB]'"
+    }
+   },
+   "no_figure": "Three prices and three states with the same properties are tables.",
+   "q": "What does a new server cost, and what is on its disk?",
+   "next": "How do you get into a server that lets nobody in?",
+   "refs": [
+    {
+     "title": "AWS: states of a server and their cost",
+     "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS: price of a public address",
+     "url": "https://aws.amazon.com/vpc/pricing/",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS: an image by its name",
+     "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-systems-manager-parameter-to-find-AMI.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS: credits of the small sizes",
+     "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-credits-baseline-concepts.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A server with no way in",
+   "steps": [
+    8,
+    10
+   ],
+   "still": "9.96",
+   "body": "Check four things before you call a server with Session Manager. If one of the first three is missing, the message is `TargetNotConnected`, and it does not say which one.\n\n| What | Where | In this lesson |\n|---|---|---|\n| Agent | On the server | It is in the Ubuntu image already |\n| Right | The role of the server | `AmazonSSMManagedInstanceCore` |\n| Way out | Port 443, to `ssm`, `ssmmessages` and `ec2messages` | Open by default |\n| Plugin | Your laptop | Version 1.2.764.0 or newer |\n\nThe same message also comes when the region of your profile is wrong.\n\nThe role has two policies. The first one is from AWS, for the agent. The second one is your own, for the app files:\n\n```json server-policy.json:12\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:ListBucket\",\n      \"Resource\": \"arn:aws:s3:::practice-desk-app-*\"\n    },\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::practice-desk-app-*/app/*\"\n    }\n  ]\n}\n```\n\nWho may take this role? Not a user, but the service EC2:\n\n```json server-trust.json:6\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": { \"Service\": \"ec2.amazonaws.com\" },\n      \"Action\": \"sts:AssumeRole\"\n    }\n  ]\n}\n```\n\nThe lesson [An AWS account with no stored key](#d13) explains the two kinds of policy.\n\nEC2 gives the role to the server in an instance profile. This is only a cover around one role. The website makes it alone, and a script must make it.\n\nA program on the server gets the short keys from the address `169.254.169.254`. Only the server itself can reach it. AWS changes the keys by itself before they end. `server-up.sh` sets `HttpTokens=required`: a program must first get a token there. This makes it harder to steal the keys through a fault in the app.",
+   "try": {
+    "title": "Make the parts, but no server",
+    "minutes": 6,
+    "steps": [
+     "Run the first line of the box. It makes the bucket, the role and the security group, and then it does a dry run.",
+     "Run the next two commands. They show the rules of the new group: `True` is the way out, `False` is the way in.",
+     "Run the last command. It shows the policies from AWS on the role."
+    ],
+    "expect": "The fourth line says `dry run: the start is allowed`. The new group has one rule only, and it begins with `True`. The role has the policy `AmazonSSMManagedInstanceCore`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "./server-up.sh test\ngroup=$(aws ec2 describe-security-groups --output text \\\n  --filters Name=group-name,Values=practice-desk-web \\\n  --query 'SecurityGroups[0].GroupId')\naws ec2 describe-security-group-rules --output text \\\n  --filters Name=group-id,Values=$group \\\n  --query 'SecurityGroupRules[].[IsEgress, FromPort, CidrIpv4]'\naws iam list-attached-role-policies \\\n  --role-name practice-desk-server --output text"
+    }
+   },
+   "figure": {
+    "title": "Two calls go out, and no call goes to the server",
+    "lead": "Time goes from the top to the bottom. A solid arrow starts a connection. A dashed arrow uses a connection that is open already.",
+    "svg": "<svg viewBox=\"0 0 700 312\" role=\"img\" aria-label=\"First the agent on the server calls Session Manager, and this connection stays open. Later the laptop of Emma asks Session Manager for a session. AWS checks her right. Session Manager then tells the agent on the open connection, and the prompt of the server comes back to the laptop. No party calls the server.\"><line class=\"axis\" x1=\"116.667\" y1=\"46\" x2=\"116.667\" y2=\"308\"/><line class=\"axis\" x1=\"350\" y1=\"46\" x2=\"350\" y2=\"92\"/><line class=\"axis\" x1=\"350\" y1=\"122\" x2=\"350\" y2=\"168\"/><line class=\"axis\" x1=\"350\" y1=\"198\" x2=\"350\" y2=\"308\"/><line class=\"axis\" x1=\"583.333\" y1=\"46\" x2=\"583.333\" y2=\"308\"/><rect class=\"card sky\" x=\"12\" y=\"8\" width=\"209.333\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"116.667\" y=\"31.5\" text-anchor=\"middle\">Laptop of Emma</text><rect class=\"card peach\" x=\"245.333\" y=\"8\" width=\"209.333\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"350\" y=\"31.5\" text-anchor=\"middle\">Session Manager</text><rect class=\"card mint\" x=\"478.667\" y=\"8\" width=\"209.333\" height=\"38\" rx=\"6\"/><text class=\"lbl\" x=\"583.333\" y=\"31.5\" text-anchor=\"middle\">Agent on the server</text><text class=\"cap\" x=\"466.667\" y=\"71\" text-anchor=\"middle\">I am here, port 443</text><line class=\"ln\" x1=\"580.333\" y1=\"79\" x2=\"354\" y2=\"79\"/><path class=\"ah\" d=\"M354 79L362.0 82.6L362.0 75.4Z\"/><rect class=\"card peach\" x=\"259.062\" y=\"92\" width=\"181.875\" height=\"30\" rx=\"6\"/><text class=\"lbl\" x=\"350\" y=\"111.5\" text-anchor=\"middle\">the line stays open</text><text class=\"cap\" x=\"233.333\" y=\"147\" text-anchor=\"middle\">start a session</text><line class=\"ln\" x1=\"119.667\" y1=\"155\" x2=\"346\" y2=\"155\"/><path class=\"ah\" d=\"M346 155L338.0 151.4L338.0 158.6Z\"/><rect class=\"card acc\" x=\"263.375\" y=\"168\" width=\"173.25\" height=\"30\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"350\" y=\"187.5\" text-anchor=\"middle\">right of emma: yes</text><text class=\"cap\" x=\"466.667\" y=\"223\" text-anchor=\"middle\">open a shell</text><line class=\"ln-r\" x1=\"353\" y1=\"231\" x2=\"579.333\" y2=\"231\"/><path class=\"ah\" d=\"M579.333 231L571.3 227.4L571.3 234.6Z\"/><text class=\"cap\" x=\"466.667\" y=\"255\" text-anchor=\"middle\">prompt</text><line class=\"ln-r\" x1=\"580.333\" y1=\"263\" x2=\"354\" y2=\"263\"/><path class=\"ah\" d=\"M354 263L362.0 266.6L362.0 259.4Z\"/><text class=\"cap\" x=\"233.333\" y=\"287\" text-anchor=\"middle\">prompt</text><line class=\"ln-r\" x1=\"347\" y1=\"295\" x2=\"120.667\" y2=\"295\"/><path class=\"ah\" d=\"M120.667 295L128.7 298.6L128.7 291.4Z\"/></svg>",
+    "phone": "<svg viewBox=\"0 0 340 312\" role=\"img\" aria-label=\"First the agent on the server calls Session Manager, and this connection stays open. Later the laptop of Emma asks Session Manager for a session. AWS checks her right. Session Manager then tells the agent on the open connection, and the prompt of the server comes back to the laptop. No party calls the server.\"><line class=\"axis\" x1=\"56.6667\" y1=\"46\" x2=\"56.6667\" y2=\"308\"/><line class=\"axis\" x1=\"170\" y1=\"46\" x2=\"170\" y2=\"92\"/><line class=\"axis\" x1=\"170\" y1=\"122\" x2=\"170\" y2=\"168\"/><line class=\"axis\" x1=\"170\" y1=\"198\" x2=\"170\" y2=\"308\"/><line class=\"axis\" x1=\"283.333\" y1=\"46\" x2=\"283.333\" y2=\"308\"/><rect class=\"card sky\" x=\"3.5\" y=\"8\" width=\"106.333\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"56.6667\" y=\"31.5\" text-anchor=\"middle\">Laptop</text><rect class=\"card peach\" x=\"116.833\" y=\"8\" width=\"106.333\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"170\" y=\"31.5\" text-anchor=\"middle\">AWS</text><rect class=\"card mint\" x=\"230.167\" y=\"8\" width=\"106.333\" height=\"38\" rx=\"6\"/><text class=\"lbl sm\" x=\"283.333\" y=\"31.5\" text-anchor=\"middle\">Agent</text><text class=\"cap\" x=\"226.667\" y=\"71\" text-anchor=\"middle\">I am here</text><line class=\"ln\" x1=\"280.333\" y1=\"79\" x2=\"174\" y2=\"79\"/><path class=\"ah\" d=\"M174 79L182.0 82.6L182.0 75.4Z\"/><rect class=\"card peach\" x=\"122.188\" y=\"92\" width=\"95.625\" height=\"30\" rx=\"6\"/><text class=\"lbl\" x=\"170\" y=\"111.5\" text-anchor=\"middle\">line open</text><text class=\"cap\" x=\"113.333\" y=\"147\" text-anchor=\"middle\">session?</text><line class=\"ln\" x1=\"59.6667\" y1=\"155\" x2=\"166\" y2=\"155\"/><path class=\"ah\" d=\"M166 155L158.0 151.4L158.0 158.6Z\"/><rect class=\"card acc\" x=\"122.188\" y=\"168\" width=\"95.625\" height=\"30\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"170\" y=\"187.5\" text-anchor=\"middle\">emma: yes</text><text class=\"cap\" x=\"226.667\" y=\"223\" text-anchor=\"middle\">a shell</text><line class=\"ln-r\" x1=\"173\" y1=\"231\" x2=\"279.333\" y2=\"231\"/><path class=\"ah\" d=\"M279.333 231L271.3 227.4L271.3 234.6Z\"/><text class=\"cap\" x=\"226.667\" y=\"255\" text-anchor=\"middle\">prompt</text><line class=\"ln-r\" x1=\"280.333\" y1=\"263\" x2=\"174\" y2=\"263\"/><path class=\"ah\" d=\"M174 263L182.0 266.6L182.0 259.4Z\"/><text class=\"cap\" x=\"113.333\" y=\"287\" text-anchor=\"middle\">prompt</text><line class=\"ln-r\" x1=\"167\" y1=\"295\" x2=\"60.6667\" y2=\"295\"/><path class=\"ah\" d=\"M60.6667 295L68.7 298.6L68.7 291.4Z\"/></svg>",
+    "caption": "The first arrow begins at the server. So the security group needs no rule for the way in."
+   },
+   "q": "How do you get into a server that lets nobody in?",
+   "next": "Who installs the app, when nobody goes onto the server?",
+   "refs": [
+    {
+     "title": "AWS: what Session Manager needs",
+     "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-prerequisites.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS: rules of a security group",
+     "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-rules.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS: when a session does not start",
+     "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-troubleshooting.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS: the short keys on a server",
+     "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-metadata-security-credentials.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "It installs itself",
+   "steps": [
+    11,
+    13
+   ],
+   "still": "11.96",
+   "body": "Write the script of the first start so that it stops at the first error, and so that you can read what it did.\n\n```bash first-start.sh:3\n#!/bin/bash\n# The server runs this script one time, as root, on its first start.\nset -euo pipefail\nBUCKET=__BUCKET__\nexport DEBIAN_FRONTEND=noninteractive\n\necho \"1. packages\"\napt-get -q -o DPkg::Lock::Timeout=300 update\napt-get -q -o DPkg::Lock::Timeout=300 install -y \\\n  gunicorn python3-flask unzip curl\n\necho \"2. the command line of AWS\"\ncd /tmp\ncurl -fsS -o aws.zip \\\n  \"https://awscli.amazonaws.com/awscli-exe-linux-$(uname -m).zip\"\nunzip -q aws.zip\n./aws/install\nrm -rf aws aws.zip\n\necho \"3. a user for the app\"\nuseradd --system --shell /usr/sbin/nologin desk\n\necho \"4. the app files, read with the role of the server\"\nmkdir -p /opt/practice-desk\naws s3 cp \"s3://$BUCKET/app/\" /opt/practice-desk/ \\\n  --recursive --no-progress\n\necho \"5. the service\"\ncp /opt/practice-desk/practice-desk.service /etc/systemd/system/\nsystemctl daemon-reload\nsystemctl enable --quiet --now practice-desk\necho \"first start: done\"\n```\n\n`server-up.sh` puts the name of the bucket in place of `__BUCKET__`. Then it gives the file to EC2 as user data. Some rules for such a script:\n\n- The first line is `#!` and a program. Without it, the script does not run.\n- It runs as root, so it has no `sudo`.\n- Nobody can answer a question, so `apt-get` needs `-y`.\n- It has 16 KB at most.\n- It has no password and no key in it. Each person who can look at the server can also read this script.\n\nIt runs only on the first start. If you change it later, the old server does not run it again. So start a new server, and terminate the old one.\n\nBefore you pay for a server, run the script in a container. `rehearse.sh` does this. It uses a role with the same `server-policy.json`, so it also tests the rights. In a run with a wrong package name, the script ended with exit code 100, and the log had one line that matters:\n\n```text\n$ docker exec practice-desk-rehearsal \\\n    tail -1 /var/log/cloud-init-output.log\nE: Unable to locate package gunicron\n```\n\nWhat does the container not show? The role on a real server, the agent, and the time of a real first start. AWS says only: allow some minutes.",
+   "try": {
+    "title": "Let the first start fail, and find the word",
+    "minutes": 9,
+    "steps": [
+     "Run the first line of the box. It starts the server in the practice AWS. No real computer starts there.",
+     "Run the next line. It runs a script with one wrong word in a container. Then read the last line of its log.",
+     "Run `diff`, and find the two letters.",
+     "Run the last two lines. They do the same with the correct script. This needs 1 to 3 minutes."
+    ],
+    "expect": "The practice AWS shows the state `running`. The wrong script ends with exit code 100, and its log names the package `gunicron`. The correct script ends with exit code 0, and with `first start: done`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "./server-up.sh\n./rehearse.sh first-start-wrong.sh\ndocker exec practice-desk-rehearsal \\\n  tail -1 /var/log/cloud-init-output.log\ndiff first-start.sh first-start-wrong.sh\n./rehearse.sh\ndocker exec practice-desk-rehearsal \\\n  tail -1 /var/log/cloud-init-output.log"
+    }
+   },
+   "no_figure": "The part is one file and its log.",
+   "q": "Who installs the app, when nobody goes onto the server?",
+   "next": "The server is on. How do you look at the app?",
+   "refs": [
+    {
+     "title": "AWS: user data",
+     "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS: no secrets in user data",
+     "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-metadata.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Get in with no open port",
+   "steps": [
+    14,
+    17
+   ],
+   "still": "14.96",
+   "body": "Open a session with the ID of the server. This needs a real account and the plugin on your laptop.\n\n```bash\n$ export INSTANCE_ID=i-0123456789abcdef0\n$ aws ssm start-session --target $INSTANCE_ID\n```\n\nThe prompt is a simple `$`, and you are `ssm-user`. This user has `sudo`. So the right to open a session is the right to do all things on the server. Give it only to people who need it. `exit` ends the session, and after 20 minutes with no input it ends alone.\n\nThis is the second session of Emma. It brings port 8000 of the server to her laptop:\n\n```bash\n$ aws ssm start-session --target $INSTANCE_ID \\\n    --document-name AWS-StartPortForwardingSession \\\n    --parameters portNumber=8000,localPortNumber=8000\n```\n\nWhile it is open, `curl localhost:8000` in a second terminal gets the answer of the app. The app listens only on `127.0.0.1` of the server, and this is enough: the agent is on the same server.\n\nCloudTrail, the log of all calls to AWS, has each start of a session with the name of the user. You can also store what somebody typed, in a bucket or in CloudWatch. For a session with a port, only the start is there, not the contents.\n\nThe service file makes the app strong against a crash:\n\n```ini practice-desk.service:11\n[Unit]\nDescription=Practice Desk\nAfter=network-online.target\nWants=network-online.target\n\n[Service]\nType=notify\nUser=desk\nWorkingDirectory=/opt/practice-desk\nExecStart=/usr/bin/gunicorn --bind 127.0.0.1:8000 app:app\nRestart=on-failure\nRestartSec=2\n\n[Install]\nWantedBy=multi-user.target\n```\n\n`Type=notify` means that the app itself says when it is ready. So `first start: done` comes only when the app answers. `Restart=on-failure` starts the app again after a crash, but not after `systemctl stop`. The lesson [Users, permissions and services](#d06) explains such a file.\n\nYou cannot open a real session in the practice AWS. The box uses a container with the same user and the same service.",
+   "try": {
+    "title": "Kill the app, and watch it come back",
+    "minutes": 5,
+    "steps": [
+     "Run the first command of the box. It makes a short word, `on`: do this on the practice server, as the user of a session.",
+     "Run the next two lines. Find the user of the app in the answer.",
+     "Run the line with `kill`. Wait 5 seconds, and run the two lines after it."
+    ],
+    "expect": "You are `ssm-user`, and the app is `desk`. After the kill, the app answers again, and the counter is `NRestarts=1`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "on() { docker exec -u ssm-user \\\n  practice-desk-rehearsal \"$@\"; }\non whoami\non curl -s localhost:8000\non sudo systemctl kill -s KILL practice-desk\nsleep 5\non systemctl show practice-desk -p NRestarts\non curl -s localhost:8000"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds files, tables and exceptions.",
+   "q": "The server is on. How do you look at the app?",
+   "next": "Who tells you when something is wrong, and what is left at the end?",
+   "refs": [
+    {
+     "title": "AWS: start a session, and forward a port",
+     "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-sessions-start.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS: the end of a quiet session",
+     "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-preferences-timeout.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS: which sessions are in the log",
+     "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-auditing.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Watch it, then delete it",
+   "steps": [
+    18,
+    21
+   ],
+   "still": "18.96",
+   "body": "Make the alarm before you need it, and test the way to your mailbox.\n\n```bash alarm.sh:20\n#!/usr/bin/env bash\n# Sends an email when the processor works a lot for ten minutes.\n#   ./alarm.sh emma@example.com\nset -euo pipefail\nexport AWS_PAGER=\"\"\nEMAIL=\"${1:?Give an email address: ./alarm.sh emma@example.com}\"\n: \"${INSTANCE_ID:?First: export INSTANCE_ID=...}\"\n\ntopic=$(aws sns create-topic --name practice-desk-alarms \\\n  --query TopicArn --output text)\naws sns subscribe --topic-arn \"$topic\" --protocol email \\\n  --notification-endpoint \"$EMAIL\" > /dev/null\necho \"1. mailbox: practice-desk-alarms, to $EMAIL\"\n\naws cloudwatch put-metric-alarm \\\n  --alarm-name practice-desk-cpu \\\n  --namespace AWS/EC2 --metric-name CPUUtilization \\\n  --dimensions \"Name=InstanceId,Value=$INSTANCE_ID\" \\\n  --statistic Average \\\n  --comparison-operator GreaterThanThreshold --threshold 70 \\\n  --period 300 --evaluation-periods 2 \\\n  --alarm-actions \"$topic\"\necho \"2. alarm: practice-desk-cpu, more than 70 percent, 2 x 5 minutes\"\necho \"Now open your mailbox, and confirm the address.\"\n```\n\n`--period 300 --evaluation-periods 2` means two times five minutes. A new alarm begins with the state `INSUFFICIENT_DATA`, because it has no numbers yet. This is normal.\n\nAn alarm on the processor does not see all problems:\n\n| Problem | Does this alarm see it? | What you need |\n|---|---|---|\n| A program uses the processor | Yes, after 10 to 15 minutes | Nothing more |\n| The memory or the disk is full | No | The CloudWatch agent on the server |\n| The app does not answer | No | A check from outside |\n| A stranger only reads your data | No | Logs, and few rights |\n\nThen delete what you do not need. The order in `cleanup.sh` is important, because AWS refuses to delete a thing that is in use:\n\n1. The server, and wait until it is gone.\n2. The alarm and its mailbox.\n3. The security group.\n4. The instance profile, and then the role.\n5. The bucket.\n\nThe server and its disk have the tag `Project=practice-desk-test`. The script finds the server by this tag, so it does not touch the old server or the server of a colleague. At the end, it counts:\n\n```text\nservers: 0\ndisks: 0\nfixed addresses: 0\nbuckets: 0\n```\n\nThe real alarm goes back to its true state after the test, often in some seconds. The practice AWS keeps the state `ALARM`.",
+   "try": {
+    "title": "Test the alarm, and count to zero",
+    "minutes": 6,
+    "steps": [
+     "Run the first command of the box. It stores the ID of the server in `INSTANCE_ID`.",
+     "Run `./alarm.sh`. The practice AWS sends no real email.",
+     "Run the next two commands. One sets the state by hand, and one shows it.",
+     "Run `./cleanup.sh`, and read its last four lines."
+    ],
+    "expect": "The alarm has the state `ALARM` and your reason. The cleanup deletes five things, and the four last numbers are 0.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "export INSTANCE_ID=$(aws ec2 describe-instances \\\n  --filters Name=tag:Name,Values=practice-desk-server \\\n    Name=instance-state-name,Values=running \\\n  --query 'Reservations[].Instances[].InstanceId' \\\n  --output text)\n./alarm.sh emma@example.com\naws cloudwatch set-alarm-state \\\n  --alarm-name practice-desk-cpu \\\n  --state-value ALARM --state-reason \"a test by hand\"\naws cloudwatch describe-alarms --output text \\\n  --query 'MetricAlarms[].[AlarmName, StateValue, StateReason]'\n./cleanup.sh"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds files, tables and exceptions.",
+   "q": "Who tells you when something is wrong, and what is left at the end?",
+   "next": "Is a server the right thing for your app?",
+   "refs": [
+    {
+     "title": "AWS: how an alarm decides",
+     "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarm-evaluation.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS: set the state of an alarm by hand",
+     "url": "https://docs.aws.amazon.com/cli/latest/reference/cloudwatch/set-alarm-state.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS: confirm an email address",
+     "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-email-notifications.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When you need no server",
+   "steps": [
+    22,
+    24
+   ],
+   "still": "22.96",
+   "body": "Take the simplest thing that can run your app. A server is the choice with the most work.\n\n| You have | Use | Your work |\n|---|---|---|\n| One small web app in a container | A container service, for example Amazon ECS Express Mode | The image |\n| A program that needs the full computer | A server, as in this lesson | Updates, disk, users, alarms |\n| Many equal servers | An image with the app in it, or [Ansible](#d36) | One change for all |\n| A server that must have SSH | EC2 Instance Connect Endpoint, or port 22 only for your network | Keys and one rule |\n\nAWS App Runner was a usual answer for the first line. It does not take new customers now, and AWS names ECS Express Mode in its place.\n\nThen look at your own account, one region after the other. This is the script of the last box:\n\n```bash open-rules.sh:7\n#!/usr/bin/env bash\n# Lists each rule that lets the full internet in, in your region.\n# A line: the security group, the first port, the last port,\n# and the description.\naws ec2 describe-security-group-rules --output text --query '\n  SecurityGroupRules[?!IsEgress && (\n    CidrIpv4==`0.0.0.0/0` || CidrIpv6==`::/0`)\n  ].[GroupId, FromPort, ToPort, Description]'\n```\n\nRead its lines with care:\n\n- `22 22` is SSH for all people. Close it.\n- `80` and `443` on a load balancer are usual. Customers come in there.\n- `-1 -1` means all ports. Close it.\n- `0 65535` has port 22 in it too.\n\nA security group has no field for an end date. If you must open a port, write the date and your name into the description, and put the delete into your calendar.",
+   "try": {
+    "title": "Find the open rule, and close it",
+    "minutes": 4,
+    "steps": [
+     "Run the first line of the box. It lists the rules for the full internet.",
+     "Run the next two commands. They store the ID of the old group, and delete the rule.",
+     "Run the first line again."
+    ],
+    "expect": "The first list has one line: port 22, `for five minutes`. The delete ends with `true`. The second list is empty.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "./open-rules.sh\ngroup=$(./open-rules.sh | cut -f 1)\naws ec2 revoke-security-group-ingress \\\n  --group-id \"$group\" --protocol tcp --port 22 \\\n  --cidr 0.0.0.0/0 --query Return\n./open-rules.sh"
+    }
+   },
+   "no_figure": "Four cases with the same properties are a table.",
+   "q": "Is a server the right thing for your app?",
+   "next": "You have scripts that make a server and delete it. How does such a script tell you the truth when it fails? The lesson [A script that tells the truth](#d15) shows it.",
+   "refs": [
+    {
+     "title": "AWS: ECS Express Mode",
+     "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/express-service-overview.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS: App Runner is closed for new customers",
+     "url": "https://docs.aws.amazon.com/apprunner/latest/dg/what-is-apprunner.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS: EC2 Instance Connect Endpoint",
+     "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connect-using-eice.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS: the check for port 22",
+     "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/ec2-controls.html",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 2,
+ "analogy": "The film compares the server with a house that has no front door. The caretaker inside is the agent. He calls an office, and this is Session Manager. The note for the first day is the user data. This picture stops at one place: the caretaker thinks when the note is wrong, but the script stops.",
+ "in_your_world": "You meet this idea when a tool calls out from a closed network. A runner of GitHub in your own network does it, and so do Cloudflare Tunnel and Tailscale. You meet user data in Terraform files as `user_data`, and in the settings of server groups that grow alone.",
+ "mistake": "The usual mistake is to believe the word `running`. The server is on, but the script of the first start stopped at a small error, so no app is there. Open a session, and read `/var/log/cloud-init-output.log` from its end. If the session does not start either, look at the role first.",
+ "compare": {
+  "title": "Three ways onto a server",
+  "head": [
+   "Question",
+   "SSH, port 22",
+   "Instance Connect Endpoint",
+   "Session Manager"
+  ],
+  "rows": [
+   [
+    "Rule for the way in",
+    "Yes",
+    "Yes, only from the endpoint",
+    "No"
+   ],
+   [
+    "Who checks you",
+    "The server, with a key",
+    "AWS, and then the server",
+    "AWS, with your user"
+   ],
+   [
+    "Needs on the server",
+    "An SSH service",
+    "An SSH service",
+    "The agent and a role"
+   ],
+   [
+    "It works outside of AWS",
+    "Yes",
+    "No",
+    "Yes, with a registration"
+   ]
+  ],
+  "note": "SSH with keys, and only from your own network, is acceptable. SSH with passwords from all addresses is not."
+ },
+ "worked": {
+  "title": "Be the security group for four calls",
+  "steps": [
+   {
+    "say": "You are the group `practice-desk-web`. Your list for the way in is empty. Your list for the way out allows all."
+   },
+   {
+    "say": "Call one: a stranger from the internet wants port 22. You look at the way in. No line fits, so you drop the call. The stranger gets no answer at all."
+   },
+   {
+    "say": "Call two: the agent on the server wants to talk to `ssmmessages` on port 443. You look at the way out. It is allowed, and you remember this connection."
+   },
+   {
+    "say": "Call three: data comes back from AWS on the same connection. You do not look at the way in, because you remember the connection. It may pass."
+   },
+   {
+    "say": "In this data are the letters that Emma types: `whoami`. For you, this is only an answer to the call of the agent.",
+    "code": "way in    (no line)\nway out   all ports, all addresses\nopen      server -> ssmmessages:443",
+    "lang": "text"
+   },
+   {
+    "say": "Call four: the load balancer wants port 8000. No line fits, so you drop it. Before customers come, you need one line for it. The task below adds it."
+   }
+  ]
+ },
+ "lab": {
+  "title": "Let only the load balancer in",
+  "minutes": 25,
+  "files": [
+   "labs/practice-desk-server/server-up.sh",
+   "labs/practice-desk-server/first-start.sh",
+   "labs/practice-desk-server/cleanup.sh"
+  ],
+  "run": "./server-up.sh test",
+  "steps": [
+   "Run the command above. The cleanup deleted the group `practice-desk-web`, and this makes it again.",
+   "Make a second security group with the name `practice-desk-lb`, for the load balancer.",
+   "Add one rule to `practice-desk-web`: port 8000, and the source is the group `practice-desk-lb`, not an address.",
+   "Run `./open-rules.sh`. The new rule must not be in the list.",
+   "The app listens only on `127.0.0.1`. Change one word in `app/practice-desk.service`, so that the load balancer can reach it. Upload it with `./server-up.sh test`, and test it with `./rehearse.sh`."
+  ],
+  "hints": [
+   "`aws ec2 authorize-security-group-ingress` has the option `--source-group`.",
+   "`0.0.0.0:8000` means: listen on all addresses of this server. The security group still decides who gets there."
+  ],
+  "done_when": "The rule has the ID of the other group in place of an address. In the container, `systemctl status practice-desk` shows `--bind 0.0.0.0:8000`. Then run `./cleanup.sh`, delete the group `practice-desk-lb`, and run `./rehearse.sh stop` and `./practice.sh stop`."
+ },
+ "drill": {
+  "title": "Write the first lines of a first start",
+  "minutes": 5,
+  "prompt": "Close this page. Write a script for the first start of a server that installs nginx and starts it. It must stop at the first error, and it must not ask a question. Then compare it with the answer.",
+  "answer": {
+   "lang": "bash",
+   "src": "#!/bin/bash\nset -euo pipefail\nexport DEBIAN_FRONTEND=noninteractive\napt-get update\napt-get install -y nginx\nsystemctl enable --now nginx\necho \"first start: done\""
+  }
+ },
+ "recap": [
+  "After a stranger was on a server, close the rule, change the keys, and build a new server.",
+  "A stopped server still costs money for its disk. A terminated one does not.",
+  "The agent calls out, so the security group needs no rule for the way in.",
+  "User data runs one time, as root, and its log is `/var/log/cloud-init-output.log`.",
+  "A session can bring a prompt or a port, and the way is gone when you close it.",
+  "Test the alarm by hand, and count what is left after a cleanup."
+ ],
+ "quiz": [
+  {
+   "q": "`aws ssm start-session` says `TargetNotConnected`. The server runs, and the security group has no rule for the way in. What do you do?",
+   "options": [
+    "Open port 22",
+    "Open port 443 for the way in",
+    "Look at the role of the server, its way out and your region",
+    "Make a new access key"
+   ],
+   "answer": 2,
+   "why": "The agent calls out, so no rule for the way in is necessary. It needs a role with the right for Session Manager, and a way out on port 443. A wrong region gives the same message."
+  },
+  {
+   "q": "AWS shows the new server as `running`, but the app does not answer after ten minutes. Where do you look first?",
+   "options": [
+    "In the bill",
+    "In `/var/log/cloud-init-output.log` on the server",
+    "In the list of images",
+    "In the log of the load balancer"
+   ],
+   "answer": 1,
+   "why": "`running` means only that the computer is on. The script of the first start writes its output into this log, and it stops at the first error."
+  },
+  {
+   "q": "You find a mistake in `first-start.sh`, and correct it. The server with the mistake runs already. What is the simplest way?",
+   "options": [
+    "Stop and start the server, so the script runs again",
+    "Terminate it, and start a new one with the new script",
+    "Wait until the script runs in the night",
+    "Change the image"
+   ],
+   "answer": 1,
+   "why": "User data runs only on the first start. A new server runs the new script from the start, so you also know that the full script works."
+  },
+  {
+   "q": "Your alarm never sent an email, also in a test by hand. The state changed to `ALARM`. What is the most probable reason?",
+   "options": [
+    "The processor was too slow",
+    "The security group stops the email",
+    "Nobody confirmed the email address",
+    "The server has no public address"
+   ],
+   "answer": 2,
+   "why": "The alarm writes to a mailbox in AWS. The mailbox sends nothing to an address that nobody confirmed. Look for the first message, also in the spam folder."
+  },
+  {
+   "q": "The app files are in a closed bucket. How does the new server get the right to read them?",
+   "from": "d13",
+   "options": [
+    "With the password of the root user",
+    "With an access key in the script of the first start",
+    "With a public bucket",
+    "With a role that allows only this"
+   ],
+   "answer": 3,
+   "why": "The role gives short keys to the programs on the server. No stored key is on the disk or in the script, and the policy allows only to read these files."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Instance",
+   "plain": "A rented server in AWS. You pay for each second that it runs."
+  },
+  {
+   "term": "AMI",
+   "plain": "Amazon Machine Image: a finished disk with a system on it. A new server starts with a copy."
+  },
+  {
+   "term": "Security group",
+   "plain": "A firewall around a server, with one list for the way in and one for the way out."
+  },
+  {
+   "term": "SSM agent",
+   "plain": "A small program on the server. It calls AWS from the inside, and keeps the connection open."
+  },
+  {
+   "term": "Session Manager",
+   "plain": "The service that checks who you are and connects you with the agent of a server."
+  },
+  {
+   "term": "User data",
+   "plain": "A script that a new server runs one time, on its first start, as root."
+  },
+  {
+   "term": "Instance role",
+   "plain": "The rights of a server. Programs on it get short keys, and no key is on the disk."
+  },
+  {
+   "term": "Alarm",
+   "plain": "A rule about one number. When the number is too high, for example for ten minutes, it sends a message."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "aws ssm start-session --target INSTANCE_ID",
+   "what": "Open a prompt on the server, with no open port."
+  },
+  {
+   "cmd": "sudo tail /var/log/cloud-init-output.log",
+   "what": "Read the end of the log of the first start, on the server."
+  },
+  {
+   "cmd": "systemctl is-active practice-desk",
+   "what": "Ask if the service runs."
+  },
+  {
+   "cmd": "aws cloudwatch set-alarm-state --alarm-name NAME --state-value ALARM --state-reason test",
+   "what": "Test the way from the alarm to your mailbox."
+  },
+  {
+   "cmd": "aws ec2 terminate-instances --instance-ids INSTANCE_ID",
+   "what": "Delete a server. By default, its first disk goes too."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate says: \"A server with no open port is useless, because we cannot repair it.\" Explain how you get in, and who decides it.",
+  "answer": "A small program on the server, the agent, calls AWS from the inside and keeps this connection open. I ask Session Manager for a session, and AWS checks my user and my rights. Then it connects me with the open connection. So no rule for the way in is necessary, and a stranger finds no port."
+ },
+ "interview": [
+  {
+   "q": "How do you get a shell on a server that has no SSH port open?",
+   "a": "With Session Manager. The agent on the server keeps a connection to AWS open, from the inside, on port 443. I run `aws ssm start-session`, AWS checks my rights, and it connects me with the agent. The server needs the agent, a role with `AmazonSSMManagedInstanceCore`, and a way out."
+  },
+  {
+   "q": "What is the difference between stop and terminate?",
+   "a": "Stop turns the server off and keeps its disk, so I still pay for the disk, and I can start it again. Terminate deletes the server, and by default its first disk too. For a test, I terminate, and then I look for disks and fixed addresses that are left."
+  },
+  {
+   "q": "A stranger was on one of your servers. Do you repair it?",
+   "a": "No. I close the way in, take the server out of the traffic, and keep a copy of the disk if somebody must examine it. I change each key and password that was on it. Then I build a new server from the script, because nobody can prove that the old one is clean."
+  },
+  {
+   "q": "How does a program on a server read from a closed bucket, with no key on the disk?",
+   "a": "The server has a role with a policy for this bucket. The command line and the libraries of AWS ask an address that only the server can reach, and they get short keys. AWS changes these keys by itself."
+  }
+ ],
+ "deeper": {
+  "minutes": 8,
+  "body": "Why does a team with many servers not install the app on each first start?\n\nThe script of this lesson needs three things from outside each time: the packages of Ubuntu, the command line of AWS and the bucket. If one of them does not answer, the new server has no app. For one test server, this is acceptable. For a group that must grow in one minute, it is not.\n\n| | Install on the first start | An image with the app in it |\n|---|---|---|\n| Work before | None | Build a new image for each version |\n| Time to the first answer | Some minutes | Less, because the app is there already |\n| Can fail at the start | Yes, at each download | Only at the settings |\n| Good for | One server, tests | Groups that grow alone |\n\nA tool such as Packer makes such an image. It starts a server, runs your script on it, keeps the disk as a new AMI, and deletes the server. A container image has the same idea: the app is built one time, and then it only starts. The lesson [Your first container](#d17) begins there.\n\nWhat can the practice of this lesson not teach you? These things are different in the real AWS:\n\n| Thing | Practice | Real AWS |\n|---|---|---|\n| The server | No computer starts | It runs your script |\n| Session | `docker exec` | `aws ssm start-session` |\n| Email | None | A message to confirm, then the alarm |\n| Cost | None | Server, address and disk |\n\nFor a real account, close the terminal of the practice first. Sign in with `aws login`, and use the same scripts. Run `./cleanup.sh` on the same day, and look at the bill one day later."
+ },
+ "sources": [
+  {
+   "title": "AWS: Session Manager",
+   "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html"
+  },
+  {
+   "title": "AWS: user data",
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html"
+  },
+  {
+   "title": "AWS: rules of a security group",
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-rules.html"
+  },
+  {
+   "title": "AWS: how an alarm decides",
+   "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarm-evaluation.html"
+  },
+  {
+   "title": "Unit 42: exposed services in public clouds",
+   "url": "https://unit42.paloaltonetworks.com/exposed-services-public-clouds/"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. The server is in the middle. Emma with her laptop is at the left, and Session Manager stands between her and the server. A stranger is at the left behind. At the right are the things that the server gets and the things that look after it, for example the bucket and the alarm.",
+  "legend": [
+   [
+    "a request",
+    "req"
+   ],
+   [
+    "an answer",
+    "back"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -320,
+    -200,
+    640,
+    410
+   ],
+   "phone": [
+    -207,
+    -180,
+    414,
+    370
+   ]
+  },
+  "slots": {
+   "left": {
+    "wide": [
+     -226,
+     -78
+    ],
+    "phone": [
+     -146,
+     -66
+    ]
+   },
+   "sm": {
+    "wide": [
+     -150,
+     138
+    ],
+    "phone": [
+     -108,
+     134
+    ]
+   },
+   "net": {
+    "wide": [
+     -170,
+     -138
+    ],
+    "phone": [
+     -108,
+     -118
+    ]
+   },
+   "get": {
+    "wide": [
+     170,
+     -138
+    ],
+    "phone": [
+     108,
+     -118
+    ]
+   },
+   "care": {
+    "wide": [
+     150,
+     138
+    ],
+    "phone": [
+     108,
+     134
+    ]
+   },
+   "right": {
+    "wide": [
+     226,
+     -78
+    ],
+    "phone": [
+     146,
+     -66
+    ]
+   },
+   "low": {
+    "wide": [
+     0,
+     172
+    ],
+    "phone": [
+     0,
+     156
+    ]
+   }
+  },
+  "things": {
+   "server": {
+    "kind": "Server",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "Server",
+    "opts": {
+     "units": 4,
+     "a": 50,
+     "mat": "purple"
+    }
+   },
+   "emma": {
+    "kind": "Person",
+    "at": [
+     -8,
+     -8
+    ],
+    "phone": [
+     -5,
+     -5
+    ],
+    "name": "Emma",
+    "opts": {
+     "role": "engineer",
+     "cut": "long",
+     "hair": "#B08A5A",
+     "shirt": "#7F9158",
+     "wears": "jumper",
+     "skin": "light",
+     "face": "right",
+     "hold": "laptop"
+    }
+   },
+   "sm": {
+    "kind": "Gate",
+    "at": [
+     0,
+     -8
+    ],
+    "phone": [
+     0,
+     -5
+    ],
+    "name": "Session Manager",
+    "opts": {
+     "state": "closed"
+    }
+   },
+   "thief": {
+    "kind": "Person",
+    "at": [
+     -8,
+     0
+    ],
+    "phone": [
+     -5,
+     0
+    ],
+    "name": "Stranger",
+    "tag": "over",
+    "opts": {
+     "role": "person",
+     "cut": "short",
+     "hair": "#4A4E57",
+     "shirt": "#5D626C",
+     "legs": "#3C4049",
+     "skin": "mid",
+     "wears": "hoodie",
+     "glasses": "sun",
+     "hold": "laptop",
+     "face": "right"
+    }
+   },
+   "image": {
+    "kind": "Cylinder",
+    "at": [
+     0,
+     8
+    ],
+    "phone": [
+     0,
+     5
+    ],
+    "name": "Image",
+    "tag": "over",
+    "opts": {
+     "rx": 28,
+     "h": 26,
+     "icon": false
+    }
+   },
+   "bucket": {
+    "kind": "Cabinet",
+    "at": [
+     0,
+     8
+    ],
+    "phone": [
+     0,
+     5
+    ],
+    "name": "Bucket",
+    "tag": "over"
+   },
+   "lb": {
+    "kind": "Signpost",
+    "at": [
+     8,
+     0
+    ],
+    "phone": [
+     5,
+     0
+    ],
+    "name": "Load balancer",
+    "opts": {
+     "arms": [
+      {
+       "dir": "V",
+       "on": true
+      }
+     ]
+    }
+   },
+   "script": {
+    "kind": "Form",
+    "at": [
+     8,
+     0
+    ],
+    "phone": [
+     5,
+     0
+    ],
+    "name": "first-start.sh"
+   },
+   "alarm": {
+    "kind": "Bell",
+    "at": [
+     8,
+     0
+    ],
+    "phone": [
+     5,
+     0
+    ],
+    "name": "Alarm"
+   },
+   "box": {
+    "kind": "Container",
+    "at": [
+     8,
+     0
+    ],
+    "phone": [
+     5,
+     0
+    ],
+    "name": "Container service"
+   },
+   "copy": {
+    "kind": "Server",
+    "at": [
+     8,
+     8
+    ],
+    "phone": [
+     5,
+     5
+    ],
+    "name": "Second copy",
+    "opts": {
+     "units": 3,
+     "a": 44,
+     "mat": "purple"
+    }
+   },
+   "price": {
+    "kind": "Coins",
+    "at": [
+     8,
+     8
+    ],
+    "phone": [
+     5,
+     5
+    ],
+    "name": "Price"
+   },
+   "role": {
+    "kind": "RideCard",
+    "at": [
+     8,
+     8
+    ],
+    "phone": [
+     5,
+     5
+    ],
+    "name": "Role",
+    "opts": {
+     "name": "role"
+    }
+   },
+   "rules": {
+    "kind": "Form",
+    "at": [
+     8,
+     8
+    ],
+    "phone": [
+     5,
+     5
+    ],
+    "name": "Way in"
+   },
+   "mail": {
+    "kind": "PostBox",
+    "at": [
+     8,
+     8
+    ],
+    "phone": [
+     5,
+     5
+    ],
+    "name": "Mailbox"
+   }
+  },
+  "links": {
+   "ask": [
+    "emma",
+    "sm",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "line": [
+    "server",
+    "sm",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "guess": [
+    "thief",
+    "server",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "image": [
+    "image",
+    "server",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "files": [
+    "bucket",
+    "server",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "lb": [
+    "lb",
+    "server",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "lbcopy": [
+    "lb",
+    "copy",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "script": [
+    "script",
+    "server",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "cpu": [
+    "server",
+    "alarm",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "mail": [
+    "alarm",
+    "mail",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "Port 22 is open, and one guess is right",
+    "show": [
+     "server",
+     "emma",
+     "thief",
+     "lb",
+     "copy"
+    ],
+    "links": {
+     "ask": "hide",
+     "line": "hide",
+     "image": "hide",
+     "files": "hide",
+     "script": "hide",
+     "cpu": "hide",
+     "mail": "hide"
+    },
+    "beats": [
+     {
+      "say": "Emma opens port 22 for all addresses, and forgets it.",
+      "voice": "Emma opens port twenty-two for all addresses, and forgets it.",
+      "mark": [
+       "emma"
+      ],
+      "notes": [
+       [
+        "left",
+        "port 22 open",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "copy"
+      ],
+      "links": {
+       "guess": "dashed",
+       "lb": "dashed",
+       "lbcopy": "hide"
+      }
+     },
+     {
+      "say": "A stranger tries many passwords, and the one of the user test is right.",
+      "mark": [
+       "thief"
+      ],
+      "move": [
+       [
+        "guess",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "net",
+        "test / test",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "copy"
+      ],
+      "links": {
+       "guess": "solid",
+       "lb": "dashed",
+       "lbcopy": "hide"
+      }
+     },
+     {
+      "say": "Emma deletes the rule, but the strange program still uses the processor.",
+      "mark": [
+       "server"
+      ],
+      "notes": [
+       [
+        "left",
+        "rule deleted",
+        "mint"
+       ],
+       [
+        "low",
+        "the program still runs",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "copy"
+      ],
+      "links": {
+       "guess": "hide",
+       "lb": "dashed",
+       "lbcopy": "hide"
+      }
+     },
+     {
+      "say": "So the load balancer sends all customers to the second copy.",
+      "mark": [
+       "copy"
+      ],
+      "move": [
+       [
+        "lbcopy",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "right",
+        "customers are here",
+        "mint"
+       ],
+       [
+        "low",
+        "build this one new",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "thief"
+      ],
+      "links": {
+       "guess": "hide",
+       "lb": "hide",
+       "lbcopy": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "A closed port throws nobody out who is on the server already."
+    ],
+    "part": 0
+   },
+   {
+    "title": "A rented server has a size, an image and a price",
+    "show": [
+     "server",
+     "emma",
+     "image",
+     "price"
+    ],
+    "links": {
+     "ask": "hide",
+     "line": "hide",
+     "guess": "hide",
+     "files": "hide",
+     "lb": "hide",
+     "lbcopy": "hide",
+     "script": "hide",
+     "cpu": "hide",
+     "mail": "hide"
+    },
+    "beats": [
+     {
+      "say": "Emma rents a small server with two processors.",
+      "mark": [
+       "server"
+      ],
+      "notes": [
+       [
+        "low",
+        "size: t4g.micro",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "image",
+       "price"
+      ],
+      "links": {
+       "image": "dashed"
+      }
+     },
+     {
+      "say": "Its disk is a copy of an image with Ubuntu.",
+      "mark": [
+       "image"
+      ],
+      "move": [
+       [
+        "image",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "get",
+        "Ubuntu 24.04",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "price"
+      ],
+      "links": {
+       "image": "solid"
+      }
+     },
+     {
+      "say": "She pays about one cent for each hour that the server runs.",
+      "mark": [
+       "price"
+      ],
+      "notes": [
+       [
+        "right",
+        "1 cent for 1 hour",
+        "sand"
+       ]
+      ],
+      "links": {
+       "image": "dashed"
+      }
+     },
+     {
+      "say": "When she stops it, the disk still costs money.",
+      "mark": [
+       "price"
+      ],
+      "notes": [
+       [
+        "low",
+        "stopped, not deleted",
+        "danger"
+       ],
+       [
+        "right",
+        "the disk costs",
+        "danger"
+       ]
+      ],
+      "links": {
+       "image": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "Only terminate ends all costs of a server."
+    ],
+    "part": 1
+   },
+   {
+    "title": "The server calls out, and Emma uses this line",
+    "show": [
+     "server",
+     "emma",
+     "sm",
+     "thief",
+     "bucket",
+     "role"
+    ],
+    "links": {
+     "image": "hide",
+     "lb": "hide",
+     "lbcopy": "hide",
+     "script": "hide",
+     "cpu": "hide",
+     "mail": "hide"
+    },
+    "beats": [
+     {
+      "say": "The security group has no rule for the way in, so the stranger gets no answer.",
+      "mark": [
+       "thief"
+      ],
+      "move": [
+       [
+        "guess",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "net",
+        "no port answers",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "bucket",
+       "role",
+       "emma",
+       "sm"
+      ],
+      "links": {
+       "guess": "solid",
+       "line": "hide",
+       "ask": "hide",
+       "files": "hide"
+      }
+     },
+     {
+      "say": "The agent on the server calls Session Manager, and the line stays open.",
+      "mark": [
+       "server"
+      ],
+      "move": [
+       [
+        "line",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "low",
+        "the agent calls out",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "bucket",
+       "role",
+       "thief"
+      ],
+      "links": {
+       "guess": "hide",
+       "line": "solid",
+       "ask": "hide",
+       "files": "hide"
+      }
+     },
+     {
+      "say": "Emma asks for a session, and AWS checks her right.",
+      "voice": "Emma asks for a session, and A W S checks her right.",
+      "mark": [
+       "sm"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "sm",
+        "who are you?",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "bucket",
+       "role",
+       "thief"
+      ],
+      "set": {
+       "sm": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "guess": "hide",
+       "line": "dashed",
+       "ask": "solid",
+       "files": "hide"
+      }
+     },
+     {
+      "say": "The role of the server also opens the bucket with the app files.",
+      "mark": [
+       "role"
+      ],
+      "move": [
+       [
+        "files",
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "right",
+        "a role, no key",
+        "mint"
+       ],
+       [
+        "get",
+        "read only",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "thief"
+      ],
+      "set": {
+       "sm": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "guess": "hide",
+       "line": "dashed",
+       "ask": "dashed",
+       "files": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "The server and Emma both call AWS. No call comes in, so no port is open."
+    ],
+    "part": 2
+   },
+   {
+    "title": "The script of the first start does the work",
+    "show": [
+     "server",
+     "emma",
+     "script",
+     "bucket",
+     "role"
+    ],
+    "links": {
+     "ask": "hide",
+     "line": "hide",
+     "guess": "hide",
+     "image": "hide",
+     "lb": "hide",
+     "lbcopy": "hide",
+     "cpu": "hide",
+     "mail": "hide"
+    },
+    "beats": [
+     {
+      "say": "Emma gives the server a script for its first start.",
+      "mark": [
+       "script"
+      ],
+      "move": [
+       [
+        "script",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "care",
+        "user data",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "bucket"
+      ],
+      "links": {
+       "script": "solid",
+       "files": "hide"
+      }
+     },
+     {
+      "say": "The script installs the packages and gets the app files from the bucket.",
+      "mark": [
+       "bucket"
+      ],
+      "move": [
+       [
+        "files",
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "get",
+        "app files",
+        "mint"
+       ],
+       [
+        "right",
+        "with this role",
+        "sand"
+       ]
+      ],
+      "links": {
+       "script": "dashed",
+       "files": "solid"
+      }
+     },
+     {
+      "say": "With one wrong word, it stops, and no app is there.",
+      "mark": [
+       "server"
+      ],
+      "notes": [
+       [
+        "low",
+        "gunicron: exit code 100",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "bucket"
+      ],
+      "links": {
+       "script": "dashed",
+       "files": "hide"
+      }
+     },
+     {
+      "say": "AWS still says running, so Emma reads the log of the first start.",
+      "voice": "A W S still says running, so Emma reads the log of the first start.",
+      "mark": [
+       "emma"
+      ],
+      "notes": [
+       [
+        "left",
+        "read the log",
+        "mint"
+       ],
+       [
+        "low",
+        "running, but no app",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "bucket"
+      ],
+      "links": {
+       "script": "dashed",
+       "files": "hide"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Run the script in a container before you pay for a server."
+    ],
+    "part": 3
+   },
+   {
+    "title": "A session brings a prompt or a port",
+    "show": [
+     "server",
+     "emma",
+     "sm",
+     "thief",
+     "rules"
+    ],
+    "links": {
+     "guess": "hide",
+     "image": "hide",
+     "files": "hide",
+     "lb": "hide",
+     "lbcopy": "hide",
+     "script": "hide",
+     "cpu": "hide",
+     "mail": "hide"
+    },
+    "beats": [
+     {
+      "say": "Emma starts a session, and gets a prompt on the server.",
+      "mark": [
+       "emma"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "you: ssm-user",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "thief"
+      ],
+      "set": {
+       "sm": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "ask": "solid",
+       "line": "dashed"
+      }
+     },
+     {
+      "say": "On the server, systemd starts the app again after a crash.",
+      "voice": "On the server, system D starts the app again after a crash.",
+      "mark": [
+       "server"
+      ],
+      "notes": [
+       [
+        "low",
+        "active after 2 seconds",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "thief"
+      ],
+      "set": {
+       "sm": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "ask": "dashed",
+       "line": "dashed"
+      }
+     },
+     {
+      "say": "A second session brings port 8000 to her laptop.",
+      "voice": "A second session brings port eight thousand to her laptop.",
+      "mark": [
+       "emma"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ],
+       [
+        "ask",
+        "back",
+        900,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "localhost:8000",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "thief"
+      ],
+      "set": {
+       "sm": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "ask": "solid",
+       "line": "dashed"
+      }
+     },
+     {
+      "say": "When she closes it, the way is gone, and no rule stays open.",
+      "mark": [
+       "sm"
+      ],
+      "notes": [
+       [
+        "sm",
+        "closed",
+        "mint"
+       ],
+       [
+        "right",
+        "no rule",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "thief"
+      ],
+      "set": {
+       "sm": {
+        "state": "closed"
+       }
+      },
+      "links": {
+       "ask": "dashed",
+       "line": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A rule stays until somebody deletes it. A session ends."
+    ],
+    "part": 4
+   },
+   {
+    "title": "The alarm sends an email, and cleanup counts to zero",
+    "show": [
+     "server",
+     "emma",
+     "alarm",
+     "mail"
+    ],
+    "links": {
+     "ask": "hide",
+     "line": "hide",
+     "guess": "hide",
+     "image": "hide",
+     "files": "hide",
+     "lb": "hide",
+     "lbcopy": "hide",
+     "script": "hide"
+    },
+    "beats": [
+     {
+      "say": "The alarm gets one number for each five minutes from the processor.",
+      "mark": [
+       "alarm"
+      ],
+      "move": [
+       [
+        "cpu",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "care",
+        "more than 70 percent?",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "mail"
+      ],
+      "links": {
+       "cpu": "solid",
+       "mail": "dashed"
+      }
+     },
+     {
+      "say": "When two numbers are too high, it writes to the mailbox, and Emma gets an email.",
+      "mark": [
+       "mail"
+      ],
+      "move": [
+       [
+        "mail",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "right",
+        "ALARM",
+        "danger"
+       ]
+      ],
+      "links": {
+       "cpu": "dashed",
+       "mail": "solid"
+      }
+     },
+     {
+      "say": "Emma tests this way by hand, before she needs it.",
+      "mark": [
+       "emma"
+      ],
+      "move": [
+       [
+        "mail",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "a test by hand",
+        "mint"
+       ],
+       [
+        "right",
+        "the email comes",
+        "mint"
+       ]
+      ],
+      "links": {
+       "cpu": "dashed",
+       "mail": "solid"
+      }
+     },
+     {
+      "say": "Then the cleanup deletes the server and all other parts.",
+      "mark": [
+       "emma"
+      ],
+      "notes": [
+       [
+        "left",
+        "4 x zero",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "alarm",
+       "mail"
+      ],
+      "remove": [
+       "server"
+      ],
+      "links": {
+       "cpu": "hide",
+       "mail": "hide"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "An email address that nobody confirmed gets no alarm."
+    ],
+    "part": 5
+   },
+   {
+    "title": "Do you need a server?",
+    "show": [
+     "server",
+     "emma",
+     "box",
+     "thief",
+     "rules"
+    ],
+    "links": {
+     "ask": "hide",
+     "line": "hide",
+     "image": "hide",
+     "files": "hide",
+     "lb": "hide",
+     "lbcopy": "hide",
+     "script": "hide",
+     "cpu": "hide",
+     "mail": "hide"
+    },
+    "beats": [
+     {
+      "say": "For one small web app, a container service is enough.",
+      "mark": [
+       "box"
+      ],
+      "notes": [
+       [
+        "care",
+        "no server to update",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "server",
+       "thief"
+      ],
+      "links": {
+       "guess": "hide"
+      }
+     },
+     {
+      "say": "Take a server when a program needs the full computer.",
+      "mark": [
+       "server"
+      ],
+      "notes": [
+       [
+        "low",
+        "updates, disk, users",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "thief",
+       "box"
+      ],
+      "links": {
+       "guess": "hide"
+      }
+     },
+     {
+      "say": "Look for a rule that opens port 22 to all addresses.",
+      "voice": "Look for a rule that opens port twenty-two to all addresses.",
+      "mark": [
+       "thief"
+      ],
+      "move": [
+       [
+        "guess",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "right",
+        "port 22, for all",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "box"
+      ],
+      "links": {
+       "guess": "solid"
+      }
+     },
+     {
+      "say": "If nobody needs this rule today, delete it.",
+      "mark": [
+       "emma"
+      ],
+      "notes": [
+       [
+        "left",
+        "rule deleted",
+        "mint"
+       ],
+       [
+        "right",
+        "empty",
+        "mint"
+       ],
+       [
+        "net",
+        "no answer",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "box"
+      ],
+      "links": {
+       "guess": "hide"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Look into each region, and also for rules with all ports."
+    ],
+    "part": 6
+   }
+  ]
+ }
+}

@@ -1,0 +1,46 @@
+## one good answer of the task
+$ ./server-up.sh test
+1. app files: s3://practice-desk-app-123456789012/app/
+2. role: practice-desk-server
+3. security group: sg-d784e9d299040ebd8
+4. dry run: the start is allowed
+$ aws ec2 create-security-group --group-name practice-desk-lb \
+  --description "the load balancer" --query GroupId --output text
+sg-12816af76d7c0219e
+$ aws ec2 authorize-security-group-ingress \
+  --group-name practice-desk-web --protocol tcp --port 8000 \
+  --source-group practice-desk-lb --query Return
+true
+$ aws ec2 describe-security-group-rules --output text \
+  --query 'SecurityGroupRules[?!IsEgress].[FromPort, ReferencedGroupInfo.GroupId, CidrIpv4]'
+8000	sg-12816af76d7c0219e	None
+$ ./open-rules.sh
+$ sed -i.bak 's/127.0.0.1:8000/0.0.0.0:8000/' app/practice-desk.service
+$ ./server-up.sh test
+1. app files: s3://practice-desk-app-123456789012/app/
+2. role: practice-desk-server
+3. security group: sg-d784e9d299040ebd8
+4. dry run: the start is allowed
+$ ./rehearse.sh
+practice server: ready. The first start begins.
+first start: exit code 0
+$ docker exec -it -u ssm-user practice-desk-rehearsal bash
+$ systemctl status practice-desk --no-pager | grep bind | head -1
+             ├─897 /usr/bin/python3 /usr/bin/gunicorn --bind 0.0.0.0:8000 app:app
+$ curl localhost:8000
+{"app":"Practice Desk","server":"practice-desk-server","status":"ok","user":"desk"}
+$ exit
+$ ./cleanup.sh
+deleted: security group
+deleted: role
+deleted: bucket
+
+servers: 0
+disks: 0
+fixed addresses: 0
+buckets: 0
+$ aws ec2 delete-security-group --group-name practice-desk-lb
+$ ./rehearse.sh stop
+practice server: deleted
+$ ./practice.sh stop
+practice AWS: stopped

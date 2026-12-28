@@ -1,0 +1,21 @@
+## one good answer of the task
+./server-up.sh test
+aws ec2 create-security-group --group-name practice-desk-lb \
+  --description "the load balancer" --query GroupId --output text
+aws ec2 authorize-security-group-ingress \
+  --group-name practice-desk-web --protocol tcp --port 8000 \
+  --source-group practice-desk-lb --query Return
+aws ec2 describe-security-group-rules --output text \
+  --query 'SecurityGroupRules[?!IsEgress].[FromPort, ReferencedGroupInfo.GroupId, CidrIpv4]'
+./open-rules.sh
+sed -i.bak 's/127.0.0.1:8000/0.0.0.0:8000/' app/practice-desk.service
+./server-up.sh test
+./rehearse.sh
+docker exec -it -u ssm-user practice-desk-rehearsal bash
+systemctl status practice-desk --no-pager | grep bind | head -1
+curl localhost:8000
+exit
+./cleanup.sh
+aws ec2 delete-security-group --group-name practice-desk-lb
+./rehearse.sh stop
+./practice.sh stop

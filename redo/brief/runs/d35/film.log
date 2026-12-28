@@ -1,0 +1,1206 @@
+practice AWS: stopped
+practice AWS: ready. Now type: source practice/env
+
+## step 2: the name of the old bucket stands in no change   (folder invoices/.)
+
+$ git log --oneline -S teashop-invoices-old
+
+## step 8: who am I   (folder invoices/bucket)
+
+$ aws sts get-caller-identity
+{
+    "UserId": "04qqyblpvm5qnw824y2m",
+    "Account": "123456789012",
+    "Arn": "arn:aws:iam::123456789012:user/peter"
+}
+
+## step 9: the private bucket   (folder invoices/bucket)
+
+$ terraform init
+Initializing the backend...
+
+Initializing provider plugins...
+- Finding hashicorp/aws versions matching "~> 6.0"...
+- Installing hashicorp/aws v6.75.0...
+- Installed hashicorp/aws v6.75.0 (signed by HashiCorp)
+
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+
+$ terraform plan
+data.aws_caller_identity.me: Reading...
+data.aws_caller_identity.me: Read complete after 0s [id=123456789012]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # aws_s3_bucket.invoices will be created
+  + resource "aws_s3_bucket" "invoices" {
+      + acceleration_status         = (known after apply)
+      + acl                         = (known after apply)
+      + arn                         = (known after apply)
+      + bucket                      = "teashop-invoices-123456789012"
+      + bucket_domain_name          = (known after apply)
+      + bucket_namespace            = (known after apply)
+      + bucket_prefix               = (known after apply)
+      + bucket_region               = (known after apply)
+      + bucket_regional_domain_name = (known after apply)
+      + force_destroy               = false
+      + hosted_zone_id              = (known after apply)
+      + id                          = (known after apply)
+      + object_lock_enabled         = (known after apply)
+      + policy                      = (known after apply)
+      + region                      = "eu-central-1"
+      + request_payer               = (known after apply)
+      + tags_all                    = (known after apply)
+      + website_domain              = (known after apply)
+      + website_endpoint            = (known after apply)
+
+      + cors_rule (known after apply)
+
+      + grant (known after apply)
+
+      + lifecycle_rule (known after apply)
+
+      + logging (known after apply)
+
+      + object_lock_configuration (known after apply)
+
+      + replication_configuration (known after apply)
+
+      + server_side_encryption_configuration (known after apply)
+
+      + versioning (known after apply)
+
+      + website (known after apply)
+    }
+
+  # aws_s3_bucket_public_access_block.invoices will be created
+  + resource "aws_s3_bucket_public_access_block" "invoices" {
+      + block_public_acls       = true
+      + block_public_policy     = true
+      + bucket                  = (known after apply)
+      + id                      = (known after apply)
+      + ignore_public_acls      = true
+      + region                  = "eu-central-1"
+      + restrict_public_buckets = true
+    }
+
+  # aws_s3_bucket_server_side_encryption_configuration.invoices will be created
+  + resource "aws_s3_bucket_server_side_encryption_configuration" "invoices" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+      + region = "eu-central-1"
+
+      + rule {
+          + blocked_encryption_types = (known after apply)
+          + bucket_key_enabled       = (known after apply)
+
+          + apply_server_side_encryption_by_default {
+              + kms_master_key_id = (known after apply)
+              + sse_algorithm     = "AES256"
+            }
+        }
+    }
+
+  # aws_s3_bucket_versioning.invoices will be created
+  + resource "aws_s3_bucket_versioning" "invoices" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+      + region = "eu-central-1"
+
+      + versioning_configuration {
+          + mfa_delete = (known after apply)
+          + status     = "Enabled"
+        }
+    }
+
+Plan: 4 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + bucket = (known after apply)
+
+─────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.
+
+$ echo yes | terraform apply
+data.aws_caller_identity.me: Reading...
+data.aws_caller_identity.me: Read complete after 0s [id=123456789012]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # aws_s3_bucket.invoices will be created
+  + resource "aws_s3_bucket" "invoices" {
+      + acceleration_status         = (known after apply)
+      + acl                         = (known after apply)
+      + arn                         = (known after apply)
+      + bucket                      = "teashop-invoices-123456789012"
+      + bucket_domain_name          = (known after apply)
+      + bucket_namespace            = (known after apply)
+      + bucket_prefix               = (known after apply)
+      + bucket_region               = (known after apply)
+      + bucket_regional_domain_name = (known after apply)
+      + force_destroy               = false
+      + hosted_zone_id              = (known after apply)
+      + id                          = (known after apply)
+      + object_lock_enabled         = (known after apply)
+      + policy                      = (known after apply)
+      + region                      = "eu-central-1"
+      + request_payer               = (known after apply)
+      + tags_all                    = (known after apply)
+      + website_domain              = (known after apply)
+      + website_endpoint            = (known after apply)
+
+      + cors_rule (known after apply)
+
+      + grant (known after apply)
+
+      + lifecycle_rule (known after apply)
+
+      + logging (known after apply)
+
+      + object_lock_configuration (known after apply)
+
+      + replication_configuration (known after apply)
+
+      + server_side_encryption_configuration (known after apply)
+
+      + versioning (known after apply)
+
+      + website (known after apply)
+    }
+
+  # aws_s3_bucket_public_access_block.invoices will be created
+  + resource "aws_s3_bucket_public_access_block" "invoices" {
+      + block_public_acls       = true
+      + block_public_policy     = true
+      + bucket                  = (known after apply)
+      + id                      = (known after apply)
+      + ignore_public_acls      = true
+      + region                  = "eu-central-1"
+      + restrict_public_buckets = true
+    }
+
+  # aws_s3_bucket_server_side_encryption_configuration.invoices will be created
+  + resource "aws_s3_bucket_server_side_encryption_configuration" "invoices" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+      + region = "eu-central-1"
+
+      + rule {
+          + blocked_encryption_types = (known after apply)
+          + bucket_key_enabled       = (known after apply)
+
+          + apply_server_side_encryption_by_default {
+              + kms_master_key_id = (known after apply)
+              + sse_algorithm     = "AES256"
+            }
+        }
+    }
+
+  # aws_s3_bucket_versioning.invoices will be created
+  + resource "aws_s3_bucket_versioning" "invoices" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+      + region = "eu-central-1"
+
+      + versioning_configuration {
+          + mfa_delete = (known after apply)
+          + status     = "Enabled"
+        }
+    }
+
+Plan: 4 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + bucket = (known after apply)
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: 
+aws_s3_bucket.invoices: Creating...
+aws_s3_bucket.invoices: Creation complete after 0s [id=teashop-invoices-123456789012]
+aws_s3_bucket_public_access_block.invoices: Creating...
+aws_s3_bucket_server_side_encryption_configuration.invoices: Creating...
+aws_s3_bucket_versioning.invoices: Creating...
+aws_s3_bucket_public_access_block.invoices: Creation complete after 0s [id=teashop-invoices-123456789012]
+aws_s3_bucket_server_side_encryption_configuration.invoices: Creation complete after 0s [id=teashop-invoices-123456789012]
+aws_s3_bucket_versioning.invoices: Creation complete after 1s [id=teashop-invoices-123456789012]
+
+Apply complete! Resources: 4 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+bucket = "teashop-invoices-123456789012"
+
+$ aws s3 cp ../invoice-2207.txt s3://teashop-invoices-123456789012/2207.txt
+Completed 159 Bytes/159 Bytes (13.9 KiB/s) with 1 file(s) remainingupload: ../invoice-2207.txt to s3://teashop-invoices-123456789012/2207.txt
+
+$ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:20350/teashop-invoices-123456789012/2207.txt
+403
+
+## step 10: the state bucket and the roles, from the laptop   (folder invoices/access)
+
+$ terraform init
+Initializing the backend...
+
+Initializing provider plugins...
+- Finding hashicorp/aws versions matching "~> 6.0"...
+- Installing hashicorp/aws v6.75.0...
+- Installed hashicorp/aws v6.75.0 (signed by HashiCorp)
+
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+
+$ echo yes | terraform apply
+data.aws_caller_identity.me: Reading...
+data.aws_caller_identity.me: Read complete after 0s [id=123456789012]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+ <= read (data resources)
+
+Terraform will perform the following actions:
+
+  # data.aws_iam_policy_document.apply will be read during apply
+  # (config refers to values not yet known)
+ <= data "aws_iam_policy_document" "apply" {
+      + id                      = (known after apply)
+      + json                    = (known after apply)
+      + minified_json           = (known after apply)
+      + source_policy_documents = [
+          + (known after apply),
+        ]
+
+      + statement {
+          + actions   = [
+              + "s3:PutBucketPublicAccessBlock",
+              + "s3:PutBucketVersioning",
+              + "s3:PutEncryptionConfiguration",
+              + "s3:PutLifecycleConfiguration",
+            ]
+          + resources = [
+              + "arn:aws:s3:::teashop-invoices-123456789012",
+            ]
+        }
+      + statement {
+          + actions   = [
+              + "s3:PutObject",
+            ]
+          + resources = [
+              + (known after apply),
+            ]
+        }
+      + statement {
+          + actions   = [
+              + "s3:DeleteObject",
+              + "s3:GetObject",
+              + "s3:PutObject",
+            ]
+          + resources = [
+              + (known after apply),
+            ]
+        }
+    }
+
+  # data.aws_iam_policy_document.plan will be read during apply
+  # (config refers to values not yet known)
+ <= data "aws_iam_policy_document" "plan" {
+      + id            = (known after apply)
+      + json          = (known after apply)
+      + minified_json = (known after apply)
+
+      + statement {
+          + actions   = [
+              + "s3:GetAccelerateConfiguration",
+              + "s3:GetBucket*",
+              + "s3:GetEncryptionConfiguration",
+              + "s3:GetLifecycleConfiguration",
+              + "s3:GetReplicationConfiguration",
+              + "s3:ListBucket",
+              + "s3:ListTagsForResource",
+            ]
+          + resources = [
+              + "arn:aws:s3:::teashop-invoices-123456789012",
+            ]
+        }
+      + statement {
+          + actions   = [
+              + "s3:ListBucket",
+            ]
+          + resources = [
+              + (known after apply),
+            ]
+        }
+      + statement {
+          + actions   = [
+              + "s3:GetObject",
+            ]
+          + resources = [
+              + (known after apply),
+            ]
+        }
+    }
+
+  # data.aws_iam_policy_document.trust["teashop-apply"] will be read during apply
+  # (config refers to values not yet known)
+ <= data "aws_iam_policy_document" "trust" {
+      + id            = (known after apply)
+      + json          = (known after apply)
+      + minified_json = (known after apply)
+
+      + statement {
+          + actions = [
+              + "sts:AssumeRoleWithWebIdentity",
+            ]
+
+          + condition {
+              + test     = "StringEquals"
+              + values   = [
+                  + "repo:teashop@1234567/invoices@7654321:environment:production",
+                ]
+              + variable = "token.actions.githubusercontent.com:sub"
+            }
+          + condition {
+              + test     = "StringEquals"
+              + values   = [
+                  + "sts.amazonaws.com",
+                ]
+              + variable = "token.actions.githubusercontent.com:aud"
+            }
+
+          + principals {
+              + identifiers = [
+                  + (known after apply),
+                ]
+              + type        = "Federated"
+            }
+        }
+    }
+
+  # data.aws_iam_policy_document.trust["teashop-plan"] will be read during apply
+  # (config refers to values not yet known)
+ <= data "aws_iam_policy_document" "trust" {
+      + id            = (known after apply)
+      + json          = (known after apply)
+      + minified_json = (known after apply)
+
+      + statement {
+          + actions = [
+              + "sts:AssumeRoleWithWebIdentity",
+            ]
+
+          + condition {
+              + test     = "StringEquals"
+              + values   = [
+                  + "repo:teashop@1234567/invoices@7654321:pull_request",
+                  + "repo:teashop@1234567/invoices@7654321:ref:refs/heads/main",
+                ]
+              + variable = "token.actions.githubusercontent.com:sub"
+            }
+          + condition {
+              + test     = "StringEquals"
+              + values   = [
+                  + "sts.amazonaws.com",
+                ]
+              + variable = "token.actions.githubusercontent.com:aud"
+            }
+
+          + principals {
+              + identifiers = [
+                  + (known after apply),
+                ]
+              + type        = "Federated"
+            }
+        }
+    }
+
+  # aws_iam_openid_connect_provider.github will be created
+  + resource "aws_iam_openid_connect_provider" "github" {
+      + arn             = (known after apply)
+      + client_id_list  = [
+          + "sts.amazonaws.com",
+        ]
+      + id              = (known after apply)
+      + tags_all        = (known after apply)
+      + thumbprint_list = (known after apply)
+      + url             = "https://token.actions.githubusercontent.com"
+    }
+
+  # aws_iam_role.github["teashop-apply"] will be created
+  + resource "aws_iam_role" "github" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = (known after apply)
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "teashop-apply"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags_all              = (known after apply)
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # aws_iam_role.github["teashop-plan"] will be created
+  + resource "aws_iam_role" "github" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = (known after apply)
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "teashop-plan"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags_all              = (known after apply)
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # aws_iam_role_policy.github["teashop-apply"] will be created
+  + resource "aws_iam_role_policy" "github" {
+      + id          = (known after apply)
+      + name        = "terraform"
+      + name_prefix = (known after apply)
+      + policy      = (known after apply)
+      + role        = (known after apply)
+    }
+
+  # aws_iam_role_policy.github["teashop-plan"] will be created
+  + resource "aws_iam_role_policy" "github" {
+      + id          = (known after apply)
+      + name        = "terraform"
+      + name_prefix = (known after apply)
+      + policy      = (known after apply)
+      + role        = (known after apply)
+    }
+
+  # aws_s3_bucket.state will be created
+  + resource "aws_s3_bucket" "state" {
+      + acceleration_status         = (known after apply)
+      + acl                         = (known after apply)
+      + arn                         = (known after apply)
+      + bucket                      = "teashop-state-123456789012"
+      + bucket_domain_name          = (known after apply)
+      + bucket_namespace            = (known after apply)
+      + bucket_prefix               = (known after apply)
+      + bucket_region               = (known after apply)
+      + bucket_regional_domain_name = (known after apply)
+      + force_destroy               = false
+      + hosted_zone_id              = (known after apply)
+      + id                          = (known after apply)
+      + object_lock_enabled         = (known after apply)
+      + policy                      = (known after apply)
+      + region                      = "eu-central-1"
+      + request_payer               = (known after apply)
+      + tags_all                    = (known after apply)
+      + website_domain              = (known after apply)
+      + website_endpoint            = (known after apply)
+
+      + cors_rule (known after apply)
+
+      + grant (known after apply)
+
+      + lifecycle_rule (known after apply)
+
+      + logging (known after apply)
+
+      + object_lock_configuration (known after apply)
+
+      + replication_configuration (known after apply)
+
+      + server_side_encryption_configuration (known after apply)
+
+      + versioning (known after apply)
+
+      + website (known after apply)
+    }
+
+  # aws_s3_bucket_public_access_block.state will be created
+  + resource "aws_s3_bucket_public_access_block" "state" {
+      + block_public_acls       = true
+      + block_public_policy     = true
+      + bucket                  = (known after apply)
+      + id                      = (known after apply)
+      + ignore_public_acls      = true
+      + region                  = "eu-central-1"
+      + restrict_public_buckets = true
+    }
+
+  # aws_s3_bucket_server_side_encryption_configuration.state will be created
+  + resource "aws_s3_bucket_server_side_encryption_configuration" "state" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+      + region = "eu-central-1"
+
+      + rule {
+          + blocked_encryption_types = (known after apply)
+          + bucket_key_enabled       = (known after apply)
+
+          + apply_server_side_encryption_by_default {
+              + kms_master_key_id = (known after apply)
+              + sse_algorithm     = "AES256"
+            }
+        }
+    }
+
+  # aws_s3_bucket_versioning.state will be created
+  + resource "aws_s3_bucket_versioning" "state" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+      + region = "eu-central-1"
+
+      + versioning_configuration {
+          + mfa_delete = (known after apply)
+          + status     = "Enabled"
+        }
+    }
+
+Plan: 9 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + roles = {
+      + teashop-apply = (known after apply)
+      + teashop-plan  = (known after apply)
+    }
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: 
+aws_iam_openid_connect_provider.github: Creating...
+aws_s3_bucket.state: Creating...
+aws_iam_openid_connect_provider.github: Creation complete after 0s [id=arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com]
+data.aws_iam_policy_document.trust["teashop-apply"]: Reading...
+data.aws_iam_policy_document.trust["teashop-plan"]: Reading...
+data.aws_iam_policy_document.trust["teashop-apply"]: Read complete after 0s [id=1216586853]
+data.aws_iam_policy_document.trust["teashop-plan"]: Read complete after 0s [id=2682586655]
+aws_iam_role.github["teashop-apply"]: Creating...
+aws_iam_role.github["teashop-plan"]: Creating...
+aws_s3_bucket.state: Creation complete after 0s [id=teashop-state-123456789012]
+aws_s3_bucket_public_access_block.state: Creating...
+data.aws_iam_policy_document.plan: Reading...
+aws_s3_bucket_versioning.state: Creating...
+aws_s3_bucket_server_side_encryption_configuration.state: Creating...
+data.aws_iam_policy_document.plan: Read complete after 0s [id=424254646]
+data.aws_iam_policy_document.apply: Reading...
+data.aws_iam_policy_document.apply: Read complete after 0s [id=2389390760]
+aws_s3_bucket_public_access_block.state: Creation complete after 0s [id=teashop-state-123456789012]
+aws_s3_bucket_server_side_encryption_configuration.state: Creation complete after 0s [id=teashop-state-123456789012]
+aws_iam_role.github["teashop-apply"]: Creation complete after 0s [id=teashop-apply]
+aws_iam_role.github["teashop-plan"]: Creation complete after 0s [id=teashop-plan]
+aws_iam_role_policy.github["teashop-apply"]: Creating...
+aws_iam_role_policy.github["teashop-plan"]: Creating...
+aws_iam_role_policy.github["teashop-apply"]: Creation complete after 0s [id=teashop-apply:terraform]
+aws_iam_role_policy.github["teashop-plan"]: Creation complete after 0s [id=teashop-plan:terraform]
+aws_s3_bucket_versioning.state: Creation complete after 1s [id=teashop-state-123456789012]
+
+Apply complete! Resources: 9 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+roles = {
+  "teashop-apply" = "arn:aws:iam::123456789012:role/teashop-apply"
+  "teashop-plan" = "arn:aws:iam::123456789012:role/teashop-plan"
+}
+
+## step 10: the state moves   (folder invoices/bucket)
+
+$ echo yes | terraform init -migrate-state
+Initializing the backend...
+Do you want to copy existing state to the new backend?
+  Pre-existing state was found while migrating the previous "local" backend to the
+  newly configured "s3" backend. No existing state was found in the newly
+  configured "s3" backend. Do you want to copy this state to the new "s3"
+  backend? Enter "yes" to copy and "no" to start with an empty state.
+
+  Enter a value: 
+
+Successfully configured the backend "s3"! Terraform will automatically
+use this backend unless the backend configuration changes.
+
+Initializing provider plugins...
+- Reusing version 6.75.0 of hashicorp/aws from the dependency lock file
+- Using previously-installed hashicorp/aws v6.75.0
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+
+$ aws s3 ls s3://teashop-state-123456789012
+2026-12-28 01:40:01       6684 invoices.tfstate
+
+$ wc -c terraform.tfstate terraform.tfstate.backup
+       0 terraform.tfstate
+    6684 terraform.tfstate.backup
+    6684 total
+
+$ terraform plan
+data.aws_caller_identity.me: Reading...
+data.aws_caller_identity.me: Read complete after 0s [id=123456789012]
+aws_s3_bucket.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_versioning.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_public_access_block.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_server_side_encryption_configuration.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+## step 11: the lock. A first apply waits for its yes, a second run starts   (folder invoices/bucket)
+
+$ aws s3 ls s3://teashop-state-123456789012
+2026-12-28 01:40:01       6684 invoices.tfstate
+2026-12-28 01:40:29        229 invoices.tfstate.tflock
+
+$ terraform plan
+╷
+│ Error: Error acquiring the state lock
+│ 
+│ Error message: operation error S3: PutObject, https response error
+│ StatusCode: 412, RequestID:
+│ qrK25RWiKJrO7OUTue74rAWrrCev3fEuXWGfyLrMlbFXUeXjG6YO, HostID:
+│ 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=,
+│ api error PreconditionFailed: At least one of the pre-conditions you
+│ specified did not hold
+│ Lock Info:
+│   ID:        50da54f9-572e-a7dc-079b-f1612694ffda
+│   Path:      teashop-state-123456789012/invoices.tfstate
+│   Operation: OperationTypeApply
+│   Who:       root@18cee9c1dc54
+│   Version:   1.17.3
+│   Created:   2026-12-28 08:40:29.986157804 +0000 UTC
+│   Info:      
+│ 
+│ 
+│ Terraform acquires a state lock to protect the state from being written
+│ by multiple users at the same time. Please resolve the issue above and try
+│ again. For most commands, you can disable locking with the "-lock=false"
+│ flag, but this is not recommended.
+╵
+[exit 1]
+
+$ aws s3 ls s3://teashop-state-123456789012
+2026-12-28 01:40:01       6684 invoices.tfstate
+
+## step 17: a switch is off in the file   (folder invoices/.)
+
+$ trivy config --quiet --severity HIGH,CRITICAL --exit-code 1 bucket
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         1         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+main.tf (terraform)
+===================
+Tests: 1 (SUCCESSES: 0, FAILURES: 1)
+Failures: 1 (HIGH: 1, CRITICAL: 0)
+
+AWS-0087 (HIGH): Public access block does not block public policies
+════════════════════════════════════════
+S3 bucket policy should have block public policy to prevent users from putting a policy that enable public access.
+
+
+See https://avd.aquasec.com/misconfig/aws-0087
+────────────────────────────────────────
+ main.tf:27
+   via main.tf:23-29 (aws_s3_bucket_public_access_block.invoices)
+────────────────────────────────────────
+  23   resource "aws_s3_bucket_public_access_block" "invoices" {
+  24     bucket                  = aws_s3_bucket.invoices.id
+  25     block_public_acls       = true
+  26     ignore_public_acls      = true
+  27 [   block_public_policy     = false
+  28     restrict_public_buckets = true
+  29   }
+────────────────────────────────────────
+
+
+[exit 1]
+
+$ terraform test
+tests/closed.tftest.hcl... in progress
+  run "the_invoices_are_closed"... fail
+tests/closed.tftest.hcl... tearing down
+╷
+│ Error: Test assertion failed
+│ 
+│   on tests/closed.tftest.hcl line 8, in run "the_invoices_are_closed":
+│    8:     condition = alltrue([
+│    9:       aws_s3_bucket_public_access_block.invoices.block_public_acls,
+│   10:       aws_s3_bucket_public_access_block.invoices.ignore_public_acls,
+│   11:       aws_s3_bucket_public_access_block.invoices.block_public_policy,
+│   12:       aws_s3_bucket_public_access_block.invoices.restrict_public_buckets,
+│   13:     ])
+│     ├────────────────
+│     │ aws_s3_bucket_public_access_block.invoices.block_public_acls is true
+│     │ aws_s3_bucket_public_access_block.invoices.block_public_policy is false
+│     │ aws_s3_bucket_public_access_block.invoices.ignore_public_acls is true
+│     │ aws_s3_bucket_public_access_block.invoices.restrict_public_buckets is true
+│ 
+│ All four switches of the block must be on.
+╵
+tests/closed.tftest.hcl... fail
+
+Failure! 0 passed, 1 failed.
+[exit 1]
+
+$ trivy config --quiet --severity HIGH,CRITICAL --exit-code 1 bucket
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+## step 18: the change of the pull request   (folder invoices/bucket)
+
+$ terraform fmt -check -recursive ..
+
+$ terraform validate
+Success! The configuration is valid.
+
+
+$ terraform test
+tests/closed.tftest.hcl... in progress
+  run "the_invoices_are_closed"... pass
+tests/closed.tftest.hcl... tearing down
+tests/closed.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+
+$ terraform plan
+data.aws_caller_identity.me: Reading...
+data.aws_caller_identity.me: Read complete after 0s [id=123456789012]
+aws_s3_bucket.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_public_access_block.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_versioning.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_server_side_encryption_configuration.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # aws_s3_bucket_lifecycle_configuration.invoices will be created
+  + resource "aws_s3_bucket_lifecycle_configuration" "invoices" {
+      + bucket                                 = "teashop-invoices-123456789012"
+      + expected_bucket_owner                  = (known after apply)
+      + id                                     = (known after apply)
+      + region                                 = "eu-central-1"
+      + transition_default_minimum_object_size = "all_storage_classes_128K"
+
+      + rule {
+          + id     = "old-versions"
+          + status = "Enabled"
+            # (1 unchanged attribute hidden)
+
+          + filter {
+                # (1 unchanged attribute hidden)
+            }
+
+          + noncurrent_version_expiration {
+              + noncurrent_days = 90
+            }
+        }
+    }
+
+Plan: 1 to add, 0 to change, 0 to destroy.
+
+─────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.
+
+$ echo yes | terraform apply
+data.aws_caller_identity.me: Reading...
+data.aws_caller_identity.me: Read complete after 0s [id=123456789012]
+aws_s3_bucket.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_public_access_block.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_server_side_encryption_configuration.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_versioning.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # aws_s3_bucket_lifecycle_configuration.invoices will be created
+  + resource "aws_s3_bucket_lifecycle_configuration" "invoices" {
+      + bucket                                 = "teashop-invoices-123456789012"
+      + expected_bucket_owner                  = (known after apply)
+      + id                                     = (known after apply)
+      + region                                 = "eu-central-1"
+      + transition_default_minimum_object_size = "all_storage_classes_128K"
+
+      + rule {
+          + id     = "old-versions"
+          + status = "Enabled"
+            # (1 unchanged attribute hidden)
+
+          + filter {
+                # (1 unchanged attribute hidden)
+            }
+
+          + noncurrent_version_expiration {
+              + noncurrent_days = 90
+            }
+        }
+    }
+
+Plan: 1 to add, 0 to change, 0 to destroy.
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: 
+aws_s3_bucket_lifecycle_configuration.invoices: Creating...
+aws_s3_bucket_lifecycle_configuration.invoices: Still creating... [00m10s elapsed]
+aws_s3_bucket_lifecycle_configuration.invoices: Still creating... [00m20s elapsed]
+aws_s3_bucket_lifecycle_configuration.invoices: Still creating... [00m30s elapsed]
+aws_s3_bucket_lifecycle_configuration.invoices: Still creating... [00m40s elapsed]
+aws_s3_bucket_lifecycle_configuration.invoices: Still creating... [00m50s elapsed]
+aws_s3_bucket_lifecycle_configuration.invoices: Creation complete after 56s [id=teashop-invoices-123456789012]
+
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+bucket = "teashop-invoices-123456789012"
+
+## step 20: opened by hand   (folder invoices/bucket)
+
+$ aws s3api put-public-access-block --bucket teashop-invoices-123456789012 --public-access-block-configuration BlockPublicAcls=false,IgnorePublicAcls=false,BlockPublicPolicy=false,RestrictPublicBuckets=false
+
+$ terraform plan
+data.aws_caller_identity.me: Reading...
+data.aws_caller_identity.me: Read complete after 0s [id=123456789012]
+aws_s3_bucket.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_versioning.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_server_side_encryption_configuration.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_public_access_block.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_lifecycle_configuration.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # aws_s3_bucket_public_access_block.invoices will be updated in-place
+  ~ resource "aws_s3_bucket_public_access_block" "invoices" {
+      ~ block_public_acls       = false -> true
+      ~ block_public_policy     = false -> true
+        id                      = "teashop-invoices-123456789012"
+      ~ ignore_public_acls      = false -> true
+      ~ restrict_public_buckets = false -> true
+        # (2 unchanged attributes hidden)
+    }
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+─────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.
+
+$ terraform plan -detailed-exitcode > /dev/null
+[exit 2]
+
+$ echo yes | terraform apply
+data.aws_caller_identity.me: Reading...
+data.aws_caller_identity.me: Read complete after 0s [id=123456789012]
+aws_s3_bucket.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_server_side_encryption_configuration.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_public_access_block.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_versioning.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_lifecycle_configuration.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # aws_s3_bucket_public_access_block.invoices will be updated in-place
+  ~ resource "aws_s3_bucket_public_access_block" "invoices" {
+      ~ block_public_acls       = false -> true
+      ~ block_public_policy     = false -> true
+        id                      = "teashop-invoices-123456789012"
+      ~ ignore_public_acls      = false -> true
+      ~ restrict_public_buckets = false -> true
+        # (2 unchanged attributes hidden)
+    }
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: 
+aws_s3_bucket_public_access_block.invoices: Modifying... [id=teashop-invoices-123456789012]
+aws_s3_bucket_public_access_block.invoices: Modifications complete after 0s [id=teashop-invoices-123456789012]
+
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+
+Outputs:
+
+bucket = "teashop-invoices-123456789012"
+
+$ terraform plan -detailed-exitcode
+data.aws_caller_identity.me: Reading...
+data.aws_caller_identity.me: Read complete after 0s [id=123456789012]
+aws_s3_bucket.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_server_side_encryption_configuration.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_versioning.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_public_access_block.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_lifecycle_configuration.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+## step 22: the end   (folder invoices/bucket)
+
+$ echo yes | terraform destroy
+data.aws_caller_identity.me: Reading...
+data.aws_caller_identity.me: Read complete after 0s [id=123456789012]
+aws_s3_bucket.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_public_access_block.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_versioning.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_server_side_encryption_configuration.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_lifecycle_configuration.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  - destroy
+
+Terraform will perform the following actions:
+
+  # aws_s3_bucket.invoices will be destroyed
+  - resource "aws_s3_bucket" "invoices" {
+      - arn                         = "arn:aws:s3:::teashop-invoices-123456789012" -> null
+      - bucket                      = "teashop-invoices-123456789012" -> null
+      - bucket_domain_name          = "teashop-invoices-123456789012.s3.amazonaws.com" -> null
+      - bucket_namespace            = "global" -> null
+      - bucket_region               = "eu-central-1" -> null
+      - bucket_regional_domain_name = "teashop-invoices-123456789012.s3.eu-central-1.amazonaws.com" -> null
+      - force_destroy               = false -> null
+      - hosted_zone_id              = "Z21DNDUVLTQW6Q" -> null
+      - id                          = "teashop-invoices-123456789012" -> null
+      - object_lock_enabled         = false -> null
+      - region                      = "eu-central-1" -> null
+      - tags                        = {} -> null
+      - tags_all                    = {} -> null
+        # (4 unchanged attributes hidden)
+
+      - grant {
+          - id          = "75aa57f09aa0c8caeab4f8c24e99d10f8e7faeebf76c078efc7c6caea54ba06a" -> null
+          - permissions = [
+              - "FULL_CONTROL",
+            ] -> null
+          - type        = "CanonicalUser" -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - lifecycle_rule {
+          - abort_incomplete_multipart_upload_days = 0 -> null
+          - enabled                                = true -> null
+          - id                                     = "old-versions" -> null
+          - tags                                   = {} -> null
+            # (1 unchanged attribute hidden)
+
+          - noncurrent_version_expiration {
+              - days = 90 -> null
+            }
+        }
+
+      - server_side_encryption_configuration {
+          - rule {
+              - bucket_key_enabled = false -> null
+
+              - apply_server_side_encryption_by_default {
+                  - sse_algorithm     = "AES256" -> null
+                    # (1 unchanged attribute hidden)
+                }
+            }
+        }
+
+      - versioning {
+          - enabled    = true -> null
+          - mfa_delete = false -> null
+        }
+    }
+
+  # aws_s3_bucket_lifecycle_configuration.invoices will be destroyed
+  - resource "aws_s3_bucket_lifecycle_configuration" "invoices" {
+      - bucket                                 = "teashop-invoices-123456789012" -> null
+      - id                                     = "teashop-invoices-123456789012" -> null
+      - region                                 = "eu-central-1" -> null
+      - transition_default_minimum_object_size = "all_storage_classes_128K" -> null
+        # (1 unchanged attribute hidden)
+
+      - rule {
+          - id     = "old-versions" -> null
+          - status = "Enabled" -> null
+            # (1 unchanged attribute hidden)
+
+          - filter {
+                # (1 unchanged attribute hidden)
+            }
+
+          - noncurrent_version_expiration {
+              - noncurrent_days = 90 -> null
+            }
+        }
+    }
+
+  # aws_s3_bucket_public_access_block.invoices will be destroyed
+  - resource "aws_s3_bucket_public_access_block" "invoices" {
+      - block_public_acls       = true -> null
+      - block_public_policy     = true -> null
+      - bucket                  = "teashop-invoices-123456789012" -> null
+      - id                      = "teashop-invoices-123456789012" -> null
+      - ignore_public_acls      = true -> null
+      - region                  = "eu-central-1" -> null
+      - restrict_public_buckets = true -> null
+    }
+
+  # aws_s3_bucket_server_side_encryption_configuration.invoices will be destroyed
+  - resource "aws_s3_bucket_server_side_encryption_configuration" "invoices" {
+      - bucket                = "teashop-invoices-123456789012" -> null
+      - id                    = "teashop-invoices-123456789012" -> null
+      - region                = "eu-central-1" -> null
+        # (1 unchanged attribute hidden)
+
+      - rule {
+          - blocked_encryption_types = [] -> null
+          - bucket_key_enabled       = false -> null
+
+          - apply_server_side_encryption_by_default {
+              - sse_algorithm     = "AES256" -> null
+                # (1 unchanged attribute hidden)
+            }
+        }
+    }
+
+  # aws_s3_bucket_versioning.invoices will be destroyed
+  - resource "aws_s3_bucket_versioning" "invoices" {
+      - bucket                = "teashop-invoices-123456789012" -> null
+      - id                    = "teashop-invoices-123456789012" -> null
+      - region                = "eu-central-1" -> null
+        # (1 unchanged attribute hidden)
+
+      - versioning_configuration {
+          - mfa_delete = "Disabled" -> null
+          - status     = "Enabled" -> null
+        }
+    }
+
+Plan: 0 to add, 0 to change, 5 to destroy.
+
+Changes to Outputs:
+  - bucket = "teashop-invoices-123456789012" -> null
+
+Do you really want to destroy all resources?
+  Terraform will destroy all your managed infrastructure, as shown above.
+  There is no undo. Only 'yes' will be accepted to confirm.
+
+  Enter a value: 
+aws_s3_bucket_public_access_block.invoices: Destroying... [id=teashop-invoices-123456789012]
+aws_s3_bucket_server_side_encryption_configuration.invoices: Destroying... [id=teashop-invoices-123456789012]
+aws_s3_bucket_versioning.invoices: Destroying... [id=teashop-invoices-123456789012]
+aws_s3_bucket_lifecycle_configuration.invoices: Destroying... [id=teashop-invoices-123456789012]
+aws_s3_bucket_versioning.invoices: Destruction complete after 0s
+aws_s3_bucket_server_side_encryption_configuration.invoices: Destruction complete after 0s
+aws_s3_bucket_lifecycle_configuration.invoices: Destruction complete after 0s
+aws_s3_bucket_public_access_block.invoices: Destruction complete after 0s
+aws_s3_bucket.invoices: Destroying... [id=teashop-invoices-123456789012]
+╷
+│ Error: deleting S3 Bucket (teashop-invoices-123456789012): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: M9wTe2x5k3oI8Z8SIOZUPw4Ba9xqX86bZHdHb0UbTbHijau3ay51, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
+│ 
+│ 
+╵
+[exit 1]
+
+$ aws s3api get-public-access-block --bucket teashop-invoices-123456789012
+
+aws: [ERROR]: An error occurred (NoSuchPublicAccessBlockConfiguration) when calling the GetPublicAccessBlock operation: The public access block configuration was not found
+[exit 254]
+
+$ aws s3 ls s3://teashop-invoices-123456789012
+2026-12-28 01:39:21        159 2207.txt
+practice AWS: stopped

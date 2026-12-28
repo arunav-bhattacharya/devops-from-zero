@@ -1,0 +1,164 @@
+## the evening: no tracing yet
+[run 1: 7887.6 ms]
+(the four lines of the last run)
+{"level":"INFO","event":"ticket sold","order":"4902","ms":7887.6}
+{"level":"INFO","event":"price found","order":"4902","ms":0.3}
+{"level":"INFO","event":"seat found","order":"4902","ms":0.3}
+{"level":"INFO","event":"payment taken","order":"4902","ms":45.5}
+
+$ docker compose exec store redis-cli info commandstats | grep cmdstat_set:
+cmdstat_set:calls=460012,usec=194288,usec_per_call=0.42,rejected_calls=0,failed_calls=0
+
+## start with tracing
+ Container train-tickets-tracing-price-1 Started 
+ Container train-tickets-tracing-seat-1 Started 
+ Container train-tickets-tracing-store-1 Started 
+ Container train-tickets-tracing-payment-1 Started 
+ Container train-tickets-tracing-jaeger-1 Started 
+ Container train-tickets-tracing-collector-1 Started 
+ Container train-tickets-tracing-ticket-1 Started 
+
+$ docker compose ps --format "table {{.Service}}\t{{.Status}}"
+SERVICE     STATUS
+collector   Up 6 seconds
+jaeger      Up 6 seconds
+payment     Up 6 seconds
+price       Up 6 seconds
+seat        Up 6 seconds
+store       Up 6 seconds
+ticket      Up 5 seconds
+
+$ curl -X POST localhost:8000/orders/4901
+
+order 4901: seat 2B, 19.50 euros
+trace 95bc4b16cc61dc7e48bd3d25d65f4793  8 spans  4 services  36.8 ms
+  +     0.0 ms      36.8 ms  ticket   POST /orders/<order>       2        id c79ea1906210f12f parent -                
+  +     0.6 ms       1.9 ms  ticket   GET                        3        id a57b5992b1970775 parent c79ea1906210f12f 
+  +     1.6 ms       0.5 ms  price    GET /price/<order>         2        id a145a228d4a02e1b parent a57b5992b1970775 
+  +     2.7 ms       1.7 ms  ticket   GET                        3        id 24eea7925bf6fe83 parent c79ea1906210f12f 
+  +     3.5 ms       0.5 ms  seat     GET /seat/<order>          2        id 8e16e965169eb782 parent 24eea7925bf6fe83 
+  +     4.7 ms      31.5 ms  ticket   POST                       3        id 77c64c5159386789 parent c79ea1906210f12f 
+  +     5.4 ms      30.1 ms  payment  POST /payment/<order>      2        id 4a7a9553fd1affd6 parent 77c64c5159386789 
+  +    36.3 ms       0.3 ms  ticket   SET                        3        id dedba4662fd4e58e parent c79ea1906210f12f 
+
+## the slow one
+
+$ docker compose exec -T ticket python fill.py 40000
+40000 old carts are in the store
+
+$ curl -X POST localhost:8000/clean-up
+
+clean-up started
+
+$ curl -X POST localhost:8000/orders/4902
+
+100    33  100    33    0     0      4      0  0:00:08  0:00:07  0:00:01     6
+100    33  100    33    0     0      4      0  0:00:08  0:00:07  0:00:01     8
+order 4902: seat 3C, 19.50 euros
+[run 1: 6474.7 ms]
+[run 2: 5059.9 ms]
+[run 3: 6187.2 ms]
+[run 4: 12231.1 ms]
+[run 5: 5780.1 ms]
+[run 6: 7860.2 ms]
+trace 5f62b22d7a26c533e760eb64ed61601e  8 spans  4 services  7861.1 ms
+  +     0.0 ms    7861.1 ms  ticket   POST /orders/<order>       2        id dd183322b684dc30 parent -                
+  +     1.4 ms       7.7 ms  ticket   GET                        3        id 25a56420088f11a2 parent dd183322b684dc30 
+  +     5.5 ms       1.6 ms  price    GET /price/<order>         2        id 3227d3df437a8222 parent 25a56420088f11a2 
+  +     9.4 ms       7.1 ms  ticket   GET                        3        id a58e8abffc8ca30a parent dd183322b684dc30 
+  +    13.5 ms       1.2 ms  seat     GET /seat/<order>          2        id e6c99e8444acf9a4 parent a58e8abffc8ca30a 
+  +    17.4 ms      50.5 ms  ticket   POST                       3        id 48d3caf3d0d3eecb parent dd183322b684dc30 
+  +    21.2 ms      45.2 ms  payment  POST /payment/<order>      2        id 26e73444540d2d13 parent 48d3caf3d0d3eecb 
+  +    68.2 ms    7792.5 ms  ticket   SET                        3        id b2ef676c4ee9512d parent dd183322b684dc30 
+
+$ docker compose logs --no-log-prefix ticket | tail -4
+{"level": "INFO", "event": "clean-up done", "ms": 6974}
+{"level": "INFO", "event": "clean-up started", "carts": 40000}
+{"level": "INFO", "event": "ticket sold", "order": "4902", "ms": 7860.2}
+{"level": "INFO", "event": "clean-up done", "ms": 9537}
+
+## the repair: one worker
+
+$ WORKERS=1 docker compose up -d ticket
+ Container train-tickets-tracing-ticket-1 Recreated 
+ Container train-tickets-tracing-ticket-1 Started 
+
+$ docker compose exec -T ticket python fill.py 40000
+40000 old carts are in the store
+
+$ curl -X POST localhost:8000/clean-up
+
+clean-up started
+
+$ curl -X POST localhost:8000/orders/4902
+
+order 4902: seat 3C, 19.50 euros
+trace 92e630a2ff16663ac5366fc91c1ede21  8 spans  4 services  82.8 ms
+  +     0.0 ms      82.8 ms  ticket   POST /orders/<order>       2        id 1621a545e8b7b6a4 parent -                
+  +     2.2 ms       5.7 ms  ticket   GET                        3        id cecbbe1937fbfbd0 parent 1621a545e8b7b6a4 
+  +     5.4 ms       0.9 ms  price    GET /price/<order>         2        id 57139846219f1424 parent cecbbe1937fbfbd0 
+  +     8.6 ms      10.2 ms  ticket   GET                        3        id 675aff51f833217c parent 1621a545e8b7b6a4 
+  +    13.6 ms       0.8 ms  seat     GET /seat/<order>          2        id db3011651f73df5f parent 675aff51f833217c 
+  +    19.8 ms      59.8 ms  ticket   POST                       3        id 1bca1992307737b6 parent 1621a545e8b7b6a4 
+  +    27.8 ms      50.7 ms  payment  POST /payment/<order>      2        id be4e9dd28a607716 parent 1bca1992307737b6 
+  +    80.0 ms       2.5 ms  ticket   SET                        3        id a4952291d2d6512a parent 1621a545e8b7b6a4 
+
+$ docker compose logs --no-log-prefix ticket | tail -4
+{"level": "INFO", "event": "ticket sold", "order": "1", "ms": 49.6}
+{"level": "INFO", "event": "clean-up started", "carts": 40000}
+{"level": "INFO", "event": "ticket sold", "order": "4902", "ms": 81.9}
+{"level": "INFO", "event": "clean-up done", "ms": 14302}
+
+## the number travels
+
+$ curl -H 'traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01' -X POST localhost:8000/orders/4903
+
+order 4903: seat 4D, 19.50 euros
+
+trace 4bf92f3577b34da6a3ce929d0e0e4736  8 spans  4 services  90.8 ms
+  +     0.0 ms      90.8 ms  ticket   POST /orders/<order>       2        id 82ce4799c6cf2d90 parent 00f067aa0ba902b7 
+      client.port=55448, http.request.method=POST, http.response.status_code=200, http.route=/orders/<order>, network.protocol.version=1.1, server.address=localhost:20570, server.port=8000, url.path=/orders/4903, url.scheme=http, @jaeger@warnings={'values': [{'stringValue': 'parent span ID=00f067aa0ba902b7 is not in the trace; skipping clock skew adjustment'}]}
+  +     4.6 ms       7.0 ms  ticket   GET                        3        id 8fd185c828ddee3a parent 82ce4799c6cf2d90 
+      http.request.method=GET, http.response.status_code=200, network.peer.address=price, network.peer.port=8000, network.protocol.version=1.1, server.address=price, server.port=8000, url.full=http://price:8000/price/4903
+  +     8.3 ms       2.0 ms  price    GET /price/<order>         2        id 77ebeef6117120e9 parent 8fd185c828ddee3a 
+      client.port=54378, http.request.method=GET, http.response.status_code=200, http.route=/price/<order>, network.protocol.version=1.1, server.address=price:8000, server.port=8000, url.path=/price/4903, url.scheme=http
+  +    13.2 ms       9.6 ms  ticket   GET                        3        id 800c7ff7acebb163 parent 82ce4799c6cf2d90 
+      http.request.method=GET, http.response.status_code=200, network.peer.address=seat, network.peer.port=8000, network.protocol.version=1.1, server.address=seat, server.port=8000, url.full=http://seat:8000/seat/4903
+  +    17.8 ms       3.3 ms  seat     GET /seat/<order>          2        id 1c99c6057fc47389 parent 800c7ff7acebb163 
+      client.port=50472, http.request.method=GET, http.response.status_code=200, http.route=/seat/<order>, network.protocol.version=1.1, server.address=seat:8000, server.port=8000, url.path=/seat/4903, url.scheme=http
+  +    23.3 ms      65.9 ms  ticket   POST                       3        id c9f1812ff96865af parent 82ce4799c6cf2d90 
+      http.request.method=POST, http.response.status_code=200, network.peer.address=payment, network.peer.port=8000, network.protocol.version=1.1, server.address=payment, server.port=8000, url.full=http://payment:8000/payment/4903
+  +    26.7 ms      60.7 ms  payment  POST /payment/<order>      2        id 6e776931ff051414 parent c9f1812ff96865af 
+      client.port=37404, http.request.method=POST, http.response.status_code=200, http.route=/payment/<order>, network.protocol.version=1.1, server.address=payment:8000, server.port=8000, url.path=/payment/4903, url.scheme=http
+  +    89.5 ms       1.0 ms  ticket   SET                        3        id 31b8c9b33a083cfe parent 82ce4799c6cf2d90 
+      db.query.text=SET ? ?, db.redis.args_length=3, db.system.name=redis, network.transport=tcp, server.address=store, server.port=6379
+
+## one program drops the header
+
+$ WITHOUT=requests docker compose up -d ticket
+ Container train-tickets-tracing-ticket-1 Recreated 
+ Container train-tickets-tracing-ticket-1 Started 
+
+$ curl -X POST localhost:8000/orders/4904
+
+order 4904: seat 5A, 19.50 euros
+-- traces of ticket, the last one
+
+trace ad592b41465a8e53f7921ccf6499a2ff  2 spans  1 services  132.5 ms
+  +     0.0 ms     132.5 ms  ticket   POST /orders/<order>       2        id bb5a1c9b4932e35e parent -                
+  +   124.2 ms       5.9 ms  ticket   SET                        3        id 8073f884730f9564 parent bb5a1c9b4932e35e 
+-- traces of price, the last one
+  +     0.0 ms      10.1 ms  price    GET /price/<order>         2        id a56f3c1eb314aa67 parent -                
+
+trace b09a61cf52f42145fa61345e1054c9d4  1 spans  1 services  8.9 ms
+  +     0.0 ms       8.9 ms  price    GET /price/<order>         2        id 676259d359dd7551 parent -                
+-- traces of seat, the last one
+  +     0.0 ms       9.1 ms  seat     GET /seat/<order>          2        id 622af73742c5b8af parent -                
+
+trace 81e4648fc7165dd8a69e13b51a91aa3b  1 spans  1 services  5.9 ms
+  +     0.0 ms       5.9 ms  seat     GET /seat/<order>          2        id 229e11ae3f4390d6 parent -                
+-- traces of payment, the last one
+  +     0.0 ms      71.5 ms  payment  POST /payment/<order>      2        id 61aaf868dba73ea7 parent -                
+
+trace 36a00c77dedc789a6cedc9f4dc5a282f  1 spans  1 services  68.9 ms
+  +     0.0 ms      68.9 ms  payment  POST /payment/<order>      2        id 080a3d558db8224c parent -                

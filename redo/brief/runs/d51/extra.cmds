@@ -1,0 +1,31 @@
+## the wrong order: one of three copies starts again
+export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml COMPOSE_PROFILES=three
+docker compose up -d --wait
+@sleep 400
+python3 ask.py 'increase(shop_orders_total{instance="shop:8000"}[1m])'
+python3 ask.py 'sum(shop_orders_total)'
+docker compose restart shop2
+@sleep 35
+python3 ask.py 'sum(shop_orders_total)'
+python3 ask.py 'sum(rate(shop_orders_total[5m])) * 60'
+python3 ask.py 'rate(sum(shop_orders_total)[5m:]) * 60'
+python3 ask.py 'rate(sum(shop_orders_total)[5m])'
+python3 ask.py 'resets(shop_orders_total[5m])'
+## answers with no rows
+python3 ask.py 'shop_order_total'
+python3 ask.py 'shop_orders_total[5m] / 5'
+python3 ask.py 'histogram_quantile(0.95, sum(rate(shop_response_seconds_bucket[5m])))'
+python3 ask.py 'sum(rate(shop_response_seconds_bucket{le="0.3"}[5m])) / sum(rate(shop_response_seconds_count[5m]))'
+python3 ask.py 'sum(rate(shop_response_seconds_sum[5m])) / sum(rate(shop_response_seconds_count[5m]))'
+## the store stops: the shop fails fast
+@sleep 180
+python3 ask.py 'histogram_quantile(0.95, sum by (le) (rate(shop_response_seconds_bucket[1m])))'
+docker compose stop redis
+@sleep 90
+python3 ask.py 'histogram_quantile(0.95, sum by (le) (rate(shop_response_seconds_bucket[1m])))'
+python3 ask.py 'sum(rate(shop_responses_total{code=~"5.."}[1m])) / sum(rate(shop_responses_total[1m]))'
+docker compose start redis
+## the opening as a test: 90,000 orders, then a new version at noon (10 orders each minute, a visit every 15 seconds)
+@mkdir -p t && printf 'groups:\n- name: a\n  rules:\n  - {record: orders_each_minute, expr: "rate(shop_orders_total[5m]) * 60"}\n' > t/r.yml
+@printf 'rule_files: [r.yml]\nevaluation_interval: 15s\ntests:\n- interval: 15s\n  input_series:\n  - {series: shop_orders_total, values: "89900+2.5x40 0+2.5x60"}\n  promql_expr_test:\n  - {expr: shop_orders_total, eval_time: 10m, exp_samples: [{value: 1}]}\n  - {expr: shop_orders_total, eval_time: 10m15s, exp_samples: [{value: 1}]}\n  - {expr: orders_each_minute, eval_time: 10m, exp_samples: [{value: 1}]}\n  - {expr: orders_each_minute, eval_time: 10m15s, exp_samples: [{value: 1}]}\n  - {expr: orders_each_minute, eval_time: 14m, exp_samples: [{value: 1}]}\n  - {expr: orders_each_minute, eval_time: 16m, exp_samples: [{value: 1}]}\n' > t/t.yml
+docker run --rm --name dfz-d51-promtool -v "$PWD/t":/t -w /t --entrypoint promtool prom/prometheus:v3.16.0 test rules t.yml

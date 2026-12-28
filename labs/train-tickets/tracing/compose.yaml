@@ -1,0 +1,55 @@
+# Train Tickets as four small services, with one trace for each order.
+# FOR PRACTICE ONLY: no part has a password. The two ports are open only
+# for your own computer (127.0.0.1).
+name: train-tickets-tracing
+
+x-service: &service
+  image: tickets-tracing:1.0
+  environment: &settings
+    OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4318
+    OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf     # goes to port 4318
+    OTEL_METRICS_EXPORTER: none                    # only traces here
+    OTEL_LOGS_EXPORTER: none
+    OTEL_SEMCONV_STABILITY_OPT_IN: http,database   # the new field names
+
+services:
+  ticket:
+    <<: *service
+    build: .
+    command: opentelemetry-instrument python ticket.py
+    environment:
+      <<: *settings
+      OTEL_SERVICE_NAME: ticket
+      WORKERS: ${WORKERS:-4}    # workers of the clean-up job
+      PIECE: ${PIECE:-0}        # carts in one piece, 0: all of them
+      OTEL_PYTHON_DISABLED_INSTRUMENTATIONS: ${WITHOUT:-}
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: [price, seat, payment, store, collector]
+
+  price:
+    <<: *service
+    command: opentelemetry-instrument python price.py
+    environment: {<<: *settings, OTEL_SERVICE_NAME: price}
+
+  seat:
+    <<: *service
+    command: opentelemetry-instrument python seat.py
+    environment: {<<: *settings, OTEL_SERVICE_NAME: seat}
+
+  payment:
+    <<: *service
+    command: opentelemetry-instrument python payment.py
+    environment: {<<: *settings, OTEL_SERVICE_NAME: payment}
+
+  store:
+    image: redis:8.10.3
+
+  collector:
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    command: ["--config=/etc/collector.yaml"]
+    volumes: ["./${COLLECTOR:-collector.yaml}:/etc/collector.yaml:ro"]
+    depends_on: [jaeger]
+
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0             # keeps traces in memory
+    ports: ["127.0.0.1:16686:16686"]

@@ -1,0 +1,36 @@
+## step 2, on the laptop (auth.log comes from ./open-door.sh)
+./open-rules.sh
+grep "password for" auth.log | tail -3
+## step 12
+./server-up.sh test
+## step 13
+./server-up.sh
+export INSTANCE_ID=$(aws ec2 describe-instances --filters Name=tag:Name,Values=practice-desk-server --query 'Reservations[].Instances[].InstanceId' --output text)
+## step 14 to 16: a container in place of the server (./rehearse.sh)
+./rehearse.sh
+docker exec -it -u ssm-user practice-desk-rehearsal bash
+whoami
+sudo tail -2 /var/log/cloud-init-output.log
+curl localhost:8000
+sudo systemctl kill -s KILL practice-desk
+sleep 5
+systemctl is-active practice-desk
+systemctl show practice-desk -p NRestarts
+curl localhost:8000
+exit
+## step 15, the wrong word
+./rehearse.sh first-start-wrong.sh
+docker exec -it -u ssm-user practice-desk-rehearsal bash
+sudo tail -1 /var/log/cloud-init-output.log
+systemctl is-active practice-desk
+exit
+## step 18 and 19
+./alarm.sh emma@example.com
+aws cloudwatch set-alarm-state --alarm-name practice-desk-cpu \
+  --state-value ALARM --state-reason "a test by hand"
+aws cloudwatch describe-alarms --output text \
+  --query 'MetricAlarms[].[AlarmName, StateValue, StateReason]'
+## step 21
+./cleanup.sh
+## step 24
+./open-rules.sh

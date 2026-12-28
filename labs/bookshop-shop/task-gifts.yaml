@@ -1,0 +1,29 @@
+# The task: the gift shop does not start, and its password stands in the wrong place.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gift-config
+data:
+  DELIVERY_PRICE: "3"
+  BASKET_HOST: basket
+  PAYMENT_PASSWORD: green-ladder-4
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gifts
+spec:
+  selector:
+    matchLabels:
+      app: gifts
+  template:
+    metadata:
+      labels:
+        app: gifts
+    spec:
+      containers:
+        - name: shop
+          image: bookshop:1.4
+          envFrom:
+            - configMapRef:
+                name: gifts-config

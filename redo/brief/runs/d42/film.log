@@ -1,0 +1,451 @@
+sha256:f30c9560c01a85dd72075216c3daf1736c169439fdb731ac16014e3680176f25
+Creating cluster "bookshop" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+Set kubectl context to "kind-bookshop"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-bookshop
+
+Thanks for using kind! 😊
+node/dfz-d42-bookshop-control-plane condition met
+Image: "bookshop:1.4" with ID "sha256:f30c9560c01a85dd72075216c3daf1736c169439fdb731ac16014e3680176f25" not yet present on node "bookshop-control-plane", loading...
+Image: "redis:8.10.3" with ID "sha256:ca89a71da5a9497562c66dc3f8c6f240225282de9d56e8a332992500bebbc49d" not yet present on node "bookshop-control-plane", loading...
+Mon Dec 28 01:19:00 MST 2026
+## two days ago: four euros
+$ kubectl apply -f shop-config.yaml
+configmap/shop-config created
+[exit 0]
+$ kubectl apply -f basket.yaml
+deployment.apps/basket created
+service/basket created
+[exit 0]
+Waiting for deployment "basket" rollout to finish: 0 of 1 updated replicas are available...
+deployment "basket" successfully rolled out
+$ kubectl apply -f bookshop-service.yaml -f bookshop-config.yaml
+service/bookshop created
+deployment.apps/bookshop created
+[exit 0]
+deployment "bookshop" successfully rolled out
+$ kubectl get configmap shop-config
+NAME          DATA   AGE
+shop-config   3      11s
+[exit 0]
+$ kubectl get configmap shop-config -o yaml
+apiVersion: v1
+data:
+  BASKET_HOST: basket
+  DELIVERY_PRICE: "4"
+  PRICES_URL: http://prices
+kind: ConfigMap
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"v1","data":{"BASKET_HOST":"basket","DELIVERY_PRICE":"4","PRICES_URL":"http://prices"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"shop-config","namespace":"default"}}
+  creationTimestamp: "2026-12-28T08:19:01Z"
+  name: shop-config
+  namespace: default
+  resourceVersion: "559"
+  uid: 3bd30062-161a-4919-918a-9901279668a9
+[exit 0]
+$ kubectl exec deployment/bookshop -- python delivery.py 20
+ 20 times  Delivery: 4 euros
+[exit 0]
+## the change to six
+$ kubectl apply -f shop-config.yaml
+configmap/shop-config configured
+[exit 0]
+$ kubectl get configmap shop-config -o jsonpath={.data.DELIVERY_PRICE}
+6[exit 0]
+
+$ kubectl exec deployment/bookshop -- python delivery.py
+Delivery: 4 euros
+[exit 0]
+$ kubectl exec deployment/bookshop -- python delivery.py 20
+ 20 times  Delivery: 4 euros
+[exit 0]
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-7857677849-676qj   1/1     Running   0          80s
+bookshop-7857677849-fjmjn   1/1     Running   0          80s
+bookshop-7857677849-sdfj2   1/1     Running   0          80s
+[exit 0]
+$ kubectl exec bookshop-7857677849-676qj -- printenv DELIVERY_PRICE
+4
+[exit 0]
+$ kubectl exec bookshop-7857677849-fjmjn -- printenv DELIVERY_PRICE
+4
+[exit 0]
+$ kubectl exec bookshop-7857677849-sdfj2 -- printenv DELIVERY_PRICE
+4
+[exit 0]
+## the night: one copy goes
+$ kubectl delete pod bookshop-7857677849-676qj
+pod "bookshop-7857677849-676qj" deleted from default namespace
+[exit 0]
+deployment "bookshop" successfully rolled out
+## the morning
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-7857677849-fjmjn   1/1     Running   0          97s
+bookshop-7857677849-fmfc7   1/1     Running   0          8s
+bookshop-7857677849-sdfj2   1/1     Running   0          97s
+[exit 0]
+$ kubectl exec bookshop-7857677849-fjmjn -- printenv DELIVERY_PRICE
+4
+[exit 0]
+$ kubectl exec bookshop-7857677849-fmfc7 -- printenv DELIVERY_PRICE
+6
+[exit 0]
+$ kubectl exec bookshop-7857677849-sdfj2 -- printenv DELIVERY_PRICE
+4
+[exit 0]
+$ kubectl exec deployment/bookshop -- python delivery.py 20
+ 13 times  Delivery: 4 euros
+  7 times  Delivery: 6 euros
+[exit 0]
+$ kubectl exec deployment/bookshop -- python delivery.py 20
+ 15 times  Delivery: 4 euros
+  5 times  Delivery: 6 euros
+[exit 0]
+$ kubectl exec deployment/bookshop -- python delivery.py 20
+ 14 times  Delivery: 4 euros
+  6 times  Delivery: 6 euros
+[exit 0]
+$ kubectl get pods -l app=bookshop -o custom-columns=NAME:.metadata.name,START:.status.startTime
+NAME                        START
+bookshop-7857677849-fjmjn   2026-12-28T08:19:04Z
+bookshop-7857677849-fmfc7   2026-12-28T08:20:33Z
+bookshop-7857677849-sdfj2   2026-12-28T08:19:04Z
+[exit 0]
+$ kubectl get configmap shop-config -o yaml --show-managed-fields
+apiVersion: v1
+data:
+  BASKET_HOST: basket
+  DELIVERY_PRICE: "6"
+  PRICES_URL: http://prices
+kind: ConfigMap
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"v1","data":{"BASKET_HOST":"basket","DELIVERY_PRICE":"6","PRICES_URL":"http://prices"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"shop-config","namespace":"default"}}
+  creationTimestamp: "2026-12-28T08:19:01Z"
+  managedFields:
+  - apiVersion: v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:data:
+        .: {}
+        f:BASKET_HOST: {}
+        f:DELIVERY_PRICE: {}
+        f:PRICES_URL: {}
+      f:metadata:
+        f:annotations:
+          .: {}
+          f:kubectl.kubernetes.io/last-applied-configuration: {}
+    manager: kubectl-client-side-apply
+    operation: Update
+    time: "2026-12-28T08:19:18Z"
+  name: shop-config
+  namespace: default
+  resourceVersion: "684"
+  uid: 3bd30062-161a-4919-918a-9901279668a9
+[exit 0]
+## the repair
+$ kubectl rollout restart deployment/bookshop
+deployment.apps/bookshop restarted
+[exit 0]
+$ kubectl rollout status deployment/bookshop
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "bookshop" rollout to finish: 1 old replicas are pending termination...
+deployment "bookshop" successfully rolled out
+[exit 0]
+deployment "bookshop" successfully rolled out
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS   AGE
+bookshop-6d8f697cdf-25x9g   1/1     Running   0          22s
+bookshop-6d8f697cdf-v9bdx   1/1     Running   0          16s
+bookshop-6d8f697cdf-vk2dd   1/1     Running   0          8s
+[exit 0]
+$ kubectl exec bookshop-6d8f697cdf-25x9g -- printenv DELIVERY_PRICE
+6
+[exit 0]
+$ kubectl exec bookshop-6d8f697cdf-v9bdx -- printenv DELIVERY_PRICE
+6
+[exit 0]
+$ kubectl exec bookshop-6d8f697cdf-vk2dd -- printenv DELIVERY_PRICE
+6
+[exit 0]
+$ kubectl exec deployment/bookshop -- python delivery.py 20
+ 20 times  Delivery: 6 euros
+[exit 0]
+$ kubectl exec deployment/bookshop -- python delivery.py 20
+ 20 times  Delivery: 6 euros
+[exit 0]
+$ kubectl exec deployment/bookshop -- python delivery.py 20
+ 20 times  Delivery: 6 euros
+[exit 0]
+$ kubectl exec deployment/bookshop -- python delivery.py
+Delivery: 6 euros
+[exit 0]
+$ kubectl get deployment bookshop -o jsonpath={.spec.template.metadata}
+{"annotations":{"kubectl.kubernetes.io/restartedAt":"2026-12-28T01:20:45-07:00"},"labels":{"app":"bookshop"}}[exit 0]
+
+## as a file, in the namespace test
+$ kubectl create namespace test
+namespace/test created
+[exit 0]
+$ kubectl apply -n test -f four.yaml -f bookshop-file.yaml
+configmap/shop-config created
+deployment.apps/bookshop-file created
+[exit 0]
+deployment "bookshop-file" successfully rolled out
+$ kubectl exec -n test deployment/bookshop-file -- python look.py
+environment: 4
+file:        4
+page:        Delivery: 4 euros
+[exit 0]
+$ kubectl get pods -n test
+NAME                             READY   STATUS    RESTARTS   AGE
+bookshop-file-559c9bfc69-lghwp   1/1     Running   0          6s
+[exit 0]
+$ kubectl apply -n test -f x.yaml
+configmap/shop-config configured
+[exit 0]
+$ kubectl exec -n test deployment/bookshop-file -- python look.py
+environment: 4
+file:        4
+page:        Delivery: 4 euros
+[exit 0]
+the file says 6 after 72.4 s
+$ kubectl exec -n test deployment/bookshop-file -- python look.py
+environment: 4
+file:        6
+page:        Delivery: 6 euros
+[exit 0]
+$ kubectl apply -n test -f x.yaml
+configmap/shop-config configured
+[exit 0]
+the file says 4 after 54.1 s
+$ kubectl exec -n test deployment/bookshop-file -- python look.py
+environment: 4
+file:        4
+page:        Delivery: 4 euros
+[exit 0]
+$ kubectl apply -n test -f x.yaml
+configmap/shop-config configured
+[exit 0]
+the file says 6 after 47.6 s
+$ kubectl exec -n test deployment/bookshop-file -- python look.py
+environment: 4
+file:        6
+page:        Delivery: 6 euros
+[exit 0]
+$ kubectl get pods -n test
+NAME                             READY   STATUS    RESTARTS   AGE
+bookshop-file-559c9bfc69-lghwp   1/1     Running   0          3m55s
+[exit 0]
+$ kubectl exec -n test deployment/bookshop-file -- ls -la /settings
+total 12
+drwxrwxrwx 3 root root 4096 Dec 28 08:24 .
+drwxr-xr-x 1 root root 4096 Dec 28 08:21 ..
+drwxr-xr-x 2 root root 4096 Dec 28 08:24 ..2026_12_28_08_24_48.4248849067
+lrwxrwxrwx 1 root root   32 Dec 28 08:24 ..data -> ..2026_12_28_08_24_48.4248849067
+lrwxrwxrwx 1 root root   18 Dec 28 08:21 BASKET_HOST -> ..data/BASKET_HOST
+lrwxrwxrwx 1 root root   21 Dec 28 08:21 DELIVERY_PRICE -> ..data/DELIVERY_PRICE
+lrwxrwxrwx 1 root root   17 Dec 28 08:21 PRICES_URL -> ..data/PRICES_URL
+[exit 0]
+## a version in the name, but the ConfigMap is not there
+$ kubectl apply -f bookshop-config-2.yaml
+deployment.apps/bookshop configured
+[exit 0]
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS                       RESTARTS   AGE
+bookshop-56f6f7b5b-hgsxm    0/1     CreateContainerConfigError   0          22s
+bookshop-6d8f697cdf-25x9g   1/1     Running                      0          4m45s
+bookshop-6d8f697cdf-v9bdx   1/1     Running                      0          4m39s
+bookshop-6d8f697cdf-vk2dd   1/1     Running                      0          4m31s
+[exit 0]
+$ kubectl describe pod bookshop-56f6f7b5b-hgsxm
+Name:             bookshop-56f6f7b5b-hgsxm
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             bookshop-control-plane/172.23.0.2
+Start Time:       Mon, 28 Dec 2026 01:25:08 -0700
+Labels:           app=bookshop
+                  pod-template-hash=56f6f7b5b
+Annotations:      kubectl.kubernetes.io/restartedAt: 2026-12-28T01:20:45-07:00
+Status:           Pending
+IP:               10.244.0.14
+IPs:
+  IP:           10.244.0.14
+Controlled By:  ReplicaSet/bookshop-56f6f7b5b
+Containers:
+  shop:
+    Container ID:   
+    Image:          bookshop:1.4
+    Image ID:       
+    Port:           <none>
+    Host Port:      <none>
+    State:          Waiting
+      Reason:       CreateContainerConfigError
+    Ready:          False
+    Restart Count:  0
+    Readiness:      http-get http://:8000/readyz delay=0s timeout=1s period=3s #success=1 #failure=3
+    Environment Variables from:
+      shop-config-2  ConfigMap  Optional: false
+    Environment:     <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-592c8 (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-592c8:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ----               ----               -------
+  Normal   Scheduled  24s                default-scheduler  Successfully assigned default/bookshop-56f6f7b5b-hgsxm to bookshop-control-plane
+  Normal   Pulled     11s (x3 over 24s)  kubelet            Container image "bookshop:1.4" already present on machine and can be accessed by the pod
+  Warning  Failed     11s (x3 over 24s)  kubelet            Error: configmap "shop-config-2" not found
+[exit 0]
+$ kubectl logs bookshop-56f6f7b5b-hgsxm
+Error from server (BadRequest): container "shop" in pod "bookshop-56f6f7b5b-hgsxm" is waiting to start: CreateContainerConfigError
+[exit 1]
+$ kubectl exec deployment/bookshop -- python delivery.py 20
+ 20 times  Delivery: 6 euros
+[exit 0]
+$ kubectl apply -f shop-config-2.yaml
+configmap/shop-config-2 created
+[exit 0]
+deployment "bookshop" successfully rolled out
+complete after 37.4 s
+$ kubectl get pods -l app=bookshop
+NAME                       READY   STATUS    RESTARTS   AGE
+bookshop-56f6f7b5b-4sdbg   1/1     Running   0          21s
+bookshop-56f6f7b5b-hgsxm   1/1     Running   0          68s
+bookshop-56f6f7b5b-hnvlr   1/1     Running   0          13s
+[exit 0]
+$ kubectl exec deployment/bookshop -- python delivery.py 20
+ 20 times  Delivery: 5 euros
+[exit 0]
+$ kubectl get configmaps
+NAME               DATA   AGE
+kube-root-ca.crt   1      8m16s
+shop-config        3      7m16s
+shop-config-2      3      39s
+[exit 0]
+## the undo
+$ kubectl rollout undo deployment/bookshop
+deployment.apps/bookshop rolled back
+[exit 0]
+deployment "bookshop" successfully rolled out
+$ kubectl exec deployment/bookshop -- python delivery.py 20
+ 20 times  Delivery: 6 euros
+[exit 0]
+$ kubectl rollout history deployment/bookshop
+deployment.apps/bookshop 
+REVISION  CHANGE-CAUSE
+1         <none>
+3         <none>
+4         <none>
+
+[exit 0]
+## a Secret
+$ kubectl create secret generic shop-payment --from-env-file=payment.env
+secret/shop-payment created
+[exit 0]
+$ kubectl get secret shop-payment
+NAME           TYPE     DATA   AGE
+shop-payment   Opaque   1      0s
+[exit 0]
+$ kubectl get secret shop-payment -o yaml
+apiVersion: v1
+data:
+  PAYMENT_PASSWORD: Ymx1ZS10ZWFwb3QtNw==
+kind: Secret
+metadata:
+  creationTimestamp: "2026-12-28T08:26:37Z"
+  name: shop-payment
+  namespace: default
+  resourceVersion: "1754"
+  uid: 3f05f857-fccf-4145-9819-c55fb8298d6e
+type: Opaque
+[exit 0]
+$ kubectl describe secret shop-payment
+Name:         shop-payment
+Namespace:    default
+Labels:       <none>
+Annotations:  <none>
+
+Type:  Opaque
+
+Data
+====
+PAYMENT_PASSWORD:  13 bytes
+[exit 0]
+$ kubectl get secret shop-payment -o jsonpath={.data.PAYMENT_PASSWORD}
+Ymx1ZS10ZWFwb3QtNw==[exit 0]
+
+$ echo Ymx1ZS10ZWFwb3QtNw== | base64 --decode
+blue-teapot-7
+$ kubectl apply -f bookshop-secret.yaml
+deployment.apps/bookshop configured
+[exit 0]
+deployment "bookshop" successfully rolled out
+$ kubectl logs deployment/bookshop --tail=5
+Found 3 pods, using pod/bookshop-8594fdc8cb-4qk2x
+shop 1.4 starts, delivery 6 euros
+payment password: 13 characters
+the shop listens on port 8000
+[exit 0]
+$ kubectl exec deployment/bookshop -- python delivery.py 20
+ 20 times  Delivery: 6 euros
+[exit 0]
+## who can read
+$ kubectl create rolebinding emma --clusterrole=view --user=emma
+rolebinding.rbac.authorization.k8s.io/emma created
+[exit 0]
+$ kubectl auth can-i get configmaps --as=emma
+yes
+[exit 0]
+$ kubectl auth can-i get secrets --as=emma
+no
+[exit 1]
+$ kubectl get secret shop-payment --as=emma
+Error from server (Forbidden): secrets "shop-payment" is forbidden: User "emma" cannot get resource "secrets" in API group "" in the namespace "default"
+[exit 1]
+end
+Mon Dec 28 01:27:06 MST 2026

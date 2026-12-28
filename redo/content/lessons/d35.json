@@ -1,0 +1,2103 @@
+{
+ "id": "d35",
+ "format": 2,
+ "title": "Terraform on a real cloud",
+ "minutes": 80,
+ "film": "d35-concept",
+ "terminal": {
+  "dir": "bucket",
+  "branch": ""
+ },
+ "lead": "For three months, everybody was able to read the invoices of a shop, because somebody opened a bucket by hand. Peter writes the lock into the code, and a pipeline with no stored key checks it each night.",
+ "goal": "By the end, you can build a private bucket with Terraform, and share its state with a lock. You can let a pipeline work with no stored key, and find a change that somebody made by hand.",
+ "before": [
+  {
+   "id": "d13",
+   "idea": "A person signs in and gets short keys. A role is a name with rights, and a program borrows it."
+  },
+  {
+   "id": "d33",
+   "idea": "The state joins your files with the real things. A shared state needs one place and a lock."
+  },
+  {
+   "id": "d34",
+   "idea": "`terraform test` with a mock provider checks your files with no real cloud."
+  }
+ ],
+ "warmup": {
+  "q": "A bucket is in Terraform with all its four switches on. Somebody turns them off by hand on the website of AWS. When does your team know it?",
+  "options": [
+   "At once, because AWS asks Terraform",
+   "At the next `git pull`",
+   "When somebody or something starts the next plan",
+   "Never, because the change is not in the code"
+  ],
+  "answer": 2,
+  "why": "Terraform does not watch the cloud. A plan reads the real settings and compares them with the files. So a job must start a plan each night."
+ },
+ "sections": [
+  {
+   "h": "A switch that nobody saw",
+   "steps": [
+    1,
+    2
+   ],
+   "still": "1.96",
+   "body": "Two changes were necessary to open the old bucket. One change alone does not open it:\n\n| Change by hand | What it does alone |\n|---|---|\n| The block is off | Nothing yet. No rule lets a stranger in |\n| A policy says: everybody may read | AWS refuses this policy while the block is on |\n\nThis is the policy. The star after `Principal` means everybody, also people with no account:\n\n```json later/everybody.json:6\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::teashop-invoices-old/*\"\n    }\n  ]\n}\n```\n\nWho had a chance to see it?\n\n| Guard | Why it said nothing |\n|---|---|\n| The shop | It reads the bucket with its own rights, and they did not change |\n| A review | Nobody changed a file |\n| `terraform plan` | The bucket was not in Terraform |\n| AWS | It does what a person with rights asks for |\n\nTwo questions stay open after such a case:\n\n- Who opened it? AWS keeps a list of such changes, the event history of CloudTrail. It goes back 90 days, so after three months the line can be gone.\n- Who read the invoices? S3 needs a log of each read for this, and the log is off in a new bucket. So the letter must go to all customers.\n\nAWS also has a tool that searches for public buckets: IAM Access Analyzer for S3. Turn it on in each region that you use.\n\nYou need no AWS account for this lesson. A free program, moto, answers like AWS on your own computer. All outputs with `aws` and `terraform` on this page come from it. moto keeps each setting, but it does not act on the block. So the page says where a fact comes from the documentation of AWS.",
+   "try": {
+    "title": "Start the practice AWS, and open a bucket by hand",
+    "minutes": 6,
+    "steps": [
+     "Run the first four lines in the folder of the course. In this terminal, `aws` and `terraform` now talk only to your computer.",
+     "Run the next three commands. They make the old bucket, and write the policy for everybody.",
+     "Run the last command. It searches the name of the bucket in all Terraform files."
+    ],
+    "expect": "`\"IsPublic\": true`, and `grep` prints nothing. The real AWS refuses this policy until somebody turns the block off. The practice AWS makes a bucket with no block.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cp -r labs/teashop/invoices ~/invoices\ncd ~/invoices\n./practice.sh\nsource practice/env\naws s3 mb s3://teashop-invoices-old\naws s3api put-bucket-policy --bucket teashop-invoices-old \\\n  --policy file://later/everybody.json\naws s3api get-bucket-policy-status --bucket teashop-invoices-old\ngrep -rn teashop-invoices-old --include='*.tf' ."
+    }
+   },
+   "no_figure": "The items have the same properties, so a table says it.",
+   "terminal": {
+    "dir": "devops-from-zero",
+    "branch": ""
+   },
+   "q": "How can a private bucket be open for three months?",
+   "next": "How does somebody find an open door, without a look at each one by hand?",
+   "refs": [
+    {
+     "title": "Block public access",
+     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Event history of CloudTrail",
+     "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A guard with a list",
+   "steps": [
+    3,
+    5
+   ],
+   "still": "5.96",
+   "body": "The comparison of the guard has four parts that you type or write:\n\n| Part | Where it stands | Who uses it |\n|---|---|---|\n| The list | `bucket/main.tf` | Terraform, and your reviewer |\n| The round | `terraform plan` | You, and a job each night |\n| The key for one round | The role `teashop-plan` or `teashop-apply` | Only a job on GitHub |\n| The book of the clerk | The trust policy in `access/roles.tf` | AWS |\n\nThese are the files of the lesson:\n\n```text\ninvoices/\n  bucket/     main.tf   tests/closed.tftest.hcl\n  access/     main.tf   roles.tf\n  later/      backend.tf   old-versions.tf   everybody.json\n  .github/workflows/terraform.yml\n```\n\nWhy two folders, `bucket` and `access`? Each has a state of its own, and different people may change it:\n\n| Folder | What it makes | Who applies it |\n|---|---|---|\n| `bucket` | The bucket for the invoices | The pipeline |\n| `access` | The bucket for the state, and the two roles | Peter, from his laptop |\n\nThe pipeline must not change its own roles. With this right, one bad pull request gives it all rights. So its rights stand in a folder that it cannot apply.\n\nTerraform reads nothing from the folder `later`. You copy its files into the other folders at the right time.",
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact files, commands and exceptions.",
+   "q": "How does somebody find an open door, without a look at each one by hand?",
+   "next": "How does the lock get into the code?",
+   "refs": [
+    {
+     "title": "terraform plan",
+     "url": "https://developer.hashicorp.com/terraform/cli/commands/plan",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The private bucket",
+   "steps": [
+    6,
+    9
+   ],
+   "still": "9.96",
+   "body": "These lines name the region, and ask AWS for the number of the account. No key stands in them:\n\n```hcl bucket/main.tf:2\nprovider \"aws\" {\n  region = \"eu-central-1\"\n}\n\ndata \"aws_caller_identity\" \"me\" {}\n```\n\nThe provider looks for credentials in the same places as the `aws` command. First it reads the variables of the terminal, then the files of `~/.aws`. So a sign-in with `aws login` is enough for both. An older tool can say that it finds no credentials. Then this line puts the short keys into the terminal:\n\n```bash\n$ eval \"$(aws configure export-credentials --format env)\"\n```\n\nThe settings of a bucket are resources of their own. This one is the lock:\n\n```hcl bucket/main.tf:5\nresource \"aws_s3_bucket_public_access_block\" \"invoices\" {\n  bucket                  = aws_s3_bucket.invoices.id\n  block_public_acls       = true\n  ignore_public_acls      = true\n  block_public_policy     = true\n  restrict_public_buckets = true\n}\n```\n\n| Switch | What AWS does when it is on |\n|---|---|\n| `block_public_acls` | Refuses a new public rule on a file or on the bucket |\n| `ignore_public_acls` | Ignores such rules that are there already |\n| `block_public_policy` | Refuses a new policy that lets everybody in |\n| `restrict_public_buckets` | Limits a public policy that is there already to your own account |\n\nSo you need all four: two stop new rules, and two make old rules harmless. An ACL is an old kind of rule on one file.\n\nA new bucket has these settings from the start, and AWS also encrypts each new file. Then why the code? In Terraform, a setting that you do not write is a setting that nobody checks.\n\nThe two other blocks turn on the versions and name the encryption. The versions save you when a program writes a wrong file over a good one.\n\nThe name of the bucket must be free in all accounts of AWS. The number of the account makes this very probable. AWS also has names that belong only to your account. They end with the number, the region and `-an`.",
+   "try": {
+    "title": "Build the private bucket",
+    "minutes": 7,
+    "steps": [
+     "Go into the folder `bucket`, and ask who you are.",
+     "Run `terraform init` and `terraform plan`. Find the four things in the plan.",
+     "Run `terraform apply`, and type `yes`.",
+     "Copy the practice invoice into the bucket. Then ask for it with no key, as a stranger does."
+    ],
+    "expect": "`user/peter`, then `4 to add`, then `4 added`. The last command prints `403`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cd ~/invoices/bucket\naws sts get-caller-identity\nterraform init\nterraform plan\nterraform apply\naws s3 cp ../invoice-2207.txt s3://teashop-invoices-123456789012/2207.txt\ncurl -s -o /dev/null -w '%{http_code}\\n' \\\n  $AWS_ENDPOINT_URL/teashop-invoices-123456789012/2207.txt"
+    }
+   },
+   "no_figure": "The items have the same properties, so a table says it.",
+   "terminal": {
+    "dir": "bucket",
+    "branch": ""
+   },
+   "q": "How does the lock get into the code?",
+   "next": "How does another computer know what Terraform built?",
+   "refs": [
+    {
+     "title": "Names of buckets",
+     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucketnamingrules.html",
+     "kind": "docs"
+    },
+    {
+     "title": "The provider for AWS",
+     "url": "https://registry.terraform.io/providers/hashicorp/aws/latest/docs",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The state in the cloud",
+   "steps": [
+    10,
+    11
+   ],
+   "still": "10.96",
+   "body": "This file moves the state into the second bucket:\n\n```hcl bucket/backend.tf:6\nterraform {\n  backend \"s3\" {\n    bucket       = \"teashop-state-123456789012\"\n    key          = \"invoices.tfstate\"\n    region       = \"eu-central-1\"\n    use_lockfile = true\n  }\n}\n```\n\nA backend block accepts no variables, so the full name of the bucket stands in it.\n\nThe bucket for the state must exist before Terraform can use it. So the order is fixed:\n\n1. Apply the folder `access` with a state on the laptop. This makes the bucket.\n2. Add `backend.tf`, and run `terraform init -migrate-state`.\n3. Do the same in the folder `access`. Its file is `later/backend-access.tf`, and only the `key` is different.\n\nAfter the move, the file `terraform.tfstate` on the laptop had 0 bytes. The file `terraform.tfstate.backup` still had the old state. A state can have passwords in it, so delete the backup when the next plan says `No changes.`\n\nWe copied the folder to a second place with no state, as a colleague does. After `terraform init`, `terraform state list` showed all things. Nobody sent a file.\n\nFor the lock, we started an `apply` and did not answer. The bucket had two files then:\n\n```text\n$ aws s3 ls s3://teashop-state-123456789012\n2026-12-28 01:40:01       6684 invoices.tfstate\n2026-12-28 01:40:29        229 invoices.tfstate.tflock\n```\n\nA second run stopped:\n\n```text\n$ terraform plan\nError: Error acquiring the state lock\nError message: operation error S3: PutObject, ... StatusCode: 412, ...\nLock Info:\n  Path:      teashop-state-123456789012/invoices.tfstate\n  Operation: OperationTypeApply\n  Who:       root@18cee9c1dc54\n```\n\nS3 writes the lock only if no file with this name is there. So two runs cannot both get it. `Who` names the run that has the lock.\n\nIf a run dies, its lock stays. Ask the person in the line `Who` first, and then type `terraform force-unlock` with the ID. Old projects have a table in DynamoDB for the lock. This way is deprecated.",
+   "try": {
+    "title": "Move the state into its own bucket",
+    "minutes": 7,
+    "steps": [
+     "Run the first three lines. They make the bucket for the state, and the two roles. Type `yes`.",
+     "Copy the backend file, and run `terraform init -migrate-state`. Type `yes`.",
+     "Look into the bucket, and plan again."
+    ],
+    "expect": "`9 added`. The bucket has the file `invoices.tfstate`, and the plan says `No changes.`",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "cd ~/invoices/access\nterraform init\nterraform apply\ncd ~/invoices/bucket\ncp ../later/backend.tf .\nterraform init -migrate-state\naws s3 ls s3://teashop-state-123456789012\nterraform plan"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact files, commands and exceptions.",
+   "terminal": {
+    "dir": "bucket",
+    "branch": ""
+   },
+   "q": "How does another computer know what Terraform built?",
+   "next": "How does a pipeline get into the cloud with no stored key?",
+   "refs": [
+    {
+     "title": "The backend s3",
+     "url": "https://developer.hashicorp.com/terraform/language/backend/s3",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A pass that ends",
+   "steps": [
+    12,
+    15
+   ],
+   "still": "13.96",
+   "body": "A pass of GitHub is a text with fields. These three decide:\n\n| Field | Its value here | The question |\n|---|---|---|\n| `iss` | `https://token.actions.githubusercontent.com` | Who signed it? |\n| `aud` | `sts.amazonaws.com` | For whom is it? |\n| `sub` | `repo:teashop@1234567/invoices@7654321:` `environment:production` | Which job shows it? |\n\nThe end of `sub` depends on the job:\n\n| The job runs | `sub` ends with |\n|---|---|\n| For a pull request | `:pull_request` |\n| On the branch `main` | `:ref:refs/heads/main` |\n| With `environment: production` | `:environment:production` |\n\nThe numbers are the IDs of the owner and of the repository. Repositories from before 15 July 2026 have a `sub` with no numbers: `repo:teashop/invoices:...`. The numbers close a hole: when a name gets free, a stranger can take it, but not the number.\n\nThe trust policy compares these fields, sign by sign:\n\n```hcl access/roles.tf:8\n  # Who may borrow which role.\n  who = {\n    teashop-plan = [\n      \"${local.repo}:pull_request\",\n      \"${local.repo}:ref:refs/heads/main\",\n    ]\n    teashop-apply = [\n      \"${local.repo}:environment:production\",\n    ]\n  }\n```\n\n```hcl access/roles.tf:4\n    condition {\n      test     = \"StringEquals\"\n      variable = \"token.actions.githubusercontent.com:sub\"\n      values   = each.value\n    }\n```\n\nIf the pass and this list are not equal, the job gets `Not authorized to perform sts:AssumeRoleWithWebIdentity`. Look at `sub` first. Do not repair it with a star: `repo:*` lets each repository in.\n\nThe practice AWS cannot check a pass. But it checks what a role may do, and we tried it:\n\n| Try | `teashop-plan` | `teashop-apply` |\n|---|---|---|\n| `terraform plan` | Only with `-lock=false` | Yes |\n| Change the four switches | `AccessDenied` | Yes |\n| Read the invoice | `403` | `403` |\n| Make a new user | `AccessDenied` | `AccessDenied` |\n\nThe role for the plan cannot write the lock file. This is right for a job that only reads. In the worst case, an apply runs at the same time, and the plan is old. Then you start the plan again.",
+   "try": {
+    "title": "Try what the role for the plan may not do",
+    "minutes": 5,
+    "steps": [
+     "Run the first two lines. This terminal now has the short keys of the role `teashop-plan`.",
+     "Run the plan. Then try to read the invoice, and to turn the switches off.",
+     "Run the last two lines. You are Peter again."
+    ],
+    "expect": "`assumed-role/teashop-plan`, and `No changes.` The invoice gives `403`, the change gives `AccessDenied`. At the end, `user/peter`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "../borrow-role.sh teashop-plan\nsource ../practice/teashop-plan.env\naws sts get-caller-identity\nterraform plan -lock=false\naws s3 cp s3://teashop-invoices-123456789012/2207.txt -\naws s3api put-public-access-block --bucket teashop-invoices-123456789012 \\\n  --public-access-block-configuration \\\n  BlockPublicAcls=false,IgnorePublicAcls=false,\\\nBlockPublicPolicy=false,RestrictPublicBuckets=false\nsource ../practice/env\naws sts get-caller-identity"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact files, commands and exceptions.",
+   "terminal": {
+    "dir": "bucket",
+    "branch": ""
+   },
+   "q": "How does a pipeline get into the cloud with no stored key?",
+   "next": "What does the pipeline check before it changes something?",
+   "refs": [
+    {
+     "title": "The fields of a pass",
+     "url": "https://docs.github.com/en/actions/reference/security/oidc",
+     "kind": "docs"
+    },
+    {
+     "title": "OIDC with AWS",
+     "url": "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Check, plan, apply",
+   "steps": [
+    16,
+    18
+   ],
+   "still": "17.96",
+   "body": "The first job has no right for the cloud. Each line is a check that you can also run on your laptop:\n\n```yaml .github/workflows/terraform.yml:2\n      - run: terraform fmt -check -recursive ..\n      - name: security scan\n        run: >-\n          docker run --rm -v \"$PWD/..:/src:ro\" \"$TRIVY\"\n          config --severity HIGH,CRITICAL --exit-code 1 /src\n      - run: terraform init -backend=false\n      - run: terraform validate\n      - run: terraform test\n```\n\nThe test of this folder is short. A mock provider answers in place of AWS, as in [One module for test and production](#d34):\n\n```hcl bucket/tests/closed.tftest.hcl\n# Runs with no cloud and no sign-in: a stand-in answers in place of AWS.\nmock_provider \"aws\" {}\n\nrun \"the_invoices_are_closed\" {\n  command = plan\n\n  assert {\n    condition = alltrue([\n      aws_s3_bucket_public_access_block.invoices.block_public_acls,\n      aws_s3_bucket_public_access_block.invoices.ignore_public_acls,\n      aws_s3_bucket_public_access_block.invoices.block_public_policy,\n      aws_s3_bucket_public_access_block.invoices.restrict_public_buckets,\n    ])\n    error_message = \"All four switches of the block must be on.\"\n  }\n}\n```\n\nThe scan and the test look at the same switches. Why both? The scan knows hundreds of dangers that you do not think of. The test knows what your team promised.\n\nWe turned one switch off. The scan said this, and its exit code was 1:\n\n```text\n$ trivy config --severity HIGH,CRITICAL --exit-code 1 .\nAWS-0087 (HIGH): Public access block does not block public policies\n main.tf:27\n  27 [   block_public_policy     = false\n```\n\nA scan also finds things that you accept. Our file has two. The reason stands in the file, so a reviewer can say no to it:\n\n```hcl bucket/main.tf:1\n# trivy:ignore:AWS-0132 S3 has the keys. Our own key costs money.\nresource \"aws_s3_bucket_server_side_encryption_configuration\" \"invoices\" {\n```\n\nThree lines are special in the job for the apply:\n\n```yaml .github/workflows/terraform.yml:5\n  apply:\n    needs: checks\n    if: github.event_name == 'push'\n    runs-on: ubuntu-latest\n    environment: production\n    concurrency: teashop-invoices\n    permissions:\n      contents: read\n      id-token: write\n```\n\n| Line | What it does |\n|---|---|\n| `environment: production` | The job waits for a second person, and `sub` gets its end |\n| `concurrency` | Two applies run one after the other |\n| `id-token: write` | The job may ask GitHub for a pass |\n\nYou set the second person on GitHub: Settings, Environments, `production`, Required reviewers. For a private repository, this needs GitHub Enterprise. With another plan, protect the branch `main`, so that each merge needs a review.\n\nEach action from another team has a full commit SHA and not a tag. The lesson [Publish an image safely](#d27) says why.",
+   "try": {
+    "title": "Play the pipeline",
+    "minutes": 8,
+    "steps": [
+     "Open `main.tf`, and write `false` for `block_public_policy`. Run the first line, and read the message.",
+     "Write `true` again, and run the second line.",
+     "Add the rule for old versions, and plan. This is what the reviewer reads.",
+     "Run the last four lines. The role `teashop-apply` does the apply, as in the pipeline. Type `yes`."
+    ],
+    "expect": "First `All four switches of the block must be on.`, then `1 passed`. The plan says `1 to add`. The apply takes about one minute, because Terraform waits until the rule is stable.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "terraform test\nterraform test\ncp ../later/old-versions.tf .\nterraform plan\n../borrow-role.sh teashop-apply\nsource ../practice/teashop-apply.env\nterraform apply\nsource ../practice/env"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds the exact files, commands and exceptions.",
+   "terminal": {
+    "dir": "bucket",
+    "branch": ""
+   },
+   "q": "What does the pipeline check before it changes something?",
+   "next": "What occurs when somebody goes around the pipeline?",
+   "refs": [
+    {
+     "title": "Environments and reviewers",
+     "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments",
+     "kind": "docs"
+    },
+    {
+     "title": "The action that borrows the role",
+     "url": "https://github.com/aws-actions/configure-aws-credentials",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When somebody changes it by hand",
+   "steps": [
+    19,
+    20
+   ],
+   "still": "19.96",
+   "body": "This is what the plan said after the change by hand:\n\n```text\n$ terraform plan\n  # aws_s3_bucket_public_access_block.invoices will be updated in-place\n      ~ block_public_acls       = false -> true\n      ~ block_public_policy     = false -> true\n      ~ ignore_public_acls      = false -> true\n      ~ restrict_public_buckets = false -> true\nPlan: 0 to add, 1 to change, 0 to destroy.\n```\n\nRead the arrow from left to right: the left side is the cloud now, and the right side is your file.\n\nA script does not read this text. It reads the exit code of `-detailed-exitcode`:\n\n| Exit code | Meaning | The night job |\n|---|---|---|\n| 0 | No changes | Green |\n| 1 | An error, for example no rights | Red |\n| 2 | Something is different | Red |\n\n```yaml .github/workflows/terraform.yml:2\n  schedule:\n    - cron: \"17 2 * * *\" # each night at 02:17 UTC\n```\n\nDo not take a full hour for the time: GitHub says that jobs can be late then, or can be lost. The email goes to the person who last changed the line with `cron`. Send it to the channel of your team too, because this person can be on holiday.\n\nWhy does the night job not apply? The change by hand can have a good reason, for example a repair in the night. Then the right answer is a change in the code. A person decides this.\n\nA plan does not see all things. We turned the switches on again, and wrote a policy for everybody by hand. The plan said this:\n\n```text\n$ terraform plan\nNo changes. Your infrastructure matches the configuration.\n```\n\nNo file has a policy for this bucket, so Terraform does not compare it. In the real AWS, the block refuses such a policy. This is one more reason for the four switches. The lab at the end closes this hole.",
+   "try": {
+    "title": "Open the door by hand, and find it",
+    "minutes": 5,
+    "steps": [
+     "Run the first command. It turns all four switches off, with no change in a file.",
+     "Run the plan. Read the four lines with `false -> true`.",
+     "Run the plan of the night job, and look at its exit code.",
+     "Run `terraform apply`, type `yes`, and plan again."
+    ],
+    "expect": "`1 to change`, exit code `2`, then `1 changed`. The last plan says `No changes.`",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "aws s3api put-public-access-block --bucket teashop-invoices-123456789012 \\\n  --public-access-block-configuration \\\n  BlockPublicAcls=false,IgnorePublicAcls=false,\\\nBlockPublicPolicy=false,RestrictPublicBuckets=false\nterraform plan\nterraform plan -lock=false -detailed-exitcode > /dev/null; echo $?\nterraform apply\nterraform plan"
+    }
+   },
+   "figure": {
+    "title": "A plan checks only the settings that stand in the files",
+    "lead": "The same bucket, and the same rule for everybody, written by hand.",
+    "svg": "<svg viewBox=\"0 0 700 252\" role=\"img\" aria-label=\"Two panels with the files at the left and the real bucket at the right. In the first panel, the files have the block, and a line joins it with the real block. The real bucket also has a policy for everybody, and no line goes to it. In the second panel, the files have a policy too, and a line joins it with the real policy, so the plan says 1 to change.\"><text class=\"lbl\" x=\"170\" y=\"18\" text-anchor=\"middle\">The files have no policy</text><text class=\"cap\" x=\"82\" y=\"46\" text-anchor=\"middle\">In the files</text><text class=\"cap\" x=\"258\" y=\"46\" text-anchor=\"middle\">In the cloud</text><rect class=\"card sky\" x=\"14\" y=\"60\" width=\"136\" height=\"44\" rx=\"6\"/><text class=\"lbl\" x=\"82\" y=\"86.5\" text-anchor=\"middle\">Block</text><rect class=\"card mint\" x=\"190\" y=\"60\" width=\"136\" height=\"44\" rx=\"6\"/><text class=\"lbl\" x=\"258\" y=\"86.5\" text-anchor=\"middle\">Block</text><line class=\"ln\" x1=\"156\" y1=\"82\" x2=\"184\" y2=\"82\"/><path class=\"ah\" d=\"M184 82L176.0 78.4L176.0 85.6Z\"/><rect class=\"card acc\" x=\"190\" y=\"124\" width=\"136\" height=\"44\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"258\" y=\"144\" text-anchor=\"middle\">Policy</text><text class=\"cap sm on-acc\" x=\"258\" y=\"160\" text-anchor=\"middle\">by hand</text><rect class=\"card stone\" x=\"70\" y=\"192\" width=\"200\" height=\"44\" rx=\"6\"/><text class=\"lbl\" x=\"170\" y=\"218.5\" text-anchor=\"middle\">No changes.</text><text class=\"lbl\" x=\"530\" y=\"18\" text-anchor=\"middle\">The files have a policy</text><text class=\"cap\" x=\"442\" y=\"46\" text-anchor=\"middle\">In the files</text><text class=\"cap\" x=\"618\" y=\"46\" text-anchor=\"middle\">In the cloud</text><rect class=\"card sky\" x=\"374\" y=\"60\" width=\"136\" height=\"44\" rx=\"6\"/><text class=\"lbl\" x=\"442\" y=\"86.5\" text-anchor=\"middle\">Block</text><rect class=\"card mint\" x=\"550\" y=\"60\" width=\"136\" height=\"44\" rx=\"6\"/><text class=\"lbl\" x=\"618\" y=\"86.5\" text-anchor=\"middle\">Block</text><line class=\"ln\" x1=\"516\" y1=\"82\" x2=\"544\" y2=\"82\"/><path class=\"ah\" d=\"M544 82L536.0 78.4L536.0 85.6Z\"/><rect class=\"card sky\" x=\"374\" y=\"124\" width=\"136\" height=\"44\" rx=\"6\"/><text class=\"lbl\" x=\"442\" y=\"150.5\" text-anchor=\"middle\">Policy</text><line class=\"ln\" x1=\"516\" y1=\"146\" x2=\"544\" y2=\"146\"/><path class=\"ah\" d=\"M544 146L536.0 142.4L536.0 149.6Z\"/><rect class=\"card peach\" x=\"550\" y=\"124\" width=\"136\" height=\"44\" rx=\"6\"/><text class=\"lbl\" x=\"618\" y=\"144\" text-anchor=\"middle\">Policy</text><text class=\"cap sm\" x=\"618\" y=\"160\" text-anchor=\"middle\">by hand</text><rect class=\"card mint\" x=\"430\" y=\"192\" width=\"200\" height=\"44\" rx=\"6\"/><text class=\"lbl\" x=\"530\" y=\"218.5\" text-anchor=\"middle\">1 to change</text><line class=\"axis\" x1=\"350\" y1=\"8\" x2=\"350\" y2=\"244\"/></svg>",
+    "phone": "<svg viewBox=\"0 0 340 508\" role=\"img\" aria-label=\"Two panels with the files at the left and the real bucket at the right. In the first panel, the files have the block, and a line joins it with the real block. The real bucket also has a policy for everybody, and no line goes to it. In the second panel, the files have a policy too, and a line joins it with the real policy, so the plan says 1 to change.\"><text class=\"lbl\" x=\"170\" y=\"18\" text-anchor=\"middle\">The files have no policy</text><text class=\"cap\" x=\"82\" y=\"46\" text-anchor=\"middle\">In the files</text><text class=\"cap\" x=\"258\" y=\"46\" text-anchor=\"middle\">In the cloud</text><rect class=\"card sky\" x=\"14\" y=\"60\" width=\"136\" height=\"44\" rx=\"6\"/><text class=\"lbl\" x=\"82\" y=\"86.5\" text-anchor=\"middle\">Block</text><rect class=\"card mint\" x=\"190\" y=\"60\" width=\"136\" height=\"44\" rx=\"6\"/><text class=\"lbl\" x=\"258\" y=\"86.5\" text-anchor=\"middle\">Block</text><line class=\"ln\" x1=\"156\" y1=\"82\" x2=\"184\" y2=\"82\"/><path class=\"ah\" d=\"M184 82L176.0 78.4L176.0 85.6Z\"/><rect class=\"card acc\" x=\"190\" y=\"124\" width=\"136\" height=\"44\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"258\" y=\"144\" text-anchor=\"middle\">Policy</text><text class=\"cap sm on-acc\" x=\"258\" y=\"160\" text-anchor=\"middle\">by hand</text><rect class=\"card stone\" x=\"70\" y=\"192\" width=\"200\" height=\"44\" rx=\"6\"/><text class=\"lbl\" x=\"170\" y=\"218.5\" text-anchor=\"middle\">No changes.</text><text class=\"lbl\" x=\"170\" y=\"274\" text-anchor=\"middle\">The files have a policy</text><text class=\"cap\" x=\"82\" y=\"302\" text-anchor=\"middle\">In the files</text><text class=\"cap\" x=\"258\" y=\"302\" text-anchor=\"middle\">In the cloud</text><rect class=\"card sky\" x=\"14\" y=\"316\" width=\"136\" height=\"44\" rx=\"6\"/><text class=\"lbl\" x=\"82\" y=\"342.5\" text-anchor=\"middle\">Block</text><rect class=\"card mint\" x=\"190\" y=\"316\" width=\"136\" height=\"44\" rx=\"6\"/><text class=\"lbl\" x=\"258\" y=\"342.5\" text-anchor=\"middle\">Block</text><line class=\"ln\" x1=\"156\" y1=\"338\" x2=\"184\" y2=\"338\"/><path class=\"ah\" d=\"M184 338L176.0 334.4L176.0 341.6Z\"/><rect class=\"card sky\" x=\"14\" y=\"380\" width=\"136\" height=\"44\" rx=\"6\"/><text class=\"lbl\" x=\"82\" y=\"406.5\" text-anchor=\"middle\">Policy</text><line class=\"ln\" x1=\"156\" y1=\"402\" x2=\"184\" y2=\"402\"/><path class=\"ah\" d=\"M184 402L176.0 398.4L176.0 405.6Z\"/><rect class=\"card peach\" x=\"190\" y=\"380\" width=\"136\" height=\"44\" rx=\"6\"/><text class=\"lbl\" x=\"258\" y=\"400\" text-anchor=\"middle\">Policy</text><text class=\"cap sm\" x=\"258\" y=\"416\" text-anchor=\"middle\">by hand</text><rect class=\"card mint\" x=\"70\" y=\"448\" width=\"200\" height=\"44\" rx=\"6\"/><text class=\"lbl\" x=\"170\" y=\"474.5\" text-anchor=\"middle\">1 to change</text><line class=\"axis\" x1=\"10\" y1=\"250\" x2=\"330\" y2=\"250\"/></svg>",
+    "caption": "From our runs with the practice AWS. The last box of each panel is the answer of `terraform plan`."
+   },
+   "terminal": {
+    "dir": "bucket",
+    "branch": ""
+   },
+   "q": "What occurs when somebody goes around the pipeline?",
+   "next": "How much of this do you need, and how do you end it?",
+   "refs": [
+    {
+     "title": "Jobs with a schedule",
+     "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When you need it, and how it ends",
+   "steps": [
+    21,
+    24
+   ],
+   "still": "22.96",
+   "body": "Choose by the number of people:\n\n| Your case | Use |\n|---|---|\n| You alone, a small project | Laptop, `aws login`, a private bucket for the state |\n| Two or more people | The pipeline of this lesson |\n| Files for everybody | A public bucket of its own, with nothing else in it |\n| Things that are there already | An `import` block, from [The state: the memory of Terraform](#d33) |\n\nAlso turn on the block for the full account. It is one resource, `aws_s3_account_public_access_block`. AWS takes the stricter one of the two settings. So a new bucket that somebody makes by hand is closed too.\n\nAt the end of a test, the order is important. We ran `terraform destroy` while a file was in the bucket:\n\n```text\n$ terraform destroy\naws_s3_bucket_public_access_block.invoices: Destruction complete after 0s\nError: deleting S3 Bucket (teashop-invoices-123456789012): ...\n  BucketNotEmpty: The bucket you tried to delete is not empty\n```\n\nThe bucket and its files stayed, but the block, the versions and the encryption were gone from the settings. So a `destroy` that fails can leave a bucket with a weaker lock. Empty the bucket first, with all its old versions.\n\nFor a bucket with real data, this short block helps:\n\n```hcl\n  lifecycle {\n    prevent_destroy = true\n  }\n```\n\nWe tried it. Terraform stopped at the plan with `Instance cannot be destroyed`, and it removed nothing.\n\nYou pay S3 for the files and for the requests. IAM roles and the connection to GitHub cost nothing. Old versions are files too, so the bucket gets larger with each correction. This is why Peter deletes them after 90 days.",
+   "try": {
+    "title": "Clean up, in the right order",
+    "minutes": 5,
+    "steps": [
+     "Do the lab below first, because it needs the bucket.",
+     "Run the first two lines, and type `yes`. Terraform cannot delete the bucket, and the block is gone.",
+     "Run the next two lines. They empty the bucket, and then delete it.",
+     "Stop the practice AWS. It forgets the state bucket and the roles."
+    ],
+    "expect": "`BucketNotEmpty`, then `NoSuchPublicAccessBlockConfiguration`. After the second `destroy`, `Destroy complete!`, and at the end `practice AWS: stopped`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "terraform destroy\naws s3api get-public-access-block --bucket teashop-invoices-123456789012\n../empty-bucket.sh teashop-invoices-123456789012\nterraform destroy\ncd ~/invoices\n./practice.sh stop"
+    }
+   },
+   "no_figure": "The items have the same properties, so a table says it.",
+   "terminal": {
+    "dir": "bucket",
+    "branch": ""
+   },
+   "q": "How much of this do you need, and how do you end it?",
+   "next": "Terraform builds a server or a bucket. But who installs the programs on ten servers that run already? The lesson [Ansible: one instruction for all servers](#d36) shows it.",
+   "refs": [
+    {
+     "title": "prevent_destroy",
+     "url": "https://developer.hashicorp.com/terraform/language/block/resource",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 2,
+ "analogy": "The film compares `terraform plan` with the round of a night guard. His list says which doors must be closed, and he closes a door that somebody opened. He gets the key for one round only, after he shows his pass. The picture stops at one point: a guard walks each night, and Terraform works only when a person or a pipeline starts it.",
+ "in_your_world": "Look for `role-to-assume` in the workflow files of your team: this job works with a pass. If you find `AWS_SECRET_ACCESS_KEY` there, it is a stored key. In the console of S3, the list of buckets shows a warning for a public one. In a plan, look at each `false -> true` that is not from your pull request: somebody changed it by hand.",
+ "mistake": "The usual mistake is a trust policy that is too wide, for example `repo:*` or no line for `sub`. The pipeline works, so nobody sees it. But each repository on GitHub gets real passes, and each of them can then borrow your role. Write the full name with its numbers, and test it with a job from another repository. It must fail.",
+ "compare": {
+  "title": "Three ways into the cloud for a pipeline",
+  "head": [
+   "Question",
+   "Stored key",
+   "One role for all jobs",
+   "Two roles with OIDC"
+  ],
+  "rows": [
+   [
+    "What stands in GitHub?",
+    "The key",
+    "Only a name",
+    "Only names"
+   ],
+   [
+    "When does it end?",
+    "When somebody deletes it",
+    "After one hour",
+    "After one hour"
+   ],
+   [
+    "What can a bad pull request do?",
+    "All that the key can",
+    "Change the cloud",
+    "Only read settings"
+   ],
+   [
+    "Good for",
+    "Old tools with no other way",
+    "A practice project",
+    "Each project with real data"
+   ]
+  ],
+  "note": "A pull request from a fork gets no pass. So its plan job fails, and this is right."
+ },
+ "worked": {
+  "title": "Find out why a job gets no role",
+  "steps": [
+   {
+    "say": "The job for the apply stops at the step that borrows the role.",
+    "code": "Not authorized to perform sts:AssumeRoleWithWebIdentity",
+    "lang": "text"
+   },
+   {
+    "say": "The trust policy of `teashop-apply` wants this text. It has two parts: the repository with its numbers, and the environment.",
+    "code": "repo:teashop@1234567/invoices@7654321:environment:production",
+    "lang": "text"
+   },
+   {
+    "say": "Look at the workflow. Somebody removed one line from the job, to save the wait.",
+    "code": "-    environment: production",
+    "lang": "diff"
+   },
+   {
+    "say": "So the pass of the job now ends in another way. It says from which branch the job runs.",
+    "code": "repo:teashop@1234567/invoices@7654321:ref:refs/heads/main",
+    "lang": "text"
+   },
+   {
+    "say": "The two texts are different, and AWS says no. This is good: with no environment, no second person said yes. Put the line back, and do not change the trust policy."
+   }
+  ]
+ },
+ "lab": {
+  "title": "Close the hole that the plan does not see",
+  "minutes": 15,
+  "files": [
+   "labs/teashop/invoices/bucket/main.tf"
+  ],
+  "run": "terraform plan",
+  "steps": [
+   "Work in `~/invoices/bucket`. Copy `../later/everybody.json` to `../everybody.json`, and write the name `teashop-invoices-123456789012` into its last line. Put this policy on the bucket by hand: `aws s3api put-bucket-policy --bucket teashop-invoices-123456789012 --policy file://../everybody.json`.",
+   "Run the command above. The plan does not see the policy.",
+   "Write the file `policy.tf` with one resource `aws_s3_bucket_policy`. Its rule says that nobody may delete this bucket: `Deny`, `s3:DeleteBucket`, for everybody.",
+   "Plan and apply. Your policy takes the place of the one for everybody.",
+   "Put the policy for everybody on the bucket again, and plan. Then apply one more time."
+  ],
+  "hints": [
+   "Use `jsonencode({ ... })` for the text of the policy, and `aws_s3_bucket.invoices.arn` for the bucket.",
+   "The drill below has the full file as its answer.",
+   "A bucket has only one policy. So the policy in your file always writes over the other one."
+  ],
+  "done_when": "The first plan says `No changes.` After `policy.tf`, it says `1 to add`. After the second change by hand, it says `1 to change`, and shows that the rule for everybody goes away."
+ },
+ "drill": {
+  "title": "Write the policy from memory",
+  "minutes": 5,
+  "prompt": "Close this page. Write the resource `aws_s3_bucket_policy` for the bucket `aws_s3_bucket.invoices`. It denies everybody the right to delete the bucket.",
+  "answer": {
+   "lang": "hcl",
+   "src": "resource \"aws_s3_bucket_policy\" \"invoices\" {\n  bucket = aws_s3_bucket.invoices.id\n\n  policy = jsonencode({\n    Version = \"2012-10-17\"\n    Statement = [{\n      Sid       = \"NobodyDeletesThisBucket\"\n      Effect    = \"Deny\"\n      Principal = \"*\"\n      Action    = \"s3:DeleteBucket\"\n      Resource  = aws_s3_bucket.invoices.arn\n    }]\n  })\n}"
+  }
+ },
+ "recap": [
+  "What stands in no file, no review and no plan can see.",
+  "`terraform plan` is a round that compares the real settings with the files. Somebody must start it.",
+  "A private bucket needs all four switches of its block, and they stand in the code.",
+  "The state lies in a bucket of its own, with a lock, so all computers read the same one.",
+  "A job shows a signed pass, and the trust policy says which repository may borrow the role.",
+  "A plan each night, with `-detailed-exitcode`, finds a change by hand."
+ ],
+ "quiz": [
+  {
+   "q": "A bucket has a policy for everybody, from last year. Today you turn on only `block_public_policy`. What is true?",
+   "options": [
+    "The bucket is closed, because the policy is public",
+    "AWS deletes the old policy",
+    "The old policy still works, because this switch stops only new ones",
+    "The files are encrypted now"
+   ],
+   "answer": 2,
+   "why": "`block_public_policy` refuses new public policies. For a policy that is there already, you need `restrict_public_buckets`. So turn on all four."
+  },
+  {
+   "q": "A trust policy checks only `aud`, with the value `sts.amazonaws.com`. Who can borrow the role?",
+   "options": [
+    "Only jobs of your repository",
+    "Jobs of each repository on GitHub",
+    "Only people with an AWS account",
+    "Nobody, because `sub` is missing"
+   ],
+   "answer": 1,
+   "why": "Each repository can get a pass with this `aud`. Only `sub` says which repository shows the pass. AWS and GitHub both tell you to check it."
+  },
+  {
+   "q": "The plan job stops with `Error acquiring the state lock` and `AccessDenied`. It uses a role that only reads. What do you do?",
+   "options": [
+    "Run its plan with `-lock=false`",
+    "Give the role the right to write the state",
+    "Type `terraform force-unlock`",
+    "Delete the file with `.tflock`"
+   ],
+   "answer": 0,
+   "why": "No other run has the lock. The role may not write the lock file. A job that only plans can work without it, and the role stays small."
+  },
+  {
+   "q": "The night job has the exit code 2. What occurred?",
+   "options": [
+    "The pass was not valid",
+    "Terraform had an error in a file",
+    "Terraform changed the cloud back",
+    "The plan found a difference between the files and the cloud"
+   ],
+   "answer": 3,
+   "why": "With `-detailed-exitcode`, 0 means no changes, 1 means an error, and 2 means a difference. A plan never changes the cloud."
+  },
+  {
+   "q": "You test a module with a mock provider. The test passes. What do you still not know?",
+   "from": "d34",
+   "options": [
+    "If the names in the module are right",
+    "If your role has the rights in the real cloud",
+    "If the rule for an input works",
+    "If the four switches say `true`"
+   ],
+   "answer": 1,
+   "why": "A mock provider says yes to each request. Rights, free names and limits show only when a real plan or apply runs."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Bucket",
+   "plain": "A store for files in Amazon S3, with a name."
+  },
+  {
+   "term": "Block public access",
+   "plain": "Four switches in front of a bucket. With all four on, no rule can open it for everybody."
+  },
+  {
+   "term": "Credentials",
+   "plain": "The proof of who you are, for example short keys after a sign-in."
+  },
+  {
+   "term": "Remote state",
+   "plain": "The state in one place that all computers of the team use."
+  },
+  {
+   "term": "State lock",
+   "plain": "A small file beside the state. It stops a second run."
+  },
+  {
+   "term": "OIDC",
+   "plain": "A way to sign in with a signed pass from another system, and with no stored key."
+  },
+  {
+   "term": "Trust policy",
+   "plain": "The part of a role that says who may borrow it."
+  },
+  {
+   "term": "Security scan",
+   "plain": "A program that reads your files and searches for known dangers."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "aws sts get-caller-identity",
+   "what": "Show the account and the user of this terminal."
+  },
+  {
+   "cmd": "terraform init -migrate-state",
+   "what": "Copy the state to the place in the backend block."
+  },
+  {
+   "cmd": "terraform plan -lock=false",
+   "what": "Plan with a role that may only read."
+  },
+  {
+   "cmd": "terraform plan -detailed-exitcode",
+   "what": "Plan for a script: 0 is equal, 1 is an error, 2 is different."
+  },
+  {
+   "cmd": "trivy config --severity HIGH,CRITICAL --exit-code 1 .",
+   "what": "Scan the files, and fail for a high danger."
+  },
+  {
+   "cmd": "aws s3api get-public-access-block --bucket teashop-invoices-123456789012",
+   "what": "Show the four switches of one bucket."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate says: \"All our buckets are in Terraform, and each change has a review. So nobody can open a bucket without us.\" What do you answer?",
+  "answer": "A review sees only changes that go through the code. A person with rights can still change a bucket on the website of AWS, and Terraform does not see it until the next plan. So a job must run a plan each night and get red when something is different. The plan also checks only what stands in the files: if no file has a policy, it does not see a policy by hand. So write the settings into the code, turn on the block for the full account, and give fewer people the right to change things by hand."
+ },
+ "interview": [
+  {
+   "q": "How does your pipeline sign in to AWS?",
+   "a": "With OIDC. The job gets a signed pass from GitHub, and AWS compares it with the trust policy of a role. The policy names our repository and the environment. The job gets keys for one hour, and no key is stored. The plan has a role that only reads, and the apply has another one."
+  },
+  {
+   "q": "Where do you keep the state, and why?",
+   "a": "In a private S3 bucket with versions, encryption and the lock file of the S3 backend. All computers read the same state, and two runs cannot write at the same time. The versions bring an old state back after a fault. Few people can read it, because a state can have secrets."
+  },
+  {
+   "q": "Somebody changed a production setting by hand. What do you do?",
+   "a": "I run a plan and read what is different. If the change was a mistake, the next apply takes it back. If it was right, I write it into the code, so that the plan says no changes. Then I ask why the person went around the pipeline, and which right is too wide."
+  },
+  {
+   "q": "What does a scan find that a plan does not?",
+   "a": "A plan says what will change, and not if this is wise. A scan reads the files and knows dangerous settings, for example a public bucket. It needs no cloud, so it runs first. But it does not see the real cloud. For a change by hand, I need the plan."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "What must be true so that a stranger reads one file? In the real AWS, four things decide, and each one alone can say no:\n\n| Place | It says no when |\n|---|---|\n| The block of the account | One of its switches forbids public rules |\n| The block of the bucket | The same, for this bucket |\n| The policy of the bucket | No rule allows it, or a rule denies it |\n| The request | It has no key and no signed link, and no rule lets everybody in |\n\nFor three months, all four said yes in the story. The account had no block, the block of the bucket was off, and a policy let everybody read.\n\nSo where do you put your work? The block of the account is the strongest place. One person sets it one time, and it is right for each bucket. This includes a bucket that nobody told you about. An organization can set it for all its accounts.\n\nBut a block of the account has a price: no bucket in this account can be public, also not the pictures of the website. A usual answer is a second account for public things. A mistake there opens only files that are public already.\n\nAnd the right to change the block? In the story, a person who wanted to help a customer had it. Ask which people need `s3:PutBucketPublicAccessBlock` and `s3:PutBucketPolicy`. In a team with a pipeline, this is one role, and perhaps two people for an emergency. All others read.\n\nThe customer still needs help with a download. A signed link does it: it opens one file, for some minutes, and it changes no setting. The lesson [An AWS account with no stored key](#d13) shows the command."
+ },
+ "sources": [
+  {
+   "title": "Amazon S3: block public access",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"
+  },
+  {
+   "title": "Terraform: the backend s3",
+   "url": "https://developer.hashicorp.com/terraform/language/backend/s3"
+  },
+  {
+   "title": "GitHub: the fields of a pass (OIDC)",
+   "url": "https://docs.github.com/en/actions/reference/security/oidc"
+  },
+  {
+   "title": "GitHub: OIDC in Amazon Web Services",
+   "url": "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws"
+  },
+  {
+   "title": "Terraform: plan and its exit codes",
+   "url": "https://developer.hashicorp.com/terraform/cli/commands/plan"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. The door of AWS is in the middle. Peter is in front at the left, and the job on GitHub or a stranger is behind him. The bucket with the invoices is at the back on the right, and the state is in front on the right.",
+  "legend": [
+   [
+    "a request",
+    "req"
+   ],
+   [
+    "keys come back",
+    "back"
+   ],
+   [
+    "a refusal",
+    "msg"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -285,
+    -200,
+    570,
+    410
+   ],
+   "phone": [
+    -207,
+    -180,
+    414,
+    370
+   ]
+  },
+  "slots": {
+   "peter": {
+    "wide": [
+     -190,
+     128
+    ],
+    "phone": [
+     -120,
+     130
+    ]
+   },
+   "state": {
+    "wide": [
+     190,
+     128
+    ],
+    "phone": [
+     120,
+     130
+    ]
+   },
+   "back": {
+    "wide": [
+     -180,
+     -138
+    ],
+    "phone": [
+     -116,
+     -118
+    ]
+   },
+   "bucket": {
+    "wide": [
+     180,
+     -138
+    ],
+    "phone": [
+     116,
+     -118
+    ]
+   },
+   "low": {
+    "wide": [
+     0,
+     172
+    ],
+    "phone": [
+     0,
+     156
+    ]
+   }
+  },
+  "things": {
+   "aws": {
+    "kind": "Gate",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "AWS",
+    "opts": {
+     "state": "closed"
+    }
+   },
+   "peter": {
+    "kind": "Person",
+    "at": [
+     0,
+     -8
+    ],
+    "phone": [
+     0,
+     -6
+    ],
+    "name": "Peter",
+    "opts": {
+     "role": "engineer",
+     "cut": "short",
+     "hair": "#7A4A2C",
+     "shirt": "#5F6F52",
+     "wears": "shirt",
+     "skin": "light",
+     "face": "right",
+     "hold": "laptop",
+     "beard": true
+    }
+   },
+   "bucket": {
+    "kind": "Cabinet",
+    "at": [
+     0,
+     8
+    ],
+    "phone": [
+     0,
+     6
+    ],
+    "name": "Invoices",
+    "tag": "over"
+   },
+   "thief": {
+    "kind": "Person",
+    "at": [
+     -8,
+     0
+    ],
+    "phone": [
+     -6,
+     0
+    ],
+    "name": "Stranger",
+    "tag": "over",
+    "opts": {
+     "role": "person",
+     "cut": "short",
+     "hair": "#4A4E57",
+     "shirt": "#5D626C",
+     "legs": "#3C4049",
+     "skin": "mid",
+     "wears": "hoodie",
+     "glasses": "sun",
+     "hold": "laptop",
+     "face": "right"
+    }
+   },
+   "job": {
+    "kind": "Server",
+    "at": [
+     -8,
+     0
+    ],
+    "phone": [
+     -6,
+     0
+    ],
+    "name": "GitHub job",
+    "tag": "over",
+    "opts": {
+     "units": 2,
+     "a": 48,
+     "mat": "purple"
+    }
+   },
+   "state": {
+    "kind": "Ledger",
+    "at": [
+     8,
+     0
+    ],
+    "phone": [
+     6,
+     0
+    ],
+    "name": "State"
+   }
+  },
+  "links": {
+   "sign": [
+    "peter",
+    "aws",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "steal": [
+    "thief",
+    "aws",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "ask": [
+    "job",
+    "aws",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "store": [
+    "aws",
+    "bucket",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ],
+   "book": [
+    "aws",
+    "state",
+    {
+     "heads": "end",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "Two changes by hand open a bucket",
+    "show": [
+     "aws",
+     "peter",
+     "thief",
+     "bucket"
+    ],
+    "links": {
+     "ask": "hide",
+     "book": "hide"
+    },
+    "beats": [
+     {
+      "say": "Somebody turns the block off, and writes a rule for everybody.",
+      "mark": [
+       "bucket"
+      ],
+      "notes": [
+       [
+        "bucket",
+        "block off, all may read",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "peter",
+       "thief"
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "sign": "hide",
+       "steal": "hide",
+       "store": "dashed"
+      }
+     },
+     {
+      "say": "A stranger asks for an invoice, and AWS gives it.",
+      "voice": "A stranger asks for an invoice, and A W S gives it.",
+      "mark": [
+       "thief"
+      ],
+      "move": [
+       [
+        "steal",
+        "req"
+       ],
+       [
+        "store",
+        "req",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "back",
+        "reads each invoice",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "peter"
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "sign": "hide",
+       "steal": "solid",
+       "store": "solid"
+      }
+     },
+     {
+      "say": "In his files, Peter finds no line about this bucket.",
+      "mark": [
+       "peter"
+      ],
+      "notes": [
+       [
+        "peter",
+        "git log: nothing",
+        "sand"
+       ]
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "sign": "hide",
+       "steal": "dashed",
+       "store": "dashed"
+      }
+     },
+     {
+      "say": "He turns the block on again, and the door is closed.",
+      "mark": [
+       "aws"
+      ],
+      "move": [
+       [
+        "sign",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "bucket",
+        "block on",
+        "mint"
+       ],
+       [
+        "back",
+        "forbidden",
+        "mint"
+       ]
+      ],
+      "set": {
+       "aws": {
+        "state": "closed"
+       }
+      },
+      "links": {
+       "sign": "solid",
+       "steal": "dashed",
+       "store": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "What stands in no file, no review and no plan can see."
+    ],
+    "part": 0
+   },
+   {
+    "title": "Terraform compares, and somebody starts it",
+    "show": [
+     "aws",
+     "peter",
+     "job",
+     "bucket"
+    ],
+    "links": {
+     "steal": "hide",
+     "book": "hide"
+    },
+    "beats": [
+     {
+      "say": "The files of Peter say which settings the bucket must have.",
+      "mark": [
+       "peter"
+      ],
+      "notes": [
+       [
+        "peter",
+        "the files: closed",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "job"
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "sign": "dashed",
+       "ask": "hide",
+       "store": "dashed"
+      }
+     },
+     {
+      "say": "With terraform plan, he compares them with the real bucket.",
+      "mark": [
+       "bucket"
+      ],
+      "move": [
+       [
+        "sign",
+        "req"
+       ],
+       [
+        "store",
+        "req",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "bucket",
+        "the real settings",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "job"
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "sign": "solid",
+       "ask": "hide",
+       "store": "solid"
+      }
+     },
+     {
+      "say": "With terraform apply, he makes the bucket equal to the files.",
+      "mark": [
+       "bucket"
+      ],
+      "move": [
+       [
+        "sign",
+        "req"
+       ],
+       [
+        "store",
+        "req",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "bucket",
+        "as the files say",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "job"
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "sign": "solid",
+       "ask": "hide",
+       "store": "solid"
+      }
+     },
+     {
+      "say": "Later, a job on GitHub does the same work for him.",
+      "mark": [
+       "job"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "back",
+        "the same files",
+        "sand"
+       ]
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "sign": "dashed",
+       "ask": "solid",
+       "store": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "Terraform never looks alone. A person or a job must start it."
+    ],
+    "part": 1
+   },
+   {
+    "title": "A new bucket, closed by the code",
+    "show": [
+     "aws",
+     "peter",
+     "thief",
+     "bucket"
+    ],
+    "links": {
+     "ask": "hide",
+     "book": "hide"
+    },
+    "beats": [
+     {
+      "say": "Peter signs in, and his terminal gets short keys.",
+      "mark": [
+       "peter"
+      ],
+      "move": [
+       [
+        "sign",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "peter",
+        "user/peter",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "thief",
+       "bucket"
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "sign": "solid",
+       "steal": "hide",
+       "store": "hide"
+      }
+     },
+     {
+      "say": "Terraform makes the bucket, with its block and its versions.",
+      "mark": [
+       "bucket"
+      ],
+      "move": [
+       [
+        "sign",
+        "req"
+       ],
+       [
+        "store",
+        "req",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "bucket",
+        "4 added",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "thief"
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "sign": "solid",
+       "steal": "hide",
+       "store": "solid"
+      }
+     },
+     {
+      "say": "He puts one practice invoice into the bucket.",
+      "mark": [
+       "bucket"
+      ],
+      "move": [
+       [
+        "sign",
+        "req"
+       ],
+       [
+        "store",
+        "req",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "bucket",
+        "2207.txt",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "thief"
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "sign": "solid",
+       "steal": "hide",
+       "store": "solid"
+      }
+     },
+     {
+      "say": "A stranger asks for the same file, and gets the answer 403.",
+      "voice": "A stranger asks for the same file, and gets the answer four oh three.",
+      "mark": [
+       "thief"
+      ],
+      "move": [
+       [
+        "steal",
+        "req"
+       ],
+       [
+        "steal",
+        "msg",
+        900,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "back",
+        "403 Forbidden",
+        "mint"
+       ]
+      ],
+      "set": {
+       "aws": {
+        "state": "closed"
+       }
+      },
+      "links": {
+       "sign": "dashed",
+       "steal": "solid",
+       "store": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Test the refusal too, not only the right way."
+    ],
+    "part": 2
+   },
+   {
+    "title": "One state for the laptop and the job",
+    "show": [
+     "aws",
+     "peter",
+     "job",
+     "bucket",
+     "state"
+    ],
+    "links": {
+     "steal": "hide"
+    },
+    "beats": [
+     {
+      "say": "The state lies on the laptop, so the job does not know the bucket.",
+      "mark": [
+       "job"
+      ],
+      "notes": [
+       [
+        "back",
+        "wants to build it again",
+        "danger"
+       ],
+       [
+        "peter",
+        "terraform.tfstate",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "state"
+      ],
+      "links": {
+       "sign": "dashed",
+       "ask": "hide",
+       "store": "hide",
+       "book": "hide"
+      }
+     },
+     {
+      "say": "Peter makes a second bucket, and copies the state into it.",
+      "mark": [
+       "state"
+      ],
+      "move": [
+       [
+        "sign",
+        "req"
+       ],
+       [
+        "book",
+        "req",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "state",
+        "init -migrate-state",
+        "mint"
+       ],
+       [
+        "peter",
+        "a copy, and yes",
+        "sand"
+       ],
+       [
+        "back",
+        "can read it now",
+        "mint"
+       ]
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "sign": "solid",
+       "ask": "hide",
+       "store": "hide",
+       "book": "solid"
+      }
+     },
+     {
+      "say": "His next run puts a lock beside the state.",
+      "mark": [
+       "state"
+      ],
+      "move": [
+       [
+        "sign",
+        "req"
+       ],
+       [
+        "book",
+        "req",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "state",
+        "invoices.tfstate.tflock",
+        "sand"
+       ]
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "sign": "solid",
+       "ask": "hide",
+       "store": "hide",
+       "book": "solid"
+      }
+     },
+     {
+      "say": "The job finds this lock, stops, and changes nothing.",
+      "mark": [
+       "job"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ],
+       [
+        "ask",
+        "msg",
+        900,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "back",
+        "state lock: stop",
+        "danger"
+       ]
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "sign": "dashed",
+       "ask": "solid",
+       "store": "hide",
+       "book": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "One state for all, and one writer at a time."
+    ],
+    "part": 3
+   },
+   {
+    "title": "The job borrows a role with a pass",
+    "show": [
+     "aws",
+     "peter",
+     "job",
+     "bucket",
+     "state"
+    ],
+    "links": {
+     "steal": "hide"
+    },
+    "beats": [
+     {
+      "say": "GitHub gives the job a signed pass, with its repository on it.",
+      "mark": [
+       "job"
+      ],
+      "notes": [
+       [
+        "back",
+        "teashop/invoices",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "peter"
+      ],
+      "links": {
+       "sign": "dashed",
+       "ask": "hide",
+       "store": "hide",
+       "book": "hide"
+      }
+     },
+     {
+      "say": "AWS compares the pass with the trust policy of the role.",
+      "voice": "A W S compares the pass with the trust policy of the role.",
+      "mark": [
+       "aws"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "low",
+        "trust policy: equal",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "peter"
+      ],
+      "links": {
+       "sign": "dashed",
+       "ask": "solid",
+       "store": "hide",
+       "book": "hide"
+      }
+     },
+     {
+      "say": "The job gets short keys for this role, and they end after one hour.",
+      "mark": [
+       "job"
+      ],
+      "move": [
+       [
+        "ask",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "back",
+        "keys for one hour",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "peter"
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "sign": "dashed",
+       "ask": "solid",
+       "store": "hide",
+       "book": "hide"
+      }
+     },
+     {
+      "say": "With the role for the plan, it reads the settings and no invoice.",
+      "mark": [
+       "bucket"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ],
+       [
+        "store",
+        "req",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "bucket",
+        "settings yes, files no",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "peter"
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "sign": "dashed",
+       "ask": "solid",
+       "store": "solid",
+       "book": "hide"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "Strangers get real passes too. The repository in the policy keeps them out."
+    ],
+    "part": 4
+   },
+   {
+    "title": "Check, plan, and then a second yes",
+    "show": [
+     "aws",
+     "peter",
+     "job",
+     "bucket",
+     "state"
+    ],
+    "links": {
+     "steal": "hide"
+    },
+    "beats": [
+     {
+      "say": "The scan and the test read only the files, so they need no cloud.",
+      "mark": [
+       "job"
+      ],
+      "notes": [
+       [
+        "back",
+        "scan and test: green",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "bucket",
+       "state"
+      ],
+      "links": {
+       "sign": "dashed",
+       "ask": "hide",
+       "store": "hide",
+       "book": "hide"
+      }
+     },
+     {
+      "say": "Then the job makes a plan, and the reviewer reads it.",
+      "mark": [
+       "job"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ],
+       [
+        "store",
+        "req",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "back",
+        "1 to add",
+        "sand"
+       ]
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "sign": "dashed",
+       "ask": "solid",
+       "store": "solid",
+       "book": "hide"
+      }
+     },
+     {
+      "say": "After the merge, the job waits until a second person says yes.",
+      "mark": [
+       "job"
+      ],
+      "notes": [
+       [
+        "back",
+        "waits for a yes",
+        "sand"
+       ]
+      ],
+      "set": {
+       "aws": {
+        "state": "closed"
+       }
+      },
+      "links": {
+       "sign": "dashed",
+       "ask": "hide",
+       "store": "hide",
+       "book": "hide"
+      }
+     },
+     {
+      "say": "The apply changes the bucket, and writes the state.",
+      "mark": [
+       "bucket",
+       "state"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ],
+       [
+        "store",
+        "req",
+        700
+       ],
+       [
+        "book",
+        "req",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "back",
+        "a yes, then apply",
+        "mint"
+       ],
+       [
+        "bucket",
+        "1 added",
+        "mint"
+       ],
+       [
+        "state",
+        "new state",
+        "mint"
+       ]
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "sign": "dashed",
+       "ask": "solid",
+       "store": "solid",
+       "book": "solid"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Put the cheap checks first. They need no sign-in."
+    ],
+    "part": 5
+   },
+   {
+    "title": "The night job finds the open door",
+    "show": [
+     "aws",
+     "peter",
+     "job",
+     "bucket",
+     "state"
+    ],
+    "links": {
+     "steal": "hide"
+    },
+    "beats": [
+     {
+      "say": "On the website, Peter turns the four switches off, as a test.",
+      "mark": [
+       "bucket"
+      ],
+      "move": [
+       [
+        "sign",
+        "req"
+       ],
+       [
+        "store",
+        "req",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "bucket",
+        "block off",
+        "danger"
+       ]
+      ],
+      "dim": [
+       "job",
+       "state"
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "sign": "solid",
+       "ask": "hide",
+       "store": "solid",
+       "book": "hide"
+      }
+     },
+     {
+      "say": "At night, the job compares the real bucket with the files.",
+      "mark": [
+       "job"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ],
+       [
+        "store",
+        "req",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "back",
+        "exit code 2",
+        "danger"
+       ]
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "sign": "dashed",
+       "ask": "solid",
+       "store": "solid",
+       "book": "dashed"
+      }
+     },
+     {
+      "say": "The job gets red, and Peter gets an email.",
+      "mark": [
+       "peter"
+      ],
+      "notes": [
+       [
+        "peter",
+        "email: night failed",
+        "sand"
+       ]
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "sign": "dashed",
+       "ask": "hide",
+       "store": "hide",
+       "book": "hide"
+      }
+     },
+     {
+      "say": "He reads the plan, and the next apply turns the block on.",
+      "mark": [
+       "bucket"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ],
+       [
+        "store",
+        "req",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "bucket",
+        "1 changed: block on",
+        "mint"
+       ],
+       [
+        "back",
+        "apply",
+        "mint"
+       ]
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "sign": "dashed",
+       "ask": "solid",
+       "store": "solid",
+       "book": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "A plan does not see a rule or a bucket that stands in no file."
+    ],
+    "part": 6
+   },
+   {
+    "title": "How much of this do you need?",
+    "show": [
+     "aws",
+     "peter",
+     "job",
+     "bucket",
+     "state"
+    ],
+    "links": {
+     "steal": "hide"
+    },
+    "beats": [
+     {
+      "say": "Alone, you need only your laptop and a private bucket for the state.",
+      "mark": [
+       "peter",
+       "state"
+      ],
+      "move": [
+       [
+        "sign",
+        "req"
+       ],
+       [
+        "book",
+        "req",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "peter",
+        "one person",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "job"
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "sign": "solid",
+       "ask": "hide",
+       "store": "hide",
+       "book": "solid"
+      }
+     },
+     {
+      "say": "With a second person, the job on GitHub does the apply.",
+      "mark": [
+       "job"
+      ],
+      "move": [
+       [
+        "ask",
+        "req"
+       ],
+       [
+        "store",
+        "req",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "back",
+        "two or more people",
+        "sand"
+       ]
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "sign": "dashed",
+       "ask": "solid",
+       "store": "solid",
+       "book": "dashed"
+      }
+     },
+     {
+      "say": "At the end of a test, empty the bucket before you destroy it.",
+      "mark": [
+       "bucket"
+      ],
+      "move": [
+       [
+        "sign",
+        "req"
+       ],
+       [
+        "store",
+        "req",
+        700
+       ]
+      ],
+      "notes": [
+       [
+        "bucket",
+        "empty it first",
+        "sand"
+       ]
+      ],
+      "dim": [
+       "job"
+      ],
+      "set": {
+       "aws": {
+        "state": "open"
+       }
+      },
+      "links": {
+       "sign": "solid",
+       "ask": "hide",
+       "store": "solid",
+       "book": "hide"
+      }
+     },
+     {
+      "say": "For real invoices, let Terraform refuse to destroy the bucket.",
+      "mark": [
+       "bucket"
+      ],
+      "notes": [
+       [
+        "bucket",
+        "prevent_destroy",
+        "mint"
+       ]
+      ],
+      "dim": [
+       "job"
+      ],
+      "set": {
+       "aws": {
+        "state": "closed"
+       }
+      },
+      "links": {
+       "sign": "dashed",
+       "ask": "hide",
+       "store": "dashed",
+       "book": "hide"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Look at one bucket today. All four switches must be on."
+    ],
+    "part": 7
+   }
+  ]
+ }
+}

@@ -1,0 +1,173 @@
+sha256:f30c9560c01a85dd72075216c3daf1736c169439fdb731ac16014e3680176f25
+Creating cluster "bookshop" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+Set kubectl context to "kind-bookshop"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-bookshop
+
+Thanks for using kind! 😊
+node/dfz-d42-bookshop-control-plane condition met
+Image: "bookshop:1.4" with ID "sha256:f30c9560c01a85dd72075216c3daf1736c169439fdb731ac16014e3680176f25" not yet present on node "bookshop-control-plane", loading...
+Image: "redis:8.10.3" with ID "sha256:ca89a71da5a9497562c66dc3f8c6f240225282de9d56e8a332992500bebbc49d" not yet present on node "bookshop-control-plane", loading...
+Mon Dec 28 01:28:04 MST 2026
+configmap/shop-config created
+deployment.apps/basket created
+service/basket created
+service/bookshop created
+deployment.apps/bookshop created
+Waiting for deployment "basket" rollout to finish: 0 of 1 updated replicas are available...
+deployment "basket" successfully rolled out
+deployment "bookshop" successfully rolled out
+## a container that starts again in the same Pod
+configmap/shop-config configured
+$ kubectl exec bookshop-7857677849-pc6ht -- printenv DELIVERY_PRICE
+4
+[exit 0]
+$ kubectl exec bookshop-7857677849-pc6ht -- python -c import os; os.kill(1, 15)
+[exit 0]
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS    RESTARTS      AGE
+bookshop-7857677849-pc6ht   1/1     Running   1 (13s ago)   27s
+bookshop-7857677849-vzdsp   1/1     Running   0             27s
+bookshop-7857677849-z4h7j   1/1     Running   0             27s
+[exit 0]
+$ kubectl exec bookshop-7857677849-pc6ht -- printenv DELIVERY_PRICE
+6
+[exit 0]
+$ kubectl exec bookshop-7857677849-vzdsp -- printenv DELIVERY_PRICE
+4
+[exit 0]
+$ kubectl exec bookshop-7857677849-z4h7j -- printenv DELIVERY_PRICE
+4
+[exit 0]
+## the undo after a change in place
+$ kubectl rollout restart deployment/bookshop
+deployment.apps/bookshop restarted
+[exit 0]
+deployment "bookshop" successfully rolled out
+$ kubectl exec deployment/bookshop -- python delivery.py 20
+ 20 times  Delivery: 6 euros
+[exit 0]
+$ kubectl rollout undo deployment/bookshop
+deployment.apps/bookshop rolled back
+[exit 0]
+deployment "bookshop" successfully rolled out
+$ kubectl exec deployment/bookshop -- python delivery.py 20
+ 20 times  Delivery: 6 euros
+[exit 0]
+## a number with no quotes
+$ kubectl apply -f n.yaml
+The request is invalid: patch: Invalid value: "map[data:map[DELIVERY_PRICE:4] metadata:map[annotations:map[kubectl.kubernetes.io/last-applied-configuration:{\"apiVersion\":\"v1\",\"data\":{\"BASKET_HOST\":\"basket\",\"DELIVERY_PRICE\":4,\"PRICES_URL\":\"http://prices\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{},\"name\":\"shop-config\",\"namespace\":\"default\"}}\n]]]": cannot convert int64 to string
+[exit 1]
+$ kubectl apply --dry-run=client -f n.yaml
+configmap/shop-config configured (dry run)
+[exit 0]
+$ kubectl apply --dry-run=server -f y.yaml
+The request is invalid: patch: Invalid value: "map[data:map[DELIVERY_PRICE:true] metadata:map[annotations:map[kubectl.kubernetes.io/last-applied-configuration:{\"apiVersion\":\"v1\",\"data\":{\"BASKET_HOST\":\"basket\",\"DELIVERY_PRICE\":true,\"PRICES_URL\":\"http://prices\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{},\"name\":\"shop-config\",\"namespace\":\"default\"}}\n]]]": unrecognized type: string
+[exit 1]
+## subPath and one key
+$ kubectl apply -f sub.yaml
+pod/sub created
+[exit 0]
+pod/sub condition met
+$ kubectl exec sub -- printenv PRICE NOT_THERE
+6
+command terminated with exit code 1
+[exit 1]
+configmap/shop-config configured
+1.2 s
+$ kubectl exec sub -- sh -c echo folder: $(cat /all/DELIVERY_PRICE), subPath: $(cat /one/DELIVERY_PRICE)
+folder: 4, subPath: 6
+[exit 0]
+## immutable
+$ kubectl apply -f im.yaml
+configmap/shop-config-2 created
+[exit 0]
+$ kubectl apply -f im7.yaml
+The ConfigMap "shop-config-2" is invalid: data: Forbidden: field is immutable when `immutable` is set
+[exit 1]
+$ kubectl apply -f shop-config-2.yaml
+The ConfigMap "shop-config-2" is invalid: immutable: Forbidden: field is immutable when `immutable` is set
+[exit 1]
+## too large
+$ kubectl create configmap big --from-file=big.txt
+error: failed to create configmap: ConfigMap "big" is invalid: []: Too long: may not be more than 1048576 bytes
+[exit 1]
+## make the file with a command
+$ kubectl create configmap shop-config --from-literal=DELIVERY_PRICE=4 --from-literal=BASKET_HOST=basket --dry-run=client -o yaml
+apiVersion: v1
+data:
+  BASKET_HOST: basket
+  DELIVERY_PRICE: "4"
+kind: ConfigMap
+metadata:
+  name: shop-config
+[exit 0]
+## the wrong key
+$ kubectl apply -f key.yaml
+deployment.apps/bookshop configured
+[exit 0]
+$ kubectl get pods -l app=bookshop
+NAME                        READY   STATUS                       RESTARTS   AGE
+bookshop-7857677849-946zg   1/1     Running                      0          92s
+bookshop-7857677849-fnhvf   1/1     Running                      0          88s
+bookshop-7857677849-mhp8p   1/1     Running                      0          96s
+bookshop-7c447c7576-xnf2c   0/1     CreateContainerConfigError   0          15s
+[exit 0]
+$ kubectl get events --field-selector involvedObject.name=bookshop-7c447c7576-xnf2c
+LAST SEEN   TYPE      REASON      OBJECT                          MESSAGE
+16s         Normal    Scheduled   pod/bookshop-7c447c7576-xnf2c   Successfully assigned default/bookshop-7c447c7576-xnf2c to bookshop-control-plane
+5s          Normal    Pulled      pod/bookshop-7c447c7576-xnf2c   Container image "bookshop:1.4" already present on machine and can be accessed by the pod
+5s          Warning   Failed      pod/bookshop-7c447c7576-xnf2c   Error: couldn't find key DELIVERY_PRISE in ConfigMap default/shop-config
+[exit 0]
+$ kubectl rollout undo deployment/bookshop
+deployment.apps/bookshop rolled back
+[exit 0]
+deployment "bookshop" successfully rolled out
+## env and envFrom with the same name
+deployment.apps/bookshop configured
+deployment "bookshop" successfully rolled out
+$ kubectl exec deployment/bookshop -- python delivery.py
+Delivery: 9 euros
+[exit 0]
+deployment.apps/bookshop configured
+deployment "bookshop" successfully rolled out
+## the store
+secret/shop-payment created
+$ kubectl exec -n kube-system etcd-bookshop-control-plane -- etcdctl --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key get /registry/secrets/default/shop-payment
+/registry/secrets/default/shop-payment
+k8s.
+.
+.v1..Secret...
+..
+.shop-payment....default".*$27709ffb-bdf6-4dd7-8749-4613aa2026ea2.8.B...........m
+.kubectl-create..Update..v1".........2.FieldsV1:9
+7{"f:data":{".":{},"f:PAYMENT_PASSWORD":{}},"f:type":{}}B..!
+.PAYMENT_PASSWORD..blue-teapot-7..Opaque..".
+with encryption at rest:
+API server is back
+the old Secret is still plain:
+1
+secret/shop-payment replaced
+secret/bootstrap-token-abcdef replaced
+/registry/secrets/default/shop-payment
+k8s:enc:secretbox:v1:key1:..._eV.VX.u...a.`Q.a...w...b...n....#..........I...!....!A|....T.h..i..m#_C[....awl......d....,...Z{.....;!..<r.(.9...}.(QyL
+..!qrX......h.I....t'..y'.f>.Q.|.F......azC/.5..t....a..m.B..5+.....pB!\I.9.n.4..(w.FJ......y......%.q.....G.._.q%.$.x..
+lines with the password: 0
+$ kubectl get secret shop-payment -o jsonpath={.data.PAYMENT_PASSWORD}
+Ymx1ZS10ZWFwb3QtNw==[exit 0]
+
+end
+Mon Dec 28 01:32:27 MST 2026

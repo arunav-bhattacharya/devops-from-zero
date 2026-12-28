@@ -1,0 +1,87 @@
+## step 2, on the laptop (auth.log comes from ./open-door.sh)
+$ ./open-rules.sh
+sg-2cb1f49407027dd7c	22	22	for five minutes
+$ grep "password for" auth.log | tail -3
+Failed password for invalid user guest from 203.0.113.77 port 48646 ssh2
+Failed password for invalid user oracle from 203.0.113.77 port 45502 ssh2
+Accepted password for test from 203.0.113.77 port 45512 ssh2
+
+## step 12
+$ ./server-up.sh test
+1. app files: s3://practice-desk-app-123456789012/app/
+2. role: practice-desk-server
+3. security group: sg-71911b43d8b2f6776
+4. dry run: the start is allowed
+
+## step 13
+$ ./server-up.sh
+1. app files: s3://practice-desk-app-123456789012/app/
+2. role: practice-desk-server
+3. security group: sg-71911b43d8b2f6776
+4. dry run: the start is allowed
+5. server: i-8469058dcb4841d0b is running
+
+export INSTANCE_ID=i-8469058dcb4841d0b
+$ export INSTANCE_ID=$(aws ec2 describe-instances --filters Name=tag:Name,Values=practice-desk-server --query 'Reservations[].Instances[].InstanceId' --output text)
+
+## step 14 to 16: a container in place of the server (./rehearse.sh)
+$ ./rehearse.sh
+practice server: ready. The first start begins.
+first start: exit code 0
+$ docker exec -it -u ssm-user practice-desk-rehearsal bash
+$ whoami
+ssm-user
+$ sudo tail -2 /var/log/cloud-init-output.log
+5. the service
+first start: done
+$ curl localhost:8000
+{"app":"Practice Desk","server":"practice-desk-server","status":"ok","user":"desk"}
+$ sudo systemctl kill -s KILL practice-desk
+$ sleep 5
+$ systemctl is-active practice-desk
+active
+$ systemctl show practice-desk -p NRestarts
+NRestarts=1
+$ curl localhost:8000
+{"app":"Practice Desk","server":"practice-desk-server","status":"ok","user":"desk"}
+$ exit
+
+## step 15, the wrong word
+$ ./rehearse.sh first-start-wrong.sh
+practice server: ready. The first start begins.
+first start: exit code 100
+$ docker exec -it -u ssm-user practice-desk-rehearsal bash
+$ sudo tail -1 /var/log/cloud-init-output.log
+E: Unable to locate package gunicron
+$ systemctl is-active practice-desk
+inactive
+[exit 4]
+$ exit
+
+## step 18 and 19
+$ ./alarm.sh emma@example.com
+1. mailbox: practice-desk-alarms, to emma@example.com
+2. alarm: practice-desk-cpu, more than 70 percent, 2 x 5 minutes
+Now open your mailbox, and confirm the address.
+$ aws cloudwatch set-alarm-state --alarm-name practice-desk-cpu \
+  --state-value ALARM --state-reason "a test by hand"
+$ aws cloudwatch describe-alarms --output text \
+  --query 'MetricAlarms[].[AlarmName, StateValue, StateReason]'
+practice-desk-cpu	ALARM	a test by hand
+
+## step 21
+$ ./cleanup.sh
+deleted: server i-8469058dcb4841d0b
+deleted: alarm and mailbox
+deleted: security group
+deleted: role
+deleted: bucket
+
+servers: 0
+disks: 0
+fixed addresses: 0
+buckets: 0
+
+## step 24
+$ ./open-rules.sh
+sg-2cb1f49407027dd7c	22	22	for five minutes

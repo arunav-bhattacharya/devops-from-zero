@@ -1,0 +1,28 @@
+order 1: seat 2B, 19.50 euros
+## the size of the images and the program that comes with OpenTelemetry
+dfz-d57-tickets-tracing:1.0 177MB
+otel/opentelemetry-collector-contrib:0.167.0 379MB
+redis:8.10.3 167MB
+jaegertracing/jaeger:2.23.0 116MB
+opentelemetry-instrumentation-flask==0.67b2
+opentelemetry-instrumentation-redis==0.67b2
+opentelemetry-instrumentation-requests==0.67b2
+## price without the word
+order 4908: seat 9A, 19.50 euros
+
+trace d703a51f5c4c803b9c396b02e790eee8  7 spans  3 services  62.5 ms
+  +     0.0 ms      62.5 ms  ticket   POST /orders/<order>       2        id e96d805a1386ec20 parent -                
+  +     1.5 ms       5.0 ms  ticket   GET                        3        id da38f3d4a65fb312 parent e96d805a1386ec20 
+  +     7.0 ms       5.3 ms  ticket   GET                        3        id 85a4c7b3a5d8ff08 parent e96d805a1386ec20 
+  +    10.1 ms       1.1 ms  seat     GET /seat/<order>          2        id 4aa96970b9a88325 parent 85a4c7b3a5d8ff08 
+  +    13.1 ms      48.1 ms  ticket   POST                       3        id e7f8f34705654778 parent e96d805a1386ec20 
+  +    15.7 ms      44.3 ms  payment  POST /payment/<order>      2        id 5be6673cdd56a5e6 parent e7f8f34705654778 
+  +    61.6 ms       0.6 ms  ticket   SET                        3        id 2b89545d1fd9d16f parent e96d805a1386ec20 
+## a wrong setting: the shop works, no trace comes
+order 4909: seat 10B, 19.50 euros
+new traces of ticket: 0
+    raise RuntimeError(
+Failed to auto initialize OpenTelemetry
+RuntimeError: Requested component 'otlp_proto_grpc' not found in entry point 'opentelemetry_traces_exporter'
+## sampling, run 1: of 100 good orders, kept:       13
+## sampling, run 2: of 100 good orders, kept:       11

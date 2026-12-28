@@ -1,0 +1,19 @@
+# Three questions that Prometheus asks itself every 15 seconds.
+# Each answer gets a new name, and it is a time series of its own.
+groups:
+  - name: shop
+    interval: 15s
+    rules:
+      - record: job:shop_orders:rate5m
+        expr: sum by (job) (rate(shop_orders_total[5m]))
+
+      - record: job:shop_errors_per_response:ratio_rate5m
+        expr: |
+          (sum by (job) (rate(shop_responses_total{code=~"5.."}[5m]))
+            or 0 * sum by (job) (rate(shop_responses_total[5m])))
+          / sum by (job) (rate(shop_responses_total[5m]))
+
+      - record: job:shop_response_seconds:p95_5m
+        expr: |
+          histogram_quantile(0.95, sum by (job, le) (
+            rate(shop_response_seconds_bucket[5m])))

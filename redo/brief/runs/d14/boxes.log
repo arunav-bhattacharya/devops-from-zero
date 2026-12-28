@@ -1,0 +1,136 @@
+## box 1: Watch a stranger at an open port
+$ ./open-door.sh
+root:123456: no
+admin:admin: no
+ubuntu:ubuntu: no
+user:password: no
+postgres:postgres: no
+guest:guest: no
+oracle:oracle: no
+test:test: in
+The log of the old server is in auth.log
+$ grep -c "Failed password" auth.log
+7
+$ grep "Accepted" auth.log
+Accepted password for test from 203.0.113.77 port 55880 ssh2
+$ ./open-door.sh keys
+root:123456: no
+admin:admin: no
+ubuntu:ubuntu: no
+user:password: no
+postgres:postgres: no
+guest:guest: no
+oracle:oracle: no
+test:test: no
+The log of the old server is in auth.log
+$ ./open-door.sh stop
+deleted
+
+## box 2: Look at a rented server
+$ ./practice.sh
+practice AWS: ready. Now type: source practice/env
+$ source practice/env
+$ aws ec2 describe-instances --output text \
+  --query 'Reservations[].Instances[].[InstanceId, InstanceType, State.Name]'
+i-d521e8beacfd8fb12	t4g.micro	running
+$ aws ec2 describe-instance-types \
+  --instance-types t4g.micro --output text \
+  --query 'InstanceTypes[].[VCpuInfo.DefaultVCpus, MemoryInfo.SizeInMiB]'
+2	1024
+
+## box 3: Make the parts, but no server
+$ ./server-up.sh test
+1. app files: s3://practice-desk-app-123456789012/app/
+2. role: practice-desk-server
+3. security group: sg-7ce9cabc13348220e
+4. dry run: the start is allowed
+$ group=$(aws ec2 describe-security-groups --output text \
+  --filters Name=group-name,Values=practice-desk-web \
+  --query 'SecurityGroups[0].GroupId')
+$ aws ec2 describe-security-group-rules --output text \
+  --filters Name=group-id,Values=$group \
+  --query 'SecurityGroupRules[].[IsEgress, FromPort, CidrIpv4]'
+True	-1	0.0.0.0/0
+$ aws iam list-attached-role-policies \
+  --role-name practice-desk-server --output text
+ATTACHEDPOLICIES	arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore	AmazonSSMManagedInstanceCore
+
+## box 4: Let the first start fail, and find the word
+$ ./server-up.sh
+1. app files: s3://practice-desk-app-123456789012/app/
+2. role: practice-desk-server
+3. security group: sg-7ce9cabc13348220e
+4. dry run: the start is allowed
+5. server: i-ec8d652962df7da7d is running
+
+export INSTANCE_ID=i-ec8d652962df7da7d
+$ ./rehearse.sh first-start-wrong.sh
+practice server: ready. The first start begins.
+first start: exit code 100
+$ docker exec practice-desk-rehearsal \
+  tail -1 /var/log/cloud-init-output.log
+E: Unable to locate package gunicron
+$ diff first-start.sh first-start-wrong.sh
+10c10
+<   gunicorn python3-flask unzip curl
+---
+>   gunicron python3-flask unzip curl
+[exit 1]
+$ ./rehearse.sh
+practice server: ready. The first start begins.
+first start: exit code 0
+$ docker exec practice-desk-rehearsal \
+  tail -1 /var/log/cloud-init-output.log
+first start: done
+
+## box 5: Kill the app, and watch it come back
+$ on() { docker exec -u ssm-user \
+  practice-desk-rehearsal "$@"; }
+$ on whoami
+ssm-user
+$ on curl -s localhost:8000
+{"app":"Practice Desk","server":"practice-desk-server","status":"ok","user":"desk"}
+$ on sudo systemctl kill -s KILL practice-desk
+$ sleep 5
+$ on systemctl show practice-desk -p NRestarts
+NRestarts=1
+$ on curl -s localhost:8000
+{"app":"Practice Desk","server":"practice-desk-server","status":"ok","user":"desk"}
+
+## box 6: Test the alarm, and count to zero
+$ export INSTANCE_ID=$(aws ec2 describe-instances \
+  --filters Name=tag:Name,Values=practice-desk-server \
+    Name=instance-state-name,Values=running \
+  --query 'Reservations[].Instances[].InstanceId' \
+  --output text)
+$ ./alarm.sh emma@example.com
+1. mailbox: practice-desk-alarms, to emma@example.com
+2. alarm: practice-desk-cpu, more than 70 percent, 2 x 5 minutes
+Now open your mailbox, and confirm the address.
+$ aws cloudwatch set-alarm-state \
+  --alarm-name practice-desk-cpu \
+  --state-value ALARM --state-reason "a test by hand"
+$ aws cloudwatch describe-alarms --output text \
+  --query 'MetricAlarms[].[AlarmName, StateValue, StateReason]'
+practice-desk-cpu	ALARM	a test by hand
+$ ./cleanup.sh
+deleted: server i-ec8d652962df7da7d
+deleted: alarm and mailbox
+deleted: security group
+deleted: role
+deleted: bucket
+
+servers: 0
+disks: 0
+fixed addresses: 0
+buckets: 0
+
+## box 7: Find the open rule, and close it
+$ ./open-rules.sh
+sg-e67b4e12e66543892	22	22	for five minutes
+$ group=$(./open-rules.sh | cut -f 1)
+$ aws ec2 revoke-security-group-ingress \
+  --group-id "$group" --protocol tcp --port 22 \
+  --cidr 0.0.0.0/0 --query Return
+true
+$ ./open-rules.sh

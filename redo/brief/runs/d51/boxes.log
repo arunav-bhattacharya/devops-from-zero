@@ -1,0 +1,197 @@
+
+## box 1: Make the line fall
+$ export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml
+$ docker compose up -d --wait
+
+ Container bookshop-watch-prometheus-1 Started 
+ Container bookshop-watch-redis-1 Started 
+ Container bookshop-watch-node-exporter-1 Started 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Started 
+ Container bookshop-watch-shop-1 Healthy 
+ Container bookshop-watch-customers-1 Started 
+ Container bookshop-watch-customers-1 Healthy 
+ Container bookshop-watch-prometheus-1 Healthy 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-node-exporter-1 Healthy 
+ Container bookshop-watch-shop-1 Healthy 
+$ sleep 120
+$ python3 ask.py 'shop_orders_total'
+shop_orders_total{instance="shop:8000", job="shop"}  595
+$ docker compose restart shop
+ Container bookshop-watch-shop-1 Started 
+$ sleep 25
+$ python3 ask.py 'shop_orders_total'
+shop_orders_total{instance="shop:8000", job="shop"}  51
+
+## box 2: Choose rows with labels
+$ curl localhost:8000/
+Bookshop: open
+$ curl localhost:8000/orders
+order 727, customer 40
+order 726, customer 39
+order 725, customer 38
+order 724, customer 37
+order 723, customer 36
+order 722, customer 35
+order 721, customer 34
+order 720, customer 33
+order 719, customer 32
+order 718, customer 31
+$ sleep 20
+$ python3 ask.py 'shop_responses_total'
+shop_responses_total{code="200", instance="shop:8000", job="shop", path="/"}  1
+shop_responses_total{code="200", instance="shop:8000", job="shop", path="/orders"}  1
+shop_responses_total{code="201", instance="shop:8000", job="shop", path="/pay"}  201
+$ python3 ask.py 'shop_responses_total{path="/pay"}'
+shop_responses_total{code="201", instance="shop:8000", job="shop", path="/pay"}  201
+$ python3 ask.py 'shop_responses_total{path!="/pay"}'
+shop_responses_total{code="200", instance="shop:8000", job="shop", path="/"}  1
+shop_responses_total{code="200", instance="shop:8000", job="shop", path="/orders"}  1
+$ python3 ask.py 'shop_responses_total{path=~"/pa.*"}'
+shop_responses_total{code="201", instance="shop:8000", job="shop", path="/pay"}  201
+$ python3 ask.py 'shop_responses_total{path=~"/pa"}'
+no rows
+
+## box 3: Make a speed of the counter
+$ python3 ask.py 'shop_orders_total[1m]'
+shop_orders_total{instance="shop:8000", job="shop"}
+  01:51:04  595
+  01:51:19  51
+  01:51:34  126
+  01:51:49  201
+$ python3 ask.py 'rate(shop_orders_total[1m])'
+{instance="shop:8000", job="shop"}  4.466666666666666
+$ python3 ask.py 'rate(shop_orders_total[1m]) * 60'
+{instance="shop:8000", job="shop"}  267.99999999999994
+$ python3 ask.py 'rate(shop_orders_total[10s])'
+no rows
+
+## box 4: Three copies, one answer
+$ export COMPOSE_PROFILES=three
+$ docker compose up -d --wait
+
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop2-1 Started 
+ Container bookshop-watch-shop3-1 Started 
+ Container bookshop-watch-shop-1 Healthy 
+ Container bookshop-watch-prometheus-1 Healthy 
+ Container bookshop-watch-shop-1 Healthy 
+ Container bookshop-watch-shop2-1 Healthy 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-node-exporter-1 Healthy 
+ Container bookshop-watch-customers-1 Healthy 
+ Container bookshop-watch-shop3-1 Healthy 
+$ sleep 120
+$ python3 ask.py 'rate(shop_orders_total[1m])'
+{instance="shop2:8000", job="shop"}  1.4221274137279738
+{instance="shop3:8000", job="shop"}  1.8002400320042675
+{instance="shop:8000", job="shop"}  1.600106673778252
+$ python3 ask.py 'sum(rate(shop_orders_total[1m]))'
+4.978124483560297
+$ python3 ask.py 'sum(rate(shop_responses_total{code=~"5.."}[1m])) / sum(rate(shop_responses_total[1m]))'
+no rows
+$ python3 ask.py '(sum(rate(shop_responses_total{code=~"5.."}[1m])) or vector(0)) / sum(rate(shop_responses_total[1m]))'
+0
+
+## box 5: Freeze the store, and look at three answers
+$ python3 ask.py 'histogram_quantile(0.95, sum by (le) (rate(shop_response_seconds_bucket[1m])))'
+0.0099439083611314
+$ docker compose pause redis
+ Container bookshop-watch-redis-1 Paused 
+$ sleep 90
+$ python3 ask.py 'sum(rate(shop_orders_total[1m])) * 60'
+0
+$ python3 ask.py 'sum(rate(shop_responses_total{code=~"5.."}[1m])) / sum(rate(shop_responses_total[1m]))'
+1
+$ python3 ask.py 'histogram_quantile(0.95, sum by (le) (rate(shop_response_seconds_bucket[1m])))'
+2.425
+$ docker compose unpause redis
+ Container bookshop-watch-redis-1 Unpaused 
+
+## box 6: Load three rules
+$ docker compose exec prometheus promtool check rules /etc/prometheus/rules/shop.yml
+Checking /etc/prometheus/rules/shop.yml
+  SUCCESS: 3 rules found
+
+# Now add the two lines to prometheus/query.yml
+$ docker compose restart prometheus
+ Container bookshop-watch-prometheus-1 Started 
+$ sleep 60
+$ python3 ask.py 'job:shop_orders:rate5m * 60'
+{job="shop"}  198.19301843415366
+$ python3 ask.py 'job:shop_errors_per_response:ratio_rate5m'
+job:shop_errors_per_response:ratio_rate5m{job="shop"}  0.3081782731552917
+$ python3 ask.py 'job:shop_response_seconds:p95_5m'
+job:shop_response_seconds:p95_5m{job="shop"}  2.2679280750296624
+
+## box 7: Compare Prometheus with the store
+$ docker compose exec redis redis-cli get last-order
+1801
+$ python3 ask.py 'sum(shop_orders_total)'
+1155
+$ docker compose down -v
+ Container bookshop-watch-prometheus-1 Stopping 
+ Container bookshop-watch-shop3-1 Stopping 
+ Container bookshop-watch-node-exporter-1 Stopping 
+ Container bookshop-watch-shop2-1 Stopping 
+ Container bookshop-watch-customers-1 Stopping 
+ Container bookshop-watch-customers-1 Stopped 
+ Container bookshop-watch-customers-1 Removing 
+ Container bookshop-watch-customers-1 Removed 
+ Container bookshop-watch-shop-1 Stopping 
+ Container bookshop-watch-node-exporter-1 Stopped 
+ Container bookshop-watch-node-exporter-1 Removing 
+ Container bookshop-watch-node-exporter-1 Removed 
+ Container bookshop-watch-prometheus-1 Stopped 
+ Container bookshop-watch-prometheus-1 Removing 
+ Container bookshop-watch-prometheus-1 Removed 
+ Container bookshop-watch-shop3-1 Stopped 
+ Container bookshop-watch-shop3-1 Removing 
+ Container bookshop-watch-shop3-1 Removed 
+ Container bookshop-watch-shop2-1 Stopped 
+ Container bookshop-watch-shop2-1 Removing 
+ Container bookshop-watch-shop2-1 Removed 
+ Container bookshop-watch-shop-1 Stopped 
+ Container bookshop-watch-shop-1 Removing 
+ Container bookshop-watch-shop-1 Removed 
+ Container bookshop-watch-redis-1 Stopping 
+ Container bookshop-watch-redis-1 Stopped 
+ Container bookshop-watch-redis-1 Removing 
+ Container bookshop-watch-redis-1 Removed 
+
+## the lab
+$ export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml
+$ export COMPOSE_PROFILES=three
+$ docker compose up -d --wait
+ Container bookshop-watch-shop2-1 Started 
+ Container bookshop-watch-redis-1 Started 
+ Container bookshop-watch-node-exporter-1 Started 
+ Container bookshop-watch-prometheus-1 Started 
+ Container bookshop-watch-shop3-1 Started 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Started 
+ Container bookshop-watch-shop-1 Healthy 
+ Container bookshop-watch-customers-1 Started 
+ Container bookshop-watch-prometheus-1 Healthy 
+ Container bookshop-watch-node-exporter-1 Healthy 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop3-1 Healthy 
+ Container bookshop-watch-shop2-1 Healthy 
+ Container bookshop-watch-customers-1 Healthy 
+ Container bookshop-watch-shop-1 Healthy 
+$ sleep 100
+$ docker compose restart shop2
+ Container bookshop-watch-shop2-1 Started 
+$ sleep 40
+$ while read -r q; do echo "$q"; python3 ask.py "$q"; done < bad-queries.txt
+sum(shop_orders_total)
+511
+rate(sum(shop_orders_total)[5m:]) * 60
+96.48755166666665
+sum(rate(shop_orders_total[15s])) * 60
+no rows
+sum(rate(shop_responses_total{code="5.."}[5m]))
+no rows
+histogram_quantile(0.95, sum(rate(shop_response_seconds_bucket[5m])))
+no rows

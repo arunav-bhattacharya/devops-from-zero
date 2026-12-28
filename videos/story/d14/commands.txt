@@ -1,0 +1,32 @@
+./open-rules.sh
+
+grep "password for" auth.log | tail -3
+
+./server-up.sh test
+
+./server-up.sh
+
+export INSTANCE_ID=i-8469058dcb4841d0b
+
+aws ssm start-session --target $INSTANCE_ID
+
+whoami
+
+sudo tail -2 /var/log/cloud-init-output.log
+
+curl localhost:8000
+
+sudo systemctl kill -s KILL practice-desk
+
+systemctl is-active practice-desk
+
+aws ssm start-session --target $INSTANCE_ID \
+  --document-name AWS-StartPortForwardingSession \
+  --parameters portNumber=8000,localPortNumber=8000
+
+./alarm.sh emma@example.com
+
+aws cloudwatch set-alarm-state --alarm-name practice-desk-cpu \
+  --state-value ALARM --state-reason "a test by hand"
+
+./cleanup.sh

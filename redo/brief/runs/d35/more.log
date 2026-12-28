@@ -1,0 +1,404 @@
+practice AWS: stopped
+practice AWS: ready. Now type: source practice/env
+Apply complete! Resources: 9 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+roles = {
+  "teashop-apply" = "arn:aws:iam::123456789012:role/teashop-apply"
+  "teashop-plan" = "arn:aws:iam::123456789012:role/teashop-plan"
+}
+
+## a rule for everybody, written by hand, is not in the files: the plan is silent   (folder invoices/bucket)
+
+$ aws s3api put-bucket-policy --bucket teashop-invoices-123456789012 --policy file://../everybody.json
+
+$ terraform plan | tail -4
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+$ aws s3api get-bucket-policy-status --bucket teashop-invoices-123456789012
+{
+    "PolicyStatus": {
+        "IsPublic": true
+    }
+}
+
+$ aws s3api delete-bucket-policy --bucket teashop-invoices-123456789012
+
+## somebody deletes the block   (folder invoices/bucket)
+
+$ aws s3api delete-public-access-block --bucket teashop-invoices-123456789012
+
+$ terraform plan | quiet
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+Terraform will perform the following actions:
+  # aws_s3_bucket_public_access_block.invoices will be created
+  + resource "aws_s3_bucket_public_access_block" "invoices" {
+      + block_public_acls       = true
+      + block_public_policy     = true
+      + bucket                  = "teashop-invoices-123456789012"
+      + id                      = (known after apply)
+      + ignore_public_acls      = true
+      + region                  = "eu-central-1"
+      + restrict_public_buckets = true
+    }
+Plan: 1 to add, 0 to change, 0 to destroy.
+
+
+Outputs:
+
+bucket = "teashop-invoices-123456789012"
+
+## the state of this folder moves too   (folder invoices/access)
+
+$ echo yes | terraform init -migrate-state | sed -n 1,9p
+Initializing the backend...
+Do you want to copy existing state to the new backend?
+  Pre-existing state was found while migrating the previous "local" backend to the
+  newly configured "s3" backend. No existing state was found in the newly
+  configured "s3" backend. Do you want to copy this state to the new "s3"
+  backend? Enter "yes" to copy and "no" to start with an empty state.
+
+  Enter a value: 
+
+
+$ aws s3 ls s3://teashop-state-123456789012
+2026-12-28 01:48:21      30423 access.tfstate
+2026-12-28 01:48:20       7093 invoices.tfstate
+
+## a second laptop: a folder with no state   (folder invoices/access)
+
+$ terraform init | sed -n 1,5p
+Initializing the backend...
+
+Successfully configured the backend "s3"! Terraform will automatically
+use this backend unless the backend configuration changes.
+
+
+$ terraform state list
+data.aws_caller_identity.me
+aws_s3_bucket.invoices
+aws_s3_bucket_public_access_block.invoices
+aws_s3_bucket_server_side_encryption_configuration.invoices
+aws_s3_bucket_versioning.invoices
+
+$ terraform plan | tail -4
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+## the role teashop-plan   (folder invoices/bucket)
+
+$ ../borrow-role.sh teashop-plan
+teashop-plan: ready. Now type: source practice/teashop-plan.env
+
+$ aws sts get-caller-identity --query Arn
+"arn:aws:sts::123456789012:assumed-role/teashop-plan/practice"
+
+$ terraform plan | tail -14
+╷
+│ Error: Error acquiring the state lock
+│ 
+│ Error message: operation error S3: PutObject, https response error
+│ StatusCode: 403, RequestID:
+│ t6lMxLSdKhqeNx0bnnAQ1JGK8nT9i0Css6t28nO7VWLWuky0Mais, HostID:
+│ 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=,
+│ api error AccessDenied: Access Denied
+│ unable to retrieve file from S3 bucket 'teashop-state-123456789012' with
+│ key 'invoices.tfstate.tflock': operation error S3: GetObject, https
+│ response error StatusCode: 403, RequestID:
+│ PRlgq1AwZzbxf1NmiHflYUktjAWiLRwbomytbO6yA7O2LYZB5SDR, HostID:
+│ 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=,
+│ api error AccessDenied: Access Denied
+│ 
+│ Terraform acquires a state lock to protect the state from being written
+│ by multiple users at the same time. Please resolve the issue above and try
+│ again. For most commands, you can disable locking with the "-lock=false"
+│ flag, but this is not recommended.
+╵
+
+$ terraform plan -lock=false | tail -4
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+$ aws s3 cp s3://teashop-invoices-123456789012/2207.txt -
+download failed: s3://teashop-invoices-123456789012/2207.txt to - An error occurred (403) when calling the HeadObject operation: Forbidden
+[exit 1]
+
+$ aws iam create-user --user-name stranger
+
+aws: [ERROR]: An error occurred (AccessDenied) when calling the CreateUser operation: User: arn:aws:sts::123456789012:assumed-role/teashop-plan/practice is not authorized to perform: iam:CreateUser
+[exit 254]
+
+$ aws s3api put-public-access-block --bucket teashop-invoices-123456789012 --public-access-block-configuration BlockPublicAcls=false,IgnorePublicAcls=false,BlockPublicPolicy=false,RestrictPublicBuckets=false
+
+aws: [ERROR]: An error occurred (AccessDenied) when calling the PutPublicAccessBlock operation: Access Denied
+[exit 254]
+
+$ echo yes | terraform apply | tail -5
+╷
+│ Error: Error acquiring the state lock
+│ 
+│ Error message: operation error S3: PutObject, https response error
+│ StatusCode: 403, RequestID:
+│ ozAUsPEmsPc65SxRn57aHS2H3hrXc8uqB6DBOZjcZH9FMydp16qO, HostID:
+│ 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=,
+│ api error AccessDenied: Access Denied
+│ unable to retrieve file from S3 bucket 'teashop-state-123456789012' with
+│ key 'invoices.tfstate.tflock': operation error S3: GetObject, https
+│ response error StatusCode: 403, RequestID:
+│ 5U7QIuQBBS25QAVxWyekaF5lrkAykdenWtagQBbuj9ZmGN2HWULQ, HostID:
+│ 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=,
+│ api error AccessDenied: Access Denied
+│ 
+│ Terraform acquires a state lock to protect the state from being written
+│ by multiple users at the same time. Please resolve the issue above and try
+│ again. For most commands, you can disable locking with the "-lock=false"
+│ flag, but this is not recommended.
+╵
+
+## the role teashop-apply   (folder invoices/bucket)
+
+$ ../borrow-role.sh teashop-apply
+teashop-apply: ready. Now type: source practice/teashop-apply.env
+
+$ aws sts get-caller-identity --query Arn
+"arn:aws:sts::123456789012:assumed-role/teashop-apply/practice"
+
+$ terraform plan | tail -14
+data.aws_caller_identity.me: Reading...
+data.aws_caller_identity.me: Read complete after 0s [id=123456789012]
+aws_s3_bucket.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_public_access_block.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_server_side_encryption_configuration.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+aws_s3_bucket_versioning.invoices: Refreshing state... [id=teashop-invoices-123456789012]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+$ terraform plan -lock=false | tail -4
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+$ aws s3 cp s3://teashop-invoices-123456789012/2207.txt -
+download failed: s3://teashop-invoices-123456789012/2207.txt to - An error occurred (403) when calling the HeadObject operation: Forbidden
+[exit 1]
+
+$ aws iam create-user --user-name stranger
+
+aws: [ERROR]: An error occurred (AccessDenied) when calling the CreateUser operation: User: arn:aws:sts::123456789012:assumed-role/teashop-apply/practice is not authorized to perform: iam:CreateUser
+[exit 254]
+
+$ aws s3api put-public-access-block --bucket teashop-invoices-123456789012 --public-access-block-configuration BlockPublicAcls=false,IgnorePublicAcls=false,BlockPublicPolicy=false,RestrictPublicBuckets=false
+
+$ echo yes | terraform apply | tail -5
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+
+Outputs:
+
+bucket = "teashop-invoices-123456789012"
+
+## the pipeline cannot change its own rights   (folder invoices/access)
+
+$ terraform plan -lock=false
+╷
+│ Error: Unable to access object "access.tfstate" in S3 bucket "teashop-state-123456789012": operation error S3: HeadObject, https response error StatusCode: 403, RequestID: , HostID: , api error Forbidden: Forbidden
+│ 
+│ 
+╵
+[exit 1]
+
+## a stolen old state: versions of the state   (folder invoices/bucket)
+
+$ aws s3api list-object-versions --bucket teashop-state-123456789012 --prefix invoices.tfstate --query 'Versions[].[Key,Size,IsLatest]' --output text
+invoices.tfstate	7128	True
+invoices.tfstate	7093	False
+invoices.tfstate	6684	False
+invoices.tfstate.tflock	229	False
+invoices.tfstate.tflock	228	False
+invoices.tfstate.tflock	228	False
+invoices.tfstate.tflock	229	False
+invoices.tfstate.tflock	228	False
+invoices.tfstate.tflock	227	False
+invoices.tfstate.tflock	238	False
+
+## prevent_destroy   (folder invoices/bucket)
+
+$ echo yes | terraform destroy | quiet
+╷
+│ Error: Instance cannot be destroyed
+│ 
+│   on main.tf line 19:
+│   19: resource "aws_s3_bucket" "invoices" {
+│ 
+│ Resource aws_s3_bucket.invoices has lifecycle.prevent_destroy set, but the
+│ plan calls for this resource to be destroyed. To avoid this error and
+│ continue with the plan, either disable lifecycle.prevent_destroy or reduce
+│ the scope of the plan using the -target option.
+╵
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  - destroy
+Terraform planned the following actions, but then encountered a problem:
+  # aws_s3_bucket.invoices will be destroyed
+  - resource "aws_s3_bucket" "invoices" {
+      - arn                         = "arn:aws:s3:::teashop-invoices-123456789012" -> null
+      - bucket                      = "teashop-invoices-123456789012" -> null
+      - bucket_domain_name          = "teashop-invoices-123456789012.s3.amazonaws.com" -> null
+      - bucket_namespace            = "global" -> null
+      - bucket_region               = "eu-central-1" -> null
+      - bucket_regional_domain_name = "teashop-invoices-123456789012.s3.eu-central-1.amazonaws.com" -> null
+      - force_destroy               = false -> null
+      - hosted_zone_id              = "Z21DNDUVLTQW6Q" -> null
+      - id                          = "teashop-invoices-123456789012" -> null
+      - object_lock_enabled         = false -> null
+      - region                      = "eu-central-1" -> null
+      - tags                        = {} -> null
+      - tags_all                    = {} -> null
+        # (4 unchanged attributes hidden)
+      - grant {
+          - id          = "75aa57f09aa0c8caeab4f8c24e99d10f8e7faeebf76c078efc7c6caea54ba06a" -> null
+          - permissions = [
+              - "FULL_CONTROL",
+            ] -> null
+          - type        = "CanonicalUser" -> null
+            # (1 unchanged attribute hidden)
+        }
+      - server_side_encryption_configuration {
+          - rule {
+              - bucket_key_enabled = false -> null
+              - apply_server_side_encryption_by_default {
+                  - sse_algorithm     = "AES256" -> null
+                    # (1 unchanged attribute hidden)
+                }
+            }
+        }
+      - versioning {
+          - enabled    = true -> null
+          - mfa_delete = false -> null
+        }
+    }
+  # aws_s3_bucket_public_access_block.invoices will be destroyed
+  - resource "aws_s3_bucket_public_access_block" "invoices" {
+      - block_public_acls       = true -> null
+      - block_public_policy     = true -> null
+      - bucket                  = "teashop-invoices-123456789012" -> null
+      - id                      = "teashop-invoices-123456789012" -> null
+      - ignore_public_acls      = true -> null
+      - region                  = "eu-central-1" -> null
+      - restrict_public_buckets = true -> null
+    }
+  # aws_s3_bucket_server_side_encryption_configuration.invoices will be destroyed
+  - resource "aws_s3_bucket_server_side_encryption_configuration" "invoices" {
+      - bucket                = "teashop-invoices-123456789012" -> null
+      - id                    = "teashop-invoices-123456789012" -> null
+      - region                = "eu-central-1" -> null
+        # (1 unchanged attribute hidden)
+      - rule {
+          - blocked_encryption_types = [] -> null
+          - bucket_key_enabled       = false -> null
+          - apply_server_side_encryption_by_default {
+              - sse_algorithm     = "AES256" -> null
+                # (1 unchanged attribute hidden)
+            }
+        }
+    }
+  # aws_s3_bucket_versioning.invoices will be destroyed
+  - resource "aws_s3_bucket_versioning" "invoices" {
+      - bucket                = "teashop-invoices-123456789012" -> null
+      - id                    = "teashop-invoices-123456789012" -> null
+      - region                = "eu-central-1" -> null
+        # (1 unchanged attribute hidden)
+      - versioning_configuration {
+          - mfa_delete = "Disabled" -> null
+          - status     = "Enabled" -> null
+        }
+    }
+Plan: 0 to add, 0 to change, 4 to destroy.
+Changes to Outputs:
+  - bucket = "teashop-invoices-123456789012" -> null
+
+$ aws s3api get-public-access-block --bucket teashop-invoices-123456789012 --query PublicAccessBlockConfiguration.BlockPublicPolicy
+true
+
+## the end, in the right order: empty the bucket, destroy, bring the state of access home   (folder invoices/bucket)
+
+$ echo yes | terraform destroy 2>&1 | grep -E 'Error|BucketNotEmpty|Destruction'
+aws_s3_bucket_server_side_encryption_configuration.invoices: Destruction complete after 0s
+aws_s3_bucket_versioning.invoices: Destruction complete after 0s
+aws_s3_bucket_public_access_block.invoices: Destruction complete after 0s
+│ Error: deleting S3 Bucket (teashop-invoices-123456789012): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: ZykkKfaFfRRKPR52eU4OLjbwC7t9jceJBHwXYpXCmxqtmyHvDw7C, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
+
+$ aws s3api get-public-access-block --bucket teashop-invoices-123456789012
+
+aws: [ERROR]: An error occurred (NoSuchPublicAccessBlockConfiguration) when calling the GetPublicAccessBlock operation: The public access block configuration was not found
+[exit 254]
+
+$ ../empty-bucket.sh teashop-invoices-123456789012
+deleted one version of 2207.txt
+
+$ echo yes | terraform destroy | tail -3
+aws_s3_bucket.invoices: Destruction complete after 0s
+
+Destroy complete! Resources: 1 destroyed.
+
+$ echo yes | terraform init -migrate-state | grep -v '^$' | sed -n 1,9p
+Initializing the backend...
+Terraform has detected you're unconfiguring your previously set "s3" backend.
+Do you want to copy existing state to the new backend?
+  Pre-existing state was found while migrating the previous "s3" backend to the
+  newly configured "local" backend. No existing state was found in the newly
+  configured "local" backend. Do you want to copy this state to the new "local"
+  backend? Enter "yes" to copy and "no" to start with an empty state.
+  Enter a value: 
+
+
+$ ../empty-bucket.sh teashop-state-123456789012
+deleted one version of access.tfstate
+deleted one version of access.tfstate.tflock
+deleted one version of access.tfstate.tflock
+deleted one version of invoices.tfstate
+deleted one version of invoices.tfstate
+deleted one version of invoices.tfstate
+deleted one version of invoices.tfstate
+deleted one version of invoices.tfstate
+deleted one version of invoices.tfstate.tflock
+deleted one version of invoices.tfstate.tflock
+deleted one version of invoices.tfstate.tflock
+deleted one version of invoices.tfstate.tflock
+deleted one version of invoices.tfstate.tflock
+deleted one version of invoices.tfstate.tflock
+deleted one version of invoices.tfstate.tflock
+deleted one version of invoices.tfstate.tflock
+deleted one version of invoices.tfstate.tflock
+deleted one version of invoices.tfstate.tflock
+deleted one version of access.tfstate.tflock
+deleted one version of access.tfstate.tflock
+deleted one version of invoices.tfstate.tflock
+deleted one version of invoices.tfstate.tflock
+deleted one version of invoices.tfstate.tflock
+deleted one version of invoices.tfstate.tflock
+deleted one version of invoices.tfstate.tflock
+deleted one version of invoices.tfstate.tflock
+deleted one version of invoices.tfstate.tflock
+deleted one version of invoices.tfstate.tflock
+deleted one version of invoices.tfstate.tflock
+deleted one version of invoices.tfstate.tflock
+
+$ echo yes | terraform destroy | tail -3
+aws_iam_openid_connect_provider.github: Destruction complete after 0s
+
+Destroy complete! Resources: 9 destroyed.
+practice AWS: stopped

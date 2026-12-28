@@ -1,0 +1,43 @@
+kubectl get pods -l app=bookshop
+
+kubectl exec bookshop-7857677849-fjmjn \
+    -- printenv DELIVERY_PRICE
+
+kubectl exec bookshop-7857677849-fmfc7 \
+    -- printenv DELIVERY_PRICE
+
+kubectl exec bookshop-7857677849-sdfj2 \
+    -- printenv DELIVERY_PRICE
+
+kubectl apply -f shop-config.yaml
+
+kubectl exec deployment/bookshop \
+    -- python delivery.py
+
+kubectl exec deployment/bookshop \
+    -- python delivery.py 20
+
+kubectl rollout restart deployment/bookshop
+
+kubectl exec -n test \
+    deployment/bookshop-file \
+    -- python look.py
+
+kubectl apply -f bookshop.yaml
+
+kubectl describe pod bookshop-56f6f7b5b-hgsxm
+
+kubectl apply -f shop-config-2.yaml
+
+kubectl rollout undo deployment/bookshop
+
+kubectl create secret generic shop-payment \
+    --from-env-file=payment.env
+
+kubectl get secret shop-payment -o yaml
+
+echo Ymx1ZS10ZWFwb3QtNw== | base64 --decode
+
+kubectl auth can-i get configmaps --as=support
+
+kubectl auth can-i get secrets --as=support

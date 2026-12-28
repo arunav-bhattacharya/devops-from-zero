@@ -1,0 +1,30 @@
+# One test copy that gets the same settings two times: as variables and as files.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookshop-file
+spec:
+  selector:
+    matchLabels:
+      app: bookshop-file
+  template:
+    metadata:
+      labels:
+        app: bookshop-file
+    spec:
+      containers:
+        - name: shop
+          image: bookshop:1.4
+          readinessProbe:
+            httpGet: { path: /delivery, port: 8000 }
+            periodSeconds: 1
+          envFrom:
+            - configMapRef:
+                name: shop-config
+          volumeMounts:
+            - name: settings
+              mountPath: /settings
+      volumes:
+        - name: settings
+          configMap:
+            name: shop-config

@@ -1,0 +1,166 @@
+
+## the raw counter, and one restart
+$ export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml
+$ docker compose up -d --wait
+
+ Container bookshop-watch-redis-1 Started 
+ Container bookshop-watch-node-exporter-1 Started 
+ Container bookshop-watch-prometheus-1 Started 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Started 
+ Container bookshop-watch-shop-1 Healthy 
+ Container bookshop-watch-customers-1 Started 
+ Container bookshop-watch-shop-1 Healthy 
+ Container bookshop-watch-customers-1 Healthy 
+ Container bookshop-watch-node-exporter-1 Healthy 
+ Container bookshop-watch-prometheus-1 Healthy 
+ Container bookshop-watch-redis-1 Healthy 
+$ python3 ask.py 'shop_orders_total'
+shop_orders_total{instance="shop:8000", job="shop"}  2344
+$ docker compose restart shop
+ Container bookshop-watch-shop-1 Started 
+$ python3 ask.py 'shop_orders_total'
+shop_orders_total{instance="shop:8000", job="shop"}  70
+
+## rows and labels
+$ curl localhost:8000/
+Bookshop: open
+$ python3 ask.py 'shop_responses_total'
+shop_responses_total{code="200", instance="shop:8000", job="shop", path="/"}  1
+shop_responses_total{code="201", instance="shop:8000", job="shop", path="/pay"}  445
+$ python3 ask.py 'shop_responses_total{path="/pay"}'
+shop_responses_total{code="201", instance="shop:8000", job="shop", path="/pay"}  445
+$ python3 ask.py 'shop_responses_total{code=~"5.."}'
+no rows
+
+## the window
+$ python3 ask.py 'shop_orders_total[1m]'
+shop_orders_total{instance="shop:8000", job="shop"}
+  01:15:19  220
+  01:15:34  295
+  01:15:49  370
+  01:16:04  445
+
+## the speed
+$ python3 ask.py 'rate(shop_orders_total[5m])'
+{instance="shop:8000", job="shop"}  4.999912282240663
+$ python3 ask.py 'rate(shop_orders_total[5m]) * 60'
+{instance="shop:8000", job="shop"}  299.9947369344398
+
+## a restart again
+$ python3 ask.py 'shop_orders_total'
+shop_orders_total{instance="shop:8000", job="shop"}  1720
+$ docker compose restart shop
+ Container bookshop-watch-shop-1 Started 
+$ python3 ask.py 'shop_orders_total'
+shop_orders_total{instance="shop:8000", job="shop"}  148
+$ python3 ask.py 'rate(shop_orders_total[5m]) * 60'
+{instance="shop:8000", job="shop"}  283.78549072995463
+$ python3 ask.py 'resets(shop_orders_total[5m])'
+{instance="shop:8000", job="shop"}  1
+$ python3 ask.py 'shop_orders_total[3m]'
+shop_orders_total{instance="shop:8000", job="shop"}
+  01:18:19  1120
+  01:18:34  1195
+  01:18:49  1270
+  01:19:04  1345
+  01:19:19  1420
+  01:19:34  1495
+  01:19:49  1570
+  01:20:04  1645
+  01:20:19  1720
+  01:20:49  73
+  01:21:04  148
+
+## a short window
+$ python3 ask.py 'rate(shop_orders_total[10s])'
+no rows
+
+## three copies
+$ export COMPOSE_PROFILES=three
+$ docker compose up -d --wait
+
+ Container bookshop-watch-shop3-1 Started 
+ Container bookshop-watch-shop2-1 Started 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-shop-1 Healthy 
+ Container bookshop-watch-shop3-1 Healthy 
+ Container bookshop-watch-shop2-1 Healthy 
+ Container bookshop-watch-prometheus-1 Healthy 
+ Container bookshop-watch-shop-1 Healthy 
+ Container bookshop-watch-redis-1 Healthy 
+ Container bookshop-watch-customers-1 Healthy 
+ Container bookshop-watch-node-exporter-1 Healthy 
+$ python3 ask.py 'rate(shop_orders_total[5m])'
+{instance="shop2:8000", job="shop"}  1.747110952070221
+{instance="shop3:8000", job="shop"}  1.6628136631364034
+{instance="shop:8000", job="shop"}  1.5997586329080173
+$ python3 ask.py 'sum by (path) (rate(shop_responses_total[5m]))'
+{path="/pay"}  5.0096832481146425
+
+## the share of errors
+$ python3 ask.py 'sum(rate(shop_responses_total{code=~"5.."}[5m])) / sum(rate(shop_responses_total[5m]))'
+no rows
+$ python3 ask.py '(sum(rate(shop_responses_total{code=~"5.."}[5m])) or vector(0)) / sum(rate(shop_responses_total[5m]))'
+0
+
+## how slow
+$ python3 ask.py 'sum by (le) (rate(shop_response_seconds_bucket{path="/pay"}[5m]))'
+{le="+Inf"}  4.9922675945324055
+{le="0.01"}  4.6507422063333275
+{le="0.025"}  4.91741007075957
+{le="0.05"}  4.971020598650169
+{le="0.1"}  4.978234574837062
+{le="0.3"}  4.98875933960857
+{le="0.5"}  4.9922675945324055
+{le="1.0"}  4.9922675945324055
+{le="2.5"}  4.9922675945324055
+$ python3 ask.py 'histogram_quantile(0.95, sum by (le) (rate(shop_response_seconds_bucket[5m])))'
+0.015111353028088107
+
+## the test
+$ docker compose pause redis
+ Container bookshop-watch-redis-1 Paused 
+$ python3 ask.py 'sum(rate(shop_orders_total[5m])) * 60'
+179.99760742523978
+$ python3 ask.py 'sum(rate(shop_responses_total{code=~"5.."}[5m])) / sum(rate(shop_responses_total[5m]))'
+0.3975356277126795
+$ python3 ask.py 'histogram_quantile(0.95, sum by (le) (rate(shop_response_seconds_bucket[5m])))'
+2.3126970980704713
+$ python3 ask.py 'sum by (le) (rate(shop_response_seconds_bucket[5m]))'
+{le="+Inf"}  5.003443608292433
+{le="0.01"}  2.6631227090872662
+{le="0.025"}  2.9297857562369956
+{le="0.05"}  2.978907886134475
+{le="0.1"}  2.9859253315040086
+{le="0.3"}  2.9964514256914994
+{le="0.5"}  2.999960123753996
+{le="1.0"}  2.999960123753996
+{le="2.5"}  5.003443608292433
+$ python3 ask.py 'sum(rate(shop_response_seconds_sum{path="/pay"}[1m])) / sum(rate(shop_response_seconds_count{path="/pay"}[1m]))'
+1.0108455052577159
+$ docker compose unpause redis
+ Container bookshop-watch-redis-1 Unpaused 
+
+## the rules
+$ docker compose exec prometheus promtool check rules /etc/prometheus/rules/shop.yml
+Checking /etc/prometheus/rules/shop.yml
+  SUCCESS: 3 rules found
+
+# Now add two lines to prometheus/query.yml: "rule_files:" and "  - rules/*.yml"
+$ tail -n 3 prometheus/query.yml
+      - targets: ["localhost:9090"]
+rule_files:
+  - rules/*.yml
+$ docker compose restart prometheus
+ Container bookshop-watch-prometheus-1 Started 
+$ python3 ask.py 'job:shop_orders:rate5m * 60'
+{job="shop"}  299.9954497613434
+$ python3 ask.py 'job:shop_errors_per_response:ratio_rate5m'
+job:shop_errors_per_response:ratio_rate5m{job="shop"}  0
+$ python3 ask.py 'job:shop_response_seconds:p95_5m'
+job:shop_response_seconds:p95_5m{job="shop"}  0.018942304595363526
+$ curl -s localhost:9090/api/v1/rules | python3 -c "import json,sys; [print(r['name'], r['health']) for g in json.load(sys.stdin)['data']['groups'] for r in g['rules']]"
+job:shop_orders:rate5m ok
+job:shop_errors_per_response:ratio_rate5m ok
+job:shop_response_seconds:p95_5m ok

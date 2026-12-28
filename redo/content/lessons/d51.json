@@ -1,0 +1,1915 @@
+{
+ "id": "d51",
+ "format": 2,
+ "title": "Questions to Prometheus with PromQL",
+ "minutes": 85,
+ "film": "d51-concept",
+ "terminal": {
+  "dir": "bookshop-watch",
+  "branch": ""
+ },
+ "lead": "The graph of the orders falls from ninety thousand to almost zero, so Bruno stops his campaign. But nothing was broken. The team started a new version, and the counter in the program began again at zero.",
+ "goal": "By the end, you can write queries for orders each minute, for errors in percent and for slow requests. You can also say why an answer is empty, and keep a query as a recording rule.",
+ "before": [
+  {
+   "id": "d50",
+   "idea": "Prometheus visits each target every 15 seconds in the lab. A time series is one name with one set of labels, and its values with their times."
+  },
+  {
+   "id": "d50",
+   "idea": "A counter only goes up, a gauge goes up and down, and a histogram counts times in boxes."
+  },
+  {
+   "id": "d49",
+   "idea": "An SLI is a number that you measure all the time, for example the share of good payments."
+  }
+ ],
+ "warmup": {
+  "q": "Prometheus visits the shop every 15 seconds. You ask for `rate(shop_orders_total[10s])`. What do you get?",
+  "options": [
+   "The orders for each second in the last 10 seconds",
+   "An error: the window is too short",
+   "Zero",
+   "No rows, and no error"
+  ],
+  "answer": 3,
+  "why": "A window of 10 seconds has one value at most, and one value has no growth. In the test, the answer was `no rows`, with no error. Part 3 shows how long the window must be."
+ },
+ "sections": [
+  {
+   "h": "The line that fell to zero",
+   "steps": [
+    1,
+    5
+   ],
+   "still": "3.96",
+   "body": "Look at the name before you believe a graph. A name that ends with `_total` is a counter, and its raw value says only how many since the last start.\n\nThese are the two answers of the lab, one before and one after a restart. The customers did not stop:\n\n```text\n$ python3 ask.py 'shop_orders_total'\nshop_orders_total{instance=\"shop:8000\", job=\"shop\"}  2344\n$ docker compose restart shop\n$ python3 ask.py 'shop_orders_total'\nshop_orders_total{instance=\"shop:8000\", job=\"shop\"}  70\n```\n\n2,344 orders before the restart, and 70 after it. The number is correct both times. The question is wrong. A raw counter also misleads you in other ways:\n\n| What you see | What you can think | What is true |\n|---|---|---|\n| The line falls from 90,000 to almost zero | The orders stopped | The program started again |\n| The line goes up all the time | The shop sells more and more | The program still runs |\n| The line is flat | The shop is stable | Nobody orders |\n| Copy 1 has 9,000, copy 2 has 200 | Copy 2 is broken | Copy 2 started later |\n\nThe third line is the dangerous one. A shop with no orders has a calm, flat line, high on the graph.\n\nSo the rule is short: **put `rate()` around each counter before a person sees it.** The next parts build this query step by step.",
+   "try": {
+    "title": "Make the line fall",
+    "minutes": 6,
+    "steps": [
+     "Open the folder `labs/bookshop-watch` in the terminal.",
+     "Run the first two lines of the box. The shop, Prometheus and the customers start. The first start also builds the image.",
+     "Wait two minutes, and ask for the counter.",
+     "Run the last three lines. They restart the shop, wait for the next visit, and ask again."
+    ],
+    "expect": "First a number of some hundred orders, then a much smaller one. The customers of the script order all the time.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml\ndocker compose up -d --wait\nsleep 120\npython3 ask.py 'shop_orders_total'\ndocker compose restart shop\nsleep 25\npython3 ask.py 'shop_orders_total'"
+    }
+   },
+   "no_figure": "Four cases with the same questions are a table, and the film shows the line that falls.",
+   "q": "Why does the line fall, when nothing is broken?",
+   "next": "How do you ask Prometheus for exactly the rows that you want?",
+   "refs": [
+    {
+     "title": "Prometheus: metric types",
+     "url": "https://prometheus.io/docs/concepts/metric_types/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Ask with a name",
+   "steps": [
+    6,
+    7
+   ],
+   "still": "7.96",
+   "body": "Write the name of a metric, and you have a query. The answer has one row for each time series, with its newest value.\n\nYou can ask in three places:\n\n| Place | When |\n|---|---|\n| `python3 ask.py '...'` | In the terminal. The lab uses it |\n| `localhost:9090/query` | The page of Prometheus. The tab Table shows rows, the tab Graph draws a line |\n| A dashboard such as Grafana | For graphs that stay |\n\nThe language is the same in all three. In the terminal, put the query into single quotes. Then the shell does not touch the double quotes and the braces inside.\n\nLabels in braces choose the rows. Four signs are enough:\n\n| Sign | Example | It keeps |\n|---|---|---|\n| `=` | `{path=\"/pay\"}` | Exactly this value |\n| `!=` | `{path!=\"/\"}` | All other values. Type `!`, then `=` |\n| `=~` | `{code=~\"5..\"}` | Values that fit a pattern: 500, 502, 503 |\n| `!~` | `{path!~\"/|/orders\"}` | Values that do not fit the pattern |\n\nThe pattern must fit the full value. `{path=~\"/pa\"}` finds nothing, and `{path=~\"/pa.*\"}` finds `/pay`. Two labels with a comma between them must both be true.\n\n```text\n$ python3 ask.py 'shop_responses_total'\nshop_responses_total{code=\"200\", ..., path=\"/\"}  1\nshop_responses_total{code=\"201\", ..., path=\"/pay\"}  445\n$ python3 ask.py 'shop_responses_total{code=~\"5..\"}'\nno rows\n```\n\nThe three points stand for `instance` and `job`, which are the same in both rows.\n\n`no rows` is not an error, and it is not zero. It means: no time series fits the name and the labels. A wrong letter in the name gives the same answer. So when you get `no rows`, first ask only for the name, with no labels.\n\nPrometheus does not look for a value at exactly this second. It takes the newest one of the last five minutes. A target that does not answer loses its rows at the next visit.",
+   "try": {
+    "title": "Choose rows with labels",
+    "minutes": 6,
+    "steps": [
+     "Run the first two lines of the box. They open two pages of the shop, so more rows come.",
+     "Run the next line after 20 seconds, and count the rows.",
+     "Before you run each of the last four lines, say which rows come back.",
+     "Open `localhost:9090/query` in the browser. Type `shop_orders_total`, press Execute, and look at the tab Graph."
+    ],
+    "expect": "Three rows at first: `/`, `/orders` and `/pay`. Then one row, two rows, one row, and `no rows`. The graph in the browser has the fall of the restart.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "curl localhost:8000/\ncurl localhost:8000/orders\nsleep 20\npython3 ask.py 'shop_responses_total'\npython3 ask.py 'shop_responses_total{path=\"/pay\"}'\npython3 ask.py 'shop_responses_total{path!=\"/pay\"}'\npython3 ask.py 'shop_responses_total{path=~\"/pa.*\"}'\npython3 ask.py 'shop_responses_total{path=~\"/pa\"}'"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds a table, the real outputs and the exact words.",
+   "q": "How do you ask Prometheus for exactly the rows that you want?",
+   "next": "How does a number that only goes up become a speed?",
+   "refs": [
+    {
+     "title": "Prometheus: querying basics",
+     "url": "https://prometheus.io/docs/prometheus/latest/querying/basics/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "From a number to a speed",
+   "steps": [
+    8,
+    11
+   ],
+   "still": "10.96",
+   "body": "Put the window behind the name, and `rate()` around it. The answer is the growth for each second.\n\n```text\n$ python3 ask.py 'shop_orders_total[1m]'\nshop_orders_total{instance=\"shop:8000\", job=\"shop\"}\n  01:15:19  220\n  01:15:34  295\n  01:15:49  370\n  01:16:04  445\n$ python3 ask.py 'rate(shop_orders_total[5m])'\n{instance=\"shop:8000\", job=\"shop\"}  4.999912282240663\n$ python3 ask.py 'rate(shop_orders_total[5m]) * 60'\n{instance=\"shop:8000\", job=\"shop\"}  299.9947369344398\n```\n\n`rate()` always answers for one second, also with a window of five minutes. Multiply by 60 for a minute. The script of the lab sends 5 payments each second, so you can check the result.\n\nThree functions look almost the same:\n\n| Function | It answers | Use it for |\n|---|---|---|\n| `rate(x[5m])` | The growth for each second | Graphs, alarms and rules |\n| `increase(x[5m])` | The growth in the full window | A number for a person: orders in the last hour |\n| `irate(x[5m])` | The growth between the last two values | A detailed graph of a fast change. Not for alarms |\n\n`increase()` is `rate()` multiplied by the length of the window. It is an estimate too, so it can give 96.03 orders for one minute. Prometheus has values only at its visits, and it calculates to the two ends of the window.\n\nHow long must the window be? Take four times `scrape_interval` or more. The lab has a visit every 15 seconds, so one minute is the smallest good window. With `[10s]`, the answer is `no rows`, and no error comes.\n\nAnd after a restart? When a value is smaller than the one before it, `rate()` takes this as a new start from zero:\n\n```text\n$ python3 ask.py 'shop_orders_total'\nshop_orders_total{instance=\"shop:8000\", job=\"shop\"}  148\n$ python3 ask.py 'rate(shop_orders_total[5m]) * 60'\n{instance=\"shop:8000\", job=\"shop\"}  283.78549072995463\n$ python3 ask.py 'resets(shop_orders_total[5m])'\n{instance=\"shop:8000\", job=\"shop\"}  1\n```\n\nThe answer is a little under 300. Orders between the last visit and the stop are lost, and the shop was away for some seconds. `resets()` counts the restarts in the window.",
+   "try": {
+    "title": "Make a speed of the counter",
+    "minutes": 6,
+    "steps": [
+     "Run the first two lines of the box. Subtract the first value from the last one, and divide by the seconds between them.",
+     "Run the next line. Compare it with your result.",
+     "Run the line with `* 60`. It gives the orders for each minute.",
+     "Run the last line, and say why it has no rows."
+    ],
+    "expect": "Four values, about 75 apart. Your result and `rate()` are near 5, and the third line is near 300. The window of 10 seconds has one value at most, so the answer is `no rows`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "sleep 60\npython3 ask.py 'shop_orders_total[1m]'\npython3 ask.py 'rate(shop_orders_total[1m])'\npython3 ask.py 'rate(shop_orders_total[1m]) * 60'\npython3 ask.py 'rate(shop_orders_total[10s])'"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds a table, the real outputs and the exact words.",
+   "q": "How does a number that only goes up become a speed?",
+   "next": "Three copies give three speeds. How do they become one answer?",
+   "refs": [
+    {
+     "title": "Prometheus: query functions",
+     "url": "https://prometheus.io/docs/prometheus/latest/querying/functions/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Add and divide",
+   "steps": [
+    12,
+    15
+   ],
+   "still": "13.96",
+   "body": "Take the rate of each time series first, then add them. The word `by` names the labels that stay.\n\n```text\n$ python3 ask.py 'rate(shop_orders_total[5m])'\n{instance=\"shop2:8000\", job=\"shop\"}  1.747110952070221\n{instance=\"shop3:8000\", job=\"shop\"}  1.6628136631364034\n{instance=\"shop:8000\", job=\"shop\"}  1.5997586329080173\n$ python3 ask.py 'sum by (path) (rate(shop_responses_total[5m]))'\n{path=\"/pay\"}  5.0096832481146425\n```\n\nWith no `by`, one row stays. `sum without (instance)` is the opposite: it removes only this label, and keeps all others. In the same way, `max`, `min`, `avg` and `count` make one row from many.\n\nPrometheus does not accept `rate(sum(x)[5m])`. But it accepts a longer form with a colon, `[5m:]`, and there the wrong order is possible. This is one test with three copies, after a restart of only one:\n\n```text\n$ python3 ask.py 'sum(rate(shop_orders_total[5m])) * 60'\n300.62776886131996\n$ python3 ask.py 'rate(sum(shop_orders_total)[5m:]) * 60'\n577.5\n```\n\nThe second number is almost two times the true one. No customer sent these orders. The copies ran for only seven minutes before the test. The older the counters are, the higher the peak is.\n\nThe error share is a division of two sums. The labels on both sides must be equal, so make one number of each side first:\n\n```text\n$ python3 ask.py 'sum(rate(shop_responses_total{code=~\"5..\"}[5m])) / sum(rate(shop_responses_total[5m]))'\nno rows\n$ python3 ask.py '(sum(rate(shop_responses_total{code=~\"5..\"}[5m])) or vector(0)) / sum(rate(shop_responses_total[5m]))'\n0\n```\n\nWith no error at all, the first form gives `no rows`. The words `or vector(0)` give a zero in this case. Put them only around the errors. The lower side must stay as it is: when the shop itself sends nothing, an empty graph is the true answer.\n\nA last trap: do not compare the raw counters, such as all errors divided by all answers since the start. One bad hour is almost lost in a number that contains six weeks.",
+   "figure": {
+    "title": "Read a query from the inside: each layer changes the rows",
+    "lead": "The query is sum(rate(shop_orders_total[5m])) * 60, with three copies of the shop.",
+    "svg": "<svg viewBox=\"0 0 700 72\" role=\"img\" aria-label=\"A query as four stages, from the inside to the outside. The window of five minutes gives three rows with many values each. The function rate gives three rows with one speed each, about 1.7. The function sum gives one row, about 5 orders for each second. The multiplication by 60 gives one row, about 300 orders for each minute.\"><rect class=\"card lilac\" x=\"10\" y=\"8\" width=\"144.5\" height=\"56\" rx=\"6\"/><text class=\"lbl\" x=\"82.25\" y=\"34\" text-anchor=\"middle\">[5m]</text><text class=\"cap sm\" x=\"82.25\" y=\"50\" text-anchor=\"middle\">3 rows, 20 values</text><rect class=\"card acc\" x=\"188.5\" y=\"8\" width=\"144.5\" height=\"56\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"260.75\" y=\"34\" text-anchor=\"middle\">rate()</text><text class=\"cap sm on-acc\" x=\"260.75\" y=\"50\" text-anchor=\"middle\">3 rows: about 1.7</text><line class=\"ln\" x1=\"158.5\" y1=\"36\" x2=\"182.5\" y2=\"36\"/><path class=\"ah\" d=\"M182.5 36L174.5 32.4L174.5 39.6Z\"/><rect class=\"card sky\" x=\"367\" y=\"8\" width=\"144.5\" height=\"56\" rx=\"6\"/><text class=\"lbl\" x=\"439.25\" y=\"34\" text-anchor=\"middle\">sum()</text><text class=\"cap sm\" x=\"439.25\" y=\"50\" text-anchor=\"middle\">1 row: about 5</text><line class=\"ln\" x1=\"337\" y1=\"36\" x2=\"361\" y2=\"36\"/><path class=\"ah\" d=\"M361 36L353.0 32.4L353.0 39.6Z\"/><rect class=\"card mint\" x=\"545.5\" y=\"8\" width=\"144.5\" height=\"56\" rx=\"6\"/><text class=\"lbl\" x=\"617.75\" y=\"34\" text-anchor=\"middle\">* 60</text><text class=\"cap sm\" x=\"617.75\" y=\"50\" text-anchor=\"middle\">1 row: about 300</text><line class=\"ln\" x1=\"515.5\" y1=\"36\" x2=\"539.5\" y2=\"36\"/><path class=\"ah\" d=\"M539.5 36L531.5 32.4L531.5 39.6Z\"/></svg>",
+    "phone": "<svg viewBox=\"0 0 340 298\" role=\"img\" aria-label=\"A query as four stages, from the inside to the outside. The window of five minutes gives three rows with many values each. The function rate gives three rows with one speed each, about 1.7. The function sum gives one row, about 5 orders for each second. The multiplication by 60 gives one row, about 300 orders for each minute.\"><rect class=\"card lilac\" x=\"10\" y=\"4\" width=\"320\" height=\"52\" rx=\"6\"/><text class=\"lbl\" x=\"170\" y=\"28\" text-anchor=\"middle\">[5m]</text><text class=\"cap sm\" x=\"170\" y=\"44\" text-anchor=\"middle\">3 rows with 20 values each</text><rect class=\"card acc\" x=\"10\" y=\"82\" width=\"320\" height=\"52\" rx=\"6\"/><text class=\"lbl on-acc\" x=\"170\" y=\"106\" text-anchor=\"middle\">rate()</text><text class=\"cap sm on-acc\" x=\"170\" y=\"122\" text-anchor=\"middle\">3 rows: about 1.7 each second</text><line class=\"ln\" x1=\"170\" y1=\"60\" x2=\"170\" y2=\"77\"/><path class=\"ah\" d=\"M170 77L173.6 69.0L166.4 69.0Z\"/><rect class=\"card sky\" x=\"10\" y=\"160\" width=\"320\" height=\"52\" rx=\"6\"/><text class=\"lbl\" x=\"170\" y=\"184\" text-anchor=\"middle\">sum()</text><text class=\"cap sm\" x=\"170\" y=\"200\" text-anchor=\"middle\">1 row: about 5 each second</text><line class=\"ln\" x1=\"170\" y1=\"138\" x2=\"170\" y2=\"155\"/><path class=\"ah\" d=\"M170 155L173.6 147.0L166.4 147.0Z\"/><rect class=\"card mint\" x=\"10\" y=\"238\" width=\"320\" height=\"52\" rx=\"6\"/><text class=\"lbl\" x=\"170\" y=\"262\" text-anchor=\"middle\">* 60</text><text class=\"cap sm\" x=\"170\" y=\"278\" text-anchor=\"middle\">1 row: about 300 each minute</text><line class=\"ln\" x1=\"170\" y1=\"216\" x2=\"170\" y2=\"233\"/><path class=\"ah\" d=\"M170 233L173.6 225.0L166.4 225.0Z\"/></svg>",
+    "caption": "Measured on the test Mac, with a script that sends 5 payments each second."
+   },
+   "try": {
+    "title": "Three copies, one answer",
+    "minutes": 8,
+    "steps": [
+     "Run the first three lines of the box. They start two more copies, and wait two minutes.",
+     "Run the next two lines. Compare three rows with one row.",
+     "Run the line with the division. It is the error share, and it has no rows.",
+     "Run the last line. The words `or vector(0)` make a zero."
+    ],
+    "expect": "Three rows between 1.4 and 1.9, then one row near 5. Then `no rows`, and at the end `0`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "export COMPOSE_PROFILES=three\ndocker compose up -d --wait\nsleep 120\npython3 ask.py 'rate(shop_orders_total[1m])'\npython3 ask.py 'sum(rate(shop_orders_total[1m]))'\npython3 ask.py 'sum(rate(shop_responses_total{code=~\"5..\"}[1m])) / sum(rate(shop_responses_total[1m]))'\npython3 ask.py '(sum(rate(shop_responses_total{code=~\"5..\"}[1m])) or vector(0)) / sum(rate(shop_responses_total[1m]))'"
+    }
+   },
+   "q": "Three copies give three speeds. How do they become one answer?",
+   "next": "The shop answers, and nothing fails. But is it fast?",
+   "refs": [
+    {
+     "title": "Prometheus: operators",
+     "url": "https://prometheus.io/docs/prometheus/latest/querying/operators/",
+     "kind": "docs"
+    },
+    {
+     "title": "Prometheus: query functions",
+     "url": "https://prometheus.io/docs/prometheus/latest/querying/functions/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "How slow is it?",
+   "steps": [
+    16,
+    18
+   ],
+   "still": "17.96",
+   "body": "Ask the histogram for p95, and you know the time that 95 of 100 requests do not exceed. The query has three layers: the speed of each box, the sum of all copies, and the function.\n\n```text\n$ python3 ask.py 'sum by (le) (rate(shop_response_seconds_bucket{path=\"/pay\"}[5m]))'\n{le=\"+Inf\"}  4.9922675945324055\n{le=\"0.01\"}  4.6507422063333275\n{le=\"0.025\"}  4.91741007075957\n{le=\"0.05\"}  4.971020598650169\n{le=\"0.1\"}  4.978234574837062\n{le=\"0.3\"}  4.98875933960857\n{le=\"0.5\"}  4.9922675945324055\n{le=\"1.0\"}  4.9922675945324055\n{le=\"2.5\"}  4.9922675945324055\n$ python3 ask.py 'histogram_quantile(0.95, sum by (le) (rate(shop_response_seconds_bucket[5m])))'\n0.015111353028088107\n```\n\nThe label `le` is the limit of a box in seconds, and `+Inf` has all requests. `histogram_quantile` needs this label. Without it, the answer is `no rows`.\n\nThe box that contains number 95 is known, but the place in the box is not. Prometheus acts as if the requests lie evenly in it. So the answer is only as exact as the box is narrow. The test with the frozen store shows it:\n\n| | Before | Store frozen for 2 minutes |\n|---|---|---|\n| Orders for each minute | about 300 | about 180 |\n| Error share | 0 | 0.40 |\n| p95 | 0.015 s | 2.3 s |\n\nEach frozen payment waited 1 second, because this is the time limit of the shop. This is a little more than the box `1.0`, so the next box counts it, and that one ends at 2.5. The estimate is 2.3 seconds.\n\nSo put a limit exactly at the number that you promise. The promise of a shop can be \"95 percent of the payments in 0.3 seconds\". Then you do not need an estimate, because the box counts it:\n\n```text\n$ python3 ask.py 'sum(rate(shop_response_seconds_bucket{le=\"0.3\"}[5m])) / sum(rate(shop_response_seconds_count[5m]))'\n0.9992997183841542\n```\n\nAnd never look at p95 alone. In another test, the store did not freeze: it was stopped. Then each payment failed fast. The error share was 1, so all failed, but p95 was only 0.08 seconds. A fast failure makes the shop look fast.",
+   "try": {
+    "title": "Freeze the store, and look at three answers",
+    "minutes": 8,
+    "steps": [
+     "Run the first line of the box. It is p95 of a healthy shop.",
+     "Run the next two lines. They freeze Redis, and wait 90 seconds.",
+     "Run the three queries: orders for each minute, error share, p95.",
+     "Run the last line. The store runs again."
+    ],
+    "expect": "p95 is less than 0.1 seconds at first. Then the orders are 0, the error share is 1, and p95 is near 2.4 seconds. The window is only one minute, so no good payment is in it.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "python3 ask.py 'histogram_quantile(0.95, sum by (le) (rate(shop_response_seconds_bucket[1m])))'\ndocker compose pause redis\nsleep 90\npython3 ask.py 'sum(rate(shop_orders_total[1m])) * 60'\npython3 ask.py 'sum(rate(shop_responses_total{code=~\"5..\"}[1m])) / sum(rate(shop_responses_total[1m]))'\npython3 ask.py 'histogram_quantile(0.95, sum by (le) (rate(shop_response_seconds_bucket[1m])))'\ndocker compose unpause redis"
+    }
+   },
+   "no_figure": "Two moments of one test with three numbers are a table, and the film shows the boxes.",
+   "q": "The shop answers, and nothing fails. But is it fast?",
+   "next": "The queries are long now. Where do you keep them?",
+   "refs": [
+    {
+     "title": "Prometheus: histograms and summaries",
+     "url": "https://prometheus.io/docs/practices/histograms/",
+     "kind": "docs"
+    },
+    {
+     "title": "Prometheus: query functions",
+     "url": "https://prometheus.io/docs/prometheus/latest/querying/functions/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Keep the answer as a rule",
+   "steps": [
+    19,
+    21
+   ],
+   "still": "21.96",
+   "body": "Write a query as a rule when two people or two programs need the same answer. This is the complete file:\n\n```yaml prometheus/rules/shop.yml:7\n# Three questions that Prometheus asks itself every 15 seconds.\n# Each answer gets a new name, and it is a time series of its own.\ngroups:\n  - name: shop\n    interval: 15s\n    rules:\n      - record: job:shop_orders:rate5m\n        expr: sum by (job) (rate(shop_orders_total[5m]))\n\n      - record: job:shop_errors_per_response:ratio_rate5m\n        expr: |\n          (sum by (job) (rate(shop_responses_total{code=~\"5..\"}[5m]))\n            or 0 * sum by (job) (rate(shop_responses_total[5m])))\n          / sum by (job) (rate(shop_responses_total[5m]))\n\n      - record: job:shop_response_seconds:p95_5m\n        expr: |\n          histogram_quantile(0.95, sum by (job, le) (\n            rate(shop_response_seconds_bucket[5m])))\n```\n\n`record` is the new name, and `expr` is the query. A `|` permits more than one line. The second rule has another form of `or vector(0)`: zero times all answers. The result has the label `job` on both sides, and `vector(0)` has no label.\n\nThe names follow the documentation, with a colon between three pieces:\n\n| Piece | In `job:shop_orders:rate5m` | It says |\n|---|---|---|\n| Level | `job` | Which labels stay |\n| Metric | `shop_orders` | The name, with no `_total` after a rate |\n| Operation | `rate5m` | What the rule did |\n\nA rule keeps the number for each second. The graph multiplies by 60. So each rule has the same unit, and nobody must guess.\n\nPrometheus reads the file only when its own file names it. These two lines go to the end of `prometheus/query.yml`:\n\n```yaml prometheus/query.yml\nrule_files:\n  - rules/*.yml\n```\n\nCheck the form before the restart, and ask for the new name after it:\n\n```text\n$ docker compose exec prometheus promtool check rules \\\n  /etc/prometheus/rules/shop.yml\nChecking /etc/prometheus/rules/shop.yml\n  SUCCESS: 3 rules found\n$ python3 ask.py 'job:shop_orders:rate5m * 60'\n{job=\"shop\"}  299.9954497613434\n$ python3 ask.py 'job:shop_errors_per_response:ratio_rate5m'\njob:shop_errors_per_response:ratio_rate5m{job=\"shop\"}  0\n$ python3 ask.py 'job:shop_response_seconds:p95_5m'\njob:shop_response_seconds:p95_5m{job=\"shop\"}  0.018942304595363526\n```\n\n`promtool` looks only at the form. A wrong name of a metric is good for it, and the rule then gives no rows. So ask one time for each new name.\n\nA rule costs something too. Its answer is a new time series, and Prometheus runs the query every 15 seconds, also when nobody looks. Use `sum` in a rule, so that few rows stay.",
+   "try": {
+    "title": "Load three rules",
+    "minutes": 8,
+    "steps": [
+     "Open `prometheus/rules/shop.yml`, and read the three queries.",
+     "Run the first line of the box. It checks the form of the file.",
+     "Open `prometheus/query.yml`. Add two lines at the end: `rule_files:` and `  - rules/*.yml`, the second one with two spaces in front.",
+     "Run the next two lines. Prometheus starts again and runs the rules.",
+     "Run the last three lines. They ask for the three new names."
+    ],
+    "expect": "`SUCCESS: 3 rules found`, then three rows with the label `job=\"shop\"`. The first one is near 300. It can be lower when your last test was less than five minutes ago, and then the error share is more than 0.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker compose exec prometheus promtool check rules /etc/prometheus/rules/shop.yml\n# Now add the two lines to prometheus/query.yml\ndocker compose restart prometheus\nsleep 60\npython3 ask.py 'job:shop_orders:rate5m * 60'\npython3 ask.py 'job:shop_errors_per_response:ratio_rate5m'\npython3 ask.py 'job:shop_response_seconds:p95_5m'"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The part adds a table, the real outputs and the exact words.",
+   "q": "The queries are long now. Where do you keep them?",
+   "next": "When is all this too much?",
+   "refs": [
+    {
+     "title": "Prometheus: recording rules",
+     "url": "https://prometheus.io/docs/prometheus/latest/configuration/recording_rules/",
+     "kind": "docs"
+    },
+    {
+     "title": "Prometheus: names of recording rules",
+     "url": "https://prometheus.io/docs/practices/rules/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When you need it",
+   "steps": [
+    22,
+    24
+   ],
+   "still": "24.96",
+   "body": "Choose the source of the number by its question. PromQL is good for a speed, a share and a change over time.\n\n| Your question | Use |\n|---|---|\n| How many orders in the last minutes, and is it less than before? | `rate()` or `increase()` |\n| How many orders did the shop have on Friday, exactly? | The database of the shop |\n| How many requests wait now? | The gauge, with only its name: `shop_requests_now` |\n| What happened to the order of Bruno? | The log |\n| Is the shop there at all? | `up`, or a check from outside |\n\nWhy not count the orders with Prometheus? It sees the counter only at its visits. The orders between the last visit and a crash are in no value, and `increase()` calculates to the ends of the window. For a graph, this is good enough. For money, it is not.\n\nBefore you give a graph to other people, read it with these three questions:\n\n1. Does the title have a unit? \"Orders for each minute\" is clear, and \"Orders\" is not.\n2. What does the line do at a restart? Restart one copy in a test, and look.\n3. What does an empty graph mean? Write it below the graph, or make a zero with `or vector(0)`.\n\nThree queries are a good start for each service: how many requests, how many fail, how slow. The words for this are rate, errors and duration, in short RED.",
+   "try": {
+    "title": "Compare Prometheus with the store",
+    "minutes": 4,
+    "steps": [
+     "Run the first line of the box. The number is the last order in the store, so it is the exact count.",
+     "Run the second line. It adds the raw counters of the three copies.",
+     "Say where the difference comes from.",
+     "Run the last line. It removes the containers and all numbers."
+    ],
+    "expect": "The store has more orders than the counters. The orders before the restart in the first box are in the store, but the counter of this copy began again at zero.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "docker compose exec redis redis-cli get last-order\npython3 ask.py 'sum(shop_orders_total)'\ndocker compose down -v"
+    }
+   },
+   "no_figure": "Five questions with one answer each are a table.",
+   "q": "When is all this too much?",
+   "next": "The queries give good answers now, but only when somebody looks. Who looks on a Saturday evening? The lesson [Alarms with Prometheus and Alertmanager](#d52) lets a query ring.",
+   "refs": [
+    {
+     "title": "Prometheus: query functions",
+     "url": "https://prometheus.io/docs/prometheus/latest/querying/functions/",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 1,
+ "analogy": "The film compares the counter with a step counter on your arm.\n\nThe step counter only goes up, and one look does not say if you walk or sit. Two looks with their times give your speed. A new battery sets it to zero, but you walk on, and two new looks show it. This picture stops at one place. The steps of a day are a good number, because each day has a start. A program counts from its last start, and nobody asks for this number.",
+ "in_your_world": "You meet PromQL in the settings of each Grafana panel that has Prometheus as its source, and in each alert rule of Prometheus. Ready dashboards for Kubernetes are full of `sum by (...) (rate(...[5m]))`. Some cloud services for metrics accept PromQL too, so the same queries work there.",
+ "mistake": "The usual mistake is `sum(shop_orders_total)` on a dashboard with the title \"Orders\". It looks good for weeks, because the line goes up. Then a new version starts, and the line falls. Use `sum(rate(shop_orders_total[5m])) * 60`, and write the unit into the title: \"Orders for each minute\".",
+ "compare": {
+  "title": "Which query for which kind of metric?",
+  "head": [
+   "Kind",
+   "Query",
+   "It answers"
+  ],
+  "rows": [
+   [
+    "Gauge",
+    "`shop_requests_now`",
+    "How much is it now?"
+   ],
+   [
+    "Counter",
+    "`sum(rate(shop_orders_total[5m]))`",
+    "How fast does it grow?"
+   ],
+   [
+    "Two counters",
+    "`sum(rate(errors)) / sum(rate(all))`",
+    "Which share?"
+   ],
+   [
+    "Histogram",
+    "`histogram_quantile(0.95, sum by (le) (rate(..._bucket[5m])))`",
+    "How slow are the slow ones?"
+   ]
+  ],
+  "note": "Look at the end of the name: `_total` is a counter, and `_bucket` is a histogram. Both need `rate()`. A gauge does not."
+ },
+ "worked": {
+  "title": "Is the shop good enough for its promise?",
+  "steps": [
+   {
+    "say": "The team promises: 99.9 percent of the payments get a good answer. Leo wants this number as one query."
+   },
+   {
+    "say": "He begins on the inside, with the rows for the good payments. Their code is 201.",
+    "code": "shop_responses_total{path=\"/pay\", code=\"201\"}",
+    "lang": "text"
+   },
+   {
+    "say": "It is a counter, so a window and `rate()` come around it.",
+    "code": "rate(shop_responses_total{path=\"/pay\", code=\"201\"}[5m])",
+    "lang": "text"
+   },
+   {
+    "say": "Three copies give three rows, so `sum` comes around it. The other side is the same with all codes.",
+    "code": "sum(rate(shop_responses_total{path=\"/pay\", code=\"201\"}[5m]))\n/ sum(rate(shop_responses_total{path=\"/pay\"}[5m]))",
+    "lang": "text"
+   },
+   {
+    "say": "Now the check with numbers. With 5 payments each second and one failure in 50, the good ones are 4.9 each second.",
+    "code": "4.9 / 5 = 0.98, so 98 percent. The promise is 99.9 percent.",
+    "lang": "text"
+   },
+   {
+    "say": "What happens when all payments fail? The upper side has old rows with the speed 0, so the answer is 0, and this is right. But with new copies, a row with 201 does not exist, and the answer is empty. So an alarm also needs a rule for \"no answer\"."
+   }
+  ]
+ },
+ "lab": {
+  "title": "Repair five bad queries",
+  "minutes": 20,
+  "files": [
+   "labs/bookshop-watch/bad-queries.txt",
+   "labs/bookshop-watch/compose.query.yaml",
+   "labs/bookshop-watch/prometheus/query.yml",
+   "labs/bookshop-watch/prometheus/rules/shop.yml"
+  ],
+  "run": "export COMPOSE_FILE=compose.yaml:compose.watch.yaml:compose.query.yaml\nexport COMPOSE_PROFILES=three\ndocker compose up -d --wait\nsleep 100\ndocker compose restart shop2\nsleep 40\nwhile read -r q; do echo \"$q\"; python3 ask.py \"$q\"; done < bad-queries.txt",
+  "steps": [
+   "Run the commands above. They start the shop, restart one copy, and ask each query of the file `bad-queries.txt`.",
+   "For each of the five queries, write one sentence: what is wrong?",
+   "Write the file `good-queries.txt` with five repaired queries: orders each minute (three times), the error share, p95.",
+   "Run the last line of the box again, with `good-queries.txt`.",
+   "Run `docker compose down -v`."
+  ],
+  "hints": [
+   "Query 1 has no speed. Query 2 has the wrong order. Query 3 has a window that is too short.",
+   "Query 4 has `=` with a pattern, and it does not divide. Add `or vector(0)`, because the shop has no error.",
+   "Query 5 loses a label that `histogram_quantile` needs."
+  ],
+  "done_when": "The first three repaired queries give the same number, between 270 and 300. In the test, the bad query 2 gave 757. The error share is 0, and p95 is a time in seconds."
+ },
+ "drill": {
+  "title": "Calculate a rate by hand",
+  "minutes": 4,
+  "prompt": "Close this page. A counter has these values, one every 15 seconds: 940, 970, 1000, 20, 50. Write down: how many restarts does the window have? How much did the counter grow in all? How many is this for each second? And what does a graph of the raw counter show?",
+  "answer": {
+   "lang": "md",
+   "src": "1. One restart, between 1000 and 20.\n2. The growth is 30 + 30 + 20 + 30 = 110. After the restart, the count begins at zero, so the 20 are new.\n3. Four times 15 seconds are 60 seconds. 110 / 60 is about 1.8 each second.\n4. The raw graph falls from 1000 to 20, and it looks as if all orders stopped."
+  }
+ },
+ "recap": [
+  "A raw counter falls to zero at each restart, so do not show it to a person.",
+  "A query is a name with labels in braces. The answer `no rows` is not zero.",
+  "`rate()` takes a window of values, and gives the growth for each second. It sees a restart.",
+  "First `rate()`, then `sum by`. Errors divided by all answers give the error share.",
+  "p95 is the time that 95 of 100 requests do not exceed. It is an estimate from the boxes.",
+  "A recording rule keeps the answer of a query under a new name. For an exact number, ask the database."
+ ],
+ "quiz": [
+  {
+   "q": "A dashboard shows `sum(shop_orders_total)`. At 15:00 the line falls from 48,000 to 31,000. The shop has three copies. What is the most probable reason?",
+   "options": [
+    "17,000 customers cancelled their orders",
+    "One of the three copies started again",
+    "Prometheus lost its disk",
+    "The shop has fewer visitors"
+   ],
+   "answer": 1,
+   "why": "A counter goes down only at a restart. One copy began again at zero, and the two others kept their numbers."
+  },
+  {
+   "q": "Which query is right for the orders each minute of all copies?",
+   "options": [
+    "`sum(rate(shop_orders_total[5m])) * 60`",
+    "`rate(sum(shop_orders_total)[5m:]) * 60`",
+    "`sum(shop_orders_total) / 60`",
+    "`rate(shop_orders_total) * 60`"
+   ],
+   "answer": 0,
+   "why": "First the rate of each copy, then the sum. The second form takes the restart of one copy as a new start of all orders. The third form is a raw counter, and the last one has no window."
+  },
+  {
+   "q": "The query for the error share gives `no rows`. The shop works, and it had no error since its start. What do you do?",
+   "options": [
+    "Nothing: `no rows` is the same as 0",
+    "Make the window longer",
+    "Put `or vector(0)` around the errors",
+    "Restart Prometheus"
+   ],
+   "answer": 2,
+   "why": "A row with a code such as 503 comes only after the first error. With no row, the division has no answer. `or vector(0)` gives a zero. A longer window finds no row either."
+  },
+  {
+   "q": "All payments wait exactly 1.1 seconds. The boxes have the limits 1 and 2.5 seconds. What does `histogram_quantile(0.95, ...)` say?",
+   "options": [
+    "1.1 seconds",
+    "1 second",
+    "More than 2 seconds",
+    "No rows"
+   ],
+   "answer": 2,
+   "why": "Prometheus knows only that the payments are between 1 and 2.5 seconds. It acts as if they lie evenly there, so number 95 of 100 is near the end of the box: 2.4 seconds."
+  },
+  {
+   "q": "The error budget of a shop is 0.1 percent of the requests. The error share of the last hour is 0.002. How fast does the shop use its budget?",
+   "from": "d49",
+   "options": [
+    "Half as fast as permitted",
+    "Exactly as fast as permitted",
+    "Two times as fast as permitted",
+    "Twenty times as fast as permitted"
+   ],
+   "answer": 2,
+   "why": "0.002 is 0.2 percent. The burn rate is the failed share divided by the budget: 0.2 / 0.1 = 2."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Query",
+   "plain": "A question to Prometheus. It only reads."
+  },
+  {
+   "term": "PromQL",
+   "plain": "The language of these questions."
+  },
+  {
+   "term": "Window",
+   "plain": "All values of a time, for example `[5m]`: the last five minutes."
+  },
+  {
+   "term": "rate()",
+   "plain": "The growth of a counter for each second, also over a restart."
+  },
+  {
+   "term": "sum by",
+   "plain": "Adds rows, and keeps only the labels that you name."
+  },
+  {
+   "term": "Error share",
+   "plain": "Failed requests divided by all requests."
+  },
+  {
+   "term": "p95",
+   "plain": "The time that 95 of 100 requests do not exceed."
+  },
+  {
+   "term": "Recording rule",
+   "plain": "A query that Prometheus runs again and again. It keeps the answer under a new name."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "python3 ask.py 'sum(rate(shop_orders_total[5m])) * 60'",
+   "what": "Orders for each minute, all copies together."
+  },
+  {
+   "cmd": "python3 ask.py '(sum(rate(shop_responses_total{code=~\"5..\"}[5m])) or vector(0)) / sum(rate(shop_responses_total[5m]))'",
+   "what": "The error share. It is 0 when no error exists."
+  },
+  {
+   "cmd": "python3 ask.py 'histogram_quantile(0.95, sum by (le) (rate(shop_response_seconds_bucket[5m])))'",
+   "what": "p95 in seconds, from the boxes of the histogram."
+  },
+  {
+   "cmd": "python3 ask.py 'shop_orders_total[1m]'",
+   "what": "Show the values in a window, with their times."
+  },
+  {
+   "cmd": "python3 ask.py 'resets(shop_orders_total[1h])'",
+   "what": "Count the restarts of the last hour."
+  },
+  {
+   "cmd": "docker compose exec prometheus promtool check rules /etc/prometheus/rules/shop.yml",
+   "what": "Check the form of a file with rules."
+  }
+ ],
+ "explain_back": {
+  "prompt": "Bruno asks: \"Why did the graph say zero, when the shop sold books all the time? And can I trust the new one?\" Answer him in four sentences, with no word of PromQL.",
+  "answer": "The old graph showed how many orders the program counted since its last start, and at noon we started a new version, so it began at zero. The orders themselves were never lost: they are all in the database. The new graph shows how many orders come in each minute, and it goes on when we start a new version. It is an estimate for the last five minutes, so for the exact number of a day, ask us for the number from the database."
+ },
+ "interview": [
+  {
+   "q": "Why do you use `rate()` with a counter?",
+   "a": "A counter says how many since the last start of the program. This number falls at each restart, and it does not say what happens now. `rate()` gives the growth for each second in a window, and it takes a fall as a restart, so the line goes on. I use a window of at least four times the scrape interval, so that one failed visit does no harm."
+  },
+  {
+   "q": "Why must `rate()` come before `sum()`?",
+   "a": "Only `rate()` can see a restart, and only in the counter of one copy. If I add the counters first, one restart makes the sum smaller. Then `rate()` takes the full rest of the sum as new requests, and the graph shows a peak that never happened."
+  },
+  {
+   "q": "What is p95, and what is wrong with the average of the p95 of three servers?",
+   "a": "95 of 100 requests are as fast as this time or faster. The average of three such values has no meaning, because a server with ten requests counts as much as one with ten thousand. I add the boxes of the histogram with `sum by (le)`, and ask one time. And I know that the answer is an estimate between two limits."
+  },
+  {
+   "q": "An error graph is empty. What can it mean?",
+   "a": "Three things: no error happened yet, the name or a label in the query is wrong, or the target is gone. I ask for the metric with no labels, and for `up`. For the graph, I add `or vector(0)` to the errors, so that a good day shows a zero."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "Why is the answer of `rate()` not exact? The first value and the last value of a window do not lie exactly at its two ends.\n\nTake a window of 60 seconds with a visit every 15 seconds. It has four values, and they are only 45 seconds apart from the first to the last. `rate()` calculates in three steps:\n\n```text\ngrowth between the first and the last value     225 orders in 45 seconds\nthe same speed up to the two ends of the window  300 orders in 60 seconds\ndivided by the length of the window              5 orders each second\n```\n\nThe second step is an estimate, called extrapolation. This is why `increase()` gives numbers that are not whole. If a gap at one end is much longer than the usual time between two visits, Prometheus does not go to the end. It adds only half of the usual time.\n\nTwo results follow from this:\n\n- A new time series begins with its first value. Orders before this visit are not in the growth. If the first value of a new copy is 40, `rate()` does not know if these 40 are new.\n- A rare event is hard to see. If a row with code 503 comes with the value 1 and stays there, its growth is 0. So the first error of a new row is not in the error share.\n\nFor the second case, let the program make the row at its start, with the value 0. In the Python library, one line does it:\n\n```python\nRESPONSES.labels(path=\"/pay\", code=\"503\")\n```\n\nThen the row exists before the first error, the query needs no `or vector(0)`, and the first error counts."
+ },
+ "sources": [
+  {
+   "title": "Prometheus: querying basics",
+   "url": "https://prometheus.io/docs/prometheus/latest/querying/basics/"
+  },
+  {
+   "title": "Prometheus: query functions",
+   "url": "https://prometheus.io/docs/prometheus/latest/querying/functions/"
+  },
+  {
+   "title": "Prometheus: histograms and summaries",
+   "url": "https://prometheus.io/docs/practices/histograms/"
+  },
+  {
+   "title": "Prometheus: recording rules",
+   "url": "https://prometheus.io/docs/prometheus/latest/configuration/recording_rules/"
+  },
+  {
+   "title": "Prometheus: names of recording rules",
+   "url": "https://prometheus.io/docs/practices/rules/"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. Leo is at the left, and Prometheus is in the middle. The disk with the values and their times is at the right. Bruno with his phone and the bookshop with its copies are below.",
+  "legend": [
+   [
+    "a visit",
+    "req"
+   ],
+   [
+    "a page or an answer",
+    "back"
+   ],
+   [
+    "a query",
+    "msg"
+   ],
+   [
+    "a value to the disk",
+    "write"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -275,
+    -136,
+    550,
+    362
+   ],
+   "phone": [
+    -207,
+    -170,
+    414,
+    394
+   ]
+  },
+  "slots": {
+   "leo": {
+    "wide": [
+     -210,
+     20
+    ],
+    "phone": [
+     -140,
+     27
+    ]
+   },
+   "post": {
+    "wide": [
+     0,
+     101
+    ],
+    "phone": [
+     0,
+     101
+    ]
+   },
+   "disk": {
+    "wide": [
+     210,
+     20
+    ],
+    "phone": [
+     140,
+     27
+    ]
+   },
+   "bruno": {
+    "wide": [
+     -140,
+     190
+    ],
+    "phone": [
+     -126,
+     188
+    ]
+   },
+   "shop": {
+    "wide": [
+     140,
+     190
+    ],
+    "phone": [
+     112,
+     188
+    ]
+   }
+  },
+  "things": {
+   "post": {
+    "kind": "CommandPost",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "Prometheus",
+    "opts": {
+     "on": "store"
+    }
+   },
+   "pl": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -2
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "pd": {
+    "kind": "LinkPoint",
+    "at": [
+     2,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "p1": {
+    "kind": "LinkPoint",
+    "at": [
+     1,
+     0
+    ],
+    "phone": [
+     1,
+     0
+    ]
+   },
+   "p2": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -1
+    ],
+    "phone": [
+     0,
+     -1
+    ]
+   },
+   "leo": {
+    "kind": "Person",
+    "at": [
+     -13,
+     -2
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Leo",
+    "opts": {
+     "role": "engineer",
+     "cut": "short",
+     "hair": "#8C9099",
+     "shirt": "#36425C",
+     "wears": "jumper",
+     "skin": "light",
+     "face": "right",
+     "hold": "laptop",
+     "glasses": true
+    }
+   },
+   "disk": {
+    "kind": "Cylinder",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "Disk",
+    "opts": {
+     "rx": 30,
+     "h": 30,
+     "icon": "database"
+    }
+   },
+   "bruno": {
+    "kind": "Person",
+    "at": [
+     1,
+     -11
+    ],
+    "phone": [
+     1,
+     -10
+    ],
+    "name": "Bruno",
+    "opts": {
+     "role": "engineer",
+     "cut": "crop",
+     "hair": "#9A9A98",
+     "shirt": "#5A5F4C",
+     "wears": "shirt",
+     "skin": "light",
+     "face": "right",
+     "hold": "phone"
+    }
+   },
+   "shop": {
+    "kind": "ClusterNode",
+    "at": [
+     11,
+     -1
+    ],
+    "phone": [
+     9,
+     -1
+    ],
+    "name": "Bookshop",
+    "opts": {
+     "pods": [
+      "on",
+      null,
+      null
+     ]
+    }
+   }
+  },
+  "links": {
+   "leo": [
+    "leo",
+    "pl",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "disk": [
+    "pd",
+    "disk",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "bruno": [
+    "p1",
+    "bruno",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "shop": [
+    "p2",
+    "shop",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "The line that fell to zero",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "leo",
+     "disk",
+     "bruno",
+     "shop"
+    ],
+    "set": {
+     "shop": {
+      "pods": [
+       "on",
+       null,
+       null
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "The shop counts each order, and Prometheus gets this number every 15 seconds.",
+      "voice": "The shop counts each order, and Prometheus gets this number every fifteen seconds.",
+      "mark": [
+       "shop"
+      ],
+      "move": [
+       [
+        "shop",
+        "req"
+       ],
+       [
+        "shop",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "shop",
+        "counter: 90,000",
+        "sand"
+       ]
+      ],
+      "links": {
+       "leo": "dashed",
+       "disk": "dashed",
+       "bruno": "dashed",
+       "shop": "solid"
+      }
+     },
+     {
+      "say": "At noon a new version starts, and its counter begins at zero.",
+      "mark": [
+       "shop"
+      ],
+      "move": [
+       [
+        "shop",
+        "req"
+       ],
+       [
+        "shop",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "shop",
+        "new version: counter 0",
+        "danger"
+       ]
+      ],
+      "set": {
+       "shop": {
+        "pods": [
+         "new",
+         null,
+         null
+        ]
+       }
+      },
+      "links": {
+       "leo": "dashed",
+       "disk": "dashed",
+       "bruno": "dashed",
+       "shop": "solid"
+      }
+     },
+     {
+      "say": "The graph asks for the raw counter, so Bruno sees almost zero.",
+      "mark": [
+       "bruno"
+      ],
+      "move": [
+       [
+        "bruno",
+        "msg",
+        0,
+        "back"
+       ],
+       [
+        "bruno",
+        "back",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "bruno",
+        "orders: almost 0",
+        "danger"
+       ]
+      ],
+      "links": {
+       "leo": "dashed",
+       "disk": "dashed",
+       "bruno": "solid",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "Customers order all the time, but he stops his campaign.",
+      "mark": [
+       "bruno"
+      ],
+      "notes": [
+       [
+        "shop",
+        "customers still order",
+        "mint"
+       ],
+       [
+        "bruno",
+        "campaign stopped",
+        "danger"
+       ]
+      ],
+      "links": {
+       "leo": "dashed",
+       "disk": "dashed",
+       "bruno": "dashed",
+       "shop": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "A raw counter falls at each restart."
+    ],
+    "part": 0
+   },
+   {
+    "title": "Ask with a name",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "leo",
+     "disk",
+     "bruno",
+     "shop"
+    ],
+    "set": {
+     "shop": {
+      "pods": [
+       "on",
+       null,
+       null
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Leo sends a query, and the name of the counter is enough.",
+      "mark": [
+       "leo"
+      ],
+      "move": [
+       [
+        "leo",
+        "msg"
+       ],
+       [
+        "leo",
+        "back",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "leo",
+        "only a name",
+        "violet"
+       ]
+      ],
+      "links": {
+       "leo": "solid",
+       "disk": "dashed",
+       "bruno": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "Prometheus reads the newest value of each row from its disk.",
+      "mark": [
+       "disk"
+      ],
+      "move": [
+       [
+        "disk",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "disk",
+        "newest values",
+        "violet"
+       ]
+      ],
+      "links": {
+       "leo": "dashed",
+       "disk": "solid",
+       "bruno": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "With a label in braces, Leo gets only the rows for the payments.",
+      "mark": [
+       "leo"
+      ],
+      "move": [
+       [
+        "leo",
+        "msg"
+       ],
+       [
+        "leo",
+        "back",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "leo",
+        "path=\"/pay\"",
+        "mint"
+       ]
+      ],
+      "links": {
+       "leo": "solid",
+       "disk": "dashed",
+       "bruno": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "No error has a row yet, so this query answers: no rows.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "leo",
+        "back",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "no rows is not 0",
+        "sand"
+       ]
+      ],
+      "links": {
+       "leo": "solid",
+       "disk": "dashed",
+       "bruno": "dashed",
+       "shop": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A query only reads. It changes nothing."
+    ],
+    "part": 1
+   },
+   {
+    "title": "From a number to a speed",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "leo",
+     "disk",
+     "bruno",
+     "shop"
+    ],
+    "set": {
+     "shop": {
+      "pods": [
+       "on",
+       null,
+       null
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "The window [5m] takes all values of the last five minutes.",
+      "voice": "The window takes all values of the last five minutes.",
+      "mark": [
+       "disk"
+      ],
+      "move": [
+       [
+        "disk",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "disk",
+        "back",
+        700,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "disk",
+        "20 values",
+        "violet"
+       ]
+      ],
+      "links": {
+       "leo": "dashed",
+       "disk": "solid",
+       "bruno": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "The function rate() divides the growth by the time: 5 each second.",
+      "voice": "The function rate divides the growth by the time: five each second.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "leo",
+        "back",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "rate: 5 each second",
+        "mint"
+       ]
+      ],
+      "links": {
+       "leo": "solid",
+       "disk": "dashed",
+       "bruno": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "Leo restarts the shop, and the raw counter falls.",
+      "mark": [
+       "shop"
+      ],
+      "move": [
+       [
+        "shop",
+        "req"
+       ],
+       [
+        "shop",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "shop",
+        "counter begins at 0",
+        "danger"
+       ]
+      ],
+      "set": {
+       "shop": {
+        "pods": [
+         "new",
+         null,
+         null
+        ]
+       }
+      },
+      "links": {
+       "leo": "dashed",
+       "disk": "dashed",
+       "bruno": "dashed",
+       "shop": "solid"
+      }
+     },
+     {
+      "say": "But rate() sees a smaller value, knows the restart, and counts on.",
+      "voice": "But rate sees a smaller value, knows the restart, and counts on.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "leo",
+        "back",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "still almost 5",
+        "mint"
+       ]
+      ],
+      "links": {
+       "leo": "solid",
+       "disk": "dashed",
+       "bruno": "dashed",
+       "shop": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A counter never goes down, so a fall is a restart."
+    ],
+    "part": 2
+   },
+   {
+    "title": "Add and divide",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "leo",
+     "disk",
+     "bruno",
+     "shop"
+    ],
+    "set": {
+     "shop": {
+      "pods": [
+       "on",
+       "on",
+       "on"
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Three copies of the shop run now, and each one counts for itself.",
+      "mark": [
+       "shop"
+      ],
+      "move": [
+       [
+        "shop",
+        "req"
+       ],
+       [
+        "shop",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "shop",
+        "3 copies, 3 counters",
+        "violet"
+       ]
+      ],
+      "links": {
+       "leo": "dashed",
+       "disk": "dashed",
+       "bruno": "dashed",
+       "shop": "solid"
+      }
+     },
+     {
+      "say": "First rate() makes a speed of each counter, then sum() adds them.",
+      "voice": "First rate makes a speed of each counter, then sum adds them.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "disk",
+        "back",
+        900,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "sum: 5 each second",
+        "mint"
+       ]
+      ],
+      "links": {
+       "leo": "dashed",
+       "disk": "solid",
+       "bruno": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "Errors divided by all answers give the error share.",
+      "mark": [
+       "leo"
+      ],
+      "move": [
+       [
+        "leo",
+        "msg"
+       ],
+       [
+        "leo",
+        "back",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "leo",
+        "errors / all",
+        "violet"
+       ]
+      ],
+      "links": {
+       "leo": "solid",
+       "disk": "dashed",
+       "bruno": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "With no error there is no row, so Leo adds: or vector(0).",
+      "voice": "With no error there is no row, so Leo adds the words: or vector zero.",
+      "mark": [
+       "leo"
+      ],
+      "move": [
+       [
+        "leo",
+        "msg"
+       ],
+       [
+        "leo",
+        "back",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "leo",
+        "error share: 0",
+        "mint"
+       ]
+      ],
+      "links": {
+       "leo": "solid",
+       "disk": "dashed",
+       "bruno": "dashed",
+       "shop": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "First rate, then sum. Never the other way."
+    ],
+    "part": 3
+   },
+   {
+    "title": "How slow is it?",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "leo",
+     "disk",
+     "bruno",
+     "shop"
+    ],
+    "set": {
+     "shop": {
+      "pods": [
+       "on",
+       "on",
+       "on"
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "The shop puts the time of each answer into boxes with limits.",
+      "mark": [
+       "shop"
+      ],
+      "move": [
+       [
+        "shop",
+        "req"
+       ],
+       [
+        "shop",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "shop",
+        "boxes: 0.01 to 2.5 s",
+        "violet"
+       ]
+      ],
+      "links": {
+       "leo": "dashed",
+       "disk": "dashed",
+       "bruno": "dashed",
+       "shop": "solid"
+      }
+     },
+     {
+      "say": "Prometheus adds the boxes, and looks for number 95 of 100.",
+      "voice": "Prometheus adds the boxes, and looks for number ninety-five of one hundred.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "disk",
+        "back",
+        900,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "p95: about 0.015 s",
+        "mint"
+       ]
+      ],
+      "links": {
+       "leo": "dashed",
+       "disk": "solid",
+       "bruno": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "Leo freezes the store, so each payment waits one second and fails.",
+      "mark": [
+       "shop"
+      ],
+      "move": [
+       [
+        "shop",
+        "req"
+       ],
+       [
+        "shop",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "shop",
+        "store frozen",
+        "danger"
+       ]
+      ],
+      "links": {
+       "leo": "dashed",
+       "disk": "dashed",
+       "bruno": "dashed",
+       "shop": "solid"
+      }
+     },
+     {
+      "say": "Now all three answers change: orders, errors and p95.",
+      "voice": "Now all three answers change: orders, errors, and P ninety-five.",
+      "mark": [
+       "leo"
+      ],
+      "move": [
+       [
+        "leo",
+        "msg"
+       ],
+       [
+        "leo",
+        "back",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "leo",
+        "errors: 40%",
+        "danger"
+       ],
+       [
+        "post",
+        "p95: about 2.3 s",
+        "danger"
+       ]
+      ],
+      "links": {
+       "leo": "solid",
+       "disk": "dashed",
+       "bruno": "dashed",
+       "shop": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "p95 is an estimate. It depends on the boxes."
+    ],
+    "part": 4
+   },
+   {
+    "title": "Keep the answer as a rule",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "leo",
+     "disk",
+     "bruno",
+     "shop"
+    ],
+    "set": {
+     "shop": {
+      "pods": [
+       "on",
+       "on",
+       "on"
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Leo writes the query one time, into a file with rules.",
+      "mark": [
+       "leo"
+      ],
+      "move": [
+       [
+        "leo",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "leo",
+        "rules/shop.yml",
+        "violet"
+       ]
+      ],
+      "links": {
+       "leo": "solid",
+       "disk": "dashed",
+       "bruno": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "Every 15 seconds, Prometheus asks itself this question.",
+      "voice": "Every fifteen seconds, Prometheus asks itself this question.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "disk",
+        "back",
+        900,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "query runs by itself",
+        "violet"
+       ]
+      ],
+      "links": {
+       "leo": "dashed",
+       "disk": "solid",
+       "bruno": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "It keeps each answer on its disk, under a new and short name.",
+      "mark": [
+       "disk"
+      ],
+      "move": [
+       [
+        "disk",
+        "write"
+       ]
+      ],
+      "notes": [
+       [
+        "disk",
+        "one short name",
+        "mint"
+       ]
+      ],
+      "links": {
+       "leo": "dashed",
+       "disk": "solid",
+       "bruno": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "The graph of Bruno asks only for this name.",
+      "mark": [
+       "bruno"
+      ],
+      "move": [
+       [
+        "bruno",
+        "msg",
+        0,
+        "back"
+       ],
+       [
+        "bruno",
+        "back",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "bruno",
+        "orders for each minute",
+        "mint"
+       ]
+      ],
+      "links": {
+       "leo": "dashed",
+       "disk": "dashed",
+       "bruno": "solid",
+       "shop": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "Be careful",
+     "A rule has no values from the time before it."
+    ],
+    "part": 5
+   },
+   {
+    "title": "When you need it",
+    "show": [
+     "post",
+     "pl",
+     "pd",
+     "p1",
+     "p2",
+     "leo",
+     "disk",
+     "bruno",
+     "shop"
+    ],
+    "set": {
+     "shop": {
+      "pods": [
+       "on",
+       "on",
+       "on"
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "For an invoice, ask the database of the shop, not Prometheus.",
+      "mark": [
+       "shop"
+      ],
+      "notes": [
+       [
+        "shop",
+        "database: exact number",
+        "sand"
+       ]
+      ],
+      "links": {
+       "leo": "dashed",
+       "disk": "dashed",
+       "bruno": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "Prometheus answers how fast, how many fail, and how slow.",
+      "mark": [
+       "post"
+      ],
+      "move": [
+       [
+        "leo",
+        "msg"
+       ],
+       [
+        "leo",
+        "back",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "post",
+        "speed, share, p95",
+        "violet"
+       ]
+      ],
+      "links": {
+       "leo": "solid",
+       "disk": "dashed",
+       "bruno": "dashed",
+       "shop": "dashed"
+      }
+     },
+     {
+      "say": "At noon a new version starts, and the counters begin at zero.",
+      "mark": [
+       "shop"
+      ],
+      "move": [
+       [
+        "shop",
+        "req"
+       ],
+       [
+        "shop",
+        "back",
+        1300,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "shop",
+        "new version: counter 0",
+        "sand"
+       ]
+      ],
+      "set": {
+       "shop": {
+        "pods": [
+         "new",
+         "new",
+         "new"
+        ]
+       }
+      },
+      "links": {
+       "leo": "dashed",
+       "disk": "dashed",
+       "bruno": "dashed",
+       "shop": "solid"
+      }
+     },
+     {
+      "say": "Bruno sees a line that goes on, and his campaign continues.",
+      "mark": [
+       "bruno"
+      ],
+      "move": [
+       [
+        "bruno",
+        "msg",
+        0,
+        "back"
+       ],
+       [
+        "bruno",
+        "back",
+        1300
+       ]
+      ],
+      "notes": [
+       [
+        "bruno",
+        "10 orders each minute",
+        "mint"
+       ]
+      ],
+      "links": {
+       "leo": "dashed",
+       "disk": "dashed",
+       "bruno": "solid",
+       "shop": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Put rate() around one raw counter today."
+    ],
+    "part": 6
+   }
+  ]
+ }
+}

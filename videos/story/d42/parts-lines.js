@@ -1,0 +1,26 @@
+// the commands of this film with their colours, made from commands.txt by redo/tools/zshlines.py
+Object.assign(KIT.LINES, {
+ "$ kubectl get pods -l app=bookshop": "<tspan fill=\"#3FD36B\">kubectl</tspan> get pods <tspan fill=\"#3CCFE0\">-l</tspan> app=bookshop",
+ "$ kubectl exec bookshop-7857677849-fjmjn \\": "<tspan fill=\"#3FD36B\">kubectl</tspan> exec bookshop-7857677849-fjmjn \\",
+ "    -- printenv DELIVERY_PRICE": "    <tspan fill=\"#3CCFE0\">--</tspan> printenv DELIVERY_PRICE",
+ "$ kubectl exec bookshop-7857677849-fmfc7 \\": "<tspan fill=\"#3FD36B\">kubectl</tspan> exec bookshop-7857677849-fmfc7 \\",
+ "$ kubectl exec bookshop-7857677849-sdfj2 \\": "<tspan fill=\"#3FD36B\">kubectl</tspan> exec bookshop-7857677849-sdfj2 \\",
+ "$ kubectl apply -f shop-config.yaml": "<tspan fill=\"#3FD36B\">kubectl</tspan> apply <tspan fill=\"#3CCFE0\">-f</tspan> <tspan fill=\"#D392F0\">shop-config.yaml</tspan>",
+ "$ kubectl exec deployment/bookshop \\": "<tspan fill=\"#3FD36B\">kubectl</tspan> exec deployment/bookshop \\",
+ "    -- python delivery.py": "    <tspan fill=\"#3CCFE0\">--</tspan> python <tspan fill=\"#D392F0\">delivery.py</tspan>",
+ "    -- python delivery.py 20": "    <tspan fill=\"#3CCFE0\">--</tspan> python <tspan fill=\"#D392F0\">delivery.py</tspan> 20",
+ "$ kubectl rollout restart deployment/bookshop": "<tspan fill=\"#3FD36B\">kubectl</tspan> rollout restart deployment/bookshop",
+ "$ kubectl exec -n test \\": "<tspan fill=\"#3FD36B\">kubectl</tspan> exec <tspan fill=\"#3CCFE0\">-n</tspan> test \\",
+ "    deployment/bookshop-file \\": "    deployment/bookshop-file \\",
+ "    -- python look.py": "    <tspan fill=\"#3CCFE0\">--</tspan> python <tspan fill=\"#D392F0\">look.py</tspan>",
+ "$ kubectl apply -f bookshop.yaml": "<tspan fill=\"#3FD36B\">kubectl</tspan> apply <tspan fill=\"#3CCFE0\">-f</tspan> <tspan fill=\"#D392F0\">bookshop.yaml</tspan>",
+ "$ kubectl describe pod bookshop-56f6f7b5b-hgsxm": "<tspan fill=\"#3FD36B\">kubectl</tspan> describe pod bookshop-56f6f7b5b-hgsxm",
+ "$ kubectl apply -f shop-config-2.yaml": "<tspan fill=\"#3FD36B\">kubectl</tspan> apply <tspan fill=\"#3CCFE0\">-f</tspan> <tspan fill=\"#D392F0\">shop-config-2.yaml</tspan>",
+ "$ kubectl rollout undo deployment/bookshop": "<tspan fill=\"#3FD36B\">kubectl</tspan> rollout undo deployment/bookshop",
+ "$ kubectl create secret generic shop-payment \\": "<tspan fill=\"#3FD36B\">kubectl</tspan> create secret generic shop-payment \\",
+ "    --from-env-file=payment.env": "    <tspan fill=\"#3CCFE0\">--from-env-file=payment.env</tspan>",
+ "$ kubectl get secret shop-payment -o yaml": "<tspan fill=\"#3FD36B\">kubectl</tspan> get secret shop-payment <tspan fill=\"#3CCFE0\">-o</tspan> yaml",
+ "$ echo Ymx1ZS10ZWFwb3QtNw== | base64 --decode": "<tspan fill=\"#3FD36B\">echo</tspan> Ymx1ZS10ZWFwb3QtNw== | <tspan fill=\"#3FD36B\">base64</tspan> <tspan fill=\"#3CCFE0\">--decode</tspan>",
+ "$ kubectl auth can-i get configmaps --as=support": "<tspan fill=\"#3FD36B\">kubectl</tspan> auth can-i get configmaps <tspan fill=\"#3CCFE0\">--as=support</tspan>",
+ "$ kubectl auth can-i get secrets --as=support": "<tspan fill=\"#3FD36B\">kubectl</tspan> auth can-i get secrets <tspan fill=\"#3CCFE0\">--as=support</tspan>"
+});

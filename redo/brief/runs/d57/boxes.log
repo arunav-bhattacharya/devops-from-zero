@@ -1,0 +1,121 @@
+
+## box 1: Play the eight seconds
+$ docker compose up -d --build
+
+ Container train-tickets-tracing-store-1 Started 
+ Container train-tickets-tracing-price-1 Started 
+ Container train-tickets-tracing-jaeger-1 Started 
+ Container train-tickets-tracing-payment-1 Started 
+ Container train-tickets-tracing-seat-1 Started 
+ Container train-tickets-tracing-collector-1 Started 
+ Container train-tickets-tracing-ticket-1 Started 
+$ sleep 10
+
+$ curl -X POST localhost:8000/orders/4901
+order 4901: seat 2B, 19.50 euros
+$ docker compose exec ticket python fill.py 40000
+40000 old carts are in the store
+$ curl -X POST localhost:8000/clean-up
+clean-up started
+$ sleep 1; curl -X POST localhost:8000/orders/4902
+order 4902: seat 3C, 19.50 euros
+$ docker compose logs --no-log-prefix | grep '"4902"'
+{"level": "INFO", "event": "ticket sold", "order": "4902", "ms": 4350.8}
+{"level": "INFO", "event": "payment taken", "order": "4902", "ms": 26.6}
+{"level": "INFO", "event": "seat found", "order": "4902", "ms": 0.1}
+{"level": "INFO", "event": "price found", "order": "4902", "ms": 0.1}
+$ docker compose exec store redis-cli info commandstats | grep cmdstat_set:
+cmdstat_set:calls=40002,usec=13105,usec_per_call=0.33,rejected_calls=0,failed_calls=0
+
+## box 2: Read your first trace
+$ curl -X POST localhost:8000/orders/4905
+order 4905: seat 6B, 19.50 euros
+
+## box 3: Write the number yourself
+$ curl -H 'traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01' \
+    -X POST localhost:8000/orders/4903
+order 4903: seat 4D, 19.50 euros
+$ curl -H 'traceparent: 00-00000000000000000000000000000000-00f067aa0ba902b7-01' \
+    -X POST localhost:8000/orders/4906
+order 4906: seat 7C, 19.50 euros
+
+## box 4: Take the word away again
+$ docker compose up -d price
+$ sleep 6
+
+$ curl -X POST localhost:8000/orders/4908
+order 4908: seat 9A, 19.50 euros
+
+## box 5: Repair the wait, and prove it
+$ WORKERS=1 docker compose up -d ticket
+ Container train-tickets-tracing-ticket-1 Recreated 
+ Container train-tickets-tracing-ticket-1 Started 
+$ sleep 6
+
+$ docker compose exec ticket python fill.py 40000
+40000 old carts are in the store
+$ curl -X POST localhost:8000/clean-up
+clean-up started
+$ sleep 1; curl -X POST localhost:8000/orders/4902
+order 4902: seat 3C, 19.50 euros
+
+## box 6: Break the trace, then keep only some
+$ WITHOUT=requests docker compose up -d ticket
+ Container train-tickets-tracing-ticket-1 Recreated 
+ Container train-tickets-tracing-ticket-1 Started 
+$ sleep 6
+
+$ curl -X POST localhost:8000/orders/4904
+order 4904: seat 5A, 19.50 euros
+$ COLLECTOR=collector-few.yaml docker compose up -d
+ Container train-tickets-tracing-collector-1 Recreated 
+ Container train-tickets-tracing-ticket-1 Recreated 
+ Container train-tickets-tracing-collector-1 Started 
+ Container train-tickets-tracing-ticket-1 Started 
+$ sleep 6
+
+$ for n in $(seq 5001 5100); do curl -X POST localhost:8000/orders/$n; done
+(100 lines, one for each order)
+order 5100: seat 1A, 19.50 euros
+
+## box 7: Look at an order with an error
+$ docker compose up -d
+ Container train-tickets-tracing-collector-1 Recreated 
+ Container train-tickets-tracing-collector-1 Started 
+$ sleep 6
+
+$ docker compose stop payment
+ Container train-tickets-tracing-payment-1 Stopped 
+$ curl -o /dev/null -w '%{http_code}\n' -X POST localhost:8000/orders/5102
+500
+$ docker compose down
+ Container train-tickets-tracing-ticket-1 Stopped 
+ Container train-tickets-tracing-ticket-1 Removed 
+ Container train-tickets-tracing-payment-1 Stopped 
+ Container train-tickets-tracing-payment-1 Removed 
+ Container train-tickets-tracing-collector-1 Stopped 
+ Container train-tickets-tracing-collector-1 Removed 
+ Container train-tickets-tracing-store-1 Stopped 
+ Container train-tickets-tracing-store-1 Removed 
+ Container train-tickets-tracing-jaeger-1 Stopped 
+ Container train-tickets-tracing-jaeger-1 Removed 
+ Container train-tickets-tracing-price-1 Stopped 
+ Container train-tickets-tracing-price-1 Removed 
+ Container train-tickets-tracing-seat-1 Stopped 
+ Container train-tickets-tracing-seat-1 Removed 
+ Network train-tickets-tracing_default Removed 
+
+## the lab
+$ docker compose up -d --build ticket
+
+ Container train-tickets-tracing-seat-1 Started 
+ Container train-tickets-tracing-price-1 Started 
+ Container train-tickets-tracing-store-1 Started 
+ Container train-tickets-tracing-payment-1 Started 
+ Container train-tickets-tracing-jaeger-1 Started 
+ Container train-tickets-tracing-collector-1 Started 
+ Container train-tickets-tracing-ticket-1 Started 
+
+[left behind, remove it: container dfz-d57-train-tickets-tracing-collector-1 dfz-d57-train-tickets-tracing-jaeger-1 dfz-d57-train-tickets-tracing-payment-1 dfz-d57-train-tickets-tracing-price-1 dfz-d57-train-tickets-tracing-seat-1 dfz-d57-train-tickets-tracing-store-1 dfz-d57-train-tickets-tracing-ticket-1]
+
+[left behind, remove it: network dfz-d57-train-tickets-tracing_default]
