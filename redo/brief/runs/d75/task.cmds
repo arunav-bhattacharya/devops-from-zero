@@ -1,0 +1,24 @@
+## the task: the full way, while look.py runs
+$ docker compose up -d --build --wait
+$ docker compose exec db psql -f /fill.sql
+&2 python3 look.py 100
+$ docker compose exec db psql -c "SET lock_timeout = '2s'" -c "ALTER TABLE booking ADD COLUMN key_code text"
+$ OLD=1 NEW=2 docker compose up -d --wait
+$ OLD=2 NEW=2 docker compose up -d --wait
+$ docker compose exec new python batches.py
+$ docker compose exec db psql -c "SELECT count(*) FROM booking WHERE key_code IS DISTINCT FROM code"
+$ OLD=2 NEW=3 docker compose up -d --wait
+$ OLD=2 NEW=2 docker compose up -d --wait
+$ OLD=2 NEW=3 docker compose up -d --wait
+$ OLD=3 NEW=3 docker compose up -d --wait
+$ docker compose exec db psql -c "SET lock_timeout = '2s'" -c "ALTER TABLE booking ALTER COLUMN code DROP NOT NULL"
+$ OLD=3 NEW=4 docker compose up -d --wait
+$ OLD=4 NEW=4 docker compose up -d --wait
+$ docker compose exec db psql -c "SET lock_timeout = '2s'" -c "ALTER TABLE booking DROP COLUMN code"
+=2
+$ docker compose exec db psql -c "SELECT * FROM booking WHERE number <= 5 ORDER BY number"
+## go deeper: the new column gets its strict rule in two short steps
+$ docker compose exec db psql -c '\timing on' -c "ALTER TABLE booking ADD CONSTRAINT key_code_there NOT NULL key_code NOT VALID" -c "ALTER TABLE booking VALIDATE CONSTRAINT key_code_there"
+$ docker compose exec db psql -c '\d booking'
+## go deeper: a script that tries again
+$ docker compose exec db psql -c "SELECT pg_size_pretty(pg_table_size('booking'))"

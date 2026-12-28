@@ -1,0 +1,501 @@
+
+## chapter 1: the table
+$ docker compose up -d --build --wait
+
+ Network wheelaway_default Creating 
+ Network wheelaway_default Created 
+ Container wheelaway-db-1 Creating 
+ Container wheelaway-db-1 Created 
+ Container wheelaway-new-1 Creating 
+ Container wheelaway-old-1 Creating 
+ Container wheelaway-new-1 Created 
+ Container wheelaway-old-1 Created 
+ Container wheelaway-db-1 Starting 
+ Container wheelaway-db-1 Started 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-old-1 Starting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Starting 
+ Container wheelaway-old-1 Started 
+ Container wheelaway-new-1 Started 
+ Container wheelaway-old-1 Waiting 
+ Container wheelaway-new-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Healthy 
+ Container wheelaway-old-1 Healthy 
+[20.7 s]
+A| wheelaway=# SELECT * FROM booking;
+ number | code 
+--------+------
+      1 | 2093
+      2 | 4417
+      3 | 8850
+(3 rows)
+
+A| wheelaway=# SELECT code FROM booking WHERE number = 2;
+ code 
+------
+ 4417
+(1 row)
+
+A| wheelaway=# SELECT key_code FROM booking WHERE number = 2;
+ERROR:  column "key_code" does not exist
+LINE 1: SELECT key_code FROM booking WHERE number = 2;
+               ^
+$ curl localhost:8001/code/2
+4417
+
+## chapter 2: the wrong way
+$ python3 look.py
+old copy, version 1: 5 of 5 good, 4417
+new copy, version 1: 5 of 5 good, 4417
+A| wheelaway=# ALTER TABLE booking RENAME COLUMN code TO key_code;
+ALTER TABLE
+$ python3 look.py
+old copy, version 1: 0 of 5 good, error: column "code" does not exist
+new copy, version 1: 0 of 5 good, error: column "code" does not exist
+$ NEW=4 docker compose up -d --wait new
+ Container wheelaway-db-1 Running 
+ Container wheelaway-new-1 Recreate 
+ Container wheelaway-new-1 Recreated 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Starting 
+ Container wheelaway-new-1 Started 
+ Container wheelaway-new-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Healthy 
+[4.3 s]
+$ python3 look.py
+old copy, version 1: 0 of 5 good, error: column "code" does not exist
+new copy, version 4: 5 of 5 good, 4417
+A| wheelaway=# SELECT * FROM booking;
+ number | key_code 
+--------+----------
+      1 | 2093
+      2 | 4417
+      3 | 8850
+(3 rows)
+
+
+## back: now the other copy fails
+A| wheelaway=# ALTER TABLE booking RENAME COLUMN key_code TO code;
+ALTER TABLE
+$ python3 look.py
+old copy, version 1: 5 of 5 good, 4417
+new copy, version 4: 0 of 5 good, error: column "key_code" does not exist
+$ OLD=1 NEW=1 docker compose up -d --wait
+ Container wheelaway-db-1 Running 
+ Container wheelaway-new-1 Recreate 
+ Container wheelaway-old-1 Recreate 
+ Container wheelaway-old-1 Recreated 
+ Container wheelaway-new-1 Recreated 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-old-1 Starting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Starting 
+ Container wheelaway-old-1 Started 
+ Container wheelaway-new-1 Started 
+ Container wheelaway-new-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-old-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Healthy 
+ Container wheelaway-old-1 Healthy 
+[4.0 s]
+
+## chapter 4: a transaction
+A| wheelaway=# BEGIN;
+BEGIN
+A| wheelaway=# UPDATE booking SET code = '8850' WHERE number = 2;
+UPDATE 1
+A| wheelaway=# UPDATE booking SET code = '4417' WHERE number = 3;
+UPDATE 1
+A| wheelaway=# SELECT * FROM booking ORDER BY number;
+ number | code 
+--------+------
+      1 | 2093
+      2 | 8850
+      3 | 4417
+(3 rows)
+
+A| wheelaway=# ROLLBACK;
+ROLLBACK
+A| wheelaway=# SELECT * FROM booking ORDER BY number;
+ number | code 
+--------+------
+      1 | 2093
+      2 | 4417
+      3 | 8850
+(3 rows)
+
+
+## a lock in two consoles
+A| wheelaway=# BEGIN;
+BEGIN
+A| wheelaway=# ALTER TABLE booking ADD COLUMN test text;
+ALTER TABLE
+B| wheelaway=# SELECT code FROM booking WHERE number = 2;
+[no answer yet]
+B| [no answer yet]
+A| wheelaway=# ROLLBACK;
+ROLLBACK
+B|  code       [after 5.7 s]
+------
+ 4417
+(1 row)
+
+
+## two readers do not wait
+A| wheelaway=# BEGIN;
+BEGIN
+A| wheelaway=# SELECT code FROM booking WHERE number = 2;
+ code 
+------
+ 4417
+(1 row)
+
+B| wheelaway=# SELECT code FROM booking WHERE number = 2;
+ code 
+------
+ 4417
+(1 row)
+
+A| wheelaway=# COMMIT;
+COMMIT
+
+## a reader beside a writer
+A| wheelaway=# BEGIN;
+BEGIN
+A| wheelaway=# UPDATE booking SET code = '9052' WHERE number = 2;
+UPDATE 1
+B| wheelaway=# SELECT code FROM booking WHERE number = 2;
+ code 
+------
+ 4417
+(1 row)
+
+A| wheelaway=# ROLLBACK;
+ROLLBACK
+
+## two million rows
+$ docker compose exec db psql -f /fill.sql
+INSERT 0 2000000
+[6.4 s]
+$ docker compose exec db psql -c "SELECT count(*) FROM booking"
+  count  
+---------
+ 2000003
+(1 row)
+A| wheelaway=# \timing on
+Timing is on.
+[terminal 2 starts: python3 look.py 5]
+A| wheelaway=# ALTER TABLE booking ADD COLUMN test text;
+ALTER TABLE
+Time: 6.769 ms
+[terminal 2] $ python3 look.py 5
+old copy, version 1: 25 of 25 good, 4417, slowest 0.07 s
+new copy, version 1: 25 of 25 good, 4417, slowest 0.06 s
+[5.3 s]
+A| wheelaway=# ALTER TABLE booking DROP COLUMN test;
+ALTER TABLE
+Time: 3.260 ms
+[terminal 2 starts: python3 look.py 25]
+A| wheelaway=# ALTER TABLE booking ADD COLUMN test uuid DEFAULT gen_random_uuid();
+[no answer yet]
+[terminal 2] $ python3 look.py 25
+old copy, version 1: 91 of 91 good, 4417, slowest 6.49 s
+new copy, version 1: 92 of 92 good, 4417, slowest 6.50 s
+[25.6 s]
+A| ALTER TABLE      [after 6.6 s]
+Time: 6600.367 ms (00:06.600)
+A| wheelaway=# ALTER TABLE booking DROP COLUMN test;
+ALTER TABLE
+Time: 57.628 ms
+
+## the report
+[terminal 3 starts: docker compose exec db psql -f /report.sql]
+[terminal 2 starts: python3 look.py 25]
+A| wheelaway=# ALTER TABLE booking ADD COLUMN key_code text;
+[no answer yet]
+[terminal 2] $ python3 look.py 25
+old copy, version 1: 43 of 43 good, 4417, slowest 16.50 s
+new copy, version 1: 43 of 43 good, 4417, slowest 16.51 s
+[25.6 s]
+[terminal 3] $ docker compose exec db psql -f /report.sql
+BEGIN
+ bookings 
+----------
+  2000003
+(1 row)
+
+ pg_sleep 
+----------
+ 
+(1 row)
+
+COMMIT
+[20.7 s]
+A| ALTER TABLE      [after 16.6 s]
+Time: 16557.518 ms (00:16.558)
+A| wheelaway=# ALTER TABLE booking DROP COLUMN key_code;
+ALTER TABLE
+Time: 57.103 ms
+
+## the same with lock_timeout
+[terminal 3 starts: docker compose exec db psql -f /report.sql]
+[terminal 2 starts: python3 look.py 10]
+A| wheelaway=# SET lock_timeout = '2s';
+SET
+Time: 3.830 ms
+A| wheelaway=# ALTER TABLE booking ADD COLUMN key_code text;
+[no answer yet]
+[terminal 2] $ python3 look.py 10
+old copy, version 1: 40 of 40 good, 4417, slowest 1.91 s
+new copy, version 1: 40 of 40 good, 4417, slowest 1.90 s
+[10.7 s]
+A| ERROR:  canceling statement due to lock timeout      [after 2.0 s]
+Time: 2002.351 ms (00:02.002)
+[terminal 3] $ docker compose exec db psql -f /report.sql
+BEGIN
+ bookings 
+----------
+  2000003
+(1 row)
+
+ pg_sleep 
+----------
+ 
+(1 row)
+
+COMMIT
+[20.5 s]
+
+## step one: add
+A| wheelaway=# ALTER TABLE booking ADD COLUMN key_code text;
+ALTER TABLE
+Time: 1.669 ms
+A| wheelaway=# SELECT * FROM booking ORDER BY number LIMIT 3;
+ number | code | key_code 
+--------+------+----------
+      1 | 2093 | 
+      2 | 4417 | 
+      3 | 8850 | 
+(3 rows)
+
+Time: 1.245 ms
+$ python3 look.py
+old copy, version 1: 5 of 5 good, 4417
+new copy, version 1: 5 of 5 good, 4417
+
+## step two: write to both
+$ OLD=1 NEW=2 docker compose up -d --wait
+ Container wheelaway-db-1 Running 
+ Container wheelaway-new-1 Recreate 
+ Container wheelaway-old-1 Running 
+ Container wheelaway-new-1 Recreated 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Starting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Started 
+ Container wheelaway-old-1 Waiting 
+ Container wheelaway-new-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-old-1 Healthy 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Healthy 
+[5.0 s]
+$ python3 look.py
+old copy, version 1: 5 of 5 good, 4417
+new copy, version 2: 5 of 5 good, 4417
+$ curl -d 7230 localhost:8002/code/4
+saved
+A| wheelaway=# SELECT * FROM booking ORDER BY number LIMIT 4;
+ number | code | key_code 
+--------+------+----------
+      1 | 2093 | 
+      2 | 4417 | 
+      3 | 8850 | 
+      4 | 7230 | 7230
+(4 rows)
+
+Time: 6.512 ms
+$ curl -X PUT -d 9052 localhost:8001/code/4
+saved
+A| wheelaway=# SELECT * FROM booking WHERE number = 4;
+ number | code | key_code 
+--------+------+----------
+      4 | 9052 | 7230
+(1 row)
+
+Time: 0.215 ms
+
+## the last old copy goes, then copy
+$ OLD=2 NEW=2 docker compose up -d --wait
+ Container wheelaway-db-1 Running 
+ Container wheelaway-new-1 Running 
+ Container wheelaway-old-1 Recreate 
+ Container wheelaway-old-1 Recreated 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-old-1 Starting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-old-1 Started 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-old-1 Waiting 
+ Container wheelaway-new-1 Waiting 
+ Container wheelaway-new-1 Healthy 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-old-1 Healthy 
+[5.4 s]
+$ docker compose exec new python batches.py
+2000004 rows in 201 batches, 21 s
+the slowest batch: 0.33 s
+[21.4 s]
+A| wheelaway=# SELECT count(*) FROM booking WHERE key_code IS DISTINCT FROM code;
+ count 
+-------
+     0
+(1 row)
+
+Time: 153.368 ms
+A| wheelaway=# SELECT * FROM booking ORDER BY number LIMIT 4;
+ number | code | key_code 
+--------+------+----------
+      1 | 2093 | 2093
+      2 | 4417 | 4417
+      3 | 8850 | 8850
+      4 | 9052 | 9052
+(4 rows)
+
+Time: 0.776 ms
+
+## step three: change
+$ OLD=2 NEW=3 docker compose up -d --wait
+ Container wheelaway-db-1 Running 
+ Container wheelaway-old-1 Running 
+ Container wheelaway-new-1 Recreate 
+ Container wheelaway-new-1 Recreated 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Starting 
+ Container wheelaway-new-1 Started 
+ Container wheelaway-new-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-old-1 Waiting 
+ Container wheelaway-old-1 Healthy 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Healthy 
+[4.2 s]
+$ python3 look.py
+old copy, version 2: 5 of 5 good, 4417
+new copy, version 3: 5 of 5 good, 4417
+$ OLD=3 NEW=3 docker compose up -d --wait
+ Container wheelaway-db-1 Running 
+ Container wheelaway-old-1 Recreate 
+ Container wheelaway-new-1 Running 
+ Container wheelaway-old-1 Recreated 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-old-1 Starting 
+ Container wheelaway-old-1 Started 
+ Container wheelaway-new-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-old-1 Waiting 
+ Container wheelaway-new-1 Healthy 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-old-1 Healthy 
+[4.0 s]
+
+## version four
+$ OLD=3 NEW=4 docker compose up -d --wait
+ Container wheelaway-db-1 Running 
+ Container wheelaway-new-1 Recreate 
+ Container wheelaway-old-1 Running 
+ Container wheelaway-new-1 Recreated 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Starting 
+ Container wheelaway-new-1 Started 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-old-1 Waiting 
+ Container wheelaway-new-1 Waiting 
+ Container wheelaway-old-1 Healthy 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Healthy 
+[3.8 s]
+$ curl -d 6618 localhost:8002/code/5
+error: null value in column "code" of relation "booking" violates not-null constraint
+A| wheelaway=# ALTER TABLE booking ALTER COLUMN code DROP NOT NULL;
+ALTER TABLE
+Time: 4.092 ms
+$ curl -d 6618 localhost:8002/code/5
+saved
+$ python3 look.py
+old copy, version 3: 5 of 5 good, 4417
+new copy, version 4: 5 of 5 good, 4417
+A| wheelaway=# SELECT * FROM booking ORDER BY number LIMIT 5;
+ number | code | key_code 
+--------+------+----------
+      1 | 2093 | 2093
+      2 | 4417 | 4417
+      3 | 8850 | 8850
+      4 | 9052 | 9052
+      5 |      | 6618
+(5 rows)
+
+Time: 0.452 ms
+
+## step four: remove
+$ OLD=4 NEW=4 docker compose up -d --wait
+ Container wheelaway-db-1 Running 
+ Container wheelaway-new-1 Running 
+ Container wheelaway-old-1 Recreate 
+ Container wheelaway-old-1 Recreated 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-old-1 Starting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-old-1 Started 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-old-1 Waiting 
+ Container wheelaway-new-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Healthy 
+ Container wheelaway-old-1 Healthy 
+[3.9 s]
+A| wheelaway=# ALTER TABLE booking DROP COLUMN code;
+ALTER TABLE
+Time: 3.188 ms
+A| wheelaway=# SELECT * FROM booking ORDER BY number LIMIT 5;
+ number | key_code 
+--------+----------
+      1 | 2093
+      2 | 4417
+      3 | 8850
+      4 | 9052
+      5 | 6618
+(5 rows)
+
+Time: 0.950 ms
+$ python3 look.py
+old copy, version 4: 5 of 5 good, 4417
+new copy, version 4: 5 of 5 good, 4417
+$ curl localhost:8002/code/2
+4417

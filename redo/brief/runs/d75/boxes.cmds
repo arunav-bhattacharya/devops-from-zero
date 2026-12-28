@@ -1,0 +1,59 @@
+## box 1: ask the table
+$ docker compose up -d --build --wait
+$ docker compose exec db psql -c "SELECT * FROM booking"
+$ docker compose exec db psql -c "SELECT code FROM booking WHERE number = 2"
+$ docker compose exec db psql -c "SELECT key_code FROM booking WHERE number = 2"
+$ curl localhost:8001/code/2
+## box 2: make the error, and take it back
+$ docker compose exec db psql -c "ALTER TABLE booking RENAME COLUMN code TO key_code"
+$ OLD=1 NEW=4 docker compose up -d --wait
+$ python3 look.py
+$ docker compose exec db psql -c "ALTER TABLE booking RENAME COLUMN key_code TO code"
+$ python3 look.py
+$ OLD=1 NEW=1 docker compose up -d --wait
+## box 3: what is new in each version
+$ diff versions/v1.py versions/v2.py
+$ diff versions/v2.py versions/v3.py
+$ diff versions/v3.py versions/v4.py
+## box 4: see who waits
+$ docker compose exec db psql -f /fill.sql
+$ docker compose exec db psql -c '\timing on' -c "ALTER TABLE booking ADD COLUMN test text"
+&2 python3 look.py 25
+... 2
+$ docker compose exec db psql -c '\timing on' -c "ALTER TABLE booking ADD COLUMN random uuid DEFAULT gen_random_uuid()"
+=2
+&2 docker compose exec db psql -f /report.sql
+... 2
+$ docker compose exec db psql -c "SET lock_timeout = '2s'" -c "ALTER TABLE booking DROP COLUMN test"
+=2
+$ docker compose exec db psql -c "SET lock_timeout = '2s'" -c "ALTER TABLE booking DROP COLUMN test"
+$ docker compose exec db psql -c "SET lock_timeout = '2s'" -c "ALTER TABLE booking DROP COLUMN random"
+## box 5: add, and write to both
+$ docker compose exec db psql -c "SET lock_timeout = '2s'" -c "ALTER TABLE booking ADD COLUMN key_code text"
+$ OLD=1 NEW=2 docker compose up -d --wait
+$ curl -d 7230 localhost:8002/code/4
+$ curl -X PUT -d 9052 localhost:8001/code/4
+$ docker compose exec db psql -c "SELECT * FROM booking WHERE number <= 4 ORDER BY number"
+## box 6: copy, and count
+$ OLD=2 NEW=2 docker compose up -d --wait
+$ docker compose exec db psql -c "SELECT count(*) FROM booking WHERE key_code IS DISTINCT FROM code"
+&2 python3 look.py 20 change
+... 2
+$ docker compose exec new python batches.py
+=2
+$ docker compose exec db psql -c "SELECT count(*) FROM booking WHERE key_code IS DISTINCT FROM code"
+## box 7: change, and remove
+$ OLD=2 NEW=3 docker compose up -d --wait
+$ python3 look.py
+$ OLD=3 NEW=4 docker compose up -d --wait
+$ curl -d 6618 localhost:8002/code/5
+$ docker compose exec db psql -c "ALTER TABLE booking ALTER COLUMN code DROP NOT NULL"
+$ curl -d 6618 localhost:8002/code/5
+$ curl localhost:8001/code/5
+$ OLD=4 NEW=4 docker compose up -d --wait
+$ docker compose exec db psql -c "SET lock_timeout = '2s'" -c "ALTER TABLE booking DROP COLUMN code"
+$ python3 look.py
+## box 8: a new name only in the answer
+$ docker compose exec db psql -c "SELECT key_code AS box_code FROM booking WHERE number = 2"
+$ docker compose down -v
+$ docker image rm wheelaway:1.0

@@ -1,0 +1,79 @@
+$ OLD=2 NEW=2 docker compose up -d --build --wait
+
+ Network wheelaway_default Creating 
+ Network wheelaway_default Created 
+ Container wheelaway-db-1 Creating 
+ Container wheelaway-db-1 Created 
+ Container wheelaway-old-1 Creating 
+ Container wheelaway-new-1 Creating 
+ Container wheelaway-old-1 Created 
+ Container wheelaway-new-1 Created 
+ Container wheelaway-db-1 Starting 
+ Container wheelaway-db-1 Started 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Starting 
+ Container wheelaway-old-1 Starting 
+ Container wheelaway-new-1 Started 
+ Container wheelaway-old-1 Started 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-old-1 Waiting 
+ Container wheelaway-new-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-old-1 Healthy 
+ Container wheelaway-new-1 Healthy 
+[8.4 s]
+$ docker compose exec db psql -f /fill.sql
+INSERT 0 2000000
+[15.1 s]
+$ docker compose exec db psql -c "ALTER TABLE booking ADD COLUMN key_code text"
+ALTER TABLE
+[2.1 s]
+
+## one UPDATE for all rows, and two customers who change the code of booking 2
+A| wheelaway=# \timing on
+Timing is on.
+[terminal 2 starts: python3 look.py 30 change]
+A| wheelaway=# UPDATE booking SET key_code = code;
+[no answer yet]
+[terminal 2] $ python3 look.py 30 change
+old copy, version 2: 23 of 23 good, saved, slowest 51.35 s
+new copy, version 2: 24 of 24 good, saved, slowest 9.43 s
+[80.0 s]
+A| UPDATE 2000003      [after 78.0 s]
+Time: 78133.236 ms (01:18.133)
+$ docker compose exec db psql -c "ALTER TABLE booking DROP COLUMN key_code" -c "ALTER TABLE booking ADD COLUMN key_code text" -c "VACUUM FULL booking"
+ALTER TABLE
+ALTER TABLE
+VACUUM
+[11.1 s]
+
+## one UPDATE for all rows, and two customers who read
+[terminal 2 starts: python3 look.py 30]
+A| wheelaway=# UPDATE booking SET key_code = code;
+[no answer yet]
+[terminal 2] $ python3 look.py 30
+old copy, version 2: 59 of 59 good, 4417, slowest 4.17 s
+new copy, version 2: 54 of 54 good, 4417, slowest 5.27 s
+[30.7 s]
+A| [no answer yet]
+$ docker compose exec db psql -c "ALTER TABLE booking DROP COLUMN key_code" -c "ALTER TABLE booking ADD COLUMN key_code text" -c "VACUUM FULL booking"
+ALTER TABLE
+ALTER TABLE
+VACUUM
+[152.1 s]
+
+## batches, and the same customers
+[terminal 2 starts: python3 look.py 30 change]
+$ docker compose exec new python batches.py
+1999887 rows in 201 batches, 58 s
+the slowest batch: 3.57 s
+[62.3 s]
+[terminal 2] $ python3 look.py 30 change
+old copy, version 2: 60 of 60 good, saved, slowest 2.75 s
+new copy, version 2: 66 of 66 good, saved, slowest 2.69 s
+[30.6 s]
+A| wheelaway=# SELECT count(*) FROM booking WHERE key_code IS DISTINCT FROM code;
+[no answer yet]

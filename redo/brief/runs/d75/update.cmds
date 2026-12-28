@@ -1,0 +1,24 @@
+$ OLD=2 NEW=2 docker compose up -d --build --wait
+$ docker compose exec db psql -f /fill.sql
+$ docker compose exec db psql -c "ALTER TABLE booking ADD COLUMN key_code text"
+## one UPDATE for all rows, and two customers who change the code of booking 2
+A> \timing on
+&2 python3 look.py 30 change
+... 2
+A> UPDATE booking SET key_code = code;
+=2
+A?
+$ docker compose exec db psql -c "ALTER TABLE booking DROP COLUMN key_code" -c "ALTER TABLE booking ADD COLUMN key_code text" -c "VACUUM FULL booking"
+## one UPDATE for all rows, and two customers who read
+&2 python3 look.py 30
+... 2
+A> UPDATE booking SET key_code = code;
+=2
+A?
+$ docker compose exec db psql -c "ALTER TABLE booking DROP COLUMN key_code" -c "ALTER TABLE booking ADD COLUMN key_code text" -c "VACUUM FULL booking"
+## batches, and the same customers
+&2 python3 look.py 30 change
+... 2
+$ docker compose exec new python batches.py
+=2
+A> SELECT count(*) FROM booking WHERE key_code IS DISTINCT FROM code;

@@ -1,0 +1,110 @@
+## chapter 1: the table
+$ docker compose up -d --build --wait
+A> SELECT * FROM booking;
+A> SELECT code FROM booking WHERE number = 2;
+A> SELECT key_code FROM booking WHERE number = 2;
+$ curl localhost:8001/code/2
+## chapter 2: the wrong way
+$ python3 look.py
+A> ALTER TABLE booking RENAME COLUMN code TO key_code;
+$ python3 look.py
+$ NEW=4 docker compose up -d --wait new
+$ python3 look.py
+A> SELECT * FROM booking;
+## back: now the other copy fails
+A> ALTER TABLE booking RENAME COLUMN key_code TO code;
+$ python3 look.py
+$ OLD=1 NEW=1 docker compose up -d --wait
+## chapter 4: a transaction
+A> BEGIN;
+A> UPDATE booking SET code = '8850' WHERE number = 2;
+A> UPDATE booking SET code = '4417' WHERE number = 3;
+A> SELECT * FROM booking ORDER BY number;
+A> ROLLBACK;
+A> SELECT * FROM booking ORDER BY number;
+## a lock in two consoles
+A> BEGIN;
+A> ALTER TABLE booking ADD COLUMN test text;
+B> SELECT code FROM booking WHERE number = 2;
+... 5
+B?
+A> ROLLBACK;
+B?
+## two readers do not wait
+A> BEGIN;
+A> SELECT code FROM booking WHERE number = 2;
+B> SELECT code FROM booking WHERE number = 2;
+A> COMMIT;
+## a reader beside a writer
+A> BEGIN;
+A> UPDATE booking SET code = '9052' WHERE number = 2;
+B> SELECT code FROM booking WHERE number = 2;
+A> ROLLBACK;
+## two million rows
+$ docker compose exec db psql -f /fill.sql
+$ docker compose exec db psql -c "SELECT count(*) FROM booking"
+A> \timing on
+&2 python3 look.py 5
+... 2
+A> ALTER TABLE booking ADD COLUMN test text;
+=2
+A> ALTER TABLE booking DROP COLUMN test;
+&2 python3 look.py 25
+... 2
+A> ALTER TABLE booking ADD COLUMN test uuid DEFAULT gen_random_uuid();
+=2
+A?
+A> ALTER TABLE booking DROP COLUMN test;
+## the report
+&3 docker compose exec db psql -f /report.sql
+... 2
+&2 python3 look.py 25
+... 2
+A> ALTER TABLE booking ADD COLUMN key_code text;
+=2
+=3
+A?
+A> ALTER TABLE booking DROP COLUMN key_code;
+## the same with lock_timeout
+&3 docker compose exec db psql -f /report.sql
+... 2
+&2 python3 look.py 10
+... 2
+A> SET lock_timeout = '2s';
+A> ALTER TABLE booking ADD COLUMN key_code text;
+=2
+A?
+=3
+## step one: add
+A> ALTER TABLE booking ADD COLUMN key_code text;
+A> SELECT * FROM booking ORDER BY number LIMIT 3;
+$ python3 look.py
+## step two: write to both
+$ OLD=1 NEW=2 docker compose up -d --wait
+$ python3 look.py
+$ curl -d 7230 localhost:8002/code/4
+A> SELECT * FROM booking ORDER BY number LIMIT 4;
+$ curl -X PUT -d 9052 localhost:8001/code/4
+A> SELECT * FROM booking WHERE number = 4;
+## the last old copy goes, then copy
+$ OLD=2 NEW=2 docker compose up -d --wait
+$ docker compose exec new python batches.py
+A> SELECT count(*) FROM booking WHERE key_code IS DISTINCT FROM code;
+A> SELECT * FROM booking ORDER BY number LIMIT 4;
+## step three: change
+$ OLD=2 NEW=3 docker compose up -d --wait
+$ python3 look.py
+$ OLD=3 NEW=3 docker compose up -d --wait
+## version four
+$ OLD=3 NEW=4 docker compose up -d --wait
+$ curl -d 6618 localhost:8002/code/5
+A> ALTER TABLE booking ALTER COLUMN code DROP NOT NULL;
+$ curl -d 6618 localhost:8002/code/5
+$ python3 look.py
+A> SELECT * FROM booking ORDER BY number LIMIT 5;
+## step four: remove
+$ OLD=4 NEW=4 docker compose up -d --wait
+A> ALTER TABLE booking DROP COLUMN code;
+A> SELECT * FROM booking ORDER BY number LIMIT 5;
+$ python3 look.py
+$ curl localhost:8002/code/2

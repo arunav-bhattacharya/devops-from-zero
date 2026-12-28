@@ -1,0 +1,232 @@
+
+## the task: the full way, while look.py runs
+$ docker compose up -d --build --wait
+
+ Network wheelaway_default Creating 
+ Network wheelaway_default Created 
+ Container wheelaway-db-1 Creating 
+ Container wheelaway-db-1 Created 
+ Container wheelaway-old-1 Creating 
+ Container wheelaway-new-1 Creating 
+ Container wheelaway-old-1 Created 
+ Container wheelaway-new-1 Created 
+ Container wheelaway-db-1 Starting 
+ Container wheelaway-db-1 Started 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Starting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-old-1 Starting 
+ Container wheelaway-new-1 Started 
+ Container wheelaway-old-1 Started 
+ Container wheelaway-new-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-old-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Healthy 
+ Container wheelaway-old-1 Healthy 
+[5.5 s]
+$ docker compose exec db psql -f /fill.sql
+INSERT 0 2000000
+[4.3 s]
+[terminal 2 starts: python3 look.py 100]
+$ docker compose exec db psql -c "SET lock_timeout = '2s'" -c "ALTER TABLE booking ADD COLUMN key_code text"
+SET
+ALTER TABLE
+$ OLD=1 NEW=2 docker compose up -d --wait
+ Container wheelaway-db-1 Running 
+ Container wheelaway-old-1 Recreate 
+ Container wheelaway-new-1 Recreate 
+ Container wheelaway-new-1 Recreated 
+ Container wheelaway-old-1 Recreated 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-old-1 Starting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Starting 
+ Container wheelaway-old-1 Started 
+ Container wheelaway-new-1 Started 
+ Container wheelaway-old-1 Waiting 
+ Container wheelaway-new-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Healthy 
+ Container wheelaway-old-1 Healthy 
+[4.0 s]
+$ OLD=2 NEW=2 docker compose up -d --wait
+ Container wheelaway-db-1 Running 
+ Container wheelaway-new-1 Running 
+ Container wheelaway-old-1 Recreate 
+ Container wheelaway-old-1 Recreated 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-old-1 Starting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-old-1 Started 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-old-1 Waiting 
+ Container wheelaway-new-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Healthy 
+ Container wheelaway-old-1 Healthy 
+[3.7 s]
+$ docker compose exec new python batches.py
+2000003 rows in 201 batches, 17 s
+the slowest batch: 0.44 s
+[18.1 s]
+$ docker compose exec db psql -c "SELECT count(*) FROM booking WHERE key_code IS DISTINCT FROM code"
+ count 
+-------
+     0
+(1 row)
+$ OLD=2 NEW=3 docker compose up -d --wait
+ Container wheelaway-db-1 Running 
+ Container wheelaway-old-1 Running 
+ Container wheelaway-new-1 Recreate 
+ Container wheelaway-new-1 Recreated 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Starting 
+ Container wheelaway-new-1 Started 
+ Container wheelaway-new-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-old-1 Waiting 
+ Container wheelaway-old-1 Healthy 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Healthy 
+[4.5 s]
+$ OLD=2 NEW=2 docker compose up -d --wait
+ Container wheelaway-db-1 Running 
+ Container wheelaway-new-1 Recreate 
+ Container wheelaway-old-1 Running 
+ Container wheelaway-new-1 Recreated 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Starting 
+ Container wheelaway-new-1 Started 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-old-1 Waiting 
+ Container wheelaway-new-1 Waiting 
+ Container wheelaway-old-1 Healthy 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Healthy 
+[4.1 s]
+$ OLD=2 NEW=3 docker compose up -d --wait
+ Container wheelaway-db-1 Running 
+ Container wheelaway-old-1 Running 
+ Container wheelaway-new-1 Recreate 
+ Container wheelaway-new-1 Recreated 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Starting 
+ Container wheelaway-new-1 Started 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-old-1 Waiting 
+ Container wheelaway-new-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-old-1 Healthy 
+ Container wheelaway-new-1 Healthy 
+[3.8 s]
+$ OLD=3 NEW=3 docker compose up -d --wait
+ Container wheelaway-db-1 Running 
+ Container wheelaway-old-1 Recreate 
+ Container wheelaway-new-1 Running 
+ Container wheelaway-old-1 Recreated 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-old-1 Starting 
+ Container wheelaway-old-1 Started 
+ Container wheelaway-new-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-old-1 Waiting 
+ Container wheelaway-new-1 Healthy 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-old-1 Healthy 
+[3.7 s]
+$ docker compose exec db psql -c "SET lock_timeout = '2s'" -c "ALTER TABLE booking ALTER COLUMN code DROP NOT NULL"
+SET
+ALTER TABLE
+$ OLD=3 NEW=4 docker compose up -d --wait
+ Container wheelaway-db-1 Running 
+ Container wheelaway-new-1 Recreate 
+ Container wheelaway-old-1 Running 
+ Container wheelaway-new-1 Recreated 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-new-1 Starting 
+ Container wheelaway-new-1 Started 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-old-1 Waiting 
+ Container wheelaway-new-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-old-1 Healthy 
+ Container wheelaway-new-1 Healthy 
+[3.6 s]
+$ OLD=4 NEW=4 docker compose up -d --wait
+ Container wheelaway-db-1 Running 
+ Container wheelaway-old-1 Recreate 
+ Container wheelaway-new-1 Running 
+ Container wheelaway-old-1 Recreated 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-old-1 Starting 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-old-1 Started 
+ Container wheelaway-new-1 Waiting 
+ Container wheelaway-db-1 Waiting 
+ Container wheelaway-old-1 Waiting 
+ Container wheelaway-new-1 Healthy 
+ Container wheelaway-db-1 Healthy 
+ Container wheelaway-old-1 Healthy 
+[3.5 s]
+$ docker compose exec db psql -c "SET lock_timeout = '2s'" -c "ALTER TABLE booking DROP COLUMN code"
+SET
+ALTER TABLE
+[terminal 2] $ python3 look.py 100
+old copy, version 4: 462 of 462 good, 4417, slowest 0.19 s
+new copy, version 4: 448 of 448 good, 4417, slowest 0.20 s
+[100.3 s]
+$ docker compose exec db psql -c "SELECT * FROM booking WHERE number <= 5 ORDER BY number"
+ number | key_code 
+--------+----------
+      1 | 2093
+      2 | 4417
+      3 | 8850
+(3 rows)
+
+## go deeper: the new column gets its strict rule in two short steps
+$ docker compose exec db psql -c '\timing on' -c "ALTER TABLE booking ADD CONSTRAINT key_code_there NOT NULL key_code NOT VALID" -c "ALTER TABLE booking VALIDATE CONSTRAINT key_code_there"
+Timing is on.
+ALTER TABLE
+Time: 2.098 ms
+ALTER TABLE
+Time: 128.457 ms
+$ docker compose exec db psql -c '\d booking'
+               Table "public.booking"
+  Column  |  Type   | Collation | Nullable | Default 
+----------+---------+-----------+----------+---------
+ number   | integer |           | not null | 
+ key_code | text    |           | not null | 
+Indexes:
+    "booking_pkey" PRIMARY KEY, btree (number)
+
+## go deeper: a script that tries again
+$ docker compose exec db psql -c "SELECT pg_size_pretty(pg_table_size('booking'))"
+ pg_size_pretty 
+----------------
+ 169 MB
+(1 row)
