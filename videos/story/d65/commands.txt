@@ -1,0 +1,23 @@
+cp wrong-name/report.tf .
+
+terraform init
+
+terraform validate
+
+cp draft-1/report.tf .
+
+terraform plan -out=plan.out
+
+uvx checkov -f report.tf --compact --quiet
+
+uvx checkov -f port-22/report.tf --compact --quiet
+
+uv run --with pytest pytest -q
+
+terraform show -json plan.out > plan.json
+
+uv run check_plan.py plan.json
+
+cp draft-2/report.tf .
+
+cp draft-3/report.tf .

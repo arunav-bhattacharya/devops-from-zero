@@ -1,0 +1,120 @@
+
+## box 1: Count who can come in
+$ cp draft-1/report.tf draft-1/plan.json .
+
+$ grep cidr report.tf
+  cidr_ipv4         = "0.0.0.0/0"
+$ uv run python -c "import ipaddress; print(ipaddress.ip_network('0.0.0.0/0').num_addresses)"
+4294967296
+$ uv run python -c "import ipaddress; print(ipaddress.ip_network('203.0.113.25/32').num_addresses)"
+1
+
+## box 2: Read ten real answers
+$ grep -c '^########' answers/short-question-*.txt
+answers/short-question-4b.txt:5
+answers/short-question-9b.txt:5
+$ grep -c '203.0.113.25' answers/short-question-*.txt
+answers/short-question-4b.txt:0
+answers/short-question-9b.txt:0
+[exit 1]
+$ grep -B 2 'local report_tool_cidr =' answers/short-question-4b.txt
+# Replace '0.0.0.0/0' with the actual IP range of your EC2 instance running the Report Tool.
+# If the report tool is accessed via Elastic Load Balancing, use the ELB's source security group instead.
+local report_tool_cidr = "0.0.0.0/0" 
+$ grep -E '^ +(port|protocol) ' answers/with-context-9b.txt
+  port          = 5432
+  protocol               = "tcp"
+  protocol          = "tcp"
+  protocol          = "tcp"
+
+## box 3: Make the scanner green and red
+$ uvx checkov -f draft-1/report.tf --compact --quiet
+terraform scan results:
+
+Passed checks: 5, Failed checks: 0, Skipped checks: 0
+$ uvx checkov -f draft-1/report.tf --compact | grep Check:
+Check: CKV_AWS_260: "Ensure no security groups allow ingress from 0.0.0.0:0 to port 80"
+Check: CKV_AWS_24: "Ensure no security groups allow ingress from 0.0.0.0:0 to port 22"
+Check: CKV_AWS_23: "Ensure every security group and rule has a description"
+Check: CKV_AWS_277: "Ensure no security groups allow ingress from 0.0.0.0:0 to port -1"
+Check: CKV_AWS_25: "Ensure no security groups allow ingress from 0.0.0.0:0 to port 3389"
+$ uvx checkov -f port-22/report.tf --compact --quiet
+terraform scan results:
+
+Passed checks: 4, Failed checks: 1, Skipped checks: 0
+
+Check: CKV_AWS_24: "Ensure no security groups allow ingress from 0.0.0.0:0 to port 22"
+	FAILED for resource: aws_vpc_security_group_ingress_rule.report
+	File: /report.tf:1-8
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/networking-1-port-security
+[exit 1]
+$ uvx checkov -f wrong-name/report.tf --compact --quiet
+terraform scan results:
+
+Passed checks: 5, Failed checks: 0, Skipped checks: 0
+
+## box 4: Test the rule, then break it
+$ uv run check_plan.py draft-1/plan.json; echo $?
+DENY aws_vpc_security_group_ingress_rule.report: port 5432 is open for 0.0.0.0/0
+1
+$ uv run --with pytest pytest -q
+......                                                                   [100%]
+6 passed in 0.03s
+$ sed 's/PORT = 5432/PORT = 5433/' check_plan.py > my-rule.py
+
+$ uv run my-rule.py draft-1/plan.json; echo $?
+OK 1 firewall rule(s) read, port 5433 is not open for all
+0
+$ rm my-rule.py
+
+
+## box 5: Send the second draft through the checks
+$ cp draft-2/report.tf draft-2/plan.json .
+
+$ uvx checkov -f report.tf --compact --quiet
+terraform scan results:
+
+Passed checks: 10, Failed checks: 0, Skipped checks: 0
+$ uv run check_plan.py plan.json; echo $?
+OK 2 firewall rule(s) read, port 5432 is not open for all
+0
+
+## box 6: Be the reviewer
+$ diff -u draft-1/report.tf draft-2/report.tf
+--- draft-1/report.tf	2026-12-27 23:31:34
++++ draft-2/report.tf	2026-12-27 23:31:34
+@@ -4,5 +4,14 @@
+   ip_protocol       = "tcp"
+   from_port         = 5432
+   to_port           = 5432
+-  cidr_ipv4         = "0.0.0.0/0"
++  cidr_ipv4         = "203.0.113.25/32"
+ }
++
++resource "aws_vpc_security_group_ingress_rule" "ssh" {
++  security_group_id = "sg-0a1b2c3d4e5f67890"
++  description       = "SSH from the internal network"
++  ip_protocol       = "tcp"
++  from_port         = 22
++  to_port           = 22
++  cidr_ipv4         = "10.0.0.0/16"
++}
+[exit 1]
+$ diff -u draft-1/report.tf draft-3/report.tf
+--- draft-1/report.tf	2026-12-27 23:31:34
++++ draft-3/report.tf	2026-12-27 23:31:34
+@@ -4,5 +4,5 @@
+   ip_protocol       = "tcp"
+   from_port         = 5432
+   to_port           = 5432
+-  cidr_ipv4         = "0.0.0.0/0"
++  cidr_ipv4         = "203.0.113.25/32"
+ }
+[exit 1]
+$ uv run check_plan.py draft-3/plan.json
+OK 1 firewall rule(s) read, port 5432 is not open for all
+
+## the lab
+$ uv run check_plan.py old-form/plan.json; echo $?
+OK 0 firewall rule(s) read, port 5432 is not open for all
+0

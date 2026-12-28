@@ -1,0 +1,31 @@
+name: Checks
+on: pull_request
+permissions:
+  contents: read
+  id-token: write # for the short login to AWS
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_wrapper: false # the JSON must stay clean
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::123456789012:role/plan-only
+          aws-region: eu-west-1
+      - run: terraform init -input=false
+      - name: Form
+        run: terraform validate
+      - name: Known faults
+        run: uvx checkov@3.4.18 -f report.tf --compact --quiet
+      - name: Plan
+        run: terraform plan -input=false -out=plan.out
+      - name: Plan as data
+        run: terraform show -json plan.out > plan.json
+      - name: Tests of our own rule
+        run: uv run --with pytest pytest -q
+      - name: Our own rule
+        run: uv run check_plan.py plan.json

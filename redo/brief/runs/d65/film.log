@@ -1,0 +1,68 @@
+
+## step 8: the first draft and the scan of step 10
+$ cp draft-1/report.tf draft-1/plan.json .
+
+$ uvx checkov -f report.tf --compact --quiet
+terraform scan results:
+
+Passed checks: 5, Failed checks: 0, Skipped checks: 0
+
+## step 11: the five checks, then port 22
+$ uvx checkov -f report.tf --compact | grep Check:
+Check: CKV_AWS_260: "Ensure no security groups allow ingress from 0.0.0.0:0 to port 80"
+Check: CKV_AWS_24: "Ensure no security groups allow ingress from 0.0.0.0:0 to port 22"
+Check: CKV_AWS_23: "Ensure every security group and rule has a description"
+Check: CKV_AWS_277: "Ensure no security groups allow ingress from 0.0.0.0:0 to port -1"
+Check: CKV_AWS_25: "Ensure no security groups allow ingress from 0.0.0.0:0 to port 3389"
+$ uvx checkov -f port-22/report.tf --compact --quiet
+terraform scan results:
+
+Passed checks: 4, Failed checks: 1, Skipped checks: 0
+
+Check: CKV_AWS_24: "Ensure no security groups allow ingress from 0.0.0.0:0 to port 22"
+	FAILED for resource: aws_vpc_security_group_ingress_rule.report
+	File: /report.tf:1-8
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/networking-1-port-security
+[exit 1]
+
+## step 7: the wrong name goes through the scan
+$ uvx checkov -f wrong-name/report.tf --compact --quiet
+terraform scan results:
+
+Passed checks: 5, Failed checks: 0, Skipped checks: 0
+
+## step 12
+$ uv run --with pytest pytest -q
+......                                                                   [100%]
+6 passed in 0.02s
+
+## step 13
+$ uv run check_plan.py plan.json
+DENY aws_vpc_security_group_ingress_rule.report: port 5432 is open for 0.0.0.0/0
+[exit 1]
+
+## step 15
+$ cp draft-2/report.tf draft-2/plan.json .
+
+$ uvx checkov -f report.tf --compact --quiet
+terraform scan results:
+
+Passed checks: 10, Failed checks: 0, Skipped checks: 0
+$ uv run check_plan.py plan.json
+OK 2 firewall rule(s) read, port 5432 is not open for all
+
+## step 16
+$ cp draft-3/report.tf draft-3/plan.json .
+
+$ uvx checkov -f report.tf --compact --quiet
+terraform scan results:
+
+Passed checks: 5, Failed checks: 0, Skipped checks: 0
+$ uv run check_plan.py plan.json
+OK 1 firewall rule(s) read, port 5432 is not open for all
+
+## the scan also reads a plan
+$ uvx checkov -f draft-1/plan.json --compact --quiet
+terraform_plan scan results:
+
+Passed checks: 5, Failed checks: 0, Skipped checks: 0

@@ -1,0 +1,22 @@
+## step 8: the first draft and the scan of step 10
+cp draft-1/report.tf draft-1/plan.json .
+uvx checkov -f report.tf --compact --quiet
+## step 11: the five checks, then port 22
+uvx checkov -f report.tf --compact | grep Check:
+uvx checkov -f port-22/report.tf --compact --quiet
+## step 7: the wrong name goes through the scan
+uvx checkov -f wrong-name/report.tf --compact --quiet
+## step 12
+uv run --with pytest pytest -q
+## step 13
+uv run check_plan.py plan.json
+## step 15
+cp draft-2/report.tf draft-2/plan.json .
+uvx checkov -f report.tf --compact --quiet
+uv run check_plan.py plan.json
+## step 16
+cp draft-3/report.tf draft-3/plan.json .
+uvx checkov -f report.tf --compact --quiet
+uv run check_plan.py plan.json
+## the scan also reads a plan
+uvx checkov -f draft-1/plan.json --compact --quiet
