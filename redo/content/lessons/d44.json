@@ -1,0 +1,2356 @@
+{
+ "id": "d44",
+ "format": 2,
+ "title": "One door for all apps",
+ "minutes": 85,
+ "film": "d44-concept",
+ "terminal": {
+  "dir": "bookshop-shop",
+  "branch": ""
+ },
+ "lead": "Nora must pay an invoice of forty euros, but her phone does not trust the page. The shop has fourteen public doors with fourteen certificates, and the team forgot one of them.",
+ "goal": "By the end, you can open one door for all apps, send a small share to a new version, and keep files on a disk.",
+ "before": [
+  {
+   "id": "d41",
+   "idea": "A Service gives an app a fixed name and a private address in the cluster."
+  },
+  {
+   "id": "d11",
+   "idea": "A certificate proves the name of a server, and it has a last day."
+  },
+  {
+   "id": "d40",
+   "idea": "A Deployment makes a new Pod when one goes."
+  }
+ ],
+ "warmup": {
+  "q": "Fourteen apps are behind one public address. A request comes for the invoice app. How does the door know this?",
+  "options": [
+   "From the address of the caller",
+   "From the host that stands in the request",
+   "It asks each app, one after the other",
+   "Each app has a port of its own"
+  ],
+  "answer": 1,
+  "why": "The browser writes the host into each request, for example `invoices.bookshop.example`. The door compares it with its list. The part \"What a request says\" shows the text."
+ },
+ "sections": [
+  {
+   "h": "Fourteen public doors",
+   "steps": [
+    1,
+    5
+   ],
+   "still": "4.96",
+   "body": "Call the invoice app from inside the cluster and from your laptop, and compare the two answers.\n\nA short reminder: a [cluster](#d38) is a group of servers that Kubernetes manages. Each copy of an app lives in a [Pod](#d39). A [Service](#d41) gives an app one fixed name and one fixed address in the cluster.\n\nThis address is private. Such a number works only in its own network, as [the lesson about networks](#d12) shows. The type of the Service decides who can call it:\n\n| Type | Who can call it | Where you use it |\n|---|---|---|\n| `ClusterIP`, the normal one | Only Pods in the cluster | Apps behind the door |\n| `NodePort` | Each machine that can reach a server, on a port from 30000 on | Short tests |\n| `LoadBalancer` | The internet | The public door |\n\n`LoadBalancer` is an order to a cloud. The cloud starts a load balancer with a public address and writes the address into the Service. In kind, there is no cloud, so the column `EXTERNAL-IP` says `<pending>`, and it stays so.\n\nFor one app, this is good. Now count for fourteen. In AWS, in the region US East, one load balancer costs 0.0225 dollars for each hour, with no traffic:\n\n| Doors | One hour | One month (730 hours) |\n|---|---|---|\n| 1 | 0.0225 | 16 dollars |\n| 14 | 0.315 | 230 dollars |\n\nThe traffic costs extra. But the price is not the only cost. Each public door needs a [certificate](#d11): a small signed file that proves its name. It has a last day, and curl shows an old one like this:\n\n```text\n$ curl https://invoices.bookshop.example/1042\ncurl: (60) SSL certificate problem: certificate has expired\n```\n\nThe app behind this door was healthy. No check of the app sees such a fault, because the check does not come through the door.",
+   "try": {
+    "title": "Inside and outside",
+    "minutes": 10,
+    "steps": [
+     "Open Docker Desktop, and open the folder `labs/bookshop-shop` in the terminal. You also need `kind`, `kubectl` and `helm`: `brew install kind kubectl helm`. If you have a cluster `bookshop` from before, delete it.",
+     "Run the first eight lines of the box. They make a cluster and three images, and start the shop and the invoice app.",
+     "Run the next three lines. They write an invoice, ask for it from a Pod of the shop, and show the address of the Service.",
+     "Run the next line. It asks the same address from your laptop.",
+     "Run the last two lines. They order a public door, and show what kind can give you."
+    ],
+    "expect": "From inside: `Invoice 1042: 40 euros`. From your laptop: no answer after five seconds. The new Service says `<pending>` at `EXTERNAL-IP`, and it stays so.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kind create cluster --name bookshop --wait 90s\ndocker build -t bookshop:1.5 -f Dockerfile.health .\ndocker build -t invoices:1.0 -f Dockerfile.invoices .\ndocker build -t invoices:1.1 --build-arg VERSION=1.1 -f Dockerfile.invoices .\nkind load docker-image bookshop:1.5 invoices:1.0 invoices:1.1 --name bookshop\nkubectl apply -f shop-config.yaml -f basket.yaml -f bookshop-service.yaml\nkubectl apply -f bookshop-health.yaml -f invoices.yaml\nkubectl wait deployment --all --for=condition=Available --timeout=180s\nkubectl exec deployment/invoices -- python save.py 1042 40\nkubectl exec deployment/bookshop -- python -c \\\n  \"import urllib.request as u; print(u.urlopen('http://invoices/1042').read())\"\nkubectl get service invoices\ncurl --max-time 5 http://$(kubectl get service invoices -o jsonpath='{.spec.clusterIP}')/1042\nkubectl create service loadbalancer test --tcp=80:8000\nkubectl get service test"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The types and the prices are tables.",
+   "q": "The app is healthy. Why can a customer not open its page?",
+   "next": "How can one door know which app a request wants?",
+   "refs": [
+    {
+     "title": "Kubernetes: the types of a Service",
+     "url": "https://kubernetes.io/docs/concepts/services-networking/service/",
+     "kind": "docs"
+    },
+    {
+     "title": "AWS: the prices of a load balancer",
+     "url": "https://aws.amazon.com/elasticloadbalancing/pricing/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "What a request says",
+   "steps": [
+    6,
+    10
+   ],
+   "still": "9.96",
+   "body": "Read one request as text, and you see why one address is enough.\n\nA browser sends each request as lines of text. With `-v`, curl shows what it sends, with `>` before each line:\n\n```text\n$ curl -v http://localhost:8080/1042\n...\n> GET /1042 HTTP/1.1\n> Host: localhost:8080\n> User-Agent: curl/8.7.1\n> Accept: */*\n...\nInvoice 1042: 40 euros\n```\n\n| Line | Name | What the door can do with it |\n|---|---|---|\n| `GET /1042` | Path | Send `/help` to one app and all others to a second app |\n| `Host: ...` | Host | Send each name to its own app |\n\nThis is why web servers had many sites on one address long before Kubernetes: the [reverse proxy](#d11) nginx does the same with its `server_name`.\n\nWith HTTPS, the text is encrypted. How does the door choose a certificate, before it can read the host? The browser also sends the name at the start of the connection, in clear text. This field is the SNI, Server Name Indication. So a person on the way can see which site you open, but not which page.\n\nBe careful with one thing: the host is only a text that the caller writes. Everybody can write another one. So a door that sends requests by the host does not protect an app. An app that must stay private gets no route.",
+   "try": {
+    "title": "Read a request",
+    "minutes": 5,
+    "steps": [
+     "Run the first line of the box in a second terminal window. It makes a tunnel to the invoice app, and it must stay open.",
+     "In the first window, run the second line. The lines with `>` are the request. Find the path and the host.",
+     "Run the third line. It writes another host into the request.",
+     "Run the last line. The app wrote down which host each request had. Then stop the tunnel with Control and C."
+    ],
+    "expect": "The last two lines of the log: `localhost:8080 /1042 200` and `shop.bookshop.example /1042 200`. Both calls went to the same address. The app does not care about the host, but a door can read it.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl port-forward service/invoices 8080:80\ncurl -v http://localhost:8080/1042\ncurl --header 'Host: shop.bookshop.example' http://localhost:8080/1042\nkubectl logs deployment/invoices"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The two lines of a request are a table.",
+   "q": "How can one door know which app a request wants?",
+   "next": "Who builds this door in a cluster?",
+   "refs": [
+    {
+     "title": "Gateway API: how a route reads the host",
+     "url": "https://gateway-api.sigs.k8s.io/reference/api-types/httproute/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The Gateway and its certificate",
+   "steps": [
+    11,
+    15
+   ],
+   "still": "14.96",
+   "body": "Bring the kinds and the controller first, and then the door.\n\nWithout the kinds, the cluster does not know the word:\n\n```text\n$ kubectl apply -f gateway.yaml\nerror: resource mapping not found for name: \"bookshop\" ...\nno matches for kind \"Gateway\" in version \"gateway.networking.k8s.io/v1\"\nensure CRDs are installed first\n```\n\n`ensure CRDs are installed first` names the cure. A CRD, custom resource definition, is the description of a new kind: its name and its fields. The command `helm install` brings these descriptions and the controller. [Helm and Kustomize](#d45) explains helm.\n\nThree objects belong to the door:\n\n| Object | What it says | Who writes it |\n|---|---|---|\n| GatewayClass | Which controller builds the doors | The team of the cluster |\n| Gateway | Port, names and certificate of one door | The team of the cluster |\n| HTTPRoute | Which host goes to which Service | The team of each app |\n\nThis is the full door:\n\n```yaml gateway.yaml:6,11,14\napiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\nmetadata:\n  name: bookshop\nspec:\n  gatewayClassName: envoy\n  listeners:\n    - name: https\n      port: 443\n      protocol: HTTPS\n      hostname: \"*.bookshop.example\"\n      tls:\n        certificateRefs:\n          - name: bookshop-cert\n```\n\n`certificateRefs` names a [Secret](#d42) of the type `kubernetes.io/tls`. It has the certificate and its private key.\n\nThe star in the name has a limit. In a certificate, `*.bookshop.example` is good for `shop.bookshop.example`, but not for `bookshop.example` and not for `old.shop.bookshop.example`. For the first one, put a second name into the certificate.\n\nRead the answer of the cluster:\n\n```text\n$ kubectl get gateway\nNAME       CLASS   ADDRESS       PROGRAMMED   AGE\nbookshop   envoy   10.96.7.204   True         33s\n```\n\n`PROGRAMMED` is `True` when the proxy has its settings. In a cloud, `ADDRESS` is the public address. In our file `gateway-class.yaml`, one line asks for a Service of the type `ClusterIP`, because kind has no load balancer. In a cloud, leave this line out.\n\nA request now ends in 404, and it comes from the proxy, not from an app:\n\n```text\n$ curl -K door.txt -i https://invoices.bookshop.example/1042\nHTTP/2 404\n```",
+   "try": {
+    "title": "Open the door",
+    "minutes": 10,
+    "steps": [
+     "Run the first line of the box. The cluster refuses the file, because it does not know the kind.",
+     "Run the next two lines. They install Envoy Gateway and wait for it.",
+     "Run the next two lines. They make a practice certificate, and put it into a Secret.",
+     "Run the next three lines. They open the door, wait for it, and show it.",
+     "Run the line with `port-forward` in the second window. It must stay open for the next boxes.",
+     "Run the last line in the first window."
+    ],
+    "expect": "First `no matches for kind \"Gateway\"`. At the end `PROGRAMMED` is `True`, and the call gets `HTTP/2 404`. The door is open, but it has no route.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl apply -f gateway.yaml\nhelm install envoy-gateway oci://docker.io/envoyproxy/gateway-helm \\\n  --version v1.10.1 -n envoy-gateway-system --create-namespace\nkubectl wait -n envoy-gateway-system deployment/envoy-gateway \\\n  --for=condition=Available --timeout=5m\n./make-cert.sh\nkubectl create secret tls bookshop-cert --cert=cert/door.crt --key=cert/door.key\nkubectl apply -f gateway-class.yaml -f gateway.yaml\nkubectl wait gateway/bookshop --for=condition=Programmed --timeout=180s\nkubectl get gateway\nkubectl port-forward -n envoy-gateway-system service/bookshop-door 8443:443\ncurl -K door.txt -i https://invoices.bookshop.example/1042"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The three objects are a table, and the part has the complete file.",
+   "q": "Who builds this door in a cluster?",
+   "next": "The door is open, but it answers 404. How does it learn the apps?",
+   "refs": [
+    {
+     "title": "Kubernetes: the Gateway API",
+     "url": "https://kubernetes.io/docs/concepts/services-networking/gateway/",
+     "kind": "docs"
+    },
+    {
+     "title": "Envoy Gateway: the first door",
+     "url": "https://gateway.envoyproxy.io/docs/tasks/quickstart/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "One route for each app",
+   "steps": [
+    16,
+    18
+   ],
+   "still": "17.96",
+   "body": "Write one route for each app, and read its status before you trust it.\n\n```yaml route-invoices.yaml:7,8,11\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: invoices\nspec:\n  parentRefs:\n    - name: bookshop\n  hostnames: [\"invoices.bookshop.example\"]\n  rules:\n    - backendRefs:\n        - name: invoices\n          port: 80\n```\n\nA rule can also look at the path. This part sends `/help` to a second Service, and all others to the first one:\n\n```yaml\nrules:\n  - matches:\n      - path: { type: PathPrefix, value: /help }\n    backendRefs:\n      - { name: help, port: 80 }\n  - backendRefs:\n      - { name: bookshop, port: 80 }\n```\n\nIf two rules fit, the longer path wins. The order of the lines does not decide.\n\nA wrong word in a route gives no error at `kubectl apply`. The route tells you later, in its status:\n\n```text\n$ kubectl describe httproute invoices\n...\n  Message:               Route is accepted\n  Reason:                Accepted\n  Status:                True\n  Type:                  Accepted\n  Message:               ... service default/invoice not found.\n  Reason:                BackendNotFound\n  Status:                False\n  Type:                  ResolvedRefs\n...\n```\n\nThe number of the answer helps you to find the place of the fault:\n\n| Answer | Who says it | Usual reason |\n|---|---|---|\n| 404, empty text | The door | No route has this host, or the route names another Gateway |\n| 404 with a text | The app | The route works, but the page is not there |\n| 500 at once | The door | `ResolvedRefs` is `False`: wrong name or port of the Service |\n| 503 | The door | The Service exists, but no Pod is ready |\n| Certificate error | curl | The name or the last day |\n\nSo read `Accepted` and `ResolvedRefs` first. When both are `True`, go on to the [list of the Service](#d41).",
+   "try": {
+    "title": "Two routes and one wrong letter",
+    "minutes": 6,
+    "steps": [
+     "Run the first line of the box. It sends both routes. Count to five.",
+     "Run the next two lines. Two names come through one door.",
+     "Run the next line. In this file, the last letter of the Service is missing. Count to five, and run the two lines after it.",
+     "Run the last line. It brings the good route back."
+    ],
+    "expect": "`Bookshop 1.5` and `Invoice 1042: 40 euros`. Then `HTTP/2 500`, and in the status `Reason: BackendNotFound`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl apply -f route-shop.yaml -f route-invoices.yaml\ncurl -K door.txt https://shop.bookshop.example/\ncurl -K door.txt https://invoices.bookshop.example/1042\nkubectl apply -f route-invoices-wrong.yaml\ncurl -K door.txt -i https://invoices.bookshop.example/1042\nkubectl describe httproute invoices\nkubectl apply -f route-invoices.yaml"
+    }
+   },
+   "no_figure": "The answers and their reasons are a table.",
+   "q": "The door is open, but it answers 404. How does it learn the apps?",
+   "next": "Can the door send only a few customers to a new version?",
+   "refs": [
+    {
+     "title": "Gateway API: HTTPRoute",
+     "url": "https://gateway-api.sigs.k8s.io/reference/api-types/httproute/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A small share for a new version",
+   "steps": [
+    19,
+    20
+   ],
+   "still": "20.96",
+   "body": "Send a small share to the new version, and count.\n\n```yaml route-invoices-weight.yaml:13,16\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: invoices\nspec:\n  parentRefs:\n    - name: bookshop\n  hostnames: [\"invoices.bookshop.example\"]\n  rules:\n    - backendRefs:\n        - name: invoices\n          port: 80\n          weight: 9\n        - name: invoices-new\n          port: 80\n          weight: 1\n```\n\nA weight is a part of the sum. Here, the sum is 10, so 1 means one tenth. With 90 and 10, the result is the same. A weight of 0 sends nobody, but the Service stays in the file. So the way back is one changed number.\n\nWe sent 100 requests, five times. The figure shows the result.\n\nThe door chooses for each request alone. This has two effects:\n\n- One customer can see the old version and then the new one. For a page that shows only text, this is no problem. For an order with three pages, it can be one.\n- Few requests prove little. If the new version fails in one of 100 requests, then 10 requests to it look good most of the time.\n\nThis way to release has the name canary release. How you compare the two groups, and when you stop, is a lesson of its own: [Release to a few customers first](#d76).\n\nThen we asked for the page `/1042`, also 100 times:\n\n```text\n$ for i in $(seq 100); do curl -K door.txt \\\n    https://invoices.bookshop.example/1042; done | sort | uniq -c\n  90 Invoice 1042: 40 euros\n  10 No such invoice\n```\n\nThe version 1.1 has no fault in its code. It cannot find the file. This is a good reason for the small share: it shows what the tests did not.",
+   "figure": {
+    "title": "Ten of one hundred is only the average",
+    "lead": "The number of requests that went to version 1.1, in five runs with 100 requests each. The weights were 9 and 1.",
+    "svg": "<svg viewBox=\"0 0 700 208\" role=\"img\" aria-label=\"How many of 100 requests went to the new version, in five runs. The weights 9 and 1 say ten.\"><line class=\"ln-r\" x1=\"329.75\" y1=\"22\" x2=\"329.75\" y2=\"200\"/><text class=\"cap mute\" x=\"329.75\" y=\"14\" text-anchor=\"middle\">the weight says: 10</text><line class=\"axis\" x1=\"59.125\" y1=\"30\" x2=\"59.125\" y2=\"200\"/><text class=\"lbl\" x=\"10\" y=\"51\">Run 1</text><rect class=\"bar acc\" x=\"59.125\" y=\"35\" width=\"324.75\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"51\" text-anchor=\"end\">12 of 100</text><text class=\"lbl\" x=\"10\" y=\"85\">Run 2</text><rect class=\"bar mint\" x=\"59.125\" y=\"69\" width=\"243.562\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"85\" text-anchor=\"end\">9 of 100</text><text class=\"lbl\" x=\"10\" y=\"119\">Run 3</text><rect class=\"bar mint\" x=\"59.125\" y=\"103\" width=\"216.5\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"119\" text-anchor=\"end\">8 of 100</text><text class=\"lbl\" x=\"10\" y=\"153\">Run 4</text><rect class=\"bar mint\" x=\"59.125\" y=\"137\" width=\"324.75\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"153\" text-anchor=\"end\">12 of 100</text><text class=\"lbl\" x=\"10\" y=\"187\">Run 5</text><rect class=\"bar mint\" x=\"59.125\" y=\"171\" width=\"270.625\" height=\"24\" rx=\"3\"/><text class=\"lbl num\" x=\"690\" y=\"187\" text-anchor=\"end\">10 of 100</text></svg>",
+    "phone": "<svg viewBox=\"0 0 340 260\" role=\"img\" aria-label=\"How many of 100 requests went to the new version, in five runs. The weights 9 and 1 say ten.\"><line class=\"ln-r\" x1=\"125.188\" y1=\"20\" x2=\"125.188\" y2=\"250\"/><text class=\"cap sm mute\" x=\"125.188\" y=\"13\" text-anchor=\"middle\">the weight says: 10</text><text class=\"lbl\" x=\"10\" y=\"41\">Run 1</text><rect class=\"bar acc\" x=\"10\" y=\"46\" width=\"138.225\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"60\" text-anchor=\"end\">12 of 100</text><text class=\"lbl\" x=\"10\" y=\"87\">Run 2</text><rect class=\"bar mint\" x=\"10\" y=\"92\" width=\"103.669\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"106\" text-anchor=\"end\">9 of 100</text><text class=\"lbl\" x=\"10\" y=\"133\">Run 3</text><rect class=\"bar mint\" x=\"10\" y=\"138\" width=\"92.15\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"152\" text-anchor=\"end\">8 of 100</text><text class=\"lbl\" x=\"10\" y=\"179\">Run 4</text><rect class=\"bar mint\" x=\"10\" y=\"184\" width=\"138.225\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"198\" text-anchor=\"end\">12 of 100</text><text class=\"lbl\" x=\"10\" y=\"225\">Run 5</text><rect class=\"bar mint\" x=\"10\" y=\"230\" width=\"115.188\" height=\"18\" rx=\"3\"/><text class=\"lbl num\" x=\"330\" y=\"244\" text-anchor=\"end\">10 of 100</text></svg>",
+    "caption": "Measured in a kind cluster, through the Gateway with Envoy Gateway 1.10.1."
+   },
+   "try": {
+    "title": "One of ten",
+    "minutes": 6,
+    "steps": [
+     "Run the first three lines of the box. The new version starts, and the route gets its weights. Count to five.",
+     "Run the next line two times. It sends 100 requests, and counts the answers.",
+     "Run the last line. It asks for the invoice of Nora 100 times."
+    ],
+    "expect": "About 90 times `Invoices 1.0` and about 10 times `Invoices 1.1`. The second run gives other numbers. In the last count, about 10 answers say `No such invoice`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl apply -f invoices-new.yaml\nkubectl rollout status deployment/invoices-new\nkubectl apply -f route-invoices-weight.yaml\nfor i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/; done | sort | uniq -c\nfor i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/1042; done | sort | uniq -c"
+    }
+   },
+   "q": "Can the door send only a few customers to a new version?",
+   "next": "Why does the new version not find the invoice?",
+   "refs": [
+    {
+     "title": "Gateway API: weights",
+     "url": "https://gateway-api.sigs.k8s.io/reference/api-types/httproute/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Files that go with the Pod",
+   "steps": [
+    21,
+    22
+   ],
+   "still": "22.96",
+   "body": "Delete one Pod in your test cluster, and look which files are gone.\n\nA [container](#d20) starts from its image. All that the app writes later stands in a thin writable layer. It belongs to this one container.\n\n| What happens | A file in the container | A file on a persistent volume |\n|---|---|---|\n| The app stops, and the kubelet starts the container again | Gone | Stays |\n| The Pod is deleted | Gone | Stays |\n| A new version comes | Gone | Stays |\n| The claim is deleted | Gone | Gone, with the normal rule |\n\nThe first row surprises many people. The Pod keeps its name and only `RESTARTS` goes up, but the container is a new one.\n\nFind such apps before the first update of a server does it for you. This command shows what the app wrote:\n\n```text\n$ kubectl exec deployment/invoices -- ls /invoices\n1042.txt\n```\n\nThen copy the files out, while the Pod still lives. `kubectl cp` uses the tool `tar` in the container, so the image needs it.",
+   "try": {
+    "title": "Save the files, then lose them",
+    "minutes": 5,
+    "steps": [
+     "Run the first line of the box. All customers go to the old version again.",
+     "Run the next two lines. They copy the invoices to your laptop, and show the copy.",
+     "Run the next two lines. They delete the Pod, and wait for the new one. Count to three.",
+     "Run the last line."
+    ],
+    "expect": "First the text of the invoice in your copy. After the delete: `No such invoice`. Only the copy on your laptop is left.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl apply -f route-invoices.yaml\nkubectl cp $(kubectl get pods -l app=invoices -o jsonpath='{.items[0].metadata.name}'):/invoices saved-invoices\ncat saved-invoices/1042.txt\nkubectl delete pod -l app=invoices\nkubectl wait pod -l app=invoices --for=condition=Ready --timeout=60s\ncurl -K door.txt https://invoices.bookshop.example/1042"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. What stays and what goes is a table.",
+   "q": "Why does the new version not find the invoice?",
+   "next": "Where can a file stand, so that it stays?",
+   "refs": [
+    {
+     "title": "Kubernetes: why files in a container go",
+     "url": "https://kubernetes.io/docs/concepts/storage/volumes/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A disk that stays",
+   "steps": [
+    23,
+    27
+   ],
+   "still": "26.96",
+   "body": "Order the disk with a claim, and mount it at the folder of the app.\n\n```yaml invoices-claim.yaml:6,9\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: invoice-files\nspec:\n  accessModes: [ReadWriteOnce]\n  resources:\n    requests:\n      storage: 1Gi\n```\n\nThe Deployment gets a few new lines. They say: the claim `invoice-files` stands at the folder `/invoices`.\n\n```yaml invoices-stay.yaml:7\n          volumeMounts:\n            - name: files\n              mountPath: /invoices\n      volumes:\n        - name: files\n          persistentVolumeClaim:\n            claimName: invoice-files\n```\n\nThree objects stand behind it:\n\n| Object | Short name | What it is |\n|---|---|---|\n| PersistentVolumeClaim | `pvc` | The order of the app team |\n| StorageClass | `sc` | Who makes the disk, and which kind |\n| PersistentVolume | `pv` | The disk itself, as an object in the cluster |\n\nYou write only the claim. The program behind the class makes the other end:\n\n```text\n$ kubectl get pvc\nNAME            STATUS    ...\ninvoice-files   Pending   ...\n$ kubectl apply -f invoices-stay.yaml\ndeployment.apps/invoices configured\ndeployment.apps/invoices-new configured\n$ kubectl get pvc\nNAME            STATUS    ...\ninvoice-files   Bound     ...\n```\n\n`accessModes` says who can use the disk at one time:\n\n| Mode | Who can write |\n|---|---|\n| `ReadWriteOnce` | All Pods on **one server** |\n| `ReadWriteOncePod` | One Pod |\n| `ReadWriteMany` | Pods on many servers. The disk must be a file server, for example NFS |\n\nSo with `ReadWriteOnce` and two servers, a second Pod on the other server waits. Our cluster has one server, so both versions work.\n\nThe most important word of the class stands in the column `RECLAIMPOLICY` of `kubectl get storageclass`. `Delete` is the normal rule: when the claim goes, the disk goes. While a Pod uses the claim, it waits as `Terminating`. We deleted the claim and then the Pods:\n\n```text\n$ kubectl delete pvc invoice-files --wait=false\npersistentvolumeclaim \"invoice-files\" deleted from default namespace\n$ kubectl delete deployment invoices invoices-new\n...\n$ kubectl get pvc\nNo resources found in default namespace.\n$ kubectl get pv\nNo resources found\n```\n\nFor files that nobody can make again, change the rule of the volume to `Retain`. The box shows the command.",
+   "try": {
+    "title": "A disk for the invoices",
+    "minutes": 8,
+    "steps": [
+     "Run the first two lines of the box. The claim waits.",
+     "Run the next four lines. Both versions use the claim now, and the claim has its disk.",
+     "Run the next line. It copies the saved invoice onto the disk.",
+     "Run the next two lines. They delete the Pod again. Count to three.",
+     "Run the last two lines. They give the new version its share, and ask 100 times."
+    ],
+    "expect": "First `Pending`, then `Bound`. After the delete, the invoice is there. At the end, one line: `100 Invoice 1042: 40 euros`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "kubectl apply -f invoices-claim.yaml\nkubectl get pvc\nkubectl apply -f invoices-stay.yaml\nkubectl rollout status deployment/invoices\nkubectl rollout status deployment/invoices-new\nkubectl get pvc\nkubectl cp saved-invoices/1042.txt $(kubectl get pods -l app=invoices -o jsonpath='{.items[0].metadata.name}'):/invoices/1042.txt\nkubectl delete pod -l app=invoices\nkubectl wait pod -l app=invoices --for=condition=Ready --timeout=60s\ncurl -K door.txt https://invoices.bookshop.example/1042\nkubectl apply -f route-invoices-weight.yaml\nfor i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/1042; done | sort | uniq -c"
+    }
+   },
+   "no_figure": "The film and the lesson diagram show this picture already. The three objects and the modes are tables.",
+   "q": "Where can a file stand, so that it stays?",
+   "next": "Does each app need a Gateway and a disk?",
+   "refs": [
+    {
+     "title": "Kubernetes: claims and volumes",
+     "url": "https://kubernetes.io/docs/concepts/storage/persistent-volumes/",
+     "kind": "docs"
+    },
+    {
+     "title": "Kubernetes: storage classes",
+     "url": "https://kubernetes.io/docs/concepts/storage/storage-classes/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "When you need it, dos and don’ts",
+   "steps": [
+    28,
+    32
+   ],
+   "still": "28.96",
+   "body": "Look at your app, and take the first row that fits:\n\n| Your case | What you take |\n|---|---|\n| One app with one name | A Service of the type `LoadBalancer` |\n| Some apps or some teams | One Gateway, and a route for each app |\n| A cluster with `Ingress` objects | Leave them. For new doors, use a Gateway |\n| Data in a database | No volume for the app. A database of the cloud |\n| Files that customers send | A bucket of the cloud, or a claim |\n\n`Ingress` is the older kind for host and path. The Kubernetes project says that it stays, but that it gets no more changes. It recommends the Gateway.\n\nOne door is also one place that can fail. We tested both dangers:\n\n| Test | Result |\n|---|---|\n| One of two proxies deleted, while calls run | No lost call in six runs with about 300 calls each |\n| The only proxy killed, while calls run | All calls fail for 9 to 10 seconds, in three runs |\n| An old certificate in the Secret | The door closes for all names: `Connection refused` |\n| A new certificate in the Secret | At the door after 0.2 to 0.7 seconds, and no call is lost |\n| The controller stopped | The door goes on. Only new files are not read |\n\nThe third row has a trap. Envoy Gateway refuses an old certificate, and `kubectl get gateway` still said `True`. Only `kubectl describe gateway bookshop` had the reason: `InvalidCertificateRef`, with the last day.\n\nDo this:\n\n- Let a program renew the certificate. cert-manager can write it into the Secret that the Gateway names. It renews after two thirds of the time.\n- Check the last day at the open door, not in the file.\n- Say who may add routes. Normally, only routes in the namespace of the Gateway count. The field `allowedRoutes` opens the door for others.\n\nDo not do this:\n\n- Do not give a private app a route, and do not trust the host as a protection.\n- Do not write files into a container when somebody needs them tomorrow.\n- Do not think that a volume is a backup. A wrong `rm` deletes the file on the volume too.",
+   "try": {
+    "title": "Check the last day and the rule",
+    "minutes": 5,
+    "steps": [
+     "Run the first line of the box. It reads the certificate at the open door, not in the file.",
+     "Run the next two lines. They show the rule of the disk, and change it to `Retain`.",
+     "Run the next line. It deletes one of the two proxies.",
+     "Run the last line. If the tunnel in the second window stopped, start it again first."
+    ],
+    "expect": "A line `notAfter=` with a day in 90 days. `Delete`, then `patched`. The door still answers with `Bookshop 1.5`.",
+    "code": {
+     "lang": "bash",
+     "title": "Terminal",
+     "src": "openssl s_client -connect localhost:8443 -servername shop.bookshop.example \\\n  </dev/null 2>/dev/null | openssl x509 -noout -enddate\nkubectl get pv -o custom-columns=CLAIM:.spec.claimRef.name,RULE:.spec.persistentVolumeReclaimPolicy\nkubectl patch pv $(kubectl get pvc invoice-files -o jsonpath='{.spec.volumeName}') \\\n  -p '{\"spec\":{\"persistentVolumeReclaimPolicy\":\"Retain\"}}'\nkubectl delete -n envoy-gateway-system \\\n  $(kubectl get pods -n envoy-gateway-system -o name | grep door | head -1)\ncurl -K door.txt https://shop.bookshop.example/"
+    }
+   },
+   "no_figure": "The choice and the tests are tables, and two lists of rules have no relation to draw.",
+   "q": "Does each app need a Gateway and a disk?",
+   "next": "The shop now has more than twenty files, and each cluster needs a few other values. Who keeps them together? [Helm and Kustomize](#d45) shows it.",
+   "refs": [
+    {
+     "title": "Kubernetes: Ingress gets no more changes",
+     "url": "https://kubernetes.io/docs/concepts/services-networking/ingress/",
+     "kind": "docs"
+    },
+    {
+     "title": "cert-manager: certificates for a Gateway",
+     "url": "https://cert-manager.io/docs/usage/gateway/",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy_part": 2,
+ "analogy": "The film compares the shop with a museum. The one entrance is the Gateway, and the identity card of the guard is the certificate. A sign on the wall is a route: paintings to the left. The store in the cellar is the volume, which stays when a room gets a new form. \n\nThis picture stops at one place. A guard can answer a question that no sign answers. The proxy knows only its list, and says 404.",
+ "in_your_world": "You see the many doors on the bill of the cloud: a long row of load balancers, some of them with almost no traffic. You see the lost files after an update of a server: \"yesterday, my upload was there\". In a review, look for three things. The first one is a second Service of the type `LoadBalancer`. The second one is an app that writes into a folder with no volume. The third one is a claim whose class has the rule `Delete`.",
+ "mistake": "The usual mistake is to trust `kubectl apply`. It says `created`, and the route looks good. But the cluster does not check if the Service exists, or if the Gateway accepts the route. Both stand only in the status. So read `Accepted` and `ResolvedRefs` after each new route, and then call the page through the door.",
+ "compare": {
+  "title": "Three ways into the cluster",
+  "head": [
+   "",
+   "LoadBalancer",
+   "Ingress",
+   "Gateway"
+  ],
+  "rows": [
+   [
+    "Public addresses",
+    "One for each app",
+    "One for many apps",
+    "One for many apps"
+   ],
+   [
+    "Reads host and path",
+    "No",
+    "Yes",
+    "Yes"
+   ],
+   [
+    "Weights",
+    "No",
+    "Not in the standard",
+    "Yes"
+   ],
+   [
+    "Teams have own files",
+    "Yes",
+    "In part",
+    "Yes: door and routes are apart"
+   ],
+   [
+    "Future",
+    "Stays",
+    "Stays, but no changes",
+    "New work goes here"
+   ]
+  ],
+  "note": "A Gateway in a cloud still uses one load balancer. It is the machine with the public address."
+ },
+ "worked": {
+  "title": "The Pod does not start, and it has no error",
+  "steps": [
+   {
+    "say": "A colleague starts the review app with its own claim. The Pod waits, and it has no log, because no container started.",
+    "code": "$ kubectl get pod reviews\nNAME      READY   STATUS    RESTARTS   AGE\nreviews   0/1     Pending   0          5s",
+    "lang": "text"
+   },
+   {
+    "say": "Read the events of the Pod. They name the claim, so go one step further.",
+    "code": "$ kubectl describe pod reviews\n...\n  Warning  FailedScheduling  ...\n  0/1 nodes are available:\n  pod has unbound immediate PersistentVolumeClaims.",
+    "lang": "text"
+   },
+   {
+    "say": "The claim is `Pending`. This alone is no fault, because the class of kind waits for a Pod. But here, a Pod is there. Look at the class: `fast`.",
+    "code": "$ kubectl get pvc reviews\nNAME      STATUS    ...   STORAGECLASS\nreviews   Pending   ...   fast\n$ kubectl describe pvc reviews\n...\n  Warning  ProvisioningFailed  ...\n  storageclass.storage.k8s.io \"fast\" not found",
+    "lang": "text"
+   },
+   {
+    "say": "`kubectl get storageclass` shows only `standard`. So you take the line `storageClassName: fast` out of the file, and the claim gets the normal class. But a claim cannot change its class.",
+    "code": "$ kubectl apply -f task-claim.yaml\n...\nThe PersistentVolumeClaim \"reviews\" is invalid: spec: Forbidden:\nspec is immutable after creation ...",
+    "lang": "text"
+   },
+   {
+    "say": "This claim never had a disk, so no file is lost. Delete it with its Pod, and start both again.",
+    "code": "$ kubectl delete -f task-claim.yaml\npersistentvolumeclaim \"reviews\" deleted from default namespace\npod \"reviews\" deleted from default namespace\n$ kubectl apply -f task-claim.yaml\n$ kubectl get pvc reviews\nNAME      STATUS   ...   STORAGECLASS\nreviews   Bound    ...   standard",
+    "lang": "text"
+   },
+   {
+    "say": "You went from the Pod to the claim, and from the claim to the class. Before you delete a claim that is `Bound`, stop: its disk goes too."
+   }
+  ]
+ },
+ "lab": {
+  "title": "The help pages get a door and a disk",
+  "minutes": 25,
+  "files": [
+   "labs/bookshop-shop/task-help.yaml"
+  ],
+  "run": "kubectl apply -f task-help.yaml",
+  "steps": [
+   "Use the cluster and the tunnel of the boxes. Start the help pages with the command above.",
+   "Call `curl -K door.txt -i https://help.bookshop.example/`. Find the two faults in the route, one after the other, and correct them.",
+   "Write a page: `kubectl exec deployment/help -- sh -c 'echo \"Call us: 555 0100\" > /usr/share/nginx/html/index.html'`. Call it through the door.",
+   "Delete the Pod with `kubectl delete pod -l app=help`, and call the page again. Your text is gone.",
+   "Write a claim `help-files` and mount it at `/usr/share/nginx/html`. Write the page again, delete the Pod, and call the page."
+  ],
+  "hints": [
+   "The first answer is 404. Which Gateway does the route name, and which one exists?",
+   "The second answer is 500. Look at `ResolvedRefs` in `kubectl describe httproute help`, and compare the port with the Service.",
+   "`invoices-stay.yaml` has the lines for the mount. A new disk is empty, so nginx says 403 until you write the page."
+  ],
+  "done_when": "`curl -K door.txt https://help.bookshop.example/` shows your text, also after you deleted the Pod. At the end, remove the cluster: `kind delete cluster --name bookshop`, and the two folders `cert` and `saved-invoices`."
+ },
+ "drill": {
+  "title": "Write a route and a claim with no help",
+  "minutes": 5,
+  "prompt": "Close this page. The review app has the Service `reviews` with the version of now, and `reviews-new` with the next one, both on port 80. The Gateway has the name `bookshop`. \n\nWrite a route for `reviews.bookshop.example` that sends one request of twenty to the new version. Then write a claim `review-photos` for five gigabytes. Compare your text with the answer.",
+  "answer": {
+   "lang": "yaml",
+   "src": "apiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: reviews\nspec:\n  parentRefs:\n    - name: bookshop\n  hostnames: [\"reviews.bookshop.example\"]\n  rules:\n    - backendRefs:\n        - { name: reviews, port: 80, weight: 19 }\n        - { name: reviews-new, port: 80, weight: 1 }\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: review-photos\nspec:\n  accessModes: [ReadWriteOnce]\n  resources:\n    requests:\n      storage: 5Gi"
+  }
+ },
+ "recap": [
+  "A Service has a private address. The internet needs a public door.",
+  "Each request says its host and its path, so one door is enough for many apps.",
+  "A Gateway is the door with its certificate. An HTTPRoute is one line of the list.",
+  "Without a controller, these files do nothing.",
+  "Weights are shares, and the door chooses for each request by chance.",
+  "A file in a container goes with it. A claim orders a disk that stays, and the disk normally goes with its claim."
+ ],
+ "quiz": [
+  {
+   "q": "A call to `help.bookshop.example` gets an empty 404. The help app works. What is the first thing to look at?",
+   "options": [
+    "The memory limit of the app",
+    "If a route with this host belongs to the Gateway",
+    "The certificate",
+    "The storage class"
+   ],
+   "answer": 1,
+   "why": "The door answers 404 when no line of its list fits. The app never got the request."
+  },
+  {
+   "q": "`kubectl apply` says that the route is created, but the page answers with 500. What does the status say most of the time?",
+   "options": [
+    "`ResolvedRefs: False`",
+    "`Bound`",
+    "`PROGRAMMED: True`",
+    "`CrashLoopBackOff`"
+   ],
+   "answer": 0,
+   "why": "The door knows the route, but not the Service or its port. The cluster does not check this at `apply`."
+  },
+  {
+   "q": "Two Services have the weights 4 and 1. How many of 100 requests go to the second one?",
+   "options": [
+    "1",
+    "4",
+    "About 20",
+    "About 25"
+   ],
+   "answer": 2,
+   "why": "A weight is a part of the sum. 1 of 5 is one fifth, so about 20 of 100."
+  },
+  {
+   "q": "A claim is `Pending`, and no Pod uses it yet. The class is the one of kind. What do you do?",
+   "options": [
+    "Delete the claim",
+    "Ask for a smaller disk",
+    "Start the Pod that uses it",
+    "Write the volume by hand"
+   ],
+   "answer": 2,
+   "why": "This class waits until a Pod needs the disk, because it must know the server."
+  },
+  {
+   "q": "The Service `invoices` exists, but the door answers with 503. The selector is right. What is a good next look?",
+   "from": "d40",
+   "options": [
+    "Is a Pod ready?",
+    "Is the last day over?",
+    "Is the weight 9?",
+    "Is the claim one gigabyte?"
+   ],
+   "answer": 0,
+   "why": "A Pod that fails its readiness check gets no calls. If no Pod is ready, the door has nobody behind the Service."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Gateway",
+   "plain": "The public door of a cluster as an object: its port, its names and its certificate."
+  },
+  {
+   "term": "HTTPRoute",
+   "plain": "One line of the list at the door: which host or path goes to which Service."
+  },
+  {
+   "term": "Gateway API",
+   "plain": "The set of kinds for doors and routes. A cluster gets them with an installation."
+  },
+  {
+   "term": "Proxy",
+   "plain": "A program that takes a request, asks the right app and brings the answer back. Here it is Envoy."
+  },
+  {
+   "term": "Weight",
+   "plain": "The share of the requests that goes to one Service of a route."
+  },
+  {
+   "term": "Persistent volume",
+   "plain": "A disk of the cluster that stays when the Pod goes."
+  },
+  {
+   "term": "PersistentVolumeClaim",
+   "plain": "The order of an app for a disk: a size, and who can write at one time."
+  },
+  {
+   "term": "StorageClass",
+   "plain": "It names the program that makes the disk, the kind of the disk, and what happens at its end."
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "kubectl get gateway",
+   "what": "Show each door, its address, and if it is ready."
+  },
+  {
+   "cmd": "kubectl get httproutes",
+   "what": "Show each route and its hosts."
+  },
+  {
+   "cmd": "kubectl describe httproute NAME",
+   "what": "Read `Accepted` and `ResolvedRefs` of a route."
+  },
+  {
+   "cmd": "kubectl create secret tls NAME --cert=FILE --key=FILE",
+   "what": "Put a certificate and its private key into a Secret."
+  },
+  {
+   "cmd": "curl -K door.txt -i https://HOST/",
+   "what": "Call a page through the test door, and show the status code."
+  },
+  {
+   "cmd": "kubectl get storageclass",
+   "what": "Show which kinds of disks the cluster has, and their rule at the end."
+  },
+  {
+   "cmd": "kubectl get pvc",
+   "what": "Show the claims, and if each one has its disk."
+  },
+  {
+   "cmd": "kubectl cp POD:/FOLDER FOLDER",
+   "what": "Copy files out of a container."
+  }
+ ],
+ "explain_back": {
+  "prompt": "A teammate wants a public load balancer for the new review app. What do you answer? Explain it with the bookshop.",
+  "answer": "The bookshop had fourteen public doors. Each one cost money and had its own certificate, and one certificate was forgotten. But one door is enough, because each request says its host. So the review app gets an HTTPRoute: the host reviews.bookshop.example goes to the Service reviews. The Gateway is there already, and its certificate with the star is good for the new name. We must only be sure that the door has two copies, because all apps are behind it."
+ },
+ "interview": [
+  {
+   "q": "How does traffic from the internet get to a Pod with the Gateway API?",
+   "a": "DNS gives the public address of a load balancer. It passes the connection to the proxy, for example Envoy. The proxy shows the certificate, decrypts the message and reads the host and the path. It finds the HTTPRoute that fits, and takes a Service by the weights. Then it sends the request to a ready Pod of this Service.\n\nThe Gateway and the routes are only objects. A controller reads them and gives the proxy its settings."
+  },
+  {
+   "q": "What is the difference between Ingress and the Gateway API?",
+   "a": "Both send requests by host and path. Ingress is one object for the door and the rules, and each controller adds its own annotations for all other things, for example weights. The Gateway API divides the work: the platform team owns the Gateway, and each app team owns its routes. Weights are part of the standard. Ingress stays, but it gets no more changes."
+  },
+  {
+   "q": "A Pod with a volume does not start. How do you find the reason?",
+   "a": "I read the events with `kubectl describe pod`. If the claim is not bound, I look at `kubectl describe pvc`: a wrong class name, or no program that makes the disk. If the claim is bound, I look at the server. A disk with ReadWriteOnce can still belong to another one. Then the new Pod waits until the old one is gone."
+  },
+  {
+   "q": "Where do you store files that customers upload?",
+   "a": "Not in the container, because it loses them at each new version. For many copies on many servers, I take object storage, such as S3. A claim with ReadWriteOnce fits one server, for example a small app with one copy. In both cases, I also need a backup, and I ask what happens when somebody deletes the claim or the bucket."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "Where does the encrypted part end? In our file, it ends at the proxy. The way from the proxy to the Pod is plain HTTP in the network of the cluster. For most shops, this is enough.\n\nWhen a rule asks for more, there are two ways. You can give each app behind the door its own certificate. Or you take [a service mesh](#d58), which encrypts the calls between the Pods.\n\nWhat happens with a customer who types `http`, with no `s`? Our door has no listener for port 80, so the connection is refused. A public shop adds a second listener for port 80, and a route that answers only: come back with HTTPS.\n\nHow does the controller talk to the proxy? It does not write a file and restart it. It sends the new list over an open connection, and Envoy changes its rules while it works. This is why the old connections stay open when a route changes, and why the new certificate needed no restart. It is also why the door goes on when the controller stops: we stopped it, and the invoice still came.\n\nAnd why does kind need no disk of a cloud? Its class `standard` uses a small program, the local path provisioner. For each claim, it makes a folder on the server of the Pod. The size is only a word there: nothing stops the app after one gigabyte. And the disk cannot move to another server. So never use this class for data that you need."
+ },
+ "sources": [
+  {
+   "title": "Kubernetes: the Gateway API",
+   "url": "https://kubernetes.io/docs/concepts/services-networking/gateway/"
+  },
+  {
+   "title": "Gateway API: HTTPRoute",
+   "url": "https://gateway-api.sigs.k8s.io/reference/api-types/httproute/"
+  },
+  {
+   "title": "Envoy Gateway: the first door",
+   "url": "https://gateway.envoyproxy.io/docs/tasks/quickstart/"
+  },
+  {
+   "title": "Kubernetes: persistent volumes",
+   "url": "https://kubernetes.io/docs/concepts/storage/persistent-volumes/"
+  },
+  {
+   "title": "Kubernetes: storage classes",
+   "url": "https://kubernetes.io/docs/concepts/storage/storage-classes/"
+  }
+ ],
+ "stage": {
+  "alt": "The map of the lesson, on an isometric floor. At the left stands Nora with her phone, or Sam with his laptop. In the middle is the one public door, the Gateway. At the right is the list of the routes, and behind it a disk that stays. Below are two servers: web-1 with the invoice app, and web-2 with the shop.",
+  "legend": [
+   [
+    "a request",
+    "req"
+   ],
+   [
+    "a file",
+    "mine"
+   ],
+   [
+    "passed on",
+    "msg"
+   ],
+   [
+    "an answer",
+    "back"
+   ],
+   [
+    "a copy goes",
+    "kill"
+   ]
+  ],
+  "view": {
+   "wide": [
+    -275,
+    -136,
+    550,
+    344
+   ],
+   "phone": [
+    -207,
+    -170,
+    414,
+    376
+   ]
+  },
+  "slots": {
+   "left": {
+    "wide": [
+     -210,
+     20
+    ],
+    "phone": [
+     -140,
+     27
+    ]
+   },
+   "door": {
+    "wide": [
+     0,
+     101
+    ],
+    "phone": [
+     0,
+     101
+    ]
+   },
+   "routes": {
+    "wide": [
+     210,
+     32
+    ],
+    "phone": [
+     140,
+     39
+    ]
+   },
+   "disk": {
+    "wide": [
+     -40,
+     -87
+    ],
+    "phone": [
+     48,
+     -124
+    ]
+   },
+   "n1": {
+    "wide": [
+     -140,
+     180
+    ],
+    "phone": [
+     -126,
+     175
+    ]
+   },
+   "n2": {
+    "wide": [
+     140,
+     180
+    ],
+    "phone": [
+     126,
+     175
+    ]
+   }
+  },
+  "things": {
+   "door": {
+    "kind": "ShopDoor",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "Gateway",
+    "opts": {
+     "closed": true
+    }
+   },
+   "door0": {
+    "kind": "ShopDoor",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "Public door",
+    "opts": {
+     "closed": true
+    }
+   },
+   "door1": {
+    "kind": "ShopDoor",
+    "at": [
+     0,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ],
+    "name": "One door"
+   },
+   "list": {
+    "kind": "Form",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "The list",
+    "opts": {
+     "scale": 1.35,
+     "rows": [
+      {
+       "label": "invoices"
+      },
+      {
+       "label": "shop"
+      }
+     ]
+    }
+   },
+   "sheet": {
+    "kind": "Form",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "Team list",
+    "opts": {
+     "scale": 1.35,
+     "rows": [
+      {},
+      {}
+     ]
+    }
+   },
+   "pl": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -2
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "pc": {
+    "kind": "LinkPoint",
+    "at": [
+     -2,
+     0
+    ],
+    "phone": [
+     -2,
+     0
+    ]
+   },
+   "pd": {
+    "kind": "LinkPoint",
+    "at": [
+     2,
+     0
+    ],
+    "phone": [
+     0,
+     0
+    ]
+   },
+   "p1": {
+    "kind": "LinkPoint",
+    "at": [
+     1,
+     0
+    ],
+    "phone": [
+     1,
+     0
+    ]
+   },
+   "p2": {
+    "kind": "LinkPoint",
+    "at": [
+     0,
+     -1
+    ],
+    "phone": [
+     0,
+     -1
+    ]
+   },
+   "sam": {
+    "kind": "Person",
+    "at": [
+     -13,
+     -2
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Sam",
+    "opts": {
+     "role": "engineer",
+     "cut": "short",
+     "hair": "#4A3325",
+     "shirt": "#6F8F6B",
+     "wears": "jumper",
+     "skin": "light",
+     "face": "right",
+     "hold": "laptop",
+     "beard": true
+    }
+   },
+   "nora": {
+    "kind": "Person",
+    "at": [
+     -13,
+     -2
+    ],
+    "phone": [
+     -10,
+     0
+    ],
+    "name": "Nora",
+    "opts": {
+     "role": "engineer",
+     "cut": "long",
+     "hair": "#5C667A",
+     "scarf": "#5C667A",
+     "shirt": "#BDB7AE",
+     "wears": "jumper",
+     "skin": "mid",
+     "face": "right",
+     "hold": "phone"
+    }
+   },
+   "disk": {
+    "kind": "Cylinder",
+    "at": [
+     -4,
+     8
+    ],
+    "phone": [
+     -10,
+     7
+    ],
+    "name": "Disk",
+    "tag": "over"
+   },
+   "routes": {
+    "kind": "Form",
+    "at": [
+     2,
+     13
+    ],
+    "phone": [
+     0,
+     10
+    ],
+    "name": "Routes",
+    "opts": {
+     "scale": 1.35,
+     "rows": [
+      {},
+      {}
+     ]
+    }
+   },
+   "n1": {
+    "kind": "ClusterNode",
+    "at": [
+     1,
+     -11
+    ],
+    "phone": [
+     1,
+     -10
+    ],
+    "name": "web-1"
+   },
+   "n2": {
+    "kind": "ClusterNode",
+    "at": [
+     11,
+     -1
+    ],
+    "phone": [
+     10,
+     -1
+    ],
+    "name": "web-2"
+   }
+  },
+  "links": {
+   "left": [
+    "sam",
+    "pl",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "nl": [
+    "nora",
+    "pl",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "routes": [
+    "pd",
+    "routes",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "list": [
+    "pd",
+    "list",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "n1": [
+    "p1",
+    "n1",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ],
+   "n2": [
+    "p2",
+    "n2",
+    {
+     "heads": "both",
+     "variant": "dashed"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "title": "A private address helps only inside",
+    "show": [
+     "door0",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "n1",
+     "n2",
+     "sam",
+     "sheet"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [
+       "on",
+       "on"
+      ],
+      "kubelet": true
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "The invoice app runs in a Pod on web-1.",
+      "voice": "The invoice app runs in a pod on web one.",
+      "mark": [
+       "n1"
+      ],
+      "notes": [
+       [
+        "n1",
+        "invoice 1042",
+        "sand"
+       ]
+      ],
+      "links": {
+       "left": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Its Service has a private address, so other Pods can call it.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "notes": [
+       [
+        "n2",
+        "a call from inside: yes",
+        "mint"
+       ]
+      ],
+      "links": {
+       "left": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Sam calls the same address from outside, and nobody answers.",
+      "mark": [
+       "sam"
+      ],
+      "move": [
+       [
+        "left",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "timed out",
+        "danger"
+       ]
+      ],
+      "links": {
+       "left": "solid",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "So each app got a public door, and that makes fourteen.",
+      "mark": [
+       "door0",
+       "sheet"
+      ],
+      "notes": [
+       [
+        "door",
+        "one of 14 doors",
+        "sand"
+       ],
+       [
+        "routes",
+        "only 13 lines",
+        "danger"
+       ]
+      ],
+      "links": {
+       "left": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "Each public door has a certificate with its own last day."
+    ],
+    "part": 0
+   },
+   {
+    "title": "One door reads the name of each request",
+    "show": [
+     "door1",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "list",
+     "n1",
+     "n2",
+     "nora"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [
+       "on",
+       "on"
+      ],
+      "kubelet": true
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Nora opens the invoice page, and her phone sends a request.",
+      "mark": [
+       "nora"
+      ],
+      "move": [
+       [
+        "nl",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "Host: invoices",
+        "violet"
+       ]
+      ],
+      "links": {
+       "nl": "solid",
+       "list": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "One door takes it, and reads the host in its text.",
+      "mark": [
+       "door1"
+      ],
+      "notes": [
+       [
+        "door",
+        "who is wanted?",
+        "sand"
+       ]
+      ],
+      "links": {
+       "nl": "dashed",
+       "list": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Then the door looks into the list for this name.",
+      "mark": [
+       "list"
+      ],
+      "move": [
+       [
+        "list",
+        "msg"
+       ],
+       [
+        "list",
+        "back",
+        900,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "routes",
+        "line 1 fits",
+        "mint"
+       ]
+      ],
+      "links": {
+       "nl": "dashed",
+       "list": "solid",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "So the request goes to the invoice app, and not to the shop.",
+      "mark": [
+       "n1"
+      ],
+      "move": [
+       [
+        "n1",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "n1",
+        "invoice 1042",
+        "mint"
+       ]
+      ],
+      "links": {
+       "nl": "dashed",
+       "list": "dashed",
+       "n1": "solid",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "One address is enough, because each request names its app."
+    ],
+    "part": 1
+   },
+   {
+    "title": "A controller builds the door from a file",
+    "show": [
+     "door",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "routes",
+     "n1",
+     "n2",
+     "sam"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [
+       "on",
+       "on"
+      ],
+      "kubelet": true
+     },
+     "door": {
+      "closed": true
+     },
+     "routes": {
+      "rows": [
+       {},
+       {}
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "With helm, Sam installs the new kinds and a controller.",
+      "mark": [
+       "sam"
+      ],
+      "move": [
+       [
+        "left",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "helm install",
+        "violet"
+       ]
+      ],
+      "links": {
+       "left": "solid",
+       "routes": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "But the wall is still closed, because no file asks for a door.",
+      "mark": [
+       "door"
+      ],
+      "notes": [
+       [
+        "door",
+        "no Gateway yet",
+        "sand"
+       ]
+      ],
+      "links": {
+       "left": "dashed",
+       "routes": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Sam sends a Gateway and its certificate, and the controller starts a proxy.",
+      "mark": [
+       "sam",
+       "door"
+      ],
+      "move": [
+       [
+        "left",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "gateway.yaml",
+        "violet"
+       ],
+       [
+        "door",
+        "one certificate",
+        "mint"
+       ]
+      ],
+      "set": {
+       "door": {
+        "closed": false
+       }
+      },
+      "links": {
+       "left": "solid",
+       "routes": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "He calls the door, and gets 404, because the list is empty.",
+      "voice": "He calls the door, and gets four hundred four, because the list is empty.",
+      "mark": [
+       "sam",
+       "routes"
+      ],
+      "move": [
+       [
+        "left",
+        "req"
+       ],
+       [
+        "left",
+        "back",
+        900,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "404",
+        "sand"
+       ],
+       [
+        "routes",
+        "no line",
+        "sand"
+       ]
+      ],
+      "links": {
+       "left": "solid",
+       "routes": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "insight",
+     "Key idea",
+     "A file alone moves no request. A controller must read it."
+    ],
+    "part": 2
+   },
+   {
+    "title": "Each team writes its own line",
+    "show": [
+     "door",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "routes",
+     "n1",
+     "n2",
+     "sam"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [
+       "on",
+       "on"
+      ],
+      "kubelet": true
+     },
+     "door": {
+      "closed": false
+     },
+     "routes": {
+      "rows": [
+       {},
+       {}
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "The invoice team sends a route: this name goes to this Service.",
+      "mark": [
+       "routes"
+      ],
+      "move": [
+       [
+        "routes",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "routes",
+        "invoices: 1 file",
+        "violet"
+       ]
+      ],
+      "set": {
+       "routes": {
+        "rows": [
+         {
+          "label": "invoices"
+         },
+         {}
+        ]
+       }
+      },
+      "links": {
+       "left": "dashed",
+       "routes": "solid",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "The shop team sends a second one, and changes no line of the first.",
+      "mark": [
+       "routes"
+      ],
+      "move": [
+       [
+        "routes",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "routes",
+        "shop: 1 file",
+        "violet"
+       ]
+      ],
+      "set": {
+       "routes": {
+        "rows": [
+         {
+          "label": "invoices"
+         },
+         {
+          "label": "shop"
+         }
+        ]
+       }
+      },
+      "links": {
+       "left": "dashed",
+       "routes": "solid",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Now Sam calls both names, and each app answers through one door.",
+      "mark": [
+       "n1",
+       "n2"
+      ],
+      "move": [
+       [
+        "left",
+        "req"
+       ],
+       [
+        "n1",
+        "msg",
+        900
+       ],
+       [
+        "n2",
+        "msg",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "n1",
+        "40 euros",
+        "mint"
+       ],
+       [
+        "n2",
+        "Bookshop 1.5",
+        "mint"
+       ]
+      ],
+      "links": {
+       "left": "solid",
+       "routes": "dashed",
+       "n1": "solid",
+       "n2": "solid"
+      }
+     },
+     {
+      "say": "With one wrong letter in a line, this name gets the error 500.",
+      "voice": "With one wrong letter in a line, this name gets the error five hundred.",
+      "mark": [
+       "routes"
+      ],
+      "move": [
+       [
+        "left",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "routes",
+        "no such Service",
+        "danger"
+       ],
+       [
+        "left",
+        "500",
+        "danger"
+       ],
+       [
+        "n1",
+        "no call comes here",
+        "sand"
+       ]
+      ],
+      "set": {
+       "routes": {
+        "rows": [
+         {
+          "label": "invoice"
+         },
+         {
+          "label": "shop"
+         }
+        ]
+       }
+      },
+      "links": {
+       "left": "solid",
+       "routes": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "tip",
+     "Do this",
+     "Read the status of the route before you search in the app."
+    ],
+    "part": 3
+   },
+   {
+    "title": "The new version gets one request of ten",
+    "show": [
+     "door",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "routes",
+     "n1",
+     "n2",
+     "sam"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [
+       "on",
+       "on"
+      ],
+      "kubelet": true
+     },
+     "door": {
+      "closed": false
+     },
+     "routes": {
+      "rows": [
+       {
+        "label": "invoices"
+       },
+       {
+        "label": "shop"
+       }
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "A new version of the invoice app starts beside the old one.",
+      "mark": [
+       "n1"
+      ],
+      "notes": [
+       [
+        "n1",
+        "1.0 and 1.1",
+        "sand"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "on",
+         "new"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "left": "dashed",
+       "routes": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "The route gets two Services with the weights nine and one.",
+      "mark": [
+       "routes"
+      ],
+      "move": [
+       [
+        "routes",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "routes",
+        "9 and 1",
+        "violet"
+       ]
+      ],
+      "links": {
+       "left": "dashed",
+       "routes": "solid",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Sam sends 100 requests, and the door chooses for each one.",
+      "voice": "Sam sends one hundred requests, and the door chooses for each one.",
+      "mark": [
+       "sam",
+       "door"
+      ],
+      "move": [
+       [
+        "left",
+        "req"
+       ],
+       [
+        "n1",
+        "msg",
+        900
+       ]
+      ],
+      "notes": [
+       [
+        "door",
+        "by chance",
+        "sand"
+       ]
+      ],
+      "links": {
+       "left": "solid",
+       "routes": "dashed",
+       "n1": "solid",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "About ten of them go to the new version.",
+      "mark": [
+       "n1"
+      ],
+      "move": [
+       [
+        "n1",
+        "back",
+        0,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "n1",
+        "about 90 and 10",
+        "mint"
+       ]
+      ],
+      "links": {
+       "left": "dashed",
+       "routes": "dashed",
+       "n1": "solid",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "A small share needs many requests before it shows a rare fault."
+    ],
+    "part": 4
+   },
+   {
+    "title": "A Pod takes its files with it",
+    "show": [
+     "door",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "routes",
+     "n1",
+     "n2",
+     "sam"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [
+       "on",
+       "on"
+      ],
+      "kubelet": true
+     },
+     "door": {
+      "closed": false
+     },
+     "routes": {
+      "rows": [
+       {
+        "label": "invoices"
+       },
+       {
+        "label": "shop"
+       }
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "The app writes each invoice as a file in its container.",
+      "mark": [
+       "n1"
+      ],
+      "notes": [
+       [
+        "n1",
+        "file 1042",
+        "sand"
+       ]
+      ],
+      "links": {
+       "left": "dashed",
+       "routes": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Sam deletes the Pod, and the file goes with the container.",
+      "mark": [
+       "n1"
+      ],
+      "move": [
+       [
+        "n1",
+        "kill"
+       ]
+      ],
+      "notes": [
+       [
+        "n1",
+        "file 1042 is gone",
+        "danger"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "lost"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "left": "dashed",
+       "routes": "dashed",
+       "n1": "solid",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Seconds later, a new Pod is there, as the Deployment says.",
+      "mark": [
+       "n1"
+      ],
+      "notes": [
+       [
+        "n1",
+        "a new Pod, an empty folder",
+        "sand"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "new"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "left": "dashed",
+       "routes": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Sam asks for the invoice, and the answer is: no such invoice.",
+      "mark": [
+       "sam"
+      ],
+      "move": [
+       [
+        "left",
+        "req"
+       ],
+       [
+        "n1",
+        "msg",
+        700
+       ],
+       [
+        "n1",
+        "back",
+        1400,
+        "back"
+       ],
+       [
+        "left",
+        "back",
+        2100,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "No such invoice",
+        "danger"
+       ]
+      ],
+      "links": {
+       "left": "solid",
+       "routes": "dashed",
+       "n1": "solid",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "It works until the first Pod goes, and Pods go often."
+    ],
+    "part": 5
+   },
+   {
+    "title": "The claim orders a disk that stays",
+    "show": [
+     "door",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "routes",
+     "n1",
+     "n2",
+     "sam"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "on"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [
+       "on",
+       "on"
+      ],
+      "kubelet": true
+     },
+     "door": {
+      "closed": false
+     },
+     "routes": {
+      "rows": [
+       {
+        "label": "invoices"
+       },
+       {
+        "label": "shop"
+       }
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Sam sends a claim for one gigabyte, and first it has no disk.",
+      "mark": [
+       "sam"
+      ],
+      "move": [
+       [
+        "left",
+        "mine"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "invoices-claim.yaml",
+        "violet"
+       ]
+      ],
+      "links": {
+       "left": "solid",
+       "routes": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "A Pod wants to use the claim, so the storage class makes the disk.",
+      "mark": [
+       "disk"
+      ],
+      "notes": [
+       [
+        "disk",
+        "Bound, 1Gi",
+        "mint"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "new"
+        ],
+        "kubelet": true
+       }
+      },
+      "add": [
+       "disk"
+      ],
+      "links": {
+       "left": "dashed",
+       "routes": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Now the invoice stands on the disk, and Sam deletes the Pod.",
+      "mark": [
+       "n1",
+       "disk"
+      ],
+      "move": [
+       [
+        "n1",
+        "kill"
+       ]
+      ],
+      "notes": [
+       [
+        "disk",
+        "file 1042",
+        "sand"
+       ],
+       [
+        "n1",
+        "the Pod goes",
+        "sand"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "lost"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "left": "dashed",
+       "routes": "dashed",
+       "n1": "solid",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "The new Pod gets the same disk, and the invoice is there.",
+      "mark": [
+       "n1",
+       "disk"
+      ],
+      "move": [
+       [
+        "n1",
+        "back",
+        600,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "disk",
+        "file 1042",
+        "mint"
+       ],
+       [
+        "n1",
+        "40 euros",
+        "mint"
+       ]
+      ],
+      "set": {
+       "n1": {
+        "pods": [
+         "new"
+        ],
+        "kubelet": true
+       }
+      },
+      "links": {
+       "left": "dashed",
+       "routes": "dashed",
+       "n1": "solid",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "warn",
+     "The trap",
+     "If you delete the claim, the disk normally goes too."
+    ],
+    "part": 6
+   },
+   {
+    "title": "Enter, route, keep",
+    "show": [
+     "door",
+     "pl",
+     "pc",
+     "pd",
+     "p1",
+     "p2",
+     "routes",
+     "n1",
+     "n2",
+     "nora",
+     "disk"
+    ],
+    "set": {
+     "n1": {
+      "pods": [
+       "new"
+      ],
+      "kubelet": true
+     },
+     "n2": {
+      "pods": [
+       "on",
+       "on"
+      ],
+      "kubelet": true
+     },
+     "door": {
+      "closed": false
+     },
+     "routes": {
+      "rows": [
+       {
+        "label": "invoices"
+       },
+       {
+        "label": "shop"
+       }
+      ]
+     }
+    },
+    "links": {},
+    "beats": [
+     {
+      "say": "Nora enters at the one door, and it shows its one certificate.",
+      "mark": [
+       "nora",
+       "door"
+      ],
+      "move": [
+       [
+        "nl",
+        "req"
+       ]
+      ],
+      "notes": [
+       [
+        "door",
+        "enter",
+        "sand"
+       ]
+      ],
+      "links": {
+       "nl": "solid",
+       "routes": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "The route sends her request to the invoice app.",
+      "mark": [
+       "routes",
+       "n1"
+      ],
+      "move": [
+       [
+        "n1",
+        "msg"
+       ]
+      ],
+      "notes": [
+       [
+        "routes",
+        "route",
+        "sand"
+       ]
+      ],
+      "links": {
+       "nl": "dashed",
+       "routes": "dashed",
+       "n1": "solid",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "The app finds her invoice on the disk that stays.",
+      "mark": [
+       "disk"
+      ],
+      "notes": [
+       [
+        "disk",
+        "keep",
+        "sand"
+       ]
+      ],
+      "links": {
+       "nl": "dashed",
+       "routes": "dashed",
+       "n1": "dashed",
+       "n2": "dashed"
+      }
+     },
+     {
+      "say": "Forty euros: the invoice goes back to her phone.",
+      "mark": [
+       "nora"
+      ],
+      "move": [
+       [
+        "n1",
+        "back",
+        0,
+        "back"
+       ],
+       [
+        "nl",
+        "back",
+        900,
+        "back"
+       ]
+      ],
+      "notes": [
+       [
+        "left",
+        "Invoice: 40 euros",
+        "mint"
+       ]
+      ],
+      "links": {
+       "nl": "solid",
+       "routes": "dashed",
+       "n1": "solid",
+       "n2": "dashed"
+      }
+     }
+    ],
+    "callout": [
+     "next",
+     "Your turn",
+     "Which last day is missing on your list?"
+    ],
+    "part": 7
+   }
+  ]
+ }
+}

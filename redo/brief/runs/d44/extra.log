@@ -1,0 +1,147 @@
+[turn] waited 1049 s for lab:5
+sha256:3ed2b49713cf9e0f179464509d32cac11fa1fd991b998ae052cfb840db922818
+sha256:b30df0548117455d56836c8b95eaef23b8530caf080c8aace45a8b2176e623d2
+sha256:5997d889c5f85f31043aef262bcb9744d5934d58ebeb4af15d4efd1c53a58b9b
+Creating cluster "bookshop" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 2m0s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 2m0s for control-plane = Ready ⏳
+ • Ready after 12s 💚
+Set kubectl context to "kind-bookshop"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-bookshop
+
+Thanks for using kind! 😊
+Image: "bookshop:1.5" with ID "sha256:3ed2b49713cf9e0f179464509d32cac11fa1fd991b998ae052cfb840db922818" not yet present on node "bookshop-control-plane", loading...
+Image: "invoices:1.0" with ID "sha256:b30df0548117455d56836c8b95eaef23b8530caf080c8aace45a8b2176e623d2" not yet present on node "bookshop-control-plane", loading...
+Image: "invoices:1.1" with ID "sha256:5997d889c5f85f31043aef262bcb9744d5934d58ebeb4af15d4efd1c53a58b9b" not yet present on node "bookshop-control-plane", loading...
+docker.io/library/bookshop:1.5
+docker.io/library/invoices:1.0
+docker.io/library/invoices:1.1
+Mon Dec 28 11:48:35 MST 2026
+11:48  up 20 days, 20:42, 1 user, load averages: 96.39 131.25 147.02
+deployment.apps/bookshop scaled
+deployment "basket" successfully rolled out
+deployment "bookshop" successfully rolled out
+deployment "invoices" successfully rolled out
+deployment "invoices-new" successfully rolled out
+saved /invoices/1042.txt
+subject=CN=*.bookshop.example
+notAfter=Mar 28 18:49:28 2027 GMT
+deployment.apps/envoy-gateway condition met
+secret/bookshop-cert created
+gatewayclass.gateway.networking.k8s.io/envoy created
+envoyproxy.gateway.envoyproxy.io/two-copies created
+gateway.gateway.networking.k8s.io/bookshop created
+httproute.gateway.networking.k8s.io/shop created
+httproute.gateway.networking.k8s.io/invoices created
+gateway.gateway.networking.k8s.io/bookshop condition met
+deployment "bookshop-door" successfully rolled out
+## the shares
+$ for i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/; done | sort | uniq -c
+  88 Invoices 1.0
+  12 Invoices 1.1
+(run 1: the tunnel broke, again)
+$ for i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/; done | sort | uniq -c
+  91 Invoices 1.0
+   9 Invoices 1.1
+(run 2: the tunnel broke, again)
+$ for i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/; done | sort | uniq -c
+  92 Invoices 1.0
+   8 Invoices 1.1
+(run 3: the tunnel broke, again)
+$ for i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/; done | sort | uniq -c
+  88 Invoices 1.0
+  12 Invoices 1.1
+(run 4: the tunnel broke, again)
+$ for i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/; done | sort | uniq -c
+  90 Invoices 1.0
+  10 Invoices 1.1
+## the last day of the one certificate: all names
+secret/bookshop-cert configured
+shop: curl: (35) LibreSSL SSL_connect: SSL_ERROR_SYSCALL in connection to shop.bookshop.example:443 
+invoices: curl: (7) Failed to connect to localhost port 20448 after 0 ms: Couldn't connect to server
+secret/bookshop-cert configured
+run 1: the new certificate is at the door after 0.6 s
+secret/bookshop-cert configured
+secret/bookshop-cert configured
+run 2: the new certificate is at the door after 59.6 s
+secret/bookshop-cert configured
+secret/bookshop-cert configured
+run 3: the new certificate is at the door after 56.2 s
+NAME                             READY   STATUS    RESTARTS      AGE
+bookshop-door-fbf4cdcd6-j66x4    2/2     Running   0             7m48s
+bookshop-door-fbf4cdcd6-vwcb5    2/2     Running   0             7m49s
+envoy-gateway-6b5c87bfcd-zhm76   1/1     Running   2 (10s ago)   8m1s
+## two proxies, nobody deletes
+{'HTTP/1.1 200 OK': 150} | lost at second none
+## two proxies, one is deleted at about second 8
+Unable to connect to the server: net/http: TLS handshake timeout
+error: You must provide one or more resources by argument or filename.
+Example resource specifications include:
+   '-f rsrc.yaml'
+   '--filename=rsrc.json'
+   '<resource> <name>'
+   '<resource>'
+{'HTTP/1.1 200 OK': 25, 'TimeoutError': 2, 'gaierror': 1} | lost at second (3.3, 'to', 20.1)
+{'HTTP/1.1 200 OK': 106, 'TimeoutError': 1} | lost at second (13.8, 'to', 13.8)
+{'HTTP/1.1 200 OK': 17, 'empty': 1, 'ConnectionRefusedError': 24, 'TimeoutError': 6} | lost at second (0.7, 'to', 29.1)
+## two proxies, one is killed with no time to end
+{'ConnectionRefusedError': 27} | lost at second (2.5, 'to', 29.6)
+{'HTTP/1.1 200 OK': 249} | lost at second none
+{'HTTP/1.1 200 OK': 244} | lost at second none
+gatewayclass.gateway.networking.k8s.io/envoy unchanged
+envoyproxy.gateway.envoyproxy.io/two-copies configured
+NAME                             READY   STATUS        RESTARTS        AGE
+bookshop-door-fbf4cdcd6-kbggl    1/2     Terminating   0               31s
+bookshop-door-fbf4cdcd6-xkpft    2/2     Running       0               69s
+envoy-gateway-6b5c87bfcd-zhm76   1/1     Running       4 (2m13s ago)   16m
+## one proxy, it is killed
+{'HTTP/1.1 200 OK': 148, 'empty': 1, 'ConnectionRefusedError': 20} | lost at second (8.9, 'to', 21.3)
+{'HTTP/1.1 200 OK': 49, 'SSLEOFError': 1, 'ConnectionRefusedError': 27} | lost at second (8.5, 'to', 25.9)
+Unable to connect to the server: net/http: TLS handshake timeout
+{'HTTP/1.1 200 OK': 6, 'empty': 1, 'ConnectionRefusedError': 41} | lost at second (1.4, 'to', 29.1)
+## the controller is away
+deployment.apps/envoy-gateway scaled
+NAME                             READY   STATUS    RESTARTS      AGE
+bookshop-door-fbf4cdcd6-292cd    0/2     Pending   0             41s
+envoy-gateway-6b5c87bfcd-zhm76   1/1     Running   6 (12s ago)   20m
+curl: (7) Failed to connect to localhost port 20448 after 0 ms: Couldn't connect to server
+deployment.apps/envoy-gateway scaled
+## who deletes the disk
+$ kubectl delete pvc invoice-files --wait=false
+persistentvolumeclaim "invoice-files" deleted from default namespace
+[exit 0]
+$ kubectl get pvc
+NAME            STATUS        VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+invoice-files   Terminating   pvc-0cd3e223-16d4-4872-9440-16a1ec8b22b6   1Gi        RWO            standard       <unset>                 22m
+[exit 0]
+$ kubectl delete deployment invoices invoices-new
+deployment.apps "invoices" deleted from default namespace
+deployment.apps "invoices-new" deleted from default namespace
+[exit 0]
+$ kubectl get pvc
+NAME            STATUS        VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+invoice-files   Terminating   pvc-0cd3e223-16d4-4872-9440-16a1ec8b22b6   1Gi        RWO            standard       <unset>                 25m
+[exit 0]
+$ kubectl get pv
+NAME                                       CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                   STORAGECLASS   VOLUMEATTRIBUTESCLASS   REASON   AGE
+pvc-0cd3e223-16d4-4872-9440-16a1ec8b22b6   1Gi        RWO            Delete           Bound    default/invoice-files   standard       <unset>                          24m
+[exit 0]
+12:13  up 20 days, 21:07, 1 user, load averages: 94.97 121.17 132.42
+end
+redo/brief/runs/d44/lib.sh: line 9: 66064 Terminated: 15          ( while :; do
+    kubectl port-forward -n envoy-gateway-system service/bookshop-door $DOOR:443 > /dev/null 2>&1; sleep .3;
+done )  (wd: /var/folders/64/dw3kdy7n6sz3jkqdb3f6b4k40000gn/T//dfz-m2-d44-gjJD/tmp.cHRDeEme)

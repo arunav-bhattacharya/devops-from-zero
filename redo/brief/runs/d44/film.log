@@ -1,0 +1,719 @@
+[turn] waited 1104 s for lab:5
+sha256:235980a590f83bf4f71564c6528901ed8f4877dfed3deba1ebf70bd6d9f45425
+sha256:3475ea2224d87246d479969d60ba973a712c11b215747e42efed97a6bd368241
+sha256:700ef7c122549bfe94bb2e1b4395bdce58b471456148599ea58fad3e075968a7
+Creating cluster "bookshop" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 2m0s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 2m0s for control-plane = Ready ⏳
+ • Ready after 41s 💚
+Set kubectl context to "kind-bookshop"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-bookshop
+
+Thanks for using kind! 😊
+Image: "bookshop:1.5" with ID "sha256:235980a590f83bf4f71564c6528901ed8f4877dfed3deba1ebf70bd6d9f45425" not yet present on node "bookshop-control-plane", loading...
+Image: "invoices:1.0" with ID "sha256:3475ea2224d87246d479969d60ba973a712c11b215747e42efed97a6bd368241" not yet present on node "bookshop-control-plane", loading...
+Image: "invoices:1.1" with ID "sha256:700ef7c122549bfe94bb2e1b4395bdce58b471456148599ea58fad3e075968a7" not yet present on node "bookshop-control-plane", loading...
+docker.io/library/bookshop:1.5
+docker.io/library/invoices:1.0
+docker.io/library/invoices:1.1
+Mon Dec 28 10:49:19 MST 2026
+curl 8.7.1 (x86_64-apple-darwin26.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.69.0
+Client Version: v1.38.0
+Kustomize Version: v5.8.3
+Server Version: v1.37.0
+v4.3.3+gcd79a89
+$ kubectl apply -f shop-config.yaml -f basket.yaml -f bookshop-service.yaml -f bookshop-health.yaml -f invoices.yaml
+configmap/shop-config created
+deployment.apps/basket created
+service/basket created
+service/bookshop created
+deployment.apps/bookshop created
+deployment.apps/invoices created
+service/invoices created
+[exit 0]
+deployment "basket" successfully rolled out
+deployment "bookshop" successfully rolled out
+deployment "invoices" successfully rolled out
+## a Service gives no door to the world
+$ kubectl exec deployment/invoices -- python save.py 1042 40
+saved /invoices/1042.txt
+[exit 0]
+$ kubectl get service invoices
+NAME       TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
+invoices   ClusterIP   10.96.204.42   <none>        80/TCP    23s
+[exit 0]
+$ kubectl exec deployment/basket -- sh -c echo inside: && exec 3<>/dev/tcp/invoices/80
+sh: 1: cannot create /dev/tcp/invoices/80: Directory nonexistent
+inside:
+command terminated with exit code 2
+[exit 2]
+$ kubectl exec deployment/bookshop -- python -c 'import urllib.request as u; print(u.urlopen("http://invoices/1042").read().decode())'
+Invoice 1042: 40 euros
+
+$ curl --max-time 5 http://10.96.204.42/1042
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:01 --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:02 --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:03 --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:04 --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:05 --:--:--     0
+curl: (28) Connection timed out after 5008 milliseconds
+[exit 28]
+## fourteen doors (the addresses are written by hand, because kind has no cloud)
+$ kubectl get services shop-door
+NAME        TYPE           CLUSTER-IP     EXTERNAL-IP   PORT(S)         AGE
+shop-door   LoadBalancer   10.96.64.176   <pending>     443:32413/TCP   1s
+[exit 0]
+$ kubectl get services
+NAME              TYPE           CLUSTER-IP      EXTERNAL-IP    PORT(S)         AGE
+account-door      LoadBalancer   10.96.39.198    203.0.113.13   443:30418/TCP   6s
+authors-door      LoadBalancer   10.96.43.153    203.0.113.20   443:30232/TCP   2s
+basket            ClusterIP      10.96.134.232   <none>         6379/TCP        47s
+bookshop          ClusterIP      10.96.186.234   <none>         80/TCP          45s
+delivery-door     LoadBalancer   10.96.232.210   203.0.113.15   443:30978/TCP   3s
+gifts-door        LoadBalancer   10.96.50.191    203.0.113.17   443:32724/TCP   3s
+help-door         LoadBalancer   10.96.109.113   203.0.113.18   443:30237/TCP   2s
+invoices          ClusterIP      10.96.204.42    <none>         80/TCP          42s
+invoices-door     LoadBalancer   10.96.3.2       203.0.113.24   443:30975/TCP   0s
+jobs-door         LoadBalancer   10.96.221.66    203.0.113.22   443:31908/TCP   1s
+kubernetes        ClusterIP      10.96.0.1       <none>         443/TCP         2m45s
+newsletter-door   LoadBalancer   10.96.182.252   203.0.113.19   443:30986/TCP   2s
+payments-door     LoadBalancer   10.96.12.233    203.0.113.14   443:31979/TCP   3s
+press-door        LoadBalancer   10.96.66.115    203.0.113.23   443:32612/TCP   1s
+returns-door      LoadBalancer   10.96.107.97    203.0.113.21   443:31940/TCP   2s
+reviews-door      LoadBalancer   10.96.42.210    203.0.113.16   443:30935/TCP   3s
+search-door       LoadBalancer   10.96.59.141    203.0.113.12   443:32254/TCP   7s
+shop-door         LoadBalancer   10.96.64.176    203.0.113.11   443:32413/TCP   10s
+[exit 0]
+$ kubectl get services | grep -c LoadBalancer
+14
+## the old certificate of one door
+subject=CN=*.bookshop.example
+notAfter=Mar 28 17:50:27 2027 GMT
+Certificate request self-signature ok
+subject=CN=invoices.bookshop.example
+notAfter=Nov 30 00:00:00 2026 GMT
+$ docker exec -e CURL_CA_BUNDLE=/c/ca.crt old curl -sS https://invoices.bookshop.example/1042
+curl: (60) SSL certificate problem: certificate has expired
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the webpage mentioned above.
+## the kinds do not exist yet
+subject=CN=*.bookshop.example
+notAfter=Mar 28 17:50:39 2027 GMT
+$ kubectl apply -f gateway.yaml
+error: resource mapping not found for name: "bookshop" namespace: "" from "gateway.yaml": no matches for kind "Gateway" in version "gateway.networking.k8s.io/v1"
+ensure CRDs are installed first
+[exit 1]
+$ helm install envoy-gateway oci://docker.io/envoyproxy/gateway-helm --version v1.10.1 -n envoy-gateway-system --create-namespace
+Pulled: docker.io/envoyproxy/gateway-helm:v1.10.1
+Digest: sha256:5f9c690878489c3560d841a73a9d1228ed6616bbb4e40844aee9a853e0fdee9a
+NAME: envoy-gateway
+LAST DEPLOYED: Mon Dec 28 10:50:44 2026
+NAMESPACE: envoy-gateway-system
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+NOTES:
+**************************************************************************
+*** PLEASE BE PATIENT: Envoy Gateway may take a few minutes to install ***
+**************************************************************************
+
+Envoy Gateway is an open source project for managing Envoy Proxy as a standalone or Kubernetes-based application gateway.
+
+Thank you for installing Envoy Gateway! 🎉
+
+Your release is named: envoy-gateway. 🎉
+
+Your release is in namespace: envoy-gateway-system. 🎉
+
+To learn more about the release, try:
+
+  $ helm status envoy-gateway -n envoy-gateway-system
+  $ helm get all envoy-gateway -n envoy-gateway-system
+
+To have a quickstart of Envoy Gateway, please refer to https://gateway.envoyproxy.io/latest/tasks/quickstart.
+
+To get more details, please visit https://gateway.envoyproxy.io and https://github.com/envoyproxy/gateway.
+[exit 0]
+$ kubectl wait -n envoy-gateway-system deployment/envoy-gateway --for=condition=Available --timeout=5m
+deployment.apps/envoy-gateway condition met
+[exit 0]
+installed after 30.9 s
+$ kubectl api-resources --api-group=gateway.networking.k8s.io
+NAME                 SHORTNAMES   APIVERSION                     NAMESPACED   KIND
+backendtlspolicies   btlspolicy   gateway.networking.k8s.io/v1   true         BackendTLSPolicy
+gatewayclasses       gc           gateway.networking.k8s.io/v1   false        GatewayClass
+gateways             gtw          gateway.networking.k8s.io/v1   true         Gateway
+grpcroutes                        gateway.networking.k8s.io/v1   true         GRPCRoute
+httproutes                        gateway.networking.k8s.io/v1   true         HTTPRoute
+listenersets         lset         gateway.networking.k8s.io/v1   true         ListenerSet
+referencegrants      refgrant     gateway.networking.k8s.io/v1   true         ReferenceGrant
+tcproutes                         gateway.networking.k8s.io/v1   true         TCPRoute
+tlsroutes                         gateway.networking.k8s.io/v1   true         TLSRoute
+udproutes                         gateway.networking.k8s.io/v1   true         UDPRoute
+$ kubectl create secret tls bookshop-cert --cert=cert/door.crt --key=cert/door.key
+secret/bookshop-cert created
+[exit 0]
+$ kubectl apply -f gateway-class.yaml -f gateway.yaml
+gatewayclass.gateway.networking.k8s.io/envoy created
+envoyproxy.gateway.envoyproxy.io/two-copies created
+gateway.gateway.networking.k8s.io/bookshop created
+[exit 0]
+$ kubectl wait gateway/bookshop --for=condition=Programmed --timeout=180s
+gateway.gateway.networking.k8s.io/bookshop condition met
+[exit 0]
+door after 10.9 s
+$ kubectl get gateway
+NAME       CLASS   ADDRESS        PROGRAMMED   AGE
+bookshop   envoy   10.96.141.24   True         11s
+[exit 0]
+$ kubectl get pods -n envoy-gateway-system
+NAME                                       READY   STATUS      RESTARTS   AGE
+bookshop-door-fbf4cdcd6-h8kwb              2/2     Running     0          11s
+bookshop-door-fbf4cdcd6-j5mn4              2/2     Running     0          11s
+envoy-gateway-6b5c87bfcd-z9l4n             1/1     Running     0          14s
+envoy-gateway-gateway-helm-certgen-b4nm4   0/1     Completed   0          36s
+[exit 0]
+$ kubectl get services -n envoy-gateway-system
+NAME            TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                                            AGE
+bookshop-door   ClusterIP   10.96.141.24    <none>        443/TCP                                            11s
+envoy-gateway   ClusterIP   10.96.155.138   <none>        18000/TCP,18001/TCP,18002/TCP,19001/TCP,9443/TCP   14s
+[exit 0]
+$ kubectl get gatewayclass
+NAME    CONTROLLER                                      ACCEPTED   AGE
+envoy   gateway.envoyproxy.io/gatewayclass-controller   True       11s
+[exit 0]
+## the first route
+$ curl -K door.txt -i https://invoices.bookshop.example/1042
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+$ kubectl apply -f route-invoices.yaml
+httproute.gateway.networking.k8s.io/invoices created
+[exit 0]
+$ curl -K door.txt https://invoices.bookshop.example/1042
+Invoice 1042: 40 euros
+[exit 0]
+$ kubectl apply -f route-shop.yaml
+httproute.gateway.networking.k8s.io/shop created
+[exit 0]
+$ curl -K door.txt https://shop.bookshop.example/
+Bookshop 1.5
+[exit 0]
+$ curl -K door.txt https://invoices.bookshop.example/1042
+Invoice 1042: 40 euros
+[exit 0]
+$ curl -K door.txt -i https://help.bookshop.example/
+HTTP/2 404 
+date: Mon, 28 Dec 2026 17:51:31 GMT
+
+[exit 0]
+$ curl -K door.txt https://bookshop.example/
+curl: (35) LibreSSL SSL_connect: SSL_ERROR_SYSCALL in connection to bookshop.example:443 
+[exit 35]
+$ kubectl get httproutes
+NAME       HOSTNAMES                       AGE
+invoices   ["invoices.bookshop.example"]   9s
+shop       ["shop.bookshop.example"]       6s
+[exit 0]
+$ curl -K door.txt -v https://invoices.bookshop.example/1042
+* Connecting to hostname: localhost
+* Connecting to port: 8443
+* Host localhost:8443 was resolved.
+* IPv6: ::1
+* IPv4: 127.0.0.1
+*   Trying [::1]:8443...
+* connect to ::1 port 8443 from ::1 port 56708 failed: Connection refused
+*   Trying 127.0.0.1:8443...
+* connect to 127.0.0.1 port 8443 from 127.0.0.1 port 56709 failed: Connection refused
+* Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+* Closing connection
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+$ curl -K door.txt -o /dev/null -w '%{ssl_verify_result} %{http_code}\n' https://invoices.bookshop.example/1042
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+0 000
+## one wrong letter
+$ kubectl apply -f route-invoices-wrong.yaml
+httproute.gateway.networking.k8s.io/invoices configured
+[exit 0]
+$ curl -K door.txt -i https://invoices.bookshop.example/1042
+HTTP/2 500 
+date: Mon, 28 Dec 2026 17:51:36 GMT
+
+[exit 0]
+$ kubectl get httproutes
+NAME       HOSTNAMES                       AGE
+invoices   ["invoices.bookshop.example"]   13s
+shop       ["shop.bookshop.example"]       10s
+[exit 0]
+$ kubectl describe httproute invoices
+Name:         invoices
+Namespace:    default
+Labels:       <none>
+Annotations:  <none>
+API Version:  gateway.networking.k8s.io/v1
+Kind:         HTTPRoute
+Metadata:
+  Creation Timestamp:  2026-12-28T17:51:24Z
+  Generation:          2
+  Resource Version:    1408
+  UID:                 9ba930a3-239a-496b-9947-90b1337e611e
+Spec:
+  Hostnames:
+    invoices.bookshop.example
+  Parent Refs:
+    Group:  gateway.networking.k8s.io
+    Kind:   Gateway
+    Name:   bookshop
+  Rules:
+    Backend Refs:
+      Group:   
+      Kind:    Service
+      Name:    invoice
+      Port:    80
+      Weight:  1
+    Matches:
+      Path:
+        Type:   PathPrefix
+        Value:  /
+Status:
+  Parents:
+    Conditions:
+      Last Transition Time:  2026-12-28T17:51:34Z
+      Message:               Route is accepted
+      Observed Generation:   2
+      Reason:                Accepted
+      Status:                True
+      Type:                  Accepted
+      Last Transition Time:  2026-12-28T17:51:34Z
+      Message:               Failed to process route rule 0 backendRef 0: service default/invoice not found.
+      Observed Generation:   2
+      Reason:                BackendNotFound
+      Status:                False
+      Type:                  ResolvedRefs
+    Controller Name:         gateway.envoyproxy.io/gatewayclass-controller
+    Parent Ref:
+      Group:  gateway.networking.k8s.io
+      Kind:   Gateway
+      Name:   bookshop
+Events:       <none>
+[exit 0]
+$ kubectl apply -f route-invoices.yaml
+httproute.gateway.networking.k8s.io/invoices configured
+[exit 0]
+$ curl -K door.txt https://invoices.bookshop.example/1042
+Invoice 1042: 40 euros
+[exit 0]
+## the new version, a small share
+$ kubectl apply -f invoices-new.yaml
+deployment.apps/invoices-new created
+service/invoices-new created
+[exit 0]
+deployment "invoices-new" successfully rolled out
+$ kubectl apply -f route-invoices-weight.yaml
+httproute.gateway.networking.k8s.io/invoices configured
+[exit 0]
+$ for i in $(seq 10); do curl -K door.txt https://invoices.bookshop.example/; done | sort | uniq -c
+   9 Invoices 1.0
+   1 Invoices 1.1
+$ for i in $(seq 10); do curl -K door.txt https://invoices.bookshop.example/; done | sort | uniq -c
+   9 Invoices 1.0
+   1 Invoices 1.1
+$ for i in $(seq 10); do curl -K door.txt https://invoices.bookshop.example/; done | sort | uniq -c
+   9 Invoices 1.0
+   1 Invoices 1.1
+$ for i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/; done | sort | uniq -c
+  93 Invoices 1.0
+   7 Invoices 1.1
+$ for i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/; done | sort | uniq -c
+  88 Invoices 1.0
+  10 Invoices 1.1
+   1 upstream request timeoutInvoices 1.1
+$ for i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/; done | sort | uniq -c
+curl: (16) Error in the HTTP2 framing layer
+curl: (35) LibreSSL SSL_connect: SSL_ERROR_SYSCALL in connection to invoices.bookshop.example:443 
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+  21 Invoices 1.0
+   2 Invoices 1.1
+$ for i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/; done | sort | uniq -c
+curl: (35) LibreSSL SSL_connect: SSL_ERROR_SYSCALL in connection to invoices.bookshop.example:443 
+  89 Invoices 1.0
+  10 Invoices 1.1
+$ for i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/; done | sort | uniq -c
+  92 Invoices 1.0
+   8 Invoices 1.1
+$ for i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/1042; done | sort | uniq -c
+  88 Invoice 1042: 40 euros
+  12 No such invoice
+$ for i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/1042; done | sort | uniq -c
+  91 Invoice 1042: 40 euros
+   9 No such invoice
+$ for i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/1042; done | sort | uniq -c
+  88 Invoice 1042: 40 euros
+  12 No such invoice
+## where the file stands
+$ kubectl exec deployment/invoices -- ls /invoices
+1042.txt
+$ kubectl exec deployment/invoices-new -- ls /invoices
+$ kubectl apply -f route-invoices.yaml
+httproute.gateway.networking.k8s.io/invoices configured
+[exit 0]
+$ kubectl get pods | grep invoices
+invoices-66477c444f-tgxfk       1/1     Running   0               8m51s
+invoices-new-5c5494bbbf-bvbkh   1/1     Running   0               6m47s
+$ curl -K door.txt https://invoices.bookshop.example/1042
+Invoice 1042: 40 euros
+[exit 0]
+$ kubectl delete pod -l app=invoices
+pod "invoices-66477c444f-tgxfk" deleted from default namespace
+[exit 0]
+deployment "invoices" successfully rolled out
+$ kubectl get pods | grep invoices
+invoices-66477c444f-jfwrx       1/1     Running   0               10s
+invoices-new-5c5494bbbf-bvbkh   1/1     Running   0               6m58s
+$ curl -K door.txt https://invoices.bookshop.example/1042
+No such invoice
+[exit 0]
+## a restart of the container only
+saved /invoices/1042.txt
+NAME                        READY   STATUS    RESTARTS   AGE
+invoices-66477c444f-jfwrx   1/1     Running   0          16s
+NAME                            READY   STATUS    RESTARTS        AGE
+basket-78fd959bfd-wjtv8         1/1     Running   0               9m21s
+bookshop-7fb4695879-5ctjw       1/1     Running   0               9m16s
+bookshop-7fb4695879-9tc94       1/1     Running   1 (5m58s ago)   9m17s
+bookshop-7fb4695879-jrsgx       1/1     Running   0               9m17s
+invoices-66477c444f-jfwrx       1/1     Running   1 (6s ago)      22s
+invoices-new-5c5494bbbf-bvbkh   1/1     Running   1 (6s ago)      7m10s
+deployment "invoices" successfully rolled out
+$ curl -K door.txt https://invoices.bookshop.example/1042
+No such invoice
+[exit 0]
+## the claim
+$ kubectl get storageclass
+NAME                 PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+standard (default)   rancher.io/local-path   Delete          WaitForFirstConsumer   false                  11m
+[exit 0]
+$ kubectl apply -f invoices-claim.yaml
+persistentvolumeclaim/invoice-files created
+[exit 0]
+$ kubectl get pvc
+NAME            STATUS    VOLUME   CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+invoice-files   Pending                                      standard       <unset>                 3s
+[exit 0]
+Used By:       <none>
+Events:
+  Type    Reason                Age   From                         Message
+  ----    ------                ----  ----                         -------
+  Normal  WaitForFirstConsumer  3s    persistentvolume-controller  waiting for first consumer to be created before binding
+$ kubectl apply -f invoices-stay.yaml
+deployment.apps/invoices configured
+deployment.apps/invoices-new configured
+[exit 0]
+deployment "invoices" successfully rolled out
+deployment "invoices-new" successfully rolled out
+$ kubectl get pvc
+NAME            STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+invoice-files   Bound    pvc-b78914df-995e-4198-aa5a-8a9f84c70d25   1Gi        RWO            standard       <unset>                 20s
+[exit 0]
+$ kubectl get pv
+NAME                                       CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                   STORAGECLASS   VOLUMEATTRIBUTESCLASS   REASON   AGE
+pvc-b78914df-995e-4198-aa5a-8a9f84c70d25   1Gi        RWO            Delete           Bound    default/invoice-files   standard       <unset>                          13s
+[exit 0]
+$ kubectl exec deployment/invoices -- python save.py 1042 40
+saved /invoices/1042.txt
+[exit 0]
+$ curl -K door.txt https://invoices.bookshop.example/1042
+Invoice 1042: 40 euros
+[exit 0]
+$ kubectl delete pod -l app=invoices
+pod "invoices-5f65845c7c-k9dsh" deleted from default namespace
+[exit 0]
+deployment "invoices" successfully rolled out
+$ curl -K door.txt https://invoices.bookshop.example/1042
+Invoice 1042: 40 euros
+[exit 0]
+$ kubectl delete pod -l app=invoices
+pod "invoices-5f65845c7c-c6jds" deleted from default namespace
+[exit 0]
+deployment "invoices" successfully rolled out
+$ curl -K door.txt https://invoices.bookshop.example/1042
+Invoice 1042: 40 euros
+[exit 0]
+$ kubectl delete pod -l app=invoices
+pod "invoices-5f65845c7c-c2s7p" deleted from default namespace
+[exit 0]
+deployment "invoices" successfully rolled out
+$ curl -K door.txt https://invoices.bookshop.example/1042
+Invoice 1042: 40 euros
+[exit 0]
+$ kubectl apply -f route-invoices-weight.yaml
+httproute.gateway.networking.k8s.io/invoices configured
+[exit 0]
+$ for i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/1042; done | sort | uniq -c
+ 100 Invoice 1042: 40 euros
+$ for i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/1042; done | sort | uniq -c
+curl: (35) LibreSSL SSL_connect: SSL_ERROR_SYSCALL in connection to invoices.bookshop.example:443 
+  99 Invoice 1042: 40 euros
+$ for i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/1042; done | sort | uniq -c
+  98 Invoice 1042: 40 euros
+   1 upstream request timeoutInvoice 1042: 40 euros
+$ kubectl exec deployment/invoices -- df -h /invoices
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vdb1        98G   27G   66G  30% /invoices
+[exit 0]
+## all customers to the new version
+$ kubectl apply -f all-new.yaml
+httproute.gateway.networking.k8s.io/invoices configured
+[exit 0]
+$ for i in $(seq 100); do curl -K door.txt https://invoices.bookshop.example/; done | sort | uniq -c
+curl: (35) LibreSSL SSL_connect: SSL_ERROR_SYSCALL in connection to invoices.bookshop.example:443 
+curl: (35) LibreSSL SSL_connect: SSL_ERROR_SYSCALL in connection to invoices.bookshop.example:443 
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 1 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (35) LibreSSL SSL_connect: SSL_ERROR_SYSCALL in connection to invoices.bookshop.example:443 
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 1 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+  28 Invoices 1.1
+   1 upstream request timeoutInvoices 1.1
+$ curl -K door.txt https://invoices.bookshop.example/1042
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+[exit 7]
+## the last day of the one certificate: all names
+Certificate request self-signature ok
+subject=CN=*.bookshop.example
+Warning: resource secrets/bookshop-cert is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+secret/bookshop-cert configured
+$ curl -K door.txt https://shop.bookshop.example/
+curl: (35) LibreSSL SSL_connect: SSL_ERROR_SYSCALL in connection to shop.bookshop.example:443 
+[exit 35]
+$ curl -K door.txt https://invoices.bookshop.example/1042
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+[exit 7]
+secret/bookshop-cert configured
+new certificate at the door after 13.4 s, restarts:
+NAME                             READY   STATUS    RESTARTS      AGE
+bookshop-door-fbf4cdcd6-h8kwb    1/2     Running   3 (44s ago)   15m
+bookshop-door-fbf4cdcd6-j5mn4    2/2     Running   2 (35s ago)   15m
+envoy-gateway-6b5c87bfcd-z9l4n   1/1     Running   5 (68s ago)   15m
+## one of two proxies goes, while calls run from inside
+pod "bookshop-door-fbf4cdcd6-h8kwb" deleted from envoy-gateway-system namespace
+{'HTTP/1.1 200 OK': 50, 'TimeoutError The read operation timed out': 1}
+deployment "bookshop-door" successfully rolled out
+pod "bookshop-door-fbf4cdcd6-j5mn4" deleted from envoy-gateway-system namespace
+{'HTTP/1.1 200 OK': 181, 'ConnectionRefusedError [Errno 111] Connection refused': 4, 'TimeoutError timed out': 5}
+deployment "bookshop-door" successfully rolled out
+pod "bookshop-door-fbf4cdcd6-r4vn6" deleted from envoy-gateway-system namespace
+{'HTTP/1.1 200 OK': 7, 'TimeoutError timed out': 14, 'ConnectionResetError [Errno 104] Connection reset by peer': 1, 'ConnectionRefusedError [Errno 111] Connection refused': 1}
+deployment "bookshop-door" successfully rolled out
+envoyproxy.gateway.envoyproxy.io/two-copies patched
+NAME                             READY   STATUS    RESTARTS       AGE
+envoy-gateway-6b5c87bfcd-z9l4n   1/1     Running   7 (2m6s ago)   22m
+error: You must provide one or more resources by argument or filename.
+Example resource specifications include:
+   '-f rsrc.yaml'
+   '--filename=rsrc.json'
+   '<resource> <name>'
+   '<resource>'
+{'TimeoutError timed out': 15}
+error: You must provide one or more resources by argument or filename.
+Example resource specifications include:
+   '-f rsrc.yaml'
+   '--filename=rsrc.json'
+   '<resource> <name>'
+   '<resource>'
+{'TimeoutError timed out': 15}
+error: You must provide one or more resources by argument or filename.
+Example resource specifications include:
+   '-f rsrc.yaml'
+   '--filename=rsrc.json'
+   '<resource> <name>'
+   '<resource>'
+{'TimeoutError timed out': 15}
+## the controller is away: does the door work?
+deployment.apps/envoy-gateway scaled
+$ curl -K door.txt https://invoices.bookshop.example/1042
+curl: (35) LibreSSL SSL_connect: SSL_ERROR_SYSCALL in connection to invoices.bookshop.example:443 
+[exit 35]
+deployment.apps/envoy-gateway scaled
+## who deletes the disk
+$ kubectl delete pvc invoice-files --wait=false
+persistentvolumeclaim "invoice-files" deleted from default namespace
+[exit 0]
+$ kubectl get pvc
+NAME            STATUS        VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+invoice-files   Terminating   pvc-b78914df-995e-4198-aa5a-8a9f84c70d25   1Gi        RWO            standard       <unset>                 17m
+[exit 0]
+$ curl -K door.txt https://invoices.bookshop.example/1042
+curl: (7) Failed to connect to localhost port 8443 after 0 ms: Couldn't connect to server
+[exit 7]
+$ kubectl delete deployment invoices invoices-new
+deployment.apps "invoices" deleted from default namespace
+deployment.apps "invoices-new" deleted from default namespace
+[exit 0]
+$ kubectl get pvc
+NAME            STATUS        VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+invoice-files   Terminating   pvc-b78914df-995e-4198-aa5a-8a9f84c70d25   1Gi        RWO            standard       <unset>                 17m
+[exit 0]
+$ kubectl get pv
+NAME                                       CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                   STORAGECLASS   VOLUMEATTRIBUTESCLASS   REASON   AGE
+pvc-b78914df-995e-4198-aa5a-8a9f84c70d25   1Gi        RWO            Delete           Bound    default/invoice-files   standard       <unset>                          17m
+[exit 0]
+end
+Mon Dec 28 11:16:08 MST 2026
+redo/brief/runs/d44/lib.sh: line 9: 66183 Terminated: 15          ( while :; do
+    kubectl port-forward -n envoy-gateway-system service/bookshop-door $DOOR:443 > /dev/null 2>&1; sleep .3;
+done )  (wd: /var/folders/64/dw3kdy7n6sz3jkqdb3f6b4k40000gn/T//dfz-m2-d44-o9MM/tmp.35g5MIEp)
+</body>
+</html>
+end

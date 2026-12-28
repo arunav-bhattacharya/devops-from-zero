@@ -1,0 +1,115 @@
+[the second Mac is away, so this runs here (labhere:2)]
+sha256:b84ab1e4cbf941b5144f30bd2b9b9f8c4df0137a9d3da6ce65bf83c48e96bd5a
+sha256:51a0a1c0d496273aab882d7d3ef37fe19e8583ae6b95cccf71099d7e6d9892ad
+sha256:fe5034385ce03fed9cda0784030f4dd0b555042e7c63fbdfe3e7a012d6eaf365
+Creating cluster "bookshop" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 2m0s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 2m0s for control-plane = Ready ⏳
+ • Ready after 18s 💚
+Set kubectl context to "kind-bookshop"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-bookshop
+
+Have a question, bug, or feature request? Let us know! https://kind.sigs.k8s.io/#community 🙂
+Image: "bookshop:1.5" with ID "sha256:b84ab1e4cbf941b5144f30bd2b9b9f8c4df0137a9d3da6ce65bf83c48e96bd5a" not yet present on node "bookshop-control-plane", loading...
+Image: "invoices:1.0" with ID "sha256:51a0a1c0d496273aab882d7d3ef37fe19e8583ae6b95cccf71099d7e6d9892ad" not yet present on node "bookshop-control-plane", loading...
+Image: "invoices:1.1" with ID "sha256:fe5034385ce03fed9cda0784030f4dd0b555042e7c63fbdfe3e7a012d6eaf365" not yet present on node "bookshop-control-plane", loading...
+docker.io/library/bookshop:1.5
+docker.io/library/invoices:1.0
+docker.io/library/invoices:1.1
+Mon Dec 28 12:29:53 MST 2026
+12:29  up 7 hrs, 2 users, load averages: 12.97 10.17 15.29
+deployment.apps/bookshop scaled
+deployment "basket" successfully rolled out
+deployment "bookshop" successfully rolled out
+deployment "invoices" successfully rolled out
+deployment "invoices-new" successfully rolled out
+saved /invoices/1042.txt
+subject=CN=*.bookshop.example
+notAfter=Mar 28 19:30:01 2027 GMT
+deployment.apps/envoy-gateway condition met
+secret/bookshop-cert created
+gatewayclass.gateway.networking.k8s.io/envoy created
+envoyproxy.gateway.envoyproxy.io/two-copies created
+gateway.gateway.networking.k8s.io/bookshop created
+httproute.gateway.networking.k8s.io/shop created
+httproute.gateway.networking.k8s.io/invoices created
+gateway.gateway.networking.k8s.io/bookshop condition met
+deployment "bookshop-door" successfully rolled out
+## the last day of the one certificate: all names
+secret/bookshop-cert configured
+shop: ConnectionRefusedError [Errno 111] Connection refused
+invoices: ConnectionRefusedError [Errno 111] Connection refused
+secret/bookshop-cert configured
+run 1: the new certificate is at the door after 59.3 s
+secret/bookshop-cert configured
+secret/bookshop-cert configured
+run 2: the new certificate is at the door after 45.5 s
+secret/bookshop-cert configured
+secret/bookshop-cert configured
+run 3: the new certificate is at the door after 46.5 s
+NAME                             READY   STATUS    RESTARTS   AGE
+bookshop-door-fbf4cdcd6-8kr6q    2/2     Running   0          4m41s
+bookshop-door-fbf4cdcd6-kgggn    2/2     Running   0          4m41s
+envoy-gateway-6b5c87bfcd-6p55h   1/1     Running   0          4m44s
+## two proxies, nobody deletes
+{'HTTP/1.1 200 OK': 311} | lost at second none
+## two proxies, one is deleted at about second 8
+{'HTTP/1.1 200 OK': 304} | lost at second none
+{'HTTP/1.1 200 OK': 303} | lost at second none
+{'HTTP/1.1 200 OK': 284} | lost at second none
+## two proxies, one is killed with no time to end
+{'HTTP/1.1 200 OK': 312} | lost at second none
+{'HTTP/1.1 200 OK': 283} | lost at second none
+{'HTTP/1.1 200 OK': 312} | lost at second none
+gatewayclass.gateway.networking.k8s.io/envoy unchanged
+envoyproxy.gateway.envoyproxy.io/two-copies configured
+NAME                             READY   STATUS        RESTARTS   AGE
+bookshop-door-fbf4cdcd6-whzjq    1/2     Terminating   0          29s
+bookshop-door-fbf4cdcd6-z4vn7    2/2     Running       0          101s
+envoy-gateway-6b5c87bfcd-6p55h   1/1     Running       0          9m5s
+## one proxy, it is killed
+{'HTTP/1.1 200 OK': 206, 'ConnectionRefusedError': 15} | lost at second (9.1, 'to', 18.1)
+{'HTTP/1.1 200 OK': 178, 'ConnectionRefusedError': 16} | lost at second (9.1, 'to', 19.1)
+{'HTTP/1.1 200 OK': 205, 'empty': 1, 'ConnectionRefusedError': 16} | lost at second (8.9, 'to', 18.1)
+## the controller is away
+deployment.apps/envoy-gateway scaled
+NAME                            READY   STATUS    RESTARTS   AGE
+bookshop-door-fbf4cdcd6-8ngc8   2/2     Running   0          27s
+bookshop-door-fbf4cdcd6-hcg75   2/2     Running   0          49s
+SSLCertVerificationError [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Missing Authority Key Identifier (_ssl.c:1035)
+SSLCertVerificationError [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Missing Authority Key Identifier (_ssl.c:1035)
+deployment.apps/envoy-gateway scaled
+## who deletes the disk
+$ kubectl delete pvc invoice-files --wait=false
+persistentvolumeclaim "invoice-files" deleted from default namespace
+[exit 0]
+$ kubectl get pvc
+NAME            STATUS        VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+invoice-files   Terminating   pvc-51fc58af-b59b-43c3-b796-8195a7d4cba9   1Gi        RWO            standard       <unset>                 11m
+[exit 0]
+$ kubectl delete deployment invoices invoices-new
+deployment.apps "invoices" deleted from default namespace
+deployment.apps "invoices-new" deleted from default namespace
+[exit 0]
+$ kubectl get pvc
+No resources found in default namespace.
+[exit 0]
+$ kubectl get pv
+No resources found
+[exit 0]
+12:41  up  7:12, 2 users, load averages: 16.43 15.90 16.26
+end

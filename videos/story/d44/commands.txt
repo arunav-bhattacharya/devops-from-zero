@@ -1,0 +1,59 @@
+curl http://10.96.204.42/1042
+
+kubectl get services
+
+curl https://invoices.bookshop.example/1042
+
+kubectl apply -f gateway.yaml
+
+helm install envoy-gateway \
+    oci://docker.io/envoyproxy/gateway-helm \
+    --version v1.10.1 \
+    -n envoy-gateway-system --create-namespace
+
+kubectl create secret tls bookshop-cert \
+    --cert=cert/door.crt --key=cert/door.key
+
+kubectl apply -f gateway-class.yaml -f gateway.yaml
+
+kubectl get gateway
+
+kubectl port-forward -n envoy-gateway-system \
+    service/bookshop-door 8443:443
+
+curl -K door.txt -i https://invoices.bookshop.example/1042
+
+kubectl apply -f route-invoices.yaml
+
+curl -K door.txt https://invoices.bookshop.example/1042
+
+kubectl apply -f route-shop.yaml
+
+curl -K door.txt https://shop.bookshop.example/
+
+kubectl apply -f route-invoices-wrong.yaml
+
+kubectl describe httproute invoices
+
+kubectl apply -f route-invoices-weight.yaml
+
+for i in $(seq 100); do curl -K door.txt \
+    https://invoices.bookshop.example/; done | sort | uniq -c
+
+for i in $(seq 100); do curl -K door.txt \
+    https://invoices.bookshop.example/1042; done | sort | uniq -c
+
+kubectl delete pod -l app=invoices
+
+kubectl get pods
+
+kubectl apply -f invoices-claim.yaml
+
+kubectl get pvc
+
+kubectl apply -f invoices-stay.yaml
+
+kubectl exec deployment/invoices \
+    -- python save.py 1042 40
+
+kubectl delete pvc invoice-files
