@@ -1,0 +1,68 @@
+/* The pictures of Gradle, for d28 and d29 (and d30): the app Cloudbird, the build file, the tasks as a graph, the wrapper, one Gradle version, a jar and its libraries. All of it is k.gradle.
+   It needs the engine, lib.js and term.js only. o = the options of part(): on, off, wait, now. (x, y) is the upper left corner if nothing else is said.
+   A new state of a thing is a second part at the same place: the old one with off, the new one with on, at the same word.
+
+     k.known 'cloudbird'                the sign of the app, a plane
+     G.OLD, G.NEW                       the two Gradle versions of the film
+     G.RUN                              the output of the real run with Gradle 8.14.3 and 9.8.2 (redo/brief/runs/d28/old-gradle.log), all in one place. Change a text here, and it changes in all steps
+     G.code('old' | 'new')              the lines of app/build.gradle with their colours; 'new' has line 2 in the block java { }
+     G.script(x, y, w, kind, o, f)      the editor with app/build.gradle. f.lines: only these lines, [1, 2]; f.now: { 2: ['3@line'] } = when a line lights up; f.bad: [2] = the light of this line is red; f.H: height of a line (32); f.title, f.note
+                                        its height is 62 + lines x f.H
+     G.line2(x, y, w, kind, o, state)   line 2 alone, a dark strip 44 high. state: '' | 'ok' (green edge and tick) | 'bad' (red edge and cross). w: 400 for 'old', 510 for 'new'
+     G.task(name, cx, cy, state, o, f)  one task, 210 x 66, (cx, cy) = its middle. state:
+                                          '' only its name | 'wait' a pale dashed card | 'run' blue, "runs" | 'done' blue, "executed" | 'uptodate' grey, a tick, UP-TO-DATE | 'cache' teal, FROM-CACHE | 'fail' clay, a cross, FAILED | 'skip' SKIPPED (dry run)
+                                        f.w, f.h: another size; f.word: another word below the name; f.id: for a movement
+     G.graph(pos, f)                    the places of tasks and their arrows. pos = { compileJava: [cx, cy], ... }; f.dir 'down' (normal) or 'right'; f.w, f.h as in G.task
+                                        A = G.graph(...); A.card(name, state, o); A.arrow(from, to, o, colour); A.pos
+     G.BUILD(cx, cy, dx, dy)            the places of the five tasks of `build`, from the top to the bottom: compileJava, jar | compileTestJava, test, build
+     G.version(x, y, version, o, state) one Gradle version as a box, 230 x 78. state: '' | 'ok' | 'bad'
+     G.wrapper(x, y, w, version, o)     the wrapper: the script gradlew and the end of its address, 108 high, w 372 or more. version = 0: no address yet
+     G.lib(x, y, w, name, version, o, state)   one library, 48 high. state: '' | 'ok' | 'bad' (two versions of one library, for d29)
+     G.jar(x, y, w, h, name, o, f)      a jar file as an open package; put G.lib or k.file into it, from y + 62. f.state: 'ok', 'bad'
+     G.laptop(x, y, w, h, title, o)     a laptop with a dark terminal on its screen; the first line stands at y + 70. Its foot is 22 high
+     G.out(x, y, w, rows, H)            lines of output: rows = [[text, o, bad], ...], y = the first line, H = 34. BUILD SUCCESSFUL gets green, BUILD FAILED red */
+(function () {
+  var k = KIT, t = k.work, part = k.part, text = k.text, KP = t.KP, D = k.tokd, G = k.gradle = {}, GOOD = '#3F8F5F', BAD = '#B4553F', E = 'font-size:20px;';
+  k.known.add('cloudbird', 'Cloudbird', '#3A78B8', '<path d="M8.200,-7.400 q1.500,1.500 -.6,3.600 L4.900,-1.100 L7.300,6.200 L5.700,7.800 L2.200,1.700 L-1.300,5.100 L-1,7.500 L-2.300,8.700 L-4.200,5.200 L-7.800,3.300 L-6.500,2 L-4,2.300 L-.7,-1.100 L-6.900,-4.600 L-5.300,-6.200 L2,-3.900 L4.600,-6.500 q2.200,-2.300 3.600,-.9 Z" fill="#fff"/>');
+  G.OLD = '8.14.3'; G.NEW = '9.8.2';
+  G.RUN = {
+    version: 'Gradle 8.14.3', get: 'Downloading .../gradle-8.14.3-bin.zip', ok: 'BUILD SUCCESSFUL in 12s', commit: '[main a7fe084] Add the Gradle wrapper', files: ' 4 files changed, 352 insertions(+)', wrapper: ['BUILD SUCCESSFUL in 6s', '1 actionable task: 1 executed'],
+    note: ['Deprecated Gradle features were used in this build,', 'making it incompatible with Gradle 9.0.'],
+    dry: ['compileJava', 'jar', 'assemble', 'compileTestJava', 'test', 'check', 'build'],
+    first: ['BUILD SUCCESSFUL in 1s', '4 actionable tasks: 4 executed'], second: ['BUILD SUCCESSFUL in 1s', '4 actionable tasks: 4 up-to-date'],
+    test: ['BUILD SUCCESSFUL in 2s', '4 actionable tasks: 2 executed, 2 up-to-date'], print: ['&gt; Configure project :app', 'I read the build script', 'BUILD SUCCESSFUL in 1s', '4 actionable tasks: 4 up-to-date'], to9: 'BUILD SUCCESSFUL in 1s', get9: 'Downloading .../gradle-9.8.2-bin.zip', ok9: 'BUILD SUCCESSFUL in 14s' };
+  G.FAIL = ["Build file 'app/build.gradle' line: 2", "&gt; Could not set unknown property 'sourceCompatibility'", 'BUILD FAILED in 1s'];
+  G.code = function (kind) { return ['plugins { id ' + D.s("'java'") + ' }', kind === 'new' ? 'java { sourceCompatibility = ' + D.s("'21'") + ' }' : 'sourceCompatibility = ' + D.s("'21'"), '', 'repositories {', '    mavenCentral()', '}', '', 'dependencies {', '    testImplementation ' + D.s("'...:junit-jupiter:6.1.3'"), '    testRuntimeOnly ' + D.s("'...platform-launcher'"), '}', '', 'tasks.named(' + D.s("'test'") + ') {', '    useJUnitPlatform()', '}']; };
+  G.script = function (x, y, w, kind, o, f) { f = f || {}; var C = G.code(kind), L = f.lines || C.map(function (_, i) { return i + 1; }), H = f.H || 32, q = Object.assign({}, o, { now: [] });
+    return t.ide(x, y, w, 62 + L.length * H, f.title || 'app/build.gradle', o, f.note) + L.map(function (n, i) { return t.src(x + 8, y + 58 + H * (i + .5), w - 16, n, C[n - 1], Object.assign({}, q, { now: f.now && f.now[n] || [] }), f.bad && f.bad.indexOf(n) > -1 ? 'bad' : ''); }).join(''); };
+  G.line2 = function (x, y, w, kind, o, state) { var c = state === 'ok' ? '#5FB07F' : state === 'bad' ? '#D0705A' : '#3A3D42';
+    return part('<rect class="hl' + (state === 'bad' ? ' hbad' : '') + '" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (w + 12) + '" height="56" rx="16"/><rect class="own" x="' + x + '" y="' + y + '" width="' + w + '" height="44" rx="11" fill="#191A1C" stroke="' + c + '" stroke-width="' + (state ? 3 : 1.4) + '"/><text class="mono gut" x="' + (x + 30) + '" y="' + (y + 29) + '" text-anchor="end">2</text><text class="mono ide" xml:space="preserve" x="' + (x + 50) + '" y="' + (y + 29) + '">' + G.code(kind)[1] + '</text>' + (state ? (state === 'ok' ? k.tick : k.xmark)(x + w, y) : ''), KP(o)); };
+
+  // ---- the tasks
+  var ST = { '': ['#FFFFFF', '#8DA3C4', '#1F2A44', ''], wait: ['#F7F9FC', '#A9B5CD', '#4A5670', ''], run: ['#3F74C4', '#2E5FA8', '#FFFFFF', 'runs'], done: ['#3F74C4', '#2E5FA8', '#FFFFFF', 'executed'], uptodate: ['#E9EDF3', '#9AA5B8', '#3D4860', 'UP-TO-DATE'], cache: ['#3E8587', '#2F6B6D', '#FFFFFF', 'FROM-CACHE'], fail: ['#F6DDD5', '#B4553F', '#8E3A26', 'FAILED'], skip: ['#FFFFFF', '#A9B5CD', '#1F2A44', 'SKIPPED'] };
+  G.task = function (name, cx, cy, state, o, f) {
+    f = f || {}; var q = ST[state || ''], w = f.w || 210, h = f.h || 66, x = cx - w / 2, y = cy - h / 2, word = f.word === undefined ? q[3] : f.word, dash = state === 'wait' || state === 'skip';
+    if (name.length * 12 + 10 > w) throw new Error('task too narrow: ' + name);
+    return part('<g' + (f.id ? ' id="' + f.id + '"' : '') + '><rect class="hl' + (state === 'fail' ? ' hbad' : '') + '" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (w + 12) + '" height="' + (h + 12) + '" rx="18"/><g class="own"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="12" fill="' + (state === 'run' || state === 'done' || state === 'cache' ? k.twoTone(q[0]) : q[0]) + '" stroke="' + q[1] + '" stroke-width="2"' + (dash ? ' stroke-dasharray="7 6"' : '') + '/><text class="mono" x="' + cx + '" y="' + (word ? cy - 4 : cy + 7) + '" text-anchor="middle" style="' + E + 'font-weight:650;fill:' + q[2] + '">' + name + '</text>'
+      + (word ? '<text x="' + cx + '" y="' + (cy + 21) + '" text-anchor="middle" style="' + E + 'font-weight:600;fill:' + q[2] + '">' + word + '</text>' : '') + '</g>' + (state === 'uptodate' || state === 'cache' ? k.tick(x + w - 4, y + 4) : state === 'fail' ? k.xmark(x + w - 4, y + 4) : '') + '</g>', KP(o));
+  };
+  G.graph = function (pos, f) {
+    f = f || {}; var w = f.w || 210, h = f.h || 66, A = { pos: pos };
+    A.card = function (name, state, o, g) { return G.task(name, pos[name][0], pos[name][1], state, o, Object.assign({ w: w, h: h }, g)); };
+    A.arrow = function (a, b, o, c) { var p = pos[a], q = pos[b], m;
+      if (f.dir === 'right') { var x0 = p[0] + w / 2 + 3, x1 = q[0] - w / 2 - 16; m = (x0 + x1) / 2; return t.ar(p[1] === q[1] ? 'M' + x0 + ',' + p[1] + ' H' + x1 : 'M' + x0 + ',' + p[1] + ' C' + m + ',' + p[1] + ' ' + m + ',' + q[1] + ' ' + x1 + ',' + q[1], [x1 + 12, q[1]], Object.assign({ now: [] }, o), c || k.NAVY, { w: 3 }); }
+      var lim = function (v) { return Math.max(-w * .36, Math.min(w * .36, v)); }, u = q[0] - p[0], a0 = p[0] + lim(u * .45), a1 = q[0] - lim(u * .3), y0 = p[1] + h / 2 + 3, y1 = q[1] - h / 2 - 16; m = (y0 + y1) / 2; return t.ar(u === 0 ? 'M' + a0 + ',' + y0 + ' V' + y1 : 'M' + a0 + ',' + y0 + ' C' + a0 + ',' + m + ' ' + a1 + ',' + m + ' ' + a1 + ',' + y1, [a1, y1 + 12], Object.assign({ now: [] }, o), c || k.NAVY, { a: 90, w: 3 }); };
+    return A;
+  };
+  G.BUILD = function (cx, cy, dx, dy) { return { compileJava: [cx, cy], jar: [cx - dx, cy + dy * 1.5], compileTestJava: [cx + dx, cy + dy], test: [cx + dx, cy + dy * 2], build: [cx, cy + dy * 3] }; };
+
+  // ---- Gradle itself, the wrapper, a jar
+  G.version = function (x, y, v, o, state) { var c = state === 'bad' ? '#C07F6E' : state === 'ok' ? '#7FA487' : 0;
+    return part('<rect class="hl' + (state === 'bad' ? ' hbad' : '') + '" x="' + (x - 6) + '" y="' + (y - 6) + '" width="242" height="90" rx="17"/><rect class="sheet" x="' + x + '" y="' + y + '" width="230" height="78" rx="13"/>' + (c ? '<rect class="own" x="' + x + '" y="' + y + '" width="230" height="78" rx="13" fill="none" stroke="' + c + '" stroke-width="3"/>' : '') + k.known('gradle', x + 42, y + 39, 50) + text(x + 80, y + 33, 'Gradle', { s: 'font-size:22px;font-weight:600' }) + text(x + 80, y + 62, v, { s: 'font-size:26px;font-weight:700' }), KP(o)); };
+  G.wrapper = function (x, y, w, v, o) { return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (w + 12) + '" height="120" rx="17"/><rect class="sheet" x="' + x + '" y="' + y + '" width="' + w + '" height="108" rx="13"/>' + k.known('shell', x + 36, y + 32, 40) + '<text class="mono" x="' + (x + 66) + '" y="' + (y + 40) + '" style="font-size:24px;font-weight:700">gradlew</text>' + (v ? '<rect class="own" x="' + (x + 14) + '" y="' + (y + 60) + '" width="' + (w - 28) + '" height="36" rx="8" fill="#E8F0FC"/><text class="mono" x="' + (x + 26) + '" y="' + (y + 85) + '" style="' + E + '">.../gradle-<tspan style="font-weight:700;fill:#1F4FA8">' + v + '</tspan>-bin.zip</text>' : ''), KP(o)); };
+  var LS = { '': ['#FFFFFF', '#A9B9D6', '#1F2A44'], ok: ['#E3F1E8', GOOD, '#1F5B3E'], bad: ['#F7E7E2', BAD, '#8E3A26'] };
+  G.lib = function (x, y, w, name, v, o, state) { var q = LS[state || '']; if (k.tw2(name, 22, 600) + k.tw2(v || '', 22, 700) + 84 > w) throw new Error('library too narrow: ' + name); return part('<rect class="hl' + (state === 'bad' ? ' hbad' : '') + '" x="' + (x - 5) + '" y="' + (y - 5) + '" width="' + (w + 10) + '" height="58" rx="14"/><rect class="own" x="' + x + '" y="' + y + '" width="' + w + '" height="48" rx="10" fill="' + q[0] + '" stroke="' + q[1] + '" stroke-width="1.8"/>' + k.known('package', x + 28, y + 24, 32) + text(x + 52, y + 31.5, name, { s: 'font-size:22px;font-weight:600;fill:' + q[2] }) + (v ? text(x + w - 16, y + 31.5, v, { a: 'end', s: 'font-size:22px;font-weight:700;fill:' + q[2] }) : ''), KP(o)); };
+  G.jar = function (x, y, w, h, name, o, f) { f = f || {}; var c = f.state === 'bad' ? ['#F4E2DD', '#B4553F'] : f.state === 'ok' ? ['#E3F1E8', '#3F8F5F'] : ['#F1E9DF', '#A8896A']; return part('<rect class="hl' + (f.state === 'bad' ? ' hbad' : '') + '" x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (w + 14) + '" height="' + (h + 14) + '" rx="20"/><g class="own"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="14" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="2"/><path d="M' + (x + 12) + ',' + (y + 52) + ' H' + (x + w - 12) + '" stroke="' + c[1] + '" stroke-opacity=".5" stroke-width="1.600"/></g>' + k.known('package', x + 32, y + 27, 36) + '<text class="mono" x="' + (x + 60) + '" y="' + (y + 34) + '" style="font-size:21px;font-weight:700">' + name + '</text>', KP(o)); };
+  G.laptop = function (x, y, w, h, title, o) { return part('<rect class="hl" x="' + (x - 14) + '" y="' + (y - 14) + '" width="' + (w + 28) + '" height="' + (h + 48) + '" rx="26"/><g class="own"><rect x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (w + 14) + '" height="' + (h + 14) + '" rx="22" fill="#A9B2C4" stroke="#7C88A0" stroke-width="1.6"/><path d="M' + (x - 34) + ',' + (y + h + 9) + ' h' + (w + 68) + ' q-3,14 -20,14 h-' + (w + 28) + ' q-17,0 -20,-14 Z" fill="' + k.grad(['#D3D9E4', '#9BA6BA']) + '" stroke="#7C88A0" stroke-width="1.4"/></g>' + k.term(x, y, w, h, title), KP(o)); };
+  G.out = function (x, y, w, rows, H) { return rows.map(function (r, i) { var s = r[0].replace(/^BUILD SUCCESSFUL/, '<tspan fill="#5FD38D" font-weight="700">BUILD SUCCESSFUL</tspan>').replace(/^BUILD FAILED/, '<tspan fill="#F4A79A" font-weight="700">BUILD FAILED</tspan>'); return t.cmd(x, y + i * (H || 34), w, s, Object.assign({ now: [] }, r[1]), r[2]); }).join(''); };
+})();

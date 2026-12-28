@@ -1,8 +1,8 @@
 """Lesson d28, "What Gradle does", one part for each chapter of the film. Run: python3 redo/brief/gen/d28.py
 
-Each output comes from a run on the test Mac (macOS 27, Gradle 9.8.2 and 9.9.0, Java 21). The scripts and the logs:
-redo/brief/runs/d28/ (film, version, extra, tty, git, traps, boxes). The film: videos/story/d28. The files of the reader: labs/cloudbird.
-Gradle 8.14.3 did not run: each fact about it has a link to the documentation (docs/stories/notes/d28.md).
+Each output comes from a run on the test Mac (macOS 27, Gradle 8.14.3, 9.8.2, 9.9.0 and 9.9.4, Java 21). The scripts and the logs:
+redo/brief/runs/d28/ (film, old-gradle, version, extra, tty, git, traps, boxes). The film: videos/story/d28. The files of the reader: labs/cloudbird.
+The project with the old script and Gradle 8.14.3 ran too: old-gradle.sh and old-gradle.log.
 The text obeys ASD-STE100. The page has the work at the desk. It does not tell the story of the film again.
 """
 import json, pathlib, sys
@@ -38,7 +38,16 @@ A problem occurred evaluating project ':app'.
   for project ':app' of type org.gradle.api.Project.
 ```
 
-The documentation of Gradle 8 explains the cause. The line at the top level uses an old form with the name "convention". Gradle 8 accepts it with a warning, and Gradle 9 removed it. The correct form is a block:
+The documentation of Gradle 8 explains the cause. The line at the top level uses an old form with the name "convention". Gradle 8 accepts it with a warning, and Gradle 9 removed it.
+
+On the same Mac, Gradle 8.14.3 built this old script, and the build was green. Before `BUILD SUCCESSFUL`, it wrote a note at each build:
+
+```text
+Deprecated Gradle features were used in this build,
+making it incompatible with Gradle 9.0.
+```
+
+It is one line in the terminal. With `--warning-mode all`, Gradle 8 also named line 2 of the file. The correct form is a block:
 
 ```groovy app/build.gradle:2
 plugins { id 'java' }

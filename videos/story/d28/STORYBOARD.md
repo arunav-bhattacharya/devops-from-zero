@@ -15,8 +15,8 @@
 
 1. A carpenter looks at the table and remembers. Gradle calculates a fingerprint of each file and compares it with the last build. Step 5 says this.
 2. Cloudbird, its team, the lost day and the prices are examples.
-3. The terminal lines of Gradle 9.8.2 come from real runs with Java 21 (redo/brief/runs/d28). The lines of Gradle 8.14.3 are not from a run: this version is not on the test Mac. That Gradle 8 accepts line 2 with a warning, and that Gradle 9 removed the old form, is in the documentation of Gradle.
-4. Leo sees the task lines of steps 14 to 18 with Gradle 8.14.3. We measured them with 9.8.2.
+3. The terminal lines of Gradle 8.14.3 and 9.8.2 come from real runs with Java 21 (redo/brief/runs/d28). We made them shorter: a terminal shows more lines. That Gradle 9 removed the old form of line 2 is also in the documentation of Gradle.
+4. Gradle 8.14.3 writes the note about version 9 at each build. Steps 14 to 18 do not show it again.
 5. The fingerprint codes in the pictures are example codes.
 6. 9.8.2 is not the newest Gradle: 9.9.4 came in December 2026. So the film says “a new Gradle”, never “the newest”.
 
