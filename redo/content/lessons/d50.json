@@ -209,7 +209,7 @@
     17
    ],
    "still": "17.96",
-   "body": "Count before and after a change. Two questions are enough: how many time series does my app have, and which metric has the most?\n\nOn the test Mac, the shop had 26 time series after two pages were open. The first look at `/orders` made 12 more: one for the counter, and 11 for the histogram.\n\nWith the label for the customer, 1,000 customers made 1,000 time series for one metric. How many stop Prometheus? This depends on its memory. The test gave Prometheus only 64 MB, and sent 5,000 new customers in each step:\n\n| Customers | Time series, all targets | Prometheus with 64 MB |\n|---|---|---|\n| none | about 2,200 | runs |\n| 5,000 | about 7,200 | runs |\n| 20,000 | about 22,300 | runs |\n| 25,000 | about 27,300 | runs |\n| 30,000 | no answer | `Exited (137)`, in three of three runs |\n\n`Exited (137)` means that Linux killed the program. The code is 128 plus 9, and 9 is the signal \"kill\". With the normal memory of 1 GB, the same 30,000 time series were no problem: Prometheus used about 120 MB.\n\nThe exact number changes from run to run. In another test, one of two runs lived with 40,000 customers. So do not remember the number 30,000. Remember that the number has no end when strangers can make new values. A larger server holds more, but customers, pages and copies multiply fast.\n\nAfter the crash, a new start does not help. Prometheus keeps a log of the last hours on its disk (the write-ahead log) and reads it at the start. In the test, it was dead again in less than 40 seconds. You have three ways out: more memory, a rule that drops the metric, or an empty disk. The last one costs you the old numbers.",
+   "body": "Count before and after a change. Two questions are enough: how many time series does my app have, and which metric has the most?\n\nOn the test Mac, the shop had 26 time series after two pages were open. The first look at `/orders` made 12 more: one for the counter, and 11 for the histogram.\n\nThe question for this number is `count({__name__=~\"shop_.*\"})`. The braces choose the time series whose name begins with `shop_`: the dot stands for any letter, and the star repeats it. Then `count` counts them.\n\nWith the label for the customer, 1,000 customers made 1,000 time series for one metric. How many stop Prometheus? This depends on its memory. The test gave Prometheus only 64 MB, and sent 5,000 new customers in each step:\n\n| Customers | Time series, all targets | Prometheus with 64 MB |\n|---|---|---|\n| none | about 2,200 | runs |\n| 5,000 | about 7,200 | runs |\n| 20,000 | about 22,300 | runs |\n| 25,000 | about 27,300 | runs |\n| 30,000 | no answer | `Exited (137)`, in three of three runs |\n\n`Exited (137)` means that Linux killed the program. The code is 128 plus 9, and 9 is the signal \"kill\". With the normal memory of 1 GB, the same 30,000 time series were no problem: Prometheus used about 120 MB.\n\nThe exact number changes from run to run. In another test, one of two runs lived with 40,000 customers. So do not remember the number 30,000. Remember that the number has no end when strangers can make new values. A larger server holds more, but customers, pages and copies multiply fast.\n\nAfter the crash, a new start does not help. Prometheus keeps a log of the last hours on its disk (the write-ahead log) and reads it at the start. In the test, it was dead again in less than 40 seconds. You have three ways out: more memory, a rule that drops the metric, or an empty disk. The last one costs you the old numbers.",
    "try": {
     "title": "Add one path, then one thousand customers",
     "minutes": 8,
@@ -271,7 +271,7 @@
     "code": {
      "lang": "bash",
      "title": "Terminal",
-     "src": "python3 ask.py 'topk(3, count by (__name__) ({__name__=~\".+\"}))'\n# Now add the line \"sample_limit: 500\" to prometheus/prometheus.yml\ndocker compose restart prometheus\nsleep 25\npython3 ask.py 'up'\nunset METRICS\ndocker compose up -d --wait shop\nsleep 20\npython3 ask.py 'up'"
+     "src": "python3 ask.py 'topk(3, count by (__name__) ({__name__=~\".+\"}))'\ndocker compose restart prometheus\nsleep 25\npython3 ask.py 'up'\nunset METRICS\ndocker compose up -d --wait shop\nsleep 20\npython3 ask.py 'up'"
     }
    },
    "q": "How do you find the bad label, and what do you do first?",
@@ -296,7 +296,7 @@
     24
    ],
    "still": "21.96",
-   "body": "For one small app, start with one check from outside. Use Prometheus when you ask \"how was it before?\" for many programs.\n\n| Your case | Use |\n|---|---|\n| One small app | A service that asks for one page each minute, and the log |\n| An app on a cloud platform | The graphs of the platform. Look if they are enough |\n| Many containers or servers | Prometheus, with one job for each kind |\n| \"What did customer 17 do?\" | The log, or a trace |\n| Exact amounts, such as an invoice | The database. Prometheus sees only the value at each visit |\n\nHow much disk do you need? The documentation gives 1 to 2 bytes for one sample, and Prometheus keeps the numbers for 15 days with no other setting. The full lab has about 2,300 time series:\n\n```text\n2,300 time series / 15 seconds         = 153 samples each second\n153 x 1,296,000 seconds (15 days)      = about 199 million samples\n199 million x 2 bytes                  = about 400 MB\n```\n\nThree things double this amount: two times the time series, two times the days, or visits that come two times as frequently.\n\nOne Prometheus also needs someone who watches it. A dead Prometheus sends no alarm. So let a check from outside ask for its page `/-/ready` each minute.",
+   "body": "For one small app, start with one check from outside. Use Prometheus when you ask \"how was it before?\" for many programs.\n\n| Your case | Use |\n|---|---|\n| One small app | A service that asks for one page each minute, and the log |\n| An app on a cloud platform | The graphs of the platform. Look if they are enough |\n| Many containers or servers | Prometheus, with one job for each kind |\n| \"What did customer 17 do?\" | The log |\n| Exact amounts, such as an invoice | The database. Prometheus sees only the value at each visit |\n\nHow much disk do you need? The documentation gives 1 to 2 bytes for one sample, and Prometheus keeps the numbers for 15 days with no other setting. On the test Mac, the full lab has about 2,300 time series, and each one gets a sample every 15 seconds:\n\n```text\n15 days = 1,296,000 seconds\n2,300 / 15      = 153 each second\n153 x 1,296,000 = 199 million\n199 million x 2 = 400 MB\n```\n\nThree things double this amount: two times the time series, two times the days, or visits that come two times as frequently.\n\nOne Prometheus also needs someone who watches it. A dead Prometheus sends no alarm. So let a check from outside ask for its page `/-/ready` each minute.",
    "try": {
     "title": "How large is your Prometheus?",
     "minutes": 4,
@@ -306,7 +306,7 @@
      "Run the third line. It shows how many lines each target gives at one visit.",
      "Run the last line. It removes the containers and all numbers."
     ],
-    "expect": "Some thousand time series, about 100,000,000 bytes, and three rows. The node exporter gives the most lines, more than 1,400. The shop gives fewer than 100.",
+    "expect": "Some thousand time series, about 100,000,000 bytes, and three rows. The lines of the node exporter depend on the computer: two tests gave 698 and 1,434. The shop gives fewer than 100.",
     "code": {
      "lang": "bash",
      "title": "Terminal",
@@ -375,8 +375,8 @@
     "say": "First question: can you write down all values now? Yes, there are 12, and a new one comes about one time in a year."
    },
    {
-    "say": "Now multiply. The counter `shop_responses_total` has 3 paths and 3 codes, so 9 time series at most.",
-    "code": "3 x 3 x 12 = 108 time series, for one copy of the shop",
+    "say": "Now multiply. The counter `shop_responses_total` has 3 paths and 3 codes, so 9 time series at most. With the country, this is the result for one copy of the shop:",
+    "code": "3 x 3 x 12 = 108 time series",
     "lang": "text"
    },
    {
@@ -412,9 +412,10 @@
   "hints": [
    "The code is in the column of the status: `Exited (137)`. 137 is 128 plus the signal 9.",
    "At its start, Prometheus reads the time series of the last hours from its disk, so the memory is full again.",
-   "If Prometheus lives in the first test, send more customers: `python3 customers.py 60001 90000`. The exact number changes from run to run."
+   "If Prometheus lives in the first test, send more customers: `python3 customers.py 60001 90000`. The exact number changes from run to run.",
+   "If Prometheus lives after the new start, ask for `up`. The shop can have 0 there: its page is now so long that a visit takes more than 10 seconds and fails. Then no new rows come."
   ],
-  "done_when": "With no limit, Prometheus is `Exited (137)`, also after the new start. With the limit, it is `Up` after 60,000 customers, and only the shop has `up` 0."
+  "done_when": "With no limit, Prometheus is `Exited (137)`, and in most runs again after the new start. With the limit, it is `Up` after 60,000 customers, and only the shop has `up` 0."
  },
  "drill": {
   "title": "Read one line, and count",

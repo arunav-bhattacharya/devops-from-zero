@@ -4,7 +4,7 @@ Each output comes from a run on the test Mac (Prometheus v3.16.0, python:3.13-sl
 redo/brief/runs/d51/film.log or extra.log, so the page and the log are always equal. The film: videos/story/d51. The files: labs/bookshop-watch.
 The text obeys ASD-STE100. The page has the work at the desk. It does not tell the story of the film again.
 """
-import json, pathlib, sys
+import json, pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "brief/gen"))
 from d51_fig import LAYERS
@@ -29,7 +29,18 @@ def out(cmd, n=1, log="film", only=None):
 
 
 ask = lambda q, n=1, **k: out(f"python3 ask.py '{q}'", n, **k)
-term = lambda *a: "```text\n" + "\n".join(a) + "\n```"
+SAME = '{instance="shop:8000", job="shop"}'
+
+
+def term(*a):
+    """A terminal of the page. On a phone, the value at the end of a long row is out of the picture, so "..." stands for the part that is equal in all rows."""
+    t = "\n".join(a)
+    t = t if "shop2:8000" in t else t.replace(SAME, "{...}")
+    t = t.replace('", job="shop"}  1.', '", ...}  1.')
+    t = re.sub(r"(shop\d?:8000\", \.\.\.}  1\.\d\d\d)\d+", r"\1...", t)
+    t = re.sub(r"(?m)^shop_responses_total(\{code=)", r"...\1", t)
+    t = re.sub(r"(?m)^job:[\w:]+(\{job=)", r"...\1", t)
+    return "```text\n" + t + "\n```"
 ERR = 'sum(rate(shop_responses_total{code=~"5.."}[5m])) / sum(rate(shop_responses_total[5m]))'
 ERR0 = '(sum(rate(shop_responses_total{code=~"5.."}[5m])) or vector(0)) / sum(rate(shop_responses_total[5m]))'
 P95 = "histogram_quantile(0.95, sum by (le) (rate(shop_response_seconds_bucket[5m])))"
@@ -40,7 +51,7 @@ These are the two answers of the lab, one before and one after a restart. The cu
 
 """ + term(ask("shop_orders_total"), "$ docker compose restart shop", ask("shop_orders_total", 2)) + """
 
-2,344 orders before the restart, and 70 after it. The number is correct both times. The question is wrong. A raw counter also misleads you in other ways:
+The points in the braces stand for the labels `instance` and `job`. The counter has 2,344 orders before the restart, and 70 after it. The number is correct both times. The question is wrong. A raw counter also misleads you in other ways:
 
 | What you see | What you can think | What is true |
 |---|---|---|
@@ -53,7 +64,7 @@ The third line is the dangerous one. A shop with no orders has a calm, flat line
 
 So the rule is short: **put `rate()` around each counter before a person sees it.** The next parts build this query step by step."""
 
-S1 = """Write the name of a metric, and you have a query. The answer has one row for each time series, with its newest value.
+S1 = """Write the name of a metric, and you have a query. The answer has one row for each time series, with its newest value. The language is PromQL, the Prometheus Query Language.
 
 You can ask in three places:
 
@@ -78,7 +89,7 @@ The pattern must fit the full value. `{path=~"/pa"}` finds nothing, and `{path=~
 
 """ + term(ask("shop_responses_total").replace('instance="shop:8000", job="shop"', "..."), ask('shop_responses_total{code=~"5.."}')) + """
 
-The three points stand for `instance` and `job`, which are the same in both rows.
+The points stand for the name of the metric, and for `instance` and `job`. They are the same in both rows.
 
 `no rows` is not an error, and it is not zero. It means: no time series fits the name and the labels. A wrong letter in the name gives the same answer. So when you get `no rows`, first ask only for the name, with no labels.
 
@@ -132,7 +143,7 @@ S4 = """Ask the histogram for p95, and you know the time that 95 of 100 requests
 
 """ + term(ask('sum by (le) (rate(shop_response_seconds_bucket{path="/pay"}[5m]))'), ask(P95)) + """
 
-The label `le` is the limit of a box in seconds, and `+Inf` has all requests. `histogram_quantile` needs this label. Without it, the answer is `no rows`.
+The label `le` means less than or equal. It is the limit of a box in seconds, and `+Inf` has all requests. `histogram_quantile` needs this label. Without it, the answer is `no rows`.
 
 The box that contains number 95 is known, but the place in the box is not. Prometheus acts as if the requests lie evenly in it. So the answer is only as exact as the box is narrow. The test with the frozen store shows it:
 
@@ -180,7 +191,7 @@ Check the form before the restart, and ask for the new name after it:
 """ + term("$ docker compose exec prometheus promtool check rules \\\n  /etc/prometheus/rules/shop.yml", *out("docker compose exec prometheus promtool check rules /etc/prometheus/rules/shop.yml").split("\n")[1:],
            ask("job:shop_orders:rate5m * 60"), ask("job:shop_errors_per_response:ratio_rate5m"), ask("job:shop_response_seconds:p95_5m")) + """
 
-`promtool` looks only at the form. A wrong name of a metric is good for it, and the rule then gives no rows. So ask one time for each new name.
+In the last two answers, the points stand for the new name. `promtool` looks only at the form. A wrong name of a metric is good for it, and the rule then gives no rows. So ask one time for each new name.
 
 A rule costs something too. Its answer is a new time series, and Prometheus runs the query every 15 seconds, also when nobody looks. Use `sum` in a rule, so that few rows stay."""
 
@@ -253,7 +264,7 @@ T5 = step("Load three rules", 8,
      "Run the next two lines. Prometheus starts again and runs the rules.",
      "Run the last three lines. They ask for the three new names."],
     "`SUCCESS: 3 rules found`, then three rows with the label `job=\"shop\"`. The first one is near 300. It can be lower when your last test was less than five minutes ago, and then the error share is more than 0.",
-    "docker compose exec prometheus promtool check rules /etc/prometheus/rules/shop.yml\n# Now add the two lines to prometheus/query.yml\ndocker compose restart prometheus\nsleep 60\n"
+    "docker compose exec prometheus promtool check rules /etc/prometheus/rules/shop.yml\ndocker compose restart prometheus\nsleep 60\n"
     + "\n".join(map(a, ["job:shop_orders:rate5m * 60", "job:shop_errors_per_response:ratio_rate5m", "job:shop_response_seconds:p95_5m"])))
 T6 = step("Compare Prometheus with the store", 4,
     ["Run the first line of the box. The number is the last order in the store, so it is the exact count.",
@@ -317,13 +328,13 @@ L = {
         "steps": [
             {"say": "The team promises: 99.9 percent of the payments get a good answer. Leo wants this number as one query."},
             {"say": "He begins on the inside, with the rows for the good payments. Their code is 201.",
-             "code": 'shop_responses_total{path="/pay", code="201"}', "lang": "text"},
+             "code": 'shop_responses_total{\n  path="/pay", code="201"}', "lang": "text"},
             {"say": "It is a counter, so a window and `rate()` come around it.",
-             "code": 'rate(shop_responses_total{path="/pay", code="201"}[5m])', "lang": "text"},
+             "code": 'rate(shop_responses_total{\n  path="/pay", code="201"}[5m])', "lang": "text"},
             {"say": "Three copies give three rows, so `sum` comes around it. The other side is the same with all codes.",
-             "code": 'sum(rate(shop_responses_total{path="/pay", code="201"}[5m]))\n/ sum(rate(shop_responses_total{path="/pay"}[5m]))', "lang": "text"},
+             "code": 'sum(rate(shop_responses_total{\n  path="/pay", code="201"}[5m]))\n/\nsum(rate(shop_responses_total{\n  path="/pay"}[5m]))', "lang": "text"},
             {"say": "Now the check with numbers. With 5 payments each second and one failure in 50, the good ones are 4.9 each second.",
-             "code": "4.9 / 5 = 0.98, so 98 percent. The promise is 99.9 percent.", "lang": "text"},
+             "code": "4.9 / 5 = 0.98 = 98 percent\nthe promise:  99.9 percent", "lang": "text"},
             {"say": "What happens when all payments fail? The upper side has old rows with the speed 0, so the answer is 0, and this is right. But with new copies, a row with 201 does not exist, and the answer is empty. So an alarm also needs a rule for \"no answer\"."}]},
     "lab": {
         "title": "Repair five bad queries", "minutes": 20,
@@ -367,7 +378,7 @@ L = {
          "why": "0.002 is 0.2 percent. The burn rate is the failed share divided by the budget: 0.2 / 0.1 = 2."}],
     "terms": [
         {"term": "Query", "plain": "A question to Prometheus. It only reads."},
-        {"term": "PromQL", "plain": "The language of these questions."},
+        {"term": "PromQL", "plain": "The Prometheus Query Language, the language of these questions."},
         {"term": "Window", "plain": "All values of a time, for example `[5m]`: the last five minutes."},
         {"term": "rate()", "plain": "The growth of a counter for each second, also over a restart."},
         {"term": "sum by", "plain": "Adds rows, and keeps only the labels that you name."},

@@ -123,6 +123,8 @@ S4 = """Count before and after a change. Two questions are enough: how many time
 
 On the test Mac, the shop had 26 time series after two pages were open. The first look at `/orders` made 12 more: one for the counter, and 11 for the histogram.
 
+The question for this number is `count({__name__=~"shop_.*"})`. The braces choose the time series whose name begins with `shop_`: the dot stands for any letter, and the star repeats it. Then `count` counts them.
+
 With the label for the customer, 1,000 customers made 1,000 time series for one metric. How many stop Prometheus? This depends on its memory. The test gave Prometheus only 64 MB, and sent 5,000 new customers in each step:
 
 @@CRASH@@
@@ -179,10 +181,10 @@ S6 = """For one small app, start with one check from outside. Use Prometheus whe
 | One small app | A service that asks for one page each minute, and the log |
 | An app on a cloud platform | The graphs of the platform. Look if they are enough |
 | Many containers or servers | Prometheus, with one job for each kind |
-| "What did customer 17 do?" | The log, or a trace |
+| "What did customer 17 do?" | The log |
 | Exact amounts, such as an invoice | The database. Prometheus sees only the value at each visit |
 
-How much disk do you need? The documentation gives 1 to 2 bytes for one sample, and Prometheus keeps the numbers for 15 days with no other setting. The full lab has about 2,300 time series, and each one gets a sample every 15 seconds:
+How much disk do you need? The documentation gives 1 to 2 bytes for one sample, and Prometheus keeps the numbers for 15 days with no other setting. On the test Mac, the full lab has about 2,300 time series, and each one gets a sample every 15 seconds:
 
 ```text
 15 days = 1,296,000 seconds
@@ -255,7 +257,7 @@ T6 = step("How large is your Prometheus?", 4,
      "Run the second line. It is the memory that Prometheus uses, in bytes.",
      "Run the third line. It shows how many lines each target gives at one visit.",
      "Run the last line. It removes the containers and all numbers."],
-    "Some thousand time series, about 100,000,000 bytes, and three rows. The node exporter gives the most lines, more than 1,400. The shop gives fewer than 100.",
+    "Some thousand time series, about 100,000,000 bytes, and three rows. The lines of the node exporter depend on the computer: two tests gave 698 and 1,434. The shop gives fewer than 100.",
     "python3 ask.py 'prometheus_tsdb_head_series'\npython3 ask.py 'process_resident_memory_bytes{job=\"prometheus\"}'\npython3 ask.py 'scrape_samples_scraped'\ndocker compose down -v")
 
 FILM = "The film and the lesson diagram show this picture already. The part adds a table, the complete files and the exact words."
@@ -342,8 +344,9 @@ L = {
                   "Ask for `up`. Then run `unset METRICS PROM_MEMORY` and `docker compose down -v`."],
         "hints": ["The code is in the column of the status: `Exited (137)`. 137 is 128 plus the signal 9.",
                   "At its start, Prometheus reads the time series of the last hours from its disk, so the memory is full again.",
-                  "If Prometheus lives in the first test, send more customers: `python3 customers.py 60001 90000`. The exact number changes from run to run."],
-        "done_when": "With no limit, Prometheus is `Exited (137)`, also after the new start. With the limit, it is `Up` after 60,000 customers, and only the shop has `up` 0."},
+                  "If Prometheus lives in the first test, send more customers: `python3 customers.py 60001 90000`. The exact number changes from run to run.",
+                  "If Prometheus lives after the new start, ask for `up`. The shop can have 0 there: its page is now so long that a visit takes more than 10 seconds and fails. Then no new rows come."],
+        "done_when": "With no limit, Prometheus is `Exited (137)`, and in most runs again after the new start. With the limit, it is `Up` after 60,000 customers, and only the shop has `up` 0."},
     "drill": {
         "title": "Read one line, and count", "minutes": 4,
         "prompt": "Close this page. Look at this line: `shop_response_seconds_bucket{le=\"0.3\",path=\"/pay\"} 1940.0`. Write down: the name, the labels, the value, the kind of the metric, and what the line says in one sentence. The histogram has 8 limits and the shop has 3 paths: how many time series is that?",

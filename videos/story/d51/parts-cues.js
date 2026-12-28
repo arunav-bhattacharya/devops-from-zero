@@ -18,5 +18,5 @@ KIT.cues = {"2": [[2, "good", "good", "Looks good", 0], [3, "ninety", "look", "9
  "18": [[2, "fails", "bad", "then it fails", 0], [4, "hundred#2", "bad", "180 each minute", 0], [5, "forty", "bad", "40%", 0], [5, "seconds", "bad", "2.3 s", 0], [6, "high", "bad", "estimate: 2.3 s", 0], [7, "fault", "good", "All three show the fault", 0]],
  "19": [[5, "recording", "look", "recording rule", 0], [6, "no", "bad", "yesterday: no values", 0]],
  "20": [[3, "three", "good", "SUCCESS: 3 rules found", 0], [4, "new", "look", "rule_files", 0]],
- "21": [[6, "goes", "bad", "=0", 0]],
+ "21": [[6, "goes#2", "good", "The phone of Bruno", 0]],
  "24": [[1, "falls", "bad", "Raw counter", 0], [3, "goes", "good", "A small dent, then it goes on", 0], [4, "continues", "good", "stays on", 0]]};

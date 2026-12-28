@@ -30,6 +30,7 @@ for line in text.splitlines():
     if line.endswith("\\"): continue
     c = cmd.rstrip("\n"); cmd = ""
     real = re.sub(r"localhost:(8000|9090|9100)", lambda m: "localhost:" + PORT[m[1]], c)
+    if what == "page" and c == "docker compose restart prometheus": script.append("sed -i.old 's/  - job_name: shop/&\\n    sample_limit: 500/' prometheus/prometheus.yml")      # the reader does this in the editor
     if not c.startswith("@"): script.append(f"printf '%s\\n' {shlex.quote('$ ' + c)}")      # "@" hides a command that is only for the test
     script.append(real.lstrip("@"))
 script.append("docker compose -f compose.yaml -f compose.watch.yaml down -v >/dev/null 2>&1")

@@ -239,7 +239,7 @@
     "One visit of Prometheus is called a scrape. A page that it visits is called a target.",
     "Both are in the file prometheus.yml, a small text file.",
     "The first setting says how frequently: every fifteen seconds.",
-    "Below it is the list of jobs. The first job is the shop, and its target has port eight thousand.",
+    "Below are the jobs: each is a group of targets. The first is the shop, on port eight thousand.",
     "Prometheus adds slash metrics, and the address is complete.",
     "Without this job, the shop still counts. But nobody comes, and each old value is lost."
    ],
@@ -352,9 +352,10 @@
   },
   {
    "title": "What does one new value cost?",
-   "picture": "The terminal: python3 ask.py 'count({__name__=~\"shop_.*\"})' and 26. At the right twenty-six small rows in an exact block, each one a time series, blue. Then curl localhost:8000/orders with its three lines (order 3, order 2, order 1, each “customer guest”). At “next visit” a small clock. The same question again: 38. At the right twelve more rows come below the block, first one, then eleven, in a second blue. At “cardinality” the word above the block, with the number 38. At “three pages” three small pages: /, /pay, /orders, with a green tick.",
+   "picture": "The terminal: python3 ask.py 'count({__name__=~\"shop_.*\"})' and 26. At the right twenty-six small rows in an exact block, each one a time series, blue. Then curl localhost:8000/orders with its three lines (order 3, order 2, order 1, each “customer guest”). At “next visit” a small clock. The same question again: 38. At the right twelve more rows come below the block, first one, then eleven, in a second blue. At “cardinality” the word above the block, with the number 38. At “three pages” three small pages: /, /pay, /orders, with a green tick. At the second sentence the question comes in three parts, each with its words: count = “how many?”, the braces with =~ = “the name fits a pattern”, shop_.* = “shop_, then any letters”.",
    "lines": [
     "How many time series does the shop have now? Leo asks Prometheus to count them: twenty-six.",
+    "The question on the screen means: count all time series whose name begins with shop.",
     "Then he opens one page that nobody opened before: the list of the orders.",
     "After the next visit, he counts again: thirty-eight.",
     "One new path made twelve time series: one for the answers, and eleven for the times.",
@@ -363,9 +364,9 @@
    ],
    "more": {
     "1": 0.6,
-    "3": 0.6,
     "4": 0.6,
-    "5": 0.7
+    "5": 0.6,
+    "6": 0.7
    }
   },
   {
@@ -405,10 +406,10 @@
   },
   {
    "title": "Find the bad label",
-   "picture": "The terminal: docker compose up -d --wait prometheus; the line of the memory bar moves up to “1 GB”, and the container is green. Then typed: python3 ask.py 'topk(3, count by (__name__) ({__name__=~\".+\"}))' with three rows: shop_responses_total  30000, node_nfs_requests_total  99, node_cpu_seconds_total  96. Beside it three bars; the first one is so long that it leaves the picture, red. Then the page of Prometheus, address localhost:9090/tsdb-status, title “TSDB status”, with the table “Top 10 label names with value count”: customer 30000, __name__ 611, le 93. The row customer comes last, at its word, with a red mark. At “two looks” the two results stand beside each other: “which metric” and “which label”.",
+   "picture": "The terminal: docker compose up -d --wait prometheus; the line of the memory bar moves up to “1 GB”, and the container is green. Then typed: python3 ask.py 'topk(3, count by (__name__) ({__name__=~\".+\"}))' with three rows: shop_responses_total  30000, node_nfs_requests_total  99, node_cpu_seconds_total  96. Beside it three bars; the first one is so long that it leaves the picture, red. Then the page of Prometheus, address localhost:9090/tsdb-status, title “TSDB status”, with the table “Top 10 label names with value count”: customer 30000, __name__ 611, le 93. The row customer comes last, at its word, with a red mark. At “two looks” the two results stand beside each other: “which metric” and “which label”. At the second sentence the three parts of the question stand below, from the inside to the outside: all metrics, the rows of each name, the three largest.",
    "lines": [
     "Leo gives Prometheus its normal memory back, and now it runs.",
-    "He asks for the three metrics with the most time series.",
+    "He asks Prometheus: count the time series of each metric name, and show the three largest.",
     "The first one has thirty thousand, and the second one has only ninety-nine.",
     "So he knows the metric. But which of its labels is the bad one?",
     "Prometheus has a page for this: TSDB status. TSDB means time series database.",
@@ -440,10 +441,10 @@
   },
   {
    "title": "A limit for each visit",
-   "picture": "The editor with prometheus.yml: at “one line” sample_limit: 500 comes below job_name: shop, with a green plus. Beside it the page of the shop with “about 50 lines” and a line at 500 far above it. The terminal: docker compose restart prometheus, export METRICS=./customer_metrics.py, docker compose up -d --wait shop, python3 customers.py 1 1000 with “201: 1000”; then the old lines go away: python3 ask.py 'up' with the shop 0 (red), node 1, prometheus 1. At “throws” the long page of the shop comes to Prometheus and goes into a bin. In the page Targets the row shop has DOWN and the words “sample limit exceeded”. At “lives” Prometheus is green, and the graphs of the others continue; the graph of the shop has a gap. At the end the word customer goes away again, and the shop is green.",
+   "picture": "The editor with prometheus.yml: at “one line” sample_limit: 500 comes below job_name: shop, with a green plus. Beside it the page of the shop with “about 50 lines” and a line at 500 far above it. The terminal: docker compose restart prometheus, export METRICS=./customer_metrics.py, docker compose up -d --wait shop, python3 customers.py 1 1000 with “201: 1000”; then the old lines go away: python3 ask.py 'up' with the shop 0 (red), node 1, prometheus 1. At “throws” the long page of the shop comes to Prometheus and goes into a bin. In the page Targets the row shop has DOWN and the words “sample limit exceeded”. At “lives” Prometheus is green, and the graphs of the others continue; the graph of the shop has a gap. At the end the word customer goes away again, and the shop is green. At “sample” one line of the page with its value, and “1 line = 1 sample”.",
    "lines": [
     "One bad app must not stop the graphs of all the others.",
-    "So Leo adds one line to the job of the shop: a sample limit of five hundred.",
+    "Leo adds a line to the job: a sample limit of five hundred. One sample is one value.",
     "The page of the shop has about fifty lines, so this leaves enough room.",
     "Now he tests it: the bad label again, and one thousand customers.",
     "The page has too many lines, so Prometheus throws the full visit away. For the shop, up is zero.",

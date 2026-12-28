@@ -12,7 +12,7 @@ KIT.cues = {"2": [[2, "page", "look", "/metrics", 0], [5, "only", "bad", "It kno
  "12": [[2, "different", "look", "different", 0], [3, "added", "look", "Prometheus adds two labels", 0], [5, "time", "look", "Time series", 0], [6, "makes", "look", "Another time series", 0]],
  "13": [[2, "counter", "look", "Counter", 0], [3, "zero", "look", "New start", 0], [6, "gauge", "look", "Gauge", 0]],
  "14": [[2, "nobody", "bad", "The average hides", 0], [4, "not", "look", "Each box: not slower", 0], [5, "fifty", "look", "=0.05", 0], [6, "costs", "bad", "so it costs more", 0]],
- "15": [[4, "one#2", "look", "1 for the answers", 0], [5, "cardinality", "look", "Cardinality", 0]],
+ "15": [[5, "one#2", "look", "1 for the answers", 0], [6, "cardinality", "look", "Cardinality", 0]],
  "16": [[2, "customer", "bad", "=customer", 0], [4, "thousand", "bad", "=1,000", 0], [5, "alarm", "bad", "No error, no alarm", 0]],
  "17": [[1, "fast", "good", "so the answers are fast", 0], [2, "sixty", "look", "64 MB", 0], [4, "exited", "bad", "prometheus      Exited", 0], [5, "killed", "bad", "Killed", 0], [6, "dies", "bad", "Dead again", 0]],
  "18": [[1, "runs", "good", "Normal memory", 0], [3, "thirty", "bad", "30,000", 0], [4, "bad", "look", "Which label is", 0], [5, "database", "look", "= time series database", 0], [6, "customer", "bad", "=30000", 0], [7, "name", "good", "The fault is found", 0]],

@@ -35,6 +35,6 @@
   // the road goes on at one speed: 60 units are one piece of it, so each sentence begins where the one before it ended
   sc.play('ro', {}, [[4, '@nothing', { x: 0 }, 10], [4, '@nothing', { x: -240 }, 2400, -20], [5, '@noon', { x: 0 }, 10], [5, '@noon', { x: -360 }, 3600, -20], [6, '@graph', { x: 0 }, 10], [6, '@graph', { x: -240 }, 2400, -20], [7, '@cure', { x: 0 }, 10], [7, '@cure', { x: -240 }, 2400, -20]]);
   S[1] = function () {
-    return { bare: 1, go: sc.all(9), s: t.light() + sc.html.replace('>9:41<', '>12:05<') + t.name(84, 86, ['PromQL'], ['The language for questions', 'to Prometheus'], { on: 8, wait: '@promql+800' }, '@language+700', 120) + t.promise(92, 400, [['Orders for each minute', '@orders'], ['Errors in percent', '@errors'], ['Slow requests', '@slow']], 9) };
+    return { bare: 1, go: sc.all(9), s: t.light() + sc.html.replace('>9:41<', '>12:05<') + t.name(84, 86, ['PromQL'], ['Prometheus Query Language:', 'questions to Prometheus'], { on: 8, wait: '@promql+800' }, '@language+700', 120) + t.promise(92, 400, [['Orders for each minute', '@orders'], ['Errors in percent', '@errors'], ['Slow requests', '@slow']], 9) };
   };
 })();

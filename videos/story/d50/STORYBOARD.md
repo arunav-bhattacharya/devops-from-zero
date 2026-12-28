@@ -32,17 +32,17 @@
 | 5 | What is a metric? |  | 39 s |
 | 6 | Read one line from left to right |  | 32 s |
 | 7 | What is Prometheus? |  | 28 s |
-| 8 | What is a scrape? |  | 31 s |
+| 8 | What is a scrape? |  | 30 s |
 | 9 | What is an exporter? |  | 27 s |
 | 10 | Leo starts Prometheus |  | 26 s |
 | 11 | A target that does not answer |  | 34 s |
 | 12 | What is a time series? |  | 36 s |
 | 13 | A count and a level |  | 32 s |
 | 14 | Times go into boxes |  | 33 s |
-| 15 | What does one new value cost? |  | 30 s |
+| 15 | What does one new value cost? |  | 36 s |
 | 16 | One word more |  | 35 s |
 | 17 | Until the memory is full |  | 37 s |
-| 18 | Find the bad label |  | 37 s |
+| 18 | Find the bad label |  | 38 s |
 | 19 | Take it out |  | 37 s |
 | 20 | A limit for each visit |  | 37 s |
 | 21 | Show, collect, ask |  | 32 s |
@@ -50,7 +50,7 @@
 | 23 | Dos and don’ts |  | 37 s |
 | 24 | The graph is there again |  | 38 s |
 
-Total: about 13:18.
+Total: about 13:25.
 
 ### 1. The graphs that stopped
 
@@ -138,7 +138,7 @@ Total: about 13:18.
 1. One visit of Prometheus is called a scrape. A page that it visits is called a target.
 2. Both are in the file prometheus.yml, a small text file.
 3. The first setting says how frequently: every fifteen seconds.
-4. Below it is the list of jobs. The first job is the shop, and its target has port eight thousand.
+4. Below are the jobs: each is a group of targets. The first is the shop, on port eight thousand.
 5. Prometheus adds slash metrics, and the address is complete.
 6. Without this job, the shop still counts. But nobody comes, and each old value is lost.
 
@@ -209,14 +209,15 @@ Total: about 13:18.
 
 ### 15. What does one new value cost?
 
-**Picture:** The terminal: python3 ask.py 'count({__name__=~"shop_.*"})' and 26. At the right twenty-six small rows in an exact block, each one a time series, blue. Then curl localhost:8000/orders with its three lines (order 3, order 2, order 1, each “customer guest”). At “next visit” a small clock. The same question again: 38. At the right twelve more rows come below the block, first one, then eleven, in a second blue. At “cardinality” the word above the block, with the number 38. At “three pages” three small pages: /, /pay, /orders, with a green tick.
+**Picture:** The terminal: python3 ask.py 'count({__name__=~"shop_.*"})' and 26. At the right twenty-six small rows in an exact block, each one a time series, blue. Then curl localhost:8000/orders with its three lines (order 3, order 2, order 1, each “customer guest”). At “next visit” a small clock. The same question again: 38. At the right twelve more rows come below the block, first one, then eleven, in a second blue. At “cardinality” the word above the block, with the number 38. At “three pages” three small pages: /, /pay, /orders, with a green tick. At the second sentence the question comes in three parts, each with its words: count = “how many?”, the braces with =~ = “the name fits a pattern”, shop_.* = “shop_, then any letters”.
 
 1. How many time series does the shop have now? Leo asks Prometheus to count them: twenty-six.
-2. Then he opens one page that nobody opened before: the list of the orders.
-3. After the next visit, he counts again: thirty-eight.
-4. One new path made twelve time series: one for the answers, and eleven for the times.
-5. The number of time series of a metric is called its cardinality.
-6. This shop has only three pages, so the number stays small. This is good.
+2. The question on the screen means: count all time series whose name begins with shop.
+3. Then he opens one page that nobody opened before: the list of the orders.
+4. After the next visit, he counts again: thirty-eight.
+5. One new path made twelve time series: one for the answers, and eleven for the times.
+6. The number of time series of a metric is called its cardinality.
+7. This shop has only three pages, so the number stays small. This is good.
 
 ### 16. One word more
 
@@ -243,10 +244,10 @@ Total: about 13:18.
 
 ### 18. Find the bad label
 
-**Picture:** The terminal: docker compose up -d --wait prometheus; the line of the memory bar moves up to “1 GB”, and the container is green. Then typed: python3 ask.py 'topk(3, count by (__name__) ({__name__=~".+"}))' with three rows: shop_responses_total  30000, node_nfs_requests_total  99, node_cpu_seconds_total  96. Beside it three bars; the first one is so long that it leaves the picture, red. Then the page of Prometheus, address localhost:9090/tsdb-status, title “TSDB status”, with the table “Top 10 label names with value count”: customer 30000, __name__ 611, le 93. The row customer comes last, at its word, with a red mark. At “two looks” the two results stand beside each other: “which metric” and “which label”.
+**Picture:** The terminal: docker compose up -d --wait prometheus; the line of the memory bar moves up to “1 GB”, and the container is green. Then typed: python3 ask.py 'topk(3, count by (__name__) ({__name__=~".+"}))' with three rows: shop_responses_total  30000, node_nfs_requests_total  99, node_cpu_seconds_total  96. Beside it three bars; the first one is so long that it leaves the picture, red. Then the page of Prometheus, address localhost:9090/tsdb-status, title “TSDB status”, with the table “Top 10 label names with value count”: customer 30000, __name__ 611, le 93. The row customer comes last, at its word, with a red mark. At “two looks” the two results stand beside each other: “which metric” and “which label”. At the second sentence the three parts of the question stand below, from the inside to the outside: all metrics, the rows of each name, the three largest.
 
 1. Leo gives Prometheus its normal memory back, and now it runs.
-2. He asks for the three metrics with the most time series.
+2. He asks Prometheus: count the time series of each metric name, and show the three largest.
 3. The first one has thirty thousand, and the second one has only ninety-nine.
 4. So he knows the metric. But which of its labels is the bad one?
 5. Prometheus has a page for this: TSDB status. TSDB means time series database.
@@ -267,10 +268,10 @@ Total: about 13:18.
 
 ### 20. A limit for each visit
 
-**Picture:** The editor with prometheus.yml: at “one line” sample_limit: 500 comes below job_name: shop, with a green plus. Beside it the page of the shop with “about 50 lines” and a line at 500 far above it. The terminal: docker compose restart prometheus, export METRICS=./customer_metrics.py, docker compose up -d --wait shop, python3 customers.py 1 1000 with “201: 1000”; then the old lines go away: python3 ask.py 'up' with the shop 0 (red), node 1, prometheus 1. At “throws” the long page of the shop comes to Prometheus and goes into a bin. In the page Targets the row shop has DOWN and the words “sample limit exceeded”. At “lives” Prometheus is green, and the graphs of the others continue; the graph of the shop has a gap. At the end the word customer goes away again, and the shop is green.
+**Picture:** The editor with prometheus.yml: at “one line” sample_limit: 500 comes below job_name: shop, with a green plus. Beside it the page of the shop with “about 50 lines” and a line at 500 far above it. The terminal: docker compose restart prometheus, export METRICS=./customer_metrics.py, docker compose up -d --wait shop, python3 customers.py 1 1000 with “201: 1000”; then the old lines go away: python3 ask.py 'up' with the shop 0 (red), node 1, prometheus 1. At “throws” the long page of the shop comes to Prometheus and goes into a bin. In the page Targets the row shop has DOWN and the words “sample limit exceeded”. At “lives” Prometheus is green, and the graphs of the others continue; the graph of the shop has a gap. At the end the word customer goes away again, and the shop is green. At “sample” one line of the page with its value, and “1 line = 1 sample”.
 
 1. One bad app must not stop the graphs of all the others.
-2. So Leo adds one line to the job of the shop: a sample limit of five hundred.
+2. Leo adds a line to the job: a sample limit of five hundred. One sample is one value.
 3. The page of the shop has about fifty lines, so this leaves enough room.
 4. Now he tests it: the bad label again, and one thousand customers.
 5. The page has too many lines, so Prometheus throws the full visit away. For the shop, up is zero.

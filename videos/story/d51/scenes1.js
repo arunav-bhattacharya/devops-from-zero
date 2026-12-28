@@ -5,12 +5,13 @@
   // step 2: six weeks with no restart, then the new version, and the wrong question
   S[2] = function () {
     var s = '', X = 190, Y = 306, WD = 540, H = 250, yt = [[0, '0'], [45000, '45,000'], [90000, '90,000']], xt = [1, 2, 3, 4, 5, 6].map(function (i) { return [i - .5, 'week ' + i]; }), RX = 818, RW = 366;
-    var up = [[0, 0], [1, 11000], [2, 23500], [3, 37500], [4, 53000], [5, 70500], [6, 90000]], F = { max: 90000, xmax: 6.8, yt: yt, xt: xt, lines: [] }, px = function (v) { return X + WD * v / 6.8; };
-    s += t.who('Leo', 146, 154, 1, { on: 0, now: ['1@leo'] }) + k.duo(236, 104, 500, 'The next morning', 'Why did nobody see the fault?', { on: 0, now: ['1@morning'] }, C.BLUE[1], {}, { on: 1, wait: '@why' });
+    var up = [[0, 0], [1, 6000], [2, 12500], [3, 19500], [4, 27000], [5, 35000], [5.5, 40000], [6, 90000]], F = { max: 90000, xmax: 6.8, yt: yt, xt: xt, lines: [] }, px = function (v) { return X + WD * v / 6.8; };
+    s += t.who('Leo', 146, 160, .9, { on: 0, now: ['1@leo'] }) + k.duo(236, 104, 500, 'The next morning', 'Why did nobody see the fault?', { on: 0, now: ['1@morning'] }, C.BLUE[1], {}, { on: 1, wait: '@why' });
     s += part(A.sheet(96, 228, 672, 414), KP({ on: 0, now: ['1@graph', '5@graph'] })) + part(text(120, 268, 'Orders', { s: 'font-size:28px;font-weight:650' }), KP({ on: 0, now: [] })) + W.chart('c2', X, Y, WD, H, { on: 0, now: [] }, F);
     // the graph as Bruno saw it, pale; then the story of the line
     s += part('<path class="own" d="M' + up.concat([[6, 0], [6.8, 900]]).map(function (q) { return px(q[0]).toFixed(1) + ',' + (Y + H - H * q[1] / 90000).toFixed(1); }).join(' L') + '" fill="none" stroke="#A9B6CE" stroke-width="4" stroke-linejoin="round"/>', KP({ on: 1, off: '2@only', now: [], wait: '@looks' }));
     s += W.chart('c2b', X, Y, WD, H, { on: 2, now: [], wait: '@only' }, { max: 90000, xmax: 6.8, yt: [], xt: [], lines: [{ id: 'u', c: A.BLUE, pts: up }] }) + part(k.tick(X + 40, Y + 26) + text(X + 66, Y + 34, 'Looks good', { s: A.b(A.GRN) }), KP({ on: 2, off: 3, now: [], wait: '@good' }));
+    s += W.point('c2b', 5.5, 40000, 'campaign starts', { on: 2, now: [], wait: '@up' }, { dx: -20, dy: -14, a: 'end' });      // 90,000 in six weeks, and 10 each minute at the end: so the line is steep only in the last days
     s += W.point('c2b', 6, 90000, '90,000 orders', { on: 3, off: 4, now: [], wait: '@ninety' }, { dx: -22, dy: 6, a: 'end' });
     s += part('<path class="own" d="M' + px(6) + ',' + (Y - 14) + ' V' + (Y + H) + '" stroke="#46536C" stroke-width="2.8" stroke-dasharray="8 7"/>' + text(px(6), Y - 24, 'new version', { a: 'middle', s: 'font-weight:650' }), KP({ on: 3, now: ['4@new'], wait: '@new' }));
     s += part('<path class="own" d="M' + px(6) + ',' + (Y + H) + ' L' + px(6.8) + ',' + (Y + H - 3) + '" stroke="' + A.BLUE + '" stroke-width="5" stroke-linecap="round"/><circle class="own" cx="' + px(6) + '" cy="' + (Y + H) + '" r="8" fill="' + A.BLUE + '"/>', KP({ on: 4, now: [], wait: '@began' })) + part(k.tick(px(6) + 34, Y + H - 30), KP({ on: 4, now: [], wait: '@correct' }));
